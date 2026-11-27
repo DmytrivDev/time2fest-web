@@ -145,6 +145,11 @@ export const envRegistry: readonly EnvBlock[] = [
     ],
   },
   {
+    // SPEC-15: chat limits and the greetings counter (JSON, optional; invalid → boot refuses, AC-55).
+    key: 'chat',
+    vars: [{ name: 'T2F_CHAT_CONFIG', schema: z.string().min(1).optional() }],
+  },
+  {
     // SPEC-10: mail. Main transport = SMTP_HOST / SMTP_PORT (block `platform`) + SMTP_USER / SMTP_PASSWORD (Resend);
     // fallback = SMTP_FALLBACK_* (Cloudflare Email Service). In `test` both hosts must be loopback (AC-47).
     key: 'mail',
