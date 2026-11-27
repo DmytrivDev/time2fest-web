@@ -94,8 +94,9 @@ function findMessage(id: string): ChatMessage | undefined {
 
 export function createSimChat(): ChatService {
   return {
-    async history(room) {
-      return ok(roomView(room));
+    async history(room, opts) {
+      const list = roomView(room);
+      return ok(opts?.limit && opts.limit > 0 ? list.slice(-opts.limit) : list);
     },
     peekRoom: (room) => roomView(room),
     subscribeRoom(room, onEvent: (event: ChatEvent) => void, onConnection) {
@@ -144,6 +145,8 @@ export function createSimChat(): ChatService {
       );
       if (!res.ok) return { ok: false, error: sendError(res.error, res.retryInSec) };
       written.push({ room: req.room, at: now });
+      // Slow mode is the service's rule: the send is recorded here (the field's own record of the same instant is harmless).
+      g.recordSent(now);
       useChatFeed.getState().append([res.message]);
       return ok(res.message);
     },
