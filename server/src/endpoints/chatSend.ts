@@ -48,6 +48,7 @@ export function chatSendOf(deps: Deps): ChatSendService {
       events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
       log: deps.log,
       random: () => randomInt(0, 0x1_0000_0000) / 0x1_0000_0000,
+      alarm: { raise: (a) => deps.alarm.raise(a) },
     });
     sendCache.set(chat, built);
   }

@@ -6,10 +6,13 @@
  * SPEC-11: handlers `bans`, `passes`, `profile` (`rights/subjectData.ts`, wired to the scope in `auth/subjectData.ts`).
  * SPEC-14: handler `stamps` (`presence/subjectData.ts`, same scope wiring) and declarative `presence-beats` (Redis beat
  * keys, TTL 48 h, `presence/intake.ts` `PRESENCE_KEY_TTL_MS`).
+ * SPEC-15: handler `chat` (`chat/subjectData.ts`; messages and reactions over `chatOf` of the scope's deps).
  */
 import { rightsDbOf } from '../auth/pool';
 import { requireSubjectDataDeps } from '../auth/scope';
 import { authSubjectData, rightsSubjectData } from '../auth/subjectData';
+import { createChatSubjectData } from '../chat/subjectData';
+import { chatOf } from '../endpoints/deps';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { assertRegistry } from '../platform/registry';
 import type { SubjectDataRow } from '../platform/subjectData';
@@ -24,6 +27,14 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
       'Pending sign-in code of an email address (Better Auth verification row `sign-in-otp-<email>`, hashed code): removed on use, after 5 wrong tries, on expiry (10 min) and by the `auth` erase.',
   },
   rightsSubjectData.bans,
+  createChatSubjectData(async () => {
+    const deps = requireSubjectDataDeps();
+    const chat = chatOf(deps);
+    return {
+      db: await chat.db(),
+      markDirty: (room, id) => chat.updates.markDirty(room, id, deps.clock.now()),
+    };
+  }),
   {
     capability: 'ip-day-fingerprint',
     declarative: true,

@@ -235,6 +235,9 @@ export function createSqlRoomSettingsStore(): RoomSettingsStore {
   };
 }
 
+/** The placeholder id / nick / flag of an erased author on the wire (no real value is kept). */
+export const DELETED_AUTHOR = 'deleted';
+
 /** Counts for a broadcast: no `mine` (per-viewer fields never ride a channel event, AC-18). */
 export function broadcastReactions(counts: ChatReactionCounts | undefined): ChatReactionsWire {
   const out: ChatReactionsWire = {};
@@ -263,6 +266,11 @@ export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, 
     if (viewer !== null) author.isMine = row.subjectId === viewer;
     if (row.authorDeleted) author.deleted = true;
     out.author = author;
+  } else if (row.authorDeleted) {
+    // An erased author (W32, AC-39): no id, nick, flag or badges are kept; the wire schema needs non-empty
+    // strings, so the frame carries neutral placeholders and `deleted: true` (the site shows «видалений»).
+    out.author = { id: DELETED_AUTHOR, nick: DELETED_AUTHOR, flagCode: DELETED_AUTHOR, badges: [], deleted: true };
+    if (viewer !== null) out.author.isMine = false;
   }
   if (row.system !== null) out.system = row.system;
   if (row.lang !== null) out.lang = row.lang;

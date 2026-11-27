@@ -15,6 +15,7 @@ import { parseRoom } from '../domain/chat/rooms';
 import { decideSend } from '../domain/chat/sendDecision';
 import { targetOk } from '../domain/chat/targets';
 import { excerptOf, normaliseText } from '../domain/chat/text';
+import type { Alarm } from '../ports';
 import type { RightsDb } from '../rights/ports';
 import { publishReply, type ChatEventPorts } from './events';
 import type { ChatLimits } from './limits';
@@ -62,6 +63,8 @@ export interface ChatSendDeps {
   log: { warn(fields: Record<string, unknown>): void };
   /** [0,1); the random tail of message ids. */
   random(): number;
+  /** Raises `chat/unavailable` (W33); absent → no watch. */
+  alarm?: Alarm;
 }
 
 export interface ChatSendService {
@@ -70,107 +73,148 @@ export interface ChatSendService {
 
 const refuse = (error: ApiError): ChatSendResult => ({ ok: false, error });
 
-export function createChatSendService(deps: ChatSendDeps): ChatSendService {
+/** The `chat/unavailable` window (AC-41): share of `unavailable` sends over the last minute. */
+export const UNAVAILABLE_WINDOW_MS = 60_000;
+export const UNAVAILABLE_SHARE = 0.05;
+/** Fewer sends than this in the window never page (one failed send of three is noise, not an outage). */
+export const UNAVAILABLE_MIN_SENDS = 20;
+
+export interface UnavailableWatch {
+  /** Records one finished send at server time `now`; raises the alarm when the share passes the bar. */
+  record(result: ChatSendResult, now: number): void;
+}
+
+/**
+ * Per-node sliding window of send outcomes (W33). `unavailable` without a reason (a failed write) counts as failed;
+ * `chat-closed` is the owner's switch, not an outage, and is not counted. Raised at most once per window; time is the
+ * server clock (NFR-8).
+ */
+export function createUnavailableWatch(alarm: Alarm): UnavailableWatch {
+  let samples: { at: number; failed: boolean }[] = [];
+  let lastRaisedAt: number | undefined;
   return {
-    async send(input) {
-      const isos = await deps.catalogIsos();
-      const room = parseRoom(input.room, isos);
-      if (room === null) return refuse({ code: 'validation', reason: 'invalid-input', message: 'room' });
-      const text = normaliseText(input.text);
-      const now = deps.clock.now();
-      const db = await deps.db();
-
-      // Everything the ordered decision needs, read together; the order of the reasons is the rule's.
-      const [switches, blocked, roomAllowed, profile, slow] = await Promise.all([
-        deps.switches(),
-        deps.isBlocked(input.subject, { device: input.device, ...(input.subjectKind ? { subjectKind: input.subjectKind } : {}) }),
-        deps.limits.roomAllowed(input.subject, room, now),
-        deps.profile(input.subject, input.edgeCountry),
-        deps.limits.slow(db, room, input.subject),
-      ]);
-      const refusal = decideSend({
-        chatOpen: isEnabled(switches, { kind: 'room', room }),
-        banned: blocked.blocked,
-        roomAllowed,
-        text,
-        nick: profile.nick,
-        slowSeconds: slow.slowSeconds,
-        lastSentInRoomAt: slow.lastSentInRoomAt,
-        now,
-      });
-      if (refusal) {
-        const error: ApiError = { code: refusal.code, reason: refusal.reason };
-        if (refusal.retryAfterMs !== undefined) error.retryAfterMs = Math.ceil(refusal.retryAfterMs);
-        return refuse(error);
-      }
-
-      // The per-subject interval (AC-8): no reason, only how long to wait.
-      const claim = await deps.limits.claimInterval(input.subject, now);
-      if (!claim.ok) return refuse({ code: 'rate_limited', retryAfterMs: claim.retryAfterMs });
-      const giveBack = () => deps.limits.releaseInterval(input.subject, now);
-
-      let target: ChatMessageRow | null = null;
-      if (input.replyToId !== undefined) {
-        target = await deps.messages.get(db, input.replyToId);
-        if (!targetOk(target === null ? null : { ...target, deleted: target.deletedAt !== null }, room)) {
-          await giveBack();
-          return refuse({ code: 'not_found' });
-        }
-      }
-
-      const [outcome, pass, authorId] = await Promise.all([
-        deps.verdict(text),
-        deps.hasPass(input.subject, input.device),
-        deps.authorIdOf(input.subject, now),
-      ]);
-      const row: NewChatMessage = {
-        id: newMessageId(now, deps.random),
-        room,
-        kind: 'regular',
-        createdAt: now,
-        subjectId: input.subject,
-        authorId,
-        nick: profile.nick,
-        flagCode: profile.flagCode ?? profile.detectedFlag ?? null,
-        badges: pass ? ['pass'] : [],
-        lang: detectLang(text),
-        text,
-        replyTo: target === null ? null : { id: target.id, nick: target.nick ?? '', excerpt: excerptOf(target.text ?? '') },
-        replyToSubject: target?.subjectId ?? null,
-        system: null,
-        moderation: outcome === 'allow' ? 'ok' : 'hidden',
-      };
-
-      let stored: ChatMessageRow;
-      try {
-        stored = (await deps.messages.insert(db, row)).row;
-      } catch {
-        // Nothing stored, nothing published (AC-14).
-        deps.log.warn({ event: 'chat-send-write-failed' });
-        await giveBack();
-        return refuse({ code: 'unavailable', retryAfterMs: DB_DOWN_RETRY_MS });
-      }
-
-      await deps.limits.recordRoom(input.subject, room, now).catch(() => deps.log.warn({ event: 'chat-room-window-failed' }));
-
-      if (stored.moderation === 'ok') {
-        const status = await deps.publisher.publishMessages(room, [stored]).catch(() => 'failed' as const);
-        if (status === 'failed') deps.log.warn({ event: 'chat-send-publish', result: status });
-        await runObservers(deps.observers, (o) => o.onAccepted(stored, deps.observerCtx(now)));
-        // Only a visible reply to someone else is announced (AC-27; a hidden one would leak to the person answered).
-        if (target !== null && stored.replyToSubject !== null && stored.replyToSubject !== input.subject) {
-          await publishReply(deps.events, {
-            toSubject: stored.replyToSubject,
-            fromSubject: input.subject,
-            messageId: stored.id,
-            replyToId: target.id,
-            room,
-          });
-        }
-      }
-      return { ok: true, value: messageWireOf(stored, {}, input.subject) };
+    record(result, now) {
+      const failed = !result.ok && result.error.code === 'unavailable' && result.error.reason === undefined;
+      samples = samples.filter((s) => s.at > now - UNAVAILABLE_WINDOW_MS && s.at <= now);
+      samples.push({ at: now, failed });
+      if (samples.length < UNAVAILABLE_MIN_SENDS) return;
+      const share = samples.filter((s) => s.failed).length / samples.length;
+      if (share <= UNAVAILABLE_SHARE) return;
+      if (lastRaisedAt !== undefined && now - lastRaisedAt < UNAVAILABLE_WINDOW_MS && now >= lastRaisedAt) return;
+      lastRaisedAt = now;
+      alarm.raise({ level: 'page', source: 'chat', code: 'chat/unavailable', details: { share: Math.round(share * 1000) / 10, window: '1m' } });
     },
   };
+}
+
+export function createChatSendService(deps: ChatSendDeps): ChatSendService {
+  const watch = deps.alarm === undefined ? undefined : createUnavailableWatch(deps.alarm);
+  return {
+    async send(input) {
+      const result = await sendOnce(deps, input);
+      watch?.record(result, deps.clock.now());
+      return result;
+    },
+  };
+}
+
+async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatSendResult> {
+  const isos = await deps.catalogIsos();
+  const room = parseRoom(input.room, isos);
+  if (room === null) return refuse({ code: 'validation', reason: 'invalid-input', message: 'room' });
+  const text = normaliseText(input.text);
+  const now = deps.clock.now();
+  const db = await deps.db();
+
+  // Everything the ordered decision needs, read together; the order of the reasons is the rule's.
+  const [switches, blocked, roomAllowed, profile, slow] = await Promise.all([
+    deps.switches(),
+    deps.isBlocked(input.subject, { device: input.device, ...(input.subjectKind ? { subjectKind: input.subjectKind } : {}) }),
+    deps.limits.roomAllowed(input.subject, room, now),
+    deps.profile(input.subject, input.edgeCountry),
+    deps.limits.slow(db, room, input.subject),
+  ]);
+  const refusal = decideSend({
+    chatOpen: isEnabled(switches, { kind: 'room', room }),
+    banned: blocked.blocked,
+    roomAllowed,
+    text,
+    nick: profile.nick,
+    slowSeconds: slow.slowSeconds,
+    lastSentInRoomAt: slow.lastSentInRoomAt,
+    now,
+  });
+  if (refusal) {
+    const error: ApiError = { code: refusal.code, reason: refusal.reason };
+    if (refusal.retryAfterMs !== undefined) error.retryAfterMs = Math.ceil(refusal.retryAfterMs);
+    return refuse(error);
+  }
+
+  // The per-subject interval (AC-8): no reason, only how long to wait.
+  const claim = await deps.limits.claimInterval(input.subject, now);
+  if (!claim.ok) return refuse({ code: 'rate_limited', retryAfterMs: claim.retryAfterMs });
+  const giveBack = () => deps.limits.releaseInterval(input.subject, now);
+
+  let target: ChatMessageRow | null = null;
+  if (input.replyToId !== undefined) {
+    target = await deps.messages.get(db, input.replyToId);
+    if (!targetOk(target === null ? null : { ...target, deleted: target.deletedAt !== null }, room)) {
+      await giveBack();
+      return refuse({ code: 'not_found' });
+    }
+  }
+
+  const [outcome, pass, authorId] = await Promise.all([
+    deps.verdict(text),
+    deps.hasPass(input.subject, input.device),
+    deps.authorIdOf(input.subject, now),
+  ]);
+  const row: NewChatMessage = {
+    id: newMessageId(now, deps.random),
+    room,
+    kind: 'regular',
+    createdAt: now,
+    subjectId: input.subject,
+    authorId,
+    nick: profile.nick,
+    flagCode: profile.flagCode ?? profile.detectedFlag ?? null,
+    badges: pass ? ['pass'] : [],
+    lang: detectLang(text),
+    text,
+    replyTo: target === null ? null : { id: target.id, nick: target.nick ?? '', excerpt: excerptOf(target.text ?? '') },
+    replyToSubject: target?.subjectId ?? null,
+    system: null,
+    moderation: outcome === 'allow' ? 'ok' : 'hidden',
+  };
+
+  let stored: ChatMessageRow;
+  try {
+    stored = (await deps.messages.insert(db, row)).row;
+  } catch {
+    // Nothing stored, nothing published (AC-14).
+    deps.log.warn({ event: 'chat-send-write-failed' });
+    await giveBack();
+    return refuse({ code: 'unavailable', retryAfterMs: DB_DOWN_RETRY_MS });
+  }
+
+  await deps.limits.recordRoom(input.subject, room, now).catch(() => deps.log.warn({ event: 'chat-room-window-failed' }));
+
+  if (stored.moderation === 'ok') {
+    const status = await deps.publisher.publishMessages(room, [stored]).catch(() => 'failed' as const);
+    if (status === 'failed') deps.log.warn({ event: 'chat-send-publish', result: status });
+    await runObservers(deps.observers, (o) => o.onAccepted(stored, deps.observerCtx(now)));
+    // Only a visible reply to someone else is announced (AC-27; a hidden one would leak to the person answered).
+    if (target !== null && stored.replyToSubject !== null && stored.replyToSubject !== input.subject) {
+      await publishReply(deps.events, {
+        toSubject: stored.replyToSubject,
+        fromSubject: input.subject,
+        messageId: stored.id,
+        replyToId: target.id,
+        room,
+      });
+    }
+  }
+  return { ok: true, value: messageWireOf(stored, {}, input.subject) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
