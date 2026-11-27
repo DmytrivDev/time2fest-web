@@ -29,6 +29,7 @@ export const adminSlotRegistry: readonly AdminSlotRow[] = [
   { key: '17-streams', order: 17, label: 'Джерела', load: () => import('../admin/StreamsSlice').then((m) => m.StreamsSlice) },
   { key: '20-unattended', order: 20, label: 'Режим без нагляду', load: () => import('../admin/UnattendedSlice').then((m) => m.UnattendedSlice) },
   { key: '30-moderation', order: 30, label: 'Модерація й AI', load: () => import('../admin/ModerationSlice').then((m) => m.ModerationSlice) },
+  { key: '33-chat', order: 33, label: 'Чат', load: () => import('../admin/ChatSlice').then((m) => m.ChatSlice) },
   { key: '35-bans', order: 35, label: 'Бани', load: () => import('../admin/BansSlice').then((m) => m.BansSlice) },
   { key: '37-presence', order: 37, label: 'Присутність', load: () => import('../admin/PresenceSlice').then((m) => m.PresenceSlice) },
   { key: '40-site', order: 40, label: 'Стан сайту', load: () => import('../admin/SiteStateSlice').then((m) => m.SiteStateSlice) },

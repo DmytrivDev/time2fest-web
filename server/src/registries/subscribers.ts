@@ -4,6 +4,9 @@
  */
 import { processDeps } from '../adapters/processDeps';
 import { createCatalogR2Subscriber } from '../catalog/copy';
+import { createTimePendingSubscriber, type TimePendingDeps, type TimePendingEventBase } from '../chat/timePending';
+import { realClock } from '../clock';
+import { chatSystemOf } from '../endpoints/deps';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { createLiveFanOutSubscribers } from '../live/fanout';
 import { assertRegistry } from '../platform/registry';
@@ -47,8 +50,40 @@ const [liveFanOutChange, liveFanOutPatch] = createLiveFanOutSubscribers(async ()
 /** The catalog rebuild follows every committed catalog change, 150 s after the last (SPEC-08 AC-61). */
 const siteRebuild = createRebuildSubscriber(async () => (await processDeps()).rebuild?.());
 
+/** «Час уточнюється» follows every committed correction (SPEC-15 AC-37, AC-38): event bases are read at most once a minute. */
+const BASES_TTL_MS = 60_000;
+let timePendingDeps: Promise<TimePendingDeps> | undefined;
+function processTimePendingDeps(): Promise<TimePendingDeps> {
+  timePendingDeps ??= (async () => {
+    const deps = await processDeps();
+    // Like `registries/moments.ts`: the composition root is loaded lazily (it imports this registry).
+    const [{ payloadOf }, { createPayloadCorrectionReader }] = await Promise.all([import('../container'), import('../adapters/payloadCorrections')]);
+    const reader = createPayloadCorrectionReader(payloadOf(deps));
+    let bases: { at: number; byId: Map<string, TimePendingEventBase> } | undefined;
+    return {
+      system: chatSystemOf(deps),
+      now: () => deps.clock.now(),
+      log: deps.log,
+      async eventOf(eventId) {
+        const now = realClock.now();
+        if (bases === undefined || now - bases.at >= BASES_TTL_MS || !bases.byId.has(eventId)) {
+          const all = await reader.allEvents();
+          bases = { at: now, byId: new Map(all.map((b) => [b.eventId, { countryIso: b.countryIso, moment: b.moment }])) };
+        }
+        return bases.byId.get(eventId) ?? null;
+      },
+    };
+  })();
+  timePendingDeps.catch(() => {
+    timePendingDeps = undefined;
+  });
+  return timePendingDeps;
+}
+const chatTimePending = createTimePendingSubscriber(processTimePendingDeps);
+
 export const subscriberRegistry: readonly EventSubscriber[] = [
   catalogR2Copy,
+  chatTimePending,
   clockRefresh,
   liveFanOutChange,
   liveFanOutPatch,

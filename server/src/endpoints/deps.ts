@@ -52,6 +52,7 @@ import { createSqlMessageStore, createSqlReactionStore, createSqlRoomSettingsSto
 import { createChatPublisher, type ChatPublisher } from '../chat/publisher';
 import { createChatUpdates, type ChatUpdates } from '../chat/updates';
 import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
+import { createChatSystem, type ChatSystem } from '../chat/system';
 import { chatObservers, runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 
 function built<T>(value: T | undefined, name: string): T {
@@ -493,4 +494,17 @@ export function chatOf(served: Deps): ChatServices {
     chatCache.set(deps, built);
   }
   return built;
+}
+
+const chatSystemCache = new WeakMap<ChatServices, ChatSystem>();
+
+/** The system-message interface over `chatOf(deps)` (SPEC-15 [П-7]): one per chat services object. */
+export function chatSystemOf(served: Deps): ChatSystem {
+  const chat = chatOf(served);
+  let system = chatSystemCache.get(chat);
+  if (system === undefined) {
+    system = createChatSystem({ db: chat.db, messages: chat.messages, publisher: chat.publisher, alarm: { raise: (a) => served.alarm.raise(a) } });
+    chatSystemCache.set(chat, system);
+  }
+  return system;
 }

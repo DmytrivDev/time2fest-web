@@ -42,8 +42,8 @@ export const isOwner = (req: PayloadRequest) => passedGate(req) && roleOf(req.us
  */
 export const isStreamAgent = (req: PayloadRequest) => passedGate(req) && roleOf(req.user) === 'stream-agent';
 
-/** The body as text, read at most `MAX_BODY_BYTES + 1` bytes; `null` when it is longer than the limit. */
-export async function boundedText(req: PayloadRequest): Promise<string | null> {
+/** The body as text, read at most `max + 1` bytes (default `MAX_BODY_BYTES`); `null` when it is longer than the limit. */
+export async function boundedText(req: PayloadRequest, max: number = MAX_BODY_BYTES): Promise<string | null> {
   const body = (req as { body?: ReadableStream<Uint8Array> | null }).body;
   if (!body || typeof body.getReader !== 'function') return req.text ? req.text() : '';
   const reader = body.getReader();
@@ -53,7 +53,7 @@ export async function boundedText(req: PayloadRequest): Promise<string | null> {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
+    if (size > max) {
       await reader.cancel().catch(() => undefined);
       return null;
     }
@@ -62,16 +62,19 @@ export async function boundedText(req: PayloadRequest): Promise<string | null> {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-/** The parsed body of `schema`, or `null` (wrong type, empty, over 1 KB, not JSON, not the strict schema). */
-export async function jsonBodyOf<T>(req: PayloadRequest, schema: ZodType<T>): Promise<T | null> {
+/**
+ * The parsed body of `schema`, or `null` (wrong type, empty, over `max` bytes — 1 KB by default —, not JSON, not the
+ * strict schema). A larger `max` only for a body whose own limit needs it (chat announcements: 500 characters).
+ */
+export async function jsonBodyOf<T>(req: PayloadRequest, schema: ZodType<T>, max: number = MAX_BODY_BYTES): Promise<T | null> {
   if (!hasJsonContentType(req)) return null;
   // S07-02: a declared length over the limit (or malformed) is refused before reading; without a declared
   // length (the request may arrive re-wrapped by Next/Payload) the body is read as a stream and cut at the limit.
   const declared = req.headers.get('content-length');
-  if (declared !== null && (!/^\d{1,9}$/.test(declared) || Number(declared) > MAX_BODY_BYTES)) return null;
+  if (declared !== null && (!/^\d{1,9}$/.test(declared) || Number(declared) > max)) return null;
   try {
-    const text = await boundedText(req);
-    if (text === null || text.length === 0 || Buffer.byteLength(text, 'utf8') > MAX_BODY_BYTES) return null;
+    const text = await boundedText(req, max);
+    if (text === null || text.length === 0 || Buffer.byteLength(text, 'utf8') > max) return null;
     const parsed = schema.safeParse(JSON.parse(text));
     return parsed.success ? parsed.data : null;
   } catch {
