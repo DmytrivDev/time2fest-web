@@ -15,7 +15,7 @@ import { runInAuthScope } from '../auth/scope';
 import { ipHeaderValue } from '../auth/request';
 import { AUTH_BASE_PATH, AUTH_IP_HEADER } from '../auth/instance';
 import { authOf, rightsOf } from '../endpoints/deps';
-import { failure, originMiddleware, toResponse, validateMiddleware } from '../endpoints/pipeline';
+import { errors, failure, originMiddleware, toResponse, validateMiddleware } from '../endpoints/pipeline';
 import type { Ctx, Middleware, Outcome } from '../endpoints/types';
 import { DEVICE_COOKIE } from '../platform/device';
 import { fastIdempotencyStore, idemKey, runOnce, type IdempotencyRow } from '../platform/idempotency';
@@ -143,6 +143,23 @@ export const banMarkMiddleware: Middleware = {
   },
 };
 
+/** Error codes that are never final: the same request may succeed when retried (SPEC-15 P6). */
+const TRANSIENT_CODES: ReadonlySet<string> = new Set(['rate_limited', 'unavailable', 'network', 'unknown']);
+
+/**
+ * Whether an outcome is final and may be kept for repeats: a success, a 4xx such as validation, moderation or
+ * banned/forbidden, or `unavailable`/`chat-closed`. Transient failures (any 5xx — timeouts and dependency failures among them —
+ * and `rate_limited`) are not kept, so a retry with the same `clientId` runs fresh.
+ */
+export function isFinalOutcome(out: Outcome): boolean {
+  if (out instanceof Response) return false;
+  if (out.ok) return true;
+  // `unavailable`/`chat-closed` is the owner's switch, a final answer to this request (AC-10), not a fault.
+  if (out.error.code === 'unavailable' && out.error.reason === 'chat-closed') return true;
+  if (TRANSIENT_CODES.has(out.error.code)) return false;
+  return (errors[out.error.code] ?? 500) < 500;
+}
+
 export function idempotencyMiddleware(rows: readonly IdempotencyRow[] = idempotencyRegistry): Middleware {
   const byMethod = new Map(rows.map((r) => [r.method, r]));
   return {
@@ -177,6 +194,7 @@ export function idempotencyMiddleware(rows: readonly IdempotencyRow[] = idempote
           return out;
         },
         stores,
+        isFinalOutcome,
       );
     },
   };

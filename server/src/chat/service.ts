@@ -5,7 +5,7 @@
  * `moderation: 'ok'`) → observers → reply event. Every port is injected; time is `clock.now()` (NFR-8). Logs never
  * carry the text, the nick or the subject id (NFR-7). There is no `toast` field (В1).
  */
-import { isEnabled, type ApiError, type ChatMessageWire, type SiteSwitches } from '@time2fest/contracts';
+import { isEnabled, type ApiError, type ChatHistoryWire, type ChatMessageWire, type ChatReactionId, type SiteSwitches } from '@time2fest/contracts';
 import type { Outcome as VerdictOutcome } from '../domain/moderation/verdict';
 import type { Blocked } from '../domain/rights/blocked';
 import type { ChatConfig } from '../domain/chat/config';
@@ -19,8 +19,9 @@ import type { RightsDb } from '../rights/ports';
 import { publishReply, type ChatEventPorts } from './events';
 import type { ChatLimits } from './limits';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from './observers';
-import type { ChatMessageRow, NewChatMessage } from './ports';
+import type { ChatMessageRow, NewChatMessage, ReactionStore } from './ports';
 import type { ChatPublisher } from './publisher';
+import type { ChatUpdates } from './updates';
 import type { ChatMessageStore } from './store';
 import { messageWireOf } from './store';
 
@@ -168,6 +169,118 @@ export function createChatSendService(deps: ChatSendDeps): ChatSendService {
         }
       }
       return { ok: true, value: messageWireOf(stored, {}, input.subject) };
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// History, react, remove (SPEC-15 W20 … W22; AC-10, AC-17 … AC-19, AC-22 … AC-25, AC-28, AC-29, AC-56, [А4], [А5]).
+
+export interface ChatHistoryInput {
+  room: string;
+  /** 1 … `historyLimit`; absent → `historyLimit`. */
+  limit?: number;
+  /** The session's subject; absent → the public view, the same for everybody. */
+  viewer?: string;
+}
+
+export interface ChatReactInput {
+  subject: string;
+  room: string;
+  messageId: string;
+  reaction: ChatReactionId;
+  on: boolean;
+}
+
+export interface ChatRemoveInput {
+  subject: string;
+  messageId: string;
+}
+
+export type ChatActionResult<T> = { ok: true; value: T } | { ok: false; error: ApiError };
+
+export interface ChatActionsDeps {
+  config: Pick<ChatConfig, 'historyLimit'>;
+  db(): Promise<RightsDb>;
+  messages: ChatMessageStore;
+  reactions: ReactionStore;
+  publisher: Pick<ChatPublisher, 'publishDeleted'>;
+  updates: Pick<ChatUpdates, 'markDirty'>;
+  limits: Pick<ChatLimits, 'claimReaction'>;
+  clock: { now(): number };
+  catalogIsos(): Promise<ReadonlySet<string>>;
+  switches(): Promise<SiteSwitches>;
+  authorIdOf(subject: string, now: number): Promise<string>;
+  /** The exact channel name of the room (with the test-class prefix, AC-56); undefined when it has none. */
+  channelOf(room: string): string | undefined;
+  log: { warn(fields: Record<string, unknown>): void };
+}
+
+export interface ChatActionsService {
+  history(input: ChatHistoryInput): Promise<ChatActionResult<ChatHistoryWire>>;
+  react(input: ChatReactInput): Promise<ChatActionResult<null>>;
+  remove(input: ChatRemoveInput): Promise<ChatActionResult<null>>;
+}
+
+const fail = <T>(error: ApiError): ChatActionResult<T> => ({ ok: false, error });
+const CLOSED: ApiError = { code: 'unavailable', reason: 'chat-closed' };
+
+export function createChatActionsService(deps: ChatActionsDeps): ChatActionsService {
+  const roomOf = async (raw: string) => parseRoom(raw, await deps.catalogIsos());
+  const open = async (room: string) => isEnabled(await deps.switches(), { kind: 'room', room });
+
+  return {
+    async history(input) {
+      const room = await roomOf(input.room);
+      if (room === null) return fail({ code: 'validation', reason: 'invalid-input', message: 'room' });
+      const channel = deps.channelOf(room);
+      if (channel === undefined) return fail({ code: 'unavailable' });
+      const limit = Math.min(input.limit ?? deps.config.historyLimit, deps.config.historyLimit);
+      const viewer = input.viewer ?? null;
+      const db = await deps.db();
+      // Newest first from the store; the wire order is `compareMessages` (oldest first, AC-17).
+      const rows = (await deps.messages.visibleHistory(db, room, limit, viewer)).reverse();
+      const counts = await deps.reactions.counts(db, rows.map((r) => r.id), viewer ?? undefined);
+      const value: ChatHistoryWire = { messages: rows.map((r) => messageWireOf(r, counts.get(r.id), viewer)), channel };
+      // Viewer fields only in the private (session) answer ([А4], AC-18).
+      if (viewer !== null) value.viewerAuthorId = await deps.authorIdOf(viewer, deps.clock.now());
+      return { ok: true, value };
+    },
+
+    async react(input) {
+      const room = await roomOf(input.room);
+      if (room === null) return fail({ code: 'validation', reason: 'invalid-input', message: 'room' });
+      if (!(await open(room))) return fail(CLOSED);
+      const db = await deps.db();
+      const target = await deps.messages.get(db, input.messageId);
+      if (!targetOk(target === null ? null : { ...target, deleted: target.deletedAt !== null }, room)) return fail({ code: 'not_found' });
+      const now = deps.clock.now();
+      const claim = await deps.limits.claimReaction(input.subject, now);
+      if (!claim.ok) return fail({ code: 'rate_limited', retryAfterMs: claim.retryAfterMs });
+      // The row is written first; only then is the message marked dirty. Every `update` reads the full counts from
+      // the table, so a node lost between the two only loses this interval's realtime `update` (Planner decisions).
+      const changed = input.on
+        ? await deps.reactions.add(db, { messageId: input.messageId, subjectId: input.subject, reaction: input.reaction, createdAt: now })
+        : await deps.reactions.remove(db, input.messageId, input.subject, input.reaction);
+      if (changed) deps.updates.markDirty(room, input.messageId, now);
+      return { ok: true, value: null };
+    },
+
+    async remove(input) {
+      const db = await deps.db();
+      const row = await deps.messages.get(db, input.messageId);
+      if (row === null) return fail({ code: 'not_found' });
+      if (!(await open(row.room))) return fail(CLOSED);
+      if (row.kind !== 'regular' || row.subjectId !== input.subject) return fail({ code: 'forbidden' });
+      // A repeat is `ok` and publishes nothing (AC-28).
+      if (row.deletedAt !== null) return { ok: true, value: null };
+      const marked = await deps.messages.markDeleted(db, row.id, input.subject, deps.clock.now());
+      // A hidden message was never broadcast, so there is nothing to take back on the channel.
+      if (marked && row.moderation === 'ok') {
+        const status = await deps.publisher.publishDeleted(row.room, row.id).catch(() => 'failed' as const);
+        if (status === 'failed') deps.log.warn({ event: 'chat-remove-publish', result: status });
+      }
+      return { ok: true, value: null };
     },
   };
 }

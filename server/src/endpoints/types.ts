@@ -248,6 +248,12 @@ export interface RouteRow {
   /** A public route: cacheable at the edge, its `Set-Cookie` stripped (SPEC-05 W15). */
   public?: true;
   /**
+   * A non-public route (not in `PUBLIC_ROUTES`, not cached by the edge) whose answer to a request WITHOUT a subject
+   * may carry the handler's own `public` `Cache-Control`; `finalize` then keeps it and sets no cookie (SPEC-15 AC-19,
+   * chat history). With a subject the usual non-public rules apply.
+   */
+  publicWhenAnonymous?: true;
+  /**
    * A non-public route whose response headers are fixed by an earlier contract: `finalize` does not add the SPEC-10 device
    * cookie (AC-1). Only `/api/time` (headers of `functions/api/time.ts`, AC-40) and the edge probe door (exact
    * `Set-Cookie`, SPEC-05 AC-35); neither reads `ctx.device`.

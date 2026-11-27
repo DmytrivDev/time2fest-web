@@ -96,10 +96,14 @@ function hasNoStore(value: string | null): boolean {
  * - Public route: `Cache-Control` is kept; any `Set-Cookie` is dropped with a warning.
  * - Non-public route and a request without a valid `__Host-t2f_device`: the device cookie is appended (SPEC-10 AC-1),
  *   unless the row is `noDeviceCookie` (fixed headers: `/api/time`, the edge probe door).
+ * - A `publicWhenAnonymous` row answered without a subject with a `public` `Cache-Control` (SPEC-15 AC-19): treated
+ *   as public for that answer — the header is kept and no cookie is set, so the bytes are the same for everybody.
  */
-function finalize(res: Response, route: RouteRow, log: Logger, newDeviceId?: string): Response {
+function finalize(res: Response, route: RouteRow, log: Logger, newDeviceId?: string, anonymous = false): Response {
   const headers = new Headers(res.headers);
-  if (route.public) {
+  const publicAnswer =
+    route.publicWhenAnonymous === true && anonymous && /^\s*public(,|\s|$)/i.test(headers.get('cache-control') ?? '') && !headers.has('set-cookie');
+  if (route.public || publicAnswer) {
     if (headers.has('set-cookie')) {
       headers.delete('set-cookie');
       log.warn({ event: 'public-set-cookie', route: route.key });
@@ -314,6 +318,6 @@ export function createDispatcher({ routes, middleware, deps, edge }: DispatcherI
         outcome = failure('unknown', { message: logId });
       }
     }
-    return finalize(toResponse(outcome), route, deps.log, ctx.deviceIsNew ? device : undefined);
+    return finalize(toResponse(outcome), route, deps.log, ctx.deviceIsNew ? device : undefined, ctx.subject === undefined);
   };
 }

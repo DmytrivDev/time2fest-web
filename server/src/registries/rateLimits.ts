@@ -30,9 +30,16 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // The public build-time read of the catalog (AC-63): 30 a minute per client (SPEC-05 daily fingerprint),
   // counted in this process if Redis is down.
   { key: 'catalog-read', limit: 30, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  // Chat history (SPEC-15 AC-40, [А5]): 120 a minute per device, memory fallback (a read never fails closed).
+  { key: 'chat-history', limit: 120, windowMs: 60_000, keys: ['device'], onStoreDown: 'memory' },
   // Own-subject writes of SPEC-11 (nick check, profile, schedule): 30 a minute per subject, counted in this process
   // if Redis is down (not a security boundary; the email change uses the fail-closed code rows).
   { key: 'chat-nick-check', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat react (SPEC-15 AC-40): the outer guard; looser than the configurable `reactionsPerMin` (30) of the service,
+  // which answers the 31st reaction with `retryAfterMs` (AC-25) and can be raised without a code change (AC-55).
+  { key: 'chat-react', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat remove (SPEC-15 AC-40): 30 a minute per subject.
+  { key: 'chat-remove', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   // Chat send (SPEC-15 AC-40, [П-4]): the outer guard per subject, counted in this process if Redis is down. Looser
   // than the configurable 2 s interval of the service (AC-8, AC-55), so an idempotent repeat (AC-9) reaches the
   // idempotency step instead of being refused here.

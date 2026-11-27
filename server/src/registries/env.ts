@@ -129,6 +129,11 @@ export const envRegistry: readonly EnvBlock[] = [
     ],
   },
   {
+    // SPEC-15: chat limits and the greetings counter (JSON, optional; invalid → boot refuses, AC-55).
+    key: 'chat',
+    vars: [{ name: 'T2F_CHAT_CONFIG', schema: z.string().min(1).optional() }],
+  },
+  {
     key: 'edge',
     vars: [
       { name: 'T2F_EDGE_SECRET', schema: z.string().min(32).optional(), secret: true, requiredIn: ['rehearsal', 'production'] },
@@ -143,11 +148,6 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'T2F_YOUTUBE_API_KEY', schema: z.string().min(1).optional(), secret: true },
       { name: 'T2F_YOUTUBE_BASE_URL', schema: z.url().optional() },
     ],
-  },
-  {
-    // SPEC-15: chat limits and the greetings counter (JSON, optional; invalid → boot refuses, AC-55).
-    key: 'chat',
-    vars: [{ name: 'T2F_CHAT_CONFIG', schema: z.string().min(1).optional() }],
   },
   {
     // SPEC-10: mail. Main transport = SMTP_HOST / SMTP_PORT (block `platform`) + SMTP_USER / SMTP_PASSWORD (Resend);

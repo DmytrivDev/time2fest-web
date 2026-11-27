@@ -5,7 +5,9 @@
  * - Room window: the rooms a subject wrote to in the sliding window (`chat:rooms:<subject>`, JSON list), rule `roomAllowed`.
  * - Interval: one send per `sendIntervalMs` per subject (`chat:int:<subject>`, `SET NX PX` + stored time).
  * - Slow mode: the room's seconds (`chat_room_settings`, else the config) and the subject's last send into the room.
- * When Redis is down, the room window and the interval are kept in this node's memory store (AC-8).
+ * - Reactions: `reactionsPerMin` per subject in a sliding 60 s window by clock time (`chat:react:<subject>`, JSON list
+ *   of clock times; AC-25).
+ * When Redis is down, the room window, the interval and the reaction window are kept in this node's memory store (AC-8).
  */
 import type { ChatConfig } from '../domain/chat/config';
 import { roomAllowed as roomRule } from '../domain/chat/roomWindow';
@@ -19,7 +21,7 @@ export interface ChatLimitsDeps {
   /** The in-process fallback store. */
   memory: FastStore;
   settings: RoomSettingsStore;
-  config: Pick<ChatConfig, 'sendIntervalMs' | 'roomsPer10Min' | 'roomWindowMs' | 'slowModeSeconds'>;
+  config: Pick<ChatConfig, 'sendIntervalMs' | 'roomsPer10Min' | 'roomWindowMs' | 'slowModeSeconds'> & Partial<Pick<ChatConfig, 'reactionsPerMin'>>;
 }
 
 export type IntervalClaim = { ok: true } | { ok: false; retryAfterMs: number };
@@ -35,7 +37,12 @@ export interface ChatLimits {
   claimInterval(subject: string, now: number): Promise<IntervalClaim>;
   /** Gives back an interval taken at `now` (the send did not happen). */
   releaseInterval(subject: string, now: number): Promise<void>;
+  /** Counts one reaction call of the subject at `now`, or tells how long to wait (AC-25). */
+  claimReaction(subject: string, now: number): Promise<IntervalClaim>;
 }
+
+/** The reaction window (`reactionsPerMin` is per minute). */
+export const REACTION_WINDOW_MS = 60_000;
 
 /** Cleanup lifetime on top of the window, so a slightly ahead test clock still finds the list. */
 const TTL_SLACK_MS = 60_000;
@@ -47,6 +54,17 @@ interface RoomHit {
 
 export const roomsKey = (subject: string): string => `chat:rooms:${subject}`;
 export const intervalKey = (subject: string): string => `chat:int:${subject}`;
+export const reactionsKey = (subject: string): string => `chat:react:${subject}`;
+
+function parseTimes(raw: string | null): number[] {
+  if (raw === null) return [];
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return Array.isArray(v) ? v.filter((t): t is number => typeof t === 'number' && Number.isFinite(t)) : [];
+  } catch {
+    return [];
+  }
+}
 
 function parseHits(raw: string | null): RoomHit[] {
   if (raw === null) return [];
@@ -117,6 +135,22 @@ export function createChatLimits(deps: ChatLimitsDeps): ChatLimits {
       await withFallback(async (s) => {
         if ((await s.get(key)) === String(now)) await s.del(key);
       }).catch(() => undefined);
+    },
+
+    async claimReaction(subject, now) {
+      const limit = cfg.reactionsPerMin ?? 30;
+      const key = reactionsKey(subject);
+      return withFallback(async (s): Promise<IntervalClaim> => {
+        // Times outside the window, or ahead of the clock (test reset), no longer count.
+        const times = parseTimes(await s.get(key)).filter((t) => t > now - REACTION_WINDOW_MS && t <= now);
+        if (times.length >= limit) {
+          const oldest = Math.min(...times);
+          return { ok: false, retryAfterMs: Math.max(1, oldest + REACTION_WINDOW_MS - now) };
+        }
+        times.push(now);
+        await s.set(key, JSON.stringify(times), REACTION_WINDOW_MS + TTL_SLACK_MS);
+        return { ok: true };
+      });
     },
   };
 }
