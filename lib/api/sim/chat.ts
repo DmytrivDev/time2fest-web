@@ -138,15 +138,14 @@ export function createSimChat(): ChatService {
           hasPass: accountHasPass(useAuthStore.getState()),
           canWrite: (room) => roomWriteAllowed(written, room, now),
           slowSeconds: slowNow(req.room, now),
-          sentAt: g.chat.sentAt,
+          // Slow mode is the service's rule: the adapter's own sends count too (the field records in the guest store).
+          sentAt: [...g.chat.sentAt, ...written.map((w) => w.at)],
           available: tc.chatAvailable && !tc.offlineSimulated,
           ...(reply?.author ? { replyTo: { id: reply.id, nick: reply.author.nick, excerpt: excerptOf(reply.text ?? '') } } : {}),
         },
       );
       if (!res.ok) return { ok: false, error: sendError(res.error, res.retryInSec) };
       written.push({ room: req.room, at: now });
-      // Slow mode is the service's rule: the send is recorded here (the field's own record of the same instant is harmless).
-      g.recordSent(now);
       useChatFeed.getState().append([res.message]);
       return ok(res.message);
     },

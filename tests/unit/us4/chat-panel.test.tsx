@@ -233,8 +233,8 @@ describe('ChatPanel — ліміти й режими (FR-052)', () => {
     const user = userEvent.setup();
     setup(SLOW);
     useGuestStore.setState({ chat: { lastRoom: 'world', sentAt: [SLOW - 7_000] } });
-    await waitFor(() => expect(screen.getByRole('button', { name: /Надіслати — зачекай 8 с/ })).toHaveAttribute('aria-disabled', 'true'));
-    expect(document.querySelector('[data-row="slow-hint"]')?.textContent).toMatch(/Повільний режим: можна писати через 8 с/);
+    await waitFor(() => expect(screen.getByRole('button', { name: /Надіслати — зачекай 8\s+с/ })).toHaveAttribute('aria-disabled', 'true'));
+    expect(document.querySelector('[data-row="slow-hint"]')?.textContent).toMatch(/Повільний режим: можна писати через 8\s+с/);
     await user.type(field(), 'ще одне');
     await user.click(screen.getByRole('button', { name: /зачекай/ }));
     expect(useGuestStore.getState().chat.sentAt).toHaveLength(1);
