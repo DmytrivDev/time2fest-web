@@ -117,10 +117,11 @@ export function isChatMessage(x: unknown): x is ChatMessageLike {
   return true;
 }
 
-export function isChatHistory(x: unknown): x is { messages: ChatMessageLike[]; viewerAuthorId?: string; channel: string } {
+export function isChatHistory(x: unknown): x is { messages: ChatMessageLike[]; viewerAuthorId?: string; channel: string; slowModeSeconds?: number } {
   return (
     isRec(x) &&
-    onlyKeys(x, ['messages', 'viewerAuthorId', 'channel']) &&
+    onlyKeys(x, ['messages', 'viewerAuthorId', 'channel', 'slowModeSeconds']) &&
+    (x.slowModeSeconds === undefined || (isMs(x.slowModeSeconds) && x.slowModeSeconds >= 1 && x.slowModeSeconds <= 3600)) &&
     Array.isArray(x.messages) &&
     x.messages.length <= 200 &&
     x.messages.every(isChatMessage) &&

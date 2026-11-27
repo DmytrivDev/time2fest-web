@@ -173,6 +173,21 @@ export function describeDomain(name: string, makeService: () => ChatService, ctx
       }
     });
 
+    it('slow mode: a reader who opens the room while it is on sees it after reading the history; off again → 0', async () => {
+      const room = ctx.rooms()[3]!;
+      await ctx.setSlow(room, 15);
+      try {
+        const svc = makeService();
+        await unwrap(svc.history(room));
+        expect(svc.slowModeSeconds(room, ctx.now())).toBe(15);
+        await ctx.setSlow(room, 0);
+        await unwrap(svc.history(room));
+        expect(svc.slowModeSeconds(room, ctx.now())).toBe(0);
+      } finally {
+        await ctx.setSlow(room, 0);
+      }
+    });
+
     it('send: a second message within 2 s of the first answers rate_limited (server interval)', async (t) => {
       if (!ctx.serverRules) return t.skip();
       const w = await writer();

@@ -26,6 +26,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       db: chat.db,
       messages: chat.messages,
       reactions: chat.reactions,
+      settings: chat.settings,
       publisher: chat.publisher,
       updates: chat.updates,
       limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, config: chat.config }),

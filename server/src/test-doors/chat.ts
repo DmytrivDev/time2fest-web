@@ -6,7 +6,10 @@
  * - `POST /api/_test/chat/seed {room, messages[]}` — inserts and publishes messages at a given time (`createdAt`,
  *   default the server clock). A regular element is `{text, nick, flagCode, createdAt?, badges?, lang?}` (no subject; the
  *   author id is derived from the nick); a system element is `{system, createdAt?, id?}` and goes through the system
- *   interface (allowed kinds only). Answers the ids in input order.
+ *   interface (allowed kinds only). Answers the ids in input order. Board extras of a regular element (P14b, so a seed
+ *   can repeat a sim dump row for row): `replyTo` — the index of an earlier regular element of the same call, or a
+ *   stored quote `{id, nick, excerpt}` (a target outside the seed); `reactions` — counts per reaction id (distinct
+ *   synthetic subjects `seed:<message id>:<reaction>:<n>`); `deleted` — the row is stored as removed by its author.
  * - `POST /api/_test/chat/slow {room, seconds}` — the room's slow-mode row (`chat_room_settings`) and a `slow-mode`
  *   event on the room channel.
  * - `POST /api/_test/chat/flush {}` — closes the open batches and the counter minute now: waits out the realtime batch
@@ -31,6 +34,7 @@ import type { ChatMessageRow, NewChatMessage } from '../chat/ports';
 import { BATCH_MIN_GAP_MS, BATCH_WINDOW_MS } from '../realtime/batcher';
 import { detectLang } from '../domain/chat/lang';
 import { newMessageId } from '../domain/chat/ids';
+import { excerptOf } from '../domain/chat/text';
 import { chatOf, chatSystemOf } from '../endpoints/deps';
 import { failure } from '../endpoints/pipeline';
 import type { Deps, Outcome } from '../endpoints/types';
@@ -59,7 +63,18 @@ const authorIdOf = (nick: string): string => `seed-${createHash('sha256').update
 const seedSystemElement = z
   .object({ system: chatSystemSchema, createdAt: z.number().int().nonnegative().optional(), id: z.string().min(1).max(64).optional() })
   .strict();
-export const ChatSeedDoorBody = chatSeedDoor.extend({ messages: z.array(z.union([chatSeedDoor.shape.messages.element, seedSystemElement])).min(1).max(500) });
+/** A regular element: the contract's, plus the board extras (reply, reaction counts, deleted). */
+const seedRegularElement = chatSeedDoor.shape.messages.element.extend({
+  replyTo: z
+    .union([
+      z.number().int().nonnegative(),
+      z.object({ id: z.string().min(1).max(64), nick: z.string().max(64), excerpt: z.string().max(200) }).strict(),
+    ])
+    .optional(),
+  reactions: z.partialRecord(z.enum(CHAT_REACTION_IDS), z.number().int().min(1).max(5000)).optional(),
+  deleted: z.boolean().optional(),
+});
+export const ChatSeedDoorBody = chatSeedDoor.extend({ messages: z.array(z.union([seedRegularElement, seedSystemElement])).min(1).max(500) });
 export const ChatTrafficDoorBody = chatTrafficDoor.extend({
   reaction: z.enum(CHAT_REACTION_IDS).optional(),
   durationMs: z.number().int().min(0).max(60_000).optional(),
@@ -111,7 +126,9 @@ export const chatSeedDoorRow: DoorRow = {
     const db = await chat.db();
     const ids: string[] = [];
     const regular: ChatMessageRow[] = [];
-    for (const m of messages) {
+    /** Rows of this call by input index (regular only), for `replyTo: <index>`. */
+    const byIndex = new Map<number, ChatMessageRow>();
+    for (const [index, m] of messages.entries()) {
       const at = m.createdAt ?? now;
       if ('system' in m) {
         const { kind, ...payload } = m.system;
@@ -120,7 +137,27 @@ export const chatSeedDoorRow: DoorRow = {
         ids.push(id);
         continue;
       }
-      const { row } = await chat.messages.insert(db, regularRow(room, at, m));
+      let replyTo: NewChatMessage['replyTo'] = null;
+      if (typeof m.replyTo === 'number') {
+        const target = index > m.replyTo ? byIndex.get(m.replyTo) : undefined;
+        if (target === undefined) return failure('validation', { reason: 'reply-index' });
+        replyTo = { id: target.id, nick: target.nick ?? '', excerpt: excerptOf(target.text ?? '') };
+      } else if (m.replyTo !== undefined) replyTo = m.replyTo;
+      let { row } = await chat.messages.insert(db, { ...regularRow(room, at, m), replyTo });
+      byIndex.set(index, row);
+      const counts = Object.entries(m.reactions ?? {}) as [ChatReactionId, number][];
+      for (const [reaction, count] of counts) {
+        await db.query(
+          `INSERT INTO chat_reactions (message_id, subject_id, reaction, created_at)
+           SELECT $1, 'seed:' || $1 || ':' || $2 || ':' || g, $2, $3 FROM generate_series(1, $4::int) AS g
+           ON CONFLICT DO NOTHING`,
+          [row.id, reaction, at, count],
+        );
+      }
+      if (m.deleted === true) {
+        await db.query('UPDATE chat_messages SET deleted_at = $2 WHERE id = $1', [row.id, at]);
+        row = { ...row, deletedAt: at };
+      }
       regular.push(row);
       ids.push(row.id);
     }

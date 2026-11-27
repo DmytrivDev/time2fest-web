@@ -275,24 +275,28 @@ export function Message({
     return <ToastGreeting message={message} payload={message.system} lookup={lookup} className={className} />;
   }
 
-  // Оголошення Time2Fest (AC-46): окремий вид — рамка 1 px `highlight`, тло `highlight-tint`, значок і підпис; без автора,
-  // прапора, реакцій і «⋯». Текст — звичайний (без розмітки й автопосилань, NFR-6).
+  // Оголошення Time2Fest (AC-46; погоджений стан №6, `pdz-06-07-chat-announcement`): рамка 1 px `highlight`, радіус
+  // `radius-md` (10 px), тло `highlight-tint`; шапка `caption` 13 px, рядок 18 px, 700, `highlight` — значок, «Time2Fest» і «· оголошення»
+  // (500, `text-muted`); текст — як звичайне повідомлення (`text-chat`). Без автора, прапора, реакцій і «⋯»; текст
+  // звичайний (без розмітки й автопосилань, NFR-6).
   if (message.kind === 'system' && message.system?.kind === 'announcement') {
+    const [brand = 'Time2Fest', ...rest] = t('announcementCaption').split(' · ');
     return (
       <li
         data-kind="system"
         data-system="announcement"
         data-msg-id={message.id}
         className={cn(
-          't2f-sys mx-2 my-1.5 flex flex-col gap-1 rounded-sm border border-highlight bg-highlight-tint px-2 py-1.5 text-text',
+          'mx-2 my-1.5 flex flex-col gap-1 rounded-md border border-highlight bg-highlight-tint px-2.5 pt-2 pb-2.5',
           className,
         )}
       >
-        <span className="flex items-center gap-2 text-highlight">
-          <Mark label={false} />
-          <span>{t('announcementCaption')}</span>
-        </span>
-        <span className="min-w-0 whitespace-pre-wrap break-words">{message.system.text}</span>
+        <div className="flex items-center gap-1.5 text-caption leading-4.5 font-bold text-highlight">
+          <Mark />
+          {brand}
+          {rest.length > 0 && <span className="font-medium text-text-muted">· {rest.join(' · ')}</span>}
+        </div>
+        <p className="t2f-msg-text text-chat text-text whitespace-pre-wrap">{message.system.text}</p>
       </li>
     );
   }

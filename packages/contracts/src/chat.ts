@@ -130,6 +130,9 @@ export interface ChatHistoryWire {
   viewerAuthorId?: string;
   /** Channel name from the server (test class adds a prefix). */
   channel: string;
+  /** The room's slow mode, seconds; present only while it is on (absent = off). Lets a reader who opens the room
+   * during slow mode see it without waiting for a `slow-mode` push (SPEC-15 P14b). */
+  slowModeSeconds?: number;
 }
 
 export type ChatEventWire =

@@ -67,6 +67,33 @@ describe('chat-seed', () => {
     expect(Number(stamped.rows[0]!.n)).toBe(2);
   });
 
+  it('P14b board extras: reply by index or stored quote, reaction counts, deleted', { timeout: 30_000 }, async () => {
+    const at = c.now() - 30_000;
+    const r = await door('seed', {
+      room: 'country:ES',
+      messages: [
+        { text: '¿Cuánto falta para medianoche?', nick: 'Lucía', flagCode: 'ES', createdAt: at, reactions: { heart: 2, clap: 5 } },
+        { text: 'Diez minutos', nick: 'Pablo', flagCode: 'ES', createdAt: at + 1, replyTo: 0 },
+        { text: 'Hola', nick: 'Ana', flagCode: 'ES', createdAt: at + 2, replyTo: { id: 'ambient:x', nick: 'Даша', excerpt: 'Скільки ще?' } },
+        { text: 'oops', nick: 'Sofía', flagCode: 'ES', createdAt: at + 3, deleted: true, reactions: { fire: 1 } },
+      ],
+    });
+    expect(r.status).toBe(200);
+    const ids = r.value!.ids as string[];
+    const shown = await history('country:ES');
+    const byId = (id: string) => shown.find((m) => m.id === id)!;
+    expect(byId(ids[0]!).reactions).toEqual({ heart: { count: 2 }, clap: { count: 5 } });
+    expect(byId(ids[1]!).replyTo).toEqual({ id: ids[0], nick: 'Lucía', excerpt: '¿Cuánto falta para medianoche?' });
+    expect(byId(ids[2]!).replyTo).toEqual({ id: 'ambient:x', nick: 'Даша', excerpt: 'Скільки ще?' });
+    expect(byId(ids[3]!)).toMatchObject({ deleted: true, author: { nick: 'Sofía' } });
+    expect(byId(ids[3]!).text).toBeUndefined();
+    // A reply index must point at an earlier regular element of the same call.
+    const bad = await door('seed', { room: 'country:ES', messages: [{ text: 'x', nick: 'n', flagCode: 'ES', replyTo: 0 }] });
+    expect(bad.status).toBe(400);
+    await c.pool.query(`DELETE FROM chat_reactions WHERE message_id = ANY($1::text[])`, [ids]);
+    await c.pool.query(`DELETE FROM chat_messages WHERE room = 'country:ES'`);
+  });
+
   it('an invalid room, an unknown field and a refused system kind are validation errors', async () => {
     expect((await door('seed', { room: 'mars', messages: [{ text: 'x', nick: 'n', flagCode: 'UA' }] })).status).toBe(400);
     expect((await door('seed', { room: 'world', messages: [{ text: 'x', nick: 'n', flagCode: 'UA', toast: 5 }] })).status).toBe(400);

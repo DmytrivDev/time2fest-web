@@ -237,6 +237,7 @@ describe('node restarted (planner decision, AC-24)', () => {
       db: chat.db,
       messages: chat.messages,
       reactions: chat.reactions,
+      settings: chat.settings,
       publisher: chat.publisher,
       updates,
       limits: createChatLimits({ fast: () => c.h.deps.redis, memory: c.h.deps.memory, settings: chat.settings, config: chat.config }),

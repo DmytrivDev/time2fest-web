@@ -32,6 +32,7 @@ interface History {
   messages: Msg[];
   viewerAuthorId?: string;
   channel: string;
+  slowModeSeconds?: number;
 }
 
 const path = (room: string, limit?: number) => `/api/chat/rooms/${encodeURIComponent(room)}/history${limit === undefined ? '' : `?limit=${limit}`}`;
@@ -193,6 +194,24 @@ describe('history (AC-17, AC-18, AC-19, AC-56)', () => {
     expect((await history(null, 'world')).body.value.channel).toBe(`chat:${prefix}world`);
     const bad = await history(null, 'country:ZZ');
     expect(bad.res.status).toBe(400);
+  });
+
+  it('P14b: slowModeSeconds comes from the room settings (absent when off), for anonymous and session readers', { timeout: 30_000 }, async () => {
+    const chat = chatOf(c.h.deps);
+    const db = await chat.db();
+    const slowRoom = 'country:DE';
+    const p = await chatGuest(c, 'slow', made);
+    try {
+      expect((await history(null, slowRoom)).body.value.slowModeSeconds).toBeUndefined();
+      await chat.settings.setSlow(db, slowRoom, 15, c.now());
+      expect((await history(p, slowRoom)).body.value.slowModeSeconds).toBe(15);
+      expect((await history(null, slowRoom, 5)).body.value.slowModeSeconds).toBe(15);
+      expect((await history(null, 'country:FR', 5)).body.value.slowModeSeconds).toBeUndefined();
+      await chat.settings.setSlow(db, slowRoom, 0, c.now());
+      expect((await history(p, slowRoom)).body.value.slowModeSeconds).toBeUndefined();
+    } finally {
+      await c.pool.query('DELETE FROM chat_room_settings WHERE room = $1', [slowRoom]);
+    }
   });
 
   it('AC-40: the 121st history call in a minute from one device -> rate_limited', { timeout: 60_000 }, async () => {

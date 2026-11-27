@@ -47,10 +47,16 @@ describe('announcement (AC-46)', () => {
         <Message message={announcement('Трансляція зсунулась')} onOpenMenu={vi.fn()} onReact={vi.fn()} />,
         lang as keyof typeof LOCALES,
       );
-      expect(screen.getByText(row.caption)).toBeInTheDocument();
       const li = container.querySelector('li[data-system="announcement"]') as HTMLElement;
-      expect(li).toHaveClass('border', 'border-highlight', 'bg-highlight-tint');
-      expect(li.querySelector('.t2f-sys-mark')).not.toBeNull();
+      // Погоджений стан №6: шапка «Time2Fest» + «· оголошення» (приглушено), текст — `text-chat`.
+      const head = li.firstElementChild as HTMLElement;
+      // Як у макеті: «Time2Fest» і «· …» — окремі елементи флексу, проміжок дає `gap`.
+      expect(head.textContent).toBe(row.caption.replace(' · ', '· '));
+      expect(head).toHaveClass('font-bold', 'text-highlight');
+      expect(head.querySelector('span.font-medium.text-text-muted')?.textContent).toBe(`· ${row.caption.split(' · ')[1]}`);
+      expect(li).toHaveClass('border', 'border-highlight', 'bg-highlight-tint', 'rounded-md');
+      expect(li.querySelector('p.t2f-msg-text.text-chat')?.textContent).toBe('Трансляція зсунулась');
+      expect(head.querySelector('.t2f-sys-mark[role="img"]')).not.toBeNull();
       expect(li.querySelector('button')).toBeNull();
       expect(li.querySelector('[data-chat-author]')).toBeNull();
     });

@@ -2,6 +2,7 @@
  * SPEC-15 · AC-44, AC-45, NFR-9 (browser). Integration build + worktree server (`node server/scripts/stack.mjs serve`),
  * `T2F_E2E_SERVER` set; serial (`server-clock` project: it moves the one shared server clock).
  * Chat routes are faulted by Playwright interception (no door faults routes); rooms are seeded through `chat-seed`.
+ * `room-forbidden` is the real server rule (P14b): five rooms written over http from the page, the sixth from the UI.
  * The video is the YouTube stub (no sound).
  */
 import type { Page } from '@playwright/test';
@@ -71,26 +72,45 @@ test('AC-45: door site chat:false -> unavailable on home and on the country page
   void request;
 });
 
-test('AC-45: "room-forbidden" from the server -> "not sent", the text stays in the composer', async ({ page }) => {
+test('AC-45: "room-forbidden" from the server (sixth room in 10 min) -> "not sent", the text stays in the composer', async ({ page }) => {
   await openAt(page, '/');
-  await page.route('**/api/chat/send', (route) =>
-    route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ ok: false, error: { code: 'forbidden', reason: 'room-forbidden' } }) }),
-  );
+  // The page's own guest gets a nick and writes to five country rooms over http (same cookies and origin as the UI),
+  // 2.1 s apart (the server's 2 s interval between two sends of one subject).
+  const answers = await page.evaluate(async () => {
+    const json = async (url: string, method: string, body: unknown) => {
+      const r = await fetch(url, { method, credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      return { status: r.status, body: (await r.json().catch(() => null)) as { ok?: boolean; error?: { reason?: string } } | null };
+    };
+    const out = [await json('/api/me/profile', 'PATCH', { nick: `P14b${Date.now().toString(36).slice(-6)}`, flagCode: 'UA' })];
+    for (const [i, iso] of ['FR', 'DE', 'IT', 'ES', 'PL'].entries()) {
+      if (i > 0) await new Promise((r) => setTimeout(r, 2_100));
+      out.push(await json('/api/chat/send', 'POST', { clientId: `p14b-${iso}-${Date.now()}`, room: `country:${iso}`, text: `Привіт, ${iso}!` }));
+    }
+    return out;
+  });
+  expect(answers.map((a) => a.status), JSON.stringify(answers)).toEqual([200, 200, 200, 200, 200, 200]);
+  // The sixth room is the world room of the home page. The site keeps the guest's nick locally, so the first own
+  // message from the UI still asks for it (same subject, same server limit).
+  await page.waitForTimeout(2_100);
+  const refused = page.waitForResponse((r) => r.url().includes('/api/chat/send') && r.request().method() === 'POST', { timeout: 60_000 });
   await field(page).fill('Привіт зі шостої кімнати');
   await page.getByRole('button', { name: /^Надіслати/ }).click();
-  // First own message: the nick dialog (the guest has no nick yet).
   const dialog = page.getByRole('dialog', { name: /Як тебе підписати/ });
-  if (await dialog.isVisible().catch(() => false)) {
-    await dialog.getByRole('textbox', { name: /Нік/ }).fill('P14Tester');
+  if (await dialog.waitFor({ state: 'visible', timeout: 5_000 }).then(() => true, () => false)) {
+    await dialog.getByRole('textbox', { name: /Нік/ }).fill('P14bTester');
     await dialog.getByRole('button', { name: 'Готово' }).click();
     await expect(dialog).toBeHidden();
+    await page.waitForTimeout(500);
     if (!NOT_SENT.test((await page.locator('body').textContent()) ?? '')) await page.getByRole('button', { name: /^Надіслати/ }).click();
   }
+  const res = await refused;
+  expect(res.status()).toBe(403);
+  expect(await res.json()).toMatchObject({ ok: false, error: { code: 'forbidden', reason: 'room-forbidden' } });
   await expect(page.getByText(NOT_SENT).first()).toBeVisible({ timeout: 15_000 });
   await expect(field(page)).toHaveValue('Привіт зі шостої кімнати');
 });
 
-test('NFR-9: axe clean with announcement and time-pending rows; the log is polite, one announcement per 30 s', async ({ page }) => {
+test('NFR-9: axe clean with exactly one announcement row and the time-pending row; the log is polite', async ({ page }) => {
   await openAt(page, '/');
   const at = LIVE_AT - 60_000;
   await post(page, '/api/_test/chat/seed', {
@@ -107,13 +127,22 @@ test('NFR-9: axe clean with announcement and time-pending rows; the log is polit
   if (isPhone(page)) await page.getByRole('button', { name: /^Розгорнути чат/ }).first().click();
   const log = page.getByRole('log').first();
   await expect(log.locator('[data-system="announcement"]')).toBeVisible({ timeout: 30_000 });
+  await expect(log.locator('[data-system="announcement"]')).toHaveCount(1);
   await expect(log.locator('[data-system="time-pending"]')).toContainText('час уточнюється');
   await expect(log).toHaveAttribute('aria-live', 'polite');
 
   const violations = await runAxe(page);
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+});
 
-  // At most one polite "new messages" announcement per 30 s: pause the feed, then two bursts a few seconds apart.
+// The 30 s rule needs live pushes: the bursts reach the page only through the realtime transport. Run it on an
+// integration build made with `NEXT_PUBLIC_REALTIME_URL` and `T2F_E2E_REALTIME=1`. Without pushes it would pass with
+// nothing said, so it is skipped rather than weakened (P14b).
+test('NFR-9: exactly one polite "new messages" announcement for two bursts within 30 s', async ({ page }) => {
+  test.skip(process.env.T2F_E2E_REALTIME !== '1', 'needs a realtime integration build (NEXT_PUBLIC_REALTIME_URL) and T2F_E2E_REALTIME=1');
+  await openAt(page, '/');
+  const log = page.getByRole('log').first();
+  await expect(log).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => {
     const w = window as unknown as { __said: string[] };
     w.__said = [];
@@ -133,6 +162,9 @@ test('NFR-9: axe clean with announcement and time-pending rows; the log is polit
     await post(page, '/api/_test/chat/flush', {});
     await page.waitForTimeout(2_000);
   }
+  // The bursts did arrive (the pill counts them), so an empty list would be a real failure.
+  await expect(page.locator('[data-row="new-messages"]').first()).toBeVisible({ timeout: 15_000 });
   const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
-  expect(said.length).toBeLessThanOrEqual(1);
+  // Exactly one: both bursts arrive within 30 s, the first is announced, the second is held back.
+  expect(said).toHaveLength(1);
 });

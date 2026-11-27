@@ -87,7 +87,12 @@ export const chatMessageSchema = z
 
 /** `GET /api/chat/rooms/:room/history` value. */
 export const chatHistoryResponse = z
-  .object({ messages: z.array(chatMessageSchema).max(200), viewerAuthorId: z.string().min(1).max(64).optional(), channel: z.string().min(1).max(128) })
+  .object({
+    messages: z.array(chatMessageSchema).max(200),
+    viewerAuthorId: z.string().min(1).max(64).optional(),
+    channel: z.string().min(1).max(128),
+    slowModeSeconds: z.number().int().min(1).max(3600).optional(),
+  })
   .strict();
 
 /** Channel events (`chat:world`, `chat:country.<ISO>`); `snapshot` is sim-only and not on the wire. */

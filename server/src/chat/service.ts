@@ -20,7 +20,7 @@ import type { RightsDb } from '../rights/ports';
 import { publishReply, type ChatEventPorts } from './events';
 import type { ChatLimits } from './limits';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from './observers';
-import type { ChatMessageRow, NewChatMessage, ReactionStore } from './ports';
+import type { ChatMessageRow, NewChatMessage, ReactionStore, RoomSettingsStore } from './ports';
 import type { ChatPublisher } from './publisher';
 import type { ChatUpdates } from './updates';
 import type { ChatMessageStore } from './store';
@@ -248,6 +248,8 @@ export interface ChatActionsDeps {
   db(): Promise<RightsDb>;
   messages: ChatMessageStore;
   reactions: ReactionStore;
+  /** Room settings: the history answer carries the room's slow mode (P14b). */
+  settings: Pick<RoomSettingsStore, 'get'>;
   publisher: Pick<ChatPublisher, 'publishDeleted'>;
   updates: Pick<ChatUpdates, 'markDirty'>;
   limits: Pick<ChatLimits, 'claimReaction'>;
@@ -286,6 +288,9 @@ export function createChatActionsService(deps: ChatActionsDeps): ChatActionsServ
       const rows = (await deps.messages.visibleHistory(db, room, limit, viewer)).reverse();
       const counts = await deps.reactions.counts(db, rows.map((r) => r.id), viewer ?? undefined);
       const value: ChatHistoryWire = { messages: rows.map((r) => messageWireOf(r, counts.get(r.id), viewer)), channel };
+      // Slow mode for a reader who opens the room while it is on (otherwise only a `slow-mode` push tells).
+      const slow = (await deps.settings.get(db, room))?.slowSeconds ?? 0;
+      if (slow > 0) value.slowModeSeconds = slow;
       // Viewer fields only in the private (session) answer ([А4], AC-18).
       if (viewer !== null) value.viewerAuthorId = await deps.authorIdOf(viewer, deps.clock.now());
       return { ok: true, value };

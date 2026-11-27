@@ -3,6 +3,9 @@
  * (як `passport.ts`): `credentials: 'include'`, відповіді перевіряють безzod-охоронці `@time2fest/contracts` (`chatGuard`).
  * - `history` — `GET /api/chat/rooms/:room/history?limit=`; відповідь дає `channel` (точне ім’я каналу, AC-56) і
  *   `viewerAuthorId` (за ним позначаємо «своє»). Свої реакції тримаємо тут: широкомовні події їх не несуть.
+ *   `slowModeSeconds` відповіді (немає — вимкнено) задає повільний режим кімнати й на першому читанні, і на
+ *   перечитуванні; зміна повідомляється слухачам подією `slow-mode` (P14b: хто відкрив кімнату під час повільного
+ *   режиму, бачить його без пушу).
  * - `subscribeRoom` — одна підписка транспорту на кімнату (лічильник підписників), лише на `channel` з історії;
  *   події проходять охоронця `isChatEvent`. `onResync` → одне перечитування історії → один `snapshot` (AC-20).
  * - З’єднання (AC-44): історія `unavailable`/`network` → `unavailable` одразу; транспорт відключений ≥10 с → `unavailable`;
@@ -195,6 +198,11 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       r.channel = res.value.channel;
       r.list = res.value.messages.map(toMessage);
       r.historyBad = false;
+      const slow = res.value.slowModeSeconds ?? 0;
+      if (slow !== r.slow) {
+        r.slow = slow;
+        emit(r, { type: 'slow-mode', seconds: slow });
+      }
       setConnection(r);
       return ok(r.list);
     })();

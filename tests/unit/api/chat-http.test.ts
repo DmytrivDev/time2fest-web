@@ -130,6 +130,34 @@ describe('http chat', () => {
     expect(ev[0]).toMatchObject({ patch: { reactions: { heart: { count: 3, mine: true }, clap: { count: 1, mine: false } } } });
   });
 
+  it('P14b: slowModeSeconds of the history answer sets slow mode on first read and on resync (event on change)', async () => {
+    let slow: number | undefined = 15;
+    const f = fakeFetch(() => history([wireMsg('m1')], slow === undefined ? {} : { slowModeSeconds: slow }));
+    const tr = fakeTransport();
+    const svc = createHttpChat({ fetch: f, transport: tr.t });
+    const ev: ChatEvent[] = [];
+    svc.subscribeRoom('world', (e) => ev.push(e));
+    await flush();
+    expect(svc.slowModeSeconds('world', 0)).toBe(15);
+    expect(ev.filter((e) => e.type === 'slow-mode')).toEqual([{ type: 'slow-mode', seconds: 15 }]);
+    // Same value again: no new event.
+    tr.subs[0]!.listener.onResync?.();
+    await flush();
+    expect(ev.filter((e) => e.type === 'slow-mode')).toHaveLength(1);
+    // Turned off while away: absent field → 0 and one event.
+    slow = undefined;
+    tr.subs[0]!.listener.onResync?.();
+    await flush();
+    expect(svc.slowModeSeconds('world', 0)).toBe(0);
+    expect(ev.filter((e) => e.type === 'slow-mode').at(-1)).toEqual({ type: 'slow-mode', seconds: 0 });
+    // A plain history read applies it too; an out-of-range value is an invalid answer.
+    slow = 30;
+    await svc.history('world');
+    expect(svc.slowModeSeconds('world', 0)).toBe(30);
+    const bad = await createHttpChat({ fetch: fakeFetch(() => history([], { slowModeSeconds: 0 })) }).history('world');
+    expect(!bad.ok && bad.error.code).toBe('unavailable');
+  });
+
   it('AC-20: onResync gives one history call and one snapshot', async () => {
     let n = 0;
     const f = fakeFetch(() => history([wireMsg(`m${++n}`)]));
