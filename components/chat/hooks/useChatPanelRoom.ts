@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { isEnabled } from '@time2fest/contracts';
 import { useChatConnection, useRoomMessages } from '@/lib/api/hooks/chat';
 import { useSiteState } from '@/lib/api/hooks/site';
-import { isQuietHidden, quietHiddenCount } from '@/lib/chat/quiet';
+import { isCounterRow, isQuietHidden, quietHiddenCount } from '@/lib/chat/quiet';
 import type { RoomId } from '@/lib/data/types';
 import type { TimeSourceLike } from '@/lib/time/types';
 import { useChatPref } from '@/stores/chatPrefs';
@@ -45,11 +45,11 @@ export function useChatPanelRoom(o: {
   }, [available, source]);
   // Стрічка кімнати — сервіс чату (перемикач «Порожня кімната «Країна»» враховує адаптер `sim`).
   const roomMessages = useRoomMessages(roomId);
-  // Тихий режим (пас): без банальних привітань і лічильників однакових привітань.
+  // Тихий режим (пас): без банальних привітань, але з рядком лічильника; без нього — усі повідомлення, без лічильника (AC-31a).
   const quiet = useChatPref('quiet');
   const myNick = guest.nick;
   const messages = useMemo(
-    () => (quiet ? roomMessages.filter((m) => !isQuietHidden(m, myNick)) : roomMessages),
+    () => (quiet ? roomMessages.filter((m) => !isQuietHidden(m, myNick)) : roomMessages.filter((m) => !isCounterRow(m))),
     [quiet, roomMessages, myNick],
   );
   const quietHidden = useMemo(() => (quiet ? quietHiddenCount(roomMessages, myNick) : 0), [quiet, roomMessages, myNick]);

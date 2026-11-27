@@ -53,6 +53,7 @@ import { createChatPublisher, type ChatPublisher } from '../chat/publisher';
 import { createChatUpdates, type ChatUpdates } from '../chat/updates';
 import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
 import { createChatSystem, type ChatSystem } from '../chat/system';
+import { newGreetingsPending } from '../chat/greetings';
 import { chatObservers, runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 
 function built<T>(value: T | undefined, name: string): T {
@@ -464,7 +465,18 @@ export function chatOf(served: Deps): ChatServices {
       nodeId: `${hostname()}:${process.pid}:${CHAT_BOOT_ID}`,
     });
     const observers = chatObservers;
-    const observerCtx = (now: number): ChatObserverCtx => ({ now, fast: () => deps.redis });
+    const greetingsPending = newGreetingsPending();
+    const observerCtx = (now: number): ChatObserverCtx => ({
+      now,
+      fast: () => deps.redis,
+      greetings: {
+        config: parsed.config.greetingsCounter,
+        pending: greetingsPending,
+        db,
+        system: () => chatSystemOf(deps),
+        midnights: async (at) => [...(await presenceOf(deps).catalog(at)).catalog.events.values()],
+      },
+    });
     built = {
       config: parsed.config,
       db,

@@ -81,10 +81,10 @@ describe('тихий режим і переклад — правила', () => {
     expect(isBanalText('Хто з якої країни? Пишіть!')).toBe(false);
     expect(isBanalText('Happy New Year from a rainy Sydney beach party tonight')).toBe(false);
   });
-  it('власники пасу й відповіді мені не ховаються; лічильник рахується повністю', () => {
+  it('власники пасу й відповіді мені не ховаються; лічильник не рахується як сховане', () => {
     expect(isQuietHidden(msg('x', { ...EMMA, badges: ['pass'] }, 'Happy New Year!'), 'Олена')).toBe(false);
     expect(isQuietHidden({ ...msg('y', EMMA, 'З Новим роком!'), replyTo: { id: 'z', nick: 'Олена', excerpt: '' } }, 'Олена')).toBe(false);
-    expect(quietHiddenCount([msg('a', EMMA, 'Happy New Year!'), counter], 'Олена')).toBe(241);
+    expect(quietHiddenCount([msg('a', EMMA, 'Happy New Year!'), counter], 'Олена')).toBe(1);
   });
   it('мова: кирилицю не перекладаємо, інше — за прапором автора', () => {
     expect(messageLang(msg('a', TARAS, 'Привіт'))).toBeNull();
@@ -150,7 +150,7 @@ describe('«⋯» — налаштування чату на місці стрі
     const quiet = screen.getByRole('switch', { name: /Тихий режим/ });
     fireEvent.click(quiet);
     expect(quiet).toHaveAttribute('aria-checked', 'true');
-    expect(within(quiet).getByText('Приховано 242 однакові привітання')).toBeInTheDocument();
+    expect(within(quiet).getByText('Приховано 2 однакові привітання')).toBeInTheDocument();
     fireEvent.click(dots());
     expect(screen.queryByText('Happy New Year, everyone!')).not.toBeInTheDocument();
     expect(screen.getByText('Хто з якої країни? Пишіть!')).toBeInTheDocument();

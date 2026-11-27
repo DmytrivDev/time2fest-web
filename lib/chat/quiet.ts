@@ -1,7 +1,8 @@
 /**
- * Тихий режим чату (FR-38, функція пасу): ховає банальні привітання будь-якою мовою й лічильники однакових привітань,
- * лишає змістовні повідомлення. Ніколи не ховає свої повідомлення, відповіді тобі й повідомлення власників пасу,
- * «VIP» (FR-88), а також системні повідомлення, крім лічильника привітань.
+ * Тихий режим чату (FR-38, функція пасу): ховає банальні привітання будь-якою мовою, лишає змістовні повідомлення.
+ * Ніколи не ховає свої повідомлення, відповіді тобі й повідомлення власників пасу, «VIP» (FR-88), а також системні
+ * повідомлення. Рядок лічильника привітань (`greetings-counter`, SPEC-15 [А9]) — навпаки, видно ЛИШЕ в тихому
+ * режимі глядача з пасом (AC-31a): `isCounterRow` і фільтр у `useChatPanelRoom`.
  */
 import type { ChatMessage } from '@/lib/data/types';
 
@@ -43,21 +44,23 @@ export function isBanalText(text: string | undefined): boolean {
   return rest === '' || rest.split(' ').filter(Boolean).length <= 2;
 }
 
+/** Рядок лічильника однакових привітань (показується лише в тихому режимі). */
+export function isCounterRow(m: ChatMessage): boolean {
+  return m.kind === 'system' && m.system?.kind === 'greetings-counter';
+}
+
 /** Повідомлення, які тихий режим ховає. `myNick` — щоб не сховати відповідь тобі. */
 export function isQuietHidden(m: ChatMessage, myNick?: string | null): boolean {
-  if (m.kind === 'system') return m.system?.kind === 'greetings-counter';
+  if (m.kind === 'system') return false;
   if (m.kind !== 'regular' || !m.author || m.author.isMine) return false;
   if (m.author.badges.length > 0) return false;
   if (myNick && m.replyTo?.nick === myNick) return false;
   return isBanalText(m.text);
 }
 
-/** Скільки привітань сховано: лічильник однакових привітань рахується повністю. */
+/** Скільки банальних привітань сховано (рядки лічильника не рахуються: вони самі показують решту). */
 export function quietHiddenCount(messages: readonly ChatMessage[], myNick?: string | null): number {
   let n = 0;
-  for (const m of messages) {
-    if (!isQuietHidden(m, myNick)) continue;
-    n += m.kind === 'system' && m.system?.kind === 'greetings-counter' ? m.system.count : 1;
-  }
+  for (const m of messages) if (isQuietHidden(m, myNick)) n += 1;
   return n;
 }
