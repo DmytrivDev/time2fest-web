@@ -4,7 +4,9 @@
  */
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isEnabled } from '@time2fest/contracts';
 import { useChatConnection, useRoomMessages } from '@/lib/api/hooks/chat';
+import { useSiteState } from '@/lib/api/hooks/site';
 import { isQuietHidden, quietHiddenCount } from '@/lib/chat/quiet';
 import type { RoomId } from '@/lib/data/types';
 import type { TimeSourceLike } from '@/lib/time/types';
@@ -29,7 +31,10 @@ export function useChatPanelRoom(o: {
   const roomLabel = activeKey === 'country' && country ? t('roomCountryPicker', { country: country.name }) : t('roomWorld');
 
   useEffect(() => setLastRoom(roomId), [roomId, setLastRoom]);
-  const available = useChatConnection(roomId) !== 'unavailable';
+  // Перемикач чату чи кімнати вимкнено (SPEC-08) — той самий стан «Чат тимчасово недоступний».
+  const { state: site } = useSiteState();
+  const switchedOn = !site || isEnabled(site.switches, { kind: 'room', room: roomId });
+  const available = useChatConnection(roomId) !== 'unavailable' && switchedOn;
   // Чат повернувся: лічильник «нових» у згорнутому/схованому чаті рахуємо відтоді (рішення 2026-10-28).
   const wasAvailable = useRef(available);
   useEffect(() => {

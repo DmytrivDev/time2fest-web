@@ -27,6 +27,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { PassMark } from '@/components/primitives/PassMark';
 import { TierMeta } from '@/components/toast/ToastBubble';
 import type { Author, ChatMessage, Country, Gender, SystemPayload } from '@/lib/data/types';
+import { getData } from '@/lib/data/load';
 import { joinNamesUk, metPhrase } from '@/lib/engine/metPhrase';
 import { formatClock, utcLabel } from '@/lib/i18n/time';
 import { useTranslateMessage } from '@/lib/chat/translate';
@@ -274,6 +275,49 @@ export function Message({
     return <ToastGreeting message={message} payload={message.system} lookup={lookup} className={className} />;
   }
 
+  // Оголошення Time2Fest (AC-46): окремий вид — рамка 1 px `highlight`, тло `highlight-tint`, значок і підпис; без автора,
+  // прапора, реакцій і «⋯». Текст — звичайний (без розмітки й автопосилань, NFR-6).
+  if (message.kind === 'system' && message.system?.kind === 'announcement') {
+    return (
+      <li
+        data-kind="system"
+        data-system="announcement"
+        data-msg-id={message.id}
+        className={cn(
+          't2f-sys mx-2 my-1.5 flex flex-col gap-1 rounded-sm border border-highlight bg-highlight-tint px-2 py-1.5 text-text',
+          className,
+        )}
+      >
+        <span className="flex items-center gap-2 text-highlight">
+          <Mark label={false} />
+          <span>{t('announcementCaption')}</span>
+        </span>
+        <span className="min-w-0 whitespace-pre-wrap break-words">{message.system.text}</span>
+      </li>
+    );
+  }
+
+  // «Час уточнюється» (AC-47): системний рядок того ж вигляду, що «… зустріла Новий рік»; невідома подія — нічого.
+  if (message.kind === 'system' && message.system?.kind === 'time-pending') {
+    const iso = getData().eventsById.get(message.system.eventId)?.countryIso;
+    const name = iso ? (lookup?.country?.(iso)?.name.uk ?? getData().countriesByIso.get(iso)?.name.uk) : undefined;
+    if (!name) return null;
+    return (
+      <li
+        data-kind="system"
+        data-system="time-pending"
+        data-msg-id={message.id}
+        className={cn(
+          't2f-sys mx-2 my-1.5 flex items-center gap-2 rounded-sm bg-highlight-tint px-2 py-1 text-highlight',
+          className,
+        )}
+      >
+        <Mark />
+        <span className="min-w-0">{t('timePending', { country: name })}</span>
+      </li>
+    );
+  }
+
   if (message.kind === 'system') {
     const s = message.system;
     let body: ReactNode = message.text ?? null;
@@ -361,9 +405,11 @@ export function Message({
 
   // regular
   const a = message.author;
+  const authorGone = !!a?.deleted;
+  const openAuthor = authorGone ? undefined : onAuthorOpen;
   const country = a ? lookup?.countryName?.(a.flagCode) : undefined;
   const authorLabel = a ? (country ? t('authorLabel', { name: a.nick, country }) : a.nick) : '';
-  const pass = a?.badges.includes('pass') || a?.badges.includes('vip');
+  const pass = !authorGone && (a?.badges.includes('pass') || a?.badges.includes('vip'));
   const del = a?.isMine ? onDelete : undefined;
   const more = del ? undefined : onOpenMenu;
   return (
@@ -378,9 +424,9 @@ export function Message({
       data-msg-id={message.id}
       data-actions-open={menuOpen ? 'true' : undefined}
       data-menu-always={menuAlways && (more || del) ? 'true' : undefined}
-      tabIndex={a && onAuthorOpen ? -1 : undefined}
+      tabIndex={a && openAuthor ? -1 : undefined}
       onClick={(e) => {
-        if (!a || !onAuthorOpen) return;
+        if (!a || !openAuthor) return;
         const target = e.target as HTMLElement;
         // Портали (меню дій) спливають через React-дерево, але лежать поза рядком.
         if (
@@ -388,28 +434,32 @@ export function Message({
           target.closest('button, a, input, textarea, [role="menu"], [role="menuitem"]')
         )
           return;
-        onAuthorOpen(a);
+        openAuthor(a);
       }}
       onKeyDown={(e) => {
-        if (e.key !== 'Enter' || e.target !== e.currentTarget || !a || !onAuthorOpen) return;
+        if (e.key !== 'Enter' || e.target !== e.currentTarget || !a || !openAuthor) return;
         e.preventDefault();
-        onAuthorOpen(a);
+        openAuthor(a);
       }}
       className={cn(
         't2f-msg t2f-focus relative flex flex-col gap-0.5 my-px px-2.5 py-2',
         message.toast && tm.toast,
-        a && onAuthorOpen && 'cursor-pointer',
+        a && openAuthor && 'cursor-pointer',
         className,
       )}
     >
       <div className={cn(ROW, 't2f-msg-head')}>
-        {a ? (
+        {a && authorGone ? (
+          <span data-author-deleted="" className="italic text-text-muted">
+            {t('deletedAuthor')}
+          </span>
+        ) : a ? (
           <button
             type="button"
             data-chat-author=""
             aria-label={authorLabel}
             tabIndex={tabStop ? 0 : -1}
-            onClick={() => onAuthorOpen?.(a)}
+            onClick={() => openAuthor?.(a)}
             onFocus={onAuthorFocus}
             onKeyDown={onAuthorKeyDown}
             className="t2f-nick -mx-1 -my-3.5 inline-flex min-h-touch-min items-center px-1 text-text"

@@ -1,4 +1,9 @@
 {
+  "chat": {
+    "announcementCaption": "Time2Fest · announcement",
+    "timePending": "{country} · time to be confirmed",
+    "deletedAuthor": "deleted"
+  },
   "common": {
     "close": "Close",
     "back": "Back",

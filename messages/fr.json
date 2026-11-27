@@ -1,4 +1,9 @@
 {
+  "chat": {
+    "announcementCaption": "Time2Fest · annonce",
+    "timePending": "{country} · heure à confirmer",
+    "deletedAuthor": "supprimé"
+  },
   "prelaunch": {
     "footer": {
       "credits": "Crédits photos et vidéos",

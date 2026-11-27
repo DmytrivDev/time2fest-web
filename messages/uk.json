@@ -732,6 +732,9 @@
     "deletedOwn": "Твоє повідомлення видалено",
     "deletedOther": "{nick}: повідомлення видалено",
     "deletedQuote": "Повідомлення видалено",
+    "announcementCaption": "Time2Fest · оголошення",
+    "timePending": "{country} · час уточнюється",
+    "deletedAuthor": "видалений",
     "settings": {
       "title": "Налаштування чату",
       "allRooms": "діють у всіх кімнатах",
