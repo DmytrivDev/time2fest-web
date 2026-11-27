@@ -99,9 +99,19 @@ export type PublishResult =
   | { status: 'validation' }
   | { status: 'unavailable' };
 
+/** Options of one publish (additive, SPEC-15 [П-3]). */
+export interface PublishOptions {
+  /**
+   * Called once when the event is settled: for a batched class after the batch carrying it was published (`ok`)
+   * or dropped (`failed`); for a direct publish right after the call. Not called when `publish` answers
+   * `validation` or `unavailable` without queueing (the caller already has that answer).
+   */
+  onSettled?: (result: 'ok' | 'failed') => void;
+}
+
 /** Publishes an envelope into a channel of a registry class (C4). `key` is absent for a fixed class. */
 export interface ChannelPublisher {
-  publish(classKey: string, key: string | undefined, envelope: RealtimeEnvelope): Promise<PublishResult>;
+  publish(classKey: string, key: string | undefined, envelope: RealtimeEnvelope, opts?: PublishOptions): Promise<PublishResult>;
 }
 
 /** Disconnects every connection of a subject with code 3014 so that it reconnects with new rights (C6). */
