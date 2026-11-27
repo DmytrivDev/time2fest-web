@@ -112,6 +112,9 @@ function finalize(res: Response, route: RouteRow, log: Logger, newDeviceId?: str
     if (!hasNoStore(headers.get('cache-control'))) headers.set('cache-control', PRIVATE_NO_STORE);
     if (newDeviceId !== undefined && route.noDeviceCookie !== true) headers.append('set-cookie', deviceCookie(newDeviceId));
   }
+  // The answer of a `publicWhenAnonymous` row depends on the session cookie: an intermediate cache must never hand the
+  // anonymous copy to a signed-in viewer (SPEC-15 AC-19).
+  if (route.publicWhenAnonymous === true) headers.append('vary', 'Cookie');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 

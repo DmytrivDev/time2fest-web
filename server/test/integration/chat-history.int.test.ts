@@ -173,8 +173,16 @@ describe('history (AC-17, AC-18, AC-19, AC-56)', () => {
     const f = await history({ jar: forged }, room);
     expect(f.res.headers.get('cache-control')).toBe('public, max-age=2');
     expect(f.text).toBe(a.text);
-    const s = await history(reader, room);
-    expect(s.res.headers.get('cache-control')).toBe('private, no-store');
+    expect(a.res.headers.get('vary') ?? '').toMatch(/(^|,\s*)Cookie(\s*,|$)/i);
+    // A request with a session never gets the public answer.
+    for (let i = 0; i < 3; i++) {
+      const s = await history(reader, room);
+      expect(s.res.headers.get('cache-control')).toBe('private, no-store');
+      expect(s.res.headers.get('cache-control') ?? '').not.toMatch(/public/i);
+      expect(s.res.headers.get('vary') ?? '').toMatch(/(^|,\s*)Cookie(\s*,|$)/i);
+      expect(s.body.value.viewerAuthorId).toBeTruthy();
+      expect(s.text).not.toBe(a.text);
+    }
   });
 
   it('AC-56: channel is the exact test-class name of the room', { timeout: 30_000 }, async () => {
