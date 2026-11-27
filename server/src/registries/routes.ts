@@ -5,6 +5,7 @@ import { authRoutes } from '../endpoints/auth';
 import { catalogRoute } from '../endpoints/catalog';
 import { chatAuthorPathRoute } from '../endpoints/chatAuthors';
 import { chatNickCheckRoute } from '../endpoints/chatNick';
+import { chatSendRoute } from '../endpoints/chatSend';
 import { healthRoute } from '../endpoints/health';
 import { liveChainsRoute } from '../endpoints/liveChains';
 import { liveSourceErrorsRoute } from '../endpoints/liveSourceErrors';
@@ -26,6 +27,7 @@ export const routeRegistry: readonly RouteRow[] = [
   catalogRoute,
   chatAuthorPathRoute,
   chatNickCheckRoute,
+  chatSendRoute,
   healthRoute,
   liveChainsRoute,
   liveSourceErrorsRoute,

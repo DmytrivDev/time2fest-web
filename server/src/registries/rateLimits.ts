@@ -33,6 +33,10 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // Own-subject writes of SPEC-11 (nick check, profile, schedule): 30 a minute per subject, counted in this process
   // if Redis is down (not a security boundary; the email change uses the fail-closed code rows).
   { key: 'chat-nick-check', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat send (SPEC-15 AC-40, [П-4]): the outer guard per subject, counted in this process if Redis is down. Looser
+  // than the configurable 2 s interval of the service (AC-8, AC-55), so an idempotent repeat (AC-9) reaches the
+  // idempotency step instead of being refused here.
+  { key: 'chat-send', limit: 40, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
