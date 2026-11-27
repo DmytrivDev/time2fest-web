@@ -19,6 +19,10 @@ const DOORS: Array<[string, string]> = [
   ['POST', '/api/_test/auth/google-user'],
   ['POST', '/api/_test/auth/last-code'],
   ['POST', '/api/_test/auth/write-probe'],
+  ['POST', '/api/_test/chat/flush'],
+  ['POST', '/api/_test/chat/seed'],
+  ['POST', '/api/_test/chat/slow'],
+  ['POST', '/api/_test/chat/traffic'],
   ['POST', '/api/_test/reset'],
   ['POST', '/api/_test/rights/ban'],
   ['POST', '/api/_test/rights/fixture'],
@@ -69,8 +73,8 @@ async function probe(request: APIRequestContext, method: string, path: string, q
   return { status: res.status(), body: await res.text(), names };
 }
 
-test('AC-30/31, SPEC-07 AC-68, SPEC-08 W19, SPEC-12 W38, SPEC-13b W18, SPEC-10 (+6), SPEC-11 (+6 rights), SPEC-14 (+4 presence): the registry has 36 door rows', () => {
-  expect(DOORS).toHaveLength(36);
+test('AC-30/31, SPEC-07 AC-68, SPEC-08 W19, SPEC-12 W38, SPEC-13b W18, SPEC-10 (+6), SPEC-11 (+6 rights), SPEC-14 (+4 presence), SPEC-15 (+4 chat): the registry has 40 door rows', () => {
+  expect(DOORS).toHaveLength(40);
 });
 
 for (const v of VARIANTS) {
