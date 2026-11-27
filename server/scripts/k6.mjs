@@ -8,6 +8,10 @@
  *   node scripts/k6.mjs --scenario presence [--part beats|claims|both] [--rate 200/s] [--claim-rate 100/s]
  *        [--duration 60s] [--subjects 1200] [--event evt_london_2027] [--api-url URL]   (SPEC-14 NFR-1, NFR-2;
  *        needs this worktree's served test-class server, e.g. `node scripts/stack.mjs serve`)
+ *   node scripts/k6.mjs --scenario chat [--part send|traffic|history|all] [--smoke] [--rate 20/s] [--duration 60s]
+ *        [--subjects 200] [--subscribers 1000] [--msg-rate 1000/min] [--reactions-per-min 10000] [--history-rate 50/s]
+ *        [--room world] [--ramp 10s] [--ws-url URL] [--api-url URL]   (SPEC-15 NFR-1..4; served test-class server with
+ *        the AI fake WITHOUT delay and real clock; `--smoke` = 10 s, 60 subjects, 50 subscribers)
  *   node scripts/k6.mjs --scenario steady|publish|storm --vus N [--ramp 30s] [--duration 90s]
  *        [--token anon|door:0.1] [--channels site:state,rttest:batch] [--rate 1000/min] [--origin URL]
  *        [--ws-url URL] [--api-url URL] [--network NAME] [--prefix TEXT] [--storm-at 40s] [--storm-window 5s]
@@ -32,27 +36,31 @@ import { realtimeSecretsFile, ensureRealtimeSecrets } from './lib/realtimeSecret
 import { resolveWorktree } from './lib/worktree.mjs';
 
 export const K6_IMAGE = 'grafana/k6:2.4.0';
-export const SCENARIOS = ['steady', 'publish', 'storm', 'moderation', 'presence'];
+export const SCENARIOS = ['steady', 'publish', 'storm', 'moderation', 'presence', 'chat'];
 /** Scenarios that talk to the server (its test doors or routes), not to Centrifugo. */
-export const SERVER_SCENARIOS = ['moderation', 'presence'];
+export const SERVER_SCENARIOS = ['moderation', 'presence', 'chat'];
+/** The parts of the `chat` scenario (SPEC-15 NFR-1 send, NFR-2/3 traffic, NFR-4 history). */
+export const CHAT_PARTS = ['send', 'traffic', 'history'];
 /** The parts of the `presence` scenario (SPEC-14 NFR-1 beats, NFR-2 claims). */
 export const PRESENCE_PARTS = ['beats', 'claims'];
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** @param {string} scenario */
 export const loadDirFor = (scenario) =>
-  path.join(serverDir, 'load', scenario === 'presence' ? 'presence' : SERVER_SCENARIOS.includes(scenario) ? 'moderation' : 'realtime');
+  path.join(serverDir, 'load', scenario === 'presence' ? 'presence' : scenario === 'chat' ? 'chat' : SERVER_SCENARIOS.includes(scenario) ? 'moderation' : 'realtime');
 /** The script file of a scenario inside its load directory (`presence` runs `beats`, then `claims`). @param {string} scenario */
-export const scriptFor = (scenario) => (scenario === 'moderation' ? 'verdict' : scenario === 'presence' ? 'beats' : scenario);
+export const scriptFor = (scenario) => (scenario === 'moderation' ? 'verdict' : scenario === 'presence' ? 'beats' : scenario === 'chat' ? 'send' : scenario);
 
-/** @typedef {{ scenario: string, vus: number, ramp: string, duration: string, token: string, channels: string[], rate: string, origin: string, wsUrl: string | undefined, apiUrl: string | undefined, network: string | undefined, prefix: string | undefined, stormAt: string | undefined, stormWindow: string | undefined, claimRate: string, event: string, subjects: number, parts: string[] }} Args */
+/** @typedef {{ scenario: string, vus: number, ramp: string, duration: string, token: string, channels: string[], rate: string, origin: string, wsUrl: string | undefined, apiUrl: string | undefined, network: string | undefined, prefix: string | undefined, stormAt: string | undefined, stormWindow: string | undefined, claimRate: string, event: string, subjects: number, parts: string[], smoke: boolean, room: string, subscribers: number, msgRate: string, reactionsPerMin: number, historyRate: string }} Args */
 
 /**
- * @param {string[]} argv
+ * @param {string[]} argv `--smoke` is a flag without a value
  * @returns {Args}
  */
 export function parseArgs(argv) {
   /** @type {Record<string, string>} */
   const raw = {};
+  const smoke = argv.includes('--smoke');
+  argv = argv.filter((x) => x !== '--smoke');
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i] ?? '';
     const value = argv[i + 1];
@@ -69,22 +77,33 @@ export function parseArgs(argv) {
   const channels = (raw.channels ?? '').split(',').map((c) => c.trim()).filter(Boolean);
   if (!server && channels.length === 0) throw new Error('--channels needs at least one channel');
   const presence = scenario === 'presence';
-  const rate = raw.rate ?? (presence ? '200/s' : server ? '3000/min' : '60/min');
+  const chat = scenario === 'chat';
+  const rate = raw.rate ?? (presence ? '200/s' : chat ? '20/s' : server ? '3000/min' : '60/min');
   if (!/^\d+\/(s|sec|min|m|h)$/.test(rate)) throw new Error('--rate must be N/s, N/min or N/h');
   const claimRate = raw['claim-rate'] ?? '100/s';
   if (!/^\d+\/(s|sec|min|m|h)$/.test(claimRate)) throw new Error('--claim-rate must be N/s, N/min or N/h');
   const event = raw.event ?? 'evt_london_2027';
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(event)) throw new Error('--event must be an event id');
-  const subjects = Number(raw.subjects ?? '1200');
+  const subjects = Number(raw.subjects ?? (chat ? (smoke ? '60' : '200') : '1200'));
   if (!Number.isInteger(subjects) || subjects < 1 || subjects > 5000) throw new Error('--subjects must be 1..5000');
-  const parts = (raw.part ?? 'both') === 'both' ? PRESENCE_PARTS : [raw.part ?? ''];
-  if (!parts.every((p) => PRESENCE_PARTS.includes(p))) throw new Error('--part must be beats|claims|both');
+  const allParts = chat ? CHAT_PARTS : PRESENCE_PARTS;
+  const parts = (raw.part ?? (chat ? 'all' : 'both')) === (chat ? 'all' : 'both') ? allParts : [raw.part ?? ''];
+  if (!parts.every((p) => allParts.includes(p))) throw new Error(chat ? '--part must be send|traffic|history|all' : '--part must be beats|claims|both');
+  const msgRate = raw['msg-rate'] ?? '1000/min';
+  const historyRate = raw['history-rate'] ?? '50/s';
+  for (const r of [msgRate, historyRate]) if (!/^\d+\/(s|sec|min|m|h)$/.test(r)) throw new Error('--msg-rate and --history-rate must be N/s, N/min or N/h');
+  const subscribers = Number(raw.subscribers ?? (smoke ? '50' : '1000'));
+  if (!Number.isInteger(subscribers) || subscribers < 1 || subscribers > 5000) throw new Error('--subscribers must be 1..5000');
+  const reactionsPerMin = Number(raw['reactions-per-min'] ?? '10000');
+  if (!Number.isInteger(reactionsPerMin) || reactionsPerMin < 1) throw new Error('--reactions-per-min must be a positive integer');
+  const room = raw.room ?? 'world';
+  if (!/^(world|country:[A-Z]{2})$/.test(room)) throw new Error('--room must be world or country:<ISO>');
   if (raw['api-url'] !== undefined && !/^https?:\/\/[^/\s]+\/?$/.test(raw['api-url'])) throw new Error('--api-url must be an http(s) origin');
   return {
     scenario,
     vus,
     ramp: raw.ramp ?? '0s',
-    duration: raw.duration ?? (server && !presence ? '5m' : '60s'),
+    duration: raw.duration ?? (chat && smoke ? '10s' : server && !presence && !chat ? '5m' : '60s'),
     token,
     channels,
     rate,
@@ -99,6 +118,12 @@ export function parseArgs(argv) {
     event,
     subjects,
     parts,
+    smoke,
+    room,
+    subscribers,
+    msgRate,
+    reactionsPerMin,
+    historyRate,
   };
 }
 
@@ -256,16 +281,16 @@ export function presenceEnv(a, serverPort, part, moment) {
 
 /**
  * A loopback call of this worktree's server (doors answer a loopback `Host` only).
- * @param {number} port @param {string} p @param {unknown} body @param {string} [cookie]
+ * @param {number} port @param {string} p @param {unknown} body @param {string} [cookie] @param {string} [method]
  */
-async function presencePost(port, p, body, cookie) {
+async function presencePost(port, p, body, cookie, method = 'POST') {
   /** @type {Response | undefined} */
   let res;
   // A connection dropped while the server drains a load backlog is retried (the calls are idempotent).
   for (let attempt = 1; !res; attempt += 1) {
     try {
       res = await fetch(`http://127.0.0.1:${port}${p}`, {
-        method: 'POST',
+        method,
         headers: { 'content-type': 'application/json', origin: PRESENCE_ORIGIN, ...(cookie ? { cookie } : {}) },
         body: JSON.stringify(body),
       });
@@ -354,10 +379,110 @@ async function runPresence(a, wt) {
   }
 }
 
+/**
+ * The environment of one `chat` part (SPEC-15 W52): the server origin as the container sees it, the loopback `Host`,
+ * the room and the part's rates. `channel` (traffic only) is the room's Centrifugo channel from the history answer.
+ * @param {Args} a @param {number} serverPort @param {'send' | 'traffic' | 'history'} part @param {string} [channel]
+ * @returns {Record<string, string>}
+ */
+export function chatEnv(a, serverPort, part, channel = '') {
+  const apiUrl = (a.apiUrl ?? `http://host.docker.internal:${serverPort}`).replace(/\/+$/, '');
+  const port = new URL(apiUrl).port || String(serverPort);
+  /** @type {Record<string, string>} */
+  const env = { API_URL: apiUrl, HOST_HEADER: `127.0.0.1:${port}`, ORIGIN: PRESENCE_ORIGIN, ROOM: a.room, DURATION: a.duration };
+  if (part === 'send') Object.assign(env, { RATE: a.rate, SUBJECTS_FILE: '/data/subjects.json' });
+  if (part === 'history') env.HISTORY_RATE = a.historyRate;
+  if (part === 'traffic') {
+    Object.assign(env, {
+      WS_URL: a.wsUrl ?? 'ws://centrifugo:8000/connection/websocket',
+      CHANNEL: channel,
+      SUBSCRIBERS: String(a.subscribers),
+      RAMP: a.ramp !== '0s' ? a.ramp : a.smoke ? '3s' : '10s',
+      MSG_RATE: a.msgRate,
+      REACTIONS_PER_MIN: String(a.reactionsPerMin),
+    });
+  }
+  return env;
+}
+
+/**
+ * The `chat` run (SPEC-15 NFR-1..4) against this worktree's served test-class server (doors on, AI fake without
+ * delay, Centrifugo up). Real clock. Send: guests with a nick (write probe, then `PATCH /api/me/profile`). History: the
+ * room is seeded with 250 messages first. Traffic: the channel name comes from the history answer; the container
+ * joins the compose network for the WebSocket and reaches the server through the host gateway.
+ * @param {Args} a @param {{ ports: { server: number }, redisDb: number }} wt
+ */
+async function runChat(a, wt) {
+  const port = wt.ports.server;
+  const clock = await presencePost(port, '/api/_test/clock', { at: Date.now(), speed: 1, frozen: false });
+  if (clock.status !== 200) throw new Error(`clock door answered ${clock.status}`);
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `t2f-k6-${crypto.randomBytes(4).toString('hex')}-`));
+  try {
+    if (a.parts.includes('send')) {
+      const run = crypto.randomBytes(3).toString('hex');
+      /** @type {string[]} */
+      const subjects = [];
+      for (let i = 0; i < a.subjects; i += 50) {
+        clearGuestLimits(wt);
+        const batch = await Promise.all(
+          Array.from({ length: Math.min(50, a.subjects - i) }, async (_, j) => {
+            const r = await presencePost(port, '/api/_test/auth/write-probe', {});
+            if (r.status !== 200 || r.cookie === '') throw new Error(`write-probe door answered ${r.status}`);
+            const n = await presencePost(port, '/api/me/profile', { nick: `K6${run}${i + j}`, flagCode: 'UA' }, r.cookie, 'PATCH');
+            if (n.status !== 200) throw new Error(`profile answered ${n.status} ${n.json.error?.code ?? ''}`);
+            return r.cookie;
+          }),
+        );
+        subjects.push(...batch);
+      }
+      clearGuestLimits(wt);
+      fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(subjects), { mode: 0o600 });
+    }
+    if (a.parts.includes('history')) {
+      for (let i = 0; i < 250; i += 125) {
+        const messages = Array.from({ length: 125 }, (_, j) => ({ text: `k6 history seed ${i + j}`, nick: `Seed${(i + j) % 20}`, flagCode: 'UA' }));
+        const r = await presencePost(port, '/api/_test/chat/seed', { room: a.room, messages });
+        if (r.status !== 200) throw new Error(`chat-seed door answered ${r.status}`);
+      }
+    }
+    let channel = '';
+    if (a.parts.includes('traffic')) {
+      const res = await fetch(`http://127.0.0.1:${port}/api/chat/rooms/${a.room}/history?limit=1`, { headers: { origin: PRESENCE_ORIGIN } });
+      const body = /** @type {{ value?: { channel?: string } }} */ (await res.json().catch(() => ({})));
+      channel = body.value?.channel ?? '';
+      if (res.status !== 200 || channel === '') throw new Error(`history answered ${res.status} without a channel`);
+    }
+    let failed = 0;
+    for (const part of a.parts) {
+      const p = /** @type {'send' | 'traffic' | 'history'} */ (part);
+      const env = chatEnv(a, port, p, channel);
+      const envFile = path.join(tmp, `${p}.env`);
+      fs.writeFileSync(envFile, envFileText(env), { mode: 0o600 });
+      const args = buildDockerArgs({
+        scenario: a.scenario,
+        script: p,
+        loadDir: loadDirFor(a.scenario),
+        dataDir: p === 'send' ? tmp : undefined,
+        envFile,
+        network: p === 'traffic' ? 't2f_default' : undefined,
+        hostGateway: a.apiUrl === undefined,
+      });
+      console.log(`k6 chat ${p}: room ${a.room}, ${a.duration}, against ${env.API_URL}${p === 'traffic' ? ` (channel ${channel}, ${a.subscribers} subscribers)` : ''}`);
+      const r = spawnSync('docker', args, { stdio: 'inherit', shell: false });
+      if (r.status !== 0) failed = r.status ?? 1;
+      console.log(`k6 chat ${p}: ${r.status === 0 ? 'thresholds passed' : `FAILED (exit ${r.status})`}`);
+    }
+    process.exitCode = failed;
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   const wt = resolveWorktree(serverDir, process.env);
   if (a.scenario === 'presence') return runPresence(a, wt);
+  if (a.scenario === 'chat') return runChat(a, wt);
   if (SERVER_SCENARIOS.includes(a.scenario)) return runModeration(a, wt.ports.server);
   const local = a.wsUrl === undefined;
   const prefix = a.prefix ?? (local ? wt.channelPrefix : '');
