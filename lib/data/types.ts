@@ -183,6 +183,8 @@ export interface Author {
   flagCode: string;
   badges: AuthorBadge[];
   isMine?: boolean;
+  /** Автора видалено (SPEC-15, AC-48): сервер віддає це поле, нік — нейтральний. */
+  deleted?: true;
 }
 
 export type SystemPayload =
@@ -213,6 +215,8 @@ export interface ChatMessage {
   reactions?: Partial<Record<ReactionId, { count: number; mine: boolean }>>;
   system?: SystemPayload;
   moderation: 'ok' | 'hidden';
+  /** Мова оригіналу: тег BCP 47 або `und` (SPEC-15, AC-12). */
+  lang?: string;
   /** Автор видалив повідомлення назавжди: у стрічці — тонкий рядок «видалено» (рішення власника 2026-10-29). */
   deleted?: boolean;
   /** Тост (рішення власника 2026-11-12): золоте повідомлення з позначкою «тост»; `amount` — рівень $2 / $5 / $10. */

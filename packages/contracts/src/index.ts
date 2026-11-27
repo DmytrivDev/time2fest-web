@@ -19,3 +19,5 @@ export * from './profileGuard';
 export * from './passport';
 export * from './passportGuard';
 export * from './authorPath';
+export * from './chat';
+export * from './chatGuard';

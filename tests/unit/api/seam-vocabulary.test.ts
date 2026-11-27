@@ -17,7 +17,8 @@ import type { RatingVoteReason } from '@/lib/api/contracts/rating';
 import type { ToastCheckReason } from '@/lib/api/contracts/toasts';
 import { createSimProfile } from '@/lib/api/sim/profile';
 import { getData } from '@/lib/data/load';
-import type { StreamChain, StreamSource, SystemPayload } from '@/lib/data/types';
+import type { Author, ChatMessage, ReactionId, StreamChain, StreamSource, SystemPayload } from '@/lib/data/types';
+import { CHAT_REACTION_IDS, type ChatReactionId } from '@time2fest/contracts';
 
 // ── Типові твердження (тест падає в `tsc`, а не у vitest) ───────────────────────────────────────────────────────
 export const sendReason: ChatSendReason = 'chat-closed';
@@ -51,6 +52,12 @@ export const systemKinds: readonly SystemPayload[] = [
   { kind: 'time-pending', eventId: 'e' },
 ];
 
+// SPEC-15 AC-42: нові необов'язкові поля шва й рівність словника реакцій з контрактом (двобічна, інакше tsc падає).
+export const chatLang: Pick<ChatMessage, 'lang'>[] = [{}, { lang: 'uk' }];
+export const authorDeleted: Pick<Author, 'deleted'>[] = [{}, { deleted: true }];
+type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+export const reactionIdsEqual: Eq<ReactionId, ChatReactionId> = true;
+
 const product = { kind: 'pass' } as const;
 export const reqWithout: CheckoutStartRequest = { product, returnPath: '/', clientId: 'c' };
 export const reqWith: CheckoutStartRequest = { ...reqWithout, priceVersion: 3 };
@@ -64,6 +71,12 @@ export const versionedChain: StreamChain = { ...chain, version: 2 };
 export const overriddenSource: StreamSource = { ...chain.sources[0]!, override: true };
 
 describe('словник шва', () => {
+  it('SPEC-15: lang і author.deleted — необов’язкові, реакції збігаються з контрактом', () => {
+    expect(chatLang[1]!.lang).toBe('uk');
+    expect(authorDeleted[1]!.deleted).toBe(true);
+    expect(new Set(CHAT_REACTION_IDS).size).toBe(25);
+  });
+
   it('isFinalOrder: refunded не кінцевий, решта — як було', () => {
     const final: OrderStatus[] = ['paid', 'declined', 'cancelled', 'expired'];
     const open: OrderStatus[] = ['open', 'pending', 'refunded'];
