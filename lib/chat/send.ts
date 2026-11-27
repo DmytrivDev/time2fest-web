@@ -6,6 +6,7 @@
  */
 import type { Author, AuthorBadge, ChatMessage, Ms, ReactionId, RoomId } from '@/lib/data/types';
 import { findLink, hasLink, MAX_TEXT, NICK_MAX, NICK_MIN } from '@time2fest/rules/text';
+import { CHAT_DEFAULTS } from '@time2fest/contracts';
 import { messageId } from './message';
 
 // Правила тексту живуть в `packages/rules/src/text` (SPEC-09); тут — повторний експорт для споживачів сайту.
@@ -138,4 +139,19 @@ export function toggleReaction(
   if (count === 0 && !on) delete next[reaction];
   else next[reaction] = { count, mine: on };
   return next;
+}
+
+/**
+ * Кімнати, до яких людина пише: нова шоста за вікно — `room-forbidden` (AC-49, ті самі сталі, що й на сервері).
+ * `recent` — відправлення `{room, at}`; дивитись кімнату можна скільки завгодно, рахується лише запис.
+ */
+export function roomWriteAllowed(recent: readonly { room: RoomId; at: Ms }[], room: RoomId, now: Ms, cfg: { roomsPer10Min: number; roomWindowMs: number } = CHAT_DEFAULTS): boolean {
+  const inWindow = recent.filter((r) => r.at > now - cfg.roomWindowMs && r.at <= now + cfg.roomWindowMs);
+  const rooms = new Set(inWindow.map((r) => r.room));
+  return rooms.has(room) || rooms.size < cfg.roomsPer10Min;
+}
+
+/** Реакцій за хвилину не більше `limit` (AC-49); `times` — моменти попередніх реакцій. */
+export function reactionAllowed(times: readonly Ms[], now: Ms, limit: number = CHAT_DEFAULTS.reactionsPerMin): boolean {
+  return times.filter((t) => t > now - 60_000 && t <= now).length < limit;
 }

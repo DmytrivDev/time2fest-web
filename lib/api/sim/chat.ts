@@ -10,7 +10,7 @@ import { fail, ok, type ApiError } from '../result';
 import type { ChatConnection, ChatEvent, ChatService } from '../contracts/chat';
 import { emitReplyToMe } from './chatTestReply';
 import { buildAuthorPath } from '@/lib/chat/authorPath';
-import { excerptOf, sendMessage, type SendError } from '@/lib/chat/send';
+import { excerptOf, reactionAllowed, roomWriteAllowed, sendMessage, type SendError } from '@/lib/chat/send';
 import { cannedTranslation } from '@/lib/chat/translate';
 import { CHAT_SCRIPT } from '@/lib/chat-sim/script';
 import { slowSecondsAt } from '@/lib/chat-sim/simulator';
@@ -21,6 +21,15 @@ import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
 import { accountHasPass, useAuthStore } from '@/stores/auth';
 import { getService } from '../services';
+
+/** Відправлення цього пристрою за кімнатами й моменти реакцій (ліміти як на сервері, AC-49). */
+const written: { room: RoomId; at: Ms }[] = [];
+const reacted: Ms[] = [];
+/** Скинути лічильники лімітів (тести). */
+export function resetChatLimits(): void {
+  written.length = 0;
+  reacted.length = 0;
+}
 
 let siteNow: () => Ms = () => Date.now();
 /** Годинник сайту (машина часу) для відправлення й повільного режиму — з `ChatSimRuntime`. */
@@ -126,7 +135,7 @@ export function createSimChat(): ChatService {
           nick: g.nick ?? profile?.nick ?? undefined,
           flagCode: g.flagCode ?? profile?.flagCode ?? g.detectedFlag ?? undefined,
           hasPass: accountHasPass(useAuthStore.getState()),
-          canWrite: () => true,
+          canWrite: (room) => roomWriteAllowed(written, room, now),
           slowSeconds: slowNow(req.room, now),
           sentAt: g.chat.sentAt,
           available: tc.chatAvailable && !tc.offlineSimulated,
@@ -134,10 +143,16 @@ export function createSimChat(): ChatService {
         },
       );
       if (!res.ok) return { ok: false, error: sendError(res.error, res.retryInSec) };
+      written.push({ room: req.room, at: now });
       useChatFeed.getState().append([res.message]);
       return ok(res.message);
     },
     async react(room, id, reaction, on) {
+      const now = siteNow();
+      if (on) {
+        if (!reactionAllowed(reacted, now)) return fail('rate_limited', { retryAfterMs: 10_000 });
+        reacted.push(now);
+      }
       useChatFeed.getState().react(room, id, reaction, on);
       return ok(undefined);
     },
