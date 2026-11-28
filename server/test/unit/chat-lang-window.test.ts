@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { greetingsCounterId, metId, newMessageId, timePendingId } from '../../src/domain/chat/ids';
 import { detectLang } from '../../src/domain/chat/lang';
-import { roomAllowed } from '../../src/domain/chat/roomWindow';
+import { roomWriteAllowed as roomAllowed } from '@time2fest/rules/text';
 
 describe('detectLang', () => {
   it('detects common cases', () => {

@@ -13,7 +13,8 @@ import type { Health } from './health';
 
 export interface TaskStateInput {
   primary: Health;
-  backup: Health;
+  /** Absent when the task has no backup provider (production since 2026-11-26). */
+  backup?: Health;
   ceiling: boolean;
 }
 
@@ -29,7 +30,7 @@ function reasonOf(h: Health): AiStateReason {
 export function taskState({ primary, backup, ceiling }: TaskStateInput): TaskState {
   if (ceiling) return { state: 'fallback', reason: 'ceiling' };
   if (primary.status === 'available') return { state: 'available' };
-  if (backup.status === 'available') return { state: 'degraded', reason: reasonOf(primary) };
+  if (backup?.status === 'available') return { state: 'degraded', reason: reasonOf(primary) };
   return { state: 'fallback', reason: reasonOf(primary) };
 }
 

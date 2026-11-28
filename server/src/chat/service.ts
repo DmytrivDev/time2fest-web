@@ -202,7 +202,12 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
   if (stored.moderation === 'ok') {
     const status = await deps.publisher.publishMessages(room, [stored]).catch(() => 'failed' as const);
     if (status === 'failed') deps.log.warn({ event: 'chat-send-publish', result: status });
-    await runObservers(deps.observers, (o) => o.onAccepted(stored, deps.observerCtx(now)));
+    // Observers never delay the answer (A15-05): started here, not awaited; a failure is only logged.
+    void runObservers(deps.observers, (o) => o.onAccepted(stored, deps.observerCtx(now)))
+      .then((failed) => {
+        if (failed > 0) deps.log.warn({ event: 'chat-observer-failed', failed });
+      })
+      .catch(() => deps.log.warn({ event: 'chat-observer-failed' }));
     // Only a visible reply to someone else is announced (AC-27; a hidden one would leak to the person answered).
     if (target !== null && stored.replyToSubject !== null && stored.replyToSubject !== input.subject) {
       await publishReply(deps.events, {
@@ -230,6 +235,9 @@ export interface ChatHistoryInput {
 
 export interface ChatReactInput {
   subject: string;
+  /** The request's device and subject kind: the ban check (S15-04), as in send. */
+  device?: string;
+  subjectKind?: 'guest' | 'account';
   room: string;
   messageId: string;
   reaction: ChatReactionId;
@@ -257,6 +265,8 @@ export interface ChatActionsDeps {
   catalogIsos(): Promise<ReadonlySet<string>>;
   switches(): Promise<SiteSwitches>;
   authorIdOf(subject: string, now: number): Promise<string>;
+  /** The ban check of send (S15-04): a banned subject may not react either. Absent → no check (unit doubles). */
+  isBlocked?(subject: string, ctx: { device: string; subjectKind?: 'guest' | 'account' }): Promise<Blocked>;
   /** The exact channel name of the room (with the test-class prefix, AC-56); undefined when it has none. */
   channelOf(room: string): string | undefined;
   log: { warn(fields: Record<string, unknown>): void };
@@ -300,6 +310,10 @@ export function createChatActionsService(deps: ChatActionsDeps): ChatActionsServ
       const room = await roomOf(input.room);
       if (room === null) return fail({ code: 'validation', reason: 'invalid-input', message: 'room' });
       if (!(await open(room))) return fail(CLOSED);
+      if (deps.isBlocked !== undefined) {
+        const ctx = { device: input.device ?? '', ...(input.subjectKind ? { subjectKind: input.subjectKind } : {}) };
+        if ((await deps.isBlocked(input.subject, ctx)).blocked) return fail({ code: 'forbidden', reason: 'banned' });
+      }
       const db = await deps.db();
       const target = await deps.messages.get(db, input.messageId);
       if (!targetOk(target === null ? null : { ...target, deleted: target.deletedAt !== null }, room)) return fail({ code: 'not_found' });

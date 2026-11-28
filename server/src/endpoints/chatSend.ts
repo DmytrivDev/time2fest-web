@@ -9,6 +9,7 @@ import { chatSendBody, type ChatSendBody } from '@time2fest/contracts/schemas';
 import { createChatLimits } from '../chat/limits';
 import { createChatSendService, type ChatSendService } from '../chat/service';
 import { authorIdsOf, catalogStoreOf, chatOf, eventsOf, moderationOf, rightsOf, siteOf, type ChatServices } from './deps';
+import { chatIpLimit } from './chatServices';
 import { failure } from './pipeline';
 import type { Deps, RouteRow } from './types';
 
@@ -27,7 +28,7 @@ export function chatSendOf(deps: Deps): ChatSendService {
       db: chat.db,
       messages: chat.messages,
       publisher: chat.publisher,
-      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, config: chat.config }),
+      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
       observers: chat.observers,
       observerCtx: chat.observerCtx,
       clock: { now: () => deps.clock.now() },
@@ -68,6 +69,8 @@ export const chatSendRoute: RouteRow = {
   async handler(ctx) {
     if (ctx.subject === undefined) return failure('unauthorized');
     const body = ctx.body as ChatSendBody;
+    const limited = await chatIpLimit(ctx, 'chat-send-ip');
+    if (limited) return limited;
     return chatSendOf(ctx.deps).send({
       subject: ctx.subject,
       ...(ctx.subjectKind ? { subjectKind: ctx.subjectKind } : {}),

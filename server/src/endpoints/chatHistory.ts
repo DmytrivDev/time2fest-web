@@ -7,10 +7,10 @@
  * - With a session: the viewer's fields (`author.isMine`, `reactions[].mine`, `viewerAuthorId`) and the viewer's own
  *   hidden messages, `Cache-Control: private, no-store`.
  * Not in `PUBLIC_ROUTES` (the edge never caches it: the answer depends on the session). No guest is created.
- * Rate row `chat-history` (120 a minute per device, memory fallback).
+ * Rate rows `chat-history` (120 a minute per device) and `chat-history-ip` (600 a minute per client, S15-01), memory fallback.
  */
 import { chatHistoryQuery, type ChatHistoryQuery } from '@time2fest/contracts/schemas';
-import { chatActionsOf } from './chatServices';
+import { chatActionsOf, chatIpLimit } from './chatServices';
 import { failure, toResponse } from './pipeline';
 import type { RouteRow } from './types';
 
@@ -27,6 +27,8 @@ export const chatHistoryRoute: RouteRow = {
   async handler(ctx) {
     const room = ctx.params?.room;
     if (room === undefined) return failure('not_found');
+    const limited = await chatIpLimit(ctx, 'chat-history-ip');
+    if (limited) return limited;
     const query = (ctx.query ?? {}) as ChatHistoryQuery;
     const viewer = ctx.subject !== undefined && ctx.subject !== '' ? ctx.subject : undefined;
     const outcome = await chatActionsOf(ctx.deps).history({ room, ...(query.limit !== undefined ? { limit: query.limit } : {}), ...(viewer ? { viewer } : {}) });

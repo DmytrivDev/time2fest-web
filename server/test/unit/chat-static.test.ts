@@ -67,6 +67,25 @@ describe('chat static checks (AC-51, NFR-8)', () => {
     expect(hits).toEqual([]);
   });
 
+  // S15-10 + orchestrator (owner decision 2026-11-26): DeepSeek is out of the product, so no runtime path may name it:
+  // the whole server source (migrations excepted: their history is frozen), the site libs, the shared packages, the
+  // fake AI and every env example. Spec/plan history under docs/ is not scanned.
+  it('no DeepSeek in any runtime path or env example (S15-10)', { timeout: 30_000 }, () => {
+    const SOURCE = /\.(ts|tsx|mts|mjs|js|json)$/;
+    const walkAll = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        if (name === 'node_modules' || name === 'migrations' || name === 'dist') return [];
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) return walkAll(path);
+        return SOURCE.test(name) || name.endsWith('.env.example') || name === '.env.example' || name === 'README.md' ? [path] : [];
+      });
+    const scanned = [join(SERVER, 'src'), join(ROOT, 'lib'), join(ROOT, 'packages'), join(ROOT, 'fakes'), join(ROOT, 'infra')].flatMap(walkAll);
+    for (const f of [join(SERVER, '.env.example'), join(ROOT, '.env.example')]) if (existsSync(f)) scanned.push(f);
+    expect(scanned.length).toBeGreaterThan(200);
+    const hits = scanned.filter((f) => /deepseek/i.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
+    expect(hits).toEqual([]);
+  });
+
   it('the rules catch what they forbid', () => {
     const bad = ["const a = { kind: 'toast' };", 'm.toast = x;', 'const t = { toast: 1 };', "publish('toast-midnight')", 'const n = Date.now();'];
     for (const line of bad) expect(CODE_RULES.some((r) => r.re.test(codeOf(line))), line).toBe(true);

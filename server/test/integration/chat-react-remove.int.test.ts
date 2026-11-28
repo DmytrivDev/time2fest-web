@@ -11,7 +11,7 @@ import { createChatActionsService } from '../../src/chat/service';
 import { createChatUpdates } from '../../src/chat/updates';
 import { chatReactRoute } from '../../src/endpoints/chatReact';
 import { chatRemoveRoute } from '../../src/endpoints/chatRemove';
-import { chatOf } from '../../src/endpoints/deps';
+import { chatOf, rightsOf } from '../../src/endpoints/deps';
 import { DEFAULT_SWITCHES } from '../../src/domain/site/switches';
 import { rateLimitRegistry } from '../../src/registries/rateLimits';
 import { routeRegistry } from '../../src/registries/routes';
@@ -129,6 +129,17 @@ describe('react (AC-22, AC-23, AC-25)', () => {
     }
   });
 
+  it('S15-04: a banned subject cannot react (forbidden/banned), as it cannot send', { timeout: 30_000 }, async () => {
+    const author = await chatGuest(c, 'rba', made);
+    const p = await chatGuest(c, 'rbb', made);
+    const id = await message(author, 'world', 'react to me');
+    await rightsOf(c.h.deps).bans.ban({ kind: 'guest', subject: p.subject, by: 'test' });
+    const r = await react(p, { room: 'world', messageId: id, reaction: 'heart', on: true });
+    expect(r.status).toBe(403);
+    expect(r.error).toMatchObject({ code: 'forbidden', reason: 'banned' });
+    expect(await countOf(author, 'world', id, 'heart')).toBe(0);
+  });
+
   it('AC-25: the 31st reaction in a minute -> rate_limited with retryAfterMs > 0', { timeout: 60_000 }, async () => {
     const author = await chatGuest(c, 'lim', made);
     const fan = await chatGuest(c, 'limf', made);
@@ -174,6 +185,21 @@ describe('remove (AC-28, AC-29)', () => {
     const before = c.published.length;
     expect((await remove(p, id)).status).toBe(200);
     expect(c.published.length).toBe(before);
+  });
+
+  it('AC-28, S15-02: a deleted message leaves no nick or excerpt in the replies quoting it', { timeout: 30_000 }, async () => {
+    const author = await chatGuest(c, 'qa', made);
+    const replier = await chatGuest(c, 'qr', made);
+    const id = await message(author, 'world', 'secret words to be deleted');
+    await c.advance(3_000);
+    const r = await send(c, replier, { room: 'world', text: 'answering', replyToId: id });
+    expect(r.status).toBe(200);
+    const replyId = r.value!.id;
+    expect((await inHistory(replier, 'world', replyId))?.replyTo).toMatchObject({ id, excerpt: 'secret words to be deleted' });
+    expect((await remove(author, id)).status).toBe(200);
+    const quote = (await c.pool.query<{ reply_to: { id: string; nick: string; excerpt: string } }>('SELECT reply_to FROM chat_messages WHERE id = $1', [replyId])).rows[0]?.reply_to;
+    expect(quote).toEqual({ id, nick: '', excerpt: '' });
+    expect(JSON.stringify(await inHistory(replier, 'world', replyId))).not.toContain('secret words');
   });
 
   it("AC-29: someone else's message -> forbidden; unknown id -> not_found", { timeout: 30_000 }, async () => {
@@ -240,7 +266,7 @@ describe('node restarted (planner decision, AC-24)', () => {
       settings: chat.settings,
       publisher: chat.publisher,
       updates,
-      limits: createChatLimits({ fast: () => c.h.deps.redis, memory: c.h.deps.memory, settings: chat.settings, config: chat.config }),
+      limits: createChatLimits({ fast: () => c.h.deps.redis, memory: c.h.deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
       clock: { now: () => c.now() },
       catalogIsos: async () => new Set(['UA', 'PL', 'DE', 'FR', 'IT', 'ES']),
       switches: async () => ({ ...DEFAULT_SWITCHES, chatRooms: {} }),

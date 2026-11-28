@@ -53,8 +53,8 @@ import { createChatPublisher, type ChatPublisher } from '../chat/publisher';
 import { createChatUpdates, type ChatUpdates } from '../chat/updates';
 import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
 import { createChatSystem, type ChatSystem } from '../chat/system';
-import { newGreetingsPending } from '../chat/greetings';
-import { chatObservers, runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
+import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
+import { chatObserversFor } from '../registries/chatObservers';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -464,19 +464,8 @@ export function chatOf(served: Deps): ChatServices {
       clock: { now: () => deps.clock.now() },
       nodeId: `${hostname()}:${process.pid}:${CHAT_BOOT_ID}`,
     });
-    const observers = chatObservers;
-    const greetingsPending = newGreetingsPending();
-    const observerCtx = (now: number): ChatObserverCtx => ({
-      now,
-      fast: () => deps.redis,
-      greetings: {
-        config: parsed.config.greetingsCounter,
-        pending: greetingsPending,
-        db,
-        system: () => chatSystemOf(deps),
-        midnights: async (at) => [...(await presenceOf(deps).catalog(at)).catalog.events.values()],
-      },
-    });
+    const observers = chatObserversFor(deps, parsed.config);
+    const observerCtx = (now: number): ChatObserverCtx => ({ now, fast: () => deps.redis, db, messages, system: () => chatSystemOf(deps) });
     built = {
       config: parsed.config,
       db,

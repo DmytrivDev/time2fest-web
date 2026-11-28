@@ -5,6 +5,7 @@
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import * as shared from '@time2fest/rules/text';
 import { MAX_TEXT, textRulesFor } from '@time2fest/rules/text';
 import { describe, expect, it } from 'vitest';
 import { decideSend } from '../../src/domain/chat/sendDecision';
@@ -67,5 +68,23 @@ describe('reply excerpt (AC-26)', () => {
     expect(e).toHaveLength(60);
     expect(e.endsWith('…')).toBe(true);
     expect(excerptOf(`${'word '.repeat(20)}`)).toBe(`${'word '.repeat(12).slice(0, 59).trimEnd()}…`);
+  });
+});
+
+describe('site/server parity by one source (A15-02)', () => {
+  const ROOT = join(__dirname, '../../..');
+  it('the server excerpt is the shared function itself', () => {
+    expect(excerptOf).toBe(shared.excerptOf);
+    expect(EXCERPT_MAX).toBe(shared.EXCERPT_MAX);
+  });
+  it('neither side defines its own excerpt or room-window rule', () => {
+    const site = readFileSync(join(ROOT, 'lib/chat/send.ts'), 'utf8');
+    expect(site).toMatch(/excerptOf[^;]*roomWriteAllowed as roomWriteRule[^;]*from '@time2fest\/rules\/text'/s);
+    expect(site).not.toMatch(/function excerptOf|EXCERPT_MAX\s*=/);
+    const limits = readFileSync(join(SRC, 'chat/limits.ts'), 'utf8');
+    expect(limits).toMatch(/import \{ roomWriteAllowed as roomRule \} from '@time2fest\/rules\/text'/);
+    for (const { path, text } of files()) {
+      expect(text, path).not.toMatch(/function (excerptOf|roomAllowed|roomWriteAllowed)\b|EXCERPT_MAX\s*=/);
+    }
   });
 });

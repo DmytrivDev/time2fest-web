@@ -40,7 +40,6 @@ import { seasonRunEpoch } from './domain/scheduler/consequence';
 import { textRulesFor } from '@time2fest/rules/text';
 import { fallbackVerdict } from '@time2fest/rules/text/fallback';
 import { ANTHROPIC_MODERATION_MAX_TOKENS, ANTHROPIC_TRANSLATION_MAX_TOKENS, createAnthropicProvider } from './adapters/aiAnthropic';
-import { createDeepseekProvider } from './adapters/aiDeepseek';
 import { createPayloadModerationSettings } from './adapters/payloadModerationSettings';
 import { createPgAiSpend } from './adapters/pgAiSpend';
 import { aiPricesFrom } from './domain/moderation/spend';
@@ -447,10 +446,12 @@ function createProcessScheduler(deps: Deps, payload: () => Promise<Payload>, sha
   });
 }
 
-const REAL_AI_HOSTS = { anthropic: 'https://api.anthropic.com', deepseek: 'https://api.deepseek.com' } as const;
+const REAL_AI_HOSTS = { anthropic: 'https://api.anthropic.com' } as const;
 
 /**
- * Text moderation and AI (SPEC-09 W25): the two adapters from the environment, the provider layer,
+ * Text moderation and AI (SPEC-09 W25): the Anthropic adapter from the environment (the only AI provider: the owner
+ * removed the second provider from the product on 2026-11-26; when it fails, moderation falls back to the built-in
+ * filter and translation answers unavailable), the provider layer,
  * the settings global, the spend counter and the two services. Keys come only from the secret
  * variables (AC-47); a missing key is a provider `not-configured`. The real hosts are the default
  * base address outside `test` only: in `test` a provider without a URL is not configured either.
@@ -468,22 +469,16 @@ function createModeration(
   };
   const urlOf = (name: string, real: string) => str(name) ?? (env.class === 'test' ? undefined : real);
   const anthropicUrl = urlOf('T2F_AI_ANTHROPIC_URL', REAL_AI_HOSTS.anthropic);
-  const deepseekUrl = urlOf('T2F_AI_DEEPSEEK_URL', REAL_AI_HOSTS.deepseek);
   const anthropic = createAnthropicProvider({
     url: anthropicUrl ?? '',
     apiKey: anthropicUrl === undefined ? undefined : str('ANTHROPIC_API_KEY'),
     model: String(v.T2F_AI_ANTHROPIC_MODEL),
     version: String(v.T2F_AI_ANTHROPIC_VERSION),
   });
-  const deepseek = createDeepseekProvider({
-    url: deepseekUrl ?? '',
-    apiKey: deepseekUrl === undefined ? undefined : str('DEEPSEEK_API_KEY'),
-    model: String(v.T2F_AI_DEEPSEEK_MODEL),
-  });
   // The counter is built after the layer; probes reach it through this reference (AC-26).
   const sink: { spend?: SpendCounter } = {};
   const layer = createProviderLayer({
-    providers: { moderation: [anthropic, deepseek], translation: [anthropic, deepseek] },
+    providers: { moderation: [anthropic], translation: [anthropic] },
     clock: monotonicClock,
     alarm: ports.alarm,
     log: ports.log,
@@ -491,7 +486,6 @@ function createModeration(
     // Account-level budgets split across the server processes (S7).
     ratePerMin: {
       anthropic: perProcessRpm(Number(v.T2F_AI_ANTHROPIC_RPM), Number(v.T2F_AI_PROCESSES)),
-      deepseek: perProcessRpm(Number(v.T2F_AI_DEEPSEEK_RPM), Number(v.T2F_AI_PROCESSES)),
     },
     toastsRpmShare: Number(v.T2F_AI_TOASTS_RPM_SHARE),
   });
@@ -506,11 +500,6 @@ function createModeration(
         output: String(v.T2F_AI_ANTHROPIC_PRICE_OUTPUT),
         cacheRead: String(v.T2F_AI_ANTHROPIC_PRICE_CACHE_READ),
         cacheWrite: String(v.T2F_AI_ANTHROPIC_PRICE_CACHE_WRITE),
-      },
-      deepseek: {
-        cacheMiss: String(v.T2F_AI_DEEPSEEK_PRICE_CACHE_MISS),
-        cacheHit: String(v.T2F_AI_DEEPSEEK_PRICE_CACHE_HIT),
-        output: String(v.T2F_AI_DEEPSEEK_PRICE_OUTPUT),
       },
     }),
     clock: ports.clock,
@@ -549,10 +538,7 @@ function createModeration(
 export function pageMissingAiKeys(deps: Deps): string[] {
   if (deps.env.class !== 'rehearsal' && deps.env.class !== 'production') return [];
   const missing: string[] = [];
-  for (const [provider, name] of [
-    ['anthropic', 'ANTHROPIC_API_KEY'],
-    ['deepseek', 'DEEPSEEK_API_KEY'],
-  ] as const) {
+  for (const [provider, name] of [['anthropic', 'ANTHROPIC_API_KEY']] as const) {
     const key = deps.env.vars[name];
     if (typeof key === 'string' && key !== '') continue;
     missing.push(provider);

@@ -40,7 +40,7 @@ describe('registries (AC-40)', () => {
     expect(routeRegistry).toContain(chatSendRoute);
     expect(chatSendRoute).toMatchObject({ method: 'POST', path: '/api/chat/send', subject: 'required', maxBodyBytes: 4_096, rateLimit: 'chat-send', idempotency: 'chat-send' });
     expect(rateLimitRegistry.find((r) => r.key === 'chat-send')).toMatchObject({ keys: ['subject'], onStoreDown: 'memory' });
-    expect(idempotencyRegistry).toContainEqual({ method: 'chat-send', retention: 'chat' });
+    expect(idempotencyRegistry).toContainEqual({ method: 'chat-send', retention: 'chat', retryTransient: true });
   });
 });
 

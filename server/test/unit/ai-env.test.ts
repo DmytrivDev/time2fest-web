@@ -1,7 +1,6 @@
 /** SPEC-09 AC-47, AC-48, NFR-6: AI env block, test-class refusal of real hosts, key masking. */
 import { describe, expect, it, vi } from 'vitest';
 import { createAnthropicProvider } from '../../src/adapters/aiAnthropic';
-import { createDeepseekProvider } from '../../src/adapters/aiDeepseek';
 import { createProviderLayer, perProcessRpm } from '../../src/moderation/providers';
 import type { AiProvider } from '../../src/moderation/ports';
 import { loadEnv } from '../../src/platform/env';
@@ -23,15 +22,19 @@ describe('AI env', () => {
     if (!r.ok) return;
     expect(r.env.ANTHROPIC_API_KEY).toBeUndefined();
     expect(r.env.T2F_AI_ANTHROPIC_MODEL).toBe('claude-haiku-5-5');
-    expect(r.env.T2F_AI_DEEPSEEK_MODEL).toBe('deepseek-flash');
     expect(r.env.T2F_AI_ANTHROPIC_VERSION).toBe('2026-10-21');
-    expect(r.env.T2F_AI_DEEPSEEK_PRICE_CACHE_MISS).toBe('0.30');
+  });
+
+  it('only one AI provider: the registry has no variable of the removed second provider (owner, 2026-11-26)', () => {
+    const names = envRegistry.flatMap((b) => b.vars.map((v) => v.name));
+    expect(names.filter((n) => /^(T2F_AI_|[A-Z]+_API_KEY$)/.test(n) && !n.startsWith('T2F_AI_ANTHROPIC_') && !['T2F_AI_PROCESSES', 'T2F_AI_TOASTS_RPM_SHARE', 'T2F_AI_TOASTS_SPEND_SHARE'].includes(n) && n !== 'ANTHROPIC_API_KEY' && n.startsWith('T2F_AI_'))).toEqual([]);
+    expect(names.some((n) => /SEEK/.test(n))).toBe(false);
   });
 
   it.each([
     ['T2F_AI_ANTHROPIC_URL', 'https://api.anthropic.com'],
     ['T2F_AI_ANTHROPIC_URL', 'https://API.Anthropic.com./'],
-    ['T2F_AI_DEEPSEEK_URL', 'https://api.deepseek.com/v1'],
+    ['T2F_AI_ANTHROPIC_URL', 'https://api.anthropic.com/v1'],
   ])('AC-48: test class refuses %s = %s', (name, value) => {
     const r = loadEnv({ ...base, [name]: value }, envRegistry);
     expect(r.ok).toBe(false);
@@ -39,12 +42,12 @@ describe('AI env', () => {
   });
 
   it.each(['http://127.0.0.1:4010', 'http://localhost:4010', 'http://[::1]:4010'])('AC-48: a loopback fake address %s passes in test', (url) => {
-    expect(loadEnv({ ...base, T2F_AI_ANTHROPIC_URL: url, T2F_AI_DEEPSEEK_URL: url }, envRegistry).ok).toBe(true);
+    expect(loadEnv({ ...base, T2F_AI_ANTHROPIC_URL: url }, envRegistry).ok).toBe(true);
   });
 
   it.each([
     ['T2F_AI_ANTHROPIC_URL', 'https://ai-proxy.example.com'],
-    ['T2F_AI_DEEPSEEK_URL', 'http://10.0.0.5:4010'],
+    ['T2F_AI_ANTHROPIC_URL', 'http://10.0.0.5:4010'],
   ])('S8: test class refuses a non-loopback %s = %s', (name, value) => {
     const r = loadEnv({ ...base, [name]: value }, envRegistry);
     expect(r.ok).toBe(false);
@@ -53,7 +56,7 @@ describe('AI env', () => {
 
   it.each([
     ['T2F_AI_ANTHROPIC_URL', 'http://api.anthropic.com'],
-    ['T2F_AI_DEEPSEEK_URL', 'http://127.0.0.1:4010'],
+    ['T2F_AI_ANTHROPIC_URL', 'http://127.0.0.1:4010'],
   ])('S8: outside test %s = %s (not https) is refused', (name, value) => {
     const r = loadEnv({ ...base, T2F_ENV: 'rehearsal', [name]: value }, envRegistry);
     expect(r.ok).toBe(false);
@@ -73,11 +76,10 @@ describe('AI env', () => {
     const rpm = (env: Record<string, unknown>, name: string) => perProcessRpm(Number(env[name]), Number(env.T2F_AI_PROCESSES));
     expect(rpm(one.env, 'T2F_AI_ANTHROPIC_RPM')).toBe(3_400);
     expect(rpm(two.env, 'T2F_AI_ANTHROPIC_RPM')).toBe(1_700);
-    expect(rpm(two.env, 'T2F_AI_DEEPSEEK_RPM')).toBe(500);
     expect(perProcessRpm(1_000, 3)).toBe(333);
     // The bucket built from it: 1 700 a minute, 80 % for non-toast calls → 1 360 go out, the next is throttled.
     const p: AiProvider = { id: 'anthropic', configured: true, moderate: vi.fn(), translate: vi.fn(), probe: vi.fn() };
-    const d: AiProvider = { ...p, id: 'deepseek' };
+    const d: AiProvider = { ...p, id: 'backup' };
     const layer = createProviderLayer({
       providers: { moderation: [p, d], translation: [p, d] },
       clock: { now: () => 0 },
@@ -109,10 +111,8 @@ describe('AI env', () => {
 
   it('AC-47: without a key the providers are not configured and answer not-configured', async () => {
     const a = createAnthropicProvider({ url: 'http://127.0.0.1:1', apiKey: undefined, model: 'm', version: 'v' });
-    const d = createDeepseekProvider({ url: 'http://127.0.0.1:1', apiKey: undefined, model: 'm' });
     expect(a.configured).toBe(false);
-    expect(d.configured).toBe(false);
     expect(await a.moderate('x', undefined, new AbortController().signal)).toEqual({ ok: false, kind: 'not-configured' });
-    expect(await d.probe(new AbortController().signal)).toEqual({ ok: false, kind: 'not-configured' });
+    expect(await a.probe(new AbortController().signal)).toEqual({ ok: false, kind: 'not-configured' });
   });
 });

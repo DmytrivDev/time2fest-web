@@ -7,9 +7,27 @@ import { createChatLimits } from '../chat/limits';
 import { channelOfRoom } from '../chat/publisher';
 import { createChatActionsService, type ChatActionsService } from '../chat/service';
 import { channelName } from '../domain/realtime/channels';
+import { checkKeyedLimit } from '../platform/rateLimit';
 import { channelClassesFor } from '../registries/channels';
-import { authorIdsOf, catalogStoreOf, chatOf, siteOf, type ChatServices } from './deps';
-import type { Deps } from './types';
+import { rateLimitRegistry } from '../registries/rateLimits';
+import { authorIdsOf, catalogStoreOf, chatOf, rightsOf, siteOf, type ChatServices } from './deps';
+import type { ApiFailure, Ctx, Deps } from './types';
+
+/** The per-client (`ipDay`) outer rows of the chat routes (S15-01, S15-03): keyed rows, counted by the handler. */
+export type ChatIpRow = 'chat-history-ip' | 'chat-react-ip' | 'chat-send-ip';
+
+/**
+ * Counts one request of the client (`ipDay`) against `rowKey`; `rate_limited` beyond it, otherwise undefined. Runs in
+ * the handler, after `40-idempotency`, so an idempotent repeat is never counted. The subject/device row of the route
+ * stays the tight per-person guard; this one is generous (a NAT carries many people) and only stops a client that
+ * drops its cookies (a fresh device or guest per request).
+ */
+export async function chatIpLimit(ctx: Ctx, rowKey: ChatIpRow): Promise<ApiFailure | undefined> {
+  const row = rateLimitRegistry.find((r) => r.key === rowKey);
+  if (row === undefined) return { ok: false, error: { code: 'unknown' } };
+  const verdict = await checkKeyedLimit(row, await ctx.client.ipDay(), { fast: ctx.deps.redis, memory: ctx.deps.memory }, ctx.clock.now());
+  return verdict.ok ? undefined : { ok: false, error: verdict.error };
+}
 
 const ISOS_TTL_MS = 30_000;
 const actionsCache = new WeakMap<ChatServices, ChatActionsService>();
@@ -29,7 +47,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       settings: chat.settings,
       publisher: chat.publisher,
       updates: chat.updates,
-      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, config: chat.config }),
+      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
       clock: { now: () => deps.clock.now() },
       async catalogIsos() {
         const now = deps.clock.now();
@@ -41,6 +59,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       },
       switches: async () => (await siteOf(deps).store.read()).switches,
       authorIdOf: (subject, now) => authorIdsOf(deps).authorIdOf(subject, now),
+      isBlocked: (subject, ctx) => rightsOf(deps).bans.isBlocked(subject, ctx),
       channelOf(room) {
         const target = channelOfRoom(room);
         const row = target === null ? undefined : rows.find((r) => r.key === target.classKey);

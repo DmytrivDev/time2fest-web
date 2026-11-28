@@ -39,6 +39,12 @@ function harness() {
         rows.set(row.id, full);
         return { row: full, created: true };
       },
+      async markSystemDeleted(_db, id: string, at: number) {
+        const r = rows.get(id);
+        if (!r || r.kind !== 'system' || r.deletedAt !== null) return null;
+        r.deletedAt = at;
+        return r.room;
+      },
     },
     publisher: {
       async publishMessages(room, list) {

@@ -15,6 +15,11 @@ export type RetentionClass = 'chat' | 'order';
 export interface IdempotencyRow {
   method: string;
   retention: RetentionClass;
+  /**
+   * Opt-in (A15-03): a transient failure (5xx, `rate_limited`, `unavailable`) is returned but not kept, so a retry with
+   * the same `clientId` runs fresh. Absent → every result is kept (the safe default for side effects such as orders).
+   */
+  retryTransient?: true;
 }
 
 export type IdempotencyStores = Readonly<Record<RetentionClass, IdempotencyStore>>;

@@ -62,7 +62,7 @@ function fakeProvider(id: AiProvider['id'], clock: Clock, configured = true) {
 function setup(opts: { anthropicConfigured?: boolean } = {}) {
   const clock = manualClock();
   const primary = fakeProvider('anthropic', clock, opts.anthropicConfigured ?? true);
-  const backup = fakeProvider('deepseek', clock);
+  const backup = fakeProvider('backup', clock);
   const alarms: AlarmInput[] = [];
   const lines: Record<string, unknown>[] = [];
   const log = { info: (f: Record<string, unknown>) => lines.push(f), warn: vi.fn(), error: vi.fn() };
@@ -316,13 +316,13 @@ describe('provider layer (AC-17 … AC-21, AC-32, AC-46)', () => {
     expect(layer.stats().map((x) => `${x.provider}:${x.task}`)).toEqual([
       'anthropic:moderation',
       'anthropic:translation',
-      'deepseek:moderation',
-      'deepseek:translation',
+      'backup:moderation',
+      'backup:translation',
     ]);
     const a = layer.stats().find((x) => x.provider === 'anthropic' && x.task === 'moderation');
     expect(a).toEqual({ provider: 'anthropic', task: 'moderation', status: 'available', calls: 20, p95Ms: 300, errorShare: 0.05 });
-    expect(layer.stats().find((x) => x.provider === 'deepseek' && x.task === 'moderation')).toEqual({
-      provider: 'deepseek',
+    expect(layer.stats().find((x) => x.provider === 'backup' && x.task === 'moderation')).toEqual({
+      provider: 'backup',
       task: 'moderation',
       status: 'available',
       calls: 0,

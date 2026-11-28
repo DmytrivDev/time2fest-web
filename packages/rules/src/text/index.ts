@@ -4,3 +4,4 @@ export * from './limits';
 export * from './toast';
 export * from './nick';
 export * from './rules';
+export * from './chat';

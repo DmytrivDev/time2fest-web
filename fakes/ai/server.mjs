@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * Fake AI providers for tests and the load run (SPEC-09 AC-49). `node:http` only, no dependencies.
- * Speaks the Anthropic Messages wire (`POST /v1/messages`) and the OpenAI-compatible DeepSeek wire
- * (`POST /chat/completions`); behaviour is set per provider through `POST /_control/<provider>`.
+ * Speaks the Anthropic Messages wire (`POST /v1/messages`), the only AI provider of the product; behaviour
+ * is set through `POST /_control/anthropic`.
  * Not declared in `docker-compose.yml` (SPEC-02 AC-4): tests and the load runner start it.
  */
 import { createServer } from 'node:http';
@@ -20,11 +20,8 @@ function defaults() {
   return { score: 0, translation: null, delayMs: 0, errorRate: 0, down: null, usage: undefined, corrupt: null, refuse: false, rejectIllFormed: false, retryAfter: null };
 }
 
-/** @param {string} provider */
-function defaultUsage(provider) {
-  return provider === 'anthropic'
-    ? { input_tokens: 50, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 }
-    : { prompt_cache_hit_tokens: 0, prompt_cache_miss_tokens: 50, completion_tokens: 5 };
+function defaultUsage() {
+  return { input_tokens: 50, output_tokens: 5, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
 }
 
 /** @param {import('node:http').IncomingMessage} req */
@@ -76,7 +73,7 @@ function scoreFor(rule, text) {
  */
 export async function startFakeAi({ port = 0 } = {}) {
   /** @type {Record<string, Knobs>} */
-  const knobs = { anthropic: defaults(), deepseek: defaults() };
+  const knobs = { anthropic: defaults() };
   /** @type {{ provider: string, path: string, headers: Record<string, string | string[] | undefined>, body: unknown, at: number }[]} */
   let requests = [];
 
@@ -86,11 +83,10 @@ export async function startFakeAi({ port = 0 } = {}) {
       if (req.method === 'GET' && path === '/_control/requests') return send(res, 200, requests);
       if (req.method === 'POST' && path === '/_control/reset') {
         knobs.anthropic = defaults();
-        knobs.deepseek = defaults();
         requests = [];
         return send(res, 200, { ok: true });
       }
-      const control = /^\/_control\/(anthropic|deepseek)$/.exec(path);
+      const control = /^\/_control\/(anthropic)$/.exec(path);
       if (req.method === 'POST' && control) {
         const body = await readBody(req);
         if (body === null || typeof body !== 'object') return send(res, 400, { error: 'bad json' });
@@ -101,7 +97,6 @@ export async function startFakeAi({ port = 0 } = {}) {
 
       let provider = null;
       if (req.method === 'POST' && path === '/v1/messages') provider = 'anthropic';
-      if (req.method === 'POST' && path === '/chat/completions') provider = 'deepseek';
       if (provider === null) return send(res, 404, { error: 'not found' });
 
       const body = /** @type {any} */ (await readBody(req));
@@ -124,20 +119,16 @@ export async function startFakeAi({ port = 0 } = {}) {
       if (k.errorRate > 0 && Math.random() < k.errorRate) return send(res, 500, { error: { type: 'fake_error' } });
 
       // `refuse`: the provider declines the content (security S1) — Anthropic answers 200 with
-      // `stop_reason: "refusal"` and no text block; DeepSeek answers 400 "Content Exists Risk".
+      // `stop_reason: "refusal"` and no text block.
       if (k.refuse) {
-        if (provider === 'anthropic') {
-          return send(res, 200, { id: 'msg_fake', type: 'message', role: 'assistant', content: [], stop_reason: 'refusal', usage: defaultUsage(provider) });
-        }
-        return send(res, 400, { error: { message: 'Content Exists Risk', type: 'invalid_request_error', param: null, code: 'invalid_request_error' } });
+        return send(res, 200, { id: 'msg_fake', type: 'message', role: 'assistant', content: [], stop_reason: 'refusal', usage: defaultUsage() });
       }
 
       /** @type {any[]} */
       const messages = Array.isArray(body.messages) ? body.messages : [];
       const user = [...messages].reverse().find((m) => m && m.role === 'user');
       const content = typeof user?.content === 'string' ? user.content : '';
-      const system =
-        provider === 'anthropic' ? String(body.system ?? '') : String(messages.find((m) => m && m.role === 'system')?.content ?? '');
+      const system = String(body.system ?? '');
       const text = delimited(content);
       const translating = /translat/i.test(system);
 
@@ -148,12 +139,9 @@ export async function startFakeAi({ port = 0 } = {}) {
       else if (translating) answer = k.translation ?? text;
       else answer = JSON.stringify({ score: scoreFor(k.score, text) });
 
-      const usage = k.usage === undefined ? defaultUsage(provider) : k.usage;
+      const usage = k.usage === undefined ? defaultUsage() : k.usage;
       const extra = usage === null ? {} : { usage };
-      if (provider === 'anthropic') {
-        return send(res, 200, { id: 'msg_fake', type: 'message', role: 'assistant', content: [{ type: 'text', text: answer }], ...extra });
-      }
-      return send(res, 200, { id: 'cmpl_fake', choices: [{ index: 0, message: { role: 'assistant', content: answer } }], ...extra });
+      return send(res, 200, { id: 'msg_fake', type: 'message', role: 'assistant', content: [{ type: 'text', text: answer }], ...extra });
     } catch {
       return send(res, 500, { error: 'fake failure' });
     }

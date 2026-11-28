@@ -5,15 +5,18 @@
  * - Room window: the rooms a subject wrote to in the sliding window (`chat:rooms:<subject>`, JSON list), rule `roomAllowed`.
  * - Interval: one send per `sendIntervalMs` per subject (`chat:int:<subject>`, `SET NX PX` + stored time).
  * - Slow mode: the room's seconds (`chat_room_settings`, else the config) and the subject's last send into the room.
- * - Reactions: `reactionsPerMin` per subject in a sliding 60 s window by clock time (`chat:react:<subject>`, JSON list
- *   of clock times; AC-25).
+ * - Reactions: `reactionsPerMin` per subject per clock minute (`chat:react:<subject>:<minute index>`, one atomic
+ *   counter, S15-05; AC-25).
+ * The room window is a read-modify-write list; it is not raced because the interval claim (`SET NX`) lets only one send
+ * of a subject through at a time.
  * When Redis is down, the room window, the interval and the reaction window are kept in this node's memory store (AC-8).
  */
 import type { ChatConfig } from '../domain/chat/config';
-import { roomAllowed as roomRule } from '../domain/chat/roomWindow';
+import { roomWriteAllowed as roomRule } from '@time2fest/rules/text';
 import type { FastStore } from '../ports';
 import type { RightsQuery } from '../rights/ports';
 import type { RoomSettingsStore } from './ports';
+import type { ChatMessageStore } from './store';
 
 export interface ChatLimitsDeps {
   /** Read on each call: a test may swap it. */
@@ -21,6 +24,8 @@ export interface ChatLimitsDeps {
   /** The in-process fallback store. */
   memory: FastStore;
   settings: RoomSettingsStore;
+  /** The slow-mode read of the subject's last message in a room (A15-04). */
+  messages: Pick<ChatMessageStore, 'lastSentAt'>;
   config: Pick<ChatConfig, 'sendIntervalMs' | 'roomsPer10Min' | 'roomWindowMs' | 'slowModeSeconds'> & Partial<Pick<ChatConfig, 'reactionsPerMin'>>;
 }
 
@@ -54,17 +59,8 @@ interface RoomHit {
 
 export const roomsKey = (subject: string): string => `chat:rooms:${subject}`;
 export const intervalKey = (subject: string): string => `chat:int:${subject}`;
-export const reactionsKey = (subject: string): string => `chat:react:${subject}`;
-
-function parseTimes(raw: string | null): number[] {
-  if (raw === null) return [];
-  try {
-    const v = JSON.parse(raw) as unknown;
-    return Array.isArray(v) ? v.filter((t): t is number => typeof t === 'number' && Number.isFinite(t)) : [];
-  } catch {
-    return [];
-  }
-}
+/** The reaction counter of the subject in clock minute `index` (⌊now / 60 s⌋). */
+export const reactionsKey = (subject: string, index: number): string => `chat:react:${subject}:${index}`;
 
 function parseHits(raw: string | null): RoomHit[] {
   if (raw === null) return [];
@@ -106,12 +102,7 @@ export function createChatLimits(deps: ChatLimitsDeps): ChatLimits {
       const row = await deps.settings.get(db, room);
       const slowSeconds = row !== null ? row.slowSeconds : cfg.slowModeSeconds;
       if (slowSeconds <= 0) return { slowSeconds: 0, lastSentInRoomAt: null };
-      const res = await db.query<{ at: string | number | null }>(
-        `SELECT max(created_at) AS at FROM chat_messages WHERE room = $1 AND subject_id = $2 AND kind = 'regular'`,
-        [room, subject],
-      );
-      const at = res.rows[0]?.at;
-      return { slowSeconds, lastSentInRoomAt: at === null || at === undefined ? null : Number(at) };
+      return { slowSeconds, lastSentInRoomAt: await deps.messages.lastSentAt(db, room, subject) };
     },
 
     async claimInterval(subject, now) {
@@ -138,17 +129,14 @@ export function createChatLimits(deps: ChatLimitsDeps): ChatLimits {
     },
 
     async claimReaction(subject, now) {
+      // One atomic counter per subject and clock minute (S15-05): `incrWindow` is INCR + PEXPIRE, so parallel calls
+      // never all pass on one read. The window is the clock minute (index ⌊now / 60 s⌋), so the test clock drives it;
+      // the price of atomicity is a fixed window (up to 2× the limit across a minute boundary).
       const limit = cfg.reactionsPerMin ?? 30;
-      const key = reactionsKey(subject);
+      const index = Math.floor(now / REACTION_WINDOW_MS);
       return withFallback(async (s): Promise<IntervalClaim> => {
-        // Times outside the window, or ahead of the clock (test reset), no longer count.
-        const times = parseTimes(await s.get(key)).filter((t) => t > now - REACTION_WINDOW_MS && t <= now);
-        if (times.length >= limit) {
-          const oldest = Math.min(...times);
-          return { ok: false, retryAfterMs: Math.max(1, oldest + REACTION_WINDOW_MS - now) };
-        }
-        times.push(now);
-        await s.set(key, JSON.stringify(times), REACTION_WINDOW_MS + TTL_SLACK_MS);
+        const { count } = await s.incrWindow(reactionsKey(subject, index), REACTION_WINDOW_MS + TTL_SLACK_MS);
+        if (count > limit) return { ok: false, retryAfterMs: Math.max(1, (index + 1) * REACTION_WINDOW_MS - now) };
         return { ok: true };
       });
     },

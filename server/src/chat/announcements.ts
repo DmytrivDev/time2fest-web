@@ -7,6 +7,7 @@
  * The owner check and the audit journal are the caller's (`admin/chatEndpoints.ts`).
  */
 import type { RightsQuery } from '../rights/ports';
+import type { ChatMessageStore } from './store';
 import type { ChatSystem } from './system';
 
 export const ANNOUNCEMENT_ROOM = 'world';
@@ -24,13 +25,19 @@ export interface AnnouncementView {
 export interface AnnouncementDeps {
   system: Pick<ChatSystem, 'publishSystem' | 'removeSystem'>;
   db: () => Promise<RightsQuery>;
+  messages: Pick<ChatMessageStore, 'systemRows'>;
   now(): number;
   newId(): string;
 }
 
 export interface ChatAnnouncements {
-  /** Publishes into World; `null` when the text is blank (whitespace only). */
-  publish(text: string): Promise<AnnouncementView | null>;
+  /**
+   * Publishes into World; `null` when the text is blank (whitespace only). `audit` (the caller's journal row) runs
+   * BEFORE the store with the final id and time (S15-07): if it throws, nothing is published (the owner's retry posts
+   * exactly one announcement); a publish that fails after it leaves only an audit row of the attempt, never a live
+   * announcement without one.
+   */
+  publish(text: string, audit?: (a: AnnouncementView) => Promise<void>): Promise<AnnouncementView | null>;
   /** Marks an announcement deleted and publishes `deleted`; false when unknown, not an announcement or already removed. */
   remove(id: string): Promise<boolean>;
   /** The most recent announcements, newest first (removed ones included, with `deletedAt`). */
@@ -41,12 +48,14 @@ export const isAnnouncementId = (id: string): boolean => id.startsWith(ANNOUNCEM
 
 export function createChatAnnouncements(deps: AnnouncementDeps): ChatAnnouncements {
   return {
-    async publish(text) {
+    async publish(text, audit) {
       if (text.trim().length === 0) return null;
       const id = `${ANNOUNCEMENT_PREFIX}${deps.newId()}`;
       const createdAt = deps.now();
+      const view: AnnouncementView = { id, text, createdAt, deletedAt: null };
+      if (audit !== undefined) await audit(view);
       await deps.system.publishSystem({ room: ANNOUNCEMENT_ROOM, kind: 'announcement', payload: { text }, id, createdAt });
-      return { id, text, createdAt, deletedAt: null };
+      return view;
     },
 
     async remove(id) {
@@ -55,14 +64,8 @@ export function createChatAnnouncements(deps: AnnouncementDeps): ChatAnnouncemen
     },
 
     async list() {
-      const db = await deps.db();
-      const res = await db.query<{ id: string; text: string | null; created_at: string; deleted_at: string | null }>(
-        `SELECT id, system->>'text' AS text, created_at, deleted_at FROM chat_messages
-          WHERE room = $1 AND kind = 'system' AND system->>'kind' = 'announcement'
-          ORDER BY created_at DESC, id DESC LIMIT $2`,
-        [ANNOUNCEMENT_ROOM, ANNOUNCEMENT_LIST_LIMIT],
-      );
-      return res.rows.map((r) => ({ id: r.id, text: r.text ?? '', createdAt: Number(r.created_at), deletedAt: r.deleted_at === null ? null : Number(r.deleted_at) }));
+      const rows = await deps.messages.systemRows(await deps.db(), ANNOUNCEMENT_ROOM, 'announcement', ANNOUNCEMENT_LIST_LIMIT);
+      return rows.map((r) => ({ id: r.id, text: r.system?.kind === 'announcement' ? r.system.text : '', createdAt: r.createdAt, deletedAt: r.deletedAt }));
     },
   };
 }

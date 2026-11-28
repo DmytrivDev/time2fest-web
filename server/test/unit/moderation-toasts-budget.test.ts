@@ -11,7 +11,6 @@ import type { AlarmInput } from '../../src/ports';
 
 const PRICES = aiPricesFrom({
   anthropic: { input: '0.10', output: '0.50', cacheRead: '0.01', cacheWrite: '0.125' },
-  deepseek: { cacheMiss: '0.30', cacheHit: '0.006', output: '1.20' },
 });
 /** Outside the night: only the month bucket (`month:2027-03`, ceiling $100, toasts $20). */
 const T0 = Date.UTC(2027, 2, 10, 12);

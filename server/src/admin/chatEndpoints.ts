@@ -8,7 +8,9 @@
  *   -> 404 `not-found`.
  * All: behind the Access gate and the `owner` role, else 403 `forbidden`; POST bodies are JSON of at most 4 KB (500
  * characters may take up to 2 KB of UTF-8), else 400 `validation`. A change writes one journal row in its own
- * transaction after the chat store answered (chat tables live on the rights pool, the journal on Payload's). The
+ * transaction after the chat store answered (chat tables live on the rights pool, the journal on Payload's: no single
+ * transaction spans both). The announcement's journal row is written FIRST (S15-07): a failed journal publishes
+ * nothing, so the owner's retry never leaves a live duplicate or an announcement without an audit row. The
  * journal keeps the announcement text (the owner's own words, not personal data of a visitor).
  */
 import { randomUUID } from 'node:crypto';
@@ -35,7 +37,7 @@ const RemoveBodySchema = z.object({ id: z.string().min(1).max(64) }).strict();
 const ownerActor = (req: PayloadRequest) => ({ ...resolveActor(req.user, req.context), kind: 'owner' as const });
 
 function announcementsOf(deps: Deps): ChatAnnouncements {
-  return createChatAnnouncements({ system: chatSystemOf(deps), db: chatOf(deps).db, now: () => deps.clock.now(), newId: randomUUID });
+  return createChatAnnouncements({ system: chatSystemOf(deps), db: chatOf(deps).db, messages: chatOf(deps).messages, now: () => deps.clock.now(), newId: randomUUID });
 }
 
 /** One journal row in its own transaction. */
@@ -76,9 +78,11 @@ function publishEndpoint(resolve: () => Promise<Deps>): Endpoint {
       if (body === null) return fail('validation');
       try {
         const deps = await resolve();
-        const announcement = await announcementsOf(deps).publish(body.text);
+        // The journal row is written first, in its own transaction; if it fails, nothing is published (S15-07).
+        const announcement = await announcementsOf(deps).publish(body.text, (a) =>
+          journal(req, a.createdAt, ANNOUNCEMENT_PUBLISH_ACTION, a.id, null, { room: 'world', text: a.text }),
+        );
         if (announcement === null) return fail('validation');
-        await journal(req, announcement.createdAt, ANNOUNCEMENT_PUBLISH_ACTION, announcement.id, null, { room: 'world', text: announcement.text });
         return Response.json({ ok: true, value: { announcement } }, { headers: NO_STORE });
       } catch {
         return fail('unavailable');

@@ -11,11 +11,17 @@
 import { rightsDbOf } from '../auth/pool';
 import { requireSubjectDataDeps } from '../auth/scope';
 import { authSubjectData, rightsSubjectData } from '../auth/subjectData';
+import { intervalKey, REACTION_WINDOW_MS, reactionsKey, roomsKey } from '../chat/limits';
 import { createChatSubjectData } from '../chat/subjectData';
+import { idemKey } from '../platform/idempotency';
+import type { FastStore } from '../ports';
 import { chatOf } from '../endpoints/deps';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { assertRegistry } from '../platform/registry';
 import type { SubjectDataRow } from '../platform/subjectData';
+
+/** The idempotency method of chat sends (`registries/idempotency.ts`). */
+const CHAT_SEND_METHOD = 'chat-send';
 
 export const subjectDataRegistry: readonly SubjectDataRow[] = [
   authSubjectData,
@@ -33,6 +39,18 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     return {
       db: await chat.db(),
       markDirty: (room, id) => chat.updates.markDirty(room, id, deps.clock.now()),
+      // S15-06: the subject's chat limit keys and `chat-send` idempotency results, in Redis and in this node's memory.
+      async forgetFast(subjectId) {
+        const forget = async (s: FastStore) => {
+          const minute = Math.floor(deps.clock.now() / REACTION_WINDOW_MS);
+          const keys = [roomsKey(subjectId), intervalKey(subjectId), reactionsKey(subjectId, minute), reactionsKey(subjectId, minute - 1)];
+          await Promise.all(keys.map((k) => s.del(k)));
+          await s.deleteByPrefix(idemKey(subjectId, CHAT_SEND_METHOD, ''));
+        };
+        for (const s of [deps.redis, deps.memory]) {
+          await forget(s).catch(() => deps.log.warn({ event: 'chat-erase-fast', outcome: 'failed' }));
+        }
+      },
     };
   }),
   {

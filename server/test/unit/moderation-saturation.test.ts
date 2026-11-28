@@ -28,7 +28,7 @@ function setup(extra: Partial<ProviderLayerDeps> = {}) {
     probe: vi.fn(async (): Promise<ProviderAnswer<{ raw: string }>> => ({ ok: true, value: { raw: '{"score":0}' }, ms: 0 })),
   });
   const primary = provider('anthropic');
-  const backup = provider('deepseek');
+  const backup = provider('backup');
   const alarms: AlarmInput[] = [];
   const layer = createProviderLayer({
     providers: { moderation: [primary, backup], translation: [primary, backup] },
@@ -55,7 +55,7 @@ describe('S6: a refused request is not a transport failure', () => {
       expect(a).toMatchObject({ ok: false, kind: 'rejected-request' });
     }
     expect(layer.state('moderation')).toEqual({ task: 'moderation', state: 'available' });
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'backup']);
   });
 
   it('above 20 % rejected-request in a window of ≥ 20 calls → one log alarm moderation_rejected_requests', async () => {
@@ -73,7 +73,7 @@ describe('S6: a refused request is not a transport failure', () => {
   it('401 / 5xx stay failures: 3 in a row take the primary down', async () => {
     const { layer, primary, answer } = setup();
     for (let i = 0; i < 3; i++) await layer.call('moderation', primary, answer({ ok: false, kind: 'http', status: 401 }));
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['backup']);
   });
 });
 
@@ -84,13 +84,13 @@ describe('S7: account saturation and the per-process bucket', () => {
       await layer.call('moderation', primary, answer({ ok: false, kind: 'saturated', status: 429 }));
     }
     expect(layer.state('moderation')).toEqual({ task: 'moderation', state: 'available' });
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['backup']);
     expect(layer.stats().find((s) => s.provider === 'anthropic' && s.task === 'moderation')).toMatchObject({ calls: 0, status: 'available' });
     expect(alarms.filter((a) => a.code === 'moderation_saturated')).toEqual([
       { level: 'page', source: 'mod', code: 'moderation_saturated', details: { provider: 'anthropic', backoffMs: 10_000 } },
     ]);
     advance(10_000);
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'backup']);
     await layer.call('moderation', primary, answer({ ok: false, kind: 'saturated', status: 429 }));
     expect(alarms.filter((a) => a.code === 'moderation_saturated')).toHaveLength(2); // a new episode
   });
@@ -99,9 +99,9 @@ describe('S7: account saturation and the per-process bucket', () => {
     const { layer, primary, answer, advance } = setup();
     await layer.call('moderation', primary, answer({ ok: false, kind: 'saturated', status: 429, retryAfterMs: 300_000 }, 0));
     advance(59_999);
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['backup']);
     advance(1);
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'backup']);
   });
 
   // N1 changed the bucket: 80 % of the rate is for non-toast calls, so 25 a minute leaves them 20.
@@ -151,8 +151,8 @@ describe('N1: the toast check has its own share of the bucket; throttled chat pa
     const r = await layer.call('moderation', primary, answer({ ok: false, kind: 'saturated', status: 429 }, 0), undefined, 'toasts');
     expect(r).toMatchObject({ ok: false, kind: 'saturated' });
     expect(alarms.filter((a) => a.code === 'moderation_saturated')).toHaveLength(0);
-    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
-    expect(layer.usable('translation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'backup']);
+    expect(layer.usable('translation').map((p) => p.id)).toEqual(['anthropic', 'backup']);
     // Toast calls stay off for the 10 s backoff, chat and translation go out.
     expect(await layer.call('moderation', primary, counted, undefined, 'toasts')).toEqual({ ok: false, kind: 'throttled' });
     expect(sent).toBe(0);
@@ -205,7 +205,7 @@ describe('N1: the toast check has its own share of the bucket; throttled chat pa
 
 describe('N1/N2: verdicts of toasts', () => {
   function verdictSetup() {
-    const env = setup({ ratePerMin: { anthropic: 25, deepseek: 25 } });
+    const env = setup({ ratePerMin: { anthropic: 25, backup: 25 } });
     const records: { scope: string | undefined; usage: unknown }[] = [];
     const service = createVerdictService({
       layer: env.layer,

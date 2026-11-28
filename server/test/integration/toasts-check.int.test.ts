@@ -39,7 +39,7 @@ const checkRaw = (raw: string, ip: string) =>
       headers: { 'content-type': 'application/json', origin: 'http://allowed.test', 'x-t2f-edge': EDGE_SECRET, 'x-t2f-client': `${ip};UA` },
     }),
   );
-const control = (provider: 'anthropic' | 'deepseek', knobs: unknown) =>
+const control = (provider: 'anthropic', knobs: unknown) =>
   fetch(`${url}/_control/${provider}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(knobs) });
 const requestCount = async () => ((await (await fetch(`${url}/_control/requests`)).json()) as unknown[]).length;
 const errorOf = async (res: Response) => ((await res.json()) as { error: { code: string; reason?: string } }).error;
@@ -49,7 +49,7 @@ beforeAll(async () => {
   await redis.deleteByPrefix(RL_PREFIX);
   const deps = testDeps(
     { redis, log: { info: push, warn: push, error: push } },
-    { T2F_EDGE_SECRET: EDGE_SECRET, T2F_AI_ANTHROPIC_URL: url, T2F_AI_DEEPSEEK_URL: url, ANTHROPIC_API_KEY: KEY, DEEPSEEK_API_KEY: KEY },
+    { T2F_EDGE_SECRET: EDGE_SECRET, T2F_AI_ANTHROPIC_URL: url, ANTHROPIC_API_KEY: KEY },
   );
   m = moderationOf(deps);
   dispatch = await buildDispatcher(deps);
@@ -112,7 +112,6 @@ describe('SPEC-09 POST /api/toasts/check', () => {
   it('AC-38: moderation in fallback → the fallback filter: extended word → moderation, clean → {issue: null}, no AI call', async () => {
     const ip = nextIp();
     await control('anthropic', { down: 503 });
-    await control('deepseek', { down: 503 });
     for (let i = 0; i < 3; i++) await check({ text: 'Happy 2027' }, ip);
     expect(m.layer.state('moderation').state).toBe('fallback');
     const before = await requestCount();
@@ -211,11 +210,8 @@ describe('SPEC-09 security re-check: toasts.check (N1, N2)', () => {
       {
         T2F_EDGE_SECRET: EDGE_SECRET,
         T2F_AI_ANTHROPIC_URL: url,
-        T2F_AI_DEEPSEEK_URL: url,
         ANTHROPIC_API_KEY: KEY,
-        DEEPSEEK_API_KEY: KEY,
         T2F_AI_ANTHROPIC_RPM: '25',
-        T2F_AI_DEEPSEEK_RPM: '25',
       },
     );
     const own = moderationOf(deps);
@@ -231,15 +227,14 @@ describe('SPEC-09 security re-check: toasts.check (N1, N2)', () => {
     expect(own.layer.state('moderation')).toEqual({ task: 'moderation', state: 'available' });
   });
 
-  it('N2: a toast answered 400 (rejected-request) by both providers still moves the toast sub-budget', async () => {
+  it('N2: a toast answered 400 (rejected-request) by the provider still moves the toast sub-budget', async () => {
     await control('anthropic', { down: 400 });
-    await control('deepseek', { down: 400 });
     // One micro-dollar short of 20 % of the default $100 month ceiling.
     await m.spend.setSpendForDoor('month', 19.999999, 'toasts');
     try {
       expect(m.spend.toastsReached()).toBe(false);
       expect(await m.verdict.verdict({ kind: 'toast', text: 'З Новим роком!', budget: 'toasts' })).toEqual({ outcome: 'allow', source: 'fallback' });
-      expect(await requestCount()).toBe(2);
+      expect(await requestCount()).toBe(1);
       expect(m.spend.toastsReached()).toBe(true);
     } finally {
       await m.spend.setSpendForDoor('month', 0, 'toasts');

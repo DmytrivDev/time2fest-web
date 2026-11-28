@@ -12,6 +12,7 @@ import type { Alarm } from '../ports';
 import type { RightsQuery } from '../rights/ports';
 import type { ChatMessageRow, MessageStore } from './ports';
 import { channelOfRoom, type ChatPublisher } from './publisher';
+import type { ChatMessageStore } from './store';
 
 /** Message ids are 1..64 characters on the wire. */
 const ID_MAX = 64;
@@ -37,7 +38,7 @@ export interface PublishSystemInput {
 
 export interface ChatSystemDeps {
   db: () => Promise<RightsQuery>;
-  messages: Pick<MessageStore, 'insert'>;
+  messages: Pick<ChatMessageStore, 'insert' | 'markSystemDeleted'>;
   publisher: Pick<ChatPublisher, 'publishMessages' | 'publishDeleted'>;
   alarm: Alarm;
 }
@@ -89,13 +90,8 @@ export function createChatSystem(deps: ChatSystemDeps): ChatSystem {
     },
 
     async removeSystem(id, at) {
-      const db = await deps.db();
-      const res = await db.query<{ room: string }>(
-        `UPDATE chat_messages SET deleted_at = $2 WHERE id = $1 AND kind = 'system' AND deleted_at IS NULL RETURNING room`,
-        [id, at],
-      );
-      const room = res.rows[0]?.room;
-      if (room === undefined) return false;
+      const room = await deps.messages.markSystemDeleted(await deps.db(), id, at);
+      if (room === null) return false;
       await deps.publisher.publishDeleted(room, id);
       return true;
     },

@@ -12,6 +12,8 @@ import { runSubjectDataInScope } from '../../src/auth/subjectData';
 import { CHAT_RETENTION, type ChatSubjectErase, type ChatSubjectExport } from '../../src/chat/subjectData';
 import { chatOf } from '../../src/endpoints/deps';
 import { subjectDataRegistry } from '../../src/registries/subjectData';
+import { intervalKey, roomsKey } from '../../src/chat/limits';
+import { idemKey } from '../../src/platform/idempotency';
 import { buildChatHarness, chatGuest, cleanSubjects, send, type ChatHarness, type Person } from './chat-support';
 
 const started = new Date();
@@ -93,9 +95,17 @@ describe('subject-data row chat (AC-39)', () => {
     const chat = chatOf(c.h.deps);
     chat.updates.clear();
     const published = c.published.length;
+    // S15-06: the subject's limit keys and chat-send idempotency results are in the fast store before the erase.
+    const redis = c.h.deps.redis;
+    expect(await redis.get(intervalKey(gone.subject))).not.toBeNull();
+    expect(await redis.get(roomsKey(gone.subject))).not.toBeNull();
+    const idemPrefix = idemKey(gone.subject, 'chat-send', '');
     const erased = await runSubjectDataInScope(c.h.deps, 'erase', gone.subject, chatRow);
     expect(erased.ok, JSON.stringify(erased)).toBe(true);
     expect((erased as { results: Record<string, unknown> }).results.chat as ChatSubjectErase).toEqual({ messages: 1, reactions: 1 });
+    expect(await redis.get(intervalKey(gone.subject))).toBeNull();
+    expect(await redis.get(roomsKey(gone.subject))).toBeNull();
+    expect(await redis.deleteByPrefix(idemPrefix)).toBe(0);
 
     const after = await history(fan);
     const m = after.find((x) => x.id === mine)!;

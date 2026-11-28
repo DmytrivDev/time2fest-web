@@ -13,14 +13,14 @@ let url = '';
 let close: () => Promise<void>;
 let m: ModerationDeps;
 
-const control = (provider: 'anthropic' | 'deepseek', knobs: unknown) =>
+const control = (provider: 'anthropic', knobs: unknown) =>
   fetch(`${url}/_control/${provider}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(knobs) });
 const requests = async () => (await (await fetch(`${url}/_control/requests`)).json()) as { provider: string; at: number }[];
 
 beforeAll(async () => {
   ({ url, close } = await startFakeAi({ port: 0 }));
   m = moderationOf(
-    testDeps({}, { T2F_AI_ANTHROPIC_URL: url, T2F_AI_DEEPSEEK_URL: url, ANTHROPIC_API_KEY: KEY, DEEPSEEK_API_KEY: KEY }),
+    testDeps({}, { T2F_AI_ANTHROPIC_URL: url, ANTHROPIC_API_KEY: KEY }),
   );
 });
 afterAll(async () => {
@@ -39,39 +39,32 @@ describe('SPEC-09 translation service', () => {
     expect((await requests()).map((r) => r.provider)).toEqual(['anthropic']);
   });
 
-  it('AC-23: primary 10 s slow → the backup is asked ≤ 3 s from the start and its translation returned', async () => {
+  it('AC-23: primary 10 s slow → unavailable within 3.5 s (no second provider since 2026-11-26)', async () => {
     await control('anthropic', { delayMs: 10_000 });
-    await control('deepseek', { translation: 'Bonne année !' });
     const start = Date.now();
-    expect(await m.translate.translate({ text: 'Happy New Year', to: 'fr' })).toEqual({ ok: true, text: 'Bonne année !', source: 'backup' });
-    const backup = (await requests()).find((r) => r.provider === 'deepseek');
-    expect(backup).toBeDefined();
-    expect(backup!.at - start).toBeLessThanOrEqual(3_000);
+    expect(await m.translate.translate({ text: 'Happy New Year', to: 'fr' })).toEqual({ ok: false, reason: 'unavailable' });
+    expect(Date.now() - start).toBeLessThanOrEqual(3_500);
+    expect((await requests()).every((r) => r.provider === 'anthropic')).toBe(true);
   });
 
-  it('AC-24: a new link in the output is a provider error → backup; both so → unavailable', async () => {
+  it('AC-24: a new link or an empty output is a provider error → unavailable', async () => {
     await control('anthropic', { translation: 'Visit evil.com now' });
-    await control('deepseek', { translation: 'Привіт усім' });
-    expect(await m.translate.translate({ text: 'Hello everyone', to: 'uk' })).toEqual({ ok: true, text: 'Привіт усім', source: 'backup' });
-    await control('deepseek', { translation: 'пишіть на evil.com' });
     expect(await m.translate.translate({ text: 'Hello everyone', to: 'uk' })).toEqual({ ok: false, reason: 'unavailable' });
-    await control('deepseek', { corrupt: 'empty' });
+    await control('anthropic', { corrupt: 'empty' });
     expect(await m.translate.translate({ text: 'Hello everyone', to: 'uk' })).toEqual({ ok: false, reason: 'unavailable' });
   });
 
-  it('S1: both refuse the content 10 times → unavailable each time, both providers stay available', async () => {
+  it('S1: the provider refuses the content 10 times → unavailable each time, it stays available', async () => {
     await control('anthropic', { refuse: true });
-    await control('deepseek', { refuse: true });
     for (let i = 0; i < 10; i++) {
       expect(await m.translate.translate({ text: `crafted ${i}`, to: 'uk' })).toEqual({ ok: false, reason: 'unavailable' });
     }
     expect(m.layer.state('translation').state).toBe('available');
-    expect(m.layer.usable('translation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(m.layer.usable('translation').map((p) => p.id)).toEqual(['anthropic']);
   });
 
-  it('AC-25: both answer 503 → unavailable, no made-up translation', async () => {
+  it('AC-25: the provider answers 503 → unavailable, no made-up translation', async () => {
     await control('anthropic', { down: 503 });
-    await control('deepseek', { down: 503 });
     expect(await m.translate.translate({ text: 'Hello', to: 'uk' })).toEqual({ ok: false, reason: 'unavailable' });
   });
 

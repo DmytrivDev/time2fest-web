@@ -37,6 +37,17 @@ export interface ChatMessageStore extends MessageStore {
   visibleHistory(db: RightsQuery, room: string, limit: number, viewerSubjectId: string | null): Promise<ChatMessageRow[]>;
   /** Ids of every message of the subjects (subject-data handler, W32). */
   idsOfSubjects(db: RightsQuery, subjectIds: readonly string[]): Promise<string[]>;
+  /** The subject's last regular message time in the room (slow mode), null when none (A15-04). */
+  lastSentAt(db: RightsQuery, room: string, subjectId: string): Promise<number | null>;
+  /** Marks a system message deleted; its room, or null when unknown, not system or already deleted (A15-04). */
+  markSystemDeleted(db: RightsQuery, id: string, at: number): Promise<string | null>;
+  /** The newest `limit` system rows of `systemKind` in the room, newest first, deleted ones included (A15-04). */
+  systemRows(db: RightsQuery, room: string, systemKind: string, limit: number): Promise<ChatMessageRow[]>;
+  /**
+   * Visible regular rows of the room in [from, to) with a text and without `badge`, oldest first, at most `limit`
+   * (the greetings counter's room-minute, A15-04).
+   */
+  regularBetween(db: RightsQuery, room: string, from: number, to: number, withoutBadge: string, limit: number): Promise<ChatMessageRow[]>;
 }
 
 const COLUMNS =
@@ -130,8 +141,21 @@ export function createSqlMessageStore(): ChatMessageStore {
     },
 
     async markDeleted(db, id, subjectId, at) {
-      const res = await db.query(`UPDATE chat_messages SET deleted_at = $3 WHERE id = $1 AND subject_id = $2 AND deleted_at IS NULL`, [id, subjectId, at]);
-      return res.rowCount > 0;
+      // One statement (atomic): the message is marked and every stored quote of it loses its nick and excerpt, so the
+      // deleted text never rides a reply in history (S15-02). Replies live in the same room and are never older than
+      // their target, so the room/created_at index bounds the scan.
+      const res = await db.query<{ n: number }>(
+        `WITH d AS (
+           UPDATE chat_messages SET deleted_at = $3 WHERE id = $1 AND subject_id = $2 AND deleted_at IS NULL
+           RETURNING id, room, created_at
+         ), q AS (
+           UPDATE chat_messages m SET reply_to = m.reply_to || '{"nick":"","excerpt":""}'::jsonb
+             FROM d WHERE m.room = d.room AND m.created_at >= d.created_at AND m.reply_to->>'id' = d.id
+         )
+         SELECT count(*)::int AS n FROM d`,
+        [id, subjectId, at],
+      );
+      return num(res.rows[0]?.n ?? 0) > 0;
     },
 
     async markPublished(db, ids, at) {
@@ -171,6 +195,42 @@ export function createSqlMessageStore(): ChatMessageStore {
       if (subjectIds.length === 0) return [];
       const res = await db.query(`SELECT id FROM chat_messages WHERE subject_id = ANY($1::text[])`, [subjectIds]);
       return res.rows.map((r) => String(r.id));
+    },
+
+    async lastSentAt(db, room, subjectId) {
+      const res = await db.query<{ at: string | number | null }>(
+        `SELECT max(created_at) AS at FROM chat_messages WHERE room = $1 AND subject_id = $2 AND kind = 'regular'`,
+        [room, subjectId],
+      );
+      return numOrNull(res.rows[0]?.at);
+    },
+
+    async markSystemDeleted(db, id, at) {
+      const res = await db.query<{ room: string }>(
+        `UPDATE chat_messages SET deleted_at = $2 WHERE id = $1 AND kind = 'system' AND deleted_at IS NULL RETURNING room`,
+        [id, at],
+      );
+      return res.rows[0]?.room ?? null;
+    },
+
+    async systemRows(db, room, systemKind, limit) {
+      const res = await db.query(
+        `SELECT ${COLUMNS} FROM chat_messages WHERE room = $1 AND kind = 'system' AND system->>'kind' = $2
+          ORDER BY created_at DESC, id DESC LIMIT $3`,
+        [room, systemKind, limit],
+      );
+      return res.rows.map(rowOf);
+    },
+
+    async regularBetween(db, room, from, to, withoutBadge, limit) {
+      const res = await db.query(
+        `SELECT ${COLUMNS} FROM chat_messages
+          WHERE room = $1 AND kind = 'regular' AND moderation = 'ok' AND created_at >= $2 AND created_at < $3
+            AND NOT ($4 = ANY(badges)) AND text IS NOT NULL
+          ORDER BY created_at, id LIMIT $5`,
+        [room, from, to, withoutBadge, limit],
+      );
+      return res.rows.map(rowOf);
     },
   };
 }

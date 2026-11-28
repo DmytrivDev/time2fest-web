@@ -1,30 +1,28 @@
 /**
  * Chat observers (SPEC-15 [П-12]): a generic extension point. The send service calls `onAccepted` after a regular
- * message was published, the chat ticker calls `tick`, the `chat-flush` door calls `flush`. The list holds one
- * row, P16 (greetings counter, behind its flag); nothing else registers observers. A failing
- * observer never stops the others or the caller (`runObservers`).
+ * message was published (after the answer, never awaited by it: A15-05), the chat ticker calls `tick`, the `chat-flush`
+ * door calls `flush`. The list lives in `registries/chatObservers.ts` (one row per observer: removing the row and the
+ * observer's files removes it). A failing observer never stops the others or the caller (`runObservers`).
  */
-import type { GreetingMidnight } from '../domain/chat/greetings';
-import type { GreetingsCounterConfig } from '../domain/chat/config';
 import type { FastStore } from '../ports';
 import type { RightsQuery } from '../rights/ports';
-import { greetingsObserver, type GreetingsPending } from './greetings';
 import type { ChatMessageRow } from './ports';
+import type { ChatMessageStore } from './store';
 import type { ChatSystem } from './system';
 
-/** What an observer is given; later phases may add fields (additive). */
+/**
+ * What an observer is given: generic chat ports only (A15-01). An observer keeps its own state and configuration in
+ * its own factory; nothing here knows any observer.
+ */
 export interface ChatObserverCtx {
   now: number;
   fast: () => FastStore;
-  /** What the greetings counter (P16) needs; absent in tests that do not wire it (the observer then does nothing). */
-  greetings?: {
-    config: GreetingsCounterConfig;
-    pending: GreetingsPending;
-    db: () => Promise<RightsQuery>;
-    system: () => ChatSystem;
-    /** Midnight events of the season (country + moment), cached by the caller. */
-    midnights: (now: number) => Promise<readonly GreetingMidnight[]>;
-  };
+  /** The chat database (rights pool); absent in tests that do not wire it. */
+  db?: () => Promise<RightsQuery>;
+  /** The system-message interface; absent in tests that do not wire it. */
+  system?: () => ChatSystem;
+  /** The message store; absent in tests that do not wire it. */
+  messages?: ChatMessageStore;
 }
 
 export interface ChatObserver {
@@ -33,8 +31,6 @@ export interface ChatObserver {
   tick?(now: number, ctx: ChatObserverCtx): void | Promise<void>;
   flush?(now: number, ctx: ChatObserverCtx): void | Promise<void>;
 }
-
-export const chatObservers: readonly ChatObserver[] = [greetingsObserver];
 
 /** Calls `fn` for each observer in order; a throw of one is swallowed and counted. Returns the failure count. */
 export async function runObservers(observers: readonly ChatObserver[], fn: (o: ChatObserver) => void | Promise<void>): Promise<number> {

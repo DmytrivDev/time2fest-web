@@ -5,7 +5,7 @@
  * channel gets one aggregated `update` per message per batch.
  */
 import { chatReactBody, type ChatReactBody } from '@time2fest/contracts/schemas';
-import { chatActionsOf } from './chatServices';
+import { chatActionsOf, chatIpLimit } from './chatServices';
 import { failure } from './pipeline';
 import type { RouteRow } from './types';
 
@@ -21,6 +21,16 @@ export const chatReactRoute: RouteRow = {
   async handler(ctx) {
     if (ctx.subject === undefined) return failure('unauthorized');
     const body = ctx.body as ChatReactBody;
-    return chatActionsOf(ctx.deps).react({ subject: ctx.subject, room: body.room, messageId: body.messageId, reaction: body.reaction, on: body.on });
+    const limited = await chatIpLimit(ctx, 'chat-react-ip');
+    if (limited) return limited;
+    return chatActionsOf(ctx.deps).react({
+      subject: ctx.subject,
+      device: ctx.device,
+      ...(ctx.subjectKind ? { subjectKind: ctx.subjectKind } : {}),
+      room: body.room,
+      messageId: body.messageId,
+      reaction: body.reaction,
+      on: body.on,
+    });
   },
 };

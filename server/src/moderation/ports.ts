@@ -13,7 +13,7 @@ export interface TokenUsage {
 
 /**
  * `refused`: the provider answered, but declined the content (Anthropic `stop_reason: "refusal"` or an
- * empty answer, DeepSeek's content-risk 400). The transport worked, so health counts it as a success;
+ * empty answer). The transport worked, so health counts it as a success;
  * the caller never treats it as `allow` (security S1).
  */
 /**
@@ -49,7 +49,11 @@ export interface TranslationInput {
 }
 
 export interface AiProvider {
-  readonly id: 'anthropic' | 'deepseek';
+  /**
+   * Provider id. Production wires only `anthropic` (the second provider was removed from the product on 2026-11-26,
+   * owner decision); the layer treats ids as data, so tests may build a backup with any other id.
+   */
+  readonly id: string;
   /** False when the key is absent: every call answers `not-configured` without a network request. */
   readonly configured: boolean;
   moderate(text: string, lang: string | undefined, signal: AbortSignal): Promise<ProviderAnswer<ModerationRaw>>;

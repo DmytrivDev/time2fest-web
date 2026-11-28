@@ -6,7 +6,9 @@
  *   `createdAt` = the instant, ids `met:<instant>:<room>`; a second run creates nothing (same ids);
  * - the `metFail` fault fails the first attempt; the scheduler's retry completes → one message per room;
  * - scheduler down over the stamp, resumed at m + 6 min → no message, one journal line, alarm `chat/system-skipped`;
- * - the run duration is measured (T2F_MEASURE `chat-met-run`) and stays under the scheduler lag budget.
+ * - the run duration is measured (T2F_MEASURE `chat-met-run`) and stays under the scheduler lag budget;
+ * - A15-06: the same at the seeded catalog's LARGEST instant (most countries at one stamp; T2F_MEASURE
+ *   `chat-met-run-largest`), three fresh runs, max under the lag budget.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { SeasonMoment } from '@time2fest/rules/time';
@@ -179,6 +181,49 @@ describe('chat "met" moment action', { timeout: 180_000 }, () => {
     } finally {
       await stop(s);
     }
+  });
+
+  it('A15-06: at the largest instant of the seeded catalog the run stays under the scheduler lag budget', async () => {
+    const all = (await h.moments()).filter((m) => m.kind === 'event-stamp' && m.hidden !== true);
+    const byAt = new Map<number, SeasonMoment[]>();
+    for (const m of all) byAt.set(m.at, [...(byAt.get(m.at) ?? []), m]);
+    const countriesOf = (ms: SeasonMoment[]) => new Set(ms.map((m) => String(m.countryIso).toUpperCase()));
+    const [at, ms] = [...byAt.entries()].sort((a, b) => countriesOf(b[1]).size - countriesOf(a[1]).size)[0]!;
+    const rooms = countriesOf(ms).size + 1;
+    const zones = [...new Set(ms.map((m) => String(m.zoneId)))];
+    const big: number[] = [];
+    const timedBig = (): MomentActionRow => {
+      const row = metRow();
+      return {
+        ...row,
+        async run(group, ctx) {
+          const t = performance.now();
+          try {
+            await row.run(group, ctx);
+          } finally {
+            big.push(performance.now() - t);
+          }
+        },
+      };
+    };
+    const count = async () => Number((await h.pool.query<{ n: string }>(`SELECT count(*) AS n FROM chat_messages WHERE id LIKE $1`, [`met:${at}:%`])).rows[0]?.n ?? 0);
+    for (let i = 0; i < 3; i += 1) {
+      await clear();
+      const s = testScheduler(h.deps, { rows: [timedBig()], source: zoneSource(h.deps, zones), log: captureLog().log });
+      running.push(s);
+      s.handle.start();
+      try {
+        await until(() => s.handle.status().lease.acting, 15_000, 'scheduler acting');
+        await h.nightRun({ speed: 1, from: at - 3 * SEC });
+        await until(async () => ((await count()) === rooms ? true : undefined), 30_000, 'largest instant met rows');
+      } finally {
+        await stop(s);
+      }
+    }
+    process.stdout.write(`T2F_MEASURE_INFO ${JSON.stringify({ at: new Date(at).toISOString(), zones, rooms })}\n`);
+    const sum = printMeasure('chat-met-run-largest', big);
+    expect(big.length).toBeGreaterThanOrEqual(3);
+    expect(sum.max).toBeLessThan(LAG_ALARM_MS);
   });
 
   it('the run stays light: every measured run is under the scheduler lag budget', () => {

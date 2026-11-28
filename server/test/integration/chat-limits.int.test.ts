@@ -33,7 +33,7 @@ const down: FastStore = new Proxy({} as FastStore, {
 });
 
 function limitsWith(fast: FastStore, memory: FastStore = createMemoryStore({ now: () => Date.now() })): ChatLimits {
-  return createChatLimits({ fast: () => fast, memory, settings, config: CHAT_CONFIG_DEFAULTS });
+  return createChatLimits({ fast: () => fast, memory, settings, messages: createSqlMessageStore(), config: CHAT_CONFIG_DEFAULTS });
 }
 
 beforeAll(() => {

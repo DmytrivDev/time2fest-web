@@ -9,6 +9,9 @@
  *   author becomes «видалений» (`author_deleted = true`; `subject_id`, `author_id`, `nick`, `flag_code`, `badges`
  *   cleared); quotes of those messages lose the nick; `reply_to_subject` pointing at the subject is cleared. After the
  *   commit the messages that lost a reaction are marked dirty, so the update ticker publishes the lower counts.
+ * After the commit the subject's chat keys and `chat-send` idempotency results are deleted from the fast store (S15-06).
+ * What stays: `chat.reply` internal events (`toSubject`/`fromSubject`) in the event log for its retention — the
+ * event-log purge belongs to SPEC-20.
  * Retention «30 днів після свята» is declarative here; the purge job belongs to the privacy wave (FR-PRIV-06).
  * Centrifugo's channel history (≤ 300 s) may still hold the old author for that long (EC-18, accepted).
  */
@@ -42,6 +45,12 @@ export interface ChatSubjectDataPorts {
   db: RightsDb;
   /** Marks a message dirty for the update ticker (counts changed). */
   markDirty(room: string, messageId: string): void;
+  /**
+   * Deletes the subject's fast-store keys after the commit (S15-06): the `chat:int|rooms|react:<subject>` limit keys
+   * and the `chat-send` idempotency results (`idem:chat-send:<len>:<subject>:*`, they hold the message wire).
+   * Best effort: a failure is logged by the caller's wiring, never undoes the erase. Absent → nothing to forget.
+   */
+  forgetFast?(subjectId: string): Promise<void>;
 }
 
 /** The registry row: a handler plus its declarative retention (read by people, not by the runner). */
@@ -100,18 +109,24 @@ async function eraseOf(ports: ChatSubjectDataPorts, subjectId: string): Promise<
        SELECT g.message_id, m.room, count(*)::int AS n FROM gone g LEFT JOIN chat_messages m ON m.id = g.message_id GROUP BY g.message_id, m.room`,
       [subjectId],
     );
-    const own = await q.query<{ id: string }>(
+    const own = await q.query<{ id: string; deleted: boolean }>(
       `UPDATE chat_messages
           SET author_deleted = true, subject_id = NULL, author_id = NULL, nick = NULL, flag_code = NULL, badges = '{}'::text[]
         WHERE subject_id = $1
-        RETURNING id`,
+        RETURNING id, deleted_at IS NOT NULL AS deleted`,
       [subjectId],
     );
     const ownIds = own.rows.map((r) => r.id);
+    const deletedIds = own.rows.filter((r) => r.deleted === true).map((r) => r.id);
     if (ownIds.length > 0) {
+      // Quotes lose the nick; quotes of the subject's DELETED messages also lose the excerpt (S15-02), so a deleted
+      // text never survives in a reply (the text of a kept message stays readable in the message itself, AC-39).
       await q.query(
-        `UPDATE chat_messages SET reply_to = jsonb_set(reply_to, '{nick}', '""'::jsonb) WHERE reply_to->>'id' = ANY($1::text[])`,
-        [ownIds],
+        `UPDATE chat_messages
+            SET reply_to = CASE WHEN reply_to->>'id' = ANY($2::text[]) THEN reply_to || '{"nick":"","excerpt":""}'::jsonb
+                                ELSE jsonb_set(reply_to, '{nick}', '""'::jsonb) END
+          WHERE reply_to->>'id' = ANY($1::text[])`,
+        [ownIds, deletedIds],
       );
     }
     await q.query('UPDATE chat_messages SET reply_to_subject = NULL WHERE reply_to_subject = $1', [
@@ -125,6 +140,7 @@ async function eraseOf(ports: ChatSubjectDataPorts, subjectId: string): Promise<
     };
   });
   for (const d of dirty) ports.markDirty(d.room, d.id);
+  await ports.forgetFast?.(subjectId);
   return result;
 }
 

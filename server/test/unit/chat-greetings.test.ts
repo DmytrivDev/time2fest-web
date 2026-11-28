@@ -1,8 +1,7 @@
 /** SPEC-15 W53, AC-30, AC-31: the pure counting rule of the greetings counter and its observer's flag/pass guards. */
 import { describe, expect, it } from 'vitest';
 import { counterFor, greetingKey, inSpan, midnightOf, type CountedGreeting, type GreetingMidnight } from '../../src/domain/chat/greetings';
-import { greetingsObserver } from '../../src/chat/greetings';
-import { newGreetingsPending } from '../../src/chat/greetings';
+import { createGreetingsObserver } from '../../src/chat/greetings';
 import { CHAT_CONFIG_DEFAULTS } from '../../src/domain/chat/config';
 import type { ChatMessageRow } from '../../src/chat/ports';
 import type { ChatObserverCtx } from '../../src/chat/observers';
@@ -70,30 +69,41 @@ describe('observer guards (flag off, no ports, pass author)', () => {
     id: 'm', room: 'country:UA', kind: 'regular', createdAt: UA + 1000, subjectId: 's', authorId: 'a', nick: 'n', flagCode: 'UA', badges: [], lang: 'uk',
     text: 'з новим роком', replyTo: null, replyToSubject: null, system: null, moderation: 'ok', deletedAt: null, authorDeleted: false, publishedAt: null, ...over,
   });
+  const ctx: ChatObserverCtx = { now: UA + 1000, fast: () => { throw new Error('unused'); } };
   const ctxOf = (enabled: boolean) => {
-    const pending = newGreetingsPending();
-    const ctx: ChatObserverCtx = {
-      now: UA + 1000,
-      fast: () => { throw new Error('unused'); },
-      greetings: { config: { ...cfg, enabled }, pending, db: async () => { throw new Error('unused'); }, system: () => { throw new Error('unused'); }, midnights: async () => midnights },
-    };
-    return { ctx, pending };
+    let reads = 0;
+    const observer = createGreetingsObserver({ config: { ...cfg, enabled }, midnights: async () => { reads += 1; return midnights; } });
+    return { ctx, observer, pending: observer.pending, reads: () => reads };
   };
   it('records a short greeting in the span', async () => {
-    const { ctx, pending } = ctxOf(true);
-    await greetingsObserver.onAccepted(msg({}), ctx);
+    const { observer, pending } = ctxOf(true);
+    await observer.onAccepted(msg({}), ctx);
     expect(pending.entries.size).toBe(1);
+  });
+  it('A15-05: the midnight events are read once a minute, not per message', async () => {
+    const { observer, reads } = ctxOf(true);
+    for (let i = 0; i < 50; i++) await observer.onAccepted(msg({ createdAt: UA + 1000 + i }), ctx);
+    expect(reads()).toBe(1);
+    await observer.onAccepted(msg({ createdAt: UA + 61_000 }), ctx);
+    expect(reads()).toBe(2);
   });
   it('flag off, pass author, long text, outside span: nothing recorded', async () => {
     const off = ctxOf(false);
-    await greetingsObserver.onAccepted(msg({}), off.ctx);
+    await off.observer.onAccepted(msg({}), ctx);
     const on = ctxOf(true);
-    await greetingsObserver.onAccepted(msg({ badges: ['pass'] }), on.ctx);
-    await greetingsObserver.onAccepted(msg({ text: 'x'.repeat(40) }), on.ctx);
-    await greetingsObserver.onAccepted(msg({ createdAt: UA + 11 * 60_000 }), on.ctx);
+    await on.observer.onAccepted(msg({ badges: ['pass'] }), ctx);
+    await on.observer.onAccepted(msg({ text: 'x'.repeat(40) }), ctx);
+    await on.observer.onAccepted(msg({ createdAt: UA + 11 * 60_000 }), ctx);
     expect(off.pending.entries.size + on.pending.entries.size).toBe(0);
   });
-  it('without wired ports the observer does nothing', async () => {
-    await expect(greetingsObserver.onAccepted(msg({}), { now: 0, fast: () => { throw new Error('x'); } })).resolves.toBeUndefined();
+  it('without wired db/system ports a flush does nothing', async () => {
+    const { observer, pending } = ctxOf(true);
+    await observer.onAccepted(msg({}), ctx);
+    await expect(observer.flush!(UA + 120_000, ctx)).resolves.toBeUndefined();
+    expect(pending.entries.size).toBe(0);
+  });
+  it('A15-01: the generic observer context carries no observer-specific field', () => {
+    const keys: (keyof ChatObserverCtx)[] = ['now', 'fast', 'db', 'system'];
+    expect(Object.keys(ctx).every((k) => keys.includes(k as keyof ChatObserverCtx))).toBe(true);
   });
 });

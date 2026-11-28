@@ -1,6 +1,7 @@
 /**
- * SPEC-09 W28: the verdict service as the composition root builds it, against the fake AI (both wire
- * formats, in this process on port 0) and this worktree's Postgres (alarm store). AC-10 … AC-16, AC-21,
+ * SPEC-09 W28: the verdict service as the composition root builds it, against the fake AI (Anthropic, the only
+ * provider since the owner removed the second one on 2026-11-26: a primary failure goes to the built-in fallback
+ * filter; in this process on port 0) and this worktree's Postgres (alarm store). AC-10 … AC-16, AC-21,
  * AC-47. Each test starts from a reset fake, reset health windows and a reset spend counter.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -24,11 +25,9 @@ function capture() {
 
 const aiEnv = (keys = true) => ({
   T2F_AI_ANTHROPIC_URL: url,
-  T2F_AI_DEEPSEEK_URL: url,
   ANTHROPIC_API_KEY: keys ? KEY : undefined,
-  DEEPSEEK_API_KEY: keys ? KEY : undefined,
 });
-const control = (provider: 'anthropic' | 'deepseek', knobs: unknown) =>
+const control = (provider: 'anthropic', knobs: unknown) =>
   fetch(`${url}/_control/${provider}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(knobs) });
 const requests = async () => (await (await fetch(`${url}/_control/requests`)).json()) as { provider: string; at: number }[];
 const resetAll = async (mod: ModerationDeps) => {
@@ -73,23 +72,20 @@ describe('SPEC-09 verdict service', () => {
     expect((await requests()).every((r) => r.provider === 'anthropic')).toBe(true);
   });
 
-  it.each([429, 529, 503])('AC-12: primary answers %i → the backup verdict in the same request', async (down) => {
+  it.each([429, 529, 503])('AC-12: primary answers %i → the fallback filter in the same request (no second provider)', async (down) => {
     await control('anthropic', { down });
-    await control('deepseek', { score: 0.9 });
-    expect(await m.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'block', source: 'backup' });
+    expect(await m.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'allow', source: 'fallback' });
   });
 
-  it('AC-12: primary slower than 1 s → the backup verdict, within 2.2 s', async () => {
+  it('AC-12: primary slower than 1 s → the fallback filter, within 2.2 s', async () => {
     await control('anthropic', { delayMs: 2_000 });
-    await control('deepseek', { score: 0.1 });
     const { value, ms } = await timed(() => m.verdict.verdict({ kind: 'message', text: 'hello' }));
-    expect(value).toEqual({ outcome: 'allow', source: 'backup' });
+    expect(value).toEqual({ outcome: 'allow', source: 'fallback' });
     expect(ms).toBeLessThan(2_200);
   });
 
-  it('AC-13: both providers 5 s slow → the fallback filter within 2.2 s', async () => {
+  it('AC-13: the provider 5 s slow → the fallback filter within 2.2 s', async () => {
     await control('anthropic', { delayMs: 5_000 });
-    await control('deepseek', { delayMs: 5_000 });
     const { value, ms } = await timed(() => m.verdict.verdict({ kind: 'message', text: 'hello' }));
     expect(value).toEqual({ outcome: 'allow', source: 'fallback' });
     expect(ms).toBeLessThanOrEqual(2_200);
@@ -97,11 +93,8 @@ describe('SPEC-09 verdict service', () => {
 
   it.each(['prose', 'empty', 'out-of-range'])('AC-14: primary output %s is a provider error, never allow', async (corrupt) => {
     await control('anthropic', { corrupt, score: 0 });
-    await control('deepseek', { score: 0.95 });
-    expect(await m.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'block', source: 'backup' });
-    await control('deepseek', { corrupt });
-    // Both malformed: the fallback filter decides, not a provider.
-    expect((await m.verdict.verdict({ kind: 'message', text: 'hello' })).source).toBe('fallback');
+    // Malformed: the fallback filter decides, not a provider.
+    expect(await m.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'allow', source: 'fallback' });
   });
 
   it('AC-15: nick — AI score 0.9 → forbidden; "a" → short without a request', async () => {
@@ -112,36 +105,33 @@ describe('SPEC-09 verdict service', () => {
     expect(await requests()).toHaveLength(0);
   });
 
-  it('S1: crafted content rejected by the primary 10 times → backup decides, the primary stays available', async () => {
+  it('S1: crafted content rejected by the primary 10 times → the fallback filter decides, the primary stays available', async () => {
     await control('anthropic', { corrupt: 'prose' });
-    await control('deepseek', { score: 0.1 });
     for (let i = 0; i < 10; i++) {
-      expect(await m.verdict.verdict({ kind: 'message', text: `crafted ${i}` })).toEqual({ outcome: 'allow', source: 'backup' });
+      expect(await m.verdict.verdict({ kind: 'message', text: `crafted ${i}` })).toEqual({ outcome: 'allow', source: 'fallback' });
     }
     expect(m.layer.state('moderation').state).toBe('available');
-    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic']);
   });
 
-  it('S1: the primary refuses the content 10 times → backup decides, the primary stays available', async () => {
+  it('S1: the primary refuses the content 10 times → the fallback filter decides, the primary stays available', async () => {
     await control('anthropic', { refuse: true });
-    await control('deepseek', { score: 0.1 });
     for (let i = 0; i < 10; i++) {
-      expect(await m.verdict.verdict({ kind: 'message', text: `crafted ${i}` })).toEqual({ outcome: 'allow', source: 'backup' });
+      expect(await m.verdict.verdict({ kind: 'message', text: `crafted ${i}` })).toEqual({ outcome: 'allow', source: 'fallback' });
     }
     expect(m.layer.state('moderation').state).toBe('available');
-    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic']);
   });
 
-  it('S1: both refuse 10 times → never an AI verdict (fallback; recheck unavailable), both providers stay available', async () => {
+  it('S1: the provider refuses 10 times (again) → never an AI verdict (fallback; recheck unavailable), both providers stay available', async () => {
     await control('anthropic', { refuse: true });
-    await control('deepseek', { refuse: true });
     for (let i = 0; i < 10; i++) {
       const v = await m.verdict.verdict({ kind: 'message', text: `crafted ${i}` });
       expect(v.source).toBe('fallback');
     }
     expect(await m.verdict.recheck({ kind: 'message', text: 'crafted again' })).toEqual({ outcome: 'unavailable' });
     expect(m.layer.state('moderation').state).toBe('available');
-    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic']);
   });
 
   it('S3: an AI allow of a toast or message that the fallback list blocks is block/fallback; a nick is not second-checked', async () => {
@@ -163,11 +153,10 @@ describe('SPEC-09 verdict service', () => {
     expect(users[1]).toMatch(/^Language: uk\n/);
   });
 
-  it('AC-16: recheck — providers up → primary verdict; both down → unavailable, never the fallback filter', async () => {
+  it('AC-16: recheck — provider up → primary verdict; down → unavailable, never the fallback filter', async () => {
     await control('anthropic', { score: 0.6 });
     expect(await m.verdict.recheck({ kind: 'toast', text: 'Happy 2027' })).toEqual({ outcome: 'review', source: 'primary' });
     await control('anthropic', { down: 503 });
-    await control('deepseek', { down: 503 });
     expect(await m.verdict.recheck({ kind: 'toast', text: 'Happy 2027' })).toEqual({ outcome: 'unavailable' });
     // Three failures each: the task is now `fallback`, and recheck sends nothing.
     await m.verdict.recheck({ kind: 'toast', text: 'Happy 2027' });
@@ -178,7 +167,7 @@ describe('SPEC-09 verdict service', () => {
     expect((await requests()).length).toBe(before);
   });
 
-  it('AC-21: degraded raises a log alarm line; fallback raises a page saved in the alarm store', async () => {
+  it('AC-21: the provider down → fallback (no backup, no degraded step) raises a page saved in the alarm store', async () => {
     const cap = capture();
     const own = testDeps({ log: cap.log }, aiEnv());
     const mod = moderationOf(own);
@@ -186,11 +175,6 @@ describe('SPEC-09 verdict service', () => {
     const store = alarmStoreOf(own);
     const before = new Set((await store.listOpenPage()).map((a) => a.id));
     await control('anthropic', { down: 503 });
-    await control('deepseek', { score: 0.1 });
-    for (let i = 0; i < 3; i++) await mod.verdict.verdict({ kind: 'message', text: 'hello' });
-    expect(mod.layer.state('moderation')).toEqual({ task: 'moderation', state: 'degraded', reason: 'unavailable' });
-    expect(cap.lines.some((l) => l.alarm === 'log' && l.source === 'mod' && l.code === 'moderation_degraded')).toBe(true);
-    await control('deepseek', { down: 503 });
     for (let i = 0; i < 3; i++) await mod.verdict.verdict({ kind: 'message', text: 'hello' });
     expect(mod.layer.state('moderation').state).toBe('fallback');
     let saved = false;
@@ -201,7 +185,7 @@ describe('SPEC-09 verdict service', () => {
     expect(saved).toBe(true);
   });
 
-  it('AC-47: no keys → both providers not-configured, the task in fallback, verdicts from the fallback filter', async () => {
+  it('AC-47: no key → the provider not-configured, the task in fallback, verdicts from the fallback filter', async () => {
     const bare = moderationOf(testDeps({}, aiEnv(false)));
     expect(bare.layer.state('moderation')).toEqual({ task: 'moderation', state: 'fallback', reason: 'not-configured' });
     expect(await bare.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'allow', source: 'fallback' });
@@ -210,14 +194,13 @@ describe('SPEC-09 verdict service', () => {
 });
 
 describe('SPEC-09 security round 3: refused requests and saturation (S6, S7)', () => {
-  it('S6: 10 verdicts whose primary answers 400 keep moderation available; the text goes to the backup', async () => {
+  it('S6: 10 verdicts whose primary answers 400 keep moderation available; the fallback filter decides', async () => {
     await control('anthropic', { down: 400 });
-    await control('deepseek', { score: 0.1 });
     for (let i = 0; i < 10; i++) {
-      expect(await m.verdict.verdict({ kind: 'message', text: `hi ${i}` })).toEqual({ outcome: 'allow', source: 'backup' });
+      expect(await m.verdict.verdict({ kind: 'message', text: `hi ${i}` })).toEqual({ outcome: 'allow', source: 'fallback' });
     }
     expect(m.layer.state('moderation')).toEqual({ task: 'moderation', state: 'available' });
-    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic', 'deepseek']);
+    expect(m.layer.usable('moderation').map((p) => p.id)).toEqual(['anthropic']);
   });
 
   it('S6: a lone surrogate reaches the provider as U+FFFD (no 400 from a provider that rejects ill-formed text)', async () => {
@@ -231,15 +214,14 @@ describe('SPEC-09 security round 3: refused requests and saturation (S6, S7)', (
     expect(m.layer.state('moderation').state).toBe('available');
   });
 
-  it('S7: 429 from the primary → no fallback, verdicts from the backup, one moderation_saturated page', async () => {
+  it('S7: 429 from the primary → the task stays available, verdicts from the fallback filter, one moderation_saturated page', async () => {
     const cap = capture();
     const own = testDeps({ log: cap.log }, aiEnv());
     const mod = moderationOf(own);
     await resetAll(mod);
     await control('anthropic', { down: 429 });
-    await control('deepseek', { score: 0.1 });
     for (let i = 0; i < 50; i++) {
-      expect(await mod.verdict.verdict({ kind: 'message', text: `hi ${i}` })).toEqual({ outcome: 'allow', source: 'backup' });
+      expect(await mod.verdict.verdict({ kind: 'message', text: `hi ${i}` })).toEqual({ outcome: 'allow', source: 'fallback' });
     }
     expect(mod.layer.state('moderation')).toEqual({ task: 'moderation', state: 'available' });
     const anthropicCalls = (await requests()).filter((r) => r.provider === 'anthropic').length;
