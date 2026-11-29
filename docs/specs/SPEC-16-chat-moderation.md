@@ -16,7 +16,7 @@ Supersedes: none
 - **В1.** Тостів цього сезону немає; єдиний платний продукт — Новорічний пас $7 (`docs/decision.md`, 2026-11-26). → Non-goals
 - **В2.** DeepSeek у продукті немає: модерація й переклад — лише Anthropic (Claude) і вбудований запасний фільтр (`docs/decision.md`, 2026-11-26). → AC-20, AC-39, NFR-10
 - **В3.** Стан «утримано» (П-ДЗ №8, затверджено 26.11): автор бачить своє повідомлення приглушеним з позначкою «На перевірці»; реакції й «Відповісти» вимкнені, «Видалити» лишається; інші не бачать; випущене переїжджає на місце за часом випуску, приховане зникає. → AC-16…AC-18
-- **В4.** Переклад — функція паса: лише з пасом, текст за `messageId` із сервера, `text`/`from` клієнта ігноруються, кеш наповнює лише сервер, ліміт → `translate-limit`. → AC-34…AC-42
+- **В4.** Переклад — функція паса: лише з пасом, текст за `messageId` із сервера, `text`/`from` клієнта ігноруються, кеш наповнює лише сервер, окремого ліміту на людину немає (OQ-2), `translate-limit` — лише коли вичерпано стелю AI. → AC-34…AC-42
 - **В5.** Лічильник привітань (SPEC-15 [Q1]) не змінюється; шторки чату на сайті не змінюються. → Non-goals
 - **В6.** Збірку з `chat` на http не викладати на `test.time2fest.com` і тунель `t2f-test` не вмикати до злиття SPEC-16; заборону знімає документ після злиття. → AC-59
 - **В7.** Перевірка паса — через наявний порт `rightsOf(deps).passes.hasPass` (SPEC-11); платежі SPEC-17 ще не зроблено. → AC-35
@@ -157,7 +157,7 @@ Verify: integration — combinations manual 20 + fallback 10 → 20; manual 0 + 
 **AC-24 [server]** WHEN власник задає в зрізі `33-chat` повільний режим кімнати 0…300 с, the server shall зберегти його з рядком журналу аудиту, а запит не власника — відхилити 403 `forbidden`.
 Verify: integration — owner POST sets `chat_room_settings`, journal row appended; non-owner → 403, nothing stored.
 
-**AC-25 [server]** The server shall давати власнику змінювати в адмінці без викладання значення `newAuthorMessages` (3), `holdNewAuthorsRooms` (`world`), `reviewHoldMinutes` (10), `fallbackSlowSeconds` (10), `spikePerMinute` (600), `spikeSlowSeconds` (5), `reportLimit` (10 за 10 хв), `nightReportHide` (3), `translateLimit` (OQ-2) — у налаштуваннях чату, а `unattendedWorldSlowSeconds` (15) і пороги без нагляду (0.35/0.65) — у налаштуваннях модерації (CAP-MOD) [А12], з перевіркою меж, журналом і дією ≤10 с.
+**AC-25 [server]** The server shall давати власнику змінювати в адмінці без викладання значення `newAuthorMessages` (3), `holdNewAuthorsRooms` (`world`), `reviewHoldMinutes` (10), `fallbackSlowSeconds` (10), `spikePerMinute` (600), `spikeSlowSeconds` (5), `reportLimit` (10 за 10 хв), `nightReportHide` (3) — у налаштуваннях чату, а `unattendedWorldSlowSeconds` (15) і пороги без нагляду (0.35/0.65) — у налаштуваннях модерації (CAP-MOD) [А12], з перевіркою меж, журналом і дією ≤10 с.
 Verify: integration — each value changed via the owner endpoint takes effect within 10 s; out-of-range value → `validation`; journal row per change.
 
 ### Скарги й черга власника (FR-CHAT-13)
@@ -200,8 +200,8 @@ Verify: integration — translate, hide the message, translate again → `not_fo
 **AC-37 [server]** The server shall кешувати переклад за (`messageId`, `to`) лише після успішного перекладу й перевірки AC-40 і віддавати кешоване без виклику AI й без зарахування в ліміт.
 Verify: integration — second identical request: provider call count unchanged, limit counter unchanged.
 
-**AC-38 [server]** IF суб'єкт перевищує `translateLimit` перекладів через AI (типово 60 за ковзні 60 хв, OQ-2), THEN the server shall відповісти `rate_limited`/`translate-limit` з `retryAfterMs`.
-Verify: integration — 61st uncached translation → `translate-limit` with `retryAfterMs` > 0.
+**AC-38 [server]** The server shall не мати продуктового ліміту перекладів на людину з пасом (відповідь власника OQ-2, 29.11): захист — лише спільна стеля AI (AC-39) і наявне обмеження частоти запитів рядками `chat-translate` / `chat-translate-ip` (NFR-5). IF стелю AI (модерація й переклад разом) вичерпано, THEN the server shall відповісти `rate_limited`/`translate-limit` з `retryAfterMs` (до кінця ночі чи місяця), без запису в кеш; в інших випадках `translate-limit` не повертається.
+Verify: integration — 100 поспіль перекладів без кешу від одного пасу всі успішні (ліміту на людину немає); при стелі AI 100 % → `translate-limit` with `retryAfterMs` > 0, а модерація йде запасним фільтром.
 
 **AC-39 [server]** IF постачальник перекладу недоступний, задача перекладу в стані `fallback` чи стелю AI досягнуто, THEN the server shall відповісти `unavailable` без запису в кеш.
 Verify: integration — door `chat-ai down` and `moderation setSpend` to 100 % → `unavailable`; cache empty.
@@ -266,7 +266,8 @@ Verify: integration — k6 chat burst profile with `chat-ai slow 800`; `chat.hel
 **AC-57 [server]** The server shall зараховувати витрати перекладу в той самий лічильник стелі AI, що й модерацію (SPEC-09).
 Verify: integration — a translation increases the spend counter by its priced tokens; at 100 % both tasks go to `fallback`.
 
-**AC-58 [docs-patch]** The wave shall записати оцінку нічних витрат AI на трафіку чату (повідомлення й переклади за ніч на цінах конфігурації) і запропоновану суму стелі на рішення власника (OQ-1).
+**AC-58 [docs-patch, server]** The wave shall підняти стелю AI до $100 за ніч і $200 за місяць (модерація й переклад разом; відповідь власника OQ-1, 29.11): типові значення в `server/src/domain/moderation/settings.ts:17-18` і Payload-global `server/src/globals/moderationSettings.ts:60-61`, міграція оновлює збережений рядок global лише якщо він ще містить старі типові 50/100 (з `down`), сповіщення про витрати лишаються на 50 % / 80 % / 100 % нових сум; на 100 % — запасний фільтр для модерації і `translate-limit` для перекладу. Wave shall також записати оцінку нічних витрат AI на трафіку чату на цінах конфігурації.
+Verify: unit/integration — типові 100/200; міграція змінює 50/100 → 100/200 і не чіпає змінені власником значення; тривоги `spend_50`/`spend_80`/`spend_100` спрацьовують на $50/$80/$100 за ніч.
 Verify: manual — the estimate with inputs and result is in `docs/backlog.md` and `docs/services/anthropic.md`; owner's answer recorded in `docs/decision.md` (an owner decision cannot be observed by a test).
 
 **AC-59 [docs-patch]** WHEN SPEC-16 злито в `master`, the orchestrator shall зняти заборону в `docs/services/cloudflare.md:20` записом журналу того ж дня, а до злиття — не викладати збірку з `chat` на http на `test.time2fest.com`.
@@ -462,7 +463,7 @@ sequenceDiagram
 | AC-35 | US-6, FR-CHAT-19, В7, EC-9 | server | integration |
 | AC-36 | US-6, FR-CHAT-19 | server | integration |
 | AC-37 | US-6, FR-CHAT-19 | server | integration |
-| AC-38 | US-6, FR-CHAT-19, OQ-2 | server | integration |
+| AC-38 | US-6, FR-CHAT-19, OQ-2 (розв'язано) | server | integration |
 | AC-39 | US-6, FR-CHAT-20, В2 | server | integration |
 | AC-40 | US-6, А11, А16, DR-10 | server | integration |
 | AC-41 | US-6, FR-CHAT-19 | server | integration |
@@ -482,7 +483,7 @@ sequenceDiagram
 | AC-55 | US-9, А14, waves.md:340 | server | integration |
 | AC-56 | US-4, waves.md:340, FR-MOD-03 | server | integration |
 | AC-57 | US-9, FR-MOD-05 | server | integration |
-| AC-58 | US-9, FR-MOD-05, Д-5, OQ-1 | docs-patch | manual |
+| AC-58 | US-9, FR-MOD-05, Д-5, OQ-1 (розв'язано) | docs-patch, server | unit, integration, manual |
 | AC-59 | US-9, В6 | docs-patch | manual |
 | AC-60 | US-9, А18, SPEC-15 П-1 | server | integration |
 | NFR-1 | US-2, А3 | server | integration |
@@ -499,8 +500,9 @@ sequenceDiagram
 ## Docs patch
 
 Робить оркестратор (не AC коду):
+- `docs/services/anthropic.md` — стеля $100 за ніч, $200 за місяць (відповідь власника 29.11, OQ-1).
 - `docs/services/cloudflare.md:20` — зняти заборону `test.*` після злиття, запис журналу того ж дня (AC-59).
-- `specs/002-backend/spec.md` FR-MOD-06 (`:855`) і `waves.md:195,1135`, `docs/backlog.md`, `docs/services/anthropic.md` (назва «Anthropic і DeepSeek», `DEEPSEEK_API_KEY`, `T2F_AI_DEEPSEEK_RPM`, «суму стелі ще не названо») — прибрати DeepSeek, записати $50/$100 і оцінку AC-58.
+- `specs/002-backend/spec.md` FR-MOD-06 (`:855`) і `waves.md:195,1135`, `docs/backlog.md`, `docs/services/anthropic.md` (назва «Anthropic і DeepSeek», `DEEPSEEK_API_KEY`, `T2F_AI_DEEPSEEK_RPM`, «суму стелі ще не названо») — прибрати DeepSeek, записати стелю $100 за ніч / $200 за місяць (відповідь власника 29.11) і оцінку AC-58.
 - `docs/site/chat.md` — «Оформити пас · $5» → ціна з конфігурації ($7); стан №8 «на сайті»; «Відомі межі» (скарги й переклад тепер справжні); дошки `pdz-08-held`.
 - `docs/backend/frontend-seam.md` §6.2 п. 2-3 — закрито; §3.3 — `translate(messageId, to)`, `held`, `channels` у стані сайту.
 - `web/docs/knowledge/gotchas.md:83,93` — дефект каналів виправлено, `T2F_E2E_REALTIME` не потрібен.
@@ -509,9 +511,9 @@ sequenceDiagram
 
 ## Open questions
 
-Питання власнику; не блокують — типове значення вже записано в AC і діє, доки власник не змінить (це налаштування адмінки або документ).
+Питання власнику; усі чотири розв'язано 29.11 (`docs/decision.md`), відповіді нижче.
 
-- OQ-1 → AC-58 — Сума стелі AI ($50 за ніч, $100 за місяць) лишається після оцінки трафіку чату з перекладами? Типово: так, суми без змін.
-- OQ-2 → AC-38, AC-25 — Скільки перекладів на людину з пасом? Типово: 60 перекладів через AI за ковзну годину (кеш не рахується), значення в адмінці.
-- OQ-3 → AC-48, AC-49 — Вигляд скелетів стрічки й картки автора (немає в пакеті 26.11)? Типово: зібрати зі спільних примітивів скелета сайту (3 рядки «аватар + дві смужки» у стрічці, смужка шляху в картці) і показати власнику на результаті хвилі.
-- OQ-4 → AC-11, AC-25 — Що робити з повідомленням «на перевірку» (`review`), якщо власник не розглянув його вчасно? Типово: через 10 хв приховати, лишити в черзі з можливістю відновити.
+- OQ-1 → AC-58 — **Розв'язано.** Відповідь власника 29.11: стелю AI піднято до $100 за ніч і $200 за місяць (модерація й переклад разом); на стелі — запасний фільтр, переклад тимчасово недоступний (`translate-limit`); сповіщення 50 % / 80 % / 100 % від нових сум.
+- OQ-2 → AC-38 — **Розв'язано.** Відповідь власника 29.11: окремого ліміту перекладів на людину з пасом немає; захист — стеля AI і наявне обмеження частоти запитів; `translate-limit` лише при вичерпаній стелі AI.
+- OQ-3 → AC-48, AC-49 — Вигляд скелетів стрічки й картки автора (немає в пакеті 26.11)? **Розв'язано.** Відповідь власника 29.11: типове — зібрати зі спільних примітивів скелета сайту (3 рядки «аватар + дві смужки» у стрічці, смужка шляху в картці) і показати власнику на результаті хвилі.
+- OQ-4 → AC-11, AC-25 — Що робити з повідомленням «на перевірку» (`review`), якщо власник не розглянув його вчасно? **Розв'язано.** Відповідь власника 29.11: типове — через 10 хв приховати, лишити в черзі з можливістю відновити.
