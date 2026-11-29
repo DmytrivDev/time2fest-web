@@ -8,6 +8,7 @@
 import { DependencyUnavailable } from '../ports';
 import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { ChatFaults } from './ports';
+import { processSingleton } from '../platform/singleton';
 
 export interface ChatFaultSwitch {
   get(): Readonly<ChatFaults>;
@@ -33,7 +34,7 @@ export function createChatFaults(): ChatFaultSwitch {
 }
 
 /** The process's switch. */
-export const chatFaults: ChatFaultSwitch = createChatFaults();
+export const chatFaults: ChatFaultSwitch = processSingleton('chat.faults', createChatFaults);
 
 const WRITE = /^\s*(INSERT|UPDATE|DELETE)\b/i;
 

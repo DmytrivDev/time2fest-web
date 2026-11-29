@@ -69,6 +69,7 @@ import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
 import { createChatSystem, type ChatSystem } from '../chat/system';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 import { chatObserversFor } from '../registries/chatObservers';
+import { processSingleton } from '../platform/singleton';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -115,7 +116,7 @@ export interface RightsServices {
   profiles: ProfileService;
   schedule: ScheduleService;
 }
-const rightsCache = new WeakMap<Deps, RightsServices>();
+const rightsCache = processSingleton('deps.rights', () => new WeakMap<Deps, RightsServices>());
 
 /** The season of the passes: the current key from the season end (`T2F_SEASON_END`, `2027-01-15` → `2026-27`). */
 export function seasonCtxOf(deps: Deps): SeasonCtx {
@@ -124,7 +125,7 @@ export function seasonCtxOf(deps: Deps): SeasonCtx {
 }
 
 const REFS_TTL_MS = 30_000;
-const refsCache = new WeakMap<Deps, { at: number; refs: CatalogRefs }>();
+const refsCache = processSingleton('deps.catalogRefs', () => new WeakMap<Deps, { at: number; refs: CatalogRefs }>());
 
 /** Country ISOs and zone ids of the stored catalog, read at most every 30 s per `deps` (profile validation). */
 async function catalogRefsOf(deps: Deps): Promise<CatalogRefs> {
@@ -141,7 +142,7 @@ async function catalogRefsOf(deps: Deps): Promise<CatalogRefs> {
   return refs;
 }
 
-const scheduleCatCache = new WeakMap<Deps, { at: number; cat: ScheduleCatalog }>();
+const scheduleCatCache = processSingleton('deps.scheduleCatalog', () => new WeakMap<Deps, { at: number; cat: ScheduleCatalog }>());
 
 /** The schedule rule's catalog (SPEC-11 W23), rebuilt from the stored catalog at most every 30 s per `deps`. */
 async function scheduleCatalogOf(deps: Deps): Promise<ScheduleCatalog> {
@@ -245,7 +246,8 @@ export interface PresenceServices {
   clear(): void;
   nodeId: string;
 }
-const presenceCache = new WeakMap<Deps, PresenceServices>();
+/** One per process (P4b): the beat routes and the sampler ticker (instrumentation chunk) must share one node intake. */
+const presenceCache = processSingleton('deps.presence', () => new WeakMap<Deps, PresenceServices>());
 
 /** Presence events of the current season: stored catalog rows joined with the live air's patched moments. */
 async function readPresenceCatalog(deps: Deps): Promise<{ view: PresenceCatalogView; stamps: StampCatalog; lookups: AchievementLookups }> {
@@ -279,9 +281,7 @@ const PRESENCE_BOOT_ID = bootIdOf('presence');
  * two nodes in one process — the sparse one reads as a `sample-gap` and no window is ever `healthy`.
  */
 export function bootIdOf(kind: string): string {
-  const g = globalThis as { __t2fBootIds?: Record<string, string> };
-  const ids = (g.__t2fBootIds ??= {});
-  return (ids[kind] ??= randomUUID());
+  return processSingleton(`bootId.${kind}`, () => randomUUID());
 }
 
 /**
@@ -403,7 +403,7 @@ export function presenceOf(served: Deps): PresenceServices {
   return built;
 }
 
-const authorServices = new WeakMap<Deps, { ids: AuthorIds; path: AuthorPathService }>();
+const authorServices = processSingleton('deps.authors', () => new WeakMap<Deps, { ids: AuthorIds; path: AuthorPathService }>());
 
 function authorServicesOf(served: Deps) {
   const deps = presenceRootOf(served);
@@ -461,7 +461,11 @@ export interface ChatServices {
   moderationSettings: ChatModerationSettingsSource;
 }
 
-const chatCache = new WeakMap<Deps, ChatServices>();
+/**
+ * One per process (P4b): the react route marks dirty ids, publishes and starts hold timers on the same chat services
+ * the 250 ms ticker and the hold sweeper (instrumentation chunk) tick — otherwise the ticker never sees the marks.
+ */
+const chatCache = processSingleton('deps.chat', () => new WeakMap<Deps, ChatServices>());
 /** One id per process, like the presence node (bf814488): the route chunk and the ticker chunk are one chat node. */
 export const CHAT_BOOT_ID = bootIdOf('chat');
 const PAYLOAD_KEY = Symbol.for('t2f.payload');
@@ -565,7 +569,7 @@ export function chatOf(served: Deps): ChatServices {
   return built;
 }
 
-const chatSystemCache = new WeakMap<ChatServices, ChatSystem>();
+const chatSystemCache = processSingleton('deps.chatSystem', () => new WeakMap<ChatServices, ChatSystem>());
 
 /** The system-message interface over `chatOf(deps)` (SPEC-15 [П-7]): one per chat services object. */
 export function chatSystemOf(served: Deps): ChatSystem {

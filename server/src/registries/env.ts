@@ -178,6 +178,8 @@ export const envRegistry: readonly EnvBlock[] = [
       // Classified by envClass(); any string is accepted here, unknown values fall to production.
       { name: 'T2F_ENV', schema: z.string().optional() },
       { name: 'T2F_TEST_DOORS', schema: z.literal('1').optional() },
+      // SPEC-16 P4b: `1` starts the 250 ms chat ticker in the `test` class too (the stack proof of one chat node per process).
+      { name: 'T2F_CHAT_TICKER', schema: z.literal('1').optional() },
       { name: 'T2F_SLOT', schema: intIn(0, 47).optional() },
       { name: 'T2F_SLUG', schema: z.string().regex(/^[a-z0-9_]{1,40}$/).optional() },
       { name: 'T2F_SERVER_PORT', schema: port.optional() },

@@ -28,6 +28,7 @@ import type { ChannelPublisher } from '../realtime/ports';
 import type { FanOutClaim, SnapshotSink } from './ports';
 import { SITE_CHANGED_TOPIC } from './service';
 import { readSnapshot, type SnapshotReadDeps } from './snapshot';
+import { processSingleton } from '../platform/singleton';
 
 export const SITE_FANOUT = 'site-fanout';
 export const PUBLISH_FAILED = 'site/publish-failed';
@@ -169,7 +170,7 @@ export async function fanOut(deps: FanOutDeps): Promise<FanOutOutcome> {
   return { version: state.version, published, purge: purged, copy: copied };
 }
 
-const inFlight = new Set<Promise<FanOutOutcome>>();
+const inFlight = processSingleton('site.fanout.inFlight', () => new Set<Promise<FanOutOutcome>>());
 
 /** Resolves when every fan-out started in this process has finished (tests and a clean shutdown). */
 export async function settleFanOuts(): Promise<FanOutOutcome[]> {

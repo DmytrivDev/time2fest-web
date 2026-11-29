@@ -8,6 +8,7 @@
  */
 import { DependencyUnavailable, type FastStore } from '../ports';
 import type { PresenceFaults } from './ports';
+import { processSingleton } from '../platform/singleton';
 
 export interface PresenceFaultState {
   fastStore: 'ok' | 'down';
@@ -68,7 +69,7 @@ export function createPresenceFaults(): PresenceFaultSwitch {
 }
 
 /** The process's switch (one per process; the door and the presence services share it). */
-export const presenceFaults: PresenceFaultSwitch = createPresenceFaults();
+export const presenceFaults: PresenceFaultSwitch = processSingleton('presence.faults', createPresenceFaults);
 
 /** A fast store that fails with `DependencyUnavailable('redis')` on every call while the fault says `down`. */
 export function faultyFastStore(store: FastStore, faults: PresenceFaultSwitch): FastStore {

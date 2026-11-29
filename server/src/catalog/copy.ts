@@ -12,6 +12,7 @@ import type { EventSubscriber } from '../events/ports';
 import type { Alarm, Logger } from '../ports';
 import type { CatalogStore, ObjectStore } from './ports';
 import { readCatalog } from './service';
+import { processSingleton } from '../platform/singleton';
 
 export const COPY_SUBSCRIBER_KEY = 'catalog-r2-copy';
 export const COPY_FAILED_CODE = 'catalog-r2-copy-failed';
@@ -68,7 +69,7 @@ export async function copyCatalog(deps: CatalogCopyDeps): Promise<CopyOutcome> {
   return { ok: false, attempts };
 }
 
-const inFlight = new Set<Promise<CopyOutcome>>();
+const inFlight = processSingleton('catalog.copy.inFlight', () => new Set<Promise<CopyOutcome>>());
 
 /** Resolves when every copy started in this process has finished (tests and a clean shutdown). */
 export async function settleCopies(): Promise<CopyOutcome[]> {

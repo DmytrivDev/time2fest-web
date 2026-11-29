@@ -28,6 +28,7 @@ import type { EventSubscriber, InternalEvent } from '../events/ports';
 import type { EnvClass } from '../platform/env';
 import type { Alarm, Clock, Logger } from '../ports';
 import type { RebuildLauncher, RebuildStore } from './ports';
+import { processSingleton } from '../platform/singleton';
 
 export const SITE_REBUILD = 'site-rebuild';
 export const REBUILD_FROZEN = 'site/rebuild-frozen';
@@ -102,7 +103,7 @@ async function launchWithRetries(deps: RebuildDeps, launcher: RebuildLauncher): 
   return { ok: false, attempts };
 }
 
-const inFlight = new Set<Promise<LaunchOutcome>>();
+const inFlight = processSingleton('site.rebuild.inFlight', () => new Set<Promise<LaunchOutcome>>());
 
 /** Resolves when every launch (with its retries) started in this process has finished (tests, shutdown). */
 export async function settleRebuilds(): Promise<LaunchOutcome[]> {

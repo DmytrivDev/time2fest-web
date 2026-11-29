@@ -1045,7 +1045,8 @@ export function startProcessBackground(): void {
     g[STREAMS_WATCH_KEY] ??= startStreamsWatch(getDeps());
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
-    if (getDeps().env.class !== 'test') g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
+    // `test` drives the tick through the `chat-flush` door, unless `T2F_CHAT_TICKER=1` (P4b stack proof).
+    if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
     g[CHAT_HOLD_TICKER_KEY] ??= startChatHoldTicker(getDeps());
     if (!g[MODERATION_TIMERS_KEY]) {
       pageMissingAiKeys(getDeps());

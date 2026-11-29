@@ -5,6 +5,7 @@
 import pg from 'pg';
 import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { AuthWiring } from './instance';
+import { processSingleton } from '../platform/singleton';
 
 /**
  * What the pool getters read: the auth wiring only (A2: no `Deps`, no import of `endpoints/deps`, so the
@@ -80,7 +81,7 @@ export const PRESENCE_POOL_MAX = 8;
 export const PRESENCE_CONNECT_TIMEOUT_MS = 2_000;
 export const PRESENCE_STATEMENT_TIMEOUT_MS = 5_000;
 
-const presencePools = new WeakMap<pg.Pool, pg.Pool>();
+const presencePools = processSingleton('auth.presencePools', () => new WeakMap<pg.Pool, pg.Pool>());
 
 /** The presence pool beside the auth pool of `src` (same database, built once per auth pool). */
 export async function presencePool(src: AuthPoolSource): Promise<pg.Pool> {
