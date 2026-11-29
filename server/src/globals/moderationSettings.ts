@@ -57,8 +57,10 @@ export const moderationSettings: GlobalConfig = {
   fields: [
     { name: 'reviewThreshold', type: 'number', label: 'Поріг перевірки', defaultValue: 0.5, admin: { readOnly: true } },
     { name: 'blockThreshold', type: 'number', label: 'Поріг блокування', defaultValue: 0.8, admin: { readOnly: true } },
-    { name: 'nightCeilingUsd', type: 'number', label: 'Стеля за ніч, USD', defaultValue: 50, admin: { readOnly: true } },
-    { name: 'monthCeilingUsd', type: 'number', label: 'Стеля за місяць, USD', defaultValue: 100, admin: { readOnly: true } },
+    { name: 'nightCeilingUsd', type: 'number', label: 'Стеля за ніч, USD', defaultValue: 100, admin: { readOnly: true } },
+    { name: 'monthCeilingUsd', type: 'number', label: 'Стеля за місяць, USD', defaultValue: 200, admin: { readOnly: true } },
+    { name: 'unattendedReviewThreshold', type: 'number', label: 'Поріг перевірки в режимі без нагляду', defaultValue: 0.35, admin: { readOnly: true } },
+    { name: 'unattendedBlockThreshold', type: 'number', label: 'Поріг блокування в режимі без нагляду', defaultValue: 0.65, admin: { readOnly: true } },
     { name: 'version', type: 'number', label: 'Версія', defaultValue: 0, admin: { readOnly: true } },
   ],
 };

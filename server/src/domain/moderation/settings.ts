@@ -6,6 +6,9 @@ export interface ModerationSettings {
   blockThreshold: number;
   nightCeilingUsd: number;
   monthCeilingUsd: number;
+  /** Thresholds used by chat while the unattended mode is on (SPEC-16 AC-43). */
+  unattendedReviewThreshold: number;
+  unattendedBlockThreshold: number;
   /** Bumped by one on every save. */
   version: number;
 }
@@ -14,8 +17,11 @@ export interface ModerationSettings {
 export const DEFAULT_SETTINGS: ModerationSettings = {
   reviewThreshold: DEFAULT_THRESHOLDS.review,
   blockThreshold: DEFAULT_THRESHOLDS.block,
-  nightCeilingUsd: 50,
-  monthCeilingUsd: 100,
+  // Owner 29.11: one ceiling for moderation + translation together.
+  nightCeilingUsd: 100,
+  monthCeilingUsd: 200,
+  unattendedReviewThreshold: 0.35,
+  unattendedBlockThreshold: 0.65,
   version: 0,
 };
 

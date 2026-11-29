@@ -5,6 +5,7 @@
 import type { GlobalConfig } from 'payload';
 import { assertRegistry } from '../platform/registry';
 import { adminSettings } from '../globals/adminSettings';
+import { chatModerationSettings } from '../globals/chatModerationSettings';
 import { clockState } from '../globals/clockState';
 import { liveState } from '../globals/liveState';
 import { moderationSettings } from '../globals/moderationSettings';
@@ -19,6 +20,7 @@ export interface GlobalRow {
 
 export const globalRegistry: readonly GlobalRow[] = [
   { key: 'admin-settings', global: adminSettings },
+  { key: 'chat-moderation-settings', global: chatModerationSettings },
   { key: 'clock-state', global: clockState },
   { key: 'live-state', global: liveState },
   { key: 'moderation-settings', global: moderationSettings },

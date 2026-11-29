@@ -28,6 +28,8 @@ function toSettings(doc: Record<string, unknown>): ModerationSettings {
     blockThreshold: numOr(doc.blockThreshold, DEFAULT_SETTINGS.blockThreshold),
     nightCeilingUsd: numOr(doc.nightCeilingUsd, DEFAULT_SETTINGS.nightCeilingUsd),
     monthCeilingUsd: numOr(doc.monthCeilingUsd, DEFAULT_SETTINGS.monthCeilingUsd),
+    unattendedReviewThreshold: numOr(doc.unattendedReviewThreshold, DEFAULT_SETTINGS.unattendedReviewThreshold),
+    unattendedBlockThreshold: numOr(doc.unattendedBlockThreshold, DEFAULT_SETTINGS.unattendedBlockThreshold),
     version: numOr(doc.version, DEFAULT_SETTINGS.version),
   };
 }
@@ -37,6 +39,8 @@ const values = (s: ModerationSettings): Record<string, unknown> => ({
   blockThreshold: s.blockThreshold,
   nightCeilingUsd: s.nightCeilingUsd,
   monthCeilingUsd: s.monthCeilingUsd,
+  unattendedReviewThreshold: s.unattendedReviewThreshold,
+  unattendedBlockThreshold: s.unattendedBlockThreshold,
 });
 
 async function guard<T>(fn: () => Promise<T>): Promise<T> {
@@ -70,7 +74,7 @@ export function createPayloadModerationSettings(opts: { payload: () => Promise<P
         try {
           const own = inner(req);
           const before = await readOn(own);
-          const stored: ModerationSettings = { ...next, version: before.version + 1 };
+          const stored: ModerationSettings = { ...before, ...next, version: before.version + 1 };
           await own.payload.updateGlobal({ slug: MODERATION_SETTINGS, data: stored as never, req: own, depth: 0, overrideAccess: true });
           await opts.journal.append(own, {
             actor,

@@ -102,6 +102,14 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       },
       {
         source: 'chat',
+        code: 'chat/hold-overdue',
+        level: 'log',
+        meaning: 'Утримане повідомлення нового автора не дістало рішення ШІ за 5 секунд, його вирішив запасний фільтр (або після перезапуску).',
+        action: 'Перевірити стан ШІ-модерації на панелі; якщо таке повторюється — запасний фільтр працює замість ШІ.',
+        detailKeys: ['id', 'ageMs'],
+      },
+      {
+        source: 'chat',
         code: 'chat/system-refused',
         level: 'log',
         meaning: 'Службове повідомлення чату пропущено: його вид не дозволений цього сезону або кімната недоступна.',
@@ -122,7 +130,8 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       { key: 'chat.deliveryP95', title: 'Доставка повідомлень, p95' },
       { key: 'chat.sendErrors', title: 'Помилки надсилання' },
       { key: 'chat.reactions', title: 'Реакції' },
-      { key: 'chat.moderationQueue', title: 'Черга модерації', pendingNote: 'SPEC-16' },
+      { key: 'chat.moderationQueue', title: 'Черга модерації' },
+      { key: 'chat.held', title: 'Утримані повідомлення (кількість і найстаріше)' },
     ],
   },
   {

@@ -6,7 +6,7 @@ import type { ChatReactionId, ChatSystemWire } from '@time2fest/contracts';
 import type { RightsQuery } from '../rights/ports';
 
 export type ChatKind = 'regular' | 'system';
-export type ChatModeration = 'ok' | 'hidden';
+export type ChatModeration = 'ok' | 'hidden' | 'held';
 
 /** One row of `chat_messages`. There is no IP or fingerprint column (NFR-7). */
 export interface ChatMessageRow {
@@ -28,10 +28,14 @@ export interface ChatMessageRow {
   deletedAt: number | null;
   authorDeleted: boolean;
   publishedAt: number | null;
+  /** SPEC-16: instant the message was held (timers read it); null for rows never held. */
+  heldAt?: number | null;
+  /** SPEC-16: set once by the single winner of a hold decision. */
+  decidedAt?: number | null;
 }
 
 /** A row to insert: the store fills `deletedAt`, `authorDeleted` and `publishedAt` defaults. */
-export type NewChatMessage = Omit<ChatMessageRow, 'deletedAt' | 'authorDeleted' | 'publishedAt'>;
+export type NewChatMessage = Omit<ChatMessageRow, 'deletedAt' | 'authorDeleted' | 'publishedAt' | 'heldAt' | 'decidedAt'> & { heldAt?: number | null };
 
 /** One row of `chat_reactions`; the key is (messageId, subjectId, reaction). */
 export interface ChatReactionRow {
@@ -80,6 +84,82 @@ export interface RoomSettingsStore {
   get(db: RightsQuery, room: string): Promise<ChatRoomSettingsRow | null>;
   /** Upserts the slow-mode seconds of the room. */
   setSlow(db: RightsQuery, room: string, seconds: number, at: number): Promise<ChatRoomSettingsRow>;
+}
+
+/** The hold decision events that can win a held row (SPEC-16 [П-3]). */
+export type HoldOutcome = 'ok' | 'hidden';
+
+/** Held messages: insert is `MessageStore.insert` with `moderation:'held'`; every decision is one conditional UPDATE. */
+export interface HoldStore {
+  /** `UPDATE … SET moderation=outcome, decided_at=at[, created_at=at on ok] WHERE id=? AND moderation='held' AND decided_at IS NULL RETURNING`; null = lost the race. */
+  claimDecision(db: RightsQuery, id: string, outcome: HoldOutcome, at: number): Promise<ChatMessageRow | null>;
+  /** Held rows of new authors with `held_at <= olderThan` and no decision (sweeper, also after a restart). */
+  overdue(db: RightsQuery, olderThan: number, limit: number): Promise<ChatMessageRow[]>;
+  /** Rows of the subject with `moderation='ok'`, counted up to `cap` (new-author rule). */
+  countOk(db: RightsQuery, subjectId: string, cap: number): Promise<number>;
+  /** Held rows: count and oldest `held_at` (metric `chat.held`). */
+  stats(db: RightsQuery): Promise<{ count: number; oldestHeldAt: number | null }>;
+}
+
+export type ChatQueueKind = 'report' | 'held';
+export type ChatQueueState = 'open' | 'auto-hidden' | 'closed';
+
+/** One row of `chat_queue`. */
+export interface ChatQueueRow {
+  messageId: string;
+  room: string;
+  kind: ChatQueueKind;
+  state: ChatQueueState;
+  reporters: number;
+  firstAt: number;
+  lastAt: number;
+  restoredAt: number | null;
+}
+
+export interface QueueStore {
+  /** Creates the item or, when it exists, refreshes `reporters`/`lastAt` (a closed item reopens only on a new report). */
+  upsert(db: RightsQuery, row: ChatQueueRow): Promise<ChatQueueRow>;
+  get(db: RightsQuery, messageId: string): Promise<ChatQueueRow | null>;
+  /** Order: reporters desc, last_at desc. */
+  list(db: RightsQuery, states: readonly ChatQueueState[], limit: number): Promise<ChatQueueRow[]>;
+  setState(db: RightsQuery, messageId: string, state: ChatQueueState, restoredAt?: number | null): Promise<boolean>;
+  remove(db: RightsQuery, messageId: string): Promise<boolean>;
+  eraseMessages(db: RightsQuery, messageIds: readonly string[]): Promise<number>;
+}
+
+/** One row of `chat_reports`; `reporter` becomes `erased:<uuid>` on erase (keeps the distinct count). */
+export interface ChatReportRow {
+  messageId: string;
+  reporter: string;
+  room: string;
+  createdAt: number;
+}
+
+export interface ReportStore {
+  /** Idempotent per (messageId, reporter); returns whether the row was created. */
+  add(db: RightsQuery, row: ChatReportRow): Promise<boolean>;
+  distinctReporters(db: RightsQuery, messageId: string): Promise<number>;
+  /** Reports of the reporter since `since` (rate limit). */
+  countSince(db: RightsQuery, reporter: string, since: number): Promise<number>;
+  anonymise(db: RightsQuery, subjectIds: readonly string[]): Promise<number>;
+}
+
+/** Server-filled translation cache; `text` ≤ 600 chars. */
+export interface TranslationCache {
+  get(db: RightsQuery, messageId: string, to: string): Promise<string | null>;
+  put(db: RightsQuery, messageId: string, to: string, text: string, at: number): Promise<void>;
+  eraseMessages(db: RightsQuery, messageIds: readonly string[]): Promise<number>;
+}
+
+/** Where the unattended mode comes from (chat never writes it, [П-6]). */
+export interface ModePort {
+  unattended(): boolean;
+}
+
+/** Task state of the AI moderation layer as chat sees it. */
+export interface AiStatePort {
+  /** True while the moderation task runs on the fallback filter (provider outage, ceiling, breaker). */
+  fallback(): boolean;
 }
 
 /** Process-local fault switches for tests ([П-11]); never set by a route. */
