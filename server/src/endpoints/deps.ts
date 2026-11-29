@@ -257,7 +257,18 @@ async function readPresenceCatalog(deps: Deps): Promise<{ view: PresenceCatalogV
  * Per-boot part of the presence node id (W3): a crash and restart with the same hostname and pid (containers) is a new
  * node, so its lost in-memory counts show as a `sample-gap` of the old node instead of being silently continued.
  */
-const PRESENCE_BOOT_ID = randomUUID();
+const PRESENCE_BOOT_ID = bootIdOf('presence');
+
+/**
+ * One id per process, not per module copy: a Next build can load this module once per bundle (the instrumentation
+ * chunk that starts the sampler ticker, the route chunk that serves the `presence-tick` door), and two ids would make
+ * two nodes in one process — the sparse one reads as a `sample-gap` and no window is ever `healthy`.
+ */
+export function bootIdOf(kind: string): string {
+  const g = globalThis as { __t2fBootIds?: Record<string, string> };
+  const ids = (g.__t2fBootIds ??= {});
+  return (ids[kind] ??= randomUUID());
+}
 
 /**
  * The deps a test dispatcher derives with `Object.create(deps, …)` (doors' subject resolver) share the base's
