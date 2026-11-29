@@ -5,7 +5,7 @@
  * effective event patches of the corrections and the catalog version. `products` come from the
  * selections only, which are made only from the products port (AC-18: an empty port → `products: []`).
  */
-import { catalogVersionOf, type SiteEventPatch, type SiteProduct, type SiteState, type SiteSwitches } from '@time2fest/contracts';
+import { catalogVersionOf, type SiteChannels, type SiteEventPatch, type SiteProduct, type SiteState, type SiteSwitches } from '@time2fest/contracts';
 import { PRODUCT_KEYS, type ProductSelections } from './products';
 import { DEFAULT_SWITCHES, type PaymentsPause } from './switches';
 
@@ -33,6 +33,8 @@ export interface SnapshotInput {
   /** Effective event patches by event id (the corrections' read port, `currentPatches`). */
   patches: Readonly<Record<string, SiteEventPatch>>;
   catalogMeta: { generatedAt: string; tzdbVersion: string };
+  /** The process's channel names (SPEC-16 AC-1): constant per process, so they never change the version. */
+  channels: SiteChannels;
 }
 
 /** The products of the snapshot, in key order. */
@@ -47,7 +49,7 @@ export function productsOf(selections: ProductSelections): SiteProduct[] {
  * The snapshot. `at` is the record's last change; a record never changed has none, so the catalog's
  * `generatedAt` stands in (deterministic: the same version always gives the same body).
  */
-export function buildSnapshot({ record, patches, catalogMeta }: SnapshotInput): SiteState {
+export function buildSnapshot({ record, patches, catalogMeta, channels }: SnapshotInput): SiteState {
   return {
     version: record.version,
     at: record.at ?? catalogMeta.generatedAt,
@@ -55,6 +57,7 @@ export function buildSnapshot({ record, patches, catalogMeta }: SnapshotInput): 
     products: productsOf(record.productSelections),
     catalogVersion: catalogVersionOf(catalogMeta),
     eventPatches: { ...patches },
+    channels: { ...channels },
   };
 }
 

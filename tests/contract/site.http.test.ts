@@ -36,3 +36,14 @@ it('a switch changed through the door is read with a higher version, then the re
   expect(after.value.version).toBeGreaterThan(before.value.version);
   await door('/api/_test/site', { action: 'reset' });
 });
+
+it('SPEC-16 AC-1: the server state carries the channel names (the class prefix comes from the server)', async () => {
+  const r = await makeService().state();
+  if (!r.ok) throw new Error(`state() → ${r.error.code}`);
+  const c = r.value.channels;
+  expect(c).toBeDefined();
+  expect(c?.siteState).toMatch(/^site:([a-z0-9_]+_)?state$/);
+  expect(c?.liveStreams).toMatch(/^live:([a-z0-9_]+_)?streams$/);
+  expect(c?.liveViewers).toMatch(/^live:([a-z0-9_]+_)?viewers$/);
+  expect(c?.personalPrefix).toMatch(/^user:([a-z0-9_]+_)?#$/);
+});

@@ -17,6 +17,7 @@ import type { Ms, Stamp } from '@/lib/data/types';
 import { trackSurfaceLocally } from '@/lib/presence/trackSurface';
 import { AUTH_URLS, errorOf } from './auth';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
+import { sharedChannelNames, type ChannelNames } from './realtime/channels';
 import type { RealtimeTransport } from './realtime/types';
 
 export const PASSPORT_URLS = {
@@ -35,11 +36,14 @@ export interface HttpPassportOptions {
   fetch?: ProfileFetch;
   /** Транспорт чи його завантажувач; `null` — realtime немає (підписка мовчить). */
   transport?: RealtimeTransport | (() => Promise<RealtimeTransport>) | null;
+  /** Імена каналів від сервера: особистий канал = `personalPrefix + <суб'єкт>` (SPEC-16 AC-2); типово — спільні. */
+  channels?: ChannelNames;
 }
 
 export function createHttpPassport(options: HttpPassportOptions = {}): PassportService {
   const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const transportOpt = options.transport ?? null;
+  const names = options.channels ?? sharedChannelNames();
 
   let last: readonly Stamp[] | undefined;
   const listeners = new Set<(e: PassportEvent) => void>();
@@ -102,6 +106,9 @@ export function createHttpPassport(options: HttpPassportOptions = {}): PassportS
     let channel = '';
     let off: (() => void) | undefined;
     let transport: RealtimeTransport | null = null;
+    /** Префікс особистого каналу від сервера; до нього — без підписки. */
+    let prefix: string | null = null;
+    let cancelNames: (() => void) | undefined;
 
     const resnapshot = async () => {
       const r = await readStamps();
@@ -109,10 +116,10 @@ export function createHttpPassport(options: HttpPassportOptions = {}): PassportS
     };
 
     const attach = async () => {
-      if (stopped || !transport) return;
+      if (stopped || !transport || prefix === null) return;
       const id = await subjectId();
       if (stopped || !id) return;
-      const next = `user:#${id}`;
+      const next = `${prefix}${id}`;
       if (next === channel) return;
       off?.();
       channel = next;
@@ -141,12 +148,16 @@ export function createHttpPassport(options: HttpPassportOptions = {}): PassportS
     void (async () => {
       transport = await getTransport();
       if (stopped || !transport) return;
-      await attach();
+      cancelNames = names.whenKnown((c) => {
+        prefix = c.personalPrefix;
+        void attach();
+      });
     })();
 
     return {
       stop() {
         stopped = true;
+        cancelNames?.();
         off?.();
         off = undefined;
       },

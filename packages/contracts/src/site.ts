@@ -41,6 +41,21 @@ export interface SiteEventPatch {
   hidden?: boolean;
 }
 
+/**
+ * Realtime channel names of the environment, computed by the server with the publishing rule and the class
+ * prefix (SPEC-16 AC-1, [А15]). The site never builds a channel name itself (AC-2).
+ */
+export interface SiteChannels {
+  /** Snapshot events of the site state (`site:state` without a prefix). */
+  siteState: string;
+  /** Stream events (`live:streams`). */
+  liveStreams: string;
+  /** Viewers counter and presence (`live:viewers`). */
+  liveViewers: string;
+  /** Prefix of the personal channel: the full name is `personalPrefix + <subject id>` (`user:#`). */
+  personalPrefix: string;
+}
+
 export interface SiteState {
   /** Grows with every change. */
   version: number;
@@ -52,6 +67,11 @@ export interface SiteState {
   eventPatches: Readonly<Record<string, SiteEventPatch>>;
   /** Set only by the red-button / prepared technical file (SPEC-08). Absent = normal state. */
   outage?: 'technical';
+  /**
+   * Channel names (SPEC-16 AC-1). The server always sets them; an R2 fallback document (prepared / red button)
+   * may lack them, and then the site subscribes to nothing and keeps polling (EC-18).
+   */
+  channels?: SiteChannels;
 }
 
 export type SiteEvent = { type: 'snapshot'; state: SiteState };

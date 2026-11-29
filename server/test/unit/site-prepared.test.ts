@@ -35,6 +35,7 @@ describe('runSitePrepared', () => {
       store: { read: async () => ({ version: 3, at: state.at, switches: DEFAULT_SWITCHES, paymentsPause: null, productSelections: {} }) },
       patches: async () => ({}),
       catalogMeta: async () => (season ? { generatedAt: state.at, tzdbVersion: '2026a' } : null),
+      channels: () => ({ siteState: 'site:state', liveStreams: 'live:streams', liveViewers: 'live:viewers', personalPrefix: 'user:#' }),
     },
     ...(withBucket ? { bucket: { prefix: 'p/', objects: { put: async (k: string, b: string) => void puts.push([k, b]) } } } : {}),
     close: async () => undefined,

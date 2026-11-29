@@ -64,7 +64,7 @@ import { createPayloadCorrectionReader, payloadCorrectionDeps } from './adapters
 import { createPayloadFanOutClaim, createPayloadRebuildStore, createPayloadSiteReset, createPayloadSiteStore } from './adapters/payloadSiteState';
 import { createFakeProducts, emptyProducts } from './adapters/products';
 import { createCfPurge } from './adapters/cfPurge';
-import { catalogVersionOf, LIVE_VIEWERS_CLASS } from '@time2fest/contracts';
+import { catalogVersionOf, LIVE_VIEWERS_CLASS, type SiteChannels } from '@time2fest/contracts';
 import { createGithubDispatch } from './adapters/githubDispatch';
 import { REBUILD_TICK_MS } from './domain/site/rebuild';
 import { parseLiveConfig } from './domain/live/config';
@@ -79,6 +79,7 @@ import type { FanOutDeps } from './site/fanout';
 import { LIVE_CACHE_TAG, type LiveFanOutDeps } from './live/fanout';
 import { tickRebuild, type RebuildDeps } from './site/rebuild';
 import type { SnapshotReadDeps } from './site/snapshot';
+import { siteChannelsOf } from './domain/site/channels';
 import { payloadUnattendedDeps } from './adapters/payloadUnattended';
 import { createAlarmService } from './alarms/service';
 import { createPgEventLog, createPgEventPublisher, createPgEventSource, eventsChannel } from './adapters/pgEvents';
@@ -597,13 +598,16 @@ export function catalogCopyDepsOf(deps: Deps): CatalogCopyDeps | undefined {
  * The snapshot readers of the `site` state (SPEC-08 AC-8, AC-9): the record, the corrections' effective
  * patches and the catalog's season meta, over Payload.
  */
-function siteSnapshotDeps(payload: () => Promise<Payload>): SnapshotReadDeps {
+function siteSnapshotDeps(deps: Deps, payload: () => Promise<Payload>): SnapshotReadDeps {
   const corrections = createPayloadCorrectionReader(payload);
+  let channels: SiteChannels | undefined;
   return {
     store: createPayloadSiteStore({ payload, clock: realClock }),
     patches: async () => (await currentPatches(corrections)).patches,
     // The season row only: the whole catalog per request starves the pool under parallel readers (AC-37).
     catalogMeta: createPayloadCatalogMeta(payload),
+    // SPEC-16 AC-1: the names the publisher uses, with the class prefix. Lazy: the site is wired before `deps.realtime`.
+    channels: () => (channels ??= siteChannelsOf(channelClassesFor(deps.env.class), deps.realtime?.prefix ?? '')),
   };
 }
 
@@ -615,7 +619,7 @@ function siteSnapshotDeps(payload: () => Promise<Payload>): SnapshotReadDeps {
  */
 function createSiteWiring(deps: Deps, payload: () => Promise<Payload>): SiteWiring {
   const store = createPayloadSiteStore({ payload, clock: deps.clock });
-  const base = { store, journal: createPayloadJournal(isRevertible), publisher: eventsOf(deps).publisher, clock: deps.clock, snapshot: siteSnapshotDeps(payload) };
+  const base = { store, journal: createPayloadJournal(isRevertible), publisher: eventsOf(deps).publisher, clock: deps.clock, snapshot: siteSnapshotDeps(deps, payload) };
   if (deps.env.class !== 'test') return { ...base, products: emptyProducts };
   const fake = createFakeProducts();
   const resetRecord = createPayloadSiteReset({ payload, clock: deps.clock });
@@ -650,7 +654,7 @@ export function siteFanOutDepsOf(deps: Deps): FanOutDeps {
   const siteUrl = v.T2F_SITE_URL;
   const bucket = deps.catalogCopy?.();
   return {
-    snapshot: deps.site?.snapshot ?? siteSnapshotDeps(payload),
+    snapshot: deps.site?.snapshot ?? siteSnapshotDeps(deps, payload),
     claim: createPayloadFanOutClaim(payload),
     ...(publisher ? { publisher } : {}),
     ...(token && zoneId && siteUrl ? { purge: { sink: createCfPurge({ zoneId: String(zoneId), token: String(token) }), siteUrl: String(siteUrl) } } : {}),
@@ -704,7 +708,7 @@ export function liveFanOutDepsOf(deps: Deps): LiveFanOutDeps {
 export function rebuildDepsOf(deps: Deps, opts: { dispatchBaseUrl?: string } = {}): RebuildDeps {
   const payload = payloadOf(deps);
   const token = deps.env.vars.T2F_GITHUB_DISPATCH_TOKEN;
-  const snapshot = deps.site?.snapshot ?? siteSnapshotDeps(payload);
+  const snapshot = deps.site?.snapshot ?? siteSnapshotDeps(deps, payload);
   return {
     store: createPayloadRebuildStore(payload),
     clock: deps.clock,

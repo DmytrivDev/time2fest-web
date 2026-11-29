@@ -135,11 +135,22 @@ test('NFR-9: axe clean with exactly one announcement row and the time-pending ro
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
 });
 
-// The 30 s rule needs live pushes: the bursts reach the page only through the realtime transport. Run it on an
-// integration build made with `NEXT_PUBLIC_REALTIME_URL` and `T2F_E2E_REALTIME=1`. Without pushes it would pass with
-// nothing said, so it is skipped rather than weakened (P14b).
+// The 30 s rule needs live pushes: the bursts reach the page only through the realtime transport, so the test runs on
+// an integration build made with `NEXT_PUBLIC_REALTIME_URL` (pass the same variable to the Playwright run). Without
+// realtime it would pass with nothing said, so it is skipped rather than weakened (P14b). SPEC-16 AC-3: the site takes
+// every channel name from the server (`channels` of the site state), so Centrifugo never closes the socket for an
+// unknown channel — no close event over 60 s from the page load.
 test('NFR-9: exactly one polite "new messages" announcement for two bursts within 30 s', async ({ page }) => {
-  test.skip(process.env.T2F_E2E_REALTIME !== '1', 'needs a realtime integration build (NEXT_PUBLIC_REALTIME_URL) and T2F_E2E_REALTIME=1');
+  test.skip(!process.env.NEXT_PUBLIC_REALTIME_URL, 'needs an integration build made with NEXT_PUBLIC_REALTIME_URL');
+  test.setTimeout(240_000);
+  const sockets = { opened: 0, closed: 0 };
+  page.on('websocket', (ws) => {
+    sockets.opened += 1;
+    ws.on('close', () => {
+      sockets.closed += 1;
+    });
+  });
+  const openedAt = Date.now();
   await openAt(page, '/');
   const log = page.getByRole('log').first();
   await expect(log).toBeVisible({ timeout: 30_000 });
@@ -153,6 +164,13 @@ test('NFR-9: exactly one polite "new messages" announcement for two bursts withi
       }
     }).observe(document.body, { childList: true, characterData: true, subtree: true });
   });
+  // A full log first: a burst that fits on screen is "seen" while paused and makes no pill.
+  await post(page, '/api/_test/chat/seed', {
+    room: 'world',
+    messages: Array.from({ length: 30 }, (_, i) => ({ text: `Раніше ${i}`, nick: 'Karim', flagCode: 'EG' })),
+  });
+  await post(page, '/api/_test/chat/flush', {});
+  await expect(log.getByText('Раніше 29')).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Пауза чату' }).first().click();
   for (let burst = 0; burst < 2; burst++) {
     await post(page, '/api/_test/chat/seed', {
@@ -167,4 +185,9 @@ test('NFR-9: exactly one polite "new messages" announcement for two bursts withi
   const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
   // Exactly one: both bursts arrive within 30 s, the first is announced, the second is held back.
   expect(said).toHaveLength(1);
+  // AC-3: the realtime socket opened and stayed open for 60 s from the page load.
+  const left = 60_000 - (Date.now() - openedAt);
+  if (left > 0) await page.waitForTimeout(left);
+  expect(sockets.opened).toBeGreaterThan(0);
+  expect(sockets.closed).toBe(0);
 });

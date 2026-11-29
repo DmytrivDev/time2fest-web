@@ -124,8 +124,9 @@ describe('product choice (AC-19, AC-20)', () => {
 
 describe('snapshot assembly', () => {
   const meta = { generatedAt: '2026-11-01T00:00:00.000Z', tzdbVersion: '2026a' };
+  const channels = { siteState: 'site:state', liveStreams: 'live:streams', liveViewers: 'live:viewers', personalPrefix: 'user:#' };
   it('the default record gives no products, every switch on and the catalog version', () => {
-    const state = buildSnapshot({ record: DEFAULT_SITE_RECORD, patches: {}, catalogMeta: meta });
+    const state = buildSnapshot({ record: DEFAULT_SITE_RECORD, patches: {}, catalogMeta: meta, channels });
     expect(state).toEqual({
       version: 1,
       at: meta.generatedAt,
@@ -133,6 +134,7 @@ describe('snapshot assembly', () => {
       products: [],
       catalogVersion: '2026-11-01T00:00:00.000Z+2026a',
       eventPatches: {},
+      channels,
     });
   });
   it('lists the selections in key order and carries the patches', () => {
@@ -145,7 +147,7 @@ describe('snapshot assembly', () => {
         pass: { productId: 'p1', price: { amount: 500, currency: 'USD' as const }, priceVersion: 1 },
       },
     };
-    const state = buildSnapshot({ record, patches: { 'ev-1': { moment: 1_000, restrained: { note: 'n' } } }, catalogMeta: meta });
+    const state = buildSnapshot({ record, patches: { 'ev-1': { moment: 1_000, restrained: { note: 'n' } } }, catalogMeta: meta, channels });
     expect(state.products.map((p) => p.key)).toEqual(['pass', 'toast:5']);
     expect(state.eventPatches).toEqual({ 'ev-1': { moment: 1_000, restrained: { note: 'n' } } });
     expect(state.at).toBe('2026-11-20T10:00:00.000Z');

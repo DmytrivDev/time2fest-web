@@ -35,6 +35,13 @@ export const SiteEventPatchSchema = z
   })
   .strict();
 
+const ChannelNameSchema = z.string().min(1).max(200);
+
+/** SPEC-16 AC-1: channel names computed by the server. */
+export const SiteChannelsSchema = z
+  .object({ siteState: ChannelNameSchema, liveStreams: ChannelNameSchema, liveViewers: ChannelNameSchema, personalPrefix: ChannelNameSchema })
+  .strict();
+
 export const SiteStateSchema = z
   .object({
     version: z.number().int().min(1),
@@ -44,6 +51,7 @@ export const SiteStateSchema = z
     catalogVersion: z.string().min(1),
     eventPatches: z.record(z.string(), SiteEventPatchSchema),
     outage: z.literal('technical').optional(),
+    channels: SiteChannelsSchema.optional(),
   })
   .strict();
 

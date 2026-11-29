@@ -6040,6 +6040,9 @@
     "packages/contracts/src/schemas.ts#apiResultSchema": {
       "fn": "export function apiResultSchema<T extends z.ZodType>(value: T)"
     },
+    "packages/contracts/src/site.schemas.ts#SiteChannelsSchema": {
+      "text": "ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>"
+    },
     "packages/contracts/src/site.schemas.ts#SiteDoorBody": {
       "text": "z.infer<typeof SiteDoorBodySchema>"
     },
@@ -6062,10 +6065,10 @@
       "text": "ZodObject<{ key: ZodEnum<{ \"toast: 10\": \"toast:10\"; \"toast: 2\": \"toast:2\"; \"toast: 5\": \"toast:5\"; pass: \"pass\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>; priceVersion: ZodNumber; }, $strict>"
     },
     "packages/contracts/src/site.schemas.ts#SiteSnapshotEnvelopeSchema": {
-      "text": "ZodObject<{ data: ZodObject<{ at: ZodString; catalogVersion: ZodString; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\"technical\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \"toast: 10\": \"toast:10\"; \"toast: 2\": \"toast:2\"; \"toast: 5\": \"toast:5\"; pass: \"pass\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\"snapshot\">; version: ZodNumber; }, $strict>"
+      "text": "ZodObject<{ data: ZodObject<{ at: ZodString; catalogVersion: ZodString; channels: ZodOptional<ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>>; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\"technical\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \"toast: 10\": \"toast:10\"; \"toast: 2\": \"toast:2\"; \"toast: 5\": \"toast:5\"; pass: \"pass\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\"snapshot\">; version: ZodNumber; }, $strict>"
     },
     "packages/contracts/src/site.schemas.ts#SiteStateSchema": {
-      "text": "ZodObject<{ at: ZodString; catalogVersion: ZodString; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\"technical\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \"toast: 10\": \"toast:10\"; \"toast: 2\": \"toast:2\"; \"toast: 5\": \"toast:5\"; pass: \"pass\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>"
+      "text": "ZodObject<{ at: ZodString; catalogVersion: ZodString; channels: ZodOptional<ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>>; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\"technical\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \"toast: 10\": \"toast:10\"; \"toast: 2\": \"toast:2\"; \"toast: 5\": \"toast:5\"; pass: \"pass\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>"
     },
     "packages/contracts/src/site.schemas.ts#SiteSwitchBody": {
       "text": "z.infer<typeof SiteSwitchBodySchema>"
@@ -6119,6 +6122,34 @@
     },
     "packages/contracts/src/site.ts#SITE_VERSION_HEADER": {
       "text": "\"x-t2f-site-version\""
+    },
+    "packages/contracts/src/site.ts#SiteChannels": {
+      "props": {
+        "liveStreams": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "liveViewers": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "personalPrefix": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "siteState": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
     },
     "packages/contracts/src/site.ts#SiteEvent": {
       "props": {
@@ -6229,6 +6260,12 @@
           "optional": false,
           "type": {
             "text": "string"
+          }
+        },
+        "channels": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/site.ts#SiteChannels"
           }
         },
         "eventPatches": {
@@ -6369,6 +6406,37 @@
           "optional": false,
           "type": {
             "text": "string"
+          }
+        },
+        "channels": {
+          "optional": true,
+          "type": {
+            "props": {
+              "liveStreams": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "liveViewers": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "personalPrefix": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "siteState": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
           }
         },
         "eventPatches": {
@@ -7386,6 +7454,13 @@
       "changes": [
         "packages/contracts/src/auth.schemas.ts#sessionEventSchema: text changed (\"ZodObject<{ data: ZodObject<{ reason: ZodEnum<{ \\\"signed-in\\\": \\\"signed-in\\\"; \\\"signed-out\\\": \\\"signed-out\\\"; erased: \\\"erased\\\"; }>; }, $strict>; id: ZodString; type: ZodLiteral<\\\"session\\\">; }, $strict>\" -> \"ZodObject<{ data: ZodObject<{ reason: ZodEnum<{ \\\"email-changed\\\": \\\"email-changed\\\"; \\\"pass-attached\\\": \\\"pass-attached\\\"; \\\"pass-granted\\\": \\\"pass-granted\\\"; \\\"pass-revoked\\\": \\\"pass-revoked\\\"; \\\"signed-in\\\": \\\"signed-in\\\"; \\\"signed-out\\\": \\\"signed-out\\\"; erased: \\\"erased\\\"; }>; }, $strict>; id: ZodString; type: ZodLiteral<\\\"session\\\">; }, $strict>\")",
         "packages/contracts/src/auth.ts#SESSION_EVENT_REASONS: text changed (\"readonly [\\\"signed-in\\\", \\\"signed-out\\\", \\\"erased\\\"]\" -> \"readonly [\\\"signed-in\\\", \\\"signed-out\\\", \\\"erased\\\", \\\"pass-granted\\\", \\\"pass-attached\\\", \\\"pass-revoked\\\", \\\"email-changed\\\"]\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-11-29T21:55:18.786Z",
+      "changes": [
+        "packages/contracts/src/site.schemas.ts#SiteSnapshotEnvelopeSchema: text changed (\"ZodObject<{ data: ZodObject<{ at: ZodString; catalogVersion: ZodString; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\\\"snapshot\\\">; version: ZodNumber; }, $strict>\" -> \"ZodObject<{ data: ZodObject<{ at: ZodString; catalogVersion: ZodString; channels: ZodOptional<ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>>; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\\\"snapshot\\\">; version: ZodNumber; }, $strict>\")",
+        "packages/contracts/src/site.schemas.ts#SiteStateSchema: text changed (\"ZodObject<{ at: ZodString; catalogVersion: ZodString; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>\" -> \"ZodObject<{ at: ZodString; catalogVersion: ZodString; channels: ZodOptional<ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>>; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>\")"
       ]
     }
   ]

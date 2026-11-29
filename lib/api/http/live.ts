@@ -11,11 +11,10 @@
  * - Передстартова збірка (`NEXT_PUBLIC_PRELAUNCH=1`) — ланцюжки збірки (впорскує `http/index.ts`), порожні глядачі, без
  *   мережі й таймерів.
  * Транспорт realtime вантажиться динамічно й лише коли `NEXT_PUBLIC_REALTIME_URL` задано під час збирання (AC-23).
+ * Імена каналів — лише від сервера (`channels` знімка сайту, SPEC-16 AC-2): до них — без підписки, лише перечитування.
  */
 import {
   applyStreamEvent,
-  LIVE_STREAMS_CLASS,
-  LIVE_VIEWERS_CLASS,
   parseChainsResponse,
   parseStreamEvent,
   parseViewerSummary,
@@ -23,6 +22,7 @@ import {
 } from '@time2fest/contracts';
 import type { ChainsResponse, LiveService, StreamEvent, ViewerSummary } from '../contracts/live';
 import { fail, ok, type ApiResult } from '../result';
+import { sharedChannelNames, type ChannelNames } from './realtime/channels';
 import type { ConnectionState, RealtimeTransport } from './realtime/types';
 import { subscribeCountedViewers, type CountedViewersOptions } from './viewerPresence';
 import type { StreamChain } from '@/lib/data/types';
@@ -66,6 +66,8 @@ export interface HttpLiveOptions {
   buildChains?: () => readonly StreamChain[];
   /** Замки, запит токена глядача й події сторінки для лічених глядачів (тести; типово — браузерні). */
   viewerPresence?: Pick<CountedViewersOptions, 'locks' | 'fetch' | 'page'>;
+  /** Імена каналів від сервера (SPEC-16 AC-1); типово — спільні для сторінки. */
+  channels?: ChannelNames;
 }
 
 /** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (AC-23). */
@@ -105,6 +107,7 @@ export function createHttpLive(options: HttpLiveOptions = {}): LiveService {
   const doFetch: LiveFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const loadTransport = options.loadTransport === undefined ? defaultLoadTransport() : options.loadTransport;
   const timers = options.timers ?? defaultTimers;
+  const names = options.channels ?? sharedChannelNames();
 
   let applied: Applied | undefined;
   const streamListeners = new Set<(event: StreamEvent) => void>();
@@ -218,15 +221,19 @@ export function createHttpLive(options: HttpLiveOptions = {}): LiveService {
     schedule();
     const detach = withTransport((t) => {
       transport = t;
-      const offs = [
-        t.subscribe(LIVE_STREAMS_CLASS, { onEvent: onStreamEnvelope, onResync: poll }),
+      const offs: Array<() => void> = [
         // Перехід у `connected` і з нього міняє крок перечитування; поки не `connected` — 15 с від цієї миті.
         t.onStateChange((s: ConnectionState) => {
           if (!stopped && s !== 'connected') schedule();
         }),
       ];
+      offs.push(
+        names.whenKnown((channels) => {
+          if (!stopped) offs.push(t.subscribe(channels.liveStreams, { onEvent: onStreamEnvelope, onResync: poll }));
+        }),
+      );
       schedule();
-      return offs;
+      return [() => offs.splice(0).forEach((off) => off())];
     });
 
     return {
@@ -240,19 +247,27 @@ export function createHttpLive(options: HttpLiveOptions = {}): LiveService {
   }
 
   function startViewers(): { stop(): void } {
-    const detach = withTransport((t) => [
-      subscribeCountedViewers({
-        ...options.viewerPresence,
-        transport: t,
-        channel: LIVE_VIEWERS_CLASS,
-        listener: {
-          onEvent: (envelope: RealtimeEnvelope) => {
-            const summary = parseViewerSummary(envelope.data) as unknown as ViewerSummary | null;
-            if (summary) for (const l of [...viewerListeners]) l(summary);
-          },
-        },
-      }),
-    ]);
+    const detach = withTransport((t) => {
+      const offs: Array<() => void> = [];
+      offs.push(
+        names.whenKnown((channels) => {
+          offs.push(
+            subscribeCountedViewers({
+              ...options.viewerPresence,
+              transport: t,
+              channel: channels.liveViewers,
+              listener: {
+                onEvent: (envelope: RealtimeEnvelope) => {
+                  const summary = parseViewerSummary(envelope.data) as unknown as ViewerSummary | null;
+                  if (summary) for (const l of [...viewerListeners]) l(summary);
+                },
+              },
+            }),
+          );
+        }),
+      );
+      return [() => offs.splice(0).forEach((off) => off())];
+    });
     return { stop: detach };
   }
 
