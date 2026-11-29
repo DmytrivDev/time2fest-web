@@ -53,6 +53,7 @@ import { createSharedClock, startClockRefresh, type ClockRefresh, type SharedClo
 import { createDispatcher } from './endpoints/pipeline';
 import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
 import { UPDATE_TICK_MS } from './chat/updates';
+import { HOLD_SWEEP_MS } from './chat/hold';
 import { SAMPLE_INTERVAL_MS } from './domain/presence/healthSigns';
 import type { AppEnv, Deps, EventPorts, LiveWiring, ModerationDeps, RouteRow, SiteWiring } from './endpoints/types';
 import { createEdgeGate, type EdgeGate } from './platform/edge';
@@ -124,6 +125,7 @@ const STREAMS_WATCH_KEY = Symbol.for('t2f.streamsWatch');
 const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
 const CHAT_TICKER_KEY = Symbol.for('t2f.chatTicker');
+const CHAT_HOLD_TICKER_KEY = Symbol.for('t2f.chatHoldTicker');
 const BACKGROUND_RETRY_MS = 5_000;
 
 /** The thin typed getters over the ports `createDeps` sets on `Deps` (re-exported for the callers of the root). */
@@ -992,6 +994,25 @@ export function startChatTicker(deps: Deps, intervalMs: number = UPDATE_TICK_MS)
   });
 }
 
+/**
+ * The hold sweeper of one process (SPEC-16 [П-3], AC-10): every second, held rows of new authors without a decision
+ * 5 s after `held_at` (slow AI, or a node that restarted) are decided by the fallback filter. Started in every class
+ * (a local `test` stack needs it too); tests that freeze the clock call `chatOf(deps).hold.sweep(now)` themselves.
+ * The conditional UPDATE is the only gate, so several nodes sweeping at once decide each row once.
+ */
+export function startChatHoldTicker(deps: Deps, intervalMs: number = HOLD_SWEEP_MS): Ticker {
+  const chat = chatOf(deps);
+  return startTicker({
+    tick: async () => {
+      await chat.hold.sweep(deps.clock.now());
+    },
+    onError: () => {
+      deps.log.warn({ event: 'chat_hold_sweep', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
 /** Starts the ops runner of `deps` (SPEC-13b [П-5]) on its ticker; `undefined` without ops. */
 export function startOpsTickerOf(deps: Deps, intervalMs?: number): OpsRunner | undefined {
   if (!deps.ops || !deps.opsRunner) return undefined;
@@ -1025,6 +1046,7 @@ export function startProcessBackground(): void {
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
     if (getDeps().env.class !== 'test') g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
+    g[CHAT_HOLD_TICKER_KEY] ??= startChatHoldTicker(getDeps());
     if (!g[MODERATION_TIMERS_KEY]) {
       pageMissingAiKeys(getDeps());
       g[MODERATION_TIMERS_KEY] = startModerationTimers(getDeps());

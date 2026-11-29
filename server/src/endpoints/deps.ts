@@ -47,8 +47,22 @@ import { createAuthorPathService, type AuthorPathService } from '../presence/aut
 import { stampCatalogOf, type StampCatalog } from '../domain/passport/stampView';
 import { parseChatConfig, type ChatConfig } from '../domain/chat/config';
 import type { RightsDb } from '../rights/ports';
-import type { ReactionStore, RoomSettingsStore } from '../chat/ports';
-import { createSqlMessageStore, createSqlReactionStore, createSqlRoomSettingsStore, type ChatMessageStore } from '../chat/store';
+import type { QueueStore, ReactionStore, RoomSettingsStore } from '../chat/ports';
+import {
+  createSqlHoldStore,
+  createSqlMessageStore,
+  createSqlQueueStore,
+  createSqlReactionStore,
+  createSqlRoomSettingsStore,
+  type ChatHoldStore,
+  type ChatMessageStore,
+} from '../chat/store';
+import { createChatHold, type ChatHold } from '../chat/hold';
+import { chatThresholds, createChatMode, type ChatMode } from '../chat/mode';
+import { createPayloadChatModerationSettings, type ChatModerationSettingsSource } from '../adapters/payloadChatModerationSettings';
+import { DEFAULT_CHAT_MODERATION } from '../domain/chat/moderationSettings';
+import { fallbackVerdict } from '@time2fest/rules/text/fallback';
+import type { Payload } from 'payload';
 import { createChatPublisher, type ChatPublisher } from '../chat/publisher';
 import { createChatUpdates, type ChatUpdates } from '../chat/updates';
 import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
@@ -438,10 +452,26 @@ export interface ChatServices {
   tick(now: number): Promise<void>;
   /** The `chat-flush` door: one tick now, the observers' `flush`, then waits for `published_at` writes. */
   flushNow(): Promise<void>;
+  /** SPEC-16: held rows (conditional decisions), the owner queue, the hold pipeline, the unattended mode port. */
+  holds: ChatHoldStore;
+  queue: QueueStore;
+  hold: ChatHold;
+  mode: ChatMode;
+  /** The chat moderation settings (AC-25); a test may replace `read`. */
+  moderationSettings: ChatModerationSettingsSource;
 }
 
 const chatCache = new WeakMap<Deps, ChatServices>();
-const CHAT_BOOT_ID = randomUUID();
+/** One id per process, like the presence node (bf814488): the route chunk and the ticker chunk are one chat node. */
+export const CHAT_BOOT_ID = bootIdOf('chat');
+const PAYLOAD_KEY = Symbol.for('t2f.payload');
+
+/** The chat moderation settings source of `deps`: the Payload global, or the defaults when deps carry no Payload. */
+function chatModerationSettingsOf(deps: Deps): ChatModerationSettingsSource {
+  const payload = (deps as unknown as Record<symbol, (() => Promise<Payload>) | undefined>)[PAYLOAD_KEY];
+  if (payload === undefined) return { read: async () => DEFAULT_CHAT_MODERATION };
+  return createPayloadChatModerationSettings({ payload, clock: { now: () => deps.clock.now() } });
+}
 
 /**
  * The chat services of `deps`, built once per root deps (door deps made with `Object.create` share them, like
@@ -477,6 +507,27 @@ export function chatOf(served: Deps): ChatServices {
     });
     const observers = chatObserversFor(deps, parsed.config);
     const observerCtx = (now: number): ChatObserverCtx => ({ now, fast: () => deps.redis, db, messages, system: () => chatSystemOf(deps) });
+    const holds = createSqlHoldStore();
+    const queue = createSqlQueueStore();
+    const mode = createChatMode();
+    const hold = createChatHold({
+      db,
+      holds,
+      queue,
+      publisher,
+      observers,
+      observerCtx,
+      events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
+      async verdict(text) {
+        const mod = moderationOf(deps);
+        const thresholds = chatThresholds(mode, mod.spend.settings());
+        return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
+      },
+      fallback: (text) => fallbackVerdict('message', text),
+      clock: { now: () => deps.clock.now() },
+      alarm: { raise: (a) => deps.alarm.raise(a) },
+      log: deps.log,
+    });
     built = {
       config: parsed.config,
       db,
@@ -495,8 +546,14 @@ export function chatOf(served: Deps): ChatServices {
           await runObservers(observers, (o) => o.tick?.(now, observerCtx(now)));
         }
       },
+      holds,
+      queue,
+      hold,
+      mode,
+      moderationSettings: chatModerationSettingsOf(deps),
       async flushNow() {
         const now = deps.clock.now();
+        await hold.settled();
         await publisher.settled();
         await updates.tick(now);
         await runObservers(observers, (o) => o.flush?.(now, observerCtx(now)));

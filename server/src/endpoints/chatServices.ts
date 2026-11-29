@@ -66,6 +66,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
         return row === undefined || target === null ? undefined : channelName(row, target.key, deps.realtime?.prefix ?? '');
       },
       log: deps.log,
+      queue: chat.queue,
     });
     actionsCache.set(chat, built);
   }

@@ -10,7 +10,9 @@ import type { Outcome as VerdictOutcome } from '../domain/moderation/verdict';
 import type { Blocked } from '../domain/rights/blocked';
 import type { ChatConfig } from '../domain/chat/config';
 import { newMessageId } from '../domain/chat/ids';
+import { holdsNewAuthors, trustedModeration } from '../domain/chat/hold';
 import { detectLang } from '../domain/chat/lang';
+import type { ChatModerationSettings } from '../domain/chat/moderationSettings';
 import { parseRoom } from '../domain/chat/rooms';
 import { decideSend } from '../domain/chat/sendDecision';
 import { targetOk } from '../domain/chat/targets';
@@ -18,9 +20,10 @@ import { excerptOf, normaliseText } from '../domain/chat/text';
 import type { Alarm } from '../ports';
 import type { RightsDb } from '../rights/ports';
 import { publishReply, type ChatEventPorts } from './events';
+import type { ChatHold } from './hold';
 import type { ChatLimits } from './limits';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from './observers';
-import type { ChatMessageRow, NewChatMessage, ReactionStore, RoomSettingsStore } from './ports';
+import type { ChatMessageRow, ChatModeration, ModePort, NewChatMessage, QueueStore, ReactionStore, RoomSettingsStore } from './ports';
 import type { ChatPublisher } from './publisher';
 import type { ChatUpdates } from './updates';
 import type { ChatMessageStore } from './store';
@@ -65,6 +68,17 @@ export interface ChatSendDeps {
   random(): number;
   /** Raises `chat/unavailable` (W33); absent → no watch. */
   alarm?: Alarm;
+  /** SPEC-16 hold pipeline ([П-3]); absent → the SPEC-15 rule (allow → ok, anything else → hidden). */
+  hold?: ChatSendHold;
+}
+
+/** What send needs of the hold pipeline (SPEC-16 W15). */
+export interface ChatSendHold {
+  pipeline: Pick<ChatHold, 'start' | 'queueReview'>;
+  /** [А2] fewer than `newAuthorMessages` ok messages across rooms. */
+  isNewAuthor(subject: string, newAuthorMessages: number): Promise<boolean>;
+  settings(): Promise<Pick<ChatModerationSettings, 'newAuthorMessages' | 'holdNewAuthorsRooms'>>;
+  mode: ModePort;
 }
 
 export interface ChatSendService {
@@ -164,11 +178,20 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     }
   }
 
+  // SPEC-16 [А3]: a new author in a hold room is stored `held` without waiting for the AI (AC-6); everybody else
+  // gets the verdict before the insert (AC-5). P5 records the spike count here.
+  let holdNew = false;
+  if (deps.hold !== undefined) {
+    const s = await deps.hold.settings();
+    holdNew = holdsNewAuthors(room, deps.hold.mode.unattended(), s.holdNewAuthorsRooms) && (await deps.hold.isNewAuthor(input.subject, s.newAuthorMessages));
+  }
   const [outcome, pass, authorId] = await Promise.all([
-    deps.verdict(text),
+    holdNew ? Promise.resolve(null) : deps.verdict(text),
     deps.hasPass(input.subject, input.device),
     deps.authorIdOf(input.subject, now),
   ]);
+  const moderation: ChatModeration =
+    outcome === null ? 'held' : deps.hold !== undefined ? trustedModeration(outcome) : outcome === 'allow' ? 'ok' : 'hidden';
   const row: NewChatMessage = {
     id: newMessageId(now, deps.random),
     room,
@@ -184,7 +207,8 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     replyTo: target === null ? null : { id: target.id, nick: target.nick ?? '', excerpt: excerptOf(target.text ?? '') },
     replyToSubject: target?.subjectId ?? null,
     system: null,
-    moderation: outcome === 'allow' ? 'ok' : 'hidden',
+    moderation,
+    heldAt: moderation === 'held' ? now : null,
   };
 
   let stored: ChatMessageRow;
@@ -198,6 +222,12 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
   }
 
   await deps.limits.recordRoom(input.subject, room, now).catch(() => deps.log.warn({ event: 'chat-room-window-failed' }));
+
+  // Held: nothing is published, no observer, no reply event until the release (AC-12).
+  if (stored.moderation === 'held' && deps.hold !== undefined) {
+    if (holdNew) deps.hold.pipeline.start(stored);
+    else await deps.hold.pipeline.queueReview(stored, now).catch(() => deps.log.warn({ event: 'chat-queue-failed' }));
+  }
 
   if (stored.moderation === 'ok') {
     const status = await deps.publisher.publishMessages(room, [stored]).catch(() => 'failed' as const);
@@ -270,6 +300,8 @@ export interface ChatActionsDeps {
   /** The exact channel name of the room (with the test-class prefix, AC-56); undefined when it has none. */
   channelOf(room: string): string | undefined;
   log: { warn(fields: Record<string, unknown>): void };
+  /** SPEC-16 AC-13: the author's remove of a held message takes its owner queue item away. Absent → no queue. */
+  queue?: Pick<QueueStore, 'remove'>;
 }
 
 export interface ChatActionsService {
@@ -338,6 +370,10 @@ export function createChatActionsService(deps: ChatActionsDeps): ChatActionsServ
       // A repeat is `ok` and publishes nothing (AC-28).
       if (row.deletedAt !== null) return { ok: true, value: null };
       const marked = await deps.messages.markDeleted(db, row.id, input.subject, deps.clock.now());
+      // A held message (AC-13): no room event; its queue item goes; a pending decision loses (deleted rows never decide).
+      if (marked && row.moderation === 'held' && deps.queue !== undefined) {
+        await deps.queue.remove(db, row.id).catch(() => deps.log.warn({ event: 'chat-queue-failed' }));
+      }
       // A hidden message was never broadcast, so there is nothing to take back on the channel.
       if (marked && row.moderation === 'ok') {
         const status = await deps.publisher.publishDeleted(row.room, row.id).catch(() => 'failed' as const);

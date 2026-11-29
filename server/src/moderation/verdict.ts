@@ -36,6 +36,11 @@ export interface VerdictInput {
    * the toast check's own share of each provider's rate; once that is empty, the filter decides too (N1).
    */
   budget?: SpendScope;
+  /**
+   * SPEC-16 [П-4]: score thresholds for this call instead of the stored day pair (the chat passes the unattended pair
+   * while that mode is on, AC-43). Absent → `settings().reviewThreshold / blockThreshold`, as before.
+   */
+  thresholds?: { review: number; block: number };
 }
 
 export interface Verdict {
@@ -155,16 +160,21 @@ export function createVerdictService({
 
   const sourceOf = (p: AiProvider): 'primary' | 'backup' => (p.id === primary ? 'primary' : 'backup');
 
-  function fromScore(kind: TextKind, score: number, source: 'primary' | 'backup'): Verdict {
+  function fromScore(kind: TextKind, score: number, source: 'primary' | 'backup', thresholds?: { review: number; block: number }): Verdict {
     const s = spend.settings();
-    const outcome = outcomeOf(score, { review: s.reviewThreshold, block: s.blockThreshold });
+    const outcome = outcomeOf(score, thresholds ?? { review: s.reviewThreshold, block: s.blockThreshold });
     if (kind === 'nick' && outcome !== 'allow') return { outcome, source, reason: 'forbidden' };
     return { outcome, source };
   }
 
   /** An AI verdict, with the fallback filter as a second check of a toast's or message's `allow`. */
-  function fromAi(kind: TextKind, text: string, ai: { score: number; source: 'primary' | 'backup' }): Verdict {
-    const v = fromScore(kind, ai.score, ai.source);
+  function fromAi(
+    kind: TextKind,
+    text: string,
+    ai: { score: number; source: 'primary' | 'backup' },
+    thresholds?: { review: number; block: number },
+  ): Verdict {
+    const v = fromScore(kind, ai.score, ai.source, thresholds);
     if (v.outcome === 'allow' && (kind === 'toast' || kind === 'message') && fallback(kind, text) === 'block') {
       return { outcome: 'block', source: 'fallback' };
     }
@@ -179,19 +189,19 @@ export function createVerdictService({
   }
 
   return {
-    async verdict({ kind, text, lang, budget }) {
+    async verdict({ kind, text, lang, budget, thresholds }) {
       const ruled = byRules(kind, text);
       if (ruled) return ruled;
       const ai = await ask(text, langOf(lang), budget);
-      if (ai) return fromAi(kind, text, ai);
+      if (ai) return fromAi(kind, text, ai, thresholds);
       if (fallback(kind, text) === 'allow') return { outcome: 'allow', source: 'fallback' };
       return kind === 'nick' ? { outcome: 'block', source: 'fallback', reason: 'forbidden' } : { outcome: 'block', source: 'fallback' };
     },
-    async recheck({ kind, text, lang, budget }) {
+    async recheck({ kind, text, lang, budget, thresholds }) {
       const ruled = byRules(kind, text);
       if (ruled) return ruled;
       const ai = await ask(text, langOf(lang), budget);
-      return ai ? fromAi(kind, text, ai) : { outcome: 'unavailable' };
+      return ai ? fromAi(kind, text, ai, thresholds) : { outcome: 'unavailable' };
     },
   };
 }

@@ -10,6 +10,8 @@ import { DEFAULT_SWITCHES } from '../../src/domain/site/switches';
 import { expect } from 'vitest';
 import type { RealtimeEnvelope, SiteSwitches } from '@time2fest/contracts';
 import type { StoredCatalog } from '../../src/catalog/ports';
+import { DEFAULT_CHAT_MODERATION, type ChatModerationSettings } from '../../src/domain/chat/moderationSettings';
+import { chatOf } from '../../src/endpoints/deps';
 import type { Outcome } from '../../src/domain/moderation/verdict';
 import { nickKey } from '../../src/domain/rights/nick';
 import type { Logger } from '../../src/ports';
@@ -35,6 +37,16 @@ export interface ChatHarness {
   logs: Record<string, unknown>[];
   /** What the fake verdict answers. */
   setVerdict(o: Outcome): void;
+  /**
+   * SPEC-16: the fake verdict awaits `wait()` before answering (AI latency, a slow or hung AI); `null` = answer at once.
+   * The answer is the outcome set when the wait ends.
+   */
+  setVerdictWait(wait: (() => Promise<void>) | null): void;
+  /**
+   * SPEC-16: the chat moderation settings the services read. The harness default holds new authors in NO room, so the
+   * SPEC-15 suites keep the trusted path (verdict before insert); hold suites set `holdNewAuthorsRooms: ['world']`.
+   */
+  setChatModeration(patch: Partial<ChatModerationSettings>): void;
   setSwitches(patch: Partial<SiteSwitches>): void;
   /** Moves the frozen server clock forward. */
   advance(ms: number): Promise<number>;
@@ -59,6 +71,8 @@ export async function buildChatHarness(): Promise<ChatHarness> {
   const verdicts: { kind: string; text: string }[] = [];
   const logs: Record<string, unknown>[] = [];
   let verdict: Outcome = 'allow';
+  let verdictWait: (() => Promise<void>) | null = null;
+  let chatModeration: ChatModerationSettings = { ...DEFAULT_CHAT_MODERATION, holdNewAuthorsRooms: [] };
   let switches: SiteSwitches = { ...DEFAULT_SWITCHES, chatRooms: {} };
   const stored: StoredCatalog = {
     season: { id: '1', key: 'chat-p5', generatedAt: '2026-11-01T00:00:00Z', tzdbVersion: '2026f' },
@@ -88,6 +102,7 @@ export async function buildChatHarness(): Promise<ChatHarness> {
       verdict: {
         verdict: async (input) => {
           verdicts.push({ kind: input.kind, text: input.text });
+          if (verdictWait !== null) await verdictWait();
           return { outcome: verdict, source: 'primary' };
         },
         recheck: async () => ({ outcome: verdict, source: 'primary' }),
@@ -113,6 +128,7 @@ export async function buildChatHarness(): Promise<ChatHarness> {
       },
     };
   });
+  chatOf(h.deps).moderationSettings = { read: async () => chatModeration };
   let at = T0;
   const setClock = async (t: number) => expect((await h.call('/api/_test/clock', { body: { at: t, frozen: true } })).status).toBe(200);
   await setClock(at);
@@ -127,6 +143,12 @@ export async function buildChatHarness(): Promise<ChatHarness> {
     logs,
     setVerdict: (o) => {
       verdict = o;
+    },
+    setVerdictWait: (wait) => {
+      verdictWait = wait;
+    },
+    setChatModeration: (patch) => {
+      chatModeration = { ...chatModeration, ...patch };
     },
     setSwitches: (patch) => {
       switches = { ...switches, ...patch };
@@ -198,6 +220,7 @@ export const eventsOf = (c: ChatHarness, id: string): Published[] => c.published
 /** Deletes everything the subjects left. */
 export async function cleanSubjects(c: ChatHarness, made: string[], started: Date): Promise<void> {
   await c.pool.query('DELETE FROM chat_reactions WHERE subject_id = ANY($1::text[])', [made]);
+  await c.pool.query('DELETE FROM chat_queue WHERE message_id IN (SELECT id FROM chat_messages WHERE subject_id = ANY($1::text[]))', [made]);
   await c.pool.query('DELETE FROM chat_messages WHERE subject_id = ANY($1::text[])', [made]);
   await c.pool.query('DELETE FROM author_ids WHERE subject_id = ANY($1::text[])', [made]);
   await c.pool.query('DELETE FROM profiles WHERE subject_id = ANY($1::text[])', [made]);
