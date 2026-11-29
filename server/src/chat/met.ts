@@ -2,7 +2,7 @@
  * The "met" moment action (SPEC-15 [П-8]; AC-33, AC-34, EC-6, EC-7). One moments-registry row `chat-met` on
  * `event-stamp` (m + 15 s), `late: 'always'`: the scheduler calls it once per instant with every stamp of that
  * instant, so World gets ONE message with all countries of the moment. The run decides lateness itself: more than
- * 5 min late → one journal line and the `chat/system-skipped` alarm, nothing published (EC-7). Otherwise it
+ * 5 min late → one journal line and the `chat/system-refused` alarm, nothing published (EC-7). Otherwise it
  * publishes through the system interface with deterministic ids, so a retry after a failure adds no message.
  *
  * Kept light (warning in `registries/moments.ts`): the catalog genders come from a cached lookup, at most one
@@ -46,7 +46,7 @@ export async function runMet(group: MomentActionGroup, deps: MetDeps): Promise<M
   const eventIds = group.moments.flatMap((m) => (m.eventId ? [m.eventId] : []));
   if (metTooLate(group.lateMs)) {
     await deps.journal(MET_SKIP_ACTION, group.consequenceId, { action: group.action, at: group.at, lateMs: group.lateMs, eventIds }, group.now);
-    deps.alarm.raise({ level: 'log', source: 'chat', code: 'chat/system-skipped', details: { kind: 'country-midnight', room: 'world' } });
+    deps.alarm.raise({ level: 'log', source: 'chat', code: 'chat/system-refused', details: { kind: 'country-midnight', room: 'world' } });
     deps.log.info({ event: 'chat_met', result: 'skipped', lateMs: group.lateMs, moments: group.moments.length });
     return { skipped: true, created: 0, rooms: 0 };
   }

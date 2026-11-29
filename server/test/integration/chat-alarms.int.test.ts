@@ -3,7 +3,7 @@
  * chat) through the real ops outbox and sender:
  * - `chat/unavailable` (`page`) by its real trigger: the send service's per-node window sees > 5 % `unavailable`
  *   sends (failed writes) in one minute; `chat-closed` refusals never count;
- * - `chat/publish-failed` and `chat/system-skipped` are `log` kinds: SPEC-13b AC-12 sends no message for a `log`
+ * - `chat/publish-failed` and `chat/system-refused` are `log` kinds: SPEC-13b AC-12 sends no message for a `log`
  *   raise (one `log-alarms` row; Telegram only in the morning digest). As the ops and presence suites do, the real
  *   trigger (a publish while the publish fault is on; a refused `toast` system kind) is proven by its `log-alarms`
  *   row, and the registry row is proven in the channel with a `page` raise of that exact kind.
@@ -117,7 +117,7 @@ describe('chat alarms in the test Telegram channel (AC-41)', () => {
     await fake?.close();
     if (payload) {
       await clearOutbox();
-      for (const code of ['chat/publish-failed', 'chat/system-skipped']) {
+      for (const code of ['chat/publish-failed', 'chat/system-refused']) {
         for (const r of await logRows(code)) await payload.delete({ collection: 'log-alarms', id: r.id, overrideAccess: true });
       }
     }
@@ -191,14 +191,14 @@ describe('chat alarms in the test Telegram channel (AC-41)', () => {
     await expectAlarmInTestChannel({ source: 'chat', code: 'chat/publish-failed' }, pageRaise('chat/publish-failed', { room: 'world', class: 'chat' }), fake);
   }, 90_000);
 
-  it('chat/system-skipped (log): a refused toast kind → log row; the kind renders in the channel', async () => {
+  it('chat/system-refused (log): a refused toast kind → log row; the kind renders in the channel', async () => {
     await expect(
       chatSystemOf(deps).publishSystem({ room: 'world', kind: 'toast', payload: {}, id: `sk-${run}`, createdAt: T0 } as unknown as Parameters<
         ReturnType<typeof chatSystemOf>['publishSystem']
       >[0]),
     ).rejects.toBeInstanceOf(SystemKindRefused);
-    await expectLogRow('chat/system-skipped');
+    await expectLogRow('chat/system-refused');
     await clearOutbox();
-    await expectAlarmInTestChannel({ source: 'chat', code: 'chat/system-skipped' }, pageRaise('chat/system-skipped', { kind: 'toast', room: 'world' }), fake);
+    await expectAlarmInTestChannel({ source: 'chat', code: 'chat/system-refused' }, pageRaise('chat/system-refused', { kind: 'toast', room: 'world' }), fake);
   }, 90_000);
 });

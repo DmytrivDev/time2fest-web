@@ -102,7 +102,7 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       },
       {
         source: 'chat',
-        code: 'chat/system-skipped',
+        code: 'chat/system-refused',
         level: 'log',
         meaning: 'Службове повідомлення чату пропущено: його вид не дозволений цього сезону або кімната недоступна.',
         action: 'Перевірити, хто викликав службове повідомлення; дозволені лише шість видів без тостів.',

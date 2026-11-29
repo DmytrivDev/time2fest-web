@@ -84,12 +84,12 @@ describe('chat system interface', () => {
     expect(h.rows.size).toBe(1);
   });
 
-  it.each(CHAT_SYSTEM_KINDS_REFUSED.map((k) => [k]))('refuses %s with SystemKindRefused and the chat/system-skipped alarm', async (kind) => {
+  it.each(CHAT_SYSTEM_KINDS_REFUSED.map((k) => [k]))('refuses %s with SystemKindRefused and the chat/system-refused alarm', async (kind) => {
     const h = harness();
     await expect(h.system.publishSystem({ room: 'world', kind, payload: {}, id: `x:${kind}`, createdAt: 1 })).rejects.toBeInstanceOf(SystemKindRefused);
     expect(h.rows.size).toBe(0);
     expect(h.published).toEqual([]);
-    expect(h.alarms).toEqual([{ level: 'log', source: 'chat', code: 'chat/system-skipped', details: { kind, room: 'world' } }]);
+    expect(h.alarms).toEqual([{ level: 'log', source: 'chat', code: 'chat/system-refused', details: { kind, room: 'world' } }]);
   });
 
   it('refuses an unknown kind, an invalid room, a bad payload and a long id', async () => {

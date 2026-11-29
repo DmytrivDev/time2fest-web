@@ -22,7 +22,7 @@ export interface MetMessage {
   system: { kind: 'country-midnight'; countries: { iso: string; gender: MetGender }[]; eventIds: string[] };
 }
 
-/** Lateness beyond which the run is skipped (journal + `chat/system-skipped`), AC-34. */
+/** Lateness beyond which the run is skipped (journal + `chat/system-refused`), AC-34. */
 export const MET_LATE_MS = 300_000;
 
 const ISO = /^[A-Z]{2}$/;

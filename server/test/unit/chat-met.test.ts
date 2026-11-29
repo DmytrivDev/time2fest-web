@@ -112,12 +112,12 @@ describe('runMet', () => {
     expect([...h.stored]).toEqual([`met:${AT}:world`, `met:${AT}:country:DE`, `met:${AT}:country:PL`]);
   });
 
-  it('more than 5 min late → no publish, one journal line, alarm chat/system-skipped (EC-7)', async () => {
+  it('more than 5 min late → no publish, one journal line, alarm chat/system-refused (EC-7)', async () => {
     const h = deps();
     expect(await runMet(group(6 * 60_000), h.d)).toEqual({ skipped: true, created: 0, rooms: 0 });
     expect(h.calls).toEqual([]);
     expect(h.journal).toEqual([{ action: MET_SKIP_ACTION, ref: `chat-met:${AT}:1`, after: { action: CHAT_MET_ACTION, at: AT, lateMs: 360_000, eventIds: ['de-berlin', 'pl-warsaw'] }, at: AT + 360_000 }]);
-    expect(h.alarms).toEqual([{ level: 'log', source: 'chat', code: 'chat/system-skipped', details: { kind: 'country-midnight', room: 'world' } }]);
+    expect(h.alarms).toEqual([{ level: 'log', source: 'chat', code: 'chat/system-refused', details: { kind: 'country-midnight', room: 'world' } }]);
   });
 
   it('the registry row: event-stamp, late always, SPEC-15', () => {

@@ -2,7 +2,7 @@
  * The system-message interface of the chat (SPEC-15 [П-7]; AC-32, AC-51, [А8]). The only way other capabilities put
  * a system message into a room: `publishSystem` with one of the six allowed kinds and a deterministic id, and
  * `removeSystem`. `poll-open`, `toast` and `toast-midnight` (and any unknown kind) are refused with
- * `SystemKindRefused` and the `chat/system-skipped` alarm (no toasts this season, В1). The insert is
+ * `SystemKindRefused` and the `chat/system-refused` alarm (no toasts this season, В1). The insert is
  * `ON CONFLICT (id) DO NOTHING`, and only the call that inserted publishes, so a retry with the same id adds no
  * message (AC-34, AC-37). System messages ignore the chat switch ([А8], EC-16). Never logs payload text (NFR-7).
  */
@@ -10,7 +10,7 @@ import { CHAT_SYSTEM_KINDS_ALLOWED, type ChatSystemWire } from '@time2fest/contr
 import { chatSystemSchema } from '@time2fest/contracts/schemas';
 import type { Alarm } from '../ports';
 import type { RightsQuery } from '../rights/ports';
-import type { ChatMessageRow, MessageStore } from './ports';
+import type { ChatMessageRow } from './ports';
 import { channelOfRoom, type ChatPublisher } from './publisher';
 import type { ChatMessageStore } from './store';
 
@@ -54,7 +54,7 @@ const ALLOWED: ReadonlySet<string> = new Set(CHAT_SYSTEM_KINDS_ALLOWED);
 
 export function createChatSystem(deps: ChatSystemDeps): ChatSystem {
   function refuse(kind: string, room: string): never {
-    deps.alarm.raise({ level: 'log', source: 'chat', code: 'chat/system-skipped', details: { kind, room } });
+    deps.alarm.raise({ level: 'log', source: 'chat', code: 'chat/system-refused', details: { kind, room } });
     throw new SystemKindRefused(kind);
   }
 
@@ -62,7 +62,7 @@ export function createChatSystem(deps: ChatSystemDeps): ChatSystem {
     async publishSystem(input) {
       if (!ALLOWED.has(input.kind)) refuse(input.kind, input.room);
       if (channelOfRoom(input.room) === null) {
-        deps.alarm.raise({ level: 'log', source: 'chat', code: 'chat/system-skipped', details: { kind: input.kind, room: 'invalid' } });
+        deps.alarm.raise({ level: 'log', source: 'chat', code: 'chat/system-refused', details: { kind: input.kind, room: 'invalid' } });
         throw new Error('chat: system message room is invalid');
       }
       if (input.id.length === 0 || input.id.length > ID_MAX) throw new Error('chat: system message id must be 1..64 characters');

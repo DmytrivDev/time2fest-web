@@ -5,7 +5,7 @@
  * - at 2026-12-31T23:00:15Z World gets ONE `country-midnight` with every UTC+1 country, each country room its own,
  *   `createdAt` = the instant, ids `met:<instant>:<room>`; a second run creates nothing (same ids);
  * - the `metFail` fault fails the first attempt; the scheduler's retry completes → one message per room;
- * - scheduler down over the stamp, resumed at m + 6 min → no message, one journal line, alarm `chat/system-skipped`;
+ * - scheduler down over the stamp, resumed at m + 6 min → no message, one journal line, alarm `chat/system-refused`;
  * - the run duration is measured (T2F_MEASURE `chat-met-run`) and stays under the scheduler lag budget;
  * - A15-06: the same at the seeded catalog's LARGEST instant (most countries at one stamp; T2F_MEASURE
  *   `chat-met-run-largest`), three fresh runs, max under the lag budget.
@@ -153,7 +153,7 @@ describe('chat "met" moment action', { timeout: 180_000 }, () => {
     }
   });
 
-  it('AC-34, EC-7: scheduler down over the stamp, resumed at m + 6 min → no message, journal line, alarm chat/system-skipped', async () => {
+  it('AC-34, EC-7: scheduler down over the stamp, resumed at m + 6 min → no message, journal line, alarm chat/system-refused', async () => {
     await clear();
     const calls: ProbeCall[] = [];
     const s = await start([probeRow('probe-moment', ['event-moment'], 'always', calls)]);
@@ -175,8 +175,8 @@ describe('chat "met" moment action', { timeout: 180_000 }, () => {
       expect(journal[0]?.actor.ref).toBe('chat');
       expect(journal[0]?.after.at).toBe(STAMP);
       expect(journal[0]?.after.lateMs).toBeGreaterThan(5 * MIN);
-      expect(alarms.slice(fromAlarm).filter((a) => a.code === 'chat/system-skipped')).toEqual([
-        { level: 'log', source: 'chat', code: 'chat/system-skipped', details: { kind: 'country-midnight', room: 'world' } },
+      expect(alarms.slice(fromAlarm).filter((a) => a.code === 'chat/system-refused')).toEqual([
+        { level: 'log', source: 'chat', code: 'chat/system-refused', details: { kind: 'country-midnight', room: 'world' } },
       ]);
     } finally {
       await stop(s);
