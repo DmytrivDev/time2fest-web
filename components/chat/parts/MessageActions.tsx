@@ -30,6 +30,8 @@ export interface ReactionsRowProps {
   onReact?: MessageActionHandlers['onReact'];
   /** Рухомий tabindex: лише для повідомлення з єдиним Tab-стопом. */
   tabStop?: boolean;
+  /** Утримане повідомлення: реакції вимкнені (`aria-disabled`). */
+  disabled?: boolean;
   className?: string;
 }
 
@@ -84,7 +86,7 @@ function ReactionChip({
 }
 
 /** Реакції під повідомленням; без реакцій нічого не малюється. Своя реакція — лічильник жовтий. */
-export function ReactionsRow({ message, onReact, tabStop = false, className }: ReactionsRowProps) {
+export function ReactionsRow({ message, onReact, tabStop = false, disabled = false, className }: ReactionsRowProps) {
   const t = useTranslations('chat');
   const entries = REACTION_DISPLAY_ORDER.filter((id) => (message.reactions?.[id]?.count ?? 0) > 0);
   if (!entries.length) return null;
@@ -93,6 +95,7 @@ export function ReactionsRow({ message, onReact, tabStop = false, className }: R
       role="group"
       aria-label={t('reactionsGroup')}
       data-row="reactions"
+      aria-disabled={disabled || undefined}
       className={cn('flex flex-wrap gap-1.5', className)}
     >
       {entries.map((id) => {

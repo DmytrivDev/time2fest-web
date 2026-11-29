@@ -102,12 +102,26 @@ export function applyChatEvent(list: readonly ChatMessage[], event: ChatEvent): 
     case 'snapshot':
       return event.messages;
     case 'messages': {
-      const seen = new Set(list.map((m) => m.id));
-      const fresh = event.messages.filter((m) => !seen.has(m.id));
-      return fresh.length ? [...list, ...fresh].sort(compareMessages).slice(-ROOM_HISTORY) : list;
+      // Нове повідомлення з наявним id замінює рядок (випуск утриманого); решта — додаються.
+      const incoming = new Map(event.messages.map((m) => [m.id, m]));
+      const known = new Set(list.map((m) => m.id));
+      const replaced = list.map((m) => incoming.get(m.id) ?? m);
+      const fresh = event.messages.filter((m) => !known.has(m.id));
+      const changed = event.messages.some((m) => known.has(m.id));
+      return fresh.length || changed ? [...replaced, ...fresh].sort(compareMessages).slice(-ROOM_HISTORY) : list;
     }
-    case 'update':
-      return list.some((m) => m.id === event.id) ? list.map((m) => (m.id === event.id ? { ...m, ...event.patch } : m)) : list;
+    case 'update': {
+      const cur = list.find((m) => m.id === event.id);
+      if (!cur) return list;
+      const next = { ...cur, ...event.patch };
+      // Приховане: утримане (його бачить лише автор) і чуже зникають зі стрічки, як видалене.
+      if (event.patch.moderation === 'hidden' && (cur.moderation === 'held' || !cur.author?.isMine)) {
+        return list.filter((m) => m.id !== event.id);
+      }
+      const rows = list.map((m) => (m.id === event.id ? next : m));
+      // Випуск: `createdAt` у патчі — рядок стає на місце за часом випуску.
+      return event.patch.createdAt !== undefined ? rows.sort(compareMessages) : rows;
+    }
     case 'deleted':
       return list.some((m) => m.id === event.id) ? list.map((m) => (m.id === event.id ? deletedCopy(m) : m)) : list;
     default:

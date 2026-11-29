@@ -10,7 +10,7 @@ const keys = (t: Tree, p = ''): string[] =>
 const chat = (m: unknown) => ((m as { chat?: Tree }).chat ?? {}) as Tree;
 
 /** SPEC-15 NFR-10: ключі видимих станів чату є в усіх чотирьох мовах (повний `chat` поки лише в uk). */
-const STATES = ['announcementCaption', 'timePending', 'deletedAuthor'];
+const STATES = ['announcementCaption', 'timePending', 'deletedAuthor', 'held'];
 
 describe('NFR-10: chat.* у 4 мовах', () => {
   const all = { uk, en, es, fr } as const;

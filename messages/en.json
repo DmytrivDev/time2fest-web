@@ -1,5 +1,6 @@
 {
   "chat": {
+    "held": "Under review",
     "announcementCaption": "Time2Fest · announcement",
     "timePending": "{country} · time to be confirmed",
     "deletedAuthor": "deleted"
