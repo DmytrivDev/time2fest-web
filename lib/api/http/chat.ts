@@ -11,14 +11,19 @@
  * - З’єднання (AC-44): історія `unavailable`/`network` → `unavailable` одразу; транспорт відключений ≥10 с → `unavailable`;
  *   відновлення (історія прочиталась, транспорт на зв’язку) → `ok`.
  * - `send` / `react` / `remove` / `checkNick` — маршрути сервера; `takenNickHints` — порожньо (остаточно — `checkNick`).
- * - `report`, `translate`, `authorPath` — поведінка `sim` в інтеграційній збірці до SPEC-16 (`delegate`); у робочій
- *   збірці `http` імітації немає, тож `report`/`translate` дають `unavailable`, а `authorPath` — `undefined`.
+ * - `report` (`POST /api/chat/reports`), `translate` (`POST /api/chat/translate {messageId, to}`), `authorPath`
+ *   (`GET /api/chat/authors/:id/path`, кеш 60 с) — маршрути сервера, без делегата sim (SPEC-16 AC-42, AC-46, AC-47).
+ * - Особистий канал (AC-14, AC-17, AC-18): ім’я лише від сервера (`names.whenKnown(c => c.personalPrefix + <суб’єкт>)`);
+ *   суб’єкт — з сесії; після його появи/зміни (гість створюється першим відправленням) — `transport.renewToken()` ДО підписки.
+ *   Подія `update {room}` іде лише до кімнати `room`.
  */
-import { isChatEvent, isChatHistory, isChatMessage, type ChatMessageLike } from '@time2fest/contracts';
-import { applyChatEvent, type ChatConnection, type ChatEvent, type ChatService } from '../contracts/chat';
+import { isChatEvent, isChatHistory, isChatMessage, parseSession, type ChatMessageLike } from '@time2fest/contracts';
+import { applyChatEvent, type AuthorPathInfo, type ChatConnection, type ChatEvent, type ChatService } from '../contracts/chat';
 import { fail, ok, type ApiResult, type Unsubscribe } from '../result';
-import type { ChatMessage, Ms, ReactionId, RoomId } from '@/lib/data/types';
-import { errorOf } from './auth';
+import type { Author, ChatMessage, Dataset, Ms, ReactionId, RoomId } from '@/lib/data/types';
+import { pathFromSteps } from '@/lib/chat/authorPath';
+import { AUTH_URLS, errorOf } from './auth';
+import { sharedChannelNames, type ChannelNames } from './realtime/channels';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
 
@@ -26,6 +31,9 @@ export const CHAT_URLS = {
   send: '/api/chat/send',
   react: '/api/chat/react',
   nickCheck: '/api/chat/nick-check',
+  reports: '/api/chat/reports',
+  translate: '/api/chat/translate',
+  authorPath: (authorId: string) => `/api/chat/authors/${encodeURIComponent(authorId)}/path`,
   history: (room: string) => `/api/chat/rooms/${encodeURIComponent(room)}/history`,
   message: (id: string) => `/api/chat/messages/${encodeURIComponent(id)}`,
 } as const;
@@ -34,16 +42,21 @@ export const CHAT_URLS = {
 export const DISCONNECT_GRACE_MS = 10_000;
 /** Пауза перед повтором історії, поки вона не читається (мс). */
 export const HISTORY_RETRY_MS = 5_000;
+/** Скільки живе кеш шляху автора (мс, AC-47). */
+export const AUTHOR_PATH_TTL_MS = 60_000;
+/** Після помилки порожній шлях тримаємо лише стільки, щоб картка не смикала сервер щоразу; далі — нова спроба (мс). */
+export const AUTHOR_PATH_RETRY_MS = 5_000;
 
 type Method = 'GET' | 'POST' | 'DELETE';
-type Delegate = Pick<ChatService, 'report' | 'translate' | 'authorPath'>;
 
 export interface HttpChatOptions {
   fetch?: ProfileFetch;
   /** Транспорт чи його завантажувач; `null` — realtime немає (кімната без живих подій). */
   transport?: RealtimeTransport | (() => Promise<RealtimeTransport>) | null;
-  /** Реалізація `report`/`translate`/`authorPath` (лише інтеграційна збірка: `sim`); без неї — `unavailable`. */
-  delegate?: () => Delegate | undefined;
+  /** Імена каналів від сервера (особистий канал); типово — спільні. */
+  channels?: ChannelNames;
+  /** Каталог для точок шляху автора (впорскується, щоб адаптер не тягнув `lib/data`); без нього шлях — порожній. */
+  catalog?: () => Dataset;
 }
 
 interface Room {
@@ -62,6 +75,8 @@ interface Room {
   retry?: ReturnType<typeof setTimeout>;
 }
 
+type PathRaw = { steps: { eventId: string; planned: boolean }[]; hidden: boolean };
+
 export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const transportOpt = options.transport ?? null;
@@ -70,17 +85,9 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   let viewerAuthorId: string | undefined;
   /** Власні реакції: id повідомлення → реакції. */
   const own = new Map<string, Set<ReactionId>>();
+  const names = options.channels ?? sharedChannelNames();
   let transportPromise: Promise<RealtimeTransport | null> | undefined;
-  let delegate: Delegate | undefined;
-  let delegateTried = false;
-
-  const getDelegate = (): Delegate | undefined => {
-    if (!delegateTried) {
-      delegateTried = true;
-      delegate = options.delegate?.();
-    }
-    return delegate;
-  };
+  const pathCache = new Map<string, { value: PathRaw; until: number } | { pending: true }>();
 
   function getTransport(): Promise<RealtimeTransport | null> {
     transportPromise ??= (async () => {
@@ -157,9 +164,11 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       case 'update':
         return {
           type: 'update',
+          ...(e.room ? { room: e.room as RoomId } : {}),
           id: e.id,
           patch: {
             ...(e.patch.moderation ? { moderation: e.patch.moderation } : {}),
+            ...(e.patch.createdAt !== undefined ? { createdAt: e.patch.createdAt } : {}),
             ...(e.patch.reactions ? { reactions: withMine(e.id, e.patch.reactions as Record<string, { count: number; mine?: boolean }>, false) } : {}),
           },
         };
@@ -299,6 +308,113 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     };
   }
 
+  // ── Особистий канал (AC-14, AC-17, AC-18) ───────────────────────────────
+  const personal: {
+    active: boolean;
+    prefix?: string;
+    /** Суб’єкт, з яким востаннє оновлювали токен підключення. */
+    subject?: string;
+    channel: string;
+    off?: () => void;
+    cancelNames?: () => void;
+    chain: Promise<void>;
+  } = { active: false, channel: '', chain: Promise.resolve() };
+
+  const sessionSubject = async (): Promise<string | undefined> => {
+    const r = await call(AUTH_URLS.session, 'GET', undefined, (v) => parseSession(v));
+    return r.ok ? (r.value.user?.id ?? r.value.guestId) : undefined;
+  };
+
+  /** Подія особистого каналу: лише `update` з `room` — у редюсер тієї кімнати (інші кімнати її не бачать). */
+  function onPersonal(envelope: unknown): void {
+    const ev = toEvent(asEvent((envelope as { data?: unknown } | null)?.data));
+    if (!ev || ev.type !== 'update' || !ev.room) return;
+    const r = rooms.get(ev.room);
+    if (!r) return;
+    if (r.list) r.list = applyChatEvent(r.list, ev);
+    emit(r, ev);
+  }
+
+  async function syncPersonal(): Promise<void> {
+    if (!personal.active || personal.prefix === undefined) return;
+    const transport = await getTransport();
+    if (!transport || !personal.active) return;
+    const subject = await sessionSubject();
+    if (!subject || !personal.active) return;
+    if (subject !== personal.subject) {
+      personal.subject = subject;
+      // Токен підключення мусить нести суб’єкта ДО підписки, інакше Centrifugo відповість 103.
+      try {
+        await transport.renewToken();
+      } catch {
+        /* наступне перепідключення візьме новий токен */
+      }
+      if (!personal.active) return;
+    }
+    const channel = `${personal.prefix}${subject}`;
+    if (channel === personal.channel) return;
+    personal.off?.();
+    personal.channel = channel;
+    personal.off = transport.subscribe(channel, { onEvent: onPersonal });
+  }
+
+  const queueSync = (): void => {
+    personal.chain = personal.chain.then(syncPersonal).catch(() => undefined);
+  };
+
+  function startPersonal(): void {
+    if (personal.active || !transportOpt) return;
+    personal.active = true;
+    personal.cancelNames = names.whenKnown((c) => {
+      personal.prefix = c.personalPrefix;
+      queueSync();
+    });
+  }
+
+  function stopPersonal(): void {
+    if (!personal.active) return;
+    personal.active = false;
+    personal.cancelNames?.();
+    personal.cancelNames = undefined;
+    personal.off?.();
+    personal.off = undefined;
+    personal.channel = '';
+    personal.subject = undefined;
+  }
+
+  let activeRooms = 0;
+
+  // ── Шлях автора (AC-47) ──────────────────────────────────────────────────
+  const parsePath = (v: unknown): { steps: { eventId: string; planned: boolean }[]; hidden: boolean } | null => {
+    const x = v as { points?: unknown; hidden?: unknown } | null;
+    if (!x || typeof x !== 'object' || !Array.isArray(x.points) || typeof x.hidden !== 'boolean') return null;
+    const steps: { eventId: string; planned: boolean }[] = [];
+    for (const p of x.points as { eventId?: unknown; planned?: unknown }[]) {
+      if (!p || typeof p.eventId !== 'string' || typeof p.planned !== 'boolean') return null;
+      steps.push({ eventId: p.eventId, planned: p.planned });
+    }
+    return { steps, hidden: x.hidden };
+  };
+  const infoOf = (raw: PathRaw, at: Ms): AuthorPathInfo => {
+    const data = options.catalog?.();
+    return { points: data && !raw.hidden ? pathFromSteps(raw.steps, data, at) : [], hidden: raw.hidden };
+  };
+  async function loadPath(authorId: string): Promise<void> {
+    pathCache.set(authorId, { pending: true });
+    const res = await call(CHAT_URLS.authorPath(authorId), 'GET', undefined, parsePath);
+    // Помилка (і `not_found`) — порожній шлях без довгого кешу: нова спроба невдовзі, при наступному відкритті картки.
+    pathCache.set(
+      authorId,
+      res.ok
+        ? { value: res.value, until: Date.now() + AUTHOR_PATH_TTL_MS }
+        : { value: { steps: [], hidden: false }, until: Date.now() + AUTHOR_PATH_RETRY_MS },
+    );
+  }
+  const parseTranslated = (v: unknown): string | null => {
+    const x = v as { text?: unknown; from?: unknown } | null;
+    return x && typeof x === 'object' && typeof x.text === 'string' ? x.text : null;
+  };
+
   const parseMessage = (v: unknown): ChatMessage | null => (isChatMessage(v) ? toMessage(v) : null);
 
   return {
@@ -309,7 +425,11 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       r.listeners.add(onEvent);
       if (onConnection) r.connListeners.add(onConnection);
       r.count += 1;
-      if (r.count === 1) startRoom(room, r);
+      if (r.count === 1) {
+        startRoom(room, r);
+        activeRooms += 1;
+        if (activeRooms === 1) startPersonal();
+      }
       let done = false;
       return () => {
         if (done) return;
@@ -320,6 +440,8 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
         if (r.count > 0) return;
         r.stop?.();
         r.stop = undefined;
+        activeRooms -= 1;
+        if (activeRooms === 0) stopPersonal();
       };
     },
     connection: (room) => rooms.get(room)?.shown ?? 'ok',
@@ -332,6 +454,8 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
         parseMessage,
       );
       if (res.ok && res.value.author?.isMine) viewerAuthorId = res.value.author.id;
+      // Перше відправлення створює гостя: суб’єкт з’явився чи змінився → оновити токен і підписатися на особистий канал.
+      if (res.ok && personal.active) queueSync();
       return res;
     },
     async react(room, messageId, reaction, on) {
@@ -346,16 +470,17 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       return res;
     },
     remove: (_room, messageId) => call(CHAT_URLS.message(messageId), 'DELETE', undefined, () => undefined),
-    async report(room, messageId) {
-      const d = getDelegate();
-      return d ? d.report(room, messageId) : fail('unavailable', { message: 'report is not wired (SPEC-16)' });
-    },
-    async translate(messageId, to) {
-      const d = getDelegate();
-      return d ? d.translate(messageId, to) : fail('unavailable', { message: 'translate is not wired (SPEC-16)' });
-    },
+    report: (room, messageId) => call(CHAT_URLS.reports, 'POST', { room, messageId }, () => undefined),
+    translate: (messageId, to) => call(CHAT_URLS.translate, 'POST', { messageId, to }, parseTranslated),
     checkNick: (nick) => call(CHAT_URLS.nickCheck, 'POST', { nick }, () => undefined),
     takenNickHints: () => [],
-    authorPath: (author, at: Ms) => getDelegate()?.authorPath(author, at),
+    authorPath(author: Author, at: Ms) {
+      const now = Date.now();
+      const hit = pathCache.get(author.id);
+      if (hit && 'pending' in hit) return undefined;
+      if (hit && hit.until > now) return infoOf(hit.value, at);
+      void loadPath(author.id);
+      return undefined;
+    },
   };
 }

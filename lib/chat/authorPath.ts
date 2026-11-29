@@ -68,8 +68,13 @@ export function buildAuthorPath(
   if (!authorHasPass(author)) return [];
   const scripted = script.authors.find((a) => a.id === author.id);
   if (!scripted?.path?.length) return [];
+  return pathFromSteps(scripted.path, data, now);
+}
+
+/** Кроки `{eventId, planned}` (сценарій чи відповідь сервера) → точки за каталогом; невідомі події пропускаються. */
+export function pathFromSteps(steps: readonly { eventId: string; planned: boolean }[], data: Dataset, now?: Ms): PathPoint[] {
   const points: PathPoint[] = [];
-  for (const step of scripted.path) {
+  for (const step of steps) {
     const event = data.eventsById.get(step.eventId);
     const city = event ? data.citiesById.get(event.cityId) : undefined;
     const country = event ? data.countriesByIso.get(event.countryIso) : undefined;

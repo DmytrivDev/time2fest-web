@@ -1,7 +1,11 @@
 /** AC-20, AC-43, AC-44, AC-56: http adapter of chat (fake fetch + fake transport). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { HTTP_DOMAINS } from '@/lib/api/http/domains';
-import { createHttpChat, DISCONNECT_GRACE_MS } from '@/lib/api/http/chat';
+import { AUTHOR_PATH_RETRY_MS, createHttpChat, DISCONNECT_GRACE_MS } from '@/lib/api/http/chat';
+import { createChannelNames } from '@/lib/api/http/realtime/channels';
+import type { Dataset } from '@/lib/data/types';
 import type { ProfileFetch } from '@/lib/api/http/profile';
 import type { ConnectionState, RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
 import type { ChatConnection, ChatEvent } from '@/lib/api/contracts/chat';
@@ -222,19 +226,150 @@ describe('http chat', () => {
     expect(svc.takenNickHints()).toEqual([]);
   });
 
-  it('report, translate, authorPath: delegate when given, unavailable or undefined without', async () => {
-    const bare = createHttpChat({ fetch: fakeFetch(() => ({ body: {} })) });
-    const r = await bare.report('world', 'm1');
-    expect(!r.ok && r.error.code).toBe('unavailable');
-    expect(bare.authorPath({ id: 'a', nick: 'n', flagCode: 'UA', badges: [] }, 0)).toBeUndefined();
-    const d = {
-      report: vi.fn(async () => ({ ok: true as const, value: undefined })),
-      translate: vi.fn(async () => ({ ok: true as const, value: 'T' })),
-      authorPath: vi.fn(() => ({ points: [], hidden: true })),
+  it('AC-46: static - no delegate, no "not wired (SPEC-16)" in the adapter', () => {
+    const src = readFileSync(resolve(__dirname, '../../../lib/api/http/chat.ts'), 'utf8');
+    expect(src).not.toMatch(/not wired \(SPEC-16\)/);
+    expect(src).not.toMatch(/getDelegate|delegate\??:/);
+    expect(readFileSync(resolve(__dirname, '../../../lib/api/http/index.ts'), 'utf8')).not.toMatch(/simFactories/);
+  });
+
+  it('AC-42: translate posts exactly {messageId, to} and returns the text; errors pass through', async () => {
+    const f = fakeFetch((_u, init) =>
+      JSON.parse(init.body!).to === 'fr'
+        ? { status: 403, body: { ok: false, error: { code: 'forbidden' } } }
+        : JSON.parse(init.body!).to === 'es'
+          ? { status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'translate-limit', retryAfterMs: 900 } } }
+          : { body: { ok: true, value: { text: 'Hello', from: 'uk' } } },
+    );
+    const svc = createHttpChat({ fetch: f });
+    expect(await svc.translate('m1', 'en')).toEqual({ ok: true, value: 'Hello' });
+    expect(f.mock.calls[0]![0]).toBe('/api/chat/translate');
+    expect(Object.keys(JSON.parse(f.mock.calls[0]![1].body!)).sort()).toEqual(['messageId', 'to']);
+    expect(await svc.translate('m1', 'fr')).toEqual({ ok: false, error: { code: 'forbidden' } });
+    expect(await svc.translate('m1', 'es')).toEqual({ ok: false, error: { code: 'rate_limited', reason: 'translate-limit', retryAfterMs: 900 } });
+  });
+
+  it('AC-46: report posts {room, messageId} to /api/chat/reports', async () => {
+    const f = fakeFetch(() => ({ body: { ok: true } }));
+    const svc = createHttpChat({ fetch: f });
+    expect((await svc.report('world', 'm1')).ok).toBe(true);
+    expect(f.mock.calls[0]![0]).toBe('/api/chat/reports');
+    expect(JSON.parse(f.mock.calls[0]![1].body!)).toEqual({ room: 'world', messageId: 'm1' });
+    const nf = createHttpChat({ fetch: fakeFetch(() => ({ status: 404, body: { ok: false, error: { code: 'not_found' } } })) });
+    expect(await nf.report('world', 'x')).toEqual({ ok: false, error: { code: 'not_found' } });
+  });
+
+  it('AC-47: authorPath undefined first, then mapped; cached 60 s; error gives empty, retried later', async () => {
+    const data = {
+      eventsById: new Map([['e1', { id: 'e1', cityId: 'c1', countryIso: 'NZ', midnightMs: 5_000, zoneId: 'utc+1200' }]]),
+      citiesById: new Map([['c1', { name: { uk: 'Auckland' }, mapPoint: { x: 0.9, y: 0.8 } }]]),
+      countriesByIso: new Map([['NZ', { iso: 'NZ', name: { uk: 'New Zealand' }, flagCode: 'NZ' }]]),
+    } as unknown as Dataset;
+    let mode: 'ok' | 'nf' = 'ok';
+    const f = fakeFetch(() =>
+      mode === 'ok'
+        ? { body: { ok: true, value: { points: [{ eventId: 'e1', planned: false }, { eventId: 'gone', planned: true }], hidden: false } } }
+        : { status: 404, body: { ok: false, error: { code: 'not_found' } } },
+    );
+    const svc = createHttpChat({ fetch: f, catalog: () => data });
+    const a = { id: 'a/1', nick: 'n', flagCode: 'NZ', badges: [] } as never;
+    expect(svc.authorPath(a, 0)).toBeUndefined();
+    await flush();
+    expect(f.mock.calls[0]![0]).toBe('/api/chat/authors/a%2F1/path');
+    const info = svc.authorPath(a, 0)!;
+    expect(info.hidden).toBe(false);
+    expect(info.points).toMatchObject([{ id: 'e1', city: 'Auckland', country: 'New Zealand', planned: false }]);
+    await vi.advanceTimersByTimeAsync(59_000);
+    svc.authorPath(a, 0);
+    expect(f).toHaveBeenCalledTimes(1);
+    mode = 'nf';
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(svc.authorPath(a, 0)).toBeUndefined();
+    await flush();
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(svc.authorPath(a, 0)).toEqual({ points: [], hidden: false });
+    mode = 'ok';
+    await vi.advanceTimersByTimeAsync(AUTHOR_PATH_RETRY_MS);
+    svc.authorPath(a, 0);
+    await flush();
+    expect(f).toHaveBeenCalledTimes(3);
+    expect(svc.authorPath(a, 0)!.points).toHaveLength(1);
+  });
+
+  describe('personal channel (AC-14, AC-17, AC-18)', () => {
+    const channels = () => {
+      const n = createChannelNames();
+      n.offer({ siteState: 'site:state', liveStreams: 'live:s', liveViewers: 'live:v', personalPrefix: 'user:p_#' });
+      return n;
     };
-    const svc = createHttpChat({ fetch: fakeFetch(() => ({ body: {} })), delegate: () => d });
-    expect(await svc.translate('m', 'en')).toEqual({ ok: true, value: 'T' });
-    expect((await svc.report('world', 'm')).ok).toBe(true);
-    expect(svc.authorPath({ id: 'a', nick: 'n', flagCode: 'UA', badges: [] }, 0)).toEqual({ points: [], hidden: true });
+    const setup = (subjects: string[]) => {
+      let sessions = 0;
+      const f = fakeFetch((url) => {
+        if (url === '/api/auth/get-session') {
+          const guestId = subjects[Math.min(sessions++, subjects.length - 1)]!;
+          return { body: { ok: true, value: { user: null, guestId, hasPass: false, passOn: null, passSince: null, devicePass: null, code: null } } };
+        }
+        if (url === '/api/chat/send') {
+          return { body: { ok: true, value: wireMsg('m1', 'me', { moderation: 'held', author: { id: 'me', nick: 'Me', flagCode: 'UA', badges: [], isMine: true } }) } };
+        }
+        return history([wireMsg('m1', 'me', { moderation: 'held' })], { channel: url.includes('country') ? 'chat:country.UA' : 'chat:world' });
+      });
+      const tr = fakeTransport();
+      const order: string[] = [];
+      const renew = vi.fn(async () => void order.push('renew'));
+      tr.t.renewToken = renew;
+      const sub = tr.t.subscribe;
+      tr.t.subscribe = (c, l) => (order.push(`sub:${c}`), sub(c, l));
+      const svc = createHttpChat({ fetch: f, transport: tr.t, channels: channels() });
+      return { svc, tr, renew, order };
+    };
+    const personalEvent = (data: unknown) => ({ type: 'user', id: 'p', data });
+
+    it('subscribes by server prefix + SUBJECT after renewToken; update with room reaches only that room', async () => {
+      const { svc, tr, renew, order } = setup(['g1']);
+      const world: ChatEvent[] = [];
+      const other: ChatEvent[] = [];
+      svc.subscribeRoom('world', (e) => world.push(e));
+      svc.subscribeRoom('country:UA', (e) => other.push(e));
+      await flush();
+      await flush();
+      expect(renew).toHaveBeenCalledTimes(1);
+      expect(order.indexOf('renew')).toBeLessThan(order.indexOf('sub:user:p_#g1'));
+      const p = tr.subs.find((s) => s.channel === 'user:p_#g1')!;
+      expect(p).toBeDefined();
+      p.listener.onEvent(personalEvent({ type: 'update', room: 'world', id: 'm1', patch: { moderation: 'ok', createdAt: 9_000 } }));
+      expect(world).toContainEqual({ type: 'update', room: 'world', id: 'm1', patch: { moderation: 'ok', createdAt: 9_000 } });
+      expect(other.filter((e) => e.type === 'update')).toHaveLength(0);
+      expect(svc.peekRoom?.('world')?.[0]).toMatchObject({ id: 'm1', moderation: 'ok', createdAt: 9_000 });
+      // an event without room is ignored
+      p.listener.onEvent(personalEvent({ type: 'update', id: 'm1', patch: { moderation: 'hidden' } }));
+      expect(svc.peekRoom?.('world')?.[0]).toMatchObject({ moderation: 'ok' });
+    });
+
+    it('subject changes after the first send (guest created): renew BEFORE the new subscribe, old channel dropped; unsubscribed on stop', async () => {
+      const { svc, tr, renew, order } = setup(['g1', 'g2']);
+      const off = svc.subscribeRoom('world', () => undefined);
+      await flush();
+      await flush();
+      expect(tr.subs.filter((s) => s.channel.startsWith('user:'))).toHaveLength(1);
+      const r = await svc.send({ clientId: 'c', room: 'world', text: 'Hi' });
+      expect(r.ok && r.value.moderation).toBe('held');
+      await flush();
+      await flush();
+      expect(renew).toHaveBeenCalledTimes(2);
+      expect(order.slice(-2)).toEqual(['renew', 'sub:user:p_#g2']);
+      expect(tr.subs.find((s) => s.channel === 'user:p_#g1')!.off).toHaveBeenCalled();
+      off();
+      expect(tr.subs.find((s) => s.channel === 'user:p_#g2')!.off).toHaveBeenCalled();
+    });
+
+    it('no personal subscription while server names are unknown', async () => {
+      const f = fakeFetch(() => history([wireMsg('m1')]));
+      const tr = fakeTransport();
+      const svc = createHttpChat({ fetch: f, transport: tr.t, channels: createChannelNames() });
+      svc.subscribeRoom('world', () => undefined);
+      await flush();
+      expect(tr.subs.map((s) => s.channel)).toEqual(['chat:world']);
+    });
   });
 });

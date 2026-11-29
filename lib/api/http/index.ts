@@ -13,8 +13,6 @@ import { createHttpProfile } from '@/lib/api/http/profile';
 import { createHttpSite } from './site';
 import { buildSnapshot } from '../site/buildSnapshot';
 import { getData } from '@/lib/data/load';
-// Імітація — лише через `simEntry` (у робочій збірці `http` він порожній): `report`/`translate`/`authorPath` до SPEC-16.
-import { simFactories } from '@/lib/api/simEntry';
 import type { HttpDomain } from './domains';
 
 /** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (як `site.ts`). */
@@ -26,7 +24,7 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   auth: () => createHttpAuth({ transport: realtimeLoader }),
   profile: () => createHttpProfile({ transport: realtimeLoader }),
   catalog: () => createHttpCatalog(),
-  chat: () => createHttpChat({ transport: realtimeLoader, delegate: () => simFactories.chat?.() }),
+  chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData }),
   passport: () => createHttpPassport({ transport: realtimeLoader }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),
