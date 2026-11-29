@@ -15,6 +15,11 @@ export type RetentionClass = 'chat' | 'order';
 export interface IdempotencyRow {
   method: string;
   retention: RetentionClass;
+  /**
+   * Opt-in (A15-03): a transient failure (5xx, `rate_limited`, `unavailable`) is returned but not kept, so a retry with
+   * the same `clientId` runs fresh. Absent → every result is kept (the safe default for side effects such as orders).
+   */
+  retryTransient?: true;
 }
 
 export type IdempotencyStores = Readonly<Record<RetentionClass, IdempotencyStore>>;
@@ -61,13 +66,16 @@ export function fastIdempotencyStore<R = unknown>(store: FastStore, ttlMs: numbe
 /**
  * Runs `run` once per key: a repeat after it finished gets the stored result without running
  * it again (AC-52); a repeat while it runs gets `conflict` / `in-progress` (AC-54). A throw
- * forgets the key, so the client may retry.
+ * forgets the key, so the client may retry. A result `isFinal` rejects (a transient failure: 5xx,
+ * `rate_limited`, `unavailable`) is returned but also forgotten, so a retry with the same key runs
+ * fresh (SPEC-15 P6); without `isFinal` every result is kept.
  */
 export async function runOnce<R>(
   row: IdempotencyRow,
   key: string,
   run: () => Promise<R>,
   stores: IdempotencyStores,
+  isFinal?: (result: R) => boolean,
 ): Promise<R | typeof IN_PROGRESS> {
   const store = stores[row.retention] as IdempotencyStore<R>;
   const begun = await store.begin(key);
@@ -79,6 +87,7 @@ export async function runOnce<R>(
     await store.abort(key).catch(() => undefined);
     throw err;
   }
-  await store.finish(key, result);
+  if (isFinal !== undefined && !isFinal(result)) await store.abort(key).catch(() => undefined);
+  else await store.finish(key, result);
   return result;
 }

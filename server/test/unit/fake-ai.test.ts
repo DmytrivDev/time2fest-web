@@ -24,16 +24,7 @@ const anthropicBody = (text: string, system = 'rate it') => ({
   system,
   messages: [{ role: 'user', content: `<<<T2F_TEXT\n${text}\nT2F_TEXT>>>` }],
 });
-const deepseekBody = (text: string, system = 'rate it') => ({
-  model: 'm',
-  messages: [
-    { role: 'system', content: system },
-    { role: 'user', content: `<<<T2F_TEXT\n${text}\nT2F_TEXT>>>` },
-  ],
-});
-
 type AnthropicAnswer = { content: { text: string }[]; usage?: Record<string, number> };
-type DeepseekAnswer = { choices: { message: { content: string } }[]; usage?: Record<string, number> };
 
 describe('fake AI', () => {
   it('answers the Anthropic Messages format with usage', async () => {
@@ -47,12 +38,6 @@ describe('fake AI', () => {
     ]);
   });
 
-  it('answers the DeepSeek format with usage', async () => {
-    const json = (await (await post('/chat/completions', deepseekBody('hello'))).json()) as DeepseekAnswer;
-    expect(JSON.parse(json.choices[0]!.message.content)).toEqual({ score: 0 });
-    expect(Object.keys(json.usage!).sort()).toEqual(['completion_tokens', 'prompt_cache_hit_tokens', 'prompt_cache_miss_tokens']);
-  });
-
   it('scores by a marker found in the delimited text only', async () => {
     await control('anthropic', { score: [{ marker: 'BAD', score: 0.9 }] });
     const hit = (await (await post('/v1/messages', anthropicBody('xx BAD xx'))).json()) as AnthropicAnswer;
@@ -63,18 +48,19 @@ describe('fake AI', () => {
   });
 
   it('translation, corrupt, usage null and down knobs', async () => {
-    await control('deepseek', { translation: 'Hola' });
-    const t = (await (await post('/chat/completions', deepseekBody('Hi', 'translate it'))).json()) as DeepseekAnswer;
-    expect(t.choices[0]!.message.content).toBe('Hola');
+    await control('anthropic', { translation: 'Hola' });
+    const t = (await (await post('/v1/messages', anthropicBody('Hi', 'translate it'))).json()) as AnthropicAnswer;
+    expect(t.content[0]!.text).toBe('Hola');
 
-    await control('deepseek', { corrupt: 'out-of-range', usage: null });
-    const c = (await (await post('/chat/completions', deepseekBody('x'))).json()) as DeepseekAnswer;
-    expect(JSON.parse(c.choices[0]!.message.content).score).toBe(7);
+    await control('anthropic', { translation: null, corrupt: 'out-of-range', usage: null });
+    const c = (await (await post('/v1/messages', anthropicBody('x'))).json()) as AnthropicAnswer;
+    expect(JSON.parse(c.content[0]!.text).score).toBe(7);
     expect(c.usage).toBeUndefined();
 
     await control('anthropic', { down: 529 });
     expect((await post('/v1/messages', anthropicBody('x'))).status).toBe(529);
-    expect((await post('/chat/completions', deepseekBody('x'))).status).toBe(200);
+    // The removed second provider's wire is gone (owner decision 2026-11-26).
+    expect((await post('/chat/completions', anthropicBody('x'))).status).toBe(404);
   });
 
   it('delays by delayMs and fails by errorRate', async () => {

@@ -4,8 +4,10 @@
  */
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isEnabled } from '@time2fest/contracts';
 import { useChatConnection, useRoomMessages } from '@/lib/api/hooks/chat';
-import { isQuietHidden, quietHiddenCount } from '@/lib/chat/quiet';
+import { useSiteState } from '@/lib/api/hooks/site';
+import { isCounterRow, isQuietHidden, quietHiddenCount } from '@/lib/chat/quiet';
 import type { RoomId } from '@/lib/data/types';
 import type { TimeSourceLike } from '@/lib/time/types';
 import { useChatPref } from '@/stores/chatPrefs';
@@ -29,7 +31,10 @@ export function useChatPanelRoom(o: {
   const roomLabel = activeKey === 'country' && country ? t('roomCountryPicker', { country: country.name }) : t('roomWorld');
 
   useEffect(() => setLastRoom(roomId), [roomId, setLastRoom]);
-  const available = useChatConnection(roomId) !== 'unavailable';
+  // Перемикач чату чи кімнати вимкнено (SPEC-08) — той самий стан «Чат тимчасово недоступний».
+  const { state: site } = useSiteState();
+  const switchedOn = !site || isEnabled(site.switches, { kind: 'room', room: roomId });
+  const available = useChatConnection(roomId) !== 'unavailable' && switchedOn;
   // Чат повернувся: лічильник «нових» у згорнутому/схованому чаті рахуємо відтоді (рішення 2026-10-28).
   const wasAvailable = useRef(available);
   useEffect(() => {
@@ -40,11 +45,11 @@ export function useChatPanelRoom(o: {
   }, [available, source]);
   // Стрічка кімнати — сервіс чату (перемикач «Порожня кімната «Країна»» враховує адаптер `sim`).
   const roomMessages = useRoomMessages(roomId);
-  // Тихий режим (пас): без банальних привітань і лічильників однакових привітань.
+  // Тихий режим (пас): без банальних привітань, але з рядком лічильника; без нього — усі повідомлення, без лічильника (AC-31a).
   const quiet = useChatPref('quiet');
   const myNick = guest.nick;
   const messages = useMemo(
-    () => (quiet ? roomMessages.filter((m) => !isQuietHidden(m, myNick)) : roomMessages),
+    () => (quiet ? roomMessages.filter((m) => !isQuietHidden(m, myNick)) : roomMessages.filter((m) => !isCounterRow(m))),
     [quiet, roomMessages, myNick],
   );
   const quietHidden = useMemo(() => (quiet ? quietHiddenCount(roomMessages, myNick) : 0), [quiet, roomMessages, myNick]);

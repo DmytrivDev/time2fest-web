@@ -30,9 +30,32 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // The public build-time read of the catalog (AC-63): 30 a minute per client (SPEC-05 daily fingerprint),
   // counted in this process if Redis is down.
   { key: 'catalog-read', limit: 30, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  // Chat history (SPEC-15 AC-40, [А5]): 120 a minute per device, memory fallback (a read never fails closed).
+  { key: 'chat-history', limit: 120, windowMs: 60_000, keys: ['device'], onStoreDown: 'memory' },
+  // The same reads per client (S15-01): a request without the device cookie gets a fresh device each time, so the row
+  // above never fires for it. Keyed row (`ipDay` value, counted by the handler); 600 a minute like the other public
+  // reads per client (`live-read`, `site-read`), so a NAT of many people opening rooms at midnight is not refused.
+  { key: 'chat-history-ip', limit: 600, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // Own-subject writes of SPEC-11 (nick check, profile, schedule): 30 a minute per subject, counted in this process
   // if Redis is down (not a security boundary; the email change uses the fail-closed code rows).
   { key: 'chat-nick-check', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat react (SPEC-15 AC-40): the outer guard; looser than the configurable `reactionsPerMin` (30) of the service,
+  // which answers the 31st reaction with `retryAfterMs` (AC-25) and can be raised without a code change (AC-55).
+  { key: 'chat-react', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat react per client (S15-03): guests are minted per request up to 60 per client in 10 min, so the subject rows
+  // alone allow ~60 identities per client. 600 a minute per client = 20 people at the service's 30 a minute, or ~100
+  // people reacting six times a minute at midnight behind one NAT. Keyed row (`ipDay` value, counted by the handler).
+  { key: 'chat-react-ip', limit: 600, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
+  // Chat remove (SPEC-15 AC-40): 30 a minute per subject.
+  { key: 'chat-remove', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat send (SPEC-15 AC-40, [П-4]): the outer guard per subject, counted in this process if Redis is down. Looser
+  // than the configurable 2 s interval of the service (AC-8, AC-55), so an idempotent repeat (AC-9) reaches the
+  // idempotency step instead of being refused here.
+  { key: 'chat-send', limit: 40, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat send per client (S15-03): 300 a minute = 10 identities at the full 2 s pace (vs ~1 800 for 60 minted guests),
+  // or ~150 people behind one NAT each writing twice a minute. Counted after idempotency (a repeat is free) by the
+  // handler; keyed row (`ipDay` value).
+  { key: 'chat-send-ip', limit: 300, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },

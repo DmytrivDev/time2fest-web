@@ -69,7 +69,10 @@ export function useChatSend(o: {
       // Сервер не прийняв (стан шва №12): мережа, сервіс недоступний чи невідома відмова — «Не надіслано…», текст у полі,
       // «Надіслати» — спробувати ще. Повільний режим і перевірки тексту мають свої рядки.
       const notSent = (code: string, reason: string | undefined) =>
-        !reason && (code === 'network' || code === 'unavailable' || code === 'unknown' || code === 'rate_limited');
+        (!reason && (code === 'network' || code === 'unavailable' || code === 'unknown' || code === 'rate_limited')) ||
+        reason === 'chat-closed' ||
+        reason === 'banned' ||
+        reason === 'room-forbidden';
       const bad = validateSend(req, ctx);
       if (bad) {
         showError(bad.error);

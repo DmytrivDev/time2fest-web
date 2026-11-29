@@ -45,7 +45,7 @@ export interface ModerationViewProps {
 const TASKS: Record<string, string> = { moderation: 'Модерація', translation: 'Переклад' };
 const STATES: Record<string, string> = { ai: 'AI працює', fallback: 'запасний фільтр' };
 const REASONS: Record<string, string> = { unavailable: 'недоступний', slow: 'повільний', ceiling: 'стеля витрат', 'not-configured': 'без ключа' };
-const PROVIDERS: Record<string, string> = { anthropic: 'Anthropic', deepseek: 'DeepSeek' };
+const PROVIDERS: Record<string, string> = { anthropic: 'Anthropic' };
 const PROVIDER_STATUS: Record<string, string> = { available: 'доступний', unavailable: 'недоступний' };
 const FIELDS: Record<string, string> = {
   review: 'поріг перевірки',

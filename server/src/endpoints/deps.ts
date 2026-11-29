@@ -45,6 +45,16 @@ import type { PresenceLinkPorts } from '../presence/links';
 import { createAuthorIds, type AuthorIds } from '../presence/authorIds';
 import { createAuthorPathService, type AuthorPathService } from '../presence/authorPath';
 import { stampCatalogOf, type StampCatalog } from '../domain/passport/stampView';
+import { parseChatConfig, type ChatConfig } from '../domain/chat/config';
+import type { RightsDb } from '../rights/ports';
+import type { ReactionStore, RoomSettingsStore } from '../chat/ports';
+import { createSqlMessageStore, createSqlReactionStore, createSqlRoomSettingsStore, type ChatMessageStore } from '../chat/store';
+import { createChatPublisher, type ChatPublisher } from '../chat/publisher';
+import { createChatUpdates, type ChatUpdates } from '../chat/updates';
+import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
+import { createChatSystem, type ChatSystem } from '../chat/system';
+import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
+import { chatObserversFor } from '../registries/chatObservers';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -399,3 +409,103 @@ export const authorIdsOf = (deps: Deps): AuthorIds => authorServicesOf(deps).ids
 
 /** The author path of the chat card (SPEC-14 [А14]). */
 export const authorPathOf = (deps: Deps): AuthorPathService => authorServicesOf(deps).path;
+
+/** The chat services (SPEC-15 [П-2]): stores, publisher, aggregated updates, observers, faults; later phases add more. */
+export interface ChatServices {
+  config: ChatConfig;
+  /** The rights pool with the chat's `dbWrite` fault applied. */
+  db: () => Promise<RightsDb>;
+  messages: ChatMessageStore;
+  reactions: ReactionStore;
+  settings: RoomSettingsStore;
+  publisher: ChatPublisher;
+  updates: ChatUpdates;
+  faults: ChatFaultSwitch;
+  observers: readonly ChatObserver[];
+  observerCtx(now: number): ChatObserverCtx;
+  /** One chat tick (the 250 ms ticker): aggregated updates, then the observers' `tick`. */
+  tick(now: number): Promise<void>;
+  /** The `chat-flush` door: one tick now, the observers' `flush`, then waits for `published_at` writes. */
+  flushNow(): Promise<void>;
+}
+
+const chatCache = new WeakMap<Deps, ChatServices>();
+const CHAT_BOOT_ID = randomUUID();
+
+/**
+ * The chat services of `deps`, built once per root deps (door deps made with `Object.create` share them, like
+ * presence). Refuses an invalid `T2F_CHAT_CONFIG` naming the field (AC-55).
+ */
+export function chatOf(served: Deps): ChatServices {
+  const deps = presenceRootOf(served);
+  let built = chatCache.get(deps);
+  if (built === undefined) {
+    const parsed = parseChatConfig(deps.env.vars.T2F_CHAT_CONFIG as string | undefined);
+    if (!parsed.ok) throw new Error(`env: invalid ${parsed.failing.join(', ')}`);
+    const faults = chatFaults;
+    const db = async () => faultyChatDb(await rightsDbOf(deps), faults);
+    const messages = createSqlMessageStore();
+    const reactions = createSqlReactionStore();
+    const publisher = createChatPublisher({
+      channel: () => deps.realtime?.publisher,
+      db,
+      messages,
+      alarm: { raise: (a) => deps.alarm.raise(a) },
+      clock: { now: () => deps.clock.now() },
+      log: deps.log,
+      faults,
+    });
+    const updates = createChatUpdates({
+      db,
+      messages,
+      reactions,
+      publisher,
+      fast: () => deps.redis,
+      clock: { now: () => deps.clock.now() },
+      nodeId: `${hostname()}:${process.pid}:${CHAT_BOOT_ID}`,
+    });
+    const observers = chatObserversFor(deps, parsed.config);
+    const observerCtx = (now: number): ChatObserverCtx => ({ now, fast: () => deps.redis, db, messages, system: () => chatSystemOf(deps) });
+    built = {
+      config: parsed.config,
+      db,
+      messages,
+      reactions,
+      settings: createSqlRoomSettingsStore(),
+      publisher,
+      updates,
+      faults,
+      observers,
+      observerCtx,
+      async tick(now) {
+        try {
+          await updates.tick(now);
+        } finally {
+          await runObservers(observers, (o) => o.tick?.(now, observerCtx(now)));
+        }
+      },
+      async flushNow() {
+        const now = deps.clock.now();
+        await publisher.settled();
+        await updates.tick(now);
+        await runObservers(observers, (o) => o.flush?.(now, observerCtx(now)));
+        await publisher.settled();
+      },
+    };
+    chatCache.set(deps, built);
+  }
+  return built;
+}
+
+const chatSystemCache = new WeakMap<ChatServices, ChatSystem>();
+
+/** The system-message interface over `chatOf(deps)` (SPEC-15 [П-7]): one per chat services object. */
+export function chatSystemOf(served: Deps): ChatSystem {
+  const chat = chatOf(served);
+  let system = chatSystemCache.get(chat);
+  if (system === undefined) {
+    system = createChatSystem({ db: chat.db, messages: chat.messages, publisher: chat.publisher, alarm: { raise: (a) => served.alarm.raise(a) } });
+    chatSystemCache.set(chat, system);
+  }
+  return system;
+}

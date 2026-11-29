@@ -68,13 +68,13 @@ export interface ChatService {
   connection(room: RoomId): ChatConnection;
   /** Повільний режим кімнати на мить `at`, с (останній відомий; зміни — подія `slow-mode`). */
   slowModeSeconds(room: RoomId, at: Ms): number;
-  /** `POST /chat/send` (`chat-api`). Повертає повідомлення, як його побачать інші (після нормалізації). */
+  /** `POST /api/chat/send` (`chat-api`). Повертає повідомлення, як його побачать інші (після нормалізації). */
   send(req: ChatSendRequest): Promise<ApiResult<ChatMessage>>;
-  /** `POST /chat/react` `{ room, id, reaction, on }`. */
+  /** `POST /api/chat/react` `{ room, id, reaction, on }`. */
   react(room: RoomId, messageId: string, reaction: ReactionId, on: boolean): Promise<ApiResult<void>>;
-  /** `DELETE /chat/messages/:id` — лише своє. */
+  /** `DELETE /api/chat/messages/:id` — лише своє. */
   remove(room: RoomId, messageId: string): Promise<ApiResult<void>>;
-  /** Скарга на повідомлення чи автора. `POST /chat/reports` `{ room, id }`. */
+  /** Скарга на повідомлення чи автора. `POST /api/chat/reports` `{ room, id }`. */
   report(room: RoomId, messageId: string): Promise<ApiResult<void>>;
   /** Переклад повідомлення (пас). `POST /api/chat/translate` — кеш на сервері за `messageId + to`. */
   translate(messageId: string, text: string, from: string, to: string): Promise<ApiResult<string>>;

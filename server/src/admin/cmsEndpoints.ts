@@ -28,6 +28,9 @@
  * (`agent-api/streamAgentEndpoints.ts`), the `stream-agent` role only, rate-limited, propose only.
  *
  * SPEC-13b (AC-30, AC-31, AC-66): `GET /cms-api/ops/overview` and `POST /cms-api/ops/settings` (`admin/opsEndpoints.ts`), owner only.
+ *
+ * SPEC-15 (AC-35, AC-36): `GET|POST /cms-api/chat/announcements`, `POST /cms-api/chat/announcements/remove`
+ * (`admin/chatEndpoints.ts`), owner only, World only, audit journal.
  */
 import type { ClockControlValue } from '@time2fest/contracts';
 import { ClockControlBodySchema, SiteProductBodySchema, SiteSwitchBodySchema } from '@time2fest/contracts/schemas';
@@ -45,6 +48,7 @@ import { fail, isOwner, jsonBodyOf, NO_STORE } from './cmsHttp';
 import { liveEndpoints } from './liveEndpoints';
 import { opsEndpoints } from './opsEndpoints';
 import { bansEndpoints } from './bansEndpoints';
+import { chatEndpoints } from './chatEndpoints';
 import { presenceEndpoints } from './presenceEndpoints';
 import { streamsEndpoints } from './streamsEndpoints';
 import { streamAgentEndpoints } from '../agent-api/streamAgentEndpoints';
@@ -178,5 +182,7 @@ export function cmsEndpointsFor(cls: EnvClass, resolve: () => Promise<Deps> = pr
   endpoints.push(...bansEndpoints(resolve));
   // SPEC-14: the owner's presence slice endpoints (list, add downtime; `admin/presenceEndpoints.ts`) exist in every class.
   endpoints.push(...presenceEndpoints(resolve));
+  // SPEC-15: the owner's chat announcement endpoints (list, publish, remove; `admin/chatEndpoints.ts`) exist in every class.
+  endpoints.push(...chatEndpoints(resolve));
   return endpoints;
 }

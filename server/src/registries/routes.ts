@@ -4,7 +4,11 @@
 import { authRoutes } from '../endpoints/auth';
 import { catalogRoute } from '../endpoints/catalog';
 import { chatAuthorPathRoute } from '../endpoints/chatAuthors';
+import { chatHistoryRoute } from '../endpoints/chatHistory';
 import { chatNickCheckRoute } from '../endpoints/chatNick';
+import { chatReactRoute } from '../endpoints/chatReact';
+import { chatRemoveRoute } from '../endpoints/chatRemove';
+import { chatSendRoute } from '../endpoints/chatSend';
 import { healthRoute } from '../endpoints/health';
 import { liveChainsRoute } from '../endpoints/liveChains';
 import { liveSourceErrorsRoute } from '../endpoints/liveSourceErrors';
@@ -25,7 +29,11 @@ export const routeRegistry: readonly RouteRow[] = [
   ...authRoutes,
   catalogRoute,
   chatAuthorPathRoute,
+  chatHistoryRoute,
   chatNickCheckRoute,
+  chatReactRoute,
+  chatRemoveRoute,
+  chatSendRoute,
   healthRoute,
   liveChainsRoute,
   liveSourceErrorsRoute,

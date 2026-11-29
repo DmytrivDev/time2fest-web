@@ -26,10 +26,11 @@ import { silent, testDeps } from './helpers';
 const YEAR = 2200 + (Number.parseInt(randomBytes(2).toString('hex'), 16) % 7000);
 const at = (month: number) => Date.UTC(YEAR, month - 1, 10, 12);
 const key = (month: number) => `month:${YEAR}-${String(month).padStart(2, '0')}`;
-const PRICES = aiPricesFrom({
-  anthropic: { input: '0.10', output: '0.50', cacheRead: '0.01', cacheWrite: '0.125' },
-  deepseek: { cacheMiss: '0.30', cacheHit: '0.006', output: '1.20' },
-});
+/** Anthropic from the configuration, plus a test-only backup provider id (the layer treats ids as data). */
+const PRICES = {
+  ...aiPricesFrom({ anthropic: { input: '0.10', output: '0.50', cacheRead: '0.01', cacheWrite: '0.125' } }),
+  backup: { input: 300_000, output: 1_200_000, cacheRead: 6_000, cacheWrite: 0 },
+};
 const REQ: SpendRequest = { chars: 10, maxTokens: 32 };
 /** Anthropic usage costing exactly `micros` (input tokens × $0.10/M). */
 const usageOf = (micros: number): TokenUsage => ({ input: micros * 10, output: 0, cacheRead: 0, cacheWrite: 0 });
@@ -118,7 +119,7 @@ describe('AI spend counter on Postgres', { timeout: 60_000 }, () => {
 
   it('AC-27: an answer without usage counts the upper estimate', async () => {
     const a = counter({ month: 7, settings: fixed({}), alarm: spyAlarm().alarm });
-    a.record('deepseek', undefined, { chars: 100, maxTokens: 400 });
+    a.record('backup', undefined, { chars: 100, maxTokens: 400 });
     await a.tick();
     // 100 × $0.30/M + 400 × $1.20/M = 30 + 480 micros
     expect(await total(7)).toBe(510);
@@ -161,14 +162,14 @@ describe('AI spend counter on Postgres', { timeout: 60_000 }, () => {
 
   describe('AC-31, AC-32, AC-42: ceiling reached, then raised by the owner', () => {
     const anthropic = stubProvider('anthropic');
-    const deepseek = stubProvider('deepseek');
+    const backup = stubProvider('backup');
     const spy = spyAlarm();
     let layer: ProviderLayer;
     let c: SpendCounter;
 
     beforeAll(async () => {
       layer = createProviderLayer({
-        providers: { moderation: [anthropic.provider, deepseek.provider], translation: [deepseek.provider, anthropic.provider] },
+        providers: { moderation: [anthropic.provider, backup.provider], translation: [backup.provider, anthropic.provider] },
         clock: { now: () => 0 },
         alarm: spyAlarm().alarm,
         log: silent,
@@ -190,11 +191,11 @@ describe('AI spend counter on Postgres', { timeout: 60_000 }, () => {
     });
 
     it('AC-32: no provider request at the ceiling; raising it → available within 10 s, one journal row', async () => {
-      const before = anthropic.calls.moderate + deepseek.calls.moderate;
+      const before = anthropic.calls.moderate + backup.calls.moderate;
       for (let i = 0; i < 20; i++) {
         for (const p of layer.usable('moderation')) await layer.call('moderation', p, () => p.moderate('hi', undefined, AbortSignal.timeout(1_000)));
       }
-      expect(anthropic.calls.moderate + deepseek.calls.moderate).toBe(before);
+      expect(anthropic.calls.moderate + backup.calls.moderate).toBe(before);
 
       const timer = c.start();
       try {
@@ -225,7 +226,7 @@ describe('AI spend counter on Postgres', { timeout: 60_000 }, () => {
     const s = fixed({ monthCeilingUsd: 1 });
     const make = () => {
       const p = stubProvider('anthropic');
-      const q = stubProvider('deepseek');
+      const q = stubProvider('backup');
       const layer = createProviderLayer({
         providers: { moderation: [p.provider, q.provider], translation: [q.provider, p.provider] },
         clock: { now: () => 0 },

@@ -228,12 +228,13 @@ export function testScheduler(deps: Deps, o: TestSchedulerOptions): TestSchedule
 }
 
 /** The stored catalog narrowed to one zone and its events: a short, deterministic night. */
-export function zoneSource(deps: Deps, zoneId: string): MomentSource {
+export function zoneSource(deps: Deps, zone: string | readonly string[]): MomentSource {
   const base = createPayloadMomentSource({ payload: payloadOf(deps), catalog: catalogStoreOf(deps) });
+  const ids = new Set(typeof zone === 'string' ? [zone] : zone);
   return {
     async load() {
       const input = await base.load();
-      return { ...input, zones: input.zones.filter((z) => z.zoneId === zoneId), events: input.events.filter((e) => e.zoneId === zoneId) };
+      return { ...input, zones: input.zones.filter((z) => ids.has(z.zoneId)), events: input.events.filter((e) => ids.has(e.zoneId)) };
     },
   };
 }

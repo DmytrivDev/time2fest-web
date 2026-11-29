@@ -52,6 +52,8 @@ describe('edge privacy, static (SPEC-05)', () => {
       'auth/link.ts',
       // SPEC-11 W34: the `rights/ban {kind:'ip-day', subject:'current'}` door marks the caller's daily fingerprint.
       'test-doors/rights.ts',
+      // SPEC-15 S15-01/S15-03: the outer chat limits (history, send, react) key on the daily fingerprint, like `auth/codeFlow.ts`.
+      'endpoints/chatServices.ts',
     ]);
     const calls = /\b(fingerprintOf|daySalts)\(|\.ipDay\(/;
     const found = files(SRC).filter((f) => calls.test(readFileSync(f, 'utf8'))).map(rel);

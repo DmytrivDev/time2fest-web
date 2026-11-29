@@ -86,3 +86,5 @@ export * from './profile.schemas';
 export * from './passport.schemas';
 
 export * from './authorPath.schemas';
+
+export * from './chat.schemas';

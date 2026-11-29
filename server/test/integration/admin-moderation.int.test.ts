@@ -61,8 +61,6 @@ describe('admin moderation slice (AC-41 … AC-43)', { timeout: 120_000 }, () =>
     expect(el.props.providers.map((p) => `${p.provider}:${p.task}`).sort()).toEqual([
       'anthropic:moderation',
       'anthropic:translation',
-      'deepseek:moderation',
-      'deepseek:translation',
     ]);
     for (const p of el.props.providers) {
       expect(Object.keys(p).sort()).toEqual(['calls', 'errorPercent', 'p95Ms', 'provider', 'reason', 'status', 'task']);

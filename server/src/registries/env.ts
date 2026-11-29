@@ -79,7 +79,6 @@ export const envRegistry: readonly EnvBlock[] = [
     vars: [
       // Provider keys are optional: absence means `not-configured`, never a boot failure (SPEC-09 AC-47).
       { name: 'ANTHROPIC_API_KEY', schema: z.string().min(1).optional(), secret: true },
-      { name: 'DEEPSEEK_API_KEY', schema: z.string().min(1).optional(), secret: true },
       // Base addresses default to the real hosts only outside `test`, where the adapters are built.
       { name: 'T2F_AI_ANTHROPIC_MODEL', schema: z.string().min(1).default('claude-haiku-5-5') },
       { name: 'T2F_AI_ANTHROPIC_PRICE_CACHE_READ', schema: usdPerMTok.default('0.01') },
@@ -88,15 +87,9 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'T2F_AI_ANTHROPIC_PRICE_OUTPUT', schema: usdPerMTok.default('0.50') },
       { name: 'T2F_AI_ANTHROPIC_URL', schema: z.url().optional() },
       { name: 'T2F_AI_ANTHROPIC_VERSION', schema: z.string().min(1).default('2026-10-21') },
-      { name: 'T2F_AI_DEEPSEEK_MODEL', schema: z.string().min(1).default('deepseek-flash') },
-      { name: 'T2F_AI_DEEPSEEK_PRICE_CACHE_HIT', schema: usdPerMTok.default('0.006') },
-      { name: 'T2F_AI_DEEPSEEK_PRICE_CACHE_MISS', schema: usdPerMTok.default('0.30') },
-      { name: 'T2F_AI_DEEPSEEK_PRICE_OUTPUT', schema: usdPerMTok.default('1.20') },
-      { name: 'T2F_AI_DEEPSEEK_URL', schema: z.url().optional() },
       // User AI calls a minute per provider for the whole ACCOUNT (security S7); each server process takes
       // floor(budget / T2F_AI_PROCESSES) as its token bucket. Anthropic: 85 % of the owner-verified 4 000 RPM.
       { name: 'T2F_AI_ANTHROPIC_RPM', schema: intIn(1, 1_000_000).default(3_400) },
-      { name: 'T2F_AI_DEEPSEEK_RPM', schema: intIn(1, 1_000_000).default(1_000) },
       // Number of server processes sharing the AI accounts (positive integer).
       { name: 'T2F_AI_PROCESSES', schema: intIn(1, 1_000).default(1) },
       // Share of each spend ceiling (night, month) that POST /api/toasts/check may use (security S4).
@@ -127,6 +120,11 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'T2F_R2_PREFIX', schema: z.string().regex(/^[a-z0-9_]+\/$/).optional(), requiredIn: REQ },
       { name: 'T2F_R2_SECRET_ACCESS_KEY', schema: z.string().min(1).optional(), secret: true, requiredIn: REQ },
     ],
+  },
+  {
+    // SPEC-15: chat limits and the greetings counter (JSON, optional; invalid → boot refuses, AC-55).
+    key: 'chat',
+    vars: [{ name: 'T2F_CHAT_CONFIG', schema: z.string().min(1).optional() }],
   },
   {
     key: 'edge',

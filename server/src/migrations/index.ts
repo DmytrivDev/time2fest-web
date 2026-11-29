@@ -10,6 +10,7 @@ import * as migration_20261125_001708_spec10_auth from './20261125_001708_spec10
 import * as migration_20261125_224924_spec11_rights from './20261125_224924_spec11_rights';
 import * as migration_20261126_205719_spec14_presence from './20261126_205719_spec14_presence';
 import * as migration_20261127_010737_spec14_events_index from './20261127_010737_spec14_events_index';
+import * as migration_20261127_135900_spec15_chat from './20261127_135900_spec15_chat';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261127_010737_spec14_events_index.up,
     down: migration_20261127_010737_spec14_events_index.down,
-    name: '20261127_010737_spec14_events_index'
+    name: '20261127_010737_spec14_events_index',
+  },
+  {
+    up: migration_20261127_135900_spec15_chat.up,
+    down: migration_20261127_135900_spec15_chat.down,
+    name: '20261127_135900_spec15_chat'
   },
 ];

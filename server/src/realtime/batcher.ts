@@ -30,6 +30,12 @@ export const BATCH_QUEUE_CAP = 10 * REALTIME_MAX_BATCH_EVENTS;
 /** `queued`, `stopped` (the batcher is stopped) or `full` (the channel's queue is at `BATCH_QUEUE_CAP`). */
 export type EnqueueResult = 'queued' | 'stopped' | 'full';
 
+/**
+ * How the batch that carried a queued event ended (SPEC-15 [П-3]): `ok` when Centrifugo accepted it, `failed`
+ * when it was dropped (never retried). Not called for events dropped by `stop()` or refused at enqueue.
+ */
+export type SettleResult = 'ok' | 'failed';
+
 export interface ChannelBatcherOptions {
   api: CentrifugoApi;
   scheduler: Scheduler;
@@ -40,8 +46,11 @@ export interface ChannelBatcherOptions {
 }
 
 export interface ChannelBatcher {
-  /** Queues `event` for `channel`; `stopped` once the batcher is stopped, `full` at the queue cap. */
-  enqueue(channel: string, classKey: string, event: RealtimeEnvelope): EnqueueResult;
+  /**
+   * Queues `event` for `channel`; `stopped` once the batcher is stopped, `full` at the queue cap. The optional
+   * `onSettled` is called once, after the batch carrying the event was published or dropped (additive, SPEC-15).
+   */
+  enqueue(channel: string, classKey: string, event: RealtimeEnvelope, onSettled?: (result: SettleResult) => void): EnqueueResult;
   /** Resolves when no flush is running (tests). */
   idle(): Promise<void>;
   /** Clears every timer and drops what is queued; later events are refused. */
@@ -51,6 +60,8 @@ export interface ChannelBatcher {
 interface Lane {
   classKey: string;
   queue: RealtimeEnvelope[];
+  /** Settle callbacks of queued events, by event object (each queued event is its own snapshot). */
+  settle: Map<RealtimeEnvelope, (result: SettleResult) => void>;
   /** Clock time of the first queued event. */
   firstAt: number;
   timer?: unknown;
@@ -72,7 +83,21 @@ export function createChannelBatcher({ api, scheduler, clock, log, makeId }: Cha
     lane.timer = scheduler.setTimeout(() => fire(channel, lane), Math.max(0, due - now));
   }
 
-  async function publishBatches(classKey: string, channel: string, events: RealtimeEnvelope[]): Promise<void> {
+  /** Calls the settle callbacks of a batch's events; a throwing callback never stops the schedule. */
+  function settleBatch(events: readonly RealtimeEnvelope[], settle: Map<RealtimeEnvelope, (result: SettleResult) => void>, result: SettleResult): void {
+    for (const event of events) {
+      const cb = settle.get(event);
+      if (cb === undefined) continue;
+      settle.delete(event);
+      try {
+        cb(result);
+      } catch {
+        // Domain callbacks must not break the batcher.
+      }
+    }
+  }
+
+  async function publishBatches(classKey: string, channel: string, events: RealtimeEnvelope[], settle: Map<RealtimeEnvelope, (result: SettleResult) => void>): Promise<void> {
     for (const batch of splitBatch(events, makeId)) {
       let outcome: PublishOutcome;
       try {
@@ -90,6 +115,7 @@ export function createChannelBatcher({ api, scheduler, clock, log, makeId }: Cha
           ...(outcome.status === 'rejected' ? { apiCode: outcome.code } : {}),
         });
       }
+      if (settle.size > 0) settleBatch(batch.events, settle, outcome.status === 'ok' ? 'ok' : 'failed');
     }
   }
 
@@ -104,7 +130,9 @@ export function createChannelBatcher({ api, scheduler, clock, log, makeId }: Cha
     }
     lane.lastFlushAt = now;
     const events = lane.queue.splice(0);
-    lane.running = publishBatches(lane.classKey, channel, events).finally(() => {
+    const settle = lane.settle;
+    lane.settle = new Map();
+    lane.running = publishBatches(lane.classKey, channel, events, settle).finally(() => {
       lane.running = undefined;
       if (stopped) return;
       if (lane.queue.length > 0) schedule(channel, lane);
@@ -114,11 +142,11 @@ export function createChannelBatcher({ api, scheduler, clock, log, makeId }: Cha
   }
 
   return {
-    enqueue(channel, classKey, event) {
+    enqueue(channel, classKey, event, onSettled) {
       if (stopped) return 'stopped';
       let lane = lanes.get(channel);
       if (lane === undefined) {
-        lane = { classKey, queue: [], firstAt: clock.now() };
+        lane = { classKey, queue: [], settle: new Map(), firstAt: clock.now() };
         lanes.set(channel, lane);
       }
       if (lane.queue.length >= BATCH_QUEUE_CAP) {
@@ -131,6 +159,7 @@ export function createChannelBatcher({ api, scheduler, clock, log, makeId }: Cha
       }
       if (lane.queue.length === 0) lane.firstAt = clock.now();
       lane.queue.push(event);
+      if (onSettled !== undefined) lane.settle.set(event, onSettled);
       if (lane.timer === undefined && lane.running === undefined) schedule(channel, lane);
       return 'queued';
     },
@@ -147,6 +176,7 @@ export function createChannelBatcher({ api, scheduler, clock, log, makeId }: Cha
         if (lane.timer !== undefined) scheduler.clearTimeout(lane.timer);
         lane.timer = undefined;
         lane.queue.length = 0;
+        lane.settle.clear();
       }
     },
   };

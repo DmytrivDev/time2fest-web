@@ -320,3 +320,21 @@ export function streamsReasonText(body: unknown): string {
   const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
   return typeof code === 'string' && STREAMS_TEXT.codes[code] ? (STREAMS_TEXT.codes[code] as string) : STREAMS_TEXT.failed;
 }
+
+/** «Чат» slice (SPEC-15 W29, AC-35, AC-36): owner announcements in the World room. */
+export const CHAT_TEXT = {
+  loading: 'Завантаження оголошень…',
+  unavailable: 'Оголошення недоступні.',
+  intro: 'Оголошення з’являється в кімнаті «Світ» як системне повідомлення Time2Fest. Лише текст, до 500 символів.',
+  textLabel: 'Текст оголошення',
+  publish: 'Опублікувати',
+  remove: 'Прибрати',
+  empty: 'Оголошень ще не було.',
+  removed: 'прибрано',
+  published: 'Опубліковано.',
+  removedDone: 'Прибрано.',
+  failed: 'Не вдалося виконати дію.',
+  invalid: 'Текст порожній або довший за 500 символів.',
+  notFound: 'Такого оголошення немає або його вже прибрано.',
+  counter: (n: number) => `${n} / 500`,
+} as const;

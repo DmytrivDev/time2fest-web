@@ -14,7 +14,7 @@ import { batchOverheadBytes } from '../domain/realtime/batch';
 import { channelName, type ChannelClassRow } from '../domain/realtime/channels';
 import type { Clock, Logger } from '../ports';
 import { createChannelBatcher } from './batcher';
-import type { CentrifugoApi, ChannelPublisher, PublishResult, Scheduler } from './ports';
+import type { CentrifugoApi, ChannelPublisher, PublishOptions, PublishResult, Scheduler } from './ports';
 
 export interface ChannelPublisherOptions {
   api: CentrifugoApi;
@@ -49,6 +49,15 @@ function serializedBytes(value: unknown): number | undefined {
   }
 }
 
+/** Calls the settle callback of a direct publish; a throwing callback never reaches the caller. */
+function settleNow(opts: PublishOptions | undefined, result: 'ok' | 'failed'): void {
+  try {
+    opts?.onSettled?.(result);
+  } catch {
+    // Domain callbacks must not break the publish port.
+  }
+}
+
 export function createChannelPublisher({ api, rows, prefix, log, scheduler, clock, makeId }: ChannelPublisherOptions): BatchingChannelPublisher {
   const batcher = createChannelBatcher({ api, scheduler, clock, log, makeId });
   // What a batch costs before its events; a batched event must fit a batch on its own (AC-31).
@@ -56,7 +65,7 @@ export function createChannelPublisher({ api, rows, prefix, log, scheduler, cloc
   return {
     idle: () => batcher.idle(),
     stop: () => batcher.stop(),
-    async publish(classKey, key, envelope): Promise<PublishResult> {
+    async publish(classKey, key, envelope, opts): Promise<PublishResult> {
       const refuse = (result: 'validation' | 'unavailable', apiCode?: number): PublishResult => {
         log.warn({ event: 'realtime_publish', class: classKey, events: 1, result, ...(apiCode !== undefined ? { apiCode } : {}) });
         return { status: result };
@@ -78,7 +87,7 @@ export function createChannelPublisher({ api, rows, prefix, log, scheduler, cloc
         } catch {
           return refuse('validation');
         }
-        const queued = batcher.enqueue(channel, classKey, copy);
+        const queued = batcher.enqueue(channel, classKey, copy, opts?.onSettled);
         if (queued === 'queued') return { status: 'queued' };
         // A full queue: the batcher already wrote its rate-limited warn line.
         if (queued === 'full') return { status: 'unavailable' };
@@ -93,12 +102,14 @@ export function createChannelPublisher({ api, rows, prefix, log, scheduler, cloc
         outcome = { status: 'unavailable' } as const;
       }
       if (outcome.status === 'ok') {
+        settleNow(opts, 'ok');
         return {
           status: 'ok',
           ...(outcome.offset !== undefined ? { offset: outcome.offset } : {}),
           ...(outcome.epoch !== undefined ? { epoch: outcome.epoch } : {}),
         };
       }
+      settleNow(opts, 'failed');
       return refuse('unavailable', outcome.status === 'rejected' ? outcome.code : undefined);
     },
   };

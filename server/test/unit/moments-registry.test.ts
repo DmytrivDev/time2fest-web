@@ -71,15 +71,15 @@ function group(over: Partial<MomentActionGroup> = {}): MomentActionGroup {
 const ctxOf = (cls: ActionContext['cls']): ActionContext => ({ cls, log: silent });
 
 describe('moment-action registry (AC-73)', () => {
-  it('has exactly the run recorder, in test and rehearsal only', () => {
-    expect(momentsRegistry.map((r) => r.key)).toEqual([RUN_RECORDER]);
-    expect(momentActionsFor('production')).toEqual([]);
-    expect(momentActionsFor('test').map((r) => r.key)).toEqual([RUN_RECORDER]);
-    expect(momentActionsFor('rehearsal').map((r) => r.key)).toEqual([RUN_RECORDER]);
+  it('has the chat "met" row everywhere (SPEC-15) and the run recorder in test and rehearsal only', () => {
+    expect(momentsRegistry.map((r) => r.key)).toEqual(['chat-met', RUN_RECORDER]);
+    expect(momentActionsFor('production').map((r) => r.key)).toEqual(['chat-met']);
+    expect(momentActionsFor('test').map((r) => r.key)).toEqual(['chat-met', RUN_RECORDER]);
+    expect(momentActionsFor('rehearsal').map((r) => r.key)).toEqual(['chat-met', RUN_RECORDER]);
   });
 
   it('the recorder takes every one of the 11 kinds, late "always"', () => {
-    const row = momentsRegistry[0];
+    const row = momentsRegistry.find((r) => r.key === RUN_RECORDER);
     expect(row?.late).toBe('always');
     expect(row?.capability).toBe('SPEC-07');
     expect(new Set(row?.kinds)).toEqual(new Set(ALL_MOMENT_KINDS));

@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyChatEvent } from '@/lib/api/contracts/chat';
 import { roomResource, useChatRooms, useRoomMessages } from '@/lib/api/hooks/chat';
-import { createSimChat, setChatClock, simChatRooms } from '@/lib/api/sim/chat';
+import { createSimChat, resetChatLimits, setChatClock, simChatRooms } from '@/lib/api/sim/chat';
 import { useChatFeed } from '@/lib/chat-sim/store';
 import type { ChatMessage } from '@/lib/data/types';
 import { useGuestStore } from '@/stores/guest';
@@ -25,6 +25,7 @@ beforeEach(() => {
   useTestControls.setState({ chatAvailable: true, offlineSimulated: false, slowForcedSec: 0, emptyCountry: false });
   useGuestStore.setState({ nick: 'Олена', flagCode: 'UA', chat: { lastRoom: 'world', sentAt: [] } });
   setChatClock(() => T0);
+  resetChatLimits();
 });
 
 describe('sim-адаптер чату', () => {
@@ -106,5 +107,34 @@ describe('хуки стрічки', () => {
     expect(applyChatEvent(list, { type: 'update', id: 'a', patch: { moderation: 'hidden' } })[0]!.moderation).toBe('hidden');
     expect(applyChatEvent(list, { type: 'deleted', id: 'c' })[1]!.deleted).toBe(true);
     expect(applyChatEvent(list, { type: 'slow-mode', seconds: 5 })).toBe(list);
+  });
+});
+
+describe('ліміти як на сервері (AC-49, CHAT_DEFAULTS)', () => {
+  it('шоста кімната за 10 хв — room-forbidden; вже відома кімната й нове вікно — можна', async () => {
+    const svc = createSimChat();
+    let now = T0;
+    setChatClock(() => now);
+    for (const r of ['world', 'country:UA', 'country:PL', 'country:DE', 'country:FR'] as const) {
+      now += 3_000;
+      expect((await svc.send({ clientId: `c-${r}`, room: r, text: 'Привіт' })).ok).toBe(true);
+    }
+    now += 3_000;
+    expect(await svc.send({ clientId: 'c6', room: 'country:IT', text: 'Привіт' })).toEqual({ ok: false, error: { code: 'forbidden', reason: 'room-forbidden' } });
+    expect((await svc.send({ clientId: 'c7', room: 'world', text: 'Ще' })).ok).toBe(true);
+    now += 600_000;
+    expect((await svc.send({ clientId: 'c8', room: 'country:IT', text: 'Привіт' })).ok).toBe(true);
+  });
+
+  it('31-ша реакція за хвилину — rate_limited; зняття не рахується; за хвилину знову можна', async () => {
+    const svc = createSimChat();
+    let now = T0;
+    setChatClock(() => now);
+    for (let i = 0; i < 30; i++) expect((await svc.react('world', `m${i}`, 'heart', true)).ok).toBe(true);
+    const over = await svc.react('world', 'm31', 'heart', true);
+    expect(!over.ok && over.error.code).toBe('rate_limited');
+    expect((await svc.react('world', 'm0', 'heart', false)).ok).toBe(true);
+    now += 60_001;
+    expect((await svc.react('world', 'm31', 'heart', true)).ok).toBe(true);
   });
 });

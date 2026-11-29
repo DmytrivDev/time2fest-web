@@ -6,6 +6,10 @@
 import type { IdempotencyRow } from '../platform/idempotency';
 import { assertRegistry } from '../platform/registry';
 
-export const idempotencyRegistry: readonly IdempotencyRow[] = [];
+export const idempotencyRegistry: readonly IdempotencyRow[] = [
+  // Chat send (SPEC-15 AC-9, [А6]): key (subject, clientId), kept 24 h in the fast store; a transient failure is not
+  // kept, so a retry of the same clientId sends fresh (P6).
+  { method: 'chat-send', retention: 'chat', retryTransient: true },
+];
 
 assertRegistry('idempotency', idempotencyRegistry, (r) => r.method);

@@ -38,8 +38,11 @@ const SLOW_MS_OF: Record<AiTask, number> = { moderation: SLOW_MS, translation: T
 export type ProviderId = AiProvider['id'];
 
 export interface ProviderLayerDeps {
-  /** Per task: `[primary, backup]`. The same provider may serve both tasks (one health window per task). */
-  providers: Record<AiTask, readonly [AiProvider, AiProvider]>;
+  /**
+   * Per task: `[primary]` or `[primary, backup]` (production: `[anthropic]` only). The same provider may serve both
+   * tasks (one health window per task). Without a backup a primary failure is the fallback state.
+   */
+  providers: Record<AiTask, readonly [AiProvider] | readonly [AiProvider, AiProvider]>;
   /** Monotonic clock, ms. */
   clock: Clock;
   alarm: Alarm;
@@ -306,7 +309,7 @@ export function createProviderLayer({
   const taskHealthOf = (p: AiProvider, task: AiTask): TaskHealth => healthOf(p).tasks.get(task) as TaskHealth;
   const compute = (task: AiTask): TaskState => {
     const [primary, backup] = providers[task];
-    return taskState({ primary: taskHealthOf(primary, task).health, backup: taskHealthOf(backup, task).health, ceiling });
+    return taskState({ primary: taskHealthOf(primary, task).health, ...(backup ? { backup: taskHealthOf(backup, task).health } : {}), ceiling });
   };
   const current = new Map<AiTask, TaskState>(AI_TASKS.map((t) => [t, compute(t)]));
   const statusOf = (task: AiTask): AiStatus => {

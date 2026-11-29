@@ -5,16 +5,18 @@
  * Власне повідомлення створюється одразу (оптимістично, `author.isMine`) і лишається видимим лише на цьому пристрої.
  */
 import type { Author, AuthorBadge, ChatMessage, Ms, ReactionId, RoomId } from '@/lib/data/types';
-import { findLink, hasLink, MAX_TEXT, NICK_MAX, NICK_MIN } from '@time2fest/rules/text';
+import { EXCERPT_MAX, excerptOf, findLink, hasLink, MAX_TEXT, NICK_MAX, NICK_MIN, roomWriteAllowed as roomWriteRule } from '@time2fest/rules/text';
+import { CHAT_DEFAULTS } from '@time2fest/contracts';
 import { messageId } from './message';
 
 // Правила тексту живуть в `packages/rules/src/text` (SPEC-09); тут — повторний експорт для споживачів сайту.
 export { findLink, hasLink, MAX_TEXT, NICK_MIN, NICK_MAX };
+// Уривок цитати — спільне правило з сервером (A15-02).
+export { EXCERPT_MAX, excerptOf };
 
 /** З якого символу показуємо лічильник; оголошення на 180, 195, 200. */
 export const COUNTER_FROM = 180;
 export const ANNOUNCE_AT = [180, 195, 200] as const;
-export const EXCERPT_MAX = 60;
 
 export const REACTIONS: readonly ReactionId[] = ['clap', 'heart', 'glasses', 'fireworks', 'laugh', 'hug'];
 
@@ -67,11 +69,6 @@ export function slowRemainingSec(sentAt: readonly Ms[], now: Ms, seconds: number
   // Час відкотили назад («машина часу») — старе відправлення не блокує.
   if (last > now + seconds * 1_000) return 0;
   return until > now ? Math.ceil((until - now) / 1_000) : 0;
-}
-
-export function excerptOf(text: string): string {
-  const t = text.trim().replace(/\s+/g, ' ');
-  return t.length <= EXCERPT_MAX ? t : `${t.slice(0, EXCERPT_MAX - 1).trimEnd()}…`;
 }
 
 function hashString(s: string): number {
@@ -138,4 +135,18 @@ export function toggleReaction(
   if (count === 0 && !on) delete next[reaction];
   else next[reaction] = { count, mine: on };
   return next;
+}
+
+/**
+ * Кімнати, до яких людина пише: нова шоста за вікно — `room-forbidden` (AC-49, ті самі сталі, що й на сервері).
+ * `recent` — відправлення `{room, at}`; дивитись кімнату можна скільки завгодно, рахується лише запис.
+ * Правило спільне з сервером (`@time2fest/rules/text`, A15-02).
+ */
+export function roomWriteAllowed(recent: readonly { room: RoomId; at: Ms }[], room: RoomId, now: Ms, cfg: { roomsPer10Min: number; roomWindowMs: number } = CHAT_DEFAULTS): boolean {
+  return roomWriteRule(recent, room, now, cfg);
+}
+
+/** Реакцій за хвилину не більше `limit` (AC-49); `times` — моменти попередніх реакцій. */
+export function reactionAllowed(times: readonly Ms[], now: Ms, limit: number = CHAT_DEFAULTS.reactionsPerMin): boolean {
+  return times.filter((t) => t > now - 60_000 && t <= now).length < limit;
 }

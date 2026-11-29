@@ -1756,6 +1756,14 @@
             "text": "AuthorBadge[]"
           }
         },
+        "deleted": {
+          "optional": true,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
+        },
         "flagCode": {
           "optional": false,
           "type": {
@@ -1832,6 +1840,12 @@
           "optional": false,
           "type": {
             "ref": "lib/data/types.ts#MessageKind"
+          }
+        },
+        "lang": {
+          "optional": true,
+          "type": {
+            "text": "string"
           }
         },
         "moderation": {
@@ -3513,6 +3527,771 @@
           }
         }
       }
+    },
+    "packages/contracts/src/chat.schemas.ts#AnnouncementBody": {
+      "text": "z.infer<typeof announcementBody>"
+    },
+    "packages/contracts/src/chat.schemas.ts#ChatHistoryQuery": {
+      "text": "z.infer<typeof chatHistoryQuery>"
+    },
+    "packages/contracts/src/chat.schemas.ts#ChatReactBody": {
+      "text": "z.infer<typeof chatReactBody>"
+    },
+    "packages/contracts/src/chat.schemas.ts#ChatSendBody": {
+      "text": "z.infer<typeof chatSendBody>"
+    },
+    "packages/contracts/src/chat.schemas.ts#announcementBody": {
+      "text": "ZodObject<{ text: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatAuthorSchema": {
+      "text": "ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatEventSchema": {
+      "text": "ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\"messages\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ moderation: ZodOptional<ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; type: ZodLiteral<\"update\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\"deleted\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\"slow-mode\">; }, $strict>]>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatFlushDoor": {
+      "text": "ZodObject<{  }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatHistoryQuery": {
+      "text": "ZodObject<{ limit: ZodOptional<ZodCoercedNumber<unknown>>; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatHistoryResponse": {
+      "text": "ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatMessageSchema": {
+      "text": "ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatReactBody": {
+      "text": "ZodObject<{ messageId: ZodString; on: ZodBoolean; reaction: ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }>; room: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatReactionsSchema": {
+      "text": "ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatSeedDoor": {
+      "text": "ZodObject<{ messages: ZodArray<ZodObject<{ badges: ZodOptional<ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>>; createdAt: ZodOptional<ZodNumber>; flagCode: ZodString; lang: ZodOptional<ZodString>; nick: ZodString; text: ZodString; }, $strict>>; room: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatSendBody": {
+      "text": "ZodObject<{ clientId: ZodString; replyToId: ZodOptional<ZodString>; room: ZodString; text: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatSlowDoor": {
+      "text": "ZodObject<{ room: ZodString; seconds: ZodNumber; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatSystemKindSchema": {
+      "text": "ZodEnum<{ \"country-midnight\": \"country-midnight\"; \"greetings-counter\": \"greetings-counter\"; \"rating-leader\": \"rating-leader\"; \"slow-mode\": \"slow-mode\"; \"time-pending\": \"time-pending\"; announcement: \"announcement\"; }>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatSystemSchema": {
+      "text": "ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatTrafficDoor": {
+      "text": "ZodObject<{ messageId: ZodOptional<ZodString>; messages: ZodOptional<ZodNumber>; reactions: ZodOptional<ZodNumber>; room: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/chat.ts#CHAT_DEFAULTS": {
+      "text": "{ readonly historyLimit: 200; readonly historyPerMin: 120; readonly reactionsPerMin: 30; readonly roomWindowMs: 600000; readonly roomsPer10Min: 5; readonly sendIntervalMs: 2000; readonly slowModeSeconds: 0; }"
+    },
+    "packages/contracts/src/chat.ts#CHAT_REACTION_IDS": {
+      "text": "readonly [\"clap\", \"heart\", \"glasses\", \"fireworks\", \"laugh\", \"hug\", \"party\", \"champagne\", \"sparkles\", \"pray\", \"loveeyes\", \"fire\", \"applause\", \"starstruck\", \"smile\", \"sad\", \"tree\", \"thumbs\", \"raised\", \"dancer\", \"dancing\", \"gift\", \"star\", \"earth\", \"yellowheart\"]"
+    },
+    "packages/contracts/src/chat.ts#CHAT_SEND_REASONS": {
+      "text": "readonly [\"nick-required\", \"link-forbidden\", \"too-long\", \"empty\", \"slow-mode\", \"banned\", \"room-forbidden\", \"chat-closed\"]"
+    },
+    "packages/contracts/src/chat.ts#CHAT_SYSTEM_KINDS_ALLOWED": {
+      "text": "readonly [\"country-midnight\", \"greetings-counter\", \"slow-mode\", \"rating-leader\", \"announcement\", \"time-pending\"]"
+    },
+    "packages/contracts/src/chat.ts#CHAT_SYSTEM_KINDS_REFUSED": {
+      "text": "readonly [\"poll-open\", \"toast\", \"toast-midnight\"]"
+    },
+    "packages/contracts/src/chat.ts#ChatAuthorWire": {
+      "props": {
+        "badges": {
+          "optional": false,
+          "type": {
+            "text": "('pass' | 'vip')[]"
+          }
+        },
+        "deleted": {
+          "optional": true,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
+        },
+        "flagCode": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "isMine": {
+          "optional": true,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "nick": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatEventWire": {
+      "variants": {
+        "'deleted'": {
+          "props": {
+            "id": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'deleted'"
+                ]
+              }
+            }
+          }
+        },
+        "'messages'": {
+          "props": {
+            "messages": {
+              "optional": false,
+              "type": {
+                "text": "ChatMessageWire[]"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'messages'"
+                ]
+              }
+            }
+          }
+        },
+        "'slow-mode'": {
+          "props": {
+            "seconds": {
+              "optional": false,
+              "type": {
+                "text": "number"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'slow-mode'"
+                ]
+              }
+            }
+          }
+        },
+        "'update'": {
+          "props": {
+            "id": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "patch": {
+              "optional": false,
+              "type": {
+                "props": {
+                  "moderation": {
+                    "optional": true,
+                    "type": {
+                      "union": [
+                        "'hidden'",
+                        "'ok'"
+                      ]
+                    }
+                  },
+                  "reactions": {
+                    "optional": true,
+                    "type": {
+                      "ref": "packages/contracts/src/chat.ts#ChatReactionsWire"
+                    }
+                  }
+                }
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'update'"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatHistoryWire": {
+      "props": {
+        "channel": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "messages": {
+          "optional": false,
+          "type": {
+            "text": "ChatMessageWire[]"
+          }
+        },
+        "slowModeSeconds": {
+          "optional": true,
+          "type": {
+            "text": "number"
+          }
+        },
+        "viewerAuthorId": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatMessageWire": {
+      "props": {
+        "author": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/chat.ts#ChatAuthorWire"
+          }
+        },
+        "createdAt": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "deleted": {
+          "optional": true,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "kind": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'regular'",
+              "'system'"
+            ]
+          }
+        },
+        "lang": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "moderation": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'hidden'",
+              "'ok'"
+            ]
+          }
+        },
+        "reactions": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/chat.ts#ChatReactionsWire"
+          }
+        },
+        "replyTo": {
+          "optional": true,
+          "type": {
+            "props": {
+              "excerpt": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "id": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "nick": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          }
+        },
+        "room": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "system": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/chat.ts#ChatSystemWire"
+          }
+        },
+        "text": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatReactBodyWire": {
+      "props": {
+        "messageId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "on": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "reaction": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/chat.ts#ChatReactionId"
+          }
+        },
+        "room": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatReactionId": {
+      "text": "(typeof CHAT_REACTION_IDS)[number]"
+    },
+    "packages/contracts/src/chat.ts#ChatReactionsWire": {
+      "text": "Partial<Record<ChatReactionId, { count: number; mine?: boolean }>>"
+    },
+    "packages/contracts/src/chat.ts#ChatSendBodyWire": {
+      "props": {
+        "clientId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "replyToId": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "room": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "text": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatSendReasonWire": {
+      "text": "(typeof CHAT_SEND_REASONS)[number]"
+    },
+    "packages/contracts/src/chat.ts#ChatSystemKind": {
+      "text": "(typeof CHAT_SYSTEM_KINDS_ALLOWED)[number]"
+    },
+    "packages/contracts/src/chat.ts#ChatSystemWire": {
+      "variants": {
+        "'announcement'": {
+          "props": {
+            "kind": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'announcement'"
+                ]
+              }
+            },
+            "text": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            }
+          }
+        },
+        "'country-midnight'": {
+          "props": {
+            "countries": {
+              "optional": false,
+              "type": {
+                "text": "{ iso: string; gender: 'm' | 'f' | 'n' | 'pl' | null }[]"
+              }
+            },
+            "eventIds": {
+              "optional": false,
+              "type": {
+                "text": "string[]"
+              }
+            },
+            "kind": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'country-midnight'"
+                ]
+              }
+            }
+          }
+        },
+        "'greetings-counter'": {
+          "props": {
+            "count": {
+              "optional": false,
+              "type": {
+                "text": "number"
+              }
+            },
+            "eventId": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "flagCodes": {
+              "optional": false,
+              "type": {
+                "text": "string[]"
+              }
+            },
+            "kind": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'greetings-counter'"
+                ]
+              }
+            }
+          }
+        },
+        "'rating-leader'": {
+          "props": {
+            "city": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "eventId": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "flagCode": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "kind": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'rating-leader'"
+                ]
+              }
+            },
+            "score": {
+              "optional": false,
+              "type": {
+                "text": "number"
+              }
+            }
+          }
+        },
+        "'slow-mode'": {
+          "props": {
+            "kind": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'slow-mode'"
+                ]
+              }
+            },
+            "seconds": {
+              "optional": false,
+              "type": {
+                "text": "number"
+              }
+            }
+          }
+        },
+        "'time-pending'": {
+          "props": {
+            "eventId": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "kind": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'time-pending'"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chatGuard.ts#ChatEventLike": {
+      "variants": {
+        "'deleted'": {
+          "props": {
+            "id": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'deleted'"
+                ]
+              }
+            }
+          }
+        },
+        "'messages'": {
+          "props": {
+            "messages": {
+              "optional": false,
+              "type": {
+                "text": "ChatMessageLike[]"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'messages'"
+                ]
+              }
+            }
+          }
+        },
+        "'slow-mode'": {
+          "props": {
+            "seconds": {
+              "optional": false,
+              "type": {
+                "text": "number"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'slow-mode'"
+                ]
+              }
+            }
+          }
+        },
+        "'update'": {
+          "props": {
+            "id": {
+              "optional": false,
+              "type": {
+                "text": "string"
+              }
+            },
+            "patch": {
+              "optional": false,
+              "type": {
+                "props": {
+                  "moderation": {
+                    "optional": true,
+                    "type": {
+                      "union": [
+                        "'hidden'",
+                        "'ok'"
+                      ]
+                    }
+                  },
+                  "reactions": {
+                    "optional": true,
+                    "type": {
+                      "text": "unknown"
+                    }
+                  }
+                }
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'update'"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chatGuard.ts#ChatMessageLike": {
+      "props": {
+        "author": {
+          "optional": true,
+          "type": {
+            "text": "unknown"
+          }
+        },
+        "createdAt": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "deleted": {
+          "optional": true,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "kind": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'regular'",
+              "'system'"
+            ]
+          }
+        },
+        "lang": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "moderation": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'hidden'",
+              "'ok'"
+            ]
+          }
+        },
+        "reactions": {
+          "optional": true,
+          "type": {
+            "text": "unknown"
+          }
+        },
+        "replyTo": {
+          "optional": true,
+          "type": {
+            "props": {
+              "excerpt": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "id": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "nick": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          }
+        },
+        "room": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "system": {
+          "optional": true,
+          "type": {
+            "text": "unknown"
+          }
+        },
+        "text": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chatGuard.ts#isChatEvent": {
+      "fn": "export function isChatEvent(x: unknown): x is ChatEventLike"
+    },
+    "packages/contracts/src/chatGuard.ts#isChatHistory": {
+      "fn": "export function isChatHistory(x: unknown): x is { messages: ChatMessageLike[]; viewerAuthorId?: string; channel: string; slowModeSeconds?: number }"
+    },
+    "packages/contracts/src/chatGuard.ts#isChatMessage": {
+      "fn": "export function isChatMessage(x: unknown): x is ChatMessageLike"
     },
     "packages/contracts/src/clock.schemas.ts#ClockControlBody": {
       "text": "z.infer<typeof ClockControlBodySchema>"

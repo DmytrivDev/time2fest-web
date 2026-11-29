@@ -14,7 +14,7 @@ import { apiDomains, domainSource, faultControls, MIGRATED_DOMAINS, missingDomai
 import messages from '@/messages/uk.json';
 
 /** In `MIGRATED_DOMAINS` order: `live` over http since SPEC-12 (W41). */
-const HTTP_NOW = ['live', 'auth', 'profile', 'passport', 'catalog', 'site'];
+const HTTP_NOW = ['live', 'auth', 'profile', 'chat', 'passport', 'catalog', 'site'];
 const SIM_REST = MIGRATED_DOMAINS.filter((d) => !HTTP_NOW.includes(d));
 
 describe('who serves a domain — three build kinds', () => {
@@ -27,7 +27,7 @@ describe('who serves a domain — three build kinds', () => {
     expect(apiDomains('http', true)).toEqual({ http: HTTP_NOW, sim: SIM_REST, missing: [] });
     expect(domainSource('catalog', 'http', true)).toBe('http');
     expect(domainSource('live', 'http', true)).toBe('http');
-    expect(domainSource('chat', 'http', true)).toBe('sim');
+    expect(domainSource('chat', 'http', true)).toBe('http');
     expect(domainSource('site', 'http', true)).toBe('http');
     expect(missingDomains('http', true)).toEqual([]);
     expect(faultControls('http', true)).toBeDefined();
@@ -35,7 +35,7 @@ describe('who serves a domain — three build kinds', () => {
 
   it('production + http: no sim at all — the rest is missing, fault controls absent', () => {
     expect(apiDomains('http', false)).toEqual({ http: HTTP_NOW, sim: [], missing: SIM_REST });
-    expect(domainSource('chat', 'http', false)).toBeNull();
+    expect(domainSource('chat', 'http', false)).toBe('http');
     expect(faultControls('http', false)).toBeUndefined();
   });
 

@@ -4,7 +4,7 @@
  * tokens, parsed once from the configuration's decimal strings (USD per million tokens).
  */
 
-/** Token counts as the provider port normalises them (DeepSeek: cache miss → input, hit → cacheRead). */
+/** Token counts as the provider port normalises them. */
 export interface SpendUsage {
   input: number;
   output: number;
@@ -20,8 +20,10 @@ export interface ProviderPrices {
   cacheWrite: number;
 }
 
-export type SpendProvider = 'anthropic' | 'deepseek';
-export type AiPrices = Record<SpendProvider, ProviderPrices>;
+/** A provider id (`anthropic` in production). */
+export type SpendProvider = string;
+/** Prices per provider id; `anthropic` is always present. */
+export type AiPrices = { anthropic: ProviderPrices } & Record<string, ProviderPrices>;
 
 /** What was sent: the upper estimate of a call without `usage` (AC-27). */
 export interface SpendRequest {
@@ -45,23 +47,14 @@ export function parseUsdPerMTok(value: string): number {
   return whole * MICROS_PER_USD + six + rest;
 }
 
-/** The configuration's price strings → integer prices. DeepSeek is always priced at peak (С8). */
-export function aiPricesFrom(env: {
-  anthropic: { input: string; output: string; cacheRead: string; cacheWrite: string };
-  deepseek: { cacheMiss: string; cacheHit: string; output: string };
-}): AiPrices {
+/** The configuration's price strings → integer prices. */
+export function aiPricesFrom(env: { anthropic: { input: string; output: string; cacheRead: string; cacheWrite: string } }): AiPrices {
   return {
     anthropic: {
       input: parseUsdPerMTok(env.anthropic.input),
       output: parseUsdPerMTok(env.anthropic.output),
       cacheRead: parseUsdPerMTok(env.anthropic.cacheRead),
       cacheWrite: parseUsdPerMTok(env.anthropic.cacheWrite),
-    },
-    deepseek: {
-      input: parseUsdPerMTok(env.deepseek.cacheMiss),
-      output: parseUsdPerMTok(env.deepseek.output),
-      cacheRead: parseUsdPerMTok(env.deepseek.cacheHit),
-      cacheWrite: 0,
     },
   };
 }
@@ -75,6 +68,7 @@ const count = (n: number) => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
  */
 export function costMicros(provider: SpendProvider, usage: SpendUsage | undefined, request: SpendRequest, prices: AiPrices): number {
   const p = prices[provider];
+  if (p === undefined) throw new Error(`price: no prices for provider ${provider}`);
   const u: SpendUsage = usage ?? { input: count(request.chars), output: count(request.maxTokens), cacheRead: 0, cacheWrite: 0 };
   const scaled = count(u.input) * p.input + count(u.output) * p.output + count(u.cacheRead) * p.cacheRead + count(u.cacheWrite) * p.cacheWrite;
   return Math.ceil(scaled / PER_MILLION);

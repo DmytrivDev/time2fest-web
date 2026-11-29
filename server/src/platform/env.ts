@@ -280,7 +280,7 @@ export function loadEnv(
   }
 
   // SPEC-09 AC-48: in `test` an AI provider base address is loopback only; elsewhere `https:` only.
-  for (const name of ['T2F_AI_ANTHROPIC_URL', 'T2F_AI_DEEPSEEK_URL']) {
+  for (const name of ['T2F_AI_ANTHROPIC_URL']) {
     if (!aiUrlAllowed(env[name], cls) && !failing.includes(name)) failing.push(name);
   }
 

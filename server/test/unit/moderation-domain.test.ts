@@ -9,7 +9,6 @@ import type { AlarmInput } from '../../src/ports';
 /** The configuration's defaults (`server/src/registries/env.ts`). */
 const PRICES = aiPricesFrom({
   anthropic: { input: '0.10', output: '0.50', cacheRead: '0.01', cacheWrite: '0.125' },
-  deepseek: { cacheMiss: '0.30', cacheHit: '0.006', output: '1.20' },
 });
 const silent = { info: () => {}, warn: () => {}, error: () => {} };
 
@@ -45,9 +44,8 @@ describe('AC-26, AC-27 cost', () => {
     expect(costMicros('anthropic', usage, { chars: 0, maxTokens: 0 }, PRICES)).toBe(10_000 + 125_000);
   });
 
-  it('DeepSeek miss/hit/completion at peak prices', () => {
-    const usage = { input: 1_000_000, output: 1_000_000, cacheRead: 1_000_000, cacheWrite: 0 };
-    expect(costMicros('deepseek', usage, { chars: 0, maxTokens: 0 }, PRICES)).toBe(300_000 + 1_200_000 + 6_000);
+  it('a provider without prices is an error, never a free call', () => {
+    expect(() => costMicros('other', undefined, { chars: 1, maxTokens: 1 }, PRICES)).toThrow(/no prices/);
   });
 
   it('no usage → upper estimate: chars as input, max_tokens as output (AC-27)', () => {
