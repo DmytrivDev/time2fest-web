@@ -89,7 +89,7 @@ export interface ChatMessageLike {
   room: string;
   kind: 'regular' | 'system';
   createdAt: number;
-  moderation: 'ok' | 'hidden';
+  moderation: 'ok' | 'hidden' | 'held';
   author?: unknown;
   text?: string;
   replyTo?: { id: string; nick: string; excerpt: string };
@@ -103,7 +103,7 @@ export function isChatMessage(x: unknown): x is ChatMessageLike {
   if (!isRec(x) || !onlyKeys(x, MESSAGE_KEYS)) return false;
   if (!isStr(x.id, 1, 64) || !isStr(x.room, 1, 64) || !isMs(x.createdAt)) return false;
   if (x.kind !== 'regular' && x.kind !== 'system') return false;
-  if (x.moderation !== 'ok' && x.moderation !== 'hidden') return false;
+  if (x.moderation !== 'ok' && x.moderation !== 'hidden' && x.moderation !== 'held') return false;
   if (x.author !== undefined && !isAuthor(x.author)) return false;
   if (x.text !== undefined && typeof x.text !== 'string') return false;
   if (x.replyTo !== undefined) {
@@ -132,7 +132,7 @@ export function isChatHistory(x: unknown): x is { messages: ChatMessageLike[]; v
 
 export type ChatEventLike =
   | { type: 'messages'; messages: ChatMessageLike[] }
-  | { type: 'update'; id: string; patch: { reactions?: unknown; moderation?: 'ok' | 'hidden' } }
+  | { type: 'update'; room?: string; id: string; patch: { reactions?: unknown; moderation?: 'ok' | 'hidden' | 'held'; createdAt?: number } }
   | { type: 'deleted'; id: string }
   | { type: 'slow-mode'; seconds: number };
 
@@ -142,12 +142,14 @@ export function isChatEvent(x: unknown): x is ChatEventLike {
     case 'messages':
       return onlyKeys(x, ['type', 'messages']) && Array.isArray(x.messages) && x.messages.length <= 500 && x.messages.every(isChatMessage);
     case 'update': {
-      if (!onlyKeys(x, ['type', 'id', 'patch']) || !isStr(x.id, 1, 64) || !isRec(x.patch)) return false;
+      if (!onlyKeys(x, ['type', 'room', 'id', 'patch']) || !isStr(x.id, 1, 64) || !isRec(x.patch)) return false;
+      if (x.room !== undefined && !isStr(x.room, 1, 64)) return false;
       const p = x.patch;
       return (
-        onlyKeys(p, ['reactions', 'moderation']) &&
+        onlyKeys(p, ['reactions', 'moderation', 'createdAt']) &&
         (p.reactions === undefined || isReactions(p.reactions)) &&
-        (p.moderation === undefined || p.moderation === 'ok' || p.moderation === 'hidden')
+        (p.createdAt === undefined || isMs(p.createdAt)) &&
+        (p.moderation === undefined || p.moderation === 'ok' || p.moderation === 'hidden' || p.moderation === 'held')
       );
     }
     case 'deleted':

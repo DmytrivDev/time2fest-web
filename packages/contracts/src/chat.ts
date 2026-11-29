@@ -102,7 +102,8 @@ export interface ChatMessageWire {
   replyTo?: { id: string; nick: string; excerpt: string };
   reactions?: ChatReactionsWire;
   system?: ChatSystemWire;
-  moderation: 'ok' | 'hidden';
+  /** `held` (SPEC-16): the author's own message awaiting review; only its author ever receives it. */
+  moderation: 'ok' | 'hidden' | 'held';
   deleted?: boolean;
   /** BCP 47 tag of the original language or `und`. */
   lang?: string;
@@ -137,6 +138,52 @@ export interface ChatHistoryWire {
 
 export type ChatEventWire =
   | { type: 'messages'; messages: ChatMessageWire[] }
-  | { type: 'update'; id: string; patch: { reactions?: ChatReactionsWire; moderation?: 'ok' | 'hidden' } }
+  | {
+      type: 'update';
+      /** Present on the personal-channel event (SPEC-16 AC-14). */
+      room?: string;
+      id: string;
+      patch: { reactions?: ChatReactionsWire; moderation?: 'ok' | 'hidden' | 'held'; createdAt?: number };
+    }
   | { type: 'deleted'; id: string }
   | { type: 'slow-mode'; seconds: number };
+
+/** Languages of the chat translation (SPEC-16 AC-36); the target of `POST /api/chat/translate`. */
+export const CHAT_TRANSLATE_LANGS = ['uk', 'en', 'es', 'fr'] as const;
+export type ChatTranslateLang = (typeof CHAT_TRANSLATE_LANGS)[number];
+
+/** `POST /api/chat/reports` body (SPEC-16 AC-26): a report is about a message. */
+export interface ChatReportBodyWire {
+  room: string;
+  messageId: string;
+}
+
+/** `POST /api/chat/translate` body (SPEC-16 AC-34): the server takes the text by `messageId`; other keys are stripped. */
+export interface ChatTranslateBodyWire {
+  messageId: string;
+  to: ChatTranslateLang;
+}
+
+/** `POST /api/chat/translate` value. */
+export interface ChatTranslateResponseWire {
+  text: string;
+  from: string;
+}
+
+/** Owner actions over a moderation queue item (`/cms-api/chat/queue`, SPEC-16). */
+export const CHAT_QUEUE_ACTIONS = ['restore', 'hide', 'dismiss'] as const;
+export type ChatQueueAction = (typeof CHAT_QUEUE_ACTIONS)[number];
+
+/** Chat moderation settings defaults (SPEC-16 AC-25); the server, the owner endpoint and the sim use the same numbers. */
+export const CHAT_MODERATION_DEFAULTS = {
+  newAuthorMessages: 3,
+  holdNewAuthorsRooms: ['world'] as readonly string[],
+  reviewHoldMinutes: 10,
+  fallbackSlowSeconds: 10,
+  spikePerMinute: 600,
+  spikeSlowSeconds: 5,
+  reportLimit: 10,
+  reportWindowMinutes: 10,
+  nightReportHide: 3,
+  unattendedWorldSlowSeconds: 15,
+} as const;

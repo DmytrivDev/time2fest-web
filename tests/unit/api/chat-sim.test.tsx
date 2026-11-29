@@ -81,7 +81,9 @@ describe('sim-адаптер чату', () => {
     expect(a!.reactions?.heart).toEqual({ count: 1, mine: true });
     expect(b!.deleted).toBe(true);
     expect(svc.takenNickHints().length).toBeGreaterThan(0);
-    expect(await svc.translate('m1', 'Happy New Year, everyone!', 'en', 'uk')).toEqual({ ok: true, value: 'З Новим роком усіх!' });
+    useChatFeed.getState().append([{ ...msg('m3', T0 + 2), text: 'Happy New Year, everyone!' }]);
+    expect(await svc.translate('m3', 'uk')).toEqual({ ok: true, value: 'З Новим роком усіх!' });
+    expect((await svc.translate('nope', 'uk')).ok).toBe(false);
   });
 });
 

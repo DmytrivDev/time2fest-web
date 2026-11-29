@@ -350,9 +350,9 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       const d = getDelegate();
       return d ? d.report(room, messageId) : fail('unavailable', { message: 'report is not wired (SPEC-16)' });
     },
-    async translate(messageId, text, from, to) {
+    async translate(messageId, to) {
       const d = getDelegate();
-      return d ? d.translate(messageId, text, from, to) : fail('unavailable', { message: 'translate is not wired (SPEC-16)' });
+      return d ? d.translate(messageId, to) : fail('unavailable', { message: 'translate is not wired (SPEC-16)' });
     },
     checkNick: (nick) => call(CHAT_URLS.nickCheck, 'POST', { nick }, () => undefined),
     takenNickHints: () => [],

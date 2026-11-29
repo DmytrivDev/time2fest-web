@@ -35,8 +35,8 @@ export type ChatEvent =
   | { type: 'messages'; messages: readonly ChatMessage[] }
   /** Уся стрічка кімнати (після відновлення з’єднання без історії; `sim` шле лише її). */
   | { type: 'snapshot'; messages: readonly ChatMessage[] }
-  /** Реакції чи модерація змінились. */
-  | { type: 'update'; id: string; patch: Pick<Partial<ChatMessage>, 'reactions' | 'moderation'> }
+  /** Реакції чи модерація змінились; `createdAt` — час випуску утриманого (SPEC-16, AC-14); `room` — у події особистого каналу. */
+  | { type: 'update'; room?: RoomId; id: string; patch: Pick<Partial<ChatMessage>, 'reactions' | 'moderation' | 'createdAt'> }
   /** Автор видалив своє повідомлення. */
   | { type: 'deleted'; id: string }
   /** Повільний режим кімнати (0 — вимкнено). */
@@ -76,8 +76,8 @@ export interface ChatService {
   remove(room: RoomId, messageId: string): Promise<ApiResult<void>>;
   /** Скарга на повідомлення чи автора. `POST /api/chat/reports` `{ room, id }`. */
   report(room: RoomId, messageId: string): Promise<ApiResult<void>>;
-  /** Переклад повідомлення (пас). `POST /api/chat/translate` — кеш на сервері за `messageId + to`. */
-  translate(messageId: string, text: string, from: string, to: string): Promise<ApiResult<string>>;
+  /** Переклад повідомлення (пас). `POST /api/chat/translate {messageId, to}` — текст бере сервер за `messageId`; кеш на сервері. */
+  translate(messageId: string, to: string): Promise<ApiResult<string>>;
   /** Перевірити нік до збереження (унікальність). `POST /api/chat/nick-check`. */
   checkNick(nick: string): Promise<ApiResult<void>>;
   /** Ніки, відомі як зайняті, для підказки під полем без запиту (у `http` — порожньо; остаточно — `checkNick`). */

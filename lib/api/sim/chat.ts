@@ -166,7 +166,9 @@ export function createSimChat(): ChatService {
       // Модерації в імітації немає: скаргу «прийнято» (інтерфейс показує підтвердження сам).
       return ok(undefined);
     },
-    async translate(_id, text) {
+    async translate(id) {
+      const text = findMessage(id)?.text;
+      if (!text) return fail('not_found');
       return ok(cannedTranslation(text) ?? `[переклад] ${text}`);
     },
     async checkNick(nick) {

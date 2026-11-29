@@ -130,7 +130,7 @@ export const chatActions = {
   react: (room: RoomId, id: string, reaction: ReactionId, on: boolean) => getService('chat').react(room, id, reaction, on),
   remove: (room: RoomId, id: string) => getService('chat').remove(room, id),
   report: (room: RoomId, id: string) => getService('chat').report(room, id),
-  translate: (id: string, text: string, from: string, to: string) => getService('chat').translate(id, text, from, to),
+  translate: (id: string, to: string) => getService('chat').translate(id, to),
   /** Повільний режим кімнати на мить `at`, с (синхронно — для перевірки поля перед відправленням). */
   slowSeconds: (room: RoomId, at: Ms) => getService('chat').slowModeSeconds(room, at),
   /** Стан з’єднання кімнати (синхронно). */

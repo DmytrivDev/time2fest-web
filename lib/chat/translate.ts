@@ -52,11 +52,11 @@ const cache = new Map<string, string>();
  * Переклад тексту через сервіс чату (шов E5a; у `sim` — готові переклади сценарію, решта з позначкою «[переклад]»).
  * Кеш на клієнті — на ключ «id повідомлення + мова». Сервіс не відповів — `undefined` (показуємо оригінал).
  */
-export async function translate(text: string, from: string, to: string, key?: string): Promise<string | undefined> {
-  const k = `${key ?? text}|${to}`;
+export async function translate(messageId: string, to: string): Promise<string | undefined> {
+  const k = `${messageId}|${to}`;
   const hit = cache.get(k);
   if (hit !== undefined) return hit;
-  const res = await getService('chat').translate(key ?? text, text, from, to);
+  const res = await getService('chat').translate(messageId, to);
   if (!res.ok) return undefined;
   cache.set(k, res.value);
   return res.value;
@@ -118,7 +118,7 @@ export function useTranslateMessage(message: Pick<ChatMessage, 'id' | 'text' | '
   useEffect(() => {
     if (!showing || !lang || text !== undefined || !message.text || failed) return;
     let live = true;
-    void translate(message.text, lang, SITE_LANG, message.id).then((out) => {
+    void translate(message.id, SITE_LANG).then((out) => {
       if (!live) return;
       if (out === undefined) setFailed(true);
       else setText(out);

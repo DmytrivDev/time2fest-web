@@ -233,7 +233,7 @@ describe('http chat', () => {
       authorPath: vi.fn(() => ({ points: [], hidden: true })),
     };
     const svc = createHttpChat({ fetch: fakeFetch(() => ({ body: {} })), delegate: () => d });
-    expect(await svc.translate('m', 'x', 'uk', 'en')).toEqual({ ok: true, value: 'T' });
+    expect(await svc.translate('m', 'en')).toEqual({ ok: true, value: 'T' });
     expect((await svc.report('world', 'm')).ok).toBe(true);
     expect(svc.authorPath({ id: 'a', nick: 'n', flagCode: 'UA', badges: [] }, 0)).toEqual({ points: [], hidden: true });
   });

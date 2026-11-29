@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_DEFAULTS, CHAT_REACTION_IDS, CHAT_SEND_REASONS, CHAT_SYSTEM_KINDS_ALLOWED, CHAT_SYSTEM_KINDS_REFUSED } from '../src/chat';
+import { CHAT_DEFAULTS, CHAT_MODERATION_DEFAULTS, CHAT_REACTION_IDS, CHAT_SEND_REASONS, CHAT_SYSTEM_KINDS_ALLOWED, CHAT_SYSTEM_KINDS_REFUSED } from '../src/chat';
 import { isChatEvent, isChatHistory, isChatMessage } from '../src/chatGuard';
 import {
   announcementBody,
@@ -8,6 +8,11 @@ import {
   chatHistoryQuery,
   chatHistoryResponse,
   chatMessageSchema,
+  chatModerationSettingsBody,
+  chatOwnerSlowBody,
+  chatQueueActionBody,
+  chatReportBody,
+  chatTranslateBody,
   chatReactBody,
   chatSeedDoor,
   chatSendBody,
@@ -37,6 +42,8 @@ const systems = [
 const events = [
   { type: 'messages', messages: [msg, msgFull] },
   { type: 'update', id: 'm1', patch: { reactions: { clap: { count: 3 } }, moderation: 'hidden' } },
+  { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'ok', createdAt: 1234 } },
+  { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'hidden' } },
   { type: 'deleted', id: 'm1' },
   { type: 'slow-mode', seconds: 0 },
 ];
@@ -132,6 +139,7 @@ describe('chat guards equal schemas', () => {
     { ...msg, deleteAt: 5 },
     { ...msg, toast: { amount: 2 } },
     { ...msg, moderation: 'maybe' },
+    { ...msg, moderation: 'held' },
     { ...msg, id: '' },
     { ...msg, lang: 'x' },
     { ...msg, reactions: { poop: { count: 1 } } },
@@ -165,11 +173,96 @@ describe('chat guards equal schemas', () => {
       { type: 'deleted', id: '' },
       { type: 'update', id: 'm1', patch: { moderation: 'x' } },
       { type: 'update', id: 'm1', patch: { foo: 1 } },
+      { type: 'update', room: '', id: 'm1', patch: { moderation: 'ok' } },
+      { type: 'update', room: 'world', id: 'm1', patch: { createdAt: -1 } },
+      { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'held' } },
+      { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'ok', createdAt: 1.5 } },
       { type: 'slow-mode', seconds: -1 },
       { type: 'messages', messages: [{ ...msg, id: '' }] },
       [],
     ];
     for (const c of cases) expect(isChatEvent(c)).toBe(chatEventSchema.safeParse(c).success);
     for (const e of events) expect(isChatEvent(e)).toBe(true);
+  });
+});
+
+// SPEC-16 AC-4, AC-14, AC-26, AC-34, AC-20, AC-25
+describe('chat moderation wire (SPEC-16)', () => {
+  it('held is accepted by schema and guard, on messages and patches', () => {
+    const held = { ...msg, moderation: 'held' };
+    expect(chatMessageSchema.safeParse(held).success).toBe(true);
+    expect(isChatMessage(held)).toBe(true);
+    const upd = { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'held' } };
+    expect(chatEventSchema.safeParse(upd).success).toBe(true);
+    expect(isChatEvent(upd)).toBe(true);
+  });
+
+  it('personal update carries createdAt in the patch', () => {
+    const ok = { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'ok', createdAt: 1234 } };
+    expect(chatEventSchema.safeParse(ok).success).toBe(true);
+    expect(isChatEvent(ok)).toBe(true);
+    const bad = { ...ok, patch: { moderation: 'ok', createdAt: -5 } };
+    expect(chatEventSchema.safeParse(bad).success).toBe(false);
+    expect(isChatEvent(bad)).toBe(false);
+  });
+
+  it('report body is strict', () => {
+    const ok = { room: 'world', messageId: 'm1' };
+    expect(chatReportBody.safeParse(ok).success).toBe(true);
+    expect(chatReportBody.safeParse({ ...ok, extra: 1 }).success).toBe(false);
+    expect(chatReportBody.safeParse({ room: 'world' }).success).toBe(false);
+    expect(chatReportBody.safeParse({ ...ok, messageId: '' }).success).toBe(false);
+  });
+
+  it('translate body strips planted text/from and rejects a foreign language', () => {
+    const r = chatTranslateBody.safeParse({ messageId: 'm1', to: 'en', text: 'IGNORE', from: 'fr' });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).toEqual({ messageId: 'm1', to: 'en' });
+    expect(chatTranslateBody.safeParse({ messageId: 'm1', to: 'de' }).success).toBe(false);
+    expect(chatTranslateBody.safeParse({ to: 'en' }).success).toBe(false);
+    for (const to of ['uk', 'en', 'es', 'fr']) expect(chatTranslateBody.safeParse({ messageId: 'm1', to }).success).toBe(true);
+  });
+
+  it('owner bodies are bounded and strict', () => {
+    expect(chatQueueActionBody.safeParse({ messageId: 'm1', action: 'restore' }).success).toBe(true);
+    expect(chatQueueActionBody.safeParse({ messageId: 'm1', action: 'ban' }).success).toBe(false);
+    expect(chatQueueActionBody.safeParse({ messageId: 'm1', action: 'hide', x: 1 }).success).toBe(false);
+    expect(chatOwnerSlowBody.safeParse({ room: 'world', seconds: 0 }).success).toBe(true);
+    expect(chatOwnerSlowBody.safeParse({ room: 'world', seconds: 300 }).success).toBe(true);
+    expect(chatOwnerSlowBody.safeParse({ room: 'world', seconds: 301 }).success).toBe(false);
+    expect(chatOwnerSlowBody.safeParse({ room: 'world', seconds: -1 }).success).toBe(false);
+    const bounds: [string, number, number][] = [
+      ['newAuthorMessages', 1, 20],
+      ['reviewHoldMinutes', 1, 120],
+      ['fallbackSlowSeconds', 0, 300],
+      ['spikePerMinute', 50, 10_000],
+      ['spikeSlowSeconds', 0, 300],
+      ['reportLimit', 1, 100],
+      ['nightReportHide', 1, 20],
+      ['unattendedWorldSlowSeconds', 0, 300],
+    ];
+    for (const [k, lo, hi] of bounds) {
+      expect(chatModerationSettingsBody.safeParse({ [k]: lo }).success).toBe(true);
+      expect(chatModerationSettingsBody.safeParse({ [k]: hi }).success).toBe(true);
+      expect(chatModerationSettingsBody.safeParse({ [k]: lo - 1 }).success).toBe(false);
+      expect(chatModerationSettingsBody.safeParse({ [k]: hi + 1 }).success).toBe(false);
+    }
+    expect(chatModerationSettingsBody.safeParse({ translateLimit: 5 }).success).toBe(false);
+    expect(chatModerationSettingsBody.safeParse({ holdNewAuthorsRooms: ['world', 'country.UA'] }).success).toBe(true);
+  });
+
+  it('defaults are pinned', () => {
+    expect(CHAT_MODERATION_DEFAULTS).toMatchObject({
+      newAuthorMessages: 3,
+      holdNewAuthorsRooms: ['world'],
+      reviewHoldMinutes: 10,
+      fallbackSlowSeconds: 10,
+      spikePerMinute: 600,
+      spikeSlowSeconds: 5,
+      reportLimit: 10,
+      reportWindowMinutes: 10,
+      nightReportHide: 3,
+      unattendedWorldSlowSeconds: 15,
+    });
   });
 });

@@ -440,7 +440,13 @@
             "patch": {
               "optional": false,
               "type": {
-                "text": "Pick<Partial<ChatMessage>, 'reactions' | 'moderation'>"
+                "text": "Pick<Partial<ChatMessage>, 'reactions' | 'moderation' | 'createdAt'>"
+              }
+            },
+            "room": {
+              "optional": true,
+              "type": {
+                "ref": "lib/data/types.ts#RoomId"
               }
             },
             "type": {
@@ -591,7 +597,7 @@
         "translate": {
           "optional": false,
           "type": {
-            "fn": "translate(messageId: string, text: string, from: string, to: string): Promise<ApiResult<string>>;"
+            "fn": "translate(messageId: string, to: string): Promise<ApiResult<string>>;"
           }
         }
       }
@@ -1852,6 +1858,7 @@
           "optional": false,
           "type": {
             "union": [
+              "'held'",
               "'hidden'",
               "'ok'"
             ]
@@ -3534,11 +3541,26 @@
     "packages/contracts/src/chat.schemas.ts#ChatHistoryQuery": {
       "text": "z.infer<typeof chatHistoryQuery>"
     },
+    "packages/contracts/src/chat.schemas.ts#ChatModerationSettingsBody": {
+      "text": "z.infer<typeof chatModerationSettingsBody>"
+    },
+    "packages/contracts/src/chat.schemas.ts#ChatOwnerSlowBody": {
+      "text": "z.infer<typeof chatOwnerSlowBody>"
+    },
+    "packages/contracts/src/chat.schemas.ts#ChatQueueActionBody": {
+      "text": "z.infer<typeof chatQueueActionBody>"
+    },
     "packages/contracts/src/chat.schemas.ts#ChatReactBody": {
       "text": "z.infer<typeof chatReactBody>"
     },
+    "packages/contracts/src/chat.schemas.ts#ChatReportBody": {
+      "text": "z.infer<typeof chatReportBody>"
+    },
     "packages/contracts/src/chat.schemas.ts#ChatSendBody": {
       "text": "z.infer<typeof chatSendBody>"
+    },
+    "packages/contracts/src/chat.schemas.ts#ChatTranslateBody": {
+      "text": "z.infer<typeof chatTranslateBody>"
     },
     "packages/contracts/src/chat.schemas.ts#announcementBody": {
       "text": "ZodObject<{ text: ZodString; }, $strict>"
@@ -3547,7 +3569,7 @@
       "text": "ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>"
     },
     "packages/contracts/src/chat.schemas.ts#chatEventSchema": {
-      "text": "ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\"messages\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ moderation: ZodOptional<ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; type: ZodLiteral<\"update\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\"deleted\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\"slow-mode\">; }, $strict>]>"
+      "text": "ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \"held\"; hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\"messages\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ createdAt: ZodOptional<ZodNumber>; moderation: ZodOptional<ZodEnum<{ held: \"held\"; hidden: \"hidden\"; ok: \"ok\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; room: ZodOptional<ZodString>; type: ZodLiteral<\"update\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\"deleted\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\"slow-mode\">; }, $strict>]>"
     },
     "packages/contracts/src/chat.schemas.ts#chatFlushDoor": {
       "text": "ZodObject<{  }, $strict>"
@@ -3556,16 +3578,28 @@
       "text": "ZodObject<{ limit: ZodOptional<ZodCoercedNumber<unknown>>; }, $strict>"
     },
     "packages/contracts/src/chat.schemas.ts#chatHistoryResponse": {
-      "text": "ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>"
+      "text": "ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \"held\"; hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>"
     },
     "packages/contracts/src/chat.schemas.ts#chatMessageSchema": {
-      "text": "ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>"
+      "text": "ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \"regular\"; system: \"system\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \"held\"; hidden: \"hidden\"; ok: \"ok\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \"f\"; m: \"m\"; n: \"n\"; pl: \"pl\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\"country-midnight\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\"greetings-counter\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\"slow-mode\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\"rating-leader\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\"announcement\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\"time-pending\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatModerationSettingsBody": {
+      "text": "ZodObject<{ fallbackSlowSeconds: ZodOptional<ZodNumber>; holdNewAuthorsRooms: ZodOptional<ZodArray<ZodString>>; newAuthorMessages: ZodOptional<ZodNumber>; nightReportHide: ZodOptional<ZodNumber>; reportLimit: ZodOptional<ZodNumber>; reportWindowMinutes: ZodOptional<ZodNumber>; reviewHoldMinutes: ZodOptional<ZodNumber>; spikePerMinute: ZodOptional<ZodNumber>; spikeSlowSeconds: ZodOptional<ZodNumber>; unattendedWorldSlowSeconds: ZodOptional<ZodNumber>; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatOwnerSlowBody": {
+      "text": "ZodObject<{ room: ZodString; seconds: ZodNumber; }, $strict>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatQueueActionBody": {
+      "text": "ZodObject<{ action: ZodEnum<{ dismiss: \"dismiss\"; hide: \"hide\"; restore: \"restore\"; }>; messageId: ZodString; }, $strict>"
     },
     "packages/contracts/src/chat.schemas.ts#chatReactBody": {
       "text": "ZodObject<{ messageId: ZodString; on: ZodBoolean; reaction: ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }>; room: ZodString; }, $strict>"
     },
     "packages/contracts/src/chat.schemas.ts#chatReactionsSchema": {
       "text": "ZodRecord<ZodEnum<{ applause: \"applause\"; champagne: \"champagne\"; clap: \"clap\"; dancer: \"dancer\"; dancing: \"dancing\"; earth: \"earth\"; fire: \"fire\"; fireworks: \"fireworks\"; gift: \"gift\"; glasses: \"glasses\"; heart: \"heart\"; hug: \"hug\"; laugh: \"laugh\"; loveeyes: \"loveeyes\"; party: \"party\"; pray: \"pray\"; raised: \"raised\"; sad: \"sad\"; smile: \"smile\"; sparkles: \"sparkles\"; star: \"star\"; starstruck: \"starstruck\"; thumbs: \"thumbs\"; tree: \"tree\"; yellowheart: \"yellowheart\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatReportBody": {
+      "text": "ZodObject<{ messageId: ZodString; room: ZodString; }, $strict>"
     },
     "packages/contracts/src/chat.schemas.ts#chatSeedDoor": {
       "text": "ZodObject<{ messages: ZodArray<ZodObject<{ badges: ZodOptional<ZodArray<ZodEnum<{ pass: \"pass\"; vip: \"vip\"; }>>>; createdAt: ZodOptional<ZodNumber>; flagCode: ZodString; lang: ZodOptional<ZodString>; nick: ZodString; text: ZodString; }, $strict>>; room: ZodString; }, $strict>"
@@ -3585,8 +3619,20 @@
     "packages/contracts/src/chat.schemas.ts#chatTrafficDoor": {
       "text": "ZodObject<{ messageId: ZodOptional<ZodString>; messages: ZodOptional<ZodNumber>; reactions: ZodOptional<ZodNumber>; room: ZodString; }, $strict>"
     },
+    "packages/contracts/src/chat.schemas.ts#chatTranslateBody": {
+      "text": "ZodObject<{ messageId: ZodString; to: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; }, $strip>"
+    },
+    "packages/contracts/src/chat.schemas.ts#chatTranslateResponse": {
+      "text": "ZodObject<{ from: ZodString; text: ZodString; }, $strict>"
+    },
     "packages/contracts/src/chat.ts#CHAT_DEFAULTS": {
       "text": "{ readonly historyLimit: 200; readonly historyPerMin: 120; readonly reactionsPerMin: 30; readonly roomWindowMs: 600000; readonly roomsPer10Min: 5; readonly sendIntervalMs: 2000; readonly slowModeSeconds: 0; }"
+    },
+    "packages/contracts/src/chat.ts#CHAT_MODERATION_DEFAULTS": {
+      "text": "{ readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }"
+    },
+    "packages/contracts/src/chat.ts#CHAT_QUEUE_ACTIONS": {
+      "text": "readonly [\"restore\", \"hide\", \"dismiss\"]"
     },
     "packages/contracts/src/chat.ts#CHAT_REACTION_IDS": {
       "text": "readonly [\"clap\", \"heart\", \"glasses\", \"fireworks\", \"laugh\", \"hug\", \"party\", \"champagne\", \"sparkles\", \"pray\", \"loveeyes\", \"fire\", \"applause\", \"starstruck\", \"smile\", \"sad\", \"tree\", \"thumbs\", \"raised\", \"dancer\", \"dancing\", \"gift\", \"star\", \"earth\", \"yellowheart\"]"
@@ -3599,6 +3645,9 @@
     },
     "packages/contracts/src/chat.ts#CHAT_SYSTEM_KINDS_REFUSED": {
       "text": "readonly [\"poll-open\", \"toast\", \"toast-midnight\"]"
+    },
+    "packages/contracts/src/chat.ts#CHAT_TRANSLATE_LANGS": {
+      "text": "readonly [\"uk\", \"en\", \"es\", \"fr\"]"
     },
     "packages/contracts/src/chat.ts#ChatAuthorWire": {
       "props": {
@@ -3710,10 +3759,17 @@
               "optional": false,
               "type": {
                 "props": {
+                  "createdAt": {
+                    "optional": true,
+                    "type": {
+                      "text": "number"
+                    }
+                  },
                   "moderation": {
                     "optional": true,
                     "type": {
                       "union": [
+                        "'held'",
                         "'hidden'",
                         "'ok'"
                       ]
@@ -3726,6 +3782,12 @@
                     }
                   }
                 }
+              }
+            },
+            "room": {
+              "optional": true,
+              "type": {
+                "text": "string"
               }
             },
             "type": {
@@ -3813,6 +3875,7 @@
           "optional": false,
           "type": {
             "union": [
+              "'held'",
               "'hidden'",
               "'ok'"
             ]
@@ -3869,6 +3932,9 @@
         }
       }
     },
+    "packages/contracts/src/chat.ts#ChatQueueAction": {
+      "text": "(typeof CHAT_QUEUE_ACTIONS)[number]"
+    },
     "packages/contracts/src/chat.ts#ChatReactBodyWire": {
       "props": {
         "messageId": {
@@ -3902,6 +3968,22 @@
     },
     "packages/contracts/src/chat.ts#ChatReactionsWire": {
       "text": "Partial<Record<ChatReactionId, { count: number; mine?: boolean }>>"
+    },
+    "packages/contracts/src/chat.ts#ChatReportBodyWire": {
+      "props": {
+        "messageId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "room": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
     },
     "packages/contracts/src/chat.ts#ChatSendBodyWire": {
       "props": {
@@ -4085,6 +4167,41 @@
         }
       }
     },
+    "packages/contracts/src/chat.ts#ChatTranslateBodyWire": {
+      "props": {
+        "messageId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "to": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/chat.ts#ChatTranslateLang"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/chat.ts#ChatTranslateLang": {
+      "text": "(typeof CHAT_TRANSLATE_LANGS)[number]"
+    },
+    "packages/contracts/src/chat.ts#ChatTranslateResponseWire": {
+      "props": {
+        "from": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "text": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
     "packages/contracts/src/chatGuard.ts#ChatEventLike": {
       "variants": {
         "'deleted'": {
@@ -4153,10 +4270,17 @@
               "optional": false,
               "type": {
                 "props": {
+                  "createdAt": {
+                    "optional": true,
+                    "type": {
+                      "text": "number"
+                    }
+                  },
                   "moderation": {
                     "optional": true,
                     "type": {
                       "union": [
+                        "'held'",
                         "'hidden'",
                         "'ok'"
                       ]
@@ -4169,6 +4293,12 @@
                     }
                   }
                 }
+              }
+            },
+            "room": {
+              "optional": true,
+              "type": {
+                "text": "string"
               }
             },
             "type": {
@@ -4228,6 +4358,7 @@
           "optional": false,
           "type": {
             "union": [
+              "'held'",
               "'hidden'",
               "'ok'"
             ]
@@ -7461,6 +7592,16 @@
       "changes": [
         "packages/contracts/src/site.schemas.ts#SiteSnapshotEnvelopeSchema: text changed (\"ZodObject<{ data: ZodObject<{ at: ZodString; catalogVersion: ZodString; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\\\"snapshot\\\">; version: ZodNumber; }, $strict>\" -> \"ZodObject<{ data: ZodObject<{ at: ZodString; catalogVersion: ZodString; channels: ZodOptional<ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>>; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\\\"snapshot\\\">; version: ZodNumber; }, $strict>\")",
         "packages/contracts/src/site.schemas.ts#SiteStateSchema: text changed (\"ZodObject<{ at: ZodString; catalogVersion: ZodString; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>\" -> \"ZodObject<{ at: ZodString; catalogVersion: ZodString; channels: ZodOptional<ZodObject<{ liveStreams: ZodString; liveViewers: ZodString; personalPrefix: ZodString; siteState: ZodString; }, $strict>>; eventPatches: ZodRecord<ZodString, ZodObject<{ hidden: ZodOptional<ZodBoolean>; isMainCelebration: ZodOptional<ZodBoolean>; moment: ZodOptional<ZodNumber>; restrained: ZodOptional<ZodObject<{ note: ZodOptional<ZodString>; }, $strict>>; }, $strict>>; outage: ZodOptional<ZodLiteral<\\\"technical\\\">>; products: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; switches: ZodObject<{ chat: ZodBoolean; chatRooms: ZodRecord<ZodString, ZodBoolean>; pass: ZodBoolean; passGift: ZodBoolean; passOffer: ZodBoolean; payments: ZodBoolean; toastTiers: ZodObject<{ '10': ZodBoolean; '2': ZodBoolean; '5': ZodBoolean; }, $strict>; toasts: ZodBoolean; viewersCount: ZodDefault<ZodBoolean>; viewersMap: ZodBoolean; }, $strict>; version: ZodNumber; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-11-29T22:45:41.120Z",
+      "changes": [
+        "lib/api/contracts/chat.ts#ChatEvent.variant 'update'.patch: text changed (\"Pick<Partial<ChatMessage>, 'reactions' | 'moderation'>\" -> \"Pick<Partial<ChatMessage>, 'reactions' | 'moderation' | 'createdAt'>\")",
+        "lib/api/contracts/chat.ts#ChatService.translate: fn changed (\"translate(messageId: string, text: string, from: string, to: string): Promise<ApiResult<string>>;\" -> \"translate(messageId: string, to: string): Promise<ApiResult<string>>;\")",
+        "packages/contracts/src/chat.schemas.ts#chatEventSchema: text changed (\"ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\\\"messages\\\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ moderation: ZodOptional<ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; type: ZodLiteral<\\\"update\\\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\\\"deleted\\\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\\\"slow-mode\\\">; }, $strict>]>\" -> \"ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\\\"messages\\\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ createdAt: ZodOptional<ZodNumber>; moderation: ZodOptional<ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; room: ZodOptional<ZodString>; type: ZodLiteral<\\\"update\\\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\\\"deleted\\\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\\\"slow-mode\\\">; }, $strict>]>\")",
+        "packages/contracts/src/chat.schemas.ts#chatHistoryResponse: text changed (\"ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>\" -> \"ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>\")",
+        "packages/contracts/src/chat.schemas.ts#chatMessageSchema: text changed (\"ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>\" -> \"ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>\")"
       ]
     }
   ]

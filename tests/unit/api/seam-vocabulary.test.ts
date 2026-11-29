@@ -1,7 +1,7 @@
 /** Шов: словник SPEC-01 (причини, поля, `refunded`, `hide`). Типові твердження перевіряє кореневий `tsc`, час виконання — тут. */
 import { describe, expect, it } from 'vitest';
 import type { Session } from '@/lib/api/contracts/auth';
-import type { ChatSendReason, ChatTranslateReason } from '@/lib/api/contracts/chat';
+import type { ChatEvent, ChatSendReason, ChatService, ChatTranslateReason } from '@/lib/api/contracts/chat';
 import {
   isFinalOrder,
   type CheckoutCancelReason,
@@ -18,7 +18,7 @@ import type { ToastCheckReason } from '@/lib/api/contracts/toasts';
 import { createSimProfile } from '@/lib/api/sim/profile';
 import { getData } from '@/lib/data/load';
 import type { Author, ChatMessage, ReactionId, StreamChain, StreamSource, SystemPayload } from '@/lib/data/types';
-import { CHAT_REACTION_IDS, type ChatReactionId } from '@time2fest/contracts';
+import { CHAT_REACTION_IDS, type ChatMessageWire, type ChatReactionId } from '@time2fest/contracts';
 
 // ── Типові твердження (тест падає в `tsc`, а не у vitest) ───────────────────────────────────────────────────────
 export const sendReason: ChatSendReason = 'chat-closed';
@@ -58,6 +58,12 @@ export const authorDeleted: Pick<Author, 'deleted'>[] = [{}, { deleted: true }];
 type Eq<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 export const reactionIdsEqual: Eq<ReactionId, ChatReactionId> = true;
 
+// SPEC-16 AC-4, AC-42: `held` на шві й дроті, латка з `createdAt`, переклад без `text`/`from`.
+export const moderationEqual: Eq<ChatMessage['moderation'], ChatMessageWire['moderation']> = true;
+export const heldMessage: Pick<ChatMessage, 'moderation'> = { moderation: 'held' };
+export const personalUpdate: ChatEvent = { type: 'update', room: 'world', id: 'm1', patch: { moderation: 'ok', createdAt: 1 } };
+export const translateParams: Eq<Parameters<ChatService['translate']>, [messageId: string, to: string]> = true;
+
 const product = { kind: 'pass' } as const;
 export const reqWithout: CheckoutStartRequest = { product, returnPath: '/', clientId: 'c' };
 export const reqWith: CheckoutStartRequest = { ...reqWithout, priceVersion: 3 };
@@ -75,6 +81,11 @@ describe('словник шва', () => {
     expect(chatLang[1]!.lang).toBe('uk');
     expect(authorDeleted[1]!.deleted).toBe(true);
     expect(new Set(CHAT_REACTION_IDS).size).toBe(25);
+  });
+
+  it('SPEC-16: held і латка з createdAt', () => {
+    expect(heldMessage.moderation).toBe('held');
+    expect(personalUpdate.type === 'update' && personalUpdate.patch.createdAt).toBe(1);
   });
 
   it('isFinalOrder: refunded не кінцевий, решта — як було', () => {

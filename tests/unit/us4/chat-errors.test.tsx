@@ -57,6 +57,7 @@ describe('стани відмов чату', () => {
   });
 
   it('№13: переклад не вдався — «failed», повтор перекладає', async () => {
+    useChatFeed.getState().append([FOREIGN]);
     simFaults.failNext('chat', 'translate', 'network');
     const { result } = renderHook(() => useTranslateMessage(FOREIGN, true));
     await waitFor(() => expect(result.current.failed).toBe(true));
