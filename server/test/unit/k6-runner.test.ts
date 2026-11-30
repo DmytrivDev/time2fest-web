@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildDockerArgs, chatEnv, chatScriptFor, K6_IMAGE, k6Env, loadDirFor, moderationEnv, parseArgs, prefixChannel, toSeconds } from '../../scripts/k6.mjs';
+import { createHmac } from 'node:crypto';
+import { buildDockerArgs, chatEnv, chatScriptFor, K6_IMAGE, k6Env, loadDirFor, moderationEnv, parseArgs, paymentsCount, paymentsDuration, paymentsEnv, prefixChannel, scriptFor, signedEvents, toSeconds } from '../../scripts/k6.mjs';
 
 const BASE = ['--scenario', 'publish', '--vus', '50', '--ramp', '10s', '--duration', '60s', '--token', 'door:0.1', '--channels', 'site:state,rttest:batch,toasts'];
 
@@ -118,6 +119,42 @@ describe('k6 runner (AC-63)', () => {
       expect(chatEnv(a, 3009, 'send')).toMatchObject({ API_URL: 'http://host.docker.internal:3009', HOST_HEADER: '127.0.0.1:3009', RATE: '20/s', SUBJECTS_FILE: '/data/subjects.json' });
       expect(chatEnv(a, 3009, 'traffic', 'chat:world')).toMatchObject({ CHANNEL: 'chat:world', SUBSCRIBERS: '50', MSG_RATE: '1000/min', REACTIONS_PER_MIN: '10000' });
       expect(chatEnv(a, 3009, 'history')).toMatchObject({ HISTORY_RATE: '50/s' });
+    });
+  });
+  describe('SPEC-17 W35 payments scenario', () => {
+    it('defaults to the NFR figures (200 events at 20/s, 300 starts at 5/s); --smoke shrinks the run', () => {
+      const a = parseArgs(['--scenario', 'payments']);
+      expect(a).toMatchObject({ rate: '20/s', startRate: '5/s', parts: ['webhook', 'start'], channels: [], smoke: false });
+      expect([paymentsDuration(a, 'webhook'), paymentsDuration(a, 'start'), paymentsCount(a, 'webhook'), paymentsCount(a, 'start')]).toEqual(['10s', '60s', 200, 300]);
+      const s = parseArgs(['--scenario', 'payments', '--smoke']);
+      expect([paymentsDuration(s, 'webhook'), paymentsDuration(s, 'start'), paymentsCount(s, 'webhook'), paymentsCount(s, 'start')]).toEqual(['3s', '10s', 60, 50]);
+      expect(paymentsDuration(parseArgs(['--scenario', 'payments', '--duration', '20s']), 'start')).toBe('20s');
+    });
+    it.each([[['--scenario', 'payments', '--part', 'beats']], [['--scenario', 'payments', '--start-rate', 'fast']], [['--scenario', 'payments', '--rate', 'x']]])('refuses %j', (argv) => {
+      expect(() => parseArgs(argv)).toThrow();
+    });
+    it('runs one part by name and leaves the other scenarios unchanged', () => {
+      expect(parseArgs(['--scenario', 'payments', '--part', 'start']).parts).toEqual(['start']);
+      expect(parseArgs(['--scenario', 'moderation']).duration).toBe('5m');
+      expect(parseArgs(['--scenario', 'presence']).parts).toEqual(['beats', 'claims']);
+      expect(loadDirFor('payments').replaceAll('\\', '/')).toMatch(/load\/payments$/);
+      expect(scriptFor('payments')).toBe('webhook');
+    });
+    it('builds the part environments and the docker argv without a network', () => {
+      const a = parseArgs(['--scenario', 'payments', '--smoke']);
+      expect(paymentsEnv(a, 3009, 'webhook')).toEqual({ API_URL: 'http://host.docker.internal:3009', HOST_HEADER: '127.0.0.1:3009', DURATION: '3s', RATE: '20/s', EVENTS_FILE: '/data/events.json' });
+      expect(paymentsEnv(a, 3009, 'start', 4)).toMatchObject({ DURATION: '10s', RATE: '5/s', SUBJECTS_FILE: '/data/subjects.json', PRICE_VERSION: '4', ORIGIN: 'http://localhost:3000' });
+      const argv = buildDockerArgs({ scenario: 'payments', script: 'start', loadDir: '/l', dataDir: '/d', envFile: '/e', network: undefined, hostGateway: true });
+      expect(argv).toEqual(expect.arrayContaining(['--add-host', 'host.docker.internal:host-gateway', '/scripts/start.js']));
+      expect(argv).not.toContain('--network');
+    });
+    it('signs one unique event per order over the exact bytes', () => {
+      const template = { id: 'evt_x', eventType: 'checkout.completed', created_at: 1, object: { id: 'ch_x', request_id: 'o', metadata: null, order: { id: 'ord_x', transaction: 't', customer: 'c' }, customer: { id: 'c' } } };
+      const events = signedEvents(['o1', 'o2'], 'whsec_test', 'k6abc', template);
+      expect(events).toHaveLength(2);
+      expect(new Set(events.map((e) => JSON.parse(e.body).id)).size).toBe(2);
+      expect(JSON.parse(events[1]!.body).object).toMatchObject({ request_id: 'o2', metadata: { orderId: 'o2' } });
+      for (const e of events) expect(e.sig).toBe(createHmac('sha256', 'whsec_test').update(e.body).digest('hex'));
     });
   });
 });
