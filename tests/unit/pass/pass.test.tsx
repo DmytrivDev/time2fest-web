@@ -17,6 +17,8 @@ const T0 = Date.UTC(2026, 11, 28, 18, 0, 0);
 function resetAll() {
   useAuthStore.setState({ user: null, accounts: [], code: null, devicePass: null, sends: [], passes: {} });
   usePassStore.getState().reset();
+  // Галочки й версію ціни дає форма (W40); тут — як після «поставила обидві галочки».
+  usePassStore.setState({ consent: { age18: true, immediateSupply: true }, priceVersion: 1 });
   useTestControls.getState().setPayResult('success');
   useTestControls.getState().setGoogleCancelled(false);
 }
@@ -119,8 +121,8 @@ describe('PassBuy — картка оформлення', () => {
   it('дрібний текст під кнопкою: оплата й згода разом; інші шляхи — окремою групою: «Увійти» й тост за $10, без «Першого ряду»', () => {
     const { unmount } = renderWithApp(<PassBuy variant="page" {...props} />);
     const fine = document.querySelector('[data-row="fine-print"]');
-    expect(fine).toHaveTextContent('Оплата на сторінці PayPro Global.');
-    expect(fine).toHaveTextContent('Акаунт — з 13 років');
+    expect(fine).toHaveTextContent('Оплата на сторінці Creem.');
+    expect(fine).toHaveTextContent('Продовжуючи, ви погоджуєтеся з Умовами і Оплатою й поверненням.');
     const alt = document.querySelector('[data-row="alternatives"]') as HTMLElement;
     expect(within(alt).getByRole('button', { name: 'Увійти' })).toBeInTheDocument();
     // «Перший ряд» прибрано (рішення 2026-11-12); замість нього — тост за $10 з пасом у подарунок (дошка `Pass-5-New`):

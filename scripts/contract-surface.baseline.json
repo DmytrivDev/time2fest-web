@@ -661,6 +661,12 @@
                   "fn": "confirm(clientId: string): void;"
                 }
               },
+              "refund": {
+                "optional": false,
+                "type": {
+                  "fn": "refund(clientId: string): void;"
+                }
+              },
               "reset": {
                 "optional": false,
                 "type": {

@@ -47,7 +47,7 @@ describe('незавершена оплата переживає перезав�
 
   it('пас: перехід на оплату перервано — після відновлення оплата доходить до «Пас активний», без другої оплати', async () => {
     useAuthStore.getState().signInGoogle(T0);
-    usePassStore.getState().pay();
+    usePassStore.getState().pay({ consent: { age18: true, immediateSupply: true, textVersion: '2026-12-03' }, priceVersion: 1 });
     expect(usePassStore.getState().phase).toBe('opening');
     expect(stored(PASS_FLOW_STORAGE_KEY).phase).toBe('opening');
 
@@ -64,6 +64,7 @@ describe('незавершена оплата переживає перезав�
 
   it('пас гостя: «Чекаємо підтвердження» з email відновлюється й підтверджується на ту саму адресу', async () => {
     useTestControls.getState().setPayResult('pending');
+    usePassStore.setState({ consent: { age18: true, immediateSupply: true }, priceVersion: 1 });
     usePassStore.getState().setEmail('olena@example.com');
     usePassStore.getState().submitEmail();
     act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
@@ -82,7 +83,7 @@ describe('незавершена оплата переживає перезав�
   it('пас: «Оплата не пройшла» не зберігається — після перезавантаження звичайна форма', async () => {
     useTestControls.getState().setPayResult('declined');
     useAuthStore.getState().signInGoogle(T0);
-    usePassStore.getState().pay();
+    usePassStore.getState().pay({ consent: { age18: true, immediateSupply: true, textVersion: '2026-12-03' }, priceVersion: 1 });
     act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
     expect(usePassStore.getState().phase).toBe('failed');
     reload(PASS_FLOW_STORAGE_KEY, () => usePassStore.getState().reset());

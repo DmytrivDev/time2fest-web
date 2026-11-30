@@ -44,7 +44,7 @@ export function PassPlaque({ hasPass }: { hasPass: boolean }) {
       <div className={s.plaqueActs}>
         {hasPass ? (
           <>
-            {/* TODO(квитанція): посилання на квитанцію PayPro — поки сторінка «Оплата й повернення». */}
+            {/* TODO(квитанція): посилання на квитанцію Creem (лист від Creem) — поки сторінка «Оплата й повернення». */}
             <NextLink href="/payments/" className={cn('t2f-focus', s.link)}>
               {t('receipt')}
             </NextLink>

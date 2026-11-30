@@ -519,7 +519,7 @@
       "price": "$5",
       "priceNote": "one-time, for the whole season · no subscription",
       "soon": "Sales open soon",
-      "fine": "Payment via PayPro Global. No ads."
+      "fine": "Payment via Creem. No ads."
     },
     "faq": {
       "title": "The essentials",
@@ -912,7 +912,7 @@
       "q1": "Is it a subscription? Will I be charged again?",
       "a1": "No. The Pass is paid once and works for the whole 2026/27 season — there are no automatic charges.",
       "q3": "How do I get a refund?",
-      "a3": "Write to us within 14 days of payment and we’ll refund you through PayPro Global. Details are in “Payments and refunds”.",
+      "a3": "Write to support@time2fest.com within 30 days of payment and we will refund you — no reason needed. Details are in “Payments & Refunds”.",
       "q4": "Can I give the Pass as a gift?",
       "a4": "Not yet: the Pass belongs to whoever paid for it — it works on the device used for payment and attaches to the first account you sign in to here (once only)."
     },
@@ -946,11 +946,16 @@
       "emailEmpty": "Enter your email — your receipt will be sent here.",
       "emailInvalid": "Check the address — it looks like it has a typo. It should look like “name@example.com”.",
       "pay": "Get the Pass — {price}",
-      "payNote": "Payment on the PayPro Global page.",
-      "payNoteStream": "Payment on the PayPro Global page · the stream keeps playing.",
+      "payNote": "Payment on the Creem page.",
+      "payNoteStream": "Payment on the Creem page · the stream keeps playing.",
+      "consentAge": "I am 18 or older.",
+      "consentImmediate": "I ask for the Pass to be delivered immediately and I acknowledge that once delivery starts I lose my 14-day right to withdraw from the contract (EU/EEA and UK consumers).",
+      "consentNote": "By continuing you agree to the <terms>Terms</terms> and the <refunds>Payments & Refund Policy</refunds>.",
+      "consentNeeded": "To pay, tick both boxes.",
+      "consentGroup": "Confirmations before payment",
+      "priceChanged": "The price has been updated — it is now {price}. Check it and press “Pay” again.",
       "haveAccount": "Already have an account?",
       "signIn": "Sign in",
-      "age": "Accounts are for ages 13+ (16+ in the EU). By getting the Pass, you agree to the <terms>Terms</terms> and <privacy>Privacy Policy</privacy>.",
       "googleWait": "Taking you to Google…",
       "googleFailed": "Google sign-in wasn’t completed — try again or get the Pass by email.",
       "paidTitle": "The Pass is already active for this address",
@@ -961,16 +966,16 @@
       "notYou": "Not you?",
       "accountNote": "The Pass will be linked to this account. Your receipt will be sent here too.",
       "opening": "Opening payment…",
-      "openingNote": "The PayPro Global page is about to open. We’ll bring you back here — streams keep playing.",
+      "openingNote": "The Creem page is about to open. We’ll bring you back here — streams keep playing.",
       "pendingTitle": "Waiting for payment confirmation",
-      "pendingText": "PayPro Global is still processing the payment. It usually takes under a minute — no need to refresh the page.",
+      "pendingText": "Creem is still processing the payment. It usually takes under a minute — no need to refresh the page.",
       "pendingNote": "You can close this — once the payment is confirmed, the Pass switches on by itself and your receipt goes to <b>{email}</b>.",
       "home": "Back to home",
       "watch": "Keep watching",
       "more": "More about the Pass",
       "payHelp": "Trouble with payment? Get help",
       "failedTitle": "Payment didn’t go through",
-      "failedText": "You haven’t been charged. Try again — you can use another card or payment method on the PayPro page.",
+      "failedText": "You haven’t been charged. Try again — you can use another card or payment method on the Creem page.",
       "failedAccount": "Your account and what you entered are saved — there’s nothing to redo.",
       "retry": "Try again — {price}",
       "refunds": "Payments and refunds",
@@ -1111,7 +1116,7 @@
       "hint": "We picked the flag based on your location. No links · you can change your nickname later.",
       "hintUndetected": "Pick a flag from the list. No links · you can change your nickname later."
     },
-    "payNote": "Payment is on the PayPro Global page in a new tab · PayPro will ask for your email for the receipt · the stream keeps playing.",
+    "payNote": "Payment is on the Creem page in a new tab · Creem will ask for your email for the receipt · the stream keeps playing.",
     "terms": "Terms and refunds",
     "pay": "Pay {price}",
     "cancel": "Cancel",
@@ -1123,7 +1128,7 @@
       "word": "There’s a word here that we don’t show. Toasts can’t contain links, contact details or insults, so that everyone can see them."
     },
     "paying": {
-      "title": "Waiting for payment on PayPro Global",
+      "title": "Waiting for payment on Creem",
       "text": "opened in a new tab · usually under a minute · the stream keeps playing",
       "noteChat": "Your toast will appear in the “World” chat as soon as the payment is confirmed. Closed the payment tab? Press “Go to payment”.",
       "notePinned": "Your toast will appear in the “World” chat and under the stream as soon as the payment is confirmed. Closed the payment tab? Press “Go to payment”.",
@@ -1137,7 +1142,7 @@
     },
     "failed": {
       "title": "Payment didn’t go through",
-      "text": "You haven’t been charged. Try again — you can use another card or payment method on the PayPro page.",
+      "text": "You haven’t been charged. Try again — you can use another card or payment method on the Creem page.",
       "saved": "Your toast is saved — no need to write it again",
       "helpQ": "Trouble with payment?",
       "help": "Get help",
@@ -1155,7 +1160,7 @@
       "kicker": "Thank you!",
       "title": "Your toast is live",
       "close": "Close",
-      "receipt": "A receipt from PayPro Global has been sent to your email."
+      "receipt": "A receipt from Creem has been sent to your email."
     },
     "passActive": {
       "title": "Pass active",
@@ -1212,11 +1217,11 @@
     "passLink": "What the pass gives",
     "faq": {
       "subscriptionQ": "Is it a subscription? Will I be charged again?",
-      "subscriptionA": "No. A toast is a one-time payment through PayPro Global, with no subscription and no repeat charges.",
+      "subscriptionA": "No. A toast is a one-time payment through Creem, with no subscription and no repeat charges.",
       "passQ": "How is a toast different from the pass?",
       "passA": "A toast is your greeting to the whole world: a gold toast in the World chat; for $5, also pinned under the stream until the next midnight; for $10, your nickname in the midnight greeting and a New Year Pass as a gift. The pass unlocks features: schedule and reminders, journey map, chat badge. All streams and chat are free for everyone.",
       "refundQ": "How do I get a refund?",
-      "refundA": "Contact PayPro Global support via the link in your receipt — refunds follow the payment terms.",
+      "refundA": "Write to support@time2fest.com within 30 days of payment and we will refund you — no reason needed. Details are in “Payments & Refunds”.",
       "checkQ": "What if my toast doesn’t pass the check?",
       "checkA": "We check the text before payment: links, contact details and insults don’t get through — we’ll highlight what to change, and we won’t charge you."
     }

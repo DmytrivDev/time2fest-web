@@ -31,7 +31,7 @@ export function useOrderUpdates(onUpdate: (order: Order, prev: OrderStatus | und
   }, []);
 }
 
-/** Що з замовленням після повернення з PayPro (`?order=`). */
+/** Що з замовленням після повернення з Creem (`?order=`). */
 export type OrderReturnState = {
   kind: 'checking' | 'pending' | 'paid' | 'declined' | 'cancelled' | 'expired' | 'slow' | 'failed' | 'missing';
   order?: Order;
@@ -42,7 +42,7 @@ export const ORDER_POLL_MS = [1_000, 2_000, 5_000] as const;
 export const ORDER_POLL_LIMIT_MS = 120_000;
 
 /**
- * Повернення з PayPro: опитує `status(orderId)` і слухає свої замовлення — що прийде першим. Кінцевий статус —
+ * Повернення з Creem: опитує `status(orderId)` і слухає свої замовлення — що прийде першим. Кінцевий статус —
  * стоп; 2 хв без кінцевого — `slow` (усе ще `pending`); 3 відмови мережі поспіль (≈ 8 с) — `failed` з «Перевірити ще»
  * (людина не чекає 2 хв на «перевіряємо»); `not_found` — `missing`.
  */

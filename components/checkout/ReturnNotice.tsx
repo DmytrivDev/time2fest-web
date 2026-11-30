@@ -2,7 +2,7 @@
 
 /**
  * Повернення на сайт із чужої сторінки (стани для справжнього сервера, рішення власника 2026-11-13 «малюємо»):
- *   • `?order=<id>` — повернення з PayPro: опитуємо статус замовлення (1 → 2 → 5 с, до 2 хв) і слухаємо канал;
+ *   • `?order=<id>` — повернення з Creem: опитуємо статус замовлення (1 → 2 → 5 с, до 2 хв) і слухаємо канал;
  *     смуга «Перевіряємо оплату…» → «Оплату підтверджено» / «не пройшла» / «час минув» / «ще обробляється» /
  *     «не вдалося перевірити» (з «Перевірити ще»). Вікно пасу чи тосту, з якого пішли платити, саме бачить своє
  *     замовлення (`stores/pass`, `stores/toast` → `PaymentWatcher`), тож смуга — лише пояснення, що сталося.
@@ -164,7 +164,7 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
   );
 }
 
-/** Смуги повернення з PayPro і Google; ставиться раз на макет (як `OfflineNotice`). */
+/** Смуги повернення з Creem і Google; ставиться раз на макет (як `OfflineNotice`). */
 export function ReturnNotice({ profileStep = 'window' }: { profileStep?: ProfileStepPlace }) {
   const [ret, setRet] = useState<{ order?: string; google?: { error?: string; isNew: boolean } } | null>(null);
   useEffect(() => {

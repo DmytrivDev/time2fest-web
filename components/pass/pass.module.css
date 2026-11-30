@@ -242,6 +242,28 @@
 .consent {
   grid-column: 2;
 }
+/* Дві обов’язкові галочки перед оплатою. */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.checks > button {
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.45;
+  padding-block: 4px;
+}
+.checks > button > span:first-child {
+  margin-top: 1px;
+}
+.checksNeeded {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
 /* Інші шляхи: лінія, «Вже маєш акаунт? Увійти». */
 .alt {
   margin-top: auto;

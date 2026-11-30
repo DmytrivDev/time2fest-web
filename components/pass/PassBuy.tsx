@@ -13,8 +13,9 @@
  */
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Bold, BusyButton, EmailField, ErrorLine, GoogleButton, Separator, authStyles as a } from '@/components/auth/AuthParts';
+import { Checkbox } from '@/components/primitives/Checkbox';
 import { Icon } from '@/components/primitives/Icon';
 import { useHydrated } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
@@ -22,7 +23,8 @@ import { Flag } from '@/components/primitives/Flag';
 import { ToastGift } from '@/components/toast/ToastGift';
 import { useCanToast } from '@/components/toast/useToastSeason';
 import { formatUsd } from '@/lib/offers/format';
-import { useSitePrices } from '@/lib/api/hooks/site';
+import { useSitePrices, useSiteState } from '@/lib/api/hooks/site';
+import { passPriceVersion } from '@/lib/offers/prices';
 import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, useHasPass, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
@@ -141,14 +143,14 @@ function LockLine({ stream, consent }: { stream: boolean; consent?: boolean }) {
       <p>{stream ? t('payNoteStream') : t('payNote')}</p>
       {consent ? (
         <p className={s.consent}>
-          {t.rich('age', {
+          {t.rich('consentNote', {
             terms: (c) => (
               <a href="/rules/" target="_blank" rel="noopener" className="t2f-focus">
                 {c}
               </a>
             ),
-            privacy: (c) => (
-              <NextLink href="/privacy/" className="t2f-focus">
+            refunds: (c) => (
+              <NextLink href="/payments/" className="t2f-focus">
                 {c}
               </NextLink>
             ),
@@ -216,10 +218,79 @@ function AccountRow({ email, note, mt = 16, notYou }: { email: string; note: str
   );
 }
 
+/** «Ціну оновлено» після `price-changed` (AC-51): нова ціна вже у кнопці, повторного старту сам не роблю. */
+function PriceChangedNote() {
+  const t = useTranslations('pass.buy');
+  const changed = usePassStore((st) => st.priceChanged);
+  const price = formatUsd(useSitePrices().pass);
+  if (!changed) return null;
+  return (
+    <p role="status" className={a.hint} style={{ marginTop: '0.5rem' }} data-row="price-changed">
+      {t('priceChanged', { price })}
+    </p>
+  );
+}
+
+/** Форма бачить версію ціни зі знімка `site` і кладе її в оформлення (без неї «Оплатити» не активна, AC-51). */
+function useSyncPriceVersion(): void {
+  const version = passPriceVersion(useSiteState().state);
+  const stored = usePassStore((st) => st.priceVersion);
+  useEffect(() => {
+    if (version !== stored) usePassStore.getState().setPriceVersion(version);
+  }, [version, stored]);
+}
+
+/** Усе потрібне для оплати: обидві галочки й версія ціни. */
+function usePayReady(): boolean {
+  const { age18, immediateSupply } = usePassStore((st) => st.consent);
+  const version = usePassStore((st) => st.priceVersion);
+  return age18 && immediateSupply && version !== undefined;
+}
+
+/**
+ * Дві обов’язкові галочки перед оплатою (AC-50): вік 18+ і негайне надання; дослівно як у Умовах 3.2 / 5.4a.
+ * `onlyIfNeeded` — у формах «Спробувати ще»: якщо згоди вже дано, галочки не повторюємо.
+ */
+function ConsentChecks({ onlyIfNeeded, mt = 14 }: { onlyIfNeeded?: boolean; mt?: number }) {
+  const t = useTranslations('pass.buy');
+  const id = useId();
+  const consent = usePassStore((st) => st.consent);
+  const accepted = consent.age18 && consent.immediateSupply;
+  if (onlyIfNeeded && accepted) return null;
+  const hintId = `${id}-needed`;
+  return (
+    <div role="group" aria-label={t('consentGroup')} className={s.checks} style={{ marginTop: `${mt / 16}rem` }} data-row="consent">
+      <Checkbox
+        id={`${id}-age`}
+        required
+        aria-describedby={hintId}
+        checked={consent.age18}
+        onCheckedChange={(v) => usePassStore.getState().setConsent({ age18: v === true })}
+        label={t('consentAge')}
+        data-consent="age18"
+      />
+      <Checkbox
+        id={`${id}-supply`}
+        required
+        aria-describedby={hintId}
+        checked={consent.immediateSupply}
+        onCheckedChange={(v) => usePassStore.getState().setConsent({ immediateSupply: v === true })}
+        label={t('consentImmediate')}
+        data-consent="immediate-supply"
+      />
+      <p id={hintId} className={s.checksNeeded} hidden={accepted}>
+        {t('consentNeeded')}
+      </p>
+    </div>
+  );
+}
+
 function PayButton({ busy, disabled, mt = 16, label }: { busy: boolean; disabled?: boolean; mt?: number; label?: string }) {
   const price = formatUsd(useSitePrices().pass);
   const t = useTranslations('pass.buy');
-  if (disabled) {
+  const ready = usePayReady();
+  useSyncPriceVersion();
+  if (disabled || (!ready && !busy)) {
     return (
       <button type="button" aria-disabled="true" className={cn('t2f-focus', a.btn, a.disabled)} style={{ marginTop: `${mt / 16}rem` }} onClick={(e) => e.preventDefault()}>
         {label ?? t('pay', { price })}
@@ -297,6 +368,8 @@ function GuestForm({ variant, onSignIn, onCodeSent }: PassBuyProps) {
           {code.error ? <ErrorLine mt={8}>{code.error}</ErrorLine> : null}
         </div>
       ) : null}
+      <ConsentChecks mt={stream ? 12 : 14} />
+      <PriceChangedNote />
       <PayButton busy={busy} disabled={flow.paidEmail} mt={flow.paidEmail ? 12 : stream ? 12 : 16} />
       <LockLine stream={stream} consent />
       <Alternatives>
@@ -339,6 +412,8 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
           flow.reset();
         }}
       />
+      <ConsentChecks mt={stream ? 14 : 16} />
+      <PriceChangedNote />
       <PayButton busy={busy} mt={stream ? 14 : 16} />
       {busy ? (
         <p role="status" className={cn(a.hint, a.center)} style={{ marginTop: '0.5rem' }}>
@@ -401,6 +476,7 @@ function Failed() {
       </h3>
       <p className={s.text}>{t('failedText')}</p>
       <AccountRow email={email} note={t('failedAccount')} />
+      <ConsentChecks onlyIfNeeded />
       <PayButton busy={false} label={t('retry', { price })} />
       <LinkRow items={[{ label: t('payHelp'), href: '/help/' }, { label: t('refunds'), href: '/payments/' }]} mt={4} />
     </form>
@@ -429,13 +505,14 @@ function StartFailed() {
         {t('startFailedTitle')}
       </h3>
       <p className={s.text}>{flow.startError === 'unavailable' ? t('startUnavailableText') : t('startFailedText')}</p>
+      <ConsentChecks onlyIfNeeded />
       <PayButton busy={flow.starting || flow.phase === 'opening'} label={t('retry', { price })} />
       <LinkRow items={[{ label: t('payHelp'), href: '/help/' }]} mt={4} />
     </form>
   );
 }
 
-/** Замовлення закрилось неоплаченим (PayPro: час минув): «Оформити заново» — до форми з тим самим введеним. */
+/** Замовлення закрилось неоплаченим (час на оплату минув): «Оформити заново» — до форми з тим самим введеним. */
 function Expired() {
   const t = useTranslations('pass.buy');
   return (

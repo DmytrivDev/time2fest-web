@@ -8,7 +8,7 @@ import type { Money } from './site';
 export type Product = { kind: 'pass' };
 
 /** Versions of the consent texts the server accepts (newest last). Must equal `content/prelaunch/legal/edition.json` `date`. */
-export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26'];
+export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26', '2026-12-03'];
 
 /** `ApiError.reason` values of `POST /api/checkout`. */
 export const CHECKOUT_START_REASONS = ['pass-owned', 'payments-off', 'price-changed'] as const;
