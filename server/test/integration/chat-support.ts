@@ -68,7 +68,11 @@ export interface Person {
 
 const T0 = Date.parse('2026-12-31T20:00:00Z');
 
-export async function buildChatHarness(): Promise<ChatHarness> {
+/**
+ * `vars`: env vars set on the harness deps BEFORE the chat services are built (the build parses `T2F_CHAT_CONFIG`
+ * once, so a test that sets it after `buildChatHarness` would be too late).
+ */
+export async function buildChatHarness(opts: { vars?: Record<string, string> } = {}): Promise<ChatHarness> {
   const redis = ownRedis();
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URI, max: 4 });
   const published: Published[] = [];
@@ -96,6 +100,7 @@ export async function buildChatHarness(): Promise<ChatHarness> {
 
   const h = await buildAuthHarness(redis, (deps) => {
     deps.log = log;
+    Object.assign(deps.env.vars as Record<string, unknown>, opts.vars ?? {});
     deps.catalogStore = { ...deps.catalogStore!, read: async () => stored };
     const store = deps.site!.store;
     deps.site = {

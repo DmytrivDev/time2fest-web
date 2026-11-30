@@ -183,6 +183,7 @@ export function cmsEndpointsFor(cls: EnvClass, resolve: () => Promise<Deps> = pr
   // SPEC-14: the owner's presence slice endpoints (list, add downtime; `admin/presenceEndpoints.ts`) exist in every class.
   endpoints.push(...presenceEndpoints(resolve));
   // SPEC-15: the owner's chat announcement endpoints (list, publish, remove; `admin/chatEndpoints.ts`) exist in every class.
+  // SPEC-16 [П-7]: the same file adds the owner queue, per-room slow mode and chat moderation settings endpoints.
   endpoints.push(...chatEndpoints(resolve));
   return endpoints;
 }

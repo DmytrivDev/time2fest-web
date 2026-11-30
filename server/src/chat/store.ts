@@ -257,6 +257,15 @@ export interface ChatHoldStore extends HoldStore {
   claimDecision(db: RightsQuery, id: string, outcome: HoldOutcome, at: number, opts?: { unqueued?: boolean }): Promise<ChatMessageRow | null>;
   /** Whether the row is still held, undecided and not deleted (the runner's check after a queue insert). */
   stillHeld(db: RightsQuery, id: string): Promise<boolean>;
+  /**
+   * SPEC-16 [П-7]: owner hide / restore of a message that is not held — one conditional UPDATE `from` → `to` (not
+   * deleted). `to:'ok'` never matches a hidden row that was held and never published (that one is `reopenHidden`).
+   */
+  setShownModeration(db: RightsQuery, id: string, from: 'ok' | 'hidden', to: 'ok' | 'hidden'): Promise<ChatMessageRow | null>;
+  /** SPEC-16 AC-11/AC-32: restore of an auto-hidden review row (held, never published) → ok with `created_at = at`. */
+  reopenHidden(db: RightsQuery, id: string, at: number): Promise<ChatMessageRow | null>;
+  /** SPEC-16 AC-11: held, undecided rows whose `kind:'held'` queue item entered at or before `firstAtBefore`. */
+  reviewDue(db: RightsQuery, firstAtBefore: number, limit: number): Promise<ChatMessageRow[]>;
 }
 
 export function createSqlHoldStore(): ChatHoldStore {
@@ -277,6 +286,40 @@ export function createSqlHoldStore(): ChatHoldStore {
     async stillHeld(db, id) {
       const res = await db.query(`SELECT 1 FROM chat_messages WHERE id = $1 AND moderation = 'held' AND decided_at IS NULL AND deleted_at IS NULL`, [id]);
       return res.rows.length > 0;
+    },
+
+    async setShownModeration(db, id, from, to) {
+      const res = await db.query(
+        `UPDATE chat_messages m SET moderation = $3::text
+          WHERE m.id = $1 AND m.moderation = $2::text AND m.deleted_at IS NULL
+            AND NOT ($3::text = 'ok' AND m.held_at IS NOT NULL AND m.published_at IS NULL)
+          RETURNING ${COLUMNS}`,
+        [id, from, to],
+      );
+      const r = res.rows[0];
+      return r === undefined ? null : rowOf(r);
+    },
+
+    async reopenHidden(db, id, at) {
+      const res = await db.query(
+        `UPDATE chat_messages m SET moderation = 'ok', created_at = $2
+          WHERE m.id = $1 AND m.moderation = 'hidden' AND m.held_at IS NOT NULL AND m.published_at IS NULL AND m.deleted_at IS NULL
+          RETURNING ${COLUMNS}`,
+        [id, at],
+      );
+      const r = res.rows[0];
+      return r === undefined ? null : rowOf(r);
+    },
+
+    async reviewDue(db, firstAtBefore, limit) {
+      const res = await db.query(
+        `SELECT ${COLUMNS} FROM chat_messages m
+          WHERE m.moderation = 'held' AND m.decided_at IS NULL AND m.deleted_at IS NULL
+            AND EXISTS (SELECT 1 FROM chat_queue q WHERE q.message_id = m.id AND q.kind = 'held' AND q.first_at <= $1)
+          ORDER BY m.held_at LIMIT $2`,
+        [firstAtBefore, limit],
+      );
+      return res.rows.map(rowOf);
     },
 
     async overdue(db, olderThan, limit) {

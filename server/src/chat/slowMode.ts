@@ -61,6 +61,8 @@ export interface ChatSlowMode {
   recordSend(room: string, now: number): Promise<void>;
   /** One ticker pass at server time `now`; returns the rooms whose `slow-mode` event this node published. */
   tick(now: number): Promise<string[]>;
+  /** SPEC-16 P6: follows `room` on this node (the owner changed its manual value; the next pass publishes a change). */
+  watch(room: string): void;
 }
 
 interface Followed {
@@ -151,6 +153,10 @@ export function createChatSlowMode(deps: ChatSlowModeDeps): ChatSlowMode {
     async effective(db, room) {
       const row = await deps.settings.get(db, room);
       return effectiveOf(row !== null ? row.slowSeconds : deps.defaultSeconds, room, deps.clock.now());
+    },
+
+    watch(room) {
+      follow(room);
     },
 
     async recordSend(room, now) {

@@ -59,6 +59,7 @@ import {
   type ChatMessageStore,
 } from '../chat/store';
 import { createChatHold, type ChatHold } from '../chat/hold';
+import { createChatQueue, type ChatQueue } from '../chat/queue';
 import { chatThresholds, createChatMode, type ChatMode } from '../chat/mode';
 import { createPayloadChatModerationSettings, type ChatModerationSettingsSource } from '../adapters/payloadChatModerationSettings';
 import { DEFAULT_CHAT_MODERATION } from '../domain/chat/moderationSettings';
@@ -457,6 +458,8 @@ export interface ChatServices {
   holds: ChatHoldStore;
   queue: QueueStore;
   hold: ChatHold;
+  /** SPEC-16 [П-7]: the owner queue (list, restore / hide / dismiss, the night hide of P7). */
+  ownerQueue: ChatQueue;
   mode: ChatMode;
   /** The chat moderation settings (AC-25); a test may replace `read`. */
   moderationSettings: ChatModerationSettingsSource;
@@ -570,7 +573,10 @@ export function chatOf(served: Deps): ChatServices {
       clock: { now: () => deps.clock.now() },
       alarm: { raise: (a) => deps.alarm.raise(a) },
       log: deps.log,
+      // Read on each pass: a test may replace the moderation settings source after the build.
+      reviewHoldMinutes: async () => (await services.moderationSettings.read()).reviewHoldMinutes,
     });
+    const ownerQueue = createChatQueue({ db, queue, messages, holds, hold, publisher, clock: { now: () => deps.clock.now() }, log: deps.log });
     const services: ChatServices = {
       config: parsed.config,
       db,
@@ -592,6 +598,7 @@ export function chatOf(served: Deps): ChatServices {
       holds,
       queue,
       hold,
+      ownerQueue,
       mode,
       moderationSettings,
       ai,

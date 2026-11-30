@@ -5,6 +5,9 @@
  *   the moderation task is in state `fallback` (W22, AC-20) no AI is asked: the fallback filter decides at once.
  * - `sweep(now)`: the 1 s ticker; held rows of new authors with no decision 5 s after `held_at` (slow AI, or a node
  *   that restarted) are decided by the fallback filter and raise `chat/hold-overdue` (AC-10, AC-54).
+ * - review timeout (SPEC-16 AC-11, OQ-4; same sweep): a queued `review` row the owner did not handle within
+ *   `reviewHoldMinutes` of entering the queue becomes `hidden`; its open item turns `auto-hidden` and stays in the list.
+ * - `releaseHidden(id)`: the owner restores such an auto-hidden row (held, never shown) → released as on `ok`.
  * - `decide(...)`: every decision is one conditional UPDATE (`ChatHoldStore.claimDecision`) — the only gate, so the
  *   runner, the sweeper, other nodes, the owner and the author never decide one message twice (EC-2, EC-3).
  *
@@ -13,6 +16,7 @@
  * alarms carry the message id at most — never the text, the nick or the subject (NFR-6).
  */
 import { fallbackDue, holdDecision, HOLD_FALLBACK_MS, type HoldEvent } from '../domain/chat/hold';
+import { reviewDueBefore } from '../domain/chat/queue';
 import type { Outcome as VerdictOutcome } from '../domain/moderation/verdict';
 import type { Alarm, FastStore } from '../ports';
 import type { RightsDb } from '../rights/ports';
@@ -30,7 +34,7 @@ export const HOLD_SWEEP_MS = 1_000;
 export interface ChatHoldDeps {
   db(): Promise<RightsDb>;
   holds: ChatHoldStore;
-  queue: Pick<QueueStore, 'upsert' | 'remove'>;
+  queue: Pick<QueueStore, 'upsert' | 'remove' | 'get' | 'setState'>;
   publisher: Pick<ChatPublisher, 'publishMessages' | 'publishPersonal'>;
   observers: readonly ChatObserver[];
   observerCtx(now: number): ChatObserverCtx;
@@ -45,6 +49,8 @@ export interface ChatHoldDeps {
   alarm: Alarm;
   log: { warn(fields: Record<string, unknown>): void };
   fallbackMs?: number;
+  /** `reviewHoldMinutes` of the chat moderation settings (AC-11); absent → the review timeout never runs. */
+  reviewHoldMinutes?(): Promise<number>;
 }
 
 export interface ChatHold {
@@ -54,7 +60,11 @@ export interface ChatHold {
   queueReview(row: ChatMessageRow, now: number): Promise<void>;
   /** One decision through the conditional UPDATE; the effects run only for the winner. Returns the winner's row. */
   decide(id: string, outcome: HoldOutcome, opts?: { unqueued?: boolean }): Promise<ChatMessageRow | null>;
-  /** One sweeper pass at server time `now`; returns how many rows it decided. */
+  /** Restore of an auto-hidden review row (held, never published): ok with `createdAt = now`, then the release effects. */
+  releaseHidden(id: string): Promise<ChatMessageRow | null>;
+  /** The review timeout pass at `now` (also part of `sweep`): returns how many rows it hid. */
+  reviewTimeouts(now: number): Promise<number>;
+  /** One sweeper pass at server time `now` (fallback, then review timeout); returns how many rows it decided. */
   sweep(now: number): Promise<number>;
   /** Resolves when every async verdict started so far has finished (tests, door flush). */
   settled(): Promise<void>;
@@ -120,7 +130,36 @@ export function createChatHold(deps: ChatHoldDeps): ChatHold {
     return true;
   }
 
+  async function releaseHidden(id: string): Promise<ChatMessageRow | null> {
+    const won = await deps.holds.reopenHidden(await deps.db(), id, deps.clock.now());
+    if (won === null) return null;
+    await effects(won);
+    return won;
+  }
+
+  async function reviewTimeouts(now: number): Promise<number> {
+    if (deps.reviewHoldMinutes === undefined) return 0;
+    const db = await deps.db();
+    const rows = await deps.holds.reviewDue(db, reviewDueBefore(now, await deps.reviewHoldMinutes()), SWEEP_LIMIT);
+    let hidden = 0;
+    for (const row of rows) {
+      try {
+        // Not `unqueued`: a queued row is decided by the owner or by this timeout, through the same gate.
+        if ((await decide(row.id, 'hidden')) === null) continue;
+        hidden += 1;
+        const item = await deps.queue.get(db, row.id);
+        // An item the owner already closed stays closed; an open one stays listed as `auto-hidden` ([А17]).
+        if (item !== null && item.state === 'open') await deps.queue.setState(db, row.id, 'auto-hidden');
+      } catch {
+        deps.log.warn({ event: 'chat-review-timeout-failed' });
+      }
+    }
+    return hidden;
+  }
+
   return {
+    releaseHidden,
+    reviewTimeouts,
     start(row) {
       if (deps.fallbackNow?.() === true) {
         // AI in fallback: the filter's outcome now, no 5 s wait and no overdue alarm (it is not overdue).
@@ -167,7 +206,7 @@ export function createChatHold(deps: ChatHoldDeps): ChatHold {
           deps.log.warn({ event: 'chat-hold-decide-failed' });
         }
       }
-      return decided;
+      return decided + (await reviewTimeouts(now));
     },
     async settled() {
       while (running.size > 0) await Promise.all([...running]);
