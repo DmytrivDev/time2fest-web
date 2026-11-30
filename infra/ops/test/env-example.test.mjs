@@ -8,6 +8,7 @@ const read = (/** @type {string} */ name) =>
 
 /** Не секретні типові значення репетиції — єдині дозволені непорожні рядки. */
 const ALLOWED_VALUES = new Set([
+  'CREEM_PRODUCT_PASS_ID',
   'T2F_ACCESS_JWKS_URL',
   'T2F_ACCESS_TEAM_DOMAIN',
   'T2F_ADMIN_HOST',

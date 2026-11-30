@@ -34,3 +34,7 @@ Control (`POST`, JSON; fake only):
 
 `fixtures/checkout-completed.synthetic.json` is a synthetic body in the one-time shape (not a capture of a real delivery). The real Test Mode
 sample from `creem listen` (AC-44) is added by phase G as `fixtures/real-*.json`.
+
+## Products (Test Mode, created 30.11)
+
+Real Test Mode ids: pass $7 `prod_ek2hyE2V7tIFN3DwfQEOw` (`external_id` t2f-pass-2026-27), spare $5 `prod_3ZdeM3OP6QWfgyHlZY9j5y` (t2f-pass-2026-27-spare-500); USD, onetime, tax inclusive, digital-goods-service. When **creating** a one-time product the API rejects `billing_period: "once"` together with `billing_type: "onetime"` — send `billing_type` only. Our server never creates products and never reads `billing_period`; the fake may still echo `billing_period` in product objects of responses.
