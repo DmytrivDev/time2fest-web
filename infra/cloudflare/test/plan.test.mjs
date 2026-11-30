@@ -127,6 +127,17 @@ describe('diff', () => {
     expect(ch[1]?.hosts).toEqual(['www.time2fest.com']);
   });
 
+  it('вебхук Creem на робочому домені: додати і прибрати — обидва зачіпають time2fest.com (SPEC-17 AC-57)', () => {
+    const plain = desiredState(['test']);
+    const withMain = desiredState(['test'], { mainDomain: true });
+    const asCurrent = (/** @type {any} */ d) => ({ tunnels: [], dns: [], rulesets: d.rulesets, zone: d.zone });
+    const add = diff(withMain, asCurrent(plain)).filter((c) => c.kind === 'rule');
+    const drop = diff(plain, asCurrent(withMain)).filter((c) => c.kind === 'rule');
+    expect(add.map((c) => c.target)).toEqual(['http_request_firewall_custom/t2f-skip-exempt', 'http_config_settings/t2f-exempt-config']);
+    expect(drop.map((c) => c.target)).toEqual(add.map((c) => c.target));
+    for (const c of [...add, ...drop]) expect(c.hosts).toContain('time2fest.com');
+  });
+
   it('налаштування зони й безхостове правило → *zone*', () => {
     expect(hostsOf('(http.request.uri.path eq "/x")')).toEqual(['*zone*']);
     const d = desiredState(['test']);

@@ -95,7 +95,7 @@ describe.skipIf(!SITE)('live edge', () => {
       expect(TUNNEL, 'T2F_LIVE_TUNNEL_HOST').toBeTruthy();
       const probes: Array<[string, string]> = [
         ['GET', '/api/time'],
-        ['POST', '/api/webhooks/paypro'],
+        ['POST', '/api/webhooks/creem'],
         ['GET', '/connection/websocket'],
       ];
       const statuses: Record<string, number> = {};

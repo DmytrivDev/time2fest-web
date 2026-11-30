@@ -8,7 +8,7 @@ Cloudflare Worker in front of the static site: serves `/api/time` itself, proxie
 |---|---|---|---|
 | `test` | `test.time2fest.com` | `o-test.time2fest.com` | yes (only this one) |
 | `rehearsal` | `rehearsal.time2fest.com` | `o-rehearsal.time2fest.com` | no |
-| `prelaunch` | `time2fest.com` | none (static only) | no |
+| `prelaunch` | `time2fest.com` | none (static only); the live `time2fest.com` is served by `workers/prelaunch` (see below) | no |
 | `production` | `time2fest.com` | `o.time2fest.com` | no |
 
 ## Deploy
@@ -24,6 +24,12 @@ pnpm --dir workers/edge deploy:rehearsal -- --confirm rehearsal
 ## Secrets
 
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and (envs with an origin) `T2F_EDGE_SECRET` (at least 32 characters) come from the environment or from a file passed with `--secrets-file`. The secret reaches wrangler on stdin only, never argv; the script prints only wrangler's output and `deployed <env>`; a missing variable is reported by name.
+
+## Prelaunch Worker `t2f-prelaunch`: `/api/*` and the Creem webhook (SPEC-17)
+
+`workers/prelaunch` (static `out-prelaunch`) runs its code first for `/api` and `/api/*` (`run_worker_first`) and forwards them with the same `proxy()` as this Worker (`src/proxy.ts`, imported by relative path; wrangler bundles the TS). Body and signature headers (`creem-signature`) are streamed untouched, the origin response is returned as is, and the edge headers `x-t2f-edge` / `x-t2f-client` / `x-t2f-edge-now` are set the same way. Without `ORIGIN_URL` or the `T2F_EDGE_SECRET` secret it answers `503` `{"ok":false,"error":{"code":"unavailable",...}}` (`private, no-store`); `/api` and WebSocket upgrades are `404`. Tests: `test/prelaunch-proxy.test.ts`. `ORIGIN_URL` (`https://o.time2fest.com`) and `wrangler secret put T2F_EDGE_SECRET` for `t2f-prelaunch` are set by the orchestrator in phase G only, after the owner's «так».
+
+Creem webhook `https://time2fest.com/api/webhooks/creem`: Creem publishes no sender IPs, so the exemption row in `infra/cloudflare/lib/config.mjs` (`EXEMPT_PATHS`) has no `sources`; authenticity is only the `creem-signature` HMAC checked by the server. The row covers every environment's site host and, with `--allow-main-domain` (owner «так»), `time2fest.com`: the skip rule bypasses security level, browser integrity check, managed WAF and rate limiting. **Bot Fight Mode cannot be bypassed by a skip rule** — it must stay off on the zone (`bot_fight_mode: false` in the desired state; turning it off is a zone setting, owner «так»). Applying to Cloudflare is phase G, never an implementer.
 
 ## Reserved: `build:prelaunch`
 
@@ -68,7 +74,7 @@ Windows + Git Bash, from the worktree root. `<secrets-file>` is a file outside t
    T2F_LIVE_SITE=https://test.time2fest.com T2F_LIVE_TUNNEL_HOST=https://o-test.time2fest.com T2F_LIVE_MODE=normal pnpm --dir workers/edge live
    ```
 
-   Then grep the server terminal output (or its log file) for `/api/time`, `/api/webhooks/paypro` and `/connection/websocket` requests with `Host: o-test.time2fest.com`; expect none.
+   Then grep the server terminal output (or its log file) for `/api/time`, `/api/webhooks/creem` and `/connection/websocket` requests with `Host: o-test.time2fest.com`; expect none.
 
 5. Failure modes. Stop the server (Ctrl+C in its terminal):
 

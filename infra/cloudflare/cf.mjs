@@ -182,7 +182,7 @@ export async function main(argv, deps = {}) {
     }
     /** @param {string[]} staleAdmin */
     const build = (staleAdmin) =>
-      (deps.desiredState ?? desiredState)(envNames, { underAttack: { [String(args.env)]: args.underAttack }, admin, staleAdmin });
+      (deps.desiredState ?? desiredState)(envNames, { underAttack: { [String(args.env)]: args.underAttack }, admin, staleAdmin, mainDomain: args.allowMainDomain });
     const adminWatch = disabledAdminHosts(envNames, admin);
     const access =
       ownerEmails && google
