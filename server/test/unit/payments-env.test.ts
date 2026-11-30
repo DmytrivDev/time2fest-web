@@ -18,11 +18,11 @@ const failingOf = (raw: Record<string, string>) => {
 };
 
 describe('payments env', () => {
-  it('defaults: test mode, sale end, no keys needed in any class', () => {
+  it('defaults: no mode outside production (reads as test), sale end, no keys needed in any class', () => {
     const r = loadEnv(base, envRegistry);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.env.CREEM_MODE).toBe('test');
+    expect(r.env.CREEM_MODE).toBeUndefined();
     expect(r.env.T2F_PASS_SALE_END).toBe('2027-01-01T14:00:00Z');
     expect(r.env.CREEM_API_KEY_TEST).toBeUndefined();
   });
@@ -41,6 +41,13 @@ describe('payments env', () => {
     expect(failingOf({ ...base, T2F_ENV: 'rehearsal', CREEM_MODE: 'live' })).toEqual(['CREEM_MODE']);
     expect(failingOf({ ...base, T2F_ENV: 'rehearsal', CREEM_MODE: 'test' })).toEqual([]);
     expect(loadEnv({ ...base, CREEM_MODE: 'live' }, envRegistry)).toEqual({ ok: false, failing: ['CREEM_MODE'] });
+  });
+
+  it('S17-08: production refuses to start without an explicit CREEM_MODE; test mode stays allowed there', () => {
+    const prod = { T2F_ENV: 'production', DATABASE_URI: 'postgres://t2f@postgres:5432/t2f_production', T2F_R2_BUCKET: 'time2fest-prod', T2F_REDIS_PREFIX: 't2f:production:', T2F_ALLOWED_ORIGINS: 'https://time2fest.com' };
+    expect(failingOf(prod)).toEqual(['CREEM_MODE']);
+    expect(failingOf({ ...prod, CREEM_MODE: 'test' })).toEqual([]);
+    expect(failingOf({ ...prod, CREEM_MODE: 'live' })).toEqual([]);
   });
 
   it('a bad mode value is refused by name', () => {

@@ -12,7 +12,7 @@ import { PAY_ROUNDTRIP_MS } from '@/lib/offers/paySim';
 import { useAuthStore } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
-import { TOAST_PAY_MS, useToastStore } from '@/stores/toast';
+import { useToastStore } from '@/stores/toast';
 import { renderPage } from './render';
 import { grantTestPass } from '@/tests/unit/_support/pass';
 
@@ -30,7 +30,7 @@ const payBtn = (price = '$5') => within(win()).getByRole('button', { name: `Оп
 const field = () => within(win()).getByRole('textbox', { name: 'Текст твого тосту' });
 const settle = () =>
   act(() => {
-    vi.advanceTimersByTime(PAY_ROUNDTRIP_MS + TOAST_PAY_MS + 10);
+    vi.advanceTimersByTime(PAY_ROUNDTRIP_MS + 10);
   });
 
 beforeEach(() => {

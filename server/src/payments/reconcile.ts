@@ -12,6 +12,7 @@
  * refunds (DR-10: the owner resends the event from the Creem dashboard). A Creem failure throws → the run is retried by
  * the next poll (the last run instant is saved only after a complete run).
  */
+import { grantRefSql } from '../domain/payments/grantRef';
 import type { AlarmInput, FastStore } from '../ports';
 import type { RightsDb } from '../rights/ports';
 import { RECONCILE_POLL_MS, reconcileDue, reconcileWindow } from '../domain/payments/schedule';
@@ -90,7 +91,7 @@ export function createReconcile(deps: ReconcileDeps): Reconcile {
   }
 
   const SELECT = `o.id::text AS id, o.status, o.internal, o.creem_transaction_id, o.creem_order_id, o.creem_checkout_id,
-     EXISTS (SELECT 1 FROM passes p WHERE p.grant_ref = 'creem:' || o.id::text AND p.revoked_at IS NULL AND p.erased_at IS NULL) AS pass_active`;
+     EXISTS (SELECT 1 FROM passes p WHERE p.grant_ref = ${grantRefSql('o')} AND p.revoked_at IS NULL AND p.erased_at IS NULL) AS pass_active`;
   const lite = (r: Record<string, unknown>): OrderLite => ({
     id: String(r.id),
     status: String(r.status),

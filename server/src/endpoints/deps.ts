@@ -73,19 +73,6 @@ import { createChatSystem, type ChatSystem } from '../chat/system';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 import { chatObserversFor } from '../registries/chatObservers';
 import { processSingleton } from '../platform/singleton';
-import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps } from '../payments/service';
-import { creemFromEnv } from '../payments/fromEnv';
-import { publishOrder } from '../payments/publish';
-import { createProcessor, type Processor } from '../payments/process';
-import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../payments/runner';
-import { createRefunds, refundRetryJob, type PaymentsMailPort, type Refunds } from '../payments/refunds';
-import { consentMailRetryJob, createConsentMail, type ConsentMail } from '../payments/consentMail';
-import type { CreemPort } from '../payments/ports';
-import { CAP_PAY_ACTOR, createAutopause, type Autopause } from '../payments/health';
-import { createCardTesting, type CardTesting } from '../payments/cardTesting';
-import { expireJob } from '../payments/expire';
-import { createReconcile, type Reconcile } from '../payments/reconcile';
-import { toggle as toggleSite } from '../site/service';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -304,6 +291,11 @@ export function bootIdOf(kind: string): string {
  * The deps a test dispatcher derives with `Object.create(deps, …)` (doors' subject resolver) share the base's
  * presence services: the routes, the sampler and the doors must see one node intake.
  */
+/** The composition root of `deps`: the deepest prototype that owns `env` (served and door deps share it). */
+export function rootDepsOf(deps: Deps): Deps {
+  return presenceRootOf(deps);
+}
+
 function presenceRootOf(deps: Deps): Deps {
   let root = deps;
   for (;;) {
@@ -666,208 +658,19 @@ export function chatSystemOf(served: Deps): ChatSystem {
   return system;
 }
 
-const creemCache = processSingleton('deps.creem', () => new WeakMap<Deps, { client: CreemPort | undefined; base: string | null }>());
-/** The Creem base set by the `payments-config` test door (SPEC-17 W32); honoured in the `test` class only. */
-const creemTestBase = processSingleton('deps.creemTestBase', () => ({ base: null as string | null }));
-
-/** Points every Creem client of this process at `base` (a loopback fake; `null` = back to the env). `test` class doors only. */
-export function setCreemTestBase(base: string | null): void {
-  creemTestBase.base = base;
-}
-
-export function creemTestBaseOf(): string | null {
-  return creemTestBase.base;
-}
-const paymentsCache = processSingleton('deps.payments', () => new WeakMap<Deps, PaymentsService>());
-const runnerCache = processSingleton('deps.paymentsRunner', () => new WeakMap<Deps, PaymentsRunner>());
-const processorCache = processSingleton('deps.paymentsProcessor', () => new WeakMap<Deps, Processor>());
-const autopauseCache = processSingleton('deps.paymentsAutopause', () => new WeakMap<Deps, Autopause>());
-
-/** The Creem client of `deps` (SPEC-17 [А1]): the mode's key and `CREEM_API_BASE` (test class only) from the env; built once. */
-export function creemOf(deps: Deps): CreemPort | undefined {
-  let hit = creemCache.get(deps);
-  const base = deps.env.class === 'test' ? creemTestBase.base : null;
-  if (hit === undefined || hit.base !== base) {
-    const mode = deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
-    const vars = base === null ? deps.env.vars : { ...deps.env.vars, CREEM_API_BASE: base };
-    hit = { client: creemFromEnv(vars, mode, autopauseOf(deps).onOutcome), base };
-    creemCache.set(deps, hit);
-  }
-  return hit.client;
-}
-
-/** The ports of the payments service over `deps` (SPEC-17 W11): the rights pool, the server clock, the site record. */
-export function paymentsDepsOf(deps: Deps): PaymentsServiceDeps {
-  const saleEnd = Date.parse(String(deps.env.vars.T2F_PASS_SALE_END ?? '2027-01-01T14:00:00Z'));
-  return {
-    db: () => rightsDbOf(deps),
-    now: () => deps.clock.now(),
-    creem: () => creemOf(deps),
-    site: () => siteOf(deps).store.read(),
-    saleEnd: () => saleEnd,
-    passes: {
-      passOwnedByEmail: (email) => rightsOf(deps).passes.passOwnedByEmail(email),
-      view: (input) => rightsOf(deps).passes.view(input),
-    },
-    cardTesting: cardTestingOf(deps),
-    publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),
-    newId: () => randomUUID(),
-    log: { warn: (f) => deps.log.warn(f) },
-  };
-}
-
-/**
- * The Creem failure window and the payments autopause of `deps` (SPEC-17 W25, [П-8]): the client's `onOutcome`, the
- * `health` job; state in the fast store (all nodes), the pause through CAP-SITE as CAP-PAY. Built once per deps.
- */
-export function autopauseOf(deps: Deps): Autopause {
-  let built = autopauseCache.get(deps);
-  if (built === undefined) {
-    const productId = typeof deps.env.vars.CREEM_PRODUCT_PASS_ID === 'string' ? deps.env.vars.CREEM_PRODUCT_PASS_ID : undefined;
-    built = createAutopause({
-      fast: () => deps.redis,
-      now: () => deps.clock.now(),
-      site: () => siteOf(deps).store.read(),
-      toggle: (value, reason) => toggleSite(siteOf(deps), null, CAP_PAY_ACTOR, { key: 'payments', value, reason }, 'auto'),
-      creem: () => creemOf(deps),
-      productId: () => productId,
-      alarm: { raise: (a) => deps.alarm.raise(a) },
-      log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-    });
-    autopauseCache.set(deps, built);
-  }
-  return built;
-}
-
-/** The card-testing guard of `deps` (SPEC-17 W26, [П-9]); stateless (the fast store holds the windows). */
-export function cardTestingOf(deps: Deps): CardTesting {
-  return createCardTesting({
-    fast: () => deps.redis,
-    memory: () => deps.memory,
-    db: () => rightsDbOf(deps),
-    passes: { view: (input) => rightsOf(deps).passes.view(input) },
-    alarm: { raise: (a) => deps.alarm.raise(a) },
-    log: { info: (f) => deps.log.info(f) },
-  });
-}
-
-/** The reconciliation with Creem of `deps` (SPEC-17 W29, AC-39); stateless (the last run lives in the fast store). */
-export function reconcileOf(deps: Deps): Reconcile {
-  return createReconcile({
-    db: () => rightsDbOf(deps),
-    creem: () => creemOf(deps),
-    fast: () => deps.redis,
-    alarm: { raise: (a) => deps.alarm.raise(a) },
-    log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-  });
-}
-
-/** The payments service of `deps` (built once per deps). */
-export function paymentsOf(deps: Deps): PaymentsService {
-  let built = paymentsCache.get(deps);
-  if (built === undefined) {
-    built = createPaymentsService(paymentsDepsOf(deps));
-    paymentsCache.set(deps, built);
-  }
-  return built;
-}
-
-/** The mail side of the payments mails (SPEC-17 W21, W54): read at send time (a test may swap `deps.mail`). */
-function paymentsMailOf(deps: Deps): PaymentsMailPort {
-  return { service: () => deps.mail, from: () => String(deps.env.vars.T2F_MAIL_FROM ?? 'Time2Fest <code@mail.time2fest.com>') };
-}
-
-/** Auto-refunds of `deps` (SPEC-17 W19): the Creem client, the payments mails, the alarm; stateless. */
-export function paymentsRefundsOf(deps: Deps): Refunds {
-  return createRefunds({
-    db: () => rightsDbOf(deps),
-    now: () => deps.clock.now(),
-    creem: () => creemOf(deps),
-    mail: paymentsMailOf(deps),
-    alarm: { raise: (a) => deps.alarm.raise(a) },
-    log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-  });
-}
-
-/** The consent-confirmation mail of `deps` (SPEC-17 W54); stateless. */
-export function consentMailOf(deps: Deps): ConsentMail {
-  return createConsentMail({
-    db: () => rightsDbOf(deps),
-    now: () => deps.clock.now(),
-    mail: paymentsMailOf(deps),
-    log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-  });
-}
-
-/** The Creem event processor of `deps` (SPEC-17 W16): the payments service, the SPEC-11 passes, the alarm; built once. */
-export function paymentsProcessorOf(deps: Deps): Processor {
-  let built = processorCache.get(deps);
-  if (built === undefined) {
-    const passes = () => rightsOf(deps).passes;
-    built = createProcessor({
-      db: () => rightsDbOf(deps),
-      now: () => deps.clock.now(),
-      payments: paymentsOf(deps),
-      passes: {
-        view: (input) => passes().view(input),
-        passOwnedByEmail: (email) => passes().passOwnedByEmail(email),
-        grantPass: (input) => passes().grantPass(input),
-        revokePass: (grantRef) => passes().revokePass(grantRef),
-      },
-      refunds: paymentsRefundsOf(deps),
-      consentMail: consentMailOf(deps),
-      alarm: { raise: (a) => deps.alarm.raise(a) },
-      log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-    });
-    processorCache.set(deps, built);
-  }
-  return built;
-}
-
-/**
- * The payments runner of `deps` (SPEC-17 [П-5], W17): its jobs over the server clock; ticked by the process background
- * (`startPaymentsTickerOf`) and, later, the `payments-tick` door. Built once per deps; no timer here.
- */
-export function paymentsRunnerOf(deps: Deps): PaymentsRunner {
-  let built = runnerCache.get(deps);
-  if (built === undefined) {
-    built = createPaymentsRunner({
-      jobs: [
-        autopauseOf(deps).job,
-        inboxRetryJob({
-          db: () => rightsDbOf(deps),
-          processor: paymentsProcessorOf(deps),
-          alarm: { raise: (a) => deps.alarm.raise(a) },
-          log: { warn: (f) => deps.log.warn(f) },
-        }),
-        refundRetryJob({
-          db: () => rightsDbOf(deps),
-          refunds: paymentsRefundsOf(deps),
-          alarm: { raise: (a) => deps.alarm.raise(a) },
-          log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-        }),
-        consentMailRetryJob({
-          db: () => rightsDbOf(deps),
-          consentMail: consentMailOf(deps),
-          alarm: { raise: (a) => deps.alarm.raise(a) },
-          log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-        }),
-        expireJob({
-          db: () => rightsDbOf(deps),
-          creem: () => creemOf(deps),
-          payments: paymentsOf(deps),
-          cardTesting: cardTestingOf(deps),
-          fast: () => deps.redis,
-          alarm: { raise: (a) => deps.alarm.raise(a) },
-          log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
-        }),
-        reconcileOf(deps).job,
-      ],
-      fast: () => deps.redis,
-      log: { warn: (f) => deps.log.warn(f) },
-      holderId: `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`,
-    });
-    runnerCache.set(deps, built);
-  }
-  return built;
-}
+/** The payments accessors (SPEC-17): one bundle per process root, built in `paymentsWiring.ts` (A17-03, A17-04). */
+export {
+  autopauseOf,
+  cardTestingOf,
+  consentMailOf,
+  creemOf,
+  creemTestBaseOf,
+  paymentsBundleOf,
+  paymentsDepsOf,
+  paymentsOf,
+  paymentsProcessorOf,
+  paymentsRefundsOf,
+  paymentsRunnerOf,
+  reconcileOf,
+  setCreemTestBase,
+} from './paymentsWiring';

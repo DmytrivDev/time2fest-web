@@ -215,7 +215,7 @@ export function telegramDisabledReason(env: Readonly<Record<string, unknown>>, c
  */
 export function creemFailures(env: Readonly<Record<string, unknown>>, cls: EnvClass): string[] {
   const failing: string[] = [];
-  if (cls !== 'production' && 'CREEM_MODE' in env && env.CREEM_MODE !== 'test') failing.push('CREEM_MODE');
+  if (cls !== 'production' && env.CREEM_MODE !== undefined && env.CREEM_MODE !== 'test') failing.push('CREEM_MODE');
   const base = env.CREEM_API_BASE;
   if (base !== undefined && (cls !== 'test' || loopbackUrl(base) === undefined)) failing.push('CREEM_API_BASE');
   return failing;

@@ -7,10 +7,11 @@ import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { createServer, type Server } from 'node:http';
 import { FAKE_API_KEY, FAKE_PRODUCT_ID, FAKE_WEBHOOK_SECRET, startFakeCreem } from '../../../fakes/creem/server.mjs';
+import { LEGAL_TEXT_VERSIONS } from '@time2fest/contracts';
 import { creemSignature } from '../../src/payments/signature';
 import { TEST_DOOR_ACTOR } from '../../src/clock';
 import { payloadOf } from '../../src/container';
-import { siteOf } from '../../src/endpoints/deps';
+import { cardTestingOf, siteOf } from '../../src/endpoints/deps';
 import { chooseProduct, toggle } from '../../src/site/service';
 import { buildAuthHarness, CookieJar, type AuthHarness } from '../support/authClient';
 import { ownRedis } from './helpers';
@@ -110,7 +111,7 @@ export function startBody(priceVersion: number, over: Record<string, unknown> = 
     returnPath: '/uk/pass',
     clientId: clientId(),
     priceVersion,
-    consent: { age18: true, immediateSupply: true, textVersion: '2026-11-26' },
+    consent: { age18: true, immediateSupply: true, textVersion: LEGAL_TEXT_VERSIONS.at(-1)! },
     locale: 'uk',
     ...over,
   };
@@ -302,8 +303,23 @@ export interface StartedOrder {
   jar: CookieJar;
 }
 
+/**
+ * Forgets the per-client start rows `checkout-start-ip` / `checkout-start-ip-day` (S17-01): every test request comes
+ * from the same client, so suites that start many orders sweep them first.
+ */
+export async function resetStartIpLimits(h: AuthHarness): Promise<void> {
+  await h.deps.redis.deleteByPrefix('rl:checkout-start-ip');
+}
+
+/** Lowers the card-testing guard a suite of many new guests may have raised (it stays up for an hour otherwise). */
+export async function resetCardTesting(h: AuthHarness): Promise<void> {
+  await cardTestingOf(h.deps).reset();
+  await h.deps.redis.deleteByPrefix('rl:checkout-start-tight:');
+}
+
 /** A `pending` order through `POST /api/checkout` (a fresh guest unless `jar` is given) with its Creem checkout id. */
 export async function startOrder(p: PaymentsHarness, priceVersion: number, email: string, jar: CookieJar = new CookieJar()): Promise<StartedOrder> {
+  await resetStartIpLimits(p.h);
   const res = await p.h.call('/api/checkout', { body: startBody(priceVersion, { email }), jar });
   const json = (await res.json()) as { ok: boolean; value?: { order: { id: string } }; error?: unknown };
   if (!json.ok || json.value === undefined) throw new Error(`start: ${res.status} ${JSON.stringify(json.error)}`);

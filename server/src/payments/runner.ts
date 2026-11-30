@@ -6,7 +6,8 @@
  * interval (the `payments-tick` door, P9). A failing job is logged and never stops the others.
  *
  * Jobs of P5: `inbox-retry` (15 s) — `received` inbox rows older than 10 s go through the processor again; a row whose
- * 10th attempt fails raises `payments/inbox-stuck` (`page`) and is not retried any more (AC-24).
+ * 10th attempt fails raises `payments/inbox-stuck` (`page`) and is not retried any more (AC-24) until a manual resend
+ * from the Creem dashboard revives it (`inboxStore.receive`, S17-04).
  * Jobs of P6: `refund-retry` (`refunds.ts`, AC-23) and `consent-mail-retry` (`consentMail.ts`, AC-63), every 15 min.
  * Job of P7: `health` (`health.ts`, 60 s, AC-34…AC-37) — the Creem check, auto resume and the long-pause alarm.
  * Jobs of P8: `expire` (`expire.ts`, 60 s, AC-29) and `reconcile` (`reconcile.ts`, polled every 60 s, runs on the
@@ -15,14 +16,14 @@
  */
 import type { FastStore } from '../ports';
 import type { RightsDb } from '../rights/ports';
-import { inboxStore, type InboxStore } from './inbox';
+import { INBOX_MAX_ATTEMPTS, inboxStore, type InboxStore } from './inbox';
 import type { Processor } from './process';
 
 export const PAYMENTS_TICK_MS = 5_000;
 export const INBOX_RETRY_EVERY_MS = 15_000;
 /** A `received` row younger than this is still in its inline run. */
 export const INBOX_RETRY_AFTER_MS = 10_000;
-export const INBOX_MAX_ATTEMPTS = 10;
+export { INBOX_MAX_ATTEMPTS };
 const INBOX_BATCH = 50;
 const LEASE_TTL_MS = 60_000;
 

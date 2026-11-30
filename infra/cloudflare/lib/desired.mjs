@@ -66,7 +66,8 @@ export function desiredState(envNames, opts = {}) {
       // Рядок робочого домену (вебхук Creem на time2fest.com) — лише з `opts.mainDomain` (= `--allow-main-domain`).
       if (x.mainDomain && opts.mainDomain === true) hosts.push(MAIN_SITE_HOST);
       const src = x.sources ? ` and ip.src in {${x.sources.join(' ')}}` : '';
-      return `(http.host in ${set(hosts)} and http.request.uri.path eq "${x.path}"${src})`;
+      const method = x.method ? ` and http.request.method eq "${x.method}"` : '';
+      return `(http.host in ${set(hosts)} and http.request.uri.path eq "${x.path}"${method}${src})`;
     });
   if (!clauses.length) throw new Error('немає шляхів-винятків для вибраних середовищ');
   const exemptExpr = clauses.length === 1 ? clauses[0] : `(${clauses.join(' or ')})`;

@@ -4,7 +4,8 @@
  * wires them to the auth scope (`requireSubjectDataDeps`), so callers run the registry through `runSubjectDataInScope`.
  * The subject's orders = `subject = id` or `account_id = id` (a guest's orders get the account id on the merge).
  * - export: `{id, status (wire), product, price, createdAt, paidAt, consent}` per order (no email, no Creem ids);
- * - erase (= anonymise; accounting keeps the rows 3 years): one transaction under row locks —
+ * - erase (= anonymise; accounting keeps the rows 3 years): one transaction under row locks — the state of each row
+ *   is the state machine's `erase` event (`applyEvent`, A17-02):
  *   `open`/`pending` → `cancelled`; every order that is not paid/refunded gets `internal = 'erased'` (a later
  *   `checkout.completed` then auto-refunds as `account-deleted` instead of granting, [А24]); on every row `email`,
  *   `provider_email`, `device_id`, `account_id`, `creem_customer_id` → null, `subject` → `erased:<uuid>` (one per row),
@@ -15,10 +16,9 @@
  * mail (no address left; Creem as merchant of record still mails its own refund receipt).
  */
 import type { OrderStatus } from '@time2fest/contracts';
-import { wireStatus } from '../domain/payments/order';
+import { applyEvent, wireStatus, type OrderInternal, type RefundReason } from '../domain/payments/order';
 import type { SubjectDataHandler } from '../platform/subjectData';
 import type { RightsDb, RightsQuery } from '../rights/ports';
-import type { OrderInternal } from '../domain/payments/order';
 
 export const ORDERS_CAPABILITY = 'orders';
 /** Accounting retention of anonymised orders (К5). */
@@ -79,21 +79,27 @@ export async function wipeEventSubjectData(q: RightsQuery, orderIds: readonly st
 
 async function eraseOf(db: RightsDb, subjectId: string, now: number): Promise<{ orders: number; cancelled: number; events: number }> {
   return db.tx(async (q) => {
-    const locked = await q.query<{ id: string; status: OrderStatus }>(`SELECT id::text AS id, status FROM orders WHERE ${OF_SUBJECT} ORDER BY id FOR UPDATE`, [subjectId]);
+    const locked = await q.query<{ id: string; status: OrderStatus; internal: OrderInternal | null; refund_reason: RefundReason | null }>(
+      `SELECT id::text AS id, status, internal, refund_reason FROM orders WHERE ${OF_SUBJECT} ORDER BY id FOR UPDATE`,
+      [subjectId],
+    );
     const ids = locked.rows.map((r) => r.id);
     if (ids.length === 0) return { orders: 0, cancelled: 0, events: 0 };
-    const cancelled = locked.rows.filter((r) => r.status === 'open' || r.status === 'pending').length;
-    // One pseudonym per row: a guest's order and its account's order may share a client id (merged subjects), so a
-    // shared pseudonym could break the (subject, client_id) uniqueness.
-    await q.query(
-      `UPDATE orders SET
-         status = CASE WHEN status IN ('open', 'pending') THEN 'cancelled' ELSE status END,
-         internal = CASE WHEN status IN ('paid', 'refunded') THEN internal ELSE 'erased' END,
-         email = NULL, provider_email = NULL, device_id = NULL, account_id = NULL, creem_customer_id = NULL,
-         subject = 'erased:' || gen_random_uuid()::text, return_path = '/', erased_at = $2, updated_at = $2
-       WHERE id = ANY($1::uuid[])`,
-      [ids, now],
-    );
+    let cancelled = 0;
+    for (const row of locked.rows) {
+      const r = applyEvent({ status: row.status, internal: row.internal, refundReason: row.refund_reason }, { type: 'erase' });
+      const next = r.ok ? r.next : { status: row.status, internal: row.internal };
+      if (next.status === 'cancelled' && row.status !== 'cancelled') cancelled += 1;
+      // One pseudonym per row: a guest's order and its account's order may share a client id (merged subjects), so a
+      // shared pseudonym could break the (subject, client_id) uniqueness.
+      await q.query(
+        `UPDATE orders SET status = $2, internal = $3,
+           email = NULL, provider_email = NULL, device_id = NULL, account_id = NULL, creem_customer_id = NULL,
+           subject = 'erased:' || gen_random_uuid()::text, return_path = '/', erased_at = $4, updated_at = $4
+         WHERE id = $1::uuid`,
+        [row.id, next.status, next.internal, now],
+      );
+    }
     const events = await wipeEventSubjectData(q, ids);
     return { orders: ids.length, cancelled, events };
   });

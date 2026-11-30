@@ -28,9 +28,9 @@ describe('Creem client', () => {
   });
 
   it('createCheckout: x-api-key, call shape, never custom_price', async () => {
-    const { client, seen } = make(() => json(200, { id: 'ch_1', status: 'pending', checkout_url: 'http://x/ch_1', request_id: 'ord_1', product: 'prod_a' }));
+    const { client, seen } = make(() => json(200, { id: 'ch_1', status: 'pending', checkout_url: 'https://creem.io/test/checkout/ch_1', request_id: 'ord_1', product: 'prod_a' }));
     const r = await client.createCheckout({ productId: 'prod_a', requestId: 'ord_1', email: 'a@b.co', successUrl: 'https://t2f.test/pass?order=ord_1', metadata: { orderId: 'ord_1' } });
-    expect(r).toEqual({ ok: true, data: { id: 'ch_1', status: 'pending', checkoutUrl: 'http://x/ch_1', requestId: 'ord_1', productId: 'prod_a' } });
+    expect(r).toEqual({ ok: true, data: { id: 'ch_1', status: 'pending', checkoutUrl: 'https://creem.io/test/checkout/ch_1', requestId: 'ord_1', productId: 'prod_a' } });
     expect(seen[0]?.url).toBe('http://127.0.0.1:9/v1/checkouts');
     expect(seen[0]?.init.method).toBe('POST');
     expect((seen[0]?.init.headers as Record<string, string>)['x-api-key']).toBe('creem_test_fake_key');
@@ -38,6 +38,22 @@ describe('Creem client', () => {
     expect(Object.keys(body).sort()).toEqual(['customer', 'metadata', 'product_id', 'request_id', 'success_url']);
     expect(body).not.toHaveProperty('custom_price');
     expect(body.customer).toEqual({ email: 'a@b.co' });
+  });
+
+  it.each([
+    ['https://creem.io/checkout/ch_1', 'http://127.0.0.1:9', true],
+    ['https://www.creem.io/test/checkout/ch_1', 'https://test-api.creem.io', true],
+    ['http://creem.io/checkout/ch_1', 'https://api.creem.io', false],
+    ['https://evil.example/creem.io', 'https://api.creem.io', false],
+    ['https://creem.io.evil.example/x', 'https://api.creem.io', false],
+    ['https://u:p@creem.io/x', 'https://api.creem.io', false],
+    ['http://127.0.0.1:7/pay/ch_1', 'http://127.0.0.1:7', true],
+    ['http://127.0.0.1:7/pay/ch_1', 'https://api.creem.io', false],
+  ])('checkout_url %s with base %s kept=%s (S17-03)', async (url, baseUrl, kept) => {
+    const f = (async () => json(200, { id: 'ch_1', status: 'pending', checkout_url: url })) as unknown as typeof fetch;
+    const client = createCreemClient({ baseUrl, apiKey: 'k', fetch: f });
+    const r = await client.getCheckout('ch_1');
+    expect(r.ok && r.data.checkoutUrl).toBe(kept ? url : undefined);
   });
 
   it('getCheckout maps the completed checkout (order and transaction ids, email)', async () => {
@@ -71,7 +87,7 @@ describe('Creem client', () => {
   it.each([
     [500, true],
     [503, true],
-    [429, true],
+    [429, false],
     [401, true],
     [403, true],
     [400, false],

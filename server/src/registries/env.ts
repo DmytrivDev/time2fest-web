@@ -57,6 +57,9 @@ const backupKey = z.string().regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/);
 /** A Telegram chat id: a (possibly negative) integer or a public `@channel` name. */
 const telegramChatId = z.string().regex(/^(-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/);
 
+/** The sender of the site's mails when `T2F_MAIL_FROM` is not set (one definition for the env default and its readers). */
+export const DEFAULT_MAIL_FROM = 'Time2Fest <code@mail.time2fest.com>';
+
 export const envRegistry: readonly EnvBlock[] = [
   {
     key: 'access',
@@ -155,7 +158,7 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'SMTP_PASSWORD', schema: z.string().min(1).optional(), secret: true },
       { name: 'SMTP_USER', schema: z.string().min(1).optional() },
       { name: 'T2F_MAIL_DAILY_CEILING', schema: intIn(1, 1_000_000).default(100) },
-      { name: 'T2F_MAIL_FROM', schema: z.string().min(3).default('Time2Fest <code@mail.time2fest.com>') },
+      { name: 'T2F_MAIL_FROM', schema: z.string().min(3).default(DEFAULT_MAIL_FROM) },
       { name: 'T2F_MAIL_PLAN', schema: z.enum(['free', 'pro']).default('free') },
     ],
   },
@@ -175,10 +178,12 @@ export const envRegistry: readonly EnvBlock[] = [
   {
     // SPEC-17: Creem (merchant of record). Keys are optional in every class: without the pair of the active mode
     // the payments module reports `payments-off` (requiredIn is per class, not per CREEM_MODE). `CREEM_API_BASE`
-    // is a `test`-class override (the fake), see platform/env.ts `creemBaseFailures`.
+    // is a `test`-class override (the fake), see platform/env.ts `creemFailures`. `CREEM_MODE` has no default in
+    // `production` (S17-08): the server refuses to start without an explicit `test` or `live` there; elsewhere an
+    // absent value reads as `test`.
     key: 'payments',
     vars: [
-      { name: 'CREEM_MODE', schema: z.enum(['test', 'live']).default('test') },
+      { name: 'CREEM_MODE', schema: z.enum(['test', 'live']).optional(), requiredIn: ['production'] },
       { name: 'CREEM_API_KEY_TEST', schema: z.string().min(1).optional(), secret: true },
       { name: 'CREEM_WEBHOOK_SECRET_TEST', schema: z.string().min(1).optional(), secret: true },
       { name: 'CREEM_API_KEY', schema: z.string().min(1).optional(), secret: true },

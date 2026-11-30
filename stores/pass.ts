@@ -28,6 +28,27 @@ import { defaultTimeLocale } from '@/lib/i18n/time';
 import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
 
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Куди можна перевести покупця (S17-03): лише `https://creem.io` чи його піддомен; сторінка фейкового Creem на loopback —
+ * лише коли й сам сайт відкрито на loopback (локальні й e2e-збірки), тож на робочому домені її не буде.
+ */
+export function isPayPageUrl(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.username !== '' || url.password !== '') return false;
+  const host = url.hostname.toLowerCase();
+  if (url.protocol === 'https:' && (host === 'creem.io' || host.endsWith('.creem.io'))) return true;
+  const here = typeof window === 'undefined' ? '' : window.location.hostname.toLowerCase();
+  return (url.protocol === 'http:' || url.protocol === 'https:') && LOOPBACK_HOSTS.has(host) && LOOPBACK_HOSTS.has(here);
+}
+
 export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success';
 export type PassEmailIssue = 'empty' | 'invalid' | null;
 
@@ -218,7 +239,7 @@ export const usePassStore = create<PassFlowState>()(
             // Подія замовлення могла вже змінити фазу («чекаємо», «оплачено») — тоді не повертаємо «переходимо».
             if (get().phase === 'form' && res.value.order.status === 'open') set({ phase: 'opening' });
             // Сторінка оплати провайдера (Creem): переходимо на видану адресу; імітація дає не-адресу (`#sim-checkout`) — лишаємось.
-            if (/^https?:\/\//i.test(res.value.checkoutUrl)) window.location.assign(res.value.checkoutUrl);
+            if (isPayPageUrl(res.value.checkoutUrl)) window.location.assign(res.value.checkoutUrl);
             return;
           }
           // На цю адресу пас уже оформлено — як перевірка форми; інакше — «Не вдалося відкрити оплату» (гроші не списано).

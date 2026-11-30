@@ -2,11 +2,13 @@
  * `POST /api/webhooks/creem` (SPEC-17 [П-4], [А8]; AC-14…AC-16, AC-24, EC-6, NFR-1, NFR-4): no session, no cookie,
  * `sameOriginExempt`, `rawBody`, 64 KiB, rate row `creem-webhook` by IP. Order of steps:
  * size (pipeline, 413) → `creem-signature` over the exact bytes in constant time (401 + `payments/webhook-signature`,
- * ≥10 in 10 min → `payments/webhook-signature-burst`) → only then `JSON.parse` and the envelope → the inbox row in one
+ * ≥10 in 10 min → `payments/webhook-signature-burst`) → only then `JSON.parse` and the envelope → an event whose
+ * `object.mode` is of the other Creem mode is ignored (200, nothing stored, `payments/mode-mismatch`, S17-08) → the inbox row in one
  * transaction (a known event id or business key → 200 duplicate; a failed write → 503 so Creem retries) → inline
  * processing within 5 s (a failure or a timeout still answers 200: the `inbox-retry` job completes the row) → 200.
  */
 import { randomUUID } from 'node:crypto';
+import { eventModeMatches } from '../domain/payments/mode';
 import { inboxStore, creemEnvelope, projectEvent } from '../payments/inbox';
 import { verifyCreemSignature, webhookSecretOf } from '../payments/signature';
 import type { FastStore } from '../ports';
@@ -86,6 +88,12 @@ export const creemWebhookRoute: RouteRow = {
     }
     const envelope = creemEnvelope.safeParse(parsed);
     if (!envelope.success) return failure('validation', { reason: 'invalid-input' });
+    const mode = ctx.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
+    if (!eventModeMatches(envelope.data.object.mode, mode)) {
+      ctx.deps.alarm.raise({ level: 'page', source: 'payments', code: 'payments/mode-mismatch', details: { eventId: envelope.data.id } });
+      ctx.log.info({ event: 'metric', metric: 'payments.webhooks', result: 'mode-mismatch' });
+      return { ok: true, value: { state: 'ignored' } };
+    }
     const now = ctx.clock.now();
     const projection = projectEvent(envelope.data, now);
 

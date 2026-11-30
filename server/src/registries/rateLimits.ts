@@ -72,6 +72,12 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // creates a provider session, never counted in one process only).
   { key: 'checkout-start', limit: 5, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
   { key: 'checkout-start-day', limit: 20, windowMs: 86_400_000, keys: ['subject'], onStoreDown: 'fail-closed' },
+  // The same per client (S17-01, S15-03 pattern): guests are minted per request, and a guest aged past the card-testing
+  // "new" window is not tightened, so the subject rows alone do not bound one address. Every start and every repeat of
+  // a clientId (each is a Creem call) counts: 10 a minute and 50 a day per client (ipDay); refused if Redis is down.
+  // Keyed rows (`ipDay` value, counted by the handler).
+  { key: 'checkout-start-ip', limit: 10, windowMs: 60_000, keys: [], onStoreDown: 'fail-closed' },
+  { key: 'checkout-start-ip-day', limit: 50, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
   // Card-testing tightening (SPEC-17 AC-38, [П-9]): while the guard is raised a new subject also claims 1 per 10 min
   // per subject and per client (ipDay).
   { key: 'checkout-start-tight', limit: 1, windowMs: 600_000, keys: ['subject', 'ipDay'], onStoreDown: 'fail-closed' },

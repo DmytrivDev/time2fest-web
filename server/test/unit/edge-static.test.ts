@@ -54,6 +54,8 @@ describe('edge privacy, static (SPEC-05)', () => {
       'test-doors/rights.ts',
       // SPEC-15 S15-01/S15-03: the outer chat limits (history, send, react) key on the daily fingerprint, like `auth/codeFlow.ts`.
       'endpoints/chatServices.ts',
+      // SPEC-17 AC-38 / S17-01: checkout start keys the card-testing guard and the per-client start rows on it.
+      'endpoints/checkout.ts',
     ]);
     const calls = /\b(fingerprintOf|daySalts)\(|\.ipDay\(/;
     const found = files(SRC).filter((f) => calls.test(readFileSync(f, 'utf8'))).map(rel);

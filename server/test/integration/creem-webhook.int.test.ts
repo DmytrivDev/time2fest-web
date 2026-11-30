@@ -113,6 +113,21 @@ describe('creem webhook pipeline', { timeout: 120_000 }, () => {
     expect(await eventCount()).toBe(before);
   });
 
+  it('a signed event of the other mode (object.mode prod while CREEM_MODE is test) → 200 ignored, nothing stored, one page (S17-08)', async () => {
+    const o = await order('wh-mode');
+    const eventId = `evt_${randomBytes(8).toString('hex')}`;
+    eventIds.push(eventId);
+    const ev = JSON.parse(completedEvent({ orderId: o.orderId, checkoutId: o.checkoutId, eventId })) as { object: Record<string, unknown> };
+    ev.object.mode = 'prod';
+    const before = await eventCount();
+    const res = await postWebhook(p.h, JSON.stringify(ev));
+    expect(res.status).toBe(200);
+    expect((await json(res)).value?.state).toBe('ignored');
+    expect(await eventCount()).toBe(before);
+    expect((await orderRows(p.pool, { id: o.orderId }))[0]!.status).toBe('pending');
+    expect(alarms.filter((a) => a.code === 'payments/mode-mismatch')).toEqual([expect.objectContaining({ level: 'page', details: { eventId } })]);
+  });
+
   it('a foreign Origin is not refused (sameOriginExempt) and no cookie is set', async () => {
     const o = await order('wh-origin');
     const raw = completedEvent({ orderId: o.orderId, checkoutId: o.checkoutId });
@@ -245,6 +260,32 @@ describe('creem webhook pipeline', { timeout: 120_000 }, () => {
       await healGrant();
       // Leave nothing `received` for other tests' retry runs.
       await p.pool.query(`UPDATE payment_events SET state = 'ignored' WHERE provider_event_id = $1`, [eventId]);
+    }
+  });
+
+  it('stuck after 10 attempts, then a manual resend (new event id, same checkout) → processed, pass granted (S17-04)', async () => {
+    const o = await order('wh-resend');
+    const eventId = `evt_${randomBytes(8).toString('hex')}`;
+    const resendId = `evt_${randomBytes(8).toString('hex')}`;
+    eventIds.push(eventId, resendId);
+    await failGrant(o.orderId);
+    try {
+      expect((await postWebhook(p.h, completedEvent({ orderId: o.orderId, checkoutId: o.checkoutId, eventId }))).status).toBe(200);
+      const runner = paymentsRunnerOf(p.h.deps);
+      const at = Number((await inboxRows(p.pool, { eventId }))[0]!.received_at) + 60_000;
+      for (let i = 0; i < 11; i += 1) await runner.tick(at + i * 15_000, ['inbox-retry']);
+      expect(Number((await inboxRows(p.pool, { eventId }))[0]!.attempts)).toBe(10);
+      await healGrant();
+      // Once stuck, a resend with the same business key revives the original row (before that it is a plain duplicate).
+      const res = await postWebhook(p.h, completedEvent({ orderId: o.orderId, checkoutId: o.checkoutId, eventId: resendId }));
+      expect(res.status).toBe(200);
+      expect((await json(res)).value?.state).toBe('processed');
+      expect((await inboxRows(p.pool, { eventId }))[0]!.state).toBe('processed');
+      expect((await inboxRows(p.pool, { eventId: resendId }))[0]!.state).toBe('duplicate');
+      expect(await passOf(o.orderId)).toHaveLength(1);
+    } finally {
+      await healGrant();
+      await p.pool.query(`UPDATE payment_events SET state = 'ignored' WHERE provider_event_id = $1 AND state = 'received'`, [eventId]);
     }
   });
 });

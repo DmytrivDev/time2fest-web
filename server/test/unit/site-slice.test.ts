@@ -29,7 +29,7 @@ const fake = [
 describe('SiteStateView', () => {
   it('shows exactly the empty-port text and no select when the products port is empty', () => {
     const out = html(base);
-    expect(out).toContain('Товарів ще немає — ціни з’являться після підключення PayPro (SPEC-17)');
+    expect(out).toContain('Товарів ще немає — запустіть імпорт товарів Creem (import products), і ціни з’являться тут');
     expect(out).not.toContain('<select');
   });
 

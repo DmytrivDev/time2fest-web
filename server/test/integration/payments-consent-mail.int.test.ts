@@ -28,6 +28,7 @@ import {
   webhookForwarder,
   type PaymentsHarness,
   type RecordingMail,
+  resetStartIpLimits,
 } from './payments-support';
 
 let p: PaymentsHarness;
@@ -86,6 +87,7 @@ beforeAll(async () => {
   });
 }, 300_000);
 beforeEach(async () => {
+  await resetStartIpLimits(p.h);
   alarms = [];
   mail = recordingMail();
   p.h.deps.mail = mail as unknown as MailService;

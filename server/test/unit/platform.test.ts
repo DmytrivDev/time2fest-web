@@ -87,7 +87,8 @@ describe('environment', () => {
       denylist,
     );
     expect(prod.ok).toBe(true);
-    expect(loadEnv(rawEnv({ ...conventional, T2F_ENV: undefined }), envRegistry)).toEqual({ ok: false, failing: ['T2F_ALLOWED_ORIGINS'] });
+    // S17-08: production has no default Creem mode either.
+    expect(loadEnv(rawEnv({ ...conventional, T2F_ENV: undefined }), envRegistry)).toEqual({ ok: false, failing: ['CREEM_MODE', 'T2F_ALLOWED_ORIGINS'] });
   });
 
   it('test class: database and Redis on loopback, a t2f_ database and a t2f:<slug>: prefix; refused by name only', () => {

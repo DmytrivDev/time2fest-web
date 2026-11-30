@@ -2,8 +2,9 @@
  * Creem failure signal and the payments autopause (SPEC-17 [П-8]; AC-13 count, AC-34 … AC-37, EC-11, EC-12), ring 3.
  *
  * - `record(report)` — every outcome of our Creem calls (the client's `onOutcome`): only a provider failure by [А17]
- *   (timeout, network, 5xx, 429, 401/403, unparseable) counts; 400/404 describe the data we sent and are ignored, so
- *   bad client data never pauses payments. Failures go to a 60 s sliding window in the fast store (all nodes).
+ *   (timeout, network, 5xx, 401/403, unparseable) counts; 400/404 describe the data we sent and are ignored, so
+ *   bad client data never pauses payments. A 429 is our own request rate, driven by client starts (S17-01): it never
+ *   counts toward the pause; 10 of them in 60 s raise `payments/creem-rate-limited` (`log`, at most once in 10 min). Failures go to a 60 s sliding window in the fast store (all nodes).
  *   The 3rd failure in 60 s trips the pause at once.
  * - `trip` — only while `payments` is on and no pause is set: `toggle(payments=false, 'auto')` (CAP-SITE, actor
  *   CAP-PAY, one journal row) and `payments/autopause` (`page`) once (only the toggle that changed raises it).
@@ -28,6 +29,8 @@ export const RESUME_AFTER_MS = 5 * 60_000;
 export const LONG_EVERY_MS = 30 * 60_000;
 const FAILURE_BUCKET_MS = 5_000;
 const MARK_TTL_MS = 7 * 24 * 3_600_000;
+export const RATE_LIMITED_THRESHOLD = 10;
+const RATE_LIMITED_ALARM_EVERY_MS = 10 * 60_000;
 export const AUTORESUME = 'payments/autoresume';
 
 /** Who pauses and resumes payments in the site journal. */
@@ -35,6 +38,8 @@ export const CAP_PAY_ACTOR: Actor = Object.freeze({ kind: 'system', id: 'payment
 
 export const HEALTH_KEYS = {
   failures: 'payments:creem-fail',
+  rateLimited: 'payments:creem-429',
+  rateLimitedAt: 'payments:creem-429:alarm-at',
   pausedSince: 'payments:autopause:since',
   healthySince: 'payments:autopause:healthy-since',
   longAt: 'payments:autopause:long-at',
@@ -72,6 +77,7 @@ const num = (v: string | null): number | null => (v === null || !Number.isFinite
 
 export function createAutopause(deps: AutopauseDeps): Autopause {
   const window = slidingWindow(deps.fast, HEALTH_KEYS.failures, FAILURE_WINDOW_MS, FAILURE_BUCKET_MS);
+  const limited = slidingWindow(deps.fast, HEALTH_KEYS.rateLimited, FAILURE_WINDOW_MS, FAILURE_BUCKET_MS);
   const metric = (name: string, result: string) => deps.log.info({ event: 'metric', metric: name, result });
 
   async function clearMarks(): Promise<void> {
@@ -97,7 +103,18 @@ export function createAutopause(deps: AutopauseDeps): Autopause {
   }
 
   async function record(report: CreemCallReport, now: number): Promise<void> {
-    metric('payments.creem', report.ok ? 'ok' : report.providerFailure ? 'failure' : 'rejected');
+    const rateLimited = !report.ok && report.kind === 'http' && report.status === 429;
+    metric('payments.creem', report.ok ? 'ok' : report.providerFailure ? 'failure' : rateLimited ? 'rate-limited' : 'rejected');
+    if (rateLimited) {
+      const n = await limited.hit(now);
+      if (n < RATE_LIMITED_THRESHOLD) return;
+      const fast = deps.fast();
+      const last = num(await fast.get(HEALTH_KEYS.rateLimitedAt));
+      if (last !== null && now - last < RATE_LIMITED_ALARM_EVERY_MS) return;
+      await fast.set(HEALTH_KEYS.rateLimitedAt, String(now), MARK_TTL_MS);
+      deps.alarm.raise({ level: 'log', source: 'payments', code: 'payments/creem-rate-limited', details: { count: n } });
+      return;
+    }
     if (report.ok || !report.providerFailure) return;
     const count = await window.hit(now);
     if (count >= FAILURE_THRESHOLD) await trip(now, count);
@@ -178,6 +195,8 @@ export function createAutopause(deps: AutopauseDeps): Autopause {
     trip,
     async reset() {
       await window.clear();
+      await limited.clear();
+      await deps.fast().del(HEALTH_KEYS.rateLimitedAt);
       await clearMarks();
     },
     job,

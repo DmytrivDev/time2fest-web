@@ -3,6 +3,7 @@
  * schemas. Never sends `custom_price` (the $7 lives on the product); never logs or returns bodies (NFR-7).
  */
 import { z } from 'zod';
+import { isAllowedCheckoutUrl, isLoopbackOrigin } from '../domain/payments/checkoutUrl';
 import { isProviderFailure } from '../domain/payments/failure';
 import type {
   CreateCheckoutInput,
@@ -74,9 +75,13 @@ const pageSchema = z.looseObject({
 
 const refundSchema = z.looseObject({ status: z.enum(['pending', 'requiresAction', 'succeeded', 'failed', 'canceled']) });
 
-function mapCheckout(c: z.infer<typeof checkoutSchema>): CreemCheckout {
+/**
+ * `allowLoopback` — the fake's loopback pay page is accepted (the client's own base is loopback). Any other
+ * `checkout_url` than `https://*.creem.io` is dropped, so the start answers `no-url` (S17-03).
+ */
+function mapCheckout(c: z.infer<typeof checkoutSchema>, allowLoopback: boolean): CreemCheckout {
   const out: CreemCheckout = { id: c.id, status: c.status };
-  if (c.checkout_url) out.checkoutUrl = c.checkout_url;
+  if (c.checkout_url && isAllowedCheckoutUrl(c.checkout_url, allowLoopback)) out.checkoutUrl = c.checkout_url;
   if (c.request_id) out.requestId = c.request_id;
   const order = c.order;
   const orderId = idOf(order);
@@ -114,6 +119,8 @@ export interface CreemClientOptions {
 export function createCreemClient(opts: CreemClientOptions): CreemPort {
   const base = opts.baseUrl.replace(/\/+$/, '');
   const timeoutMs = opts.timeoutMs ?? CREEM_TIMEOUT_MS;
+  // Only a client of the fake (loopback base, `test` class) may hand out a loopback pay page.
+  const mapCk = (c: z.infer<typeof checkoutSchema>) => mapCheckout(c, isLoopbackOrigin(base));
 
   async function call<R, T>(
     op: string,
@@ -190,9 +197,9 @@ export function createCreemClient(opts: CreemClientOptions): CreemPort {
           ...(input.email !== undefined ? { customer: { email: input.email } } : {}),
         },
         checkoutSchema,
-        mapCheckout,
+        mapCk,
       ),
-    getCheckout: (id) => call('getCheckout', 'GET', '/checkouts', { checkout_id: id }, undefined, checkoutSchema, mapCheckout),
+    getCheckout: (id) => call('getCheckout', 'GET', '/checkouts', { checkout_id: id }, undefined, checkoutSchema, mapCk),
     getProduct: (id) =>
       call('getProduct', 'GET', `/products/${encodeURIComponent(id)}`, {}, undefined, productSchema, (p): CreemProduct => ({
         id: p.id,

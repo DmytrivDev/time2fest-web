@@ -580,6 +580,15 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       },
       {
         source: 'payments',
+        code: 'payments/creem-rate-limited',
+        // S17-01: a 429 is our own request rate (client starts), so it never pauses payments; a run of them is logged.
+        level: 'log',
+        meaning: 'Creem часто відповідає 429 (забагато запитів від нас).',
+        action: 'Перевірити, чи немає сплеску стартів оплати з одних адрес; за потреби посилити ліміти старту.',
+        detailKeys: ['count'],
+      },
+      {
+        source: 'payments',
         code: 'payments/dispute',
         level: 'page',
         meaning: 'Покупець відкрив суперечку (dispute) щодо платежу.',
@@ -601,6 +610,15 @@ export const opsRegistry: readonly OpsDomainRow[] = [
         meaning: 'Сума, валюта або товар платежу не збігаються із замовленням.',
         action: 'Перевірити платіж у Creem; повернення коштів запущено автоматично.',
         detailKeys: ['orderId'],
+      },
+      {
+        source: 'payments',
+        code: 'payments/mode-mismatch',
+        // S17-08: a signed event of the other Creem mode (test vs live) is ignored, never processed.
+        level: 'page',
+        meaning: 'Вебхук Creem прийшов з іншого режиму (тест або бойовий), ніж налаштовано на сервері.',
+        action: 'Перевірити CREEM_MODE і адресу вебхука в панелі Creem для обох режимів; подію проігноровано.',
+        detailKeys: ['eventId'],
       },
       {
         source: 'payments',

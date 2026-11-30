@@ -15,7 +15,7 @@ import { createPaymentsService } from '../../src/payments/service';
 import type { AlarmInput } from '../../src/ports';
 import { testEmail } from '../support/testEmail';
 import { ORIGIN } from './helpers';
-import { clientId, newJar, orderRows, paymentsHarness, resetFake, selectPass, startBody, subjectOf, type PaymentsHarness } from './payments-support';
+import { clientId, newJar, orderRows, paymentsHarness, resetFake, resetStartIpLimits, selectPass, startBody, subjectOf, type PaymentsHarness } from './payments-support';
 
 let p: PaymentsHarness;
 let version = 0;
@@ -53,6 +53,7 @@ beforeAll(async () => {
   });
 }, 300_000);
 beforeEach(async () => {
+  await resetStartIpLimits(p.h);
   await resetFake(p.fake);
   version = await selectPass(p.h);
   await guard().reset();

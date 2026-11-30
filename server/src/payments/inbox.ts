@@ -143,6 +143,9 @@ function rowOf(r: Record<string, unknown>): InboxRow {
   };
 }
 
+/** Attempts after which a `received` row is stuck (`payments/inbox-stuck`) and no longer retried by the runner. */
+export const INBOX_MAX_ATTEMPTS = 10;
+
 export type ReceiveResult = { kind: 'received'; row: InboxRow } | { kind: 'duplicate'; by: 'event-id' | 'business-key' };
 
 export interface InboxStore {
@@ -170,6 +173,20 @@ export const inboxStore: InboxStore = {
     if (raw !== undefined) return { kind: 'received', row: rowOf(raw) };
     const known = await q.query(`SELECT 1 FROM payment_events WHERE provider_event_id = $1`, [projection.eventId]);
     if (known.rowCount > 0) return { kind: 'duplicate', by: 'event-id' };
+    // A manual resend of a STUCK row (S17-04, DR-10 recovery): the row with the same business key that is still
+    // `received` with its attempts used up gets a fresh set of attempts and is handed back for processing; the resend
+    // itself is kept below as `duplicate`.
+    const revived =
+      key === null
+        ? undefined
+        : (
+            await q.query(
+              `UPDATE payment_events SET attempts = 0
+                WHERE event_type = $1 AND business_key = $2 AND state = 'received' AND attempts >= $3
+                RETURNING ${SELECT}`,
+              [projection.eventType, key, INBOX_MAX_ATTEMPTS],
+            )
+          ).rows[0];
     // A manual resend: a new event id with a known business key (EC-5) — kept as `duplicate`, never processed.
     await q.query(
       `INSERT INTO payment_events (id, provider_event_id, event_type, business_key, state, projection, received_at, processed_at)
@@ -177,6 +194,7 @@ export const inboxStore: InboxStore = {
        ON CONFLICT (provider_event_id) DO NOTHING`,
       [id, projection.eventId, projection.eventType, key, JSON.stringify(projection), now],
     );
+    if (revived !== undefined) return { kind: 'received', row: rowOf(revived) };
     return { kind: 'duplicate', by: 'business-key' };
   },
   async byId(q, id) {

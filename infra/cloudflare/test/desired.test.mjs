@@ -41,7 +41,7 @@ describe('desiredState(test)', () => {
   });
 
   it('вебхук Creem: без умови на адресу, лише хост test (без --allow-main-domain); дверцята-відлуння — лише хост test', () => {
-    const webhook = '(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem")';
+    const webhook = '(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and http.request.method eq "POST")';
     const echo = '(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/_test/edge-echo")';
     expect(MAIN_SITE_HOST).toBe('time2fest.com');
     expect(MAIN_HOSTS).toContain(MAIN_SITE_HOST);
@@ -52,12 +52,12 @@ describe('desiredState(test)', () => {
   });
 
   it('реєстр винятків: рядок Creem у всіх середовищах і на робочому домені; PayPro немає', () => {
-    expect(EXEMPT_PATHS.find((e) => e.path === '/api/webhooks/creem')).toEqual({ path: '/api/webhooks/creem', envs: 'all', mainDomain: true });
+    expect(EXEMPT_PATHS.find((e) => e.path === '/api/webhooks/creem')).toEqual({ path: '/api/webhooks/creem', envs: 'all', mainDomain: true, method: 'POST' });
     expect(JSON.stringify(EXEMPT_PATHS).toLowerCase()).not.toContain('paypro');
     const reh = desiredState(['rehearsal'], { mainDomain: true }).rulesets[PHASE_CUSTOM]?.find((r) => r.ref === 't2f-skip-exempt');
-    expect(reh?.expression).toBe('(http.host in {"rehearsal.time2fest.com" "time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem")');
+    expect(reh?.expression).toBe('(http.host in {"rehearsal.time2fest.com" "time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and http.request.method eq "POST")');
     const cfg = desiredState(['test'], { mainDomain: true }).rulesets[PHASE_CONFIG]?.find((r) => r.ref === 't2f-exempt-config');
-    expect(cfg?.expression).toContain('{"test.time2fest.com" "time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem")');
+    expect(cfg?.expression).toContain('{"test.time2fest.com" "time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and http.request.method eq "POST")');
     expect(cfg?.expression).toContain('{"test.time2fest.com"} and http.request.uri.path eq "/api/_test/edge-echo")');
   });
 

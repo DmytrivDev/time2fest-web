@@ -113,6 +113,36 @@ describe('applyEvent — every status × event', () => {
     const r = applyEvent(st('cancelled'), { type: 'cancel' });
     expect(r.ok && r.changed).toBe(false);
   });
+
+  it('flag-refund (A17-02): only paid without a mark → refundNeeded with the reason; anything else unchanged', () => {
+    const r = applyEvent(st('paid'), { type: 'flag-refund', reason: 'pass-owned' });
+    expect(r.ok && r.next).toEqual({ status: 'paid', internal: 'refundNeeded', refundReason: 'pass-owned' });
+    expect(kinds(r)).toEqual(['publish']);
+    for (const status of ORDER_STATUSES.filter((x) => x !== 'paid')) {
+      const o = applyEvent(st(status), { type: 'flag-refund', reason: 'merchant' });
+      expect(o.ok && o.changed, status).toBe(false);
+    }
+    const marked = applyEvent(st('paid', { internal: 'refundDue' }), { type: 'flag-refund', reason: 'merchant' });
+    expect(marked.ok && marked.changed).toBe(false);
+  });
+
+  it('erase (A17-02, [А24]) for every status: open/pending → cancelled+erased; paid/refunded unchanged; others → erased; no effects', () => {
+    const expected: Record<OrderStatus, { status: OrderStatus; internal: string | null }> = {
+      open: { status: 'cancelled', internal: 'erased' },
+      pending: { status: 'cancelled', internal: 'erased' },
+      paid: { status: 'paid', internal: null },
+      declined: { status: 'declined', internal: 'erased' },
+      cancelled: { status: 'cancelled', internal: 'erased' },
+      expired: { status: 'expired', internal: 'erased' },
+      refunded: { status: 'refunded', internal: null },
+    };
+    for (const status of ORDER_STATUSES) {
+      const r = applyEvent(st(status), { type: 'erase' });
+      expect(r.ok && { status: r.next.status, internal: r.next.internal }, status).toEqual(expected[status]);
+      expect(r.ok && r.effects, status).toEqual([]);
+    }
+    expect(applyEvent(st('cancelled', { internal: 'erased' }), { type: 'erase' })).toMatchObject({ ok: true, changed: false });
+  });
 });
 
 describe('safeReturnPath (AC-8)', () => {
@@ -143,6 +173,16 @@ describe('consent (AC-6) and locale', () => {
   });
   for (const bad of [{ ...ok, age18: false }, { ...ok, immediateSupply: 'true' }, { ...ok, textVersion: '1999-01-01' }, { age18: true }, null, 'yes'])
     it(`refuses ${JSON.stringify(bad)}`, () => expect(consentRecord(bad, 1)).toBeNull());
+  it('only the current edition; the previous one until 24 h after the newest date (S17-07)', () => {
+    const v = ['2026-11-26', '2026-12-03'];
+    const day = Date.parse('2026-12-03T00:00:00Z');
+    const c = (textVersion: string) => ({ ...ok, textVersion });
+    expect(consentRecord(c('2026-12-03'), day - 5 * 86_400_000, v)?.textVersion).toBe('2026-12-03');
+    expect(consentRecord(c('2026-11-26'), day + 86_400_000 - 1, v)?.textVersion).toBe('2026-11-26');
+    expect(consentRecord(c('2026-11-26'), day + 86_400_000, v)).toBeNull();
+    expect(consentRecord(c('2026-12-03'), day + 90 * 86_400_000, v)?.textVersion).toBe('2026-12-03');
+    expect(consentRecord(c('2026-11-19'), day - 86_400_000, ['2026-11-19', '2026-11-26', '2026-12-03'])).toBeNull();
+  });
   it('locale uk/en/es/fr kept, anything else → en', () => {
     expect(['uk', 'en', 'es', 'fr'].map(orderLocale)).toEqual(['uk', 'en', 'es', 'fr']);
     expect([undefined, 'de', 'UK', 5].map(orderLocale)).toEqual(['en', 'en', 'en', 'en']);

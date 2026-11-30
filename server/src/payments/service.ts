@@ -4,7 +4,10 @@
  * `start` — order of checks: consent → idempotency by `(subject, clientId)` (a `pending` order is returned with its
  * session URL; an `open` one retries the session, AC-13) → sale limit (AC-11) → switches and the selected pass
  * product (AC-10) → `priceVersion` (AC-5) → card-testing guard (AC-38) → email → `pass-owned` (AC-9) → insert `open` → `POST /v1/checkouts`
- * (never a custom price) → `pending`. The rate rows run in the route before. "Now" is the server clock (NFR-6).
+ * (never a custom price) → `pending`. `pass-owned` is answered only from what the caller already holds (S17-02): the
+ * device's or the account's pass, or a pass on the signed-in account's own email. A typed email that is not the
+ * caller's own is never looked up, so the start is not an oracle for "this address bought a pass"; a paid duplicate
+ * is refunded by the processor (AC-21). The rate rows run in the route before. "Now" is the server clock (NFR-6).
  * `status` / `cancel` / `openList` — only the order's subject, its account, its device; anything else is the one
  * `notFound()` body (AC-26). Emails are never logged.
  */
@@ -18,7 +21,7 @@ import type { PassView } from '../domain/rights/passView';
 import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { CardTesting } from './cardTesting';
 import type { CreemPort } from './ports';
-import { canSee, ordersStore, type OrderRow, type OrderViewer, type OrdersStore } from './store';
+import { canSee, ordersStore, seenByDeviceOnly, type OrderRow, type OrderViewer, type OrdersStore } from './store';
 
 export interface PaymentsServiceDeps {
   db(): Promise<RightsDb>;
@@ -85,6 +88,13 @@ export function toWire(row: OrderRow): Order {
   };
 }
 
+/** The wire view for a viewer: without the buyer's email when only the shared device links them (S17-06). */
+function wireFor(row: OrderRow, viewer: OrderViewer): Order {
+  const wire = toWire(row);
+  if (seenByDeviceOnly(row, viewer)) delete wire.email;
+  return wire;
+}
+
 /** `<origin><safe path>?order=<id>` (AC-8, [А4]). */
 export function successUrl(origin: string, returnPath: string, orderId: string): string {
   const url = new URL(safeReturnPath(returnPath), origin);
@@ -133,16 +143,10 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     return out;
   }
 
+  /** Through the state machine (`flag-refund`, A17-02); `transition` publishes after commit. */
   async function flagRefund(id: string, reason: RefundReason): Promise<boolean> {
-    const db = await deps.db();
-    const row = await db.tx(async (q: RightsQuery) => {
-      const cur = await store.lockForUpdate(q, id);
-      if (cur === null || cur.status !== 'paid' || cur.internal !== null) return null;
-      return store.update(q, id, 'paid', { internal: 'refundNeeded', refundReason: reason, updatedAt: Math.max(deps.now(), cur.updatedAt) });
-    });
-    if (row === null) return false;
-    await deps.publish(row.accountId, toWire(row));
-    return true;
+    const out = await transition(id, { type: 'flag-refund', reason });
+    return out !== null && 'row' in out && out.changed;
   }
 
   /** `POST /v1/checkouts` for an `open` order, then `pending` (AC-7, AC-13). */
@@ -173,12 +177,23 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     return { ok: true, value: { order: toWire(row), checkoutUrl: got.data.checkoutUrl } };
   }
 
+  /** The sale is open: before the sale end, both switches on, a pass selected, a Creem client (AC-10, AC-11). */
+  async function saleOpen(now: number): Promise<{ selection: NonNullable<SiteRecord['productSelections']['pass']>; creem: CreemPort } | null> {
+    if (now >= deps.saleEnd()) return null;
+    const record = await deps.site();
+    const selection = record.productSelections.pass;
+    const creem = deps.creem();
+    if (!record.switches.payments || !record.switches.pass || selection === undefined || creem === undefined) return null;
+    return { selection, creem };
+  }
+
   async function existing(row: OrderRow, origin: string): Promise<Result<CheckoutSession>> {
     if (wireStatus(row) === 'paid' || row.status === 'refunded') return fail('conflict', 'pass-owned');
     if (row.status !== 'open' && row.status !== 'pending') return fail('conflict');
-    const creem = deps.creem();
-    if (creem === undefined) return PAYMENTS_OFF;
-    return row.status === 'pending' ? resume(row, creem) : createSession(row, origin, creem);
+    // A repeat never bypasses a pause or the sale end (S17-09): no payable URL, no new session while off.
+    const open = await saleOpen(deps.now());
+    if (open === null) return PAYMENTS_OFF;
+    return row.status === 'pending' ? resume(row, open.creem) : createSession(row, origin, open.creem);
   }
 
   async function accountEmail(db: RightsQuery, accountId: string): Promise<string | null> {
@@ -199,11 +214,9 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       const prior = await store.byClient(db, subject, body.clientId);
       if (prior !== null) return existing(prior, origin);
 
-      if (now >= deps.saleEnd()) return PAYMENTS_OFF;
-      const record = await deps.site();
-      const selection = record.productSelections.pass;
-      const creem = deps.creem();
-      if (!record.switches.payments || !record.switches.pass || selection === undefined || creem === undefined) return PAYMENTS_OFF;
+      const open = await saleOpen(now);
+      if (open === null) return PAYMENTS_OFF;
+      const { selection, creem } = open;
       if (body.priceVersion !== selection.priceVersion) return fail('conflict', 'price-changed');
 
       const accountId = subjectKind === 'account' ? subject : null;
@@ -212,10 +225,13 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
         if (!admitted.ok) return admitted;
       }
       const formEmail = body.email?.trim().toLowerCase();
-      const email = formEmail !== undefined && formEmail !== '' ? formEmail : accountId !== null ? (await accountEmail(db, accountId))?.toLowerCase() : undefined;
+      const ownEmail = accountId !== null ? (await accountEmail(db, accountId))?.toLowerCase() : undefined;
+      const email = formEmail !== undefined && formEmail !== '' ? formEmail : ownEmail;
       if (email === undefined) return fail('validation', 'invalid-input');
 
-      if ((await deps.passes.passOwnedByEmail(email)) || (await deps.passes.view({ accountId, device })).hasPass) return fail('conflict', 'pass-owned');
+      // S17-02: only the caller's own holdings answer `pass-owned`; another person's email is never checked here.
+      if ((await deps.passes.view({ accountId, device })).hasPass) return fail('conflict', 'pass-owned');
+      if (ownEmail !== undefined && ownEmail !== '' && (await deps.passes.passOwnedByEmail(ownEmail))) return fail('conflict', 'pass-owned');
 
       const inserted = await store.insert(db, {
         id: deps.newId(),
@@ -245,7 +261,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     async status(id, viewer) {
       const row = await store.byId(await deps.db(), id);
       if (row === null || !canSee(row, viewer)) return notFound();
-      return { ok: true, value: toWire(row) };
+      return { ok: true, value: wireFor(row, viewer) };
     },
 
     async cancel(id, viewer) {
@@ -254,12 +270,12 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       const out = await transition(id, { type: 'cancel' }, () => ({}));
       if (out === null) return notFound();
       if ('refuse' in out) return fail('conflict', out.refuse);
-      return { ok: true, value: toWire(out.row) };
+      return { ok: true, value: wireFor(out.row, viewer) };
     },
 
     async openList(viewer) {
       const rows = await store.openFor(await deps.db(), viewer);
-      return { ok: true, value: rows.map(toWire) };
+      return { ok: true, value: rows.map((r) => wireFor(r, viewer)) };
     },
   };
 }

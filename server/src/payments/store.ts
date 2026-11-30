@@ -217,7 +217,7 @@ export const ordersStore: OrdersStore = {
     const res = await q.query(
       `SELECT ${SELECT} FROM orders
         WHERE status IN ('open', 'pending') AND erased_at IS NULL
-          AND (subject = $1 OR device_id = $2 OR ($3::uuid IS NOT NULL AND account_id = $3::uuid))
+          AND (subject = $1 OR (device_id = $2 AND account_id IS NULL) OR ($3::uuid IS NOT NULL AND account_id = $3::uuid))
         ORDER BY created_at DESC LIMIT 50`,
       [v.subject, v.device, v.accountId],
     );
@@ -254,8 +254,21 @@ export const ordersStore: OrdersStore = {
   },
 };
 
-/** [П-12]: the order belongs to the subject that created it, its account (set at start or by the merge), its device. */
+/**
+ * [П-12]: the order belongs to the subject that created it, its account (set at start or by the merge), its device.
+ * The device alone opens only a guest order (no account): an account's order is never shown to the next person on a
+ * shared browser (S17-06).
+ */
 export function canSee(order: OrderRow, v: OrderViewer): boolean {
   if (order.erasedAt !== null) return false;
-  return order.subject === v.subject || (order.deviceId !== null && order.deviceId === v.device) || (v.accountId !== null && order.accountId === v.accountId);
+  return order.subject === v.subject || deviceOnly(order, v) || (v.accountId !== null && order.accountId === v.accountId);
+}
+
+function deviceOnly(order: OrderRow, v: OrderViewer): boolean {
+  return order.accountId === null && order.deviceId !== null && order.deviceId === v.device;
+}
+
+/** True when the viewer reaches the order only through the shared device (not its subject, not its account). */
+export function seenByDeviceOnly(order: OrderRow, v: OrderViewer): boolean {
+  return order.subject !== v.subject && !(v.accountId !== null && order.accountId === v.accountId) && deviceOnly(order, v);
 }

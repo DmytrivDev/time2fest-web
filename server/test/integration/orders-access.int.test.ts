@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../support/authClient';
 import { testEmail } from '../support/testEmail';
-import { newJar, paymentsHarness, resetFake, selectPass, startBody, subjectOf, type PaymentsHarness } from './payments-support';
+import { newJar, paymentsHarness, resetFake, resetStartIpLimits, selectPass, startBody, subjectOf, type PaymentsHarness } from './payments-support';
 
 let p: PaymentsHarness;
 let version = 0;
@@ -40,6 +40,7 @@ beforeAll(async () => {
   };
 }, 300_000);
 beforeEach(async () => {
+  await resetStartIpLimits(p.h);
   await resetFake(p.fake);
   published.length = 0;
 });

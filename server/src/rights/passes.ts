@@ -13,6 +13,7 @@
  * - `revokePass`, `passOwnedByEmail`, `hasPass`.
  * "Now" is the server's season clock, never the client. Emails are never logged.
  */
+import { grantRefSql } from '../domain/payments/grantRef';
 import { firstOpenSeason, passSeason, type SeasonCtx } from '../domain/rights/passSeason';
 import { passView, type PassView } from '../domain/rights/passView';
 import type { PassEventReason, PassEventTarget } from './events';
@@ -133,7 +134,7 @@ export function createPassService(deps: PassServiceDeps): PassService {
          WHERE device_id = $3 AND ${UNATTACHED} AND season >= $1 ORDER BY season, issued_at LIMIT 1)
        UNION ALL
        (SELECT 'r' AS k, p.season, NULL AS payment_email, p.issued_at, COALESCE(o.refunded_at, (extract(epoch FROM p.revoked_at) * 1000)::bigint) AS refunded_at
-          FROM passes p JOIN orders o ON p.grant_ref = 'creem:' || o.id::text
+          FROM passes p JOIN orders o ON p.grant_ref = ${grantRefSql('o')}
          WHERE p.source = 'purchase' AND p.revoked_at IS NOT NULL AND p.erased_at IS NULL AND p.season >= $1 AND o.status = 'refunded'
            AND ((p.attached_user_id = $2::uuid) OR (p.device_id = $3 AND p.attached_user_id IS NULL))
          ORDER BY p.revoked_at DESC LIMIT 1)`,

@@ -6,7 +6,8 @@
  * A verified `checkout.completed` turns `cancelled`/`expired` into `paid` (money taken), never `refunded`; an order
  * cancelled by data erasure (`internal = 'erased'`) is paid and auto-refunded instead of granted.
  * `applyEvent` decides the next state and the effects; the caller writes it under a row lock (conditional on the
- * previous status) and runs the effects after commit.
+ * previous status) and runs the effects after commit. Every transition goes through it (A17-02): the service's
+ * `transition`, `flagRefund` (`flag-refund`) and the subject-data erasure (`erase`).
  */
 import type { OrderStatus } from '@time2fest/contracts';
 
@@ -30,7 +31,11 @@ export type OrderEvent =
   | { type: 'expire' }
   | { type: 'checkout.completed'; mismatch?: boolean; passOwned?: boolean; accountDeleted?: boolean }
   | { type: 'refund.created' }
-  | { type: 'dispute.created' };
+  | { type: 'dispute.created' }
+  /** A paid, granted-or-not order must be refunded after commit (a grant refused as `pass-owned`, a merchant refund). */
+  | { type: 'flag-refund'; reason: RefundReason }
+  /** Data erasure of the subject ([А24], AC-46): unpaid orders are cancelled and marked; paid/refunded keep their state. */
+  | { type: 'erase' };
 
 export type OrderEffect =
   | { kind: 'grant' }
@@ -89,6 +94,16 @@ export function applyEvent(order: OrderState, event: OrderEvent): ApplyResult {
       const internal = order.internal === 'erased' ? 'erased' : null;
       // EC-4: a refund before `checkout.completed` — refunded, nothing was granted, nothing to revoke.
       return to({ status: 'refunded', internal, refundReason: reason }, order.status === 'paid' ? [{ kind: 'revoke' }] : []);
+    }
+    case 'flag-refund':
+      // Only a `paid` order without an internal mark; the caller requests the refund itself (no `autoRefund` effect).
+      return order.status === 'paid' && order.internal === null ? to({ status: 'paid', internal: 'refundNeeded', refundReason: event.reason }, []) : same(order);
+    case 'erase': {
+      if (rank(order.status) >= 2) return same(order);
+      const status = order.status === 'open' || order.status === 'pending' ? 'cancelled' : order.status;
+      if (status === order.status && order.internal === 'erased') return same(order);
+      // No publish: the subject's account and channel are gone.
+      return { ok: true, next: { ...order, status, internal: 'erased' }, changed: true, effects: [] };
     }
     case 'dispute.created': {
       const alarm: OrderEffect = { kind: 'alarm', code: 'payments/dispute' };

@@ -2,7 +2,8 @@
  * SPEC-17 W27 — the Creem failure signal and the payments autopause over the fake Creem (AC-13 count, AC-34…AC-37,
  * EC-11, EC-12):
  * - `400` ×10 on starts (bad data we send) → no failure counted, payments stay on;
- * - `500`, timeout, `429`, `403` → each counted once;
+ * - `500`, timeout, `403` → each counted once; `429` (our request rate, S17-01) never counts — 10 in 60 s raise one
+ *   `payments/creem-rate-limited` (`log`);
  * - 3 failures in 60 s → `payments:false`, `pause:'auto'`, one journal row by CAP-PAY, one `payments/autopause`,
  *   snapshot `payments:false`; more failures → no second row or alarm;
  * - healthy checks for 5 min → resumed + `payments/autoresume` (`page`: reaches Telegram); unhealthy 30 min → `payments/autopause-long`
@@ -132,13 +133,12 @@ describe('failure classification (AC-34, [А17])', () => {
     expect(alarmsOf('payments/autopause')).toHaveLength(0);
   });
 
-  it('500, timeout, 429 and 403 are each counted once', async () => {
+  it('500, timeout and 403 are each counted once', async () => {
     const ap = autopause();
     const client = (apiKey: string, timeoutMs = 5_000) => createCreemClient({ baseUrl: p.fake.url, apiKey, fetch, timeoutMs, onOutcome: ap.onOutcome });
     const cases: { name: string; knobs: Record<string, unknown>; call: () => Promise<unknown> }[] = [
       { name: '500', knobs: { forceStatus: 500 }, call: () => client(FAKE_API_KEY).getProduct(FAKE_PRODUCT_ID) },
       { name: 'timeout', knobs: { slowMs: 600 }, call: () => client(FAKE_API_KEY, 150).getProduct(FAKE_PRODUCT_ID) },
-      { name: '429', knobs: { status429: true }, call: () => client(FAKE_API_KEY).getProduct(FAKE_PRODUCT_ID) },
       { name: '403', knobs: {}, call: () => client('wrong-key').getProduct(FAKE_PRODUCT_ID) },
     ];
     for (const c of cases) {
@@ -158,6 +158,25 @@ describe('failure classification (AC-34, [А17])', () => {
     await sleep(200);
     expect(await failures()).toBe(0);
     expect((await site()).switches.payments).toBe(true);
+  });
+
+  it('429 never counts toward the pause; 10 in 60 s raise one creem-rate-limited log alarm (S17-01)', async () => {
+    const ap = autopause();
+    await ap.reset();
+    await resetFake(p.fake);
+    await fakeKnobs(p.fake, { status429: true });
+    const client = createCreemClient({ baseUrl: p.fake.url, apiKey: FAKE_API_KEY, fetch, onOutcome: ap.onOutcome });
+    for (let i = 0; i < 12; i++) {
+      const out = await client.getProduct(FAKE_PRODUCT_ID);
+      expect(out).toMatchObject({ ok: false, status: 429, providerFailure: false });
+    }
+    await until(async () => (alarmsOf('payments/creem-rate-limited').length > 0 ? true : undefined), 3_000);
+    await sleep(200);
+    expect(alarmsOf('payments/creem-rate-limited')).toHaveLength(1);
+    expect(alarmsOf('payments/creem-rate-limited')[0]).toMatchObject({ level: 'log' });
+    expect(await failures()).toBe(0);
+    expect((await site()).switches.payments).toBe(true);
+    await resetFake(p.fake);
   });
 });
 

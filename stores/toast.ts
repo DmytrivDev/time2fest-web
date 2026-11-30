@@ -17,7 +17,7 @@ import { persist } from 'zustand/middleware';
 import { validateNick } from '@/lib/chat/nick';
 import type { Ms } from '@/lib/data/types';
 import { getService } from '@/lib/api/services';
-import { PENDING_CONFIRM_MS, TOAST_PAY_MS } from '@/lib/offers/paySim';
+import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
 import type { ToastRecord } from '@/lib/toast/feed';
 import { checkToastText, type ToastIssue } from '@/lib/toast/filter';
@@ -31,8 +31,6 @@ export type ToastPhase = 'form' | 'paying' | 'failed' | 'offline' | 'success';
 export type ToastGift = 'active' | 'device' | null;
 
 export const TOAST_CONFIRM_MS = PENDING_CONFIRM_MS;
-/** Імітація: скільки триває оплата на Creem (до результату) — спільні таймінги імітації. */
-export { TOAST_PAY_MS };
 export const TOAST_STORAGE_KEY = 't2f:toast:v1';
 
 interface ToastPersisted {
@@ -141,14 +139,9 @@ export const useToastStore = create<ToastFlowState>()(
           set({ ...FORM });
         },
         resume: () => {
-          const { phase, clientId } = get();
-          if (phase !== 'paying' || !clientId) return;
-          // Замовлення немає (сховище оплат стерто) — до форми з тим самим текстом.
-          void getService('checkout')
-            .open()
-            .then((res) => {
-              if (res.ok && !res.value.some((o) => o.clientId === clientId) && get().clientId === clientId) set({ phase: 'form', pendingSince: undefined, clientId: undefined });
-            });
+          // Тостів цього сезону немає (рішення 2026-11-26): оплати тосту не буває, тож давню «paying» зі сховища не
+          // відновлюємо й до `checkout` не звертаємось — до форми з тим самим текстом.
+          if (get().phase === 'paying') set({ phase: 'form', pendingSince: undefined, clientId: undefined });
         },
       };
     },
@@ -167,16 +160,10 @@ export const useToastStore = create<ToastFlowState>()(
         // Свої тости — з обох джерел (інша вкладка могла сказати ще один).
         const ids = new Set(current.said.map((t) => t.id));
         const merged = { ...current, said: [...current.said, ...said.filter((t) => !ids.has(t.id))].sort((a, b) => a.createdAt - b.createdAt) };
+        // Давня незавершена оплата тосту (`flow`, до рішення 2026-11-26) не відновлюється: лише її текст і рівень у форму.
         const f = p.flow;
-        if (!f || f.phase !== 'paying' || current.phase !== 'form' || !isToastTier(f.tier)) return merged;
-        return {
-          ...merged,
-          phase: 'paying',
-          tier: f.tier,
-          text: typeof f.text === 'string' ? f.text : '',
-          pendingSince: typeof f.pendingSince === 'number' ? f.pendingSince : undefined,
-          clientId: typeof f.clientId === 'string' ? f.clientId : undefined,
-        };
+        if (!f || current.phase !== 'form' || !isToastTier(f.tier)) return merged;
+        return { ...merged, tier: f.tier, text: typeof f.text === 'string' ? f.text : merged.text };
       },
     },
   ),

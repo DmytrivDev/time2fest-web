@@ -33,6 +33,7 @@ import {
   webhookForwarder,
   type PaymentsHarness,
   type RecordingMail,
+  resetCardTesting,
 } from './payments-support';
 
 let p: PaymentsHarness;
@@ -56,6 +57,7 @@ const projections = async (orderId: string) =>
 beforeAll(async () => {
   p = await paymentsHarness();
   version = await selectPass(p.h);
+  await resetCardTesting(p.h);
   forwarder = await webhookForwarder(p.h);
   savedMail = p.h.deps.mail;
   mail = recordingMail();

@@ -636,7 +636,7 @@ async function runChat(a, wt) {
 /** The fake Creem's published test values (`fakes/creem/server.mjs`): the served server must run with them. */
 const FAKE_WEBHOOK_SECRET = 'whsec_fake_webhook_secret';
 const FAKE_PRODUCT_ID = 'prod_fake_pass';
-const PASS_TEXT_VERSION = '2026-11-26';
+const PASS_TEXT_VERSION = '2026-12-03'; // the newest edition (S17-07: the previous one is refused 24 h after it)
 
 /** @param {string} rate `N/unit` @returns {number} events per second */
 export function ratePerSecond(rate) {
@@ -778,7 +778,10 @@ async function runPayments(a, wt) {
         const { cookies } = await guests(count, false);
         fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(cookies), { mode: 0o600 });
         await control({ slowMs: 500 });
+        // `checkout-start-ip` is 10 a minute per client (S17-01); a local run is one client, so its counters are dropped
+        // every second (the start rate is 5/s).
         clearRateKeys(wt, '*rl:checkout-start*');
+        sweep = setInterval(() => clearRateKeys(wt, '*rl:checkout-start-ip*'), 1_000);
       }
       const env = paymentsEnv(a, port, part, priceVersion);
       const envFile = path.join(tmp, `${part}.env`);

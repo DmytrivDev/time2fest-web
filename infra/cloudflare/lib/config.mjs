@@ -13,12 +13,13 @@ export const MAIN_SITE_HOST = 'time2fest.com';
  * на зоні (`zone.bot_fight_mode: false` у бажаному стані; вмикає/вимикає оркестратор після «так» власника).
  * `envs` — 'all' або перелік середовищ; `sources` — якщо задано, виняток діє лише для цих адрес джерела;
  * `mainDomain` — виняток діє й на `MAIN_SITE_HOST` (такий рядок охороняє `--allow-main-domain`).
- * @type {{ path: string, envs: 'all' | string[], sources?: string[], mainDomain?: boolean }[]}
+ * `method` — виняток лише для цього методу (вебхук Creem — лише POST, S17-10).
+ * @type {{ path: string, envs: 'all' | string[], sources?: string[], mainDomain?: boolean, method?: string }[]}
  */
 export const EXEMPT_PATHS = [
   // Вебхук Creem: фіксованих адрес відправника Creem не публікує — без умови на адресу; справжність — лише
   // підпис `creem-signature` на сервері (SPEC-17 AC-57, DR-8).
-  { path: '/api/webhooks/creem', envs: 'all', mainDomain: true },
+  { path: '/api/webhooks/creem', envs: 'all', mainDomain: true, method: 'POST' },
   // Лише хост тестового середовища і без умови на адресу: так виняток перевіряється наживо.
   { path: '/api/_test/edge-echo', envs: ['test'] },
 ];

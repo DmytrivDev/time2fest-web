@@ -10,12 +10,12 @@ import { PAY_ROUNDTRIP_MS } from '@/lib/offers/paySim';
 import { useAuthStore } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
-import { setToastClock, TOAST_PAY_MS, useToastStore } from '@/stores/toast';
+import { setToastClock, useToastStore } from '@/stores/toast';
 import { testHasPass } from '@/tests/unit/_support/pass';
 
 const T0 = Date.UTC(2026, 11, 31, 22, 30, 0);
 const hasPass = testHasPass;
-const settle = () => act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS + TOAST_PAY_MS + 10));
+const settle = () => act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS + 10));
 
 function payToast(tier: 2 | 5 | 10, text = 'З Новим роком!') {
   const s = useToastStore.getState();

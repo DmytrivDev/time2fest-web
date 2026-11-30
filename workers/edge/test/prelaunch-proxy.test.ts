@@ -91,6 +91,16 @@ describe('prelaunch Worker /api/* (AC-56)', () => {
     expect(stub.calls.map((c) => `${c.method} ${c.url}`)).toEqual(['POST /api/checkout', 'GET /api/orders?open=1']);
   });
 
+  it('GET /api/time is the edge clock; a public route goes through the edge handler (S17-10), not straight to the origin', async () => {
+    const t = await worker.fetch(new Request(`${SITE}/api/time`), live());
+    expect(t.status).toBe(200);
+    expect(((await t.json()) as { now: number }).now).toBeGreaterThan(0);
+    const site = await worker.fetch(new Request(`${SITE}/api/site/state?x=1`), live());
+    await site.arrayBuffer();
+    // `servePublic` strips the parameters the route does not allow (the plain proxy would keep `?x=1`).
+    expect(stub.calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET /api/site/state']);
+  });
+
   it('no ORIGIN_URL → 503 ApiError unavailable, nothing forwarded (EC-15)', async () => {
     await expectUnavailable(await worker.fetch(new Request(`${SITE}/api/checkout`, { method: 'POST', body: '{}' }), env()));
     await expectUnavailable(await worker.fetch(new Request(`${SITE}/api/me`), env({ T2F_EDGE_SECRET: SECRET })));

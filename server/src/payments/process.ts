@@ -21,6 +21,7 @@
  *   from the stored projection after settling (AC-46).
  * Emails are never logged.
  */
+import { grantRefOf } from '../domain/payments/grantRef';
 import type { OrderEffect } from '../domain/payments/order';
 import { rank } from '../domain/payments/order';
 import { matchPayment } from '../domain/payments/match';
@@ -56,7 +57,7 @@ export type ProcessOutcome = 'processed' | 'ignored' | 'unmatched' | 'gone';
 
 const HANDLED: ReadonlySet<string> = new Set(['checkout.completed', 'refund.created', 'dispute.created']);
 
-export const grantRefOf = (orderId: string): string => `creem:${orderId}`;
+export { grantRefOf };
 
 export interface Processor {
   process(inboxId: string): Promise<ProcessOutcome>;
@@ -95,7 +96,7 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     }
   }
 
-  async function completed(q: RightsDb, order: OrderRow, p: EventProjection): Promise<void> {
+  async function completed(q: RightsDb, order: OrderRow, p: EventProjection): Promise<OrderRow> {
     const match = matchPayment({ productId: order.creemProductId, priceCents: order.priceCents, currency: order.currency }, { productId: p.productId, amount: p.amount, currency: p.currency });
     const alive = order.accountId === null ? null : await accountExists(q, order.accountId);
     const accountDeleted = alive === false;
@@ -106,11 +107,12 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     }
     const out = await deps.payments.transition(order.id, { type: 'checkout.completed', mismatch: !match.ok, passOwned, accountDeleted }, (row) => ({
       paidAt: p.createdAt,
-      // An erased subject's order (AC-46) never stores the payer's email or Creem customer id again.
-      ...(p.customerEmail !== undefined && order.erasedAt === null ? { providerEmail: p.customerEmail.toLowerCase() } : {}),
+      // An erased subject's order (AC-46) never stores the payer's email or Creem customer id again. `row` is the
+      // locked row: an erasure between `findOrder` and this lock is seen here (S17-05).
+      ...(p.customerEmail !== undefined && row.erasedAt === null ? { providerEmail: p.customerEmail.toLowerCase() } : {}),
       ...(p.transactionId !== undefined ? { creemTransactionId: p.transactionId } : {}),
       ...(p.providerOrderId !== undefined ? { creemOrderId: p.providerOrderId } : {}),
-      ...(p.customerId !== undefined && order.erasedAt === null ? { creemCustomerId: p.customerId } : {}),
+      ...(p.customerId !== undefined && row.erasedAt === null ? { creemCustomerId: p.customerId } : {}),
       ...(p.checkoutId !== undefined && row.creemCheckoutId === null ? { creemCheckoutId: p.checkoutId } : {}),
       ...((p.amountPaid ?? p.amount) !== undefined ? { paidAmountCents: p.amountPaid ?? p.amount } : {}),
       ...(p.currency !== undefined ? { paidCurrency: p.currency } : {}),
@@ -129,6 +131,7 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     } else if (out.changed && row.internal === 'refundNeeded') {
       metric('payments.checkouts', `refund-needed:${row.refundReason ?? 'unknown'}`);
     }
+    return row;
   }
 
   /** The grant of a paid order (idempotent by `grantRef`); a `pass-owned` answer flags the order for a refund. `true` = granted. */
@@ -150,7 +153,7 @@ export function createProcessor(deps: ProcessorDeps): Processor {
   }
 
   /** `refund.created` / `dispute.created` (W20): `refunded` under the row lock, then revoke / alarm after commit. */
-  async function refundedOrDisputed(order: OrderRow, p: EventProjection): Promise<void> {
+  async function refundedOrDisputed(order: OrderRow, p: EventProjection): Promise<OrderRow> {
     const type = p.eventType === 'dispute.created' ? 'dispute.created' : 'refund.created';
     const out = await deps.payments.transition(order.id, { type }, (row) => ({
       refundedAt: row.refundedAt ?? p.createdAt,
@@ -161,6 +164,7 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     // Healing a crash after the commit: the pass of a refunded order is revoked again (idempotent).
     if (!out.changed && out.row.status === 'refunded') await deps.passes.revokePass(grantRefOf(out.row.id));
     if (out.changed) metric('payments.refunds', type === 'dispute.created' ? 'disputed' : 'refunded');
+    return out.row;
   }
 
   async function run(db: RightsDb, row: InboxRow): Promise<ProcessOutcome> {
@@ -178,10 +182,10 @@ export function createProcessor(deps: ProcessorDeps): Processor {
       metric('payments.webhooks', 'unmatched');
       return 'unmatched';
     }
-    if (p.eventType === 'checkout.completed') await completed(db, order, p);
-    else await refundedOrDisputed(order, p);
+    const after = p.eventType === 'checkout.completed' ? await completed(db, order, p) : await refundedOrDisputed(order, p);
     await inbox.settle(db, row.id, 'processed', deps.now(), order.id);
-    if (order.erasedAt !== null) await wipeEventSubjectData(db, [order.id]);
+    // The row as committed under the lock, not the earlier unlocked read (S17-05).
+    if (after.erasedAt !== null) await wipeEventSubjectData(db, [order.id]);
     metric('payments.webhooks', 'processed');
     return 'processed';
   }
