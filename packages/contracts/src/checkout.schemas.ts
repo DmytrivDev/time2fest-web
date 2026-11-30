@@ -24,6 +24,7 @@ export const checkoutStartBody = z
     clientId: z.string().min(1).max(64),
     priceVersion: z.number().int().min(1),
     consent: checkoutConsentSchema,
+    locale: z.enum(['uk', 'en', 'es', 'fr']).optional(),
   })
   .strict();
 export type CheckoutStartBody = z.infer<typeof checkoutStartBody>;

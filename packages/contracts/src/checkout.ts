@@ -36,6 +36,8 @@ export interface CheckoutStartRequest {
   /** Price version from `site` the person saw; a mismatch gives `price-changed`. */
   priceVersion: number;
   consent: CheckoutConsent;
+  /** Site language for the Creem checkout page and the receipt (anything else is stored as `en`). */
+  locale?: 'uk' | 'en' | 'es' | 'fr';
 }
 
 export const ORDER_STATUSES = ['open', 'pending', 'paid', 'declined', 'cancelled', 'expired', 'refunded'] as const;

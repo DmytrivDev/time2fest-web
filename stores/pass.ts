@@ -23,6 +23,7 @@ import { passPriceVersion } from '@/lib/offers/prices';
 import { authActions, currentSession, hasPassNow } from '@/lib/api/hooks/auth';
 import { isEmail } from '@/lib/auth/email';
 import type { Ms } from '@/lib/data/types';
+import { defaultTimeLocale } from '@/lib/i18n/time';
 import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
 
@@ -102,6 +103,12 @@ const INITIAL = {
   pendingSince: undefined,
   clientId: undefined,
 };
+
+/** Мова сайту для сторінки оплати; невідома — не передаємо. */
+function siteLocale(): { locale?: 'uk' | 'en' | 'es' | 'fr' } {
+  const l: string = defaultTimeLocale();
+  return l === 'uk' || l === 'en' || l === 'es' || l === 'fr' ? { locale: l } : {};
+}
 
 /** Що відправити в `start`: згоди й версія ціни від форми (`opts` чи стан); `null` — чогось бракує. */
 function startInputs(st: PassFlowState, opts?: { consent?: CheckoutConsent; priceVersion?: number }): { consent: CheckoutConsent; priceVersion: number } | null {
@@ -201,6 +208,7 @@ export const usePassStore = create<PassFlowState>()(
           clientId,
           priceVersion: inputs.priceVersion,
           consent: inputs.consent,
+          ...siteLocale(),
         })
         .then((res) => {
           if (get().clientId !== clientId) return;

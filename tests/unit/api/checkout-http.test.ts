@@ -105,8 +105,8 @@ describe('http checkout', () => {
     names.offer(TEST_CHANNELS);
     await flush();
     expect(t.channels).toEqual(['orders:spec_16_user#u1']);
-    t.listeners.get('orders:spec_16_user#u1')!.onEvent({ type: 'order', order: { ...ORDER, status: 'paid' } } as unknown as RealtimeEnvelope);
-    t.listeners.get('orders:spec_16_user#u1')!.onEvent({ type: 'order', order: { id: 1 } } as unknown as RealtimeEnvelope);
+    t.listeners.get('orders:spec_16_user#u1')!.onEvent({ type: 'order', id: 'o1', data: { type: 'order', order: { ...ORDER, status: 'paid' } } } as unknown as RealtimeEnvelope);
+    t.listeners.get('orders:spec_16_user#u1')!.onEvent({ type: 'order', id: 'o2', data: { type: 'order', order: { id: 1 } } } as unknown as RealtimeEnvelope);
     expect(seen).toEqual(['paid']);
     off();
     expect(t.listeners.size).toBe(0);

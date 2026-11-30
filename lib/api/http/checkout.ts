@@ -119,7 +119,8 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
       channel = next;
       off = transport.subscribe(next, {
         onEvent: (envelope) => {
-          if (isOrderEvent(envelope)) emit((envelope as unknown as { order: Order }).order);
+          const data = (envelope as { data?: unknown } | null)?.data;
+          if (isOrderEvent(data)) emit((data as { order: Order }).order);
         },
         onResync: () => void resync(),
       });

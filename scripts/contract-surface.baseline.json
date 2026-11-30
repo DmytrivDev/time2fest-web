@@ -4270,7 +4270,7 @@
       "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#checkoutStartBody": {
-      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
+      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#openOrdersQuery": {
       "text": "ZodObject<{ open: ZodLiteral<\"1\">; }, $strict>"
@@ -4362,6 +4362,17 @@
           "optional": true,
           "type": {
             "text": "string"
+          }
+        },
+        "locale": {
+          "optional": true,
+          "type": {
+            "union": [
+              "'en'",
+              "'es'",
+              "'fr'",
+              "'uk'"
+            ]
           }
         },
         "priceVersion": {
@@ -7694,6 +7705,12 @@
         "lib/api/contracts/checkout.ts#OrderStatus: declaration removed",
         "lib/api/contracts/checkout.ts#Product: declaration removed",
         "packages/contracts/src/auth.schemas.ts#sessionSchema: text changed (\"ZodObject<{ code: ZodNullable<ZodObject<{ attemptsLeft: ZodNumber; email: ZodString; expiresAt: ZodNumber; intent: ZodEnum<{ signin: \\\"signin\\\"; signup: \\\"signup\\\"; }>; resendAt: ZodNumber; sentAt: ZodNumber; }, $strict>>; devicePass: ZodNullable<ZodObject<{ email: ZodString; since: ZodNumber; }, $strict>>; guestId: ZodString; hasPass: ZodBoolean; passNight: ZodOptional<ZodString>; passOn: ZodNullable<ZodEnum<{ account: \\\"account\\\"; device: \\\"device\\\"; }>>; passSince: ZodNullable<ZodNumber>; user: ZodNullable<ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \\\"email\\\"; google: \\\"google\\\"; }>; }, $strict>>; }, $strict>\" -> \"ZodObject<{ code: ZodNullable<ZodObject<{ attemptsLeft: ZodNumber; email: ZodString; expiresAt: ZodNumber; intent: ZodEnum<{ signin: \\\"signin\\\"; signup: \\\"signup\\\"; }>; resendAt: ZodNumber; sentAt: ZodNumber; }, $strict>>; devicePass: ZodNullable<ZodObject<{ email: ZodString; since: ZodNumber; }, $strict>>; guestId: ZodString; hasPass: ZodBoolean; passNight: ZodOptional<ZodString>; passOn: ZodNullable<ZodEnum<{ account: \\\"account\\\"; device: \\\"device\\\"; }>>; passRefund: ZodOptional<ZodObject<{ refundedAt: ZodNumber; status: ZodLiteral<\\\"refunded\\\">; }, $strict>>; passSince: ZodNullable<ZodNumber>; user: ZodNullable<ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \\\"email\\\"; google: \\\"google\\\"; }>; }, $strict>>; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-11-30T13:01:44.577Z",
+      "changes": [
+        "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")"
       ]
     }
   ]
