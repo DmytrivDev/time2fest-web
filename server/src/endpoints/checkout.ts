@@ -39,6 +39,7 @@ export const checkoutStartRoute: RouteRow = {
       subjectKind: ctx.subjectKind ?? 'guest',
       device: ctx.device,
       origin,
+      ipDay: await ctx.client.ipDay(),
       body: { email: body.email, returnPath: body.returnPath, clientId: body.clientId, priceVersion: body.priceVersion, consent: body.consent, locale: body.locale },
     });
   },

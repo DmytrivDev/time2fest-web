@@ -81,6 +81,9 @@ import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../pay
 import { createRefunds, refundRetryJob, type PaymentsMailPort, type Refunds } from '../payments/refunds';
 import { consentMailRetryJob, createConsentMail, type ConsentMail } from '../payments/consentMail';
 import type { CreemPort } from '../payments/ports';
+import { CAP_PAY_ACTOR, createAutopause, type Autopause } from '../payments/health';
+import { createCardTesting, type CardTesting } from '../payments/cardTesting';
+import { toggle as toggleSite } from '../site/service';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -665,13 +668,14 @@ const creemCache = processSingleton('deps.creem', () => new WeakMap<Deps, { clie
 const paymentsCache = processSingleton('deps.payments', () => new WeakMap<Deps, PaymentsService>());
 const runnerCache = processSingleton('deps.paymentsRunner', () => new WeakMap<Deps, PaymentsRunner>());
 const processorCache = processSingleton('deps.paymentsProcessor', () => new WeakMap<Deps, Processor>());
+const autopauseCache = processSingleton('deps.paymentsAutopause', () => new WeakMap<Deps, Autopause>());
 
 /** The Creem client of `deps` (SPEC-17 [А1]): the mode's key and `CREEM_API_BASE` (test class only) from the env; built once. */
 export function creemOf(deps: Deps): CreemPort | undefined {
   let hit = creemCache.get(deps);
   if (hit === undefined) {
     const mode = deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
-    hit = { client: creemFromEnv(deps.env.vars, mode) };
+    hit = { client: creemFromEnv(deps.env.vars, mode, autopauseOf(deps).onOutcome) };
     creemCache.set(deps, hit);
   }
   return hit.client;
@@ -690,12 +694,46 @@ export function paymentsDepsOf(deps: Deps): PaymentsServiceDeps {
       passOwnedByEmail: (email) => rightsOf(deps).passes.passOwnedByEmail(email),
       view: (input) => rightsOf(deps).passes.view(input),
     },
-    // W25 replaces this with the cross-node failure window.
-    failures: { record: () => undefined },
+    cardTesting: cardTestingOf(deps),
     publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),
     newId: () => randomUUID(),
     log: { warn: (f) => deps.log.warn(f) },
   };
+}
+
+/**
+ * The Creem failure window and the payments autopause of `deps` (SPEC-17 W25, [П-8]): the client's `onOutcome`, the
+ * `health` job; state in the fast store (all nodes), the pause through CAP-SITE as CAP-PAY. Built once per deps.
+ */
+export function autopauseOf(deps: Deps): Autopause {
+  let built = autopauseCache.get(deps);
+  if (built === undefined) {
+    const productId = typeof deps.env.vars.CREEM_PRODUCT_PASS_ID === 'string' ? deps.env.vars.CREEM_PRODUCT_PASS_ID : undefined;
+    built = createAutopause({
+      fast: () => deps.redis,
+      now: () => deps.clock.now(),
+      site: () => siteOf(deps).store.read(),
+      toggle: (value, reason) => toggleSite(siteOf(deps), null, CAP_PAY_ACTOR, { key: 'payments', value, reason }, 'auto'),
+      creem: () => creemOf(deps),
+      productId: () => productId,
+      alarm: { raise: (a) => deps.alarm.raise(a) },
+      log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+    });
+    autopauseCache.set(deps, built);
+  }
+  return built;
+}
+
+/** The card-testing guard of `deps` (SPEC-17 W26, [П-9]); stateless (the fast store holds the windows). */
+export function cardTestingOf(deps: Deps): CardTesting {
+  return createCardTesting({
+    fast: () => deps.redis,
+    memory: () => deps.memory,
+    db: () => rightsDbOf(deps),
+    passes: { view: (input) => rightsOf(deps).passes.view(input) },
+    alarm: { raise: (a) => deps.alarm.raise(a) },
+    log: { info: (f) => deps.log.info(f) },
+  });
 }
 
 /** The payments service of `deps` (built once per deps). */
@@ -769,6 +807,7 @@ export function paymentsRunnerOf(deps: Deps): PaymentsRunner {
   if (built === undefined) {
     built = createPaymentsRunner({
       jobs: [
+        autopauseOf(deps).job,
         inboxRetryJob({
           db: () => rightsDbOf(deps),
           processor: paymentsProcessorOf(deps),

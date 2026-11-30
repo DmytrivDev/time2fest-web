@@ -3,7 +3,7 @@
  *
  * `start` — order of checks: consent → idempotency by `(subject, clientId)` (a `pending` order is returned with its
  * session URL; an `open` one retries the session, AC-13) → sale limit (AC-11) → switches and the selected pass
- * product (AC-10) → `priceVersion` (AC-5) → email → `pass-owned` (AC-9) → insert `open` → `POST /v1/checkouts`
+ * product (AC-10) → `priceVersion` (AC-5) → card-testing guard (AC-38) → email → `pass-owned` (AC-9) → insert `open` → `POST /v1/checkouts`
  * (never a custom price) → `pending`. The rate rows run in the route before. "Now" is the server clock (NFR-6).
  * `status` / `cancel` / `openList` — only the order's subject, its account, its device; anything else is the one
  * `notFound()` body (AC-26). Emails are never logged.
@@ -16,6 +16,7 @@ import { safeReturnPath } from '../domain/payments/returnPath';
 import type { SiteRecord } from '../domain/site/snapshot';
 import type { PassView } from '../domain/rights/passView';
 import type { RightsDb, RightsQuery } from '../rights/ports';
+import type { CardTesting } from './cardTesting';
 import type { CreemPort } from './ports';
 import { canSee, ordersStore, type OrderRow, type OrderViewer, type OrdersStore } from './store';
 
@@ -31,8 +32,11 @@ export interface PaymentsServiceDeps {
     passOwnedByEmail(email: string): Promise<boolean>;
     view(input: { accountId: string | null; device: string }): Promise<Pick<PassView, 'hasPass'>>;
   };
-  /** Failure signal of the autopause (W25 consumes it; a no-op until then). */
-  failures: { record(now: number, ok: boolean): void | Promise<void> };
+  /**
+   * Card-testing guard (W26, [П-9]): a new start of a new subject counts the signal and, while tight, claims
+   * `checkout-start-tight`. Absent → no guard. The Creem failure signal is not here: the client's `onOutcome` feeds it.
+   */
+  cardTesting?: Pick<CardTesting, 'admit'>;
   publish(accountId: string | null, order: Order): Promise<void>;
   newId(): string;
   store?: OrdersStore;
@@ -45,6 +49,8 @@ export interface StartInput {
   device: string;
   /** The request's (already allowed) origin: the `success_url` host — never a client-supplied value elsewhere. */
   origin: string;
+  /** The client's daily fingerprint (the card-testing tightening counts it too). */
+  ipDay?: string | undefined;
   body: {
     email?: string | undefined;
     returnPath: string;
@@ -150,11 +156,9 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     });
     const now = deps.now();
     if (!outcome.ok || outcome.data.checkoutUrl === undefined) {
-      await deps.failures.record(now, false);
       deps.log.warn({ event: 'checkout-session', result: outcome.ok ? 'no-url' : outcome.kind, ...(outcome.ok ? {} : { status: outcome.status }) });
       return fail('unavailable');
     }
-    await deps.failures.record(now, true);
     const checkout = outcome.data;
     const moved = await transition(row.id, { type: 'session-created' }, () => ({ creemCheckoutId: checkout.id, pendingSince: now }));
     if (moved === null || !('row' in moved)) return fail('unavailable');
@@ -165,7 +169,6 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
   async function resume(row: OrderRow, creem: CreemPort): Promise<Result<CheckoutSession>> {
     if (row.creemCheckoutId === null) return fail('unavailable');
     const got = await creem.getCheckout(row.creemCheckoutId);
-    if (!got.ok) await deps.failures.record(deps.now(), false);
     if (!got.ok || got.data.checkoutUrl === undefined) return fail('unavailable');
     return { ok: true, value: { order: toWire(row), checkoutUrl: got.data.checkoutUrl } };
   }
@@ -187,7 +190,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     transition,
     flagRefund,
 
-    async start({ subject, subjectKind, device, origin, body }) {
+    async start({ subject, subjectKind, device, origin, ipDay, body }) {
       const now = deps.now();
       const consent = consentRecord(body.consent, now);
       if (consent === null) return fail('validation', 'invalid-input');
@@ -204,6 +207,10 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       if (body.priceVersion !== selection.priceVersion) return fail('conflict', 'price-changed');
 
       const accountId = subjectKind === 'account' ? subject : null;
+      if (deps.cardTesting !== undefined) {
+        const admitted = await deps.cardTesting.admit({ subject, accountId, device, ipDay }, now);
+        if (!admitted.ok) return admitted;
+      }
       const formEmail = body.email?.trim().toLowerCase();
       const email = formEmail !== undefined && formEmail !== '' ? formEmail : accountId !== null ? (await accountEmail(db, accountId))?.toLowerCase() : undefined;
       if (email === undefined) return fail('validation', 'invalid-input');

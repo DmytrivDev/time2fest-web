@@ -44,6 +44,9 @@ function defaultKnobs() {
     down: false,
     slowMs: 0,
     status429: false,
+    /** Every REST call answers this HTTP status (e.g. 500, 403, 400) while set; `null` = normal. */
+    /** @type {number | null} */
+    forceStatus: null,
     /** `succeeded` | `pending` | `failed` | `down` */
     refundMode: 'succeeded',
     timeScale: 1,
@@ -517,6 +520,7 @@ ${message ? `<p role="alert">${esc(message)}</p>` : ''}
       if (authError(req, res)) return;
       if (knobs.slowMs > 0) await sleep(knobs.slowMs);
       if (knobs.down) return sendError(res, 503, 'Service Unavailable', ['Creem is down (fake)']);
+      if (typeof knobs.forceStatus === 'number') return sendError(res, knobs.forceStatus, 'Forced', [`forced ${knobs.forceStatus} (fake)`]);
       if (knobs.status429) return sendJson(res, 429, { trace_id: newUuid(), status: 429, error: 'Too Many Requests', message: ['Rate limit exceeded'], timestamp: Date.now() }, { 'retry-after': '1' });
 
       if (path === '/v1/checkouts' && method === 'POST') {

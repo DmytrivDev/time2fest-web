@@ -8,6 +8,7 @@
  * Jobs of P5: `inbox-retry` (15 s) — `received` inbox rows older than 10 s go through the processor again; a row whose
  * 10th attempt fails raises `payments/inbox-stuck` (`page`) and is not retried any more (AC-24).
  * Jobs of P6: `refund-retry` (`refunds.ts`, AC-23) and `consent-mail-retry` (`consentMail.ts`, AC-63), every 15 min.
+ * Job of P7: `health` (`health.ts`, 60 s, AC-34…AC-37) — the Creem check, auto resume and the long-pause alarm.
  * Later phases add their jobs to the `jobs` array of `paymentsRunnerOf` (`endpoints/deps.ts`).
  */
 import type { FastStore } from '../ports';

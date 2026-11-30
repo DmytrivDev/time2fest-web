@@ -7,7 +7,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { paymentsDepsOf, rightsOf } from '../../src/endpoints/deps';
+import { autopauseOf, paymentsDepsOf, rightsOf } from '../../src/endpoints/deps';
 import { createPaymentsService } from '../../src/payments/service';
 import { DEVICE_COOKIE } from '../../src/platform/device';
 import { signIn } from '../support/authClient';
@@ -27,6 +27,7 @@ import {
   setSwitch,
   startBody,
   subjectOf,
+  until,
   type PaymentsHarness,
 } from './payments-support';
 
@@ -223,21 +224,24 @@ describe('checkout start', { timeout: 120_000 }, () => {
   });
 
   it('Creem down → 503, order stays open, one failure recorded; up → same clientId → pending (AC-13, EC-11)', async () => {
-    const recorded: boolean[] = [];
-    const svc = createPaymentsService({ ...paymentsDepsOf(p.h.deps), failures: { record: (_now, ok) => void recorded.push(ok) } });
+    // The failure window of the autopause (W25) is fed by the Creem client's `onOutcome`, after the call.
+    const autopause = autopauseOf(p.h.deps);
+    await autopause.reset();
+    const failures = () => autopause.failureCount(Date.now());
+    const svc = createPaymentsService(paymentsDepsOf(p.h.deps));
     const subject = `cs-down-${randomUUID()}`;
     subjects.push(subject);
     const body = startBody(version, { email: testEmail('cs-down'), clientId: clientId() });
     const input = { subject, subjectKind: 'guest' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: body as never };
     await fakeKnobs(p.fake, { down: true });
     expect(await svc.start(input)).toEqual({ ok: false, error: { code: 'unavailable' } });
-    expect(recorded).toEqual([false]);
+    expect(await until(async () => ((await failures()) === 1 ? true : undefined), 2_000)).toBe(true);
     const rows = await orderRows(p.pool, { subject });
     expect(rows.map((r) => [r.status, r.creem_checkout_id])).toEqual([['open', null]]);
     await fakeKnobs(p.fake, { down: false });
     const again = await svc.start(input);
     expect(again.ok && again.value.order.status).toBe('pending');
-    expect(recorded).toEqual([false, true]);
+    expect(await failures()).toBe(1);
     expect(await orderRows(p.pool, { subject })).toHaveLength(1);
 
     // Through the route: down → 503 `unavailable`.
@@ -246,5 +250,6 @@ describe('checkout start', { timeout: 120_000 }, () => {
     expect(r.res.status).toBe(503);
     subjects.push(await subjectOf(p.h, r.jar));
     await fakeKnobs(p.fake, { down: false });
+    await autopause.reset();
   });
 });
