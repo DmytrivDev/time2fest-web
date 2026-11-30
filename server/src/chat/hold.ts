@@ -24,7 +24,7 @@ import { publishReply, type ChatEventPorts } from './events';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from './observers';
 import type { ChatMessageRow, HoldOutcome, QueueStore } from './ports';
 import type { ChatPublisher } from './publisher';
-import type { ChatHoldStore } from './store';
+import type { HoldStore as ChatHoldStore } from './ports';
 
 /** Rows decided per sweep pass (the rest go next second). */
 export const SWEEP_LIMIT = 100;
@@ -217,6 +217,9 @@ export function createChatHold(deps: ChatHoldDeps): ChatHold {
 /** Positive answers ("trusted") are cached this long per subject; a new author is always asked again. */
 export const TRUSTED_CACHE_MS = 60_000;
 
+/** Fast-store key of the cached "trusted" answer (erase deletes it, S16-06). */
+export const trustedKey = (subject: string): string => `chat:trusted:${subject}`;
+
 /**
  * [А2] "New author" = fewer than `newAuthorMessages` ok messages across rooms. Only the trusted answer is cached (fast
  * store, 60 s): a count only grows by releases, so a cached "trusted" is never wrong for long, and a new author's
@@ -224,7 +227,7 @@ export const TRUSTED_CACHE_MS = 60_000;
  */
 export function createNewAuthorCheck(deps: { db(): Promise<RightsDb>; holds: Pick<ChatHoldStore, 'countOk'>; fast(): FastStore | undefined }) {
   return async (subject: string, newAuthorMessages: number): Promise<boolean> => {
-    const key = `chat:trusted:${subject}`;
+    const key = trustedKey(subject);
     const fast = deps.fast();
     const cached = await fast?.get(key).catch(() => null);
     if (cached === String(newAuthorMessages)) return false;

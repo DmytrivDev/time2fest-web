@@ -7,8 +7,8 @@
  * limit per pass, OQ-2).
  */
 import { chatTranslateBody, type ChatTranslateBody } from '@time2fest/contracts/schemas';
-import { chatThresholds } from '../chat/mode';
-import { createChatTranslate, createSqlTranslationCache, type ChatTranslate } from '../chat/translate';
+import { createFastTranslateGuard, createSqlTranslationCache } from '../chat/moderationStores';
+import { createChatTranslate, type ChatTranslate } from '../chat/translate';
 import { chatIpLimit } from './chatServices';
 import { chatOf, moderationOf, rightsOf, type ChatServices } from './deps';
 import { failure } from './pipeline';
@@ -31,13 +31,10 @@ export function chatTranslateOf(deps: Deps): ChatTranslate {
         reached: () => moderationOf(deps).spend.reached(),
         totals: () => moderationOf(deps).spend.totals(),
         translate: (input, options) => moderationOf(deps).translate.translate(input, options),
-        async verdict(text) {
-          // [А11]: the output passes the same message verdict as a send (the unattended pair while that mode is on).
-          const mod = moderationOf(deps);
-          const thresholds = chatThresholds(chat.mode, mod.spend.settings());
-          return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
-        },
+        // [А11]: the output passes the same message verdict as a send (the unattended pair while that mode is on).
+        verdict: (text) => chat.verdict(text),
       },
+      guard: createFastTranslateGuard({ fast: () => deps.redis, memory: deps.memory }),
       clock: { now: () => deps.clock.now() },
       log: deps.log,
     });

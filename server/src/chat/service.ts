@@ -28,7 +28,7 @@ import type { ChatPublisher } from './publisher';
 import type { ChatSlowMode } from './slowMode';
 import type { ChatUpdates } from './updates';
 import type { ChatMessageStore } from './store';
-import { messageWireOf } from './store';
+import { messageWireOf } from './wire';
 
 /** `retryAfterMs` of a failed database write (AC-14). */
 export const DB_DOWN_RETRY_MS = 5_000;

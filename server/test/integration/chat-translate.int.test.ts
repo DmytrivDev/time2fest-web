@@ -10,6 +10,7 @@
  * - 100 uncached translations by one pass all succeed (no per-pass limit, AC-38); the shared AI ceiling exhausted →
  *   `rate_limited`/`translate-limit` with `retryAfterMs`, moderation on the fallback filter, nothing cached (AC-38);
  * - provider down → `unavailable`, nothing cached (AC-39); output verdict `review` → `unavailable` (AC-40);
+ * - S16-02: a failed (message, language) is remembered (no AI call on a retry); concurrent misses make one AI call;
  * - `to:'de'` → `invalid-input`; `to === lang` → the stored text with 0 calls (AC-41);
  * - a translation raises the shared spend counter (AC-57); a 1.1 KB body is refused; logs carry no text or ids.
  */
@@ -255,6 +256,44 @@ describe('failures (AC-39, AC-40, AC-41)', () => {
     expect(r.error?.code).toBe('unavailable');
     expect(await cacheRows(id)).toHaveLength(0);
     expect(c.verdicts.at(-1)?.kind).toBe('message');
+  });
+
+  it('S16-02: a failed pair is remembered — provider back up, still unavailable with no AI call', { timeout: 30_000 }, async () => {
+    const p = await holder('negdown');
+    const id = await seed();
+    await control({ down: 503 });
+    expect((await translate(p, { messageId: id, to: 'en' })).error?.code).toBe('unavailable');
+    const calls = (await requests()).length;
+    await fetch(`${url}/_control/reset`, { method: 'POST' });
+    m.layer.reset();
+    await control({ translation: 'now fine' });
+    expect((await translate(p, { messageId: id, to: 'en' })).error?.code).toBe('unavailable');
+    expect(await requests()).toHaveLength(0);
+    expect(calls).toBeGreaterThan(0);
+    // Another language of the same message is a separate pair.
+    expect(await translate(p, { messageId: id, to: 'fr' })).toMatchObject({ status: 200, value: { text: 'now fine' } });
+  });
+
+  it('S16-02: an output that failed the verdict is not translated again', { timeout: 30_000 }, async () => {
+    const p = await holder('negrev');
+    const id = await seed();
+    c.setVerdict('review');
+    expect((await translate(p, { messageId: id, to: 'en' })).error?.code).toBe('unavailable');
+    expect(await requests()).toHaveLength(1);
+    c.setVerdict('allow');
+    expect((await translate(p, { messageId: id, to: 'en' })).error?.code).toBe('unavailable');
+    expect(await requests()).toHaveLength(1);
+    expect(await cacheRows(id)).toHaveLength(0);
+  });
+
+  it('S16-02: concurrent misses of one (message, language) make ONE AI call; all get the text', { timeout: 30_000 }, async () => {
+    const id = await seed();
+    const people = [await holder('sf1'), await holder('sf2'), await holder('sf3')];
+    await control({ translation: 'single flight', delayMs: 700 });
+    const answers = await Promise.all([...people, ...people].map((p) => translate(p, { messageId: id, to: 'es' })));
+    for (const a of answers) expect(a).toMatchObject({ status: 200, value: { text: 'single flight' } });
+    expect(await requests()).toHaveLength(1);
+    expect(await cacheRows(id)).toEqual([{ to_lang: 'es', text: 'single flight' }]);
   });
 
   it("to:'de' → invalid-input; to === lang → the stored text with no AI call", { timeout: 30_000 }, async () => {

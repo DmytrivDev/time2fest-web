@@ -6,7 +6,7 @@
  */
 import { OPEN_QUEUE_STATES } from '../domain/chat/queue';
 import type { RightsQuery } from '../rights/ports';
-import type { HoldStore } from './ports';
+import type { HoldStore, QueueStore } from './ports';
 
 export interface ChatModerationMetrics {
   /** `chat.moderationQueue`: items in `open` or `auto-hidden`. */
@@ -20,12 +20,13 @@ export interface ChatModerationMetrics {
 export async function readChatModerationMetrics(
   db: RightsQuery,
   holds: Pick<HoldStore, 'stats'>,
+  queue: Pick<QueueStore, 'countByStates'>,
   now: number,
 ): Promise<ChatModerationMetrics> {
-  const queue = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM chat_queue WHERE state = ANY($1::text[])`, [OPEN_QUEUE_STATES]);
+  const moderationQueue = await queue.countByStates(db, OPEN_QUEUE_STATES);
   const held = await holds.stats(db);
   return {
-    moderationQueue: Number(queue.rows[0]?.n ?? 0),
+    moderationQueue,
     held: held.count,
     oldestHeldAgeMs: held.oldestHeldAt === null ? null : Math.max(0, now - held.oldestHeldAt),
   };

@@ -45,3 +45,19 @@ export function siteChannelsOf(rows: readonly ChannelClassRow[], prefix: string)
     personalPrefix: personalPrefixOf(rows, prefix),
   };
 }
+
+/**
+ * A16-06: the names for a late-wired prefix (`deps.realtime` is wired after the site). They are memoised only once the
+ * prefix is known; while `prefix()` is undefined every call computes the bare names again, so an early read never
+ * freezes prefix-less names for the process lifetime.
+ */
+export function lazySiteChannels(rows: readonly ChannelClassRow[], prefix: () => string | undefined): () => SiteChannels {
+  let memo: SiteChannels | undefined;
+  return () => {
+    if (memo !== undefined) return memo;
+    const known = prefix();
+    if (known === undefined) return siteChannelsOf(rows, '');
+    memo = siteChannelsOf(rows, known);
+    return memo;
+  };
+}

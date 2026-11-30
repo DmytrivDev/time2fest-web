@@ -61,6 +61,7 @@ import {
 import { createChatHold, type ChatHold } from '../chat/hold';
 import { createChatQueue, type ChatQueue } from '../chat/queue';
 import { chatThresholds, createChatMode, type ChatMode } from '../chat/mode';
+import type { Outcome } from '../domain/moderation/verdict';
 import { createPayloadChatModerationSettings, type ChatModerationSettingsSource } from '../adapters/payloadChatModerationSettings';
 import { DEFAULT_CHAT_MODERATION } from '../domain/chat/moderationSettings';
 import { fallbackVerdict } from '@time2fest/rules/text/fallback';
@@ -467,6 +468,11 @@ export interface ChatServices {
   ai: ChatAiState;
   /** SPEC-16 [П-5]: the effective slow mode of the rooms and its 1 s ticker pass. */
   slowMode: ChatSlowMode;
+  /**
+   * SPEC-16 [П-4], AC-43, [А11]: the chat message verdict — the unattended thresholds while that mode is on, the stored
+   * day pair otherwise. The one rule for the hold pipeline, send and the translation output check (A16-05).
+   */
+  verdict(text: string): Promise<Outcome>;
 }
 
 /** The AI state port of the chat; a test may `override` it (the harness has no provider layer it controls). */
@@ -553,6 +559,12 @@ export function chatOf(served: Deps): ChatServices {
     const queue = createSqlQueueStore();
     const mode = createChatMode(unattendedSourceOf(deps));
     const ai = chatAiStateOf(deps);
+    // Reads `moderationOf(deps)` on every call: a test may swap the moderation deps after the build.
+    async function verdict(text: string): Promise<Outcome> {
+      const mod = moderationOf(deps);
+      const thresholds = chatThresholds(mode, mod.spend.settings());
+      return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
+    }
     const settings = createSqlRoomSettingsStore();
     const moderationSettings = chatModerationSettingsOf(deps);
     const hold = createChatHold({
@@ -563,11 +575,7 @@ export function chatOf(served: Deps): ChatServices {
       observers,
       observerCtx,
       events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
-      async verdict(text) {
-        const mod = moderationOf(deps);
-        const thresholds = chatThresholds(mode, mod.spend.settings());
-        return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
-      },
+      verdict,
       fallback: (text) => fallbackVerdict('message', text),
       fallbackNow: () => ai.fallback(),
       clock: { now: () => deps.clock.now() },
@@ -602,6 +610,7 @@ export function chatOf(served: Deps): ChatServices {
       mode,
       moderationSettings,
       ai,
+      verdict,
       slowMode: createChatSlowMode({
         db,
         fast: () => deps.redis,

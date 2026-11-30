@@ -5,7 +5,10 @@
  * - 3 subjects → one queue item with reporters 3; a repeat → ok, no new row, the rate untouched;
  * - 10 new reports ok, the 11th `rate_limited` (`retryAfterMs` > 0) and not stored; ok again after 10 min;
  * - unknown / other room / system / hidden / held / deleted → `not_found`; own → ok, no row, no item;
- * - unattended on: the 3rd reporter hides the message (room `update hidden`, item `auto-hidden`); off: stays `ok`;
+ * - unattended on: the 3rd TRUSTED reporter hides the message (room `update hidden`, item `auto-hidden`); off: stays `ok`;
+ *   [А20]: fresh guests' reports go to the queue but never hide; an account counts as trusted;
+ * - S16-03/S16-05: a hide blanks the quotes of the message in replies and drops its translations; a restore brings
+ *   the quotes back; an author delete drops the translations;
  *   EC-6 (3 reports before the mode, the next one hides); EC-7 (after an owner restore only newer reports count);
  * - oversized body refused before the handler; log capture has no text, nick or subject id.
  */
@@ -98,6 +101,8 @@ beforeAll(async () => {
   c = await buildChatHarness();
   people = [];
   for (let i = 0; i < 8; i += 1) people.push(await chatGuest(c, `rep${i}`, made));
+  // [А20]: people 0…4 are trusted reporters (3 earlier ok messages each, not new authors); 5…7 stay fresh guests.
+  for (const p of people.slice(0, 5)) for (let k = 0; k < 3; k += 1) await seed({ room: 'country:PL', subject: p.subject });
 }, 120_000);
 
 afterAll(async () => {
@@ -105,6 +110,7 @@ afterAll(async () => {
   await chat().publisher.settled();
   await c.pool.query('DELETE FROM chat_reports WHERE message_id LIKE $1 OR reporter = ANY($2::text[])', [`${run}%`, made]);
   await c.pool.query('DELETE FROM chat_queue WHERE message_id LIKE $1', [`${run}%`]);
+  await c.pool.query('DELETE FROM chat_translations WHERE message_id LIKE $1', [`${run}%`]);
   await c.pool.query('DELETE FROM chat_messages WHERE id LIKE $1', [`${run}%`]);
   await cleanSubjects(c, made, started);
   await c.pool.end();
@@ -245,6 +251,69 @@ describe('night rule (AC-30, EC-6, EC-7)', () => {
     expect(hiddenEvents(id)).toHaveLength(1);
     expect(await item(id)).toMatchObject({ state: 'auto-hidden', reporters: 4 });
     setMode(false);
+  });
+});
+
+describe('trusted reporters only ([А20], S16-01)', () => {
+  it('3 fresh guests → queue item, no hide; an account and 2 non-new authors → hidden', { timeout: 60_000 }, async () => {
+    setMode(true);
+    const id = await seed();
+    for (const p of people.slice(5, 8)) expect(await report(p, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    await chat().publisher.settled();
+    expect(await moderation(id)).toBe('ok');
+    expect(await item(id)).toMatchObject({ state: 'open', reporters: 3 });
+    // An account (a guest that signed up): trusted without any message.
+    const account = await chatGuest(c, 'acct', made);
+    await c.pool.query('UPDATE users SET is_anonymous = false WHERE id::text = $1', [account.subject]);
+    expect(await report(account, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    expect(await report(people[0]!, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    await chat().publisher.settled();
+    expect(await moderation(id)).toBe('ok');
+    c.published.length = 0;
+    expect(await report(people[1]!, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    await chat().publisher.settled();
+    expect(await moderation(id)).toBe('hidden');
+    expect(hiddenEvents(id)).toHaveLength(1);
+    expect(await item(id)).toMatchObject({ state: 'auto-hidden', reporters: 6 });
+    setMode(false);
+  });
+});
+
+describe('hidden text leaves replies and translations (S16-03, S16-05)', () => {
+  const quoteOf = async (replyId: string) => (await c.pool.query('SELECT reply_to FROM chat_messages WHERE id = $1', [replyId])).rows[0].reply_to as { id: string; nick: string; excerpt: string };
+  const translations = async (id: string) => Number((await c.pool.query('SELECT count(*)::int AS n FROM chat_translations WHERE message_id = $1', [id])).rows[0].n);
+  async function replyTo(target: string): Promise<string> {
+    seq += 1;
+    const id = `${run}-r${seq}`;
+    await c.pool.query(
+      `INSERT INTO chat_messages (id, room, kind, created_at, subject_id, nick, flag_code, badges, lang, text, reply_to, moderation, published_at)
+       VALUES ($1, 'world', 'regular', $2, $3, 'replier', 'PL', '{}', 'en', 'a reply', $4::jsonb, 'ok', $2)`,
+      [id, c.now() - 1_000, people[6]!.subject, JSON.stringify({ id: target, nick: AUTHOR_NICK, excerpt: `secret text ${target}` })],
+    );
+    return id;
+  }
+
+  it('hide blanks the quote and drops translations; restore brings the quote back; history shows no excerpt', { timeout: 30_000 }, async () => {
+    setMode(false);
+    const id = await seed();
+    const reply = await replyTo(id);
+    await c.pool.query(`INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ($1, 'fr', 'traduit', $2)`, [id, c.now()]);
+    expect(await report(people[5]!, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    expect(await chat().ownerQueue.hideShown(id, 'auto-hidden')).toBe(true);
+    expect(await quoteOf(reply)).toEqual({ id, nick: '', excerpt: '' });
+    expect(await translations(id)).toBe(0);
+    const history = await c.h.call(`/api/chat/rooms/world/history?limit=100`, { jar: people[7]!.jar, ip: people[7]!.ip });
+    expect(history.status).toBe(200);
+    expect(JSON.stringify(await history.json())).not.toContain(`secret text ${id}`);
+    expect(await chat().ownerQueue.act(id, 'restore')).toMatchObject({ ok: true, changed: true, moderation: 'ok' });
+    expect(await quoteOf(reply)).toEqual({ id, nick: AUTHOR_NICK, excerpt: `secret text ${id}` });
+  });
+
+  it('an author delete drops the cached translations', { timeout: 30_000 }, async () => {
+    const id = await seed({ subject: people[5]!.subject });
+    await c.pool.query(`INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ($1, 'es', 'traducido', $2)`, [id, c.now()]);
+    expect(await chat().messages.markDeleted(await chat().db(), id, people[5]!.subject, c.now())).toBe(true);
+    expect(await translations(id)).toBe(0);
   });
 });
 

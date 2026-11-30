@@ -13,7 +13,7 @@ import type { ChannelPublisher } from '../realtime/ports';
 import type { RightsQuery } from '../rights/ports';
 import type { ChatFaultSwitch } from './faults';
 import type { ChatMessageRow, MessageStore } from './ports';
-import { messageWireOf } from './store';
+import { messageWireOf } from './wire';
 
 /** `chat/publish-failed` is raised at most this often per node (AC-21). */
 export const PUBLISH_ALARM_EVERY_MS = 60_000;

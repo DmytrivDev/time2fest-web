@@ -6,7 +6,8 @@
  *   message lose the nick, the touched message gets an `update` with the lower count; nobody else is touched;
  * - the registry row is present, sorted, with its declarative retention «30 днів після свята».
  * SPEC-16 W40 (AC-52, AC-53, EC-16): export also lists the subject's reports (no other reporter) and its held messages;
- * erase unlinks the reports (`erased:<uuid>`, queue count unchanged), anonymises held messages like the others and deletes
+ * erase unlinks the reports (`erased:<uuid>`, queue count unchanged), decides undecided held messages as hidden and drops
+ * their queue items (S16-07), removes the new-author cache key (S16-06), anonymises held messages like the others and deletes
  * the cached translations of the subject's messages; the declarative `chat-reports` row states the retention.
  * Seams (chat-support): catalog, switches, verdict fake, recorded channel, frozen server clock.
  */
@@ -176,6 +177,9 @@ describe('subject-data row chat: reports, held, translation cache (SPEC-16 AC-52
       `INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ($1, 'en', 'translated', $3), ($1, 'fr', 'traduit', $3), ($2, 'en', 'other stays', $3)`,
       [shown, target, c.h.deps.clock.now()],
     );
+    // S16-07: the held message waits in the owner queue; S16-06: the new-author cache key names the subject.
+    await c.pool.query(`INSERT INTO chat_queue (message_id, room, kind, state, reporters, first_at, last_at) VALUES ($1, $2, 'held', 'open', 0, $3, $3)`, [held, ROOM, c.h.deps.clock.now()]);
+    await c.h.deps.memory.set(`chat:trusted:${subj.subject}`, '3', 60_000);
     const queueBefore = await c.pool.query(`SELECT reporters, state FROM chat_queue WHERE message_id = $1`, [target]);
     expect(queueBefore.rows[0]).toMatchObject({ reporters: 2 });
 
@@ -205,10 +209,15 @@ describe('subject-data row chat: reports, held, translation cache (SPEC-16 AC-52
               (SELECT reporters FROM chat_queue WHERE message_id = $2) AS queued,
               (SELECT count(*)::int FROM chat_translations WHERE message_id = ANY($4::text[])) AS cache,
               (SELECT count(*)::int FROM chat_translations WHERE message_id = $2) AS cacheOther,
-              (SELECT count(*)::int FROM chat_messages WHERE id = $5 AND moderation = 'held' AND author_deleted AND subject_id IS NULL AND author_id IS NULL AND nick IS NULL) AS heldAnon`,
+              (SELECT count(*)::int FROM chat_messages WHERE id = $5 AND moderation = 'hidden' AND decided_at IS NOT NULL AND author_deleted AND subject_id IS NULL AND author_id IS NULL AND nick IS NULL) AS heldAnon,
+              (SELECT count(*)::int FROM chat_queue WHERE message_id = $5) AS heldQueued`,
       [subj.subject, target, fan.subject, [shown, held], held],
     );
-    expect(rows.rows[0]).toEqual({ mine: 0, total: 2, erased: 1, fan: 1, queued: 2, cache: 0, cacheother: 1, heldanon: 1 });
+    // S16-07: the held message was decided as hidden (never releasable after the erase) and left the queue.
+    expect(rows.rows[0]).toEqual({ mine: 0, total: 2, erased: 1, fan: 1, queued: 2, cache: 0, cacheother: 1, heldanon: 1, heldqueued: 0 });
+    expect(await c.h.deps.memory.get(`chat:trusted:${subj.subject}`)).toBeNull();
+    // The hold gate refuses it: no verdict, fallback or owner action can publish it.
+    expect(await chatOf(c.h.deps).holds.claimDecision(await chatOf(c.h.deps).db(), held, 'ok', c.h.deps.clock.now())).toBeNull();
     // No row anywhere in the moderation tables still names the subject.
     const anyLink = await c.pool.query(
       `SELECT (SELECT count(*)::int FROM chat_reports WHERE reporter = $1) + (SELECT count(*)::int FROM chat_messages WHERE subject_id = $1 OR reply_to_subject = $1) AS n`,

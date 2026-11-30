@@ -6,8 +6,11 @@
  * `retryAfterMs` (the only limit, OQ-2) → the SPEC-09 service over the STORED text and `lang` (input up to 500, [А16]) →
  * the output's moderation verdict must be `allow` ([А11]) → cache insert. Any provider failure (down, task in fallback,
  * a wrong output) → `unavailable`, nothing cached. The text and `from` of the request never reach this service.
+ * S16-02: a failed attempt is remembered per (message, language) — 5 min for a provider failure, 1 h for an output that
+ * failed the verdict — and answers `unavailable` with no AI call; concurrent misses of one pair make ONE AI call (a
+ * fast-store claim shared by every node and bundle); the others poll the cache for its result.
  * Spend is recorded by the SPEC-09 service in the same counter as moderation (AC-57). Log lines carry event names only.
- * No module-level state: the cache lives in Postgres.
+ * No module-level state: the cache lives in Postgres (`moderationStores.ts`), the guard in the fast store.
  */
 import type { ApiError } from '@time2fest/contracts';
 import type { Outcome } from '../domain/moderation/verdict';
@@ -15,8 +18,8 @@ import { targetOk } from '../domain/chat/targets';
 import { answerFrom, CHAT_TRANSLATE_MAX_INPUT, ceilingRetryAfterMs, translateStep, type CeilingTotals } from '../domain/chat/translate';
 import type { TranslationInput } from '../moderation/ports';
 import type { TranslationCallOptions, TranslationResult } from '../moderation/translate';
-import type { RightsDb, RightsQuery } from '../rights/ports';
-import type { MessageStore, TranslationCache } from './ports';
+import type { RightsDb } from '../rights/ports';
+import type { MessageStore, TranslateGuard, TranslationCache } from './ports';
 
 export interface ChatTranslateDeps {
   db(): Promise<RightsDb>;
@@ -31,9 +34,13 @@ export interface ChatTranslateDeps {
     /** Moderation verdict of the translated text (`kind: 'message'`). */
     verdict(text: string): Promise<Outcome>;
   };
+  /** S16-02: shared negative cache + single flight of one (message, language). */
+  guard: TranslateGuard;
   /** Server clock, epoch ms. */
   clock: { now(): number };
   log: { warn(fields: Record<string, unknown>): void };
+  /** Wait between the polls of a caller that lost the claim (real time; tests may shorten it). */
+  sleep?(ms: number): Promise<void>;
 }
 
 export interface ChatTranslateInput {
@@ -52,7 +59,46 @@ export interface ChatTranslate {
 const fail = (error: ApiError): ChatTranslateResult => ({ ok: false, error });
 const UNAVAILABLE = fail({ code: 'unavailable' });
 
+/** S16-02: an output that failed the verdict is not asked again for this long (the same text gives the same output). */
+export const TRANSLATE_REJECTED_TTL_MS = 60 * 60_000;
+/** S16-02: a provider failure (down, timeout, a rejected output of the SPEC-09 check) is not asked again for this long. */
+export const TRANSLATE_FAILED_TTL_MS = 5 * 60_000;
+/** S16-02: the claim of the one AI call of a (message, language): the SPEC-09 total budget (6 s) + the verdict, with room. */
+export const TRANSLATE_CLAIM_TTL_MS = 15_000;
+/** Poll step of a caller that waits for the claim holder's result. */
+export const TRANSLATE_POLL_MS = 200;
+
+const realSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export function createChatTranslate(deps: ChatTranslateDeps): ChatTranslate {
+  const sleep = deps.sleep ?? realSleep;
+
+  /** One AI call under the claim; the result is cached, a failure remembered (never both). */
+  async function callAi(db: RightsDb, messageId: string, to: string, input: TranslationInput, from: string): Promise<ChatTranslateResult> {
+    try {
+      // The previous holder may have finished between our cache read and our claim: read again under the claim.
+      const cached = await deps.cache.get(db, messageId, to);
+      if (cached !== null) return { ok: true, value: { text: cached, from } };
+      if (await deps.guard.failed(messageId, to)) return UNAVAILABLE;
+      const out = await deps.ai.translate(input, { maxInputChars: CHAT_TRANSLATE_MAX_INPUT });
+      if (!out.ok) {
+        await deps.guard.markFailed(messageId, to, TRANSLATE_FAILED_TTL_MS);
+        return UNAVAILABLE;
+      }
+      if ((await deps.ai.verdict(out.text)) !== 'allow') {
+        await deps.guard.markFailed(messageId, to, TRANSLATE_REJECTED_TTL_MS);
+        return UNAVAILABLE;
+      }
+      await deps.cache.put(db, messageId, to, out.text, deps.clock.now()).catch(() => deps.log.warn({ event: 'chat-translate-cache-failed' }));
+      return { ok: true, value: { text: out.text, from } };
+    } catch {
+      await deps.guard.markFailed(messageId, to, TRANSLATE_FAILED_TTL_MS);
+      return UNAVAILABLE;
+    } finally {
+      await deps.guard.release(messageId, to);
+    }
+  }
+
   return {
     async translate({ subject, device, messageId, to }) {
       if (!(await deps.hasPass(subject, device))) return fail({ code: 'forbidden' });
@@ -65,38 +111,22 @@ export function createChatTranslate(deps: ChatTranslateDeps): ChatTranslate {
       const from = answerFrom(msg.lang);
       const step = translateStep(msg.lang, to);
       if (step.kind === 'same') return { ok: true, value: { text: msg.text, from } };
-
-      const cached = await deps.cache.get(db, messageId, to);
-      if (cached !== null) return { ok: true, value: { text: cached, from } };
-
-      if (deps.ai.reached()) {
-        return fail({ code: 'rate_limited', reason: 'translate-limit', retryAfterMs: ceilingRetryAfterMs(deps.clock.now(), deps.ai.totals()) });
-      }
       const input: TranslationInput = { text: msg.text, to, ...(step.from !== undefined ? { from: step.from } : {}) };
-      const out = await deps.ai.translate(input, { maxInputChars: CHAT_TRANSLATE_MAX_INPUT });
-      if (!out.ok) return UNAVAILABLE;
-      if ((await deps.ai.verdict(out.text)) !== 'allow') return UNAVAILABLE;
-      await deps.cache.put(db, messageId, to, out.text, deps.clock.now()).catch(() => deps.log.warn({ event: 'chat-translate-cache-failed' }));
-      return { ok: true, value: { text: out.text, from } };
-    },
-  };
-}
 
-/** `chat_translations` (P3 migration); the first stored translation of (message, language) wins. */
-export function createSqlTranslationCache(): TranslationCache {
-  return {
-    async get(db: RightsQuery, messageId, to) {
-      const res = await db.query(`SELECT text FROM chat_translations WHERE message_id = $1 AND to_lang = $2`, [messageId, to]);
-      const text = res.rows[0]?.text;
-      return typeof text === 'string' ? text : null;
-    },
-    async put(db, messageId, to, text, at) {
-      await db.query(`INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING`, [messageId, to, text, at]);
-    },
-    async eraseMessages(db, messageIds) {
-      if (messageIds.length === 0) return 0;
-      const res = await db.query(`DELETE FROM chat_translations WHERE message_id = ANY($1::text[])`, [messageIds]);
-      return res.rowCount;
+      // S16-02: a cached answer, a remembered failure, or the claim holder's result — only one AI call per (message,
+      // language) at a time on every node, and none while a failure is remembered.
+      const polls = Math.ceil(TRANSLATE_CLAIM_TTL_MS / TRANSLATE_POLL_MS);
+      for (let i = 0; ; i += 1) {
+        const cached = await deps.cache.get(db, messageId, to);
+        if (cached !== null) return { ok: true, value: { text: cached, from } };
+        if (await deps.guard.failed(messageId, to)) return UNAVAILABLE;
+        if (deps.ai.reached()) {
+          return fail({ code: 'rate_limited', reason: 'translate-limit', retryAfterMs: ceilingRetryAfterMs(deps.clock.now(), deps.ai.totals()) });
+        }
+        if (await deps.guard.claim(messageId, to, TRANSLATE_CLAIM_TTL_MS)) return callAi(db, messageId, to, input, from);
+        if (i >= polls) return UNAVAILABLE;
+        await sleep(TRANSLATE_POLL_MS);
+      }
     },
   };
 }

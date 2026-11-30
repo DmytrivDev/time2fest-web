@@ -1,9 +1,10 @@
 /**
  * SQL stores of the chat (SPEC-15 W11, [П-1]) over the rights pool (`RightsQuery`): messages, reactions, room
- * settings, and the wire view of a stored row. Times are server-clock ms in `bigint` columns (read back as
+ * settings, holds and the owner queue (the wire view is `wire.ts`). Times are server-clock ms in `bigint` columns (read back as
  * strings by `pg`, converted here). No log line here ever carries a text, a nick or a subject id (NFR-7).
  */
-import type { ChatAuthorWire, ChatMessageWire, ChatReactionId, ChatReactionsWire, ChatSystemWire } from '@time2fest/contracts';
+import type { ChatReactionId, ChatSystemWire } from '@time2fest/contracts';
+import { excerptOf } from '../domain/chat/text';
 import type { RightsQuery } from '../rights/ports';
 import type {
   ChatMessageRow,
@@ -13,7 +14,6 @@ import type {
   ChatReactionCounts,
   ChatReactionRow,
   ChatRoomSettingsRow,
-  HoldOutcome,
   HoldStore,
   MessageStore,
   NewChatMessage,
@@ -152,7 +152,7 @@ export function createSqlMessageStore(): ChatMessageStore {
 
     async markDeleted(db, id, subjectId, at) {
       // One statement (atomic): the message is marked and every stored quote of it loses its nick and excerpt, so the
-      // deleted text never rides a reply in history (S15-02). Replies live in the same room and are never older than
+      // deleted text never rides a reply in history (S15-02); its cached translations go too (S16-05). Replies live in the same room and are never older than
       // their target, so the room/created_at index bounds the scan.
       const res = await db.query<{ n: number }>(
         `WITH d AS (
@@ -161,6 +161,8 @@ export function createSqlMessageStore(): ChatMessageStore {
          ), q AS (
            UPDATE chat_messages m SET reply_to = m.reply_to || '{"nick":"","excerpt":""}'::jsonb
              FROM d WHERE m.room = d.room AND m.created_at >= d.created_at AND m.reply_to->>'id' = d.id
+         ), t AS (
+           DELETE FROM chat_translations t USING d WHERE t.message_id = d.id
          )
          SELECT count(*)::int AS n FROM d`,
         [id, subjectId, at],
@@ -249,24 +251,8 @@ export function createSqlMessageStore(): ChatMessageStore {
  * Held messages (SPEC-16 [П-3]). Every decision is one conditional UPDATE: exactly one winner across nodes and
  * between the runner, the sweeper, the owner and the author (a deleted row is never decided, EC-2).
  */
-export interface ChatHoldStore extends HoldStore {
-  /**
-   * `unqueued: true` (async verdict and fallback paths): the row must have no owner queue item, so a row in review
-   * (AC-9) waits for the owner and is never decided by the 5 s fallback, even when the sweeper raced the queue insert.
-   */
-  claimDecision(db: RightsQuery, id: string, outcome: HoldOutcome, at: number, opts?: { unqueued?: boolean }): Promise<ChatMessageRow | null>;
-  /** Whether the row is still held, undecided and not deleted (the runner's check after a queue insert). */
-  stillHeld(db: RightsQuery, id: string): Promise<boolean>;
-  /**
-   * SPEC-16 [П-7]: owner hide / restore of a message that is not held — one conditional UPDATE `from` → `to` (not
-   * deleted). `to:'ok'` never matches a hidden row that was held and never published (that one is `reopenHidden`).
-   */
-  setShownModeration(db: RightsQuery, id: string, from: 'ok' | 'hidden', to: 'ok' | 'hidden'): Promise<ChatMessageRow | null>;
-  /** SPEC-16 AC-11/AC-32: restore of an auto-hidden review row (held, never published) → ok with `created_at = at`. */
-  reopenHidden(db: RightsQuery, id: string, at: number): Promise<ChatMessageRow | null>;
-  /** SPEC-16 AC-11: held, undecided rows whose `kind:'held'` queue item entered at or before `firstAtBefore`. */
-  reviewDue(db: RightsQuery, firstAtBefore: number, limit: number): Promise<ChatMessageRow[]>;
-}
+/** The full hold port now lives in `ports.ts` (A16-02); alias kept for existing importers. */
+export type ChatHoldStore = HoldStore;
 
 export function createSqlHoldStore(): ChatHoldStore {
   return {
@@ -289,15 +275,44 @@ export function createSqlHoldStore(): ChatHoldStore {
     },
 
     async setShownModeration(db, id, from, to) {
+      if (to === 'hidden') {
+        // One statement (atomic), like `markDeleted`: every stored quote of the message loses its nick and excerpt
+        // (S16-03) and its cached translations go (S16-05), so the hidden text rides no reply in history or events.
+        const res = await db.query(
+          `WITH h AS (
+             UPDATE chat_messages m SET moderation = 'hidden'
+              WHERE m.id = $1 AND m.moderation = $2::text AND m.deleted_at IS NULL
+              RETURNING ${COLUMNS}
+           ), q AS (
+             UPDATE chat_messages r SET reply_to = r.reply_to || '{"nick":"","excerpt":""}'::jsonb
+               FROM h WHERE r.room = h.room AND r.created_at >= h.created_at AND r.reply_to->>'id' = h.id
+           ), t AS (
+             DELETE FROM chat_translations t USING h WHERE t.message_id = h.id
+           )
+           SELECT * FROM h`,
+          [id, from],
+        );
+        const r = res.rows[0];
+        return r === undefined ? null : rowOf(r);
+      }
       const res = await db.query(
-        `UPDATE chat_messages m SET moderation = $3::text
+        `UPDATE chat_messages m SET moderation = 'ok'
           WHERE m.id = $1 AND m.moderation = $2::text AND m.deleted_at IS NULL
-            AND NOT ($3::text = 'ok' AND m.held_at IS NOT NULL AND m.published_at IS NULL)
+            AND NOT (m.held_at IS NOT NULL AND m.published_at IS NULL)
           RETURNING ${COLUMNS}`,
-        [id, from, to],
+        [id, from],
       );
       const r = res.rows[0];
-      return r === undefined ? null : rowOf(r);
+      if (r === undefined) return null;
+      const row = rowOf(r);
+      // S16-03 restore: the quotes come back from the message itself (the nick stays empty for an erased author).
+      const quote = { nick: row.authorDeleted ? '' : (row.nick ?? ''), excerpt: excerptOf(row.text ?? '') };
+      await db.query(
+        `UPDATE chat_messages r SET reply_to = r.reply_to || $4::jsonb
+          WHERE r.room = $2 AND r.created_at >= $3 AND r.reply_to->>'id' = $1 AND r.id <> $1`,
+        [row.id, row.room, row.createdAt, JSON.stringify(quote)],
+      );
+      return row;
     },
 
     async reopenHidden(db, id, at) {
@@ -408,6 +423,14 @@ export function createSqlQueueStore(): QueueStore {
       const res = await db.query(`DELETE FROM chat_queue WHERE message_id = ANY($1::text[])`, [messageIds]);
       return res.rowCount;
     },
+    async reopen(db, messageId) {
+      const res = await db.query(`UPDATE chat_queue SET state = 'open', kind = 'report' WHERE message_id = $1 AND state = 'closed'`, [messageId]);
+      return res.rowCount > 0;
+    },
+    async countByStates(db, states) {
+      const res = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM chat_queue WHERE state = ANY($1::text[])`, [states]);
+      return num(res.rows[0]?.n ?? 0);
+    },
   };
 }
 
@@ -475,60 +498,5 @@ export function createSqlRoomSettingsStore(): RoomSettingsStore {
   };
 }
 
-/** The placeholder id / nick / flag of an erased author on the wire (no real value is kept). */
-export const DELETED_AUTHOR = 'deleted';
-
-/** Counts for a broadcast: no `mine` (per-viewer fields never ride a channel event, AC-18). */
-export function broadcastReactions(counts: ChatReactionCounts | undefined): ChatReactionsWire {
-  const out: ChatReactionsWire = {};
-  if (counts === undefined) return out;
-  for (const [id, c] of Object.entries(counts) as [ChatReactionId, { count: number; mine: boolean }][]) {
-    if (c.count > 0) out[id] = { count: c.count };
-  }
-  return out;
-}
-
-/**
- * The wire view of a stored row. Without `viewerSubjectId` it is the broadcast view (no `isMine`, no `mine`);
- * with it, the viewer's fields are added (history with a session, [П-6]). A deleted row keeps only its frame:
- * `deleted: true`, no text and no reply excerpt (AC-17).
- */
-export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, viewerSubjectId?: string | null): ChatMessageWire {
-  const viewer = viewerSubjectId ?? null;
-  const out: ChatMessageWire = { id: row.id, room: row.room, kind: row.kind, createdAt: row.createdAt, moderation: row.moderation };
-  if (row.authorId !== null && row.nick !== null) {
-    const author: ChatAuthorWire = {
-      id: row.authorId,
-      nick: row.nick,
-      flagCode: row.flagCode ?? '',
-      badges: row.badges.filter((b): b is 'pass' | 'vip' => b === 'pass' || b === 'vip'),
-    };
-    if (viewer !== null) author.isMine = row.subjectId === viewer;
-    if (row.authorDeleted) author.deleted = true;
-    out.author = author;
-  } else if (row.authorDeleted) {
-    // An erased author (W32, AC-39): no id, nick, flag or badges are kept; the wire schema needs non-empty
-    // strings, so the frame carries neutral placeholders and `deleted: true` (the site shows «видалений»).
-    out.author = { id: DELETED_AUTHOR, nick: DELETED_AUTHOR, flagCode: DELETED_AUTHOR, badges: [], deleted: true };
-    if (viewer !== null) out.author.isMine = false;
-  }
-  if (row.system !== null) out.system = row.system;
-  if (row.lang !== null) out.lang = row.lang;
-  if (row.deletedAt !== null) {
-    out.deleted = true;
-    return out;
-  }
-  if (row.text !== null) out.text = row.text;
-  if (row.replyTo !== null) out.replyTo = row.replyTo;
-  if (counts !== undefined) {
-    if (viewer === null) out.reactions = broadcastReactions(counts);
-    else {
-      const reactions: ChatReactionsWire = {};
-      for (const [id, c] of Object.entries(counts) as [ChatReactionId, { count: number; mine: boolean }][]) {
-        if (c.count > 0) reactions[id] = { count: c.count, mine: c.mine };
-      }
-      out.reactions = reactions;
-    }
-  }
-  return out;
-}
+// The wire mapping lives in `wire.ts`; re-exported for existing importers.
+export { broadcastReactions, DELETED_AUTHOR, messageWireOf } from './wire';

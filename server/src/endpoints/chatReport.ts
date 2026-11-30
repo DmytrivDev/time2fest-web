@@ -5,7 +5,8 @@
  * `chat-report-ip` (client) are the outer guards; the configurable limit lives in the service (`chat/reports.ts`).
  */
 import { chatReportBody, type ChatReportBody } from '@time2fest/contracts/schemas';
-import { createChatReports, createSqlReportStore, type ChatReports } from '../chat/reports';
+import { createSqlReportStore } from '../chat/moderationStores';
+import { createChatReports, type ChatReports } from '../chat/reports';
 import { chatIpLimit } from './chatServices';
 import { chatOf, type ChatServices } from './deps';
 import { failure } from './pipeline';

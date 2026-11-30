@@ -15,7 +15,7 @@ import type { RightsDb } from '../rights/ports';
 import type { ChatHold } from './hold';
 import type { ChatMessageRow, ChatQueueRow, ChatQueueState, MessageStore, QueueStore } from './ports';
 import type { ChatPublisher } from './publisher';
-import type { ChatHoldStore } from './store';
+import type { HoldStore as ChatHoldStore } from './ports';
 
 export interface ChatQueueDeps {
   db(): Promise<RightsDb>;
@@ -40,8 +40,12 @@ export interface ChatQueue {
   list(limit?: number): Promise<OwnerQueueItem[]>;
   /** The item, its message and what `action` would do; null = no such item. */
   inspect(messageId: string, action: ChatQueueAction): Promise<QueueInspection | null>;
-  /** Applies `action` (a closed item → `changed: false`). */
-  act(messageId: string, action: ChatQueueAction): Promise<QueueActResult>;
+  /**
+   * Applies `action` (a closed item → `changed: false`). `expected` = the step the caller journalled after `inspect`:
+   * when the state moved in between and the step differs, nothing changes (`changed: false`), so no change ever goes
+   * without its journal row (S16-08).
+   */
+  act(messageId: string, action: ChatQueueAction, expected?: QueueStep['kind']): Promise<QueueActResult>;
   /** Hides a shown message (AC-19) and sets its item's state; false when it was not shown (P7 night rule). */
   hideShown(messageId: string, itemState: ChatQueueState): Promise<boolean>;
 }
@@ -74,11 +78,11 @@ export function createChatQueue(deps: ChatQueueDeps): ChatQueue {
 
     inspect,
 
-    async act(messageId, action) {
+    async act(messageId, action, expected) {
       const seen = await inspect(messageId, action);
       if (seen === null) return { ok: false, code: 'not-found' };
       const { step } = seen;
-      if (step.kind === 'noop') return { ok: true, changed: false, state: seen.item.state, moderation: seen.message?.moderation ?? null };
+      if (step.kind === 'noop' || (expected !== undefined && step.kind !== expected)) return { ok: true, changed: false, state: seen.item.state, moderation: seen.message?.moderation ?? null };
       const db = await deps.db();
       const now = deps.clock.now();
       let row: ChatMessageRow | null = null;

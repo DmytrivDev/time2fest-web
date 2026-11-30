@@ -8,9 +8,8 @@ import { randomInt } from 'node:crypto';
 import { chatSendBody, type ChatSendBody } from '@time2fest/contracts/schemas';
 import { createNewAuthorCheck } from '../chat/hold';
 import { createChatLimits } from '../chat/limits';
-import { chatThresholds } from '../chat/mode';
 import { createChatSendService, type ChatSendService } from '../chat/service';
-import { authorIdsOf, catalogStoreOf, chatOf, eventsOf, moderationOf, rightsOf, siteOf, type ChatServices } from './deps';
+import { authorIdsOf, catalogStoreOf, chatOf, eventsOf, rightsOf, siteOf, type ChatServices } from './deps';
 import { chatIpLimit } from './chatServices';
 import { failure } from './pipeline';
 import type { Deps, RouteRow } from './types';
@@ -46,12 +45,8 @@ export function chatSendOf(deps: Deps): ChatSendService {
       isBlocked: (subject, ctx) => rightsOf(deps).bans.isBlocked(subject, ctx),
       hasPass: (subject, device) => rightsOf(deps).passes.hasPass(subject, device),
       profile: (subject, edgeCountry) => rightsOf(deps).profiles.get(subject, edgeCountry),
-      async verdict(text) {
-        // [П-4], AC-43: the unattended thresholds while that mode is on; the stored day pair otherwise.
-        const mod = moderationOf(deps);
-        const thresholds = chatThresholds(chat.mode, mod.spend.settings());
-        return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
-      },
+      // [П-4], AC-43: the shared chat verdict (unattended thresholds while that mode is on).
+      verdict: (text) => chat.verdict(text),
       authorIdOf: (subject, now) => authorIdsOf(deps).authorIdOf(subject, now),
       events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
       log: deps.log,

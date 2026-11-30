@@ -182,7 +182,8 @@ function queueActionEndpoint(resolve: () => Promise<Deps>): Endpoint {
             { action: body.action },
           );
         }
-        const res = await queue.act(body.messageId, body.action);
+        // S16-08: the step journalled above; a state that moved in between changes nothing.
+        const res = await queue.act(body.messageId, body.action, seen.step.kind);
         if (!res.ok) return fail('not-found');
         return Response.json({ ok: true, value: { changed: res.changed, state: res.state, moderation: res.moderation } }, { headers: NO_STORE });
       } catch {

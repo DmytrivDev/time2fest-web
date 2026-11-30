@@ -14,6 +14,7 @@ import { rightsDbOf } from '../auth/pool';
 import { requireSubjectDataDeps } from '../auth/scope';
 import { authSubjectData, rightsSubjectData } from '../auth/subjectData';
 import { intervalKey, REACTION_WINDOW_MS, reactionsKey, roomsKey } from '../chat/limits';
+import { trustedKey } from '../chat/hold';
 import { CHAT_RETENTION, createChatSubjectData } from '../chat/subjectData';
 import { idemKey } from '../platform/idempotency';
 import type { FastStore } from '../ports';
@@ -41,11 +42,11 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     return {
       db: await chat.db(),
       markDirty: (room, id) => chat.updates.markDirty(room, id, deps.clock.now()),
-      // S15-06: the subject's chat limit keys and `chat-send` idempotency results, in Redis and in this node's memory.
+      // S15-06: the subject's chat limit keys, the new-author cache key (S16-06) and `chat-send` idempotency results, in Redis and in this node's memory.
       async forgetFast(subjectId) {
         const forget = async (s: FastStore) => {
           const minute = Math.floor(deps.clock.now() / REACTION_WINDOW_MS);
-          const keys = [roomsKey(subjectId), intervalKey(subjectId), reactionsKey(subjectId, minute), reactionsKey(subjectId, minute - 1)];
+          const keys = [roomsKey(subjectId), intervalKey(subjectId), reactionsKey(subjectId, minute), reactionsKey(subjectId, minute - 1), trustedKey(subjectId)];
           await Promise.all(keys.map((k) => s.del(k)));
           await s.deleteByPrefix(idemKey(subjectId, CHAT_SEND_METHOD, ''));
         };

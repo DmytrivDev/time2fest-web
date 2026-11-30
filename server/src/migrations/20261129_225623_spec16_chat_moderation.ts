@@ -5,6 +5,11 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 // connection, the named DDL deviation of SPEC-15 [П-1]: CHECK / partial-index / composite-key invariants Payload fields
 // cannot declare (plan item W9). Part 3 is the data step for the AI ceiling (owner 29.11, AC-58).
 // Expand-only for the previous image (check 9): the old image never writes `held` and ignores the new tables/columns.
+// Mixed fleet (S16-04): the previous image's store maps any value other than `hidden` to `ok`, so an old node would treat a
+// `held` row as visible (reply quote, reaction, update). Rollout rule: the old and new chat images must NOT serve side by
+// side once holds can be created — the chat is not public before this merge (check 8), so the switch-over is safe now;
+// a later rollout with a public chat drains the old chat nodes first (or sets `holdNewAuthorsRooms: []` and the AI
+// review band off until every node runs this image).
 // Check 8: `chat_messages` is not live in any public environment before this merge, the table is small, and the one new
 // index is partial (no `held` rows exist yet).
 

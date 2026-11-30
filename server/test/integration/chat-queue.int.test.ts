@@ -217,6 +217,15 @@ describe('owner queue', { timeout: 120_000 }, () => {
     expect(ev[0]!.envelope).toMatchObject({ type: 'messages', data: { messages: [{ id: s.id, createdAt: s.createdAt, moderation: 'ok' }] } });
   });
 
+  it('S16-08: a state that moved after the journalled inspect changes nothing', async () => {
+    const s = await seed({ moderation: 'ok', shown: true, held: false, kind: 'report', reporters: 1 });
+    // The endpoint journalled `noop` (e.g. the item was closed), then the state moved: act must refuse.
+    expect(await chat().ownerQueue.act(s.id, 'hide', 'noop')).toMatchObject({ ok: true, changed: false });
+    expect((await msg(s.id)).moderation).toBe('ok');
+    expect((await item(s.id)).state).toBe('open');
+    expect(await chat().ownerQueue.act(s.id, 'hide', 'hide-shown')).toMatchObject({ ok: true, changed: true, moderation: 'hidden' });
+  });
+
   it('AC-32, AC-7: held review — restore releases (new createdAt, messages); hide → hidden without a room event; dismiss → message untouched', async () => {
     const r = await seed({ moderation: 'held', shown: false, held: true, kind: 'held' });
     expect((await act(r.id, 'restore')).status).toBe(200);

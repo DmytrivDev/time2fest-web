@@ -1,7 +1,7 @@
 /** Channel names in the site state (SPEC-16 AC-1, [А15]): the publishing rule, with and without a class prefix. */
 import { describe, expect, it } from 'vitest';
 import { channelName } from '../../src/domain/realtime/channels';
-import { siteChannelsOf } from '../../src/domain/site/channels';
+import { lazySiteChannels, siteChannelsOf } from '../../src/domain/site/channels';
 import { channelClassesFor, channelRegistry } from '../../src/registries/channels';
 
 describe('siteChannelsOf', () => {
@@ -36,5 +36,15 @@ describe('siteChannelsOf', () => {
     expect(() => siteChannelsOf(channelRegistry, 'Bad-')).toThrow();
     expect(() => siteChannelsOf(channelRegistry.filter((r) => r.key !== 'live:viewers'), '')).toThrow();
     expect(() => siteChannelsOf(channelRegistry.filter((r) => r.key !== 'user'), '')).toThrow();
+  });
+
+  it('A16-06: lazy names are not frozen before the realtime prefix is wired', () => {
+    let prefix: string | undefined;
+    const names = lazySiteChannels(channelClassesFor('test'), () => prefix);
+    expect(names().siteState).toBe('site:state');
+    prefix = 'spec_16_';
+    expect(names().siteState).toBe('site:spec_16_state');
+    prefix = 'other_';
+    expect(names().siteState).toBe('site:spec_16_state');
   });
 });

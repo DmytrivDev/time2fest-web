@@ -99,7 +99,7 @@ export async function overviewSourcesOf(deps: Deps): Promise<OverviewSources> {
       // SPEC-16 AC-54: the chat metrics ride in this block; a failed read gives `null`, never fails the block.
       const chatMetrics = await (async () => {
         const chat = chatOf(deps);
-        return readChatModerationMetrics(await chat.db(), chat.holds, deps.clock.now());
+        return readChatModerationMetrics(await chat.db(), chat.holds, chat.queue, deps.clock.now());
       })().catch(() => null);
       return {
         tasks: (['moderation', 'translation'] as const).map((task) => {

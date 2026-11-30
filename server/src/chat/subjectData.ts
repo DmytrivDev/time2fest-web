@@ -12,7 +12,8 @@
  * SPEC-16 (AC-52, AC-53, EC-16): export also lists the subject's reports (`room`, `messageId`, `createdAt` only — never
  * another reporter) and its held messages (in `messages` with `moderation: 'held'`). Erase/anonymise, in the same
  * transaction: the subject's reports get `reporter = 'erased:<uuid>'` (the distinct count of each queue item stays,
- * `chat_queue` is not touched), held messages are anonymised like the others, and the translation cache rows of all the
+ * `chat_queue` is not touched), undecided held messages are decided as hidden and leave the queue (S16-07), then
+ * anonymised like the others, and the translation cache rows of all the
  * subject's messages are deleted.
  * After the commit the subject's chat keys and `chat-send` idempotency results are deleted from the fast store (S15-06).
  * What stays: `chat.reply` internal events (`toSubject`/`fromSubject`) in the event log for its retention — the
@@ -22,8 +23,7 @@
  */
 import type { SubjectDataHandler } from '../platform/subjectData';
 import type { RightsDb, RightsQuery } from '../rights/ports';
-import { createSqlReportStore } from './reports';
-import { createSqlTranslationCache } from './translate';
+import { createSqlReportStore, createSqlTranslationCache } from './moderationStores';
 
 export const CHAT_CAPABILITY = 'chat';
 export const CHAT_RETENTION = '30 днів після свята';
@@ -127,6 +127,17 @@ async function eraseOf(ports: ChatSubjectDataPorts, subjectId: string): Promise<
     const gone = await q.query<{ message_id: string; room: string | null; n: number }>(
       `WITH gone AS (DELETE FROM chat_reactions WHERE subject_id = $1 RETURNING message_id)
        SELECT g.message_id, m.room, count(*)::int AS n FROM gone g LEFT JOIN chat_messages m ON m.id = g.message_id GROUP BY g.message_id, m.room`,
+      [subjectId],
+    );
+    // S16-07: an undecided held message of the erased subject is decided as hidden (and leaves the owner queue)
+    // before it loses its author, so no verdict, fallback or owner action can publish its text after the erase.
+    await q.query(
+      `WITH h AS (
+         UPDATE chat_messages SET moderation = 'hidden', decided_at = (extract(epoch FROM clock_timestamp()) * 1000)::bigint
+          WHERE subject_id = $1 AND moderation = 'held' AND decided_at IS NULL
+          RETURNING id
+       )
+       DELETE FROM chat_queue WHERE message_id IN (SELECT id FROM h)`,
       [subjectId],
     );
     const own = await q.query<{ id: string; deleted: boolean }>(
