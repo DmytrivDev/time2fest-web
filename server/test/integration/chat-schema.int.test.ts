@@ -101,11 +101,11 @@ describe('chat tables', () => {
     await ins('report', 'auto-hidden', `${tag}-q4`);
   });
 
-  it('SPEC-16: translation text of 600 characters is stored, 601 is rejected; key is (message_id, to_lang)', async () => {
+  it('SPEC-16: translation text of 1500 characters is stored, 1501 is rejected; key is (message_id, to_lang)', async () => {
     const ins = (to: string, text: string) =>
       pool.query(`INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ($1, $2, $3, 1)`, [`${tag}-t`, to, text]);
-    await ins('en', 'я'.repeat(600));
-    await expect(ins('es', 'я'.repeat(601))).rejects.toMatchObject({ code: '23514' });
+    await ins('en', 'я'.repeat(1500));
+    await expect(ins('es', 'я'.repeat(1501))).rejects.toMatchObject({ code: '23514' });
     await expect(ins('en', 'x')).rejects.toMatchObject({ code: '23505' });
   });
 

@@ -69,7 +69,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "chat_translations" (
     "message_id" text NOT NULL,
     "to_lang" text NOT NULL,
-    "text" text NOT NULL CHECK (length("text") <= 600),
+    "text" text NOT NULL CHECK (length("text") <= 1500),
     "created_at" bigint NOT NULL,
     PRIMARY KEY ("message_id", "to_lang")
   );`),
