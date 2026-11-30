@@ -348,6 +348,33 @@ function clearRateKeys(wt, pattern) {
 }
 
 /**
+ * Async twin of `clearRateKeys` for sweeps that run while k6 is up: the in-process fake Creem must not be blocked by a
+ * synchronous `docker exec`. One container shell call per sweep; an overlapping sweep is skipped.
+ * @param {{ redisDb: number }} wt @param {string[]} patterns
+ */
+let sweeping = false;
+async function clearRateKeysAsync(wt, patterns) {
+  if (sweeping) return;
+  sweeping = true;
+  try {
+    const run = (/** @type {string[]} */ args) =>
+      new Promise((resolve) => {
+        const c = spawn('docker', args, { stdio: ['ignore', 'pipe', 'ignore'] });
+        let out = '';
+        c.stdout.on('data', (d) => (out += d));
+        c.on('exit', () => resolve(out));
+        c.on('error', () => resolve(''));
+      });
+    const id = String(await run(['ps', '-q', '--filter', 'label=com.docker.compose.project=t2f', '--filter', 'label=com.docker.compose.service=redis'])).trim();
+    if (!id) return;
+    const script = patterns.map((p) => `redis-cli -n ${wt.redisDb} --scan --pattern '${p}' | xargs -r redis-cli -n ${wt.redisDb} DEL >/dev/null`).join('; ');
+    await run(['exec', id, 'sh', '-c', script]);
+  } finally {
+    sweeping = false;
+  }
+}
+
+/**
  * The `presence` run (SPEC-14 NFR-1, NFR-2) against this worktree's served test-class server: the event's moment from
  * the health door; guests through the write probe; the clock frozen at m − 10 s for the beats (inside the window)
  * and at m + 20 s for the claims (after the stamp moment; every subject beat first, so a claim is a grant or the
@@ -674,7 +701,7 @@ export function paymentsEnv(a, serverPort, part, priceVersion = 1) {
   /** @type {Record<string, string>} */
   const env = { API_URL: apiUrl, HOST_HEADER: `127.0.0.1:${port}`, DURATION: paymentsDuration(a, part) };
   if (part === 'webhook') Object.assign(env, { RATE: a.rate, EVENTS_FILE: '/data/events.json' });
-  else Object.assign(env, { RATE: a.startRate, ORIGIN: PRESENCE_ORIGIN, SUBJECTS_FILE: '/data/subjects.json', PRICE_VERSION: String(priceVersion), TEXT_VERSION: PASS_TEXT_VERSION });
+  else Object.assign(env, { RATE: a.startRate, ORIGIN: PRESENCE_ORIGIN, SUBJECTS_FILE: '/data/subjects.json', PRICE_VERSION: String(priceVersion), TEXT_VERSION: PASS_TEXT_VERSION, NONCE: crypto.randomBytes(4).toString('hex') });
   return env;
 }
 
@@ -735,20 +762,28 @@ async function runPayments(a, wt) {
     const priceVersion = 1; // after the `reset` door the first selection has version 1
 
     /** Guests (write probe); `startThem` also starts a pass checkout for each (an order per guest). */
+    const runNonce = crypto.randomBytes(4).toString('hex');
     const guests = async (/** @type {number} */ count, /** @type {boolean} */ startThem) => {
       /** @type {string[]} */
       const cookies = [];
       /** @type {string[]} */
       const orders = [];
-      for (let i = 0; i < count; i += 25) {
+      // Prep starts come from one local client: batches of 8 stay under `checkout-start-ip` (10/min) and the counters
+      // and the card-testing signal (20 new subjects / 10 min) are dropped between batches.
+      const batch = startThem ? 8 : 25;
+      for (let i = 0; i < count; i += batch) {
         clearGuestLimits(wt);
+        if (startThem) {
+          clearRateKeys(wt, '*rl:checkout-start*');
+          clearRateKeys(wt, '*payments:card-testing*');
+        }
         await Promise.all(
-          Array.from({ length: Math.min(25, count - i) }, async (_, j) => {
+          Array.from({ length: Math.min(batch, count - i) }, async (_, j) => {
             const r = await presencePost(port, '/api/_test/auth/write-probe', {});
             if (r.status !== 200 || r.cookie === '') throw new Error(`write-probe door answered ${r.status}`);
             cookies.push(r.cookie);
             if (!startThem) return;
-            const body = { product: { kind: 'pass' }, returnPath: '/uk/pass', clientId: `k6-prep-${i + j}`, priceVersion, consent: { age18: true, immediateSupply: true, textVersion: PASS_TEXT_VERSION }, locale: 'uk' };
+            const body = { product: { kind: 'pass' }, returnPath: '/uk/pass', clientId: `k6-prep-${i + j}`, email: `k6-prep-${runNonce}-${i + j}@example.com`, priceVersion, consent: { age18: true, immediateSupply: true, textVersion: PASS_TEXT_VERSION }, locale: 'uk' };
             const s = await presencePost(port, '/api/checkout', body, r.cookie);
             const id = s.json.value?.order?.id;
             if (s.status !== 200 || typeof id !== 'string') throw new Error(`checkout start answered ${s.status} ${s.json.error?.code ?? ''}`);
@@ -775,13 +810,15 @@ async function runPayments(a, wt) {
         clearRateKeys(wt, '*rl:creem-webhook*');
         sweep = setInterval(() => clearRateKeys(wt, '*rl:creem-webhook*'), 3_000);
       } else {
-        const { cookies } = await guests(count, false);
+        const { cookies } = await guests(count + 3, false); // constant-arrival-rate may start 1-2 iterations over rate x duration
         fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(cookies), { mode: 0o600 });
         await control({ slowMs: 500 });
         // `checkout-start-ip` is 10 a minute per client (S17-01); a local run is one client, so its counters are dropped
         // every second (the start rate is 5/s).
         clearRateKeys(wt, '*rl:checkout-start*');
-        sweep = setInterval(() => clearRateKeys(wt, '*rl:checkout-start-ip*'), 1_000);
+        // 50 new guests from one client also trip the card-testing guard (20 new subjects / 10 min): its marks and the
+        // tight row are dropped with them.
+        sweep = setInterval(() => void clearRateKeysAsync(wt, ['*rl:checkout-start*', '*payments:card-testing*']), 1_000);
       }
       const env = paymentsEnv(a, port, part, priceVersion);
       const envFile = path.join(tmp, `${part}.env`);
@@ -789,7 +826,12 @@ async function runPayments(a, wt) {
       const args = buildDockerArgs({ scenario: a.scenario, script: part, loadDir: loadDirFor(a.scenario), dataDir: tmp, envFile, network: undefined, hostGateway: a.apiUrl === undefined });
       console.log(`k6 payments ${part}: ${env.RATE} for ${env.DURATION}, ${count} ${part === 'webhook' ? 'signed events' : 'subjects'}${part === 'start' ? ', fake slowMs 500' : ''} against ${env.API_URL}`);
       try {
-        const r = spawnSync('docker', args, { stdio: 'inherit', shell: false });
+        // async: the in-process fake Creem must keep answering while k6 runs (spawnSync would block its event loop)
+        const r = await new Promise((resolve) => {
+          const c = spawn('docker', args, { stdio: 'inherit', shell: false });
+          c.on('exit', (status) => resolve({ status }));
+          c.on('error', () => resolve({ status: 1 }));
+        });
         if (r.status !== 0) failed = r.status ?? 1;
         console.log(`k6 payments ${part}: ${r.status === 0 ? 'thresholds passed' : `FAILED (exit ${r.status})`}`);
       } finally {

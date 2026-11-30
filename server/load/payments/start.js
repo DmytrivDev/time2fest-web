@@ -53,6 +53,7 @@ export default function () {
     product: { kind: 'pass' },
     returnPath: '/uk/pass',
     clientId: `k6-${exec.vu.idInTest}-${n}`,
+    email: `k6-start-${__ENV.NONCE || 'x'}-${n}@example.com`,
     priceVersion,
     consent: { age18: true, immediateSupply: true, textVersion },
     locale: 'uk',
