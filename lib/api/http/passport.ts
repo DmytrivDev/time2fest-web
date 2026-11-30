@@ -17,7 +17,7 @@ import type { Ms, Stamp } from '@/lib/data/types';
 import { trackSurfaceLocally } from '@/lib/presence/trackSurface';
 import { AUTH_URLS, errorOf } from './auth';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
-import { sharedChannelNames, type ChannelNames } from './realtime/channels';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
 
 export const PASSPORT_URLS = {

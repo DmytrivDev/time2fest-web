@@ -81,7 +81,7 @@ export function ChatPanel({
   const replyTo = useChatUi((s) => s.replyTo);
   const setReplyTo = useChatUi((s) => s.setReplyTo);
 
-  const { setRoomKey, activeKey, roomId, roomLabel, available, messages, quietHidden } = useChatPanelRoom({
+  const { setRoomKey, activeKey, roomId, roomLabel, available, loading, messages, quietHidden } = useChatPanelRoom({
     country,
     startInWorld,
     guest,
@@ -165,7 +165,7 @@ export function ChatPanel({
     <Chat
       room={{ id: roomId, label: roomLabel }}
       messages={messages}
-      state={available ? 'live' : 'unavailable'}
+      state={!available ? 'unavailable' : loading ? 'l' : 'live'}
       lookup={lookup}
       roomSwitcher={switcher}
       emptyInfo={emptyInfo}

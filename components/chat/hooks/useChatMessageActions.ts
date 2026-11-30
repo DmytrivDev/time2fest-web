@@ -14,13 +14,17 @@ import { AUTHOR_WINDOW_ID } from './useChatPanelWindows';
 /** Смуга над полем після скарги: `true` — «Дякуємо, скаргу передано»; `{ failed }` — не дійшла (стан шва №13). */
 export type ReportState = boolean | { failed: ChatMessage };
 
+/** Відмови, після яких людині однаково показуємо подяку: ліміт скарг і повідомлення, якого вже немає (EC-5). */
+const REPORT_THANKS: ReadonlySet<string> = new Set(['rate_limited', 'not_found']);
+
 /**
  * Надіслати скаргу: подяку показуємо одразу (як і раніше); сервер не прийняв — смуга «Скаргу не надіслано» з
  * «Спробувати ще» на місці подяки.
  */
 export async function sendReport(m: ChatMessage, setReported: Dispatch<SetStateAction<ReportState>>): Promise<void> {
   const res = await chatActions.report(m.room, m.id);
-  if (!res.ok) setReported({ failed: m });
+  // `ok`, повтор, ліміт скарг і «повідомлення вже немає» — для людини те саме «Дякуємо» (AC-33); збій — смуга з повтором.
+  if (!res.ok && !REPORT_THANKS.has(res.error.code)) setReported({ failed: m });
 }
 
 export function useChatMessageActions(o: {

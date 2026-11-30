@@ -22,7 +22,7 @@ import {
 } from '@time2fest/contracts';
 import type { AuthIntent, AuthService, CodeInfo, GoogleOutcome, Session, SignInOutcome } from '../contracts/auth';
 import { fail, ok, type ApiResult } from '../result';
-import { sharedChannelNames, type ChannelNames } from './realtime/channels';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
 
 export const AUTH_URLS = {

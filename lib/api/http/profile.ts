@@ -14,7 +14,7 @@ import { isProfileEvent, isSessionEvent, parseGoogleRedirect, parseProfile, pars
 import type { Profile, ProfileService } from '../contracts/profile';
 import { fail, ok, type ApiResult } from '../result';
 import { AUTH_URLS, errorOf } from './auth';
-import { sharedChannelNames, type ChannelNames } from './realtime/channels';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
 
 export const PROFILE_URLS = {

@@ -12,7 +12,7 @@ import { setServicesForTest } from '@/lib/api/services';
 import { buildSnapshot } from '@/lib/api/site/buildSnapshot';
 import { httpFactories } from '@/lib/api/http';
 import { getData } from '@/lib/data/load';
-import { createChannelNames, type ChannelNames } from '@/lib/api/http/realtime/channels';
+import { createChannelNames, type ChannelNames } from '@/lib/api/http/channelNames';
 import { TEST_CHANNELS } from './realtimeChannelsFixture';
 
 /** Імена, які «дав сервер» (SPEC-16 AC-1), — свіжі на кожен тест. */

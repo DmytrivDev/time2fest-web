@@ -78,14 +78,14 @@ describe('applyChatEvent: утримане', () => {
     const out = applyChatEvent(list, { type: 'update', room: 'world', id: 'h', patch: { moderation: 'ok', createdAt: 250 } } as never);
     expect(out.map((m) => m.id)).toEqual(['x', 'h', 'y']);
     expect(out.filter((m) => m.id === 'h')).toHaveLength(1);
-    expect(out[1].moderation).toBe('ok');
+    expect(out[1]!.moderation).toBe('ok');
   });
 
   it('messages з наявним id замінює рядок', () => {
     const list = [msg({ id: 'h', createdAt: 100 }), ok('x', 200)];
     const out = applyChatEvent(list, { type: 'messages', room: 'world', messages: [msg({ id: 'h', createdAt: 300, moderation: 'ok' })] } as never);
     expect(out.map((m) => m.id)).toEqual(['x', 'h']);
-    expect(out[1].moderation).toBe('ok');
+    expect(out[1]!.moderation).toBe('ok');
   });
 
   it('hidden прибирає утримане', () => {

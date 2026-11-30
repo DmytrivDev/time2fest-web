@@ -106,7 +106,8 @@ describe('хуки стрічки', () => {
   it('applyChatEvent: без дублів, за часом; оновлення й видалення', () => {
     const list = [msg('a', 1), msg('c', 3)];
     expect(applyChatEvent(list, { type: 'messages', messages: [msg('b', 2), msg('a', 1)] }).map((m) => m.id)).toEqual(['a', 'b', 'c']);
-    expect(applyChatEvent(list, { type: 'update', id: 'a', patch: { moderation: 'hidden' } })[0]!.moderation).toBe('hidden');
+    // P12: «hidden» знімає чужий (чи утриманий) рядок зі стрічки; оновлення іншого поля — патч.
+    expect(applyChatEvent(list, { type: 'update', id: 'a', patch: { moderation: 'hidden' } }).map((m) => m.id)).toEqual(['c']);
     expect(applyChatEvent(list, { type: 'deleted', id: 'c' })[1]!.deleted).toBe(true);
     expect(applyChatEvent(list, { type: 'slow-mode', seconds: 5 })).toBe(list);
   });

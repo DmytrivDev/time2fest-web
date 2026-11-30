@@ -22,7 +22,7 @@ import {
 } from '@time2fest/contracts';
 import type { ChainsResponse, LiveService, StreamEvent, ViewerSummary } from '../contracts/live';
 import { fail, ok, type ApiResult } from '../result';
-import { sharedChannelNames, type ChannelNames } from './realtime/channels';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ConnectionState, RealtimeTransport } from './realtime/types';
 import { subscribeCountedViewers, type CountedViewersOptions } from './viewerPresence';
 import type { StreamChain } from '@/lib/data/types';

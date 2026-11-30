@@ -13,7 +13,7 @@
 import { parseSiteState, type RealtimeEnvelope } from '@time2fest/contracts';
 import { applySiteEvent, type SiteEvent, type SiteService, type SiteState } from '../contracts/site';
 import { fail, ok, type ApiResult } from '../result';
-import { sharedChannelNames, type ChannelNames } from './realtime/channels';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ConnectionState, RealtimeTransport } from './realtime/types';
 
 export const SITE_STATE_URL = '/api/site/state';

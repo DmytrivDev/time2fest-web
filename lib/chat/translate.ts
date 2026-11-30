@@ -48,18 +48,36 @@ export function messageLang(m: Pick<ChatMessage, 'text' | 'author'> & { lang?: s
 
 const cache = new Map<string, string>();
 
+/** Результат запиту перекладу: `forbidden` — немає пасу (вікно `TranslateGate`), `failed` — решта (ліміт стелі AI, збій). */
+export type TranslateResult = { ok: true; text: string } | { ok: false; reason: 'forbidden' | 'failed' };
+
+/** Хто відкриває `TranslateGate`, коли сервер відповів `forbidden` (реєструє `ChatPanel`). */
+let gateHandler: ((message: Pick<ChatMessage, 'id' | 'text' | 'author'>) => void) | undefined;
+export function setTranslateGateHandler(h: typeof gateHandler): () => void {
+  gateHandler = h;
+  return () => {
+    if (gateHandler === h) gateHandler = undefined;
+  };
+}
+
 /**
- * Переклад тексту через сервіс чату (шов E5a; у `sim` — готові переклади сценарію, решта з позначкою «[переклад]»).
- * Кеш на клієнті — на ключ «id повідомлення + мова». Сервіс не відповів — `undefined` (показуємо оригінал).
+ * Переклад через сервіс чату (шов E5a): клієнт передає лише `messageId` і мову, текст бере сервер (AC-42). Кеш на клієнті —
+ * на ключ «id повідомлення + мова». `forbidden` (немає пасу) відрізняємо від решти відмов (`translate-limit`, `unavailable`, мережа).
  */
-export async function translate(messageId: string, to: string): Promise<string | undefined> {
+export async function translateResult(messageId: string, to: string): Promise<TranslateResult> {
   const k = `${messageId}|${to}`;
   const hit = cache.get(k);
-  if (hit !== undefined) return hit;
+  if (hit !== undefined) return { ok: true, text: hit };
   const res = await getService('chat').translate(messageId, to);
-  if (!res.ok) return undefined;
+  if (!res.ok) return { ok: false, reason: res.error.code === 'forbidden' ? 'forbidden' : 'failed' };
   cache.set(k, res.value);
-  return res.value;
+  return { ok: true, text: res.value };
+}
+
+/** Те саме, але лише текст: відмова — `undefined` (показуємо оригінал). */
+export async function translate(messageId: string, to: string): Promise<string | undefined> {
+  const r = await translateResult(messageId, to);
+  return r.ok ? r.text : undefined;
 }
 
 /** Готовий переклад тексту без запиту (приклад у вікні «Переклад повідомлень» без пасу); немає — `undefined`. */
@@ -118,10 +136,15 @@ export function useTranslateMessage(message: Pick<ChatMessage, 'id' | 'text' | '
   useEffect(() => {
     if (!showing || !lang || text !== undefined || !message.text || failed) return;
     let live = true;
-    void translate(message.id, SITE_LANG).then((out) => {
+    void translateResult(message.id, SITE_LANG).then((out) => {
       if (!live) return;
-      if (out === undefined) setFailed(true);
-      else setText(out);
+      if (out.ok) setText(out.text);
+      else if (out.reason === 'forbidden') {
+        // Пасу немає (сервер перевіряє сам): назад до оригіналу й вікно «Переклад повідомлень», без рядка про збій.
+        overrides.set(message.id, 'original');
+        emit();
+        gateHandler?.(message);
+      } else setFailed(true);
     });
     return () => {
       live = false;

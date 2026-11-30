@@ -10,7 +10,7 @@ import { AUTH_URLS, createHttpAuth } from '@/lib/api/http/auth';
 import { createHttpLive } from '@/lib/api/http/live';
 import { createHttpPassport } from '@/lib/api/http/passport';
 import { createHttpProfile, type ProfileFetch } from '@/lib/api/http/profile';
-import { createChannelNames } from '@/lib/api/http/realtime/channels';
+import { createChannelNames } from '@/lib/api/http/channelNames';
 import type { RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
 import { createHttpSite, SITE_POLL_ONLINE_MS, type SiteFetch } from '@/lib/api/http/site';
 import { TEST_CHANNELS } from './realtimeChannelsFixture';

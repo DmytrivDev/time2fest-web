@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HTTP_DOMAINS } from '@/lib/api/http/domains';
 import { AUTHOR_PATH_RETRY_MS, createHttpChat, DISCONNECT_GRACE_MS } from '@/lib/api/http/chat';
-import { createChannelNames } from '@/lib/api/http/realtime/channels';
+import { createChannelNames } from '@/lib/api/http/channelNames';
 import type { Dataset } from '@/lib/data/types';
 import type { ProfileFetch } from '@/lib/api/http/profile';
 import type { ConnectionState, RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
@@ -272,28 +272,29 @@ describe('http chat', () => {
         : { status: 404, body: { ok: false, error: { code: 'not_found' } } },
     );
     const svc = createHttpChat({ fetch: f, catalog: () => data });
+    let t = 0;
     const a = { id: 'a/1', nick: 'n', flagCode: 'NZ', badges: [] } as never;
-    expect(svc.authorPath(a, 0)).toBeUndefined();
+    expect(svc.authorPath(a, t)).toBeUndefined();
     await flush();
     expect(f.mock.calls[0]![0]).toBe('/api/chat/authors/a%2F1/path');
-    const info = svc.authorPath(a, 0)!;
+    const info = svc.authorPath(a, t)!;
     expect(info.hidden).toBe(false);
     expect(info.points).toMatchObject([{ id: 'e1', city: 'Auckland', country: 'New Zealand', planned: false }]);
-    await vi.advanceTimersByTimeAsync(59_000);
-    svc.authorPath(a, 0);
+    t += 59_000;
+    svc.authorPath(a, t);
     expect(f).toHaveBeenCalledTimes(1);
     mode = 'nf';
-    await vi.advanceTimersByTimeAsync(2_000);
-    expect(svc.authorPath(a, 0)).toBeUndefined();
+    t += 2_000;
+    expect(svc.authorPath(a, t)).toBeUndefined();
     await flush();
     expect(f).toHaveBeenCalledTimes(2);
-    expect(svc.authorPath(a, 0)).toEqual({ points: [], hidden: false });
+    expect(svc.authorPath(a, t)).toEqual({ points: [], hidden: false });
     mode = 'ok';
-    await vi.advanceTimersByTimeAsync(AUTHOR_PATH_RETRY_MS);
-    svc.authorPath(a, 0);
+    t += AUTHOR_PATH_RETRY_MS;
+    svc.authorPath(a, t);
     await flush();
     expect(f).toHaveBeenCalledTimes(3);
-    expect(svc.authorPath(a, 0)!.points).toHaveLength(1);
+    expect(svc.authorPath(a, t)!.points).toHaveLength(1);
   });
 
   describe('personal channel (AC-14, AC-17, AC-18)', () => {

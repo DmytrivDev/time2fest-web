@@ -23,7 +23,7 @@ import { fail, ok, type ApiResult, type Unsubscribe } from '../result';
 import type { Author, ChatMessage, Dataset, Ms, ReactionId, RoomId } from '@/lib/data/types';
 import { pathFromSteps } from '@/lib/chat/authorPath';
 import { AUTH_URLS, errorOf } from './auth';
-import { sharedChannelNames, type ChannelNames } from './realtime/channels';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
 
@@ -399,15 +399,15 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     const data = options.catalog?.();
     return { points: data && !raw.hidden ? pathFromSteps(raw.steps, data, at) : [], hidden: raw.hidden };
   };
-  async function loadPath(authorId: string): Promise<void> {
+  async function loadPath(authorId: string, at: Ms): Promise<void> {
     pathCache.set(authorId, { pending: true });
     const res = await call(CHAT_URLS.authorPath(authorId), 'GET', undefined, parsePath);
     // Помилка (і `not_found`) — порожній шлях без довгого кешу: нова спроба невдовзі, при наступному відкритті картки.
     pathCache.set(
       authorId,
       res.ok
-        ? { value: res.value, until: Date.now() + AUTHOR_PATH_TTL_MS }
-        : { value: { steps: [], hidden: false }, until: Date.now() + AUTHOR_PATH_RETRY_MS },
+        ? { value: res.value, until: at + AUTHOR_PATH_TTL_MS }
+        : { value: { steps: [], hidden: false }, until: at + AUTHOR_PATH_RETRY_MS },
     );
   }
   const parseTranslated = (v: unknown): string | null => {
@@ -475,11 +475,11 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     checkNick: (nick) => call(CHAT_URLS.nickCheck, 'POST', { nick }, () => undefined),
     takenNickHints: () => [],
     authorPath(author: Author, at: Ms) {
-      const now = Date.now();
+      const now = at;
       const hit = pathCache.get(author.id);
       if (hit && 'pending' in hit) return undefined;
       if (hit && hit.until > now) return infoOf(hit.value, at);
-      void loadPath(author.id);
+      void loadPath(author.id, at);
       return undefined;
     },
   };

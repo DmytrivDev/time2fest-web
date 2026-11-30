@@ -3,7 +3,7 @@
  * Ім'я каналу — лише від сервера (`channels.siteState` знімка сайту, SPEC-16 AC-2); до нього — без підписки.
  * Транспорт підвантажується динамічно; сам модуль підключається лише за ознакою збірки (NFR-3).
  */
-import { sharedChannelNames } from '@/lib/api/http/realtime/channels';
+import { sharedChannelNames } from '@/lib/api/http/channelNames';
 
 export const RESYNC_DEBOUNCE_MS = 500;
 

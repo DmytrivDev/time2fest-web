@@ -18,7 +18,7 @@ import { HTTP_DOMAINS } from '@/lib/api/http/domains';
 import type { ConnectionState, RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
 import { getData } from '@/lib/data/load';
 import type { StreamChain } from '@/lib/data/types';
-import { createChannelNames, type ChannelNames } from '@/lib/api/http/realtime/channels';
+import { createChannelNames, type ChannelNames } from '@/lib/api/http/channelNames';
 import { TEST_CHANNELS } from './realtimeChannelsFixture';
 
 /** Імена, які «дав сервер» (SPEC-16 AC-1), — свіжі на кожен тест. */
