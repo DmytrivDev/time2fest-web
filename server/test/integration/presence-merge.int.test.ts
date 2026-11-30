@@ -109,7 +109,7 @@ afterAll(async () => {
 
 describe('merge row stamps (AC-44, AC-45, AC-47)', () => {
   it('the registry has the row stamps, sorted', () => {
-    expect(authLinkRegistry.map((r) => r.key)).toEqual(['bans', 'passes', 'profile', 'stamps']);
+    expect(authLinkRegistry.map((r) => r.key)).toEqual(['bans', 'orders', 'passes', 'profile', 'stamps']);
   });
 
   it('mergeReportKeys: one key per kind, the highest threshold', () => {

@@ -11,6 +11,7 @@ import { chatRemoveRoute } from '../endpoints/chatRemove';
 import { chatReportRoute } from '../endpoints/chatReport';
 import { chatSendRoute } from '../endpoints/chatSend';
 import { chatTranslateRoute } from '../endpoints/chatTranslate';
+import { checkoutStartRoute } from '../endpoints/checkout';
 import { healthRoute } from '../endpoints/health';
 import { liveChainsRoute } from '../endpoints/liveChains';
 import { liveSourceErrorsRoute } from '../endpoints/liveSourceErrors';
@@ -18,6 +19,7 @@ import { liveViewerTokenRoute } from '../endpoints/liveViewerToken';
 import { liveViewersRoute } from '../endpoints/liveViewers';
 import { meRoutes } from '../endpoints/me';
 import { meAccountRoutes } from '../endpoints/meAccount';
+import { orderRoutes } from '../endpoints/orders';
 import { presenceBeatRoute } from '../endpoints/presence';
 import { realtimeTokenRoute } from '../endpoints/realtimeToken';
 import { siteStateRoute } from '../endpoints/siteState';
@@ -38,6 +40,7 @@ export const routeRegistry: readonly RouteRow[] = [
   chatReportRoute,
   chatSendRoute,
   chatTranslateRoute,
+  checkoutStartRoute,
   healthRoute,
   liveChainsRoute,
   liveSourceErrorsRoute,
@@ -45,6 +48,7 @@ export const routeRegistry: readonly RouteRow[] = [
   liveViewersRoute,
   ...meAccountRoutes,
   ...meRoutes,
+  ...orderRoutes,
   presenceBeatRoute,
   realtimeTokenRoute,
   siteStateRoute,

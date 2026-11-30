@@ -73,6 +73,10 @@ import { createChatSystem, type ChatSystem } from '../chat/system';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 import { chatObserversFor } from '../registries/chatObservers';
 import { processSingleton } from '../platform/singleton';
+import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps } from '../payments/service';
+import { creemFromEnv } from '../payments/fromEnv';
+import { publishOrder } from '../payments/publish';
+import type { CreemPort } from '../payments/ports';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -651,4 +655,49 @@ export function chatSystemOf(served: Deps): ChatSystem {
     chatSystemCache.set(chat, system);
   }
   return system;
+}
+
+const creemCache = processSingleton('deps.creem', () => new WeakMap<Deps, { client: CreemPort | undefined }>());
+const paymentsCache = processSingleton('deps.payments', () => new WeakMap<Deps, PaymentsService>());
+
+/** The Creem client of `deps` (SPEC-17 [А1]): the mode's key and `CREEM_API_BASE` (test class only) from the env; built once. */
+export function creemOf(deps: Deps): CreemPort | undefined {
+  let hit = creemCache.get(deps);
+  if (hit === undefined) {
+    const mode = deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
+    hit = { client: creemFromEnv(deps.env.vars, mode) };
+    creemCache.set(deps, hit);
+  }
+  return hit.client;
+}
+
+/** The ports of the payments service over `deps` (SPEC-17 W11): the rights pool, the server clock, the site record. */
+export function paymentsDepsOf(deps: Deps): PaymentsServiceDeps {
+  const saleEnd = Date.parse(String(deps.env.vars.T2F_PASS_SALE_END ?? '2027-01-01T14:00:00Z'));
+  return {
+    db: () => rightsDbOf(deps),
+    now: () => deps.clock.now(),
+    creem: () => creemOf(deps),
+    site: () => siteOf(deps).store.read(),
+    saleEnd: () => saleEnd,
+    passes: {
+      passOwnedByEmail: (email) => rightsOf(deps).passes.passOwnedByEmail(email),
+      view: (input) => rightsOf(deps).passes.view(input),
+    },
+    // W25 replaces this with the cross-node failure window.
+    failures: { record: () => undefined },
+    publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),
+    newId: () => randomUUID(),
+    log: { warn: (f) => deps.log.warn(f) },
+  };
+}
+
+/** The payments service of `deps` (built once per deps). */
+export function paymentsOf(deps: Deps): PaymentsService {
+  let built = paymentsCache.get(deps);
+  if (built === undefined) {
+    built = createPaymentsService(paymentsDepsOf(deps));
+    paymentsCache.set(deps, built);
+  }
+  return built;
 }

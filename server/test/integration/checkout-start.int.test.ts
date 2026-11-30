@@ -1,0 +1,250 @@
+/**
+ * SPEC-17 W13 — `POST /api/checkout` on the worktree stack with the fake Creem (AC-4 … AC-13, EC-8, EC-11):
+ * idempotent start (one row, one `POST /v1/checkouts`) with the exact fake fields; consent faults → 400 with no call;
+ * price-changed incl. the version-1 restart; pass-owned for a guest email and an account; the three `payments-off`
+ * conditions; the sale limit on a substituted clock; the 6th start → 429; Creem down → 503 + one failure, then the same
+ * clientId → `pending`.
+ */
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { paymentsDepsOf, rightsOf } from '../../src/endpoints/deps';
+import { createPaymentsService } from '../../src/payments/service';
+import { DEVICE_COOKIE } from '../../src/platform/device';
+import { signIn } from '../support/authClient';
+import { testEmail } from '../support/testEmail';
+import { ORIGIN } from './helpers';
+import {
+  FAKE_PRODUCT_ID,
+  PASS_CENTS,
+  clientId,
+  fakeKnobs,
+  fakeRequests,
+  newJar,
+  orderRows,
+  paymentsHarness,
+  resetFake,
+  selectPass,
+  setSwitch,
+  startBody,
+  subjectOf,
+  type PaymentsHarness,
+} from './payments-support';
+
+let p: PaymentsHarness;
+let version = 0;
+const grants: string[] = [];
+const subjects: string[] = [];
+
+const start = async (body: Record<string, unknown>, jar = newJar()) => {
+  const res = await p.h.call('/api/checkout', { body, jar });
+  const json = (await res.json()) as { ok: boolean; value?: { order: { id: string; status: string; price: unknown; priceVersion: number }; checkoutUrl: string }; error?: { code: string; reason?: string } };
+  return { res, json, jar };
+};
+const posts = async () => (await fakeRequests(p.fake)).filter((r) => r.method === 'POST' && r.path === '/v1/checkouts');
+
+beforeAll(async () => {
+  p = await paymentsHarness();
+  version = await selectPass(p.h);
+}, 300_000);
+beforeEach(async () => {
+  await resetFake(p.fake);
+});
+afterAll(async () => {
+  await p.pool.query('DELETE FROM orders WHERE subject = ANY($1::text[])', [subjects]);
+  await p.pool.query('DELETE FROM passes WHERE grant_ref = ANY($1::text[])', [grants]);
+  await p.close();
+});
+
+describe('checkout start', { timeout: 120_000 }, () => {
+  it('two identical starts → one order, one Creem session, exact fields, consent and locale stored (AC-4, AC-6, AC-7)', async () => {
+    const email = testEmail('cs-idem');
+    const body = startBody(version, { email: email.toUpperCase() });
+    const a = await start(body);
+    expect(a.res.status).toBe(200);
+    const b = await start(body, a.jar);
+    expect(b.res.status).toBe(200);
+    const order = a.json.value!.order;
+    expect(b.json.value!.order.id).toBe(order.id);
+    expect(b.json.value!.checkoutUrl).toBe(a.json.value!.checkoutUrl);
+    expect(order.status).toBe('pending');
+    expect(order.price).toEqual({ amount: PASS_CENTS, currency: 'USD' });
+    expect(a.json.value!.checkoutUrl).toMatch(new RegExp(`^${p.fake.url}/pay/ch_`));
+
+    const subject = await subjectOf(p.h, a.jar);
+    subjects.push(subject);
+    const rows = await orderRows(p.pool, { subject });
+    expect(rows).toHaveLength(1);
+    const row = rows[0]!;
+    expect(row.status).toBe('pending');
+    expect(row.email).toBe(email.toLowerCase());
+    expect(row.locale).toBe('uk');
+    expect(row.consent_text_version).toBe('2026-11-26');
+    expect(Number(row.consent_age18_at)).toBeGreaterThan(0);
+    expect(Number(row.consent_supply_at)).toBe(Number(row.consent_age18_at));
+    expect(row.device_id).toBe(a.jar.get(DEVICE_COOKIE));
+    expect(row.account_id).toBeNull();
+
+    const sent = await posts();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.body).toEqual({
+      product_id: FAKE_PRODUCT_ID,
+      request_id: order.id,
+      success_url: `${ORIGIN}/uk/pass?order=${order.id}`,
+      metadata: { orderId: order.id },
+      customer: { email: '[redacted]' },
+    });
+  });
+
+  it('a hostile returnPath becomes / in success_url (AC-8)', async () => {
+    const a = await start(startBody(version, { email: testEmail('cs-rp'), returnPath: '//evil.example/x' }));
+    expect(a.res.status).toBe(200);
+    subjects.push(await subjectOf(p.h, a.jar));
+    expect((await posts())[0]!.body!.success_url).toBe(`${ORIGIN}/?order=${a.json.value!.order.id}`);
+  });
+
+  it('each consent fault → 400 without an order or a Creem call (AC-6)', async () => {
+    const ok = { age18: true, immediateSupply: true, textVersion: '2026-11-26' };
+    const faults = [
+      { consent: { ...ok, age18: false } },
+      { consent: { age18: true, textVersion: '2026-11-26' } },
+      { consent: { ...ok, immediateSupply: 'true' } },
+      { consent: { ...ok, textVersion: '2020-01-01' } },
+      { consent: undefined },
+      { price: { amount: 1, currency: 'USD' } },
+    ];
+    for (const f of faults) {
+      const r = await start(startBody(version, { email: testEmail('cs-c'), ...f }));
+      expect(r.res.status).toBe(400);
+      expect(r.json.error?.code).toBe('validation');
+      const s = await subjectOf(p.h, r.jar);
+      subjects.push(s);
+      expect(await orderRows(p.pool, { subject: s })).toEqual([]);
+    }
+    expect(await fakeRequests(p.fake)).toEqual([]);
+  });
+
+  it('price-changed → 409 without an order; after a reset the version-1 restart works (AC-5)', async () => {
+    const stale = await start(startBody(version + 1, { email: testEmail('cs-pv') }));
+    expect(stale.res.status).toBe(409);
+    expect(stale.json.error).toMatchObject({ code: 'conflict', reason: 'price-changed' });
+    const s = await subjectOf(p.h, stale.jar);
+    subjects.push(s);
+    expect(await orderRows(p.pool, { subject: s })).toEqual([]);
+
+    version = await selectPass(p.h); // reset → 1
+    expect(version).toBe(1);
+    const again = await start(startBody(1, { email: testEmail('cs-pv1') }));
+    expect(again.res.status).toBe(200);
+    subjects.push(await subjectOf(p.h, again.jar));
+    version = await selectPass(p.h, { reset: false }); // 2
+    const old = await start(startBody(1, { email: testEmail('cs-pv2') }));
+    expect(old.json.error).toMatchObject({ code: 'conflict', reason: 'price-changed' });
+    subjects.push(await subjectOf(p.h, old.jar));
+  });
+
+  it('pass-owned for a guest email and for an account → 409, no Creem call (AC-9, EC-8)', async () => {
+    const email = testEmail('cs-own');
+    const ref = `cs-${randomUUID()}`;
+    grants.push(ref);
+    await rightsOf(p.h.deps).passes.grantPass({ holder: { device: `dev-${randomUUID()}`, paymentEmail: email }, source: 'purchase', grantRef: ref });
+    const g = await start(startBody(version, { email }));
+    expect(g.json.error).toMatchObject({ code: 'conflict', reason: 'pass-owned' });
+    subjects.push(await subjectOf(p.h, g.jar));
+
+    const jar = newJar();
+    expect((await signIn(p.h, p.redis, jar, testEmail('cs-acc'))).status).toBe(200);
+    const account = await subjectOf(p.h, jar);
+    subjects.push(account);
+    const aref = `cs-${randomUUID()}`;
+    grants.push(aref);
+    await rightsOf(p.h.deps).passes.grantPass({ holder: { account }, source: 'admin', grantRef: aref });
+    const a = await start(startBody(version, { email: testEmail('cs-acc2') }), jar);
+    expect(a.json.error).toMatchObject({ code: 'conflict', reason: 'pass-owned' });
+    expect(await posts()).toEqual([]);
+  });
+
+  it('a signed-in buyer without a pass gets an account order (account_id set)', async () => {
+    const jar = newJar();
+    const email = testEmail('cs-acc3');
+    expect((await signIn(p.h, p.redis, jar, email)).status).toBe(200);
+    const account = await subjectOf(p.h, jar);
+    subjects.push(account);
+    const r = await start(startBody(version), jar);
+    expect(r.res.status).toBe(200);
+    const row = (await orderRows(p.pool, { id: r.json.value!.order.id }))[0]!;
+    expect(row.account_id).toBe(account);
+    expect(row.email).toBe(email.toLowerCase());
+  });
+
+  it('payments off, pass off, no selected product → 503 payments-off (AC-10)', async () => {
+    const expectOff = async () => {
+      const r = await start(startBody(version, { email: testEmail('cs-off') }));
+      expect(r.res.status).toBe(503);
+      expect(r.json.error).toMatchObject({ code: 'unavailable', reason: 'payments-off' });
+      subjects.push(await subjectOf(p.h, r.jar));
+    };
+    await setSwitch(p.h, 'payments', false);
+    await expectOff();
+    await setSwitch(p.h, 'payments', true);
+    await setSwitch(p.h, 'pass', false);
+    await expectOff();
+    await setSwitch(p.h, 'pass', true);
+    const { siteOf } = await import('../../src/endpoints/deps');
+    await siteOf(p.h.deps).resetForTests?.();
+    await expectOff();
+    expect(await posts()).toEqual([]);
+    version = await selectPass(p.h);
+  });
+
+  it('the sale limit on the server clock: −1 s starts, at the limit → payments-off (AC-11)', async () => {
+    const base = paymentsDepsOf(p.h.deps);
+    const end = base.saleEnd();
+    const at = (now: number) => createPaymentsService({ ...base, now: () => now });
+    const subject = `cs-sale-${randomUUID()}`;
+    subjects.push(subject);
+    const input = (b: Record<string, unknown>) => ({ subject, subjectKind: 'guest' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: b as never });
+    const before = await at(end - 1_000).start(input(startBody(version, { email: testEmail('cs-sale') })));
+    expect(before.ok).toBe(true);
+    const after = await at(end).start(input(startBody(version, { email: testEmail('cs-sale2') })));
+    expect(after).toEqual({ ok: false, error: { code: 'unavailable', reason: 'payments-off' } });
+  });
+
+  it('the 6th start of a subject in a minute → 429 with retryAfterMs (AC-12)', async () => {
+    const jar = newJar();
+    for (let i = 0; i < 5; i += 1) {
+      const r = await start(startBody(version, { email: testEmail('cs-rl') }), jar);
+      expect(r.res.status).toBe(200);
+    }
+    subjects.push(await subjectOf(p.h, jar));
+    const sixth = await start(startBody(version, { email: testEmail('cs-rl') }), jar);
+    expect(sixth.res.status).toBe(429);
+    expect(sixth.json.error?.code).toBe('rate_limited');
+    expect((sixth.json.error as { retryAfterMs?: number }).retryAfterMs).toBeGreaterThan(0);
+  });
+
+  it('Creem down → 503, order stays open, one failure recorded; up → same clientId → pending (AC-13, EC-11)', async () => {
+    const recorded: boolean[] = [];
+    const svc = createPaymentsService({ ...paymentsDepsOf(p.h.deps), failures: { record: (_now, ok) => void recorded.push(ok) } });
+    const subject = `cs-down-${randomUUID()}`;
+    subjects.push(subject);
+    const body = startBody(version, { email: testEmail('cs-down'), clientId: clientId() });
+    const input = { subject, subjectKind: 'guest' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: body as never };
+    await fakeKnobs(p.fake, { down: true });
+    expect(await svc.start(input)).toEqual({ ok: false, error: { code: 'unavailable' } });
+    expect(recorded).toEqual([false]);
+    const rows = await orderRows(p.pool, { subject });
+    expect(rows.map((r) => [r.status, r.creem_checkout_id])).toEqual([['open', null]]);
+    await fakeKnobs(p.fake, { down: false });
+    const again = await svc.start(input);
+    expect(again.ok && again.value.order.status).toBe('pending');
+    expect(recorded).toEqual([false, true]);
+    expect(await orderRows(p.pool, { subject })).toHaveLength(1);
+
+    // Through the route: down → 503 `unavailable`.
+    await fakeKnobs(p.fake, { down: true });
+    const r = await start(startBody(version, { email: testEmail('cs-down2') }));
+    expect(r.res.status).toBe(503);
+    subjects.push(await subjectOf(p.h, r.jar));
+    await fakeKnobs(p.fake, { down: false });
+  });
+});
