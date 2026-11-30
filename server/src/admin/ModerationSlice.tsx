@@ -31,6 +31,8 @@ export async function ModerationSlice() {
       settings={{
         review: settings.reviewThreshold,
         block: settings.blockThreshold,
+        unattendedReview: settings.unattendedReviewThreshold,
+        unattendedBlock: settings.unattendedBlockThreshold,
         nightCeilingUsd: settings.nightCeilingUsd,
         monthCeilingUsd: settings.monthCeilingUsd,
       }}
