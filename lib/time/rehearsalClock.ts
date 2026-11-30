@@ -31,10 +31,10 @@ export interface RehearsalClockDeps {
 export function startRehearsalClock(source: { resync(): unknown }, deps: RehearsalClockDeps = {}): () => void {
   const load =
     deps.loadTransport ??
-    (async () => {
-      const m = await import('@/lib/api/http/realtime');
-      return m.getRealtimeTransport() as unknown as Transport;
-    });
+    // Літерал збирання (як `site.ts`): без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, `centrifuge` не в пакеті.
+    (process.env.NEXT_PUBLIC_REALTIME_URL
+      ? async () => (await import('@/lib/api/http/realtime')).getRealtimeTransport() as unknown as Transport
+      : () => Promise.reject(new Error('[rehearsal] realtime off in this build')));
   const setTimer =
     deps.setTimer ??
     ((fn, ms) => {
