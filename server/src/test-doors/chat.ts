@@ -403,6 +403,13 @@ export const ChatSpikeDoorBody = z
   .refine((b) => Math.ceil((b.perMinute * b.seconds) / 60) <= SPIKE_MAX_SENDS, { message: `at most ${SPIKE_MAX_SENDS} sends` });
 type SpikeBody = z.infer<typeof ChatSpikeDoorBody>;
 
+/**
+ * The text of the spike's `n`-th send. The run id is 8 hex characters and may be all digits; `spike <run> <n>` then
+ * reads as a phone number (`PHONE` of the fallback filter, ≥ 9 digits/spaces) and every trusted send is hidden by the
+ * filter's second check. A letter before the number keeps the digits apart.
+ */
+export const spikeText = (run: string, n: number): string => `spike ${run} n${n}`;
+
 /** Sends at once within one second of the burst. */
 const SPIKE_PARALLEL = 20;
 
@@ -453,7 +460,7 @@ export const chatSpikeDoorRow: DoorRow = {
         sent += batch.length;
         const results = await Promise.all(
           batch.map((subject, i) =>
-            sender.send({ subject, subjectKind: 'guest', device: `spike-${run}-${base + i + 1}`, edgeCountry: flag, room, text: `spike ${run} ${base + i + 1}` }),
+            sender.send({ subject, subjectKind: 'guest', device: `spike-${run}-${base + i + 1}`, edgeCountry: flag, room, text: spikeText(run, base + i + 1) }),
           ),
         );
         for (const r of results) {
@@ -466,10 +473,12 @@ export const chatSpikeDoorRow: DoorRow = {
       }
       if (second < seconds - 1) await sleep(Math.max(0, started + (second + 1) * 1_000 - monotonicClock.now()));
     }
+    // The burst alone (no seeding of trusted authors before it, no ticker pass after it).
+    const burstMs = Math.round(monotonicClock.now() - started);
     // One ticker pass, so the spike (or its end) is judged and published even without the slow ticker in `test`.
     await chat.slowMode.tick(ctx.deps.clock.now());
     await chat.publisher.settled();
-    return { ok: true, value: { room, sent, accepted, refused, slowSeconds: await chat.slowMode.effective(db, room) } };
+    return { ok: true, value: { room, sent, accepted, refused, burstMs, slowSeconds: await chat.slowMode.effective(db, room) } };
   },
 };
 

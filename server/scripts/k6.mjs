@@ -484,9 +484,11 @@ async function runModerationPart(a, wt, part, tmp) {
       const took = Date.now() - t0;
       const v = r.json.value ?? {};
       const held = v.accepted?.held ?? -1;
-      const ok = r.status === 200 && held === 0 && took <= seconds * 1000 + 2500;
-      console.log(`CHAT-K6 trusted perMinute=${perMinute} seconds=${seconds} sent=${v.sent} accepted=${JSON.stringify(v.accepted)} refused=${JSON.stringify(v.refused)} tookMs=${took}`);
-      console.log(`k6 chat trusted: ${ok ? 'thresholds passed' : 'FAILED (held rows or too slow)'}`);
+      // NFR: the burst itself keeps pace (the door's seeding of trusted authors and its ticker pass are not the send path).
+      const burst = typeof v.burstMs === 'number' ? v.burstMs : took;
+      const ok = r.status === 200 && held === 0 && (v.accepted?.hidden ?? 0) === 0 && burst <= seconds * 1000 + 2500;
+      console.log(`CHAT-K6 trusted perMinute=${perMinute} seconds=${seconds} sent=${v.sent} accepted=${JSON.stringify(v.accepted)} refused=${JSON.stringify(v.refused)} tookMs=${took} burstMs=${v.burstMs}`);
+      console.log(`k6 chat trusted: ${ok ? 'thresholds passed' : 'FAILED (held or hidden rows, or the burst too slow)'}`);
       return ok ? 0 : 1;
     }
     /** @type {unknown} */

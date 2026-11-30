@@ -41,7 +41,11 @@ export default function () {
   } catch {
     text = '';
   }
-  if (res.status !== 200 || text === '') bad.add(1);
+  if (res.status !== 200 || text === '') {
+    // The first failures name their answer (status, error code/reason), so a failed run says why.
+    if (i < 40) console.warn(`translate ${cached ? 'cached' : 'uncached'} ${res.status} ${String(res.body).slice(0, 120)}`);
+    bad.add(1);
+  }
   check(res, { 'status 200': (r) => r.status === 200, 'text returned': () => text !== '' });
 }
 
