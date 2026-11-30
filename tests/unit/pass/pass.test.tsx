@@ -260,7 +260,7 @@ describe('«Що вмикається одразу після оплати» —
   });
   it('останній пункт «Переклад і сповіщення в чаті»: порівняння й два приклади в ряд', () => {
     renderWithApp(<PassPerksShowcase />);
-    expect(screen.getByText('У пасі — 7 можливостей')).toBeInTheDocument();
+    expect(screen.getByText('У пасі')).toBeInTheDocument();
     const item = screen.getByRole('button', { name: /Переклад і сповіщення в чаті/ });
     fireEvent.click(item);
     expect(item).toHaveAttribute('aria-expanded', 'true');

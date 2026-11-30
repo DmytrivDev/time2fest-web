@@ -859,12 +859,12 @@
       "buyTitle": "Get the Pass"
     },
     "perks": {
-      "eyebrow": "7 perks in the Pass",
+      "eyebrow": "In the Pass",
       "title": "What the Pass gives",
       "chat": "Chat badge and visible journey",
       "chatText": "A Pass badge appears next to your name, your messages don’t get lost in the flood, and others can see the countries of your New Year.",
       "schedule": "Your own schedule and reminders",
-      "scheduleText": "Build your celebration from your own events — we’ll remind you before each midnight.",
+      "scheduleText": "Build your celebration from your own events: set notifications, get a reminder before each midnight, and see your plan on the map.",
       "quiet": "Quiet chat mode",
       "quietText": "Hides identical greetings — real conversations stay.",
       "card": "“My New Years” card",

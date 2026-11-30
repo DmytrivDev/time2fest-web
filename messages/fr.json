@@ -959,12 +959,12 @@
       "again": "Recommencer"
     },
     "perks": {
-      "eyebrow": "Dans le Pass : 7 avantages",
+      "eyebrow": "Dans le Pass",
       "title": "Ce que donne le Pass",
       "chat": "Badge dans le chat et parcours visible",
       "chatText": "Un badge du Pass à côté de ton nom, des messages qui ne se perdent pas dans le flux, et les autres voient les pays de ton Nouvel An.",
       "schedule": "Ton programme et des rappels",
-      "scheduleText": "Compose ta fête avec tes événements : nous te rappelons avant chaque minuit.",
+      "scheduleText": "Compose ta fête avec tes événements : règle les notifications, on te rappelle avant chaque minuit et tu vois ton plan sur la carte.",
       "quiet": "Mode discret du chat",
       "quietText": "Masque les vœux en double : il ne reste que les vraies conversations.",
       "card": "Carte « Mes Nouvel An »",

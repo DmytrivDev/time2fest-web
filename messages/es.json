@@ -959,12 +959,12 @@
       "again": "Volver a empezar"
     },
     "perks": {
-      "eyebrow": "El pase incluye 7 ventajas",
+      "eyebrow": "En el pase",
       "title": "Lo que da el Pase",
       "chat": "Insignia en el chat y recorrido visible",
       "chatText": "Junto a tu nombre aparece la insignia del pase, tus mensajes no se pierden en el flujo y los demás ven los países de tu Año Nuevo.",
       "schedule": "Tu propio programa y recordatorios",
-      "scheduleText": "Monta tu fiesta con tus eventos y te avisaremos antes de cada medianoche.",
+      "scheduleText": "Monta tu fiesta con tus eventos: activa las notificaciones, te avisamos antes de cada medianoche y ves tu plan en el mapa.",
       "quiet": "Modo silencioso del chat",
       "quietText": "Oculta los saludos repetidos y deja solo las conversaciones de verdad.",
       "card": "Tarjeta «Mis Años Nuevos»",

@@ -68,6 +68,7 @@ function Body() {
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}
       <PrefestFaqList
         stacks
+        className={ps.faq}
         title={tf('title')}
         items={PASS_FAQ.map((n) => ({ id: String(n), question: tf(`q${n}`), answer: tf(`a${n}`, SEASON_VALUES) }))}
       />
