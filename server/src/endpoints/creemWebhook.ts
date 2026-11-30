@@ -105,7 +105,7 @@ export const creemWebhookRoute: RouteRow = {
     let state: string = 'received';
     try {
       const out = await within(paymentsProcessorOf(ctx.deps).process(received.row.id), INLINE_BUDGET_MS);
-      if (out !== 'timeout' && out !== 'deferred' && out !== 'gone') state = out;
+      if (out !== 'timeout' && out !== 'gone') state = out;
     } catch (err) {
       // The row stays `received`; `inbox-retry` completes it (AC-24).
       ctx.log.warn({ event: 'creem-webhook', result: 'process-failed', eventType: projection.eventType, err });

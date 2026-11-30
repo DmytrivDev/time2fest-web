@@ -123,20 +123,30 @@ export function createPassService(deps: PassServiceDeps): PassService {
   async function view({ accountId, device }: { accountId: string | null; device: string }): Promise<PassView> {
     const db = await deps.db();
     const account = accountId !== null && UUID.test(accountId) ? accountId : null;
-    const res = await db.query<{ k: 'a' | 'd'; season: string; payment_email: string | null; issued_at: Date | string }>(
-      `(SELECT 'a' AS k, season, payment_email, issued_at FROM passes
+    // SPEC-17 AC-33: the third branch is the latest revoked purchase pass of the account or the device whose order
+    // (`grant_ref` = `creem:<orderId>`) is `refunded`; it only counts when no active pass exists.
+    const res = await db.query<{ k: 'a' | 'd' | 'r'; season: string; payment_email: string | null; issued_at: Date | string; refunded_at: string | number | null }>(
+      `(SELECT 'a' AS k, season, payment_email, issued_at, NULL::bigint AS refunded_at FROM passes
          WHERE attached_user_id = $2::uuid AND ${ACTIVE} AND season >= $1 ORDER BY season, issued_at LIMIT 1)
        UNION ALL
-       (SELECT 'd' AS k, season, payment_email, issued_at FROM passes
-         WHERE device_id = $3 AND ${UNATTACHED} AND season >= $1 ORDER BY season, issued_at LIMIT 1)`,
+       (SELECT 'd' AS k, season, payment_email, issued_at, NULL::bigint AS refunded_at FROM passes
+         WHERE device_id = $3 AND ${UNATTACHED} AND season >= $1 ORDER BY season, issued_at LIMIT 1)
+       UNION ALL
+       (SELECT 'r' AS k, p.season, NULL AS payment_email, p.issued_at, COALESCE(o.refunded_at, (extract(epoch FROM p.revoked_at) * 1000)::bigint) AS refunded_at
+          FROM passes p JOIN orders o ON p.grant_ref = 'creem:' || o.id::text
+         WHERE p.source = 'purchase' AND p.revoked_at IS NOT NULL AND p.erased_at IS NULL AND p.season >= $1 AND o.status = 'refunded'
+           AND ((p.attached_user_id = $2::uuid) OR (p.device_id = $3 AND p.attached_user_id IS NULL))
+         ORDER BY p.revoked_at DESC LIMIT 1)`,
       [openSeason(), account, device],
     );
     const a = res.rows.find((r) => r.k === 'a');
     const d = res.rows.find((r) => r.k === 'd');
+    const r = res.rows.find((x) => x.k === 'r');
     return passView({
       signedIn: accountId !== null,
       accountPass: a ? { since: msOf(a.issued_at), season: a.season } : null,
       devicePass: d ? { since: msOf(d.issued_at), season: d.season, email: d.payment_email ?? '' } : null,
+      refundedAt: r && r.refunded_at !== null ? Number(r.refunded_at) : null,
     });
   }
 

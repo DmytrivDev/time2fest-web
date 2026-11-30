@@ -81,7 +81,7 @@ export interface FakeRequest {
 
 /** The fake's request ring (REST only), oldest first. */
 export async function fakeRequests(fake: FakeCreem): Promise<FakeRequest[]> {
-  return ((await (await fetch(`${fake.url}/_control/requests`)).json()) as FakeRequest[]).filter((r) => r.path.startsWith('/v1/'));
+  return ((await (await fetch(`${fake.url}/_control/requests`)).json()) as FakeRequest[]).filter((r) => typeof r.path === 'string' && r.path.startsWith('/v1/'));
 }
 
 /** Site record back to defaults, the fake pass product listed and selected (`priceVersion` 1 after a reset). */
@@ -234,6 +234,56 @@ export function completedEvent(input: CompletedInput): string {
       mode: 'test',
     },
   });
+}
+
+export interface RefundEventInput {
+  type?: 'refund.created' | 'dispute.created';
+  transactionId: string;
+  /** The order id carried as the checkout's `request_id` (`null` = absent: found by the transaction id). */
+  orderId?: string | null;
+  checkoutId?: string;
+  eventId?: string;
+  createdAt?: number;
+  amount?: number;
+}
+
+/** A synthetic `refund.created` / `dispute.created` body shaped like the fake's (transaction + checkout + order). */
+export function refundEvent(input: RefundEventInput): string {
+  const type = input.type ?? 'refund.created';
+  const amount = input.amount ?? PASS_CENTS;
+  const checkout =
+    input.checkoutId === undefined
+      ? null
+      : { id: input.checkoutId, object: 'checkout', request_id: input.orderId ?? null, product: FAKE_PRODUCT_ID, units: 1, custom_fields: [], status: 'completed', metadata: input.orderId ? { orderId: input.orderId } : null, mode: 'test' };
+  const transaction = { id: input.transactionId, object: 'transaction', amount, currency: 'USD', status: type === 'refund.created' ? 'refunded' : 'chargedBack', mode: 'test' };
+  const object =
+    type === 'refund.created'
+      ? { id: `ref_${randomBytes(6).toString('hex')}`, object: 'refund', status: 'succeeded', refund_amount: amount, refund_currency: 'USD', reason: 'requested_by_customer', transaction, checkout, created_at: Date.now(), mode: 'test' }
+      : { id: `disp_${randomBytes(6).toString('hex')}`, object: 'dispute', amount, currency: 'USD', transaction, checkout, created_at: Date.now(), mode: 'test' };
+  return JSON.stringify({ id: input.eventId ?? `evt_${randomBytes(8).toString('hex')}`, eventType: type, created_at: input.createdAt ?? Date.now(), object });
+}
+
+/** A recording mail service (the fake SMTP of the payments tests): `mode` decides each send's answer. */
+export interface RecordingMail {
+  sent: { id: string; to: string; subject: string; text: string; class: string }[];
+  mode: 'ok' | 'down' | 'ceiling';
+  attempts: number;
+  send(msg: { id: string; to: string; subject: string; text: string; class: string }): Promise<{ ok: true; provider: string } | { ok: false; reason: 'unavailable' }>;
+}
+
+export function recordingMail(): RecordingMail {
+  const m: RecordingMail = {
+    sent: [],
+    mode: 'ok',
+    attempts: 0,
+    async send(msg) {
+      m.attempts += 1;
+      if (m.mode !== 'ok') return { ok: false, reason: 'unavailable' };
+      m.sent.push({ id: msg.id, to: msg.to, subject: msg.subject, text: msg.text, class: msg.class });
+      return { ok: true, provider: 'primary' };
+    },
+  };
+  return m;
 }
 
 /** Inbox rows by provider event id, business key or order id. */

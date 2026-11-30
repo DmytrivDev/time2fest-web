@@ -4,7 +4,8 @@
  * device's unattached pass. The 8 rows of the FR-ID-14 table follow from these two facts:
  * - account pass → `passOn:'account'`, the device pass (if any) is still shown as `devicePass` (row 5);
  * - no account pass, device pass → `passOn:'device'` for any session of the device (rows 2, 7; AC-4);
- * - neither → no pass (rows 1, 3, 6, 8; row 4 is an account pass after attach).
+ * - neither → no pass (rows 1, 3, 6, 8; row 4 is an account pass after attach); when the subject's latest purchase
+ *   pass was revoked by a refund, `passRefund` carries the refunded state №9 (SPEC-17 [П-17], AC-33) until a new pass.
  */
 
 export interface ActivePass {
@@ -25,6 +26,8 @@ export interface PassViewInput {
   /** The device's active unattached pass. */
   readonly devicePass: ActiveDevicePass | null;
   readonly signedIn: boolean;
+  /** The refund instant of the subject's latest revoked purchase pass (its order `refunded`), if any (SPEC-17 AC-33). */
+  readonly refundedAt?: number | null;
 }
 
 export interface PassView {
@@ -33,12 +36,15 @@ export interface PassView {
   passSince: number | null;
   passNight?: string;
   devicePass: { email: string; since: number } | null;
+  /** Only without an active pass (SPEC-17 AC-33, AC-61). */
+  passRefund?: { status: 'refunded'; refundedAt: number };
 }
 
-export function passView({ accountPass, devicePass, signedIn }: PassViewInput): PassView {
+export function passView({ accountPass, devicePass, signedIn, refundedAt }: PassViewInput): PassView {
   const own = signedIn ? accountPass : null;
   const device = devicePass ? { email: devicePass.email, since: devicePass.since } : null;
   if (own) return { hasPass: true, passOn: 'account', passSince: own.since, passNight: own.season, devicePass: device };
   if (devicePass) return { hasPass: true, passOn: 'device', passSince: devicePass.since, passNight: devicePass.season, devicePass: device };
-  return { hasPass: false, passOn: null, passSince: null, devicePass: null };
+  const none: PassView = { hasPass: false, passOn: null, passSince: null, devicePass: null };
+  return refundedAt === undefined || refundedAt === null ? none : { ...none, passRefund: { status: 'refunded', refundedAt } };
 }

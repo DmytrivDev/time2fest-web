@@ -1,11 +1,12 @@
 /**
  * SPEC-17 W18 — order-independence of `checkout.completed` ([А6]; AC-18, EC-3): a verified payment turns a `cancelled`
  * or `expired` order into `paid` and grants the pass; on a `refunded` order it changes nothing and grants nothing; on an
- * `erased` order it pays and flags the auto-refund instead of granting ([А24]). Refund-before-completed (EC-4) is P6.
+ * `erased` order it pays and flags the auto-refund instead of granting ([А24]). A refund before `checkout.completed` → `refunded`, no pass (EC-4).
  */
+import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testEmail } from '../support/testEmail';
-import { completedEvent, orderRows, paymentsHarness, postWebhook, selectPass, startOrder, type PaymentsHarness, type StartedOrder } from './payments-support';
+import { completedEvent, orderRows, paymentsHarness, postWebhook, refundEvent, selectPass, startOrder, type PaymentsHarness, type StartedOrder } from './payments-support';
 
 let p: PaymentsHarness;
 let version = 0;
@@ -68,9 +69,21 @@ describe('checkout.completed in any order', { timeout: 120_000 }, () => {
     const o = await order('ord-erased');
     await p.pool.query(`UPDATE orders SET status = 'cancelled', internal = 'erased' WHERE id = $1::uuid`, [o.orderId]);
     expect(await complete(o)).toBe('processed');
-    expect(await statusOf(o.orderId)).toMatchObject({ status: 'paid', internal: 'refundNeeded', refund_reason: 'account-deleted' });
+    // The auto-refund runs at once (P6): the synthetic transaction is unknown to the fake → `refundDue`.
+    expect(await statusOf(o.orderId)).toMatchObject({ status: 'paid', internal: 'refundDue', refund_reason: 'account-deleted' });
     expect(await passOf(o.orderId)).toHaveLength(0);
   });
 
-  it.todo('refund.created before checkout.completed → refunded, no pass (EC-4; P6, W20)');
+  it('refund.created before checkout.completed → refunded, no pass; the late completed changes nothing (EC-4, [А6])', async () => {
+    const o = await order('ord-refund-first');
+    const tx = `tran_${randomBytes(6).toString('hex')}`;
+    const res = await postWebhook(p.h, refundEvent({ transactionId: tx, orderId: o.orderId, checkoutId: o.checkoutId }));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { value: { state: string } }).value.state).toBe('processed');
+    expect(await statusOf(o.orderId)).toMatchObject({ status: 'refunded', refund_reason: 'merchant' });
+    expect(await passOf(o.orderId)).toHaveLength(0);
+    expect(await complete(o)).toBe('processed');
+    expect((await statusOf(o.orderId)).status).toBe('refunded');
+    expect(await passOf(o.orderId)).toHaveLength(0);
+  });
 });

@@ -20,6 +20,7 @@ import {
   payCheckout,
   paymentsHarness,
   postWebhook,
+  refundEvent,
   resetFake,
   selectPass,
   startOrder,
@@ -174,12 +175,36 @@ describe('creem webhook processing', { timeout: 120_000 }, () => {
 
       expect(await stateOf(await send(completedEvent({ orderId: wrong.orderId, checkoutId: wrong.checkoutId, amount: 900 })))).toBe('processed');
       expect(await passOf(wrong.orderId)).toHaveLength(0);
-      expect((await orderRows(p.pool, { id: wrong.orderId }))[0]).toMatchObject({ status: 'paid', internal: 'refundNeeded', refund_reason: 'mismatch' });
+      // The auto-refund runs at once (P6): the synthetic transaction is unknown to the fake → `refundDue`.
+      expect((await orderRows(p.pool, { id: wrong.orderId }))[0]).toMatchObject({ status: 'paid', internal: 'refundDue', refund_reason: 'mismatch' });
       expect(alarms.filter((a) => a.code === 'payments/mismatch')).toEqual([{ level: 'page', source: 'payments', code: 'payments/mismatch', details: { orderId: wrong.orderId } }]);
     } finally {
       version = await selectPass(p.h, { reset: false, amount: 700 });
     }
   });
 
-  it.todo('refund.created / dispute.created are processed (P6, W20)');
+  it('refund.created → refunded + pass revoked + session refunded; dispute.created → refunded/dispute + alarm (AC-31, AC-32, P6 W20)', async () => {
+    const jar = newJar();
+    const o = await order('pr-refund', jar);
+    expect(await stateOf(await send(completedEvent({ orderId: o.orderId, checkoutId: o.checkoutId })))).toBe('processed');
+    expect((await session(jar)).hasPass).toBe(true);
+    const tx = String((await orderRows(p.pool, { id: o.orderId }))[0]!.creem_transaction_id);
+    const refundedAt = Date.now() - 1000;
+    expect(await stateOf(await send(refundEvent({ transactionId: tx, orderId: o.orderId, checkoutId: o.checkoutId, createdAt: refundedAt })))).toBe('processed');
+    expect((await orderRows(p.pool, { id: o.orderId }))[0]).toMatchObject({ status: 'refunded', refund_reason: 'merchant', internal: null });
+    expect(Number((await orderRows(p.pool, { id: o.orderId }))[0]!.refunded_at)).toBe(refundedAt);
+    expect((await passOf(o.orderId))[0]!.revoked_at).not.toBeNull();
+    const s = (await session(jar)) as { hasPass: boolean; passRefund?: unknown };
+    expect(s.hasPass).toBe(false);
+    expect(s.passRefund).toEqual({ status: 'refunded', refundedAt });
+
+    // A dispute found by the transaction id alone (no checkout in the event).
+    const d = await order('pr-dispute');
+    expect(await stateOf(await send(completedEvent({ orderId: d.orderId, checkoutId: d.checkoutId })))).toBe('processed');
+    const dtx = String((await orderRows(p.pool, { id: d.orderId }))[0]!.creem_transaction_id);
+    expect(await stateOf(await send(refundEvent({ type: 'dispute.created', transactionId: dtx })))).toBe('processed');
+    expect((await orderRows(p.pool, { id: d.orderId }))[0]).toMatchObject({ status: 'refunded', refund_reason: 'dispute' });
+    expect((await passOf(d.orderId))[0]!.revoked_at).not.toBeNull();
+    expect(alarms.filter((a) => a.code === 'payments/dispute')).toEqual([{ level: 'page', source: 'payments', code: 'payments/dispute', details: { orderId: d.orderId } }]);
+  });
 });

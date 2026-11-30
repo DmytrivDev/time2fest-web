@@ -6,13 +6,14 @@
  * interval (the `payments-tick` door, P9). A failing job is logged and never stops the others.
  *
  * Jobs of P5: `inbox-retry` (15 s) — `received` inbox rows older than 10 s go through the processor again; a row whose
- * 10th attempt fails raises `payments/inbox-stuck` (`page`) and is not retried any more (AC-24). Later phases add
- * their jobs to `paymentsJobs`.
+ * 10th attempt fails raises `payments/inbox-stuck` (`page`) and is not retried any more (AC-24).
+ * Jobs of P6: `refund-retry` (`refunds.ts`, AC-23) and `consent-mail-retry` (`consentMail.ts`, AC-63), every 15 min.
+ * Later phases add their jobs to the `jobs` array of `paymentsRunnerOf` (`endpoints/deps.ts`).
  */
 import type { FastStore } from '../ports';
 import type { RightsDb } from '../rights/ports';
 import { inboxStore, type InboxStore } from './inbox';
-import { DEFERRED_EVENT_TYPES, type Processor } from './process';
+import type { Processor } from './process';
 
 export const PAYMENTS_TICK_MS = 5_000;
 export const INBOX_RETRY_EVERY_MS = 15_000;
@@ -104,7 +105,7 @@ export function inboxRetryJob(deps: InboxRetryDeps): PaymentsJob {
     everyMs: INBOX_RETRY_EVERY_MS,
     async run(now) {
       const db = await deps.db();
-      const rows = await inbox.due(db, now - INBOX_RETRY_AFTER_MS, INBOX_BATCH, { maxAttempts: INBOX_MAX_ATTEMPTS, exceptTypes: [...DEFERRED_EVENT_TYPES] });
+      const rows = await inbox.due(db, now - INBOX_RETRY_AFTER_MS, INBOX_BATCH, { maxAttempts: INBOX_MAX_ATTEMPTS });
       for (const row of rows) {
         try {
           await deps.processor.process(row.id);

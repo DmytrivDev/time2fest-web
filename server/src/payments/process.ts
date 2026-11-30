@@ -2,23 +2,31 @@
  * The Creem event processor (SPEC-17 [П-3], [П-4], [А5]…[А7], [А16]; AC-16…AC-19, AC-25, AC-27, EC-2, EC-3, EC-5, EC-9,
  * EC-10), ring 3. Runs one `received` inbox row: inline after the webhook commit, and again from the `inbox-retry`
  * job until it settles.
- * - Other event types → `ignored` (AC-25). `refund.created` / `dispute.created` stay `received` untouched until P6
- *   (W20) handles them (no attempt is counted, so they never page `inbox-stuck`).
+ * - Other event types → `ignored` (AC-25).
  * - The order: by `request_id`, else `metadata.orderId`, else (refund/dispute) the transaction id; none →
  *   `unmatched` + `payments/unknown-order` (AC-19).
  * - `checkout.completed`: match ([W10]), account gone, pass already owned → the order state machine under the row
  *   lock (paid fields patched in the same write, `paidAt` = the event instant, [А5]); AFTER commit the grant
  *   (idempotent by `creem:<orderId>`), so a crash between the two is healed by the retry. A grant refused as
- *   `pass-owned` (two tabs, a race) flags the order `refundNeeded`.
+ *   `pass-owned` (two tabs, a race) flags the order `refundNeeded`. A newly granted paid order gets the
+ *   `passPurchaseConsent` mail (once, never blocking, W54); a newly flagged `refundNeeded` order gets its auto-refund
+ *   call and the `passRefundAuto` mail (W19, W21) — a crash before those is healed by the `refund-retry` job.
+ * - `refund.created` / `dispute.created` (W20; AC-31, AC-32, EC-4, EC-7, EC-14): the order becomes `refunded`
+ *   (`refunded_at` = the event instant, reason `merchant` unless set, `dispute` for a dispute) under the row lock; AFTER
+ *   commit the purchase pass of `creem:<orderId>` is revoked (also when attached to an account: the grant ref does not
+ *   change on attach) and, for a dispute, `payments/dispute` is raised. A refund of an order never paid (`pending`,
+ *   `cancelled`, …) is `refunded` with nothing to revoke ([А6]).
  * - A throw leaves the row `received` (the retry job runs it again); the row is `processed` only after the effects.
  * Emails are never logged.
  */
 import type { OrderEffect } from '../domain/payments/order';
 import { rank } from '../domain/payments/order';
 import { matchPayment } from '../domain/payments/match';
-import type { GrantResult, PassHolder, PassSource } from '../rights/passes';
+import type { GrantResult, PassHolder, PassSource, RevokeResult } from '../rights/passes';
 import type { RightsDb, RightsQuery } from '../rights/ports';
+import type { ConsentMail } from './consentMail';
 import { inboxStore, type EventProjection, type InboxRow, type InboxStore } from './inbox';
+import type { Refunds } from './refunds';
 import type { PaymentsService } from './service';
 import { ordersStore, type OrderRow, type OrdersStore } from './store';
 
@@ -30,19 +38,20 @@ export interface ProcessorDeps {
     view(input: { accountId: string | null; device: string }): Promise<{ hasPass: boolean }>;
     passOwnedByEmail(email: string): Promise<boolean>;
     grantPass(input: { holder: PassHolder; source: PassSource; grantRef: string; issuedAt?: number }): Promise<GrantResult>;
+    revokePass(grantRef: string): Promise<RevokeResult>;
   };
+  refunds: Pick<Refunds, 'requestAutoRefund'>;
+  consentMail: ConsentMail;
   alarm: { raise(a: { level: 'page' | 'log'; source: string; code: string; details?: Record<string, unknown> }): void };
   log: { info(fields: Record<string, unknown>): void; warn(fields: Record<string, unknown>): void };
   inbox?: InboxStore;
   orders?: OrdersStore;
 }
 
-/** What one run did: the final inbox state, `deferred` (a P6 type left `received`) or `gone` (not `received` any more). */
-export type ProcessOutcome = 'processed' | 'ignored' | 'unmatched' | 'deferred' | 'gone';
+/** What one run did: the final inbox state or `gone` (not `received` any more). */
+export type ProcessOutcome = 'processed' | 'ignored' | 'unmatched' | 'gone';
 
-/** Event types handled by P6 (W20); left `received` until then. */
-export const DEFERRED_EVENT_TYPES: ReadonlySet<string> = new Set(['refund.created', 'dispute.created']);
-const HANDLED: ReadonlySet<string> = new Set(['checkout.completed']);
+const HANDLED: ReadonlySet<string> = new Set(['checkout.completed', 'refund.created', 'dispute.created']);
 
 export const grantRefOf = (orderId: string): string => `creem:${orderId}`;
 
@@ -74,10 +83,12 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     return res.rowCount > 0;
   }
 
-  function runEffects(order: OrderRow, effects: readonly OrderEffect[]): void {
+  /** After commit: alarms, the revoke of the order's pass, the auto-refund call (+ its mail). */
+  async function runEffects(order: OrderRow, effects: readonly OrderEffect[]): Promise<void> {
     for (const e of effects) {
       if (e.kind === 'alarm') deps.alarm.raise({ level: 'page', source: 'payments', code: e.code, details: { orderId: order.id } });
-      // `autoRefund`: the order is committed `refundNeeded`; the refund call and its mail are P6 (W19, W21).
+      else if (e.kind === 'revoke') await deps.passes.revokePass(grantRefOf(order.id));
+      else if (e.kind === 'autoRefund') await deps.refunds.requestAutoRefund(order.id);
     }
   }
 
@@ -103,28 +114,49 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     }));
     // The status moved under the conditional write (or the row vanished): run again from the inbox.
     if (out === null || 'refuse' in out) throw new Error('payments: order moved during checkout.completed');
-    runEffects(out.row, out.effects);
+    await runEffects(out.row, out.effects);
     if (!match.ok) deps.log.warn({ event: 'payment-mismatch', orderId: order.id, reason: match.reason });
     const row = out.row;
     if (row.status === 'paid' && row.internal === null) {
-      await grant(row, alive === true);
+      const granted = await grant(row, alive === true);
       if (out.changed) metric('payments.checkouts', 'paid');
+      // W54: after the grant commit; never blocks it (a failure is retried by the `consent-mail-retry` job).
+      if (granted) await deps.consentMail.send(row.id);
     } else if (out.changed && row.internal === 'refundNeeded') {
       metric('payments.checkouts', `refund-needed:${row.refundReason ?? 'unknown'}`);
     }
   }
 
-  /** The grant of a paid order (idempotent by `grantRef`); a `pass-owned` answer flags the order for a refund. */
-  async function grant(row: OrderRow, accountAlive: boolean): Promise<void> {
+  /** The grant of a paid order (idempotent by `grantRef`); a `pass-owned` answer flags the order for a refund. `true` = granted. */
+  async function grant(row: OrderRow, accountAlive: boolean): Promise<boolean> {
     let holder: PassHolder;
     if (row.accountId !== null && accountAlive) holder = { account: row.accountId };
     else if (row.deviceId !== null && row.email !== null) holder = { device: row.deviceId, paymentEmail: row.email };
     else throw new Error('payments: paid order without a holder');
     const res = await deps.passes.grantPass({ holder, source: 'purchase', grantRef: grantRefOf(row.id), issuedAt: row.paidAt ?? deps.now() });
     if (res.kind === 'pass-owned') {
-      await deps.payments.flagRefund(row.id, 'pass-owned');
-      metric('payments.checkouts', 'refund-needed:pass-owned');
+      if (await deps.payments.flagRefund(row.id, 'pass-owned')) {
+        metric('payments.checkouts', 'refund-needed:pass-owned');
+        await deps.refunds.requestAutoRefund(row.id);
+      }
+      return false;
     }
+    // A pass revoked earlier (a refund before a late retry) stays revoked: `grantPass` returns it unchanged.
+    return res.pass.revokedAt === null;
+  }
+
+  /** `refund.created` / `dispute.created` (W20): `refunded` under the row lock, then revoke / alarm after commit. */
+  async function refundedOrDisputed(order: OrderRow, p: EventProjection): Promise<void> {
+    const type = p.eventType === 'dispute.created' ? 'dispute.created' : 'refund.created';
+    const out = await deps.payments.transition(order.id, { type }, (row) => ({
+      refundedAt: row.refundedAt ?? p.createdAt,
+      ...(p.transactionId !== undefined && row.creemTransactionId === null ? { creemTransactionId: p.transactionId } : {}),
+    }));
+    if (out === null || 'refuse' in out) throw new Error(`payments: order moved during ${type}`);
+    await runEffects(out.row, out.effects);
+    // Healing a crash after the commit: the pass of a refunded order is revoked again (idempotent).
+    if (!out.changed && out.row.status === 'refunded') await deps.passes.revokePass(grantRefOf(out.row.id));
+    if (out.changed) metric('payments.refunds', type === 'dispute.created' ? 'disputed' : 'refunded');
   }
 
   async function run(db: RightsDb, row: InboxRow): Promise<ProcessOutcome> {
@@ -142,7 +174,8 @@ export function createProcessor(deps: ProcessorDeps): Processor {
       metric('payments.webhooks', 'unmatched');
       return 'unmatched';
     }
-    await completed(db, order, p);
+    if (p.eventType === 'checkout.completed') await completed(db, order, p);
+    else await refundedOrDisputed(order, p);
     await inbox.settle(db, row.id, 'processed', deps.now(), order.id);
     metric('payments.webhooks', 'processed');
     return 'processed';
@@ -153,7 +186,6 @@ export function createProcessor(deps: ProcessorDeps): Processor {
       const db = await deps.db();
       const seen = await inbox.byId(db, inboxId);
       if (seen === null || seen.state !== 'received') return 'gone';
-      if (DEFERRED_EVENT_TYPES.has(seen.eventType)) return 'deferred';
       const row = await inbox.claim(db, inboxId);
       if (row === null) return 'gone';
       return run(db, row);

@@ -41,6 +41,16 @@ export interface OrderRow {
   refundedAt: number | null;
   refundDueSince: number | null;
   refundAttempts: number;
+  /** `passRefundAuto` sent (AC-48). */
+  refundMailAt: number | null;
+  /** `payments/refund-overdue` raised; the refund job stops (AC-23). */
+  refundOverdueAt: number | null;
+  /** `passPurchaseConsent` sent (AC-63). */
+  consentMailAt: number | null;
+  /** The first failed consent-mail send: the start of the 24 h retry window. */
+  consentMailDueSince: number | null;
+  /** The consent mail was given up after 24 h (`payments/consent-mail-failed` raised). */
+  consentMailFailedAt: number | null;
   createdAt: number;
   updatedAt: number;
   erasedAt: number | null;
@@ -80,12 +90,17 @@ const COLUMNS: Record<keyof OrderRow, string> = {
   refundedAt: 'refunded_at',
   refundDueSince: 'refund_due_since',
   refundAttempts: 'refund_attempts',
+  refundMailAt: 'refund_mail_at',
+  refundOverdueAt: 'refund_overdue_at',
+  consentMailAt: 'consent_mail_at',
+  consentMailDueSince: 'consent_mail_due_since',
+  consentMailFailedAt: 'consent_mail_failed_at',
   createdAt: 'created_at',
   updatedAt: 'updated_at',
   erasedAt: 'erased_at',
 };
 const FIELDS = Object.keys(COLUMNS) as (keyof OrderRow)[];
-const BIGINTS = new Set<keyof OrderRow>(['consentAge18At', 'consentSupplyAt', 'pendingSince', 'paidAt', 'refundedAt', 'refundDueSince', 'createdAt', 'updatedAt', 'erasedAt']);
+const BIGINTS = new Set<keyof OrderRow>(['consentAge18At', 'consentSupplyAt', 'pendingSince', 'paidAt', 'refundedAt', 'refundDueSince', 'refundMailAt', 'refundOverdueAt', 'consentMailAt', 'consentMailDueSince', 'consentMailFailedAt', 'createdAt', 'updatedAt', 'erasedAt']);
 /** `account_id` is uuid: compared and returned as text. */
 const SELECT = FIELDS.map((f) => (f === 'accountId' ? `account_id::text AS "accountId"` : `${COLUMNS[f]} AS "${f}"`)).join(', ');
 
@@ -141,7 +156,19 @@ export interface OrdersStore {
   openFor(q: RightsQuery, viewer: OrderViewer): Promise<OrderRow[]>;
   /** Marks every order of `fromSubject` as belonging to `accountId` (guest merge); idempotent. */
   attachToAccount(q: RightsQuery, fromSubject: string, accountId: string): Promise<number>;
+  /**
+   * Sets one mark column (`refundMailAt`, `consentMailAt`, …) only while it is still empty, whatever the status:
+   * `true` when this call set it (the "once" of a mail or an alarm).
+   */
+  markOnce(q: RightsQuery, id: string, field: MarkField, value: number): Promise<boolean>;
+  /** `paid` orders whose auto-refund is not done (`refundNeeded` / `refundDue`) and not given up, oldest first. */
+  refundsDue(q: RightsQuery, limit: number): Promise<OrderRow[]>;
+  /** `paid` granted orders whose consent mail failed and is neither sent nor given up, oldest first. */
+  consentMailsDue(q: RightsQuery, limit: number): Promise<OrderRow[]>;
 }
+
+/** The mark columns `markOnce` may set. */
+export type MarkField = 'refundMailAt' | 'refundOverdueAt' | 'consentMailAt' | 'consentMailDueSince' | 'consentMailFailedAt';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -199,6 +226,31 @@ export const ordersStore: OrdersStore = {
   async attachToAccount(q, fromSubject, accountId) {
     const res = await q.query(`UPDATE orders SET account_id = $2::uuid WHERE subject = $1 AND account_id IS NULL`, [fromSubject, accountId]);
     return res.rowCount;
+  },
+  async markOnce(q, id, field, value) {
+    if (!UUID.test(id)) return false;
+    const col = COLUMNS[field];
+    const res = await q.query(`UPDATE orders SET ${col} = $2 WHERE id = $1::uuid AND ${col} IS NULL`, [id, value]);
+    return res.rowCount > 0;
+  },
+  async refundsDue(q, limit) {
+    const res = await q.query(
+      `SELECT ${SELECT} FROM orders
+        WHERE status = 'paid' AND internal IN ('refundNeeded', 'refundDue') AND refund_overdue_at IS NULL
+        ORDER BY updated_at LIMIT $1`,
+      [limit],
+    );
+    return res.rows.map(rowOf);
+  },
+  async consentMailsDue(q, limit) {
+    const res = await q.query(
+      `SELECT ${SELECT} FROM orders
+        WHERE consent_mail_due_since IS NOT NULL AND consent_mail_at IS NULL AND consent_mail_failed_at IS NULL
+          AND status = 'paid' AND internal IS NULL
+        ORDER BY consent_mail_due_since LIMIT $1`,
+      [limit],
+    );
+    return res.rows.map(rowOf);
   },
 };
 

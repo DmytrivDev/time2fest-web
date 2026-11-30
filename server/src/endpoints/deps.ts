@@ -78,6 +78,8 @@ import { creemFromEnv } from '../payments/fromEnv';
 import { publishOrder } from '../payments/publish';
 import { createProcessor, type Processor } from '../payments/process';
 import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../payments/runner';
+import { createRefunds, refundRetryJob, type PaymentsMailPort, type Refunds } from '../payments/refunds';
+import { consentMailRetryJob, createConsentMail, type ConsentMail } from '../payments/consentMail';
 import type { CreemPort } from '../payments/ports';
 
 function built<T>(value: T | undefined, name: string): T {
@@ -706,6 +708,33 @@ export function paymentsOf(deps: Deps): PaymentsService {
   return built;
 }
 
+/** The mail side of the payments mails (SPEC-17 W21, W54): read at send time (a test may swap `deps.mail`). */
+function paymentsMailOf(deps: Deps): PaymentsMailPort {
+  return { service: () => deps.mail, from: () => String(deps.env.vars.T2F_MAIL_FROM ?? 'Time2Fest <code@mail.time2fest.com>') };
+}
+
+/** Auto-refunds of `deps` (SPEC-17 W19): the Creem client, the payments mails, the alarm; stateless. */
+export function paymentsRefundsOf(deps: Deps): Refunds {
+  return createRefunds({
+    db: () => rightsDbOf(deps),
+    now: () => deps.clock.now(),
+    creem: () => creemOf(deps),
+    mail: paymentsMailOf(deps),
+    alarm: { raise: (a) => deps.alarm.raise(a) },
+    log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+  });
+}
+
+/** The consent-confirmation mail of `deps` (SPEC-17 W54); stateless. */
+export function consentMailOf(deps: Deps): ConsentMail {
+  return createConsentMail({
+    db: () => rightsDbOf(deps),
+    now: () => deps.clock.now(),
+    mail: paymentsMailOf(deps),
+    log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+  });
+}
+
 /** The Creem event processor of `deps` (SPEC-17 W16): the payments service, the SPEC-11 passes, the alarm; built once. */
 export function paymentsProcessorOf(deps: Deps): Processor {
   let built = processorCache.get(deps);
@@ -719,7 +748,10 @@ export function paymentsProcessorOf(deps: Deps): Processor {
         view: (input) => passes().view(input),
         passOwnedByEmail: (email) => passes().passOwnedByEmail(email),
         grantPass: (input) => passes().grantPass(input),
+        revokePass: (grantRef) => passes().revokePass(grantRef),
       },
+      refunds: paymentsRefundsOf(deps),
+      consentMail: consentMailOf(deps),
       alarm: { raise: (a) => deps.alarm.raise(a) },
       log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
     });
@@ -742,6 +774,18 @@ export function paymentsRunnerOf(deps: Deps): PaymentsRunner {
           processor: paymentsProcessorOf(deps),
           alarm: { raise: (a) => deps.alarm.raise(a) },
           log: { warn: (f) => deps.log.warn(f) },
+        }),
+        refundRetryJob({
+          db: () => rightsDbOf(deps),
+          refunds: paymentsRefundsOf(deps),
+          alarm: { raise: (a) => deps.alarm.raise(a) },
+          log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+        }),
+        consentMailRetryJob({
+          db: () => rightsDbOf(deps),
+          consentMail: consentMailOf(deps),
+          alarm: { raise: (a) => deps.alarm.raise(a) },
+          log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
         }),
       ],
       fast: () => deps.redis,
