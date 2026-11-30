@@ -4029,6 +4029,70 @@
         "x": 45,
         "y": 55
       }
+    },
+    "country:PE": {
+      "src": "/media/photos/lima.webp",
+      "alt": {
+        "uk": "Новорічна ніч у Лімі: салюти над освітленими кварталами Ліми-Норте опівночі",
+        "en": "New Year’s night in Lima: fireworks over the lit-up neighbourhoods of Lima Norte at midnight",
+        "es": "Noche de Año Nuevo en Lima: fuegos artificiales sobre los barrios iluminados de Lima Norte a medianoche",
+        "fr": "Nuit du Nouvel An à Lima : feux d’artifice au-dessus des quartiers illuminés de Lima Norte à minuit"
+      },
+      "author": "Isabel Oropeza Tito",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fuegos_artificiales_en_Lima_Norte.jpg",
+      "position": {
+        "x": 62,
+        "y": 50
+      }
+    },
+    "country:BS": {
+      "src": "/media/photos/nassau.webp",
+      "alt": {
+        "uk": "Нічний центр Насау згори: пастельні будинки, вогні вулиць і набережна над гаванню",
+        "en": "Downtown Nassau at night from above: pastel buildings, street lights and the waterfront by the harbour",
+        "es": "El centro de Nasáu de noche desde lo alto: edificios en tonos pastel, luces de las calles y el paseo junto al puerto",
+        "fr": "Le centre de Nassau la nuit vu d’en haut : maisons pastel, lumières des rues et front de mer au bord du port"
+      },
+      "author": "Gervacio Rosales",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Downtown_Nassau,_Nassau,_The_Bahamas_-_panoramio_(9).jpg",
+      "position": {
+        "x": 45,
+        "y": 60
+      }
+    },
+    "country:JM": {
+      "src": "/media/photos/kingston.webp",
+      "alt": {
+        "uk": "Нічний салют над стадіоном у Трелоні (Ямайка) на відкритті Кубка світу з крикету 2007",
+        "en": "Night fireworks over the stadium in Trelawny, Jamaica, at the opening of the 2007 Cricket World Cup",
+        "es": "Fuegos artificiales nocturnos sobre el estadio de Trelawny (Jamaica) en la inauguración de la Copa Mundial de Críquet 2007",
+        "fr": "Feux d’artifice nocturnes au-dessus du stade de Trelawny (Jamaïque) lors de l’ouverture de la Coupe du monde de cricket 2007"
+      },
+      "author": "Bar20 (Flickr)",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2007_Cricket_World_Cup_opening_ceremony_fireworks.jpg",
+      "position": {
+        "x": 45,
+        "y": 40
+      }
+    },
+    "country:CR": {
+      "src": "/media/photos/san-jose-cr.webp",
+      "alt": {
+        "uk": "Сан-Хосе в сутінках: вогні Пасео-Колон і Ла-Сабани, на обрії — гори Центральної долини після заходу сонця",
+        "en": "San José at dusk: the lights of Paseo Colón and La Sabana, with the mountains of the Central Valley on the horizon after sunset",
+        "es": "San José al anochecer: las luces del Paseo Colón y La Sabana, con las montañas del Valle Central en el horizonte tras la puesta de sol",
+        "fr": "San José au crépuscule : les lumières du Paseo Colón et de La Sabana, avec les montagnes de la Vallée centrale à l’horizon après le coucher du soleil"
+      },
+      "author": "Luis Manuel Madrigal Mena",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Foto_Tour_BN_012316DX.jpg",
+      "position": {
+        "x": 50,
+        "y": 0
+      }
     }
   }
 }

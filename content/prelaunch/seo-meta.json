@@ -4032,6 +4032,78 @@
         "title": "Nouvel An en Bolivie : La Paz | Time2Fest",
         "description": "La Bolivie fête 2027 à minuit heure locale (04:00 UTC) : dessous jaunes à l’envers, douze raisins, valises pour voyager et feux d’artifice sur La Paz."
       }
+    },
+    "PE": {
+      "uk": {
+        "title": "Перу: Новий рік 2027 у Лімі | Time2Fest",
+        "description": "Перу зустрічає 2027 рік опівночі за місцевим часом (05:00 UTC): усе жовте на удачу, порожня валіза довкола кварталу й вогонь для опудал старого року в Лімі."
+      },
+      "en": {
+        "title": "New Year in Peru: Lima | Time2Fest",
+        "description": "Peru welcomes 2027 at local midnight (05:00 UTC): yellow from head to toe for luck, an empty suitcase round the block and old-year effigies burning in Lima."
+      },
+      "es": {
+        "title": "Año Nuevo en Perú: Lima | Time2Fest",
+        "description": "Perú recibe 2027 a medianoche local (05:00 UTC): todo amarillo para la suerte, la maleta vacía alrededor de la manzana y muñecos del año viejo ardiendo en Lima."
+      },
+      "fr": {
+        "title": "Nouvel An au Pérou : Lima | Time2Fest",
+        "description": "Le Pérou fête 2027 à minuit heure locale (05:00 UTC) : tout en jaune pour la chance, la valise vide autour du pâté de maisons et les effigies brûlées à Lima."
+      }
+    },
+    "BS": {
+      "uk": {
+        "title": "Новий рік на Багамських Островах: Насау | Time2Fest",
+        "description": "Багамські Острови зустрічають 2027 рік опівночі за місцевим часом (05:00 UTC), а до світанку 1 січня Бей-стріт у Насау гуде барабанами параду Джанкану."
+      },
+      "en": {
+        "title": "New Year in The Bahamas: Nassau | Time2Fest",
+        "description": "The Bahamas greets 2027 at local midnight (05:00 UTC), then Junkanoo rushes down Bay Street in Nassau with goatskin drums, cowbells and paper costumes."
+      },
+      "es": {
+        "title": "Año Nuevo en Bahamas: Nasáu | Time2Fest",
+        "description": "Bahamas recibe 2027 a medianoche local (05:00 UTC) y, hasta el alba del 1 de enero, el Junkanoo recorre Bay Street en Nasáu con tambores de piel de cabra."
+      },
+      "fr": {
+        "title": "Nouvel An aux Bahamas : Nassau | Time2Fest",
+        "description": "Les Bahamas fêtent 2027 à minuit heure locale (05:00 UTC), puis le Junkanoo envahit Bay Street à Nassau jusqu’à l’aube au son des tambours en peau de chèvre."
+      }
+    },
+    "JM": {
+      "uk": {
+        "title": "Ямайка: Новий рік 2027 у Кінгстоні | Time2Fest",
+        "description": "Ямайка зустрічає 2027 рік опівночі за місцевим часом (05:00 UTC): нічна служба watch night, феєрверк над гаванню Кінгстона й пляж першого січня."
+      },
+      "en": {
+        "title": "New Year in Jamaica: Kingston | Time2Fest",
+        "description": "Jamaica welcomes 2027 at local midnight (05:00 UTC): watch night services, fireworks over Kingston Harbour and family trips to the beach as the year begins."
+      },
+      "es": {
+        "title": "Año Nuevo en Jamaica: Kingston | Time2Fest",
+        "description": "Jamaica recibe 2027 a medianoche local (05:00 UTC): servicio de vigilia watch night, fuegos sobre la bahía de Kingston y un día de playa en familia."
+      },
+      "fr": {
+        "title": "Nouvel An en Jamaïque : Kingston | Time2Fest",
+        "description": "La Jamaïque fête 2027 à minuit heure locale (05:00 UTC) : veillée watch night, feu d’artifice sur le port de Kingston et plage en famille le 1er janvier."
+      }
+    },
+    "CR": {
+      "uk": {
+        "title": "Коста-Рика: Новий рік 2027 у Сан-Хосе | Time2Fest",
+        "description": "Коста-Рика зустрічає 2027 рік опівночі за місцевим часом (06:00 UTC): дванадцять виноградин, коло з валізою, тамалес на столі й фієсти Сапоте в Сан-Хосе."
+      },
+      "en": {
+        "title": "New Year in Costa Rica: San José | Time2Fest",
+        "description": "Costa Rica greets 2027 at local midnight (06:00 UTC): twelve grapes, a lap with a suitcase, tamales on the table and the Zapote fiestas in San José."
+      },
+      "es": {
+        "title": "Año Nuevo en Costa Rica: San José | Time2Fest",
+        "description": "Costa Rica recibe 2027 a medianoche local (06:00 UTC): doce uvas, una vuelta con la maleta, tamales en la mesa y las Fiestas de Zapote en San José."
+      },
+      "fr": {
+        "title": "Nouvel An au Costa Rica : San José | Time2Fest",
+        "description": "Le Costa Rica fête 2027 à minuit heure locale (06:00 UTC) : douze raisins, un tour avec une valise, des tamales à table et les fêtes de Zapote à San José."
+      }
     }
   }
 }

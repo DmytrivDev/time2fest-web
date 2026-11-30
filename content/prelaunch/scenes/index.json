@@ -1452,6 +1452,30 @@
       "wide": true,
       "sky": "#112a2e",
       "water": "#505955"
+    },
+    "PE": {
+      "src": "/scenes/PE-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#2d4843"
+    },
+    "BS": {
+      "src": "/scenes/BS-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#16454e"
+    },
+    "JM": {
+      "src": "/scenes/JM-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#284138"
+    },
+    "CR": {
+      "src": "/scenes/CR-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#1f3c35"
     }
   }
 }
