@@ -2,9 +2,9 @@
 
 - **id:** `refunds` · **ruta:** `/refunds/`
 - **pestaña:** Pagos y reembolsos · **sobre qué:** cómo funciona el pago y cuándo recupera su dinero
-- **actualizado:** 26 de noviembre de 2026
+- **actualizado:** 3 de diciembre de 2026
 
-**En resumen.** Hay un solo producto: el Pase de Año Nuevo, $7, un pago único en dólares estadounidenses, impuestos incluidos, sin suscripción. Los pagos los procesa nuestro revendedor autorizado (Merchant of Record); su nombre se muestra en la página de pago y en su recibo. Si pagó y no recibió el Pase, obtiene un reembolso íntegro; un Pase no utilizado se reembolsa sin necesidad de motivo. Solicítelo en un plazo de 30 días en support@time2fest.com. La venta del Pase se abre en diciembre de 2026; hoy no se puede comprar nada en el sitio.
+**En resumen.** Un solo producto: el Pase de Año Nuevo, $7, pago único, impuestos incluidos, vendido por Creem. Si cambia de opinión o no le gusta, escriba en 30 días a support@time2fest.com y le reembolsamos. Da igual que haya usado el Pase o no; no hace falta dar motivo.
 
 ## Precio {#price}
 
@@ -20,23 +20,11 @@ Los pagos los procesa nuestro revendedor autorizado (Merchant of Record); su nom
 
 ## Cuándo recibe un reembolso {#refund}
 
-Las solicitudes de reembolso deben realizarse en un plazo de **30 días** desde la compra.
-
-**Pase no entregado: reembolso íntegro.** Por ejemplo:
-
-- se le cobró, pero el Pase no se activó o no funcionó debido a un fallo por nuestra parte;
-- se le cobró dos veces, o por algo que no eligió.
-
-**Pase que no ha utilizado: reembolso íntegro, sin necesidad de motivo.**
-
-Algunos casos se reembolsan automáticamente, sin solicitud, y usted recibe un correo electrónico: un segundo Pase para el mismo correo electrónico o la misma cuenta, un pago que no coincide con el pedido y un pago confirmado después de que se eliminara la cuenta. Nuestro revendedor autorizado también puede emitir reembolsos conforme a su propia política.
+En un plazo de **30 días** desde la compra reembolsamos el precio íntegro del Pase por correo a support@time2fest.com, por cualquier motivo y sin comprobar si lo ha usado. El reembolso se gestiona a través de Creem al método de pago original. Algunos casos se reembolsan **automáticamente**, sin solicitud (un segundo Pase para el mismo correo o cuenta; un pago que no coincide con el pedido; un pago tras eliminar la cuenta); recibe un correo.
 
 ## Cuándo no hay reembolso {#no-refund}
 
-- Un Pase que se ha utilizado, salvo que no se entregara o no funcionara según lo descrito.
-- Solicitudes realizadas más de 30 días después de la compra.
-
-Nada de esta política limita los derechos que le otorga la legislación imperativa de protección del consumidor de su país. Si usted es consumidor en la UE/EEE o en el Reino Unido, tiene un derecho de desistimiento de 14 días salvo que, antes de pagar, haya aceptado expresamente que la entrega comience de inmediato y haya reconocido que pierde este derecho una vez iniciada (consulte los [Términos de uso](/terms/)).
+Sin reembolso en solicitudes posteriores a 30 días desde la compra. Esto no limita los derechos que le otorga la legislación de consumo imperativa. **Consumidores de la UE/EEE y del Reino Unido:** conserva el derecho de desistimiento de 14 días si no marcó la casilla de entrega inmediata (en nuestro sitio, antes del pago; [Términos](/terms/#withdrawal)).
 
 ## Después de un reembolso {#after}
 

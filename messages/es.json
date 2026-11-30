@@ -40,7 +40,7 @@
         "faq": {
           "a4": "Por ahora no: el pase es personal y funcionará para quien lo consiga.",
           "a1": "No. El pase se paga una sola vez y vale para el Año Nuevo {season}; no hay cobros automáticos.",
-          "a3": "Escríbenos a support@time2fest.com en los 30 días siguientes al pago: si no has usado el pase o no funcionó, te devolvemos el dinero. Los detalles, en «Pagos y reembolsos»."
+          "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te reembolsamos, sin dar motivos. Detalles en «Pagos y reembolsos»."
         },
         "page": {
           "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción"
@@ -258,7 +258,7 @@
       "sellerQ": "¿Quién cobra el pago?",
       "sellerA": "Los pagos los procesa nuestro revendedor autorizado (Merchant of Record); su nombre aparece en la página de pago y en tu recibo. Actúa como vendedor y gestiona los impuestos; nunca vemos los datos de tu tarjeta. Para comprar hay que tener 18 años o más. Detalles en los <terms>Términos</terms>.",
       "refundQ": "¿Cómo pido un reembolso?",
-      "refundA": "En los 30 días siguientes al pago: sin dar motivos si no has usado el pase, y reembolso completo si no funcionó. Escribe a <mail>{email}</mail>; respondemos en un máximo de 3 días hábiles. Detalles en «<refunds>Pagos y reembolsos</refunds>».",
+      "refundA": "En los 30 días siguientes al pago te reembolsamos, sin dar motivos. Escribe a <mail>{email}</mail>; respondemos en un máximo de 3 días hábiles. Detalles en «<refunds>Pagos y reembolsos</refunds>».",
       "whenQ": "¿Cuándo se puede comprar?",
       "whenA": "La venta se abrirá más cerca de la fiesta. El pase se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
     }
@@ -434,14 +434,14 @@
     },
     "pass": {
       "badge": "Pase de Año Nuevo",
-      "title": "Más fiesta por $5",
+      "title": "Más fiesta por $7",
       "intro": "Todas las transmisiones y el chat son gratis para todos. El pase añade esto:",
       "i1": "Insignia en el chat y recorrido visible",
       "i2": "Tu propio programa y recordatorios",
       "i3": "Modo silencioso del chat",
       "i4": "Tarjeta «Mis Años Nuevos»",
       "i5": "Traducción y avisos en el chat",
-      "price": "$5",
+      "price": "$7",
       "priceNote": "pago único para toda la temporada · sin suscripción",
       "soon": "La venta estará disponible próximamente",
       "fine": "Pago a través de Creem. Sin publicidad."
@@ -853,6 +853,7 @@
   },
   "pass": {
     "infoTitle": "Qué incluye el Pase de Año Nuevo",
+    "laterTag": "Desde el 31.12",
     "infoDismiss": "Cerrar «Qué incluye el pase»",
     "mainLabel": "Lo esencial del pase",
     "schedule": "Tu propio programa y recordatorios",
@@ -958,8 +959,8 @@
       "again": "Volver a empezar"
     },
     "perks": {
-      "eyebrow": "El pase incluye 5 ventajas",
-      "title": "Lo que se activa nada más pagar",
+      "eyebrow": "El pase incluye 7 ventajas",
+      "title": "Lo que da el Pase",
       "chat": "Insignia en el chat y recorrido visible",
       "chatText": "Junto a tu nombre aparece la insignia del pase, tus mensajes no se pierden en el flujo y los demás ven los países de tu Año Nuevo.",
       "schedule": "Tu propio programa y recordatorios",
@@ -1004,7 +1005,11 @@
       "chatxText": "Los mensajes en otros idiomas se muestran en español y, cuando alguien te responde, aparece un aviso aunque el chat esté contraído.",
       "chatxWithout": "En el idioma del autor, sin avisos",
       "chatxWith": "Traducción y avisos",
-      "hint": "Elige una ventaja para ver cómo funciona"
+      "hint": "Elige una ventaja para ver cómo funciona",
+      "groupNow": "Disponible de inmediato",
+      "groupNowItems": "Ajustes de notificaciones · Tu calendario de celebración · Tu plan en el mapa",
+      "groupLater": "Desde el 31.12",
+      "groupLaterItems": "Insignia en el chat y ruta visible · Modo de chat tranquilo · Traducción de mensajes y notificaciones del chat · Tarjeta «Mis Años Nuevos»"
     },
     "faq": {
       "title": "Preguntas y respuestas",

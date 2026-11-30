@@ -763,6 +763,24 @@
   font-size: 13px;
   color: var(--color-text-muted);
 }
+.perkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px 2px;
+}
+.perkGroup:first-child {
+  padding-top: 0;
+}
+.perkGroupLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.perkGroupItems {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
 .dotGrey {
   background: var(--color-surface-raised);
   box-shadow: inset 0 0 0 1px var(--color-border);

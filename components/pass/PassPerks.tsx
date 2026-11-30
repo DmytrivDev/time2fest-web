@@ -7,7 +7,7 @@
  */
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Reveal } from '@/components/primitives/Reveal';
@@ -159,7 +159,11 @@ function MiniChatx() {
   );
 }
 
-export const PASS_PERKS: { key: 'chat' | 'schedule' | 'quiet' | 'card'; icon: IconName; Preview: () => React.JSX.Element }[] = [
+export const PASS_PERKS: {
+  key: 'chat' | 'schedule' | 'quiet' | 'card';
+  icon: IconName;
+  Preview: () => React.JSX.Element;
+}[] = [
   { key: 'chat', icon: 'ticket', Preview: MiniChat },
   { key: 'schedule', icon: 'calendar-time', Preview: MiniSchedule },
   { key: 'quiet', icon: 'filter', Preview: MiniQuiet },
@@ -167,12 +171,21 @@ export const PASS_PERKS: { key: 'chat' | 'schedule' | 'quiet' | 'card'; icon: Ic
 ];
 
 /**
- * Вітрина на сторінці пасу: чотири можливості й п’ята — «Переклад і сповіщення в чаті» (лише тут, не в інших списках).
+ * Вітрина на сторінці пасу: п’ять можливостей у двох групах — «Доступно одразу» і «З 31.12» (рішення власника
+ * 2026-11-30, редакція текстів 2026-12-03); «Переклад і сповіщення в чаті» — лише тут, не в інших списках.
  * Знижку −50% на «Перший ряд» прибрано разом із рядом (рішення власника 2026-11-12).
  */
-const SHOWCASE_PERKS: { key: 'chat' | 'schedule' | 'quiet' | 'card' | 'chatx'; icon: IconName; Preview: () => React.JSX.Element }[] = [
-  ...PASS_PERKS,
-  { key: 'chatx', icon: 'translate', Preview: MiniChatx },
+const SHOWCASE_PERKS: {
+  key: 'chat' | 'schedule' | 'quiet' | 'card' | 'chatx';
+  group: 'now' | 'later';
+  icon: IconName;
+  Preview: () => React.JSX.Element;
+}[] = [
+  { key: 'schedule', group: 'now', icon: 'calendar-time', Preview: MiniSchedule },
+  { key: 'chat', group: 'later', icon: 'ticket', Preview: MiniChat },
+  { key: 'quiet', group: 'later', icon: 'filter', Preview: MiniQuiet },
+  { key: 'chatx', group: 'later', icon: 'translate', Preview: MiniChatx },
+  { key: 'card', group: 'later', icon: 'card', Preview: MiniCard },
 ];
 
 type PerkKey = (typeof SHOWCASE_PERKS)[number]['key'];
@@ -184,12 +197,24 @@ function useCompare() {
 }
 
 /** Вибрана можливість: назва, «без пасу / з пасом», опис і великий приклад. */
-function PerkPanel({ perk, id, inline }: { perk: (typeof SHOWCASE_PERKS)[number]; id: string; inline?: boolean }) {
+function PerkPanel({
+  perk,
+  id,
+  inline,
+}: {
+  perk: (typeof SHOWCASE_PERKS)[number];
+  id: string;
+  inline?: boolean;
+}) {
   const t = useTranslations('pass.perks');
   const cmp = useCompare()(perk.key);
   const { Preview } = perk;
   return (
-    <div id={id} className={cn(s.perkPanel, inline ? s.perkPanelInline : s.perkPanelSide)} data-panel={perk.key}>
+    <div
+      id={id}
+      className={cn(s.perkPanel, inline ? s.perkPanelInline : s.perkPanelSide)}
+      data-panel={perk.key}
+    >
       {/* на телефоні назва вже в рядку над панеллю */}
       {inline ? null : <h3 className={s.perkPanelTitle}>{t(perk.key)}</h3>}
       <div className={s.perkChips}>
@@ -225,7 +250,7 @@ export function PassPerksShowcase() {
   const t = useTranslations('pass.perks');
   const compare = useCompare();
   const uid = useId();
-  const [active, setActive] = useState<PerkKey>('chat');
+  const [active, setActive] = useState<PerkKey>('schedule');
   const current = SHOWCASE_PERKS.find((p) => p.key === active);
   return (
     <section aria-labelledby="pass-perks-title" className={s.perks} data-block="pass-perks">
@@ -245,38 +270,61 @@ export function PassPerksShowcase() {
       <p className={s.perksHint}>{t('hint')}</p>
       <div className={cn(s.gold, s.showcase)}>
         <ul className={s.perkList}>
-          {SHOWCASE_PERKS.map((perk) => {
+          {SHOWCASE_PERKS.map((perk, i) => {
             const on = perk.key === active;
             const cmp = compare(perk.key);
+            const first = i === 0 || SHOWCASE_PERKS[i - 1]!.group !== perk.group;
             return (
-              <li key={perk.key} data-perk={perk.key}>
-                <button
-                  type="button"
-                  aria-expanded={on}
-                  aria-controls={`${uid}-side ${uid}-${perk.key}`}
-                  className={cn('t2f-focus', s.perkItem, on && s.perkItemOn)}
-                  onClick={() => setActive(perk.key)}
-                >
-                  <span aria-hidden="true" className={cn(s.dot, s.dot36, !on && s.dotGrey)}>
-                    <Icon name={perk.icon} size={18} />
-                  </span>
-                  <span className={s.perkItemText}>
-                    <span className={s.perkItemName}>{t(perk.key)}</span>
-                    <span className={s.perkItemCmp}>
-                      {cmp.without} → <span className={s.perkItemWith}>{cmp.with}</span>
+              <Fragment key={perk.key}>
+                {first ? (
+                  <li role="presentation" className={s.perkGroup} data-group={perk.group}>
+                    <span className={s.perkGroupLabel}>
+                      {t(perk.group === 'now' ? 'groupNow' : 'groupLater')}
                     </span>
-                  </span>
-                  {/* Пункт — кнопка (правка власника 2026-10-30): стрілка › на десктопі, шеврон на телефоні (акордеон). */}
-                  <span aria-hidden="true" className={s.perkChev}>
-                    <Icon name="chevron-right" size={18} strokeWidth={2} className={s.perkChevDesk} />
-                    <Icon name="chevron-down" size={18} strokeWidth={2} className={s.perkChevPhone} />
-                  </span>
-                </button>
-                {/* телефон: розгортається плавно під рядком (на десктопі сховано, панель праворуч) */}
-                <Reveal open={on} className={s.perkReveal}>
-                  <PerkPanel perk={perk} id={`${uid}-${perk.key}`} inline />
-                </Reveal>
-              </li>
+                    <span className={s.perkGroupItems}>
+                      {t(perk.group === 'now' ? 'groupNowItems' : 'groupLaterItems')}
+                    </span>
+                  </li>
+                ) : null}
+                <li data-perk={perk.key}>
+                  <button
+                    type="button"
+                    aria-expanded={on}
+                    aria-controls={`${uid}-side ${uid}-${perk.key}`}
+                    className={cn('t2f-focus', s.perkItem, on && s.perkItemOn)}
+                    onClick={() => setActive(perk.key)}
+                  >
+                    <span aria-hidden="true" className={cn(s.dot, s.dot36, !on && s.dotGrey)}>
+                      <Icon name={perk.icon} size={18} />
+                    </span>
+                    <span className={s.perkItemText}>
+                      <span className={s.perkItemName}>{t(perk.key)}</span>
+                      <span className={s.perkItemCmp}>
+                        {cmp.without} → <span className={s.perkItemWith}>{cmp.with}</span>
+                      </span>
+                    </span>
+                    {/* Пункт — кнопка (правка власника 2026-10-30): стрілка › на десктопі, шеврон на телефоні (акордеон). */}
+                    <span aria-hidden="true" className={s.perkChev}>
+                      <Icon
+                        name="chevron-right"
+                        size={18}
+                        strokeWidth={2}
+                        className={s.perkChevDesk}
+                      />
+                      <Icon
+                        name="chevron-down"
+                        size={18}
+                        strokeWidth={2}
+                        className={s.perkChevPhone}
+                      />
+                    </span>
+                  </button>
+                  {/* телефон: розгортається плавно під рядком (на десктопі сховано, панель праворуч) */}
+                  <Reveal open={on} className={s.perkReveal}>
+                    <PerkPanel perk={perk} id={`${uid}-${perk.key}`} inline />
+                  </Reveal>
+                </li>
+              </Fragment>
             );
           })}
         </ul>
@@ -292,7 +340,11 @@ export function PassPerksCompact() {
   const t = useTranslations('pass.perks');
   const p = useTranslations('pass.page');
   return (
-    <section aria-label={t('title')} className={cn(s.gold, s.perksCard)} style={{ borderColor: 'rgba(252,226,134,0.22)' }}>
+    <section
+      aria-label={t('title')}
+      className={cn(s.gold, s.perksCard)}
+      style={{ borderColor: 'rgba(252,226,134,0.22)' }}
+    >
       <div className={s.priceRow}>
         <span>{formatUsd(passPrice)}</span>
         <span>{p('priceNote')}</span>

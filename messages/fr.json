@@ -40,7 +40,7 @@
         "faq": {
           "a4": "Pas pour le moment : le Pass est personnel, il fonctionnera pour la personne qui l’obtient.",
           "a1": "Non. Le Pass se paie une seule fois et vaut pour le Nouvel An {season} : aucun prélèvement automatique.",
-          "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : si tu n’as pas utilisé le Pass ou s’il n’a pas fonctionné, nous te remboursons. Détails dans « Paiement et remboursement »."
+          "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement »."
         },
         "page": {
           "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
@@ -258,7 +258,7 @@
       "sellerQ": "Qui encaisse le paiement ?",
       "sellerA": "Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; son nom figure sur la page de paiement et sur ton reçu. C’est lui le vendeur, il gère les taxes ; nous ne voyons jamais les données de ta carte. Il faut avoir 18 ans ou plus pour acheter. Détails dans les <terms>Conditions</terms>.",
       "refundQ": "Comment être remboursé ?",
-      "refundA": "Dans les 30 jours suivant le paiement : sans justification si tu n’as pas utilisé le Pass, et remboursement intégral s’il n’a pas fonctionné. Écris à <mail>{email}</mail> — réponse sous 3 jours ouvrés. Détails dans « <refunds>Paiement et remboursement</refunds> ».",
+      "refundA": "Dans les 30 jours suivant le paiement, nous te remboursons, sans justification. Écris à <mail>{email}</mail> — réponse sous 3 jours ouvrés. Détails dans « <refunds>Paiement et remboursement</refunds> ».",
       "whenQ": "Quand peut-on l’acheter ?",
       "whenA": "La vente ouvrira à l’approche de la fête. Le Pass n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}."
     }
@@ -434,14 +434,14 @@
     },
     "pass": {
       "badge": "Pass Nouvel An",
-      "title": "Plus de fête pour $5",
+      "title": "Plus de fête pour $7",
       "intro": "Toutes les diffusions et le chat sont gratuits pour tous. Le Pass ajoute ceci :",
       "i1": "Badge dans le chat et parcours visible",
       "i2": "Ton programme et des rappels",
       "i3": "Mode discret du chat",
       "i4": "Carte « Mes Nouvel An »",
       "i5": "Traduction et notifications dans le chat",
-      "price": "$5",
+      "price": "$7",
       "priceNote": "paiement unique, pour toute la saison · sans abonnement",
       "soon": "La vente ouvrira bientôt",
       "fine": "Paiement via Creem. Sans publicité."
@@ -853,6 +853,7 @@
   },
   "pass": {
     "infoTitle": "Ce qu’offre le Pass Nouvel An",
+    "laterTag": "À partir du 31.12",
     "infoDismiss": "Fermer « Ce qu’offre le Pass »",
     "mainLabel": "L’essentiel du Pass",
     "schedule": "Ton programme et des rappels",
@@ -958,8 +959,8 @@
       "again": "Recommencer"
     },
     "perks": {
-      "eyebrow": "Dans le Pass : 5 avantages",
-      "title": "Ce qui s’active dès le paiement",
+      "eyebrow": "Dans le Pass : 7 avantages",
+      "title": "Ce que donne le Pass",
       "chat": "Badge dans le chat et parcours visible",
       "chatText": "Un badge du Pass à côté de ton nom, des messages qui ne se perdent pas dans le flux, et les autres voient les pays de ton Nouvel An.",
       "schedule": "Ton programme et des rappels",
@@ -1004,7 +1005,11 @@
       "chatxText": "Les messages en d’autres langues s’affichent en français, et quand on te répond, un repère apparaît, même si le chat est réduit.",
       "chatxWithout": "Dans la langue de l’auteur, sans notifications",
       "chatxWith": "Traduction et notifications",
-      "hint": "Choisis un avantage pour voir comment il fonctionne"
+      "hint": "Choisis un avantage pour voir comment il fonctionne",
+      "groupNow": "Disponible immédiatement",
+      "groupNowItems": "Réglages des notifications · Ton programme de célébration · Ton plan sur la carte",
+      "groupLater": "À partir du 31.12",
+      "groupLaterItems": "Badge dans le chat et parcours visible · Mode chat silencieux · Traduction des messages et notifications du chat · Carte « Mes Nouvel An »"
     },
     "faq": {
       "title": "Questions et réponses",

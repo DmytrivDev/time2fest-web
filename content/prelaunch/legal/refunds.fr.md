@@ -2,9 +2,9 @@
 
 - **id :** `refunds` · **adresse :** `/refunds/`
 - **onglet :** Paiement et remboursement · **en bref :** comment fonctionne le paiement et quand vous êtes remboursé
-- **mis à jour :** 26 novembre 2026
+- **mis à jour :** 3 décembre 2026
 
-**En bref.** Il existe un seul produit : le Pass Nouvel An, $7, en paiement unique en dollars américains, taxes comprises, sans abonnement. Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; son nom figure sur la page de paiement et sur votre reçu. Si vous avez payé sans recevoir le Pass, vous êtes remboursé intégralement ; un Pass non utilisé est remboursé sans justification. Faites votre demande dans un délai de 30 jours à support@time2fest.com. La vente du Pass ouvrira en décembre 2026 ; rien ne peut être acheté sur le site aujourd’hui.
+**En bref.** Un seul produit : le Pass Nouvel An, $7, paiement unique, taxes comprises, vendu par Creem. Si vous changez d’avis ou n’êtes pas satisfait, écrivez dans les 30 jours à support@time2fest.com et nous vous remboursons. Que vous ayez utilisé le Pass ou non n’a pas d’importance ; aucun motif n’est nécessaire.
 
 ## Prix {#price}
 
@@ -20,23 +20,11 @@ Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; s
 
 ## Quand vous êtes remboursé {#refund}
 
-Les demandes de remboursement doivent être faites dans un délai de **30 jours** à compter de l’achat.
-
-**Pass non livré : remboursement intégral.** Par exemple :
-
-- vous avez été débité, mais le Pass ne s’est pas activé ou n’a pas fonctionné en raison d’une défaillance de notre part ;
-- vous avez été débité deux fois, ou pour quelque chose que vous n’avez pas choisi.
-
-**Pass non utilisé : remboursement intégral, sans justification.**
-
-Certains cas sont remboursés automatiquement, sans demande, et vous recevez un e-mail : un second Pass pour la même adresse e-mail ou le même compte, un paiement qui ne correspond pas à la commande, et un paiement confirmé après la suppression du compte. Notre revendeur agréé peut également accorder des remboursements selon sa propre politique.
+Dans les **30 jours** suivant l’achat, nous remboursons l’intégralité du prix du Pass sur votre e-mail à support@time2fest.com, pour n’importe quel motif et sans vérifier si vous l’avez utilisé. Le remboursement est effectué via Creem sur le moyen de paiement d’origine. Certains cas sont remboursés **automatiquement**, sans demande (un deuxième Pass pour le même e-mail ou compte ; un paiement ne correspondant pas à la commande ; un paiement après la suppression du compte) ; vous recevez un e-mail.
 
 ## Quand il n’y a pas de remboursement {#no-refund}
 
-- Un Pass qui a été utilisé, sauf s’il n’a pas été livré ou n’a pas fonctionné comme décrit.
-- Les demandes faites plus de 30 jours après l’achat.
-
-Rien dans cette politique ne limite les droits dont vous disposez en vertu du droit impératif de la consommation de votre pays. Si vous êtes un consommateur dans l’UE/EEE ou au Royaume-Uni, vous disposez d’un droit de rétractation de 14 jours, sauf si, avant de payer, vous avez expressément consenti à ce que la livraison commence immédiatement et reconnu que vous perdez ce droit une fois celle-ci commencée (voir les [Conditions d’utilisation](/terms/)).
+Pas de remboursement pour les demandes faites plus de 30 jours après l’achat. Cela ne limite pas les droits que vous confère le droit de la consommation impératif. **Consommateurs de l’UE/EEE et du Royaume-Uni :** vous conservez le droit de rétractation de 14 jours si vous n’avez pas coché la case de livraison immédiate (sur notre site, avant le paiement ; [Conditions](/terms/#withdrawal)).
 
 ## Après un remboursement {#after}
 

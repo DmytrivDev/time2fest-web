@@ -238,12 +238,15 @@ describe('«Що вмикається одразу після оплати» —
     // Знижку −50% на «Перший ряд» прибрано разом із рядом (рішення 2026-11-12).
     expect(document.querySelectorAll('[data-perk]')).toHaveLength(5);
     expect(document.querySelector('[data-perk="seat"]')).toBeNull();
-    expect(screen.getByRole('heading', { level: 2, name: 'Що вмикається одразу після оплати' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Що дає пас' })).toBeInTheDocument();
     expect(screen.getByText('Усі трансляції й чат — безплатно для всіх. Пас додає ось що:')).toBeInTheDocument();
-    const chat = screen.getByRole('button', { name: /Позначка в чаті й видимий шлях/ });
-    expect(chat).toHaveAttribute('aria-expanded', 'true');
-    const side = document.querySelector('[data-panel="chat"]');
-    expect(side).toHaveTextContent('Без пасуЗвичайне ім’я');
+    // дві групи: «Доступно одразу» (відкрита перша — «Свій графік») і «З 31.12»
+    expect(document.querySelector('[data-group="now"]')).toHaveTextContent('Доступно одразу');
+    expect(document.querySelector('[data-group="later"]')).toHaveTextContent('З 31.12');
+    const first = screen.getByRole('button', { name: /Свій графік і нагадування/ });
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    const side = document.querySelector('[data-panel="schedule"]');
+    expect(side).toHaveTextContent('Без пасуЛише загальний розклад');
     expect(side?.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
 
@@ -257,7 +260,7 @@ describe('«Що вмикається одразу після оплати» —
   });
   it('останній пункт «Переклад і сповіщення в чаті»: порівняння й два приклади в ряд', () => {
     renderWithApp(<PassPerksShowcase />);
-    expect(screen.getByText('У пасі — 5 можливостей')).toBeInTheDocument();
+    expect(screen.getByText('У пасі — 7 можливостей')).toBeInTheDocument();
     const item = screen.getByRole('button', { name: /Переклад і сповіщення в чаті/ });
     fireEvent.click(item);
     expect(item).toHaveAttribute('aria-expanded', 'true');
