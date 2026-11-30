@@ -36,6 +36,12 @@ export interface SubscriptionClaims {
   channel: string;
   info: Record<string, unknown>;
   exp: number;
+  /**
+   * The subject of the request (SPEC-16 P16b), `''` without one. Centrifugo accepts a subscription token only when its
+   * `sub` equals the connection's user, so a guest or member whose connection carries a subject needs it here too
+   * (an empty `sub` on such a connection is «invalid token», 3500, and drops the whole connection).
+   */
+  sub?: string;
 }
 
 /** Signs connection tokens with the shared Centrifugo secret. */

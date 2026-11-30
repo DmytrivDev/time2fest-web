@@ -1,6 +1,6 @@
 /**
  * Test-door registry (AC-32, AC-35 … AC-38, AC-62; SPEC-07 AC-67, AC-68): sorted, unique rows under
- * `/api/_test/*` — 40 rows (SPEC-15 W37: four `chat-*` rows, `test-doors/chat.ts`; SPEC-12 W38: the `video-status` stub became the `live` door; SPEC-13b W18: + `ops-tick`;
+ * `/api/_test/*` — 42 rows (SPEC-16 W41: + `chat-ai`, `chat-spike`; SPEC-15 W37: four `chat-*` rows, `test-doors/chat.ts`; SPEC-12 W38: the `video-status` stub became the `live` door; SPEC-13b W18: + `ops-tick`;
  * SPEC-10 W26–W27: the `last-code` stub became `auth-last-code` under `/api/_test/auth/`, + `auth-expire-code`,
  * `auth-google-user`, `auth-write-probe`, `mail-counter`, `auth-free-gap`, `mail-break-delivery`; SPEC-11 W34: six `rights-*`
  * rows, `test-doors/rights.ts`; SPEC-14 W21–W22: four `presence-*` rows, `test-doors/presence.ts`). Evaluated only in the `test` class with `T2F_TEST_DOORS=1` (see
@@ -108,7 +108,8 @@ export function resetDoor(
       // SPEC-14: stamps, proofs, achievements, the health log, author ids; the fault switch is dropped (`pr:*` went above).
       await clearPresenceTables(ctx.deps);
       restoreDelivery();
-      // SPEC-15: messages, reactions, room settings, update markers, the fault switch (`chat:*` went with the prefix above).
+      // SPEC-15: messages, reactions, room settings, update markers, the fault switch (`chat:*` went with the prefix above);
+      // SPEC-16: reports, queue items, translations, held rows; the controllable AI back to `ok`.
       await clearChatTables(ctx.deps);
       subjects.clear();
       clearRunFault();

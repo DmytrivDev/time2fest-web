@@ -19,14 +19,16 @@
  */
 import { Collapsible as Radix } from 'radix-ui';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StatusMessage } from '@/components/primitives/StatusMessage';
 import { Badge } from '@/components/primitives/Badge';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
+import { Skeleton } from '@/components/primitives/Skeleton';
 import { Icon } from '@/components/primitives/Icon';
 import { useChatColumn } from '@/components/shell/OverlayManager';
+import type { AuthorPathInfo } from '@/lib/api/contracts/chat';
 import { pathSummary, routeCities, type PathPoint } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import type { Author, ChatMessage } from '@/lib/data/types';
@@ -48,6 +50,8 @@ export interface AuthorPanelProps {
   routeHidden?: boolean;
   /** Шлях автора (зустрінуті й заплановані); порожній з пасом — «зустрічей ще нема». */
   path?: readonly PathPoint[];
+  /** http: шлях читається з кешу адаптера й ще вантажиться (`undefined`) — панель перечитує кожні 300 мс до 10 с, поки показує скелет (AC-49). */
+  readPath?: () => AuthorPathInfo | undefined;
   /** У глядача є пас: плашку «Оформи пас» не показуємо. */
   viewerHasPass?: boolean;
   /** «Поскаржитись»: підтвердження панель показує сама; обробник — передати скаргу (повідомлення, якщо є). */
@@ -62,6 +66,10 @@ export interface AuthorPanelProps {
   geometry?: ZoneMapGeometry;
   className?: string;
 }
+
+/** Перечитування шляху автора, поки адаптер його вантажить (мс). */
+const PATH_POLL_MS = 300;
+const PATH_WAIT_MS = 10_000;
 
 /** Зустрінуті місця, далі заплановані; кожна група — у порядку часу. */
 function orderedRows(path: readonly PathPoint[]): PathPoint[] {
@@ -82,8 +90,9 @@ export function AuthorPanel({
   countryName,
   message,
   hasPass,
-  routeHidden = false,
-  path = [],
+  routeHidden: routeHiddenProp = false,
+  path: pathProp = [],
+  readPath,
   viewerHasPass = false,
   onReport,
   onPassInfo,
@@ -96,8 +105,25 @@ export function AuthorPanel({
   const chatT = useTranslations('chat');
   const w = useTranslations('windows.author');
   const offers = useTranslations('offers');
+  const common = useTranslations('common');
   const column = useChatColumn();
   const isMine = !!author.isMine;
+  // Шлях з адаптера: `undefined` — ще вантажиться (скелет), перечитуємо кожні 300 мс, але не довше 10 с (далі — порожній шлях).
+  const [info, setInfo] = useState<AuthorPathInfo | undefined>(() => (readPath && !isMine ? readPath() : undefined));
+  const [gaveUp, setGaveUp] = useState(false);
+  const polling = !!readPath && !isMine && hasPass && !info && !gaveUp;
+  useEffect(() => {
+    if (!polling) return;
+    const started = Date.now();
+    const id = setInterval(() => {
+      const v = readPath?.();
+      if (v) setInfo(v);
+      else if (Date.now() - started >= PATH_WAIT_MS) setGaveUp(true);
+    }, PATH_POLL_MS);
+    return () => clearInterval(id);
+  }, [polling, readPath]);
+  const path = info ? info.points : pathProp;
+  const routeHidden = info ? info.hidden : routeHiddenProp;
   const showCard = isMine || (hasPass && !routeHidden);
   const { met, planned } = pathSummary(path);
   const rows = orderedRows(path);
@@ -174,9 +200,18 @@ export function AuthorPanel({
                 </span>
                 {w('pathOf', { name: author.nick })}
               </h3>
-              {showCard ? <p className="text-caption text-text-secondary">{summary}</p> : null}
+              {showCard && !polling ? <p className="text-caption text-text-secondary">{summary}</p> : null}
             </div>
-            {showCard ? (
+            {polling ? (
+              <div aria-busy="true" className="flex flex-col gap-2" data-row="path-loading">
+                <span className="sr-only" role="status">
+                  {common('loading')}
+                </span>
+                <Skeleton variant="block" className="h-32 w-full rounded-md" />
+                <Skeleton variant="line" />
+                <Skeleton variant="line" className="w-2/3" />
+              </div>
+            ) : showCard ? (
               <PathMap
                 points={path}
                 authorName={author.nick}
@@ -201,8 +236,8 @@ export function AuthorPanel({
                 </div>
               </div>
             )}
-            {showCard ? <PathLegend /> : null}
-            {showCard ? (
+            {showCard && !polling ? <PathLegend /> : null}
+            {showCard && !polling ? (
               <Radix.Root className="t2f-author-card" data-row="path-card">
                 <Radix.Trigger className="t2f-focus t2f-transition t2f-author-card-trigger group">
                   <span className="flex-1">{w('viewPath')}</span>

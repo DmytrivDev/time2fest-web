@@ -6,8 +6,9 @@ import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatPanel } from '@/components/chat/ChatPanel';
-import { setServicesForTest } from '@/lib/api/services';
-import { ok } from '@/lib/api/result';
+import { getService, setServicesForTest } from '@/lib/api/services';
+import type { ChatMessage } from '@/lib/data/types';
+import { fail, ok, type ApiResult } from '@/lib/api/result';
 import type { SiteService, SiteState } from '@/lib/api/contracts/site';
 import { resetSimFaultsForTest, simFaults } from '@/lib/api/sim/faults';
 import { useChatFeed } from '@/lib/chat-sim/store';
@@ -90,4 +91,28 @@ describe('стани чату за перемикачами та відмова�
       expect(field).toHaveValue('Привіт усім');
     });
   }
+});
+
+describe('скелет стрічки (AC-48, EC-14)', () => {
+  it('поки перша історія вантажиться — 3 рядки скелета; відповідь замінює їх повідомленнями', async () => {
+    let resolve!: (v: ApiResult<readonly ChatMessage[]>) => void;
+    const history = () => new Promise<ApiResult<readonly ChatMessage[]>>((r) => (resolve = r));
+    restore = setServicesForTest({ chat: { ...getService('chat'), history, peekRoom: undefined } });
+    renderApp(<ChatPanel />, QUIET);
+    await waitFor(() => expect(document.querySelector('[data-row="loading"]')).not.toBeNull());
+    expect(document.querySelectorAll('[data-row="loading"] [data-variant="chat-line"]')).toHaveLength(3);
+    await act(async () => {
+      resolve(
+        ok([{ id: 'h1', room: 'world', kind: 'regular', createdAt: 1, author: { id: 'a', nick: 'Оля', flagCode: 'UA', badges: [] }, text: 'Ранковий привіт', moderation: 'ok' }]),
+      );
+    });
+    expect(await screen.findByText('Ранковий привіт')).toBeInTheDocument();
+    expect(document.querySelector('[data-row="loading"]')).toBeNull();
+  });
+
+  it('історія не прочиталась — скелет знято, чат не лишається в завантаженні', async () => {
+    restore = setServicesForTest({ chat: { ...getService('chat'), history: async () => fail('network'), peekRoom: undefined } });
+    renderApp(<ChatPanel />, QUIET);
+    await waitFor(() => expect(document.querySelector('[data-row="loading"]')).toBeNull());
+  });
 });

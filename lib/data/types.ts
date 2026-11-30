@@ -214,7 +214,8 @@ export interface ChatMessage {
   replyTo?: { id: string; nick: string; excerpt: string };
   reactions?: Partial<Record<ReactionId, { count: number; mine: boolean }>>;
   system?: SystemPayload;
-  moderation: 'ok' | 'hidden';
+  /** `held` (SPEC-16): власне повідомлення автора «На перевірці»; інші його не отримують. */
+  moderation: 'ok' | 'hidden' | 'held';
   /** Мова оригіналу: тег BCP 47 або `und` (SPEC-15, AC-12). */
   lang?: string;
   /** Автор видалив повідомлення назавжди: у стрічці — тонкий рядок «видалено» (рішення власника 2026-10-29). */

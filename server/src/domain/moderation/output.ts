@@ -2,9 +2,22 @@
  * Checks of what a model answered (SPEC-09 AC-14, AC-24, С14), ring 1: pure. A model's answer is
  * untrusted: anything but the exact expected shape is a provider error, never an `allow`.
  */
-import { checkToastText } from '@time2fest/rules/text';
+import { checkToastText, MAX_TEXT } from '@time2fest/rules/text';
 
 export const TRANSLATION_MAX = 600;
+
+/**
+ * SPEC-16 [А16]: output budgets scale with a per-call input cap above the SPEC-09 default (`MAX_TEXT`, 200): factor
+ * `maxInputChars / 200`, never below 1 — so the default callers keep 600 characters and their `max_tokens`.
+ */
+export function translationScale(maxInputChars?: number): number {
+  return maxInputChars === undefined || !(maxInputChars > MAX_TEXT) ? 1 : maxInputChars / MAX_TEXT;
+}
+
+/** The longest accepted translation for an input cap: 600 by default, 1500 for the chat's 500. */
+export function translationMaxChars(maxInputChars?: number): number {
+  return Math.ceil(TRANSLATION_MAX * translationScale(maxInputChars));
+}
 
 /** AC-14: only a JSON object with exactly one key `score`, a finite number in [0, 1]; else `null`. */
 export function parseScore(raw: string): number | null {
@@ -25,12 +38,12 @@ export function parseScore(raw: string): number | null {
 export type TranslationError = 'empty' | 'too-long' | 'link' | 'contact';
 
 /**
- * AC-24: the translation is an error when it is empty, longer than 600 characters, or carries a
- * link or contact (shared rules) that the source does not contain.
+ * AC-24: the translation is an error when it is empty, longer than `maxChars` (600 by default; a per-call cap via
+ * `translationMaxChars`) characters, or carries a link or contact (shared rules) that the source does not contain.
  */
-export function checkTranslation(source: string, out: string): TranslationError | null {
+export function checkTranslation(source: string, out: string, maxChars: number = TRANSLATION_MAX): TranslationError | null {
   if (out.trim() === '') return 'empty';
-  if ([...out].length > TRANSLATION_MAX) return 'too-long';
+  if ([...out].length > maxChars) return 'too-long';
   // Walk every link / contact: each found span is blanked out so the next one shows up.
   let rest = out;
   for (let i = 0; i < out.length; i++) {

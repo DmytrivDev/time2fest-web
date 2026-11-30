@@ -59,7 +59,7 @@ export function ChatLoading() {
       <span className="sr-only" role="status">
         {common('loading')}
       </span>
-      {[0, 1, 2, 3, 4].map((i) => (
+      {[0, 1, 2].map((i) => (
         <Skeleton key={i} variant="chat-line" />
       ))}
     </div>

@@ -8,6 +8,7 @@
  */
 import { fail, ok, type ApiError } from '../result';
 import type { ChatConnection, ChatEvent, ChatService } from '../contracts/chat';
+import { CHAT_MODERATION_DEFAULTS } from '@time2fest/contracts';
 import { emitReplyToMe } from './chatTestReply';
 import { buildAuthorPath } from '@/lib/chat/authorPath';
 import { excerptOf, reactionAllowed, roomWriteAllowed, sendMessage, type SendError } from '@/lib/chat/send';
@@ -25,10 +26,47 @@ import { getService } from '../services';
 /** Відправлення цього пристрою за кімнатами й моменти реакцій (ліміти як на сервері, AC-49). */
 const written: { room: RoomId; at: Ms }[] = [];
 const reacted: Ms[] = [];
-/** Скинути лічильники лімітів (тести). */
+/** Скарги цього пристрою: момент і повідомлення (ліміт — `CHAT_MODERATION_DEFAULTS.reportLimit` за `reportWindowMinutes`; повтор на те саме — ok без лічби). */
+const reports: { id: string; at: Ms }[] = [];
+
+// ── Ручки тестів (за замовчуванням вимкнені — поведінка демо не змінюється) ─
+/** Скільки наступних відправлень «утримати» (стан `held`, AC-50) і чи самі вони відпускаються/ховаються через `after` мс. */
+let holdLeft = 0;
+let holdAuto: { after: Ms; verdict: 'release' | 'hide' } | undefined;
+/** Стеля витрат ШІ вичерпана: переклад відповідає `rate_limited/translate-limit` (власник 29.11: окремого ліміту на пас немає). */
+let aiCeilingExhausted = false;
+
+/** Утримати наступні `count` відправлень; `auto` — через `after` мс (годинник сайту не потрібен, це таймер) вердикт сам. */
+export function holdNextSends(count: number, auto?: { after: Ms; verdict: 'release' | 'hide' }): void {
+  holdLeft = count;
+  holdAuto = auto;
+}
+/** Імітувати вичерпану стелю ШІ (переклад → `translate-limit`). */
+export function setAiCeilingExhausted(on: boolean): void {
+  aiCeilingExhausted = on;
+}
+/** Вердикт модерації над утриманим повідомленням: `release` — стає `ok` з новим часом (як `update` з `createdAt` на сервері), `hide` — зникає зі стрічки. */
+export function applyHeldVerdict(room: RoomId, id: string, verdict: 'release' | 'hide'): void {
+  useChatFeed.setState((s) => {
+    const list = s.rooms[room];
+    const row = list?.find((m) => m.id === id);
+    if (!list || !row || row.moderation !== 'held') return s;
+    const next =
+      verdict === 'hide'
+        ? list.filter((m) => m.id !== id)
+        : list.map((m) => (m.id === id ? { ...m, moderation: 'ok' as const, createdAt: siteNow() } : m)).sort((a, b) => a.createdAt - b.createdAt);
+    return { rooms: { ...s.rooms, [room]: next } };
+  });
+}
+
+/** Скинути лічильники лімітів і ручки тестів. */
 export function resetChatLimits(): void {
   written.length = 0;
   reacted.length = 0;
+  reports.length = 0;
+  holdLeft = 0;
+  holdAuto = undefined;
+  aiCeilingExhausted = false;
 }
 
 let siteNow: () => Ms = () => Date.now();
@@ -146,6 +184,16 @@ export function createSimChat(): ChatService {
       );
       if (!res.ok) return { ok: false, error: sendError(res.error, res.retryInSec) };
       written.push({ room: req.room, at: now });
+      if (holdLeft > 0) {
+        holdLeft -= 1;
+        const held: ChatMessage = { ...res.message, moderation: 'held' };
+        useChatFeed.getState().append([held]);
+        if (holdAuto) {
+          const { after, verdict } = holdAuto;
+          setTimeout(() => applyHeldVerdict(held.room, held.id, verdict), after);
+        }
+        return ok(held);
+      }
       useChatFeed.getState().append([res.message]);
       return ok(res.message);
     },
@@ -162,11 +210,23 @@ export function createSimChat(): ChatService {
       useChatFeed.getState().remove(room, id);
       return ok(undefined);
     },
-    async report() {
-      // Модерації в імітації немає: скаргу «прийнято» (інтерфейс показує підтвердження сам).
+    async report(_room, id) {
+      // Як на сервері: невідоме повідомлення — not_found, повтор на те саме — ok без лічби, ліміт за вікно — rate_limited.
+      if (!findMessage(id)) return fail('not_found');
+      const now = siteNow();
+      const windowMs = CHAT_MODERATION_DEFAULTS.reportWindowMinutes * 60_000;
+      const recent = reports.filter((r) => r.at > now - windowMs);
+      if (recent.some((r) => r.id === id)) return ok(undefined);
+      if (recent.length >= CHAT_MODERATION_DEFAULTS.reportLimit) return fail('rate_limited', { retryAfterMs: Math.max(1_000, recent[0]!.at + windowMs - now) });
+      reports.push({ id, at: now });
       return ok(undefined);
     },
-    async translate(_id, text) {
+    async translate(id) {
+      // Переклад — лише з пасом (сервер перевіряє сам); текст бере «сервер» за `messageId`.
+      if (!accountHasPass(useAuthStore.getState())) return fail('forbidden');
+      const text = findMessage(id)?.text;
+      if (!text) return fail('not_found');
+      if (aiCeilingExhausted) return fail('rate_limited', { reason: 'translate-limit' });
       return ok(cannedTranslation(text) ?? `[переклад] ${text}`);
     },
     async checkNick(nick) {

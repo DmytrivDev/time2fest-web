@@ -3,9 +3,10 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { applyChatEvent } from '@/lib/api/contracts/chat';
 import { roomResource, useChatRooms, useRoomMessages } from '@/lib/api/hooks/chat';
-import { createSimChat, resetChatLimits, setChatClock, simChatRooms } from '@/lib/api/sim/chat';
+import { applyHeldVerdict, createSimChat, holdNextSends, resetChatLimits, setAiCeilingExhausted, setChatClock, simChatRooms } from '@/lib/api/sim/chat';
 import { useChatFeed } from '@/lib/chat-sim/store';
 import type { ChatMessage } from '@/lib/data/types';
+import { useAuthStore } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
 
@@ -24,6 +25,7 @@ beforeEach(() => {
   useChatFeed.getState().reset();
   useTestControls.setState({ chatAvailable: true, offlineSimulated: false, slowForcedSec: 0, emptyCountry: false });
   useGuestStore.setState({ nick: 'Олена', flagCode: 'UA', chat: { lastRoom: 'world', sentAt: [] } });
+  useAuthStore.setState({ user: null, passes: {}, devicePass: null });
   setChatClock(() => T0);
   resetChatLimits();
 });
@@ -81,7 +83,58 @@ describe('sim-адаптер чату', () => {
     expect(a!.reactions?.heart).toEqual({ count: 1, mine: true });
     expect(b!.deleted).toBe(true);
     expect(svc.takenNickHints().length).toBeGreaterThan(0);
-    expect(await svc.translate('m1', 'Happy New Year, everyone!', 'en', 'uk')).toEqual({ ok: true, value: 'З Новим роком усіх!' });
+    useChatFeed.getState().append([{ ...msg('m3', T0 + 2), text: 'Happy New Year, everyone!' }]);
+    // Без пасу — forbidden (сервер перевіряє сам); з пасом — переклад.
+    expect(await svc.translate('m3', 'uk')).toEqual({ ok: false, error: { code: 'forbidden' } });
+    useAuthStore.setState({ devicePass: { id: 'p1', email: 'a@b.c', since: T0 } });
+    expect(await svc.translate('m3', 'uk')).toEqual({ ok: true, value: 'З Новим роком усіх!' });
+    expect((await svc.translate('nope', 'uk')).ok).toBe(false);
+  });
+});
+
+describe('стани SPEC-16 (ручки тестів; демо за замовчуванням без змін)', () => {
+  it('утримання: наступне відправлення held, відпуск дає ok з новим часом, ховання прибирає; ручка одноразова', async () => {
+    const svc = createSimChat();
+    let now = T0;
+    setChatClock(() => now);
+    holdNextSends(1);
+    const a = await svc.send({ clientId: 'h1', room: 'world', text: 'Один' });
+    expect(a.ok && a.value.moderation).toBe('held');
+    now += 5_000;
+    applyHeldVerdict('world', a.ok ? a.value.id : '', 'release');
+    expect(useChatFeed.getState().rooms.world?.[0]).toMatchObject({ moderation: 'ok', createdAt: now });
+    now += 3_000;
+    const b = await svc.send({ clientId: 'h2', room: 'world', text: 'Два' });
+    expect(b.ok && b.value.moderation).toBe('ok');
+    holdNextSends(1);
+    now += 3_000;
+    const c = await svc.send({ clientId: 'h3', room: 'world', text: 'Три' });
+    applyHeldVerdict('world', c.ok ? c.value.id : '', 'hide');
+    expect(useChatFeed.getState().rooms.world?.map((m) => m.text)).toEqual(['Один', 'Два']);
+  });
+
+  it('переклад: вичерпана стеля ШІ дає rate_limited/translate-limit; без неї ліміту на пас немає', async () => {
+    const svc = createSimChat();
+    useAuthStore.setState({ devicePass: { id: 'p1', email: 'a@b.c', since: T0 } });
+    useChatFeed.getState().append([{ ...msg('m1', T0), text: 'Hello' }]);
+    for (let i = 0; i < 20; i++) expect((await svc.translate('m1', 'uk')).ok).toBe(true);
+    setAiCeilingExhausted(true);
+    expect(await svc.translate('m1', 'uk')).toEqual({ ok: false, error: { code: 'rate_limited', reason: 'translate-limit' } });
+  });
+
+  it('скарга: повтор ok без лічби; 11-та різна за 10 хв - rate_limited; невідоме - not_found', async () => {
+    const svc = createSimChat();
+    let now = T0;
+    setChatClock(() => now);
+    useChatFeed.getState().append(Array.from({ length: 11 }, (_, i) => msg(`r${i}`, T0 + i)));
+    for (let i = 0; i < 10; i++) expect((await svc.report('world', `r${i}`)).ok).toBe(true);
+    expect((await svc.report('world', 'r0')).ok).toBe(true);
+    const over = await svc.report('world', 'r10');
+    expect(!over.ok && over.error.code).toBe('rate_limited');
+    const unknown = await svc.report('world', 'nope');
+    expect(!unknown.ok && unknown.error.code).toBe('not_found');
+    now += 600_001;
+    expect((await svc.report('world', 'r10')).ok).toBe(true);
   });
 });
 
@@ -104,7 +157,8 @@ describe('хуки стрічки', () => {
   it('applyChatEvent: без дублів, за часом; оновлення й видалення', () => {
     const list = [msg('a', 1), msg('c', 3)];
     expect(applyChatEvent(list, { type: 'messages', messages: [msg('b', 2), msg('a', 1)] }).map((m) => m.id)).toEqual(['a', 'b', 'c']);
-    expect(applyChatEvent(list, { type: 'update', id: 'a', patch: { moderation: 'hidden' } })[0]!.moderation).toBe('hidden');
+    // P12: «hidden» знімає чужий (чи утриманий) рядок зі стрічки; оновлення іншого поля — патч.
+    expect(applyChatEvent(list, { type: 'update', id: 'a', patch: { moderation: 'hidden' } }).map((m) => m.id)).toEqual(['c']);
     expect(applyChatEvent(list, { type: 'deleted', id: 'c' })[1]!.deleted).toBe(true);
     expect(applyChatEvent(list, { type: 'slow-mode', seconds: 5 })).toBe(list);
   });

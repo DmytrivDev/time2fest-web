@@ -70,7 +70,17 @@ describe('root cms endpoints per class', () => {
   // SPEC-14 W38: the owner's presence slice (list, add a downtime) and one append-only refusal per method, in every class.
   const presenceRows = ['get /presence', 'post /presence/downtime', ...['patch', 'put', 'delete'].map((m) => `${m} /presence/:record(downtimes?)/:id?`)];
   // SPEC-15 W28: the owner's chat announcements (list, publish, remove) in every class.
-  const chatRows = ['get /chat/announcements', 'post /chat/announcements', 'post /chat/announcements/remove'];
+  // SPEC-16 W26: the owner queue, per-room slow mode and chat moderation settings, in every class.
+  const chatRows = [
+    'get /chat/announcements',
+    'post /chat/announcements',
+    'post /chat/announcements/remove',
+    'get /chat/queue',
+    'post /chat/queue/action',
+    'post /chat/slow',
+    'get /chat/settings',
+    'post /chat/settings',
+  ];
   const site = ['post /site/product', 'post /site/switch', 'get /site/view', ...liveRows, ...streamsRows, ...agentRows, 'get /ops/overview', 'post /ops/settings', ...banRows, ...presenceRows, ...chatRows];
   it('AC-52: production has only the read-only slice; rehearsal and test also have POST /clock', () => {
     expect(paths('production')).toEqual(['get /festival-state', ...site]);

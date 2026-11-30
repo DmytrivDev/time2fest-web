@@ -52,6 +52,17 @@ function patchOk(p: unknown): boolean {
   return true;
 }
 
+const CHANNEL_KEYS = ['siteState', 'liveStreams', 'liveViewers', 'personalPrefix'];
+
+/** SPEC-16 AC-1: four non-empty names of at most 200 characters, no other key. */
+function channelsOk(c: unknown): boolean {
+  if (!isRec(c) || !onlyKeys(c, CHANNEL_KEYS)) return false;
+  return CHANNEL_KEYS.every((k) => {
+    const v = c[k];
+    return typeof v === 'string' && v.length > 0 && v.length <= 200;
+  });
+}
+
 /** Structural twin of `SiteState` (no imports in this file); assignable to it. */
 export interface SiteStateLike {
   version: number;
@@ -78,12 +89,13 @@ export interface SiteStateLike {
     Record<string, { moment?: number; isMainCelebration?: boolean; restrained?: { note?: string }; hidden?: boolean }>
   >;
   outage?: 'technical';
+  channels?: { siteState: string; liveStreams: string; liveViewers: string; personalPrefix: string };
 }
 
 /** Returns the same object when it is a valid `SiteState` (a copy with `viewersCount: true` when the key is absent), otherwise `null`. Never throws. */
 export function parseSiteState(x: unknown): SiteStateLike | null {
   if (!isRec(x)) return null;
-  if (!onlyKeys(x, ['version', 'at', 'switches', 'products', 'catalogVersion', 'eventPatches', 'outage'])) return null;
+  if (!onlyKeys(x, ['version', 'at', 'switches', 'products', 'catalogVersion', 'eventPatches', 'outage', 'channels'])) return null;
   if (!isInt(x.version) || x.version < 1) return null;
   if (typeof x.at !== 'string' || x.at.length === 0 || Number.isNaN(Date.parse(x.at))) return null;
   if (!switchesOk(x.switches)) return null;
@@ -91,6 +103,7 @@ export function parseSiteState(x: unknown): SiteStateLike | null {
   if (typeof x.catalogVersion !== 'string' || x.catalogVersion.length === 0) return null;
   if (!isRec(x.eventPatches) || !Object.values(x.eventPatches).every(patchOk)) return null;
   if (x.outage !== undefined && x.outage !== 'technical') return null;
+  if (x.channels !== undefined && !channelsOk(x.channels)) return null;
   const state = x as unknown as SiteStateLike;
   if ((x.switches as Rec).viewersCount === undefined) {
     return { ...state, switches: { ...state.switches, viewersCount: true } };

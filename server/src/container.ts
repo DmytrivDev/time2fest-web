@@ -45,6 +45,7 @@ import { createPgAiSpend } from './adapters/pgAiSpend';
 import { aiPricesFrom } from './domain/moderation/spend';
 import { createProviderLayer, perProcessRpm } from './moderation/providers';
 import { createSpendCounter, type SpendCounter } from './moderation/spend';
+import { createTestAiControl, registerTestAi } from './moderation/testAi';
 import { createTranslationService } from './moderation/translate';
 import { createVerdictService } from './moderation/verdict';
 import { clockFor, monotonicClock, processClockCache, realClock } from './clock';
@@ -53,6 +54,8 @@ import { createSharedClock, startClockRefresh, type ClockRefresh, type SharedClo
 import { createDispatcher } from './endpoints/pipeline';
 import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
 import { UPDATE_TICK_MS } from './chat/updates';
+import { HOLD_SWEEP_MS } from './chat/hold';
+import { SLOW_TICK_MS } from './chat/slowMode';
 import { SAMPLE_INTERVAL_MS } from './domain/presence/healthSigns';
 import type { AppEnv, Deps, EventPorts, LiveWiring, ModerationDeps, RouteRow, SiteWiring } from './endpoints/types';
 import { createEdgeGate, type EdgeGate } from './platform/edge';
@@ -79,6 +82,7 @@ import type { FanOutDeps } from './site/fanout';
 import { LIVE_CACHE_TAG, type LiveFanOutDeps } from './live/fanout';
 import { tickRebuild, type RebuildDeps } from './site/rebuild';
 import type { SnapshotReadDeps } from './site/snapshot';
+import { lazySiteChannels } from './domain/site/channels';
 import { payloadUnattendedDeps } from './adapters/payloadUnattended';
 import { createAlarmService } from './alarms/service';
 import { createPgEventLog, createPgEventPublisher, createPgEventSource, eventsChannel } from './adapters/pgEvents';
@@ -123,6 +127,8 @@ const STREAMS_WATCH_KEY = Symbol.for('t2f.streamsWatch');
 const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
 const CHAT_TICKER_KEY = Symbol.for('t2f.chatTicker');
+const CHAT_HOLD_TICKER_KEY = Symbol.for('t2f.chatHoldTicker');
+const CHAT_SLOW_TICKER_KEY = Symbol.for('t2f.chatSlowTicker');
 const BACKGROUND_RETRY_MS = 5_000;
 
 /** The thin typed getters over the ports `createDeps` sets on `Deps` (re-exported for the callers of the root). */
@@ -475,10 +481,14 @@ function createModeration(
     model: String(v.T2F_AI_ANTHROPIC_MODEL),
     version: String(v.T2F_AI_ANTHROPIC_VERSION),
   });
+  // SPEC-16 W41: in the `test` class with doors the adapter is wrapped by the `chat-ai` door's controllable AI; without
+  // an AI URL that wrapper answers itself (`ok`), so a test stack is never stuck in moderation `fallback`.
+  const testAi = shouldLoadDoors(env) ? createTestAiControl(anthropic, anthropicUrl === undefined) : undefined;
+  const provider = testAi?.provider ?? anthropic;
   // The counter is built after the layer; probes reach it through this reference (AC-26).
   const sink: { spend?: SpendCounter } = {};
   const layer = createProviderLayer({
-    providers: { moderation: [anthropic], translation: [anthropic] },
+    providers: { moderation: [provider], translation: [provider] },
     clock: monotonicClock,
     alarm: ports.alarm,
     log: ports.log,
@@ -508,6 +518,7 @@ function createModeration(
     toastsShare: Number(v.T2F_AI_TOASTS_SPEND_SHARE),
   });
   sink.spend = counter;
+  if (testAi !== undefined) registerTestAi(layer, testAi);
   return {
     layer,
     spend: counter,
@@ -597,13 +608,17 @@ export function catalogCopyDepsOf(deps: Deps): CatalogCopyDeps | undefined {
  * The snapshot readers of the `site` state (SPEC-08 AC-8, AC-9): the record, the corrections' effective
  * patches and the catalog's season meta, over Payload.
  */
-function siteSnapshotDeps(payload: () => Promise<Payload>): SnapshotReadDeps {
+function siteSnapshotDeps(deps: Deps, payload: () => Promise<Payload>): SnapshotReadDeps {
   const corrections = createPayloadCorrectionReader(payload);
+  const channels = lazySiteChannels(channelClassesFor(deps.env.class), () => deps.realtime?.prefix);
   return {
     store: createPayloadSiteStore({ payload, clock: realClock }),
     patches: async () => (await currentPatches(corrections)).patches,
     // The season row only: the whole catalog per request starves the pool under parallel readers (AC-37).
     catalogMeta: createPayloadCatalogMeta(payload),
+    // SPEC-16 AC-1: the names the publisher uses, with the class prefix. Lazy: the site is wired before `deps.realtime`.
+    // A16-06: memoised only after `deps.realtime` is wired.
+    channels,
   };
 }
 
@@ -615,7 +630,7 @@ function siteSnapshotDeps(payload: () => Promise<Payload>): SnapshotReadDeps {
  */
 function createSiteWiring(deps: Deps, payload: () => Promise<Payload>): SiteWiring {
   const store = createPayloadSiteStore({ payload, clock: deps.clock });
-  const base = { store, journal: createPayloadJournal(isRevertible), publisher: eventsOf(deps).publisher, clock: deps.clock, snapshot: siteSnapshotDeps(payload) };
+  const base = { store, journal: createPayloadJournal(isRevertible), publisher: eventsOf(deps).publisher, clock: deps.clock, snapshot: siteSnapshotDeps(deps, payload) };
   if (deps.env.class !== 'test') return { ...base, products: emptyProducts };
   const fake = createFakeProducts();
   const resetRecord = createPayloadSiteReset({ payload, clock: deps.clock });
@@ -650,7 +665,7 @@ export function siteFanOutDepsOf(deps: Deps): FanOutDeps {
   const siteUrl = v.T2F_SITE_URL;
   const bucket = deps.catalogCopy?.();
   return {
-    snapshot: deps.site?.snapshot ?? siteSnapshotDeps(payload),
+    snapshot: deps.site?.snapshot ?? siteSnapshotDeps(deps, payload),
     claim: createPayloadFanOutClaim(payload),
     ...(publisher ? { publisher } : {}),
     ...(token && zoneId && siteUrl ? { purge: { sink: createCfPurge({ zoneId: String(zoneId), token: String(token) }), siteUrl: String(siteUrl) } } : {}),
@@ -704,7 +719,7 @@ export function liveFanOutDepsOf(deps: Deps): LiveFanOutDeps {
 export function rebuildDepsOf(deps: Deps, opts: { dispatchBaseUrl?: string } = {}): RebuildDeps {
   const payload = payloadOf(deps);
   const token = deps.env.vars.T2F_GITHUB_DISPATCH_TOKEN;
-  const snapshot = deps.site?.snapshot ?? siteSnapshotDeps(payload);
+  const snapshot = deps.site?.snapshot ?? siteSnapshotDeps(deps, payload);
   return {
     store: createPayloadRebuildStore(payload),
     clock: deps.clock,
@@ -988,6 +1003,51 @@ export function startChatTicker(deps: Deps, intervalMs: number = UPDATE_TICK_MS)
   });
 }
 
+/**
+ * The hold sweeper of one process (SPEC-16 [П-3], AC-10): every second, held rows of new authors without a decision
+ * 5 s after `held_at` (slow AI, or a node that restarted) are decided by the fallback filter. Started in every class
+ * (a local `test` stack needs it too); tests that freeze the clock call `chatOf(deps).hold.sweep(now)` themselves.
+ * The conditional UPDATE is the only gate, so several nodes sweeping at once decide each row once.
+ */
+export function startChatHoldTicker(deps: Deps, intervalMs: number = HOLD_SWEEP_MS): Ticker {
+  const chat = chatOf(deps);
+  return startTicker({
+    tick: async () => {
+      await chat.hold.sweep(deps.clock.now());
+    },
+    onError: () => {
+      deps.log.warn({ event: 'chat_hold_sweep', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
+/** The chat re-reads the stored unattended mode every this many slow-mode passes (≈ 10 s; AC-45, a missed event). */
+export const CHAT_MODE_REFRESH_PASSES = 10;
+
+/**
+ * The slow-mode ticker of one process (SPEC-16 [П-5], [П-6]; AC-20 … AC-23, AC-43 … AC-45): every second the effective
+ * slow mode of the followed rooms, one `slow-mode` event per change across nodes (fast-store claim). Its first pass
+ * and every 10th re-read the stored unattended mode (boot ≤ 10 s, and the net under a missed `unattended.changed`).
+ * Like the chat ticker, not started in `test` unless `T2F_CHAT_TICKER=1`: tests call `chatOf(deps).slowMode.tick(now)`
+ * and `chatOf(deps).mode.refresh()` themselves.
+ */
+export function startChatSlowTicker(deps: Deps, intervalMs: number = SLOW_TICK_MS): Ticker {
+  const chat = chatOf(deps);
+  let pass = 0;
+  return startTicker({
+    tick: async () => {
+      if (pass % CHAT_MODE_REFRESH_PASSES === 0) await chat.mode.refresh();
+      pass += 1;
+      await chat.slowMode.tick(deps.clock.now());
+    },
+    onError: () => {
+      deps.log.warn({ event: 'chat_slow_tick', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
 /** Starts the ops runner of `deps` (SPEC-13b [П-5]) on its ticker; `undefined` without ops. */
 export function startOpsTickerOf(deps: Deps, intervalMs?: number): OpsRunner | undefined {
   if (!deps.ops || !deps.opsRunner) return undefined;
@@ -1020,7 +1080,15 @@ export function startProcessBackground(): void {
     g[STREAMS_WATCH_KEY] ??= startStreamsWatch(getDeps());
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
-    if (getDeps().env.class !== 'test') g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
+    // `test` drives the tick through the `chat-flush` door, unless `T2F_CHAT_TICKER=1` (P4b stack proof).
+    if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') {
+      g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
+      g[CHAT_SLOW_TICKER_KEY] ??= startChatSlowTicker(getDeps());
+    } else {
+      // `test` without the tickers still reads the unattended mode at boot (AC-45); events keep it current.
+      void chatOf(getDeps()).mode.refresh();
+    }
+    g[CHAT_HOLD_TICKER_KEY] ??= startChatHoldTicker(getDeps());
     if (!g[MODERATION_TIMERS_KEY]) {
       pageMissingAiKeys(getDeps());
       g[MODERATION_TIMERS_KEY] = startModerationTimers(getDeps());

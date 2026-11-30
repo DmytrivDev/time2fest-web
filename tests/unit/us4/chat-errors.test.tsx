@@ -12,6 +12,7 @@ import { resetSimFaultsForTest, simFaults } from '@/lib/api/sim/faults';
 import { useChatFeed } from '@/lib/chat-sim/store';
 import { resetTranslations, useTranslateMessage } from '@/lib/chat/translate';
 import type { ChatMessage } from '@/lib/data/types';
+import { useAuthStore } from '@/stores/auth';
 import { useChatUi } from '@/stores/chat';
 import { createDefaultGuest, useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
@@ -38,6 +39,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   resetSimFaultsForTest();
+  useAuthStore.setState({ devicePass: null });
 });
 vi.setConfig({ testTimeout: 20_000 });
 
@@ -57,6 +59,9 @@ describe('стани відмов чату', () => {
   });
 
   it('№13: переклад не вдався — «failed», повтор перекладає', async () => {
+    useChatFeed.getState().append([FOREIGN]);
+    // Переклад - функція пасу: sim, як сервер, без пасу відповідає forbidden.
+    useAuthStore.setState({ devicePass: { id: 'p-err', email: 'a@b.c', since: 0 } });
     simFaults.failNext('chat', 'translate', 'network');
     const { result } = renderHook(() => useTranslateMessage(FOREIGN, true));
     await waitFor(() => expect(result.current.failed).toBe(true));

@@ -7,6 +7,8 @@
  *   raise (one `log-alarms` row; Telegram only in the morning digest). As the ops and presence suites do, the real
  *   trigger (a publish while the publish fault is on; a refused `toast` system kind) is proven by its `log-alarms`
  *   row, and the registry row is proven in the channel with a `page` raise of that exact kind.
+ * SPEC-16 W40 (AC-54): the ops overview carries `chat.moderationQueue` (open + auto-hidden items) and `chat.held`;
+ * `chat/hold-overdue` (`log`) is raised once when the sweeper decides a held row after the 5 s limit.
  */
 import { randomBytes } from 'node:crypto';
 import type { Payload } from 'payload';
@@ -18,6 +20,7 @@ import type { ChatMessageRow, NewChatMessage } from '../../src/chat/ports';
 import { createChatSendService, UNAVAILABLE_MIN_SENDS, type ChatSendDeps } from '../../src/chat/service';
 import type { ChatMessageStore } from '../../src/chat/store';
 import { SystemKindRefused } from '../../src/chat/system';
+import { overviewSourcesOf } from '../../src/adapters/overviewSources';
 import { payloadOf, startOpsTickerOf } from '../../src/container';
 import { chatOf, chatSystemOf } from '../../src/endpoints/deps';
 import type { Deps } from '../../src/endpoints/types';
@@ -117,7 +120,7 @@ describe('chat alarms in the test Telegram channel (AC-41)', () => {
     await fake?.close();
     if (payload) {
       await clearOutbox();
-      for (const code of ['chat/publish-failed', 'chat/system-refused']) {
+      for (const code of ['chat/publish-failed', 'chat/system-refused', 'chat/hold-overdue']) {
         for (const r of await logRows(code)) await payload.delete({ collection: 'log-alarms', id: r.id, overrideAccess: true });
       }
     }
@@ -201,4 +204,57 @@ describe('chat alarms in the test Telegram channel (AC-41)', () => {
     await clearOutbox();
     await expectAlarmInTestChannel({ source: 'chat', code: 'chat/system-refused' }, pageRaise('chat/system-refused', { kind: 'toast', room: 'world' }), fake);
   }, 90_000);
+
+  it('AC-54: metrics chat.moderationQueue (open + auto-hidden) and chat.held; chat/hold-overdue raised once', async () => {
+    const chat = chatOf(deps);
+    const db = await chat.db();
+    const metrics = async () => (await (await overviewSourcesOf(deps)).moderation()).chat;
+    const before = await metrics();
+    expect(before).not.toBeNull();
+    const ids = { open: `q-open-${run}`, auto: `q-auto-${run}`, closed: `q-closed-${run}`, held: `held-${run}` };
+    const now = deps.clock.now();
+    try {
+      for (const [id, state] of [[ids.open, 'open'], [ids.auto, 'auto-hidden'], [ids.closed, 'closed']] as const) {
+        await chat.queue.upsert(db, { messageId: id, room: 'world', kind: 'report', state, reporters: 1, firstAt: now, lastAt: now, restoredAt: null });
+      }
+      // A new author's held row 10 s old with no decision (a node that lost its timer).
+      const row: NewChatMessage = {
+        id: ids.held,
+        room: 'country:UA',
+        kind: 'regular',
+        createdAt: now - 10_000,
+        subjectId: null,
+        authorId: null,
+        nick: 'held',
+        flagCode: 'UA',
+        badges: [],
+        lang: null,
+        text: 'waiting for a verdict',
+        replyTo: null,
+        replyToSubject: null,
+        system: null,
+        moderation: 'held',
+        heldAt: now - 10_000,
+      };
+      await chat.messages.insert(db, row);
+      const during = await metrics();
+      expect(during!.moderationQueue - before!.moderationQueue).toBe(2);
+      expect(during!.held - before!.held).toBe(1);
+      expect(during!.oldestHeldAgeMs).toBeGreaterThanOrEqual(10_000);
+
+      // The sweeper decides it by the fallback filter; a second pass (or another node) finds nothing to decide.
+      await chat.hold.sweep(deps.clock.now());
+      await chat.hold.sweep(deps.clock.now());
+      await chat.hold.settled();
+      await expectLogRow('chat/hold-overdue');
+      await sleep(1_000);
+      const mine = (await logRows('chat/hold-overdue')).filter((r) => JSON.stringify(r).includes(ids.held));
+      expect(mine).toHaveLength(1);
+      const after = await metrics();
+      expect(after!.held).toBe(before!.held);
+    } finally {
+      await db.query('DELETE FROM chat_queue WHERE message_id = ANY($1::text[])', [Object.values(ids)]);
+      await db.query('DELETE FROM chat_messages WHERE id = $1', [ids.held]);
+    }
+  }, 60_000);
 });

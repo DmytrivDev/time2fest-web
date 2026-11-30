@@ -9,6 +9,12 @@
  *   author becomes «видалений» (`author_deleted = true`; `subject_id`, `author_id`, `nick`, `flag_code`, `badges`
  *   cleared); quotes of those messages lose the nick; `reply_to_subject` pointing at the subject is cleared. After the
  *   commit the messages that lost a reaction are marked dirty, so the update ticker publishes the lower counts.
+ * SPEC-16 (AC-52, AC-53, EC-16): export also lists the subject's reports (`room`, `messageId`, `createdAt` only — never
+ * another reporter) and its held messages (in `messages` with `moderation: 'held'`). Erase/anonymise, in the same
+ * transaction: the subject's reports get `reporter = 'erased:<uuid>'` (the distinct count of each queue item stays,
+ * `chat_queue` is not touched), undecided held messages are decided as hidden and leave the queue (S16-07), then
+ * anonymised like the others, and the translation cache rows of all the
+ * subject's messages are deleted.
  * After the commit the subject's chat keys and `chat-send` idempotency results are deleted from the fast store (S15-06).
  * What stays: `chat.reply` internal events (`toSubject`/`fromSubject`) in the event log for its retention — the
  * event-log purge belongs to SPEC-20.
@@ -17,6 +23,7 @@
  */
 import type { SubjectDataHandler } from '../platform/subjectData';
 import type { RightsDb, RightsQuery } from '../rights/ports';
+import { createSqlReportStore, createSqlTranslationCache } from './moderationStores';
 
 export const CHAT_CAPABILITY = 'chat';
 export const CHAT_RETENTION = '30 днів після свята';
@@ -32,6 +39,8 @@ export interface ChatSubjectExport {
     replyToId: string | null;
   }[];
   reactions: { messageId: string; reaction: string; createdAt: number }[];
+  /** The subject's reports (SPEC-16 AC-52): what it reported and when; no other reporter. */
+  reports: { room: string; messageId: string; createdAt: number }[];
   /** Public author ids carried by the subject's messages (normally one). */
   authorIds: string[];
 }
@@ -39,6 +48,10 @@ export interface ChatSubjectExport {
 export interface ChatSubjectErase {
   messages: number;
   reactions: number;
+  /** Reports unlinked from the subject (SPEC-16 AC-53). */
+  reports: number;
+  /** Cached translations of the subject's messages deleted (SPEC-16 AC-53). */
+  translations: number;
 }
 
 export interface ChatSubjectDataPorts {
@@ -57,9 +70,11 @@ export interface ChatSubjectDataPorts {
 export type ChatSubjectDataRow = SubjectDataHandler & { retention: string; description: string };
 
 const num = (v: unknown): number => Number(v);
+const reportStore = createSqlReportStore();
+const translationCache = createSqlTranslationCache();
 
 async function exportOf(db: RightsQuery, subjectId: string): Promise<ChatSubjectExport> {
-  const [messages, reactions] = await Promise.all([
+  const [messages, reactions, reports] = await Promise.all([
     db.query<{
       id: string;
       room: string;
@@ -75,6 +90,10 @@ async function exportOf(db: RightsQuery, subjectId: string): Promise<ChatSubject
     ),
     db.query<{ message_id: string; reaction: string; created_at: string }>(
       'SELECT message_id, reaction, created_at FROM chat_reactions WHERE subject_id = $1 ORDER BY created_at, message_id, reaction',
+      [subjectId],
+    ),
+    db.query<{ room: string; message_id: string; created_at: string }>(
+      'SELECT room, message_id, created_at FROM chat_reports WHERE reporter = $1 ORDER BY created_at, message_id',
       [subjectId],
     ),
   ]);
@@ -98,6 +117,7 @@ async function exportOf(db: RightsQuery, subjectId: string): Promise<ChatSubject
       reaction: r.reaction,
       createdAt: num(r.created_at),
     })),
+    reports: reports.rows.map((r) => ({ room: r.room, messageId: r.message_id, createdAt: num(r.created_at) })),
     authorIds,
   };
 }
@@ -107,6 +127,17 @@ async function eraseOf(ports: ChatSubjectDataPorts, subjectId: string): Promise<
     const gone = await q.query<{ message_id: string; room: string | null; n: number }>(
       `WITH gone AS (DELETE FROM chat_reactions WHERE subject_id = $1 RETURNING message_id)
        SELECT g.message_id, m.room, count(*)::int AS n FROM gone g LEFT JOIN chat_messages m ON m.id = g.message_id GROUP BY g.message_id, m.room`,
+      [subjectId],
+    );
+    // S16-07: an undecided held message of the erased subject is decided as hidden (and leaves the owner queue)
+    // before it loses its author, so no verdict, fallback or owner action can publish its text after the erase.
+    await q.query(
+      `WITH h AS (
+         UPDATE chat_messages SET moderation = 'hidden', decided_at = (extract(epoch FROM clock_timestamp()) * 1000)::bigint
+          WHERE subject_id = $1 AND moderation = 'held' AND decided_at IS NULL
+          RETURNING id
+       )
+       DELETE FROM chat_queue WHERE message_id IN (SELECT id FROM h)`,
       [subjectId],
     );
     const own = await q.query<{ id: string; deleted: boolean }>(
@@ -132,8 +163,15 @@ async function eraseOf(ports: ChatSubjectDataPorts, subjectId: string): Promise<
     await q.query('UPDATE chat_messages SET reply_to_subject = NULL WHERE reply_to_subject = $1', [
       subjectId,
     ]);
+    const reports = await reportStore.anonymise(q, [subjectId]);
+    const translations = await translationCache.eraseMessages(q, ownIds);
     return {
-      result: { messages: ownIds.length, reactions: gone.rows.reduce((s, r) => s + num(r.n), 0) },
+      result: {
+        messages: ownIds.length,
+        reactions: gone.rows.reduce((s, r) => s + num(r.n), 0),
+        reports,
+        translations,
+      },
       dirty: gone.rows
         .filter((r) => r.room !== null)
         .map((r) => ({ room: r.room as string, id: r.message_id })),
@@ -152,7 +190,7 @@ export function createChatSubjectData(
     capability: CHAT_CAPABILITY,
     retention: CHAT_RETENTION,
     description:
-      'Chat messages and reactions of a subject (`chat_messages`, `chat_reactions`): export lists both; erase/anonymise turns the author into «видалений» and removes the reactions in one transaction. Kept 30 days after the holiday (purge job: privacy wave).',
+      'Chat messages (held ones included), reactions and reports of a subject (`chat_messages`, `chat_reactions`, `chat_reports`; `chat_translations` of its messages): export lists messages, reactions and its reports; erase/anonymise turns the author into «видалений», removes the reactions, unlinks the reports (`erased:<uuid>`, queue counts stay) and deletes the cached translations in one transaction. Kept 30 days after the holiday (purge job: privacy wave).',
     export: async (id) => exportOf((await ports()).db, id),
     erase: async (id) => eraseOf(await ports(), id),
     anonymise: async (id) => eraseOf(await ports(), id),

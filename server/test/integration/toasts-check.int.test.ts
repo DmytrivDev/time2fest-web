@@ -176,8 +176,8 @@ describe('SPEC-09 security round 3: toasts.check (S6, S4)', () => {
   });
 
   it('S4: toasts sub-budget spent → the check uses only the fallback filter, chat verdicts still reach the primary', async () => {
-    // 20 % of the default $100 month ceiling.
-    await m.spend.setSpendForDoor('month', 20, 'toasts');
+    // 20 % of the configured month ceiling (the defaults moved to $100 / $200, SPEC-16 AC-58).
+    await m.spend.setSpendForDoor('month', m.spend.settings().monthCeilingUsd * 0.2, 'toasts');
     try {
       expect(m.spend.toastsReached()).toBe(true);
       expect(m.spend.reached()).toBe(false);
@@ -229,8 +229,8 @@ describe('SPEC-09 security re-check: toasts.check (N1, N2)', () => {
 
   it('N2: a toast answered 400 (rejected-request) by the provider still moves the toast sub-budget', async () => {
     await control('anthropic', { down: 400 });
-    // One micro-dollar short of 20 % of the default $100 month ceiling.
-    await m.spend.setSpendForDoor('month', 19.999999, 'toasts');
+    // One micro-dollar short of 20 % of the configured month ceiling.
+    await m.spend.setSpendForDoor('month', m.spend.settings().monthCeilingUsd * 0.2 - 0.000001, 'toasts');
     try {
       expect(m.spend.toastsReached()).toBe(false);
       expect(await m.verdict.verdict({ kind: 'toast', text: 'З Новим роком!', budget: 'toasts' })).toEqual({ outcome: 'allow', source: 'fallback' });

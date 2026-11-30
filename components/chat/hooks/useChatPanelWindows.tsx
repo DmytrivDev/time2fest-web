@@ -3,7 +3,7 @@
  * чату, «Переклад повідомлень» (шлюз без пасу). Також `submit` — надсилання з відкриттям O-NICK, якщо ніка ще немає.
  */
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, useEffect, useMemo, type Dispatch, type SetStateAction } from 'react';
 import { useOpenAuthWindow } from '@/components/auth/AuthWindow';
 import { AuthorPanel } from '@/components/chat/parts/AuthorPanel';
 import { passGateSpec } from '@/components/offers/OfferWindows';
@@ -21,6 +21,7 @@ import type { Author, ChatMessage } from '@/lib/data/types';
 import { detectFlag } from '@/lib/geo/detectFlag';
 import { useClock } from '@/lib/time/TimeProvider';
 import { useGuestStore } from '@/stores/guest';
+import { setTranslateGateHandler } from '@/lib/chat/translate';
 import { TRANSLATE_GATE_WINDOW_ID, TranslateGate } from '@/components/chat/parts/TranslateGate';
 import type { MessageLookup } from '@/components/chat/parts/Message';
 import { sendReport, type ReportState } from './useChatMessageActions';
@@ -99,9 +100,10 @@ export function useChatPanelWindows(o: {
   const openAuthor = useCallback(
     (author: Author, message: ChatMessage) => {
       const hasPass = authorHasPass(author);
+      const readPath = author.isMine ? undefined : () => chatActions.authorPath(author, clock.getSnapshot());
       const path = author.isMine
         ? buildOwnPath(currentStamps(), currentSchedule(), getData(), clock.getSnapshot())
-        : (chatActions.authorPath(author, clock.getSnapshot())?.points ?? []);
+        : (readPath?.()?.points ?? []);
       const viewerHasPass = hasPassNow();
       overlay.open({
         id: AUTHOR_WINDOW_ID,
@@ -116,7 +118,8 @@ export function useChatPanelWindows(o: {
             countryName={lookup.countryName?.(author.flagCode)}
             message={message}
             hasPass={hasPass}
-            routeHidden={!author.isMine && !!chatActions.authorPath(author, clock.getSnapshot())?.hidden}
+            routeHidden={!author.isMine && !!readPath?.()?.hidden}
+            readPath={readPath}
             path={path}
             viewerHasPass={viewerHasPass}
             // Підтвердження панель показує сама; у чаті після закриття картки ще кілька секунд — та сама плашка.
@@ -162,6 +165,9 @@ export function useChatPanelWindows(o: {
       }),
     [overlay, t, getPass, passDetails],
   );
+
+  // Сервер відмовив у перекладі (`forbidden`, немає пасу): те саме вікно, що й для «Перекласти» без пасу (AC-42).
+  useEffect(() => setTranslateGateHandler((m) => openTranslateGate(m as ChatMessage)), [openTranslateGate]);
 
   return { openNick, submit, openAuthor, openPassGate, openTranslateGate };
 }

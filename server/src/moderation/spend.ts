@@ -56,7 +56,9 @@ export interface SettingsSource {
   read(): Promise<ModerationSettings>;
 }
 
-export type SettingsValues = Omit<ModerationSettings, 'version'>;
+/** The pair for the unattended mode is optional: owner saves of the four basic values leave it as stored. */
+export type SettingsValues = Omit<ModerationSettings, 'version' | 'unattendedReviewThreshold' | 'unattendedBlockThreshold'> &
+  Partial<Pick<ModerationSettings, 'unattendedReviewThreshold' | 'unattendedBlockThreshold'>>;
 
 /** The owner's moderation settings: read, and write with one journal row (AC-42, AC-43). */
 export interface ModerationSettingsStore extends SettingsSource {

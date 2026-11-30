@@ -22,6 +22,7 @@ import {
 } from '@time2fest/contracts';
 import type { AuthIntent, AuthService, CodeInfo, GoogleOutcome, Session, SignInOutcome } from '../contracts/auth';
 import { fail, ok, type ApiResult } from '../result';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
 
 export const AUTH_URLS = {
@@ -47,6 +48,8 @@ export interface HttpAuthOptions {
   fetch?: AuthFetch;
   /** Транспорт чи його завантажувач; `null` — realtime немає (лише `renewToken` пропускається, підписка мовчить). */
   transport?: RealtimeTransport | (() => Promise<RealtimeTransport>) | null;
+  /** Імена каналів від сервера: особистий канал = `personalPrefix + <суб'єкт>` (SPEC-16 AC-2); типово — спільні. */
+  channels?: ChannelNames;
 }
 
 export const ERROR_CODES: readonly ApiErrorCode[] = [
@@ -73,6 +76,9 @@ function errorFromStatus(status: number): ApiError {
 }
 
 /** `{ok:false, error}` сервера → `ApiError` (лише відомі поля). */
+/** Адреса сесії для інших адаптерів (чат — особистий канал); у передстартовій збірці модуль підмінено, там її немає. */
+export const SESSION_URL: string | undefined = AUTH_URLS.session;
+
 export function errorOf(body: unknown, status: number): ApiError {
   const e = (body as { error?: unknown } | null)?.error;
   if (!e || typeof e !== 'object') return errorFromStatus(status);
@@ -88,6 +94,7 @@ export function errorOf(body: unknown, status: number): ApiError {
 export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
   const doFetch: AuthFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const transportOpt = options.transport ?? null;
+  const names = options.channels ?? sharedChannelNames();
 
   let last: Session | undefined;
   /** Код, що його чекає цей пристрій (з відповіді `requestCode`). */
@@ -170,10 +177,13 @@ export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
     let channel = '';
     let off: (() => void) | undefined;
     let transport: RealtimeTransport | null = null;
+    /** Префікс особистого каналу від сервера; до нього — без підписки. */
+    let prefix: string | null = null;
+    let cancelNames: (() => void) | undefined;
 
     const attach = (s: Session) => {
-      if (stopped || !transport) return;
-      const next = `user:#${subjectOf(s)}`;
+      if (stopped || !transport || prefix === null) return;
+      const next = `${prefix}${subjectOf(s)}`;
       if (next === channel) return;
       off?.();
       channel = next;
@@ -188,13 +198,19 @@ export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
     void (async () => {
       transport = await getTransport();
       if (stopped || !transport) return;
-      const r = last ? ok(last) : await readSession();
-      if (r.ok) attach(r.value);
+      cancelNames = names.whenKnown((c) => {
+        prefix = c.personalPrefix;
+        void (async () => {
+          const r = last ? ok(last) : await readSession();
+          if (r.ok) attach(r.value);
+        })();
+      });
     })();
 
     return {
       stop() {
         stopped = true;
+        cancelNames?.();
         off?.();
         off = undefined;
       },

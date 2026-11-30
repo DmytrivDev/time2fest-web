@@ -1,0 +1,63 @@
+/**
+ * The wire view of stored chat rows (pure mapping, no I/O; SPEC-16 A16-02 moved it out of the SQL adapter file).
+ */
+import type { ChatAuthorWire, ChatMessageWire, ChatReactionId, ChatReactionsWire } from '@time2fest/contracts';
+import type { ChatMessageRow, ChatReactionCounts } from './ports';
+
+/** The placeholder id / nick / flag of an erased author on the wire (no real value is kept). */
+export const DELETED_AUTHOR = 'deleted';
+
+/** Counts for a broadcast: no `mine` (per-viewer fields never ride a channel event, AC-18). */
+export function broadcastReactions(counts: ChatReactionCounts | undefined): ChatReactionsWire {
+  const out: ChatReactionsWire = {};
+  if (counts === undefined) return out;
+  for (const [id, c] of Object.entries(counts) as [ChatReactionId, { count: number; mine: boolean }][]) {
+    if (c.count > 0) out[id] = { count: c.count };
+  }
+  return out;
+}
+
+/**
+ * The wire view of a stored row. Without `viewerSubjectId` it is the broadcast view (no `isMine`, no `mine`);
+ * with it, the viewer's fields are added (history with a session, [П-6]). A deleted row keeps only its frame:
+ * `deleted: true`, no text and no reply excerpt (AC-17).
+ */
+export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, viewerSubjectId?: string | null): ChatMessageWire {
+  const viewer = viewerSubjectId ?? null;
+  const out: ChatMessageWire = { id: row.id, room: row.room, kind: row.kind, createdAt: row.createdAt, moderation: row.moderation };
+  if (row.authorId !== null && row.nick !== null) {
+    const author: ChatAuthorWire = {
+      id: row.authorId,
+      nick: row.nick,
+      flagCode: row.flagCode ?? '',
+      badges: row.badges.filter((b): b is 'pass' | 'vip' => b === 'pass' || b === 'vip'),
+    };
+    if (viewer !== null) author.isMine = row.subjectId === viewer;
+    if (row.authorDeleted) author.deleted = true;
+    out.author = author;
+  } else if (row.authorDeleted) {
+    // An erased author (W32, AC-39): no id, nick, flag or badges are kept; the wire schema needs non-empty
+    // strings, so the frame carries neutral placeholders and `deleted: true` (the site shows «видалений»).
+    out.author = { id: DELETED_AUTHOR, nick: DELETED_AUTHOR, flagCode: DELETED_AUTHOR, badges: [], deleted: true };
+    if (viewer !== null) out.author.isMine = false;
+  }
+  if (row.system !== null) out.system = row.system;
+  if (row.lang !== null) out.lang = row.lang;
+  if (row.deletedAt !== null) {
+    out.deleted = true;
+    return out;
+  }
+  if (row.text !== null) out.text = row.text;
+  if (row.replyTo !== null) out.replyTo = row.replyTo;
+  if (counts !== undefined) {
+    if (viewer === null) out.reactions = broadcastReactions(counts);
+    else {
+      const reactions: ChatReactionsWire = {};
+      for (const [id, c] of Object.entries(counts) as [ChatReactionId, { count: number; mine: boolean }][]) {
+        if (c.count > 0) reactions[id] = { count: c.count, mine: c.mine };
+      }
+      out.reactions = reactions;
+    }
+  }
+  return out;
+}

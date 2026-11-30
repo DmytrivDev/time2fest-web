@@ -4,7 +4,10 @@
  * fail flag the first screen reads.
  */
 import type { Payload } from 'payload';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { ChatView } from '../../src/admin/ChatView';
 import { buildDispatcher, payloadOf } from '../../src/container';
 import { envClass } from '../../src/platform/env';
 import { ADMIN_TEST_SLICE_FAIL, visibleSlots } from '../../src/registries/adminSlots';
@@ -68,5 +71,31 @@ describe('admin first screen (AC-26 … AC-29)', () => {
     expect(res.status).toBe(200);
     const title = (await payload.findByID({ collection: 'agent-test-posts', id, overrideAccess: true, depth: 0 })).title;
     expect(title).toBe('slice-1');
+  });
+
+  it('AC-31, AC-32: the chat slice renders the queue (owner fields only), its actions, the slow form and the settings form', () => {
+    const noop = () => undefined;
+    const html = renderToStaticMarkup(
+      createElement(ChatView, {
+        announcements: [],
+        queue: [{ messageId: 'm-1', room: 'world', text: 'queued text', nick: 'Nick', flagCode: 'UA', kind: 'report', reporters: 3, firstAt: 1_000, lastAt: 2_000, state: 'open' }],
+        settings: { newAuthorMessages: 3, holdNewAuthorsRooms: ['world'], reviewHoldMinutes: 10, fallbackSlowSeconds: 10, spikePerMinute: 600, spikeSlowSeconds: 5, reportLimit: 10, reportWindowMinutes: 10, nightReportHide: 3, unattendedWorldSlowSeconds: 5 },
+        message: '',
+        onPublish: noop,
+        onRemove: noop,
+        onQueueAction: noop,
+        onSlow: noop,
+        onSaveSettings: noop,
+      }),
+    );
+    expect(html).toContain('data-testid="chat-queue"');
+    expect(html).toContain('queued text');
+    expect(html).toContain('Nick');
+    expect(html).toContain('>3<');
+    for (const label of ['Повернути', 'Сховати', 'Відхилити скаргу']) expect(html).toContain(label);
+    expect(html).toContain('data-testid="chat-slow-form"');
+    expect(html).toContain('data-testid="chat-settings-form"');
+    const empty = renderToStaticMarkup(createElement(ChatView, { announcements: [], queue: [], settings: null, message: '', onPublish: noop, onRemove: noop, onQueueAction: noop, onSlow: noop, onSaveSettings: noop }));
+    expect(empty).toContain('data-testid="chat-queue-empty"');
   });
 });

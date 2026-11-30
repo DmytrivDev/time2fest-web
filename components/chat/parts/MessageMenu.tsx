@@ -255,7 +255,11 @@ export function MessageMenu({
           data-menu-item=""
           data-menu-first=""
           className="t2f-mm-item t2f-mm-col"
-          onClick={() => done(() => onReply?.(message), false)}
+          aria-disabled={message.moderation === 'held' || undefined}
+          onClick={() => {
+            if (message.moderation === 'held') return;
+            done(() => onReply?.(message), false);
+          }}
         >
           <Svg>
             <path d="M10 7 4 12l6 5" />

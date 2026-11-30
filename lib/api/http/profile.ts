@@ -14,6 +14,7 @@ import { isProfileEvent, isSessionEvent, parseGoogleRedirect, parseProfile, pars
 import type { Profile, ProfileService } from '../contracts/profile';
 import { fail, ok, type ApiResult } from '../result';
 import { AUTH_URLS, errorOf } from './auth';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
 
 export const PROFILE_URLS = {
@@ -43,6 +44,8 @@ export interface HttpProfileOptions {
   fetch?: ProfileFetch;
   /** Транспорт чи його завантажувач; `null` — realtime немає (підписка мовчить). */
   transport?: RealtimeTransport | (() => Promise<RealtimeTransport>) | null;
+  /** Імена каналів від сервера: особистий канал = `personalPrefix + <суб'єкт>` (SPEC-16 AC-2); типово — спільні. */
+  channels?: ChannelNames;
   /** Перехід на сторінку Google (у тестах підміняється). */
   navigate?: (url: string) => void;
   /** Поточний шлях для `returnPath` (у тестах підміняється). */
@@ -69,6 +72,7 @@ export function googleRedirectAllowed(url: string, pageHost: string | undefined 
 export function createHttpProfile(options: HttpProfileOptions = {}): ProfileService {
   const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const transportOpt = options.transport ?? null;
+  const names = options.channels ?? sharedChannelNames();
   const navigate = options.navigate ?? ((url: string) => globalThis.location.assign(url));
   const currentPath = options.currentPath ?? (() => `${globalThis.location.pathname}${globalThis.location.search}`);
 
@@ -148,12 +152,15 @@ export function createHttpProfile(options: HttpProfileOptions = {}): ProfileServ
     let channel = '';
     let off: (() => void) | undefined;
     let transport: RealtimeTransport | null = null;
+    /** Префікс особистого каналу від сервера; до нього — без підписки. */
+    let prefix: string | null = null;
+    let cancelNames: (() => void) | undefined;
 
     const attach = async () => {
-      if (stopped || !transport) return;
+      if (stopped || !transport || prefix === null) return;
       const id = await subjectId();
       if (stopped || !id) return;
-      const next = `user:#${id}`;
+      const next = `${prefix}${id}`;
       if (next === channel) return;
       off?.();
       channel = next;
@@ -172,12 +179,16 @@ export function createHttpProfile(options: HttpProfileOptions = {}): ProfileServ
     void (async () => {
       transport = await getTransport();
       if (stopped || !transport) return;
-      await attach();
+      cancelNames = names.whenKnown((c) => {
+        prefix = c.personalPrefix;
+        void attach();
+      });
     })();
 
     return {
       stop() {
         stopped = true;
+        cancelNames?.();
         off?.();
         off = undefined;
       },

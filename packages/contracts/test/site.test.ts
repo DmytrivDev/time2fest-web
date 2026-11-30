@@ -77,6 +77,8 @@ describe('applySiteEvent outage rule (AC-47, AC-46)', () => {
   });
 });
 
+const CHANNELS = { siteState: 'site:spec_16_state', liveStreams: 'live:spec_16_streams', liveViewers: 'live:spec_16_viewers', personalPrefix: 'user:spec_16_#' };
+
 describe('site wire schema and guard (AC-1, NFR-1)', () => {
   const sw = make(1).switches;
   const bad: [string, unknown][] = [
@@ -92,10 +94,14 @@ describe('site wire schema and guard (AC-1, NFR-1)', () => {
     ['negative price', { ...make(1), products: [{ key: 'pass', price: { amount: -1, currency: 'USD' }, priceVersion: 1 }] }],
     ['unknown outage', { ...make(1), outage: 'planned' }],
     ['patch with extra key', { ...make(1), eventPatches: { kyiv: { color: 'red' } } }],
+    ['channels with extra key', { ...make(1), channels: { ...CHANNELS, chat: 'chat:world' } }],
+    ['channels missing a name', { ...make(1), channels: { siteState: 'site:state', liveStreams: 'live:streams', liveViewers: 'live:viewers' } }],
+    ['empty channel name', { ...make(1), channels: { ...CHANNELS, siteState: '' } }],
+    ['channel name not a string', { ...make(1), channels: { ...CHANNELS, liveViewers: 1 } }],
   ];
 
   it('accepts the sim snapshot, with and without outage, in both schema and guard', () => {
-    for (const s of [make(1), { ...make(2), outage: 'technical' as const }]) {
+    for (const s of [make(1), { ...make(2), outage: 'technical' as const }, { ...make(3), channels: CHANNELS }]) {
       expect(SiteStateSchema.safeParse(s).success).toBe(true);
       expect(parseSiteState(s)).toBe(s);
     }

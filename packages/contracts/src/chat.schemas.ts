@@ -1,11 +1,12 @@
 /** Zod wire schemas of the chat contract (SPEC-15). Server and tests only. */
 import { z } from 'zod';
-import { CHAT_REACTION_IDS, CHAT_SYSTEM_KINDS_ALLOWED } from './chat';
+import { CHAT_QUEUE_ACTIONS, CHAT_REACTION_IDS, CHAT_SYSTEM_KINDS_ALLOWED, CHAT_TRANSLATE_LANGS } from './chat';
 
 const ms = z.number().int().nonnegative();
 const room = z.string().min(1).max(64);
 const reaction = z.enum(CHAT_REACTION_IDS);
-const moderation = z.enum(['ok', 'hidden']);
+const moderation = z.enum(['ok', 'hidden', 'held']);
+const messageId = z.string().min(1).max(64);
 
 /** `POST /api/chat/send` body. */
 export const chatSendBody = z
@@ -101,8 +102,9 @@ export const chatEventSchema = z.union([
   z
     .object({
       type: z.literal('update'),
+      room: room.optional(),
       id: z.string().min(1).max(64),
-      patch: z.object({ reactions: chatReactionsSchema.optional(), moderation: moderation.optional() }).strict(),
+      patch: z.object({ reactions: chatReactionsSchema.optional(), moderation: moderation.optional(), createdAt: ms.optional() }).strict(),
     })
     .strict(),
   z.object({ type: z.literal('deleted'), id: z.string().min(1).max(64) }).strict(),
@@ -144,3 +146,40 @@ export const chatTrafficDoor = z
 /** Admin: `POST /cms-api/chat/announcements` body. */
 export const announcementBody = z.object({ text: z.string().min(1).max(500) }).strict();
 export type AnnouncementBody = z.infer<typeof announcementBody>;
+
+/** `POST /api/chat/reports` body (SPEC-16 AC-26). */
+export const chatReportBody = z.object({ room, messageId }).strict();
+export type ChatReportBody = z.infer<typeof chatReportBody>;
+
+/** `POST /api/chat/translate` body (SPEC-16 AC-34): unknown keys (`text`, `from`) are stripped, never rejected. */
+export const chatTranslateBody = z.object({ messageId, to: z.enum(CHAT_TRANSLATE_LANGS) });
+export type ChatTranslateBody = z.infer<typeof chatTranslateBody>;
+
+/** `POST /api/chat/translate` value. */
+export const chatTranslateResponse = z.object({ text: z.string().min(1).max(2000), from: z.string().min(2).max(35) }).strict();
+
+/** Owner: `POST /cms-api/chat/queue` body. */
+export const chatQueueActionBody = z.object({ messageId, action: z.enum(CHAT_QUEUE_ACTIONS) }).strict();
+export type ChatQueueActionBody = z.infer<typeof chatQueueActionBody>;
+
+/** Owner: `POST /cms-api/chat/slow` body (SPEC-16 AC-20). */
+export const chatOwnerSlowBody = z.object({ room, seconds: z.number().int().min(0).max(300) }).strict();
+export type ChatOwnerSlowBody = z.infer<typeof chatOwnerSlowBody>;
+
+/** Owner: `POST /cms-api/chat/settings` body (SPEC-16 AC-25): any subset, every field bounded. */
+export const chatModerationSettingsBody = z
+  .object({
+    newAuthorMessages: z.number().int().min(1).max(20),
+    holdNewAuthorsRooms: z.array(room).max(64),
+    reviewHoldMinutes: z.number().int().min(1).max(120),
+    fallbackSlowSeconds: z.number().int().min(0).max(300),
+    spikePerMinute: z.number().int().min(50).max(10_000),
+    spikeSlowSeconds: z.number().int().min(0).max(300),
+    reportLimit: z.number().int().min(1).max(100),
+    reportWindowMinutes: z.number().int().min(1).max(1440),
+    nightReportHide: z.number().int().min(1).max(20),
+    unattendedWorldSlowSeconds: z.number().int().min(0).max(300),
+  })
+  .partial()
+  .strict();
+export type ChatModerationSettingsBody = z.infer<typeof chatModerationSettingsBody>;

@@ -3,10 +3,18 @@
  * `chat-slow` sets the room's slow mode (two sends 5 s apart → `slow-mode`, `retryAfterMs` ≈ 10 000), `chat-traffic`
  * writes scripted messages and reactions and `chat-flush` publishes one `update` with the final counts; `reset` empties
  * the chat tables and the `chat:*` keys. 404 outside `test` is the production e2e's job (`doors-404.e2e.ts`).
+ *
+ * SPEC-16 W42 (AC-55): `chat-ai` — the controllable AI is wired in this class and answers `ok` by default (a stack with
+ * no AI URL is not in `fallback`); `down` / `slow` per task move the provider layer, `verdict` scores the next answers,
+ * `ceiling` exhausts / lifts the spend ceiling, `decide` applies the owner queue action to a held message; `chat-spike`
+ * sends a burst through the real send service (new authors held, trusted ones not; the spike slow mode follows);
+ * `reset` also empties reports, queue items, translations and puts the AI back to `ok`.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { chatOf } from '../../src/endpoints/deps';
+import { chatOf, moderationOf } from '../../src/endpoints/deps';
+import type { ModerationDeps } from '../../src/endpoints/types';
 import { buildChatHarness, chatGuest, cleanSubjects, send, type ChatHarness, type Person } from './chat-support';
+import { testDeps } from './helpers';
 
 let c: ChatHarness;
 const made: string[] = [];
@@ -159,6 +167,132 @@ describe('chat-traffic + chat-flush (AC-24 door)', () => {
   });
 });
 
+describe('chat-ai (SPEC-16 AC-55)', () => {
+  /** The container-built moderation of a stack with no AI URL (real verdict and translation services on the fake). */
+  let real: ModerationDeps;
+  let harnessModeration: ModerationDeps;
+  const states = (r: Answer) => (r.value!.statuses as { task: string; state: string }[]).map((x) => `${x.task}:${x.state}`);
+  const verdictOf = (text: string) => real.verdict.verdict({ kind: 'message', text });
+
+  beforeAll(() => {
+    harnessModeration = c.h.deps.moderation!;
+    real = moderationOf(testDeps());
+    c.h.deps.moderation = real;
+  });
+  afterAll(async () => {
+    await door('ai', { mode: 'ok', ceiling: 'lifted', verdict: 'allow' });
+    c.h.deps.moderation = harnessModeration;
+  });
+
+  it('defaults to ok: both tasks available without an AI URL; allow verdict, synthetic translation', { timeout: 30_000 }, async () => {
+    expect(real.layer.state('moderation').state).not.toBe('fallback');
+    const r = await door('ai', { mode: 'ok' });
+    expect(r.status).toBe(200);
+    expect(states(r)).toEqual(['moderation:available', 'translation:available']);
+    expect(r.value!.ai).toMatchObject({ moderation: { mode: 'ok' }, translation: { mode: 'ok' }, score: null, synthetic: true });
+    expect(await verdictOf('Happy New Year from Kyiv')).toMatchObject({ outcome: 'allow', source: 'primary' });
+    const t = await real.translate.translate({ text: 'Привіт', to: 'en' });
+    expect(t).toMatchObject({ ok: true, text: '[en] Привіт' });
+  });
+
+  it('down per task: the task is in fallback when the door answers; ok brings it back', { timeout: 30_000 }, async () => {
+    const down = await door('ai', { target: 'moderation', mode: 'down' });
+    expect(states(down)).toEqual(['moderation:fallback', 'translation:available']);
+    expect((await verdictOf('Happy New Year')).source).toBe('fallback');
+    const both = await door('ai', { target: 'translation', mode: 'down' });
+    expect(states(both)).toEqual(['moderation:fallback', 'translation:fallback']);
+    const back = await door('ai', { mode: 'ok' });
+    expect(states(back)).toEqual(['moderation:available', 'translation:available']);
+    expect((await verdictOf('Happy New Year')).source).toBe('primary');
+  });
+
+  it('slow <ms>: answers after ms; longer than the per-call budget → the fallback filter decides', { timeout: 30_000 }, async () => {
+    const r = await door('ai', { target: 'translation', mode: 'slow', ms: 300 });
+    expect(r.value!.ai).toMatchObject({ translation: { mode: 'slow', ms: 300 }, moderation: { mode: 'ok' } });
+    const t0 = Date.now();
+    expect(await real.translate.translate({ text: 'Bonjour', to: 'en' })).toMatchObject({ ok: true, text: '[en] Bonjour' });
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(290);
+    await door('ai', { target: 'moderation', mode: 'slow', ms: 5_000 });
+    expect((await verdictOf('Happy New Year')).source).toBe('fallback');
+    await door('ai', { mode: 'ok' });
+  });
+
+  it('verdict knobs: block for the next answer only, review in the chat band, allow clears', { timeout: 30_000 }, async () => {
+    expect((await door('ai', { verdict: 'block', next: 1 })).value!.ai).toMatchObject({ score: { value: 1, left: 1 } });
+    expect(await verdictOf('Happy New Year')).toMatchObject({ outcome: 'block', source: 'primary' });
+    expect((await verdictOf('Happy New Year')).outcome).toBe('allow');
+    await door('ai', { verdict: 'review' });
+    expect((await verdictOf('Happy New Year')).outcome).toBe('review');
+    expect((await verdictOf('Happy New Year')).outcome).toBe('review');
+    expect((await door('ai', { verdict: 'allow' })).value!.ai).toMatchObject({ score: null });
+    expect((await verdictOf('Happy New Year')).outcome).toBe('allow');
+  });
+
+  it('ceiling exhausted / lifted', { timeout: 30_000 }, async () => {
+    const on = await door('ai', { ceiling: 'exhausted' });
+    expect(on.value!.ceilingReached).toBe(true);
+    expect(real.spend.reached()).toBe(true);
+    const off = await door('ai', { ceiling: 'lifted' });
+    expect(off.value!.ceilingReached).toBe(false);
+    expect(real.spend.reached()).toBe(false);
+  });
+
+  it('strict body: slow needs ms, ms only with slow, target needs a mode, next needs a verdict, something to do, no extras', async () => {
+    for (const body of [{ mode: 'slow' }, { mode: 'ok', ms: 5 }, { target: 'moderation' }, { next: 2 }, {}, { mode: 'ok', extra: 1 }, { mode: 'slow', ms: 0 }, { decide: { messageId: 'x', action: 'nope' } }]) {
+      expect((await door('ai', body)).status, JSON.stringify(body)).toBe(400);
+    }
+  });
+
+  it('decide: the owner queue action releases a review-held message; unknown item → 404', { timeout: 30_000 }, async () => {
+    c.h.deps.moderation = harnessModeration;
+    try {
+      c.setVerdict('review');
+      const p = await chatGuest(c, 'decide', made);
+      await c.advance(3_000);
+      const sent = await send(c, p, { room: 'country:IT', text: 'held for review' });
+      expect(sent).toMatchObject({ status: 200, value: { moderation: 'held' } });
+      const r = await door('ai', { decide: { messageId: sent.value!.id, action: 'restore' } });
+      expect(r).toMatchObject({ status: 200, value: { decided: { messageId: sent.value!.id, changed: true, moderation: 'ok' } } });
+      expect(dataOf('country:IT').filter((d) => d.type === 'messages').flatMap((d) => d.messages!.map((m) => m.id))).toContain(sent.value!.id);
+      expect((await door('ai', { decide: { messageId: 'nope', action: 'hide' } })).status).toBe(404);
+    } finally {
+      c.setVerdict('allow');
+      c.h.deps.moderation = real;
+    }
+  });
+});
+
+describe('chat-spike (SPEC-16 AC-55)', () => {
+  it('new authors in a hold room are held, trusted ones are not; a spike above the threshold turns slow mode on', { timeout: 60_000 }, async () => {
+    c.setChatModeration({ holdNewAuthorsRooms: ['country:IT'], spikePerMinute: 5, spikeSlowSeconds: 20 });
+    try {
+      const fresh = await door('spike', { room: 'country:IT', perMinute: 360, authors: 'new', seconds: 1 });
+      expect(fresh).toMatchObject({ status: 200, value: { room: 'country:IT', sent: 6, accepted: { ok: 0, held: 6, hidden: 0 }, refused: {} } });
+      const trusted = await door('spike', { room: 'country:IT', perMinute: 240, authors: 'trusted', seconds: 1 });
+      expect(trusted).toMatchObject({ status: 200, value: { sent: 4, accepted: { ok: 4, held: 0, hidden: 0 }, refused: {} } });
+      await chatOf(c.h.deps).hold.settled();
+      // The frozen clock keeps every send in one second: the next completed second sees the spike.
+      await c.advance(2_000);
+      await chatOf(c.h.deps).slowMode.tick(c.now());
+      const db = await chatOf(c.h.deps).db();
+      expect(await chatOf(c.h.deps).slowMode.effective(db, 'country:IT')).toBe(20);
+      expect(dataOf('country:IT')).toContainEqual(expect.objectContaining({ type: 'slow-mode', seconds: 20 }));
+    } finally {
+      c.setChatModeration({ holdNewAuthorsRooms: [], spikePerMinute: 300, spikeSlowSeconds: 10 });
+      await c.pool.query(`DELETE FROM chat_messages WHERE subject_id LIKE 'spike-%'`);
+      await c.pool.query(`DELETE FROM profiles WHERE subject_id LIKE 'spike-%'`);
+      await c.pool.query(`DELETE FROM author_ids WHERE subject_id LIKE 'spike-%'`);
+    }
+  });
+
+  it('strict body and limits', async () => {
+    for (const body of [{ room: 'country:IT', perMinute: 6_000, authors: 'new', seconds: 60 }, { room: 'country:IT', perMinute: 10, authors: 'old', seconds: 1 }, { room: 'country:IT', perMinute: 10, authors: 'new', seconds: 1, extra: 1 }]) {
+      expect((await door('spike', body)).status, JSON.stringify(body)).toBe(400);
+    }
+    expect((await door('spike', { room: 'nowhere', perMinute: 10, authors: 'new', seconds: 1 })).status).toBe(400);
+  });
+});
+
 describe('reset (AC-52)', () => {
   it('empties the chat tables and the chat:* keys (Redis and the node memory store)', { timeout: 120_000 }, async () => {
     await door('seed', { room: 'world', messages: [{ text: 'before reset', nick: 'Reset', flagCode: 'UA' }] });
@@ -166,9 +300,17 @@ describe('reset (AC-52)', () => {
     await c.redis.set('chat:int:probe', '1', 60_000);
     await c.h.deps.memory.set('chat:rooms:probe', '[]', 60_000);
     chatOf(c.h.deps).faults.apply({ dbWrite: false, publish: true });
+    // SPEC-16: a report, a queue item, a cached translation and the AI down.
+    const at = c.now();
+    await c.pool.query(`INSERT INTO chat_reports (message_id, reporter, room, created_at) VALUES ('m-reset', 'r-reset', 'world', $1)`, [at]);
+    await c.pool.query(`INSERT INTO chat_queue (message_id, room, kind, state, reporters, first_at, last_at) VALUES ('m-reset', 'world', 'report', 'open', 1, $1, $1)`, [at]);
+    await c.pool.query(`INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ('m-reset', 'en', 'x', $1)`, [at]);
+    expect((await door('ai', { mode: 'down' })).status).toBe(200);
 
     expect((await c.h.call('/api/_test/reset', { body: {} })).status).toBe(200);
-    for (const t of ['chat_messages', 'chat_reactions', 'chat_room_settings']) {
+    expect(moderationOf(c.h.deps).layer.state('moderation').state).not.toBe('fallback');
+    expect((await door('ai', { verdict: 'allow' })).value!.ai).toMatchObject({ moderation: { mode: 'ok' }, translation: { mode: 'ok' } });
+    for (const t of ['chat_messages', 'chat_reactions', 'chat_room_settings', 'chat_reports', 'chat_queue', 'chat_translations']) {
       const n = await c.pool.query<{ n: string }>(`SELECT count(*) AS n FROM ${t}`);
       expect(Number(n.rows[0]!.n), t).toBe(0);
     }

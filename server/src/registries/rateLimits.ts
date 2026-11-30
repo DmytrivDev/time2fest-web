@@ -48,6 +48,12 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'chat-react-ip', limit: 600, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // Chat remove (SPEC-15 AC-40): 30 a minute per subject.
   { key: 'chat-remove', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat reports (SPEC-16 AC-26, AC-28, NFR-5): the outer guard per device, looser than the configurable
+  // `reportLimit` per `reportWindowMinutes` of the service (10 per 10 min), which answers the 11th new report with
+  // `retryAfterMs`; a repeat of the same report is free there but still counted here.
+  { key: 'chat-report', limit: 30, windowMs: 600_000, keys: ['device'], onStoreDown: 'memory' },
+  // The same per client (S15-03 pattern): guests minted per request; keyed row (`ipDay` value, counted by the handler).
+  { key: 'chat-report-ip', limit: 300, windowMs: 600_000, keys: [], onStoreDown: 'memory' },
   // Chat send (SPEC-15 AC-40, [П-4]): the outer guard per subject, counted in this process if Redis is down. Looser
   // than the configurable 2 s interval of the service (AC-8, AC-55), so an idempotent repeat (AC-9) reaches the
   // idempotency step instead of being refused here.
@@ -56,6 +62,12 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // or ~150 people behind one NAT each writing twice a minute. Counted after idempotency (a repeat is free) by the
   // handler; keyed row (`ipDay` value).
   { key: 'chat-send-ip', limit: 300, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
+  // Chat translate (SPEC-16 NFR-5): anti-bot guard per device only; there is no product limit per pass (OQ-2, owner
+  // 29.11) — the shared AI ceiling is the cost guard and cache hits cost nothing. 120 a minute = 2 a second per device.
+  { key: 'chat-translate', limit: 120, windowMs: 60_000, keys: ['device'], onStoreDown: 'memory' },
+  // The same per client (S15-03 pattern): guests minted per request; keyed row (`ipDay` value, counted by the handler).
+  // 60 a minute per client (owner 30.11, S16-02): caps uncached spend from one address below the per-device rate.
+  { key: 'chat-translate-ip', limit: 60, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },

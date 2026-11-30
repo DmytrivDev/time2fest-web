@@ -21,6 +21,7 @@ import { randomUUID } from 'node:crypto';
 import { fail, LIVE_VIEWERS_CLASS, ok, type ApiResult, type RealtimeTokenValue, type SiteSwitches, type ViewerSummary } from '@time2fest/contracts';
 import type { LiveConfig } from '../domain/live/config';
 import { MS_PER_SECOND } from '../domain/realtime/token';
+import { SUBJECT_ID } from '../domain/realtime/channels';
 import { aggregateViewers, viewerCatalogOrder, viewerCountry, type PresenceEntry, type ViewerCatalogCountry } from '../domain/live/viewers';
 import type { Clock } from '../ports';
 import type { ChannelPublisher, SubscriptionSigner } from '../realtime/ports';
@@ -155,13 +156,20 @@ export interface ViewerTokenDeps {
 }
 
 /** The subscription token of `live:viewers` for a request whose edge country is `country` (AC-59, AC-61). */
-export async function issueViewerToken(deps: ViewerTokenDeps, country: string): Promise<ApiResult<RealtimeTokenValue>> {
+export async function issueViewerToken(deps: ViewerTokenDeps, country: string, subject?: string): Promise<ApiResult<RealtimeTokenValue>> {
   if (deps.signer === undefined) return fail('unavailable', { reason: 'realtime-not-configured' });
   const iat = Math.floor(deps.clock.now() / MS_PER_SECOND);
   const exp = iat + VIEWER_TOKEN_TTL_SECONDS;
   const c = viewerCountry(country);
   const n = (deps.nonce ?? randomUUID)();
-  const token = await deps.signer.signSubscription({ channel: deps.channel, info: c === null ? { p: 1, n } : { p: 1, n, c }, iat, exp });
+  const token = await deps.signer.signSubscription({
+    channel: deps.channel,
+    info: c === null ? { p: 1, n } : { p: 1, n, c },
+    iat,
+    exp,
+    // The connection's user (same cookies as `GET /api/realtime/token`); a malformed id is never signed.
+    ...(subject !== undefined && SUBJECT_ID.test(subject) ? { sub: subject } : {}),
+  });
   return ok({ token, expiresAt: new Date(exp * MS_PER_SECOND).toISOString() });
 }
 

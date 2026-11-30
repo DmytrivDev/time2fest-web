@@ -56,7 +56,7 @@ describe('admin moderation slice (AC-41 … AC-43)', { timeout: 120_000 }, () =>
     expect(el.props.month.usd).toBeCloseTo(12.5, 4);
     expect(el.props.month.ceilingUsd).toBeGreaterThan(0);
     expect(el.props.tasks.map((t) => t.task)).toEqual(['moderation', 'translation']);
-    expect(Object.keys(el.props.settings).sort()).toEqual(['block', 'monthCeilingUsd', 'nightCeilingUsd', 'review']);
+    expect(Object.keys(el.props.settings).sort()).toEqual(['block', 'monthCeilingUsd', 'nightCeilingUsd', 'review', 'unattendedBlock', 'unattendedReview']);
     // Security S1-b: one row per provider per task (each task has its own health window).
     expect(el.props.providers.map((p) => `${p.provider}:${p.task}`).sort()).toEqual([
       'anthropic:moderation',

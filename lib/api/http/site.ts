@@ -2,16 +2,18 @@
  * Адаптер `http` домену `site` (SPEC-08, AC-45 … AC-51, AC-58).
  * - `state()` — `GET /api/site/state` (публічна, кеш краю 10 с); тіло перевіряє `parseSiteState`, старіший знімок не
  *   перемагає новіший (`applySiteEvent`, AC-46/47).
- * - `subscribe()` — канал `site:state` (лише події `snapshot`, що проходять схему; `clock` і решту ігнорує, AC-45) і
+ * - `subscribe()` — канал стану сайту з імені, яке дав сервер (`channels.siteState`, SPEC-16 AC-2; до того — лише
+ *   перечитування; знімок без `channels` — жодної підписки, EC-18) (лише події `snapshot`, що проходять схему; `clock` і решту ігнорує, AC-45) і
  *   перечитування: кожні 15 с, поки realtime не `connected` чи його немає (AC-48), інакше кожні 30 с (AC-49);
  *   `onResync` — одразу (AC-50). Невдале перечитування лишає останній знімок (AC-51).
  * - Передстартова збірка (`NEXT_PUBLIC_PRELAUNCH=1`) — знімок збірки без мережі й таймерів. Знімок дає впорснутий
  *   `buildSnapshot` (`http/index.ts`): адаптер не читає `lib/data` сам.
  * Транспорт realtime вантажиться динамічно й лише коли `NEXT_PUBLIC_REALTIME_URL` задано під час збирання (AC-58).
  */
-import { parseSiteState, SITE_CHANNEL_CLASS, type RealtimeEnvelope } from '@time2fest/contracts';
+import { parseSiteState, type RealtimeEnvelope } from '@time2fest/contracts';
 import { applySiteEvent, type SiteEvent, type SiteService, type SiteState } from '../contracts/site';
 import { fail, ok, type ApiResult } from '../result';
+import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ConnectionState, RealtimeTransport } from './realtime/types';
 
 export const SITE_STATE_URL = '/api/site/state';
@@ -42,6 +44,8 @@ export interface HttpSiteOptions {
   prelaunch?: boolean;
   /** Постачальник знімка збірки (FR-EDGE-06 крок 5); обов'язковий для передстартової збірки. */
   buildSnapshot?: () => SiteState;
+  /** Імена каналів від сервера (SPEC-16 AC-1); типово — спільні для сторінки. */
+  channels?: ChannelNames;
 }
 
 /** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (AC-58). */
@@ -76,6 +80,7 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
   const fetchState: SiteFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const loadTransport = options.loadTransport === undefined ? defaultLoadTransport() : options.loadTransport;
   const timers = options.timers ?? defaultTimers;
+  const names = options.channels ?? sharedChannelNames();
 
   let last: SiteState | undefined;
   const listeners = new Set<(event: SiteEvent) => void>();
@@ -84,6 +89,7 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
 
   /** Застосувати знімок за правилом `applySiteEvent`; слухачам — лише коли щось змінилося. */
   function apply(state: SiteState): SiteState {
+    names.offer(state.channels);
     const next = applySiteEvent(last, { type: 'snapshot', state });
     if (next === last || sameSnapshot(last, next)) return last ?? next;
     last = next;
@@ -127,7 +133,7 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
 
     function poll(): void {
       if (stopped) return;
-      timerSet = false;
+      // `schedule` знімає ще не спрацьований таймер (виклик не з таймера: `onResync`, перехід у `connected`).
       schedule();
       void read().then((r) => {
         if (!stopped && r.ok) apply(r.value);
@@ -141,20 +147,30 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
         .then((t) => {
           if (stopped) return;
           transport = t;
+          // Лише ім'я від сервера (AC-2); поки його нема — перечитування.
           offs.push(
-            t.subscribe(SITE_CHANNEL_CLASS, {
-              onEvent: (envelope: RealtimeEnvelope) => {
-                if (envelope.type !== 'snapshot') return;
-                const state = parseSiteState(envelope.data);
-                if (state) apply(state);
-              },
-              onResync: poll,
+            names.whenKnown((channels) => {
+              if (stopped) return;
+              offs.push(
+                t.subscribe(channels.siteState, {
+                  onEvent: (envelope: RealtimeEnvelope) => {
+                    if (envelope.type !== 'snapshot') return;
+                    const state = parseSiteState(envelope.data);
+                    if (state) apply(state);
+                  },
+                  onResync: poll,
+                }),
+              );
             }),
           );
           // Перехід у `connected` і з нього міняє крок перечитування; поки не `connected` — 15 с від цієї миті.
+          // Щойно `connected` — одне перечитування: перша підписка не знає позиції в історії каналу, тож знімок,
+          // опублікований між читанням стану й підпискою, інакше чекав би до 30 с (SPEC-16 P16b, AC-45 e2e).
           offs.push(
             t.onStateChange((s: ConnectionState) => {
-              if (!stopped && s !== 'connected') schedule();
+              if (stopped) return;
+              if (s === 'connected') poll();
+              else schedule();
             }),
           );
           schedule();
@@ -173,6 +189,13 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
       },
     };
   }
+
+  // Підписки інших адаптерів чекають на імена: знімок прочитаємо на їхнє прохання (SPEC-16 AC-2).
+  names.setRequester(() => {
+    void read().then((r) => {
+      if (r.ok) apply(r.value);
+    });
+  });
 
   return {
     async state() {

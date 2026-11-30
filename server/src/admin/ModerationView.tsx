@@ -30,6 +30,8 @@ export interface ProviderView {
 export interface ModerationFormValues {
   review: number;
   block: number;
+  unattendedReview: number;
+  unattendedBlock: number;
   nightCeilingUsd: number;
   monthCeilingUsd: number;
 }
@@ -50,6 +52,8 @@ const PROVIDER_STATUS: Record<string, string> = { available: 'доступний
 const FIELDS: Record<string, string> = {
   review: 'поріг перевірки',
   block: 'поріг блокування',
+  unattendedReview: 'поріг перевірки без нагляду',
+  unattendedBlock: 'поріг блокування без нагляду',
   nightCeilingUsd: 'стеля за ніч',
   monthCeilingUsd: 'стеля за місяць',
 };
@@ -61,6 +65,8 @@ export function ModerationView({ night, month, tasks, providers, settings }: Mod
   const [form, setForm] = useState<Record<keyof ModerationFormValues, string>>({
     review: String(settings.review),
     block: String(settings.block),
+    unattendedReview: String(settings.unattendedReview),
+    unattendedBlock: String(settings.unattendedBlock),
     nightCeilingUsd: String(settings.nightCeilingUsd),
     monthCeilingUsd: String(settings.monthCeilingUsd),
   });
@@ -70,6 +76,8 @@ export function ModerationView({ night, month, tasks, providers, settings }: Mod
     const body = {
       review: Number(form.review),
       block: Number(form.block),
+      unattendedReview: Number(form.unattendedReview),
+      unattendedBlock: Number(form.unattendedBlock),
       nightCeilingUsd: Number(form.nightCeilingUsd),
       monthCeilingUsd: Number(form.monthCeilingUsd),
     };

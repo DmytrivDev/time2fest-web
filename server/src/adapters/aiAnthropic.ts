@@ -13,6 +13,7 @@ import {
   prompt,
   translationInstruction,
 } from './aiHttp';
+import { translationScale } from '../domain/moderation/output';
 
 export interface AnthropicConfig {
   url: string;
@@ -24,6 +25,11 @@ export interface AnthropicConfig {
 
 export const ANTHROPIC_MODERATION_MAX_TOKENS = 32;
 export const ANTHROPIC_TRANSLATION_MAX_TOKENS = 400;
+
+/** Translation `max_tokens` for a per-call input cap: 400 by default, scaled by `maxInputChars / 200` (SPEC-16 [А16]). */
+export function anthropicTranslationMaxTokens(maxInputChars?: number): number {
+  return Math.ceil(ANTHROPIC_TRANSLATION_MAX_TOKENS * translationScale(maxInputChars));
+}
 
 /**
  * The text and usage of a Messages answer; `'refused'` when the model declined the content
@@ -89,9 +95,9 @@ export function createAnthropicProvider(config: AnthropicConfig): AiProvider {
     id: 'anthropic',
     configured: config.apiKey !== undefined,
     moderate,
-    async translate({ text, to, from }, signal) {
+    async translate({ text, to, from }, signal, options) {
       const langLine = `Translate ${from === undefined ? '' : `from ${from} `}to ${to}.`;
-      const answer = await call(prompt(translationInstruction, text, langLine), ANTHROPIC_TRANSLATION_MAX_TOKENS, signal);
+      const answer = await call(prompt(translationInstruction, text, langLine), anthropicTranslationMaxTokens(options?.maxInputChars), signal);
       return answer.ok ? { ...answer, value: { text: answer.value.raw } } : answer;
     },
     probe: (signal) => moderate('ping', undefined, signal),

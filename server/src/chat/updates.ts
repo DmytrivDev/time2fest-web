@@ -16,7 +16,8 @@ import type { Clock, FastStore } from '../ports';
 import type { RightsQuery } from '../rights/ports';
 import type { ChatPublisher } from './publisher';
 import type { ReactionStore } from './ports';
-import { broadcastReactions, type ChatMessageStore } from './store';
+import type { ChatMessageStore } from './store';
+import { broadcastReactions } from './wire';
 
 /** The update ticker's period (a batch window is 300 ms, flushes ≥250 ms apart). */
 export const UPDATE_TICK_MS = 250;

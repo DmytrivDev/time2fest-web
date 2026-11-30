@@ -1,5 +1,6 @@
 {
   "chat": {
+    "held": "En cours de vérification",
     "announcementCaption": "Time2Fest · annonce",
     "timePending": "{country} · heure à confirmer",
     "deletedAuthor": "supprimé"

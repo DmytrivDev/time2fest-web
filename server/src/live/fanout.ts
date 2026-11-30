@@ -34,6 +34,7 @@ import type { ChannelPublisher } from '../realtime/ports';
 import { LIVE_CHANGED_TOPIC, type LiveChangedPayload } from './poller';
 import type { LiveFanOutClaim, LiveStore } from './ports';
 import { readChains, type ChainsReadDeps } from './snapshot';
+import { processSingleton } from '../platform/singleton';
 
 export { LIVE_CACHE_TAG };
 export const LIVE_FANOUT = 'live-fanout';
@@ -226,7 +227,7 @@ function changeOf(payload: unknown): LiveChangedPayload | undefined {
   return { version: p.version, eventIds, ...(hidden.length ? { hidden: hidden.map((h) => ({ eventId: h.eventId, sourceId: h.sourceId })) } : {}) };
 }
 
-const inFlight = new Set<Promise<unknown>>();
+const inFlight = processSingleton('live.fanout.inFlight', () => new Set<Promise<unknown>>());
 
 /** Resolves when every fan-out started in this process has finished (tests and a clean shutdown). */
 export async function settleLiveFanOuts(): Promise<void> {

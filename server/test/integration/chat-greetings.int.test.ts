@@ -144,8 +144,7 @@ describe('greetings counter', { timeout: 180_000 }, () => {
   });
 
   it('flag off: greetings are published, no counter rows', async () => {
-    const off = await buildChatHarness();
-    (off.h.deps.env.vars as Record<string, unknown>).T2F_CHAT_CONFIG = JSON.stringify({ greetingsCounter: { enabled: false } });
+    const off = await buildChatHarness({ vars: { T2F_CHAT_CONFIG: JSON.stringify({ greetingsCounter: { enabled: false } }) } });
     addMidnight(off);
     const madeOff: string[] = [];
     try {

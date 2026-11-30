@@ -271,6 +271,10 @@ export function Message({
     );
   }
 
+  // Утримане модерацією (П-ДЗ №8): лише автор; інші люди повідомлення не бачать.
+  const held = message.moderation === 'held';
+  if (held && !message.author?.isMine) return null;
+
   if (message.kind === 'system' && message.system?.kind === 'toast-midnight') {
     return <ToastGreeting message={message} payload={message.system} lookup={lookup} className={className} />;
   }
@@ -423,6 +427,7 @@ export function Message({
     <li
       data-kind="regular"
       data-own={a?.isMine ? 'true' : undefined}
+      data-held={held ? 'true' : undefined}
       data-toast={message.toast ? 'true' : undefined}
       data-toast-tier={message.toast ? message.toast.amount : undefined}
       data-msg-id={message.id}
@@ -470,7 +475,7 @@ export function Message({
           >
             {/* Ціль 44 px невидима; наведення — підсвітка всього рядка повідомлення, фокус — рамка лише навколо
                 прапора й імені (раніше підсвітка 44-піксельної цілі заходила на попереднє повідомлення). */}
-            <span className="t2f-nick-label inline-flex items-center gap-1.5 rounded-sm">
+            <span className={cn('t2f-nick-label inline-flex items-center gap-1.5 rounded-sm', held && 'opacity-55')}>
               <Flag code={a.flagCode} size="xs" decorative />
               <span className="t2f-nick-name">{a.nick}</span>
             </span>
@@ -483,12 +488,19 @@ export function Message({
           </span>
         ) : null}
         {a?.isMine ? <Badge variant="you" /> : null}
-        <time
-          dateTime={new Date(message.createdAt).toISOString()}
-          className="ms-auto text-text-muted"
-        >
-          {time}
-        </time>
+        {held ? (
+          <span data-held-label="" className="ms-auto inline-flex items-center gap-1 text-caption text-text-secondary">
+            <Icon name="clock" size={12} strokeWidth={2} />
+            {t('held')}
+          </span>
+        ) : (
+          <time
+            dateTime={new Date(message.createdAt).toISOString()}
+            className="ms-auto text-text-muted"
+          >
+            {time}
+          </time>
+        )}
         {del ? (
           <button
             type="button"
@@ -530,12 +542,19 @@ export function Message({
           <span className="t2f-quote-text">{quoteDeleted ? t('deletedQuote') : message.replyTo.excerpt}</span>
         </p>
       ) : null}
-      <MessageText message={message} />
+      {held ? (
+        <div data-held-text="" className="opacity-55">
+          <MessageText message={message} />
+        </div>
+      ) : (
+        <MessageText message={message} />
+      )}
       {message.toast ? <TierMeta tier={message.toast.amount} /> : null}
       <ReactionsRow
         message={message}
         tabStop={tabStop}
-        onReact={onOpenMenu ? onReact : undefined}
+        onReact={onOpenMenu && !held ? onReact : undefined}
+        disabled={held}
         className="pt-1"
       />
     </li>

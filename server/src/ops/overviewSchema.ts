@@ -92,6 +92,11 @@ export const ModerationBlockSchema = z.object({
   providers: z.array(z.object({ provider: z.string(), task: z.string(), status: z.string() })),
   night: spendBucket,
   month: spendBucket,
+  /** SPEC-16 AC-54: metrics `chat.moderationQueue` and `chat.held`; `null` when the chat store could not be read. */
+  chat: z
+    .object({ moderationQueue: z.number(), held: z.number(), oldestHeldAgeMs: z.number().nullable() })
+    .nullable()
+    .optional(),
 });
 
 const runShape = z.object({ at: iso, result: z.enum(['ok', 'failed']) });

@@ -7,7 +7,7 @@
  * anything read after the record is at least as new as the record's version: a snapshot never carries a
  * version with content older than that version (AC-37).
  */
-import type { SiteEventPatch, SiteState } from '@time2fest/contracts';
+import type { SiteChannels, SiteEventPatch, SiteState } from '@time2fest/contracts';
 import { buildSnapshot } from '../domain/site/snapshot';
 import type { SiteStore } from './ports';
 
@@ -22,6 +22,8 @@ export interface SnapshotReadDeps {
   patches: () => Promise<Readonly<Record<string, SiteEventPatch>>>;
   /** The current season's meta, or `null` when the catalog has no season yet. */
   catalogMeta: () => Promise<CatalogMeta | null>;
+  /** The channel names the snapshot carries (SPEC-16 AC-1, `siteChannelsOf`); constant per process. */
+  channels: () => SiteChannels;
 }
 
 export type SnapshotRead = { ok: true; state: SiteState } | { ok: false; reason: 'catalog-unavailable' };
@@ -33,5 +35,5 @@ export async function readSnapshot(deps: SnapshotReadDeps): Promise<SnapshotRead
   const patches = await deps.patches();
   const catalogMeta = await deps.catalogMeta();
   if (!catalogMeta) return { ok: false, reason: 'catalog-unavailable' };
-  return { ok: true, state: buildSnapshot({ record, patches, catalogMeta }) };
+  return { ok: true, state: buildSnapshot({ record, patches, catalogMeta, channels: deps.channels() }) };
 }

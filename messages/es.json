@@ -1,5 +1,6 @@
 {
   "chat": {
+    "held": "En revisión",
     "announcementCaption": "Time2Fest · anuncio",
     "timePending": "{country} · hora por confirmar",
     "deletedAuthor": "eliminado"

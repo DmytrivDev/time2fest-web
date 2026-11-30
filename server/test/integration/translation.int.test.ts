@@ -85,4 +85,22 @@ describe('SPEC-09 translation service', () => {
     expect(await m.translate.translate({ text: 'x'.repeat(201), to: 'uk' })).toEqual({ ok: false, reason: 'invalid-input' });
     expect(await requests()).toHaveLength(0);
   });
+
+  // SPEC-16 [А16]: the chat passes `maxInputChars: 500`; the output cap and `max_tokens` scale with it (×2.5), the
+  // SPEC-09 defaults stay for callers without the option.
+  it('[А16] a 500-character Cyrillic source with maxInputChars 500 → a 700-character translation passes; defaults unchanged', async () => {
+    const source = 'Щасливого Нового року всім друзям! '.repeat(15).slice(0, 500);
+    const long = 'Счастливого Нового года всем друзьям! '.repeat(19).slice(0, 700);
+    expect([...source]).toHaveLength(500);
+    expect([...long]).toHaveLength(700);
+    await control('anthropic', { translation: long });
+    expect(await m.translate.translate({ text: source, to: 'ru', from: 'uk' }, { maxInputChars: 500 })).toEqual({ ok: true, text: long, source: 'primary' });
+    // The same answer for a default caller (200-character input) is over its 600-character cap → unavailable.
+    expect(await m.translate.translate({ text: source.slice(0, 200), to: 'ru', from: 'uk' })).toEqual({ ok: false, reason: 'unavailable' });
+    const sent = (await requests()) as unknown as { body: { max_tokens: number } }[];
+    expect(sent.map((r) => r.body.max_tokens)).toEqual([1000, 400]);
+    // Over 1500 characters is too long even for the chat cap.
+    await control('anthropic', { translation: 'Ж'.repeat(1501) });
+    expect(await m.translate.translate({ text: source, to: 'ru', from: 'uk' }, { maxInputChars: 500 })).toEqual({ ok: false, reason: 'unavailable' });
+  });
 });

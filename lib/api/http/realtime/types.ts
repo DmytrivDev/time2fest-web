@@ -7,6 +7,11 @@ export interface RealtimeListener {
   onEvent(event: RealtimeEnvelope): void;
   /** History could not be recovered after a reconnect: re-read the domain snapshot (AC-42). */
   onResync?(): void;
+  /**
+   * The subscription is active (first subscribe and every resubscribe). A first subscribe has no history position, so
+   * a listener that must not miss what was published just before it (SPEC-16 personal channel) re-reads here.
+   */
+  onSubscribed?(): void;
   /** Centrifugo refused the subscription (code 103); it is not retried (AC-51). */
   onForbidden?(): void;
 }

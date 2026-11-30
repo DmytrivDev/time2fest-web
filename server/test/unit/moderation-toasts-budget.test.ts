@@ -4,10 +4,13 @@
  * toast check is cut off, the shared ceiling stays open.
  */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS } from '../../src/domain/moderation/settings';
+import { DEFAULT_SETTINGS as DEFAULTS } from '../../src/domain/moderation/settings';
 import { aiPricesFrom, type SpendLevel } from '../../src/domain/moderation/spend';
 import { createSpendCounter, type SpendStore } from '../../src/moderation/spend';
 import type { AlarmInput } from '../../src/ports';
+
+/** These sums are written for a $50 / $100 ceiling (the toast share is a fraction of it); the defaults moved to $100 / $200 (SPEC-16 AC-58). */
+const DEFAULT_SETTINGS = { ...DEFAULTS, nightCeilingUsd: 50, monthCeilingUsd: 100 };
 
 const PRICES = aiPricesFrom({
   anthropic: { input: '0.10', output: '0.50', cacheRead: '0.01', cacheWrite: '0.125' },
@@ -104,6 +107,7 @@ describe('S4: toasts.check sub-budget', () => {
       log: { info: () => {}, warn: () => {}, error: () => {} },
       toastsShare: 0.05,
     });
+    await counter.tick(); // read the $100 test settings first (the counter starts from the $200 module defaults)
     counter.record('anthropic', usd(5), REQ, 'toasts');
     expect(counter.toastsReached()).toBe(true);
   });

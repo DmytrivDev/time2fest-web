@@ -35,8 +35,8 @@ export type ChatEvent =
   | { type: 'messages'; messages: readonly ChatMessage[] }
   /** Уся стрічка кімнати (після відновлення з’єднання без історії; `sim` шле лише її). */
   | { type: 'snapshot'; messages: readonly ChatMessage[] }
-  /** Реакції чи модерація змінились. */
-  | { type: 'update'; id: string; patch: Pick<Partial<ChatMessage>, 'reactions' | 'moderation'> }
+  /** Реакції чи модерація змінились; `createdAt` — час випуску утриманого (SPEC-16, AC-14); `room` — у події особистого каналу. */
+  | { type: 'update'; room?: RoomId; id: string; patch: Pick<Partial<ChatMessage>, 'reactions' | 'moderation' | 'createdAt'> }
   /** Автор видалив своє повідомлення. */
   | { type: 'deleted'; id: string }
   /** Повільний режим кімнати (0 — вимкнено). */
@@ -76,8 +76,8 @@ export interface ChatService {
   remove(room: RoomId, messageId: string): Promise<ApiResult<void>>;
   /** Скарга на повідомлення чи автора. `POST /api/chat/reports` `{ room, id }`. */
   report(room: RoomId, messageId: string): Promise<ApiResult<void>>;
-  /** Переклад повідомлення (пас). `POST /api/chat/translate` — кеш на сервері за `messageId + to`. */
-  translate(messageId: string, text: string, from: string, to: string): Promise<ApiResult<string>>;
+  /** Переклад повідомлення (пас). `POST /api/chat/translate {messageId, to}` — текст бере сервер за `messageId`; кеш на сервері. */
+  translate(messageId: string, to: string): Promise<ApiResult<string>>;
   /** Перевірити нік до збереження (унікальність). `POST /api/chat/nick-check`. */
   checkNick(nick: string): Promise<ApiResult<void>>;
   /** Ніки, відомі як зайняті, для підказки під полем без запиту (у `http` — порожньо; остаточно — `checkNick`). */
@@ -102,12 +102,26 @@ export function applyChatEvent(list: readonly ChatMessage[], event: ChatEvent): 
     case 'snapshot':
       return event.messages;
     case 'messages': {
-      const seen = new Set(list.map((m) => m.id));
-      const fresh = event.messages.filter((m) => !seen.has(m.id));
-      return fresh.length ? [...list, ...fresh].sort(compareMessages).slice(-ROOM_HISTORY) : list;
+      // Нове повідомлення з наявним id замінює рядок (випуск утриманого); решта — додаються.
+      const incoming = new Map(event.messages.map((m) => [m.id, m]));
+      const known = new Set(list.map((m) => m.id));
+      const replaced = list.map((m) => incoming.get(m.id) ?? m);
+      const fresh = event.messages.filter((m) => !known.has(m.id));
+      const changed = event.messages.some((m) => known.has(m.id));
+      return fresh.length || changed ? [...replaced, ...fresh].sort(compareMessages).slice(-ROOM_HISTORY) : list;
     }
-    case 'update':
-      return list.some((m) => m.id === event.id) ? list.map((m) => (m.id === event.id ? { ...m, ...event.patch } : m)) : list;
+    case 'update': {
+      const cur = list.find((m) => m.id === event.id);
+      if (!cur) return list;
+      const next = { ...cur, ...event.patch };
+      // Приховане: утримане (його бачить лише автор) і чуже зникають зі стрічки, як видалене.
+      if (event.patch.moderation === 'hidden' && (cur.moderation === 'held' || !cur.author?.isMine)) {
+        return list.filter((m) => m.id !== event.id);
+      }
+      const rows = list.map((m) => (m.id === event.id ? next : m));
+      // Випуск: `createdAt` у патчі — рядок стає на місце за часом випуску.
+      return event.patch.createdAt !== undefined ? rows.sort(compareMessages) : rows;
+    }
     case 'deleted':
       return list.some((m) => m.id === event.id) ? list.map((m) => (m.id === event.id ? deletedCopy(m) : m)) : list;
     default:

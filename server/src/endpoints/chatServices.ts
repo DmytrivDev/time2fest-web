@@ -14,7 +14,7 @@ import { authorIdsOf, catalogStoreOf, chatOf, rightsOf, siteOf, type ChatService
 import type { ApiFailure, Ctx, Deps } from './types';
 
 /** The per-client (`ipDay`) outer rows of the chat routes (S15-01, S15-03): keyed rows, counted by the handler. */
-export type ChatIpRow = 'chat-history-ip' | 'chat-react-ip' | 'chat-send-ip';
+export type ChatIpRow = 'chat-history-ip' | 'chat-react-ip' | 'chat-report-ip' | 'chat-send-ip' | 'chat-translate-ip';
 
 /**
  * Counts one request of the client (`ipDay`) against `rowKey`; `rate_limited` beyond it, otherwise undefined. Runs in
@@ -47,7 +47,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       settings: chat.settings,
       publisher: chat.publisher,
       updates: chat.updates,
-      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
+      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config, slowMode: chat.slowMode }),
       clock: { now: () => deps.clock.now() },
       async catalogIsos() {
         const now = deps.clock.now();
@@ -66,6 +66,8 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
         return row === undefined || target === null ? undefined : channelName(row, target.key, deps.realtime?.prefix ?? '');
       },
       log: deps.log,
+      queue: chat.queue,
+      slowMode: chat.slowMode,
     });
     actionsCache.set(chat, built);
   }

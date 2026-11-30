@@ -6,9 +6,10 @@
  */
 import { randomInt } from 'node:crypto';
 import { chatSendBody, type ChatSendBody } from '@time2fest/contracts/schemas';
+import { createNewAuthorCheck } from '../chat/hold';
 import { createChatLimits } from '../chat/limits';
 import { createChatSendService, type ChatSendService } from '../chat/service';
-import { authorIdsOf, catalogStoreOf, chatOf, eventsOf, moderationOf, rightsOf, siteOf, type ChatServices } from './deps';
+import { authorIdsOf, catalogStoreOf, chatOf, eventsOf, rightsOf, siteOf, type ChatServices } from './deps';
 import { chatIpLimit } from './chatServices';
 import { failure } from './pipeline';
 import type { Deps, RouteRow } from './types';
@@ -28,7 +29,7 @@ export function chatSendOf(deps: Deps): ChatSendService {
       db: chat.db,
       messages: chat.messages,
       publisher: chat.publisher,
-      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
+      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config, slowMode: chat.slowMode }),
       observers: chat.observers,
       observerCtx: chat.observerCtx,
       clock: { now: () => deps.clock.now() },
@@ -44,12 +45,20 @@ export function chatSendOf(deps: Deps): ChatSendService {
       isBlocked: (subject, ctx) => rightsOf(deps).bans.isBlocked(subject, ctx),
       hasPass: (subject, device) => rightsOf(deps).passes.hasPass(subject, device),
       profile: (subject, edgeCountry) => rightsOf(deps).profiles.get(subject, edgeCountry),
-      verdict: async (text) => (await moderationOf(deps).verdict.verdict({ kind: 'message', text })).outcome,
+      // [П-4], AC-43: the shared chat verdict (unattended thresholds while that mode is on).
+      verdict: (text) => chat.verdict(text),
       authorIdOf: (subject, now) => authorIdsOf(deps).authorIdOf(subject, now),
       events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
       log: deps.log,
       random: () => randomInt(0, 0x1_0000_0000) / 0x1_0000_0000,
       alarm: { raise: (a) => deps.alarm.raise(a) },
+      hold: {
+        pipeline: chat.hold,
+        isNewAuthor: createNewAuthorCheck({ db: chat.db, holds: chat.holds, fast: () => deps.redis }),
+        // Read through the chat object on every send, so a test may swap the source.
+        settings: () => chat.moderationSettings.read(),
+        mode: chat.mode,
+      },
     });
     sendCache.set(chat, built);
   }

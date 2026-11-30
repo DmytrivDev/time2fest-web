@@ -26,7 +26,7 @@
  * reaches the host through `host.docker.internal`; the door answers a loopback `Host` only, so the
  * script sends `Host: 127.0.0.1:<port>`. No secret is involved.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -41,6 +41,8 @@ export const SCENARIOS = ['steady', 'publish', 'storm', 'moderation', 'presence'
 export const SERVER_SCENARIOS = ['moderation', 'presence', 'chat'];
 /** The parts of the `chat` scenario (SPEC-15 NFR-1 send, NFR-2/3 traffic, NFR-4 history). */
 export const CHAT_PARTS = ['send', 'traffic', 'history'];
+/** SPEC-16 parts: only by name (`--part burst`), not in `all`. `trusted` runs through the spike door (NFR-3). */
+export const CHAT_MODERATION_PARTS = ['burst', 'newauthors', 'trusted', 'translate'];
 /** The parts of the `presence` scenario (SPEC-14 NFR-1 beats, NFR-2 claims). */
 export const PRESENCE_PARTS = ['beats', 'claims'];
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,8 +51,10 @@ export const loadDirFor = (scenario) =>
   path.join(serverDir, 'load', scenario === 'presence' ? 'presence' : scenario === 'chat' ? 'chat' : SERVER_SCENARIOS.includes(scenario) ? 'moderation' : 'realtime');
 /** The script file of a scenario inside its load directory (`presence` runs `beats`, then `claims`). @param {string} scenario */
 export const scriptFor = (scenario) => (scenario === 'moderation' ? 'verdict' : scenario === 'presence' ? 'beats' : scenario === 'chat' ? 'send' : scenario);
+/** The script of a `chat` part (`newauthors` is the `burst` script with another profile; `trusted` has none). @param {string} part */
+export const chatScriptFor = (part) => (part === 'newauthors' ? 'burst' : part);
 
-/** @typedef {{ scenario: string, vus: number, ramp: string, duration: string, token: string, channels: string[], rate: string, origin: string, wsUrl: string | undefined, apiUrl: string | undefined, network: string | undefined, prefix: string | undefined, stormAt: string | undefined, stormWindow: string | undefined, claimRate: string, event: string, subjects: number, parts: string[], smoke: boolean, room: string, subscribers: number, msgRate: string, reactionsPerMin: number, historyRate: string }} Args */
+/** @typedef {{ scenario: string, vus: number, ramp: string, duration: string, token: string, channels: string[], rate: string, origin: string, wsUrl: string | undefined, apiUrl: string | undefined, network: string | undefined, prefix: string | undefined, stormAt: string | undefined, stormWindow: string | undefined, claimRate: string, event: string, subjects: number, parts: string[], smoke: boolean, room: string, subscribers: number, msgRate: string, reactionsPerMin: number, historyRate: string, translateRate: string }} Args */
 
 /**
  * @param {string[]} argv `--smoke` is a flag without a value
@@ -88,10 +92,12 @@ export function parseArgs(argv) {
   if (!Number.isInteger(subjects) || subjects < 1 || subjects > 5000) throw new Error('--subjects must be 1..5000');
   const allParts = chat ? CHAT_PARTS : PRESENCE_PARTS;
   const parts = (raw.part ?? (chat ? 'all' : 'both')) === (chat ? 'all' : 'both') ? allParts : [raw.part ?? ''];
-  if (!parts.every((p) => allParts.includes(p))) throw new Error(chat ? '--part must be send|traffic|history|all' : '--part must be beats|claims|both');
+  const known = chat ? [...CHAT_PARTS, ...CHAT_MODERATION_PARTS] : PRESENCE_PARTS;
+  if (!parts.every((p) => known.includes(p))) throw new Error(chat ? '--part must be send|traffic|history|burst|newauthors|trusted|translate|all' : '--part must be beats|claims|both');
   const msgRate = raw['msg-rate'] ?? '1000/min';
   const historyRate = raw['history-rate'] ?? '50/s';
-  for (const r of [msgRate, historyRate]) if (!/^\d+\/(s|sec|min|m|h)$/.test(r)) throw new Error('--msg-rate and --history-rate must be N/s, N/min or N/h');
+  const translateRate = raw['translate-rate'] ?? '10/s';
+  for (const r of [msgRate, historyRate, translateRate]) if (!/^\d+\/(s|sec|min|m|h)$/.test(r)) throw new Error('--msg-rate, --history-rate and --translate-rate must be N/s, N/min or N/h');
   const subscribers = Number(raw.subscribers ?? (smoke ? '50' : '1000'));
   if (!Number.isInteger(subscribers) || subscribers < 1 || subscribers > 5000) throw new Error('--subscribers must be 1..5000');
   const reactionsPerMin = Number(raw['reactions-per-min'] ?? '10000');
@@ -124,6 +130,7 @@ export function parseArgs(argv) {
     msgRate,
     reactionsPerMin,
     historyRate,
+    translateRate,
   };
 }
 
@@ -310,11 +317,19 @@ async function presencePost(port, p, body, cookie, method = 'POST') {
  * @param {{ redisDb: number }} wt
  */
 function clearGuestLimits(wt) {
+  clearRateKeys(wt, '*rl:auth-guest-create*');
+}
+
+/**
+ * Drops this worktree's Redis counters matching `pattern` (local stack only, test class).
+ * @param {{ redisDb: number }} wt @param {string} pattern
+ */
+function clearRateKeys(wt, pattern) {
   const id = spawnSync('docker', ['ps', '-q', '--filter', 'label=com.docker.compose.project=t2f', '--filter', 'label=com.docker.compose.service=redis'], {
     encoding: 'utf8',
   }).stdout.trim();
   if (!id) throw new Error('shared Redis container not found');
-  const keys = spawnSync('docker', ['exec', id, 'redis-cli', '-n', String(wt.redisDb), '--scan', '--pattern', '*rl:auth-guest-create*'], { encoding: 'utf8' })
+  const keys = spawnSync('docker', ['exec', id, 'redis-cli', '-n', String(wt.redisDb), '--scan', '--pattern', pattern], { encoding: 'utf8' })
     .stdout.split('\n')
     .map((k) => k.trim())
     .filter(Boolean);
@@ -382,7 +397,7 @@ async function runPresence(a, wt) {
 /**
  * The environment of one `chat` part (SPEC-15 W52): the server origin as the container sees it, the loopback `Host`,
  * the room and the part's rates. `channel` (traffic only) is the room's Centrifugo channel from the history answer.
- * @param {Args} a @param {number} serverPort @param {'send' | 'traffic' | 'history'} part @param {string} [channel]
+ * @param {Args} a @param {number} serverPort @param {string} part @param {string} [channel]
  * @returns {Record<string, string>}
  */
 export function chatEnv(a, serverPort, part, channel = '') {
@@ -392,6 +407,10 @@ export function chatEnv(a, serverPort, part, channel = '') {
   const env = { API_URL: apiUrl, HOST_HEADER: `127.0.0.1:${port}`, ORIGIN: PRESENCE_ORIGIN, ROOM: a.room, DURATION: a.duration };
   if (part === 'send') Object.assign(env, { RATE: a.rate, SUBJECTS_FILE: '/data/subjects.json' });
   if (part === 'history') env.HISTORY_RATE = a.historyRate;
+  // SPEC-16 (the runner sets the AI fake's delay first): burst = 1 000/min with 70 % fresh authors; newauthors = 20/s, all fresh.
+  if (part === 'burst') Object.assign(env, { RATE: a.msgRate, PROFILE: 'burst', SUBJECTS_FILE: '/data/subjects.json' });
+  if (part === 'newauthors') Object.assign(env, { RATE: a.rate, PROFILE: 'newauthors', SUBJECTS_FILE: '/data/subjects.json' });
+  if (part === 'translate') Object.assign(env, { RATE: a.translateRate, SUBJECTS_FILE: '/data/subjects.json' });
   if (part === 'traffic') {
     Object.assign(env, {
       WS_URL: a.wsUrl ?? 'ws://centrifugo:8000/connection/websocket',
@@ -403,6 +422,127 @@ export function chatEnv(a, serverPort, part, channel = '') {
     });
   }
   return env;
+}
+
+/**
+ * Guests with a nick (write probe, then `PATCH /api/me/profile`); `pass` also gives each a device pass (door).
+ * @param {number} port @param {{ redisDb: number }} wt @param {number} count @param {string} tag @param {boolean} [pass]
+ * @returns {Promise<string[]>} the cookies
+ */
+async function makeGuests(port, wt, count, tag, pass = false) {
+  /** @type {string[]} */
+  const cookies = [];
+  for (let i = 0; i < count; i += 50) {
+    clearGuestLimits(wt);
+    const batch = await Promise.all(
+      Array.from({ length: Math.min(50, count - i) }, async (_, j) => {
+        const n = i + j;
+        const r = await presencePost(port, '/api/_test/auth/write-probe', {});
+        if (r.status !== 200 || r.cookie === '') throw new Error(`write-probe door answered ${r.status}`);
+        const p = await presencePost(port, '/api/me/profile', { nick: `${tag}${n}`.slice(0, 20), flagCode: 'UA' }, r.cookie, 'PATCH');
+        if (p.status !== 200) throw new Error(`profile answered ${p.status} ${p.json.error?.code ?? ''}`);
+        if (pass) {
+          const g = await presencePost(port, '/api/_test/rights/pass-grant', { holder: { device: 'current', paymentEmail: `${tag}${n}@example.com` }, source: 'purchase', grantRef: `${tag}-${n}` }, r.cookie);
+          if (g.status !== 200) throw new Error(`pass-grant door answered ${g.status} ${g.json.error?.code ?? ''}`);
+        }
+        return r.cookie;
+      }),
+    );
+    cookies.push(...batch);
+  }
+  clearGuestLimits(wt);
+  return cookies;
+}
+
+/** @param {number} port @param {Record<string, unknown>} body */
+async function aiDoor(port, body) {
+  const r = await presencePost(port, '/api/_test/chat/ai', body);
+  if (r.status !== 200) throw new Error(`chat-ai door answered ${r.status} ${r.json.error?.code ?? ''}`);
+}
+
+/**
+ * SPEC-16 parts (AC-56, NFR-1..4). The AI fake's delay is set first (burst/newauthors 800 ms, trusted 700 ms, translate
+ * 1 s) and put back to `ok` afterwards. Returns 0 on pass.
+ *  - `burst`: 1 000/min into the room, 70 % fresh authors (pool sizes from the planned sends), held rows sampled.
+ *  - `newauthors`: `--rate` (default 20/s), every author fresh (NFR-1).
+ *  - `trusted`: the spike door with trusted authors (NFR-3); the door returns counts, not latencies, so the check is that
+ *    every send is `ok` (never held) and the whole run ends within the planned seconds plus the 2.5 s verdict bound.
+ *  - `translate`: pass holders, half cached half uncached (NFR-4).
+ * @param {Args} a @param {{ ports: { server: number }, redisDb: number }} wt @param {string} part @param {string} tmp
+ * @returns {Promise<number>}
+ */
+async function runModerationPart(a, wt, part, tmp) {
+  const port = wt.ports.server;
+  const run = crypto.randomBytes(3).toString('hex');
+  const seconds = Math.max(1, Math.round(toSeconds(a.duration)));
+  try {
+    await aiDoor(port, { ceiling: 'lifted', mode: 'slow', ms: part === 'trusted' ? 700 : part === 'translate' ? 1000 : 800 });
+    if (part === 'trusted') {
+      const perMinute = Math.min(6000, Math.floor(2000 * 60 / seconds), 1200);
+      const t0 = Date.now();
+      const r = await presencePost(port, '/api/_test/chat/spike', { room: a.room, perMinute, authors: 'trusted', seconds });
+      const took = Date.now() - t0;
+      const v = r.json.value ?? {};
+      const held = v.accepted?.held ?? -1;
+      // NFR: the burst itself keeps pace (the door's seeding of trusted authors and its ticker pass are not the send path).
+      const burst = typeof v.burstMs === 'number' ? v.burstMs : took;
+      const ok = r.status === 200 && held === 0 && (v.accepted?.hidden ?? 0) === 0 && burst <= seconds * 1000 + 2500;
+      console.log(`CHAT-K6 trusted perMinute=${perMinute} seconds=${seconds} sent=${v.sent} accepted=${JSON.stringify(v.accepted)} refused=${JSON.stringify(v.refused)} tookMs=${took} burstMs=${v.burstMs}`);
+      console.log(`k6 chat trusted: ${ok ? 'thresholds passed' : 'FAILED (held or hidden rows, or the burst too slow)'}`);
+      return ok ? 0 : 1;
+    }
+    /** @type {unknown} */
+    let data;
+    if (part === 'translate') {
+      const subjects = await makeGuests(port, wt, Math.min(a.subjects, 60), `T${run}`, true);
+      const perHalf = Math.ceil((Number(a.translateRate.split('/')[0]) * (a.translateRate.endsWith('/min') ? seconds / 60 : seconds)) / 2) + 10;
+      const messages = Array.from({ length: perHalf + 10 }, (_, j) => ({ text: `k6 translate seed ${run} ${j}`, nick: `Tr${j % 20}`, flagCode: 'UA' }));
+      /** @type {string[]} */
+      const ids = [];
+      for (let i = 0; i < messages.length; i += 400) {
+        const s = await presencePost(port, '/api/_test/chat/seed', { room: a.room, messages: messages.slice(i, i + 400) });
+        if (s.status !== 200) throw new Error(`chat-seed door answered ${s.status}`);
+        ids.push(...s.json.value.ids);
+      }
+      const cached = ids.slice(0, 10);
+      const uncached = ids.slice(10);
+      for (const id of cached) {
+        const w = await presencePost(port, '/api/chat/translate', { messageId: id, to: 'fr' }, subjects[0]);
+        if (w.status !== 200) throw new Error(`cache warm-up translate answered ${w.status} ${w.json.error?.code ?? ''}`);
+      }
+      data = { subjects, cached, uncached };
+    } else {
+      const total = Math.ceil((part === 'burst' ? Number(a.msgRate.split('/')[0]) * (a.msgRate.endsWith('/min') ? seconds / 60 : seconds) : Number(a.rate.split('/')[0]) * (a.rate.endsWith('/min') ? seconds / 60 : seconds)));
+      const share = part === 'burst' ? 0.7 : 1;
+      const fresh = Math.min(5000, Math.ceil((total * share) / (part === 'burst' ? 2 : 1)) + 5);
+      data = { new: await makeGuests(port, wt, fresh, `B${run}`), warm: part === 'burst' ? await makeGuests(port, wt, Math.min(50, a.subjects), `W${run}`) : [] };
+    }
+    fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(data), { mode: 0o600 });
+    const env = chatEnv(a, port, part);
+    const envFile = path.join(tmp, `${part}.env`);
+    fs.writeFileSync(envFile, envFileText(env), { mode: 0o600 });
+    const args = buildDockerArgs({ scenario: a.scenario, script: chatScriptFor(part), loadDir: loadDirFor(a.scenario), dataDir: tmp, envFile, network: undefined, hostGateway: a.apiUrl === undefined });
+    console.log(`k6 chat ${part}: room ${a.room}, ${env.RATE} for ${a.duration}, AI delay set, against ${env.API_URL}`);
+    if (part !== 'translate') {
+      const r = spawnSync('docker', args, { stdio: 'inherit', shell: false });
+      console.log(`k6 chat ${part}: ${r.status === 0 ? 'thresholds passed' : `FAILED (exit ${r.status})`}`);
+      return r.status ?? 1;
+    }
+    // A served test-class server has no edge secret, so all k6 traffic is ONE client, while NFR-4 measures the server
+    // under many pass holders. The per-client anti-bot row `chat-translate-ip` (60 a minute, owner 30.11) is checked by
+    // the integration test; here its counter is dropped every 3 s (at 10/s that is 30 per window, under 60).
+    clearRateKeys(wt, '*rl:chat-translate-ip*');
+    const sweep = setInterval(() => clearRateKeys(wt, '*rl:chat-translate-ip*'), 3_000);
+    const status = await new Promise((resolve) => {
+      const child = spawn('docker', args, { stdio: 'inherit', shell: false });
+      child.on('exit', (code) => resolve(code ?? 1));
+      child.on('error', () => resolve(1));
+    }).finally(() => clearInterval(sweep));
+    console.log(`k6 chat ${part}: ${status === 0 ? 'thresholds passed' : `FAILED (exit ${status})`}`);
+    return /** @type {number} */ (status);
+  } finally {
+    await aiDoor(port, { mode: 'ok' }).catch(() => undefined);
+  }
 }
 
 /**
@@ -454,6 +594,10 @@ async function runChat(a, wt) {
     }
     let failed = 0;
     for (const part of a.parts) {
+      if (CHAT_MODERATION_PARTS.includes(part)) {
+        failed = (await runModerationPart(a, wt, part, tmp)) || failed;
+        continue;
+      }
       const p = /** @type {'send' | 'traffic' | 'history'} */ (part);
       const env = chatEnv(a, port, p, channel);
       const envFile = path.join(tmp, `${p}.env`);

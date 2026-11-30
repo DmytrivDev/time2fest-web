@@ -141,6 +141,7 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'admin-settings': AdminSetting;
+    'chat-moderation-settings': ChatModerationSetting;
     'clock-state': ClockState;
     'live-state': LiveState;
     'moderation-settings': ModerationSetting;
@@ -150,6 +151,7 @@ export interface Config {
   };
   globalsSelect: {
     'admin-settings': AdminSettingsSelect<false> | AdminSettingsSelect<true>;
+    'chat-moderation-settings': ChatModerationSettingsSelect<false> | ChatModerationSettingsSelect<true>;
     'clock-state': ClockStateSelect<false> | ClockStateSelect<true>;
     'live-state': LiveStateSelect<false> | LiveStateSelect<true>;
     'moderation-settings': ModerationSettingsSelect<false> | ModerationSettingsSelect<true>;
@@ -1625,6 +1627,34 @@ export interface AdminSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-moderation-settings".
+ */
+export interface ChatModerationSetting {
+  id: number;
+  newAuthorMessages?: number | null;
+  holdNewAuthorsRooms?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  reviewHoldMinutes?: number | null;
+  fallbackSlowSeconds?: number | null;
+  spikePerMinute?: number | null;
+  spikeSlowSeconds?: number | null;
+  reportLimit?: number | null;
+  reportWindowMinutes?: number | null;
+  nightReportHide?: number | null;
+  unattendedWorldSlowSeconds?: number | null;
+  version?: number | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "clock-state".
  */
 export interface ClockState {
@@ -1679,6 +1709,8 @@ export interface ModerationSetting {
   blockThreshold?: number | null;
   nightCeilingUsd?: number | null;
   monthCeilingUsd?: number | null;
+  unattendedReviewThreshold?: number | null;
+  unattendedBlockThreshold?: number | null;
   version?: number | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1764,6 +1796,26 @@ export interface AdminSettingsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "chat-moderation-settings_select".
+ */
+export interface ChatModerationSettingsSelect<T extends boolean = true> {
+  newAuthorMessages?: T;
+  holdNewAuthorsRooms?: T;
+  reviewHoldMinutes?: T;
+  fallbackSlowSeconds?: T;
+  spikePerMinute?: T;
+  spikeSlowSeconds?: T;
+  reportLimit?: T;
+  reportWindowMinutes?: T;
+  nightReportHide?: T;
+  unattendedWorldSlowSeconds?: T;
+  version?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "clock-state_select".
  */
 export interface ClockStateSelect<T extends boolean = true> {
@@ -1801,6 +1853,8 @@ export interface ModerationSettingsSelect<T extends boolean = true> {
   blockThreshold?: T;
   nightCeilingUsd?: T;
   monthCeilingUsd?: T;
+  unattendedReviewThreshold?: T;
+  unattendedBlockThreshold?: T;
   version?: T;
   updatedAt?: T;
   createdAt?: T;

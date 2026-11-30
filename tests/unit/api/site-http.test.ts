@@ -12,6 +12,11 @@ import { setServicesForTest } from '@/lib/api/services';
 import { buildSnapshot } from '@/lib/api/site/buildSnapshot';
 import { httpFactories } from '@/lib/api/http';
 import { getData } from '@/lib/data/load';
+import { createChannelNames, type ChannelNames } from '@/lib/api/http/channelNames';
+import { TEST_CHANNELS } from './realtimeChannelsFixture';
+
+/** Імена, які «дав сервер» (SPEC-16 AC-1), — свіжі на кожен тест. */
+const names: { current: ChannelNames } = { current: createChannelNames() };
 
 const build = () => buildSnapshot(getData().meta);
 
@@ -59,7 +64,7 @@ function fakeTransport(initial: ConnectionState) {
   const stateListeners = new Set<(s: ConnectionState) => void>();
   const transport: RealtimeTransport = {
     subscribe(channel, listener) {
-      expect(channel).toBe('site:state');
+      expect(channel).toBe(TEST_CHANNELS.siteState);
       listeners.push(listener);
       return () => listeners.splice(listeners.indexOf(listener), 1);
     },
@@ -94,6 +99,9 @@ function collect(svc: SiteService) {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  // Сервер уже дав імена (SPEC-16 AC-1); без них — окремі тести в realtime-channel-names.test.ts.
+  names.current = createChannelNames();
+  names.current.offer(TEST_CHANNELS);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -102,7 +110,7 @@ afterEach(() => {
 describe('state() — GET /api/site/state', () => {
   it('reads the public address without cookies and returns the parsed snapshot', async () => {
     const fetch = fetchQueue(answer(200, make(4)));
-    const svc = createHttpSite({ fetch, loadTransport: null, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: null, prelaunch: false, channels: names.current });
     const r = await svc.state();
     expect(fetch).toHaveBeenCalledWith(SITE_STATE_URL, { credentials: 'omit' });
     expect(r).toEqual(ok(make(4)));
@@ -114,14 +122,14 @@ describe('state() — GET /api/site/state', () => {
     ['a body that fails the schema', answer(200, { ...make(4), version: 0 }), 'unavailable'],
     ['a network error', new TypeError('Failed to fetch'), 'network'],
   ] as const)('%s → %s, nothing applied', async (_name, item, code) => {
-    const svc = createHttpSite({ fetch: fetchQueue(item), loadTransport: null, prelaunch: false });
+    const svc = createHttpSite({ fetch: fetchQueue(item), loadTransport: null, prelaunch: false, channels: names.current });
     const r = await svc.state();
     expect(r).toMatchObject({ ok: false, error: { code } });
     expect(svc.peek()).toBeUndefined();
   });
 
   it('AC-46: a snapshot older than the applied one is dropped (state() returns the applied one)', async () => {
-    const svc = createHttpSite({ fetch: fetchQueue(answer(200, make(5)), answer(200, make(3))), loadTransport: null, prelaunch: false });
+    const svc = createHttpSite({ fetch: fetchQueue(answer(200, make(5)), answer(200, make(3))), loadTransport: null, prelaunch: false, channels: names.current });
     await svc.state();
     const r = await svc.state();
     expect(r.ok && r.value.version).toBe(5);
@@ -131,7 +139,7 @@ describe('state() — GET /api/site/state', () => {
 describe('AC-45 — events of site:state', () => {
   it('applies snapshot events that pass the schema; ignores clock, unknown types and broken data', async () => {
     const t = fakeTransport('connected');
-    const svc = createHttpSite({ fetch: fetchQueue(answer(200, make(1))), loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch: fetchQueue(answer(200, make(1))), loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await flush();
     t.emit({ type: 'clock', id: 'clock:1', data: { at: 1 } });
@@ -149,7 +157,7 @@ describe('AC-45 — events of site:state', () => {
     let release!: (r: SiteFetchResponse) => void;
     const pending = new Promise<SiteFetchResponse>((r) => (release = r));
     const t = fakeTransport('connected');
-    const svc = createHttpSite({ fetch: vi.fn<SiteFetch>(() => pending), loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch: vi.fn<SiteFetch>(() => pending), loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await flush();
     const loading = svc.state();
@@ -164,7 +172,7 @@ describe('AC-45 — events of site:state', () => {
 
   it('AC-47: an outage snapshot (v1) after v50 is applied, then the first normal one (v51) removes it', async () => {
     const t = fakeTransport('connected');
-    const svc = createHttpSite({ fetch: fetchQueue(answer(200, make(50))), loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch: fetchQueue(answer(200, make(50))), loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await flush();
     await svc.state();
@@ -191,7 +199,7 @@ describe('re-reading the snapshot (AC-48 … AC-50)', () => {
 
   it('AC-48: no realtime in the build → a request every 15 s', async () => {
     const fetch = fetchQueue(answer(200, make(2)));
-    const svc = createHttpSite({ fetch, loadTransport: null, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: null, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await vi.advanceTimersByTimeAsync(14_000);
     expect(fetch).toHaveBeenCalledTimes(0);
@@ -208,20 +216,20 @@ describe('re-reading the snapshot (AC-48 … AC-50)', () => {
   it('AC-48: transport disconnected → a request at 15 s (±1)', async () => {
     const fetch = fetchQueue(answer(200, make(2)));
     const t = fakeTransport('disconnected');
-    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     expect(await pollsAt(svc, fetch, 15_000)).toEqual({ early: 0, atMs: 1 });
   });
 
   it('AC-48: the transport fails to load → still every 15 s', async () => {
     const fetch = fetchQueue(answer(200, make(2)));
-    const svc = createHttpSite({ fetch, loadTransport: () => Promise.reject(new Error('chunk')), prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: () => Promise.reject(new Error('chunk')), prelaunch: false, channels: names.current });
     expect(await pollsAt(svc, fetch, 15_000)).toEqual({ early: 0, atMs: 1 });
   });
 
   it('AC-49: connected without events → a request by the 30th second, none at 15 s', async () => {
     const fetch = fetchQueue(answer(200, make(2)));
     const t = fakeTransport('connected');
-    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await flush();
     await vi.advanceTimersByTimeAsync(16_000);
@@ -231,10 +239,27 @@ describe('re-reading the snapshot (AC-48 … AC-50)', () => {
     c.off();
   });
 
+  it('P16b: a transition to connected → one immediate request (a snapshot between the read and the subscribe is not lost)', async () => {
+    const fetch = fetchQueue(answer(200, make(2)));
+    const t = fakeTransport('disconnected');
+    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
+    const c = collect(svc);
+    await flush();
+    expect(fetch).toHaveBeenCalledTimes(0);
+    t.setState('connected');
+    await flush();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    c.off();
+  });
+
   it('AC-48: connected → disconnected switches to 15 s from that moment', async () => {
     const fetch = fetchQueue(answer(200, make(2)));
     const t = fakeTransport('connected');
-    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await flush();
     await vi.advanceTimersByTimeAsync(10_000);
@@ -249,7 +274,7 @@ describe('re-reading the snapshot (AC-48 … AC-50)', () => {
   it('AC-50: onResync → an immediate request', async () => {
     const fetch = fetchQueue(answer(200, make(3)));
     const t = fakeTransport('connected');
-    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
     const c = collect(svc);
     await flush();
     t.resync();
@@ -261,7 +286,7 @@ describe('re-reading the snapshot (AC-48 … AC-50)', () => {
 
   it('AC-51: a failed re-read keeps the last applied snapshot and emits nothing', async () => {
     const fetch = fetchQueue(answer(200, make(4)), answer(503, {}), new TypeError('offline'));
-    const svc = createHttpSite({ fetch, loadTransport: null, prelaunch: false });
+    const svc = createHttpSite({ fetch, loadTransport: null, prelaunch: false, channels: names.current });
     await svc.state();
     const c = collect(svc);
     await vi.advanceTimersByTimeAsync(30_000);

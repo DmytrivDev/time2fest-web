@@ -701,6 +701,11 @@ html[data-has-chat-dock] .t2f-cookie-phone {
 .t2f-msg[data-menu-always='true'] .t2f-msg-head {
   padding-inline-end: 28px;
 }
+/* Утримане (П-ДЗ №8): «На перевірці» не ховається, як час, тож на десктопі під «×» при наведенні звільняється місце. */
+.t2f-msg[data-held='true']:hover .t2f-msg-head,
+.t2f-msg[data-held='true']:has(:focus-visible) .t2f-msg-head {
+  padding-inline-end: 28px;
+}
 .t2f-msg[data-menu-always='true']:hover time,
 .t2f-msg[data-menu-always='true']:has(:focus-visible) time,
 .t2f-msg[data-menu-always='true'][data-actions-open='true'] time {

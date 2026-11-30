@@ -13,7 +13,7 @@ import type { ChannelPublisher } from '../realtime/ports';
 import type { RightsQuery } from '../rights/ports';
 import type { ChatFaultSwitch } from './faults';
 import type { ChatMessageRow, MessageStore } from './ports';
-import { messageWireOf } from './store';
+import { messageWireOf } from './wire';
 
 /** `chat/publish-failed` is raised at most this often per node (AC-21). */
 export const PUBLISH_ALARM_EVERY_MS = 60_000;
@@ -40,7 +40,19 @@ export interface ChatPublisher {
   /** One `update` event with the message's current counts; `onSettled` fires once when its batch ends. */
   publishUpdate(room: string, id: string, reactions: ChatReactionsWire, tick: number, onSettled: () => void): Promise<ChatPublishStatus>;
   publishDeleted(room: string, id: string): Promise<ChatPublishStatus>;
+  /** SPEC-16 AC-19: a shown message became hidden → room `update {id, patch: {moderation: 'hidden'}}`. */
+  publishHidden(room: string, id: string): Promise<ChatPublishStatus>;
+  /**
+   * SPEC-16 AC-32: the owner restored a message hidden after it was shown → one `messages` event with the row as it is
+   * (its original `createdAt`), under a fresh envelope id (the first publication's id may still be deduplicated).
+   */
+  publishRestored(room: string, row: ChatMessageRow): Promise<ChatPublishStatus>;
   publishSlowMode(room: string, seconds: number): Promise<ChatPublishStatus>;
+  /**
+   * SPEC-16 [А6], AC-14: the author's own `update {room, id, patch}` of a held message, into the personal channel
+   * `user#<subject>` (class `user`; the test-class prefix is the port's). Never into a room channel.
+   */
+  publishPersonal(subject: string, event: Extract<ChatEventWire, { type: 'update' }>): Promise<ChatPublishStatus>;
   /** Resolves when every pending `published_at` write is done (tests, door flush). */
   settled(): Promise<void>;
 }
@@ -143,8 +155,25 @@ export function createChatPublisher(deps: ChatPublisherDeps): ChatPublisher {
     publishDeleted(room, id) {
       return send(room, 'deleted', envelopeId('del', id), { type: 'deleted', id });
     },
+    publishHidden(room, id) {
+      return send(room, 'update', envelopeId('hid', id, deps.clock.now()), { type: 'update', id, patch: { moderation: 'hidden' } });
+    },
+    async publishRestored(room, row) {
+      if (row.moderation !== 'ok') return 'failed';
+      return send(room, 'messages', envelopeId('rst', row.id, deps.clock.now()), { type: 'messages', messages: [messageWireOf(row)] });
+    },
     publishSlowMode(room, seconds) {
       return send(room, 'slow-mode', envelopeId('slow', room, seconds, deps.clock.now()), { type: 'slow-mode', seconds });
+    },
+    async publishPersonal(subject, event) {
+      if (deps.faults.get().publish) return 'failed';
+      const channel = deps.channel();
+      if (channel === undefined) return 'off';
+      const envelope: RealtimeEnvelope = { type: 'update', id: envelopeId('own', event.id, event.patch.moderation ?? 'upd'), data: event };
+      const result = await channel.publish('user', subject, envelope).catch(() => ({ status: 'failed' as const }));
+      if (result.status === 'queued' || result.status === 'ok') return 'queued';
+      deps.log.warn({ event: 'chat_personal_publish', result: 'failed' });
+      return 'failed';
     },
     async settled() {
       while (writes.size > 0) await Promise.all([...writes]);

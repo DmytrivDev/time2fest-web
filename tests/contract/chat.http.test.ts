@@ -109,6 +109,29 @@ const ctx: ChatSuiteCtx = {
   canBan: true,
   serverRules: true,
   pushes: false, // no realtime transport in the contract run (`transport: null`)
+  canReport: true,
+  held: {
+    // The next moderation answer is "review" (middle of the chat thresholds): the next send is held and queued.
+    async holdNext() {
+      await mustDoor('/api/_test/chat/ai', { verdict: 'review', next: 1 });
+    },
+    async verdict(_room, id, verdict) {
+      await mustDoor('/api/_test/chat/ai', { decide: { messageId: id, action: verdict === 'release' ? 'restore' : 'hide' } });
+    },
+  },
+  translate: {
+    async givePass(svc) {
+      const email = `t2f-http-chat-${run}-${n++}@t2f.test`;
+      await mustDoor(
+        '/api/_test/rights/pass-grant',
+        { holder: { device: 'current', paymentEmail: email }, source: 'purchase', grantRef: `chat-http-${run}-${n++}` },
+        clients.get(svc)!.jar,
+      );
+    },
+    async exhaustCeiling(on) {
+      await mustDoor('/api/_test/chat/ai', { ceiling: on ? 'exhausted' : 'lifted' });
+    },
+  },
 };
 
 beforeAll(async () => {

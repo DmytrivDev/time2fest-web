@@ -47,14 +47,32 @@ import { createAuthorPathService, type AuthorPathService } from '../presence/aut
 import { stampCatalogOf, type StampCatalog } from '../domain/passport/stampView';
 import { parseChatConfig, type ChatConfig } from '../domain/chat/config';
 import type { RightsDb } from '../rights/ports';
-import type { ReactionStore, RoomSettingsStore } from '../chat/ports';
-import { createSqlMessageStore, createSqlReactionStore, createSqlRoomSettingsStore, type ChatMessageStore } from '../chat/store';
+import type { AiStatePort, QueueStore, ReactionStore, RoomSettingsStore } from '../chat/ports';
+import { createChatSlowMode, type ChatSlowMode } from '../chat/slowMode';
+import {
+  createSqlHoldStore,
+  createSqlMessageStore,
+  createSqlQueueStore,
+  createSqlReactionStore,
+  createSqlRoomSettingsStore,
+  type ChatHoldStore,
+  type ChatMessageStore,
+} from '../chat/store';
+import { createChatHold, type ChatHold } from '../chat/hold';
+import { createChatQueue, type ChatQueue } from '../chat/queue';
+import { chatThresholds, createChatMode, type ChatMode } from '../chat/mode';
+import type { Outcome } from '../domain/moderation/verdict';
+import { createPayloadChatModerationSettings, type ChatModerationSettingsSource } from '../adapters/payloadChatModerationSettings';
+import { DEFAULT_CHAT_MODERATION } from '../domain/chat/moderationSettings';
+import { fallbackVerdict } from '@time2fest/rules/text/fallback';
+import type { Payload } from 'payload';
 import { createChatPublisher, type ChatPublisher } from '../chat/publisher';
 import { createChatUpdates, type ChatUpdates } from '../chat/updates';
 import { chatFaults, faultyChatDb, type ChatFaultSwitch } from '../chat/faults';
 import { createChatSystem, type ChatSystem } from '../chat/system';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 import { chatObserversFor } from '../registries/chatObservers';
+import { processSingleton } from '../platform/singleton';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -101,7 +119,7 @@ export interface RightsServices {
   profiles: ProfileService;
   schedule: ScheduleService;
 }
-const rightsCache = new WeakMap<Deps, RightsServices>();
+const rightsCache = processSingleton('deps.rights', () => new WeakMap<Deps, RightsServices>());
 
 /** The season of the passes: the current key from the season end (`T2F_SEASON_END`, `2027-01-15` → `2026-27`). */
 export function seasonCtxOf(deps: Deps): SeasonCtx {
@@ -110,7 +128,7 @@ export function seasonCtxOf(deps: Deps): SeasonCtx {
 }
 
 const REFS_TTL_MS = 30_000;
-const refsCache = new WeakMap<Deps, { at: number; refs: CatalogRefs }>();
+const refsCache = processSingleton('deps.catalogRefs', () => new WeakMap<Deps, { at: number; refs: CatalogRefs }>());
 
 /** Country ISOs and zone ids of the stored catalog, read at most every 30 s per `deps` (profile validation). */
 async function catalogRefsOf(deps: Deps): Promise<CatalogRefs> {
@@ -127,7 +145,7 @@ async function catalogRefsOf(deps: Deps): Promise<CatalogRefs> {
   return refs;
 }
 
-const scheduleCatCache = new WeakMap<Deps, { at: number; cat: ScheduleCatalog }>();
+const scheduleCatCache = processSingleton('deps.scheduleCatalog', () => new WeakMap<Deps, { at: number; cat: ScheduleCatalog }>());
 
 /** The schedule rule's catalog (SPEC-11 W23), rebuilt from the stored catalog at most every 30 s per `deps`. */
 async function scheduleCatalogOf(deps: Deps): Promise<ScheduleCatalog> {
@@ -231,7 +249,8 @@ export interface PresenceServices {
   clear(): void;
   nodeId: string;
 }
-const presenceCache = new WeakMap<Deps, PresenceServices>();
+/** One per process (P4b): the beat routes and the sampler ticker (instrumentation chunk) must share one node intake. */
+const presenceCache = processSingleton('deps.presence', () => new WeakMap<Deps, PresenceServices>());
 
 /** Presence events of the current season: stored catalog rows joined with the live air's patched moments. */
 async function readPresenceCatalog(deps: Deps): Promise<{ view: PresenceCatalogView; stamps: StampCatalog; lookups: AchievementLookups }> {
@@ -257,7 +276,16 @@ async function readPresenceCatalog(deps: Deps): Promise<{ view: PresenceCatalogV
  * Per-boot part of the presence node id (W3): a crash and restart with the same hostname and pid (containers) is a new
  * node, so its lost in-memory counts show as a `sample-gap` of the old node instead of being silently continued.
  */
-const PRESENCE_BOOT_ID = randomUUID();
+const PRESENCE_BOOT_ID = bootIdOf('presence');
+
+/**
+ * One id per process, not per module copy: a Next build can load this module once per bundle (the instrumentation
+ * chunk that starts the sampler ticker, the route chunk that serves the `presence-tick` door), and two ids would make
+ * two nodes in one process — the sparse one reads as a `sample-gap` and no window is ever `healthy`.
+ */
+export function bootIdOf(kind: string): string {
+  return processSingleton(`bootId.${kind}`, () => randomUUID());
+}
 
 /**
  * The deps a test dispatcher derives with `Object.create(deps, …)` (doors' subject resolver) share the base's
@@ -378,7 +406,7 @@ export function presenceOf(served: Deps): PresenceServices {
   return built;
 }
 
-const authorServices = new WeakMap<Deps, { ids: AuthorIds; path: AuthorPathService }>();
+const authorServices = processSingleton('deps.authors', () => new WeakMap<Deps, { ids: AuthorIds; path: AuthorPathService }>());
 
 function authorServicesOf(served: Deps) {
   const deps = presenceRootOf(served);
@@ -427,10 +455,71 @@ export interface ChatServices {
   tick(now: number): Promise<void>;
   /** The `chat-flush` door: one tick now, the observers' `flush`, then waits for `published_at` writes. */
   flushNow(): Promise<void>;
+  /** SPEC-16: held rows (conditional decisions), the owner queue, the hold pipeline, the unattended mode port. */
+  holds: ChatHoldStore;
+  queue: QueueStore;
+  hold: ChatHold;
+  /** SPEC-16 [П-7]: the owner queue (list, restore / hide / dismiss, the night hide of P7). */
+  ownerQueue: ChatQueue;
+  mode: ChatMode;
+  /** The chat moderation settings (AC-25); a test may replace `read`. */
+  moderationSettings: ChatModerationSettingsSource;
+  /** SPEC-16 [П-5]: the moderation task state as chat sees it (`fallback` → fallback slow mode, filter-only holds). */
+  ai: ChatAiState;
+  /** SPEC-16 [П-5]: the effective slow mode of the rooms and its 1 s ticker pass. */
+  slowMode: ChatSlowMode;
+  /**
+   * SPEC-16 [П-4], AC-43, [А11]: the chat message verdict — the unattended thresholds while that mode is on, the stored
+   * day pair otherwise. The one rule for the hold pipeline, send and the translation output check (A16-05).
+   */
+  verdict(text: string): Promise<Outcome>;
 }
 
-const chatCache = new WeakMap<Deps, ChatServices>();
-const CHAT_BOOT_ID = randomUUID();
+/** The AI state port of the chat; a test may `override` it (the harness has no provider layer it controls). */
+export interface ChatAiState extends AiStatePort {
+  override(fallback: (() => boolean) | null): void;
+}
+
+/** `fallback()` = the moderation task of `deps`'s provider layer is in state `fallback`; no moderation wiring → false. */
+function chatAiStateOf(deps: Deps): ChatAiState {
+  let override: (() => boolean) | null = null;
+  return {
+    fallback() {
+      if (override !== null) return override();
+      if (deps.moderation === undefined) return false;
+      return deps.moderation.layer.state('moderation').state === 'fallback';
+    },
+    override(next) {
+      override = next;
+    },
+  };
+}
+
+/** The stored unattended mode of `deps` as the chat reads it ([П-6], AC-45); no unattended wiring → off. */
+function unattendedSourceOf(deps: Deps): () => Promise<{ on: boolean; version: number }> {
+  return async () => {
+    if (deps.unattended === undefined) return { on: false, version: 0 };
+    const store = deps.unattended.store;
+    const state = await store.inTransaction(null, (t) => store.state(t));
+    return { on: state.on, version: state.version };
+  };
+}
+
+/**
+ * One per process (P4b): the react route marks dirty ids, publishes and starts hold timers on the same chat services
+ * the 250 ms ticker and the hold sweeper (instrumentation chunk) tick — otherwise the ticker never sees the marks.
+ */
+const chatCache = processSingleton('deps.chat', () => new WeakMap<Deps, ChatServices>());
+/** One id per process, like the presence node (bf814488): the route chunk and the ticker chunk are one chat node. */
+export const CHAT_BOOT_ID = bootIdOf('chat');
+const PAYLOAD_KEY = Symbol.for('t2f.payload');
+
+/** The chat moderation settings source of `deps`: the Payload global, or the defaults when deps carry no Payload. */
+function chatModerationSettingsOf(deps: Deps): ChatModerationSettingsSource {
+  const payload = (deps as unknown as Record<symbol, (() => Promise<Payload>) | undefined>)[PAYLOAD_KEY];
+  if (payload === undefined) return { read: async () => DEFAULT_CHAT_MODERATION };
+  return createPayloadChatModerationSettings({ payload, clock: { now: () => deps.clock.now() } });
+}
 
 /**
  * The chat services of `deps`, built once per root deps (door deps made with `Object.create` share them, like
@@ -466,12 +555,42 @@ export function chatOf(served: Deps): ChatServices {
     });
     const observers = chatObserversFor(deps, parsed.config);
     const observerCtx = (now: number): ChatObserverCtx => ({ now, fast: () => deps.redis, db, messages, system: () => chatSystemOf(deps) });
-    built = {
+    const holds = createSqlHoldStore();
+    const queue = createSqlQueueStore();
+    const mode = createChatMode(unattendedSourceOf(deps));
+    const ai = chatAiStateOf(deps);
+    // Reads `moderationOf(deps)` on every call: a test may swap the moderation deps after the build.
+    async function verdict(text: string): Promise<Outcome> {
+      const mod = moderationOf(deps);
+      const thresholds = chatThresholds(mode, mod.spend.settings());
+      return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
+    }
+    const settings = createSqlRoomSettingsStore();
+    const moderationSettings = chatModerationSettingsOf(deps);
+    const hold = createChatHold({
+      db,
+      holds,
+      queue,
+      publisher,
+      observers,
+      observerCtx,
+      events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
+      verdict,
+      fallback: (text) => fallbackVerdict('message', text),
+      fallbackNow: () => ai.fallback(),
+      clock: { now: () => deps.clock.now() },
+      alarm: { raise: (a) => deps.alarm.raise(a) },
+      log: deps.log,
+      // Read on each pass: a test may replace the moderation settings source after the build.
+      reviewHoldMinutes: async () => (await services.moderationSettings.read()).reviewHoldMinutes,
+    });
+    const ownerQueue = createChatQueue({ db, queue, messages, holds, hold, publisher, clock: { now: () => deps.clock.now() }, log: deps.log });
+    const services: ChatServices = {
       config: parsed.config,
       db,
       messages,
       reactions,
-      settings: createSqlRoomSettingsStore(),
+      settings,
       publisher,
       updates,
       faults,
@@ -484,20 +603,44 @@ export function chatOf(served: Deps): ChatServices {
           await runObservers(observers, (o) => o.tick?.(now, observerCtx(now)));
         }
       },
+      holds,
+      queue,
+      hold,
+      ownerQueue,
+      mode,
+      moderationSettings,
+      ai,
+      verdict,
+      slowMode: createChatSlowMode({
+        db,
+        fast: () => deps.redis,
+        memory: deps.memory,
+        settings,
+        defaultSeconds: parsed.config.slowModeSeconds,
+        // Read on each call: a test may replace the moderation settings source after the build.
+        moderation: () => services.moderationSettings.read(),
+        ai,
+        mode,
+        publisher,
+        clock: { now: () => deps.clock.now() },
+        log: deps.log,
+      }),
       async flushNow() {
         const now = deps.clock.now();
+        await hold.settled();
         await publisher.settled();
         await updates.tick(now);
         await runObservers(observers, (o) => o.flush?.(now, observerCtx(now)));
         await publisher.settled();
       },
     };
+    built = services;
     chatCache.set(deps, built);
   }
   return built;
 }
 
-const chatSystemCache = new WeakMap<ChatServices, ChatSystem>();
+const chatSystemCache = processSingleton('deps.chatSystem', () => new WeakMap<ChatServices, ChatSystem>());
 
 /** The system-message interface over `chatOf(deps)` (SPEC-15 [П-7]): one per chat services object. */
 export function chatSystemOf(served: Deps): ChatSystem {

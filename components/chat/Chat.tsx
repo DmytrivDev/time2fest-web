@@ -101,7 +101,7 @@ export function Chat({
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const visible = useMemo(
-    () => messages.filter((m) => m.moderation !== 'hidden' || m.author?.isMine),
+    () => messages.filter((m) => (m.moderation !== 'hidden' && m.moderation !== 'held') || m.author?.isMine),
     [messages],
   );
   const deletedIds = useMemo(() => new Set(messages.filter((m) => m.deleted).map((m) => m.id)), [messages]);

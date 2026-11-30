@@ -196,7 +196,8 @@ describe('pass badge and moderation (AC-11, AC-13)', () => {
     expect(rows.find((r) => r.id === second.value!.id)?.badges).toEqual(['pass']);
   });
 
-  it('AC-13: block, then review -> hidden for the author, no channel event, absent for another viewer', { timeout: 30_000 }, async () => {
+  // SPEC-16 AC-5 changed `review`: a trusted author's review is stored `held` (owner queue), no longer `hidden`.
+  it('AC-13: block -> hidden, review -> held (SPEC-16 AC-5) for the author, no channel event, absent for another viewer', { timeout: 30_000 }, async () => {
     const p = await chatGuest(c, 'mod', made);
     const other = await chatGuest(c, 'viewer', made);
     try {
@@ -205,7 +206,7 @@ describe('pass badge and moderation (AC-11, AC-13)', () => {
         await step();
         const r = await send(c, p, { room: 'country:FR', text: `rude ${outcome}` });
         expect(r.status).toBe(200);
-        expect(r.value?.moderation).toBe('hidden');
+        expect(r.value?.moderation).toBe(outcome === 'block' ? 'hidden' : 'held');
         await chatOf(c.h.deps).flushNow();
         expect(eventsOf(c, r.value!.id)).toHaveLength(0);
         expect((await history('country:FR', other.subject)).some((m) => m.id === r.value!.id)).toBe(false);

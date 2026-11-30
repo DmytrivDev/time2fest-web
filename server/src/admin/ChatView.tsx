@@ -9,14 +9,161 @@ export interface AnnouncementRow {
   deletedAt: number | null;
 }
 
-const MAX = 500;
+/** The owner's view of one queue item (AC-31): never the reporters' or the author's ids. */
+export interface QueueRow {
+  messageId: string;
+  room: string;
+  text: string | null;
+  nick: string | null;
+  flagCode: string | null;
+  kind: string;
+  reporters: number;
+  firstAt: number;
+  lastAt: number;
+  state: string;
+}
 
-export function ChatView(props: { announcements: AnnouncementRow[]; message: string; onPublish(text: string): void; onRemove(id: string): void }) {
+export type QueueAction = 'restore' | 'hide' | 'dismiss';
+
+export interface ChatSettingsValues {
+  newAuthorMessages: number;
+  holdNewAuthorsRooms: readonly string[];
+  reviewHoldMinutes: number;
+  fallbackSlowSeconds: number;
+  spikePerMinute: number;
+  spikeSlowSeconds: number;
+  reportLimit: number;
+  reportWindowMinutes: number;
+  nightReportHide: number;
+  unattendedWorldSlowSeconds: number;
+}
+
+const MAX = 500;
+const NUMERIC_KEYS = Object.keys(CHAT_TEXT.settingsFields) as (keyof ChatSettingsValues & string)[];
+
+export interface ChatViewProps {
+  announcements: AnnouncementRow[];
+  queue: QueueRow[];
+  settings: ChatSettingsValues | null;
+  message: string;
+  onPublish(text: string): void;
+  onRemove(id: string): void;
+  onQueueAction(messageId: string, action: QueueAction): void;
+  onSlow(room: string, seconds: number): void;
+  onSaveSettings(values: ChatSettingsValues): void;
+}
+
+function QueueTable(props: { queue: QueueRow[]; onAction(messageId: string, action: QueueAction): void }) {
+  if (props.queue.length === 0) return <p data-testid="chat-queue-empty">{CHAT_TEXT.queueEmpty}</p>;
+  return (
+    <table data-testid="chat-queue">
+      <thead>
+        <tr>
+          {Object.values(CHAT_TEXT.queueColumns).map((h) => (
+            <th key={h}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {props.queue.map((q) => (
+          <tr key={q.messageId} data-testid="chat-queue-row">
+            <td>{new Date(q.firstAt).toISOString()}</td>
+            <td>{q.room}</td>
+            <td>{q.nick === null ? CHAT_TEXT.erased : `${q.flagCode ? `${q.flagCode} ` : ''}${q.nick}`}</td>
+            <td style={{ whiteSpace: 'pre-wrap' }}>{q.text ?? CHAT_TEXT.erased}</td>
+            <td>{CHAT_TEXT.kinds[q.kind] ?? q.kind}</td>
+            <td>{q.reporters}</td>
+            <td>{CHAT_TEXT.states[q.state] ?? q.state}</td>
+            <td>
+              {(['restore', 'hide', 'dismiss'] as const).map((a) => (
+                <button key={a} type="button" onClick={() => props.onAction(q.messageId, a)}>
+                  {CHAT_TEXT.actions[a]}
+                </button>
+              ))}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function SlowForm(props: { onSlow(room: string, seconds: number): void }) {
+  const [room, setRoom] = useState('world');
+  const [seconds, setSeconds] = useState('0');
+  return (
+    <form
+      data-testid="chat-slow-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        props.onSlow(room.trim(), Number(seconds));
+      }}
+    >
+      <label style={{ display: 'block' }}>
+        {CHAT_TEXT.slowRoom}
+        <input name="room" value={room} onChange={(e) => setRoom(e.target.value)} />
+      </label>
+      <label style={{ display: 'block' }}>
+        {CHAT_TEXT.slowSeconds}
+        <input name="seconds" type="number" min={0} max={300} step={1} value={seconds} onChange={(e) => setSeconds(e.target.value)} />
+      </label>
+      <button type="submit">{CHAT_TEXT.slowApply}</button>
+    </form>
+  );
+}
+
+function SettingsForm(props: { settings: ChatSettingsValues; onSave(values: ChatSettingsValues): void }) {
+  const [form, setForm] = useState<Record<string, string>>(() => {
+    const f: Record<string, string> = { holdNewAuthorsRooms: props.settings.holdNewAuthorsRooms.join(', ') };
+    for (const k of NUMERIC_KEYS) f[k] = String(props.settings[k]);
+    return f;
+  });
+  return (
+    <form
+      data-testid="chat-settings-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const next: Record<string, unknown> = {};
+        for (const k of NUMERIC_KEYS) next[k] = Number(form[k]);
+        next.holdNewAuthorsRooms = (form.holdNewAuthorsRooms ?? '')
+          .split(',')
+          .map((r) => r.trim())
+          .filter((r) => r !== '');
+        props.onSave(next as unknown as ChatSettingsValues);
+      }}
+    >
+      <label style={{ display: 'block' }}>
+        {CHAT_TEXT.settingsRooms}
+        <input name="holdNewAuthorsRooms" value={form.holdNewAuthorsRooms} onChange={(e) => setForm((f) => ({ ...f, holdNewAuthorsRooms: e.target.value }))} />
+      </label>
+      {NUMERIC_KEYS.map((k) => (
+        <label key={k} style={{ display: 'block' }}>
+          {CHAT_TEXT.settingsFields[k]}
+          <input name={k} type="number" step={1} value={form[k]} onChange={(e) => setForm((f) => ({ ...f, [k]: e.target.value }))} />
+        </label>
+      ))}
+      <button type="submit">{CHAT_TEXT.settingsSave}</button>
+    </form>
+  );
+}
+
+export function ChatView(props: ChatViewProps) {
   const [text, setText] = useState('');
   return (
     <div data-testid="chat-slice">
-      <p>{CHAT_TEXT.intro}</p>
       {props.message ? <p role="status">{props.message}</p> : null}
+      <h3>{CHAT_TEXT.queueTitle}</h3>
+      <p>{CHAT_TEXT.queueIntro}</p>
+      <QueueTable queue={props.queue} onAction={props.onQueueAction} />
+      <h3>{CHAT_TEXT.slowTitle}</h3>
+      <SlowForm onSlow={props.onSlow} />
+      {props.settings ? (
+        <>
+          <h3>{CHAT_TEXT.settingsTitle}</h3>
+          <SettingsForm settings={props.settings} onSave={props.onSaveSettings} />
+        </>
+      ) : null}
+      <p>{CHAT_TEXT.intro}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
