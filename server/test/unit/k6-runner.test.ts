@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDockerArgs, chatEnv, K6_IMAGE, k6Env, loadDirFor, moderationEnv, parseArgs, prefixChannel, toSeconds } from '../../scripts/k6.mjs';
+import { buildDockerArgs, chatEnv, chatScriptFor, K6_IMAGE, k6Env, loadDirFor, moderationEnv, parseArgs, prefixChannel, toSeconds } from '../../scripts/k6.mjs';
 
 const BASE = ['--scenario', 'publish', '--vus', '50', '--ramp', '10s', '--duration', '60s', '--token', 'door:0.1', '--channels', 'site:state,rttest:batch,toasts'];
 
@@ -89,7 +89,7 @@ describe('k6 runner (AC-63)', () => {
   });
   describe('SPEC-15 W52 chat scenario', () => {
     it('defaults to the NFR figures; --smoke shrinks the run', () => {
-      expect(parseArgs(['--scenario', 'chat'])).toMatchObject({ rate: '20/s', duration: '60s', subjects: 200, subscribers: 1000, msgRate: '1000/min', reactionsPerMin: 10000, historyRate: '50/s', room: 'world', parts: ['send', 'traffic', 'history'], smoke: false });
+      expect(parseArgs(['--scenario', 'chat'])).toMatchObject({ rate: '20/s', duration: '60s', subjects: 200, subscribers: 1000, msgRate: '1000/min', reactionsPerMin: 10000, historyRate: '50/s', translateRate: '10/s', room: 'world', parts: ['send', 'traffic', 'history'], smoke: false });
       expect(parseArgs(['--scenario', 'chat', '--smoke'])).toMatchObject({ duration: '10s', subjects: 60, subscribers: 50, smoke: true });
     });
     it.each([[['--scenario', 'chat', '--part', 'beats']], [['--scenario', 'chat', '--room', 'mars']], [['--scenario', 'chat', '--subscribers', '0']]])('refuses %j', (argv) => {
@@ -98,6 +98,20 @@ describe('k6 runner (AC-63)', () => {
     it('keeps the presence parts unchanged and runs load/chat', () => {
       expect(parseArgs(['--scenario', 'presence']).parts).toEqual(['beats', 'claims']);
       expect(loadDirFor('chat').replaceAll('\\', '/')).toMatch(/load\/chat$/);
+    });
+    it('SPEC-16 parts are explicit only: not in all, with their own environments and scripts', () => {
+      expect(parseArgs(['--scenario', 'chat']).parts).toEqual(['send', 'traffic', 'history']);
+      for (const part of ['burst', 'newauthors', 'trusted', 'translate']) expect(parseArgs(['--scenario', 'chat', '--part', part]).parts).toEqual([part]);
+      expect(() => parseArgs(['--scenario', 'chat', '--translate-rate', 'fast'])).toThrow();
+      expect(chatScriptFor('newauthors')).toBe('burst');
+      expect(chatScriptFor('burst')).toBe('burst');
+      expect(chatScriptFor('translate')).toBe('translate');
+      const a = parseArgs(['--scenario', 'chat', '--smoke']);
+      expect(chatEnv(a, 3009, 'burst')).toMatchObject({ RATE: '1000/min', PROFILE: 'burst', SUBJECTS_FILE: '/data/subjects.json', ROOM: 'world' });
+      expect(chatEnv(a, 3009, 'newauthors')).toMatchObject({ RATE: '20/s', PROFILE: 'newauthors' });
+      expect(chatEnv(a, 3009, 'translate')).toMatchObject({ RATE: '10/s', SUBJECTS_FILE: '/data/subjects.json' });
+      const argv = buildDockerArgs({ scenario: 'chat', script: chatScriptFor('newauthors'), loadDir: '/l', dataDir: '/d', envFile: '/e', network: undefined, hostGateway: true });
+      expect(argv).toContain('/scripts/burst.js');
     });
     it('builds the part environments', () => {
       const a = parseArgs(['--scenario', 'chat', '--smoke']);
