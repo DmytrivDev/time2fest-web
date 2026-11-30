@@ -347,12 +347,12 @@ function clearRateKeys(wt, pattern) {
   if (keys.length > 0) spawnSync('docker', ['exec', id, 'redis-cli', '-n', String(wt.redisDb), 'DEL', ...keys], { encoding: 'utf8' });
 }
 
+let sweeping = false;
 /**
  * Async twin of `clearRateKeys` for sweeps that run while k6 is up: the in-process fake Creem must not be blocked by a
  * synchronous `docker exec`. One container shell call per sweep; an overlapping sweep is skipped.
  * @param {{ redisDb: number }} wt @param {string[]} patterns
  */
-let sweeping = false;
 async function clearRateKeysAsync(wt, patterns) {
   if (sweeping) return;
   sweeping = true;
@@ -367,7 +367,7 @@ async function clearRateKeysAsync(wt, patterns) {
       });
     const id = String(await run(['ps', '-q', '--filter', 'label=com.docker.compose.project=t2f', '--filter', 'label=com.docker.compose.service=redis'])).trim();
     if (!id) return;
-    const script = patterns.map((p) => `redis-cli -n ${wt.redisDb} --scan --pattern '${p}' | xargs -r redis-cli -n ${wt.redisDb} DEL >/dev/null`).join('; ');
+    const script = patterns.map((/** @type {string} */ p) => `redis-cli -n ${wt.redisDb} --scan --pattern '${p}' | xargs -r redis-cli -n ${wt.redisDb} DEL >/dev/null`).join('; ');
     await run(['exec', id, 'sh', '-c', script]);
   } finally {
     sweeping = false;
