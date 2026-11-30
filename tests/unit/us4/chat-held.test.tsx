@@ -47,7 +47,7 @@ describe('утримане: вигляд автора', () => {
     expect(li.getAttribute('data-held')).toBe('true');
     expect(li.querySelector('[data-held-label]')!.textContent).toContain('На перевірці');
     expect(li.querySelector('time')).toBeNull();
-    expect(li.querySelector('[data-held-text]')!.className).toContain('opacity-[0.55]');
+    expect(li.querySelector('[data-held-text]')!.className).toContain('opacity-55');
     expect(li.querySelector('[data-row="reactions"]')!.getAttribute('aria-disabled')).toBe('true');
     expect(li.querySelector('button[data-msg-trigger]')).toBeNull();
     await userEvent.click(li.querySelector('[data-msg-delete]')!);
