@@ -9,10 +9,10 @@
  *   перечитування незавершених замовлень → подія на кожне.
  * - `baseUrl` — префікс адрес (`''` — той самий origin, як передстартова збірка). `dev` немає: підтверджує вебхук.
  */
-import { isCheckoutStartResponse, isOrder, isOrderEvent, isOrderList, parseSession, type Order } from '@time2fest/contracts';
+import { isCheckoutStartResponse, isFinalOrder, isOrder, isOrderEvent, isOrderList, parseSession, type Order } from '@time2fest/contracts';
 import type { CheckoutService } from '../contracts/checkout';
 import { fail, ok, type ApiResult } from '../result';
-import { AUTH_URLS, errorOf } from './auth';
+import { errorOf } from './errors';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
@@ -23,6 +23,9 @@ export const CHECKOUT_URLS = {
   cancel: (orderId: string) => `/api/orders/${encodeURIComponent(orderId)}/cancel`,
   open: '/api/me/orders?open=1',
 } as const;
+
+/** Адреса читання сесії (акаунт для особистого каналу); та сама, що в адаптері входу, але без його модуля — див. `./errors`. */
+const SESSION_READ_URL = '/api/auth/get-session';
 
 type Method = 'GET' | 'POST';
 
@@ -36,6 +39,14 @@ export interface HttpCheckoutOptions {
   channels?: ChannelNames;
   /** Адреса сесії (визначає акаунт для особистого каналу); типово — адреса входу. */
   sessionUrl?: string;
+  /**
+   * Опитування своїх незавершених замовлень, поки слухач підписаний: гість не має особистого каналу (передстартовий сайт —
+   * і транспорту), тож без нього вікно не дізналось би, що оплату підтверджено. Починається зі старту оплати чи `open()`
+   * з незавершеним замовленням і триває, доки такі є. Типово вимкнено.
+   */
+  pollOpen?: boolean;
+  /** Пауза між опитуваннями (мс). */
+  pollMs?: number;
 }
 
 /** `user:<р>#` → `orders:<р>user#`; інший вигляд — `null` (підписки немає). */
@@ -49,7 +60,7 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
   const base = options.baseUrl ?? '';
   const transportOpt = options.transport ?? null;
   const names = options.channels ?? sharedChannelNames();
-  const sessionUrl = options.sessionUrl ?? AUTH_URLS.session;
+  const sessionUrl = options.sessionUrl ?? SESSION_READ_URL;
 
   const listeners = new Set<(o: Order) => void>();
   let live: { stop(): void } | null = null;
@@ -93,6 +104,41 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
   const emit = (o: Order) => {
     for (const l of [...listeners]) l(o);
   };
+
+  // Опитування незавершених замовлень (`pollOpen`): замовлення, що зникло зі списку незавершених, — перечитуємо й сповіщаємо.
+  const tracked = new Set<string>();
+  let pollTimer: ReturnType<typeof setTimeout> | undefined;
+  const pollMs = options.pollMs ?? 3000;
+
+  function schedulePoll(): void {
+    if (!options.pollOpen || pollTimer !== undefined || tracked.size === 0 || listeners.size === 0) return;
+    pollTimer = setTimeout(() => {
+      pollTimer = undefined;
+      void pollOnce();
+    }, pollMs);
+  }
+
+  async function pollOnce(): Promise<void> {
+    const list = await call(CHECKOUT_URLS.open, 'GET', undefined, parseList);
+    if (list.ok) {
+      const openIds = new Set(list.value.map((o) => o.id));
+      for (const o of list.value) emit(o);
+      for (const id of [...tracked]) {
+        if (openIds.has(id)) continue;
+        const one = await call(CHECKOUT_URLS.status(id), 'GET', undefined, parseOrder);
+        if (one.ok) {
+          emit(one.value);
+          tracked.delete(id);
+        } else if (one.error.code === 'not_found') tracked.delete(id);
+      }
+    }
+    schedulePoll();
+  }
+
+  function track(orders: readonly Order[]): void {
+    for (const o of orders) if (!isFinalOrder(o.status)) tracked.add(o.id);
+    schedulePoll();
+  }
 
   async function accountId(): Promise<string | null> {
     const r = await call(sessionUrl, 'GET', undefined, parseSession as (v: unknown) => { user?: { id: string } | null } | null);
@@ -146,10 +192,18 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
   }
 
   return {
-    start: (req) => call(CHECKOUT_URLS.start, 'POST', req, parseStart),
+    start: async (req) => {
+      const r = await call(CHECKOUT_URLS.start, 'POST', req, parseStart);
+      if (r.ok) track([r.value.order]);
+      return r;
+    },
     status: (orderId) => call(CHECKOUT_URLS.status(orderId), 'GET', undefined, parseOrder),
     cancel: (orderId) => call(CHECKOUT_URLS.cancel(orderId), 'POST', {}, parseOrder),
-    open: () => call(CHECKOUT_URLS.open, 'GET', undefined, parseList),
+    open: async () => {
+      const r = await call(CHECKOUT_URLS.open, 'GET', undefined, parseList);
+      if (r.ok) track(r.value);
+      return r;
+    },
     subscribe(onUpdate) {
       listeners.add(onUpdate);
       live ??= startLive();
@@ -157,6 +211,8 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
         if (!listeners.delete(onUpdate) || listeners.size > 0) return;
         live?.stop();
         live = null;
+        clearTimeout(pollTimer);
+        pollTimer = undefined;
       };
     },
   };

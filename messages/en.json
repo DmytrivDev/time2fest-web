@@ -1561,5 +1561,32 @@
     "lead": "New Year around the world, midnight by midnight. Live streams from every time zone, chat and a passport of stamps.",
     "soon": "The story of the team and the project is coming soon.",
     "write": "Write to us"
+  },
+  "pay": {
+    "return": {
+      "checking": "Checking your payment…",
+      "pending": "Waiting for confirmation from Creem — usually under a minute.",
+      "paidPass": "Payment confirmed — your New Year Pass is active.",
+      "declined": "The payment did not go through — you were not charged. You can try again.",
+      "cancelled": "The payment was cancelled — you were not charged.",
+      "expired": "The time to pay ran out — the order was closed and you were not charged.",
+      "slow": "The payment is still being processed. As soon as Creem confirms it, everything switches on by itself — you can close the page.",
+      "failed": "Could not check the payment — no connection. If you were charged, your pass switches on by itself.",
+      "missing": "Order not found. If you were charged, write to us and we will sort it out.",
+      "retry": "Check again",
+      "help": "Help"
+    }
+  },
+  "auth": {
+    "email": {
+      "label": "Email",
+      "placeholder": "name@example.com",
+      "hint": "No password needed — we will email you a 6-digit code.",
+      "hintStream": "No password needed — we will send a 6-digit code.",
+      "hintSignup": "No password needed — we will email you a 6-digit code and your account is ready.",
+      "empty": "Enter your email — the sign-in code will be sent to it.",
+      "invalid": "Check your email — it looks like there is a typo.",
+      "submit": "Get the code"
+    }
   }
 }

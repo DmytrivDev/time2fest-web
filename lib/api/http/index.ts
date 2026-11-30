@@ -26,7 +26,7 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   profile: () => createHttpProfile({ transport: realtimeLoader }),
   catalog: () => createHttpCatalog(),
   chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData, sessionUrl: SESSION_URL }),
-  checkout: () => createHttpCheckout({ transport: realtimeLoader }),
+  checkout: () => createHttpCheckout({ transport: realtimeLoader, pollOpen: true }),
   passport: () => createHttpPassport({ transport: realtimeLoader }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),

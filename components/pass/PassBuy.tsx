@@ -28,6 +28,7 @@ import { passPriceVersion } from '@/lib/offers/prices';
 import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, useHasPass, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
+import { PASS_SIGN_IN, usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { usePassStore } from '@/stores/pass';
 import s from './pass.module.css';
 
@@ -135,6 +136,7 @@ export function SendCodeButton({ email, onSent }: { email: string; onSent: () =>
 /** Дрібний текст під кнопкою оплати (v102): по лівому краю, замок на рівні першого рядка; згода — другим абзацом поруч. */
 function LockLine({ stream, consent }: { stream: boolean; consent?: boolean }) {
   const t = useTranslations('pass.buy');
+  const links = usePassBuyLinks();
   return (
     <div className={s.lockLine} data-row="fine-print">
       <span aria-hidden="true" className={s.lockIcon}>
@@ -145,12 +147,12 @@ function LockLine({ stream, consent }: { stream: boolean; consent?: boolean }) {
         <p className={s.consent}>
           {t.rich('consentNote', {
             terms: (c) => (
-              <a href="/rules/" target="_blank" rel="noopener" className="t2f-focus">
+              <a href={links.terms} target="_blank" rel="noopener" className="t2f-focus">
                 {c}
               </a>
             ),
             refunds: (c) => (
-              <NextLink href="/payments/" className="t2f-focus">
+              <NextLink href={links.refunds} className="t2f-focus">
                 {c}
               </NextLink>
             ),
@@ -313,10 +315,13 @@ function PayButton({ busy, disabled, mt = 16, label }: { busy: boolean; disabled
 }
 
 /** Рядок службових посилань: «Допомога» — `/help/`, умови й повернення — `/payments/` (сторінки є з 2026-11-07). */
-function LinkRow({ items, mt = 8 }: { items: { label: string; href: string }[]; mt?: number }) {
+function LinkRow({ items, mt = 8 }: { items: { label: string; to: 'help' | 'refunds' }[]; mt?: number }) {
+  const links = usePassBuyLinks();
+  const shown = items.flatMap(({ label, to }) => (links[to] === null ? [] : [{ label, href: links[to] }]));
+  if (!shown.length) return null;
   return (
     <div className={s.linkRow} style={{ marginTop: `${mt / 16}rem` }}>
-      {items.map(({ label, href }) => (
+      {shown.map(({ label, href }) => (
         <NextLink key={label} href={href} className="t2f-focus">
           {label}
         </NextLink>
@@ -347,9 +352,13 @@ function GuestForm({ variant, onSignIn, onCodeSent }: PassBuyProps) {
       }}
     >
       {!stream ? <Head signed={false} /> : null}
-      <GoogleButton label={google ? t('googleWait') : t('google')} onClick={() => !google && !busy && flow.startGoogle()} className={stream ? a.mt12 : a.mt20} />
-      {flow.googleFailed ? <ErrorLine mt={8}>{t('googleFailed')}</ErrorLine> : null}
-      <Separator label={t('or')} margin={stream ? '14px 0' : '16px 0'} />
+      {PASS_SIGN_IN ? (
+        <>
+          <GoogleButton label={google ? t('googleWait') : t('google')} onClick={() => !google && !busy && flow.startGoogle()} className={stream ? a.mt12 : a.mt20} />
+          {flow.googleFailed ? <ErrorLine mt={8}>{t('googleFailed')}</ErrorLine> : null}
+          <Separator label={t('or')} margin={stream ? '14px 0' : '16px 0'} />
+        </>
+      ) : null}
       <EmailField value={flow.email} onChange={flow.setEmail} hint={stream ? t('emailHintStream') : t('emailHint')} error={emailError} readOnly={busy} />
       {flow.paidEmail ? (
         <div role="alert" className={s.paid} data-row="paid-email">
@@ -360,12 +369,16 @@ function GuestForm({ variant, onSignIn, onCodeSent }: PassBuyProps) {
               <span className={s.paidText}>{t('paidText')}</span>
             </span>
           </span>
-          <span className={s.paidHint}>{t('paidHint')}</span>
-          <BusyButton type="button" busy={code.busy} busyLabel={t('sending')} tone="coral" className={s.paidBtn} onClick={code.send} action="send-code">
-            <Icon name="envelope" size={18} />
-            {t('paidSend')}
-          </BusyButton>
-          {code.error ? <ErrorLine mt={8}>{code.error}</ErrorLine> : null}
+          {PASS_SIGN_IN ? (
+            <>
+              <span className={s.paidHint}>{t('paidHint')}</span>
+              <BusyButton type="button" busy={code.busy} busyLabel={t('sending')} tone="coral" className={s.paidBtn} onClick={code.send} action="send-code">
+                <Icon name="envelope" size={18} />
+                {t('paidSend')}
+              </BusyButton>
+              {code.error ? <ErrorLine mt={8}>{code.error}</ErrorLine> : null}
+            </>
+          ) : null}
         </div>
       ) : null}
       <ConsentChecks mt={stream ? 12 : 14} />
@@ -373,12 +386,14 @@ function GuestForm({ variant, onSignIn, onCodeSent }: PassBuyProps) {
       <PayButton busy={busy} disabled={flow.paidEmail} mt={flow.paidEmail ? 12 : stream ? 12 : 16} />
       <LockLine stream={stream} consent />
       <Alternatives>
-        <p className={a.switchRow} style={{ marginTop: '0.25rem' }}>
-          {t('haveAccount')}
-          <button type="button" onClick={onSignIn} className="t2f-focus">
-            {t('signIn')}
-          </button>
-        </p>
+        {PASS_SIGN_IN ? (
+          <p className={a.switchRow} style={{ marginTop: '0.25rem' }}>
+            {t('haveAccount')}
+            <button type="button" onClick={onSignIn} className="t2f-focus">
+              {t('signIn')}
+            </button>
+          </p>
+        ) : null}
         {!stream ? <ToastGift variant="page" className={s.toastGiftPage} /> : null}
       </Alternatives>
     </form>
@@ -447,7 +462,7 @@ function Pending({ variant, onDone }: { variant: PassBuyVariant; onDone?: () => 
         <span>{t.rich('pendingNote', { email, b: Bold })}</span>
       </p>
       <DoneButton variant={variant} onDone={onDone} ghost mt={16} />
-      <LinkRow items={[{ label: t('payHelp'), href: '/help/' }]} mt={4} />
+      <LinkRow items={[{ label: t('payHelp'), to: 'help' }]} mt={4} />
     </div>
   );
 }
@@ -478,7 +493,7 @@ function Failed() {
       <AccountRow email={email} note={t('failedAccount')} />
       <ConsentChecks onlyIfNeeded />
       <PayButton busy={false} label={t('retry', { price })} />
-      <LinkRow items={[{ label: t('payHelp'), href: '/help/' }, { label: t('refunds'), href: '/payments/' }]} mt={4} />
+      <LinkRow items={[{ label: t('payHelp'), to: 'help' }, { label: t('refunds'), to: 'refunds' }]} mt={4} />
     </form>
   );
 }
@@ -507,7 +522,7 @@ function StartFailed() {
       <p className={s.text}>{flow.startError === 'unavailable' ? t('startUnavailableText') : t('startFailedText')}</p>
       <ConsentChecks onlyIfNeeded />
       <PayButton busy={flow.starting || flow.phase === 'opening'} label={t('retry', { price })} />
-      <LinkRow items={[{ label: t('payHelp'), href: '/help/' }]} mt={4} />
+      <LinkRow items={[{ label: t('payHelp'), to: 'help' }]} mt={4} />
     </form>
   );
 }
@@ -527,7 +542,7 @@ function Expired() {
       <button type="button" className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem' }} onClick={() => usePassStore.setState({ phase: 'form' })} data-action="again">
         {t('again')}
       </button>
-      <LinkRow items={[{ label: t('payHelp'), href: '/help/' }]} mt={4} />
+      <LinkRow items={[{ label: t('payHelp'), to: 'help' }]} mt={4} />
     </div>
   );
 }
@@ -535,6 +550,7 @@ function Expired() {
 /** Сторінка: «Повернутися на головну»; вікно: «Дивитися далі» (закриває вікно). */
 function DoneButton({ variant, onDone, ghost, mt, homeLabel }: { variant: PassBuyVariant; onDone?: () => void; ghost?: boolean; mt: number; homeLabel?: string }) {
   const t = useTranslations('pass.buy');
+  const links = usePassBuyLinks();
   const cls = cn('t2f-focus', a.btn, ghost ? a.ghost : a.coral);
   if (variant === 'stream') {
     return (
@@ -544,7 +560,7 @@ function DoneButton({ variant, onDone, ghost, mt, homeLabel }: { variant: PassBu
     );
   }
   return (
-    <NextLink href="/" className={cls} style={{ marginTop: `${mt / 16}rem` }} data-action="done">
+    <NextLink href={links.home} className={cls} style={{ marginTop: `${mt / 16}rem` }} data-action="done">
       {homeLabel ?? t('home')}
     </NextLink>
   );
@@ -553,8 +569,9 @@ function DoneButton({ variant, onDone, ghost, mt, homeLabel }: { variant: PassBu
 /** Вікно: «Детальніше про пас» під «Дивитися далі» — сторінка пасу (вікно закривається). */
 function MoreButton({ onDone }: { onDone?: () => void }) {
   const t = useTranslations('pass.buy');
+  const links = usePassBuyLinks();
   return (
-    <NextLink href="/pass/" className={cn('t2f-focus', a.btn, a.ghost)} style={{ marginTop: '0.5rem' }} onClick={() => onDone?.()} data-action="more">
+    <NextLink href={links.pass} className={cn('t2f-focus', a.btn, a.ghost)} style={{ marginTop: '0.5rem' }} onClick={() => onDone?.()} data-action="more">
       {t('more')}
     </NextLink>
   );
@@ -630,14 +647,14 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
       <DoneButton variant={variant} onDone={onDone} mt={18} />
       {variant === 'stream' ? <MoreButton onDone={onDone} /> : null}
       {devicePass ? (
-        <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} />
+        PASS_SIGN_IN ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null
       ) : (
         <p className={cn(s.note, s.noteSm)} style={{ marginTop: '0.875rem' }}>
           <Icon name="user" size={18} />
           <span>{t.rich('signedAs', { email, b: Bold })}</span>
         </p>
       )}
-      <LinkRow items={[{ label: t('terms'), href: '/payments/' }]} mt={2} />
+      <LinkRow items={[{ label: t('terms'), to: 'refunds' }]} mt={2} />
     </div>
   );
 }
@@ -650,6 +667,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   // Пас живе лише на цьому пристрої (гість): до першого акаунта, в який ввійдуть тут (рішення 2026-11-15).
   const devicePass = session?.passOn === 'device' ? session.devicePass : null;
   const since = session?.passSince ?? undefined;
+  const links = usePassBuyLinks();
   const date = since !== undefined ? new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long' }).format(since) : null;
   return (
     <div className={col(variant)} data-phase="active">
@@ -673,14 +691,16 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
       </p>
       <DoneButton variant={variant} onDone={onDone} mt={20} homeLabel={t('toHome')} />
       {variant === 'page' ? (
-        <NextLink href="/passport/" className={cn('t2f-focus', a.btn, a.ghost)} style={{ marginTop: '0.5rem' }}>
-          {t('passport')}
-        </NextLink>
+        links.passport !== null ? (
+          <NextLink href={links.passport} className={cn('t2f-focus', a.btn, a.ghost)} style={{ marginTop: '0.5rem' }}>
+            {t('passport')}
+          </NextLink>
+        ) : null
       ) : (
         <MoreButton onDone={onDone} />
       )}
-      {devicePass ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null}
-      <LinkRow items={[{ label: t('refunds'), href: '/payments/' }, { label: t('help'), href: '/help/' }]} mt={4} />
+      {devicePass && PASS_SIGN_IN ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null}
+      <LinkRow items={[{ label: t('refunds'), to: 'refunds' }, { label: t('help'), to: 'help' }]} mt={4} />
     </div>
   );
 }

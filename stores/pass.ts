@@ -20,6 +20,7 @@ import { getService } from '@/lib/api/services';
 import { LEGAL_TEXT_VERSIONS, type CheckoutConsent } from '@/lib/api/contracts/checkout';
 import { siteState } from '@/lib/api/hooks/site';
 import { passPriceVersion } from '@/lib/offers/prices';
+import { passReturnPath } from '@/lib/pass/buyLinks';
 import { authActions, currentSession, hasPassNow } from '@/lib/api/hooks/auth';
 import { isEmail } from '@/lib/auth/email';
 import type { Ms } from '@/lib/data/types';
@@ -204,7 +205,7 @@ export const usePassStore = create<PassFlowState>()(
         .start({
           product: { kind: 'pass' },
           ...(signedIn ? {} : { email: get().email }),
-          returnPath: '/pass/',
+          returnPath: passReturnPath(),
           clientId,
           priceVersion: inputs.priceVersion,
           consent: inputs.consent,
@@ -216,6 +217,8 @@ export const usePassStore = create<PassFlowState>()(
           if (res.ok) {
             // Подія замовлення могла вже змінити фазу («чекаємо», «оплачено») — тоді не повертаємо «переходимо».
             if (get().phase === 'form' && res.value.order.status === 'open') set({ phase: 'opening' });
+            // Сторінка оплати провайдера (Creem): переходимо на видану адресу; імітація дає не-адресу (`#sim-checkout`) — лишаємось.
+            if (/^https?:\/\//i.test(res.value.checkoutUrl)) window.location.assign(res.value.checkoutUrl);
             return;
           }
           // На цю адресу пас уже оформлено — як перевірка форми; інакше — «Не вдалося відкрити оплату» (гроші не списано).

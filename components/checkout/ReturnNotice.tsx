@@ -26,6 +26,7 @@ import { StatusMessage, type StatusKind } from '@/components/primitives/StatusMe
 import { authActions } from '@/lib/api/hooks/auth';
 import { useOrderReturn, type OrderReturnState } from '@/lib/api/hooks/checkout';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
+import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 
 /** Прочитати й прибрати параметр з адреси (раз після монтування — статичний експорт не знає параметрів). */
 function takeParams(names: readonly string[]): Record<string, string> | null {
@@ -74,6 +75,7 @@ function OrderNotice({ orderId, onClose }: { orderId: string; onClose: () => voi
   const t = useTranslations('pay.return');
   const { state, retry } = useOrderReturn(orderId);
   const key = state.kind === 'paid' ? 'paidPass' : state.kind;
+  const help = usePassBuyLinks().help;
   const final = state.kind !== 'checking' && state.kind !== 'pending';
   return (
     <Strip
@@ -85,8 +87,8 @@ function OrderNotice({ orderId, onClose }: { orderId: string; onClose: () => voi
           <button type="button" onClick={retry} className="t2f-focus text-body-strong underline">
             {t('retry')}
           </button>
-        ) : state.kind === 'missing' ? (
-          <NextLink href="/help/" className="t2f-focus text-body-strong underline">
+        ) : state.kind === 'missing' && help !== null ? (
+          <NextLink href={help} className="t2f-focus text-body-strong underline">
             {t('help')}
           </NextLink>
         ) : undefined
