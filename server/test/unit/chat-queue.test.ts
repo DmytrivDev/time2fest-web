@@ -41,6 +41,14 @@ describe('owner queue rules', () => {
     expect(queueStep('auto-hidden', 'restore', null)).toEqual({ kind: 'close' });
   });
 
+  it('[А19]: dismiss of a report item on a shown message sets the count base; other dismisses only close', () => {
+    expect(queueStep('open', 'dismiss', shown, 'report')).toEqual({ kind: 'dismiss-shown' });
+    expect(queueStep('open', 'dismiss', { moderation: 'held', deletedAt: null, heldAt: 1, publishedAt: null }, 'held')).toEqual({ kind: 'close' });
+    expect(queueStep('auto-hidden', 'dismiss', { ...shown, moderation: 'hidden' }, 'report')).toEqual({ kind: 'close' });
+    expect(queueStep('open', 'dismiss', { ...shown, deletedAt: 9 }, 'report')).toEqual({ kind: 'close' });
+    expect(queueStep('closed', 'dismiss', shown, 'report')).toEqual({ kind: 'noop' });
+  });
+
   it('AC-32: restore — held → release; auto-hidden never shown → release; hidden after shown → restore-shown; ok → close', () => {
     expect(queueStep('open', 'restore', { moderation: 'held', deletedAt: null, heldAt: 1, publishedAt: null })).toEqual({ kind: 'release-held' });
     expect(queueStep('auto-hidden', 'restore', { moderation: 'hidden', deletedAt: null, heldAt: 1, publishedAt: null })).toEqual({ kind: 'release-hidden' });

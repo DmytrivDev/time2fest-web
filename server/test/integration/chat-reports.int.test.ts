@@ -211,7 +211,26 @@ describe('night rule (AC-30, EC-6, EC-7)', () => {
     expect(await item(id)).toMatchObject({ state: 'open', reporters: 4 });
   });
 
-  it('unattended off: 3 reporters leave the message shown; EC-6: on, the next report hides it', { timeout: 30_000 }, async () => {
+  it('[А19]: an owner dismiss of a report on a shown message sets the count base; earlier reports stop counting', { timeout: 30_000 }, async () => {
+    setMode(false);
+    const id = await seed();
+    for (const p of people.slice(0, 2)) expect(await report(p, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    await c.advance(1_000);
+    expect(await chat().ownerQueue.act(id, 'dismiss')).toMatchObject({ ok: true, changed: true, state: 'closed', moderation: 'ok' });
+    expect(await item(id)).toMatchObject({ state: 'closed', restored_at: String(c.now()) });
+    await c.advance(1_000);
+    setMode(true);
+    c.published.length = 0;
+    // 2 reports before the dismiss + 1 after: below the night threshold of 3 counted from the dismiss.
+    expect(await report(people[2]!, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    await chat().publisher.settled();
+    expect(await moderation(id)).toBe('ok');
+    expect(hiddenEvents(id)).toHaveLength(0);
+    expect(await item(id)).toMatchObject({ state: 'open', reporters: 3 });
+    setMode(false);
+  });
+
+  it('unattended off: 3 reporters leave the message shown; EC-6: on, the next report hides it',{ timeout: 30_000 }, async () => {
     setMode(false);
     const id = await seed();
     for (const p of people.slice(0, 3)) expect(await report(p, { room: 'world', messageId: id })).toMatchObject({ ok: true });

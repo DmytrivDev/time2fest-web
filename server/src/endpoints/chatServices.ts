@@ -14,7 +14,7 @@ import { authorIdsOf, catalogStoreOf, chatOf, rightsOf, siteOf, type ChatService
 import type { ApiFailure, Ctx, Deps } from './types';
 
 /** The per-client (`ipDay`) outer rows of the chat routes (S15-01, S15-03): keyed rows, counted by the handler. */
-export type ChatIpRow = 'chat-history-ip' | 'chat-react-ip' | 'chat-report-ip' | 'chat-send-ip';
+export type ChatIpRow = 'chat-history-ip' | 'chat-react-ip' | 'chat-report-ip' | 'chat-send-ip' | 'chat-translate-ip';
 
 /**
  * Counts one request of the client (`ipDay`) against `rowKey`; `rate_limited` beyond it, otherwise undefined. Runs in

@@ -78,6 +78,11 @@ export type QueueStep =
   | { kind: 'noop' }
   /** Close the item; the message stays as it is (dismiss, or the message already is in the asked state / deleted). */
   | { kind: 'close' }
+  /**
+   * [А19] Dismiss of a REPORT item on a shown message (the owner judged it fine): close, message unchanged, and set
+   * `restored_at`, so earlier reports no longer count toward the night auto-hide (EC-7 count base).
+   */
+  | { kind: 'dismiss-shown' }
   /** Held → ok through the hold gate (AC-7), item closed and `restored_at` set. */
   | { kind: 'release-held' }
   /** Hidden and never shown (auto-hidden review) → ok with a new `createdAt`, item closed and `restored_at` set. */
@@ -89,9 +94,15 @@ export type QueueStep =
   /** Held → hidden through the hold gate, no room publication, item closed. */
   | { kind: 'hide-held' };
 
-/** The effect of `action` on an item in `state` whose message is `message` (null = erased). */
-export function queueStep(state: QueueState, action: ChatQueueAction, message: Pick<QueueMessageLike, 'moderation' | 'deletedAt' | 'heldAt' | 'publishedAt'> | null): QueueStep {
+/** The effect of `action` on an item of `kind` in `state` whose message is `message` (null = erased). */
+export function queueStep(
+  state: QueueState,
+  action: ChatQueueAction,
+  message: Pick<QueueMessageLike, 'moderation' | 'deletedAt' | 'heldAt' | 'publishedAt'> | null,
+  kind?: QueueKind,
+): QueueStep {
   if (state === 'closed') return { kind: 'noop' };
+  if (action === 'dismiss' && kind === 'report' && message !== null && message.deletedAt === null && message.moderation === 'ok') return { kind: 'dismiss-shown' };
   if (action === 'dismiss' || message === null || message.deletedAt !== null) return { kind: 'close' };
   if (action === 'restore') {
     if (message.moderation === 'held') return { kind: 'release-held' };

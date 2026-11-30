@@ -62,6 +62,11 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // or ~150 people behind one NAT each writing twice a minute. Counted after idempotency (a repeat is free) by the
   // handler; keyed row (`ipDay` value).
   { key: 'chat-send-ip', limit: 300, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
+  // Chat translate (SPEC-16 NFR-5): anti-bot guard per device only; there is no product limit per pass (OQ-2, owner
+  // 29.11) — the shared AI ceiling is the cost guard and cache hits cost nothing. 120 a minute = 2 a second per device.
+  { key: 'chat-translate', limit: 120, windowMs: 60_000, keys: ['device'], onStoreDown: 'memory' },
+  // The same per client (S15-03 pattern): guests minted per request; keyed row (`ipDay` value, counted by the handler).
+  { key: 'chat-translate-ip', limit: 1_200, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },

@@ -60,7 +60,7 @@ export function createChatQueue(deps: ChatQueueDeps): ChatQueue {
     const item = await deps.queue.get(db, messageId);
     if (item === null) return null;
     const message = await deps.messages.get(db, messageId);
-    return { item, message, step: queueStep(item.state, action, message) };
+    return { item, message, step: queueStep(item.state, action, message, item.kind) };
   }
 
   return {
@@ -106,6 +106,10 @@ export function createChatQueue(deps: ChatQueueDeps): ChatQueue {
           break;
         case 'hide-held':
           row = await deps.hold.decide(messageId, 'hidden');
+          break;
+        case 'dismiss-shown':
+          // [А19]: the owner judged the shown message fine; the night rule counts only reports after this instant.
+          restored = true;
           break;
         case 'close':
           break;
