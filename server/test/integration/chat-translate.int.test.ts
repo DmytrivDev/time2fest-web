@@ -20,6 +20,7 @@ import { startFakeAi } from '../../../fakes/ai/server.mjs';
 import { moderationOf, rightsOf } from '../../src/endpoints/deps';
 import type { ModerationDeps } from '../../src/endpoints/types';
 import { DEVICE_COOKIE } from '../../src/platform/device';
+import { freshIp } from '../support/authClient';
 import { buildChatHarness, chatGuest, cleanSubjects, type ChatHarness, type Person } from './chat-support';
 import { testDeps } from './helpers';
 
@@ -305,6 +306,25 @@ describe('failures (AC-39, AC-40, AC-41)', () => {
     expect(await translate(p, { messageId: id, to: 'fr' })).toMatchObject({ status: 200, value: { text: `secret text ${id}`, from: 'fr' } });
     expect(await requests()).toHaveLength(0);
     expect(await cacheRows(id)).toHaveLength(0);
+  });
+});
+
+describe('per-client anti-bot row (S16-02, owner 30.11)', () => {
+  it('chat-translate-ip: 120 a minute from one address pass the row, the 121st is rate_limited', { timeout: 120_000 }, async () => {
+    // Two devices behind one address, so the per-device row (also 120) never trips first. No pass: each call is
+    // counted by the address row before the pass check, then answered forbidden — no AI, nothing cached.
+    const ip = freshIp();
+    const a = { ...(await chatGuest(c, 'ipa', made)), ip };
+    const b = { ...(await chatGuest(c, 'ipb', made)), ip };
+    const body = { messageId: `${run}-nope`, to: 'en' };
+    for (let i = 0; i < 120; i += 1) {
+      const r = await translate(i % 2 === 0 ? a : b, body);
+      expect(r.error?.code, `call ${i + 1}`).not.toBe('rate_limited');
+    }
+    const over = await translate(a, body);
+    expect(over.error?.code).toBe('rate_limited');
+    expect(over.error?.retryAfterMs ?? 0).toBeGreaterThan(0);
+    expect((await requests()).length).toBe(0);
   });
 });
 
