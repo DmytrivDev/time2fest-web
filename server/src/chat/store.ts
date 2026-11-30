@@ -416,6 +416,10 @@ export function createSqlRoomSettingsStore(): RoomSettingsStore {
       const r = res.rows[0];
       return r === undefined ? null : of(r);
     },
+    async all(db) {
+      const res = await db.query(`SELECT room, slow_seconds FROM chat_room_settings`);
+      return new Map(res.rows.map((r: Record<string, unknown>) => [String(r.room), num(r.slow_seconds)]));
+    },
     async setSlow(db, room, seconds, at) {
       const res = await db.query(
         `INSERT INTO chat_room_settings (room, slow_seconds, updated_at) VALUES ($1, $2, $3)

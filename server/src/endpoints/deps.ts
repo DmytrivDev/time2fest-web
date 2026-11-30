@@ -47,7 +47,8 @@ import { createAuthorPathService, type AuthorPathService } from '../presence/aut
 import { stampCatalogOf, type StampCatalog } from '../domain/passport/stampView';
 import { parseChatConfig, type ChatConfig } from '../domain/chat/config';
 import type { RightsDb } from '../rights/ports';
-import type { QueueStore, ReactionStore, RoomSettingsStore } from '../chat/ports';
+import type { AiStatePort, QueueStore, ReactionStore, RoomSettingsStore } from '../chat/ports';
+import { createChatSlowMode, type ChatSlowMode } from '../chat/slowMode';
 import {
   createSqlHoldStore,
   createSqlMessageStore,
@@ -459,6 +460,40 @@ export interface ChatServices {
   mode: ChatMode;
   /** The chat moderation settings (AC-25); a test may replace `read`. */
   moderationSettings: ChatModerationSettingsSource;
+  /** SPEC-16 [П-5]: the moderation task state as chat sees it (`fallback` → fallback slow mode, filter-only holds). */
+  ai: ChatAiState;
+  /** SPEC-16 [П-5]: the effective slow mode of the rooms and its 1 s ticker pass. */
+  slowMode: ChatSlowMode;
+}
+
+/** The AI state port of the chat; a test may `override` it (the harness has no provider layer it controls). */
+export interface ChatAiState extends AiStatePort {
+  override(fallback: (() => boolean) | null): void;
+}
+
+/** `fallback()` = the moderation task of `deps`'s provider layer is in state `fallback`; no moderation wiring → false. */
+function chatAiStateOf(deps: Deps): ChatAiState {
+  let override: (() => boolean) | null = null;
+  return {
+    fallback() {
+      if (override !== null) return override();
+      if (deps.moderation === undefined) return false;
+      return deps.moderation.layer.state('moderation').state === 'fallback';
+    },
+    override(next) {
+      override = next;
+    },
+  };
+}
+
+/** The stored unattended mode of `deps` as the chat reads it ([П-6], AC-45); no unattended wiring → off. */
+function unattendedSourceOf(deps: Deps): () => Promise<{ on: boolean; version: number }> {
+  return async () => {
+    if (deps.unattended === undefined) return { on: false, version: 0 };
+    const store = deps.unattended.store;
+    const state = await store.inTransaction(null, (t) => store.state(t));
+    return { on: state.on, version: state.version };
+  };
 }
 
 /**
@@ -513,7 +548,10 @@ export function chatOf(served: Deps): ChatServices {
     const observerCtx = (now: number): ChatObserverCtx => ({ now, fast: () => deps.redis, db, messages, system: () => chatSystemOf(deps) });
     const holds = createSqlHoldStore();
     const queue = createSqlQueueStore();
-    const mode = createChatMode();
+    const mode = createChatMode(unattendedSourceOf(deps));
+    const ai = chatAiStateOf(deps);
+    const settings = createSqlRoomSettingsStore();
+    const moderationSettings = chatModerationSettingsOf(deps);
     const hold = createChatHold({
       db,
       holds,
@@ -528,16 +566,17 @@ export function chatOf(served: Deps): ChatServices {
         return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
       },
       fallback: (text) => fallbackVerdict('message', text),
+      fallbackNow: () => ai.fallback(),
       clock: { now: () => deps.clock.now() },
       alarm: { raise: (a) => deps.alarm.raise(a) },
       log: deps.log,
     });
-    built = {
+    const services: ChatServices = {
       config: parsed.config,
       db,
       messages,
       reactions,
-      settings: createSqlRoomSettingsStore(),
+      settings,
       publisher,
       updates,
       faults,
@@ -554,7 +593,22 @@ export function chatOf(served: Deps): ChatServices {
       queue,
       hold,
       mode,
-      moderationSettings: chatModerationSettingsOf(deps),
+      moderationSettings,
+      ai,
+      slowMode: createChatSlowMode({
+        db,
+        fast: () => deps.redis,
+        memory: deps.memory,
+        settings,
+        defaultSeconds: parsed.config.slowModeSeconds,
+        // Read on each call: a test may replace the moderation settings source after the build.
+        moderation: () => services.moderationSettings.read(),
+        ai,
+        mode,
+        publisher,
+        clock: { now: () => deps.clock.now() },
+        log: deps.log,
+      }),
       async flushNow() {
         const now = deps.clock.now();
         await hold.settled();
@@ -564,6 +618,7 @@ export function chatOf(served: Deps): ChatServices {
         await publisher.settled();
       },
     };
+    built = services;
     chatCache.set(deps, built);
   }
   return built;

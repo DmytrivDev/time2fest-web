@@ -4,7 +4,9 @@
  * drives every window. Fast-store keys carry a real-time TTL only for cleanup; the decision compares stored clock times.
  * - Room window: the rooms a subject wrote to in the sliding window (`chat:rooms:<subject>`, JSON list), rule `roomAllowed`.
  * - Interval: one send per `sendIntervalMs` per subject (`chat:int:<subject>`, `SET NX PX` + stored time).
- * - Slow mode: the room's seconds (`chat_room_settings`, else the config) and the subject's last send into the room.
+ * - Slow mode: the room's effective seconds (SPEC-16 [П-5]: max of manual, spike, fallback, night — `slowMode`; without
+ *   it the SPEC-15 rule: `chat_room_settings`, else the config) and the subject's last send into the room. An accepted
+ *   send is also counted for the spike (`recordRoom`).
  * - Reactions: `reactionsPerMin` per subject per clock minute (`chat:react:<subject>:<minute index>`, one atomic
  *   counter, S15-05; AC-25).
  * The room window is a read-modify-write list; it is not raced because the interval claim (`SET NX`) lets only one send
@@ -16,6 +18,7 @@ import { roomWriteAllowed as roomRule } from '@time2fest/rules/text';
 import type { FastStore } from '../ports';
 import type { RightsQuery } from '../rights/ports';
 import type { RoomSettingsStore } from './ports';
+import type { ChatSlowMode } from './slowMode';
 import type { ChatMessageStore } from './store';
 
 export interface ChatLimitsDeps {
@@ -27,6 +30,8 @@ export interface ChatLimitsDeps {
   /** The slow-mode read of the subject's last message in a room (A15-04). */
   messages: Pick<ChatMessageStore, 'lastSentAt'>;
   config: Pick<ChatConfig, 'sendIntervalMs' | 'roomsPer10Min' | 'roomWindowMs' | 'slowModeSeconds'> & Partial<Pick<ChatConfig, 'reactionsPerMin'>>;
+  /** SPEC-16 effective slow mode and spike counting; absent → the room's own row (SPEC-15). */
+  slowMode?: Pick<ChatSlowMode, 'effective' | 'recordSend'>;
 }
 
 export type IntervalClaim = { ok: true } | { ok: false; retryAfterMs: number };
@@ -96,11 +101,16 @@ export function createChatLimits(deps: ChatLimitsDeps): ChatLimits {
         hits.push({ room, at: now });
         await s.set(roomsKey(subject), JSON.stringify(hits), cfg.roomWindowMs + TTL_SLACK_MS);
       });
+      await deps.slowMode?.recordSend(room, now);
     },
 
     async slow(db, room, subject) {
-      const row = await deps.settings.get(db, room);
-      const slowSeconds = row !== null ? row.slowSeconds : cfg.slowModeSeconds;
+      let slowSeconds: number;
+      if (deps.slowMode !== undefined) slowSeconds = await deps.slowMode.effective(db, room);
+      else {
+        const row = await deps.settings.get(db, room);
+        slowSeconds = row !== null ? row.slowSeconds : cfg.slowModeSeconds;
+      }
       if (slowSeconds <= 0) return { slowSeconds: 0, lastSentInRoomAt: null };
       return { slowSeconds, lastSentInRoomAt: await deps.messages.lastSentAt(db, room, subject) };
     },

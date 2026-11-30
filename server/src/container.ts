@@ -54,6 +54,7 @@ import { createDispatcher } from './endpoints/pipeline';
 import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
 import { UPDATE_TICK_MS } from './chat/updates';
 import { HOLD_SWEEP_MS } from './chat/hold';
+import { SLOW_TICK_MS } from './chat/slowMode';
 import { SAMPLE_INTERVAL_MS } from './domain/presence/healthSigns';
 import type { AppEnv, Deps, EventPorts, LiveWiring, ModerationDeps, RouteRow, SiteWiring } from './endpoints/types';
 import { createEdgeGate, type EdgeGate } from './platform/edge';
@@ -126,6 +127,7 @@ const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
 const CHAT_TICKER_KEY = Symbol.for('t2f.chatTicker');
 const CHAT_HOLD_TICKER_KEY = Symbol.for('t2f.chatHoldTicker');
+const CHAT_SLOW_TICKER_KEY = Symbol.for('t2f.chatSlowTicker');
 const BACKGROUND_RETRY_MS = 5_000;
 
 /** The thin typed getters over the ports `createDeps` sets on `Deps` (re-exported for the callers of the root). */
@@ -1013,6 +1015,32 @@ export function startChatHoldTicker(deps: Deps, intervalMs: number = HOLD_SWEEP_
   });
 }
 
+/** The chat re-reads the stored unattended mode every this many slow-mode passes (≈ 10 s; AC-45, a missed event). */
+export const CHAT_MODE_REFRESH_PASSES = 10;
+
+/**
+ * The slow-mode ticker of one process (SPEC-16 [П-5], [П-6]; AC-20 … AC-23, AC-43 … AC-45): every second the effective
+ * slow mode of the followed rooms, one `slow-mode` event per change across nodes (fast-store claim). Its first pass
+ * and every 10th re-read the stored unattended mode (boot ≤ 10 s, and the net under a missed `unattended.changed`).
+ * Like the chat ticker, not started in `test` unless `T2F_CHAT_TICKER=1`: tests call `chatOf(deps).slowMode.tick(now)`
+ * and `chatOf(deps).mode.refresh()` themselves.
+ */
+export function startChatSlowTicker(deps: Deps, intervalMs: number = SLOW_TICK_MS): Ticker {
+  const chat = chatOf(deps);
+  let pass = 0;
+  return startTicker({
+    tick: async () => {
+      if (pass % CHAT_MODE_REFRESH_PASSES === 0) await chat.mode.refresh();
+      pass += 1;
+      await chat.slowMode.tick(deps.clock.now());
+    },
+    onError: () => {
+      deps.log.warn({ event: 'chat_slow_tick', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
 /** Starts the ops runner of `deps` (SPEC-13b [П-5]) on its ticker; `undefined` without ops. */
 export function startOpsTickerOf(deps: Deps, intervalMs?: number): OpsRunner | undefined {
   if (!deps.ops || !deps.opsRunner) return undefined;
@@ -1046,7 +1074,13 @@ export function startProcessBackground(): void {
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
     // `test` drives the tick through the `chat-flush` door, unless `T2F_CHAT_TICKER=1` (P4b stack proof).
-    if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
+    if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') {
+      g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
+      g[CHAT_SLOW_TICKER_KEY] ??= startChatSlowTicker(getDeps());
+    } else {
+      // `test` without the tickers still reads the unattended mode at boot (AC-45); events keep it current.
+      void chatOf(getDeps()).mode.refresh();
+    }
     g[CHAT_HOLD_TICKER_KEY] ??= startChatHoldTicker(getDeps());
     if (!g[MODERATION_TIMERS_KEY]) {
       pageMissingAiKeys(getDeps());

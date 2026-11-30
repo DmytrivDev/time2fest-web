@@ -1,7 +1,8 @@
 /**
  * The hold pipeline of the chat (SPEC-16 [П-3]; AC-7 … AC-10, AC-14, AC-15, AC-54), application ring.
  *
- * - `start(row)`: the async verdict of a new author's held message (in-process promise, never awaited by send).
+ * - `start(row)`: the async verdict of a new author's held message (in-process promise, never awaited by send). While
+ *   the moderation task is in state `fallback` (W22, AC-20) no AI is asked: the fallback filter decides at once.
  * - `sweep(now)`: the 1 s ticker; held rows of new authors with no decision 5 s after `held_at` (slow AI, or a node
  *   that restarted) are decided by the fallback filter and raise `chat/hold-overdue` (AC-10, AC-54).
  * - `decide(...)`: every decision is one conditional UPDATE (`ChatHoldStore.claimDecision`) — the only gate, so the
@@ -38,6 +39,8 @@ export interface ChatHoldDeps {
   verdict(text: string): Promise<VerdictOutcome>;
   /** `fallbackVerdict(kind 'message')` of `@time2fest/rules/text/fallback`. */
   fallback(text: string): 'allow' | 'block';
+  /** True while the moderation task is in state `fallback` (no provider call is made then). Absent → never. */
+  fallbackNow?(): boolean;
   clock: { now(): number };
   alarm: Alarm;
   log: { warn(fields: Record<string, unknown>): void };
@@ -119,6 +122,16 @@ export function createChatHold(deps: ChatHoldDeps): ChatHold {
 
   return {
     start(row) {
+      if (deps.fallbackNow?.() === true) {
+        // AI in fallback: the filter's outcome now, no 5 s wait and no overdue alarm (it is not overdue).
+        track(
+          apply(row, { kind: 'fallback', outcome: deps.fallback(row.text ?? '') }).then(
+            () => undefined,
+            () => deps.log.warn({ event: 'chat-hold-decide-failed' }),
+          ),
+        );
+        return;
+      }
       const run = (async () => {
         let outcome: VerdictOutcome;
         try {

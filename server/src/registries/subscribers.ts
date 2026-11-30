@@ -4,9 +4,11 @@
  */
 import { processDeps } from '../adapters/processDeps';
 import { createCatalogR2Subscriber } from '../catalog/copy';
+import { modeStateOf } from '../chat/mode';
 import { createTimePendingSubscriber, type TimePendingDeps, type TimePendingEventBase } from '../chat/timePending';
 import { realClock } from '../clock';
-import { chatSystemOf } from '../endpoints/deps';
+import { chatOf, chatSystemOf } from '../endpoints/deps';
+import type { Deps } from '../endpoints/types';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { createLiveFanOutSubscribers } from '../live/fanout';
 import { assertRegistry } from '../platform/registry';
@@ -14,6 +16,7 @@ import { createSchedulerRecomputeSubscribers } from '../scheduler/recompute';
 import { createSiteFanOutSubscribers } from '../site/fanout';
 import { createRebuildSubscriber } from '../site/rebuild';
 import { createClockRefreshSubscriber } from '../timekeeping/shared';
+import { UNATTENDED_CHANGED_TOPIC } from '../unattended/service';
 
 const RECORDED = Symbol.for('t2f.test.recordedEvents');
 
@@ -81,9 +84,27 @@ function processTimePendingDeps(): Promise<TimePendingDeps> {
 }
 const chatTimePending = createTimePendingSubscriber(processTimePendingDeps);
 
+/**
+ * The chat follows the unattended mode (SPEC-16 [П-6], [А8], AC-43, AC-44): the event's state goes to this process's
+ * chat mode (an older version is ignored); the slow-mode ticker publishes the new effective values ≤ 3 s.
+ */
+export function createChatUnattendedSubscriber(depsOf: () => Promise<Deps>): EventSubscriber {
+  return {
+    key: 'chat-unattended',
+    topic: UNATTENDED_CHANGED_TOPIC,
+    async handle(event) {
+      const state = modeStateOf(event.payload);
+      if (state === null) return;
+      chatOf(await depsOf()).mode.apply(state);
+    },
+  };
+}
+const chatUnattended = createChatUnattendedSubscriber(processDeps);
+
 export const subscriberRegistry: readonly EventSubscriber[] = [
   catalogR2Copy,
   chatTimePending,
+  chatUnattended,
   clockRefresh,
   liveFanOutChange,
   liveFanOutPatch,

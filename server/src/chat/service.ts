@@ -25,6 +25,7 @@ import type { ChatLimits } from './limits';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from './observers';
 import type { ChatMessageRow, ChatModeration, ModePort, NewChatMessage, QueueStore, ReactionStore, RoomSettingsStore } from './ports';
 import type { ChatPublisher } from './publisher';
+import type { ChatSlowMode } from './slowMode';
 import type { ChatUpdates } from './updates';
 import type { ChatMessageStore } from './store';
 import { messageWireOf } from './store';
@@ -179,7 +180,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
   }
 
   // SPEC-16 [А3]: a new author in a hold room is stored `held` without waiting for the AI (AC-6); everybody else
-  // gets the verdict before the insert (AC-5). P5 records the spike count here.
+  // gets the verdict before the insert (AC-5). The spike count is recorded with the room window (`recordRoom`).
   let holdNew = false;
   if (deps.hold !== undefined) {
     const s = await deps.hold.settings();
@@ -302,6 +303,8 @@ export interface ChatActionsDeps {
   log: { warn(fields: Record<string, unknown>): void };
   /** SPEC-16 AC-13: the author's remove of a held message takes its owner queue item away. Absent → no queue. */
   queue?: Pick<QueueStore, 'remove'>;
+  /** SPEC-16 AC-23: the history carries the effective slow mode; absent → the room's own row (SPEC-15). */
+  slowMode?: Pick<ChatSlowMode, 'effective'>;
 }
 
 export interface ChatActionsService {
@@ -331,7 +334,7 @@ export function createChatActionsService(deps: ChatActionsDeps): ChatActionsServ
       const counts = await deps.reactions.counts(db, rows.map((r) => r.id), viewer ?? undefined);
       const value: ChatHistoryWire = { messages: rows.map((r) => messageWireOf(r, counts.get(r.id), viewer)), channel };
       // Slow mode for a reader who opens the room while it is on (otherwise only a `slow-mode` push tells).
-      const slow = (await deps.settings.get(db, room))?.slowSeconds ?? 0;
+      const slow = deps.slowMode !== undefined ? await deps.slowMode.effective(db, room) : ((await deps.settings.get(db, room))?.slowSeconds ?? 0);
       if (slow > 0) value.slowModeSeconds = slow;
       // Viewer fields only in the private (session) answer ([А4], AC-18).
       if (viewer !== null) value.viewerAuthorId = await deps.authorIdOf(viewer, deps.clock.now());

@@ -30,7 +30,7 @@ export function chatSendOf(deps: Deps): ChatSendService {
       db: chat.db,
       messages: chat.messages,
       publisher: chat.publisher,
-      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
+      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config, slowMode: chat.slowMode }),
       observers: chat.observers,
       observerCtx: chat.observerCtx,
       clock: { now: () => deps.clock.now() },

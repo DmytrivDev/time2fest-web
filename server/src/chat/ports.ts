@@ -82,6 +82,8 @@ export interface ReactionStore {
 
 export interface RoomSettingsStore {
   get(db: RightsQuery, room: string): Promise<ChatRoomSettingsRow | null>;
+  /** Every room's manual slow-mode seconds (SPEC-16 slow-mode ticker; the table holds one row per room at most). */
+  all(db: RightsQuery): Promise<Map<string, number>>;
   /** Upserts the slow-mode seconds of the room. */
   setSlow(db: RightsQuery, room: string, seconds: number, at: number): Promise<ChatRoomSettingsRow>;
 }

@@ -47,6 +47,11 @@ export interface ChatHarness {
    * SPEC-15 suites keep the trusted path (verdict before insert); hold suites set `holdNewAuthorsRooms: ['world']`.
    */
   setChatModeration(patch: Partial<ChatModerationSettings>): void;
+  /**
+   * SPEC-16 P5: whether the moderation task counts as `fallback` for the chat (fallback slow mode, filter-only holds).
+   * The harness has no AI provider configured (its layer would say `fallback`), so the default is `false`.
+   */
+  setAiFallback(on: boolean): void;
   setSwitches(patch: Partial<SiteSwitches>): void;
   /** Moves the frozen server clock forward. */
   advance(ms: number): Promise<number>;
@@ -129,6 +134,8 @@ export async function buildChatHarness(): Promise<ChatHarness> {
     };
   });
   chatOf(h.deps).moderationSettings = { read: async () => chatModeration };
+  let aiFallback = false;
+  chatOf(h.deps).ai.override(() => aiFallback);
   let at = T0;
   const setClock = async (t: number) => expect((await h.call('/api/_test/clock', { body: { at: t, frozen: true } })).status).toBe(200);
   await setClock(at);
@@ -149,6 +156,9 @@ export async function buildChatHarness(): Promise<ChatHarness> {
     },
     setChatModeration: (patch) => {
       chatModeration = { ...chatModeration, ...patch };
+    },
+    setAiFallback: (on) => {
+      aiFallback = on;
     },
     setSwitches: (patch) => {
       switches = { ...switches, ...patch };

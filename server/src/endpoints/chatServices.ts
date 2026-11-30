@@ -47,7 +47,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       settings: chat.settings,
       publisher: chat.publisher,
       updates: chat.updates,
-      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config }),
+      limits: createChatLimits({ fast: () => deps.redis, memory: deps.memory, settings: chat.settings, messages: chat.messages, config: chat.config, slowMode: chat.slowMode }),
       clock: { now: () => deps.clock.now() },
       async catalogIsos() {
         const now = deps.clock.now();
@@ -67,6 +67,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       },
       log: deps.log,
       queue: chat.queue,
+      slowMode: chat.slowMode,
     });
     actionsCache.set(chat, built);
   }
