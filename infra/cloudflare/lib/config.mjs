@@ -90,7 +90,7 @@ export const SECRET_ENV_NAMES = [
 
 /**
  * @param {string} envName
- * @returns {{ path: string, envs: 'all' | string[], sources?: string[], mainDomain?: boolean }[]}
+ * @returns {{ path: string, envs: 'all' | string[], sources?: string[], mainDomain?: boolean, method?: string }[]}
  */
 export function exemptPathsFor(envName) {
   return EXEMPT_PATHS.filter((e) => e.envs === 'all' || e.envs.includes(envName));
