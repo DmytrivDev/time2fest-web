@@ -7,12 +7,14 @@
  * SPEC-14: handler `stamps` (`presence/subjectData.ts`, same scope wiring) and declarative `presence-beats` (Redis beat
  * keys, TTL 48 h, `presence/intake.ts` `PRESENCE_KEY_TTL_MS`).
  * SPEC-15: handler `chat` (`chat/subjectData.ts`; messages and reactions over `chatOf` of the scope's deps).
+ * SPEC-16: the `chat` handler also covers reports, held messages and the translation cache (AC-52, AC-53); declarative
+ * `chat-reports` states the retention of reports (30 days after the holiday; purge job SPEC-20).
  */
 import { rightsDbOf } from '../auth/pool';
 import { requireSubjectDataDeps } from '../auth/scope';
 import { authSubjectData, rightsSubjectData } from '../auth/subjectData';
 import { intervalKey, REACTION_WINDOW_MS, reactionsKey, roomsKey } from '../chat/limits';
-import { createChatSubjectData } from '../chat/subjectData';
+import { CHAT_RETENTION, createChatSubjectData } from '../chat/subjectData';
 import { idemKey } from '../platform/idempotency';
 import type { FastStore } from '../ports';
 import { chatOf } from '../endpoints/deps';
@@ -53,6 +55,13 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
       },
     };
   }),
+  {
+    capability: 'chat-reports',
+    declarative: true,
+    retention: CHAT_RETENTION,
+    description:
+      'Chat reports (`chat_reports`: message, reporter subject, room, time): handled by the `chat` row — export lists the reports of the subject, erase/anonymise replaces the reporter with `erased:<uuid>` so queue counts stay. Kept 30 days after the holiday (purge job: SPEC-20).',
+  },
   {
     capability: 'ip-day-fingerprint',
     declarative: true,

@@ -57,7 +57,11 @@ export interface AiProvider {
   /** False when the key is absent: every call answers `not-configured` without a network request. */
   readonly configured: boolean;
   moderate(text: string, lang: string | undefined, signal: AbortSignal): Promise<ProviderAnswer<ModerationRaw>>;
-  translate(input: TranslationInput, signal: AbortSignal): Promise<ProviderAnswer<{ text: string }>>;
+  /**
+   * `options.maxInputChars`: the caller's input cap for this call (SPEC-16 [А16]); the adapter scales its output budget
+   * (`max_tokens`) with it, absent → the SPEC-09 default.
+   */
+  translate(input: TranslationInput, signal: AbortSignal, options?: { maxInputChars?: number }): Promise<ProviderAnswer<{ text: string }>>;
   /** A minimal real call that checks the provider answers (health). */
   probe(signal: AbortSignal): Promise<ProviderAnswer<ModerationRaw>>;
 }

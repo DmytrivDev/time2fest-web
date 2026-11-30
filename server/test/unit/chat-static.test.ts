@@ -5,6 +5,7 @@
  *   (comments may name the refused kinds);
  * - no DeepSeek anywhere, comments included (case-insensitive);
  * - no wall clock: no `Date.now()` in code (time comes from the injected server clock).
+ * - SPEC-16 W39 (NFR-7, NFR-10): the scan covers the new SPEC-16 chat files; the only AI provider wired is anthropic.
  * A missing web file is skipped with a note (P11 re-runs this test).
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -84,6 +85,30 @@ describe('chat static checks (AC-51, NFR-8)', () => {
     expect(scanned.length).toBeGreaterThan(200);
     const hits = scanned.filter((f) => /deepseek/i.test(readFileSync(f, 'utf8'))).map((f) => relative(ROOT, f));
     expect(hits).toEqual([]);
+  });
+
+  // SPEC-16 W39 (NFR-10, В2): the provider wiring knows one AI provider — Anthropic. Every function returning an
+  // `AiProvider` lives in an `adapters/ai*.ts` file and declares `id: 'anthropic'`; the container builds only
+  // `createAnthropicProvider`; the missing-key page lists only `anthropic`.
+  it('the only AI provider wired is anthropic (NFR-10)', () => {
+    const adapters = join(SERVER, 'src/adapters');
+    const providerFiles = readdirSync(adapters)
+      .map((n) => join(adapters, n))
+      .filter((f) => statSync(f).isFile())
+      .filter((f) => /\):\s*AiProvider\s*\{/.test(codeOf(readFileSync(f, 'utf8'))));
+    expect(providerFiles.map((f) => relative(SERVER, f).replace(/\\/g, '/'))).toEqual(['src/adapters/aiAnthropic.ts']);
+    const ids = [...codeOf(readFileSync(providerFiles[0]!, 'utf8')).matchAll(/\bid:\s*['"`]([^'"`]+)['"`]/g)].map((m) => m[1]);
+    expect(ids).toEqual(['anthropic']);
+    const container = codeOf(readFileSync(join(SERVER, 'src/container.ts'), 'utf8'));
+    expect([...new Set([...container.matchAll(/\bcreate(\w+)Provider\s*\(/g)].map((m) => m[1]))]).toEqual(['Anthropic']);
+    const keyList = /for \(const \[provider, name\] of (\[\[.*?\]\]) as const\)/.exec(container)?.[1];
+    expect(keyList).toBe("[['anthropic', 'ANTHROPIC_API_KEY']]");
+    // No module outside the adapters returns an AiProvider (a second provider would have to be built somewhere).
+    const elsewhere = walk(join(SERVER, 'src'))
+      .filter((f) => !f.startsWith(adapters))
+      .filter((f) => /\):\s*AiProvider\s*\{/.test(codeOf(readFileSync(f, 'utf8'))))
+      .map((f) => relative(SERVER, f));
+    expect(elsewhere).toEqual([]);
   });
 
   it('the rules catch what they forbid', () => {

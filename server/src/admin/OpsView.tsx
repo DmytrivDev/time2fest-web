@@ -124,6 +124,13 @@ export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
               {`${T.nightSpend}: ${b.moderation.night ? `${b.moderation.night.usd} ${T.spendOf} ${b.moderation.night.ceilingUsd} (${b.moderation.night.percent}%)` : T.noData}`}
               {` · ${T.monthSpend}: ${b.moderation.month ? `${b.moderation.month.usd} ${T.spendOf} ${b.moderation.month.ceilingUsd} (${b.moderation.month.percent}%)` : T.noData}`}
             </p>
+            {b.moderation.chat !== undefined && (
+              <p>
+                {b.moderation.chat === null
+                  ? `${T.chatQueue}: ${T.noData}`
+                  : `${T.chatQueue}: ${b.moderation.chat.moderationQueue} · ${T.chatHeld}: ${b.moderation.chat.held}${b.moderation.chat.oldestHeldAgeMs === null ? '' : ` (${T.chatOldest} ${Math.round(b.moderation.chat.oldestHeldAgeMs / 1000)} ${T.seconds})`}`}
+              </p>
+            )}
             <ul>
               {b.moderation.tasks.map((t) => (
                 <li key={t.task}>{`${T.tasks} ${t.task}: ${t.state}${t.reason ? ` (${t.reason})` : ''}`}</li>

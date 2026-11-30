@@ -41,7 +41,7 @@ describe('subject-data registry', () => {
     expect(await runSubjectData('export', 'subj-3', declarations)).toEqual({
       ok: true,
       results: {},
-      declarative: ['auth-codes', 'ip-day-fingerprint', 'presence-beats'],
+      declarative: ['auth-codes', 'chat-reports', 'ip-day-fingerprint', 'presence-beats'],
     });
   });
 });

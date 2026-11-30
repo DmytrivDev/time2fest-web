@@ -5,7 +5,8 @@
  */
 import { sql } from '@payloadcms/db-postgres';
 import type { Payload } from 'payload';
-import { alarmStoreOf, catalogStoreOf, liveOf, moderationOf, siteOf } from '../endpoints/deps';
+import { readChatModerationMetrics } from '../chat/metrics';
+import { alarmStoreOf, catalogStoreOf, chatOf, liveOf, moderationOf, siteOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
 import { liveView } from '../live/actions';
 import type { OverviewSources } from '../ops/overview';
@@ -95,6 +96,11 @@ export async function overviewSourcesOf(deps: Deps): Promise<OverviewSources> {
       const m = moderationOf(deps);
       const totals = m.spend.totals();
       const bucket = (b: { usd: number; ceilingUsd: number } | null) => (b === null ? null : { usd: b.usd, ceilingUsd: b.ceilingUsd, percent: pct(b.usd, b.ceilingUsd) });
+      // SPEC-16 AC-54: the chat metrics ride in this block; a failed read gives `null`, never fails the block.
+      const chatMetrics = await (async () => {
+        const chat = chatOf(deps);
+        return readChatModerationMetrics(await chat.db(), chat.holds, deps.clock.now());
+      })().catch(() => null);
       return {
         tasks: (['moderation', 'translation'] as const).map((task) => {
           const s = m.layer.state(task);
@@ -103,6 +109,7 @@ export async function overviewSourcesOf(deps: Deps): Promise<OverviewSources> {
         providers: m.layer.stats().map((p) => ({ provider: p.provider, task: p.task, status: p.status })),
         night: bucket(totals.night),
         month: bucket(totals.month),
+        chat: chatMetrics,
       };
     },
     async backups() {

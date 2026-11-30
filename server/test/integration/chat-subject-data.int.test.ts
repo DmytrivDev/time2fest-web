@@ -5,6 +5,9 @@
  *   and no real id / nick / flag / badges, the subject's reactions are gone and the counts drop, quotes of its
  *   message lose the nick, the touched message gets an `update` with the lower count; nobody else is touched;
  * - the registry row is present, sorted, with its declarative retention «30 днів після свята».
+ * SPEC-16 W40 (AC-52, AC-53, EC-16): export also lists the subject's reports (no other reporter) and its held messages;
+ * erase unlinks the reports (`erased:<uuid>`, queue count unchanged), anonymises held messages like the others and deletes
+ * the cached translations of the subject's messages; the declarative `chat-reports` row states the retention.
  * Seams (chat-support): catalog, switches, verdict fake, recorded channel, frozen server clock.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -102,7 +105,7 @@ describe('subject-data row chat (AC-39)', () => {
     const idemPrefix = idemKey(gone.subject, 'chat-send', '');
     const erased = await runSubjectDataInScope(c.h.deps, 'erase', gone.subject, chatRow);
     expect(erased.ok, JSON.stringify(erased)).toBe(true);
-    expect((erased as { results: Record<string, unknown> }).results.chat as ChatSubjectErase).toEqual({ messages: 1, reactions: 1 });
+    expect((erased as { results: Record<string, unknown> }).results.chat as ChatSubjectErase).toEqual({ messages: 1, reactions: 1, reports: 0, translations: 0 });
     expect(await redis.get(intervalKey(gone.subject))).toBeNull();
     expect(await redis.get(roomsKey(gone.subject))).toBeNull();
     expect(await redis.deleteByPrefix(idemPrefix)).toBe(0);
@@ -141,8 +144,83 @@ describe('subject-data row chat (AC-39)', () => {
 
     // Export after erase: nothing held; a second erase is a no-op.
     const again = await runSubjectDataInScope(c.h.deps, 'export', gone.subject, chatRow);
-    expect((again as { results: Record<string, unknown> }).results.chat).toEqual({ messages: [], reactions: [], authorIds: [] });
+    expect((again as { results: Record<string, unknown> }).results.chat).toEqual({ messages: [], reactions: [], reports: [], authorIds: [] });
     const twice = await runSubjectDataInScope(c.h.deps, 'anonymise', gone.subject, chatRow);
-    expect((twice as { results: Record<string, unknown> }).results.chat).toEqual({ messages: 0, reactions: 0 });
+    expect((twice as { results: Record<string, unknown> }).results.chat).toEqual({ messages: 0, reactions: 0, reports: 0, translations: 0 });
+  }, 60_000);
+});
+
+describe('subject-data row chat: reports, held, translation cache (SPEC-16 AC-52, AC-53)', () => {
+  const report = async (p: Person, messageId: string) => {
+    const res = await c.h.call('/api/chat/reports', { body: { room: ROOM, messageId }, jar: p.jar, ip: p.ip });
+    expect(res.status, await res.clone().text()).toBe(200);
+  };
+
+  it('declares the retention of reports in the registry', () => {
+    expect(subjectDataRegistry.find((r) => r.capability === 'chat-reports')).toMatchObject({ declarative: true, retention: CHAT_RETENTION });
+  });
+
+  it('export lists own reports and held messages; erase ≤ 1 min unlinks reports, keeps queue counts, drops the cache', async () => {
+    const subj = await chatGuest(c, 'reporter', made);
+    const other = await chatGuest(c, 'target', made);
+    const fan = await chatGuest(c, 'second', made);
+
+    const target = await message(other, 'a message people report');
+    const shown = await message(subj, 'subject message with a translation');
+    const held = await message(subj, 'subject message waiting for review');
+    // The second own message is held (as the hold pipeline leaves it; the pipeline has its own suite).
+    await c.pool.query(`UPDATE chat_messages SET moderation = 'held', held_at = $2, decided_at = NULL WHERE id = $1`, [held, c.h.deps.clock.now()]);
+    await report(subj, target);
+    await report(fan, target);
+    await c.pool.query(
+      `INSERT INTO chat_translations (message_id, to_lang, text, created_at) VALUES ($1, 'en', 'translated', $3), ($1, 'fr', 'traduit', $3), ($2, 'en', 'other stays', $3)`,
+      [shown, target, c.h.deps.clock.now()],
+    );
+    const queueBefore = await c.pool.query(`SELECT reporters, state FROM chat_queue WHERE message_id = $1`, [target]);
+    expect(queueBefore.rows[0]).toMatchObject({ reporters: 2 });
+
+    // Export (AC-52): own reports only (room, messageId, createdAt), held message with its state.
+    const exp = await runSubjectDataInScope(c.h.deps, 'export', subj.subject, chatRow);
+    expect(exp.ok, JSON.stringify(exp)).toBe(true);
+    const data = (exp as { results: Record<string, unknown> }).results.chat as ChatSubjectExport;
+    expect(data.reports).toEqual([{ room: ROOM, messageId: target, createdAt: expect.any(Number) }]);
+    expect(JSON.stringify(data)).not.toContain(fan.subject);
+    expect(data.messages.map((m) => [m.id, m.moderation])).toEqual([
+      [shown, 'ok'],
+      [held, 'held'],
+    ]);
+
+    // Erase (AC-53, EC-16) within the minute.
+    const t0 = performance.now();
+    const erased = await runSubjectDataInScope(c.h.deps, 'erase', subj.subject, chatRow);
+    expect(performance.now() - t0).toBeLessThan(60_000);
+    expect(erased.ok, JSON.stringify(erased)).toBe(true);
+    expect((erased as { results: Record<string, unknown> }).results.chat).toEqual({ messages: 2, reactions: 0, reports: 1, translations: 2 });
+
+    const rows = await c.pool.query(
+      `SELECT (SELECT count(*)::int FROM chat_reports WHERE reporter = $1) AS mine,
+              (SELECT count(*)::int FROM chat_reports WHERE message_id = $2) AS total,
+              (SELECT count(*)::int FROM chat_reports WHERE message_id = $2 AND reporter LIKE 'erased:%') AS erased,
+              (SELECT count(*)::int FROM chat_reports WHERE message_id = $2 AND reporter = $3) AS fan,
+              (SELECT reporters FROM chat_queue WHERE message_id = $2) AS queued,
+              (SELECT count(*)::int FROM chat_translations WHERE message_id = ANY($4::text[])) AS cache,
+              (SELECT count(*)::int FROM chat_translations WHERE message_id = $2) AS cacheOther,
+              (SELECT count(*)::int FROM chat_messages WHERE id = $5 AND moderation = 'held' AND author_deleted AND subject_id IS NULL AND author_id IS NULL AND nick IS NULL) AS heldAnon`,
+      [subj.subject, target, fan.subject, [shown, held], held],
+    );
+    expect(rows.rows[0]).toEqual({ mine: 0, total: 2, erased: 1, fan: 1, queued: 2, cache: 0, cacheother: 1, heldanon: 1 });
+    // No row anywhere in the moderation tables still names the subject.
+    const anyLink = await c.pool.query(
+      `SELECT (SELECT count(*)::int FROM chat_reports WHERE reporter = $1) + (SELECT count(*)::int FROM chat_messages WHERE subject_id = $1 OR reply_to_subject = $1) AS n`,
+      [subj.subject],
+    );
+    expect(anyLink.rows[0]).toEqual({ n: 0 });
+
+    const again = await runSubjectDataInScope(c.h.deps, 'export', subj.subject, chatRow);
+    expect((again as { results: Record<string, unknown> }).results.chat).toEqual({ messages: [], reactions: [], reports: [], authorIds: [] });
+
+    await c.pool.query('DELETE FROM chat_translations WHERE message_id = ANY($1::text[])', [[shown, held, target]]);
+    await c.pool.query('DELETE FROM chat_reports WHERE message_id = $1', [target]);
+    await c.pool.query('DELETE FROM chat_queue WHERE message_id = ANY($1::text[])', [[shown, held, target]]);
   }, 60_000);
 });
