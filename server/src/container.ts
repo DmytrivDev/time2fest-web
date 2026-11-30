@@ -45,6 +45,7 @@ import { createPgAiSpend } from './adapters/pgAiSpend';
 import { aiPricesFrom } from './domain/moderation/spend';
 import { createProviderLayer, perProcessRpm } from './moderation/providers';
 import { createSpendCounter, type SpendCounter } from './moderation/spend';
+import { createTestAiControl, registerTestAi } from './moderation/testAi';
 import { createTranslationService } from './moderation/translate';
 import { createVerdictService } from './moderation/verdict';
 import { clockFor, monotonicClock, processClockCache, realClock } from './clock';
@@ -480,10 +481,14 @@ function createModeration(
     model: String(v.T2F_AI_ANTHROPIC_MODEL),
     version: String(v.T2F_AI_ANTHROPIC_VERSION),
   });
+  // SPEC-16 W41: in the `test` class with doors the adapter is wrapped by the `chat-ai` door's controllable AI; without
+  // an AI URL that wrapper answers itself (`ok`), so a test stack is never stuck in moderation `fallback`.
+  const testAi = shouldLoadDoors(env) ? createTestAiControl(anthropic, anthropicUrl === undefined) : undefined;
+  const provider = testAi?.provider ?? anthropic;
   // The counter is built after the layer; probes reach it through this reference (AC-26).
   const sink: { spend?: SpendCounter } = {};
   const layer = createProviderLayer({
-    providers: { moderation: [anthropic], translation: [anthropic] },
+    providers: { moderation: [provider], translation: [provider] },
     clock: monotonicClock,
     alarm: ports.alarm,
     log: ports.log,
@@ -513,6 +518,7 @@ function createModeration(
     toastsShare: Number(v.T2F_AI_TOASTS_SPEND_SHARE),
   });
   sink.spend = counter;
+  if (testAi !== undefined) registerTestAi(layer, testAi);
   return {
     layer,
     spend: counter,
