@@ -29,6 +29,7 @@ Supersedes: none
 - **В13.** (OQ-2, 2026-11-30) Повернення — будь-яке протягом 30 днів за листом на `support@time2fest.com`, без перевірки використання; повертає власник у кабінеті Creem, пас вимикає вебхук. → AC-31, AC-54
 - **В14.** (OQ-3, 2026-11-30) Товари в Creem (test і live): пас $7 і запасний $5, USD, разові, податок у ціні. → AC-41
 - **В15.** (OQ-4, 2026-11-30) Графік, сповіщення й карта на передстартовому сайті — окреме коротке завдання одразу після SPEC-17; подання в Creem — після нього. → AC-55, Non-goals
+- **В16.** (2026-11-30) Після кожної покупки ми самі надсилаємо лист-підтвердження з текстом згод (копія згоди на негайну видачу й 18+ на носії, що зберігається); картка «Мої Нові роки» лишається в групі «З 31.12»; юридичні тексти G1 затверджено, редакція 2026-12-03 (`docs-patch.md`, Умови 5.4a і 5.1). → AC-6, AC-54, AC-63
 
 ## Рішення сесії
 
@@ -47,8 +48,8 @@ Supersedes: none
 - **[А11] Будь-яке повернення з Creem** (наше автоматичне, з кабінету власника, з ініціативи Creem у межах 60 днів) і `dispute.created` → пас відкликано; людські запити на повернення — листом на підтримку, повертає власник у кабінеті Creem; кнопки «Повернути» на сайті в цій хвилі немає. → AC-31, AC-32, OQ-2
 - **[А12] Чарджбек** у дроті — той самий `refunded` (затверджений стан №9), внутрішня причина `dispute`, тривога `page`. → AC-32
 - **[А13] Закриття продажу:** після межі продажу (типово `2027-01-01T14:00:00Z` = умови 6.2; змінна середовища `T2F_PASS_SALE_END` поруч із `T2F_SEASON_END`) старт відповідає наявним `unavailable/payments-off` — нового видимого стану немає; замовлення, почате до межі, з пізнім вебхуком видається. → AC-11, EC-9
-- **[А14] Згоди на старті:** тіло старту має `consent {age18: true, immediateSupply: true, textVersion}`; сервер пише в замовлення обидві згоди, `textVersion` і мить із годинника сервера; без обох — `validation/invalid-input` без виклику Creem. `textVersion` — ідентифікатор редакції юридичних текстів (`edition.json`), сервер приймає лише чинні редакції зі свого списку. → AC-6, AC-54
-- **[А15] Пошта:** пошта паса — з нашої форми (FR-PAY-03); пошту з події Creem (`customer.email`) записуємо окремо як `providerEmail`; квитанцію надсилає Creem — власного листа-квитанції немає; власний лист лише про автоповернення (FR-PAY-19), шаблон у `server/src/mail/templates/`, клас `other`, id листа детермінований з id замовлення. → AC-7, AC-48
+- **[А14] Згоди на старті:** тіло старту має `consent {age18: true, immediateSupply: true, textVersion}` і `locale` (мова сайту: uk/en/es/fr; інше значення або відсутнє → `en`); сервер пише в замовлення обидві згоди, `textVersion`, `locale` і мить із годинника сервера; без обох — `validation/invalid-input` без виклику Creem. `textVersion` — ідентифікатор редакції юридичних текстів (`edition.json`), сервер приймає лише чинні редакції зі свого списку. → AC-6, AC-54
+- **[А15] Пошта:** пошта паса — з нашої форми (FR-PAY-03); пошту з події Creem (`customer.email`) записуємо окремо як `providerEmail`; квитанцію (чек) надсилає Creem; наші власні листи — про автоповернення (FR-PAY-19, AC-48) і лист-підтвердження згод після покупки (В16, AC-63), шаблони в `server/src/mail/templates/`, клас `other`, id листа детермінований з id замовлення. → AC-7, AC-48, AC-63
 - **[А16] Тримач паса:** увійшов — `{account}`; гість — `{device, paymentEmail}` (FR-ID-08); приєднання — наявний `attachOnSignIn` (SPEC-11). → AC-17
 - **[А17] Сигнал збою Creem:** тайм-аут, мережа, 5xx, `429`, `401/403` (ключ), нерозбірна відповідь наших викликів і провал перевірки справності — `GET /v1/products/<pass product>` кожні 60 с; `400/404` на дані з запиту не рахуються. → AC-34
 - **[А18] Перебір карток:** Creem не повідомляє про відмови карток, тож сигнал FR-PAY-20 — сплеск стартів від нових суб'єктів (типово 20 за 10 хв) або сплеск замовлень, що спливли без оплати (типово 10 за 10 хв). → AC-39
@@ -115,7 +116,7 @@ Verify: integration — two identical starts → one order row, one `POST /v1/ch
 **AC-5 [server]** IF `priceVersion` у старті не дорівнює чинній версії паса в знімку `site`, THEN the server shall відповісти `conflict/price-changed` і не створити замовлення.
 Verify: integration — owner picks another product between snapshot read and start → 409 `price-changed`, zero orders; repeated after a rollback where `priceVersion` restarts at 1 (SPEC-08 review note).
 
-**AC-6 [server]** IF тіло старту не має `consent.age18 === true` і `consent.immediateSupply === true` або `consent.textVersion` не з переліку чинних редакцій, THEN the server shall відповісти `validation/invalid-input` без замовлення й без виклику Creem; інакше the server shall записати в замовлення обидві згоди, `textVersion` і мить із годинника сервера [А14].
+**AC-6 [server]** IF тіло старту не має `consent.age18 === true` і `consent.immediateSupply === true` або `consent.textVersion` не з переліку чинних редакцій, THEN the server shall відповісти `validation/invalid-input` без замовлення й без виклику Creem; інакше the server shall записати в замовлення обидві згоди, `textVersion`, мову сайту `locale` (uk/en/es/fr, інакше `en`) і мить із годинника сервера [А14].
 Verify: integration — each missing or false flag and an unknown version → 400, fake log empty; a valid start stores `consent_age18_at`, `consent_supply_at`, `consent_text_version`.
 
 **AC-7 [server]** WHEN старт прийнято, the server shall записати замовлення зі станом `open` (товар `pass`, id товару Creem, ціна в центах, `priceVersion`, пошта з форми, тримач), створити сесію `POST /v1/checkouts` з `product_id`, `request_id` = id замовлення, `metadata.orderId`, `customer.email` і `success_url` [А4], зберегти id сесії, перевести замовлення в `pending` і повернути `{order, checkoutUrl}` [А3].
@@ -258,6 +259,9 @@ Verify: integration — migration applies on a clean and on a SPEC-16 database; 
 **AC-48 [server]** WHEN сервер ініціює автоповернення (AC-20…AC-22), the server shall надіслати один лист `passRefundAuto` класу `other` на пошту замовлення з причиною й адресою `support@time2fest.com`, з id листа з id замовлення, тож повтори не дублюють лист; оцінку обсягу (FR-MAIL-06) записати в план.
 Verify: integration — two retries of the same auto-refund → one mail in the fake SMTP; template snapshot contains no amount of other orders.
 
+**AC-63 [server]** WHEN замовлення стає `paid` і пас видано, the server shall надіслати один раз лист `passPurchaseConsent` на пошту оплати замовлення мовою сайту із замовлення (`locale`: uk/en/es/fr, запасна `en`), із: товаром, ціною, id замовлення, датою, точними текстами обох галочок, які покупець прийняв, і версією редакції (`textVersion`), що збережені в замовленні, посиланнями на Умови й Повернення та `support@time2fest.com`; id листа детермінований з id замовлення (повтори вебхука не дублюють лист); збій пошти не блокує видачу паса (лист повторює задача, тривога при здачі).
+Verify: integration — fake SMTP: один лист на оплачене замовлення за трьох однакових вебхуків; вміст має збережений текст згод і версію для кожної мови; template snapshot (4 мови).
+
 **AC-49 [server]** The server shall не писати в журнали пошту, повне тіло вебхука, підпис, ключі й `customer` Creem; тривоги несуть лише id замовлень і короткі коди.
 Verify: integration — log capture over AC-4…AC-39 cases contains no email, no `creem_`/`whsec_` string and no signature value.
 
@@ -275,7 +279,7 @@ Verify: e2e — after a fake refund the cabinet and header match the boards at 1
 **AC-53 [web]** The site shall на сторінці паса (повний і передстартовий сайт) ділити переваги на «Доступно одразу» (налаштування сповіщень, свій графік святкування, свій план на карті) і «З 31.12» (тихий режим, переклад повідомлень та інші функції чату), а FAQ про повернення — 30 днів; тексти — з `docs/site/pass.md` після патчу документів.
 Verify: e2e — both builds show the two groups with these items; FAQ says 30 days; manual — owner accepts the wording on the result (taste, В3).
 
-**AC-54 [web, docs-patch]** The wave shall внести погоджені власником юридичні тексти в сайт: `lib/legal/docs.ts` (повний сайт) і `content/prelaunch/legal/{terms,refunds,privacy}.{uk,en,es,fr}.md` з новою редакцією `edition.json`; умови 5.4/6.3 і повернення відбивають поділ В3; прапорець `[ПЕРЕВІРИТИ: хто показує згоду]` (terms 5.4a, refunds, `open-questions.md` #16) закрито словами «на нашому сайті перед переходом до оплати»; тексти галочок AC-50 дослівно збігаються з умовами; `textVersion` = ідентифікатор редакції.
+**AC-54 [web, docs-patch]** The wave shall внести погоджені власником юридичні тексти в сайт: `lib/legal/docs.ts` (повний сайт) і `content/prelaunch/legal/{terms,refunds,privacy}.{uk,en,es,fr}.md` з новою редакцією `edition.json`; умови 5.4/6.3 і повернення відбивають поділ В3; прапорець `[ПЕРЕВІРИТИ: хто показує згоду]` (terms 5.4a, refunds, `open-questions.md` #16) закрито словами «на нашому сайті перед переходом до оплати»; Умови 5.4a (4 мови) містять речення, що після покупки ми надсилаємо копію згоди на пошту (В16, AC-63); Умови 5.1 називають Creem — Armitage Labs OÜ і посилаються на https://creem.io/buyer-terms; тексти галочок AC-50 дослівно збігаються з умовами; `textVersion` = ідентифікатор редакції.
 Verify: unit — test compares checkbox strings with the clause text per locale and the server version list with `edition.json`; manual — owner approval of the texts recorded in `docs/decision.md` (deadline 3.12).
 
 ### Передстартовий сайт і робоче середовище (В7)
@@ -503,6 +507,7 @@ sequenceDiagram
 | AC-46 | US-7, FR-PLAT-13, FR-PRIV-05, К5, EC-16 | server | integration |
 | AC-47 | US-6, А2, DR-5 | server | integration |
 | AC-48 | US-3, FR-PAY-19, FR-MAIL-06, А15, В11 | server | integration |
+| AC-63 | US-2, В4, В16, А14, А15, FR-MAIL-06 | server | integration, template snapshot |
 | AC-49 | US-7, NFR-09 | server | integration |
 | AC-50 | US-2, В4, DR-9 | web | unit, e2e |
 | AC-51 | US-1, FR-PAY-02, ШВ-11 | web | unit |
