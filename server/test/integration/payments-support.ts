@@ -5,7 +5,9 @@
  */
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
-import { FAKE_API_KEY, FAKE_PRODUCT_ID, startFakeCreem } from '../../../fakes/creem/server.mjs';
+import { createServer, type Server } from 'node:http';
+import { FAKE_API_KEY, FAKE_PRODUCT_ID, FAKE_WEBHOOK_SECRET, startFakeCreem } from '../../../fakes/creem/server.mjs';
+import { creemSignature } from '../../src/payments/signature';
 import { TEST_DOOR_ACTOR } from '../../src/clock';
 import { payloadOf } from '../../src/container';
 import { siteOf } from '../../src/endpoints/deps';
@@ -13,7 +15,7 @@ import { chooseProduct, toggle } from '../../src/site/service';
 import { buildAuthHarness, CookieJar, type AuthHarness } from '../support/authClient';
 import { ownRedis } from './helpers';
 
-export { FAKE_PRODUCT_ID };
+export { FAKE_PRODUCT_ID, FAKE_WEBHOOK_SECRET };
 export const PASS_CENTS = 700;
 const REASON = 'spec-17 payments test';
 
@@ -33,15 +35,18 @@ export interface PaymentsHarness {
 /** Starts the fake and an auth harness pointed at it (the Creem env is set before the deps are built). */
 export async function paymentsHarness(): Promise<PaymentsHarness> {
   const fake = (await startFakeCreem({ port: 0 })) as FakeCreem;
-  const saved = { key: process.env.CREEM_API_KEY_TEST, base: process.env.CREEM_API_BASE };
+  const saved = { key: process.env.CREEM_API_KEY_TEST, base: process.env.CREEM_API_BASE, hook: process.env.CREEM_WEBHOOK_SECRET_TEST };
   process.env.CREEM_API_KEY_TEST = FAKE_API_KEY;
   process.env.CREEM_API_BASE = fake.url;
+  process.env.CREEM_WEBHOOK_SECRET_TEST = FAKE_WEBHOOK_SECRET;
   const redis = ownRedis();
   const h = await buildAuthHarness(redis);
   process.env.CREEM_API_KEY_TEST = saved.key;
   process.env.CREEM_API_BASE = saved.base;
+  process.env.CREEM_WEBHOOK_SECRET_TEST = saved.hook;
   if (saved.key === undefined) delete process.env.CREEM_API_KEY_TEST;
   if (saved.base === undefined) delete process.env.CREEM_API_BASE;
+  if (saved.hook === undefined) delete process.env.CREEM_WEBHOOK_SECRET_TEST;
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URI, max: 4 });
   return {
     h,
@@ -115,6 +120,157 @@ export function startBody(priceVersion: number, over: Record<string, unknown> = 
 export async function orderRows(pool: pg.Pool, where: { subject?: string; id?: string }): Promise<Record<string, unknown>[]> {
   if (where.id !== undefined) return (await pool.query('SELECT * FROM orders WHERE id = $1::uuid', [where.id])).rows;
   return (await pool.query('SELECT * FROM orders WHERE subject = $1 ORDER BY created_at', [where.subject])).rows;
+}
+
+const BASE_URL = 'http://127.0.0.1:3000';
+
+/** `POST /api/webhooks/creem` with exactly `raw`; signed with the fake secret unless `signature` is given (`null` = no header). */
+export async function postWebhook(h: AuthHarness, raw: string | Uint8Array, opts: { signature?: string | null; ip?: string } = {}): Promise<Response> {
+  const bytes = typeof raw === 'string' ? Buffer.from(raw, 'utf8') : Buffer.from(raw);
+  const sig = opts.signature === undefined ? creemSignature(bytes, FAKE_WEBHOOK_SECRET) : opts.signature;
+  return h.dispatch(
+    new Request(`${BASE_URL}/api/webhooks/creem`, {
+      method: 'POST',
+      body: bytes,
+      headers: {
+        'content-type': 'application/json',
+        // A server-to-server call through the edge: no Origin, no cookie.
+        'x-t2f-edge': String(h.deps.env.vars.T2F_EDGE_SECRET),
+        'x-t2f-client': `${opts.ip ?? '203.0.113.50'};Creem`,
+        ...(sig === null ? {} : { 'creem-signature': sig }),
+      },
+    }),
+  );
+}
+
+/** A loopback HTTP server handing every request to the in-process dispatcher: the fake's `webhookUrl`. */
+export async function webhookForwarder(h: AuthHarness): Promise<{ url: string; close(): Promise<void> }> {
+  const server: Server = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (c: Buffer) => chunks.push(c));
+    req.on('end', () => {
+      const sig = req.headers['creem-signature'];
+      void postWebhook(h, Buffer.concat(chunks), { signature: typeof sig === 'string' ? sig : null }).then(
+        async (r) => {
+          res.writeHead(r.status, { 'content-type': 'application/json' });
+          res.end(await r.text());
+        },
+        () => {
+          res.writeHead(500);
+          res.end();
+        },
+      );
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const addr = server.address();
+  const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
+  return { url: `http://127.0.0.1:${port}/api/webhooks/creem`, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
+}
+
+/** Pays the fake checkout (test card); the fake then delivers `checkout.completed` to its `webhookUrl`. */
+export async function payCheckout(fake: FakeCreem, checkoutId: string): Promise<{ ok: boolean; transactionId?: string }> {
+  const res = await fetch(`${fake.url}/_control/creem/pay`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ checkoutId }) });
+  return (await res.json()) as { ok: boolean; transactionId?: string };
+}
+
+export interface FakeDelivery {
+  eventId: string;
+  eventType: string;
+  status: number;
+  kind: string;
+}
+
+/** The fake's webhook deliveries (ring entries `direction: 'webhook'`), oldest first. */
+export async function fakeDeliveries(fake: FakeCreem): Promise<FakeDelivery[]> {
+  const ring = (await (await fetch(`${fake.url}/_control/requests`)).json()) as (FakeDelivery & { direction?: string })[];
+  return ring.filter((r) => r.direction === 'webhook');
+}
+
+export interface CompletedInput {
+  orderId: string | null;
+  checkoutId: string;
+  eventId?: string;
+  amount?: number;
+  currency?: string;
+  productId?: string;
+  createdAt?: number;
+  email?: string;
+  metadataOrderId?: string | null;
+}
+
+/** A synthetic `checkout.completed` body (the exact bytes the test controls), shaped like the fake's. */
+export function completedEvent(input: CompletedInput): string {
+  const amount = input.amount ?? PASS_CENTS;
+  const productId = input.productId ?? FAKE_PRODUCT_ID;
+  const metaId = input.metadataOrderId === undefined ? input.orderId : input.metadataOrderId;
+  return JSON.stringify({
+    id: input.eventId ?? `evt_${randomBytes(8).toString('hex')}`,
+    eventType: 'checkout.completed',
+    created_at: input.createdAt ?? Date.now(),
+    object: {
+      id: input.checkoutId,
+      object: 'checkout',
+      request_id: input.orderId,
+      order: {
+        object: 'order',
+        id: `ord_${randomBytes(6).toString('hex')}`,
+        customer: 'cust_synthetic',
+        product: productId,
+        amount,
+        currency: input.currency ?? 'USD',
+        amount_paid: amount,
+        status: 'paid',
+        type: 'onetime',
+        transaction: `tran_${randomBytes(6).toString('hex')}`,
+        mode: 'test',
+      },
+      product: { id: productId, object: 'product', price: amount, currency: 'USD' },
+      units: 1,
+      customer: { id: 'cust_synthetic', object: 'customer', email: input.email ?? 'buyer@example.test' },
+      custom_fields: [],
+      status: 'completed',
+      metadata: metaId === null ? null : { orderId: metaId },
+      mode: 'test',
+    },
+  });
+}
+
+/** Inbox rows by provider event id, business key or order id. */
+export async function inboxRows(pool: pg.Pool, where: { eventId?: string; orderId?: string; businessKey?: string }): Promise<Record<string, unknown>[]> {
+  if (where.eventId !== undefined) return (await pool.query('SELECT * FROM payment_events WHERE provider_event_id = $1', [where.eventId])).rows;
+  if (where.businessKey !== undefined) return (await pool.query('SELECT * FROM payment_events WHERE business_key = $1 ORDER BY received_at, provider_event_id', [where.businessKey])).rows;
+  return (await pool.query('SELECT * FROM payment_events WHERE order_id = $1::uuid ORDER BY received_at', [where.orderId])).rows;
+}
+
+export interface StartedOrder {
+  orderId: string;
+  checkoutId: string;
+  subject: string;
+  device: string;
+  email: string;
+  jar: CookieJar;
+}
+
+/** A `pending` order through `POST /api/checkout` (a fresh guest unless `jar` is given) with its Creem checkout id. */
+export async function startOrder(p: PaymentsHarness, priceVersion: number, email: string, jar: CookieJar = new CookieJar()): Promise<StartedOrder> {
+  const res = await p.h.call('/api/checkout', { body: startBody(priceVersion, { email }), jar });
+  const json = (await res.json()) as { ok: boolean; value?: { order: { id: string } }; error?: unknown };
+  if (!json.ok || json.value === undefined) throw new Error(`start: ${res.status} ${JSON.stringify(json.error)}`);
+  const orderId = json.value.order.id;
+  const row = (await orderRows(p.pool, { id: orderId }))[0]!;
+  return { orderId, checkoutId: String(row.creem_checkout_id), subject: String(row.subject), device: String(row.device_id), email: String(row.email), jar };
+}
+
+/** Polls until `read` returns a value or `ms` passes. */
+export async function until<T>(read: () => Promise<T | undefined>, ms: number, step = 25): Promise<T | undefined> {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await read();
+    if (v !== undefined) return v;
+    if (Date.now() >= end) return undefined;
+    await new Promise((r) => setTimeout(r, step));
+  }
 }
 
 /** The subject of a jar (`get-session`): the account id when signed in, else the guest id. */

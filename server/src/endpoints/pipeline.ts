@@ -5,7 +5,8 @@
  * - A failure body keeps only the wire fields; `message` survives only as a field path or a log id.
  * - An unexpected throw is logged with a log id and answered `unknown`, never with its text (AC-26).
  * - A body larger than the row's `maxBodyBytes` (16 KiB by default) is refused `invalid-input`
- *   before it is read whole: by `content-length` first, then by a hard cap while streaming.
+ *   before it is read whole: by `content-length` first, then by a hard cap while streaming. A `rawBody` row
+ *   (SPEC-17) gets the exact bytes on `ctx.rawBody` and answers an oversize body 413.
  * - Every route outcome passes `finalize`: the cache and cookie policy (SPEC-05 AC-32, AC-33).
  */
 import { randomBytes } from 'node:crypto';
@@ -202,6 +203,14 @@ export async function readBodyBytes(req: Request, max: number): Promise<Uint8Arr
   return Buffer.concat(chunks);
 }
 
+/**
+ * 413 of a `rawBody` row whose body is over its cap (SPEC-17 AC-14). The wire error stays `validation/too-large` (the
+ * `ApiErrorCode` map has no 413 code); only the HTTP status differs, and only for `rawBody` rows.
+ */
+function tooLarge(): Response {
+  return json({ ok: false, error: { code: 'validation', reason: 'too-large' } }, 413);
+}
+
 /** The body as text, or `undefined` when it is over `max` bytes. */
 async function readBody(req: Request, max: number): Promise<string | undefined> {
   const bytes = await readBodyBytes(req, max);
@@ -213,6 +222,12 @@ export const validateMiddleware: Middleware = {
   key: '20-validate',
   async run(ctx, next) {
     const { route } = ctx;
+    if (route.rawBody) {
+      // SPEC-17 AC-14: the exact bytes for a signature check; nothing is parsed before the handler.
+      const bytes = await readBodyBytes(ctx.req, route.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES);
+      if (bytes === undefined) return tooLarge();
+      ctx.rawBody = Buffer.from(bytes);
+    }
     if (route.body) {
       const text = await readBody(ctx.req, route.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES);
       if (text === undefined) return invalidInput();
@@ -257,6 +272,7 @@ export function createDispatcher({ routes, middleware, deps, edge }: DispatcherI
   for (const row of routes) {
     const id = `${row.method} ${row.path}`;
     if (keys.has(row.key) || table.has(id)) throw new Error(`routes: duplicate ${row.key} (${id})`);
+    if (row.rawBody && row.body) throw new Error(`routes: ${row.key} has both rawBody and body`);
     keys.add(row.key);
     table.set(id, row);
   }

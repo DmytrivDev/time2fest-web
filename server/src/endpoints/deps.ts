@@ -76,6 +76,8 @@ import { processSingleton } from '../platform/singleton';
 import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps } from '../payments/service';
 import { creemFromEnv } from '../payments/fromEnv';
 import { publishOrder } from '../payments/publish';
+import { createProcessor, type Processor } from '../payments/process';
+import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../payments/runner';
 import type { CreemPort } from '../payments/ports';
 
 function built<T>(value: T | undefined, name: string): T {
@@ -659,6 +661,8 @@ export function chatSystemOf(served: Deps): ChatSystem {
 
 const creemCache = processSingleton('deps.creem', () => new WeakMap<Deps, { client: CreemPort | undefined }>());
 const paymentsCache = processSingleton('deps.payments', () => new WeakMap<Deps, PaymentsService>());
+const runnerCache = processSingleton('deps.paymentsRunner', () => new WeakMap<Deps, PaymentsRunner>());
+const processorCache = processSingleton('deps.paymentsProcessor', () => new WeakMap<Deps, Processor>());
 
 /** The Creem client of `deps` (SPEC-17 [А1]): the mode's key and `CREEM_API_BASE` (test class only) from the env; built once. */
 export function creemOf(deps: Deps): CreemPort | undefined {
@@ -698,6 +702,53 @@ export function paymentsOf(deps: Deps): PaymentsService {
   if (built === undefined) {
     built = createPaymentsService(paymentsDepsOf(deps));
     paymentsCache.set(deps, built);
+  }
+  return built;
+}
+
+/** The Creem event processor of `deps` (SPEC-17 W16): the payments service, the SPEC-11 passes, the alarm; built once. */
+export function paymentsProcessorOf(deps: Deps): Processor {
+  let built = processorCache.get(deps);
+  if (built === undefined) {
+    const passes = () => rightsOf(deps).passes;
+    built = createProcessor({
+      db: () => rightsDbOf(deps),
+      now: () => deps.clock.now(),
+      payments: paymentsOf(deps),
+      passes: {
+        view: (input) => passes().view(input),
+        passOwnedByEmail: (email) => passes().passOwnedByEmail(email),
+        grantPass: (input) => passes().grantPass(input),
+      },
+      alarm: { raise: (a) => deps.alarm.raise(a) },
+      log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+    });
+    processorCache.set(deps, built);
+  }
+  return built;
+}
+
+/**
+ * The payments runner of `deps` (SPEC-17 [П-5], W17): its jobs over the server clock; ticked by the process background
+ * (`startPaymentsTickerOf`) and, later, the `payments-tick` door. Built once per deps; no timer here.
+ */
+export function paymentsRunnerOf(deps: Deps): PaymentsRunner {
+  let built = runnerCache.get(deps);
+  if (built === undefined) {
+    built = createPaymentsRunner({
+      jobs: [
+        inboxRetryJob({
+          db: () => rightsDbOf(deps),
+          processor: paymentsProcessorOf(deps),
+          alarm: { raise: (a) => deps.alarm.raise(a) },
+          log: { warn: (f) => deps.log.warn(f) },
+        }),
+      ],
+      fast: () => deps.redis,
+      log: { warn: (f) => deps.log.warn(f) },
+      holderId: `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`,
+    });
+    runnerCache.set(deps, built);
   }
   return built;
 }

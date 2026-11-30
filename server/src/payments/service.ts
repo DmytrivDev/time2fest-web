@@ -11,7 +11,7 @@
 import type { CheckoutSession, Order } from '@time2fest/contracts';
 import type { ApiFailure, ApiSuccess } from '../endpoints/types';
 import { consentRecord, orderLocale } from '../domain/payments/consent';
-import { applyEvent, wireStatus, type OrderEvent } from '../domain/payments/order';
+import { applyEvent, wireStatus, type OrderEffect, type OrderEvent, type RefundReason } from '../domain/payments/order';
 import { safeReturnPath } from '../domain/payments/returnPath';
 import type { SiteRecord } from '../domain/site/snapshot';
 import type { PassView } from '../domain/rights/passView';
@@ -93,10 +93,15 @@ export interface PaymentsService {
   openList(viewer: OrderViewer): Promise<Result<Order[]>>;
   /** Applies a state event under the row lock; publishes after commit. Used by the processor and the jobs later. */
   transition(id: string, event: OrderEvent, patch?: (row: OrderRow) => Partial<OrderRow>): Promise<TransitionResult>;
+  /**
+   * A `paid` order without an internal mark becomes `refundNeeded` with `reason` (a grant refused as `pass-owned` after
+   * commit, AC-21); `false` when the order is not in that state. The wire status stays `paid` ([А2]).
+   */
+  flagRefund(id: string, reason: RefundReason): Promise<boolean>;
 }
 
-/** `null` = no such order, or its status moved under the conditional write. */
-export type TransitionResult = { row: OrderRow; changed: boolean } | { refuse: 'already-paid' } | null;
+/** `null` = no such order, or its status moved under the conditional write. `effects` run after commit (W16). */
+export type TransitionResult = { row: OrderRow; changed: boolean; effects: OrderEffect[] } | { refuse: 'already-paid' } | null;
 
 export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsService {
   const store = deps.store ?? ordersStore;
@@ -108,7 +113,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       if (row === null) return null;
       const r = applyEvent(row, event);
       if (!r.ok) return { refuse: r.refuse };
-      if (!r.changed) return { row, changed: false };
+      if (!r.changed) return { row, changed: false, effects: r.effects };
       const next = await store.update(q, id, row.status, {
         status: r.next.status,
         internal: r.next.internal,
@@ -116,10 +121,22 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
         ...(patch ? patch(row) : {}),
         updatedAt: Math.max(deps.now(), row.updatedAt),
       });
-      return next === null ? null : { row: next, changed: true };
+      return next === null ? null : { row: next, changed: true, effects: r.effects };
     });
     if (out !== null && 'row' in out && out.changed) await deps.publish(out.row.accountId, toWire(out.row));
     return out;
+  }
+
+  async function flagRefund(id: string, reason: RefundReason): Promise<boolean> {
+    const db = await deps.db();
+    const row = await db.tx(async (q: RightsQuery) => {
+      const cur = await store.lockForUpdate(q, id);
+      if (cur === null || cur.status !== 'paid' || cur.internal !== null) return null;
+      return store.update(q, id, 'paid', { internal: 'refundNeeded', refundReason: reason, updatedAt: Math.max(deps.now(), cur.updatedAt) });
+    });
+    if (row === null) return false;
+    await deps.publish(row.accountId, toWire(row));
+    return true;
   }
 
   /** `POST /v1/checkouts` for an `open` order, then `pending` (AC-7, AC-13). */
@@ -168,6 +185,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
 
   return {
     transition,
+    flagRefund,
 
     async start({ subject, subjectKind, device, origin, body }) {
       const now = deps.now();
