@@ -337,7 +337,7 @@ describe('http chat', () => {
       tr.t.renewToken = renew;
       const sub = tr.t.subscribe;
       tr.t.subscribe = (c, l) => (order.push(`sub:${c}`), sub(c, l));
-      const svc = createHttpChat({ fetch: f, transport: tr.t, channels: channels() });
+      const svc = createHttpChat({ fetch: f, transport: tr.t, channels: channels(), sessionUrl: '/api/auth/get-session' });
       return { svc, tr, renew, order };
     };
     const personalEvent = (data: unknown) => ({ type: 'user', id: 'p', data });

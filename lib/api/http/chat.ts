@@ -22,7 +22,7 @@ import { applyChatEvent, type AuthorPathInfo, type ChatConnection, type ChatEven
 import { fail, ok, type ApiResult, type Unsubscribe } from '../result';
 import type { Author, ChatMessage, Dataset, Ms, ReactionId, RoomId } from '@/lib/data/types';
 import { pathFromSteps } from '@/lib/chat/authorPath';
-import { AUTH_URLS, errorOf } from './auth';
+import { errorOf } from './auth';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
@@ -57,6 +57,11 @@ export interface HttpChatOptions {
   channels?: ChannelNames;
   /** Каталог для точок шляху автора (впорскується, щоб адаптер не тягнув `lib/data`); без нього шлях — порожній. */
   catalog?: () => Dataset;
+  /**
+   * Адреса сесії (`GET /api/auth/get-session`) для особистого каналу; впорскується з `index.ts` через
+   * `@/lib/api/http/auth`, щоб передстартова збірка (там модуль підмінено) не несла адрес входу. Без неї — без особистого каналу.
+   */
+  sessionUrl?: string;
 }
 
 interface Room {
@@ -324,7 +329,8 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   } = { active: false, channel: '', chain: Promise.resolve() };
 
   const sessionSubject = async (): Promise<string | undefined> => {
-    const r = await call(AUTH_URLS.session, 'GET', undefined, (v) => parseSession(v));
+    if (!options.sessionUrl) return undefined;
+    const r = await call(options.sessionUrl, 'GET', undefined, (v) => parseSession(v));
     return r.ok ? (r.value.user?.id ?? r.value.guestId) : undefined;
   };
 

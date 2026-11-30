@@ -475,7 +475,7 @@ export function Message({
           >
             {/* Ціль 44 px невидима; наведення — підсвітка всього рядка повідомлення, фокус — рамка лише навколо
                 прапора й імені (раніше підсвітка 44-піксельної цілі заходила на попереднє повідомлення). */}
-            <span className={cn('t2f-nick-label inline-flex items-center gap-1.5 rounded-sm', held && 'opacity-[0.55]')}>
+            <span className={cn('t2f-nick-label inline-flex items-center gap-1.5 rounded-sm', held && 'opacity-55')}>
               <Flag code={a.flagCode} size="xs" decorative />
               <span className="t2f-nick-name">{a.nick}</span>
             </span>
@@ -543,7 +543,7 @@ export function Message({
         </p>
       ) : null}
       {held ? (
-        <div data-held-text="" className="opacity-[0.55]">
+        <div data-held-text="" className="opacity-55">
           <MessageText message={message} />
         </div>
       ) : (

@@ -4,7 +4,7 @@
  */
 import type { ServiceFactories, Services } from '../services';
 // Повні шляхи: передстартова збірка підміняє адаптери входу й профілю (`resolveAlias` у `next.config.ts`).
-import { createHttpAuth } from '@/lib/api/http/auth';
+import { createHttpAuth, SESSION_URL } from '@/lib/api/http/auth';
 import { createHttpCatalog } from './catalog';
 import { createHttpChat } from '@/lib/api/http/chat';
 import { createHttpLive } from './live';
@@ -24,7 +24,7 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   auth: () => createHttpAuth({ transport: realtimeLoader }),
   profile: () => createHttpProfile({ transport: realtimeLoader }),
   catalog: () => createHttpCatalog(),
-  chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData }),
+  chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData, sessionUrl: SESSION_URL }),
   passport: () => createHttpPassport({ transport: realtimeLoader }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),

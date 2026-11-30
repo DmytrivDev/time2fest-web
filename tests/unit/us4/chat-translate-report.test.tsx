@@ -101,7 +101,7 @@ describe('картка автора: скелет шляху й перечиту
   beforeAll(stubBrowserApis);
   const AUTHOR: Author = { id: 'u_karim', nick: 'Karim', flagCode: 'EG', badges: ['pass'] };
   it('поки шлях undefined — скелет; після відповіді — картка шляху', async () => {
-    let answer: { points: never[]; hidden: boolean } | undefined;
+    let answer: { points: never[]; hidden: boolean } | undefined = undefined;
     const readPath = vi.fn(() => answer);
     renderApp(<AuthorPanel author={AUTHOR} hasPass viewerHasPass readPath={readPath} />);
     expect(document.querySelector('[data-row="path-loading"]')).not.toBeNull();

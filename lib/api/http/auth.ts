@@ -76,6 +76,9 @@ function errorFromStatus(status: number): ApiError {
 }
 
 /** `{ok:false, error}` сервера → `ApiError` (лише відомі поля). */
+/** Адреса сесії для інших адаптерів (чат — особистий канал); у передстартовій збірці модуль підмінено, там її немає. */
+export const SESSION_URL: string | undefined = AUTH_URLS.session;
+
 export function errorOf(body: unknown, status: number): ApiError {
   const e = (body as { error?: unknown } | null)?.error;
   if (!e || typeof e !== 'object') return errorFromStatus(status);

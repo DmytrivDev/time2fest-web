@@ -8,6 +8,9 @@ import type { AuthService } from '@/lib/api/contracts/auth';
 import type { PassportService } from '@/lib/api/contracts/passport';
 import type { ProfileService } from '@/lib/api/contracts/profile';
 
+/** Входу немає: чат не підписується на особистий канал (`lib/api/http/index.ts`). */
+export const SESSION_URL: string | undefined = undefined;
+
 const absent = (name: string): never => {
   throw new Error(`[api] домен «${name}» відсутній у передстартовій збірці`);
 };
