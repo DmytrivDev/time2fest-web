@@ -6666,5 +6666,117 @@
       }
     ],
     "kit": "pt-1"
+  },
+  "PE": {
+    "text": "Yellow is the colour of Peru’s New Year’s Eve: people greet it in yellow clothes and yellow underwear for luck. At midnight twelve grapes are eaten to the twelve chimes, a wish with each, and anyone dreaming of travel walks around the block with an empty suitcase. Jars of lentils and rice go in the kitchen for abundance, and a coin goes into a shoe. Just before the New Year, «muñecos» are burned — effigies made of old clothes and unwanted things, often resembling people from the news: everything bad the year brought burns with them.\n\nIn Lima the preparations start in the galleries of Gamarra, where shoppers crowd in from early morning in the days before the holiday to buy cheap yellow underwear. At midnight fireworks go up all over the city, even though Miraflores bans pyrotechnics. New Year falls in summer here, so Lima’s beaches fill up noticeably over the holidays.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "All in yellow for luck",
+        "text": "Peruvians see in the year wearing yellow, from shirts to underwear: the colour is said to call in luck for all twelve months."
+      },
+      {
+        "id": "t2",
+        "iconId": "suitcase",
+        "title": "A suitcase round the block",
+        "text": "Those hoping to travel more walk around the block at midnight with an empty suitcase, so the new year takes them on the road."
+      },
+      {
+        "id": "t3",
+        "iconId": "flame",
+        "title": "Burning the «muñecos»",
+        "text": "Old-year effigies made of clothes and junk are burned before midnight, often with fireworks, taking everything bad away with them."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Peru: Lima | Time2Fest",
+      "description": "Peru welcomes 2027 at local midnight (05:00 UTC): yellow from head to toe for luck, an empty suitcase round the block and old-year effigies burning in Lima."
+    },
+    "kit": "pe"
+  },
+  "BS": {
+    "text": "The first hours of the year in The Bahamas belong to the drums. As soon as midnight passes, Junkanoo takes to the streets — a parade held twice a year, on Boxing Day and on 1 January. Goatskin drums thunder, cowbells clang, whistles shrill and horns blare, while groups of up to a thousand people spend almost the whole year making costumes from cardboard, crepe paper, feathers and beads. The most popular theory traces the festival to the three days off that enslaved Africans were given at Christmas.\n\nThe country’s main parade runs along Bay Street in downtown Nassau. Spectators wait there through the night, the groups compete for best music and best costume, and the last drums are often still pounding as the sky turns from black to blue. At midnight, a resort fireworks display lights up Cable Beach.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Junkanoo until dawn",
+        "text": "After midnight, groups with drums, cowbells and whistles take over Bay Street in Nassau; spectators wait all night and the parade goes on until the sky grows light."
+      },
+      {
+        "id": "t2",
+        "iconId": "mask",
+        "title": "A year of costumes",
+        "text": "Groups spend nearly a year gluing costumes from cardboard, crepe paper, feathers and beads, then compete on parade for best costume and best music."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks over Cable Beach",
+        "text": "At midnight, a resort on Cable Beach, New Providence’s most popular beachfront, greets the year with fireworks after an open-air party."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in The Bahamas: Nassau | Time2Fest",
+      "description": "The Bahamas greets 2027 at local midnight (05:00 UTC), then Junkanoo rushes down Bay Street in Nassau with goatskin drums, cowbells and paper costumes."
+    },
+    "kit": "bs"
+  },
+  "JM": {
+    "text": "“So the New Year finds me in church” is how many Jamaicans explain why they go to the watch night service on the evening of 31 December: prayer and reflection see the old year out, and some still make it to a party afterwards. Homes are cleaned thoroughly before the holiday to say goodbye to the old. On 1 January, by an old belief, no laundry is washed, and some throw clean water out of the door for luck. Many families spend New Year’s Day at the beach.\n\nKingston greets midnight on the downtown waterfront: every year the Urban Development Corporation stages a concert there, and at midnight fireworks burst over the harbour. Those who live nearby watch from their rooftops.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Watch night service",
+        "text": "On the evening of 31 December churches fill up: prayer and reflection see the year out, and midnight finds the faithful in church."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fireworks over the harbour",
+        "text": "After a concert on downtown Kingston’s waterfront, fireworks go up at midnight. Similar displays light the sky over Ocho Rios and Montego Bay."
+      },
+      {
+        "id": "t3",
+        "iconId": "door",
+        "title": "A clean home, clean water",
+        "text": "Clean your home before midnight to say goodbye to the old, and leave the laundry on 1 January — it is said to bring bad luck. Some throw clean water out of the door for good fortune."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Jamaica: Kingston | Time2Fest",
+      "description": "Jamaica welcomes 2027 at local midnight (05:00 UTC): watch night services, fireworks over Kingston Harbour and family trips to the beach as the year begins."
+    },
+    "kit": "jm"
+  },
+  "CR": {
+    "text": "New Year’s Eve in Costa Rica begins at the family table: around eight in the evening everyone gathers for a dinner where Christmas tamales are still on the table, and toasts are raised with rompope. At midnight twelve grapes are eaten, one wish for each; someone wearing a touch of red takes a short lap with a suitcase so the year brings travel, and coins or sprigs of Santa Lucía go into wallets for abundance. At that moment fireworks go off, everyone hugs and shouts «¡Feliz Año Nuevo!». Many families greet the year on the beach.\n\nIn these days San José also lives for the fiestas in Zapote: an end-of-year celebration first held in 1846 has filled a large fairground in the east of the capital since 1969 — rides, chinamo food stalls, bars with live music and a ring where daring amateurs ride bulls. After midnight young people go out dancing, while house parties carry on until one or two in the morning.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "grapes",
+        "title": "Twelve grapes",
+        "text": "Twelve grapes are eaten at midnight, and each one stands for a wish for the new year."
+      },
+      {
+        "id": "t2",
+        "iconId": "suitcase",
+        "title": "A lap with a suitcase",
+        "text": "Anyone dreaming of travel crosses the street at midnight with a suitcase or takes a short lap with it, so the year brings trips and adventures."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Tamales and rompope",
+        "text": "Dinner carries on the Christmas table: tamales, leg of pork in plum sauce with almond rice, and the toast to the new year is raised with rompope."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Costa Rica: San José | Time2Fest",
+      "description": "Costa Rica greets 2027 at local midnight (06:00 UTC): twelve grapes, a lap with a suitcase, tamales on the table and the Zapote fiestas in San José."
+    },
+    "kit": "cr"
   }
 }

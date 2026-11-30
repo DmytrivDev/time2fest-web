@@ -1,0 +1,102 @@
+{
+  "code": "PE",
+  "zone": "UTC-5",
+  "zoneId": "utc-0500",
+  "cityId": "lima",
+  "names": {
+    "uk": {
+      "name": "Перу",
+      "city": "Ліма",
+      "cityIn": "у Лімі",
+      "countryIn": "у Перу",
+      "caps": "ПЕРУ"
+    },
+    "en": {
+      "name": "Peru",
+      "city": "Lima",
+      "cityIn": "in Lima",
+      "countryIn": "in Peru",
+      "caps": "PERU"
+    },
+    "es": {
+      "name": "Perú",
+      "city": "Lima",
+      "cityIn": "en Lima",
+      "countryIn": "en Perú",
+      "caps": "PERÚ"
+    },
+    "fr": {
+      "name": "Pérou",
+      "city": "Lima",
+      "cityIn": "à Lima",
+      "countryIn": "au Pérou",
+      "caps": "PÉROU"
+    }
+  },
+  "picto": "M7.5 28.75 L9.75 22 L12.25 14.75 L14.75 8.25 L17 2.75 Q19.5 -3.25 22.5 -2.75 Q24.5 -2 25.75 2 L27.75 8.25 L30 13 L33.5 15.25 L38 16.75 L43.25 19.5 M-1.75 28.75 H42 M0.5 28.75 V25.25 L3.25 22.5 L6 25.25 V28.75 M11.5 28.75 V25.25 L14.25 22.5 L17 25.25 V28.75 M22 28.75 V25.25 L24.75 22.5 L27.5 25.25 V28.75 M32.25 28.75 V25.25 L35 22.5 L37.75 25.25 V28.75 M1.75 34.75 Q20 33 38.25 35 M6.75 40 Q20 38.5 33.25 40.25",
+  "flagColors": [
+    "#D91023",
+    "#FFFFFF"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Перу"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Peru"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Perú"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "au Pérou"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

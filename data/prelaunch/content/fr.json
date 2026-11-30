@@ -6666,5 +6666,117 @@
       }
     ],
     "kit": "pt-1"
+  },
+  "PE": {
+    "text": "Le jaune est la couleur du réveillon péruvien : on l’accueille en vêtements et en sous-vêtements jaunes pour attirer la chance. À minuit, on mange douze grains de raisin aux douze coups, un vœu pour chacun, et qui rêve de voyages fait le tour du pâté de maisons avec une valise vide. Dans la cuisine, on pose des bocaux de lentilles et de riz pour l’abondance, et dans la chaussure, une pièce. Juste avant le Nouvel An, on brûle les « muñecos », des effigies faites de vieux vêtements et d’objets inutiles, souvent à l’image de personnalités de l’actualité : tout le mauvais de l’année part en fumée avec elles.\n\nÀ Lima, les préparatifs commencent dans les galeries de Gamarra, où, les jours précédant la fête, les acheteurs se pressent dès le matin pour des sous-vêtements jaunes bon marché. À minuit, les feux d’artifice montent dans toute la ville, même si Miraflores interdit la pyrotechnie. Ici, le Nouvel An tombe en été, et les plages de Lima se remplissent nettement pendant les fêtes.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "Tout en jaune pour la chance",
+        "text": "Les Péruviens accueillent l’année vêtus de jaune, de la chemise aux sous-vêtements : cette couleur, dit-on, appelle la chance pour douze mois."
+      },
+      {
+        "id": "t2",
+        "iconId": "suitcase",
+        "title": "La valise autour du pâté",
+        "text": "Qui veut voyager davantage fait à minuit le tour du pâté de maisons avec une valise vide, pour que l’année nouvelle l’emmène sur les routes."
+      },
+      {
+        "id": "t3",
+        "iconId": "flame",
+        "title": "Les « muñecos » au feu",
+        "text": "Les effigies de la vieille année, faites de vêtements et de vieilleries, brûlent avant minuit, souvent sous les feux d’artifice : elles emportent tout le mauvais."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Pérou : Lima | Time2Fest",
+      "description": "Le Pérou fête 2027 à minuit heure locale (05:00 UTC) : tout en jaune pour la chance, la valise vide autour du pâté de maisons et les effigies brûlées à Lima."
+    },
+    "kit": "pe"
+  },
+  "BS": {
+    "text": "Aux Bahamas, les premières heures de l’année appartiennent aux tambours. Sitôt minuit passé, le Junkanoo envahit les rues : un défilé organisé deux fois par an, le 26 décembre et le 1er janvier. Tambours en peau de chèvre, cloches de vache, sifflets et trompes résonnent, et des groupes comptant jusqu’à mille personnes passent presque toute l’année à fabriquer des costumes en carton, papier crépon, plumes et perles. Selon la théorie la plus répandue, la fête est née des trois jours de repos accordés à Noël aux Africains réduits en esclavage.\n\nLe grand défilé du pays parcourt Bay Street, au centre de Nassau. Le public y attend toute la nuit, les groupes se disputent les prix de la meilleure musique et du meilleur costume, et les derniers tambours battent souvent encore quand le ciel passe du noir au bleu. À minuit, un feu d’artifice de complexe hôtelier illumine Cable Beach.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Junkanoo jusqu’à l’aube",
+        "text": "Après minuit, des groupes avec tambours, cloches et sifflets prennent Bay Street à Nassau ; le public veille toute la nuit et le défilé dure jusqu’au petit jour."
+      },
+      {
+        "id": "t2",
+        "iconId": "mask",
+        "title": "Une année de costumes",
+        "text": "Les groupes passent près d’un an à coller des costumes en carton, papier crépon, plumes et perles, puis se disputent au défilé le prix du meilleur costume et de la meilleure musique."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feu d’artifice à Cable Beach",
+        "text": "À minuit, un complexe hôtelier de Cable Beach, la plage la plus prisée de New Providence, accueille l’année avec un feu d’artifice après une fête en plein air."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 aux Bahamas : Nassau | Time2Fest",
+      "description": "Les Bahamas fêtent 2027 à minuit heure locale (05:00 UTC), puis le Junkanoo envahit Bay Street à Nassau jusqu’à l’aube au son des tambours en peau de chèvre."
+    },
+    "kit": "bs"
+  },
+  "JM": {
+    "text": "« Que la nouvelle année me trouve à l’église » : c’est ainsi que beaucoup de Jamaïcains expliquent pourquoi ils se rendent le soir du 31 décembre à la veillée de prière, le watch night. Prière et réflexion accompagnent la fin de l’année, et certains filent encore à une fête ensuite. Avant la fête, on nettoie la maison à fond pour dire adieu à l’ancien. Le 1er janvier, selon une vieille croyance, on ne fait pas la lessive, et certains jettent de l’eau propre devant la porte pour la chance. Beaucoup de familles passent le jour de l’An à la plage.\n\nKingston accueille minuit sur le front de mer du centre-ville : chaque année, la Corporation de développement urbain y organise un concert, et à minuit un feu d’artifice éclate au-dessus du port. Ceux qui habitent à côté le regardent depuis leur toit.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Veillée watch night",
+        "text": "Le soir du 31 décembre, les églises se remplissent : prière et réflexion accompagnent la fin de l’année, et minuit trouve les fidèles à l’église."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Feu d’artifice sur le port",
+        "text": "Après un concert sur le front de mer du centre de Kingston, le feu d’artifice s’élève à minuit. Ocho Rios et Montego Bay ont aussi les leurs."
+      },
+      {
+        "id": "t3",
+        "iconId": "door",
+        "title": "Maison propre, eau propre",
+        "text": "Nettoie ta maison avant minuit pour dire adieu à l’ancien, et laisse la lessive de côté le 1er janvier : on dit que cela porte malheur. Certains jettent de l’eau propre devant la porte pour la chance."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 en Jamaïque : Kingston | Time2Fest",
+      "description": "La Jamaïque fête 2027 à minuit heure locale (05:00 UTC) : veillée watch night, feu d’artifice sur le port de Kingston et plage en famille le 1er janvier."
+    },
+    "kit": "jm"
+  },
+  "CR": {
+    "text": "Le réveillon au Costa Rica commence autour de la table familiale : vers huit heures du soir, tout le monde se retrouve pour un dîner où les tamales de Noël sont encore servis, et l’on trinque au rompope. À minuit, on mange douze raisins, un vœu pour chacun ; quelqu’un vêtu d’un peu de rouge fait un petit tour avec une valise pour que l’année apporte des voyages, et des pièces ou des brins de Santa Lucía se glissent dans le portefeuille pour la prospérité. À cet instant, les pétards éclatent, on s’embrasse et l’on crie « ¡Feliz Año Nuevo! ». Beaucoup de familles accueillent l’année à la plage.\n\nCes jours-là, San José vit aussi au rythme des fêtes de Zapote : une fête de fin d’année organisée pour la première fois en 1846 occupe depuis 1969 un grand champ de foire à l’est de la capitale — manèges, échoppes appelées chinamos, bars avec musique live et une arène où des amateurs intrépides montent des taureaux. Après minuit, les jeunes partent danser, tandis que les fêtes à la maison durent jusqu’à une ou deux heures du matin.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "grapes",
+        "title": "Douze raisins",
+        "text": "À minuit, on mange douze raisins, et chacun représente un vœu pour la nouvelle année."
+      },
+      {
+        "id": "t2",
+        "iconId": "suitcase",
+        "title": "Le tour à la valise",
+        "text": "Ceux qui rêvent de voyages traversent la rue à minuit avec une valise ou font un petit tour avec elle, pour que l’année apporte voyages et aventures."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Tamales et rompope",
+        "text": "Le dîner prolonge la table de Noël : tamales, cuisse de porc sauce aux prunes avec riz aux amandes, et l’on trinque à la nouvelle année avec du rompope."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Costa Rica : San José | Time2Fest",
+      "description": "Le Costa Rica fête 2027 à minuit heure locale (06:00 UTC) : douze raisins, un tour avec une valise, des tamales à table et les fêtes de Zapote à San José."
+    },
+    "kit": "cr"
   }
 }
