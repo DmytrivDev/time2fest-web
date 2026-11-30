@@ -9,6 +9,8 @@
  * 10th attempt fails raises `payments/inbox-stuck` (`page`) and is not retried any more (AC-24).
  * Jobs of P6: `refund-retry` (`refunds.ts`, AC-23) and `consent-mail-retry` (`consentMail.ts`, AC-63), every 15 min.
  * Job of P7: `health` (`health.ts`, 60 s, AC-34…AC-37) — the Creem check, auto resume and the long-pause alarm.
+ * Jobs of P8: `expire` (`expire.ts`, 60 s, AC-29) and `reconcile` (`reconcile.ts`, polled every 60 s, runs on the
+ * `reconcileDue` slots or when forced, AC-39).
  * Later phases add their jobs to the `jobs` array of `paymentsRunnerOf` (`endpoints/deps.ts`).
  */
 import type { FastStore } from '../ports';
@@ -27,7 +29,8 @@ const LEASE_TTL_MS = 60_000;
 export interface PaymentsJob {
   name: string;
   everyMs: number;
-  run(now: number): Promise<void>;
+  /** `forced` = the run was asked for by name (`tick(now, only)`), so a job with its own schedule runs anyway. */
+  run(now: number, opts?: { forced: boolean }): Promise<void>;
 }
 
 export type JobResult = 'ran' | 'not-due' | 'busy' | 'failed';
@@ -62,7 +65,7 @@ export function createPaymentsRunner(deps: PaymentsRunnerDeps): PaymentsRunner {
     if (!(await fast.setIfAbsent(leaseKey, deps.holderId, LEASE_TTL_MS))) return 'busy';
     try {
       lastRun.set(job.name, now);
-      await job.run(now);
+      await job.run(now, { forced });
       await fast.set(spacingKey, '1', job.everyMs);
       return 'ran';
     } catch (err) {

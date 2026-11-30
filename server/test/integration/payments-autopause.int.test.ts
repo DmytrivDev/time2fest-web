@@ -200,6 +200,7 @@ describe('autopause (AC-35, AC-36)', () => {
     expect(record.switches.payments).toBe(true);
     expect(record.paymentsPause).toBeNull();
     expect(infos.filter((f) => f.event === 'payments/autoresume')).toHaveLength(1);
+    expect(alarmsOf('payments/autoresume')).toEqual([{ level: 'log', source: 'payments', code: 'payments/autoresume' }]);
     expect(alarmsOf('payments/autopause-long')).toHaveLength(0);
   });
 

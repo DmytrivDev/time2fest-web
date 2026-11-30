@@ -83,6 +83,8 @@ import { consentMailRetryJob, createConsentMail, type ConsentMail } from '../pay
 import type { CreemPort } from '../payments/ports';
 import { CAP_PAY_ACTOR, createAutopause, type Autopause } from '../payments/health';
 import { createCardTesting, type CardTesting } from '../payments/cardTesting';
+import { expireJob } from '../payments/expire';
+import { createReconcile, type Reconcile } from '../payments/reconcile';
 import { toggle as toggleSite } from '../site/service';
 
 function built<T>(value: T | undefined, name: string): T {
@@ -736,6 +738,17 @@ export function cardTestingOf(deps: Deps): CardTesting {
   });
 }
 
+/** The reconciliation with Creem of `deps` (SPEC-17 W29, AC-39); stateless (the last run lives in the fast store). */
+export function reconcileOf(deps: Deps): Reconcile {
+  return createReconcile({
+    db: () => rightsDbOf(deps),
+    creem: () => creemOf(deps),
+    fast: () => deps.redis,
+    alarm: { raise: (a) => deps.alarm.raise(a) },
+    log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+  });
+}
+
 /** The payments service of `deps` (built once per deps). */
 export function paymentsOf(deps: Deps): PaymentsService {
   let built = paymentsCache.get(deps);
@@ -826,6 +839,16 @@ export function paymentsRunnerOf(deps: Deps): PaymentsRunner {
           alarm: { raise: (a) => deps.alarm.raise(a) },
           log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
         }),
+        expireJob({
+          db: () => rightsDbOf(deps),
+          creem: () => creemOf(deps),
+          payments: paymentsOf(deps),
+          cardTesting: cardTestingOf(deps),
+          fast: () => deps.redis,
+          alarm: { raise: (a) => deps.alarm.raise(a) },
+          log: { info: (f) => deps.log.info(f), warn: (f) => deps.log.warn(f) },
+        }),
+        reconcileOf(deps).job,
       ],
       fast: () => deps.redis,
       log: { warn: (f) => deps.log.warn(f) },

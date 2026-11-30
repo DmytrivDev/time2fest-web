@@ -122,8 +122,10 @@ export function createAutopause(deps: AutopauseDeps): Autopause {
         if (r.ok) {
           await clearMarks();
           if (r.changed) {
-            // `info` codes are log lines (the convention of `site/purge-skipped` etc.; the alarm port knows page/log).
+            // AC-36 wants a notice for the `info` code. The alarm port knows only page|log and no info → Telegram path
+            // exists, so it is raised as `log` (a `log-alarms` row on the ops panel; only `page` reaches Telegram).
             deps.log.info({ event: AUTORESUME });
+            deps.alarm.raise({ level: 'log', source: 'payments', code: AUTORESUME });
             metric('payments.autopause', 'resumed');
           }
           return;
