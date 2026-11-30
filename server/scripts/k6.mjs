@@ -26,7 +26,7 @@
  * reaches the host through `host.docker.internal`; the door answers a loopback `Host` only, so the
  * script sends `Host: 127.0.0.1:<port>`. No secret is involved.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -317,11 +317,19 @@ async function presencePost(port, p, body, cookie, method = 'POST') {
  * @param {{ redisDb: number }} wt
  */
 function clearGuestLimits(wt) {
+  clearRateKeys(wt, '*rl:auth-guest-create*');
+}
+
+/**
+ * Drops this worktree's Redis counters matching `pattern` (local stack only, test class).
+ * @param {{ redisDb: number }} wt @param {string} pattern
+ */
+function clearRateKeys(wt, pattern) {
   const id = spawnSync('docker', ['ps', '-q', '--filter', 'label=com.docker.compose.project=t2f', '--filter', 'label=com.docker.compose.service=redis'], {
     encoding: 'utf8',
   }).stdout.trim();
   if (!id) throw new Error('shared Redis container not found');
-  const keys = spawnSync('docker', ['exec', id, 'redis-cli', '-n', String(wt.redisDb), '--scan', '--pattern', '*rl:auth-guest-create*'], { encoding: 'utf8' })
+  const keys = spawnSync('docker', ['exec', id, 'redis-cli', '-n', String(wt.redisDb), '--scan', '--pattern', pattern], { encoding: 'utf8' })
     .stdout.split('\n')
     .map((k) => k.trim())
     .filter(Boolean);
@@ -513,9 +521,23 @@ async function runModerationPart(a, wt, part, tmp) {
     fs.writeFileSync(envFile, envFileText(env), { mode: 0o600 });
     const args = buildDockerArgs({ scenario: a.scenario, script: chatScriptFor(part), loadDir: loadDirFor(a.scenario), dataDir: tmp, envFile, network: undefined, hostGateway: a.apiUrl === undefined });
     console.log(`k6 chat ${part}: room ${a.room}, ${env.RATE} for ${a.duration}, AI delay set, against ${env.API_URL}`);
-    const r = spawnSync('docker', args, { stdio: 'inherit', shell: false });
-    console.log(`k6 chat ${part}: ${r.status === 0 ? 'thresholds passed' : `FAILED (exit ${r.status})`}`);
-    return r.status ?? 1;
+    if (part !== 'translate') {
+      const r = spawnSync('docker', args, { stdio: 'inherit', shell: false });
+      console.log(`k6 chat ${part}: ${r.status === 0 ? 'thresholds passed' : `FAILED (exit ${r.status})`}`);
+      return r.status ?? 1;
+    }
+    // A served test-class server has no edge secret, so all k6 traffic is ONE client, while NFR-4 measures the server
+    // under many pass holders. The per-client anti-bot row `chat-translate-ip` (60 a minute, owner 30.11) is checked by
+    // the integration test; here its counter is dropped every 3 s (at 10/s that is 30 per window, under 60).
+    clearRateKeys(wt, '*rl:chat-translate-ip*');
+    const sweep = setInterval(() => clearRateKeys(wt, '*rl:chat-translate-ip*'), 3_000);
+    const status = await new Promise((resolve) => {
+      const child = spawn('docker', args, { stdio: 'inherit', shell: false });
+      child.on('exit', (code) => resolve(code ?? 1));
+      child.on('error', () => resolve(1));
+    }).finally(() => clearInterval(sweep));
+    console.log(`k6 chat ${part}: ${status === 0 ? 'thresholds passed' : `FAILED (exit ${status})`}`);
+    return /** @type {number} */ (status);
   } finally {
     await aiDoor(port, { mode: 'ok' }).catch(() => undefined);
   }

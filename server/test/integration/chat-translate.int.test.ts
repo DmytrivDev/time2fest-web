@@ -207,7 +207,8 @@ describe('cache and limits (AC-37, AC-38, AC-57)', () => {
     const ids: string[] = [];
     for (let i = 0; i < 100; i += 1) ids.push(await seed());
     await control({ translation: 'ok' });
-    for (const id of ids) expect(await translate(p, { messageId: id, to: 'en' }), id).toMatchObject({ status: 200, ok: true });
+    // The per-client anti-bot row (60 a minute) is not a per-pass limit: spread the address so only the pass is shared.
+    for (const id of ids) expect(await translate({ ...p, ip: freshIp() }, { messageId: id, to: 'en' }), id).toMatchObject({ status: 200, ok: true });
     const n = Number((await c.pool.query('SELECT count(*)::int AS n FROM chat_translations WHERE message_id = ANY($1::text[])', [ids])).rows[0].n);
     expect(n).toBe(100);
   });
@@ -310,14 +311,14 @@ describe('failures (AC-39, AC-40, AC-41)', () => {
 });
 
 describe('per-client anti-bot row (S16-02, owner 30.11)', () => {
-  it('chat-translate-ip: 120 a minute from one address pass the row, the 121st is rate_limited', { timeout: 120_000 }, async () => {
-    // Two devices behind one address, so the per-device row (also 120) never trips first. No pass: each call is
+  it('chat-translate-ip: 60 a minute from one address pass the row, the 61st is rate_limited', { timeout: 120_000 }, async () => {
+    // Two devices behind one address (the per-device row is 120, so it never trips first). No pass: each call is
     // counted by the address row before the pass check, then answered forbidden — no AI, nothing cached.
     const ip = freshIp();
     const a = { ...(await chatGuest(c, 'ipa', made)), ip };
     const b = { ...(await chatGuest(c, 'ipb', made)), ip };
     const body = { messageId: `${run}-nope`, to: 'en' };
-    for (let i = 0; i < 120; i += 1) {
+    for (let i = 0; i < 60; i += 1) {
       const r = await translate(i % 2 === 0 ? a : b, body);
       expect(r.error?.code, `call ${i + 1}`).not.toBe('rate_limited');
     }

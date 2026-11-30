@@ -66,8 +66,8 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // 29.11) — the shared AI ceiling is the cost guard and cache hits cost nothing. 120 a minute = 2 a second per device.
   { key: 'chat-translate', limit: 120, windowMs: 60_000, keys: ['device'], onStoreDown: 'memory' },
   // The same per client (S15-03 pattern): guests minted per request; keyed row (`ipDay` value, counted by the handler).
-  // 120 a minute per client (owner 30.11, S16-02): caps uncached spend from one address at the per-device rate.
-  { key: 'chat-translate-ip', limit: 120, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
+  // 60 a minute per client (owner 30.11, S16-02): caps uncached spend from one address below the per-device rate.
+  { key: 'chat-translate-ip', limit: 60, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
