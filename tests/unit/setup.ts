@@ -18,3 +18,10 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
 });
+
+// Radix Checkbox (форма пасу, W40) у jsdom читає розмір через ResizeObserver.
+(globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

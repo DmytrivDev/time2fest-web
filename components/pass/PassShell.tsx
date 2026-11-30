@@ -44,7 +44,7 @@ export function PassShell({ children, passCurrent = true }: { children: ReactNod
           <Header user={user} hasPass={hasPass} passCurrent={passCurrent} onMenuClick={onMenu} menuOpen={menuOpen || panel === 'menu'} onNotificationsClick={onNotif} />
           <Menu open={menuOpen} onOpenChange={setMenuOpen} signedIn={Boolean(user)} hasPass={hasPass} />
           <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
-          {/* Повернення з PayPro (`?order=`) і з Google — смуга під шапкою. */}
+          {/* Повернення з Creem (`?order=`) і з Google — смуга під шапкою. */}
           <ReturnNotice profileStep="page" />
           <PassSideContext.Provider value={{ panel, setPanel }}>{children}</PassSideContext.Provider>
           <Footer />

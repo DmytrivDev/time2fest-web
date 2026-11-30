@@ -2,7 +2,7 @@
 
 /**
  * Повернення на сайт із чужої сторінки (стани для справжнього сервера, рішення власника 2026-11-13 «малюємо»):
- *   • `?order=<id>` — повернення з PayPro: опитуємо статус замовлення (1 → 2 → 5 с, до 2 хв) і слухаємо канал;
+ *   • `?order=<id>` — повернення з Creem: опитуємо статус замовлення (1 → 2 → 5 с, до 2 хв) і слухаємо канал;
  *     смуга «Перевіряємо оплату…» → «Оплату підтверджено» / «не пройшла» / «час минув» / «ще обробляється» /
  *     «не вдалося перевірити» (з «Перевірити ще»). Вікно пасу чи тосту, з якого пішли платити, саме бачить своє
  *     замовлення (`stores/pass`, `stores/toast` → `PaymentWatcher`), тож смуга — лише пояснення, що сталося.
@@ -11,7 +11,7 @@
  *     рішення власника 2026-11-14): вікном входу на місці чату, а на сторінці без вікон (`/pass/`) — сторінкою `/signup/`.
  *     Той, хто вже мав акаунт, кроку не бачить.
  * Обидві — спокійна смуга в потоці сторінки (як «Немає з’єднання»), не поверх відео. Параметр прибираємо з адреси одразу.
- * У `sim`: `/pass/?order=demo-paid` (`demo-pending`, `demo-declined`, `demo-expired`, `demo-cancelled`, `demo-toast-paid`),
+ * У `sim`: `/pass/?order=demo-paid` (`demo-pending`, `demo-declined`, `demo-expired`, `demo-cancelled`, `demo-refunded`),
  * затримка — `&simDelay=checkout.status:60000`, мережа — `&simFail=checkout.status:network`; Google — `/?signin=google`,
  * `/?signin=google&error=cancelled`, «завершуємо» — `&simDelay=auth.session:5000`; повний перехід Google з новим акаунтом —
  * перемикач «Google: повним переходом сторінки» (`window.__t2f.setGoogleRedirect(true)`) і «Увійти з Google».
@@ -26,6 +26,7 @@ import { StatusMessage, type StatusKind } from '@/components/primitives/StatusMe
 import { authActions } from '@/lib/api/hooks/auth';
 import { useOrderReturn, type OrderReturnState } from '@/lib/api/hooks/checkout';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
+import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 
 /** Прочитати й прибрати параметр з адреси (раз після монтування — статичний експорт не знає параметрів). */
 function takeParams(names: readonly string[]): Record<string, string> | null {
@@ -73,8 +74,8 @@ const KIND: Record<OrderReturnState['kind'], StatusKind> = {
 function OrderNotice({ orderId, onClose }: { orderId: string; onClose: () => void }) {
   const t = useTranslations('pay.return');
   const { state, retry } = useOrderReturn(orderId);
-  const toast = state.order?.product.kind === 'toast';
-  const key = state.kind === 'paid' ? (toast ? 'paidToast' : 'paidPass') : state.kind;
+  const key = state.kind === 'paid' ? 'paidPass' : state.kind;
+  const help = usePassBuyLinks().help;
   const final = state.kind !== 'checking' && state.kind !== 'pending';
   return (
     <Strip
@@ -86,8 +87,8 @@ function OrderNotice({ orderId, onClose }: { orderId: string; onClose: () => voi
           <button type="button" onClick={retry} className="t2f-focus text-body-strong underline">
             {t('retry')}
           </button>
-        ) : state.kind === 'missing' ? (
-          <NextLink href="/help/" className="t2f-focus text-body-strong underline">
+        ) : state.kind === 'missing' && help !== null ? (
+          <NextLink href={help} className="t2f-focus text-body-strong underline">
             {t('help')}
           </NextLink>
         ) : undefined
@@ -165,7 +166,7 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
   );
 }
 
-/** Смуги повернення з PayPro і Google; ставиться раз на макет (як `OfflineNotice`). */
+/** Смуги повернення з Creem і Google; ставиться раз на макет (як `OfflineNotice`). */
 export function ReturnNotice({ profileStep = 'window' }: { profileStep?: ProfileStepPlace }) {
   const [ret, setRet] = useState<{ order?: string; google?: { error?: string; isNew: boolean } } | null>(null);
   useEffect(() => {

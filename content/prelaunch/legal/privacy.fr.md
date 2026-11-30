@@ -2,7 +2,7 @@
 
 - **id :** `privacy` · **adresse :** `/privacy/`
 - **onglet :** Politique de confidentialité · **en bref :** quelles données nous collectons et pourquoi
-- **mis à jour :** 26 novembre 2026
+- **mis à jour :** 3 décembre 2026
 
 **En bref.** Nous collectons aussi peu de données que possible. Aujourd’hui, le site n’a ni connexion, ni paiement, ni chat : nous ne savons donc presque rien de vous. Nous comptons les visites sans cookies et ne voyons votre adresse e-mail que si vous nous écrivez. Lorsque la connexion, le chat, les diffusions en direct et la vente du Pass ouvriront en décembre 2026, vous pourrez toujours regarder sans compte ; pour discuter, vous choisissez un pseudo et un drapeau, et un compte ne nécessite qu’une adresse e-mail. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
 
@@ -38,6 +38,7 @@ La suite de cette politique décrit le fonctionnement du site lorsque la connexi
 | Tampons de passeport, « parcours », notes, programme, notifications, réglages | lorsque vous utilisez ces fonctionnalités | le « parcours » des détenteurs du Pass est public ; le reste est privé |
 | Signaux de présence | tant que le salon d’un pays est ouvert autour de son minuit, pour attribuer un tampon | non, temporaires |
 | Commandes : produit, prix, adresse e-mail, statut, statut du remboursement | lorsque vous achetez | non |
+| Trace des consentements d’achat (18 ans et plus, livraison immédiate, version des textes, date et heure) | lorsque vous cochez les cases avant le paiement | non ; conservée avec les données de commande |
 | Pays déduit de votre adresse IP | à chaque visite | non |
 | Empreinte réseau quotidienne : un hachage à sens unique de votre adresse IP (pour IPv6, de votre bloc réseau) avec un sel qui change chaque jour | pour les limites de fréquence et l’application des interdictions | non, temporaire |
 | Codes de connexion à usage unique | lorsque vous vous connectez | non, temporaires |
@@ -62,7 +63,7 @@ Nous ne collectons ni votre date de naissance, ni votre numéro de téléphone, 
 | Modération du chat et des pseudos (y compris par l’IA), signalements, interdictions, limites de fréquence, prévention de la fraude et des abus | intérêts légitimes, art. 6(1)(f) |
 | Statistiques agrégées (tampons par événement, ventes du Pass, messages par salon, spectateurs par pays) | intérêts légitimes, art. 6(1)(f) ; aucune donnée personnelle dans les résultats |
 | Vidéo facultative depuis Facebook | votre consentement, art. 6(1)(a) |
-| Conservation des données de commande | intérêts légitimes, art. 6(1)(f) : remboursements, rétrofacturations, litiges et fraude ; obligations légales, art. 6(1)(c), lorsque le droit comptable ou fiscal l’exige |
+| Conservation des données de commande et de la preuve du consentement à la livraison immédiate | intérêts légitimes, art. 6(1)(f) : remboursements, rétrofacturations, litiges et fraude ; obligations légales, art. 6(1)(c), lorsque le droit comptable ou fiscal l’exige |
 
 **Nos intérêts légitimes** consistent à protéger un chat public, fréquenté par des personnes de tous âges, contre les abus, le spam et les contenus illicites ; à protéger le site et ses utilisateurs contre les attaques et la fraude ; et à comprendre, uniquement de manière agrégée, comment le site est utilisé. Nous les avons mis en balance avec vos intérêts : nous utilisons le moins de données possible, les conservons brièvement et ne les utilisons jamais à des fins publicitaires. Vous pouvez vous opposer à ce traitement (voir « Vos droits »).
 

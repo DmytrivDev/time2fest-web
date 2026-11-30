@@ -17,11 +17,10 @@ import {
   parseGoogleRedirect,
   parseSession,
   parseSignInOutcome,
-  type ApiError,
-  type ApiErrorCode,
 } from '@time2fest/contracts';
 import type { AuthIntent, AuthService, CodeInfo, GoogleOutcome, Session, SignInOutcome } from '../contracts/auth';
 import { fail, ok, type ApiResult } from '../result';
+import { ERROR_CODES, errorOf } from './errors';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
 
@@ -52,44 +51,12 @@ export interface HttpAuthOptions {
   channels?: ChannelNames;
 }
 
-export const ERROR_CODES: readonly ApiErrorCode[] = [
-  'network',
-  'unavailable',
-  'unauthorized',
-  'forbidden',
-  'not_found',
-  'conflict',
-  'rate_limited',
-  'validation',
-  'unknown',
-];
-
 const subjectOf = (s: Session): string => s.user?.id ?? s.guestId;
 
-function errorFromStatus(status: number): ApiError {
-  if (status === 429) return { code: 'rate_limited' };
-  if (status === 400 || status === 422) return { code: 'validation' };
-  if (status === 401) return { code: 'unauthorized' };
-  if (status === 403) return { code: 'forbidden' };
-  if (status === 404) return { code: 'not_found' };
-  return { code: 'unavailable', message: `auth → ${status}` };
-}
-
-/** `{ok:false, error}` сервера → `ApiError` (лише відомі поля). */
 /** Адреса сесії для інших адаптерів (чат — особистий канал); у передстартовій збірці модуль підмінено, там її немає. */
 export const SESSION_URL: string | undefined = AUTH_URLS.session;
 
-export function errorOf(body: unknown, status: number): ApiError {
-  const e = (body as { error?: unknown } | null)?.error;
-  if (!e || typeof e !== 'object') return errorFromStatus(status);
-  const raw = e as Record<string, unknown>;
-  if (typeof raw.code !== 'string' || !ERROR_CODES.includes(raw.code as ApiErrorCode)) return errorFromStatus(status);
-  const out: ApiError = { code: raw.code as ApiErrorCode };
-  if (typeof raw.reason === 'string') out.reason = raw.reason;
-  if (typeof raw.retryAfterMs === 'number') out.retryAfterMs = raw.retryAfterMs;
-  if (typeof raw.attemptsLeft === 'number') out.attemptsLeft = raw.attemptsLeft;
-  return out;
-}
+export { ERROR_CODES, errorOf };
 
 export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
   const doFetch: AuthFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));

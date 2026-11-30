@@ -12,9 +12,9 @@ import { PAY_ROUNDTRIP_MS } from '@/lib/offers/paySim';
 import { useAuthStore } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
-import { TOAST_PAY_MS, useToastStore } from '@/stores/toast';
+import { useToastStore } from '@/stores/toast';
 import { renderPage } from './render';
-import { grantTestPass, testHasPass } from '@/tests/unit/_support/pass';
+import { grantTestPass } from '@/tests/unit/_support/pass';
 
 function Opener({ tier }: { tier?: 2 | 5 | 10 }) {
   const open = useOpenToastWindow();
@@ -30,7 +30,7 @@ const payBtn = (price = '$5') => within(win()).getByRole('button', { name: `Оп
 const field = () => within(win()).getByRole('textbox', { name: 'Текст твого тосту' });
 const settle = () =>
   act(() => {
-    vi.advanceTimersByTime(PAY_ROUNDTRIP_MS + TOAST_PAY_MS + 10);
+    vi.advanceTimersByTime(PAY_ROUNDTRIP_MS + 10);
   });
 
 beforeEach(() => {
@@ -104,7 +104,7 @@ describe('вікно «Сказати тост»: крок 1', () => {
     fireEvent.click(payBtn());
     await act(async () => undefined);
     expect(useGuestStore.getState().nick).toBe('Зоряна');
-    expect(useToastStore.getState().phase).toBe('paying');
+    expect(useToastStore.getState().phase).toBe('failed'); // тостів цього сезону немає (SPEC-17)
   });
 
   it('підпис не зберігся на сервері (стан №10, рішення 2026-11-14): оплату не почато, помилка під підписом; «Оплатити» ще раз — оплата', async () => {
@@ -121,7 +121,7 @@ describe('вікно «Сказати тост»: крок 1', () => {
     fireEvent.click(payBtn());
     await act(async () => undefined);
     expect(useGuestStore.getState().nick).toBe('Зоряна');
-    expect(useToastStore.getState().phase).toBe('paying');
+    expect(useToastStore.getState().phase).toBe('failed'); // тостів цього сезону немає (SPEC-17)
   });
 
   it('фільтр на «Оплатити»: посилання підкреслено, «Тост не пройшов перевірку», оплата неактивна, доки текст не змінено', () => {
@@ -144,37 +144,6 @@ describe('вікно «Сказати тост»: крок 1', () => {
 });
 
 describe('оплата й результат', () => {
-  it('$5: «Чекаємо оплату на PayPro Global» (тост уже не змінити) → «Тост опубліковано», тост у чаті «Світ»', () => {
-    useGuestStore.setState({ nick: 'Олена', flagCode: 'UA' });
-    renderPage(<Opener />);
-    fireEvent.click(screen.getByRole('button', { name: 'Відкрити тост' }));
-    fireEvent.click(payBtn());
-    expect(win()).toHaveTextContent('Чекаємо оплату на PayPro Global');
-    expect(win()).toHaveTextContent('Тост $5 · пляшка ігристого');
-    expect(within(win()).queryByRole('textbox')).toBeNull();
-    expect(within(win()).getByRole('button', { name: 'До оплати' })).toBeInTheDocument();
-    settle();
-    expect(win()).toHaveTextContent('Тост опубліковано');
-    expect(win()).toHaveTextContent('Він уже в чаті «Світ» і закріплений під трансляцією до наступної півночі.');
-    expect(win()).toHaveTextContent('закріплено під трансляцією');
-    expect((useChatFeed.getState().rooms.world ?? []).at(-1)).toMatchObject({
-      toast: { amount: 5 },
-      text: '🥂 За всіх, хто зустрічає разом!',
-      author: { nick: 'Олена', flagCode: 'UA', isMine: true },
-    });
-    expect(useToastStore.getState().said).toHaveLength(1);
-  });
-
-  it('$2: «Він уже в чаті «Світ» — його бачать усі»; без позначки «закріплено»', () => {
-    useGuestStore.setState({ nick: 'Олена', flagCode: 'UA' });
-    renderPage(<Opener tier={2} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Відкрити тост' }));
-    fireEvent.click(payBtn('$2'));
-    settle();
-    expect(win()).toHaveTextContent('Він уже в чаті «Світ» — його бачать усі, хто зараз дивиться.');
-    expect(win().querySelector('[data-toast-meta]')).toBeNull();
-  });
-
   it('«Оплата не пройшла»: тост збережено, «Спробувати ще — $5»; немає з’єднання — «Немає з’єднання»', () => {
     useGuestStore.setState({ nick: 'Олена', flagCode: 'UA' });
     useTestControls.getState().setPayResult('declined');
@@ -189,33 +158,5 @@ describe('оплата й результат', () => {
     useTestControls.getState().setOfflineSimulated(true);
     fireEvent.click(within(win()).getByRole('button', { name: 'Спробувати ще — $5' }));
     expect(win()).toHaveTextContent('Немає з’єднання');
-  });
-
-  it('$10 гостя: «Пас активний на цьому пристрої» і «Увійти кодом» на пошту оплати; пас працює одразу', () => {
-    useGuestStore.setState({ nick: 'Олена', flagCode: 'UA' });
-    renderPage(<Opener tier={10} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Відкрити тост' }));
-    fireEvent.click(payBtn('$10'));
-    settle();
-    expect(win()).toHaveTextContent('а твій нік — у привітанні опівночі');
-    expect(win()).toHaveTextContent('закріплено·у привітанні опівночі');
-    const gift = win().querySelector('[data-toast-gift="device"]') as HTMLElement;
-    expect(gift).toHaveTextContent('Пас активний на цьому пристрої');
-    expect(gift).toHaveTextContent('Увійди — і пас буде на всіх твоїх пристроях');
-    expect(within(gift).getByRole('button', { name: 'Увійти кодом' })).toBeInTheDocument();
-    expect(useAuthStore.getState().devicePass?.email).toBe('you@example.com');
-    expect(testHasPass()).toBe(true);
-  });
-
-  it('$10 того, хто увійшов: «Пас активний», пас — на акаунті', () => {
-    useAuthStore.getState().signInVerified('olena@example.com', Date.now());
-    useGuestStore.setState({ nick: 'Олена', flagCode: 'UA' });
-    renderPage(<Opener tier={10} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Відкрити тост' }));
-    fireEvent.click(payBtn('$10'));
-    settle();
-    expect(win().querySelector('[data-toast-gift="active"]')).toHaveTextContent('Пас активний');
-    expect(useAuthStore.getState().passes['olena@example.com']).toBeDefined();
-    expect(testHasPass()).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Test-door registry (AC-32, AC-35 … AC-38, AC-62; SPEC-07 AC-67, AC-68): sorted, unique rows under
- * `/api/_test/*` — 42 rows (SPEC-16 W41: + `chat-ai`, `chat-spike`; SPEC-15 W37: four `chat-*` rows, `test-doors/chat.ts`; SPEC-12 W38: the `video-status` stub became the `live` door; SPEC-13b W18: + `ops-tick`;
+ * `/api/_test/*` — 43 rows (SPEC-17 W32: the old payment-provider stub became `payments-config` + `payments-tick`, `test-doors/payments.ts`; SPEC-16 W41: + `chat-ai`, `chat-spike`; SPEC-15 W37: four `chat-*` rows, `test-doors/chat.ts`; SPEC-12 W38: the `video-status` stub became the `live` door; SPEC-13b W18: + `ops-tick`;
  * SPEC-10 W26–W27: the `last-code` stub became `auth-last-code` under `/api/_test/auth/`, + `auth-expire-code`,
  * `auth-google-user`, `auth-write-probe`, `mail-counter`, `auth-free-gap`, `mail-break-delivery`; SPEC-11 W34: six `rights-*`
  * rows, `test-doors/rights.ts`; SPEC-14 W21–W22: four `presence-*` rows, `test-doors/presence.ts`). Evaluated only in the `test` class with `T2F_TEST_DOORS=1` (see
@@ -32,6 +32,7 @@ import { edgeEchoDoors } from './edgeEcho';
 import { liveDoor } from './live';
 import { moderationDoor } from './moderation';
 import { opsTickDoor } from './ops';
+import { clearPaymentsTables, paymentsDoors } from './payments';
 import { clearPresenceTables, presenceDoors } from './presence';
 import { realtimeTokenDoor, type TestSubjects } from './realtimeToken';
 import { clearRightsTables, restoreLinkFault, rightsDoors } from './rights';
@@ -63,21 +64,6 @@ export interface DoorRow {
   handler(ctx: Ctx, tools: DoorTools): Promise<Outcome>;
 }
 
-/** Doors whose fake does not exist yet (AC-32); `moderation` is real since SPEC-09, `video-status` became `live` in SPEC-12. */
-function stub(key: string, path: string): DoorRow {
-  return {
-    key,
-    method: 'POST',
-    path,
-    async handler() {
-      return new Response(JSON.stringify({ ok: false, error: { code: 'unavailable' } }), {
-        status: 501,
-        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
-      });
-    },
-  };
-}
-
 /**
  * `POST /api/_test/reset`: own rows and prefixed keys emptied, clock real, seed applied (AC-47, AC-39).
  * SPEC-07: `run-records` and `scheduler-runs` are resettable collections; an armed scheduler fault is
@@ -91,7 +77,7 @@ export function resetDoor(
     key: 'reset',
     method: 'POST',
     path: '/api/_test/reset',
-    async handler(ctx, { clock, seed, subjects }) {
+    async handler(ctx, { clock, seed, subjects, deps }) {
       await resetWorktree({
         store: seed,
         fast: ctx.deps.redis,
@@ -111,6 +97,8 @@ export function resetDoor(
       // SPEC-15: messages, reactions, room settings, update markers, the fault switch (`chat:*` went with the prefix above);
       // SPEC-16: reports, queue items, translations, held rows; the controllable AI back to `ok`.
       await clearChatTables(ctx.deps);
+      // SPEC-17: orders and payment events, the Creem base back to the env, autopause / card-testing / reconcile marks.
+      await clearPaymentsTables(ctx.deps, deps);
       subjects.clear();
       clearRunFault();
       ctx.deps.scheduler?.resume();
@@ -168,7 +156,7 @@ export const doorRegistry: readonly DoorRow[] = [
   mailCounterDoorRow,
   moderationDoor,
   opsTickDoor,
-  stub('paypro-webhook', '/api/_test/paypro-webhook'),
+  ...paymentsDoors,
   ...presenceDoors,
   realtimeTokenDoor,
   resetDoor(),

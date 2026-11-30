@@ -26,7 +26,9 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
   const c = useTranslations('chat.nick');
   const th = useTranslations('header');
   const user = useHeaderUser()!;
-  const email = useSession().session?.user?.email ?? '';
+  const session = useSession().session;
+  const refunded = !hasPass && session?.passRefund?.status === 'refunded';
+  const email = session?.user?.email ?? '';
   // Профіль — з сервісу (`peek`: значення є вже в першому кадрі, тож початкові значення полів ті самі).
   const profile = useProfile();
   const storedNick = profile?.nick ?? undefined;
@@ -65,7 +67,7 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
           </div>
           <span className={cn(s.chip, hasPass ? s.chipOn : s.chipOff)}>
             <Icon name="ticket" size={14} />
-            {hasPass ? t('profile.passActive') : t('profile.passInactive')}
+            {hasPass ? t('profile.passActive') : refunded ? t('profile.passOff') : t('profile.passInactive')}
           </span>
         </div>
       </div>

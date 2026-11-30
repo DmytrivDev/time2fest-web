@@ -20,3 +20,8 @@ export function sitePrices(state: Pick<SiteState, 'products'> | undefined): Site
     tiers: { 2: dollars('toast:2', t2), 5: dollars('toast:5', t5), 10: dollars('toast:10', t10) },
   };
 }
+
+/** Версія ціни паса зі знімка (`start` її звіряє з сервером, AC-51); без знімка — `undefined`. */
+export function passPriceVersion(state: Pick<SiteState, 'products'> | undefined): number | undefined {
+  return state?.products.find((p) => p.key === 'pass')?.priceVersion;
+}

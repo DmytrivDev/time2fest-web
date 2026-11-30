@@ -22,7 +22,7 @@ import { applyChatEvent, type AuthorPathInfo, type ChatConnection, type ChatEven
 import { fail, ok, type ApiResult, type Unsubscribe } from '../result';
 import type { Author, ChatMessage, Dataset, Ms, ReactionId, RoomId } from '@/lib/data/types';
 import { pathFromSteps } from '@/lib/chat/authorPath';
-import { errorOf } from './auth';
+import { errorOf } from './errors';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';

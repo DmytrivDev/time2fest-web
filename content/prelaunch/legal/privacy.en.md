@@ -2,7 +2,7 @@
 
 - **id:** `privacy` · **path:** `/privacy/`
 - **tab:** Privacy Policy · **about:** what data we collect and why
-- **updated:** 26 November 2026
+- **updated:** 3 December 2026
 
 **In short.** We collect as little as we can. Today the site has no sign-in, payments or chat, so we know almost nothing about you: we count visits without cookies and see your email only if you write to us. When sign-in, chat, live streams and Pass sales open in December 2026, you can still watch without an account; to chat you choose a nickname and a flag, and an account needs only an email. We do not store your raw IP address, we do not sell data and we show no ads. Chat moderation and translation use one AI provider, Anthropic, which receives only the text.
 
@@ -38,6 +38,7 @@ The rest of this policy describes how the site works when sign-in, chat, live st
 | Passport stamps, “path”, ratings, schedule, notifications, settings | when you use these features | the “path” of Pass holders is public; the rest is private |
 | Presence signals | while a country’s room is open around its midnight, to give a stamp | no, temporary |
 | Orders: product, price, email, status, refund status | when you buy | no |
+| Purchase consent record (18+, immediate delivery, text version, date and time) | when you tick the boxes before payment | no; kept with the order record |
 | Country derived from your IP address | on each visit | no |
 | Daily network fingerprint: a one-way hash of your IP address (for IPv6, of your network block) with a salt that changes every day | for rate limits and ban enforcement | no, temporary |
 | One-time sign-in codes | when you sign in | no, temporary |
@@ -62,7 +63,7 @@ We do not collect your date of birth, phone number, postal address or payment ca
 | Moderating the chat and nicknames (including with AI), reports, bans, rate limits, preventing fraud and abuse | legitimate interests, Art. 6(1)(f) |
 | Aggregated statistics (stamps per event, Pass sales, messages per room, viewers per country) | legitimate interests, Art. 6(1)(f); no personal data in the results |
 | Optional video from Facebook | your consent, Art. 6(1)(a) |
-| Keeping order records | legitimate interests, Art. 6(1)(f): refunds, chargebacks, disputes and fraud; legal obligations, Art. 6(1)(c), where accounting or tax law requires it |
+| Keeping order records and proof of consent to immediate delivery | legitimate interests, Art. 6(1)(f): refunds, chargebacks, disputes and fraud; legal obligations, Art. 6(1)(c), where accounting or tax law requires it |
 
 **Our legitimate interests** are keeping a public chat with people of all ages safe from abuse, spam and illegal content; protecting the site and its users from attacks and fraud; and understanding, only in aggregate, how the site is used. We have weighed them against your interests: we use as little data as possible, keep it briefly and never use it for advertising. You can object to this processing (see “Your rights”).
 

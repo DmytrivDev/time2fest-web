@@ -6,7 +6,7 @@
  *   перечитування; знімок без `channels` — жодної підписки, EC-18) (лише події `snapshot`, що проходять схему; `clock` і решту ігнорує, AC-45) і
  *   перечитування: кожні 15 с, поки realtime не `connected` чи його немає (AC-48), інакше кожні 30 с (AC-49);
  *   `onResync` — одразу (AC-50). Невдале перечитування лишає останній знімок (AC-51).
- * - Передстартова збірка (`NEXT_PUBLIC_PRELAUNCH=1`) — знімок збірки без мережі й таймерів. Знімок дає впорснутий
+ * - Передстартова збірка (`NEXT_PUBLIC_PRELAUNCH=1`) — знімок збірки без таймерів; мережа — лише повторне читання (див. `prelaunchSite`). Знімок дає впорснутий
  *   `buildSnapshot` (`http/index.ts`): адаптер не читає `lib/data` сам.
  * Транспорт realtime вантажиться динамічно й лише коли `NEXT_PUBLIC_REALTIME_URL` задано під час збирання (AC-58).
  */
@@ -65,18 +65,33 @@ function sameSnapshot(a: SiteState | undefined, b: SiteState): boolean {
   return !!a && a.version === b.version && a.at === b.at && a.outage === b.outage;
 }
 
-function prelaunchSite(buildSnapshot: (() => SiteState) | undefined): SiteService {
+/**
+ * Передстартова збірка: перше читання — знімок збірки (без мережі), як і раніше. Повторне (`refresh` після `price-changed`,
+ * SPEC-17 AC-55) читає `GET /api/site/state` один раз: версія ціни пасу на сервері може бути не 1; невдача → знімок збірки.
+ */
+function prelaunchSite(buildSnapshot: (() => SiteState) | undefined, fetchState: SiteFetch): SiteService {
   if (!buildSnapshot) throw new Error('createHttpSite: prelaunch build needs a buildSnapshot provider');
   const snapshot = buildSnapshot();
+  let reads = 0;
   return {
-    state: async () => ok(snapshot),
+    state: async () => {
+      if (reads++ === 0) return ok(snapshot);
+      try {
+        const res = await fetchState(SITE_STATE_URL, { credentials: 'omit' });
+        const state = res.ok ? parseSiteState(await res.json()) : null;
+        if (state) return ok(state);
+      } catch {
+        /* the build snapshot stays */
+      }
+      return ok(snapshot);
+    },
     subscribe: () => () => {},
     peek: () => snapshot,
   };
 }
 
 export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
-  if (options.prelaunch ?? process.env.NEXT_PUBLIC_PRELAUNCH === '1') return prelaunchSite(options.buildSnapshot);
+  if (options.prelaunch ?? process.env.NEXT_PUBLIC_PRELAUNCH === '1') return prelaunchSite(options.buildSnapshot, options.fetch ?? ((input, init) => globalThis.fetch(input, init)));
   const fetchState: SiteFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const loadTransport = options.loadTransport === undefined ? defaultLoadTransport() : options.loadTransport;
   const timers = options.timers ?? defaultTimers;

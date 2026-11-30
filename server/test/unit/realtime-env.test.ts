@@ -58,6 +58,8 @@ function baseEnv(): RawEnv {
     T2F_R2_SECRET_ACCESS_KEY: 't2f-local-secret-0000', // check-secrets: allow test fake
     T2F_CENTRIFUGO_URL: 'http://127.0.0.1:8000',
     T2F_CENTRIFUGO_PREFIX: 'spec_06_realtime_',
+    // SPEC-17 S17-08: production has no default Creem mode.
+    CREEM_MODE: 'test',
     // SPEC-13b AC-67: required in production since the ops wave; optional elsewhere.
     T2F_TELEGRAM_BOT_TOKEN: 'test-telegram-token-not-real', // check-secrets: allow test fake
     T2F_TELEGRAM_CHAT_ID: '-1001234567890',

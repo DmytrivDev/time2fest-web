@@ -22,29 +22,33 @@ export function PassPlaque({ hasPass }: { hasPass: boolean }) {
   const openPass = useOpenPassWindow();
   const celebrating = isCelebrating(useNow({ granularity: 'minute' }), getData());
   const session = useSession().session;
+  // SPEC-17 AC-52: пас повернено (стан №9) — лише коли активного паса немає.
+  const refunded = !hasPass && session?.passRefund?.status === 'refunded';
   const device = hasPass && session?.passOn === 'device' ? session.devicePass : null;
   return (
-    <div className={cn(s.plaque, hasPass ? s.plaqueOn : s.plaqueOff)} data-block="pass-plaque" data-pass={device ? 'device' : hasPass ? 'active' : 'inactive'}>
+    <div className={cn(s.plaque, hasPass ? s.plaqueOn : s.plaqueOff)} data-block="pass-plaque" data-pass={device ? 'device' : hasPass ? 'active' : refunded ? 'refunded' : 'inactive'}>
       <span aria-hidden="true" className={s.plaqueIcon}>
         <Icon name="ticket" size={22} />
       </span>
       <div className={s.plaqueText}>
         <div className={s.plaqueTitle}>
           {t('title')}
-          <span className={cn(s.status, hasPass ? s.statusOn : s.statusOff)}>{device ? t('device') : hasPass ? t('active') : t('inactive')}</span>
+          <span className={cn(s.status, hasPass ? s.statusOn : s.statusOff)}>{device ? t('device') : hasPass ? t('active') : refunded ? t('off') : t('inactive')}</span>
         </div>
         <p className={s.plaqueHint}>
           {device
             ? t('deviceText')
             : hasPass
               ? t('activeText')
-              : t.rich('inactiveText', { b: (x) => <b>{x}</b> })}
+              : refunded
+                ? t('refundedText')
+                : t.rich('inactiveText', { b: (x) => <b>{x}</b> })}
         </p>
       </div>
       <div className={s.plaqueActs}>
         {hasPass ? (
           <>
-            {/* TODO(квитанція): посилання на квитанцію PayPro — поки сторінка «Оплата й повернення». */}
+            {/* TODO(квитанція): посилання на квитанцію Creem (лист від Creem) — поки сторінка «Оплата й повернення». */}
             <NextLink href="/payments/" className={cn('t2f-focus', s.link)}>
               {t('receipt')}
             </NextLink>

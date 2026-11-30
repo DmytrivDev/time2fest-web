@@ -96,7 +96,9 @@ export function diff(desired, current) {
       if (!cur) {
         changes.push({ kind: 'rule', op: 'create', target: `${phase}/${r.ref}`, hosts, category, summary: `правило ${r.ref} (${phase}): створити`, data: { phase, rule: r } });
       } else if (!same(ruleView(cur), ruleView(r))) {
-        changes.push({ kind: 'rule', op: 'update', target: `${phase}/${r.ref}`, hosts, category, summary: `правило ${r.ref} (${phase}): оновити`, data: { phase, rule: r } });
+        // Хости і нового, і поточного виразу: оновлення, що прибирає робочий домен із правила, теж його зачіпає.
+        const both = [...new Set([...hostsOf(cur.expression ?? ''), ...hosts])];
+        changes.push({ kind: 'rule', op: 'update', target: `${phase}/${r.ref}`, hosts: both, category, summary: `правило ${r.ref} (${phase}): оновити`, data: { phase, rule: r } });
       }
     }
     for (const cur of curRules) {

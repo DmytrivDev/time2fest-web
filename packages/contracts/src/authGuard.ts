@@ -29,6 +29,7 @@ export interface SessionLike {
   passSince: number | null;
   passNight?: string;
   devicePass: { email: string; since: number } | null;
+  passRefund?: { status: 'refunded'; refundedAt: number };
   code: CodeInfoLike | null;
 }
 
@@ -53,7 +54,7 @@ function userOk(u: unknown): boolean {
 }
 
 export function parseSession(x: unknown): SessionLike | null {
-  if (!isRec(x) || !onlyKeys(x, ['user', 'guestId', 'hasPass', 'passOn', 'passSince', 'passNight', 'devicePass', 'code'])) return null;
+  if (!isRec(x) || !onlyKeys(x, ['user', 'guestId', 'hasPass', 'passOn', 'passSince', 'passNight', 'devicePass', 'passRefund', 'code'])) return null;
   // zod requires the keys without `.optional()` to be present
   for (const k of ['user', 'guestId', 'hasPass', 'passOn', 'passSince', 'devicePass', 'code']) if (!(k in x)) return null;
   if (x.user !== null && !userOk(x.user)) return null;
@@ -63,6 +64,8 @@ export function parseSession(x: unknown): SessionLike | null {
   if (x.passNight !== undefined && !(typeof x.passNight === 'string' && /^\d{4}-\d{2}$/.test(x.passNight))) return null;
   const d = x.devicePass;
   if (d !== null && !(isRec(d) && onlyKeys(d, ['email', 'since']) && isEmail(d.email) && isMs(d.since))) return null;
+  const r = x.passRefund;
+  if (r !== undefined && !(isRec(r) && onlyKeys(r, ['status', 'refundedAt']) && r.status === 'refunded' && isMs(r.refundedAt))) return null;
   if (x.code !== null && parseCodeInfo(x.code) === null) return null;
   return x as unknown as SessionLike;
 }

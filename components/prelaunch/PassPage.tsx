@@ -2,14 +2,19 @@
 
 /**
  * «Новорічний пас» мовного дерева — наявна сторінка паса (`/pass/`, `components/pass`) у її наявному вигляді: герой із
- * квитком і ціною, картка оформлення, «Що вмикається одразу після оплати» (плитки з показом), «Питання й відповіді».
- * Прибрано лише можливість оформити: у картці оформлення — наявний стан до запуску оплат «Продаж стане доступний згодом»
- * (той самий блок, що в «Новорічному пасі» головної «до свята», `components/prefest/PassBlock`).
+ * квитком і ціною, картка оформлення, «Що дає пас» у двох групах «Доступно одразу» / «З 31.12» (плитки з показом), «Питання й відповіді».
+ * Картка оформлення — наявна `PassBuy` (SPEC-17, AC-55): гість купує пас без входу (дві галочки згоди, оплата на сторінці
+ * Creem), повернення — смуга `ReturnNotice`; Google, «Увійти» й посилання на сторінки повного сайту в цій збірці
+ * сховано (`lib/pass/buyLinks`). Оплату недоступно (`ORIGIN_URL` без сервера, 503) — наявний стан «Оплата тимчасово недоступна».
  */
 import { useTranslations } from 'next-intl';
-import { Icon } from '@/components/primitives/Icon';
+import { useEffect } from 'react';
 import { cn } from '@/components/primitives/cn';
-import pb from '@/components/prefest/PassBlock.module.css';
+import { ReturnNotice } from '@/components/checkout/ReturnNotice';
+import { PassBuy, usePassView } from '@/components/pass/PassBuy';
+import { useOrderUpdates } from '@/lib/api/hooks/checkout';
+import { refreshDeviceSession } from '@/lib/prelaunch/noApi/auth';
+import { resumePassFlow } from '@/stores/pass';
 import { Hero } from '@/components/pass/PassPageParts';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { PassPerksShowcase } from '@/components/pass/PassPerks';
@@ -18,18 +23,33 @@ import { SEASON_LABEL, SEASON_VALUES } from '@/lib/prelaunch/season';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteShell } from './SiteShell';
 
-/** Питання сторінки паса (`PassPageParts`), без «Як повернути гроші?» — до запуску оформити пас не можна. */
-const PASS_FAQ = [1, 4] as const;
+/** Питання сторінки паса (`PassPageParts`), з «Як повернути гроші?» — 30 днів, без пояснення причини (редакція 2026-12-03). */
+const PASS_FAQ = [1, 3, 4] as const;
+
+/** Оплата пасу: відновлення незавершеної оплати після перезавантаження й свіжа сесія пристрою, коли замовлення оплачено. */
+function PaymentSync() {
+  useEffect(() => {
+    void resumePassFlow();
+  }, []);
+  useOrderUpdates((o) => {
+    if (o.status === 'paid' || o.status === 'refunded') void refreshDeviceSession();
+  });
+  return null;
+}
+
+const noop = () => undefined;
 
 function Body() {
   const t = useTranslations('pass.page');
-  const tp = useTranslations('prefest.pass');
+  const view = usePassView();
+  const done = view === 'success' || view === 'active';
   const tTicket = useTranslations('prelaunch.pass');
   const tf = useTranslations('pass.faq');
   return (
-    <div className={ps.main} data-view="soon">
+    <div className={ps.main} data-view={view}>
+      <PaymentSync />
       <Hero
-        active={false}
+        active={done}
         ticket={{
           brand: `TIME2FEST · ${SEASON_LABEL}`,
           title: tTicket('ticketTitle'),
@@ -40,19 +60,15 @@ function Body() {
       <section
         aria-label={t('buyTitle')}
         className={cn('t2f-chat-log t2f-slot-body', ps.card)}
-        style={{ gap: 14 }}
-        data-block="pass-soon"
+        data-block="pass-buy"
       >
-        <div className={pb.soonbox}>
-          <Icon name="clock" size={20} />
-          {tp('soon')}
-        </div>
-        <span className={pb.fine}>{tp('fine')}</span>
+        <PassBuy variant="page" onSignIn={noop} onCodeSent={noop} />
       </section>
       <PassPerksShowcase />
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}
       <PrefestFaqList
         stacks
+        className={ps.faq}
         title={tf('title')}
         items={PASS_FAQ.map((n) => ({ id: String(n), question: tf(`q${n}`), answer: tf(`a${n}`, SEASON_VALUES) }))}
       />
@@ -63,6 +79,8 @@ function Body() {
 export function PassPage({ site }: { site: SiteData }) {
   return (
     <SiteShell site={site} current="pass" page="S-PL-PASS">
+      {/* Повернення з Creem (`?order=`) — смуга над сторінкою, як на повному сайті. */}
+      <ReturnNotice />
       <Body />
     </SiteShell>
   );

@@ -236,6 +236,27 @@
             ]
           }
         },
+        "passRefund": {
+          "optional": true,
+          "type": {
+            "props": {
+              "refundedAt": {
+                "optional": false,
+                "type": {
+                  "ref": "lib/data/types.ts#Ms"
+                }
+              },
+              "status": {
+                "optional": false,
+                "type": {
+                  "union": [
+                    "'refunded'"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "passSince": {
           "optional": false,
           "type": {
@@ -622,11 +643,6 @@
     "lib/api/contracts/chat.ts#applyChatEvent": {
       "fn": "export function applyChatEvent(list: readonly ChatMessage[], event: ChatEvent): readonly ChatMessage[]"
     },
-    "lib/api/contracts/checkout.ts#CheckoutCancelReason": {
-      "union": [
-        "'already-paid'"
-      ]
-    },
     "lib/api/contracts/checkout.ts#CheckoutService": {
       "props": {
         "cancel": {
@@ -643,6 +659,12 @@
                 "optional": false,
                 "type": {
                   "fn": "confirm(clientId: string): void;"
+                }
+              },
+              "refund": {
+                "optional": false,
+                "type": {
+                  "fn": "refund(clientId: string): void;"
                 }
               },
               "reset": {
@@ -685,213 +707,6 @@
           }
         }
       }
-    },
-    "lib/api/contracts/checkout.ts#CheckoutSession": {
-      "props": {
-        "checkoutUrl": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "order": {
-          "optional": false,
-          "type": {
-            "ref": "lib/api/contracts/checkout.ts#Order"
-          }
-        }
-      }
-    },
-    "lib/api/contracts/checkout.ts#CheckoutStartReason": {
-      "union": [
-        "'banned'",
-        "'countries'",
-        "'pass-owned'",
-        "'payments-off'",
-        "'price-changed'",
-        "'tier-off'",
-        "'toasts-closed'"
-      ]
-    },
-    "lib/api/contracts/checkout.ts#CheckoutStartRequest": {
-      "props": {
-        "clientId": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "email": {
-          "optional": true,
-          "type": {
-            "text": "string"
-          }
-        },
-        "priceVersion": {
-          "optional": true,
-          "type": {
-            "text": "number"
-          }
-        },
-        "product": {
-          "optional": false,
-          "type": {
-            "ref": "lib/api/contracts/checkout.ts#Product"
-          }
-        },
-        "returnPath": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        }
-      }
-    },
-    "lib/api/contracts/checkout.ts#Order": {
-      "props": {
-        "clientId": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "createdAt": {
-          "optional": false,
-          "type": {
-            "ref": "lib/data/types.ts#Ms"
-          }
-        },
-        "email": {
-          "optional": true,
-          "type": {
-            "text": "string"
-          }
-        },
-        "gift": {
-          "optional": true,
-          "type": {
-            "props": {
-              "pass": {
-                "optional": false,
-                "type": {
-                  "union": [
-                    "'active'",
-                    "'device'"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "id": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "pendingSince": {
-          "optional": true,
-          "type": {
-            "ref": "lib/data/types.ts#Ms"
-          }
-        },
-        "price": {
-          "optional": true,
-          "type": {
-            "ref": "packages/contracts/src/site.ts#Money"
-          }
-        },
-        "priceVersion": {
-          "optional": true,
-          "type": {
-            "text": "number"
-          }
-        },
-        "product": {
-          "optional": false,
-          "type": {
-            "ref": "lib/api/contracts/checkout.ts#Product"
-          }
-        },
-        "status": {
-          "optional": false,
-          "type": {
-            "ref": "lib/api/contracts/checkout.ts#OrderStatus"
-          }
-        },
-        "toast": {
-          "optional": true,
-          "type": {
-            "text": "ToastRecord"
-          }
-        },
-        "updatedAt": {
-          "optional": false,
-          "type": {
-            "ref": "lib/data/types.ts#Ms"
-          }
-        }
-      }
-    },
-    "lib/api/contracts/checkout.ts#OrderStatus": {
-      "union": [
-        "'cancelled'",
-        "'declined'",
-        "'expired'",
-        "'open'",
-        "'paid'",
-        "'pending'",
-        "'refunded'"
-      ]
-    },
-    "lib/api/contracts/checkout.ts#Product": {
-      "variants": {
-        "'pass'": {
-          "props": {
-            "kind": {
-              "optional": false,
-              "type": {
-                "union": [
-                  "'pass'"
-                ]
-              }
-            }
-          }
-        },
-        "'toast'": {
-          "props": {
-            "countries": {
-              "optional": true,
-              "type": {
-                "text": "readonly string[]"
-              }
-            },
-            "kind": {
-              "optional": false,
-              "type": {
-                "union": [
-                  "'toast'"
-                ]
-              }
-            },
-            "text": {
-              "optional": false,
-              "type": {
-                "text": "string"
-              }
-            },
-            "tier": {
-              "optional": false,
-              "type": {
-                "text": "ToastTier"
-              }
-            }
-          }
-        }
-      }
-    },
-    "lib/api/contracts/checkout.ts#isFinalOrder": {
-      "fn": "export function isFinalOrder(status: OrderStatus): boolean"
     },
     "lib/api/contracts/live.ts#LiveService": {
       "props": {
@@ -2933,7 +2748,7 @@
       "text": "ZodObject<{ data: ZodObject<{ reason: ZodEnum<{ \"email-changed\": \"email-changed\"; \"pass-attached\": \"pass-attached\"; \"pass-granted\": \"pass-granted\"; \"pass-revoked\": \"pass-revoked\"; \"signed-in\": \"signed-in\"; \"signed-out\": \"signed-out\"; erased: \"erased\"; }>; }, $strict>; id: ZodString; type: ZodLiteral<\"session\">; }, $strict>"
     },
     "packages/contracts/src/auth.schemas.ts#sessionSchema": {
-      "text": "ZodObject<{ code: ZodNullable<ZodObject<{ attemptsLeft: ZodNumber; email: ZodString; expiresAt: ZodNumber; intent: ZodEnum<{ signin: \"signin\"; signup: \"signup\"; }>; resendAt: ZodNumber; sentAt: ZodNumber; }, $strict>>; devicePass: ZodNullable<ZodObject<{ email: ZodString; since: ZodNumber; }, $strict>>; guestId: ZodString; hasPass: ZodBoolean; passNight: ZodOptional<ZodString>; passOn: ZodNullable<ZodEnum<{ account: \"account\"; device: \"device\"; }>>; passSince: ZodNullable<ZodNumber>; user: ZodNullable<ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \"email\"; google: \"google\"; }>; }, $strict>>; }, $strict>"
+      "text": "ZodObject<{ code: ZodNullable<ZodObject<{ attemptsLeft: ZodNumber; email: ZodString; expiresAt: ZodNumber; intent: ZodEnum<{ signin: \"signin\"; signup: \"signup\"; }>; resendAt: ZodNumber; sentAt: ZodNumber; }, $strict>>; devicePass: ZodNullable<ZodObject<{ email: ZodString; since: ZodNumber; }, $strict>>; guestId: ZodString; hasPass: ZodBoolean; passNight: ZodOptional<ZodString>; passOn: ZodNullable<ZodEnum<{ account: \"account\"; device: \"device\"; }>>; passRefund: ZodOptional<ZodObject<{ refundedAt: ZodNumber; status: ZodLiteral<\"refunded\">; }, $strict>>; passSince: ZodNullable<ZodNumber>; user: ZodNullable<ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \"email\"; google: \"google\"; }>; }, $strict>>; }, $strict>"
     },
     "packages/contracts/src/auth.schemas.ts#sessionUserSchema": {
       "text": "ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \"email\"; google: \"google\"; }>; }, $strict>"
@@ -3082,6 +2897,27 @@
               "'device'",
               "null"
             ]
+          }
+        },
+        "passRefund": {
+          "optional": true,
+          "type": {
+            "props": {
+              "refundedAt": {
+                "optional": false,
+                "type": {
+                  "text": "number"
+                }
+              },
+              "status": {
+                "optional": false,
+                "type": {
+                  "union": [
+                    "'refunded'"
+                  ]
+                }
+              }
+            }
           }
         },
         "passSince": {
@@ -4423,6 +4259,259 @@
     },
     "packages/contracts/src/chatGuard.ts#isChatMessage": {
       "fn": "export function isChatMessage(x: unknown): x is ChatMessageLike"
+    },
+    "packages/contracts/src/checkout.schemas.ts#CheckoutStartBody": {
+      "text": "z.infer<typeof checkoutStartBody>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#checkoutConsentSchema": {
+      "text": "ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#checkoutSessionSchema": {
+      "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#checkoutStartBody": {
+      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#openOrdersQuery": {
+      "text": "ZodObject<{ open: ZodLiteral<\"1\">; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#orderEventSchema": {
+      "text": "ZodObject<{ order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\"order\">; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#orderIdParams": {
+      "text": "ZodObject<{ id: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#orderListSchema": {
+      "text": "ZodArray<ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#orderSchema": {
+      "text": "ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>"
+    },
+    "packages/contracts/src/checkout.schemas.ts#productSchema": {
+      "text": "ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>"
+    },
+    "packages/contracts/src/checkout.ts#CHECKOUT_CANCEL_REASONS": {
+      "text": "readonly [\"already-paid\"]"
+    },
+    "packages/contracts/src/checkout.ts#CHECKOUT_START_REASONS": {
+      "text": "readonly [\"pass-owned\", \"payments-off\", \"price-changed\"]"
+    },
+    "packages/contracts/src/checkout.ts#CheckoutCancelReason": {
+      "text": "(typeof CHECKOUT_CANCEL_REASONS)[number]"
+    },
+    "packages/contracts/src/checkout.ts#CheckoutConsent": {
+      "props": {
+        "age18": {
+          "optional": false,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
+        },
+        "immediateSupply": {
+          "optional": false,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
+        },
+        "textVersion": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/checkout.ts#CheckoutSession": {
+      "props": {
+        "checkoutUrl": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "order": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#Order"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/checkout.ts#CheckoutStartReason": {
+      "text": "(typeof CHECKOUT_START_REASONS)[number]"
+    },
+    "packages/contracts/src/checkout.ts#CheckoutStartRequest": {
+      "props": {
+        "clientId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "consent": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#CheckoutConsent"
+          }
+        },
+        "email": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "locale": {
+          "optional": true,
+          "type": {
+            "union": [
+              "'en'",
+              "'es'",
+              "'fr'",
+              "'uk'"
+            ]
+          }
+        },
+        "priceVersion": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "product": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#Product"
+          }
+        },
+        "returnPath": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/checkout.ts#LEGAL_TEXT_VERSIONS": {
+      "text": "readonly string[]"
+    },
+    "packages/contracts/src/checkout.ts#ORDER_STATUSES": {
+      "text": "readonly [\"open\", \"pending\", \"paid\", \"declined\", \"cancelled\", \"expired\", \"refunded\"]"
+    },
+    "packages/contracts/src/checkout.ts#Order": {
+      "props": {
+        "clientId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "createdAt": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "email": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "pendingSince": {
+          "optional": true,
+          "type": {
+            "text": "number"
+          }
+        },
+        "price": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/site.ts#Money"
+          }
+        },
+        "priceVersion": {
+          "optional": true,
+          "type": {
+            "text": "number"
+          }
+        },
+        "product": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#Product"
+          }
+        },
+        "status": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#OrderStatus"
+          }
+        },
+        "updatedAt": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/checkout.ts#OrderEvent": {
+      "props": {
+        "order": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#Order"
+          }
+        },
+        "type": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'order'"
+            ]
+          }
+        }
+      }
+    },
+    "packages/contracts/src/checkout.ts#OrderStatus": {
+      "text": "(typeof ORDER_STATUSES)[number]"
+    },
+    "packages/contracts/src/checkout.ts#Product": {
+      "props": {
+        "kind": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'pass'"
+            ]
+          }
+        }
+      }
+    },
+    "packages/contracts/src/checkout.ts#isFinalOrder": {
+      "fn": "export function isFinalOrder(status: OrderStatus): boolean"
+    },
+    "packages/contracts/src/checkoutGuard.ts#isCheckoutStartResponse": {
+      "fn": "export function isCheckoutStartResponse(x: unknown): boolean"
+    },
+    "packages/contracts/src/checkoutGuard.ts#isOrder": {
+      "fn": "export function isOrder(x: unknown): boolean"
+    },
+    "packages/contracts/src/checkoutGuard.ts#isOrderEvent": {
+      "fn": "export function isOrderEvent(x: unknown): boolean"
+    },
+    "packages/contracts/src/checkoutGuard.ts#isOrderList": {
+      "fn": "export function isOrderList(x: unknown): boolean"
     },
     "packages/contracts/src/clock.schemas.ts#ClockControlBody": {
       "text": "z.infer<typeof ClockControlBodySchema>"
@@ -7602,6 +7691,26 @@
         "packages/contracts/src/chat.schemas.ts#chatEventSchema: text changed (\"ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\\\"messages\\\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ moderation: ZodOptional<ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; type: ZodLiteral<\\\"update\\\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\\\"deleted\\\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\\\"slow-mode\\\">; }, $strict>]>\" -> \"ZodUnion<readonly [ZodObject<{ messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; type: ZodLiteral<\\\"messages\\\">; }, $strict>, ZodObject<{ id: ZodString; patch: ZodObject<{ createdAt: ZodOptional<ZodNumber>; moderation: ZodOptional<ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; }, $strict>; room: ZodOptional<ZodString>; type: ZodLiteral<\\\"update\\\">; }, $strict>, ZodObject<{ id: ZodString; type: ZodLiteral<\\\"deleted\\\">; }, $strict>, ZodObject<{ seconds: ZodNumber; type: ZodLiteral<\\\"slow-mode\\\">; }, $strict>]>\")",
         "packages/contracts/src/chat.schemas.ts#chatHistoryResponse: text changed (\"ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>\" -> \"ZodObject<{ channel: ZodString; messages: ZodArray<ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>>; slowModeSeconds: ZodOptional<ZodNumber>; viewerAuthorId: ZodOptional<ZodString>; }, $strict>\")",
         "packages/contracts/src/chat.schemas.ts#chatMessageSchema: text changed (\"ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>\" -> \"ZodObject<{ author: ZodOptional<ZodObject<{ badges: ZodArray<ZodEnum<{ pass: \\\"pass\\\"; vip: \\\"vip\\\"; }>>; deleted: ZodOptional<ZodLiteral<true>>; flagCode: ZodString; id: ZodString; isMine: ZodOptional<ZodBoolean>; nick: ZodString; }, $strict>>; createdAt: ZodNumber; deleted: ZodOptional<ZodBoolean>; id: ZodString; kind: ZodEnum<{ regular: \\\"regular\\\"; system: \\\"system\\\"; }>; lang: ZodOptional<ZodString>; moderation: ZodEnum<{ held: \\\"held\\\"; hidden: \\\"hidden\\\"; ok: \\\"ok\\\"; }>; reactions: ZodOptional<ZodRecord<ZodEnum<{ applause: \\\"applause\\\"; champagne: \\\"champagne\\\"; clap: \\\"clap\\\"; dancer: \\\"dancer\\\"; dancing: \\\"dancing\\\"; earth: \\\"earth\\\"; fire: \\\"fire\\\"; fireworks: \\\"fireworks\\\"; gift: \\\"gift\\\"; glasses: \\\"glasses\\\"; heart: \\\"heart\\\"; hug: \\\"hug\\\"; laugh: \\\"laugh\\\"; loveeyes: \\\"loveeyes\\\"; party: \\\"party\\\"; pray: \\\"pray\\\"; raised: \\\"raised\\\"; sad: \\\"sad\\\"; smile: \\\"smile\\\"; sparkles: \\\"sparkles\\\"; star: \\\"star\\\"; starstruck: \\\"starstruck\\\"; thumbs: \\\"thumbs\\\"; tree: \\\"tree\\\"; yellowheart: \\\"yellowheart\\\"; }> & $partial, ZodObject<{ count: ZodNumber; mine: ZodOptional<ZodBoolean>; }, $strict>>>; replyTo: ZodOptional<ZodObject<{ excerpt: ZodString; id: ZodString; nick: ZodString; }, $strict>>; room: ZodString; system: ZodOptional<ZodUnion<readonly [ZodObject<{ countries: ZodArray<ZodObject<{ gender: ZodNullable<ZodEnum<{ f: \\\"f\\\"; m: \\\"m\\\"; n: \\\"n\\\"; pl: \\\"pl\\\"; }>>; iso: ZodString; }, $strict>>; eventIds: ZodArray<ZodString>; kind: ZodLiteral<\\\"country-midnight\\\">; }, $strict>, ZodObject<{ count: ZodNumber; eventId: ZodString; flagCodes: ZodArray<ZodString>; kind: ZodLiteral<\\\"greetings-counter\\\">; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"slow-mode\\\">; seconds: ZodNumber; }, $strict>, ZodObject<{ city: ZodString; eventId: ZodString; flagCode: ZodString; kind: ZodLiteral<\\\"rating-leader\\\">; score: ZodNumber; }, $strict>, ZodObject<{ kind: ZodLiteral<\\\"announcement\\\">; text: ZodString; }, $strict>, ZodObject<{ eventId: ZodString; kind: ZodLiteral<\\\"time-pending\\\">; }, $strict>]>>; text: ZodOptional<ZodString>; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-11-30T12:03:18.830Z",
+      "changes": [
+        "lib/api/contracts/checkout.ts#CheckoutCancelReason: declaration removed",
+        "lib/api/contracts/checkout.ts#CheckoutSession: declaration removed",
+        "lib/api/contracts/checkout.ts#CheckoutStartReason: declaration removed",
+        "lib/api/contracts/checkout.ts#CheckoutStartRequest: declaration removed",
+        "lib/api/contracts/checkout.ts#isFinalOrder: declaration removed",
+        "lib/api/contracts/checkout.ts#Order: declaration removed",
+        "lib/api/contracts/checkout.ts#OrderStatus: declaration removed",
+        "lib/api/contracts/checkout.ts#Product: declaration removed",
+        "packages/contracts/src/auth.schemas.ts#sessionSchema: text changed (\"ZodObject<{ code: ZodNullable<ZodObject<{ attemptsLeft: ZodNumber; email: ZodString; expiresAt: ZodNumber; intent: ZodEnum<{ signin: \\\"signin\\\"; signup: \\\"signup\\\"; }>; resendAt: ZodNumber; sentAt: ZodNumber; }, $strict>>; devicePass: ZodNullable<ZodObject<{ email: ZodString; since: ZodNumber; }, $strict>>; guestId: ZodString; hasPass: ZodBoolean; passNight: ZodOptional<ZodString>; passOn: ZodNullable<ZodEnum<{ account: \\\"account\\\"; device: \\\"device\\\"; }>>; passSince: ZodNullable<ZodNumber>; user: ZodNullable<ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \\\"email\\\"; google: \\\"google\\\"; }>; }, $strict>>; }, $strict>\" -> \"ZodObject<{ code: ZodNullable<ZodObject<{ attemptsLeft: ZodNumber; email: ZodString; expiresAt: ZodNumber; intent: ZodEnum<{ signin: \\\"signin\\\"; signup: \\\"signup\\\"; }>; resendAt: ZodNumber; sentAt: ZodNumber; }, $strict>>; devicePass: ZodNullable<ZodObject<{ email: ZodString; since: ZodNumber; }, $strict>>; guestId: ZodString; hasPass: ZodBoolean; passNight: ZodOptional<ZodString>; passOn: ZodNullable<ZodEnum<{ account: \\\"account\\\"; device: \\\"device\\\"; }>>; passRefund: ZodOptional<ZodObject<{ refundedAt: ZodNumber; status: ZodLiteral<\\\"refunded\\\">; }, $strict>>; passSince: ZodNullable<ZodNumber>; user: ZodNullable<ZodObject<{ email: ZodString; id: ZodString; name: ZodOptional<ZodString>; signedInAt: ZodNumber; via: ZodEnum<{ email: \\\"email\\\"; google: \\\"google\\\"; }>; }, $strict>>; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-11-30T13:01:44.577Z",
+      "changes": [
+        "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")"
       ]
     }
   ]

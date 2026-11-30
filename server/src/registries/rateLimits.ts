@@ -68,6 +68,22 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // The same per client (S15-03 pattern): guests minted per request; keyed row (`ipDay` value, counted by the handler).
   // 60 a minute per client (owner 30.11, S16-02): caps uncached spend from one address below the per-device rate.
   { key: 'chat-translate-ip', limit: 60, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
+  // Checkout start (SPEC-17 AC-12, [П-10]): 5 a minute and 20 a day per subject; refused if Redis is down (a start
+  // creates a provider session, never counted in one process only).
+  { key: 'checkout-start', limit: 5, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
+  { key: 'checkout-start-day', limit: 20, windowMs: 86_400_000, keys: ['subject'], onStoreDown: 'fail-closed' },
+  // The same per client (S17-01, S15-03 pattern): guests are minted per request, and a guest aged past the card-testing
+  // "new" window is not tightened, so the subject rows alone do not bound one address. Every start and every repeat of
+  // a clientId (each is a Creem call) counts: 10 a minute and 50 a day per client (ipDay); refused if Redis is down.
+  // Keyed rows (`ipDay` value, counted by the handler).
+  { key: 'checkout-start-ip', limit: 10, windowMs: 60_000, keys: [], onStoreDown: 'fail-closed' },
+  { key: 'checkout-start-ip-day', limit: 50, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
+  // Card-testing tightening (SPEC-17 AC-38, [П-9]): while the guard is raised a new subject also claims 1 per 10 min
+  // per subject and per client (ipDay).
+  { key: 'checkout-start-tight', limit: 1, windowMs: 600_000, keys: ['subject', 'ipDay'], onStoreDown: 'fail-closed' },
+  // Creem webhook (SPEC-17 AC-14): 600 a minute per client; counted in this process if Redis is down (the signature,
+  // not the limit, is the boundary; a refused webhook would only be retried by the provider).
+  { key: 'creem-webhook', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
@@ -83,6 +99,9 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // Own-subject profile writes of SPEC-11: 30 a minute per subject, counted in this process if Redis is down.
   { key: 'me-profile', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   { key: 'me-schedule', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Own orders (SPEC-17 AC-26): reads 60 a minute and cancels 10 a minute per subject.
+  { key: 'orders-cancel', limit: 10, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
+  { key: 'orders-read', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   // Presence beats (SPEC-14 AC-5, [А2]): 12 a minute per subject (up to 4 tabs at I = 20 s), counted in this process
   // if Redis is down.
   { key: 'presence-beat', limit: 12, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },

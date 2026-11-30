@@ -1,30 +1,22 @@
 /**
- * Адаптер `sim` домену «Оплата» (`docs/backend/frontend-seam.md`, E4): ОДИН процес замовлення для пасу й тосту замість двох
- * автоматів у `stores/pass.ts` і `stores/toast.ts`. Імітує PayPro Global (перехід на оплату й назад) і вебхук:
- *   start → `open` → через «перехід» (`PAY_ROUNDTRIP_MS`, тост — ще `TOAST_PAY_MS`) результат з тестової панелі
+ * Адаптер `sim` домену «Оплата» (`docs/backend/frontend-seam.md`, E4): процес замовлення Новорічного паса. Імітує Creem
+ * (перехід на оплату й назад) і вебхук:
+ *   start → `open` → через «перехід» (`PAY_ROUNDTRIP_MS`) результат з тестової панелі
  *   (`testControls.payResult`): `pending` (підтвердження через `PENDING_CONFIRM_MS` часу сайту) | `declined` | `paid`.
- * Результат за продуктом видає «сервер», тобто цей файл: пас — на акаунт; гість без входу в акаунт НЕ входить (рішення
- * власника 2026-11-13) — пас записано на пошту з оплати й працює на цьому пристрої одразу (`grantDevicePass`), а до
- * акаунта приєднується один раз — до першого, у який увійдуть з цією поштою (код чи Google; рішення 2026-11-14). Тост — у
- * чат «Світ» і серед своїх; тост $10 дарує пас тому, хто його ще не має: на акаунт або (гість) так само, як куплений —
- * на цьому пристрої з поштою оплати (`PAYPRO_DEMO_EMAIL` — пошта «зі сторінки PayPro»).
+ * Результат видає «сервер», тобто цей файл: гість без входу в акаунт НЕ входить (рішення власника 2026-11-13) — пас
+ * записано на пошту з оплати й працює на цьому пристрої одразу (`grantDevicePass`), а до акаунта приєднується один раз —
+ * до першого, у який увійдуть з цією поштою (код чи Google; рішення 2026-11-14). Тостів сезону немає.
  * Незавершені замовлення (`open`, `pending`) живуть у `localStorage['t2f:orders:v1']` — переживають перезавантаження.
  * Події замовлень ідуть підписникам СИНХРОННО (як вебхук → канал): вікна оновлюються в тому ж такті таймера.
  */
 import { fail, ok } from '../result';
-import { isFinalOrder, type CheckoutService, type Order, type Product } from '../contracts/checkout';
-import { useChatFeed } from '@/lib/chat-sim/store';
-import { toastMessages } from '@/lib/chat/toast';
+import { isFinalOrder, LEGAL_TEXT_VERSIONS, type CheckoutService, type Order } from '../contracts/checkout';
 import type { Ms } from '@/lib/data/types';
 import { normalizeEmail } from '@/lib/auth/email';
-import { PAY_ROUNDTRIP_MS, PAYPRO_DEMO_EMAIL, PENDING_CONFIRM_MS, TOAST_PAY_MS } from '@/lib/offers/paySim';
+import { PAY_ROUNDTRIP_MS, PENDING_CONFIRM_MS, SIM_PASS_PRICE_CENTS, SIM_PASS_PRICE_VERSION } from '@/lib/offers/paySim';
 import { safeGet, safeRemove, safeSet } from '@/lib/storage/safe';
-import type { ToastRecord } from '@/lib/toast/feed';
-import { tierGiftsPass } from '@/lib/toast/tiers';
-import { accountHasPass, emailHasPass, useAuthStore } from '@/stores/auth';
-import { useGuestStore } from '@/stores/guest';
+import { emailHasPass, useAuthStore } from '@/stores/auth';
 import { useTestControls } from '@/stores/testControls';
-import { useToastStore } from '@/stores/toast';
 
 export const ORDERS_STORAGE_KEY = 't2f:orders:v1';
 
@@ -33,6 +25,12 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const listeners = new Set<(o: Order) => void>();
 let loaded = false;
 let siteNow: () => Ms = () => Date.now();
+let priceVersion = SIM_PASS_PRICE_VERSION;
+
+/** Тести: «змінилась ціна» — версія, яку знає імітований сервер. */
+export function setSimPriceVersion(v: number): void {
+  priceVersion = v;
+}
 
 /** Годинник сайту (машина часу тестової збірки) для «чекаємо підтвердження» і часу тосту. */
 export function setCheckoutClock(now: () => Ms): void {
@@ -65,8 +63,6 @@ function put(o: Order): Order {
   return o;
 }
 
-const roundtrip = (p: Product) => (p.kind === 'toast' ? PAY_ROUNDTRIP_MS + TOAST_PAY_MS : PAY_ROUNDTRIP_MS);
-
 function schedule(id: string, ms: number): void {
   clearTimeout(timers.get(id));
   timers.set(
@@ -78,7 +74,7 @@ function schedule(id: string, ms: number): void {
   );
 }
 
-/** «Повернення з PayPro»: результат з тестової панелі. */
+/** «Повернення з Creem»: результат з тестової панелі. */
 function settle(id: string): void {
   const o = orders.get(id);
   if (!o || o.status !== 'open') return;
@@ -93,37 +89,11 @@ function settle(id: string): void {
 function complete(id: string): void {
   const o = orders.get(id);
   if (!o || isFinalOrder(o.status)) return;
-  if (o.product.kind === 'pass') {
-    const now = Date.now();
-    const auth = useAuthStore.getState();
-    if (auth.user) auth.grantPass(auth.user.email, now);
-    else auth.grantDevicePass(normalizeEmail(o.email ?? ''), now);
-    put({ ...o, status: 'paid', pendingSince: undefined, updatedAt: now });
-    return;
-  }
-  const { tier, text, countries } = o.product;
-  const g = useGuestStore.getState();
-  const now = siteNow();
-  // Гість: пошту ввів на сторінці PayPro (вебхук передає її в замовлення).
-  const email = useAuthStore.getState().user ? o.email : (o.email ?? PAYPRO_DEMO_EMAIL);
-  let gift: Order['gift'];
-  if (tierGiftsPass(tier) && !accountHasPass(useAuthStore.getState())) gift = { pass: useAuthStore.getState().giftPass(now, email ?? PAYPRO_DEMO_EMAIL) };
-  const record: ToastRecord = {
-    id: `own-${g.id}-${now}`,
-    authorId: g.id,
-    nick: (g.nick ?? '').trim(),
-    flagCode: g.flagCode ?? g.detectedFlag ?? 'earth',
-    text: text.trim(),
-    tier,
-    createdAt: now,
-    mine: true,
-    pass: accountHasPass(useAuthStore.getState()) || tierGiftsPass(tier),
-    ...(countries?.length ? { countries: [...countries] } : {}),
-  };
-  useChatFeed.getState().append(toastMessages(record, g.id));
-  // Свої тости — «стрічка сервера» для цього пристрою (`lib/api/sim/toasts`).
-  useToastStore.setState((s) => ({ said: [...s.said, record] }));
-  put({ ...o, status: 'paid', pendingSince: undefined, updatedAt: now, toast: record, ...(email ? { email } : {}), ...(gift ? { gift } : {}) });
+  const now = Date.now();
+  const auth = useAuthStore.getState();
+  if (auth.user) auth.grantPass(auth.user.email, now);
+  else auth.grantDevicePass(normalizeEmail(o.email ?? ''), now);
+  put({ ...o, status: 'paid', pendingSince: undefined, updatedAt: now });
 }
 
 /** «Чекаємо підтвердження» → підтверджено, коли минув `PENDING_CONFIRM_MS` часу сайту (`CheckoutSettler`). */
@@ -136,6 +106,12 @@ export function confirmDueOrders(now: Ms): Order[] {
     done.push(orders.get(o.id)!);
   }
   return done;
+}
+
+/** Тестова кнопка «повернути гроші» (у `http` — Creem і вебхук): сплачене замовлення вікна → `refunded`. */
+export function simRefundOrder(clientId: string): void {
+  load();
+  for (const o of orders.values()) if (o.clientId === clientId && o.status === 'paid') put({ ...o, status: 'refunded', updatedAt: Date.now() });
 }
 
 /** Тестова кнопка «підтвердити» (у `http` — вебхук): замовлення вікна з цим `clientId`. */
@@ -156,6 +132,7 @@ export function reloadSimCheckoutForTest(): void {
   timers.clear();
   orders.clear();
   loaded = false;
+  priceVersion = SIM_PASS_PRICE_VERSION;
 }
 
 /** «Скинути стан гостя»: забути замовлення пристрою. */
@@ -163,6 +140,7 @@ export function resetSimCheckout(): void {
   timers.forEach((t) => clearTimeout(t));
   timers.clear();
   orders.clear();
+  priceVersion = SIM_PASS_PRICE_VERSION;
   safeRemove('local', ORDERS_STORAGE_KEY);
 }
 
@@ -170,33 +148,37 @@ export function createSimCheckout(): CheckoutService {
   return {
     async start(req) {
       load();
-      const same = [...orders.values()].find((o) => o.clientId === req.clientId && !isFinalOrder(o.status));
-      if (same) return ok({ order: same, checkoutUrl: '#sim-paypro' });
-      if (req.product.kind === 'pass') {
-        const email = useAuthStore.getState().user?.email ?? normalizeEmail(req.email ?? '');
-        if (emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
+      const c = req.consent as Partial<Record<'age18' | 'immediateSupply' | 'textVersion', unknown>> | undefined;
+      if (!c || c.age18 !== true || c.immediateSupply !== true || typeof c.textVersion !== 'string' || !LEGAL_TEXT_VERSIONS.includes(c.textVersion)) {
+        return fail('validation', { reason: 'consent' });
       }
+      const same = [...orders.values()].find((o) => o.clientId === req.clientId && !isFinalOrder(o.status));
+      if (same) return ok({ order: same, checkoutUrl: '#sim-checkout' });
+      if (req.priceVersion !== priceVersion) return fail('conflict', { reason: 'price-changed' });
+      const email = useAuthStore.getState().user?.email ?? normalizeEmail(req.email ?? '');
+      if (emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
       const now = Date.now();
       const order = put({
         id: `ord-${req.clientId}`,
         clientId: req.clientId,
         product: req.product,
         status: 'open',
+        price: { amount: SIM_PASS_PRICE_CENTS, currency: 'USD' },
+        priceVersion,
         createdAt: now,
         updatedAt: now,
         ...(req.email ? { email: normalizeEmail(req.email) } : {}),
       });
-      schedule(order.id, roundtrip(req.product));
-      return ok({ order, checkoutUrl: '#sim-paypro' });
+      schedule(order.id, PAY_ROUNDTRIP_MS);
+      return ok({ order, checkoutUrl: '#sim-checkout' });
     },
     async status(orderId) {
       load();
-      // Тестові замовлення для сторінки повернення з PayPro (`/pass/?order=demo-paid` тощо) — лише стан, без наслідків.
-      const demo = /^demo-(toast-)?(open|pending|paid|declined|cancelled|expired)$/.exec(orderId);
+      // Тестові замовлення для сторінки повернення з Creem (`/pass/?order=demo-paid` тощо) — лише стан, без наслідків.
+      const demo = /^demo-(open|pending|paid|declined|cancelled|expired|refunded)$/.exec(orderId);
       if (demo) {
         const now = Date.now();
-        const product: Product = demo[1] ? { kind: 'toast', tier: 5, text: 'З Новим роком!' } : { kind: 'pass' };
-        return ok({ id: orderId, clientId: orderId, product, status: demo[2] as Order['status'], createdAt: now, updatedAt: now });
+        return ok({ id: orderId, clientId: orderId, product: { kind: 'pass' }, status: demo[1] as Order['status'], createdAt: now, updatedAt: now });
       }
       const o = orders.get(orderId);
       return o ? ok(o) : fail('not_found');
@@ -209,6 +191,7 @@ export function createSimCheckout(): CheckoutService {
       load();
       const o = orders.get(orderId);
       if (!o) return fail('not_found');
+      if (o.status === 'paid' || o.status === 'refunded') return fail('conflict', { reason: 'already-paid' });
       if (isFinalOrder(o.status)) return ok(o);
       clearTimeout(timers.get(orderId));
       timers.delete(orderId);
@@ -218,6 +201,6 @@ export function createSimCheckout(): CheckoutService {
       load();
       return ok([...orders.values()].filter((o) => !isFinalOrder(o.status)));
     },
-    dev: { setClock: setCheckoutClock, confirm: simConfirmOrder, reset: resetSimCheckout },
+    dev: { setClock: setCheckoutClock, confirm: simConfirmOrder, refund: simRefundOrder, reset: resetSimCheckout },
   };
 }

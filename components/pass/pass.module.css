@@ -65,6 +65,11 @@
   transform: rotate(-3deg);
   filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
 }
+@media (max-width: 1023px) {
+  .heroArt {
+    margin-bottom: 20px; /* нахил -3° піднімає край квитка над заголовком */
+  }
+}
 .heroText {
   display: flex;
   flex-direction: column;
@@ -241,6 +246,28 @@
 }
 .consent {
   grid-column: 2;
+}
+/* Дві обов’язкові галочки перед оплатою. */
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.checks > button {
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.45;
+  padding-block: 4px;
+}
+.checks > button > span:first-child {
+  margin-top: 1px;
+}
+.checksNeeded {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
 }
 /* Інші шляхи: лінія, «Вже маєш акаунт? Увійти». */
 .alt {
@@ -738,6 +765,24 @@
 }
 .perksHint {
   margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.perkGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px 2px;
+}
+.perkGroup:first-child {
+  padding-top: 0;
+}
+.perkGroupLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.perkGroupItems {
   font-size: 13px;
   color: var(--color-text-muted);
 }

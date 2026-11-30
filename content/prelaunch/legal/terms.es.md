@@ -2,7 +2,7 @@
 
 - **id:** `terms` · **ruta:** `/terms/`
 - **pestaña:** Términos de uso · **sobre qué:** cómo usar el sitio y el Pase
-- **actualizado:** 26 de noviembre de 2026
+- **actualizado:** 3 de diciembre de 2026
 
 **En resumen.** Time2Fest es un sitio web gratuito para recibir el Año Nuevo alrededor del mundo a medida que la medianoche recorre los husos horarios. Ver es gratis para todos. El único producto de pago es el Pase de Año Nuevo: $7, un pago único, válido solo para el Año Nuevo 2026/27, sin suscripción. Hoy el sitio es una vista previa; el inicio de sesión, el chat, las transmisiones en directo y la venta del Pase se abren en diciembre de 2026. Sea amable en el chat: está moderado, en parte con ayuda de IA.
 
@@ -36,7 +36,7 @@ No hay suscripciones, ni publicidad, ni acceso de pago a las transmisiones: toda
 
 Debe tener al menos 13 años para usar el chat o crear una cuenta, o al menos 16 si vive en la Unión Europea o en el Espacio Económico Europeo (o la edad superior que su país exija para consentir servicios en línea). No le pedimos su fecha de nacimiento; al usar estas funciones, usted confirma que cumple esta edad.
 
-Las compras son solo para adultos: debe tener al menos **18 años** para comprar un Pase, y lo confirma antes de pagar.
+Las compras son solo para adultos: debe tener al menos **18 años** para comprar un Pase, y lo confirma con la casilla «Tengo 18 años o más.» en nuestro sitio antes de cada pago.
 
 Puede chatear como invitado con un apodo y una bandera. Una cuenta (inicio de sesión mediante un código de un solo uso enviado a su correo electrónico, o con Google) conserva su pasaporte, su calendario y su Pase en todos sus dispositivos. Una cuenta por dirección de correo electrónico. Usted es responsable de la actividad realizada con su cuenta y de mantener seguro el acceso a su correo electrónico. Puede pedirnos que eliminemos su cuenta en cualquier momento en support@time2fest.com.
 
@@ -58,27 +58,36 @@ El Pase es válido desde la compra hasta el **1 de enero de 2027, 14:00 UTC**, d
 
 El Pase incluye, tal como se muestra en la página del Pase en el momento de la compra:
 
-- una insignia del Pase junto a su apodo en el chat y su «ruta» visible: los países donde recibió el Año Nuevo;
-- «Mi calendario» con recordatorios en el sitio; los correos de recordatorio están desactivados por defecto y solo se envían si usted los activa;
+**Disponible de inmediato tras la compra:**
+
+- ajustes de notificaciones (recordatorios en la campana del sitio; los correos de recordatorio están desactivados por defecto);
+- «Mi calendario», su lista personal de medianoches y celebraciones;
+- su plan en el mapa.
+
+**Disponible desde el 31 de diciembre de 2026:**
+
+- una insignia del Pase junto a su apodo en el chat y su «ruta» visible;
 - modo de chat tranquilo;
-- traducción de los mensajes del chat al idioma del sitio, con un límite de uso razonable por persona, y notificaciones del chat;
+- traducción de los mensajes del chat al idioma del sitio (con un límite de uso razonable por persona) y notificaciones del chat;
 - la tarjeta «Mis Años Nuevos».
 
-La traducción la realiza automáticamente una IA y puede ser inexacta. Puede no estar disponible temporalmente si el proveedor de IA no funciona o si se alcanza nuestro presupuesto de IA para la noche; las demás funciones del Pase siguen funcionando.
+La validez del Pase no cambia (arriba); las funciones desde el 31.12 no cuestan nada más.
+
+La traducción la realiza automáticamente una IA y puede ser inexacta. La traducción está disponible desde el 31 de diciembre de 2026. Puede no estar disponible temporalmente si el proveedor de IA no funciona o si se alcanza nuestro presupuesto de IA para la noche; las demás funciones del Pase siguen funcionando.
 
 Si compra como invitado, el Pase funciona en ese dispositivo y se vincula una sola vez a la primera cuenta con la que inicie sesión en él, o a la cuenta con el correo electrónico usado para el pago, lo que ocurra primero. Un Pase por persona y por celebración: un segundo Pase comprado para el mismo correo electrónico o la misma cuenta se reembolsa automáticamente. El Pase es personal: no se puede regalar, revender ni transferir.
 
 ## Compras y pago {#purchases}
 
-Los pagos los procesa nuestro revendedor autorizado (Merchant of Record); su nombre se muestra en la página de pago y en su recibo. Actúa como vendedor del Pase: usted paga en su página de pago segura, y él emite su recibo y gestiona los impuestos, los reembolsos y las devoluciones de cargo; sus propios términos también se aplican a la compra. Nunca vemos los datos de su tarjeta.
+El vendedor (merchant of record) es Creem — Armitage Labs OÜ, código de registro 16977866, Rotermanni 14, Tallinn 10111, Estonia. El pago, el recibo y los impuestos se gestionan en su página conforme a las [Condiciones de compra de Creem](https://creem.io/buyer-terms).
 
-Los precios se muestran en dólares estadounidenses en la [página de precios](/pricing/) y antes del pago, e incluyen los impuestos aplicables (como el IVA). El pago es único: nada se renueva automáticamente y no hay nada que cancelar. La entrega es digital e inmediata: el Pase se activa a los pocos segundos de confirmarse el pago.
+Los precios se muestran en dólares estadounidenses en la [página de precios](/pricing/) y antes del pago, e incluyen los impuestos aplicables (como el IVA). El pago es único: nada se renueva automáticamente y no hay nada que cancelar. La entrega es digital: el Pase se activa a los pocos segundos de confirmarse el pago, y las funciones del grupo «Disponible de inmediato» (apartado «El Pase de Año Nuevo») funcionan al instante. El resto se desbloquea automáticamente el 31 de diciembre de 2026, sin coste adicional.
 
 ## Derecho de desistimiento y reembolsos {#withdrawal}
 
-Si usted es consumidor en la UE/EEE o en el Reino Unido, normalmente dispone de 14 días para desistir de un contrato de contenido digital. Como el Pase se entrega de inmediato, antes de pagar se le pide que acepte expresamente que la entrega comience enseguida y que reconozca que pierde el derecho de desistimiento una vez iniciada. Si no ha dado esta aceptación, conserva el derecho de desistimiento de 14 días.
+Si usted es consumidor en la UE/EEE o en el Reino Unido, normalmente dispone de 14 días para desistir de un contrato de contenido digital. Como una parte de las funciones del Pase está disponible de inmediato, **en nuestro sitio, antes de ir al pago**, marca una casilla: «Solicito que el Pase se entregue de inmediato y reconozco que, una vez iniciada la entrega, pierdo el derecho a desistir del contrato en 14 días (consumidores de la UE/EEE y del Reino Unido).» Sin esta casilla no es posible pagar. Guardamos un registro de su aceptación (fecha, hora y versión de estos Términos). Tras la compra le enviamos, al correo indicado en el pago, una confirmación con una copia de esta aceptación (su texto, la versión de los Términos, la fecha y la hora). Esto no reduce los reembolsos de nuestros [Pagos y reembolsos](/refunds/) (cualquier reembolso en 30 días).
 
-Esto no reduce nuestros propios reembolsos: dentro de los 30 días, un Pase no utilizado se reembolsa sin necesidad de motivo, y un Pase que no se entregó se reembolsa íntegramente. Consulte [Pagos y reembolsos](/refunds/). Cuando un pago se reembolsa o se devuelve el cargo, el Pase se desactiva.
+Cuando un pago se reembolsa o se devuelve el cargo, el Pase se desactiva.
 
 ## Chat y moderación {#chat}
 

@@ -8,11 +8,12 @@ const read = (/** @type {string} */ name) =>
 
 /** Не секретні типові значення репетиції — єдині дозволені непорожні рядки. */
 const ALLOWED_VALUES = new Set([
+  'CREEM_PRODUCT_PASS_ID',
   'T2F_ACCESS_JWKS_URL',
   'T2F_ACCESS_TEAM_DOMAIN',
   'T2F_ADMIN_HOST',
   'T2F_R2_BUCKET',
-  'PAYPRO_MODE',
+  'CREEM_MODE',
 ]);
 const COMPOSE_OWNED = ['T2F_ENV', 'T2F_HOST', 'T2F_SERVER_PORT', 'T2F_COMMIT'];
 

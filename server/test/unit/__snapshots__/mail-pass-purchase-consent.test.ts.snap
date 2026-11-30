@@ -1,0 +1,93 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`passPurchaseConsent mail (AC-63) > en: subject, text and html carry the order, the price, both consents and the edition 1`] = `
+{
+  "subject": "Time2Fest: your New Year Pass and the terms you accepted",
+  "text": "Thank you for your purchase! Your Pass is active. Below is a copy of the consents you gave on our site before paying.
+
+Product: New Year Pass
+Price: 7.00 USD
+Order: 0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3
+Payment date: 2026-12-31 21:05 UTC
+
+You ticked:
+[x] I am 18 or older.
+[x] I ask for the Pass to be delivered immediately and I acknowledge that once delivery starts I lose my 14-day right to withdraw from the contract (EU/EEA and UK consumers).
+Consent given: 2026-12-31 21:03 UTC
+Terms edition: 2026-12-03
+
+Terms: https://time2fest.com/terms/
+Payments and refunds: https://time2fest.com/refunds/
+Your payment receipt comes from Creem, the seller of the Pass.
+Questions? Write to support@time2fest.com",
+}
+`;
+
+exports[`passPurchaseConsent mail (AC-63) > es: subject, text and html carry the order, the price, both consents and the edition 1`] = `
+{
+  "subject": "Time2Fest: tu Pase de Año Nuevo y las condiciones que aceptaste",
+  "text": "¡Gracias por tu compra! Tu Pase ya está activo. Abajo tienes una copia de los consentimientos que diste en nuestro sitio antes de pagar.
+
+Producto: Pase de Año Nuevo
+Precio: 7.00 USD
+Pedido: 0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3
+Fecha de pago: 2026-12-31 21:05 UTC
+
+Marcaste:
+[x] Tengo 18 años o más.
+[x] Solicito que el Pase se entregue de inmediato y reconozco que, una vez iniciada la entrega, pierdo el derecho a desistir del contrato en 14 días (consumidores de la UE/EEE y del Reino Unido).
+Consentimiento dado: 2026-12-31 21:03 UTC
+Edición de las condiciones: 2026-12-03
+
+Condiciones: https://time2fest.com/es/terms/
+Pagos y reembolsos: https://time2fest.com/es/refunds/
+El recibo del pago lo envía Creem, el vendedor del Pase.
+¿Preguntas? Escribe a support@time2fest.com",
+}
+`;
+
+exports[`passPurchaseConsent mail (AC-63) > fr: subject, text and html carry the order, the price, both consents and the edition 1`] = `
+{
+  "subject": "Time2Fest : votre Pass Nouvel An et les conditions acceptées",
+  "text": "Merci pour votre achat ! Votre Pass est actif. Voici une copie des consentements que vous avez donnés sur notre site avant de payer.
+
+Produit: Pass Nouvel An
+Prix: 7.00 USD
+Commande: 0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3
+Date du paiement: 2026-12-31 21:05 UTC
+
+Vous avez coché:
+[x] J’ai 18 ans ou plus.
+[x] Je demande que le Pass soit livré immédiatement et je reconnais que, dès le début de la livraison, je perds mon droit de rétractation de 14 jours (consommateurs de l’UE/EEE et du Royaume-Uni).
+Consentement donné: 2026-12-31 21:03 UTC
+Édition des conditions: 2026-12-03
+
+Conditions: https://time2fest.com/fr/terms/
+Paiements et remboursements: https://time2fest.com/fr/refunds/
+Le reçu de paiement vous est envoyé par Creem, le vendeur du Pass.
+Des questions ? Écrivez à support@time2fest.com",
+}
+`;
+
+exports[`passPurchaseConsent mail (AC-63) > uk: subject, text and html carry the order, the price, both consents and the edition 1`] = `
+{
+  "subject": "Time2Fest: ваш Новорічний пас і прийняті умови",
+  "text": "Дякуємо за покупку! Пас уже діє. Нижче — копія згод, які ви прийняли на нашому сайті перед оплатою.
+
+Товар: Новорічний пас
+Ціна: 7.00 USD
+Замовлення: 0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3
+Дата оплати: 2026-12-31 21:05 UTC
+
+Ви відмітили:
+[x] Мені 18 або більше років.
+[x] Я прошу почати надання паса негайно й визнаю, що з початком надання втрачаю право відмовитися від договору протягом 14 днів (для споживачів у ЄС/ЄЕЗ і Великій Британії).
+Згоду дано: 2026-12-31 21:03 UTC
+Редакція умов: 2026-12-03
+
+Умови: https://time2fest.com/uk/terms/
+Оплата й повернення: https://time2fest.com/uk/refunds/
+Квитанцію про оплату надсилає Creem, продавець паса.
+Питання — пишіть на support@time2fest.com",
+}
+`;

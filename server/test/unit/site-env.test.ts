@@ -16,7 +16,7 @@ const SITE_NAMES = ['T2F_CF_PURGE_TOKEN', 'T2F_CF_ZONE_ID', 'T2F_GITHUB_DISPATCH
  * second AI provider's variables are dropped from it (owner decision 2026-11-26, SPEC-15 review S15-10).
  */
 const BASE_NAMES = [
-  'ANTHROPIC_API_KEY', 'DATABASE_URI', 'PAYLOAD_SECRET', 'PAYPRO_MODE', 'REDIS_URL', 'SMTP_HOST', 'SMTP_PORT',
+  'ANTHROPIC_API_KEY', 'DATABASE_URI', 'PAYLOAD_SECRET', 'REDIS_URL', 'SMTP_HOST', 'SMTP_PORT',
   'T2F_ACCESS_AUD', 'T2F_ACCESS_JWKS_URL', 'T2F_ACCESS_SERVICE_CNS', 'T2F_ACCESS_TEAM_DOMAIN', 'T2F_ADMIN_HOST',
   'T2F_AI_ANTHROPIC_MODEL', 'T2F_AI_ANTHROPIC_PRICE_CACHE_READ', 'T2F_AI_ANTHROPIC_PRICE_CACHE_WRITE', 'T2F_AI_ANTHROPIC_PRICE_INPUT',
   'T2F_AI_ANTHROPIC_PRICE_OUTPUT', 'T2F_AI_ANTHROPIC_RPM', 'T2F_AI_ANTHROPIC_URL', 'T2F_AI_ANTHROPIC_VERSION',
@@ -39,6 +39,8 @@ function rawEnv(cls: 'test' | 'rehearsal' | 'production', over: Record<string, s
         : { DATABASE_URI: 'postgres://t2f@127.0.0.1:5433/t2f_spec_08_site_state_test', T2F_REDIS_PREFIX: 't2f:spec_08_site_state:', T2F_ADMIN_HOST: 'admin.localhost:3100', T2F_R2_BUCKET: 't2f-catalog', T2F_CENTRIFUGO_URL: 'http://127.0.0.1:8000', REDIS_URL: 'redis://127.0.0.1:6380/12' };
   return {
     T2F_ENV: cls,
+    // SPEC-17 S17-08: production has no default Creem mode.
+    CREEM_MODE: 'test',
     // SPEC-13b AC-67: required in production since the ops wave; optional elsewhere.
     T2F_TELEGRAM_BOT_TOKEN: 'test-telegram-token-not-real', // check-secrets: allow test fake
     T2F_TELEGRAM_CHAT_ID: '-1001234567890',

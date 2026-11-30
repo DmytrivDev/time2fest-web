@@ -64,6 +64,8 @@ export interface Session {
    * гостя — такий самий. `null` — немає, або тут увійшли в акаунт, до якого він приєднався (тоді це пас акаунта).
    */
   devicePass: { email: string; since: Ms } | null;
+  /** SPEC-17 AC-33: пас куплено й повернено (кошти), активного паса немає — стан «повернено». Додається лише тоді. */
+  passRefund?: { status: 'refunded'; refundedAt: Ms };
   /** Код, що його чекає цей пристрій (у `http` адаптер тримає його локально з відповіді `requestCode`). */
   code: CodeInfo | null;
 }

@@ -36,6 +36,8 @@ const PRODUCTION: Record<string, string> = {
   T2F_TELEGRAM_BOT_TOKEN: randomBytes(24).toString('hex'),
   T2F_TELEGRAM_CHAT_ID: '-1001234567890',
   T2F_BACKUP_KEY: randomBytes(32).toString('base64'),
+  // SPEC-17 S17-08: production has no default Creem mode.
+  CREEM_MODE: 'test',
 };
 
 function envCheck(over: Record<string, string>) {

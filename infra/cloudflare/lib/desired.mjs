@@ -1,5 +1,5 @@
 // @ts-check
-import { ENVS, PHASE_CONFIG, PHASE_CUSTOM, exemptPathsFor } from './config.mjs';
+import { ENVS, MAIN_SITE_HOST, PHASE_CONFIG, PHASE_CUSTOM, exemptPathsFor } from './config.mjs';
 
 /** Ingress тунелю пропускає до джерела лише API; решта шляхів (`/admin`, `/cms-api/*` …) — 404 у тунелі. */
 export const TUNNEL_PATH = '^/api/';
@@ -35,10 +35,13 @@ export function disabledAdminHosts(envNames, admin = {}) {
  *   underAttack?: boolean | Record<string, boolean | undefined>,
  *   admin?: Record<string, boolean | undefined>,
  *   staleAdmin?: string[],
+ *   mainDomain?: boolean,
  * }} [opts] `underAttack` перекриває типове значення середовища: булеве — для всіх, мапа — по середовищу
  *   (`undefined` → типове). `admin[env] === true` — ім’я адмінки (ingress і CNAME) входить у бажаний стан; інакше його
  *   немає взагалі (адмінка з’являється лише разом із застосунком Access). `staleAdmin` — імена адмінки без Access, які
- *   вже є в Cloudflare (запис DNS чи ingress): вони йдуть у блок-правило.
+ *   вже є в Cloudflare (запис DNS чи ingress): вони йдуть у блок-правило. `mainDomain === true` (лише з
+ *   `--allow-main-domain`, після «так» власника) — рядки `EXEMPT_PATHS` з `mainDomain` діють і на `MAIN_SITE_HOST`;
+ *   без нього бажаний стан робочого домену не називає, а оновлення, що прибрало б його з правила, guard відмовить.
  */
 export function desiredState(envNames, opts = {}) {
   const envs = envNames.map((n) => {
@@ -60,8 +63,11 @@ export function desiredState(envNames, opts = {}) {
     .filter((x) => !seen.has(x.path) && seen.add(x.path))
     .map((x) => {
       const hosts = envs.filter((e) => exemptPathsFor(e.name).includes(x)).map((e) => e.siteHost);
+      // Рядок робочого домену (вебхук Creem на time2fest.com) — лише з `opts.mainDomain` (= `--allow-main-domain`).
+      if (x.mainDomain && opts.mainDomain === true) hosts.push(MAIN_SITE_HOST);
       const src = x.sources ? ` and ip.src in {${x.sources.join(' ')}}` : '';
-      return `(http.host in ${set(hosts)} and http.request.uri.path eq "${x.path}"${src})`;
+      const method = x.method ? ` and http.request.method eq "${x.method}"` : '';
+      return `(http.host in ${set(hosts)} and http.request.uri.path eq "${x.path}"${method}${src})`;
     });
   if (!clauses.length) throw new Error('немає шляхів-винятків для вибраних середовищ');
   const exemptExpr = clauses.length === 1 ? clauses[0] : `(${clauses.join(' or ')})`;

@@ -52,7 +52,7 @@ function LiveShell({ children }: { children: ReactNode }) {
               <ShellHeader current="home" />
               {/* Немає мережі: одна смуга в потоці (не поверх відео); відлік іде далі, зникає сама. */}
               <OfflineNotice />
-              {/* Повернення з PayPro (`?order=`) і з Google (`?signin=google`) — смуга в потоці, як «Немає з’єднання». */}
+              {/* Повернення з Creem (`?order=`) і з Google (`?signin=google`) — смуга в потоці, як «Немає з’єднання». */}
               <ReturnNotice />
               {/* `.shell` — position: relative: PlayerHost стоїть у ньому абсолютно над слотом (прокрутка без JS). */}
               <div className={styles.shell}>

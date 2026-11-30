@@ -2,7 +2,7 @@
 
 - **id:** `terms` · **path:** `/terms/`
 - **tab:** Terms of Use · **about:** how to use the site and the Pass
-- **updated:** 26 November 2026
+- **updated:** 3 December 2026
 
 **In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. The only paid product is the New Year Pass: $7, a one-time payment, valid for New Year 2026/27 only, no subscription. Today the site is a preview; sign-in, chat, live streams and Pass sales open in December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
 
@@ -36,7 +36,7 @@ There are no subscriptions, no advertising and no paid access to the streams: ev
 
 You must be at least 13 years old to use the chat or create an account, or at least 16 if you live in the European Union or the European Economic Area (or the higher age your country requires for consent to online services). We do not ask for your date of birth; by using these features you confirm that you meet this age.
 
-Purchases are for adults only: you must be at least **18 years old** to buy a Pass, and you confirm this before paying.
+Purchases are for adults only: you must be at least **18 years old** to buy a Pass. You confirm this with the box “I am 18 or older.” on our site before each payment.
 
 You can chat as a guest with a nickname and a flag. An account (sign-in by a one-time code sent to your email, or with Google) keeps your passport, schedule and Pass across devices. One account per email address. You are responsible for activity under your account and for keeping access to your email secure. You can ask us to delete your account at any time at support@time2fest.com.
 
@@ -58,27 +58,36 @@ The Pass is valid from purchase until **1 January 2027, 14:00 UTC**, two hours a
 
 The Pass includes, as shown on the Pass page at the moment of purchase:
 
-- a Pass badge next to your nickname in the chat and your visible “path”: the countries where you met the New Year;
-- “My schedule” with reminders on the site; reminder emails are off by default and are sent only if you turn them on;
+**Available immediately after purchase:**
+
+- notification settings (reminders in the site’s bell; email reminders are off by default);
+- “My schedule” — your personal list of midnights and celebrations;
+- your plan on the map.
+
+**Available from 31 December 2026:**
+
+- a Pass badge next to your nickname in the chat with your visible “path”;
 - quiet chat mode;
-- translation of chat messages into the site’s language, with a fair-use limit per person, and chat notifications;
+- translation of chat messages into the site’s language (fair-use limit per person) and chat notifications;
 - the “My New Years” card.
 
-Translation is done automatically by AI and may be inaccurate. It may be temporarily unavailable if the AI provider is down or our AI budget for the night is reached; the other Pass features keep working.
+The validity of the Pass is not changed (above); the features from 31.12 cost nothing extra.
+
+Translation is done automatically by AI and may be inaccurate. Translation is available from 31 December 2026. It may be temporarily unavailable if the AI provider is down or our AI budget for the night is reached; the other Pass features keep working.
 
 If you buy as a guest, the Pass works on that device and is attached once to the first account you sign in to on it, or to the account with the email used for payment, whichever comes first. One Pass per person per celebration: a second Pass bought for the same email or account is refunded automatically. The Pass is personal: it cannot be given as a gift, resold or transferred.
 
 ## Purchases and payment {#purchases}
 
-Payments are processed by our authorised reseller (Merchant of Record); its name is shown on the checkout page and on your receipt. It acts as the seller of the Pass: you pay on its secure checkout page, and it issues your receipt and handles taxes, refunds and chargebacks; its own terms also apply to the purchase. We never see your card details.
+The seller (merchant of record) is Creem — Armitage Labs OÜ, registry code 16977866, Rotermanni 14, Tallinn 10111, Estonia. Payment, receipt and taxes are handled on their page under the [Creem Buyer Terms](https://creem.io/buyer-terms).
 
-Prices are shown in US dollars on the [pricing page](/pricing/) and before payment, and include applicable taxes (such as VAT). The payment is one-time: nothing renews automatically and there is nothing to cancel. Delivery is digital and immediate: the Pass becomes active within seconds after the payment is confirmed.
+Prices are shown in US dollars on the [pricing page](/pricing/) and before payment, and include applicable taxes (such as VAT). The payment is one-time: nothing renews automatically and there is nothing to cancel. Delivery is digital: the Pass becomes active within seconds after the payment is confirmed, and the features in the “Available immediately” group (section “The New Year Pass”) work straight away. The remaining features unlock automatically on 31 December 2026 at no extra charge.
 
 ## Right of withdrawal and refunds {#withdrawal}
 
-If you are a consumer in the EU/EEA or the UK, you normally have 14 days to withdraw from a contract for digital content. Because the Pass is delivered immediately, before paying you are asked to expressly agree that delivery starts straight away and to acknowledge that you lose the right of withdrawal once it has started. If you have not given this agreement, you keep the 14-day right of withdrawal.
+If you are a consumer in the EU/EEA or the UK, you normally have 14 days to withdraw from a contract for digital content. Because part of the Pass features are available immediately, **on our site, before you go to payment**, you tick a box: “I ask for the Pass to be delivered immediately and I acknowledge that once delivery starts I lose my 14-day right to withdraw from the contract (EU/EEA and UK consumers).” Payment is not possible without this box. We keep a record of your agreement (date, time and the version of these Terms). After your purchase we email you, at the address given at payment, a confirmation with a copy of this consent (its text, the version of the Terms, date and time). This does not reduce the refunds in our [Payments & Refund Policy](/refunds/) (any refund within 30 days).
 
-This does not reduce our own refunds: within 30 days, an unused Pass is refunded without a reason, and a Pass that was not delivered is refunded in full. See the [Payments & Refund Policy](/refunds/). When a payment is refunded or charged back, the Pass is turned off.
+When a payment is refunded or charged back, the Pass is turned off.
 
 ## Chat and moderation {#chat}
 

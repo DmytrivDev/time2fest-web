@@ -17,6 +17,8 @@ const T0 = Date.UTC(2026, 11, 28, 18, 0, 0);
 function resetAll() {
   useAuthStore.setState({ user: null, accounts: [], code: null, devicePass: null, sends: [], passes: {} });
   usePassStore.getState().reset();
+  // Галочки й версію ціни дає форма (W40); тут — як після «поставила обидві галочки».
+  usePassStore.setState({ consent: { age18: true, immediateSupply: true }, priceVersion: 1 });
   useTestControls.getState().setPayResult('success');
   useTestControls.getState().setGoogleCancelled(false);
 }
@@ -119,8 +121,8 @@ describe('PassBuy — картка оформлення', () => {
   it('дрібний текст під кнопкою: оплата й згода разом; інші шляхи — окремою групою: «Увійти» й тост за $10, без «Першого ряду»', () => {
     const { unmount } = renderWithApp(<PassBuy variant="page" {...props} />);
     const fine = document.querySelector('[data-row="fine-print"]');
-    expect(fine).toHaveTextContent('Оплата на сторінці PayPro Global.');
-    expect(fine).toHaveTextContent('Акаунт — з 13 років');
+    expect(fine).toHaveTextContent('Оплата на сторінці Creem.');
+    expect(fine).toHaveTextContent('Продовжуючи, ви погоджуєтеся з Умовами і Оплатою й поверненням.');
     const alt = document.querySelector('[data-row="alternatives"]') as HTMLElement;
     expect(within(alt).getByRole('button', { name: 'Увійти' })).toBeInTheDocument();
     // «Перший ряд» прибрано (рішення 2026-11-12); замість нього — тост за $10 з пасом у подарунок (дошка `Pass-5-New`):
@@ -236,12 +238,15 @@ describe('«Що вмикається одразу після оплати» —
     // Знижку −50% на «Перший ряд» прибрано разом із рядом (рішення 2026-11-12).
     expect(document.querySelectorAll('[data-perk]')).toHaveLength(5);
     expect(document.querySelector('[data-perk="seat"]')).toBeNull();
-    expect(screen.getByRole('heading', { level: 2, name: 'Що вмикається одразу після оплати' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Що дає пас' })).toBeInTheDocument();
     expect(screen.getByText('Усі трансляції й чат — безплатно для всіх. Пас додає ось що:')).toBeInTheDocument();
-    const chat = screen.getByRole('button', { name: /Позначка в чаті й видимий шлях/ });
-    expect(chat).toHaveAttribute('aria-expanded', 'true');
-    const side = document.querySelector('[data-panel="chat"]');
-    expect(side).toHaveTextContent('Без пасуЗвичайне ім’я');
+    // дві групи: «Доступно одразу» (відкрита перша — «Свій графік») і «З 31.12»
+    expect(document.querySelector('[data-group="now"]')).toHaveTextContent('Доступно одразу');
+    expect(document.querySelector('[data-group="later"]')).toHaveTextContent('З 31.12');
+    const first = screen.getByRole('button', { name: /Свій графік і нагадування/ });
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    const side = document.querySelector('[data-panel="schedule"]');
+    expect(side).toHaveTextContent('Без пасуЛише загальний розклад');
     expect(side?.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
 
@@ -255,7 +260,7 @@ describe('«Що вмикається одразу після оплати» —
   });
   it('останній пункт «Переклад і сповіщення в чаті»: порівняння й два приклади в ряд', () => {
     renderWithApp(<PassPerksShowcase />);
-    expect(screen.getByText('У пасі — 5 можливостей')).toBeInTheDocument();
+    expect(screen.getByText('У пасі')).toBeInTheDocument();
     const item = screen.getByRole('button', { name: /Переклад і сповіщення в чаті/ });
     fireEvent.click(item);
     expect(item).toHaveAttribute('aria-expanded', 'true');

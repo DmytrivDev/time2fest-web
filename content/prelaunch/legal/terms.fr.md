@@ -2,7 +2,7 @@
 
 - **id :** `terms` · **adresse :** `/terms/`
 - **onglet :** Conditions d’utilisation · **en bref :** comment utiliser le site et le Pass
-- **mis à jour :** 26 novembre 2026
+- **mis à jour :** 3 décembre 2026
 
 **En bref.** Time2Fest est un site gratuit pour fêter le Nouvel An dans le monde entier, au rythme de minuit qui traverse les fuseaux horaires. Le visionnage est gratuit pour tous. Le seul produit payant est le Pass Nouvel An : $7, en paiement unique, valable uniquement pour le Nouvel An 2026/27, sans abonnement. Aujourd’hui, le site est un aperçu ; la connexion, le chat, les diffusions en direct et la vente du Pass ouvriront en décembre 2026. Soyez bienveillant dans le chat : il est modéré, en partie avec l’aide de l’IA.
 
@@ -36,7 +36,7 @@ Il n’y a ni abonnement, ni publicité, ni accès payant aux diffusions : chaqu
 
 Vous devez avoir au moins 13 ans pour utiliser le chat ou créer un compte, ou au moins 16 ans si vous résidez dans l’Union européenne ou l’Espace économique européen (ou l’âge plus élevé exigé par votre pays pour consentir aux services en ligne). Nous ne demandons pas votre date de naissance ; en utilisant ces fonctionnalités, vous confirmez remplir cette condition d’âge.
 
-Les achats sont réservés aux adultes : vous devez avoir au moins **18 ans** pour acheter un Pass, et vous le confirmez avant de payer.
+Les achats sont réservés aux adultes : vous devez avoir au moins **18 ans** pour acheter un Pass, et vous le confirmez par la case « J’ai 18 ans ou plus. » sur notre site avant chaque paiement.
 
 Vous pouvez discuter en tant qu’invité avec un pseudo et un drapeau. Un compte (connexion par un code à usage unique envoyé à votre adresse e-mail, ou avec Google) conserve votre passeport, votre programme et votre Pass sur tous vos appareils. Un seul compte par adresse e-mail. Vous êtes responsable de l’activité de votre compte et de la sécurité de l’accès à votre messagerie. Vous pouvez nous demander à tout moment de supprimer votre compte à support@time2fest.com.
 
@@ -58,27 +58,36 @@ Le Pass est valable de l’achat jusqu’au **1er janvier 2027, 14:00 UTC**, soi
 
 Le Pass comprend, tel qu’indiqué sur la page du Pass au moment de l’achat :
 
-- un badge Pass à côté de votre pseudo dans le chat et votre « parcours » visible : les pays où vous avez fêté le Nouvel An ;
-- « Mon programme » avec des rappels sur le site ; les e-mails de rappel sont désactivés par défaut et ne sont envoyés que si vous les activez ;
+**Disponible immédiatement après l’achat :**
+
+- réglages des notifications (rappels dans la cloche du site ; les e-mails de rappel sont désactivés par défaut) ;
+- « Mon programme », votre liste personnelle de minuits et de célébrations ;
+- votre plan sur la carte.
+
+**Disponible à partir du 31 décembre 2026 :**
+
+- un badge Pass à côté de votre pseudo dans le chat et votre « parcours » visible ;
 - le mode chat silencieux ;
-- la traduction des messages du chat dans la langue du site, avec une limite d’usage raisonnable par personne, et les notifications du chat ;
+- la traduction des messages du chat dans la langue du site (avec une limite d’usage raisonnable par personne) et les notifications du chat ;
 - la carte « Mes Nouvel An ».
 
-La traduction est effectuée automatiquement par l’IA et peut être inexacte. Elle peut être temporairement indisponible si le fournisseur d’IA est en panne ou si notre budget d’IA pour la nuit est atteint ; les autres fonctionnalités du Pass continuent de fonctionner.
+La durée de validité ne change pas (ci-dessus) ; les fonctionnalités du 31.12 n’entraînent aucun frais.
+
+La traduction est effectuée automatiquement par l’IA et peut être inexacte. La traduction est disponible à partir du 31 décembre 2026. Elle peut être temporairement indisponible si le fournisseur d’IA est en panne ou si notre budget d’IA pour la nuit est atteint ; les autres fonctionnalités du Pass continuent de fonctionner.
 
 Si vous achetez en tant qu’invité, le Pass fonctionne sur cet appareil et est rattaché une seule fois au premier compte auquel vous vous connectez sur cet appareil, ou au compte associé à l’adresse e-mail utilisée pour le paiement, selon ce qui survient en premier. Un seul Pass par personne et par célébration : un second Pass acheté pour la même adresse e-mail ou le même compte est remboursé automatiquement. Le Pass est personnel : il ne peut être ni offert, ni revendu, ni transféré.
 
 ## Achats et paiement {#purchases}
 
-Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; son nom figure sur la page de paiement et sur votre reçu. Il agit en tant que vendeur du Pass : vous payez sur sa page de paiement sécurisée, et il émet votre reçu et gère les taxes, les remboursements et les rétrofacturations ; ses propres conditions s’appliquent également à l’achat. Nous ne voyons jamais les données de votre carte.
+Le vendeur (merchant of record) est Creem — Armitage Labs OÜ, code d’enregistrement 16977866, Rotermanni 14, Tallinn 10111, Estonie. Le paiement, le reçu et les taxes sont gérés sur leur page conformément aux [Conditions d’achat de Creem](https://creem.io/buyer-terms).
 
-Les prix sont affichés en dollars américains sur la [page des tarifs](/pricing/) et avant le paiement, et incluent les taxes applicables (comme la TVA). Le paiement est unique : rien ne se renouvelle automatiquement et il n’y a rien à résilier. La livraison est numérique et immédiate : le Pass est activé quelques secondes après la confirmation du paiement.
+Les prix sont affichés en dollars américains sur la [page des tarifs](/pricing/) et avant le paiement, et incluent les taxes applicables (comme la TVA). Le paiement est unique : rien ne se renouvelle automatiquement et il n’y a rien à résilier. La livraison est numérique : le Pass est activé quelques secondes après la confirmation du paiement, et les fonctionnalités du groupe « Disponible immédiatement » (section « Le Pass Nouvel An ») fonctionnent aussitôt. Les autres se débloquent automatiquement le 31 décembre 2026, sans frais supplémentaires.
 
 ## Droit de rétractation et remboursements {#withdrawal}
 
-Si vous êtes un consommateur dans l’UE/EEE ou au Royaume-Uni, vous disposez normalement de 14 jours pour vous rétracter d’un contrat portant sur un contenu numérique. Le Pass étant livré immédiatement, il vous est demandé avant le paiement de consentir expressément à ce que la livraison commence tout de suite et de reconnaître que vous perdez votre droit de rétractation une fois celle-ci commencée. Si vous n’avez pas donné ce consentement, vous conservez le droit de rétractation de 14 jours.
+Si vous êtes un consommateur dans l’UE/EEE ou au Royaume-Uni, vous disposez normalement de 14 jours pour vous rétracter d’un contrat portant sur un contenu numérique. Comme une partie des fonctionnalités du Pass est disponible immédiatement, **sur notre site, avant de passer au paiement**, vous cochez une case : « Je demande que le Pass soit livré immédiatement et je reconnais que, dès le début de la livraison, je perds mon droit de rétractation de 14 jours (consommateurs de l’UE/EEE et du Royaume-Uni). » Le paiement est impossible sans cette case. Nous conservons une trace de votre accord (date, heure et version des présentes Conditions). Après l’achat, nous vous envoyons, à l’adresse e-mail indiquée lors du paiement, une confirmation avec une copie de cet accord (son texte, la version des Conditions, la date et l’heure). Cela ne réduit pas les remboursements prévus par notre [Paiement et remboursement](/refunds/) (tout remboursement sous 30 jours).
 
-Cela ne réduit pas nos propres remboursements : dans un délai de 30 jours, un Pass non utilisé est remboursé sans justification, et un Pass non livré est remboursé intégralement. Voir la politique [Paiement et remboursement](/refunds/). Lorsqu’un paiement est remboursé ou fait l’objet d’une rétrofacturation, le Pass est désactivé.
+Lorsqu’un paiement est remboursé ou fait l’objet d’une rétrofacturation, le Pass est désactivé.
 
 ## Chat et modération {#chat}
 

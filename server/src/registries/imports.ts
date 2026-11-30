@@ -12,6 +12,8 @@ import { assertRegistry } from '../platform/registry';
 import { eventsOf, liveOf, siteOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
 import { createPayloadJournal } from '../adapters/payloadJournal';
+import { poolOf } from '../adapters/pgPool';
+import { importProducts } from '../payments/productsImport';
 
 export interface ImportContext {
   apply: boolean;
@@ -77,6 +79,22 @@ export const importRegistry: readonly ImportRow[] = [
         { apply: ctx.apply, readSource: ctx.readSource },
       );
       return { code, lines };
+    },
+  },
+  {
+    // SPEC-17 AC-41: verifies the pass products against Creem and fills `payment_products` (`data/products.creem.<mode>.json`).
+    key: 'products',
+    async run(ctx) {
+      const { payloadOf } = await import('../container');
+      const { creemFromEnv } = await import('../payments/fromEnv');
+      const payload = payloadOf(ctx.deps);
+      const mode = ctx.deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
+      const creem = creemFromEnv(ctx.deps.env.vars, mode);
+      if (!creem) return { code: 1, lines: [`products: no Creem API key for mode ${mode}`] };
+      return importProducts(
+        { creem, mode, now: () => ctx.deps.clock.now(), pool: () => poolOf(payload) },
+        { apply: ctx.apply, readSource: ctx.readSource },
+      );
     },
   },
 ];

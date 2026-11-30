@@ -4,20 +4,22 @@
 /** Хости робочого домену: скрипт не змінює нічого, що їх стосується, без `--allow-main-domain`. */
 export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com'];
 
-/**
- * Опубліковані адреси, з яких PayPro Global надсилає IPN (вебхуки).
- * Джерело: developers.payproglobal.com, сторінка Webhook IPN; перевірено 2026-11-17.
- * Змінилися там → змінити тут і перезапустити `cf.mjs apply`.
- */
-export const PAYPRO_IPN_SOURCES = ['198.199.123.239', '157.230.8.40', '2604:a880:400:d0::1843:7001', '2604:a880:400:d1::b6c:c001'];
+/** Хост робочого сайту, на який рядок з `mainDomain: true` теж поширюється (Worker `t2f-prelaunch`, SPEC-17 AC-57). */
+export const MAIN_SITE_HOST = 'time2fest.com';
 
 /**
- * Єдиний реєстр шляхів, для яких край пропускає захист (Skip + конфіг-правило).
- * `envs` — 'all' або перелік середовищ; `sources` — якщо задано, виняток діє лише для цих адрес джерела.
- * @type {{ path: string, envs: 'all' | string[], sources?: string[] }[]}
+ * Єдиний реєстр шляхів, для яких край пропускає захист (Skip + конфіг-правило): рівень безпеки, перевірка
+ * браузера (bic), керовані правила WAF, rate limit. Bot Fight Mode пропуском не обходиться — він має бути вимкнений
+ * на зоні (`zone.bot_fight_mode: false` у бажаному стані; вмикає/вимикає оркестратор після «так» власника).
+ * `envs` — 'all' або перелік середовищ; `sources` — якщо задано, виняток діє лише для цих адрес джерела;
+ * `mainDomain` — виняток діє й на `MAIN_SITE_HOST` (такий рядок охороняє `--allow-main-domain`).
+ * `method` — виняток лише для цього методу (вебхук Creem — лише POST, S17-10).
+ * @type {{ path: string, envs: 'all' | string[], sources?: string[], mainDomain?: boolean, method?: string }[]}
  */
 export const EXEMPT_PATHS = [
-  { path: '/api/webhooks/paypro', envs: 'all', sources: PAYPRO_IPN_SOURCES },
+  // Вебхук Creem: фіксованих адрес відправника Creem не публікує — без умови на адресу; справжність — лише
+  // підпис `creem-signature` на сервері (SPEC-17 AC-57, DR-8).
+  { path: '/api/webhooks/creem', envs: 'all', mainDomain: true, method: 'POST' },
   // Лише хост тестового середовища і без умови на адресу: так виняток перевіряється наживо.
   { path: '/api/_test/edge-echo', envs: ['test'] },
 ];
@@ -88,7 +90,7 @@ export const SECRET_ENV_NAMES = [
 
 /**
  * @param {string} envName
- * @returns {{ path: string, envs: 'all' | string[], sources?: string[] }[]}
+ * @returns {{ path: string, envs: 'all' | string[], sources?: string[], mainDomain?: boolean, method?: string }[]}
  */
 export function exemptPathsFor(envName) {
   return EXEMPT_PATHS.filter((e) => e.envs === 'all' || e.envs.includes(envName));

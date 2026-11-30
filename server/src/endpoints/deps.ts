@@ -291,6 +291,11 @@ export function bootIdOf(kind: string): string {
  * The deps a test dispatcher derives with `Object.create(deps, …)` (doors' subject resolver) share the base's
  * presence services: the routes, the sampler and the doors must see one node intake.
  */
+/** The composition root of `deps`: the deepest prototype that owns `env` (served and door deps share it). */
+export function rootDepsOf(deps: Deps): Deps {
+  return presenceRootOf(deps);
+}
+
 function presenceRootOf(deps: Deps): Deps {
   let root = deps;
   for (;;) {
@@ -652,3 +657,20 @@ export function chatSystemOf(served: Deps): ChatSystem {
   }
   return system;
 }
+
+/** The payments accessors (SPEC-17): one bundle per process root, built in `paymentsWiring.ts` (A17-03, A17-04). */
+export {
+  autopauseOf,
+  cardTestingOf,
+  consentMailOf,
+  creemOf,
+  creemTestBaseOf,
+  paymentsBundleOf,
+  paymentsDepsOf,
+  paymentsOf,
+  paymentsProcessorOf,
+  paymentsRefundsOf,
+  paymentsRunnerOf,
+  reconcileOf,
+  setCreemTestBase,
+} from './paymentsWiring';

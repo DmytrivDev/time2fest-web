@@ -2,7 +2,7 @@
 
 - **id:** `privacy` · **ruta:** `/privacy/`
 - **pestaña:** Política de privacidad · **sobre qué:** qué datos recopilamos y por qué
-- **actualizado:** 26 de noviembre de 2026
+- **actualizado:** 3 de diciembre de 2026
 
 **En resumen.** Recopilamos lo mínimo posible. Hoy el sitio no tiene inicio de sesión, pagos ni chat, así que no sabemos casi nada de usted: contamos las visitas sin cookies y solo vemos su correo electrónico si nos escribe. Cuando el inicio de sesión, el chat, las transmisiones en directo y la venta del Pase se abran en diciembre de 2026, podrá seguir viendo sin cuenta; para chatear elige un apodo y una bandera, y una cuenta solo necesita un correo electrónico. No almacenamos su dirección IP sin procesar, no vendemos datos y no mostramos anuncios. La moderación y la traducción del chat usan un único proveedor de IA, Anthropic, que recibe solo el texto.
 
@@ -38,6 +38,7 @@ El resto de esta política describe cómo funciona el sitio cuando el inicio de 
 | Sellos de pasaporte, «ruta», valoraciones, calendario, notificaciones, ajustes | cuando usa estas funciones | la «ruta» de los titulares del Pase es pública; el resto es privado |
 | Señales de presencia | mientras la sala de un país está abierta en torno a su medianoche, para otorgar un sello | no, temporal |
 | Pedidos: producto, precio, correo electrónico, estado, estado del reembolso | cuando compra | no |
+| Registro de consentimientos de compra (mayoría de edad, entrega inmediata, versión de los textos, fecha y hora) | cuando marca las casillas antes del pago | no; se conserva con el registro del pedido |
 | País derivado de su dirección IP | en cada visita | no |
 | Huella de red diaria: un hash unidireccional de su dirección IP (para IPv6, de su bloque de red) con una sal que cambia cada día | para límites de frecuencia y aplicación de prohibiciones | no, temporal |
 | Códigos de inicio de sesión de un solo uso | cuando inicia sesión | no, temporal |
@@ -62,7 +63,7 @@ No recopilamos su fecha de nacimiento, número de teléfono, dirección postal n
 | Moderar el chat y los apodos (también con IA), reportes, prohibiciones, límites de frecuencia, prevención del fraude y del abuso | intereses legítimos, art. 6(1)(f) |
 | Estadísticas agregadas (sellos por evento, ventas del Pase, mensajes por sala, espectadores por país) | intereses legítimos, art. 6(1)(f); sin datos personales en los resultados |
 | Vídeo opcional de Facebook | su consentimiento, art. 6(1)(a) |
-| Conservar los registros de pedidos | intereses legítimos, art. 6(1)(f): reembolsos, devoluciones de cargo, controversias y fraude; obligaciones legales, art. 6(1)(c), cuando lo exija la legislación contable o fiscal |
+| Conservar los registros de pedidos y la prueba del consentimiento a la entrega inmediata | intereses legítimos, art. 6(1)(f): reembolsos, devoluciones de cargo, controversias y fraude; obligaciones legales, art. 6(1)(c), cuando lo exija la legislación contable o fiscal |
 
 **Nuestros intereses legítimos** son mantener un chat público con personas de todas las edades a salvo del abuso, el spam y el contenido ilegal; proteger el sitio y a sus usuarios de ataques y fraudes; y entender, solo de forma agregada, cómo se usa el sitio. Los hemos ponderado frente a sus intereses: usamos los mínimos datos posibles, los conservamos poco tiempo y nunca los usamos para publicidad. Puede oponerse a este tratamiento (consulte «Sus derechos»).
 

@@ -67,10 +67,26 @@ const SPEC_TABLE: [domain: string, source: string, code: string, level: OpsAlarm
   ['auth', 'auth', 'auth/link-retry', 'log'],
   // SPEC-14 AC-6, AC-64
   ['presence', 'presence', 'presence/fast-store-down', 'log'],
+  // SPEC-17 AC-40, Spec follow-up 3 (one level per code)
+  ['payments', 'payments', 'payments/webhook-signature', 'log'],
+  ['payments', 'payments', 'payments/webhook-signature-burst', 'page'],
+  ['payments', 'payments', 'payments/unknown-order', 'page'],
+  ['payments', 'payments', 'payments/mismatch', 'page'],
+  ['payments', 'payments', 'payments/refund-due', 'page'],
+  ['payments', 'payments', 'payments/refund-overdue', 'page'],
+  ['payments', 'payments', 'payments/dispute', 'page'],
+  ['payments', 'payments', 'payments/autopause', 'page'],
+  ['payments', 'payments', 'payments/autoresume', 'page'],
+  ['payments', 'payments', 'payments/autopause-long', 'page'],
+  ['payments', 'payments', 'payments/card-testing', 'page'],
+  ['payments', 'payments', 'payments/reconcile', 'page'],
+  ['payments', 'payments', 'payments/inbox-stuck', 'page'],
+  ['payments', 'payments', 'payments/checkout-fail', 'log'],
+  ['payments', 'payments', 'payments/consent-mail-failed', 'page'],
 ];
 
-const DOMAINS = ['clock', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'ops', 'telegram', 'spend', 'platform', 'mail', 'auth', 'presence', 'chat'];
-const RESERVED = ['edge', 'payments', 'toasts'];
+const DOMAINS = ['clock', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'ops', 'telegram', 'spend', 'platform', 'mail', 'auth', 'presence', 'chat', 'payments'];
+const RESERVED = ['edge', 'toasts'];
 
 const alarm = { source: 'x', code: 'y', level: 'log' as const, meaning: 'Щось сталося.', action: 'Зробити щось.', detailKeys: ['a'] };
 const row = (domain: string, over: Partial<OpsDomainRow> = {}): OpsDomainRow => ({ domain, title: 'Т', ownerWave: 'SPEC-00', alarms: [], metrics: [], ...over });
@@ -134,6 +150,14 @@ describe('ops registry (AC-24, AC-25)', () => {
       for (const m of r?.metrics ?? []) expect(m.pendingNote, m.key).toBeTruthy();
     }
     for (const name of DOMAINS) expect(opsRegistry.find((x) => x.domain === name)?.reserved, name).toBeUndefined();
+  });
+
+  it('AC-40: payments is a live domain (not reserved), no pendingNote, no PayPro, metric payments.creem', () => {
+    const r = opsRegistry.find((x) => x.domain === 'payments');
+    expect(r?.reserved).toBeUndefined();
+    expect(r?.metrics.map((m) => m.key)).toContain('payments.creem');
+    for (const m of r?.metrics ?? []) expect(m.pendingNote, m.key).toBeUndefined();
+    expect(JSON.stringify(r)).not.toMatch(/paypro/i);
   });
 
   it('unknown kinds are not found; kindOf joins both code styles', () => {

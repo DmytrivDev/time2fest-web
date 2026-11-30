@@ -21,3 +21,5 @@ export * from './passportGuard';
 export * from './authorPath';
 export * from './chat';
 export * from './chatGuard';
+export * from './checkout';
+export * from './checkoutGuard';

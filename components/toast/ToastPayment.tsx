@@ -74,7 +74,7 @@ export function Paying({ onCancel }: { onCancel: () => void }) {
       </div>
       <Foot>
         <div className={s.footRow}>
-          {/* Справжня оплата відкриває сторінку PayPro знову; в імітації вкладки немає — оплата просто йде далі. */}
+          {/* Справжня оплата відкриває сторінку Creem знову; в імітації вкладки немає — оплата просто йде далі. */}
           <button type="button" className={cn('t2f-focus', s.line)} data-action="toast-reopen">
             <Icon name="external" size={16} />
             {t('paying.open')}

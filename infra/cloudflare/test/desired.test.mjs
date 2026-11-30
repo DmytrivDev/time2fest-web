@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { main } from '../cf.mjs';
-import { ENVS, EXEMPT_PATHS, MAIN_HOSTS, PAYPRO_IPN_SOURCES, PHASE_CONFIG, PHASE_CUSTOM } from '../lib/config.mjs';
+import { ENVS, EXEMPT_PATHS, MAIN_HOSTS, MAIN_SITE_HOST, PHASE_CONFIG, PHASE_CUSTOM } from '../lib/config.mjs';
 import { ADMIN_PATH, desiredState, TUNNEL_PATH } from '../lib/desired.mjs';
 import { createFakeApi } from './support/fakeApi.mjs';
 
@@ -21,7 +21,7 @@ describe('desiredState(test)', () => {
       { service: 'http_status:404' },
     ]);
     const toOrigin = (/** @type {string} */ p) => new RegExp(TUNNEL_PATH).test(p);
-    expect(['/api/time', '/api/webhooks/paypro'].every(toOrigin)).toBe(true);
+    expect(['/api/time', '/api/webhooks/creem'].every(toOrigin)).toBe(true);
     expect(['/admin', '/admin/login', '/cms-api/users', '/', '/x/api/'].some(toOrigin)).toBe(false);
   });
 
@@ -40,13 +40,25 @@ describe('desiredState(test)', () => {
     expect(r?.action_parameters.products).toEqual(['securityLevel', 'bic', 'uaBlock', 'zoneLockdown', 'hot']);
   });
 
-  it('вебхук: виняток лише з опублікованих адрес PayPro; дверцята-відлуння — лише хост test, без умови на адресу', () => {
-    const webhook = `(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/webhooks/paypro" and ip.src in {${PAYPRO_IPN_SOURCES.join(' ')}})`;
+  it('вебхук Creem: без умови на адресу, лише хост test (без --allow-main-domain); дверцята-відлуння — лише хост test', () => {
+    const webhook = '(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and http.request.method eq "POST")';
     const echo = '(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/_test/edge-echo")';
-    expect(PAYPRO_IPN_SOURCES).toEqual(['198.199.123.239', '157.230.8.40', '2604:a880:400:d0::1843:7001', '2604:a880:400:d1::b6c:c001']);
+    expect(MAIN_SITE_HOST).toBe('time2fest.com');
+    expect(MAIN_HOSTS).toContain(MAIN_SITE_HOST);
     for (const r of [rule(PHASE_CUSTOM, 't2f-skip-exempt'), rule(PHASE_CONFIG, 't2f-exempt-config')]) {
       expect(r?.expression).toBe(`(${webhook} or ${echo})`);
+      expect(r?.expression).not.toContain('ip.src');
     }
+  });
+
+  it('реєстр винятків: рядок Creem у всіх середовищах і на робочому домені; PayPro немає', () => {
+    expect(EXEMPT_PATHS.find((e) => e.path === '/api/webhooks/creem')).toEqual({ path: '/api/webhooks/creem', envs: 'all', mainDomain: true, method: 'POST' });
+    expect(JSON.stringify(EXEMPT_PATHS).toLowerCase()).not.toContain('paypro');
+    const reh = desiredState(['rehearsal'], { mainDomain: true }).rulesets[PHASE_CUSTOM]?.find((r) => r.ref === 't2f-skip-exempt');
+    expect(reh?.expression).toBe('(http.host in {"rehearsal.time2fest.com" "time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and http.request.method eq "POST")');
+    const cfg = desiredState(['test'], { mainDomain: true }).rulesets[PHASE_CONFIG]?.find((r) => r.ref === 't2f-exempt-config');
+    expect(cfg?.expression).toContain('{"test.time2fest.com" "time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and http.request.method eq "POST")');
+    expect(cfg?.expression).toContain('{"test.time2fest.com"} and http.request.uri.path eq "/api/_test/edge-echo")');
   });
 
   it('блок-правило називає хост тунелю', () => {

@@ -223,6 +223,8 @@ export interface Ctx {
   params?: Readonly<Record<string, string>>;
   /** The parsed body, set by `20-validate` when the row has a `body` schema. */
   body?: unknown;
+  /** The exact request bytes, set by `20-validate` on a `rawBody` row (never parsed before the handler, SPEC-17 AC-14). */
+  rawBody?: Buffer;
   /** The parsed query, set by `20-validate` when the row has a `query` schema. */
   query?: unknown;
   /** The session's subject id (account or guest), set by `25-subject` (SPEC-10 AC-30). */
@@ -255,8 +257,8 @@ export interface RouteRow {
   publicWhenAnonymous?: true;
   /**
    * A non-public route whose response headers are fixed by an earlier contract: `finalize` does not add the SPEC-10 device
-   * cookie (AC-1). Only `/api/time` (headers of `functions/api/time.ts`, AC-40) and the edge probe door (exact
-   * `Set-Cookie`, SPEC-05 AC-35); neither reads `ctx.device`.
+   * cookie (AC-1). Only `/api/time` (headers of `functions/api/time.ts`, AC-40), the edge probe door (exact
+   * `Set-Cookie`, SPEC-05 AC-35) and the Creem webhook (a server-to-server call, SPEC-17 AC-14); none reads `ctx.device`.
    */
   noDeviceCookie?: true;
   /**
@@ -266,6 +268,11 @@ export interface RouteRow {
   edgeProbe?: true;
   /** Largest accepted request body in bytes; default `DEFAULT_MAX_BODY_BYTES` (16 KiB). */
   maxBodyBytes?: number;
+  /**
+   * SPEC-17 [П-4], AC-14: `20-validate` keeps the exact body bytes on `ctx.rawBody` (no `JSON.parse`, no schema) for a
+   * handler that verifies a signature over them; an oversize body is answered 413. Never together with `body`.
+   */
+  rawBody?: true;
   rateLimit?: string;
   idempotency?: string;
   /** SPEC-10 [П-6]: the route needs a subject — without a session `25-subject` creates a guest (AC-4). */

@@ -40,7 +40,7 @@
         "faq": {
           "a4": "Pas pour le moment : le Pass est personnel, il fonctionnera pour la personne qui l’obtient.",
           "a1": "Non. Le Pass se paie une seule fois et vaut pour le Nouvel An {season} : aucun prélèvement automatique.",
-          "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : si tu n’as pas utilisé le Pass ou s’il n’a pas fonctionné, nous te remboursons. Détails dans « Paiement et remboursement »."
+          "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement »."
         },
         "page": {
           "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
@@ -258,7 +258,7 @@
       "sellerQ": "Qui encaisse le paiement ?",
       "sellerA": "Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; son nom figure sur la page de paiement et sur ton reçu. C’est lui le vendeur, il gère les taxes ; nous ne voyons jamais les données de ta carte. Il faut avoir 18 ans ou plus pour acheter. Détails dans les <terms>Conditions</terms>.",
       "refundQ": "Comment être remboursé ?",
-      "refundA": "Dans les 30 jours suivant le paiement : sans justification si tu n’as pas utilisé le Pass, et remboursement intégral s’il n’a pas fonctionné. Écris à <mail>{email}</mail> — réponse sous 3 jours ouvrés. Détails dans « <refunds>Paiement et remboursement</refunds> ».",
+      "refundA": "Dans les 30 jours suivant le paiement, nous te remboursons, sans justification. Écris à <mail>{email}</mail> — réponse sous 3 jours ouvrés. Détails dans « <refunds>Paiement et remboursement</refunds> ».",
       "whenQ": "Quand peut-on l’acheter ?",
       "whenA": "La vente ouvrira à l’approche de la fête. Le Pass n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}."
     }
@@ -434,17 +434,17 @@
     },
     "pass": {
       "badge": "Pass Nouvel An",
-      "title": "Plus de fête pour $5",
+      "title": "Plus de fête pour $7",
       "intro": "Toutes les diffusions et le chat sont gratuits pour tous. Le Pass ajoute ceci :",
       "i1": "Badge dans le chat et parcours visible",
       "i2": "Ton programme et des rappels",
       "i3": "Mode discret du chat",
       "i4": "Carte « Mes Nouvel An »",
       "i5": "Traduction et notifications dans le chat",
-      "price": "$5",
+      "price": "$7",
       "priceNote": "paiement unique, pour toute la saison · sans abonnement",
       "soon": "La vente ouvrira bientôt",
-      "fine": "Paiement via PayPro Global. Sans publicité."
+      "fine": "Paiement via Creem. Sans publicité."
     },
     "faq": {
       "title": "L’essentiel en bref",
@@ -853,6 +853,7 @@
   },
   "pass": {
     "infoTitle": "Ce qu’offre le Pass Nouvel An",
+    "laterTag": "À partir du 31.12",
     "infoDismiss": "Fermer « Ce qu’offre le Pass »",
     "mainLabel": "L’essentiel du Pass",
     "schedule": "Ton programme et des rappels",
@@ -893,11 +894,16 @@
       "emailEmpty": "Saisis ton e-mail : le reçu y sera envoyé.",
       "emailInvalid": "Vérifie l’adresse : elle semble contenir une erreur, par exemple « name@example.com ».",
       "pay": "Obtenir le Pass — {price}",
-      "payNote": "Paiement sur la page de PayPro Global.",
-      "payNoteStream": "Paiement sur la page de PayPro Global · la diffusion continue.",
+      "payNote": "Paiement sur la page de Creem.",
+      "payNoteStream": "Paiement sur la page de Creem · la diffusion continue.",
+      "consentAge": "J’ai 18 ans ou plus.",
+      "consentImmediate": "Je demande que le Pass soit livré immédiatement et je reconnais que, dès le début de la livraison, je perds mon droit de rétractation de 14 jours (consommateurs de l’UE/EEE et du Royaume-Uni).",
+      "consentNote": "En continuant, vous acceptez les <terms>Conditions d’utilisation</terms> et le <refunds>Paiement et remboursement</refunds>.",
+      "consentNeeded": "Pour payer, coche les deux cases.",
+      "consentGroup": "Confirmations avant le paiement",
+      "priceChanged": "Le prix a été mis à jour : il est maintenant de {price}. Vérifie-le et appuie de nouveau sur « Payer ».",
       "haveAccount": "Tu as déjà un compte ?",
       "signIn": "Se connecter",
-      "age": "Compte à partir de 13 ans (16 ans dans l’UE). En continuant, tu acceptes les <terms>Conditions d’utilisation</terms> et la <privacy>Politique de confidentialité</privacy>.",
       "googleWait": "Redirection vers Google…",
       "googleFailed": "La connexion via Google n’a pas abouti : réessaie ou obtiens le Pass par e-mail.",
       "paidTitle": "Le Pass est déjà activé pour cette adresse",
@@ -908,16 +914,16 @@
       "notYou": "Ce n’est pas toi ?",
       "accountNote": "Le Pass sera rattaché à ce compte. Le reçu arrivera à la même adresse.",
       "opening": "Ouverture du paiement…",
-      "openingNote": "La page de PayPro Global va s’ouvrir. Tu reviendras ici ensuite, les diffusions ne s’arrêtent pas.",
+      "openingNote": "La page de Creem va s’ouvrir. Tu reviendras ici ensuite, les diffusions ne s’arrêtent pas.",
       "pendingTitle": "En attente de confirmation du paiement",
-      "pendingText": "PayPro Global traite encore le paiement. En général, cela prend moins d’une minute : inutile d’actualiser la page.",
+      "pendingText": "Creem traite encore le paiement. En général, cela prend moins d’une minute : inutile d’actualiser la page.",
       "pendingNote": "Tu peux fermer : dès que le paiement sera confirmé, le Pass s’activera tout seul et le reçu sera envoyé à <b>{email}</b>.",
       "home": "Retour à l’accueil",
       "watch": "Continuer à regarder",
       "more": "En savoir plus sur le Pass",
       "payHelp": "Un problème de paiement ? Aide",
       "failedTitle": "Le paiement a échoué",
-      "failedText": "Tu n’as pas été débité. Réessaie, éventuellement avec une autre carte ou un autre moyen de paiement sur la page de PayPro.",
+      "failedText": "Tu n’as pas été débité. Réessaie, éventuellement avec une autre carte ou un autre moyen de paiement sur la page de Creem.",
       "failedAccount": "Ton compte et tes saisies sont conservés : rien à refaire.",
       "retry": "Réessayer — {price}",
       "refunds": "Paiement et remboursement",
@@ -953,12 +959,12 @@
       "again": "Recommencer"
     },
     "perks": {
-      "eyebrow": "Dans le Pass : 5 avantages",
-      "title": "Ce qui s’active dès le paiement",
+      "eyebrow": "Dans le Pass",
+      "title": "Ce que donne le Pass",
       "chat": "Badge dans le chat et parcours visible",
       "chatText": "Un badge du Pass à côté de ton nom, des messages qui ne se perdent pas dans le flux, et les autres voient les pays de ton Nouvel An.",
       "schedule": "Ton programme et des rappels",
-      "scheduleText": "Compose ta fête avec tes événements : nous te rappelons avant chaque minuit.",
+      "scheduleText": "Compose ta fête avec tes événements : règle les notifications, on te rappelle avant chaque minuit et tu vois ton plan sur la carte.",
       "quiet": "Mode discret du chat",
       "quietText": "Masque les vœux en double : il ne reste que les vraies conversations.",
       "card": "Carte « Mes Nouvel An »",
@@ -999,14 +1005,18 @@
       "chatxText": "Les messages en d’autres langues s’affichent en français, et quand on te répond, un repère apparaît, même si le chat est réduit.",
       "chatxWithout": "Dans la langue de l’auteur, sans notifications",
       "chatxWith": "Traduction et notifications",
-      "hint": "Choisis un avantage pour voir comment il fonctionne"
+      "hint": "Choisis un avantage pour voir comment il fonctionne",
+      "groupNow": "Disponible immédiatement",
+      "groupNowItems": "Réglages des notifications · Ton programme de célébration · Ton plan sur la carte",
+      "groupLater": "À partir du 31.12",
+      "groupLaterItems": "Badge dans le chat et parcours visible · Mode chat silencieux · Traduction des messages et notifications du chat · Carte « Mes Nouvel An »"
     },
     "faq": {
       "title": "Questions et réponses",
       "q1": "Est-ce un abonnement ? Serai-je débité à nouveau ?",
       "a1": "Non. Le Pass se paie une seule fois et vaut pour toute la saison 2026/27 : aucun prélèvement automatique.",
       "q3": "Comment me faire rembourser ?",
-      "a3": "Écris-nous dans les 14 jours suivant le paiement : nous te rembourserons via PayPro Global. Détails dans « Paiement et remboursement ».",
+      "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement ».",
       "q4": "Peut-on offrir un Pass ?",
       "a4": "Pas pour le moment : le Pass appartient à la personne qui a payé. Il fonctionne sur l’appareil du paiement et se rattache au premier compte auquel tu te connectes ici (une seule fois)."
     },
@@ -1116,7 +1126,7 @@
       "hint": "Nous avons déterminé le drapeau d’après ta position. Pas de liens · tu pourras modifier le pseudo plus tard.",
       "hintUndetected": "Choisis un drapeau dans la liste. Pas de liens · tu pourras modifier le pseudo plus tard."
     },
-    "payNote": "Paiement sur la page de PayPro Global dans un nouvel onglet · c’est elle qui demandera l’e-mail pour le reçu · la diffusion continue.",
+    "payNote": "Paiement sur la page de Creem dans un nouvel onglet · c’est elle qui demandera l’e-mail pour le reçu · la diffusion continue.",
     "terms": "Conditions et remboursement",
     "pay": "Payer {price}",
     "cancel": "Annuler",
@@ -1128,7 +1138,7 @@
       "word": "Un des mots n’est pas accepté chez nous. Dans un toast, pas de liens, de coordonnées ni d’insultes, pour que tout le monde puisse le voir."
     },
     "paying": {
-      "title": "En attente du paiement sur PayPro Global",
+      "title": "En attente du paiement sur Creem",
       "text": "ouvert dans un nouvel onglet · en général moins d’une minute · la diffusion continue",
       "noteChat": "Le toast apparaîtra dans le chat « Monde » dès que le paiement sera confirmé. Onglet de paiement fermé ? Clique sur « Au paiement ».",
       "notePinned": "Le toast apparaîtra dans le chat « Monde » et sous la diffusion dès que le paiement sera confirmé. Onglet de paiement fermé ? Clique sur « Au paiement ».",
@@ -1142,7 +1152,7 @@
     },
     "failed": {
       "title": "Le paiement a échoué",
-      "text": "Tu n’as pas été débité. Réessaie, éventuellement avec une autre carte ou un autre moyen de paiement sur la page de PayPro.",
+      "text": "Tu n’as pas été débité. Réessaie, éventuellement avec une autre carte ou un autre moyen de paiement sur la page de Creem.",
       "saved": "Toast enregistré : inutile de le réécrire",
       "helpQ": "Un problème de paiement ?",
       "help": "Aide",
@@ -1160,7 +1170,7 @@
       "kicker": "Merci !",
       "title": "Toast publié",
       "close": "Fermer",
-      "receipt": "Le reçu a été envoyé par e-mail par PayPro Global."
+      "receipt": "Le reçu a été envoyé par e-mail par Creem."
     },
     "passActive": {
       "title": "Pass actif",
@@ -1465,7 +1475,7 @@
     "kickerBefore": "Avant la fête",
     "kickerDuring": "La fête bat son plein",
     "kickerAfter": "La fête est terminée",
-    "leadDuring": "Tous les toasts de la fête au même endroit. Tous ceux qui regardent en ce moment les voient : dans le chat « Monde », et pour $5 et $10, aussi sous la diffusion.",
+    "leadDuring": "Tous les toasts de la fête au même endroit. Tous ceux qui regardent en ce moment les voient dans le chat « Monde ».",
     "leadBefore": "Tous les toasts de la fête seront ici, du premier minuit au dernier.",
     "leadAfter": "Les toasts portés pendant la fête. Les nouveaux toasts rouvriront au prochain Nouvel An.",
     "toastsMeta": "{count, plural, one {# toast} other {# toasts}} pendant la fête · {countries, plural, one {# pays} other {# pays}}",
@@ -1485,11 +1495,11 @@
     "passLink": "Ce qu’offre le Pass",
     "faq": {
       "subscriptionQ": "Est-ce un abonnement ? Serai-je débité à nouveau ?",
-      "subscriptionA": "Non. Un toast est un paiement unique via PayPro Global, sans abonnement ni prélèvement répété.",
+      "subscriptionA": "Non. Un toast est un paiement unique via Creem, sans abonnement ni prélèvement répété.",
       "passQ": "Quelle différence entre un toast et le Pass ?",
-      "passA": "Un toast, ce sont tes vœux au monde entier : un toast doré dans le chat « Monde » ; pour $5, il est aussi épinglé sous la diffusion jusqu’au prochain minuit ; pour $10, ton pseudo figure dans les vœux de minuit et tu reçois le Pass Nouvel An en cadeau. Le Pass, lui, débloque des fonctions : programme et rappels, carte du parcours, badge dans le chat. Toutes les diffusions et le chat sont gratuits pour tous.",
+      "passA": "Le Pass Nouvel An est un paiement unique de $7 pour ce Nouvel An. Il débloque des fonctions : programme et rappels, carte du parcours, badge dans le chat. Toutes les diffusions et le chat sont gratuits pour tous.",
       "refundQ": "Comment me faire rembourser ?",
-      "refundA": "Contacte le support de PayPro Global via le lien de ton reçu : les remboursements suivent les conditions de paiement.",
+      "refundA": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement ».",
       "checkQ": "Et si mon toast ne passe pas la vérification ?",
       "checkA": "Nous vérifions le texte avant le paiement : les liens, les coordonnées et les insultes ne passent pas. Nous te montrons quoi modifier, et tu n’es pas débité."
     }

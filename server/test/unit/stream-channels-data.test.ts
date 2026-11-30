@@ -24,7 +24,7 @@ describe('data/stream-channels.json', () => {
     for (const token of ['watch?v=', 'evidence', 'summary']) expect(text).not.toContain(token);
   });
 
-  it('the import registry is catalog, chains, channels', () => {
-    expect(importRegistry.map((r) => r.key)).toEqual(['catalog', 'chains', 'channels']);
+  it('the import registry is catalog, chains, channels, products', () => {
+    expect(importRegistry.map((r) => r.key)).toEqual(['catalog', 'chains', 'channels', 'products']);
   });
 });

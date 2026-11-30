@@ -43,6 +43,7 @@ function rawEnv(cls: 'test' | 'rehearsal' | 'production', over: Record<string, s
     },
     production: {
       ...deployed,
+      CREEM_MODE: 'test', // SPEC-17 S17-08: no default Creem mode in production
       DATABASE_URI: 'postgres://t2f@postgres:5432/t2f_production',
       T2F_REDIS_PREFIX: 't2f:production:',
       T2F_ADMIN_HOST: 'admin.time2fest.com',

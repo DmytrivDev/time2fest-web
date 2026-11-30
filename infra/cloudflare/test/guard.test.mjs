@@ -203,7 +203,7 @@ describe('guard: одиниці', () => {
   }
 
   it('звичайний вираз тестового хоста (з ip.src) не вважається непрозорим', () => {
-    expect(hostsOf('(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/webhooks/paypro" and ip.src in {198.199.123.239 2604:a880:400:d0::1843:7001})')).toEqual(['test.time2fest.com']);
+    expect(hostsOf('(http.host in {"test.time2fest.com"} and http.request.uri.path eq "/api/webhooks/creem" and ip.src in {198.199.123.239 2604:a880:400:d0::1843:7001})')).toEqual(['test.time2fest.com']);
   });
 
   it('невідомий вид, операція або тип DNS — заборонено без можливості дозволу', () => {

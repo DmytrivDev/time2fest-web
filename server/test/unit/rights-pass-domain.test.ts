@@ -88,6 +88,14 @@ describe('session pass view — FR-ID-14 rows', () => {
       hasPass: true, passOn: 'device', passSince: 2_000, passNight: '2026-27', devicePass: { email: dev.email, since: 2_000 },
     });
   });
+  it('SPEC-17 AC-33: a refunded purchase pass → passRefund only while no active pass exists', () => {
+    expect(passView({ accountPass: null, devicePass: null, signedIn: true, refundedAt: 5_000 })).toEqual({
+      ...none, passRefund: { status: 'refunded', refundedAt: 5_000 },
+    });
+    expect(passView({ accountPass: acc, devicePass: null, signedIn: true, refundedAt: 5_000 })).not.toHaveProperty('passRefund');
+    expect(passView({ accountPass: null, devicePass: dev, signedIn: false, refundedAt: 5_000 })).not.toHaveProperty('passRefund');
+    expect(passView({ accountPass: null, devicePass: null, signedIn: false, refundedAt: null })).toEqual(none);
+  });
   it('row 8: the device pass was attached by email elsewhere — session on the first device', () => {
     expect(passView({ accountPass: null, devicePass: null, signedIn: false })).toEqual(none);
     expect(passView({ accountPass: null, devicePass: null, signedIn: true })).toEqual(none);

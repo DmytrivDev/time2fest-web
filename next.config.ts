@@ -91,6 +91,11 @@ const nextConfig: NextConfig = {
                   '@/lib/api/http/profile': './lib/prelaunch/noApi/httpAccount.ts',
                   // Паспорта на сервері теж немає: адаптер http/passport тягне адреси входу (`/api/auth/get-session`).
                   '@/lib/api/http/passport': './lib/prelaunch/noApi/httpAccount.ts',
+                  // Оплата гостем (SPEC-17): картка пасу без входу, вікон і тостів; без ефірного відтворювача й вікон входу в пакеті.
+                  '@/lib/pass/buyLinks': './lib/prelaunch/noApi/passBuyLinks.ts',
+                  '@/components/pass/PassWindow': './lib/prelaunch/noApi/passWindow.ts',
+                  '@/components/auth/AuthWindow': './lib/prelaunch/noApi/authWindow.ts',
+                  '@/components/toast/ToastGift': './lib/prelaunch/noApi/toastGift.tsx',
                 }
               : {}),
             ...(CATALOG_SOURCE === 'data'

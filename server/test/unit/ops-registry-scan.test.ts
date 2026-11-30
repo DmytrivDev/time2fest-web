@@ -30,6 +30,7 @@ const DYNAMIC_ALLOWED: Record<string, string> = {
     'mod/spend_80|100, mod/toasts_spend_80|100 are built from the level; rows asserted by the AC-25 table test',
   "ops/spend.ts::'spend' | code": 'spend/<server|cloudflare>-<80|100> built from the counter key and level; AC-25 table test',
   'live/poller.ts::ALARM_SOURCE | code': 'the `raise(level, code)` helper itself; its literal call sites are scanned separately',
+  "payments/process.ts::'payments' | e.code": 'the OrderEffect alarm code, typed `payments/mismatch | payments/dispute` (domain/payments/order.ts); both registered',
   'test-doors/alarm.ts::source | code': 'the test door raises whatever kind the test sends (tests prove unregistered kinds on purpose)',
 };
 

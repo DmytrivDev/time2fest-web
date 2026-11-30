@@ -3,6 +3,7 @@
  * 2026-11-14 «лише під поштою оплати»): пас гостя (куплений чи подарований до тосту $10) працює на пристрої одразу;
  * перший акаунт, у який ввійшли тут (будь-яка пошта, Google чи код), отримує його раз і назавжди; наступний — ні.
  */
+import { PAY } from '../api/checkout-req';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createSimAuth } from '@/lib/api/sim/auth';
 import { createSimCheckout } from '@/lib/api/sim/checkout';
@@ -105,7 +106,7 @@ describe('сесія й оплата', () => {
   it('оплата паса з пошти, на якій уже є неприєднаний пас, — pass-owned', async () => {
     st().grantDevicePass(PAID, T0);
     useAuthStore.setState({ devicePass: null });
-    const res = await createSimCheckout().start({ product: { kind: 'pass' }, email: PAID, returnPath: '/pass/', clientId: 'attach-once' });
+    const res = await createSimCheckout().start({ product: { kind: 'pass' }, ...PAY, email: PAID, returnPath: '/pass/', clientId: 'attach-once' });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toMatchObject({ code: 'conflict', reason: 'pass-owned' });
   });

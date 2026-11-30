@@ -112,8 +112,10 @@ for (const p of fileSet) {
 const SIGNATURES = [
   ['машина часу', /Машина часу|timeMachine|__t2f\b/],
   ['тестові дверцята', /\/api\/test\/|testDoors|X-T2F-Test/i],
-  ['вхід і кабінет', /t2f:auth:v\d|\/api\/auth\//],
-  ['оплата', /\/api\/orders|paypro\.global\/|checkoutUrl/i],
+  // Читання сесії пристрою (`/api/auth/get-session`) дозволене: так сторінка паса бачить куплений гостем пас (SPEC-17, AC-55).
+  ['вхід і кабінет', /t2f:auth:v\d|\/api\/auth\/(?!get-session)/],
+  // Оплата гостем (`/api/checkout`, `/api/orders`, `checkoutUrl`) дозволена; PayPro заборонений.
+  ['оплата (PayPro)', /paypro/i],
   ['ефір і чат', /centrifug|youtube\.com\/iframe_api|\/api\/realtime\//i],
 ];
 for (const file of files) {

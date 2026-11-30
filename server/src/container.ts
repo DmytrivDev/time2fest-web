@@ -52,7 +52,8 @@ import { clockFor, monotonicClock, processClockCache, realClock } from './clock'
 import { createDivergenceMeter } from './timekeeping/divergence';
 import { createSharedClock, startClockRefresh, type ClockRefresh, type SharedClock } from './timekeeping/shared';
 import { createDispatcher } from './endpoints/pipeline';
-import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
+import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, paymentsRunnerOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
+import { PAYMENTS_TICK_MS } from './payments/runner';
 import { UPDATE_TICK_MS } from './chat/updates';
 import { HOLD_SWEEP_MS } from './chat/hold';
 import { SLOW_TICK_MS } from './chat/slowMode';
@@ -66,6 +67,8 @@ import { createPayloadAlarmStore } from './adapters/payloadAlarms';
 import { createPayloadCorrectionReader, payloadCorrectionDeps } from './adapters/payloadCorrections';
 import { createPayloadFanOutClaim, createPayloadRebuildStore, createPayloadSiteReset, createPayloadSiteStore } from './adapters/payloadSiteState';
 import { createFakeProducts, emptyProducts } from './adapters/products';
+import { createCreemProductCatalog } from './adapters/creemProducts';
+import { poolOf } from './adapters/pgPool';
 import { createCfPurge } from './adapters/cfPurge';
 import { catalogVersionOf, LIVE_VIEWERS_CLASS } from '@time2fest/contracts';
 import { createGithubDispatch } from './adapters/githubDispatch';
@@ -126,6 +129,7 @@ const LIVE_VIEWERS_KEY = Symbol.for('t2f.liveViewers');
 const STREAMS_WATCH_KEY = Symbol.for('t2f.streamsWatch');
 const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
+const PAYMENTS_TICKER_KEY = Symbol.for('t2f.paymentsTicker');
 const CHAT_TICKER_KEY = Symbol.for('t2f.chatTicker');
 const CHAT_HOLD_TICKER_KEY = Symbol.for('t2f.chatHoldTicker');
 const CHAT_SLOW_TICKER_KEY = Symbol.for('t2f.chatSlowTicker');
@@ -631,6 +635,11 @@ function siteSnapshotDeps(deps: Deps, payload: () => Promise<Payload>): Snapshot
 function createSiteWiring(deps: Deps, payload: () => Promise<Payload>): SiteWiring {
   const store = createPayloadSiteStore({ payload, clock: deps.clock });
   const base = { store, journal: createPayloadJournal(isRevertible), publisher: eventsOf(deps).publisher, clock: deps.clock, snapshot: siteSnapshotDeps(deps, payload) };
+  // SPEC-17 AC-42: `rehearsal` and `production` list the imported Creem products; other classes stay empty.
+  if (deps.env.class === 'rehearsal' || deps.env.class === 'production') {
+    const mode = deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
+    return { ...base, products: createCreemProductCatalog(() => poolOf(payload), mode) };
+  }
   if (deps.env.class !== 'test') return { ...base, products: emptyProducts };
   const fake = createFakeProducts();
   const resetRecord = createPayloadSiteReset({ payload, clock: deps.clock });
@@ -1048,6 +1057,23 @@ export function startChatSlowTicker(deps: Deps, intervalMs: number = SLOW_TICK_M
   });
 }
 
+/**
+ * The payments runner ticker of one process (SPEC-17 [П-5], W17): every 5 s `tick(server now)`; each job is spaced by
+ * its interval and leased in the fast store. Started in every class (the `test` stack retries the inbox too).
+ */
+export function startPaymentsTicker(deps: Deps, intervalMs: number = PAYMENTS_TICK_MS): Ticker {
+  const runner = paymentsRunnerOf(deps);
+  return startTicker({
+    tick: async () => {
+      await runner.tick(deps.clock.now());
+    },
+    onError: () => {
+      deps.log.warn({ event: 'payments_tick', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
 /** Starts the ops runner of `deps` (SPEC-13b [П-5]) on its ticker; `undefined` without ops. */
 export function startOpsTickerOf(deps: Deps, intervalMs?: number): OpsRunner | undefined {
   if (!deps.ops || !deps.opsRunner) return undefined;
@@ -1080,6 +1106,7 @@ export function startProcessBackground(): void {
     g[STREAMS_WATCH_KEY] ??= startStreamsWatch(getDeps());
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
+    g[PAYMENTS_TICKER_KEY] ??= startPaymentsTicker(getDeps());
     // `test` drives the tick through the `chat-flush` door, unless `T2F_CHAT_TICKER=1` (P4b stack proof).
     if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') {
       g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());
