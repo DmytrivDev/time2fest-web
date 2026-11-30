@@ -239,6 +239,23 @@ describe('re-reading the snapshot (AC-48 … AC-50)', () => {
     c.off();
   });
 
+  it('P16b: a transition to connected → one immediate request (a snapshot between the read and the subscribe is not lost)', async () => {
+    const fetch = fetchQueue(answer(200, make(2)));
+    const t = fakeTransport('disconnected');
+    const svc = createHttpSite({ fetch, loadTransport: async () => t.transport, prelaunch: false, channels: names.current });
+    const c = collect(svc);
+    await flush();
+    expect(fetch).toHaveBeenCalledTimes(0);
+    t.setState('connected');
+    await flush();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    c.off();
+  });
+
   it('AC-48: connected → disconnected switches to 15 s from that moment', async () => {
     const fetch = fetchQueue(answer(200, make(2)));
     const t = fakeTransport('connected');

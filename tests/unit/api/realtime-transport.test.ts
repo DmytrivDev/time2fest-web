@@ -759,6 +759,44 @@ describe('SPEC-10 W45a — renewToken after a change of the session owner (AC-31
     expect(l.events.map((e) => e.id)).toEqual(['e1']);
   });
 
+  it('another subject → a tokened channel gets a fresh subscription (its cached token is bound to the old subject), plain ones stay', async () => {
+    // SPEC-16 P16b: Centrifugo dropped the whole connection (3500 «invalid token») when the viewers token of the
+    // anonymous connection was re-sent after the reconnect as the new guest — the personal channel never got a frame.
+    let body: unknown = ANONYMOUS;
+    const h = harness({ fetch: async () => response(200, body) });
+    const viewers = listener();
+    const getToken = vi.fn(async () => 'sub-token'); // check-secrets: allow test fake
+    h.transport.subscribe('site:state', listener());
+    h.transport.subscribe('live:viewers', viewers, { getToken });
+    await flush();
+    const c = h.client();
+    await c.connectWith();
+    const plain = c.sub('site:state');
+    const tokened = c.sub('live:viewers');
+    body = subjectBody('u1');
+    await h.transport.renewToken();
+    expect(c.sub('site:state')).toBe(plain);
+    const fresh = c.sub('live:viewers');
+    expect(fresh).not.toBe(tokened);
+    expect(fresh.subscribeCalls).toBe(1);
+    await expect(fresh.options?.getToken?.()).resolves.toBe('sub-token');
+    tokened.emit('publication', { data: { type: 'viewers', id: 'stale', data: {} } });
+    fresh.emit('publication', { data: { type: 'viewers', id: 'v1', data: {} } });
+    expect(viewers.events.map((e) => e.id)).toEqual(['v1']);
+  });
+
+  it('onSubscribed on every subscribed event of the current subscription (P16b)', async () => {
+    const h = harness();
+    const l = { ...listener(), onSubscribed: vi.fn() };
+    h.transport.subscribe('user:#u1', l);
+    await flush();
+    const sub = h.client().sub('user:#u1');
+    sub.emit('subscribed', { wasRecovering: false, recovered: false });
+    sub.emit('subscribed', { wasRecovering: true, recovered: true });
+    expect(l.onSubscribed).toHaveBeenCalledTimes(2);
+    expect(l.onResync).not.toHaveBeenCalled();
+  });
+
   it('a renewal during a renewal → one request', async () => {
     let release: () => void = () => {};
     let calls = 0;

@@ -380,6 +380,19 @@ describe('http chat', () => {
       expect(tr.subs.find((s) => s.channel === 'user:p_#g2')!.off).toHaveBeenCalled();
     });
 
+    it('P16b: personal subscription active → a room with an own held row re-reads its history once (a decision just before it is not lost)', async () => {
+      const { svc, tr } = setup(['g1']);
+      const world: ChatEvent[] = [];
+      svc.subscribeRoom('world', (e) => world.push(e));
+      await flush();
+      await flush();
+      const p = tr.subs.find((s) => s.channel === 'user:p_#g1')!;
+      const before = world.filter((e) => e.type === 'snapshot').length;
+      p.listener.onSubscribed?.();
+      await flush();
+      expect(world.filter((e) => e.type === 'snapshot').length).toBe(before + 1);
+    });
+
     it('no personal subscription while server names are unknown', async () => {
       const f = fakeFetch(() => history([wireMsg('m1')]));
       const tr = fakeTransport();

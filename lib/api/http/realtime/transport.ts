@@ -366,8 +366,10 @@ export function createRealtimeTransport(options: RealtimeTransportOptions): Real
       }
     });
     sub.on('subscribed', (ctx) => {
+      if (!isCurrent()) return;
+      forEachListener(entry, (listener) => listener.onSubscribed?.());
       // Recovered publications arrive as ordinary ones (AC-41); a failed recovery is one resync per listener (AC-42).
-      if (!isCurrent() || !ctx.wasRecovering || ctx.recovered) return;
+      if (!ctx.wasRecovering || ctx.recovered) return;
       forEachListener(entry, (listener) => listener.onResync?.());
     });
     sub.on('unsubscribed', (ctx) => {
@@ -535,6 +537,14 @@ export function createRealtimeTransport(options: RealtimeTransportOptions): Real
       quiet = false;
     }
     centrifuge.setToken(token);
+    // A subscription token is bound to the connection's subject (`sub`), and the client library re-sends the cached one
+    // on resubscribe: with a new subject Centrifugo would refuse it with 3500 «invalid token» and drop the whole
+    // connection (personal channel included). Tokened channels get a fresh subscription, so their token is asked anew.
+    for (const [channel, entry] of channels) {
+      if (!entry.tokened || !entry.sub) continue;
+      centrifuge.removeSubscription(entry.sub);
+      attach(channel, entry, centrifuge);
+    }
     setState('connecting');
     centrifuge.connect();
   }

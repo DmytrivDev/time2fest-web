@@ -59,10 +59,10 @@ describe('one token reused on many connections is one person (security S12-01)',
 });
 
 describe('viewer token (S12-01)', () => {
-  const issue = async (country: string) => {
-    const calls: { info: Record<string, unknown>; iat: number; exp: number }[] = [];
-    const signer = { signSubscription: async (a: { channel: string; info: Record<string, unknown>; iat: number; exp: number }) => (calls.push(a), 'tok') };
-    const r = await issueViewerToken({ signer, channel: 'live:viewers', clock: { now: () => Date.parse(AT) } }, country);
+  const issue = async (country: string, subject?: string) => {
+    const calls: { info: Record<string, unknown>; iat: number; exp: number; sub?: string }[] = [];
+    const signer = { signSubscription: async (a: { channel: string; info: Record<string, unknown>; iat: number; exp: number; sub?: string }) => (calls.push(a), 'tok') };
+    const r = await issueViewerToken({ signer, channel: 'live:viewers', clock: { now: () => Date.parse(AT) } }, country, subject);
     expect(r.ok).toBe(true);
     return calls[0]!;
   };
@@ -74,6 +74,11 @@ describe('viewer token (S12-01)', () => {
     expect(a.info.n).not.toBe(b.info.n);
     expect(a.exp - a.iat).toBe(VIEWER_TOKEN_TTL_SECONDS);
     expect(VIEWER_TOKEN_TTL_SECONDS).toBeLessThanOrEqual(600);
+  });
+  it('SPEC-16 P16b: `sub` is the connection subject (Centrifugo refuses a mismatch with 3500); none or malformed → anonymous', async () => {
+    expect((await issue('PL', '8e8a6623-e9ba-4bef-a471-20c61deee215')).sub).toBe('8e8a6623-e9ba-4bef-a471-20c61deee215');
+    expect((await issue('PL')).sub).toBeUndefined();
+    expect((await issue('PL', 'bad:id#x')).sub).toBeUndefined();
   });
 });
 

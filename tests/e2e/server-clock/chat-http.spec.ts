@@ -62,17 +62,31 @@ test('AC-44: chat routes down + closed socket -> video plays, countdown runs, ch
 });
 
 test('AC-45: door site chat:false -> unavailable on home and on the country page without reload; open again -> ok', async ({ page, request }) => {
+  // `/api/_test/reset` keeps the site switches: a failure below must not leave the chat off for the next tests.
+  try {
+    await ac45ChatSwitch(page);
+  } finally {
+    await request.post(`${SERVER}/api/_test/site`, { data: { action: 'switch', key: 'chat', value: true, mode: 'manual' } });
+  }
+});
+
+async function ac45ChatSwitch(page: Page): Promise<void> {
   await openAt(page, '/');
-  await expect(page.getByRole('log').first()).toBeVisible();
+  // The first history read of a cold dev server can take longer than the default 5 s.
+  await expect(page.getByRole('log').first()).toBeVisible({ timeout: 30_000 });
   await post(page, '/api/_test/site', { action: 'switch', key: 'chat', value: false, mode: 'manual' });
   await expect(page.getByText(UNAVAILABLE).first()).toBeVisible({ timeout: 30_000 });
   await page.goto(COUNTRY);
   await waitForTimeApi(page);
+  // Phone: the chat of a new page starts collapsed, the state shows once it is expanded (as in `openAt`).
+  if (isPhone(page)) {
+    const expand = page.getByRole('button', { name: /^Розгорнути чат/ });
+    if (await expand.count()) await expand.first().click();
+  }
   await expect(page.getByText(UNAVAILABLE).first()).toBeVisible({ timeout: 30_000 });
   await post(page, '/api/_test/site', { action: 'switch', key: 'chat', value: true, mode: 'manual' });
   await expect(page.getByText(UNAVAILABLE)).toBeHidden({ timeout: 30_000 });
-  void request;
-});
+}
 
 test('AC-45: "room-forbidden" from the server (sixth room in 10 min) -> "not sent", the text stays in the composer', async ({ page }) => {
   await openAt(page, '/');
@@ -262,6 +276,8 @@ test('AC-16/AC-17: own held message is muted with the held label, controls disab
   await post(page, '/api/_test/chat/ai', { decide: { messageId: id, action: 'restore' } });
   await expect(mine).toHaveCount(1);
   await expect(mine).not.toHaveAttribute('data-held', 'true', { timeout: 20_000 });
+  await mine.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${SHOTS}/released-${tagOf(page)}.png` });
   await expect(row(op, HELD_TEXT)).toHaveCount(1, { timeout: 20_000 });
   await other.close();
 });
@@ -276,10 +292,10 @@ test('AC-16/AC-17: a hide verdict removes the held row from the author feed', as
   await expect(mine).toHaveCount(0, { timeout: 20_000 });
 });
 
-async function seedForeign(page: Page): Promise<void> {
+async function seedForeign(page: Page, badges: ('pass' | 'vip')[] = []): Promise<void> {
   await post(page, '/api/_test/chat/seed', {
     room: 'world',
-    messages: [{ text: 'Good evening everyone, happy new year!', nick: 'Emma', flagCode: 'GB', lang: 'en', createdAt: LIVE_AT - 60_000 }],
+    messages: [{ text: 'Good evening everyone, happy new year!', nick: 'Emma', flagCode: 'GB', lang: 'en', createdAt: LIVE_AT - 60_000, badges }],
   });
   await post(page, '/api/_test/chat/flush', {});
 }
@@ -345,11 +361,10 @@ test('AC-48: feed skeleton while the history is slow, then the messages (the fai
   await expect(page.getByRole('log').first()).toBeVisible();
 });
 
-// FIXME (P16): the card opened from a seeded author never reached `path-loading` within 15 s (no path request seen); needs a
-// real author (an http-sent message) and a look at why the card does not poll for a seeded one. Open item for the conductor.
-test.fixme('AC-49: the author card shows a skeleton while the path is slow, then settles', async ({ page }) => {
+// The path belongs to the pass: the card polls (and shows the skeleton) only for an author with the pass badge (AC-49).
+test('AC-49: the author card shows a skeleton while the path is slow, then settles', async ({ page }) => {
   await openAt(page, '/');
-  await seedForeign(page);
+  await seedForeign(page, ['pass']);
   await page.route('**/api/chat/authors/**/path**', async (route) => {
     await new Promise((r) => setTimeout(r, 3_000));
     await route.continue();

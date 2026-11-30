@@ -143,7 +143,9 @@ export function createSqlMessageStore(): ChatMessageStore {
     async visibleHistory(db, room, limit, viewerSubjectId) {
       const res = await db.query(
         `SELECT ${COLUMNS} FROM chat_messages
-         WHERE room = $1 AND (moderation = 'ok' OR ($3::text IS NOT NULL AND subject_id = $3::text))
+         WHERE room = $1 AND (moderation = 'ok' OR ($3::text IS NOT NULL AND subject_id = $3::text
+           -- SPEC-16 AC-18: a held message hidden before it was ever shown is gone for its author too (as deleted).
+           AND NOT (moderation = 'hidden' AND held_at IS NOT NULL AND published_at IS NULL)))
          ORDER BY created_at DESC, id DESC LIMIT $2`,
         [room, limit, viewerSubjectId],
       );

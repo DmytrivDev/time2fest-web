@@ -159,6 +159,9 @@ describe('async decisions (AC-8, AC-9, AC-10, EC-3)', () => {
     expect(roomEvents(r.value!.id)).toHaveLength(0);
     const own = personal(p.subject, r.value!.id);
     expect(own.map((e) => e.envelope.data)).toEqual([{ type: 'update', room: 'world', id: r.value!.id, patch: { moderation: 'hidden' } }]);
+    // AC-18 (P16b): a held message hidden before it was shown is gone from the author's history too (a reload or the
+    // site's resync after the personal subscription must not bring it back).
+    expect((await history('world', p)).some((m) => m.id === r.value!.id)).toBe(false);
   });
 
   it('AC-9: review → stays held with a queue item kind held', { timeout: 30_000 }, async () => {

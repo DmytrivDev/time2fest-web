@@ -133,7 +133,7 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
 
     function poll(): void {
       if (stopped) return;
-      timerSet = false;
+      // `schedule` знімає ще не спрацьований таймер (виклик не з таймера: `onResync`, перехід у `connected`).
       schedule();
       void read().then((r) => {
         if (!stopped && r.ok) apply(r.value);
@@ -164,9 +164,13 @@ export function createHttpSite(options: HttpSiteOptions = {}): SiteService {
             }),
           );
           // Перехід у `connected` і з нього міняє крок перечитування; поки не `connected` — 15 с від цієї миті.
+          // Щойно `connected` — одне перечитування: перша підписка не знає позиції в історії каналу, тож знімок,
+          // опублікований між читанням стану й підпискою, інакше чекав би до 30 с (SPEC-16 P16b, AC-45 e2e).
           offs.push(
             t.onStateChange((s: ConnectionState) => {
-              if (!stopped && s !== 'connected') schedule();
+              if (stopped) return;
+              if (s === 'connected') poll();
+              else schedule();
             }),
           );
           schedule();

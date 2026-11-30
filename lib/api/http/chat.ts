@@ -73,6 +73,8 @@ interface Room {
   stop?: () => void;
   inflight?: Promise<ApiResult<readonly ChatMessage[]>>;
   retry?: ReturnType<typeof setTimeout>;
+  /** Перечитати історію кімнати (поки кімната активна). */
+  resync?: () => Promise<void>;
 }
 
 type PathRaw = { steps: { eventId: string; planned: boolean }[]; hidden: boolean };
@@ -240,6 +242,7 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       if (stopped || !res.ok) return;
       emit(r, { type: 'snapshot', messages: res.value });
     };
+    r.resync = resync;
 
     const attach = (transport: RealtimeTransport, channel: string) => {
       if (stopped || subscribedTo === channel) return;
@@ -335,6 +338,16 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     emit(r, ev);
   }
 
+  /**
+   * Підписка на особистий канал активна: рішення щодо утриманого, ухвалене до неї (перша підписка не має позиції
+   * в історії каналу), інакше загубилося б — кімнати зі своїм утриманим перечитують історію (SPEC-16 P16b).
+   */
+  function resyncHeld(): void {
+    for (const r of rooms.values()) {
+      if (r.count > 0 && r.list?.some((m) => m.moderation === 'held')) void r.resync?.();
+    }
+  }
+
   async function syncPersonal(): Promise<void> {
     if (!personal.active || personal.prefix === undefined) return;
     const transport = await getTransport();
@@ -355,7 +368,7 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     if (channel === personal.channel) return;
     personal.off?.();
     personal.channel = channel;
-    personal.off = transport.subscribe(channel, { onEvent: onPersonal });
+    personal.off = transport.subscribe(channel, { onEvent: onPersonal, onSubscribed: resyncHeld });
   }
 
   const queueSync = (): void => {

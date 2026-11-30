@@ -6,7 +6,7 @@
  * Never logs the token or the country.
  */
 import { issueViewerToken } from '../live/viewers';
-import { liveOf } from './deps';
+import { liveOf, subjectsOf } from './deps';
 import { failure } from './pipeline';
 import type { RouteRow } from './types';
 
@@ -18,6 +18,8 @@ export const liveViewerTokenRoute: RouteRow = {
   async handler(ctx) {
     const viewers = liveOf(ctx.deps).viewers;
     if (viewers === undefined) return failure('unavailable', { reason: 'realtime-not-configured' });
-    return issueViewerToken(viewers.token, ctx.client.country);
+    // `sub` must equal the connection's user: the same subject `GET /api/realtime/token` signs (SPEC-16 P16b).
+    const subject = await subjectsOf(ctx.deps).resolve(ctx.req);
+    return issueViewerToken(viewers.token, ctx.client.country, subject?.id);
   },
 };
