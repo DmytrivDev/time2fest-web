@@ -63,6 +63,14 @@ Supersedes: none
 - **[А26] `dispute.created` після повернення:** якщо замовлення вже `refunded` (Creem повертає кошти при чарджбеку), стан лишається `refunded`; причину `dispute` ставимо лише коли причини ще немає; тривога `payments/dispute` піднімається в будь-якому разі. → AC-32
 - **[А27] Ескалація тривог — окремими кодами:** один код у реєстрі SPEC-13b має один рівень, тож: `payments/webhook-signature` (`log`) і `payments/webhook-signature-burst` (`page`, ≥10 за 10 хв); `payments/autoresume` (`info`) і `payments/autopause-long` (`page`); `payments/refund-overdue` (`page`, після 24 год); `payments/inbox-stuck` (`page`). → AC-15, AC-23, AC-24, AC-36, AC-40
 
+- **[А28] Рішення за підсумками рецензії й реалізації (30.11):**
+  - **Автовідновлення = `page`** (AC-36): `payments/autoresume` піднімається лише коли перемикач справді змінився, один раз за цикл автопаузи.
+  - **Ліміти старту за IP (S17-01):** рядки `checkout-start-ip` (10/хв) і `checkout-start-ip-day` (50/добу), fail-closed, лічаться на кожен старт і кожен повтор clientId. Відповідь Creem `429` не є збоєм провайдера й не вмикає автопаузу; 10 × `429` за 60 с → `payments/creem-rate-limited` (`log`, раз на 10 хв).
+  - **`pass-owned` лише власнику (S17-02):** лише власний пристрій/акаунт чи власна пошта акаунта, що увійшов; пошта з форми не перевіряється (AC-9, EC-8).
+  - **Версія згоди:** прийнято найновішу з `LEGAL_TEXT_VERSIONS`; попередню (`2026-11-26`) — лише до дати новішої редакції + 24 год, тобто з 2026-12-04 `2026-11-26` відхиляється (S17-07). Усе, що шле стару версію на справжній сервер (тести, k6), мусить слати найновішу.
+  - **A17-01 відкладено:** повна інверсія залежності rights↔payments (порт rights із підставним пошуком повернення, `passes.isActiveByGrantRef`) — велика міжмодульна зміна, не помилка коректності; зроблено лише єдиний `domain/payments/grantRef.ts`. Окреме завдання після хвилі.
+  - **`CREEM_MODE` без типового значення**, обов'язковий у production (S17-08); подія іншого режиму → `200 ignored` + `payments/mode-mismatch` (`page`).
+
 ## Problem and user
 
 Сайт продає пас лише в імітації (`lib/api/sim/checkout.ts`): на сервері немає замовлень, вебхука, повернень, а контракт оплати живе лише у `web` і досі несе тости й PayPro (`research-code.md` §2-3). PayPro відмовив, тепер MoR — Creem зі своїм підписом вебхука, без подій про відмови й без фіксованих IP (нотатка Creem). Галочок 18+ і «негайна видача», яких вимагають рішення власника й умови 5.4a, немає (`PassBuy.tsx:134-160`). Для перевірки Creem власник показує передстартовий `time2fest.com`, але той Worker лише віддає статику й не має `/api` (`research-code.md` §7). Без цієї хвилі людина не може купити пас, а власник — подати магазин на перевірку.
@@ -125,8 +133,8 @@ Verify: integration — fake receives exactly these fields; order row holds the 
 **AC-8 [server]** IF `returnPath` не є шляхом на власному домені сайту (абсолютна адреса, `//`, схема, керівні символи), THEN the server shall замінити його на `/` у `success_url`.
 Verify: unit — table of 10 hostile and 3 valid paths.
 
-**AC-9 [server]** IF пошта з форми чи акаунт суб'єкта вже має активний пас (`passes.passOwnedByEmail`, `view`), THEN the server shall відповісти `conflict/pass-owned` без замовлення й без виклику Creem.
-Verify: integration — guest pass on the email → 409; account with a pass → 409; fake log empty.
+**AC-9 [server]** IF акаунт суб'єкта чи цей пристрій уже має активний пас, або пас є на власній пошті акаунта, що увійшов (`view`, `passOwnedByEmail` лише для своєї пошти), THEN the server shall відповісти `conflict/pass-owned` без замовлення й без виклику Creem; пошту, введену у формі, на наявність паса не перевіряємо (не оракул, S17-02) — оплачений дублікат повертається автоматично (AC-21).
+Verify: integration — device/account with a pass → 409; signed-in account whose own email has a pass → 409; a typed email that has a pass → start proceeds (no oracle), fake log has the session; fake log empty on 409.
 
 **AC-10 [server]** IF `switches.payments` чи `switches.pass` вимкнено або товар паса не вибрано в каталозі, THEN the server shall відповісти `unavailable/payments-off` без замовлення.
 Verify: integration — each of the three conditions → 503 `payments-off`.
@@ -214,7 +222,7 @@ Verify: integration — fake `400` on a start with bad client data ×10 → zero
 **AC-35 [server]** WHEN за 60 с набралося 3 збої, the server shall поставити паузу `toggle({key:'payments', value:false, reason}, 'auto')` і підняти тривогу `payments/autopause` (`page`).
 Verify: integration — 3 failures in 60 s → switch off with `pause:'auto'`, journal row with the CAP-PAY actor, one alarm; snapshot reflects `payments:false`.
 
-**AC-36 [server]** WHILE пауза `auto`, the server shall зняти її після 5 хв поспіль справних перевірок з тривогою `payments/autoresume` (`info`, повідомлення в Telegram), а якщо за 30 хв не знято — піднімати `payments/autopause-long` (`page`) кожні 30 хв [А27].
+**AC-36 [server]** WHILE пауза `auto`, the server shall зняти її після 5 хв поспіль справних перевірок з тривогою `payments/autoresume` (`page`, повідомлення в Telegram; рішення диригента 30.11: один код має один рівень, `info` у Telegram не доходить; раз на цикл автопаузи — лише коли перемикач справді змінився), а якщо за 30 хв не знято — піднімати `payments/autopause-long` (`page`) кожні 30 хв [А27].
 Verify: integration — test clock: healthy 5 min → `payments:true`, one `autoresume` info message; unhealthy 30 min → one `autopause-long` `page`, repeated every further 30 min.
 
 **AC-37 [server]** WHILE пауза `manual`, the server shall не знімати її автоматикою.
@@ -257,6 +265,7 @@ Verify: integration — export lists the subject's orders only; after erase no c
 Verify: integration — migration applies on a clean and on a SPEC-16 database; `down` drops both tables cleanly.
 
 **AC-48 [server]** WHEN сервер ініціює автоповернення (AC-20…AC-22), the server shall надіслати один лист `passRefundAuto` класу `other` на пошту замовлення з причиною й адресою `support@time2fest.com`, з id листа з id замовлення, тож повтори не дублюють лист; оцінку обсягу (FR-MAIL-06) записати в план.
+Примітка (прийнято оркестратором-власником 30.11): після стирання даних суб'єкта (AC-46) пошту замовлення стерто, тож власного листа про автоповернення немає; повернення робиться, квитанцію надсилає Creem.
 Verify: integration — two retries of the same auto-refund → one mail in the fake SMTP; template snapshot contains no amount of other orders.
 
 **AC-63 [server]** WHEN замовлення стає `paid` і пас видано, the server shall надіслати один раз лист `passPurchaseConsent` на пошту оплати замовлення мовою сайту із замовлення (`locale`: uk/en/es/fr, запасна `en`), із: товаром, ціною, id замовлення, датою, точними текстами обох галочок, які покупець прийняв, і версією редакції (`textVersion`), що збережені в замовленні, посиланнями на Умови й Повернення та `support@time2fest.com`; id листа детермінований з id замовлення (повтори вебхука не дублюють лист); збій пошти не блокує видачу паса (лист повторює задача, тривога при здачі).
@@ -316,7 +325,7 @@ Verify: manual — screenshots of the prelaunch pass page before payment, the Cr
 - **EC-5** Ручне повторне надсилання події з кабінету Creem з новим id — дубль за діловим ключем. → AC-16
 - **EC-6** Повтор Creem після нашого 503 — та сама подія, обробка один раз. → AC-16, AC-24
 - **EC-7** Гість купив пас, потім увійшов в акаунт без паса — `attachOnSignIn`; повернення відкликає приєднаний пас за `grantRef`. → AC-31
-- **EC-8** Гість купив пас на пошту, а акаунт на тій самій пошті вже має пас — `pass-owned` на старті; якщо обидва оплачено — автоповернення другого. → AC-9, AC-21
+- **EC-8** Гість купив пас на пошту, а акаунт на тій самій пошті вже має пас — старт проходить (пошту з форми на наявність паса не перевіряємо, S17-02), друга оплата — автоповернення. `pass-owned` на старті лише для власного пристрою/акаунта. → AC-9, AC-21
 - **EC-9** Старт за хвилину до межі продажу, вебхук після неї — пас видано з `issuedAt` = мить оплати, сезон поточний. → AC-11, AC-17
 - **EC-10** Ціну змінено, поки людина на сторінці Creem — замовлення зберігає ціну старту; вебхук із сумою замовлення видає пас. → AC-5, AC-20
 - **EC-11** Creem недоступний на старті — `unavailable`, грошей не взято, збій рахується; повтор із тим самим `clientId` після відновлення. → AC-13, AC-35
