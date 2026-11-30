@@ -277,7 +277,7 @@ export function PassPerksShowcase() {
             return (
               <Fragment key={perk.key}>
                 {first ? (
-                  <li role="presentation" className={s.perkGroup} data-group={perk.group}>
+                  <li className={s.perkGroup} data-group={perk.group}>
                     <span className={s.perkGroupLabel}>
                       {t(perk.group === 'now' ? 'groupNow' : 'groupLater')}
                     </span>

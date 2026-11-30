@@ -12,7 +12,8 @@ import { resolveWorktree } from './lib/worktree.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(here, '..', '..');
-const outDir = path.join(rootDir, 'out-int');
+// `T2F_SERVE_DIR` serves another static export (e.g. `out-prelaunch` for the SPEC-17 prelaunch e2e) on the same port.
+const outDir = path.join(rootDir, process.env.T2F_SERVE_DIR ?? 'out-int');
 const UPSTREAM_TIMEOUT_MS = 10_000;
 
 /** @type {Record<string, string>} */

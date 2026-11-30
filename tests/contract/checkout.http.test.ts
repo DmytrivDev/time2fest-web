@@ -43,6 +43,13 @@ beforeAll(async () => {
   if (!reset.ok) throw new Error(`reset door ${reset.status}`);
   const cfg = await door('/api/_test/payments-config', { fakeBase: FAKE });
   if (!cfg.ok) throw new Error(`payments-config door ${cfg.status}`);
+  // The reset empties the fake product list: list the fake pass product ($7) and select it (priceVersion 1).
+  const list = [{ productId: 'prod_fake_pass', key: 'pass', price: { amount: 700, currency: 'USD' } }];
+  const products = await door('/api/_test/site', { action: 'products', list });
+  const select = await door('/api/_test/site', { action: 'select', key: 'pass', productId: 'prod_fake_pass' });
+  if (!products.ok || !select.ok) throw new Error(`site door ${products.status}/${select.status}`);
+  const state = (await (await fetch(`${BASE}/api/site/state`)).json()) as { products: { key: string; priceVersion: number }[] };
+  passPriceVersion = state.products.find((p) => p.key === 'pass')?.priceVersion ?? 1;
 }, 60_000);
 
 /** One buyer = one cookie jar (the server makes the guest subject on the first call). */
@@ -59,11 +66,12 @@ function makeService(): CheckoutService {
   return createHttpCheckout({ fetch: raw as unknown as ProfileFetch, transport: null });
 }
 
+let passPriceVersion = 1;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const ctx: CheckoutSuiteCtx = {
-  // The site snapshot starts at version 1 (`buildSnapshot`); the reset door restores it.
-  priceVersion: () => 1,
+  // Read from the site state after the pass product was selected in `beforeAll`.
+  priceVersion: () => passPriceVersion,
   /** The fake pays the checkout of the order and sends the signed webhook; the status becomes `paid` within seconds. */
   async pay(svc: CheckoutService, order: Order) {
     const res = await fetch(`${FAKE}/_control/creem/pay`, {

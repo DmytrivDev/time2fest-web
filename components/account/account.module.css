@@ -753,6 +753,12 @@
   .plaque {
     flex-wrap: wrap;
   }
+  /* Стан №9 (pdz-09-refunded.p390): назва в один рядок, чип «вимкнено» під нею. */
+  .plaque[data-pass='refunded'] .plaqueTitle {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
   .plaqueActs {
     width: 100%;
     justify-content: flex-end;
