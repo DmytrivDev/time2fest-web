@@ -31,6 +31,27 @@ export interface ChatSuiteCtx {
   serverRules: boolean;
   /** Events reach `subscribeRoom` listeners (http needs a realtime transport the contract run does not have). */
   pushes: boolean;
+  /**
+   * SPEC-16 held flow (AC-50). Absent: the held cases skip (http: until the doors `chat-seed` / moderation `verdict` are wired
+   * into the http test; sim: `holdNextSends` + `applyHeldVerdict`).
+   */
+  held?: {
+    /** The next send of `svc` into `room` is held. */
+    holdNext(svc: ChatService, room: RoomId): Promise<void>;
+    /** A moderation verdict over a held message: release (to ok, new `createdAt`) or hide. */
+    verdict(room: RoomId, id: string, verdict: 'release' | 'hide'): Promise<void>;
+  };
+  /** Reports work (http: needs the P7 route `/api/chat/reports`). Absent or false: the report cases skip. */
+  canReport?: boolean;
+  /**
+   * Translation (http: needs the P8 route). Absent: the translate cases skip. `exhaustCeiling(true)` simulates the used-up AI
+   * ceiling (owner 29.11: no per-pass limit, only the ceiling gives `translate-limit`); absent: that case skips.
+   */
+  translate?: {
+    /** `svc`'s subject gets a pass. */
+    givePass(svc: ChatService): Promise<void>;
+    exhaustCeiling?(on: boolean): Promise<void>;
+  };
 }
 
 async function unwrap<T>(p: Promise<{ ok: true; value: T } | { ok: false; error: ApiError }>): Promise<T> {
@@ -326,6 +347,108 @@ export function describeDomain(name: string, makeService: () => ChatService, ctx
       expect(await errorOf(w.svc.remove(room, 'no-such-message-id'))).toMatchObject({ code: 'not_found' });
       const m = (await unwrap(w.svc.history(room))).find((x) => x.id === id);
       expect(m?.text).toBe('not yours');
+    });
+
+    it('held: a held send answers held and the author sees it; release moves it (once) to ok with a later createdAt', async (t) => {
+      if (!ctx.held) return t.skip();
+      const w = await writer();
+      const room = ctx.rooms()[2]!;
+      await ctx.held.holdNext(w.svc, room);
+      const sent = await w.send(room, 'held then released');
+      expect(sent.moderation).toBe('held');
+      let mine = (await unwrap(w.svc.history(room))).filter((m) => m.id === sent.id);
+      expect(mine).toHaveLength(1);
+      expect(mine[0]).toMatchObject({ moderation: 'held', text: 'held then released' });
+      await ctx.advance(3_000);
+      await ctx.held.verdict(room, sent.id, 'release');
+      mine = (await unwrap(w.svc.history(room))).filter((m) => m.id === sent.id);
+      expect(mine).toHaveLength(1);
+      expect(mine[0]!.moderation).toBe('ok');
+      expect(mine[0]!.createdAt).toBeGreaterThanOrEqual(sent.createdAt);
+    });
+
+    it('held: a hide verdict takes the message out of the author history', async (t) => {
+      if (!ctx.held) return t.skip();
+      const w = await writer();
+      const room = ctx.rooms()[2]!;
+      await ctx.held.holdNext(w.svc, room);
+      const sent = await w.send(room, 'held then hidden');
+      expect(sent.moderation).toBe('held');
+      await ctx.held.verdict(room, sent.id, 'hide');
+      expect((await unwrap(w.svc.history(room))).some((m) => m.id === sent.id)).toBe(false);
+    });
+
+    it('held: the author can delete a held message', async (t) => {
+      if (!ctx.held) return t.skip();
+      const w = await writer();
+      const room = ctx.rooms()[2]!;
+      await ctx.held.holdNext(w.svc, room);
+      const sent = await w.send(room, 'held then deleted');
+      await unwrap(w.svc.remove(room, sent.id));
+      const m = (await unwrap(w.svc.history(room))).find((x) => x.id === sent.id);
+      expect(m === undefined || m.deleted === true).toBe(true);
+    });
+
+    it('report: ok, a repeat on the same message is ok, an unknown message is not_found (server)', async (t) => {
+      if (!ctx.canReport) return t.skip();
+      const w = await writer();
+      const room = ctx.rooms()[0]!;
+      const [id] = await ctx.seed(room, ['report me']);
+      await unwrap(w.svc.report(room, id!));
+      await unwrap(w.svc.report(room, id!));
+      if (ctx.serverRules) expect(await errorOf(w.svc.report(room, 'no-such-message-id'))).toMatchObject({ code: 'not_found' });
+    });
+
+    it('report: the 11th different message within 10 minutes answers rate_limited; later it is free again', async (t) => {
+      if (!ctx.canReport) return t.skip();
+      const w = await writer();
+      const room = ctx.rooms()[1]!;
+      const ids = await ctx.seed(room, Array.from({ length: 11 }, (_, i) => `report bulk ${i}`));
+      for (const id of ids.slice(0, 10)) await unwrap(w.svc.report(room, id));
+      const err = await errorOf(w.svc.report(room, ids[10]!));
+      expect(err.code).toBe('rate_limited');
+      expect(err.retryAfterMs).toBeGreaterThan(0);
+      // A repeat of an already reported message does not count against the limit.
+      await unwrap(w.svc.report(room, ids[0]!));
+      await ctx.advance(600_000 + 1_000);
+      await unwrap(w.svc.report(room, ids[10]!));
+    });
+
+    it('translate: without a pass the answer is forbidden', async (t) => {
+      if (!ctx.translate) return t.skip();
+      const w = await writer();
+      const room = ctx.rooms()[0]!;
+      const [id] = await ctx.seed(room, ['Hello everyone']);
+      expect(await errorOf(w.svc.translate(id!, 'uk'))).toMatchObject({ code: 'forbidden' });
+    });
+
+    it('translate: with a pass the text comes by messageId; a repeat is ok; an unknown id is not_found (server)', async (t) => {
+      if (!ctx.translate) return t.skip();
+      const w = await writer();
+      await ctx.translate.givePass(w.svc);
+      const room = ctx.rooms()[0]!;
+      const [id] = await ctx.seed(room, ['Hello everyone']);
+      const first = await unwrap(w.svc.translate(id!, 'uk'));
+      expect(first.length).toBeGreaterThan(0);
+      expect(await unwrap(w.svc.translate(id!, 'uk'))).toBe(first);
+      if (ctx.serverRules) expect(await errorOf(w.svc.translate('no-such-message-id', 'uk'))).toMatchObject({ code: 'not_found' });
+    });
+
+    it('translate: only an exhausted AI ceiling gives rate_limited/translate-limit (no per-pass limit)', async (t) => {
+      if (!ctx.translate?.exhaustCeiling) return t.skip();
+      const w = await writer();
+      await ctx.translate.givePass(w.svc);
+      const room = ctx.rooms()[0]!;
+      const ids = await ctx.seed(room, Array.from({ length: 12 }, (_, i) => `Good evening ${i}`));
+      // Many translations with a pass and a free ceiling: none is limited per pass.
+      for (const id of ids) await unwrap(w.svc.translate(id, 'uk'));
+      await ctx.translate.exhaustCeiling(true);
+      try {
+        const [fresh] = await ctx.seed(room, ['Brand new text']);
+        expect(await errorOf(w.svc.translate(fresh!, 'uk'))).toMatchObject({ code: 'rate_limited', reason: 'translate-limit' });
+      } finally {
+        await ctx.translate.exhaustCeiling(false);
+      }
     });
   });
 }
