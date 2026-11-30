@@ -5,7 +5,7 @@
  * - `500`, timeout, `429`, `403` → each counted once;
  * - 3 failures in 60 s → `payments:false`, `pause:'auto'`, one journal row by CAP-PAY, one `payments/autopause`,
  *   snapshot `payments:false`; more failures → no second row or alarm;
- * - healthy checks for 5 min → resumed + `payments/autoresume` (info log); unhealthy 30 min → `payments/autopause-long`
+ * - healthy checks for 5 min → resumed + `payments/autoresume` (`page`: reaches Telegram); unhealthy 30 min → `payments/autopause-long`
  *   and again every 30 min;
  * - a manual pause (also one put over an auto pause) + 10 min of healthy checks → still off; failures never touch it.
  * The `health` job is driven by `tick(now, ['health'])` on the server clock.
@@ -105,6 +105,9 @@ beforeAll(async () => {
 }, 300_000);
 beforeEach(async () => {
   await resetFake(p.fake);
+  // The client's `onOutcome` is fire-and-forget: let the previous test's last failure reports land before the reset,
+  // or one of them can trip the freshly reset switch and leak a `payments/autopause` into this test.
+  await sleep(300);
   version = await selectPass(p.h);
   await autopause().reset();
   alarms = [];
@@ -200,8 +203,12 @@ describe('autopause (AC-35, AC-36)', () => {
     expect(record.switches.payments).toBe(true);
     expect(record.paymentsPause).toBeNull();
     expect(infos.filter((f) => f.event === 'payments/autoresume')).toHaveLength(1);
-    expect(alarmsOf('payments/autoresume')).toEqual([{ level: 'log', source: 'payments', code: 'payments/autoresume' }]);
+    expect(alarmsOf('payments/autoresume')).toEqual([{ level: 'page', source: 'payments', code: 'payments/autoresume' }]);
     expect(alarmsOf('payments/autopause-long')).toHaveLength(0);
+    // One Telegram notice per autopause cycle: more healthy checks after the resume raise nothing more.
+    await tick(t0 + 13 * MIN);
+    await tick(t0 + 20 * MIN);
+    expect(alarmsOf('payments/autoresume')).toHaveLength(1);
   });
 
   it('unhealthy for 30 min → autopause-long, repeated every 30 min', async () => {

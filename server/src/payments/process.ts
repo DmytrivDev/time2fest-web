@@ -17,6 +17,8 @@
  *   change on attach) and, for a dispute, `payments/dispute` is raised. A refund of an order never paid (`pending`,
  *   `cancelled`, …) is `refunded` with nothing to revoke ([А6]).
  * - A throw leaves the row `received` (the retry job runs it again); the row is `processed` only after the effects.
+ * - An order erased with its subject (W31): the event's customer email / id are not copied onto the row and are wiped
+ *   from the stored projection after settling (AC-46).
  * Emails are never logged.
  */
 import type { OrderEffect } from '../domain/payments/order';
@@ -27,6 +29,7 @@ import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { ConsentMail } from './consentMail';
 import { inboxStore, type EventProjection, type InboxRow, type InboxStore } from './inbox';
 import type { Refunds } from './refunds';
+import { wipeEventSubjectData } from './subjectData';
 import type { PaymentsService } from './service';
 import { ordersStore, type OrderRow, type OrdersStore } from './store';
 
@@ -103,10 +106,11 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     }
     const out = await deps.payments.transition(order.id, { type: 'checkout.completed', mismatch: !match.ok, passOwned, accountDeleted }, (row) => ({
       paidAt: p.createdAt,
-      ...(p.customerEmail !== undefined ? { providerEmail: p.customerEmail.toLowerCase() } : {}),
+      // An erased subject's order (AC-46) never stores the payer's email or Creem customer id again.
+      ...(p.customerEmail !== undefined && order.erasedAt === null ? { providerEmail: p.customerEmail.toLowerCase() } : {}),
       ...(p.transactionId !== undefined ? { creemTransactionId: p.transactionId } : {}),
       ...(p.providerOrderId !== undefined ? { creemOrderId: p.providerOrderId } : {}),
-      ...(p.customerId !== undefined ? { creemCustomerId: p.customerId } : {}),
+      ...(p.customerId !== undefined && order.erasedAt === null ? { creemCustomerId: p.customerId } : {}),
       ...(p.checkoutId !== undefined && row.creemCheckoutId === null ? { creemCheckoutId: p.checkoutId } : {}),
       ...((p.amountPaid ?? p.amount) !== undefined ? { paidAmountCents: p.amountPaid ?? p.amount } : {}),
       ...(p.currency !== undefined ? { paidCurrency: p.currency } : {}),
@@ -177,6 +181,7 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     if (p.eventType === 'checkout.completed') await completed(db, order, p);
     else await refundedOrDisputed(order, p);
     await inbox.settle(db, row.id, 'processed', deps.now(), order.id);
+    if (order.erasedAt !== null) await wipeEventSubjectData(db, [order.id]);
     metric('payments.webhooks', 'processed');
     return 'processed';
   }

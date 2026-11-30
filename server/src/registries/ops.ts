@@ -548,7 +548,8 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       {
         source: 'payments',
         code: 'payments/autoresume',
-        level: 'info',
+        // AC-36 wants a Telegram notice; only `page` reaches Telegram (conductor's decision, SPEC-17 P9). Once per autopause cycle.
+        level: 'page',
         meaning: 'Продаж паса відновлено автоматично: Creem знову здоровий.',
         action: 'Дій не потрібно.',
         detailKeys: [],

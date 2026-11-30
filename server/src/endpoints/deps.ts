@@ -666,7 +666,18 @@ export function chatSystemOf(served: Deps): ChatSystem {
   return system;
 }
 
-const creemCache = processSingleton('deps.creem', () => new WeakMap<Deps, { client: CreemPort | undefined }>());
+const creemCache = processSingleton('deps.creem', () => new WeakMap<Deps, { client: CreemPort | undefined; base: string | null }>());
+/** The Creem base set by the `payments-config` test door (SPEC-17 W32); honoured in the `test` class only. */
+const creemTestBase = processSingleton('deps.creemTestBase', () => ({ base: null as string | null }));
+
+/** Points every Creem client of this process at `base` (a loopback fake; `null` = back to the env). `test` class doors only. */
+export function setCreemTestBase(base: string | null): void {
+  creemTestBase.base = base;
+}
+
+export function creemTestBaseOf(): string | null {
+  return creemTestBase.base;
+}
 const paymentsCache = processSingleton('deps.payments', () => new WeakMap<Deps, PaymentsService>());
 const runnerCache = processSingleton('deps.paymentsRunner', () => new WeakMap<Deps, PaymentsRunner>());
 const processorCache = processSingleton('deps.paymentsProcessor', () => new WeakMap<Deps, Processor>());
@@ -675,9 +686,11 @@ const autopauseCache = processSingleton('deps.paymentsAutopause', () => new Weak
 /** The Creem client of `deps` (SPEC-17 [А1]): the mode's key and `CREEM_API_BASE` (test class only) from the env; built once. */
 export function creemOf(deps: Deps): CreemPort | undefined {
   let hit = creemCache.get(deps);
-  if (hit === undefined) {
+  const base = deps.env.class === 'test' ? creemTestBase.base : null;
+  if (hit === undefined || hit.base !== base) {
     const mode = deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
-    hit = { client: creemFromEnv(deps.env.vars, mode, autopauseOf(deps).onOutcome) };
+    const vars = base === null ? deps.env.vars : { ...deps.env.vars, CREEM_API_BASE: base };
+    hit = { client: creemFromEnv(vars, mode, autopauseOf(deps).onOutcome), base };
     creemCache.set(deps, hit);
   }
   return hit.client;

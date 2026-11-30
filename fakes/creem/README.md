@@ -27,7 +27,7 @@ Control (`POST`, JSON; fake only):
 - `/_control/creem` knobs: `down`, `slowMs`, `status429`, `refundMode` (`succeeded|pending|failed|down`), `timeScale`, `webhookUrl`,
   `reorder` (hold events, release in reverse when cleared), `duplicate` (send each first delivery twice), `requestIdFirst`,
   `product` (`{currency, status, price}` patch of the seeded product, e.g. EUR or archived).
-- `/_control/creem/pay {checkoutId, card?, email?}`, `/dispute {transactionId}`, `/resend {eventId}` (new id), `/redeliver {eventId}`
+- `/_control/creem/pay {checkoutId | orderId, card?, email?}` (`orderId` = the checkout's `request_id` / `metadata.orderId`), `/dispute {transactionId}`, `/resend {eventId}` (new id), `/redeliver {eventId}`
   (same id and bytes), `/refund-dashboard {transactionId}`, `/refund-settle {refundId?}` (pending refund succeeds, emits `refund.created`),
   `/expire {checkoutId}`.
 - `GET /_control/requests`: last 100 requests and webhook attempts (e-mail values redacted); `POST /_control/reset`.

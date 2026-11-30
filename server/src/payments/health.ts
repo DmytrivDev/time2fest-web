@@ -8,7 +8,7 @@
  * - `trip` — only while `payments` is on and no pause is set: `toggle(payments=false, 'auto')` (CAP-SITE, actor
  *   CAP-PAY, one journal row) and `payments/autopause` (`page`) once (only the toggle that changed raises it).
  * - job `health` (60 s): `GET /v1/products/<pass product>`; while the pause is `auto`, 5 min of consecutive healthy
- *   checks → `toggle(payments=true, 'auto')` + `payments/autoresume` (`info`); not resumed → `payments/autopause-long`
+ *   checks → `toggle(payments=true, 'auto')` + `payments/autoresume` (`page`, one per cycle); not resumed → `payments/autopause-long`
  *   (`page`) at 30 min and every 30 min after. A `manual` pause is never touched (AC-37): the job only clears its
  *   own marks; CAP-SITE also refuses an automatic resume over a manual pause.
  * "Now" is the server clock (NFR-6). The marks live in the fast store as server-clock instants.
@@ -122,10 +122,10 @@ export function createAutopause(deps: AutopauseDeps): Autopause {
         if (r.ok) {
           await clearMarks();
           if (r.changed) {
-            // AC-36 wants a notice for the `info` code. The alarm port knows only page|log and no info → Telegram path
-            // exists, so it is raised as `log` (a `log-alarms` row on the ops panel; only `page` reaches Telegram).
+            // AC-36: the notice must reach Telegram, and only `page` does — so the code is a `page` (one per autopause
+            // cycle: raised only when this toggle changed the switch).
             deps.log.info({ event: AUTORESUME });
-            deps.alarm.raise({ level: 'log', source: 'payments', code: AUTORESUME });
+            deps.alarm.raise({ level: 'page', source: 'payments', code: AUTORESUME });
             metric('payments.autopause', 'resumed');
           }
           return;

@@ -66,7 +66,7 @@ const ctx: CheckoutSuiteCtx = {
   priceVersion: () => 1,
   /** The fake pays the checkout of the order and sends the signed webhook; the status becomes `paid` within seconds. */
   async pay(svc: CheckoutService, order: Order) {
-    const res = await fetch(`${FAKE}/control/pay`, {
+    const res = await fetch(`${FAKE}/_control/creem/pay`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ orderId: order.id }),

@@ -121,13 +121,10 @@ describe('test doors', () => {
     expect(await clockState(dispatch)).toEqual(before);
   });
 
-  it('AC-32: the stub doors → 501 with the exact body (moderation is real since SPEC-09, video-status is the live door since SPEC-12, last-code is the auth door since SPEC-10)', async () => {
+  it('SPEC-17 AC-14, AC-45: no stub door is left — the old paypro-webhook path is an unknown test path (404)', async () => {
     const dispatch = await buildDispatcher(depsFor('test'));
-    for (const door of ['paypro-webhook']) {
-      const res = await dispatch(new Request(`${BASE}/api/_test/${door}`, { method: 'POST', body: '{}', headers: JSON_TYPE }));
-      expect(res.status, door).toBe(501);
-      expect(await res.text()).toBe('{"ok":false,"error":{"code":"unavailable"}}');
-    }
+    const res = await dispatch(new Request(`${BASE}/api/_test/paypro-webhook`, { method: 'POST', body: '{}', headers: JSON_TYPE }));
+    expect(res.status).toBe(404);
   });
 
   it('SPEC-09 AC-50: the moderation door answers in test (status, reset, rules verdict); a bad op is invalid-input', async () => {

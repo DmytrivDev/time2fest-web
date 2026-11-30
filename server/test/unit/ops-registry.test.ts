@@ -76,7 +76,7 @@ const SPEC_TABLE: [domain: string, source: string, code: string, level: OpsAlarm
   ['payments', 'payments', 'payments/refund-overdue', 'page'],
   ['payments', 'payments', 'payments/dispute', 'page'],
   ['payments', 'payments', 'payments/autopause', 'page'],
-  ['payments', 'payments', 'payments/autoresume', 'info'],
+  ['payments', 'payments', 'payments/autoresume', 'page'],
   ['payments', 'payments', 'payments/autopause-long', 'page'],
   ['payments', 'payments', 'payments/card-testing', 'page'],
   ['payments', 'payments', 'payments/reconcile', 'page'],

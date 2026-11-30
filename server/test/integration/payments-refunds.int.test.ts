@@ -4,7 +4,8 @@
  * - mismatch → no pass, one `POST /v1/refunds` with the event's transaction id, one mail, one `payments/mismatch`;
  *   the fake's `refund.created` then makes the order `refunded`;
  * - two orders on one email both paid → one pass, the second refunded (`pass-owned`), one refund mail;
- * - account deleted between start and webhook → no pass, refund requested;
+ * - account erased (real subject-data path) or its row gone between start and webhook → no pass, refund requested
+ *   (no mail after the erase: the order's email is gone);
  * - refunds `down` → `refundDue` + one `payments/refund-due`; `up` → the job refunds once; one mail across retries;
  *   24 h without success → one `payments/refund-overdue`, no more retries;
  * - a Creem-initiated refund of a guest pass attached to an account → `revoked_at`, `hasPass` false, `passRefund` in
@@ -13,7 +14,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MailService } from '../../src/mail/ports';
 import { passRefundAutoMailId } from '../../src/mail/templates/passRefundAuto';
-import { paymentsRunnerOf } from '../../src/endpoints/deps';
+import { autopauseOf, paymentsRunnerOf } from '../../src/endpoints/deps';
+import { runSubjectDataInScope } from '../../src/auth/subjectData';
+import { subjectDataRegistry } from '../../src/registries/subjectData';
 import type { AlarmInput } from '../../src/ports';
 import { freshIp, signIn, type CookieJar } from '../support/authClient';
 import { testEmail } from '../support/testEmail';
@@ -89,6 +92,10 @@ beforeEach(async () => {
   p.h.deps.mail = mail as unknown as MailService;
   await resetFake(p.fake);
   await fakeKnobs(p.fake, { webhookUrl: forwarder.url });
+  // Refund calls against a `down` fake are Creem failures (AC-34): three of them trip the autopause (P7), which
+  // would leave payments off for the next test. Clear the window and put the site back on.
+  await autopauseOf(p.h.deps).reset();
+  version = await selectPass(p.h);
 });
 afterAll(async () => {
   vi.restoreAllMocks();
@@ -136,9 +143,26 @@ describe('auto-refunds', { timeout: 120_000 }, () => {
     expect(refundMails(a.orderId)).toHaveLength(0);
   });
 
-  it('account deleted between start and webhook → no pass, refund requested (AC-22)', async () => {
+  it('account erased between start and webhook (the real subject-data path) → order erased, no pass, refund requested (AC-22, [А24])', async () => {
     const jar = newJar();
     const email = testEmail('rf-deleted');
+    expect((await signIn(p.h, p.redis, jar, email)).status).toBe(200);
+    const account = await subjectOf(p.h, jar);
+    userIds.push(account);
+    const o = await order(email, jar);
+    expect((await runSubjectDataInScope(p.h.deps, 'erase', account, subjectDataRegistry)).ok).toBe(true);
+    expect(await row(o.orderId)).toMatchObject({ status: 'cancelled', internal: 'erased', email: null });
+    const r = await pay(o, (x) => x.status === 'refunded');
+    expect(r.refund_reason).toBe('account-deleted');
+    expect(await passOf(o.orderId)).toHaveLength(0);
+    expect(await refundPosts(r.creem_transaction_id)).toHaveLength(1);
+    // The erase removed the order's email: no address for the refund mail (Creem mails its own receipt).
+    expect(refundMails(o.orderId)).toHaveLength(0);
+  });
+
+  it('account row gone without the erase (e.g. removed outside CAP-PRIV) → no pass, refund requested, one mail (AC-22)', async () => {
+    const jar = newJar();
+    const email = testEmail('rf-gone');
     expect((await signIn(p.h, p.redis, jar, email)).status).toBe(200);
     const account = await subjectOf(p.h, jar);
     userIds.push(account);
@@ -157,6 +181,8 @@ describe('auto-refunds', { timeout: 120_000 }, () => {
     await p.pool.query(`UPDATE orders SET status = 'cancelled', internal = 'erased' WHERE id = $1::uuid`, [o.orderId]);
     const due = await pay(o, (x) => x.internal === 'refundDue');
     expect(due.status).toBe('paid');
+    // The alarm and the mail follow the `refundDue` write: wait for them instead of racing it.
+    await until(async () => (alarmsOf('payments/refund-due', o.orderId).length > 0 && refundMails(o.orderId).length > 0 ? true : undefined), 5_000);
     expect(alarmsOf('payments/refund-due', o.orderId)).toHaveLength(1);
     expect(refundMails(o.orderId)).toHaveLength(1);
     // The wire status stays `paid` ([А2]).

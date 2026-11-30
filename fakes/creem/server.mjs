@@ -432,7 +432,11 @@ ${message ? `<p role="alert">${esc(message)}</p>` : ''}
         return sendJson(res, 200, { ok: true, knobs });
       }
       if (sub === '/pay') {
-        const c = checkouts.get(b.checkoutId);
+        // By Creem checkout id, or by our order id (the `request_id` / `metadata.orderId` the server sent): the web
+        // contract test (`tests/contract/checkout.http.test.ts`) knows only the order.
+        const c = b.checkoutId !== undefined
+          ? checkouts.get(b.checkoutId)
+          : [...checkouts.values()].find((x) => b.orderId !== undefined && (x.requestId === b.orderId || x.metadata?.orderId === b.orderId));
         if (!c) return sendJson(res, 404, { error: 'unknown checkout' });
         const r = completePayment(c, String(b.card ?? '4111111111111111'), b.email);
         return sendJson(res, 200, r);
