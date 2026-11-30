@@ -217,6 +217,22 @@ describe('http chat', () => {
     expect(await svc.send({ clientId: 'c2', room: 'world', text: 'slow' })).toEqual({ ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 1500 } });
   });
 
+  it('send: an own held message is put into the room feed from the answer (no room push for held)', async () => {
+    const own = { author: { id: 'me', nick: 'Me', flagCode: 'UA', badges: [], isMine: true } };
+    const f = fakeFetch((u, init) =>
+      u === '/api/chat/send'
+        ? { body: { ok: true, value: wireMsg('h1', 'me', { ...own, text: JSON.parse(init.body!).text, moderation: 'held', createdAt: 2_000 }) } }
+        : history([wireMsg('m1')], { channel: 'chat:test:world' }),
+    );
+    const svc = createHttpChat({ fetch: f, transport: fakeTransport().t });
+    const seen: ChatEvent[] = [];
+    svc.subscribeRoom('world', (e) => seen.push(e));
+    await flush();
+    await svc.send({ clientId: 'c1', room: 'world', text: 'Held one' });
+    expect(svc.peekRoom?.('world')?.map((m) => `${m.id}:${m.moderation}`)).toEqual(['m1:ok', 'h1:held']);
+    expect(seen.some((e) => e.type === 'messages')).toBe(true);
+  });
+
   it('remove, checkNick, takenNickHints', async () => {
     const f = fakeFetch((url) => (url.includes('nick-check') ? { status: 422, body: { ok: false, error: { code: 'validation', reason: 'taken' } } } : { body: { ok: true } }));
     const svc = createHttpChat({ fetch: f });

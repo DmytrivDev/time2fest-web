@@ -140,7 +140,9 @@ export function describeDomain(name: string, makeService: () => ChatService, ctx
       const w = await writer();
       const room = ctx.rooms()[2]!;
       const sent = await w.send(room, '  Hello room  ');
-      expect(sent).toMatchObject({ room, kind: 'regular', text: 'Hello room', moderation: 'ok' });
+      // Server rules: a new author may be answered `held` (the unattended mode holds new authors in every room, AC-43).
+      expect(sent).toMatchObject({ room, kind: 'regular', text: 'Hello room' });
+      expect(ctx.serverRules ? ['ok', 'held'] : ['ok']).toContain(sent.moderation);
       expect(sent.author).toMatchObject({ nick: w.nick, isMine: true });
       const hist = await unwrap(w.svc.history(room));
       expect(hist.find((m) => m.id === sent.id)?.text).toBe('Hello room');
@@ -375,7 +377,10 @@ export function describeDomain(name: string, makeService: () => ChatService, ctx
       const sent = await w.send(room, 'held then hidden');
       expect(sent.moderation).toBe('held');
       await ctx.held.verdict(room, sent.id, 'hide');
-      expect((await unwrap(w.svc.history(room))).some((m) => m.id === sent.id)).toBe(false);
+      const row = (await unwrap(w.svc.history(room))).find((m) => m.id === sent.id);
+      // Sim: the row is gone. Server: a hidden row of the author stays in the history (SPEC-15 own-hidden rule); the site
+      // drops it from the feed on the `hidden` patch (AC-18). Either way it is never `ok`/`held` again.
+      if (row) expect(row.moderation).toBe('hidden');
     });
 
     it('held: the author can delete a held message', async (t) => {

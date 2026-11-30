@@ -456,6 +456,15 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       if (res.ok && res.value.author?.isMine) viewerAuthorId = res.value.author.id;
       // Перше відправлення створює гостя: суб’єкт з’явився чи змінився → оновити токен і підписатися на особистий канал.
       if (res.ok && personal.active) queueSync();
+      // Утримане не йде в канал кімнати (його бачить лише автор): рядок з'являється з відповіді, а рішення прийде в особистий канал.
+      if (res.ok && res.value.moderation === 'held') {
+        const r = rooms.get(req.room);
+        if (r) {
+          const ev: ChatEvent = { type: 'messages', messages: [res.value] };
+          if (r.list) r.list = applyChatEvent(r.list, ev);
+          emit(r, ev);
+        }
+      }
       return res;
     },
     async react(room, messageId, reaction, on) {

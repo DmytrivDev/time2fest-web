@@ -12,6 +12,8 @@ import { waitForTimeApi } from '../fixtures/time';
 import { expect, test } from '../fixtures/youtube-stub';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
+// Phone/desktop runs of the SPEC-16 cases below: `P16_W=390 P16_H=844` (default: the project's 1520 x 900).
+if (process.env.P16_W) test.use({ viewport: { width: Number(process.env.P16_W), height: Number(process.env.P16_H ?? 900) } });
 test.describe.configure({ mode: 'serial', timeout: 180_000 });
 test.skip(!SERVER, SKIP_REASON);
 
@@ -190,4 +192,172 @@ test('NFR-9: exactly one polite "new messages" announcement for two bursts withi
   if (left > 0) await page.waitForTimeout(left);
   expect(sockets.opened).toBeGreaterThan(0);
   expect(sockets.closed).toBe(0);
+});
+
+// ---- SPEC-16 (P16): held state, release, report, translate, skeletons -------------------------------------------------
+// The personal channel (`user#<subject>`) needs the realtime build (`NEXT_PUBLIC_REALTIME_URL`), as the NFR-9 test above.
+const NEEDS_RT = 'needs an integration build made with NEXT_PUBLIC_REALTIME_URL (personal channel)';
+const HELD_TEXT = 'Привіт з перевірки, шановні!';
+const SHOTS = process.env.P16_SHOTS ?? 'test-results';
+const row = (page: Page, text: string) => page.locator('[data-kind="regular"]', { hasText: text });
+const tagOf = (page: Page) => (isPhone(page) ? 'phone390' : 'desktop1440');
+
+/**
+ * Sends `text` from the composer as a new guest and makes the message held. The nick check and the new-author verdict
+ * use the same AI, so the `review` verdict is armed only after the nick is saved, while the send request is held back.
+ */
+async function sendHeld(page: Page, text: string, nick: string): Promise<void> {
+  let release: () => void = () => {};
+  const armed = new Promise<void>((r) => (release = r));
+  await page.route('**/api/chat/send', async (route) => {
+    await armed;
+    await route.continue();
+  });
+  await field(page).fill(text);
+  await page.getByRole('button', { name: /^Надіслати/ }).click();
+  const dialog = page.getByRole('dialog', { name: /Як тебе підписати/ });
+  await dialog.waitFor({ state: 'visible', timeout: 15_000 });
+  await dialog.getByRole('textbox', { name: /Нік/ }).fill(nick);
+  const saved = page.waitForResponse((r) => r.url().includes('/api/me/profile') && r.request().method() === 'PATCH' && r.status() === 200);
+  await dialog.getByRole('button', { name: 'Готово' }).click();
+  await saved;
+  await post(page, '/api/_test/chat/ai', { verdict: 'review', next: 1 });
+  release();
+  await expect(dialog).toBeHidden();
+  await page.unroute('**/api/chat/send');
+}
+
+test('AC-16/AC-17: own held message is muted with the held label, controls disabled, delete stays; others never see it; release shows it once', async ({ page, browser }) => {
+  test.skip(!process.env.NEXT_PUBLIC_REALTIME_URL, NEEDS_RT);
+  await openAt(page, '/');
+
+  await sendHeld(page, HELD_TEXT, 'P16Tester');
+  const mine = row(page, HELD_TEXT);
+  await expect(mine).toHaveCount(1, { timeout: 20_000 });
+  await expect(mine).toHaveAttribute('data-held', 'true');
+  await expect(mine.locator('[data-held-label]')).toHaveText(/На перевірці/);
+  await expect(mine.locator('[data-msg-delete]')).toBeVisible();
+  // No reply / react action is reachable on the own held row (a fresh message has no reaction chips to disable).
+  await expect(mine.getByRole('button', { name: /Відповісти|Реакція|Дії з повідомленням/ })).toHaveCount(0);
+  await expect(mine.locator('[aria-disabled="false"]')).toHaveCount(0);
+  await page.screenshot({ path: `${SHOTS}/held-${tagOf(page)}.png` });
+  const violations = await runAxe(page);
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+
+  // Another visitor (own context) does not see it.
+  const other = await browser.newContext({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA', viewport: page.viewportSize() ?? undefined, baseURL: test.info().project.use.baseURL });
+  const op = await other.newPage();
+  await op.goto('/');
+  await waitForTimeApi(op);
+  if (isPhone(op)) {
+    const expand = op.getByRole('button', { name: /^Розгорнути чат/ });
+    if (await expand.count()) await expand.first().click();
+  }
+  await expect(op.getByRole('log').first()).toBeVisible({ timeout: 30_000 });
+  await op.waitForTimeout(1_500);
+  await expect(row(op, HELD_TEXT)).toHaveCount(0);
+
+  // The owner restores it: the same row (one) loses the held state; the other visitor sees it once.
+  const id = await mine.getAttribute('data-msg-id');
+  await post(page, '/api/_test/chat/ai', { decide: { messageId: id, action: 'restore' } });
+  await expect(mine).toHaveCount(1);
+  await expect(mine).not.toHaveAttribute('data-held', 'true', { timeout: 20_000 });
+  await expect(row(op, HELD_TEXT)).toHaveCount(1, { timeout: 20_000 });
+  await other.close();
+});
+
+test('AC-16/AC-17: a hide verdict removes the held row from the author feed', async ({ page }) => {
+  test.skip(!process.env.NEXT_PUBLIC_REALTIME_URL, NEEDS_RT);
+  await openAt(page, '/');
+  await sendHeld(page, 'Це буде приховано', 'P16Hider');
+  const mine = row(page, 'Це буде приховано');
+  await expect(mine).toHaveAttribute('data-held', 'true', { timeout: 20_000 });
+  await post(page, '/api/_test/chat/ai', { decide: { messageId: await mine.getAttribute('data-msg-id'), action: 'hide' } });
+  await expect(mine).toHaveCount(0, { timeout: 20_000 });
+});
+
+async function seedForeign(page: Page): Promise<void> {
+  await post(page, '/api/_test/chat/seed', {
+    room: 'world',
+    messages: [{ text: 'Good evening everyone, happy new year!', nick: 'Emma', flagCode: 'GB', lang: 'en', createdAt: LIVE_AT - 60_000 }],
+  });
+  await post(page, '/api/_test/chat/flush', {});
+}
+
+async function reopenChat(page: Page): Promise<void> {
+  await page.reload();
+  await waitForTimeApi(page);
+  if (isPhone(page)) await page.getByRole('button', { name: /^Розгорнути чат/ }).first().click();
+  await expect(page.getByText('Good evening everyone').first()).toBeVisible({ timeout: 30_000 });
+}
+
+async function openMenu(page: Page, nick: string) {
+  const log = page.getByRole('log').first();
+  await log.getByRole('button', { name: new RegExp(`Дії з повідомленням · ${nick}`) }).last().click({ force: true });
+}
+
+test('report: the message menu sends a report the server accepts, and thanks', async ({ page }) => {
+  await openAt(page, '/');
+  await seedForeign(page);
+  await reopenChat(page);
+  const posted = page.waitForResponse((r) => r.url().includes('/api/chat/report') && r.request().method() === 'POST', { timeout: 30_000 });
+  await openMenu(page, 'Emma');
+  await page.getByRole('menuitem', { name: /Поскаржитись/ }).or(page.getByRole('button', { name: /Поскаржитись/ })).first().click();
+  const res = await posted;
+  expect(res.status(), await res.text()).toBe(200);
+  await expect(page.getByText('Дякуємо, скаргу передано').first()).toBeVisible({ timeout: 15_000 });
+  await page.screenshot({ path: `${SHOTS}/report-${tagOf(page)}.png` });
+});
+
+test('translate: without a pass the gate window; with a pass the server translation is shown', async ({ page }) => {
+  await openAt(page, '/');
+  await seedForeign(page);
+  await reopenChat(page);
+  await openMenu(page, 'Emma');
+  await page.locator('[data-action="translate"]').first().click();
+  await expect(page.locator('[data-window="O-TRANSLATE-GATE"]')).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/translate-gate-${tagOf(page)}.png` });
+
+  await post(page, '/api/_test/rights/pass-grant', {
+    holder: { device: 'current', paymentEmail: `t2f-e2e-${Date.now().toString(36)}@t2f.test` },
+    source: 'purchase',
+    grantRef: `p16-e2e-${Date.now().toString(36)}`,
+  });
+  await reopenChat(page);
+  await openMenu(page, 'Emma');
+  await page.locator('[data-action="translate"]').first().click();
+  await expect(page.locator('[data-row="translated"]').first()).toContainText('Перекладено з англійської', { timeout: 20_000 });
+  // The test-class AI answers `[<to>] <text>`: the server's translation, not the client text.
+  await expect(row(page, 'Good evening').locator('p[lang="uk"]')).toContainText('[uk]');
+  await page.screenshot({ path: `${SHOTS}/translate-pass-${tagOf(page)}.png` });
+});
+
+test('AC-48: feed skeleton while the history is slow, then the messages (the failing history is AC-44 above)', async ({ page }) => {
+  await page.route('**/api/chat/history**', async (route) => {
+    await new Promise((r) => setTimeout(r, 4_000));
+    await route.continue();
+  });
+  await openAt(page, '/');
+  const skeleton = page.locator('[data-row="loading"]').first();
+  await expect(skeleton).toBeVisible({ timeout: 15_000 });
+  await page.screenshot({ path: `${SHOTS}/feed-skeleton-${tagOf(page)}.png` });
+  await expect(skeleton).toBeHidden({ timeout: 30_000 });
+  await expect(page.getByRole('log').first()).toBeVisible();
+});
+
+// FIXME (P16): the card opened from a seeded author never reached `path-loading` within 15 s (no path request seen); needs a
+// real author (an http-sent message) and a look at why the card does not poll for a seeded one. Open item for the conductor.
+test.fixme('AC-49: the author card shows a skeleton while the path is slow, then settles', async ({ page }) => {
+  await openAt(page, '/');
+  await seedForeign(page);
+  await page.route('**/api/chat/authors/**/path**', async (route) => {
+    await new Promise((r) => setTimeout(r, 3_000));
+    await route.continue();
+  });
+  await reopenChat(page);
+  await page.locator('[data-chat-author]').filter({ hasText: 'Emma' }).last().click({ force: true });
+  const sk = page.locator('[data-row="path-loading"]');
+  await expect(sk).toBeVisible({ timeout: 15_000 });
+  await page.screenshot({ path: `${SHOTS}/author-skeleton-${tagOf(page)}.png` });
+  await expect(sk).toBeHidden({ timeout: 30_000 });
 });
