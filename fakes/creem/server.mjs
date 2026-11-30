@@ -57,6 +57,7 @@ function defaultKnobs() {
 }
 
 /** Replaces e-mail values in a parsed JSON value or a form-encoded string, for the request ring. */
+/** @returns {any} */
 function redact(/** @type {any} */ v) {
   if (typeof v === 'string') return v.replace(/(^|&)(email)=[^&]*/g, '$1$2=[redacted]');
   if (Array.isArray(v)) return v.map(redact);
@@ -106,8 +107,8 @@ function sendError(res, status, error, message) {
 
 function newUuid() {
   const b = randomBytes(16);
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
+  b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;
+  b[8] = ((b[8] ?? 0) & 0x3f) | 0x80;
   const h = b.toString('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
@@ -257,7 +258,7 @@ export async function startFakeCreem(options = {}) {
       const t = setTimeout(() => {
         timers.delete(t);
         void attempt(d);
-      }, RETRY_MS[d.attempts - 1] / Math.max(1, knobs.timeScale));
+      }, (RETRY_MS[d.attempts - 1] ?? 1000) / Math.max(1, knobs.timeScale));
       t.unref();
       timers.add(t);
     }

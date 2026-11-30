@@ -25,7 +25,7 @@ export const SITE_TEXT = {
   off: 'вимкнено',
   turnOn: 'Увімкнути',
   turnOff: 'Вимкнути',
-  noProducts: 'Товарів ще немає — ціни з’являться після підключення PayPro (SPEC-17)',
+  noProducts: 'Товарів ще немає — запустіть імпорт товарів Creem (import products), і ціни з’являться тут',
   products: 'Ціни',
   loading: 'Завантаження…',
   unavailable: 'Стан сайту недоступний.',

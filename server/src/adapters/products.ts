@@ -1,7 +1,7 @@
 /**
- * Adapters of the products port (SPEC-08 AC-18), ring 4. No real provider here: the real adapter and the
- * product import come with SPEC-17. `emptyProducts` is the default of every class; `createFakeProducts`
- * is a settable in-memory list used only by the test door in the `test` class.
+ * Adapters of the products port (SPEC-08 AC-18), ring 4. `emptyProducts` is the default of the classes with no
+ * provider; `createFakeProducts` is a settable in-memory list used only by the test door in the `test` class. The real
+ * adapter (`creemProducts.ts`, SPEC-17 AC-42) serves `rehearsal` and `production`.
  */
 import type { CatalogProduct, ProductCatalog } from '../site/ports';
 

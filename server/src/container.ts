@@ -66,6 +66,8 @@ import { createPayloadAlarmStore } from './adapters/payloadAlarms';
 import { createPayloadCorrectionReader, payloadCorrectionDeps } from './adapters/payloadCorrections';
 import { createPayloadFanOutClaim, createPayloadRebuildStore, createPayloadSiteReset, createPayloadSiteStore } from './adapters/payloadSiteState';
 import { createFakeProducts, emptyProducts } from './adapters/products';
+import { createCreemProductCatalog } from './adapters/creemProducts';
+import { poolOf } from './adapters/pgPool';
 import { createCfPurge } from './adapters/cfPurge';
 import { catalogVersionOf, LIVE_VIEWERS_CLASS } from '@time2fest/contracts';
 import { createGithubDispatch } from './adapters/githubDispatch';
@@ -631,6 +633,11 @@ function siteSnapshotDeps(deps: Deps, payload: () => Promise<Payload>): Snapshot
 function createSiteWiring(deps: Deps, payload: () => Promise<Payload>): SiteWiring {
   const store = createPayloadSiteStore({ payload, clock: deps.clock });
   const base = { store, journal: createPayloadJournal(isRevertible), publisher: eventsOf(deps).publisher, clock: deps.clock, snapshot: siteSnapshotDeps(deps, payload) };
+  // SPEC-17 AC-42: `rehearsal` and `production` list the imported Creem products; other classes stay empty.
+  if (deps.env.class === 'rehearsal' || deps.env.class === 'production') {
+    const mode = deps.env.vars.CREEM_MODE === 'live' ? 'live' : 'test';
+    return { ...base, products: createCreemProductCatalog(() => poolOf(payload), mode) };
+  }
   if (deps.env.class !== 'test') return { ...base, products: emptyProducts };
   const fake = createFakeProducts();
   const resetRecord = createPayloadSiteReset({ payload, clock: deps.clock });

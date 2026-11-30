@@ -12,6 +12,7 @@ import * as migration_20261126_205719_spec14_presence from './20261126_205719_sp
 import * as migration_20261127_010737_spec14_events_index from './20261127_010737_spec14_events_index';
 import * as migration_20261127_135900_spec15_chat from './20261127_135900_spec15_chat';
 import * as migration_20261129_225623_spec16_chat_moderation from './20261129_225623_spec16_chat_moderation';
+import * as migration_20261130_122614_spec17_payments from './20261130_122614_spec17_payments';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261129_225623_spec16_chat_moderation.up,
     down: migration_20261129_225623_spec16_chat_moderation.down,
-    name: '20261129_225623_spec16_chat_moderation'
+    name: '20261129_225623_spec16_chat_moderation',
+  },
+  {
+    up: migration_20261130_122614_spec17_payments.up,
+    down: migration_20261130_122614_spec17_payments.down,
+    name: '20261130_122614_spec17_payments'
   },
 ];
