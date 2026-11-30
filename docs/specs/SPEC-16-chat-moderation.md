@@ -43,6 +43,8 @@ Supersedes: none
 - **[А16] Переклад повідомлень чату:** вхід до 500 символів (межа чату), стеля виходу достатня для джерела 500 символів; сервіс перекладу SPEC-09 отримує параметр виклику `maxInputChars`, типове 200 лишається для інших викликачів. → AC-34, AC-40
 - **[А17] Черга: `auto-hidden` — відкриті.** Елементи `auto-hidden` рахуються відкритими й лишаються в черзі, доки власник не діє; після `restore` до автоприхованості рахуються лише скарги, подані після відновлення. → AC-11, AC-31, EC-7
 - **[А18] Міграції:** нові чи розширені глобали Payload генерує Payload; таблиці чату лишаються сирим SQL, як у SPEC-15 (назване відхилення від migration-safety). → AC-60
+- **[А19] Відхилення скарги на показане повідомлення скидає базу нічного підрахунку.** `dismiss` власником над елементом-скаргою на показане (`ok`, не видалене) повідомлення закриває елемент і ставить `restored_at`, як `restore`: до автоприхованості далі рахуються лише скарги, подані після відхилення. Утримані й приховані елементи `dismiss` не змінює. → AC-30, AC-32, EC-7
+- **[А20] Нічне автоприховання рахує лише довірених скаржників:** суб'єкт із акаунтом (не анонімний гість) або автор, який уже не «новий» (≥ `newAuthorMessages` показаних повідомлень). Скарги свіжих гостей потрапляють у чергу власника й рахуються в `reporters`, але самі приховання не запускають (захист від масових гостей без cookie; рев'ю S16-01). → AC-30, AC-31, EC-6
 
 ## Problem and user
 
@@ -174,13 +176,13 @@ Verify: integration — 10 reports on different messages `ok`, the 11th `rate_li
 **AC-29 [server]** IF повідомлення невідоме, з іншої кімнати, системне, приховане, видалене чи утримане, THEN the server shall відповісти на скаргу `not_found`, а скаргу на своє повідомлення — прийняти як `ok` без запису.
 Verify: integration — each case gives the stated answer; no queue item created.
 
-**AC-30 [server]** WHILE режим без нагляду ввімкнено, the server shall приховати повідомлення, на яке поскаржилися 3 різні суб'єкти (`nightReportHide`), за AC-19 і позначити елемент черги `auto-hidden`.
-Verify: integration — unattended on: third distinct report → `update hidden` ≤1 s; unattended off: three reports → message stays `ok`.
+**AC-30 [server]** WHILE режим без нагляду ввімкнено, the server shall приховати повідомлення, на яке поскаржилися 3 різні довірені суб'єкти (акаунт або не новий автор, [А20]; скарги свіжих гостей лише додаються в чергу власника) після останнього відновлення чи відхилення ([А19]), `nightReportHide`, за AC-19 і позначити елемент черги `auto-hidden`.
+Verify: integration — unattended on: third distinct trusted report → `update hidden` ≤1 s; three fresh-guest reports → message stays `ok`, queue item open with `reporters` 3; unattended off: three reports → message stays `ok`.
 
 **AC-31 [server]** WHEN власник відкриває чергу в зрізі `33-chat`, the server shall віддати відкриті елементи (скарги й утримані `review`) з полями `messageId, room, text, nick, flagCode, kind (report|held), reporters, firstAt, lastAt, state`, упорядковані за `reporters` спадно, далі `lastAt` (елементи `auto-hidden` — відкриті й лишаються в списку [А17]), без ідентифікаторів тих, хто скаржився.
 Verify: integration — owner GET returns the fields and order; response body contains no reporter subject or author ids; non-owner → 403.
 
-**AC-32 [server]** WHEN власник виконує над елементом дію `restore`, `hide` чи `dismiss`, the server shall застосувати її (`restore` → `ok` з публікацією `messages`: раніше показане — з початковим `createdAt`, утримане — за AC-7; `hide` → AC-19 або `hidden` без публікації для утриманого; `dismiss` → закрити елемент без зміни повідомлення) і додати рядок журналу аудиту.
+**AC-32 [server]** WHEN власник виконує над елементом дію `restore`, `hide` чи `dismiss`, the server shall застосувати її (`restore` → `ok` з публікацією `messages`: раніше показане — з початковим `createdAt`, утримане — за AC-7; `hide` → AC-19 або `hidden` без публікації для утриманого; `dismiss` → закрити елемент без зміни повідомлення; для скарги на показане — ще й нова база нічного підрахунку, [А19]) і додати рядок журналу аудиту.
 Verify: integration — each action's state, publication and journal row; repeated action on a closed item → `ok` without changes.
 
 **AC-33 [web]** WHEN `report` повертає `ok`, `rate_limited` чи `not_found`, the site shall показати наявну подяку, а на `unavailable` чи збій мережі — наявну смугу «Скаргу не надіслано» з повтором [А10].
@@ -203,8 +205,8 @@ Verify: integration — second identical request: provider call count unchanged,
 **AC-38 [server]** The server shall не мати продуктового ліміту перекладів на людину з пасом (відповідь власника OQ-2, 29.11): захист — лише спільна стеля AI (AC-39) і наявне обмеження частоти запитів рядками `chat-translate` / `chat-translate-ip` (NFR-5). IF стелю AI (модерація й переклад разом) вичерпано, THEN the server shall відповісти `rate_limited`/`translate-limit` з `retryAfterMs` (до кінця ночі чи місяця), без запису в кеш; в інших випадках `translate-limit` не повертається.
 Verify: integration — 100 поспіль перекладів без кешу від одного пасу всі успішні (ліміту на людину немає); при стелі AI 100 % → `translate-limit` with `retryAfterMs` > 0, а модерація йде запасним фільтром.
 
-**AC-39 [server]** IF постачальник перекладу недоступний, задача перекладу в стані `fallback` чи стелю AI досягнуто, THEN the server shall відповісти `unavailable` без запису в кеш.
-Verify: integration — door `chat-ai down` and `moderation setSpend` to 100 % → `unavailable`; cache empty.
+**AC-39 [server]** IF постачальник перекладу недоступний чи задача перекладу в стані `fallback`, THEN the server shall відповісти `unavailable` без запису в кеш; вичерпану стелю AI відповідає AC-38 (`rate_limited`/`translate-limit`), не `unavailable`.
+Verify: integration — door `chat-ai down` → `unavailable`; cache empty; at 100 % ceiling → `translate-limit` (AC-38).
 
 **AC-40 [server]** IF вердикт модерації для тексту перекладу не `allow` або перевірка виходу SPEC-09 (стеля виходу для 500-символьного джерела, [А16]) не пройдена, THEN the server shall відповісти `unavailable` і не кешувати результат [А11].
 Verify: integration — moderation door forces `review` for the translated text → `unavailable`, no cache entry.
@@ -283,11 +285,11 @@ Verify: integration — migration applies on a clean and on a SPEC-15 database; 
 - **EC-3** Вердикт приходить після рішення запасного фільтра за 5 с — ігнорується. → AC-10
 - **EC-4** Автор не підписаний на особистий канал (немає з'єднання) — стан підтягує історія з сесією. → AC-12, AC-14
 - **EC-5** Скарга на повідомлення, яке тим часом приховано — `not_found`, сайт показує подяку. → AC-29, AC-33
-- **EC-6** Режим без нагляду вмикається, коли повідомлення вже має 3 скарги — приховання при наступній скарзі; власник бачить кількість у черзі. → AC-30, AC-31
-- **EC-7** Власник відновлює повідомлення, приховане за скаргами вночі — після `restore` до автоприхованості рахуються лише скарги, подані після відновлення [А17]. → AC-30, AC-32
+- **EC-6** Режим без нагляду вмикається, коли повідомлення вже має 3 скарги — приховання при наступній скарзі довіреного скаржника ([А20]); власник бачить кількість у черзі. → AC-30, AC-31
+- **EC-7** Власник відновлює повідомлення, приховане за скаргами вночі, або відхиляє скаргу на показане — до автоприхованості рахуються лише скарги, подані після цього [А17], [А19]. → AC-30, AC-32
 - **EC-8** Переклад у мові `und` — постачальник визначає мову сам, `from` у відповіді від постачальника. → AC-34
 - **EC-9** Пас закінчився між відкриттям меню й запитом — `forbidden`, вікно паса. → AC-35, AC-42
-- **EC-10** Стелю досягнуто посеред ночі — модерація запасним фільтром із повільним режимом, переклад `unavailable`. → AC-20, AC-39, AC-57
+- **EC-10** Стелю досягнуто посеред ночі — модерація запасним фільтром із повільним режимом, переклад `translate-limit` з `retryAfterMs`. → AC-20, AC-38, AC-57
 - **EC-11** Запасний режим і сплеск одночасно — діє більше значення. → AC-23
 - **EC-12** Власник ставить ручне 0 с під час режиму без нагляду — нічне 15 с «Світу» лишається, бо береться максимум. → AC-23, AC-43
 - **EC-13** Шлях автора, якого забанено, — `hidden: true` від сервера. → AC-47
@@ -455,7 +457,7 @@ sequenceDiagram
 | AC-27 | US-5, FR-CHAT-13 | server | integration |
 | AC-28 | US-5, FR-CHAT-13 | server | integration |
 | AC-29 | US-5, А9, EC-5 | server | integration |
-| AC-30 | US-2, FR-CHAT-13, FR-CHAT-27, EC-6 | server | integration |
+| AC-30 | US-2, FR-CHAT-13, FR-CHAT-27, EC-6, А19, А20 | server | integration |
 | AC-31 | US-5, FR-CHAT-13, А9, А17 | server | integration |
 | AC-32 | US-5, FR-CHAT-13, А17, EC-7 | server | integration |
 | AC-33 | US-5, А10 | web | unit |
@@ -464,7 +466,7 @@ sequenceDiagram
 | AC-36 | US-6, FR-CHAT-19 | server | integration |
 | AC-37 | US-6, FR-CHAT-19 | server | integration |
 | AC-38 | US-6, FR-CHAT-19, OQ-2 (розв'язано) | server | integration |
-| AC-39 | US-6, FR-CHAT-20, В2 | server | integration |
+| AC-39 | US-6, FR-CHAT-20, В2, AC-38 | server | integration |
 | AC-40 | US-6, А11, А16, DR-10 | server | integration |
 | AC-41 | US-6, FR-CHAT-19 | server | integration |
 | AC-42 | US-6, В4, А10, EC-9 | web | unit |
