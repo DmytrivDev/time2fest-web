@@ -209,6 +209,18 @@ export function telegramDisabledReason(env: Readonly<Record<string, unknown>>, c
   return loopbackUrl(env.T2F_TELEGRAM_API_BASE) ? undefined : 'non-loopback';
 }
 
+/**
+ * SPEC-17 AC-43: outside `production` `CREEM_MODE` must be `test` (a `rehearsal` + `live` pair is a startup error);
+ * `CREEM_API_BASE` may be set in `test` only and must be loopback there. Names only.
+ */
+export function creemFailures(env: Readonly<Record<string, unknown>>, cls: EnvClass): string[] {
+  const failing: string[] = [];
+  if (cls !== 'production' && 'CREEM_MODE' in env && env.CREEM_MODE !== 'test') failing.push('CREEM_MODE');
+  const base = env.CREEM_API_BASE;
+  if (base !== undefined && (cls !== 'test' || loopbackUrl(base) === undefined)) failing.push('CREEM_API_BASE');
+  return failing;
+}
+
 /** Exact match only; anything else, including unset, is the strictest class (AC-18). */
 export function envClass(raw: RawEnv): EnvClass {
   const v = raw.T2F_ENV;
@@ -256,9 +268,8 @@ export function loadEnv(
     }
   }
 
-  if (cls !== 'production' && 'PAYPRO_MODE' in env && env.PAYPRO_MODE !== 'sandbox' && !failing.includes('PAYPRO_MODE')) {
-    failing.push('PAYPRO_MODE');
-  }
+  // SPEC-17: only `production` may run Creem live; the base-address override exists in `test` only (the fake, loopback).
+  for (const name of creemFailures(env, cls)) if (!failing.includes(name)) failing.push(name);
 
   // Rotation (SPEC-13a AC-36): the previous edge secret must differ from the current one.
   if (

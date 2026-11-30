@@ -67,13 +67,13 @@ describe('environment', () => {
     expect(JSON.stringify(result)).not.toContain(bad);
   });
 
-  it('AC-20: test class with a denylisted DATABASE_URI, and rehearsal with PAYPRO_MODE=live, are refused by name', () => {
+  it('AC-20: test class with a denylisted DATABASE_URI, and rehearsal with CREEM_MODE=live, are refused by name', () => {
     const denylist = ['prod-db.internal'];
     const db = loadEnv(rawEnv({ DATABASE_URI: 'postgres://u:p@PROD-DB.internal:5432/t2f' }), envRegistry, denylist); // check-secrets: allow fake production-looking DATABASE_URI that the isolation guard must reject
     expect(db).toEqual({ ok: false, failing: ['DATABASE_URI'] });
 
-    const paypro = loadEnv(rawEnv({ T2F_ENV: 'rehearsal', PAYPRO_MODE: 'live' }), envRegistry, denylist);
-    expect(paypro).toEqual({ ok: false, failing: ['PAYPRO_MODE'] });
+    const creem = loadEnv(rawEnv({ T2F_ENV: 'rehearsal', CREEM_MODE: 'live' }), envRegistry, denylist);
+    expect(creem).toEqual({ ok: false, failing: ['CREEM_MODE'] });
 
     // Production is not guarded by the isolation rule (it requires its origins and its conventional names instead).
     const conventional = {
@@ -82,7 +82,7 @@ describe('environment', () => {
       T2F_REDIS_PREFIX: 't2f:production:',
     };
     const prod = loadEnv(
-      rawEnv({ ...conventional, T2F_ENV: 'production', PAYPRO_MODE: 'live', T2F_ALLOWED_ORIGINS: 'https://time2fest.com' }),
+      rawEnv({ ...conventional, T2F_ENV: 'production', CREEM_MODE: 'live', T2F_ALLOWED_ORIGINS: 'https://time2fest.com' }),
       envRegistry,
       denylist,
     );

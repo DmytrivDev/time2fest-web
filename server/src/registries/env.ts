@@ -173,6 +173,23 @@ export const envRegistry: readonly EnvBlock[] = [
     ],
   },
   {
+    // SPEC-17: Creem (merchant of record). Keys are optional in every class: without the pair of the active mode
+    // the payments module reports `payments-off` (requiredIn is per class, not per CREEM_MODE). `CREEM_API_BASE`
+    // is a `test`-class override (the fake), see platform/env.ts `creemBaseFailures`.
+    key: 'payments',
+    vars: [
+      { name: 'CREEM_MODE', schema: z.enum(['test', 'live']).default('test') },
+      { name: 'CREEM_API_KEY_TEST', schema: z.string().min(1).optional(), secret: true },
+      { name: 'CREEM_WEBHOOK_SECRET_TEST', schema: z.string().min(1).optional(), secret: true },
+      { name: 'CREEM_API_KEY', schema: z.string().min(1).optional(), secret: true },
+      { name: 'CREEM_WEBHOOK_SECRET', schema: z.string().min(1).optional(), secret: true },
+      { name: 'CREEM_PRODUCT_PASS_ID', schema: z.string().regex(/^prod_[A-Za-z0-9_]{1,64}$/).optional() },
+      { name: 'CREEM_API_BASE', schema: z.url().optional(), isolated: true },
+      // The pass sale closes at this instant (ISO-8601 with an offset).
+      { name: 'T2F_PASS_SALE_END', schema: z.iso.datetime({ offset: true }).default('2027-01-01T14:00:00Z') },
+    ],
+  },
+  {
     key: 'platform',
     vars: [
       // Classified by envClass(); any string is accepted here, unknown values fall to production.
@@ -196,7 +213,6 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'SMTP_HOST', schema: z.string().optional(), isolated: true },
       { name: 'SMTP_PORT', schema: port.optional(), isolated: true },
       { name: 'PAYLOAD_SECRET', schema: z.string().min(32), secret: true },
-      { name: 'PAYPRO_MODE', schema: z.enum(['sandbox', 'live']).default('sandbox'), isolated: true },
     ],
   },
   {
