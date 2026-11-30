@@ -1,7 +1,7 @@
 /** Шов E4: один процес оплати для пасу й тосту (`lib/api/sim/checkout`) і стрічка тостів (`lib/api/sim/toasts`). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Order } from '@/lib/api/contracts/checkout';
-import { confirmDueOrders, createSimCheckout, reloadSimCheckoutForTest, resetSimCheckout, resumeOpenOrders, setCheckoutClock } from '@/lib/api/sim/checkout';
+import { confirmDueOrders, createSimCheckout, reloadSimCheckoutForTest, resetSimCheckout, resumeOpenOrders, setCheckoutClock, setSimPriceVersion } from '@/lib/api/sim/checkout';
 import { useChatFeed } from '@/lib/chat-sim/store';
 import { PAY_ROUNDTRIP_MS, PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { useAuthStore } from '@/stores/auth';
@@ -90,5 +90,32 @@ describe('процес оплати (sim)', () => {
     resumeOpenOrders();
     vi.advanceTimersByTime(PAY_ROUNDTRIP_MS);
     expect(seen.at(-1)).toMatchObject({ clientId: 'y', status: 'paid' });
+  });
+});
+
+describe('процес оплати (sim): ті самі стани й причини, що в сервера (SPEC-17 AC-2)', () => {
+  const start = (over: Record<string, unknown> = {}) =>
+    svc.start({ product: { kind: 'pass' }, ...PAY, email: 'a@b.co', returnPath: '/', clientId: 'k', ...over } as never);
+
+  it('consent: без галочок, не true або з чужою редакцією — validation', async () => {
+    for (const consent of [undefined, { age18: false, immediateSupply: true, textVersion: PAY.consent.textVersion }, { age18: true, immediateSupply: true, textVersion: '1999-01-01' }]) {
+      expect(await start({ consent })).toMatchObject({ ok: false, error: { code: 'validation' } });
+    }
+  });
+
+  it('priceVersion: інша версія — conflict price-changed, замовлення немає', async () => {
+    expect(await start({ priceVersion: 2 })).toEqual({ ok: false, error: { code: 'conflict', reason: 'price-changed' } });
+    expect((await svc.open()).ok && (await svc.open())).toMatchObject({ value: [] });
+    setSimPriceVersion(2);
+    expect(await start({ priceVersion: 2 })).toMatchObject({ ok: true, value: { order: { priceVersion: 2, price: { amount: 700, currency: 'USD' } } } });
+  });
+
+  it('cancel: оплачене й повернене — conflict already-paid; dev.refund → refunded', async () => {
+    await start();
+    vi.advanceTimersByTime(PAY_ROUNDTRIP_MS);
+    expect(await svc.cancel('ord-k')).toEqual({ ok: false, error: { code: 'conflict', reason: 'already-paid' } });
+    svc.dev!.refund('k');
+    expect(seen.at(-1)?.status).toBe('refunded');
+    expect(await svc.cancel('ord-k')).toEqual({ ok: false, error: { code: 'conflict', reason: 'already-paid' } });
   });
 });

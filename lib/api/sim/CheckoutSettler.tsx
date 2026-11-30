@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * «Вебхук PayPro» імітації (`docs/backend/frontend-seam.md`, E4): замість `PassPaymentWatcher` і `ToastPaymentWatcher`.
+ * «Вебхук Creem» імітації (`docs/backend/frontend-seam.md`, E4): замість `PassPaymentWatcher` і `ToastPaymentWatcher`.
  * Годинник сайту для замовлень, підтвердження «чекаємо підтвердження» через `PENDING_CONFIRM_MS` часу сайту (машина часу
  * теж рахується) і продовження перерваного «переходу на оплату» після перезавантаження. У `http` це робить сервер.
  */

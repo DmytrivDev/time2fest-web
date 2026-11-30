@@ -10,10 +10,10 @@
  * Події замовлень ідуть підписникам СИНХРОННО (як вебхук → канал): вікна оновлюються в тому ж такті таймера.
  */
 import { fail, ok } from '../result';
-import { isFinalOrder, type CheckoutService, type Order } from '../contracts/checkout';
+import { isFinalOrder, LEGAL_TEXT_VERSIONS, type CheckoutService, type Order } from '../contracts/checkout';
 import type { Ms } from '@/lib/data/types';
 import { normalizeEmail } from '@/lib/auth/email';
-import { PAY_ROUNDTRIP_MS, PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
+import { PAY_ROUNDTRIP_MS, PENDING_CONFIRM_MS, SIM_PASS_PRICE_CENTS, SIM_PASS_PRICE_VERSION } from '@/lib/offers/paySim';
 import { safeGet, safeRemove, safeSet } from '@/lib/storage/safe';
 import { emailHasPass, useAuthStore } from '@/stores/auth';
 import { useTestControls } from '@/stores/testControls';
@@ -25,6 +25,12 @@ const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const listeners = new Set<(o: Order) => void>();
 let loaded = false;
 let siteNow: () => Ms = () => Date.now();
+let priceVersion = SIM_PASS_PRICE_VERSION;
+
+/** Тести: «змінилась ціна» — версія, яку знає імітований сервер. */
+export function setSimPriceVersion(v: number): void {
+  priceVersion = v;
+}
 
 /** Годинник сайту (машина часу тестової збірки) для «чекаємо підтвердження» і часу тосту. */
 export function setCheckoutClock(now: () => Ms): void {
@@ -102,6 +108,12 @@ export function confirmDueOrders(now: Ms): Order[] {
   return done;
 }
 
+/** Тестова кнопка «повернути гроші» (у `http` — Creem і вебхук): сплачене замовлення вікна → `refunded`. */
+export function simRefundOrder(clientId: string): void {
+  load();
+  for (const o of orders.values()) if (o.clientId === clientId && o.status === 'paid') put({ ...o, status: 'refunded', updatedAt: Date.now() });
+}
+
 /** Тестова кнопка «підтвердити» (у `http` — вебхук): замовлення вікна з цим `clientId`. */
 export function simConfirmOrder(clientId: string): void {
   load();
@@ -120,6 +132,7 @@ export function reloadSimCheckoutForTest(): void {
   timers.clear();
   orders.clear();
   loaded = false;
+  priceVersion = SIM_PASS_PRICE_VERSION;
 }
 
 /** «Скинути стан гостя»: забути замовлення пристрою. */
@@ -127,6 +140,7 @@ export function resetSimCheckout(): void {
   timers.forEach((t) => clearTimeout(t));
   timers.clear();
   orders.clear();
+  priceVersion = SIM_PASS_PRICE_VERSION;
   safeRemove('local', ORDERS_STORAGE_KEY);
 }
 
@@ -134,8 +148,13 @@ export function createSimCheckout(): CheckoutService {
   return {
     async start(req) {
       load();
+      const c = req.consent as Partial<Record<'age18' | 'immediateSupply' | 'textVersion', unknown>> | undefined;
+      if (!c || c.age18 !== true || c.immediateSupply !== true || typeof c.textVersion !== 'string' || !LEGAL_TEXT_VERSIONS.includes(c.textVersion)) {
+        return fail('validation', { reason: 'consent' });
+      }
       const same = [...orders.values()].find((o) => o.clientId === req.clientId && !isFinalOrder(o.status));
       if (same) return ok({ order: same, checkoutUrl: '#sim-checkout' });
+      if (req.priceVersion !== priceVersion) return fail('conflict', { reason: 'price-changed' });
       const email = useAuthStore.getState().user?.email ?? normalizeEmail(req.email ?? '');
       if (emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
       const now = Date.now();
@@ -144,6 +163,8 @@ export function createSimCheckout(): CheckoutService {
         clientId: req.clientId,
         product: req.product,
         status: 'open',
+        price: { amount: SIM_PASS_PRICE_CENTS, currency: 'USD' },
+        priceVersion,
         createdAt: now,
         updatedAt: now,
         ...(req.email ? { email: normalizeEmail(req.email) } : {}),
@@ -170,6 +191,7 @@ export function createSimCheckout(): CheckoutService {
       load();
       const o = orders.get(orderId);
       if (!o) return fail('not_found');
+      if (o.status === 'paid' || o.status === 'refunded') return fail('conflict', { reason: 'already-paid' });
       if (isFinalOrder(o.status)) return ok(o);
       clearTimeout(timers.get(orderId));
       timers.delete(orderId);
@@ -179,6 +201,6 @@ export function createSimCheckout(): CheckoutService {
       load();
       return ok([...orders.values()].filter((o) => !isFinalOrder(o.status)));
     },
-    dev: { setClock: setCheckoutClock, confirm: simConfirmOrder, reset: resetSimCheckout },
+    dev: { setClock: setCheckoutClock, confirm: simConfirmOrder, refund: simRefundOrder, reset: resetSimCheckout },
   };
 }
