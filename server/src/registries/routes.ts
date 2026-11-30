@@ -8,6 +8,7 @@ import { chatHistoryRoute } from '../endpoints/chatHistory';
 import { chatNickCheckRoute } from '../endpoints/chatNick';
 import { chatReactRoute } from '../endpoints/chatReact';
 import { chatRemoveRoute } from '../endpoints/chatRemove';
+import { chatReportRoute } from '../endpoints/chatReport';
 import { chatSendRoute } from '../endpoints/chatSend';
 import { healthRoute } from '../endpoints/health';
 import { liveChainsRoute } from '../endpoints/liveChains';
@@ -33,6 +34,7 @@ export const routeRegistry: readonly RouteRow[] = [
   chatNickCheckRoute,
   chatReactRoute,
   chatRemoveRoute,
+  chatReportRoute,
   chatSendRoute,
   healthRoute,
   liveChainsRoute,

@@ -48,6 +48,12 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'chat-react-ip', limit: 600, windowMs: 60_000, keys: [], onStoreDown: 'memory' },
   // Chat remove (SPEC-15 AC-40): 30 a minute per subject.
   { key: 'chat-remove', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Chat reports (SPEC-16 AC-26, AC-28, NFR-5): the outer guard per device, looser than the configurable
+  // `reportLimit` per `reportWindowMinutes` of the service (10 per 10 min), which answers the 11th new report with
+  // `retryAfterMs`; a repeat of the same report is free there but still counted here.
+  { key: 'chat-report', limit: 30, windowMs: 600_000, keys: ['device'], onStoreDown: 'memory' },
+  // The same per client (S15-03 pattern): guests minted per request; keyed row (`ipDay` value, counted by the handler).
+  { key: 'chat-report-ip', limit: 300, windowMs: 600_000, keys: [], onStoreDown: 'memory' },
   // Chat send (SPEC-15 AC-40, [П-4]): the outer guard per subject, counted in this process if Redis is down. Looser
   // than the configurable 2 s interval of the service (AC-8, AC-55), so an idempotent repeat (AC-9) reaches the
   // idempotency step instead of being refused here.
