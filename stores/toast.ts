@@ -16,7 +16,6 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { validateNick } from '@/lib/chat/nick';
 import type { Ms } from '@/lib/data/types';
-import { pageCountryIsos } from '@/lib/api/hooks/chat';
 import { getService } from '@/lib/api/services';
 import { PENDING_CONFIRM_MS, TOAST_PAY_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
@@ -79,25 +78,6 @@ export function setToastClock(now: () => Ms): void {
   getService('checkout').dev?.setClock(now);
 }
 
-const newClientId = () => `toast-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-
-/**
- * Підписка вікна на свої замовлення (один раз на вкладку). Результат оплати (тост у чаті й серед своїх, пас у подарунок)
- * видає «сервер» (`lib/api/sim/checkout`); вікно лише показує його.
- */
-let listening: (() => void) | null = null;
-function listen(): void {
-  if (listening) return;
-  listening = getService('checkout').subscribe((o) => {
-    const st = useToastStore.getState();
-    if (o.clientId !== st.clientId || o.product.kind !== 'toast') return;
-    if (o.status === 'pending') useToastStore.setState({ pendingSince: o.pendingSince });
-    else if (o.status === 'paid') useToastStore.setState({ phase: 'success', last: o.toast, gift: o.gift?.pass ?? null, pendingSince: undefined, clientId: undefined });
-    else if (o.status === 'declined') useToastStore.setState({ phase: 'failed', pendingSince: undefined, clientId: undefined });
-    else if (o.status === 'cancelled' || o.status === 'expired') useToastStore.setState({ phase: 'form', pendingSince: undefined, clientId: undefined });
-  });
-}
-
 const isOffline = () =>
   useTestControls.getState().offlineSimulated || (typeof navigator !== 'undefined' && navigator.onLine === false);
 
@@ -138,17 +118,9 @@ export const useToastStore = create<ToastFlowState>()(
             set({ phase: 'offline' });
             return false;
           }
-          const clientId = newClientId();
-          set({ phase: 'paying', issue: null, pendingSince: undefined, clientId });
-          listen();
-          void getService('checkout')
-            .start({ product: { kind: 'toast', tier: s.tier, text: s.text, countries: pageCountryIsos() }, returnPath: '/', clientId })
-            .then((res) => {
-              // Старт не вдався: мережа — «Немає з’єднання» (гроші не списано, текст лишається); інше — «Оплата не пройшла».
-              if (!res.ok && get().clientId === clientId)
-                set({ phase: res.error.code === 'network' ? 'offline' : 'failed', pendingSince: undefined, clientId: undefined });
-            });
-          return true;
+          // Тостів цього сезону немає (рішення 2026-11-26): оплату не починаємо — «Оплата не пройшла», текст лишається.
+          set({ phase: 'failed', issue: null, pendingSince: undefined, clientId: undefined });
+          return false;
         },
         toForm: () => {
           const { clientId } = get();
@@ -171,7 +143,6 @@ export const useToastStore = create<ToastFlowState>()(
         resume: () => {
           const { phase, clientId } = get();
           if (phase !== 'paying' || !clientId) return;
-          listen();
           // Замовлення немає (сховище оплат стерто) — до форми з тим самим текстом.
           void getService('checkout')
             .open()

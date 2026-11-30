@@ -18,6 +18,7 @@ import type { ToastCheckReason } from '@/lib/api/contracts/toasts';
 import { createSimProfile } from '@/lib/api/sim/profile';
 import { getData } from '@/lib/data/load';
 import type { Author, ChatMessage, ReactionId, StreamChain, StreamSource, SystemPayload } from '@/lib/data/types';
+import { PAY } from './checkout-req';
 import { CHAT_REACTION_IDS, type ChatMessageWire, type ChatReactionId } from '@time2fest/contracts';
 
 // ── Типові твердження (тест падає в `tsc`, а не у vitest) ───────────────────────────────────────────────────────
@@ -26,11 +27,7 @@ export const translateReason: ChatTranslateReason = 'translate-limit';
 export const startReasons: readonly CheckoutStartReason[] = [
   'pass-owned',
   'payments-off',
-  'banned',
   'price-changed',
-  'toasts-closed',
-  'tier-off',
-  'countries',
 ];
 export const cancelReason: CheckoutCancelReason = 'already-paid';
 export const claimReasons: readonly PassportClaimReason[] = ['claim-closed', 'no-presence', 'unknown-event'];
@@ -65,8 +62,7 @@ export const personalUpdate: ChatEvent = { type: 'update', room: 'world', id: 'm
 export const translateParams: Eq<Parameters<ChatService['translate']>, [messageId: string, to: string]> = true;
 
 const product = { kind: 'pass' } as const;
-export const reqWithout: CheckoutStartRequest = { product, returnPath: '/', clientId: 'c' };
-export const reqWith: CheckoutStartRequest = { ...reqWithout, priceVersion: 3 };
+export const reqWith: CheckoutStartRequest = { product, returnPath: '/', clientId: 'c', ...PAY, priceVersion: 3 };
 export const orderExtras: readonly Pick<Order, 'price' | 'priceVersion'>[] = [{}, { price: { amount: 5, currency: 'USD' }, priceVersion: 3 }];
 export const sessionExtras: readonly Pick<Session, 'passNight'>[] = [{}, { passNight: '2026-27' }];
 export const settingsExtras: readonly Pick<ProfileSettings, 'reminderEmails'>[] = [{}, { reminderEmails: true }];
@@ -88,9 +84,9 @@ describe('словник шва', () => {
     expect(personalUpdate.type === 'update' && personalUpdate.patch.createdAt).toBe(1);
   });
 
-  it('isFinalOrder: refunded не кінцевий, решта — як було', () => {
-    const final: OrderStatus[] = ['paid', 'declined', 'cancelled', 'expired'];
-    const open: OrderStatus[] = ['open', 'pending', 'refunded'];
+  it('isFinalOrder: refunded кінцевий (SPEC-17)', () => {
+    const final: OrderStatus[] = ['paid', 'declined', 'cancelled', 'expired', 'refunded'];
+    const open: OrderStatus[] = ['open', 'pending'];
     for (const s of final) expect(isFinalOrder(s)).toBe(true);
     for (const s of open) expect(isFinalOrder(s)).toBe(false);
   });

@@ -4,12 +4,11 @@
  */
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reloadSimCheckoutForTest, resumeOpenOrders } from '@/lib/api/sim/checkout';
 import { PAY_ROUNDTRIP_MS } from '@/lib/offers/paySim';
 import { useAuthStore } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { PASS_FLOW_STORAGE_KEY, resumePassFlow, usePassStore } from '@/stores/pass';
-import { resumeToastFlow, setToastClock, TOAST_STORAGE_KEY, useToastStore } from '@/stores/toast';
+import { setToastClock, useToastStore } from '@/stores/toast';
 import { useTestControls } from '@/stores/testControls';
 import { testHasPass } from '@/tests/unit/_support/pass';
 
@@ -89,41 +88,5 @@ describe('незавершена оплата переживає перезав�
     reload(PASS_FLOW_STORAGE_KEY, () => usePassStore.getState().reset());
     await resumePassFlow();
     expect(usePassStore.getState().phase).toBe('form');
-  });
-
-  // Чайові стали тостом (рішення 2026-11-12): тост публікується, щойно оплату підтвердили, — окремого «оплачено» немає.
-  it('тост: «чекаємо підтвердження» відновлюється разом із рівнем і текстом і підтверджується', async () => {
-    useTestControls.getState().setPayResult('pending');
-    useToastStore.getState().setTier(10);
-    useToastStore.getState().setText('З Новим роком!');
-    useToastStore.getState().pay();
-    act(() => vi.advanceTimersByTime(60_000));
-    expect(useToastStore.getState()).toMatchObject({ phase: 'paying', tier: 10 });
-    expect(useToastStore.getState().pendingSince).toBeTypeOf('number');
-
-    reload(TOAST_STORAGE_KEY, () => useToastStore.getState().reset());
-    expect(useToastStore.getState().phase).toBe('form');
-    await resumeToastFlow();
-    expect(useToastStore.getState()).toMatchObject({ phase: 'paying', tier: 10, text: 'З Новим роком!' });
-    expect(useToastStore.getState().pendingSince).toBeTypeOf('number');
-    useToastStore.getState().confirm();
-    expect(useToastStore.getState().phase).toBe('success');
-  });
-
-  it('тост: перехід на оплату перервано — після відновлення оплата доходить до «Тост опубліковано»', async () => {
-    useToastStore.getState().setText('За всіх!');
-    useToastStore.getState().pay();
-    expect(useToastStore.getState().phase).toBe('paying');
-    // Перезавантаження вкладки: і вікно, і процес оплати (шов E4) — з нуля; «сервер» імітації продовжує перерваний перехід.
-    reload(TOAST_STORAGE_KEY, () => {
-      useToastStore.getState().reset();
-      reloadSimCheckoutForTest();
-    });
-    await resumeToastFlow();
-    resumeOpenOrders();
-    expect(useToastStore.getState().phase).toBe('paying');
-    act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
-    expect(useToastStore.getState().phase).toBe('success');
-    expect(useToastStore.getState().said.at(-1)).toMatchObject({ text: 'За всіх!', tier: 5 });
   });
 });

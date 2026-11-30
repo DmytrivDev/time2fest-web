@@ -1,0 +1,72 @@
+/**
+ * Checkout wire vocabulary (SPEC-17). Types only: zod-free, re-exported from `index.ts`.
+ * One product: the New Year Pass (Creem, merchant of record). No toast branch, no price in the start body (NFR-5).
+ * The service interface stays in `lib/api/contracts/checkout.ts`; the schemas are in `checkout.schemas.ts`.
+ */
+import type { Money } from './site';
+
+export type Product = { kind: 'pass' };
+
+/** Versions of the consent texts the server accepts (newest last). Must equal `content/prelaunch/legal/edition.json` `date`. */
+export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26'];
+
+/** `ApiError.reason` values of `POST /api/checkout`. */
+export const CHECKOUT_START_REASONS = ['pass-owned', 'payments-off', 'price-changed'] as const;
+export type CheckoutStartReason = (typeof CHECKOUT_START_REASONS)[number];
+
+/** `ApiError.reason` values of `POST /api/orders/:id/cancel`. */
+export const CHECKOUT_CANCEL_REASONS = ['already-paid'] as const;
+export type CheckoutCancelReason = (typeof CHECKOUT_CANCEL_REASONS)[number];
+
+/** Both checkboxes ticked (18+ and immediate supply), with the version of the text the person saw. */
+export interface CheckoutConsent {
+  age18: true;
+  immediateSupply: true;
+  textVersion: string;
+}
+
+export interface CheckoutStartRequest {
+  product: Product;
+  /** Guest: the email for the receipt and the pass. A signed-in buyer may still send the form email. */
+  email?: string;
+  /** Own-site path the person returns to (the server adds `?order=<id>`). */
+  returnPath: string;
+  /** Idempotency key per subject. */
+  clientId: string;
+  /** Price version from `site` the person saw; a mismatch gives `price-changed`. */
+  priceVersion: number;
+  consent: CheckoutConsent;
+}
+
+export const ORDER_STATUSES = ['open', 'pending', 'paid', 'declined', 'cancelled', 'expired', 'refunded'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export interface Order {
+  id: string;
+  clientId: string;
+  product: Product;
+  status: OrderStatus;
+  price?: Money;
+  priceVersion?: number;
+  pendingSince?: number;
+  createdAt: number;
+  updatedAt: number;
+  email?: string;
+}
+
+export interface CheckoutSession {
+  order: Order;
+  /** Creem hosted checkout page (full URL). */
+  checkoutUrl: string;
+}
+
+/** Event `order` on the personal channel `orders:user#<id>`. */
+export interface OrderEvent {
+  type: 'order';
+  order: Order;
+}
+
+/** Final states: polling stops after them (`refunded` included, per the SPEC-17 contract). */
+export function isFinalOrder(status: OrderStatus): boolean {
+  return status === 'paid' || status === 'declined' || status === 'cancelled' || status === 'expired' || status === 'refunded';
+}

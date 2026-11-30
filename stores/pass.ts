@@ -17,6 +17,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { getService } from '@/lib/api/services';
+import { LEGAL_TEXT_VERSIONS, type CheckoutConsent } from '@/lib/api/contracts/checkout';
 import { authActions, currentSession, hasPassNow } from '@/lib/api/hooks/auth';
 import { isEmail } from '@/lib/auth/email';
 import type { Ms } from '@/lib/data/types';
@@ -59,7 +60,8 @@ export interface PassFlowState {
   /** «Оформити з Google» (гість): імітований вхід Google, далі — оплата. */
   startGoogle(): void;
   /** «Оформити пас» того, хто увійшов, і «Спробувати ще». `afterStart` — фаза «переходимо» лише після згоди сервісу. */
-  pay(opts?: { afterStart?: boolean }): void;
+  /** `consent` і `priceVersion` дає форма (W40); без них — остання редакція згод і перша версія ціни (сторінка ще без галочок). */
+  pay(opts?: { afterStart?: boolean; consent?: CheckoutConsent; priceVersion?: number }): void;
   /** Тестова кнопка «підтвердити» (у `http` — вебхук; у `sim` — `CheckoutSettler` за часом сайту). */
   confirm(): void;
   /** Нове оформлення (вихід з акаунта, «Не ти?», закриття успіху). */
@@ -167,7 +169,14 @@ export const usePassStore = create<PassFlowState>()(
       listen();
       const signedIn = (currentSession()?.user ?? null) !== null;
       void getService('checkout')
-        .start({ product: { kind: 'pass' }, ...(signedIn ? {} : { email: get().email }), returnPath: '/pass/', clientId })
+        .start({
+          product: { kind: 'pass' },
+          ...(signedIn ? {} : { email: get().email }),
+          returnPath: '/pass/',
+          clientId,
+          priceVersion: opts?.priceVersion ?? 1,
+          consent: opts?.consent ?? { age18: true, immediateSupply: true, textVersion: LEGAL_TEXT_VERSIONS.at(-1)! },
+        })
         .then((res) => {
           if (get().clientId !== clientId) return;
           set({ starting: false });

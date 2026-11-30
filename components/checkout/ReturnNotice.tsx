@@ -11,7 +11,7 @@
  *     рішення власника 2026-11-14): вікном входу на місці чату, а на сторінці без вікон (`/pass/`) — сторінкою `/signup/`.
  *     Той, хто вже мав акаунт, кроку не бачить.
  * Обидві — спокійна смуга в потоці сторінки (як «Немає з’єднання»), не поверх відео. Параметр прибираємо з адреси одразу.
- * У `sim`: `/pass/?order=demo-paid` (`demo-pending`, `demo-declined`, `demo-expired`, `demo-cancelled`, `demo-toast-paid`),
+ * У `sim`: `/pass/?order=demo-paid` (`demo-pending`, `demo-declined`, `demo-expired`, `demo-cancelled`, `demo-refunded`),
  * затримка — `&simDelay=checkout.status:60000`, мережа — `&simFail=checkout.status:network`; Google — `/?signin=google`,
  * `/?signin=google&error=cancelled`, «завершуємо» — `&simDelay=auth.session:5000`; повний перехід Google з новим акаунтом —
  * перемикач «Google: повним переходом сторінки» (`window.__t2f.setGoogleRedirect(true)`) і «Увійти з Google».
@@ -73,8 +73,7 @@ const KIND: Record<OrderReturnState['kind'], StatusKind> = {
 function OrderNotice({ orderId, onClose }: { orderId: string; onClose: () => void }) {
   const t = useTranslations('pay.return');
   const { state, retry } = useOrderReturn(orderId);
-  const toast = state.order?.product.kind === 'toast';
-  const key = state.kind === 'paid' ? (toast ? 'paidToast' : 'paidPass') : state.kind;
+  const key = state.kind === 'paid' ? 'paidPass' : state.kind;
   const final = state.kind !== 'checking' && state.kind !== 'pending';
   return (
     <Strip

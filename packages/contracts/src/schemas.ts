@@ -88,3 +88,5 @@ export * from './passport.schemas';
 export * from './authorPath.schemas';
 
 export * from './chat.schemas';
+
+export * from './checkout.schemas';

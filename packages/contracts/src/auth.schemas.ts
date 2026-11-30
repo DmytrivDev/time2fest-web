@@ -57,6 +57,8 @@ export const sessionSchema = z
     passSince: ms.nullable(),
     passNight: z.string().regex(/^\d{4}-\d{2}$/).optional(),
     devicePass: z.object({ email, since: ms }).strict().nullable(),
+    /** SPEC-17 AC-33/AC-61: the bought pass was refunded and no active pass exists. Additive. */
+    passRefund: z.object({ status: z.literal('refunded'), refundedAt: ms }).strict().optional(),
     code: codeInfoSchema.nullable(),
   })
   .strict();
