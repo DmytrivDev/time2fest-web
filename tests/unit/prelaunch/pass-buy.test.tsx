@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
-/** SPEC-17 AC-55 (W48): оплата пасу гостем на передстартовій збірці — шов `noApi`, посилання, опитування замовлення. */
+/** SPEC-17 AC-55 (W48): оплата пасу гостем на передстартовій збірці — сесія пристрою (справжній сервіс входу), посилання, опитування замовлення. */
 import { renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { authActions, authSession, currentSession, hasPassNow } from '@/lib/api/hooks/auth';
+import { createHttpAuth } from '@/lib/api/http/auth';
 import { createHttpCheckout } from '@/lib/api/http/checkout';
 import type { ProfileFetch } from '@/lib/api/http/profile';
-import { authActions, authSession, currentSession, hasPassNow, refreshDeviceSession } from '@/lib/prelaunch/noApi/auth';
+import { setServicesForTest } from '@/lib/api/services';
+import { refreshDeviceSession } from '@/lib/prelaunch/deviceSession';
 import { PASS_SIGN_IN as FULL_SIGN_IN, usePassBuyLinks as useFullLinks } from '@/lib/pass/buyLinks';
 import { PAY } from '../api/checkout-req';
 
@@ -14,8 +17,14 @@ const GUEST = { user: null, guestId: 'g1', hasPass: false, passOn: null, passSin
 const WITH_PASS = { ...GUEST, hasPass: true, passOn: 'device', passSince: 5, devicePass: { email: 'a@b.co', since: 5 } };
 const ORDER = { id: 'o1', clientId: 'c1', product: { kind: 'pass' }, status: 'pending', createdAt: 1, updatedAt: 2 };
 
+let restore: () => void = () => undefined;
+beforeEach(() => {
+  // Передстартова збірка — режим `http`: сервіс входу — справжній адаптер (`fetch` — заглушка тесту).
+  restore = setServicesForTest({ auth: createHttpAuth() });
+});
 afterEach(() => {
   authSession.reset();
+  restore();
   vi.unstubAllGlobals();
 });
 
@@ -44,9 +53,11 @@ describe('prelaunch pass seam', () => {
     expect(hasPassNow()).toBe(false);
   });
 
-  it('sign-in actions are unavailable', async () => {
-    expect((await authActions.requestCode('a@b.co', 'signin')).ok).toBe(false);
-    expect((await authActions.google({ returnPath: '/pass/' })).ok).toBe(false);
+  it('sign-in goes to the real server (code by email, Better Auth)', async () => {
+    const f = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ok: true, value: { email: 'a@b.co', intent: 'signin', expiresAt: 9, resendAt: 1, attemptsLeft: 5 } }) }));
+    vi.stubGlobal('fetch', f);
+    await authActions.requestCode('a@b.co', 'signin');
+    expect(f).toHaveBeenCalledWith('/api/auth/email-otp/send-verification-otp', expect.objectContaining({ method: 'POST', credentials: 'include' }));
     expect(FULL_SIGN_IN).toBe(true);
   });
 

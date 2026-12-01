@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ENABLED_ROUTES } from '../../lib/prelaunch/pages.mjs';
+import { ENABLED_ROUTES, PRIVATE_ROUTES } from '../../lib/prelaunch/pages.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -14,6 +14,8 @@ export const LOCALE_STATUS = { en: 'draft', uk: 'ready', es: 'draft', fr: 'draft
 
 /** Сторінки без мови — список дозволених сторінок (`lib/prelaunch/pages.mjs`, спільний із навігацією сайту). */
 export const STATIC_ROUTES = ENABLED_ROUTES;
+/** Закриті сторінки (вхід, кабінет, графік): у збірці є, пошуковикам — ні (`noindex`, поза `sitemap`). */
+export { PRIVATE_ROUTES };
 
 /** Теки з `public/`, потрібні передстартовому сайту (звуки ефіру й копія завантажувача YouTube — ні). */
 export const PUBLIC_ENTRIES = ['_next', 'brand', 'flags', 'emoji', '_headers'];
@@ -39,7 +41,7 @@ export function prelaunchLocales(only = process.env.T2F_PRELAUNCH_LOCALES) {
 
 /** Усі дозволені сторінки однієї мови (шляхи без мови). */
 export function allowedRoutes() {
-  return [...STATIC_ROUTES, ...countrySlugs().map((s) => `/country/${s}/`)];
+  return [...STATIC_ROUTES, ...PRIVATE_ROUTES, ...countrySlugs().map((s) => `/country/${s}/`)];
 }
 
 /** Де сторінка мови лежить у `out-prelaunch`: головна мова — в корені, решта — під `/<мова>/`. */

@@ -2,18 +2,21 @@
 
 /**
  * Шапка мовного дерева — та сама, що на сайті (`components/shell/Header` і його стилі `header.module.css`): лого,
- * «Головна · Країни · Ціни» текстом, «Новорічний пас» — окрема золота кнопка праворуч, капсула «Меню». Без входу,
- * дзвоника й «Сказати тост». Перемикач мов — свій (рішення власника 2026-11-18: «вибір мови лишається як зараз»).
+ * «Головна · Країни · Ціни» текстом, «Новорічний пас» — окрема золота кнопка праворуч, капсула «моє» як на сайті
+ * (дзвіночок | «Увійти» / аватар → кабінет | «Меню»; з 2026-12-01). Без «Сказати тост». Перемикач мов — свій (рішення власника 2026-11-18: «вибір мови лишається як зараз»).
  * Закріплена завжди (рішення власника 2026-11-19): на головній при вході прозора поверх банера, з прокручуванням
  * стає залитою; на інших сторінках — залита одразу.
  */
 import { useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
+import { useHeaderPass, useHeaderUser } from '@/components/auth/session';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
+import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
 import hs from '@/components/shell/header.module.css';
 import type { Locale } from '@/i18n/locales';
+import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { isPageEnabled, localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { LangSwitch } from './LangSwitch';
 import { SiteMenu } from './SiteMenu';
@@ -45,6 +48,11 @@ export function SiteHeader({
   overlay?: boolean;
 }) {
   const t = useTranslations('prelaunch.header');
+  const th = useTranslations('header');
+  const user = useHeaderUser();
+  const hasPass = useHeaderPass();
+  // Сповіщень на сервері ще немає (SPEC-19): дзвіночок як на сайті, лічильник — наступним кроком.
+  const unread = 0;
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(overlay);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -92,7 +100,40 @@ export function SiteHeader({
               <span className={hs.passFull}>{t('pass')}</span>
             </NextLink>
           ) : null}
-          <div className={cn(hs.mine, s.menuWrap)} ref={wrapRef}>
+          {/* Капсула «моє» сайту (`components/shell/Header`): сповіщення | кабінет | меню. */}
+          <div className={cn(hs.mine, s.menuWrap)} ref={wrapRef} data-header-mine="">
+            <button
+              type="button"
+              aria-label={th('notifications', { count: unread })}
+              className={cn('t2f-focus', hs.icon, hs.bell, unread > 0 && hs.bellOn)}
+            >
+              <Icon name="bell" size={20} />
+            </button>
+            <span aria-hidden="true" className={hs.sep} />
+            {user ? (
+              <NextLink
+                href={localeHref(locale, PAGES.account)}
+                aria-current={current === 'account' ? 'page' : undefined}
+                aria-label={hasPass ? th('profilePass', { name: user.name }) : th('profile', { name: user.name })}
+                data-header-account=""
+                className={cn('t2f-focus', hs.icon, hs.account)}
+              >
+                <HeaderAvatar user={user} pass={hasPass} label={th('passLabel')} />
+              </NextLink>
+            ) : (
+              <NextLink
+                href={localeHref(locale, PAGES.login)}
+                onClick={() => rememberReturn(currentPath())}
+                aria-current={current === 'login' || current === 'signup' ? 'page' : undefined}
+                aria-label={th('signIn')}
+                data-header-account=""
+                className={cn('t2f-focus', hs.text, hs.account, hs.signIn)}
+              >
+                <Icon name="user" size={20} />
+                <span className={hs.label}>{th('signIn')}</span>
+              </NextLink>
+            )}
+            <span aria-hidden="true" className={hs.sep} />
             <button
               type="button"
               ref={btnRef}

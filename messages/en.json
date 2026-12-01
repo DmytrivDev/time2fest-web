@@ -593,6 +593,22 @@
       "credits": {
         "title": "Photo and video credits",
         "description": "Who made the photos and videos on Time2Fest, where they come from and under which licenses."
+      },
+      "login": {
+        "title": "Sign in",
+        "description": "Sign in to Time2Fest with a code from your email or with Google."
+      },
+      "signup": {
+        "title": "Create an account",
+        "description": "A Time2Fest account: your space, My schedule and the New Year Pass on every device."
+      },
+      "account": {
+        "title": "My account",
+        "description": "Your Time2Fest account: profile, New Year Pass, settings and data."
+      },
+      "schedule": {
+        "title": "My schedule",
+        "description": "Your New Year’s Eve plan: the countries and time zones where you’ll meet midnight."
       }
     },
     "header": {

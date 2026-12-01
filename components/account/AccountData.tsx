@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { profileActions, useSession } from '@/lib/api/hooks/auth';
+import { sitePath } from '@/lib/auth/paths';
 import { Row } from './AccountParts';
 import { useSave } from './useSave';
 import s from './account.module.css';
@@ -35,7 +36,7 @@ export function AccountData() {
   const remove = async () => {
     if (del.state === 'saving') return;
     const res = await del.run(profileActions.deleteAccount());
-    if (res.ok) router.push('/');
+    if (res.ok) router.push(sitePath('home'));
   };
   return (
     <section id="data" aria-labelledby="data-h" className={s.card}>

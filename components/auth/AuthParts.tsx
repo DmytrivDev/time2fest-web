@@ -13,7 +13,8 @@ import NextLink from 'next/link';
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Reveal } from '@/components/primitives/Reveal';
-import { PASS_HREF, useGetPass } from '@/components/pass/PassWindow';
+import { useGetPass } from '@/components/pass/PassWindow';
+import { useSitePath } from '@/lib/auth/paths';
 import { IS_DEMO_BUILD } from '@/lib/env';
 import { formatShortCountdown } from '@/lib/i18n/time';
 import { useDevCode, useHasPass } from '@/lib/api/hooks/auth';
@@ -435,8 +436,9 @@ export function PassPerks({ from = 0, to = PERKS.length, dense, id }: { from?: n
 /** «Дізнатись більше про Новорічний пас →» — сторінка пасу (правка власника 2026-10-30): під кнопками розгорнутої картки. */
 export function PassMoreLink({ className }: { className?: string }) {
   const t = useTranslations('auth.passHint');
+  const path = useSitePath();
   return (
-    <NextLink href="/pass/" className={cn('t2f-focus', s.moreLink, className)}>
+    <NextLink href={path('pass')} className={cn('t2f-focus', s.moreLink, className)}>
       {t('more')}
       <Icon name="arrow-right" size={16} />
     </NextLink>
@@ -473,9 +475,10 @@ function ToggleButton({
  */
 function GetPassButton({ toPage, className, children }: { toPage?: boolean; className: string; children: ReactNode }) {
   const getPass = useGetPass();
+  const path = useSitePath();
   if (toPage)
     return (
-      <NextLink href={PASS_HREF} className={className} data-action="get-pass">
+      <NextLink href={path('pass')} className={className} data-action="get-pass">
         {children}
       </NextLink>
     );

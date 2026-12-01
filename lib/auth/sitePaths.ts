@@ -1,0 +1,16 @@
+/**
+ * Сторінки входу, кабінету й «Мого графіка» та сусідні з ними (шлях без мови). Одна таблиця для `lib/auth/paths.ts`
+ * (повний сайт) і `lib/prelaunch/paths.ts` (передстартова збірка — ті самі шляхи мовою сторінки).
+ */
+export const SITE_PATHS = {
+  home: '/',
+  login: '/login/',
+  signup: '/signup/',
+  account: '/account/',
+  schedule: '/schedule/',
+  pass: '/pass/',
+  passport: '/passport/',
+  payments: '/payments/',
+} as const;
+
+export type SitePathKey = keyof typeof SITE_PATHS;

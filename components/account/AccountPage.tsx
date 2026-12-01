@@ -26,7 +26,11 @@ import { CabinetNav } from './CabinetNav';
 import { useActiveSection, useChatSlot, useGuestRedirect } from './useAccountPage';
 import s from './account.module.css';
 
-export function AccountPage() {
+/**
+ * `skeletonTitle` — у статичному HTML (до гідратації) прихований заголовок сторінки: передстартовий сайт вимагає рівно
+ * один `<h1>` на сторінці (`check:prelaunch`). Повний сайт його не передає — вигляд і розмітка без змін.
+ */
+export function AccountPage({ skeletonTitle = false }: { skeletonTitle?: boolean } = {}) {
   const t = useTranslations('account');
   const hydrated = useHydrated();
   const user = useHeaderUser();
@@ -44,6 +48,7 @@ export function AccountPage() {
   if (!hydrated || !user)
     return (
       <div id="content" tabIndex={-1} className="focus:outline-none" data-page="S-ACCOUNT">
+        {skeletonTitle ? <h1 className="sr-only">{t('title')}</h1> : null}
         <AccountSkeleton />
       </div>
     );

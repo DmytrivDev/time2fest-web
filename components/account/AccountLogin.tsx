@@ -11,6 +11,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, profileActions, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
+import { sitePath } from '@/lib/auth/paths';
 import { Row } from './AccountParts';
 import s from './account.module.css';
 
@@ -241,7 +242,7 @@ export function AccountLogin() {
             type="button"
             onClick={() => {
               void authActions.signOut();
-              router.push('/');
+              router.push(sitePath('home'));
             }}
             className={cn('t2f-focus', s.link)}
           >

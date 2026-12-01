@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { cn } from '@/components/primitives/cn';
-import { roundFlagSrc } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { DemoClock } from '@/components/dev/DemoClock';
 import { WhenCanToast } from '@/components/toast/useToastSeason';
@@ -14,12 +13,10 @@ import { HeaderDock } from './HeaderDock';
 import { CelebrationBackdrop, CelebrationContent, type HeaderCelebrationProps } from './HeaderCelebration';
 import styles from './header.module.css';
 
-export interface HeaderUser {
-  /** Нік; з нього береться літера аватара й назва кнопки. */
-  name: string;
-  /** Прапор, обраний при реєстрації (ISO); фон аватара. */
-  flag?: string;
-}
+// Аватар шапки — окремим модулем (його бере й шапка передстартового сайту без решти шапки).
+import { HeaderAvatar, type HeaderUser } from './HeaderAvatar';
+
+export { HeaderAvatar, type HeaderUser };
 
 export interface HeaderProps {
   /** Є активний Новорічний пас: кнопки «Новорічний пас» немає, на аватарі — золоте кільце й ярлик «ПАС». */
@@ -63,17 +60,6 @@ export interface HeaderProps {
   /** Після свята аватар один раз світиться золотом (≈ 1,5 с). */
   avatarGlow?: boolean;
   className?: string;
-}
-
-/** Аватар: круглий прапор під темною вуаллю й перша літера; з пасом — золоте кільце й ярлик «ПАС». */
-export function HeaderAvatar({ user, pass, label }: { user: HeaderUser; pass: boolean; label: string }) {
-  const src = user.flag ? roundFlagSrc(user.flag) : null;
-  return (
-    <span aria-hidden="true" data-header-avatar="" className={cn(styles.avatar, pass && styles.avatarPass)} style={src ? { backgroundImage: `linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.55)), url(${src})` } : undefined}>
-      {user.name.trim().charAt(0).toUpperCase()}
-      {pass ? <span className={styles.passTag}>{label}</span> : null}
-    </span>
-  );
 }
 
 /**

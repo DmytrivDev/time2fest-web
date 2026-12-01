@@ -144,8 +144,11 @@ describe('_redirects', () => {
     // І з кінцевою рискою: правило краю «без риски → з рискою» спрацьовує раніше за `_redirects`.
     expect(map.get('/es/agreement/')).toBe('/es/terms/');
     expect(map.get('/fr/contact/')).toBe('/fr/');
-    expect(map.get('/login/')).toBe('/');
-    expect(map.get('/fr/login')).toBe('/fr/');
+    expect(map.get('/register/')).toBe('/');
+    expect(map.get('/fr/register')).toBe('/fr/');
+    // Вхід — знову сторінка (2026-12-01): правила немає.
+    expect(map.has('/login/')).toBe(false);
+    expect(map.has('/fr/login')).toBe(false);
     expect(map.get('/api/sitemap.xml')).toBe('/sitemap.xml');
     expect(map.get('/country/kosovo')).toBe('/countries/');
     expect(map.get('/country/t%C3%BCrkiye')).toBe('/country/turkey/');

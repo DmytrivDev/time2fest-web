@@ -28,6 +28,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { useStamps } from '@/lib/api/hooks/passport';
+import { hasSitePage, useSitePath } from '@/lib/auth/paths';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import type { Stamp } from '@/lib/data/types';
@@ -90,6 +91,7 @@ export function SchedulePage() {
   const passWindows = useOfferWindows();
   const overlay = useOverlay();
   const getPass = useGetPass();
+  const sitePath = useSitePath();
   const data = getData();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [showRest, setShowRest] = useState(false);
@@ -323,10 +325,12 @@ export function SchedulePage() {
                 : t('path.countsMet', { met: new Set(met.map((p) => p.flagCode)).size })
               : t('path.empty')}
           </span>
-          <NextLink href="/passport/" className={cn('t2f-focus', s.passportLink)}>
-            {t('path.passport')}
-            <Icon name="chevron-right" size={14} />
-          </NextLink>
+          {hasSitePage('passport') ? (
+            <NextLink href={sitePath('passport')} className={cn('t2f-focus', s.passportLink)}>
+              {t('path.passport')}
+              <Icon name="chevron-right" size={14} />
+            </NextLink>
+          ) : null}
         </div>
         {/* Мапа в рамці, легенда — під рискою в тій самій рамці (правка власника 2026-11-06). Мапа шляху — у пасі
             (рішення власника 2026-11-07): без пасу затемнена, без точок, з карткою пасу; з пасом — і відвідані країни. */}

@@ -14,6 +14,11 @@ export const PAGES = {
   refunds: '/refunds/',
   rules: '/rules/',
   credits: '/credits/',
+  // Закриті сторінки (`PRIVATE_ROUTES`): вхід, кабінет, «Мій графік».
+  login: '/login/',
+  signup: '/signup/',
+  account: '/account/',
+  schedule: '/schedule/',
 } as const;
 export type PageKey = keyof typeof PAGES;
 

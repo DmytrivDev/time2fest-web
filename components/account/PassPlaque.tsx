@@ -12,6 +12,7 @@ import { useOpenPassWindow } from '@/components/pass/PassWindow';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { useSession } from '@/lib/api/hooks/auth';
+import { hasSitePage, useSitePath } from '@/lib/auth/paths';
 import { getData } from '@/lib/data/load';
 import { isCelebrating } from '@time2fest/rules/time';
 import { useNow } from '@/lib/time/TimeProvider';
@@ -20,6 +21,7 @@ import s from './account.module.css';
 export function PassPlaque({ hasPass }: { hasPass: boolean }) {
   const t = useTranslations('account.pass');
   const openPass = useOpenPassWindow();
+  const path = useSitePath();
   const celebrating = isCelebrating(useNow({ granularity: 'minute' }), getData());
   const session = useSession().session;
   // SPEC-17 AC-52: пас повернено (стан №9) — лише коли активного паса немає.
@@ -49,20 +51,22 @@ export function PassPlaque({ hasPass }: { hasPass: boolean }) {
         {hasPass ? (
           <>
             {/* TODO(квитанція): посилання на квитанцію Creem (лист від Creem) — поки сторінка «Оплата й повернення». */}
-            <NextLink href="/payments/" className={cn('t2f-focus', s.link)}>
-              {t('receipt')}
-            </NextLink>
-            <NextLink href="/pass/" className={cn('t2f-focus t2f-transition', s.btn, s.line)}>
+            {hasSitePage('payments') ? (
+              <NextLink href={path('payments')} className={cn('t2f-focus', s.link)}>
+                {t('receipt')}
+              </NextLink>
+            ) : null}
+            <NextLink href={path('pass')} className={cn('t2f-focus t2f-transition', s.btn, s.line)}>
               {t('what')}
             </NextLink>
           </>
         ) : (
           <>
-            <NextLink href="/pass/" className={cn('t2f-focus', s.link, s.under)}>
+            <NextLink href={path('pass')} className={cn('t2f-focus', s.link, s.under)}>
               {t('more')}
             </NextLink>
             <NextLink
-              href="/pass/"
+              href={path('pass')}
               onClick={(e) => {
                 if (!celebrating) return;
                 e.preventDefault();

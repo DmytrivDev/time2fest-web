@@ -16,11 +16,11 @@ import { OverlayManager } from '@/components/shell/OverlayManager';
 import s from './site.module.css';
 
 /** «Перейти до вмісту» мовою сторінки: перше в порядку Tab, видно лише у фокусі (як `SkipLinks` сайту). */
-function SkipLink() {
+function SkipLink({ to }: { to: string }) {
   const t = useTranslations('a11y');
   return (
     <a
-      href="#content"
+      href={`#${to}`}
       className="t2f-focus fixed left-2 top-2 z-50 -translate-y-24 rounded-md bg-surface-raised px-4 py-3 text-label-button text-text focus:translate-y-0"
     >
       {t('skipToContent')}
@@ -34,6 +34,9 @@ export function SiteShell({
   page,
   overlay = false,
   langPath,
+  mainId = 'content',
+  ownMain = false,
+  skipTo = 'content',
   children,
 }: {
   site: SiteData;
@@ -44,6 +47,12 @@ export function SiteShell({
   overlay?: boolean;
   children: ReactNode;
   langPath?: string;
+  /** `id` обгортки `<main>`; `null` — без нього (сторінка сама ставить `id="content"`, як кабінет). */
+  mainId?: string | null;
+  /** Сторінка має власний `<main>` (вхід, `AuthPage`) — без обгортки. */
+  ownMain?: boolean;
+  /** Куди веде «Перейти до вмісту». */
+  skipTo?: string;
 }) {
   return (
     <SiteProvider site={site}>
@@ -51,15 +60,19 @@ export function SiteShell({
       <OverlayManager>
         <LangPathContext.Provider value={langPath ?? null}>
           <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale}>
-            <SkipLink />
+            <SkipLink to={skipTo} />
             <SiteHeader locale={site.locale} current={current} overlay={overlay} />
-            <main
-              id="content"
-              tabIndex={-1}
-              className={cn('focus:outline-none', !overlay && s.main)}
-            >
-              {children}
-            </main>
+            {ownMain ? (
+              children
+            ) : (
+              <main
+                id={mainId ?? undefined}
+                tabIndex={mainId ? -1 : undefined}
+                className={cn('focus:outline-none', !overlay && s.main)}
+              >
+                {children}
+              </main>
+            )}
             <SiteFooter locale={site.locale} />
             <LangHint locale={site.locale} />
           </div>

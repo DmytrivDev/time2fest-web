@@ -15,6 +15,7 @@ import { useEffect, useRef } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { formatClock } from '@/lib/i18n/time';
 import { useSession } from '@/lib/api/hooks/auth';
+import { useSitePath } from '@/lib/auth/paths';
 import {
   AccountPerks,
   AgeLine,
@@ -138,6 +139,7 @@ function onSubmit(flow: AuthFlow) {
 function SigninForm({ flow, stream, onSwitchMode }: { flow: AuthFlow; stream: boolean; onSwitchMode?: () => void }) {
   const t = useTranslations('auth');
   const err = useEmailError(flow);
+  const path = useSitePath();
   return (
     <form noValidate onSubmit={onSubmit(flow)} className="flex flex-col">
       {stream ? (
@@ -165,7 +167,7 @@ function SigninForm({ flow, stream, onSwitchMode }: { flow: AuthFlow; stream: bo
       <SwitchRow
         question={t('signin.noAccount')}
         label={t('signin.createLink')}
-        href="/signup/"
+        href={path('signup')}
         onClick={onSwitchMode}
         mt={stream ? 8 : undefined}
       />
@@ -178,6 +180,7 @@ function SigninForm({ flow, stream, onSwitchMode }: { flow: AuthFlow; stream: bo
 function SignupForm({ flow, stream, onSwitchMode }: { flow: AuthFlow; stream: boolean; onSwitchMode?: () => void }) {
   const t = useTranslations('auth');
   const err = useEmailError(flow);
+  const path = useSitePath();
   return (
     <form noValidate onSubmit={onSubmit(flow)} className="flex flex-col">
       {stream ? (
@@ -199,7 +202,7 @@ function SignupForm({ flow, stream, onSwitchMode }: { flow: AuthFlow; stream: bo
       <SwitchRow
         question={t('signup.haveAccount')}
         label={t('signup.signinLink')}
-        href="/login/"
+        href={path('login')}
         onClick={onSwitchMode}
         mt={12}
       />

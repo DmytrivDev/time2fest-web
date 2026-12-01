@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { authCodeError, type AuthIntent } from '@/lib/api/contracts/auth';
 import { authActions, useSession } from '@/lib/api/hooks/auth';
 import { isEmail } from '@/lib/auth/email';
+import { isAuthPath } from '@/lib/auth/paths';
 import { currentPath, returnPath } from '@/lib/auth/returnTo';
 import { useTestControls } from '@/stores/testControls';
 
@@ -227,7 +228,7 @@ export function useAuthFlow({ mode, initialStep, initialEmail = '', onSignedIn }
     const run = new AbortController();
     googleRun.current = run;
     // Куди Google поверне (у `http` — повний перехід): зі сторінки входу — туди, звідки прийшли входити; з вікна — на ту ж сторінку.
-    const back = /^\/(login|signup)(\/|$)/.test(window.location.pathname) ? returnPath() : currentPath();
+    const back = isAuthPath(window.location.pathname) ? returnPath() : currentPath();
     const res = await authActions.google({ returnPath: back, signal: run.signal });
     if (run.signal.aborted) return;
     googleRun.current = null;

@@ -130,6 +130,22 @@
       "credits": {
         "title": "Créditos de fotos y vídeos",
         "description": "Quién hizo las fotos y los vídeos de Time2Fest, de dónde proceden y con qué licencias."
+      },
+      "login": {
+        "title": "Iniciar sesión",
+        "description": "Entra en Time2Fest con un código de tu correo o con Google."
+      },
+      "signup": {
+        "title": "Crear una cuenta",
+        "description": "Una cuenta de Time2Fest: tu espacio, Mi programa y el Pase de Año Nuevo en todos tus dispositivos."
+      },
+      "account": {
+        "title": "Mi cuenta",
+        "description": "Tu cuenta de Time2Fest: perfil, Pase de Año Nuevo, ajustes y datos."
+      },
+      "schedule": {
+        "title": "Mi programa",
+        "description": "Tu plan para Nochevieja: los países y husos horarios donde recibirás la medianoche."
       }
     },
     "prefest": {

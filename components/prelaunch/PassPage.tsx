@@ -13,7 +13,7 @@ import { cn } from '@/components/primitives/cn';
 import { ReturnNotice } from '@/components/checkout/ReturnNotice';
 import { PassBuy, usePassView } from '@/components/pass/PassBuy';
 import { useOrderUpdates } from '@/lib/api/hooks/checkout';
-import { refreshDeviceSession } from '@/lib/prelaunch/noApi/auth';
+import { refreshDeviceSession } from '@/lib/prelaunch/deviceSession';
 import { resumePassFlow } from '@/stores/pass';
 import { Hero } from '@/components/pass/PassPageParts';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';

@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { CHAT_SLOT_ID } from '@/components/primitives/Panel';
+import { useSession } from '@/lib/api/hooks/auth';
+import { sitePath } from '@/lib/auth/paths';
 import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { SECTIONS, type SectionId } from './accountSections';
 
@@ -20,14 +22,15 @@ export function useChatSlot(chatColumn: boolean, signedIn: boolean) {
   return slot;
 }
 
-/** Гість — на вхід, з поверненням сюди. */
+/** Гість — на вхід, з поверненням сюди. Лише коли сесія вже відома (у `http` вона приходить після гідратації). */
 export function useGuestRedirect(hydrated: boolean, user: unknown) {
   const router = useRouter();
+  const { ready } = useSession();
   useEffect(() => {
-    if (!hydrated || user) return;
+    if (!hydrated || !ready || user) return;
     rememberReturn(currentPath());
-    router.replace('/login/');
-  }, [hydrated, user, router]);
+    router.replace(sitePath('login'));
+  }, [hydrated, ready, user, router]);
 }
 
 /** Поточний розділ — останній, чий заголовок дійшов до верхньої третини екрана. */

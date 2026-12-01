@@ -7,7 +7,7 @@ import { useId, useMemo, useState } from 'react';
 import { useHeaderUser } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
-import { HeaderAvatar } from '@/components/shell/Header';
+import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
 import { FlagField } from '@/components/chat/FlagField';
 import { profileActions, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { validateNick, type NickIssue } from '@/lib/chat/nick';

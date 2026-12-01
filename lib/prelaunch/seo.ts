@@ -32,7 +32,14 @@ export type MetaPage =
   | 'refunds'
   | 'rules'
   | 'credits'
+  | 'login'
+  | 'signup'
+  | 'account'
+  | 'schedule'
   | 'notFound';
+
+/** Закриті сторінки (вхід, кабінет, «Мій графік»): `noindex`, без `hreflang`, поза `sitemap` (`PRIVATE_ROUTES`). */
+const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule'];
 
 /** Шлях сторінки без мови (сторінка країни — свій, `/country/<slug>/`). */
 export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound'>, string>> = {
@@ -46,6 +53,10 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   refunds: '/refunds/',
   rules: '/rules/',
   credits: '/credits/',
+  login: '/login/',
+  signup: '/signup/',
+  account: '/account/',
+  schedule: '/schedule/',
 };
 
 export interface PageMetaOptions {
@@ -140,7 +151,7 @@ export async function pageMetadata(
   options: PageMetaOptions = {},
 ): Promise<Metadata> {
   const path = page === 'notFound' ? null : PAGE_PATHS[page];
-  const open = page !== 'notFound';
+  const open = page !== 'notFound' && !PRIVATE_PAGES.includes(page);
   const seo = FROM_SEO.includes(page) ? (SEO[page]?.[locale] ?? SEO[page]?.[DEFAULT_LOCALE]) : undefined;
   if (seo) return seoFields(locale, path, fitTitle(withYear(seo.title)), withYear(seo.description), open);
   const t = await getTranslations({ locale, namespace: `prelaunch.meta.${page}` });

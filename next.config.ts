@@ -83,14 +83,15 @@ const nextConfig: NextConfig = {
             ...(PRELAUNCH_BUILD
               ? {
                   '@/lib/time/TimeProvider': './lib/prelaunch/DeviceTimeProvider.tsx',
-                  // Бекенду ще немає: спільні блоки (мапа) не мають звертатися до шва даних.
-                  '@/lib/api/hooks/auth': './lib/prelaunch/noApi/auth.ts',
+                  // Вхід, кабінет і «Мій графік» — справжні (`/api/auth/*`, `/api/me/*`, з 2026-12-01); адреси — мовою сторінки.
+                  '@/lib/auth/paths': './lib/prelaunch/paths.ts',
+                  // Штампів паспорта ще немає: порожній паспорт, адаптер http/passport не йде в пакет.
                   '@/lib/api/hooks/passport': './lib/prelaunch/noApi/passport.ts',
-                  // Входу й кабінету немає: адаптери http/auth і http/profile не йдуть у пакет (check:prelaunch).
-                  '@/lib/api/http/auth': './lib/prelaunch/noApi/httpAccount.ts',
-                  '@/lib/api/http/profile': './lib/prelaunch/noApi/httpAccount.ts',
-                  // Паспорта на сервері теж немає: адаптер http/passport тягне адреси входу (`/api/auth/get-session`).
-                  '@/lib/api/http/passport': './lib/prelaunch/noApi/httpAccount.ts',
+                  '@/lib/api/http/passport': './lib/prelaunch/noApi/httpPassport.ts',
+                  // Колонки чату на передстартовому сайті немає: «Мій графік» без чату сторінки.
+                  '@/components/chat/PageChat': './lib/prelaunch/noApi/pageChat.ts',
+                  // Тестової панелі немає: вхід бачить перемикачі в типовому стані, без демо-сповіщень і машини часу.
+                  '@/stores/testControls': './lib/prelaunch/noApi/testControls.ts',
                   // Оплата гостем (SPEC-17): картка пасу без входу, вікон і тостів; без ефірного відтворювача й вікон входу в пакеті.
                   '@/lib/pass/buyLinks': './lib/prelaunch/noApi/passBuyLinks.ts',
                   '@/components/pass/PassWindow': './lib/prelaunch/noApi/passWindow.ts',
