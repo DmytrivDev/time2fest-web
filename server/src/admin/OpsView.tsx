@@ -1,6 +1,6 @@
 /** «Моніторинг» view (SPEC-13b AC-37): pure props → markup, `data-testid` on every block and every alarm row. All texts are in `messages.ts`. */
 import type { Overview } from '../ops/overviewSchema';
-import { OPS_TEXT as T } from './messages';
+import { OPS_TEXT as T, SITE_SWITCH_LABELS } from './messages';
 
 export interface OpsViewProps {
   overview: Overview;
@@ -12,6 +12,10 @@ const num = (n: number | null | undefined): string => (n === null || n === undef
 const seconds = (n: number | null): string => (n === null ? T.noData : `${Math.round(n / 1000)} ${T.seconds}`);
 const minutes = (n: number | null): string => (n === null ? T.noData : `${Math.round(n / 60_000)} ${T.minutes}`);
 const bytes = (n: number | null): string => (n === null ? T.noData : `${(n / 1_048_576).toFixed(1)} MB`);
+/** Toast switches and toast metrics stay in the data but are not shown: no toasts this season (2026-11-26). */
+const HIDDEN_SWITCHES: ReadonlySet<string> = new Set(['toasts', 'toastTiers']);
+const hiddenMetric = (key: string): boolean => key.startsWith('toasts.');
+
 const yn = (v: boolean | null): string => (v === null ? T.noData : v ? T.yes : T.no);
 
 function Block({ id, title, unavailable, red, children }: { id: string; title: string; unavailable: boolean; red?: boolean; children?: React.ReactNode }) {
@@ -98,8 +102,10 @@ export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
           <>
             <p>{`${T.version}: ${b.site.version} · ${T.outage}: ${yn(b.site.outage)} · ${T.paymentsPause}: ${b.site.paymentsPause ?? T.no}`}</p>
             <ul>
-              {Object.entries(b.site.switches).map(([k, v]) => (
-                <li key={k}>{`${k}: ${v ? T.on : T.off}`}</li>
+              {Object.entries(b.site.switches)
+                .filter(([k]) => !HIDDEN_SWITCHES.has(k))
+                .map(([k, v]) => (
+                <li key={k}>{`${SITE_SWITCH_LABELS[k] ?? k}: ${v ? T.on : T.off}`}</li>
               ))}
             </ul>
           </>
@@ -186,7 +192,7 @@ export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
       <Block id="pending" title={T.blocks.pending} unavailable={b.pending === null}>
         {b.pending && (
           <ul>
-            {b.pending.rows.map((r) => (
+            {b.pending.rows.filter((r) => !hiddenMetric(r.metricKey)).map((r) => (
               <li key={r.metricKey} data-testid={`ops-pending-${r.metricKey}`}>{`${r.domainTitle} · ${r.title}: ${T.noData} (${T.pendingWave} ${r.ownerWave})`}</li>
             ))}
           </ul>

@@ -102,6 +102,18 @@ describe('Access gate (proxy)', () => {
     }
   });
 
+  it('the admin root / with an owner JWT → 307 to /admin; without a JWT → 403; on a foreign host → not-found', async () => {
+    const owner = jwt(await person(MAIN));
+    const res = await proxy(req('/', owner));
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(`http://${ADMIN_HOST}/admin`);
+    const forwarded = await proxy(req('/', { ...owner, 'x-forwarded-proto': 'https' }));
+    expect(forwarded.headers.get('location')).toBe(`https://${ADMIN_HOST}/admin`);
+    await expect403(await proxy(req('/')));
+    const foreign = await proxy(req('/', owner, 'time2fest.com'));
+    expect(new URL(String(foreign.headers.get('x-middleware-rewrite'))).pathname).toBe(NOT_FOUND_PATH);
+  });
+
   it('AC-6 (B2): on a foreign host /admin and an unknown path leave the proxy with the same status and header names', async () => {
     const shape = async (path: string, headers: Record<string, string>) => {
       const res = await proxy(req(path, headers, 'time2fest.com'));

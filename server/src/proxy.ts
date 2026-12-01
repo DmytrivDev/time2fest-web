@@ -6,6 +6,7 @@
  * whose `Origin` / `Sec-Fetch-Site` show another origin → 403 (CSRF, S4-01). On a pass the request
  * carries a signed identity marker for the second check inside Payload; an inbound marker is always
  * removed. Any error → 403. Admin static assets are gated too (behind Access that is expected).
+ * On the admin host a passed `GET /` is sent on to `/admin` (the root has no page of its own).
  */
 import { NextResponse, type NextRequest } from 'next/server';
 import type { AccessGate } from './access/gate';
@@ -19,6 +20,17 @@ export const ACCESS_JWT_HEADER = 'Cf-Access-Jwt-Assertion';
 export const NOT_FOUND_PATH = '/__t2f-not-found';
 
 const forbidden = () => new Response(null, { status: 403 });
+
+/**
+ * The admin root has no page → 307 to `/admin`. Next needs an absolute `Location`: it is built from the `Host`
+ * the gate has just matched against the admin host (the server sits behind a tunnel, so not from `req.url`)
+ * and the forwarded scheme.
+ */
+function rootRedirect(req: NextRequest): Response {
+  const proto = (req.headers.get('x-forwarded-proto') ?? req.nextUrl.protocol.replace(':', '')).split(',')[0]?.trim() || 'https';
+  const host = req.headers.get('host') ?? req.nextUrl.host;
+  return NextResponse.redirect(new URL('/admin', `${proto}://${host}`), 307);
+}
 
 /** The proxy over an explicit gate and marker (tests); `proxy` uses the process ones. */
 export function proxyWith(gate: () => Promise<AccessGate>, marker: () => IdentityMarker) {
@@ -36,6 +48,7 @@ export function proxyWith(gate: () => Promise<AccessGate>, marker: () => Identit
       });
       if (result.kind === 'deny403') return forbidden();
       if (result.kind === 'notFound404') return NextResponse.rewrite(new URL(NOT_FOUND_PATH, req.url));
+      if (req.nextUrl.pathname === '/' && (req.method === 'GET' || req.method === 'HEAD')) return rootRedirect(req);
       if (result.identity) headers.set(IDENTITY_HEADER, marker().sign(result.identity));
       return NextResponse.next({ request: { headers } });
     } catch {

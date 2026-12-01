@@ -38,6 +38,12 @@ export const SITE_TEXT = {
   pauseManual: 'вручну',
   pauseAuto: 'автоматично',
   choose: 'Оберіть товар',
+  reasonPlaceholder: 'Наприклад: перевірка перед запуском',
+  closed: 'Закриті',
+  roomPlaceholder: 'Назва кімнати',
+  pauseHint: 'Ставиться сама, коли платежі збоять, або вручну.',
+  pauseOn: 'на паузі',
+  pauseOff: 'працюють',
 } as const;
 
 /** Texts of the «Ефір» slice (SPEC-12 AC-50). */
@@ -75,7 +81,6 @@ export const LIVE_TEXT = {
 
 export const SITE_SWITCH_LABELS: Record<string, string> = {
   chat: 'Чат',
-  toasts: 'Тости',
   pass: 'Новорічний пас',
   passGift: 'Пас у подарунок',
   payments: 'Платежі',
@@ -83,14 +88,21 @@ export const SITE_SWITCH_LABELS: Record<string, string> = {
   viewersCount: 'Число людей біля плеєра',
   passOffer: 'Пропозиція паса',
   chatRooms: 'Кімнати чату',
-  toastTiers: 'Рівні тостів',
+};
+
+/** One-line hints under the switches of «Стан сайту». */
+export const SITE_SWITCH_HINTS: Record<string, string> = {
+  chat: 'Чат у кімнатах країн для всіх відвідувачів.',
+  viewersMap: 'Мапа, звідки дивляться люди.',
+  viewersCount: 'Скільки людей зараз біля плеєра.',
+  pass: 'Продаж Новорічного паса.',
+  passGift: 'Купівля паса в подарунок іншій людині.',
+  passOffer: 'Пропозиція купити пас на сторінках сайту.',
+  payments: 'Усі оплати через Creem.',
 };
 
 export const SITE_PRODUCT_LABELS: Record<string, string> = {
   pass: 'Новорічний пас',
-  'toast:2': 'Тост $2',
-  'toast:5': 'Тост $5',
-  'toast:10': 'Тост $10',
 };
 
 /** The Ukrainian text of a reason code; an unknown code gives a generic text (never the raw payload). */

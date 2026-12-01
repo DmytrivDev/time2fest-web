@@ -33,24 +33,37 @@ describe('SiteStateView', () => {
     expect(out).not.toContain('<select');
   });
 
-  it('shows one select per product key with its options when the port lists products', () => {
+  it('shows only the pass select with its options when the port lists products (no toasts this season)', () => {
     const out = html({ ...base, products: fake, selections: { pass: { productId: 'pass-b' } } });
     expect(out).not.toContain('Товарів ще немає');
-    expect(out.match(/<select/g)).toHaveLength(4);
-    for (const key of ['pass', 'toast:2', 'toast:5', 'toast:10']) expect(out).toContain(`data-testid="product-${key}"`);
+    expect(out.match(/<select/g)).toHaveLength(1);
+    expect(out).toContain('data-testid="product-pass"');
+    for (const key of ['toast:2', 'toast:5', 'toast:10']) expect(out).not.toContain(`data-testid="product-${key}"`);
     expect(out).toContain('pass-a — $5.00');
     expect(out).toContain('pass-b — $6.00');
     expect(out).toMatch(/<option value="pass-b" selected/);
   });
 
-  it('renders ten switch rows with values, rooms and tiers', () => {
+  it('renders eight switch rows with values and rooms; no toast switches or tiers', () => {
     const out = html(base);
     const rows = out.match(/data-testid="switch-[A-Za-z]+"/g) ?? [];
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(8);
     expect(out).toContain('Чат: вимкнено');
     expect(out).toContain('room-ua — вимкнено');
-    expect(out).toContain('$5: вимкнено');
-    expect(out).toContain('$2: увімкнено');
+    expect(out).not.toMatch(/toast|тост/i);
+  });
+
+  it('splits between the tabs: site part has chat and rooms, payments part has the pass, pause and prices', () => {
+    const site = html({ ...base, part: 'site' });
+    expect(site).toContain('data-testid="switch-chat"');
+    expect(site).toContain('data-testid="switch-chatRooms"');
+    expect(site).not.toContain('data-testid="switch-pass"');
+    expect(site).not.toContain('data-testid="payments-pause"');
+    const payments = html({ ...base, part: 'payments' });
+    expect(payments).toContain('data-testid="switch-pass"');
+    expect(payments).toContain('data-testid="payments-pause"');
+    expect(payments).toContain('data-testid="site-products"');
+    expect(payments).not.toContain('data-testid="switch-chat"');
   });
 
   it('shows the payments pause mode', () => {

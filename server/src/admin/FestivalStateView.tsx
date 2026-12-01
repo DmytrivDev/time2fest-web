@@ -34,8 +34,11 @@ export function FestivalStateView({ controls }: { controls: boolean }) {
 
   const load = useCallback(async () => {
     const res = await callApi('GET', '/festival-state');
-    if (res.status === 200 && res.body) {
-      setView(res.body as View);
+    // The endpoint answers `{ ok, value }`; a bare view is accepted too.
+    const body = res.body as (View & { value?: undefined }) | { ok?: boolean; value?: View } | null;
+    const value = body && 'value' in body && body.value ? body.value : (body as View | null);
+    if (res.status === 200 && value && Array.isArray(value.moments)) {
+      setView(value);
       setUpdatedAt(String(Date.now()));
       setFailed(false);
     } else {

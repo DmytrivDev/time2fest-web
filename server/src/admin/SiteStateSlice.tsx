@@ -1,16 +1,20 @@
 'use client';
-/** «Стан сайту» slice (SPEC-08 AC-17): polls the owner read path every 5 s (not while the tab is hidden) and sends switches and product choices. */
+/**
+ * «Стан сайту» slice (SPEC-08 AC-17): polls the owner read path every 5 s (not while the tab is hidden) and sends
+ * switches and product choices. `SiteStateSlice` shows the site part (tab «Стан сайту»), `PaymentsSlice` the
+ * pass and payments part (tab «Оплати»); both read and write the same state.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import type { ProductKey } from '@time2fest/contracts';
 import { callApi } from './api';
 import { SITE_TEXT, reasonOf, reasonText } from './messages';
-import { SiteStateView, type SiteStateViewProps } from './SiteStateView';
+import { SiteStateView, type SitePart, type SiteStateViewProps } from './SiteStateView';
 
 const POLL_MS = 5000;
 
 type View = Pick<SiteStateViewProps, 'state' | 'paymentsPause' | 'products' | 'selections'>;
 
-export function SiteStateSlice() {
+function SiteStatePart({ part }: { part: SitePart }) {
   const [view, setView] = useState<View | null>(null);
   const [failed, setFailed] = useState(false);
   const [reason, setReason] = useState('');
@@ -49,6 +53,7 @@ export function SiteStateSlice() {
   return (
     <SiteStateView
       {...view}
+      part={part}
       reason={reason}
       room={room}
       message={message || (failed ? SITE_TEXT.unavailable : '')}
@@ -58,4 +63,12 @@ export function SiteStateSlice() {
       onProduct={(key: ProductKey, productId: string) => void send('/site/product', { key, productId })}
     />
   );
+}
+
+export function SiteStateSlice() {
+  return <SiteStatePart part="site" />;
+}
+
+export function PaymentsSlice() {
+  return <SiteStatePart part="payments" />;
 }
