@@ -1,4 +1,5 @@
 /** «Присутність» view (SPEC-14 W38, AC-19): the season's health records, downtime records and a «Додати простій» form. Records are never edited or removed. */
+import { kyivTime } from './format';
 import { useState } from 'react';
 
 export interface PresenceRecordRow {
@@ -124,7 +125,7 @@ export function PresenceView(props: {
             <tr key={s.node}>
               <td>{s.node}</td>
               <td>{s.samples}</td>
-              <td>{s.lastAt}</td>
+              <td className="t2f-nowrap">{kyivTime(s.lastAt)}</td>
               <td>{s.accepted}</td>
               <td>{s.failed}</td>
             </tr>

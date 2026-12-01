@@ -1,5 +1,5 @@
 'use client';
-/** Interactive part of the unattended slice (AC-38): manual switch, window form, alarm acknowledge. */
+/** Interactive part of the unattended slice (AC-38): manual switch and window form; open alarms live in the «Моніторинг» slice. */
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { callApi, type ApiAnswer } from './api';
@@ -23,16 +23,16 @@ export interface UnattendedControlsProps {
   causeText: string;
   manualUntil: string | null;
   windows: WindowView[];
-  alarms: AlarmView[];
+  /** Ignored: open alarms are listed once, in the «Моніторинг» slice. */
+  alarms?: AlarmView[];
 }
 
-export function UnattendedControls({ on, causeText, manualUntil, windows, alarms }: UnattendedControlsProps) {
+export function UnattendedControls({ on, causeText, manualUntil, windows }: UnattendedControlsProps) {
   const router = useRouter();
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
   const [label, setLabel] = useState('');
   const [message, setMessage] = useState('');
-  const [acked, setAcked] = useState<string[]>([]);
 
   const done = (res: ApiAnswer) => {
     const ok = res.status >= 200 && res.status < 300 && (res.body as { ok?: unknown } | null)?.ok !== false;
@@ -50,13 +50,6 @@ export function UnattendedControls({ on, causeText, manualUntil, windows, alarms
       setStart('');
       setEnd('');
       setLabel('');
-      router.refresh();
-    }
-  }
-
-  async function acknowledge(id: string) {
-    if (done(await callApi('POST', `/alarms/${id}/acknowledge`))) {
-      setAcked((a) => [...a, id]);
       router.refresh();
     }
   }
@@ -97,22 +90,6 @@ export function UnattendedControls({ on, causeText, manualUntil, windows, alarms
         </button>
       </p>
 
-      <h3>Відкриті тривоги</h3>
-      {alarms.length === 0 ? (
-        <p>Відкритих тривог немає.</p>
-      ) : (
-        <ul data-testid="alarms-open">
-          {alarms.map((a) => (
-            <li key={a.id} data-testid="alarm-row">
-              {`${a.source}: ${a.code} (${a.raisedAt}) `}
-              <button type="button" onClick={() => acknowledge(a.id)} data-testid="alarm-ack">
-                Підтвердити
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {acked.length > 0 ? <p data-testid="alarm-acked">{`Підтверджено: ${acked.join(', ')}`}</p> : null}
       {message ? (
         <p role="alert" data-testid="unattended-error">
           {message}

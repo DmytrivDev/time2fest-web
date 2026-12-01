@@ -1,4 +1,5 @@
 /** «Чат» view (SPEC-15 W29, AC-35, AC-36): a text box «Опублікувати» (≤500 characters) and the recent announcements with «Прибрати». */
+import { kyivTime } from './format';
 import { useState } from 'react';
 import { CHAT_TEXT } from './messages';
 
@@ -67,7 +68,7 @@ function QueueTable(props: { queue: QueueRow[]; onAction(messageId: string, acti
       <tbody>
         {props.queue.map((q) => (
           <tr key={q.messageId} data-testid="chat-queue-row">
-            <td>{new Date(q.firstAt).toISOString()}</td>
+            <td className="t2f-nowrap">{kyivTime(q.firstAt)}</td>
             <td>{q.room}</td>
             <td>{q.nick === null ? CHAT_TEXT.erased : `${q.flagCode ? `${q.flagCode} ` : ''}${q.nick}`}</td>
             <td style={{ whiteSpace: 'pre-wrap' }}>{q.text ?? CHAT_TEXT.erased}</td>
@@ -185,7 +186,7 @@ export function ChatView(props: ChatViewProps) {
           <tbody>
             {props.announcements.map((a) => (
               <tr key={a.id}>
-                <td>{new Date(a.createdAt).toISOString()}</td>
+                <td className="t2f-nowrap">{kyivTime(a.createdAt)}</td>
                 <td style={{ whiteSpace: 'pre-wrap' }}>{a.text}</td>
                 <td>
                   {a.deletedAt !== null ? (

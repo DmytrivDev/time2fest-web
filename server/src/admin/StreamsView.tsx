@@ -8,6 +8,7 @@
  * and since when, «Видати новий ключ» and «Відкликати ключ» behind a confirm step; a freshly issued key is shown once
  * from the slice's memory (`issuedKey`), never from the view.
  */
+import { kyivAt } from './format';
 import {
   CANDIDATE_STATES,
   CHANNEL_ID_PATTERN,
@@ -61,7 +62,7 @@ export function AgentKeySection({ agents, confirming = null, issuedKey = null, o
               <strong>{a.email}</strong>
               {' · '}
               <span data-testid={`streams-agent-key-status-${a.adminId}`}>
-                {a.active ? `${K.active}${a.issuedAt ? ` · ${K.issuedAt}: ${a.issuedAt}` : ''}` : K.inactive}
+                {a.active ? `${K.active}${a.issuedAt ? ` · ${K.issuedAt}: ${kyivAt(a.issuedAt)}` : ''}` : K.inactive}
               </span>
             </p>
             {asking ? (
@@ -329,7 +330,7 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
         <ul>
           {view.quota.map((q) => (
             <li key={q.cls} data-testid={`streams-quota-${q.cls}`}>
-              {`${T.cls[q.cls] ?? q.cls}: ${q.used} / ${q.limit} (${q.percent}%) · ${T.resetAt}: ${q.resetAt}`}
+              {`${T.cls[q.cls] ?? q.cls}: ${q.used} / ${q.limit} (${q.percent}%) · ${T.resetAt}: ${kyivAt(q.resetAt)}`}
             </li>
           ))}
         </ul>

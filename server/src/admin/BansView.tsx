@@ -1,4 +1,5 @@
 /** «Бани» view (SPEC-11 W38, AC-22): the ban list with «Зняти бан» and a small «Забанити» form (kind + id). */
+import { kyivTime } from './format';
 import { useState } from 'react';
 
 export interface BanRow {
@@ -43,7 +44,7 @@ export function BansView(props: {
               <tr key={b.id}>
                 <td>{KIND_LABEL[b.kind]}</td>
                 <td>{b.subjectId}</td>
-                <td>{b.createdAt}</td>
+                <td className="t2f-nowrap">{kyivTime(b.createdAt)}</td>
                 <td>{b.source}</td>
                 <td>{b.derived > 0 ? `+${b.derived}` : ''}</td>
                 <td>

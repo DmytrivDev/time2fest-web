@@ -75,7 +75,7 @@ export const LIVE_TEXT = {
   notServed: 'не віддається',
   quota: 'Квота YouTube',
   used: 'використано',
-  resetAt: 'скидання (UTC)',
+  resetAt: 'скидання',
   bucket: { queries: 'Запити', search: 'Пошук', batchGetStats: 'Статистика пакетом' } as Record<string, string>,
 } as const;
 
@@ -229,7 +229,7 @@ export const STREAMS_TEXT = {
   candidates: 'Черга кандидатів',
   noCandidates: 'Кандидатів немає.',
   quota: 'Витрата квоти за добу',
-  resetAt: 'скидання (UTC)',
+  resetAt: 'скидання',
   col: {
     name: 'Назва',
     channelId: 'channelId',
@@ -314,7 +314,7 @@ export const STREAMS_TEXT = {
     none: 'Запису агента пошуку ще немає. Створіть його в «Адміністратори»: «Створити», роль «stream-agent» (без входу паролем), потім поверніться сюди й видайте ключ.',
     active: 'Ключ активний',
     inactive: 'Ключа немає',
-    issuedAt: 'видано (UTC)',
+    issuedAt: 'видано',
     issue: 'Видати новий ключ',
     revoke: 'Відкликати ключ',
     confirmIssue: 'Видати ключ? Його буде показано лише один раз.',
@@ -384,3 +384,125 @@ export const CHAT_TEXT = {
     unattendedWorldSlowSeconds: 'Повільний режим «Світу» без нагляду, с (0–300)',
   } as Record<string, string>,
 } as const;
+
+/** Texts of the «Стан свята» slice. */
+export const FESTIVAL_TEXT = {
+  phase: 'Фаза',
+  slots: 'Поточний пояс',
+  nextSlot: 'наступний',
+  clock: 'Годинник',
+  clockReal: 'справжній',
+  clockVirtual: 'віртуальний',
+  now: 'зараз',
+  epoch: 'епоха',
+  scheduler: 'Планувальник',
+  missed: 'Пропущено за добу',
+  renewed: 'оренду оновлено',
+  ago: 'тому',
+  delay: 'запізнення',
+  edge: 'Розбіжність із краєм',
+  moments: 'Найближчі моменти',
+  noMoments: 'Моментів немає.',
+  nextMoment: 'Наступний',
+  time: 'Час (Київ)',
+  what: 'Що',
+  where: 'Пояс / подія',
+  showMore: 'Показати ще',
+} as const;
+
+const PHASES: Record<string, string> = { before: 'до свята', during: 'свято триває', after: 'свято скінчилось', unknown: 'невідомо' };
+
+/** The festival phase in words; an unknown value is shown as is. */
+export const phaseText = (phase: string): string => PHASES[phase] ?? phase;
+
+const MOMENT_KINDS: Record<string, string> = {
+  'celebration-start': 'Початок святкової ночі',
+  'celebration-end': 'Кінець святкової ночі',
+  'poll-start': 'Старт опитування в чаті',
+  'poll-end': 'Кінець опитування',
+  'pin-end': 'Знято закріп у чаті',
+  'zone-midnight': 'Північ у поясі',
+  'event-moment': 'Північ події',
+  'event-reminder': 'Нагадування про подію',
+  'event-stamp': 'Видача штампа паспорта',
+  'event-handover': 'Передача ефіру наступній події',
+};
+
+/** A scheduler moment kind in words; an unknown kind is shown as is. */
+export const momentKindText = (kind: string): string => MOMENT_KINDS[kind] ?? kind;
+
+/** `utc+1400` → `UTC+14:00`; anything else (an event id) as is. */
+export function zoneText(key: string): string {
+  const m = /^utc([+-])(\d{2})(\d{2})$/i.exec(key);
+  return m ? `UTC${m[1]}${m[2]}:${m[3]}` : key;
+}
+
+/** Texts of grouped alarms and of the journal. */
+export const ALARM_GROUP_TEXT = {
+  times: '×',
+  last: 'остання',
+  ackAll: 'Підтвердити всі',
+  ackOne: 'Підтвердити',
+  whatToDo: 'Що робити',
+  code: 'код',
+} as const;
+
+export const JOURNAL_TEXT = {
+  title: 'Журнал змін',
+  empty: 'Записів ще немає.',
+  time: 'Час (Київ)',
+  who: 'Хто',
+  action: 'Дія',
+  what: 'Що',
+  showMore: 'Показати ще',
+} as const;
+
+const ACTIONS: Record<string, string> = {
+  'scheduler.takeover': 'Перехоплено планувальник',
+  'collection.create': 'Створено запис',
+  'collection.update': 'Змінено запис',
+  'collection.delete': 'Видалено запис',
+  'collection.revert': 'Відкочено зміну',
+  revert: 'Відкочено зміну',
+  'site.switch': 'Перемикач сайту',
+  'site.product': 'Товар для ціни',
+  'live.zone-live': 'Пояс наживо',
+  'live.replace': 'Заміна відео',
+  'live.override': 'Примусово наживо',
+  'live.main': 'Основне відео',
+  'live.hide': 'Сховано відео',
+  'live.approve': 'Схвалено відео',
+  'live.import': 'Імпорт ефіру',
+  'streams.channel': 'Канал джерел',
+  'streams.candidate': 'Кандидат у джерела',
+  'streams.blacklist': 'Чорний список джерел',
+  'streams.channels-import': 'Імпорт каналів',
+  'unattended.set-manual': 'Режим без нагляду вручну',
+  'unattended.transition': 'Зміна режиму без нагляду',
+  'rights.ban': 'Бан',
+  'rights.unban': 'Знято бан',
+  'chat.room.slow': 'Повільний режим кімнати',
+  'chat.reply': 'Відповідь у чаті',
+  'chat.moderation-settings': 'Налаштування модерації',
+  'chat.announcement.publish': 'Оголошення в чаті',
+  'chat.announcement.remove': 'Знято оголошення',
+  'correction.save': 'Поправка події',
+  'catalog.import': 'Імпорт каталогу',
+  'ops.settings': 'Налаштування моніторингу',
+  'presence.downtime-add': 'Простій присутності',
+  'payments.autopause': 'Автопауза платежів',
+  'key.issue': 'Видано ключ',
+};
+
+/** A journal action in words; an unknown action is shown as is. */
+export const actionText = (action: string): string => ACTIONS[action] ?? action;
+
+/** Provider and task states of the «Моніторинг» slice in words; an unknown state is shown as is. */
+export const OPS_STATUS: Record<string, string> = {
+  available: 'доступно',
+  ok: 'гаразд',
+  degraded: 'з перебоями',
+  unavailable: 'недоступно',
+  down: 'не працює',
+  paused: 'на паузі',
+};

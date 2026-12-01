@@ -42,11 +42,11 @@ describe('LiveView', () => {
     expect(out).toContain('&lt;b&gt;x&lt;/b&gt;');
   });
 
-  it('shows the three buckets with used, percent and the reset time in UTC', () => {
+  it('shows the three buckets with used, percent and the reset time in Kyiv time', () => {
     const out = html();
     expect(out.match(/data-testid="quota-/g)).toHaveLength(3);
     expect(out).toContain('50 / 200 (25%)');
-    expect(out).toContain('2027-01-01T07:00:00.000Z');
+    expect(out).toContain('01.01, 09:00 (Київ)');
   });
 
   it('lists the slice in the admin slots after the corrections', () => {

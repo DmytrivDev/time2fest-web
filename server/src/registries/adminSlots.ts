@@ -16,6 +16,7 @@ export type SliceComponent = (props: SliceProps) => ReactNode | Promise<ReactNod
 /** The tabs of the first screen, in display order; the first is shown when `?tab=` is absent or unknown. */
 export const adminTabs = [
   { key: 'site', label: 'Стан сайту' },
+  { key: 'live', label: 'Ефір і джерела' },
   { key: 'payments', label: 'Оплати' },
   { key: 'chat', label: 'Чат і модерація' },
   { key: 'presence', label: 'Присутність' },
@@ -46,8 +47,8 @@ export interface AdminSlotRow {
 export const adminSlotRegistry: readonly AdminSlotRow[] = [
   { key: '05-festival', tab: 'site', order: 5, label: 'Стан свята', load: () => import('../admin/FestivalSlice').then((m) => m.FestivalSlice) },
   { key: '10-corrections', tab: 'site', order: 10, label: 'Поправки подій', load: () => import('../admin/CorrectionsSlice').then((m) => m.CorrectionsSlice) },
-  { key: '15-live', tab: 'site', order: 15, label: 'Ефір', load: () => import('../admin/LiveSlice').then((m) => m.LiveSlice) },
-  { key: '17-streams', tab: 'site', order: 17, label: 'Джерела', load: () => import('../admin/StreamsSlice').then((m) => m.StreamsSlice) },
+  { key: '15-live', tab: 'live', order: 15, label: 'Ефір', load: () => import('../admin/LiveSlice').then((m) => m.LiveSlice) },
+  { key: '17-streams', tab: 'live', order: 17, label: 'Джерела', load: () => import('../admin/StreamsSlice').then((m) => m.StreamsSlice) },
   { key: '20-unattended', tab: 'ops', order: 20, label: 'Режим без нагляду', load: () => import('../admin/UnattendedSlice').then((m) => m.UnattendedSlice) },
   { key: '30-moderation', tab: 'chat', order: 30, label: 'Модерація й AI', load: () => import('../admin/ModerationSlice').then((m) => m.ModerationSlice) },
   { key: '33-chat', tab: 'chat', order: 33, label: 'Чат', load: () => import('../admin/ChatSlice').then((m) => m.ChatSlice) },

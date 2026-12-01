@@ -97,7 +97,7 @@ describe('overview and OpsView', () => {
     expect(out).toContain('data-testid="ops-spend-ai"');
     expect(out).toContain(OPS_TEXT.cloudflareFloor);
     expect(out).toContain(OPS_TEXT.noProvider);
-    expect(out).toContain('(10%)');
+    expect(out).toContain('(10 %)');
   });
 
   it('AC-56: no restore yet → «ще не заміряно»', async () => {

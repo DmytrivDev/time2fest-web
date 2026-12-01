@@ -1,6 +1,12 @@
-/** «Моніторинг» view (SPEC-13b AC-37): pure props → markup, `data-testid` on every block and every alarm row. All texts are in `messages.ts`. */
+/**
+ * «Моніторинг» view (SPEC-13b AC-37): pure props → markup, `data-testid` on every block and every alarm row. All texts
+ * are in `messages.ts`. Open alarms of one kind are one row («… ×N, остання …») with «Підтвердити всі»; the hint
+ * «Що робити» is folded. The other blocks are cards of metrics (small title, big value). Dates are Kyiv time.
+ */
+import type { ReactNode } from 'react';
 import type { Overview } from '../ops/overviewSchema';
-import { OPS_TEXT as T, SITE_SWITCH_LABELS } from './messages';
+import { kyivAt, kyivTime, percent, usd } from './format';
+import { ALARM_GROUP_TEXT as G, OPS_STATUS, OPS_TEXT as T, SITE_SWITCH_LABELS } from './messages';
 
 export interface OpsViewProps {
   overview: Overview;
@@ -8,17 +14,20 @@ export interface OpsViewProps {
   onAcknowledge?: (id: string) => void;
 }
 
-const num = (n: number | null | undefined): string => (n === null || n === undefined ? T.noData : String(n));
-const seconds = (n: number | null): string => (n === null ? T.noData : `${Math.round(n / 1000)} ${T.seconds}`);
-const minutes = (n: number | null): string => (n === null ? T.noData : `${Math.round(n / 60_000)} ${T.minutes}`);
-const bytes = (n: number | null): string => (n === null ? T.noData : `${(n / 1_048_576).toFixed(1)} MB`);
 /** Toast switches and toast metrics stay in the data but are not shown: no toasts this season (2026-11-26). */
 const HIDDEN_SWITCHES: ReadonlySet<string> = new Set(['toasts', 'toastTiers']);
 const hiddenMetric = (key: string): boolean => key.startsWith('toasts.');
 
-const yn = (v: boolean | null): string => (v === null ? T.noData : v ? T.yes : T.no);
+const status = (s: string): string => OPS_STATUS[s] ?? s;
 
-function Block({ id, title, unavailable, red, children }: { id: string; title: string; unavailable: boolean; red?: boolean; children?: React.ReactNode }) {
+const seconds = (n: number | null): string => (n === null ? T.noData : `${Math.round(n / 1000)} ${T.seconds}`);
+const minutes = (n: number | null): string => (n === null ? T.noData : `${Math.round(n / 60_000)} ${T.minutes}`);
+const bytes = (n: number | null): string => (n === null ? T.noData : `${(n / 1_048_576).toFixed(1)} MB`);
+const yn = (v: boolean | null): string => (v === null ? T.noData : v ? T.yes : T.no);
+const when = (v: string | number | null | undefined, empty: string = T.never): string => (v === null || v === undefined ? empty : kyivAt(v));
+
+/** A panel; styled by its place (`.t2f-ops > section`, `.t2f-panels > section`), the class stays `ops-red` only (AC-23). */
+function Block({ id, title, unavailable, red, children }: { id: string; title: string; unavailable: boolean; red?: boolean; wide?: boolean; children?: ReactNode }) {
   return (
     <section data-testid={`ops-${id}`} className={red ? 'ops-red' : undefined}>
       <h3>{title}</h3>
@@ -27,28 +36,73 @@ function Block({ id, title, unavailable, red, children }: { id: string; title: s
   );
 }
 
+/** One metric: small title, big value, optional note. */
+function M({ title, value, note, testId }: { title: string; value: ReactNode; note?: ReactNode; testId?: string }) {
+  return (
+    <div className="t2f-metric" data-testid={testId}>
+      <span className="t2f-metric__title">{title}</span>
+      <span className="t2f-metric__value">{value}</span>
+      {note ? <span className="t2f-metric__note">{note}</span> : null}
+    </div>
+  );
+}
+
+type AlarmItem = NonNullable<Overview['blocks']['alarms']>['items'][number];
+
+/** Open alarms grouped by kind, newest group first. */
+function groupAlarms(items: readonly AlarmItem[]): { first: AlarmItem; ids: string[]; lastAt: string }[] {
+  const groups = new Map<string, { first: AlarmItem; ids: string[]; lastAt: string }>();
+  for (const a of items) {
+    const g = groups.get(a.kind);
+    if (!g) groups.set(a.kind, { first: a, ids: [a.id], lastAt: a.raisedAt });
+    else {
+      g.ids.push(a.id);
+      if (a.raisedAt > g.lastAt) g.lastAt = a.raisedAt;
+    }
+  }
+  return [...groups.values()].sort((x, y) => (x.lastAt < y.lastAt ? 1 : -1));
+}
+
 export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
   const b = overview.blocks;
-  const spendLabel = (row: { key: string; state: string; note?: string }): string => {
+  const spendValue = (r: { unit: string; amount: number | null; ceiling: number | null }): string => {
+    const f = r.unit === 'usd' ? usd : (n: number | null | undefined) => (n === null || n === undefined ? '—' : String(Math.round(n)));
+    return `${f(r.amount)} ${T.spendOf} ${f(r.ceiling)}`;
+  };
+  const spendNote = (row: { key: string; state: string; note?: string }): string => {
     if (row.state === 'no-provider') return T.noProvider;
     if (row.state === 'unknown') return T.unknown;
     return row.key === 'cloudflare' ? T.cloudflareFloor : (row.note ?? '');
   };
+  const pending = b.pending?.rows.filter((r) => !hiddenMetric(r.metricKey)) ?? [];
   return (
-    <div data-testid="ops-slice">
-      <Block id="alarms" title={T.blocks.alarms} unavailable={b.alarms === null}>
+    <div data-testid="ops-slice" className="t2f-ops">
+      {message ? <p role="alert">{message}</p> : null}
+      <Block id="alarms" title={T.blocks.alarms} unavailable={b.alarms === null} wide>
         {b.alarms && (
           <>
-            <p>{`${T.alarmsTotal}: ${b.alarms.total}`}</p>
-            {b.alarms.items.length === 0 ? <p>{T.alarmsEmpty}</p> : null}
-            <ul>
-              {b.alarms.items.map((a) => (
-                <li key={a.id} data-testid={`ops-alarm-${a.id}`}>
-                  {`${a.domainTitle ?? T.unknownDomain} · ${a.kind} · ${a.raisedAt}`}
-                  {a.meaning ? ` — ${a.meaning}` : ''}
-                  {a.action ? ` (${T.action}: ${a.action})` : ''}{' '}
-                  <button type="button" data-testid={`ops-ack-${a.id}`} onClick={() => onAcknowledge?.(a.id)}>
-                    {T.acknowledge}
+            {b.alarms.items.length === 0 ? <p className="t2f-muted">{T.alarmsEmpty}</p> : <p className="t2f-muted">{`${T.alarmsTotal}: ${b.alarms.total}`}</p>}
+            <ul className="t2f-alarms">
+              {groupAlarms(b.alarms.items).map(({ first, ids, lastAt }) => (
+                <li key={first.kind} data-testid={`ops-alarm-${first.id}`} className="t2f-alarm">
+                  <div className="t2f-alarm__main">
+                    <span className="t2f-alarm__title">
+                      {first.meaning ?? first.kind}
+                      {ids.length > 1 ? <strong>{` ${G.times}${ids.length}`}</strong> : null}
+                    </span>
+                    <span className="t2f-muted">
+                      {`${first.domainTitle ?? T.unknownDomain} · ${G.last} ${kyivTime(lastAt)} `}
+                      <span className="t2f-code">{first.kind}</span>
+                    </span>
+                    {first.action ? (
+                      <details className="t2f-more">
+                        <summary>{G.whatToDo}</summary>
+                        <p>{first.action}</p>
+                      </details>
+                    ) : null}
+                  </div>
+                  <button type="button" data-testid={`ops-ack-${first.id}`} onClick={() => ids.forEach((id) => onAcknowledge?.(id))}>
+                    {ids.length > 1 ? G.ackAll : G.ackOne}
                   </button>
                 </li>
               ))}
@@ -56,149 +110,186 @@ export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
           </>
         )}
       </Block>
-      <Block id="log-alarms" title={T.blocks.logAlarms} unavailable={b.logAlarms === null}>
+      <Block id="log-alarms" title={T.blocks.logAlarms} unavailable={b.logAlarms === null} wide>
         {b.logAlarms && (
           <>
-            {b.logAlarms.groups.length === 0 ? <p>{T.logEmpty}</p> : null}
+            {b.logAlarms.groups.length === 0 ? <p className="t2f-muted">{T.logEmpty}</p> : null}
             <ul>
               {b.logAlarms.groups.map((g) => (
                 <li key={g.kind} data-testid={`ops-log-group-${g.kind}`}>
-                  {`${g.domainTitle ?? T.unknownDomain} · ${g.kind} · ${g.count} ${T.count} · ${T.last}: ${g.lastAt}`}
+                  {`${g.domainTitle ?? T.unknownDomain} ${G.times}${g.count} · ${G.last} ${kyivTime(g.lastAt)} `}
+                  <span className="t2f-code">{g.kind}</span>
                 </li>
               ))}
             </ul>
           </>
         )}
       </Block>
-      <Block id="time" title={T.blocks.time} unavailable={b.time === null} red={b.time?.over === true}>
-        {b.time && (
-          <p>
-            {`${T.skew}: ${b.time.edgeSkewMs === null ? T.noData : `${b.time.edgeSkewMs} ${T.ms}`} (${T.threshold} ${b.time.thresholdMs} ${T.ms}; ${T.over}: ${yn(b.time.over)})`}
-            {b.time.virtual ? ` · ${T.clockVirtual} ×${b.time.speed}` : ''}
-          </p>
-        )}
-      </Block>
-      <Block id="scheduler" title={T.blocks.scheduler} unavailable={b.scheduler === null} red={b.scheduler?.over === true}>
-        {b.scheduler && (
-          <ul>
-            <li>{`${T.holder}: ${b.scheduler.holder ?? T.noData} · ${T.epoch} ${b.scheduler.epoch}`}</li>
-            <li>{`${T.lag}: ${b.scheduler.lagMs === null ? T.lagUnknown : seconds(b.scheduler.lagMs)} (${T.threshold} ${seconds(b.scheduler.lagThresholdMs)}; ${T.over}: ${yn(b.scheduler.over)})`}</li>
-            <li>{`${T.renewedAge}: ${seconds(b.scheduler.renewedAgeMs)}`}</li>
-            <li>{`${T.missed}: ${b.scheduler.missed24h}`}</li>
-          </ul>
-        )}
-      </Block>
-      <Block id="catalog" title={T.blocks.catalog} unavailable={b.catalog === null}>
-        {b.catalog && (
-          <ul>
-            <li>{`${T.season}: ${b.catalog.seasonKey ?? T.noData} · ${T.generatedAt}: ${b.catalog.generatedAt ?? T.noData}`}</li>
-            <li>{`${T.r2Ok}: ${b.catalog.r2LastOkAt ?? T.never}`}</li>
-            <li>{`${T.r2Failed}: ${b.catalog.r2LastFailedAt ?? T.never}`}</li>
-          </ul>
-        )}
-      </Block>
-      <Block id="site" title={T.blocks.site} unavailable={b.site === null} red={b.site?.outage === true}>
-        {b.site && (
-          <>
-            <p>{`${T.version}: ${b.site.version} · ${T.outage}: ${yn(b.site.outage)} · ${T.paymentsPause}: ${b.site.paymentsPause ?? T.no}`}</p>
-            <ul>
-              {Object.entries(b.site.switches)
-                .filter(([k]) => !HIDDEN_SWITCHES.has(k))
-                .map(([k, v]) => (
-                <li key={k}>{`${SITE_SWITCH_LABELS[k] ?? k}: ${v ? T.on : T.off}`}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Block>
-      <Block id="live" title={T.blocks.live} unavailable={b.live === null}>
-        {b.live && (
-          <>
-            <p>{`${T.version}: ${b.live.version} · ${T.sources}: ${b.live.sources.total} (${T.sourcesDead}: ${b.live.sources.dead}, ${T.sourcesHidden}: ${b.live.sources.hidden})`}</p>
-            <ul>
+      <div className="t2f-panels">
+        <Block id="time" title={T.blocks.time} unavailable={b.time === null} red={b.time?.over === true}>
+          {b.time && (
+            <div className="t2f-metrics">
+              <M
+                title={T.skew}
+                value={b.time.edgeSkewMs === null ? T.noData : `${b.time.edgeSkewMs} ${T.ms}`}
+                note={`${T.threshold} ${b.time.thresholdMs} ${T.ms} · ${T.over}: ${yn(b.time.over)}${b.time.virtual ? ` · ${T.clockVirtual} ×${b.time.speed}` : ''}`}
+              />
+            </div>
+          )}
+        </Block>
+        <Block id="scheduler" title={T.blocks.scheduler} unavailable={b.scheduler === null} red={b.scheduler?.over === true}>
+          {b.scheduler && (
+            <div className="t2f-metrics">
+              <M title={T.lag} value={b.scheduler.lagMs === null ? '—' : seconds(b.scheduler.lagMs)} note={b.scheduler.lagMs === null ? T.lagUnknown : `${T.threshold} ${seconds(b.scheduler.lagThresholdMs)}`} />
+              <M title={T.missed} value={b.scheduler.missed24h} />
+              <M title={T.renewedAge} value={seconds(b.scheduler.renewedAgeMs)} note={`${T.epoch} ${b.scheduler.epoch}`} />
+            </div>
+          )}
+        </Block>
+        <Block id="catalog" title={T.blocks.catalog} unavailable={b.catalog === null}>
+          {b.catalog && (
+            <div className="t2f-metrics">
+              <M title={T.season} value={b.catalog.seasonKey ?? T.noData} note={`${T.generatedAt}: ${when(b.catalog.generatedAt, T.noData)}`} />
+              <M title={T.r2Ok} value={when(b.catalog.r2LastOkAt)} note={`${T.r2Failed}: ${when(b.catalog.r2LastFailedAt)}`} />
+            </div>
+          )}
+        </Block>
+        <Block id="site" title={T.blocks.site} unavailable={b.site === null} red={b.site?.outage === true}>
+          {b.site && (
+            <>
+              <div className="t2f-metrics">
+                <M title={T.version} value={b.site.version} />
+                <M title={T.outage} value={yn(b.site.outage)} />
+                <M title={T.paymentsPause} value={b.site.paymentsPause ?? T.no} />
+              </div>
+              <ul className="t2f-chips">
+                {Object.entries(b.site.switches)
+                  .filter(([k]) => !HIDDEN_SWITCHES.has(k))
+                  .map(([k, v]) => (
+                    <li key={k} className={`t2f-pill ${v ? 't2f-pill--on' : 't2f-pill--off'}`}>{`${SITE_SWITCH_LABELS[k] ?? k}: ${v ? T.on : T.off}`}</li>
+                  ))}
+              </ul>
+            </>
+          )}
+        </Block>
+        <Block id="live" title={T.blocks.live} unavailable={b.live === null}>
+          {b.live && (
+            <div className="t2f-metrics">
+              <M title={T.sources} value={b.live.sources.total} note={`${T.sourcesDead}: ${b.live.sources.dead} · ${T.sourcesHidden}: ${b.live.sources.hidden} · ${T.version} ${b.live.version}`} />
               {b.live.quota.map((q) => (
-                <li key={q.bucket} data-testid={`ops-quota-${q.bucket}`}>{`${T.quota} ${q.bucket}: ${q.used} / ${q.perDay} (${q.percent}%)`}</li>
+                <M key={q.bucket} testId={`ops-quota-${q.bucket}`} title={`${T.quota} ${q.bucket}`} value={`${q.used} ${T.spendOf} ${q.perDay}`} note={percent(q.percent)} />
               ))}
-            </ul>
-          </>
-        )}
-      </Block>
-      <Block id="moderation" title={T.blocks.moderation} unavailable={b.moderation === null}>
-        {b.moderation && (
-          <>
-            <p>
-              {`${T.nightSpend}: ${b.moderation.night ? `${b.moderation.night.usd} ${T.spendOf} ${b.moderation.night.ceilingUsd} (${b.moderation.night.percent}%)` : T.noData}`}
-              {` · ${T.monthSpend}: ${b.moderation.month ? `${b.moderation.month.usd} ${T.spendOf} ${b.moderation.month.ceilingUsd} (${b.moderation.month.percent}%)` : T.noData}`}
-            </p>
-            {b.moderation.chat !== undefined && (
-              <p>
-                {b.moderation.chat === null
-                  ? `${T.chatQueue}: ${T.noData}`
-                  : `${T.chatQueue}: ${b.moderation.chat.moderationQueue} · ${T.chatHeld}: ${b.moderation.chat.held}${b.moderation.chat.oldestHeldAgeMs === null ? '' : ` (${T.chatOldest} ${Math.round(b.moderation.chat.oldestHeldAgeMs / 1000)} ${T.seconds})`}`}
-              </p>
-            )}
-            <ul>
-              {b.moderation.tasks.map((t) => (
-                <li key={t.task}>{`${T.tasks} ${t.task}: ${t.state}${t.reason ? ` (${t.reason})` : ''}`}</li>
+            </div>
+          )}
+        </Block>
+        <Block id="moderation" title={T.blocks.moderation} unavailable={b.moderation === null}>
+          {b.moderation && (
+            <>
+              <div className="t2f-metrics">
+                <M
+                  title={T.nightSpend}
+                  value={b.moderation.night ? `${usd(b.moderation.night.usd)} ${T.spendOf} ${usd(b.moderation.night.ceilingUsd)}` : T.noData}
+                  note={b.moderation.night ? percent(b.moderation.night.percent) : undefined}
+                />
+                <M
+                  title={T.monthSpend}
+                  value={b.moderation.month ? `${usd(b.moderation.month.usd)} ${T.spendOf} ${usd(b.moderation.month.ceilingUsd)}` : T.noData}
+                  note={b.moderation.month ? percent(b.moderation.month.percent) : undefined}
+                />
+                {b.moderation.chat !== undefined ? (
+                  <M
+                    title={T.chatQueue}
+                    value={b.moderation.chat === null ? T.noData : b.moderation.chat.moderationQueue}
+                    note={
+                      b.moderation.chat === null
+                        ? undefined
+                        : `${T.chatHeld}: ${b.moderation.chat.held}${b.moderation.chat.oldestHeldAgeMs === null ? '' : ` (${T.chatOldest} ${Math.round(b.moderation.chat.oldestHeldAgeMs / 1000)} ${T.seconds})`}`
+                    }
+                  />
+                ) : null}
+              </div>
+              <ul className="t2f-chips">
+                {b.moderation.tasks.map((t) => (
+                  <li key={t.task} className="t2f-pill t2f-pill--off">{`${T.tasks} ${t.task}: ${status(t.state)}${t.reason ? ` (${t.reason})` : ''}`}</li>
+                ))}
+                {b.moderation.providers.map((p) => (
+                  <li key={`${p.provider}-${p.task}`} className="t2f-pill t2f-pill--off">{`${p.provider}/${p.task}: ${status(p.status)}`}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Block>
+        <Block id="backups" title={T.blocks.backups} unavailable={b.backups === null}>
+          {b.backups && (
+            <div className="t2f-metrics">
+              <M
+                testId="ops-backup-last"
+                title={T.lastBackup}
+                value={b.backups.last ? when(b.backups.last.at) : T.never}
+                note={
+                  b.backups.last
+                    ? `${b.backups.last.kind} · ${b.backups.last.result === 'ok' ? T.ok : `${T.failed}${b.backups.last.stage ? ` (${T.stage} ${b.backups.last.stage})` : ''}`}`
+                    : undefined
+                }
+              />
+              <M
+                testId="ops-backup-last-ok"
+                title={T.lastOkBackup}
+                value={b.backups.lastOk ? when(b.backups.lastOk.at) : T.never}
+                note={b.backups.lastOk ? `${bytes(b.backups.lastOk.size)} · ${T.age} ${minutes(b.backups.lastOk.ageMs)}` : undefined}
+              />
+              <M
+                testId="ops-backup-restore"
+                title={T.lastRestore}
+                value={b.backups.lastRestore ? when(b.backups.lastRestore.at) : T.notMeasured}
+                note={
+                  b.backups.lastRestore
+                    ? `${b.backups.lastRestore.result === 'ok' ? T.ok : T.failed} · ${T.duration} ${seconds(b.backups.lastRestore.durationMs)} · ${T.loss} ${minutes(b.backups.lastRestore.lossWindowMs)}`
+                    : undefined
+                }
+              />
+            </div>
+          )}
+        </Block>
+        <Block id="telegram" title={T.blocks.telegram} unavailable={b.telegram === null} red={b.telegram?.red === true}>
+          {b.telegram && (
+            <div className="t2f-metrics">
+              <M
+                title={b.telegram.status === 'configured' ? T.configured : T.notConfigured}
+                value={when(b.telegram.lastDeliveredAt)}
+                note={`${T.lastHeartbeat} · ${b.telegram.inWindow ? T.inWindow : T.outOfWindow}${b.telegram.silentForMs !== null ? ` · ${T.silentFor}: ${minutes(b.telegram.silentForMs)}` : ''}`}
+              />
+            </div>
+          )}
+        </Block>
+        <Block id="spend" title={T.blocks.spend} unavailable={b.spend === null}>
+          {b.spend && (
+            <div className="t2f-metrics">
+              {b.spend.rows.map((r) => (
+                <M
+                  key={r.key}
+                  testId={`ops-spend-${r.key}`}
+                  title={r.title}
+                  value={r.percent === null ? T.noData : spendValue(r)}
+                  note={[r.percent === null ? '' : `(${percent(r.percent)})`, spendNote(r)].filter(Boolean).join(' · ')}
+                />
               ))}
-              {b.moderation.providers.map((p) => (
-                <li key={`${p.provider}-${p.task}`}>{`${T.providers} ${p.provider}/${p.task}: ${p.status}`}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </Block>
-      <Block id="backups" title={T.blocks.backups} unavailable={b.backups === null}>
-        {b.backups && (
+            </div>
+          )}
+        </Block>
+      </div>
+      <Block id="pending" title={T.blocks.pending} unavailable={b.pending === null} wide>
+        {b.pending && (
           <ul>
-            <li data-testid="ops-backup-last">
-              {b.backups.last
-                ? `${T.lastBackup}: ${b.backups.last.at} · ${b.backups.last.kind} · ${b.backups.last.result === 'ok' ? T.ok : `${T.failed}${b.backups.last.stage ? ` (${T.stage} ${b.backups.last.stage})` : ''}`}`
-                : `${T.lastBackup}: ${T.never}`}
-            </li>
-            <li data-testid="ops-backup-last-ok">
-              {b.backups.lastOk
-                ? `${T.lastOkBackup}: ${b.backups.lastOk.at} · ${bytes(b.backups.lastOk.size)} · ${T.age} ${minutes(b.backups.lastOk.ageMs)}`
-                : `${T.lastOkBackup}: ${T.never}`}
-            </li>
-            <li data-testid="ops-backup-restore">
-              {b.backups.lastRestore
-                ? `${T.lastRestore}: ${b.backups.lastRestore.at} · ${b.backups.lastRestore.result === 'ok' ? T.ok : T.failed} · ${T.duration} ${seconds(b.backups.lastRestore.durationMs)} · ${T.loss} ${minutes(b.backups.lastRestore.lossWindowMs)}`
-                : `${T.lastRestore}: ${T.notMeasured}`}
-            </li>
-          </ul>
-        )}
-      </Block>
-      <Block id="telegram" title={T.blocks.telegram} unavailable={b.telegram === null} red={b.telegram?.red === true}>
-        {b.telegram && (
-          <p>
-            {`${b.telegram.status === 'configured' ? T.configured : T.notConfigured} · ${T.lastHeartbeat}: ${b.telegram.lastDeliveredAt ?? T.never} · ${b.telegram.inWindow ? T.inWindow : T.outOfWindow}`}
-            {b.telegram.silentForMs !== null ? ` · ${T.silentFor}: ${minutes(b.telegram.silentForMs)}` : ''}
-          </p>
-        )}
-      </Block>
-      <Block id="spend" title={T.blocks.spend} unavailable={b.spend === null}>
-        {b.spend && (
-          <ul>
-            {b.spend.rows.map((r) => (
-              <li key={r.key} data-testid={`ops-spend-${r.key}`}>
-                {`${r.title}: ${r.percent === null ? T.noData : `${num(r.amount)} ${T.spendOf} ${num(r.ceiling)} (${r.percent}%)`}`}
-                {spendLabel(r) ? ` · ${spendLabel(r)}` : ''}
+            {pending.map((r) => (
+              <li key={r.metricKey} data-testid={`ops-pending-${r.metricKey}`}>
+                {`${r.domainTitle} · ${r.title}: ${T.noData} `}
+                <span className="t2f-code">{`${T.pendingWave} ${r.ownerWave}`}</span>
               </li>
             ))}
           </ul>
         )}
       </Block>
-      <Block id="pending" title={T.blocks.pending} unavailable={b.pending === null}>
-        {b.pending && (
-          <ul>
-            {b.pending.rows.filter((r) => !hiddenMetric(r.metricKey)).map((r) => (
-              <li key={r.metricKey} data-testid={`ops-pending-${r.metricKey}`}>{`${r.domainTitle} · ${r.title}: ${T.noData} (${T.pendingWave} ${r.ownerWave})`}</li>
-            ))}
-          </ul>
-        )}
-      </Block>
-      {message ? <p role="alert">{message}</p> : null}
     </div>
   );
 }

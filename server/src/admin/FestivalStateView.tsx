@@ -6,11 +6,11 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { FestivalStateBlock, FestivalStateView as View } from '@time2fest/contracts';
 import { callApi } from './api';
-import { reasonOf, reasonText } from './messages';
+import { kyivAt, kyivTime } from './format';
+import { FESTIVAL_TEXT as F, momentKindText, phaseText, reasonOf, reasonText, zoneText } from './messages';
 
 const POLL_MS = 3000;
-const kyiv = new Intl.DateTimeFormat('uk-UA', { timeZone: 'Europe/Kyiv', dateStyle: 'short', timeStyle: 'medium' });
-const at = (ms: number) => kyiv.format(new Date(ms));
+const MOMENTS_SHOWN = 5;
 const sec = (ms: number | null) => (ms === null ? '—' : `${Math.round(ms / 1000)} с`);
 
 type Confirm = { label: string; body: Record<string, unknown> } | null;
@@ -21,6 +21,77 @@ function Block({ id, bad, title, children }: { id: FestivalStateBlock; bad: bool
       <h3>{title}</h3>
       {bad ? <p data-testid={`festival-${id}-error`}>недоступно</p> : children}
     </section>
+  );
+}
+
+/** One metric card: a small title and a big value (block `id` keeps the old test ids). */
+function Metric({ id, bad, title, value, note }: { id: FestivalStateBlock; bad: boolean; title: string; value: ReactNode; note?: ReactNode }) {
+  return (
+    <div className="t2f-metric" data-testid={`festival-${id}`}>
+      <span className="t2f-metric__title">{title}</span>
+      {bad ? (
+        <span className="t2f-metric__value" data-testid={`festival-${id}-error`}>
+          недоступно
+        </span>
+      ) : (
+        <>
+          <span className="t2f-metric__value">{value}</span>
+          {note ? <span className="t2f-metric__note">{note}</span> : null}
+        </>
+      )}
+    </div>
+  );
+}
+
+type Moment = { at: number; kind: string; subject?: string | null };
+
+function MomentRows({ rows }: { rows: readonly Moment[] }) {
+  return (
+    <>
+      {rows.map((m) => (
+        <tr key={`${m.at}-${m.kind}-${m.subject ?? ''}`} data-testid="festival-moment">
+          <td className="t2f-nowrap">{kyivTime(m.at)}</td>
+          <td>
+            {momentKindText(m.kind)} <span className="t2f-code">{m.kind}</span>
+          </td>
+          <td>{m.subject ? zoneText(m.subject) : '—'}</td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+function MomentsTable({ moments }: { moments: readonly Moment[] }) {
+  const head = (
+    <thead>
+      <tr>
+        <th>{F.time}</th>
+        <th>{F.what}</th>
+        <th>{F.where}</th>
+      </tr>
+    </thead>
+  );
+  const rest = moments.slice(MOMENTS_SHOWN);
+  return (
+    <>
+      <table className="t2f-table">
+        {head}
+        <tbody>
+          <MomentRows rows={moments.slice(0, MOMENTS_SHOWN)} />
+        </tbody>
+      </table>
+      {rest.length > 0 ? (
+        <details className="t2f-more">
+          <summary>{`${F.showMore} (${rest.length})`}</summary>
+          <table className="t2f-table">
+            {head}
+            <tbody>
+              <MomentRows rows={rest} />
+            </tbody>
+          </table>
+        </details>
+      ) : null}
+    </>
   );
 }
 
@@ -95,36 +166,43 @@ export function FestivalStateView({ controls }: { controls: boolean }) {
   return (
     <div data-testid="festival-slice" data-updated-at={updatedAt}>
       {failed ? <p role="alert">Оновлення не вдалося, показано попередній стан.</p> : null}
-      <Block id="phase" bad={bad('phase')} title="Фаза">
-        <p>{view.phase}</p>
-      </Block>
-      <Block id="slot" bad={bad('slot')} title="Слоти">
-        <p>{`Поточний: ${view.slot.current ?? '—'}; наступний: ${view.slot.next ?? '—'}`}</p>
-      </Block>
-      <Block id="moments" bad={bad('moments')} title="Найближчі моменти">
+      <div className="t2f-metrics">
+        <Metric id="phase" bad={bad('phase')} title={F.phase} value={phaseText(view.phase)} />
+        <Metric
+          id="slot"
+          bad={bad('slot')}
+          title={F.slots}
+          value={view.slot.current ? zoneText(view.slot.current) : '—'}
+          note={`${F.nextSlot}: ${view.slot.next ? zoneText(view.slot.next) : '—'}`}
+        />
+        <Metric
+          id="clock"
+          bad={bad('clock')}
+          title={F.clock}
+          value={<span data-testid="festival-clock-text">{view.clock.virtual ? `${F.clockVirtual} ×${view.clock.speed}` : F.clockReal}</span>}
+          note={`${view.clock.now !== undefined ? `${F.now} ${kyivAt(view.clock.now)} · ` : ''}${F.epoch} ${view.clock.epoch}`}
+        />
+        <Metric
+          id="scheduler"
+          bad={bad('scheduler')}
+          title={`${F.scheduler}: ${F.missed.toLowerCase()}`}
+          value={view.scheduler.missed24h}
+          note={`${F.renewed} ${sec(view.scheduler.renewedAgeMs)} ${F.ago} · ${F.delay} ${sec(view.scheduler.delayMs)} · ${F.epoch} ${view.scheduler.epoch}`}
+        />
+        <Metric id="edge" bad={bad('edge')} title={F.edge} value={view.edgeSkewMs === null ? '—' : `${view.edgeSkewMs} мс`} />
+      </div>
+      <Block id="moments" bad={bad('moments')} title={F.moments}>
         {view.moments.length === 0 ? (
-          <p>Моментів немає.</p>
+          <p>{F.noMoments}</p>
         ) : (
           <>
-            <p data-testid="festival-next-moment" data-at={nextMoment?.at}>{`Наступний: ${nextMoment ? at(nextMoment.at) : '—'}`}</p>
-            <ul>
-              {view.moments.slice(0, 10).map((m) => (
-                <li key={`${m.at}-${m.kind}-${m.subject ?? ''}`}>{`${at(m.at)} — ${m.kind}${m.subject ? ` (${m.subject})` : ''}`}</li>
-              ))}
-            </ul>
+            <p data-testid="festival-next-moment" data-at={nextMoment?.at}>
+              {`${F.nextMoment}: `}
+              <strong>{nextMoment ? `${momentKindText(nextMoment.kind)} — ${kyivAt(nextMoment.at)}` : '—'}</strong>
+            </p>
+            <MomentsTable moments={view.moments} />
           </>
         )}
-      </Block>
-      <Block id="scheduler" bad={bad('scheduler')} title="Планувальник">
-        <p>{`Власник оренди: ${view.scheduler.holder ?? '—'}; епоха ${view.scheduler.epoch}; оренду оновлено ${sec(view.scheduler.renewedAgeMs)} тому; запізнення ${sec(view.scheduler.delayMs)}; пропущено за 24 год: ${view.scheduler.missed24h}`}</p>
-      </Block>
-      <Block id="edge" bad={bad('edge')} title="Розбіжність із краєм">
-        <p>{view.edgeSkewMs === null ? '—' : `${view.edgeSkewMs} мс`}</p>
-      </Block>
-      <Block id="clock" bad={bad('clock')} title="Годинник">
-        <p data-testid="festival-clock-text">
-          {`${view.clock.virtual ? `віртуальний, швидкість ${view.clock.speed}` : 'справжній'}; епоха ${view.clock.epoch}${view.clock.now !== undefined ? `; зараз ${at(view.clock.now)}` : ''}`}
-        </p>
       </Block>
 
       {controls ? (

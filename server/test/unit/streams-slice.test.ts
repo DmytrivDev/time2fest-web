@@ -152,7 +152,7 @@ describe('StreamsView', () => {
     const section = out.slice(out.indexOf('data-testid="streams-agent-key"'), out.indexOf('data-testid="streams-quota"'));
     expect(section).toContain('Ключ агента пошуку');
     expect(section).toContain('finder@example.com');
-    expect(section).toContain('Ключ активний · видано (UTC): 2026-12-30T10:00:00.000Z');
+    expect(section).toContain('Ключ активний · видано: 30.12, 12:00 (Київ)');
     expect(section).toContain('data-testid="streams-agent-key-issue-7"');
     expect(section).toContain('data-testid="streams-agent-key-revoke-7"');
     expect(section).toContain('Ключа немає');

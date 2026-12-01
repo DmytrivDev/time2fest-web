@@ -1,4 +1,5 @@
 /** «Ефір» view (SPEC-12 AC-50): pure props → markup. Sources of the current/next slot with the five actions, three quota buckets. */
+import { kyivAt } from './format';
 import type { LiveView as LiveViewData, LiveViewQuota } from '../live/actions';
 import { LIVE_TEXT } from './messages';
 
@@ -35,7 +36,7 @@ export function LiveView({ view, reason, videoId, message, onReason, onVideoId, 
       </label>
       {view.slots.map((slot) => (
         <section key={slot.which} data-testid={`live-slot-${slot.which}`}>
-          <h3>{`${slot.which === 'current' ? LIVE_TEXT.current : LIVE_TEXT.next} — ${slot.moment}`}</h3>
+          <h3>{`${slot.which === 'current' ? LIVE_TEXT.current : LIVE_TEXT.next} — ${kyivAt(slot.moment)}`}</h3>
           {slot.events.length === 0 ? <p>{LIVE_TEXT.noEvents}</p> : null}
           {slot.events.map((event) => (
             <div key={event.eventId} data-testid={`live-event-${event.eventId}`}>
@@ -72,7 +73,7 @@ export function LiveView({ view, reason, videoId, message, onReason, onVideoId, 
         <ul>
           {view.quota.map((q) => (
             <li key={q.bucket} data-testid={`quota-${q.bucket}`}>
-              {`${LIVE_TEXT.bucket[q.bucket] ?? q.bucket}: ${LIVE_TEXT.used} ${q.used} / ${q.perDay} (${q.percent}%) · ${LIVE_TEXT.resetAt}: ${q.resetAt}`}
+              {`${LIVE_TEXT.bucket[q.bucket] ?? q.bucket}: ${LIVE_TEXT.used} ${q.used} / ${q.perDay} (${q.percent}%) · ${LIVE_TEXT.resetAt}: ${kyivAt(q.resetAt)}`}
             </li>
           ))}
         </ul>
