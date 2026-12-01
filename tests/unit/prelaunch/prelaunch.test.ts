@@ -187,13 +187,10 @@ describe('тексти', () => {
     ).toEqual([]);
   });
 
-  // Вхід, кабінет і «Мій графік» підключено 2026-12-01 (крок K1); їхні тексти англійською — крок K4 (переклади), який
-  // і прибирає цей список.
-  const PENDING_EN = ['auth.', 'account.', 'schedulePage.', 'notif.', 'chat.', 'windows.', 'passport.map.', 'liveCards.eventCard.'];
   it('англійська має всі ключі; мова без файла показує англійську', () => {
     expect(
       missingKeys(rawMessages(uk as never), rawMessages(en as never)).filter(
-        (k) => !k.startsWith('prelaunch.overrides.') && !PENDING_EN.some((p) => k.startsWith(p)),
+        (k) => !k.startsWith('prelaunch.overrides.'),
       ),
     ).toEqual([]);
     // Правки головної (`prelaunch.prefest`, `prelaunch.nav`) діють і англійською.

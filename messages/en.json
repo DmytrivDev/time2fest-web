@@ -3,7 +3,56 @@
     "held": "Under review",
     "announcementCaption": "Time2Fest · announcement",
     "timePending": "{country} · time to be confirmed",
-    "deletedAuthor": "deleted"
+    "deletedAuthor": "deleted",
+    "nick": {
+      "title": "How should we sign you in chat?",
+      "description": "Everyone in the chat will see your nick and flag",
+      "flagLabel": "Flag",
+      "change": "Change",
+      "detected": "Detected from your location. There are special ones too: “No country”, EU, UN, pride flags.",
+      "flagList": "Flags",
+      "noFlags": "Nothing found",
+      "previewEmpty": "Your nick",
+      "termsLink": "Chat terms and rules",
+      "errors": {
+        "short": "At least 2 characters",
+        "long": "At most 20 characters",
+        "link": "No links"
+      },
+      "flagButton": "Flag: {name}. Change",
+      "searchPlaceholder": "Search for a country or flag",
+      "searchLabel": "Search flags",
+      "groupDetected": "From your location",
+      "groupSpecial": "Special flags",
+      "groupAll": "All countries",
+      "rulesTitle": "Chat terms and rules",
+      "flags": {
+        "earth": "No country",
+        "earthSub": "Earth",
+        "EU": "European Union",
+        "un": "UN",
+        "GB-ENG": "England",
+        "pride": "LGBT pride flag",
+        "trans": "Transgender flag",
+        "bisexual": "Bisexual flag"
+      }
+    },
+    "author": {
+      "title": "Message author",
+      "passLabel": "New Year Pass",
+      "mapLabel": "{name}’s journey map: {route}",
+      "summaryMet": "{count, plural, one {# country} other {# countries}}",
+      "summaryNone": "No celebrations yet",
+      "summaryPlanned": "{count} more in schedule",
+      "routeNext": "next: {cities}",
+      "noMeetings": "Hasn’t welcomed the New Year anywhere yet",
+      "noPass": "<b>{nick}</b> can’t show a journey yet: that’s a New Year Pass feature",
+      "promoText": "Want others to see your journey? Get the New Year Pass.",
+      "passMore": "What else does the Pass give you?",
+      "report": "Report",
+      "editProfile": "Change nick and flag",
+      "routeHidden": "<b>{nick}</b> has hidden their journey"
+    }
   },
   "common": {
     "close": "Close",
@@ -1399,6 +1448,26 @@
       "mineLockedText": "To add celebrations to your schedule and get reminders before them, you need the <b>New Year Pass</b>.",
       "mineLockedButton": "What else the pass gives",
       "mineLockedGet": "Get the pass · {price}"
+    },
+    "eventCard": {
+      "midnight": "Midnight",
+      "mainExpected": "Expected",
+      "mainExpectedOnAir": "{onAir} · expected",
+      "countryHint": ", {country}",
+      "type": {
+        "main": "Main celebration",
+        "webcam": "Webcam",
+        "tv": "TV broadcast",
+        "countdownOnly": "Countdown only"
+      },
+      "scheduleRemove": "Remove from schedule: {city}",
+      "schedulePast": "{city} · midnight has passed, it can’t be added to the schedule",
+      "inScheduleShort": "In schedule",
+      "scheduleClosedPast": "Midnight has passed",
+      "scheduleClosedSoon": "Less than 2 minutes to midnight — can’t be added anymore",
+      "roomAdd": "Add to the viewing room: {city}",
+      "roomIn": "In the viewing room: {city}. Remove",
+      "countdownTag": "Countdown"
     }
   },
   "legal": {
@@ -1603,17 +1672,485 @@
       "empty": "Enter your email — the sign-in code will be sent to it.",
       "invalid": "Check your email — it looks like there is a typo.",
       "submit": "Get the code"
+    },
+    "back": "Back to the streams",
+    "why": {
+      "title": "Why an account",
+      "passport": "Passport on all your devices",
+      "passportText": "Stamps you collect on your phone and laptop end up in one passport.",
+      "schedule": "Schedule and reminders",
+      "scheduleText": "Put your cities into a schedule — we’ll remind you before each midnight (with the New Year Pass).",
+      "purchases": "Purchases at hand",
+      "purchasesText": "The New Year Pass and payment receipts — all in one place.",
+      "free": "You can watch the streams and chat without an account."
+    },
+    "signin": {
+      "title": "Sign in",
+      "lead": "Welcome back! Your stamp passport, schedule and purchases — on all your devices.",
+      "google": "Continue with Google",
+      "orEmail": "or with email",
+      "send": "Get a code",
+      "noAccount": "Don’t have an account yet?",
+      "createLink": "Create an account"
+    },
+    "ageSignin": "An account is for ages 13+ (16 in the EU). By signing in you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
+    "ageSignup": "An account is for ages 13+ (16 in the EU). By creating an account you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
+    "signup": {
+      "title": "Create an account",
+      "google": "Sign up with Google",
+      "submit": "Create an account",
+      "haveAccount": "Already have an account?",
+      "signinLink": "Sign in",
+      "lead": "Free: passport stamps and your schedule on all your devices. You can get the Pass later."
+    },
+    "passHint": {
+      "title": "No New Year Pass yet?",
+      "text": "Your own schedule and a visible journey. If you already have the Pass, it’ll show up on its own after you sign in.",
+      "get": "Get the Pass",
+      "what": "What the Pass gives you",
+      "collapse": "Collapse",
+      "more": "Learn more about the New Year Pass"
+    },
+    "passOffer": {
+      "eyebrow": "New Year Pass · 2026/27",
+      "title": "The full celebration experience — with the New Year Pass",
+      "titleWelcome": "Celebrate to the fullest — with the New Year Pass",
+      "schedule": "Your own schedule and reminders",
+      "scheduleText": "Add events — we’ll remind you before each one.",
+      "path": "Chat badge and a visible journey",
+      "pathText": "Your messages always stand out, and others see the countries of your New Year.",
+      "get": "Get the Pass — {price}",
+      "more": "What else the Pass gives you",
+      "note": "The Pass works on this device right after payment; sign in and it’ll be on all your devices. Payment is on the Creem page.",
+      "card": "“My New Years” card",
+      "cardText": "A recap of your celebration with all your stamps — ready to share.",
+      "quiet": "Quiet chat mode",
+      "quietText": "Hides the clutter in chat — you keep your own messages and replies to you."
+    },
+    "passRow": "<b>No Pass yet?</b> {price} once, for the whole season",
+    "google": {
+      "title": "Taking you to Google…",
+      "lead": "Confirm the sign-in in the Google window — and we’ll bring you back to this same page. The streams keep going meanwhile.",
+      "progress": "Waiting for Google’s reply",
+      "cancel": "Cancel",
+      "note": "Cancelled in Google or the window closed? We’ll bring you back here with the message “Google sign-in wasn’t completed” — you can try again or get a code by email.",
+      "or": "or",
+      "failed": "Google sign-in wasn’t completed — try again or get a code by email.",
+      "returning": "Finishing the Google sign-in…",
+      "returned": "You’re signed in with Google: {email}",
+      "returnFailed": "Google sign-in wasn’t completed — try again or get a code by email.",
+      "returnRetry": "Sign in"
+    },
+    "tooMany": {
+      "lead": "Your stamp passport, schedule and purchases — on all your devices.",
+      "title": "Too many attempts",
+      "text": "You can ask for a new code in {minutes, plural, one {# minute} other {# minutes}} — at <b>{time}</b> your time. A code that already arrived still works.",
+      "fieldHint": "The code from the latest email is still valid for 10 minutes.",
+      "sendAt": "Get a code · at {time}",
+      "meanwhile": "in the meantime",
+      "note": "Streams and chat work without signing in."
+    },
+    "unavailable": {
+      "title": "Sign-in is temporarily unavailable",
+      "lead": "Streams and chat are working — come back to sign in a bit later. This celebration’s stamps are kept on your device and move to your account after you sign in.",
+      "retry": "Try again",
+      "toLive": "Back to the streams",
+      "offline": "No connection. What you typed stays in the fields — we’ll send it as soon as the network is back."
+    },
+    "welcome": {
+      "title": "Account created",
+      "lead": "Welcome! Your account <b>{email}</b> is ready. On other devices, sign in the same way — with an email code or through Google.",
+      "leadGoogle": "Welcome! Your Google account <b>{email}</b> is ready.",
+      "profileTitle": "How we show you",
+      "profileLead": "Your nick and flag appear in chat next to your messages. You can change them any time in your account.",
+      "nickFrom": {
+        "chat": "The nick you already picked in chat.",
+        "google": "Your name from Google — first name only. You can change it.",
+        "email": "Taken from your email — just the first word, no digits. You can change it.",
+        "gen": "We made one up — no name in your email. You can change it."
+      },
+      "guestNick": "Guest",
+      "done": "Done",
+      "later": "Later",
+      "stamps": "{count, plural, =0 {This celebration’s stamps will be collected in your account passport} one {# stamp from this device is already in your passport} other {# stamps from this device are already in your passport}}",
+      "nick": "Your chat nick and flag —",
+      "noNick": "You’ll pick a nick and flag with your first chat message",
+      "back": "Back to the stream"
+    },
+    "stream": {
+      "lead": "This celebration’s stamps, your passport and schedule will be saved in your account.",
+      "perks": "What an account gives you",
+      "perksTitle": "What an account gives you",
+      "back": "Back",
+      "accountTitle": "Free account",
+      "accountText": "Stamps, schedule and purchases — on all your devices."
+    },
+    "signedIn": "You’re signed in: {email}",
+    "sending": "Sending…",
+    "code": {
+      "title": "Enter the code from the email",
+      "lead": "We sent 6 digits to <b>{email}</b>. The code is valid for 10 minutes.",
+      "change": "Change email",
+      "label": "Code from the email",
+      "submit": "Sign in",
+      "checking": "Checking…",
+      "wrong": "{left, plural, one {That code doesn’t work. # attempt left.} other {That code doesn’t work. # attempts left.}}",
+      "tooMany": "Too many failed attempts — this code no longer works. Ask for a new one.",
+      "expired": "The code has expired — it lasts 10 minutes. Ask for a new one.",
+      "network": "No connection — the code wasn’t checked. Try again.",
+      "retry": "Try again",
+      "newCode": "Send a new code",
+      "spam": "Can’t see the email? Check “Spam” or “Promotions”.",
+      "resend": "Send again",
+      "resendIn": "You can ask for a new code in <b>{time}</b>",
+      "resent": "New code sent: {email}. The previous one no longer works.",
+      "resendNetwork": "No connection — the new code wasn’t sent. Try again.",
+      "resendLimited": "Too many codes in 10 minutes. You can ask for a new one at <b>{time}</b>.",
+      "stay": "Sign in once and you stay signed in for the whole celebration — no need to sign in again at midnight.",
+      "demo": "Demo",
+      "demoText": "no emails, the code is: <b>{code}</b>",
+      "sendFailedNetwork": "No connection — the code wasn’t sent. Try again.",
+      "sendFailedLimited": "Too many codes in 10 minutes. You can ask for a new one at <b>{time}</b>.",
+      "sendFailedUnavailable": "Sign-in is temporarily unavailable — try again in a bit.",
+      "sendingShort": "Sending…"
     }
   },
   "account": {
     "notifications": {
       "emails": "Reminder emails",
-      "emailsHint": "15 minutes before the celebrations in your schedule. Off by default."
+      "emailsHint": "15 minutes before the celebrations in your schedule. Off by default.",
+      "title": "Notifications",
+      "lead": "What to send while the site is open. The list is under the bell in the header.",
+      "beforeMidnight": "Before a midnight from my schedule",
+      "stamp": "A stamp arrived in my passport",
+      "reply": "Someone replied in chat"
     },
     "pass": {
       "title": "New Year Pass",
       "off": "off",
-      "refundedText": "Payment refunded, pass turned off"
+      "refundedText": "Payment refunded, pass turned off",
+      "active": "active",
+      "inactive": "inactive",
+      "activeText": "Season 2026/27 · schedule, chat badge, quiet mode",
+      "device": "on this device",
+      "deviceText": "The Pass works on this device. Sign in and it’ll be on all your devices.",
+      "inactiveText": "Your own schedule and reminders, chat badge · <b>$7</b> once",
+      "receipt": "Receipt",
+      "what": "What the Pass gives you",
+      "more": "Learn more",
+      "get": "Get it — $7"
+    },
+    "title": "Account",
+    "lead": "Everything about you on Time2Fest — in one place.",
+    "navLabel": "Account sections",
+    "nav": {
+      "profile": "Profile",
+      "settings": "Settings",
+      "notifications": "Notifications",
+      "data": "Data & account"
+    },
+    "mine": "My celebration",
+    "passport": "My passport",
+    "schedule": "My schedule",
+    "signOut": "Sign out",
+    "barLabel": "Account",
+    "profile": {
+      "title": "Profile",
+      "lead": "How others see you, your Pass and how you sign in.",
+      "nick": "Nick",
+      "nickHint": "Shown in chat next to your messages.",
+      "flagHint": "Next to your nick in chat and on your avatar.",
+      "save": "Save",
+      "saved": "Saved",
+      "passActive": "New Year Pass active",
+      "passInactive": "New Year Pass inactive",
+      "passOff": "New Year Pass turned off"
+    },
+    "login": {
+      "title": "How you sign in",
+      "noteEmail": "There’s no password — you sign in with a code from an email or through Google.",
+      "noteGoogle": "There’s no password — you sign in through Google.",
+      "email": "Email",
+      "emailHint": "{email} · sign-in codes and receipts",
+      "emailGoogle": "{email} · from Google — changed in Google itself",
+      "change": "Change",
+      "newEmail": "New email",
+      "sendConfirm": "Send code",
+      "cancel": "Cancel",
+      "emailInvalid": "Check the email",
+      "emailSame": "This is your current email",
+      "emailWait": "We’ll send a code to the new address. Until you enter it, you sign in with the old one.",
+      "emailSent": "Code sent to <b>{email}</b>. Enter it and the email is changed.",
+      "cancelChange": "Cancel the change",
+      "google": "Google",
+      "googleOff": "Not connected — then one-tap sign-in",
+      "googleOn": "Connected — you can sign in with one tap",
+      "googleConnect": "Connect",
+      "googleConnecting": "Taking you to Google…",
+      "googleLinked": "Connected",
+      "googleDisconnect": "Disconnect",
+      "devices": "Devices",
+      "devicesHint": "Sign out of every device you’re signed in on",
+      "signOutAll": "Sign out everywhere",
+      "emailTaken": "This email already belongs to another account",
+      "emailChanged": "Email changed: {email}",
+      "codeLabel": "Code from the email",
+      "codeConfirm": "Confirm",
+      "checking": "Checking…",
+      "sendFailed": "Couldn’t send the code — check your connection and try again.",
+      "sendLimited": "Too many codes in 10 minutes. You can ask for a new one at <b>{time}</b>.",
+      "unavailable": "Changing email is temporarily unavailable — try again in a bit."
+    },
+    "settings": {
+      "title": "Settings",
+      "lead": "How the site shows time, language and you — and what to hide.",
+      "timeFormat": "Time format",
+      "timeFormatHint": "How to show midnight times on the site",
+      "h24": "24h",
+      "h12": "12h",
+      "zone": "Country and time zone",
+      "change": "Change",
+      "zoneAuto": "Detected automatically: {place}",
+      "zoneChosen": "{place}",
+      "zoneWhy": "“In your time”, reminders and your midnight depend on this. Only you can see it.",
+      "country": "Country",
+      "countrySearch": "Search for a country",
+      "zonePick": "Time zone · {count, plural, one {# zone} other {# zones}} in this country",
+      "zoneOne": "Time zone: <b>{zone}</b> — just one for the country.",
+      "auto": "Detect automatically",
+      "done": "Done",
+      "language": "Site language",
+      "languageHint": "Same as in the menu",
+      "showPassport": "Show my passport to others",
+      "showPassportHint": "Others see your stamps when they open your profile in chat",
+      "showPath": "Show my journey in chat",
+      "showPathHint": "The countries where you welcomed the New Year, next to your nick (with the Pass)",
+      "hints": "Passport hints on pages",
+      "hintsHint": "The stamp blocks under the stream on the home page, in countries and in the room",
+      "quiet": "Quiet chat mode by default",
+      "quietHint": "Hide trivial messages right away (with the Pass)",
+      "motion": "Reduce motion",
+      "motionHint": "No animations or flicker",
+      "withPass": "with the Pass"
+    },
+    "data": {
+      "title": "Data & account",
+      "download": "Download my data",
+      "downloadHint": "Nick, stamps, schedule, settings — as a file",
+      "downloadBtn": "Download",
+      "delete": "Delete account",
+      "deleteHint": "For good: passport, schedule, nick. Purchases aren’t refunded.",
+      "deleteBtn": "Delete",
+      "deleteConfirm": "Really delete the account {email}? This can’t be undone.",
+      "deleteYes": "Yes, delete it for good",
+      "deleteNo": "No"
+    },
+    "save": {
+      "saving": "Saving…",
+      "failed": "Couldn’t save — check your connection and try again.",
+      "settingFailed": "Couldn’t save the change — check your connection and try again.",
+      "deleting": "Deleting…",
+      "deleteFailed": "Couldn’t delete the account — check your connection and try again.",
+      "downloadFailed": "Couldn’t prepare the file — try again."
+    }
+  },
+  "schedulePage": {
+    "title": "My schedule",
+    "subtitle": "{countries, plural, one {# country} other {# countries}} · {zones, plural, one {# zone} other {# zones}} · times in your time ({zone})",
+    "subtitleEmpty": "Times in your time ({zone})",
+    "noPass": "The schedule comes with the New Year Pass",
+    "getPass": "Get the Pass · {price}",
+    "path": {
+      "title": "Your journey",
+      "passport": "Passport",
+      "counts": "Welcomed: {met, plural, one {# country} other {# countries}} · in schedule: {planned, plural, one {# country} other {# countries}}",
+      "countsMet": "Welcomed: {met, plural, one {# country} other {# countries}}",
+      "empty": "You haven’t welcomed the New Year anywhere yet",
+      "next": "Next: {city} · {when}",
+      "more": "More in schedule: {count, plural, one {# country} other {# countries}}",
+      "legendNow": "Now",
+      "mapLabel": "Map of your journey: {route}",
+      "zonePast": "Zones that have celebrated",
+      "zoneNow": "Midnight now",
+      "zoneAhead": "Still to come",
+      "zoneVisited": "Visited countries"
+    },
+    "ahead": "Coming up",
+    "past": "Already celebrated",
+    "zonesCount": "{count, plural, one {# zone} other {# zones}}",
+    "restZones": "{count, plural, one {# more zone} other {# more zones}} with no countries in your schedule",
+    "restHide": "Hide zones with no countries",
+    "now": "Now",
+    "next": "Next",
+    "at": "at {time}",
+    "slots": "{count} of {limit}",
+    "slotsAria": "{count} of {limit} in your schedule",
+    "addCountry": "Add a country",
+    "addShort": "Add",
+    "addAria": "Add a country to your schedule · {time}",
+    "remove": "Remove from schedule: {country}",
+    "replace": "Replace",
+    "replaceAria": "Replace {country}",
+    "stamp": "Passport stamp",
+    "missed": "missed",
+    "zone": {
+      "title": "at {time} · {utc}",
+      "sub": "{count} of {limit} in your schedule · tap a card for the country page",
+      "search": "Find a country in this zone",
+      "live": "Live",
+      "main": "Main celebration expected",
+      "webcam": "Webcam",
+      "countdown": "Countdown only",
+      "none": "Nothing found",
+      "closed": "Less than 2 minutes to midnight — can’t be added anymore",
+      "liveKind": "Live · {kind}",
+      "expectedMain": "Expected · Main celebration"
+    },
+    "replaceWin": {
+      "title": "Replace in your schedule?",
+      "sub": "This zone already has {count, plural, one {# country} other {# countries}} — pick the one to replace",
+      "adding": "You’re adding",
+      "inSchedule": "In schedule · {time}",
+      "orSlot": "or tap “Replace” on the zone slot",
+      "cancel": "Cancel"
+    },
+    "toast": {
+      "added": "Added to schedule — {country}",
+      "removed": "Removed from schedule — {country}",
+      "replaced": "Replaced in schedule: {from} → {to}",
+      "undo": "Undo",
+      "open": "My schedule",
+      "failed": "Couldn’t save the schedule — check your connection and try again."
+    }
+  },
+  "notif": {
+    "title": "Notifications",
+    "settingsTitle": "Notification settings",
+    "configure": "Settings",
+    "fresh": "{count, plural, =0 {New} other {New · #}}",
+    "earlier": "Earlier",
+    "markAll": "Mark all as read",
+    "emptyTitle": "All quiet for now",
+    "emptyText": "Streams from your schedule, stamps, chat replies and passport achievements will show up here.",
+    "ago": {
+      "now": "just now",
+      "min": "{n} min",
+      "hour": "{n} h",
+      "day": "{n} d"
+    },
+    "items": {
+      "unread": "New",
+      "live": {
+        "title": "{city} is live now",
+        "text": "From your schedule: midnight in {country} at {time} your time.",
+        "action": "Watch"
+      },
+      "stamp": {
+        "title": "“{country}” stamp in your passport",
+        "text": "You welcomed the New Year together with {city} — the stamp is already in your passport.",
+        "action": "Open passport"
+      },
+      "reply": {
+        "title": "Reply from {nick}",
+        "text": "“{text}”",
+        "action": "Reply"
+      },
+      "goal": {
+        "countries": {
+          "title": "{count, plural, one {# country} other {# countries}} in one celebration!",
+          "text": "That’s how many countries are already in your passport this celebration.",
+          "action": "To passport"
+        },
+        "zones": {
+          "title": "{count, plural, one {# time zone} other {# time zones}} in one celebration!",
+          "text": "That’s how many time zones are already in your passport.",
+          "action": "To passport"
+        }
+      },
+      "streak": {
+        "title": "Streak: {count, plural, one {# zone} other {# zones}} in a row",
+        "text": "The New Year, zone after zone, with no gaps. Keep it up!",
+        "action": "To passport"
+      }
+    },
+    "settings": {
+      "all": "All notifications",
+      "allHint": "Turn everything off with one switch",
+      "live": {
+        "title": "Stream from my schedule",
+        "hint": "When midnight starts for a place you added to your schedule"
+      },
+      "stamp": {
+        "title": "Passport stamp",
+        "hint": "When a new stamp arrives in your passport"
+      },
+      "reply": {
+        "title": "Replies in chat",
+        "hint": "When someone replies to your message"
+      },
+      "goal": {
+        "title": "Passport achievements",
+        "hint": "Countries and zones in one celebration — 3, 5, 10"
+      },
+      "streak": {
+        "title": "Streak in a celebration",
+        "hint": "Several zones in a row — 3, 5"
+      }
+    },
+    "loading": "Loading notifications",
+    "loadFailed": "Couldn’t load notifications — check your connection.",
+    "retry": "Try again"
+  },
+  "passport": {
+    "map": {
+      "title": "Your journey this celebration",
+      "counts": "{countries, plural, one {# country} other {# countries}} · {continents, plural, one {# continent} other {# continents}} · {zones, plural, one {# zone} other {# zones}}",
+      "locked": "the map comes with the New Year Pass",
+      "lockTitle": "Your journey on the map",
+      "lockText": "To see your journey through the celebration — visited countries and the route — you need the New Year Pass.",
+      "lockTextSchedule": "To see your journey ahead — schedule countries and the route — you need the New Year Pass.",
+      "lockTitleSchedule": "The journey from your schedule",
+      "getPass": "Get the Pass · {price}",
+      "passInfo": "What the Pass gives you",
+      "next": "Next on your schedule: {city} · {time}",
+      "shareRoute": "Share the journey",
+      "sharePassport": "Share the passport",
+      "legendMet": "Welcomed",
+      "legendNext": "Next on schedule",
+      "legendVisited": "Visited countries",
+      "legendPast": "Zones that have celebrated",
+      "legendNow": "Midnight now",
+      "legendAhead": "Still to come",
+      "label": "Journey map: {route}",
+      "empty": "You haven’t welcomed the New Year anywhere yet"
+    }
+  },
+  "windows": {
+    "author": {
+      "back": "Back",
+      "pathOf": "{name}’s journey",
+      "viewPath": "View the journey",
+      "passport": "Passport of New Years · {countries, plural, one {# country} other {# countries}} · {continents, plural, one {# continent} other {# continents}}",
+      "legendMet": "Welcomed",
+      "legendSchedule": "In schedule",
+      "pointTooltip": "{place} · midnight at {time} your time"
+    },
+    "nick": {
+      "title": "Nick and flag",
+      "field": "Nick",
+      "hint": "No links. You can change your nick later in settings.",
+      "previewLabel": "In chat:",
+      "done": "Done",
+      "saving": "Saving…",
+      "retry": "Try again",
+      "saveFailed": "Couldn’t save the nick — your message wasn’t sent. Check your connection and try again.",
+      "signIn": "Sign in",
+      "whatPassGives": "Get the Pass",
+      "age": "An account is for ages 13+ (16 in the EU)",
+      "terms": "Terms",
+      "taken": "This nick is already taken",
+      "forbidden": "This nick didn’t pass moderation",
+      "flagUnknown": "Couldn’t detect a flag — pick your own"
     }
   }
 }

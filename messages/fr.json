@@ -3,7 +3,56 @@
     "held": "En cours de vérification",
     "announcementCaption": "Time2Fest · annonce",
     "timePending": "{country} · heure à confirmer",
-    "deletedAuthor": "supprimé"
+    "deletedAuthor": "supprimé",
+    "nick": {
+      "title": "Comment veux-tu apparaître dans le chat ?",
+      "description": "Tout le monde dans le chat verra ton pseudo et ton drapeau",
+      "flagLabel": "Drapeau",
+      "change": "Modifier",
+      "detected": "Détecté d’après ta position. Il y en a aussi des spéciaux : « Sans pays », UE, ONU, drapeaux pride.",
+      "flagList": "Drapeaux",
+      "noFlags": "Aucun résultat",
+      "previewEmpty": "Ton pseudo",
+      "termsLink": "Conditions et règles du chat",
+      "errors": {
+        "short": "Au moins 2 caractères",
+        "long": "20 caractères maximum",
+        "link": "Pas de liens"
+      },
+      "flagButton": "Drapeau : {name}. Modifier",
+      "searchPlaceholder": "Chercher un pays ou un drapeau",
+      "searchLabel": "Chercher un drapeau",
+      "groupDetected": "D’après ta position",
+      "groupSpecial": "Drapeaux spéciaux",
+      "groupAll": "Tous les pays",
+      "rulesTitle": "Conditions et règles du chat",
+      "flags": {
+        "earth": "Sans pays",
+        "earthSub": "Terre",
+        "EU": "Union européenne",
+        "un": "ONU",
+        "GB-ENG": "Angleterre",
+        "pride": "Drapeau pride LGBT",
+        "trans": "Drapeau transgenre",
+        "bisexual": "Drapeau bisexuel"
+      }
+    },
+    "author": {
+      "title": "Auteur du message",
+      "passLabel": "Pass Nouvel An",
+      "mapLabel": "Carte du parcours de {name} : {route}",
+      "summaryMet": "{count, plural, one {# pays} many {# pays} other {# pays}}",
+      "summaryNone": "Pas encore de fêtes",
+      "summaryPlanned": "{count} de plus au programme",
+      "routeNext": "ensuite : {cities}",
+      "noMeetings": "N’a encore fêté le Nouvel An nulle part",
+      "noPass": "<b>{nick}</b> ne peut pas encore montrer son parcours : c’est une fonction du Pass Nouvel An",
+      "promoText": "Tu veux que les autres voient ton parcours ? Prends le Pass Nouvel An.",
+      "passMore": "Que t’offre le Pass en plus ?",
+      "report": "Signaler",
+      "editProfile": "Modifier le pseudo et le drapeau",
+      "routeHidden": "<b>{nick}</b> a masqué son parcours"
+    }
   },
   "prelaunch": {
     "footer": {
@@ -1573,17 +1622,532 @@
       "mineLockedText": "Pour ajouter des célébrations à ton programme et recevoir des rappels avant chacune, il te faut le <b>Pass Nouvel An</b>.",
       "mineLockedButton": "Ce qu’offre encore le Pass",
       "mineLockedGet": "Obtenir le Pass · {price}"
+    },
+    "eventCard": {
+      "midnight": "Minuit",
+      "mainExpected": "Prévu",
+      "mainExpectedOnAir": "{onAir} · prévu",
+      "countryHint": ", {country}",
+      "type": {
+        "main": "Célébration principale",
+        "webcam": "Webcam",
+        "tv": "Diffusion télé",
+        "countdownOnly": "Compte à rebours seulement"
+      },
+      "scheduleRemove": "Retirer du programme : {city}",
+      "schedulePast": "{city} · minuit est passé, impossible de l’ajouter au programme",
+      "inScheduleShort": "Au programme",
+      "scheduleClosedPast": "Minuit est passé",
+      "scheduleClosedSoon": "Moins de 2 minutes avant minuit : on ne peut plus l’ajouter",
+      "roomAdd": "Ajouter à la salle de visionnage : {city}",
+      "roomIn": "Dans la salle de visionnage : {city}. Retirer",
+      "countdownTag": "Compte à rebours"
     }
   },
   "account": {
     "notifications": {
       "emails": "E-mails de rappel",
-      "emailsHint": "15 minutes avant les célébrations de ton programme. Désactivés par défaut."
+      "emailsHint": "15 minutes avant les célébrations de ton programme. Désactivés par défaut.",
+      "title": "Notifications",
+      "lead": "Ce qu’on t’envoie tant que le site est ouvert. La liste est sous la cloche de l’en-tête.",
+      "beforeMidnight": "Avant un minuit de mon programme",
+      "stamp": "Un tampon est arrivé dans mon passeport",
+      "reply": "On t’a répondu dans le chat"
     },
     "pass": {
       "title": "Pass Nouvel An",
       "off": "désactivé",
-      "refundedText": "Paiement remboursé, pass désactivé"
+      "refundedText": "Paiement remboursé, pass désactivé",
+      "active": "actif",
+      "inactive": "inactif",
+      "activeText": "Saison 2026/27 · programme, badge dans le chat, mode calme",
+      "device": "sur cet appareil",
+      "deviceText": "Le Pass fonctionne sur cet appareil. Connecte-toi et il sera sur tous tes appareils.",
+      "inactiveText": "Ton propre programme et tes rappels, badge dans le chat · <b>$7</b> une seule fois",
+      "receipt": "Reçu",
+      "what": "Ce qu’offre le Pass",
+      "more": "En savoir plus",
+      "get": "Obtenir : 7 $"
+    },
+    "title": "Compte",
+    "lead": "Tout ce qui te concerne sur Time2Fest, au même endroit.",
+    "navLabel": "Sections du compte",
+    "nav": {
+      "profile": "Profil",
+      "settings": "Réglages",
+      "notifications": "Notifications",
+      "data": "Données et compte"
+    },
+    "mine": "Ma fête",
+    "passport": "Mon passeport",
+    "schedule": "Mon programme",
+    "signOut": "Se déconnecter",
+    "barLabel": "Compte",
+    "profile": {
+      "title": "Profil",
+      "lead": "Comment les autres te voient, ton Pass et ta façon de te connecter.",
+      "nick": "Pseudo",
+      "nickHint": "Visible dans le chat à côté de tes messages.",
+      "flagHint": "À côté de ton pseudo dans le chat et sur ton avatar.",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "passActive": "Pass Nouvel An actif",
+      "passInactive": "Pass Nouvel An inactif",
+      "passOff": "Pass Nouvel An désactivé"
+    },
+    "login": {
+      "title": "Comment tu te connectes",
+      "noteEmail": "Pas de mot de passe : tu te connectes avec un code reçu par e-mail ou via Google.",
+      "noteGoogle": "Pas de mot de passe : tu te connectes via Google.",
+      "email": "E-mail",
+      "emailHint": "{email} · codes de connexion et reçus",
+      "emailGoogle": "{email} · de Google, à modifier chez Google",
+      "change": "Modifier",
+      "newEmail": "Nouvel e-mail",
+      "sendConfirm": "Envoyer le code",
+      "cancel": "Annuler",
+      "emailInvalid": "Vérifie l’e-mail",
+      "emailSame": "C’est ton e-mail actuel",
+      "emailWait": "On enverra un code à la nouvelle adresse. Tant que tu ne l’as pas saisi, tu te connectes avec l’ancienne.",
+      "emailSent": "Code envoyé à <b>{email}</b>. Saisis-le et l’e-mail est modifié.",
+      "cancelChange": "Annuler la modification",
+      "google": "Google",
+      "googleOff": "Non connecté : pour te connecter d’un seul geste",
+      "googleOn": "Connecté : tu peux te connecter d’un seul geste",
+      "googleConnect": "Connecter",
+      "googleConnecting": "On te redirige vers Google…",
+      "googleLinked": "Connecté",
+      "googleDisconnect": "Déconnecter",
+      "devices": "Appareils",
+      "devicesHint": "Déconnexion de tous les appareils où tu es connecté",
+      "signOutAll": "Tout déconnecter",
+      "emailTaken": "Cet e-mail appartient déjà à un autre compte",
+      "emailChanged": "E-mail modifié : {email}",
+      "codeLabel": "Code reçu par e-mail",
+      "codeConfirm": "Confirmer",
+      "checking": "Vérification…",
+      "sendFailed": "Impossible d’envoyer le code. Vérifie ta connexion et réessaie.",
+      "sendLimited": "Trop de codes en 10 minutes. Tu pourras en demander un nouveau à <b>{time}</b>.",
+      "unavailable": "La modification de l’e-mail est momentanément indisponible : réessaie un peu plus tard."
+    },
+    "settings": {
+      "title": "Réglages",
+      "lead": "Comment le site affiche l’heure, la langue et toi, et ce que tu veux masquer.",
+      "timeFormat": "Format de l’heure",
+      "timeFormatHint": "Comment afficher les heures de minuit sur le site",
+      "h24": "24 h",
+      "h12": "12 h",
+      "zone": "Pays et fuseau horaire",
+      "change": "Modifier",
+      "zoneAuto": "Détecté automatiquement : {place}",
+      "zoneChosen": "{place}",
+      "zoneWhy": "Le « à ton heure », les rappels et « ton » minuit en dépendent. Toi seul le vois.",
+      "country": "Pays",
+      "countrySearch": "Chercher un pays",
+      "zonePick": "Fuseau horaire · {count, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}} dans le pays",
+      "zoneOne": "Fuseau horaire : <b>{zone}</b>, un seul pour tout le pays.",
+      "auto": "Détecter automatiquement",
+      "done": "Terminé",
+      "language": "Langue du site",
+      "languageHint": "Comme dans le menu",
+      "showPassport": "Montrer mon passeport aux autres",
+      "showPassportHint": "Les autres voient tes tampons quand ils ouvrent ton profil dans le chat",
+      "showPath": "Montrer mon parcours dans le chat",
+      "showPathHint": "Les pays où tu as fêté le Nouvel An, à côté de ton pseudo (avec le Pass)",
+      "hints": "Astuces du passeport sur les pages",
+      "hintsHint": "Les blocs sur les tampons sous la diffusion, sur l’accueil, dans les pays et dans la salle",
+      "quiet": "Mode calme du chat par défaut",
+      "quietHint": "Masquer d’emblée les messages anodins (avec le Pass)",
+      "motion": "Réduire les animations",
+      "motionHint": "Sans animations ni scintillements",
+      "withPass": "avec le Pass"
+    },
+    "data": {
+      "title": "Données et compte",
+      "download": "Télécharger mes données",
+      "downloadHint": "Pseudo, tampons, programme, réglages : dans un fichier",
+      "downloadBtn": "Télécharger",
+      "delete": "Supprimer le compte",
+      "deleteHint": "Définitivement : passeport, programme, pseudo. Les achats ne sont pas remboursés.",
+      "deleteBtn": "Supprimer",
+      "deleteConfirm": "Supprimer vraiment le compte {email} ? C’est irréversible.",
+      "deleteYes": "Oui, supprimer définitivement",
+      "deleteNo": "Non"
+    },
+    "save": {
+      "saving": "Enregistrement…",
+      "failed": "Impossible d’enregistrer. Vérifie ta connexion et réessaie.",
+      "settingFailed": "Impossible d’enregistrer la modification. Vérifie ta connexion et réessaie.",
+      "deleting": "Suppression…",
+      "deleteFailed": "Impossible de supprimer le compte. Vérifie ta connexion et réessaie.",
+      "downloadFailed": "Impossible de préparer le fichier. Réessaie."
+    }
+  },
+  "pay": {
+    "return": {
+      "checking": "Vérification de ton paiement…",
+      "pending": "On attend la confirmation de Creem, en général moins d’une minute.",
+      "paidPass": "Paiement confirmé : ton Pass Nouvel An est activé.",
+      "declined": "Le paiement n’a pas abouti et tu n’as rien payé. Tu peux réessayer.",
+      "cancelled": "Paiement annulé : tu n’as rien payé.",
+      "expired": "Le délai de paiement est dépassé : la commande est fermée et tu n’as rien payé.",
+      "slow": "Le paiement est encore en cours de traitement. Dès que Creem le confirme, tout s’active tout seul : tu peux fermer la page.",
+      "failed": "Impossible de vérifier le paiement faute de connexion. Si tu as été débité, ton pass ou ton toast s’activera tout seul.",
+      "missing": "Commande introuvable. Si tu as été débité, écris-nous et on règle ça.",
+      "retry": "Revérifier",
+      "help": "Aide"
+    }
+  },
+  "auth": {
+    "back": "Retour aux diffusions",
+    "why": {
+      "title": "Pourquoi un compte",
+      "passport": "Passeport sur tous tes appareils",
+      "passportText": "Les tampons gagnés sur ton téléphone et ton ordinateur se retrouvent dans un seul passeport.",
+      "schedule": "Programme et rappels",
+      "scheduleText": "Réunis tes villes dans un programme, et on te prévient avant chaque minuit (avec le Pass Nouvel An).",
+      "purchases": "Tes achats à portée de main",
+      "purchasesText": "Le Pass Nouvel An et les reçus de paiement, au même endroit.",
+      "free": "Tu peux regarder les diffusions et écrire dans le chat sans compte."
+    },
+    "signin": {
+      "title": "Se connecter",
+      "lead": "Content de te revoir ! Ton passeport de tampons, ton programme et tes achats, sur tous tes appareils.",
+      "google": "Continuer avec Google",
+      "orEmail": "ou par e-mail",
+      "send": "Recevoir un code",
+      "noAccount": "Pas encore de compte ?",
+      "createLink": "Créer un compte"
+    },
+    "email": {
+      "label": "E-mail",
+      "placeholder": "nom@exemple.com",
+      "hint": "Pas de mot de passe : on t’envoie un code à 6 chiffres par e-mail.",
+      "hintStream": "Pas de mot de passe : on t’envoie un code à 6 chiffres.",
+      "hintSignup": "Pas de mot de passe : on t’envoie un code à 6 chiffres par e-mail et ton compte est prêt.",
+      "empty": "Saisis ton e-mail : c’est là que le code de connexion arrivera.",
+      "invalid": "Vérifie ton e-mail : il y a sans doute une faute.",
+      "submit": "Recevoir un code"
+    },
+    "ageSignin": "Le compte est réservé aux 13 ans et plus (16 dans l’UE). En te connectant, tu acceptes les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
+    "ageSignup": "Le compte est réservé aux 13 ans et plus (16 dans l’UE). En créant un compte, tu acceptes les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
+    "signup": {
+      "title": "Créer un compte",
+      "google": "Créer avec Google",
+      "submit": "Créer un compte",
+      "haveAccount": "Tu as déjà un compte ?",
+      "signinLink": "Se connecter",
+      "lead": "Gratuit : tes tampons de passeport et ton programme sur tous tes appareils. Tu pourras prendre le Pass plus tard."
+    },
+    "passHint": {
+      "title": "Pas encore de Pass Nouvel An ?",
+      "text": "Ton propre programme et ton parcours visible. Si tu as déjà le Pass, il apparaîtra tout seul après ta connexion.",
+      "get": "Obtenir le Pass",
+      "what": "Ce qu’offre le Pass",
+      "collapse": "Replier",
+      "more": "En savoir plus sur le Pass Nouvel An"
+    },
+    "passOffer": {
+      "eyebrow": "Pass Nouvel An · 2026/27",
+      "title": "La fête en grand, avec le Pass Nouvel An",
+      "titleWelcome": "Fête le Nouvel An à fond avec le Pass Nouvel An",
+      "schedule": "Ton propre programme et tes rappels",
+      "scheduleText": "Ajoute des événements, on te prévient avant chacun.",
+      "path": "Badge dans le chat et parcours visible",
+      "pathText": "Tes messages ressortent toujours, et les autres voient les pays de ton Nouvel An.",
+      "get": "Obtenir le Pass : {price}",
+      "more": "Ce que le Pass offre en plus",
+      "note": "Le Pass fonctionne sur cet appareil dès le paiement ; connecte-toi et il sera sur tous tes appareils. Le paiement se fait sur la page de Creem.",
+      "card": "Carte « Mes Nouvel An »",
+      "cardText": "Le bilan de ta fête avec tous tes tampons, prêt à partager.",
+      "quiet": "Mode calme du chat",
+      "quietText": "Masque le superflu dans le chat : il ne reste que tes messages et les réponses qu’on te fait."
+    },
+    "passRow": "<b>Pas encore de Pass ?</b> {price} une seule fois, pour toute la saison",
+    "google": {
+      "title": "On te redirige vers Google…",
+      "lead": "Confirme la connexion dans la fenêtre Google et on te ramène sur cette même page. Les diffusions continuent pendant ce temps.",
+      "progress": "On attend la réponse de Google",
+      "cancel": "Annuler",
+      "note": "Tu as annulé chez Google ou la fenêtre s’est fermée ? On te ramène ici avec le message « Connexion via Google non terminée » : tu peux réessayer ou recevoir un code par e-mail.",
+      "or": "ou",
+      "failed": "Connexion via Google non terminée : réessaie ou reçois un code par e-mail.",
+      "returning": "Finalisation de la connexion via Google…",
+      "returned": "Connexion via Google réussie : {email}",
+      "returnFailed": "Connexion via Google non terminée : réessaie ou reçois un code par e-mail.",
+      "returnRetry": "Se connecter"
+    },
+    "tooMany": {
+      "lead": "Ton passeport de tampons, ton programme et tes achats, sur tous tes appareils.",
+      "title": "Trop de tentatives",
+      "text": "Tu pourras demander un nouveau code dans {minutes, plural, one {# minute} many {# de minutes} other {# minutes}}, à <b>{time}</b> à ton heure. Le code déjà reçu fonctionne toujours.",
+      "fieldHint": "Le code du dernier e-mail est encore valable 10 minutes.",
+      "sendAt": "Recevoir un code · à {time}",
+      "meanwhile": "en attendant",
+      "note": "Les diffusions et le chat marchent sans connexion."
+    },
+    "unavailable": {
+      "title": "La connexion est momentanément indisponible",
+      "lead": "Les diffusions et le chat fonctionnent : reviens te connecter un peu plus tard. Les tampons de cette fête restent sur ton appareil et passeront dans ton compte après ta connexion.",
+      "retry": "Réessayer",
+      "toLive": "Retour aux diffusions",
+      "offline": "Pas de connexion. Ce que tu as saisi reste dans les champs et sera envoyé dès que le réseau revient."
+    },
+    "welcome": {
+      "title": "Compte créé",
+      "lead": "Bienvenue ! Ton compte <b>{email}</b> est prêt. Sur tes autres appareils, connecte-toi de la même façon : avec le code reçu par e-mail ou via Google.",
+      "leadGoogle": "Bienvenue ! Ton compte <b>{email}</b> via Google est prêt.",
+      "profileTitle": "Comment on te montre",
+      "profileLead": "Ton pseudo et ton drapeau apparaissent dans le chat à côté de tes messages. Tu peux les changer à tout moment dans ton compte.",
+      "nickFrom": {
+        "chat": "Le pseudo que tu as déjà choisi dans le chat.",
+        "google": "Ton prénom de Google, sans nom de famille. Tu peux le changer.",
+        "email": "Tiré de ton e-mail : seulement le premier mot, sans chiffres. Tu peux le changer.",
+        "gen": "On en a inventé un : pas de prénom dans ton e-mail. Tu peux le changer."
+      },
+      "guestNick": "Invité",
+      "done": "Terminé",
+      "later": "Plus tard",
+      "stamps": "{count, plural, =0 {Les tampons de cette fête s’accumuleront dans le passeport de ton compte} one {# tampon de cet appareil est déjà dans ton passeport} many {# de tampons de cet appareil sont déjà dans ton passeport} other {# tampons de cet appareil sont déjà dans ton passeport}}",
+      "nick": "Ton pseudo et ton drapeau du chat :",
+      "noNick": "Tu choisiras ton pseudo et ton drapeau à ton premier message dans le chat",
+      "back": "Retour à la diffusion"
+    },
+    "stream": {
+      "lead": "Les tampons de cette fête, ton passeport et ton programme seront enregistrés dans ton compte.",
+      "perks": "Ce que t’apporte un compte",
+      "perksTitle": "Ce que t’apporte un compte",
+      "back": "Retour",
+      "accountTitle": "Compte gratuit",
+      "accountText": "Tampons, programme et achats, sur tous tes appareils."
+    },
+    "signedIn": "Session ouverte : {email}",
+    "sending": "Envoi…",
+    "code": {
+      "title": "Saisis le code reçu par e-mail",
+      "lead": "On a envoyé 6 chiffres à <b>{email}</b>. Le code est valable 10 minutes.",
+      "change": "Changer d’e-mail",
+      "label": "Code reçu par e-mail",
+      "submit": "Se connecter",
+      "checking": "Vérification…",
+      "wrong": "{left, plural, one {Ce code n’est pas bon. Il te reste # essai.} many {Ce code n’est pas bon. Il te reste # d’essais.} other {Ce code n’est pas bon. Il te reste # essais.}}",
+      "tooMany": "Trop d’essais ratés : ce code n’est plus valable. Demandes-en un nouveau.",
+      "expired": "Le code a expiré : il dure 10 minutes. Demandes-en un nouveau.",
+      "network": "Pas de connexion : le code n’a pas été vérifié. Réessaie.",
+      "retry": "Réessayer",
+      "newCode": "Envoyer un nouveau code",
+      "spam": "Tu ne vois pas l’e-mail ? Regarde dans les « Spams » ou les « Promotions ».",
+      "resend": "Renvoyer",
+      "resendIn": "Tu pourras demander un nouveau code dans <b>{time}</b>",
+      "resent": "Nouveau code envoyé à {email}. Le précédent n’est plus valable.",
+      "resendNetwork": "Pas de connexion : le nouveau code n’a pas été envoyé. Réessaie.",
+      "resendLimited": "Trop de codes en 10 minutes. Tu pourras en demander un nouveau à <b>{time}</b>.",
+      "stay": "Connecte-toi une fois et tu restes connecté pendant toute la fête : pas besoin de te reconnecter à minuit.",
+      "demo": "Démo",
+      "demoText": "pas d’e-mails, le code est : <b>{code}</b>",
+      "sendFailedNetwork": "Pas de connexion : le code n’a pas été envoyé. Réessaie.",
+      "sendFailedLimited": "Trop de codes en 10 minutes. Tu pourras en demander un nouveau à <b>{time}</b>.",
+      "sendFailedUnavailable": "La connexion est momentanément indisponible : réessaie un peu plus tard.",
+      "sendingShort": "Envoi…"
+    }
+  },
+  "schedulePage": {
+    "title": "Mon programme",
+    "subtitle": "{countries, plural, one {# pays} many {# pays} other {# pays}} · {zones, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}} · heures à ton heure ({zone})",
+    "subtitleEmpty": "Heures à ton heure ({zone})",
+    "noPass": "Le programme est inclus dans le Pass Nouvel An",
+    "getPass": "Obtenir le Pass · {price}",
+    "path": {
+      "title": "Ton parcours",
+      "passport": "Passeport",
+      "counts": "Fêtés : {met, plural, one {# pays} many {# pays} other {# pays}} · au programme : {planned, plural, one {# pays} many {# pays} other {# pays}}",
+      "countsMet": "Fêtés : {met, plural, one {# pays} many {# pays} other {# pays}}",
+      "empty": "Tu n’as encore fêté le Nouvel An nulle part",
+      "next": "Prochain : {city} · {when}",
+      "more": "Encore au programme : {count, plural, one {# pays} many {# pays} other {# pays}}",
+      "legendNow": "Maintenant",
+      "mapLabel": "Carte de ton parcours : {route}",
+      "zonePast": "Fuseaux déjà passés",
+      "zoneNow": "Minuit en ce moment",
+      "zoneAhead": "À venir",
+      "zoneVisited": "Pays visités"
+    },
+    "ahead": "À venir",
+    "past": "Déjà fêtés",
+    "zonesCount": "{count, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}}",
+    "restZones": "{count, plural, one {# fuseau de plus} many {# de fuseaux de plus} other {# fuseaux de plus}} sans pays dans ton programme",
+    "restHide": "Masquer les fuseaux sans pays",
+    "now": "Maintenant",
+    "next": "Ensuite",
+    "at": "à {time}",
+    "slots": "{count} sur {limit}",
+    "slotsAria": "{count} sur {limit} dans ton programme",
+    "addCountry": "Ajouter un pays",
+    "addShort": "Ajouter",
+    "addAria": "Ajouter un pays à ton programme · {time}",
+    "remove": "Retirer du programme : {country}",
+    "replace": "Remplacer",
+    "replaceAria": "Remplacer {country}",
+    "stamp": "Tampon dans le passeport",
+    "missed": "raté",
+    "zone": {
+      "title": "à {time} · {utc}",
+      "sub": "{count} sur {limit} au programme · clique sur une carte pour la page du pays",
+      "search": "Trouver un pays dans ce fuseau",
+      "live": "En direct",
+      "main": "Célébration principale attendue",
+      "webcam": "Webcam",
+      "countdown": "Compte à rebours seulement",
+      "none": "Aucun résultat",
+      "closed": "Moins de 2 minutes avant minuit : on ne peut plus ajouter",
+      "liveKind": "En direct · {kind}",
+      "expectedMain": "Prévu · Célébration principale"
+    },
+    "replaceWin": {
+      "title": "Remplacer dans ton programme ?",
+      "sub": "Ce fuseau a déjà {count, plural, one {# pays} many {# pays} other {# pays}} : choisis celui à remplacer",
+      "adding": "Tu ajoutes",
+      "inSchedule": "Au programme · {time}",
+      "orSlot": "ou clique sur « Remplacer » sur l’emplacement du fuseau",
+      "cancel": "Annuler"
+    },
+    "toast": {
+      "added": "Ajouté au programme : {country}",
+      "removed": "Retiré du programme : {country}",
+      "replaced": "Remplacé dans le programme : {from} → {to}",
+      "undo": "Annuler",
+      "open": "Mon programme",
+      "failed": "Impossible d’enregistrer le programme. Vérifie ta connexion et réessaie."
+    }
+  },
+  "notif": {
+    "title": "Notifications",
+    "settingsTitle": "Réglages des notifications",
+    "configure": "Régler",
+    "fresh": "{count, plural, =0 {Nouvelles} other {Nouvelles · #}}",
+    "earlier": "Plus tôt",
+    "markAll": "Tout marquer comme lu",
+    "emptyTitle": "Rien pour le moment",
+    "emptyText": "Ici apparaîtront les diffusions de ton programme, les tampons, les réponses du chat et les succès du passeport.",
+    "ago": {
+      "now": "à l’instant",
+      "min": "{n} min",
+      "hour": "{n} h",
+      "day": "{n} j"
+    },
+    "items": {
+      "unread": "Nouveau",
+      "live": {
+        "title": "{city} est en direct",
+        "text": "Dans ton programme : minuit en {country} à {time} à ton heure.",
+        "action": "Regarder"
+      },
+      "stamp": {
+        "title": "Tampon « {country} » dans ton passeport",
+        "text": "Tu as fêté le Nouvel An avec {city} : le tampon est déjà dans ton passeport.",
+        "action": "Ouvrir le passeport"
+      },
+      "reply": {
+        "title": "Réponse de {nick}",
+        "text": "« {text} »",
+        "action": "Répondre"
+      },
+      "goal": {
+        "countries": {
+          "title": "{count, plural, one {# pays} many {# pays} other {# pays}} en une seule fête !",
+          "text": "Voilà combien de pays sont déjà dans ton passeport pour cette fête.",
+          "action": "Au passeport"
+        },
+        "zones": {
+          "title": "{count, plural, one {# fuseau horaire} many {# de fuseaux horaires} other {# fuseaux horaires}} en une seule fête !",
+          "text": "Voilà combien de fuseaux horaires sont déjà dans ton passeport.",
+          "action": "Au passeport"
+        }
+      },
+      "streak": {
+        "title": "Série : {count, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}} d’affilée",
+        "text": "Le Nouvel An fuseau après fuseau, sans en rater un. Continue comme ça !",
+        "action": "Au passeport"
+      }
+    },
+    "settings": {
+      "all": "Toutes les notifications",
+      "allHint": "Tout désactiver d’un seul interrupteur",
+      "live": {
+        "title": "Diffusion de mon programme",
+        "hint": "Quand minuit commence dans un lieu que tu as ajouté à ton programme"
+      },
+      "stamp": {
+        "title": "Tampon dans le passeport",
+        "hint": "Quand un nouveau tampon arrive dans ton passeport"
+      },
+      "reply": {
+        "title": "Réponses dans le chat",
+        "hint": "Quand quelqu’un répond à ton message"
+      },
+      "goal": {
+        "title": "Succès du passeport",
+        "hint": "Pays et fuseaux en une fête : 3, 5, 10"
+      },
+      "streak": {
+        "title": "Série pendant la fête",
+        "hint": "Plusieurs fuseaux d’affilée : 3, 5"
+      }
+    },
+    "loading": "Chargement des notifications",
+    "loadFailed": "Impossible de charger les notifications. Vérifie ta connexion.",
+    "retry": "Réessayer"
+  },
+  "passport": {
+    "map": {
+      "title": "Ton parcours pendant la fête",
+      "counts": "{countries, plural, one {# pays} many {# pays} other {# pays}} · {continents, plural, one {# continent} many {# de continents} other {# continents}} · {zones, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}}",
+      "locked": "la carte est incluse dans le Pass Nouvel An",
+      "lockTitle": "Ton parcours sur la carte",
+      "lockText": "Pour voir ton parcours de la fête (pays visités et itinéraire), il te faut le Pass Nouvel An.",
+      "lockTextSchedule": "Pour voir ton parcours à venir (pays du programme et itinéraire), il te faut le Pass Nouvel An.",
+      "lockTitleSchedule": "Le parcours de ton programme",
+      "getPass": "Obtenir le Pass · {price}",
+      "passInfo": "Ce qu’offre le Pass",
+      "next": "Prochain au programme : {city} · {time}",
+      "shareRoute": "Partager le parcours",
+      "sharePassport": "Partager le passeport",
+      "legendMet": "Fêtés",
+      "legendNext": "Prochain au programme",
+      "legendVisited": "Pays visités",
+      "legendPast": "Fuseaux déjà passés",
+      "legendNow": "Minuit en ce moment",
+      "legendAhead": "À venir",
+      "label": "Carte du parcours : {route}",
+      "empty": "Tu n’as encore fêté le Nouvel An nulle part"
+    }
+  },
+  "windows": {
+    "author": {
+      "back": "Retour",
+      "pathOf": "Parcours de {name}",
+      "viewPath": "Voir le parcours",
+      "passport": "Passeport des Nouvel An · {countries, plural, one {# pays} many {# pays} other {# pays}} · {continents, plural, one {# continent} many {# de continents} other {# continents}}",
+      "legendMet": "Fêtés",
+      "legendSchedule": "Au programme",
+      "pointTooltip": "{place} · minuit à {time} à ton heure"
+    },
+    "nick": {
+      "title": "Pseudo et drapeau",
+      "field": "Pseudo",
+      "hint": "Pas de liens. Tu pourras changer ton pseudo plus tard dans les réglages.",
+      "previewLabel": "Dans le chat :",
+      "done": "Terminé",
+      "saving": "Enregistrement…",
+      "retry": "Réessayer",
+      "saveFailed": "Impossible d’enregistrer le pseudo : ton message n’a pas été envoyé. Vérifie ta connexion et réessaie.",
+      "signIn": "Se connecter",
+      "whatPassGives": "Obtenir le Pass",
+      "age": "Le compte est réservé aux 13 ans et plus (16 dans l’UE)",
+      "terms": "Conditions",
+      "taken": "Ce pseudo est déjà pris",
+      "forbidden": "Ce pseudo n’a pas passé la modération",
+      "flagUnknown": "Drapeau non détecté : choisis le tien"
     }
   }
 }
