@@ -35,7 +35,9 @@ COPY --chown=node:node data/ data/
 # `server/test` is dropped first: the image never runs tests, and since SPEC-06 the integration tests import the
 # web transport (`../lib/api/http/realtime`, `centrifuge`) that is not in this context, so `next build`'s type
 # check failed on them (deploy of 2026-11-18, TS7006 in realtime-transport.int.test.ts).
-RUN rm -rf server/test \
+# `server/scripts/k6.mjs` (load runner, never run in the image) is dropped for the same reason: since SPEC-17 it
+# imports the Creem fake from `fakes/` outside this context (deploy of 2026-12-01, TS2307).
+RUN rm -rf server/test server/scripts/k6.mjs \
  && T2F_ENV=test \
     DATABASE_URI=postgres://127.0.0.1:5432/t2f_build \
     REDIS_URL=redis://127.0.0.1:6379/0 \
