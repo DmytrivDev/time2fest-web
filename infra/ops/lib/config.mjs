@@ -66,7 +66,7 @@ export const opsTestMode = () => process.env.T2F_OPS_TEST === '1';
 export const BOOTSTRAP_ENVS = Object.keys(ENVS).filter((e) => ENVS[e].bootstrap === true);
 
 /** Хости робочого домену (той самий перелік, що `infra/cloudflare/lib/config.mjs`; рівність — `test/parity.test.mjs`). */
-export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com'];
+export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com', 'o.time2fest.com'];
 
 /** Старий продакшн-сервер: жодна команда не діє на нього за жодних прапорців (AC-22). */
 export const FORBIDDEN_TARGETS = ['178.20.157.85'];
