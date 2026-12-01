@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { LocaleLang } from '@/components/prelaunch/LocaleLang';
@@ -26,6 +27,20 @@ export function generateStaticParams() {
   return SITE_LOCALES.map((locale) => ({ locale }));
 }
 export const dynamicParams = false;
+
+/**
+ * Іконка сайту — знак-феєрверк із лого шапки (`content/prelaunch/icons/*`, у корінь збірки копіює
+ * `scripts/prelaunch/build.mjs`). Сторінки її не перекривають — успадковують усі мови.
+ */
+export const metadata: Metadata = {
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+};
 
 export default async function LocaleLayout({
   children,

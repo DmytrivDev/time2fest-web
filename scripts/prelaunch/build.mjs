@@ -97,6 +97,10 @@ if (fs.existsSync(prelaunchScenes)) {
   for (const f of fs.readdirSync(prelaunchScenes))
     if (f.endsWith('.svg')) fs.copyFileSync(path.join(prelaunchScenes, f), path.join(out, 'scenes', f));
 }
+// Іконка сайту (favicon.ico, icon.svg, apple-touch-icon.png) — лише для домену: у корінь збірки.
+const prelaunchIcons = path.join(root, 'content', 'prelaunch', 'icons');
+if (fs.existsSync(prelaunchIcons))
+  for (const f of fs.readdirSync(prelaunchIcons)) fs.copyFileSync(path.join(prelaunchIcons, f), path.join(out, f));
 // Відео й фото лише для домену (банер тощо) лежать поза `public/`, щоб не потрапити в демо.
 const prelaunchMedia = path.join(root, 'content', 'prelaunch', 'media');
 if (fs.existsSync(prelaunchMedia)) {
