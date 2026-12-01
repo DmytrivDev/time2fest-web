@@ -20,6 +20,9 @@
       "/en/ambassadors/list/*"
     ]
   },
+  "vars": {
+    "ORIGIN_URL": "https://o.time2fest.com"
+  },
   "observability": {
     "enabled": false
   }
