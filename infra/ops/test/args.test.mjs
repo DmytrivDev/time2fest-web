@@ -94,7 +94,8 @@ describe('parseArgs', () => {
   });
 
   it('allowed envs depend on the subcommand', () => {
-    expect(parseArgs('edge-secret', ['--env', 'production', '--generate']).ok).toBe(false);
+    expect(parseArgs('edge-secret', ['--env', 'prelaunch', '--generate']).ok).toBe(false);
+    expect(parseArgs('edge-secret', ['--env', 'production', '--generate', '--confirm', 'production', '--allow-main-domain']).ok).toBe(true);
     expect(parseArgs('bootstrap', ['--host', '203.0.113.10', '--env', 'prelaunch']).ok).toBe(false);
     expect(parseArgs('capacity', ['--env', 'prelaunch', 'plan']).ok).toBe(false);
     expect(parseArgs('capacity', ['--env', 'rehearsal', 'plan']).ok).toBe(true);

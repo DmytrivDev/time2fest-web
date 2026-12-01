@@ -98,10 +98,12 @@ export const SUBCOMMAND_SPECS = {
     bools: [],
     required: ['--host'],
   },
+  // production — лише `--generate` (перевіряє `runEdgeSecret`) і лише з `--confirm production --allow-main-domain`
+  // (запобіжник робочого домену).
   'edge-secret': {
-    envs: ['rehearsal'],
-    values: { '--target': V.target, '--secrets-file': V.path },
-    bools: ['--generate', '--rotate', '--probe'],
+    envs: ['rehearsal', 'production'],
+    values: { '--target': V.target, '--secrets-file': V.path, '--confirm': V.confirm },
+    bools: ['--generate', '--rotate', '--probe', '--allow-main-domain'],
     required: ['--env'],
     oneOf: ['--generate', '--rotate'],
   },

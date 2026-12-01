@@ -249,7 +249,7 @@ describe('edge-secret --generate', () => {
     expect(w.sc.err.join('\n')).toContain('не git-ignored');
   });
 
-  it('refuses any env other than rehearsal with 2', async () => {
+  it('refuses prelaunch, and production without --confirm production --allow-main-domain, with 2', async () => {
     const w = world();
     expect(await main(['edge-secret', '--env', 'production', '--generate'], w.deps())).toBe(2);
     expect(await main(['edge-secret', '--env', 'prelaunch', '--generate'], w.deps())).toBe(2);
@@ -376,5 +376,126 @@ describe('edge-secret --generate: backup key (SPEC-13b W43, AC-48)', () => {
     expect(getVar(w.local('server.env'), 'T2F_BACKUP_KEY')).toBe(key);
     expect(w.sc.out.join('\n')).toContain('server.env T2F_BACKUP_KEY — вже було');
     expectNowhere(w, [key]);
+  });
+});
+
+describe('edge-secret --generate --env production (server only; the site is t2f-prelaunch)', () => {
+  const PROD = ['edge-secret', '--env', 'production', '--generate', '--confirm', 'production', '--allow-main-domain'];
+
+  /** Світ production: приклад server.env з бакетом репетиції (як `infra/ops/node/server.env.example`), свій файл тунелю. */
+  function prodWorld() {
+    const w = world({ env: 'production', target: HOST });
+    const examples = path.join(w.sc.stateRoot, 'examples');
+    fs.writeFileSync(
+      path.join(examples, 'server.env.example'),
+      '# names only\nDATABASE_URI=\nREDIS_URL=\nT2F_REDIS_PREFIX=\nPAYLOAD_SECRET=\nT2F_EDGE_SECRET=\nT2F_EDGE_SECRET_PREVIOUS=\nT2F_R2_BUCKET=time2fest-rehearsal\nT2F_R2_PREFIX=\nT2F_AUTH_SECRET=\nT2F_BACKUP_KEY=\n',
+    );
+    const tunnelEnvFile = path.join(w.sc.stateRoot, 'cf', 'tunnel-production.env');
+    fs.writeFileSync(tunnelEnvFile, `TUNNEL_TOKEN=${TUNNEL}\n`);
+    /** @type {string[]} */
+    const touched = [];
+    const localDir = path.join(w.sc.stateRoot, 'production');
+    /** @param {string} name */
+    const local = (name) => fs.readFileSync(path.join(localDir, name), 'utf8');
+    /** @param {object} [extra] */
+    const deps = (extra = {}) =>
+      w.deps({
+        paths: { stateRoot: w.sc.stateRoot, examplesDir: examples, tunnelEnvFile: (/** @type {string} */ e) => path.join(w.sc.stateRoot, 'cf', `tunnel-${e}.env`) },
+        env: {},
+        worker: (/** @type {string} */ e) => {
+          touched.push(`worker:${e}`);
+          throw new Error('Worker не має викликатися');
+        },
+        ...extra,
+      });
+    return { ...w, localDir, local, deps, touched, tunnelEnvFile };
+  }
+
+  it('fills production names, the auth secret and the backup key; pushes to /srv/t2f/production; no Worker, no pending mark', async () => {
+    const w = prodWorld();
+    expect(await main([...PROD, '--target', HOST], w.deps())).toBe(0);
+
+    const srv = w.local('server.env');
+    const pg = w.local('postgres.env');
+    expect(getVar(pg, 'POSTGRES_DB')).toBe('t2f_production');
+    const uri = new URL(String(getVar(srv, 'DATABASE_URI')));
+    expect(uri.pathname).toBe('/t2f_production');
+    expect(decodeURIComponent(uri.password)).toBe(getVar(pg, 'POSTGRES_PASSWORD'));
+    expect(getVar(srv, 'T2F_REDIS_PREFIX')).toBe('t2f:production:');
+    expect(getVar(srv, 'T2F_R2_BUCKET')).toBe('time2fest-prod');
+    expect(getVar(srv, 'T2F_R2_PREFIX')).toBe('');
+    const auth = String(getVar(srv, 'T2F_AUTH_SECRET'));
+    expect(auth).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const backup = String(getVar(srv, 'T2F_BACKUP_KEY'));
+    expect(backup).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+    const edge = String(getVar(srv, 'T2F_EDGE_SECRET'));
+    expect(edge).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(new Set([auth, edge, getVar(srv, 'PAYLOAD_SECRET')]).size).toBe(3);
+    expect(getVar(w.local('cloudflared.env'), 'TUNNEL_TOKEN')).toBe(TUNNEL);
+
+    // Без Worker’а: жодного виклику, жодного wrangler, жодної позначки «ще не в Worker’і».
+    expect(w.touched).toEqual([]);
+    expect(w.sc.wranglerCalls()).toEqual([]);
+    expect(fs.existsSync(path.join(w.localDir, WORKER_PENDING))).toBe(false);
+    const pushCalls = w.sc.fx.calls.filter((c) => c.argv[2] === PUSH_SCRIPT);
+    expect(pushCalls.map((c) => c.argv[4])).toEqual(NODE_ENV_FILES.map((n) => `/srv/t2f/production/${n}`));
+    expect(w.sc.fx.calls.some((c) => c.argv.join(' ').includes('/srv/t2f/production/deploy.lock'))).toBe(true);
+
+    const text = w.sc.out.join('\n');
+    expect(text).toContain('T2F_EDGE_SECRET із .local/production/server.env задати секретом Worker’а t2f-prelaunch');
+    expect(text).not.toContain('надіслано у Worker');
+    expectNowhere(w, [...secretsOf(w), auth, backup, TUNNEL]);
+  });
+
+  it('a second run generates nothing and keeps every value', async () => {
+    const w = prodWorld();
+    expect(await main(PROD, w.deps())).toBe(0);
+    const before = NODE_ENV_FILES.map((n) => w.local(n));
+    w.sc.out.length = 0;
+    expect(await main(PROD, w.deps())).toBe(0);
+    expect(NODE_ENV_FILES.map((n) => w.local(n))).toEqual(before);
+    expect(w.sc.out.join('\n')).not.toContain('згенеровано');
+    expect(w.touched).toEqual([]);
+  });
+
+  it('refuses with 2 and touches nothing without --confirm production or --allow-main-domain', async () => {
+    for (const argv of [
+      ['edge-secret', '--env', 'production', '--generate'],
+      ['edge-secret', '--env', 'production', '--generate', '--confirm', 'production'],
+      ['edge-secret', '--env', 'production', '--generate', '--allow-main-domain'],
+      ['edge-secret', '--env', 'production', '--generate', '--confirm', 'rehearsal', '--allow-main-domain'],
+    ]) {
+      const w = prodWorld();
+      expect(await main(argv, w.deps())).toBe(2);
+      expect(fs.existsSync(w.localDir)).toBe(false);
+      expect(w.sc.fx.calls).toEqual([]);
+      expect(w.touched).toEqual([]);
+    }
+  });
+
+  it('--rotate --env production is refused with 2, even with both flags', async () => {
+    const w = prodWorld();
+    expect(await main(['edge-secret', '--env', 'production', '--rotate', '--confirm', 'production', '--allow-main-domain', '--target', HOST], w.deps())).toBe(2);
+    expect(w.sc.err.join('\n')).toContain('--rotate');
+    expect(fs.existsSync(w.localDir)).toBe(false);
+    expect(w.sc.fx.calls).toEqual([]);
+    expect(w.touched).toEqual([]);
+  });
+
+  it('a missing tunnel-production.env refuses with 2 before writing', async () => {
+    const w = prodWorld();
+    fs.rmSync(w.tunnelEnvFile);
+    expect(await main(PROD, w.deps())).toBe(2);
+    expect(w.sc.err.join('\n')).toContain('tunnel-production.env');
+    expect(fs.existsSync(w.localDir)).toBe(false);
+  });
+
+  it('an existing value against the production names refuses with 2 and changes nothing', async () => {
+    const w = prodWorld();
+    fs.mkdirSync(w.localDir, { recursive: true });
+    fs.writeFileSync(path.join(w.localDir, 'server.env'), 'T2F_REDIS_PREFIX=t2f:rehearsal:\n');
+    expect(await main(PROD, w.deps())).toBe(2);
+    expect(w.sc.err.join('\n')).toContain('T2F_REDIS_PREFIX');
+    expect(w.local('server.env')).toBe('T2F_REDIS_PREFIX=t2f:rehearsal:\n');
   });
 });

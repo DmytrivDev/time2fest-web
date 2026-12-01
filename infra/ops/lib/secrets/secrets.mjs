@@ -10,14 +10,20 @@ import { rotate } from './rotate.mjs';
 /** @typedef {import('../../ops.mjs').OpsContext} OpsContext */
 
 /**
- * `ops edge-secret --env rehearsal --generate|--rotate`.
+ * `ops edge-secret --env rehearsal --generate|--rotate`, `ops edge-secret --env production --generate`.
  * @param {OpsContext} ctx
  * @returns {Promise<number>}
  */
 export async function runEdgeSecret(ctx) {
   try {
-    if (ctx.args.env !== 'rehearsal') {
-      ctx.err('edge-secret: лише --env rehearsal');
+    const env = ctx.args.env;
+    // production (лише сервер, сайт — t2f-prelaunch): тільки генерація файлів вузла; заміни секрету краю немає.
+    if (env === 'production' && ctx.args.flags.rotate === true) {
+      ctx.err('edge-secret: --rotate лише для --env rehearsal; для production — тільки --generate');
+      return 2;
+    }
+    if (env !== 'rehearsal' && env !== 'production') {
+      ctx.err('edge-secret: лише --env rehearsal або production (--generate)');
       return 2;
     }
     return ctx.args.flags.rotate === true ? await rotate(ctx) : await generate(ctx);

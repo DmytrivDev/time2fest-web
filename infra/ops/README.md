@@ -14,7 +14,7 @@
 | `pnpm deploy:env -- --env <rehearsal\|prelaunch\|production>` | збірка образу → доставка на вузол → міграції → заміна контейнера → перевірка здоров’я → Worker (`production` — без Worker’а) | `[--target local\|<IPv4\|ім’я>] [--commit <sha>] [--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--probe] [--secrets-file <шлях>]` |
 | `pnpm rollback:env -- --env <…>` | повернути Worker, потім контейнер сервера на попередній образ (`production` — лише сервер) | `[--target …] [--to <sha, 40 hex>] [--confirm <env>] [--allow-main-domain] [--emergency] [--probe] [--secrets-file <шлях>]` |
 | `pnpm node:bootstrap -- --host <IPv4\|ім’я>` | підготувати новий вузол (лише `rehearsal`) | `[--secrets-file <шлях>]` |
-| `pnpm edge:secret -- --env rehearsal` | згенерувати секрети репетиції або замінити секрет краю | рівно один із `--generate`, `--rotate`; `[--target local\|<хост>] [--probe] [--secrets-file <шлях>]` |
+| `pnpm edge:secret -- --env <rehearsal\|production>` | згенерувати секрети вузла або замінити секрет краю (`production` — лише `--generate`) | рівно один із `--generate`, `--rotate`; `[--target local\|<хост>] [--confirm <env>] [--allow-main-domain] [--probe] [--secrets-file <шлях>]` |
 | `pnpm edge:move-domain -- --name <ім’я> --to <worker>` | перенести ім’я між двома Worker’ами | `[--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--secrets-file <шлях>]` |
 | `pnpm capacity -- --env <rehearsal\|production>` | потужність вузлів провайдера | дія: `plan`, `night --size <розмір>`, `back`, `off-season`, `realtime-create`, `realtime-delete`, `status`, `server2-create [--size <розмір>]`, `server2-delete` (дві останні — лише `rehearsal`); `[--confirm <env>] [--allow-main-domain] [--emergency] [--probe] [--secrets-file <шлях>]` |
 | `node infra/ops/ops.mjs private-db --env rehearsal --target <основний>` | тимчасовий доступ другого вузла до Postgres і Redis основного | дія: `open --peer <приватна IPv4>` або `close` |
@@ -24,7 +24,7 @@
 `pnpm infra:cf …` (тунель, DNS, правила, Access) описано окремо в `infra/cloudflare/README.md`.
 
 Правила розбору: невідомий прапорець, повторений прапорець, зайвий аргумент, значення з керівними символами — код 2. Приймається
-лише те, що є в таблиці. `--env` для `bootstrap` і `edge-secret` — лише `rehearsal`; для `capacity` — `rehearsal` чи
+лише те, що є в таблиці. `--env` для `bootstrap` — лише `rehearsal`; для `edge-secret` — `rehearsal` чи `production` (лише `--generate`); для `capacity` — `rehearsal` чи
 `production`; `move-domain` `--env` не приймає. `--to` у `rollback` — повний SHA (40 hex), у `move-domain` — ім’я Worker’а.
 
 ### Коди виходу
@@ -140,6 +140,17 @@ Postgres і Redis (кожен — 32 випадкові байти з систе
 
 Після заміни відкат до запису зі старішим поколінням відмовляє (код 2), доки не буде нового розгортання. Зміна
 `PAYLOAD_SECRET` анулює ключі агентів SPEC-04.
+
+### Секрети production
+
+`pnpm edge:secret -- --env production --generate --confirm production --allow-main-domain [--target <хост>|local]` —
+лише генерація (`--rotate` для production — код 2), лише з обома прапорцями робочого домену (інакше код 2 до будь-якої
+зміни). Файли — у `infra/ops/.local/production/` (0600), з `--target` — у `/srv/t2f/production/` через stdin. Імена
+відповідають правилу сервера (`PRODUCTION_NAMES`): база `t2f_production`, `T2F_REDIS_PREFIX=t2f:production:`,
+`T2F_R2_BUCKET=time2fest-prod` (бакет репетиції з прикладу замінюється); наявне значення всупереч цим іменам — код 2.
+Порожні `T2F_AUTH_SECRET` і `T2F_BACKUP_KEY` заповнюються; `T2F_R2_PREFIX` лишається порожнім. Токен тунелю — з
+`infra/cloudflare/.local/tunnel-production.env` (немає — код 2). Свого Worker’а production не має: `T2F_EDGE_SECRET` нікуди
+не надсилається, команда лише нагадує задати його з `.local/production/server.env` секретом `t2f-prelaunch` наступним кроком.
 
 ### Centrifugo на вузлі (SPEC-06 → SPEC-07, фаза 0)
 
