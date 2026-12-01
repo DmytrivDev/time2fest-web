@@ -43,6 +43,20 @@ describe('SMTP transport', () => {
     expect(raw).toMatch(/^X-Entity-Ref-ID: abc/im);
   });
 
+  it('adds Reply-To from the options; a message header Reply-To wins; empty option adds none', async () => {
+    const t = createSmtpTransport({ host: '127.0.0.1', port: fake.port, user: 'fake-user', password: 'fake-pass', replyTo: 'support@example.test' }); // check-secrets: allow test fake
+    open.push(t);
+    expect(await t.send(msg('plain@example.test', 'rt1'))).toEqual({ ok: true });
+    expect(fake.messages().at(-1)?.raw ?? '').toMatch(/^Reply-To: support@example\.test/im);
+    const own = { ...msg('plain@example.test', 'rt2'), headers: { ...msg('plain@example.test', 'rt2').headers, 'Reply-To': 'own@example.test' } };
+    expect(await t.send(own)).toEqual({ ok: true });
+    const raw = fake.messages().at(-1)?.raw ?? '';
+    expect(raw).toMatch(/^Reply-To: own@example\.test/im);
+    expect(raw.match(/^Reply-To:/gim)).toHaveLength(1);
+    expect(await transport().send(msg('plain@example.test', 'rt3'))).toEqual({ ok: true });
+    expect(fake.messages().at(-1)?.raw ?? '').not.toMatch(/^Reply-To:/im);
+  });
+
   it('maps failures for classification (the response text only in err.response)', async () => {
     const t = transport();
     const q = await t.send(msg('who+q550@example.test'));

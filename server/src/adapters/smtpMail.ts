@@ -19,12 +19,18 @@ export interface SmtpTransportOptions {
   user?: string;
   /** Лише з env (`secret: true`). */
   password?: string;
+  /**
+   * Заголовок `Reply-To` кожного листа (`T2F_MAIL_REPLY_TO`, рішення власника 2026-12-01): відправник `code@mail…`
+   * вхідної пошти не має, відповіді йдуть на `support@`. Лист із власним `Reply-To` у заголовках його зберігає.
+   */
+  replyTo?: string;
 }
 
 export type SmtpTransport = ClosableMailTransport;
 
 const MESSAGE_ID = 'message-id';
 const FROM = 'from';
+const REPLY_TO = 'reply-to';
 
 /** Помилка Nodemailer → поля для класифікації (решта відкидається). */
 export function smtpErrorOf(e: unknown): MailSendError {
@@ -66,15 +72,18 @@ export function createSmtpTransport(opts: SmtpTransportOptions): SmtpTransport {
       const headers: Record<string, string> = {};
       let from: string | undefined;
       let messageId: string | undefined;
+      let replyTo = opts.replyTo;
       for (const [k, v] of Object.entries(msg.headers)) {
         const lower = k.toLowerCase();
         if (lower === FROM) from = v;
         else if (lower === MESSAGE_ID) messageId = v;
+        else if (lower === REPLY_TO) replyTo = v;
         else headers[k] = v;
       }
       return transporter
         .sendMail({
           ...(from !== undefined ? { from } : {}),
+          ...(replyTo !== undefined && replyTo !== '' ? { replyTo } : {}),
           to: msg.to,
           subject: msg.subject,
           text: msg.text,

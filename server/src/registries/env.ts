@@ -60,6 +60,9 @@ const telegramChatId = z.string().regex(/^(-?\d{1,20}|@[A-Za-z0-9_]{5,32})$/);
 /** The sender of the site's mails when `T2F_MAIL_FROM` is not set (one definition for the env default and its readers). */
 export const DEFAULT_MAIL_FROM = 'Time2Fest <code@mail.time2fest.com>';
 
+/** `Reply-To` листів сайту, коли `T2F_MAIL_REPLY_TO` не задано. */
+export const DEFAULT_MAIL_REPLY_TO = 'support@time2fest.com';
+
 export const envRegistry: readonly EnvBlock[] = [
   {
     key: 'access',
@@ -159,6 +162,9 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'SMTP_USER', schema: z.string().min(1).optional() },
       { name: 'T2F_MAIL_DAILY_CEILING', schema: intIn(1, 1_000_000).default(100) },
       { name: 'T2F_MAIL_FROM', schema: z.string().min(3).default(DEFAULT_MAIL_FROM) },
+      // Reply-To кожного листа (рішення власника 2026-12-01): `code@mail…` вхідної пошти не має; `support@` пересилає
+      // Email Routing. Порожнє значення у файлі вузла = типове.
+      { name: 'T2F_MAIL_REPLY_TO', schema: z.string().default(DEFAULT_MAIL_REPLY_TO) },
       { name: 'T2F_MAIL_PLAN', schema: z.enum(['free', 'pro']).default('free') },
     ],
   },

@@ -234,10 +234,12 @@ function mailServiceFor(env: AppEnv, store: FastStore, alarm: Alarm, log: Logger
   const host = typeof v.SMTP_HOST === 'string' && v.SMTP_HOST.trim() !== '' ? v.SMTP_HOST : undefined;
   if (host === undefined) return undefined;
   const str = (x: unknown) => (typeof x === 'string' && x !== '' ? x : undefined);
+  const replyTo = str(v.T2F_MAIL_REPLY_TO);
   const primary = createMailQueue(
     createSmtpTransport({
       host,
       port: Number(v.SMTP_PORT ?? 587),
+      ...(replyTo !== undefined ? { replyTo } : {}),
       ...(str(v.SMTP_USER) !== undefined ? { user: str(v.SMTP_USER), password: str(v.SMTP_PASSWORD) } : {}),
     }),
     { provider: MAIL_PRIMARY, log },
@@ -249,6 +251,7 @@ function mailServiceFor(env: AppEnv, store: FastStore, alarm: Alarm, log: Logger
           createSmtpTransport({
             host: fbHost,
             port: Number(v.SMTP_FALLBACK_PORT ?? 587),
+            ...(replyTo !== undefined ? { replyTo } : {}),
             ...(str(v.SMTP_FALLBACK_USER) !== undefined ? { user: str(v.SMTP_FALLBACK_USER), password: str(v.SMTP_FALLBACK_PASSWORD) } : {}),
           }),
           { provider: MAIL_FALLBACK, log },
