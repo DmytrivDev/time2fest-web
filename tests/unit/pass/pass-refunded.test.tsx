@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PassBuy } from '@/components/pass/PassBuy';
 import { PassPlaque } from '@/components/account/PassPlaque';
 import { renderWithApp } from '../_support/render';
 
@@ -38,5 +39,27 @@ describe('плашка паса: повернено (№9)', () => {
   it('активний пас важить більше за ознаку повернення', () => {
     renderWithApp(<PassPlaque hasPass />);
     expect(document.querySelector('[data-block="pass-plaque"]')!.getAttribute('data-pass')).toBe('active');
+  });
+});
+
+describe('сторінка паса: повернено (№9)', () => {
+  const props = { variant: 'page' as const, onSignIn: () => undefined, onCodeSent: () => undefined };
+
+  it('плашка над формою, кнопка оплати лишається, кнопок плашки немає', () => {
+    session.value = { ...base, passRefund: { status: 'refunded', refundedAt: 5 } };
+    renderWithApp(<PassBuy {...props} />);
+    const plaque = document.querySelector('[data-block="pass-plaque"]')!;
+    expect(plaque.getAttribute('data-pass')).toBe('refunded');
+    expect(screen.getByText('Оплату повернено, пас вимкнено')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Оформити/ })).toBeNull();
+    expect(document.querySelector('[data-action="pay"], button.coral, form button')).toBeTruthy();
+    expect(document.querySelector('form')!.textContent).toMatch(/Оплатити|\$/);
+  });
+
+  it('без passRefund плашки немає', () => {
+    session.value = { ...base };
+    renderWithApp(<PassBuy {...props} />);
+    expect(document.querySelector('[data-block="pass-plaque"]')).toBeNull();
+    expect(screen.queryByText('Оплату повернено, пас вимкнено')).toBeNull();
   });
 });

@@ -1609,6 +1609,11 @@
     "notifications": {
       "emails": "Reminder emails",
       "emailsHint": "15 minutes before the celebrations in your schedule. Off by default."
+    },
+    "pass": {
+      "title": "New Year Pass",
+      "off": "off",
+      "refundedText": "Payment refunded, pass turned off"
     }
   }
 }

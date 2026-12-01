@@ -1579,6 +1579,11 @@
     "notifications": {
       "emails": "Recordatorios por correo",
       "emailsHint": "15 minutos antes de las celebraciones de tu agenda. Desactivados por defecto."
+    },
+    "pass": {
+      "title": "Pase de Año Nuevo",
+      "off": "desactivado",
+      "refundedText": "Pago reembolsado, pase desactivado"
     }
   }
 }

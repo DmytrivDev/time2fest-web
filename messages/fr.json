@@ -1579,6 +1579,11 @@
     "notifications": {
       "emails": "E-mails de rappel",
       "emailsHint": "15 minutes avant les célébrations de ton programme. Désactivés par défaut."
+    },
+    "pass": {
+      "title": "Pass Nouvel An",
+      "off": "désactivé",
+      "refundedText": "Paiement remboursé, pass désactivé"
     }
   }
 }

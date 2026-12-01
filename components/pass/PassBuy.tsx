@@ -15,6 +15,7 @@ import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Bold, BusyButton, EmailField, ErrorLine, GoogleButton, Separator, authStyles as a } from '@/components/auth/AuthParts';
+import { PassRefundedPlaque } from '@/components/account/PassRefundedPlaque';
 import { Checkbox } from '@/components/primitives/Checkbox';
 import { Icon } from '@/components/primitives/Icon';
 import { useHydrated } from '@/components/auth/session';
@@ -705,6 +706,16 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   );
 }
 
+/** Плашка «Оплату повернено, пас вимкнено» (№9) над формою оплати на сторінці; без повернення — нічого. */
+function WithRefund({ variant, children }: { variant: PassBuyVariant; children: ReactNode }) {
+  return (
+    <>
+      {variant === 'page' ? <PassRefundedPlaque /> : null}
+      {children}
+    </>
+  );
+}
+
 /** Тіло картки оформлення за поточним станом. */
 export function PassBuy(props: PassBuyProps) {
   const view = usePassView();
@@ -723,11 +734,12 @@ export function PassBuy(props: PassBuyProps) {
       return <Pending variant={variant} onDone={onDone} />;
     case 'failed':
       return <Failed />;
+    // Стан №9: оплату повернено, пас вимкнено — плашка над формою; купити знову можна (SPEC-17 AC-52).
     case 'signed':
-      return <SignedForm variant={variant} />;
+      return <WithRefund variant={variant}><SignedForm variant={variant} /></WithRefund>;
     case 'opening':
-      return signedIn ? <SignedForm variant={variant} /> : <GuestForm {...props} />;
+      return <WithRefund variant={variant}>{signedIn ? <SignedForm variant={variant} /> : <GuestForm {...props} />}</WithRefund>;
     default:
-      return <GuestForm {...props} />;
+      return <WithRefund variant={variant}><GuestForm {...props} /></WithRefund>;
   }
 }
