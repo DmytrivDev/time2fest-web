@@ -64,7 +64,7 @@ export function desiredState(envNames, opts = {}) {
     .map((x) => {
       const hosts = envs.filter((e) => exemptPathsFor(e.name).includes(x)).map((e) => e.siteHost);
       // Рядок робочого домену (вебхук Creem на time2fest.com) — лише з `opts.mainDomain` (= `--allow-main-domain`).
-      if (x.mainDomain && opts.mainDomain === true) hosts.push(MAIN_SITE_HOST);
+      if (x.mainDomain && opts.mainDomain === true && !hosts.includes(MAIN_SITE_HOST)) hosts.push(MAIN_SITE_HOST);
       const src = x.sources ? ` and ip.src in {${x.sources.join(' ')}}` : '';
       const method = x.method ? ` and http.request.method eq "${x.method}"` : '';
       return `(http.host in ${set(hosts)} and http.request.uri.path eq "${x.path}"${method}${src})`;

@@ -1,7 +1,7 @@
 // @ts-check
 // Фальшивий Cloudflare в пам'яті: fetch(url, init) і loopback HTTP-сервер над тим самим станом.
 import { createServer } from 'node:http';
-import { ENVS } from '../../lib/config.mjs';
+import { envNamesFor } from '../../lib/config.mjs';
 import { desiredState } from '../../lib/desired.mjs';
 
 /**
@@ -220,14 +220,14 @@ export function createFakeApi(opts = {}) {
 }
 
 /**
- * Стан, що вже відповідає бажаному стану всіх середовищ (`desiredState(Object.keys(ENVS))`): тунель `tun<N>` на
+ * Стан, що вже відповідає бажаному стану всіх середовищ (`desiredState(envNamesFor(false))`): тунель `tun<N>` на
  * середовище (перший — `t2f-test`, `tun1`, токен `tunnelToken`), CNAME `d<N>` на кожне ім'я, повні списки фаз.
  * Наявні записи DNS (пошта) лишаються.
  * @param {ReturnType<typeof createFakeApi>} fake
  * @param {string} tunnelToken
  */
 export function convergedSeed(fake, tunnelToken) {
-  const d = desiredState(Object.keys(ENVS));
+  const d = desiredState(envNamesFor(false));
   const ids = new Map(d.tunnels.map((t, i) => [t.name, `tun${i + 1}`]));
   return {
     tunnels: d.tunnels.map((t, i) => ({ id: `tun${i + 1}`, name: t.name, token: i === 0 ? tunnelToken : `fake-tunnel-token-${t.env}`, ingress: t.ingress })),

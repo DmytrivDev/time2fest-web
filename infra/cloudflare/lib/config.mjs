@@ -2,7 +2,7 @@
 // Єдине місце конфігурації інфраструктури Cloudflare: середовища, захищені хости, винятки шляхів.
 
 /** Хости робочого домену: скрипт не змінює нічого, що їх стосується, без `--allow-main-domain`. */
-export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com'];
+export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com', 'o.time2fest.com'];
 
 /** Хост робочого сайту, на який рядок з `mainDomain: true` теж поширюється (Worker `t2f-prelaunch`, SPEC-17 AC-57). */
 export const MAIN_SITE_HOST = 'time2fest.com';
@@ -29,7 +29,7 @@ export const EXEMPT_PATHS = [
  * `adminHost` — ім'я адмінки через той самий тунель, усі шляхи; відкривається лише за Access.
  * `realtimeHost` — публічне ім'я Centrifugo через той самий тунель (лише `/connection/…`, клієнтський порт
  * `realtimeService`); без блок-правила тунелю й з `security_level: off` (SPEC-06, cloudflare-notes §85).
- * @type {Record<string, { siteHost: string, tunnelHost: string, tunnelName: string, originService: string, adminHost?: string, realtimeHost?: string, realtimeService?: string, underAttack: boolean }>}
+ * @type {Record<string, { siteHost: string, tunnelHost: string, tunnelName: string, originService: string, adminHost?: string, realtimeHost?: string, realtimeService?: string, underAttack: boolean, mainDomain?: boolean }>}
  */
 export const ENVS = {
   test: {
@@ -52,7 +52,31 @@ export const ENVS = {
     realtimeService: 'http://centrifugo:8000',
     underAttack: false,
   },
+  // Робоче середовище (перенесення time2fest.com на бекенд, «так» власника 2026-12-01): Compose `t2f-production`
+  // на тому ж вузлі. Сайт — Worker `t2f-prelaunch` на `time2fest.com` (ORIGIN_URL = `https://o.time2fest.com`).
+  // `mainDomain: true` — середовище входить у бажаний стан лише з `--allow-main-domain` (`envNamesFor`); без прапорця
+  // його тунель і DNS не чіпаються, а правила, що його називають, guard не дасть змінити (усі його хости — у MAIN_HOSTS).
+  // `adminHost` з'являється в DNS/ingress лише разом із застосунком Access (`--with-access`, крок 6).
+  // Realtime робочого середовища — окремим кроком (ще не вирішено).
+  production: {
+    siteHost: 'time2fest.com',
+    tunnelHost: 'o.time2fest.com',
+    tunnelName: 't2f-production',
+    originService: 'http://server:3000',
+    adminHost: 'admin.time2fest.com',
+    underAttack: false,
+    mainDomain: true,
+  },
 };
+
+/**
+ * Середовища бажаного стану: усі, крім робочого (`mainDomain`), яке додається лише з `--allow-main-domain`.
+ * @param {boolean} allowMainDomain
+ * @returns {string[]}
+ */
+export function envNamesFor(allowMainDomain) {
+  return Object.keys(ENVS).filter((n) => allowMainDomain || !ENVS[n]?.mainDomain);
+}
 
 export const PHASE_CUSTOM = 'http_request_firewall_custom';
 export const PHASE_CONFIG = 'http_config_settings';

@@ -1,5 +1,5 @@
 // @ts-check
-// Інфраструктура Cloudflare за описом: `node cf.mjs plan|apply --env test|rehearsal [--with-access]`.
+// Інфраструктура Cloudflare за описом: `node cf.mjs plan|apply --env test|rehearsal|production [--with-access]`.
 // Нуль залежностей. `plan` лише читає (GET); `apply` змінює під замком `cloudflare` після запобіжника.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ import {
 } from './lib/access.mjs';
 import { ApiRefusal, createApi } from './lib/api.mjs';
 import { runApply, takeCloudflareLock } from './lib/apply.mjs';
-import { ENVS, GOOGLE_IDP_ENV, PERMISSIONS, REQUIRED_ENV } from './lib/config.mjs';
+import { ENVS, GOOGLE_IDP_ENV, PERMISSIONS, REQUIRED_ENV, envNamesFor } from './lib/config.mjs';
 import { observe } from './lib/current.mjs';
 import { desiredState, disabledAdminHosts } from './lib/desired.mjs';
 import { diff } from './lib/diff.mjs';
@@ -95,6 +95,10 @@ export async function main(argv, deps = {}) {
     out(`потрібен --env <${Object.keys(ENVS).join('|')}>`);
     return 1;
   }
+  if (ENVS[args.env]?.mainDomain && !args.allowMainDomain) {
+    out(`--env ${args.env} — робочий домен: потрібен прапорець --allow-main-domain (і «так» власника)`);
+    return 2;
+  }
   if (args.secretsFile) {
     try {
       const parsed = parseEnv(readFileSync(args.secretsFile, 'utf8'));
@@ -150,7 +154,7 @@ export async function main(argv, deps = {}) {
     // Access є в .local і Cloudflare її підтверджує (N3: застосунок з domain = ім'я адмінки й політикою); інакше його
     // в бажаному стані немає, а залишок у Cloudflare йде в блок-правило (F2).
     const localDir = deps.localDir ?? LOCAL_DIR;
-    const envNames = Object.keys(ENVS);
+    const envNames = envNamesFor(args.allowMainDomain === true);
     const ids = { accountId: String(env.CLOUDFLARE_ACCOUNT_ID), zoneId: String(env.CLOUDFLARE_ZONE_ID) };
     /** @type {Record<string, boolean>} */
     const admin = {};

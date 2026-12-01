@@ -7,11 +7,11 @@
 ## Запуск
 
 ```
-pnpm infra:cf plan --env test|rehearsal [--secrets-file <шлях>] [--under-attack on|off] [--with-access]
+pnpm infra:cf plan --env test|rehearsal|production [--secrets-file <шлях>] [--under-attack on|off] [--with-access]
 ```
 
 ```
-pnpm infra:cf apply --env test|rehearsal [--secrets-file <шлях>] [--under-attack on|off] [--with-access]
+pnpm infra:cf apply --env test|rehearsal|production [--secrets-file <шлях>] [--under-attack on|off] [--with-access]
                     [--allow-main-domain] [--allow-zone-settings] [--allow-delete]
 ```
 
@@ -25,6 +25,11 @@ pnpm infra:cf apply --env test|rehearsal [--secrets-file <шлях>] [--under-at
 - `--under-attack on|off` перекриває перемикач середовища `--env` лише на цей запуск.
 - `--env` обирає середовище для файлу токена тунелю, `--under-attack` і Access; бажаний стан завжди містить усі
   середовища з `lib/config.mjs`, тож `plan`/`apply` з будь-яким `--env` показують і створюють обидва.
+- **`production`** (тунель `t2f-production`, ім'я `o.time2fest.com` → `http://server:3000` Compose `t2f-production`;
+  адмінка `admin.time2fest.com` — лише разом з Access) входить у бажаний стан **лише з `--allow-main-domain`**
+  (`envNamesFor`, `mainDomain: true`); `--env production` без прапорця — код 2. `o.time2fest.com` — у `MAIN_HOSTS`,
+  тож після створення робочого середовища будь-який `apply` (і репетиції теж), що змінив би правила з робочими
+  хостами, потребує `--allow-main-domain` — інакше він прибрав би `o.time2fest.com` з блок-правила.
 
 ### Середовища
 
