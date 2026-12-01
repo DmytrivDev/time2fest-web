@@ -131,6 +131,22 @@ test('вхід кодом: повернення, аватар, кабінет uk
   await expect(page.locator('section#notifications [data-block="reminder-emails"]').getByRole('switch')).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });
   await expectAxeClean(page);
 
+  // Телефон: закріплена кнопка «КАБІНЕТ · …» нічого не ховає — у самому низу підвал повністю над нею.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const bar = page.locator('[data-cabinet-bar]');
+  await expect(bar).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const barTop = document.querySelector('[data-cabinet-bar]')!.getBoundingClientRect().top;
+        const footer = document.querySelector('footer')!;
+        return Math.round(barTop - footer.getBoundingClientRect().bottom);
+      }),
+    )
+    .toBeGreaterThanOrEqual(0);
+  await page.setViewportSize({ width: 1520, height: 900 });
+
   await page.goto('/account/');
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/account\/$/);
   await expect(page.locator('section#notifications [data-block="reminder-emails"]').getByRole('switch')).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });

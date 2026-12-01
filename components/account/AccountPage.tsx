@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useHeaderPass, useHeaderUser, useHydrated } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { Icon } from '@/components/primitives/Icon';
 import { Sheet } from '@/components/primitives/Sheet';
 import { CLOSE_MS, useChatColumn, useOverlayOpen } from '@/components/shell/OverlayManager';
@@ -79,7 +80,7 @@ export function AccountPage({ skeletonTitle = false }: { skeletonTitle?: boolean
       {/* Телефон і планшет: чату немає — кнопка розділів закріплена внизу, шторка з тим самим меню. */}
       {!chatColumn ? (
         <>
-          <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" className={cn('t2f-focus t2f-transition', s.bar)} data-cabinet-bar="">
+          <button type="button" onClick={() => setSheet(true)} aria-haspopup="dialog" className={cn('t2f-focus t2f-transition', s.bar, IS_PRELAUNCH_BUILD && s.barPad)} data-cabinet-bar="">
             <Icon name="menu" size={20} />
             <span className={s.barLabel}>{t('barLabel')}</span>
             <b className={s.barTitle}>{activeLabel}</b>

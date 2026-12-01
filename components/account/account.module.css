@@ -696,6 +696,14 @@
   text-align: start;
   cursor: pointer;
 }
+/* Передстарт: під закріпленою кнопкою нічого не ховається — сторінка (з підвалом) має знизу запас на її висоту,
+   відступ і safe-area; сама кнопка теж над safe-area. Демо — без змін. */
+.barPad {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
+:global(body):has(.barPad) {
+  padding-bottom: calc(52px + 14px + 12px + env(safe-area-inset-bottom, 0px));
+}
 .barLabel {
   color: var(--color-text-muted);
   font-size: 12px;
