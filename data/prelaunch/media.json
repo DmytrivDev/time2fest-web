@@ -4093,6 +4093,38 @@
         "x": 50,
         "y": 0
       }
+    },
+    "country:GT": {
+      "src": "/media/photos/guatemala.webp",
+      "alt": {
+        "uk": "Вулиця арки Санта-Каталіна в Антигуа вночі: освітлена арка вдалині, колоніальні будинки з ліхтарями, вечірні ятки",
+        "en": "The Santa Catalina Arch street in Antigua at night: the lit arch in the distance, colonial houses with lanterns, evening stalls",
+        "es": "La calle del Arco de Santa Catalina en Antigua de noche: el arco iluminado al fondo, casas coloniales con faroles y puestos nocturnos",
+        "fr": "La rue de l’arche de Santa Catalina à Antigua, la nuit : l’arche illuminée au loin, des maisons coloniales éclairées et des étals du soir"
+      },
+      "author": "randreu",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guatemala_-_Antigua,_Arch_Santa_Catarina_at_night_-_panoramio.jpg",
+      "position": {
+        "x": 55,
+        "y": 55
+      }
+    },
+    "country:HN": {
+      "src": "/media/photos/tegucigalpa.webp",
+      "alt": {
+        "uk": "Тегусігальпа в сутінках: вогні міста в долині між пагорбами, рожева смуга заходу над горами",
+        "en": "Tegucigalpa at dusk: city lights in the valley between the hills, a pink band of sunset over the mountains",
+        "es": "Tegucigalpa al anochecer: las luces de la ciudad en el valle entre colinas y una franja rosada del ocaso sobre las montañas",
+        "fr": "Tegucigalpa au crépuscule : les lumières de la ville dans la vallée entre les collines, une bande rose du couchant au-dessus des montagnes"
+      },
+      "author": "Luis Alfredo Romero",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tegucigalpa_Skyline_2020s.jpg",
+      "position": {
+        "x": 50,
+        "y": 58
+      }
     }
   }
 }

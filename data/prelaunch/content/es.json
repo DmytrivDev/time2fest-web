@@ -6778,5 +6778,61 @@
       "description": "Costa Rica recibe 2027 a medianoche local (06:00 UTC): doce uvas, una vuelta con la maleta, tamales en la mesa y las Fiestas de Zapote en San José."
     },
     "kit": "cr"
+  },
+  "GT": {
+    "text": "Lo principal en la Nochevieja guatemalteca es llegar a las doce con la pólvora lista. A lo largo de la calle se extiende una larga tira de cohetes, la «ametralladora», y se enciende justo a medianoche. Con las campanadas se comen doce uvas, una por cada mes, y muchos reciben el 1 de enero con el «estreno», ropa nueva. Las familias que ponen nacimiento le cambian la ropa al Niño Dios la víspera, para empezar con el pie derecho. En la mesa hay tamales colorados y dulces con chocolate y ciruela, y ponche caliente de piña, manzana y ciruelas.\n\nEn la capital, a medianoche, los fuegos suben desde un barrio tras otro, y desde lo alto la ciudad centellea de punta a punta. En la colonial Antigua, junto al amarillo Arco de Santa Catalina, los vecinos organizaron desde 1999 un festival para despedir el año, que llegó a reunir hasta cien mil personas.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "La ametralladora de medianoche",
+        "text": "Una larga tira de cohetes se tiende a lo largo de la calle y se enciende justo a las doce, mientras el cielo de la ciudad se llena de fuegos de muchos barrios."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Una uva por cada mes",
+        "text": "Con las doce campanadas, cómete doce uvas: una por cada mes y cada una con un deseo para el año nuevo."
+      },
+      {
+        "id": "t3",
+        "iconId": "ladle",
+        "title": "Tamales y ponche caliente",
+        "text": "La mesa de fiesta se sostiene con tamales colorados y tamales dulces de chocolate, y el ponche caliente de piña, manzana y ciruela se sirve con cucharón."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Guatemala: Ciudad de Guatemala | Time2Fest",
+      "description": "Guatemala estrena 2027 a medianoche local (06:00 UTC): la ametralladora de cohetes en la calle, doce uvas, tamales colorados y ponche caliente de frutas."
+    },
+    "kit": "gt"
+  },
+  "HN": {
+    "text": "Un muñeco relleno de cohetes y morteros es el protagonista de la Nochevieja hondureña. Se le llama «muñeco» o «pichingo», y a menudo lleva los rasgos de algún personaje famoso o polémico del año. A las doce en punto, los vecinos de cada barrio salen a verlo arder, y después todos se abrazan. La velada transcurre antes en la mesa familiar —pollo relleno, tamales, torrejas— mientras los niños revientan cohetes. Pasada la medianoche, la familia vuelve a sentarse a cenar para dar gracias por todo lo bueno que dejó el año que se va.\n\nTegucigalpa recibió el 2026 con tanto estruendo que durante varios minutos después de la medianoche el cielo de la ciudad se iluminó de cohetes. En barrios y colonias ardieron los monigotes del año viejo, y algunos, en lugar de pólvora, soltaron al cielo farolillos de papel con sus deseos. Fue una noche fría.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "El muñeco de medianoche",
+        "text": "A medianoche cada barrio quema un muñeco relleno de cohetes —a menudo con los rasgos de algún personaje conocido del año— y todos los vecinos salen a verlo."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Torrejas y nacatamales",
+        "text": "En la mesa de fiesta hay nacatamales, pierna de cerdo o ave rellena, rompopo y torrejas: pan rebozado en huevo, frito y bañado en miel de panela."
+      },
+      {
+        "id": "t3",
+        "iconId": "glass",
+        "title": "La cena de acción de gracias",
+        "text": "Tras los abrazos de medianoche, la familia vuelve a la mesa, da gracias por lo bueno del año que terminó y sigue la fiesta con brindis y fuegos artificiales."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Honduras: Tegucigalpa | Time2Fest",
+      "description": "Un muñeco relleno de cohetes arde en cada barrio de Honduras a medianoche (06:00 UTC): torrejas, cena de acción de gracias y cohetes sobre Tegucigalpa."
+    },
+    "kit": "hn"
   }
 }

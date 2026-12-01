@@ -4104,6 +4104,42 @@
         "title": "Nouvel An au Costa Rica : San José | Time2Fest",
         "description": "Le Costa Rica fête 2027 à minuit heure locale (06:00 UTC) : douze raisins, un tour avec une valise, des tamales à table et les fêtes de Zapote à San José."
       }
+    },
+    "GT": {
+      "uk": {
+        "title": "Гватемала: Новий рік 2027 у місті Гватемала | Time2Fest",
+        "description": "Гватемала зустрічає 2027 рік опівночі за місцевим часом (06:00 UTC): «кулемет» петард на вулиці, дванадцять виноградин, тамалес і гаряче понче на столі."
+      },
+      "en": {
+        "title": "New Year in Guatemala: Guatemala City | Time2Fest",
+        "description": "Guatemala lights up 2027 at local midnight (06:00 UTC): a «machine gun» of firecrackers in the street, twelve grapes, tamales and hot fruit ponche at home."
+      },
+      "es": {
+        "title": "Año Nuevo en Guatemala: Ciudad de Guatemala | Time2Fest",
+        "description": "Guatemala estrena 2027 a medianoche local (06:00 UTC): la ametralladora de cohetes en la calle, doce uvas, tamales colorados y ponche caliente de frutas."
+      },
+      "fr": {
+        "title": "Nouvel An au Guatemala : ville de Guatemala | Time2Fest",
+        "description": "Le Guatemala accueille 2027 à minuit heure locale (06:00 UTC) : la « mitrailleuse » de pétards dans la rue, douze raisins, tamales et ponche chaud aux fruits."
+      }
+    },
+    "HN": {
+      "uk": {
+        "title": "Гондурас: Новий рік 2027 у Тегусігальпі | Time2Fest",
+        "description": "Опудало з петардами горить у кожному кварталі Гондурасу рівно опівночі (06:00 UTC): торрехас на столі, вечеря-подяка й небо в ракетах над Тегусігальпою."
+      },
+      "en": {
+        "title": "New Year in Honduras: Tegucigalpa | Time2Fest",
+        "description": "An effigy packed with firecrackers burns in every barrio of Honduras at midnight (06:00 UTC): torrejas, a thank-you dinner, rockets over Tegucigalpa."
+      },
+      "es": {
+        "title": "Año Nuevo en Honduras: Tegucigalpa | Time2Fest",
+        "description": "Un muñeco relleno de cohetes arde en cada barrio de Honduras a medianoche (06:00 UTC): torrejas, cena de acción de gracias y cohetes sobre Tegucigalpa."
+      },
+      "fr": {
+        "title": "Nouvel An au Honduras : Tegucigalpa | Time2Fest",
+        "description": "Un pantin bourré de pétards brûle dans chaque quartier du Honduras à minuit, heure locale (06:00 UTC) : torrejas, dîner de remerciement, fusées sur Tegucigalpa."
+      }
     }
   }
 }

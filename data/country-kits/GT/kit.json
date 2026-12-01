@@ -1,0 +1,103 @@
+{
+  "code": "GT",
+  "zone": "UTC-6",
+  "zoneId": "utc-0600",
+  "cityId": "guatemala",
+  "names": {
+    "uk": {
+      "name": "Гватемала",
+      "city": "Гватемала",
+      "cityIn": "у Гватемалі",
+      "countryIn": "у Гватемалі",
+      "caps": "ГВАТЕМАЛА"
+    },
+    "en": {
+      "name": "Guatemala",
+      "city": "Guatemala City",
+      "cityIn": "in Guatemala City",
+      "countryIn": "in Guatemala",
+      "caps": "GUATEMALA"
+    },
+    "es": {
+      "name": "Guatemala",
+      "city": "Ciudad de Guatemala",
+      "cityIn": "en la Ciudad de Guatemala",
+      "countryIn": "en Guatemala",
+      "caps": "GUATEMALA"
+    },
+    "fr": {
+      "name": "Guatemala",
+      "city": "Guatemala",
+      "cityIn": "à Guatemala",
+      "countryIn": "au Guatemala",
+      "caps": "GUATEMALA"
+    }
+  },
+  "picto": "M2 38 H38 M4 38 V20 H36 V38 M11 38 V31 A9 7 0 0 1 29 31 V38 M9.4 31 H12.6 M27.4 31 H30.6 M2.6 20 H37.4 M4 20 V17 M36 20 V17 M15.4 20 V11.4 H24.6 V20 M15.4 15 Q15.2 19.2 11.4 20 M24.6 15 Q24.8 19.2 28.6 20 M17.6 15.4 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0 M14.4 11.4 H25.6 M16.4 11.4 Q16.4 9 18.2 8.2 Q19.8 7.4 20 5.6 Q20.2 7.4 21.8 8.2 Q23.6 9 23.6 11.4 M20 5.6 V1.4 M18.4 3 H21.6",
+  "flagColors": [
+    "#4997D0",
+    "#FFFFFF",
+    "#4997D0"
+  ],
+  "palette": 1,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Гватемалі"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Guatemala"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Guatemala"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "au Guatemala"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

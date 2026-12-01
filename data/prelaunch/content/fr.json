@@ -6778,5 +6778,61 @@
       "description": "Le Costa Rica fête 2027 à minuit heure locale (06:00 UTC) : douze raisins, un tour avec une valise, des tamales à table et les fêtes de Zapote à San José."
     },
     "kit": "cr"
+  },
+  "GT": {
+    "text": "L’essentiel d’un réveillon guatémaltèque, c’est d’arriver à minuit avec les pétards prêts. Une longue bande de pétards, surnommée la « mitrailleuse », est déroulée le long de la rue et allumée pile à minuit. Aux coups de l’horloge, on mange douze raisins, un par mois, et beaucoup accueillent le 1er janvier en « estreno », des vêtements tout neufs. Les familles qui installent une crèche changent les habits de l’Enfant Jésus la veille, pour repartir à neuf. À table : tamales rouges ou sucrés au chocolat et aux pruneaux, et ponche chaud à l’ananas, aux pommes et aux prunes.\n\nDans la capitale, à minuit, les feux montent d’un quartier à l’autre, et vue d’en haut la ville scintille d’un bout à l’autre. Dans la coloniale Antigua, près de l’arche jaune de Santa Catalina, les voisins ont organisé dès 1999 un festival pour dire adieu à l’année — il a réuni jusqu’à cent mille personnes.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "La « mitrailleuse » de minuit",
+        "text": "Une longue bande de pétards est déroulée le long de la rue et allumée pile à minuit, tandis que le ciel de la ville s’embrase de feux venus de nombreux quartiers."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Un raisin pour chaque mois",
+        "text": "Aux douze coups de minuit, mange douze raisins : un pour chaque mois, chacun avec un vœu pour la nouvelle année."
+      },
+      {
+        "id": "t3",
+        "iconId": "ladle",
+        "title": "Tamales et ponche chaud",
+        "text": "La table de fête repose sur des tamales rouges et des tamales sucrés au chocolat, tandis que le ponche chaud à l’ananas, aux pommes et aux prunes se sert à la louche."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Guatemala : ville de Guatemala | Time2Fest",
+      "description": "Le Guatemala accueille 2027 à minuit heure locale (06:00 UTC) : la « mitrailleuse » de pétards dans la rue, douze raisins, tamales et ponche chaud aux fruits."
+    },
+    "kit": "gt"
+  },
+  "HN": {
+    "text": "Un pantin bourré de fusées et de pétards est la vedette du réveillon hondurien. On l’appelle « muñeco » ou « pichingo », et il prend souvent les traits d’une personnalité célèbre ou controversée de l’année. À minuit pile, dans chaque quartier, les voisins sortent le regarder brûler, puis tout le monde s’embrasse. La soirée se passe d’abord à la table familiale — poulet farci, tamales, torrejas — pendant que les enfants font éclater des pétards. Après minuit, on se remet à table pour remercier de tout ce que l’année qui s’en va a apporté de bon.\n\nTegucigalpa a accueilli 2026 si bruyamment que, plusieurs minutes après minuit, le ciel de la ville s’est illuminé de fusées. Les pantins de la vieille année ont brûlé dans les quartiers et les colonias, tandis que certains lâchaient vers le ciel des lanternes en papier chargées de vœux plutôt que des pétards. La nuit était froide.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Le pantin de minuit",
+        "text": "À minuit, chaque quartier brûle un pantin bourré de pétards — souvent aux traits d’une personnalité connue de l’année — et tous les voisins sortent pour le voir."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Torrejas et nacatamales",
+        "text": "Sur la table de fête : nacatamales, cuisse de porc ou volaille farcie, rompopo et torrejas, du pain frit dans l’œuf et nappé de sirop de sucre de canne."
+      },
+      {
+        "id": "t3",
+        "iconId": "glass",
+        "title": "Le dîner d’action de grâce",
+        "text": "Après les embrassades de minuit, la famille se remet à table, remercie pour les bonnes choses de l’année écoulée et continue la fête avec des toasts et des feux d’artifice."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Honduras : Tegucigalpa | Time2Fest",
+      "description": "Un pantin bourré de pétards brûle dans chaque quartier du Honduras à minuit, heure locale (06:00 UTC) : torrejas, dîner de remerciement, fusées sur Tegucigalpa."
+    },
+    "kit": "hn"
   }
 }

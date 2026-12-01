@@ -1476,6 +1476,18 @@
       "wide": true,
       "sky": "#112a2e",
       "water": "#1f3c35"
+    },
+    "GT": {
+      "src": "/scenes/GT-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#3a3747"
+    },
+    "HN": {
+      "src": "/scenes/HN-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#304d48"
     }
   }
 }

@@ -6778,5 +6778,61 @@
       "description": "Costa Rica greets 2027 at local midnight (06:00 UTC): twelve grapes, a lap with a suitcase, tamales on the table and the Zapote fiestas in San José."
     },
     "kit": "cr"
+  },
+  "GT": {
+    "text": "The main thing on a Guatemalan New Year’s Eve is to reach twelve o’clock with the fireworks ready. A long strip of firecrackers, nicknamed the «machine gun», is laid out along the street and lit exactly at midnight. With the chimes, twelve grapes are eaten — one for each month — and many greet 1 January in «estreno», brand-new clothes. Families who keep a nativity scene change the baby Jesus’s clothes the day before, for a clean start. On the table: tamales, red ones and sweet ones with chocolate and prunes, and hot ponche made with pineapple, apples and plums.\n\nIn the capital, at midnight, fireworks rise from neighbourhood after neighbourhood, and from above the city glitters from edge to edge. In colonial Antigua, by the yellow Santa Catalina Arch, neighbours held a festival to see off the year from 1999 — at one time it drew up to a hundred thousand people.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "The midnight «machine gun»",
+        "text": "A long strip of firecrackers is laid along the street and lit exactly at twelve, while the sky over the city flares with fireworks from many neighbourhoods."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "A grape for every month",
+        "text": "With the twelve chimes, eat twelve grapes — one for each month, each with a wish for the new year."
+      },
+      {
+        "id": "t3",
+        "iconId": "ladle",
+        "title": "Tamales and hot ponche",
+        "text": "The festive table rests on red tamales and sweet chocolate tamales, while hot fruit ponche with pineapple, apples and plums is ladled out."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Guatemala: Guatemala City | Time2Fest",
+      "description": "Guatemala lights up 2027 at local midnight (06:00 UTC): a «machine gun» of firecrackers in the street, twelve grapes, tamales and hot fruit ponche at home."
+    },
+    "kit": "gt"
+  },
+  "HN": {
+    "text": "An effigy stuffed with rockets and mortars is the star of a Honduran New Year’s Eve. It is called the «muñeco» or «pichingo», and it often bears the features of a famous or controversial figure of the year. On the stroke of midnight neighbours in every barrio come out to watch it burn, and then everyone hugs. The evening before is spent at the family table — stuffed chicken, tamales, torrejas — while children set off firecrackers. After midnight families sit down to eat once more, giving thanks for all the good the departing year has brought.\n\nTegucigalpa greeted 2026 so loudly that for several minutes after midnight the sky above the city glowed with rockets. Effigies of the old year burned across the barrios and colonias, while some people sent paper lanterns with wishes up into the sky instead of firecrackers. It was a cold night.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "The midnight effigy",
+        "text": "At midnight every barrio burns an effigy stuffed with firecrackers — often with the features of a well-known figure of the year — and all the neighbours come out to watch."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Torrejas and nacatamales",
+        "text": "The festive table holds nacatamales, leg of pork or stuffed poultry, rompopo and torrejas: bread fried in egg and soaked in cane-sugar syrup."
+      },
+      {
+        "id": "t3",
+        "iconId": "glass",
+        "title": "A thank-you dinner",
+        "text": "After the midnight hugs the family sits down at the table again, gives thanks for the good things of the past year and carries on celebrating with toasts and fireworks."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Honduras: Tegucigalpa | Time2Fest",
+      "description": "An effigy packed with firecrackers burns in every barrio of Honduras at midnight (06:00 UTC): torrejas, a thank-you dinner, rockets over Tegucigalpa."
+    },
+    "kit": "hn"
   }
 }
