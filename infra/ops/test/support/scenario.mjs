@@ -37,15 +37,17 @@ const dfOut = (kb) => `Filesystem 1024-blocks Used Available Capacity Mounted on
 /**
  * @param {{
  *   target?: string,
+ *   env?: string,
  *   commit?: string,
  *   running?: string | null,
  *   images?: string[],
  *   nodeImages?: string[],
- * }} [o] `running` — образ, що зараз працює (і записаний у `current.env`)
+ * }} [o] `running` — образ, що зараз працює (і записаний у `current.env`); `env` — середовище вузла (типово `rehearsal`)
  */
 export function scenario(o = {}) {
   const target = o.target ?? 'local';
   const local = target === 'local';
+  const env = o.env ?? 'rehearsal';
   const stateRoot = fs.mkdtempSync(path.join(os.tmpdir(), 't2f-p7-'));
   /** @type {Map<string, string>} */
   const remoteFiles = new Map();
@@ -66,7 +68,7 @@ export function scenario(o = {}) {
     /** @type {string | null} */ saved: null,
   };
 
-  const nodeDir = local ? path.join(stateRoot, 'node-local-rehearsal') : '/srv/t2f/rehearsal';
+  const nodeDir = local ? path.join(stateRoot, `node-local-${env}`) : `/srv/t2f/${env}`;
   /** @param {string} name */
   const nodeFile = (name) => (local ? path.join(nodeDir, name) : `${nodeDir}/${name}`);
   /** @param {string} p */
@@ -78,7 +80,7 @@ export function scenario(o = {}) {
       fs.writeFileSync(p, content);
     } else remoteFiles.set(p, content);
   };
-  if (st.running) writeAt(nodeFile('current.env'), `T2F_ENV=rehearsal\nT2F_SERVER_SHA=${st.running}\n`);
+  if (st.running) writeAt(nodeFile('current.env'), `T2F_ENV=${env}\nT2F_SERVER_SHA=${st.running}\n`);
 
   /** @param {{ transport: string }} c */
   const imagesOf = (c) => (c.transport === 'local' ? st.localImages : st.nodeImages);

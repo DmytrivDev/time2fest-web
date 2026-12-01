@@ -21,10 +21,11 @@ async function runMain(argv, at = CALM) {
 /**
  * Запобіжник пропустив: підкоманда (deploy/rollback, P7) почала свої перевірки й відмовила вже сама —
  * фейк не знає коміту, а облікових даних Cloudflare в оточенні немає. Ні ssh, ні docker, ні wrangler.
+ * Відкат production (без Worker’а) облікових даних не питає — відмовляє, бо немає `--target`.
  * @param {{ code: number, argv0: string[], text: string }} r
  */
 function passedGuard(r) {
-  expect(r.text).toMatch(/^(deploy|rollback): (HEAD не вказує на коміт|бракує змінних)/m);
+  expect(r.text).toMatch(/^(deploy|rollback): (HEAD не вказує на коміт|бракує змінних|--target: обов’язковий)/m);
   expect(r.text).not.toContain('--allow-main-domain');
   expect(r.text).not.toContain('заморозка');
   expect(r.argv0.every((a) => a === 'git')).toBe(true);

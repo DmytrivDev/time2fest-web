@@ -1,6 +1,8 @@
 // @ts-check
 // Розгортання (AC-9 … AC-21): чисте дерево й коміт → ціль → замок → журнал → диск ≥ 5 ГБ, потім кроки
 // `build → deliver → migrate → swap → health → worker`, кожен — у журнал. Prelaunch — лише `worker`.
+// Середовище без Worker’а (`worker: false`, production) — лише кроки сервера: без облікових даних, статики, тримача
+// імені й версії Worker’а; у записі журналу `workerVersionBefore`/`workerVersionAfter` — `null`.
 // Коди: 0 — готово; 2 — відмова до будь-якої зміни; 1 — крок не вдався. Замок знімається у `finally`.
 // Розгортання ніколи не пише секретів Worker’а (AC-20) і ніколи не запускає `down` (AC-19).
 import { cloudflareApiFrom } from './cloudflareApi.mjs';
@@ -41,13 +43,15 @@ export async function runDeploy(ctx) {
   if (commit.code !== 0) return refuse(commit.message);
   const sha = commit.sha;
 
-  const worker = ctx.deps.worker(env);
-  const missing = worker.missingCredentials();
-  if (missing.length) return refuse(`бракує змінних: ${missing.join(', ')} (середовище або --secrets-file)`);
-  if (!worker.hasBuild() && !worker.assetsReady()) return refuse(`статика Worker’а ${env} відсутня або порожня; спершу зберіть її`);
+  const worker = cfg.worker === false ? undefined : ctx.deps.worker(env);
+  if (worker) {
+    const missing = worker.missingCredentials();
+    if (missing.length) return refuse(`бракує змінних: ${missing.join(', ')} (середовище або --secrets-file)`);
+    if (!worker.hasBuild() && !worker.assetsReady()) return refuse(`статика Worker’а ${env} відсутня або порожня; спершу зберіть її`);
+  }
 
   // F1: хто зараз тримає ім’я робочого домену — до будь-якої зміни (і до кроків сервера production).
-  if (cfg.mainDomain) {
+  if (cfg.mainDomain && worker) {
     const held = await checkMainDomainHolder(ctx, worker.workerEnv);
     if (!held.ok) return refuse(held.message);
     if (held.taken.length) out(`deploy: ім’я забирається в ${held.taken.join(', ')} (--take-domain-from)`);
@@ -90,7 +94,8 @@ async function checkMainDomainHolder(ctx, workerEnv) {
 
 /**
  * @param {OpsContext} ctx
- * @param {{ site: Site, sha: string, worker: import('./worker.mjs').Worker, composeText: string }} o
+ * @param {{ site: Site, sha: string, worker: import('./worker.mjs').Worker | undefined, composeText: string }} o
+ *   `worker` — `undefined` для середовища без Worker’а.
  * @returns {Promise<number>}
  */
 async function deployLocked(ctx, { site, sha, worker, composeText }) {
@@ -103,19 +108,21 @@ async function deployLocked(ctx, { site, sha, worker, composeText }) {
   /** @type {import('./journal.mjs').JournalRecord[]} */
   let records;
   /** @type {string | null} */
-  let versionBefore;
+  let versionBefore = null;
   /** @type {string | null} */
   let previous = null;
   /** @type {import('./node.mjs').NodeOps | undefined} */
   let node;
   try {
     records = await site.journal.read();
-    const v = await worker.currentVersion();
-    if (v.code !== 0) {
-      err(`deploy: ${v.message}`);
-      return 2;
+    if (worker) {
+      const v = await worker.currentVersion();
+      if (v.code !== 0) {
+        err(`deploy: ${v.message}`);
+        return 2;
+      }
+      versionBefore = v.version;
     }
-    versionBefore = v.version;
     if (site.server) {
       node = createNode({ transport: site.transport, env, project: /** @type {string} */ (site.project), nodeDir: /** @type {string} */ (site.nodeDir), clock });
       previous = await node.readCurrent();
@@ -219,9 +226,15 @@ async function deployLocked(ctx, { site, sha, worker, composeText }) {
       await n.setCurrent(sha);
     }
 
-    // 3. Worker (для prelaunch — єдиний крок).
+    // 3. Worker (для prelaunch — єдиний крок; середовище без Worker’а його пропускає).
     /** @type {string | null} */
     let versionAfter = null;
+    if (!worker) {
+      await outcome('ok', null, node ? imageTag(sha) : null, null);
+      out(`deploy: ${env} ← ${short} готово; лише сервер (сайт — інший Worker)`);
+      await retainImages();
+      return 0;
+    }
     const deployed = await step('worker', async () => {
       if (worker.hasBuild()) {
         const b = await worker.buildSite();
@@ -244,17 +257,20 @@ async function deployLocked(ctx, { site, sha, worker, composeText }) {
     await outcome('ok', null, node ? imageTag(sha) : null, versionAfter);
     out(`deploy: ${env} ← ${short} готово; Worker ${versionAfter ?? '-'}`);
 
-    // 4. Прибирання старих образів (AC-16): невдача не скасовує розгортання.
-    if (node && image) {
-      const keep = keepShas({ current: sha, previous, deployed: [sha, ...deployedShas(records, env)] });
-      const kept = await image.retain(site.transport, keep);
-      if (kept.failed.length) err(`deploy: не вдалося прибрати образи: ${kept.failed.map((s) => s.slice(0, 12)).join(', ')}`);
-    }
+    await retainImages();
     return 0;
   } catch (e) {
     err(`deploy: ${messageOf(e)}`);
     stopProbe();
     return 1;
+  }
+
+  /** 4. Прибирання старих образів (AC-16): невдача не скасовує розгортання. */
+  async function retainImages() {
+    if (!node || !image) return;
+    const keep = keepShas({ current: sha, previous, deployed: [sha, ...deployedShas(records, env)] });
+    const kept = await image.retain(site.transport, keep);
+    if (kept.failed.length) err(`deploy: не вдалося прибрати образи: ${kept.failed.map((s) => s.slice(0, 12)).join(', ')}`);
   }
 
   /**

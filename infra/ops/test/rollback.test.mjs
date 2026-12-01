@@ -192,3 +192,67 @@ describe('rollback (AC-24, AC-25)', () => {
     assertNoMigrateNoDownNoSentinel(sc);
   });
 });
+
+describe('production: server only (worker: false)', () => {
+  const PROD = ['rollback', '--env', 'production', '--target', HOST, '--confirm', 'production', '--allow-main-domain'];
+
+  /** Вузол production після розгортання B поверх A, без Worker’а в записі. */
+  function prodDeployed() {
+    const sc = scenario({ env: 'production', target: HOST, running: SHA_B, nodeImages: [SHA_A, SHA_B] });
+    cleanups.push(sc.cleanup);
+    sc.seedJournal([okRecord({ env: 'production', workerVersionBefore: null, workerVersionAfter: null, edgeSecretGeneration: 1 })]);
+    /** @type {string[]} */
+    const touched = [];
+    const deps = sc.deps({
+      env: {},
+      worker: (/** @type {string} */ e) => {
+        touched.push(`worker:${e}`);
+        throw new Error('Worker не має викликатися');
+      },
+    });
+    return { sc, deps, touched };
+  }
+
+  it('rolls back only the server container: 0 Worker, 0 wrangler', async () => {
+    const { sc, deps, touched } = prodDeployed();
+    expect(await main(PROD, deps)).toBe(0);
+    expect(touched).toEqual([]);
+    expect(sc.wranglerCalls()).toEqual([]);
+    expect(sc.remoteFiles.get('/srv/t2f/production/current.env')).toBe(`T2F_ENV=production\nT2F_SERVER_SHA=${SHA_A}\n`);
+    const steps = sc.journal().flatMap((r) => (r.kind === 'step' && r.status !== 'start' ? [`${r.step}:${r.status}`] : []));
+    expect(steps).toEqual(['swap:ok', 'health:ok', 'total:ok']);
+    expect(rollbacks(sc)).toEqual([
+      {
+        kind: 'rollback',
+        at: '2026-11-17T10:00:00.000Z',
+        env: 'production',
+        commit: SHA_A,
+        imageBefore: `t2f-server:${SHA_B}`,
+        imageAfter: `t2f-server:${SHA_A}`,
+        workerVersionBefore: null,
+        workerVersionAfter: null,
+        edgeSecretGeneration: 1,
+        result: 'rolled-back',
+        failedStep: null,
+      },
+    ]);
+    const writes = sc.fx.callsOf(`ssh:${HOST}`).filter((c) => c.argv[0] === 'sh' && c.argv[2].startsWith('cat > "'));
+    expect(writes.map((c) => c.argv[4])).toEqual(['/srv/t2f/production/next.env', '/srv/t2f/production/current.env']);
+    assertNoMigrateNoDownNoSentinel(sc);
+  });
+
+  it('an unhealthy server → failed with failedStep health, code 1, no Worker', async () => {
+    const { sc, deps, touched } = prodDeployed();
+    sc.st.healthy = (sha) => sha === SHA_B;
+    expect(await main(PROD, deps)).toBe(1);
+    expect(touched).toEqual([]);
+    expect(rollbacks(sc)[0]).toMatchObject({ result: 'failed', failedStep: 'health', workerVersionAfter: null });
+    expect(sc.err.join('\n')).not.toContain('Worker повернено');
+  });
+
+  it('refuses without --allow-main-domain (code 2, 0 calls)', async () => {
+    const { sc, deps } = prodDeployed();
+    expect(await main(['rollback', '--env', 'production', '--target', HOST, '--confirm', 'production'], deps)).toBe(2);
+    expect(sc.fx.calls).toEqual([]);
+  });
+});

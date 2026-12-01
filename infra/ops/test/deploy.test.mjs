@@ -354,3 +354,100 @@ describe('--secrets-file', () => {
     expect(sc.dockerCalls()).toEqual([]);
   });
 });
+
+describe('production: server only (worker: false — the site is served by t2f-prelaunch)', () => {
+  const PROD = ['deploy', '--env', 'production', '--target', HOST, '--confirm', 'production', '--allow-main-domain'];
+  const SERVER_ONLY = ['build', 'deliver', 'migrate', 'swap', 'health'];
+
+  /** Підстава: Worker і Cloudflare API заборонені — будь-який виклик падає й записується. */
+  function prodWorld() {
+    const sc = world({ env: 'production', target: HOST, running: SHA_A, nodeImages: [SHA_A] });
+    /** @type {string[]} */
+    const touched = [];
+    const deps = sc.deps({
+      env: {},
+      worker: (/** @type {string} */ e) => {
+        touched.push(`worker:${e}`);
+        throw new Error('Worker не має викликатися');
+      },
+      fetch: /** @type {typeof globalThis.fetch} */ (
+        async (/** @type {unknown} */ url) => {
+          touched.push(`fetch:${String(url)}`);
+          throw new Error('Cloudflare не має викликатися');
+        }
+      ),
+    });
+    return { sc, deps, touched };
+  }
+
+  it('runs build → deliver → migrate → swap → health on t2f-production; 0 Worker, 0 wrangler, 0 Cloudflare calls', async () => {
+    const { sc, deps, touched } = prodWorld();
+    expect(await main(PROD, deps)).toBe(0);
+    expect(stepsOk(sc)).toEqual(SERVER_ONLY);
+    expect(touched).toEqual([]);
+    expect(sc.wranglerCalls()).toEqual([]);
+    expect(sc.fx.calls.some((c) => /[\\/]next$/.test(c.argv[1] ?? '') || /check-bundle\.mjs$/.test(c.argv[1] ?? ''))).toBe(false);
+    const ssh = sc.fx.callsOf(`ssh:${HOST}`).map((c) => c.argv.join(' '));
+    expect(ssh[0]).toBe('flock -n -E 75 /srv/t2f/production/deploy.lock sh -c echo locked; exec cat');
+    expect(ssh).toContain('docker compose -p t2f-production -f /srv/t2f/production/compose.yml --env-file /srv/t2f/production/next.env run --rm --no-deps server pnpm migrate');
+    expect(sc.remoteFiles.get('/srv/t2f/production/current.env')).toBe(`T2F_ENV=production\nT2F_SERVER_SHA=${SHA_B}\n`);
+    expect(outcomes(sc).at(-1)).toEqual({
+      kind: 'deploy',
+      at: '2026-11-17T10:00:00.000Z',
+      env: 'production',
+      commit: SHA_B,
+      imageBefore: `t2f-server:${SHA_A}`,
+      imageAfter: `t2f-server:${SHA_B}`,
+      workerVersionBefore: null,
+      workerVersionAfter: null,
+      edgeSecretGeneration: 1,
+      result: 'ok',
+      failedStep: null,
+    });
+    assertNeverDownNorSecret(sc);
+    assertNoSentinel(sc);
+  });
+
+  it('--probe goes through https://time2fest.com/api/health', async () => {
+    const { sc, deps } = prodWorld();
+    /** @type {unknown[]} */
+    const started = [];
+    const startProbe = (/** @type {object} */ o) => {
+      started.push(o);
+      return { stop: () => ({ downtimeSeconds: 0, samples: 3, failures: 0 }) };
+    };
+    expect(await main([...PROD, '--probe'], { ...deps, startProbe })).toBe(0);
+    expect(started).toEqual([{ url: 'https://time2fest.com/api/health' }]);
+    expect(sc.wranglerCalls()).toEqual([]);
+  });
+
+  it('a failed health check swaps back; still no Worker call', async () => {
+    const { sc, deps, touched } = prodWorld();
+    sc.st.healthy = (sha) => sha === SHA_A;
+    expect(await main(PROD, deps)).toBe(1);
+    expect(sc.st.running).toBe(SHA_A);
+    expect(outcomes(sc).at(-1)).toMatchObject({ result: 'failed', failedStep: 'health', workerVersionBefore: null, workerVersionAfter: null });
+    expect(touched).toEqual([]);
+  });
+
+  it('refuses without --allow-main-domain or --confirm production (code 2, 0 calls)', async () => {
+    for (const argv of [
+      ['deploy', '--env', 'production', '--target', HOST, '--confirm', 'production'],
+      ['deploy', '--env', 'production', '--target', HOST, '--allow-main-domain'],
+      ['deploy', '--env', 'production', '--target', HOST, '--confirm', 'rehearsal', '--allow-main-domain'],
+    ]) {
+      const { sc, deps, touched } = prodWorld();
+      expect(await main(argv, deps)).toBe(2);
+      expect(sc.err.join('\n')).toContain('--confirm production');
+      expect(sc.fx.calls).toEqual([]);
+      expect(touched).toEqual([]);
+    }
+  });
+
+  it('the freeze window still applies (31.12 10:00Z without --emergency → 2)', async () => {
+    const { sc, deps } = prodWorld();
+    expect(await main(PROD, { ...deps, now: () => new Date('2026-12-31T10:00:00.000Z') })).toBe(2);
+    expect(sc.err.join('\n')).toContain('заморозка');
+    expect(sc.fx.calls).toEqual([]);
+  });
+});

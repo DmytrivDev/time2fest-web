@@ -11,8 +11,8 @@
 
 | Скрипт `pnpm` | Що робить | Аргументи |
 |---|---|---|
-| `pnpm deploy:env -- --env <rehearsal\|prelaunch\|production>` | збірка образу → доставка на вузол → міграції → заміна контейнера → перевірка здоров’я → Worker | `[--target local\|<IPv4\|ім’я>] [--commit <sha>] [--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--probe] [--secrets-file <шлях>]` |
-| `pnpm rollback:env -- --env <…>` | повернути Worker, потім контейнер сервера на попередній образ | `[--target …] [--to <sha, 40 hex>] [--confirm <env>] [--allow-main-domain] [--emergency] [--probe] [--secrets-file <шлях>]` |
+| `pnpm deploy:env -- --env <rehearsal\|prelaunch\|production>` | збірка образу → доставка на вузол → міграції → заміна контейнера → перевірка здоров’я → Worker (`production` — без Worker’а) | `[--target local\|<IPv4\|ім’я>] [--commit <sha>] [--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--probe] [--secrets-file <шлях>]` |
+| `pnpm rollback:env -- --env <…>` | повернути Worker, потім контейнер сервера на попередній образ (`production` — лише сервер) | `[--target …] [--to <sha, 40 hex>] [--confirm <env>] [--allow-main-domain] [--emergency] [--probe] [--secrets-file <шлях>]` |
 | `pnpm node:bootstrap -- --host <IPv4\|ім’я>` | підготувати новий вузол (лише `rehearsal`) | `[--secrets-file <шлях>]` |
 | `pnpm edge:secret -- --env rehearsal` | згенерувати секрети репетиції або замінити секрет краю | рівно один із `--generate`, `--rotate`; `[--target local\|<хост>] [--probe] [--secrets-file <шлях>]` |
 | `pnpm edge:move-domain -- --name <ім’я> --to <worker>` | перенести ім’я між двома Worker’ами | `[--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--secrets-file <шлях>]` |
@@ -75,6 +75,13 @@
 `rollback` без `--to` бере останнє успішне розгортання з журналу: спершу Worker на його `workerVersionBefore`, потім
 контейнер сервера на його `imageBefore`, потім перевірка здоров’я. Міграцій не запускає, файлів змінних вузла не змінює.
 Немає успішного попереднього розгортання чи його образу на вузлі — відмова без змін.
+
+`production` — лише сервер (`worker: false` у `lib/config.mjs`): сайт `time2fest.com` обслуговує Worker `t2f-prelaunch`
+(викладає `workers/prelaunch/scripts/deploy.mjs`, не ops), а бекенд — проєкт Compose `t2f-production` у
+`/srv/t2f/production` на тому самому вузлі, що й репетиція; вхід — тунель `t2f-production` (`o.time2fest.com`). `deploy` і
+`rollback` пропускають усе про Worker: облікові дані Cloudflare, статику, тримача імені, версію й крок `worker`; у записі
+журналу `workerVersionBefore`/`workerVersionAfter` — `null`. Решта як завжди: `--confirm production` і `--allow-main-domain`,
+заморозка, замок, журнал, диск, `migrate`/`swap`/`health`; `--probe` питає `https://time2fest.com/api/health`.
 
 На вузлі лишаються три останні образи сервера; поточний і попередній не видаляються ніколи.
 

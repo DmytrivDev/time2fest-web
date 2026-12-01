@@ -2,6 +2,8 @@
 // Відкат (AC-24 … AC-27): замок → журнал → ціль = останнє успішне розгортання. Спершу Worker на його
 // `workerVersionBefore`, потім контейнер сервера на `imageBefore` (або `--to`), перевірка здоров’я, `current.env`.
 // Жодних міграцій і жодного запису у файли змінних вузла (AC-25). Відмова до змін — код 2; крок не вдався — 1.
+// Середовище без Worker’а (`worker: false`, production) — лише контейнер сервера; Worker не чіпається.
+import { ENVS } from './config.mjs';
 import { currentGeneration, lastOk } from './journal.mjs';
 import { imageTag, shaOfImage } from './image.mjs';
 import { acquireNodeLock } from './lock.mjs';
@@ -24,9 +26,11 @@ export async function runRollback(ctx) {
     return 2;
   };
 
-  const worker = ctx.deps.worker(env);
-  const missing = worker.missingCredentials();
-  if (missing.length) return refuse(`бракує змінних: ${missing.join(', ')} (середовище або --secrets-file)`);
+  const worker = ENVS[env].worker === false ? undefined : ctx.deps.worker(env);
+  if (worker) {
+    const missing = worker.missingCredentials();
+    if (missing.length) return refuse(`бракує змінних: ${missing.join(', ')} (середовище або --secrets-file)`);
+  }
 
   const resolved = resolveSite(ctx);
   if (resolved.code !== 0) return refuse(resolved.message);
@@ -44,7 +48,7 @@ export async function runRollback(ctx) {
 /**
  * @param {import('../ops.mjs').OpsContext} ctx
  * @param {import('./common.mjs').Site} site
- * @param {import('./worker.mjs').Worker} worker
+ * @param {import('./worker.mjs').Worker | undefined} worker `undefined` — середовище без Worker’а
  * @param {(m: string) => number} refuse
  * @returns {Promise<number>}
  */
@@ -62,7 +66,7 @@ async function rollbackLocked(ctx, site, worker, refuse) {
   /** @type {string | null} */
   let current = null;
   /** @type {string | null} */
-  let versionNow;
+  let versionNow = null;
   /** @type {import('./node.mjs').NodeOps | undefined} */
   let node;
   let generation;
@@ -71,7 +75,7 @@ async function rollbackLocked(ctx, site, worker, refuse) {
     const found = lastOk(records, env);
     if (!found) return refuse(`у журналі немає успішного розгортання ${env}; відкочувати нема на що`);
     rec = found;
-    if (!rec.workerVersionBefore) return refuse('в останньому успішному розгортанні немає версії Worker’а до нього');
+    if (worker && !rec.workerVersionBefore) return refuse('в останньому успішному розгортанні немає версії Worker’а до нього');
     generation = currentGeneration(records, env);
     if (rec.edgeSecretGeneration < generation) return refuse(GENERATION_REFUSAL);
     if (site.server) {
@@ -82,14 +86,16 @@ async function rollbackLocked(ctx, site, worker, refuse) {
       node = createNode({ transport: site.transport, env, project: /** @type {string} */ (site.project), nodeDir: /** @type {string} */ (site.nodeDir), clock });
       current = await node.readCurrent();
     }
-    const v = await worker.currentVersion();
-    if (v.code !== 0) return refuse(v.message);
-    versionNow = v.version;
+    if (worker) {
+      const v = await worker.currentVersion();
+      if (v.code !== 0) return refuse(v.message);
+      versionNow = v.version;
+    }
   } catch (e) {
     return refuse(messageOf(e));
   }
 
-  const versionTarget = /** @type {string} */ (rec.workerVersionBefore);
+  const versionTarget = worker ? /** @type {string} */ (rec.workerVersionBefore) : null;
   const step = createStepper({ journal: site.journal, env, commit: target, clock, now: ctx.now });
   const probe = maybeProbe(ctx, site, node);
   const downtime = () => {
@@ -132,12 +138,16 @@ async function rollbackLocked(ctx, site, worker, refuse) {
   };
 
   try {
-    out(`rollback: ${env}: Worker → ${versionTarget}${target ? `, сервер → ${target.slice(0, 12)}` : ''}`);
-    const w = await step('worker-rollback', () => worker.rollback(versionTarget));
-    if (w.code !== 0) {
-      err(`rollback: відкат Worker’а не вдався: ${'message' in w ? w.message : ''}; сервер не змінювався`);
-      await outcome('failed', 'worker-rollback', current ? imageTag(current) : null, versionNow);
-      return 1;
+    if (worker && versionTarget) {
+      out(`rollback: ${env}: Worker → ${versionTarget}${target ? `, сервер → ${target.slice(0, 12)}` : ''}`);
+      const w = await step('worker-rollback', () => worker.rollback(versionTarget));
+      if (w.code !== 0) {
+        err(`rollback: відкат Worker’а не вдався: ${'message' in w ? w.message : ''}; сервер не змінювався`);
+        await outcome('failed', 'worker-rollback', current ? imageTag(current) : null, versionNow);
+        return 1;
+      }
+    } else {
+      out(`rollback: ${env}: лише сервер${target ? ` → ${target.slice(0, 12)}` : ''} (сайт — інший Worker)`);
     }
 
     if (node && target) {
@@ -150,7 +160,8 @@ async function rollbackLocked(ctx, site, worker, refuse) {
       const healthy = swapped.code === 0 ? await step('health', () => n.waitHealthy(NEXT_ENV, sha)) : swapped;
       if (healthy.code !== 0) {
         // EC-8: Worker уже повернено, сервер — ні.
-        err(`rollback: Worker повернено на ${versionTarget}, але сервер не став здоровим на ${sha.slice(0, 12)}: ${'message' in healthy ? healthy.message : ''}`);
+        const head = versionTarget ? `Worker повернено на ${versionTarget}, але сервер` : 'сервер';
+        err(`rollback: ${head} не став здоровим на ${sha.slice(0, 12)}: ${'message' in healthy ? healthy.message : ''}`);
         reportFailure(err, healthy);
         await outcome('failed', swapped.code === 0 ? 'health' : 'swap', null, versionTarget);
         return 1;

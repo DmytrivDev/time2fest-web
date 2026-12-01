@@ -13,6 +13,7 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
  *   mainDomain?: boolean,
  *   bootstrap?: boolean,
  *   freeze?: boolean,
+ *   worker?: boolean,
  *   siteHost?: string,
  *   nodeDir?: string,
  *   project?: string,
@@ -20,6 +21,8 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
  *   distDir?: string,
  *   buildEnv?: Record<string, string>,
  * }} OpsEnv `bootstrap` — для середовища є підготовка вузла (`ops bootstrap`, вузол realtime у `capacity`).
+ *   `worker: false` — лише сервер: сайт цього середовища обслуговує інший Worker (`t2f-prelaunch`, викладає
+ *   `workers/prelaunch/scripts/deploy.mjs`); `deploy`/`rollback` пропускають усе, що стосується Worker’а. Типово — є Worker.
  */
 
 /** @type {Record<string, OpsEnv>} */
@@ -42,12 +45,17 @@ export const ENVS = {
     serverSteps: false,
     mainDomain: true,
   },
+  // Лише сервер: сайт time2fest.com лишається на Worker’і `t2f-prelaunch` (його викладає не ops), бекенд — проєкт
+  // Compose `t2f-production` на тому самому вузлі, що й репетиція; вхід — тунель `t2f-production` (o.time2fest.com).
   production: {
+    siteHost: 'time2fest.com',
     workerEnv: 'production',
     serverSteps: true,
     mainDomain: true,
     freeze: true,
+    worker: false,
     nodeDir: '/srv/t2f/production',
+    project: 't2f-production',
   },
 };
 
