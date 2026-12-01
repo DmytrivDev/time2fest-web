@@ -10,9 +10,9 @@ import { ENVS } from './config.mjs';
 import { createStepper, maybeProbe, messageOf, reportFailure, resolveSite } from './common.mjs';
 import { checkDomainHolders } from './domainHolder.mjs';
 import { imageTag, keepShas } from './image.mjs';
-import { currentGeneration, deployedShas } from './journal.mjs';
+import { currentGeneration, deployedShas, parseJournal } from './journal.mjs';
 import { acquireNodeLock } from './lock.mjs';
-import { composeAt, createNode, CURRENT_ENV, NEXT_ENV } from './node.mjs';
+import { composeAt, createNode, CURRENT_ENV, NEXT_ENV, parseCurrentSha } from './node.mjs';
 import { workerRoutesOf } from './worker.mjs';
 
 /**
@@ -269,6 +269,14 @@ async function deployLocked(ctx, { site, sha, worker, composeText }) {
   async function retainImages() {
     if (!node || !image) return;
     const keep = keepShas({ current: sha, previous, deployed: [sha, ...deployedShas(records, env)] });
+    // Вузол спільний для кількох середовищ (rehearsal і production на t2f-main): образи інших середовищ —
+    // їхні поточні, ціль відкату й останні успішні — не чіпаємо. Не вдалося прочитати — нічого не прибираємо.
+    const others = await siblingShas(site, env);
+    if (others === null) {
+      err('deploy: образи не прибирались — не вдалося прочитати стан інших середовищ вузла');
+      return;
+    }
+    for (const s of others) if (!keep.includes(s)) keep.push(s);
     const kept = await image.retain(site.transport, keep);
     if (kept.failed.length) err(`deploy: не вдалося прибрати образи: ${kept.failed.map((s) => s.slice(0, 12)).join(', ')}`);
   }
@@ -286,4 +294,35 @@ async function deployLocked(ctx, { site, sha, worker, composeText }) {
     await outcome('failed', name, prevImage, versionBefore);
     return 1;
   }
+}
+
+/**
+ * SHA образів інших середовищ того самого вузла (спільне сховище образів Docker): поточний із `current.env`,
+ * ціль відкату (`imageBefore` останнього успішного розгортання) і останні успішні з журналу. `null` — стан не прочитано.
+ * @param {Site} site
+ * @param {string} env
+ * @returns {Promise<string[] | null>}
+ */
+export async function siblingShas(site, env) {
+  if (site.transport.kind === 'local') return [];
+  /** @type {string[]} */
+  const out = [];
+  for (const [name, cfg] of Object.entries(ENVS)) {
+    if (name === env || !cfg.serverSteps || !cfg.nodeDir || cfg.nodeDir === site.nodeDir) continue;
+    const script = 'test ! -d "$1" || { cat -- "$1/current.env" 2>/dev/null; echo "---t2f-journal---"; cat -- "$1/journal.jsonl" 2>/dev/null; }; true';
+    const argv = ['sh', '-c', script, '_', cfg.nodeDir];
+    const r = await site.transport.exec(argv, { allow: [...argv], timeoutMs: 30_000 }).catch(() => null);
+    if (!r || r.code !== 0) return null;
+    const [cur = '', journal = ''] = String(r.stdout).split('---t2f-journal---');
+    const current = parseCurrentSha(cur);
+    if (current) out.push(current);
+    const records = parseJournal(journal);
+    const lastOk = /** @type {{ imageBefore?: unknown } | undefined} */ (
+      [...records].reverse().find((x) => x.kind === 'deploy' && x.env === name && x.result === 'ok')
+    );
+    const before = typeof lastOk?.imageBefore === 'string' ? lastOk.imageBefore.split(':').pop() : null;
+    if (before) out.push(before);
+    out.push(...deployedShas(records, name).slice(0, 3));
+  }
+  return [...new Set(out)];
 }
