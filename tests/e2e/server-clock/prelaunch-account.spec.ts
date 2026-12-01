@@ -1,0 +1,223 @@
+/**
+ * Передстарт (1.12): вхід, кабінет, «Мій графік», дзвіночок і стан №9 на /pass/ — на передстартовій збірці проти сервера й фейків.
+ * Як `prelaunch-pass.spec.ts`: `pnpm build:prelaunch`, `T2F_SERVE_DIR=out-prelaunch node server/scripts/serve-int.mjs`
+ * (`/api/*` того ж походження проксі на сервер), `T2F_E2E_SERVER`, `T2F_FAKE_CREEM_URL`; Google — фейковий OIDC
+ * (`fakes/oidc`, compose `oidc` на 127.0.0.1:8091), код із листа — тестові двері `/api/_test/auth/last-code` (Mailpit).
+ */
+import type { APIRequestContext, Page } from '@playwright/test';
+import { runAxe } from '../fixtures/axe';
+import { API_KEY, FAKE, consentAndPay, door, fakeControl, payOnFake, setupPayments } from '../fixtures/creemPay';
+import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
+import { expect, test } from '@playwright/test';
+
+test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
+test.describe.configure({ timeout: 180_000 });
+test.skip(!SERVER, SKIP_REASON);
+
+test.afterEach(async ({ request }) => {
+  await resetServer(request);
+});
+
+const uniq = () => Date.now().toString(36);
+
+async function expectAxeClean(page: Page) {
+  const v = await runAxe(page);
+  expect(v.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+/** Акаунт із профілем (нік, прапор) через API; кукі сесії після цього стираються — людина «вийшла». */
+async function makeAccount(page: Page, request: APIRequestContext, origin: string, email: string, nick: string) {
+  await door(request, '/api/_test/auth/free-gap', { email });
+  const sent = await page.request.post(`${origin}/api/auth/email-otp/send-verification-otp`, { data: { email, intent: 'signup' }, headers: { origin } });
+  expect(sent.ok(), await sent.text()).toBe(true);
+  const { code } = (await door(request, '/api/_test/auth/last-code', { to: email })) as { code: string };
+  const ok = await page.request.post(`${origin}/api/auth/sign-in/email-otp`, { data: { email, otp: code }, headers: { origin } });
+  expect(ok.ok(), await ok.text()).toBe(true);
+  const sess = (await (await page.request.get(`${origin}/api/auth/get-session`)).json()) as { value: { user: { id: string } } };
+  const id = sess.value.user.id;
+  await door(request, '/api/_test/rights/profile-seed', { subject: id, nick, flagCode: 'UA' });
+  await page.context().clearCookies();
+  await door(request, '/api/_test/auth/free-gap', { email });
+  return id;
+}
+
+/** Вхід кодом із листа через сторінку входу (вже наявна адреса — одразу повернення). */
+async function signInByCode(page: Page, request: APIRequestContext, email: string) {
+  await expect(page.getByRole('heading', { level: 1, name: 'Увійти' })).toBeVisible();
+  await page.getByLabel('Email').fill(email);
+  await page.locator('main form').getByRole('button', { name: 'Отримати код', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Введи код із листа' })).toBeVisible({ timeout: 20_000 });
+  const { code } = (await door(request, '/api/_test/auth/last-code', { to: email })) as { code: string };
+  await page.getByRole('textbox', { name: 'Код із листа' }).fill(code);
+}
+
+const header = (page: Page) => page.locator('[data-header-mine]');
+/** Точка «У графіку» на карті шляху (`PathMap`; пояс, що вже «зараз», — `data-point="now"`). */
+const plannedPoint = (page: Page) => page.locator('[data-schedule-path] [data-point][aria-label*="У графіку"]').first();
+/** Перша видима кнопка «Додати країну» (згорнуті пояси — `inert`, поза деревом доступності). */
+const addButton = (page: Page) => page.locator('[data-schedule-page]').getByRole('button', { name: /^Додати країну в графік/ }).first();
+
+test('головна: «Увійти», дзвіночок і favicon (uk і en)', async ({ page }) => {
+  for (const path of ['/uk/', '/']) {
+    await page.goto(path);
+    await expect(header(page).locator('a[data-header-account]')).toBeVisible();
+    await expect(header(page).locator('a[data-header-account]')).toHaveAttribute('href', path === '/' ? '/login/' : '/uk/login/');
+    await expect(header(page).locator('button').first()).toHaveAttribute('aria-label', /Сповіщення|Notifications/);
+    const icons = await page.locator('head link[rel~="icon"]').evaluateAll((ls) => ls.map((l) => l.getAttribute('href')));
+    expect(icons.length, `icons on ${path}`).toBeGreaterThan(0);
+  }
+  await page.goto('/uk/');
+  await expect(header(page).getByRole('link', { name: 'Увійти' })).toBeVisible();
+  for (const f of ['/favicon.ico', '/icon.svg', '/apple-touch-icon.png']) {
+    const r = await page.request.get(f);
+    expect(r.status(), f).toBe(200);
+  }
+});
+
+test('вхід кодом: повернення, аватар, кабінет uk/en, «Листи-нагадування» зберігаються', async ({ page, request, baseURL }) => {
+  const origin = new URL(baseURL as string).origin;
+  const email = `olena-${uniq()}@example.com`;
+  await makeAccount(page, request, origin, email, 'Олена');
+
+  await page.goto('/uk/pricing/');
+  await header(page).getByRole('link', { name: 'Увійти' }).click();
+  await expect(page).toHaveURL(/\/uk\/login\/$/);
+  await signInByCode(page, request, email);
+  await expect(page).toHaveURL(/\/uk\/pricing\/$/, { timeout: 20_000 });
+  const avatar = header(page).locator('a[data-header-account]');
+  await expect(avatar).toHaveAttribute('aria-label', /Олена/);
+  await expect(avatar).toHaveAttribute('href', '/uk/account/');
+
+  await page.goto('/uk/account/');
+  await expect(page).toHaveURL(/\/uk\/account\/$/);
+  const notif = page.locator('section#notifications');
+  await expect(notif).toBeVisible({ timeout: 20_000 });
+  const emails = notif.locator('[data-block="reminder-emails"]').getByRole('switch');
+  await expect(emails).toHaveAttribute('aria-checked', 'false');
+  const patch = page.waitForResponse((r) => r.url().includes('/api/me/profile') && r.request().method() === 'PATCH');
+  await emails.click();
+  expect((await patch).ok()).toBe(true);
+  await expect(emails).toHaveAttribute('aria-checked', 'true');
+  await page.reload();
+  await expect(page.locator('section#notifications [data-block="reminder-emails"]').getByRole('switch')).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });
+  await expectAxeClean(page);
+
+  await page.goto('/account/');
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/account\/$/);
+  await expect(page.locator('section#notifications [data-block="reminder-emails"]').getByRole('switch')).toHaveAttribute('aria-checked', 'true', { timeout: 20_000 });
+});
+
+test('вхід Google через фейковий OIDC: повернення й аватар', async ({ page, request }) => {
+  const sub = `g-${uniq()}`;
+  const form = (await door(request, '/api/_test/auth/google-user', { sub, email: `${sub}@example.com`, emailVerified: true, name: 'Taras' })) as {
+    username: string;
+    claims: string;
+  };
+  await page.goto('/uk/countries/');
+  await header(page).getByRole('link', { name: 'Увійти' }).click();
+  await page.getByRole('button', { name: 'Продовжити з Google' }).click();
+  await page.waitForURL(/127\.0\.0\.1:8091/, { timeout: 20_000 });
+  await page.locator('input[name="username"]').fill(form.username);
+  await page.locator('[name="claims"]').fill(form.claims);
+  await page.locator('form [type="submit"]').first().click();
+  // Локально (клас `test`) Better Auth має baseURL = сам сервер (`authBaseUrl`, 127.0.0.1:<порт сервера>), тож колбек
+  // і повернення йдуть на порт сервера, а не на порт збірки; у продакшні це одне походження (Worker). Перевіряємо шлях
+  // повернення з позначками входу й відкриваємо його на походженні сайту — кука сесії спільна для 127.0.0.1.
+  await page.waitForURL((u) => u.port !== '8091' && /signin=google/.test(u.search), { timeout: 30_000 });
+  const back = new URL(page.url());
+  // Next сервера сам знімає кінцеву риску (308) — порівнюємо шлях без неї.
+  expect(back.pathname.replace(/\/$/, '')).toBe('/uk/countries');
+  await page.goto(`/uk/countries/${back.search}`);
+  const done = page.getByRole('button', { name: 'Готово' });
+  if (await done.isVisible({ timeout: 10_000 }).catch(() => false)) await done.click();
+  await expect(header(page).locator('a[data-header-account]')).toHaveAttribute('href', '/uk/account/', { timeout: 20_000 });
+});
+
+test('«Мій графік»: без паса — ворота; з пасом — країна в графіку й на карті, після перезавантаження', async ({ page, request, baseURL }) => {
+  const origin = new URL(baseURL as string).origin;
+  const email = `ivan-${uniq()}@example.com`;
+  const id = await makeAccount(page, request, origin, email, 'Іван');
+  // Гість бачить сторінку з воротами (як на повному сайті, без перенаправлення); входить із шапки — і повертається сюди.
+  await page.goto('/uk/schedule/');
+  await expect(page.locator('[data-schedule-path] [data-locked]')).toBeVisible({ timeout: 20_000 });
+  await header(page).getByRole('link', { name: 'Увійти' }).click();
+  await expect(page).toHaveURL(/\/uk\/login\/$/, { timeout: 20_000 });
+  await signInByCode(page, request, email);
+  await expect(page).toHaveURL(/\/uk\/schedule\/$/, { timeout: 20_000 });
+
+  await expect(page.locator('[data-schedule-path] [data-locked]')).toBeVisible({ timeout: 20_000 });
+  await addButton(page).click();
+  await expect(page.locator('[data-window="O-SCHEDULE-GATE"]')).toBeVisible();
+  await expectAxeClean(page);
+  await page.locator('[data-window="O-SCHEDULE-GATE"] [data-action="close"]').click();
+
+  await door(request, '/api/_test/rights/pass-grant', { holder: { account: id }, source: 'purchase', grantRef: `k5-${uniq()}` });
+  await page.reload();
+  await expect(page.locator('[data-schedule-path] [data-locked]')).toHaveCount(0, { timeout: 20_000 });
+  const add = addButton(page);
+  await expect(add).toBeVisible({ timeout: 20_000 });
+  const zoneId = await add.evaluate((e) => e.closest('li[data-zone]')?.getAttribute('data-zone') ?? null);
+  await add.click();
+  const card = page.locator(`[data-schedule-zone="${zoneId}"] [data-schedule-country]`).first();
+  const iso = await card.getAttribute('data-schedule-country');
+  const put = page.waitForResponse((r) => r.url().includes('/api/me/schedule') && r.request().method() !== 'GET');
+  await card.locator('button').last().click();
+  expect((await put).ok()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator(`[data-slot="${iso}"]`)).toBeVisible();
+  await expect(plannedPoint(page)).toBeAttached();
+
+  await page.reload();
+  await expect(page.locator(`[data-slot="${iso}"]`)).toBeAttached({ timeout: 20_000 });
+  await expect(plannedPoint(page)).toBeAttached();
+  await expectAxeClean(page);
+});
+
+test('дзвіночок: вікно сповіщень, налаштування виду зберігаються на пристрої', async ({ page }) => {
+  await page.goto('/uk/');
+  const bell = header(page).locator('button').first();
+  await bell.click();
+  const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Налаштувати' }).click();
+  const live = page.getByRole('dialog').getByRole('switch', { name: 'Трансляція з мого графіка' });
+  await expect(live).toHaveAttribute('aria-checked', 'true');
+  await live.click();
+  await expect(live).toHaveAttribute('aria-checked', 'false');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('t2f:notif:v1') ?? '{}').settings?.kinds?.live);
+  expect(stored).toBe(false);
+  await page.reload();
+  await header(page).locator('button').first().click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Налаштувати' }).click();
+  await expect(page.getByRole('dialog').getByRole('switch', { name: 'Трансляція з мого графіка' })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('гість: оплату повернено — на /pass/ плашка «refunded» і знову можна купити', async ({ page, request }) => {
+  test.skip(!FAKE, 'T2F_FAKE_CREEM_URL is not set');
+  await setupPayments(request);
+  await page.goto('/uk/pass/');
+  await page.getByRole('textbox', { name: 'Email' }).fill(`guest-${uniq()}@example.com`);
+  await page.getByRole('textbox', { name: 'Email' }).focus();
+  await consentAndPay(page);
+  const changed = page.locator('[data-row="price-changed"]');
+  await Promise.race([page.waitForURL(/\/pay\//, { timeout: 15_000 }), changed.waitFor({ timeout: 15_000 })]).catch(() => undefined);
+  if (await changed.isVisible()) await page.locator('[data-action="pay"]').press('Enter');
+  await payOnFake(page);
+  await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
+
+  const tx = (await (await request.get(`${FAKE}/v1/transactions/search?page_size=5`, { headers: { 'x-api-key': API_KEY } })).json()) as { items: { id: string }[] };
+  await fakeControl(request, '/refund-dashboard', { transactionId: tx.items[0]?.id });
+  await expect
+    .poll(async () => ((await (await page.request.get(`${SERVER}/api/auth/get-session`)).json()) as { value: { passRefund?: { status: string } } }).value.passRefund?.status, { timeout: 30_000 })
+    .toBe('refunded');
+
+  await page.goto('/uk/pass/');
+  await expect(page.locator('[data-pass="refunded"]')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('[data-pass="refunded"]')).toContainText('Оплату повернено');
+  // Форма оплати знову доступна: поле пошти, згоди й кнопка оплати ($7; активна після згод).
+  const buy = page.getByRole('region', { name: 'Оформлення пасу' });
+  await expect(buy.getByRole('textbox', { name: 'Email' })).toBeVisible();
+  await expect(buy.locator('[data-consent="age18"]')).toBeVisible();
+  await expect(buy.getByRole('button', { name: /\$7/ })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Новорічний пас' })).toBeVisible();
+});
