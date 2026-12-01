@@ -118,10 +118,11 @@ describe('desiredState(test, rehearsal): усі середовища разом 
   });
 
   it('F2: з адмінкою (admin.rehearsal) — ingress адмінки лише на шляхи Payload', () => {
-    expect(ADMIN_PATH).toBe('^/(admin|cms-api|_next)(/|$)');
+    expect(ADMIN_PATH).toBe('^/($|(admin|cms-api|_next)(/|$))');
     const re = new RegExp(ADMIN_PATH);
-    for (const p of ['/admin', '/admin/collections/events', '/cms-api/admins/me', '/_next/static/x.js']) expect(re.test(p)).toBe(true);
-    for (const p of ['/', '/api/health', '/administrator', '/cms-apix', '/x/admin']) expect(re.test(p)).toBe(false);
+    // Корінь — лише сам «/» (сервер перенаправляє на /admin); інші шляхи поза Payload — 404 у тунелі.
+    for (const p of ['/', '/admin', '/admin/collections/events', '/cms-api/admins/me', '/_next/static/x.js']) expect(re.test(p)).toBe(true);
+    for (const p of ['//', '/api/health', '/api', '/administrator', '/cms-apix', '/x/admin', '/index.html']) expect(re.test(p)).toBe(false);
     const withAdmin = desiredState(['test', 'rehearsal'], { admin: { rehearsal: true } });
     expect(withAdmin.tunnels.find((x) => x.env === 'rehearsal')?.ingress).toEqual([
       { hostname: 'o-rehearsal.time2fest.com', path: '^/api/', service: 'http://server:3000' },

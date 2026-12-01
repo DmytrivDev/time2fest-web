@@ -159,7 +159,7 @@ describe('Access: з --with-access', () => {
     );
     expect(fake.state.tunnels.find((t) => t.name === 't2f-rehearsal')?.ingress).toContainEqual({
       hostname: 'admin-rehearsal.time2fest.com',
-      path: '^/(admin|cms-api|_next)(/|$)',
+      path: '^/($|(admin|cms-api|_next)(/|$))',
       service: 'http://server:3000',
     });
     const app = fake.state.accessApps[0];

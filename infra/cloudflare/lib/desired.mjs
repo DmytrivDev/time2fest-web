@@ -6,9 +6,10 @@ export const TUNNEL_PATH = '^/api/';
 /**
  * Ingress адмінки: лише шляхи Payload — сторінки адмінки (`/admin`), REST (`/cms-api`) і статика Next.js (`/_next`);
  * решта — 404 у тунелі. `/admin` і `/cms-api` — з SPEC-04 і `docs/backend/cloudflare-notes.md` §3; `/_next` —
- * статика адмінки Payload на Next.js (наживо ще не звірено).
+ * статика адмінки Payload на Next.js (наживо ще не звірено). Корінь `/` — лише сам по собі: після входу Access повертає
+ * на «/», а сервер (middleware адмін-хоста) перенаправляє його на `/admin` (2026-12-01).
  */
-export const ADMIN_PATH = '^/(admin|cms-api|_next)(/|$)';
+export const ADMIN_PATH = '^/($|(admin|cms-api|_next)(/|$))';
 /** Ingress realtime: лише транспорти клієнта Centrifugo (`/connection/websocket` тощо); решта — 404 у тунелі. */
 export const REALTIME_PATH = '^/connection/';
 
