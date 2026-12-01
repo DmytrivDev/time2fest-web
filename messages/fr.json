@@ -1574,5 +1574,11 @@
       "mineLockedButton": "Ce qu’offre encore le Pass",
       "mineLockedGet": "Obtenir le Pass · {price}"
     }
+  },
+  "account": {
+    "notifications": {
+      "emails": "E-mails de rappel",
+      "emailsHint": "15 minutes avant les célébrations de ton programme. Désactivés par défaut."
+    }
   }
 }

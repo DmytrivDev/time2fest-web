@@ -25,6 +25,7 @@ import { IconButton } from '@/components/primitives/IconButton';
 import { StatusMessage, type StatusKind } from '@/components/primitives/StatusMessage';
 import { authActions } from '@/lib/api/hooks/auth';
 import { useOrderReturn, type OrderReturnState } from '@/lib/api/hooks/checkout';
+import { useSitePath } from '@/lib/auth/paths';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 
@@ -110,6 +111,7 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
   const [email, setEmail] = useState('');
   const openAuth = useOpenAuthWindow();
   const router = useRouter();
+  const sitePath = useSitePath();
   const opened = useRef(false);
   useEffect(() => {
     if (error) return;
@@ -127,13 +129,13 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
       else {
         rememberReturn(window.location.pathname + window.location.search);
         rememberWelcome();
-        router.push('/signup/');
+        router.push(sitePath('signup'));
       }
     });
     return () => {
       alive = false;
     };
-  }, [error, isNew, profileStep, openAuth, router]);
+  }, [error, isNew, profileStep, openAuth, router, sitePath]);
   if (state === 'checking')
     return (
       <Strip kind="info" data="google-checking">
@@ -153,7 +155,7 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
       onClose={onClose}
       action={
         <NextLink
-          href="/login/"
+          href={sitePath('login')}
           onClick={() => rememberReturn(window.location.pathname + window.location.search)}
           className="t2f-focus text-body-strong underline"
         >

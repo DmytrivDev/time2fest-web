@@ -3,7 +3,8 @@
 /**
  * Шапка мовного дерева — та сама, що на сайті (`components/shell/Header` і його стилі `header.module.css`): лого,
  * «Головна · Країни · Ціни» текстом, «Новорічний пас» — окрема золота кнопка праворуч, капсула «моє» як на сайті
- * (дзвіночок | «Увійти» / аватар → кабінет | «Меню»; з 2026-12-01). Без «Сказати тост». Перемикач мов — свій (рішення власника 2026-11-18: «вибір мови лишається як зараз»).
+ * (дзвіночок | «Увійти» / аватар → кабінет | «Меню»; з 2026-12-01). Дзвіночок відкриває вікно сповіщень сайту (`NotifDialog`);
+ * сповіщення й налаштування — на пристрої до SPEC-19 (`lib/prelaunch/deviceNotifications`). Пас уже є — кнопки паса немає. Без «Сказати тост». Перемикач мов — свій (рішення власника 2026-11-18: «вибір мови лишається як зараз»).
  * Закріплена завжди (рішення власника 2026-11-19): на головній при вході прозора поверх банера, з прокручуванням
  * стає залитою; на інших сторінках — залита одразу.
  */
@@ -11,11 +12,13 @@ import { useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useHeaderPass, useHeaderUser } from '@/components/auth/session';
+import { NotifDialog } from '@/components/notifications/NotifDialog';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
 import hs from '@/components/shell/header.module.css';
 import type { Locale } from '@/i18n/locales';
+import { useUnreadNotifCount } from '@/lib/api/hooks/notifications';
 import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { isPageEnabled, localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { LangSwitch } from './LangSwitch';
@@ -51,9 +54,9 @@ export function SiteHeader({
   const th = useTranslations('header');
   const user = useHeaderUser();
   const hasPass = useHeaderPass();
-  // Сповіщень на сервері ще немає (SPEC-19): дзвіночок як на сайті, лічильник — наступним кроком.
-  const unread = 0;
+  const unread = useUnreadNotifCount();
   const [open, setOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const scrolled = useScrolled(overlay);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -62,7 +65,7 @@ export function SiteHeader({
   return (
     <div
       className={cn(s.hdDock, overlay && s.hdDockOverlay)}
-      data-header-clear={overlay && !scrolled && !open ? '' : undefined}
+      data-header-clear={overlay && !scrolled && !open && !notifOpen ? '' : undefined}
     >
       <header className={cn(hs.header, s.hd)}>
         <div className={hs.bar}>
@@ -88,7 +91,7 @@ export function SiteHeader({
           </nav>
           <span className={hs.spacer} />
           <LangSwitch locale={locale} className={s.langDesktop} />
-          {isPageEnabled('pass') ? (
+          {isPageEnabled('pass') && !hasPass ? (
             <NextLink
               href={localeHref(locale, PAGES.pass)}
               aria-current={current === 'pass' ? 'page' : undefined}
@@ -105,6 +108,7 @@ export function SiteHeader({
             <button
               type="button"
               aria-label={th('notifications', { count: unread })}
+              onClick={() => setNotifOpen((v) => !v)}
               className={cn('t2f-focus', hs.icon, hs.bell, unread > 0 && hs.bellOn)}
             >
               <Icon name="bell" size={20} />
@@ -150,6 +154,7 @@ export function SiteHeader({
         </div>
       </header>
       <SiteMenu open={open} onOpenChange={setOpen} locale={locale} current={current} />
+      <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
     </div>
   );
 }

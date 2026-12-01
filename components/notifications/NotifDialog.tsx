@@ -6,7 +6,7 @@
  */
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
-import { SideDialog } from '@/components/shell/Menu';
+import { SideDialog } from '@/components/shell/SideDialog';
 import { NotificationsBody, NotifSettings } from './NotificationsBody';
 
 export function NotifDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {

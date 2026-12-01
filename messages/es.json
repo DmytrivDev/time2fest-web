@@ -1574,5 +1574,11 @@
       "mineLockedButton": "Qué más incluye el pase",
       "mineLockedGet": "Conseguir el pase · {price}"
     }
+  },
+  "account": {
+    "notifications": {
+      "emails": "Recordatorios por correo",
+      "emailsHint": "15 minutos antes de las celebraciones de tu agenda. Desactivados por defecto."
+    }
   }
 }

@@ -97,6 +97,8 @@ const nextConfig: NextConfig = {
                   '@/components/pass/PassWindow': './lib/prelaunch/noApi/passWindow.ts',
                   '@/components/auth/AuthWindow': './lib/prelaunch/noApi/authWindow.ts',
                   '@/components/toast/ToastGift': './lib/prelaunch/noApi/toastGift.tsx',
+                  // Сповіщень на сервері немає до SPEC-19: налаштування й вхідні — на пристрої (localStorage).
+                  '@/lib/api/http/prelaunchFactories': './lib/prelaunch/noApi/httpFactories.ts',
                 }
               : {}),
             ...(CATALOG_SOURCE === 'data'

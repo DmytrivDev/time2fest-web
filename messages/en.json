@@ -1604,5 +1604,11 @@
       "invalid": "Check your email — it looks like there is a typo.",
       "submit": "Get the code"
     }
+  },
+  "account": {
+    "notifications": {
+      "emails": "Reminder emails",
+      "emailsHint": "15 minutes before the celebrations in your schedule. Off by default."
+    }
   }
 }
