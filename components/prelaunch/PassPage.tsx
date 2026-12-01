@@ -19,6 +19,7 @@ import { Hero } from '@/components/pass/PassPageParts';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { PassPerksShowcase } from '@/components/pass/PassPerks';
 import ps from '@/components/pass/pass.module.css';
+import pl from './site.module.css';
 import { SEASON_LABEL, SEASON_VALUES } from '@/lib/prelaunch/season';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteShell } from './SiteShell';
@@ -59,7 +60,7 @@ function Body() {
       />
       <section
         aria-label={t('buyTitle')}
-        className={cn('t2f-chat-log t2f-slot-body', ps.card)}
+        className={cn('t2f-chat-log t2f-slot-body', ps.card, pl.buyCard)}
         data-block="pass-buy"
       >
         <PassBuy variant="page" onSignIn={noop} onCodeSent={noop} />

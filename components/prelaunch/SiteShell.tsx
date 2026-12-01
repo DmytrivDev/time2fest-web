@@ -14,6 +14,7 @@ import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SiteProvider } from './SiteProvider';
 import { OverlayManager } from '@/components/shell/OverlayManager';
+import shell from '@/app/(live)/live-shell.module.css';
 import s from './site.module.css';
 
 /** «Перейти до вмісту» мовою сторінки: перше в порядку Tab, видно лише у фокусі (як `SkipLinks` сайту). */
@@ -38,6 +39,7 @@ export function SiteShell({
   mainId = 'content',
   ownMain = false,
   skipTo = 'content',
+  solo = false,
   children,
 }: {
   site: SiteData;
@@ -54,6 +56,8 @@ export function SiteShell({
   ownMain?: boolean;
   /** Куди веде «Перейти до вмісту». */
   skipTo?: string;
+  /** Вміст у контейнері сторінок сайту свята без колонки чату (як «Країни»): ширина й бокові поля як у шапки. */
+  solo?: boolean;
 }) {
   return (
     <SiteProvider site={site}>
@@ -71,7 +75,15 @@ export function SiteShell({
                 tabIndex={mainId ? -1 : undefined}
                 className={cn('focus:outline-none', !overlay && s.main)}
               >
-                {children}
+                {solo ? (
+                  <div className={cn(shell.shell, s.solo, s.soloPad)}>
+                    <div className={shell.top}>
+                      <div className={shell.main}>{children}</div>
+                    </div>
+                  </div>
+                ) : (
+                  children
+                )}
               </main>
             )}
             <SiteFooter locale={site.locale} />

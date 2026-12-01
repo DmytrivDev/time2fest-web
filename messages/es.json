@@ -94,6 +94,9 @@
         "page": {
           "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción"
         }
+      },
+      "notif": {
+        "emptyText": "Aquí aparecerán los recordatorios de la medianoche en los países de tu programa."
       }
     },
     "country": {

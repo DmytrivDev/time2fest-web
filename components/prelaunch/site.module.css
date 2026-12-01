@@ -608,3 +608,17 @@
 .social a:hover {
   border-color: var(--color-border-strong);
 }
+
+/* Сторінка паса, стан №9: плашка «Оплату повернено, пас вимкнено» над формою — відступ до «Оформлення пасу» тим самим
+   кроком, що між блоками картки оплати (`mt20` форми). */
+.buyCard :global([data-pass='refunded']) {
+  margin-bottom: var(--spacing-5);
+}
+
+/* Кабінет і «Мій графік» у контейнері сторінок (`SiteShell solo`): на планшеті-альбомі (768–1199) поля сітки сайту — 16 px,
+   а шапка відступає 32 px — лівий край вмісту рівняємо з лого шапки. */
+@media (min-width: 768px) and (max-width: 1199.98px) and (orientation: landscape) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .soloPad.soloPad {
+    padding-inline: var(--spacing-8);
+  }
+}

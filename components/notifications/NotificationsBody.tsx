@@ -19,6 +19,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Switch } from '@/components/primitives/Switch';
 import { NOTIF_KINDS, type Notif, type NotifKind } from '@/lib/api/contracts/notifications';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { notifActions, useNotifications, useNotifSettings } from '@/lib/api/hooks/notifications';
 import { useNow } from '@/lib/time/TimeProvider';
 import s from './notifications.module.css';
@@ -202,8 +203,17 @@ export function NotificationsBody({ onSettings, onGo }: { onSettings: () => void
   );
 }
 
-/** Налаштування сповіщень — у вікні O-NOTIF і в кабінеті. */
-export function NotifSettings({ compact = false }: { compact?: boolean }) {
+/** Види, що працюють на передстартовому сайті (до 31.12): лише нагадування з графіка — штампів, чату й досягнень ще немає. */
+const PRELAUNCH_KINDS: readonly NotifKind[] = ['live'];
+
+/** Налаштування сповіщень — у вікні O-NOTIF і в кабінеті. `kinds` — які види показувати (типово всі; передстарт — `live`). */
+export function NotifSettings({
+  compact = false,
+  kinds: shown = IS_PRELAUNCH_BUILD ? PRELAUNCH_KINDS : NOTIF_KINDS,
+}: {
+  compact?: boolean;
+  kinds?: readonly NotifKind[];
+}) {
   const t = useTranslations('notif.settings');
   const {
     settings: { enabled, kinds },
@@ -216,7 +226,7 @@ export function NotifSettings({ compact = false }: { compact?: boolean }) {
         <p className={s.setHint}>{t('allHint')}</p>
       </div>
       <ul className={s.list}>
-        {NOTIF_KINDS.map((k) => (
+        {shown.map((k) => (
           <li key={k} className={s.setRow}>
             <span aria-hidden="true" className={cn(s.tile, s.tileSm, s[k])}>
               <Icon name={KIND_ICON[k]} size={18} />

@@ -94,6 +94,9 @@
         "page": {
           "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
         }
+      },
+      "notif": {
+        "emptyText": "Ici apparaîtront les rappels de minuit dans les pays de ton programme."
       }
     },
     "country": {

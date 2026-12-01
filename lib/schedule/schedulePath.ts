@@ -8,8 +8,9 @@
  */
 import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import type { PathPoint } from '@/lib/chat/authorPath';
-import { isZonePast, zoneState } from '@time2fest/rules/time';
+import { isZonePast } from '@time2fest/rules/time';
 import { scheduledCountries } from './countryZone';
+import { scheduleZoneState } from './zoneState';
 
 function point(data: Dataset, eventId: string, planned: boolean, extra: Partial<PathPoint> = {}): PathPoint | null {
   const event = data.eventsById.get(eventId);
@@ -54,7 +55,7 @@ export function buildSchedulePath(stamps: readonly Stamp[], schedule: readonly s
     if (isZonePast(now, zone.midnightMs)) continue;
     const isos = scheduledCountries(schedule, zone.id, data).filter((iso) => !stampedCountry.has(`${zone.id}:${iso}`));
     if (!isos.length) continue;
-    const live = now > 0 && zoneState(now, zone, data.zones) === 'live';
+    const live = scheduleZoneState(now, zone, data.zones) === 'live';
     let hub = hubByZone.get(zone.id);
     for (const iso of isos) {
       const eventId = schedule.find((id) => {

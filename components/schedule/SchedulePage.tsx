@@ -32,13 +32,14 @@ import { hasSitePage, useSitePath } from '@/lib/auth/paths';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import type { Stamp } from '@/lib/data/types';
-import { zoneState, type ZoneState } from '@time2fest/rules/time';
+import type { ZoneState } from '@time2fest/rules/time';
 import { formatClock, utcLabel, viewerZoneLabel } from '@/lib/i18n/time';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { scheduledCountries, zoneSlotCount } from '@/lib/schedule/countryZone';
 import { scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
+import { isBeforeNight, scheduleZoneState } from '@/lib/schedule/zoneState';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import { SCHEDULE_ZONE_ID, useScheduleReplace } from './scheduleReplace';
 import { ZoneCountriesPanel, ZoneCountriesSub } from './ScheduleWindows';
@@ -99,7 +100,7 @@ export function SchedulePage() {
   // Пояси з країнами графіка (і штампами — для тих, що минули).
   const zones = useMemo<ZoneItem[]>(() => {
     return data.zones.map((z) => {
-      const state: ZoneState = now > 0 ? zoneState(now, z, data.zones) : 'future';
+      const state: ZoneState = scheduleZoneState(now, z, data.zones);
       const past = state === 'past';
       const inSched = scheduledCountries(schedule, z.id, data);
       const stamped = past ? stamps.filter((st) => data.eventsById.get(st.eventId)?.zoneId === z.id).map((st) => st.countryIso) : [];
@@ -120,6 +121,8 @@ export function SchedulePage() {
     });
   }, [data, now, schedule, stamps]);
 
+  // До ночі свята «Зараз» у легенді нема чого позначати (пояси — «попереду»).
+  const beforeNight = isBeforeNight(now, data.zones);
   const ahead = zones.filter((z) => z.state !== 'past').sort((a, b) => a.midnightMs - b.midnightMs);
   const pastAll = zones.filter((z) => z.state === 'past').sort((a, b) => b.midnightMs - a.midnightMs);
   const pastWith = pastAll.filter((z) => z.items.length > 0);
@@ -360,10 +363,12 @@ export function SchedulePage() {
               {tA('legendSchedule')}
             </li>
           ) : null}
-          <li>
-            <span className="t2f-pathmap-legend-now" />
-            {t('path.legendNow')}
-          </li>
+          {beforeNight ? null : (
+            <li>
+              <span className="t2f-pathmap-legend-now" />
+              {t('path.legendNow')}
+            </li>
+          )}
         </ul>
         <ul className={cn(s.legend, s.legendZones)} aria-hidden="true">
           <li>
@@ -374,10 +379,12 @@ export function SchedulePage() {
             <span className={s.zoneSw} data-state="past" />
             {t('path.zonePast')}
           </li>
-          <li>
-            <span className={s.zoneSw} data-state="live" />
-            {t('path.zoneNow')}
-          </li>
+          {beforeNight ? null : (
+            <li>
+              <span className={s.zoneSw} data-state="live" />
+              {t('path.zoneNow')}
+            </li>
+          )}
           <li>
             <span className={s.zoneSw} data-state="future" />
             {t('path.zoneAhead')}

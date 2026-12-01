@@ -858,6 +858,9 @@
           "priceNote": "one-time, for New Year {season} · no subscription",
           "metaTitle": "New Year Pass: $7 Once, No Subscription | Time2Fest"
         }
+      },
+      "notif": {
+        "emptyText": "Reminders about midnight in the countries on your schedule will show up here."
       }
     },
     "legal": {

@@ -56,6 +56,28 @@ const header = (page: Page) => page.locator('[data-header-mine]');
 const plannedPoint = (page: Page) => page.locator('[data-schedule-path] [data-point][aria-label*="У графіку"]').first();
 /** Перша видима кнопка «Додати країну» (згорнуті пояси — `inert`, поза деревом доступності). */
 const addButton = (page: Page) => page.locator('[data-schedule-page]').getByRole('button', { name: /^Додати країну в графік/ }).first();
+/** Пояси «Попереду» (рядки акордеона). */
+const aheadZones = (page: Page) => page.locator('section[aria-labelledby="schedule-ahead"] li[data-zone]');
+/** Ніч свята ще не почалась (за 2 год до півночі на Кірибаті, 31.12 10:00 UTC): поясів «зараз» немає. */
+const beforeNight = () => Date.now() < Date.parse('2026-12-31T08:00:00Z');
+
+/** Розгорнути `n`-й пояс «Попереду» (згорнутий — як людина, кліком по рядку) і додати першу країну з вікна поясу. */
+async function addInZone(page: Page, n: number) {
+  const zone = aheadZones(page).nth(n);
+  const zoneId = await zone.getAttribute('data-zone');
+  if ((await zone.getAttribute('data-open')) !== 'true') await zone.locator('button[aria-expanded]').first().click();
+  await expect(zone).toHaveAttribute('data-open', 'true');
+  await zone.getByRole('button', { name: /^Додати країну в графік/ }).first().click();
+  const card = page.locator(`[data-schedule-zone="${zoneId}"] [data-schedule-country]`).first();
+  const iso = await card.getAttribute('data-schedule-country');
+  const put = page.waitForResponse((r) => r.url().includes('/api/me/schedule') && r.request().method() !== 'GET');
+  await card.locator('button').last().click();
+  expect((await put).ok()).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator(`[data-schedule-zone="${zoneId}"]`)).toHaveCount(0);
+  await expect(zone.locator(`[data-slot="${iso}"]`)).toBeVisible();
+  return { zoneId, iso: iso as string };
+}
 
 test('головна: «Увійти», дзвіночок і favicon (uk і en)', async ({ page }) => {
   for (const path of ['/uk/', '/']) {
@@ -94,6 +116,13 @@ test('вхід кодом: повернення, аватар, кабінет uk
   await expect(notif).toBeVisible({ timeout: 20_000 });
   const emails = notif.locator('[data-block="reminder-emails"]').getByRole('switch');
   await expect(emails).toHaveAttribute('aria-checked', 'false');
+  // Лише те, що працює до 31.12: «Усі сповіщення», «Трансляція з мого графіка», «Листи-нагадування»; без рядків чату й паспорта.
+  await expect(notif.getByRole('switch')).toHaveCount(3);
+  await expect(notif.getByRole('switch', { name: 'Трансляція з мого графіка' })).toBeVisible();
+  const settings = page.locator('section#settings');
+  for (const name of ['Показувати мій паспорт іншим', 'Показувати мій шлях у чаті', 'Підказки паспорта на сторінках', 'Тихий режим чату за замовчуванням'])
+    await expect(settings.getByText(name)).toHaveCount(0);
+  await expect(settings.getByRole('switch', { name: 'Зменшити рух' })).toBeVisible();
   const patch = page.waitForResponse((r) => r.url().includes('/api/me/profile') && r.request().method() === 'PATCH');
   await emails.click();
   expect((await patch).ok()).toBe(true);
@@ -133,7 +162,7 @@ test('вхід Google через фейковий OIDC: повернення й 
   await expect(header(page).locator('a[data-header-account]')).toHaveAttribute('href', '/uk/account/', { timeout: 20_000 });
 });
 
-test('«Мій графік»: без паса — ворота; з пасом — країна в графіку й на карті, після перезавантаження', async ({ page, request, baseURL }) => {
+test('«Мій графік»: без паса — ворота; з пасом — дві країни в різних поясах на карті й після перезавантаження', async ({ page, request, baseURL }) => {
   const origin = new URL(baseURL as string).origin;
   const email = `ivan-${uniq()}@example.com`;
   const id = await makeAccount(page, request, origin, email, 'Іван');
@@ -146,6 +175,8 @@ test('«Мій графік»: без паса — ворота; з пасом �
   await expect(page).toHaveURL(/\/uk\/schedule\/$/, { timeout: 20_000 });
 
   await expect(page.locator('[data-schedule-path] [data-locked]')).toBeVisible({ timeout: 20_000 });
+  const first = aheadZones(page).first();
+  if ((await first.getAttribute('data-open')) !== 'true') await first.locator('button[aria-expanded]').first().click();
   await addButton(page).click();
   await expect(page.locator('[data-window="O-SCHEDULE-GATE"]')).toBeVisible();
   await expectAxeClean(page);
@@ -154,21 +185,22 @@ test('«Мій графік»: без паса — ворота; з пасом �
   await door(request, '/api/_test/rights/pass-grant', { holder: { account: id }, source: 'purchase', grantRef: `k5-${uniq()}` });
   await page.reload();
   await expect(page.locator('[data-schedule-path] [data-locked]')).toHaveCount(0, { timeout: 20_000 });
-  const add = addButton(page);
-  await expect(add).toBeVisible({ timeout: 20_000 });
-  const zoneId = await add.evaluate((e) => e.closest('li[data-zone]')?.getAttribute('data-zone') ?? null);
-  await add.click();
-  const card = page.locator(`[data-schedule-zone="${zoneId}"] [data-schedule-country]`).first();
-  const iso = await card.getAttribute('data-schedule-country');
-  const put = page.waitForResponse((r) => r.url().includes('/api/me/schedule') && r.request().method() !== 'GET');
-  await card.locator('button').last().click();
-  expect((await put).ok()).toBe(true);
-  await page.keyboard.press('Escape');
-  await expect(page.locator(`[data-slot="${iso}"]`)).toBeVisible();
-  await expect(plannedPoint(page)).toBeAttached();
+  await expect(aheadZones(page).first()).toBeVisible({ timeout: 20_000 });
+  // До ночі свята (передстарт, грудень): жодного поясу «зараз», на карті — без точки «Зараз».
+  if (beforeNight()) {
+    await expect(page.locator('[data-schedule-page] li[data-zone][data-state="live"]')).toHaveCount(0);
+    await expect(page.locator('[data-schedule-page] li[data-zone][data-state="next"]')).toHaveCount(0);
+  }
+  // Дві країни в різних поясах (перший пояс і третій) — обидві в графіку й на карті, і після перезавантаження.
+  const a = await addInZone(page, 0);
+  const b = await addInZone(page, 2);
+  expect(b.zoneId).not.toBe(a.zoneId);
+  await expect(page.locator('[data-schedule-path] [data-point][aria-label*="У графіку"]')).toHaveCount(2);
+  if (beforeNight()) await expect(page.locator('[data-schedule-path] [data-point="now"]')).toHaveCount(0);
 
   await page.reload();
-  await expect(page.locator(`[data-slot="${iso}"]`)).toBeAttached({ timeout: 20_000 });
+  for (const it of [a, b]) await expect(page.locator(`li[data-zone="${it.zoneId}"] [data-slot="${it.iso}"]`)).toBeAttached({ timeout: 20_000 });
+  await expect(page.locator('[data-schedule-path] [data-point][aria-label*="У графіку"]')).toHaveCount(2);
   await expect(plannedPoint(page)).toBeAttached();
   await expectAxeClean(page);
 });
@@ -179,7 +211,9 @@ test('дзвіночок: вікно сповіщень, налаштуванн�
   await bell.click();
   const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('нагадування про північ у країнах з твого графіка');
   await dialog.getByRole('button', { name: 'Налаштувати' }).click();
+  await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(2);
   const live = page.getByRole('dialog').getByRole('switch', { name: 'Трансляція з мого графіка' });
   await expect(live).toHaveAttribute('aria-checked', 'true');
   await live.click();

@@ -8,6 +8,7 @@ import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
 import { profileActions } from '@/lib/api/hooks/auth';
 import { getData } from '@/lib/data/load';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { useAccountStore } from '@/stores/account';
 import { useGuestStore } from '@/stores/guest';
 import { Row, SaveLine, Seg, Toggle } from './AccountParts';
@@ -16,7 +17,11 @@ import { useSave } from './useSave';
 import { ZonePicker } from './ZonePicker';
 import s from './account.module.css';
 
-export function AccountSettings({ hasPass }: { hasPass: boolean }) {
+/**
+ * `chatPassport` — перемикачі чату й паспорта (показ паспорта, шлях у чаті, підказки паспорта, тихий режим). На
+ * передстартовому сайті чату й паспорта немає — рядків теж (типово: повний сайт — є, передстарт — немає).
+ */
+export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }: { hasPass: boolean; chatPassport?: boolean }) {
   const t = useTranslations('account.settings');
   const sv = useTranslations('account.save');
   const acc = useAccountStore();
@@ -68,10 +73,14 @@ export function AccountSettings({ hasPass }: { hasPass: boolean }) {
             onChange={(v) => useGuestStore.setState({ locale: v })}
           />
         </Row>
-        <Toggle label={t('showPassport')} hint={t('showPassportHint')} checked={acc.showPassport} onChange={(v) => setting({ showPassport: v })} />
-        <Toggle label={t('showPath')} hint={t('showPathHint')} checked={hasPass && acc.showPath} disabled={!hasPass} onChange={(v) => setting({ showPath: v })} />
-        <Toggle label={t('hints')} hint={t('hintsHint')} checked={acc.passportHints} onChange={(v) => setting({ passportHints: v })} />
-        <Toggle label={t('quiet')} hint={t('quietHint')} checked={hasPass && acc.quietDefault} disabled={!hasPass} onChange={(v) => setting({ quietDefault: v })} />
+        {chatPassport ? (
+          <>
+            <Toggle label={t('showPassport')} hint={t('showPassportHint')} checked={acc.showPassport} onChange={(v) => setting({ showPassport: v })} />
+            <Toggle label={t('showPath')} hint={t('showPathHint')} checked={hasPass && acc.showPath} disabled={!hasPass} onChange={(v) => setting({ showPath: v })} />
+            <Toggle label={t('hints')} hint={t('hintsHint')} checked={acc.passportHints} onChange={(v) => setting({ passportHints: v })} />
+            <Toggle label={t('quiet')} hint={t('quietHint')} checked={hasPass && acc.quietDefault} disabled={!hasPass} onChange={(v) => setting({ quietDefault: v })} />
+          </>
+        ) : null}
         <Toggle label={t('motion')} hint={t('motionHint')} checked={motion} onChange={setMotion} />
       </div>
       <SaveLine state={save.state} failed={sv('settingFailed')} />

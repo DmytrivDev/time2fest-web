@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
 export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await localeOf(params);
   return (
-    <SiteShell site={siteData(locale)} current="schedule" page="S-SCHEDULE">
+    <SiteShell site={siteData(locale)} current="schedule" page="S-SCHEDULE" solo>
       <SchedulePage />
     </SiteShell>
   );
