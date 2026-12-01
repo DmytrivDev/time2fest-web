@@ -43,15 +43,25 @@
   border-radius: 6px;
 }
 .time {
+  display: inline-grid;
   flex: none;
-  width: 68px;
   font-size: 17px;
   font-weight: 700;
   white-space: nowrap;
 }
+/* Колонки часу й мітки — за найширшим можливим вмістом (невидимі «примірники» в тій самій клітинці), а не фіксовані
+   68 / 48 px під «о 12:00»: «at 11:45 PM» і «Siguiente» не налазять, рядки без мітки вирівняні з рядками з міткою. */
 .tagSlot {
+  display: inline-grid;
   flex: none;
-  width: 48px;
+  justify-items: start;
+}
+.time > *,
+.tagSlot > * {
+  grid-area: 1 / 1;
+}
+.ghost {
+  visibility: hidden;
 }
 .tag {
   font-size: 12px;
@@ -122,8 +132,9 @@
 }
 .line1 {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
   min-width: 0;
 }
 .line2 {

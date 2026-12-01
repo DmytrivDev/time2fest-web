@@ -36,6 +36,23 @@
     grid-column: 2;
     grid-row: 1 / span 4;
   }
+  /* Смуга повернення з оплати (передстарт): на всю ширину сітки над обома колонками; картка — під нею. */
+  .main > .notice {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .main:has(> .notice) > .card {
+    grid-row: 2 / span 4;
+  }
+}
+/* Відступ смуги до першого блока = відступ від шапки до смуги (верхнє поле `.main`). */
+.notice {
+  margin-bottom: 12px;
+}
+@media (min-width: 1024px) {
+  .notice {
+    margin-bottom: var(--spacing-6);
+  }
 }
 
 /* ---------- герой: квиток, назва, ціна ---------- */

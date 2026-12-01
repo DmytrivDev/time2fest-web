@@ -21,7 +21,8 @@ export function PassRefundedPlaque() {
         <Icon name="ticket" size={22} />
       </span>
       <div className={s.plaqueText}>
-        <div className={s.plaqueTitle}>
+        {/* Вузька права колонка сторінки паса: як у кабінеті на телефоні (pdz-09-refunded.p390) — назва в один рядок, чип під нею. */}
+        <div className={cn(s.plaqueTitle, s.plaqueTitleStack)}>
           {t('title')}
           <span className={cn(s.status, s.statusOff)}>{t('off')}</span>
         </div>

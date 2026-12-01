@@ -48,6 +48,8 @@ function Body() {
   const tf = useTranslations('pass.faq');
   return (
     <div className={ps.main} data-view={view}>
+      {/* Повернення з Creem (`?order=`) — смуга в контейнері сторінки: краї як у героя й картки оформлення. */}
+      <ReturnNotice frame={ps.notice} />
       <PaymentSync />
       <Hero
         active={done}
@@ -80,8 +82,6 @@ function Body() {
 export function PassPage({ site }: { site: SiteData }) {
   return (
     <SiteShell site={site} current="pass" page="S-PL-PASS">
-      {/* Повернення з Creem (`?order=`) — смуга над сторінкою, як на повному сайті. */}
-      <ReturnNotice />
       <Body />
     </SiteShell>
   );

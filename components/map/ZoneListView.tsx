@@ -25,6 +25,24 @@ const NOT_FIRST = new Set(['RU', 'BY']);
 const DESK_NAMES = 3;
 const PHONE_FLAGS = 5;
 
+/**
+ * Найширші варіанти часу (12- і 24-годинний — як покаже мова гостя): колонка часу в усіх рядках однакова й не менша за
+ * найдовший час, тож мітка «Перший» / «Далі» не налазить на час у жодній мові, а прапори стоять однією колонкою.
+ */
+const WIDE_CLOCK_HOURS = [0, 8, 10, 11, 12, 20, 22, 23];
+const wideClocks = new Map<string, string[]>();
+function widestClocks(locale: string): string[] {
+  let out = wideClocks.get(locale);
+  if (!out) {
+    const set = new Set<string>();
+    for (const h of WIDE_CLOCK_HOURS)
+      for (const min of [0, 45]) set.add(formatClock(Date.UTC(2027, 0, 1, h, min), { locale, timeZone: 'UTC' }));
+    out = [...set];
+    wideClocks.set(locale, out);
+  }
+  return out;
+}
+
 export const COUNTRIES_HREF = '/countries/';
 
 export interface ZoneListViewProps {
@@ -312,7 +330,14 @@ export function ZoneRow({
       <span className={m.timePhone}>{t('at', { time })}</span>
     </>
   ) : (
-    <span className={m.time}>{t('at', { time })}</span>
+    <span className={m.time}>
+      <span>{t('at', { time })}</span>
+      {widestClocks(locale).map((w) => (
+        <span key={w} className={m.ghost} aria-hidden="true">
+          {t('at', { time: w })}
+        </span>
+      ))}
+    </span>
   );
   return (
     <li className={cn(m.item, open && m.itemOpen)} data-zone-row={zone.id} data-state={state}>
@@ -343,6 +368,8 @@ export function ZoneRow({
             {when}
             <span className={m.tagSlot}>
               {tag ? <span className={cn(m.tag, m[`tag_${state}`])}>{tag}</span> : null}
+              <span className={cn(m.tag, m.ghost)} aria-hidden="true">{t('now')}</span>
+              <span className={cn(m.tag, m.ghost)} aria-hidden="true">{t('next')}</span>
             </span>
             {flagStack}
             {flagsOnly ? (

@@ -18,7 +18,7 @@
  */
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useOpenAuthWindow } from '@/components/auth/AuthWindow';
 import { IconButton } from '@/components/primitives/IconButton';
@@ -43,13 +43,17 @@ function takeParams(names: readonly string[]): Record<string, string> | null {
   return out;
 }
 
+/** Рамка смуги: типово — на всю ширину сторінки під шапкою; `frame` — клас рамки сторінки, що ставить смугу у свій контейнер. */
+const FrameContext = createContext<string | undefined>(undefined);
+
 function Strip({ kind, children, action, onClose, data }: { kind: StatusKind; children: React.ReactNode; action?: React.ReactNode; onClose?: () => void; data: string }) {
   const t = useTranslations('common');
+  const frame = useContext(FrameContext);
   return (
-    <div className="px-4 pt-3" data-return-notice={data}>
+    <div className={frame ?? 'px-4 pt-3'} data-return-notice={data}>
       <StatusMessage
         kind={kind}
-        className="mx-auto max-w-content-max"
+        className={frame ? undefined : 'mx-auto max-w-content-max'}
         action={onClose ? <IconButton aria-label={t('close')} icon="close" onClick={onClose} /> : undefined}
       >
         {/* Дія («Перевірити ще», «Увійти») — у рядку тексту: на телефоні смуга не стискає текст у вузьку колонку. */}
@@ -169,7 +173,7 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
 }
 
 /** Смуги повернення з Creem і Google; ставиться раз на макет (як `OfflineNotice`). */
-export function ReturnNotice({ profileStep = 'window' }: { profileStep?: ProfileStepPlace }) {
+export function ReturnNotice({ profileStep = 'window', frame }: { profileStep?: ProfileStepPlace; frame?: string }) {
   const [ret, setRet] = useState<{ order?: string; google?: { error?: string; isNew: boolean } } | null>(null);
   useEffect(() => {
     const p = takeParams(['order', 'signin', 'error', 'new']);
@@ -182,7 +186,7 @@ export function ReturnNotice({ profileStep = 'window' }: { profileStep?: Profile
   }, []);
   if (!ret) return null;
   return (
-    <>
+    <FrameContext.Provider value={frame}>
       {ret.google ? (
         <GoogleNotice
           error={ret.google.error}
@@ -192,6 +196,6 @@ export function ReturnNotice({ profileStep = 'window' }: { profileStep?: Profile
         />
       ) : null}
       {ret.order ? <OrderNotice orderId={ret.order} onClose={() => setRet((r) => (r ? { ...r, order: undefined } : r))} /> : null}
-    </>
+    </FrameContext.Provider>
   );
 }
