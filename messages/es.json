@@ -1393,7 +1393,9 @@
     "previewHint": "Haz clic para fijar la tarjeta de la zona",
     "gesture": {
       "hint": "Usa dos dedos en el mapa: pellizca o separa para hacer zoom y arrastra para moverlo.",
-      "close": "Entendido, ocultar el aviso"
+      "close": "Entendido, ocultar el aviso",
+      "wheel": "Ctrl + rueda para acercar el mapa",
+      "wheelMac": "⌘ + rueda para acercar el mapa"
     },
     "list": {
       "aria": "Zonas horarias por orden",

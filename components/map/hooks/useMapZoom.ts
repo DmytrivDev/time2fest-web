@@ -3,7 +3,9 @@
  * щипок двома пальцями, кнопки «−» / «+» / «Скинути»; масштаб 1–8×. `view` — масштаб `k` і зсув (x, y) у пікселях
  * рамки (`boxRef`); мапа з нього міняє `viewBox` SVG (векторно, без втрати якості), а точки — свої координати.
  * Мапа не виходить за рамку.
- * - Колесо на масштабі 100 % униз прокручує сторінку, а не мапу (щоб мапа не «ловила» прокрутку).
+ * - Колесо (десктоп, передстарт 1.7): масштаб — лише Ctrl + колесо (Mac: ⌘ чи Ctrl) і щипок тачпада (браузер дає його
+ *   колесом з `ctrlKey`, Safari — подіями `gesture*`). Звичайне колесо прокручує сторінку (без `preventDefault`), а
+ *   `MapWheelHint` показує підказку «Ctrl + колесо — щоб наблизити».
  * - Дотик: один палець завжди прокручує сторінку; два пальці — масштаб і рух мапою разом (рішення власника 2026-11-03:
  *   на телефоні кнопок масштабу немає, мапа не «ловить» прокрутку). Миша на десктопі тягне мапу як раніше.
  * - Після перетягування клік (по поясу, місту) не спрацьовує.
@@ -34,6 +36,8 @@ function clampView(v: MapView, w: number, h: number): MapView {
 /** `ready` — рамка вже в DOM (геометрія завантажена): тоді й чіпляємо слухачі. */
 export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) {
   const [view, setViewState] = useState<MapView>(START);
+  // Пальців на мапі (дотик): щипок пальцями веде обробник вказівників, тож події `gesture*` (iOS) тоді не чіпаємо.
+  const touchesRef = useRef(0);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const viewRef = useRef(view);
   const setView = useCallback((v: MapView) => {
@@ -71,19 +75,51 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
   const zoomOut = useCallback(() => zoomBy(1 / STEP), [zoomBy]);
   const reset = useCallback(() => setView(START), [setView]);
 
-  // Колесо: нативний слухач (passive: false), щоб preventDefault спрацював.
+  // Колесо: нативний слухач (passive: false), щоб preventDefault спрацював для Ctrl / ⌘ + колесо.
   useEffect(() => {
     const el = boxRef.current;
     if (!el) return;
+    // Safari (Mac): щипок тачпада — `gesturestart/change/end` зі `scale` від початку жесту.
+    let gesture: { k: number } | null = null;
     const onWheel = (e: WheelEvent) => {
+      // Звичайне колесо — сторінка прокручується (підказку показує `MapWheelHint`).
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault(); // і браузер не масштабує сторінку
+      if (gesture) return; // Safari вже веде щипок подіями `gesture*`
       const v = viewRef.current;
-      if (v.k <= MIN_K && e.deltaY > 0) return; // віддаляти нікуди — прокручуємо сторінку
-      e.preventDefault();
       const { left, top } = size();
       zoomAt(v.k * Math.exp(-e.deltaY * WHEEL_SENS), e.clientX - left, e.clientY - top);
     };
+    type GestureLike = Event & { scale?: number; clientX?: number; clientY?: number };
+    const onGestureStart = (e: Event) => {
+      if (touchesRef.current > 0) return;
+      e.preventDefault();
+      gesture = { k: viewRef.current.k };
+    };
+    const onGestureChange = (e: Event) => {
+      if (!gesture || touchesRef.current > 0) return;
+      e.preventDefault();
+      const g = e as GestureLike;
+      const { w, h, left, top } = size();
+      const px = typeof g.clientX === 'number' ? g.clientX - left : w / 2;
+      const py = typeof g.clientY === 'number' ? g.clientY - top : h / 2;
+      zoomAt(gesture.k * (g.scale ?? 1), px, py);
+    };
+    const onGestureEnd = (e: Event) => {
+      if (!gesture) return;
+      e.preventDefault();
+      gesture = null;
+    };
     el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
+    el.addEventListener('gesturestart', onGestureStart);
+    el.addEventListener('gesturechange', onGestureChange);
+    el.addEventListener('gestureend', onGestureEnd);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('gesturestart', onGestureStart);
+      el.removeEventListener('gesturechange', onGestureChange);
+      el.removeEventListener('gestureend', onGestureEnd);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boxRef, zoomAt, ready]);
 
@@ -103,6 +139,7 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       pts.set(e.pointerId, local(e));
+      if (e.pointerType === 'touch') touchesRef.current = pts.size;
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         pinch = { d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1, mx: (a!.x + b!.x) / 2, my: (a!.y + b!.y) / 2, v: viewRef.current };
@@ -145,6 +182,7 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
     };
     const onUp = (e: PointerEvent) => {
       pts.delete(e.pointerId);
+      if (e.pointerType === 'touch') touchesRef.current = pts.size;
       if (pts.size < 2) pinch = null;
       if (pts.size === 0) drag = null;
     };

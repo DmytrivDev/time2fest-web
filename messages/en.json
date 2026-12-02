@@ -242,7 +242,9 @@
     "previewHint": "Click to pin the time zone card",
     "gesture": {
       "hint": "Use two fingers on the map: pinch or spread to zoom, drag to move.",
-      "close": "Got it, hide the tip"
+      "close": "Got it, hide the tip",
+      "wheel": "Ctrl + scroll to zoom the map",
+      "wheelMac": "⌘ + scroll to zoom the map"
     },
     "list": {
       "aria": "Time zones in order",

@@ -39,6 +39,14 @@
 .mapBox:active {
   cursor: grabbing;
 }
+/* Скелетон мапи: на всю висоту майбутньої мапи (те саме співвідношення сторін, що в .mapBox) і видимий на фоні рамки —
+   рамка `.canvas` має колір `surface`, тож заливка скелетона на один щабель світліша (інакше місце під мапу виглядає порожнім). */
+.canvas .skel {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+}
 /* Сцена мапи: SVG з viewBox (масштаб — векторний) і шар точок поверх. */
 .stage {
   position: absolute;
@@ -154,7 +162,8 @@
     margin-top: 0;
     padding: var(--spacing-4);
   }
-  .mapBox {
+  .mapBox,
+  .canvas .skel {
     border-radius: var(--radius-md);
   }
 }
@@ -466,6 +475,20 @@
   inset: 0;
   border-radius: inherit;
   background: rgba(18, 18, 20, 0.5);
+}
+/* Десктоп (передстарт 1.7): те саме затемнення з текстом «Ctrl + колесо — щоб наблизити»; кліки й колесо — крізь нього. */
+.wheelHint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  cursor: default;
+}
+.wheelHintText {
+  position: relative;
+  padding: 0 var(--spacing-4);
+  color: #fff;
+  text-align: center;
 }
 .finger {
   position: absolute;
