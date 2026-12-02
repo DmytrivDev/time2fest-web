@@ -622,3 +622,22 @@
     padding-inline: var(--spacing-8);
   }
 }
+
+/* «Ціни»: відступи — як на внутрішніх сторінках сайту (країни, правові): від шапки до заголовка 24 px (на телефоні 16, як поле
+   оболонки), від заголовка з підзаголовком до блоку «Новорічний пас» — те саме. Лише відступи: сторінку ще перероблять.
+   Розділи головної дають `padding-top` 96 і `margin-top` 36 у блоку паса — тут вони скинуті. */
+.pricingHead.pricingHead {
+  padding-top: var(--spacing-6);
+}
+.pricingPass > section {
+  padding-top: var(--spacing-6);
+}
+.pricingPass > section > div {
+  margin-top: 0;
+}
+@media (max-width: 767.98px) {
+  .pricingHead.pricingHead,
+  .pricingPass > section {
+    padding-top: var(--spacing-4);
+  }
+}

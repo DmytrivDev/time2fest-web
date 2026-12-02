@@ -16,6 +16,7 @@ import { usePrefest } from '@/components/prefest/PrefestContext';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import p from '@/components/prefest/prefest.module.css';
 import type { SiteData } from '@/lib/prelaunch/site';
+import pg from './site.module.css';
 import { SITE } from './SiteFooter';
 import { SiteShell } from './SiteShell';
 
@@ -47,13 +48,15 @@ function Body() {
   };
   return (
     <>
-      <section className={cn(p.sec, p.wrap)} aria-labelledby="pricing-h" data-block="pricing-head">
+      <section className={cn(p.sec, p.wrap, pg.pricingHead)} aria-labelledby="pricing-h" data-block="pricing-head">
         <h1 className={p.h2} id="pricing-h">
           {t('title')}
         </h1>
         <p className={p.intro}>{t('lead')}</p>
       </section>
-      <PassBlock />
+      <div className={pg.pricingPass}>
+        <PassBlock />
+      </div>
       <PrefestFaqList
         className={cn(p.sec, p.wrap)}
         stacks
