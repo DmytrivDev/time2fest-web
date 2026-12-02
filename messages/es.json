@@ -2099,11 +2099,6 @@
             "text": "El importe pagado no coincidía con el precio del pase, así que no lo activamos y te devolvemos el dinero.",
             "action": "Detalles"
           },
-          "account-deleted": {
-            "title": "Cuenta eliminada, te devolvemos el dinero",
-            "text": "La cuenta a la que iba el pago se ha eliminado, así que lo devolvemos a la misma tarjeta.",
-            "action": "Detalles"
-          },
           "other": {
             "title": "Te devolvemos el dinero",
             "text": "El pago del pase se devolverá a la misma tarjeta.",

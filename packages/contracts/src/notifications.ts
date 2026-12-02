@@ -14,7 +14,7 @@ export type NotifToggleKind = (typeof NOTIF_TOGGLE_KINDS)[number];
 
 export const PAY_CHANGES = ['paid', 'refund-started', 'refunded'] as const;
 export type PayChange = (typeof PAY_CHANGES)[number];
-export const PAY_REASONS = ['pass-owned', 'mismatch', 'account-deleted', 'merchant', 'dispute'] as const;
+export const PAY_REASONS = ['pass-owned', 'mismatch', 'merchant', 'dispute'] as const;
 export type PayReason = (typeof PAY_REASONS)[number];
 export const GOAL_WHATS = ['countries', 'zones'] as const;
 export type GoalWhat = (typeof GOAL_WHATS)[number];

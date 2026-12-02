@@ -2102,11 +2102,6 @@
             "text": "The amount paid did not match the pass price, so the pass was not activated and we are refunding you.",
             "action": "Details"
           },
-          "account-deleted": {
-            "title": "Account deleted, refund on its way",
-            "text": "The account the payment was made for has been deleted, so we are refunding it to the same card.",
-            "action": "Details"
-          },
           "other": {
             "title": "We are refunding you",
             "text": "The payment for the pass will be refunded to the same card.",

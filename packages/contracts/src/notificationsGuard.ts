@@ -12,7 +12,7 @@ const onlyKeys = (o: Rec, keys: readonly string[]) => Object.keys(o).every((k) =
 const hasAll = (o: Rec, keys: readonly string[]) => keys.every((k) => k in o);
 const TOGGLES = ['live', 'stamp', 'reply', 'goal', 'streak'];
 const CHANGES = ['paid', 'refund-started', 'refunded'];
-const REASONS = ['pass-owned', 'mismatch', 'account-deleted', 'merchant', 'dispute'];
+const REASONS = ['pass-owned', 'mismatch', 'merchant', 'dispute'];
 const BASE_KEYS = ['id', 'kind', 'createdAt', 'read', 'params', 'href', 'flag'];
 
 function paramsOk(kind: unknown, p: unknown): boolean {

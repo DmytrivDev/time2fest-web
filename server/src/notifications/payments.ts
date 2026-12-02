@@ -47,6 +47,8 @@ export async function hasNick(q: RightsQuery, subject: string): Promise<boolean>
 
 /** Creates the items of one event (idempotent by key). */
 export async function deliverOrderChanged(deps: PayNotifDeps, p: OrderChangedPayload): Promise<void> {
+  // Owner rule 2026-12-02: `account-deleted` is only a checkout completing after the erase: nobody is left to get a bell item.
+  if (p.reason === 'account-deleted') return;
   const q = await deps.db();
   const accountAlive = p.accountId !== null && (await userExists(q, p.accountId));
   const subject = accountAlive && p.accountId !== null ? p.accountId : p.subject;

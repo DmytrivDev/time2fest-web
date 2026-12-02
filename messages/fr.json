@@ -2099,11 +2099,6 @@
             "text": "Le montant payé ne correspondait pas au prix du pass : il n’est pas activé et on te rembourse.",
             "action": "Détails"
           },
-          "account-deleted": {
-            "title": "Compte supprimé, remboursement en cours",
-            "text": "Le compte lié au paiement a été supprimé, donc on rembourse sur la même carte.",
-            "action": "Détails"
-          },
           "other": {
             "title": "On te rembourse",
             "text": "Le paiement du pass sera remboursé sur la même carte.",

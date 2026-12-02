@@ -8,7 +8,8 @@
  * Payments never import notifications: the notifications subscriber reads this topic. A failed publish is logged
  * (order id only) and never fails the payment path. The season is the pass season of the payment instant.
  */
-import type { PayChange, PayReason } from '@time2fest/contracts';
+import type { PayChange } from '@time2fest/contracts';
+import type { RefundReason } from '../domain/payments/order';
 import { passSeason, type SeasonCtx } from '../domain/rights/passSeason';
 import type { OrderRow } from './store';
 
@@ -23,7 +24,7 @@ export interface OrderChangedPayload {
   orderId: string;
   season: string;
   change: PayChange;
-  reason?: PayReason;
+  reason?: RefundReason;
 }
 
 export interface OrderEventsPort {

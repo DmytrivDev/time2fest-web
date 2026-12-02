@@ -16,7 +16,7 @@ export interface NotifItemText {
   params: Record<string, string | number>;
 }
 
-const REFUND_REASONS = ['pass-owned', 'mismatch', 'account-deleted'];
+const REFUND_REASONS = ['pass-owned', 'mismatch'];
 
 function countryName(iso: string, locale: string): string {
   const uk = getData().countriesByIso.get(iso)?.name.uk ?? '';
