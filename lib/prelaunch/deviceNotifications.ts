@@ -10,10 +10,12 @@ import {
   applyNotifSettingsPatch,
   DEFAULT_NOTIF_SETTINGS,
   NOTIF_KINDS,
+  NOTIF_TOGGLE_KINDS,
   type Notif,
   type NotifEvent,
   type NotificationsService,
   type NotifKind,
+  type NotifWithout,
   type NotifSettings,
 } from '@/lib/api/contracts/notifications';
 import { ok } from '@/lib/api/result';
@@ -34,7 +36,7 @@ export interface StoredNotifications {
 
 export interface DeviceNotificationsService extends NotificationsService {
   /** Створити сповіщення, якщо вид увімкнено і цього `id` ще не було. Повертає, чи створено. */
-  remind(item: Omit<Notif, 'read'>): boolean;
+  remind(item: NotifWithout<'read'>): boolean;
 }
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -53,7 +55,7 @@ export function parseStored(raw: string | null): StoredNotifications {
     const x = JSON.parse(raw) as Partial<StoredNotifications> | null;
     if (!x || x.v !== 1) return base;
     const kinds = { ...base.settings.kinds };
-    for (const k of NOTIF_KINDS) if (typeof x.settings?.kinds?.[k] === 'boolean') kinds[k] = x.settings.kinds[k];
+    for (const k of NOTIF_TOGGLE_KINDS) if (typeof x.settings?.kinds?.[k] === 'boolean') kinds[k] = x.settings.kinds[k];
     const items = Array.isArray(x.items)
       ? x.items.filter((n): n is Notif => !!n && typeof n.id === 'string' && isKind(n.kind) && typeof n.createdAt === 'number').slice(0, INBOX_LIMIT)
       : [];
@@ -137,9 +139,9 @@ export function createDeviceNotifications(options: { storage?: Store | null; tar
     },
     remind(item) {
       const s = read();
-      if (!s.settings.enabled || !s.settings.kinds[item.kind]) return false;
+      if (item.kind === 'pay' || item.kind === 'account' ? false : !s.settings.enabled || !s.settings.kinds[item.kind]) return false;
       if (s.fired.includes(item.id) || s.items.some((x) => x.id === item.id)) return false;
-      const added: Notif = { ...item, read: false };
+      const added = { ...item, read: false } as Notif;
       write({ ...s, items: [added, ...s.items].slice(0, INBOX_LIMIT), fired: [...s.fired, item.id].slice(-FIRED_LIMIT) });
       emit({ type: 'added', item: added });
       return true;

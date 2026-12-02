@@ -9,26 +9,27 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { NOTIF_KINDS, type Notif, type NotifKind } from '@/lib/api/contracts/notifications';
+import { NOTIF_KINDS, NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind, type NotifWithout } from '@/lib/api/contracts/notifications';
 import { safeJsonStorage } from '@/lib/storage/safe';
 
 export const NOTIF_STORAGE_KEY = 't2f:notif:v1';
 // Типи — з контракту шва; реекспорт для імітації (тестова панель, демо, скидання пристрою).
-export { NOTIF_KINDS, type Notif, type NotifKind };
+export { NOTIF_KINDS, NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind };
 
 interface NotifState {
   items: Notif[];
   enabled: boolean;
-  kinds: Record<NotifKind, boolean>;
-  push(n: Omit<Notif, 'read' | 'createdAt'> & { createdAt?: number }): void;
+  kinds: Record<NotifToggleKind, boolean>;
+  push(n: NotifWithout<'read' | 'createdAt'> & { createdAt?: number }): void;
   markRead(id: string): void;
   markAllRead(): void;
   clear(): void;
   setEnabled(v: boolean): void;
-  setKind(kind: NotifKind, v: boolean): void;
+  setKind(kind: NotifToggleKind, v: boolean): void;
 }
+const isToggleKind = (k: NotifKind): k is NotifToggleKind => (NOTIF_TOGGLE_KINDS as readonly string[]).includes(k);
 
-const ALL_ON = Object.fromEntries(NOTIF_KINDS.map((k) => [k, true])) as Record<NotifKind, boolean>;
+const ALL_ON = Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, true])) as Record<NotifToggleKind, boolean>;
 /** Скільки пам’ятати. */
 const MAX_ITEMS = 60;
 
@@ -40,8 +41,8 @@ export const useNotifStore = create<NotifState>()(
       kinds: { ...ALL_ON },
       push: (n) => {
         const s = get();
-        if (!s.enabled || !s.kinds[n.kind] || s.items.some((x) => x.id === n.id)) return;
-        set({ items: [{ ...n, createdAt: n.createdAt ?? Date.now(), read: false }, ...s.items].slice(0, MAX_ITEMS) });
+        if ((isToggleKind(n.kind) && (!s.enabled || !s.kinds[n.kind])) || s.items.some((x) => x.id === n.id)) return;
+        set({ items: [{ ...n, createdAt: n.createdAt ?? Date.now(), read: false } as Notif, ...s.items].slice(0, MAX_ITEMS) });
       },
       markRead: (id) => set((s) => ({ items: s.items.map((x) => (x.id === id ? { ...x, read: true } : x)) })),
       markAllRead: () => set((s) => ({ items: s.items.map((x) => ({ ...x, read: true })) })),
@@ -57,8 +58,9 @@ export const useNotifStore = create<NotifState>()(
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<NotifState>;
         const known = (k: unknown): k is NotifKind => (NOTIF_KINDS as readonly unknown[]).includes(k);
+        const toggle = (k: unknown): k is NotifToggleKind => (NOTIF_TOGGLE_KINDS as readonly unknown[]).includes(k);
         const kinds = { ...ALL_ON };
-        for (const [k, v] of Object.entries(p.kinds ?? {})) if (known(k)) kinds[k] = v;
+        for (const [k, v] of Object.entries(p.kinds ?? {})) if (toggle(k)) kinds[k] = v;
         const items = Array.isArray(p.items) ? p.items.filter((x) => known(x?.kind)) : [];
         return { ...current, ...p, kinds, items };
       },

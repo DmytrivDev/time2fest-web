@@ -11,6 +11,9 @@ import messages from '@/messages/uk.json';
 import { TimeProvider } from '@/lib/time/TimeProvider';
 import { TimeMachine } from '@/lib/time/timeMachine';
 import { useNotifStore } from '@/stores/notifications';
+import { getData } from '@/lib/data/load';
+
+const JP_EVENT = [...getData().eventsById.values()].find((e) => e.countryIso === 'JP')!.id;
 
 function wrap(ui: React.ReactNode) {
   return render(
@@ -27,11 +30,11 @@ beforeEach(() => {
 describe('стор сповіщень', () => {
   it('одне сповіщення на подію; вимкнений тип і «усі» вимкнено — не додаються', () => {
     const st = useNotifStore.getState();
-    st.push({ id: 'stamp:e1', kind: 'stamp', params: { country: 'Японія', city: 'Токіо' }, href: '/passport/' });
-    st.push({ id: 'stamp:e1', kind: 'stamp', params: { country: 'Японія', city: 'Токіо' }, href: '/passport/' });
+    st.push({ id: 'stamp:e1', kind: 'stamp', params: { eventId: JP_EVENT, flagCode: 'JP' }, href: '/passport/' });
+    st.push({ id: 'stamp:e1', kind: 'stamp', params: { eventId: JP_EVENT, flagCode: 'JP' }, href: '/passport/' });
     expect(useNotifStore.getState().items).toHaveLength(1);
     st.setKind('reply', false);
-    st.push({ id: 'reply:m1', kind: 'reply', params: { nick: 'Hiro', text: 'hi' }, href: '/' });
+    st.push({ id: 'reply:m1', kind: 'reply', params: { messageId: 'm1', nick: 'Hiro', text: 'hi' }, href: '/' });
     expect(useNotifStore.getState().items).toHaveLength(1);
     st.setEnabled(false);
     st.push({ id: 'goal:countries:3', kind: 'goal', params: { count: 3, what: 'countries' }, href: '/passport/' });
@@ -47,7 +50,7 @@ describe('вікно сповіщень', () => {
 
   it('нові зверху з лічильником; «Прочитати все» не перебудовує список (без стрибка); «Налаштувати» — другий рівень', async () => {
     const st = useNotifStore.getState();
-    st.push({ id: 'stamp:e1', kind: 'stamp', params: { country: 'Японія', city: 'Токіо' }, href: '/passport/', flag: 'JP' });
+    st.push({ id: 'stamp:e1', kind: 'stamp', params: { eventId: JP_EVENT, flagCode: 'JP' }, href: '/passport/', flag: 'JP' });
     st.push({ id: 'goal:countries:5', kind: 'goal', params: { count: 5, what: 'countries' }, href: '/passport/' });
     const onSettings = vi.fn();
     wrap(<NotificationsBody onSettings={onSettings} />);
@@ -68,7 +71,7 @@ describe('вікно сповіщень', () => {
 
   it('відкрите знову після «Прочитати все» — прочитані в «Раніше»', async () => {
     const st = useNotifStore.getState();
-    st.push({ id: 'stamp:e1', kind: 'stamp', params: { country: 'Японія', city: 'Токіо' }, href: '/passport/', flag: 'JP' });
+    st.push({ id: 'stamp:e1', kind: 'stamp', params: { eventId: JP_EVENT, flagCode: 'JP' }, href: '/passport/', flag: 'JP' });
     st.markAllRead();
     wrap(<NotificationsBody onSettings={() => undefined} />);
     expect(await screen.findByRole('heading', { name: 'Раніше' })).toBeTruthy();

@@ -4,7 +4,7 @@
  */
 import { ok } from '../result';
 import type { NotifEvent, NotificationsService, NotifSettings } from '../contracts/notifications';
-import { NOTIF_KINDS, useNotifStore } from '@/stores/notifications';
+import { NOTIF_TOGGLE_KINDS, useNotifStore } from '@/stores/notifications';
 
 type StoreState = ReturnType<typeof useNotifStore.getState>;
 
@@ -33,7 +33,7 @@ export function createSimNotifications(): NotificationsService {
     async updateSettings(patch) {
       const st = useNotifStore.getState();
       if (patch.enabled !== undefined) st.setEnabled(patch.enabled);
-      for (const k of NOTIF_KINDS) {
+      for (const k of NOTIF_TOGGLE_KINDS) {
         const v = patch.kinds?.[k];
         if (v !== undefined) st.setKind(k, v);
       }

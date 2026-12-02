@@ -18,7 +18,8 @@ import { Skeleton } from '@/components/primitives/Skeleton';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Switch } from '@/components/primitives/Switch';
-import { NOTIF_KINDS, type Notif, type NotifKind } from '@/lib/api/contracts/notifications';
+import { NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind } from '@/lib/api/contracts/notifications';
+import { notifTextParams } from '@/lib/api/hooks/notifTextParams';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { notifActions, useNotifications, useNotifSettings } from '@/lib/api/hooks/notifications';
 import { useNow } from '@/lib/time/TimeProvider';
@@ -30,6 +31,8 @@ export const KIND_ICON: Record<NotifKind, IconName> = {
   reply: 'message',
   goal: 'star',
   streak: 'sparkles',
+  pay: 'ticket',
+  account: 'user',
 };
 
 function useAgo() {
@@ -51,6 +54,7 @@ function Item({ n, onGo }: { n: Notif; onGo?: (href: string) => void }) {
   const t = useTranslations('notif.items');
   const ago = useAgo();
   const k = n.kind === 'goal' ? `goal.${n.params.what === 'zones' ? 'zones' : 'countries'}` : n.kind;
+  const params = notifTextParams(n);
   return (
     <li>
       <NextLink
@@ -72,11 +76,11 @@ function Item({ n, onGo }: { n: Notif; onGo?: (href: string) => void }) {
         </span>
         <span className={s.itemText}>
           <span className={s.itemHead}>
-            <b className={s.itemTitle}>{t(`${k}.title`, n.params)}</b>
+            <b className={s.itemTitle}>{t(`${k}.title`, params)}</b>
             <span className={s.ago}>{ago(n.createdAt)}</span>
           </span>
-          <span className={s.itemBody}>{t(`${k}.text`, n.params)}</span>
-          <span className={s.action}>{t(`${k}.action`, n.params)}</span>
+          <span className={s.itemBody}>{t(`${k}.text`, params)}</span>
+          <span className={s.action}>{t(`${k}.action`, params)}</span>
         </span>
         {/* Крапка лишається на місці й гасне — ширина тексту, а з нею й висота рядка, не змінюються. */}
         <span className={cn(s.dot, n.read && s.dotOff)} aria-label={n.read ? undefined : t('unread')} aria-hidden={n.read ? true : undefined} />
@@ -204,15 +208,15 @@ export function NotificationsBody({ onSettings, onGo }: { onSettings: () => void
 }
 
 /** Види, що працюють на передстартовому сайті (до 31.12): лише нагадування з графіка — штампів, чату й досягнень ще немає. */
-const PRELAUNCH_KINDS: readonly NotifKind[] = ['live'];
+const PRELAUNCH_KINDS: readonly NotifToggleKind[] = ['live'];
 
 /** Налаштування сповіщень — у вікні O-NOTIF і в кабінеті. `kinds` — які види показувати (типово всі; передстарт — `live`). */
 export function NotifSettings({
   compact = false,
-  kinds: shown = IS_PRELAUNCH_BUILD ? PRELAUNCH_KINDS : NOTIF_KINDS,
+  kinds: shown = IS_PRELAUNCH_BUILD ? PRELAUNCH_KINDS : NOTIF_TOGGLE_KINDS,
 }: {
   compact?: boolean;
-  kinds?: readonly NotifKind[];
+  kinds?: readonly NotifToggleKind[];
 }) {
   const t = useTranslations('notif.settings');
   const {

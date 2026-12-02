@@ -7,46 +7,36 @@
  * тип не створюється (і не йде поштою чи push).
  */
 import type { ApiResult, Unsubscribe } from '../result';
+import type { Notif, NotifEvent, NotifReadTarget, NotifSettings, NotifSettingsPatch } from '@time2fest/contracts';
 
-export const NOTIF_KINDS = ['live', 'stamp', 'reply', 'goal', 'streak'] as const;
-export type NotifKind = (typeof NOTIF_KINDS)[number];
+// One copy of the wire vocabulary: `packages/contracts/src/notifications.ts` (SPEC-19). Reducers stay pure and shared.
+export {
+  ACCOUNT_ACTIONS,
+  DEFAULT_NOTIF_SETTINGS,
+  GOAL_WHATS,
+  NOTIF_KINDS,
+  NOTIF_LIST_MAX,
+  NOTIF_TOGGLE_KINDS,
+  PAY_CHANGES,
+  PAY_REASONS,
+  applyNotifEvent,
+  applyNotifSettingsPatch,
+} from '@time2fest/contracts';
+export type {
+  Notif,
+  NotifEvent,
+  NotifKind,
+  NotifParams,
+  NotifParamsByKind,
+  NotifReadBody,
+  NotifReadTarget,
+  NotifSettings,
+  NotifSettingsPatch,
+  NotifToggleKind,
+} from '@time2fest/contracts';
 
-export interface Notif {
-  /** Стабільний ключ (`stamp:<eventId>` тощо) — одне сповіщення на подію; сервер дедуплікує за ним. */
-  id: string;
-  kind: NotifKind;
-  createdAt: number;
-  read: boolean;
-  /** Параметри тексту (`notif.items.<kind>`): тексти робить клієнт, сервер дає лише дані. */
-  params: Record<string, string | number>;
-  /** Куди веде дія (шлях сайту). */
-  href: string;
-  /** Прапор на значку (ISO). */
-  flag?: string;
-}
-
-export interface NotifSettings {
-  /** «Усі сповіщення». */
-  enabled: boolean;
-  kinds: Record<NotifKind, boolean>;
-}
-
-export interface NotifSettingsPatch {
-  enabled?: boolean;
-  kinds?: Partial<Record<NotifKind, boolean>>;
-}
-
-export type NotifReadTarget = { ids: readonly string[] } | 'all';
-
-/**
- * Realtime-події (у `http` — особистий канал Centrifugo `notif:user#<userId>`; у `sim` — підписка на стор).
- * `snapshot` — повний список (після відновлення з’єднання без історії; `sim` шле лише його).
- */
-export type NotifEvent =
-  | { type: 'added'; item: Notif }
-  | { type: 'read'; target: NotifReadTarget }
-  | { type: 'snapshot'; items: readonly Notif[] }
-  | { type: 'settings'; settings: NotifSettings };
+/** `Omit` that keeps the per-kind `params` union intact. */
+export type NotifWithout<K extends PropertyKey> = Notif extends infer N ? (N extends unknown ? Omit<N, K> : never) : never;
 
 export interface NotificationsService {
   /** Список, нові зверху (останні 60). `GET /api/me/notifications`. */
@@ -59,32 +49,4 @@ export interface NotificationsService {
   getSettings(): Promise<ApiResult<NotifSettings>>;
   /** `PATCH /api/me/notification-settings` — повертає збережене. */
   updateSettings(patch: NotifSettingsPatch): Promise<ApiResult<NotifSettings>>;
-}
-
-export const DEFAULT_NOTIF_SETTINGS: NotifSettings = {
-  enabled: true,
-  kinds: Object.fromEntries(NOTIF_KINDS.map((k) => [k, true])) as Record<NotifKind, boolean>,
-};
-
-/** Застосувати подію до списку (чиста функція: кеш клієнта і тести). */
-export function applyNotifEvent(items: readonly Notif[], event: NotifEvent): readonly Notif[] {
-  switch (event.type) {
-    case 'snapshot':
-      return event.items;
-    case 'added':
-      return items.some((x) => x.id === event.item.id) ? items : [event.item, ...items];
-    case 'read': {
-      const target = event.target;
-      if (target === 'all') return items.map((x) => (x.read ? x : { ...x, read: true }));
-      const ids = new Set(target.ids);
-      return items.map((x) => (ids.has(x.id) && !x.read ? { ...x, read: true } : x));
-    }
-    default:
-      return items;
-  }
-}
-
-/** Застосувати зміну до налаштувань (оптимістично, як зробить сервер). */
-export function applyNotifSettingsPatch(s: NotifSettings, patch: NotifSettingsPatch): NotifSettings {
-  return { enabled: patch.enabled ?? s.enabled, kinds: { ...s.kinds, ...patch.kinds } as Record<NotifKind, boolean> };
 }

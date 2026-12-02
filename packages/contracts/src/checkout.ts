@@ -43,6 +43,9 @@ export interface CheckoutStartRequest {
 export const ORDER_STATUSES = ['open', 'pending', 'paid', 'declined', 'cancelled', 'expired', 'refunded'] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+export const ACCOUNT_NOTICES = ['setup'] as const;
+export type AccountNotice = (typeof ACCOUNT_NOTICES)[number];
+
 export interface Order {
   id: string;
   clientId: string;
@@ -54,6 +57,8 @@ export interface Order {
   createdAt: number;
   updatedAt: number;
   email?: string;
+  /** Owner-only hint after a paid order: the buyer is signed in but has no nick yet (SPEC-19 AC-27/AC-28). */
+  accountNotice?: AccountNotice;
 }
 
 export interface CheckoutSession {

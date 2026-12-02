@@ -1,6 +1,6 @@
 /** Zod wire schemas of the checkout contract (SPEC-17). Server and tests only. */
 import { z } from 'zod';
-import { LEGAL_TEXT_VERSIONS, ORDER_STATUSES } from './checkout';
+import { ACCOUNT_NOTICES, LEGAL_TEXT_VERSIONS, ORDER_STATUSES } from './checkout';
 
 const ms = z.number().int().nonnegative();
 const email = z.string().min(3).max(254).regex(/^[^\s@]+@[^\s@]+$/);
@@ -43,6 +43,7 @@ export const orderSchema = z
     createdAt: ms,
     updatedAt: ms,
     email: email.optional(),
+    accountNotice: z.enum(ACCOUNT_NOTICES).optional(),
   })
   .strict();
 

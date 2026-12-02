@@ -8,7 +8,7 @@ function memStorage() {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), map: m };
 }
 
-const item = (id: string, kind: 'live' | 'stamp' = 'live') => ({ id, kind, params: { city: 'Токіо', country: 'Японія', time: '17:00' }, href: '/country/japan/', flag: 'JP', createdAt: 1 });
+const item = (id: string) => ({ id, kind: 'live' as const, params: { eventId: 'e1', flagCode: 'JP', midnight: 1000 }, href: '/country/japan/', flag: 'JP', createdAt: 1 });
 
 describe('device notifications (prelaunch)', () => {
   it('saves settings and reads them back from localStorage (another instance)', async () => {

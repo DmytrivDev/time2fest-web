@@ -31,6 +31,16 @@ describe('checkout start body', () => {
   });
 });
 
+describe('order accountNotice (SPEC-19 AC-28)', () => {
+  it('accepts setup and absence only', () => {
+    for (const ok of [order, { ...order, accountNotice: 'setup' }]) expect(orderSchema.safeParse(ok).success && isOrder(ok)).toBe(true);
+    for (const bad of [{ ...order, accountNotice: 'sign-in' }, { ...order, accountNotice: '' }, { ...order, accountNotice: 1 }]) {
+      expect(orderSchema.safeParse(bad).success).toBe(false);
+      expect(isOrder(bad)).toBe(false);
+    }
+  });
+});
+
 describe('order wire: schema and guard agree', () => {
   it('pass order', () => {
     expect(orderSchema.safeParse(order).success).toBe(true);
