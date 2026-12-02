@@ -94,22 +94,17 @@ describe('PassBuy — картка оформлення', () => {
     expect(screen.queryByText('Вже маєш акаунт?')).toBeNull();
   });
 
-  it('дрібний текст під кнопкою: оплата й згода разом; інші шляхи — окремою групою: тост за $10, без «Першого ряду»', () => {
+  it('дрібний текст під кнопкою: оплата й згода разом; без блоку інших шляхів, тосту й «Першого ряду»', () => {
     useAuthStore.getState().signInVerified('olena@example.com', T0);
     const { unmount } = renderWithApp(<PassBuy variant="page" {...props} />);
     const fine = document.querySelector('[data-row="fine-print"]');
     expect(fine).toHaveTextContent('Оплата на сторінці Creem.');
     expect(fine).toHaveTextContent('Продовжуючи, ви погоджуєтеся з Умовами і Оплатою й поверненням.');
-    const alt = document.querySelector('[data-row="alternatives"]') as HTMLElement;
-    // «Перший ряд» прибрано (рішення 2026-11-12); замість нього — тост за $10 з пасом у подарунок (дошка `Pass-5-New`):
-    // на сторінці пасу вікон немає — посилання на «Тости світу» з вікном тосту на $10.
-    const links = within(alt).getAllByRole('link');
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveTextContent('Скажи тост за $10…і Новорічний пас у подарунок');
-    expect(links[0]!.getAttribute('href')).toMatch(/^\/support\/?\?toast=10$/);
+    expect(document.querySelector('[data-row="alternatives"]')).toBeNull();
+    expect(document.querySelector('[data-row="toast-gift"]')).toBeNull();
     expect(document.body).not.toHaveTextContent('Перш');
     unmount();
-    // У вікні — рядок оплати про трансляцію; рядок тосту — у самому вікні пасу (над оформленням), не в картці.
+    // У вікні — рядок оплати про трансляцію.
     renderWithApp(<PassBuy variant="stream" {...props} />);
     expect(document.querySelector('[data-row="fine-print"]')).toHaveTextContent('трансляція грає далі.');
     expect(document.querySelector('[data-row="toast-gift"]')).toBeNull();

@@ -1249,11 +1249,7 @@
       "more": "y {count} más"
     },
     "dock": "Nuevo brindis de {nick}: {text}",
-    "announcePaid": "Pago confirmado: tu brindis ya está en el chat «Mundo»",
-    "passRow": {
-      "title": "Haz un brindis de {price}",
-      "text": "…y llévate el Pase de Año Nuevo de regalo"
-    }
+    "announcePaid": "Pago confirmado: tu brindis ya está en el chat «Mundo»"
   },
   "cookies": {
     "title": "Cookies en Time2Fest",

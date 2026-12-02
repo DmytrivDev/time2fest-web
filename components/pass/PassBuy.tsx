@@ -23,8 +23,6 @@ import { Icon } from '@/components/primitives/Icon';
 import { useHydrated } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
-import { ToastGift } from '@/components/toast/ToastGift';
-import { useCanToast } from '@/components/toast/useToastSeason';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices, useSiteState } from '@/lib/api/hooks/site';
 import { passPriceVersion } from '@/lib/offers/prices';
@@ -158,19 +156,6 @@ function LockLine({ stream, consent }: { stream: boolean; consent?: boolean }) {
           })}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * Інші шляхи («Вже маєш акаунт? Увійти», «Скажи тост за $10 · …і Новорічний пас у подарунок» — дошка `Pass-5-New`,
- * 2026-11-12) — окремою групою під лінією; у сайдбарі десктопа притиснуті донизу.
- */
-function Alternatives({ children }: { children: ReactNode }) {
-  return (
-    <div className={s.alt} data-row="alternatives">
-      <hr aria-hidden="true" className={s.altLine} />
-      {children}
     </div>
   );
 }
@@ -387,11 +372,6 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
         </p>
       ) : null}
       <AgeLine mode="signin" mt={8} />
-      {!stream ? (
-        <Alternatives>
-          <ToastGift variant="page" className={s.toastGiftPage} />
-        </Alternatives>
-      ) : null}
     </form>
   );
 }
@@ -402,7 +382,6 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
   const stream = variant === 'stream';
   const email = (useSession().session?.user?.email ?? '');
   const flow = usePassStore();
-  const canToast = useCanToast();
   const busy = flow.phase === 'opening' || flow.starting;
   return (
     <form
@@ -433,12 +412,6 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       ) : (
         <LockLine stream={stream} consent />
       )}
-      {/* Інших шляхів, крім тосту за $10, тут немає: до й після свята (тосту немає) — і блоку немає. */}
-      {!stream && canToast ? (
-        <Alternatives>
-          <ToastGift variant="page" className={s.toastGiftPage} />
-        </Alternatives>
-      ) : null}
     </form>
   );
 }

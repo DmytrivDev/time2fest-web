@@ -1244,11 +1244,7 @@
       "more": "and {count} more"
     },
     "dock": "New toast — {nick}: {text}",
-    "announcePaid": "Payment confirmed — your toast is in the “World” chat",
-    "passRow": {
-      "title": "Raise a toast for {price}",
-      "text": "…and get the New Year Pass as a gift"
-    }
+    "announcePaid": "Payment confirmed — your toast is in the “World” chat"
   },
   "supportPage": {
     "title": "Toasts of the World",

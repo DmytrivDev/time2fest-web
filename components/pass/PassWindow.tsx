@@ -15,7 +15,6 @@ import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared
 import { useCallback, useContext, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { Icon } from '@/components/primitives/Icon';
 import { useOverlay } from '@/components/shell/OverlayManager';
-import { ToastGift } from '@/components/toast/ToastGift';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { usePassStore } from '@/stores/pass';
 import { PassBuy, usePassView } from './PassBuy';
@@ -41,8 +40,6 @@ function PassWindowContent({ onClose }: { onClose: () => void }) {
   return (
     <div ref={ref} data-window={PASS_WINDOW_ID} data-view={view} className={s.window}>
       {form ? <PassPerksCompact /> : null}
-      {/* Інший шлях до пасу — тост за $10 (дошка `Pass-5-New`, 2026-11-12). */}
-      {form ? <ToastGift variant="window" className={s.toastGift} /> : null}
       <PassBuy variant="stream" onDone={onClose} />
     </div>
   );

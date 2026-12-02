@@ -1249,11 +1249,7 @@
       "more": "et {count} de plus"
     },
     "dock": "Nouveau toast — {nick} : {text}",
-    "announcePaid": "Paiement confirmé — ton toast est dans le chat « Monde »",
-    "passRow": {
-      "title": "Porte un toast pour {price}",
-      "text": "…et reçois le Pass Nouvel An en cadeau"
-    }
+    "announcePaid": "Paiement confirmé — ton toast est dans le chat « Monde »"
   },
   "cookies": {
     "title": "Cookies sur Time2Fest",

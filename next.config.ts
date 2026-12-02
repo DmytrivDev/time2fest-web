@@ -96,7 +96,6 @@ const nextConfig: NextConfig = {
                   '@/lib/pass/buyLinks': './lib/prelaunch/noApi/passBuyLinks.ts',
                   '@/components/pass/PassWindow': './lib/prelaunch/noApi/passWindow.ts',
                   '@/components/auth/AuthWindow': './lib/prelaunch/noApi/authWindow.ts',
-                  '@/components/toast/ToastGift': './lib/prelaunch/noApi/toastGift.tsx',
                   // Сторінка країни мовного дерева: `/<мова>/country/<urlSlug>/` (графік, картки вибору країни).
                   '@/lib/live/countryHref': './lib/prelaunch/countryHref.ts',
                 }
