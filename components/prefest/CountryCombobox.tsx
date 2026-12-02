@@ -2,7 +2,7 @@
 
 /**
  * Вибір країни (WAI-ARIA combobox + listbox): прапор вибраної країни зліва, шеврон справа; на фокусі показує всі країни
- * за абеткою, під час набору — спершу назви на запит, далі ті, що його містять (до 60 рядків).
+ * за абеткою, під час набору — спершу назви на запит, далі ті, що його містять.
  */
 import { useId, useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { useTranslations } from 'next-intl';
