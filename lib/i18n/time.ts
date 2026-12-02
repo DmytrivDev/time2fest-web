@@ -85,10 +85,32 @@ function dayKey(ms: Ms, timeZone: string): string {
   return dtf('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 }
 
-/** Годину й хвилини у форматі мови: «03:00» (uk, 24 год) або «3:00 AM» (en-US, 12 год). */
+/**
+ * Формат годин, обраний людиною (кабінет → «Налаштування» → «Формат часу»): `true` — 12 год, `false` — 24 год, `null` —
+ * за мовою. Ставить його один раз на рендер провайдер сторінки (передстартовий сайт — `components/prelaunch/SiteProvider`),
+ * як і мову; сайт свята його не ставить — там формат за мовою, як і був.
+ */
+let hour12Pref: boolean | null = null;
+export function setTimeHour12(on: boolean | null): void {
+  hour12Pref = on;
+}
+export function timeHour12(): boolean | null {
+  return hour12Pref;
+}
+
+/** Годину й хвилини у форматі мови: «03:00» (uk, 24 год) або «3:00 AM» (en-US, 12 год); обраний формат — над мовою. */
 export function formatClock(utc: ISO | Ms, opts: { locale?: Locale; timeZone?: string } = {}): string {
   const locale = opts.locale ?? defaultLocale;
   const timeZone = opts.timeZone ?? viewerTimeZone();
+  if (hour12Pref !== null) {
+    // «22:00» навіть англійською; «10:00 PM» навіть українською.
+    return dtf(locale, {
+      hour: hour12Pref ? 'numeric' : '2-digit',
+      minute: '2-digit',
+      hourCycle: hour12Pref ? 'h12' : 'h23',
+      timeZone,
+    }).format(toMs(utc));
+  }
   const probe = dtf(locale, { hour: 'numeric', timeZone }).resolvedOptions();
   const h12 = probe.hourCycle === 'h11' || probe.hourCycle === 'h12';
   return dtf(locale, {

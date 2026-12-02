@@ -27,6 +27,14 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   const acc = useAccountStore();
   const save = useSave();
   const setting = (patch: Parameters<typeof profileActions.update>[0]['settings']) => void save.run(profileActions.update({ settings: patch }));
+  // Формат часу — одразу на пристрої (його читає весь час сторінки, і він має пережити перезавантаження), потім на сервер;
+  // відмова — назад. У `http` адаптер профілю стор кабінету не чіпає: без цього перемикач лишався на місці.
+  const setHour12 = async (v: boolean) => {
+    const before = acc.hour12;
+    acc.set('hour12', v);
+    const res = await save.run(profileActions.update({ settings: { hour12: v } }));
+    if (!res.ok && useAccountStore.getState().hour12 === v) acc.set('hour12', before);
+  };
   const locale = useGuestStore((g) => g.locale);
   const motion = useGuestStore((g) => g.reducedMotion);
   const setMotion = useGuestStore((g) => g.setReducedMotion);
@@ -52,7 +60,7 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
               { value: 'h24', label: t('h24') },
               { value: 'h12', label: t('h12') },
             ]}
-            onChange={(v) => setting({ hour12: v === 'h12' })}
+            onChange={(v) => void setHour12(v === 'h12')}
           />
         </Row>
         <Row title={t('zone')} hint={acc.homeCountry ? t('zoneChosen', { place }) : t('zoneAuto', { place })}>

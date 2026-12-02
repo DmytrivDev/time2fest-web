@@ -15,7 +15,8 @@ import {
   type PrefestSite,
 } from '@/components/prefest/PrefestContext';
 import { getData } from '@/lib/data/load';
-import { holdViewerTimeZoneUtc, setDefaultTimeLocale, viewerZoneLabel } from '@/lib/i18n/time';
+import { holdViewerTimeZoneUtc, setDefaultTimeLocale, setTimeHour12, viewerZoneLabel } from '@/lib/i18n/time';
+import { useHour12 } from '@/lib/prelaunch/hour12';
 import { buildPrefestModel, MAIN_CELEBRATIONS } from '@/lib/prefest/model';
 import { countryPath, localeHref } from '@/lib/prelaunch/href';
 import {
@@ -74,6 +75,9 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
     holdViewerTimeZoneUtc(false);
     setHydrated(true);
   }, []);
+  // Формат часу 12/24 год — вибір людини з кабінету (типово 24 год), для всього часу сторінки (`formatClock`).
+  const hour12 = useHour12(hydrated);
+  setTimeHour12(hour12);
   const [source] = useState(createDeviceTimeSource);
   const value = useMemo(() => {
     const base = getData();
@@ -106,8 +110,12 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
   // До гідратації підписи часу — «за UTC» (час у HTML теж за UTC); після — звичайні «за твоїм часом».
   const messages = useMessages();
   const utcMessages = useMemo(() => utcWording(messages, site.locale), [messages, site.locale]);
+  // Новий формат часу — нові тексти (той самий вміст, інший об’єкт): так само, як після гідратації, усі підписи з часом
+  // малюються наново, без перезавантаження сторінки.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const liveMessages = useMemo(() => ({ ...messages }), [messages, hour12]);
   return (
-    <NextIntlClientProvider locale={site.locale} messages={hydrated ? messages : utcMessages}>
+    <NextIntlClientProvider locale={site.locale} messages={hydrated ? liveMessages : utcMessages}>
       <TimeProvider source={source}>
         <PrefestProvider model={value.model} data={value.data} site={value.prefestSite}>
           {children}
