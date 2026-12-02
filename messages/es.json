@@ -332,6 +332,12 @@
     }
   },
   "prefest": {
+    "calendarMenu": {
+      "label": "Dónde añadir el evento",
+      "google": "Google Calendar",
+      "outlook": "Outlook.com",
+      "apple": "Calendario de Apple (.ics)"
+    },
     "map": {
       "expected": {
         "kind": {

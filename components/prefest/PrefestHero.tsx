@@ -13,7 +13,7 @@ import { cn } from '@/components/primitives/cn';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { useNow } from '@/lib/time/TimeProvider';
 import { clock, dayMonth } from '@/lib/prefest/format';
-import { downloadIcs } from '@/lib/prefest/ics';
+import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { seeded, SCENE_COLORS } from './SceneCanvas';
 import { useClientReady, usePrefest, type MediaItem } from './PrefestContext';
@@ -301,8 +301,8 @@ export function PrefestHero({ className }: { className?: string } = {}) {
             <button
               type="button"
               className={cn(s.btn, s.btnCoral)}
-              onClick={() =>
-                downloadIcs(
+              onClick={(e) =>
+                addToCalendar(
                   {
                     uid: 'time2fest-first-midnight-2027',
                     title: t('calendarTitle'),
@@ -310,6 +310,7 @@ export function PrefestHero({ className }: { className?: string } = {}) {
                     startMs: first,
                   },
                   site ? 'time2fest-new-year.ics' : 'time2fest-novyi-rik.ics',
+                  e.currentTarget,
                 )
               }
             >

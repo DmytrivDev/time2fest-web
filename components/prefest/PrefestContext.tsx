@@ -20,6 +20,7 @@ import { cn } from '@/components/primitives/cn';
 import type { ExpectedKind } from '@/components/map/mapPrefest';
 import type { CountryStory } from '@/lib/prelaunch/site';
 import s from './prefest.module.css';
+import { CalendarMenuHost } from './CalendarMenuHost';
 
 /** Фото чи відео на місці заглушки (`data/prelaunch/media.json`). */
 export interface MediaItem {
@@ -118,6 +119,7 @@ export function PrefestProvider({
   return (
     <Ctx.Provider value={{ model, toast, data: data ?? getData(), site }}>
       {children}
+      <CalendarMenuHost />
       <div className={cn(s.toast, on && s.toastOn)} role="status" aria-live="polite">
         {text}
       </div>

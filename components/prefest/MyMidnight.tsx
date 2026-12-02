@@ -5,14 +5,14 @@
  * скільки лишилось, стрічка поясів, «Додати в календар» і картка для сторіс 1080×1920. Країна за замовчуванням — з
  * часового поясу браузера в ніч свята (лише після гідратації; до того — нейтральні заглушки тієї ж розкладки).
  */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { useNow } from '@/lib/time/TimeProvider';
 import { clock, dayMonth, utcLabel, viewerOffsetMinutes } from '@/lib/prefest/format';
-import { downloadIcs } from '@/lib/prefest/ics';
+import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { around, timeLeft, type AfterPart, type BeforePart } from '@/lib/prefest/mine';
 import { defaultCountry, STRIP_LANDMARKS, viewerZone, type PrefestCountry } from '@/lib/prefest/model';
 import { renderStoryPng, STORY_H, STORY_W } from '@/lib/prefest/story';
@@ -121,9 +121,9 @@ export function MyMidnight() {
     }
   };
 
-  const addToCalendar = () => {
+  const onCalendar = (e: MouseEvent<HTMLButtonElement>) => {
     if (!zone || n === null) return;
-    downloadIcs(
+    addToCalendar(
       {
         uid: `time2fest-my-midnight-${zone.id}`,
         title: t('calendarTitle'),
@@ -131,6 +131,7 @@ export function MyMidnight() {
         startMs: zone.midnightMs,
       },
       'time2fest-moya-pivnich.ics',
+      e.currentTarget,
     );
   };
 
@@ -304,7 +305,7 @@ export function MyMidnight() {
           </div>
 
           <div className={cn(s.cta, m.actions)}>
-            <button type="button" className={cn(s.btn, s.btnCoral)} onClick={addToCalendar} disabled={!zone || !ready}>
+            <button type="button" className={cn(s.btn, s.btnCoral)} onClick={onCalendar} disabled={!zone || !ready}>
               <Icon name="calendar-add" size={20} />
               {t('addCalendar')}
             </button>

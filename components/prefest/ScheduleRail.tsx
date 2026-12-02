@@ -25,7 +25,7 @@ import { Bar } from '@/components/skeleton/parts';
 import { cn } from '@/components/primitives/cn';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { clock, dayMonth, viewerZoneName } from '@/lib/prefest/format';
-import { downloadIcs } from '@/lib/prefest/ics';
+import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { progressBar, rubberBand, snapPosition } from '@/lib/prefest/slider';
 import type { MainCelebration } from '@/lib/prefest/model';
 import { viewerTimeZone } from '@/lib/i18n/time';
@@ -277,8 +277,8 @@ export function ScheduleRail() {
   const reduced = useReducedMotion();
   const sl = useSnapSlider(reduced);
 
-  const calendar = (c: MainCelebration) =>
-    downloadIcs(
+  const calendar = (c: MainCelebration, anchor: HTMLElement) =>
+    addToCalendar(
       {
         uid: `time2fest-${c.zoneId}-${asciiSlug(c.city)}`,
         title: t('calendarTitle', { city: c.city }),
@@ -286,6 +286,7 @@ export function ScheduleRail() {
         startMs: c.midnightMs,
       },
       `time2fest-${asciiSlug(c.city)}.ics`,
+      anchor,
     );
 
   return (
@@ -371,7 +372,7 @@ export function ScheduleRail() {
                         type="button"
                         className={r.cal}
                         aria-label={t('calAria', { city: c.city })}
-                        onClick={() => calendar(c)}
+                        onClick={(e) => calendar(c, e.currentTarget)}
                       >
                         <Icon name="calendar" size={16} />
                       </button>

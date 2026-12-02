@@ -390,6 +390,12 @@
     }
   },
   "prefest": {
+    "calendarMenu": {
+      "label": "Where to add the event",
+      "google": "Google Calendar",
+      "outlook": "Outlook.com",
+      "apple": "Apple Calendar (.ics)"
+    },
     "meta": {
       "title": "New Year 2027 Countdown, Live Around the World | Time2Fest",
       "description": "Midnight crosses 38 time zones in 26 hours. See which country welcomes New Year 2027 first, the schedule in your time and New Year’s Eve live streams. Free.",
