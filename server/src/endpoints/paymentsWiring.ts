@@ -17,6 +17,7 @@ import { consentMailRetryJob, createConsentMail, type ConsentMail } from '../pay
 import { expireJob } from '../payments/expire';
 import { creemFromEnv } from '../payments/fromEnv';
 import type { CreemPort } from '../payments/ports';
+import type { OrderEventsPort } from '../payments/events';
 import { createProcessor, type Processor } from '../payments/process';
 import { publishOrder } from '../payments/publish';
 import { createReconcile, type Reconcile } from '../payments/reconcile';
@@ -26,7 +27,7 @@ import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps }
 import { processSingleton } from '../platform/singleton';
 import { DEFAULT_MAIL_FROM } from '../registries/env';
 import { toggle as toggleSite } from '../site/service';
-import { mailOf, rightsOf, rootDepsOf, siteOf } from './deps';
+import { eventsOf, mailOf, rightsOf, rootDepsOf, seasonCtxOf, siteOf } from './deps';
 import type { Deps } from './types';
 
 export interface PaymentsBundle {
@@ -117,7 +118,12 @@ function build(deps: Deps): PaymentsBundle {
     service: () => (deps.mail === undefined ? undefined : mailOf(deps)),
     from: () => String(deps.env.vars.T2F_MAIL_FROM ?? DEFAULT_MAIL_FROM),
   };
-  const refunds = createRefunds({ db, now, creem, mail, alarm, log });
+  // SPEC-19 W11: `payments.order-changed` through the internal events port (absent without the event log).
+  const events: OrderEventsPort = {
+    internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher),
+    season: () => seasonCtxOf(deps),
+  };
+  const refunds = createRefunds({ db, now, creem, mail, events, alarm, log });
   const consentMail = createConsentMail({ db, now, mail, log });
   const processor = createProcessor({
     db,
@@ -131,6 +137,7 @@ function build(deps: Deps): PaymentsBundle {
     },
     refunds,
     consentMail,
+    events,
     alarm,
     log,
   });
