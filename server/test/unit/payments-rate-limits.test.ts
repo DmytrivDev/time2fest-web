@@ -13,6 +13,8 @@ describe('payments rate limits', () => {
     ['checkout-start-tight', 1, 600_000, ['subject', 'ipDay'], 'fail-closed'],
     ['creem-webhook', 600, 60_000, ['ipDay'], 'memory'],
     ['orders-read', 60, 60_000, ['subject'], 'memory'],
+    ['notif-read', 30, 60_000, ['subject'], 'memory'],
+    ['notif-settings', 20, 60_000, ['subject'], 'memory'],
     ['orders-cancel', 10, 60_000, ['subject'], 'fail-closed'],
   ])('%s', (key, limit, windowMs, keys, onStoreDown) => {
     expect(row(key)).toMatchObject({ limit, windowMs, keys, onStoreDown });
