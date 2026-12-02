@@ -742,174 +742,9 @@
         }
       }
     },
-    "lib/api/contracts/notifications.ts#DEFAULT_NOTIF_SETTINGS": {
-      "text": "NotifSettings"
-    },
-    "lib/api/contracts/notifications.ts#NOTIF_KINDS": {
-      "text": "readonly [\"live\", \"stamp\", \"reply\", \"goal\", \"streak\"]"
-    },
-    "lib/api/contracts/notifications.ts#Notif": {
-      "props": {
-        "createdAt": {
-          "optional": false,
-          "type": {
-            "text": "number"
-          }
-        },
-        "flag": {
-          "optional": true,
-          "type": {
-            "text": "string"
-          }
-        },
-        "href": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "id": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "kind": {
-          "optional": false,
-          "type": {
-            "ref": "lib/api/contracts/notifications.ts#NotifKind"
-          }
-        },
-        "params": {
-          "optional": false,
-          "type": {
-            "text": "Record<string, string | number>"
-          }
-        },
-        "read": {
-          "optional": false,
-          "type": {
-            "text": "boolean"
-          }
-        }
-      }
-    },
-    "lib/api/contracts/notifications.ts#NotifEvent": {
-      "variants": {
-        "'added'": {
-          "props": {
-            "item": {
-              "optional": false,
-              "type": {
-                "ref": "lib/api/contracts/notifications.ts#Notif"
-              }
-            },
-            "type": {
-              "optional": false,
-              "type": {
-                "union": [
-                  "'added'"
-                ]
-              }
-            }
-          }
-        },
-        "'read'": {
-          "props": {
-            "target": {
-              "optional": false,
-              "type": {
-                "ref": "lib/api/contracts/notifications.ts#NotifReadTarget"
-              }
-            },
-            "type": {
-              "optional": false,
-              "type": {
-                "union": [
-                  "'read'"
-                ]
-              }
-            }
-          }
-        },
-        "'settings'": {
-          "props": {
-            "settings": {
-              "optional": false,
-              "type": {
-                "ref": "lib/api/contracts/notifications.ts#NotifSettings"
-              }
-            },
-            "type": {
-              "optional": false,
-              "type": {
-                "union": [
-                  "'settings'"
-                ]
-              }
-            }
-          }
-        },
-        "'snapshot'": {
-          "props": {
-            "items": {
-              "optional": false,
-              "type": {
-                "text": "readonly Notif[]"
-              }
-            },
-            "type": {
-              "optional": false,
-              "type": {
-                "union": [
-                  "'snapshot'"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "lib/api/contracts/notifications.ts#NotifKind": {
-      "text": "(typeof NOTIF_KINDS)[number]"
-    },
-    "lib/api/contracts/notifications.ts#NotifReadTarget": {
-      "union": [
-        "'all'",
-        "{\"props\":{\"ids\":{\"optional\":false,\"type\":{\"text\":\"readonly string[]\"}}}}"
-      ]
-    },
-    "lib/api/contracts/notifications.ts#NotifSettings": {
-      "props": {
-        "enabled": {
-          "optional": false,
-          "type": {
-            "text": "boolean"
-          }
-        },
-        "kinds": {
-          "optional": false,
-          "type": {
-            "text": "Record<NotifKind, boolean>"
-          }
-        }
-      }
-    },
-    "lib/api/contracts/notifications.ts#NotifSettingsPatch": {
-      "props": {
-        "enabled": {
-          "optional": true,
-          "type": {
-            "text": "boolean"
-          }
-        },
-        "kinds": {
-          "optional": true,
-          "type": {
-            "text": "Partial<Record<NotifKind, boolean>>"
-          }
-        }
-      }
+    "lib/api/contracts/notifications.ts#NotifWithout": {
+      "params": "K extends PropertyKey",
+      "text": "Notif extends infer N ? (N extends unknown ? Omit<N, K> : never) : never"
     },
     "lib/api/contracts/notifications.ts#NotificationsService": {
       "props": {
@@ -944,12 +779,6 @@
           }
         }
       }
-    },
-    "lib/api/contracts/notifications.ts#applyNotifEvent": {
-      "fn": "export function applyNotifEvent(items: readonly Notif[], event: NotifEvent): readonly Notif[]"
-    },
-    "lib/api/contracts/notifications.ts#applyNotifSettingsPatch": {
-      "fn": "export function applyNotifSettingsPatch(s: NotifSettings, patch: NotifSettingsPatch): NotifSettings"
     },
     "lib/api/contracts/passport.ts#PassportClaimReason": {
       "union": [
@@ -4267,34 +4096,40 @@
       "text": "ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#checkoutSessionSchema": {
-      "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
+      "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#checkoutStartBody": {
-      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
+      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#openOrdersQuery": {
       "text": "ZodObject<{ open: ZodLiteral<\"1\">; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderEventSchema": {
-      "text": "ZodObject<{ order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\"order\">; }, $strict>"
+      "text": "ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\"order\">; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderIdParams": {
       "text": "ZodObject<{ id: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderListSchema": {
-      "text": "ZodArray<ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>>"
+      "text": "ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderSchema": {
-      "text": "ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>"
+      "text": "ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#productSchema": {
       "text": "ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>"
+    },
+    "packages/contracts/src/checkout.ts#ACCOUNT_NOTICES": {
+      "text": "readonly [\"setup\"]"
+    },
+    "packages/contracts/src/checkout.ts#AccountNotice": {
+      "text": "(typeof ACCOUNT_NOTICES)[number]"
     },
     "packages/contracts/src/checkout.ts#CHECKOUT_CANCEL_REASONS": {
       "text": "readonly [\"already-paid\"]"
     },
     "packages/contracts/src/checkout.ts#CHECKOUT_START_REASONS": {
-      "text": "readonly [\"pass-owned\", \"payments-off\", \"price-changed\"]"
+      "text": "readonly [\"pass-owned\", \"payments-off\", \"price-changed\", \"sign-in-required\"]"
     },
     "packages/contracts/src/checkout.ts#CheckoutCancelReason": {
       "text": "(typeof CHECKOUT_CANCEL_REASONS)[number]"
@@ -4358,12 +4193,6 @@
             "ref": "packages/contracts/src/checkout.ts#CheckoutConsent"
           }
         },
-        "email": {
-          "optional": true,
-          "type": {
-            "text": "string"
-          }
-        },
         "locale": {
           "optional": true,
           "type": {
@@ -4403,6 +4232,12 @@
     },
     "packages/contracts/src/checkout.ts#Order": {
       "props": {
+        "accountNotice": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/checkout.ts#AccountNotice"
+          }
+        },
         "clientId": {
           "optional": false,
           "type": {
@@ -5531,6 +5366,368 @@
           }
         }
       }
+    },
+    "packages/contracts/src/notifications.schemas.ts#NotifReadBodyParsed": {
+      "text": "z.infer<typeof notifReadBody>"
+    },
+    "packages/contracts/src/notifications.schemas.ts#NotifSettingsPatchBody": {
+      "text": "z.infer<typeof notifSettingsPatchBody>"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifEventSchema": {
+      "text": "ZodDiscriminatedUnion<[ZodObject<{ item: ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"live\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"stamp\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"reply\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"goal\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \"countries\"; zones: \"zones\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"streak\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"pay\">; params: ZodObject<{ change: ZodEnum<{ \"refund-started\": \"refund-started\"; paid: \"paid\"; refunded: \"refunded\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \"pass-owned\": \"pass-owned\"; dispute: \"dispute\"; merchant: \"merchant\"; mismatch: \"mismatch\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"account\">; params: ZodObject<{ action: ZodEnum<{ setup: \"setup\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \"kind\">; type: ZodLiteral<\"added\">; }, $strict>, ZodObject<{ target: ZodUnion<readonly [ZodObject<{ ids: ZodArray<ZodString>; }, $strict>, ZodLiteral<\"all\">]>; type: ZodLiteral<\"read\">; }, $strict>, ZodObject<{ items: ZodArray<ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"live\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"stamp\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"reply\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"goal\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \"countries\"; zones: \"zones\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"streak\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"pay\">; params: ZodObject<{ change: ZodEnum<{ \"refund-started\": \"refund-started\"; paid: \"paid\"; refunded: \"refunded\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \"pass-owned\": \"pass-owned\"; dispute: \"dispute\"; merchant: \"merchant\"; mismatch: \"mismatch\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"account\">; params: ZodObject<{ action: ZodEnum<{ setup: \"setup\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \"kind\">>; type: ZodLiteral<\"snapshot\">; }, $strict>, ZodObject<{ settings: ZodObject<{ enabled: ZodBoolean; kinds: ZodObject<{ goal: ZodBoolean; live: ZodBoolean; reply: ZodBoolean; stamp: ZodBoolean; streak: ZodBoolean; }, $strict>; }, $strict>; type: ZodLiteral<\"settings\">; }, $strict>], \"type\">"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifListSchema": {
+      "text": "ZodArray<ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"live\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"stamp\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"reply\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"goal\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \"countries\"; zones: \"zones\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"streak\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"pay\">; params: ZodObject<{ change: ZodEnum<{ \"refund-started\": \"refund-started\"; paid: \"paid\"; refunded: \"refunded\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \"pass-owned\": \"pass-owned\"; dispute: \"dispute\"; merchant: \"merchant\"; mismatch: \"mismatch\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"account\">; params: ZodObject<{ action: ZodEnum<{ setup: \"setup\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \"kind\">>"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifParamsSchemas": {
+      "text": "{ readonly account: ZodObject<{ action: ZodEnum<{ setup: \"setup\"; }>; }, $strict>; readonly goal: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \"countries\"; zones: \"zones\"; }>; }, $strict>; readonly live: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; readonly pay: ZodObject<{ change: ZodEnum<{ \"refund-started\": \"refund-started\"; paid: \"paid\"; refunded: \"refunded\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \"pass-owned\": \"pass-owned\"; dispute: \"dispute\"; merchant: \"merchant\"; mismatch: \"mismatch\"; }>>; }, $strict>; readonly reply: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; readonly stamp: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; readonly streak: ZodObject<{ count: ZodNumber; }, $strict>; }"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifReadBody": {
+      "text": "ZodUnion<readonly [ZodObject<{ ids: ZodArray<ZodString>; }, $strict>, ZodObject<{ all: ZodLiteral<true>; }, $strict>]>"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifSchema": {
+      "text": "ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"live\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"stamp\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"reply\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"goal\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \"countries\"; zones: \"zones\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"streak\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"pay\">; params: ZodObject<{ change: ZodEnum<{ \"refund-started\": \"refund-started\"; paid: \"paid\"; refunded: \"refunded\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \"pass-owned\": \"pass-owned\"; dispute: \"dispute\"; merchant: \"merchant\"; mismatch: \"mismatch\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\"account\">; params: ZodObject<{ action: ZodEnum<{ setup: \"setup\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \"kind\">"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifSettingsPatchBody": {
+      "text": "ZodObject<{ enabled: ZodOptional<ZodBoolean>; kinds: ZodOptional<ZodObject<{ goal: ZodOptional<ZodBoolean>; live: ZodOptional<ZodBoolean>; reply: ZodOptional<ZodBoolean>; stamp: ZodOptional<ZodBoolean>; streak: ZodOptional<ZodBoolean>; }, $strict>>; }, $strict>"
+    },
+    "packages/contracts/src/notifications.schemas.ts#notifSettingsSchema": {
+      "text": "ZodObject<{ enabled: ZodBoolean; kinds: ZodObject<{ goal: ZodBoolean; live: ZodBoolean; reply: ZodBoolean; stamp: ZodBoolean; streak: ZodBoolean; }, $strict>; }, $strict>"
+    },
+    "packages/contracts/src/notifications.ts#ACCOUNT_ACTIONS": {
+      "text": "readonly [\"setup\"]"
+    },
+    "packages/contracts/src/notifications.ts#AccountAction": {
+      "text": "(typeof ACCOUNT_ACTIONS)[number]"
+    },
+    "packages/contracts/src/notifications.ts#DEFAULT_NOTIF_SETTINGS": {
+      "text": "NotifSettings"
+    },
+    "packages/contracts/src/notifications.ts#GOAL_WHATS": {
+      "text": "readonly [\"countries\", \"zones\"]"
+    },
+    "packages/contracts/src/notifications.ts#GoalWhat": {
+      "text": "(typeof GOAL_WHATS)[number]"
+    },
+    "packages/contracts/src/notifications.ts#NOTIF_KINDS": {
+      "text": "readonly [\"live\", \"stamp\", \"reply\", \"goal\", \"streak\", \"pay\", \"account\"]"
+    },
+    "packages/contracts/src/notifications.ts#NOTIF_LIST_MAX": {
+      "text": "60"
+    },
+    "packages/contracts/src/notifications.ts#NOTIF_TOGGLE_KINDS": {
+      "text": "readonly [\"live\", \"stamp\", \"reply\", \"goal\", \"streak\"]"
+    },
+    "packages/contracts/src/notifications.ts#Notif": {
+      "text": "{ [K in NotifKind]: NotifBase & { kind: K; params: NotifParamsByKind[K] } }[NotifKind]"
+    },
+    "packages/contracts/src/notifications.ts#NotifEvent": {
+      "variants": {
+        "'added'": {
+          "props": {
+            "item": {
+              "optional": false,
+              "type": {
+                "ref": "packages/contracts/src/notifications.ts#Notif"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'added'"
+                ]
+              }
+            }
+          }
+        },
+        "'read'": {
+          "props": {
+            "target": {
+              "optional": false,
+              "type": {
+                "ref": "packages/contracts/src/notifications.ts#NotifReadTarget"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'read'"
+                ]
+              }
+            }
+          }
+        },
+        "'settings'": {
+          "props": {
+            "settings": {
+              "optional": false,
+              "type": {
+                "ref": "packages/contracts/src/notifications.ts#NotifSettings"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'settings'"
+                ]
+              }
+            }
+          }
+        },
+        "'snapshot'": {
+          "props": {
+            "items": {
+              "optional": false,
+              "type": {
+                "text": "readonly Notif[]"
+              }
+            },
+            "type": {
+              "optional": false,
+              "type": {
+                "union": [
+                  "'snapshot'"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "packages/contracts/src/notifications.ts#NotifKind": {
+      "text": "(typeof NOTIF_KINDS)[number]"
+    },
+    "packages/contracts/src/notifications.ts#NotifParams": {
+      "text": "NotifParamsByKind[NotifKind]"
+    },
+    "packages/contracts/src/notifications.ts#NotifParamsByKind": {
+      "props": {
+        "account": {
+          "optional": false,
+          "type": {
+            "props": {
+              "action": {
+                "optional": false,
+                "type": {
+                  "ref": "packages/contracts/src/notifications.ts#AccountAction"
+                }
+              }
+            }
+          }
+        },
+        "goal": {
+          "optional": false,
+          "type": {
+            "props": {
+              "count": {
+                "optional": false,
+                "type": {
+                  "text": "number"
+                }
+              },
+              "what": {
+                "optional": false,
+                "type": {
+                  "ref": "packages/contracts/src/notifications.ts#GoalWhat"
+                }
+              }
+            }
+          }
+        },
+        "live": {
+          "optional": false,
+          "type": {
+            "props": {
+              "eventId": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "flagCode": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "midnight": {
+                "optional": false,
+                "type": {
+                  "text": "number"
+                }
+              }
+            }
+          }
+        },
+        "pay": {
+          "optional": false,
+          "type": {
+            "props": {
+              "change": {
+                "optional": false,
+                "type": {
+                  "ref": "packages/contracts/src/notifications.ts#PayChange"
+                }
+              },
+              "orderId": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "reason": {
+                "optional": true,
+                "type": {
+                  "ref": "packages/contracts/src/notifications.ts#PayReason"
+                }
+              }
+            }
+          }
+        },
+        "reply": {
+          "optional": false,
+          "type": {
+            "props": {
+              "messageId": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "nick": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "text": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          }
+        },
+        "stamp": {
+          "optional": false,
+          "type": {
+            "props": {
+              "eventId": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              },
+              "flagCode": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          }
+        },
+        "streak": {
+          "optional": false,
+          "type": {
+            "props": {
+              "count": {
+                "optional": false,
+                "type": {
+                  "text": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "packages/contracts/src/notifications.ts#NotifReadBody": {
+      "union": [
+        "{\"props\":{\"all\":{\"optional\":false,\"type\":{\"union\":[\"true\"]}}}}",
+        "{\"props\":{\"ids\":{\"optional\":false,\"type\":{\"text\":\"string[]\"}}}}"
+      ]
+    },
+    "packages/contracts/src/notifications.ts#NotifReadTarget": {
+      "union": [
+        "'all'",
+        "{\"props\":{\"ids\":{\"optional\":false,\"type\":{\"text\":\"readonly string[]\"}}}}"
+      ]
+    },
+    "packages/contracts/src/notifications.ts#NotifSettings": {
+      "props": {
+        "enabled": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "kinds": {
+          "optional": false,
+          "type": {
+            "text": "Record<NotifToggleKind, boolean>"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/notifications.ts#NotifSettingsPatch": {
+      "props": {
+        "enabled": {
+          "optional": true,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "kinds": {
+          "optional": true,
+          "type": {
+            "text": "Partial<Record<NotifToggleKind, boolean>>"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/notifications.ts#NotifToggleKind": {
+      "text": "(typeof NOTIF_TOGGLE_KINDS)[number]"
+    },
+    "packages/contracts/src/notifications.ts#PAY_CHANGES": {
+      "text": "readonly [\"paid\", \"refund-started\", \"refunded\"]"
+    },
+    "packages/contracts/src/notifications.ts#PAY_REASONS": {
+      "text": "readonly [\"pass-owned\", \"mismatch\", \"merchant\", \"dispute\"]"
+    },
+    "packages/contracts/src/notifications.ts#PayChange": {
+      "text": "(typeof PAY_CHANGES)[number]"
+    },
+    "packages/contracts/src/notifications.ts#PayReason": {
+      "text": "(typeof PAY_REASONS)[number]"
+    },
+    "packages/contracts/src/notifications.ts#applyNotifEvent": {
+      "fn": "export function applyNotifEvent(items: readonly Notif[], event: NotifEvent): readonly Notif[]"
+    },
+    "packages/contracts/src/notifications.ts#applyNotifSettingsPatch": {
+      "fn": "export function applyNotifSettingsPatch(s: NotifSettings, patch: NotifSettingsPatch): NotifSettings"
+    },
+    "packages/contracts/src/notificationsGuard.ts#isNotif": {
+      "fn": "export function isNotif(x: unknown): boolean"
+    },
+    "packages/contracts/src/notificationsGuard.ts#isNotifEvent": {
+      "fn": "export function isNotifEvent(x: unknown): boolean"
+    },
+    "packages/contracts/src/notificationsGuard.ts#isNotifList": {
+      "fn": "export function isNotifList(x: unknown): boolean"
+    },
+    "packages/contracts/src/notificationsGuard.ts#isNotifReadBody": {
+      "fn": "export function isNotifReadBody(x: unknown): boolean"
+    },
+    "packages/contracts/src/notificationsGuard.ts#isNotifSettings": {
+      "fn": "export function isNotifSettings(x: unknown): boolean"
+    },
+    "packages/contracts/src/notificationsGuard.ts#isNotifSettingsPatch": {
+      "fn": "export function isNotifSettingsPatch(x: unknown): boolean"
     },
     "packages/contracts/src/passport.schemas.ts#PresenceBeatBody": {
       "text": "z.infer<typeof presenceBeatBody>"
@@ -7711,6 +7908,43 @@
       "recordedAt": "2026-11-30T13:01:44.577Z",
       "changes": [
         "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-02T10:50:24.784Z",
+      "changes": [
+        "lib/api/contracts/notifications.ts#applyNotifEvent: declaration removed",
+        "lib/api/contracts/notifications.ts#applyNotifSettingsPatch: declaration removed",
+        "lib/api/contracts/notifications.ts#DEFAULT_NOTIF_SETTINGS: declaration removed",
+        "lib/api/contracts/notifications.ts#NOTIF_KINDS: declaration removed",
+        "lib/api/contracts/notifications.ts#Notif: declaration removed",
+        "lib/api/contracts/notifications.ts#NotifEvent: declaration removed",
+        "lib/api/contracts/notifications.ts#NotifKind: declaration removed",
+        "lib/api/contracts/notifications.ts#NotifReadTarget: declaration removed",
+        "lib/api/contracts/notifications.ts#NotifSettings: declaration removed",
+        "lib/api/contracts/notifications.ts#NotifSettingsPatch: declaration removed",
+        "packages/contracts/src/checkout.schemas.ts#checkoutSessionSchema: text changed (\"ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>\" -> \"ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>\")",
+        "packages/contracts/src/checkout.schemas.ts#orderEventSchema: text changed (\"ZodObject<{ order: ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\\\"order\\\">; }, $strict>\" -> \"ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\\\"order\\\">; }, $strict>\")",
+        "packages/contracts/src/checkout.schemas.ts#orderListSchema: text changed (\"ZodArray<ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>>\" -> \"ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>>\")",
+        "packages/contracts/src/checkout.schemas.ts#orderSchema: text changed (\"ZodObject<{ clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>\" -> \"ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-02T11:45:23.393Z",
+      "changes": [
+        "packages/contracts/src/notifications.schemas.ts#notifEventSchema: text changed (\"ZodDiscriminatedUnion<[ZodObject<{ item: ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"account-deleted\\\": \\\"account-deleted\\\"; \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">; type: ZodLiteral<\\\"added\\\">; }, $strict>, ZodObject<{ target: ZodUnion<readonly [ZodObject<{ ids: ZodArray<ZodString>; }, $strict>, ZodLiteral<\\\"all\\\">]>; type: ZodLiteral<\\\"read\\\">; }, $strict>, ZodObject<{ items: ZodArray<ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"account-deleted\\\": \\\"account-deleted\\\"; \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">>; type: ZodLiteral<\\\"snapshot\\\">; }, $strict>, ZodObject<{ settings: ZodObject<{ enabled: ZodBoolean; kinds: ZodObject<{ goal: ZodBoolean; live: ZodBoolean; reply: ZodBoolean; stamp: ZodBoolean; streak: ZodBoolean; }, $strict>; }, $strict>; type: ZodLiteral<\\\"settings\\\">; }, $strict>], \\\"type\\\">\" -> \"ZodDiscriminatedUnion<[ZodObject<{ item: ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">; type: ZodLiteral<\\\"added\\\">; }, $strict>, ZodObject<{ target: ZodUnion<readonly [ZodObject<{ ids: ZodArray<ZodString>; }, $strict>, ZodLiteral<\\\"all\\\">]>; type: ZodLiteral<\\\"read\\\">; }, $strict>, ZodObject<{ items: ZodArray<ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">>; type: ZodLiteral<\\\"snapshot\\\">; }, $strict>, ZodObject<{ settings: ZodObject<{ enabled: ZodBoolean; kinds: ZodObject<{ goal: ZodBoolean; live: ZodBoolean; reply: ZodBoolean; stamp: ZodBoolean; streak: ZodBoolean; }, $strict>; }, $strict>; type: ZodLiteral<\\\"settings\\\">; }, $strict>], \\\"type\\\">\")",
+        "packages/contracts/src/notifications.schemas.ts#notifListSchema: text changed (\"ZodArray<ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"account-deleted\\\": \\\"account-deleted\\\"; \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">>\" -> \"ZodArray<ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">>\")",
+        "packages/contracts/src/notifications.schemas.ts#notifParamsSchemas: text changed (\"{ readonly account: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; readonly goal: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; readonly live: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; readonly pay: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"account-deleted\\\": \\\"account-deleted\\\"; \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; readonly reply: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; readonly stamp: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; readonly streak: ZodObject<{ count: ZodNumber; }, $strict>; }\" -> \"{ readonly account: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; readonly goal: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; readonly live: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; readonly pay: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; readonly reply: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; readonly stamp: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; readonly streak: ZodObject<{ count: ZodNumber; }, $strict>; }\")",
+        "packages/contracts/src/notifications.schemas.ts#notifSchema: text changed (\"ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"account-deleted\\\": \\\"account-deleted\\\"; \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">\" -> \"ZodDiscriminatedUnion<[ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"live\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; midnight: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"stamp\\\">; params: ZodObject<{ eventId: ZodString; flagCode: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"reply\\\">; params: ZodObject<{ messageId: ZodString; nick: ZodString; text: ZodString; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"goal\\\">; params: ZodObject<{ count: ZodNumber; what: ZodEnum<{ countries: \\\"countries\\\"; zones: \\\"zones\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"streak\\\">; params: ZodObject<{ count: ZodNumber; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"pay\\\">; params: ZodObject<{ change: ZodEnum<{ \\\"refund-started\\\": \\\"refund-started\\\"; paid: \\\"paid\\\"; refunded: \\\"refunded\\\"; }>; orderId: ZodString; reason: ZodOptional<ZodEnum<{ \\\"pass-owned\\\": \\\"pass-owned\\\"; dispute: \\\"dispute\\\"; merchant: \\\"merchant\\\"; mismatch: \\\"mismatch\\\"; }>>; }, $strict>; read: ZodBoolean; }, $strict>, ZodObject<{ createdAt: ZodNumber; flag: ZodOptional<ZodString>; href: ZodString; id: ZodString; kind: ZodLiteral<\\\"account\\\">; params: ZodObject<{ action: ZodEnum<{ setup: \\\"setup\\\"; }>; }, $strict>; read: ZodBoolean; }, $strict>], \\\"kind\\\">\")",
+        "packages/contracts/src/notifications.ts#PAY_REASONS: text changed (\"readonly [\\\"pass-owned\\\", \\\"mismatch\\\", \\\"account-deleted\\\", \\\"merchant\\\", \\\"dispute\\\"]\" -> \"readonly [\\\"pass-owned\\\", \\\"mismatch\\\", \\\"merchant\\\", \\\"dispute\\\"]\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-02T11:51:38.726Z",
+      "changes": [
+        "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")",
+        "packages/contracts/src/checkout.ts#CHECKOUT_START_REASONS: text changed (\"readonly [\\\"pass-owned\\\", \\\"payments-off\\\", \\\"price-changed\\\"]\" -> \"readonly [\\\"pass-owned\\\", \\\"payments-off\\\", \\\"price-changed\\\", \\\"sign-in-required\\\"]\")",
+        "packages/contracts/src/checkout.ts#CheckoutStartRequest.email: property removed"
       ]
     }
   ]

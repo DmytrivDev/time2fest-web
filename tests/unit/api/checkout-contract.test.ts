@@ -23,6 +23,9 @@ const ctx: CheckoutSuiteCtx = {
     vi.advanceTimersByTime(PAY_ROUNDTRIP_MS);
   },
   isolatesSubjects: false, // the sim keeps one device
+  async signIn() {
+    useAuthStore.getState().signInVerified(`buyer-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}@example.com`, Date.now());
+  },
 };
 
 describeDomain('checkout (sim)', () => createSimCheckout(), ctx);

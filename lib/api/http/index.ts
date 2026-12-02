@@ -9,14 +9,13 @@ import { createHttpCatalog } from './catalog';
 import { createHttpChat } from '@/lib/api/http/chat';
 import { createHttpCheckout } from './checkout';
 import { createHttpLive } from './live';
+import { createHttpNotifications } from './notifications';
 import { createHttpPassport } from '@/lib/api/http/passport';
 import { createHttpProfile } from '@/lib/api/http/profile';
 import { createHttpSite } from './site';
 import { buildSnapshot } from '../site/buildSnapshot';
 import { getData } from '@/lib/data/load';
 import type { HttpDomain } from './domains';
-// Передстартова збірка додає тут домени на пристрої (сповіщення до SPEC-19); в інших збірках — порожньо.
-import { prelaunchFactories } from '@/lib/api/http/prelaunchFactories';
 
 /** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (як `site.ts`). */
 const realtimeLoader = process.env.NEXT_PUBLIC_REALTIME_URL
@@ -29,6 +28,7 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   catalog: () => createHttpCatalog(),
   chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData, sessionUrl: SESSION_URL }),
   checkout: () => createHttpCheckout({ transport: realtimeLoader, pollOpen: true }),
+  notifications: () => createHttpNotifications({ transport: realtimeLoader }),
   passport: () => createHttpPassport({ transport: realtimeLoader }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),
@@ -36,4 +36,4 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   live: () => createHttpLive({ buildChains: () => [...getData().chainsByEventId.values()] }),
 };
 
-export const httpFactories: ServiceFactories = { ...factories, ...prelaunchFactories };
+export const httpFactories: ServiceFactories = factories;

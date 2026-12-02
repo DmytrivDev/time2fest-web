@@ -18,6 +18,8 @@ export * from './authGuard';
 export * from './profileGuard';
 export * from './passport';
 export * from './passportGuard';
+export * from './notifications';
+export * from './notificationsGuard';
 export * from './authorPath';
 export * from './chat';
 export * from './chatGuard';

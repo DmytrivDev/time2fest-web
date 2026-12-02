@@ -12,7 +12,7 @@ import {
   applyNotifSettingsPatch,
   DEFAULT_NOTIF_SETTINGS,
   type Notif,
-  type NotifKind,
+  type NotifToggleKind,
   type NotifReadTarget,
   type NotifSettings,
   type NotifSettingsPatch,
@@ -85,5 +85,5 @@ export const notifActions = {
   markRead: (id: string) => markRead({ ids: [id] }),
   markAllRead: () => markRead('all'),
   setEnabled: (enabled: boolean) => updateSettings({ enabled }),
-  setKind: (kind: NotifKind, on: boolean) => updateSettings({ kinds: { [kind]: on } }),
+  setKind: (kind: NotifToggleKind, on: boolean) => updateSettings({ kinds: { [kind]: on } }),
 } as const;

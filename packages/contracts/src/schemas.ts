@@ -84,6 +84,7 @@ export * from './auth.schemas';
 export * from './profile.schemas';
 
 export * from './passport.schemas';
+export * from './notifications.schemas';
 
 export * from './authorPath.schemas';
 

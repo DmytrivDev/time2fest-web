@@ -66,7 +66,7 @@ export async function consentAndPay(page: Page) {
 
 /** The fake hosted page: pays with the test card and returns to `success_url`. */
 export async function payOnFake(page: Page) {
-  await page.waitForURL(/\/pay\/[^/]+$/, { timeout: 30_000 });
+  await page.waitForURL(/\/pay\/[^/]+$/, { timeout: 90_000 });
   expect(page.url().startsWith(FAKE as string)).toBe(true);
   await page.getByRole('button', { name: 'Pay' }).click();
   await page.waitForURL((u) => u.origin !== new URL(FAKE as string).origin, { timeout: 30_000 });

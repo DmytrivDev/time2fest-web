@@ -148,6 +148,9 @@ export function createSimCheckout(): CheckoutService {
   return {
     async start(req) {
       load();
+      // Купівля — лише після входу (SPEC-19, AC-22): без акаунта сервер відповідає `sign-in-required` — раніше за решту перевірок.
+      const user = useAuthStore.getState().user;
+      if (!user) return fail('unauthorized', { reason: 'sign-in-required' });
       const c = req.consent as Partial<Record<'age18' | 'immediateSupply' | 'textVersion', unknown>> | undefined;
       if (!c || c.age18 !== true || c.immediateSupply !== true || typeof c.textVersion !== 'string' || !LEGAL_TEXT_VERSIONS.includes(c.textVersion)) {
         return fail('validation', { reason: 'consent' });
@@ -155,7 +158,7 @@ export function createSimCheckout(): CheckoutService {
       const same = [...orders.values()].find((o) => o.clientId === req.clientId && !isFinalOrder(o.status));
       if (same) return ok({ order: same, checkoutUrl: '#sim-checkout' });
       if (req.priceVersion !== priceVersion) return fail('conflict', { reason: 'price-changed' });
-      const email = useAuthStore.getState().user?.email ?? normalizeEmail(req.email ?? '');
+      const email = user.email;
       if (emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
       const now = Date.now();
       const order = put({
@@ -167,7 +170,7 @@ export function createSimCheckout(): CheckoutService {
         priceVersion,
         createdAt: now,
         updatedAt: now,
-        ...(req.email ? { email: normalizeEmail(req.email) } : {}),
+        email: normalizeEmail(email),
       });
       schedule(order.id, PAY_ROUNDTRIP_MS);
       return ok({ order, checkoutUrl: '#sim-checkout' });

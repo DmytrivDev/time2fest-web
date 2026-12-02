@@ -28,6 +28,17 @@ export type { PassService as PassStore } from './passes';
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface BanStore {}
 
+/**
+ * SPEC-19 read port of the account facts other modules need (A19-01, A19-02): the `pay`/`account` subscriber and the
+ * order status read ask these instead of querying `users` / `profiles` themselves. Read-only, never throws on "no row".
+ */
+export interface AccountFacts {
+  /** A `users` row with this id exists (guest or account; an erased subject has none). */
+  userExists(subject: string): Promise<boolean>;
+  /** The subject has a profile row with a non-empty nick. */
+  hasNick(subject: string): Promise<boolean>;
+}
+
 /** Profile storage (filled in by P9). */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ProfileStore {}

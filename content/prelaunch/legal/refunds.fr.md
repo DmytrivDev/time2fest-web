@@ -20,7 +20,7 @@ Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; s
 
 ## Quand vous êtes remboursé {#refund}
 
-Dans les **30 jours** suivant l’achat, nous remboursons l’intégralité du prix du Pass sur votre e-mail à support@time2fest.com, pour n’importe quel motif et sans vérifier si vous l’avez utilisé. Le remboursement est effectué via Creem sur le moyen de paiement d’origine. Certains cas sont remboursés **automatiquement**, sans demande (un deuxième Pass pour le même e-mail ou compte ; un paiement ne correspondant pas à la commande ; un paiement après la suppression du compte) ; vous recevez un e-mail.
+Dans les **30 jours** suivant l’achat, nous remboursons l’intégralité du prix du Pass sur votre e-mail à support@time2fest.com, pour n’importe quel motif et sans vérifier si vous l’avez utilisé. Le remboursement est effectué via Creem sur le moyen de paiement d’origine. Certains cas sont remboursés **automatiquement**, sans demande (un deuxième Pass pour le même e-mail ou compte ; un paiement ne correspondant pas à la commande) ; vous recevez un e-mail ; un paiement arrivé après la suppression du compte est lui aussi remboursé automatiquement — dans ce cas, le reçu de remboursement est envoyé par Creem. **La suppression du compte ne rembourse pas, à elle seule, le paiement du Pass.**
 
 ## Quand il n’y a pas de remboursement {#no-refund}
 

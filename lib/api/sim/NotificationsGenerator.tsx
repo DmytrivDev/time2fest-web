@@ -17,7 +17,6 @@ import { countryHref as countryPageHref } from '@/lib/live/countryHref';
 import { getData } from '@/lib/data/load';
 import type { Stamp } from '@/lib/data/types';
 import { isInReminderWindow } from '@time2fest/rules/time';
-import { formatClock } from '@/lib/i18n/time';
 import { useClock, useNow } from '@/lib/time/TimeProvider';
 import { useGuestStore } from '@/stores/guest';
 import { useNotifStore } from '@/stores/notifications';
@@ -45,22 +44,21 @@ export function streakOf(stamps: readonly Stamp[]): number {
   return run;
 }
 
-export interface GoalOutcome {
-  id: string;
-  kind: 'goal' | 'streak';
-  params: { count: number; what?: 'countries' | 'zones' };
-}
+export type GoalOutcome =
+  | { id: string; kind: 'goal'; params: { count: number; what: 'countries' | 'zones' } }
+  | { id: string; kind: 'streak'; params: { count: number } };
 
 /** Досягнення й серії за штампами, у порядку створення сповіщень: країни, пояси, серія. */
 export function goalOutcomes(stamps: readonly Stamp[]): GoalOutcome[] {
   const data = getData();
+  const season = data.meta.season;
   const out: GoalOutcome[] = [];
   const countries = new Set(stamps.map((s) => s.countryIso)).size;
   const zones = new Set(stamps.map((s) => data.eventsById.get(s.eventId)?.zoneId).filter(Boolean)).size;
-  for (const g of COUNTRY_GOALS) if (countries >= g) out.push({ id: `goal:countries:${g}`, kind: 'goal', params: { count: g, what: 'countries' } });
-  for (const g of ZONE_GOALS) if (zones >= g) out.push({ id: `goal:zones:${g}`, kind: 'goal', params: { count: g, what: 'zones' } });
+  for (const g of COUNTRY_GOALS) if (countries >= g) out.push({ id: `goal:${season}:countries:${g}`, kind: 'goal', params: { count: g, what: 'countries' } });
+  for (const g of ZONE_GOALS) if (zones >= g) out.push({ id: `goal:${season}:zones:${g}`, kind: 'goal', params: { count: g, what: 'zones' } });
   const run = streakOf(stamps);
-  for (const g of STREAK_GOALS) if (run >= g) out.push({ id: `streak:${g}`, kind: 'streak', params: { count: g } });
+  for (const g of STREAK_GOALS) if (run >= g) out.push({ id: `streak:${season}:${g}`, kind: 'streak', params: { count: g } });
   return out;
 }
 
@@ -74,6 +72,7 @@ export function NotificationsGenerator() {
   // Штампи, досягнення, серія.
   useEffect(() => {
     const data = getData();
+    const season = data.meta.season;
     const seen = new Set(useGuestStore.getState().stamps.map((s) => s.eventId));
     return useGuestStore.subscribe((state, prev) => {
       if (state.stamps === prev.stamps) return;
@@ -81,10 +80,9 @@ export function NotificationsGenerator() {
       for (const st of state.stamps) {
         if (seen.has(st.eventId)) continue;
         seen.add(st.eventId);
-        const country = data.countriesByIso.get(st.countryIso);
-        push({ id: `stamp:${st.eventId}`, kind: 'stamp', params: { country: country?.name.uk ?? st.cityName, city: st.cityName }, href: '/passport/', flag: st.countryIso, createdAt: at });
+        push({ id: `stamp:${season}:${st.eventId}`, kind: 'stamp', params: { eventId: st.eventId, flagCode: st.countryIso }, href: '/passport/', flag: st.countryIso, createdAt: at });
       }
-      for (const o of goalOutcomes(state.stamps)) push({ id: o.id, kind: o.kind, params: o.params, href: '/passport/', createdAt: at });
+      for (const o of goalOutcomes(state.stamps)) push({ ...o, href: '/passport/', createdAt: at });
     });
   }, [clock, push]);
 
@@ -92,13 +90,12 @@ export function NotificationsGenerator() {
   useEffect(() => {
     if (!now) return;
     const data = getData();
+    const season = data.meta.season;
     for (const id of schedule) {
       const e = data.eventsById.get(id);
       if (!e) continue;
       if (isInReminderWindow(now, e.midnightMs)) {
-        const city = data.citiesById.get(e.cityId)?.name.uk ?? '';
-        const country = data.countriesByIso.get(e.countryIso)?.name.uk ?? '';
-        push({ id: `live:${id}`, kind: 'live', params: { city, country, time: formatClock(e.midnightMs) }, href: countryHref(e.countryIso, e.id), flag: e.countryIso, createdAt: now });
+        push({ id: `live:${season}:${id}`, kind: 'live', params: { eventId: id, flagCode: e.countryIso, midnight: e.midnightMs }, href: countryHref(e.countryIso, e.id), flag: e.countryIso, createdAt: now });
       }
     }
   }, [now, schedule, push]);
@@ -124,9 +121,9 @@ export function NotificationsGenerator() {
           if (seen.has(m.id) || m.author?.isMine || m.replyTo?.nick !== nick || m.createdAt < mountedAt.current - 60_000) continue;
           seen.add(m.id);
           push({
-            id: `reply:${m.id}`,
+            id: `reply:${getData().meta.season}:${m.id}`,
             kind: 'reply',
-            params: { nick: m.author?.nick ?? '', text: (m.text ?? '').slice(0, 90) },
+            params: { messageId: m.id, nick: m.author?.nick ?? '', text: (m.text ?? '').slice(0, 90) },
             href: '/',
             flag: m.author?.flagCode,
             createdAt: m.createdAt,

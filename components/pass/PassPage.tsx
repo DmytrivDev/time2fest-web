@@ -12,11 +12,9 @@ import { IconButton } from '@/components/primitives/IconButton';
 import { MenuBody } from '@/components/shell/Menu';
 import { PassSideContext } from './PassShell';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { useContext } from 'react';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
-import { currentPath, rememberCodeSent, rememberReturn } from '@/lib/auth/returnTo';
 import { useSession } from '@/lib/api/hooks/auth';
 import { PassBuy, usePassView } from './PassBuy';
 import { Faq, Hero } from './PassPageParts';
@@ -55,15 +53,10 @@ export function PassPage() {
   // Підписка на сесію (і синхронізація вкладок у `sim`) — поки сторінка відкрита.
   useSession();
   const t = useTranslations('pass.page');
-  const router = useRouter();
   const view = usePassView();
   const { panel } = useContext(PassSideContext);
   // Після оплати змінюється лише картка оформлення (v102): герой — «✓ Активний», плитки й питання лишаються.
   const done = view === 'success' || view === 'active';
-  const toLogin = () => {
-    rememberReturn(currentPath());
-    router.push('/login/');
-  };
   return (
     <main id="content" tabIndex={-1} className={cn(s.main, 'focus:outline-none')} data-page="S-PASS" data-view={view}>
       <Hero active={done} />
@@ -72,14 +65,7 @@ export function PassPage() {
             оформлення повертається з усім уже введеним (воно лише сховане). */}
         {panel ? <SidePanel /> : null}
         <div hidden={!!panel}>
-          <PassBuy
-            variant="page"
-            onSignIn={toLogin}
-            onCodeSent={() => {
-              rememberCodeSent();
-              toLogin();
-            }}
-          />
+          <PassBuy variant="page" />
         </div>
       </section>
       <PassPerksShowcase />

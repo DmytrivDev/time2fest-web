@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PassBuy } from '@/components/pass/PassBuy';
 import { PassPerksShowcase } from '@/components/pass/PassPerks';
@@ -31,37 +31,15 @@ describe('оформлення пасу (імітація): гість, увій
   });
   afterEach(() => vi.useRealTimers());
 
-  it('гість з email: помилка адреси — оплату не почато; правильна — пас на пристрої одразу, без входу (рішення 2026-11-13)', async () => {
+  it('без входу оплату не починаємо: сервіс відповідає `sign-in-required`, фаза лишається формою без помилки (AC-22, AC-24)', async () => {
     const pass = () => usePassStore.getState();
-    pass().setEmail('olena@example');
-    expect(pass().submitEmail()).toBe(false);
-    expect(pass().emailIssue).toBe('invalid');
-    pass().setEmail(' Olena@Example.com ');
-    expect(pass().emailIssue).toBeNull();
-    expect(pass().submitEmail()).toBe(true);
-    // «Переходимо на оплату» — щойно сервіс оплати прийняв замовлення (шов, залишки E5; у `sim` — той самий такт).
+    pass().pay();
     await act(async () => undefined);
-    expect(pass().phase).toBe('opening');
-    act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
-    expect(pass().phase).toBe('success');
-    expect(useAuthStore.getState().user).toBeNull();
-    expect(useAuthStore.getState().unclaimed['olena@example.com']?.since).toBe(T0 + PAY_ROUNDTRIP_MS);
-    expect(testHasPass()).toBe(true);
-  });
-
-  it('адреса, на яку пас уже оформлено: «На цю адресу пас уже оформлено», без оплати', async () => {
-    useAuthStore.setState({ accounts: ['olena@example.com'], passes: { 'olena@example.com': T0 - 1000 } });
-    const pass = () => usePassStore.getState();
-    pass().setEmail('olena@example.com');
-    // Перевіряє сервіс оплати (`conflict` `pass-owned`), а не вікно саме.
-    pass().submitEmail();
-    await act(async () => undefined);
-    expect(pass().paidEmail).toBe(true);
     expect(pass().phase).toBe('form');
+    expect(pass().startError).toBeNull();
     expect(pass().clientId).toBeUndefined();
-    // Вхід у такий акаунт вмикає пас і на цьому пристрої.
-    useAuthStore.getState().signInVerified('olena@example.com', T0);
-    expect(testHasPass()).toBe(true);
+    expect(useAuthStore.getState().user).toBeNull();
+    expect(testHasPass()).toBe(false);
   });
 
   it('той, хто увійшов: оплата без email; «Чекаємо підтвердження» → підтверджено; «Оплата не пройшла» → «Спробувати ще»', () => {
@@ -83,7 +61,7 @@ describe('оформлення пасу (імітація): гість, увій
     expect(testHasPass()).toBe(true);
   });
 
-  it('«Оформити з Google»: вхід Google, далі оплата; скасовано — рядок помилки й форма', async () => {
+  it('«Продовжити з Google»: скасовано — рядок помилки й форма; інакше вхід, без автооплати', async () => {
     const pass = () => usePassStore.getState();
     useTestControls.getState().setGoogleCancelled(true);
     pass().startGoogle();
@@ -97,54 +75,39 @@ describe('оформлення пасу (імітація): гість, увій
     pass().startGoogle();
     await act(async () => vi.advanceTimersByTime(GOOGLE_DELAY_MS));
     expect(useAuthStore.getState().user?.via).toBe('google');
-    expect(pass().phase).toBe('opening');
-    act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
-    expect(pass().phase).toBe('success');
+    expect(pass().phase).toBe('form');
+    expect(pass().clientId).toBeUndefined();
   });
 });
 
 describe('PassBuy — картка оформлення', () => {
   beforeEach(resetAll);
 
-  const props = { onSignIn: vi.fn(), onCodeSent: vi.fn(), onDone: vi.fn() };
+  const props = { onDone: vi.fn() };
 
-  it('гість: Google, email, «Оформити пас — $7», «Вже маєш акаунт? Увійти»', () => {
+  it('без входу: кроки входу (Google, email), без «Оформити пас», згод і «Вже маєш акаунт?»', () => {
     renderWithApp(<PassBuy variant="page" {...props} />);
-    expect(screen.getByRole('heading', { name: 'Оформити за хвилину' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Оформити з Google' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Увійди, щоб оформити пас' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Продовжити з Google' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Оформити пас — $7' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Увійти' }));
-    expect(props.onSignIn).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /Оформити пас/ })).toBeNull();
+    expect(screen.queryByText('Вже маєш акаунт?')).toBeNull();
   });
 
-  it('дрібний текст під кнопкою: оплата й згода разом; інші шляхи — окремою групою: «Увійти» й тост за $10, без «Першого ряду»', () => {
+  it('дрібний текст під кнопкою: оплата й згода разом; без блоку інших шляхів, тосту й «Першого ряду»', () => {
+    useAuthStore.getState().signInVerified('olena@example.com', T0);
     const { unmount } = renderWithApp(<PassBuy variant="page" {...props} />);
     const fine = document.querySelector('[data-row="fine-print"]');
     expect(fine).toHaveTextContent('Оплата на сторінці Creem.');
     expect(fine).toHaveTextContent('Продовжуючи, ви погоджуєтеся з Умовами і Оплатою й поверненням.');
-    const alt = document.querySelector('[data-row="alternatives"]') as HTMLElement;
-    expect(within(alt).getByRole('button', { name: 'Увійти' })).toBeInTheDocument();
-    // «Перший ряд» прибрано (рішення 2026-11-12); замість нього — тост за $10 з пасом у подарунок (дошка `Pass-5-New`):
-    // на сторінці пасу вікон немає — посилання на «Тости світу» з вікном тосту на $10.
-    const links = within(alt).getAllByRole('link');
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveTextContent('Скажи тост за $10…і Новорічний пас у подарунок');
-    expect(links[0]!.getAttribute('href')).toMatch(/^\/support\/?\?toast=10$/);
+    expect(document.querySelector('[data-row="alternatives"]')).toBeNull();
+    expect(document.querySelector('[data-row="toast-gift"]')).toBeNull();
     expect(document.body).not.toHaveTextContent('Перш');
     unmount();
-    // У вікні — рядок оплати про трансляцію; рядок тосту — у самому вікні пасу (над оформленням), не в картці.
+    // У вікні — рядок оплати про трансляцію.
     renderWithApp(<PassBuy variant="stream" {...props} />);
     expect(document.querySelector('[data-row="fine-print"]')).toHaveTextContent('трансляція грає далі.');
     expect(document.querySelector('[data-row="toast-gift"]')).toBeNull();
-  });
-
-  it('помилка email: рядок під полем, поле позначене', () => {
-    renderWithApp(<PassBuy variant="page" {...props} />);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'olena@example' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Оформити пас — $7' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('після «@» бракує домену');
-    expect(screen.getByRole('textbox', { name: 'Email' })).toHaveAttribute('aria-invalid', 'true');
   });
 
   it('гість після оплати: «Пас працює на цьому пристрої» і «Увійти кодом» — код на пошту з оплати', async () => {
@@ -155,7 +118,8 @@ describe('PassBuy — картка оформлення', () => {
     expect(row).toHaveTextContent('Пас працює на цьому пристрої');
     expect(row).toHaveTextContent('Увійди — і пас буде на всіх твоїх пристроях');
     fireEvent.click(within(row as HTMLElement).getByRole('button', { name: 'Увійти кодом' }));
-    await waitFor(() => expect(props.onCodeSent).toHaveBeenCalled());
+    // Крок коду — у цій же картці (без переходу на сторінку входу).
+    expect(await screen.findByRole('textbox', { name: 'Код із листа' })).toBeInTheDocument();
     expect(useAuthStore.getState().code?.email).toBe('olena@example.com');
   });
 
@@ -173,22 +137,6 @@ describe('PassBuy — картка оформлення', () => {
     expect(usePassStore.getState().phase).toBe('form');
   });
 
-  it('адреса з пасом: «Надіслати код» надсилає код і веде до кроку «Введи код»', async () => {
-    useAuthStore.setState({ accounts: ['olena@example.com'], passes: { 'olena@example.com': 1 } });
-    renderWithApp(<PassBuy variant="page" {...props} />);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'olena@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Оформити пас — $7' }));
-    const box = await screen.findByRole('alert');
-    expect(box).toHaveTextContent('На цю адресу пас уже оформлено');
-    expect(box).toHaveTextContent('Код для входу надішлемо на цю пошту.');
-    expect(screen.getByRole('button', { name: 'Оформити пас — $7' })).toHaveAttribute('aria-disabled', 'true');
-    fireEvent.click(within(box).getByRole('button', { name: 'Надіслати код' }));
-    // Код — через сервіс входу (асинхронно).
-    await waitFor(() => expect(props.onCodeSent).toHaveBeenCalled());
-    expect(useAuthStore.getState().code?.email).toBe('olena@example.com');
-    expect(useAuthStore.getState().user).toBeNull();
-  });
-
   it('увійшов: без поля email — «Оформлюємо на акаунт …», «Не ти?» виходить з акаунта', () => {
     useAuthStore.getState().signInVerified('olena@example.com', 1);
     renderWithApp(<PassBuy variant="page" {...props} />);
@@ -197,7 +145,9 @@ describe('PassBuy — картка оформлення', () => {
     expect(document.querySelector('[data-row="account"]')).toHaveTextContent('Оформлюємо на акаунтolena@example.com');
     fireEvent.click(screen.getByRole('button', { name: 'Не ти?' }));
     expect(useAuthStore.getState().user).toBeNull();
+    // Той, хто вийшов, знову бачить кроки входу в картці.
     expect(screen.getByRole('textbox', { name: 'Email' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
   it('після оплати: сторінка — «Повернутися на головну», вікно — «Дивитися далі» закриває вікно', () => {

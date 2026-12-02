@@ -13,12 +13,9 @@
 import { useTranslations } from 'next-intl';
 import { AppRouterContext } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import { useCallback, useContext, useLayoutEffect, useRef, type MouseEvent } from 'react';
-import { useOpenAuthWindow } from '@/components/auth/AuthWindow';
 import { Icon } from '@/components/primitives/Icon';
 import { useOverlay } from '@/components/shell/OverlayManager';
-import { ToastGift } from '@/components/toast/ToastGift';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
-import { currentSession } from '@/lib/api/hooks/auth';
 import { usePassStore } from '@/stores/pass';
 import { PassBuy, usePassView } from './PassBuy';
 import { PassPerksCompact } from './PassPerks';
@@ -27,10 +24,9 @@ import s from './pass.module.css';
 export const PASS_WINDOW_ID = 'O-PASS-BUY';
 export const PASS_HREF = '/pass/';
 
-function PassWindowContent({ onClose, onSignIn }: { onClose: () => void; onSignIn: () => void }) {
+function PassWindowContent({ onClose }: { onClose: () => void }) {
   const view = usePassView();
   const ref = useRef<HTMLDivElement>(null);
-  const openAuthWindow = useOpenAuthWindow();
   const result = view === 'pending' || view === 'failed' || view === 'success' || view === 'active';
   // Вікно відкрилося на місці іншого (напр. «Оформити пас» у вході) чи оплата дала результат — вміст з початку,
   // а не з місця, до якого прокрутили попереднє вікно (правка власника 2026-10-30).
@@ -44,17 +40,7 @@ function PassWindowContent({ onClose, onSignIn }: { onClose: () => void; onSignI
   return (
     <div ref={ref} data-window={PASS_WINDOW_ID} data-view={view} className={s.window}>
       {form ? <PassPerksCompact /> : null}
-      {/* Інший шлях до пасу — тост за $10 (дошка `Pass-5-New`, 2026-11-12). */}
-      {form ? <ToastGift variant="window" className={s.toastGift} /> : null}
-      <PassBuy
-        variant="stream"
-        onSignIn={onSignIn}
-        onCodeSent={() => {
-          const code = currentSession()?.code;
-          openAuthWindow('signin', { step: { kind: 'code' }, email: code?.email });
-        }}
-        onDone={onClose}
-      />
+      <PassBuy variant="stream" onDone={onClose} />
     </div>
   );
 }
@@ -63,7 +49,6 @@ function PassWindowContent({ onClose, onSignIn }: { onClose: () => void; onSignI
 export function useOpenPassWindow(): () => void {
   const t = useTranslations('pass.window');
   const overlay = useOverlay();
-  const openAuthWindow = useOpenAuthWindow();
   const open = useCallback(
     function openWindow() {
       const close = () => overlay.close(PASS_WINDOW_ID);
@@ -82,10 +67,10 @@ export function useOpenPassWindow(): () => void {
         onClose: () => {
           if (usePassStore.getState().phase === 'success') usePassStore.getState().reset();
         },
-        content: <PassWindowContent onClose={close} onSignIn={() => openAuthWindow('signin', { afterSignIn: openWindow })} />,
+        content: <PassWindowContent onClose={close} />,
       });
     },
-    [overlay, openAuthWindow, t],
+    [overlay, t],
   );
   return open;
 }

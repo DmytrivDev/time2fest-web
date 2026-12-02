@@ -99,7 +99,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Registros del servidor | 14 días |
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
-| Un Pase comprado como invitado y no vinculado a una cuenta | hasta el final de la validez del Pase |
+| Un Pase comprado antes sin cuenta y aún no vinculado a una | hasta el final de la validez del Pase |
 | Pedidos y el registro de administración | 3 años; tras la eliminación de la cuenta, sin su identidad |
 | Prohibiciones de dispositivo | indefinidamente, incluso tras la eliminación de la cuenta, salvo que se levanten |
 | Correos que nos envía | mientras dure la conversación y hasta 12 meses después |

@@ -66,7 +66,8 @@ describe('prelaunch pass seam', () => {
     vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', '1');
     vi.resetModules();
     const { PASS_SIGN_IN, passReturnPath, usePassBuyLinks } = await import('@/lib/prelaunch/noApi/passBuyLinks');
-    expect(PASS_SIGN_IN).toBe(false);
+    // Вхід у картці (SPEC-19, AC-26): без вікна входу, без нових сторінок.
+    expect(PASS_SIGN_IN).toBe(true);
     const wrap = (locale: string) =>
       function Wrap({ children }: { children: ReactNode }) {
         return (

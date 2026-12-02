@@ -1,5 +1,5 @@
 /**
- * Передстартова збірка: картка оформлення пасу (`components/pass/PassBuy`) веде на сторінки мовного дерева, входу немає.
+ * Передстартова збірка: картка оформлення пасу (`components/pass/PassBuy`) веде на сторінки мовного дерева; вхід — у самій картці (SPEC-19, `AuthWindow` лишається заглушкою).
  * Модуль стоїть на місці `@/lib/pass/buyLinks` (`resolveAlias` у `next.config.ts`).
  */
 import { useLocale } from 'next-intl';
@@ -9,7 +9,7 @@ import type { PassBuyLinks } from '@/lib/pass/buyLinks';
 
 export type { PassBuyLinks };
 
-export const PASS_SIGN_IN = false;
+export const PASS_SIGN_IN = true;
 
 /** Повернення — на ту саму сторінку пасу тією ж мовою (`/uk/pass/`), а не на англійську. */
 export function passReturnPath(): string {

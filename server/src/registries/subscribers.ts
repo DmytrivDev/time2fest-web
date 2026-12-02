@@ -7,10 +7,11 @@ import { createCatalogR2Subscriber } from '../catalog/copy';
 import { modeStateOf } from '../chat/mode';
 import { createTimePendingSubscriber, type TimePendingDeps, type TimePendingEventBase } from '../chat/timePending';
 import { realClock } from '../clock';
-import { chatOf, chatSystemOf } from '../endpoints/deps';
+import { chatOf, chatSystemOf, notificationsOf, rightsOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { createLiveFanOutSubscribers } from '../live/fanout';
+import { createPayNotifSubscriber } from '../notifications/payments';
 import { assertRegistry } from '../platform/registry';
 import { createSchedulerRecomputeSubscribers } from '../scheduler/recompute';
 import { createSiteFanOutSubscribers } from '../site/fanout';
@@ -101,6 +102,18 @@ export function createChatUnattendedSubscriber(depsOf: () => Promise<Deps>): Eve
 }
 const chatUnattended = createChatUnattendedSubscriber(processDeps);
 
+/** `pay` / `account` items from `payments.order-changed` (SPEC-19 W12, W18): the notifications service of the process root. */
+const notifPay = createPayNotifSubscriber(async () => {
+  const deps = await processDeps();
+  return {
+    service: notificationsOf(deps).service,
+    accounts: rightsOf(deps).profiles,
+    now: () => deps.clock.now(),
+    alarm: { raise: (a) => deps.alarm.raise(a) },
+    log: { warn: (f) => deps.log.warn(f) },
+  };
+});
+
 export const subscriberRegistry: readonly EventSubscriber[] = [
   catalogR2Copy,
   chatTimePending,
@@ -108,6 +121,7 @@ export const subscriberRegistry: readonly EventSubscriber[] = [
   clockRefresh,
   liveFanOutChange,
   liveFanOutPatch,
+  notifPay,
   schedulerRecomputeCatalog,
   schedulerRecomputePatch,
   siteFanOutCatalog,

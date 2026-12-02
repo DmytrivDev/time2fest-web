@@ -1,0 +1,189 @@
+/** SPEC-19 AC-2, AC-8: адаптер `http` домену notifications — підробні fetch і транспорт. */
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { RealtimeEnvelope } from '@time2fest/contracts';
+import { createChannelNames } from '@/lib/api/http/channelNames';
+import { HTTP_DOMAINS } from '@/lib/api/http/domains';
+import { createHttpNotifications, notifPrefixOf } from '@/lib/api/http/notifications';
+import type { ProfileFetch } from '@/lib/api/http/profile';
+import type { RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
+import { DEFAULT_NOTIF_SETTINGS, type Notif, type NotifEvent } from '@/lib/api/contracts/notifications';
+import { TEST_CHANNELS } from './realtimeChannelsFixture';
+
+const STAMP: Notif = { id: 'stamp:2027:e1', kind: 'stamp', params: { eventId: 'e1', flagCode: 'JP' }, href: '/passport/', createdAt: 5, read: false };
+const PAY: Notif = { id: 'pay:2027:o1:paid', kind: 'pay', params: { change: 'paid', orderId: 'o1' }, href: '/account/', createdAt: 6, read: false };
+const GUEST = { user: null, guestId: 'g1', hasPass: false, passOn: null, passSince: null, devicePass: null, code: null };
+const USER = { ...GUEST, user: { id: 'u1', email: 'a@b.co', via: 'email', signedInAt: 1 } };
+
+type Init = { method: string; body?: string; credentials?: string };
+function fakeFetch(handler: (url: string, init: Init) => { status?: number; body?: unknown }) {
+  const f = vi.fn(async (url: string, init: Init) => {
+    const r = handler(url, init);
+    const status = r.status ?? 200;
+    return {
+      ok: status < 400,
+      status,
+      json: async () => {
+        if (r.body === undefined) throw new Error('no body');
+        return r.body;
+      },
+    };
+  });
+  return f as unknown as ProfileFetch & typeof f;
+}
+
+function fakeTransport() {
+  const channels: string[] = [];
+  const listeners = new Map<string, RealtimeListener>();
+  const transport: RealtimeTransport = {
+    subscribe: (channel, listener) => {
+      channels.push(channel);
+      listeners.set(channel, listener);
+      return () => listeners.delete(channel);
+    },
+    state: () => 'connected',
+    onStateChange: () => () => {},
+    renewToken: async () => {},
+  };
+  return { transport, channels, listeners };
+}
+const flush = async () => {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+  await new Promise((r) => setTimeout(r, 0));
+};
+
+const env = (data: unknown): RealtimeEnvelope => ({ type: 'added', id: 'x1', data }) as RealtimeEnvelope;
+
+afterEach(() => vi.useRealTimers());
+
+describe('http notifications', () => {
+  it('AC-2: notifications is an http domain; prefix maps user:<p># to notif:<p>user#', () => {
+    expect(HTTP_DOMAINS).toContain('notifications');
+    expect(notifPrefixOf('user:spec_16_#')).toBe('notif:spec_16_user#');
+    expect(notifPrefixOf('weird')).toBeNull();
+  });
+
+  it('list, markRead (ids / all, 204), getSettings, updateSettings: routes, cookies, bodies', async () => {
+    const f = fakeFetch((url, init) => {
+      if (url === '/api/me/notifications') return { body: { ok: true, value: { items: [PAY, STAMP] } } };
+      if (url === '/api/me/notifications/read') return { status: 204 };
+      if (url === '/api/me/notification-settings' && init.method === 'GET') return { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } };
+      if (url === '/api/me/notification-settings' && init.method === 'PATCH') return { body: { ok: true, value: { ...DEFAULT_NOTIF_SETTINGS, enabled: false } } };
+      return { status: 404, body: {} };
+    });
+    const svc = createHttpNotifications({ fetch: f });
+    expect(await svc.list()).toEqual({ ok: true, value: [PAY, STAMP] });
+    expect(await svc.markRead({ ids: ['a', 'b'] })).toEqual({ ok: true, value: undefined });
+    expect(await svc.markRead('all')).toEqual({ ok: true, value: undefined });
+    expect(await svc.getSettings()).toEqual({ ok: true, value: DEFAULT_NOTIF_SETTINGS });
+    const upd = await svc.updateSettings({ enabled: false });
+    expect(upd.ok && upd.value.enabled).toBe(false);
+
+    const calls = f.mock.calls.map(([u, i]) => [u, i.method, i.body]);
+    expect(calls).toEqual([
+      ['/api/me/notifications', 'GET', undefined],
+      ['/api/me/notifications/read', 'POST', JSON.stringify({ ids: ['a', 'b'] })],
+      ['/api/me/notifications/read', 'POST', JSON.stringify({ all: true })],
+      ['/api/me/notification-settings', 'GET', undefined],
+      ['/api/me/notification-settings', 'PATCH', JSON.stringify({ enabled: false })],
+    ]);
+    expect(f.mock.calls.every(([, i]) => i.credentials === 'include')).toBe(true);
+  });
+
+  it('error mapping: 429, 400, network, malformed body', async () => {
+    const mk = (r: { status?: number; body?: unknown }) => createHttpNotifications({ fetch: fakeFetch(() => r) });
+    expect(await mk({ status: 429, body: { ok: false, error: { code: 'rate_limited', retryAfterMs: 2000 } } }).markRead('all')).toMatchObject({ ok: false, error: { code: 'rate_limited' } });
+    expect(await mk({ status: 400, body: { ok: false, error: { code: 'validation', reason: 'invalid-input' } } }).updateSettings({ enabled: true })).toMatchObject({ ok: false, error: { code: 'validation' } });
+    const down = createHttpNotifications({ fetch: (async () => Promise.reject(new Error('x'))) as unknown as ProfileFetch });
+    expect(await down.list()).toMatchObject({ ok: false, error: { code: 'network' } });
+    expect(await mk({ body: { ok: true, value: { items: [{ id: 1 }] } } }).list()).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    expect(await mk({ body: { ok: true, value: { enabled: true, kinds: { pay: true } } } }).getSettings()).toMatchObject({ ok: false });
+  });
+
+  it('subscribe: personal channel notif:<p>user#<subject>; added|read|settings|snapshot reach the listener, junk is dropped', async () => {
+    const t = fakeTransport();
+    const names = createChannelNames();
+    const f = fakeFetch((url) => {
+      if (url === '/api/auth/get-session') return { body: { ok: true, value: USER } };
+      if (url === '/api/me/notifications') return { body: { ok: true, value: { items: [STAMP] } } };
+      return { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } };
+    });
+    const svc = createHttpNotifications({ fetch: f, transport: t.transport, channels: names });
+    const seen: NotifEvent[] = [];
+    const off = svc.subscribe((e) => seen.push(e));
+    await flush();
+    expect(t.channels).toEqual([]); // names not known yet
+    names.offer(TEST_CHANNELS);
+    await flush();
+    expect(t.channels).toEqual(['notif:spec_16_user#u1']);
+    seen.length = 0;
+
+    const l = t.listeners.get('notif:spec_16_user#u1')!;
+    l.onEvent(env({ type: 'added', item: PAY }));
+    l.onEvent(env({ type: 'read', target: { ids: [PAY.id] } }));
+    l.onEvent(env({ type: 'read', target: 'all' }));
+    l.onEvent(env({ type: 'settings', settings: { ...DEFAULT_NOTIF_SETTINGS, enabled: false } }));
+    l.onEvent(env({ type: 'snapshot', items: [STAMP] }));
+    l.onEvent(env({ type: 'added', item: { id: 1 } }));
+    l.onEvent(env({ type: 'nonsense' }));
+    expect(seen.map((e) => e.type)).toEqual(['added', 'read', 'read', 'settings', 'snapshot']);
+
+    // reconnect without history → full re-read as snapshot + settings
+    seen.length = 0;
+    l.onResync?.();
+    await flush();
+    expect(seen.map((e) => e.type).sort()).toEqual(['settings', 'snapshot']);
+
+    off();
+    expect(t.listeners.size).toBe(0);
+  });
+
+  it('subscribe: a guest subject also gets its channel', async () => {
+    const t = fakeTransport();
+    const names = createChannelNames();
+    names.offer(TEST_CHANNELS);
+    const f = fakeFetch((url) => (url === '/api/auth/get-session' ? { body: { ok: true, value: GUEST } } : { body: { ok: true, value: { items: [] } } }));
+    createHttpNotifications({ fetch: f, transport: t.transport, channels: names }).subscribe(() => {});
+    await flush();
+    expect(t.channels).toEqual(['notif:spec_16_user#g1']);
+  });
+
+  it('no transport: re-reads on subscribe, on focus and every 60 s while subscribed; stops after unsubscribe', async () => {
+    vi.useFakeTimers();
+    const f = fakeFetch((url) => (url === '/api/me/notifications' ? { body: { ok: true, value: { items: [STAMP] } } } : { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } }));
+    const svc = createHttpNotifications({ fetch: f, transport: null });
+    const seen: NotifEvent[] = [];
+    const off = svc.subscribe((e) => seen.push(e));
+    const lists = () => f.mock.calls.filter(([u]) => u === '/api/me/notifications').length;
+    await vi.advanceTimersByTimeAsync(0);
+    expect(lists()).toBe(1);
+    expect(seen.map((e) => e.type).sort()).toEqual(['settings', 'snapshot']);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(lists()).toBe(2);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(lists()).toBe(3);
+
+    window.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(lists()).toBe(4);
+
+    off();
+    window.dispatchEvent(new Event('focus'));
+    await vi.advanceTimersByTimeAsync(180_000);
+    expect(lists()).toBe(4);
+  });
+
+  it('two listeners share one live loop', async () => {
+    vi.useFakeTimers();
+    const f = fakeFetch((url) => (url === '/api/me/notifications' ? { body: { ok: true, value: { items: [] } } } : { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } }));
+    const svc = createHttpNotifications({ fetch: f, transport: null });
+    const a = svc.subscribe(() => {});
+    const b = svc.subscribe(() => {});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications')).toHaveLength(1);
+    a();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications')).toHaveLength(2);
+    b();
+  });
+});

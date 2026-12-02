@@ -75,7 +75,7 @@ La durée de validité ne change pas (ci-dessus) ; les fonctionnalités du 31.12
 
 La traduction est effectuée automatiquement par l’IA et peut être inexacte. La traduction est disponible à partir du 31 décembre 2026. Elle peut être temporairement indisponible si le fournisseur d’IA est en panne ou si notre budget d’IA pour la nuit est atteint ; les autres fonctionnalités du Pass continuent de fonctionner.
 
-Si vous achetez en tant qu’invité, le Pass fonctionne sur cet appareil et est rattaché une seule fois au premier compte auquel vous vous connectez sur cet appareil, ou au compte associé à l’adresse e-mail utilisée pour le paiement, selon ce qui survient en premier. Un seul Pass par personne et par célébration : un second Pass acheté pour la même adresse e-mail ou le même compte est remboursé automatiquement. Le Pass est personnel : il ne peut être ni offert, ni revendu, ni transféré.
+Le Pass s’achète uniquement avec un compte. Si vous n’êtes pas connecté, vous vous connectez ou vous inscrivez au moment de prendre le Pass — avec Google ou avec un code que nous envoyons à votre adresse e-mail ; s’il n’existe pas encore de compte avec cette adresse, il est créé à ce moment-là. Un Pass acheté auparavant sans compte sur cet appareil est rattaché à votre compte dès que vous vous y connectez. Un seul Pass par personne et par célébration : un second Pass pour le même compte ou la même adresse e-mail est remboursé automatiquement. Le Pass est personnel : il ne peut être ni offert, ni revendu, ni transféré.
 
 ## Achats et paiement {#purchases}
 

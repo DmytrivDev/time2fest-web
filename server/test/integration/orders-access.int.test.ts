@@ -3,12 +3,25 @@
  * the creating device and the account after the guest merge see the order; another device, another account, a random
  * and a malformed id get the same byte-identical 404; cancel of `pending` → `cancelled` (+ `order` event on the
  * account's channel), of `paid` → `conflict/already-paid`; `GET /api/me/orders?open=1` before and after `paid`.
+ * SPEC-19: orders start only from a signed-in account; the guest cases use a legacy guest order (`legacyGuestOrder`).
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../support/authClient';
 import { testEmail } from '../support/testEmail';
-import { newJar, paymentsHarness, resetFake, resetStartIpLimits, selectPass, startBody, subjectOf, type PaymentsHarness } from './payments-support';
+import {
+  legacyGuestOrder,
+  newJar,
+  paymentsHarness,
+  resetCardTesting,
+  resetFake,
+  resetStartIpLimits,
+  selectPass,
+  signedInJar,
+  startBody,
+  subjectOf,
+  type PaymentsHarness,
+} from './payments-support';
 
 let p: PaymentsHarness;
 let version = 0;
@@ -16,8 +29,10 @@ const subjects: string[] = [];
 const published: { cls: string; key: string | undefined; envelope: { type: string; data?: unknown } }[] = [];
 
 type Jar = ReturnType<typeof newJar>;
+/** An order of a signed-in account (a jar without one is signed in as `email` first, SPEC-19 AC-22). */
 const startOrder = async (jar: Jar, email = testEmail('oa')) => {
-  const res = await p.h.call('/api/checkout', { body: startBody(version, { email }), jar });
+  await signedInJar(p, email, jar);
+  const res = await p.h.call('/api/checkout', { body: startBody(version), jar });
   expect(res.status).toBe(200);
   subjects.push(await subjectOf(p.h, jar));
   return ((await res.json()) as { value: { order: { id: string } } }).value.order.id;
@@ -27,6 +42,7 @@ const setStatus = (id: string, status: string) => p.pool.query('UPDATE orders SE
 
 beforeAll(async () => {
   p = await paymentsHarness();
+  await resetCardTesting(p.h);
   version = await selectPass(p.h);
   const base = p.h.deps.realtime;
   p.h.deps.realtime = {
@@ -93,7 +109,8 @@ describe('order access', { timeout: 120_000 }, () => {
     subjects.push(account);
 
     const guest = newJar();
-    const id = await startOrder(guest);
+    const { orderId: id, subject } = await legacyGuestOrder(p, version, testEmail('oa-merge-g'), guest);
+    subjects.push(subject);
     expect((await get(`/api/orders/${id}`, first)).status).toBe(404);
     expect((await signIn(p.h, p.redis, guest, email)).status).toBe(200);
     expect(await subjectOf(p.h, guest)).toBe(account);
@@ -124,9 +141,10 @@ describe('order access', { timeout: 120_000 }, () => {
     expect((await p.h.call(`/api/orders/${paid}/cancel`, { body: {}, jar })).status).toBe(409);
   });
 
-  it('a guest order is not published (guests poll)', async () => {
+  it('a legacy guest order is not published (guests poll)', async () => {
     const jar = newJar();
-    const id = await startOrder(jar);
+    const { orderId: id, subject } = await legacyGuestOrder(p, version, testEmail('oa-guest'), jar);
+    subjects.push(subject);
     published.length = 0;
     expect((await p.h.call(`/api/orders/${id}/cancel`, { body: {}, jar })).status).toBe(200);
     expect(published).toEqual([]);

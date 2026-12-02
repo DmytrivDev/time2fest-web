@@ -15,7 +15,7 @@ const seamPatterns = [
     message: 'Імітація — лише за швом: бери дані через хук з @/lib/api/hooks/*.',
   },
   {
-    group: ['@/stores/notifications', '**/stores/notifications', '@/lib/notifications/*', '**/lib/notifications/*'],
+    group: ['@/stores/notifications', '**/stores/notifications', '@/lib/notifications/*', '**/lib/notifications/*', '!@/lib/notifications/itemText', '!**/lib/notifications/itemText'],
     message: 'Сповіщення перенесено на шов: @/lib/api/hooks/notifications (типи — @/lib/api/contracts/notifications).',
   },
   {

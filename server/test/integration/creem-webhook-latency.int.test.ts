@@ -1,6 +1,6 @@
 /**
  * SPEC-17 W18 — NFR-2 / AC-27: from the webhook to `paid` being visible — on the buyer's poll (`GET /api/orders/:id`,
- * 50 guest orders, webhooks 10 at a time) and on the account's personal `orders` channel — p95 ≤ 3 s; the channel
+ * 50 account orders, webhooks 10 at a time) and on the account's personal `orders` channel — p95 ≤ 3 s; the channel
  * event is the C3 envelope `{type:'order', id, data:{type:'order', order}}` with `status: 'paid'`.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -34,7 +34,7 @@ afterAll(async () => {
 });
 
 describe('webhook → paid latency', { timeout: 240_000 }, () => {
-  it('50 guest orders: p95 webhook → paid on poll ≤ 3 s (NFR-2)', async () => {
+  it('50 account orders: p95 webhook → paid on poll ≤ 3 s (NFR-2)', async () => {
     const orders: StartedOrder[] = [];
     for (let i = 0; i < 50; i += 1) orders.push(track(await startOrder(p, version, testEmail(`lat-${i}`))));
 

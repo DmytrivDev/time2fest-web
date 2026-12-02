@@ -38,8 +38,6 @@ function PaymentSync() {
   return null;
 }
 
-const noop = () => undefined;
-
 function Body() {
   const t = useTranslations('pass.page');
   const view = usePassView();
@@ -49,7 +47,7 @@ function Body() {
   return (
     <div className={ps.main} data-view={view}>
       {/* Повернення з Creem (`?order=`) — смуга в контейнері сторінки: краї як у героя й картки оформлення. */}
-      <ReturnNotice frame={ps.notice} />
+      <ReturnNotice frame={ps.notice} profileStep="page" />
       <PaymentSync />
       <Hero
         active={done}
@@ -65,7 +63,7 @@ function Body() {
         className={cn('t2f-chat-log t2f-slot-body', ps.card, pl.buyCard)}
         data-block="pass-buy"
       >
-        <PassBuy variant="page" onSignIn={noop} onCodeSent={noop} />
+        <PassBuy variant="page" />
       </section>
       <PassPerksShowcase />
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}

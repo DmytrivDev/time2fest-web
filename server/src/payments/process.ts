@@ -28,6 +28,7 @@ import { matchPayment } from '../domain/payments/match';
 import type { GrantResult, PassHolder, PassSource, RevokeResult } from '../rights/passes';
 import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { ConsentMail } from './consentMail';
+import { publishOrderChanged, type OrderEventsPort } from './events';
 import { inboxStore, type EventProjection, type InboxRow, type InboxStore } from './inbox';
 import type { Refunds } from './refunds';
 import { wipeEventSubjectData } from './subjectData';
@@ -46,6 +47,8 @@ export interface ProcessorDeps {
   };
   refunds: Pick<Refunds, 'requestAutoRefund'>;
   consentMail: ConsentMail;
+  /** `payments.order-changed` after commit (SPEC-19 W11); absent = not published. */
+  events?: OrderEventsPort;
   alarm: { raise(a: { level: 'page' | 'log'; source: string; code: string; details?: Record<string, unknown> }): void };
   log: { info(fields: Record<string, unknown>): void; warn(fields: Record<string, unknown>): void };
   inbox?: InboxStore;
@@ -126,16 +129,21 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     if (row.status === 'paid' && row.internal === null) {
       const granted = await grant(row, alive === true);
       if (out.changed) metric('payments.checkouts', 'paid');
+      // SPEC-19 W11: once per order — on the committed transition, or on the grant that heals a crash after it.
+      if (granted.ok && (out.changed || granted.created)) await publishOrderChanged(deps.events, deps.log, row, 'paid');
       // W54: after the grant commit; never blocks it (a failure is retried by the `consent-mail-retry` job).
-      if (granted) await deps.consentMail.send(row.id);
+      if (granted.ok) await deps.consentMail.send(row.id);
     } else if (out.changed && row.internal === 'refundNeeded') {
       metric('payments.checkouts', `refund-needed:${row.refundReason ?? 'unknown'}`);
     }
     return row;
   }
 
-  /** The grant of a paid order (idempotent by `grantRef`); a `pass-owned` answer flags the order for a refund. `true` = granted. */
-  async function grant(row: OrderRow, accountAlive: boolean): Promise<boolean> {
+  /**
+   * The grant of a paid order (idempotent by `grantRef`); a `pass-owned` answer flags the order for a refund.
+   * `ok` = the pass is active; `created` = this call inserted it.
+   */
+  async function grant(row: OrderRow, accountAlive: boolean): Promise<{ ok: boolean; created: boolean }> {
     let holder: PassHolder;
     if (row.accountId !== null && accountAlive) holder = { account: row.accountId };
     else if (row.deviceId !== null && row.email !== null) holder = { device: row.deviceId, paymentEmail: row.email };
@@ -146,10 +154,10 @@ export function createProcessor(deps: ProcessorDeps): Processor {
         metric('payments.checkouts', 'refund-needed:pass-owned');
         await deps.refunds.requestAutoRefund(row.id);
       }
-      return false;
+      return { ok: false, created: false };
     }
     // A pass revoked earlier (a refund before a late retry) stays revoked: `grantPass` returns it unchanged.
-    return res.pass.revokedAt === null;
+    return { ok: res.pass.revokedAt === null, created: res.created };
   }
 
   /** `refund.created` / `dispute.created` (W20): `refunded` under the row lock, then revoke / alarm after commit. */
@@ -164,6 +172,7 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     // Healing a crash after the commit: the pass of a refunded order is revoked again (idempotent).
     if (!out.changed && out.row.status === 'refunded') await deps.passes.revokePass(grantRefOf(out.row.id));
     if (out.changed) metric('payments.refunds', type === 'dispute.created' ? 'disputed' : 'refunded');
+    if (out.changed && out.row.status === 'refunded') await publishOrderChanged(deps.events, deps.log, out.row, 'refunded');
     return out.row;
   }
 

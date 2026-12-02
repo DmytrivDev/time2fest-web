@@ -50,7 +50,7 @@ describe('«Скинути стан гостя» — увесь стан на п
     useAuthStore.getState().signInVerified('olena@example.com', T0);
     useAuthStore.getState().grantPass('olena@example.com', T0);
     useGuestStore.getState().setSchedule(['evt_lisbon_2027']);
-    usePassStore.setState({ phase: 'pending', email: 'olena@example.com', pendingSince: T0 });
+    usePassStore.setState({ phase: 'pending', pendingSince: T0 });
     localStorage.setItem('t2f:pass-flow:v1', JSON.stringify({ state: { phase: 'pending', email: 'x@y.zz' }, version: 1 }));
     localStorage.setItem('t2f:toast:v1', '{}');
     useAuthStore.getState().grantDevicePass('gift@example.com', T0);

@@ -136,6 +136,14 @@
   background: rgb(91 211 122 / 0.14);
   color: #5bd37a;
 }
+.pay,
+.account {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-text);
+}
+.switchLocked {
+  cursor: default;
+}
 .itemText {
   display: flex;
   flex: 1;

@@ -72,10 +72,10 @@ const ctxOf = (cls: ActionContext['cls']): ActionContext => ({ cls, log: silent 
 
 describe('moment-action registry (AC-73)', () => {
   it('has the chat "met" row everywhere (SPEC-15) and the run recorder in test and rehearsal only', () => {
-    expect(momentsRegistry.map((r) => r.key)).toEqual(['chat-met', RUN_RECORDER]);
-    expect(momentActionsFor('production').map((r) => r.key)).toEqual(['chat-met']);
-    expect(momentActionsFor('test').map((r) => r.key)).toEqual(['chat-met', RUN_RECORDER]);
-    expect(momentActionsFor('rehearsal').map((r) => r.key)).toEqual(['chat-met', RUN_RECORDER]);
+    expect(momentsRegistry.map((r) => r.key)).toEqual(['chat-met', 'notif-live', RUN_RECORDER]);
+    expect(momentActionsFor('production').map((r) => r.key)).toEqual(['chat-met', 'notif-live']);
+    expect(momentActionsFor('test').map((r) => r.key)).toEqual(['chat-met', 'notif-live', RUN_RECORDER]);
+    expect(momentActionsFor('rehearsal').map((r) => r.key)).toEqual(['chat-met', 'notif-live', RUN_RECORDER]);
   });
 
   it('the recorder takes every one of the 11 kinds, late "always"', () => {

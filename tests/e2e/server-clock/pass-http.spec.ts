@@ -5,6 +5,7 @@
  * Optional: `P18_W`/`P18_H` (viewport), `P18_SHOTS` (folder for screenshots).
  */
 import { runAxe } from '../fixtures/axe';
+import { signInCard, signInInCard, payFromCard, trackOrderId, uniqEmail, waitForNotif } from '../fixtures/cardSignIn';
 import { API_KEY, FAKE, consentAndPay, door, fakeControl, payOnFake, setupPayments, shot } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test } from '../fixtures/youtube-stub';
@@ -21,7 +22,9 @@ test.afterEach(async ({ request }) => {
   await resetServer(request);
 });
 
-test('guest buys the pass: consent by keyboard, fake Creem page, webhook grants, reload keeps it active', async ({ page }) => {
+test('signed-out buyer signs in by code in the card, pays on the fake Creem page, returns with two strips; the bell shows both', async ({ page, request, baseURL }) => {
+  const email = uniqEmail('http');
+  const orderId = trackOrderId(page);
   await page.goto('/pass/');
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();
   // AC-53: perks split into «Доступно одразу» / «З 31.12»; FAQ says 30 days.
@@ -30,27 +33,68 @@ test('guest buys the pass: consent by keyboard, fake Creem page, webhook grants,
   await expect(page.getByText(/30 днів/).first()).toBeAttached();
   await shot(page, '01-pass-before-payment-full');
 
-  const email = page.getByRole('textbox', { name: 'Email' });
-  await email.fill('buyer@example.com');
-  const pay = page.locator('[data-action="pay"], button[aria-disabled="true"]', { hasText: /Оформити пас/ }).first();
-  // No consent yet: the button is aria-disabled, nothing happens on Enter.
-  await expect(pay).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.locator('[data-row="consent"]')).toBeVisible();
+  // AC-21: signed out = Google + e-mail in the card; no consents, no pay button.
+  const card = signInCard(page);
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.getByRole('button', { name: /Google/ })).toBeVisible();
+  await expect(page.locator('[data-row="consent"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Оформити пас/ })).toHaveCount(0);
+  // AC-22: the server refuses a start without a verified account.
+  const refused = await page.request.post(`${SERVER}/api/checkout`, { data: { product: { kind: 'pass' }, returnPath: '/pass/', clientId: 'c-guest', priceVersion: 1, consent: { age18: true, immediateSupply: true, textVersion: '2026-12-03' } }, headers: { origin: new URL(baseURL as string).origin } });
+  expect(refused.status()).toBe(401);
+
+  // AC-21a: code in the card, then consents + pay without a reload.
+  await signInInCard(page, request, email);
+  await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /Оформити пас/ })).toBeVisible();
   await page.locator('[data-row="consent"]').scrollIntoViewIfNeeded();
   await shot(page, '02-consent-form', false);
   const axeForm = await runAxe(page);
   expect(axeForm, JSON.stringify(axeForm.map((v) => v.id))).toEqual([]);
 
-  await email.focus();
-  await consentAndPay(page);
+  await payFromCard(page);
   await payOnFake(page);
 
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
+  // AC-27/AC-29: second strip, its action opens the nick + flag step.
+  const setup = page.locator('[data-return-notice="account-setup"]');
+  await expect(setup).toBeVisible({ timeout: 30_000 });
   await shot(page, '03-paid-state');
-  await page.reload();
+  // AC-8/AC-39: the bell carries the paid item and the account item.
+  await waitForNotif(page, SERVER, 'account');
+  await page.locator('[data-header-mine] button').first().click();
+  // On /pass/ the panel opens inside the checkout card region (no role=dialog there): match its items as links.
+  await expect(page.getByRole('link', { name: /Оплату зараховано, пас активний/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('link', { name: /Налаштуй акаунт щойно/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await setup.getByRole('button', { name: 'Налаштувати' }).click();
+  await expect(page).toHaveURL(/\/signup\/$/, { timeout: 20_000 });
+  expect(orderId()).not.toBe('');
+
+  await page.goto('/pass/');
   await expect(page.getByText(/Твій пас уже діє|Пас активний/).first()).toBeVisible({ timeout: 20_000 });
   const session = await (await page.request.get(`${SERVER}/api/auth/get-session`)).json();
   expect((session as { value: { hasPass: boolean } }).value.hasPass).toBe(true);
+});
+
+test('Google in the card (fake OIDC) returns to /pass/ signed in with the consents (AC-21b)', async ({ page, request }) => {
+  const sub = `g-${Date.now().toString(36)}`;
+  const form = (await door(request, '/api/_test/auth/google-user', { sub, email: `${sub}@example.com`, emailVerified: true, name: 'Taras' })) as { username: string; claims: string };
+  await page.goto('/pass/');
+  await signInCard(page).getByRole('button', { name: /Google/ }).click();
+  await page.waitForURL(/127\.0\.0\.1:8091/, { timeout: 20_000 });
+  await page.locator('input[name="username"]').fill(form.username);
+  await page.locator('[name="claims"]').fill(form.claims);
+  await page.locator('form [type="submit"]').first().click();
+  // Locally the callback lands on the server port; the session cookie is shared by 127.0.0.1, so the return path is opened on the site origin.
+  await page.waitForURL((u) => u.port !== '8091' && /signin=google/.test(u.search), { timeout: 30_000 });
+  const back = new URL(page.url());
+  expect(back.pathname.replace(/\/$/, '')).toBe('/pass');
+  await page.goto(`/pass/${back.search}`);
+  const done = page.getByRole('button', { name: 'Готово' });
+  if (await done.isVisible({ timeout: 10_000 }).catch(() => false)) await done.click();
+  await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+  await expect(signInCard(page)).toHaveCount(0); // signed in: consents instead of the sign-in form (the pay button appears once both are ticked)
 });
 
 test('signed-in buyer: refund in the Creem dashboard -> state 9 «Оплату повернено, пас вимкнено» (cabinet and header)', async ({ page, request, baseURL }) => {

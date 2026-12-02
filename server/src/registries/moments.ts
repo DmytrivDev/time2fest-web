@@ -10,7 +10,8 @@
  * `group.consequenceId` and read time only from `group.now`. Presence windows (SPEC-14) are finalised by the 5 s
  * sampler ticker, not by a row here: a row at every `event-stamp` instant slowed the scheduler (p99 ~1 s vs ~0.25 s,
  * scheduler-a evidence, 2026-11-27). Rows: the run recorder (SPEC-07 W29, AC-73: `test` and `rehearsal` only); the chat
- * "met" messages (SPEC-15 [П-8], `chat-met`: light — cached catalog genders, at most one insert per room).
+ * "met" messages (SPEC-15 [П-8], `chat-met`: light — cached catalog genders, at most one insert per room); the `live`
+ * reminders at T−15 (SPEC-19 [П-9], `notif-live`: keyed bulk inserts in pages of 1 000, cached catalog countries).
  */
 import { processDeps } from '../adapters/processDeps';
 import { createPayloadJournal } from '../adapters/payloadJournal';
@@ -20,7 +21,9 @@ import { createChatSystem } from '../chat/system';
 import { realClock } from '../clock';
 import { genderValue, type MetGender } from '../domain/chat/met';
 import { appliesIn, assertActionRules } from '../domain/scheduler/plan';
-import { catalogStoreOf, chatOf } from '../endpoints/deps';
+import { catalogStoreOf, chatOf, notificationsOf, seasonCtxOf } from '../endpoints/deps';
+import { rightsDbOf } from '../auth/pool';
+import { createLiveAction, type LiveCountry, type LiveDeps } from '../notifications/live';
 import type { EnvClass } from '../platform/env';
 import { assertRegistry } from '../platform/registry';
 import type { MomentActionRow } from '../scheduler/ports';
@@ -94,8 +97,43 @@ function processMetDeps(): Promise<MetDeps> {
   return metDeps;
 }
 
+/** Catalog countries (slug, flag) are re-read at most this often (server time) by the `live` run. */
+const LIVE_COUNTRIES_TTL_MS = 600_000;
+let liveDeps: Promise<LiveDeps> | undefined;
+
+/** The `live` run's dependencies over the process deps, resolved once on its first run. */
+function processLiveDeps(): Promise<LiveDeps> {
+  liveDeps ??= (async () => {
+    const deps = await processDeps();
+    let countries: { at: number; of: (iso: string) => LiveCountry | undefined } | undefined;
+    return {
+      db: () => rightsDbOf(deps),
+      createMany: (rows) => notificationsOf(deps).service.createMany(rows),
+      season: () => seasonCtxOf(deps),
+      async countryOf(now) {
+        if (countries !== undefined && now >= countries.at && now - countries.at < LIVE_COUNTRIES_TTL_MS) return countries.of;
+        const stored = await catalogStoreOf(deps).read();
+        const map = new Map<string, LiveCountry>();
+        for (const c of stored.countries) {
+          if (typeof c.iso !== 'string' || typeof c.slug !== 'string') continue;
+          const flag = typeof c.flagCode === 'string' && c.flagCode !== '' ? c.flagCode : c.iso.toUpperCase();
+          map.set(c.iso.toUpperCase(), { slug: c.slug, flagCode: flag });
+        }
+        countries = { at: now, of: (iso) => map.get(iso) };
+        return countries.of;
+      },
+      log: deps.log,
+    };
+  })();
+  liveDeps.catch(() => {
+    liveDeps = undefined;
+  });
+  return liveDeps;
+}
+
 export const momentsRegistry: readonly MomentActionRow[] = [
   createMetAction(processMetDeps),
+  createLiveAction(processLiveDeps),
   createRunRecorder(processRecorderDeps),
 ];
 

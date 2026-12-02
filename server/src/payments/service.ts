@@ -1,13 +1,14 @@
 /**
  * Payments use cases of P4 (SPEC-17 [П-10], [П-12]; AC-4 … AC-13, AC-26, AC-28, AC-30, EC-2, EC-8, EC-11), ring 3.
  *
- * `start` — order of checks: consent → idempotency by `(subject, clientId)` (a `pending` order is returned with its
+ * `start` — order of checks: a signed-in account with a verified email (SPEC-19 AC-22: anything else is
+ * `unauthorized`/`sign-in-required`, before any claim, insert or Creem call) → consent → idempotency by `(subject, clientId)` (a `pending` order is returned with its
  * session URL; an `open` one retries the session, AC-13) → sale limit (AC-11) → switches and the selected pass
- * product (AC-10) → `priceVersion` (AC-5) → card-testing guard (AC-38) → email → `pass-owned` (AC-9) → insert `open` → `POST /v1/checkouts`
- * (never a custom price) → `pending`. `pass-owned` is answered only from what the caller already holds (S17-02): the
- * device's or the account's pass, or a pass on the signed-in account's own email. A typed email that is not the
- * caller's own is never looked up, so the start is not an oracle for "this address bought a pass"; a paid duplicate
- * is refunded by the processor (AC-21). The rate rows run in the route before. "Now" is the server clock (NFR-6).
+ * product (AC-10) → `priceVersion` (AC-5) → card-testing guard (AC-38) → `pass-owned` (AC-9) → insert `open` → `POST /v1/checkouts`
+ * (never a custom price) → `pending`. The order email is the account's own (lower-cased); the body has no email
+ * (SPEC-19 AC-23). `pass-owned` is answered only from what the caller already holds (S17-02): the device's or the
+ * account's pass, or a pass on the account's own email; a paid duplicate is refunded by the processor (AC-21). The
+ * route asks `signInGate` before its rate rows, then the rows run. "Now" is the server clock (NFR-6).
  * `status` / `cancel` / `openList` — only the order's subject, its account, its device; anything else is the one
  * `notFound()` body (AC-26). Emails are never logged.
  */
@@ -18,7 +19,7 @@ import { applyEvent, wireStatus, type OrderEffect, type OrderEvent, type RefundR
 import { safeReturnPath } from '../domain/payments/returnPath';
 import type { SiteRecord } from '../domain/site/snapshot';
 import type { PassView } from '../domain/rights/passView';
-import type { RightsDb, RightsQuery } from '../rights/ports';
+import type { AccountFacts, RightsDb, RightsQuery } from '../rights/ports';
 import type { CardTesting } from './cardTesting';
 import type { CreemPort } from './ports';
 import { canSee, ordersStore, seenByDeviceOnly, type OrderRow, type OrderViewer, type OrdersStore } from './store';
@@ -41,6 +42,11 @@ export interface PaymentsServiceDeps {
    */
   cardTesting?: Pick<CardTesting, 'admit'>;
   publish(accountId: string | null, order: Order): Promise<void>;
+  /**
+   * SPEC-19 [П-7] (AC-27, AC-28): the rights read port; with it `status` adds `accountNotice: 'setup'` for the buyer
+   * account of a `paid` order whose profile has no nick. Absent → no notice.
+   */
+  accounts?: Pick<AccountFacts, 'hasNick'>;
   newId(): string;
   store?: OrdersStore;
   log: { warn(fields: Record<string, unknown>): void };
@@ -55,7 +61,6 @@ export interface StartInput {
   /** The client's daily fingerprint (the card-testing tightening counts it too). */
   ipDay?: string | undefined;
   body: {
-    email?: string | undefined;
     returnPath: string;
     clientId: string;
     priceVersion: number;
@@ -68,6 +73,7 @@ type Result<T> = ApiSuccess<T> | ApiFailure;
 
 const fail = (code: ApiFailure['error']['code'], reason?: string): ApiFailure => ({ ok: false, error: reason === undefined ? { code } : { code, reason } });
 const PAYMENTS_OFF = fail('unavailable', 'payments-off');
+const SIGN_IN_REQUIRED = fail('unauthorized', 'sign-in-required');
 
 /** The one `not_found` of the orders routes: same body for a foreign, unknown or malformed id (AC-26). */
 export const notFound = (): ApiFailure => ({ ok: false, error: { code: 'not_found' } });
@@ -103,6 +109,11 @@ export function successUrl(origin: string, returnPath: string, orderId: string):
 }
 
 export interface PaymentsService {
+  /**
+   * SPEC-19 AC-22: the buyer is a signed-in account with a verified email → its email (lower-cased); otherwise
+   * `unauthorized`/`sign-in-required`. Read-only; the route asks it before any rate-row claim, `start` asks it first.
+   */
+  signInGate(input: Pick<StartInput, 'subject' | 'subjectKind'>): Promise<Result<string>>;
   start(input: StartInput): Promise<Result<CheckoutSession>>;
   status(id: string, viewer: OrderViewer): Promise<Result<Order>>;
   cancel(id: string, viewer: OrderViewer): Promise<Result<Order>>;
@@ -196,20 +207,37 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     return row.status === 'pending' ? resume(row, open.creem) : createSession(row, origin, open.creem);
   }
 
-  async function accountEmail(db: RightsQuery, accountId: string): Promise<string | null> {
-    const res = await db.query<{ email: string | null }>(`SELECT email FROM users WHERE id::text = $1`, [accountId]);
-    return res.rows[0]?.email ?? null;
+  /** The account's verified email, lower-cased; `null` for a guest, a missing user or an unverified/empty email. */
+  async function verifiedEmail(db: RightsQuery, subjectKind: StartInput['subjectKind'], subject: string): Promise<string | null> {
+    if (subjectKind !== 'account') return null;
+    const res = await db.query<{ email: string | null; email_verified: boolean | null }>(
+      `SELECT email, email_verified FROM users WHERE id::text = $1`,
+      [subject],
+    );
+    const row = res.rows[0];
+    const email = row?.email_verified === true && typeof row.email === 'string' ? row.email.trim().toLowerCase() : '';
+    return email === '' ? null : email;
+  }
+
+  async function signInGate({ subject, subjectKind }: Pick<StartInput, 'subject' | 'subjectKind'>): Promise<Result<string>> {
+    const email = await verifiedEmail(await deps.db(), subjectKind, subject);
+    return email === null ? SIGN_IN_REQUIRED : { ok: true, value: email };
   }
 
   return {
     transition,
     flagRefund,
+    signInGate,
 
     async start({ subject, subjectKind, device, origin, ipDay, body }) {
+      const db = await deps.db();
+      // SPEC-19 AC-22: first, before any insert or Creem call; AC-23: the order email is the account's own.
+      const email = await verifiedEmail(db, subjectKind, subject);
+      if (email === null) return SIGN_IN_REQUIRED;
+      const accountId = subject;
       const now = deps.now();
       const consent = consentRecord(body.consent, now);
       if (consent === null) return fail('validation', 'invalid-input');
-      const db = await deps.db();
 
       const prior = await store.byClient(db, subject, body.clientId);
       if (prior !== null) return existing(prior, origin);
@@ -219,19 +247,14 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       const { selection, creem } = open;
       if (body.priceVersion !== selection.priceVersion) return fail('conflict', 'price-changed');
 
-      const accountId = subjectKind === 'account' ? subject : null;
       if (deps.cardTesting !== undefined) {
         const admitted = await deps.cardTesting.admit({ subject, accountId, device, ipDay }, now);
         if (!admitted.ok) return admitted;
       }
-      const formEmail = body.email?.trim().toLowerCase();
-      const ownEmail = accountId !== null ? (await accountEmail(db, accountId))?.toLowerCase() : undefined;
-      const email = formEmail !== undefined && formEmail !== '' ? formEmail : ownEmail;
-      if (email === undefined) return fail('validation', 'invalid-input');
 
-      // S17-02: only the caller's own holdings answer `pass-owned`; another person's email is never checked here.
+      // S17-02: only the caller's own holdings answer `pass-owned` (the device's, the account's, the account's own email).
       if ((await deps.passes.view({ accountId, device })).hasPass) return fail('conflict', 'pass-owned');
-      if (ownEmail !== undefined && ownEmail !== '' && (await deps.passes.passOwnedByEmail(ownEmail))) return fail('conflict', 'pass-owned');
+      if (await deps.passes.passOwnedByEmail(email)) return fail('conflict', 'pass-owned');
 
       const inserted = await store.insert(db, {
         id: deps.newId(),
@@ -261,7 +284,11 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     async status(id, viewer) {
       const row = await store.byId(await deps.db(), id);
       if (row === null || !canSee(row, viewer)) return notFound();
-      return { ok: true, value: wireFor(row, viewer) };
+      const wire = wireFor(row, viewer);
+      // Derived on each read, never stored: it disappears once a nick is saved. Only the buyer account itself sees it.
+      const setup =
+        wire.status === 'paid' && viewer.accountId !== null && row.accountId === viewer.accountId && deps.accounts !== undefined && !(await deps.accounts.hasNick(viewer.accountId));
+      return { ok: true, value: setup ? { ...wire, accountNotice: 'setup' } : wire };
     },
 
     async cancel(id, viewer) {

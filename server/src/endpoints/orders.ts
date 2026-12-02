@@ -3,6 +3,9 @@
  * `GET /api/me/orders?open=1`. An order is visible to the subject that created it, its account (at start or after the
  * guest merge) and the device it was started on; anything else is the one byte-identical `not_found` (no email, no
  * sign of existence).
+ * SPEC-19 [П-7] (AC-27, AC-28, AC-31): the status read adds `accountNotice: 'setup'` for the buyer ACCOUNT itself when the
+ * order is `paid` and that account's profile has no nick — derived by `payments.status` over the rights read port on
+ * each read, never stored. Open orders are never `paid`, so the list needs no notice.
  */
 import { openOrdersQuery } from '@time2fest/contracts/schemas';
 import type { OrderViewer } from '../payments/store';
@@ -27,7 +30,8 @@ export const orderStatusRoute: RouteRow = {
     const viewer = viewerOf(ctx);
     if (viewer === undefined) return failure('unauthorized');
     const id = ctx.params?.id;
-    return id === undefined ? notFound() : paymentsOf(ctx.deps).status(id, viewer);
+    if (id === undefined) return notFound();
+    return paymentsOf(ctx.deps).status(id, viewer);
   },
 };
 

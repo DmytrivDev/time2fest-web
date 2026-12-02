@@ -9,7 +9,7 @@ import { notifActions, useNotifications, useNotifSettings, useUnreadNotifCount }
 import { fail, ok } from '@/lib/api/result';
 import { getService, setServicesForTest, type ServiceName } from '@/lib/api/services';
 
-const n = (id: string, read = false): Notif => ({ id, kind: 'stamp', params: { country: 'Японія', city: 'Токіо' }, href: '/passport/', read, createdAt: 1 });
+const n = (id: string, read = false): Notif => ({ id, kind: 'stamp', params: { eventId: 'e1', flagCode: 'JP' }, href: '/passport/', read, createdAt: 1 });
 
 /** Фейковий «сервер»: свій список, ручна розсилка подій. */
 function fakeService(initial: Notif[]) {

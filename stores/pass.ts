@@ -3,15 +3,14 @@
  * Одне оформлення на вкладку: сторінка `/pass/` і вікно під трансляцією показують той самий стан, тож людина, що
  * закрила вікно на «Чекаємо підтвердження», побачить пас, щойно оплату підтвердять (`PassPaymentWatcher`).
  *
- * Гість: Google або email (пас працює на цьому пристрої одразу після оплати; в акаунт — після входу з цією поштою,
- * рішення власника 2026-11-13); той, хто увійшов, — email не вводить.
- * Email, на який пас уже оформлено, оплату не починає: «На цю адресу пас уже оформлено» + код для входу.
+ * Купівля — лише після входу в самій картці (рішення власника 2026-12-02, SPEC-19): Google або пошта з кодом (`useAuthFlow`);
+ * гостьової оплати з email немає, сервер без акаунта з підтвердженою поштою відповідає `unauthorized/sign-in-required` —
+ * тоді картка вертається до кроків входу без помилки оплати.
  * Старт оплати, що не вдався (мережа, оплату вимкнено), — `startFailed`; замовлення, що закрилось неоплаченим, — `expired`.
  * Результат оплати — перемикач тестової збірки (`stores/testControls.payResult`): `pending` → «Чекаємо підтвердження»
  * (підтверджується через `PASS_CONFIRM_MS` часу сайту), `declined` → «Оплата не пройшла», решта → «Пас активний».
- * Email — у пам’яті вкладки; поки оплата йде («opening», «pending»), стан разом з email зберігається в `localStorage`
- * (`t2f:pass-flow:v1`), щоб після перезавантаження оплата довелась до кінця, а не почалась удруге (перевірка сайту
- * 2026-11-09, A-1). Після підтвердження, відмови чи скасування email зі сховища зникає. Відновлює
+ * Поки оплата йде («opening», «pending»), стан зберігається в `localStorage` (`t2f:pass-flow:v1`), щоб після
+ * перезавантаження оплата довелась до кінця, а не почалась удруге (перевірка сайту 2026-11-09, A-1). Відновлює
  * `PassPaymentWatcher` після монтування (`resumePassFlow`), щоб розмітка гідратації була однакова.
  */
 import { create } from 'zustand';
@@ -21,8 +20,7 @@ import { LEGAL_TEXT_VERSIONS, type CheckoutConsent } from '@/lib/api/contracts/c
 import { siteState } from '@/lib/api/hooks/site';
 import { passPriceVersion } from '@/lib/offers/prices';
 import { passReturnPath } from '@/lib/pass/buyLinks';
-import { authActions, currentSession, hasPassNow } from '@/lib/api/hooks/auth';
-import { isEmail } from '@/lib/auth/email';
+import { authActions, authSession } from '@/lib/api/hooks/auth';
 import type { Ms } from '@/lib/data/types';
 import { defaultTimeLocale } from '@/lib/i18n/time';
 import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
@@ -50,7 +48,6 @@ export function isPayPageUrl(raw: string): boolean {
 }
 
 export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success';
-export type PassEmailIssue = 'empty' | 'invalid' | null;
 
 /** «Чекаємо підтвердження» → підтверджено (час сайту). */
 export const PASS_CONFIRM_MS = PENDING_CONFIRM_MS;
@@ -60,17 +57,12 @@ export const PASS_FLOW_STORAGE_KEY = 't2f:pass-flow:v1';
 /** Що зберігаємо: лише незавершену оплату (і `clientId` її замовлення). */
 interface PassPersisted {
   phase: PassPhase;
-  email: string;
   pendingSince?: Ms;
   clientId?: string;
 }
 
 export interface PassFlowState {
   phase: PassPhase;
-  email: string;
-  emailIssue: PassEmailIssue;
-  /** На введену адресу пас уже оформлено. */
-  paidEmail: boolean;
   googleFailed: boolean;
   /** Запит старту оплати в дорозі (кнопка «Оформити пас» — «Відкриваємо оплату…» ще до відповіді сервісу). */
   starting: boolean;
@@ -85,16 +77,13 @@ export interface PassFlowState {
   pendingSince?: Ms;
   /** Замовлення цього вікна в спільному процесі оплати (`checkout`, шов E4). */
   clientId?: string;
-  setEmail(v: string): void;
   setConsent(patch: Partial<PassFlowState['consent']>): void;
   setPriceVersion(v: number | undefined): void;
-  /** «Оформити пас» гостя з email; `false` — оплату не почато (помилка чи адреса з пасом). */
-  submitEmail(): boolean;
-  /** «Оформити з Google» (гість): імітований вхід Google, далі — оплата. */
+  /** «Продовжити з Google» у картці: лише вхід, з поверненням на сторінку пасу; оплату сам не починає (AC-21b). */
   startGoogle(): void;
-  /** «Оформити пас» того, хто увійшов, і «Спробувати ще». `afterStart` — фаза «переходимо» лише після згоди сервісу. */
+  /** «Оформити пас» того, хто увійшов, і «Спробувати ще». */
   /** `consent` і `priceVersion` дає форма (або `opts`); без обох галочок чи версії ціни оплата не починається. */
-  pay(opts?: { afterStart?: boolean; consent?: CheckoutConsent; priceVersion?: number }): void;
+  pay(opts?: { consent?: CheckoutConsent; priceVersion?: number }): void;
   /** Тестова кнопка «підтвердити» (у `http` — вебхук; у `sim` — `CheckoutSettler` за часом сайту). */
   confirm(): void;
   /** Нове оформлення (вихід з акаунта, «Не ти?», закриття успіху). */
@@ -113,9 +102,6 @@ export function setPassClock(now: () => Ms): void {
 
 const INITIAL = {
   phase: 'form' as PassPhase,
-  email: '',
-  emailIssue: null,
-  paidEmail: false,
   googleFailed: false,
   starting: false,
   startError: null,
@@ -163,37 +149,15 @@ export const usePassStore = create<PassFlowState>()(
 
   return {
     ...INITIAL,
-    setEmail: (v) => {
-      const issue = get().emailIssue;
-      set({
-        email: v,
-        paidEmail: false,
-        emailIssue: issue ? (!v.trim() ? 'empty' : isEmail(v) ? null : 'invalid') : null,
-      });
-    },
     setConsent: (patch) => set((st) => ({ consent: { ...st.consent, ...patch } })),
     setPriceVersion: (v) => set({ priceVersion: v }),
-    submitEmail: () => {
-      const value = get().email.trim();
-      const issue: PassEmailIssue = !value ? 'empty' : isEmail(value) ? null : 'invalid';
-      if (issue) {
-        set({ emailIssue: issue, paidEmail: false });
-        return false;
-      }
-      // «На цю адресу пас уже оформлено» вирішує сервіс оплати (`conflict` `pass-owned`, шов — залишки E5): фаза
-      // «Переходимо на оплату» вмикається лише після згоди сервісу (у `sim` — у тому ж такті), тож відмова не блимає.
-      set({ emailIssue: null, paidEmail: false });
-      if (!startInputs(get())) return false;
-      get().pay({ afterStart: true });
-      return true;
-    },
     startGoogle: () => {
-      set({ phase: 'google', googleFailed: false, paidEmail: false });
-      // Вхід Google — через сервіс входу (шов, залишки E5); «скасовано» з тестової панелі читає адаптер.
+      set({ phase: 'google', googleFailed: false });
+      // Вхід Google — через сервіс входу (шов, залишки E5); «скасовано» з тестової панелі читає адаптер. Повернення — на цю ж сторінку пасу.
       googleRun?.abort();
       const run = new AbortController();
       googleRun = run;
-      void authActions.google({ returnPath: '/pass/', signal: run.signal }).then((res) => {
+      void authActions.google({ returnPath: passReturnPath(), signal: run.signal }).then((res) => {
         if (run.signal.aborted || get().phase !== 'google') return;
         googleRun = null;
         if (!res.ok) {
@@ -204,12 +168,8 @@ export const usePassStore = create<PassFlowState>()(
           window.location.assign(res.value.url);
           return;
         }
-        // Акаунт Google уже з пасом — оплата не потрібна (сторінка покаже «Пас уже є»).
-        if (hasPassNow() || !startInputs(get())) {
-          set({ phase: 'form' });
-          return;
-        }
-        get().pay();
+        // Увійшли: сесія вже в сервісі входу — картка сама покаже форму того, хто увійшов (або «Пас уже є»).
+        set({ phase: 'form' });
       });
     },
     pay: (opts) => {
@@ -217,15 +177,11 @@ export const usePassStore = create<PassFlowState>()(
       const inputs = startInputs(get(), opts);
       if (!inputs) return;
       const clientId = newClientId();
-      // Гість з поштою: «Переходимо на оплату» — лише коли сервіс прийняв замовлення (див. `submitEmail`); до відповіді
-      // кнопка вже «зайнята» (`starting`).
-      set(opts?.afterStart ? { clientId, starting: true, startError: null, priceChanged: false } : { phase: 'opening', clientId, starting: true, startError: null, priceChanged: false });
+      set({ phase: 'opening', clientId, starting: true, startError: null, priceChanged: false });
       listen();
-      const signedIn = (currentSession()?.user ?? null) !== null;
       void getService('checkout')
         .start({
           product: { kind: 'pass' },
-          ...(signedIn ? {} : { email: get().email }),
           returnPath: passReturnPath(),
           clientId,
           priceVersion: inputs.priceVersion,
@@ -242,8 +198,11 @@ export const usePassStore = create<PassFlowState>()(
             if (isPayPageUrl(res.value.checkoutUrl)) window.location.assign(res.value.checkoutUrl);
             return;
           }
-          // На цю адресу пас уже оформлено — як перевірка форми; інакше — «Не вдалося відкрити оплату» (гроші не списано).
-          if (res.error.reason === 'pass-owned') set({ phase: 'form', paidEmail: true, clientId: undefined });
+          // Сесія скінчилась між входом і оплатою (AC-24): назад до кроків входу в картці, без помилки оплати.
+          if (res.error.reason === 'sign-in-required') {
+            set({ phase: 'form', clientId: undefined });
+            void authSession.refresh();
+          }
           // Ціна змінилась (AC-51): замовлення немає — перечитуємо знімок, форма показує нову ціну; нового старту сам не робимо.
           else if (res.error.reason === 'price-changed') {
             set({ phase: 'form', clientId: undefined, priceChanged: true });
@@ -280,7 +239,7 @@ export const usePassStore = create<PassFlowState>()(
     storage: safeJsonStorage<PassPersisted>('local'),
     skipHydration: true,
     partialize: (s): PassPersisted =>
-      s.phase === 'opening' || s.phase === 'pending' ? { phase: s.phase, email: s.email, pendingSince: s.pendingSince, clientId: s.clientId } : { phase: 'form', email: '' },
+      s.phase === 'opening' || s.phase === 'pending' ? { phase: s.phase, pendingSince: s.pendingSince, clientId: s.clientId } : { phase: 'form' },
     merge: (persisted, current) => {
       const p = (persisted ?? {}) as Partial<PassPersisted>;
       if (p.phase !== 'opening' && p.phase !== 'pending') return current;
@@ -289,7 +248,6 @@ export const usePassStore = create<PassFlowState>()(
       return {
         ...current,
         phase: p.phase,
-        email: typeof p.email === 'string' ? p.email : '',
         pendingSince: typeof p.pendingSince === 'number' ? p.pendingSince : undefined,
         clientId: typeof p.clientId === 'string' ? p.clientId : undefined,
       };

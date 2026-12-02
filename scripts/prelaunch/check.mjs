@@ -113,6 +113,8 @@ const SIGNATURES = [
   // Вхід (`/api/auth/*`, Better Auth) і профіль із графіком (`/api/me/*`) — з 2026-12-01 дозволені (вхід, кабінет,
   // «Мій графік»); заборонене лишається сховище входу імітації.
   ['вхід імітації', /t2f:auth:v\d/],
+  // Сповіщення (SPEC-19): `/api/me/notifications*` і `/api/me/notification-settings` — адаптер `http`, дозволені (підписів немає);
+  // без realtime (`centrifug` нижче), оновлення при відкритті, фокусі й раз на 60 с. Сторінка `notifications` заборонена, як і була.
   // Оплата гостем (`/api/checkout`, `/api/orders`, `checkoutUrl`) дозволена; PayPro заборонений.
   ['оплата (PayPro)', /paypro/i],
   ['ефір і чат', /centrifug|youtube\.com\/iframe_api|\/api\/realtime\//i],

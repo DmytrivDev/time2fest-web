@@ -322,6 +322,41 @@ async function presencePost(port, p, body, cookie, method = 'POST') {
 }
 
 /**
+ * Merges the `name=value` pairs of `fresh` over `base` (a later value of a name wins), as a cookie header.
+ * @param {string} base @param {string} fresh
+ */
+export function mergeCookies(base, fresh) {
+  /** @type {Map<string, string>} */
+  const m = new Map();
+  for (const part of [base, fresh].join('; ').split(';')) {
+    const t = part.trim();
+    const i = t.indexOf('=');
+    if (i > 0) m.set(t.slice(0, i), t.slice(i + 1));
+  }
+  return [...m].map(([k, v]) => `${k}=${v}`).join('; ');
+}
+
+/**
+ * A signed-in account: write probe (guest + device cookies), then sign-in by email code (`send-verification-otp`, the
+ * `auth-last-code` door, `sign-in/email-otp`; the guest is merged into the account). Returns the cookie header.
+ * @param {number} port @param {string} email
+ */
+async function signedInCookie(port, email) {
+  const probe = await presencePost(port, '/api/_test/auth/write-probe', {});
+  if (probe.status !== 200 || probe.cookie === '') throw new Error(`write-probe door answered ${probe.status}`);
+  let cookie = probe.cookie;
+  const sent = await presencePost(port, '/api/auth/email-otp/send-verification-otp', { email, intent: 'signin' }, cookie);
+  if (sent.status !== 200) throw new Error(`send code answered ${sent.status} ${sent.json.error?.code ?? ''}`);
+  cookie = mergeCookies(cookie, sent.cookie);
+  const code = await presencePost(port, '/api/_test/auth/last-code', { to: email });
+  const otp = code.json.value?.code;
+  if (code.status !== 200 || typeof otp !== 'string') throw new Error(`auth-last-code door answered ${code.status}`);
+  const signed = await presencePost(port, '/api/auth/sign-in/email-otp', { email, otp }, cookie);
+  if (signed.status !== 200) throw new Error(`sign-in answered ${signed.status} ${signed.json.error?.code ?? ''}`);
+  return mergeCookies(cookie, signed.cookie);
+}
+
+/**
  * Guests are created on a first write and limited to 60 per 10 min per client; a served test-class server has no
  * edge secret, so every local request is one client. Between batches the runner drops the guest-creation counters of
  * this worktree's Redis database (local stack only, test class).
@@ -329,6 +364,9 @@ async function presencePost(port, p, body, cookie, method = 'POST') {
  */
 function clearGuestLimits(wt) {
   clearRateKeys(wt, '*rl:auth-guest-create*');
+  // signing in by code (payments accounts): the code counters and the resend gap of the throwaway addresses
+  clearRateKeys(wt, '*rl:auth-code*');
+  clearRateKeys(wt, '*auth:gap:*');
 }
 
 /**
@@ -733,8 +771,8 @@ export function signedEvents(orderIds, secret, tag, template) {
 /**
  * The `payments` run (SPEC-17 NFR-1, NFR-3) against this worktree's served test-class server: the fake Creem started
  * here (loopback) and registered through the `payments-config` door; the site record prepared through the `site`
- * door (pass product selected, `payments` and `pass` on); guests through the write probe. Webhook: one real order per
- * event (`POST /api/checkout`), then signed events at the rate. Start: distinct guests, the fake answers after 500 ms.
+ * door (pass product selected, `payments` and `pass` on); accounts signed in by email code (write probe, code door). Webhook: one real order per
+ * event (`POST /api/checkout`), then signed events at the rate. Start: distinct signed-in accounts, the fake answers after 500 ms.
  * @param {Args} a @param {{ ports: { server: number }, redisDb: number }} wt
  */
 async function runPayments(a, wt) {
@@ -761,9 +799,9 @@ async function runPayments(a, wt) {
     }
     const priceVersion = 1; // after the `reset` door the first selection has version 1
 
-    /** Guests (write probe); `startThem` also starts a pass checkout for each (an order per guest). */
+    /** Signed-in accounts (write probe + sign-in by email code); `startThem` also starts a pass checkout for each (an order per account). */
     const runNonce = crypto.randomBytes(4).toString('hex');
-    const guests = async (/** @type {number} */ count, /** @type {boolean} */ startThem) => {
+    const accounts = async (/** @type {number} */ count, /** @type {boolean} */ startThem) => {
       /** @type {string[]} */
       const cookies = [];
       /** @type {string[]} */
@@ -779,12 +817,11 @@ async function runPayments(a, wt) {
         }
         await Promise.all(
           Array.from({ length: Math.min(batch, count - i) }, async (_, j) => {
-            const r = await presencePost(port, '/api/_test/auth/write-probe', {});
-            if (r.status !== 200 || r.cookie === '') throw new Error(`write-probe door answered ${r.status}`);
-            cookies.push(r.cookie);
+            const cookie = await signedInCookie(port, `k6-prep-${runNonce}-${i + j}@example.com`);
+            cookies.push(cookie);
             if (!startThem) return;
-            const body = { product: { kind: 'pass' }, returnPath: '/uk/pass', clientId: `k6-prep-${i + j}`, email: `k6-prep-${runNonce}-${i + j}@example.com`, priceVersion, consent: { age18: true, immediateSupply: true, textVersion: PASS_TEXT_VERSION }, locale: 'uk' };
-            const s = await presencePost(port, '/api/checkout', body, r.cookie);
+            const body = { product: { kind: 'pass' }, returnPath: '/uk/pass', clientId: `k6-prep-${i + j}`, priceVersion, consent: { age18: true, immediateSupply: true, textVersion: PASS_TEXT_VERSION }, locale: 'uk' };
+            const s = await presencePost(port, '/api/checkout', body, cookie);
             const id = s.json.value?.order?.id;
             if (s.status !== 200 || typeof id !== 'string') throw new Error(`checkout start answered ${s.status} ${s.json.error?.code ?? ''}`);
             orders.push(id);
@@ -802,7 +839,7 @@ async function runPayments(a, wt) {
       let sweep;
       if (part === 'webhook') {
         await control({ slowMs: 0 });
-        const { orders } = await guests(count, true);
+        const { orders } = await accounts(count, true);
         const template = JSON.parse(fs.readFileSync(path.join(serverDir, '..', 'fakes', 'creem', 'fixtures', 'checkout-completed.synthetic.json'), 'utf8'));
         const events = signedEvents(orders, FAKE_WEBHOOK_SECRET, `k6${crypto.randomBytes(3).toString('hex')}`, template);
         fs.writeFileSync(path.join(tmp, 'events.json'), JSON.stringify(events), { mode: 0o600 });
@@ -810,13 +847,13 @@ async function runPayments(a, wt) {
         clearRateKeys(wt, '*rl:creem-webhook*');
         sweep = setInterval(() => clearRateKeys(wt, '*rl:creem-webhook*'), 3_000);
       } else {
-        const { cookies } = await guests(count + 3, false); // constant-arrival-rate may start 1-2 iterations over rate x duration
+        const { cookies } = await accounts(count + 3, false); // constant-arrival-rate may start 1-2 iterations over rate x duration
         fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(cookies), { mode: 0o600 });
         await control({ slowMs: 500 });
         // `checkout-start-ip` is 10 a minute per client (S17-01); a local run is one client, so its counters are dropped
         // every second (the start rate is 5/s).
         clearRateKeys(wt, '*rl:checkout-start*');
-        // 50 new guests from one client also trip the card-testing guard (20 new subjects / 10 min): its marks and the
+        // 50 new accounts from one client also trip the card-testing guard (20 new subjects / 10 min): its marks and the
         // tight row are dropped with them.
         sweep = setInterval(() => void clearRateKeysAsync(wt, ['*rl:checkout-start*', '*payments:card-testing*']), 1_000);
       }
