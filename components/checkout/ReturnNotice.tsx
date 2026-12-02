@@ -46,7 +46,19 @@ function takeParams(names: readonly string[]): Record<string, string> | null {
 /** Рамка смуги: типово — на всю ширину сторінки під шапкою; `frame` — клас рамки сторінки, що ставить смугу у свій контейнер. */
 const FrameContext = createContext<string | undefined>(undefined);
 
-function Strip({ kind, children, action, onClose, data }: { kind: StatusKind; children: React.ReactNode; action?: React.ReactNode; onClose?: () => void; data: string }) {
+function Strip({
+  kind,
+  children,
+  action,
+  onClose,
+  data,
+}: {
+  kind: StatusKind;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+  onClose?: () => void;
+  data: string;
+}) {
   const t = useTranslations('common');
   const frame = useContext(FrameContext);
   return (
@@ -54,7 +66,11 @@ function Strip({ kind, children, action, onClose, data }: { kind: StatusKind; ch
       <StatusMessage
         kind={kind}
         className={frame ? undefined : 'mx-auto max-w-content-max'}
-        action={onClose ? <IconButton aria-label={t('close')} icon="close" onClick={onClose} /> : undefined}
+        action={
+          onClose ? (
+            <IconButton aria-label={t('close')} icon="close" onClick={onClose} />
+          ) : undefined
+        }
       >
         {/* Дія («Перевірити ще», «Увійти») — у рядку тексту: на телефоні смуга не стискає текст у вузьку колонку. */}
         {children}
@@ -76,31 +92,104 @@ const KIND: Record<OrderReturnState['kind'], StatusKind> = {
   missing: 'error',
 };
 
-function OrderNotice({ orderId, onClose }: { orderId: string; onClose: () => void }) {
+const SETUP_DISMISS_KEY = 't2f:acct-setup-dismissed:';
+
+function setupDismissed(orderId: string): boolean {
+  try {
+    return window.localStorage.getItem(SETUP_DISMISS_KEY + orderId) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** Друга смуга після оплати (SPEC-19, AC-29): акаунт без ніка → «Налаштуй акаунт»; дія відкриває крок профілю. Нік є — сервер не шле `accountNotice`. */
+function AccountSetupNotice({
+  orderId,
+  profileStep,
+}: {
+  orderId: string;
+  profileStep: ProfileStepPlace;
+}) {
+  const t = useTranslations('pay.return');
+  const openAuth = useOpenAuthWindow();
+  const router = useRouter();
+  const sitePath = useSitePath();
+  const [hidden, setHidden] = useState(() => setupDismissed(orderId));
+  if (hidden) return null;
+  const close = () => {
+    try {
+      window.localStorage.setItem(SETUP_DISMISS_KEY + orderId, '1');
+    } catch {
+      /* без сховища смуга просто зникає до перезавантаження */
+    }
+    setHidden(true);
+  };
+  const open = () => {
+    if (profileStep === 'window') {
+      void authActions.session().then((res) => {
+        const email = res.ok ? (res.value.user?.email ?? '') : '';
+        openAuth('signup', { step: { kind: 'welcome', email }, email });
+      });
+    } else {
+      rememberReturn(window.location.pathname + window.location.search);
+      rememberWelcome();
+      router.push(sitePath('signup'));
+    }
+  };
+  return (
+    <Strip
+      kind="info"
+      data="account-setup"
+      onClose={close}
+      action={
+        <button type="button" onClick={open} className="t2f-focus text-body-strong underline">
+          {t('accountSetupAction')}
+        </button>
+      }
+    >
+      {t('accountSetup')}
+    </Strip>
+  );
+}
+
+function OrderNotice({
+  orderId,
+  onClose,
+  profileStep,
+}: {
+  orderId: string;
+  onClose: () => void;
+  profileStep: ProfileStepPlace;
+}) {
   const t = useTranslations('pay.return');
   const { state, retry } = useOrderReturn(orderId);
   const key = state.kind === 'paid' ? 'paidPass' : state.kind;
   const help = usePassBuyLinks().help;
   const final = state.kind !== 'checking' && state.kind !== 'pending';
   return (
-    <Strip
-      kind={KIND[state.kind]}
-      data={`order-${state.kind}`}
-      onClose={final ? onClose : undefined}
-      action={
-        state.kind === 'failed' ? (
-          <button type="button" onClick={retry} className="t2f-focus text-body-strong underline">
-            {t('retry')}
-          </button>
-        ) : state.kind === 'missing' && help !== null ? (
-          <NextLink href={help} className="t2f-focus text-body-strong underline">
-            {t('help')}
-          </NextLink>
-        ) : undefined
-      }
-    >
-      {t(key)}
-    </Strip>
+    <>
+      <Strip
+        kind={KIND[state.kind]}
+        data={`order-${state.kind}`}
+        onClose={final ? onClose : undefined}
+        action={
+          state.kind === 'failed' ? (
+            <button type="button" onClick={retry} className="t2f-focus text-body-strong underline">
+              {t('retry')}
+            </button>
+          ) : state.kind === 'missing' && help !== null ? (
+            <NextLink href={help} className="t2f-focus text-body-strong underline">
+              {t('help')}
+            </NextLink>
+          ) : undefined
+        }
+      >
+        {t(key)}
+      </Strip>
+      {state.kind === 'paid' && state.order?.accountNotice === 'setup' ? (
+        <AccountSetupNotice orderId={orderId} profileStep={profileStep} />
+      ) : null}
+    </>
   );
 }
 
@@ -109,7 +198,17 @@ type GoogleState = 'checking' | 'ok' | 'failed';
 /** Де відкрити крок «Як тебе показувати» для нового акаунта: вікном (макет `(live)`) чи сторінкою (`/pass/` — без вікон). */
 export type ProfileStepPlace = 'window' | 'page';
 
-function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | undefined; isNew: boolean; profileStep: ProfileStepPlace; onClose: () => void }) {
+function GoogleNotice({
+  error,
+  isNew,
+  profileStep,
+  onClose,
+}: {
+  error: string | undefined;
+  isNew: boolean;
+  profileStep: ProfileStepPlace;
+  onClose: () => void;
+}) {
   const t = useTranslations('auth.google');
   const [state, setState] = useState<GoogleState>(error ? 'failed' : 'checking');
   const [email, setEmail] = useState('');
@@ -129,7 +228,8 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
       // Новий акаунт: одразу «Як тебе показувати» (раз).
       if (!user || !isNew || opened.current) return;
       opened.current = true;
-      if (profileStep === 'window') openAuth('signup', { step: { kind: 'welcome', email: user.email }, email: user.email });
+      if (profileStep === 'window')
+        openAuth('signup', { step: { kind: 'welcome', email: user.email }, email: user.email });
       else {
         rememberReturn(window.location.pathname + window.location.search);
         rememberWelcome();
@@ -173,8 +273,17 @@ function GoogleNotice({ error, isNew, profileStep, onClose }: { error: string | 
 }
 
 /** Смуги повернення з Creem і Google; ставиться раз на макет (як `OfflineNotice`). */
-export function ReturnNotice({ profileStep = 'window', frame }: { profileStep?: ProfileStepPlace; frame?: string }) {
-  const [ret, setRet] = useState<{ order?: string; google?: { error?: string; isNew: boolean } } | null>(null);
+export function ReturnNotice({
+  profileStep = 'window',
+  frame,
+}: {
+  profileStep?: ProfileStepPlace;
+  frame?: string;
+}) {
+  const [ret, setRet] = useState<{
+    order?: string;
+    google?: { error?: string; isNew: boolean };
+  } | null>(null);
   useEffect(() => {
     const p = takeParams(['order', 'signin', 'error', 'new']);
     if (!p) return;
@@ -195,7 +304,13 @@ export function ReturnNotice({ profileStep = 'window', frame }: { profileStep?: 
           onClose={() => setRet((r) => (r ? { ...r, google: undefined } : r))}
         />
       ) : null}
-      {ret.order ? <OrderNotice orderId={ret.order} onClose={() => setRet((r) => (r ? { ...r, order: undefined } : r))} /> : null}
+      {ret.order ? (
+        <OrderNotice
+          orderId={ret.order}
+          profileStep={profileStep}
+          onClose={() => setRet((r) => (r ? { ...r, order: undefined } : r))}
+        />
+      ) : null}
     </FrameContext.Provider>
   );
 }

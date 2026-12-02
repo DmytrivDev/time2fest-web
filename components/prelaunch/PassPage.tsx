@@ -49,7 +49,7 @@ function Body() {
   return (
     <div className={ps.main} data-view={view}>
       {/* Повернення з Creem (`?order=`) — смуга в контейнері сторінки: краї як у героя й картки оформлення. */}
-      <ReturnNotice frame={ps.notice} />
+      <ReturnNotice frame={ps.notice} profileStep="page" />
       <PaymentSync />
       <Hero
         active={done}
