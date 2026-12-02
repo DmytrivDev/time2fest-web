@@ -99,7 +99,7 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Server logs | 14 days |
 | Guest session without activity | deleted no later than 13 months after the last activity |
 | Account data: email, nickname, stamps, schedule, settings, notifications | until you delete your account |
-| A Pass bought as a guest and not attached to an account | until the end of the Pass’s validity |
+| A Pass bought earlier without an account and not yet attached to one | until the end of the Pass’s validity |
 | Orders and the admin log | 3 years; after account deletion, without your identity |
 | Device bans | indefinitely, including after account deletion, unless lifted |
 | Emails you send us | for as long as the conversation lasts and up to 12 months afterwards |

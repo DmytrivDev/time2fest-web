@@ -75,7 +75,7 @@ The validity of the Pass is not changed (above); the features from 31.12 cost no
 
 Translation is done automatically by AI and may be inaccurate. Translation is available from 31 December 2026. It may be temporarily unavailable if the AI provider is down or our AI budget for the night is reached; the other Pass features keep working.
 
-If you buy as a guest, the Pass works on that device and is attached once to the first account you sign in to on it, or to the account with the email used for payment, whichever comes first. One Pass per person per celebration: a second Pass bought for the same email or account is refunded automatically. The Pass is personal: it cannot be given as a gift, resold or transferred.
+The Pass is bought only with an account. If you are not signed in, you sign in or register while getting the Pass — with Google or with a code we send to your email; if there is no account with that email yet, it is created at that moment. A Pass bought earlier without an account on this device is attached to your account as soon as you sign in on it. One Pass per person per celebration: a second Pass for the same account or email is refunded automatically. The Pass is personal: it cannot be given as a gift, resold or transferred.
 
 ## Purchases and payment {#purchases}
 
