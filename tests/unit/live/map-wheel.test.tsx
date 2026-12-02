@@ -25,7 +25,13 @@ function setup(layout: 'desktop' | 'phone' = 'desktop') {
   );
   const box = view.container.querySelector<HTMLElement>('[data-zone-map-scroll]')!;
   const wheel = (init: WheelEventInit) => {
-    const e = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: 10, clientY: 10, ...init });
+    const e = new WheelEvent('wheel', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 10,
+      clientY: 10,
+      ...init,
+    });
     act(() => {
       box.dispatchEvent(e);
     });
@@ -45,7 +51,9 @@ describe('Мапа: колесо на десктопі', () => {
     expect(box.dataset.zoomed).toBe('false');
     const hint = box.querySelector('[data-map-wheel-hint]');
     expect(hint).not.toBeNull();
-    expect(hint!.textContent).toBe('Ctrl + колесо — щоб наблизити');
+    expect(hint!.textContent).toContain('Ctrl + колесо — щоб наблизити');
+    expect(hint!.querySelector('svg')).not.toBeNull();
+    expect(hint!.getAttribute('role')).toBe('status');
     act(() => vi.advanceTimersByTime(1500));
     expect(box.querySelector('[data-map-wheel-hint]')?.getAttribute('data-leaving')).toBe('true');
     act(() => vi.advanceTimersByTime(300));

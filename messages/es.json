@@ -1445,7 +1445,8 @@
       "hint": "Usa dos dedos en el mapa: pellizca o separa para hacer zoom y arrastra para moverlo.",
       "close": "Entendido, ocultar el aviso",
       "wheel": "Ctrl + rueda para acercar el mapa",
-      "wheelMac": "⌘ + rueda para acercar el mapa"
+      "wheelMac": "⌘ + rueda para acercar el mapa",
+      "wheelCaption": "para acercar"
     },
     "list": {
       "aria": "Zonas horarias por orden",

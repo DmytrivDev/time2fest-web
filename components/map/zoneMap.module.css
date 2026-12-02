@@ -476,19 +476,110 @@
   border-radius: inherit;
   background: rgba(18, 18, 20, 0.5);
 }
-/* Десктоп (передстарт 1.7): те саме затемнення з текстом «Ctrl + колесо — щоб наблизити»; кліки й колесо — крізь нього. */
+/* Десктоп (передстарт 1.7): те саме затемнення; на ньому — клавіша Ctrl (⌘), що натискається, і коліщатко миші, чиє
+   рифлення біжить угору, під ними — «щоб наблизити». Одне коло — 1,6 с, повторюється, поки підказку видно. Кліки й колесо —
+   крізь неї. */
 .wheelHint {
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   cursor: default;
+  --wheel-loop: 1.6s;
+}
+/* На десктопі затемнення густіше, ніж у підказки жестів (0,5): світла мапа на великому екрані інакше «просвічує». */
+.wheelHint .gestureScrim {
+  background: var(--color-scrim);
+}
+.wheelHintBody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-4);
+  color: #fff;
+}
+.wheelHintKeys {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
 }
 .wheelHintText {
-  position: relative;
   padding: 0 var(--spacing-4);
   color: #fff;
   text-align: center;
+}
+.wheelPlus {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+}
+/* Клавіша: біла рамка, «товща» знизу; натиснута — опускається на 4 px, низ тоншає, тло світлішає. */
+.wheelKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  height: 78px;
+  padding: 0 var(--spacing-4);
+  border: 3px solid #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 0 0 #fff;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  animation: t2f-wheel-key var(--wheel-loop) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.wheelKey[data-mac='true'] {
+  font-size: 40px;
+}
+.wheelRoller {
+  display: block;
+  overflow: visible;
+}
+.wheelNotches {
+  animation: t2f-wheel-notches var(--wheel-loop) linear infinite;
+}
+@keyframes t2f-wheel-key {
+  0%,
+  12% {
+    transform: translateY(0);
+    box-shadow: 0 6px 0 0 #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  20%,
+  84% {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 0 #fff;
+    background: rgba(255, 255, 255, 0.26);
+  }
+  92%,
+  100% {
+    transform: translateY(0);
+    box-shadow: 0 6px 0 0 #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+/* Насічки колеса: два «щелчки» вгору, поки клавішу тримають. */
+@keyframes t2f-wheel-notches {
+  0%,
+  28% {
+    transform: translateY(0);
+  }
+  46% {
+    transform: translateY(-6px);
+  }
+  52% {
+    transform: translateY(-6px);
+  }
+  70%,
+  100% {
+    transform: translateY(-12px);
+  }
 }
 .finger {
   position: absolute;
@@ -597,6 +688,18 @@
   .finger[data-f='b'] {
     transform: translate(14px, 9px);
   }
+  .wheelKey,
+  .wheelNotches {
+    animation: none;
+  }
+  .wheelKey {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 0 #fff;
+    background: rgba(255, 255, 255, 0.26);
+  }
+  .wheelNotches {
+    transform: translateY(-3px);
+  }
 }
 :global(html[data-reduce-motion='true']) .gesture,
 :global(html[data-reduce-motion='true']) .finger,
@@ -611,4 +714,16 @@
 }
 :global(html[data-reduce-motion='true']) .finger[data-f='b'] {
   transform: translate(14px, 9px);
+}
+:global(html[data-reduce-motion='true']) .wheelKey,
+:global(html[data-reduce-motion='true']) .wheelNotches {
+  animation: none;
+}
+:global(html[data-reduce-motion='true']) .wheelKey {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 0 #fff;
+  background: rgba(255, 255, 255, 0.26);
+}
+:global(html[data-reduce-motion='true']) .wheelNotches {
+  transform: translateY(-3px);
 }

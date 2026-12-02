@@ -1445,7 +1445,8 @@
       "hint": "Utilise deux doigts sur la carte : pince ou écarte pour zoomer, fais glisser pour te déplacer.",
       "close": "Compris, masquer l’astuce",
       "wheel": "Ctrl + molette pour zoomer sur la carte",
-      "wheelMac": "⌘ + molette pour zoomer sur la carte"
+      "wheelMac": "⌘ + molette pour zoomer sur la carte",
+      "wheelCaption": "pour zoomer"
     },
     "list": {
       "aria": "Fuseaux horaires dans l’ordre",
