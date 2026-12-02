@@ -1,7 +1,8 @@
 /* global __ENV, open */
 // SPEC-17 NFR-3: `POST /api/checkout` (start of a pass checkout) at a constant arrival rate (default 5/s, 60 s) with
 // the fake Creem answering after 500 ms (`slowMs`, set by `scripts/k6.mjs --scenario payments --part start`). Every
-// start is a distinct guest subject (the runner prepared the cookies through the write probe), so no per-subject rate
+// start is a distinct signed-in account (the runner signed each one in by email code and kept the cookies; the start
+// takes no `email`, the account's verified address is the order's), so no per-subject rate
 // row (5 a minute, 20 a day) is touched. Pass: p95 <= 1.5 s, no failed request, every answer 200 with a `checkoutUrl`.
 import http from 'k6/http';
 import { check } from 'k6';
@@ -53,7 +54,6 @@ export default function () {
     product: { kind: 'pass' },
     returnPath: '/uk/pass',
     clientId: `k6-${exec.vu.idInTest}-${n}`,
-    email: `k6-start-${__ENV.NONCE || 'x'}-${n}@example.com`,
     priceVersion,
     consent: { age18: true, immediateSupply: true, textVersion },
     locale: 'uk',
@@ -70,7 +70,7 @@ export default function () {
   check(res, {
     'status 200': (r) => r.status === 200,
     'checkoutUrl present': () => typeof url === 'string' && url !== '',
-    'subject not reused': () => n < subjects.length,
+    'account not reused': () => n < subjects.length,
   });
 }
 
