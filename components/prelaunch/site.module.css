@@ -623,21 +623,147 @@
   }
 }
 
-/* «Ціни»: відступи — як на внутрішніх сторінках сайту (країни, правові): від шапки до заголовка 24 px (на телефоні 16, як поле
-   оболонки), від заголовка з підзаголовком до блоку «Новорічний пас» — те саме. Лише відступи: сторінку ще перероблять.
-   Розділи головної дають `padding-top` 96 і `margin-top` 36 у блоку паса — тут вони скинуті. */
+/* «Ціни» (дошки 2026-12-02). Від шапки до заголовка — 24 px (на телефоні 16, як поле оболонки), як на внутрішніх сторінках
+   сайту; далі розділи головної (`prefest .sec`) з їхніми відступами, як на дошках. Таблиці — таблиці документів вище. */
 .pricingHead.pricingHead {
   padding-top: var(--spacing-6);
 }
-.pricingPass > section {
-  padding-top: var(--spacing-6);
+@media (max-width: 767.98px) {
+  .pricingHead.pricingHead {
+    padding-top: var(--spacing-4);
+  }
 }
-.pricingPass > section > div {
+.pricingBody.pricingBody {
+  margin-top: 32px;
+}
+/* «Безплатно чи з пасом»: колонки «Безплатно / З пасом» по центру, ~22 % ширини; галочка — як у списку `PassBlock`. */
+.pricingCmp th[scope='col']:not(:first-child),
+.pricingCmp td {
+  text-align: center;
+  width: 22%;
+  white-space: nowrap;
+}
+.pricingCmp tbody th {
+  font-weight: 600;
+  color: var(--color-text);
+}
+.pricingCmp td svg {
+  display: inline-block;
+  vertical-align: middle;
+  color: var(--color-highlight);
+}
+.pricingNo {
+  color: var(--color-text-muted);
+}
+.pricingLater {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.pricingCmp .pricingPriceRow th,
+.pricingCmp .pricingPriceRow td {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--color-text);
+  vertical-align: middle;
+}
+/* Єдина кнопка «Оформити пас» → `/pass/`: на широкому екрані — у клітинці під «$7 разово», на телефоні — під таблицею. */
+.pricingBuyCell.pricingBuyCell {
+  display: flex;
+  margin: 10px auto 0;
+  width: max-content;
+}
+.pricingBuyBelow.pricingBuyBelow {
+  display: none;
+}
+.pricingNote {
+  margin-top: 12px !important;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+/* «Що саме ти платиш»: умови ліворуч (1.45fr), повернення праворуч (1fr) на всю висоту таблиці — рамка «Коротко»
+   з документів, короткі факти списком з галочками, «Деталі» внизу. Від 1023 px — один стовпець. */
+.pricingPay {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.pricingPay > .tableWrap {
   margin-top: 0;
 }
+.pricingPay tbody th {
+  width: 30%;
+  white-space: nowrap;
+}
+.pricingRefund.pricingRefund {
+  margin: 0;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pricingRefund ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.pricingRefund li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.pricingRefund li svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-highlight);
+}
+.pricingRefundMore.pricingRefundMore {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgb(252 226 134 / 0.2);
+}
+@media (max-width: 1023.98px) {
+  .pricingPay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 767.98px) {
-  .pricingHead.pricingHead,
-  .pricingPass > section {
-    padding-top: var(--spacing-4);
+  .pricingBody.pricingBody {
+    margin-top: 20px;
+  }
+  .pricingCmp th[scope='col']:not(:first-child),
+  .pricingCmp td {
+    width: 64px;
+    padding-left: 6px;
+    padding-right: 6px;
+    white-space: normal;
+  }
+  .pricingCmp th[scope='col'] {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .pricingCmp tbody th {
+    font-size: 14px;
+  }
+  .pricingCmp .pricingPriceRow th,
+  .pricingCmp .pricingPriceRow td {
+    font-size: 15px;
+  }
+  .pricingBuyCell.pricingBuyCell {
+    display: none;
+  }
+  .pricingBuyBelow.pricingBuyBelow {
+    display: flex;
+    width: 100%;
+    margin-top: 16px;
+  }
+  .pricingPay tbody th {
+    width: auto;
+    white-space: normal;
   }
 }
