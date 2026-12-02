@@ -780,8 +780,8 @@
 .perkItemOn .perkChevPhone {
   transform: rotate(180deg);
 }
-.perksHint {
-  margin: 6px 0 0;
+.perks .perksHint {
+  margin: var(--spacing-3) 0 0;
   font-size: 13px;
   color: var(--color-text-muted);
 }
