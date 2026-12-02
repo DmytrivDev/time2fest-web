@@ -31,6 +31,7 @@ function Body() {
             mapPrefest={prefest}
             filter={false}
             staticList
+            faqCards
           />
         </div>
       </div>
