@@ -1,13 +1,15 @@
 /**
- * SPEC-17 W49 · AC-55 (browser): guest purchase on the PRELAUNCH build against the server and the fake Creem.
- * The prelaunch export (`pnpm build:prelaunch`, `out-prelaunch`) is served on the worktree web port with `/api/*` proxied to the
- * server: `T2F_SERVE_DIR=out-prelaunch node server/scripts/serve-int.mjs` (the same origin as `time2fest.com/api` in production).
- * Needs `T2F_E2E_SERVER` and `T2F_FAKE_CREEM_URL`. Optional: `P18_W`/`P18_H`, `P18_SHOTS`.
+ * SPEC-17 W49 · AC-55 + SPEC-19 W34/AW8 (AC-21, 21a, 22, 27, 29, 30, 31, 33, 39): the buyer signs in INSIDE the checkout card
+ * of the PRELAUNCH build (e-mail code), pays on the fake Creem page, returns with two strips and the server bell.
+ * The prelaunch export (`pnpm build:prelaunch:domain`, `out-prelaunch`) is served on the worktree web port with `/api/*` proxied to the
+ * server: `T2F_SERVE_DIR=out-prelaunch node server/scripts/serve-int.mjs`. Needs `T2F_E2E_SERVER` and `T2F_FAKE_CREEM_URL`.
+ * Optional: `P18_W`/`P18_H`, `P18_SHOTS`.
  */
 import { runAxe } from '../fixtures/axe';
-import { FAKE, consentAndPay, payOnFake, setupPayments, shot } from '../fixtures/creemPay';
+import { makeSignedInAccount, signInCard, signInInCard, payFromCard, trackOrderId, uniqEmail, waitForNotif } from '../fixtures/cardSignIn';
+import { FAKE, payOnFake, setupPayments, shot } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 if (process.env.P18_W) test.use({ viewport: { width: Number(process.env.P18_W), height: Number(process.env.P18_H ?? 900) } });
@@ -21,38 +23,93 @@ test.afterEach(async ({ request }) => {
   await resetServer(request);
 });
 
-test('prelaunch: guest pays on the fake Creem page, returns, the pass is paid and stays active after a reload', async ({ page }) => {
+const header = (page: Page) => page.locator('[data-header-mine]');
+
+test('prelaunch: signed-out card signs in by code, pays on the fake Creem page, returns with two strips and the bell items', async ({ page, request }) => {
+  const email = uniqEmail('pre');
+  const orderId = trackOrderId(page);
   await page.goto('/uk/pass/');
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();
   await expect(page.getByText('Доступно одразу').first()).toBeVisible();
   await expect(page.getByText('З 31.12').first()).toBeVisible();
-  await shot(page, '05-prelaunch-pass-before-payment-full');
 
-  // No sign-in in the prelaunch build: no Google button, no "Увійти".
-  await expect(page.getByRole('button', { name: 'Оформити з Google' })).toHaveCount(0);
-  const email = page.getByRole('textbox', { name: 'Email' });
-  await email.fill('buyer@example.com');
-  await page.locator('[data-row="consent"]').scrollIntoViewIfNeeded();
-  await shot(page, '06-prelaunch-consent-form', false);
+  // AC-21: signed out = Google + e-mail, no consents, no pay button, no guest e-mail form.
+  const card = signInCard(page);
+  await expect(card).toBeVisible({ timeout: 20_000 });
+  await expect(card.getByRole('button', { name: /Google/ })).toBeVisible();
+  await expect(card.getByRole('textbox', { name: 'Email' })).toBeVisible();
+  await expect(page.locator('[data-row="consent"]')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Оформити пас/ })).toHaveCount(0);
+  await shot(page, '05-prelaunch-pass-signed-out', false);
   const axe = await runAxe(page);
   expect(axe, JSON.stringify(axe.map((v) => v.id))).toEqual([]);
 
-  await email.focus();
-  await consentAndPay(page);
-  // The prelaunch page only knows the build's price version; when the server's differs the first press ends in «Ціну оновлено»
-  // (AC-51) and the second goes through with the version read from the server.
-  const changed = page.locator('[data-row="price-changed"]');
-  await Promise.race([page.waitForURL(/\/pay\//, { timeout: 15_000 }), changed.waitFor({ timeout: 15_000 })]).catch(() => undefined);
-  if (await changed.isVisible()) {
-    await shot(page, '08-prelaunch-price-changed', false);
-    await page.locator('[data-action="pay"]').press('Enter');
-  }
+  // AC-21a: the code step in the card, then consents + pay without a reload (AC-30: the header shows the account).
+  await signInInCard(page, request, email, async () => {
+    await shot(page, '06-prelaunch-code-step', false);
+  });
+  await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('button', { name: /Оформити пас/ })).toBeVisible();
+  await expect(header(page).locator('a[data-header-account]')).toBeVisible({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/uk\/pass\/$/);
+  await page.locator('[data-row="consent"]').scrollIntoViewIfNeeded();
+  await shot(page, '07-prelaunch-signed-in-card', false);
+
+  await payFromCard(page);
   await payOnFake(page);
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
-  await shot(page, '07-prelaunch-paid-state');
+  const setup = page.locator('[data-return-notice="account-setup"]');
+  await expect(setup).toBeVisible({ timeout: 30_000 });
+  await expect(setup).toContainText('Налаштуй акаунт');
+  await shot(page, '08-prelaunch-paid-two-strips', false);
 
-  await page.reload();
+  // AC-39: the server bell carries both items (pay + account), settings «Фінансові» is on and locked.
+  await waitForNotif(page, SERVER, 'account');
+  await header(page).locator('button').first().click();
+  const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
+  await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
+  await expect(dialog).toContainText('Налаштуй акаунт');
+  await dialog.getByRole('button', { name: 'Налаштувати' }).click();
+  const fin = page.getByRole('dialog').getByRole('switch', { name: 'Фінансові' });
+  await expect(fin).toHaveAttribute('aria-checked', 'true');
+  await expect(fin).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Escape');
+
+  // AC-29: the strip action opens the nick + flag step on /signup/.
+  await setup.getByRole('button', { name: 'Налаштувати' }).click();
+  await expect(page).toHaveURL(/\/uk\/signup\/$/, { timeout: 20_000 });
+
+  // AC-31: closed strip stays closed on the same order; the bell item remains.
+  await page.goto(`/uk/pass/?order=${orderId()}`);
+  await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 30_000 });
+  await page.locator('[data-return-notice="account-setup"]').getByRole('button', { name: 'Закрити' }).click();
+  await expect(page.locator('[data-return-notice="account-setup"]')).toHaveCount(0);
+  await page.goto(`/uk/pass/?order=${orderId()}`);
+  await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-return-notice="account-setup"]')).toHaveCount(0);
+  await header(page).locator('button').first().click();
+  await expect(page.getByRole('dialog', { name: 'Сповіщення' })).toContainText('Налаштуй акаунт');
+
+  // The pass stays active after a reload.
+  await page.goto('/uk/pass/');
   await expect(page.getByText(/Твій пас уже діє|Пас активний/).first()).toBeVisible({ timeout: 20_000 });
   const session = (await (await page.request.get(`${SERVER}/api/auth/get-session`)).json()) as { value: { hasPass: boolean } };
   expect(session.value.hasPass).toBe(true);
+});
+
+test('prelaunch: an account with a nick pays and sees only the paid strip (AC-31)', async ({ page, request, baseURL }) => {
+  const origin = new URL(baseURL as string).origin;
+  await makeSignedInAccount(page, request, origin, uniqEmail('nick'), 'Олена');
+  await page.goto('/uk/pass/');
+  await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+  await expect(signInCard(page)).toHaveCount(0);
+  await payFromCard(page);
+  await payOnFake(page);
+  await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('[data-return-notice="account-setup"]')).toHaveCount(0);
+  await waitForNotif(page, SERVER, 'pay');
+  await header(page).locator('button').first().click();
+  const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
+  await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
+  await expect(dialog).not.toContainText('Налаштуй акаунт');
 });

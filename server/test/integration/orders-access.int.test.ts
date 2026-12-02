@@ -13,6 +13,7 @@ import {
   legacyGuestOrder,
   newJar,
   paymentsHarness,
+  resetCardTesting,
   resetFake,
   resetStartIpLimits,
   selectPass,
@@ -41,6 +42,7 @@ const setStatus = (id: string, status: string) => p.pool.query('UPDATE orders SE
 
 beforeAll(async () => {
   p = await paymentsHarness();
+  await resetCardTesting(p.h);
   version = await selectPass(p.h);
   const base = p.h.deps.realtime;
   p.h.deps.realtime = {

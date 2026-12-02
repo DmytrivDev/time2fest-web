@@ -62,10 +62,13 @@ function Strip({
   const t = useTranslations('common');
   const frame = useContext(FrameContext);
   return (
-    <div className={frame ?? 'px-4 pt-3'} data-return-notice={data}>
+    <div
+      className={frame === undefined ? 'px-4 pt-3' : frame || undefined}
+      data-return-notice={data}
+    >
       <StatusMessage
         kind={kind}
-        className={frame ? undefined : 'mx-auto max-w-content-max'}
+        className={frame === undefined ? 'mx-auto max-w-content-max' : undefined}
         action={
           onClose ? (
             <IconButton aria-label={t('close')} icon="close" onClick={onClose} />
@@ -295,22 +298,25 @@ export function ReturnNotice({
   }, []);
   if (!ret) return null;
   return (
-    <FrameContext.Provider value={frame}>
-      {ret.google ? (
-        <GoogleNotice
-          error={ret.google.error}
-          isNew={ret.google.isNew}
-          profileStep={profileStep}
-          onClose={() => setRet((r) => (r ? { ...r, google: undefined } : r))}
-        />
-      ) : null}
-      {ret.order ? (
-        <OrderNotice
-          orderId={ret.order}
-          profileStep={profileStep}
-          onClose={() => setRet((r) => (r ? { ...r, order: undefined } : r))}
-        />
-      ) : null}
+    <FrameContext.Provider value={frame === undefined ? undefined : ''}>
+      {/* Рамка сторінки — один контейнер на всі смуги (дві смуги в одній клітинці сітки лягали б одна на одну). */}
+      <div className={frame === undefined ? 'contents' : `${frame} flex flex-col gap-2`}>
+        {ret.google ? (
+          <GoogleNotice
+            error={ret.google.error}
+            isNew={ret.google.isNew}
+            profileStep={profileStep}
+            onClose={() => setRet((r) => (r ? { ...r, google: undefined } : r))}
+          />
+        ) : null}
+        {ret.order ? (
+          <OrderNotice
+            orderId={ret.order}
+            profileStep={profileStep}
+            onClose={() => setRet((r) => (r ? { ...r, order: undefined } : r))}
+          />
+        ) : null}
+      </div>
     </FrameContext.Provider>
   );
 }
