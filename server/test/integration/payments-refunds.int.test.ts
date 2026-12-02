@@ -21,6 +21,8 @@ import type { AlarmInput } from '../../src/ports';
 import { freshIp, signIn, type CookieJar } from '../support/authClient';
 import { testEmail } from '../support/testEmail';
 import {
+  resetCardTesting,
+  legacyGuestOrder,
   fakeKnobs,
   fakeRequests,
   newJar,
@@ -131,6 +133,8 @@ describe('auto-refunds', { timeout: 120_000 }, () => {
 
   it('two orders on one email, both paid → one pass, the second refunded as pass-owned, one refund mail (AC-21, EC-8)', async () => {
     const email = testEmail('rf-two');
+    // One account starts both (SPEC-19 AC-22): its second start must not meet a card-testing guard left up by other files.
+    await resetCardTesting(p.h);
     const a = await order(email);
     const b = await order(email);
     await pay(a, (x) => x.status === 'paid');
@@ -226,7 +230,7 @@ describe('Creem-initiated refunds and disputes', { timeout: 120_000 }, () => {
   it('guest pass attached to an account, refunded in the dashboard → revoked, hasPass false, passRefund, schedule forbidden; new purchase → active (AC-31, AC-33, EC-7, EC-14)', async () => {
     const jar = newJar();
     const email = testEmail('rf-attached');
-    const o = await order(email, jar);
+    const o = track(await legacyGuestOrder(p, version, email, jar));
     const paid = await pay(o, (x) => x.status === 'paid');
     expect(await until(async () => ((await passOf(o.orderId)).length === 1 ? true : undefined), 5_000)).toBe(true);
     expect((await signIn(p.h, p.redis, jar, email)).status).toBe(200);

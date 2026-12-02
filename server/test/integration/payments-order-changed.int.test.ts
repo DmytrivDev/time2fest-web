@@ -9,7 +9,8 @@
  * - mailbox after a purchase = the consent letter only (AC-18, AC-32);
  * - the subscriber failing once → retried, exactly one item (AC-19); the account row gone → no item, refund mail once (AC-20);
  * - 50 webhooks: commit → `pay` row p95 ≤ 3 s (NFR-3).
- * Orders are started through `POST /api/checkout` (account buyers signed in; guests = legacy device orders).
+ * Orders are started through `POST /api/checkout` by signed-in accounts (SPEC-19 AC-22); the guest case is a legacy
+ * device order (`legacyGuestOrder`: started by an account, the row moved to a guest).
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startBackground } from '../../src/container';
@@ -25,6 +26,7 @@ import { ORDER_CHANGED_TOPIC, type OrderChangedPayload } from '../../src/payment
 import { signIn, type CookieJar } from '../support/authClient';
 import { testEmail } from '../support/testEmail';
 import {
+  legacyGuestOrder,
   completedEvent,
   fakeKnobs,
   newJar,
@@ -193,7 +195,7 @@ describe('payments.order-changed → pay / account items', { timeout: 120_000 },
   });
 
   it('a legacy device (guest) order → pay in the guest inbox, no account item, no notice (AC-16)', async () => {
-    const o = track(await startOrder(p, version, testEmail('oc-guest')));
+    const o = track(await legacyGuestOrder(p, version, testEmail('oc-guest')));
     await pay(o, (r) => r.status === 'paid');
     const items = await itemsOf(o.subject, 1);
     expect(items.map((i) => i.kind)).toEqual(['pay']);

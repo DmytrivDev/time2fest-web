@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEGAL_TEXT_VERSIONS, isFinalOrder } from '../src/checkout';
+import { CHECKOUT_START_REASONS, LEGAL_TEXT_VERSIONS, isFinalOrder } from '../src/checkout';
 import { isCheckoutStartResponse, isOrder, isOrderEvent, isOrderList } from '../src/checkoutGuard';
 import { parseSession } from '../src/authGuard';
 import { checkoutStartBody, checkoutSessionSchema, orderEventSchema, orderListSchema, orderSchema } from '../src/checkout.schemas';
@@ -12,7 +12,12 @@ const order = { id: 'o1', clientId: 'c1', product: { kind: 'pass' }, status: 'pe
 describe('checkout start body', () => {
   it('accepts a pass start', () => {
     expect(checkoutStartBody.safeParse(start).success).toBe(true);
-    expect(checkoutStartBody.safeParse({ ...start, email: 'a@b.co' }).success).toBe(true);
+  });
+  it('rejects an email field (SPEC-19 AC-23: the account email is used)', () => {
+    expect(checkoutStartBody.safeParse({ ...start, email: 'a@b.co' }).success).toBe(false);
+  });
+  it('start reasons include sign-in-required (SPEC-19 AC-22)', () => {
+    expect(CHECKOUT_START_REASONS).toContain('sign-in-required');
   });
   it('rejects toast, price, bad consent, unknown version', () => {
     for (const bad of [

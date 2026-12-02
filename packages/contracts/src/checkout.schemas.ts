@@ -15,11 +15,10 @@ export const checkoutConsentSchema = z
   })
   .strict();
 
-/** `POST /api/checkout` body: strict, no price field. */
+/** `POST /api/checkout` body: strict, no price field, no email (the account's email is used, SPEC-19 AC-23). */
 export const checkoutStartBody = z
   .object({
     product: productSchema,
-    email: email.optional(),
     returnPath: z.string().max(512),
     clientId: z.string().min(1).max(64),
     priceVersion: z.number().int().min(1),

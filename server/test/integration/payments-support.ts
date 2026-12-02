@@ -4,6 +4,7 @@
  * guests (a fresh cookie jar → a guest on the first write), the order rows of a test and a start body.
  */
 import { randomBytes } from 'node:crypto';
+import { expect } from 'vitest';
 import pg from 'pg';
 import { createServer, type Server } from 'node:http';
 import { FAKE_API_KEY, FAKE_PRODUCT_ID, FAKE_WEBHOOK_SECRET, startFakeCreem } from '../../../fakes/creem/server.mjs';
@@ -13,7 +14,9 @@ import { TEST_DOOR_ACTOR } from '../../src/clock';
 import { payloadOf } from '../../src/container';
 import { cardTestingOf, siteOf } from '../../src/endpoints/deps';
 import { chooseProduct, toggle } from '../../src/site/service';
-import { buildAuthHarness, CookieJar, type AuthHarness } from '../support/authClient';
+import { DEVICE_COOKIE } from '../../src/platform/device';
+import { buildAuthHarness, CookieJar, signIn, writeProbe, type AuthHarness } from '../support/authClient';
+import { testEmail } from '../support/testEmail';
 import { ownRedis } from './helpers';
 
 export { FAKE_PRODUCT_ID, FAKE_WEBHOOK_SECRET };
@@ -317,15 +320,53 @@ export async function resetCardTesting(h: AuthHarness): Promise<void> {
   await h.deps.redis.deleteByPrefix('rl:checkout-start-tight:');
 }
 
-/** A `pending` order through `POST /api/checkout` (a fresh guest unless `jar` is given) with its Creem checkout id. */
+/**
+ * A signed-in account for `jar` (SPEC-19 AC-22: only an account with a verified email may start): a jar without an
+ * account is signed in by code as `email` (a guest in the jar is merged into it, as in the checkout card).
+ */
+export async function signedInJar(p: PaymentsHarness, email: string, jar: CookieJar = new CookieJar()): Promise<CookieJar> {
+  if ((await sessionUser(p.h, jar)) !== null) return jar;
+  const res = await signIn(p.h, p.redis, jar, email);
+  if (res.status !== 200) throw new Error(`sign-in: ${res.status}`);
+  return jar;
+}
+
+async function sessionUser(h: AuthHarness, jar: CookieJar): Promise<string | null> {
+  if (jar.header() === undefined) return null;
+  const res = await h.call('/api/auth/get-session', { jar });
+  return ((await res.json()) as { value?: { user: { id: string } | null } }).value?.user?.id ?? null;
+}
+
+/**
+ * A `pending` order through `POST /api/checkout` by a signed-in account with its Creem checkout id. `jar` without an
+ * account (or absent) is signed in as `email` first; a signed-in `jar` keeps its account, whose email is the order's.
+ */
 export async function startOrder(p: PaymentsHarness, priceVersion: number, email: string, jar: CookieJar = new CookieJar()): Promise<StartedOrder> {
   await resetStartIpLimits(p.h);
-  const res = await p.h.call('/api/checkout', { body: startBody(priceVersion, { email }), jar });
+  await signedInJar(p, email, jar);
+  const res = await p.h.call('/api/checkout', { body: startBody(priceVersion), jar });
   const json = (await res.json()) as { ok: boolean; value?: { order: { id: string } }; error?: unknown };
   if (!json.ok || json.value === undefined) throw new Error(`start: ${res.status} ${JSON.stringify(json.error)}`);
   const orderId = json.value.order.id;
   const row = (await orderRows(p.pool, { id: orderId }))[0]!;
   return { orderId, checkoutId: String(row.creem_checkout_id), subject: String(row.subject), device: String(row.device_id), email: String(row.email), jar };
+}
+
+/**
+ * A legacy SPEC-17 guest order (bought before SPEC-19 without sign-in): the start can no longer make one, so a
+ * throwaway account signed in as `email` starts it (the fake's checkout carries `email`), then the account's address is
+ * renamed away and the row is moved to the guest of `jar` (subject, device, no account) — what an earlier guest start
+ * left in the table. `email` must not belong to an account yet.
+ */
+export async function legacyGuestOrder(p: PaymentsHarness, priceVersion: number, email: string, jar: CookieJar = new CookieJar()): Promise<StartedOrder> {
+  expect((await writeProbe(p.h, { jar })).status).toBeLessThan(300);
+  const guest = await subjectOf(p.h, jar);
+  const device = jar.get(DEVICE_COOKIE);
+  if (device === undefined) throw new Error('legacy guest order: no device cookie');
+  const starter = await startOrder(p, priceVersion, email);
+  await p.pool.query('UPDATE users SET email = $2 WHERE id::text = $1', [starter.subject, testEmail('legacy-starter')]);
+  await p.pool.query('UPDATE orders SET subject = $2, account_id = NULL, device_id = $3 WHERE id = $1', [starter.orderId, guest, device]);
+  return { ...starter, subject: guest, device, email, jar };
 }
 
 /** Polls until `read` returns a value or `ms` passes. */

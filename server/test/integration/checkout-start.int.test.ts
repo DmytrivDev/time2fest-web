@@ -1,9 +1,11 @@
 /**
  * SPEC-17 W13 — `POST /api/checkout` on the worktree stack with the fake Creem (AC-4 … AC-13, EC-8, EC-11):
  * idempotent start (one row, one `POST /v1/checkouts`) with the exact fake fields; consent faults → 400 with no call;
- * price-changed incl. the version-1 restart; pass-owned for a guest email and an account; the three `payments-off`
- * conditions; the sale limit on a substituted clock; the 6th start → 429; Creem down → 503 + one failure, then the same
- * clientId → `pending`.
+ * price-changed incl. the version-1 restart; pass-owned for an account; the three `payments-off` conditions; the sale
+ * limit on a substituted clock; the 6th start → 429; Creem down → 503 + one failure, then the same clientId → `pending`.
+ * SPEC-19 AC-22/AC-23: only a signed-in account with a verified email starts (guest, no session, unverified →
+ * 401 `sign-in-required`, no order, no Creem call, no per-client rate row spent); the order email is the account's;
+ * a body with `email` → 400.
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -39,7 +41,17 @@ let version = 0;
 const grants: string[] = [];
 const subjects: string[] = [];
 
-const start = async (body: Record<string, unknown>, jar = newJar()) => {
+/** A jar signed in by code as a fresh test account (the only kind of buyer since SPEC-19 AC-22). */
+const account = async (tag: string): Promise<{ jar: ReturnType<typeof newJar>; id: string; email: string }> => {
+  const jar = newJar();
+  const email = testEmail(tag);
+  expect((await signIn(p.h, p.redis, jar, email)).status).toBe(200);
+  const id = await subjectOf(p.h, jar);
+  subjects.push(id);
+  return { jar, id, email };
+};
+const start = async (body: Record<string, unknown>, given?: ReturnType<typeof newJar>) => {
+  const jar = given ?? (await account('cs-buyer')).jar;
   const res = await p.h.call('/api/checkout', { body, jar });
   const json = (await res.json()) as { ok: boolean; value?: { order: { id: string; status: string; price: unknown; priceVersion: number }; checkoutUrl: string }; error?: { code: string; reason?: string } };
   return { res, json, jar };
@@ -66,9 +78,11 @@ afterAll(async () => {
 
 describe('checkout start', { timeout: 120_000 }, () => {
   it('two identical starts → one order, one Creem session, exact fields, consent and locale stored (AC-4, AC-6, AC-7)', async () => {
-    const email = testEmail('cs-idem');
-    const body = startBody(version, { email: email.toUpperCase() });
-    const a = await start(body);
+    const buyer = await account('cs-idem');
+    await p.pool.query('UPDATE users SET email = upper(email) WHERE id::text = $1', [buyer.id]);
+    const email = buyer.email;
+    const body = startBody(version);
+    const a = await start(body, buyer.jar);
     expect(a.res.status).toBe(200);
     const b = await start(body, a.jar);
     expect(b.res.status).toBe(200);
@@ -91,7 +105,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
     expect(Number(row.consent_age18_at)).toBeGreaterThan(0);
     expect(Number(row.consent_supply_at)).toBe(Number(row.consent_age18_at));
     expect(row.device_id).toBe(a.jar.get(DEVICE_COOKIE));
-    expect(row.account_id).toBeNull();
+    expect(row.account_id).toBe(buyer.id);
 
     const sent = await posts();
     expect(sent).toHaveLength(1);
@@ -105,7 +119,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
   });
 
   it('a hostile returnPath becomes / in success_url (AC-8)', async () => {
-    const a = await start(startBody(version, { email: testEmail('cs-rp'), returnPath: '//evil.example/x' }));
+    const a = await start(startBody(version, { returnPath: '//evil.example/x' }));
     expect(a.res.status).toBe(200);
     subjects.push(await subjectOf(p.h, a.jar));
     expect((await posts())[0]!.body!.success_url).toBe(`${ORIGIN}/?order=${a.json.value!.order.id}`);
@@ -122,7 +136,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
       { price: { amount: 1, currency: 'USD' } },
     ];
     for (const f of faults) {
-      const r = await start(startBody(version, { email: testEmail('cs-c'), ...f }));
+      const r = await start(startBody(version, { ...f }));
       expect(r.res.status).toBe(400);
       expect(r.json.error?.code).toBe('validation');
       const s = await subjectOf(p.h, r.jar);
@@ -133,7 +147,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
   });
 
   it('price-changed → 409 without an order; after a reset the version-1 restart works (AC-5)', async () => {
-    const stale = await start(startBody(version + 1, { email: testEmail('cs-pv') }));
+    const stale = await start(startBody(version + 1));
     expect(stale.res.status).toBe(409);
     expect(stale.json.error).toMatchObject({ code: 'conflict', reason: 'price-changed' });
     const s = await subjectOf(p.h, stale.jar);
@@ -142,24 +156,52 @@ describe('checkout start', { timeout: 120_000 }, () => {
 
     version = await selectPass(p.h); // reset → 1
     expect(version).toBe(1);
-    const again = await start(startBody(1, { email: testEmail('cs-pv1') }));
+    const again = await start(startBody(1));
     expect(again.res.status).toBe(200);
     subjects.push(await subjectOf(p.h, again.jar));
     version = await selectPass(p.h, { reset: false }); // 2
-    const old = await start(startBody(1, { email: testEmail('cs-pv2') }));
+    const old = await start(startBody(1));
     expect(old.json.error).toMatchObject({ code: 'conflict', reason: 'price-changed' });
     subjects.push(await subjectOf(p.h, old.jar));
   });
 
-  it('a typed email that owns a pass elsewhere is not revealed: the start proceeds (S17-02, AC-21 refunds a paid duplicate)', async () => {
-    const email = testEmail('cs-own');
-    const ref = `cs-${randomUUID()}`;
-    grants.push(ref);
-    await rightsOf(p.h.deps).passes.grantPass({ holder: { device: `dev-${randomUUID()}`, paymentEmail: email }, source: 'purchase', grantRef: ref });
-    const g = await start(startBody(version, { email }));
-    expect(g.res.status).toBe(200);
-    expect(g.json.value?.order.status).toBe('pending');
-    subjects.push(await subjectOf(p.h, g.jar));
+  it('guest, no session, unverified account → 401 sign-in-required; no order, no Creem call, no client row spent (SPEC-19 AC-22)', async () => {
+    const ip = `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
+    // 11 guests from one client: all refused before the per-client rows (`checkout-start-ip` allows 10 a minute).
+    for (let i = 0; i < 11; i += 1) {
+      const jar = newJar();
+      const res = await p.h.call('/api/checkout', { body: startBody(version), jar, ip });
+      expect(res.status).toBe(401);
+      expect(((await res.json()) as { error: unknown }).error).toEqual({ code: 'unauthorized', reason: 'sign-in-required' });
+      const guest = await subjectOf(p.h, jar);
+      subjects.push(guest);
+      expect(await orderRows(p.pool, { subject: guest })).toEqual([]);
+    }
+    const buyer = await account('cs-after-guests');
+    expect((await p.h.call('/api/checkout', { body: startBody(version), jar: buyer.jar, ip })).status).toBe(200);
+    await resetFake(p.fake);
+
+    const unverified = await account('cs-unverified');
+    await p.pool.query('UPDATE users SET email_verified = false WHERE id::text = $1', [unverified.id]);
+    const u = await start(startBody(version), unverified.jar);
+    expect(u.res.status).toBe(401);
+    expect(u.json.error).toEqual({ code: 'unauthorized', reason: 'sign-in-required' });
+    expect(await orderRows(p.pool, { subject: unverified.id })).toEqual([]);
+
+    // The service refuses a guest subject too (no route in front).
+    const svc = createPaymentsService(paymentsDepsOf(p.h.deps));
+    const guest = { subject: `cs-g-${randomUUID()}`, subjectKind: 'guest' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: startBody(version) as never };
+    expect(await svc.start(guest)).toEqual({ ok: false, error: { code: 'unauthorized', reason: 'sign-in-required' } });
+    expect(await fakeRequests(p.fake)).toEqual([]);
+  });
+
+  it('a body with email → 400 validation, no order (SPEC-19 AC-23)', async () => {
+    const buyer = await account('cs-body-email');
+    const r = await start(startBody(version, { email: testEmail('cs-other') }), buyer.jar);
+    expect(r.res.status).toBe(400);
+    expect(r.json.error?.code).toBe('validation');
+    expect(await orderRows(p.pool, { subject: buyer.id })).toEqual([]);
+    expect(await fakeRequests(p.fake)).toEqual([]);
   });
 
   it('pass-owned for own holdings: an account pass, a pass on the account email → 409, no Creem call (AC-9, EC-8)', async () => {
@@ -171,7 +213,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
     grants.push(oref);
     await rightsOf(p.h.deps).passes.grantPass({ holder: { device: `dev-${randomUUID()}`, paymentEmail: own }, source: 'purchase', grantRef: oref });
     await resetFake(p.fake);
-    const o = await start(startBody(version, { email: testEmail('cs-own-other') }), ojar);
+    const o = await start(startBody(version), ojar);
     expect(o.json.error).toMatchObject({ code: 'conflict', reason: 'pass-owned' });
 
     const jar = newJar();
@@ -181,7 +223,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
     const aref = `cs-${randomUUID()}`;
     grants.push(aref);
     await rightsOf(p.h.deps).passes.grantPass({ holder: { account }, source: 'admin', grantRef: aref });
-    const a = await start(startBody(version, { email: testEmail('cs-acc2') }), jar);
+    const a = await start(startBody(version), jar);
     expect(a.json.error).toMatchObject({ code: 'conflict', reason: 'pass-owned' });
     expect(await posts()).toEqual([]);
   });
@@ -201,7 +243,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
 
   it('payments off, pass off, no selected product → 503 payments-off (AC-10)', async () => {
     const expectOff = async () => {
-      const r = await start(startBody(version, { email: testEmail('cs-off') }));
+      const r = await start(startBody(version));
       expect(r.res.status).toBe(503);
       expect(r.json.error).toMatchObject({ code: 'unavailable', reason: 'payments-off' });
       subjects.push(await subjectOf(p.h, r.jar));
@@ -220,8 +262,8 @@ describe('checkout start', { timeout: 120_000 }, () => {
   });
 
   it('a repeat of a pending clientId while payments are off → payments-off, no URL, no Creem call (S17-09)', async () => {
-    const jar = newJar();
-    const body = startBody(version, { email: testEmail('cs-rep-off'), clientId: clientId() });
+    const jar = (await account('cs-rep-off')).jar;
+    const body = startBody(version, { clientId: clientId() });
     const first = await start(body, jar);
     expect(first.json.value?.order.status).toBe('pending');
     subjects.push(await subjectOf(p.h, jar));
@@ -241,37 +283,32 @@ describe('checkout start', { timeout: 120_000 }, () => {
     const base = paymentsDepsOf(p.h.deps);
     const end = base.saleEnd();
     const at = (now: number) => createPaymentsService({ ...base, now: () => now });
-    const subject = `cs-sale-${randomUUID()}`;
-    subjects.push(subject);
-    const input = (b: Record<string, unknown>) => ({ subject, subjectKind: 'guest' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: b as never });
-    const before = await at(end - 1_000).start(input(startBody(version, { email: testEmail('cs-sale') })));
+    const subject = (await account('cs-sale')).id;
+    const input = (b: Record<string, unknown>) => ({ subject, subjectKind: 'account' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: b as never });
+    const before = await at(end - 1_000).start(input(startBody(version)));
     expect(before.ok).toBe(true);
-    const after = await at(end).start(input(startBody(version, { email: testEmail('cs-sale2') })));
+    const after = await at(end).start(input(startBody(version)));
     expect(after).toEqual({ ok: false, error: { code: 'unavailable', reason: 'payments-off' } });
   });
 
   it('the 6th start of a subject in a minute → 429 with retryAfterMs (AC-12)', async () => {
-    const jar = newJar();
+    const jar = (await account('cs-rl')).jar;
     for (let i = 0; i < 5; i += 1) {
-      const r = await start(startBody(version, { email: testEmail('cs-rl') }), jar);
+      const r = await start(startBody(version), jar);
       expect(r.res.status).toBe(200);
     }
     subjects.push(await subjectOf(p.h, jar));
-    const sixth = await start(startBody(version, { email: testEmail('cs-rl') }), jar);
+    const sixth = await start(startBody(version), jar);
     expect(sixth.res.status).toBe(429);
     expect(sixth.json.error?.code).toBe('rate_limited');
     expect((sixth.json.error as { retryAfterMs?: number }).retryAfterMs).toBeGreaterThan(0);
   });
 
-  it('the 11th start of one client in a minute → 429, whatever the guest (S17-01, checkout-start-ip)', async () => {
+  it('the 11th start of one client in a minute → 429, whatever the account (S17-01, checkout-start-ip)', async () => {
     const ip = `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
-    const call = (jar: ReturnType<typeof newJar>) => p.h.call('/api/checkout', { body: startBody(version, { email: testEmail('cs-ip') }), jar, ip });
-    for (let i = 0; i < 10; i += 1) {
-      const jar = newJar();
-      expect((await call(jar)).status).toBe(200);
-      subjects.push(await subjectOf(p.h, jar));
-    }
-    const eleventh = await call(newJar());
+    const call = (jar: ReturnType<typeof newJar>) => p.h.call('/api/checkout', { body: startBody(version), jar, ip });
+    for (let i = 0; i < 10; i += 1) expect((await call((await account('cs-ip')).jar)).status).toBe(200);
+    const eleventh = await call((await account('cs-ip')).jar);
     expect(eleventh.status).toBe(429);
     expect(((await eleventh.json()) as { error: { code: string } }).error.code).toBe('rate_limited');
   });
@@ -282,10 +319,9 @@ describe('checkout start', { timeout: 120_000 }, () => {
     await autopause.reset();
     const failures = () => autopause.failureCount(Date.now());
     const svc = createPaymentsService(paymentsDepsOf(p.h.deps));
-    const subject = `cs-down-${randomUUID()}`;
-    subjects.push(subject);
-    const body = startBody(version, { email: testEmail('cs-down'), clientId: clientId() });
-    const input = { subject, subjectKind: 'guest' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: body as never };
+    const subject = (await account('cs-down')).id;
+    const body = startBody(version, { clientId: clientId() });
+    const input = { subject, subjectKind: 'account' as const, device: `dev-${randomUUID()}`, origin: ORIGIN, body: body as never };
     await fakeKnobs(p.fake, { down: true });
     expect(await svc.start(input)).toEqual({ ok: false, error: { code: 'unavailable' } });
     expect(await until(async () => ((await failures()) === 1 ? true : undefined), 2_000)).toBe(true);
@@ -299,7 +335,7 @@ describe('checkout start', { timeout: 120_000 }, () => {
 
     // Through the route: down → 503 `unavailable`.
     await fakeKnobs(p.fake, { down: true });
-    const r = await start(startBody(version, { email: testEmail('cs-down2') }));
+    const r = await start(startBody(version));
     expect(r.res.status).toBe(503);
     subjects.push(await subjectOf(p.h, r.jar));
     await fakeKnobs(p.fake, { down: false });

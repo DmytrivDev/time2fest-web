@@ -10,8 +10,11 @@ export type Product = { kind: 'pass' };
 /** Versions of the consent texts the server accepts (newest last). Must equal `content/prelaunch/legal/edition.json` `date`. */
 export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26', '2026-12-03'];
 
-/** `ApiError.reason` values of `POST /api/checkout`. */
-export const CHECKOUT_START_REASONS = ['pass-owned', 'payments-off', 'price-changed'] as const;
+/**
+ * `ApiError.reason` values of `POST /api/checkout`. `sign-in-required` comes with code `unauthorized`
+ * (no account session or the account email is not verified, SPEC-19 AC-22); the others with `conflict`/`unavailable`.
+ */
+export const CHECKOUT_START_REASONS = ['pass-owned', 'payments-off', 'price-changed', 'sign-in-required'] as const;
 export type CheckoutStartReason = (typeof CHECKOUT_START_REASONS)[number];
 
 /** `ApiError.reason` values of `POST /api/orders/:id/cancel`. */
@@ -27,8 +30,7 @@ export interface CheckoutConsent {
 
 export interface CheckoutStartRequest {
   product: Product;
-  /** Guest: the email for the receipt and the pass. A signed-in buyer may still send the form email. */
-  email?: string;
+  /* No email field: the order email is the signed-in account's email (SPEC-19 AC-23). */
   /** Own-site path the person returns to (the server adds `?order=<id>`). */
   returnPath: string;
   /** Idempotency key per subject. */

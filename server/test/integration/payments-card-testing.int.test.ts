@@ -5,8 +5,9 @@
  *   another new subject on the same `ipDay` → `rate_limited`; more starts raise no second alarm;
  * - an existing buyer (an order older than 10 min) is never throttled;
  * - +1 h on the server clock → normal again; 10 orders expired unpaid also raise the guard;
- * - through `POST /api/checkout`: the second start of a new guest while up → 429.
- * The service is driven with its server clock set by the test (`now`).
+ * - through `POST /api/checkout`: the second start of a new account while up → 429.
+ * The service is driven with its server clock set by the test (`now`). Since SPEC-19 AC-22 every buyer is an account
+ * with a verified email: each test subject is a `users` row inserted on its first start.
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,7 +16,19 @@ import { createPaymentsService } from '../../src/payments/service';
 import type { AlarmInput } from '../../src/ports';
 import { testEmail } from '../support/testEmail';
 import { ORIGIN } from './helpers';
-import { clientId, newJar, orderRows, paymentsHarness, resetFake, resetStartIpLimits, selectPass, startBody, subjectOf, type PaymentsHarness } from './payments-support';
+import {
+  clientId,
+  newJar,
+  orderRows,
+  paymentsHarness,
+  resetFake,
+  resetStartIpLimits,
+  selectPass,
+  signedInJar,
+  startBody,
+  subjectOf,
+  type PaymentsHarness,
+} from './payments-support';
 
 let p: PaymentsHarness;
 let version = 0;
@@ -32,7 +45,7 @@ interface Who {
   ipDay: string;
 }
 const newWho = (ipDay = `ip-${randomUUID()}`): Who => {
-  const subject = `ct-${randomUUID()}`;
+  const subject = randomUUID();
   subjects.push(subject);
   return { subject, device: `dev-${randomUUID()}`, ipDay };
 };
@@ -40,8 +53,9 @@ const newWho = (ipDay = `ip-${randomUUID()}`): Who => {
 /** One start of `who` at server time `now` (a new client id each time). */
 async function start(who: Who, now: number): Promise<{ ok: boolean; error?: { code: string } }> {
   const svc = createPaymentsService({ ...paymentsDepsOf(p.h.deps), now: () => now });
-  const body = startBody(version, { email: testEmail('ct'), clientId: clientId() });
-  return (await svc.start({ subject: who.subject, subjectKind: 'guest', device: who.device, origin: ORIGIN, ipDay: who.ipDay, body: body as never })) as never;
+  const body = startBody(version, { clientId: clientId() });
+  await p.pool.query(`INSERT INTO users (id, name, email, email_verified) VALUES ($1::uuid, '', $2, true) ON CONFLICT DO NOTHING`, [who.subject, testEmail(`ct-${who.subject.slice(0, 8)}`)]);
+  return (await svc.start({ subject: who.subject, subjectKind: 'account', device: who.device, origin: ORIGIN, ipDay: who.ipDay, body: body as never })) as never;
 }
 
 beforeAll(async () => {
@@ -65,6 +79,7 @@ afterAll(async () => {
   await guard().reset();
   await p.h.deps.redis.deleteByPrefix('rl:checkout-start-tight:');
   if (subjects.length > 0) await p.pool.query('DELETE FROM orders WHERE subject = ANY($1)', [subjects]);
+  if (subjects.length > 0) await p.pool.query('DELETE FROM users WHERE id::text = ANY($1) AND name = $2', [subjects, '']);
   await p.close();
 });
 
@@ -113,15 +128,15 @@ describe('card testing (AC-38)', () => {
     expect(await guard().tightUntil()).toBe(t0 + 9_000 + 60 * MIN);
   });
 
-  it('through POST /api/checkout: while up, the second start of a new guest → 429', async () => {
+  it('through POST /api/checkout: while up, the second start of a new account → 429', async () => {
     await guard().expiredUnpaid(Date.now());
     for (let i = 0; i < 9; i++) await guard().expiredUnpaid(Date.now());
     expect(await guard().tightUntil()).not.toBeNull();
-    const jar = newJar();
-    const first = await p.h.call('/api/checkout', { body: startBody(version, { email: testEmail('ct-http') }), jar });
+    const jar = await signedInJar(p, testEmail('ct-http'), newJar());
+    const first = await p.h.call('/api/checkout', { body: startBody(version), jar });
     expect(first.status).toBe(200);
     subjects.push(await subjectOf(p.h, jar));
-    const second = await p.h.call('/api/checkout', { body: startBody(version, { email: testEmail('ct-http') }), jar });
+    const second = await p.h.call('/api/checkout', { body: startBody(version), jar });
     expect(second.status).toBe(429);
     expect(((await second.json()) as { error: { code: string } }).error.code).toBe('rate_limited');
   });
