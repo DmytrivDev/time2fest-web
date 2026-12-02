@@ -2,15 +2,16 @@
 
 /** Вибір країни й поясу «Мій пояс» у налаштуваннях кабінету: пошук країни, радіо поясів, «Готово», «Визначати автоматично». */
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
+import { usePrefestData } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { getData } from '@/lib/data/load';
 import type { DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
 import { useAccountStore } from '@/stores/account';
-import { autoHomeIso, countryZones } from './countryZones';
+import { autoHomeIso, countryZones, searchKey } from './countryZones';
 import s from './account.module.css';
 
 /**
@@ -24,13 +25,16 @@ export function ZonePicker({ onDone, onSave }: { onDone(): void; onSave(patch: D
   const iso = acc.homeCountry ?? autoIso;
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
-  const data = getData();
+  // Назви країн і міст — мовою сторінки (у мовному дереві каталог перекладено, `name.uk` там — назва цією мовою).
+  const data = usePrefestData() ?? getData();
+  const locale = useLocale();
   const country = data.countriesByIso.get(iso);
-  const zones = countryZones(iso);
+  const zones = countryZones(iso, data);
   // Порожній пошук — увесь список (поточна країна першою), а не порожнє поле без підказок (перевірка дошок 2026-11-14).
-  const all = useMemo(() => [...data.countries].sort((a, b) => a.name.uk.localeCompare(b.name.uk, 'uk')), [data]);
-  const found = query.trim()
-    ? data.countries.filter((x) => x.name.uk.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8)
+  const all = useMemo(() => [...data.countries].sort((a, b) => a.name.uk.localeCompare(b.name.uk, locale)), [data, locale]);
+  const q = searchKey(query);
+  const found = q
+    ? data.countries.filter((x) => searchKey(x.name.uk).includes(q)).slice(0, 8)
     : [...all.filter((x) => x.iso === iso), ...all.filter((x) => x.iso !== iso)];
   const zoneId = acc.homeCountry === iso && acc.homeZoneId ? acc.homeZoneId : zones[0]?.id;
 
@@ -55,7 +59,7 @@ export function ZonePicker({ onDone, onSave }: { onDone(): void; onSave(patch: D
             className="t2f-nk-input"
           />
           {found.length ? (
-            <ul className={cn(s.options, !query.trim() && s.optionsAll)} data-list={query.trim() ? 'found' : 'all'}>
+            <ul className={cn(s.options, !q && s.optionsAll)} data-list={q ? 'found' : 'all'}>
               {found.map((x) => (
                 <li key={x.iso}>
                   <button
@@ -63,7 +67,7 @@ export function ZonePicker({ onDone, onSave }: { onDone(): void; onSave(patch: D
                     onClick={() => {
                       setPicking(false);
                       setQuery('');
-                      const z = countryZones(x.iso);
+                      const z = countryZones(x.iso, data);
                       onSave({ homeCountry: x.iso, homeZoneId: z[0]?.id ?? null });
                     }}
                     className={cn('t2f-focus t2f-transition', s.option)}

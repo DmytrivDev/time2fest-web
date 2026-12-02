@@ -19,15 +19,18 @@ import { getData } from '@/lib/data/load';
 import { formatClock, setTimeHour12, setViewerZoneChoice, viewerTimeZone, viewerZoneLabel, zoneOffsetMinutes } from '@/lib/i18n/time';
 import { viewerOffsetMinutes } from '@/lib/prefest/format';
 import { homeZoneChoice, useDeviceSettings, zoneTimeZone } from '@/lib/prelaunch/accountSettings';
+import { localizeDataset } from '@/lib/prelaunch/site';
+import { siteData } from '@/lib/prelaunch/siteData';
 import uk from '@/messages/uk.json';
 import { ACCOUNT_STORAGE_KEY, DEFAULT_ACCOUNT, useAccountStore, type AccountSettings as Acc } from '@/stores/account';
 import { GUEST_STORAGE_KEY, useGuestStore } from '@/stores/guest';
 
 /** Мовне дерево (`usePrefestSite`) вмикається по тесту; адреса сторінки — `/uk/account/`. */
-const tree = vi.hoisted(() => ({ site: null as unknown }));
+const tree = vi.hoisted(() => ({ site: null as unknown, data: null as unknown }));
 vi.mock('@/components/prefest/PrefestContext', async (orig) => ({
   ...(await orig<typeof import('@/components/prefest/PrefestContext')>()),
   usePrefestSite: () => tree.site,
+  usePrefestData: () => tree.data,
 }));
 vi.mock('next/navigation', async (orig) => ({
   ...(await orig<typeof import('next/navigation')>()),
@@ -96,6 +99,7 @@ beforeEach(() => {
   useAccountStore.getState().reset();
   useGuestStore.setState({ reducedMotion: false, detectedFlag: 'UA' });
   tree.site = null;
+  tree.data = null;
 });
 afterEach(() => {
   restore();
@@ -310,5 +314,36 @@ describe('«Зменшити рух» — налаштування пристр�
     await useGuestStore.persist.rehydrate();
     expect(useGuestStore.getState().reducedMotion).toBe(true);
     expect(profile.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('назви мовою сторінки (мовне дерево /es/)', () => {
+  it('рядок поясу, список і пошук — іспанською; пошук без діакритики', async () => {
+    tree.site = { locale: 'es' };
+    tree.data = localizeDataset(getData(), siteData('es'));
+    useAccountStore.setState({ homeCountry: 'US', homeZoneId: 'utc-0600' });
+    const profile = httpLikeProfile(PROFILE);
+    restore = setServicesForTest({ profile, auth: auth(true) });
+    renderSettings();
+    expect(screen.getByText('Estados Unidos · UTC−6 · Chicago')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Змінити' }));
+    expect(screen.getByRole('radio', { name: /Nueva York/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Estados Unidos/ }));
+    const search = screen.getByRole('textbox', { name: 'Пошук країни' });
+    fireEvent.change(search, { target: { value: 'США' } });
+    expect(document.querySelector('[data-list="found"]')).toBeNull();
+    fireEvent.change(search, { target: { value: 'mexico' } });
+    const list = document.querySelector('[data-list="found"]') as HTMLElement;
+    fireEvent.click(within(list).getByRole('button', { name: 'México' }));
+    expect(useAccountStore.getState().homeCountry).toBe('MX');
+    expect(profile.update).toHaveBeenCalledWith({ settings: { homeCountry: 'MX', homeZoneId: expect.any(String) } });
+    expect(screen.getByRole('button', { name: /México/ })).toBeInTheDocument();
+  });
+
+  it('сайт свята (без мовного дерева) — українською, як і було', () => {
+    useAccountStore.setState({ homeCountry: 'US', homeZoneId: 'utc-0600' });
+    restore = setServicesForTest({ profile: httpLikeProfile(PROFILE), auth: auth(true) });
+    renderSettings();
+    expect(screen.getByText('США · UTC−6 · Чикаго')).toBeInTheDocument();
   });
 });

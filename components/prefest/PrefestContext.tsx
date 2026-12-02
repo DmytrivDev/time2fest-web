@@ -87,6 +87,11 @@ export function usePrefestSite(): PrefestSite | null {
   return useContext(Ctx)?.site ?? null;
 }
 
+/** Каталог мовою сторінки (мовне дерево: назви країн і міст з `data/prelaunch/names`); поза `PrefestProvider` — `null`. */
+export function usePrefestData(): Dataset | null {
+  return useContext(Ctx)?.data ?? null;
+}
+
 export function usePrefest(): PrefestContextValue {
   const v = useContext(Ctx);
   if (!v) throw new Error('usePrefest: потрібен <PrefestProvider>');

@@ -4,7 +4,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { usePrefestSite } from '@/components/prefest/PrefestContext';
+import { usePrefestData, usePrefestSite } from '@/components/prefest/PrefestContext';
 import { rememberLocale, useLocaleLinks } from '@/components/prelaunch/LangSwitch';
 import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
@@ -56,9 +56,11 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   const [zoneOpen, setZoneOpen] = useState(false);
   const autoIso = useMemo(() => autoHomeIso(), []);
   const iso = acc.homeCountry ?? autoIso;
-  const zones = countryZones(iso);
+  // Назви країни й міста — мовою сторінки (мовне дерево), інакше — українською.
+  const data = usePrefestData() ?? getData();
+  const zones = countryZones(iso, data);
   const zone = zones.find((z) => z.id === acc.homeZoneId) ?? zones[0];
-  const place = `${getData().countriesByIso.get(iso)?.name.uk ?? iso}${zone ? ` · ${zone.label} · ${zone.city}` : ''}`;
+  const place = `${data.countriesByIso.get(iso)?.name.uk ?? iso}${zone ? ` · ${zone.label} · ${zone.city}` : ''}`;
 
   return (
     <section id="settings" aria-labelledby="settings-h" className={s.card}>
