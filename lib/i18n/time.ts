@@ -50,8 +50,28 @@ let holdUtc = false;
 export function holdViewerTimeZoneUtc(on: boolean): void {
   holdUtc = on;
 }
+/**
+ * Пояс, обраний людиною (кабінет → «Налаштування» → «Країна й часовий пояс»): над поясом пристрою, з назвою міста для
+ * підпису «за твоїм часом (Варшава)». Ставить його провайдер сторінки (передстартовий сайт —
+ * `components/prelaunch/SiteProvider`), як і формат годин; сайт свята його не ставить — там пояс пристрою, як і був.
+ */
+export interface ViewerZoneChoice {
+  /** Назва IANA (`Etc/GMT-1`, `Asia/Kathmandu`). */
+  timeZone: string;
+  /** Місто поясу мовою сторінки. */
+  label: string;
+}
+let viewerChoice: ViewerZoneChoice | null = null;
+export function setViewerZoneChoice(choice: ViewerZoneChoice | null): void {
+  viewerChoice = choice;
+}
+export function viewerZoneChoice(): ViewerZoneChoice | null {
+  return viewerChoice;
+}
+
 export function viewerTimeZone(): string {
   if (holdUtc) return 'UTC';
+  if (viewerChoice) return viewerChoice.timeZone;
   if (viewerZone) return viewerZone;
   try {
     viewerZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -73,8 +93,27 @@ const ZONE_RENAMES: Record<string, string> = {
 
 /** Місто поясу гостя для підпису «за вашим часом (Kyiv)»: остання частина назви IANA, сучасне написання. */
 export function viewerZoneLabel(zone: string = viewerTimeZone()): string {
+  if (viewerChoice && zone === viewerChoice.timeZone) return viewerChoice.label;
   const city = zone.split('/').pop()?.replace(/_/g, ' ') ?? '';
   return ZONE_RENAMES[city] ?? city;
+}
+
+/** Зсув поясу `timeZone` від UTC (хв) у мить `ms`; невідомий пояс — зсув пристрою. */
+export function zoneOffsetMinutes(ms: Ms, timeZone: string): number {
+  try {
+    const name = dtf('en-US', { timeZone, timeZoneName: 'longOffset' })
+      .formatToParts(ms)
+      .find((p) => p.type === 'timeZoneName')?.value;
+    if (name === 'GMT') return 0;
+    const m = name ? /GMT([+-])(\d{2}):(\d{2})/.exec(name) : null;
+    if (m) {
+      const v = Number(m[2]) * 60 + Number(m[3]);
+      return m[1] === '-' ? -v : v;
+    }
+  } catch {
+    // ігноруємо — нижче зсув пристрою
+  }
+  return -new Date(ms).getTimezoneOffset();
 }
 
 function toMs(v: ISO | Ms): Ms {

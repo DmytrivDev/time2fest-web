@@ -2,12 +2,15 @@
 
 /** Розділ «Налаштування» кабінету: формат часу, «Мій пояс», мова, перемикачі паспорта, підказок, тиші, руху. */
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
+import { usePrefestSite } from '@/components/prefest/PrefestContext';
+import { rememberLocale, useLocaleLinks } from '@/components/prelaunch/LangSwitch';
 import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
-import { profileActions } from '@/lib/api/hooks/auth';
+import type { Locale } from '@/i18n/locales';
 import { getData } from '@/lib/data/load';
+import { saveDeviceSettings, type DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { useAccountStore } from '@/stores/account';
 import { useGuestStore } from '@/stores/guest';
@@ -26,16 +29,28 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   const sv = useTranslations('account.save');
   const acc = useAccountStore();
   const save = useSave();
-  const setting = (patch: Parameters<typeof profileActions.update>[0]['settings']) => void save.run(profileActions.update({ settings: patch }));
-  // Формат часу — одразу на пристрої (його читає весь час сторінки, і він має пережити перезавантаження), потім на сервер;
-  // відмова — назад. У `http` адаптер профілю стор кабінету не чіпає: без цього перемикач лишався на місці.
-  const setHour12 = async (v: boolean) => {
-    const before = acc.hour12;
-    acc.set('hour12', v);
-    const res = await save.run(profileActions.update({ settings: { hour12: v } }));
-    if (!res.ok && useAccountStore.getState().hour12 === v) acc.set('hour12', before);
+  // Кожне налаштування профілю — одразу на пристрої (його читає вся сторінка, і воно має пережити перезавантаження), потім
+  // на сервер; відмова — назад і «Не вдалося зберегти». У `http` адаптер профілю стор кабінету не чіпає: без цього
+  // перемикачі лишались на місці (`lib/prelaunch/accountSettings`).
+  const setting = (patch: DeviceSettingsPatch) => void saveDeviceSettings(patch, save.run);
+  // Мова: на сайті свята — стор гостя, як і була; у мовному дереві мова — це адреса сторінки, тож вибір веде на цей самий
+  // розділ кабінету іншою мовою і запам’ятовується так само, як у перемикачі шапки.
+  const site = usePrefestSite();
+  const pageLocale = useLocale() as Locale;
+  const links = useLocaleLinks();
+  const guestLocale = useGuestStore((g) => g.locale);
+  const locale: string = site ? pageLocale : guestLocale;
+  const languages = site ? MENU_LANGUAGES.filter((l) => links.some((x) => x.locale === l.code)) : MENU_LANGUAGES;
+  const setLanguage = (v: string) => {
+    if (!site) {
+      useGuestStore.setState({ locale: v as typeof guestLocale });
+      return;
+    }
+    const href = links.find((x) => x.locale === v)?.href;
+    if (!href || v === pageLocale) return;
+    rememberLocale(v as Locale);
+    window.location.assign(`${href}#settings`);
   };
-  const locale = useGuestStore((g) => g.locale);
   const motion = useGuestStore((g) => g.reducedMotion);
   const setMotion = useGuestStore((g) => g.setReducedMotion);
   const [zoneOpen, setZoneOpen] = useState(false);
@@ -60,7 +75,7 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
               { value: 'h24', label: t('h24') },
               { value: 'h12', label: t('h12') },
             ]}
-            onChange={(v) => void setHour12(v === 'h12')}
+            onChange={(v) => setting({ hour12: v === 'h12' })}
           />
         </Row>
         <Row title={t('zone')} hint={acc.homeCountry ? t('zoneChosen', { place }) : t('zoneAuto', { place })}>
@@ -71,14 +86,14 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
           )}
         </Row>
         <div className="t2f-reveal" data-open={zoneOpen}>
-          <div className="t2f-reveal-inner">{zoneOpen ? <ZonePicker onDone={() => setZoneOpen(false)} /> : null}</div>
+          <div className="t2f-reveal-inner">{zoneOpen ? <ZonePicker onDone={() => setZoneOpen(false)} onSave={setting} /> : null}</div>
         </div>
         <Row title={t('language')} hint={t('languageHint')}>
           <Seg
             label={t('language')}
             value={locale}
-            options={MENU_LANGUAGES.map((l) => ({ value: l.code as typeof locale, label: l.name, lang: l.code }))}
-            onChange={(v) => useGuestStore.setState({ locale: v })}
+            options={languages.map((l) => ({ value: l.code, label: l.name, lang: l.code }))}
+            onChange={setLanguage}
           />
         </Row>
         {chatPassport ? (

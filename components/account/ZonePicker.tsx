@@ -7,17 +7,21 @@ import { useMemo, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
-import { profileActions } from '@/lib/api/hooks/auth';
 import { getData } from '@/lib/data/load';
+import type { DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
 import { useAccountStore } from '@/stores/account';
 import { autoHomeIso, countryZones } from './countryZones';
 import s from './account.module.css';
 
-export function ZonePicker({ onDone }: { onDone(): void }) {
+/**
+ * `onSave` — запис вибору (кабінет: одразу на пристрої, потім на сервері, відмова — назад). Країна й пояс — завжди одним
+ * записом: показана країна — та, що на пристрої (після відмови сервера повертається й вона).
+ */
+export function ZonePicker({ onDone, onSave }: { onDone(): void; onSave(patch: DeviceSettingsPatch): void }) {
   const t = useTranslations('account.settings');
   const acc = useAccountStore();
   const autoIso = useMemo(() => autoHomeIso(), []);
-  const [iso, setIso] = useState(acc.homeCountry ?? autoIso);
+  const iso = acc.homeCountry ?? autoIso;
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
   const data = getData();
@@ -57,12 +61,10 @@ export function ZonePicker({ onDone }: { onDone(): void }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setIso(x.iso);
                       setPicking(false);
                       setQuery('');
                       const z = countryZones(x.iso);
-                      void profileActions.update({ settings: { homeCountry: x.iso } });
-                      void profileActions.update({ settings: { homeZoneId: z[0]?.id ?? null } });
+                      onSave({ homeCountry: x.iso, homeZoneId: z[0]?.id ?? null });
                     }}
                     className={cn('t2f-focus t2f-transition', s.option)}
                   >
@@ -93,10 +95,7 @@ export function ZonePicker({ onDone }: { onDone(): void }) {
                 type="button"
                 role="radio"
                 aria-checked={z.id === zoneId}
-                onClick={() => {
-                  void profileActions.update({ settings: { homeCountry: iso } });
-                  void profileActions.update({ settings: { homeZoneId: z.id } });
-                }}
+                onClick={() => onSave({ homeCountry: iso, homeZoneId: z.id })}
                 className={cn('t2f-focus t2f-transition', s.zone)}
               >
                 <span className={s.zoneUtc}>{z.label}</span>
@@ -115,11 +114,7 @@ export function ZonePicker({ onDone }: { onDone(): void }) {
         </button>
         <button
           type="button"
-          onClick={() => {
-            void profileActions.update({ settings: { homeCountry: null } });
-            void profileActions.update({ settings: { homeZoneId: null } });
-            setIso(autoIso);
-          }}
+          onClick={() => onSave({ homeCountry: null, homeZoneId: null })}
           className={cn('t2f-focus', s.link)}
         >
           <Icon name="map" size={16} />

@@ -14,7 +14,7 @@ import type { Profile, ProfileService } from '@/lib/api/contracts/profile';
 import { fail, ok } from '@/lib/api/result';
 import { setServicesForTest } from '@/lib/api/services';
 import { formatClock, setTimeHour12 } from '@/lib/i18n/time';
-import { useHour12 } from '@/lib/prelaunch/hour12';
+import { useHour12 } from '@/lib/prelaunch/accountSettings';
 import uk from '@/messages/uk.json';
 import { ACCOUNT_STORAGE_KEY, useAccountStore } from '@/stores/account';
 

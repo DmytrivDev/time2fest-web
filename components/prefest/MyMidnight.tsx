@@ -42,7 +42,10 @@ export function MyMidnight() {
   const [busy, setBusy] = useState(false);
 
   const total = model.zones.length;
-  const fallback = ready ? defaultCountry(model, viewerZone(model, viewerOffsetMinutes(model.firstMidnightMs))) : null;
+  // Країна й пояс з кабінету (мовне дерево), інакше — найвідоміша країна поясу відвідувача.
+  const homeCountry = site?.home ? model.countriesByIso.get(site.home.iso) : undefined;
+  const home = homeCountry && site?.home ? { country: homeCountry, zoneId: site.home.zoneId } : null;
+  const fallback = ready ? (home ?? defaultCountry(model, viewerZone(model, viewerOffsetMinutes(model.firstMidnightMs)))) : null;
   const pickedCountry = picked ? model.countriesByIso.get(picked.iso) : undefined;
   const country: PrefestCountry | null = pickedCountry ?? fallback?.country ?? null;
   const zoneId = pickedCountry && picked ? picked.zoneId : (fallback?.zoneId ?? null);

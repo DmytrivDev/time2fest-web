@@ -15,8 +15,15 @@ import {
   type PrefestSite,
 } from '@/components/prefest/PrefestContext';
 import { getData } from '@/lib/data/load';
-import { holdViewerTimeZoneUtc, setDefaultTimeLocale, setTimeHour12, viewerZoneLabel } from '@/lib/i18n/time';
-import { useHour12 } from '@/lib/prelaunch/hour12';
+import {
+  holdViewerTimeZoneUtc,
+  setDefaultTimeLocale,
+  setTimeHour12,
+  setViewerZoneChoice,
+  viewerZoneChoice,
+  viewerZoneLabel,
+} from '@/lib/i18n/time';
+import { homeZoneChoice, useDeviceSettings } from '@/lib/prelaunch/accountSettings';
 import { buildPrefestModel } from '@/lib/prefest/model';
 import { PRELAUNCH_CELEBRATIONS } from '@/lib/prelaunch/celebrations';
 import { countryPath, localeHref } from '@/lib/prelaunch/href';
@@ -68,8 +75,10 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
     holdViewerTimeZoneUtc(false);
     setHydrated(true);
   }, []);
-  // Формат часу 12/24 год — вибір людини з кабінету (типово 24 год), для всього часу сторінки (`formatClock`).
-  const hour12 = useHour12(hydrated);
+  // Налаштування кабінету (пристрій; для того, хто увійшов, — з профілю на сервері): формат часу 12/24 год (типово
+  // 24 год) для всього часу сторінки (`formatClock`) і «Країна й часовий пояс» (нижче, коли є каталог мовою сторінки).
+  const device = useDeviceSettings(hydrated);
+  const hour12 = device.hour12;
   setTimeHour12(hour12);
   const [source] = useState(createDeviceTimeSource);
   const value = useMemo(() => {
@@ -91,6 +100,9 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
       zoneStory: (iso, zoneId) => site.stories[unitKey(iso, zoneId)],
       inCountry: (iso) => inCountryOf(site, iso),
       zoneCity: (timeZone) => {
+        // Пояс, обраний у кабінеті, — з містом, яке там показано («за твоїм часом (Варшава)»).
+        const chosen = viewerZoneChoice();
+        if (chosen && chosen.timeZone === timeZone) return chosen.label;
         const raw = (timeZone.split('/').pop() ?? '').toLowerCase();
         const city = data.citiesById.get(ZONE_CITY_IDS[raw] ?? raw.replace(/_/g, '-'));
         if (city) return city.name.uk;
@@ -100,17 +112,28 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
     };
     return { data, model, prefestSite };
   }, [site]);
+  // «Країна й часовий пояс» з кабінету: весь «твій час» сторінки — за цим поясом, з його містом у підписах; «Коли Новий рік
+  // прийде до тебе?» відкривається з цією країною. Не обрано — пояс пристрою, як і був.
+  const choice = useMemo(
+    () => homeZoneChoice(value.data, device.homeCountry, device.homeZoneId),
+    [value.data, device.homeCountry, device.homeZoneId],
+  );
+  setViewerZoneChoice(choice);
+  const prefestSite = useMemo<PrefestSite>(
+    () => ({ ...value.prefestSite, home: choice ? { iso: choice.iso, zoneId: choice.zoneId } : null }),
+    [value.prefestSite, choice],
+  );
   // До гідратації підписи часу — «за UTC» (час у HTML теж за UTC); після — звичайні «за твоїм часом».
   const messages = useMessages();
   const utcMessages = useMemo(() => utcWording(messages, site.locale), [messages, site.locale]);
-  // Новий формат часу — нові тексти (той самий вміст, інший об’єкт): так само, як після гідратації, усі підписи з часом
-  // малюються наново, без перезавантаження сторінки.
+  // Новий формат часу чи пояс — нові тексти (той самий вміст, інший об’єкт): так само, як після гідратації, усі підписи з
+  // часом малюються наново, без перезавантаження сторінки.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const liveMessages = useMemo(() => ({ ...messages }), [messages, hour12]);
+  const liveMessages = useMemo(() => ({ ...messages }), [messages, hour12, choice]);
   return (
     <NextIntlClientProvider locale={site.locale} messages={hydrated ? liveMessages : utcMessages}>
       <TimeProvider source={source}>
-        <PrefestProvider model={value.model} data={value.data} site={value.prefestSite}>
+        <PrefestProvider model={value.model} data={value.data} site={prefestSite}>
           {children}
         </PrefestProvider>
       </TimeProvider>

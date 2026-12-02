@@ -68,6 +68,8 @@ export interface PrefestSite {
   expectedKinds?: (iso: string, zoneId: string) => readonly ExpectedKind[];
   /** Тексти набору для неголовного поясу країни (`ISO@пояс`); немає — тексти країни. */
   zoneStory?: (iso: string, zoneId: string) => CountryStory | undefined;
+  /** Країна й пояс, обрані в кабінеті («Налаштування» → «Країна й часовий пояс»); `null` — пояс пристрою. */
+  home?: { iso: string; zoneId: string } | null;
 }
 
 interface PrefestContextValue {
@@ -79,6 +81,11 @@ interface PrefestContextValue {
 }
 
 const Ctx = createContext<PrefestContextValue | null>(null);
+
+/** Мовне дерево сторінки, якщо компонент усередині `PrefestProvider` мовного дерева; інакше `null` (сайт свята). */
+export function usePrefestSite(): PrefestSite | null {
+  return useContext(Ctx)?.site ?? null;
+}
 
 export function usePrefest(): PrefestContextValue {
   const v = useContext(Ctx);
