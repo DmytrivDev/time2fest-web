@@ -17,6 +17,9 @@ export interface NotificationsServiceDeps {
   log: NotifLog;
 }
 
+/** `added` events of one `createMany` call published concurrently (Centrifugo HTTP API calls). */
+const CREATE_MANY_PUBLISH_PARALLEL = 32;
+
 export type CreateResult = { created: true } | { created: false; reason: 'suppressed' | 'duplicate' };
 
 /** The wire item of a stored new notification (unread). */
@@ -64,11 +67,17 @@ export function createNotificationsService(deps: NotificationsServiceDeps): Noti
     async createMany(rows) {
       const inserted = await store.createMany(rows);
       const byKey = new Map(rows.map((r) => [`${r.subject}\u0000${r.item.id}`, r.item]));
-      for (const row of inserted) {
+      const created = inserted.flatMap((row) => {
         const item = byKey.get(`${row.subject}\u0000${row.id}`);
-        if (item === undefined) continue;
-        metric('notif.created', { kind: item.kind });
-        await publisher.publish(row.subject, { type: 'added', item: toNotif(item) });
+        return item === undefined ? [] : [{ subject: row.subject, item }];
+      });
+      // One metric line per kind and call (`count`), and the `added` events a few at a time: the live job hands
+      // pages of 1 000 here, and one-by-one publishes dominated its NFR-4 budget (PA6 measure).
+      const perKind = new Map<string, number>();
+      for (const c of created) perKind.set(c.item.kind, (perKind.get(c.item.kind) ?? 0) + 1);
+      for (const [kind, count] of perKind) metric('notif.created', { kind, count });
+      for (let i = 0; i < created.length; i += CREATE_MANY_PUBLISH_PARALLEL) {
+        await Promise.all(created.slice(i, i + CREATE_MANY_PUBLISH_PARALLEL).map((c) => publisher.publish(c.subject, { type: 'added', item: toNotif(c.item) })));
       }
       return inserted.length;
     },
