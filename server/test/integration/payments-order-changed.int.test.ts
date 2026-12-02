@@ -14,13 +14,12 @@
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startBackground } from '../../src/container';
-import { notificationsOf } from '../../src/endpoints/deps';
+import { notificationsOf, rightsOf } from '../../src/endpoints/deps';
 import type { EventBus } from '../../src/events/bus';
 import type { EventSubscriber, InternalEvent } from '../../src/events/ports';
 import type { MailService } from '../../src/mail/ports';
 import { passPurchaseConsentMailId } from '../../src/mail/templates/passPurchaseConsent';
 import { passRefundAutoMailId } from '../../src/mail/templates/passRefundAuto';
-import { rightsDbOf } from '../../src/auth/pool';
 import { createPayNotifSubscriber, type PayNotifDeps } from '../../src/notifications/payments';
 import { ORDER_CHANGED_TOPIC, type OrderChangedPayload } from '../../src/payments/events';
 import { signIn, type CookieJar } from '../support/authClient';
@@ -123,7 +122,7 @@ beforeAll(async () => {
         return service.create(subject, item);
       },
     },
-    db: () => rightsDbOf(p.h.deps),
+    accounts: rightsOf(p.h.deps).profiles,
     now: () => p.h.deps.clock.now(),
     alarm: { raise: (a) => p.h.deps.alarm.raise(a) },
     log: { warn: (f) => p.h.deps.log.warn(f) },

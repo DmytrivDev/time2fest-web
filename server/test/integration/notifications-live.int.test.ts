@@ -6,6 +6,7 @@
  *   no pass → nothing; a repeated run → no duplicates; an unattached device pass of a guest counts;
  * - AC-36: the row's late rule stops at the event moment, and a run at/after midnight creates nothing;
  * - AC-38: a pass revoked before T−15 → nothing;
+ * - S19-04: an unattached device pass counts for the guest of that device only, never for an account on it;
  * - AC-10: `live` off (or everything off) → nothing; turned on later → still nothing;
  * - W21 door `notif-create`: a cookie-less first call makes the guest and answers 200; a repeat is a duplicate; the
  *   settings gate applies to toggle kinds, not to `pay`; a key not of its kind is refused;
@@ -139,6 +140,20 @@ describe('notifications: live at T−15', { timeout: 300_000 }, () => {
     const revoked = await subject({ pass: 'revoked', schedule: [String(a.eventId)] });
     await run([a], a.at);
     expect(await items(revoked)).toEqual([]);
+  });
+
+  it('S19-04: an unattached device pass counts only for the guest of that device, not another account on it', async () => {
+    const guest = await subject({ pass: 'device', schedule: [String(a.eventId)] });
+    const { rows } = await h.pool.query<{ device_id: string }>('SELECT device_id FROM users WHERE id = $1::uuid', [guest]);
+    const other = randomUUID();
+    await h.pool.query(
+      `INSERT INTO users (id, name, email, email_verified, is_anonymous, device_id, updated_at) VALUES ($1, '', $2, true, false, $3, now())`,
+      [other, `acct-${other}@t2f.test`, rows[0]?.device_id],
+    );
+    await h.pool.query(`INSERT INTO profiles (subject_id, schedule, updated_at) VALUES ($1, $2::text[], now())`, [other, [String(a.eventId)]]);
+    await run([a], a.at);
+    expect((await items(guest)).map((i) => i.key)).toEqual([`live:${season}:${a.eventId}`]);
+    expect(await items(other)).toEqual([]);
   });
 
   it('AC-10: live off or everything off → nothing; turned on later → still nothing', async () => {

@@ -1,10 +1,10 @@
 /**
  * `/api/me/notifications*` and `/api/me/notification-settings` (SPEC-19 W8, AC-4 ... AC-7, AC-11, AC-14, A4):
- * - `GET /api/me/notifications` (no `subject` field): the 60 newest items of the session's subject; without a session
+ * - `GET /api/me/notifications` (no `subject` field, `notif-list`): the 60 newest items of the session's subject; without a session
  *   `{items: []}` and no guest is created.
  * - `POST /api/me/notifications/read` (`subject: 'required'`, 4 KiB, `notif-read`): `{ids}` (1..60) or `{all: true}`;
  *   foreign and unknown ids are skipped silently; answers 204.
- * - `GET /api/me/notification-settings` (no `subject` field): the stored settings, the defaults without a session.
+ * - `GET /api/me/notification-settings` (no `subject` field, `notif-list`): the stored settings, the defaults without a session.
  * - `PATCH /api/me/notification-settings` (`subject: 'required'`, 4 KiB, `notif-settings`): a partial body over the
  *   five toggle kinds (`pay`/`account` are refused by the strict schema), merged by `applyNotifSettingsPatch`.
  * The subject is only ever the session's. Sorted by key.
@@ -24,6 +24,7 @@ export const notificationRoutes: readonly RouteRow[] = [
     method: 'GET',
     path: '/api/me/notifications',
     needs: ['db'],
+    rateLimit: 'notif-list',
     async handler(ctx) {
       if (ctx.subject === undefined) return { ok: true, value: { items: [] } };
       const items = await notificationsOf(ctx.deps).service.list(ctx.subject);
@@ -51,6 +52,7 @@ export const notificationRoutes: readonly RouteRow[] = [
     method: 'GET',
     path: '/api/me/notification-settings',
     needs: ['db'],
+    rateLimit: 'notif-list',
     async handler(ctx) {
       if (ctx.subject === undefined) return { ok: true, value: DEFAULT_NOTIF_SETTINGS };
       return { ok: true, value: await notificationsOf(ctx.deps).service.getSettings(ctx.subject) };

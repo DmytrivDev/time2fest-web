@@ -19,7 +19,7 @@ import { applyEvent, wireStatus, type OrderEffect, type OrderEvent, type RefundR
 import { safeReturnPath } from '../domain/payments/returnPath';
 import type { SiteRecord } from '../domain/site/snapshot';
 import type { PassView } from '../domain/rights/passView';
-import type { RightsDb, RightsQuery } from '../rights/ports';
+import type { AccountFacts, RightsDb, RightsQuery } from '../rights/ports';
 import type { CardTesting } from './cardTesting';
 import type { CreemPort } from './ports';
 import { canSee, ordersStore, seenByDeviceOnly, type OrderRow, type OrderViewer, type OrdersStore } from './store';
@@ -42,6 +42,11 @@ export interface PaymentsServiceDeps {
    */
   cardTesting?: Pick<CardTesting, 'admit'>;
   publish(accountId: string | null, order: Order): Promise<void>;
+  /**
+   * SPEC-19 [П-7] (AC-27, AC-28): the rights read port; with it `status` adds `accountNotice: 'setup'` for the buyer
+   * account of a `paid` order whose profile has no nick. Absent → no notice.
+   */
+  accounts?: Pick<AccountFacts, 'hasNick'>;
   newId(): string;
   store?: OrdersStore;
   log: { warn(fields: Record<string, unknown>): void };
@@ -279,7 +284,11 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     async status(id, viewer) {
       const row = await store.byId(await deps.db(), id);
       if (row === null || !canSee(row, viewer)) return notFound();
-      return { ok: true, value: wireFor(row, viewer) };
+      const wire = wireFor(row, viewer);
+      // Derived on each read, never stored: it disappears once a nick is saved. Only the buyer account itself sees it.
+      const setup =
+        wire.status === 'paid' && viewer.accountId !== null && row.accountId === viewer.accountId && deps.accounts !== undefined && !(await deps.accounts.hasNick(viewer.accountId));
+      return { ok: true, value: setup ? { ...wire, accountNotice: 'setup' } : wire };
     },
 
     async cancel(id, viewer) {

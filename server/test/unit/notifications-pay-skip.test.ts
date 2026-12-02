@@ -3,12 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { deliverOrderChanged, type PayNotifDeps } from '../../src/notifications/payments';
 
 describe('pay notifications skip reason account-deleted', () => {
-  it.each(['refund-started', 'refunded'] as const)('%s → nothing created, no db read', async (change) => {
+  it.each(['refund-started', 'refunded'] as const)('%s → nothing created, no account read', async (change) => {
     const create = vi.fn();
-    const db = vi.fn();
-    const deps = { service: { create }, db, now: () => 1, alarm: { raise: vi.fn() }, log: { warn: vi.fn() } } as unknown as PayNotifDeps;
+    const userExists = vi.fn();
+    const hasNick = vi.fn();
+    const deps = { service: { create }, accounts: { userExists, hasNick }, now: () => 1, alarm: { raise: vi.fn() }, log: { warn: vi.fn() } } as unknown as PayNotifDeps;
     await deliverOrderChanged(deps, { subject: 's', accountId: 'a', orderId: 'o1', season: '2027', change, reason: 'account-deleted' });
     expect(create).not.toHaveBeenCalled();
-    expect(db).not.toHaveBeenCalled();
+    expect(userExists).not.toHaveBeenCalled();
+    expect(hasNick).not.toHaveBeenCalled();
   });
 });

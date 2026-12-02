@@ -1,6 +1,6 @@
 /**
  * SPEC-19 notifications ports (W7): the storage, the publisher and the clock the service works over. The service
- * never imports an adapter; `endpoints/notificationsWiring.ts` builds the real ones from the deps.
+ * never imports an adapter; `notificationsOf` in `endpoints/deps.ts` builds the real ones from the deps.
  */
 import type { Notif, NotifEvent, NotifKind, NotifParamsByKind, NotifReadTarget, NotifSettings } from '@time2fest/contracts';
 

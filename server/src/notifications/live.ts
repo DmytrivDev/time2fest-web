@@ -51,7 +51,7 @@ WITH holders AS (
    WHERE x.season = $2 AND x.attached_user_id IS NOT NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
   UNION
   SELECT u.id::text FROM users u JOIN passes x ON x.device_id = u.device_id
-   WHERE x.season = $2 AND x.attached_user_id IS NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
+   WHERE u.is_anonymous AND x.season = $2 AND x.attached_user_id IS NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
 )
 SELECT p.subject_id FROM profiles p
   JOIN holders h ON h.subject = p.subject_id

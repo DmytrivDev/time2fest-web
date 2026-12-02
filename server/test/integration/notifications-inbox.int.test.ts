@@ -118,14 +118,20 @@ describe('limits (AC-11)', () => {
 
 describe('load (NFR-2)', () => {
   it('p95 of GET /api/me/notifications with 60 items <= 300 ms over 2 000 requests', { timeout: 120_000 }, async () => {
-    const w = await guest(h, made);
-    await svc().create(w.subject, payItem(`load-${runTag}`, T0));
-    for (let i = 0; i < 59; i++) await svc().create(w.subject, stampItem(`ld${i}`, T0 + 1 + i));
-    expect(await listOf(h, w.jar)).toHaveLength(60);
+    // 20 readers × 100 requests: each stays under its `notif-list` row (120 a minute per subject/device, S19-02).
+    const readers: Awaited<ReturnType<typeof guest>>[] = [];
+    for (let r = 0; r < 20; r++) {
+      const w = await guest(h, made);
+      await svc().create(w.subject, payItem(`load-${runTag}`, T0));
+      for (let i = 0; i < 59; i++) await svc().create(w.subject, stampItem(`ld${i}`, T0 + 1 + i));
+      readers.push(w);
+    }
+    expect(await listOf(h, readers[0]!.jar)).toHaveLength(60);
     const times: number[] = [];
     let next = 0;
     const worker = async () => {
       while (next < 2_000) {
+        const w = readers[next % readers.length]!;
         next += 1;
         const t = performance.now();
         const res = await h.call('/api/me/notifications', { jar: w.jar });

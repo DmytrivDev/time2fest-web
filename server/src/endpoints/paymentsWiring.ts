@@ -108,6 +108,7 @@ function build(deps: Deps): PaymentsBundle {
     passes: { passOwnedByEmail: (email) => passes().passOwnedByEmail(email), view: (input) => passes().view(input) },
     cardTesting,
     publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),
+    accounts: { hasNick: (subject) => rightsOf(deps).profiles.hasNick(subject) },
     newId: () => randomUUID(),
     log: { warn: log.warn },
   });

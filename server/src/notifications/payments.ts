@@ -15,7 +15,7 @@ import type { NotifParamsByKind } from '@time2fest/contracts';
 import { notifKeys } from '../domain/notifications/keys';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { isOrderChangedPayload, ORDER_CHANGED_TOPIC, type OrderChangedPayload } from '../payments/events';
-import type { RightsQuery } from '../rights/ports';
+import type { AccountFacts } from '../rights/ports';
 import type { NewNotif } from './ports';
 import type { NotificationsService } from './service';
 
@@ -25,7 +25,8 @@ export const PAY_RETRY_DELAYS_MS: readonly number[] = [1_000, 5_000, 25_000];
 
 export interface PayNotifDeps {
   service: Pick<NotificationsService, 'create'>;
-  db(): Promise<RightsQuery>;
+  /** The rights read port (`rightsOf(deps).profiles`): users / profiles are rights tables (A19-02). */
+  accounts: AccountFacts;
   now(): number;
   alarm: { raise(a: { level: 'page' | 'log'; source: string; code: string; details?: Record<string, unknown> }): void };
   log: { warn(fields: Record<string, unknown>): void };
@@ -33,31 +34,19 @@ export interface PayNotifDeps {
   retryDelaysMs?: readonly number[];
 }
 
-async function userExists(q: RightsQuery, id: string): Promise<boolean> {
-  const res = await q.query(`SELECT 1 FROM users WHERE id::text = $1`, [id]);
-  return res.rowCount > 0;
-}
-
-/** `true` when the account has a profile row with a nick (read-only). */
-export async function hasNick(q: RightsQuery, subject: string): Promise<boolean> {
-  const res = await q.query<{ nick: string | null }>(`SELECT nick FROM profiles WHERE subject_id = $1`, [subject]);
-  const nick = res.rows[0]?.nick;
-  return typeof nick === 'string' && nick !== '';
-}
-
 /** Creates the items of one event (idempotent by key). */
 export async function deliverOrderChanged(deps: PayNotifDeps, p: OrderChangedPayload): Promise<void> {
   // Owner rule 2026-12-02: `account-deleted` is only a checkout completing after the erase: nobody is left to get a bell item.
   if (p.reason === 'account-deleted') return;
-  const q = await deps.db();
-  const accountAlive = p.accountId !== null && (await userExists(q, p.accountId));
+  const { accounts } = deps;
+  const accountAlive = p.accountId !== null && (await accounts.userExists(p.accountId));
   const subject = accountAlive && p.accountId !== null ? p.accountId : p.subject;
-  if (!accountAlive && !(await userExists(q, subject))) return;
+  if (!accountAlive && !(await accounts.userExists(subject))) return;
   const now = deps.now();
   const params: NotifParamsByKind['pay'] = { change: p.change, orderId: p.orderId, ...(p.reason !== undefined ? { reason: p.reason } : {}) };
   const pay: NewNotif = { id: notifKeys.pay(p.season, p.orderId, p.change), kind: 'pay', season: p.season, params, href: PAY_NOTIF_HREF, createdAt: now };
   await deps.service.create(subject, pay);
-  if (p.change === 'paid' && accountAlive && !(await hasNick(q, subject))) {
+  if (p.change === 'paid' && accountAlive && !(await accounts.hasNick(subject))) {
     const account: NewNotif = { id: notifKeys.account(p.season), kind: 'account', season: p.season, params: { action: 'setup' }, href: ACCOUNT_NOTIF_HREF, createdAt: now };
     await deps.service.create(subject, account);
   }

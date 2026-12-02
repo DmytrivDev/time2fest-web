@@ -7,8 +7,7 @@ import { createCatalogR2Subscriber } from '../catalog/copy';
 import { modeStateOf } from '../chat/mode';
 import { createTimePendingSubscriber, type TimePendingDeps, type TimePendingEventBase } from '../chat/timePending';
 import { realClock } from '../clock';
-import { rightsDbOf } from '../auth/pool';
-import { chatOf, chatSystemOf, notificationsOf } from '../endpoints/deps';
+import { chatOf, chatSystemOf, notificationsOf, rightsOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { createLiveFanOutSubscribers } from '../live/fanout';
@@ -108,7 +107,7 @@ const notifPay = createPayNotifSubscriber(async () => {
   const deps = await processDeps();
   return {
     service: notificationsOf(deps).service,
-    db: () => rightsDbOf(deps),
+    accounts: rightsOf(deps).profiles,
     now: () => deps.clock.now(),
     alarm: { raise: (a) => deps.alarm.raise(a) },
     log: { warn: (f) => deps.log.warn(f) },
