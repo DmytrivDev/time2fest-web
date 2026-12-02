@@ -16,8 +16,6 @@ import { createHttpSite } from './site';
 import { buildSnapshot } from '../site/buildSnapshot';
 import { getData } from '@/lib/data/load';
 import type { HttpDomain } from './domains';
-// Передстартова збірка додає тут домени на пристрої (сповіщення до SPEC-19); в інших збірках — порожньо.
-import { prelaunchFactories } from '@/lib/api/http/prelaunchFactories';
 
 /** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (як `site.ts`). */
 const realtimeLoader = process.env.NEXT_PUBLIC_REALTIME_URL
@@ -38,4 +36,4 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   live: () => createHttpLive({ buildChains: () => [...getData().chainsByEventId.values()] }),
 };
 
-export const httpFactories: ServiceFactories = { ...factories, ...prelaunchFactories };
+export const httpFactories: ServiceFactories = factories;
