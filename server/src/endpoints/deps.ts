@@ -14,6 +14,10 @@ import { publishSessionEvent } from '../auth/events';
 import { publishPassEvent, publishProfileEvent } from '../rights/events';
 import type { RightsLinkPorts } from '../rights/links';
 import { createPassService, type PassService } from '../rights/passes';
+import type { NotificationsStore, NotifPublisher } from '../notifications/ports';
+import { createNotifPublisher } from '../notifications/publish';
+import { createNotificationsService, type NotificationsService } from '../notifications/service';
+import { createNotificationsStore } from '../notifications/store';
 import { createScheduleService, type ScheduleService } from '../rights/schedule';
 import { scheduleCatalogFrom } from '../domain/rights/schedule';
 import type { ScheduleCatalog } from '@time2fest/rules/schedule';
@@ -656,6 +660,27 @@ export function chatSystemOf(served: Deps): ChatSystem {
     chatSystemCache.set(chat, system);
   }
   return system;
+}
+
+/** The notifications ports and service of `served`'s process root (SPEC-19 W7): built once, over the rights pool and the personal `notif` channel. */
+export interface NotificationsServices {
+  store: NotificationsStore;
+  publisher: NotifPublisher;
+  service: NotificationsService;
+}
+const notificationsCache = processSingleton('deps.notifications', () => new WeakMap<Deps, NotificationsServices>());
+
+export function notificationsOf(served: Deps): NotificationsServices {
+  const deps = presenceRootOf(served);
+  let built = notificationsCache.get(deps);
+  if (built === undefined) {
+    const store = createNotificationsStore(() => rightsDbOf(deps));
+    const publisher = createNotifPublisher({ publisher: () => deps.realtime?.publisher, log: deps.log });
+    const clock = { now: () => deps.clock.now() };
+    built = { store, publisher, service: createNotificationsService({ store, publisher, clock, log: deps.log }) };
+    notificationsCache.set(deps, built);
+  }
+  return built;
 }
 
 /** The payments accessors (SPEC-17): one bundle per process root, built in `paymentsWiring.ts` (A17-03, A17-04). */

@@ -9,6 +9,7 @@
  * SPEC-15: handler `chat` (`chat/subjectData.ts`; messages and reactions over `chatOf` of the scope's deps).
  * SPEC-16: the `chat` handler also covers reports, held messages and the translation cache (AC-52, AC-53); declarative
  * `chat-reports` states the retention of reports (30 days after the holiday; purge job SPEC-20).
+ * SPEC-19: handler `notifications` (`notifications/subjectData.ts`; items and settings, erase deletes both).
  * SPEC-17: handler `orders` (`payments/subjectData.ts`; export, erase = anonymise — rows kept 3 years for accounting, К5).
  */
 import { rightsDbOf } from '../auth/pool';
@@ -19,7 +20,8 @@ import { trustedKey } from '../chat/hold';
 import { CHAT_RETENTION, createChatSubjectData } from '../chat/subjectData';
 import { idemKey } from '../platform/idempotency';
 import type { FastStore } from '../ports';
-import { chatOf } from '../endpoints/deps';
+import { chatOf, notificationsOf } from '../endpoints/deps';
+import { createNotificationsSubjectData } from '../notifications/subjectData';
 import { createOrdersSubjectData } from '../payments/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { assertRegistry } from '../platform/registry';
@@ -72,6 +74,7 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     description:
       'Daily IP fingerprint: rate-limit key only, no handler. Pseudonymous, not anonymous (a keyed hash of the address with a daily salt); IPv6 is counted per /64; all per-IP counters reset at UTC midnight.',
   },
+  createNotificationsSubjectData(() => notificationsOf(requireSubjectDataDeps()).store),
   createOrdersSubjectData(
     () => rightsDbOf(requireSubjectDataDeps()),
     () => requireSubjectDataDeps().clock.now(),

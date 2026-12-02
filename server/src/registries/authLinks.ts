@@ -7,7 +7,8 @@
  */
 import type { Deps } from '../endpoints/types';
 import { assertRegistry } from '../platform/registry';
-import { presenceLinkPortsOf, rightsLinkPortsOf } from '../endpoints/deps';
+import { notificationsOf, presenceLinkPortsOf, rightsLinkPortsOf } from '../endpoints/deps';
+import { createNotificationsLink } from '../notifications/links';
 import { createOrdersLink } from '../payments/links';
 import { rightsDbOf } from '../auth/pool';
 import { createPresenceLinks } from '../presence/links';
@@ -30,6 +31,10 @@ export interface AuthLinkHandler {
 export const authLinkRegistry: readonly AuthLinkHandler[] = [
   ...createRightsLinks<Deps>((deps) => rightsLinkPortsOf(deps)),
   ...createPresenceLinks<Deps>((deps) => presenceLinkPortsOf(deps)),
+  createNotificationsLink<Deps>((deps) => {
+    const { store, publisher } = notificationsOf(deps);
+    return { store, publisher, clock: { now: () => deps.clock.now() } };
+  }),
   createOrdersLink<Deps>((deps) => ({ db: () => rightsDbOf(deps) })),
 ].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
 
