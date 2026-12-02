@@ -17,7 +17,8 @@ import {
 import { getData } from '@/lib/data/load';
 import { holdViewerTimeZoneUtc, setDefaultTimeLocale, setTimeHour12, viewerZoneLabel } from '@/lib/i18n/time';
 import { useHour12 } from '@/lib/prelaunch/hour12';
-import { buildPrefestModel, MAIN_CELEBRATIONS } from '@/lib/prefest/model';
+import { buildPrefestModel } from '@/lib/prefest/model';
+import { PRELAUNCH_CELEBRATIONS } from '@/lib/prelaunch/celebrations';
 import { countryPath, localeHref } from '@/lib/prelaunch/href';
 import {
   COUNTRY_EXTRAS,
@@ -30,14 +31,6 @@ import { createDeviceTimeSource } from '@/lib/time/deviceTimeSource';
 import { utcWording } from '@/lib/prelaunch/utcWording';
 import { unitKey } from '@/lib/prelaunch/kits';
 import { TimeProvider } from '@/lib/time/TimeProvider';
-
-/**
- * Головні місця розкладу передстартового сайту: Лас-Вегас замість Лос-Анджелеса (рішення власника 2026-11-18; той самий
- * пояс UTC−8). Сайт свята й `/before` — без змін.
- */
-const PRELAUNCH_CELEBRATIONS = MAIN_CELEBRATIONS.map((e) =>
-  e.iso === 'US' && e.city === 'Лос-Анджелес' ? { iso: 'US', city: 'Лас-Вегас', place: 'Лас-Вегас-Стріп', zoneId: 'utc-0800' } : e,
-);
 
 const MEDIA = (mediaJson as { items: Record<string, MediaItem> }).items;
 /** Очікувані трансляції «країна:пояс» → типи (`scripts/prelaunch/gen-expected.mjs`); немає запису — нейтрально. */
