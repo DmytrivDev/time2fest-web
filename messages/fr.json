@@ -1784,7 +1784,7 @@
       "missing": "Commande introuvable. Si tu as été débité, écris-nous et on règle ça.",
       "retry": "Revérifier",
       "help": "Aide",
-      "accountSetup": "Paiement reçu, ton pass est actif. Configure ton compte : ajoute un pseudo et un pays.",
+      "accountSetup": "Configure ton compte : ajoute un pseudo et un pays pour apparaître dans le chat.",
       "accountSetupAction": "Configurer"
     }
   },

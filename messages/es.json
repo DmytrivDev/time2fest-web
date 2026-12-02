@@ -1784,7 +1784,7 @@
       "missing": "No encontramos el pedido. Si se te ha cobrado, escríbenos y lo arreglamos.",
       "retry": "Comprobar de nuevo",
       "help": "Ayuda",
-      "accountSetup": "Pago recibido, tu pase está activo. Configura tu cuenta: añade un apodo y un país.",
+      "accountSetup": "Configura tu cuenta: añade un apodo y un país para aparecer en el chat.",
       "accountSetupAction": "Configurar"
     }
   },

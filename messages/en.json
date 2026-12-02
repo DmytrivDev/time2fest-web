@@ -1648,7 +1648,7 @@
       "missing": "Order not found. If you were charged, write to us and we will sort it out.",
       "retry": "Check again",
       "help": "Help",
-      "accountSetup": "Payment received, your pass is active. Set up your account: add a nickname and a country.",
+      "accountSetup": "Set up your account: add a nickname and a country to appear in the chat.",
       "accountSetupAction": "Set up"
     }
   },
