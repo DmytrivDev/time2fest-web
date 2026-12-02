@@ -2,7 +2,8 @@
  * Адаптер `sim` домену «Сповіщення»: тонка обгортка над стором імітації `stores/notifications` (він — «сервер»).
  * Нуль нової поведінки: кожен метод делегує наявній дії стору; результат — одразу (`Promise` для однакового контракту).
  */
-import { ok } from '../result';
+import { isNotifReadBody, isNotifSettingsPatch } from '@time2fest/contracts';
+import { fail, ok } from '../result';
 import type { NotifEvent, NotificationsService, NotifSettings } from '../contracts/notifications';
 import { NOTIF_TOGGLE_KINDS, useNotifStore } from '@/stores/notifications';
 
@@ -22,6 +23,8 @@ export function createSimNotifications(): NotificationsService {
       });
     },
     async markRead(target) {
+      // Ті самі правила, що й на сервері (AC-7, AC-11): невалідне тіло — `validation`.
+      if (!isNotifReadBody(target === 'all' ? { all: true } : { ids: [...target.ids] })) return fail('validation', { reason: 'invalid-input' });
       const st = useNotifStore.getState();
       if (target === 'all') st.markAllRead();
       else target.ids.forEach((id) => st.markRead(id));
@@ -31,6 +34,7 @@ export function createSimNotifications(): NotificationsService {
       return ok(settingsOf(useNotifStore.getState()));
     },
     async updateSettings(patch) {
+      if (!isNotifSettingsPatch(patch)) return fail('validation', { reason: 'invalid-input' });
       const st = useNotifStore.getState();
       if (patch.enabled !== undefined) st.setEnabled(patch.enabled);
       for (const k of NOTIF_TOGGLE_KINDS) {

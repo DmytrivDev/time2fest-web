@@ -9,6 +9,7 @@ import { createHttpCatalog } from './catalog';
 import { createHttpChat } from '@/lib/api/http/chat';
 import { createHttpCheckout } from './checkout';
 import { createHttpLive } from './live';
+import { createHttpNotifications } from './notifications';
 import { createHttpPassport } from '@/lib/api/http/passport';
 import { createHttpProfile } from '@/lib/api/http/profile';
 import { createHttpSite } from './site';
@@ -29,6 +30,7 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   catalog: () => createHttpCatalog(),
   chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData, sessionUrl: SESSION_URL }),
   checkout: () => createHttpCheckout({ transport: realtimeLoader, pollOpen: true }),
+  notifications: () => createHttpNotifications({ transport: realtimeLoader }),
   passport: () => createHttpPassport({ transport: realtimeLoader }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),

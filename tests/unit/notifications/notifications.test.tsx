@@ -24,7 +24,7 @@ function wrap(ui: React.ReactNode) {
 }
 
 beforeEach(() => {
-  useNotifStore.setState({ items: [], enabled: true, kinds: { live: true, stamp: true, reply: true, goal: true, streak: true } });
+  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: { live: true, stamp: true, reply: true, goal: true, streak: true } });
 });
 
 describe('стор сповіщень', () => {

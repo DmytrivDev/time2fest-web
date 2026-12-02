@@ -31,7 +31,7 @@ export function resetDeviceState(): void {
   useToastStore.setState({ said: [] });
   useAccountStore.getState().reset();
   useChatPrefs.getState().reset();
-  useNotifStore.setState({ items: [], enabled: true, kinds: Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, true])) as Record<(typeof NOTIF_TOGGLE_KINDS)[number], boolean> });
+  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, true])) as Record<(typeof NOTIF_TOGGLE_KINDS)[number], boolean> });
   useTvPrefs.setState({ show: 'all', welcomed: false });
   resetGuest();
   // Штампи, що чекали підтвердження сервера, належали попередньому гостю.
