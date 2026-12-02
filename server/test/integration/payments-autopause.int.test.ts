@@ -27,10 +27,13 @@ import {
   clientId,
   fakeKnobs,
   paymentsHarness,
+  resetCardTesting,
   resetFake,
   selectPass,
   setSwitch,
+  signedInJar,
   startBody,
+  subjectOf,
   until,
   type PaymentsHarness,
 } from './payments-support';
@@ -49,13 +52,19 @@ const failures = () => autopause().failureCount(Date.now());
 const alarmsOf = (code: string) => alarms.filter((a) => a.code === code);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** One start through the service (a fresh guest subject each time). */
+let account: string | null = null;
+
+/** One start through the service by one signed-in account (SPEC-19: a guest start is refused before Creem is called). */
 async function start(): Promise<unknown> {
   const svc = createPaymentsService(paymentsDepsOf(p.h.deps));
-  const subject = `ap-${randomUUID()}`;
-  subjects.push(subject);
-  const body = startBody(version, { email: testEmail('ap'), clientId: clientId() });
-  return svc.start({ subject, subjectKind: 'guest', device: `dev-${randomUUID()}`, origin: ORIGIN, body: body as never });
+  await resetCardTesting(p.h); // one account starts many times here: lift the per-account tight limit
+  if (account === null) {
+    const jar = await signedInJar(p, testEmail('ap'));
+    account = await subjectOf(p.h, jar);
+    subjects.push(account);
+  }
+  const body = startBody(version, { clientId: clientId() });
+  return svc.start({ subject: account, subjectKind: 'account', device: `dev-${randomUUID()}`, origin: ORIGIN, body: body as never });
 }
 
 /** Waits until the failure window holds `n`. */

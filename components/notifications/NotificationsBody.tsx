@@ -250,6 +250,7 @@ export function NotifSettings({
             <Switch
               label={<span className={s.setTitle}>{t('finance.title')}</span>}
               checked
+              disabled
               aria-disabled="true"
               aria-describedby={financeHintId}
               className={cn(s.switch, s.switchLocked)}

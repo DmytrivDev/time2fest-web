@@ -7,7 +7,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { runAxe } from '../fixtures/axe';
 import { payFromCard, signInInCard } from '../fixtures/cardSignIn';
-import { API_KEY, FAKE, consentAndPay, door, fakeControl, payOnFake, setupPayments } from '../fixtures/creemPay';
+import { API_KEY, FAKE, door, fakeControl, payOnFake, setupPayments } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test } from '@playwright/test';
 
