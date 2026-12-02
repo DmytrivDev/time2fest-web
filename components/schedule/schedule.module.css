@@ -362,7 +362,7 @@
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   gap: 10px;
   margin: 0;
-  padding: 2px 16px 14px 15px;
+  padding: var(--spacing-4) 16px 14px 15px; /* згори — відступ від рядка поясу (передстарт 1.6: було 2 px, картки липли до рядка) */
   list-style: none;
 }
 .slot,
@@ -569,7 +569,7 @@
   .slots {
     grid-template-columns: repeat(min(var(--cols, 4), 2), minmax(0, 1fr));
     gap: 8px;
-    padding: 8px 12px 12px 11px; /* Т6 (2026-11-16): відступ слотів від плашки пояса */
+    padding: var(--spacing-3) 12px 12px 11px; /* Т6 (2026-11-16): відступ слотів від плашки пояса; передстарт 1.6: згори 8 → 12 */
   }
   .slotX {
     display: none;
