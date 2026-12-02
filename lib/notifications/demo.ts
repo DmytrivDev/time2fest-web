@@ -2,12 +2,13 @@
  * Тестова збірка: «Сповіщення (лічильник)» у тестовій панелі й `window.__t2f.setNotifications(n)` — підкласти N нових
  * сповіщень усіх типів (замість лише числа на дзвіночку), щоб побачити список, «Нові · N» і «Позначити все прочитаним».
  */
+import type { NotifWithout } from '@/lib/api/contracts/notifications';
 import { useNotifStore, type Notif } from '@/stores/notifications';
 
-const SAMPLES: Omit<Notif, 'id' | 'read' | 'createdAt'>[] = [
-  { kind: 'live', params: { city: 'Париж', country: 'Франція', time: '01:00' }, href: '/country/frantsiia/', flag: 'FR' },
-  { kind: 'reply', params: { nick: 'Hiro', text: 'Happy New Year from Tokyo! And to you!' }, href: '/', flag: 'JP' },
-  { kind: 'stamp', params: { country: 'Японія', city: 'Токіо' }, href: '/passport/', flag: 'JP' },
+const SAMPLES: NotifWithout<'id' | 'read' | 'createdAt'>[] = [
+  { kind: 'live', params: { eventId: 'paris-2027', flagCode: 'FR', midnight: 1_798_758_000_000 }, href: '/country/frantsiia/', flag: 'FR' },
+  { kind: 'reply', params: { messageId: 'demo-reply', nick: 'Hiro', text: 'Happy New Year from Tokyo! And to you!' }, href: '/', flag: 'JP' },
+  { kind: 'stamp', params: { eventId: 'tokyo-2027', flagCode: 'JP' }, href: '/passport/', flag: 'JP' },
   { kind: 'goal', params: { count: 5, what: 'countries' }, href: '/passport/' },
   { kind: 'streak', params: { count: 3 }, href: '/passport/' },
 ];
@@ -26,7 +27,7 @@ export function seedDemoNotifications(n: number, now = machineNow()): void {
   const items: Notif[] = [];
   for (let i = 0; i < n; i += 1) {
     const x = SAMPLES[i % SAMPLES.length]!;
-    items.push({ ...x, id: `demo:${i}`, read: false, createdAt: now - i * 7 * 60_000 });
+    items.push({ ...x, id: `demo:${i}`, read: false, createdAt: now - i * 7 * 60_000 } as Notif);
   }
   useNotifStore.setState({ items });
 }

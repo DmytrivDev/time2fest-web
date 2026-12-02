@@ -1,6 +1,7 @@
 /** AC-50, NFR-8, NFR-9: дві галочки перед оплатою — дослівні тексти, кнопка неактивна до обох, згода йде в `start`. */
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAuthStore } from '@/stores/auth';
 import { PassBuy } from '@/components/pass/PassBuy';
 import { LEGAL_TEXT_VERSIONS } from '@/lib/api/contracts/checkout';
 import { getService } from '@/lib/api/services';
@@ -11,12 +12,17 @@ import es from '@/messages/es.json';
 import fr from '@/messages/fr.json';
 import { renderWithApp } from '../_support/render';
 
-const props = { onSignIn: vi.fn(), onCodeSent: vi.fn() };
+const props = {};
 const AGE = { uk: 'Мені 18 або більше років.', en: 'I am 18 or older.', es: 'Tengo 18 años o más.', fr: 'J’ai 18 ans ou plus.' };
 const SUPPLY_UK = /Я прошу почати надання паса негайно/;
 
 describe('форма пасу: згоди', () => {
-  beforeEach(() => usePassStore.getState().reset());
+  beforeEach(() => {
+    usePassStore.getState().reset();
+    // Згоди й оплата — лише для того, хто увійшов (SPEC-19).
+    useAuthStore.setState({ user: null, accounts: [], code: null, devicePass: null, sends: [], passes: {} });
+    useAuthStore.getState().signInVerified('olena@example.com', Date.now());
+  });
 
   it('дві галочки з підписами; «Оплатити» неактивна, доки не відмічено обидві; опис — через aria-describedby', async () => {
     renderWithApp(<PassBuy variant="page" {...props} />);
@@ -36,10 +42,9 @@ describe('форма пасу: згоди', () => {
     expect(pay()).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('клік по неактивній кнопці з правильним email не починає оплату', async () => {
+  it('клік по неактивній кнопці не починає оплату', async () => {
     const start = vi.spyOn(getService('checkout'), 'start');
     renderWithApp(<PassBuy variant="page" {...props} />);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'olena@example.com' } });
     fireEvent.click(screen.getByRole('button', { name: 'Оформити пас — $7' }));
     expect(start).not.toHaveBeenCalled();
   });
@@ -48,7 +53,6 @@ describe('форма пасу: згоди', () => {
     const start = vi.spyOn(getService('checkout'), 'start');
     renderWithApp(<PassBuy variant="page" {...props} />);
     await waitFor(() => expect(usePassStore.getState().priceVersion).toBe(1));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Email' }), { target: { value: 'olena@example.com' } });
     fireEvent.click(screen.getByRole('checkbox', { name: AGE.uk }));
     fireEvent.click(screen.getByRole('checkbox', { name: SUPPLY_UK }));
     await act(async () => {

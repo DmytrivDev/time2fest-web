@@ -9,6 +9,8 @@ export interface CheckoutSuiteCtx {
   pay(svc: CheckoutService, order: Order): Promise<void>;
   /** Another subject (other cookie jar) cannot read this subject's order (http only; the sim keeps one device). */
   isolatesSubjects: boolean;
+  /** The buyer of `svc` signs in with a verified email (SPEC-19: checkout needs an account). Sim: the sim sign-in; http: code sign-in on the jar (AP3). */
+  signIn?(svc: CheckoutService): Promise<void>;
 }
 
 type Res<T> = { ok: true; value: T } | { ok: false; error: { code: string; reason?: string } };
@@ -28,7 +30,6 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     const id = unique();
     return {
       product: { kind: 'pass' },
-      email: `buyer-${id}@example.com`,
       returnPath: '/pass/',
       clientId: `c-${id}`,
       priceVersion: ctx.priceVersion(),
@@ -37,9 +38,16 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     };
   };
 
+  /** One signed-in buyer (checkout without an account is `unauthorized/sign-in-required`). */
+  const buyer = async (): Promise<CheckoutService> => {
+    const svc = makeService();
+    await ctx.signIn?.(svc);
+    return svc;
+  };
+
   describe(name, () => {
     it('start returns an unfinished order and a payment page; a repeat with the same clientId returns the same order', async () => {
-      const svc = makeService();
+      const svc = await buyer();
       const req = request();
       const first = await unwrap(svc.start(req));
       expect(['open', 'pending']).toContain(first.order.status);
@@ -50,7 +58,7 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     });
 
     it('start without the consent, with a false box or with an unknown text version → validation', async () => {
-      const svc = makeService();
+      const svc = await buyer();
       const ok = request().consent;
       const bad: unknown[] = [undefined, { ...ok, age18: false }, { ...ok, immediateSupply: false }, { ...ok, textVersion: '1999-01-01' }];
       for (const consent of bad) {
@@ -60,14 +68,14 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     });
 
     it('a stale priceVersion → conflict / price-changed, and no order is left', async () => {
-      const svc = makeService();
+      const svc = await buyer();
       const r = await svc.start(request({ priceVersion: ctx.priceVersion() + 1 }));
       expect(r).toMatchObject({ ok: false, error: { code: 'conflict', reason: 'price-changed' } });
       expect(await unwrap(svc.open())).toEqual([]);
     });
 
     it('status reads the own order; an unknown id → not_found', async () => {
-      const svc = makeService();
+      const svc = await buyer();
       const { order } = await unwrap(svc.start(request()));
       expect((await unwrap(svc.status(order.id))).id).toBe(order.id);
       expect(await svc.status('no-such-order')).toMatchObject({ ok: false, error: { code: 'not_found' } });
@@ -75,8 +83,8 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
 
     it('another subject gets not_found for the order and cannot cancel it', async (t) => {
       if (!ctx.isolatesSubjects) return t.skip();
-      const owner = makeService();
-      const stranger = makeService();
+      const owner = await buyer();
+      const stranger = await buyer();
       const { order } = await unwrap(owner.start(request()));
       expect(await stranger.status(order.id)).toMatchObject({ ok: false, error: { code: 'not_found' } });
       expect(await stranger.cancel(order.id)).toMatchObject({ ok: false, error: { code: 'not_found' } });
@@ -84,7 +92,7 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     });
 
     it('the open list holds the unfinished order; cancel finishes it and it leaves the list', async () => {
-      const svc = makeService();
+      const svc = await buyer();
       const { order } = await unwrap(svc.start(request()));
       expect((await unwrap(svc.open())).map((o) => o.id)).toContain(order.id);
       expect((await unwrap(svc.cancel(order.id))).status).toBe('cancelled');
@@ -92,7 +100,7 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     });
 
     it('after the payment the order is paid and cancel → conflict / already-paid', async () => {
-      const svc = makeService();
+      const svc = await buyer();
       const { order } = await unwrap(svc.start(request()));
       await ctx.pay(svc, order);
       expect((await unwrap(svc.status(order.id))).status).toBe('paid');

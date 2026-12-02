@@ -13,6 +13,7 @@ import { testEmail } from '../support/testEmail';
 import {
   completedEvent,
   fakeDeliveries,
+  legacyGuestOrder,
   fakeKnobs,
   inboxRows,
   newJar,
@@ -77,9 +78,9 @@ afterAll(async () => {
 });
 
 describe('creem webhook processing', { timeout: 120_000 }, () => {
-  it('fake delivery + 2 redeliveries + a manual resend → one grant to the guest holder; paid on poll (AC-16, AC-17, EC-2, EC-5)', async () => {
+  it('fake delivery + 2 redeliveries + a manual resend → one grant to the (legacy) guest holder; paid on poll (AC-16, AC-17, EC-2, EC-5)', async () => {
     await fakeKnobs(p.fake, { webhookUrl: forwarder.url });
-    const o = await order('pr-dup');
+    const o = track(await legacyGuestOrder(p, version, testEmail('pr-dup')));
     expect((await payCheckout(p.fake, o.checkoutId)).ok).toBe(true);
     const first = await until(async () => (await fakeDeliveries(p.fake)).find((d) => d.eventType === 'checkout.completed'), 10_000);
     expect(first?.status).toBe(200);

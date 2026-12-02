@@ -286,20 +286,6 @@
   line-height: 1.45;
   color: var(--color-text-muted);
 }
-/* Інші шляхи: лінія, «Вже маєш акаунт? Увійти». */
-.alt {
-  margin-top: auto;
-  padding-top: 16px;
-  display: flex;
-  flex-direction: column;
-}
-.altLine {
-  margin: 0;
-  width: 100%;
-  height: 1px;
-  border: 0;
-  background: var(--color-border);
-}
 .linkRow {
   margin-top: 8px;
   display: flex;
@@ -780,8 +766,8 @@
 .perkItemOn .perkChevPhone {
   transform: rotate(180deg);
 }
-.perksHint {
-  margin: 6px 0 0;
+.perks .perksHint {
+  margin: var(--spacing-3) 0 0;
   font-size: 13px;
   color: var(--color-text-muted);
 }
@@ -1285,13 +1271,6 @@
   padding: 0 16px 16px;
   display: flex;
   flex-direction: column;
-}
-/* «Скажи тост за $10» між можливостями й оформленням (дошка `Pass-5-New`, 2026-11-12); на сторінці — під лінією. */
-.toastGift {
-  margin-top: 10px;
-}
-.toastGiftPage {
-  margin-top: 12px;
 }
 .windowTitle {
   display: inline-flex;

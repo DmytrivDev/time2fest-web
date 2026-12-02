@@ -1063,14 +1063,8 @@
     "gateDismiss": "Dismiss tip",
     "buy": {
       "eyebrow": "Get the Pass",
-      "titleGuest": "Get it in a minute",
+      "titleGuest": "Sign in to get the Pass",
       "titleSigned": "Get it for your account",
-      "google": "Get the Pass with Google",
-      "or": "or by email",
-      "emailHint": "Your receipt will be sent here. The Pass starts working on this device right after payment — no password needed.",
-      "emailHintStream": "Your receipt will be sent here. The Pass starts working on this device right after payment.",
-      "emailEmpty": "Enter your email — your receipt will be sent here.",
-      "emailInvalid": "Check the address — it looks like it has a typo. It should look like “name@example.com”.",
       "pay": "Get the Pass — {price}",
       "payNote": "Payment on the Creem page.",
       "payNoteStream": "Payment on the Creem page · the stream keeps playing.",
@@ -1080,14 +1074,6 @@
       "consentNeeded": "To pay, tick both boxes.",
       "consentGroup": "Confirmations before payment",
       "priceChanged": "The price has been updated — it is now {price}. Check it and press “Pay” again.",
-      "haveAccount": "Already have an account?",
-      "signIn": "Sign in",
-      "googleWait": "Taking you to Google…",
-      "googleFailed": "Google sign-in wasn’t completed — try again or get the Pass by email.",
-      "paidTitle": "The Pass is already active for this address",
-      "paidText": "No need to pay twice — sign in with this email and the Pass will switch on for this device.",
-      "paidHint": "We’ll send a sign-in code to this email.",
-      "paidSend": "Send code",
       "accountFor": "Getting the Pass for account",
       "notYou": "Not you?",
       "accountNote": "The Pass will be linked to this account. Your receipt will be sent here too.",
@@ -1124,7 +1110,6 @@
       "activeTextDevice": "Valid until the end of the 2026/27 season — no need to buy it again.",
       "toHome": "Back to home",
       "passport": "My New Year passport",
-      "emailNoDomain": "Check the address — it needs a domain after “@”, such as “example.com”.",
       "sending": "Sending…",
       "deviceNote": "The Pass works on this device. Sign in and it will be on all your devices.",
       "deviceSignIn": "Sign in with a code",
@@ -1312,11 +1297,7 @@
       "more": "and {count} more"
     },
     "dock": "New toast — {nick}: {text}",
-    "announcePaid": "Payment confirmed — your toast is in the “World” chat",
-    "passRow": {
-      "title": "Raise a toast for {price}",
-      "text": "…and get the New Year Pass as a gift"
-    }
+    "announcePaid": "Payment confirmed — your toast is in the “World” chat"
   },
   "supportPage": {
     "title": "Toasts of the World",
@@ -1715,7 +1696,9 @@
       "failed": "Could not check the payment — no connection. If you were charged, your pass switches on by itself.",
       "missing": "Order not found. If you were charged, write to us and we will sort it out.",
       "retry": "Check again",
-      "help": "Help"
+      "help": "Help",
+      "accountSetup": "Set up your account: add a nickname and a country to appear in the chat.",
+      "accountSetupAction": "Set up"
     }
   },
   "auth": {
@@ -2099,12 +2082,20 @@
       "live": {
         "title": "{city} is live now",
         "text": "From your schedule: midnight in {country} at {time} your time.",
-        "action": "Watch"
+        "action": "Watch",
+        "generic": {
+          "title": "Reminder from your schedule",
+          "text": "Midnight has arrived for a place on your schedule."
+        }
       },
       "stamp": {
         "title": "“{country}” stamp in your passport",
         "text": "You welcomed the New Year together with {city} — the stamp is already in your passport.",
-        "action": "Open passport"
+        "action": "Open passport",
+        "generic": {
+          "title": "New stamp in your passport",
+          "text": "You welcomed the New Year — the stamp is already in your passport."
+        }
       },
       "reply": {
         "title": "Reply from {nick}",
@@ -2127,6 +2118,42 @@
         "title": "Streak: {count, plural, one {# zone} other {# zones}} in a row",
         "text": "The New Year, zone after zone, with no gaps. Keep it up!",
         "action": "To passport"
+      },
+      "pay": {
+        "paid": {
+          "title": "Payment received, your pass is active",
+          "text": "Your New Year Pass is working. Thank you!",
+          "action": "Open pass"
+        },
+        "refund-started": {
+          "pass-owned": {
+            "title": "We are refunding you",
+            "text": "You already have an active pass, so we are refunding the second payment to the same card.",
+            "action": "Details"
+          },
+          "mismatch": {
+            "title": "We are refunding you",
+            "text": "The amount paid did not match the pass price, so the pass was not activated and we are refunding you.",
+            "action": "Details"
+          },
+          "other": {
+            "title": "We are refunding you",
+            "text": "The payment for the pass will be refunded to the same card.",
+            "action": "Details"
+          }
+        },
+        "refunded": {
+          "title": "Refund completed",
+          "text": "The refund for the pass is complete.",
+          "action": "Details"
+        }
+      },
+      "account": {
+        "setup": {
+          "title": "Set up your account",
+          "text": "Your pass is already on your account. Add a nickname and a country to show up in chat.",
+          "action": "Set up"
+        }
       }
     },
     "settings": {
@@ -2151,6 +2178,10 @@
       "streak": {
         "title": "Streak in a celebration",
         "hint": "Several zones in a row — 3, 5"
+      },
+      "finance": {
+        "title": "Payments",
+        "hint": "About pass payments and refunds. Always on — they can’t be switched off."
       }
     },
     "loading": "Loading notifications",

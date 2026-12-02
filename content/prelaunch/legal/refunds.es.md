@@ -20,7 +20,7 @@ Los pagos los procesa nuestro revendedor autorizado (Merchant of Record); su nom
 
 ## Cuándo recibe un reembolso {#refund}
 
-En un plazo de **30 días** desde la compra reembolsamos el precio íntegro del Pase por correo a support@time2fest.com, por cualquier motivo y sin comprobar si lo ha usado. El reembolso se gestiona a través de Creem al método de pago original. Algunos casos se reembolsan **automáticamente**, sin solicitud (un segundo Pase para el mismo correo o cuenta; un pago que no coincide con el pedido; un pago tras eliminar la cuenta); recibe un correo.
+En un plazo de **30 días** desde la compra reembolsamos el precio íntegro del Pase por correo a support@time2fest.com, por cualquier motivo y sin comprobar si lo ha usado. El reembolso se gestiona a través de Creem al método de pago original. Algunos casos se reembolsan **automáticamente**, sin solicitud (un segundo Pase para el mismo correo o cuenta; un pago que no coincide con el pedido); recibe un correo; un pago recibido después de eliminar la cuenta también se reembolsa automáticamente, y en ese caso el recibo del reembolso lo envía Creem. **Eliminar la cuenta no reembolsa por sí solo el pago del Pase.**
 
 ## Cuándo no hay reembolso {#no-refund}
 

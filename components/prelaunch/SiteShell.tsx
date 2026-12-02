@@ -5,11 +5,11 @@ import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/components/primitives/cn';
 import p from '@/components/prefest/prefest.module.css';
+import { useNotifMigration } from '@/lib/prelaunch/notifMigration';
 import type { PageKey } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { LangHint } from './LangHint';
 import { LangPathContext } from './LangSwitch';
-import { ReminderWatcher } from './ReminderWatcher';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SiteProvider } from './SiteProvider';
@@ -59,6 +59,7 @@ export function SiteShell({
   /** Вміст у контейнері сторінок сайту свята без колонки чату (як «Країни»): ширина й бокові поля як у шапки. */
   solo?: boolean;
 }) {
+  useNotifMigration();
   return (
     <SiteProvider site={site}>
       {/* Шторки (вибір поясу країни на телефоні): без чату на сторінці менеджер показує звичайну `Sheet`. */}
@@ -88,7 +89,6 @@ export function SiteShell({
             )}
             <SiteFooter locale={site.locale} />
             <LangHint locale={site.locale} />
-            <ReminderWatcher />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

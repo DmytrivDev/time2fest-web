@@ -2,10 +2,10 @@
 
 /**
  * Оформлення Новорічного пасу — тіло картки на сторінці (`S-PASS · …`) і у вікні під трансляцією (`O-PASS-BUY · …`).
- * Стани (дошки v100, правки v102): гість (Google або email; помилка email; «На цю адресу пас уже оформлено» → код для входу),
- * увійшов — без email («Оформлюємо на акаунт … · Не ти?»), «Відкриваємо оплату…» (і поки сервіс приймає замовлення),
+ * Стани (дошки v100, правки v102; з 2026-12-02 — SPEC-19): без входу — кроки входу в самій картці (Google або пошта → код із
+ * 6 цифр, `useAuthFlow`; без згод і «Оплатити»), увійшов — без email («Оформлюємо на акаунт … · Не ти?»), «Відкриваємо оплату…» (і поки сервіс приймає замовлення),
  * «Не вдалося відкрити оплату» (мережа, оплату вимкнено), «Чекаємо підтвердження оплати», «Оплата не пройшла», «Час на
- * оплату минув», «Пас активний — свято на повну!», «Твій пас уже діє». Гість, що оплатив без входу, має пас на цьому
+ * оплату минув», «Пас активний — свято на повну!», «Твій пас уже діє». Гість, що оплатив без входу раніше (SPEC-17), має пас на цьому
  * пристрої; «Увійти кодом» переносить його в акаунт (рішення власника 2026-11-13) — лише раз, в перший акаунт на пристрої;
  * увійшли тут в інший акаунт — пас працює на пристрої, і так і сказано (рішення 2026-11-14). Логіку тримає `stores/pass`.
  * Кнопка після оплати: на сторінці — «Повернутися на головну»; у вікні (воно поруч із трансляцією) — «Дивитися далі»:
@@ -14,22 +14,22 @@
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Bold, BusyButton, EmailField, ErrorLine, GoogleButton, Separator, authStyles as a } from '@/components/auth/AuthParts';
+import { AgeLine, Bold, BusyButton, EmailField, ErrorLine, GoogleButton, Separator, authStyles as a } from '@/components/auth/AuthParts';
+import { AuthSteps } from '@/components/auth/AuthSteps';
+import { useAuthFlow, type AuthStep } from '@/components/auth/useAuthFlow';
 import { PassRefundedPlaque } from '@/components/account/PassRefundedPlaque';
 import { Checkbox } from '@/components/primitives/Checkbox';
 import { Icon } from '@/components/primitives/Icon';
 import { useHydrated } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
-import { ToastGift } from '@/components/toast/ToastGift';
-import { useCanToast } from '@/components/toast/useToastSeason';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices, useSiteState } from '@/lib/api/hooks/site';
 import { passPriceVersion } from '@/lib/offers/prices';
 import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, useHasPass, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
-import { PASS_SIGN_IN, usePassBuyLinks } from '@/lib/pass/buyLinks';
+import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { usePassStore } from '@/stores/pass';
 import s from './pass.module.css';
 
@@ -52,10 +52,6 @@ export function usePassView(): PassView {
 
 export interface PassBuyProps {
   variant: PassBuyVariant;
-  /** «Вже маєш акаунт? Увійти»: сторінка — `/login/`, вікно — вхід вікном. */
-  onSignIn: () => void;
-  /** «Надіслати код» (адреса з пасом, чи пас на пристрої): код уже надіслано — показати крок «Введи код». */
-  onCodeSent: () => void;
   /** Вікно: «Дивитися далі» — закрити вікно. */
   onDone?: () => void;
 }
@@ -160,19 +156,6 @@ function LockLine({ stream, consent }: { stream: boolean; consent?: boolean }) {
           })}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * Інші шляхи («Вже маєш акаунт? Увійти», «Скажи тост за $10 · …і Новорічний пас у подарунок» — дошка `Pass-5-New`,
- * 2026-11-12) — окремою групою під лінією; у сайдбарі десктопа притиснуті донизу.
- */
-function Alternatives({ children }: { children: ReactNode }) {
-  return (
-    <div className={s.alt} data-row="alternatives">
-      <hr aria-hidden="true" className={s.altLine} />
-      {children}
     </div>
   );
 }
@@ -331,72 +314,64 @@ function LinkRow({ items, mt = 8 }: { items: { label: string; to: 'help' | 'refu
   );
 }
 
-/** Гість: Google або email — як вхід; акаунт створиться разом з оплатою. */
-function GuestForm({ variant, onSignIn, onCodeSent }: PassBuyProps) {
-  const t = useTranslations('pass.buy');
+const noop = () => undefined;
+
+/**
+ * Без входу: кроки входу в самій картці (рішення власника 2026-12-02) — Google (повернення на цю сторінку) або пошта → код
+ * із 6 цифр (`useAuthFlow`, механізм SPEC-10), ті самі частини, що й у вході; згод і «Оплатити» тут немає. Щойно сесія
+ * з’являється, `PassBuy` показує форму того, хто увійшов (без перезавантаження).
+ */
+function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVariant; initialStep?: AuthStep; initialEmail?: string }) {
+  const au = useTranslations('auth');
   const stream = variant === 'stream';
-  const flow = usePassStore();
-  const busy = flow.phase === 'opening' || flow.starting;
-  const google = flow.phase === 'google';
-  const issue = flow.emailIssue;
-  const emailError =
-    issue === 'empty' ? t('emailEmpty') : issue === 'invalid' ? (/@[^.]*$/.test(flow.email.trim()) ? t('emailNoDomain') : t('emailInvalid')) : null;
-  const code = useSendCode(flow.email, onCodeSent);
+  const flow = useAuthFlow({ mode: 'signin', initialStep, initialEmail, onSignedIn: noop });
+  const google = usePassStore((st) => st.phase === 'google');
+  const googleFailed = usePassStore((st) => st.googleFailed);
+  if (flow.step.kind === 'welcome') return null;
+  if (flow.step.kind !== 'form') {
+    return (
+      <div className={col(variant)} data-row="card-sign-in" data-step={flow.step.kind}>
+        <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} />
+      </div>
+    );
+  }
+  const emailError = flow.emailIssue ? au(`email.${flow.emailIssue}`) : null;
   return (
     <form
       noValidate
       className={col(variant)}
+      data-row="card-sign-in"
+      data-step="form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (busy || google) return;
-        flow.submitEmail();
+        if (!flow.sending) flow.submitEmail();
       }}
     >
       {!stream ? <Head signed={false} /> : null}
-      {PASS_SIGN_IN ? (
-        <>
-          <GoogleButton label={google ? t('googleWait') : t('google')} onClick={() => !google && !busy && flow.startGoogle()} className={stream ? a.mt12 : a.mt20} />
-          {flow.googleFailed ? <ErrorLine mt={8}>{t('googleFailed')}</ErrorLine> : null}
-          <Separator label={t('or')} margin={stream ? '14px 0' : '16px 0'} />
-        </>
+      <GoogleButton
+        label={google ? au('google.title') : au('signin.google')}
+        onClick={() => !google && usePassStore.getState().startGoogle()}
+        className={stream ? a.mt12 : a.mt20}
+      />
+      {googleFailed ? <ErrorLine mt={8}>{au('google.failed')}</ErrorLine> : null}
+      <Separator label={au('signin.orEmail')} margin={stream ? '14px 0' : '16px 0'} />
+      <EmailField
+        value={flow.email}
+        onChange={flow.setEmail}
+        hint={stream ? au('email.hintStream') : au('email.hint')}
+        error={emailError}
+        readOnly={flow.sending}
+      />
+      <BusyButton busy={flow.sending} busyLabel={au('sending')} tone="coral" className={a.mt16} action="send-code">
+        {au('email.submit')}
+      </BusyButton>
+      {flow.sendFailed ? <ErrorLine mt={12}>{au('code.sendFailedNetwork')}</ErrorLine> : null}
+      {flow.offlinePending ? (
+        <p role="status" className={a.hint} style={{ marginTop: '0.75rem' }}>
+          {au('unavailable.offline')}
+        </p>
       ) : null}
-      <EmailField value={flow.email} onChange={flow.setEmail} hint={stream ? t('emailHintStream') : t('emailHint')} error={emailError} readOnly={busy} />
-      {flow.paidEmail ? (
-        <div role="alert" className={s.paid} data-row="paid-email">
-          <span className={s.paidHead}>
-            <Icon name="check-circle" size={20} />
-            <span className={s.paidBody}>
-              <span className={s.paidTitle}>{t('paidTitle')}</span>
-              <span className={s.paidText}>{t('paidText')}</span>
-            </span>
-          </span>
-          {PASS_SIGN_IN ? (
-            <>
-              <span className={s.paidHint}>{t('paidHint')}</span>
-              <BusyButton type="button" busy={code.busy} busyLabel={t('sending')} tone="coral" className={s.paidBtn} onClick={code.send} action="send-code">
-                <Icon name="envelope" size={18} />
-                {t('paidSend')}
-              </BusyButton>
-              {code.error ? <ErrorLine mt={8}>{code.error}</ErrorLine> : null}
-            </>
-          ) : null}
-        </div>
-      ) : null}
-      <ConsentChecks mt={stream ? 12 : 14} />
-      <PriceChangedNote />
-      <PayButton busy={busy} disabled={flow.paidEmail} mt={flow.paidEmail ? 12 : stream ? 12 : 16} />
-      <LockLine stream={stream} consent />
-      <Alternatives>
-        {PASS_SIGN_IN ? (
-          <p className={a.switchRow} style={{ marginTop: '0.25rem' }}>
-            {t('haveAccount')}
-            <button type="button" onClick={onSignIn} className="t2f-focus">
-              {t('signIn')}
-            </button>
-          </p>
-        ) : null}
-        {!stream ? <ToastGift variant="page" className={s.toastGiftPage} /> : null}
-      </Alternatives>
+      <AgeLine mode="signin" mt={8} />
     </form>
   );
 }
@@ -407,7 +382,6 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
   const stream = variant === 'stream';
   const email = (useSession().session?.user?.email ?? '');
   const flow = usePassStore();
-  const canToast = useCanToast();
   const busy = flow.phase === 'opening' || flow.starting;
   return (
     <form
@@ -436,21 +410,15 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
           {t('openingNote')}
         </p>
       ) : (
-        <LockLine stream={stream} />
+        <LockLine stream={stream} consent />
       )}
-      {/* Інших шляхів, крім тосту за $10, тут немає: до й після свята (тосту немає) — і блоку немає. */}
-      {!stream && canToast ? (
-        <Alternatives>
-          <ToastGift variant="page" className={s.toastGiftPage} />
-        </Alternatives>
-      ) : null}
     </form>
   );
 }
 
 function Pending({ variant, onDone }: { variant: PassBuyVariant; onDone?: () => void }) {
   const t = useTranslations('pass.buy');
-  const email = useSession().session?.user?.email ?? usePassStore.getState().email.trim();
+  const email = useSession().session?.user?.email ?? '';
   return (
     <div className={col(variant)} data-phase="pending">
       <div role="status" aria-live="polite" className={s.status}>
@@ -473,7 +441,7 @@ function Failed() {
   const t = useTranslations('pass.buy');
   const user = (useSession().session?.user ?? null);
   const flow = usePassStore();
-  const email = user?.email ?? flow.email.trim();
+  const email = user?.email ?? '';
   return (
     <form
       noValidate
@@ -648,7 +616,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
       <DoneButton variant={variant} onDone={onDone} mt={18} />
       {variant === 'stream' ? <MoreButton onDone={onDone} /> : null}
       {devicePass ? (
-        PASS_SIGN_IN ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null
+        <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} />
       ) : (
         <p className={cn(s.note, s.noteSm)} style={{ marginTop: '0.875rem' }}>
           <Icon name="user" size={18} />
@@ -700,7 +668,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
       ) : (
         <MoreButton onDone={onDone} />
       )}
-      {devicePass && PASS_SIGN_IN ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null}
+      {devicePass ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null}
       <LinkRow items={[{ label: t('refunds'), to: 'refunds' }, { label: t('help'), to: 'help' }]} mt={4} />
     </div>
   );
@@ -720,7 +688,13 @@ function WithRefund({ variant, children }: { variant: PassBuyVariant; children: 
 export function PassBuy(props: PassBuyProps) {
   const view = usePassView();
   const signedIn = (useSession().session?.user ?? null) !== null;
-  const { variant, onDone, onCodeSent } = props;
+  // «Увійти кодом» біля пасу пристрою: код уже надіслано — крок «Введи код» у цій же картці (без вікна й переходів).
+  const [deviceCode, setDeviceCode] = useState(false);
+  const { variant, onDone } = props;
+  const onCodeSent = () => setDeviceCode(true);
+  if (deviceCode && !signedIn && (view === 'success' || view === 'active')) {
+    return <SignInCard variant={variant} initialStep={{ kind: 'code' }} />;
+  }
   switch (view) {
     case 'success':
       return <Success variant={variant} onDone={onDone} onCodeSent={onCodeSent} />;
@@ -738,8 +712,8 @@ export function PassBuy(props: PassBuyProps) {
     case 'signed':
       return <WithRefund variant={variant}><SignedForm variant={variant} /></WithRefund>;
     case 'opening':
-      return <WithRefund variant={variant}>{signedIn ? <SignedForm variant={variant} /> : <GuestForm {...props} />}</WithRefund>;
+      return <WithRefund variant={variant}>{signedIn ? <SignedForm variant={variant} /> : <SignInCard variant={variant} />}</WithRefund>;
     default:
-      return <WithRefund variant={variant}><GuestForm {...props} /></WithRefund>;
+      return <WithRefund variant={variant}><SignInCard variant={variant} /></WithRefund>;
   }
 }

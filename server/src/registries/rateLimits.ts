@@ -99,6 +99,14 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // Own-subject profile writes of SPEC-11: 30 a minute per subject, counted in this process if Redis is down.
   { key: 'me-profile', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   { key: 'me-schedule', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Own notifications (SPEC-19 AC-11): reads 30 and settings writes 20 a minute per subject, counted in this process
+  // if Redis is down (not a security boundary). Sorted between `me-schedule` and `orders-*` by key.
+  // The two own-notification GETs (S19-02) share one generous row: reads on focus and the 60 s prelaunch poll from a
+  // few tabs fit easily; per subject AND per device, so an anonymous read (no subject, no DB) never falls into one
+  // shared bucket.
+  { key: 'notif-list', limit: 120, windowMs: 60_000, keys: ['subject', 'device'], onStoreDown: 'memory' },
+  { key: 'notif-read', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  { key: 'notif-settings', limit: 20, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   // Own orders (SPEC-17 AC-26): reads 60 a minute and cancels 10 a minute per subject.
   { key: 'orders-cancel', limit: 10, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
   { key: 'orders-read', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },

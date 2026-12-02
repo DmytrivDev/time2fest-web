@@ -5,7 +5,6 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Header } from '@/components/shell/Header';
-import { ToastGift } from '@/components/toast/ToastGift';
 import { ToastStrip } from '@/components/toast/ToastStrip';
 import { useOpenToastWindow } from '@/components/toast/ToastWindow';
 import { useGuestStore } from '@/stores/guest';
@@ -32,19 +31,17 @@ beforeEach(() => {
 });
 
 describe('тост лише під час свята', () => {
-  it('свято йде: у шапці «Сказати тост», смуга, рядок тосту в пасі, вікно відкривається', () => {
+  it('свято йде: у шапці «Сказати тост», смуга, вікно відкривається', () => {
     renderPage(
       <>
         <Header />
         <ToastStrip variant="desk" />
-        <ToastGift variant="window" />
         <Opener />
       </>,
       DURING,
     );
     expect(screen.getByRole('link', { name: 'Сказати тост' }).getAttribute('href')).toMatch(/^\/support\/?$/);
     expect(document.querySelector('[data-toast-strip]')).not.toBeNull();
-    expect(document.querySelector('[data-row="toast-gift"]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Відкрити тост' }));
     expect(screen.getByRole('dialog', { name: 'Сказати тост' })).toBeInTheDocument();
   });
@@ -53,13 +50,12 @@ describe('тост лише під час свята', () => {
     ['до свята', BEFORE],
     ['після свята', AFTER],
   ] as const) {
-    it(`${label}: кнопки в шапці, смуги й рядка в пасі немає; вікно не відкривається`, () => {
+    it(`${label}: кнопки в шапці й смуги немає; вікно не відкривається`, () => {
       renderPage(
         <>
           <Header />
           <ToastStrip variant="desk" />
           <ToastStrip variant="phone" />
-          <ToastGift variant="page" />
           <Opener />
         </>,
         at,
@@ -67,7 +63,6 @@ describe('тост лише під час свята', () => {
       expect(screen.queryByRole('link', { name: 'Сказати тост' })).toBeNull();
       expect(screen.getByRole('link', { name: 'Новорічний пас' })).toBeInTheDocument();
       expect(document.querySelector('[data-toast-strip]')).toBeNull();
-      expect(document.querySelector('[data-row="toast-gift"]')).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Відкрити тост' }));
       expect(screen.queryByRole('dialog', { name: 'Сказати тост' })).toBeNull();
       expect(useToastStore.getState().tier).not.toBe(10);

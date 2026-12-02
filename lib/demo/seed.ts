@@ -35,18 +35,18 @@ export function seedDemoOnce(storage: Storage | null = typeof localStorage !== '
     countries += 1;
     const at = stamp.grantedAt;
     notifs.push({
-      id: `stamp:${eventId}`,
+      id: `stamp:${data.meta.season}:${eventId}`,
       kind: 'stamp',
       createdAt: at,
       read: false,
-      params: { country: country?.name.uk ?? stamp.cityName, city: stamp.cityName },
+      params: { eventId, flagCode: stamp.countryIso },
       href: '/passport/',
       flag: stamp.countryIso,
     });
     for (const g of GOALS) {
       if (countries !== g) continue;
       for (const what of ['countries', 'zones'] as const) {
-        notifs.push({ id: `goal:${what}:${g}`, kind: 'goal', createdAt: at + 1, read: false, params: { count: g, what }, href: '/passport/' });
+        notifs.push({ id: `goal:${data.meta.season}:${what}:${g}`, kind: 'goal', createdAt: at + 1, read: false, params: { count: g, what }, href: '/passport/' });
       }
     }
   }

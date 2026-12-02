@@ -99,7 +99,7 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Journaux du serveur | 14 jours |
 | Session invité sans activité | supprimée au plus tard 13 mois après la dernière activité |
 | Données du compte : adresse e-mail, pseudo, tampons, programme, réglages, notifications | jusqu’à la suppression de votre compte |
-| Un Pass acheté en tant qu’invité et non rattaché à un compte | jusqu’à la fin de la validité du Pass |
+| Un Pass acheté auparavant sans compte et pas encore rattaché à un compte | jusqu’à la fin de la validité du Pass |
 | Commandes et journal d’administration | 3 ans ; après la suppression du compte, sans votre identité |
 | Interdictions d’appareil | sans limite de durée, y compris après la suppression du compte, sauf levée |
 | E-mails que vous nous envoyez | tant que dure l’échange et jusqu’à 12 mois après |

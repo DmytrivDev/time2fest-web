@@ -75,7 +75,7 @@ La validez del Pase no cambia (arriba); las funciones desde el 31.12 no cuestan 
 
 La traducción la realiza automáticamente una IA y puede ser inexacta. La traducción está disponible desde el 31 de diciembre de 2026. Puede no estar disponible temporalmente si el proveedor de IA no funciona o si se alcanza nuestro presupuesto de IA para la noche; las demás funciones del Pase siguen funcionando.
 
-Si compra como invitado, el Pase funciona en ese dispositivo y se vincula una sola vez a la primera cuenta con la que inicie sesión en él, o a la cuenta con el correo electrónico usado para el pago, lo que ocurra primero. Un Pase por persona y por celebración: un segundo Pase comprado para el mismo correo electrónico o la misma cuenta se reembolsa automáticamente. El Pase es personal: no se puede regalar, revender ni transferir.
+El Pase solo se compra con una cuenta. Si no ha iniciado sesión, al obtener el Pase debe iniciar sesión o registrarse — con Google o con un código que enviamos a su correo electrónico; si todavía no existe una cuenta con ese correo, se crea en ese momento. Un Pase comprado antes sin cuenta en este dispositivo se vincula a su cuenta en cuanto inicie sesión en él. Un Pase por persona y por celebración: un segundo Pase para la misma cuenta o el mismo correo electrónico se reembolsa automáticamente. El Pase es personal: no se puede regalar, revender ni transferir.
 
 ## Compras y pago {#purchases}
 

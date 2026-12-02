@@ -1,6 +1,6 @@
 /** Zod wire schemas of the checkout contract (SPEC-17). Server and tests only. */
 import { z } from 'zod';
-import { LEGAL_TEXT_VERSIONS, ORDER_STATUSES } from './checkout';
+import { ACCOUNT_NOTICES, LEGAL_TEXT_VERSIONS, ORDER_STATUSES } from './checkout';
 
 const ms = z.number().int().nonnegative();
 const email = z.string().min(3).max(254).regex(/^[^\s@]+@[^\s@]+$/);
@@ -15,11 +15,10 @@ export const checkoutConsentSchema = z
   })
   .strict();
 
-/** `POST /api/checkout` body: strict, no price field. */
+/** `POST /api/checkout` body: strict, no price field, no email (the account's email is used, SPEC-19 AC-23). */
 export const checkoutStartBody = z
   .object({
     product: productSchema,
-    email: email.optional(),
     returnPath: z.string().max(512),
     clientId: z.string().min(1).max(64),
     priceVersion: z.number().int().min(1),
@@ -43,6 +42,7 @@ export const orderSchema = z
     createdAt: ms,
     updatedAt: ms,
     email: email.optional(),
+    accountNotice: z.enum(ACCOUNT_NOTICES).optional(),
   })
   .strict();
 

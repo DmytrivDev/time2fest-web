@@ -11,7 +11,7 @@ const onlyKeys = (o: Rec, keys: readonly string[]) => Object.keys(o).every((k) =
 const isEmail = (x: unknown) => isStr(x, 3, 254) && /^[^\s@]+@[^\s@]+$/.test(x as string);
 
 const STATUSES = ['open', 'pending', 'paid', 'declined', 'cancelled', 'expired', 'refunded'];
-const ORDER_KEYS = ['id', 'clientId', 'product', 'status', 'price', 'priceVersion', 'pendingSince', 'createdAt', 'updatedAt', 'email'];
+const ORDER_KEYS = ['id', 'clientId', 'product', 'status', 'price', 'priceVersion', 'pendingSince', 'createdAt', 'updatedAt', 'email', 'accountNotice'];
 
 export function isOrder(x: unknown): boolean {
   if (!isRec(x) || !onlyKeys(x, ORDER_KEYS)) return false;
@@ -24,6 +24,7 @@ export function isOrder(x: unknown): boolean {
   if (x.pendingSince !== undefined && !isMs(x.pendingSince)) return false;
   if (!isMs(x.createdAt) || !isMs(x.updatedAt)) return false;
   if (x.email !== undefined && !isEmail(x.email)) return false;
+  if (x.accountNotice !== undefined && x.accountNotice !== 'setup') return false;
   return true;
 }
 

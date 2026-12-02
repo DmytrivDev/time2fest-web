@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHmac } from 'node:crypto';
-import { buildDockerArgs, chatEnv, chatScriptFor, K6_IMAGE, k6Env, loadDirFor, moderationEnv, parseArgs, paymentsCount, paymentsDuration, paymentsEnv, prefixChannel, scriptFor, signedEvents, toSeconds } from '../../scripts/k6.mjs';
+import { buildDockerArgs, mergeCookies, chatEnv, chatScriptFor, K6_IMAGE, k6Env, loadDirFor, moderationEnv, parseArgs, paymentsCount, paymentsDuration, paymentsEnv, prefixChannel, scriptFor, signedEvents, toSeconds } from '../../scripts/k6.mjs';
 
 const BASE = ['--scenario', 'publish', '--vus', '50', '--ramp', '10s', '--duration', '60s', '--token', 'door:0.1', '--channels', 'site:state,rttest:batch,toasts'];
 
@@ -147,6 +147,10 @@ describe('k6 runner (AC-63)', () => {
       const argv = buildDockerArgs({ scenario: 'payments', script: 'start', loadDir: '/l', dataDir: '/d', envFile: '/e', network: undefined, hostGateway: true });
       expect(argv).toEqual(expect.arrayContaining(['--add-host', 'host.docker.internal:host-gateway', '/scripts/start.js']));
       expect(argv).not.toContain('--network');
+    });
+    it('merges cookie headers, a later value of a name winning', () => {
+      expect(mergeCookies('a=1; b=2', 'b=3; c=4')).toBe('a=1; b=3; c=4');
+      expect(mergeCookies('', 'x=y')).toBe('x=y');
     });
     it('signs one unique event per order over the exact bytes', () => {
       const template = { id: 'evt_x', eventType: 'checkout.completed', created_at: 1, object: { id: 'ch_x', request_id: 'o', metadata: null, order: { id: 'ord_x', transaction: 't', customer: 'c' }, customer: { id: 'c' } } };

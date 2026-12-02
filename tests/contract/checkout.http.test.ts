@@ -52,6 +52,10 @@ beforeAll(async () => {
   passPriceVersion = state.products.find((p) => p.key === 'pass')?.priceVersion ?? 1;
 }, 60_000);
 
+/** Cookie jar of each service made by `makeService` (the signed-in buyer's session lives in it). */
+const jars = new WeakMap<CheckoutService, Jar>();
+let buyerSeq = 0;
+
 /** One buyer = one cookie jar (the server makes the guest subject on the first call). */
 function makeService(): CheckoutService {
   const jar = new Jar();
@@ -63,7 +67,31 @@ function makeService(): CheckoutService {
     jar.store(res.headers);
     return res;
   };
-  return createHttpCheckout({ fetch: raw as unknown as ProfileFetch, transport: null });
+  const svc = createHttpCheckout({ fetch: raw as unknown as ProfileFetch, transport: null });
+  jars.set(svc, jar);
+  return svc;
+}
+
+/** AC-22: a purchase needs a verified account. Signs the service's jar in by an e-mail code (the `auth/last-code` door reads it). */
+async function signInBuyer(svc: CheckoutService): Promise<void> {
+  const jar = jars.get(svc);
+  if (!jar) throw new Error('signIn: the service was not made by makeService');
+  const email = `buyer-${Date.now().toString(36)}-${++buyerSeq}@example.com`;
+  const post = async (path: string, body: unknown) => {
+    const headers: Record<string, string> = { origin: ORIGIN, 'content-type': 'application/json' };
+    const cookie = jar.header();
+    if (cookie) headers.cookie = cookie;
+    const res = await fetch(`${BASE}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+    jar.store(res.headers);
+    return res;
+  };
+  const sent = await post('/api/auth/email-otp/send-verification-otp', { email, intent: 'signup' });
+  if (!sent.ok) throw new Error(`send-verification-otp ${sent.status}`);
+  const last = await door('/api/_test/auth/last-code', { to: email });
+  if (!last.ok) throw new Error(`auth/last-code door ${last.status}`);
+  const { value } = (await last.json()) as { value: { code: string } };
+  const ok = await post('/api/auth/sign-in/email-otp', { email, otp: value.code });
+  if (!ok.ok) throw new Error(`sign-in/email-otp ${ok.status}`);
 }
 
 let passPriceVersion = 1;
@@ -87,6 +115,7 @@ const ctx: CheckoutSuiteCtx = {
     }
     throw new Error('the order did not become paid after the webhook');
   },
+  signIn: signInBuyer,
   isolatesSubjects: true,
 };
 

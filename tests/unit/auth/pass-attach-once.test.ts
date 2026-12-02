@@ -106,7 +106,8 @@ describe('сесія й оплата', () => {
   it('оплата паса з пошти, на якій уже є неприєднаний пас, — pass-owned', async () => {
     st().grantDevicePass(PAID, T0);
     useAuthStore.setState({ devicePass: null });
-    const res = await createSimCheckout().start({ product: { kind: 'pass' }, ...PAY, email: PAID, returnPath: '/pass/', clientId: 'attach-once' });
+    st().signInVerified(PAID, T0 + 1);
+    const res = await createSimCheckout().start({ product: { kind: 'pass' }, ...PAY, returnPath: '/pass/', clientId: 'attach-once' });
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toMatchObject({ code: 'conflict', reason: 'pass-owned' });
   });

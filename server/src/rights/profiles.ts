@@ -11,7 +11,7 @@ import { nickDisplay, nickKey } from '../domain/rights/nick';
 import { applySettingsPatch, settingsOf } from '../domain/rights/settings';
 import { decodeEmailChange, emailChangeIdentifier } from '../domain/rights/signInMethods';
 import type { VerdictService } from '../moderation/verdict';
-import type { RightsDb, RightsQuery } from './ports';
+import type { AccountFacts, RightsDb, RightsQuery } from './ports';
 
 export type ProfileResult<T> = { ok: true; value: T } | { ok: false; error: ApiError };
 
@@ -34,7 +34,7 @@ export interface ProfileServiceDeps {
   publish(subject: string): Promise<void>;
 }
 
-export interface ProfileService {
+export interface ProfileService extends AccountFacts {
   get(subject: string, edgeCountry: string): Promise<ProfileWire>;
   patch(subject: string, patch: ProfilePatchInput, edgeCountry: string): Promise<ProfileResult<ProfileWire>>;
   checkNick(subject: string, nick: string): Promise<ProfileResult<null>>;
@@ -127,6 +127,17 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
       const db = await deps.db();
       const [row, x] = await Promise.all([readRow(db, subject), extras(db, subject)]);
       return wire(row, x, edgeCountry);
+    },
+
+    async userExists(subject) {
+      const res = await (await deps.db()).query('SELECT 1 FROM users WHERE id::text = $1', [subject]);
+      return res.rowCount > 0;
+    },
+
+    async hasNick(subject) {
+      const res = await (await deps.db()).query<{ nick: string | null }>('SELECT nick FROM profiles WHERE subject_id = $1', [subject]);
+      const nick = res.rows[0]?.nick;
+      return typeof nick === 'string' && nick !== '';
     },
 
     async nickTaken(db, key, subject) {

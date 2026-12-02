@@ -6,7 +6,8 @@
  */
 import type { APIRequestContext, Page } from '@playwright/test';
 import { runAxe } from '../fixtures/axe';
-import { API_KEY, FAKE, consentAndPay, door, fakeControl, payOnFake, setupPayments } from '../fixtures/creemPay';
+import { payFromCard, signInInCard } from '../fixtures/cardSignIn';
+import { API_KEY, FAKE, door, fakeControl, payOnFake, setupPayments } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test } from '@playwright/test';
 
@@ -117,7 +118,8 @@ test('вхід кодом: повернення, аватар, кабінет uk
   const emails = notif.locator('[data-block="reminder-emails"]').getByRole('switch');
   await expect(emails).toHaveAttribute('aria-checked', 'false');
   // Лише те, що працює до 31.12: «Усі сповіщення», «Трансляція з мого графіка», «Листи-нагадування»; без рядків чату й паспорта.
-  await expect(notif.getByRole('switch')).toHaveCount(3);
+  await expect(notif.getByRole('switch')).toHaveCount(4);
+  await expect(notif.getByRole('switch', { name: 'Фінансові' })).toHaveAttribute('aria-disabled', 'true');
   await expect(notif.getByRole('switch', { name: 'Трансляція з мого графіка' })).toBeVisible();
   const settings = page.locator('section#settings');
   for (const name of ['Показувати мій паспорт іншим', 'Показувати мій шлях у чаті', 'Підказки паспорта на сторінках', 'Тихий режим чату за замовчуванням'])
@@ -229,13 +231,16 @@ test('дзвіночок: вікно сповіщень, налаштуванн�
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('нагадування про північ у країнах з твого графіка');
   await dialog.getByRole('button', { name: 'Налаштувати' }).click();
-  await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(2);
+  await expect(page.getByRole('dialog').getByRole('switch')).toHaveCount(3);
   const live = page.getByRole('dialog').getByRole('switch', { name: 'Трансляція з мого графіка' });
   await expect(live).toHaveAttribute('aria-checked', 'true');
   await live.click();
   await expect(live).toHaveAttribute('aria-checked', 'false');
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('t2f:notif:v1') ?? '{}').settings?.kinds?.live);
-  expect(stored).toBe(false);
+  // SPEC-19: settings live on the server (guest session), not on the device any more.
+  expect(await page.evaluate(() => localStorage.getItem('t2f:notif:v1'))).toBeNull();
+  await expect
+    .poll(async () => ((await (await page.request.get(`${SERVER}/api/me/notification-settings`)).json()) as { value: { kinds: { live: boolean } } }).value.kinds.live)
+    .toBe(false);
   await page.reload();
   await header(page).locator('button').first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Налаштувати' }).click();
@@ -246,12 +251,8 @@ test('гість: оплату повернено — на /pass/ плашка �
   test.skip(!FAKE, 'T2F_FAKE_CREEM_URL is not set');
   await setupPayments(request);
   await page.goto('/uk/pass/');
-  await page.getByRole('textbox', { name: 'Email' }).fill(`guest-${uniq()}@example.com`);
-  await page.getByRole('textbox', { name: 'Email' }).focus();
-  await consentAndPay(page);
-  const changed = page.locator('[data-row="price-changed"]');
-  await Promise.race([page.waitForURL(/\/pay\//, { timeout: 15_000 }), changed.waitFor({ timeout: 15_000 })]).catch(() => undefined);
-  if (await changed.isVisible()) await page.locator('[data-action="pay"]').press('Enter');
+  await signInInCard(page, request, `guest-${uniq()}@example.com`);
+  await payFromCard(page);
   await payOnFake(page);
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
 
@@ -266,7 +267,7 @@ test('гість: оплату повернено — на /pass/ плашка �
   await expect(page.locator('[data-pass="refunded"]')).toContainText('Оплату повернено');
   // Форма оплати знову доступна: поле пошти, згоди й кнопка оплати ($7; активна після згод).
   const buy = page.getByRole('region', { name: 'Оформлення пасу' });
-  await expect(buy.getByRole('textbox', { name: 'Email' })).toBeVisible();
+  await expect(buy.getByRole('textbox', { name: 'Email' })).toHaveCount(0); // signed in: account instead of e-mail (SPEC-19)
   await expect(buy.locator('[data-consent="age18"]')).toBeVisible();
   await expect(buy.getByRole('button', { name: /\$7/ })).toBeVisible();
   await expect(page.getByRole('banner').getByRole('link', { name: 'Новорічний пас' })).toBeVisible();

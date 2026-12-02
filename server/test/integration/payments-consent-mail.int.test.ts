@@ -23,6 +23,7 @@ import {
   recordingMail,
   resetFake,
   selectPass,
+  signedInJar,
   startBody,
   until,
   webhookForwarder,
@@ -47,12 +48,12 @@ interface Started {
   email: string;
 }
 
-/** A guest order with the given site locale and the newest consent text version. */
+/** An order of a fresh signed-in account (its email is the payment email) with the given site locale and the newest consent text version. */
 async function start(tag: string, locale: string): Promise<Started> {
   const email = testEmail(tag);
   const res = await p.h.call('/api/checkout', {
-    body: startBody(version, { email, locale, consent: { age18: true, immediateSupply: true, textVersion: NEWEST } }),
-    jar: newJar(),
+    body: startBody(version, { locale, consent: { age18: true, immediateSupply: true, textVersion: NEWEST } }),
+    jar: await signedInJar(p, email, newJar()),
   });
   const json = (await res.json()) as { ok: boolean; value?: { order: { id: string } } };
   expect(json.ok).toBe(true);

@@ -20,7 +20,7 @@ Payments are processed by our authorised reseller (Merchant of Record); its name
 
 ## When you get a refund {#refund}
 
-Within **30 days** of purchase we refund the full price of the Pass on your email to support@time2fest.com — for any reason, with no check on whether you used the Pass. We issue the refund through Creem to the original payment method. Some cases are refunded **automatically**, without a request (a second Pass for the same email or account; a payment that does not match the order; a payment after the account was deleted) — you receive an email.
+Within **30 days** of purchase we refund the full price of the Pass on your email to support@time2fest.com — for any reason, with no check on whether you used the Pass. We issue the refund through Creem to the original payment method. Some cases are refunded **automatically**, without a request (a second Pass for the same email or account; a payment that does not match the order) — you receive an email; a payment that arrives after the account was deleted is also refunded automatically — in that case Creem sends the refund receipt. **Deleting an account does not by itself refund the payment for the Pass.**
 
 ## When there is no refund {#no-refund}
 

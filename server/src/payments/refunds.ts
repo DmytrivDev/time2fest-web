@@ -16,6 +16,7 @@
 import type { MailService } from '../mail/ports';
 import { passRefundAutoMail } from '../mail/templates/passRefundAuto';
 import type { RightsDb, RightsQuery } from '../rights/ports';
+import { publishOrderChanged, type OrderEventsPort } from './events';
 import type { CreemPort } from './ports';
 import type { PaymentsJob } from './runner';
 import { ordersStore, type OrderRow, type OrdersStore } from './store';
@@ -40,6 +41,8 @@ export interface RefundsDeps {
   now(): number;
   creem(): CreemPort | undefined;
   mail: PaymentsMailPort;
+  /** `payments.order-changed` `refund-started` after commit (SPEC-19 W11); absent = not published. */
+  events?: OrderEventsPort;
   alarm: AlarmPort;
   log: LogPort;
   orders?: OrdersStore;
@@ -105,9 +108,11 @@ export function createRefunds(deps: RefundsDeps): Refunds {
           ? { internal: 'refundRequested', refundAttempts: row.refundAttempts + 1, updatedAt: now }
           : { internal: 'refundDue', refundDueSince: row.refundDueSince ?? now, refundAttempts: row.refundAttempts + 1, updatedAt: now },
       );
-      return next === null ? null : { ok: got.ok, detail: got.detail, firstDue };
+      // The first entry into `refundRequested|refundDue` (from `refundNeeded`) = the server started the refund ([А6]).
+      return next === null ? null : { ok: got.ok, detail: got.detail, firstDue, started: row.internal === 'refundNeeded' ? next : null };
     });
     if (res === null) return 'skipped';
+    if (res.started !== null) await publishOrderChanged(deps.events, deps.log, res.started, 'refund-started');
     if (res.ok) metric('requested');
     else {
       metric('due');

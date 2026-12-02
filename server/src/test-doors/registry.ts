@@ -1,6 +1,6 @@
 /**
  * Test-door registry (AC-32, AC-35 … AC-38, AC-62; SPEC-07 AC-67, AC-68): sorted, unique rows under
- * `/api/_test/*` — 43 rows (SPEC-17 W32: the old payment-provider stub became `payments-config` + `payments-tick`, `test-doors/payments.ts`; SPEC-16 W41: + `chat-ai`, `chat-spike`; SPEC-15 W37: four `chat-*` rows, `test-doors/chat.ts`; SPEC-12 W38: the `video-status` stub became the `live` door; SPEC-13b W18: + `ops-tick`;
+ * `/api/_test/*` — 44 rows (SPEC-19 W21: + `notif-create`, `test-doors/notifications.ts`; SPEC-17 W32: the old payment-provider stub became `payments-config` + `payments-tick`, `test-doors/payments.ts`; SPEC-16 W41: + `chat-ai`, `chat-spike`; SPEC-15 W37: four `chat-*` rows, `test-doors/chat.ts`; SPEC-12 W38: the `video-status` stub became the `live` door; SPEC-13b W18: + `ops-tick`;
  * SPEC-10 W26–W27: the `last-code` stub became `auth-last-code` under `/api/_test/auth/`, + `auth-expire-code`,
  * `auth-google-user`, `auth-write-probe`, `mail-counter`, `auth-free-gap`, `mail-break-delivery`; SPEC-11 W34: six `rights-*`
  * rows, `test-doors/rights.ts`; SPEC-14 W21–W22: four `presence-*` rows, `test-doors/presence.ts`). Evaluated only in the `test` class with `T2F_TEST_DOORS=1` (see
@@ -31,6 +31,7 @@ import { seedRegistry, type SeedRow } from '../seed/registry';
 import { edgeEchoDoors } from './edgeEcho';
 import { liveDoor } from './live';
 import { moderationDoor } from './moderation';
+import { clearNotificationsTables, notifCreateDoor } from './notifications';
 import { opsTickDoor } from './ops';
 import { clearPaymentsTables, paymentsDoors } from './payments';
 import { clearPresenceTables, presenceDoors } from './presence';
@@ -99,6 +100,8 @@ export function resetDoor(
       await clearChatTables(ctx.deps);
       // SPEC-17: orders and payment events, the Creem base back to the env, autopause / card-testing / reconcile marks.
       await clearPaymentsTables(ctx.deps, deps);
+      // SPEC-19: notifications and their settings.
+      await clearNotificationsTables(ctx.deps);
       subjects.clear();
       clearRunFault();
       ctx.deps.scheduler?.resume();
@@ -155,6 +158,7 @@ export const doorRegistry: readonly DoorRow[] = [
   mailBreakDeliveryDoorRow,
   mailCounterDoorRow,
   moderationDoor,
+  notifCreateDoor,
   opsTickDoor,
   ...paymentsDoors,
   ...presenceDoors,

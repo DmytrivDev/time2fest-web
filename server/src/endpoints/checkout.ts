@@ -1,6 +1,8 @@
 /**
  * `POST /api/checkout` (SPEC-17 [П-10]; AC-4 … AC-13, NFR-5): the subject is the session's (a guest is created on the
- * first write); the body is the strict contract schema (no price field) plus the site `locale` ([А14], AC-63); the
+ * first write); only a signed-in account with a verified email may start (SPEC-19 AC-22: the gate runs before the
+ * per-day and per-client rate rows; anything else is `unauthorized`/`sign-in-required`); the body is the strict contract
+ * schema (no price field, no email — the account's own is used, AC-23) plus the site `locale` ([А14], AC-63); the
  * rate rows `checkout-start` (route), `checkout-start-day` and the per-client `checkout-start-ip` / `checkout-start-ip-day`
  * (here, S17-01) run before the service. Emails never logged.
  */
@@ -33,6 +35,10 @@ export const checkoutStartRoute: RouteRow = {
     const origin = ctx.req.headers.get('origin');
     if (origin === null) return failure('forbidden');
     if (dayRow === undefined) return failure('unknown');
+    const payments = paymentsOf(ctx.deps);
+    const subjectKind = ctx.subjectKind ?? 'guest';
+    const gate = await payments.signInGate({ subject: ctx.subject, subjectKind });
+    if (!gate.ok) return gate;
     const stores = { fast: ctx.deps.redis, memory: ctx.deps.memory };
     const day = await checkLimit(dayRow, { subject: ctx.subject }, stores);
     if (!day.ok) return { ok: false, error: day.error };
@@ -43,13 +49,13 @@ export const checkoutStartRoute: RouteRow = {
       if (!verdict.ok) return { ok: false, error: verdict.error };
     }
     const body = ctx.body as Body;
-    return paymentsOf(ctx.deps).start({
+    return payments.start({
       subject: ctx.subject,
-      subjectKind: ctx.subjectKind ?? 'guest',
+      subjectKind,
       device: ctx.device,
       origin,
       ipDay,
-      body: { email: body.email, returnPath: body.returnPath, clientId: body.clientId, priceVersion: body.priceVersion, consent: body.consent, locale: body.locale },
+      body: { returnPath: body.returnPath, clientId: body.clientId, priceVersion: body.priceVersion, consent: body.consent, locale: body.locale },
     });
   },
 };

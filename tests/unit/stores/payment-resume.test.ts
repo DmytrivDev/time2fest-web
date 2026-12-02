@@ -58,18 +58,19 @@ describe('незавершена оплата переживає перезав�
     act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
     expect(usePassStore.getState().phase).toBe('success');
     expect(testHasPass()).toBe(true);
-    // Після результату в сховищі — лише «форма», без email.
-    expect(stored(PASS_FLOW_STORAGE_KEY)).toEqual({ phase: 'form', email: '' });
+    // Після результату в сховищі — лише «форма».
+    expect(stored(PASS_FLOW_STORAGE_KEY)).toEqual({ phase: 'form' });
   });
 
-  it('пас гостя: «Чекаємо підтвердження» з email відновлюється й підтверджується на ту саму адресу', async () => {
+  it('пас того, хто увійшов: «Чекаємо підтвердження» відновлюється й підтверджується на акаунт', async () => {
     useTestControls.getState().setPayResult('pending');
+    useAuthStore.getState().signInVerified('olena@example.com', T0);
     usePassStore.setState({ consent: { age18: true, immediateSupply: true }, priceVersion: 1 });
-    usePassStore.getState().setEmail('olena@example.com');
-    usePassStore.getState().submitEmail();
+    usePassStore.getState().pay();
     act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
     expect(usePassStore.getState().phase).toBe('pending');
-    expect(stored(PASS_FLOW_STORAGE_KEY)).toMatchObject({ phase: 'pending', email: 'olena@example.com' });
+    expect(stored(PASS_FLOW_STORAGE_KEY)).toMatchObject({ phase: 'pending' });
+    expect(stored(PASS_FLOW_STORAGE_KEY)).not.toHaveProperty('email');
 
     reload(PASS_FLOW_STORAGE_KEY, () => usePassStore.getState().reset());
     await resumePassFlow();
@@ -77,7 +78,7 @@ describe('незавершена оплата переживає перезав�
     expect(usePassStore.getState().pendingSince).toBeTypeOf('number');
     usePassStore.getState().confirm();
     expect(usePassStore.getState().phase).toBe('success');
-    expect(useAuthStore.getState().unclaimed['olena@example.com']).toBeDefined();
+    expect(useAuthStore.getState().passes['olena@example.com']).toBeDefined();
   });
 
   it('пас: «Оплата не пройшла» не зберігається — після перезавантаження звичайна форма', async () => {

@@ -83,9 +83,11 @@ const SPEC_TABLE: [domain: string, source: string, code: string, level: OpsAlarm
   ['payments', 'payments', 'payments/inbox-stuck', 'page'],
   ['payments', 'payments', 'payments/checkout-fail', 'log'],
   ['payments', 'payments', 'payments/consent-mail-failed', 'page'],
+  // SPEC-19 AC-19
+  ['notifications', 'notifications', 'notif/pay-undelivered', 'log'],
 ];
 
-const DOMAINS = ['clock', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'ops', 'telegram', 'spend', 'platform', 'mail', 'auth', 'presence', 'chat', 'payments'];
+const DOMAINS = ['clock', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'ops', 'telegram', 'spend', 'platform', 'mail', 'auth', 'presence', 'chat', 'payments', 'notifications'];
 const RESERVED = ['edge', 'toasts'];
 
 const alarm = { source: 'x', code: 'y', level: 'log' as const, meaning: 'Щось сталося.', action: 'Зробити щось.', detailKeys: ['a'] };

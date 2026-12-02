@@ -1003,14 +1003,8 @@
     },
     "buy": {
       "eyebrow": "Conseguir el pase",
-      "titleGuest": "Consíguelo en un minuto",
+      "titleGuest": "Inicia sesión para conseguir el Pass",
       "titleSigned": "Consíguelo para tu cuenta",
-      "google": "Continuar con Google",
-      "or": "o con tu correo",
-      "emailHint": "Aquí te llegará el recibo. El pase funcionará en este dispositivo nada más pagar, sin contraseña.",
-      "emailHintStream": "Aquí te llegará el recibo. El pase funcionará en este dispositivo nada más pagar.",
-      "emailEmpty": "Escribe tu correo: aquí te llegará el recibo.",
-      "emailInvalid": "Revisa la dirección: parece que tiene un error, por ejemplo «name@example.com».",
       "pay": "Conseguir el pase — {price}",
       "payNote": "El pago se realiza en la página de Creem.",
       "payNoteStream": "El pago se realiza en la página de Creem · la transmisión sigue en marcha.",
@@ -1020,14 +1014,6 @@
       "consentNeeded": "Para pagar, marca las dos casillas.",
       "consentGroup": "Confirmaciones antes del pago",
       "priceChanged": "El precio se ha actualizado: ahora es {price}. Compruébalo y vuelve a pulsar «Pagar».",
-      "haveAccount": "¿Ya tienes cuenta?",
-      "signIn": "Iniciar sesión",
-      "googleWait": "Redirigiendo a Google…",
-      "googleFailed": "No se ha completado el acceso con Google: inténtalo de nuevo o continúa con tu correo.",
-      "paidTitle": "El pase de esta dirección ya está comprado",
-      "paidText": "No hace falta pagar otra vez: inicia sesión con este correo y el pase se activará en este dispositivo.",
-      "paidHint": "Enviaremos un código de acceso a este correo.",
-      "paidSend": "Enviar código",
       "accountFor": "Lo conseguirás para la cuenta",
       "notYou": "¿No eres tú?",
       "accountNote": "Vincularemos el pase a esta cuenta. El recibo llegará a la misma dirección.",
@@ -1064,7 +1050,6 @@
       "activeTextDevice": "Hasta el final de la temporada 2026/27: no hace falta comprarlo otra vez.",
       "toHome": "Ir al inicio",
       "passport": "Mi pasaporte de Años Nuevos",
-      "emailNoDomain": "Revisa la dirección: después de «@» falta el dominio, por ejemplo «example.com».",
       "sending": "Enviando…",
       "deviceNote": "El pase funciona en este dispositivo. Inicia sesión y lo tendrás en todos tus dispositivos.",
       "deviceSignIn": "Entrar con código",
@@ -1314,11 +1299,7 @@
       "more": "y {count} más"
     },
     "dock": "Nuevo brindis de {nick}: {text}",
-    "announcePaid": "Pago confirmado: tu brindis ya está en el chat «Mundo»",
-    "passRow": {
-      "title": "Haz un brindis de {price}",
-      "text": "…y llévate el Pase de Año Nuevo de regalo"
-    }
+    "announcePaid": "Pago confirmado: tu brindis ya está en el chat «Mundo»"
   },
   "cookies": {
     "title": "Cookies en Time2Fest",
@@ -1851,7 +1832,9 @@
       "failed": "No hemos podido comprobar el pago por falta de conexión. Si se te ha cobrado, el pase o el brindis se activará solo.",
       "missing": "No encontramos el pedido. Si se te ha cobrado, escríbenos y lo arreglamos.",
       "retry": "Comprobar de nuevo",
-      "help": "Ayuda"
+      "help": "Ayuda",
+      "accountSetup": "Configura tu cuenta: añade un apodo y un país para aparecer en el chat.",
+      "accountSetupAction": "Configurar"
     }
   },
   "auth": {
@@ -2096,12 +2079,20 @@
       "live": {
         "title": "{city} ya está en directo",
         "text": "De tu programa: medianoche en {country} a las {time} en tu hora.",
-        "action": "Ver"
+        "action": "Ver",
+        "generic": {
+          "title": "Aviso de tu programa",
+          "text": "Ya es medianoche en un lugar de tu programa."
+        }
       },
       "stamp": {
         "title": "Sello de «{country}» en tu pasaporte",
         "text": "Has recibido el Año Nuevo junto a {city}: el sello ya está en tu pasaporte.",
-        "action": "Abrir el pasaporte"
+        "action": "Abrir el pasaporte",
+        "generic": {
+          "title": "Sello nuevo en tu pasaporte",
+          "text": "Has recibido el Año Nuevo: el sello ya está en tu pasaporte."
+        }
       },
       "reply": {
         "title": "Respuesta de {nick}",
@@ -2124,6 +2115,42 @@
         "title": "Racha: {count, plural, one {# huso} many {# de husos} other {# husos}} seguidos",
         "text": "El Año Nuevo huso tras huso, sin saltarte ninguno. ¡Sigue así!",
         "action": "Al pasaporte"
+      },
+      "pay": {
+        "paid": {
+          "title": "Pago recibido, tu pase está activo",
+          "text": "Tu Pase de Año Nuevo ya funciona. ¡Gracias!",
+          "action": "Ver pase"
+        },
+        "refund-started": {
+          "pass-owned": {
+            "title": "Te devolvemos el dinero",
+            "text": "Ya tienes un pase activo, así que devolvemos el segundo pago a la misma tarjeta.",
+            "action": "Detalles"
+          },
+          "mismatch": {
+            "title": "Te devolvemos el dinero",
+            "text": "El importe pagado no coincidía con el precio del pase, así que no lo activamos y te devolvemos el dinero.",
+            "action": "Detalles"
+          },
+          "other": {
+            "title": "Te devolvemos el dinero",
+            "text": "El pago del pase se devolverá a la misma tarjeta.",
+            "action": "Detalles"
+          }
+        },
+        "refunded": {
+          "title": "Dinero devuelto",
+          "text": "La devolución del pago del pase ha terminado.",
+          "action": "Detalles"
+        }
+      },
+      "account": {
+        "setup": {
+          "title": "Configura tu cuenta",
+          "text": "Tu pase ya está en tu cuenta. Añade un apodo y un país para aparecer en el chat.",
+          "action": "Configurar"
+        }
       }
     },
     "settings": {
@@ -2148,6 +2175,10 @@
       "streak": {
         "title": "Racha en la fiesta",
         "hint": "Varios husos seguidos: 3, 5"
+      },
+      "finance": {
+        "title": "Pagos",
+        "hint": "Sobre el pago del pase y las devoluciones. Siempre activados: no se pueden desactivar."
       }
     },
     "loading": "Cargando notificaciones",

@@ -474,6 +474,22 @@ export const opsRegistry: readonly OpsDomainRow[] = [
     ],
   },
   {
+    domain: 'notifications',
+    title: 'Сповіщення',
+    ownerWave: 'SPEC-19',
+    alarms: [
+      {
+        source: 'notifications',
+        code: 'notif/pay-undelivered',
+        level: 'log',
+        meaning: 'Сповіщення про оплату не вдалося створити після всіх повторів.',
+        action: 'Знайти замовлення в журналі сервера; сповіщення створиться при наступній події замовлення, а пас і платіж не постраждали.',
+        detailKeys: ['orderId'],
+      },
+    ],
+    metrics: [],
+  },
+  {
     domain: 'ops',
     title: 'Копії й моніторинг',
     ownerWave: 'SPEC-13b',

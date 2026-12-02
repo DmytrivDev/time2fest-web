@@ -4,11 +4,11 @@ import { applyNotifEvent, applyNotifSettingsPatch, DEFAULT_NOTIF_SETTINGS, type 
 import { createSimNotifications } from '@/lib/api/sim/notifications';
 import { useNotifStore } from '@/stores/notifications';
 
-const stamp = { id: 'stamp:e1', kind: 'stamp' as const, params: { country: 'Японія', city: 'Токіо' }, href: '/passport/' };
-const goal = { id: 'goal:countries:3', kind: 'goal' as const, params: { count: 3, what: 'countries' }, href: '/passport/' };
+const stamp = { id: 'stamp:e1', kind: 'stamp' as const, params: { eventId: 'e1', flagCode: 'JP' }, href: '/passport/' };
+const goal = { id: 'goal:countries:3', kind: 'goal' as const, params: { count: 3, what: 'countries' as const }, href: '/passport/' };
 
 beforeEach(() => {
-  useNotifStore.setState({ items: [], enabled: true, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds } });
+  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds } });
 });
 
 describe('sim-адаптер сповіщень', () => {
@@ -72,5 +72,47 @@ describe('чисті правила контракту', () => {
   it('applyNotifSettingsPatch не губить інші типи', () => {
     const s = applyNotifSettingsPatch(DEFAULT_NOTIF_SETTINGS, { kinds: { reply: false } });
     expect(s).toEqual({ enabled: true, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds, reply: false } });
+  });
+});
+
+describe('SPEC-19: правила сервера в імітації (AC-2, [А1]–[А3])', () => {
+  const pay = { id: 'pay:2027:o1:paid', kind: 'pay' as const, params: { change: 'paid' as const, orderId: 'o1' }, href: '/account/' };
+  const account = { id: 'account:2027:setup', kind: 'account' as const, params: { action: 'setup' as const }, href: '/account/' };
+  const live = (i: number) => ({ id: `live:2027:e${i}`, kind: 'live' as const, params: { eventId: `e${i}`, flagCode: 'JP', midnight: i }, href: '/live/' });
+
+  it('pay і account створюються, навіть коли сповіщення вимкнені', () => {
+    const st = useNotifStore.getState();
+    st.setEnabled(false);
+    st.push(stamp);
+    st.push(pay);
+    st.push(account);
+    expect(useNotifStore.getState().items.map((x) => x.id)).toEqual([account.id, pay.id]);
+  });
+
+  it('вимкнений тип не створюється', () => {
+    const st = useNotifStore.getState();
+    st.setKind('live', false);
+    st.push(live(1));
+    expect(useNotifStore.getState().items).toEqual([]);
+  });
+
+  it('список ≤60, а ключ, обрізаний за межею, не воскресає', () => {
+    const st = useNotifStore.getState();
+    for (let i = 0; i < 61; i++) st.push(live(i));
+    expect(useNotifStore.getState().items).toHaveLength(60);
+    expect(useNotifStore.getState().items.some((x) => x.id === 'live:2027:e0')).toBe(false);
+    st.push(live(0));
+    expect(useNotifStore.getState().items).toHaveLength(60);
+    expect(useNotifStore.getState().items.some((x) => x.id === 'live:2027:e0')).toBe(false);
+  });
+
+  it('повтор ключа не створює другого запису й не шле подію', () => {
+    const svc = createSimNotifications();
+    const onEvent = vi.fn();
+    svc.subscribe(onEvent);
+    useNotifStore.getState().push(pay);
+    useNotifStore.getState().push(pay);
+    expect(useNotifStore.getState().items).toHaveLength(1);
+    expect(onEvent).toHaveBeenCalledTimes(1);
   });
 });
