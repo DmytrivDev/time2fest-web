@@ -163,16 +163,20 @@
       }
     },
     "city:new-york": {
-      "src": "/media/photos/new-york.webp",
+      "src": "/media/photos/new-york-times-square.webp",
       "alt": {
-        "uk": "Куля на Таймс-сквер опівночі",
-        "en": "The Times Square ball at midnight",
-        "es": "La bola de Times Square a medianoche",
-        "fr": "La boule de Times Square à minuit"
+        "uk": "Таймс-сквер опівночі на Новий рік: неонові вивіски й вежа з кулею в рожевому димі салюту (зустріч 2013 року)",
+        "en": "Times Square at midnight on New Year’s Eve: neon signs and the ball tower in the pink smoke of fireworks (2013)",
+        "es": "Times Square a medianoche en Nochevieja: letreros de neón y la torre de la bola entre el humo rosado de los fuegos (2013)",
+        "fr": "Times Square à minuit le soir du réveillon : enseignes au néon et tour de la boule dans la fumée rose du feu d’artifice (2013)"
       },
-      "author": "Anthony Quintano",
-      "license": "CC BY 2.0",
-      "sourceUrl": "https://www.flickr.com/photos/22882274@N04/15976655339/"
+      "author": "Quentin Yang",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Countdown_to_2013_Times_Square.jpg",
+      "position": {
+        "x": 55,
+        "y": 45
+      }
     },
     "country:US": {
       "src": "/media/photos/united-states.webp",
@@ -253,6 +257,166 @@
       "author": "Clarence Ji",
       "license": "CC BY 2.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:New_Years_2014_Fireworks_-_London_Eye.jpg"
+    },
+    "city:kiritimati": {
+      "src": "/media/photos/kiritimati-bungalows.webp",
+      "alt": {
+        "uk": "Бунгало під стріхою з пальмового листя на атолі Кірітіматі, перед ними — трава й кораловий пісок",
+        "en": "Thatched bungalows on Kiritimati atoll, with grass and coral sand in front",
+        "es": "Bungalós con techo de hoja de palma en el atolón de Kiritimati, con hierba y arena de coral delante",
+        "fr": "Bungalows au toit de palmes sur l’atoll de Kiritimati, de l’herbe et du sable corallien au premier plan"
+      },
+      "author": "Justsomeblokesaccount",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:CCHBungalows.jpg",
+      "position": {
+        "x": 55,
+        "y": 60
+      }
+    },
+    "city:hong-kong": {
+      "src": "/media/photos/hong-kong-countdown.webp",
+      "alt": {
+        "uk": "Новорічний салют з вежі IFC над гаванню Вікторія в Гонконгу (зустріч 2009 року)",
+        "en": "New Year fireworks from the IFC tower over Victoria Harbour in Hong Kong (2009)",
+        "es": "Fuegos artificiales de Año Nuevo desde la torre IFC sobre el puerto Victoria de Hong Kong (2009)",
+        "fr": "Feu d’artifice du Nouvel An depuis la tour IFC au-dessus du port Victoria à Hong Kong (2009)"
+      },
+      "author": "ncburton",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:IFC_Countdown_Spectacular_2009.jpg",
+      "position": {
+        "x": 55,
+        "y": 50
+      }
+    },
+    "city:bangkok": {
+      "src": "/media/photos/bangkok-new-year.webp",
+      "alt": {
+        "uk": "Новорічний салют над річкою Чаупхрая в Бангкоку: освітлені човни й хмарочоси на березі (зустріч 2019 року)",
+        "en": "New Year fireworks over the Chao Phraya River in Bangkok: lit-up boats and towers on the bank (2019)",
+        "es": "Fuegos artificiales de Año Nuevo sobre el río Chao Phraya en Bangkok: barcos iluminados y torres en la orilla (2019)",
+        "fr": "Feu d’artifice du Nouvel An sur le fleuve Chao Phraya à Bangkok : bateaux illuminés et tours sur la rive (2019)"
+      },
+      "author": "PEAK99",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fireworks_in_Bangkok_Thailand_2019_03.jpg",
+      "position": {
+        "x": 60,
+        "y": 70
+      }
+    },
+    "city:new-delhi": {
+      "src": "/media/photos/new-delhi-india-gate.webp",
+      "alt": {
+        "uk": "Брама Індії в Нью-Делі ввечері: підсвічена арка й люди на площі перед нею",
+        "en": "India Gate in New Delhi in the evening: the lit-up arch and people on the square in front of it",
+        "es": "La Puerta de la India en Nueva Delhi al anochecer: el arco iluminado y la gente en la explanada",
+        "fr": "La porte de l’Inde à New Delhi le soir : l’arche illuminée et la foule sur l’esplanade"
+      },
+      "author": "Praveen mannar",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:INDIA_GATE_NIGHT_MODE.jpg",
+      "position": {
+        "x": 45,
+        "y": 40
+      }
+    },
+    "city:istanbul": {
+      "src": "/media/photos/istanbul-taksim.webp",
+      "alt": {
+        "uk": "Площа Таксім у Стамбулі ввечері: підсвічена мечеть Таксім з мінаретами, жовті таксі на вулиці",
+        "en": "Taksim Square in Istanbul in the evening: the lit-up Taksim Mosque and its minarets, yellow taxis in the street",
+        "es": "La plaza Taksim de Estambul al anochecer: la mezquita de Taksim iluminada con sus minaretes y taxis amarillos en la calle",
+        "fr": "La place Taksim à Istanbul le soir : la mosquée de Taksim illuminée et ses minarets, des taxis jaunes dans la rue"
+      },
+      "author": "SeablueTravelOfficial",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taksim-Mosque-and-square-at-night-Istanbul.jpg",
+      "position": {
+        "x": 50,
+        "y": 60
+      }
+    },
+    "city:kyiv": {
+      "src": "/media/photos/kyiv-maidan.webp",
+      "alt": {
+        "uk": "Майдан Незалежності в Києві на Новий рік: головна ялинка, підсвічені будинки й святкові вогні площі",
+        "en": "Independence Square in Kyiv at New Year: the main tree, lit-up buildings and the festive lights of the square",
+        "es": "La plaza de la Independencia de Kiev en Año Nuevo: el gran árbol, los edificios iluminados y las luces festivas de la plaza",
+        "fr": "La place de l’Indépendance à Kyiv au Nouvel An : le grand sapin, les immeubles illuminés et les lumières de fête"
+      },
+      "author": "spoilt.exile",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%BD%D0%BE%D1%80%D0%B0%D0%BC%D0%B0_%D0%BD%D0%B0_%D0%BD%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%B9_%D0%9C%D0%B0%D0%B9%D0%B4%D0%B0%D0%BD_-_A_panorama_of_the_Maidan_at_New_Year_(9641737459).jpg",
+      "position": {
+        "x": 15,
+        "y": 55
+      }
+    },
+    "city:praia": {
+      "src": "/media/photos/praia-sunset.webp",
+      "alt": {
+        "uk": "Прая на заході сонця: вечірні вогні міста під рожево-синім небом, праворуч — пагорб",
+        "en": "Praia at sunset: the evening lights of the city under a pink and blue sky, a hill on the right",
+        "es": "Praia al atardecer: las luces de la ciudad bajo un cielo rosa y azul, con una colina a la derecha",
+        "fr": "Praia au coucher du soleil : les lumières de la ville sous un ciel rose et bleu, une colline à droite"
+      },
+      "author": "Lenilda Duarte",
+      "license": "CC0 1.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:P%C3%B4r_do_Sol_na_Cidade_da_Praia.jpg",
+      "position": {
+        "x": 50,
+        "y": 45
+      }
+    },
+    "city:mexico-city": {
+      "src": "/media/photos/mexico-city-cathedral.webp",
+      "alt": {
+        "uk": "Кафедральний собор на площі Сокало в Мехіко вночі, у зеленому підсвічуванні",
+        "en": "The Metropolitan Cathedral on the Zócalo in Mexico City at night, lit up in green",
+        "es": "La Catedral Metropolitana en el Zócalo de la Ciudad de México de noche, iluminada de verde",
+        "fr": "La cathédrale métropolitaine sur le Zócalo à Mexico, la nuit, éclairée en vert"
+      },
+      "author": "DakiniGraphie",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Catedral_Z%C3%B3calo.jpg",
+      "position": {
+        "x": 40,
+        "y": 55
+      }
+    },
+    "city:los-angeles": {
+      "src": "/media/photos/los-angeles-grand-park.webp",
+      "alt": {
+        "uk": "Різдвяний вечір у Grand Park у Лос-Анджелесі: фонтан у фіолетовому світлі, позаду — підсвічена мерія",
+        "en": "Christmas evening in Grand Park, Los Angeles: the fountain in purple light, with the lit-up City Hall behind",
+        "es": "Noche de Navidad en el Grand Park de Los Ángeles: la fuente con luz violeta y, detrás, el Ayuntamiento iluminado",
+        "fr": "Soir de Noël au Grand Park de Los Angeles : la fontaine en lumière violette et, derrière, l’hôtel de ville illuminé"
+      },
+      "author": "Prayitno",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Los_Angeles_City_Hall_(8325210132).jpg",
+      "position": {
+        "x": 50,
+        "y": 55
+      }
+    },
+    "city:honolulu": {
+      "src": "/media/photos/honolulu-waikiki.webp",
+      "alt": {
+        "uk": "Салют над готелями пляжу Вайкікі в Гонолулу вночі, вогні відбиваються в океані",
+        "en": "Fireworks over the Waikiki beach hotels in Honolulu at night, the lights reflected in the ocean",
+        "es": "Fuegos artificiales sobre los hoteles de la playa de Waikiki en Honolulu de noche, con las luces reflejadas en el océano",
+        "fr": "Feu d’artifice au-dessus des hôtels de la plage de Waikiki à Honolulu, la nuit, les lumières reflétées dans l’océan"
+      },
+      "author": "Daniel Ramirez",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Friday_Night_Hilton_Fireworks_(4915417288).jpg",
+      "position": {
+        "x": 45,
+        "y": 40
+      }
     },
     "country:GB": {
       "src": "/media/photos/united-kingdom.webp",

@@ -119,6 +119,8 @@ export function MediaSlot({
           width: '100%',
           height: '100%',
           objectFit: 'cover',
+          // Точка фокусу з `media.json` (`position`), щоб головне в кадрі лишалось видимим у картці; типово — центр.
+          ...(item.position ? { objectPosition: `${item.position.x}% ${item.position.y}%` } : {}),
           display: 'block',
         }}
       />
