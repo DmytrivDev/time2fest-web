@@ -43,7 +43,7 @@ describe('плашка паса: повернено (№9)', () => {
 });
 
 describe('сторінка паса: повернено (№9)', () => {
-  const props = { variant: 'page' as const, onSignIn: () => undefined, onCodeSent: () => undefined };
+  const props = { variant: 'page' as const };
 
   it('плашка над формою, кнопка оплати лишається, кнопок плашки немає', () => {
     session.value = { ...base, passRefund: { status: 'refunded', refundedAt: 5 } };

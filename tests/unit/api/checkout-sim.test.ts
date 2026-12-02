@@ -35,15 +35,19 @@ afterEach(() => {
 });
 
 describe('процес оплати (sim)', () => {
-  it('пас гостя: open → оплачено після переходу; гість НЕ входить (рішення 2026-11-13) — пас на пошті й на пристрої', async () => {
-    const res = await svc.start({ product: { kind: 'pass' }, ...PAY, email: ' Olena@Example.com ', returnPath: '/pass/', clientId: 'c1' });
+  it('без входу — `unauthorized/sign-in-required`, замовлення немає (SPEC-19, AC-22)', async () => {
+    expect(await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/pass/', clientId: 'g1' })).toEqual({ ok: false, error: { code: 'unauthorized', reason: 'sign-in-required' } });
+    expect((await svc.open()).ok && (await svc.open())).toMatchObject({ value: [] });
+  });
+
+  it('пас того, хто увійшов: open → оплачено; пошта замовлення — з акаунта, пас на акаунті', async () => {
+    useAuthStore.getState().signInVerified(' Olena@Example.com ', T0);
+    const res = await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/pass/', clientId: 'c1' });
     expect(res.ok && res.value.order).toMatchObject({ status: 'open', clientId: 'c1', email: 'olena@example.com' });
     vi.advanceTimersByTime(PAY_ROUNDTRIP_MS);
     expect(seen.at(-1)?.status).toBe('paid');
-    expect(useAuthStore.getState().user).toBeNull();
-    // Пас записано на пошту оплати як неприєднаний: до акаунта — першим входом з нею (рішення 2026-11-14).
-    expect(useAuthStore.getState().unclaimed['olena@example.com']?.since).toBe(T0 + PAY_ROUNDTRIP_MS);
-    expect(useAuthStore.getState().devicePass).toMatchObject({ email: 'olena@example.com', since: T0 + PAY_ROUNDTRIP_MS });
+    expect(useAuthStore.getState().user?.email).toBe('olena@example.com');
+    expect(useAuthStore.getState().passes['olena@example.com']).toBe(T0 + PAY_ROUNDTRIP_MS);
   });
 
   it('повернення з Creem: тестові замовлення demo-* для сторінки повернення', async () => {
@@ -53,11 +57,13 @@ describe('процес оплати (sim)', () => {
   });
 
   it('той самий clientId — те саме замовлення; пошта з пасом — conflict pass-owned', async () => {
-    const a = await svc.start({ product: { kind: 'pass' }, ...PAY, email: 'a@b.co', returnPath: '/', clientId: 'same' });
-    const b = await svc.start({ product: { kind: 'pass' }, ...PAY, email: 'a@b.co', returnPath: '/', clientId: 'same' });
+    useAuthStore.getState().signInVerified('a@b.co', T0);
+    const a = await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'same' });
+    const b = await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'same' });
     expect(a.ok && b.ok && a.value.order.id === b.value.order.id).toBe(true);
     useAuthStore.setState({ passes: { 'x@y.co': 1 } });
-    expect(await svc.start({ product: { kind: 'pass' }, ...PAY, email: 'x@y.co', returnPath: '/', clientId: 'c2' })).toEqual({ ok: false, error: { code: 'conflict', reason: 'pass-owned' } });
+    useAuthStore.getState().signInVerified('x@y.co', T0);
+    expect(await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'c2' })).toEqual({ ok: false, error: { code: 'conflict', reason: 'pass-owned' } });
   });
 
   it('«чекаємо підтвердження» → оплачено через PENDING_CONFIRM_MS часу сайту; відмова — declined без результату', async () => {
@@ -71,7 +77,8 @@ describe('процес оплати (sim)', () => {
     expect(seen.at(-1)?.status).toBe('paid');
     useTestControls.getState().setPayResult('declined');
     useAuthStore.setState({ user: null, passes: {} });
-    await svc.start({ product: { kind: 'pass' }, ...PAY, email: 'd@b.co', returnPath: '/', clientId: 'd' });
+    useAuthStore.getState().signInVerified('d@b.co', T0);
+    await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'd' });
     vi.advanceTimersByTime(PAY_ROUNDTRIP_MS);
     expect(seen.at(-1)?.status).toBe('declined');
   });
@@ -79,12 +86,13 @@ describe('процес оплати (sim)', () => {
 
 
   it('скасування до результату — cancelled, результату немає; перерваний перехід продовжується після перезавантаження', async () => {
-    const res = await svc.start({ product: { kind: 'pass' }, ...PAY, email: 'x@b.co', returnPath: '/', clientId: 'x' });
+    useAuthStore.getState().signInVerified('x@b.co', T0);
+    const res = await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'x' });
     await svc.cancel(res.ok ? res.value.order.id : '');
     vi.advanceTimersByTime(PAY_ROUNDTRIP_MS);
     expect(seen.at(-1)?.status).toBe('cancelled');
 
-    await svc.start({ product: { kind: 'pass' }, ...PAY, email: 'y@b.co', returnPath: '/', clientId: 'y' });
+    await svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'y' });
     reloadSimCheckoutForTest();
     expect((await svc.open()).ok && (await svc.open())).toMatchObject({ value: [{ clientId: 'y', status: 'open' }] });
     resumeOpenOrders();
@@ -94,8 +102,9 @@ describe('процес оплати (sim)', () => {
 });
 
 describe('процес оплати (sim): ті самі стани й причини, що в сервера (SPEC-17 AC-2)', () => {
+  beforeEach(() => useAuthStore.getState().signInVerified('a@b.co', T0));
   const start = (over: Record<string, unknown> = {}) =>
-    svc.start({ product: { kind: 'pass' }, ...PAY, email: 'a@b.co', returnPath: '/', clientId: 'k', ...over } as never);
+    svc.start({ product: { kind: 'pass' }, ...PAY, returnPath: '/', clientId: 'k', ...over } as never);
 
   it('consent: без галочок, не true або з чужою редакцією — validation', async () => {
     for (const consent of [undefined, { age18: false, immediateSupply: true, textVersion: PAY.consent.textVersion }, { age18: true, immediateSupply: true, textVersion: '1999-01-01' }]) {

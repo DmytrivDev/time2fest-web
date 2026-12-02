@@ -38,8 +38,6 @@ function PaymentSync() {
   return null;
 }
 
-const noop = () => undefined;
-
 function Body() {
   const t = useTranslations('pass.page');
   const view = usePassView();
@@ -65,7 +63,7 @@ function Body() {
         className={cn('t2f-chat-log t2f-slot-body', ps.card, pl.buyCard)}
         data-block="pass-buy"
       >
-        <PassBuy variant="page" onSignIn={noop} onCodeSent={noop} />
+        <PassBuy variant="page" />
       </section>
       <PassPerksShowcase />
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}

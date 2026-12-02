@@ -28,6 +28,7 @@ export const startReasons: readonly CheckoutStartReason[] = [
   'pass-owned',
   'payments-off',
   'price-changed',
+  'sign-in-required',
 ];
 export const cancelReason: CheckoutCancelReason = 'already-paid';
 export const claimReasons: readonly PassportClaimReason[] = ['claim-closed', 'no-presence', 'unknown-event'];
