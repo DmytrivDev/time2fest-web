@@ -87,4 +87,39 @@ describe('вікно сповіщень', () => {
     expect(useNotifStore.getState().enabled).toBe(false);
     expect(screen.getByRole('switch', { name: 'Штамп у паспорті' })).toBeDisabled();
   });
+  it('«Фінансові»: увімкнено, aria-disabled, з описом; «Усі сповіщення» вимкнено — лишається ввімкненим', async () => {
+    wrap(<NotifSettings />);
+    await act(async () => undefined);
+    const fin = screen.getByRole('switch', { name: 'Фінансові' });
+    expect(fin.getAttribute('aria-checked')).toBe('true');
+    expect(fin.getAttribute('aria-disabled')).toBe('true');
+    const hint = document.getElementById(fin.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toBe(messages.notif.settings.finance.hint);
+    fireEvent.click(fin);
+    expect(fin.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('switch', { name: 'Усі сповіщення' }));
+    expect(useNotifStore.getState().enabled).toBe(false);
+    expect(screen.getByRole('switch', { name: 'Фінансові' }).getAttribute('aria-checked')).toBe('true');
+  });
+});
+
+describe('тексти сповіщень з даних', () => {
+  it('pay і account: тексти за зміною й причиною', async () => {
+    const st = useNotifStore.getState();
+    st.push({ id: 'pay:2027:o1:paid', kind: 'pay', params: { change: 'paid', orderId: 'o1' }, href: '/pass/' });
+    st.push({ id: 'pay:2027:o2:refund-started', kind: 'pay', params: { change: 'refund-started', reason: 'mismatch', orderId: 'o2' }, href: '/pass/' });
+    st.push({ id: 'pay:2027:o3:refund-started', kind: 'pay', params: { change: 'refund-started', reason: 'dispute', orderId: 'o3' }, href: '/pass/' });
+    st.push({ id: 'account:2027:setup', kind: 'account', params: { action: 'setup' }, href: '/account/' });
+    wrap(<NotificationsBody onSettings={() => undefined} />);
+    expect(await screen.findByText('Оплату зараховано, пас активний')).toBeTruthy();
+    expect(screen.getByText('Налаштуй акаунт')).toBeTruthy();
+    expect(screen.getByText(messages.notif.items.pay['refund-started'].mismatch.text)).toBeTruthy();
+    expect(screen.getByText(messages.notif.items.pay['refund-started'].other.text)).toBeTruthy();
+  });
+
+  it('невідома подія — загальний текст виду', async () => {
+    useNotifStore.getState().push({ id: 'live:2027:zz', kind: 'live', params: { eventId: 'nope', flagCode: 'ZZ', midnight: 0 }, href: '/' });
+    wrap(<NotificationsBody onSettings={() => undefined} />);
+    expect(await screen.findByText(messages.notif.items.live.generic.title)).toBeTruthy();
+  });
 });

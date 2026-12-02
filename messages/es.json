@@ -1798,7 +1798,9 @@
       "failed": "No hemos podido comprobar el pago por falta de conexión. Si se te ha cobrado, el pase o el brindis se activará solo.",
       "missing": "No encontramos el pedido. Si se te ha cobrado, escríbenos y lo arreglamos.",
       "retry": "Comprobar de nuevo",
-      "help": "Ayuda"
+      "help": "Ayuda",
+      "accountSetup": "Pago recibido, tu pase está activo. Configura tu cuenta: añade un apodo y un país.",
+      "accountSetupAction": "Configurar"
     }
   },
   "auth": {
@@ -2043,12 +2045,20 @@
       "live": {
         "title": "{city} ya está en directo",
         "text": "De tu programa: medianoche en {country} a las {time} en tu hora.",
-        "action": "Ver"
+        "action": "Ver",
+        "generic": {
+          "title": "Aviso de tu programa",
+          "text": "Ya es medianoche en un lugar de tu programa."
+        }
       },
       "stamp": {
         "title": "Sello de «{country}» en tu pasaporte",
         "text": "Has recibido el Año Nuevo junto a {city}: el sello ya está en tu pasaporte.",
-        "action": "Abrir el pasaporte"
+        "action": "Abrir el pasaporte",
+        "generic": {
+          "title": "Sello nuevo en tu pasaporte",
+          "text": "Has recibido el Año Nuevo: el sello ya está en tu pasaporte."
+        }
       },
       "reply": {
         "title": "Respuesta de {nick}",
@@ -2071,6 +2081,47 @@
         "title": "Racha: {count, plural, one {# huso} many {# de husos} other {# husos}} seguidos",
         "text": "El Año Nuevo huso tras huso, sin saltarte ninguno. ¡Sigue así!",
         "action": "Al pasaporte"
+      },
+      "pay": {
+        "paid": {
+          "title": "Pago recibido, tu pase está activo",
+          "text": "Tu Pase de Año Nuevo ya funciona. ¡Gracias!",
+          "action": "Ver pase"
+        },
+        "refund-started": {
+          "pass-owned": {
+            "title": "Te devolvemos el dinero",
+            "text": "Ya tienes un pase activo, así que devolvemos el segundo pago a la misma tarjeta.",
+            "action": "Detalles"
+          },
+          "mismatch": {
+            "title": "Te devolvemos el dinero",
+            "text": "El importe pagado no coincidía con el precio del pase, así que no lo activamos y te devolvemos el dinero.",
+            "action": "Detalles"
+          },
+          "account-deleted": {
+            "title": "Cuenta eliminada, te devolvemos el dinero",
+            "text": "La cuenta a la que iba el pago se ha eliminado, así que lo devolvemos a la misma tarjeta.",
+            "action": "Detalles"
+          },
+          "other": {
+            "title": "Te devolvemos el dinero",
+            "text": "El pago del pase se devolverá a la misma tarjeta.",
+            "action": "Detalles"
+          }
+        },
+        "refunded": {
+          "title": "Dinero devuelto",
+          "text": "La devolución del pago del pase ha terminado.",
+          "action": "Detalles"
+        }
+      },
+      "account": {
+        "setup": {
+          "title": "Configura tu cuenta",
+          "text": "Tu pase ya está en tu cuenta. Añade un apodo y un país para aparecer en el chat.",
+          "action": "Configurar"
+        }
       }
     },
     "settings": {
@@ -2095,6 +2146,10 @@
       "streak": {
         "title": "Racha en la fiesta",
         "hint": "Varios husos seguidos: 3, 5"
+      },
+      "finance": {
+        "title": "Pagos",
+        "hint": "Sobre el pago del pase y las devoluciones. Siempre activados: no se pueden desactivar."
       }
     },
     "loading": "Cargando notificaciones",

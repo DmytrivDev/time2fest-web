@@ -16,13 +16,10 @@ const stampFor = (eventId: string): Stamp => {
   return { eventId, grantedAt: e.midnightMs + 15_000, presenceSource: 'country', illustrationId: 'x', cityName: '', countryIso: e.countryIso };
 };
 
-/** Site goal outcomes mapped to the shared key format. */
+/** Site goal outcomes: the generator ids already carry the season (`<kind>:<season>:…`, SPEC-19 P1). */
 function siteKeys(stamps: readonly Stamp[]): string[] {
   return goalOutcomes(stamps)
-    .map((o) => {
-      const [kind, ...rest] = o.id.split(':');
-      return [kind, SEASON, ...rest].join(':');
-    })
+    .map((o) => o.id)
     .sort();
 }
 function ruleKeys(stamps: readonly Stamp[]): string[] {

@@ -1798,7 +1798,9 @@
       "failed": "Impossible de vérifier le paiement faute de connexion. Si tu as été débité, ton pass ou ton toast s’activera tout seul.",
       "missing": "Commande introuvable. Si tu as été débité, écris-nous et on règle ça.",
       "retry": "Revérifier",
-      "help": "Aide"
+      "help": "Aide",
+      "accountSetup": "Paiement reçu, ton pass est actif. Configure ton compte : ajoute un pseudo et un pays.",
+      "accountSetupAction": "Configurer"
     }
   },
   "auth": {
@@ -2043,12 +2045,20 @@
       "live": {
         "title": "{city} est en direct",
         "text": "Dans ton programme : minuit en {country} à {time} à ton heure.",
-        "action": "Regarder"
+        "action": "Regarder",
+        "generic": {
+          "title": "Rappel de ton programme",
+          "text": "Il est minuit quelque part dans ton programme."
+        }
       },
       "stamp": {
         "title": "Tampon « {country} » dans ton passeport",
         "text": "Tu as fêté le Nouvel An avec {city} : le tampon est déjà dans ton passeport.",
-        "action": "Ouvrir le passeport"
+        "action": "Ouvrir le passeport",
+        "generic": {
+          "title": "Nouveau tampon dans ton passeport",
+          "text": "Tu as fêté le Nouvel An : le tampon est déjà dans ton passeport."
+        }
       },
       "reply": {
         "title": "Réponse de {nick}",
@@ -2071,6 +2081,47 @@
         "title": "Série : {count, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}} d’affilée",
         "text": "Le Nouvel An fuseau après fuseau, sans en rater un. Continue comme ça !",
         "action": "Au passeport"
+      },
+      "pay": {
+        "paid": {
+          "title": "Paiement reçu, ton pass est actif",
+          "text": "Ton Pass du Nouvel An fonctionne. Merci !",
+          "action": "Voir le pass"
+        },
+        "refund-started": {
+          "pass-owned": {
+            "title": "On te rembourse",
+            "text": "Tu as déjà un pass actif, donc on rembourse le second paiement sur la même carte.",
+            "action": "Détails"
+          },
+          "mismatch": {
+            "title": "On te rembourse",
+            "text": "Le montant payé ne correspondait pas au prix du pass : il n’est pas activé et on te rembourse.",
+            "action": "Détails"
+          },
+          "account-deleted": {
+            "title": "Compte supprimé, remboursement en cours",
+            "text": "Le compte lié au paiement a été supprimé, donc on rembourse sur la même carte.",
+            "action": "Détails"
+          },
+          "other": {
+            "title": "On te rembourse",
+            "text": "Le paiement du pass sera remboursé sur la même carte.",
+            "action": "Détails"
+          }
+        },
+        "refunded": {
+          "title": "Remboursement effectué",
+          "text": "Le remboursement du pass est terminé.",
+          "action": "Détails"
+        }
+      },
+      "account": {
+        "setup": {
+          "title": "Configure ton compte",
+          "text": "Ton pass est déjà sur ton compte. Ajoute un pseudo et un pays pour apparaître dans le chat.",
+          "action": "Configurer"
+        }
       }
     },
     "settings": {
@@ -2095,6 +2146,10 @@
       "streak": {
         "title": "Série pendant la fête",
         "hint": "Plusieurs fuseaux d’affilée : 3, 5"
+      },
+      "finance": {
+        "title": "Paiements",
+        "hint": "À propos du paiement du pass et des remboursements. Toujours activés : on ne peut pas les couper."
       }
     },
     "loading": "Chargement des notifications",

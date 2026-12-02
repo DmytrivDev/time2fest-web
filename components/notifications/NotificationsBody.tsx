@@ -9,17 +9,17 @@
  * відкритті, лишається в групі «Нові» (після «Прочитати все» заголовок — просто «Нові»), а позначка «нове» (крапка)
  * лише гасне, не звільняючи місця. Розкладка не змінюється — змінюється тільки колір рядків (плавно, `t2f-transition`).
  */
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Switch } from '@/components/primitives/Switch';
 import { NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind } from '@/lib/api/contracts/notifications';
-import { notifTextParams } from '@/lib/api/hooks/notifTextParams';
+import { notifItemText } from '@/lib/notifications/itemText';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { notifActions, useNotifications, useNotifSettings } from '@/lib/api/hooks/notifications';
 import { useNow } from '@/lib/time/TimeProvider';
@@ -53,8 +53,7 @@ const unreadIds = (items: readonly Notif[]): ReadonlySet<string> => new Set(item
 function Item({ n, onGo }: { n: Notif; onGo?: (href: string) => void }) {
   const t = useTranslations('notif.items');
   const ago = useAgo();
-  const k = n.kind === 'goal' ? `goal.${n.params.what === 'zones' ? 'zones' : 'countries'}` : n.kind;
-  const params = notifTextParams(n);
+  const { title, text, action, params } = notifItemText(n, useLocale());
   return (
     <li>
       <NextLink
@@ -76,11 +75,11 @@ function Item({ n, onGo }: { n: Notif; onGo?: (href: string) => void }) {
         </span>
         <span className={s.itemText}>
           <span className={s.itemHead}>
-            <b className={s.itemTitle}>{t(`${k}.title`, params)}</b>
+            <b className={s.itemTitle}>{t(title, params)}</b>
             <span className={s.ago}>{ago(n.createdAt)}</span>
           </span>
-          <span className={s.itemBody}>{t(`${k}.text`, params)}</span>
-          <span className={s.action}>{t(`${k}.action`, params)}</span>
+          <span className={s.itemBody}>{t(text, params)}</span>
+          <span className={s.action}>{t(action, params)}</span>
         </span>
         {/* Крапка лишається на місці й гасне — ширина тексту, а з нею й висота рядка, не змінюються. */}
         <span className={cn(s.dot, n.read && s.dotOff)} aria-label={n.read ? undefined : t('unread')} aria-hidden={n.read ? true : undefined} />
@@ -219,6 +218,7 @@ export function NotifSettings({
   kinds?: readonly NotifToggleKind[];
 }) {
   const t = useTranslations('notif.settings');
+  const financeHintId = useId();
   const {
     settings: { enabled, kinds },
   } = useNotifSettings();
@@ -241,6 +241,24 @@ export function NotifSettings({
             </span>
           </li>
         ))}
+        <li className={s.setRow} data-notif-finance="">
+          <span aria-hidden="true" className={cn(s.tile, s.tileSm, s.pay)}>
+            <Icon name={KIND_ICON.pay} size={18} />
+          </span>
+          <span className={s.setText}>
+            {/* Службовий вид (SPEC-19 [А1]): завжди ввімкнений, не залежить від «Усіх сповіщень»; без обробника. */}
+            <Switch
+              label={<span className={s.setTitle}>{t('finance.title')}</span>}
+              checked
+              aria-disabled="true"
+              aria-describedby={financeHintId}
+              className={cn(s.switch, s.switchLocked)}
+            />
+            <span id={financeHintId} className={s.setHint}>
+              {t('finance.hint')}
+            </span>
+          </span>
+        </li>
       </ul>
     </div>
   );

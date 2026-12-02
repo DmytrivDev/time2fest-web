@@ -1662,7 +1662,9 @@
       "failed": "Could not check the payment — no connection. If you were charged, your pass switches on by itself.",
       "missing": "Order not found. If you were charged, write to us and we will sort it out.",
       "retry": "Check again",
-      "help": "Help"
+      "help": "Help",
+      "accountSetup": "Payment received, your pass is active. Set up your account: add a nickname and a country.",
+      "accountSetupAction": "Set up"
     }
   },
   "auth": {
@@ -2046,12 +2048,20 @@
       "live": {
         "title": "{city} is live now",
         "text": "From your schedule: midnight in {country} at {time} your time.",
-        "action": "Watch"
+        "action": "Watch",
+        "generic": {
+          "title": "Reminder from your schedule",
+          "text": "Midnight has arrived for a place on your schedule."
+        }
       },
       "stamp": {
         "title": "“{country}” stamp in your passport",
         "text": "You welcomed the New Year together with {city} — the stamp is already in your passport.",
-        "action": "Open passport"
+        "action": "Open passport",
+        "generic": {
+          "title": "New stamp in your passport",
+          "text": "You welcomed the New Year — the stamp is already in your passport."
+        }
       },
       "reply": {
         "title": "Reply from {nick}",
@@ -2074,6 +2084,47 @@
         "title": "Streak: {count, plural, one {# zone} other {# zones}} in a row",
         "text": "The New Year, zone after zone, with no gaps. Keep it up!",
         "action": "To passport"
+      },
+      "pay": {
+        "paid": {
+          "title": "Payment received, your pass is active",
+          "text": "Your New Year Pass is working. Thank you!",
+          "action": "Open pass"
+        },
+        "refund-started": {
+          "pass-owned": {
+            "title": "We are refunding you",
+            "text": "You already have an active pass, so we are refunding the second payment to the same card.",
+            "action": "Details"
+          },
+          "mismatch": {
+            "title": "We are refunding you",
+            "text": "The amount paid did not match the pass price, so the pass was not activated and we are refunding you.",
+            "action": "Details"
+          },
+          "account-deleted": {
+            "title": "Account deleted, refund on its way",
+            "text": "The account the payment was made for has been deleted, so we are refunding it to the same card.",
+            "action": "Details"
+          },
+          "other": {
+            "title": "We are refunding you",
+            "text": "The payment for the pass will be refunded to the same card.",
+            "action": "Details"
+          }
+        },
+        "refunded": {
+          "title": "Refund completed",
+          "text": "The refund for the pass is complete.",
+          "action": "Details"
+        }
+      },
+      "account": {
+        "setup": {
+          "title": "Set up your account",
+          "text": "Your pass is already on your account. Add a nickname and a country to show up in chat.",
+          "action": "Set up"
+        }
       }
     },
     "settings": {
@@ -2098,6 +2149,10 @@
       "streak": {
         "title": "Streak in a celebration",
         "hint": "Several zones in a row — 3, 5"
+      },
+      "finance": {
+        "title": "Payments",
+        "hint": "About pass payments and refunds. Always on — they can’t be switched off."
       }
     },
     "loading": "Loading notifications",
