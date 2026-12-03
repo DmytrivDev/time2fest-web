@@ -50,7 +50,7 @@ describe('блок паса на головній передстартового
     expect(within(block).getByRole('button', { name: 'Оформити пас' })).toBeInTheDocument();
     expect(within(block).getByRole('link', { name: 'Докладніше про пас' })).toHaveAttribute('href', expect.stringMatching(/^\/uk\/pass\/?$/));
     expect(block.textContent).not.toMatch(/згодом/);
-    expect(block.textContent).toContain('Creem — наш Merchant of Record');
+    expect(block.textContent).toContain('Пас продає Creem — наш офіційний продавець (merchant of record)');
     expect(block.textContent).not.toMatch(/реселер/);
   });
 
@@ -70,12 +70,12 @@ describe('блок паса на головній передстартового
     expect(authWindow.opened).not.toHaveBeenCalled();
   });
 
-  it('усі мови: без «продаж згодом», Creem — Merchant of Record', () => {
+  it('усі мови: без «продаж згодом», Creem — продавець (merchant of record)', () => {
     const soon = { en: /soon/i, es: /próximamente/i, fr: /bientôt/i } as const;
     for (const locale of ['en', 'es', 'fr'] as const) {
       const { container, unmount } = renderBlock(locale);
       expect(container.textContent).not.toMatch(soon[locale]);
-      expect(container.textContent).toMatch(/Creem, \S+ Merchant of Record/);
+      expect(container.textContent).toMatch(/Creem, \S+ (official seller|vendedor oficial|vendeur officiel) \(merchant of record\)/);
       expect(container.querySelectorAll('button')).toHaveLength(1);
       expect(container.querySelector('a[href^="/uk/pass"]')).not.toBeNull();
       unmount();
