@@ -22,7 +22,14 @@ function isMac(): boolean {
  * (⌘) натискається, коліщатко миші крутиться вгору; під ними — «щоб наблизити» (повне речення — для читача екрана). Після
  * ~1,5 с без колеса затемнення згасає. Кліки й колесо проходять крізь підказку. «Зменшити рух» — статичний кадр.
  */
-export function MapWheelHint({ boxRef }: { boxRef: RefObject<HTMLElement | null> }) {
+export function MapWheelHint({
+  boxRef,
+  onActiveChange,
+}: {
+  boxRef: RefObject<HTMLElement | null>;
+  /** Підказка на екрані (включно зі згасанням): плашку поясу/країни на цей час ховають, щоб вона не лежала над підказкою. */
+  onActiveChange?: (active: boolean) => void;
+}) {
   const t = useTranslations('liveMap.gesture');
   // 0 — немає; 1 — видно; 2 — згасає.
   const [step, setStep] = useState<0 | 1 | 2>(0);
@@ -60,6 +67,10 @@ export function MapWheelHint({ boxRef }: { boxRef: RefObject<HTMLElement | null>
       window.clearTimeout(timer.current);
     };
   }, [boxRef]);
+
+  useEffect(() => {
+    onActiveChange?.(step !== 0);
+  }, [step, onActiveChange]);
 
   if (!step) return null;
   return (

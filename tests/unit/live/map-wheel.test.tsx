@@ -1,6 +1,6 @@
 // Передстарт 1.7 (юніт, компонент): на десктопі мапа масштабується лише Ctrl / ⌘ + колесом; звичайне колесо прокручує
 // сторінку (без preventDefault) і показує підказку, що згасає за ~1,5 с.
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildMapModel, type ZoneMapGeometry } from '@/lib/map/model';
@@ -73,6 +73,22 @@ describe('Мапа: колесо на десктопі', () => {
     const e = wheel({ deltaY: -300, metaKey: true });
     expect(e.defaultPrevented).toBe(true);
     expect(box.dataset.zoomed).toBe('true');
+  });
+
+  it('поки видно підказку колеса, плашки наведення немає (передстарт 4a); після згасання плашка повертається', () => {
+    const { box, wheel } = setup();
+    const ua = box.querySelector('g[data-zone="utc+0200"] path.t2f-zone-land[data-iso="UA"]')!;
+    fireEvent.pointerOver(ua);
+    act(() => vi.advanceTimersByTime(400));
+    expect(box.querySelector('[data-zone-map-tip]')).not.toBeNull();
+    wheel({ deltaY: -100 });
+    expect(box.querySelector('[data-map-wheel-hint]')).not.toBeNull();
+    expect(box.querySelector('[data-zone-map-tip]')).toBeNull();
+    act(() => vi.advanceTimersByTime(1500));
+    expect(box.querySelector('[data-zone-map-tip]')).toBeNull(); // згасає — ще не повертаємо
+    act(() => vi.advanceTimersByTime(300));
+    expect(box.querySelector('[data-map-wheel-hint]')).toBeNull();
+    expect(box.querySelector('[data-zone-map-tip]')).not.toBeNull();
   });
 
   it('телефон: підказки колеса немає', () => {
