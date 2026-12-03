@@ -24,7 +24,7 @@ export const COOKIES_WINDOW_ID = 'O-COOKIES';
 
 const noopSubscribe = () => () => undefined;
 /** `false` на сервері й під час гідратації: збережена згода читається лише на клієнті, тож розмітка збігається. */
-function useHydrated(): boolean {
+export function useHydrated(): boolean {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
@@ -119,12 +119,13 @@ export function useBarGeometry(el: HTMLElement | null, column: boolean, active: 
   return { box, overVideo };
 }
 
-function SettingsWindow() {
+function SettingsWindow({ optional }: { optional?: readonly (keyof CookieChoices)[] }) {
   const consent = useGuestStore((s) => s.consent);
   const failed = useConsentSaveFailed();
   const { close } = useOverlay();
   return (
     <CookieSettings
+      optional={optional}
       value={{ analytics: consent.analytics, marketing: consent.marketing, facebookVideo: consent.facebookVideo }}
       saveFailed={failed}
       onRetry={() => {
@@ -137,20 +138,20 @@ function SettingsWindow() {
   );
 }
 
-/** Відкрити «Налаштування cookies» (з плашки й з футера). */
-export function useCookieSettings(): () => void {
+/** Відкрити «Налаштування cookies» (з плашки й з футера); `optional` — категорії сайту (див. `CookieSettings`). */
+export function useCookieSettings(optional?: readonly (keyof CookieChoices)[]): () => void {
   const t = useTranslations('cookies');
   const { open } = useOverlay();
   const title = t('settingsTitle');
   return useCallback(
     // Як вікна пасу й чайових: на місці чату, на телефоні — той самий шар без затемнення і тієї ж висоти.
-    () => open({ id: COOKIES_WINDOW_ID, kind: 'form', title, content: <SettingsWindow /> }),
-    [open, title],
+    () => open({ id: COOKIES_WINDOW_ID, kind: 'form', title, content: <SettingsWindow optional={optional} /> }),
+    [open, title, optional],
   );
 }
 
 /** Нижній відступ сторінки на висоту плашки, поки вона є: низ сторінки (футер) не ховається під нею. */
-function useReservedBottom(el: HTMLElement | null, active: boolean) {
+export function useReservedBottom(el: HTMLElement | null, active: boolean) {
   useEffect(() => {
     if (!active || !el) return;
     const prev = document.body.style.paddingBottom;

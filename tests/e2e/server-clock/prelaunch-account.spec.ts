@@ -6,12 +6,17 @@
  */
 import type { APIRequestContext, Page } from '@playwright/test';
 import { runAxe } from '../fixtures/axe';
+import { cookiesAnswered } from '../fixtures/cookieConsent';
 import { payFromCard, signInInCard } from '../fixtures/cardSignIn';
 import { API_KEY, FAKE, door, fakeControl, payOnFake, setupPayments } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test } from '@playwright/test';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
+// Згоду на cookies дано заздалегідь (плашку перевіряє окремий тест у prelaunch-account): вона не перекриває кнопки внизу.
+test.beforeEach(async ({ page }) => {
+  await cookiesAnswered(page);
+});
 test.describe.configure({ timeout: 180_000 });
 test.skip(!SERVER, SKIP_REASON);
 

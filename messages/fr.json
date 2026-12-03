@@ -161,6 +161,7 @@
       "terms": "Conditions",
       "privacy": "Confidentialité",
       "cookies": "Cookies",
+      "cookieSettings": "Paramètres des cookies",
       "socialLabel": "Retrouve-nous sur les réseaux sociaux",
       "languageLabel": "Langue du site",
       "copyright": "© 2026 Time2Fest · Fabriqué en Ukraine",
@@ -201,6 +202,10 @@
       "passport": {
         "seasonLine": "{country} · Saison {season} · la fête approche",
         "seasonLineNoFlag": "Saison {season} · la fête approche"
+      },
+      "cookies": {
+        "text": "Uniquement les nécessaires : connexion, ton appareil et tes réglages. Ni mesure d’audience ni publicité.",
+        "textShort": "Uniquement des cookies nécessaires, sans mesure d’audience ni publicité."
       }
     },
     "country": {
@@ -1472,6 +1477,7 @@
     "necessaryText": "Toujours activés",
     "facebook": "Vidéos Facebook",
     "facebookText": "Nécessaires pour afficher les diffusions qui passent uniquement par Facebook.",
+    "noOptional": "Le site n’utilise aucun cookie facultatif : ni mesure d’audience, ni publicité, ni autre. Nous comptons les visites sans cookies.",
     "save": "Enregistrer mon choix",
     "later": "Tu peux modifier ton choix à tout moment dans « Paramètres des cookies », en bas de la page."
   },

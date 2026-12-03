@@ -186,19 +186,30 @@ export interface CookieSettingsProps {
   saveFailed?: boolean;
   onRetry?: () => void;
   className?: string;
+  /**
+   * Необов’язкові категорії, які справді є на сайті (типово — «Відео з Facebook»). Порожньо — лише «Необхідні» і рядок,
+   * що необов’язкових cookies немає (передстартовий сайт: ні трансляцій, ні аналітики з cookies).
+   */
+  optional?: readonly (keyof CookieChoices)[];
 }
+
+const DEFAULT_OPTIONAL: readonly (keyof CookieChoices)[] = ['facebookVideo'];
 
 /**
  * Вміст вікна «Налаштування cookies»: Необхідні (завжди) і «Відео з Facebook». Аналітики й маркетингу на сайті немає —
  * категорій теж немає (рішення власника 2026-11-26); поля `analytics`/`marketing` у виборі лишаються для сумісності сховища.
  */
-export function CookieSettings({ value, onSave, saveFailed = false, onRetry, className }: CookieSettingsProps) {
+export function CookieSettings({ value, onSave, saveFailed = false, onRetry, className, optional = DEFAULT_OPTIONAL }: CookieSettingsProps) {
   const t = useTranslations('cookies');
   const [draft, setDraft] = useState<CookieChoices>(value);
   useRegisterCoral();
-  const rows: { key: keyof CookieChoices; label: string; text: string }[] = [
-    { key: 'facebookVideo', label: t('facebook'), text: t('facebookText') },
-  ];
+  const known: Partial<Record<keyof CookieChoices, { label: string; text: string }>> = {
+    facebookVideo: { label: t('facebook'), text: t('facebookText') },
+  };
+  const rows = optional.flatMap((key) => {
+    const row = known[key];
+    return row ? [{ key, ...row }] : [];
+  });
   return (
     // Відступ знизу — як у інших вікон: текст «Змінити вибір…» не впирається в край шторки.
     <div data-window="O-COOKIES" className={cn('flex flex-col gap-4', className)} style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
@@ -219,6 +230,11 @@ export function CookieSettings({ value, onSave, saveFailed = false, onRetry, cla
           </li>
         ))}
       </ul>
+      {rows.length === 0 ? (
+        <p className="text-caption text-text-secondary" data-row="no-optional">
+          {t('noOptional')}
+        </p>
+      ) : null}
       <Button variant="coral" size="lg" onClick={() => onSave?.(draft)}>
         {t('save')}
       </Button>

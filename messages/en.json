@@ -813,6 +813,7 @@
       "terms": "Terms",
       "privacy": "Privacy",
       "cookies": "Cookies",
+      "cookieSettings": "Cookie settings",
       "socialLabel": "We’re on social media",
       "languageLabel": "Site language",
       "copyright": "© 2026 Time2Fest · Made in Ukraine",
@@ -1001,6 +1002,10 @@
       "passport": {
         "seasonLine": "{country} · Season {season} · the celebration is ahead",
         "seasonLineNoFlag": "Season {season} · the celebration is ahead"
+      },
+      "cookies": {
+        "text": "Only necessary ones: sign-in, your device and your settings. No analytics or ads.",
+        "textShort": "Only necessary cookies — no analytics or ads."
       }
     },
     "legal": {
@@ -1916,6 +1921,7 @@
     "necessaryText": "Always on",
     "facebook": "Facebook video",
     "facebookText": "Needed to show streams that are only available on Facebook.",
+    "noOptional": "There are no optional cookies on the site — no analytics, advertising or other ones. We count visits without cookies.",
     "save": "Save choice",
     "later": "You can change your choice any time in “Cookie settings” at the bottom of the page."
   },

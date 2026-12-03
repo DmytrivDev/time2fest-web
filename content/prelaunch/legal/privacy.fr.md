@@ -124,7 +124,7 @@ Les statistiques de visite ne sont conservées que sous forme agrégée ; les jo
 
 ## Cookies et stockage local {#cookies}
 
-Lorsque la connexion, le chat et les diffusions ouvriront, le site utilisera uniquement des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) et un seul élément facultatif : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Nous n’utilisons aucun cookie d’analyse ou de marketing. La liste complète figure dans [Cookies](/cookies/).
+Le site n’utilise que des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) ; il n’existe aucun cookie facultatif — ni mesure d’audience, ni marketing, ni autre —, la bannière des cookies n’active donc rien. À l’ouverture des diffusions en direct, un élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. La liste complète figure dans [Cookies](/cookies/).
 
 ## Modération et IA {#ai}
 

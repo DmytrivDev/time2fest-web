@@ -124,7 +124,7 @@ Las estadísticas de visitas se conservan solo de forma agregada; los registros 
 
 ## Cookies y almacenamiento local {#cookies}
 
-Cuando se abran el inicio de sesión, el chat y las transmisiones, el sitio usará solo cookies y almacenamiento local necesarios (para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes) y un elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. No usamos cookies analíticas ni de marketing. La lista completa está en [Cookies](/cookies/).
+El sitio usa solo cookies y almacenamiento local necesarios (para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes); no hay cookies opcionales —ni analíticas, ni de marketing, ni de otro tipo—, así que el aviso de cookies no activa nada. Cuando se abran las transmisiones en directo, se añadirá un elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. La lista completa está en [Cookies](/cookies/).
 
 ## Moderación e IA {#ai}
 
