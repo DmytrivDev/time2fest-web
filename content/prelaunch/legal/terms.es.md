@@ -4,7 +4,7 @@
 - **pestaña:** Términos de uso · **sobre qué:** cómo usar el sitio y el Pase
 - **actualizado:** 3 de diciembre de 2026
 
-**En resumen.** Time2Fest es un sitio web gratuito para recibir el Año Nuevo alrededor del mundo a medida que la medianoche recorre los husos horarios. Ver es gratis para todos. El único producto de pago es el Pase de Año Nuevo: $7, un pago único, válido solo para el Año Nuevo 2026/27, sin suscripción. Hoy el sitio es una vista previa; el inicio de sesión, el chat, las transmisiones en directo y la venta del Pase se abren en diciembre de 2026. Sea amable en el chat: está moderado, en parte con ayuda de IA.
+**En resumen.** Time2Fest es un sitio web gratuito para recibir el Año Nuevo alrededor del mundo a medida que la medianoche recorre los husos horarios. Ver es gratis para todos. El único producto de pago es el Pase de Año Nuevo: $7, un pago único, válido solo para el Año Nuevo 2026/27, sin suscripción. El inicio de sesión y la venta del Pase ya están abiertos (el Pase lo vende Creem, nuestro vendedor, merchant of record); el chat y las transmisiones en directo se abren el 31 de diciembre de 2026. Sea amable en el chat: está moderado, en parte con ayuda de IA.
 
 ## Sobre estos términos {#about}
 
@@ -16,9 +16,9 @@ El sitio lo gestiona Time2Fest, con sede en Ucrania («nosotros»). Contacto: su
 
 ## Qué se aplica hoy {#today}
 
-time2fest.com es actualmente una vista previa: una cuenta atrás hasta la medianoche, el calendario de celebraciones en su hora, páginas de países con sus tradiciones e información sobre el Pase de Año Nuevo y su [precio](/pricing/). Todavía no se puede comprar nada en el sitio, y no hay inicio de sesión, chat ni transmisiones en directo.
+time2fest.com ofrece actualmente: una cuenta atrás hasta la medianoche, el calendario de celebraciones en su hora, páginas de países con sus tradiciones, inicio de sesión (con un código por correo o con Google), una cuenta, notificaciones y la venta del Pase de Año Nuevo a su [precio](/pricing/) de $7, que se paga en la página de pago de Creem, nuestro vendedor (merchant of record). El chat y las transmisiones en directo se abren el 31 de diciembre de 2026; las funciones del Pase que llegan entonces se indican más abajo.
 
-Hoy se aplican las secciones sobre quiénes somos, la exactitud de la información, los derechos sobre el contenido, la responsabilidad y la ley. Las secciones sobre cuentas, transmisiones en directo, el Pase, compras y el chat se aplican desde el momento en que esas funciones se abran para el Año Nuevo 2026/27 (diciembre de 2026). Hasta entonces, las páginas del Pase son información, no una oferta para celebrar un contrato.
+Por tanto, ya se aplican todas las secciones de estas condiciones, incluidas las de cuentas, el Pase, compras y pago. Las secciones sobre transmisiones en directo y el chat se aplican a esas funciones desde el momento en que se abran (31 de diciembre de 2026).
 
 ## Qué ofrece Time2Fest {#service}
 

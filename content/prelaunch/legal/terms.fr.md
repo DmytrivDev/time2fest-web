@@ -4,7 +4,7 @@
 - **onglet :** Conditions d’utilisation · **en bref :** comment utiliser le site et le Pass
 - **mis à jour :** 3 décembre 2026
 
-**En bref.** Time2Fest est un site gratuit pour fêter le Nouvel An dans le monde entier, au rythme de minuit qui traverse les fuseaux horaires. Le visionnage est gratuit pour tous. Le seul produit payant est le Pass Nouvel An : $7, en paiement unique, valable uniquement pour le Nouvel An 2026/27, sans abonnement. Aujourd’hui, le site est un aperçu ; la connexion, le chat, les diffusions en direct et la vente du Pass ouvriront en décembre 2026. Soyez bienveillant dans le chat : il est modéré, en partie avec l’aide de l’IA.
+**En bref.** Time2Fest est un site gratuit pour fêter le Nouvel An dans le monde entier, au rythme de minuit qui traverse les fuseaux horaires. Le visionnage est gratuit pour tous. Le seul produit payant est le Pass Nouvel An : $7, en paiement unique, valable uniquement pour le Nouvel An 2026/27, sans abonnement. La connexion et la vente du Pass sont déjà ouvertes (le Pass est vendu par Creem, notre vendeur, merchant of record) ; le chat et les diffusions en direct ouvrent le 31 décembre 2026. Soyez bienveillant dans le chat : il est modéré, en partie avec l’aide de l’IA.
 
 ## À propos de ces conditions {#about}
 
@@ -16,9 +16,9 @@ Le site est exploité par Time2Fest, établi en Ukraine (« nous »). Contact : 
 
 ## Ce qui s’applique aujourd’hui {#today}
 
-time2fest.com est actuellement un aperçu : un compte à rebours jusqu’à minuit, le programme des célébrations à votre heure, des pages pays avec leurs traditions, et des informations sur le Pass Nouvel An et son [prix](/pricing/). Rien ne peut encore être acheté sur le site, et il n’y a ni connexion, ni chat, ni diffusion en direct.
+time2fest.com propose actuellement : un compte à rebours jusqu’à minuit, le programme des célébrations à votre heure, des pages pays avec leurs traditions, la connexion (avec un code par e-mail ou avec Google), un compte, des notifications et la vente du Pass Nouvel An à son [prix](/pricing/) de $7, payé sur la page de paiement de Creem, notre vendeur (merchant of record). Le chat et les diffusions en direct ouvrent le 31 décembre 2026 ; les fonctionnalités du Pass qui arrivent alors sont listées plus bas.
 
-Aujourd’hui, s’appliquent les sections relatives à qui nous sommes, à l’exactitude des informations, aux droits sur le contenu, à la responsabilité et au droit applicable. Les sections relatives aux comptes, aux diffusions en direct, au Pass, aux achats et au chat s’appliquent dès l’ouverture de ces fonctionnalités pour le Nouvel An 2026/27 (décembre 2026). D’ici là, les pages du Pass sont informatives et ne constituent pas une offre de contrat.
+Toutes les sections de ces conditions s’appliquent donc déjà, y compris celles relatives aux comptes, au Pass, aux achats et au paiement. Les sections relatives aux diffusions en direct et au chat s’appliquent à ces fonctionnalités dès leur ouverture (31 décembre 2026).
 
 ## Ce que propose Time2Fest {#service}
 

@@ -4,7 +4,7 @@
 - **onglet :** Politique de confidentialité · **en bref :** quelles données nous collectons et pourquoi
 - **mis à jour :** 3 décembre 2026
 
-**En bref.** Nous collectons aussi peu de données que possible. Aujourd’hui, le site n’a ni connexion, ni paiement, ni chat : nous ne savons donc presque rien de vous. Nous comptons les visites sans cookies et ne voyons votre adresse e-mail que si vous nous écrivez. Lorsque la connexion, le chat, les diffusions en direct et la vente du Pass ouvriront en décembre 2026, vous pourrez toujours regarder sans compte ; pour discuter, vous choisissez un pseudo et un drapeau, et un compte ne nécessite qu’une adresse e-mail. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
+**En bref.** Nous collectons aussi peu de données que possible. Vous pouvez utiliser le site sans compte ; nous comptons les visites sans cookies. Un compte ne nécessite qu’une adresse e-mail : vous vous connectez avec un code reçu par e-mail ou avec Google. Le Pass Nouvel An est vendu par Creem, notre vendeur (merchant of record) ; vos données de carte sont transmises à Creem, pas à nous. Les notifications apparaissent dans la cloche du site, et les e-mails de rappel ne sont envoyés que si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026 ; pour discuter, vous choisissez un pseudo et un drapeau. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
 
 ## Qui nous sommes {#who}
 
@@ -12,16 +12,16 @@ time2fest.com est exploité par Time2Fest, établi en Ukraine (« nous »). Nous
 
 ## Sur ce site aujourd’hui {#today}
 
-Aujourd’hui, time2fest.com est un aperçu : un compte à rebours, le programme des célébrations, des pages pays, et des informations sur le Pass Nouvel An et son prix. Il n’y a encore ni connexion, ni paiement, ni chat, ni diffusion en direct. Aujourd’hui, nous recevons uniquement ce qui suit :
+Aujourd’hui, time2fest.com propose : un compte à rebours, le programme des célébrations et des pages pays ; la connexion avec un code par e-mail ou avec Google ; un compte avec pseudo et drapeau ; le Pass Nouvel An, payé sur la page de paiement de Creem, notre vendeur (merchant of record) ; « Mon programme » pour les détenteurs du Pass ; des notifications dans la cloche du site et des e-mails de rappel si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026. Les données du compte, du Pass, du programme et des notifications sont décrites plus bas, dans [Quelles données nous traitons](#data). En outre, nous recevons :
 
 - **Données techniques de visite.** Lorsque vous ouvrez une page, votre navigateur transmet à notre hébergeur, Cloudflare, votre adresse IP, le type de navigateur et d’appareil, l’adresse de la page et l’heure de la requête. Une page ne peut pas être affichée sans ces données ; elles servent aussi à protéger le site contre les attaques.
 - **Statistiques de visite.** Nous utilisons Cloudflare Web Analytics. Ce service ne dépose aucun cookie, ne stocke rien dans votre navigateur et ne vous suit pas sur d’autres sites. Nous ne voyons que des chiffres globaux : pages vues, pays, sites de provenance, types d’appareils et de navigateurs.
 - **E-mails.** Si vous nous écrivez, nous recevons votre adresse e-mail et tout ce que vous incluez dans votre message. Les messages adressés à nos adresses sont reçus par Cloudflare Email Routing et transférés vers notre boîte de réception.
-- **Réglages sur votre appareil.** Votre choix de langue est stocké uniquement dans votre navigateur et ne nous est pas transmis. Voir [Cookies](/cookies/).
+- **Réglages sur votre appareil.** Votre langue, votre choix concernant les cookies et d’autres réglages sont stockés dans votre navigateur. Seul ce dont une fonctionnalité a besoin parvient à notre serveur lorsque vous êtes connecté, par exemple votre programme et vos réglages de notifications. Voir [Cookies](/cookies/).
 
 Minuit « à votre heure » est calculé dans votre navigateur ; votre fuseau horaire ne nous est pas transmis. Les fichiers de calendrier sont également créés sur votre appareil. Les bases légales sont notre intérêt légitime à exploiter un site sécurisé et à comprendre quelles pages sont lues (uniquement de manière agrégée), et la réponse à vos demandes lorsque vous nous écrivez.
 
-La suite de cette politique décrit le fonctionnement du site lorsque la connexion, le chat, les diffusions en direct et la vente du Pass sont ouverts.
+La suite de cette politique décrit toutes les données traitées par le site : celles qui s’appliquent déjà, et celles du chat, des diffusions en direct et des tampons, qui ouvrent le 31 décembre 2026.
 
 ## Quelles données nous traitons {#data}
 

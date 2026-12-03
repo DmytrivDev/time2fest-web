@@ -4,7 +4,7 @@
 - **tab:** Privacy Policy · **about:** what data we collect and why
 - **updated:** 3 December 2026
 
-**In short.** We collect as little as we can. Today the site has no sign-in, payments or chat, so we know almost nothing about you: we count visits without cookies and see your email only if you write to us. When sign-in, chat, live streams and Pass sales open in December 2026, you can still watch without an account; to chat you choose a nickname and a flag, and an account needs only an email. We do not store your raw IP address, we do not sell data and we show no ads. Chat moderation and translation use one AI provider, Anthropic, which receives only the text.
+**In short.** We collect as little as we can. You can use the site without an account; we count visits without cookies. An account needs only an email: you sign in with a code sent by email or with Google. The New Year Pass is sold by Creem, our merchant of record; your card details go to Creem, not to us. Notifications appear in the bell on the site, and reminder emails are sent only if you turn them on. Chat and live streams open on 31 December 2026; to chat you choose a nickname and a flag. We do not store your raw IP address, we do not sell data and we show no ads. Chat moderation and translation use one AI provider, Anthropic, which receives only the text.
 
 ## Who we are {#who}
 
@@ -12,16 +12,16 @@ time2fest.com is run by Time2Fest, based in Ukraine (“we”, “us”). We are
 
 ## On this site today {#today}
 
-Today time2fest.com is a preview: a countdown, the celebration schedule, country pages, and information about the New Year Pass and its price. There is no sign-in, payment, chat or live streaming yet. Today we receive only the following:
+Today time2fest.com offers: a countdown, the celebration schedule and country pages; sign-in with an email code or with Google; an account with a nickname and a flag; the New Year Pass, paid on the checkout page of Creem, our merchant of record; “My schedule” for Pass holders; notifications in the bell on the site and reminder emails if you turn them on. Chat and live streams open on 31 December 2026. Account, Pass, schedule and notification data are described below in [What data we process](#data). In addition, we receive:
 
 - **Technical visit data.** When you open a page, your browser sends our hosting provider, Cloudflare, your IP address, browser and device type, the page address and the time of the request. A page can’t be delivered without this; the same data helps protect the site from attacks.
 - **Visit statistics.** We use Cloudflare Web Analytics. It sets no cookies, stores nothing in your browser and doesn’t follow you across other sites. We only see overall numbers: page views, countries, referring sites, device and browser types.
 - **Emails.** If you write to us, we receive your email address and whatever you include in your message. Messages to our addresses are received by Cloudflare Email Routing and forwarded to our mailbox.
-- **Settings on your device.** Your language choice is stored only in your browser and is not sent to us. See [Cookies](/cookies/).
+- **Settings on your device.** Your language, your cookie choice and other settings are stored in your browser. Only what a feature needs reaches our server when you are signed in, for example your schedule and notification settings. See [Cookies](/cookies/).
 
 Midnight “in your time” is calculated in your browser; your time zone is not sent to us. Calendar files are also created on your device. The legal bases are our legitimate interest in running a secure site and understanding which pages are read (in aggregate only), and replying to you when you ask us something.
 
-The rest of this policy describes how the site works when sign-in, chat, live streams and Pass sales are open.
+The rest of this policy describes all the data the site processes: what already applies, and the data of the chat, live streams and stamps that open on 31 December 2026.
 
 ## What data we process {#data}
 
