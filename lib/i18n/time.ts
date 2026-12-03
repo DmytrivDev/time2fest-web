@@ -237,12 +237,28 @@ export function formatCountdown(ms: Ms, days: boolean = COUNTDOWN_DAYS): string 
   return d > 0 ? `${d}:${p(h)}:${p(m)}:${p(s % 60)}` : `${p(h)}:${p(m)}:${p(s % 60)}`;
 }
 
-/** «54 хв», «2 год 54 хв», «1 год» — скільки лишилось (округлення вгору до хвилини). */
+/** Скорочення «дні / години / хвилини» для коротких тривалостей (ті самі, що в `countdownSpoken` і `ago` у messages). */
+const DURATION_UNITS: Record<string, readonly [string, string, string]> = {
+  uk: ['дн.', 'год', 'хв'],
+  en: ['d', 'h', 'min'],
+  es: ['d', 'h', 'min'],
+  fr: ['j', 'h', 'min'],
+};
+
+/**
+ * «54 хв», «2 год 54 хв», «1 год» — скільки лишилось (округлення вгору до хвилини). Від доби й більше — дні та години
+ * («29 дн. 0 год»): хвилини там зайві («696 год 57 хв» не читається).
+ */
 export function formatDurationShort(ms: Ms, locale: Locale = defaultLocale): string {
   const min = Math.max(1, Math.ceil(ms / 60_000));
+  const [dd, hh, mm] = DURATION_UNITS[locale] ?? DURATION_UNITS.en;
+  if (min >= 24 * 60) {
+    // Повні години, що лишились (вниз), — як у відліку; хвилини не показуємо.
+    const h = Math.floor(min / 60);
+    return `${Math.floor(h / 24)} ${dd} ${h % 24} ${hh}`;
+  }
   const h = Math.floor(min / 60);
   const m = min % 60;
-  const [hh, mm] = locale === 'uk' ? ['год', 'хв'] : ['h', 'min'];
   if (!h) return `${m} ${mm}`;
   return m ? `${h} ${hh} ${m} ${mm}` : `${h} ${hh}`;
 }
