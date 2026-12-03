@@ -3,7 +3,7 @@
  * готовою подією (передстарт 1.8). Час — у UTC (`…Z`), тож календар сам покаже його за часом відвідувача.
  * Без залежностей від браузера на рівні модуля: `buildIcs` бере й Worker передстартового сайту.
  */
-import type { Ms } from '@/lib/data/types';
+import type { Ms } from '../data/types';
 
 export interface CalendarEvent {
   /** Стабільний ідентифікатор (той самий файл — та сама подія в календарі). */
@@ -110,18 +110,4 @@ export function buildIcs(event: CalendarEvent, nowMs: Ms = Date.now()): string {
     'END:VCALENDAR',
   ];
   return lines.join('\r\n') + '\r\n';
-}
-
-/** Завантажити подію файлом (браузер сам запропонує календар). */
-export function downloadIcs(event: CalendarEvent, fileName = 'time2fest.ics'): void {
-  if (typeof document === 'undefined') return;
-  const blob = new Blob([buildIcs(event)], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

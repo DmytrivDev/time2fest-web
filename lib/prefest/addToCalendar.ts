@@ -7,7 +7,7 @@
  * - Інше — меню (Google, Outlook.com, Apple / `.ics`) біля кнопки: `CalendarMenuHost`.
  */
 import { calendarAction, currentCalendarPlatform } from './calendarPlatform';
-import { downloadIcs, googleCalendarUrl, hasIcsRoute, icsUrl, outlookCalendarUrl, type CalendarEvent } from './ics';
+import { buildIcs, googleCalendarUrl, hasIcsRoute, icsUrl, outlookCalendarUrl, type CalendarEvent } from './ics';
 
 export interface CalendarMenuRequest {
   event: CalendarEvent;
@@ -66,4 +66,21 @@ export function addToCalendar(event: CalendarEvent, fileName: string, anchor: HT
     menu = { event, fileName, anchor };
     emit();
   }
+}
+
+/**
+ * Завантажити подію файлом (браузер сам запропонує календар). Тут, а не в `ics.ts`: той модуль бере й Worker
+ * передстартового сайту, де немає DOM.
+ */
+export function downloadIcs(event: CalendarEvent, fileName = 'time2fest.ics'): void {
+  if (typeof document === 'undefined') return;
+  const blob = new Blob([buildIcs(event)], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
