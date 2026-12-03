@@ -26,7 +26,9 @@ describe('метадані сторінок', () => {
         const full = `${feast[l]} 2027${title.slice(feast[l]!.length)}`;
         const t = countryTitle(full, l);
         expect([...t].length, `${iso} ${l}: ${t}`).toBeLessThanOrEqual(65);
-        expect(t.endsWith(' | Time2Fest'), `${iso} ${l}: ${t}`).toBe(true);
+        // Без бренду — лише якщо навіть найкоротший варіант (до двокрапки) з брендом довший за 65
+        // (правило country-kit-meta: «якщо з брендом довше — без бренду»; напр. IO — довга назва країни).
+        if (!t.endsWith(' | Time2Fest')) expect([...`${t} | Time2Fest`].length, `${iso} ${l}: ${t}`).toBeGreaterThan(65);
         expect(t.startsWith(`${feast[l]} 2027`)).toBe(true);
       }
     expect(countryTitle('Новий рік 2027 у Великій Британії: як святкують, традиції | Time2Fest', 'uk')).toBe(
@@ -75,19 +77,23 @@ describe('метатексти сторінок країн — унікальн�
 });
 
 describe('sitemap і robots', () => {
-  it('sitemap: країни закриті перемикачем — 11 сторінок × 4 мови; відкриті (типово з 2026-11-21) — 232 × 4 (11 + 221 описаних країн)', () => {
+  it('sitemap: країни закриті перемикачем — лише постійні сторінки (11, з «/room/») × 4 мови; відкриті (типово з 2026-11-21) — постійні + описані країни (кількість — з даних)', () => {
     expect(files.openRoutes(ALL, false)).toEqual(routes.STATIC_ROUTES);
-    expect(files.sitemapXml(ALL, false).count).toBe(44);
+    expect(routes.STATIC_ROUTES).toHaveLength(11);
+    expect(files.sitemapXml(ALL, false).count).toBe(routes.STATIC_ROUTES.length * ALL.length);
     expect(files.sitemapXml(ALL, false).text).not.toContain('/country/');
     expect(files.openRoutes(ALL)).toEqual(files.openRoutes(ALL, true));
     const open = files.openRoutes(ALL, true);
-    expect(open).toHaveLength(232);
+    // Кількість описаних країн росте з кожним викладеним набором — рахуємо з даних, а не числом у тесті.
+    const countryRoutes = open.filter((r: string) => r.startsWith('/country/'));
+    expect(countryRoutes.length).toBeGreaterThanOrEqual(225);
+    expect(open).toHaveLength(routes.STATIC_ROUTES.length + countryRoutes.length);
     for (const r of routes.STATIC_ROUTES) expect(open).toContain(r);
     const { count, text } = files.sitemapXml(ALL, true);
-    expect(count).toBe(928);
+    expect(count).toBe(open.length * ALL.length);
     expect(text).toContain('<loc>https://time2fest.com/uk/country/japan/</loc>');
     expect(text).not.toContain('/country/us-outlying-islands/');
-    expect(text.match(/hreflang="x-default"/g)).toHaveLength(928);
+    expect(text.match(/hreflang="x-default"/g)).toHaveLength(count);
     expect(text).not.toMatch(/lastmod|priority|changefreq/);
   });
 
