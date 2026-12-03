@@ -14,6 +14,8 @@ export const PAGES = {
   refunds: '/refunds/',
   rules: '/rules/',
   credits: '/credits/',
+  // «Як працює кімната» (передстарт 2.6): макет кімнати перегляду; 31 грудня — сама кімната.
+  room: '/room/',
   // Закриті сторінки (`PRIVATE_ROUTES`): вхід, кабінет, «Мій графік».
   login: '/login/',
   signup: '/signup/',

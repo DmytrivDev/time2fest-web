@@ -77,19 +77,23 @@ describe('метатексти сторінок країн — унікальн�
 });
 
 describe('sitemap і robots', () => {
-  it('sitemap: країни закриті перемикачем — 10 сторінок × 4 мови; відкриті (типово з 2026-11-21) — 235 × 4 (10 + 225 описаних країн)', () => {
+  it('sitemap: країни закриті перемикачем — лише постійні сторінки (11, з «/room/») × 4 мови; відкриті (типово з 2026-11-21) — постійні + описані країни (кількість — з даних)', () => {
     expect(files.openRoutes(ALL, false)).toEqual(routes.STATIC_ROUTES);
-    expect(files.sitemapXml(ALL, false).count).toBe(40);
+    expect(routes.STATIC_ROUTES).toHaveLength(11);
+    expect(files.sitemapXml(ALL, false).count).toBe(routes.STATIC_ROUTES.length * ALL.length);
     expect(files.sitemapXml(ALL, false).text).not.toContain('/country/');
     expect(files.openRoutes(ALL)).toEqual(files.openRoutes(ALL, true));
     const open = files.openRoutes(ALL, true);
-    expect(open).toHaveLength(235);
+    // Кількість описаних країн росте з кожним викладеним набором — рахуємо з даних, а не числом у тесті.
+    const countryRoutes = open.filter((r: string) => r.startsWith('/country/'));
+    expect(countryRoutes.length).toBeGreaterThanOrEqual(225);
+    expect(open).toHaveLength(routes.STATIC_ROUTES.length + countryRoutes.length);
     for (const r of routes.STATIC_ROUTES) expect(open).toContain(r);
     const { count, text } = files.sitemapXml(ALL, true);
-    expect(count).toBe(940);
+    expect(count).toBe(open.length * ALL.length);
     expect(text).toContain('<loc>https://time2fest.com/uk/country/japan/</loc>');
     expect(text).not.toContain('/country/us-outlying-islands/');
-    expect(text.match(/hreflang="x-default"/g)).toHaveLength(940);
+    expect(text.match(/hreflang="x-default"/g)).toHaveLength(count);
     expect(text).not.toMatch(/lastmod|priority|changefreq/);
   });
 

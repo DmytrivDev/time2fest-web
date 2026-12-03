@@ -3,6 +3,9 @@
 /**
  * Рядок під вікнами кімнати: «Кімната перегляду · N з 4», відлік до найближчої півночі й дії («Додати / Замінити
  * трансляцію», «Поділитися», «Режим вечірки», «⋯»). Телефон — компактний варіант. Виокремлено з `RoomLive.tsx` (WP-F).
+ * Макет кімнати передстартового сайту («Як працює кімната», рішення власника 2026-12-02): без `onAdd` і `onMore` —
+ * без «Додати трансляцію» і «⋯», `party={false}` — без «Режиму вечірки», назва — не `<h1>` (`titleAs`). Кімната сайту
+ * свята передає все й не змінюється.
  */
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -29,6 +32,8 @@ export function RoomInfoBar({
   onAdd,
   onShare,
   onMore,
+  party = true,
+  titleAs: Title = 'h1',
 }: {
   phone: boolean;
   /** Кількість вікон у кімнаті. */
@@ -42,9 +47,15 @@ export function RoomInfoBar({
   /** Остання хвилина до півночі, поки у вікні з цією північчю йде відео: цифри розмиті, як на головній. */
   timerVeiled?: boolean;
   chatButton: ReactNode;
-  onAdd: () => void;
+  /** Без значення — без «Додати / Замінити трансляцію» (макет кімнати передстартового сайту). */
+  onAdd?: () => void;
   onShare: () => void;
-  onMore: () => void;
+  /** Без значення — без «⋯». */
+  onMore?: () => void;
+  /** `false` — без «Режиму вечірки» (на передстартовому сайті його сторінки ще немає). */
+  party?: boolean;
+  /** Тег назви «Кімната перегляду»: на сторінці кімнати — `h1`, у макеті на сторінці з власним заголовком — інший. */
+  titleAs?: 'h1' | 'h2' | 'p';
 }) {
   const t = useTranslations('room.page');
   const tShare = useTranslations('room.share');
@@ -62,7 +73,7 @@ export function RoomInfoBar({
           ? t('sub', { count, limit, title: soundTitle })
           : t('subMuted', { count, limit })
         : t('subOne', { count, limit });
-  const addBtn = full ? (
+  const addBtn = !onAdd ? null : full ? (
     <Button variant="secondary" iconLeft="swap" onClick={onAdd} data-action="room-replace">
       {t('replaceButton')}
     </Button>
@@ -85,36 +96,42 @@ export function RoomInfoBar({
         ) : null}
       </div>
       <div className={s.phoneRow}>
-        <Button
-          variant="secondary"
-          compact
-          iconLeft={full ? 'swap' : 'plus'}
-          onClick={onAdd}
-          data-action={full ? 'room-replace' : 'room-add'}
-        >
-          {full ? t('replaceShort') : t('addShort')}
-        </Button>
+        {onAdd ? (
+          <Button
+            variant="secondary"
+            compact
+            iconLeft={full ? 'swap' : 'plus'}
+            onClick={onAdd}
+            data-action={full ? 'room-replace' : 'room-add'}
+          >
+            {full ? t('replaceShort') : t('addShort')}
+          </Button>
+        ) : null}
         <span className={s.spacer} />
         <IconButton icon="share" variant="ring" aria-label={tShare('button')} onClick={onShare} />
-        <IconButton
-          icon="monitor"
-          variant="ring"
-          aria-label={tPlayer('partyMode')}
-          onClick={() => router.push(partyHref)}
-        />
-        <IconButton
-          icon="more"
-          variant="plain"
-          aria-label={tPlayer('moreActions')}
-          onClick={onMore}
-        />
+        {party ? (
+          <IconButton
+            icon="monitor"
+            variant="ring"
+            aria-label={tPlayer('partyMode')}
+            onClick={() => router.push(partyHref)}
+          />
+        ) : null}
+        {onMore ? (
+          <IconButton
+            icon="more"
+            variant="plain"
+            aria-label={tPlayer('moreActions')}
+            onClick={onMore}
+          />
+        ) : null}
       </div>
     </div>
   ) : (
     <>
       <div className={s.info}>
         <div className={s.infoText}>
-          <h1 className={s.infoTitle}>{t('heading')}</h1>
+          <Title className={s.infoTitle}>{t('heading')}</Title>
           <p className={s.infoSub}>{sub}</p>
         </div>
         {/* Чат сховано — «Показати чат» поруч із таймером, як на головній. */}
@@ -136,19 +153,23 @@ export function RoomInfoBar({
           {tShare('button')}
         </Button>
         <span className={s.spacer} />
-        <Button asChild variant="tonal">
-          <NextLink href={partyHref} data-action="party-mode">
-            <Icon name="monitor" size={18} />
-            {tPlayer('partyMode')}
-          </NextLink>
-        </Button>
-        <IconButton
-          icon="more"
-          variant="ring"
-          aria-label={tPlayer('moreActions')}
-          aria-haspopup="dialog"
-          onClick={onMore}
-        />
+        {party ? (
+          <Button asChild variant="tonal">
+            <NextLink href={partyHref} data-action="party-mode">
+              <Icon name="monitor" size={18} />
+              {tPlayer('partyMode')}
+            </NextLink>
+          </Button>
+        ) : null}
+        {onMore ? (
+          <IconButton
+            icon="more"
+            variant="ring"
+            aria-label={tPlayer('moreActions')}
+            aria-haspopup="dialog"
+            onClick={onMore}
+          />
+        ) : null}
       </div>
     </>
   );

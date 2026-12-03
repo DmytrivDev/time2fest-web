@@ -3,6 +3,7 @@ import {
   formatAgo,
   formatClock,
   formatCountdown,
+  formatDurationShort,
   formatMidnightAgo,
   formatShortCountdown,
   formatTimeForViewer,
@@ -65,5 +66,24 @@ describe('відлік', () => {
     expect(formatShortCountdown(59_000)).toBe('0:59');
     expect(formatShortCountdown(60_000)).toBe('1:00');
     expect(formatShortCountdown(5_000)).toBe('0:05');
+  });
+});
+
+describe('formatDurationShort (передстарт 4b): від доби — дні й години', () => {
+  const H = 3_600_000;
+  const far = 696 * H + 57 * 60_000;
+  const near = 5 * H + 3 * 60_000;
+  it.each([
+    ['uk', '29 дн. 0 год', '5 год 3 хв'],
+    ['en', '29 d 0 h', '5 h 3 min'],
+    ['es', '29 d 0 h', '5 h 3 min'],
+    ['fr', '29 j 0 h', '5 h 3 min'],
+  ] as const)('%s', (locale, days, hours) => {
+    expect(formatDurationShort(far, locale)).toBe(days);
+    expect(formatDurationShort(near, locale)).toBe(hours);
+  });
+  it('межа доби: 23 год 59 хв — години, рівно 24 год — «1 дн. 0 год»', () => {
+    expect(formatDurationShort(24 * H - 60_000, 'uk')).toBe('23 год 59 хв');
+    expect(formatDurationShort(24 * H, 'uk')).toBe('1 дн. 0 год');
   });
 });

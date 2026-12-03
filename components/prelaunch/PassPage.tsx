@@ -51,6 +51,7 @@ function Body() {
       <PaymentSync />
       <Hero
         active={done}
+        priceLabel
         ticket={{
           brand: `TIME2FEST · ${SEASON_LABEL}`,
           title: tTicket('ticketTitle'),

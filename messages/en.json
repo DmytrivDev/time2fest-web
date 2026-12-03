@@ -1,5 +1,91 @@
 {
+  "room": {
+    "window": {
+      "soundHere": "Sound here",
+      "soundTo": "Move sound here",
+      "soundToLabel": "Move sound here: {title}",
+      "soundHereLabel": "Sound is here: {title}",
+      "remove": "Remove window: {title}",
+      "lastReason": "The last window can’t be removed",
+      "replace": "Replace this window",
+      "replaceLabel": "Replace this window: {title}",
+      "stamped": "Stamp received",
+      "live": "Live",
+      "rec": "Recording",
+      "ended": "The stream has ended",
+      "endedAdd": "Add another",
+      "stampTodo": "Be here at midnight — the stamp goes to your passport",
+      "stampGot": "Stamp already in your passport",
+      "inSchedule": "In your schedule",
+      "moving": "Moving · {title}",
+      "dropHere": "Drop to swap places",
+      "replaced": "Replaced: {from} → {to}",
+      "folded": "paused · expand to watch",
+      "unfold": "Expand window: {title}"
+    },
+    "howto": {
+      "title": "How the room works",
+      "windows": {
+        "title": "Up to 4 windows",
+        "text": "Up to 4 streams side by side, up to 2 on a phone."
+      },
+      "sound": {
+        "title": "One sound",
+        "text": "Sound plays in one window. Keys 1–4 switch it."
+      },
+      "main": {
+        "title": "The first is the main one",
+        "text": "Drag a window by its bar to swap places."
+      },
+      "stamp": {
+        "title": "A stamp for midnight",
+        "text": "Be here at midnight — a stamp from every country in your windows."
+      }
+    },
+    "page": {
+      "heading": "Watch room",
+      "sub": "{count} of {limit} windows · sound in “{title}”",
+      "untilMidnight": "until midnight · {cities}",
+      "phoneTimer": "Room · {count} of {limit} · until midnight"
+    },
+    "share": {
+      "button": "Share"
+    }
+  },
+  "share": {
+    "title": "Share your stamp",
+    "cardTitle": "My New Year 2027 — {place}",
+    "ratioLabel": "Card format",
+    "ratioStory": "9:16",
+    "ratioSquare": "1:1",
+    "previewAlt": "Card preview: {caption}",
+    "caption": "{place} · New Year at {time} your time",
+    "stampLine": "NEW YEAR 2027",
+    "generating": "Preparing the card",
+    "system": "Share…",
+    "whatsapp": "WhatsApp",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "download": "Download image",
+    "downloadFailed": "Couldn’t prepare the image",
+    "shareText": "My New Year 2027 — {place}",
+    "close": "Close"
+  },
   "chat": {
+    "pausedNote": "The feed is paused — read at your own pace",
+    "authorLabel": "{name}, {country}",
+    "logLabel": "Chat messages “{room}”",
+    "pause": "Pause chat",
+    "reactionLabelStatic": "Reaction {name}: {count}",
+    "reactionsGroup": "Reactions",
+    "roomWorld": "World",
+    "title": "Chat",
+    "reactions": {
+      "clap": "Party popper",
+      "fireworks": "Fireworks",
+      "glasses": "Glasses",
+      "sparkles": "Sparkles"
+    },
     "held": "Under review",
     "announcementCaption": "Time2Fest · announcement",
     "timePending": "{country} · time to be confirmed",
@@ -648,6 +734,10 @@
         "title": "Page not found",
         "description": "There’s no such page on Time2Fest."
       },
+      "room": {
+        "title": "How the Watch Room Works — New Year Live",
+        "description": "The Time2Fest watch room: up to 4 live New Year streams side by side, a chat with names and country flags, stamps at midnight. Opens on 31 December."
+      },
       "credits": {
         "title": "Photo and video credits",
         "description": "Who made the photos and videos on Time2Fest, where they come from and under which licenses."
@@ -681,7 +771,8 @@
       "language": "Language: {language}",
       "languageLabel": "Site language",
       "passShort": "Pass",
-      "pricing": "Pricing"
+      "pricing": "Pricing",
+      "room": "How the room works"
     },
     "footer": {
       "tagline": "New Year around the world, live — time zone by time zone.",
@@ -705,12 +796,14 @@
       "pricing": "Pricing",
       "refunds": "Payments & Refunds",
       "rules": "Chat Rules",
-      "support": "Support"
+      "support": "Support",
+      "room": "Watch room"
     },
     "home": {
       "cardsNote": "So far we have stories about {count, plural, one {# country} other {# countries}}, and we’re adding the rest.",
       "allCountries": "All 246 countries and territories",
-      "passMore": "More about the Pass"
+      "passMore": "More about the Pass",
+      "passBuy": "Get the Pass"
     },
     "countries": {
       "title": "Countries of the world: when New Year arrives",
@@ -837,7 +930,7 @@
         "title": "More from the celebration — for $7",
         "price": "$7",
         "priceNote": "one-time, for New Year {season} · no subscription",
-        "fine": "Payments are processed by our authorised reseller (Merchant of Record). No ads."
+        "fine": "Payments are processed by Creem, our Merchant of Record. No ads."
       },
       "what": {
         "videoSoon": "We’re making a short video about Time2Fest. It’ll be here soon.",
@@ -874,6 +967,29 @@
     },
     "legal": {
       "englishNote": "This document is available in English only. The English version applies."
+    },
+    "roomInfo": {
+      "title": "How the room works",
+      "howtoTitle": "How to use it",
+      "lead": "The watch room puts several celebrations on one screen: up to 4 live streams side by side, sound in one window, and next to them a chat with people from all over the world. It opens on 31 December, together with the streams.",
+      "mockCaption": "Example: this is how the room will look on 31 December. For now there are countdown scenes instead of streams, and the chat is a sample.",
+      "factsTitle": "What’s in the room",
+      "opensTitle": "Opens on 31 December.",
+      "opensText": "The room is free for everyone — all you need is a browser, there’s nothing to install.",
+      "fact": {
+        "streams": "Live streams of celebrations from YouTube — from cities, TV channels and webcams, time zone by time zone.",
+        "chat": "A chat next to the streams: everyone writes under their own name and with their country’s flag.",
+        "stamp": "Be in the room at midnight — a stamp from every country in your windows goes to your passport.",
+        "windows": "Up to 4 streams side by side, up to 2 on a phone. Sound plays in one window, and switching it takes one tap.",
+        "share": "You can share the room: a friend opens the same streams in the same places."
+      },
+      "shareTitle": "Share the room",
+      "shareSub": "Your friend opens this page — and on 31 December, the room itself",
+      "cardEyebrow": "WATCH ROOM",
+      "cardTitle": "New Year live",
+      "cardCaption": "31 December — let’s watch together on Time2Fest",
+      "previewAlt": "Watch room card: {places}",
+      "shareText": "On 31 December we’re watching New Year live in the Time2Fest room — join in"
     },
     "pricing": {
       "title": "Pricing",

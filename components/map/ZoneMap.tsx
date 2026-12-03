@@ -144,6 +144,8 @@ export function ZoneMap({
 
   const aspect = geometry ? geometry.meta.width / geometry.meta.height : 1781 / 911;
   const boxRef = useRef<HTMLDivElement>(null);
+  // Підказка «Ctrl + колесо» на екрані — плашку наведення не показуємо (передстарт 4a).
+  const [wheelHint, setWheelHint] = useState(false);
   const { view: zoom, box, zoomIn, zoomOut, reset } = useMapZoom(boxRef, Boolean(geometry));
   const zoomed = zoom.k > MIN_K + 0.01;
   const mw = geometry?.meta.width ?? 1781;
@@ -260,7 +262,7 @@ export function ZoneMap({
         />
       </div>
       <ZoneMapTipView
-        tip={tip}
+        tip={wheelHint ? null : tip}
         tipRef={tipRef}
         tipZone={tipZone}
         tipCity={tipCity}
@@ -277,7 +279,7 @@ export function ZoneMap({
         <MapGestureHint boxRef={boxRef} />
       ) : (
         <>
-          <MapWheelHint boxRef={boxRef} />
+          <MapWheelHint boxRef={boxRef} onActiveChange={setWheelHint} />
           <ZoneMapZoomControls
             k={zoom.k}
             zoomed={zoomed}

@@ -32,6 +32,7 @@ export type MetaPage =
   | 'refunds'
   | 'rules'
   | 'credits'
+  | 'room'
   | 'login'
   | 'signup'
   | 'account'
@@ -53,6 +54,7 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   refunds: '/refunds/',
   rules: '/rules/',
   credits: '/credits/',
+  room: '/room/',
   login: '/login/',
   signup: '/signup/',
   account: '/account/',

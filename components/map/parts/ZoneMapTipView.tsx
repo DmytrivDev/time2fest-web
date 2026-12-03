@@ -31,7 +31,7 @@ export function ZoneMapTipView({
   now: number;
 }) {
   const viewerIso = useProfile()?.flagCode ?? undefined;
-  if (!tipZone) return null;
+  if (!tipZone || !tip) return null;
   return (
     <MapTip ref={tipRef} kind={tip!.target.kind} style={tipStyle}>
       {tip!.target.kind === 'city' && tipCity ? (

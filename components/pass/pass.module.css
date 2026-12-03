@@ -120,6 +120,22 @@
   font-weight: 700;
   font-size: 18px;
 }
+/* Передстартовий сайт: ціна міткою (вигляд «Пас активний») в одному рядку з назвою; не влазить — під назвою, по центру. */
+.titleRow {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+}
+.titleRow .title {
+  margin: 0;
+}
+.pricePill.pricePill {
+  margin-top: 0;
+  font-variant-numeric: tabular-nums;
+}
 .priceNote {
   margin-top: 6px;
   font-size: 14px;
@@ -165,6 +181,11 @@
   }
   .activePill {
     margin-top: 16px;
+  }
+  .titleRow {
+    margin-top: 0;
+    justify-content: flex-start;
+    gap: 8px 16px;
   }
   .priceNote {
     margin-top: 10px;
