@@ -31,7 +31,7 @@ El resto de esta política describe cómo funciona el sitio cuando el inicio de 
 | Sesión de invitado | igual | no |
 | Apodo y bandera | cuando escribe por primera vez en el chat | sí |
 | Dirección de correo electrónico | cuando crea una cuenta o paga | no |
-| Nombre, correo electrónico y enlace a la foto de perfil de su cuenta de Google, y los datos de inicio de sesión que devuelve Google | si inicia sesión con Google | no |
+| Identificador de la cuenta de Google, nombre, correo electrónico y enlace a la foto de perfil, y los tokens de inicio de sesión que devuelve Google (véase «[Inicio de sesión con Google](#google)») | si inicia sesión con Google | no |
 | Sesiones: hora de inicio de sesión, caducidad y una descripción abreviada del navegador | cuando inicia sesión o comienza una sesión de invitado | no; usted ve sus sesiones en su cuenta |
 | Mensajes del chat, reacciones y respuestas | cuando escribe | sí, en la sala |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
@@ -51,6 +51,20 @@ No recopilamos su fecha de nacimiento, número de teléfono, dirección postal n
 **De dónde proceden los datos.** La mayoría de los datos proceden de usted. Google nos facilita el correo electrónico, el nombre y el enlace a la foto de su cuenta si inicia sesión con Google; el proveedor de pagos nos indica si su pago se completó o se reembolsó (no los datos de su tarjeta); Cloudflare comunica a nuestro servidor el país de su dirección IP.
 
 **¿Tiene que darnos datos?** No. Puede ver sin darnos nada. Un apodo y una bandera solo son necesarios para chatear, y un correo electrónico solo para crear una cuenta o pagar.
+
+## Inicio de sesión con Google {#google}
+
+Si elige «Continuar con Google», solo pedimos a Google los permisos básicos de inicio de sesión (openid, email, profile); nunca pedimos acceso a Gmail, Drive, sus contactos, YouTube ni ningún otro servicio de Google. Con su permiso, Google nos facilita:
+
+- el identificador de su cuenta de Google, su dirección de correo electrónico y si Google la ha verificado;
+- su nombre y un enlace a su foto de perfil;
+- tokens de inicio de sesión: un token de ID (una declaración firmada por Google con los datos anteriores), un token de acceso y, si Google lo emite, un token de actualización, con sus fechas de caducidad.
+
+**Qué guardamos.** El identificador de la cuenta de Google y los tokens se guardan en el registro de inicio de sesión vinculado a su cuenta; el nombre y el enlace a la foto, en su cuenta. Los usamos solo para iniciar su sesión y vincular Google a su cuenta: no usamos los tokens para leer nada de su cuenta de Google y nunca los compartimos. Los tokens se guardan en nuestro servidor (DigitalOcean, Fráncfort), nunca se envían a su navegador y no se escriben en los registros. El propio token de acceso de Google deja de funcionar aproximadamente una hora después de emitirse.
+
+**Cuánto tiempo.** Hasta que desconecte Google en su cuenta («Perfil» → «Cómo inicias sesión» → Google → «Desconectar»), lo que elimina al instante el registro de Google y sus tokens, o hasta que elimine su cuenta. Puede desconectar Google si también puede iniciar sesión con un código por correo.
+
+**Cómo revocar el acceso.** Desconecte Google en su cuenta o elimine su cuenta. También puede quitar el acceso de Time2Fest en cualquier momento desde su cuenta de Google (myaccount.google.com/connections, «Tus conexiones con aplicaciones y servicios de terceros»): los tokens dejan de funcionar, y nuestras copias se eliminan cuando desconecta Google o elimina su cuenta.
 
 ## Por qué y con qué base jurídica {#why}
 
@@ -73,7 +87,7 @@ No usamos sus datos para publicidad, no los vendemos y no tomamos decisiones con
 
 | Servicio | Qué hace | Datos | Dónde |
 |---|---|---|---|
-| Proveedor de pagos (merchant of record) que procesa su pago y emite el recibo | vende el Pase en su página de pago segura, gestiona los impuestos, los reembolsos y las devoluciones de cargo; responsable independiente del tratamiento para el pago; su nombre se muestra en la página de pago y en su recibo | correo electrónico, datos de pago, país de facturación y otros datos solicitados en el pago; detalles del pedido | según su propia política de privacidad, mostrada en el pago |
+| Creem (Armitage Labs OÜ, Estonia), vendedor del Pase (merchant of record), que procesa su pago y emite el recibo | vende el Pase en su página de pago segura, gestiona los impuestos, los reembolsos y las devoluciones de cargo; responsable independiente del tratamiento para el pago; su nombre se muestra en la página de pago y en su recibo | correo electrónico, datos de pago, país de facturación y otros datos solicitados en el pago; detalles del pedido | según su propia política de privacidad, mostrada en el pago |
 | Anthropic (Claude) | moderación con IA de mensajes y apodos; traducción de mensajes | solo el texto, con su idioma; sin correo electrónico, ID de cuenta ni IP | EE. UU. |
 | Cloudflare | red, seguridad y caché delante del sitio; almacenamiento de archivos; analítica web sin cookies; correo entrante | dirección IP y datos de la solicitud (tratados por Cloudflare, no almacenados por nosotros), archivos almacenados, correos que nos envía | red global |
 | DigitalOcean | alojamiento del servidor: base de datos y chat | los datos almacenados por el sitio | Fráncfort, Alemania |
@@ -99,6 +113,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Registros del servidor | 14 días |
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
+| Datos del inicio de sesión con Google: identificador de la cuenta de Google, tokens | hasta que desconecte Google en su cuenta o elimine su cuenta |
 | Un Pase comprado antes sin cuenta y aún no vinculado a una | hasta el final de la validez del Pase |
 | Pedidos y el registro de administración | 3 años; tras la eliminación de la cuenta, sin su identidad |
 | Prohibiciones de dispositivo | indefinidamente, incluso tras la eliminación de la cuenta, salvo que se levanten |

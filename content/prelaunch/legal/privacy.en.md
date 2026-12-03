@@ -31,7 +31,7 @@ The rest of this policy describes how the site works when sign-in, chat, live st
 | Guest session | same | no |
 | Nickname and flag | when you first write in the chat | yes |
 | Email address | when you create an account or pay | no |
-| Name, email and profile picture link from your Google account, and the sign-in data Google returns | if you sign in with Google | no |
+| Google account ID, name, email and profile picture link, and the sign-in tokens Google returns (see “[Sign in with Google](#google)”) | if you sign in with Google | no |
 | Sessions: sign-in time, expiry and a shortened browser description | when you sign in or start a guest session | no; you see your sessions in your account |
 | Chat messages, reactions and replies | when you write | yes, in the room |
 | Reports you send, and bans | when you report or are banned | no |
@@ -51,6 +51,20 @@ We do not collect your date of birth, phone number, postal address or payment ca
 **Where the data comes from.** Most data comes from you. Google gives us your account email, name and picture link if you sign in with Google; the payment provider tells us whether your payment was completed or refunded (not your card details); Cloudflare tells our server the country of your IP address.
 
 **Do you have to give us data?** No. You can watch without giving us anything. A nickname and flag are needed only to chat, an email only to create an account or to pay.
+
+## Sign in with Google {#google}
+
+If you choose “Continue with Google”, we ask Google only for basic sign-in permissions (openid, email, profile) — never for access to your Gmail, Drive, contacts, YouTube or any other Google service. With your permission Google gives us:
+
+- your Google account ID, your email address and whether Google has verified it;
+- your name and a link to your profile picture;
+- sign-in tokens: an ID token (a statement signed by Google with the data above), an access token and, if Google issues one, a refresh token — with their expiry times.
+
+**What we store.** The Google account ID and the tokens are kept in the sign-in record linked to your account; the name and picture link are kept in your account. We use them only to sign you in and to link Google to your account: we do not use the tokens to read anything from your Google account, and we never share them. The tokens are stored on our server (DigitalOcean, Frankfurt), are never sent to your browser and are not written to logs. Google’s access token itself stops working about an hour after it is issued.
+
+**How long.** Until you disconnect Google in your account (“Profile” → “How you sign in” → Google → “Disconnect”), which deletes the Google record and its tokens at once, or until you delete your account. You can disconnect Google if you can also sign in with an email code.
+
+**How to revoke access.** Disconnect Google in your account or delete your account. You can also remove Time2Fest’s access at any time in your Google Account (myaccount.google.com/connections, “Your connections to third-party apps & services”): the tokens then stop working, and our copies are deleted when you disconnect Google or delete your account.
 
 ## Why, and on what legal basis {#why}
 
@@ -73,7 +87,7 @@ We do not use your data for advertising, we do not sell it, and we do not make d
 
 | Service | What it does | Data | Where |
 |---|---|---|---|
-| Payment provider (merchant of record) that processes your payment and issues the receipt | sells the Pass on its secure checkout page, handles taxes, refunds and chargebacks; an independent controller for the payment; its name is shown on the checkout page and on your receipt | email, payment details, billing country and other data requested at checkout; order details | under its own privacy policy, shown at checkout |
+| Creem (Armitage Labs OÜ, Estonia), the seller of the Pass (merchant of record), which processes your payment and issues the receipt | sells the Pass on its secure checkout page, handles taxes, refunds and chargebacks; an independent controller for the payment; its name is shown on the checkout page and on your receipt | email, payment details, billing country and other data requested at checkout; order details | under its own privacy policy, shown at checkout |
 | Anthropic (Claude) | AI moderation of messages and nicknames; translation of messages | text only, with its language; no email, account ID or IP | USA |
 | Cloudflare | network, security and caching in front of the site; file storage; web analytics without cookies; incoming email | IP address and request data (processed by Cloudflare, not stored by us), stored files, emails you send us | global network |
 | DigitalOcean | server hosting: database and chat | the data stored by the site | Frankfurt, Germany |
@@ -99,6 +113,7 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Server logs | 14 days |
 | Guest session without activity | deleted no later than 13 months after the last activity |
 | Account data: email, nickname, stamps, schedule, settings, notifications | until you delete your account |
+| Google sign-in data: Google account ID, tokens | until you disconnect Google in your account or delete your account |
 | A Pass bought earlier without an account and not yet attached to one | until the end of the Pass’s validity |
 | Orders and the admin log | 3 years; after account deletion, without your identity |
 | Device bans | indefinitely, including after account deletion, unless lifted |

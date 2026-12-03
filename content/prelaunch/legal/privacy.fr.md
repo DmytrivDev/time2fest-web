@@ -31,7 +31,7 @@ La suite de cette politique décrit le fonctionnement du site lorsque la connexi
 | Session invité | idem | non |
 | Pseudo et drapeau | lorsque vous écrivez pour la première fois dans le chat | oui |
 | Adresse e-mail | lorsque vous créez un compte ou payez | non |
-| Nom, adresse e-mail et lien vers la photo de profil de votre compte Google, et les données de connexion renvoyées par Google | si vous vous connectez avec Google | non |
+| Identifiant du compte Google, nom, adresse e-mail et lien vers la photo de profil, et les jetons de connexion renvoyés par Google (voir « [Connexion avec Google](#google) ») | si vous vous connectez avec Google | non |
 | Sessions : heure de connexion, expiration et description abrégée du navigateur | lorsque vous vous connectez ou démarrez une session invité | non ; vous voyez vos sessions dans votre compte |
 | Messages du chat, réactions et réponses | lorsque vous écrivez | oui, dans le salon |
 | Signalements que vous envoyez, et interdictions | lorsque vous signalez ou faites l’objet d’une interdiction | non |
@@ -51,6 +51,20 @@ Nous ne collectons ni votre date de naissance, ni votre numéro de téléphone, 
 **D’où viennent les données.** La plupart des données proviennent de vous. Google nous transmet l’adresse e-mail, le nom et le lien vers la photo de votre compte si vous vous connectez avec Google ; le prestataire de paiement nous indique si votre paiement a été effectué ou remboursé (pas les données de votre carte) ; Cloudflare indique à notre serveur le pays de votre adresse IP.
 
 **Êtes-vous obligé de nous fournir des données ?** Non. Vous pouvez regarder sans rien nous fournir. Un pseudo et un drapeau ne sont nécessaires que pour discuter, une adresse e-mail que pour créer un compte ou payer.
+
+## Connexion avec Google {#google}
+
+Si vous choisissez « Continuer avec Google », nous ne demandons à Google que les autorisations de connexion de base (openid, email, profile) — jamais l’accès à Gmail, Drive, vos contacts, YouTube ou tout autre service Google. Avec votre autorisation, Google nous transmet :
+
+- l’identifiant de votre compte Google, votre adresse e-mail et l’indication que Google l’a vérifiée ou non ;
+- votre nom et un lien vers votre photo de profil ;
+- des jetons de connexion : un jeton d’identité (une attestation signée par Google contenant les données ci-dessus), un jeton d’accès et, si Google en émet un, un jeton d’actualisation, avec leurs dates d’expiration.
+
+**Ce que nous conservons.** L’identifiant du compte Google et les jetons sont conservés dans l’enregistrement de connexion lié à votre compte ; le nom et le lien vers la photo, dans votre compte. Nous les utilisons uniquement pour vous connecter et pour relier Google à votre compte : nous n’utilisons pas les jetons pour lire quoi que ce soit dans votre compte Google et nous ne les partageons jamais. Les jetons sont stockés sur notre serveur (DigitalOcean, Francfort), ne sont jamais envoyés à votre navigateur et ne sont pas écrits dans les journaux. Le jeton d’accès de Google lui-même cesse de fonctionner environ une heure après son émission.
+
+**Combien de temps.** Jusqu’à ce que vous déconnectiez Google dans votre compte (« Profil » → « Comment tu te connectes » → Google → « Déconnecter »), ce qui supprime immédiatement l’enregistrement Google et ses jetons, ou jusqu’à la suppression de votre compte. Vous pouvez déconnecter Google si vous pouvez aussi vous connecter avec un code par e-mail.
+
+**Comment retirer l’accès.** Déconnectez Google dans votre compte ou supprimez votre compte. Vous pouvez aussi retirer à tout moment l’accès de Time2Fest depuis votre compte Google (myaccount.google.com/connections, « Vos connexions à des applications et services tiers ») : les jetons cessent alors de fonctionner, et nos copies sont supprimées lorsque vous déconnectez Google ou supprimez votre compte.
 
 ## Pourquoi, et sur quelle base légale {#why}
 
@@ -73,7 +87,7 @@ Nous n’utilisons pas vos données à des fins publicitaires, nous ne les vendo
 
 | Service | Ce qu’il fait | Données | Où |
 |---|---|---|---|
-| Prestataire de paiement (merchant of record) qui traite votre paiement et émet le reçu | vend le Pass sur sa page de paiement sécurisée, gère les taxes, les remboursements et les rétrofacturations ; responsable de traitement indépendant pour le paiement ; son nom figure sur la page de paiement et sur votre reçu | adresse e-mail, données de paiement, pays de facturation et autres données demandées lors du paiement ; détails de la commande | selon sa propre politique de confidentialité, présentée lors du paiement |
+| Creem (Armitage Labs OÜ, Estonie), vendeur du Pass (merchant of record), qui traite votre paiement et émet le reçu | vend le Pass sur sa page de paiement sécurisée, gère les taxes, les remboursements et les rétrofacturations ; responsable de traitement indépendant pour le paiement ; son nom figure sur la page de paiement et sur votre reçu | adresse e-mail, données de paiement, pays de facturation et autres données demandées lors du paiement ; détails de la commande | selon sa propre politique de confidentialité, présentée lors du paiement |
 | Anthropic (Claude) | modération par IA des messages et des pseudos ; traduction des messages | texte uniquement, avec sa langue ; ni adresse e-mail, ni identifiant de compte, ni IP | États-Unis |
 | Cloudflare | réseau, sécurité et mise en cache devant le site ; stockage de fichiers ; statistiques web sans cookies ; réception des e-mails | adresse IP et données de requête (traitées par Cloudflare, non conservées par nous), fichiers stockés, e-mails que vous nous envoyez | réseau mondial |
 | DigitalOcean | hébergement du serveur : base de données et chat | les données stockées par le site | Francfort, Allemagne |
@@ -99,6 +113,7 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Journaux du serveur | 14 jours |
 | Session invité sans activité | supprimée au plus tard 13 mois après la dernière activité |
 | Données du compte : adresse e-mail, pseudo, tampons, programme, réglages, notifications | jusqu’à la suppression de votre compte |
+| Données de connexion avec Google : identifiant du compte Google, jetons | jusqu’à ce que vous déconnectiez Google dans votre compte ou supprimiez votre compte |
 | Un Pass acheté auparavant sans compte et pas encore rattaché à un compte | jusqu’à la fin de la validité du Pass |
 | Commandes et journal d’administration | 3 ans ; après la suppression du compte, sans votre identité |
 | Interdictions d’appareil | sans limite de durée, y compris après la suppression du compte, sauf levée |
