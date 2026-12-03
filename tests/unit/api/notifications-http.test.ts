@@ -186,4 +186,37 @@ describe('http notifications', () => {
     expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications')).toHaveLength(2);
     b();
   });
+
+  it('last action wins: a settings read that overlapped a write is read again; writes go one after another', async () => {
+    let server = { ...DEFAULT_NOTIF_SETTINGS, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds } };
+    const gets: Array<() => void> = [];
+    const patches: string[] = [];
+    const f = vi.fn(async (url: string, init: Init) => {
+      if (init.method === 'GET') {
+        // The answer is what the server had when the request reached it, but it arrives only when released.
+        const snapshot = JSON.parse(JSON.stringify(server)) as typeof server;
+        await new Promise<void>((r) => gets.push(r));
+        return { ok: true, status: 200, json: async () => ({ ok: true, value: snapshot }) };
+      }
+      const patch = JSON.parse(init.body ?? '{}') as { kinds?: Record<string, boolean> };
+      patches.push(init.body ?? '');
+      server = { ...server, kinds: { ...server.kinds, ...patch.kinds } };
+      return { ok: true, status: 200, json: async () => ({ ok: true, value: server }) };
+    }) as unknown as ProfileFetch;
+    const svc = createHttpNotifications({ fetch: f });
+    const read = svc.getSettings();
+    await flush();
+    expect(gets).toHaveLength(1); // the stale read is in flight
+    const w1 = svc.updateSettings({ kinds: { live: false } });
+    const w2 = svc.updateSettings({ kinds: { live: true } });
+    const w3 = svc.updateSettings({ kinds: { live: false } });
+    await Promise.all([w1, w2, w3]);
+    expect(patches.map((b) => (JSON.parse(b) as { kinds: { live: boolean } }).kinds.live)).toEqual([false, true, false]);
+    gets.shift()?.(); // the old answer (live: true) arrives late → read again
+    await flush();
+    expect(gets).toHaveLength(1);
+    gets.shift()?.();
+    const res = await read;
+    expect(res.ok && res.value.kinds.live).toBe(false);
+  });
 });
