@@ -767,3 +767,79 @@
     white-space: normal;
   }
 }
+
+/* ── Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята (`app/(live)/live-shell.module.css`: 340 px,
+   проміжок 24, sticky 16 px під шапкою, висота вікна − 104 px у межах 560…840, surface, rounded.lg). Чату на передстарті
+   немає, тож колонка з’являється лише з вікном (меню, сповіщення, вибір країни графіка): менеджер вікон ставить
+   `data-chat-forced`, панель плавно виїжджає справа, а вміст сторінки (основне й підвал) так само плавно звужується —
+   ліворуч від неї, у тих самих межах 1440 px, що й сітка сайту свята. Телефон і планшет-портрет — шторка `Sheet`. ── */
+.side {
+  display: none;
+}
+@media (min-width: 768px) and (max-width: 1199.98px) and (orientation: landscape) and (not ((max-height: 500px) and (pointer: coarse))),
+  (min-width: 1200px) {
+  .page {
+    --side-w: 340px;
+    --side-gap: var(--spacing-6);
+    --side-out: max(0px, (100vw - var(--spacing-content-max)) / 2);
+  }
+  .side {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    top: calc(var(--header-height-desktop) + var(--spacing-4));
+    right: calc(var(--side-out) + var(--spacing-margin-desktop));
+    width: var(--side-w);
+    height: calc(100vh - 104px);
+    height: calc(100dvh - 104px);
+    max-height: 840px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(calc(100% + var(--spacing-margin-desktop)));
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s ease,
+      visibility 0s linear 0.28s;
+  }
+  .side[data-chat-forced='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s ease;
+  }
+  .page > main,
+  .page > footer {
+    transition: padding 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .page:has(> .side[data-chat-forced='true']) > main,
+  .page:has(> .side[data-chat-forced='true']) > footer {
+    padding-left: var(--side-out);
+    padding-right: calc(var(--side-out) + var(--side-w) + var(--side-gap));
+  }
+}
+@media (min-width: 768px) and (max-width: 1199.98px) and (orientation: landscape) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .page {
+    --side-w: 320px;
+    --side-gap: var(--spacing-4);
+  }
+  .side {
+    right: var(--spacing-margin-mobile);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side,
+  .side[data-chat-forced='true'],
+  .page > main,
+  .page > footer {
+    transition: none;
+  }
+}
+.sideSlot {
+  position: relative;
+  height: 100%;
+}

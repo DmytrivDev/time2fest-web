@@ -33,6 +33,11 @@ export type MetaPage =
   | 'rules'
   | 'credits'
   | 'room'
+  | 'rating'
+  | 'tvInfo'
+  | 'help'
+  | 'passport'
+  | 'tv'
   | 'login'
   | 'signup'
   | 'account'
@@ -40,7 +45,7 @@ export type MetaPage =
   | 'notFound';
 
 /** Закриті сторінки (вхід, кабінет, «Мій графік»): `noindex`, без `hreflang`, поза `sitemap` (`PRIVATE_ROUTES`). */
-const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule'];
+const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule', 'passport', 'tv'];
 
 /** Шлях сторінки без мови (сторінка країни — свій, `/country/<slug>/`). */
 export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound'>, string>> = {
@@ -55,6 +60,11 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   rules: '/rules/',
   credits: '/credits/',
   room: '/room/',
+  rating: '/rating/',
+  tvInfo: '/tv-info/',
+  help: '/help/',
+  passport: '/passport/',
+  tv: '/tv/',
   login: '/login/',
   signup: '/signup/',
   account: '/account/',

@@ -8,6 +8,7 @@
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/primitives/Icon';
+import { useSitePath } from '@/lib/auth/paths';
 import s from './passport.module.css';
 
 const STEPS = ['midnight', 'auto', 'share', 'path'] as const;
@@ -53,6 +54,7 @@ function Mini({ step }: { step: (typeof STEPS)[number] }) {
 
 export function PassportHowTo({ signedIn }: { signedIn: boolean }) {
   const t = useTranslations('passport.howTo');
+  const sitePath = useSitePath();
   return (
     <section aria-labelledby="passport-howto" className={s.how} data-passport-howto="">
       <h2 id="passport-howto" className={s.h2}>
@@ -79,7 +81,7 @@ export function PassportHowTo({ signedIn }: { signedIn: boolean }) {
           <span>
             {t.rich('saved', {
               signIn: (chunks) => (
-                <NextLink href="/login/" className="t2f-focus rounded-sm font-semibold text-text underline underline-offset-2">
+                <NextLink href={sitePath('login')} className="t2f-focus rounded-sm font-semibold text-text underline underline-offset-2">
                   {chunks}
                 </NextLink>
               ),

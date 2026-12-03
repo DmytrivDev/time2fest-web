@@ -16,11 +16,17 @@ export const PAGES = {
   credits: '/credits/',
   // «Як працює кімната» (передстарт 2.6): макет кімнати перегляду; 31 грудня — сама кімната.
   room: '/room/',
+  // Пакет 3: рейтинг святкувань, сторінка «Про режим» вечірки, «Допомога».
+  rating: '/rating/',
+  tvInfo: '/tv-info/',
+  help: '/help/',
   // Закриті сторінки (`PRIVATE_ROUTES`): вхід, кабінет, «Мій графік».
   login: '/login/',
   signup: '/signup/',
   account: '/account/',
   schedule: '/schedule/',
+  passport: '/passport/',
+  tv: '/tv/',
 } as const;
 export type PageKey = keyof typeof PAGES;
 

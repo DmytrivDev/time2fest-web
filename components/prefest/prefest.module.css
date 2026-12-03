@@ -10,10 +10,9 @@
   font-size: 16px;
   line-height: 1.5;
 }
-.page h1,
-.page h2,
-.page h3,
-.page p {
+/* Скидання полів — для блоків цієї сторінки; наявна сторінка сайту свята всередині (передстарт: «Про режим» —
+   `TvPhoneInfo`, `[data-tv-phone]`) лишає свої поля. `:where` — та сама сила селектора, що й була. */
+.page :is(h1, h2, h3, p):where(:not([data-tv-phone] *)) {
   margin: 0;
 }
 .page h1,

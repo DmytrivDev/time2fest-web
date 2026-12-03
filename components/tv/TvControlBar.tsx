@@ -21,10 +21,12 @@ export interface TvControlBarProps {
   onToggleSound?: () => void;
   /** «На весь екран»: лише відео чи відлік. */
   onFullscreen?: () => void;
+  /** Куди веде «Вийти» (типово — головна `/`; передстартовий сайт — головна мови сторінки). */
+  exitHref?: string;
   className?: string;
 }
 
-export function TvControlBar({ muted, available, onToggleSound, onFullscreen, className }: TvControlBarProps) {
+export function TvControlBar({ muted, available, onToggleSound, onFullscreen, exitHref = '/', className }: TvControlBarProps) {
   const t = useTranslations('tv');
   const soundOn = available && !muted;
 
@@ -47,7 +49,7 @@ export function TvControlBar({ muted, available, onToggleSound, onFullscreen, cl
           <Icon name="expand" size={22} />
           {t('fullscreen')}
         </button>
-        <NextLink href="/" data-action="exit" className={cn('t2f-focus t2f-transition', styles.ctrl)}>
+        <NextLink href={exitHref} data-action="exit" className={cn('t2f-focus t2f-transition', styles.ctrl)}>
           <Icon name="home" size={22} />
           {t('exit')}
         </NextLink>

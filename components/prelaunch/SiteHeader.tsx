@@ -3,7 +3,7 @@
 /**
  * Шапка мовного дерева — та сама, що на сайті (`components/shell/Header` і його стилі `header.module.css`): лого,
  * «Головна · Країни · Ціни» текстом, «Новорічний пас» — окрема золота кнопка праворуч, капсула «моє» як на сайті
- * (дзвіночок | «Увійти» / аватар → кабінет | «Меню»; з 2026-12-01). Дзвіночок відкриває вікно сповіщень сайту (`NotifDialog`);
+ * (дзвіночок | «Увійти» / аватар → кабінет | «Меню»; з 2026-12-01). Дзвіночок і «Меню» відкривають вікна менеджера вікон сайту свята (`O-NOTIF`, `O-MENU`, пакет 3.1): десктоп — прикріплена бічна панель праворуч, телефон — шторка; одне вікно змінює інше;
  * сповіщення й налаштування — з сервера (адаптер `http`, SPEC-19; старі налаштування пристрою переносить `lib/prelaunch/notifMigration`). Пас уже є — кнопки паса немає. Без «Сказати тост». Перемикач мов — свій (рішення власника 2026-11-18: «вибір мови лишається як зараз»).
  * Закріплена завжди (рішення власника 2026-11-19): на головній при вході прозора поверх банера, з прокручуванням
  * стає залитою; на інших сторінках — залита одразу.
@@ -12,21 +12,27 @@ import { useEffect, useRef, useState } from 'react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useHeaderPass, useHeaderUser } from '@/components/auth/session';
-import { NotifDialog } from '@/components/notifications/NotifDialog';
+import { NotificationsBody, NotifSettings } from '@/components/notifications/NotificationsBody';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
+import ms from '@/components/shell/menu.module.css';
+import { useOverlay } from '@/components/shell/OverlayManager';
 import hs from '@/components/shell/header.module.css';
 import type { Locale } from '@/i18n/locales';
 import { useUnreadNotifCount } from '@/lib/api/hooks/notifications';
 import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { isPageEnabled, localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { LangSwitch } from './LangSwitch';
-import { SiteMenu } from './SiteMenu';
+import { SiteMenuBody } from './SiteMenu';
 import s from './site.module.css';
 
 /** Текстові пункти шапки — лише увімкнені сторінки (`lib/prelaunch/pages.mjs`); пас — окремою кнопкою. */
 const NAV: readonly PageKey[] = (['home', 'countries', 'pricing'] as const).filter(isPageEnabled);
+
+/** Вікна шапки — ті самі id, що в шапці сайту свята (`ShellHeader`). */
+const MENU_WINDOW_ID = 'O-MENU';
+const NOTIF_WINDOW_ID = 'O-NOTIF';
 
 /** Головна: шапка прозора, поки сторінку не прокрутили. */
 function useScrolled(enabled: boolean): boolean {
@@ -55,11 +61,52 @@ export function SiteHeader({
   const user = useHeaderUser();
   const hasPass = useHeaderPass();
   const unread = useUnreadNotifCount();
-  const [open, setOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  const tm = useTranslations('menu');
+  const tn = useTranslations('notif');
+  const win = useOverlay();
+  const open = win.current?.id === MENU_WINDOW_ID;
+  const notifOpen = win.current?.id === NOTIF_WINDOW_ID;
   const scrolled = useScrolled(overlay);
   const wrapRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+
+  // Меню й сповіщення — вікна менеджера (пакет 3.1, як шапка сайту свята `ShellHeader`): десктоп — прикріплена бічна
+  // панель праворуч (вміст звужується), телефон — шторка; одне вікно за раз — нове заміняє відкрите.
+  const toggleMenu = () => {
+    if (open) {
+      win.close(MENU_WINDOW_ID);
+      return;
+    }
+    win.open({
+      id: MENU_WINDOW_ID,
+      kind: 'form',
+      chrome: 'board',
+      title: tm('title'),
+      content: (
+        <div className={ms.window}>
+          <SiteMenuBody locale={locale} current={current} onClose={() => win.close(MENU_WINDOW_ID)} />
+        </div>
+      ),
+    });
+  };
+  const openNotifList = () =>
+    win.open({
+      id: NOTIF_WINDOW_ID,
+      kind: 'form',
+      chrome: 'board',
+      title: tn('title'),
+      content: <NotificationsBody onSettings={openNotifSettings} onGo={() => win.close(NOTIF_WINDOW_ID)} />,
+    });
+  const openNotifSettings = () =>
+    win.open({
+      id: NOTIF_WINDOW_ID,
+      kind: 'form',
+      chrome: 'board',
+      title: tn('settingsTitle'),
+      onBack: openNotifList,
+      content: <NotifSettings />,
+    });
+  const toggleNotif = () => (notifOpen ? win.close(NOTIF_WINDOW_ID) : openNotifList());
 
   const home = localeHref(locale, PAGES.home);
   return (
@@ -108,7 +155,8 @@ export function SiteHeader({
             <button
               type="button"
               aria-label={th('notifications', { count: unread })}
-              onClick={() => setNotifOpen((v) => !v)}
+              aria-expanded={notifOpen}
+              onClick={toggleNotif}
               className={cn('t2f-focus', hs.icon, hs.bell, unread > 0 && hs.bellOn)}
             >
               <Icon name="bell" size={20} />
@@ -145,7 +193,7 @@ export function SiteHeader({
               aria-expanded={open}
               aria-haspopup="dialog"
               aria-label={open ? t('menuClose') : t('menu')}
-              onClick={() => setOpen((v) => !v)}
+              onClick={toggleMenu}
             >
               <Icon name={open ? 'close' : 'menu'} size={20} />
               <span className={hs.label}>{t('menu')}</span>
@@ -153,8 +201,6 @@ export function SiteHeader({
           </div>
         </div>
       </header>
-      <SiteMenu open={open} onOpenChange={setOpen} locale={locale} current={current} />
-      <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
     </div>
   );
 }

@@ -60,14 +60,22 @@ export function SiteShell({
   solo?: boolean;
 }) {
   useNotifMigration();
+  const tA = useTranslations('a11y');
   return (
     <SiteProvider site={site}>
-      {/* Шторки (вибір поясу країни на телефоні): без чату на сторінці менеджер показує звичайну `Sheet`. */}
-      <OverlayManager>
+      {/* Вікна сайту (меню, сповіщення, вибір країни графіка, пас…) — через менеджер вікон сайту свята: десктоп і
+          планшет-альбом — прикріплена бічна панель праворуч (`#chat`, вміст сторінки звужується, як на Vercel з колонкою
+          чату); телефон і планшет-портрет — шторка `Sheet`. Чату на передстарті немає — колонка видна лише з вікном. */}
+      <OverlayManager columnHidden>
         <LangPathContext.Provider value={langPath ?? null}>
           <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale}>
             <SkipLink to={skipTo} />
             <SiteHeader locale={site.locale} current={current} overlay={overlay} />
+            {/* Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята, id — як у `(live)` (`#chat`,
+                `CHAT_SLOT_ID`); відкрита, поки відкрите вікно (`data-chat-forced` ставить менеджер вікон). */}
+            <aside id="chat" aria-label={tA('sidePanel')} className={s.side} data-chat-hidden="true">
+              <div id="chat-slot" className={s.sideSlot} />
+            </aside>
             {ownMain ? (
               children
             ) : (

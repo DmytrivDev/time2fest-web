@@ -5,6 +5,8 @@
  * кожної (`PassPerksShowcase`), і короткий список для вікна під трансляцією (`PassPerksCompact`).
  * Приклади декоративні (`aria-hidden`): зміст — у назві, порівнянні й описі.
  */
+import { useSitePath } from '@/lib/auth/paths';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { Fragment, useId, useState } from 'react';
@@ -337,6 +339,7 @@ export function PassPerksShowcase() {
 /** Вікно під трансляцією: ціна, назви можливостей і «Усе про пас». */
 export function PassPerksCompact() {
   const passPrice = useSitePrices().pass;
+  const sitePath = useSitePath();
   const t = useTranslations('pass.perks');
   const p = useTranslations('pass.page');
   return (
@@ -347,7 +350,8 @@ export function PassPerksCompact() {
     >
       <div className={s.priceRow}>
         <span>{formatUsd(passPrice)}</span>
-        <span>{p('priceNote')}</span>
+        {/* Передстарт: «на Новий рік {season}» (`prelaunch.overrides`); сайт свята підстановок не має. */}
+        <span>{p('priceNote', SEASON_VALUES)}</span>
       </div>
       <ul className={s.compact}>
         {PASS_PERKS.map(({ key, icon }) => (
@@ -359,7 +363,7 @@ export function PassPerksCompact() {
           </li>
         ))}
       </ul>
-      <NextLink href="/pass/" className={cn('t2f-focus', s.allLink)}>
+      <NextLink href={sitePath('pass')} className={cn('t2f-focus', s.allLink)}>
         {t('all')}
         <Icon name="arrow-right" size={16} />
       </NextLink>

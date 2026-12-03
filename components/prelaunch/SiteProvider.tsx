@@ -14,7 +14,7 @@ import {
   type MediaItem,
   type PrefestSite,
 } from '@/components/prefest/PrefestContext';
-import { getData } from '@/lib/data/load';
+import { catalogData, setPageData } from '@/lib/prelaunch/pageData';
 import {
   holdViewerTimeZoneUtc,
   setDefaultTimeLocale,
@@ -82,7 +82,7 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
   setTimeHour12(hour12);
   const [source] = useState(createDeviceTimeSource);
   const value = useMemo(() => {
-    const base = getData();
+    const base = catalogData();
     const data = localizeDataset(base, site);
     const href = (path: string) => localeHref(site.locale, path);
     const model = buildPrefestModel(data, {
@@ -119,6 +119,9 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
     [value.data, device.homeCountry, device.homeZoneId],
   );
   setViewerZoneChoice(choice);
+  // Наявні компоненти сайту свята (графік, паспорт, рейтинг, режим вечірки) читають каталог через `getData()` —
+  // мовою сторінки (підміна `lib/prelaunch/noApi/dataLoad.ts`).
+  setPageData(value.data);
   const prefestSite = useMemo<PrefestSite>(
     () => ({ ...value.prefestSite, home: choice ? { iso: choice.iso, zoneId: choice.zoneId } : null }),
     [value.prefestSite, choice],

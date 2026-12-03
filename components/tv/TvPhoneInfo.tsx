@@ -70,19 +70,26 @@ const STEPS: readonly { icon: IconName; key: 'stepTv' | 'stepHdmi' | 'stepCast' 
   { icon: 'broadcast', key: 'stepCast' },
 ];
 
-export function TvPhoneInfo() {
+export interface TvPhoneInfoProps {
+  /** Адреси сторінок (передстартовий сайт — мовою сторінки); типово — адреси сайту свята. */
+  links?: { tv: string; schedule: string; tvUrl: string };
+}
+
+const DEFAULT_LINKS = { tv: '/tv/', schedule: '/schedule/', tvUrl: TV_URL } as const;
+
+export function TvPhoneInfo({ links = DEFAULT_LINKS }: TvPhoneInfoProps = {}) {
   const t = useTranslations('tv.phone');
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const copy = () => {
     void navigator.clipboard
-      ?.writeText(TV_URL)
+      ?.writeText(links.tvUrl)
       .then(() => setCopied(true))
       .catch(() => undefined);
   };
   const share = () => {
-    void navigator.share?.({ title: t('title'), url: TV_URL }).catch(() => undefined);
+    void navigator.share?.({ title: t('title'), url: links.tvUrl }).catch(() => undefined);
   };
 
   return (
@@ -101,7 +108,7 @@ export function TvPhoneInfo() {
             <div className={styles.infoActions}>
               {/* Десктоп: режим вечірки відкривається тут же (на телефоні його немає — кнопку сховано). */}
               <Button asChild variant="coral" className={styles.infoOpen}>
-                <NextLink href="/tv/" data-action="open-tv">
+                <NextLink href={links.tv} data-action="open-tv">
                   <Icon name="tv" size={18} />
                   {t('open')}
                 </NextLink>
@@ -145,7 +152,7 @@ export function TvPhoneInfo() {
                 <b className="block">{t(`${s.key}Title`)}</b>
                 <span className={styles.infoStepText}>{t.rich(`${s.key}Text`, { url: TV_SHORT_URL, b: (c) => <b className="text-text">{c}</b> })}</span>
                 {s.key === 'stepHdmi' ? (
-                  <NextLink href="/tv/" className={cn('t2f-focus t2f-transition', styles.infoOpenHere)} data-action="open-tv-here">
+                  <NextLink href={links.tv} className={cn('t2f-focus t2f-transition', styles.infoOpenHere)} data-action="open-tv-here">
                     <Icon name="tv" size={16} />
                     {t('openHere')}
                   </NextLink>
@@ -160,7 +167,7 @@ export function TvPhoneInfo() {
             <Icon name="calendar-check" size={22} />
           </span>
           <p className={styles.phoneNote}>{t.rich('remote', { b: (c) => <b className="text-text">{c}</b> })}</p>
-          <NextLink href="/schedule/" className={cn('t2f-focus t2f-transition', styles.phoneCta)} data-action="build-schedule">
+          <NextLink href={links.schedule} className={cn('t2f-focus t2f-transition', styles.phoneCta)} data-action="build-schedule">
             <Icon name="calendar" size={18} />
             {t('schedule')}
           </NextLink>
