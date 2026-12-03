@@ -31,6 +31,7 @@ const GROUPS: {
       { key: 'countries', path: PAGES.countries },
       { key: 'schedule', path: '/#schedule' },
       { key: 'map', path: '/#map' },
+      { key: 'room', path: PAGES.room },
     ],
   },
   {

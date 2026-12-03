@@ -1,5 +1,91 @@
 {
+  "room": {
+    "window": {
+      "soundHere": "Son ici",
+      "soundTo": "Mettre le son ici",
+      "soundToLabel": "Mettre le son ici : {title}",
+      "soundHereLabel": "Le son est ici : {title}",
+      "remove": "Retirer la fenêtre : {title}",
+      "lastReason": "La dernière fenêtre ne peut pas être retirée",
+      "replace": "Remplacer cette fenêtre",
+      "replaceLabel": "Remplacer cette fenêtre : {title}",
+      "stamped": "Tampon reçu",
+      "live": "En direct",
+      "rec": "Enregistrement",
+      "ended": "La diffusion est terminée",
+      "endedAdd": "En ajouter une autre",
+      "stampTodo": "Sois là à minuit : le tampon arrive dans ton passeport",
+      "stampGot": "Tampon déjà dans ton passeport",
+      "inSchedule": "Dans ton programme",
+      "moving": "Déplacement · {title}",
+      "dropHere": "Lâche pour échanger",
+      "replaced": "Remplacée : {from} → {to}",
+      "folded": "en pause · déplie pour regarder",
+      "unfold": "Déplier la fenêtre : {title}"
+    },
+    "howto": {
+      "title": "Comment fonctionne la salle",
+      "windows": {
+        "title": "Jusqu’à 4 fenêtres",
+        "text": "Jusqu’à 4 diffusions côte à côte, 2 sur téléphone."
+      },
+      "sound": {
+        "title": "Un seul son",
+        "text": "Le son joue dans une fenêtre. Les touches 1–4 le changent."
+      },
+      "main": {
+        "title": "La première est la principale",
+        "text": "Fais glisser une fenêtre par sa barre pour échanger les places."
+      },
+      "stamp": {
+        "title": "Un tampon pour minuit",
+        "text": "Sois là à minuit : le tampon de chaque pays de tes fenêtres."
+      }
+    },
+    "page": {
+      "heading": "Salle de visionnage",
+      "sub": "{count} fenêtres sur {limit} · son dans « {title} »",
+      "untilMidnight": "avant minuit · {cities}",
+      "phoneTimer": "Salle · {count} sur {limit} · avant minuit"
+    },
+    "share": {
+      "button": "Partager"
+    }
+  },
+  "share": {
+    "title": "Partager le tampon",
+    "cardTitle": "Mon Nouvel An 2027 — {place}",
+    "ratioLabel": "Format de la carte",
+    "ratioStory": "9:16",
+    "ratioSquare": "1:1",
+    "previewAlt": "Aperçu de la carte : {caption}",
+    "caption": "{place} · Nouvel An à {time}, ton heure",
+    "stampLine": "NOUVEL AN 2027",
+    "generating": "Préparation de la carte",
+    "system": "Partager…",
+    "whatsapp": "WhatsApp",
+    "copy": "Copier le lien",
+    "copied": "Lien copié",
+    "download": "Télécharger l’image",
+    "downloadFailed": "Impossible de préparer l’image",
+    "shareText": "Mon Nouvel An 2027 — {place}",
+    "close": "Fermer"
+  },
   "chat": {
+    "pausedNote": "Le fil est en pause — lis à ton rythme",
+    "authorLabel": "{name}, {country}",
+    "logLabel": "Messages du chat « {room} »",
+    "pause": "Mettre le chat en pause",
+    "reactionLabelStatic": "Réaction {name} : {count}",
+    "reactionsGroup": "Réactions",
+    "roomWorld": "Monde",
+    "title": "Chat",
+    "reactions": {
+      "clap": "Cotillon",
+      "fireworks": "Feu d’artifice",
+      "glasses": "Coupes",
+      "sparkles": "Étincelles"
+    },
     "held": "En cours de vérification",
     "announcementCaption": "Time2Fest · annonce",
     "timePending": "{country} · heure à confirmer",
@@ -77,7 +163,8 @@
       "pricing": "Tarifs",
       "refunds": "Paiement et remboursement",
       "rules": "Règles du chat",
-      "support": "Assistance"
+      "support": "Assistance",
+      "room": "Salle de visionnage"
     },
     "overrides": {
       "liveMap": {
@@ -179,6 +266,10 @@
         "title": "Page introuvable",
         "description": "Cette page n’existe pas sur Time2Fest."
       },
+      "room": {
+        "title": "Comment fonctionne la salle de visionnage — Nouvel An en direct",
+        "description": "La salle de visionnage Time2Fest : jusqu’à 4 diffusions du Nouvel An en direct côte à côte, un chat avec prénom et drapeau du pays, des tampons à minuit. Ouverture le 31 décembre."
+      },
       "credits": {
         "title": "Crédits photos et vidéos",
         "description": "Qui a réalisé les photos et vidéos de Time2Fest, d’où elles viennent et sous quelles licences."
@@ -276,7 +367,8 @@
       "language": "Langue : {language}",
       "languageLabel": "Langue du site",
       "passShort": "Pass",
-      "pricing": "Tarifs"
+      "pricing": "Tarifs",
+      "room": "Comment fonctionne la salle"
     },
     "home": {
       "cardsNote": "Pour l’instant, nous racontons {count, plural, one {# pays} other {# pays}}, et nous ajoutons les autres.",
@@ -313,6 +405,29 @@
     },
     "legal": {
       "englishNote": "Ce document n’existe qu’en anglais. La version anglaise est la version qui fait foi."
+    },
+    "roomInfo": {
+      "title": "Comment fonctionne la salle",
+      "howtoTitle": "Comment l’utiliser",
+      "lead": "La salle de visionnage réunit plusieurs célébrations sur un seul écran : jusqu’à 4 diffusions en direct côte à côte, le son dans une seule fenêtre et, à côté, un chat avec des gens du monde entier. Elle ouvre le 31 décembre, en même temps que les diffusions.",
+      "mockCaption": "Exemple : voici à quoi ressemblera la salle le 31 décembre. Pour l’instant, des scènes de compte à rebours remplacent les diffusions, et le chat est un exemple.",
+      "factsTitle": "Ce qu’il y aura dans la salle",
+      "opensTitle": "Ouverture le 31 décembre.",
+      "opensText": "La salle est gratuite pour tous : il suffit d’un navigateur, rien à installer.",
+      "fact": {
+        "streams": "Des diffusions en direct des célébrations depuis YouTube — villes, chaînes de télé et webcams, fuseau après fuseau.",
+        "chat": "Un chat à côté des diffusions : chacun écrit sous son prénom, avec le drapeau de son pays.",
+        "stamp": "Sois dans la salle à minuit : le tampon de chaque pays de tes fenêtres arrive dans ton passeport.",
+        "windows": "Jusqu’à 4 diffusions côte à côte, 2 sur téléphone. Le son joue dans une seule fenêtre, et on le change d’un geste.",
+        "share": "Tu peux partager la salle : ton ami ouvrira les mêmes diffusions aux mêmes places."
+      },
+      "shareTitle": "Partager la salle",
+      "shareSub": "Ton ami ouvrira cette page — et le 31 décembre, la salle elle-même",
+      "cardEyebrow": "SALLE DE VISIONNAGE",
+      "cardTitle": "Le Nouvel An en direct",
+      "cardCaption": "31 décembre — on regarde ensemble sur Time2Fest",
+      "previewAlt": "Carte de la salle de visionnage : {places}",
+      "shareText": "Le 31 décembre, on regarde le Nouvel An en direct dans la salle Time2Fest — rejoins-nous"
     },
     "pricing": {
       "title": "Tarifs",

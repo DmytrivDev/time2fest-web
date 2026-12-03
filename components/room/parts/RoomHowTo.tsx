@@ -56,13 +56,14 @@ const ART: Record<'windows' | 'sound' | 'main' | 'stamp', ReactNode> = {
 
 const ITEMS = ['windows', 'sound', 'main', 'stamp'] as const;
 
-export function RoomHowTo({ className }: { className?: string }) {
+/** `title` — свій заголовок (сторінка «Як працює кімната» передстарту, де цей заголовок уже в `h1`). */
+export function RoomHowTo({ className, title }: { className?: string; title?: string }) {
   const t = useTranslations('room.howto');
   const id = useId();
   return (
     <section aria-labelledby={id} data-room-howto="" className={className}>
       <h2 id={id} className="text-headline-sm text-text">
-        {t('title')}
+        {title ?? t('title')}
       </h2>
       {/* На телефоні — горизонтальна стрічка: фокус із клавіатури, щоб її можна було прокрутити (axe
           `scrollable-region-focusable`). */}

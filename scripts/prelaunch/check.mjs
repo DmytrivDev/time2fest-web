@@ -73,7 +73,7 @@ const FORBIDDEN_SEGMENTS = [
   'checkout',
   'order',
   'orders',
-  'room',
+  // 'room' — з 2026-12-03 відкрита сторінка «Як працює кімната» з макетом кімнати (рішення власника 2026-12-02, 2.6).
   'live',
   'passport',
   'rating',

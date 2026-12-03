@@ -107,6 +107,8 @@ const SITE_ROWS: readonly { key: PageKey; icon: IconName }[] = [
   { key: 'countries', icon: 'map' },
   { key: 'pass', icon: 'ticket' },
   { key: 'pricing', icon: 'card' },
+  // «Як працює кімната» (передстарт 2.6) — значок кімнати з «⋯» сайту свята.
+  { key: 'room', icon: 'grid4' },
 ];
 
 export function SiteMenu({

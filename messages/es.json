@@ -1,5 +1,91 @@
 {
+  "room": {
+    "window": {
+      "soundHere": "Sonido aquí",
+      "soundTo": "Pasar el sonido aquí",
+      "soundToLabel": "Pasar el sonido aquí: {title}",
+      "soundHereLabel": "El sonido está aquí: {title}",
+      "remove": "Quitar la ventana: {title}",
+      "lastReason": "La última ventana no se puede quitar",
+      "replace": "Reemplazar esta ventana",
+      "replaceLabel": "Reemplazar esta ventana: {title}",
+      "stamped": "Sello recibido",
+      "live": "En vivo",
+      "rec": "Grabación",
+      "ended": "La transmisión ha terminado",
+      "endedAdd": "Añadir otra",
+      "stampTodo": "Quédate aquí a medianoche: el sello llegará a tu pasaporte",
+      "stampGot": "El sello ya está en tu pasaporte",
+      "inSchedule": "En tu programa",
+      "moving": "Moviendo · {title}",
+      "dropHere": "Suelta para intercambiar",
+      "replaced": "Reemplazada: {from} → {to}",
+      "folded": "en pausa · despliega para verla",
+      "unfold": "Desplegar la ventana: {title}"
+    },
+    "howto": {
+      "title": "Cómo funciona la sala",
+      "windows": {
+        "title": "Hasta 4 ventanas",
+        "text": "Hasta 4 transmisiones una al lado de otra, hasta 2 en el móvil."
+      },
+      "sound": {
+        "title": "Un solo sonido",
+        "text": "El sonido suena en una ventana. Las teclas 1–4 lo cambian."
+      },
+      "main": {
+        "title": "La primera es la principal",
+        "text": "Arrastra una ventana por su barra para cambiarla de sitio."
+      },
+      "stamp": {
+        "title": "Un sello por la medianoche",
+        "text": "Quédate aquí a medianoche: el sello de cada país de tus ventanas."
+      }
+    },
+    "page": {
+      "heading": "Sala de visualización",
+      "sub": "{count} de {limit} ventanas · sonido en «{title}»",
+      "untilMidnight": "hasta la medianoche · {cities}",
+      "phoneTimer": "Sala · {count} de {limit} · hasta la medianoche"
+    },
+    "share": {
+      "button": "Compartir"
+    }
+  },
+  "share": {
+    "title": "Compartir el sello",
+    "cardTitle": "Mi Año Nuevo 2027: {place}",
+    "ratioLabel": "Formato de la tarjeta",
+    "ratioStory": "9:16",
+    "ratioSquare": "1:1",
+    "previewAlt": "Vista previa de la tarjeta: {caption}",
+    "caption": "{place} · Año Nuevo a las {time} en tu hora",
+    "stampLine": "AÑO NUEVO 2027",
+    "generating": "Preparando la tarjeta",
+    "system": "Compartir…",
+    "whatsapp": "WhatsApp",
+    "copy": "Copiar el enlace",
+    "copied": "Enlace copiado",
+    "download": "Descargar la imagen",
+    "downloadFailed": "No se pudo preparar la imagen",
+    "shareText": "Mi Año Nuevo 2027: {place}",
+    "close": "Cerrar"
+  },
   "chat": {
+    "pausedNote": "El chat está en pausa: lee a tu ritmo",
+    "authorLabel": "{name}, {country}",
+    "logLabel": "Mensajes del chat «{room}»",
+    "pause": "Pausar el chat",
+    "reactionLabelStatic": "Reacción {name}: {count}",
+    "reactionsGroup": "Reacciones",
+    "roomWorld": "Mundo",
+    "title": "Chat",
+    "reactions": {
+      "clap": "Cotillón",
+      "fireworks": "Fuegos artificiales",
+      "glasses": "Copas",
+      "sparkles": "Destellos"
+    },
     "held": "En revisión",
     "announcementCaption": "Time2Fest · anuncio",
     "timePending": "{country} · hora por confirmar",
@@ -77,7 +163,8 @@
       "pricing": "Precios",
       "refunds": "Pagos y reembolsos",
       "rules": "Normas del chat",
-      "support": "Soporte"
+      "support": "Soporte",
+      "room": "Sala de visualización"
     },
     "overrides": {
       "liveMap": {
@@ -179,6 +266,10 @@
         "title": "Página no encontrada",
         "description": "Esta página no existe en Time2Fest."
       },
+      "room": {
+        "title": "Cómo funciona la sala de visualización — Año Nuevo en vivo",
+        "description": "La sala de visualización de Time2Fest: hasta 4 transmisiones en vivo de Año Nuevo una al lado de otra, chat con nombre y bandera del país, sellos a medianoche. Abre el 31 de diciembre."
+      },
       "credits": {
         "title": "Créditos de fotos y vídeos",
         "description": "Quién hizo las fotos y los vídeos de Time2Fest, de dónde proceden y con qué licencias."
@@ -276,7 +367,8 @@
       "language": "Idioma: {language}",
       "languageLabel": "Idioma del sitio",
       "passShort": "Pase",
-      "pricing": "Precios"
+      "pricing": "Precios",
+      "room": "Cómo funciona la sala"
     },
     "home": {
       "cardsNote": "Por ahora tenemos historias de {count, plural, one {# país} other {# países}} y vamos añadiendo el resto.",
@@ -313,6 +405,29 @@
     },
     "legal": {
       "englishNote": "Este documento solo está disponible en inglés. La versión en inglés es la versión vigente."
+    },
+    "roomInfo": {
+      "title": "Cómo funciona la sala",
+      "howtoTitle": "Cómo usarla",
+      "lead": "La sala de visualización reúne varias celebraciones en una sola pantalla: hasta 4 transmisiones en vivo una al lado de otra, el sonido en una ventana y, al lado, un chat con gente de todo el mundo. Abre el 31 de diciembre, junto con las transmisiones.",
+      "mockCaption": "Ejemplo: así se verá la sala el 31 de diciembre. Por ahora hay escenas de cuenta atrás en lugar de transmisiones, y el chat es de muestra.",
+      "factsTitle": "Qué habrá en la sala",
+      "opensTitle": "Abre el 31 de diciembre.",
+      "opensText": "La sala es gratis para todos: solo necesitas un navegador, no hay nada que instalar.",
+      "fact": {
+        "streams": "Transmisiones en vivo de celebraciones desde YouTube: de ciudades, canales de televisión y webcams, zona horaria a zona horaria.",
+        "chat": "Un chat junto a las transmisiones: cada persona escribe con su nombre y la bandera de su país.",
+        "stamp": "Quédate en la sala a medianoche y el sello de cada país de tus ventanas llegará a tu pasaporte.",
+        "windows": "Hasta 4 transmisiones una al lado de otra, hasta 2 en el móvil. El sonido suena en una ventana y se cambia con un toque.",
+        "share": "Puedes compartir la sala: tu amigo abrirá las mismas transmisiones en los mismos lugares."
+      },
+      "shareTitle": "Compartir la sala",
+      "shareSub": "Tu amigo abrirá esta página y, el 31 de diciembre, la propia sala",
+      "cardEyebrow": "SALA DE VISUALIZACIÓN",
+      "cardTitle": "Año Nuevo en vivo",
+      "cardCaption": "31 de diciembre: lo vemos juntos en Time2Fest",
+      "previewAlt": "Tarjeta de la sala de visualización: {places}",
+      "shareText": "El 31 de diciembre vemos el Año Nuevo en vivo en la sala de Time2Fest. ¡Únete!"
     },
     "pricing": {
       "title": "Precios",
