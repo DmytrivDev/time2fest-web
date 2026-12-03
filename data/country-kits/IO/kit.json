@@ -1,0 +1,103 @@
+{
+  "code": "IO",
+  "zone": "UTC+6",
+  "zoneId": "utc+0600",
+  "cityId": "chagos",
+  "names": {
+    "uk": {
+      "name": "Британська територія в Індійському океані",
+      "city": "Чагос",
+      "cityIn": "на Чагосі",
+      "countryIn": "у Британській території в Індійському океані",
+      "caps": "АРХІПЕЛАГ ЧАГОС"
+    },
+    "en": {
+      "name": "British Indian Ocean Territory",
+      "city": "Chagos",
+      "cityIn": "in Chagos",
+      "countryIn": "in the British Indian Ocean Territory",
+      "caps": "CHAGOS ARCHIPELAGO"
+    },
+    "es": {
+      "name": "Territorio Británico del Océano Índico",
+      "city": "Chagos",
+      "cityIn": "en Chagos",
+      "countryIn": "en el Territorio Británico del Océano Índico",
+      "caps": "ARCHIPIÉLAGO DE CHAGOS"
+    },
+    "fr": {
+      "name": "Territoire britannique de l’océan Indien",
+      "city": "Chagos",
+      "cityIn": "aux Chagos",
+      "countryIn": "dans le Territoire britannique de l’océan Indien",
+      "caps": "ARCHIPEL DES CHAGOS"
+    }
+  },
+  "picto": "M3.5 31 Q20 28.6 36.5 31 M3.5 35.6 q2.75 -1.8 5.5 0 t5.5 0 t5.5 0 t5.5 0 t5.5 0 t5.5 0 M24.4 29.9 Q23.2 19 27 9 M27 9 Q20.5 4.6 14.6 8.6 M27 9 Q21.4 9.6 18.4 15.4 M27 9 Q33 3.6 38 7.6 M27 9 Q32.6 10 34.4 15.6 M27 9 Q26.2 3.6 29.4 1.6 M6 30.5 Q6 25.6 11.5 25.4 Q17 25.6 17 29.9 Z M7 29 L3.8 30.8 M16 28.6 L19.2 30.4 M10.2 25.5 V23.6 M12.8 25.5 V23.6 M7.2 26.6 L4.6 23.4 L3.2 20.6 M4.6 23.4 L6.4 20.8 M15.8 26.6 L18.4 23.4 L19.8 20.6 M18.4 23.4 L16.6 20.8",
+  "flagColors": [
+    "#FFFFFF",
+    "#C8102E",
+    "#012169"
+  ],
+  "palette": 5,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Британській території в Індійському океані"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in the British Indian Ocean Territory"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en el Territorio Británico del Océano Índico"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "dans le Territoire britannique de l’océan Indien"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

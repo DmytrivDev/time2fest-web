@@ -4321,6 +4321,38 @@
         "x": 50,
         "y": 40
       }
+    },
+    "country:BZ": {
+      "src": "/media/photos/belmopan.webp",
+      "alt": {
+        "uk": "Пласенсія в грудневу ніч: різнобарвні гірлянди на деревах і верандах, вогні дерев’яних будиночків, пальми над вулицею",
+        "en": "Placencia on a December night: colourful string lights on trees and verandas, glowing wooden houses, palms over the street",
+        "es": "Placencia en una noche de diciembre: guirnaldas de colores en los árboles y porches, luces de casitas de madera y palmeras sobre la calle",
+        "fr": "Placencia par une nuit de décembre : guirlandes colorées dans les arbres et sur les vérandas, maisons en bois éclairées, palmiers au-dessus de la rue"
+      },
+      "author": "Jim McIntosh",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Placencia_Belize,_December_2021_-_Night_Time.jpg",
+      "position": {
+        "x": 30,
+        "y": 58
+      }
+    },
+    "country:IO": {
+      "src": "/media/photos/chagos.webp",
+      "alt": {
+        "uk": "Захід сонця над Індійським океаном на Дієго-Гарсії: силуети кокосових пальм над берегом, біля горизонту — помаранчеве небо й прибій",
+        "en": "Sunset over the Indian Ocean on Diego Garcia: silhouettes of coconut palms above the shore, an orange sky and surf near the horizon",
+        "es": "Atardecer sobre el océano Índico en Diego García: siluetas de cocoteros sobre la orilla y, junto al horizonte, cielo anaranjado y oleaje",
+        "fr": "Coucher de soleil sur l’océan Indien à Diego Garcia : silhouettes de cocotiers au-dessus du rivage, ciel orangé et ressac près de l’horizon"
+      },
+      "author": "Blaine Steinert",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Degar_sunset_from_cannon_point.jpg",
+      "position": {
+        "x": 50,
+        "y": 55
+      }
     }
   }
 }

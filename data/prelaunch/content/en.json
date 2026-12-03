@@ -6890,5 +6890,61 @@
       "description": "At local midnight (06:00 UTC) El Salvador greets 2027: cohetes over San Salvador, twelve grapes for twelve wishes, tamales and panes con pollo at the table."
     },
     "kit": "sv"
+  },
+  "BZ": {
+    "text": "In Belize, New Year fireworks are the town councils’ job: at midnight they burst over San Ignacio, Corozal and San Pedro on Ambergris Caye. Before that, the councils invite everyone to free parties with DJs and live bands, while on the island restaurants and bars celebrate until dawn; the Lions Club New Year’s Eve dance in San Pedro is a long-standing favourite. The morning of 1 January belongs to cyclists: more than a hundred riders in the KREM New Year’s Day Classic race to the finish in Belize City, where fans wait for them, and the strongest start right by the Mexican border.\n\nBelmopan, the small capital inland, welcomes the year with a free city council concert: Belizean and Trinidadian artists, music from evening until two in the morning and fireworks on the stroke of midnight.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fireworks from the council",
+        "text": "At midnight the town councils set off fireworks over squares and sports fields in Belmopan, San Ignacio, Corozal and San Pedro. Before that, DJs and live bands play, and entry is free."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Dancing until dawn",
+        "text": "On Ambergris Caye, restaurants and bars party until morning, and the Lions Club New Year’s Eve dance in San Pedro draws a big crowd every year."
+      },
+      {
+        "id": "t3",
+        "iconId": "bicycle",
+        "title": "The 1 January bike race",
+        "text": "On New Year’s morning more than a hundred cyclists race into Belize City in the KREM New Year’s Day Classic, and fans greet them at the finish on Central American Boulevard."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Belize: Belmopan | Time2Fest",
+      "description": "Belize greets 2027 with council fireworks at midnight (06:00 UTC) over Belmopan, San Ignacio and San Pedro, dancing until dawn and a bike race on 1 January."
+    },
+    "kit": "bz"
+  },
+  "IO": {
+    "text": "On these atolls in the middle of the Indian Ocean, midnight comes at 18:00 UTC, and few people are around to see it. Almost all of them are on Diego Garcia: since 1971 only British and American military personnel have been allowed to live on the islands, and in 2018 about three thousand service members and civilian base contractors were there. The outer atolls are mostly uninhabited, and yachts get permits only for safe passage across the ocean. So at midnight the Salomon lagoon lies quiet, with only the surf breaking on the reef.\n\nFrom the 18th century the islands lived off coconut plantations; between 1967 and 1973 the islanders were removed to Mauritius and Seychelles or prevented from returning. In May 2025 the United Kingdom and Mauritius signed a treaty transferring sovereignty over the archipelago to Mauritius while keeping the base on Diego Garcia, but as of November 2026 it had not entered into force.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Sega to the tambour",
+        "text": "Listen at home to sega tambour Chagos, songs in Creole to a large round drum; in 2019 UNESCO added it to its list of heritage in need of urgent safeguarding."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "A coconut table",
+        "text": "Make something with coconut before midnight: from the 18th century until 1967, coconut plantations were the main work of these islands."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "A wish for the ocean",
+        "text": "At 18:00 UTC, make a wish for the ocean: since 2010 the waters around Chagos have been one of the world's largest marine reserves, where turtles nest and coconut crabs live."
+      }
+    ],
+    "meta": {
+      "title": "New Year in the British Indian Ocean Territory: Chagos",
+      "description": "The British Indian Ocean Territory reaches 2027 at 18:00 UTC: quiet lagoons on the Chagos atolls, surf on the outer reef and a base on Diego Garcia."
+    },
+    "kit": "io"
   }
 }

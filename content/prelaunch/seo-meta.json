@@ -4176,6 +4176,42 @@
         "title": "Nouvel An au Salvador : San Salvador | Time2Fest",
         "description": "À minuit heure locale (06:00 UTC), le Salvador accueille 2027 : cohetes au-dessus de San Salvador, douze raisins pour douze vœux, tamales et panes con pollo."
       }
+    },
+    "BZ": {
+      "uk": {
+        "title": "Беліз: Новий рік 2027 у Бельмопані | Time2Fest",
+        "description": "Салют міських рад опівночі (06:00 UTC) над Бельмопаном, Сан-Ігнасіо й Сан-Педро, танці до світанку, а 1 січня — велогонка до Беліз-Сіті: Новий рік у Белізі."
+      },
+      "en": {
+        "title": "New Year in Belize: Belmopan | Time2Fest",
+        "description": "Belize greets 2027 with council fireworks at midnight (06:00 UTC) over Belmopan, San Ignacio and San Pedro, dancing until dawn and a bike race on 1 January."
+      },
+      "es": {
+        "title": "Año Nuevo en Belice: Belmopán | Time2Fest",
+        "description": "Belice recibe 2027 con fuegos del concejo a medianoche (06:00 UTC) en Belmopán, San Ignacio y San Pedro, baile hasta el alba y carrera ciclista en Año Nuevo."
+      },
+      "fr": {
+        "title": "Nouvel An au Belize : Belmopan | Time2Fest",
+        "description": "Le Belize fête 2027 : feux des mairies à minuit (06:00 UTC) sur Belmopan, San Ignacio et San Pedro, danse jusqu’à l’aube et course cycliste le 1er janvier."
+      }
+    },
+    "IO": {
+      "uk": {
+        "title": "Новий рік у Британській території в Індійському океані",
+        "description": "Британська територія в Індійському океані зустрічає 2027-й о 18:00 UTC: тиша над лагунами атолів Чагосу, прибій на рифі й база на Дієго-Гарсії."
+      },
+      "en": {
+        "title": "New Year in the British Indian Ocean Territory: Chagos",
+        "description": "The British Indian Ocean Territory reaches 2027 at 18:00 UTC: quiet lagoons on the Chagos atolls, surf on the outer reef and a base on Diego Garcia."
+      },
+      "es": {
+        "title": "Año Nuevo en el Territorio Británico del Océano Índico",
+        "description": "El Territorio Británico del Océano Índico llega a 2027 a las 18:00 UTC: lagunas en calma en los atolones de Chagos y olas que rompen en el arrecife."
+      },
+      "fr": {
+        "title": "Nouvel An au Territoire britannique de l’océan Indien",
+        "description": "Le Territoire britannique de l’océan Indien passe à 2027 à 18 h UTC : lagons silencieux des atolls des Chagos, ressac sur le récif, base à Diego Garcia."
+      }
     }
   }
 }

@@ -1500,6 +1500,18 @@
       "wide": true,
       "sky": "#151a36",
       "water": "#4c445f"
+    },
+    "BZ": {
+      "src": "/scenes/BZ-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#193c3f"
+    },
+    "IO": {
+      "src": "/scenes/IO-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#556c6c"
     }
   }
 }

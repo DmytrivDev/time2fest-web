@@ -6890,5 +6890,61 @@
       "description": "A medianoche local (06:00 UTC) El Salvador recibe 2027: cohetes sobre San Salvador, doce uvas por doce deseos, tamales y panes con pollo en la mesa familiar."
     },
     "kit": "sv"
+  },
+  "BZ": {
+    "text": "En Belice, los fuegos artificiales de Año Nuevo corren a cargo de los concejos municipales: a medianoche estallan sobre San Ignacio, Corozal y San Pedro, en Cayo Ambergris. Antes, los concejos invitan a todos a fiestas gratuitas con DJ y bandas en vivo, y en la isla restaurantes y bares celebran hasta el amanecer; el baile de Nochevieja del Club de Leones de San Pedro es una tradición muy querida. La mañana del 1 de enero es de los ciclistas: más de cien corredores del KREM New Year’s Day Classic pedalean hacia la meta en Ciudad de Belice, donde los esperan los aficionados, y los más fuertes salen desde la frontera con México.\n\nBelmopán, la pequeña capital del interior, recibe el año con un concierto gratuito del concejo: artistas beliceños y trinitenses, música desde la noche hasta las dos de la madrugada y fuegos artificiales justo a medianoche.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuegos del concejo",
+        "text": "A medianoche los concejos lanzan fuegos artificiales sobre plazas y campos deportivos en Belmopán, San Ignacio, Corozal y San Pedro. Antes tocan DJ y bandas en vivo, con entrada libre."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Baile hasta el amanecer",
+        "text": "En Cayo Ambergris, restaurantes y bares celebran hasta la mañana, y el baile de Nochevieja del Club de Leones de San Pedro reúne cada año a mucha gente."
+      },
+      {
+        "id": "t3",
+        "iconId": "bicycle",
+        "title": "La carrera del 1 de enero",
+        "text": "La mañana de Año Nuevo, más de cien ciclistas corren hacia Ciudad de Belice en el KREM New Year’s Day Classic, y los aficionados los reciben en la meta, en el bulevar Central American."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Belice: Belmopán | Time2Fest",
+      "description": "Belice recibe 2027 con fuegos del concejo a medianoche (06:00 UTC) en Belmopán, San Ignacio y San Pedro, baile hasta el alba y carrera ciclista en Año Nuevo."
+    },
+    "kit": "bz"
+  },
+  "IO": {
+    "text": "En estos atolones en medio del océano Índico, la medianoche llega a las 18:00 UTC y hay poca gente para recibirla. Casi toda está en Diego García: desde 1971 solo el personal militar británico y estadounidense puede vivir en las islas, y en 2018 había unos tres mil militares y contratistas civiles de la base. Los atolones exteriores están casi deshabitados, y a los yates solo se les da permiso para cruzar el océano con seguridad. Así que a medianoche la laguna del atolón Salomon queda en silencio, solo con la resaca rompiendo en el arrecife.\n\nDesde el siglo XVIII las islas vivieron de las plantaciones de coco; entre 1967 y 1973 sus habitantes fueron trasladados a Mauricio y Seychelles o no pudieron volver. En mayo de 2025 el Reino Unido y Mauricio firmaron un tratado que transfiere a Mauricio la soberanía del archipiélago y mantiene la base de Diego García, pero en noviembre de 2026 aún no había entrado en vigor.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Sega al son del tambor",
+        "text": "Escucha en casa el sega tambour de Chagos, canciones en criollo al ritmo de un gran tambor redondo; en 2019 la UNESCO lo incluyó en su lista de patrimonio que requiere salvaguardia urgente."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Una mesa de coco",
+        "text": "Prepara algo con coco antes de medianoche: desde el siglo XVIII hasta 1967, las plantaciones de coco fueron el principal trabajo de estas islas."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Un deseo para el océano",
+        "text": "A las 18:00 UTC, pide un deseo para el océano: desde 2010 las aguas de Chagos son una de las mayores reservas marinas del mundo, donde anidan tortugas y viven cangrejos de los cocoteros."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo en el Territorio Británico del Océano Índico",
+      "description": "El Territorio Británico del Océano Índico llega a 2027 a las 18:00 UTC: lagunas en calma en los atolones de Chagos y olas que rompen en el arrecife."
+    },
+    "kit": "io"
   }
 }

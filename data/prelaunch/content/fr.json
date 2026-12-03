@@ -6890,5 +6890,61 @@
       "description": "À minuit heure locale (06:00 UTC), le Salvador accueille 2027 : cohetes au-dessus de San Salvador, douze raisins pour douze vœux, tamales et panes con pollo."
     },
     "kit": "sv"
+  },
+  "BZ": {
+    "text": "Au Belize, les feux d’artifice du Nouvel An sont l’affaire des conseils municipaux : à minuit, ils éclatent au-dessus de San Ignacio, de Corozal et de San Pedro, sur l’île d’Ambergris Caye. Avant cela, les conseils invitent tout le monde à des fêtes gratuites avec DJ et groupes en live, tandis que sur l’île restaurants et bars font la fête jusqu’à l’aube ; le bal de la Saint-Sylvestre du Lions Club de San Pedro est une tradition très appréciée. Le matin du 1er janvier appartient aux cyclistes : plus d’une centaine de coureurs du KREM New Year’s Day Classic filent vers l’arrivée à Belize City, où les attendent les supporters, et les plus forts partent dès la frontière mexicaine.\n\nBelmopan, petite capitale de l’intérieur, accueille l’année avec un concert gratuit de la mairie : artistes béliziens et trinidadiens, musique du soir jusqu’à deux heures du matin et feu d’artifice à minuit pile.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Le feu d’artifice municipal",
+        "text": "À minuit, les conseils municipaux tirent un feu d’artifice au-dessus des places et des stades de Belmopan, San Ignacio, Corozal et San Pedro. Avant, DJ et groupes jouent, l’entrée est libre."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Danser jusqu’à l’aube",
+        "text": "Sur Ambergris Caye, restaurants et bars font la fête jusqu’au matin, et le bal de la Saint-Sylvestre du Lions Club de San Pedro attire chaque année une grande foule."
+      },
+      {
+        "id": "t3",
+        "iconId": "bicycle",
+        "title": "La course du 1er janvier",
+        "text": "Le matin du Nouvel An, plus d’une centaine de cyclistes foncent vers Belize City pour le KREM New Year’s Day Classic, et le public les accueille à l’arrivée, sur Central American Boulevard."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Belize : Belmopan | Time2Fest",
+      "description": "Le Belize fête 2027 : feux des mairies à minuit (06:00 UTC) sur Belmopan, San Ignacio et San Pedro, danse jusqu’à l’aube et course cycliste le 1er janvier."
+    },
+    "kit": "bz"
+  },
+  "IO": {
+    "text": "Sur ces atolls au milieu de l’océan Indien, minuit sonne à 18 h UTC, et peu de monde est là pour l’accueillir. Presque tous se trouvent à Diego Garcia : depuis 1971, seuls les militaires britanniques et américains ont le droit de vivre sur les îles, et en 2018 on y comptait environ trois mille militaires et sous-traitants civils de la base. Les atolls extérieurs sont presque inhabités, et les voiliers n’obtiennent un permis que pour traverser l’océan en sécurité. À minuit, le lagon de l’atoll Salomon reste donc silencieux, seul le ressac gronde sur le récif.\n\nDès le XVIIIe siècle, les îles vivaient des cocoteraies ; entre 1967 et 1973, leurs habitants ont été déplacés vers Maurice et les Seychelles ou empêchés de revenir. En mai 2025, le Royaume-Uni et Maurice ont signé un traité transférant à Maurice la souveraineté sur l’archipel tout en maintenant la base de Diego Garcia, mais en novembre 2026 il n’était pas entré en vigueur.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Séga au son du tambour",
+        "text": "Écoute chez toi le séga tambour des Chagos, des chants en créole au rythme d’un grand tambour rond ; en 2019, l’UNESCO l’a inscrit sur sa liste du patrimoine nécessitant une sauvegarde urgente."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Une table au coco",
+        "text": "Prépare quelque chose au coco avant minuit : du XVIIIe siècle jusqu’en 1967, les cocoteraies étaient la grande affaire de ces îles."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Un vœu pour l’océan",
+        "text": "À 18 h UTC, fais un vœu pour l’océan : depuis 2010, les eaux des Chagos forment l’une des plus grandes réserves marines du monde, où nichent les tortues et vivent les crabes de cocotier."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An au Territoire britannique de l’océan Indien",
+      "description": "Le Territoire britannique de l’océan Indien passe à 2027 à 18 h UTC : lagons silencieux des atolls des Chagos, ressac sur le récif, base à Diego Garcia."
+    },
+    "kit": "io"
   }
 }
