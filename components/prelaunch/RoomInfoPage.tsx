@@ -58,14 +58,14 @@ const PEOPLE: Record<string, Author> = {
   kenji: { id: 'demo-kenji', nick: 'Kenji', flagCode: 'JP', badges: [] },
   james: { id: 'demo-james', nick: 'James', flagCode: 'GB', badges: [] },
   aisha: { id: 'demo-aisha', nick: 'Aisha', flagCode: 'AE', badges: [] },
-  olena: { id: 'demo-olena', nick: 'Олена', flagCode: 'UA', badges: [] },
+  ola: { id: 'demo-ola', nick: 'Ola', flagCode: 'PL', badges: [] },
 };
 const LINES: readonly [keyof typeof PEOPLE, string, number, ChatMessage['reactions']?][] = [
   ['liam', 'Greetings from Sydney — we’re already in the new year 🎆', 34, { fireworks: { count: 6, mine: false } }],
   ['kenji', 'あけましておめでとうございます！', 29],
   ['aisha', 'Happy New Year from Dubai! 🥂', 22, { glasses: { count: 3, mine: false } }],
   ['sofia', '¡Saludos desde México! Aún nos quedan horas 😄', 15],
-  ['olena', 'Дивимося Париж і Лондон разом 🎉', 9, { clap: { count: 4, mine: false } }],
+  ['ola', 'Oglądamy Paryż i Londyn razem 🎉', 9, { clap: { count: 4, mine: false } }],
   ['james', 'London in an hour — who’s staying for Big Ben?', 5],
   ['amelie', 'Bonne année à tous ! On attend la tour Eiffel ✨', 2, { sparkles: { count: 7, mine: false } }],
 ];

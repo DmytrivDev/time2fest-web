@@ -71,7 +71,7 @@ describe('«Як працює кімната» (передстарт 2.6)', () =
     // Чат: прапор і ім’я кожного.
     expect(mock.querySelector('[data-chat]')).not.toBeNull();
     expect(within(mock).getByText('Amélie')).toBeInTheDocument();
-    expect(within(mock).getByText('Олена')).toBeInTheDocument();
+    expect(within(mock).getByText('Ola')).toBeInTheDocument();
 
     expect(mock.querySelector('[data-action="room-share"]')).not.toBeNull();
     expect(mock.querySelector('[data-action="room-add"]')).toBeNull();
