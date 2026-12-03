@@ -1,0 +1,69 @@
+/**
+ * «Додати в календар» (передстарт 1.8): одна дія для всіх кнопок головної й мапи.
+ * - Android, Windows — Google Календар з готовою подією в новій вкладці.
+ * - iPhone, iPad — справжня адреса `.ics` (`text/calendar`, маршрут Worker'а): Safari показує аркуш «Додати в
+ *   календар». Там, де маршруту немає (локально, демо), — файл з `blob:`.
+ * - Mac — файл `.ics` (як було): Safari й Chrome кладуть його в «Завантаження», «Календар» відкриває одним кліком.
+ * - Інше — меню (Google, Outlook.com, Apple / `.ics`) біля кнопки: `CalendarMenuHost`.
+ */
+import { calendarAction, currentCalendarPlatform } from './calendarPlatform';
+import { downloadIcs, googleCalendarUrl, hasIcsRoute, icsUrl, outlookCalendarUrl, type CalendarEvent } from './ics';
+
+export interface CalendarMenuRequest {
+  event: CalendarEvent;
+  fileName: string;
+  /** Кнопка, біля якої відкрити меню (і куди повернути фокус). */
+  anchor: HTMLElement | null;
+}
+
+let menu: CalendarMenuRequest | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+/** Меню «куди додати» (для `useSyncExternalStore`). */
+export const calendarMenuStore = {
+  get: (): CalendarMenuRequest | null => menu,
+  subscribe(l: () => void): () => void {
+    listeners.add(l);
+    return () => listeners.delete(l);
+  },
+  close(): void {
+    if (!menu) return;
+    menu = null;
+    emit();
+  },
+};
+
+function openUrl(url: string): void {
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/** Файл події для «Календаря» Apple: на iPhone / iPad — адреса `.ics`, деінде — файл. */
+export function addToAppleCalendar(event: CalendarEvent, fileName: string): void {
+  if (typeof window === 'undefined') return;
+  if (currentCalendarPlatform() === 'ios' && hasIcsRoute(window.location.hostname)) {
+    window.location.assign(icsUrl(event, window.location.origin));
+    return;
+  }
+  downloadIcs(event, fileName);
+}
+
+export function addToGoogleCalendar(event: CalendarEvent): void {
+  if (typeof window !== 'undefined') openUrl(googleCalendarUrl(event));
+}
+
+export function addToOutlookCalendar(event: CalendarEvent): void {
+  if (typeof window !== 'undefined') openUrl(outlookCalendarUrl(event));
+}
+
+/** Кнопка «Додати в календар»: дія за платформою (див. вище). */
+export function addToCalendar(event: CalendarEvent, fileName: string, anchor: HTMLElement | null = null): void {
+  if (typeof window === 'undefined') return;
+  const action = calendarAction(currentCalendarPlatform());
+  if (action === 'google') addToGoogleCalendar(event);
+  else if (action === 'apple') addToAppleCalendar(event, fileName);
+  else {
+    menu = { event, fileName, anchor };
+    emit();
+  }
+}

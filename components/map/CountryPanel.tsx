@@ -231,7 +231,7 @@ export function CountryPanel({
           type="button"
           className={cn('t2f-focus', m.prefestBtn)}
           data-country-calendar=""
-          onClick={() => prefest.onCountryCalendar?.(zone, country)}
+          onClick={(e) => prefest.onCountryCalendar?.(zone, country, e.currentTarget)}
         >
           <Icon name="calendar-add" size={18} />
           {tPre('addCalendar')}

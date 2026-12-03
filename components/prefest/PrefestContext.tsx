@@ -20,6 +20,7 @@ import { cn } from '@/components/primitives/cn';
 import type { ExpectedKind } from '@/components/map/mapPrefest';
 import type { CountryStory } from '@/lib/prelaunch/site';
 import s from './prefest.module.css';
+import { CalendarMenuHost } from './CalendarMenuHost';
 
 /** Фото чи відео на місці заглушки (`data/prelaunch/media.json`). */
 export interface MediaItem {
@@ -67,6 +68,8 @@ export interface PrefestSite {
   expectedKinds?: (iso: string, zoneId: string) => readonly ExpectedKind[];
   /** Тексти набору для неголовного поясу країни (`ISO@пояс`); немає — тексти країни. */
   zoneStory?: (iso: string, zoneId: string) => CountryStory | undefined;
+  /** Країна й пояс, обрані в кабінеті («Налаштування» → «Країна й часовий пояс»); `null` — пояс пристрою. */
+  home?: { iso: string; zoneId: string } | null;
 }
 
 interface PrefestContextValue {
@@ -78,6 +81,16 @@ interface PrefestContextValue {
 }
 
 const Ctx = createContext<PrefestContextValue | null>(null);
+
+/** Мовне дерево сторінки, якщо компонент усередині `PrefestProvider` мовного дерева; інакше `null` (сайт свята). */
+export function usePrefestSite(): PrefestSite | null {
+  return useContext(Ctx)?.site ?? null;
+}
+
+/** Каталог мовою сторінки (мовне дерево: назви країн і міст з `data/prelaunch/names`); поза `PrefestProvider` — `null`. */
+export function usePrefestData(): Dataset | null {
+  return useContext(Ctx)?.data ?? null;
+}
 
 export function usePrefest(): PrefestContextValue {
   const v = useContext(Ctx);
@@ -118,6 +131,7 @@ export function PrefestProvider({
   return (
     <Ctx.Provider value={{ model, toast, data: data ?? getData(), site }}>
       {children}
+      <CalendarMenuHost />
       <div className={cn(s.toast, on && s.toastOn)} role="status" aria-live="polite">
         {text}
       </div>

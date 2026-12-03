@@ -13,6 +13,7 @@
       "/api",
       "/api/*",
       "/media/hero/*",
+      "/calendar/*",
       "/ambassadors/list/*",
       "/uk/ambassadors/list/*",
       "/es/ambassadors/list/*",

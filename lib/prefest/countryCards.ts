@@ -37,3 +37,19 @@ export function soonFlagIsos(describedIsos: Iterable<string>, count = 3): string
 export function showDescribedCount(describedCount: number): boolean {
   return describedCount >= 6;
 }
+
+/**
+ * Передстартовий сайт: рівно ці країни (вибір власника 2026-12-02), у порядку півночі їхніх головних міст:
+ * Нова Зеландія, Австралія, Японія, ОАЕ, Франція, Велика Британія, Бразилія, США. Сайт свята цього списку не читає.
+ */
+export const FEATURED_ISOS: readonly string[] = ['NZ', 'AU', 'JP', 'AE', 'FR', 'GB', 'BR', 'US'];
+
+/** Картки передстартового сайту: країни зі списку `FEATURED_ISOS`, що вже мають опис, у порядку списку. */
+export function featuredCards<T extends { iso: string }>(described: readonly T[]): T[] {
+  const byIso = new Map(described.map((c) => [c.iso, c]));
+  return FEATURED_ISOS.flatMap((iso) => {
+    const c = byIso.get(iso);
+    return c ? [c] : [];
+  });
+}
+

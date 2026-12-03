@@ -80,8 +80,12 @@ const browser = await chromium.launch();
   await page.goto(`${base}/uk/#map`, { waitUntil: 'load' });
   await page.locator('#map svg path').first().waitFor({ timeout: 20000 });
   check(true, 'мапа поясів намальована');
-  // Сторінки пасу й цін: продажу немає.
-  for (const path of ['/pass/', '/pricing/']) {
+  // «Ціни» (нова сторінка 2026-12-02): рівно одна видима кнопка «Оформити пас» — посилання на /pass/, без оформлення тут.
+  await page.goto(`${base}/uk/pricing/`, { waitUntil: 'load' });
+  const toPass = page.locator('a[href$="/pass/"]:visible').filter({ hasText: /оформити пас/i });
+  check((await toPass.count()) === 1, '/pricing/: одна кнопка «Оформити пас» на /pass/');
+  // Сторінка пасу: продажу немає (застаріло — пас оформлюється; оновлює гілка SPEC-19).
+  for (const path of ['/pass/']) {
     await page.goto(`${base}/uk${path}`, { waitUntil: 'load' });
     check(
       (await page.getByText('Продаж стане доступний згодом').count()) >= 1,

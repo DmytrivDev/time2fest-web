@@ -50,8 +50,28 @@ let holdUtc = false;
 export function holdViewerTimeZoneUtc(on: boolean): void {
   holdUtc = on;
 }
+/**
+ * Пояс, обраний людиною (кабінет → «Налаштування» → «Країна й часовий пояс»): над поясом пристрою, з назвою міста для
+ * підпису «за твоїм часом (Варшава)». Ставить його провайдер сторінки (передстартовий сайт —
+ * `components/prelaunch/SiteProvider`), як і формат годин; сайт свята його не ставить — там пояс пристрою, як і був.
+ */
+export interface ViewerZoneChoice {
+  /** Назва IANA (`Etc/GMT-1`, `Asia/Kathmandu`). */
+  timeZone: string;
+  /** Місто поясу мовою сторінки. */
+  label: string;
+}
+let viewerChoice: ViewerZoneChoice | null = null;
+export function setViewerZoneChoice(choice: ViewerZoneChoice | null): void {
+  viewerChoice = choice;
+}
+export function viewerZoneChoice(): ViewerZoneChoice | null {
+  return viewerChoice;
+}
+
 export function viewerTimeZone(): string {
   if (holdUtc) return 'UTC';
+  if (viewerChoice) return viewerChoice.timeZone;
   if (viewerZone) return viewerZone;
   try {
     viewerZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -73,8 +93,27 @@ const ZONE_RENAMES: Record<string, string> = {
 
 /** Місто поясу гостя для підпису «за вашим часом (Kyiv)»: остання частина назви IANA, сучасне написання. */
 export function viewerZoneLabel(zone: string = viewerTimeZone()): string {
+  if (viewerChoice && zone === viewerChoice.timeZone) return viewerChoice.label;
   const city = zone.split('/').pop()?.replace(/_/g, ' ') ?? '';
   return ZONE_RENAMES[city] ?? city;
+}
+
+/** Зсув поясу `timeZone` від UTC (хв) у мить `ms`; невідомий пояс — зсув пристрою. */
+export function zoneOffsetMinutes(ms: Ms, timeZone: string): number {
+  try {
+    const name = dtf('en-US', { timeZone, timeZoneName: 'longOffset' })
+      .formatToParts(ms)
+      .find((p) => p.type === 'timeZoneName')?.value;
+    if (name === 'GMT') return 0;
+    const m = name ? /GMT([+-])(\d{2}):(\d{2})/.exec(name) : null;
+    if (m) {
+      const v = Number(m[2]) * 60 + Number(m[3]);
+      return m[1] === '-' ? -v : v;
+    }
+  } catch {
+    // ігноруємо — нижче зсув пристрою
+  }
+  return -new Date(ms).getTimezoneOffset();
 }
 
 function toMs(v: ISO | Ms): Ms {
@@ -85,10 +124,32 @@ function dayKey(ms: Ms, timeZone: string): string {
   return dtf('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
 }
 
-/** Годину й хвилини у форматі мови: «03:00» (uk, 24 год) або «3:00 AM» (en-US, 12 год). */
+/**
+ * Формат годин, обраний людиною (кабінет → «Налаштування» → «Формат часу»): `true` — 12 год, `false` — 24 год, `null` —
+ * за мовою. Ставить його один раз на рендер провайдер сторінки (передстартовий сайт — `components/prelaunch/SiteProvider`),
+ * як і мову; сайт свята його не ставить — там формат за мовою, як і був.
+ */
+let hour12Pref: boolean | null = null;
+export function setTimeHour12(on: boolean | null): void {
+  hour12Pref = on;
+}
+export function timeHour12(): boolean | null {
+  return hour12Pref;
+}
+
+/** Годину й хвилини у форматі мови: «03:00» (uk, 24 год) або «3:00 AM» (en-US, 12 год); обраний формат — над мовою. */
 export function formatClock(utc: ISO | Ms, opts: { locale?: Locale; timeZone?: string } = {}): string {
   const locale = opts.locale ?? defaultLocale;
   const timeZone = opts.timeZone ?? viewerTimeZone();
+  if (hour12Pref !== null) {
+    // «22:00» навіть англійською; «10:00 PM» навіть українською.
+    return dtf(locale, {
+      hour: hour12Pref ? 'numeric' : '2-digit',
+      minute: '2-digit',
+      hourCycle: hour12Pref ? 'h12' : 'h23',
+      timeZone,
+    }).format(toMs(utc));
+  }
   const probe = dtf(locale, { hour: 'numeric', timeZone }).resolvedOptions();
   const h12 = probe.hourCycle === 'h11' || probe.hourCycle === 'h12';
   return dtf(locale, {

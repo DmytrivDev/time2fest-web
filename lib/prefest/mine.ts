@@ -4,13 +4,11 @@
  */
 import type { MainCelebration, PrefestCountry } from './model';
 
-export const MAX_COUNTRY_ROWS = 60;
-
-/** Країни за запитом: спершу назви, що починаються з запиту, далі ті, що його містять; не більше `limit`. */
+/** Країни за запитом: спершу назви, що починаються з запиту, далі ті, що його містять; `limit` — необов’язкова стеля (за замовчуванням усі: список прокручується до кінця абетки). */
 export function searchCountries(
   countries: readonly PrefestCountry[],
   query: string,
-  limit: number = MAX_COUNTRY_ROWS,
+  limit: number = Number.POSITIVE_INFINITY,
 ): PrefestCountry[] {
   const q = query.trim().toLowerCase();
   if (!q) return countries.slice(0, limit);

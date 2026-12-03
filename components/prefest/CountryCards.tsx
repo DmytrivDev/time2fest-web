@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Bar } from '@/components/skeleton/parts';
 import { Flag } from '@/components/primitives/Flag';
 import { cn } from '@/components/primitives/cn';
-import { cardLayout, showDescribedCount, soonFlagIsos } from '@/lib/prefest/countryCards';
+import { cardLayout, featuredCards, showDescribedCount, soonFlagIsos } from '@/lib/prefest/countryCards';
 import { clock } from '@/lib/prefest/format';
 import { useClientReady, usePrefest } from './PrefestContext';
 import { MediaSlot } from './SceneCanvas';
@@ -19,10 +19,12 @@ export function CountryCards() {
   const tSite = useTranslations('prelaunch.home');
   const { model, site } = usePrefest();
   const ready = useClientReady();
-  const layout = cardLayout(model.described.length);
+  // Передстартовий сайт: фіксований список із восьми країн; сайт свята — перші описані за часом півночі.
+  const featured = site ? featuredCards(model.described) : null;
+  const layout = cardLayout(featured ? featured.length : model.described.length);
   if (!layout.visible) return null;
 
-  const cards = model.described.slice(0, layout.cards);
+  const cards = (featured ?? model.described).slice(0, layout.cards);
   const soonIsos = soonFlagIsos(model.described.map((x) => x.iso));
   const soonFlags = soonIsos.map((iso) => model.countriesByIso.get(iso)).filter((x) => x !== undefined);
 

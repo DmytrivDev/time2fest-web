@@ -2,12 +2,15 @@
 
 /** Розділ «Налаштування» кабінету: формат часу, «Мій пояс», мова, перемикачі паспорта, підказок, тиші, руху. */
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
+import { usePrefestData, usePrefestSite } from '@/components/prefest/PrefestContext';
+import { rememberLocale, useLocaleLinks } from '@/components/prelaunch/LangSwitch';
 import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
-import { profileActions } from '@/lib/api/hooks/auth';
+import type { Locale } from '@/i18n/locales';
 import { getData } from '@/lib/data/load';
+import { saveDeviceSettings, type DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { useAccountStore } from '@/stores/account';
 import { useGuestStore } from '@/stores/guest';
@@ -26,16 +29,38 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   const sv = useTranslations('account.save');
   const acc = useAccountStore();
   const save = useSave();
-  const setting = (patch: Parameters<typeof profileActions.update>[0]['settings']) => void save.run(profileActions.update({ settings: patch }));
-  const locale = useGuestStore((g) => g.locale);
+  // Кожне налаштування профілю — одразу на пристрої (його читає вся сторінка, і воно має пережити перезавантаження), потім
+  // на сервер; відмова — назад і «Не вдалося зберегти». У `http` адаптер профілю стор кабінету не чіпає: без цього
+  // перемикачі лишались на місці (`lib/prelaunch/accountSettings`).
+  const setting = (patch: DeviceSettingsPatch) => void saveDeviceSettings(patch, save.run);
+  // Мова: на сайті свята — стор гостя, як і була; у мовному дереві мова — це адреса сторінки, тож вибір веде на цей самий
+  // розділ кабінету іншою мовою і запам’ятовується так само, як у перемикачі шапки.
+  const site = usePrefestSite();
+  const pageLocale = useLocale() as Locale;
+  const links = useLocaleLinks();
+  const guestLocale = useGuestStore((g) => g.locale);
+  const locale: string = site ? pageLocale : guestLocale;
+  const languages = site ? MENU_LANGUAGES.filter((l) => links.some((x) => x.locale === l.code)) : MENU_LANGUAGES;
+  const setLanguage = (v: string) => {
+    if (!site) {
+      useGuestStore.setState({ locale: v as typeof guestLocale });
+      return;
+    }
+    const href = links.find((x) => x.locale === v)?.href;
+    if (!href || v === pageLocale) return;
+    rememberLocale(v as Locale);
+    window.location.assign(`${href}#settings`);
+  };
   const motion = useGuestStore((g) => g.reducedMotion);
   const setMotion = useGuestStore((g) => g.setReducedMotion);
   const [zoneOpen, setZoneOpen] = useState(false);
   const autoIso = useMemo(() => autoHomeIso(), []);
   const iso = acc.homeCountry ?? autoIso;
-  const zones = countryZones(iso);
+  // Назви країни й міста — мовою сторінки (мовне дерево), інакше — українською.
+  const data = usePrefestData() ?? getData();
+  const zones = countryZones(iso, data);
   const zone = zones.find((z) => z.id === acc.homeZoneId) ?? zones[0];
-  const place = `${getData().countriesByIso.get(iso)?.name.uk ?? iso}${zone ? ` · ${zone.label} · ${zone.city}` : ''}`;
+  const place = `${data.countriesByIso.get(iso)?.name.uk ?? iso}${zone ? ` · ${zone.label} · ${zone.city}` : ''}`;
 
   return (
     <section id="settings" aria-labelledby="settings-h" className={s.card}>
@@ -63,14 +88,14 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
           )}
         </Row>
         <div className="t2f-reveal" data-open={zoneOpen}>
-          <div className="t2f-reveal-inner">{zoneOpen ? <ZonePicker onDone={() => setZoneOpen(false)} /> : null}</div>
+          <div className="t2f-reveal-inner">{zoneOpen ? <ZonePicker onDone={() => setZoneOpen(false)} onSave={setting} /> : null}</div>
         </div>
         <Row title={t('language')} hint={t('languageHint')}>
           <Seg
             label={t('language')}
             value={locale}
-            options={MENU_LANGUAGES.map((l) => ({ value: l.code as typeof locale, label: l.name, lang: l.code }))}
-            onChange={(v) => useGuestStore.setState({ locale: v })}
+            options={languages.map((l) => ({ value: l.code, label: l.name, lang: l.code }))}
+            onChange={setLanguage}
           />
         </Row>
         {chatPassport ? (

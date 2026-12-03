@@ -172,6 +172,24 @@ const PLACES = {
   'Таймс-сквер': { en: 'Times Square' },
   'Grand Park': { en: 'Grand Park' },
   'Лас-Вегас-Стріп': { en: 'the Las Vegas Strip', es: 'el Strip de Las Vegas', fr: 'le Strip de Las Vegas' },
+  // Графік святкувань передстарту (18 міст, 2026-12-02).
+  'перша північ у світі': {
+    en: 'the first midnight on Earth',
+    es: 'la primera medianoche del mundo',
+    fr: 'le premier minuit du monde',
+  },
+  'гавань Вікторія': { en: 'Victoria Harbour', es: 'el puerto Victoria', fr: 'le port Victoria' },
+  'торговий центр CentralWorld': { en: 'CentralWorld' },
+  'Брама Індії': { en: 'India Gate', es: 'la Puerta de la India', fr: 'India Gate' },
+  'площа Таксім': { en: 'Taksim Square', es: 'la plaza Taksim', fr: 'la place Taksim' },
+  'майдан Незалежності': {
+    en: 'Independence Square',
+    es: 'la plaza de la Independencia',
+    fr: 'la place de l’Indépendance',
+  },
+  'острів Сантьягу': { en: 'Santiago Island', es: 'la isla de Santiago', fr: 'l’île de Santiago' },
+  'площа Сокало': { en: 'the Zócalo', es: 'el Zócalo', fr: 'le Zócalo' },
+  'пляж Вайкікі': { en: 'Waikiki Beach', es: 'la playa de Waikiki', fr: 'la plage de Waikiki' },
 };
 
 const slugify = (name) =>

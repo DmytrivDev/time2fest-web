@@ -2,31 +2,39 @@
 
 /** Вибір країни й поясу «Мій пояс» у налаштуваннях кабінету: пошук країни, радіо поясів, «Готово», «Визначати автоматично». */
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
+import { usePrefestData } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
-import { profileActions } from '@/lib/api/hooks/auth';
 import { getData } from '@/lib/data/load';
+import type { DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
 import { useAccountStore } from '@/stores/account';
-import { autoHomeIso, countryZones } from './countryZones';
+import { autoHomeIso, countryZones, searchKey } from './countryZones';
 import s from './account.module.css';
 
-export function ZonePicker({ onDone }: { onDone(): void }) {
+/**
+ * `onSave` — запис вибору (кабінет: одразу на пристрої, потім на сервері, відмова — назад). Країна й пояс — завжди одним
+ * записом: показана країна — та, що на пристрої (після відмови сервера повертається й вона).
+ */
+export function ZonePicker({ onDone, onSave }: { onDone(): void; onSave(patch: DeviceSettingsPatch): void }) {
   const t = useTranslations('account.settings');
   const acc = useAccountStore();
   const autoIso = useMemo(() => autoHomeIso(), []);
-  const [iso, setIso] = useState(acc.homeCountry ?? autoIso);
+  const iso = acc.homeCountry ?? autoIso;
   const [query, setQuery] = useState('');
   const [picking, setPicking] = useState(false);
-  const data = getData();
+  // Назви країн і міст — мовою сторінки (у мовному дереві каталог перекладено, `name.uk` там — назва цією мовою).
+  const data = usePrefestData() ?? getData();
+  const locale = useLocale();
   const country = data.countriesByIso.get(iso);
-  const zones = countryZones(iso);
+  const zones = countryZones(iso, data);
   // Порожній пошук — увесь список (поточна країна першою), а не порожнє поле без підказок (перевірка дошок 2026-11-14).
-  const all = useMemo(() => [...data.countries].sort((a, b) => a.name.uk.localeCompare(b.name.uk, 'uk')), [data]);
-  const found = query.trim()
-    ? data.countries.filter((x) => x.name.uk.toLowerCase().includes(query.trim().toLowerCase())).slice(0, 8)
+  const all = useMemo(() => [...data.countries].sort((a, b) => a.name.uk.localeCompare(b.name.uk, locale)), [data, locale]);
+  const q = searchKey(query);
+  const found = q
+    ? data.countries.filter((x) => searchKey(x.name.uk).includes(q)).slice(0, 8)
     : [...all.filter((x) => x.iso === iso), ...all.filter((x) => x.iso !== iso)];
   const zoneId = acc.homeCountry === iso && acc.homeZoneId ? acc.homeZoneId : zones[0]?.id;
 
@@ -51,18 +59,16 @@ export function ZonePicker({ onDone }: { onDone(): void }) {
             className="t2f-nk-input"
           />
           {found.length ? (
-            <ul className={cn(s.options, !query.trim() && s.optionsAll)} data-list={query.trim() ? 'found' : 'all'}>
+            <ul className={cn(s.options, !q && s.optionsAll)} data-list={q ? 'found' : 'all'}>
               {found.map((x) => (
                 <li key={x.iso}>
                   <button
                     type="button"
                     onClick={() => {
-                      setIso(x.iso);
                       setPicking(false);
                       setQuery('');
-                      const z = countryZones(x.iso);
-                      void profileActions.update({ settings: { homeCountry: x.iso } });
-                      void profileActions.update({ settings: { homeZoneId: z[0]?.id ?? null } });
+                      const z = countryZones(x.iso, data);
+                      onSave({ homeCountry: x.iso, homeZoneId: z[0]?.id ?? null });
                     }}
                     className={cn('t2f-focus t2f-transition', s.option)}
                   >
@@ -93,10 +99,7 @@ export function ZonePicker({ onDone }: { onDone(): void }) {
                 type="button"
                 role="radio"
                 aria-checked={z.id === zoneId}
-                onClick={() => {
-                  void profileActions.update({ settings: { homeCountry: iso } });
-                  void profileActions.update({ settings: { homeZoneId: z.id } });
-                }}
+                onClick={() => onSave({ homeCountry: iso, homeZoneId: z.id })}
                 className={cn('t2f-focus t2f-transition', s.zone)}
               >
                 <span className={s.zoneUtc}>{z.label}</span>
@@ -115,11 +118,7 @@ export function ZonePicker({ onDone }: { onDone(): void }) {
         </button>
         <button
           type="button"
-          onClick={() => {
-            void profileActions.update({ settings: { homeCountry: null } });
-            void profileActions.update({ settings: { homeZoneId: null } });
-            setIso(autoIso);
-          }}
+          onClick={() => onSave({ homeCountry: null, homeZoneId: null })}
           className={cn('t2f-focus', s.link)}
         >
           <Icon name="map" size={16} />

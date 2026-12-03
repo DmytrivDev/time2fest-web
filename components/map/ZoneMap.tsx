@@ -10,6 +10,7 @@ import { zoneState, type ZoneState } from '@time2fest/rules/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import { MapLegend } from './parts/MapLegend';
 import { MapGestureHint } from './parts/MapGestureHint';
+import { MapWheelHint } from './parts/MapWheelHint';
 import { MapNowCard } from './MapSide';
 import type { MapCity, MapCountry, MapZone, ZoneMapGeometry } from '@/lib/map/model';
 import { ZoneListView } from './ZoneListView';
@@ -205,7 +206,7 @@ export function ZoneMap({
       <StatusMessage kind="error">{t('loadError')}</StatusMessage>
     ) : (
       <div aria-busy="true" style={{ aspectRatio: aspect }}>
-        <Skeleton variant="block" className="size-full rounded-md" />
+        <Skeleton variant="block" className={m.skel} />
         <span className="sr-only">{t('loading')}</span>
       </div>
     )
@@ -270,17 +271,21 @@ export function ZoneMap({
         stateOf={stateOf}
         now={now}
       />
-      {/* Телефон: кнопок масштабу немає — два пальці (рішення власника 2026-11-03); один раз — підказка жестів. */}
+      {/* Телефон: кнопок масштабу немає — два пальці (рішення власника 2026-11-03); один раз — підказка жестів.
+          Десктоп: кнопки й Ctrl + колесо; на звичайне колесо — підказка (передстарт 1.7). */}
       {isPhone ? (
         <MapGestureHint boxRef={boxRef} />
       ) : (
-        <ZoneMapZoomControls
-          k={zoom.k}
-          zoomed={zoomed}
-          zoomIn={zoomIn}
-          zoomOut={zoomOut}
-          reset={reset}
-        />
+        <>
+          <MapWheelHint boxRef={boxRef} />
+          <ZoneMapZoomControls
+            k={zoom.k}
+            zoomed={zoomed}
+            zoomIn={zoomIn}
+            zoomOut={zoomOut}
+            reset={reset}
+          />
+        </>
       )}
     </div>
   );

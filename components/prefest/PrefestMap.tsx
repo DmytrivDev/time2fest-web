@@ -11,7 +11,7 @@ import { ZoneMap } from '@/components/map/ZoneMap';
 import type { MapPrefest } from '@/components/map/mapPrefest';
 import { cn } from '@/components/primitives/cn';
 import { buildMapModel, type MapModel } from '@/lib/map/model';
-import { downloadIcs } from '@/lib/prefest/ics';
+import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { prefestMapModel } from '@/lib/prefest/map';
 import { usePrefest } from './PrefestContext';
 import s from './prefest.module.css';
@@ -38,8 +38,8 @@ export function usePrefestMap(): { mapModel: MapModel; prefest: MapPrefest } {
   }, [model, data, site]);
   const prefest = useMemo<MapPrefest>(
     () => ({
-      onCountryCalendar: (zone, country) =>
-        downloadIcs(
+      onCountryCalendar: (zone, country, anchor) =>
+        addToCalendar(
           {
             uid: `time2fest-${zone.id}-${country.iso.toLowerCase()}`,
             title: t('calendarTitle', { country: country.name }),
@@ -47,6 +47,7 @@ export function usePrefestMap(): { mapModel: MapModel; prefest: MapPrefest } {
             startMs: zone.midnightMs,
           },
           `time2fest-${country.iso.toLowerCase()}.ics`,
+          anchor,
         ),
       ...(site?.expectedKinds ? { expectedKinds: site.expectedKinds, linkAllPages: true } : {}),
     }),

@@ -14,6 +14,13 @@ describe('searchCountries', () => {
     expect(searchCountries(list, 'зе').map((x) => x.name)).toEqual(['Нова Зеландія']);
     expect(searchCountries(list, 'нов').map((x) => x.name)).toEqual(['Нова Зеландія']);
   });
+  it('без ліміту видає всі країни, не лише перші 60 (до Зімбабве)', () => {
+    const many = Array.from({ length: 200 }, (_, i) => c(`Країна ${String(i).padStart(3, '0')}`));
+    many.push(c('Зімбабве'));
+    expect(searchCountries(many, '')).toHaveLength(201);
+    expect(searchCountries(many, '').at(-1)?.name).toBe('Зімбабве');
+    expect(searchCountries(many, 'зімб').map((x) => x.name)).toEqual(['Зімбабве']);
+  });
   it('обмежує кількість', () => {
     expect(searchCountries(list, '', 2)).toHaveLength(2);
   });

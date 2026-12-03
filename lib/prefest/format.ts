@@ -3,7 +3,7 @@
  * Обгортки над `lib/i18n/time`, щоб блоки сторінки писали час однаково.
  */
 import type { Ms } from '@/lib/data/types';
-import { defaultTimeLocale, formatClock, utcLabel, viewerTimeZone } from '@/lib/i18n/time';
+import { defaultTimeLocale, formatClock, utcLabel, viewerTimeZone, zoneOffsetMinutes } from '@/lib/i18n/time';
 
 export { utcLabel };
 
@@ -21,9 +21,9 @@ export function dayMonth(ms: Ms, timeZone?: string): string {
   }).format(ms);
 }
 
-/** Зсув пояса відвідувача (хв) у мить `ms` — щоб знайти «свій» пояс у ніч свята. */
+/** Зсув пояса відвідувача (хв) у мить `ms` — щоб знайти «свій» пояс у ніч свята (обраний у кабінеті — над браузерним). */
 export function viewerOffsetMinutes(ms: Ms): number {
-  return -new Date(ms).getTimezoneOffset();
+  return zoneOffsetMinutes(ms, viewerTimeZone());
 }
 
 /** Назва пояса браузера для підпису: «Europe/Kyiv» → «Europe/Kyiv» без підкреслень. */
