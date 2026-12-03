@@ -973,6 +973,9 @@
       "liveMap": {
         "list": {
           "now": "First"
+        },
+        "country": {
+          "scheduleOn": "In your schedule · we’ll remind you 15 min before"
         }
       },
       "pass": {
@@ -984,6 +987,9 @@
         "page": {
           "priceNote": "one-time, for New Year {season} · no subscription",
           "metaTitle": "New Year Pass: $7 Once, No Subscription | Time2Fest"
+        },
+        "scheduleGate": {
+          "remindText": "15 minutes before — a notification with a link to the stream."
         }
       },
       "notif": {

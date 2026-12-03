@@ -174,6 +174,9 @@
       "liveMap": {
         "list": {
           "now": "Premier"
+        },
+        "country": {
+          "scheduleOn": "Dans ton programme · rappel 15 min avant"
         }
       },
       "pass": {
@@ -184,6 +187,9 @@
         },
         "page": {
           "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
+        },
+        "scheduleGate": {
+          "remindText": "15 minutes avant : une notification avec le lien vers la diffusion."
         }
       },
       "notif": {

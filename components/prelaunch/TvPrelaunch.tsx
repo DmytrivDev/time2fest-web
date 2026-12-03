@@ -44,6 +44,7 @@ import { localeHref } from '@/lib/prelaunch/href';
 import { useNow } from '@/lib/time/TimeProvider';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
+import { withoutRuByRepresentatives } from '@/lib/prelaunch/zoneRepresentative';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { useOnline } from '@/lib/tv/useTvEnv';
 import { useTvPrefs } from '@/stores/tv';
@@ -138,7 +139,9 @@ function TvParty() {
   }, [full, leaveFull]);
   useRemoteKeys({ rootRef, onExit: exit, onBack: back, ready: true });
 
-  const data = useLiveData();
+  const live = useLiveData();
+  // Росія й Білорусь не представляють пояс (правило власника): програма таймлайну — без них, де є інші країни.
+  const data = useMemo(() => withoutRuByRepresentatives(live), [live]);
   const minute = Math.floor(now / 60_000) * 60_000;
   const items = useMemo<TvTimelineItem[]>(
     () =>

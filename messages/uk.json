@@ -3087,7 +3087,8 @@
         "midnightAt": "північ о {time} за твоїм часом",
         "midnightAtDate": "північ {date} о {time} за твоїм часом",
         "country": {
-          "yourCountry": "твоя країна"
+          "yourCountry": "твоя країна",
+          "scheduleOn": "У графіку · нагадаємо за 15 хв"
         },
         "panel": {
           "yourZone": "твій пояс",
@@ -3135,6 +3136,12 @@
           "midnightAt": "Північ о <time>{value}</time> за твоїм часом",
           "caption": "Сцена відліку Time2Fest · трансляції — з 31 грудня",
           "noStreamNote": "сцена відліку · трансляції — з 31 грудня"
+        },
+        "lineBefore": "{country} · північ о {time} за твоїм часом",
+        "scheduleNow": "За твоїм графіком зараз — {place} · перемкнути?",
+        "scheduleHint": "За твоїм графіком зараз — {place}",
+        "more": {
+          "detailsLabel": "Напиши про свою проблему"
         }
       },
       "liveCards": {
@@ -3150,6 +3157,9 @@
         },
         "page": {
           "priceNote": "разово, на Новий рік {season} · без підписки"
+        },
+        "scheduleGate": {
+          "remindText": "За 15 хвилин — сповіщення з посиланням на трансляцію."
         }
       },
       "notif": {
@@ -3169,6 +3179,14 @@
         "subtitle": "Штампи — за присутність опівночі · час — за твоїм часом ({zone})",
         "seasonLine": "{country} · Сезон {season} · свято попереду",
         "seasonLineNoFlag": "Сезон {season} · свято попереду"
+      },
+      "tv": {
+        "clock": "{time} · твій час",
+        "cardSchedule": "У твоєму графіку",
+        "sceneWhen": "до півночі · <b>{time}</b> за твоїм часом",
+        "sceneYearWhen": "північ настала · <b>{time}</b> за твоїм часом",
+        "timelineList": "Таймлайн свята, гортай вбік: минулі події ліворуч",
+        "welcomeTitle": "Екран працює сам — просто святкуй"
       }
     },
     "legal": {

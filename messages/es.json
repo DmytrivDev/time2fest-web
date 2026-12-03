@@ -174,6 +174,9 @@
       "liveMap": {
         "list": {
           "now": "Primero"
+        },
+        "country": {
+          "scheduleOn": "En tu programa · te avisaremos 15 min antes"
         }
       },
       "pass": {
@@ -184,6 +187,9 @@
         },
         "page": {
           "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción"
+        },
+        "scheduleGate": {
+          "remindText": "15 minutos antes, un aviso con el enlace a la transmisión."
         }
       },
       "notif": {

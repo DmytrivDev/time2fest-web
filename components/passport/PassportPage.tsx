@@ -60,9 +60,11 @@ export interface PassportPageProps {
    * «Пояс UTC+14»). Без неї чи без назви — як було.
    */
   nextPlaceName?: (zoneId: string) => string | undefined;
+  /** Місто поясу відвідувача в підзаголовку «час — за твоїм часом (…)» (передстарт: мовою сторінки). Без неї — як було. */
+  zoneLabel?: () => string;
 }
 
-export function PassportPage({ nextPlaceName }: PassportPageProps = {}) {
+export function PassportPage({ nextPlaceName, zoneLabel }: PassportPageProps = {}) {
   const t = useTranslations('passport');
   const tMap = useTranslations('passport.map');
   const tStamp = useTranslations('windows.achievement');
@@ -268,7 +270,7 @@ export function PassportPage({ nextPlaceName }: PassportPageProps = {}) {
     <div id="content" tabIndex={-1} className={cn(s.pageWrap, 'focus:outline-none')} data-page="S-PROFILE">
       <header className={s.head}>
         <h1 className={s.h1}>{t('title')}</h1>
-        <p className={s.sub}>{t('subtitle', { zone: timeReady ? viewerZoneLabel() : '' })}</p>
+        <p className={s.sub}>{t('subtitle', { zone: timeReady ? (zoneLabel?.() ?? viewerZoneLabel()) : '' })}</p>
         {unconfirmed.length ? (
           // Штамп, якого сервер ще не підтвердив довше хвилини (стан №14): тихо, без кнопок — повтор іде сам.
           <p className={cn(s.sub, 'flex items-center gap-1.5')} data-row="stamp-unconfirmed" role="status">
