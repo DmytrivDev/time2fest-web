@@ -6834,5 +6834,61 @@
       "description": "An effigy packed with firecrackers burns in every barrio of Honduras at midnight (06:00 UTC): torrejas, a thank-you dinner, rockets over Tegucigalpa."
     },
     "kit": "hn"
+  },
+  "NI": {
+    "text": "«El Viejo», the Old Man — that is what Nicaraguans call the effigy that sees the year out. It is sewn from old clothes and shoes, stuffed with sawdust or newspaper and loaded with gunpowder before it is lit. At the stroke of midnight the Old Man burns in the middle of the street, and with him, people believe, go the year’s sorrows and troubles. Then come hugs, glasses of champagne and a family dinner. Twelve grapes are eaten to the chimes, one wish for each, and yellow underwear is said to attract money.\n\nManagua starts getting ready in the morning: on 31 December 2025 the city’s nine licensed fireworks stalls, mostly around Tiscapa, were packed with people buying effigies and firecrackers. In the evening families spill into the streets of their barrios, and in San José Oriental one street is even nicknamed «the block of the old men», where neighbours burn a whole row of effigies together.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "The Old Man burns at midnight",
+        "text": "Families sew an effigy from old clothes, stuff it with paper and gunpowder and burn it in the middle of the street at exactly twelve — together with everything bad the year brought."
+      },
+      {
+        "id": "t2",
+        "iconId": "door",
+        "title": "Sweeping towards the door",
+        "text": "In the last days of December homes are cleaned top to bottom and swept towards the front door to drive out bad luck. On 1 January people put on something new for a fresh start."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Nacatamal and sopa borracha",
+        "text": "The festive table on 24 and 31 December looks much the same: nacatamal, hen or stuffed loin, and for dessert sopa borracha, pío quinto or tres leches."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Nicaragua: Managua | Time2Fest",
+      "description": "At midnight (06:00 UTC) Nicaragua burns «El Viejo», an effigy of old clothes and gunpowder, eats twelve grapes and greets 2027 around the family table."
+    },
+    "kit": "ni"
+  },
+  "SV": {
+    "text": "Preparations for the New Year’s Eve dinner in El Salvador start early in the day; families sit down at around five and keep celebrating until one or even three in the morning. Turkey is the traditional dish, but hen, tamales or «panes con pollo» — rolls filled with stewed chicken — are more common. Many dress in «estreno», brand-new clothes, and some fly in from abroad to spend the night with family. The biggest «cohetes» are saved for midnight itself. To the song «Faltan cinco pa’ las doce», twelve grapes are eaten for twelve wishes.\n\nAt midnight the sky over San Salvador flares with fireworks from the yards and streets of every neighbourhood. And on the afternoon of 1 January, Banda El Salvador — more than a thousand children and young musicians — marches in a New Year parade from Plaza Salvador del Mundo to the historic centre.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Cohetes until midnight",
+        "text": "All evening firecrackers crackle in yards and streets, and the biggest are kept for twelve o’clock, when fireworks rise all over the country."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Twelve grapes, twelve wishes",
+        "text": "While «Faltan cinco pa’ las doce» plays, get twelve grapes ready and eat them at midnight — one for each wish."
+      },
+      {
+        "id": "t3",
+        "iconId": "suitcase",
+        "title": "A suitcase for luck",
+        "text": "Those dreaming of travel step outside with a suitcase at midnight, and the house is scrubbed clean beforehand to leave the old year behind."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in El Salvador: San Salvador | Time2Fest",
+      "description": "At local midnight (06:00 UTC) El Salvador greets 2027: cohetes over San Salvador, twelve grapes for twelve wishes, tamales and panes con pollo at the table."
+    },
+    "kit": "sv"
   }
 }

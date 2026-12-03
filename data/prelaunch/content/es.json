@@ -6834,5 +6834,61 @@
       "description": "Un muñeco relleno de cohetes arde en cada barrio de Honduras a medianoche (06:00 UTC): torrejas, cena de acción de gracias y cohetes sobre Tegucigalpa."
     },
     "kit": "hn"
+  },
+  "NI": {
+    "text": "«El Viejo»: así llaman en Nicaragua al muñeco con el que se despide el año. Se hace con ropa y zapatos viejos, se rellena de aserrín o papel periódico y, antes de la quema, se le añade pólvora. A las doce en punto el Viejo arde en medio de la calle y, según la creencia, se lleva consigo las penas y los problemas del año. Después llegan los abrazos, el brindis con champaña y la cena en familia. Con las campanadas se comen doce uvas, un deseo por cada una, y dicen que la ropa interior amarilla atrae el dinero.\n\nManagua se prepara desde temprano: el 31 de diciembre de 2025 los nueve puestos de pólvora autorizados, sobre todo en el sector de Tiscapa, estaban abarrotados de compradores de muñecos y petardos. Por la noche las familias salen a las calles de sus barrios, y en el San José Oriental una calle es conocida como «la cuadra de los viejos»: allí los vecinos queman juntos toda una fila de muñecos.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "El Viejo arde a medianoche",
+        "text": "Las familias arman un muñeco con ropa vieja, lo rellenan de papel y pólvora y a las doce en punto lo queman en media calle, junto con todo lo malo que dejó el año."
+      },
+      {
+        "id": "t2",
+        "iconId": "door",
+        "title": "Barrer hacia la puerta",
+        "text": "En los últimos días de diciembre la casa se limpia a fondo y se barre hacia la puerta principal para sacar lo negativo. El 1 de enero se estrena ropa: un comienzo fresco."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Nacatamal y sopa borracha",
+        "text": "La mesa del 24 y del 31 de diciembre se parece: nacatamal, gallina o lomo relleno, y de postre sopa borracha, pío quinto o tres leches."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Nicaragua: Managua | Time2Fest",
+      "description": "A medianoche (06:00 UTC) Nicaragua quema al Viejo, un muñeco de ropa vieja y pólvora, come las doce uvas y recibe el 2027 en familia, con nacatamal."
+    },
+    "kit": "ni"
+  },
+  "SV": {
+    "text": "La cena de Nochevieja en El Salvador se empieza a preparar desde temprano; las familias se sientan a la mesa hacia las cinco y celebran hasta la una o incluso las tres de la madrugada. Lo tradicional es el pavo, aunque es más común la gallina, los tamales o los panes con pollo. Muchos visten de «estreno», ropa nueva, y algunos llegan del extranjero para pasar la noche en familia. Los cohetes más grandes se guardan para la medianoche en punto. Al son de «Faltan cinco pa’ las doce» se comen doce uvas por doce deseos.\n\nA medianoche, el cielo de San Salvador se enciende con la pólvora que sale de patios y calles de cada barrio. Y la tarde del 1 de enero, la Banda El Salvador —más de mil niños, niñas y jóvenes músicos— recorre en desfile de Año Nuevo el camino desde la plaza Salvador del Mundo hasta el Centro Histórico.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Cohetes hasta la medianoche",
+        "text": "Toda la noche truenan cohetes en patios y calles, y los más grandes se guardan para las doce, cuando la pólvora estalla en todo el país."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Doce uvas, doce deseos",
+        "text": "Mientras suena «Faltan cinco pa’ las doce», prepara doce uvas y cómetelas a medianoche, una por cada deseo."
+      },
+      {
+        "id": "t3",
+        "iconId": "suitcase",
+        "title": "La maleta de la suerte",
+        "text": "Quien sueña con viajar sale a medianoche con una maleta, y la casa se limpia a fondo antes para dejar atrás el año viejo."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en El Salvador: San Salvador | Time2Fest",
+      "description": "A medianoche local (06:00 UTC) El Salvador recibe 2027: cohetes sobre San Salvador, doce uvas por doce deseos, tamales y panes con pollo en la mesa familiar."
+    },
+    "kit": "sv"
   }
 }

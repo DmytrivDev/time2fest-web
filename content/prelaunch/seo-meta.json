@@ -4140,6 +4140,42 @@
         "title": "Nouvel An au Honduras : Tegucigalpa | Time2Fest",
         "description": "Un pantin bourré de pétards brûle dans chaque quartier du Honduras à minuit, heure locale (06:00 UTC) : torrejas, dîner de remerciement, fusées sur Tegucigalpa."
       }
+    },
+    "NI": {
+      "uk": {
+        "title": "Нікарагуа: Новий рік 2027 у Манагуа | Time2Fest",
+        "description": "Опівночі (06:00 UTC) Нікарагуа спалює «Старого» — опудало зі старого одягу й пороху, їсть дванадцять виноградин і зустрічає 2027 рік за родинним столом."
+      },
+      "en": {
+        "title": "New Year in Nicaragua: Managua | Time2Fest",
+        "description": "At midnight (06:00 UTC) Nicaragua burns «El Viejo», an effigy of old clothes and gunpowder, eats twelve grapes and greets 2027 around the family table."
+      },
+      "es": {
+        "title": "Año Nuevo en Nicaragua: Managua | Time2Fest",
+        "description": "A medianoche (06:00 UTC) Nicaragua quema al Viejo, un muñeco de ropa vieja y pólvora, come las doce uvas y recibe el 2027 en familia, con nacatamal."
+      },
+      "fr": {
+        "title": "Nouvel An au Nicaragua : Managua | Time2Fest",
+        "description": "À minuit (06:00 UTC), le Nicaragua brûle « El Viejo », mannequin de vieux habits et de poudre, croque douze raisins et accueille 2027 autour d’un dîner."
+      }
+    },
+    "SV": {
+      "uk": {
+        "title": "Сальвадор: Новий рік 2027 у Сан-Сальвадорі | Time2Fest",
+        "description": "Опівночі за місцевим часом (06:00 UTC) Сальвадор вітає 2027 рік: кохетес над Сан-Сальвадором, дванадцять виноградин, тамалес і булки з куркою на столі."
+      },
+      "en": {
+        "title": "New Year in El Salvador: San Salvador | Time2Fest",
+        "description": "At local midnight (06:00 UTC) El Salvador greets 2027: cohetes over San Salvador, twelve grapes for twelve wishes, tamales and panes con pollo at the table."
+      },
+      "es": {
+        "title": "Año Nuevo en El Salvador: San Salvador | Time2Fest",
+        "description": "A medianoche local (06:00 UTC) El Salvador recibe 2027: cohetes sobre San Salvador, doce uvas por doce deseos, tamales y panes con pollo en la mesa familiar."
+      },
+      "fr": {
+        "title": "Nouvel An au Salvador : San Salvador | Time2Fest",
+        "description": "À minuit heure locale (06:00 UTC), le Salvador accueille 2027 : cohetes au-dessus de San Salvador, douze raisins pour douze vœux, tamales et panes con pollo."
+      }
     }
   }
 }

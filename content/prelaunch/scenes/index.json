@@ -1488,6 +1488,18 @@
       "wide": true,
       "sky": "#142b3a",
       "water": "#304d48"
+    },
+    "NI": {
+      "src": "/scenes/NI-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#3e3442"
+    },
+    "SV": {
+      "src": "/scenes/SV-wide.svg",
+      "wide": true,
+      "sky": "#151a36",
+      "water": "#4c445f"
     }
   }
 }

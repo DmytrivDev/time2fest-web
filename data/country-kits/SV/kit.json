@@ -1,0 +1,103 @@
+{
+  "code": "SV",
+  "zone": "UTC-6",
+  "zoneId": "utc-0600",
+  "cityId": "san-salvador",
+  "names": {
+    "uk": {
+      "name": "Сальвадор",
+      "city": "Сан-Сальвадор",
+      "cityIn": "у Сан-Сальвадорі",
+      "countryIn": "у Сальвадорі",
+      "caps": "САЛЬВАДОР"
+    },
+    "en": {
+      "name": "El Salvador",
+      "city": "San Salvador",
+      "cityIn": "in San Salvador",
+      "countryIn": "in El Salvador",
+      "caps": "EL SALVADOR"
+    },
+    "es": {
+      "name": "El Salvador",
+      "city": "San Salvador",
+      "cityIn": "en San Salvador",
+      "countryIn": "en El Salvador",
+      "caps": "EL SALVADOR"
+    },
+    "fr": {
+      "name": "Salvador",
+      "city": "San Salvador",
+      "cityIn": "à San Salvador",
+      "countryIn": "au Salvador",
+      "caps": "SALVADOR"
+    }
+  },
+  "picto": "M5 38.6 H35 M8 38.6 V35.8 H32 V38.6 M13 35.8 V33.4 H27 V35.8 M14.6 33.4 Q17.4 31 17.6 26 L18 20 M25.4 33.4 Q22.6 31 22.4 26 L22 20 M20 22 V31 M18 24.6 H22 M17 20 H23 M17.6 20 V18.2 H22.4 V20 M16.6 14.8 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0 M18.6 5.8 H21.4 L22.3 11.4 H17.7 Z M18.8 2.6 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 M20 3.8 V5.8 M18.6 5.8 L16.6 1.6 M21.4 5.8 L23.2 8.8",
+  "flagColors": [
+    "#0F47AF",
+    "#FFFFFF",
+    "#0F47AF"
+  ],
+  "palette": 2,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Сальвадорі"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in El Salvador"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en El Salvador"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "au Salvador"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

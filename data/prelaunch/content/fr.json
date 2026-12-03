@@ -6834,5 +6834,61 @@
       "description": "Un pantin bourré de pétards brûle dans chaque quartier du Honduras à minuit, heure locale (06:00 UTC) : torrejas, dîner de remerciement, fusées sur Tegucigalpa."
     },
     "kit": "hn"
+  },
+  "NI": {
+    "text": "« El Viejo », le Vieux : c’est ainsi qu’on appelle au Nicaragua le mannequin qui accompagne l’année vers la sortie. On le coud avec de vieux vêtements et de vieilles chaussures, on le bourre de sciure ou de papier journal, puis on y glisse de la poudre avant de l’allumer. À minuit pile, le Vieux brûle au milieu de la rue et emporte, dit-on, les chagrins et les soucis de l’année. Viennent ensuite les embrassades, le champagne et le dîner en famille. On mange douze raisins aux coups de minuit, un vœu par grain, et les sous-vêtements jaunes passent pour attirer l’argent.\n\nManagua s’y prépare dès le matin : le 31 décembre 2025, les neuf stands de feux d’artifice autorisés, surtout dans le secteur de Tiscapa, étaient pris d’assaut par les acheteurs de mannequins et de pétards. Le soir, les familles sortent dans les rues de leur quartier ; à San José Oriental, une rue est même surnommée « le pâté des vieux » : les voisins y brûlent ensemble toute une rangée de mannequins.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Le Vieux brûle à minuit",
+        "text": "Les familles cousent un mannequin avec de vieux habits, le bourrent de papier et de poudre et le brûlent au milieu de la rue à minuit pile, avec tout ce que l’année a apporté de mauvais."
+      },
+      {
+        "id": "t2",
+        "iconId": "door",
+        "title": "Balayer vers la porte",
+        "text": "Dans les derniers jours de décembre, on nettoie la maison à fond et on balaie vers la porte d’entrée pour chasser la malchance. Le 1er janvier, on étrenne un vêtement neuf pour bien commencer."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Nacatamal et sopa borracha",
+        "text": "La table de fête du 24 et du 31 décembre se ressemble : nacatamal, poule ou longe farcie, et en dessert sopa borracha, pío quinto ou tres leches."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Nicaragua : Managua | Time2Fest",
+      "description": "À minuit (06:00 UTC), le Nicaragua brûle « El Viejo », mannequin de vieux habits et de poudre, croque douze raisins et accueille 2027 autour d’un dîner."
+    },
+    "kit": "ni"
+  },
+  "SV": {
+    "text": "Le dîner du réveillon salvadorien se prépare dès le début de la journée ; les familles passent à table vers dix-sept heures et font la fête jusqu’à une heure, voire trois heures du matin. La dinde est le plat traditionnel, mais on sert plus souvent de la poule, des tamales ou des « panes con pollo », petits pains garnis de poulet mijoté. Beaucoup s’habillent en « estreno », des vêtements neufs, et certains arrivent de l’étranger pour passer la nuit en famille. Les plus gros « cohetes » sont gardés pour minuit pile. Sur l’air de « Faltan cinco pa’ las doce », on mange douze raisins pour douze vœux.\n\nÀ minuit, le ciel de San Salvador s’embrase des feux tirés depuis les cours et les rues de chaque quartier. Et l’après-midi du 1er janvier, la Banda El Salvador — plus d’un millier d’enfants et de jeunes musiciens — défile pour le Nouvel An de la place Salvador del Mundo jusqu’au centre historique.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Des cohetes jusqu’à minuit",
+        "text": "Toute la soirée, les pétards claquent dans les cours et les rues, et les plus gros sont gardés pour minuit, quand les feux jaillissent dans tout le pays."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Douze raisins, douze vœux",
+        "text": "Pendant que passe « Faltan cinco pa’ las doce », prépare douze raisins et mange-les à minuit, un pour chaque vœu."
+      },
+      {
+        "id": "t3",
+        "iconId": "suitcase",
+        "title": "La valise porte-bonheur",
+        "text": "Ceux qui rêvent de voyages sortent avec une valise à minuit, et la maison est nettoyée de fond en comble avant, pour laisser la vieille année derrière soi."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Salvador : San Salvador | Time2Fest",
+      "description": "À minuit heure locale (06:00 UTC), le Salvador accueille 2027 : cohetes au-dessus de San Salvador, douze raisins pour douze vœux, tamales et panes con pollo."
+    },
+    "kit": "sv"
   }
 }
