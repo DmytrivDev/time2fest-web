@@ -26,8 +26,11 @@ export function useChatLogScroll(o: {
   menu: ChatMenuState | null;
   menuMessage: ChatMessage | null;
   inlineMenu: boolean;
+  /** Статична стрічка (макет): без автопрокрутки вниз і «приклеювання» до низу — стрічка лишається з першого повідомлення. */
+  staticFeed?: boolean;
 }) {
   const { logRef, state, visible, roomId, defaultPaused, announceNew, menu, menuMessage, inlineMenu } = o;
+  const staticFeed = o.staticFeed ?? false;
   const t = useTranslations('chat');
   const announce = useAnnounce();
   const [manualPause, setManualPause] = useState(defaultPaused);
@@ -38,11 +41,11 @@ export function useChatLogScroll(o: {
   const lastId = visible[visible.length - 1]?.id;
   // Автопрокрутка вниз, поки стрічка не зупинена.
   useEffect(() => {
-    if (paused) return;
+    if (paused || staticFeed) return;
     const el = logRef.current;
     if (el) el.scrollTop = el.scrollHeight;
     // Останнє повідомлення, а не довжина: коли стрічка досягла ліміту, довжина лишається сталою.
-  }, [logRef, lastId, paused, state]);
+  }, [logRef, lastId, paused, state, staticFeed]);
 
   // Скільки повідомлень прийшло відтоді, як стрічку зупинено (поки не на паузі — відлік іде за кінцем списку).
   // Побачене (верх повідомлення у вікні стрічки) стає прочитаним: лічильник зменшується, а коли непрочитаних нижче
@@ -97,7 +100,7 @@ export function useChatLogScroll(o: {
   const lastClientHeight = useRef(0);
   useEffect(() => {
     const el = logRef.current;
-    if (!el || typeof ResizeObserver !== 'function') return;
+    if (staticFeed || !el || typeof ResizeObserver !== 'function') return;
     let frame = 0;
     const pin = () => {
       if (pinned.current && !pausedRef.current) {
@@ -116,7 +119,7 @@ export function useChatLogScroll(o: {
       cancelAnimationFrame(frame);
       ro.disconnect();
     };
-  }, [logRef, state, noMessages]);
+  }, [logRef, state, noMessages, staticFeed]);
 
   const onScroll = useCallback(() => {
     const el = logRef.current;

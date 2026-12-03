@@ -70,8 +70,13 @@ describe('«Як працює кімната» (передстарт 2.6)', () =
     expect(mock.querySelector('[data-room-grid]')?.hasAttribute('inert')).toBe(true);
     // Чат: прапор і ім’я кожного.
     expect(mock.querySelector('[data-chat]')).not.toBeNull();
-    expect(within(mock).getByText('Amélie')).toBeInTheDocument();
-    expect(within(mock).getByText('Ola')).toBeInTheDocument();
+    expect(within(mock).getByText('Kenji')).toBeInTheDocument();
+    // Стрічка статична: з першого повідомлення, без смуги «Стрічку зупинено» і без прокрутки.
+    expect(within(mock).getByText('Liam')).toBeInTheDocument();
+    expect(within(mock).getByText(/Greetings from Sydney/)).toBeInTheDocument();
+    expect(mock.querySelector('[data-row="paused"]')).toBeNull();
+    expect(within(mock).queryByText('Стрічку зупинено — читай у своєму темпі')).toBeNull();
+    expect(mock.querySelector('[role="log"]')?.className).toContain('overflow-y-hidden');
 
     expect(mock.querySelector('[data-action="room-share"]')).not.toBeNull();
     expect(mock.querySelector('[data-action="room-add"]')).toBeNull();

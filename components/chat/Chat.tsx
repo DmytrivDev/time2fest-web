@@ -70,6 +70,11 @@ export interface ChatProps {
   messageActions?: MessageActionHandlers & { menuAlways?: boolean };
   /** Нове повідомлення «ввічливо» оголошується не частіше ніж раз на 30 с. */
   announceNew?: boolean;
+  /**
+   * Статична стрічка (макет кімнати на передстарті): без прокрутки й автопрокрутки вниз, з першого повідомлення,
+   * без смуги «Стрічку зупинено». Повна кімната цього не використовує.
+   */
+  staticFeed?: boolean;
   className?: string;
 }
 
@@ -92,6 +97,7 @@ export function Chat({
   settings,
   messageActions,
   announceNew = false,
+  staticFeed = false,
   className,
 }: ChatProps) {
   const t = useTranslations('chat');
@@ -132,6 +138,7 @@ export function Chat({
       menu,
       menuMessage,
       inlineMenu,
+      staticFeed,
     });
 
   const { authoredCount, stopId, setActiveId, onAuthorKeyDown } = useChatAuthorStop(visible, logRef);
@@ -163,7 +170,7 @@ export function Chat({
         onRules={onRules}
       />
       )}
-      {!down && !settingsOpen && (manualPause || (scrolledUp && !(inlineMenu && menuMessage))) ? (
+      {!down && !staticFeed && !settingsOpen && (manualPause || (scrolledUp && !(inlineMenu && menuMessage))) ? (
         <p role="status" className="t2f-chat-pausednote" data-row="paused">
           <Icon name="pause" size={14} strokeWidth={2} />
           {t('pausedNote')}
@@ -197,12 +204,16 @@ export function Chat({
             aria-relevant="additions"
             aria-label={t('logLabel', { room: room.label })}
             tabIndex={authoredCount === 0 ? 0 : undefined}
-            onScroll={onScroll}
+            onScroll={staticFeed ? undefined : onScroll}
             onFocus={() => setFocusInside(true)}
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
             }}
-            className="t2f-focus t2f-chat-log min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+            className={cn(
+              't2f-focus t2f-chat-log min-h-0 flex-1 overflow-x-hidden',
+              // Статична стрічка — від верху (жива притиснута до низу: `justify-end` у `ChatFeed`).
+              staticFeed ? 'overflow-y-hidden [&>ol]:justify-start' : 'overflow-y-auto',
+            )}
           >
             {visible.length === 0 || state === 'empty' ? (
               <ChatEmpty emptyInfo={emptyInfo} />

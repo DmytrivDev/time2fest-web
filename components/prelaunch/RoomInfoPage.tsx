@@ -7,7 +7,7 @@
  *   заголовок і вступ · макет: два вікна (`RoomWindowCard`: смуга з прапором і назвою, на місці плеєра — сцена відліку
  *   `CountdownScene`, як на сторінці країни; YouTube-плеєра немає й нічого поверх нього) · рядок кімнати (`RoomInfoBar`:
  *   «Кімната перегляду · 2 з 4», відлік до найближчої півночі у вікнах, «Поділитися») · колонка чату (`Chat`: прапор і
- *   ім’я кожного) · «Що буде в кімнаті» (рамка «Коротко» «Цін») · «Як працює кімната» (`RoomHowTo`, 4 картки кімнати).
+ *   ім’я кожного; стрічка статична — з першого повідомлення, без прокрутки й смуги паузи) · «Що буде в кімнаті» (рамка «Коротко» «Цін») · «Як працює кімната» (`RoomHowTo`, 4 картки кімнати).
  * Без «Додати трансляцію», без «⋯» (рішення власника) і без «Режиму вечірки» (його сторінки на передстарті ще немає).
  * Вікна й чат — картинка (`inert`): не натискаються й не потрапляють у Tab. Діє лише «Поділитися»: те саме вікно, що
  * в кімнаті (картка кімнати `roomShareSvg`, посилання, WhatsApp, системне вікно), посилання — на цю сторінку; на десктопі
@@ -29,7 +29,7 @@ import { RoomWindowCard } from '@/components/room/parts/RoomWindowCard';
 import rs from '@/components/room/room.module.css';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { ShareContent } from '@/components/stamp/Share';
-import { usePhone } from '@/lib/hooks/useMedia';
+import { useMedia, usePhone } from '@/lib/hooks/useMedia';
 import type { Author, ChatMessage } from '@/lib/data/types';
 import { formatClock, formatCountdown } from '@/lib/i18n/time';
 import { PAGES } from '@/lib/prelaunch/href';
@@ -69,6 +69,14 @@ const LINES: readonly [keyof typeof PEOPLE, string, number, ChatMessage['reactio
   ['james', 'London in an hour — who’s staying for Big Ben?', 5],
   ['amelie', 'Bonne année à tous ! On attend la tour Eiffel ✨', 2, { sparkles: { count: 7, mine: false } }],
 ];
+/**
+ * Скільки рядків чату показує макет: стрічка статична (з першого повідомлення, без прокрутки), тож лише ті, що
+ * вміщаються цілими. Колонка поруч із вікнами (від 1200 px) вміщає 5, колонка під вікнами (360 px заввишки) — 3.
+ */
+const LINES_WIDE = 5;
+const LINES_NARROW = 3;
+/** Чат поруч із вікнами — межа сітки макета в `roomInfo.module.css`. */
+const WIDE_QUERY = '(min-width: 1200px)';
 
 function Body() {
   const t = useTranslations('prelaunch.roomInfo');
@@ -77,6 +85,7 @@ function Body() {
   const overlay = useOverlay();
   const phone = usePhone();
   const now = useNow();
+  const wideChat = useMedia(WIDE_QUERY);
 
   // Вікна: країна, головний пояс, місто, північ і сцена набору (як на сторінці країни).
   const windows = useMemo(
@@ -102,7 +111,7 @@ function Body() {
 
   const messages = useMemo<ChatMessage[]>(() => {
     const at = windows[0]?.zone.midnightMs ?? 0;
-    return LINES.map(([who, text, minutesBefore, reactions], i) => ({
+    return LINES.slice(0, wideChat ? LINES_WIDE : LINES_NARROW).map(([who, text, minutesBefore, reactions], i) => ({
       id: `demo-${i}`,
       room: 'world',
       kind: 'regular',
@@ -112,7 +121,7 @@ function Body() {
       moderation: 'ok',
       ...(reactions ? { reactions } : {}),
     }));
-  }, [windows]);
+  }, [windows, wideChat]);
   const lookup = useMemo(
     () => ({
       countryName: (flag: string) => data.countriesByIso.get(flag.toUpperCase())?.name.uk,
@@ -230,6 +239,7 @@ function Body() {
                 room={{ id: 'world', label: tChat('roomWorld') }}
                 messages={messages}
                 lookup={lookup}
+                staticFeed
                 className="flex-1"
               />
             </div>
