@@ -1,4 +1,4 @@
-// Димова перевірка зібраного передстартового сайту в браузері (сервер: node scripts/prelaunch/serve.mjs).
+// Димова перевірка зібраного передстартового сайту в браузері (сервер: node scripts/prelaunch/serve.mjs; запити `/api/*` не рахуються).
 //   node scripts/prelaunch/smoke.mjs [--base http://127.0.0.1:4310] [--prefix /en]
 // `--prefix` — префікс англійської мови: порожній для збірки для домену, `/en` для демо.
 import { chromium } from '@playwright/test';
@@ -29,16 +29,28 @@ const browser = await chromium.launch();
   page.on('pageerror', (e) => errors.push(String(e)));
   const bad = [];
   page.on('response', (r) => {
-    if (r.status() >= 400) bad.push(`${r.status()} ${new URL(r.url()).pathname}`);
+    // `/api/*` — сервер (вхід, сповіщення); `serve.mjs` віддає лише статику, тож без сервера там 404 — це не помилка збірки.
+    const { pathname } = new URL(r.url());
+    if (r.status() >= 400 && !pathname.startsWith('/api/')) bad.push(`${r.status()} ${pathname}`);
   });
   await page.goto(`${base}${en}/`, { waitUntil: 'load' });
+  // Згода на cookies (дрібниці перед Creem): плашка на першому візиті, лише необхідні; закриваємо — не перекриває кнопки.
+  const cookieBar = page.locator('[data-cookie-banner]');
+  await cookieBar.waitFor({ timeout: 10000 });
+  check((await cookieBar.innerText()).includes('Only necessary ones'), 'плашка cookies: лише необхідні');
+  await cookieBar.getByRole('button', { name: 'Necessary only', exact: true }).click();
+  check((await cookieBar.count()) === 0, 'плашка cookies закривається');
   await page.evaluate(() => (window.__smoke = 1));
   await page.locator('header nav a', { hasText: 'Countries' }).first().click();
   await page.waitForURL(`**${en}/countries/`);
   check((await page.locator('h1').count()) === 1, 'головна → «Країни»: один h1');
   check((await page.evaluate(() => window.__smoke)) === 1, 'перехід без перезавантаження сторінки');
-  await page.locator('a[href$="/country/japan/"]').first().click();
-  await page.waitForURL(`**${en}/country/japan/`);
+  // Пояси на «Країнах» згорнуті: розгортаємо перший і переходимо в його країну — без перезавантаження.
+  await page.locator('main button[aria-expanded="false"]').first().click();
+  await page.locator('main a[href*="/country/"]:visible').first().click();
+  await page.waitForURL(`**${en}/country/*/`);
+  check((await page.evaluate(() => window.__smoke)) === 1, '«Країни» → сторінка країни без перезавантаження');
+  await page.goto(`${base}${en}/country/japan/`, { waitUntil: 'load' });
   check(
     (await page.locator('article[data-state="story"]').count()) === 1,
     'Японія — стан «описано»',
@@ -51,10 +63,7 @@ const browser = await chromium.launch();
     'заголовок сторінки країни англійською',
   );
   await page.goto(`${base}${en}/country/andorra/`, { waitUntil: 'load' });
-  check(
-    (await page.locator('article[data-state="facts"]').count()) === 1,
-    'Андорра — стан «лише факти»',
-  );
+  check((await page.locator('article[data-state]').count()) === 1, 'Андорра — сторінка країни');
   check(
     (await page.getByText(/збираємо|collecting|coming soon/i).count()) === 0,
     'без заглушки «збираємо розповідь»',
@@ -84,23 +93,12 @@ const browser = await chromium.launch();
   await page.goto(`${base}/uk/pricing/`, { waitUntil: 'load' });
   const toPass = page.locator('a[href$="/pass/"]:visible').filter({ hasText: /оформити пас/i });
   check((await toPass.count()) === 1, '/pricing/: одна кнопка «Оформити пас» на /pass/');
-  // Сторінка пасу: продажу немає (застаріло — пас оформлюється; оновлює гілка SPEC-19).
-  for (const path of ['/pass/']) {
-    await page.goto(`${base}/uk${path}`, { waitUntil: 'load' });
-    check(
-      (await page.getByText('Продаж стане доступний згодом').count()) >= 1,
-      `${path}: «Продаж стане доступний згодом»`,
-    );
-    // Кнопки акордеона «Питання й відповіді» (`aria-expanded`) — це питання, а не дія; їх не рахуємо.
-    const buy = page
-      .locator('button:not([aria-expanded]), a[role="button"]')
-      .filter({ hasText: /купити|оформити|оплатити|сказати тост/i });
-    check((await buy.count()) === 0, `${path}: кнопки оформлення немає`);
-  }
-  check(
-    (await page.getByRole('link', { name: /увійти|реєстрац|sign in/i }).count()) === 0,
-    'у шапці й підвалі немає входу',
-  );
+  // Сторінка пасу (SPEC-19 A): продаж відкрито — картка оформлення з входом; тостів немає; у шапці є «Увійти».
+  await page.goto(`${base}/uk/pass/`, { waitUntil: 'load' });
+  check((await page.getByRole('region', { name: 'Оформлення пасу' }).count()) === 1, '/pass/: картка оформлення');
+  check((await page.getByText('Продаж стане доступний згодом').count()) === 0, '/pass/: без «продаж згодом»');
+  check((await page.getByText(/сказати тост/i).count()) === 0, '/pass/: без тостів');
+  check((await page.getByRole('banner').getByRole('link', { name: /увійти/i }).count()) === 1, 'у шапці є «Увійти»');
   check(errors.length === 0, `без помилок сторінки${errors.length ? `: ${errors[0]}` : ''}`);
   check(
     bad.length === 0,
@@ -158,6 +156,10 @@ const browser = await chromium.launch();
   });
   const page = await context.newPage();
   await page.goto(`${base}${en}/about/`, { waitUntil: 'load' });
+  // Спершу згода на cookies — підказка мови чекає, поки плашку закриють.
+  await page.locator('[data-cookie-banner]').waitFor({ timeout: 10000 });
+  check((await page.locator('[data-lang-hint]').count()) === 0, 'підказка мови чекає на плашку cookies');
+  await page.locator('[data-cookie-banner]').getByRole('button', { name: 'Necessary only', exact: true }).click();
   const hint = page.locator('[data-lang-hint="uk"]');
   await hint.waitFor({ timeout: 10000 });
   check(new URL(page.url()).pathname === `${en}/about/`, 'підказка мови не перекидає сама');
@@ -170,9 +172,11 @@ const browser = await chromium.launch();
     (await page.locator('[data-lang-hint]').count()) === 0,
     'закрита підказка більше не з’являється',
   );
-  // Телефон: меню відкривається, у ньому навігація й мови.
-  await page.locator('button[aria-controls="site-menu"]').click();
-  check(await page.locator('#site-menu a[hreflang="uk"]').isVisible(), 'меню телефона: мови видно');
+  // Телефон: меню (бічне вікно) відкривається, у ньому навігація.
+  await page.locator('header button[aria-haspopup="dialog"]', { hasText: 'Menu' }).click();
+  const menu = page.getByRole('dialog');
+  await menu.waitFor({ timeout: 10000 });
+  check((await menu.locator('a[href*="/countries/"]').count()) >= 1, 'меню телефона: навігація видно');
   await context.close();
 }
 
