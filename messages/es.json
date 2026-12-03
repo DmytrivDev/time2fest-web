@@ -204,8 +204,8 @@
         "seasonLineNoFlag": "Temporada {season} · la fiesta está por llegar"
       },
       "cookies": {
-        "text": "Solo las necesarias: inicio de sesión, tu dispositivo y tus ajustes. Sin analítica ni publicidad.",
-        "textShort": "Solo cookies necesarias, sin analítica ni publicidad."
+        "text": "Solo las necesarias: inicio de sesión (también con Google), tu dispositivo, tu idioma y tus ajustes. Sin cookies de publicidad ni de seguimiento.",
+        "textShort": "Solo cookies necesarias, sin publicidad ni seguimiento."
       }
     },
     "country": {

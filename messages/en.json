@@ -1004,8 +1004,8 @@
         "seasonLineNoFlag": "Season {season} · the celebration is ahead"
       },
       "cookies": {
-        "text": "Only necessary ones: sign-in, your device and your settings. No analytics or ads.",
-        "textShort": "Only necessary cookies — no analytics or ads."
+        "text": "Only necessary ones: sign-in (including with Google), your device, language and settings. No advertising or tracking cookies.",
+        "textShort": "Only necessary cookies — no advertising or tracking."
       }
     },
     "legal": {

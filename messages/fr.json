@@ -204,8 +204,8 @@
         "seasonLineNoFlag": "Saison {season} · la fête approche"
       },
       "cookies": {
-        "text": "Uniquement les nécessaires : connexion, ton appareil et tes réglages. Ni mesure d’audience ni publicité.",
-        "textShort": "Uniquement des cookies nécessaires, sans mesure d’audience ni publicité."
+        "text": "Uniquement les nécessaires : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. Aucun cookie publicitaire ni de suivi.",
+        "textShort": "Uniquement des cookies nécessaires, sans publicité ni suivi."
       }
     },
     "country": {

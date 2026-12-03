@@ -19,7 +19,7 @@ const stored = (page: import('@playwright/test').Page) =>
 test('cookies: плашка, «Налаштувати» лише з необхідними, вибір пам’ятається, «Налаштування cookies» у підвалі', async ({ page }) => {
   await page.goto('/uk/');
   await expect(banner(page)).toBeVisible();
-  await expect(banner(page)).toContainText('Лише необхідні: вхід, пристрій і твої налаштування. Аналітики й реклами немає.');
+  await expect(banner(page)).toContainText('Лише необхідні: вхід (зокрема через Google), пристрій, мова й налаштування. Рекламних і стежильних cookies немає.');
   await expect(page.locator('[data-lang-hint]')).toHaveCount(0);
   const axe = await runAxe(page);
   expect(axe.map((x) => x.id)).toEqual([]);

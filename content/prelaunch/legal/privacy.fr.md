@@ -124,7 +124,7 @@ Les statistiques de visite ne sont conservées que sous forme agrégée ; les jo
 
 ## Cookies et stockage local {#cookies}
 
-Le site n’utilise que des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) ; il n’existe aucun cookie facultatif — ni mesure d’audience, ni marketing, ni autre —, la bannière des cookies n’active donc rien. À l’ouverture des diffusions en direct, un élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. La liste complète figure dans [Cookies](/cookies/).
+Le site n’utilise que des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) ; il n’existe aucun cookie facultatif — ni mesure d’audience, ni marketing, ni autre —, la bannière des cookies n’active donc rien. À l’ouverture des diffusions en direct, un élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Nous comptons les visites sans cookies : Cloudflare Web Analytics ne nous montre que des chiffres globaux (voir plus haut). La liste complète figure dans [Cookies](/cookies/).
 
 ## Modération et IA {#ai}
 

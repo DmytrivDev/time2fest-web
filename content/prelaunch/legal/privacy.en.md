@@ -124,7 +124,7 @@ Visit statistics are kept only in aggregated form; Cloudflare technical logs are
 
 ## Cookies and local storage {#cookies}
 
-The site uses only necessary cookies and local storage (to keep you signed in, to recognise your device and to remember your settings); there are no optional cookies — no analytics, marketing or others — so the cookie banner switches nothing on. When live streams open, one optional item will be added: video from Facebook, loaded only with your consent. The full list is in [Cookies](/cookies/).
+The site uses only necessary cookies and local storage (to keep you signed in, to recognise your device and to remember your settings); there are no optional cookies — no analytics, marketing or others — so the cookie banner switches nothing on. When live streams open, one optional item will be added: video from Facebook, loaded only with your consent. We count visits without cookies: Cloudflare Web Analytics shows us only overall numbers (see above). The full list is in [Cookies](/cookies/).
 
 ## Moderation and AI {#ai}
 
