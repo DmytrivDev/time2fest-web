@@ -251,7 +251,7 @@ const DURATION_UNITS: Record<string, readonly [string, string, string]> = {
  */
 export function formatDurationShort(ms: Ms, locale: Locale = defaultLocale): string {
   const min = Math.max(1, Math.ceil(ms / 60_000));
-  const [dd, hh, mm] = DURATION_UNITS[locale] ?? DURATION_UNITS.en;
+  const [dd, hh, mm] = DURATION_UNITS[locale] ?? (['d', 'h', 'min'] as const);
   if (min >= 24 * 60) {
     // Повні години, що лишились (вниз), — як у відліку; хвилини не показуємо.
     const h = Math.floor(min / 60);
