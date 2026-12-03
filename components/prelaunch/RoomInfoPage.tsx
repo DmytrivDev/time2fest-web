@@ -275,7 +275,7 @@ function Body() {
 
 export function RoomInfoPage({ site }: { site: SiteData }) {
   return (
-    <SiteShell site={site} current="room" page="S-PL-ROOM">
+    <SiteShell site={site} current="room" page="S-PL-ROOM" pinned>
       <Body />
     </SiteShell>
   );

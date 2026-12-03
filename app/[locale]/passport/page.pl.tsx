@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: LocaleParams }): Pr
 export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await localeOf(params);
   return (
-    <SiteShell site={siteData(locale)} current="passport" page="S-PL-PASSPORT" solo mainId={null}>
+    <SiteShell site={siteData(locale)} current="passport" page="S-PL-PASSPORT" solo pinned mainId={null}>
       <PassportPrelaunch />
     </SiteShell>
   );

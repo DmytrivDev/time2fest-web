@@ -40,6 +40,7 @@ export function SiteShell({
   ownMain = false,
   skipTo = 'content',
   solo = false,
+  pinned = false,
   children,
 }: {
   site: SiteData;
@@ -58,17 +59,23 @@ export function SiteShell({
   skipTo?: string;
   /** Вміст у контейнері сторінок сайту свята без колонки чату (як «Країни»): ширина й бокові поля як у шапки. */
   solo?: boolean;
+  /**
+   * Бічна панель прикріплена: відкрите вікно стоїть праворуч, а вміст сторінки звужується (як сторінки сайту свята з
+   * колонкою чату: «Мій графік», паспорт, рейтинг, «Про режим», кімната). Без нього — та сама панель поверх сторінки,
+   * вміст не звужується (головна, документи, пас, ціни, країни, кабінет — як на Vercel; рішення власника 2026-12-03).
+   */
+  pinned?: boolean;
 }) {
   useNotifMigration();
   const tA = useTranslations('a11y');
   return (
     <SiteProvider site={site}>
       {/* Вікна сайту (меню, сповіщення, вибір країни графіка, пас…) — через менеджер вікон сайту свята: десктоп і
-          планшет-альбом — прикріплена бічна панель праворуч (`#chat`, вміст сторінки звужується, як на Vercel з колонкою
-          чату); телефон і планшет-портрет — шторка `Sheet`. Чату на передстарті немає — колонка видна лише з вікном. */}
+          планшет-альбом — бічна панель праворуч (`#chat`; на сторінках з `pinned` вміст звужується, як на Vercel з колонкою
+          чату, на решті панель поверх сторінки); телефон і планшет-портрет — шторка `Sheet`. Чату на передстарті немає — колонка видна лише з вікном. */}
       <OverlayManager columnHidden>
         <LangPathContext.Provider value={langPath ?? null}>
-          <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale}>
+          <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale} data-side-pin={pinned ? '' : undefined}>
             <SkipLink to={skipTo} />
             <SiteHeader locale={site.locale} current={current} overlay={overlay} />
             {/* Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята, id — як у `(live)` (`#chat`,

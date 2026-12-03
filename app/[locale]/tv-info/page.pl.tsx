@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await localeOf(params);
   const tv = localeHref(locale, '/tv/');
   return (
-    <SiteShell site={siteData(locale)} current="tvInfo" page="S-PL-TV-INFO" mainId={null}>
+    <SiteShell site={siteData(locale)} current="tvInfo" page="S-PL-TV-INFO" pinned mainId={null}>
       <TvPhoneInfo links={{ tv, schedule: localeHref(locale, '/schedule/'), tvUrl: `https://${SITE_HOST}${tv}` }} />
     </SiteShell>
   );
