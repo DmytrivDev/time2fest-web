@@ -56,15 +56,6 @@
   display: flex;
   flex-direction: column;
 }
-/* Сюди відкривається «Поділитися» (`ChatSlotPanel`, як у кімнаті); порожній — не заважає. */
-.chatSlot {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.chatSlot > * {
-  pointer-events: auto;
-}
 
 /* «Що буде в кімнаті» — рамка «Коротко» «Цін» (`legal.short` + `pricingRefund`), не ширша за текст. */
 .facts {

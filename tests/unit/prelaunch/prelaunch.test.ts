@@ -264,15 +264,16 @@ describe('документи', () => {
 });
 
 describe('список дозволених сторінок', () => {
-  it('15 видів сторінок: 10 постійних (з них «Як працює кімната»), 4 закриті (вхід, реєстрація, кабінет, графік) і сторінка кожної країни', () => {
+  it('20 видів сторінок: 13 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога»), 6 закритих (вхід, реєстрація, кабінет, графік, паспорт, режим вечірки) і сторінка кожної країни', () => {
     const allowed = routes.allowedRoutes();
-    expect(allowed).toHaveLength(15 + Object.keys(COUNTRY_EXTRAS).length);
+    expect(allowed).toHaveLength(20 + Object.keys(COUNTRY_EXTRAS).length);
     expect(allowed).toContain('/country/japan/');
-    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/']);
-    // Відкриті сторінки — без входу, кабінету, оплати й ефіру; «/room/» — сторінка-пояснення з макетом кімнати (2.6), не ефір.
+    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/passport/', '/tv/']);
+    // Відкриті сторінки — без входу, кабінету, оплати й ефіру; «/room/» — сторінка-пояснення з макетом кімнати (2.6), не ефір;
+    // «/tv-info/» — «Про режим» (пакет 3.4), сам режим вечірки «/tv/» закритий.
     expect(
       routes.STATIC_ROUTES.filter((r: string) =>
-        /login|signup|account|pay|room|tv|before|schedule/.test(r.replace(/^\/country\/.*/, '').replace(/^\/room\/$/, '')),
+        /login|signup|account|pay|room|tv|before|schedule/.test(r.replace(/^\/country\/.*/, '').replace(/^\/(room|tv-info)\/$/, '')),
       ),
     ).toEqual([]);
     expect(routes.publicPath('en', '/pass/')).toBe('/pass/');

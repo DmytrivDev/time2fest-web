@@ -50,6 +50,10 @@
     },
     "share": {
       "button": "Partager"
+    },
+    "stamp": {
+      "more": "Aussi dans la salle :",
+      "all": "Tous dans le passeport"
     }
   },
   "share": {
@@ -170,6 +174,9 @@
       "liveMap": {
         "list": {
           "now": "Premier"
+        },
+        "country": {
+          "scheduleOn": "Dans ton programme · rappel 15 min avant"
         }
       },
       "pass": {
@@ -180,10 +187,20 @@
         },
         "page": {
           "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
+        },
+        "scheduleGate": {
+          "remindText": "15 minutes avant : une notification avec le lien vers la diffusion."
         }
       },
       "notif": {
         "emptyText": "Ici apparaîtront les rappels de minuit dans les pays de ton programme."
+      },
+      "ratingPage": {
+        "subtitle": "Comment les spectateurs noteront les shows du Nouvel An {year} · mise à jour chaque minute"
+      },
+      "passport": {
+        "seasonLine": "{country} · Saison {season} · la fête approche",
+        "seasonLineNoFlag": "Saison {season} · la fête approche"
       }
     },
     "country": {
@@ -289,6 +306,26 @@
       "schedule": {
         "title": "Mon programme",
         "description": "Ton plan du réveillon : les pays et fuseaux horaires où tu fêteras minuit."
+      },
+      "passport": {
+        "title": "Mon passeport du Nouvel An",
+        "description": "Des tampons pour minuit dans les pays du monde entier : ton passeport du Nouvel An Time2Fest."
+      },
+      "rating": {
+        "title": "Classement des célébrations — Nouvel An {year}",
+        "description": "Comment le public note les spectacles du Nouvel An du monde : seules les personnes présentes à minuit peuvent noter. Les notes s’ouvrent après le premier minuit."
+      },
+      "tv": {
+        "title": "Mode soirée",
+        "description": "Le Nouvel An sur grand écran : les diffusions changent toutes seules dès que minuit arrive quelque part."
+      },
+      "tvInfo": {
+        "title": "Mode soirée — le Nouvel An sur grand écran",
+        "description": "Mode soirée Time2Fest : le Nouvel An sur ordinateur, télé ou projecteur — compte à rebours, programme des fuseaux et diffusions qui changent toutes seules."
+      },
+      "help": {
+        "title": "Aide — questions fréquentes",
+        "description": "Réponses aux questions fréquentes sur Time2Fest : diffusions, chat, passeport, Pass Nouvel An et paiement."
       }
     },
     "prefest": {
@@ -919,7 +956,8 @@
     "midnightMoment": "Bonne année, {country} ! Tampon dans le passeport",
     "soundMoved": "Le son est passé à la fenêtre : {place}",
     "pageHeadingLive": "Le Nouvel An en direct — {place}",
-    "newMessages": "{count, plural, one {# nouveau message} other {# nouveaux messages}}"
+    "newMessages": "{count, plural, one {# nouveau message} other {# nouveaux messages}}",
+    "sidePanel": "Panneau latéral"
   },
   "states": {
     "offline": "Pas de connexion · Le compte à rebours continue. La vidéo et le chat reviendront d’eux-mêmes",
@@ -1750,6 +1788,93 @@
       "fullscreen": "Scène en plein écran",
       "exitFullscreen": "Quitter le plein écran",
       "countdownSpokenDays": "{d, plural, one {# jour} other {# jours}} {h, plural, one {# heure} other {# heures}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# seconde} other {# secondes}}"
+    },
+    "barLabel": "Diffusion en cours",
+    "untilMidnight": "avant minuit {time}",
+    "nextIn": "suite dans {time}",
+    "lineBefore": "{country} · minuit à {time} à ton heure",
+    "lineNext": "Ensuite : {place}",
+    "afterEvent": "minuit était à {time} · ensuite : {next} à {nextTime}",
+    "eventTitle": "{city} · {type}",
+    "chooseStream": "Choisir une diffusion",
+    "stayHere": "Rester ici",
+    "changeStream": "Changer de diffusion",
+    "verified": "Vérifié : en direct",
+    "soundOn": "Activer le son",
+    "soundIsOn": "Son activé",
+    "soundOff": "Couper le son",
+    "soundShort": "Son",
+    "soundHere": "Son ici",
+    "roomOpen": "Salle de visionnage",
+    "partyMode": "Mode soirée",
+    "shareStream": "Partager la diffusion",
+    "moreActions": "Autres actions",
+    "delayNote": "La vidéo peut avoir quelques secondes de retard",
+    "stampHint": "Sois là à minuit : tu auras le tampon {country}",
+    "stampHintLead": "Sois là à minuit :",
+    "stampHintTail": "tu auras le tampon {country}",
+    "watchMidnightAgain": "Revoir minuit",
+    "switchedSource": "Basculé sur une autre diffusion du même lieu",
+    "mainLive": "La célébration principale a commencé",
+    "mainLiveLead": "La célébration principale",
+    "mainLiveTail": "a commencé · Basculer",
+    "mainLiveSwitch": "Basculer",
+    "mainLiveAnnounce": "{place} : la célébration principale a commencé. Tu peux basculer dans la ligne sous la vidéo",
+    "autoSwitchPrompt": "{place} : minuit dans 5 min. Basculer ?",
+    "switchNow": "Basculer",
+    "scheduleNow": "Dans ton programme en ce moment : {place} · basculer ?",
+    "facebookCard": "Cette diffusion vient de Facebook. Pour l’afficher, autorise les cookies Facebook",
+    "facebookAllow": "Autoriser",
+    "noStreamYet": "La diffusion commencera dès qu’elle apparaîtra",
+    "midnightAt": "Minuit · {place}",
+    "f11Hint": "Appuie sur F11 pour passer en plein écran",
+    "pressToStart": "Appuie pour activer",
+    "muteHint": "Le son s’active d’un seul appui sur le bouton à côté de la vidéo",
+    "howToCelebrate": "Comment on fête",
+    "timerUntil": "avant minuit",
+    "timerYear": "Nouvel An",
+    "timerNext": "suite dans",
+    "soundUnavailable": "Activer le son : aucune diffusion pour le moment",
+    "scheduleHint": "Dans ton programme en ce moment : {place}",
+    "inFlowLabel": "Message sous la vidéo",
+    "secondsSpoken": "{seconds, plural, one {# seconde} other {# secondes}}",
+    "lineNextLabel": "Ensuite :",
+    "timerVeilHint": "Afficher",
+    "timerVeilTip": "La diffusion a quelques secondes de retard : le compte à rebours exact peut arriver à zéro avant minuit dans la vidéo. Appuie sur le minuteur pour le voir quand même.",
+    "timerReveal": "Afficher le minuteur : moins d’une minute avant minuit",
+    "timerVeilSpoken": "moins d’une minute",
+    "picker": {
+      "sub": "Change la vidéo ici : la page et le chat restent",
+      "eyebrow": "En cours · ce minuit",
+      "eyebrowCountry": "Diffusions du pays et du fuseau · ce minuit",
+      "listLabel": "Diffusions de ce minuit",
+      "live": "En direct",
+      "playing": "En cours de lecture",
+      "empty": "Aucune autre diffusion pour ce minuit pour le moment.",
+      "restOfZone": "Autres pays du fuseau",
+      "liveKind": "En direct · {kind}"
+    },
+    "more": {
+      "shareText": "{place} — en direct sur Time2Fest",
+      "copy": "Copier",
+      "copied": "Copié",
+      "shareSystem": "Partager…",
+      "reportTitle": "Signaler un problème",
+      "problem": {
+        "noSound": "Pas de son",
+        "stopped": "La diffusion s’est arrêtée",
+        "wrongEvent": "Ce n’est pas le bon événement",
+        "other": "Autre"
+      },
+      "send": "Envoyer",
+      "sentTitle": "Merci ! Nous allons vérifier la diffusion",
+      "sentText": "Si la source est en panne, nous basculerons sur une autre. En attendant, tu peux choisir une autre diffusion de ce minuit.",
+      "close": "Fermer",
+      "roomSub": "Plusieurs diffusions côte à côte",
+      "partySub": "En plein écran, pour la télé",
+      "shareSub": "Lien vers ce minuit",
+      "reportSub": "Pas de son, arrêtée, mauvais événement",
+      "detailsLabel": "Décris ton problème"
     }
   },
   "liveCards": {
@@ -2323,6 +2448,102 @@
       "legendAhead": "À venir",
       "label": "Carte du parcours : {route}",
       "empty": "Tu n’as encore fêté le Nouvel An nulle part"
+    },
+    "title": "Mon passeport des Nouvel An",
+    "season": "Saison 2026/27 · la fête continue",
+    "profileLabel": "Profil",
+    "guestName": "Invité",
+    "savedLocal": "Enregistré sur cet appareil · <signIn>Connecte-toi</signIn> pour ne rien perdre",
+    "stamps": "{count, plural, one {Tampon} other {Tampons}}",
+    "countries": "{count, plural, one {Pays} other {Pays}}",
+    "empty": "Les tampons apparaîtront ici : sois là à minuit sur la page d’une diffusion ou d’un pays, et le tampon arrive tout seul.",
+    "nextTitle": "Prochain tampon",
+    "nextIn": "dans {time}",
+    "nextHint": "Sois là à minuit sur la page d’un pays : le tampon arrive tout seul",
+    "subtitle": "Tampons pour ta présence à minuit · heures à ton heure ({zone})",
+    "seasonLine": "{country} · Saison 2026/27 · la fête continue",
+    "seasonLineNoFlag": "Saison 2026/27 · la fête continue",
+    "passBadge": "Pass",
+    "tiles": {
+      "stamps": "{count, plural, one {tampon} other {tampons}}",
+      "countries": "{count, plural, one {pays} other {pays}}",
+      "continents": "{count, plural, one {continent} other {continents}}",
+      "zones": "{count, plural, one {fuseau} other {fuseaux}}",
+      "of": "sur {total}"
+    },
+    "stampsTitle": "Tampons",
+    "viewChrono": "Chronologie",
+    "viewContinents": "Par continent",
+    "viewLabel": "Mode d’affichage des tampons",
+    "continent": {
+      "europe": "Europe",
+      "asia": "Asie",
+      "africa": "Afrique",
+      "northAmerica": "Amérique du Nord",
+      "southAmerica": "Amérique du Sud",
+      "oceania": "Océanie"
+    },
+    "continentMissing": "pas encore · {time}",
+    "continentMissingNone": "pas encore",
+    "share": "Partager le tampon : {city}",
+    "rateDone": "Ta note",
+    "open": "Ouvrir la carte postale : {city}",
+    "next": {
+      "countryPage": "Page du pays",
+      "more": "{count, plural, one {# pays de plus} other {# pays de plus}}",
+      "allCountries": "Tous les pays du fuseau",
+      "toSchedule": "Mon programme",
+      "tileKicker": "Prochain tampon",
+      "tileZoneName": "Fuseau {utc}",
+      "tileSchedule": "{country} · de ton programme",
+      "tileZone": "{count, plural, one {le pays} other {l’un des # pays}} du fuseau",
+      "blockTitle": "Prochain tampon : {in}, à {time}",
+      "blockSub": "{count, plural, one {dans le pays} other {dans l’un des # pays}} du fuseau {utc} · sois là à minuit sur la page d’un pays ou sur l’accueil",
+      "passTag": "pass"
+    },
+    "series": {
+      "title": "Séries",
+      "sub": "page du passeport · série complète = grand sceau",
+      "continents": "Tous les continents",
+      "fiveZones": "5 fuseaux",
+      "tenCountries": "10 pays",
+      "allZones": "Tous les fuseaux de la fête",
+      "progress": "{done} sur {total}",
+      "sealFive": "5 fuseaux"
+    },
+    "card": {
+      "title": "Mes Nouvel An",
+      "kicker": "MES NOUVEL AN · 2027",
+      "passportKicker": "PASSEPORT DES NOUVEL AN · 2027",
+      "routeTitle": "Partager le parcours",
+      "passportTitle": "Partager le passeport",
+      "shareText": "Mes Nouvel An 2027 : {countries} · {continents}",
+      "previewAlt": "Carte « Mes Nouvel An » : carte du parcours, {route}",
+      "previewAltPassport": "Carte du passeport : {cities}"
+    },
+    "big": {
+      "title": "Carte postale",
+      "position": "{index} sur {total}",
+      "prev": "Carte postale précédente",
+      "next": "Carte postale suivante",
+      "midnight": "{country} · minuit à {time} à ton heure",
+      "rateHint": "Célébration principale · tu peux la noter à tout moment",
+      "share": "Partager le tampon",
+      "countryPage": "Page du pays",
+      "keys": "← → pour faire défiler les cartes postales"
+    },
+    "noRate": "Compte à rebours seulement · pas de note",
+    "howTo": {
+      "title": "Comment collectionner les tampons",
+      "midnightTitle": "Sois là à minuit",
+      "midnightText": "sur la page d’un pays, devant la diffusion, dans la salle de visionnage ou en mode soirée",
+      "autoTitle": "Le tampon est automatique",
+      "autoText": "15 secondes après minuit, la carte postale avec son sceau arrive toute seule dans ton passeport",
+      "shareTitle": "Partage ta carte postale",
+      "shareText": "chaque tampon, en Stories ou dans un message",
+      "pathTitle": "Parcours et séries",
+      "pathText": "la carte de ton parcours de la fête et « Partager le parcours » : avec le Pass Nouvel An",
+      "saved": "Le passeport est enregistré sur cet appareil. <signIn>Connecte-toi</signIn> et il te suivra sur tous tes appareils."
     }
   },
   "windows": {
@@ -2351,6 +2572,211 @@
       "taken": "Ce pseudo est déjà pris",
       "forbidden": "Ce pseudo n’a pas passé la modération",
       "flagUnknown": "Drapeau non détecté : choisis le tien"
+    },
+    "achievement": {
+      "title": "Ton Nouvel An 2027 — {place}",
+      "stamped": "NOUVEL AN 2027 · {city}",
+      "share": "Partager",
+      "passport": "Mon passeport",
+      "toast": "Porter un toast",
+      "unconfirmed": "Tampon enregistré sur cet appareil : il sera ajouté au passeport dès que la connexion reviendra",
+      "multi": "{first} · {second}",
+      "heading": "Nouveau tampon dans le passeport",
+      "inPassport": "Déjà dans ton passeport",
+      "savedLocal": "Enregistré sur cet appareil · <signIn>Connecte-toi</signIn> pour ne rien perdre",
+      "subline": "{country} · Nouvel An 2027",
+      "dismiss": "Masquer le tampon",
+      "moreCount": "+{count} de plus"
+    },
+    "rate": {
+      "title": "Comment était le show ?",
+      "row": "{country} · {city}",
+      "stars": "Note : {n} sur 5",
+      "star": "{n} sur 5",
+      "close": "Fermer la notation",
+      "low": "décevant",
+      "high": "incroyable",
+      "later": "Tu peux aussi noter plus tard, dans le <link>classement des villes</link> jusqu’à la fin de la fête",
+      "thanks": "Merci",
+      "error": "Impossible d’envoyer la note. Réessaie",
+      "yours": "Ta note",
+      "ratingLink": "Classement des célébrations",
+      "chosen": "Ta note : {n} sur 5",
+      "confirm": "Confirmer",
+      "change": "Modifier"
     }
+  },
+  "tv": {
+    "exit": "Quitter",
+    "sound": "Son",
+    "soundOn": "Son activé",
+    "soundOff": "Son coupé",
+    "controls": "Commandes",
+    "howTo": "Comment on fête",
+    "countdownTitle": "avant le Nouvel An · {city}",
+    "flashWarning": "Les diffusions de feux d’artifice peuvent contenir des flashs lumineux",
+    "scanToShare": "Scanne pour partager",
+    "qrAltShare": "QR code : ouvrir la carte à partager sur ton téléphone",
+    "watchAgain": "Revoir minuit",
+    "pageHeading": "Mode soirée — {place} en direct",
+    "pageHeadingScene": "Mode soirée — {place}, compte à rebours seulement",
+    "pageHeadingNone": "Mode soirée — Time2Fest",
+    "sidebarLabel": "Compte à rebours en cours, traditions et classement",
+    "momentLabel": "Tampon",
+    "clock": "{time} · ton heure",
+    "untilMidnight": "avant minuit",
+    "nowOnAir": "En ce moment : <b>{place}</b>",
+    "nextIn": "suite dans {time}",
+    "nextUp": "Ensuite : {place}",
+    "tabsLabel": "Panneau latéral",
+    "howToEmpty": "Les traditions de cet événement apparaîtront plus tard",
+    "stampTitle": "Ton tampon",
+    "festOver": "La fête est terminée. Bonne année !",
+    "loading": "Chargement de la diffusion",
+    "timelineTitle": "La fête, fuseau par fuseau",
+    "timelineFilters": "Filtres de la chronologie",
+    "timelineList": "Chronologie de la fête, fais défiler sur le côté : événements passés à gauche",
+    "timelineEmpty": "Aucun événement avec ces filtres",
+    "progress": "{zones, plural, one {# fuseau} other {# fuseaux}} sur {total} {zones, plural, one {a fêté} other {ont fêté}} le Nouvel An",
+    "progressTitle": "Avancement de la fête",
+    "showAll": "Toute la fête",
+    "cardSchedule": "Dans ton programme",
+    "cardPast": "Minuit est passé",
+    "keysLabel": "Aide des touches",
+    "keysArrows": "← → ↑ ↓",
+    "keysMove": "choisir",
+    "keysOk": "OK",
+    "keysOpen": "regarder la diffusion",
+    "keysBack": "Retour",
+    "keysExit": "quitter le mode soirée",
+    "timelineSub": "le programme et ton programme perso",
+    "filterAll": "Tous",
+    "filterLive": "Avec diffusion",
+    "filterMine": "Mon programme",
+    "programTag": "Programme",
+    "cardNotSchedule": "Pas dans le programme",
+    "cardWatch": "OK pour regarder",
+    "cardAdd": "OK pour ajouter au programme",
+    "cardRemove": "OK pour retirer du programme",
+    "fullscreen": "Plein écran",
+    "scanPhone": "Scanne avec ton téléphone",
+    "sceneChip": "Compte à rebours seulement · scène Time2Fest",
+    "sceneWhen": "avant minuit · <b>{time}</b> à ton heure",
+    "sceneYearWhen": "minuit est arrivé · <b>{time}</b> à ton heure",
+    "changeStream": "Changer de diffusion",
+    "streamsNowTitle": "Diffusions du fuseau · en ce moment",
+    "streamsNowClose": "Fermer",
+    "streamsNowHint": "OK pour regarder · Retour pour fermer",
+    "nowPlaying": "En cours de lecture",
+    "switchTo": "Basculer",
+    "showLabel": "Que montrer",
+    "showMine": "Mon programme",
+    "mineKicker": "Mon programme",
+    "mineTitle": "Ne regarde que les minuits que tu as choisis",
+    "mineNoPassText": "Compose ton programme sur ton téléphone : il apparaîtra ici aussitôt. Le programme fait partie du Pass Nouvel An ($7, paiement unique).",
+    "mineEmptyText": "Ton programme est encore vide. Choisis des minuits sur ton téléphone, avec les petits calendriers sur les cartes des événements.",
+    "mineNoPassLead": "Connecte-toi et prends le Pass",
+    "mineEmptyLead": "Ouvre le site et choisis des minuits",
+    "qrAltPass": "QR code : page du Pass Nouvel An sur ton téléphone",
+    "mineNote": "Mon programme · {count, plural, one {# événement} other {# événements}}. Un fuseau hors programme montre sa diffusion principale.",
+    "welcomeKicker": "Bienvenue en mode soirée",
+    "welcomeTitle": "L’écran tourne tout seul : profite de la fête",
+    "welcomeAutoTitle": "Pilote automatique",
+    "welcomeAutoText": "À chaque minuit, la diffusion principale du fuseau ; sans diffusion, la scène de compte à rebours.",
+    "welcomeRemoteTitle": "Télécommande",
+    "welcomeRemoteText": "← → pour la chronologie et les onglets, OK pour basculer, « Retour » pour quitter.",
+    "welcomeMineTitle": "Mon programme",
+    "welcomeMineText": "Choisis des minuits sur ton téléphone : l’écran ne montrera qu’eux.",
+    "welcomeQr": "Compose ton programme depuis ton téléphone",
+    "welcomeOk": "C’est noté · OK",
+    "phone": {
+      "kicker": "Mode soirée",
+      "title": "Le Nouvel An sur grand écran, pour toute la bande",
+      "lead": "Le mode soirée est fait pour une télé, un projecteur ou un ordinateur portable. L’écran tourne tout seul : personne n’a besoin de tenir la télécommande.",
+      "mockUntil": "avant minuit",
+      "mockTime": "00:22:15",
+      "featAuto": "Change tout seul de diffusion à chaque minuit",
+      "featCountdown": "Grand compte à rebours et « La fête, fuseau par fuseau »",
+      "featStamp": "Le tampon de minuit en plein écran",
+      "featMine": "Mon programme : seulement les minuits choisis",
+      "howTitle": "Comment l’activer",
+      "stepTvTitle": "Télé avec navigateur",
+      "stepTvText": "Ouvre <b>{url}</b> dans le navigateur de la télé.",
+      "stepHdmiTitle": "Ordinateur portable + HDMI",
+      "stepHdmiText": "Branche l’ordinateur à la télé et ouvre le mode soirée en plein écran.",
+      "stepCastTitle": "Diffusion d’écran",
+      "stepCastText": "Chromecast ou AirPlay : envoie l’onglet du mode soirée sur la télé.",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "share": "Partager",
+      "remote": "<b>Ton téléphone est ta télécommande.</b> Compose ton programme ici (petits calendriers sur les cartes) : il apparaîtra sur la télé quand tu t’y connecteras avec le même compte.",
+      "schedule": "Composer mon programme",
+      "open": "Activer le mode soirée",
+      "openNote": "S’ouvre sur cet ordinateur · Échap pour revenir",
+      "openHere": "Ouvrir ici ›",
+      "mockNow": "En ce moment : Londres · Webcam"
+    },
+    "infoLink": "À propos du mode",
+    "infoLinkLabel": "À propos du mode soirée : ce que c’est et comment l’activer",
+    "rating": "Classement",
+    "ratingHeading": "Classement des célébrations",
+    "ratingCloses": "fermeture dans {time}",
+    "ratingClosed": "classement final",
+    "ratingEmpty": "Les premières notes arriveront après le premier minuit avec une célébration principale",
+    "rateFromPhone": "Note depuis ton téléphone",
+    "qrAltRate": "QR code : noter la célébration sur ton téléphone"
+  },
+  "ratingPage": {
+    "title": "Classement des célébrations",
+    "subtitle": "Comment les spectateurs ont noté les shows du Nouvel An 2027 · mise à jour chaque minute",
+    "open": "Notation en cours · fermeture le {date} à {time} à ton heure",
+    "closed": "Notation terminée le {date} à {time} · classement final",
+    "meta": "Notent ceux qui étaient à la célébration à minuit · {votes, plural, one {# note} other {# notes}} · {count, plural, one {# célébration} other {# célébrations}}",
+    "toClose": "avant la fermeture",
+    "rateTitle": "Note là où tu étais",
+    "rateSub": "{count, plural, one {# célébration attend} other {# célébrations attendent}} ta note",
+    "rateDone": "merci pour tes notes",
+    "mainCelebration": "{country} · célébration principale",
+    "allTitle": "Toutes les célébrations",
+    "allSub": "{count} · par classement",
+    "filterAll": "Toutes",
+    "filterMine": "Là où j’étais",
+    "filterLabel": "Quelles célébrations afficher",
+    "note": "Le classement tient compte de la note moyenne et du nombre de notes : une célébration avec quelques notes ne dépasse pas celle que des milliers de personnes ont notée.",
+    "colPlace": "Rang",
+    "colName": "Célébration",
+    "colScore": "Classement",
+    "colMine": "Ta note",
+    "rowSub": "moyenne {mean} · {votes, plural, one {# note} other {# notes}}",
+    "mineAria": "Ta note : {n} sur 5",
+    "rateBtn": "Noter",
+    "none": "Les premières notes arriveront après le premier minuit avec une célébration principale",
+    "noneMine": "Ici apparaîtront les célébrations avec diffusion où tu étais à minuit",
+    "aheadTitle": "À venir",
+    "aheadSub": "tu pourras les noter après leur minuit",
+    "aheadAt": "à {time}",
+    "infoTitle": "Le classement en quatre chiffres",
+    "info": {
+      "who": "Seuls ceux qui étaient à la célébration à minuit peuvent noter",
+      "one": "note par célébration · modifiable jusqu’au classement final",
+      "count": "{count, plural, one {célébration avec diffusion : elle apparaît} other {célébrations avec diffusion : elles apparaissent}} dans le classement l’une après l’autre, chacune après son minuit",
+      "hours": "12 h",
+      "close": "après le dernier Nouvel An, le classement devient final : {date} à {time} à ton heure"
+    },
+    "loadingRows": "Chargement du classement",
+    "loadFailed": "Impossible de charger le classement : vérifie ta connexion et réessaie.",
+    "retry": "Réessayer",
+    "voteFailed": "Impossible d’enregistrer la note : réessaie.",
+    "pre": {
+      "title": "Les notes n’ont pas encore commencé",
+      "meta": "Seules les personnes présentes à minuit peuvent noter · premier minuit le {date} à {time} à ton heure",
+      "toStart": "avant le premier minuit",
+      "none": "Aucune célébration n’est encore terminée : les premières notes arriveront après le premier minuit"
+    }
+  },
+  "met": {
+    "single": "{name} {gender, select, m {a fêté} f {a fêté} n {a fêté} pl {ont fêté} other {ont fêté}} le Nouvel An",
+    "multi": "{names} ont fêté le Nouvel An",
+    "fallback": "{name} · le Nouvel An est arrivé"
   }
 }

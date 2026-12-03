@@ -41,7 +41,7 @@ function Body() {
 
 export function CountriesPage({ site }: { site: SiteData }) {
   return (
-    <SiteShell site={site} current="countries" page="S-PL-COUNTRIES">
+    <SiteShell site={site} current="countries" page="S-PL-COUNTRIES" pinned>
       <Body />
     </SiteShell>
   );

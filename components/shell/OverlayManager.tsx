@@ -207,16 +207,22 @@ function CoralClaim() {
 
 export interface OverlayManagerProps {
   children?: ReactNode;
+  /**
+   * Колонка `#chat` на сторінці завжди схована, доки не відкрито вікно (передстартовий сайт без чату: прикріплена бічна
+   * панель меню, сповіщень і вибору країни). Типово — як вирішила людина («Сховати чат», стор гостя).
+   */
+  columnHidden?: boolean;
 }
 
-export function OverlayManager({ children }: OverlayManagerProps) {
+export function OverlayManager({ children, columnHidden = false }: OverlayManagerProps) {
   const [current, setCurrent] = useState<OverlaySpec | null>(null);
   // Шторка, що закривається: спека й її розміщення на момент закриття.
   const [closing, setClosing] = useState<{ spec: OverlaySpec; placement: OverlayPlacement } | null>(null);
   const placementRef = useRef<OverlayPlacement | null>(null);
   const closingTimer = useRef<number | undefined>(undefined);
   const chatColumn = useChatColumn();
-  const chatHidden = useGuestStore((s) => s.chatHidden);
+  const storedChatHidden = useGuestStore((s) => s.chatHidden);
+  const chatHidden = columnHidden || storedChatHidden;
 
   // Дзеркало стану: `onClose` викликається поза оновленням стану (без дублів у StrictMode).
   const ref = useRef<OverlaySpec | null>(null);

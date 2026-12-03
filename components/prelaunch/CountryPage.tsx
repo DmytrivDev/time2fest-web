@@ -220,7 +220,7 @@ function Body({ iso }: { iso: string }) {
 
 export function CountryPage({ site, iso }: { site: SiteData; iso: string }) {
   return (
-    <SiteShell site={site} current="countries" page="S-PL-COUNTRY">
+    <SiteShell site={site} current="countries" page="S-PL-COUNTRY" pinned>
       <Body iso={iso} />
     </SiteShell>
   );

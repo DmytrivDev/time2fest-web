@@ -4,6 +4,7 @@
  */
 export const SITE_PATHS = {
   home: '/',
+  countries: '/countries/',
   login: '/login/',
   signup: '/signup/',
   account: '/account/',

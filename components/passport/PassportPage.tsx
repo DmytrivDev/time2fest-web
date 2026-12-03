@@ -12,6 +12,7 @@
  * - «Наступний штамп»: країна з графіка або країни наступної півночі;
  * - серії: «Усі континенти», «5 поясів», «10 країн», «Усі пояси за свято».
  */
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -50,9 +51,20 @@ import { PathLock } from './PathLock';
 import { usePassportShare } from './PassportShare';
 import s from './passport.module.css';
 import { useHasPass, useProfile, useSchedule } from '@/lib/api/hooks/auth';
+import { useSitePath } from '@/lib/auth/paths';
 
 
-export function PassportPage() {
+export interface PassportPageProps {
+  /**
+   * Назва місця для плитки «Наступний штамп» поясу (передстарт: місто графіка святкувань — «Кірітіматі» замість
+   * «Пояс UTC+14»). Без неї чи без назви — як було.
+   */
+  nextPlaceName?: (zoneId: string) => string | undefined;
+  /** Місто поясу відвідувача в підзаголовку «час — за твоїм часом (…)» (передстарт: мовою сторінки). Без неї — як було. */
+  zoneLabel?: () => string;
+}
+
+export function PassportPage({ nextPlaceName, zoneLabel }: PassportPageProps = {}) {
   const t = useTranslations('passport');
   const tMap = useTranslations('passport.map');
   const tStamp = useTranslations('windows.achievement');
@@ -71,6 +83,9 @@ export function PassportPage() {
   const myVotes = useMyVotes();
   const overlay = useOverlay();
   const share = usePassportShare();
+  // Адреси сторінок — мовою сторінки на передстартовому сайті (`lib/prelaunch/paths.ts`), на сайті свята — як є.
+  const sitePath = useSitePath();
+  const zoneHref = (zoneId: string) => `${sitePath('countries')}?zone=${encodeURIComponent(zoneId)}`;
   const [view, setView] = useState<'chrono' | 'continents'>('chrono');
   // Дані гостя — з localStorage: до гідрації не малюємо список, щоб не мигтіло «0 штампів».
   const [ready, setReady] = useState(false);
@@ -192,12 +207,12 @@ export function PassportPage() {
             {flags.map((c) => (
               <Flag key={c.iso} code={c.flagCode} diameter={20} decorative />
             ))}
-            {sched ? next.country.place.split(' · ')[0] : t('next.tileZoneName', { utc: utcLabel(next.offsetMinutes) })}
+            {sched ? next.country.place.split(' · ')[0] : (nextPlaceName?.(next.zoneId) ?? t('next.tileZoneName', { utc: utcLabel(next.offsetMinutes) }))}
           </p>
           <div className={s.nextSlot}>
             <span>{sched ? t('next.tileSchedule', { country: next.country.name }) : t('next.tileZone', { count: next.total })}</span>
             <NextLink
-              href={sched ? next.country.href : `/countries/?zone=${encodeURIComponent(next.zoneId)}`}
+              href={sched ? next.country.href : zoneHref(next.zoneId)}
               className={cn('t2f-focus', s.nextLink)}
             >
               {sched ? t('next.countryPage') : t('next.allCountries')}
@@ -222,10 +237,10 @@ export function PassportPage() {
             <p className={s.nextBlockSub}>{t('next.blockSub', { count: next.total, utc: utcLabel(next.offsetMinutes) })}</p>
           </div>
           <div className={s.nextBtns}>
-            <NextLink href={`/countries/?zone=${encodeURIComponent(next.zoneId)}`} className={cn('t2f-focus t2f-press', s.smallBtn)}>
+            <NextLink href={zoneHref(next.zoneId)} className={cn('t2f-focus t2f-press', s.smallBtn)}>
               {t('next.allCountries')}
             </NextLink>
-            <NextLink href="/schedule/" className={cn('t2f-focus t2f-press', s.smallBtn)}>
+            <NextLink href={sitePath('schedule')} className={cn('t2f-focus t2f-press', s.smallBtn)}>
               <Icon name="calendar" size={14} />
               {t('next.toSchedule')}
               <span className={s.passTag}>{t('next.passTag')}</span>
@@ -255,7 +270,7 @@ export function PassportPage() {
     <div id="content" tabIndex={-1} className={cn(s.pageWrap, 'focus:outline-none')} data-page="S-PROFILE">
       <header className={s.head}>
         <h1 className={s.h1}>{t('title')}</h1>
-        <p className={s.sub}>{t('subtitle', { zone: timeReady ? viewerZoneLabel() : '' })}</p>
+        <p className={s.sub}>{t('subtitle', { zone: timeReady ? (zoneLabel?.() ?? viewerZoneLabel()) : '' })}</p>
         {unconfirmed.length ? (
           // Штамп, якого сервер ще не підтвердив довше хвилини (стан №14): тихо, без кнопок — повтор іде сам.
           <p className={cn(s.sub, 'flex items-center gap-1.5')} data-row="stamp-unconfirmed" role="status">
@@ -282,13 +297,13 @@ export function PassportPage() {
             </p>
             <p className={s.from}>
               {flagCode ? <Flag code={flagCode} diameter={16} decorative /> : null}
-              {flagCode ? t('seasonLine', { country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode }) : t('seasonLineNoFlag')}
+              {flagCode ? t('seasonLine', { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode }) : t('seasonLineNoFlag', SEASON_VALUES)}
             </p>
             {!user ? (
               <p className={s.saved}>
                 {t.rich('savedLocal', {
                   signIn: (chunks) => (
-                    <NextLink href="/login/" className="t2f-focus rounded-sm font-semibold text-text underline underline-offset-2">
+                    <NextLink href={sitePath('login')} className="t2f-focus rounded-sm font-semibold text-text underline underline-offset-2">
                       {chunks}
                     </NextLink>
                   ),

@@ -40,6 +40,7 @@ export function SiteShell({
   ownMain = false,
   skipTo = 'content',
   solo = false,
+  pinned = false,
   children,
 }: {
   site: SiteData;
@@ -58,16 +59,31 @@ export function SiteShell({
   skipTo?: string;
   /** Вміст у контейнері сторінок сайту свята без колонки чату (як «Країни»): ширина й бокові поля як у шапки. */
   solo?: boolean;
+  /**
+   * Бічна панель прикріплена: відкрите вікно стоїть праворуч, а вміст сторінки звужується (як сторінки сайту свята з
+   * колонкою чату: «Країни», сторінка країни, «Мій графік», паспорт, рейтинг, «Про режим», кімната). Без нього — та сама
+   * панель поверх сторінки, вміст не звужується (головна, документи, «Допомога», ціни, кабінет, вхід — як на Vercel, сторінка
+   * за сторінкою; головна — рішення власника 2026-12-03). Пас має власну праву колонку (картка оформлення), вікно стає на її місце.
+   */
+  pinned?: boolean;
 }) {
   useNotifMigration();
+  const tA = useTranslations('a11y');
   return (
     <SiteProvider site={site}>
-      {/* Шторки (вибір поясу країни на телефоні): без чату на сторінці менеджер показує звичайну `Sheet`. */}
-      <OverlayManager>
+      {/* Вікна сайту (меню, сповіщення, вибір країни графіка, пас…) — через менеджер вікон сайту свята: десктоп і
+          планшет-альбом — бічна панель праворуч (`#chat`; на сторінках з `pinned` вміст звужується, як на Vercel з колонкою
+          чату, на решті панель поверх сторінки); телефон і планшет-портрет — шторка `Sheet`. Чату на передстарті немає — колонка видна лише з вікном. */}
+      <OverlayManager columnHidden>
         <LangPathContext.Provider value={langPath ?? null}>
-          <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale}>
+          <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale} data-side-pin={pinned ? '' : undefined}>
             <SkipLink to={skipTo} />
             <SiteHeader locale={site.locale} current={current} overlay={overlay} />
+            {/* Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята, id — як у `(live)` (`#chat`,
+                `CHAT_SLOT_ID`); відкрита, поки відкрите вікно (`data-chat-forced` ставить менеджер вікон). */}
+            <aside id="chat" aria-label={tA('sidePanel')} className={s.side} data-chat-hidden="true">
+              <div id="chat-slot" className={s.sideSlot} />
+            </aside>
             {ownMain ? (
               children
             ) : (

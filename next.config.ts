@@ -98,6 +98,11 @@ const nextConfig: NextConfig = {
                   '@/components/auth/AuthWindow': './lib/prelaunch/noApi/authWindow.ts',
                   // Сторінка країни мовного дерева: `/<мова>/country/<urlSlug>/` (графік, картки вибору країни).
                   '@/lib/live/countryHref': './lib/prelaunch/countryHref.ts',
+                  // Пакет 3: каталог мовою сторінки (назви країн і міст у наявних компонентах сайту свята).
+                  '@/lib/data/load': './lib/prelaunch/noApi/dataLoad.ts',
+                  // Рейтингу (SPEC-19b) і трансляцій до 31 грудня немає: порожня дошка й каталог без джерел, без мережі.
+                  '@/lib/api/hooks/rating': './lib/prelaunch/noApi/rating.ts',
+                  '@/lib/api/hooks/live': './lib/prelaunch/noApi/live.ts',
                 }
               : {}),
             ...(CATALOG_SOURCE === 'data'

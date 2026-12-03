@@ -20,7 +20,7 @@ import { DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
 import type { LegalBlock, LegalDoc as SiteLegalDoc } from '@/lib/legal/docs';
 import edition from '@/content/prelaunch/legal/edition.json';
 
-export const LEGAL_IDS = ['terms', 'privacy', 'refunds', 'rules', 'cookies', 'credits'] as const;
+export const LEGAL_IDS = ['terms', 'privacy', 'refunds', 'rules', 'cookies', 'credits', 'help'] as const;
 export type LegalId = (typeof LEGAL_IDS)[number];
 
 export type { LegalBlock };

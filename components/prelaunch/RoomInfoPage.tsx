@@ -11,7 +11,7 @@
  * Без «Додати трансляцію», без «⋯» (рішення власника) і без «Режиму вечірки» (його сторінки на передстарті ще немає).
  * Вікна й чат — картинка (`inert`): не натискаються й не потрапляють у Tab. Діє лише «Поділитися»: те саме вікно, що
  * в кімнаті (картка кімнати `roomShareSvg`, посилання, WhatsApp, системне вікно), посилання — на цю сторінку; на десктопі
- * відкривається на місці чату, як у кімнаті (`#chat-slot`), на телефоні — шторкою.
+ * відкривається в прикріпленій бічній панелі сайту (пакет 3.1, як меню), на телефоні — шторкою.
  * Тексти фактів — з наявних текстів кімнати й передстарту (31 грудня, YouTube, штамп опівночі, безплатно).
  */
 import { useTranslations } from 'next-intl';
@@ -243,8 +243,6 @@ function Body() {
                 className="flex-1"
               />
             </div>
-            {/* id = CHAT_SLOT_ID: «Поділитися» на десктопі відкривається тут, на місці чату, як у кімнаті. */}
-            <div id="chat-slot" className={r.chatSlot} />
           </div>
         </div>
       </section>
@@ -277,7 +275,7 @@ function Body() {
 
 export function RoomInfoPage({ site }: { site: SiteData }) {
   return (
-    <SiteShell site={site} current="room" page="S-PL-ROOM">
+    <SiteShell site={site} current="room" page="S-PL-ROOM" pinned>
       <Body />
     </SiteShell>
   );

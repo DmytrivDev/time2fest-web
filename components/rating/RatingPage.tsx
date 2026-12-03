@@ -11,6 +11,7 @@
  * - «Ще попереду» — святкування, північ яких ще не настала;
  * - «Рейтинг у чотирьох числах» — 00:00, 1 оцінка, N святкувань, 12 год (варіант D, власник 2026-11-07).
  */
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -26,16 +27,38 @@ import { StampArt } from '@/components/stamp/StampArt';
 import { StampRate } from '@/components/stamp/StampRate';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { getData } from '@/lib/data/load';
-import { formatClock, formatCountdown, viewerTimeZone } from '@/lib/i18n/time';
+import { formatClock, formatCountdown, formatDurationShort, viewerTimeZone } from '@/lib/i18n/time';
 import { ratingActions, useMyVotes, useRatingBoard } from '@/lib/api/hooks/rating';
 import { isRatingOpenFor } from '@time2fest/rules/time';
+import type { Ms } from '@/lib/data/types';
 import { isRateable } from '@/lib/passport/passport';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import s from './rating.module.css';
 
 const dec = (n: number) => n.toFixed(1).replace('.', ',');
 
-export function RatingPage() {
+/** Святкування «Ще попереду». */
+export interface RatingAheadItem {
+  eventId: string;
+  city: string;
+  flagCode: string;
+  midnightMs: Ms;
+}
+
+export interface RatingPageProps {
+  /**
+   * «Ще попереду» замість святкувань каталогу (передстарт, пакет 3.5: ті самі 18 міст, що графік святкувань головної);
+   * за цим списком і число святкувань у «Рейтингу в чотирьох числах». Без нього — як було.
+   */
+  ahead?: readonly RatingAheadItem[];
+  /**
+   * До першої півночі (передстарт): плашка «Оцінювання ще не почалось» з відліком до першої півночі й заглушка
+   * «Жодне святкування ще не завершилось». Без неї — як було.
+   */
+  preStart?: boolean;
+}
+
+export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }: RatingPageProps = {}) {
   const t = useTranslations('ratingPage');
   const tStamp = useTranslations('windows.achievement');
   const locale = useLocale();
@@ -75,8 +98,12 @@ export function RatingPage() {
   const closeDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: tz }).format(state.closeAt);
   const closeTime = formatClock(state.closeAt, { locale });
   // Скільки святкувань з трансляцією за свято (смужки — ті, що вже в рейтингу) і скільки часу оцінювання минуло (кільце).
-  const total = state.rows.length + state.ahead.length;
   const firstMidnight = Math.min(...data.zones.map((z) => z.midnightMs));
+  const ahead = aheadProp ? aheadProp.filter((a) => !isRatingOpenFor(minute, a.midnightMs)) : state.ahead;
+  const total = aheadProp ? aheadProp.length : state.rows.length + state.ahead.length;
+  const preStart = preStartProp && minute < firstMidnight;
+  const startDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: tz }).format(firstMidnight);
+  const startTime = formatClock(firstMidnight, { locale });
   const closeProgress = Math.min(1, Math.max(0, (minute - firstMidnight) / (state.closeAt - firstMidnight)));
 
   // «Оцінити» в колонці «Твоя оцінка» — оцінка на місці чату (на телефоні — шторкою), власник 2026-11-07.
@@ -94,9 +121,28 @@ export function RatingPage() {
     <div id="content" tabIndex={-1} className={cn(s.page, 'focus:outline-none')} data-page="S-RATING">
       <header className={s.head}>
         <h1 className={s.h1}>{t('title')}</h1>
-        <p className={s.sub}>{t('subtitle')}</p>
+        <p className={s.sub}>{t('subtitle', SEASON_VALUES)}</p>
       </header>
 
+      {preStart ? (
+        <section className={s.countdown} aria-label={t('pre.title')} data-rating-countdown="before">
+          <span aria-hidden="true" className={s.cdIcon}>
+            <Icon name="clock" size={22} />
+          </span>
+          <div className={s.cdText}>
+            <p className={s.cdTitle}>{t('pre.title')}</p>
+            <p className={s.cdMeta}>{t('pre.meta', { date: startDate, time: startTime })}</p>
+          </div>
+          {ready ? (
+            <div className={s.cdTimer}>
+              <span className={s.cdLabel}>{t('pre.toStart')}</span>
+              <span className={s.cdValue} role="timer">
+                {formatDurationShort(firstMidnight - now)}
+              </span>
+            </div>
+          ) : null}
+        </section>
+      ) : (
       <section className={s.countdown} aria-label={t('toClose')} data-rating-countdown={state.closed ? 'closed' : 'open'}>
         <span aria-hidden="true" className={s.cdIcon}>
           <Icon name="clock" size={22} />
@@ -114,6 +160,7 @@ export function RatingPage() {
           </div>
         ) : null}
       </section>
+      )}
 
       {toRate.length && !state.closed ? (
         <section aria-labelledby="rating-rate" className={s.section}>
@@ -234,7 +281,9 @@ export function RatingPage() {
             </ol>
           </>
         ) : status === 'ready' ? (
-          <p className={s.empty}>{filter === 'mine' ? t('noneMine') : t('none')}</p>
+          <p className={s.empty} data-rating-empty={preStart ? 'before' : undefined}>
+            {filter === 'mine' ? t('noneMine') : preStart ? t('pre.none') : t('none')}
+          </p>
         ) : status === 'error' ? (
           // Стан для `http` (сервер не відповів); у `sim` — `?simFail=rating.board:network`.
           <div role="alert" className={s.loadError} data-rating-error="load">
@@ -259,7 +308,7 @@ export function RatingPage() {
         ) : null}
       </section>
 
-      {state.ahead.length && !state.closed ? (
+      {ahead.length && !state.closed ? (
         <section aria-labelledby="rating-ahead" className={s.section}>
           <div className={s.sectionHead}>
             <h2 id="rating-ahead" className={s.h3}>
@@ -268,7 +317,7 @@ export function RatingPage() {
             <span className={s.sectionSub}>{t('aheadSub')}</span>
           </div>
           <ul className={s.ahead}>
-            {state.ahead.map((a) => (
+            {ahead.map((a) => (
               <li key={a.eventId} className={s.aheadItem}>
                 <Flag code={a.flagCode} diameter={18} decorative />
                 <b>{a.city}</b>
