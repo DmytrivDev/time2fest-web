@@ -109,6 +109,47 @@ const browser = await chromium.launch();
   await context.close();
 }
 
+// 1b. Сторінки передстарту (ціни, кімната, паспорт, рейтинг, режим вечірки, допомога) кожною мовою збірки:
+//     код 200, маркер сторінки `data-page`, мова `data-locale` і `<html lang>`, без помилок сторінки.
+//     Англійська — з префіксом `--prefix` (порожній для домену, `/en` для демо), решта — `/uk/`, `/es/`, `/fr/`.
+{
+  const pages = [
+    ['/pricing/', 'S-PL-PRICING'],
+    ['/room/', 'S-PL-ROOM'],
+    ['/passport/', 'S-PL-PASSPORT'],
+    ['/rating/', 'S-PL-RATING'],
+    ['/tv/', 'S-PL-TV'],
+    ['/tv-info/', 'S-PL-TV-INFO'],
+    ['/help/', 'S-PL-LEGAL-help'],
+  ];
+  const locales = [
+    ['uk', '/uk'],
+    ['en', en],
+    ['es', '/es'],
+    ['fr', '/fr'],
+  ];
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  for (const [loc, prefix] of locales) {
+    for (const [path, marker] of pages) {
+      const res = await page.goto(`${base}${prefix}${path}`, { waitUntil: 'load' });
+      check(res?.status() === 200, `${prefix}${path}: код 200`);
+      check(
+        (await page.locator(`[data-page="${marker}"][data-locale="${loc}"]`).count()) === 1,
+        `${prefix}${path}: маркер ${marker} мови ${loc}`,
+      );
+      check(
+        (await page.evaluate(() => document.documentElement.lang)) === loc,
+        `${prefix}${path}: <html lang="${loc}">`,
+      );
+    }
+  }
+  check(errors.length === 0, `сторінки передстарту без помилок${errors.length ? `: ${errors[0]}` : ''}`);
+  await context.close();
+}
+
 // 2. Підказка мови: браузер українською на англійській сторінці; без автоматичного перекидання.
 {
   const context = await browser.newContext({
