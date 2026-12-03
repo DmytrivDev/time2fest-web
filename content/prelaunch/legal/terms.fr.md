@@ -113,7 +113,7 @@ Vous pouvez partager des liens vers le site et les cartes « partager » qu’il
 
 ## Disponibilité et responsabilité {#liability}
 
-Le site est fourni « en l’état » et « selon sa disponibilité ». Il dépend de tiers (YouTube, fournisseurs d’hébergement et de réseau, notre revendeur agréé (Merchant of Record), le fournisseur d’IA) et d’internet. Nous faisons de notre mieux pour qu’il fonctionne sans accroc, mais nous ne garantissons pas un fonctionnement ininterrompu ou sans erreur, et les événements peuvent commencer à une autre heure que celle indiquée.
+Le site est fourni « en l’état » et « selon sa disponibilité ». Il dépend de tiers (YouTube, fournisseurs d’hébergement et de réseau, Creem, le vendeur (merchant of record), le fournisseur d’IA) et d’internet. Nous faisons de notre mieux pour qu’il fonctionne sans accroc, mais nous ne garantissons pas un fonctionnement ininterrompu ou sans erreur, et les événements peuvent commencer à une autre heure que celle indiquée.
 
 Dans la mesure permise par la loi, nous ne sommes pas responsables des pertes indirectes ou consécutives, ni des diffusions et contenus de tiers. Notre responsabilité totale envers vous est limitée au montant que vous avez payé pour le Pass au cours des 12 mois précédant la réclamation. Ces limites ne s’appliquent pas à la responsabilité pour faute intentionnelle ou négligence grave, pour décès ou dommage corporel, ni à vos droits lorsqu’un produit n’est pas livré ou ne correspond pas à sa description. Si nous cessons d’exploiter le site avant la fin de la célébration pour laquelle vous avez acheté un Pass, vous pouvez demander un remboursement.
 

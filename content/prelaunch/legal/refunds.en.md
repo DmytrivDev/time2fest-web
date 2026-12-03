@@ -16,7 +16,7 @@ What the Pass includes is described in the [Terms of Use](/terms/) and on the [p
 
 ## How payment works {#payment}
 
-Payments are processed by our authorised reseller (Merchant of Record); its name is shown on the checkout page and on your receipt. It acts as the seller: you pay on its secure checkout page, and it issues your receipt and handles taxes, refunds and chargebacks. We never see your card details. The Pass becomes active within seconds after the payment is confirmed.
+The Pass is sold by Creem (Armitage Labs OÜ, Estonia), our merchant of record; its name is shown on the checkout page and on your receipt. You pay on Creem’s secure checkout page, and Creem issues your receipt and handles taxes, refunds and chargebacks. We never see your card details. The Pass becomes active within seconds after the payment is confirmed.
 
 ## When you get a refund {#refund}
 

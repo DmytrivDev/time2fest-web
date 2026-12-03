@@ -16,7 +16,7 @@ Le contenu du Pass est décrit dans les [Conditions d’utilisation](/terms/) et
 
 ## Comment fonctionne le paiement {#payment}
 
-Les paiements sont traités par notre revendeur agréé (Merchant of Record) ; son nom figure sur la page de paiement et sur votre reçu. Il agit en tant que vendeur : vous payez sur sa page de paiement sécurisée, et il émet votre reçu et gère les taxes, les remboursements et les rétrofacturations. Nous ne voyons jamais les données de votre carte. Le Pass est activé quelques secondes après la confirmation du paiement.
+Le Pass est vendu par Creem (Armitage Labs OÜ, Estonie), notre vendeur (merchant of record) ; son nom figure sur la page de paiement et sur votre reçu. Vous payez sur la page de paiement sécurisée de Creem, et Creem émet votre reçu et gère les taxes, les remboursements et les rétrofacturations. Nous ne voyons jamais les données de votre carte. Le Pass est activé quelques secondes après la confirmation du paiement.
 
 ## Quand vous êtes remboursé {#refund}
 

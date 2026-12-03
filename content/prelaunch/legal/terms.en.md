@@ -113,7 +113,7 @@ You may share links to the site and the “share” cards it offers, and quote s
 
 ## Availability and liability {#liability}
 
-The site is provided “as is” and “as available”. It depends on third parties (YouTube, hosting and network providers, our authorised reseller (Merchant of Record), the AI provider) and on the internet. We do our best to keep it running smoothly, but we don’t guarantee uninterrupted or error-free operation, and events may start at a different time than shown.
+The site is provided “as is” and “as available”. It depends on third parties (YouTube, hosting and network providers, Creem, the seller (merchant of record), the AI provider) and on the internet. We do our best to keep it running smoothly, but we don’t guarantee uninterrupted or error-free operation, and events may start at a different time than shown.
 
 To the extent permitted by law, we are not liable for indirect or consequential loss, or for third-party streams and content. Our total liability to you is limited to the amount you paid for the Pass in the 12 months before the claim. These limits do not apply to liability for intent or gross negligence, for death or personal injury, or to your rights when a product is not delivered or does not match its description. If we stop running the site before the end of the celebration for which you bought a Pass, you can ask for a refund.
 

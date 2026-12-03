@@ -113,7 +113,7 @@ Puede compartir enlaces al sitio y las tarjetas para «compartir» que ofrece, y
 
 ## Disponibilidad y responsabilidad {#liability}
 
-El sitio se ofrece «tal cual» y «según disponibilidad». Depende de terceros (YouTube, proveedores de alojamiento y de red, nuestro revendedor autorizado (Merchant of Record), el proveedor de IA) y de internet. Hacemos todo lo posible para que funcione sin problemas, pero no garantizamos un funcionamiento ininterrumpido o libre de errores, y los eventos pueden empezar a una hora distinta de la indicada.
+El sitio se ofrece «tal cual» y «según disponibilidad». Depende de terceros (YouTube, proveedores de alojamiento y de red, Creem, el vendedor (merchant of record), el proveedor de IA) y de internet. Hacemos todo lo posible para que funcione sin problemas, pero no garantizamos un funcionamiento ininterrumpido o libre de errores, y los eventos pueden empezar a una hora distinta de la indicada.
 
 En la medida en que lo permita la ley, no somos responsables de pérdidas indirectas o consecuentes, ni de las transmisiones y contenidos de terceros. Nuestra responsabilidad total frente a usted se limita al importe que haya pagado por el Pase en los 12 meses anteriores a la reclamación. Estos límites no se aplican a la responsabilidad por dolo o negligencia grave, por muerte o lesiones personales, ni a sus derechos cuando un producto no se entrega o no se corresponde con su descripción. Si dejamos de gestionar el sitio antes del final de la celebración para la que compró un Pase, puede solicitar un reembolso.
 

@@ -183,7 +183,7 @@
         "faq": {
           "a4": "Por ahora no: el pase es personal y funcionará para quien lo consiga.",
           "a1": "No. El pase se paga una sola vez y vale para el Año Nuevo {season}; no hay cobros automáticos.",
-          "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te reembolsamos, sin dar motivos. Detalles en «Pagos y reembolsos»."
+          "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos»."
         },
         "page": {
           "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción"
@@ -389,7 +389,7 @@
         "title": "Más fiesta por $7",
         "price": "$7",
         "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción",
-        "fine": "Los pagos los procesa Creem, nuestro Merchant of Record. Sin publicidad."
+        "fine": "El pase lo vende Creem, nuestro vendedor oficial (merchant of record). Sin publicidad."
       }
     },
     "header": {
@@ -519,7 +519,7 @@
       "sellerQ": "¿Por qué el recibo dice Creem y no Time2Fest?",
       "sellerA": "Creem es nuestro Merchant of Record, es decir, el vendedor oficial del pase. Cobra el pago, emite el recibo y gestiona los impuestos, los reembolsos y las devoluciones de cargo. Nunca vemos los datos de tu tarjeta.",
       "refundQ": "¿Cómo pido un reembolso?",
-      "refundA": "En los 30 días siguientes al pago, escribe a <mail>{email}</mail> y te reembolsamos, sin dar motivos. Respondemos en un máximo de 3 días hábiles. Tras el reembolso, el pase se desactiva.",
+      "refundA": "En los 30 días siguientes al pago, escribe a <mail>{email}</mail> y te devolvemos el precio íntegro, sin dar motivos. Respondemos en un máximo de 3 días hábiles. Un pago erróneo (un segundo pase, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva.",
       "backQ": "¿Cuándo vuelve el dinero a mi tarjeta?",
       "backA": "Gestionamos el reembolso a través de Creem al método de pago original. Cuándo aparece en tu cuenta depende de tu banco.",
       "euQ": "Estoy en la UE o en el Reino Unido: ¿y los 14 días?",
@@ -1273,7 +1273,7 @@
       "q1": "¿Es una suscripción? ¿Me cobrarán otra vez?",
       "a1": "No. El pase se paga una sola vez y vale toda la temporada 2026/27; no hay cobros automáticos.",
       "q3": "¿Cómo recupero mi dinero?",
-      "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te reembolsamos, sin dar motivos. Detalles en «Pagos y reembolsos».",
+      "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos».",
       "q4": "¿Se puede regalar el pase?",
       "a4": "Por ahora no: el pase pertenece a quien lo paga, funciona en el dispositivo del pago y se vincula a la primera cuenta con la que inicies sesión aquí (solo una vez)."
     },
@@ -1755,7 +1755,7 @@
       "passQ": "¿En qué se diferencia un brindis del pase?",
       "passA": "El Pase de Año Nuevo es un pago único de $7 para este Año Nuevo. Activa funciones: programa y recordatorios, mapa del recorrido, insignia en el chat. Todas las transmisiones y el chat son gratis para todos.",
       "refundQ": "¿Cómo recupero mi dinero?",
-      "refundA": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te reembolsamos, sin dar motivos. Detalles en «Pagos y reembolsos».",
+      "refundA": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos».",
       "checkQ": "¿Y si mi brindis no pasa la revisión?",
       "checkA": "Revisamos el texto antes del pago: no se admiten enlaces, datos de contacto ni insultos. Te marcaremos qué cambiar y no te cobraremos nada."
     }
