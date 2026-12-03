@@ -261,7 +261,7 @@
         "title": "Más fiesta por $7",
         "price": "$7",
         "priceNote": "pago único, para el Año Nuevo {season} · sin suscripción",
-        "fine": "Los pagos los procesa nuestro revendedor autorizado (Merchant of Record). Sin publicidad."
+        "fine": "Los pagos los procesa Creem, nuestro Merchant of Record. Sin publicidad."
       }
     },
     "header": {
@@ -281,7 +281,8 @@
     "home": {
       "cardsNote": "Por ahora tenemos historias de {count, plural, one {# país} other {# países}} y vamos añadiendo el resto.",
       "allCountries": "Los 246 países y territorios",
-      "passMore": "Más sobre el pase"
+      "passMore": "Más sobre el pase",
+      "passBuy": "Conseguir el pase"
     },
     "countries": {
       "title": "Países del mundo: cuándo llega el Año Nuevo",

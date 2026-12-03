@@ -710,7 +710,8 @@
     "home": {
       "cardsNote": "So far we have stories about {count, plural, one {# country} other {# countries}}, and we’re adding the rest.",
       "allCountries": "All 246 countries and territories",
-      "passMore": "More about the Pass"
+      "passMore": "More about the Pass",
+      "passBuy": "Get the Pass"
     },
     "countries": {
       "title": "Countries of the world: when New Year arrives",
@@ -837,7 +838,7 @@
         "title": "More from the celebration — for $7",
         "price": "$7",
         "priceNote": "one-time, for New Year {season} · no subscription",
-        "fine": "Payments are processed by our authorised reseller (Merchant of Record). No ads."
+        "fine": "Payments are processed by Creem, our Merchant of Record. No ads."
       },
       "what": {
         "videoSoon": "We’re making a short video about Time2Fest. It’ll be here soon.",
