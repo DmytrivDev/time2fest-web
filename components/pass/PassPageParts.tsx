@@ -91,21 +91,37 @@ export function TicketArt({
   );
 }
 
-export function Hero({ active, ticket }: { active: boolean; ticket?: Parameters<typeof TicketArt>[0] }) {
+/**
+ * `priceLabel` — ціна міткою біля назви «Новорічний пас» (передстартовий сайт, рішення власника 2026-12-02), а не окремим
+ * рядком під нею; мітка — того ж вигляду, що «Пас активний».
+ */
+export function Hero({ active, ticket, priceLabel = false }: { active: boolean; ticket?: Parameters<typeof TicketArt>[0]; priceLabel?: boolean }) {
   const passPrice = useSitePrices().pass;
   const t = useTranslations('pass.page');
+  const title = (
+    <h1 id="pass-title" className={s.title}>
+      {t('title')}
+    </h1>
+  );
   return (
     <section aria-labelledby="pass-title" className={cn(s.gold, s.hero)}>
       <TicketArt {...ticket} />
       <div className={s.heroText}>
-        <h1 id="pass-title" className={s.title}>
-          {t('title')}
-        </h1>
+        {priceLabel && !active ? (
+          <div className={s.titleRow}>
+            {title}
+            <span className={cn(s.activePill, s.pricePill)} data-row="price">
+              {formatUsd(passPrice)}
+            </span>
+          </div>
+        ) : (
+          title
+        )}
         {active ? (
           <span className={s.activePill} data-row="active">
             ✓ {t('active')}
           </span>
-        ) : (
+        ) : priceLabel ? null : (
           <span className={s.price}>{formatUsd(passPrice)}</span>
         )}
         <span className={s.priceNote}>{active ? t('activeNote') : t('priceNote', SEASON_VALUES)}</span>
