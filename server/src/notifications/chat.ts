@@ -2,10 +2,10 @@
  * SPEC-19 W48 — the `reply` item from `chat.reply` (AC-55, EC-15, NFR-10), application ring. The event is published only
  * for a visible reply (a held one only on release), so a held message gives no item until it is released.
  * The person answered (`toSubject`) needs an active pass of the first open season; the `reply` toggle is the service's
- * settings gate. The item is `reply:<season>:<messageId>` with `params {messageId, nick, text}` (text cut to 90); the text
- * is read from the stored message (the event carries none) and never logged. A message gone or hidden since → nothing.
- * The store keeps only the message id of a reply row and resolves nick/text when the list is read (S19-22), so a reply
- * later removed by moderation, deleted, or written by an erased account disappears from the list with its text.
+ * settings gate. The item is `reply:<season>:<messageId>` and stores only `params {messageId}` (S19-22): the nick and the
+ * text (cut to 90) are resolved from the message when the list is read, through the chat visibility filter, so a reply
+ * later held, removed by moderation, deleted, or written by an erased account disappears from the list with its text.
+ * The text is never logged. A message gone or hidden at event time → no item.
  */
 import { firstOpenSeason, type SeasonCtx } from '../domain/rights/passSeason';
 import { notifKeys } from '../domain/notifications/keys';

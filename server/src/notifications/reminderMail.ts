@@ -134,6 +134,7 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
   const key = deps.unsubscribeKey();
   const site = deps.siteUrl();
   let refused = false;
+  let refusedCount = 0;
 
   async function one(r: Recipient): Promise<void> {
     const claim = await q.query(
@@ -171,6 +172,7 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
       else if (res.reason === 'unavailable') {
         outcome = 'refused';
         refused = true;
+        refusedCount += 1;
         alarm();
       } else outcome = 'recipient';
     }
@@ -199,6 +201,8 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
     after = page[page.length - 1]?.subject_id ?? after;
     if (page.length < REMINDER_PAGE) break;
   }
+  if (result.sent > 0) metric('reminder.sent', { count: result.sent });
+  if (refusedCount > 0) metric('reminder.refused', { count: refusedCount });
   metric('reminder.mails', { eligible: result.eligible, sent: result.sent, skipped: result.skipped });
   deps.log.info({ event: 'notif_reminder_mail', events: eventIds.length, eligible: result.eligible, sent: result.sent, lateMs: group.lateMs });
   return result;

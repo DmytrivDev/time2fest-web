@@ -160,7 +160,10 @@ export function createMailService(o: MailServiceOptions): MailService {
         fallbackCeiling: o.ceilings.fallback,
       });
       if (admission === 'refuse') return { ok: false, reason: 'unavailable' };
-      const fallbackRoom = fallbackCount < o.ceilings.fallback;
+      // SPEC-19 AC-61: a reminder never goes to the fallback (not by ceiling, broken primary, spill-over or failure).
+      const noFallback = msg.class === 'reminder';
+      const fallbackRoom = !noFallback && fallbackCount < o.ceilings.fallback;
+      if (noFallback && (await isBroken(MAIL_PRIMARY, now.getTime()))) return { ok: false, reason: 'unavailable' };
       if (admission === 'fallback' || (await isBroken(MAIL_PRIMARY, now.getTime()))) {
         return viaFallback(msg, now, day, fallbackRoom);
       }
@@ -185,7 +188,7 @@ export function createMailService(o: MailServiceOptions): MailService {
           alarm.raise({ level: 'page', source: 'mail', code: 'mail/provider-failover', details: { provider: MAIL_PRIMARY } });
         }
       }
-      return fallbackTried ? allDown() : viaFallback(msg, now, day, fallbackRoom);
+      return fallbackTried || noFallback ? allDown() : viaFallback(msg, now, day, fallbackRoom);
     },
   };
 }
