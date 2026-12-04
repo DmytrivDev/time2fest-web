@@ -180,6 +180,8 @@ export interface LegalDocViewProps {
   wrap?: (content: ReactNode, toTop: ReactNode) => ReactNode;
   /** Примітка під датою (передстартовий сайт: «діє англійська версія», коли тексту мовою сторінки немає). */
   notice?: ReactNode;
+  /** Додатковий вміст у кінці розділу за його id (передстартовий сайт, «Допомога»: форма звернення в «Напиши нам»). */
+  sectionExtra?: (id: string) => ReactNode;
 }
 
 export function LegalDocView({
@@ -189,6 +191,7 @@ export function LegalDocView({
   email = 'support@time2fest.com',
   wrap,
   notice,
+  sectionExtra,
 }: LegalDocViewProps) {
   const t = useTranslations('legal');
   const announce = useAnnounce();
@@ -292,6 +295,7 @@ export function LegalDocView({
               {sec.blocks.map((b, j) => (
                 <Block key={j} b={b} hrefFor={hrefFor} />
               ))}
+              {sectionExtra?.(sec.id)}
             </section>
           ))}
 

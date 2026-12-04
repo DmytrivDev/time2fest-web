@@ -1,7 +1,7 @@
 'use client';
 
 /** Оболонка сторінки мовного дерева: дані мовою сторінки, шапка, вміст, підвал, підказка мови. */
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/components/primitives/cn';
 import p from '@/components/prefest/prefest.module.css';
@@ -17,6 +17,7 @@ import { SiteProvider } from './SiteProvider';
 import { OverlayManager } from '@/components/shell/OverlayManager';
 import shell from '@/app/(live)/live-shell.module.css';
 import s from './site.module.css';
+import { usePinnedGridCols } from './usePinnedGridCols';
 
 /** «Перейти до вмісту» мовою сторінки: перше в порядку Tab, видно лише у фокусі (як `SkipLinks` сайту). */
 function SkipLink({ to }: { to: string }) {
@@ -42,6 +43,7 @@ export function SiteShell({
   skipTo = 'content',
   solo = false,
   pinned = false,
+  sideInPage = false,
   children,
 }: {
   site: SiteData;
@@ -67,9 +69,16 @@ export function SiteShell({
    * за сторінкою; головна — рішення власника 2026-12-03). Пас має власну праву колонку (картка оформлення), вікно стає на її місце.
    */
   pinned?: boolean;
+  /**
+   * Місце бічної панелі (`#chat` / `#chat-slot`) ставить сама сторінка (пас, пакет 4.8: вікна — на місці картки
+   * оформлення, як на Vercel); оболонка своєї колонки не малює.
+   */
+  sideInPage?: boolean;
 }) {
   useNotifMigration();
   const tA = useTranslations('a11y');
+  const pageRef = useRef<HTMLDivElement>(null);
+  usePinnedGridCols(pageRef, pinned);
   return (
     <SiteProvider site={site}>
       {/* Вікна сайту (меню, сповіщення, вибір країни графіка, пас…) — через менеджер вікон сайту свята: десктоп і
@@ -77,14 +86,16 @@ export function SiteShell({
           чату, на решті панель поверх сторінки); телефон і планшет-портрет — шторка `Sheet`. Чату на передстарті немає — колонка видна лише з вікном. */}
       <OverlayManager columnHidden>
         <LangPathContext.Provider value={langPath ?? null}>
-          <div className={cn(p.page, s.page)} data-page={page} data-locale={site.locale} data-side-pin={pinned ? '' : undefined}>
+          <div ref={pageRef} className={cn(p.page, s.page)} data-page={page} data-locale={site.locale} data-side-pin={pinned ? '' : undefined}>
             <SkipLink to={skipTo} />
             <SiteHeader locale={site.locale} current={current} overlay={overlay} />
             {/* Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята, id — як у `(live)` (`#chat`,
                 `CHAT_SLOT_ID`); відкрита, поки відкрите вікно (`data-chat-forced` ставить менеджер вікон). */}
-            <aside id="chat" aria-label={tA('sidePanel')} className={s.side} data-chat-hidden="true">
-              <div id="chat-slot" className={s.sideSlot} />
-            </aside>
+            {sideInPage ? null : (
+              <aside id="chat" aria-label={tA('sidePanel')} className={s.side} data-chat-hidden="true">
+                <div id="chat-slot" className={s.sideSlot} />
+              </aside>
+            )}
             {ownMain ? (
               children
             ) : (

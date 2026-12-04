@@ -10,7 +10,7 @@ const SHOW_MS = 1500;
 const FADE_MS = 250;
 
 /** Mac (і iPad з мишею): клавіша масштабу — ⌘. */
-function isMac(): boolean {
+export function isMac(): boolean {
   if (typeof navigator === 'undefined') return false;
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   return /mac|iphone|ipad|ipod/i.test(nav.userAgentData?.platform || nav.platform || nav.userAgent);
@@ -97,7 +97,7 @@ export function MapWheelHint({
 }
 
 /** Коліщатко миші: заокруглене колесо з рифленням; рифлення біжить угору (наблизити), краї колеса притінені. */
-function ScrollWheel() {
+export function ScrollWheel() {
   const id = useId();
   const clip = `${id}-clip`;
   const fade = `${id}-fade`;

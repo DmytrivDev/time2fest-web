@@ -480,6 +480,11 @@
 .nextArt:has(.nextChip) {
   filter: none;
 }
+/* Сцена країни (передстартовий сайт, пакет 4.10): відлік — зверху, над небом сцени. */
+.nextArt[data-scene] .nextChip {
+  top: 18px;
+  transform: translateX(-50%);
+}
 .nextArt :global([data-stamp-art]) {
   filter: grayscale(0.85) brightness(0.45);
 }

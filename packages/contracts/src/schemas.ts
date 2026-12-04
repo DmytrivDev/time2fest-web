@@ -92,3 +92,5 @@ export * from './authorPath.schemas';
 export * from './chat.schemas';
 
 export * from './checkout.schemas';
+
+export * from './support.schemas';

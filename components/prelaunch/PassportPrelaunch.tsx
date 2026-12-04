@@ -10,6 +10,7 @@
 import { useCallback } from 'react';
 import { usePrefest } from '@/components/prefest/PrefestContext';
 import { PassportPage } from '@/components/passport/PassportPage';
+import { KitScene, kitSceneFor } from './KitScene';
 import { utcLabel, viewerTimeZone, zoneOffsetMinutes } from '@/lib/i18n/time';
 
 export function PassportPrelaunch() {
@@ -22,5 +23,13 @@ export function PassportPrelaunch() {
     const tz = viewerTimeZone();
     return site?.zoneCity(tz) || utcLabel(zoneOffsetMinutes(Date.now(), tz));
   }, [site]);
-  return <PassportPage nextPlaceName={nextPlaceName} zoneLabel={zoneLabel} />;
+  // «Наступний штамп» — справжня сцена країни графіка цього поясу (пакет 4.10); сцени немає — синій прямокутник.
+  const nextScene = useCallback(
+    (zoneId: string) => {
+      const iso = model.celebrations.find((c) => c.zoneId === zoneId)?.iso;
+      return <KitScene scene={iso ? kitSceneFor(model, iso, zoneId) : undefined} />;
+    },
+    [model],
+  );
+  return <PassportPage nextPlaceName={nextPlaceName} zoneLabel={zoneLabel} nextScene={nextScene} />;
 }

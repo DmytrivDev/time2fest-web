@@ -15,7 +15,7 @@
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useHeaderUser } from '@/components/auth/session';
 import { PageChat } from '@/components/chat/PageChat';
 import { PathMap } from '@/components/map/PathMap';
@@ -60,11 +60,16 @@ export interface PassportPageProps {
    * «Пояс UTC+14»). Без неї чи без назви — як було.
    */
   nextPlaceName?: (zoneId: string) => string | undefined;
+  /**
+   * Картинка «Наступного штампа» поясу (передстартовий сайт, пакет 4.10): справжня сцена країни з наборів, відлік —
+   * зверху. Без пропа — як було (порожня рамка з колом).
+   */
+  nextScene?: (zoneId: string) => ReactNode;
   /** Місто поясу відвідувача в підзаголовку «час — за твоїм часом (…)» (передстарт: мовою сторінки). Без неї — як було. */
   zoneLabel?: () => string;
 }
 
-export function PassportPage({ nextPlaceName, zoneLabel }: PassportPageProps = {}) {
+export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPageProps = {}) {
   const t = useTranslations('passport');
   const tMap = useTranslations('passport.map');
   const tStamp = useTranslations('windows.achievement');
@@ -186,9 +191,13 @@ export function PassportPage({ nextPlaceName, zoneLabel }: PassportPageProps = {
     return (
       <li className={cn(s.card, s.next)} data-next={next.kind}>
         <span aria-hidden="true" className={s.nextStrip} />
-        <div className={s.nextArt}>
+        <div className={s.nextArt} data-scene={!sched && nextScene ? '' : undefined}>
           {next.kind === 'schedule' ? (
             <StampArt illustrationId={data.countriesByIso.get(next.country.iso)?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: next.country.place.split(' · ')[0]!.toLocaleUpperCase('uk') })} />
+          ) : nextScene ? (
+            <span aria-hidden="true" className={s.nextBlank}>
+              <span className={s.nextBlankIn}>{nextScene(next.zoneId)}</span>
+            </span>
           ) : (
             <span aria-hidden="true" className={s.nextBlank}>
               <span className={s.nextBlankIn}>
@@ -198,7 +207,7 @@ export function PassportPage({ nextPlaceName, zoneLabel }: PassportPageProps = {
           )}
           <span className={s.nextChip}>
             <Icon name="clock" size={16} />
-            {nextChip}
+            {!sched && nextScene ? t('nextIn', { time: formatDurationShort(next.midnightMs - now) }) : nextChip}
           </span>
         </div>
         <div className={s.cardBody}>

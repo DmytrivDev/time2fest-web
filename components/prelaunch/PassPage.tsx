@@ -13,7 +13,7 @@ import { cn } from '@/components/primitives/cn';
 import { ReturnNotice } from '@/components/checkout/ReturnNotice';
 import { PassBuy, usePassView } from '@/components/pass/PassBuy';
 import { useOrderUpdates } from '@/lib/api/hooks/checkout';
-import { refreshDeviceSession } from '@/lib/prelaunch/deviceSession';
+import { refreshAfterPayment } from '@/lib/prelaunch/deviceSession';
 import { resumePassFlow } from '@/stores/pass';
 import { Hero } from '@/components/pass/PassPageParts';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
@@ -27,13 +27,13 @@ import { SiteShell } from './SiteShell';
 /** Питання сторінки паса (`PassPageParts`), з «Як повернути гроші?» — 30 днів, без пояснення причини (редакція 2026-12-03). */
 const PASS_FAQ = [1, 3, 4] as const;
 
-/** Оплата пасу: відновлення незавершеної оплати після перезавантаження й свіжа сесія пристрою, коли замовлення оплачено. */
+/** Оплата пасу: відновлення незавершеної оплати після перезавантаження; замовлення оплачено — свіжа сесія пристрою й сповіщення (4.23). */
 function PaymentSync() {
   useEffect(() => {
     void resumePassFlow();
   }, []);
   useOrderUpdates((o) => {
-    if (o.status === 'paid' || o.status === 'refunded') void refreshDeviceSession();
+    if (o.status === 'paid' || o.status === 'refunded') refreshAfterPayment();
   });
   return null;
 }
@@ -64,7 +64,15 @@ function Body() {
         className={cn('t2f-chat-log t2f-slot-body', ps.card, pl.buyCard)}
         data-block="pass-buy"
       >
-        <PassBuy variant="page" />
+        {/* Пакет 4.8 (як на Vercel): меню, сповіщення та інші вікна на десктопі стають на місце картки оформлення —
+            `#chat-slot` усередині картки; закрили — оформлення повертається з усім уже введеним (воно лише сховане). На
+            телефоні вікна — шторкою, місце порожнє. */}
+        <div id="chat" className={pl.passSide} data-chat-hidden="true">
+          <div id="chat-slot" className={pl.passSlot} />
+        </div>
+        <div className={pl.passBuyBody}>
+          <PassBuy variant="page" />
+        </div>
       </section>
       <PassPerksShowcase />
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}
@@ -80,7 +88,7 @@ function Body() {
 
 export function PassPage({ site }: { site: SiteData }) {
   return (
-    <SiteShell site={site} current="pass" page="S-PL-PASS">
+    <SiteShell site={site} current="pass" page="S-PL-PASS" sideInPage>
       <Body />
     </SiteShell>
   );

@@ -12,6 +12,7 @@ import legal from '@/components/legal/legal.module.css';
 import { usePrefest } from '@/components/prefest/PrefestContext';
 import type { LegalDoc } from '@/lib/prelaunch/legal';
 import type { SiteData } from '@/lib/prelaunch/site';
+import { HelpContactForm } from './HelpContactForm';
 import { SITE } from './SiteFooter';
 import { SiteShell } from './SiteShell';
 
@@ -33,6 +34,15 @@ function Body({ doc, docs }: { doc: LegalDoc; docs: LegalDoc[] }) {
       docs={docs}
       email={SITE.email}
       hrefFor={(href) => (site && href.startsWith('/') ? site.href(href) : href)}
+      // «Допомога» (пакет 4.21): форма звернення — у розділі «Напиши нам».
+      sectionExtra={
+        doc.id === 'help'
+          ? (id) =>
+              id === 'contact' ? (
+                <HelpContactForm supportEmail={SITE.email} privacyHref={site ? site.href('/privacy/') : '/privacy/'} />
+              ) : null
+          : undefined
+      }
       wrap={(content, toTop) => (
         <>
           <div

@@ -4,7 +4,7 @@
  * Шапка мовного дерева — та сама, що на сайті (`components/shell/Header` і його стилі `header.module.css`): лого,
  * «Головна · Країни · Ціни» текстом, «Новорічний пас» — окрема золота кнопка праворуч, капсула «моє» як на сайті
  * (дзвіночок | «Увійти» / аватар → кабінет | «Меню»; з 2026-12-01). Дзвіночок і «Меню» відкривають вікна менеджера вікон сайту свята (`O-NOTIF`, `O-MENU`, пакет 3.1): десктоп — прикріплена бічна панель праворуч, телефон — шторка; одне вікно змінює інше;
- * сповіщення й налаштування — з сервера (адаптер `http`, SPEC-19; старі налаштування пристрою переносить `lib/prelaunch/notifMigration`). Пас уже є — кнопки паса немає. Без «Сказати тост». Перемикач мов — свій (рішення власника 2026-11-18: «вибір мови лишається як зараз»).
+ * сповіщення й налаштування — з сервера (адаптер `http`, SPEC-19; старі налаштування пристрою переносить `lib/prelaunch/notifMigration`). Пас уже є — кнопки паса немає. Без «Сказати тост». Перемикача мов у шапці немає — мови в «Меню» й підвалі (пакет 4.2, рішення власника 2026-12-04).
  * Закріплена завжди (рішення власника 2026-11-19): на головній при вході прозора поверх банера, з прокручуванням
  * стає залитою; на інших сторінках — залита одразу.
  */
@@ -23,7 +23,6 @@ import type { Locale } from '@/i18n/locales';
 import { useUnreadNotifCount } from '@/lib/api/hooks/notifications';
 import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { isPageEnabled, localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
-import { LangSwitch } from './LangSwitch';
 import { SiteMenuBody } from './SiteMenu';
 import s from './site.module.css';
 
@@ -137,7 +136,7 @@ export function SiteHeader({
             ))}
           </nav>
           <span className={hs.spacer} />
-          <LangSwitch locale={locale} className={s.langDesktop} />
+          {/* Мови — лише в «Меню» (пакет 4.2, рішення власника 4.12): у шапці — пас, дзвіночок, користувач, меню. */}
           {isPageEnabled('pass') && !hasPass ? (
             <NextLink
               href={localeHref(locale, PAGES.pass)}
@@ -160,6 +159,12 @@ export function SiteHeader({
               className={cn('t2f-focus', hs.icon, hs.bell, unread > 0 && hs.bellOn)}
             >
               <Icon name="bell" size={20} />
+              {/* Пакет 4.23 (як на Vercel, `components/shell/Header`): лічильник непрочитаних на дзвіночку. */}
+              {unread > 0 ? (
+                <span aria-hidden="true" className={hs.badge} data-bell-badge="">
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              ) : null}
             </button>
             <span aria-hidden="true" className={hs.sep} />
             {user ? (

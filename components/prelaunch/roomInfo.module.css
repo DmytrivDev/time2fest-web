@@ -44,10 +44,19 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-/* Десктоп: не нижча за колонку чату сайту (560 px) — у ній відкривається «Поділитися» з карткою й кнопками. */
+/* Десктоп (пакет 4.17): висота — як у справжнього чату й бічної панелі сайту (висота вікна − 104 px у межах 560…840,
+   `live-shell` / `.side`), прикріплений під шапкою, як справжній. */
 @media (min-width: 1200px) {
+  .mock {
+    align-items: start;
+  }
   .chat {
+    position: sticky;
+    top: calc(var(--header-height-desktop) + var(--spacing-4));
+    height: calc(100vh - 104px);
+    height: calc(100dvh - 104px);
     min-height: 560px;
+    max-height: 840px;
   }
 }
 .chatIn {
@@ -57,8 +66,28 @@
   flex-direction: column;
 }
 
-/* «Що буде в кімнаті» — рамка «Коротко» «Цін» (`legal.short` + `pricingRefund`), не ширша за текст. */
-.facts {
-  max-width: 760px;
+/* «Що буде в кімнаті» (пакет 4.16) — рамка «Коротко» «Цін» (`legal.short` + `pricingRefund`) на всю ширину колонки:
+   «Відкривається 31 грудня» — рядком угорі, факти — сіткою у дві колонки (на телефоні — одна), рядки однієї висоти. */
+.facts.facts {
+  max-width: none;
   margin-top: 20px !important;
+  padding: 24px 28px;
+  gap: 20px;
+}
+.facts > p {
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgb(252 226 134 / 0.2);
+}
+.facts ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 40px;
+}
+@media (max-width: 767.98px) {
+  .facts.facts {
+    padding: 20px 18px;
+  }
+  .facts ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
 }

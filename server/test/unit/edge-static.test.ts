@@ -58,6 +58,8 @@ describe('edge privacy, static (SPEC-05)', () => {
       'endpoints/checkout.ts',
       // SPEC-19 S19-21: the rating vote limit per client (10 distinct voters per event per hour) keys on the daily fingerprint.
       'endpoints/rating.ts',
+      // Prelaunch package 4.21: the Help contact form limits per client (3 / 10 min, 10 / day) key on the daily fingerprint.
+      'endpoints/supportContact.ts',
     ]);
     const calls = /\b(fingerprintOf|daySalts)\(|\.ipDay\(/;
     const found = files(SRC).filter((f) => calls.test(readFileSync(f, 'utf8'))).map(rel);
