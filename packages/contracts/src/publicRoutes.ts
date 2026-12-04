@@ -42,4 +42,14 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     // YouTube data must not be served from an old fallback copy (YouTube API Services policy, security S12-02).
     r2MaxAgeMs: 86_400_000,
   },
+  {
+    // Public celebrations rating board (SPEC-19): no personal data, `mine` lives at `/api/me/rating-votes`.
+    key: 'rating',
+    path: '/api/rating',
+    allowedParams: [],
+    freshMs: 15_000,
+    staleMs: 120_000,
+    r2Copy: 'rating/latest.json',
+    cacheTag: 't2f-rating',
+  },
 ];

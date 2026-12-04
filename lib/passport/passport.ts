@@ -12,6 +12,7 @@
 import { regionOf, type RegionKey } from '@/lib/geo/regions';
 import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
+import { isRateableEvent } from '@time2fest/rules/rating';
 import { scheduledCountries, zoneCountryIsos } from '@/lib/schedule/countryZone';
 import { GROUP_ORDER, scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 
@@ -45,7 +46,7 @@ export function continentOf(iso: string, offsetMinutes: number): Continent | nul
  */
 export function isRateable(data: Dataset, eventId: string): boolean {
   const e = data.eventsById.get(eventId);
-  return !!e && e.isMainCelebration && e.type !== 'countdown-only';
+  return !!e && isRateableEvent(e);
 }
 
 export interface PassportStamp {

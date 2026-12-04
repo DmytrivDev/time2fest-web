@@ -16,8 +16,8 @@ import { isRateable } from '@/lib/passport/passport';
 import { countryHref } from '@/lib/live/countryHref';
 import { isRatingClosed, isRatingOpenFor, ratingCloseAt } from '@time2fest/rules/time';
 
-/** «Довіра» m у формулі (адмінка). */
-export const RATING_TRUST = 200;
+// Формула й «довіра» m (200) — у спільних правилах: сайт і сервер рахують однаково.
+export { RATING_TRUST, weightedScore as weighted } from '@time2fest/rules/rating';
 
 export interface RatingRow {
   eventId: string;
@@ -57,10 +57,6 @@ export function ukOrdinal(n: number): string {
   if (two >= 10 && two < 20) return `${n}-те`;
   if (one === 0) return two === 40 ? `${n}-ве` : `${n}-те`;
   return `${n}-${['', 'ше', 'ге', 'тє', 'те', 'те', 'те', 'ме', 'ме', 'те'][one]}`;
-}
-
-export function weighted(mean: number, votes: number, globalMean: number, m = RATING_TRUST): number {
-  return (votes * mean + m * globalMean) / (votes + m);
 }
 
 /** Що дає сервіс рейтингу для побудови рядів (`RatingBoard` без часу закриття). */

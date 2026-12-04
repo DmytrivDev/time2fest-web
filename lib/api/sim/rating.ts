@@ -11,7 +11,8 @@ import type { RatingAggregate, RatingBoard, RatingService } from '../contracts/r
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, Stars } from '@/lib/data/types';
 import { isRateable } from '@/lib/passport/passport';
-import { buildRatingState, weighted, type RatingAggregates, type RatingState } from '@/lib/rating/rating';
+import { placeRows } from '@time2fest/rules/rating';
+import { buildRatingState, type RatingAggregates, type RatingState } from '@/lib/rating/rating';
 import { isRatingOpenFor, ratingCloseAt } from '@time2fest/rules/time';
 import { useGuestStore } from '@/stores/guest';
 
@@ -53,11 +54,7 @@ export function simAggregates(data: Dataset, now: Ms, mine: Readonly<Record<stri
     const mean = votes ? (w.mean * w.votes + (own ?? 0)) / votes : w.mean;
     return { eventId: e.id, mean, votes };
   });
-  const globalMean = base.length ? base.reduce((n, r) => n + r.mean, 0) / base.length : 4.3;
-  const rows: RatingAggregate[] = base
-    .map((r) => ({ ...r, score: weighted(r.mean, r.votes, globalMean), place: 0 }))
-    .sort((a, b) => b.score - a.score || b.votes - a.votes)
-    .map((r, i) => ({ ...r, place: i + 1 }));
+  const rows: RatingAggregate[] = placeRows(base);
   return { rows, totalVotes: rows.reduce((n, r) => n + r.votes, 0), mine };
 }
 
