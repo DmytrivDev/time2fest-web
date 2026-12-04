@@ -29,6 +29,7 @@ import { presenceBeatRoute } from '../endpoints/presence';
 import { realtimeTokenRoute } from '../endpoints/realtimeToken';
 import { siteStateRoute } from '../endpoints/siteState';
 import { stampRoutes } from '../endpoints/stamps';
+import { supportContactRoute } from '../endpoints/supportContact';
 import { timeRoute } from '../endpoints/time';
 import { unsubscribeRoutes } from '../endpoints/unsubscribe';
 import type { RouteRow } from '../endpoints/types';
@@ -61,6 +62,7 @@ export const routeRegistry: readonly RouteRow[] = [
   realtimeTokenRoute,
   siteStateRoute,
   ...stampRoutes,
+  supportContactRoute,
   timeRoute,
   ...unsubscribeRoutes,
 ];

@@ -23,6 +23,7 @@ import { createSmtpTransport } from './adapters/smtpMail';
 import type { MailService } from './mail/ports';
 import { createMailQueue } from './mail/queue';
 import { createMailService, MAIL_FALLBACK, MAIL_PRIMARY } from './mail/service';
+import { turnstileFromEnv } from './adapters/turnstile';
 import { createIdentityMarker } from './adapters/identityMarker';
 import { createPayloadCatalogMeta, createPayloadCatalogStore } from './adapters/payloadCatalog';
 import { createReadinessProbe } from './adapters/readiness';
@@ -368,6 +369,9 @@ export function createDeps(raw: RawEnv, overrides: DepsOverrides = {}): Deps {
   // Mail (SPEC-10 W20): pooled SMTP transports, no connection until the first send; absent without SMTP_HOST.
   const mail = overrides.mail ?? mailServiceFor(env, deps.redis, alarm, log);
   if (mail) deps.mail = mail;
+  // The support contact form's captcha (Turnstile): absent without TURNSTILE_SECRET_KEY (the route then answers 503).
+  const captcha = overrides.captcha ?? turnstileFromEnv(env.vars);
+  if (captcha) deps.captcha = captcha;
   // Text moderation and AI (SPEC-09): built here, timers started only by `startProcessBackground`.
   deps.moderation = overrides.moderation ?? createModeration(env, payload, { clock, alarm, log });
   const tokenSecret = realtime.config.tokenSecret;

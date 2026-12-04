@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { isReducedMotionNow } from '@/lib/a11y/reducedMotion';
 import type { MapCity, MapCountry, MapZone } from '@/lib/map/model';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
 export type Selection =
   | { kind: 'zone'; id: string }
@@ -59,10 +60,13 @@ export function useZoneMapCard(
       : undefined;
   const slotRef = useRef<HTMLDivElement>(null);
   // Відкриття вікна (не перемикання поясу): сторінка прокручується так, щоб верх вікна став під низ мапи.
+  // Передстартовий сайт (пакет 4.6, рішення власника 2026-12-04): прокрутка — при кожному виборі поясу чи країни, а не
+  // лише при першому відкритті вікна.
   const wasOpen = useRef(false);
+  const selKey = IS_PRELAUNCH_BUILD && current ? `${current.zoneId}:${current.iso ?? ''}` : null;
   useEffect(() => {
     const open = Boolean(selectedZoneId);
-    if (open && !wasOpen.current) {
+    if (open && (!wasOpen.current || IS_PRELAUNCH_BUILD)) {
       const el = slotRef.current;
       if (el && typeof window !== 'undefined') {
         const r = el.getBoundingClientRect();
@@ -73,6 +77,7 @@ export function useZoneMapCard(
       }
     }
     wasOpen.current = open;
-  }, [selectedZoneId]);
+    // selKey — новий вибір у межах відкритого вікна (передстарт): ефект іде знову.
+  }, [selectedZoneId, selKey]);
   return { slotRef, panelZone, panelCountry };
 }

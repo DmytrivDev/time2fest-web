@@ -129,10 +129,16 @@ function Body() {
               <tr className={pg.pricingPriceRow}>
                 <th scope="row">{t('priceRow')}</th>
                 <td>{t('priceFree')}</td>
-                <td>
-                  {t('pricePass')}
-                  {buy(cn(p.btnSm, pg.pricingBuyCell))}
-                </td>
+                <td>{t('pricePass')}</td>
+              </tr>
+              {/* Пакет 4.7: «Ціна · Безплатно · $7 разово» — один рядок на одному рівні, кнопка — рядком нижче
+                  (на телефоні рядка немає — кнопка під таблицею). */}
+              <tr className={pg.pricingBuyRow}>
+                <th scope="row">
+                  <span className="sr-only">{t('priceRow')}</span>
+                </th>
+                <td />
+                <td>{buy(cn(p.btnSm, pg.pricingBuyCell))}</td>
               </tr>
             </tbody>
           </table>

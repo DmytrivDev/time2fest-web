@@ -1055,7 +1055,7 @@
       "yes": "Included",
       "no": "Not included",
       "priceRow": "Price",
-      "priceFree": "$0",
+      "priceFree": "Free",
       "pricePass": "$7 once",
       "laterNote": "“from 31.12” — the feature switches on on New Year’s Eve; you can get the Pass earlier.",
       "buy": "Get the Pass",
@@ -1094,6 +1094,33 @@
       "euA": "Your 14-day right of withdrawal stays if you did not tick the box for immediate delivery before payment. The 30-day refund applies to everyone. Details are in the <terms>Terms</terms>.",
       "whenQ": "When can I buy it?",
       "whenA": "Sales open closer to the celebration. The Pass is sold only for the current New Year: it is not sold after the {season} celebration ends."
+    },
+    "helpForm": {
+      "formLabel": "Contact form",
+      "email": "Your email",
+      "topic": "Topic",
+      "topics": {
+        "pass": "New Year Pass and payment",
+        "refund": "Refund",
+        "account": "Sign-in and account",
+        "streams": "Streams and chat",
+        "tech": "Technical problem",
+        "other": "Something else"
+      },
+      "message": "Message",
+      "messagePlaceholder": "Tell us what happened or what you want to ask",
+      "send": "Send",
+      "sending": "Sending…",
+      "sentTitle": "Sent",
+      "sentText": "Thank you! We will reply to {email}.",
+      "again": "Write another",
+      "errEmail": "Check the email address",
+      "errMessage": "Write a little more — at least 10 characters",
+      "errCaptcha": "Confirm that you are not a robot",
+      "errRate": "Too many messages in a short time. Try again later",
+      "errFailed": "Could not send. Try again or write to {email}",
+      "privacy": "We use your email and message only to reply. More in the <link>Privacy Policy</link>.",
+      "changeEmail": "Change email"
     }
   },
   "player": {

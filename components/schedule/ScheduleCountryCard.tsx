@@ -18,6 +18,7 @@ import { thumbOf } from '@/lib/live/thumb';
 import type { ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import s from '@/components/live/streamPicker.module.css';
 import sc from './schedule.module.css';
+import { useScheduleArt } from './scheduleArt';
 
 export function ScheduleCountryCard({
   c,
@@ -35,6 +36,7 @@ export function ScheduleCountryCard({
   const t = useTranslations('schedulePage.zone');
   const tType = useTranslations('liveCards.eventCard.type');
   const thumb = c.row && (c.group === 'live' || c.group === 'webcam') ? thumbOf(c.row) : undefined;
+  const art = useScheduleArt();
   const label =
     c.group === 'live' && c.row
       ? t('liveKind', { kind: tType(STREAM_TYPE_KEY[c.row.kind]) })
@@ -51,6 +53,8 @@ export function ScheduleCountryCard({
             // Мініатюра YouTube: зовнішня адреса, next/image без оптимізації тут зайвий.
             // eslint-disable-next-line @next/next/no-img-element
             <img src={thumb} alt="" loading="lazy" decoding="async" />
+          ) : art ? (
+            art(c)
           ) : (
             <span className={sc.thumbIcon}>
               <Icon name={c.group === 'countdown' ? 'clock' : 'broadcast'} size={20} />

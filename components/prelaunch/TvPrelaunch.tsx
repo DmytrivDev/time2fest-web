@@ -21,7 +21,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { HowToCard } from '@/components/live/HowToCard';
 import type { EventCardStream } from '@/components/live/EventCard';
-import { usePrefestSite } from '@/components/prefest/PrefestContext';
+import { usePrefest, usePrefestSite } from '@/components/prefest/PrefestContext';
+import { KitScene, kitSceneFor } from './KitScene';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { Logo } from '@/components/primitives/Logo';
@@ -98,6 +99,7 @@ function TvParty() {
   const locale = useLocale() as Locale;
   const router = useRouter();
   const site = usePrefestSite();
+  const { model } = usePrefest();
   const now = useNow();
   const clock = useNow({ granularity: 'minute' });
   const schedule = useSchedule();
@@ -217,6 +219,7 @@ function TvParty() {
                   midnightMs={place.event.midnightMs}
                   offsetMinutes={data.zonesById.get(place.event.zoneId)?.offsetMinutes ?? 0}
                   className="size-full"
+                  art={<KitScene scene={kitSceneFor(model, place.event.countryIso, place.event.zoneId)} />}
                 />
               ) : null}
             </div>

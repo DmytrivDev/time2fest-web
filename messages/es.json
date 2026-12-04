@@ -492,7 +492,7 @@
       "yes": "Incluido",
       "no": "No incluido",
       "priceRow": "Precio",
-      "priceFree": "$0",
+      "priceFree": "Gratis",
       "pricePass": "$7 una vez",
       "laterNote": "«desde el 31.12»: la función se activa en Nochevieja; puedes conseguir el pase antes.",
       "buy": "Conseguir el pase",
@@ -531,6 +531,33 @@
       "euA": "Conservas el derecho de desistimiento de 14 días si antes del pago no marcaste la casilla de entrega inmediata. El reembolso en 30 días vale para todos. Detalles en los <terms>Términos</terms>.",
       "whenQ": "¿Cuándo se puede comprar?",
       "whenA": "La venta se abrirá más cerca de la fiesta. El pase se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
+    },
+    "helpForm": {
+      "formLabel": "Formulario de contacto",
+      "email": "Tu correo",
+      "topic": "Tema",
+      "topics": {
+        "pass": "Pase de Año Nuevo y pago",
+        "refund": "Reembolso",
+        "account": "Inicio de sesión y cuenta",
+        "streams": "Transmisiones y chat",
+        "tech": "Problema técnico",
+        "other": "Otro"
+      },
+      "message": "Mensaje",
+      "messagePlaceholder": "Cuéntanos qué pasó o qué quieres preguntar",
+      "send": "Enviar",
+      "sending": "Enviando…",
+      "sentTitle": "Enviado",
+      "sentText": "¡Gracias! Responderemos a {email}.",
+      "again": "Escribir otro",
+      "errEmail": "Revisa la dirección de correo",
+      "errMessage": "Escribe un poco más: al menos 10 caracteres",
+      "errCaptcha": "Confirma que no eres un robot",
+      "errRate": "Demasiados mensajes en poco tiempo. Inténtalo más tarde",
+      "errFailed": "No se pudo enviar. Inténtalo de nuevo o escribe a {email}",
+      "privacy": "Usamos tu correo y tu mensaje solo para responderte. Más en la <link>Política de privacidad</link>.",
+      "changeEmail": "Cambiar correo"
     }
   },
   "prefest": {

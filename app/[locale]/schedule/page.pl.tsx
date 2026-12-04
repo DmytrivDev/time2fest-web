@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '@/components/prelaunch/SiteShell';
-import { SchedulePage } from '@/components/schedule/SchedulePage';
+import { SchedulePrelaunch } from '@/components/prelaunch/SchedulePrelaunch';
 import { localeOf, type LocaleParams } from '@/lib/prelaunch/params';
 import { pageMetadata } from '@/lib/prelaunch/seo';
 import { siteData } from '@/lib/prelaunch/siteData';
@@ -14,7 +14,7 @@ export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await localeOf(params);
   return (
     <SiteShell site={siteData(locale)} current="schedule" page="S-SCHEDULE" solo pinned>
-      <SchedulePage />
+      <SchedulePrelaunch />
     </SiteShell>
   );
 }

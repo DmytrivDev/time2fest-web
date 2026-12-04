@@ -1,0 +1,27 @@
+'use client';
+
+/**
+ * «Мій графік» мовного дерева — наявна сторінка (`components/schedule/SchedulePage`). Картки країн у вікні поясу й
+ * заміни (пакет 4.14): без трансляції — справжня сцена країни з наборів (немає — синій прямокутник); трансляція —
+ * мініатюра трансляції, як і було.
+ */
+import { useCallback, useEffect } from 'react';
+import { usePrefest } from '@/components/prefest/PrefestContext';
+import { SchedulePage } from '@/components/schedule/SchedulePage';
+import { setScheduleArt } from '@/components/schedule/scheduleArt';
+import type { ScheduleCountry } from '@/lib/schedule/scheduleCountry';
+import { KitScene, kitSceneFor } from './KitScene';
+
+export function SchedulePrelaunch() {
+  const { model, data } = usePrefest();
+  const art = useCallback(
+    (c: ScheduleCountry) => {
+      const zoneId = data.eventsById.get(c.eventId)?.zoneId;
+      return <KitScene scene={zoneId ? kitSceneFor(model, c.iso, zoneId) : undefined} />;
+    },
+    [model, data],
+  );
+  // Вікна поясу й заміни живуть у менеджері вікон, поза деревом сторінки, — тому сховище, а не контекст.
+  useEffect(() => setScheduleArt(art), [art]);
+  return <SchedulePage />;
+}

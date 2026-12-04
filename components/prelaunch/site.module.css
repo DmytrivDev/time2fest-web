@@ -192,7 +192,8 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  /* Заголовок колонки — білим, щоб не зливався з пунктами-посиланнями (пакет 4.3). */
+  color: var(--color-text);
 }
 .footLangs,
 .social {
@@ -669,11 +670,20 @@
   color: var(--color-text);
   vertical-align: middle;
 }
-/* Єдина кнопка «Оформити пас» → `/pass/`: на широкому екрані — у клітинці під «$7 разово», на телефоні — під таблицею. */
+/* Єдина кнопка «Оформити пас» → `/pass/`: на широкому екрані — окремим рядком під «$7 разово» (пакет 4.7), на телефоні —
+   під таблицею. Рядок кнопки — без лінії між ним і рядком ціни. */
 .pricingBuyCell.pricingBuyCell {
   display: flex;
-  margin: 10px auto 0;
+  margin: 0 auto;
   width: max-content;
+}
+.pricingCmp tbody tr.pricingBuyRow {
+  border-top: 0;
+}
+.pricingCmp .pricingBuyRow th,
+.pricingCmp .pricingBuyRow td {
+  padding-top: 0;
+  padding-bottom: 20px;
 }
 .pricingBuyBelow.pricingBuyBelow {
   display: none;
@@ -754,7 +764,8 @@
   .pricingCmp .pricingPriceRow td {
     font-size: 15px;
   }
-  .pricingBuyCell.pricingBuyCell {
+  .pricingBuyCell.pricingBuyCell,
+  .pricingCmp .pricingBuyRow {
     display: none;
   }
   .pricingBuyBelow.pricingBuyBelow {
@@ -771,8 +782,8 @@
 /* ── Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята (`app/(live)/live-shell.module.css`: 340 px,
    проміжок 24, sticky 16 px під шапкою, висота вікна − 104 px у межах 560…840, surface, rounded.lg). Чату на передстарті
    немає, тож колонка з’являється лише з вікном (меню, сповіщення, вибір країни графіка): менеджер вікон ставить
-   `data-chat-forced`, панель плавно виїжджає справа, а на сторінках з `pinned` (`data-side-pin`: країни, сторінка країни, графік, паспорт, рейтинг, «Про режим», кімната) вміст (основне й підвал) так само
-   плавно звужується; на решті (головна, документи, «Допомога», ціни, кабінет, вхід) панель поверх сторінки, як на Vercel —
+   `data-chat-forced`, панель з’являється справа одразу, а на сторінках з `pinned` (`data-side-pin`: країни, сторінка країни, графік, паспорт, рейтинг, «Про режим», кімната) вміст (основне й підвал)
+   одразу звужується (пакет 4.1, як на Vercel: без анімації); на решті (головна, документи, «Допомога», ціни, кабінет, вхід) панель поверх сторінки, як на Vercel —
    ліворуч від неї, у тих самих межах 1440 px, що й сітка сайту свята. Телефон і планшет-портрет — шторка `Sheet`. ── */
 .side {
   display: none;
@@ -797,25 +808,11 @@
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     overflow: hidden;
-    opacity: 0;
+    /* Десктоп — як на Vercel (пакет 4.1): панель з’являється одразу, без виїзду, і вміст звужується одразу. */
     visibility: hidden;
-    transform: translateX(calc(100% + var(--spacing-margin-desktop)));
-    transition:
-      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.2s ease,
-      visibility 0s linear 0.28s;
   }
   .side[data-chat-forced='true'] {
-    opacity: 1;
     visibility: visible;
-    transform: none;
-    transition:
-      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-      opacity 0.2s ease;
-  }
-  .page > main,
-  .page > footer {
-    transition: padding 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .page[data-side-pin]:has(> .side[data-chat-forced='true']) > main,
   .page[data-side-pin]:has(> .side[data-chat-forced='true']) > footer {
@@ -830,14 +827,6 @@
   }
   .side {
     right: var(--spacing-margin-mobile);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .side,
-  .side[data-chat-forced='true'],
-  .page > main,
-  .page > footer {
-    transition: none;
   }
 }
 .sideSlot {
@@ -873,4 +862,77 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* «Усі пояси й країни» під списком поясів (режим «Список» на головній, пакет 4.4): справжня кнопка в стилі кнопок
+   сайту (`Button` secondary, md), а не підкреслений текст. Лише мовне дерево — демо не змінюється. */
+.page :global([data-zone-list-all]) {
+  min-height: 44px;
+  padding: 0 20px;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+.page :global([data-zone-list-all]:hover) {
+  background: var(--color-surface-raised);
+}
+
+/* Пас (пакет 4.8, як на Vercel): місце бічної панелі — сама картка оформлення. Відкрите вікно (меню, сповіщення…)
+   займає всю картку, оформлення під ним сховане й повертається, коли вікно закрили. */
+.passSide {
+  display: contents;
+}
+.passSlot {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.passSlot:not(:empty) {
+  pointer-events: auto;
+}
+.passSlot:empty {
+  display: none;
+}
+.passSlot:not(:empty) + .passBuyBody {
+  display: none;
+}
+.buyCard {
+  position: relative;
+}
+@media (min-width: 1024px) {
+  .buyCard {
+    position: sticky;
+  }
+}
+
+/* Мапа шляху на паспорті й «Моєму графіку» (пакети 4.9, 4.12, рішення власника 2026-12-04): кольори — точно як на мапі
+   поясів головної й «Країн» (`components/map/ZoneMap.css`: океан, межі, «ще попереду» / «наступний» / «зараз» / «вже
+   зустріли»), без приглушення; під карткою паса мапа лише розмита, а не затемнена — видно, що Новий рік ще не настав. */
+.page :global(.t2f-pathmap) {
+  background: #16161a;
+}
+.page :global(.t2f-pathmap-zone) {
+  fill: var(--color-zone-future);
+  stroke: #141417;
+}
+.page :global(.t2f-pathmap-zone[data-state='future']) {
+  fill: var(--color-zone-future);
+}
+.page :global(.t2f-pathmap-zone[data-state='next']) {
+  fill: var(--color-zone-next);
+}
+.page :global(.t2f-pathmap-zone[data-state='live']) {
+  fill: var(--color-zone-live);
+}
+.page :global(.t2f-pathmap-zone[data-state='past']) {
+  fill: #34343b;
+}
+.page :global(.t2f-pathmap-locked) {
+  filter: blur(calc(3px * var(--pm-k)));
 }

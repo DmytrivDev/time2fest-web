@@ -27,6 +27,7 @@ import { scheduledCountries, scheduleToggleResult } from '@/lib/schedule/country
 import { showScheduleToast } from '@/components/schedule/toastStore';
 import { SCHEDULE_REPLACE_ID, useScheduleReplace } from '@/components/schedule/scheduleReplace';
 import { ScheduleReplaceContent } from '@/components/schedule/ScheduleWindows';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
 export interface PassWindowsApi {
   /** Кнопка графіка події: з пасом — додати/прибрати, без пасу — «Потрібен пас». */
@@ -39,7 +40,7 @@ export interface PassWindowsApi {
   openPassInfoBoard(): void;
   openPassInfo(): void;
   /** «Замінити» на слоті поясу, поки відкрите вікно «Замінити в графіку?». */
-  replaceInSchedule(outIso: string): void;
+  replaceInSchedule(outIso: string, back?: () => void): void;
 }
 
 const countryName = (iso: string) => getData().countriesByIso.get(iso)?.name.uk ?? iso;
@@ -89,7 +90,7 @@ export function useOfferWindows(): PassWindowsApi {
   );
 
   const replaceInSchedule = useCallback(
-    (outIso: string) => {
+    (outIso: string, back?: () => void) => {
       const eventId = useScheduleReplace.getState().eventId;
       const event = eventId ? getData().eventsById.get(eventId) : undefined;
       if (!eventId || !event) return;
@@ -98,7 +99,9 @@ export function useOfferWindows(): PassWindowsApi {
         if (!res.ok) showScheduleToast(tS('toast.failed'), prev, { failed: true });
       });
       showScheduleToast(tS('toast.replaced', { from: countryName(outIso), to: countryName(event.countryIso) }), prev);
-      overlay.close(SCHEDULE_REPLACE_ID);
+      // Передстартовий сайт (пакет 4.15): заміна з вікна поясу не закриває панель — повертаємось до країн цього поясу.
+      if (IS_PRELAUNCH_BUILD && back) back();
+      else overlay.close(SCHEDULE_REPLACE_ID);
     },
     [overlay, tS],
   );
@@ -117,7 +120,7 @@ export function useOfferWindows(): PassWindowsApi {
         onClose: () => useScheduleReplace.setState({ eventId: null }),
         ...(back ? { onBack: back } : {}),
         content: (
-          <ScheduleReplaceContent eventId={eventId} onReplace={replaceInSchedule} onCancel={back ?? (() => overlay.close(SCHEDULE_REPLACE_ID))} />
+          <ScheduleReplaceContent eventId={eventId} onReplace={(outIso) => replaceInSchedule(outIso, back)} onCancel={back ?? (() => overlay.close(SCHEDULE_REPLACE_ID))} />
         ),
       });
     },

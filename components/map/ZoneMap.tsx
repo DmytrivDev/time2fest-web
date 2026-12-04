@@ -11,6 +11,8 @@ import { useNow } from '@/lib/time/TimeProvider';
 import { MapLegend } from './parts/MapLegend';
 import { MapGestureHint } from './parts/MapGestureHint';
 import { MapWheelHint } from './parts/MapWheelHint';
+import { MapWheelHintOnce } from './parts/MapWheelHintOnce';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { MapNowCard } from './MapSide';
 import type { MapCity, MapCountry, MapZone, ZoneMapGeometry } from '@/lib/map/model';
 import { ZoneListView } from './ZoneListView';
@@ -279,7 +281,12 @@ export function ZoneMap({
         <MapGestureHint boxRef={boxRef} />
       ) : (
         <>
-          <MapWheelHint boxRef={boxRef} onActiveChange={setWheelHint} />
+          {/* Передстартовий сайт (пакет 4.5): затемнено від першого заходу, підказка один раз на половині мапи, далі — ніколи. */}
+          {IS_PRELAUNCH_BUILD ? (
+            <MapWheelHintOnce boxRef={boxRef} onActiveChange={setWheelHint} />
+          ) : (
+            <MapWheelHint boxRef={boxRef} onActiveChange={setWheelHint} />
+          )}
           <ZoneMapZoomControls
             k={zoom.k}
             zoomed={zoomed}

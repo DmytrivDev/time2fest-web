@@ -51,7 +51,7 @@ describe('«Як працює кімната» (передстарт 2.6)', () =
     expect(PAGE_PATHS.room).toBe('/room/');
   });
 
-  it('макет кімнати: два вікна, рядок кімнати, чат; «Поділитися» є, «Додати трансляцію», «⋯» і «Режиму вечірки» немає', async () => {
+  it('макет кімнати: чотири вікна (Сідней, Дубай, Лондон, Нью-Йорк — пакет 4.18), рядок кімнати, чат; «Поділитися» є, «Додати трансляцію», «⋯» і «Режиму вечірки» немає', async () => {
     const { container } = renderPage('uk');
     await act(async () => undefined);
 
@@ -62,8 +62,9 @@ describe('«Як працює кімната» (передстарт 2.6)', () =
     const mock = container.querySelector('[data-block="room-mock"]') as HTMLElement;
     expect(mock).not.toBeNull();
     // Вікна — наявні вікна кімнати: смуга з назвою, на місці плеєра — сцена відліку, YouTube немає.
-    expect(mock.querySelectorAll('[data-room-window]')).toHaveLength(2);
-    expect(mock.querySelectorAll('[data-scene]').length).toBeGreaterThanOrEqual(2);
+    expect(mock.querySelectorAll('[data-room-window]')).toHaveLength(4);
+    expect(mock.querySelectorAll('[data-scene]').length).toBeGreaterThanOrEqual(4);
+    for (const city of ['Сідней', 'Дубай', 'Лондон', 'Нью-Йорк']) expect(within(mock).getAllByText(new RegExp(city)).length).toBeGreaterThan(0);
     expect(mock.querySelector('iframe')).toBeNull();
     expect(within(mock).getByText('Кімната перегляду')).toBeInTheDocument();
     // Вікна й чат — картинка: поза Tab і без дій.

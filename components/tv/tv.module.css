@@ -874,6 +874,22 @@
   box-shadow: 0 12px 30px rgb(0 0 0 / 0.5);
   transform: rotate(6deg);
 }
+/* Сцена країни на все тло (передстартовий сайт, пакет 4.19) і затінення під текстом — як у сцени відліку сторінки
+   країни (`CountdownScene`: ліворуч темніше, праворуч пам'ятка; знизу — під «Як святкувати»). */
+.sceneArt {
+  position: absolute;
+  inset: 0;
+}
+.sceneShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(18 18 20 / 0.85) 0%, rgb(18 18 20 / 0.35) 35%, transparent 60%),
+    linear-gradient(to right, rgb(18 18 20 / 0.8) 0%, rgb(18 18 20 / 0.3) 50%, transparent 75%);
+}
+.sceneHow {
+  position: relative;
+}
 .sceneTop {
   position: relative;
   display: flex;
@@ -1135,6 +1151,21 @@
 }
 .root[data-full] .sceneHow li p {
   font-size: var(--text-tv-text);
+}
+/* Передстартовий сайт (пакет 4.20, як на Vercel): до свята відлік із днями («26д 17:01:14») — на весь екран менший, щоб
+   влазив одним рядком; «Як святкувати» — унизу; усе вміщається на 1366…2560 (макет 1920 × 1080 масштабується цілим). */
+.root[data-tv-prelaunch][data-full] .scene {
+  justify-content: space-between;
+  gap: 32px;
+  padding: 56px 96px 64px;
+}
+.root[data-tv-prelaunch][data-full] .sceneTimer [role='timer'],
+.root[data-tv-prelaunch][data-full] .sceneYear {
+  font-size: 190px;
+  white-space: nowrap;
+}
+.root[data-tv-prelaunch] .sceneTimer [role='timer'] {
+  white-space: nowrap;
 }
 
 :global([data-reduce-motion='true']) .card,

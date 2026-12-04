@@ -112,9 +112,19 @@ test('prelaunch: an account with a nick pays and sees only the paid strip (AC-31
   await payOnFake(page);
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('[data-return-notice="account-setup"]')).toHaveCount(0);
+  // Package 4.23 (owner, live site): the bell gets the unread badge on its own — no reload and no focus/visibility event
+  // (`waitForNotif` dispatches those, so the badge is checked before it).
+  const badge = header(page).locator('[data-bell-badge]');
+  await expect(badge).toHaveText('1', { timeout: 20_000 });
   await waitForNotif(page, SERVER, 'pay');
   await header(page).locator('button').first().click();
   const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
   await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
   await expect(dialog).not.toContainText('Налаштуй акаунт');
+  // Read → the badge is gone (and stays gone after a reload: the read state is on the server).
+  await dialog.getByRole('button', { name: 'Прочитати все' }).click();
+  await expect(badge).toHaveCount(0);
+  await page.reload();
+  await expect(header(page).locator('button').first()).toBeVisible();
+  await expect(header(page).locator('[data-bell-badge]')).toHaveCount(0, { timeout: 10_000 });
 });

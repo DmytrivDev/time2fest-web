@@ -7,7 +7,7 @@
  * унизу — «Як святкувати» (три традиції з іконками, як на сторінці країни).
  */
 import { useLocale, useTranslations } from 'next-intl';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { HowToCard } from '@/components/live/HowToCard';
 import { cn } from '@/components/primitives/cn';
 import { Countdown } from '@/components/primitives/Countdown';
@@ -34,9 +34,14 @@ export interface TvSceneProps {
   /** `no-stream` — трансляції немає зовсім · `expected` — очікується, почнеться сама. */
   variant?: 'no-stream' | 'expected';
   className?: string;
+  /**
+   * Сцена країни на все тло (передстартовий сайт, пакет 4.19): усе відбувається на справжній сцені країни з наборів —
+   * без листівки в куті. Без пропа — як було (градієнт і листівка).
+   */
+  art?: ReactNode;
 }
 
-export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className }: TvSceneProps) {
+export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art }: TvSceneProps) {
   const t = useTranslations('player.scene');
   const tTv = useTranslations('tv');
   const locale = useLocale();
@@ -53,10 +58,19 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
   const year = arrivedYear(midnightMs, offsetMinutes);
 
   return (
-    <section aria-labelledby={titleId} data-scene={variant} data-tv-scene="" className={cn(styles.scene, className)}>
-      <span aria-hidden="true" className={styles.scenePostcard}>
-        <PostcardArt illustrationId={country.illustrationId} className="block w-full rounded-sm" />
-      </span>
+    <section aria-labelledby={titleId} data-scene={variant} data-tv-scene="" data-tv-scene-art={art ? '' : undefined} className={cn(styles.scene, className)}>
+      {art ? (
+        <>
+          <span aria-hidden="true" className={styles.sceneArt}>
+            {art}
+          </span>
+          <span aria-hidden="true" className={styles.sceneShade} />
+        </>
+      ) : (
+        <span aria-hidden="true" className={styles.scenePostcard}>
+          <PostcardArt illustrationId={country.illustrationId} className="block w-full rounded-sm" />
+        </span>
+      )}
       {celebrate && !reduced ? <Fireworks elapsedMs={phase.since} className="pointer-events-none absolute inset-0 size-full" /> : null}
       <div className={styles.sceneTop}>
         <span className={styles.sceneChip}>
