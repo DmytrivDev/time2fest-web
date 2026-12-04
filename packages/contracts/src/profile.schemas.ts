@@ -59,6 +59,19 @@ export const emailChangeBody = z.object({ email }).strict();
 export const emailVerifyBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 export const googleLinkBody = z.object({ returnPath: z.string().min(1).max(512) }).strict();
 export const nickCheckBody = z.object({ nick: z.string().max(64) }).strict();
+/** `POST /api/me/delete`: an empty object (the session says whose account; no subject id on the wire). */
+export const accountDeleteBody = z.object({}).strict();
+
+/** The export file of `GET /api/me/export` (bare body, `ACCOUNT_EXPORT_FORMAT`). */
+export const accountExportSchema = z
+  .object({
+    format: z.literal('time2fest-export-1'),
+    exportedAt: z.iso.datetime(),
+    data: z.record(z.string(), z.unknown()),
+    kept: z.array(z.object({ capability: z.string(), retention: z.string(), description: z.string() }).strict()),
+  })
+  .strict();
+export const accountDeletedSchema = z.object({ deleted: z.literal(true) }).strict();
 
 export const profileEventSchema = z
   .object({ type: z.literal('profile'), id: z.string().min(1).max(64), data: z.object({}).strict() })

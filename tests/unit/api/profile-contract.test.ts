@@ -41,6 +41,7 @@ const ctx: ProfileSuiteCtx = {
     useAuthStore.setState((s) => ({ user: { email, via: 'google', signedInAt: Date.now(), emailUnverified: true }, accounts: [...s.accounts, email] }));
     useAccountStore.getState().set('googleLinked', true);
   },
+  signedIn: async () => useAuthStore.getState().user !== null,
   async linkGoogle(svc) {
     vi.useFakeTimers();
     try {

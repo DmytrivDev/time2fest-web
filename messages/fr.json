@@ -2059,7 +2059,21 @@
       "deleteBtn": "Supprimer",
       "deleteConfirm": "Supprimer vraiment le compte {email} ? C’est irréversible.",
       "deleteYes": "Oui, supprimer définitivement",
-      "deleteNo": "Non"
+      "deleteNo": "Non",
+      "deleteDone": "Compte supprimé. La session est fermée sur tous les appareils.",
+      "deleteDoneHint": "Retour à la page d’accueil…",
+      "deleteErr": {
+        "network": "Impossible de joindre le serveur : vérifie ta connexion et réessaie.",
+        "session": "Ta session a expiré. Reconnecte-toi pour supprimer le compte.",
+        "rateLimited": "Trop de tentatives. Réessaie dans quelques minutes.",
+        "failed": "Impossible de supprimer le compte : rien n’a été modifié. Réessaie un peu plus tard ou écris à support@time2fest.com."
+      },
+      "downloadErr": {
+        "network": "Impossible de joindre le serveur : vérifie ta connexion et réessaie.",
+        "session": "Ta session a expiré. Reconnecte-toi pour télécharger tes données.",
+        "rateLimited": "Trop de téléchargements. Réessaie dans quelques minutes.",
+        "failed": "Impossible de préparer le fichier. Réessaie un peu plus tard ou écris à support@time2fest.com."
+      }
     },
     "save": {
       "saving": "Enregistrement…",

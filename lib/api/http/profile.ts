@@ -8,9 +8,21 @@
  *   останній відомий профіль (контракт чекає `Profile`).
  * - `subscribe` — події `profile` (і `session`, бо змінює власника) каналу `user:#<суб'єкт>` → перечитування профілю;
  *   суб'єкта дає `GET /api/auth/get-session`; зміна власника — перепідписка.
- * - `exportData` / `deleteAccount` — `unavailable` до SPEC-20. Токенів не зберігаємо: лише cookie.
+ * - `exportData` — `GET /api/me/export`: голий JSON файлу (`parseAccountExport`), помилки — у звичному конверті.
+ *   `deleteAccount` — `POST /api/me/delete {}` (`parseAccountDeleted`); сервер стирає дані, закриває всі сесії й чистить
+ *   cookie входу; кеш профілю скидаємо (винесено з SPEC-20 4.12). Токенів не зберігаємо: лише cookie.
  */
-import { isProfileEvent, isSessionEvent, parseGoogleRedirect, parseProfile, parseScheduleIds, parseSession } from '@time2fest/contracts';
+import {
+  ACCOUNT_DATA_PATHS,
+  isProfileEvent,
+  isSessionEvent,
+  parseAccountDeleted,
+  parseAccountExport,
+  parseGoogleRedirect,
+  parseProfile,
+  parseScheduleIds,
+  parseSession,
+} from '@time2fest/contracts';
 import type { Profile, ProfileService } from '../contracts/profile';
 import { fail, ok, type ApiResult } from '../result';
 import { AUTH_URLS, errorOf } from './auth';
@@ -25,6 +37,8 @@ export const PROFILE_URLS = {
   email: '/api/me/email',
   emailVerify: '/api/me/email/verify',
   google: '/api/me/google',
+  delete: ACCOUNT_DATA_PATHS.delete,
+  export: ACCOUNT_DATA_PATHS.export,
 } as const;
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -228,10 +242,28 @@ export function createHttpProfile(options: HttpProfileOptions = {}): ProfileServ
     },
     unlinkGoogle: () => profileCall(PROFILE_URLS.google, 'DELETE'),
     async exportData() {
-      return fail('unavailable', { reason: 'spec-20' });
+      let res: ProfileFetchResponse;
+      try {
+        res = await doFetch(PROFILE_URLS.export, { method: 'GET', credentials: 'include' });
+      } catch {
+        return fail('network');
+      }
+      let json: unknown;
+      try {
+        json = await res.json();
+      } catch {
+        json = undefined;
+      }
+      // Файл — голий JSON (без конверта); відмова — звичний `{ok:false, error}`.
+      if (!res.ok) return { ok: false, error: errorOf(json, res.status) };
+      const file = parseAccountExport(json);
+      return file === null ? fail('unavailable', { message: `invalid ${PROFILE_URLS.export} response` }) : ok(file as unknown as Record<string, unknown>);
     },
     async deleteAccount() {
-      return fail('unavailable', { reason: 'spec-20' });
+      const r = await call(PROFILE_URLS.delete, 'POST', {}, parseAccountDeleted);
+      if (!r.ok) return r;
+      last = undefined;
+      return ok(undefined);
     },
   };
 }

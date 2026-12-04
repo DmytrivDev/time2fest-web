@@ -464,6 +464,22 @@
 .confirm p {
   margin: 0;
 }
+/* Рядок помилки під кнопками: `.confirm p` знімає відступ, тому повертаємо його тут (скрін власника 4.12, 14). */
+.confirm .confirmErr {
+  margin-top: 12px;
+}
+.confirm.confirmDone {
+  border-color: rgb(91 211 122 / 0.45);
+  background: rgb(91 211 122 / 0.08);
+}
+.confirm .doneLine {
+  margin-top: 0;
+}
+.confirm .doneHint {
+  margin-top: 6px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
 
 /* Країна й пояс. */
 .picker {

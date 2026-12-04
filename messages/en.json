@@ -2232,7 +2232,21 @@
       "deleteBtn": "Delete",
       "deleteConfirm": "Really delete the account {email}? This can’t be undone.",
       "deleteYes": "Yes, delete it for good",
-      "deleteNo": "No"
+      "deleteNo": "No",
+      "deleteDone": "Account deleted. You’re signed out on all devices.",
+      "deleteDoneHint": "Taking you to the home page…",
+      "deleteErr": {
+        "network": "Can’t reach the server — check your internet connection and try again.",
+        "session": "Your session has ended. Sign in again to delete the account.",
+        "rateLimited": "Too many tries. Try again in a few minutes.",
+        "failed": "Couldn’t delete the account — nothing was changed. Try again a bit later or email support@time2fest.com."
+      },
+      "downloadErr": {
+        "network": "Can’t reach the server — check your internet connection and try again.",
+        "session": "Your session has ended. Sign in again to download your data.",
+        "rateLimited": "Too many downloads. Try again in a few minutes.",
+        "failed": "Couldn’t prepare the file. Try again a bit later or email support@time2fest.com."
+      }
     },
     "save": {
       "saving": "Saving…",

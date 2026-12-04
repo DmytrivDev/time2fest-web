@@ -4,7 +4,7 @@
  */
 import { fail, ok } from '../result';
 import type { Profile, ProfileService, ProfileSettings } from '../contracts/profile';
-import { SPECIAL_FLAG_CODES } from '@time2fest/contracts';
+import { ACCOUNT_EXPORT_FORMAT, SPECIAL_FLAG_CODES } from '@time2fest/contracts';
 import { validateNick } from '@time2fest/rules/text';
 import { CHAT_SCRIPT } from '@/lib/chat-sim/script';
 import { scheduleToggleResult, validateScheduleIds } from '@/lib/schedule/countryZone';
@@ -173,19 +173,26 @@ export function createSimProfile(): ProfileService {
       return ok(profileNow());
     },
     async exportData() {
+      // Форма файлу — як у сервера (`AccountExport`, `GET /api/me/export`); у `sim` — дані цього браузера.
       const guest = useGuestStore.getState();
       const user = useAuthStore.getState().user;
+      if (!user) return fail('unauthorized');
       return ok({
-        account: { email: user?.email ?? '', via: user?.via },
-        nick: guest.nick,
-        flag: guest.flagCode,
-        stamps: guest.stamps,
-        schedule: guest.schedule,
-        hasPass: accountHasPass(useAuthStore.getState()),
-        settings: Object.fromEntries(Object.entries(useAccountStore.getState()).filter(([, v]) => typeof v !== 'function')),
+        format: ACCOUNT_EXPORT_FORMAT,
+        exportedAt: new Date().toISOString(),
+        data: {
+          auth: { email: user.email, methods: [user.via] },
+          profile: { nick: guest.nick, flagCode: guest.flagCode, schedule: guest.schedule },
+          stamps: guest.stamps,
+          passes: accountHasPass(useAuthStore.getState()) ? [{ place: 'device' }] : [],
+          settings: Object.fromEntries(Object.entries(useAccountStore.getState()).filter(([, v]) => typeof v !== 'function')),
+        },
+        kept: [],
       });
     },
     async deleteAccount() {
+      // Як сервер: без входу → `unauthorized`.
+      if (!useAuthStore.getState().user) return fail('unauthorized');
       const email = useAuthStore.getState().user?.email ?? '';
       useAuthStore.setState((a) => ({
         user: null,

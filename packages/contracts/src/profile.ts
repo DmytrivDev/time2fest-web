@@ -30,3 +30,39 @@ export interface ProfileEvent {
   id: string;
   data: Record<string, never>;
 }
+
+/**
+ * Account self-deletion and data export (SPEC-20 part, pulled forward 2026-12-04, owner decision 4.12):
+ * - `POST /api/me/delete` `{}` → `AccountDeleted`; an account session only; same-origin; the session cookies are cleared
+ *   and every session of the account ends. An active pass is not refunded (owner 2026-12-03). Orders are anonymised,
+ *   not deleted (accounting, 3 years).
+ * - `GET /api/me/export` → the bare `AccountExport` JSON as an attachment (no `{ok, value}` envelope); errors keep the envelope.
+ */
+export const ACCOUNT_DATA_PATHS = { delete: '/api/me/delete', export: '/api/me/export' } as const;
+
+/** `format` of the export file; a new shape gets a new tag. */
+export const ACCOUNT_EXPORT_FORMAT = 'time2fest-export-1';
+
+/** `unavailable` reasons: a handler failed; nothing was lost, the call can be repeated. */
+export const ACCOUNT_DATA_REASONS = ['erase-failed', 'export-failed'] as const;
+export type AccountDataReason = (typeof ACCOUNT_DATA_REASONS)[number];
+
+export interface AccountDeleted {
+  deleted: true;
+}
+
+/** Data the service keeps without a handler (short-lived keys), or keeps anonymised: named with its retention. */
+export interface AccountExportKept {
+  capability: string;
+  retention: string;
+  description: string;
+}
+
+export interface AccountExport {
+  format: typeof ACCOUNT_EXPORT_FORMAT;
+  /** ISO time of the export. */
+  exportedAt: string;
+  /** One entry per capability that stores data about the account (`null` = nothing stored there). */
+  data: Record<string, unknown>;
+  kept: AccountExportKept[];
+}

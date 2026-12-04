@@ -106,5 +106,9 @@ export const profileActions = {
   linkGoogle: () => getService('profile').linkGoogle(),
   unlinkGoogle: () => getService('profile').unlinkGoogle(),
   exportData: () => getService('profile').exportData(),
+  /**
+   * Видалення акаунта. Сесію тут не перечитуємо: кабінет без входу одразу йде на `/login/`, а людина має спершу побачити
+   * «Акаунт видалено» — сесію перечитує `AccountData` після переходу на головну.
+   */
   deleteAccount: () => getService('profile').deleteAccount(),
 } as const;
