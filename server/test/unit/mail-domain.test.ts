@@ -170,4 +170,19 @@ describe('mail service: queue wait is not a failure, spill-over ([А14], F1)', (
     expect(await make(p2, f2).svc.send(msg)).toEqual({ ok: false, reason: 'unavailable' });
     expect(f2.sent).toHaveLength(1);
   });
+
+  it('class reminder never reaches the fallback: not on spill-over, not on a broken primary, not on a primary failure (AC-61)', async () => {
+    const rem: MailMessage = { ...msg, class: 'reminder' };
+    const p = fake({ ok: true }, MAIL_SPILL_BACKLOG);
+    const f = fake({ ok: true }, 0);
+    expect(await make(p, f).svc.send(rem)).toEqual({ ok: true, provider: MAIL_PRIMARY });
+    expect(f.sent).toEqual([]);
+    const f2 = fake({ ok: true });
+    const broken = make(fake({ ok: true }), f2);
+    broken.store.m.set(mailBrokenKey(MAIL_PRIMARY), String(Date.UTC(2026, 11, 31, 13)));
+    expect(await broken.svc.send(rem)).toEqual({ ok: false, reason: 'unavailable' });
+    const f3 = fake({ ok: true });
+    expect(await make(fake({ ok: false, err: { code: 'ETIMEDOUT' } }), f3).svc.send(rem)).toEqual({ ok: false, reason: 'unavailable' });
+    expect([f2.sent, f3.sent]).toEqual([[], []]);
+  });
 });

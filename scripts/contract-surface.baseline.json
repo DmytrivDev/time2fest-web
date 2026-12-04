@@ -1218,73 +1218,8 @@
         "'last-method'"
       ]
     },
-    "lib/api/contracts/rating.ts#RatingAggregate": {
-      "props": {
-        "eventId": {
-          "optional": false,
-          "type": {
-            "text": "string"
-          }
-        },
-        "mean": {
-          "optional": false,
-          "type": {
-            "text": "number"
-          }
-        },
-        "place": {
-          "optional": false,
-          "type": {
-            "text": "number"
-          }
-        },
-        "score": {
-          "optional": false,
-          "type": {
-            "text": "number"
-          }
-        },
-        "votes": {
-          "optional": false,
-          "type": {
-            "text": "number"
-          }
-        }
-      }
-    },
     "lib/api/contracts/rating.ts#RatingBoard": {
-      "props": {
-        "closeAt": {
-          "optional": false,
-          "type": {
-            "ref": "lib/data/types.ts#Ms"
-          }
-        },
-        "closed": {
-          "optional": false,
-          "type": {
-            "text": "boolean"
-          }
-        },
-        "mine": {
-          "optional": false,
-          "type": {
-            "text": "Readonly<Record<string, Stars>>"
-          }
-        },
-        "rows": {
-          "optional": false,
-          "type": {
-            "text": "readonly RatingAggregate[]"
-          }
-        },
-        "totalVotes": {
-          "optional": false,
-          "type": {
-            "text": "number"
-          }
-        }
-      }
+      "text": "PublicRatingBoard & { /** Оцінки цієї людини. */ mine: MineVotes; }"
     },
     "lib/api/contracts/rating.ts#RatingService": {
       "props": {
@@ -1297,7 +1232,7 @@
         "subscribe": {
           "optional": false,
           "type": {
-            "fn": "subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: Readonly<Record<string, Stars>>) => void): Unsubscribe;"
+            "fn": "subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: MineVotes) => void): Unsubscribe;"
           }
         },
         "vote": {
@@ -1308,12 +1243,10 @@
         }
       }
     },
-    "lib/api/contracts/rating.ts#RatingVoteReason": {
+    "lib/api/contracts/rating.ts#VoteOutcome": {
       "union": [
-        "'closed'",
-        "'no-stamp'",
-        "'not-open'",
-        "'not-rated'"
+        "{\"props\":{\"ok\":{\"optional\":false,\"type\":{\"union\":[\"false\"]}},\"reason\":{\"optional\":false,\"type\":{\"union\":[\"'failed'\",\"ref:packages/contracts/src/rating.ts#RatingVoteReason\"]}}}}",
+        "{\"props\":{\"ok\":{\"optional\":false,\"type\":{\"union\":[\"true\"]}}}}"
       ]
     },
     "lib/api/contracts/toasts.ts#ToastCheckReason": {
@@ -6239,6 +6172,194 @@
         }
       }
     },
+    "packages/contracts/src/rating.schemas.ts#RatingVoteBodyParsed": {
+      "text": "z.infer<typeof ratingVoteBody>"
+    },
+    "packages/contracts/src/rating.schemas.ts#mineVotesSchema": {
+      "text": "ZodRecord<ZodString, ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>, ZodLiteral<4>, ZodLiteral<5>]>>"
+    },
+    "packages/contracts/src/rating.schemas.ts#ratingAggregateSchema": {
+      "text": "ZodObject<{ eventId: ZodString; mean: ZodNumber; place: ZodNumber; score: ZodNumber; votes: ZodNumber; }, $strict>"
+    },
+    "packages/contracts/src/rating.schemas.ts#ratingBoardSchema": {
+      "text": "ZodObject<{ closeAt: ZodNumber; closed: ZodBoolean; rows: ZodArray<ZodObject<{ eventId: ZodString; mean: ZodNumber; place: ZodNumber; score: ZodNumber; votes: ZodNumber; }, $strict>>; totalVotes: ZodNumber; }, $strict>"
+    },
+    "packages/contracts/src/rating.schemas.ts#ratingEventSchema": {
+      "text": "ZodObject<{ data: ZodObject<{ rows: ZodArray<ZodObject<{ eventId: ZodString; mean: ZodNumber; place: ZodNumber; score: ZodNumber; votes: ZodNumber; }, $strict>>; totalVotes: ZodNumber; }, $strict>; id: ZodString; type: ZodLiteral<\"rating\">; }, $strict>"
+    },
+    "packages/contracts/src/rating.schemas.ts#ratingVoteBody": {
+      "text": "ZodObject<{ stars: ZodPipe<ZodNumber, ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>, ZodLiteral<4>, ZodLiteral<5>]>>; }, $strict>"
+    },
+    "packages/contracts/src/rating.schemas.ts#ratingVoteResultSchema": {
+      "text": "ZodObject<{ eventId: ZodString; stars: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>, ZodLiteral<4>, ZodLiteral<5>]>; }, $strict>"
+    },
+    "packages/contracts/src/rating.schemas.ts#starsSchema": {
+      "text": "ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>, ZodLiteral<4>, ZodLiteral<5>]>"
+    },
+    "packages/contracts/src/rating.ts#MineVotes": {
+      "text": "Readonly<Record<string, Stars>>"
+    },
+    "packages/contracts/src/rating.ts#RATING_VOTE_REASONS": {
+      "text": "readonly [\"no-stamp\", \"closed\", \"not-open\", \"not-rated\"]"
+    },
+    "packages/contracts/src/rating.ts#RatingAggregate": {
+      "props": {
+        "eventId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "mean": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "place": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "score": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "votes": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/rating.ts#RatingBoard": {
+      "props": {
+        "closeAt": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "closed": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "rows": {
+          "optional": false,
+          "type": {
+            "text": "readonly RatingAggregate[]"
+          }
+        },
+        "totalVotes": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/rating.ts#RatingEvent": {
+      "props": {
+        "data": {
+          "optional": false,
+          "type": {
+            "props": {
+              "rows": {
+                "optional": false,
+                "type": {
+                  "text": "readonly RatingAggregate[]"
+                }
+              },
+              "totalVotes": {
+                "optional": false,
+                "type": {
+                  "text": "number"
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "type": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'rating'"
+            ]
+          }
+        }
+      }
+    },
+    "packages/contracts/src/rating.ts#RatingVoteBody": {
+      "props": {
+        "stars": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/rating.ts#Stars"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/rating.ts#RatingVoteReason": {
+      "text": "(typeof RATING_VOTE_REASONS)[number]"
+    },
+    "packages/contracts/src/rating.ts#RatingVoteResult": {
+      "props": {
+        "eventId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "stars": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/rating.ts#Stars"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/rating.ts#STARS": {
+      "text": "readonly [1, 2, 3, 4, 5]"
+    },
+    "packages/contracts/src/rating.ts#Stars": {
+      "union": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    },
+    "packages/contracts/src/ratingGuard.ts#isMineVotes": {
+      "fn": "export function isMineVotes(x: unknown): boolean"
+    },
+    "packages/contracts/src/ratingGuard.ts#isRatingAggregate": {
+      "fn": "export function isRatingAggregate(x: unknown): boolean"
+    },
+    "packages/contracts/src/ratingGuard.ts#isRatingBoard": {
+      "fn": "export function isRatingBoard(x: unknown): boolean"
+    },
+    "packages/contracts/src/ratingGuard.ts#isRatingEvent": {
+      "fn": "export function isRatingEvent(x: unknown): boolean"
+    },
+    "packages/contracts/src/ratingGuard.ts#isRatingVoteBody": {
+      "fn": "export function isRatingVoteBody(x: unknown): x is { stars: 1 | 2 | 3 | 4 | 5 }"
+    },
+    "packages/contracts/src/ratingGuard.ts#isRatingVoteResult": {
+      "fn": "export function isRatingVoteResult(x: unknown): x is { eventId: string; stars: 1 | 2 | 3 | 4 | 5 }"
+    },
     "packages/contracts/src/realtime.schemas.ts#RealtimeBatchSchema": {
       "text": "ZodObject<{ events: ZodArray<ZodObject<{ data: ZodOptional<ZodUnknown>; id: ZodString; type: ZodString; version: ZodOptional<ZodNumber>; }, $strict>>; id: ZodString; type: ZodLiteral<\"batch\">; }, $strict>"
     },
@@ -7945,6 +8066,16 @@
         "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; email: ZodOptional<ZodString>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")",
         "packages/contracts/src/checkout.ts#CHECKOUT_START_REASONS: text changed (\"readonly [\\\"pass-owned\\\", \\\"payments-off\\\", \\\"price-changed\\\"]\" -> \"readonly [\\\"pass-owned\\\", \\\"payments-off\\\", \\\"price-changed\\\", \\\"sign-in-required\\\"]\")",
         "packages/contracts/src/checkout.ts#CheckoutStartRequest.email: property removed"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-04T07:35:32.182Z",
+      "changes": [
+        "lib/api/contracts/rating.ts#RatingAggregate: declaration removed",
+        "lib/api/contracts/rating.ts#RatingBoard: props removed (shape changed)",
+        "lib/api/contracts/rating.ts#RatingBoard: text appeared in a different shape",
+        "lib/api/contracts/rating.ts#RatingService.subscribe: fn changed (\"subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: Readonly<Record<string, Stars>>) => void): Unsubscribe;\" -> \"subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: MineVotes) => void): Unsubscribe;\")",
+        "lib/api/contracts/rating.ts#RatingVoteReason: declaration removed"
       ]
     }
   ]

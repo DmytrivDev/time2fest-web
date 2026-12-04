@@ -7,10 +7,17 @@ import { createCatalogR2Subscriber } from '../catalog/copy';
 import { modeStateOf } from '../chat/mode';
 import { createTimePendingSubscriber, type TimePendingDeps, type TimePendingEventBase } from '../chat/timePending';
 import { realClock } from '../clock';
-import { chatOf, chatSystemOf, notificationsOf, rightsOf } from '../endpoints/deps';
+import { rightsDbOf } from '../auth/pool';
+import { catalogViewOf } from '../endpoints/catalogView';
+import { chatOf, chatSystemOf, liveOf, notificationsOf, rightsOf, seasonCtxOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { createLiveFanOutSubscribers } from '../live/fanout';
+import { readChains } from '../live/snapshot';
+import { createReplyNotifSubscriber } from '../notifications/chat';
+import type { LiveCountry } from '../notifications/live';
+import { createLiveEarlySubscriber } from '../notifications/liveEarly';
+import { createPassportNotifSubscribers } from '../notifications/passport';
 import { createPayNotifSubscriber } from '../notifications/payments';
 import { assertRegistry } from '../platform/registry';
 import { createSchedulerRecomputeSubscribers } from '../scheduler/recompute';
@@ -114,6 +121,66 @@ const notifPay = createPayNotifSubscriber(async () => {
   };
 });
 
+/** The catalog country of an ISO code from the shared catalog view (`endpoints/catalogView.ts`); `undefined` when unknown. */
+async function countryOfIso(iso: string, now: number): Promise<LiveCountry | undefined> {
+  const c = (await catalogViewOf(await processDeps(), now)).country(iso);
+  return c === undefined || c.slug === '' ? undefined : { slug: c.slug, flagCode: c.flagCode || c.iso };
+}
+
+/** `stamp` / `goal` / `streak` items from `passport.stamp-granted` and `passport.merged` (SPEC-19 W48). */
+const [notifStamp, notifMerged] = createPassportNotifSubscribers(async () => {
+  const deps = await processDeps();
+  const bases = await processTimePendingDeps();
+  return {
+    service: notificationsOf(deps).service,
+    async flagOf(eventId) {
+      const ev = await bases.eventOf(eventId);
+      return ev === null ? null : ((await countryOfIso(ev.countryIso, deps.clock.now()))?.flagCode ?? ev.countryIso.toUpperCase());
+    },
+    now: () => deps.clock.now(),
+    log: { warn: (f) => deps.log.warn(f) },
+  };
+});
+
+/** The `reply` item from `chat.reply` (SPEC-19 W48). */
+const notifReply = createReplyNotifSubscriber(async () => {
+  const deps = await processDeps();
+  return {
+    service: notificationsOf(deps).service,
+    db: () => rightsDbOf(deps),
+    season: () => seasonCtxOf(deps),
+    async hrefOf(room) {
+      const iso = room.startsWith('country:') ? room.slice('country:'.length) : '';
+      const country = iso === '' ? undefined : await countryOfIso(iso, deps.clock.now());
+      return country ? `/country/${country.slug}/` : '/';
+    },
+    now: () => deps.clock.now(),
+    log: { warn: (f) => deps.log.warn(f) },
+  };
+});
+
+/** The early `live` item from `live.changed` (SPEC-19 W49). */
+const notifLiveEarly = createLiveEarlySubscriber(async () => {
+  const deps = await processDeps();
+  const bases = await processTimePendingDeps();
+  const live = liveOf(deps);
+  return {
+    db: () => rightsDbOf(deps),
+    createMany: (rows) => notificationsOf(deps).service.createMany(rows),
+    season: () => seasonCtxOf(deps),
+    eventOf: (eventId) => bases.eventOf(eventId),
+    async mainLiveOf(now) {
+      const body = await readChains({ store: live.store, events: live.events, cfg: live.cfg }, now);
+      const live1 = new Set(body.chains.filter((c) => c.sources[0]?.isLive === true).map((c) => c.eventId));
+      return (eventId) => live1.has(eventId);
+    },
+    marks: () => deps.redis,
+    countryOf: (iso, now) => countryOfIso(iso, now),
+    now: () => deps.clock.now(),
+    log: { warn: (f) => deps.log.warn(f) },
+  };
+});
+
 export const subscriberRegistry: readonly EventSubscriber[] = [
   catalogR2Copy,
   chatTimePending,
@@ -121,7 +188,11 @@ export const subscriberRegistry: readonly EventSubscriber[] = [
   clockRefresh,
   liveFanOutChange,
   liveFanOutPatch,
+  notifLiveEarly,
+  notifMerged,
   notifPay,
+  notifReply,
+  notifStamp,
   schedulerRecomputeCatalog,
   schedulerRecomputePatch,
   siteFanOutCatalog,

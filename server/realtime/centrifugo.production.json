@@ -35,6 +35,14 @@
         "history_ttl": "600s"
       },
       {
+        "name": "rating",
+        "allow_subscribe_for_anonymous": true,
+        "allow_subscribe_for_client": true,
+        "force_recovery": true,
+        "history_size": 1,
+        "history_ttl": "300s"
+      },
+      {
         "name": "site",
         "allow_subscribe_for_anonymous": true,
         "allow_subscribe_for_client": true,

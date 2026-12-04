@@ -16,8 +16,8 @@ import { isRateable } from '@/lib/passport/passport';
 import { countryHref } from '@/lib/live/countryHref';
 import { isRatingClosed, isRatingOpenFor, ratingCloseAt } from '@time2fest/rules/time';
 
-/** «Довіра» m у формулі (адмінка). */
-export const RATING_TRUST = 200;
+// Формула й «довіра» m (200) — у спільних правилах: сайт і сервер рахують однаково.
+export { RATING_TRUST, weightedScore as weighted } from '@time2fest/rules/rating';
 
 export interface RatingRow {
   eventId: string;
@@ -59,10 +59,6 @@ export function ukOrdinal(n: number): string {
   return `${n}-${['', 'ше', 'ге', 'тє', 'те', 'те', 'те', 'ме', 'ме', 'те'][one]}`;
 }
 
-export function weighted(mean: number, votes: number, globalMean: number, m = RATING_TRUST): number {
-  return (votes * mean + m * globalMean) / (votes + m);
-}
-
 /** Що дає сервіс рейтингу для побудови рядів (`RatingBoard` без часу закриття). */
 export interface RatingAggregates {
   rows: readonly RatingAggregate[];
@@ -76,7 +72,8 @@ export interface RatingAggregates {
  */
 export function buildRatingState(data: Dataset, now: Ms, agg: RatingAggregates): RatingState {
   const rows: RatingRow[] = [...agg.rows]
-    .sort((a, b) => a.place - b.place)
+    // Святкування без жодного голосу (OQ-2) — у кінці списку, без місця; решта — за місцем сервера.
+    .sort((a, b) => Number(a.votes === 0) - Number(b.votes === 0) || a.place - b.place)
     .map((r) => {
       const e = data.eventsById.get(r.eventId);
       const country = e ? data.countriesByIso.get(e.countryIso) : undefined;

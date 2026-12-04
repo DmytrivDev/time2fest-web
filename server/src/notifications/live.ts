@@ -45,14 +45,16 @@ export interface LiveRunResult {
  * Subjects of one page: schedule holds the event, an active pass of `season`, `live` allowed. Holders are computed once
  * per statement (hash join), so the cost stays linear in passes + scheduled profiles (NFR-4).
  */
-const PAGE_SQL = `
+/** Subjects with an active pass of season `$2` (attached to the account, or an unattached pass of the guest's device). */
+export const PASS_HOLDERS_CTE = `
 WITH holders AS (
   SELECT x.attached_user_id::text AS subject FROM passes x
    WHERE x.season = $2 AND x.attached_user_id IS NOT NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
   UNION
   SELECT u.id::text FROM users u JOIN passes x ON x.device_id = u.device_id
    WHERE u.is_anonymous AND x.season = $2 AND x.attached_user_id IS NULL AND x.revoked_at IS NULL AND x.erased_at IS NULL
-)
+)`;
+const PAGE_SQL = `${PASS_HOLDERS_CTE}
 SELECT p.subject_id FROM profiles p
   JOIN holders h ON h.subject = p.subject_id
   LEFT JOIN notif_settings s ON s.subject = p.subject_id
@@ -60,6 +62,25 @@ SELECT p.subject_id FROM profiles p
    AND (s.subject IS NULL OR (s.enabled AND COALESCE((s.kinds->>'live')::boolean, true)))
  ORDER BY p.subject_id
  LIMIT $4`;
+
+/**
+ * One keyed bulk insert per page of the subjects whose schedule holds `eventId`, with an active pass of `season` and
+ * `live` allowed (also the early `live` of `liveEarly.ts`: the same key, so a second path adds nothing). Returns the rows inserted.
+ */
+export async function notifyScheduled(deps: Pick<LiveDeps, 'db' | 'createMany'>, item: NewNotif, eventId: string, season: string): Promise<number> {
+  const q = await deps.db();
+  let created = 0;
+  let after = '';
+  for (;;) {
+    const res = await q.query<{ subject_id: string }>(PAGE_SQL, [eventId, season, after, LIVE_PAGE]);
+    const subjects = res.rows.map((r) => r.subject_id);
+    if (subjects.length === 0) break;
+    created += await deps.createMany(subjects.map((subject) => ({ subject, item })));
+    after = subjects[subjects.length - 1] ?? after;
+    if (subjects.length < LIVE_PAGE) break;
+  }
+  return created;
+}
 
 /** The event on its country page (the page opens that event, like `countryHref`); unknown country → home. */
 export function liveHref(country: LiveCountry | undefined, eventId: string): string {
@@ -91,16 +112,7 @@ export async function runLive(group: MomentActionGroup, deps: LiveDeps): Promise
       ...(flagCode ? { flag: flagCode } : {}),
     };
     events += 1;
-    const q = await deps.db();
-    let after = '';
-    for (;;) {
-      const res = await q.query<{ subject_id: string }>(PAGE_SQL, [eventId, season, after, LIVE_PAGE]);
-      const subjects = res.rows.map((r) => r.subject_id);
-      if (subjects.length === 0) break;
-      created += await deps.createMany(subjects.map((subject) => ({ subject, item: base })));
-      after = subjects[subjects.length - 1] ?? after;
-      if (subjects.length < LIVE_PAGE) break;
-    }
+    created += await notifyScheduled(deps, base, eventId, season);
   }
   deps.log.info({ event: 'notif_live', events, created, lateMs: group.lateMs });
   return { events, created };

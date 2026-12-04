@@ -4,30 +4,24 @@
  * Імітація «оцінок світу» (`worldVotes`) — лише в `sim`.
  */
 import type { ApiResult, Unsubscribe } from '../result';
-import type { Ms, Stars } from '@/lib/data/types';
+import type { Stars } from '@/lib/data/types';
+import type { MineVotes, RatingAggregate, RatingBoard as PublicRatingBoard, RatingVoteReason } from '@time2fest/contracts';
 
-export interface RatingAggregate {
-  eventId: string;
-  /** Середня R і кількість v (разом з оцінкою людини). */
-  mean: number;
-  votes: number;
-  /** Зважена W — порахована сервером, щоб телефон і ТВ показували однакові місця. */
-  score: number;
-  place: number;
-}
+// One copy of the wire types: `packages/contracts/src/rating.ts` (SPEC-19 part B). `Stars` of the site is the same union.
+export { RATING_VOTE_REASONS } from '@time2fest/contracts';
+export type { MineVotes, RatingAggregate, RatingVoteReason } from '@time2fest/contracts';
 
-export interface RatingBoard {
-  /** Святкування, відкриті для оцінки (північ +15 с минула), за місцем. */
-  rows: readonly RatingAggregate[];
-  totalVotes: number;
-  closeAt: Ms;
-  closed: boolean;
+/**
+ * Дошка для сайту: публічна частина (`GET /api/rating`, без особистих даних; місця й оцінки порахував сервер) плюс
+ * оцінки цієї людини (`mine`, `GET /api/me/rating-votes`).
+ */
+export type RatingBoard = PublicRatingBoard & {
   /** Оцінки цієї людини. */
-  mine: Readonly<Record<string, Stars>>;
-}
+  mine: MineVotes;
+};
 
-/** Причини відмови `vote`: `no-stamp`, `closed`, `not-open` — як нижче; `not-rated` (`forbidden`) — подія не оцінюється. */
-export type RatingVoteReason = 'no-stamp' | 'closed' | 'not-open' | 'not-rated';
+/** Підсумок голосу для хука: прийнято, або причина відмови з контракту (`failed` — будь-яка інша: мережа, ліміт, збій). */
+export type VoteOutcome = { ok: true } | { ok: false; reason: RatingVoteReason | 'failed' };
 
 /** Відмови `vote`: `forbidden` `no-stamp` (оцінює лише той, хто має штамп), `conflict` `closed` | `not-open`. */
 export interface RatingService {
@@ -37,7 +31,7 @@ export interface RatingService {
    * Realtime: `rating` — новий знімок рядів раз на 30–60 с (не на кожен голос). `mine` — лише в `sim` (оцінки людини
    * змінюються на пристрої поза адаптером); у `http` не передається — свої оцінки веде кеш хука.
    */
-  subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: Readonly<Record<string, Stars>>) => void): Unsubscribe;
+  subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: MineVotes) => void): Unsubscribe;
   /** `PUT /api/me/rating-votes/:eventId` `{ stars }` — повторна оцінка замінює попередню. */
   vote(eventId: string, stars: Stars): Promise<ApiResult<{ eventId: string; stars: Stars }>>;
 }

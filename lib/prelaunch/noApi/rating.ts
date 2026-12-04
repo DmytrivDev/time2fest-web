@@ -7,6 +7,7 @@
 import { useMemo } from 'react';
 import { getData } from '@/lib/data/load';
 import type { Ms, Stars } from '@/lib/data/types';
+import type { VoteOutcome } from '@/lib/api/contracts/rating';
 import { buildRatingState, type RatingState } from '@/lib/rating/rating';
 
 const NO_MINE: Readonly<Record<string, Stars>> = {};
@@ -31,6 +32,6 @@ export function useMyVote(_eventId: string | undefined): Stars | undefined {
 }
 
 export const ratingActions = {
-  vote: async (_eventId: string, _stars: Stars): Promise<boolean> => false,
+  vote: async (_eventId: string, _stars: Stars): Promise<VoteOutcome> => ({ ok: false, reason: 'failed' }),
   reload: (): void => undefined,
 } as const;

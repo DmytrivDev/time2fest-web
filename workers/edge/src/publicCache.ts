@@ -4,6 +4,7 @@
 // No `fetch` cache options are used; the cache key and the origin request carry the path and allowed params only.
 import type { PublicRoute } from '../../../packages/contracts/src/publicRoutes';
 import { parseChainsResponse } from '../../../packages/contracts/src/liveGuard';
+import { isRatingBoard } from '../../../packages/contracts/src/ratingGuard';
 import { parseSiteState } from '../../../packages/contracts/src/siteGuard';
 import { SITE_CACHE_TAG } from '../../../packages/contracts/src/site';
 import { siteBucketOf, type EdgeCache, type EdgeDeps, type EdgeEnv } from './env';
@@ -23,7 +24,20 @@ export { SITE_CACHE_TAG };
 type PublicBody = { version: number };
 type BodyGuard = (x: unknown) => PublicBody | null;
 /** The body guard of each public address by route key (import-free guards); any other key → the site guard. */
-const BODY_GUARDS: Readonly<Record<string, BodyGuard>> = { 'live-chains': parseChainsResponse };
+
+/**
+ * The rating board answers the API envelope `{ok:true,value:RatingBoard}` plus `version` (= the board's total votes), so the
+ * edge can keep and serve it like the other public bodies (SPEC-19 NFR-6).
+ */
+function parseRatingResponse(x: unknown): PublicBody | null {
+  if (typeof x !== 'object' || x === null) return null;
+  const env = x as { ok?: unknown; value?: unknown; version?: unknown };
+  // Only the contract keys: an unknown envelope key is refused, and the stored body is rebuilt (S19-23).
+  if (Object.keys(env).some((k) => k !== 'ok' && k !== 'value' && k !== 'version')) return null;
+  if (env.ok !== true || !isRatingBoard(env.value) || typeof env.version !== 'number') return null;
+  return { ok: true, value: env.value, version: env.version } as PublicBody;
+}
+const BODY_GUARDS: Readonly<Record<string, BodyGuard>> = { 'live-chains': parseChainsResponse, rating: parseRatingResponse };
 const guardOf = (route: PublicRoute): BodyGuard => BODY_GUARDS[route.key] ?? parseSiteState;
 
 export type PublicSource = 'red-button' | 'origin' | 'cache' | 'r2';

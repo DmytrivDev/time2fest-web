@@ -123,3 +123,14 @@ describe('тексти сповіщень з даних', () => {
     expect(await screen.findByText(messages.notif.items.live.generic.title)).toBeTruthy();
   });
 });
+
+describe('відповідь у чаті — звичайний текст (AC-56)', () => {
+  it('<img onerror> у нік і тексті відповіді виводиться буквально, без елементів і посилань', async () => {
+    const evil = '<img src=x onerror="window.__xss=1">';
+    useNotifStore.getState().push({ id: 'reply:2027:m9', kind: 'reply', params: { messageId: 'm9', nick: evil, text: evil }, href: '/' });
+    const { container } = wrap(<NotificationsBody onSettings={() => undefined} />);
+    expect((await screen.findAllByText(/<img src=x onerror/)).length).toBeGreaterThan(0);
+    expect(container.querySelector('img')).toBeNull();
+    expect((window as unknown as { __xss?: number }).__xss).toBeUndefined();
+  });
+});

@@ -20,6 +20,8 @@ export * from './passport';
 export * from './passportGuard';
 export * from './notifications';
 export * from './notificationsGuard';
+export * from './rating';
+export * from './ratingGuard';
 export * from './authorPath';
 export * from './chat';
 export * from './chatGuard';

@@ -2102,6 +2102,9 @@
     }
   },
   "account": {
+    "unsubscribed": {
+      "reminders": "Reminder emails are turned off. You can turn them back on here, in notification settings."
+    },
     "notifications": {
       "emails": "Reminder emails",
       "emailsHint": "15 minutes before the celebrations in your schedule. Off by default.",
@@ -2776,6 +2779,15 @@
     "loadFailed": "Couldn’t load the rating — check your connection and try again.",
     "retry": "Try again",
     "voteFailed": "Couldn’t save your rating — please try again.",
+    "noVotes": "No ratings yet",
+    "vote": {
+      "fail": {
+        "no-stamp": "Only people who were at the midnight celebration can rate it.",
+        "closed": "Rating is closed — your rating wasn’t saved.",
+        "not-open": "Rating for this celebration hasn’t opened yet.",
+        "not-rated": "This celebration isn’t part of the rating."
+      }
+    },
     "pre": {
       "title": "Rating hasn’t started yet",
       "meta": "Only people who were at the celebration at midnight can rate · the first midnight is {date} at {time} your time",

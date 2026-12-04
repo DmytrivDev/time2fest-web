@@ -6,12 +6,13 @@
  * Агрегати залежать від часу сайту (святкування відкривається через 15 с після півночі, оцінок світу більшає перші
  * 3 год) — час дає `RatingTicker` із `SimRuntime` через `setSimRatingNow`; кожен виклик розсилає знімок підписникам.
  */
-import { ok } from '../result';
+import { fail, ok } from '../result';
 import type { RatingAggregate, RatingBoard, RatingService } from '../contracts/rating';
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, Stars } from '@/lib/data/types';
 import { isRateable } from '@/lib/passport/passport';
-import { buildRatingState, weighted, type RatingAggregates, type RatingState } from '@/lib/rating/rating';
+import { placeRows, voteWindow } from '@time2fest/rules/rating';
+import { buildRatingState, type RatingAggregates, type RatingState } from '@/lib/rating/rating';
 import { isRatingOpenFor, ratingCloseAt } from '@time2fest/rules/time';
 import { useGuestStore } from '@/stores/guest';
 
@@ -53,11 +54,7 @@ export function simAggregates(data: Dataset, now: Ms, mine: Readonly<Record<stri
     const mean = votes ? (w.mean * w.votes + (own ?? 0)) / votes : w.mean;
     return { eventId: e.id, mean, votes };
   });
-  const globalMean = base.length ? base.reduce((n, r) => n + r.mean, 0) / base.length : 4.3;
-  const rows: RatingAggregate[] = base
-    .map((r) => ({ ...r, score: weighted(r.mean, r.votes, globalMean), place: 0 }))
-    .sort((a, b) => b.score - a.score || b.votes - a.votes)
-    .map((r, i) => ({ ...r, place: i + 1 }));
+  const rows: RatingAggregate[] = placeRows(base);
   return { rows, totalVotes: rows.reduce((n, r) => n + r.votes, 0), mine };
 }
 
@@ -105,6 +102,17 @@ export function createSimRating(): RatingService {
       };
     },
     async vote(eventId, stars) {
+      // Ті самі причини, що й у сервера (SPEC-19B AC-40, AC-45): подія → оцінюється → штамп → вікно.
+      const data = getData();
+      const event = data.eventsById.get(eventId);
+      if (!event) return fail('not_found');
+      if (!isRateable(data, eventId)) return fail('forbidden', { reason: 'not-rated' });
+      if (!useGuestStore.getState().stamps.some((st) => st.eventId === eventId)) return fail('forbidden', { reason: 'no-stamp' });
+      // Годинник імітації ще не пішов (`RatingTicker` не змонтовано, тести) — вікно не перевіряємо.
+      if (simNow > 0) {
+        const w = voteWindow(simNow, event.midnightMs, ratingCloseAt(data));
+        if (w !== 'open') return fail('conflict', { reason: w });
+      }
       useGuestStore.getState().setRate(eventId, { stars });
       return ok({ eventId, stars });
     },

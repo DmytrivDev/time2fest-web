@@ -83,6 +83,7 @@ export function faultyFastStore(store: FastStore, faults: PresenceFaultSwitch): 
     set: gate((k: string, v: string, t: number) => store.set(k, v, t)),
     del: gate((k: string) => store.del(k)),
     deleteByPrefix: gate((p: string) => store.deleteByPrefix(p)),
+    ...(store.delIfEquals ? { delIfEquals: gate((k: string, v: string) => store.delIfEquals!(k, v)) } : {}),
     ...(store.info
       ? {
           info: gate(async () => {

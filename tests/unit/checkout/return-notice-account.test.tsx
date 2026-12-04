@@ -75,3 +75,21 @@ describe('смуга «Налаштуй акаунт»', () => {
     expect(document.querySelector('[data-return-notice="account-setup"]')).toBeNull();
   });
 });
+
+describe('смуга відписки від листів-нагадувань (AC-62)', () => {
+  it('?unsubscribed=reminders — смуга з текстом, параметр прибрано з адреси; закривається', () => {
+    window.history.replaceState(null, '', '/account/?unsubscribed=reminders');
+    renderNotice();
+    expect(document.querySelector('[data-return-notice="unsubscribed-reminders"]')).not.toBeNull();
+    expect(screen.getByText(messages.account.unsubscribed.reminders)).toBeTruthy();
+    expect(window.location.search).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: messages.common.close }));
+    expect(document.querySelector('[data-return-notice="unsubscribed-reminders"]')).toBeNull();
+  });
+
+  it('інше значення параметра — смуги немає', () => {
+    window.history.replaceState(null, '', '/account/?unsubscribed=other');
+    renderNotice();
+    expect(document.querySelector('[data-return-notice="unsubscribed-reminders"]')).toBeNull();
+  });
+});

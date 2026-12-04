@@ -54,6 +54,8 @@ import { createSharedClock, startClockRefresh, type ClockRefresh, type SharedClo
 import { createDispatcher } from './endpoints/pipeline';
 import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, paymentsRunnerOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
 import { PAYMENTS_TICK_MS } from './payments/runner';
+import { RATING_TICK_MS } from './rating/runner';
+import { ratingRunnerOf } from './endpoints/ratingRunner';
 import { UPDATE_TICK_MS } from './chat/updates';
 import { HOLD_SWEEP_MS } from './chat/hold';
 import { SLOW_TICK_MS } from './chat/slowMode';
@@ -130,6 +132,7 @@ const STREAMS_WATCH_KEY = Symbol.for('t2f.streamsWatch');
 const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
 const PAYMENTS_TICKER_KEY = Symbol.for('t2f.paymentsTicker');
+const RATING_TICKER_KEY = Symbol.for('t2f.ratingTicker');
 const CHAT_TICKER_KEY = Symbol.for('t2f.chatTicker');
 const CHAT_HOLD_TICKER_KEY = Symbol.for('t2f.chatHoldTicker');
 const CHAT_SLOW_TICKER_KEY = Symbol.for('t2f.chatSlowTicker');
@@ -1077,6 +1080,23 @@ export function startPaymentsTicker(deps: Deps, intervalMs: number = PAYMENTS_TI
   });
 }
 
+/**
+ * The rating snapshot ticker of one process (SPEC-19 W46, AC-48/AC-49): every 5 s `tick(server now)` under the
+ * runner's lease. Started in every class; tests drive single ticks through the `rating-tick` door.
+ */
+export function startRatingTicker(deps: Deps, intervalMs: number = RATING_TICK_MS): Ticker {
+  const runner = ratingRunnerOf(deps);
+  return startTicker({
+    tick: async () => {
+      await runner.tick(deps.clock.now());
+    },
+    onError: () => {
+      deps.log.warn({ event: 'rating_tick', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
 /** Starts the ops runner of `deps` (SPEC-13b [П-5]) on its ticker; `undefined` without ops. */
 export function startOpsTickerOf(deps: Deps, intervalMs?: number): OpsRunner | undefined {
   if (!deps.ops || !deps.opsRunner) return undefined;
@@ -1110,6 +1130,7 @@ export function startProcessBackground(): void {
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
     g[PAYMENTS_TICKER_KEY] ??= startPaymentsTicker(getDeps());
+    g[RATING_TICKER_KEY] ??= startRatingTicker(getDeps());
     // `test` drives the tick through the `chat-flush` door, unless `T2F_CHAT_TICKER=1` (P4b stack proof).
     if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') {
       g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());

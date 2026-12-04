@@ -275,6 +275,16 @@ function GoogleNotice({
   );
 }
 
+/** Відписка від листів-нагадувань за посиланням з листа (`/account/?unsubscribed=reminders`). */
+function UnsubscribedNotice({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('account.unsubscribed');
+  return (
+    <Strip kind="success" data="unsubscribed-reminders" onClose={onClose}>
+      {t('reminders')}
+    </Strip>
+  );
+}
+
 /** Смуги повернення з Creem і Google; ставиться раз на макет (як `OfflineNotice`). */
 export function ReturnNotice({
   profileStep = 'window',
@@ -286,13 +296,16 @@ export function ReturnNotice({
   const [ret, setRet] = useState<{
     order?: string;
     google?: { error?: string; isNew: boolean };
+    unsubscribed?: boolean;
   } | null>(null);
   useEffect(() => {
-    const p = takeParams(['order', 'signin', 'error', 'new']);
+    const p = takeParams(['order', 'signin', 'error', 'new', 'unsubscribed']);
     if (!p) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразово після монтування: параметри адреси (статичний експорт)
     setRet({
       ...(p.order ? { order: p.order } : {}),
+      // Посилання відписки з листа-нагадування (SPEC-19B AC-62): сервер уже вимкнув листи, сайт лише каже про це.
+      ...(p.unsubscribed === 'reminders' ? { unsubscribed: true } : {}),
       ...(p.signin === 'google' ? { google: { error: p.error, isNew: p.new === '1' } } : {}),
     });
   }, []);
@@ -308,6 +321,9 @@ export function ReturnNotice({
             profileStep={profileStep}
             onClose={() => setRet((r) => (r ? { ...r, google: undefined } : r))}
           />
+        ) : null}
+        {ret.unsubscribed ? (
+          <UnsubscribedNotice onClose={() => setRet((r) => (r ? { ...r, unsubscribed: undefined } : r))} />
         ) : null}
         {ret.order ? (
           <OrderNotice

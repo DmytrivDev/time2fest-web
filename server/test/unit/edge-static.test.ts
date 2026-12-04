@@ -56,6 +56,8 @@ describe('edge privacy, static (SPEC-05)', () => {
       'endpoints/chatServices.ts',
       // SPEC-17 AC-38 / S17-01: checkout start keys the card-testing guard and the per-client start rows on it.
       'endpoints/checkout.ts',
+      // SPEC-19 S19-21: the rating vote limit per client (10 distinct voters per event per hour) keys on the daily fingerprint.
+      'endpoints/rating.ts',
     ]);
     const calls = /\b(fingerprintOf|daySalts)\(|\.ipDay\(/;
     const found = files(SRC).filter((f) => calls.test(readFileSync(f, 'utf8'))).map(rel);

@@ -7,7 +7,7 @@
  * Голос — оптимістично: `mine` змінюється одразу, сервіс підтверджує; на відмову — перечитуємо дошку.
  */
 import { useMemo } from 'react';
-import type { RatingAggregate, RatingBoard } from '../contracts/rating';
+import { RATING_VOTE_REASONS, type RatingAggregate, type RatingBoard, type RatingVoteReason, type VoteOutcome } from '../contracts/rating';
 import { createResource, useResource, type ResourceStatus } from '../resource';
 import { getService } from '../services';
 import { getData } from '@/lib/data/load';
@@ -78,18 +78,24 @@ export function useMyVote(eventId: string | undefined): Stars | undefined {
   return eventId ? mine[eventId] : undefined;
 }
 
-/** Голос. `false` — сервер не прийняв (оцінку перечитано з сервера; інтерфейс каже «не вдалося зберегти»). */
-async function vote(eventId: string, stars: Stars): Promise<boolean> {
+export type { VoteOutcome };
+
+function reasonOf(reason: string | undefined): RatingVoteReason | 'failed' {
+  return (RATING_VOTE_REASONS as readonly string[]).includes(reason ?? '') ? (reason as RatingVoteReason) : 'failed';
+}
+
+/** Голос. `{ok:false, reason}` — сервер не прийняв (оцінку перечитано з сервера; інтерфейс каже «не вдалося зберегти» за причиною). */
+async function vote(eventId: string, stars: Stars): Promise<VoteOutcome> {
   ratingBoard.mutate((b) => ({ ...b, mine: { ...b.mine, [eventId]: stars } }));
   const res = await getService('rating').vote(eventId, stars);
   // Відмова — правда у сервера. Дошку ніхто не читав (немає кешу) — теж читаємо, щоб оцінка не загубилась.
   if (!res.ok || ratingBoard.getSnapshot().status !== 'ready') {
     await ratingBoard.refresh();
-    return res.ok;
+    return res.ok ? { ok: true } : { ok: false, reason: reasonOf(res.error.reason) };
   }
   // Дошка могла завантажитись між голосом і відповіддю, зі станом до голосу (подію до завантаження кеш відкидає).
   if (ratingBoard.getSnapshot().data?.mine[eventId] !== stars) ratingBoard.mutate((b) => ({ ...b, mine: { ...b.mine, [eventId]: stars } }));
-  return true;
+  return { ok: true };
 }
 
 /** Дії з оцінками (стала функція — можна передавати в обробники без `useCallback`). `reload` — «Спробувати ще». */

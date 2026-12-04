@@ -2,6 +2,11 @@
  * SPEC-19 notifications storage (W7, P-2): raw SQL over the rights pool. Rows are never trimmed: the primary key
  * `(subject, key)` is the tombstone that stops a key beyond the newest 60 from coming back (AC-9); `list` returns the
  * newest 60. A suppressed item writes nothing.
+ *
+ * `reply` rows (S19-22) keep only `{messageId}`: the nick and the text are read at list/export time from
+ * `chat_messages` with the chat's visibility filter, so a reply removed by moderation, deleted by its author or
+ * written by an erased account leaves no text in anyone's list or database; such rows are left out of the list. The
+ * `added` event at creation still carries the item as created (the message was visible then).
  */
 import { DEFAULT_NOTIF_SETTINGS } from '@time2fest/contracts';
 import type { Notif, NotifKind, NotifParams, NotifSettings } from '@time2fest/contracts';
@@ -33,7 +38,36 @@ function toNotif(r: Row): Notif {
   } as Notif;
 }
 
-const COLS = 'key, kind, params, href, flag, created_at::text AS created_at, read_at::text AS read_at';
+/** The stored params: a reply keeps its message id only (its nick and text are resolved when read). */
+const storedParams = (item: NewNotif): string =>
+  JSON.stringify(item.kind === 'reply' ? { messageId: (item.params as { messageId: string }).messageId } : item.params);
+
+/** At most 90 UTF-16 units, never ending inside a surrogate pair (the reply text of the item). */
+const REPLY_TEXT_MAX = 90;
+function cutReply(text: string): string {
+  const cut = text.slice(0, REPLY_TEXT_MAX);
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
+/**
+ * The subject's items with `reply` rows resolved from the visible chat message (hidden, deleted and erased-author
+ * messages leave the row out). `$1` = subject; `tail` follows the WHERE (order, limit).
+ */
+const RESOLVED = (tail: string) => `SELECT n.key, n.kind,
+    CASE WHEN n.kind = 'reply' THEN jsonb_build_object('messageId', n.params->>'messageId', 'nick', left(m.nick, 64), 'text', m.text) ELSE n.params END AS params,
+    n.href, n.flag, n.created_at::text AS created_at, n.read_at::text AS read_at
+  FROM notifications n
+  LEFT JOIN chat_messages m ON n.kind = 'reply' AND m.id = n.params->>'messageId'
+  WHERE n.subject = $1
+    AND (n.kind <> 'reply' OR (m.id IS NOT NULL AND m.moderation = 'ok' AND m.deleted_at IS NULL AND m.author_deleted = false AND m.nick IS NOT NULL AND m.nick <> '' AND m.text IS NOT NULL))
+  ${tail}`;
+
+function toResolved(r: Row): Notif {
+  if (r.kind !== 'reply') return toNotif(r);
+  const p = r.params as { messageId: string; nick: string; text: string };
+  return toNotif({ ...r, params: { ...p, text: cutReply(p.text) } as NotifParams });
+}
 
 function settingsOf(raw: { enabled: boolean; kinds: Record<string, boolean> }): NotifSettings {
   return { enabled: raw.enabled, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds, ...raw.kinds } } as NotifSettings;
@@ -59,7 +93,7 @@ export function createNotificationsStore(db: () => Promise<RightsDb>): Notificat
       const res = await (await db()).query(
         `INSERT INTO notifications (subject, key, kind, season, params, href, flag, created_at)
          VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8) ON CONFLICT (subject, key) DO NOTHING RETURNING key`,
-        [subject, item.id, item.kind, item.season, JSON.stringify(item.params), item.href, item.flag ?? null, item.createdAt],
+        [subject, item.id, item.kind, item.season, storedParams(item), item.href, item.flag ?? null, item.createdAt],
       );
       return (res.rowCount ?? 0) > 0;
     },
@@ -78,7 +112,7 @@ export function createNotificationsStore(db: () => Promise<RightsDb>): Notificat
             part.map((r) => r.item.id),
             part.map((r) => r.item.kind),
             part.map((r) => r.item.season),
-            part.map((r) => JSON.stringify(r.item.params)),
+            part.map((r) => storedParams(r.item)),
             part.map((r) => r.item.href),
             part.map((r) => r.item.flag ?? null),
             part.map((r) => r.item.createdAt),
@@ -90,11 +124,8 @@ export function createNotificationsStore(db: () => Promise<RightsDb>): Notificat
     },
 
     async list(subject, max) {
-      const res = await (await db()).query<Row>(
-        `SELECT ${COLS} FROM notifications WHERE subject = $1 ORDER BY created_at DESC, key ASC LIMIT $2`,
-        [subject, max],
-      );
-      return res.rows.map(toNotif);
+      const res = await (await db()).query<Row>(RESOLVED('ORDER BY n.created_at DESC, n.key ASC LIMIT $2'), [subject, max]);
+      return res.rows.map(toResolved);
     },
 
     async markRead(subject, target, now) {
@@ -139,8 +170,8 @@ export function createNotificationsStore(db: () => Promise<RightsDb>): Notificat
 
     async exportFor(subject): Promise<NotifExport> {
       const q = await db();
-      const items = await q.query<Row>(`SELECT ${COLS} FROM notifications WHERE subject = $1 ORDER BY created_at DESC, key ASC`, [subject]);
-      return { items: items.rows.map(toNotif), settings: await settingsRow(q, subject) };
+      const items = await q.query<Row>(RESOLVED('ORDER BY n.created_at DESC, n.key ASC'), [subject]);
+      return { items: items.rows.map(toResolved), settings: await settingsRow(q, subject) };
     },
 
     async eraseFor(subject) {

@@ -219,8 +219,8 @@ describe('scheduler timing helpers (AC-39)', () => {
 
 describe('moment-action registry (C5, AC-73)', () => {
   it('holds the chat "met" row (SPEC-15 W26), the `live` row (SPEC-19 W20) and the run recorder (SPEC-07 W29) and filters by class', () => {
-    expect(momentsRegistry.map((r) => r.key)).toEqual(['chat-met', 'notif-live', 'run-recorder']);
-    expect(momentActionsFor('production').map((r) => r.key)).toEqual(['chat-met', 'notif-live']);
+    expect(momentsRegistry.map((r) => r.key)).toEqual(['chat-met', 'notif-live', 'notif-reminder-mail', 'run-recorder']);
+    expect(momentActionsFor('production').map((r) => r.key)).toEqual(['chat-met', 'notif-live', 'notif-reminder-mail']);
   });
 
   it('rejects malformed rows', () => {

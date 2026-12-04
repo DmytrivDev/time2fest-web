@@ -37,6 +37,8 @@ export interface FastStore {
   set(key: string, value: string, ttlMs: number): Promise<void>;
   /** Deletes one key (no-op when absent). */
   del(key: string): Promise<void>;
+  /** Deletes the key only while it still holds `value` (a lease released by its holder only); true when deleted. */
+  delIfEquals?(key: string, value: string): Promise<boolean>;
   /** Deletes every key under the prefix and returns how many were deleted. */
   deleteByPrefix(prefix: string): Promise<number>;
   /**

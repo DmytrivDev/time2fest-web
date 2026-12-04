@@ -20,8 +20,9 @@ import { trustedKey } from '../chat/hold';
 import { CHAT_RETENTION, createChatSubjectData } from '../chat/subjectData';
 import { idemKey } from '../platform/idempotency';
 import type { FastStore } from '../ports';
-import { chatOf, notificationsOf } from '../endpoints/deps';
+import { chatOf, notificationsOf, ratingOf } from '../endpoints/deps';
 import { createNotificationsSubjectData } from '../notifications/subjectData';
+import { createRatingSubjectData } from '../rating/subjectData';
 import { createOrdersSubjectData } from '../payments/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { assertRegistry } from '../platform/registry';
@@ -88,6 +89,10 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
       'Presence beat keys in Redis (`pr:` prefix: per subject, event and moment, plus per-window intake counters): written by `POST /api/presence`, TTL 48 h, no handler. The lasting proof is the `stamps` handler.',
   },
   rightsSubjectData.profile,
+  createRatingSubjectData(
+    () => ratingOf(requireSubjectDataDeps()).store,
+    () => requireSubjectDataDeps().clock,
+  ),
   createPresenceSubjectData(() => rightsDbOf(requireSubjectDataDeps())),
 ];
 

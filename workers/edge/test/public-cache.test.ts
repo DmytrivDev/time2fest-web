@@ -173,8 +173,9 @@ describe('contract pins', () => {
 describe('public list drives the branch (AC-23 edge half)', () => {
   it('serves every listed path through the public branch', async () => {
     // A valid body per route: the edge checks each answer with the guard of its row (BODY_GUARDS).
-    const bodyOf = (key: string) => (key === 'live-chains' ? { version: 1, at: '2026-12-31T00:00:00.000Z', chains: [] } : snapshot(1));
-    expect(PUBLIC_ROUTES.map((r) => r.key).sort()).toEqual(['live-chains', 'site-state']);
+    const ratingBody = { ok: true, value: { rows: [], totalVotes: 0, closeAt: 0, closed: false }, version: 0 };
+    const bodyOf = (key: string) => (key === 'live-chains' ? { version: 1, at: '2026-12-31T00:00:00.000Z', chains: [] } : key === 'rating' ? ratingBody : snapshot(1));
+    expect(PUBLIC_ROUTES.map((r) => r.key).sort()).toEqual(['live-chains', 'rating', 'site-state']);
     for (const route of PUBLIC_ROUTES) {
       const { get, origin } = setup();
       origin.respond = async () => json(bodyOf(route.key));
@@ -747,5 +748,42 @@ describe('live-like route: cache tag, no red button, 10-minute stale window (SPE
     origin.respond = async () => json(snapshot(3));
     bucket.objects.set(`${PREFIX}${LIVE_R2_KEYS.chains}`, JSON.stringify(chains(4)));
     expectHeaders(await getLive(), 'r2', 4);
+  });
+});
+
+describe('rating board route: 1 000 requests a second reach the origin once per 15 s (SPEC-19 NFR-6, AC-47)', () => {
+  const RATING_ROUTE = PUBLIC_ROUTES.find((r) => r.key === 'rating')!;
+  const RATING = `${HOST}${RATING_ROUTE.path}`;
+  const board = { ok: true, value: { rows: [], totalVotes: 0, closeAt: 0, closed: false }, version: 0 };
+
+  it('pins the row: no params, fresh 15 s, tag and R2 copy', () => {
+    expect(RATING_ROUTE).toMatchObject({ path: '/api/rating', allowedParams: [], freshMs: 15_000, r2Copy: 'rating/latest.json', cacheTag: 't2f-rating' });
+  });
+
+  it('1 000 requests in 14 s -> one origin call, then one background refresh after 15 s', async () => {
+    const t = setup();
+    t.origin.respond = async () => json(board);
+    const get = () => servePublic(new Request(RATING), RATING_ROUTE, t.env, t.deps);
+    for (let i = 0; i < 1_000; i += 1) {
+      t.clock.t = T0 + i * 14;
+      await get();
+    }
+    expect(t.calls).toHaveLength(1);
+    expect(t.calls[0]?.input).toBe(`${ORIGIN}/api/rating`);
+    t.clock.t = T0 + 16 * S;
+    await get();
+    await t.flush();
+    expect(t.calls).toHaveLength(2);
+  });
+
+  it('S19-23: an envelope with an extra key is refused; a good one is stored with the contract keys only', async () => {
+    const t = setup();
+    t.origin.respond = async () => json({ ...board, subject: 'leak' });
+    const bad = await servePublic(new Request(RATING), RATING_ROUTE, t.env, t.deps);
+    expect(await bad.text()).not.toContain('leak');
+    const t2 = setup();
+    t2.origin.respond = async () => json(board);
+    const good = await servePublic(new Request(RATING), RATING_ROUTE, t2.env, t2.deps);
+    expect(Object.keys((await good.json()) as object).sort()).toEqual(['ok', 'value', 'version']);
   });
 });

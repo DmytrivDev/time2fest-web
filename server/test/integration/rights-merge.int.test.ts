@@ -120,7 +120,7 @@ afterAll(async () => {
 
 describe('merge rows bans / passes / profile', () => {
   it('registry rows are bans, passes, profile (+ SPEC-14 stamps)', () => {
-    expect(authLinkRegistry.map((r) => r.key)).toEqual(['bans', 'notifications', 'orders', 'passes', 'profile', 'stamps']);
+    expect(authLinkRegistry.map((r) => r.key)).toEqual(['bans', 'notifications', 'orders', 'passes', 'profile', 'rating', 'stamps']);
   });
 
   it('AC-19: a banned guest → the account is banned; guest gone, both ids invalidated (AC-49, AC-53)', { timeout: 60_000 }, async () => {

@@ -2,6 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSimRating, minesOf, setSimRatingNow, simAggregates } from '@/lib/api/sim/rating';
 import { getData } from '@/lib/data/load';
+import type { Stamp } from '@/lib/data/types';
+import { isRateableEvent } from '@time2fest/rules/rating';
 import { RATING_OPEN_AFTER, ratingCloseAt } from '@time2fest/rules/time';
 import { useGuestStore } from '@/stores/guest';
 
@@ -9,8 +11,10 @@ const data = getData();
 const kyiv = data.events.find((e) => e.cityId === 'kyiv')!;
 const AFTER_ALL = Math.max(...data.zones.map((z) => z.midnightMs)) + 60 * 60_000;
 
+const stampOf = (eventId: string): Stamp => ({ eventId, grantedAt: 0, presenceSource: 'tv', illustrationId: 'x', cityName: 'x', countryIso: 'UA' });
+
 beforeEach(() => {
-  useGuestStore.setState({ rate: {} });
+  useGuestStore.setState({ rate: {}, stamps: [] });
   setSimRatingNow(0);
 });
 
@@ -41,10 +45,25 @@ describe('sim-адаптер рейтингу', () => {
   });
 
   it('vote пише в guest.rate (єдиний шлях запису) і зберігає «закрито»', async () => {
-    useGuestStore.setState({ rate: { [kyiv.id]: { closed: true } } });
+    useGuestStore.setState({ rate: { [kyiv.id]: { closed: true } }, stamps: [stampOf(kyiv.id)] });
     const res = await createSimRating().vote(kyiv.id, 4);
     expect(res).toEqual({ ok: true, value: { eventId: kyiv.id, stars: 4 } });
     expect(useGuestStore.getState().rate[kyiv.id]).toEqual({ closed: true, stars: 4 });
+  });
+
+  it('vote: ті самі причини, що в сервера (не оцінюється, без штампа, вікно)', async () => {
+    const svc = createSimRating();
+    const rateable = data.events.find((e) => !isRateableEvent(e) && e.id !== kyiv.id);
+    if (rateable) expect(await svc.vote(rateable.id, 3)).toEqual({ ok: false, error: { code: 'forbidden', reason: 'not-rated' } });
+    expect(await svc.vote('no-such-event', 3)).toEqual({ ok: false, error: { code: 'not_found' } });
+    expect(await svc.vote(kyiv.id, 3)).toEqual({ ok: false, error: { code: 'forbidden', reason: 'no-stamp' } });
+    useGuestStore.setState({ stamps: [stampOf(kyiv.id)] });
+    setSimRatingNow(kyiv.midnightMs + RATING_OPEN_AFTER - 1);
+    expect(await svc.vote(kyiv.id, 3)).toEqual({ ok: false, error: { code: 'conflict', reason: 'not-open' } });
+    setSimRatingNow(kyiv.midnightMs + RATING_OPEN_AFTER);
+    expect((await svc.vote(kyiv.id, 3)).ok).toBe(true);
+    setSimRatingNow(ratingCloseAt(data));
+    expect(await svc.vote(kyiv.id, 3)).toEqual({ ok: false, error: { code: 'conflict', reason: 'closed' } });
   });
 
   it('subscribe: знімок на тик годинника й на зміну оцінок у сторі; відписка зупиняє', () => {

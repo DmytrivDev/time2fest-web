@@ -16,6 +16,11 @@ import type { RightsLinkPorts } from '../rights/links';
 import { createPassService, type PassService } from '../rights/passes';
 import type { NotificationsStore, NotifPublisher } from '../notifications/ports';
 import { createNotifPublisher } from '../notifications/publish';
+import type { RatingCatalogView, RatingStore } from '../rating/ports';
+import { createRatingService, type RatingService } from '../rating/service';
+import { createRatingStore } from '../rating/store';
+import { isRateableEvent } from '@time2fest/rules/rating';
+import { ratingCloseAt } from '@time2fest/rules/time';
 import { createNotificationsService, type NotificationsService } from '../notifications/service';
 import { createNotificationsStore } from '../notifications/store';
 import { createScheduleService, type ScheduleService } from '../rights/schedule';
@@ -77,6 +82,7 @@ import { createChatSystem, type ChatSystem } from '../chat/system';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 import { chatObserversFor } from '../registries/chatObservers';
 import { processSingleton } from '../platform/singleton';
+import { catalogViewOf, type CatalogView } from './catalogView';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -679,6 +685,58 @@ export function notificationsOf(served: Deps): NotificationsServices {
     const clock = { now: () => deps.clock.now() };
     built = { store, publisher, service: createNotificationsService({ store, publisher, clock, log: deps.log }) };
     notificationsCache.set(deps, built);
+  }
+  return built;
+}
+
+/** The rating store and vote service of `served`'s process root (SPEC-19 W43): built once, over the rights pool. */
+export interface RatingServices {
+  store: RatingStore;
+  service: RatingService;
+}
+const ratingCache = processSingleton('deps.rating', () => new WeakMap<Deps, RatingServices>());
+
+export function ratingOf(served: Deps): RatingServices {
+  const deps = presenceRootOf(served);
+  let built = ratingCache.get(deps);
+  if (built === undefined) {
+    const store = createRatingStore(() => rightsDbOf(deps));
+    const stampStore = createSqlStampStore();
+    const clock = { now: () => deps.clock.now() };
+    // Season and zone midnights come from the shared catalog view (`catalogView.ts`, one 30 s cache with the runner);
+    // the effective midnight of an event is the live air's patched moment (corrections), as for stamps. The rating
+    // view is derived once per catalog view (A19-23).
+    const derived = new WeakMap<CatalogView, Promise<RatingCatalogView>>();
+    const ratingViewOf = async (cat: CatalogView): Promise<RatingCatalogView> => {
+      const live = await liveOf(deps).events.events();
+      const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+      const patched = new Map(live.map((e) => [e.eventId, e]));
+      const events = new Map<string, { midnightMs: number; rateable: boolean }>();
+      for (const e of cat.stored.events) {
+        const id = str(e.eventId);
+        if (!id || (str(e.slot) || 'midnight') !== 'midnight') continue;
+        const p = patched.get(id);
+        if (p?.hidden === true || e.hidden === true) continue;
+        const midnightMs = p !== undefined && Number.isFinite(p.moment) ? p.moment : Date.parse(str(e.midnightUtc));
+        if (!Number.isFinite(midnightMs)) continue;
+        events.set(id, { midnightMs, rateable: isRateableEvent({ isMainCelebration: e.isMainCelebration === true, type: str(e.type) }) });
+      }
+      const zones = cat.stored.zones.map((z) => ({ midnightMs: Date.parse(str(z.midnightUtc)) })).filter((z) => Number.isFinite(z.midnightMs));
+      return { season: cat.season, closeAt: ratingCloseAt({ zones }), events };
+    };
+    const catalog = async (now: number): Promise<RatingCatalogView> => {
+      const cat = await catalogViewOf(deps, now);
+      let view = derived.get(cat);
+      if (view === undefined) {
+        view = ratingViewOf(cat);
+        derived.set(cat, view);
+        view.catch(() => derived.delete(cat));
+      }
+      return view;
+    };
+    const hasStamp = async (subject: string, season: string, eventId: string) => (await stampStore.get(await rightsDbOf(deps), subject, season, eventId)) !== null;
+    built = { store, service: createRatingService({ store, catalog, hasStamp, clock, log: deps.log }) };
+    ratingCache.set(deps, built);
   }
   return built;
 }

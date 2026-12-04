@@ -85,6 +85,7 @@ export * from './profile.schemas';
 
 export * from './passport.schemas';
 export * from './notifications.schemas';
+export * from './rating.schemas';
 
 export * from './authorPath.schemas';
 

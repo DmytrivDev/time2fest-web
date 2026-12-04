@@ -49,6 +49,7 @@ const DOORS: Array<[string, string]> = [
   ['POST', '/api/_test/presence/fault'],
   ['POST', '/api/_test/presence/health'],
   ['POST', '/api/_test/presence/tick'],
+  ['POST', '/api/_test/rating-tick'],
   ['POST', '/api/_test/realtime-token'],
   ['POST', '/api/_test/scheduler/fault'],
   ['POST', '/api/_test/scheduler/lease'],
@@ -77,8 +78,8 @@ async function probe(request: APIRequestContext, method: string, path: string, q
   return { status: res.status(), body: await res.text(), names };
 }
 
-test('AC-30/31, SPEC-07 AC-68, SPEC-08 W19, SPEC-12 W38, SPEC-13b W18, SPEC-10 (+6), SPEC-11 (+6 rights), SPEC-14 (+4 presence), SPEC-15 (+4 chat), SPEC-16 (+2 chat), SPEC-17 (paypro-webhook → payments-config + payments-tick): the registry has 44 door rows (SPEC-19 + notif-create)', () => {
-  expect(DOORS).toHaveLength(44);
+test('AC-30/31, SPEC-07 AC-68, SPEC-08 W19, SPEC-12 W38, SPEC-13b W18, SPEC-10 (+6), SPEC-11 (+6 rights), SPEC-14 (+4 presence), SPEC-15 (+4 chat), SPEC-16 (+2 chat), SPEC-17 (paypro-webhook → payments-config + payments-tick): the registry has 45 door rows (SPEC-19 + notif-create, rating-tick)', () => {
+  expect(DOORS).toHaveLength(45);
 });
 
 for (const v of VARIANTS) {

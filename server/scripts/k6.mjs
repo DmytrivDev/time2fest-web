@@ -16,6 +16,9 @@
  *        [--duration 10s|60s] [--api-url URL]   (SPEC-17 NFR-1 webhook, NFR-3 start; served test-class server with doors
  *        on and the Creem env of the fake: CREEM_API_KEY_TEST=creem_test_fake_api_key, CREEM_WEBHOOK_SECRET_TEST=
  *        whsec_fake_webhook_secret; the runner starts the fake itself; `--smoke` = 3 s webhook, 10 s start)
+ *   node scripts/k6.mjs --scenario rating [--rate 200/s] [--duration 60s] [--subjects 1200] [--event evt_london_2027]
+ *        [--api-url URL]   (SPEC-19 NFR-5: `PUT /api/me/rating-votes/:eventId`, p95 <= 300 ms; the runner makes guests with
+ *        the stamp of the event, then freezes the clock after m + 15 s; needs this worktree's served test-class server)
  *   node scripts/k6.mjs --scenario steady|publish|storm --vus N [--ramp 30s] [--duration 90s]
  *        [--token anon|door:0.1] [--channels site:state,rttest:batch] [--rate 1000/min] [--origin URL]
  *        [--ws-url URL] [--api-url URL] [--network NAME] [--prefix TEXT] [--storm-at 40s] [--storm-window 5s]
@@ -40,9 +43,9 @@ import { realtimeSecretsFile, ensureRealtimeSecrets } from './lib/realtimeSecret
 import { resolveWorktree } from './lib/worktree.mjs';
 
 export const K6_IMAGE = 'grafana/k6:2.4.0';
-export const SCENARIOS = ['steady', 'publish', 'storm', 'moderation', 'presence', 'chat', 'payments'];
+export const SCENARIOS = ['steady', 'publish', 'storm', 'moderation', 'presence', 'chat', 'payments', 'rating'];
 /** Scenarios that talk to the server (its test doors or routes), not to Centrifugo. */
-export const SERVER_SCENARIOS = ['moderation', 'presence', 'chat', 'payments'];
+export const SERVER_SCENARIOS = ['moderation', 'presence', 'chat', 'payments', 'rating'];
 /** The parts of the `chat` scenario (SPEC-15 NFR-1 send, NFR-2/3 traffic, NFR-4 history). */
 export const CHAT_PARTS = ['send', 'traffic', 'history'];
 /** SPEC-16 parts: only by name (`--part burst`), not in `all`. `trusted` runs through the spike door (NFR-3). */
@@ -54,9 +57,9 @@ export const PRESENCE_PARTS = ['beats', 'claims'];
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** @param {string} scenario */
 export const loadDirFor = (scenario) =>
-  path.join(serverDir, 'load', scenario === 'presence' ? 'presence' : scenario === 'chat' ? 'chat' : scenario === 'payments' ? 'payments' : SERVER_SCENARIOS.includes(scenario) ? 'moderation' : 'realtime');
+  path.join(serverDir, 'load', scenario === 'presence' ? 'presence' : scenario === 'chat' ? 'chat' : scenario === 'payments' ? 'payments' : scenario === 'rating' ? 'rating' : SERVER_SCENARIOS.includes(scenario) ? 'moderation' : 'realtime');
 /** The script file of a scenario inside its load directory (`presence` runs `beats`, then `claims`). @param {string} scenario */
-export const scriptFor = (scenario) => (scenario === 'moderation' ? 'verdict' : scenario === 'presence' ? 'beats' : scenario === 'chat' ? 'send' : scenario === 'payments' ? 'webhook' : scenario);
+export const scriptFor = (scenario) => (scenario === 'moderation' ? 'verdict' : scenario === 'presence' ? 'beats' : scenario === 'chat' ? 'send' : scenario === 'payments' ? 'webhook' : scenario === 'rating' ? 'vote' : scenario);
 /** The script of a `chat` part (`newauthors` is the `burst` script with another profile; `trusted` has none). @param {string} part */
 export const chatScriptFor = (part) => (part === 'newauthors' ? 'burst' : part);
 
@@ -89,7 +92,8 @@ export function parseArgs(argv) {
   const presence = scenario === 'presence';
   const chat = scenario === 'chat';
   const payments = scenario === 'payments';
-  const rate = raw.rate ?? (presence ? '200/s' : chat || payments ? '20/s' : server ? '3000/min' : '60/min');
+  const rating = scenario === 'rating';
+  const rate = raw.rate ?? (presence || rating ? '200/s' : chat || payments ? '20/s' : server ? '3000/min' : '60/min');
   if (!/^\d+\/(s|sec|min|m|h)$/.test(rate)) throw new Error('--rate must be N/s, N/min or N/h');
   const claimRate = raw['claim-rate'] ?? '100/s';
   if (!/^\d+\/(s|sec|min|m|h)$/.test(claimRate)) throw new Error('--claim-rate must be N/s, N/min or N/h');
@@ -119,7 +123,7 @@ export function parseArgs(argv) {
     vus,
     ramp: raw.ramp ?? '0s',
     // `payments`: empty = each part's own default (`paymentsDuration`).
-    duration: raw.duration ?? (payments ? '' : chat && smoke ? '10s' : server && !presence && !chat ? '5m' : '60s'),
+    duration: raw.duration ?? (payments ? '' : chat && smoke ? '10s' : server && !presence && !chat && !rating ? '5m' : '60s'),
     token,
     channels,
     rate,
@@ -884,12 +888,87 @@ async function runPayments(a, wt) {
   }
 }
 
+/**
+ * The `rating` run (SPEC-19 NFR-5) against this worktree's served test-class server: guests through the write probe, each
+ * with the stamp of the event by the production path (a beat at m - 10 s, a claim at m + 20 s on the frozen clock); the
+ * votes then run with the clock frozen at m + 20 s (the window is open). The clock goes back to real time afterwards.
+ * @param {Args} a @param {{ ports: { server: number }, redisDb: number }} wt
+ */
+async function runRating(a, wt) {
+  const port = wt.ports.server;
+  const health = await presencePost(port, '/api/_test/presence/health', { eventId: a.event });
+  /** @type {number[]} */
+  const moments = health.json.value?.moments ?? [];
+  const moment = moments[moments.length - 1];
+  if (health.status !== 200 || moment === undefined) throw new Error(`presence-health door answered ${health.status} for ${a.event}`);
+  const clockTo = async (/** @type {number} */ at) => {
+    const r = await presencePost(port, '/api/_test/clock', { at, frozen: true });
+    if (r.status !== 200) throw new Error(`clock door answered ${r.status}`);
+  };
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), `t2f-k6-${crypto.randomBytes(4).toString('hex')}-`));
+  try {
+    await clockTo(moment - 10_000);
+    /** @type {string[]} */
+    const subjects = [];
+    for (let i = 0; i < a.subjects; i += 50) {
+      clearGuestLimits(wt);
+      const batch = await Promise.all(
+        Array.from({ length: Math.min(50, a.subjects - i) }, async () => {
+          const r = await presencePost(port, '/api/_test/auth/write-probe', {});
+          if (r.status !== 200 || r.cookie === '') throw new Error(`write-probe door answered ${r.status}`);
+          const b = await presencePost(port, '/api/presence', { eventIds: [a.event], source: 'tv', openedAt: moment - 10_000 }, r.cookie);
+          if (b.status !== 200) throw new Error(`first beat answered ${b.status} ${b.json.error?.code ?? ''}`);
+          return r.cookie;
+        }),
+      );
+      subjects.push(...batch);
+    }
+    await clockTo(moment + 20_000);
+    for (let i = 0; i < subjects.length; i += 50) {
+      clearGuestLimits(wt);
+      await Promise.all(
+        subjects.slice(i, i + 50).map(async (cookie) => {
+          const c = await presencePost(port, '/api/me/stamps', { eventId: a.event, source: 'tv', at: moment + 20_000 }, cookie);
+          if (c.status !== 200) throw new Error(`claim answered ${c.status} ${c.json.error?.code ?? ''}`);
+        }),
+      );
+    }
+    clearGuestLimits(wt);
+    // `rating-vote-client` (S19-21) admits 10 distinct voters per event per client per hour and a local run is one client:
+    // every subject casts a first vote here in batches of 8 (counter dropped before each), so the run itself only re-votes (free).
+    for (let i = 0; i < subjects.length; i += 8) {
+      clearRateKeys(wt, '*rl:rating-vote-client*');
+      await Promise.all(
+        subjects.slice(i, i + 8).map(async (cookie) => {
+          const v = await presencePost(port, `/api/me/rating-votes/${a.event}`, { stars: 3 }, cookie, 'PUT');
+          if (v.status !== 200) throw new Error(`admission vote answered ${v.status} ${v.json.error?.code ?? ''}`);
+        }),
+      );
+    }
+    clearRateKeys(wt, '*rl:rating-vote-client*');
+    fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(subjects), { mode: 0o600 });
+    const apiUrl = (a.apiUrl ?? `http://host.docker.internal:${port}`).replace(/\/+$/, '');
+    const env = { API_URL: apiUrl, HOST_HEADER: `127.0.0.1:${new URL(apiUrl).port || String(port)}`, ORIGIN: PRESENCE_ORIGIN, EVENT_ID: a.event, RATE: a.rate, DURATION: a.duration, SUBJECTS_FILE: '/data/subjects.json' };
+    const envFile = path.join(tmp, 'vote.env');
+    fs.writeFileSync(envFile, envFileText(env), { mode: 0o600 });
+    const args = buildDockerArgs({ scenario: a.scenario, loadDir: loadDirFor(a.scenario), dataDir: tmp, envFile, network: undefined, hostGateway: a.apiUrl === undefined });
+    console.log(`k6 rating: ${env.RATE} for ${a.duration}, ${subjects.length} subjects, event ${a.event} (m=${new Date(moment).toISOString()}) against ${env.API_URL}`);
+    const r = spawnSync('docker', args, { stdio: 'inherit', shell: false });
+    console.log(`k6 rating: ${r.status === 0 ? 'thresholds passed' : `FAILED (exit ${r.status})`}`);
+    process.exitCode = r.status ?? 1;
+  } finally {
+    await presencePost(port, '/api/_test/clock', { at: Date.now(), speed: 1, frozen: false }).catch(() => undefined);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const a = parseArgs(process.argv.slice(2));
   const wt = resolveWorktree(serverDir, process.env);
   if (a.scenario === 'presence') return runPresence(a, wt);
   if (a.scenario === 'chat') return runChat(a, wt);
   if (a.scenario === 'payments') return runPayments(a, wt);
+  if (a.scenario === 'rating') return runRating(a, wt);
   if (SERVER_SCENARIOS.includes(a.scenario)) return runModeration(a, wt.ports.server);
   const local = a.wsUrl === undefined;
   const prefix = a.prefix ?? (local ? wt.channelPrefix : '');
