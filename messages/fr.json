@@ -161,6 +161,7 @@
       "terms": "Conditions",
       "privacy": "Confidentialité",
       "cookies": "Cookies",
+      "cookieSettings": "Paramètres des cookies",
       "socialLabel": "Retrouve-nous sur les réseaux sociaux",
       "languageLabel": "Langue du site",
       "copyright": "© 2026 Time2Fest · Fabriqué en Ukraine",
@@ -183,7 +184,7 @@
         "faq": {
           "a4": "Pas pour le moment : le Pass est personnel, il fonctionnera pour la personne qui l’obtient.",
           "a1": "Non. Le Pass se paie une seule fois et vaut pour le Nouvel An {season} : aucun prélèvement automatique.",
-          "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement »."
+          "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : nous te remboursons l’intégralité du prix, quel que soit le motif, même si tu as déjà utilisé le Pass. Un paiement erroné (un deuxième Pass pour le même compte ou e-mail, un montant qui ne correspond pas à la commande) est remboursé automatiquement. Après un remboursement, le Pass est désactivé ; supprimer ton compte ne rembourse pas le paiement à lui seul. Détails dans « Paiement et remboursement »."
         },
         "page": {
           "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
@@ -201,6 +202,10 @@
       "passport": {
         "seasonLine": "{country} · Saison {season} · la fête approche",
         "seasonLineNoFlag": "Saison {season} · la fête approche"
+      },
+      "cookies": {
+        "text": "Uniquement les nécessaires : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. Aucun cookie publicitaire ni de suivi.",
+        "textShort": "Uniquement des cookies nécessaires, sans publicité ni suivi."
       }
     },
     "country": {
@@ -389,7 +394,7 @@
         "title": "Plus de fête pour $7",
         "price": "$7",
         "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement",
-        "fine": "Les paiements sont traités par Creem, notre Merchant of Record. Sans publicité."
+        "fine": "Le Pass est vendu par Creem, notre vendeur officiel (merchant of record). Sans publicité."
       }
     },
     "header": {
@@ -507,7 +512,7 @@
       "payAgeL": "Âge",
       "payAgeV": "Il faut avoir 18 ans ou plus pour acheter",
       "refundTitle": "Remboursement sous 30 jours, sans justification.",
-      "refundText": "Tu as changé d’avis ou tu n’es pas satisfait : nous te remboursons l’intégralité du prix, même si tu as déjà utilisé le Pass.",
+      "refundText": "Tu as changé d’avis ou le Pass ne te plaît pas : nous te remboursons l’intégralité du prix, même si tu as déjà utilisé le Pass.",
       "refundHow": "Écris à <mail>{email}</mail> depuis l’e-mail utilisé pour le paiement, avec la date d’achat ou le numéro de commande du reçu",
       "refundReply": "Réponse sous 3 jours ouvrés",
       "refundWay": "Remboursement via Creem sur le moyen de paiement d’origine",
@@ -519,7 +524,7 @@
       "sellerQ": "Pourquoi le reçu indique-t-il Creem et pas Time2Fest ?",
       "sellerA": "Creem est notre Merchant of Record, c’est-à-dire le vendeur officiel du Pass. Il encaisse le paiement, émet le reçu et gère les taxes, les remboursements et les rétrofacturations. Nous ne voyons jamais les données de ta carte.",
       "refundQ": "Comment être remboursé ?",
-      "refundA": "Dans les 30 jours suivant le paiement, écris à <mail>{email}</mail> et nous te remboursons, sans justification. Réponse sous 3 jours ouvrés. Après un remboursement, le Pass est désactivé.",
+      "refundA": "Dans les 30 jours suivant le paiement, écris à <mail>{email}</mail> et nous te remboursons l’intégralité du prix, sans justification. Réponse sous 3 jours ouvrés. Un paiement erroné (un deuxième Pass, un montant qui ne correspond pas à la commande) est remboursé automatiquement. Après un remboursement, le Pass est désactivé.",
       "backQ": "Quand l’argent revient-il sur ma carte ?",
       "backA": "Nous effectuons le remboursement via Creem sur le moyen de paiement d’origine. Le délai dépend de ta banque.",
       "euQ": "Je suis dans l’UE ou au Royaume-Uni : et les 14 jours ?",
@@ -1273,7 +1278,7 @@
       "q1": "Est-ce un abonnement ? Serai-je débité à nouveau ?",
       "a1": "Non. Le Pass se paie une seule fois et vaut pour toute la saison 2026/27 : aucun prélèvement automatique.",
       "q3": "Comment me faire rembourser ?",
-      "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement ».",
+      "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : nous te remboursons l’intégralité du prix, quel que soit le motif, même si tu as déjà utilisé le Pass. Un paiement erroné (un deuxième Pass pour le même compte ou e-mail, un montant qui ne correspond pas à la commande) est remboursé automatiquement. Après un remboursement, le Pass est désactivé ; supprimer ton compte ne rembourse pas le paiement à lui seul. Détails dans « Paiement et remboursement ».",
       "q4": "Peut-on offrir un Pass ?",
       "a4": "Pas pour le moment : le Pass appartient à la personne qui a payé. Il fonctionne sur l’appareil du paiement et se rattache au premier compte auquel tu te connectes ici (une seule fois)."
     },
@@ -1472,6 +1477,7 @@
     "necessaryText": "Toujours activés",
     "facebook": "Vidéos Facebook",
     "facebookText": "Nécessaires pour afficher les diffusions qui passent uniquement par Facebook.",
+    "noOptional": "Le site n’utilise aucun cookie facultatif : ni mesure d’audience, ni publicité, ni autre. Nous comptons les visites sans cookies.",
     "save": "Enregistrer mon choix",
     "later": "Tu peux modifier ton choix à tout moment dans « Paramètres des cookies », en bas de la page."
   },
@@ -1755,7 +1761,7 @@
       "passQ": "Quelle différence entre un toast et le Pass ?",
       "passA": "Le Pass Nouvel An est un paiement unique de $7 pour ce Nouvel An. Il débloque des fonctions : programme et rappels, carte du parcours, badge dans le chat. Toutes les diffusions et le chat sont gratuits pour tous.",
       "refundQ": "Comment me faire rembourser ?",
-      "refundA": "Écris à support@time2fest.com dans les 30 jours suivant le paiement et nous te remboursons, sans justification. Détails dans « Paiement et remboursement ».",
+      "refundA": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : nous te remboursons l’intégralité du prix, quel que soit le motif, même si tu as déjà utilisé le Pass. Un paiement erroné (un deuxième Pass pour le même compte ou e-mail, un montant qui ne correspond pas à la commande) est remboursé automatiquement. Après un remboursement, le Pass est désactivé ; supprimer ton compte ne rembourse pas le paiement à lui seul. Détails dans « Paiement et remboursement ».",
       "checkQ": "Et si mon toast ne passe pas la vérification ?",
       "checkA": "Nous vérifions le texte avant le paiement : les liens, les coordonnées et les insultes ne passent pas. Nous te montrons quoi modifier, et tu n’es pas débité."
     }

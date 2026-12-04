@@ -813,6 +813,7 @@
       "terms": "Terms",
       "privacy": "Privacy",
       "cookies": "Cookies",
+      "cookieSettings": "Cookie settings",
       "socialLabel": "We’re on social media",
       "languageLabel": "Site language",
       "copyright": "© 2026 Time2Fest · Made in Ukraine",
@@ -955,7 +956,7 @@
         "title": "More from the celebration — for $7",
         "price": "$7",
         "priceNote": "one-time, for New Year {season} · no subscription",
-        "fine": "Payments are processed by Creem, our Merchant of Record. No ads."
+        "fine": "The Pass is sold by Creem, our official seller (merchant of record). No ads."
       },
       "what": {
         "videoSoon": "We’re making a short video about Time2Fest. It’ll be here soon.",
@@ -982,7 +983,7 @@
         "faq": {
           "a4": "Not yet: the pass is personal — it will work for whoever gets it.",
           "a1": "No. The Pass is paid once and works for New Year {season} — there are no automatic charges.",
-          "a3": "Write to support@time2fest.com within 30 days of payment and we will refund you — no reason needed. Details are in “Payments & Refunds”."
+          "a3": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”."
         },
         "page": {
           "priceNote": "one-time, for New Year {season} · no subscription",
@@ -1001,6 +1002,10 @@
       "passport": {
         "seasonLine": "{country} · Season {season} · the celebration is ahead",
         "seasonLineNoFlag": "Season {season} · the celebration is ahead"
+      },
+      "cookies": {
+        "text": "Only necessary ones: sign-in (including with Google), your device, language and settings. No advertising or tracking cookies.",
+        "textShort": "Only necessary cookies — no advertising or tracking."
       }
     },
     "legal": {
@@ -1082,7 +1087,7 @@
       "sellerQ": "Why does my receipt say Creem, not Time2Fest?",
       "sellerA": "Creem is our Merchant of Record — the official seller of the Pass. It takes the payment, issues your receipt, handles taxes, refunds and chargebacks. We never see your card details.",
       "refundQ": "How do I get a refund?",
-      "refundA": "Within 30 days of payment, write to <mail>{email}</mail> and we will refund you — no reason needed. We reply within 3 business days. After a refund the Pass is turned off.",
+      "refundA": "Within 30 days of payment, write to <mail>{email}</mail> and we will refund the full price — no reason needed. We reply within 3 business days. An erroneous payment (a second Pass, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off.",
       "backQ": "When will the money be back on my card?",
       "backA": "We issue the refund through Creem to your original payment method. How soon it appears depends on your bank.",
       "euQ": "I’m in the EU or UK — what about the 14 days?",
@@ -1278,7 +1283,7 @@
       "q1": "Is it a subscription? Will I be charged again?",
       "a1": "No. The Pass is paid once and works for the whole 2026/27 season — there are no automatic charges.",
       "q3": "How do I get a refund?",
-      "a3": "Write to support@time2fest.com within 30 days of payment and we will refund you — no reason needed. Details are in “Payments & Refunds”.",
+      "a3": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”.",
       "q4": "Can I give the Pass as a gift?",
       "a4": "Not yet: the Pass belongs to whoever paid for it — it works on the device used for payment and attaches to the first account you sign in to here (once only)."
     },
@@ -1569,7 +1574,7 @@
       "passQ": "How is a toast different from the pass?",
       "passA": "The New Year Pass is a one-time $7 payment for this New Year. It unlocks features: schedule and reminders, journey map, chat badge. All streams and chat are free for everyone.",
       "refundQ": "How do I get a refund?",
-      "refundA": "Write to support@time2fest.com within 30 days of payment and we will refund you — no reason needed. Details are in “Payments & Refunds”.",
+      "refundA": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”.",
       "checkQ": "What if my toast doesn’t pass the check?",
       "checkA": "We check the text before payment: links, contact details and insults don’t get through — we’ll highlight what to change, and we won’t charge you."
     }
@@ -1916,6 +1921,7 @@
     "necessaryText": "Always on",
     "facebook": "Facebook video",
     "facebookText": "Needed to show streams that are only available on Facebook.",
+    "noOptional": "There are no optional cookies on the site — no analytics, advertising or other ones. We count visits without cookies.",
     "save": "Save choice",
     "later": "You can change your choice any time in “Cookie settings” at the bottom of the page."
   },

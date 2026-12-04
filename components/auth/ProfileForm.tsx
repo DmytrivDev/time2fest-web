@@ -11,6 +11,7 @@ import { useId, useMemo, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { FlagField } from '@/components/chat/FlagField';
+import { usePrefestData } from '@/components/prefest/PrefestContext';
 import { generatedNick, suggestNick } from '@/lib/auth/suggestNick';
 import { validateNick, type NickIssue } from '@/lib/chat/nick';
 import { NICK_MAX } from '@/lib/chat/send';
@@ -35,7 +36,9 @@ export function ProfileForm({ email, googleName, stream, onDone }: { email: stri
   const [nick, setNick] = useState(initial.nick);
   const [flag, setFlag] = useState(initial.flag);
   const [touched, setTouched] = useState(false);
-  const flags = useMemo(() => getData().countries.map((x) => ({ code: x.flagCode, name: x.name.uk })), []);
+  // Назви країн — мовою сторінки (у мовному дереві каталог перекладено, `name.uk` там — назва цією мовою).
+  const prefestData = usePrefestData();
+  const flags = useMemo(() => (prefestData ?? getData()).countries.map((x) => ({ code: x.flagCode, name: x.name.uk })), [prefestData]);
 
   const uid = useId();
   const issue: NickIssue | null = validateNick(nick);

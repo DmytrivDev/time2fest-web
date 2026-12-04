@@ -9,6 +9,7 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
 import { FlagField } from '@/components/chat/FlagField';
+import { usePrefestData } from '@/components/prefest/PrefestContext';
 import { profileActions, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { validateNick, type NickIssue } from '@/lib/chat/nick';
 import { NICK_MAX } from '@/lib/chat/send';
@@ -43,7 +44,9 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
   const setSaved = (v: boolean) => {
     if (!v) save.reset();
   };
-  const flags = useMemo(() => getData().countries.map((x) => ({ code: x.flagCode, name: x.name.uk })), []);
+  // Назви країн — мовою сторінки (у мовному дереві каталог перекладено, `name.uk` там — назва цією мовою).
+  const prefestData = usePrefestData();
+  const flags = useMemo(() => (prefestData ?? getData()).countries.map((x) => ({ code: x.flagCode, name: x.name.uk })), [prefestData]);
   const uid = useId();
   const issue: NickIssue | null = validateNick(nick);
   const err = touched && issue ? (issue === 'forbidden' ? w('forbidden') : issue === 'link' ? c('errors.link') : issue === 'long' ? c('errors.long') : c('errors.short')) : undefined;

@@ -15,6 +15,7 @@ import { LOCALE_NAMES, type Locale } from '@/i18n/locales';
 import { localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { isRouteEnabled } from '@/lib/prelaunch/pages.mjs';
 import { rememberLocale, useLocaleLinks } from './LangSwitch';
+import { CookieSettingsLink } from './SiteCookies';
 import { SocialLinks } from './SocialIcon';
 import s from './site.module.css';
 
@@ -81,6 +82,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                     {t(l.key)}
                   </NextLink>
                 ))}
+              {g.title === 'groupDocs' ? <CookieSettingsLink className={s.footButton} /> : null}
             </div>
           ))}
         </div>

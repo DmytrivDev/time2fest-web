@@ -4,7 +4,7 @@
 - **onglet :** Politique de confidentialité · **en bref :** quelles données nous collectons et pourquoi
 - **mis à jour :** 3 décembre 2026
 
-**En bref.** Nous collectons aussi peu de données que possible. Aujourd’hui, le site n’a ni connexion, ni paiement, ni chat : nous ne savons donc presque rien de vous. Nous comptons les visites sans cookies et ne voyons votre adresse e-mail que si vous nous écrivez. Lorsque la connexion, le chat, les diffusions en direct et la vente du Pass ouvriront en décembre 2026, vous pourrez toujours regarder sans compte ; pour discuter, vous choisissez un pseudo et un drapeau, et un compte ne nécessite qu’une adresse e-mail. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
+**En bref.** Nous collectons aussi peu de données que possible. Vous pouvez utiliser le site sans compte ; nous comptons les visites sans cookies. Un compte ne nécessite qu’une adresse e-mail : vous vous connectez avec un code reçu par e-mail ou avec Google. Le Pass Nouvel An est vendu par Creem, notre vendeur (merchant of record) ; vos données de carte sont transmises à Creem, pas à nous. Les notifications apparaissent dans la cloche du site, et les e-mails de rappel ne sont envoyés que si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026 ; pour discuter, vous choisissez un pseudo et un drapeau. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
 
 ## Qui nous sommes {#who}
 
@@ -12,16 +12,16 @@ time2fest.com est exploité par Time2Fest, établi en Ukraine (« nous »). Nous
 
 ## Sur ce site aujourd’hui {#today}
 
-Aujourd’hui, time2fest.com est un aperçu : un compte à rebours, le programme des célébrations, des pages pays, et des informations sur le Pass Nouvel An et son prix. Il n’y a encore ni connexion, ni paiement, ni chat, ni diffusion en direct. Aujourd’hui, nous recevons uniquement ce qui suit :
+Aujourd’hui, time2fest.com propose : un compte à rebours, le programme des célébrations et des pages pays ; la connexion avec un code par e-mail ou avec Google ; un compte avec pseudo et drapeau ; le Pass Nouvel An, payé sur la page de paiement de Creem, notre vendeur (merchant of record) ; « Mon programme » pour les détenteurs du Pass ; des notifications dans la cloche du site et des e-mails de rappel si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026. Les données du compte, du Pass, du programme et des notifications sont décrites plus bas, dans [Quelles données nous traitons](#data). En outre, nous recevons :
 
 - **Données techniques de visite.** Lorsque vous ouvrez une page, votre navigateur transmet à notre hébergeur, Cloudflare, votre adresse IP, le type de navigateur et d’appareil, l’adresse de la page et l’heure de la requête. Une page ne peut pas être affichée sans ces données ; elles servent aussi à protéger le site contre les attaques.
 - **Statistiques de visite.** Nous utilisons Cloudflare Web Analytics. Ce service ne dépose aucun cookie, ne stocke rien dans votre navigateur et ne vous suit pas sur d’autres sites. Nous ne voyons que des chiffres globaux : pages vues, pays, sites de provenance, types d’appareils et de navigateurs.
 - **E-mails.** Si vous nous écrivez, nous recevons votre adresse e-mail et tout ce que vous incluez dans votre message. Les messages adressés à nos adresses sont reçus par Cloudflare Email Routing et transférés vers notre boîte de réception.
-- **Réglages sur votre appareil.** Votre choix de langue est stocké uniquement dans votre navigateur et ne nous est pas transmis. Voir [Cookies](/cookies/).
+- **Réglages sur votre appareil.** Votre langue, votre choix concernant les cookies et d’autres réglages sont stockés dans votre navigateur. Seul ce dont une fonctionnalité a besoin parvient à notre serveur lorsque vous êtes connecté, par exemple votre programme et vos réglages de notifications. Voir [Cookies](/cookies/).
 
 Minuit « à votre heure » est calculé dans votre navigateur ; votre fuseau horaire ne nous est pas transmis. Les fichiers de calendrier sont également créés sur votre appareil. Les bases légales sont notre intérêt légitime à exploiter un site sécurisé et à comprendre quelles pages sont lues (uniquement de manière agrégée), et la réponse à vos demandes lorsque vous nous écrivez.
 
-La suite de cette politique décrit le fonctionnement du site lorsque la connexion, le chat, les diffusions en direct et la vente du Pass sont ouverts.
+La suite de cette politique décrit toutes les données traitées par le site : celles qui s’appliquent déjà, et celles du chat, des diffusions en direct et des tampons, qui ouvrent le 31 décembre 2026.
 
 ## Quelles données nous traitons {#data}
 
@@ -31,7 +31,7 @@ La suite de cette politique décrit le fonctionnement du site lorsque la connexi
 | Session invité | idem | non |
 | Pseudo et drapeau | lorsque vous écrivez pour la première fois dans le chat | oui |
 | Adresse e-mail | lorsque vous créez un compte ou payez | non |
-| Nom, adresse e-mail et lien vers la photo de profil de votre compte Google, et les données de connexion renvoyées par Google | si vous vous connectez avec Google | non |
+| Identifiant du compte Google, nom, adresse e-mail et lien vers la photo de profil, et les jetons de connexion renvoyés par Google (voir « [Connexion avec Google](#google) ») | si vous vous connectez avec Google | non |
 | Sessions : heure de connexion, expiration et description abrégée du navigateur | lorsque vous vous connectez ou démarrez une session invité | non ; vous voyez vos sessions dans votre compte |
 | Messages du chat, réactions et réponses | lorsque vous écrivez | oui, dans le salon |
 | Signalements que vous envoyez, et interdictions | lorsque vous signalez ou faites l’objet d’une interdiction | non |
@@ -51,6 +51,20 @@ Nous ne collectons ni votre date de naissance, ni votre numéro de téléphone, 
 **D’où viennent les données.** La plupart des données proviennent de vous. Google nous transmet l’adresse e-mail, le nom et le lien vers la photo de votre compte si vous vous connectez avec Google ; le prestataire de paiement nous indique si votre paiement a été effectué ou remboursé (pas les données de votre carte) ; Cloudflare indique à notre serveur le pays de votre adresse IP.
 
 **Êtes-vous obligé de nous fournir des données ?** Non. Vous pouvez regarder sans rien nous fournir. Un pseudo et un drapeau ne sont nécessaires que pour discuter, une adresse e-mail que pour créer un compte ou payer.
+
+## Connexion avec Google {#google}
+
+Si vous choisissez « Continuer avec Google », nous ne demandons à Google que les autorisations de connexion de base (openid, email, profile) — jamais l’accès à Gmail, Drive, vos contacts, YouTube ou tout autre service Google. Avec votre autorisation, Google nous transmet :
+
+- l’identifiant de votre compte Google, votre adresse e-mail et l’indication que Google l’a vérifiée ou non ;
+- votre nom et un lien vers votre photo de profil ;
+- des jetons de connexion : un jeton d’identité (une attestation signée par Google contenant les données ci-dessus), un jeton d’accès et, si Google en émet un, un jeton d’actualisation, avec leurs dates d’expiration.
+
+**Ce que nous conservons.** L’identifiant du compte Google et les jetons sont conservés dans l’enregistrement de connexion lié à votre compte ; le nom et le lien vers la photo, dans votre compte. Nous les utilisons uniquement pour vous connecter et pour relier Google à votre compte : nous n’utilisons pas les jetons pour lire quoi que ce soit dans votre compte Google et nous ne les partageons jamais. Les jetons sont stockés sur notre serveur (DigitalOcean, Francfort), ne sont jamais envoyés à votre navigateur et ne sont pas écrits dans les journaux. Le jeton d’accès de Google lui-même cesse de fonctionner environ une heure après son émission.
+
+**Combien de temps.** Jusqu’à ce que vous déconnectiez Google dans votre compte (« Profil » → « Comment tu te connectes » → Google → « Déconnecter »), ce qui supprime immédiatement l’enregistrement Google et ses jetons, ou jusqu’à la suppression de votre compte. Vous pouvez déconnecter Google si vous pouvez aussi vous connecter avec un code par e-mail.
+
+**Comment retirer l’accès.** Déconnectez Google dans votre compte ou supprimez votre compte. Vous pouvez aussi retirer à tout moment l’accès de Time2Fest depuis votre compte Google (myaccount.google.com/connections, « Vos connexions à des applications et services tiers ») : les jetons cessent alors de fonctionner, et nos copies sont supprimées lorsque vous déconnectez Google ou supprimez votre compte.
 
 ## Pourquoi, et sur quelle base légale {#why}
 
@@ -73,7 +87,7 @@ Nous n’utilisons pas vos données à des fins publicitaires, nous ne les vendo
 
 | Service | Ce qu’il fait | Données | Où |
 |---|---|---|---|
-| Prestataire de paiement (merchant of record) qui traite votre paiement et émet le reçu | vend le Pass sur sa page de paiement sécurisée, gère les taxes, les remboursements et les rétrofacturations ; responsable de traitement indépendant pour le paiement ; son nom figure sur la page de paiement et sur votre reçu | adresse e-mail, données de paiement, pays de facturation et autres données demandées lors du paiement ; détails de la commande | selon sa propre politique de confidentialité, présentée lors du paiement |
+| Creem (Armitage Labs OÜ, Estonie), vendeur du Pass (merchant of record), qui traite votre paiement et émet le reçu | vend le Pass sur sa page de paiement sécurisée, gère les taxes, les remboursements et les rétrofacturations ; responsable de traitement indépendant pour le paiement ; son nom figure sur la page de paiement et sur votre reçu | adresse e-mail, données de paiement, pays de facturation et autres données demandées lors du paiement ; détails de la commande | selon sa propre politique de confidentialité, présentée lors du paiement |
 | Anthropic (Claude) | modération par IA des messages et des pseudos ; traduction des messages | texte uniquement, avec sa langue ; ni adresse e-mail, ni identifiant de compte, ni IP | États-Unis |
 | Cloudflare | réseau, sécurité et mise en cache devant le site ; stockage de fichiers ; statistiques web sans cookies ; réception des e-mails | adresse IP et données de requête (traitées par Cloudflare, non conservées par nous), fichiers stockés, e-mails que vous nous envoyez | réseau mondial |
 | DigitalOcean | hébergement du serveur : base de données et chat | les données stockées par le site | Francfort, Allemagne |
@@ -99,6 +113,7 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Journaux du serveur | 14 jours |
 | Session invité sans activité | supprimée au plus tard 13 mois après la dernière activité |
 | Données du compte : adresse e-mail, pseudo, tampons, programme, réglages, notifications | jusqu’à la suppression de votre compte |
+| Données de connexion avec Google : identifiant du compte Google, jetons | jusqu’à ce que vous déconnectiez Google dans votre compte ou supprimiez votre compte |
 | Un Pass acheté auparavant sans compte et pas encore rattaché à un compte | jusqu’à la fin de la validité du Pass |
 | Commandes et journal d’administration | 3 ans ; après la suppression du compte, sans votre identité |
 | Interdictions d’appareil | sans limite de durée, y compris après la suppression du compte, sauf levée |
@@ -109,7 +124,7 @@ Les statistiques de visite ne sont conservées que sous forme agrégée ; les jo
 
 ## Cookies et stockage local {#cookies}
 
-Lorsque la connexion, le chat et les diffusions ouvriront, le site utilisera uniquement des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) et un seul élément facultatif : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Nous n’utilisons aucun cookie d’analyse ou de marketing. La liste complète figure dans [Cookies](/cookies/).
+Le site n’utilise que des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) ; il n’existe aucun cookie facultatif — ni mesure d’audience, ni marketing, ni autre —, la bannière des cookies n’active donc rien. À l’ouverture des diffusions en direct, un élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Nous comptons les visites sans cookies : Cloudflare Web Analytics ne nous montre que des chiffres globaux (voir plus haut). La liste complète figure dans [Cookies](/cookies/).
 
 ## Modération et IA {#ai}
 

@@ -4,7 +4,7 @@
 - **tab:** Terms of Use · **about:** how to use the site and the Pass
 - **updated:** 3 December 2026
 
-**In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. The only paid product is the New Year Pass: $7, a one-time payment, valid for New Year 2026/27 only, no subscription. Today the site is a preview; sign-in, chat, live streams and Pass sales open in December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
+**In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. The only paid product is the New Year Pass: $7, a one-time payment, valid for New Year 2026/27 only, no subscription. Sign-in and Pass sales are already open (the Pass is sold by Creem, our merchant of record); chat and live streams open on 31 December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
 
 ## About these terms {#about}
 
@@ -16,9 +16,9 @@ The site is run by Time2Fest, based in Ukraine (“we”, “us”). Contact: su
 
 ## What applies today {#today}
 
-time2fest.com is currently a preview: a countdown to midnight, the celebration schedule in your time, country pages with traditions, and information about the New Year Pass and its [price](/pricing/). Nothing can be bought on the site yet, and there is no sign-in, chat or live streaming.
+time2fest.com currently offers: a countdown to midnight, the celebration schedule in your time, country pages with traditions, sign-in (with an email code or with Google), an account, notifications, and sales of the New Year Pass at its [price](/pricing/) of $7, paid on the checkout page of Creem, our merchant of record. Chat and live streams open on 31 December 2026; the Pass features that arrive then are listed below.
 
-Today, the sections about who we are, the accuracy of information, content rights, liability and law apply. The sections about accounts, live streams, the Pass, purchases and the chat apply from the moment those features open for New Year 2026/27 (December 2026). Until then, the Pass pages are information, not an offer to enter into a contract.
+So all sections of these terms already apply, including those about accounts, the Pass, purchases and payment. The sections about live streams and the chat apply to those features from the moment they open (31 December 2026).
 
 ## What Time2Fest offers {#service}
 
@@ -113,7 +113,7 @@ You may share links to the site and the “share” cards it offers, and quote s
 
 ## Availability and liability {#liability}
 
-The site is provided “as is” and “as available”. It depends on third parties (YouTube, hosting and network providers, our authorised reseller (Merchant of Record), the AI provider) and on the internet. We do our best to keep it running smoothly, but we don’t guarantee uninterrupted or error-free operation, and events may start at a different time than shown.
+The site is provided “as is” and “as available”. It depends on third parties (YouTube, hosting and network providers, Creem, the seller (merchant of record), the AI provider) and on the internet. We do our best to keep it running smoothly, but we don’t guarantee uninterrupted or error-free operation, and events may start at a different time than shown.
 
 To the extent permitted by law, we are not liable for indirect or consequential loss, or for third-party streams and content. Our total liability to you is limited to the amount you paid for the Pass in the 12 months before the claim. These limits do not apply to liability for intent or gross negligence, for death or personal injury, or to your rights when a product is not delivered or does not match its description. If we stop running the site before the end of the celebration for which you bought a Pass, you can ask for a refund.
 

@@ -1,5 +1,7 @@
 /**
  * Route registry (AC-62): sorted, unique rows. A domain wave adds its row here and nowhere else.
+ * No toast route: toasts are off this season (owner 2026-11-26), so `POST /api/toasts/check` is gone (404 like any
+ * path with no route).
  */
 import { authRoutes } from '../endpoints/auth';
 import { catalogRoute } from '../endpoints/catalog';
@@ -27,7 +29,6 @@ import { realtimeTokenRoute } from '../endpoints/realtimeToken';
 import { siteStateRoute } from '../endpoints/siteState';
 import { stampRoutes } from '../endpoints/stamps';
 import { timeRoute } from '../endpoints/time';
-import { toastsCheckRoute } from '../endpoints/toastsCheck';
 import type { RouteRow } from '../endpoints/types';
 import { assertRegistry } from '../platform/registry';
 
@@ -58,7 +59,6 @@ export const routeRegistry: readonly RouteRow[] = [
   siteStateRoute,
   ...stampRoutes,
   timeRoute,
-  toastsCheckRoute,
 ];
 
 assertRegistry('routes', routeRegistry, (r) => r.key);

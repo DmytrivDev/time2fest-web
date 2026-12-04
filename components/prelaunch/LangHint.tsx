@@ -11,6 +11,7 @@ import { cn } from '@/components/primitives/cn';
 import { isLocale, type Locale } from '@/i18n/locales';
 import { SITE_LOCALES } from '@/lib/prelaunch/env';
 import { LANG_KEY, rememberLocale, useLocaleLinks } from './LangSwitch';
+import { useCookieBannerVisible } from './SiteCookies';
 import s from './site.module.css';
 
 const HINT: Record<Locale, { text: string; yes: string; close: string }> = {
@@ -36,6 +37,8 @@ export function LangHint({ locale }: { locale: Locale }) {
   const links = useLocaleLinks();
   const [target, setTarget] = useState<Locale | null>(null);
   const [shown, setShown] = useState(false);
+  // Спершу згода на cookies (та сама смуга внизу), потім підказка мови.
+  const cookieBanner = useCookieBannerVisible();
 
   useEffect(() => {
     let chosen: string | null = null;
@@ -55,7 +58,7 @@ export function LangHint({ locale }: { locale: Locale }) {
     return () => cancelAnimationFrame(raf);
   }, [locale]);
 
-  if (!target) return null;
+  if (!target || cookieBanner) return null;
   const href = links.find((l) => l.locale === target)?.href;
   if (!href) return null;
   const copy = HINT[target];

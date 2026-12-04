@@ -4,7 +4,7 @@
 - **pestaña:** Política de privacidad · **sobre qué:** qué datos recopilamos y por qué
 - **actualizado:** 3 de diciembre de 2026
 
-**En resumen.** Recopilamos lo mínimo posible. Hoy el sitio no tiene inicio de sesión, pagos ni chat, así que no sabemos casi nada de usted: contamos las visitas sin cookies y solo vemos su correo electrónico si nos escribe. Cuando el inicio de sesión, el chat, las transmisiones en directo y la venta del Pase se abran en diciembre de 2026, podrá seguir viendo sin cuenta; para chatear elige un apodo y una bandera, y una cuenta solo necesita un correo electrónico. No almacenamos su dirección IP sin procesar, no vendemos datos y no mostramos anuncios. La moderación y la traducción del chat usan un único proveedor de IA, Anthropic, que recibe solo el texto.
+**En resumen.** Recopilamos lo mínimo posible. Puede usar el sitio sin cuenta; contamos las visitas sin cookies. Una cuenta solo necesita un correo electrónico: inicia sesión con un código enviado por correo o con Google. El Pase de Año Nuevo lo vende Creem, nuestro vendedor (merchant of record); los datos de su tarjeta los recibe Creem, no nosotros. Las notificaciones aparecen en la campana del sitio, y los correos de recordatorio solo se envían si los activa. El chat y las transmisiones en directo se abren el 31 de diciembre de 2026; para chatear elige un apodo y una bandera. No almacenamos su dirección IP sin procesar, no vendemos datos y no mostramos anuncios. La moderación y la traducción del chat usan un único proveedor de IA, Anthropic, que recibe solo el texto.
 
 ## Quiénes somos {#who}
 
@@ -12,16 +12,16 @@ time2fest.com lo gestiona Time2Fest, con sede en Ucrania («nosotros»). Somos r
 
 ## En este sitio hoy {#today}
 
-Hoy time2fest.com es una vista previa: una cuenta atrás, el calendario de celebraciones, páginas de países e información sobre el Pase de Año Nuevo y su precio. Todavía no hay inicio de sesión, pago, chat ni transmisiones en directo. Hoy solo recibimos lo siguiente:
+Hoy time2fest.com ofrece: una cuenta atrás, el calendario de celebraciones y páginas de países; inicio de sesión con un código por correo o con Google; una cuenta con apodo y bandera; el Pase de Año Nuevo, que se paga en la página de pago de Creem, nuestro vendedor (merchant of record); «Mi programa» para quienes tienen el Pase; notificaciones en la campana del sitio y correos de recordatorio si los activa. El chat y las transmisiones en directo se abren el 31 de diciembre de 2026. Los datos de la cuenta, el Pase, el programa y las notificaciones se describen más abajo, en [Qué datos tratamos](#data). Además, recibimos:
 
 - **Datos técnicos de la visita.** Cuando abre una página, su navegador envía a nuestro proveedor de alojamiento, Cloudflare, su dirección IP, el tipo de navegador y de dispositivo, la dirección de la página y la hora de la solicitud. Sin esto no se puede entregar una página; los mismos datos ayudan a proteger el sitio de ataques.
 - **Estadísticas de visitas.** Usamos Cloudflare Web Analytics. No instala cookies, no almacena nada en su navegador y no le sigue por otros sitios. Solo vemos cifras globales: páginas vistas, países, sitios de referencia, tipos de dispositivo y de navegador.
 - **Correos electrónicos.** Si nos escribe, recibimos su dirección de correo electrónico y lo que incluya en su mensaje. Los mensajes a nuestras direcciones los recibe Cloudflare Email Routing y los reenvía a nuestro buzón.
-- **Ajustes en su dispositivo.** Su elección de idioma se almacena solo en su navegador y no se nos envía. Consulte [Cookies](/cookies/).
+- **Ajustes en su dispositivo.** Su idioma, su elección sobre cookies y otros ajustes se almacenan en su navegador. A nuestro servidor solo llega lo que necesita una función cuando ha iniciado sesión, por ejemplo su programa y los ajustes de notificaciones. Consulte [Cookies](/cookies/).
 
 La medianoche «en su hora» se calcula en su navegador; su huso horario no se nos envía. Los archivos de calendario también se crean en su dispositivo. Las bases jurídicas son nuestro interés legítimo en gestionar un sitio seguro y entender qué páginas se leen (solo de forma agregada), y responderle cuando nos pregunta algo.
 
-El resto de esta política describe cómo funciona el sitio cuando el inicio de sesión, el chat, las transmisiones en directo y la venta del Pase están abiertos.
+El resto de esta política describe todos los datos que trata el sitio: los que ya se aplican y los del chat, las transmisiones en directo y los sellos, que se abren el 31 de diciembre de 2026.
 
 ## Qué datos tratamos {#data}
 
@@ -31,7 +31,7 @@ El resto de esta política describe cómo funciona el sitio cuando el inicio de 
 | Sesión de invitado | igual | no |
 | Apodo y bandera | cuando escribe por primera vez en el chat | sí |
 | Dirección de correo electrónico | cuando crea una cuenta o paga | no |
-| Nombre, correo electrónico y enlace a la foto de perfil de su cuenta de Google, y los datos de inicio de sesión que devuelve Google | si inicia sesión con Google | no |
+| Identificador de la cuenta de Google, nombre, correo electrónico y enlace a la foto de perfil, y los tokens de inicio de sesión que devuelve Google (véase «[Inicio de sesión con Google](#google)») | si inicia sesión con Google | no |
 | Sesiones: hora de inicio de sesión, caducidad y una descripción abreviada del navegador | cuando inicia sesión o comienza una sesión de invitado | no; usted ve sus sesiones en su cuenta |
 | Mensajes del chat, reacciones y respuestas | cuando escribe | sí, en la sala |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
@@ -51,6 +51,20 @@ No recopilamos su fecha de nacimiento, número de teléfono, dirección postal n
 **De dónde proceden los datos.** La mayoría de los datos proceden de usted. Google nos facilita el correo electrónico, el nombre y el enlace a la foto de su cuenta si inicia sesión con Google; el proveedor de pagos nos indica si su pago se completó o se reembolsó (no los datos de su tarjeta); Cloudflare comunica a nuestro servidor el país de su dirección IP.
 
 **¿Tiene que darnos datos?** No. Puede ver sin darnos nada. Un apodo y una bandera solo son necesarios para chatear, y un correo electrónico solo para crear una cuenta o pagar.
+
+## Inicio de sesión con Google {#google}
+
+Si elige «Continuar con Google», solo pedimos a Google los permisos básicos de inicio de sesión (openid, email, profile); nunca pedimos acceso a Gmail, Drive, sus contactos, YouTube ni ningún otro servicio de Google. Con su permiso, Google nos facilita:
+
+- el identificador de su cuenta de Google, su dirección de correo electrónico y si Google la ha verificado;
+- su nombre y un enlace a su foto de perfil;
+- tokens de inicio de sesión: un token de ID (una declaración firmada por Google con los datos anteriores), un token de acceso y, si Google lo emite, un token de actualización, con sus fechas de caducidad.
+
+**Qué guardamos.** El identificador de la cuenta de Google y los tokens se guardan en el registro de inicio de sesión vinculado a su cuenta; el nombre y el enlace a la foto, en su cuenta. Los usamos solo para iniciar su sesión y vincular Google a su cuenta: no usamos los tokens para leer nada de su cuenta de Google y nunca los compartimos. Los tokens se guardan en nuestro servidor (DigitalOcean, Fráncfort), nunca se envían a su navegador y no se escriben en los registros. El propio token de acceso de Google deja de funcionar aproximadamente una hora después de emitirse.
+
+**Cuánto tiempo.** Hasta que desconecte Google en su cuenta («Perfil» → «Cómo inicias sesión» → Google → «Desconectar»), lo que elimina al instante el registro de Google y sus tokens, o hasta que elimine su cuenta. Puede desconectar Google si también puede iniciar sesión con un código por correo.
+
+**Cómo revocar el acceso.** Desconecte Google en su cuenta o elimine su cuenta. También puede quitar el acceso de Time2Fest en cualquier momento desde su cuenta de Google (myaccount.google.com/connections, «Tus conexiones con aplicaciones y servicios de terceros»): los tokens dejan de funcionar, y nuestras copias se eliminan cuando desconecta Google o elimina su cuenta.
 
 ## Por qué y con qué base jurídica {#why}
 
@@ -73,7 +87,7 @@ No usamos sus datos para publicidad, no los vendemos y no tomamos decisiones con
 
 | Servicio | Qué hace | Datos | Dónde |
 |---|---|---|---|
-| Proveedor de pagos (merchant of record) que procesa su pago y emite el recibo | vende el Pase en su página de pago segura, gestiona los impuestos, los reembolsos y las devoluciones de cargo; responsable independiente del tratamiento para el pago; su nombre se muestra en la página de pago y en su recibo | correo electrónico, datos de pago, país de facturación y otros datos solicitados en el pago; detalles del pedido | según su propia política de privacidad, mostrada en el pago |
+| Creem (Armitage Labs OÜ, Estonia), vendedor del Pase (merchant of record), que procesa su pago y emite el recibo | vende el Pase en su página de pago segura, gestiona los impuestos, los reembolsos y las devoluciones de cargo; responsable independiente del tratamiento para el pago; su nombre se muestra en la página de pago y en su recibo | correo electrónico, datos de pago, país de facturación y otros datos solicitados en el pago; detalles del pedido | según su propia política de privacidad, mostrada en el pago |
 | Anthropic (Claude) | moderación con IA de mensajes y apodos; traducción de mensajes | solo el texto, con su idioma; sin correo electrónico, ID de cuenta ni IP | EE. UU. |
 | Cloudflare | red, seguridad y caché delante del sitio; almacenamiento de archivos; analítica web sin cookies; correo entrante | dirección IP y datos de la solicitud (tratados por Cloudflare, no almacenados por nosotros), archivos almacenados, correos que nos envía | red global |
 | DigitalOcean | alojamiento del servidor: base de datos y chat | los datos almacenados por el sitio | Fráncfort, Alemania |
@@ -99,6 +113,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Registros del servidor | 14 días |
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
+| Datos del inicio de sesión con Google: identificador de la cuenta de Google, tokens | hasta que desconecte Google en su cuenta o elimine su cuenta |
 | Un Pase comprado antes sin cuenta y aún no vinculado a una | hasta el final de la validez del Pase |
 | Pedidos y el registro de administración | 3 años; tras la eliminación de la cuenta, sin su identidad |
 | Prohibiciones de dispositivo | indefinidamente, incluso tras la eliminación de la cuenta, salvo que se levanten |
@@ -109,7 +124,7 @@ Las estadísticas de visitas se conservan solo de forma agregada; los registros 
 
 ## Cookies y almacenamiento local {#cookies}
 
-Cuando se abran el inicio de sesión, el chat y las transmisiones, el sitio usará solo cookies y almacenamiento local necesarios (para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes) y un elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. No usamos cookies analíticas ni de marketing. La lista completa está en [Cookies](/cookies/).
+El sitio usa solo cookies y almacenamiento local necesarios (para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes); no hay cookies opcionales —ni analíticas, ni de marketing, ni de otro tipo—, así que el aviso de cookies no activa nada. Cuando se abran las transmisiones en directo, se añadirá un elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. Contamos las visitas sin cookies: Cloudflare Web Analytics solo nos muestra cifras generales (véase más arriba). La lista completa está en [Cookies](/cookies/).
 
 ## Moderación e IA {#ai}
 

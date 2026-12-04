@@ -9,6 +9,9 @@
  *   `{type, id, data}`, де `data` = `NotifEvent`. Відновлення з’єднання — перечитування списку й налаштувань (`snapshot` + `settings`).
  * - Без транспорту (передстартова збірка забороняє `centrifug`, Spec clarification 2) — перечитування при підписці, при поверненні
  *   на вкладку (focus / visibility) і щохвилини, поки є слухач; цього досить для видимості, ≤3 с лише на повній збірці.
+ * - Остання дія людини перемагає: записи налаштувань ідуть по черзі (сервер бачить їх у тому ж порядку), а читання
+ *   налаштувань (`getSettings`, перечитування) чекає, поки записи завершаться, і повторюється, якщо під час нього почався
+ *   запис — інакше відповідь, запитана до перемикання, приходила пізніше й повертала перемикач назад.
  */
 import { isNotifEvent, isNotifList, isNotifSettings, parseSession, type NotifReadBody } from '@time2fest/contracts';
 import type { Notif, NotificationsService, NotifEvent, NotifSettings } from '../contracts/notifications';
@@ -116,6 +119,34 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
   };
   const parseSettings = (v: unknown): NotifSettings | null => (isNotifSettings(v) ? (v as NotifSettings) : null);
 
+  /** Черга записів налаштувань і їхній лічильник: читання, що перетнулося із записом, — застаріле. */
+  let writeChain: Promise<unknown> = Promise.resolve();
+  let writesPending = 0;
+  let writeGen = 0;
+  /** Скільки разів повторити читання, яке весь час перетинається із записами (далі — `unavailable`, дані не чіпаємо). */
+  const READ_TRIES = 5;
+
+  function writeSettings(patch: Parameters<NotificationsService['updateSettings']>[0]): Promise<ApiResult<NotifSettings>> {
+    writesPending += 1;
+    writeGen += 1;
+    const run = writeChain.then(() => call(NOTIFICATIONS_URLS.settings, 'PATCH', patch, parseSettings));
+    writeChain = run.catch(() => undefined);
+    return run.finally(() => {
+      writesPending -= 1;
+      writeGen += 1;
+    });
+  }
+
+  async function readSettings(): Promise<ApiResult<NotifSettings>> {
+    for (let i = 0; i < READ_TRIES; i += 1) {
+      while (writesPending > 0) await writeChain;
+      const gen = writeGen;
+      const res = await call(NOTIFICATIONS_URLS.settings, 'GET', undefined, parseSettings);
+      if (gen === writeGen && writesPending === 0) return res;
+    }
+    return fail('unavailable', { message: 'notification settings kept changing while reading' });
+  }
+
   const emit = (e: NotifEvent) => {
     for (const l of [...listeners]) l(e);
   };
@@ -139,7 +170,7 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
 
     /** Перечитати список і налаштування → `snapshot` + `settings` (правда — у сервера). */
     const refetch = async () => {
-      const [items, settings] = await Promise.all([readList(), call(NOTIFICATIONS_URLS.settings, 'GET', undefined, parseSettings)]);
+      const [items, settings] = await Promise.all([readList(), readSettings()]);
       if (stopped) return;
       if (items.ok) emit({ type: 'snapshot', items: items.value });
       if (settings.ok) emit({ type: 'settings', settings: settings.value });
@@ -227,7 +258,7 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
       const body: NotifReadBody = target === 'all' ? { all: true } : { ids: [...target.ids] };
       return callVoid(NOTIFICATIONS_URLS.read, 'POST', body);
     },
-    getSettings: () => call(NOTIFICATIONS_URLS.settings, 'GET', undefined, parseSettings),
-    updateSettings: (patch) => call(NOTIFICATIONS_URLS.settings, 'PATCH', patch, parseSettings),
+    getSettings: readSettings,
+    updateSettings: writeSettings,
   };
 }

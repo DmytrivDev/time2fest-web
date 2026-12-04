@@ -10,6 +10,7 @@ import type { PageKey } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { LangHint } from './LangHint';
 import { LangPathContext } from './LangSwitch';
+import { SiteCookieLayer } from './SiteCookies';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SiteProvider } from './SiteProvider';
@@ -105,6 +106,8 @@ export function SiteShell({
             )}
             <SiteFooter locale={site.locale} />
             <LangHint locale={site.locale} />
+            {/* Згода на cookies: лише необхідні, необов’язкових немає (дрібниці перед Creem). */}
+            <SiteCookieLayer />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

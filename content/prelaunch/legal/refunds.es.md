@@ -16,7 +16,7 @@ Lo que incluye el Pase se describe en los [Términos de uso](/terms/) y en la [p
 
 ## Cómo funciona el pago {#payment}
 
-Los pagos los procesa nuestro revendedor autorizado (Merchant of Record); su nombre se muestra en la página de pago y en su recibo. Actúa como vendedor: usted paga en su página de pago segura, y él emite su recibo y gestiona los impuestos, los reembolsos y las devoluciones de cargo. Nunca vemos los datos de su tarjeta. El Pase se activa a los pocos segundos de confirmarse el pago.
+El Pase lo vende Creem (Armitage Labs OÜ, Estonia), nuestro vendedor (merchant of record); su nombre se muestra en la página de pago y en su recibo. Usted paga en la página de pago segura de Creem, y Creem emite su recibo y gestiona los impuestos, los reembolsos y las devoluciones de cargo. Nunca vemos los datos de su tarjeta. El Pase se activa a los pocos segundos de confirmarse el pago.
 
 ## Cuándo recibe un reembolso {#refund}
 

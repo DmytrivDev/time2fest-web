@@ -6,12 +6,17 @@
  * Optional: `P18_W`/`P18_H`, `P18_SHOTS`.
  */
 import { runAxe } from '../fixtures/axe';
+import { cookiesAnswered } from '../fixtures/cookieConsent';
 import { makeSignedInAccount, signInCard, signInInCard, payFromCard, trackOrderId, uniqEmail, waitForNotif } from '../fixtures/cardSignIn';
 import { FAKE, payOnFake, setupPayments, shot } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test, type Page } from '@playwright/test';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
+// Згоду на cookies дано заздалегідь (плашку перевіряє окремий тест у prelaunch-account): вона не перекриває кнопки внизу.
+test.beforeEach(async ({ page }) => {
+  await cookiesAnswered(page);
+});
 if (process.env.P18_W) test.use({ viewport: { width: Number(process.env.P18_W), height: Number(process.env.P18_H ?? 900) } });
 test.describe.configure({ mode: 'serial', timeout: 180_000 });
 test.skip(!SERVER || !FAKE, SKIP_REASON);

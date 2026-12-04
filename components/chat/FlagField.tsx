@@ -7,7 +7,7 @@
  * до «Змінити». Десктоп (колонка чату): список лежить поверх нижньої частини панелі, висота панелі не змінюється; телефон —
  * список у потоці й зсуває все нижче.
  */
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
@@ -82,6 +82,7 @@ export function FlagField({
   const c = useTranslations('chat.nick');
   const column = useChatColumn();
   const nameOf = useFlagName(flags);
+  const locale = useLocale();
   const [open, setOpen] = useState(openIfUnknown && undetected);
   const [query, setQuery] = useState('');
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -114,12 +115,12 @@ export function FlagField({
     const spec = SPECIAL_ALL.map((code) => make('special', code)).filter((i) => match(i.name, i.sub, i.code));
     if (spec.length) out.push({ key: 'special', label: c('groupSpecial'), items: spec });
     const all = [...flags]
-      .sort((a, b) => a.name.localeCompare(b.name, 'uk'))
+      .sort((a, b) => a.name.localeCompare(b.name, locale))
       .map((f) => make('all', f.code))
       .filter((i) => match(i.name, i.sub, i.code));
     if (all.length) out.push({ key: 'all', label: c('groupAll'), items: all });
     return out;
-  }, [query, flags, detectedFlag, listId, c, nameOf]);
+  }, [query, flags, detectedFlag, listId, c, nameOf, locale]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   const close = useCallback(

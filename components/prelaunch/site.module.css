@@ -844,3 +844,33 @@
   position: relative;
   height: 100%;
 }
+
+/* ── Згода на cookies (дрібниці перед Creem): смуга `CookieBanner` на десктопі й планшеті — завширшки зі сторінку,
+   по центру, 16 px від низу (як на сайті свята); телефон — `t2f-cookie-phone`. ── */
+.cookieBar {
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  margin-inline: auto;
+  max-width: 1040px;
+}
+/* «Налаштування cookies» у підвалі — кнопка, що виглядає як посилання колонки «Документи». */
+.footButton {
+  display: block;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.footButton:hover {
+  color: var(--color-text);
+}
+.footButton:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

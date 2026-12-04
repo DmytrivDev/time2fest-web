@@ -51,4 +51,9 @@ describe('public routes', () => {
     const limit = rateLimitRegistry.find((r) => r.key === 'live-source-errors');
     expect(limit).toMatchObject({ limit: 10, windowMs: 60_000, keys: ['ipDay'] });
   });
+
+  it('no toast route this season (owner 2026-11-26): nothing under /api/toasts is served, no toasts-check limit', () => {
+    expect(routeRegistry.filter((r) => r.path.startsWith('/api/toasts'))).toEqual([]);
+    expect(rateLimitRegistry.find((r) => r.key === 'toasts-check')).toBeUndefined();
+  });
 });
