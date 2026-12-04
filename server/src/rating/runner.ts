@@ -77,7 +77,7 @@ export interface RatingRunner {
 const due = (at: number | null, now: number, every: number): boolean => at === null || now - at >= every || at > now;
 
 /** What a snapshot shows: rows (event, votes, mean) in order. */
-const fingerprintOf = (board: RatingBoard): string => board.rows.map((r) => `${r.eventId}:${r.votes}:${r.mean}`).join('|');
+const boardDigestOf = (board: RatingBoard): string => board.rows.map((r) => `${r.eventId}:${r.votes}:${r.mean}`).join('|');
 
 /** The leader message id: one per season, leader and hour (two nodes or a retry → the same id, deduplicated). */
 export function leaderMessageId(season: string, eventId: string, now: number): string {
@@ -127,7 +127,7 @@ export function createRatingRunner(deps: RatingRunnerDeps): RatingRunner {
     }
     if (now >= mark.at && now - mark.at < RATING_VERIFY_AFTER_MS) return;
     await fast.del(VERIFY_KEY(season)).catch(() => undefined);
-    if (fingerprintOf(await deps.board()) !== mark.fp) {
+    if (boardDigestOf(await deps.board()) !== mark.fp) {
       await deps.state.markDirty(season, now);
       deps.log.info({ event: 'metric', metric: 'rating.snapshot-missed' });
     }
@@ -168,7 +168,7 @@ export function createRatingRunner(deps: RatingRunnerDeps): RatingRunner {
     }
     await deps
       .fast()
-      .set(VERIFY_KEY(season), JSON.stringify({ at: now, fp: fingerprintOf(board) }), VERIFY_TTL_MS)
+      .set(VERIFY_KEY(season), JSON.stringify({ at: now, fp: boardDigestOf(board) }), VERIFY_TTL_MS)
       .catch(() => undefined);
     deps.log.info({ event: 'metric', metric: 'rating.snapshot', rows: board.rows.length, totalVotes: board.totalVotes });
     let leader: string | undefined;

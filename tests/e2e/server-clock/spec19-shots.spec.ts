@@ -122,6 +122,7 @@ else {
   const jsonHeaders = (cookie?: string) => ({ 'content-type': 'application/json', origin: ORIGIN(), ...(cookie ? { cookie } : {}) });
   async function call(method: string, p: string, body: unknown, cookie?: string) {
     const res = await fetch(`${SERVER}${p}`, { method, headers: jsonHeaders(cookie), body: JSON.stringify(body) });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const json = (await res.json().catch(() => ({}))) as { value?: any; error?: { code?: string; reason?: string } };
     return { status: res.status, json, cookie: res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ') };
   }

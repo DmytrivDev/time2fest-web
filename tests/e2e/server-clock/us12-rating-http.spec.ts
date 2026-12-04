@@ -64,7 +64,7 @@ test('AC-40: a vote with a stamp - own stars, the row leaves the zero-vote tail,
   await card.getByRole('button', { name: 'Підтвердити' }).click();
   const row = page.locator(`[data-rating-row="${LONDON}"]`);
   await expect(row.getByLabel('Твоя оцінка: 5 з 5')).toBeVisible({ timeout: 20_000 });
-  await expect(row).not.toHaveAttribute('data-no-votes', '');
+  await expect(row).not.toHaveAttribute('data-no-votes', '', { timeout: 60_000 }); // the board snapshot is published every 45-50 s
   await expect(row).toHaveAttribute('data-place', '1');
 
   const mine = (await (await page.request.get(`${SERVER}/api/me/rating-votes`)).json()) as { value: Record<string, number> };

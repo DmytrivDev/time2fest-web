@@ -1243,6 +1243,12 @@
         }
       }
     },
+    "lib/api/contracts/rating.ts#VoteOutcome": {
+      "union": [
+        "{\"props\":{\"ok\":{\"optional\":false,\"type\":{\"union\":[\"false\"]}},\"reason\":{\"optional\":false,\"type\":{\"union\":[\"'failed'\",\"ref:packages/contracts/src/rating.ts#RatingVoteReason\"]}}}}",
+        "{\"props\":{\"ok\":{\"optional\":false,\"type\":{\"union\":[\"true\"]}}}}"
+      ]
+    },
     "lib/api/contracts/toasts.ts#ToastCheckReason": {
       "union": [
         "'moderation'"

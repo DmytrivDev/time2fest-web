@@ -934,6 +934,18 @@ async function runRating(a, wt) {
       );
     }
     clearGuestLimits(wt);
+    // `rating-vote-client` (S19-21) admits 10 distinct voters per event per client per hour and a local run is one client:
+    // every subject casts a first vote here in batches of 8 (counter dropped before each), so the run itself only re-votes (free).
+    for (let i = 0; i < subjects.length; i += 8) {
+      clearRateKeys(wt, '*rl:rating-vote-client*');
+      await Promise.all(
+        subjects.slice(i, i + 8).map(async (cookie) => {
+          const v = await presencePost(port, `/api/me/rating-votes/${a.event}`, { stars: 3 }, cookie, 'PUT');
+          if (v.status !== 200) throw new Error(`admission vote answered ${v.status} ${v.json.error?.code ?? ''}`);
+        }),
+      );
+    }
+    clearRateKeys(wt, '*rl:rating-vote-client*');
     fs.writeFileSync(path.join(tmp, 'subjects.json'), JSON.stringify(subjects), { mode: 0o600 });
     const apiUrl = (a.apiUrl ?? `http://host.docker.internal:${port}`).replace(/\/+$/, '');
     const env = { API_URL: apiUrl, HOST_HEADER: `127.0.0.1:${new URL(apiUrl).port || String(port)}`, ORIGIN: PRESENCE_ORIGIN, EVENT_ID: a.event, RATE: a.rate, DURATION: a.duration, SUBJECTS_FILE: '/data/subjects.json' };

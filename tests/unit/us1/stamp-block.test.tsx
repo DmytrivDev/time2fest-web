@@ -86,6 +86,8 @@ describe('StampBlock — окремий блок під плеєром (ріше
   });
 
   it('«Як тобі шоу?» — разом зі штампом; зірки → «Ти поставив 4 з 5 · Підтвердити · Змінити» → «Твоя оцінка», без зсуву зірок', async () => {
+    // Оцінка потребує штампа цього святкування (SPEC-19B AC-45): як у справжній людини, що його отримала.
+    useGuestStore.getState().addStamp({ eventId: 'evt_london_2027', grantedAt: 0, presenceSource: 'air', illustrationId: 'gb-postcard', cityName: 'Лондон', countryIso: 'GB' });
     renderApp(
       <OverlayManager>
         <StampBlock eventId={null} />
