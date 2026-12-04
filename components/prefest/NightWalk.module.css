@@ -245,3 +245,20 @@
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
 }
+
+/* Висота наперед (5.5): поточний пояс і невидимі копії всіх поясів — в одній клітинці сітки. */
+.stack {
+  display: grid;
+}
+.stack > .ghost,
+.stack > .layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.ghost {
+  visibility: hidden;
+  pointer-events: none;
+}
+.ghost .pill {
+  animation: none;
+}

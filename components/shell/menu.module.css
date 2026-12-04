@@ -440,3 +440,17 @@
 :global(html[data-reduce-motion='true']) .panel[data-state='closed'] {
   animation: none;
 }
+
+/* Передстарт, телефон (5.18): чотири мови в меню влазять без прокрутки від 320 px — менші поля пігулок. */
+@media (max-width: 767.98px) {
+  :global(html[data-locale-status]) .lang {
+    min-width: 0;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 359.98px) {
+  :global(html[data-locale-status]) .lang {
+    padding: 0 3px;
+    font-size: 12px;
+  }
+}

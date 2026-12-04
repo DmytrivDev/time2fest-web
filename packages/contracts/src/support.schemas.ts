@@ -11,7 +11,8 @@ export const supportContactBody = z
     topic: z.enum(SUPPORT_TOPICS),
     message: z.string().trim().min(SUPPORT_MESSAGE_MIN).max(SUPPORT_MESSAGE_MAX),
     locale: z.enum(SUPPORT_LOCALES),
-    turnstileToken: z.string().min(1).max(2048),
+    website: z.string().max(200).optional(),
+    elapsedMs: z.number().int().min(0).max(86_400_000),
   })
   .strict();
 export type SupportContactBodyParsed = z.infer<typeof supportContactBody>;

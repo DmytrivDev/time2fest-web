@@ -945,7 +945,8 @@
           "free": "free entry ·",
           "sealTop": "HAPPY NEW YEAR",
           "footer": "{midnights} live —"
-        }
+        },
+        "shareText": "On December 31 I’m watching midnight travel the world for 26 hours — live, with a shared chat. Join me, it’s free: time2fest.com"
       },
       "night": {
         "intro": "Drag the slider to see when midnight reaches each time zone in your time, and who’s celebrating.",
@@ -976,7 +977,10 @@
           "now": "First"
         },
         "country": {
-          "scheduleOn": "In your schedule · we’ll remind you 15 min before"
+          "scheduleOn": "In your schedule · we’ll remind you 15 min before",
+          "stampTitle": "“{country} · {year}” stamp",
+          "stampGot": "“{country} · {year}” stamp is in your passport",
+          "stampMissed": "The “{country} · {year}” stamp is no longer available"
         }
       },
       "pass": {
@@ -1116,11 +1120,78 @@
       "again": "Write another",
       "errEmail": "Check the email address",
       "errMessage": "Write a little more — at least 10 characters",
-      "errCaptcha": "Confirm that you are not a robot",
       "errRate": "Too many messages in a short time. Try again later",
       "errFailed": "Could not send. Try again or write to {email}",
       "privacy": "We use your email and message only to reply. More in the <link>Privacy Policy</link>.",
       "changeEmail": "Change email"
+    },
+    "helpPage": {
+      "title": "Help",
+      "lead": "Answers to common questions and a form to write to us.",
+      "faqTitle": "Common questions",
+      "faq": {
+        "refund": {
+          "q": "How do I get a refund for the Pass?",
+          "a": "Within 30 days of purchase we refund the full price, for any reason. Write to us using the form below from the email you used at checkout, choose the “Refund” topic and add the purchase date or the order number from your receipt. Details: <refunds>Payments and refunds</refunds>."
+        },
+        "video": {
+          "q": "The video doesn’t play or glitches — what can I do?",
+          "a": "Reload the page and switch to another stream if the country has several. Turn off your ad blocker for our site — it sometimes gets in the way of the player. Each stream is run by its organiser, who may have stopped it; then pick another country. Still stuck? Write to us with the “Streams and chat” topic."
+        },
+        "answer": {
+          "q": "How and when do you reply?",
+          "a": "By email to the address you enter in the form, within 3 business days. The reply comes from support@time2fest.com, so check your spam folder too."
+        },
+        "topics": {
+          "q": "What can I write to you about?",
+          "a": "The New Year Pass and payment, refunds, signing in and your account, streams and chat, technical problems — and anything else: ideas, a typo, a country we’re missing. Pick a topic and we’ll reply faster."
+        },
+        "price": {
+          "q": "How much does it cost?",
+          "a": "Watching the streams and writing in the chat is free. The New Year Pass is $7, once, for this New Year, with no subscription: it unlocks My Schedule and other extras. Details: <pricing>Pricing</pricing>."
+        },
+        "start": {
+          "q": "When do the streams start?",
+          "a": "On December 31, with the first midnight in Kiritimati. Until then the site has countdowns, the schedule of midnights and country pages with traditions; a stream appears on a country’s page closer to its celebration."
+        },
+        "account": {
+          "q": "How do I sign in, and how do I delete my account?",
+          "a": "There’s no password: you sign in with a code sent to your email or with Google. In your <account>Account</account> you can change your nickname, flag and language, or delete your account."
+        },
+        "code": {
+          "q": "The sign-in code email doesn’t arrive",
+          "a": "Wait a minute and check “Spam” and “Promotions”. You can ask for a new code with “Send again” on the sign-in page. If that one doesn’t arrive either, write to us with the “Sign-in and account” topic."
+        }
+      },
+      "formTitle": "Write to us",
+      "formLead": "Didn’t find an answer? Write to us — we’ll reply by email within 3 business days.",
+      "moreTitle": "The site in brief",
+      "more": {
+        "watch": {
+          "title": "How to watch",
+          "text": "The home page shows the country where midnight comes next. Other countries are in <countries>Countries</countries>; in the <room>watch room</room> you can watch several streams at once, for free."
+        },
+        "chat": {
+          "title": "Chat",
+          "text": "Pick a nickname and your country’s flag, and greet the world. Be kind: the <rules>Chat rules</rules> apply."
+        },
+        "passport": {
+          "title": "Passport and stamps",
+          "text": "Be on a country’s page or in the watch room at its midnight and a stamp appears in <passport>My passport</passport>. Sign in so your stamps aren’t lost."
+        },
+        "party": {
+          "title": "Party mode",
+          "text": "<tv>Party mode</tv> is made for a big screen: a computer, TV or projector. On a phone there’s a page on how to turn it on."
+        },
+        "rating": {
+          "title": "Celebration ranking",
+          "text": "Only people who were at a celebration at midnight can rate it in the <rating>Celebration ranking</rating>. The ranking opens after the first midnight."
+        },
+        "docs": {
+          "title": "Documents",
+          "text": "<terms>Terms of use</terms>, <privacy>Privacy</privacy>, <cookies>Cookies</cookies> and <refunds>Payments and refunds</refunds>."
+        }
+      }
     }
   },
   "player": {

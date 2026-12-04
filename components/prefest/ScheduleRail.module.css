@@ -227,3 +227,16 @@
     font-size: 26px;
   }
 }
+/* Передстарт, телефон (правило каруселей 5.1, рішення власника 4.12): стрічка доходить до рамки блоку з обох боків
+   і заходить під неї; відступ від рамки до першої/останньої картки = проміжку між картками (16 px); краї м’яко
+   згасають, як стрічка країн поясу. */
+@media (max-width: 767.98px) {
+  :global([data-locale]) .slider {
+    margin-inline: -16px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  }
+  :global([data-locale]) .track {
+    padding-inline: 16px;
+  }
+}

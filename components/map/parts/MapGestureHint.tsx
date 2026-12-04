@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, type RefObject } from 'react';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { mapHintSeen, markMapHintSeen } from '@/lib/storage/mapHint';
 import { useGuestStore } from '@/stores/guest';
 import m from '@/components/map/zoneMap.module.css';
@@ -84,6 +85,18 @@ export function MapGestureHint({ boxRef }: { boxRef: RefObject<HTMLElement | nul
     return stop;
   }, [boxRef, step]);
 
+  // Передстарт (5.4): підказка не перехоплює дотик — перший тап по мапі і знімає затемнення, і відкриває пояс чи країну.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!IS_PRELAUNCH_BUILD || !el || step === 0 || step === 3) return;
+    const dismiss = () => {
+      markMapHintSeen();
+      setStep(3);
+    };
+    el.addEventListener('pointerdown', dismiss, { capture: true, passive: true });
+    return () => el.removeEventListener('pointerdown', dismiss, { capture: true });
+  }, [boxRef, step]);
+
   useEffect(() => {
     if (step < 2) return;
     const id = window.setTimeout(() => setStep((s) => (s === 2 ? 3 : 0)), step === 2 ? LEAD_MS + LOOP_MS : FADE_MS);
@@ -97,6 +110,7 @@ export function MapGestureHint({ boxRef }: { boxRef: RefObject<HTMLElement | nul
       className={m.gesture}
       data-map-gesture={step === 1 ? 'armed' : 'play'}
       data-leaving={step === 3 ? 'true' : undefined}
+      data-pass={IS_PRELAUNCH_BUILD ? 'true' : undefined}
       aria-label={t('close')}
       onClick={() => {
         markMapHintSeen();

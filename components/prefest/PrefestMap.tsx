@@ -21,21 +21,29 @@ import m from './PrefestMap.module.css';
  * Модель мапи «до свята» і «Додати в календар» вікна країни — для мапи головної й для списку країн передстартового
  * сайту (той самий вигляд, ті самі дані).
  */
-export function usePrefestMap(): { mapModel: MapModel; prefest: MapPrefest } {
+export function usePrefestMap(extra?: Partial<MapPrefest>): { mapModel: MapModel; prefest: MapPrefest } {
   const { model, data, site } = usePrefest();
   const t = useTranslations('prefest.map');
+  const room = extra?.room === true;
   const mapModel = useMemo(() => {
-    const base = prefestMapModel(buildMapModel(data), (iso) => model.countriesByIso.get(iso)?.described ?? false);
+    const full = buildMapModel(data);
+    const base = prefestMapModel(full, (iso) => model.countriesByIso.get(iso)?.described ?? false);
     if (!site) return base;
+    // Плашка «Кімната країни» (5.9): «Додати в графік» потребує подій країни — їх повертаємо (трансляцій не показуємо).
+    const eventsOf = new Map(full.zones.flatMap((z) => z.countries.map((c) => [`${z.id}|${c.iso}`, c.eventIds ?? []] as const)));
     // Мовне дерево: «Сторінка країни» веде на сторінку цієї мови, а не на сторінку ефіру.
     return {
       ...base,
       zones: base.zones.map((z) => ({
         ...z,
-        countries: z.countries.map((c) => ({ ...c, href: model.countriesByIso.get(c.iso)?.href ?? c.href })),
+        countries: z.countries.map((c) => ({
+          ...c,
+          href: model.countriesByIso.get(c.iso)?.href ?? c.href,
+          ...(room ? { eventIds: eventsOf.get(`${z.id}|${c.iso}`) ?? [] } : {}),
+        })),
       })),
     };
-  }, [model, data, site]);
+  }, [model, data, site, room]);
   const prefest = useMemo<MapPrefest>(
     () => ({
       onCountryCalendar: (zone, country, anchor) =>
@@ -50,14 +58,16 @@ export function usePrefestMap(): { mapModel: MapModel; prefest: MapPrefest } {
           anchor,
         ),
       ...(site?.expectedKinds ? { expectedKinds: site.expectedKinds, linkAllPages: true } : {}),
+      ...extra,
     }),
-    [t, site],
+    [t, site, extra],
   );
   return { mapModel, prefest };
 }
 
-export function PrefestMap() {
-  const { mapModel, prefest } = usePrefestMap();
+/** `extra` — доповнення режиму «до свята» від передстартового сайту (плашка «Кімната країни», графік). */
+export function PrefestMap({ extra }: { extra?: Partial<MapPrefest> } = {}) {
+  const { mapModel, prefest } = usePrefestMap(extra);
   return (
     <div id="map" className={cn(s.sec, s.wrap, m.root)}>
       <ZoneMap {...mapModel} prefest={prefest} />

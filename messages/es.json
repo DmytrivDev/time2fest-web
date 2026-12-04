@@ -177,7 +177,10 @@
           "now": "Primero"
         },
         "country": {
-          "scheduleOn": "En tu programa · te avisaremos 15 min antes"
+          "scheduleOn": "En tu programa · te avisaremos 15 min antes",
+          "stampTitle": "Sello «{country} · {year}»",
+          "stampGot": "El sello «{country} · {year}» ya está en tu pasaporte",
+          "stampMissed": "El sello «{country} · {year}» ya no está disponible"
         }
       },
       "pass": {
@@ -373,7 +376,8 @@
           "free": "entrada libre ·",
           "sealTop": "FELIZ AÑO NUEVO",
           "footer": "{midnights} en vivo —"
-        }
+        },
+        "shareText": "El 31 de diciembre veré cómo la medianoche recorre el mundo durante 26 horas, en directo y con un chat compartido. Únete, es gratis: time2fest.com"
       },
       "night": {
         "intro": "Mueve el control deslizante y verás a qué hora, en tu hora local, llega la medianoche a cada zona horaria y quién la celebra.",
@@ -553,11 +557,78 @@
       "again": "Escribir otro",
       "errEmail": "Revisa la dirección de correo",
       "errMessage": "Escribe un poco más: al menos 10 caracteres",
-      "errCaptcha": "Confirma que no eres un robot",
       "errRate": "Demasiados mensajes en poco tiempo. Inténtalo más tarde",
       "errFailed": "No se pudo enviar. Inténtalo de nuevo o escribe a {email}",
       "privacy": "Usamos tu correo y tu mensaje solo para responderte. Más en la <link>Política de privacidad</link>.",
       "changeEmail": "Cambiar correo"
+    },
+    "helpPage": {
+      "title": "Ayuda",
+      "lead": "Respuestas a las preguntas frecuentes y un formulario para escribirnos.",
+      "faqTitle": "Preguntas frecuentes",
+      "faq": {
+        "refund": {
+          "q": "¿Cómo recupero el dinero del pase?",
+          "a": "En los 30 días siguientes a la compra te devolvemos el importe completo, sea cual sea el motivo. Escríbenos con el formulario de abajo desde el correo que usaste al pagar, elige el tema «Reembolso» y añade la fecha de compra o el número de pedido del recibo. Más detalles: <refunds>Pagos y reembolsos</refunds>."
+        },
+        "video": {
+          "q": "El vídeo no funciona o falla: ¿qué hago?",
+          "a": "Recarga la página y cambia de transmisión si el país tiene varias. Desactiva el bloqueador de anuncios en nuestro sitio: a veces interfiere con el reproductor. Cada transmisión la lleva su organizador, que puede haberla detenido; en ese caso, elige otro país. ¿Sigue sin funcionar? Escríbenos con el tema «Transmisiones y chat»."
+        },
+        "answer": {
+          "q": "¿Cómo y cuándo respondéis?",
+          "a": "Por correo, a la dirección que indiques en el formulario, en un plazo de 3 días hábiles. La respuesta llega desde support@time2fest.com, así que revisa también la carpeta de spam."
+        },
+        "topics": {
+          "q": "¿Sobre qué puedo escribiros?",
+          "a": "Sobre el Pase de Año Nuevo y el pago, los reembolsos, el acceso y la cuenta, las transmisiones y el chat, los problemas técnicos… y sobre cualquier otra cosa: ideas, una errata, un país que falta. Elige un tema y responderemos antes."
+        },
+        "price": {
+          "q": "¿Cuánto cuesta?",
+          "a": "Ver las transmisiones y escribir en el chat es gratis. El Pase de Año Nuevo cuesta $7, un solo pago para este Año Nuevo, sin suscripción: desbloquea Mi programa y otras ventajas. Más detalles: <pricing>Precios</pricing>."
+        },
+        "start": {
+          "q": "¿Cuándo empiezan las transmisiones?",
+          "a": "El 31 de diciembre, con la primera medianoche en Kiritimati. Hasta entonces el sitio tiene cuentas atrás, el horario de las medianoches y páginas de países con sus tradiciones; la transmisión aparecerá en la página del país cerca de su celebración."
+        },
+        "account": {
+          "q": "¿Cómo inicio sesión y cómo borro mi cuenta?",
+          "a": "No hay contraseña: entras con un código que te enviamos por correo o con Google. En tu <account>Cuenta</account> puedes cambiar el apodo, la bandera y el idioma, o borrar la cuenta."
+        },
+        "code": {
+          "q": "No me llega el correo con el código",
+          "a": "Espera un minuto y revisa «Spam» y «Promociones». Puedes pedir un código nuevo con «Enviar otra vez» en la página de acceso. Si tampoco llega, escríbenos con el tema «Inicio de sesión y cuenta»."
+        }
+      },
+      "formTitle": "Escríbenos",
+      "formLead": "¿No has encontrado la respuesta? Escríbenos: te responderemos por correo en un plazo de 3 días hábiles.",
+      "moreTitle": "El sitio en breve",
+      "more": {
+        "watch": {
+          "title": "Cómo ver",
+          "text": "En la portada está el país donde llega antes la medianoche. Los demás países están en <countries>Países</countries>; en la <room>sala de visionado</room> puedes ver varias transmisiones a la vez, gratis."
+        },
+        "chat": {
+          "title": "Chat",
+          "text": "Elige un apodo y la bandera de tu país, y saluda al mundo. Sé amable: se aplican las <rules>Normas del chat</rules>."
+        },
+        "passport": {
+          "title": "Pasaporte y sellos",
+          "text": "Quédate en la página de un país o en la sala de visionado a su medianoche y aparecerá un sello en <passport>Mi pasaporte</passport>. Inicia sesión para no perder tus sellos."
+        },
+        "party": {
+          "title": "Modo fiesta",
+          "text": "El <tv>Modo fiesta</tv> está pensado para una pantalla grande: ordenador, televisor o proyector. En el móvil hay una página que explica cómo activarlo."
+        },
+        "rating": {
+          "title": "Ranking de celebraciones",
+          "text": "Solo quien estuvo en una celebración a medianoche puede valorarla en el <rating>Ranking de celebraciones</rating>. El ranking se abre tras la primera medianoche."
+        },
+        "docs": {
+          "title": "Documentos",
+          "text": "<terms>Condiciones de uso</terms>, <privacy>Privacidad</privacy>, <cookies>Cookies</cookies> y <refunds>Pagos y reembolsos</refunds>."
+        }
+      }
     }
   },
   "prefest": {

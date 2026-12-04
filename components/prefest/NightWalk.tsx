@@ -67,14 +67,20 @@ export function NightWalk() {
   };
 
   const zone = model.zones[index]!;
-  const list = useMemo(
+  // Країни кожного поясу за вподобанням (для поточного й для невидимих копій, що тримають висоту блоку).
+  const lists = useMemo(
     () =>
-      zone.countries
-        .map((iso) => model.countriesByIso.get(iso))
-        .filter((c): c is PrefestCountry => Boolean(c))
-        .sort(byPreference),
-    [model, zone],
+      model.zones.map((z) =>
+        z.countries
+          .map((iso) => model.countriesByIso.get(iso))
+          .filter((c): c is PrefestCountry => Boolean(c))
+          .sort(byPreference),
+      ),
+    [model],
   );
+  const list = lists[index]!;
+  const pillsOf = (k: number) => lists[k]!.slice(0, SHOWN);
+  const zoneCount = (k: number) => lists[k]!.length;
   const met = countriesMetBefore(model, index);
   const utc = utcLabel(zone.offsetMinutes);
   const time = ready ? clock(zone.midnightMs) : '--:--';
@@ -104,26 +110,50 @@ export function NightWalk() {
           </div>
           <div>
             <span className={n.k}>{t('nowKicker')}</span>
-            <div className={cn(n.flags, reduced && n.still)} key={index}>
-              {list.slice(0, SHOWN).map((c) =>
-                // Мовне дерево: плашка веде на сторінку країни (рішення власника 2026-11-19).
-                site ? (
-                  <NextLink key={c.iso} href={c.href} className={cn(n.pill, n.pillLink)}>
-                    <Flag code={c.flagCode} diameter={24} decorative />
-                    {c.name}
-                  </NextLink>
-                ) : (
-                  <span key={c.iso} className={n.pill}>
-                    <Flag code={c.flagCode} diameter={24} decorative />
-                    {c.name}
-                  </span>
+            {/* Висота наперед (5.5): у тій самій клітинці сітки лежать невидимі копії рядків країн і «Новий рік уже
+                зустріли…» для всіх 38 поясів — блок завжди заввишки з найвищий пояс цієї ширини й мови, тож під час
+                гортання шкали «Програти свято» й шкала не стрибають. */}
+            <div className={n.stack}>
+              {model.zones.map((z, k) =>
+                k === index ? null : (
+                  <div key={z.id} className={n.ghost} aria-hidden="true">
+                    <div className={n.flags}>
+                      {pillsOf(k).map((c) => (
+                        <span key={c.iso} className={n.pill}>
+                          {/* Місце прапора без самого прапора — копія лише тримає розмір, файли не вантажимо. */}
+                          <span className="inline-block shrink-0" style={{ width: 24, height: 24 }} />
+                          {c.name}
+                        </span>
+                      ))}
+                      {zoneCount(k) > SHOWN ? <span className={cn(n.pill, n.more)}>{t('more', { count: zoneCount(k) - SHOWN })}</span> : null}
+                    </div>
+                    <p className={n.met}>{k === 0 ? t('first') : t.rich('met', { ...bold, zones: k, countries: countriesMetBefore(model, k) })}</p>
+                  </div>
                 ),
               )}
-              {list.length > SHOWN ? <span className={cn(n.pill, n.more)}>{t('more', { count: list.length - SHOWN })}</span> : null}
+              <div className={n.layer}>
+                <div className={cn(n.flags, reduced && n.still)} key={index}>
+                  {list.slice(0, SHOWN).map((c) =>
+                    // Мовне дерево: плашка веде на сторінку країни (рішення власника 2026-11-19).
+                    site ? (
+                      <NextLink key={c.iso} href={c.href} className={cn(n.pill, n.pillLink)}>
+                        <Flag code={c.flagCode} diameter={24} decorative />
+                        {c.name}
+                      </NextLink>
+                    ) : (
+                      <span key={c.iso} className={n.pill}>
+                        <Flag code={c.flagCode} diameter={24} decorative />
+                        {c.name}
+                      </span>
+                    ),
+                  )}
+                  {list.length > SHOWN ? <span className={cn(n.pill, n.more)}>{t('more', { count: list.length - SHOWN })}</span> : null}
+                </div>
+                <p className={n.met} aria-live="polite">
+                  {index === 0 ? t('first') : t.rich('met', { ...bold, zones: index, countries: met })}
+                </p>
+              </div>
             </div>
-            <p className={n.met} aria-live="polite">
-              {index === 0 ? t('first') : t.rich('met', { ...bold, zones: index, countries: met })}
-            </p>
           </div>
         </div>
         <div className={n.scrub}>
@@ -153,7 +183,8 @@ export function NightWalk() {
         </p>
         <div className={n.controls}>
           <button type="button" className={cn(s.btn, s.btnGhost, s.btnSm)} onClick={togglePlay}>
-            <Icon name={playing ? 'pause' : 'play'} size={16} />
+            {/* Трикутник «Play» — залитий, як усюди (5.6). */}
+            <Icon name={playing ? 'pause' : 'play'} size={16} fill={playing ? 'none' : 'currentColor'} />
             <span>{playing ? t('pause') : t('play')}</span>
           </button>
           <span className={n.hint}>{t('hint')}</span>

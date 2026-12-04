@@ -113,6 +113,13 @@
     scrollbar-width: none;
     margin: 24px -16px 0;
     padding: 0 16px;
+    /* Правило каруселей (5.1): прилипання враховує відступ — перша картка не стає впритул до краю екрана. */
+    scroll-padding-inline: 16px;
+  }
+  /* Передстарт: краї стрічки м’яко згасають, як стрічка країн поясу. */
+  :global([data-locale]) .grid {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
   }
   .grid::-webkit-scrollbar {
     display: none;

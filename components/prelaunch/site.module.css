@@ -672,6 +672,9 @@
 }
 /* Єдина кнопка «Оформити пас» → `/pass/`: на широкому екрані — окремим рядком під «$7 разово» (пакет 4.7), на телефоні —
    під таблицею. Рядок кнопки — без лінії між ним і рядком ціни. */
+.pricingAmount {
+  white-space: nowrap;
+}
 .pricingBuyCell.pricingBuyCell {
   display: flex;
   margin: 0 auto;
@@ -763,6 +766,14 @@
   .pricingCmp .pricingPriceRow th,
   .pricingCmp .pricingPriceRow td {
     font-size: 15px;
+    /* 5.12: «Ціна», «Безплатно» і «$7» — на одній лінії першого рядка; «разово» — другим рядком. */
+    vertical-align: baseline;
+  }
+  .pricingOnce {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
   }
   .pricingBuyCell.pricingBuyCell,
   .pricingCmp .pricingBuyRow {

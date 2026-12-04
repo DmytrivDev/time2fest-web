@@ -247,10 +247,4 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'T2F_SITE_URL', schema: z.url().optional() },
     ],
   },
-  {
-    // The support contact form (`POST /api/support/contact`): the Cloudflare Turnstile secret. Optional in every class:
-    // absent → the route answers 503 and never sends unverified mail.
-    key: 'support',
-    vars: [{ name: 'TURNSTILE_SECRET_KEY', schema: z.string().min(1).optional(), secret: true }],
-  },
 ];

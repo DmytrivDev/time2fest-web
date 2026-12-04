@@ -5,7 +5,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HELP_TOPICS, HelpContactForm } from '@/components/prelaunch/HelpContactForm';
+import { HELP_MIN_FILL_MS, HELP_TOPICS, HelpContactForm } from '@/components/prelaunch/HelpContactForm';
 import type { Locale } from '@/i18n/locales';
 import { prelaunchMessages } from '@/lib/prelaunch/messages';
 
@@ -60,5 +60,24 @@ describe('Форма «Допомоги» (пакет 4.21)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Змінити пошту' }));
     expect(screen.getByLabelText('Твоя пошта')).toHaveValue('me@example.com');
     expect(container.querySelector('[data-help-email="account"]')).toBeNull();
+  });
+  it('пакет 5.21: без Turnstile — у запиті поле-пастка `website` і час заповнення `elapsedMs` (не менше мінімуму)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
+    const { container } = renderForm('en');
+    expect(container.querySelector('[data-turnstile], .cf-turnstile')).toBeNull();
+    const trap = container.querySelector('input[name="website"]') as HTMLInputElement;
+    expect(trap).not.toBeNull();
+    expect(trap.tabIndex).toBe(-1);
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'me@example.com' } });
+    fireEvent.change(container.querySelector('textarea') as HTMLTextAreaElement, { target: { value: 'A real question about the pass.' } });
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    await vi.advanceTimersByTimeAsync(HELP_MIN_FILL_MS + 50);
+    await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+    const body = JSON.parse(String((fetchSpy.mock.calls[0]![1] as RequestInit).body));
+    expect(body.website).toBe('');
+    expect(body.elapsedMs).toBeGreaterThanOrEqual(HELP_MIN_FILL_MS);
+    expect(body).not.toHaveProperty('turnstileToken');
+    vi.useRealTimers();
   });
 });

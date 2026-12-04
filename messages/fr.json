@@ -177,7 +177,10 @@
           "now": "Premier"
         },
         "country": {
-          "scheduleOn": "Dans ton programme · rappel 15 min avant"
+          "scheduleOn": "Dans ton programme · rappel 15 min avant",
+          "stampTitle": "Tampon « {country} · {year} »",
+          "stampGot": "Le tampon « {country} · {year} » est dans ton passeport",
+          "stampMissed": "Le tampon « {country} · {year} » n’est plus disponible"
         }
       },
       "pass": {
@@ -373,7 +376,8 @@
           "free": "entrée libre ·",
           "sealTop": "BONNE ANNÉE",
           "footer": "{midnights} en direct —"
-        }
+        },
+        "shareText": "Le 31 décembre, je regarde minuit faire le tour du monde pendant 26 heures, en direct et avec un chat commun. Rejoins-moi, c’est gratuit : time2fest.com"
       },
       "night": {
         "intro": "Fais glisser le curseur pour voir à quelle heure, chez toi, minuit arrive dans chaque fuseau et qui fête.",
@@ -553,11 +557,78 @@
       "again": "Écrire un autre message",
       "errEmail": "Vérifie l’adresse e-mail",
       "errMessage": "Écris un peu plus : au moins 10 caractères",
-      "errCaptcha": "Confirme que tu n’es pas un robot",
       "errRate": "Trop de messages en peu de temps. Réessaie plus tard",
       "errFailed": "Échec de l’envoi. Réessaie ou écris à {email}",
       "privacy": "Nous utilisons ton e-mail et ton message uniquement pour te répondre. Plus d’infos dans la <link>Politique de confidentialité</link>.",
       "changeEmail": "Changer d’e-mail"
+    },
+    "helpPage": {
+      "title": "Aide",
+      "lead": "Les réponses aux questions fréquentes et un formulaire pour nous écrire.",
+      "faqTitle": "Questions fréquentes",
+      "faq": {
+        "refund": {
+          "q": "Comment me faire rembourser le pass ?",
+          "a": "Dans les 30 jours suivant l’achat, nous remboursons le prix complet, quelle que soit la raison. Écris-nous avec le formulaire ci-dessous depuis l’adresse utilisée au paiement, choisis le sujet « Remboursement » et ajoute la date d’achat ou le numéro de commande du reçu. Détails : <refunds>Paiement et remboursement</refunds>."
+        },
+        "video": {
+          "q": "La vidéo ne marche pas ou bugue : que faire ?",
+          "a": "Recharge la page et change de diffusion si le pays en a plusieurs. Désactive ton bloqueur de pub sur notre site : il gêne parfois le lecteur. Chaque diffusion est assurée par son organisateur, qui a pu l’arrêter ; choisis alors un autre pays. Toujours bloqué ? Écris-nous avec le sujet « Diffusions et chat »."
+        },
+        "answer": {
+          "q": "Comment et quand répondez-vous ?",
+          "a": "Par e-mail, à l’adresse que tu indiques dans le formulaire, sous 3 jours ouvrés. La réponse vient de support@time2fest.com : pense à vérifier tes spams."
+        },
+        "topics": {
+          "q": "De quoi puis-je vous parler ?",
+          "a": "Du Pass Nouvel An et du paiement, des remboursements, de la connexion et du compte, des diffusions et du chat, des problèmes techniques… et de tout le reste : une idée, une coquille, un pays qui manque. Choisis un sujet, nous répondrons plus vite."
+        },
+        "price": {
+          "q": "Combien ça coûte ?",
+          "a": "Regarder les diffusions et écrire dans le chat, c’est gratuit. Le Pass Nouvel An coûte 7 $, en une fois, pour ce Nouvel An, sans abonnement : il débloque Mon programme et d’autres avantages. Détails : <pricing>Tarifs</pricing>."
+        },
+        "start": {
+          "q": "Quand commencent les diffusions ?",
+          "a": "Le 31 décembre, avec le premier minuit à Kiritimati. D’ici là, le site propose des comptes à rebours, l’horaire des minuits et des pages de pays avec leurs traditions ; la diffusion apparaîtra sur la page du pays à l’approche de sa fête."
+        },
+        "account": {
+          "q": "Comment me connecter et supprimer mon compte ?",
+          "a": "Pas de mot de passe : tu te connectes avec un code envoyé par e-mail ou avec Google. Dans ton <account>Compte</account>, tu peux changer ton pseudo, ton drapeau et ta langue, ou supprimer ton compte."
+        },
+        "code": {
+          "q": "Je ne reçois pas l’e-mail avec le code",
+          "a": "Attends une minute et vérifie « Spam » et « Promotions ». Tu peux demander un nouveau code avec « Renvoyer » sur la page de connexion. S’il n’arrive pas non plus, écris-nous avec le sujet « Connexion et compte »."
+        }
+      },
+      "formTitle": "Écris-nous",
+      "formLead": "Pas de réponse ici ? Écris-nous : nous répondons par e-mail sous 3 jours ouvrés.",
+      "moreTitle": "Le site en bref",
+      "more": {
+        "watch": {
+          "title": "Comment regarder",
+          "text": "La page d’accueil montre le pays où minuit arrive le plus tôt. Les autres pays sont dans <countries>Pays</countries> ; dans la <room>salle de visionnage</room>, tu peux suivre plusieurs diffusions à la fois, gratuitement."
+        },
+        "chat": {
+          "title": "Chat",
+          "text": "Choisis un pseudo et le drapeau de ton pays, et salue le monde. Reste bienveillant : les <rules>Règles du chat</rules> s’appliquent."
+        },
+        "passport": {
+          "title": "Passeport et tampons",
+          "text": "Sois sur la page d’un pays ou dans la salle de visionnage à son minuit : un tampon apparaît dans <passport>Mon passeport</passport>. Connecte-toi pour ne pas perdre tes tampons."
+        },
+        "party": {
+          "title": "Mode soirée",
+          "text": "Le <tv>Mode soirée</tv> est fait pour un grand écran : ordinateur, télé ou projecteur. Sur téléphone, une page explique comment l’activer."
+        },
+        "rating": {
+          "title": "Classement des célébrations",
+          "text": "Seuls ceux qui étaient à une fête à minuit peuvent la noter dans le <rating>Classement des célébrations</rating>. Le classement ouvre après le premier minuit."
+        },
+        "docs": {
+          "title": "Documents",
+          "text": "<terms>Conditions d’utilisation</terms>, <privacy>Confidentialité</privacy>, <cookies>Cookies</cookies> et <refunds>Paiement et remboursement</refunds>."
+        }
+      }
     }
   },
   "prefest": {

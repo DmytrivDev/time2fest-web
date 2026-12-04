@@ -17,6 +17,7 @@ import { PostcardArt } from '@/components/stamp/StampArt';
 import { formatClock } from '@/lib/i18n/time';
 import { usePhone } from '@/lib/hooks/useMedia';
 import s from '@/components/live/streamCards.module.css';
+import x from './expectedCards.module.css';
 
 export function ExpectedCards({
   country,
@@ -108,7 +109,7 @@ export function ExpectedCards({
         <ul className={s.list}>
           {cards.map((kind) => (
             <li key={kind ?? 'neutral'} className={s.row} data-expected-card={kind ?? 'neutral'}>
-              <div className={s.rowMain}>
+              <div className={cn(s.rowMain, x.rowMain)}>
                 <span className={s.rowThumb}>{thumb(kind)}</span>
                 <span className={s.rowText}>
                   <span className={s.title}>{city}</span>

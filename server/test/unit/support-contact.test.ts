@@ -1,14 +1,14 @@
 /**
  * `POST /api/support/contact`: the Help page contact form. Through the real dispatcher and middleware registry with
- * in-memory stores, a fake captcha verifier and a recording mail service (no network): valid → one letter to support
- * with `Reply-To` = sender; strict body → 400; refused token → 403 and no mail; no verifier (no `TURNSTILE_SECRET_KEY`)
- * → 503 and no mail; per-client and per-email limits → 429 + `retryAfterMs`; Redis down → 503; mail failure → 503;
- * a CR/LF in the email is refused; the Turnstile adapter posts the form fields and maps answers.
+ * in-memory stores and a recording mail service (no network): valid → one letter to support with `Reply-To` = sender;
+ * strict body → 400; honeypot filled or form sent too fast → 200 {ok:true} with no mail and no email rows counted;
+ * per-client and per-email limits → 429 + `retryAfterMs`; Redis down → 503; mail failure → 503; a CR/LF in the email
+ * is refused. No captcha anywhere.
  */
 import { randomBytes } from 'node:crypto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createMemoryStore } from '../../src/adapters/redis';
-import { createTurnstileVerifier, turnstileFromEnv } from '../../src/adapters/turnstile';
+import { SUPPORT_MIN_FILL_MS } from '@time2fest/contracts';
 import { realClock } from '../../src/clock';
 import { createDispatcher } from '../../src/endpoints/pipeline';
 import { supportContactRoute } from '../../src/endpoints/supportContact';
@@ -19,7 +19,6 @@ import { createEdgeGate, inactiveEdgeGate, type EdgeGate } from '../../src/platf
 import { daySalts } from '../../src/platform/fingerprint';
 import { DependencyUnavailable, type Clock, type FastStore } from '../../src/ports';
 import { middlewareRegistry } from '../../src/registries/middleware';
-import type { CaptchaVerdict, CaptchaVerifier } from '../../src/support/ports';
 
 const ORIGIN = 'https://time2fest.com';
 const SECRET = randomBytes(24).toString('hex');
@@ -28,26 +27,18 @@ const clock: Clock = { now: () => NOW };
 
 interface World {
   sent: MailMessage[];
-  tokens: string[];
   logs: unknown[];
-  verdict: CaptchaVerdict;
   mailOk: boolean;
   dispatch: (req: Request) => Promise<Response>;
 }
 
-function world(opts: { captcha?: boolean; edge?: boolean; redis?: FastStore; mail?: boolean } = {}): World {
-  const w = { sent: [], tokens: [], logs: [], verdict: 'ok', mailOk: true } as unknown as World;
+function world(opts: { edge?: boolean; redis?: FastStore; mail?: boolean } = {}): World {
+  const w = { sent: [], logs: [], mailOk: true } as unknown as World;
   const mail: MailService = {
     async send(msg): Promise<MailSendResult> {
       if (!w.mailOk) return { ok: false, reason: 'unavailable' };
       w.sent.push(msg);
       return { ok: true, provider: 'fake' };
-    },
-  };
-  const captcha: CaptchaVerifier = {
-    async verify(token) {
-      w.tokens.push(token);
-      return w.verdict;
     },
   };
   const log = { info: (o: unknown) => w.logs.push(o), warn: (o: unknown) => w.logs.push(o), error: (o: unknown) => w.logs.push(o) };
@@ -61,7 +52,6 @@ function world(opts: { captcha?: boolean; edge?: boolean; redis?: FastStore; mai
     memory: createMemoryStore(realClock),
     orderStore: { begin: () => Promise.reject(new Error('not used')), finish: async () => {}, abort: async () => {} },
     ...(opts.mail === false ? {} : { mail }),
-    ...(opts.captcha === false ? {} : { captcha }),
   };
   const edge: EdgeGate = opts.edge
     ? createEdgeGate({ envClass: 'test', secret: SECRET, salts: daySalts({ fast: createMemoryStore(realClock), clock }), clock })
@@ -70,7 +60,7 @@ function world(opts: { captcha?: boolean; edge?: boolean; redis?: FastStore; mai
   return w;
 }
 
-const good = { email: 'Person@Example.com', topic: 'pass', message: 'My pass did not arrive after payment.', locale: 'en', turnstileToken: 'tok-1' };
+const good = { email: 'Person@Example.com', topic: 'pass', message: 'My pass did not arrive after payment.', locale: 'en', website: '', elapsedMs: 8000 };
 
 function post(w: World, body: unknown, headers: Record<string, string> = {}): Promise<Response> {
   return w.dispatch(
@@ -94,7 +84,6 @@ describe('POST /api/support/contact', () => {
     const res = await post(w, { ...good, email: '  Person@Example.com ' });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
-    expect(w.tokens).toEqual(['tok-1']);
     expect(w.sent).toHaveLength(1);
     const m = w.sent[0]!;
     expect(m.to).toBe('support@time2fest.com');
@@ -110,7 +99,7 @@ describe('POST /api/support/contact', () => {
 
   it('two sends get different ids', async () => {
     await post(w, good);
-    await post(w, { ...good, turnstileToken: 'tok-2' });
+    await post(w, { ...good, elapsedMs: 9000 });
     expect(w.sent).toHaveLength(2);
     expect(w.sent[0]!.id).not.toBe(w.sent[1]!.id);
   });
@@ -120,7 +109,6 @@ describe('POST /api/support/contact', () => {
     const logged = JSON.stringify(w.logs).toLowerCase();
     expect(logged).not.toContain('person@example.com');
     expect(logged).not.toContain('did not arrive');
-    expect(logged).not.toContain('tok-1');
   });
 
   it('escapes the message and the email in the HTML body', async () => {
@@ -141,15 +129,18 @@ describe('POST /api/support/contact', () => {
     ['message too long', { ...good, message: 'x'.repeat(5001) }],
     ['wrong type', { ...good, message: 12345678901 }],
     ['unknown key', { ...good, name: 'Bob' }],
-    ['empty token', { ...good, turnstileToken: '' }],
-  ])('invalid body (%s) → 400 validation/invalid-input, no captcha call, no mail', async (_name, body) => {
+    ['turnstileToken (removed)', { ...good, turnstileToken: 'tok-1' }],
+    ['missing elapsedMs', { ...good, elapsedMs: undefined }],
+    ['negative elapsedMs', { ...good, elapsedMs: -1 }],
+    ['fractional elapsedMs', { ...good, elapsedMs: 5000.5 }],
+    ['website too long', { ...good, website: 'x'.repeat(201) }],
+  ])('invalid body (%s) → 400 validation/invalid-input, no mail', async (_name, body) => {
     const res = await post(w, body);
     expect(res.status).toBe(400);
     const json = (await res.json()) as { ok: boolean; error: { code: string; reason: string } };
     expect(json.ok).toBe(false);
     expect(json.error.code).toBe('validation');
     expect(json.error.reason).toBe('invalid-input');
-    expect(w.tokens).toHaveLength(0);
     expect(w.sent).toHaveLength(0);
   });
 
@@ -173,28 +164,44 @@ describe('POST /api/support/contact', () => {
     expect(headerSafe('a\r\nb')).toBe('a b');
   });
 
-  it('refused token → 403 forbidden/captcha, no mail', async () => {
-    w.verdict = 'failed';
+  it('accepts without any captcha config and sends the mail', async () => {
     const res = await post(w, good);
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ ok: false, error: { code: 'forbidden', reason: 'captcha' } });
-    expect(w.sent).toHaveLength(0);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
+    expect(w.sent).toHaveLength(1);
   });
 
-  it('captcha check unavailable → 503, no mail', async () => {
-    w.verdict = 'unavailable';
-    expect((await post(w, good)).status).toBe(503);
+  it('honeypot filled → 200 {ok:true}, no mail, logged, email rows not counted', async () => {
+    for (let i = 0; i < 5; i += 1) {
+      const res = await post(w, { ...good, website: ' http://spam.example ' });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true });
+    }
     expect(w.sent).toHaveLength(0);
+    expect(w.logs).toContainEqual({ event: 'support-contact', outcome: 'bot-honeypot' });
+    for (let i = 0; i < 3; i += 1) expect((await post(w, good)).status).toBe(200);
+    expect(w.sent).toHaveLength(3);
   });
 
-  it('no verifier (TURNSTILE_SECRET_KEY unset) → 503 unavailable, no mail', async () => {
-    w = world({ captcha: false });
-    const res = await post(w, good);
-    expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ ok: false, error: { code: 'unavailable', reason: 'captcha-off' } });
+  it('whitespace-only honeypot counts as empty', async () => {
+    expect((await post(w, { ...good, website: '   ' })).status).toBe(200);
+    expect(w.sent).toHaveLength(1);
+  });
+
+  it('elapsedMs below 3000 → 200 {ok:true}, no mail, logged; exactly 3000 passes', async () => {
+    const res = await post(w, { ...good, elapsedMs: SUPPORT_MIN_FILL_MS - 1 });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ ok: true });
     expect(w.sent).toHaveLength(0);
-    expect(turnstileFromEnv({})).toBeUndefined();
-    expect(turnstileFromEnv({ TURNSTILE_SECRET_KEY: '' })).toBeUndefined();
+    expect(w.logs).toContainEqual({ event: 'support-contact', outcome: 'bot-fast' });
+    expect((await post(w, { ...good, elapsedMs: SUPPORT_MIN_FILL_MS })).status).toBe(200);
+    expect(w.sent).toHaveLength(1);
+  });
+
+  it('a bot is still bounded by the per-client rows (IP hits stay counted)', async () => {
+    w = world({ edge: true });
+    for (let i = 0; i < 3; i += 1) expect((await post(w, { ...good, website: 'x' }, fromClient('203.0.113.7'))).status).toBe(200);
+    expect((await post(w, { ...good, website: 'x' }, fromClient('203.0.113.7'))).status).toBe(429);
   });
 
   it('mail send fails → 503 unavailable, and the hits are given back', async () => {
@@ -209,10 +216,9 @@ describe('POST /api/support/contact', () => {
     expect((await post(w, good)).status).toBe(503);
   });
 
-  it('cross-origin from a foreign site → 403, no captcha call', async () => {
+  it('cross-origin from a foreign site → 403', async () => {
     const res = await post(w, good, { origin: 'https://evil.example' });
     expect(res.status).toBe(403);
-    expect(w.tokens).toHaveLength(0);
   });
 
   it('per email: the 4th letter in 10 min → 429 rate_limited with retryAfterMs, no mail', async () => {
@@ -227,17 +233,16 @@ describe('POST /api/support/contact', () => {
     expect((await post(w, { ...good, email: 'other@example.com' })).status).toBe(200);
   });
 
-  it('per client: the 4th request from one address in 10 min → 429 before the captcha; another address passes', async () => {
+  it('per client: the 4th request from one address in 10 min → 429; another address passes', async () => {
     w = world({ edge: true });
     for (let i = 0; i < 3; i += 1) expect((await post(w, { ...good, email: `p${i}@example.com` }, fromClient('203.0.113.7'))).status).toBe(200);
     const res = await post(w, { ...good, email: 'p9@example.com' }, fromClient('203.0.113.7'));
     expect(res.status).toBe(429);
     expect(((await res.json()) as { error: { code: string; retryAfterMs: number } }).error.retryAfterMs).toBeGreaterThan(0);
-    expect(w.tokens).toHaveLength(3);
     expect((await post(w, { ...good, email: 'p9@example.com' }, fromClient('198.51.100.1'))).status).toBe(200);
   });
 
-  it('Redis down → 503 unavailable, no captcha call, no mail', async () => {
+  it('Redis down → 503 unavailable, no mail', async () => {
     const down = new Proxy({} as FastStore, {
       get: () => async () => {
         throw new DependencyUnavailable('redis');
@@ -246,35 +251,6 @@ describe('POST /api/support/contact', () => {
     w = world({ redis: down, edge: true });
     const res = await post(w, good, fromClient('203.0.113.7'));
     expect(res.status).toBe(503);
-    expect(w.tokens).toHaveLength(0);
     expect(w.sent).toHaveLength(0);
-  });
-});
-
-describe('Turnstile adapter', () => {
-  it('posts secret, response and remoteip form-encoded; success:true → ok, false → failed, 5xx/network → unavailable', async () => {
-    const calls: { url: string; body: string; type: string | null }[] = [];
-    let answer: () => Response = () => Response.json({ success: true });
-    const fetchImpl = (async (url: string, init: RequestInit) => {
-      calls.push({ url, body: String(init.body), type: new Headers(init.headers).get('content-type') });
-      return answer();
-    }) as unknown as typeof fetch;
-    const secret = randomBytes(8).toString('hex');
-    const v = createTurnstileVerifier({ secret, fetchImpl });
-    expect(await v.verify('tok', '203.0.113.7')).toBe('ok');
-    expect(calls[0]!.url).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify');
-    expect(calls[0]!.type).toBe('application/x-www-form-urlencoded');
-    const form = new URLSearchParams(calls[0]!.body);
-    expect(form.get('secret')).toBe(secret);
-    expect(form.get('response')).toBe('tok');
-    expect(form.get('remoteip')).toBe('203.0.113.7');
-    expect(await v.verify('tok')).toBe('ok');
-    expect(new URLSearchParams(calls[1]!.body).has('remoteip')).toBe(false);
-    answer = () => Response.json({ success: false, 'error-codes': ['invalid-input-response'] });
-    expect(await v.verify('tok')).toBe('failed');
-    answer = () => new Response('oops', { status: 502 });
-    expect(await v.verify('tok')).toBe('unavailable');
-    const broken = createTurnstileVerifier({ secret, fetchImpl: (async () => { throw new Error('net'); }) as unknown as typeof fetch });
-    expect(await broken.verify('tok')).toBe('unavailable');
   });
 });

@@ -14,6 +14,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import win from './scheduleGate.module.css';
 
 export interface ScheduleGateProps {
@@ -83,7 +84,8 @@ export function ScheduleGate({ city, flagCode, time, onGetPass, onPassInfo, onCl
         <Button variant="coral" size="lg" iconLeft="ticket" data-action="get-pass" onClick={onGetPass} className="w-full">
           {t('get', { price: formatUsd(passPrice) })}
         </Button>
-        <Button variant="secondary" size="lg" data-action="close" onClick={onClose} className="w-full">
+        {/* Передстарт, телефон (5.13): «Закрити» прибрано — у шторки є × і свайп униз, вмісту більше місця. */}
+        <Button variant="secondary" size="lg" data-action="close" onClick={onClose} className={cn('w-full', IS_PRELAUNCH_BUILD && 'max-md:hidden')}>
           {t('close')}
         </Button>
         <p className={win.note}>{t('note')}</p>

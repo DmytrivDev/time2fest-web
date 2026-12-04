@@ -9,8 +9,12 @@
  * - Дотик: один палець завжди прокручує сторінку; два пальці — масштаб і рух мапою разом (рішення власника 2026-11-03:
  *   на телефоні кнопок масштабу немає, мапа не «ловить» прокрутку). Миша на десктопі тягне мапу як раніше.
  * - Після перетягування клік (по поясу, місту) не спрацьовує.
+ * - Передстарт, щипок пальцями (пакет 5.4 — плавність на середньому Android): під час жесту React мапу не
+ *   перемальовує — сцена (`[data-zone-map-stage]`) лише зсувається й масштабується CSS-трансформацією (композитор, раз
+ *   на кадр); новий `viewBox` записується один раз, коли пальці відпустили, і трансформація знімається в тому ж кадрі.
  */
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
 export const MIN_K = 1;
 export const MAX_K = 8;
@@ -25,6 +29,9 @@ export interface MapView {
 }
 
 const START: MapView = { k: 1, x: 0, y: 0 };
+/** Щипок без перемальовування React (передстарт, 5.4). */
+const COMPOSITED_PINCH = IS_PRELAUNCH_BUILD;
+const STAGE = '[data-zone-map-stage]';
 
 function clampView(v: MapView, w: number, h: number): MapView {
   const k = Math.min(MAX_K, Math.max(MIN_K, v.k));
@@ -130,8 +137,27 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
     const pts = new Map<number, { x: number; y: number }>();
     let drag: { x: number; y: number; vx: number; vy: number; moved: boolean } | null = null;
     // Два пальці: початкова відстань, середня точка й вигляд — масштаб навколо неї й рух за нею.
-    let pinch: { d: number; mx: number; my: number; v: MapView } | null = null;
+    let pinch: { d: number; mx: number; my: number; v: MapView; touch: boolean } | null = null;
     let suppress = false;
+    // Щипок пальцями (передстарт): вигляд під пальцями, ще не записаний у стан, і кадр, що його малює трансформацією.
+    let live: MapView | null = null;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const stage = el.querySelector<HTMLElement>(STAGE);
+      if (!stage || !live) return;
+      const v0 = viewRef.current;
+      const sc = live.k / v0.k;
+      stage.style.transform = `translate3d(${live.x - sc * v0.x}px, ${live.y - sc * v0.y}px, 0) scale(${sc})`;
+    };
+    const commit = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      const v = live;
+      live = null;
+      if (v) setView(v);
+      else delete el.dataset.gesture;
+    };
     const local = (e: PointerEvent) => {
       const { left, top } = size();
       return { x: e.clientX - left, y: e.clientY - top };
@@ -142,7 +168,14 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
       if (e.pointerType === 'touch') touchesRef.current = pts.size;
       if (pts.size === 2) {
         const [a, b] = [...pts.values()];
-        pinch = { d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1, mx: (a!.x + b!.x) / 2, my: (a!.y + b!.y) / 2, v: viewRef.current };
+        pinch = {
+          d: Math.hypot(a!.x - b!.x, a!.y - b!.y) || 1,
+          mx: (a!.x + b!.x) / 2,
+          my: (a!.y + b!.y) / 2,
+          v: viewRef.current,
+          touch: COMPOSITED_PINCH && e.pointerType === 'touch',
+        };
+        if (pinch.touch) el.dataset.gesture = 'true';
         drag = null;
         return;
       }
@@ -164,7 +197,11 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
         const v0 = pinch.v;
         const k = Math.min(MAX_K, Math.max(MIN_K, v0.k * (d / pinch.d)));
         // Точка мапи під початковою серединою пальців лишається під поточною серединою.
-        setView(clampView({ k, x: mx - ((pinch.mx - v0.x) / v0.k) * k, y: my - ((pinch.my - v0.y) / v0.k) * k }, w, h));
+        const next = clampView({ k, x: mx - ((pinch.mx - v0.x) / v0.k) * k, y: my - ((pinch.my - v0.y) / v0.k) * k }, w, h);
+        if (pinch.touch) {
+          live = next;
+          if (!raf) raf = requestAnimationFrame(paint);
+        } else setView(next);
         return;
       }
       if (!drag) return;
@@ -183,7 +220,10 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
     const onUp = (e: PointerEvent) => {
       pts.delete(e.pointerId);
       if (e.pointerType === 'touch') touchesRef.current = pts.size;
-      if (pts.size < 2) pinch = null;
+      if (pts.size < 2) {
+        if (pinch?.touch) commit();
+        pinch = null;
+      }
       if (pts.size === 0) drag = null;
     };
     // Клік після перетягування чи щипка гаситься (не відкриваємо пояс чи місто випадково).
@@ -217,9 +257,19 @@ export function useMapZoom(boxRef: RefObject<HTMLElement | null>, ready = true) 
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
       el.removeEventListener('click', onClick, true);
+      if (raf) cancelAnimationFrame(raf);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [boxRef, zoomAt, ready]);
+
+  // Щипок записано в стан (новий `viewBox` уже в DOM): знімаємо трансформацію сцени до відмальовування кадру — без блимання.
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!el?.dataset.gesture) return;
+    const stage = el.querySelector<HTMLElement>(STAGE);
+    if (stage) stage.style.transform = '';
+    delete el.dataset.gesture;
+  }, [boxRef, view]);
 
   // Зміна розміру рамки: тримаємо сцену в межах.
   useEffect(() => {

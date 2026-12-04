@@ -20,6 +20,7 @@ import m from './countryPanel.module.css';
 import { useProfile, useSchedule } from '@/lib/api/hooks/auth';
 import { ExpectedWatch } from './ExpectedWatch';
 import { useMapPrefest } from './mapPrefest';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 
 /** Іконки традицій (`howTo.traditions[].iconId`) — з набору сайту; невідома — зірка. */
 const TRADITION_ICON: Record<string, IconName> = {
@@ -218,7 +219,10 @@ export function CountryPanel({
       )}
     </div>
   );
-  const room = prefest ? (
+  // Передстартовий сайт (5.9): плашка «Кімната країни», як на Vercel; головна `/before` — кнопки сторінки й календаря.
+  const room = prefest?.room ? (
+    <Room country={country} after={after} before={before} phone={phone} />
+  ) : prefest ? (
     <div className={m.prefestActs} data-country-prefest="">
       {pageLinked ? (
         <NextLink href={country.href} className={cn('t2f-focus', m.prefestBtn)} data-country-page="">
@@ -461,7 +465,9 @@ function CountdownCard({ city, eventId }: { city: string; eventId?: string | und
 
 /** «Додати в графік» під кнопкою кімнати (рішення 2026-11-04): додали — «У графіку · нагадаємо за 10 хв». */
 function ScheduleWide({ eventId, city }: { eventId?: string | undefined; city: string }) {
-  const onToggle = useContext(MapScheduleContext);
+  // Передстартовий сайт: графік — з режиму «до свята» (мапа без трансляцій свого контексту графіка не ставить).
+  const prefestToggle = useMapPrefest()?.onToggleSchedule;
+  const onToggle = useContext(MapScheduleContext) ?? prefestToggle ?? null;
   const mySchedule = useSchedule();
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
   const t = useTranslations('liveMap.country');
@@ -500,13 +506,13 @@ function Room({
   const stamp = got ? (
     <div className={m.roomLine} data-room-stamp="got">
       <Icon name="stamp" size={22} className={m.yellow} />
-      <span className={m.roomStrong}>{t('stampGot', { country: country.name })}</span>
+      <span className={m.roomStrong}>{t('stampGot', { country: country.name, ...SEASON_VALUES })}</span>
     </div>
   ) : after ? (
     <div className={m.roomLine} data-room-stamp="missed">
       <Icon name="stamp" size={22} className={m.muted} />
       <span>
-        <span className={m.roomStrong}>{t('stampMissed', { country: country.name })}</span>
+        <span className={m.roomStrong}>{t('stampMissed', { country: country.name, ...SEASON_VALUES })}</span>
         <span className={m.roomSub}>{t('stampMissedText')}</span>
       </span>
     </div>
@@ -514,7 +520,7 @@ function Room({
     <div className={m.roomLine} data-room-stamp="ahead">
       <Icon name="stamp" size={22} className={m.yellow} />
       <span>
-        <span className={m.roomStrong}>{t('stampTitle', { country: country.name })}</span>
+        <span className={m.roomStrong}>{t('stampTitle', { country: country.name, ...SEASON_VALUES })}</span>
         {phone ? null : <span className={m.roomSub}>{t('stampText')}</span>}
       </span>
     </div>

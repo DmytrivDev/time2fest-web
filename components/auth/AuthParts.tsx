@@ -377,7 +377,7 @@ export function ResendButton({
           <Icon name="refresh" size={20} />
           {t('resend')}
         </button>
-        <p id={`${uid}-resend`} className={cn(s.hint, s.center)}>
+        <p id={`${uid}-resend`} className={cn(s.hint, s.center)} data-resend-in="">
           {t.rich('resendIn', { time: formatShortCountdown(left), b: Bold })}
         </p>
       </>
