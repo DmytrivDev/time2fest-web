@@ -10,6 +10,7 @@
  *   after its midnight or without a pass → nothing;
  * - NFR-10: a failing first attempt is retried and logged without any text, nick or subject.
  */
+import type { RightsQuery } from '../../src/rights/ports';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { notificationsOf, seasonCtxOf } from '../../src/endpoints/deps';
@@ -116,7 +117,7 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
   // ---- reply (W48)
   const replyDeps = (extra: Record<string, unknown> = {}) => ({
     service: svc(),
-    db: async () => h.pool,
+    db: async () => h.pool as unknown as RightsQuery,
     season: () => seasonCtxOf(h.deps),
     hrefOf: async (room: string) => (room === 'world' ? '/' : '/country/x/'),
     now: () => NOW,
@@ -187,7 +188,7 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
     let clock = NOW;
     const country = { slug: 'ukraine', flagCode: 'UA' };
     const deps = (): LiveEarlyDeps => ({
-      db: async () => h.pool,
+      db: async () => h.pool as unknown as RightsQuery,
       createMany: (rows) => svc().createMany(rows),
       season: () => seasonCtxOf(h.deps),
       eventOf: async (id) => (id === eventId ? { countryIso: 'ua', moment } : null),
@@ -216,7 +217,7 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
 
     // The T−15 job of the same event: the same key, nothing new.
     const liveDeps: LiveDeps = {
-      db: async () => h.pool,
+      db: async () => h.pool as unknown as RightsQuery,
       createMany: (rows) => svc().createMany(rows),
       season: () => seasonCtxOf(h.deps),
       countryOf: async () => () => country,
