@@ -14,7 +14,7 @@ export const channelRegistry: readonly ChannelClassRow[] = [
   { key: 'live:viewers', namespace: 'live', stem: 'viewers', shape: 'fixed', visibility: 'public', history: { size: 1, ttlSeconds: 120 }, batched: false, presence: true },
   { key: 'notif', namespace: 'notif', stem: 'user#', shape: 'personal', visibility: 'personal', history: { size: 20, ttlSeconds: 600 }, batched: false },
   { key: 'orders', namespace: 'orders', stem: 'user#', shape: 'personal', visibility: 'personal', history: { size: 20, ttlSeconds: 600 }, batched: false },
-  { key: 'rating', namespace: null, stem: 'rating', shape: 'fixed', visibility: 'public', history: { size: 20, ttlSeconds: 300 }, batched: false },
+  { key: 'rating', namespace: 'rating', stem: 'state', shape: 'fixed', visibility: 'public', history: { size: 1, ttlSeconds: 300 }, batched: false },
   { key: 'rttest', namespace: 'rttest', stem: '', shape: 'keyed', visibility: 'public', history: { size: 50, ttlSeconds: 120 }, batched: true, testOnly: true },
   { key: 'site:state', namespace: 'site', stem: 'state', shape: 'fixed', visibility: 'public', history: { size: 10, ttlSeconds: 300 }, batched: false },
   { key: 'toasts', namespace: null, stem: 'toasts', shape: 'fixed', visibility: 'public', history: { size: 20, ttlSeconds: 300 }, batched: false },

@@ -113,6 +113,8 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // Presence beats (SPEC-14 AC-5, [А2]): 12 a minute per subject (up to 4 tabs at I = 20 s), counted in this process
   // if Redis is down.
   { key: 'presence-beat', limit: 12, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Rating votes (SPEC-19 AC-41, NFR-7): 30 a minute per subject, counted in this process if Redis is down.
+  { key: 'rating-vote', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   // Realtime connection tokens (SPEC-06 AC-16): 30 a minute per client, counted in this process if Redis is down.
   { key: 'realtime-token', limit: 30, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
   // The public site snapshot (SPEC-08 AC-3, AC-37): mostly answered by the edge cache, so the origin sees few
@@ -126,6 +128,8 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'stream-agent-propose', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
   // The stream agent's reads (SPEC-21a AC-37): 60 a minute per agent record, counted in this process if Redis is down.
   { key: 'stream-agent-read', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // The reminder-mail unsubscribe link (SPEC-19 AC-62): 20 a minute per client; no sign-in, so the key is the client.
+  { key: 'unsubscribe', limit: 20, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
 ];
 
 assertRegistry('rate-limits', rateLimitRegistry, (r) => r.key);
