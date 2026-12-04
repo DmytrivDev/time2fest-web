@@ -118,7 +118,7 @@ describe('голоси', () => {
     );
     const { result } = renderHook(() => ({ mine: useMyVote(kyiv.id), all: useMyVotes() }));
     await waitFor(() => expect(result.current.all).toEqual({ [london.id]: 5 }));
-    let done!: Promise<boolean>;
+    let done!: Promise<unknown>;
     act(() => {
       done = ratingActions.vote(kyiv.id, 3);
     });
@@ -141,6 +141,21 @@ describe('голоси', () => {
     });
     expect(fake.svc.board).toHaveBeenCalledTimes(2);
     expect(result.current.mine).toBeUndefined();
+  });
+
+  it('AC-51: hook vote повертає причину відмови контракту; чужа причина — failed; успіх — ok', async () => {
+    const vote = fake.svc.vote as ReturnType<typeof vi.fn>;
+    vote.mockResolvedValueOnce(fail('forbidden', { reason: 'no-stamp' }));
+    expect(await ratingActions.vote(kyiv.id, 2)).toEqual({ ok: false, reason: 'no-stamp' });
+    vote.mockResolvedValueOnce(fail('conflict', { reason: 'not-open' }));
+    expect(await ratingActions.vote(kyiv.id, 2)).toEqual({ ok: false, reason: 'not-open' });
+    vote.mockResolvedValueOnce(fail('conflict', { reason: 'closed' }));
+    expect(await ratingActions.vote(kyiv.id, 2)).toEqual({ ok: false, reason: 'closed' });
+    vote.mockResolvedValueOnce(fail('network'));
+    expect(await ratingActions.vote(kyiv.id, 2)).toEqual({ ok: false, reason: 'failed' });
+    vote.mockResolvedValueOnce(fail('forbidden', { reason: 'something-else' }));
+    expect(await ratingActions.vote(kyiv.id, 2)).toEqual({ ok: false, reason: 'failed' });
+    expect(await ratingActions.vote(kyiv.id, 4)).toEqual({ ok: true });
   });
 
   it('оцінки з realtime-знімка (інший пристрій, стор) потрапляють у mine', async () => {

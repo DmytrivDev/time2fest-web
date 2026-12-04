@@ -1929,6 +1929,9 @@
     }
   },
   "account": {
+    "unsubscribed": {
+      "reminders": "Los correos de recordatorio están desactivados. Puedes volver a activarlos aquí, en los ajustes de notificaciones."
+    },
     "notifications": {
       "emails": "Recordatorios por correo",
       "emailsHint": "15 minutos antes de las celebraciones de tu agenda. Desactivados por defecto.",
@@ -2773,6 +2776,15 @@
     "loadFailed": "No se pudo cargar la clasificación. Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar",
     "voteFailed": "No se pudo guardar tu voto. Inténtalo de nuevo.",
+    "noVotes": "Aún no hay votos",
+    "vote": {
+      "fail": {
+        "no-stamp": "Solo pueden votar quienes estuvieron en la celebración a medianoche.",
+        "closed": "La votación está cerrada: tu voto no se ha guardado.",
+        "not-open": "La votación de esta celebración aún no ha empezado.",
+        "not-rated": "Esta celebración no forma parte de la clasificación."
+      }
+    },
     "pre": {
       "title": "La valoración aún no ha empezado",
       "meta": "Valora quien estuvo en la celebración a medianoche · la primera medianoche: {date} a las {time} en tu hora",

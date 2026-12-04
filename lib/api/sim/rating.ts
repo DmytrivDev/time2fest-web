@@ -6,12 +6,12 @@
  * Агрегати залежать від часу сайту (святкування відкривається через 15 с після півночі, оцінок світу більшає перші
  * 3 год) — час дає `RatingTicker` із `SimRuntime` через `setSimRatingNow`; кожен виклик розсилає знімок підписникам.
  */
-import { ok } from '../result';
+import { fail, ok } from '../result';
 import type { RatingAggregate, RatingBoard, RatingService } from '../contracts/rating';
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, Stars } from '@/lib/data/types';
 import { isRateable } from '@/lib/passport/passport';
-import { placeRows } from '@time2fest/rules/rating';
+import { placeRows, voteWindow } from '@time2fest/rules/rating';
 import { buildRatingState, type RatingAggregates, type RatingState } from '@/lib/rating/rating';
 import { isRatingOpenFor, ratingCloseAt } from '@time2fest/rules/time';
 import { useGuestStore } from '@/stores/guest';
@@ -102,6 +102,17 @@ export function createSimRating(): RatingService {
       };
     },
     async vote(eventId, stars) {
+      // Ті самі причини, що й у сервера (SPEC-19B AC-40, AC-45): подія → оцінюється → штамп → вікно.
+      const data = getData();
+      const event = data.eventsById.get(eventId);
+      if (!event) return fail('not_found');
+      if (!isRateable(data, eventId)) return fail('forbidden', { reason: 'not-rated' });
+      if (!useGuestStore.getState().stamps.some((st) => st.eventId === eventId)) return fail('forbidden', { reason: 'no-stamp' });
+      // Годинник імітації ще не пішов (`RatingTicker` не змонтовано, тести) — вікно не перевіряємо.
+      if (simNow > 0) {
+        const w = voteWindow(simNow, event.midnightMs, ratingCloseAt(data));
+        if (w !== 'open') return fail('conflict', { reason: w });
+      }
       useGuestStore.getState().setRate(eventId, { stars });
       return ok({ eventId, stars });
     },

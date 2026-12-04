@@ -72,7 +72,8 @@ export interface RatingAggregates {
  */
 export function buildRatingState(data: Dataset, now: Ms, agg: RatingAggregates): RatingState {
   const rows: RatingRow[] = [...agg.rows]
-    .sort((a, b) => a.place - b.place)
+    // Святкування без жодного голосу (OQ-2) — у кінці списку, без місця; решта — за місцем сервера.
+    .sort((a, b) => Number(a.votes === 0) - Number(b.votes === 0) || a.place - b.place)
     .map((r) => {
       const e = data.eventsById.get(r.eventId);
       const country = e ? data.countriesByIso.get(e.countryIso) : undefined;

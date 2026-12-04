@@ -12,6 +12,7 @@ import { createHttpLive } from './live';
 import { createHttpNotifications } from './notifications';
 import { createHttpPassport } from '@/lib/api/http/passport';
 import { createHttpProfile } from '@/lib/api/http/profile';
+import { createHttpRating } from './rating';
 import { createHttpSite } from './site';
 import { buildSnapshot } from '../site/buildSnapshot';
 import { getData } from '@/lib/data/load';
@@ -30,6 +31,7 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   checkout: () => createHttpCheckout({ transport: realtimeLoader, pollOpen: true }),
   notifications: () => createHttpNotifications({ transport: realtimeLoader }),
   passport: () => createHttpPassport({ transport: realtimeLoader }),
+  rating: () => createHttpRating({ transport: realtimeLoader }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),
   // Ланцюжки збірки — для передстартової збірки (без мережі); так само впорскуємо, щоб адаптер не тягнув `lib/data`.

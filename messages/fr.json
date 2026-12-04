@@ -1929,6 +1929,9 @@
     }
   },
   "account": {
+    "unsubscribed": {
+      "reminders": "Les e-mails de rappel sont désactivés. Tu peux les réactiver ici, dans les réglages des notifications."
+    },
     "notifications": {
       "emails": "E-mails de rappel",
       "emailsHint": "15 minutes avant les célébrations de ton programme. Désactivés par défaut.",
@@ -2773,6 +2776,15 @@
     "loadFailed": "Impossible de charger le classement : vérifie ta connexion et réessaie.",
     "retry": "Réessayer",
     "voteFailed": "Impossible d’enregistrer la note : réessaie.",
+    "noVotes": "Aucune note pour l’instant",
+    "vote": {
+      "fail": {
+        "no-stamp": "Seules les personnes présentes à la célébration de minuit peuvent la noter.",
+        "closed": "Les notes sont closes : ta note n’a pas été enregistrée.",
+        "not-open": "Les notes de cette célébration ne sont pas encore ouvertes.",
+        "not-rated": "Cette célébration ne fait pas partie du classement."
+      }
+    },
     "pre": {
       "title": "Les notes n’ont pas encore commencé",
       "meta": "Seules les personnes présentes à minuit peuvent noter · premier minuit le {date} à {time} à ton heure",

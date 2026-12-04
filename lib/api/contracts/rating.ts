@@ -5,7 +5,7 @@
  */
 import type { ApiResult, Unsubscribe } from '../result';
 import type { Stars } from '@/lib/data/types';
-import type { MineVotes, RatingAggregate, RatingBoard as PublicRatingBoard } from '@time2fest/contracts';
+import type { MineVotes, RatingAggregate, RatingBoard as PublicRatingBoard, RatingVoteReason } from '@time2fest/contracts';
 
 // One copy of the wire types: `packages/contracts/src/rating.ts` (SPEC-19 part B). `Stars` of the site is the same union.
 export { RATING_VOTE_REASONS } from '@time2fest/contracts';
@@ -19,6 +19,9 @@ export type RatingBoard = PublicRatingBoard & {
   /** Оцінки цієї людини. */
   mine: MineVotes;
 };
+
+/** Підсумок голосу для хука: прийнято, або причина відмови з контракту (`failed` — будь-яка інша: мережа, ліміт, збій). */
+export type VoteOutcome = { ok: true } | { ok: false; reason: RatingVoteReason | 'failed' };
 
 /** Відмови `vote`: `forbidden` `no-stamp` (оцінює лише той, хто має штамп), `conflict` `closed` | `not-open`. */
 export interface RatingService {

@@ -31,6 +31,7 @@ import { formatClock, formatCountdown, formatDurationShort, viewerTimeZone } fro
 import { ratingActions, useMyVotes, useRatingBoard } from '@/lib/api/hooks/rating';
 import { isRatingOpenFor } from '@time2fest/rules/time';
 import type { Ms } from '@/lib/data/types';
+import type { RatingVoteReason } from '@/lib/api/contracts/rating';
 import { isRateable } from '@/lib/passport/passport';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import s from './rating.module.css';
@@ -77,7 +78,7 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
   // Картки, оцінені в цьому відвідуванні, лишаються з «Дякуємо!» — сторінка не перестрибує.
   const [ratedHere, setRatedHere] = useState<readonly string[]>([]);
   /** Оцінка, яку сервер не прийняв (стан для `http`; у `sim` — `?simFail=rating.vote:network`). */
-  const [voteFailed, setVoteFailed] = useState<string | null>(null);
+  const [voteFailed, setVoteFailed] = useState<{ eventId: string; reason: RatingVoteReason | 'failed' } | null>(null);
 
   const data = getData();
   const { status, state } = useRatingBoard(minute);
@@ -194,16 +195,16 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
                       onRate={(eventId, v) => {
                         setRatedHere((cur) => (cur.includes(eventId) ? cur : [...cur, eventId]));
                         setVoteFailed(null);
-                        void ratingActions.vote(eventId, v).then((ok) => {
-                          if (!ok) setVoteFailed(eventId);
+                        void ratingActions.vote(eventId, v).then((res) => {
+                          if (!res.ok) setVoteFailed({ eventId, reason: res.reason });
                         });
                       }}
                       className={s.cardRate}
                     />
-                    {voteFailed === id ? (
+                    {voteFailed?.eventId === id ? (
                       <p role="alert" className={s.loadError} data-rating-error="vote">
                         <Icon name="alert" size={16} />
-                        {t('voteFailed')}
+                        {voteFailed.reason === 'failed' ? t('voteFailed') : t(`vote.fail.${voteFailed.reason}`)}
                       </p>
                     ) : null}
                   </div>
@@ -244,10 +245,12 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
             <ol className={s.list}>
               {rows.map((r) => {
                 const stamped = stampedIds.has(r.eventId);
+                // Без голосів (OQ-2): у кінці, без місця й зірок.
+                const voted = r.votes > 0;
                 return (
-                  <li key={r.eventId} className={s.row} data-place={r.place <= 3 ? r.place : undefined} data-rating-row={r.eventId}>
-                    <span className={s.medal} data-place={r.place <= 3 ? r.place : undefined}>
-                      {r.place}
+                  <li key={r.eventId} className={s.row} data-place={voted && r.place <= 3 ? r.place : undefined} data-rating-row={r.eventId} data-no-votes={voted ? undefined : ''}>
+                    <span className={s.medal} data-place={voted && r.place <= 3 ? r.place : undefined}>
+                      {voted ? r.place : null}
                     </span>
                     <NextLink href={r.href} className={cn('t2f-focus', s.name)}>
                       <Flag code={r.flagCode} diameter={22} decorative />
@@ -255,11 +258,11 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
                     </NextLink>
                     <span className={s.barCell}>
                       <span aria-hidden="true" className={s.bar}>
-                        <span style={{ width: `${Math.round((r.score / 5) * 100)}%` }} />
+                        <span style={{ width: `${voted ? Math.round((r.score / 5) * 100) : 0}%` }} />
                       </span>
-                      <span className={s.rowSub}>{t('rowSub', { mean: dec(r.mean), votes: r.votes })}</span>
+                      <span className={s.rowSub}>{voted ? t('rowSub', { mean: dec(r.mean), votes: r.votes }) : t('noVotes')}</span>
                     </span>
-                    <span className={s.score}>{dec(r.score)}</span>
+                    <span className={s.score}>{voted ? dec(r.score) : null}</span>
                     <span aria-hidden="true" className={s.divider} />
                     <span className={s.mine}>
                       {r.mine ? (
