@@ -6946,5 +6946,61 @@
       "description": "Le Territoire britannique de l’océan Indien passe à 2027 à 18 h UTC : lagons silencieux des atolls des Chagos, ressac sur le récif, base à Diego Garcia."
     },
     "kit": "io"
+  },
+  "TF": {
+    "text": "Les Terres australes françaises n’ont pas d’habitants permanents : à Kerguelen, le Nouvel An est fêté par le personnel de la base scientifique de Port-aux-Français. Environ 45 personnes y passent l’hiver, et jusqu’à 120 pendant la campagne d’été, de décembre à février : la dernière des quatre rotations annuelles du Marion Dufresne arrive en décembre. Minuit sonne à 19 h UTC sous un ciel qui ne devient jamais tout à fait noir.\n\nSur la base, le Nouvel An se fête ensemble autour d’une table de fête. En 2019, l’équipe cuisine a servi magret de canard au foie gras, légine et gâteaux de Noël, et les soirées se prolongeaient au Totoche, le bar de la base. Le 2 janvier, enfin, est une date d’histoire : en 1893, l’équipage de l’aviso L’Eure hissait le pavillon français au nord de l’archipel.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Le repas de fête de la base",
+        "text": "Pour Noël et le Nouvel An, l’équipe cuisine prépare des repas de fête : en 2019, magret de canard au foie gras, légine des eaux de Kerguelen et gâteaux de Noël."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "Une soirée au Totoche",
+        "text": "Après le repas, la fête passe au Totoche, le bar de la base : l’un de ses responsables anime la soirée, et tout le monde y dit au revoir à l’année ensemble."
+      },
+      {
+        "id": "t3",
+        "iconId": "sunset",
+        "title": "Une nuit qui reste claire",
+        "text": "Le 31 décembre, le soleil se couche à 20 h 27 et se relève dès 4 h 16 ; le ciel reste crépusculaire toute la nuit et minuit arrive dans un bleu profond."
+      }
+    ],
+    "meta": {
+      "title": "Terres australes françaises : Nouvel An à Kerguelen",
+      "description": "Les Terres australes françaises fêtent 2027 à 19 h UTC : la base de Port-aux-Français à Kerguelen, repas de fête, bar Totoche et ciel jamais tout à fait noir."
+    },
+    "kit": "tf"
+  },
+  "MQ": {
+    "text": "Les chanté nwel s'arrêtent avant Noël, et la dernière nuit de l'année en Martinique appartient au réveillon : familles et amis veillent ensemble jusqu'à minuit, puis échangent leurs vœux de « Bonne année » et quelques étrennes. Les pétards, eux, sont proscrits : pour l'hiver 2025-2026, la préfecture les avait interdits jusqu'au 5 janvier. Beaucoup commencent l'année par le bain démaré antillais, censé laver les soucis de l'année écoulée, et dès l'Épiphanie les week-ends appartiennent aux orchestres du carnaval.\n\nFort-de-France dit au revoir à l'année un jour plus tôt : vers le 30 décembre, la ville organise les Boucans de la Baie et, à 20 h 30, le feu d'artifice part du fort Saint-Louis au-dessus de la baie, sous les yeux du public massé sur le Malecon. Minuit le 31 décembre sonne ici à 4 h UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Boucans de la Baie, le 30",
+        "text": "La veille du dernier jour de l'année, Fort-de-France vit une journée culturelle gratuite, puis à 20 h 30 le feu d'artifice part du fort Saint-Louis au-dessus de la baie ; on le regarde depuis le Malecon."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Veiller jusqu'à minuit",
+        "text": "Le réveillon, c'est la nuit où familles et amis restent ensemble jusqu'à minuit. Aux douze coups, chacun souhaite « Bonne année », et certains échangent aussi des étrennes."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "Janvier au son des tambours",
+        "text": "Sitôt l'Épiphanie passée, la saison du carnaval démarre en Martinique : chaque week-end, orchestres de rue et groupes costumés défilent à Fort-de-France et dans les communes."
+      }
+    ],
+    "meta": {
+      "title": "Martinique, Nouvel An 2027 : Fort-de-France | Time2Fest",
+      "description": "La Martinique fête 2027 à minuit, soit 4 h UTC : réveillon en famille jusqu'aux douze coups, et la veille, feu d'artifice du fort Saint-Louis sur la baie."
+    },
+    "kit": "mq"
   }
 }

@@ -1,0 +1,103 @@
+{
+  "code": "MQ",
+  "zone": "UTC-4",
+  "zoneId": "utc-0400",
+  "cityId": "fort-de-france",
+  "names": {
+    "uk": {
+      "name": "Мартиніка",
+      "city": "Фор-де-Франс",
+      "cityIn": "у Фор-де-Франсі",
+      "countryIn": "на Мартиніці",
+      "caps": "МАРТИНІКА"
+    },
+    "en": {
+      "name": "Martinique",
+      "city": "Fort-de-France",
+      "cityIn": "in Fort-de-France",
+      "countryIn": "in Martinique",
+      "caps": "MARTINIQUE"
+    },
+    "es": {
+      "name": "Martinica",
+      "city": "Fort-de-France",
+      "cityIn": "en Fort-de-France",
+      "countryIn": "en Martinica",
+      "caps": "MARTINICA"
+    },
+    "fr": {
+      "name": "Martinique",
+      "city": "Fort-de-France",
+      "cityIn": "à Fort-de-France",
+      "countryIn": "en Martinique",
+      "caps": "MARTINIQUE"
+    }
+  },
+  "picto": "M3 35 H37 M8 35 V22.5 M32 22.5 V35 M10.5 31 V26.6 A1.5 1.5 0 0 1 13.5 26.6 V31 Z M26.5 31 V26.6 A1.5 1.5 0 0 1 29.5 26.6 V31 Z M3.5 22.5 Q7 21.5 9.5 17.5 H30.5 Q33 21.5 36.5 22.5 Z M12 17.5 V13.5 M28 13.5 V17.5 M9 13.5 Q12 12.8 14 10 H26 Q28 12.8 31 13.5 Z M14.5 10 C14.5 2.6 25.5 2.6 25.5 10 M20 10 V0.8 M15 35 V21.5 A5 4.2 0 0 1 25 21.5 V35 M17 28 V24.5 A3 3 0 0 1 23 24.5 V28 Z M18.6 35 V31 H21.4 V35",
+  "flagColors": [
+    "#0055A4",
+    "#FFFFFF",
+    "#EF4135"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Мартиніці"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Martinique"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Martinica"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "en Martinique"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

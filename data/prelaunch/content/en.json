@@ -6946,5 +6946,61 @@
       "description": "The British Indian Ocean Territory reaches 2027 at 18:00 UTC: quiet lagoons on the Chagos atolls, surf on the outer reef and a base on Diego Garcia."
     },
     "kit": "io"
+  },
+  "TF": {
+    "text": "The French Southern Territories have no permanent residents, so on Kerguelen the New Year is seen in by the staff of the Port-aux-Français research station. About 45 people spend the winter there, and up to 120 during the summer campaign from December to February: the last of the Marion Dufresne's four supply rotations each year comes in December. Midnight falls at 19:00 UTC under a sky that never gets fully dark.\n\nAt the base the New Year is celebrated together around a festive table. In 2019 the cooks served duck breast with foie gras, Patagonian toothfish and Christmas cakes, and the evenings carried on at Totoche, the base bar. And 2 January is a date from the islands' history: in 1893 the crew of the French ship L'Eure raised the flag in the north of the archipelago.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "The base's festive dinner",
+        "text": "For Christmas and New Year the base cooks prepare festive dinners: in 2019 it was duck breast with foie gras, toothfish from Kerguelen waters and Christmas cakes."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "An evening at Totoche",
+        "text": "After dinner the party moves to Totoche, the base bar: one of the people who run the bar leads the fun, and everyone sees the old year out together."
+      },
+      {
+        "id": "t3",
+        "iconId": "sunset",
+        "title": "A night that never darkens",
+        "text": "On 31 December the sun sets at 20:27 and is up again at 04:16, and the sky stays in twilight all night, so midnight arrives in deep blue."
+      }
+    ],
+    "meta": {
+      "title": "New Year in the French Southern Territories | Time2Fest",
+      "description": "The French Southern Territories meet 2027 at 19:00 UTC: Port-aux-Français base staff on Kerguelen, a festive dinner, the Totoche bar and a sky without dark."
+    },
+    "kit": "tf"
+  },
+  "MQ": {
+    "text": "The Christmas singing of chanté nwel fades out before Christmas, and the last night of the year in Martinique belongs to the réveillon: families and friends stay up together until midnight, then trade wishes of «Bonne année» and small gifts. Firecrackers are off limits: in winter 2025/26 the prefecture banned them until 5 January. Many start the year with the Antillean «bain démaré», a bath meant to wash away the troubles of the old year, and after Epiphany the weekends already belong to carnival bands.\n\nFort-de-France says goodbye to the year a day early: around 30 December the city holds Les Boucans de la Baie, and at 20:30 fireworks rise from Fort Saint-Louis over the bay while crowds watch from the Malecon seafront. Midnight on 31 December arrives here at 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Boucans de la Baie, 30 Dec",
+        "text": "The day before the last day of the year, Fort-de-France spends a whole day at a free cultural festival, and at 20:30 fireworks rise from Fort Saint-Louis over the bay; people watch from the Malecon."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Together until midnight",
+        "text": "The réveillon is the night when families and friends stay together until twelve. At midnight everyone wishes each other «Bonne année», and some swap small gifts too."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "January to the drums",
+        "text": "As soon as Epiphany is over, Martinique's carnival season begins: every weekend street bands and costumed groups parade through Fort-de-France and other towns."
+      }
+    ],
+    "meta": {
+      "title": "Martinique New Year 2027: Fort-de-France | Time2Fest",
+      "description": "Martinique meets 2027 at 04:00 UTC: families wait for midnight at the réveillon table, and the night before, fireworks rise from Fort Saint-Louis over the bay."
+    },
+    "kit": "mq"
   }
 }

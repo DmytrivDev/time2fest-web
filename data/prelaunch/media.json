@@ -4353,6 +4353,38 @@
         "x": 50,
         "y": 55
       }
+    },
+    "country:TF": {
+      "src": "/media/photos/kerguelen.webp",
+      "alt": {
+        "uk": "Захід сонця над базою Порт-о-Франсе: червоні хмари над низькими будівлями бази",
+        "en": "Sunset over the Port-aux-Français base: red clouds above the base’s low buildings",
+        "es": "Atardecer sobre la base de Port-aux-Français: nubes rojas sobre los edificios bajos de la base",
+        "fr": "Coucher de soleil sur la base de Port-aux-Français : nuages rouges au-dessus des bâtiments bas de la base"
+      },
+      "author": "Francis Letourmy",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kerguelen_Coucher_de_soleil_sur_base.jpg",
+      "position": {
+        "x": 60,
+        "y": 62
+      }
+    },
+    "country:MQ": {
+      "src": "/media/photos/fort-de-france.webp",
+      "alt": {
+        "uk": "Нічний Фор-де-Франс згори: дахи старого центру, освітлені вулиці, набережна з вогнями й темна затока",
+        "en": "Fort-de-France at night from above: rooftops of the old centre, lit streets, the waterfront lights and the dark bay",
+        "es": "Fort-de-France de noche desde lo alto: tejados del centro antiguo, calles iluminadas, las luces del malecón y la bahía oscura",
+        "fr": "Fort-de-France la nuit vue d’en haut : toits du vieux centre, rues éclairées, lumières du front de mer et baie sombre"
+      },
+      "author": "JLXP",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Martinique_-_Fort-de-France_Centre-Ville.jpg",
+      "position": {
+        "x": 55,
+        "y": 60
+      }
     }
   }
 }

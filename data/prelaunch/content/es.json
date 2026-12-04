@@ -6946,5 +6946,61 @@
       "description": "El Territorio Británico del Océano Índico llega a 2027 a las 18:00 UTC: lagunas en calma en los atolones de Chagos y olas que rompen en el arrecife."
     },
     "kit": "io"
+  },
+  "TF": {
+    "text": "Los Territorios Australes Franceses no tienen habitantes permanentes, así que en Kerguelen el Año Nuevo lo recibe el personal de la base científica de Port-aux-Français. En invierno viven allí unas 45 personas, y hasta 120 durante la campaña de verano, de diciembre a febrero: la última de las cuatro rotaciones anuales del buque Marion Dufresne llega en diciembre. La medianoche cae a las 19:00 UTC bajo un cielo que nunca oscurece del todo.\n\nEn la base, el Año Nuevo se celebra en común alrededor de una mesa de fiesta. En 2019 los cocineros sirvieron magret de pato con foie gras, merluza negra y pasteles navideños, y las veladas siguieron en Totoche, el bar de la base. Y el 2 de enero es una fecha de la historia de las islas: en 1893 la tripulación del buque francés L'Eure izó la bandera en el norte del archipiélago.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "La cena de fiesta de la base",
+        "text": "Para Navidad y Año Nuevo los cocineros de la base preparan cenas de fiesta: en 2019 hubo magret de pato con foie gras, merluza negra de aguas de Kerguelen y pasteles navideños."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "Una velada en Totoche",
+        "text": "Después de la cena la fiesta pasa a Totoche, el bar de la base: uno de sus responsables anima la velada y todos despiden juntos el año viejo."
+      },
+      {
+        "id": "t3",
+        "iconId": "sunset",
+        "title": "Una noche que no oscurece",
+        "text": "El 31 de diciembre el sol se pone a las 20:27 y vuelve a salir a las 04:16; el cielo sigue en penumbra toda la noche y la medianoche llega en un azul profundo."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo en los Territorios Australes Franceses",
+      "description": "Los Territorios Australes Franceses reciben 2027 a las 19:00 UTC: la base de Port-aux-Français en Kerguelen, cena de fiesta, el bar Totoche y cielo sin noche."
+    },
+    "kit": "tf"
+  },
+  "MQ": {
+    "text": "Los cantos navideños del chanté nwel se apagan antes de Navidad, y la última noche del año en Martinica pertenece al réveillon: familias y amigos se quedan juntos hasta la medianoche y luego se desean «Bonne année» e intercambian pequeños regalos. Los petardos, en cambio, están vetados: en el invierno 2025/26 la prefectura los prohibió hasta el 5 de enero. Muchos empiezan el año con el «bain démaré» antillano, un baño que limpia los males del año viejo, y tras la Epifanía los fines de semana ya son de las bandas del carnaval.\n\nFort-de-France despide el año un día antes: hacia el 30 de diciembre la ciudad celebra Les Boucans de la Baie y a las 20:30 los fuegos artificiales salen del fuerte Saint-Louis sobre la bahía, mientras el público mira desde el paseo del Malecón. La medianoche del 31 de diciembre llega aquí a las 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Boucans de la Baie, 30 dic.",
+        "text": "La víspera del último día del año, Fort-de-France pasa la jornada en una fiesta cultural gratuita y a las 20:30 los fuegos salen del fuerte Saint-Louis sobre la bahía; la gente los mira desde el Malecón."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Juntos hasta medianoche",
+        "text": "El réveillon es la noche en que familias y amigos no se separan hasta las doce. A medianoche todos se desean «Bonne année» y algunos intercambian pequeños regalos."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "Enero al son del tambor",
+        "text": "En cuanto pasa la Epifanía, empieza la temporada de carnaval en Martinica: cada fin de semana bandas y grupos disfrazados recorren Fort-de-France y otros pueblos."
+      }
+    ],
+    "meta": {
+      "title": "Martinica, Año Nuevo 2027: Fort-de-France | Time2Fest",
+      "description": "Martinica recibe 2027 a las 04:00 UTC: las familias esperan la medianoche en la mesa del réveillon y la víspera hay fuegos desde el fuerte Saint-Louis."
+    },
+    "kit": "mq"
   }
 }

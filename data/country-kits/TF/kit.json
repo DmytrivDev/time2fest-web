@@ -1,0 +1,103 @@
+{
+  "code": "TF",
+  "zone": "UTC+5",
+  "zoneId": "utc+0500",
+  "cityId": "kerguelen",
+  "names": {
+    "uk": {
+      "name": "Французькі Південні Території",
+      "city": "Кергелен",
+      "cityIn": "на Кергелені",
+      "countryIn": "у Французьких Південних Територіях",
+      "caps": "ФРАНЦУЗЬКІ ПІВДЕННІ ТЕРИТОРІЇ"
+    },
+    "en": {
+      "name": "French Southern Territories",
+      "city": "Kerguelen",
+      "cityIn": "on Kerguelen",
+      "countryIn": "in the French Southern Territories",
+      "caps": "FRENCH SOUTHERN TERRITORIES"
+    },
+    "es": {
+      "name": "Territorios Australes Franceses",
+      "city": "Islas Kerguelen",
+      "cityIn": "en las islas Kerguelen",
+      "countryIn": "en los Territorios Australes Franceses",
+      "caps": "TIERRAS AUSTRALES FRANCESAS"
+    },
+    "fr": {
+      "name": "Terres australes françaises",
+      "city": "Îles Kerguelen",
+      "cityIn": "aux îles Kerguelen",
+      "countryIn": "dans les Terres australes françaises",
+      "caps": "TERRES AUSTRALES FRANÇAISES"
+    }
+  },
+  "picto": "M15.60 35.4 C10.80 33.6 10.00 26 11.20 19.4 C12.00 14.6 12.80 10 14.20 7.4 C15.40 5 18.60 4.2 20.20 6.2 C21.00 7.2 21.40 7.8 22.20 8.2 L29.80 11.4 L22.40 11.4 C22.00 13.8 23.00 16.4 24.20 20.4 C25.60 25.6 25.40 31.4 22.20 35.4 Z M12.00 16 C16.40 19.2 17.00 25 13.80 30.4 M16.60 9.8 Q17.80 12.8 20.40 13.4 M14.60 36.6 L17.00 35.3 M20.40 35.3 L23.20 36.6 M4.60 36.6 H35",
+  "flagColors": [
+    "#0055A4",
+    "#FFFFFF",
+    "#EF4135"
+  ],
+  "palette": 1,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Французьких Південних Територіях"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in the French Southern Territories"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en los Territorios Australes Franceses"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "dans les Terres australes françaises"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

@@ -4212,6 +4212,42 @@
         "title": "Nouvel An au Territoire britannique de l’océan Indien",
         "description": "Le Territoire britannique de l’océan Indien passe à 2027 à 18 h UTC : lagons silencieux des atolls des Chagos, ressac sur le récif, base à Diego Garcia."
       }
+    },
+    "TF": {
+      "uk": {
+        "title": "Новий рік у Французьких Південних Територіях | Time2Fest",
+        "description": "Французькі Південні Території зустрічають 2027-й о 19:00 UTC: персонал бази Порт-о-Франсе на Кергелені, святкова вечеря, бар «Тотош» і небо без темряви."
+      },
+      "en": {
+        "title": "New Year in the French Southern Territories | Time2Fest",
+        "description": "The French Southern Territories meet 2027 at 19:00 UTC: Port-aux-Français base staff on Kerguelen, a festive dinner, the Totoche bar and a sky without dark."
+      },
+      "es": {
+        "title": "Año Nuevo en los Territorios Australes Franceses",
+        "description": "Los Territorios Australes Franceses reciben 2027 a las 19:00 UTC: la base de Port-aux-Français en Kerguelen, cena de fiesta, el bar Totoche y cielo sin noche."
+      },
+      "fr": {
+        "title": "Terres australes françaises : Nouvel An à Kerguelen",
+        "description": "Les Terres australes françaises fêtent 2027 à 19 h UTC : la base de Port-aux-Français à Kerguelen, repas de fête, bar Totoche et ciel jamais tout à fait noir."
+      }
+    },
+    "MQ": {
+      "uk": {
+        "title": "Мартиніка, Новий рік 2027: Фор-де-Франс | Time2Fest",
+        "description": "Мартиніка зустрічає 2027 рік о 04:00 UTC: родини чекають півночі за столом réveillon, а напередодні салют злітає з форту Сен-Луї над затокою Фор-де-Франса."
+      },
+      "en": {
+        "title": "Martinique New Year 2027: Fort-de-France | Time2Fest",
+        "description": "Martinique meets 2027 at 04:00 UTC: families wait for midnight at the réveillon table, and the night before, fireworks rise from Fort Saint-Louis over the bay."
+      },
+      "es": {
+        "title": "Martinica, Año Nuevo 2027: Fort-de-France | Time2Fest",
+        "description": "Martinica recibe 2027 a las 04:00 UTC: las familias esperan la medianoche en la mesa del réveillon y la víspera hay fuegos desde el fuerte Saint-Louis."
+      },
+      "fr": {
+        "title": "Martinique, Nouvel An 2027 : Fort-de-France | Time2Fest",
+        "description": "La Martinique fête 2027 à minuit, soit 4 h UTC : réveillon en famille jusqu'aux douze coups, et la veille, feu d'artifice du fort Saint-Louis sur la baie."
+      }
     }
   }
 }
