@@ -42,7 +42,7 @@ export interface RatingService {
 export function boardOf(view: RatingCatalogView, totals: readonly { eventId: string; votes: number; sum: number }[], now: number): RatingBoard {
   const voted = totals.filter((t) => t.votes > 0 && view.events.get(t.eventId)?.rateable === true).map((t) => ({ eventId: t.eventId, votes: t.votes, mean: t.sum / t.votes }));
   const globalMean = globalMeanOf(voted);
-  const rows: RatingAggregate[] = placeRows(voted, globalMean);
+  const rows: RatingAggregate[] = placeRows(voted);
   const seen = new Set(voted.map((v) => v.eventId));
   const empty = [...view.events].filter(([id, e]) => e.rateable && !seen.has(id)).map(([id]) => id).sort();
   for (const eventId of empty) rows.push({ eventId, mean: 0, votes: 0, score: weightedScore(0, 0, globalMean), place: rows.length + 1 });

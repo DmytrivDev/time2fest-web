@@ -205,7 +205,7 @@ describe('board (AC-47)', () => {
     const mean = (13 / 3 + 2) / 2;
     expect(b.rows[0]).toMatchObject({ votes: 3 });
     expect(b.rows[0]!.mean).toBeCloseTo(13 / 3, 9);
-    expect(b.rows[0]!.score).toBeCloseTo(weightedScore(13 / 3, 3, mean), 9);
+    expect(b.rows[0]!.score).toBeCloseTo(weightedScore(13 / 3, 3, mean, 1), 9);
     expect(b.rows[2]).toMatchObject({ votes: 0, mean: 0 });
     expect(b.rows.some((r) => r.eventId === NR || r.eventId === CD)).toBe(false);
     expect(JSON.stringify(b)).not.toMatch(/subject|mine/);
