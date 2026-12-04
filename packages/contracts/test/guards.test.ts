@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { isSessionEvent, parseCodeInfo, parseGoogleRedirect, parseSession, parseSignInOutcome } from '../src/authGuard';
-import { isProfileEvent, parseProfile, parseScheduleIds } from '../src/profileGuard';
+import { isProfileEvent, parseAccountDeleted, parseAccountExport, parseProfile, parseScheduleIds } from '../src/profileGuard';
 import {
+  accountDeletedSchema,
+  accountExportSchema,
   codeInfoSchema,
   googleRedirectSchema,
   profileEventSchema,
@@ -26,6 +28,23 @@ function agree(guard: (x: unknown) => unknown, schema: { safeParse(x: unknown): 
 }
 
 describe('zod-free guards agree with schemas (SPEC-11 P-14)', () => {
+  it('account deleted and export file (SPEC-20 part, 2026-12-04)', () => {
+    agree(parseAccountDeleted, accountDeletedSchema, [
+      ['ok', { deleted: true }, true],
+      ['false', { deleted: false }, false],
+      ['extra', { deleted: true, z: 1 }, false],
+    ]);
+    const file = { format: 'time2fest-export-1', exportedAt: '2026-12-04T10:00:00.000Z', data: { auth: null }, kept: [{ capability: 'c', retention: '1 h', description: 'd' }] };
+    agree(parseAccountExport, accountExportSchema, [
+      ['ok', file, true],
+      ['no ms', m(file, { exportedAt: '2026-12-04T10:00:00Z' }), true],
+      ['date only', m(file, { exportedAt: '2026-12-04' }), false],
+      ['format', m(file, { format: 'x' }), false],
+      ['data array', m(file, { data: [] }), false],
+      ['kept extra', m(file, { kept: [{ capability: 'c', retention: 'r', description: 'd', z: 1 }] }), false],
+      ['extra', m(file, { z: 1 }), false],
+    ]);
+  });
   it('codeInfo', () =>
     agree(parseCodeInfo, codeInfoSchema, [
       ['ok', code, true],

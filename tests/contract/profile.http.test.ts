@@ -81,6 +81,7 @@ const ctx: ProfileSuiteCtx = {
   freshEmail: (tag) => `t2f-http-p-${tag}-${run}-${n++}@t2f.test`,
   async signIn(svc, email) {
     const { auth } = clients.get(svc)!;
+    await door('/api/_test/auth/free-gap', { email }); // the same address may sign up again within the 30 s gap (deletion test)
     const sent = await auth.requestCode(email, 'signup');
     if (!sent.ok) throw new Error(`requestCode → ${sent.error.code}`);
     const done = await auth.verifyCode(email, await ctx.lastCode(email));
@@ -103,6 +104,11 @@ const ctx: ProfileSuiteCtx = {
     if (r.status !== 200) throw new Error(`pass-grant door ${r.status}`);
   },
   fullZone: fullZoneOfData,
+  async signedIn(svc) {
+    const s = await clients.get(svc)!.auth.session();
+    if (!s.ok) throw new Error(`session → ${s.error.code}`);
+    return s.value.user !== null;
+  },
   async linkGoogle(svc) {
     const client = clients.get(svc)!;
     const r = await svc.linkGoogle();

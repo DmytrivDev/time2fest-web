@@ -89,3 +89,28 @@ export function isProfileEvent(x: unknown): x is { type: 'profile'; id: string; 
   if (!(typeof x.id === 'string' && x.id.length >= 1 && x.id.length <= 64)) return false;
   return isRec(x.data) && Object.keys(x.data).length === 0;
 }
+
+export function parseAccountDeleted(x: unknown): { deleted: true } | null {
+  return isRec(x) && onlyKeys(x, ['deleted']) && x.deleted === true ? { deleted: true } : null;
+}
+
+export interface AccountExportLike {
+  format: 'time2fest-export-1';
+  exportedAt: string;
+  data: Record<string, unknown>;
+  kept: { capability: string; retention: string; description: string }[];
+}
+
+const isStr = (x: unknown): x is string => typeof x === 'string';
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
+
+/** The export file (`GET /api/me/export`, bare body). */
+export function parseAccountExport(x: unknown): AccountExportLike | null {
+  if (!isRec(x) || !onlyKeys(x, ['format', 'exportedAt', 'data', 'kept'])) return null;
+  if (x.format !== 'time2fest-export-1' || !isStr(x.exportedAt) || !ISO_UTC.test(x.exportedAt) || !isRec(x.data)) return null;
+  if (!Array.isArray(x.kept)) return null;
+  const keptOk = x.kept.every(
+    (k) => isRec(k) && onlyKeys(k, ['capability', 'retention', 'description']) && isStr(k.capability) && isStr(k.retention) && isStr(k.description),
+  );
+  return keptOk ? (x as unknown as AccountExportLike) : null;
+}

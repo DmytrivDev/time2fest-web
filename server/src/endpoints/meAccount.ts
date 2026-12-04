@@ -9,12 +9,14 @@
  *   `taken` (`rights/emailChange.ts`).
  * - `POST /api/me/email/verify {code}`, `DELETE /api/me/email`, `POST|DELETE /api/me/google`: `me-profile` limit
  *   (30 per minute per subject, [А13]).
+ * - `POST /api/me/delete`, `GET /api/me/export` (SPEC-20 part, 2026-12-04): rows in `meData.ts`, listed here.
  * Sorted by key.
  */
 import { emailVerifyBody, googleLinkBody } from '@time2fest/contracts/schemas';
 import { emailChangePorts, startGoogleLink, unlinkGoogle } from '../auth/link';
 import { createEmailChangeService } from '../rights/emailChange';
 import { rightsOf } from './deps';
+import { meDeleteRoute, meExportRoute } from './meData';
 import { failure, readBodyBytes } from './pipeline';
 import type { Ctx, Outcome, RouteRow } from './types';
 
@@ -51,6 +53,7 @@ async function emailChange(ctx: Ctx) {
 }
 
 export const meAccountRoutes: readonly RouteRow[] = [
+  meDeleteRoute,
   {
     key: 'me-email-cancel',
     method: 'DELETE',
@@ -95,6 +98,7 @@ export const meAccountRoutes: readonly RouteRow[] = [
       return res.ok ? profileOf(ctx, account) : res;
     },
   },
+  meExportRoute,
   {
     key: 'me-google-link',
     method: 'POST',

@@ -5905,6 +5905,15 @@
     "packages/contracts/src/profile.schemas.ts#ProfileWire": {
       "text": "z.infer<typeof profileSchema>"
     },
+    "packages/contracts/src/profile.schemas.ts#accountDeleteBody": {
+      "text": "ZodObject<{  }, $strict>"
+    },
+    "packages/contracts/src/profile.schemas.ts#accountDeletedSchema": {
+      "text": "ZodObject<{ deleted: ZodLiteral<true>; }, $strict>"
+    },
+    "packages/contracts/src/profile.schemas.ts#accountExportSchema": {
+      "text": "ZodObject<{ data: ZodRecord<ZodString, ZodUnknown>; exportedAt: ZodISODateTime; format: ZodLiteral<\"time2fest-export-1\">; kept: ZodArray<ZodObject<{ capability: ZodString; description: ZodString; retention: ZodString; }, $strict>>; }, $strict>"
+    },
     "packages/contracts/src/profile.schemas.ts#emailChangeBody": {
       "text": "ZodObject<{ email: ZodString; }, $strict>"
     },
@@ -5947,6 +5956,80 @@
     "packages/contracts/src/profile.schemas.ts#scheduleToggleBody": {
       "text": "ZodObject<{ eventId: ZodString; }, $strict>"
     },
+    "packages/contracts/src/profile.ts#ACCOUNT_DATA_PATHS": {
+      "text": "{ readonly delete: \"/api/me/delete\"; readonly export: \"/api/me/export\"; }"
+    },
+    "packages/contracts/src/profile.ts#ACCOUNT_DATA_REASONS": {
+      "text": "readonly [\"erase-failed\", \"export-failed\"]"
+    },
+    "packages/contracts/src/profile.ts#ACCOUNT_EXPORT_FORMAT": {
+      "text": "\"time2fest-export-1\""
+    },
+    "packages/contracts/src/profile.ts#AccountDataReason": {
+      "text": "(typeof ACCOUNT_DATA_REASONS)[number]"
+    },
+    "packages/contracts/src/profile.ts#AccountDeleted": {
+      "props": {
+        "deleted": {
+          "optional": false,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
+        }
+      }
+    },
+    "packages/contracts/src/profile.ts#AccountExport": {
+      "props": {
+        "data": {
+          "optional": false,
+          "type": {
+            "text": "Record<string, unknown>"
+          }
+        },
+        "exportedAt": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "format": {
+          "optional": false,
+          "type": {
+            "text": "typeof ACCOUNT_EXPORT_FORMAT"
+          }
+        },
+        "kept": {
+          "optional": false,
+          "type": {
+            "text": "AccountExportKept[]"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/profile.ts#AccountExportKept": {
+      "props": {
+        "capability": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "description": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "retention": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
     "packages/contracts/src/profile.ts#PROFILE_REASONS": {
       "text": "readonly [\"google-taken\", \"last-method\", \"same-email\", \"schedule-full\", \"taken\"]"
     },
@@ -5988,6 +6071,36 @@
     },
     "packages/contracts/src/profile.ts#SpecialFlagCode": {
       "text": "(typeof SPECIAL_FLAG_CODES)[number]"
+    },
+    "packages/contracts/src/profileGuard.ts#AccountExportLike": {
+      "props": {
+        "data": {
+          "optional": false,
+          "type": {
+            "text": "Record<string, unknown>"
+          }
+        },
+        "exportedAt": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "format": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'time2fest-export-1'"
+            ]
+          }
+        },
+        "kept": {
+          "optional": false,
+          "type": {
+            "text": "{ capability: string; retention: string; description: string }[]"
+          }
+        }
+      }
     },
     "packages/contracts/src/profileGuard.ts#ProfileLike": {
       "props": {
@@ -6104,6 +6217,12 @@
     },
     "packages/contracts/src/profileGuard.ts#isProfileEvent": {
       "fn": "export function isProfileEvent(x: unknown): x is { type: 'profile'; id: string; data: Record<string, never> }"
+    },
+    "packages/contracts/src/profileGuard.ts#parseAccountDeleted": {
+      "fn": "export function parseAccountDeleted(x: unknown): { deleted: true } | null"
+    },
+    "packages/contracts/src/profileGuard.ts#parseAccountExport": {
+      "fn": "export function parseAccountExport(x: unknown): AccountExportLike | null"
     },
     "packages/contracts/src/profileGuard.ts#parseProfile": {
       "fn": "export function parseProfile(x: unknown): ProfileLike | null"

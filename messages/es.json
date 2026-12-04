@@ -2086,7 +2086,21 @@
       "deleteBtn": "Eliminar",
       "deleteConfirm": "¿Seguro que quieres eliminar la cuenta {email}? No se puede deshacer.",
       "deleteYes": "Sí, eliminar para siempre",
-      "deleteNo": "No"
+      "deleteNo": "No",
+      "deleteDone": "Cuenta eliminada. Has cerrado sesión en todos los dispositivos.",
+      "deleteDoneHint": "Te llevamos a la página de inicio…",
+      "deleteErr": {
+        "network": "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",
+        "session": "Tu sesión ha terminado. Vuelve a iniciar sesión para eliminar la cuenta.",
+        "rateLimited": "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
+        "failed": "No se ha podido eliminar la cuenta; no se ha cambiado nada. Inténtalo un poco más tarde o escribe a support@time2fest.com."
+      },
+      "downloadErr": {
+        "network": "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.",
+        "session": "Tu sesión ha terminado. Vuelve a iniciar sesión para descargar tus datos.",
+        "rateLimited": "Demasiadas descargas. Inténtalo de nuevo en unos minutos.",
+        "failed": "No se ha podido preparar el archivo. Inténtalo un poco más tarde o escribe a support@time2fest.com."
+      }
     },
     "save": {
       "saving": "Guardando…",

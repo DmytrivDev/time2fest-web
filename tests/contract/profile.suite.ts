@@ -25,6 +25,8 @@ export interface ProfileSuiteCtx {
   linkGoogle(svc: ProfileService): Promise<boolean>;
   /** An account whose only sign-in method is Google, if the world can make one (the real server needs an unverified address). */
   googleOnlyAccount?(svc: ProfileService): Promise<void>;
+  /** Whether `svc`'s client has a signed-in account now (sim: the auth store; http: `get-session` on its jar). */
+  signedIn(svc: ProfileService): Promise<boolean>;
 }
 
 type Res<T> = { ok: true; value: T } | { ok: false; error: { code: string; reason?: string } };
@@ -173,9 +175,48 @@ export function describeDomain(name: string, makeService: () => ProfileService, 
       });
     });
 
-    describe('data export and account deletion', () => {
-      it.skip('exportData answers the subject data — до SPEC-20', () => {});
-      it.skip('deleteAccount erases the account — до SPEC-20', () => {});
+    describe('data export and account deletion (SPEC-20 part, 2026-12-04)', () => {
+      it('exportData answers the export file with the subject data', async () => {
+        const svc = makeService();
+        const email = ctx.freshEmail('exp');
+        await ctx.signIn(svc, email);
+        const nick = `Expo${Math.floor(Math.random() * 1e6)}`;
+        await unwrap(svc.update({ nick }));
+        const file = await unwrap(svc.exportData());
+        expect(file).toMatchObject({ format: 'time2fest-export-1', data: expect.any(Object), kept: expect.any(Array) });
+        expect(Number.isNaN(Date.parse(String(file.exportedAt)))).toBe(false);
+        const text = JSON.stringify(file);
+        expect(text).toContain(nick);
+        expect(text).toContain(email);
+      });
+
+      it('exportData and deleteAccount without an account → unauthorized', async () => {
+        const svc = makeService();
+        expect(await svc.exportData()).toMatchObject({ ok: false, error: { code: 'unauthorized' } });
+        expect(await svc.deleteAccount()).toMatchObject({ ok: false, error: { code: 'unauthorized' } });
+      });
+
+      it('deleteAccount erases the account: signed out, nick freed, the same email signs up as a new account', async () => {
+        const svc = makeService();
+        const email = ctx.freshEmail('del');
+        await ctx.signIn(svc, email);
+        const nick = `Gone${Math.floor(Math.random() * 1e6)}`;
+        await unwrap(svc.update({ nick }));
+        await ctx.givePass(svc);
+        expect(await svc.deleteAccount()).toEqual({ ok: true, value: undefined });
+        expect(await ctx.signedIn(svc)).toBe(false);
+        // A second call has no account any more.
+        expect(await svc.deleteAccount()).toMatchObject({ ok: false, error: { code: 'unauthorized' } });
+        // The same email signs up again as a fresh account.
+        const again = makeService();
+        await ctx.signIn(again, email);
+        expect(await ctx.signedIn(again)).toBe(true);
+        expect((await unwrap(again.get())).nick).toBeNull();
+        // The nick is free for someone else.
+        const other = makeService();
+        await ctx.signIn(other, ctx.freshEmail('del2'));
+        expect((await unwrap(other.update({ nick }))).nick).toBe(nick);
+      });
     });
   });
 }
