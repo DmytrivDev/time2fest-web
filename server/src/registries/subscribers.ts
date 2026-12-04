@@ -8,7 +8,8 @@ import { modeStateOf } from '../chat/mode';
 import { createTimePendingSubscriber, type TimePendingDeps, type TimePendingEventBase } from '../chat/timePending';
 import { realClock } from '../clock';
 import { rightsDbOf } from '../auth/pool';
-import { catalogStoreOf, chatOf, chatSystemOf, liveOf, notificationsOf, rightsOf, seasonCtxOf } from '../endpoints/deps';
+import { catalogViewOf } from '../endpoints/catalogView';
+import { chatOf, chatSystemOf, liveOf, notificationsOf, rightsOf, seasonCtxOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
 import type { EventSubscriber, InternalEvent } from '../events/ports';
 import { createLiveFanOutSubscribers } from '../live/fanout';
@@ -120,26 +121,10 @@ const notifPay = createPayNotifSubscriber(async () => {
   };
 });
 
-/** Catalog countries (slug, flag) are re-read at most this often (server time) by the event notification rows. */
-const COUNTRIES_TTL_MS = 600_000;
-let countryIndex: Promise<{ at: number; bySlugIso: Map<string, LiveCountry> }> | undefined;
-/** The catalog country of an ISO code (cached 10 min); `undefined` when unknown. */
+/** The catalog country of an ISO code from the shared catalog view (`endpoints/catalogView.ts`); `undefined` when unknown. */
 async function countryOfIso(iso: string, now: number): Promise<LiveCountry | undefined> {
-  const hit = await countryIndex?.catch(() => undefined);
-  if (hit !== undefined && now >= hit.at && now - hit.at < COUNTRIES_TTL_MS) return hit.bySlugIso.get(iso.toUpperCase());
-  countryIndex = (async () => {
-    const stored = await catalogStoreOf(await processDeps()).read();
-    const map = new Map<string, LiveCountry>();
-    for (const c of stored.countries) {
-      if (typeof c.iso !== 'string' || typeof c.slug !== 'string') continue;
-      map.set(c.iso.toUpperCase(), { slug: c.slug, flagCode: typeof c.flagCode === 'string' && c.flagCode !== '' ? c.flagCode : c.iso.toUpperCase() });
-    }
-    return { at: now, bySlugIso: map };
-  })();
-  countryIndex.catch(() => {
-    countryIndex = undefined;
-  });
-  return (await countryIndex).bySlugIso.get(iso.toUpperCase());
+  const c = (await catalogViewOf(await processDeps(), now)).country(iso);
+  return c === undefined || c.slug === '' ? undefined : { slug: c.slug, flagCode: c.flagCode || c.iso };
 }
 
 /** `stamp` / `goal` / `streak` items from `passport.stamp-granted` and `passport.merged` (SPEC-19 W48). */
@@ -184,10 +169,12 @@ const notifLiveEarly = createLiveEarlySubscriber(async () => {
     createMany: (rows) => notificationsOf(deps).service.createMany(rows),
     season: () => seasonCtxOf(deps),
     eventOf: (eventId) => bases.eventOf(eventId),
-    async mainLive(eventId, now) {
+    async mainLiveOf(now) {
       const body = await readChains({ store: live.store, events: live.events, cfg: live.cfg }, now);
-      return body.chains.find((c) => c.eventId === eventId)?.sources[0]?.isLive === true;
+      const live1 = new Set(body.chains.filter((c) => c.sources[0]?.isLive === true).map((c) => c.eventId));
+      return (eventId) => live1.has(eventId);
     },
+    marks: () => deps.redis,
     countryOf: (iso, now) => countryOfIso(iso, now),
     now: () => deps.clock.now(),
     log: { warn: (f) => deps.log.warn(f) },

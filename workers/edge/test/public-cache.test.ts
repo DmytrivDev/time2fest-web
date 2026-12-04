@@ -775,4 +775,15 @@ describe('rating board route: 1 000 requests a second reach the origin once per 
     await t.flush();
     expect(t.calls).toHaveLength(2);
   });
+
+  it('S19-23: an envelope with an extra key is refused; a good one is stored with the contract keys only', async () => {
+    const t = setup();
+    t.origin.respond = async () => json({ ...board, subject: 'leak' });
+    const bad = await servePublic(new Request(RATING), RATING_ROUTE, t.env, t.deps);
+    expect(await bad.text()).not.toContain('leak');
+    const t2 = setup();
+    t2.origin.respond = async () => json(board);
+    const good = await servePublic(new Request(RATING), RATING_ROUTE, t2.env, t2.deps);
+    expect(Object.keys((await good.json()) as object).sort()).toEqual(['ok', 'value', 'version']);
+  });
 });

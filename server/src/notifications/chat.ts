@@ -4,6 +4,8 @@
  * The person answered (`toSubject`) needs an active pass of the first open season; the `reply` toggle is the service's
  * settings gate. The item is `reply:<season>:<messageId>` with `params {messageId, nick, text}` (text cut to 90); the text
  * is read from the stored message (the event carries none) and never logged. A message gone or hidden since → nothing.
+ * The store keeps only the message id of a reply row and resolves nick/text when the list is read (S19-22), so a reply
+ * later removed by moderation, deleted, or written by an erased account disappears from the list with its text.
  */
 import { firstOpenSeason, type SeasonCtx } from '../domain/rights/passSeason';
 import { notifKeys } from '../domain/notifications/keys';

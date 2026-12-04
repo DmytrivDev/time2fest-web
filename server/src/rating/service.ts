@@ -2,7 +2,8 @@
  * SPEC-19 rating service (W43, P-10): the vote path and the board.
  * Order of a vote (AC-41 ... AC-46): known event of the season (`not_found`) -> rateable (`forbidden/not-rated`) ->
  * stamp of the subject (`forbidden/no-stamp`) -> window by the SERVER clock with Δ (`conflict/not-open|closed`) ->
- * upsert. Stars are checked by the route's schema. Metrics `rating.votes{result}` are log lines (NFR-11).
+ * upsert. Stars are checked by the route's schema. Metrics `rating.votes{result}` are log lines (NFR-11). A valid vote may also be refused by the per-client gate
+ * (`admit`, S19-21) with `rate_limited`.
  * The board is computed from the stored totals: rows of every rateable event of the season (zero votes last).
  */
 import type { MineVotes, RatingAggregate, RatingBoard, RatingVoteReason, Stars } from '@time2fest/contracts';
@@ -21,10 +22,18 @@ export interface RatingServiceDeps {
 export type VoteOutcome =
   | { ok: true; eventId: string; stars: Stars }
   | { ok: false; code: 'not_found' }
+  | { ok: false; code: 'rate_limited'; retryAfterMs: number }
   | { ok: false; code: 'forbidden' | 'conflict'; reason: RatingVoteReason };
 
+/**
+ * The per-client gate of a valid vote (S19-21), asked right before the write: `undefined` = admitted, otherwise the
+ * time until the client's window ends. Guests keep their full weight (owner decision); the gate only bounds how many
+ * distinct voters one client brings to one event.
+ */
+export type RatingVoteAdmit = (season: string, eventId: string) => Promise<{ retryAfterMs: number } | undefined>;
+
 export interface RatingService {
-  vote(subject: string, eventId: string, stars: Stars): Promise<VoteOutcome>;
+  vote(subject: string, eventId: string, stars: Stars, admit?: RatingVoteAdmit): Promise<VoteOutcome>;
   board(): Promise<RatingBoard>;
   mine(subject: string): Promise<MineVotes>;
 }
@@ -55,7 +64,7 @@ export function createRatingService(deps: RatingServiceDeps): RatingService {
     }
   };
   return {
-    async vote(subject, eventId, stars) {
+    async vote(subject, eventId, stars, admit) {
       const now = clock.now();
       const view = await catalog(now);
       const event = view.season === '' ? undefined : view.events.get(eventId);
@@ -64,6 +73,8 @@ export function createRatingService(deps: RatingServiceDeps): RatingService {
       if (!(await hasStamp(subject, view.season, eventId))) return metric('no-stamp'), { ok: false, code: 'forbidden', reason: 'no-stamp' };
       const window = voteWindow(now, event.midnightMs, view.closeAt, SERVER_CLOCK_TOLERANCE_MS);
       if (window !== 'open') return metric(window), { ok: false, code: 'conflict', reason: window };
+      const refused = admit === undefined ? undefined : await admit(view.season, eventId);
+      if (refused !== undefined) return metric('rate-limited'), { ok: false, code: 'rate_limited', retryAfterMs: refused.retryAfterMs };
       await store.upsertVote(subject, view.season, eventId, stars, now);
       metric('ok');
       return { ok: true, eventId, stars };

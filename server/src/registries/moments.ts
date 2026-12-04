@@ -22,6 +22,7 @@ import { createChatSystem } from '../chat/system';
 import { realClock } from '../clock';
 import { genderValue, type MetGender } from '../domain/chat/met';
 import { appliesIn, assertActionRules } from '../domain/scheduler/plan';
+import { catalogViewOf } from '../endpoints/catalogView';
 import { catalogStoreOf, chatOf, notificationsOf, seasonCtxOf } from '../endpoints/deps';
 import { rightsDbOf } from '../auth/pool';
 import { createLiveAction, type LiveCountry, type LiveDeps } from '../notifications/live';
@@ -102,30 +103,22 @@ function processMetDeps(): Promise<MetDeps> {
   return metDeps;
 }
 
-/** Catalog countries (slug, flag) are re-read at most this often (server time) by the `live` run. */
-const LIVE_COUNTRIES_TTL_MS = 600_000;
 let liveDeps: Promise<LiveDeps> | undefined;
 
 /** The `live` run's dependencies over the process deps, resolved once on its first run. */
 function processLiveDeps(): Promise<LiveDeps> {
   liveDeps ??= (async () => {
     const deps = await processDeps();
-    let countries: { at: number; of: (iso: string) => LiveCountry | undefined } | undefined;
     return {
       db: () => rightsDbOf(deps),
       createMany: (rows) => notificationsOf(deps).service.createMany(rows),
       season: () => seasonCtxOf(deps),
       async countryOf(now) {
-        if (countries !== undefined && now >= countries.at && now - countries.at < LIVE_COUNTRIES_TTL_MS) return countries.of;
-        const stored = await catalogStoreOf(deps).read();
-        const map = new Map<string, LiveCountry>();
-        for (const c of stored.countries) {
-          if (typeof c.iso !== 'string' || typeof c.slug !== 'string') continue;
-          const flag = typeof c.flagCode === 'string' && c.flagCode !== '' ? c.flagCode : c.iso.toUpperCase();
-          map.set(c.iso.toUpperCase(), { slug: c.slug, flagCode: flag });
-        }
-        countries = { at: now, of: (iso) => map.get(iso) };
-        return countries.of;
+        const cat = await catalogViewOf(deps, now);
+        return (iso): LiveCountry | undefined => {
+          const c = cat.country(iso);
+          return c === undefined || c.slug === '' ? undefined : { slug: c.slug, flagCode: c.flagCode || c.iso };
+        };
       },
       log: deps.log,
     };
@@ -142,7 +135,6 @@ let reminderDeps: Promise<ReminderDeps> | undefined;
 function processReminderDeps(): Promise<ReminderDeps> {
   reminderDeps ??= (async () => {
     const deps = await processDeps();
-    let countries: { at: number; of: (iso: string) => ReminderCountry | undefined } | undefined;
     return {
       db: () => rightsDbOf(deps),
       mail: () => (deps.mail === undefined ? undefined : mailOf(deps)),
@@ -151,15 +143,11 @@ function processReminderDeps(): Promise<ReminderDeps> {
       unsubscribeKey: () => unsubscribeKeyOfEnv(deps.env.vars, deps.env.class),
       season: () => seasonCtxOf(deps),
       async countryOf(now) {
-        if (countries !== undefined && now >= countries.at && now - countries.at < LIVE_COUNTRIES_TTL_MS) return countries.of;
-        const stored = await catalogStoreOf(deps).read();
-        const map = new Map<string, ReminderCountry>();
-        for (const c of stored.countries) {
-          if (typeof c.iso !== 'string' || typeof c.slug !== 'string') continue;
-          map.set(c.iso.toUpperCase(), { slug: c.slug, name: (c.name ?? {}) as Record<string, string | undefined> });
-        }
-        countries = { at: now, of: (iso) => map.get(iso) };
-        return countries.of;
+        const cat = await catalogViewOf(deps, now);
+        return (iso): ReminderCountry | undefined => {
+          const c = cat.country(iso);
+          return c === undefined || c.slug === '' ? undefined : { slug: c.slug, name: c.name };
+        };
       },
       alarm: { raise: (a) => deps.alarm.raise(a) },
       log: deps.log,

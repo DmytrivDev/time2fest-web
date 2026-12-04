@@ -44,3 +44,30 @@ export interface RatingClock {
 export interface RatingLog {
   info(fields: Record<string, unknown>): void;
 }
+
+/** The season's snapshot state (`rating_state`, A19-24): read and written by the snapshot runner only through this port. */
+export interface RatingStateRow {
+  dirtySince: number | null;
+  lastPublishAt: number | null;
+  leaderEvent: string | null;
+  leaderMsgAt: number | null;
+}
+
+export interface RatingStateStore {
+  /**
+   * Under a row lock of the season: when it is dirty and the last publication is at least `everyMs` old, clears the
+   * flag and stamps `lastPublishAt = now`. Returns the row as read (before the change) and whether it was claimed.
+   */
+  claim(season: string, now: number, everyMs: number): Promise<{ claimed: boolean; row: RatingStateRow | undefined }>;
+  /** Undoes a claim whose publication failed: the flag comes back (unless set again since) and `lastPublishAt` too. */
+  restore(season: string, row: RatingStateRow): Promise<void>;
+  /** Sets the flag when it is clear (a change the last publication may have missed). */
+  markDirty(season: string, now: number): Promise<void>;
+  /**
+   * Takes the leader message atomically: sets `leaderEvent = eventId, leaderMsgAt = now` only when the leader differs
+   * and the last message is at least `everyMs` old (or the clock moved back). True = this caller announces.
+   */
+  claimLeader(season: string, eventId: string, now: number, everyMs: number): Promise<boolean>;
+  /** Undoes `claimLeader(…, now)` whose message was not posted (only while the row still carries that claim). */
+  restoreLeader(season: string, prev: Pick<RatingStateRow, 'leaderEvent' | 'leaderMsgAt'>, claimedAt: number): Promise<void>;
+}

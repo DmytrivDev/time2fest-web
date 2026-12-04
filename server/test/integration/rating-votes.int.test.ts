@@ -4,7 +4,8 @@
  * known; stamps are inserted as rows, the claim path itself is covered by `presence-claim`):
  * AC-41 (one vote per subject and event, a repeat replaces), AC-42 (`forbidden/no-stamp`), AC-43/AC-44 (window edges
  * +/- Δ), AC-45 (`forbidden/not-rated`), AC-46 (schema and unknown event), AC-47 (board: public, cached, weighted
- * places; `mine`), AC-50 (merge: the later vote wins, idempotent; export; erase -> next board without it), NFR-11.
+ * places; `mine`), AC-50 (merge: the later vote wins, idempotent; export; erase -> next board without it), NFR-11,
+ * S19-21 (at most 10 distinct voters per event from one client per hour; re-votes free; another client unaffected).
  */
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
@@ -58,9 +59,9 @@ let h: AuthHarness;
 
 const setClock = async (at: number) => expect((await h.call('/api/_test/clock', { body: { at, frozen: true } })).status).toBe(200);
 interface Who { jar: CookieJar; ip: string; subject: string }
-async function guest(): Promise<Who> {
+async function guest(at?: string): Promise<Who> {
   const jar = new CookieJar();
-  const ip = freshIp();
+  const ip = at ?? freshIp();
   const res = await writeProbe(h, { jar, ip });
   expect(res.status).toBe(200);
   const subject = ((await res.json()) as { value: { subject: string } }).value.subject;
@@ -272,5 +273,30 @@ describe('merge and subject data (AC-50)', () => {
     expect(await votesOf(w.subject)).toHaveLength(0);
     expect((await pool.query('SELECT dirty_since FROM rating_state WHERE season = $1', [SEASON])).rows[0]?.dirty_since).not.toBeNull();
     expect((await board()).b.rows.find((r) => r.eventId === R3)!.votes).toBe(0);
+  });
+});
+
+describe('per-client vote cap (S19-21)', () => {
+  it('10 distinct guests of one client vote for one event; the 11th -> rate_limited; an admitted one re-votes; another event and client pass', { timeout: 60_000 }, async () => {
+    await setClock(M2 + 700_000);
+    const ip = freshIp();
+    const voters: Who[] = [];
+    for (let i = 0; i < 11; i += 1) {
+      const w = await guest(ip);
+      await stamp(w.subject, R2, M2);
+      await stamp(w.subject, R1);
+      voters.push(w);
+    }
+    for (const w of voters.slice(0, 10)) expect((await vote(w, R2, 4)).status).toBe(200);
+    const refused = await vote(voters[10]!, R2, 5);
+    expect(refused.status).toBe(429);
+    expect(refused.body.error).toMatchObject({ code: 'rate_limited' });
+    expect(await votesOf(voters[10]!.subject)).toEqual([]);
+    expect((await vote(voters[0]!, R2, 2)).status).toBe(200);
+    expect((await vote(voters[10]!, R1, 5)).status).toBe(200);
+    const other = await guest();
+    await stamp(other.subject, R2, M2);
+    expect((await vote(other, R2, 3)).status).toBe(200);
+    expect(logs.some((l) => l.metric === 'rating.votes' && l.result === 'rate-limited')).toBe(true);
   });
 });

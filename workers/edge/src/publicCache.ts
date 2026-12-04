@@ -32,8 +32,10 @@ type BodyGuard = (x: unknown) => PublicBody | null;
 function parseRatingResponse(x: unknown): PublicBody | null {
   if (typeof x !== 'object' || x === null) return null;
   const env = x as { ok?: unknown; value?: unknown; version?: unknown };
+  // Only the contract keys: an unknown envelope key is refused, and the stored body is rebuilt (S19-23).
+  if (Object.keys(env).some((k) => k !== 'ok' && k !== 'value' && k !== 'version')) return null;
   if (env.ok !== true || !isRatingBoard(env.value) || typeof env.version !== 'number') return null;
-  return env as PublicBody;
+  return { ok: true, value: env.value, version: env.version } as PublicBody;
 }
 const BODY_GUARDS: Readonly<Record<string, BodyGuard>> = { 'live-chains': parseChainsResponse, rating: parseRatingResponse };
 const guardOf = (route: PublicRoute): BodyGuard => BODY_GUARDS[route.key] ?? parseSiteState;

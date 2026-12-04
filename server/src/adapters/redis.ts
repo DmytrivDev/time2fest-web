@@ -24,6 +24,7 @@ export interface RedisStoreVars {
 const SCAN_BATCH = 500;
 /** DECR only an existing counter above 0 (a missing key stays missing; DECR keeps the TTL). */
 const DECR_IF_PRESENT = "local v = tonumber(redis.call('GET', KEYS[1]) or '0') if v and v > 0 then redis.call('DECR', KEYS[1]) end return 0";
+const DEL_IF_EQUALS = "if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end return 0";
 const CONNECTION_TEXT = /Stream isn't writeable|Connection is closed|ECONNREFUSED|ETIMEDOUT|ECONNRESET|connect/i;
 
 /** `*`, `?`, `[`, `]` and `\` are literal in the match pattern. */
@@ -95,6 +96,7 @@ export function createRedisStore(vars: RedisStoreVars, opts: { onError?: (err: u
       op(async () => {
         await client.unlink(key);
       }),
+    delIfEquals: (key, value) => op(async () => Number(await client.eval(DEL_IF_EQUALS, 1, key, value)) > 0),
     deleteByPrefix: (sub) =>
       op(async () => {
         const full = prefix + sub;
@@ -177,6 +179,11 @@ export function createMemoryStore(clock: Clock): FastStore {
     },
     async del(key) {
       map.delete(key);
+    },
+    async delIfEquals(key, value) {
+      if (live(key)?.value !== value) return false;
+      map.delete(key);
+      return true;
     },
     async deleteByPrefix(prefix) {
       let n = 0;

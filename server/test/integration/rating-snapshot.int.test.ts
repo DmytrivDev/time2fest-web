@@ -15,9 +15,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { rightsDbOfPool } from '../../src/auth/pool';
 import type { StoredCatalog } from '../../src/catalog/ports';
 import type { RatingCatalogView } from '../../src/rating/ports';
-import { createRatingRunner, RATING_TICK_MS, type RatingRunnerDeps } from '../../src/rating/runner';
+import { createMemoryStore } from '../../src/adapters/redis';
+import { realClock } from '../../src/clock';
+import type { FastStore } from '../../src/ports';
+import { createRatingRunner, leaderMessageId, RATING_LEADER_EVERY_MS, RATING_PUBLISH_EVERY_MS, RATING_TICK_MS, RATING_VERIFY_AFTER_MS, type RatingRunnerDeps } from '../../src/rating/runner';
 import { boardOf } from '../../src/rating/service';
-import { createRatingStore } from '../../src/rating/store';
+import { createRatingStateStore, createRatingStore } from '../../src/rating/store';
 import { buildAuthHarness, type AuthHarness } from '../support/authClient';
 import { ownRedis } from './helpers';
 import { api, describeRealtime, name } from './realtime-support';
@@ -38,20 +41,21 @@ function viewOf(season: string): RatingCatalogView {
 }
 
 /** A runner over the real tables with a recording publisher; `fail` makes the next publications fail. */
-function harness(season: string, holder = 'n1') {
+function harness(season: string, holder = 'n1', fast: FastStore = redis) {
   const db = rightsDbOfPool(pool);
   const store = createRatingStore(async () => db);
   const pubs: { at: number; rows: number; totalVotes: number; envelope: unknown }[] = [];
   const leaders: { at: number; payload: Record<string, unknown>; id: string }[] = [];
-  const state = { fail: false, now: 0 };
+  const state = { fail: false, now: 0, during: undefined as (() => Promise<void>) | undefined };
   const deps: RatingRunnerDeps = {
-    db: async () => db,
-    fast: () => redis,
+    state: createRatingStateStore(async () => db),
+    fast: () => fast,
     holderId: holder,
     catalog: async () => ({ season, leaderInfo: (id) => ({ city: `City ${id}`, flagCode: 'aa' }) }),
     board: async () => boardOf(viewOf(season), await store.totals(season), state.now),
     publish: async (envelope) => {
       if (state.fail) return false;
+      if (state.during !== undefined) await state.during();
       pubs.push({ at: state.now, rows: envelope.data.rows.length, totalVotes: envelope.data.totalVotes, envelope });
       return true;
     },
@@ -145,6 +149,82 @@ describe('snapshot cadence (AC-48)', () => {
     expect(res.map((r) => r.result).sort()).toEqual(expect.arrayContaining(['published']));
     // A second pass at the same moment (lease free again) finds nothing due.
     expect((await b.tick(T0 + 1)).published).toBe(false);
+  });
+});
+
+describe('review fixes B (A19-20, A19-21, S19-24)', () => {
+  it('a vote during a publication sets the flag again: the next due tick publishes it', async () => {
+    const h = harness(newSeason());
+    await h.vote('d1', EVENTS[0]!, 4, T0);
+    h.state.during = async () => {
+      h.state.during = undefined;
+      await h.vote('d2', EVENTS[1]!, 5, T0 + 1);
+    };
+    expect((await h.tick(T0)).published).toBe(true);
+    expect(h.pubs[0]!.totalVotes).toBe(1);
+    const st = (await pool.query('SELECT dirty_since FROM rating_state WHERE season = $1', [seasons.at(-1)])).rows[0];
+    expect(st.dirty_since).not.toBeNull();
+    expect((await h.tick(T0 + RATING_PUBLISH_EVERY_MS)).published).toBe(true);
+    expect(h.pubs[1]!.totalVotes).toBe(2);
+  });
+
+  it('a vote whose flag write lost the race with the claim is caught by the check after the publication', async () => {
+    const season = newSeason();
+    const h = harness(season);
+    await h.vote('r1', EVENTS[0]!, 4, T0);
+    // The race: the vote row commits after the board read, its statement saw the flag still set (no flag written).
+    h.state.during = async () => {
+      h.state.during = undefined;
+      await pool.query('INSERT INTO rating_votes (subject, season, event_id, stars, voted_at) VALUES ($1, $2, $3, 5, $4)', ['r2', season, EVENTS[1], T0 + 1]);
+    };
+    expect((await h.tick(T0)).published).toBe(true);
+    expect((await pool.query('SELECT dirty_since FROM rating_state WHERE season = $1', [season])).rows[0].dirty_since).toBeNull();
+    await h.tick(T0 + RATING_VERIFY_AFTER_MS);
+    expect((await pool.query('SELECT dirty_since FROM rating_state WHERE season = $1', [season])).rows[0].dirty_since).not.toBeNull();
+    expect((await h.tick(T0 + RATING_PUBLISH_EVERY_MS)).published).toBe(true);
+    expect(h.pubs.at(-1)!.totalVotes).toBe(2);
+    // Nothing changed since: the next check sets nothing, no more snapshots.
+    for (let s = 50; s <= 150; s += 5) await h.tick(T0 + s * 1_000);
+    expect(h.pubs).toHaveLength(2);
+  });
+
+  it('the lease is released only by its holder (a tick slower than the TTL keeps the lease of the next holder)', async () => {
+    const h = harness(newSeason(), 'slow-node');
+    await h.vote('l1', EVENTS[0]!, 3, T0);
+    h.state.during = async () => {
+      h.state.during = undefined;
+      // The slow node's lease expired and another node took it.
+      await redis.del('rating:lease:snapshot');
+      expect(await redis.setIfAbsent('rating:lease:snapshot', 'other-node', 60_000)).toBe(true);
+    };
+    expect((await h.tick(T0)).published).toBe(true);
+    expect(await redis.get('rating:lease:snapshot')).toBe('other-node');
+    await redis.del('rating:lease:snapshot');
+  });
+
+  it('two runners whose leases do not exclude each other post one leader message; the id is deterministic', async () => {
+    const season = newSeason();
+    const [A, B] = EVENTS as [string, string];
+    const first = harness(season, 'n1');
+    await lead(first, A, 1, T0);
+    await first.tick(T0);
+    await lead(first, B, 3, T0 + 5 * MIN);
+    await first.tick(T0 + 5 * MIN);
+    expect(first.leaders).toHaveLength(1);
+    // After the hour both nodes re-check at once, each with its own lease store (the lease gives no exclusion).
+    const a = harness(season, 'a', createMemoryStore(realClock));
+    const b = harness(season, 'b', createMemoryStore(realClock));
+    const at = T0 + 61 * MIN;
+    await Promise.all([a.tick(at), b.tick(at)]);
+    expect(a.leaders.length + b.leaders.length).toBe(1);
+    const posted = [...a.leaders, ...b.leaders][0]!;
+    expect(posted.payload).toMatchObject({ eventId: B });
+    expect(posted.id).toBe(leaderMessageId(season, B, at));
+    expect(leaderMessageId(season, B, at + 1_000)).toBe(posted.id);
+    // The SQL claim alone: of two concurrent claims one wins.
+    const st = createRatingStateStore(async () => rightsDbOfPool(pool));
+    const both = await Promise.all([st.claimLeader(season, A, at + 2 * RATING_LEADER_EVERY_MS, RATING_LEADER_EVERY_MS), st.claimLeader(season, A, at + 2 * RATING_LEADER_EVERY_MS, RATING_LEADER_EVERY_MS)]);
+    expect(both.filter(Boolean)).toHaveLength(1);
   });
 });
 

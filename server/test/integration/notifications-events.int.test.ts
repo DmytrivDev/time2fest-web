@@ -9,6 +9,9 @@
  * - early `live`: main live at T−40 → one `live:<season>:<eventId>`, the T−15 job adds no second; main not live, an event
  *   after its midnight or without a pass → nothing;
  * - NFR-10: a failing first attempt is retried and logged without any text, nick or subject.
+ * - S19-22: the stored reply row keeps no nick/text; a reply removed by moderation, deleted, or by an erased author
+ *   leaves the list (and the export) with its text.
+ * - A19-22: early live reads the chains once per message; the done-marker skips the holders scan on a repeat.
  */
 import type { RightsQuery } from '../../src/rights/ports';
 import { randomUUID } from 'node:crypto';
@@ -148,7 +151,9 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
     await row.handle(reply(holder, m1));
     const got = await items(holder);
     expect(got).toHaveLength(1);
-    expect(got[0]).toMatchObject({ key: `reply:${season}:${m1}`, kind: 'reply', href: '/', params: { messageId: m1, nick: 'Replier', text: 'я'.repeat(90) } });
+    expect(got[0]).toMatchObject({ key: `reply:${season}:${m1}`, kind: 'reply', href: '/', params: { messageId: m1 } });
+    expect(got[0]!.params).toEqual({ messageId: m1 });
+    expect((await svc().list(holder))[0]).toMatchObject({ id: `reply:${season}:${m1}`, kind: 'reply', params: { messageId: m1, nick: 'Replier', text: 'я'.repeat(90) } });
 
     const muted = await subject();
     await toggles(muted, { reply: false });
@@ -180,6 +185,57 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
     expect(JSON.stringify(lines)).not.toContain('secret words');
   });
 
+  it('S19-22: a reply removed by moderation, deleted, or by an erased author leaves the list and the export', async () => {
+    const row = createReplyNotifSubscriber(async () => replyDeps());
+    const to = await subject();
+    const ids = [await message('ok', 'abuse one'), await message('ok', 'abuse two'), await message('ok', 'abuse three'), await message('ok', 'kept words')];
+    for (const id of ids) await row.handle(reply(to, id));
+    const listed = async () => (await svc().list(to)).filter((n) => n.kind === 'reply');
+    expect(await listed()).toHaveLength(4);
+    expect(JSON.stringify(await items(to))).not.toContain('abuse');
+    await h.pool.query(`UPDATE chat_messages SET moderation = 'hidden' WHERE id = $1`, [ids[0]]);
+    await h.pool.query(`UPDATE chat_messages SET deleted_at = $2 WHERE id = $1`, [ids[1], NOW]);
+    await h.pool.query(`UPDATE chat_messages SET author_deleted = true WHERE id = $1`, [ids[2]]);
+    const left = await listed();
+    expect(left.map((n) => (n.params as { messageId: string }).messageId)).toEqual([ids[3]]);
+    expect(left[0]!.params).toMatchObject({ nick: 'Replier', text: 'kept words' });
+    const exported = await notificationsOf(h.deps).store.exportFor(to);
+    expect(JSON.stringify(exported)).not.toContain('abuse');
+  });
+
+  it('A19-22: early live reads the chains once per message; a repeat after success skips the holders scan', async () => {
+    const ids = [`evt-${randomUUID()}`, `evt-${randomUUID()}`];
+    const holder = await subject({ schedule: ids });
+    const marks = new Map<string, string>();
+    let chainReads = 0;
+    let scans = 0;
+    const deps = (): LiveEarlyDeps => ({
+      db: async () => h.pool as unknown as RightsQuery,
+      createMany: (rows) => svc().createMany(rows),
+      season: () => seasonCtxOf(h.deps),
+      eventOf: async (id) => (ids.includes(id) ? { countryIso: 'ua', moment } : null),
+      mainLiveOf: async () => ((chainReads += 1), () => true),
+      marks: () => ({ get: async (k) => marks.get(k) ?? null, set: async (k, v) => void marks.set(k, v) }),
+      countryOf: async () => ({ slug: 'ukraine', flagCode: 'UA' }),
+      now: () => NOW,
+      log: captureLog(lines).log,
+    });
+    const counting = async (): Promise<LiveEarlyDeps> => {
+      const d = deps();
+      const db = d.db;
+      return { ...d, db: async () => ((scans += 1), db()) };
+    };
+    const row = createLiveEarlySubscriber(counting);
+    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 1, eventIds: ids }));
+    expect(chainReads).toBe(1);
+    expect(await keys(holder)).toEqual(ids.map((id) => `live:${season}:${id}`).sort());
+    expect(marks.size).toBe(2);
+    const scansAfterFirst = scans;
+    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 2, eventIds: ids }));
+    expect(chainReads).toBe(1);
+    expect(scans).toBe(scansAfterFirst);
+  });
+
   // ---- early live (W49)
   const moment = NOW + 40 * MIN;
   it('AC-57: main live at T−40 → one live item; the T−15 job adds no second; no pass / not live / after midnight → nothing', async () => {
@@ -192,7 +248,7 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
       createMany: (rows) => svc().createMany(rows),
       season: () => seasonCtxOf(h.deps),
       eventOf: async (id) => (id === eventId ? { countryIso: 'ua', moment } : null),
-      mainLive: async () => mainLive,
+      mainLiveOf: async () => () => mainLive,
       countryOf: async () => country,
       now: () => clock,
       log: captureLog(lines).log,

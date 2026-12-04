@@ -82,6 +82,7 @@ import { createChatSystem, type ChatSystem } from '../chat/system';
 import { runObservers, type ChatObserver, type ChatObserverCtx } from '../chat/observers';
 import { chatObserversFor } from '../registries/chatObservers';
 import { processSingleton } from '../platform/singleton';
+import { catalogViewOf, type CatalogView } from './catalogView';
 
 function built<T>(value: T | undefined, name: string): T {
   if (value === undefined) throw new Error(`deps: ${name} missing (deps not built by createDeps)`);
@@ -694,7 +695,6 @@ export interface RatingServices {
   service: RatingService;
 }
 const ratingCache = processSingleton('deps.rating', () => new WeakMap<Deps, RatingServices>());
-const RATING_CATALOG_TTL_MS = 30_000;
 
 export function ratingOf(served: Deps): RatingServices {
   const deps = presenceRootOf(served);
@@ -703,16 +703,16 @@ export function ratingOf(served: Deps): RatingServices {
     const store = createRatingStore(() => rightsDbOf(deps));
     const stampStore = createSqlStampStore();
     const clock = { now: () => deps.clock.now() };
-    let cached: { at: number; view: RatingCatalogView } | undefined;
-    let reading: Promise<RatingCatalogView> | undefined;
-    // Season, zone midnights and the rateable flag come from the stored catalog; the effective midnight of an event is
-    // the live air's patched moment (corrections), as for stamps. Rebuilt at most every 30 s, one rebuild at a time.
-    const readView = async (): Promise<RatingCatalogView> => {
-      const [stored, live] = await Promise.all([catalogStoreOf(deps).read(), liveOf(deps).events.events()]);
+    // Season and zone midnights come from the shared catalog view (`catalogView.ts`, one 30 s cache with the runner);
+    // the effective midnight of an event is the live air's patched moment (corrections), as for stamps. The rating
+    // view is derived once per catalog view (A19-23).
+    const derived = new WeakMap<CatalogView, Promise<RatingCatalogView>>();
+    const ratingViewOf = async (cat: CatalogView): Promise<RatingCatalogView> => {
+      const live = await liveOf(deps).events.events();
       const str = (v: unknown): string => (typeof v === 'string' ? v : '');
       const patched = new Map(live.map((e) => [e.eventId, e]));
       const events = new Map<string, { midnightMs: number; rateable: boolean }>();
-      for (const e of stored.events) {
+      for (const e of cat.stored.events) {
         const id = str(e.eventId);
         if (!id || (str(e.slot) || 'midnight') !== 'midnight') continue;
         const p = patched.get(id);
@@ -721,17 +721,18 @@ export function ratingOf(served: Deps): RatingServices {
         if (!Number.isFinite(midnightMs)) continue;
         events.set(id, { midnightMs, rateable: isRateableEvent({ isMainCelebration: e.isMainCelebration === true, type: str(e.type) }) });
       }
-      const zones = stored.zones.map((z) => ({ midnightMs: Date.parse(str(z.midnightUtc)) })).filter((z) => Number.isFinite(z.midnightMs));
-      return { season: stored.season?.key ?? '', closeAt: ratingCloseAt({ zones }), events };
+      const zones = cat.stored.zones.map((z) => ({ midnightMs: Date.parse(str(z.midnightUtc)) })).filter((z) => Number.isFinite(z.midnightMs));
+      return { season: cat.season, closeAt: ratingCloseAt({ zones }), events };
     };
     const catalog = async (now: number): Promise<RatingCatalogView> => {
-      if (cached !== undefined && now - cached.at < RATING_CATALOG_TTL_MS && now >= cached.at) return cached.view;
-      reading ??= readView()
-        .then((view) => ((cached = { at: now, view }), view))
-        .finally(() => {
-          reading = undefined;
-        });
-      return reading;
+      const cat = await catalogViewOf(deps, now);
+      let view = derived.get(cat);
+      if (view === undefined) {
+        view = ratingViewOf(cat);
+        derived.set(cat, view);
+        view.catch(() => derived.delete(cat));
+      }
+      return view;
     };
     const hasStamp = async (subject: string, season: string, eventId: string) => (await stampStore.get(await rightsDbOf(deps), subject, season, eventId)) !== null;
     built = { store, service: createRatingService({ store, catalog, hasStamp, clock, log: deps.log }) };
