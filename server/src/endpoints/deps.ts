@@ -16,6 +16,11 @@ import type { RightsLinkPorts } from '../rights/links';
 import { createPassService, type PassService } from '../rights/passes';
 import type { NotificationsStore, NotifPublisher } from '../notifications/ports';
 import { createNotifPublisher } from '../notifications/publish';
+import type { RatingCatalogView, RatingStore } from '../rating/ports';
+import { createRatingService, type RatingService } from '../rating/service';
+import { createRatingStore } from '../rating/store';
+import { isRateableEvent } from '@time2fest/rules/rating';
+import { ratingCloseAt } from '@time2fest/rules/time';
 import { createNotificationsService, type NotificationsService } from '../notifications/service';
 import { createNotificationsStore } from '../notifications/store';
 import { createScheduleService, type ScheduleService } from '../rights/schedule';
@@ -679,6 +684,58 @@ export function notificationsOf(served: Deps): NotificationsServices {
     const clock = { now: () => deps.clock.now() };
     built = { store, publisher, service: createNotificationsService({ store, publisher, clock, log: deps.log }) };
     notificationsCache.set(deps, built);
+  }
+  return built;
+}
+
+/** The rating store and vote service of `served`'s process root (SPEC-19 W43): built once, over the rights pool. */
+export interface RatingServices {
+  store: RatingStore;
+  service: RatingService;
+}
+const ratingCache = processSingleton('deps.rating', () => new WeakMap<Deps, RatingServices>());
+const RATING_CATALOG_TTL_MS = 30_000;
+
+export function ratingOf(served: Deps): RatingServices {
+  const deps = presenceRootOf(served);
+  let built = ratingCache.get(deps);
+  if (built === undefined) {
+    const store = createRatingStore(() => rightsDbOf(deps));
+    const stampStore = createSqlStampStore();
+    const clock = { now: () => deps.clock.now() };
+    let cached: { at: number; view: RatingCatalogView } | undefined;
+    let reading: Promise<RatingCatalogView> | undefined;
+    // Season, zone midnights and the rateable flag come from the stored catalog; the effective midnight of an event is
+    // the live air's patched moment (corrections), as for stamps. Rebuilt at most every 30 s, one rebuild at a time.
+    const readView = async (): Promise<RatingCatalogView> => {
+      const [stored, live] = await Promise.all([catalogStoreOf(deps).read(), liveOf(deps).events.events()]);
+      const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+      const patched = new Map(live.map((e) => [e.eventId, e]));
+      const events = new Map<string, { midnightMs: number; rateable: boolean }>();
+      for (const e of stored.events) {
+        const id = str(e.eventId);
+        if (!id || (str(e.slot) || 'midnight') !== 'midnight') continue;
+        const p = patched.get(id);
+        if (p?.hidden === true || e.hidden === true) continue;
+        const midnightMs = p !== undefined && Number.isFinite(p.moment) ? p.moment : Date.parse(str(e.midnightUtc));
+        if (!Number.isFinite(midnightMs)) continue;
+        events.set(id, { midnightMs, rateable: isRateableEvent({ isMainCelebration: e.isMainCelebration === true, type: str(e.type) }) });
+      }
+      const zones = stored.zones.map((z) => ({ midnightMs: Date.parse(str(z.midnightUtc)) })).filter((z) => Number.isFinite(z.midnightMs));
+      return { season: stored.season?.key ?? '', closeAt: ratingCloseAt({ zones }), events };
+    };
+    const catalog = async (now: number): Promise<RatingCatalogView> => {
+      if (cached !== undefined && now - cached.at < RATING_CATALOG_TTL_MS && now >= cached.at) return cached.view;
+      reading ??= readView()
+        .then((view) => ((cached = { at: now, view }), view))
+        .finally(() => {
+          reading = undefined;
+        });
+      return reading;
+    };
+    const hasStamp = async (subject: string, season: string, eventId: string) => (await stampStore.get(await rightsDbOf(deps), subject, season, eventId)) !== null;
+    built = { store, service: createRatingService({ store, catalog, hasStamp, clock, log: deps.log }) };
+    ratingCache.set(deps, built);
   }
   return built;
 }

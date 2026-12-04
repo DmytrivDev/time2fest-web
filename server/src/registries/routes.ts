@@ -23,6 +23,7 @@ import { liveViewersRoute } from '../endpoints/liveViewers';
 import { meRoutes } from '../endpoints/me';
 import { meAccountRoutes } from '../endpoints/meAccount';
 import { notificationRoutes } from '../endpoints/notifications';
+import { ratingRoutes } from '../endpoints/rating';
 import { orderRoutes } from '../endpoints/orders';
 import { presenceBeatRoute } from '../endpoints/presence';
 import { realtimeTokenRoute } from '../endpoints/realtimeToken';
@@ -55,6 +56,7 @@ export const routeRegistry: readonly RouteRow[] = [
   ...notificationRoutes,
   ...orderRoutes,
   presenceBeatRoute,
+  ...ratingRoutes,
   realtimeTokenRoute,
   siteStateRoute,
   ...stampRoutes,
