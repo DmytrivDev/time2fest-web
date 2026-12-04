@@ -8061,6 +8061,70 @@
     },
     "packages/contracts/src/streams.ts#streamsBodyWithinLimit": {
       "fn": "export function streamsBodyWithinLimit(raw: string): boolean"
+    },
+    "packages/contracts/src/support.schemas.ts#SupportContactBodyParsed": {
+      "text": "z.infer<typeof supportContactBody>"
+    },
+    "packages/contracts/src/support.schemas.ts#supportContactBody": {
+      "text": "ZodObject<{ email: ZodPipe<ZodString, ZodEmail>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; message: ZodString; topic: ZodEnum<{ account: \"account\"; other: \"other\"; pass: \"pass\"; refund: \"refund\"; streams: \"streams\"; tech: \"tech\"; }>; turnstileToken: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/support.ts#SUPPORT_CONTACT_REASONS": {
+      "text": "readonly [\"captcha\", \"captcha-off\", \"invalid-input\"]"
+    },
+    "packages/contracts/src/support.ts#SUPPORT_LOCALES": {
+      "text": "readonly [\"uk\", \"en\", \"es\", \"fr\"]"
+    },
+    "packages/contracts/src/support.ts#SUPPORT_MESSAGE_MAX": {
+      "text": "5000"
+    },
+    "packages/contracts/src/support.ts#SUPPORT_MESSAGE_MIN": {
+      "text": "10"
+    },
+    "packages/contracts/src/support.ts#SUPPORT_TOPICS": {
+      "text": "readonly [\"pass\", \"refund\", \"account\", \"streams\", \"tech\", \"other\"]"
+    },
+    "packages/contracts/src/support.ts#SupportContactBody": {
+      "props": {
+        "email": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "locale": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/support.ts#SupportLocale"
+          }
+        },
+        "message": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "topic": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/support.ts#SupportTopic"
+          }
+        },
+        "turnstileToken": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/support.ts#SupportContactReason": {
+      "text": "(typeof SUPPORT_CONTACT_REASONS)[number]"
+    },
+    "packages/contracts/src/support.ts#SupportLocale": {
+      "text": "(typeof SUPPORT_LOCALES)[number]"
+    },
+    "packages/contracts/src/support.ts#SupportTopic": {
+      "text": "(typeof SUPPORT_TOPICS)[number]"
     }
   },
   "breaking": [
