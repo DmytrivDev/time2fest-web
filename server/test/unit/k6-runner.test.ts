@@ -80,6 +80,13 @@ describe('k6 runner (AC-63)', () => {
       expect(custom).toEqual({ API_URL: 'http://10.0.0.5:4100', HOST_HEADER: '127.0.0.1:4100', RATE: '50/s', DURATION: '30s' });
     });
 
+    it('rating scenario (SPEC-19 NFR-5): its own load dir and the vote script, 200/s and 60 s by default', () => {
+      expect(loadDirFor('rating').replaceAll('\\', '/')).toMatch(/load\/rating$/);
+      expect(scriptFor('rating')).toBe('vote');
+      const a = parseArgs(['--scenario', 'rating']);
+      expect([a.rate, a.duration, a.subjects, a.event]).toEqual(['200/s', '60s', 1200, 'evt_london_2027']);
+    });
+
     it('runs load/moderation/verdict.js with the host gateway and no network', () => {
       expect(loadDirFor('moderation').replaceAll('\\', '/')).toMatch(/load\/moderation$/);
       expect(loadDirFor('publish').replaceAll('\\', '/')).toMatch(/load\/realtime$/);
