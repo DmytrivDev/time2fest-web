@@ -30,6 +30,7 @@ import { realtimeTokenRoute } from '../endpoints/realtimeToken';
 import { siteStateRoute } from '../endpoints/siteState';
 import { stampRoutes } from '../endpoints/stamps';
 import { timeRoute } from '../endpoints/time';
+import { unsubscribeRoutes } from '../endpoints/unsubscribe';
 import type { RouteRow } from '../endpoints/types';
 import { assertRegistry } from '../platform/registry';
 
@@ -61,6 +62,7 @@ export const routeRegistry: readonly RouteRow[] = [
   siteStateRoute,
   ...stampRoutes,
   timeRoute,
+  ...unsubscribeRoutes,
 ];
 
 assertRegistry('routes', routeRegistry, (r) => r.key);

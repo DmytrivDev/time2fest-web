@@ -11,7 +11,8 @@
  * sampler ticker, not by a row here: a row at every `event-stamp` instant slowed the scheduler (p99 ~1 s vs ~0.25 s,
  * scheduler-a evidence, 2026-11-27). Rows: the run recorder (SPEC-07 W29, AC-73: `test` and `rehearsal` only); the chat
  * "met" messages (SPEC-15 [П-8], `chat-met`: light — cached catalog genders, at most one insert per room); the `live`
- * reminders at T−15 (SPEC-19 [П-9], `notif-live`: keyed bulk inserts in pages of 1 000, cached catalog countries).
+ * reminders at T−15 (SPEC-19 [П-9], `notif-live`: keyed bulk inserts in pages of 1 000, cached catalog countries); the
+ * stream-start reminder letters (SPEC-19 [П-11], `notif-reminder-mail`, within 5 min late).
  */
 import { processDeps } from '../adapters/processDeps';
 import { createPayloadJournal } from '../adapters/payloadJournal';
@@ -24,6 +25,10 @@ import { appliesIn, assertActionRules } from '../domain/scheduler/plan';
 import { catalogStoreOf, chatOf, notificationsOf, seasonCtxOf } from '../endpoints/deps';
 import { rightsDbOf } from '../auth/pool';
 import { createLiveAction, type LiveCountry, type LiveDeps } from '../notifications/live';
+import { createReminderMailAction, type ReminderCountry, type ReminderDeps } from '../notifications/reminderMail';
+import { unsubscribeKeyOfEnv } from '../endpoints/unsubscribe';
+import { mailOf } from '../endpoints/deps';
+import { DEFAULT_MAIL_FROM } from './env';
 import type { EnvClass } from '../platform/env';
 import { assertRegistry } from '../platform/registry';
 import type { MomentActionRow } from '../scheduler/ports';
@@ -131,9 +136,45 @@ function processLiveDeps(): Promise<LiveDeps> {
   return liveDeps;
 }
 
+let reminderDeps: Promise<ReminderDeps> | undefined;
+
+/** The reminder-mail run's dependencies over the process deps, resolved once on its first run. */
+function processReminderDeps(): Promise<ReminderDeps> {
+  reminderDeps ??= (async () => {
+    const deps = await processDeps();
+    let countries: { at: number; of: (iso: string) => ReminderCountry | undefined } | undefined;
+    return {
+      db: () => rightsDbOf(deps),
+      mail: () => (deps.mail === undefined ? undefined : mailOf(deps)),
+      from: () => String(deps.env.vars.T2F_MAIL_FROM ?? DEFAULT_MAIL_FROM),
+      siteUrl: () => String(deps.env.vars.T2F_SITE_URL ?? 'https://time2fest.com').replace(/\/+$/, ''),
+      unsubscribeKey: () => unsubscribeKeyOfEnv(deps.env.vars, deps.env.class),
+      season: () => seasonCtxOf(deps),
+      async countryOf(now) {
+        if (countries !== undefined && now >= countries.at && now - countries.at < LIVE_COUNTRIES_TTL_MS) return countries.of;
+        const stored = await catalogStoreOf(deps).read();
+        const map = new Map<string, ReminderCountry>();
+        for (const c of stored.countries) {
+          if (typeof c.iso !== 'string' || typeof c.slug !== 'string') continue;
+          map.set(c.iso.toUpperCase(), { slug: c.slug, name: (c.name ?? {}) as Record<string, string | undefined> });
+        }
+        countries = { at: now, of: (iso) => map.get(iso) };
+        return countries.of;
+      },
+      alarm: { raise: (a) => deps.alarm.raise(a) },
+      log: deps.log,
+    };
+  })();
+  reminderDeps.catch(() => {
+    reminderDeps = undefined;
+  });
+  return reminderDeps;
+}
+
 export const momentsRegistry: readonly MomentActionRow[] = [
   createMetAction(processMetDeps),
   createLiveAction(processLiveDeps),
+  createReminderMailAction(processReminderDeps),
   createRunRecorder(processRecorderDeps),
 ];
 
