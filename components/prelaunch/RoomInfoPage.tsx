@@ -51,6 +51,11 @@ const WINDOWS = [
   { iso: 'GB', zoneId: 'utc+0000' },
   { iso: 'US', zoneId: 'utc-0500' },
 ] as const;
+/** Телефон (5.14): 2 вікна — Франція · Париж і Велика Британія · Лондон. */
+const WINDOWS_PHONE = [
+  { iso: 'FR', zoneId: 'utc+0100' },
+  { iso: 'GB', zoneId: 'utc+0000' },
+] as const;
 /** Кімната вміщує 4 вікна (телефон — 2). */
 const LIMIT = 4;
 const LIMIT_PHONE = 2;
@@ -105,7 +110,7 @@ function Body() {
   // Вікна: країна, пояс, місто, північ і сцена набору (як на сторінці країни).
   const windows = useMemo(
     () =>
-      WINDOWS.slice(0, phone ? LIMIT_PHONE : LIMIT).flatMap(({ iso, zoneId }, slot) => {
+      (phone ? WINDOWS_PHONE : WINDOWS).slice(0, phone ? LIMIT_PHONE : LIMIT).flatMap(({ iso, zoneId }, slot) => {
         const country = data.countriesByIso.get(iso);
         const zone = data.zonesById.get(zoneId);
         if (!country || !zone) return [];

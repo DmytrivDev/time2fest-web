@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/prelaunch/JsonLd';
-import { LegalPage } from '@/components/prelaunch/LegalPage';
-import { LEGAL_IDS, loadLegal } from '@/lib/prelaunch/legal';
+import { HelpPage } from '@/components/prelaunch/HelpPage';
+import { loadLegal } from '@/lib/prelaunch/legal';
 import { localeOf, type LocaleParams } from '@/lib/prelaunch/params';
 import { pageMetadata } from '@/lib/prelaunch/seo';
 import { siteData } from '@/lib/prelaunch/siteData';
@@ -15,11 +15,8 @@ export default async function Page({ params }: { params: LocaleParams }) {
   return (
     <>
       <JsonLd locale={locale} page="help" crumb={{ name: loadLegal('help', locale).title, path: '/help/' }} />
-      <LegalPage
-        site={siteData(locale)}
-        doc={loadLegal('help', locale)}
-        docs={LEGAL_IDS.map((id) => loadLegal(id, locale))}
-      />
+      {/* Пакет 5.21: сторінка — форма з частими питаннями, а не текстовий документ. */}
+      <HelpPage site={siteData(locale)} />
     </>
   );
 }

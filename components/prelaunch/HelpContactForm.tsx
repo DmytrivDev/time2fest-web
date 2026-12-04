@@ -1,12 +1,13 @@
 'use client';
 
 /**
- * Форма звернення на «Допомозі» (пакет 4.21, рішення власника 2026-12-04): пошта (людина увійшла — пошта облікового
- * запису текстом із кнопкою «Змінити пошту», що робить поле редагованим лише для цього звернення; гість вводить сам),
- * тема зі списку (6; іде в заголовок листа), текст, перевірка Cloudflare Turnstile. Лист іде на
- * support@time2fest.com з `Reply-To` — поштою людини (`POST /api/support/contact`, сервер: ліміт частоти й перевірка
- * Turnstile). Стани — «надіслано» і помилка. Лише наявні частини сайту: `TextField`, `Textarea`, чипи-фільтри, `Button`,
- * `StatusMessage`. Ключ сайту Turnstile — `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (секрет — лише на сервері).
+ * Форма звернення на «Допомозі» (пакет 4.21; пакет 5.21 — рішення власника 2026-12-05): пошта (людина увійшла — пошта
+ * облікового запису текстом із кнопкою «Змінити пошту», що робить поле редагованим лише для цього звернення; гість вводить
+ * сам), тема зі списку (6; іде в заголовок листа), текст. Лист іде на support@time2fest.com з `Reply-To` — поштою людини
+ * (`POST /api/support/contact`). Turnstile не використовуємо: захист від спаму — приховане поле-пастка (`website`, люди
+ * його не бачать і не заповнюють), мінімальний час заповнення (`elapsedMs`; швидша відправка чекає решту часу, тож людину
+ * це не зупиняє), ліміт частоти на сервері й перевірка довжини. Стани — «надіслано» і помилка. Лише наявні частини сайту:
+ * `TextField`, `Textarea`, чипи-фільтри, `Button`, `StatusMessage`.
  */
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
@@ -25,81 +26,12 @@ export type HelpTopic = (typeof HELP_TOPICS)[number];
 export const HELP_CONTACT_URL = '/api/support/contact';
 const MESSAGE_MIN = 10;
 const MESSAGE_MAX = 5000;
+/** Мінімальний час від появи форми до відправки (той самий поріг на сервері — `SUPPORT_MIN_FILL_MS`). */
+export const HELP_MIN_FILL_MS = 3000;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '';
-const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-
-interface TurnstileApi {
-  render(el: HTMLElement, opts: Record<string, unknown>): string;
-  reset(id?: string): void;
-  remove(id?: string): void;
-}
-declare global {
-  interface Window {
-    turnstile?: TurnstileApi;
-  }
-}
-
-let scriptPromise: Promise<TurnstileApi | undefined> | null = null;
-function loadTurnstile(): Promise<TurnstileApi | undefined> {
-  if (typeof window === 'undefined') return Promise.resolve(undefined);
-  if (window.turnstile) return Promise.resolve(window.turnstile);
-  scriptPromise ??= new Promise((resolve) => {
-    const el = document.createElement('script');
-    el.src = TURNSTILE_SRC;
-    el.async = true;
-    el.defer = true;
-    el.onload = () => resolve(window.turnstile);
-    el.onerror = () => {
-      scriptPromise = null;
-      resolve(undefined);
-    };
-    document.head.appendChild(el);
-  });
-  return scriptPromise;
-}
-
-/** Віджет Turnstile: токен — у `onToken`; прострочився чи помилка — `null`. */
-function Turnstile({ onToken, resetKey, locale }: { onToken: (t: string | null) => void; resetKey: number; locale: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const widget = useRef<string | null>(null);
-  const cb = useRef(onToken);
-  useEffect(() => {
-    cb.current = onToken;
-  });
-  useEffect(() => {
-    if (!SITE_KEY) return;
-    let cancelled = false;
-    void loadTurnstile().then((api) => {
-      if (cancelled || !api || !box.current) return;
-      widget.current = api.render(box.current, {
-        sitekey: SITE_KEY,
-        theme: 'dark',
-        language: locale,
-        action: 'support-contact',
-        callback: (t: string) => cb.current(t),
-        'expired-callback': () => cb.current(null),
-        'error-callback': () => cb.current(null),
-      });
-    });
-    return () => {
-      cancelled = true;
-      if (widget.current) window.turnstile?.remove(widget.current);
-      widget.current = null;
-    };
-  }, [locale]);
-  useEffect(() => {
-    if (resetKey && widget.current) {
-      window.turnstile?.reset(widget.current);
-      cb.current(null);
-    }
-  }, [resetKey]);
-  return <div ref={box} className={s.captcha} data-help-captcha="" />;
-}
-
 type Phase = 'idle' | 'sending' | 'sent';
-type ErrKey = 'errEmail' | 'errMessage' | 'errCaptcha' | 'errRate' | 'errFailed';
+type ErrKey = 'errEmail' | 'errMessage' | 'errRate' | 'errFailed';
 
 export function HelpContactForm({ supportEmail, privacyHref }: { supportEmail: string; privacyHref: string }) {
   const t = useTranslations('prelaunch.helpForm');
@@ -111,8 +43,13 @@ export function HelpContactForm({ supportEmail, privacyHref }: { supportEmail: s
   const locked = typed === null && sessionEmail !== '';
   const [topic, setTopic] = useState<HelpTopic>('pass');
   const [message, setMessage] = useState('');
-  const [token, setToken] = useState<string | null>(null);
-  const [resetKey, setResetKey] = useState(0);
+  // Поле-пастка: людина його не бачить; заповнив — значить, робот (сервер тихо не надсилає лист).
+  const [trap, setTrap] = useState('');
+  // Час появи форми — для мінімального часу заповнення.
+  const shownAt = useRef(0);
+  useEffect(() => {
+    shownAt.current = Date.now();
+  }, []);
   const [phase, setPhase] = useState<Phase>('idle');
   const [err, setErr] = useState<ErrKey | null>(null);
   const [fieldErr, setFieldErr] = useState<{ email?: boolean; message?: boolean }>({});
@@ -128,31 +65,28 @@ export function HelpContactForm({ supportEmail, privacyHref }: { supportEmail: s
       setErr(null);
       return;
     }
-    if (!token) {
-      setErr(SITE_KEY ? 'errCaptcha' : 'errFailed');
-      return;
-    }
     setPhase('sending');
     setErr(null);
     try {
+      // Відправка швидша за мінімальний час — людина просто трохи довше бачить «Надсилаємо…».
+      const elapsed = Date.now() - shownAt.current;
+      if (elapsed < HELP_MIN_FILL_MS) await new Promise((r) => setTimeout(r, HELP_MIN_FILL_MS - elapsed));
       const res = await fetch(HELP_CONTACT_URL, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email: mail, topic, message: text, locale, turnstileToken: token }),
+        body: JSON.stringify({ email: mail, topic, message: text, locale, website: trap, elapsedMs: Date.now() - shownAt.current }),
       });
       if (res.ok) {
         setPhase('sent');
         return;
       }
       const body = (await res.json().catch(() => null)) as { code?: string } | null;
-      setErr(res.status === 429 || body?.code === 'rate_limited' ? 'errRate' : res.status === 403 ? 'errCaptcha' : 'errFailed');
+      setErr(res.status === 429 || body?.code === 'rate_limited' ? 'errRate' : 'errFailed');
     } catch {
       setErr('errFailed');
     }
     setPhase('idle');
-    // Токен Turnstile одноразовий: після спроби — новий.
-    setResetKey((k) => k + 1);
   };
 
   if (phase === 'sent') {
@@ -166,7 +100,7 @@ export function HelpContactForm({ supportEmail, privacyHref }: { supportEmail: s
           className={s.again}
           onClick={() => {
             setMessage('');
-            setToken(null);
+            shownAt.current = Date.now();
             setPhase('idle');
           }}
         >
@@ -224,11 +158,19 @@ export function HelpContactForm({ supportEmail, privacyHref }: { supportEmail: s
         }}
         placeholder={t('messagePlaceholder')}
         maxLength={MESSAGE_MAX}
+        maxRows={10}
+        className={s.message}
         counter
         counterFrom={MESSAGE_MAX - 500}
         error={fieldErr.message ? t('errMessage') : undefined}
       />
-      <Turnstile onToken={setToken} resetKey={resetKey} locale={locale} />
+      {/* Поле-пастка для роботів: поза екраном, без фокуса з клавіатури, приховане від зчитувачів. */}
+      <div className={s.trap} aria-hidden="true">
+        <label>
+          Website
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+        </label>
+      </div>
       {err ? (
         <StatusMessage kind="error" className={s.err}>
           {t(err, { email: supportEmail })}

@@ -16,10 +16,11 @@ import shell from '@/app/(live)/live-shell.module.css';
 import { cn } from '@/components/primitives/cn';
 import site from './site.module.css';
 import { SiteShell } from './SiteShell';
+import { useSiteMapPrefest } from './useSiteMapPrefest';
 
 function Body() {
   const { data } = usePrefest();
-  const { mapModel, prefest } = usePrefestMap();
+  const { mapModel, prefest } = usePrefestMap(useSiteMapPrefest());
   // Та сама сітка колонки, що на сайті свята (місце чату праворуч лишається порожнім).
   return (
     <div className={cn(shell.shell, site.solo)}>

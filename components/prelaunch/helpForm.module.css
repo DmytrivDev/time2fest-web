@@ -25,11 +25,13 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.captcha {
-  min-height: 65px;
-}
-.captcha:empty {
-  display: none;
+/* Поле-пастка для роботів — поза екраном (не `display: none`: прості роботи такі поля пропускають). */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .err {
   margin: 0;
@@ -84,4 +86,9 @@
   color: var(--color-text);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* Пакет 5.21: поле повідомлення — щонайменше 4 рядки (підказка не обрізається на телефоні), росте до 10. */
+.message textarea {
+  min-height: calc(24px * 4 + 20px);
 }

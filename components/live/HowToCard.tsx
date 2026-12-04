@@ -164,7 +164,7 @@ export function HowToCard({
         aria-label={t('list')}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- прокручувана область
         tabIndex={0}
-        className="t2f-focus t2f-no-scrollbar m-0 flex list-none snap-x gap-4 overflow-x-auto p-0 md:grid md:grid-cols-3 md:overflow-visible"
+        className="t2f-focus t2f-no-scrollbar t2f-rail-bleed m-0 flex list-none snap-x gap-4 overflow-x-auto p-0 md:grid md:grid-cols-3 md:overflow-visible"
       >
         {traditions.map((item, i) => (
           <li

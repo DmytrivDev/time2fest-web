@@ -52,6 +52,15 @@
   position: absolute;
   inset: 0;
 }
+/* Передстарт, щипок пальцями (5.4): сцену рухає трансформація композитора; мапа за межами viewBox малюється, щоб під час
+   руху краї не були порожніми (рамка все одно обрізає). */
+.mapBox[data-gesture] .stage {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.mapBox[data-gesture] .stage svg {
+  overflow: visible;
+}
 /* Назва міста біля точки (від ×2). */
 .cityName {
   position: absolute;
@@ -467,6 +476,10 @@
   --gesture-loop: 2.6s;
   --gesture-lead: 150ms;
 }
+.gesture[data-pass='true'] {
+  /* Передстарт (5.4): дотик іде крізь підказку на мапу — перший же тап відкриває пояс чи країну. */
+  pointer-events: none;
+}
 .gesture[data-leaving='true'] {
   animation: t2f-gesture-out 250ms ease both;
 }
@@ -676,7 +689,11 @@
 @media (prefers-reduced-motion: reduce) {
   .gesture,
   .finger,
-  .gesture[data-leaving='true'] {
+  .gesture[data-pass='true'] {
+  /* Передстарт (5.4): дотик іде крізь підказку на мапу — перший же тап відкриває пояс чи країну. */
+  pointer-events: none;
+}
+.gesture[data-leaving='true'] {
     animation: none;
   }
   .finger {
@@ -703,7 +720,11 @@
 }
 :global(html[data-reduce-motion='true']) .gesture,
 :global(html[data-reduce-motion='true']) .finger,
-:global(html[data-reduce-motion='true']) .gesture[data-leaving='true'] {
+:global(html[data-reduce-motion='true']) .gesture[data-pass='true'] {
+  /* Передстарт (5.4): дотик іде крізь підказку на мапу — перший же тап відкриває пояс чи країну. */
+  pointer-events: none;
+}
+.gesture[data-leaving='true'] {
   animation: none;
 }
 :global(html[data-reduce-motion='true']) .finger {

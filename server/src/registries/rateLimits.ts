@@ -143,7 +143,7 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'stream-agent-read', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
   // The support contact form (`POST /api/support/contact`): 3 per 10 min and 10 per UTC day per client (ipDay) and per
   // email key (HMAC, never the address). Keyed rows (counted by the handler); refused if Redis is down (each pass sends a
-  // mail to support). The address rows run before the captcha check, the email rows after it.
+  // mail to support). The address rows run before the bot checks, the email rows after them.
   { key: 'support-contact-email', limit: 3, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },
   { key: 'support-contact-email-day', limit: 10, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
   { key: 'support-contact-ip', limit: 3, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },

@@ -252,9 +252,22 @@
   border-radius: 16px;
 }
 .plaqueOn {
+  position: relative;
+  isolation: isolate;
   border: 1px solid rgb(252 226 134 / 0.35);
   /* Т8 (2026-11-16): строго горизонтальний перехід — на високій плашці (телефон, дії другим рядком) градієнт під кутом 100° не добирався до низу. */
-  background: var(--toast-grain), linear-gradient(90deg, rgb(252 226 134 / 0.11), rgb(252 226 134 / 0.03));
+  background: linear-gradient(90deg, rgb(252 226 134 / 0.11), rgb(252 226 134 / 0.03));
+}
+/* Зерно — окремим шаром на всю плашку (5.19): фоном разом із градієнтом на телефоні (Android) воно не домальовувалось до
+   низу плашки, що виросла після переносу дій другим рядком, — під кнопкою лишалась темна смуга. */
+.plaqueOn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--toast-grain);
+  pointer-events: none;
 }
 .plaqueOff {
   border: 1px solid var(--color-border);
@@ -793,6 +806,12 @@
     width: 100%;
     justify-content: flex-end;
   }
+  /* Передстарт (5.19): кнопка — зліва, на рівні з текстом (після значка 48 px і проміжку 16 px). */
+  :global(html[data-locale-status]) .plaqueActs {
+    justify-content: flex-start;
+    width: calc(100% - 64px);
+    margin-left: 64px;
+  }
   .row {
     flex-wrap: wrap;
   }
@@ -829,4 +848,24 @@
   flex-direction: column;
   gap: 10px;
   margin-top: 10px;
+}
+
+/* Передстарт, телефон (5.18): чотири мови (і інші перемикачі) влазять у ширину без прокрутки вбік — від 320 px. */
+@media (max-width: 767.98px) {
+  :global(html[data-locale-status]) .seg {
+    display: flex;
+    width: 100%;
+    overflow: visible;
+  }
+  :global(html[data-locale-status]) .segItem {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 359.98px) {
+  :global(html[data-locale-status]) .segItem {
+    padding: 0 3px;
+    font-size: 12px;
+  }
 }

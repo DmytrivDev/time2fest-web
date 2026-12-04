@@ -15,7 +15,13 @@ import { ScheduleRail } from '@/components/prefest/ScheduleRail';
 import { WhatIs } from '@/components/prefest/WhatIs';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteShell } from './SiteShell';
+import { useSiteMapPrefest } from './useSiteMapPrefest';
 import s from './site.module.css';
+
+/** Мапа головної з плашкою «Кімната країни» (5.9); хук вікон — усередині оболонки (менеджер вікон). */
+function SiteMap() {
+  return <PrefestMap extra={useSiteMapPrefest()} />;
+}
 
 export function HomePage({ site }: { site: SiteData }) {
   return (
@@ -23,7 +29,7 @@ export function HomePage({ site }: { site: SiteData }) {
       <PrefestHero className={s.heroFit} />
       <ScheduleRail />
       <MyMidnight />
-      <PrefestMap />
+      <SiteMap />
       <NightWalk />
       <WhatIs />
       {/* Пас — над «Як зустрічають Новий рік у світі» (рішення власника 2026-11-18). */}

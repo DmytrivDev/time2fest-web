@@ -1,17 +1,18 @@
 /**
- * `POST /api/support/contact`: the contact form of the public Help page. No sign-in, no subject. Order:
+ * `POST /api/support/contact`: the contact form of the public Help page. No sign-in, no subject, no captcha. Order:
  * 1. strict body (`supportContactBody`, contracts) → `validation/invalid-input` 400;
- * 2. no captcha verifier (`TURNSTILE_SECRET_KEY` unset) → `unavailable/captcha-off` 503 — never unverified mail;
- * 3. per-client rows `support-contact-ip` (3 / 10 min) and `support-contact-ip-day` (10 / UTC day), before the
- *    captcha so a flood never reaches `siteverify`; skipped for the shared no-address bucket (as the sign-in codes);
- * 4. Turnstile → `forbidden/captcha` 403 when refused, `unavailable` 503 when the check cannot run;
- * 5. per-email rows (HMAC of the normalized address, never the address) with the same limits;
- * 6. the letter to support (`Reply-To` = sender); a failed send → `unavailable` 503 and the counted hits are given back.
+ * 2. per-client rows `support-contact-ip` (3 / 10 min) and `support-contact-ip-day` (10 / UTC day); skipped for the
+ *    shared no-address bucket (as the sign-in codes);
+ * 3. bot checks: a filled honeypot (`website`) or a form sent in under `SUPPORT_MIN_FILL_MS` → logged
+ *    (`bot-honeypot` / `bot-fast`) and answered `{ ok: true }` with no mail and no email rows counted (the address hits
+ *    stay counted, so a bot is still bounded);
+ * 4. per-email rows (HMAC of the normalized address, never the address) with the same limits;
+ * 5. the letter to support (`Reply-To` = sender); a failed send → `unavailable` 503 and the counted hits are given back.
  * Over a limit → `rate_limited` + `retryAfterMs`; Redis down → `unavailable` (fail-closed rows). Success → `{ ok: true }`.
  * The cross-origin rule is the default one (as `/api/checkout`): an allowed `Origin` (`T2F_ALLOWED_ORIGINS`) is required.
- * The edge never exposes the client address to handlers (SPEC-05 AC-23), so `remoteip` is not sent to Turnstile.
- * Nothing here logs the email address, the message or the token.
+ * Nothing here logs the email address or the message.
  */
+import { SUPPORT_MIN_FILL_MS } from '@time2fest/contracts';
 import { supportContactBody, type SupportContactBodyParsed } from '@time2fest/contracts/schemas';
 import { emailPepperOf } from '../auth/instance';
 import { emailKey, normalizeEmail } from '../domain/auth/email';
@@ -50,8 +51,6 @@ async function giveBack(stores: LimitStores, taken: readonly [RateLimitRow, stri
 }
 
 async function contact(ctx: Ctx): Promise<Outcome> {
-  const captcha = ctx.deps.captcha;
-  if (captcha === undefined) return failure('unavailable', { reason: 'captcha-off' });
   const body = ctx.body as SupportContactBodyParsed;
   const email = normalizeEmail(body.email);
   if (email === undefined) return failure('validation', { reason: 'invalid-input', message: 'email' });
@@ -65,12 +64,10 @@ async function contact(ctx: Ctx): Promise<Outcome> {
     if (refused) return refused;
   }
 
-  const verdict = await captcha.verify(body.turnstileToken);
-  if (verdict !== 'ok') {
-    // A refused token keeps its address hits (a bot hammering bad tokens is still bounded); an outage gives them back.
-    if (verdict === 'unavailable') await giveBack(stores, taken, nowMs);
-    ctx.log.info({ event: 'support-contact', outcome: verdict === 'failed' ? 'captcha-failed' : 'captcha-unavailable' });
-    return verdict === 'failed' ? failure('forbidden', { reason: 'captcha' }) : failure('unavailable');
+  const honeypot = (body.website ?? '').trim() !== '';
+  if (honeypot || body.elapsedMs < SUPPORT_MIN_FILL_MS) {
+    ctx.log.info({ event: 'support-contact', outcome: honeypot ? 'bot-honeypot' : 'bot-fast' });
+    return { ok: true, value: undefined };
   }
 
   const key = `e:${emailKey(email, emailPepperOf(ctx.env.vars, ctx.env.class))}`;
@@ -99,7 +96,7 @@ export const supportContactRoute: RouteRow = {
   path: '/api/support/contact',
   needs: ['redis'],
   body: supportContactBody,
-  // 5 000 characters of up to 4 UTF-8 bytes each, plus the token and the other fields.
+  // 5 000 characters of up to 4 UTF-8 bytes each, plus the other fields.
   maxBodyBytes: 32_768,
   handler: contact,
 };

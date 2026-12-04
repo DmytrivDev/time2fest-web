@@ -8066,10 +8066,10 @@
       "text": "z.infer<typeof supportContactBody>"
     },
     "packages/contracts/src/support.schemas.ts#supportContactBody": {
-      "text": "ZodObject<{ email: ZodPipe<ZodString, ZodEmail>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; message: ZodString; topic: ZodEnum<{ account: \"account\"; other: \"other\"; pass: \"pass\"; refund: \"refund\"; streams: \"streams\"; tech: \"tech\"; }>; turnstileToken: ZodString; }, $strict>"
+      "text": "ZodObject<{ elapsedMs: ZodNumber; email: ZodPipe<ZodString, ZodEmail>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; message: ZodString; topic: ZodEnum<{ account: \"account\"; other: \"other\"; pass: \"pass\"; refund: \"refund\"; streams: \"streams\"; tech: \"tech\"; }>; website: ZodOptional<ZodString>; }, $strict>"
     },
     "packages/contracts/src/support.ts#SUPPORT_CONTACT_REASONS": {
-      "text": "readonly [\"captcha\", \"captcha-off\", \"invalid-input\"]"
+      "text": "readonly [\"invalid-input\"]"
     },
     "packages/contracts/src/support.ts#SUPPORT_LOCALES": {
       "text": "readonly [\"uk\", \"en\", \"es\", \"fr\"]"
@@ -8080,11 +8080,20 @@
     "packages/contracts/src/support.ts#SUPPORT_MESSAGE_MIN": {
       "text": "10"
     },
+    "packages/contracts/src/support.ts#SUPPORT_MIN_FILL_MS": {
+      "text": "3000"
+    },
     "packages/contracts/src/support.ts#SUPPORT_TOPICS": {
       "text": "readonly [\"pass\", \"refund\", \"account\", \"streams\", \"tech\", \"other\"]"
     },
     "packages/contracts/src/support.ts#SupportContactBody": {
       "props": {
+        "elapsedMs": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
         "email": {
           "optional": false,
           "type": {
@@ -8109,8 +8118,8 @@
             "ref": "packages/contracts/src/support.ts#SupportTopic"
           }
         },
-        "turnstileToken": {
-          "optional": false,
+        "website": {
+          "optional": true,
           "type": {
             "text": "string"
           }
@@ -8259,6 +8268,14 @@
         "lib/api/contracts/rating.ts#RatingBoard: text appeared in a different shape",
         "lib/api/contracts/rating.ts#RatingService.subscribe: fn changed (\"subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: Readonly<Record<string, Stars>>) => void): Unsubscribe;\" -> \"subscribe(onRows: (rows: readonly RatingAggregate[], totalVotes: number, mine?: MineVotes) => void): Unsubscribe;\")",
         "lib/api/contracts/rating.ts#RatingVoteReason: declaration removed"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-04T22:26:34.860Z",
+      "changes": [
+        "packages/contracts/src/support.schemas.ts#supportContactBody: text changed (\"ZodObject<{ email: ZodPipe<ZodString, ZodEmail>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; message: ZodString; topic: ZodEnum<{ account: \\\"account\\\"; other: \\\"other\\\"; pass: \\\"pass\\\"; refund: \\\"refund\\\"; streams: \\\"streams\\\"; tech: \\\"tech\\\"; }>; turnstileToken: ZodString; }, $strict>\" -> \"ZodObject<{ elapsedMs: ZodNumber; email: ZodPipe<ZodString, ZodEmail>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; message: ZodString; topic: ZodEnum<{ account: \\\"account\\\"; other: \\\"other\\\"; pass: \\\"pass\\\"; refund: \\\"refund\\\"; streams: \\\"streams\\\"; tech: \\\"tech\\\"; }>; website: ZodOptional<ZodString>; }, $strict>\")",
+        "packages/contracts/src/support.ts#SUPPORT_CONTACT_REASONS: text changed (\"readonly [\\\"captcha\\\", \\\"captcha-off\\\", \\\"invalid-input\\\"]\" -> \"readonly [\\\"invalid-input\\\"]\")",
+        "packages/contracts/src/support.ts#SupportContactBody.turnstileToken: property removed"
       ]
     }
   ]

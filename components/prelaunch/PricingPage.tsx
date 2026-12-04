@@ -129,7 +129,18 @@ function Body() {
               <tr className={pg.pricingPriceRow}>
                 <th scope="row">{t('priceRow')}</th>
                 <td>{t('priceFree')}</td>
-                <td>{t('pricePass')}</td>
+                <td>
+                  {/* 5.12: «$7» — у першому рядку на рівні з «Ціна» й «Безплатно»; «разово» на телефоні — другим рядком. */}
+                  {(() => {
+                    const [amount, ...rest] = t('pricePass').split(' ');
+                    return (
+                      <>
+                        <span className={pg.pricingAmount}>{amount}</span>
+                        {rest.length ? <span className={pg.pricingOnce}> {rest.join(' ')}</span> : null}
+                      </>
+                    );
+                  })()}
+                </td>
               </tr>
               {/* Пакет 4.7: «Ціна · Безплатно · $7 разово» — один рядок на одному рівні, кнопка — рядком нижче
                   (на телефоні рядка немає — кнопка під таблицею). */}

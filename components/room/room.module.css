@@ -615,6 +615,20 @@ button.slot:hover .slotCircle {
     flex: none;
     width: 260px;
   }
+  /* Передстарт (правило каруселей 5.1): стрічка на всю ширину екрана з обох боків, відступ від краю = проміжку
+     між картками (16 px), прилипання до початку картки з цим відступом, краї м’яко згасають. */
+  :global([data-locale]) .howGrid {
+    gap: 16px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  }
+  :global([data-locale]) .howGrid > li {
+    scroll-snap-align: start;
+  }
 }
 .howCard {
   overflow: hidden;

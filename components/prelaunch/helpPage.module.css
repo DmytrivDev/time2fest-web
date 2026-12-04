@@ -1,0 +1,145 @@
+/* «Допомога» (пакет 5.21): часті питання (усі відкриті, на десктопі — дві колонки рівними парами) → форма → коротко про
+   сайт. Картки — вигляд «Коротко про головне» головної у відкритому стані; заголовки — секцій сторінки. */
+.head.head {
+  padding-top: var(--spacing-6);
+}
+.h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.faqSec {
+  margin-top: 40px;
+}
+.faq {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.qa {
+  padding: 20px 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.q.q {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.a.a {
+  margin: 8px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.link {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Форма: на десктопі заголовок і пояснення — ліворуч, картка форми — праворуч (ті самі колонки, що в питань). */
+.formSec {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  align-items: start;
+  margin-top: 56px;
+}
+.formIntro {
+  padding-top: 4px;
+}
+.formLead.formLead {
+  margin: 12px 0 0;
+  max-width: 460px;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.formSec [data-help-form] {
+  margin-top: 0;
+  max-width: none;
+}
+
+.moreSec {
+  margin-top: 64px;
+  padding-bottom: 96px;
+}
+.more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.moreItem {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.moreTitle.moreTitle {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+.moreText.moreText {
+  margin: 6px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+@media (max-width: 1023.98px) {
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767.98px) {
+  .head.head {
+    padding-top: var(--spacing-4);
+  }
+  .h2 {
+    font-size: 23px;
+  }
+  .faqSec {
+    margin-top: 28px;
+  }
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .qa {
+    padding: 16px 18px;
+  }
+  .q.q {
+    font-size: 16px;
+  }
+  .formSec {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 40px;
+  }
+  .formLead.formLead {
+    font-size: 15px;
+  }
+  .moreSec {
+    margin-top: 48px;
+    padding-bottom: 64px;
+  }
+  .more {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -78,3 +78,86 @@ html[data-has-chat-dock] body {
 html[data-chat-dock-pad][data-has-chat-dock] body {
   padding-bottom: var(--chat-dock-pad) !important; /* сильніше за inline-відступ смуги cookies */
 }
+
+/* Передстарт, телефон — правило каруселей (5.1, рішення власника 4.12): стрічка доходить до країв блоку з обох боків
+   і заходить під них; відступ від краю до першої/останньої картки = проміжку між картками (16 px); прилипання — з тим
+   самим відступом; краї м’яко згасають, як стрічка країн поясу. Клас ставлять стрічки спільних компонентів. */
+@media (max-width: 767.98px) {
+  [data-locale] .t2f-rail-bleed {
+    gap: 16px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
+  }
+}
+
+/* Передстарт, шторки на телефоні й планшеті-портреті (5.8): верстка — точно як шторка меню на Vercel (`SideDialog`,
+   `components/shell/menu.module.css`): радіус 22, ручка 40 × 4 кольору #5b5b66 за 8 px від верху, шапка 48 px — назва
+   17/700 і × по центру рядка. Свайп униз за ручку й шапку закриває шторку (`useSwipeDown` у `Sheet`). */
+@media (max-width: 767.98px), (min-width: 768px) and (max-width: 1199.98px) and (orientation: portrait) {
+  html[data-locale-status] [data-sheet] {
+    border-radius: 22px 22px 0 0;
+  }
+  html[data-locale-status] [data-sheet] > [data-swipe-zone]:first-child {
+    position: relative;
+    height: 12px;
+    align-items: flex-end;
+    padding: 0;
+  }
+  /* Широка зона захоплення навколо ручки, як на Vercel. */
+  html[data-locale-status] [data-sheet] > [data-swipe-zone]:first-child::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -4px;
+  }
+  html[data-locale-status] [data-sheet] > [data-swipe-zone]:first-child > span {
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: #5b5b66;
+  }
+  html[data-locale-status] [data-sheet] [data-board-header]:not(:has([data-back-row])) {
+    align-items: center;
+    min-height: 48px;
+    padding: 0 4px 0 16px;
+  }
+  html[data-locale-status] [data-sheet] [data-board-header]:not(:has([data-back-row])) > div:first-child {
+    padding-top: 0;
+  }
+  html[data-locale-status] [data-sheet] [data-board-header] .t2f-board-title {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  /* Вміст меню — одразу під шапкою, як на Vercel (без верхнього поля вікна). */
+  html[data-locale-status] [data-sheet] div:has(> [data-menu-body]) {
+    padding-top: 0;
+  }
+}
+
+/* Передстарт, телефон — сцена відліку сторінки країни (5.10): блок відліку вгорі сцени (≈ 20 px від верху), між «До півночі»
+   і цифрами — трохи більше повітря. */
+@media (max-width: 767.98px) {
+  [data-locale] [data-scene-count-col] {
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+  [data-locale] [data-scene-countdown] {
+    gap: 6px;
+  }
+}
+
+/* Передстарт — вхід кодом (5.15): рядок «Новий код можна попросити через 0:25» не впритул до «Надіслати ще раз». */
+[data-locale] [data-resend-in] {
+  margin-top: 10px;
+}
+
+/* Передстарт — рівний перенос рядків (5.20): без висячих коротких слів у кінці абзаців і підписів (`pretty`, успадковується
+   всім текстом), заголовки — рядками рівної довжини (`balance`). Усі 4 мови. */
+html[data-locale-status] body {
+  text-wrap: pretty;
+}
+html[data-locale-status] :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}

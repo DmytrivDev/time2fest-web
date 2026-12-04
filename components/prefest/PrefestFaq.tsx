@@ -107,7 +107,9 @@ export function PrefestFaq() {
   const { model, site } = usePrefest();
   const ready = useClientReady();
 
-  const MARK = '';
+  // Мітка місця часу до гідратації (символ приватної зони Unicode — у тексті його не буває; порожній рядок ділив би
+  // відповідь на окремі літери, і скелетон лишався б і після гідратації — 5.7).
+  const MARK = '\uE000';
   const when = ready
     ? t('dateAt', { date: dayMonth(model.firstMidnightMs), time: clock(model.firstMidnightMs) })
     : MARK;
