@@ -1,7 +1,11 @@
 /** SPEC-19 W50 (NFR-7): the pure reminder-mail capacity estimate and the template's unit-level facts. */
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { CAPACITY_FACTOR, isCapacityShort, reminderRoomLeft } from '../../src/domain/notifications/capacity';
+import { unsubscribeKeyOf } from '../../src/domain/notifications/unsubscribe';
 import { reminderMail, reminderMailId } from '../../src/mail/templates/reminder';
+
+const KEY = unsubscribeKeyOf('test-secret');
 
 describe('reminder capacity', () => {
   it('room left is 80 % of the ceiling minus what was sent, never negative', () => {
@@ -21,7 +25,7 @@ describe('reminder capacity', () => {
 });
 
 describe('reminder mail template', () => {
-  const base = { id: reminderMailId('s1', '2026-27', 1), from: 'Time2Fest <x@mail.time2fest.com>', to: 'a@t2f.test', events: [{ name: 'Fiji', url: 'https://time2fest.com/country/fiji/?e=ev1' }], unsubscribeUrl: 'https://time2fest.com/api/unsubscribe/reminders?t=abc', siteUrl: 'https://time2fest.com' };
+  const base = { id: reminderMailId(KEY, 's1', '2026-27', 1), from: 'Time2Fest <x@mail.time2fest.com>', to: 'a@t2f.test', events: [{ name: 'Fiji', url: 'https://time2fest.com/country/fiji/?e=ev1' }], unsubscribeUrl: 'https://time2fest.com/api/unsubscribe/reminders?t=abc', siteUrl: 'https://time2fest.com' };
 
   it('has the one-click headers, class reminder, an unsubscribe link and no account data, in four locales', () => {
     for (const locale of ['uk', 'en', 'es', 'fr'] as const) {
@@ -38,8 +42,20 @@ describe('reminder mail template', () => {
   });
 
   it('the id is stable per (account, season, midnight) and hides the subject', () => {
-    expect(reminderMailId('s1', '2026-27', 1)).toBe(reminderMailId('s1', '2026-27', 1));
-    expect(reminderMailId('s1', '2026-27', 1)).not.toBe(reminderMailId('s1', '2026-27', 2));
-    expect(reminderMailId('s1', '2026-27', 1)).toMatch(/^[0-9a-f-]{36}$/);
+    expect(reminderMailId(KEY, 's1', '2026-27', 1)).toBe(reminderMailId(KEY, 's1', '2026-27', 1));
+    expect(reminderMailId(KEY, 's1', '2026-27', 1)).not.toBe(reminderMailId(KEY, 's1', '2026-27', 2));
+    expect(reminderMailId(KEY, 's1', '2026-27', 1)).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('the id is a keyed hash: not a plain hash of the subject, and another key gives another id', () => {
+    const id = reminderMailId(KEY, 's1', '2026-27', 1);
+    const plain = createHash('sha256').update('reminder:s1:2026-27:1').digest('hex');
+    const plainSubject = createHash('sha256').update('s1').digest('hex');
+    const flat = id.replace(/-/g, '');
+    expect(flat).not.toBe(plain.slice(0, 32));
+    expect(id).not.toContain('s1');
+    expect(flat).not.toContain(plainSubject.slice(0, 8));
+    expect(reminderMailId(unsubscribeKeyOf('other'), 's1', '2026-27', 1)).not.toBe(id);
+    expect(reminderMail({ ...base, id, locale: 'en' }).headers['Message-ID']).toBe(`<${id}@mail.time2fest.com>`);
   });
 });

@@ -3,8 +3,9 @@
  * midnight is near with links to their pages, an unsubscribe link and the one-click headers. Minimal personal data: no
  * name, no nick, no account id; the unsubscribe token is opaque.
  */
-import { createHash } from 'node:crypto';
+import { createHmac } from 'node:crypto';
 import type { MailMessage } from '../ports';
+import { esc, mailButton, mailFrame } from './layout';
 import { consentMailLocale, sitePage, type ConsentMailLocale } from './passPurchaseConsent';
 
 export interface ReminderEvent {
@@ -26,11 +27,11 @@ export interface ReminderMailInput {
 
 const DOMAIN = 'mail.time2fest.com';
 
-const WORDS: Record<ConsentMailLocale, { subject: string; lead: string; stream: string; why: string; off: string; manage: string }> = {
+const WORDS: Record<ConsentMailLocale, { subject: string; lead: string; open: string; why: string; off: string; manage: string }> = {
   uk: {
     subject: 'Time2Fest: трансляція Нового року скоро почнеться',
     lead: 'За кілька хвилин північ настане тут:',
-    stream: 'Трансляція вже готується: відкрийте сторінку країни.',
+    open: 'Відкрити',
     why: 'Ви отримали цей лист, бо ввімкнули нагадування на пошту у своєму кабінеті Time2Fest.',
     off: 'Відписатися від нагадувань',
     manage: 'Налаштування',
@@ -38,7 +39,7 @@ const WORDS: Record<ConsentMailLocale, { subject: string; lead: string; stream: 
   en: {
     subject: 'Time2Fest: the New Year stream starts soon',
     lead: 'Midnight arrives in a few minutes in:',
-    stream: 'The stream is getting ready: open the country page.',
+    open: 'Open',
     why: 'You get this letter because you turned on email reminders in your Time2Fest account.',
     off: 'Unsubscribe from reminders',
     manage: 'Settings',
@@ -46,7 +47,7 @@ const WORDS: Record<ConsentMailLocale, { subject: string; lead: string; stream: 
   es: {
     subject: 'Time2Fest: la transmisión de Año Nuevo empieza pronto',
     lead: 'En unos minutos llega la medianoche en:',
-    stream: 'La transmisión se está preparando: abre la página del país.',
+    open: 'Abrir',
     why: 'Recibes este correo porque activaste los recordatorios por email en tu cuenta de Time2Fest.',
     off: 'Cancelar los recordatorios',
     manage: 'Ajustes',
@@ -54,20 +55,18 @@ const WORDS: Record<ConsentMailLocale, { subject: string; lead: string; stream: 
   fr: {
     subject: 'Time2Fest : la diffusion du Nouvel An commence bientôt',
     lead: 'Dans quelques minutes, minuit arrive à :',
-    stream: 'La diffusion se prépare : ouvrez la page du pays.',
+    open: 'Ouvrir',
     why: 'Vous recevez ce message car vous avez activé les rappels par e-mail dans votre compte Time2Fest.',
     off: 'Se désabonner des rappels',
     manage: 'Réglages',
   },
 };
 
-/** Same id on every try for one (account, season, midnight): Message-ID and the idempotency key; the hash hides the id. */
-export function reminderMailId(subject: string, season: string, midnight: number): string {
-  const h = createHash('sha256').update(`reminder:${subject}:${season}:${midnight}`).digest('hex');
+/** Same id on every try for one (account, season, midnight): Message-ID and the idempotency key; a keyed hash (HMAC with the key derived from the auth secret): the id cannot be guessed or matched to a subject. */
+export function reminderMailId(key: Buffer, subject: string, season: string, midnight: number): string {
+  const h = createHmac('sha256', key).update(`t2f:reminder-mail:v1:${subject}:${season}:${midnight}`).digest('hex');
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }
-
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function reminderMail(input: ReminderMailInput): MailMessage {
   const locale = consentMailLocale(input.locale);
@@ -77,19 +76,24 @@ export function reminderMail(input: ReminderMailInput): MailMessage {
     w.lead,
     ...input.events.map((e) => `- ${e.name}: ${e.url}`),
     '',
-    w.stream,
-    '',
     w.why,
     `${w.off}: ${input.unsubscribeUrl}`,
     `${w.manage}: ${settings}`,
   ].join('\n');
-  const html =
-    `<!doctype html><html lang="${locale}"><body style="font-family:Arial,sans-serif">` +
-    `<p>${esc(w.lead)}</p><ul>` +
-    input.events.map((e) => `<li><a href="${esc(e.url)}">${esc(e.name)}</a></li>`).join('') +
-    `</ul><p>${esc(w.stream)}</p>` +
-    `<p style="color:#666;font-size:12px">${esc(w.why)}<br>` +
-    `<a href="${esc(input.unsubscribeUrl)}">${esc(w.off)}</a> · <a href="${esc(settings)}">${esc(w.manage)}</a></p></body></html>`;
+  const rows = input.events
+    .map(
+      (e) =>
+        `<tr><td style="padding:8px 0;font-size:17px;font-weight:bold">${esc(e.name)}</td>` +
+        `<td align="right" style="padding:8px 0">${mailButton(e.url, w.open)}</td></tr>`,
+    )
+    .join('');
+  const html = mailFrame({
+    locale,
+    bodyHtml: `<p style="margin:0 0 12px">${esc(w.lead)}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>`,
+    footerHtml:
+      `${esc(w.why)}<br><a href="${esc(input.unsubscribeUrl)}" style="color:#6b6b73">${esc(w.off)}</a> · ` +
+      `<a href="${esc(settings)}" style="color:#6b6b73">${esc(w.manage)}</a>`,
+  });
   return {
     id: input.id,
     to: input.to,

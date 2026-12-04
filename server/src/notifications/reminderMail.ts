@@ -32,6 +32,23 @@ export interface ReminderCountry {
   name: Readonly<Record<string, string | undefined>>;
 }
 
+/**
+ * The country name in the letter's locale: the catalog name of that locale, else `Intl.DisplayNames` by ISO (what the site
+ * uses for non-uk names), else the catalog `en`, else the slug. Never the Ukrainian name in a non-uk letter.
+ */
+export function reminderCountryName(locale: string, iso: string, c: ReminderCountry): string {
+  const own = c.name[locale];
+  if (own !== undefined && own !== '') return own;
+  if (locale === 'uk') return c.name.en ?? c.slug;
+  try {
+    const shown = new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' }).of(iso);
+    if (shown !== undefined && shown !== '') return shown;
+  } catch {
+    // an unknown ISO code or no ICU data: fall through to the catalog `en`
+  }
+  return c.name.en ?? c.slug;
+}
+
 export interface ReminderDeps {
   db(): Promise<RightsQuery>;
   /** `undefined` without a mail service (nothing is claimed then). */
@@ -131,14 +148,14 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
     const list = r.events.flatMap((eventId) => {
       const c = countryOf(events.get(eventId) ?? '');
       if (c === undefined) return [];
-      const name = c.name[locale] ?? c.name.en ?? c.name.uk ?? c.slug;
+      const name = reminderCountryName(locale, events.get(eventId) ?? '', c);
       return [{ name, url: sitePage(site, locale, `/country/${c.slug}/?e=${encodeURIComponent(eventId)}`) }];
     });
     let outcome = 'sent';
     if (list.length === 0) {
       outcome = 'no-events';
     } else {
-      const id = reminderMailId(r.subject_id, season, midnight);
+      const id = reminderMailId(key, r.subject_id, season, midnight);
       const res = await sender.send(
         reminderMail({
           id,
