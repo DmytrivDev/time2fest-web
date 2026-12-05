@@ -54,8 +54,4 @@
     padding-inline: 12px;
     white-space: nowrap;
   }
-  /* Стрілка «›» на телефоні не влазить: без неї «Додати в графік» і «Інші країни поясу» стають в один ряд (uk від 320). */
-  .pair.pair > [data-country-action='zone'] > svg {
-    display: none;
-  }
 }

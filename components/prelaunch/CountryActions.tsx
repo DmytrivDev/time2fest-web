@@ -140,9 +140,8 @@ export function CountryActions({
           {t('schedule')}
         </Button>
       ) : null}
-      <Button variant="secondary" aria-haspopup="dialog" data-country-action="zone" onClick={openZone}>
+      <Button variant="secondary" iconLeft="globe" aria-haspopup="dialog" data-country-action="zone" onClick={openZone}>
         {t('zone')}
-        <Icon name="chevron-right" size={16} strokeWidth={2} />
       </Button>
       </div>
       <span className="flex-1" />
