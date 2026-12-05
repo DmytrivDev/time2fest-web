@@ -28,6 +28,7 @@ export function signInCodeMail(input: SignInCodeInput): MailMessage {
   const text = [`${w.lead} ${code}`, '', w.ttl, w.ignore].join('\n');
   const html = mailFrame({
     locale,
+    noLinks: true,
     title: w.subject(code),
     preheader: w.ttl,
     bodyHtml: mailH1(w.h1) + mailP(esc(w.lead)) + mailCodeBox(code) + mailP(esc(w.ttl)) + mailMuted(esc(w.ignore)),

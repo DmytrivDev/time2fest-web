@@ -13,7 +13,7 @@ const FORMAL = /Введіть|проігноруйте|Підтвердіть|I
 const frameC = (html: string) => {
   expect(html).toContain('background:#121214'); // black page around
   expect(html).toContain('bgcolor="#ffffff"'); // white card
-  expect(html).toContain('Time2Fest</a>');
+  expect(html).toMatch(/Time2Fest<\/(a|span)>/);
   expect(html).toContain('celebrate the world');
   expect(html).not.toMatch(/<img|background-image|url\(/);
 };
@@ -45,6 +45,14 @@ describe('signInCodeMail', () => {
     expect(m.headers['Resend-Idempotency-Key']).toBe('abc123');
     expect(m.headers['X-Entity-Ref-ID']).toBe('abc123');
     expect(m.headers['Message-ID']).toBe('<abc123@mail.time2fest.com>');
+  });
+});
+
+describe('code letters carry no link (AC-36)', () => {
+  it.each(['uk', 'en', 'es', 'fr'] as const)('%s', (locale) => {
+    const a = signInCodeMail({ code: '482917', id: 's', from: 'T <x@mail.time2fest.com>', locale });
+    const b = changeEmailCodeMail({ code: '731058', id: 'c', from: 'T <x@mail.time2fest.com>', to: 'a@b.c', locale });
+    for (const m of [a, b]) expect(`${m.text}${m.html}`).not.toMatch(/https?:/);
   });
 });
 

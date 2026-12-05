@@ -53,7 +53,8 @@ const cancel = (a: Account) => call(a, '/api/me/email', 'DELETE');
 /** The code of the newest change mail to `to`. */
 async function codeTo(to: string): Promise<string> {
   const m = await waitForMessage(MAILPIT_API, to, 8_000);
-  expect(m.subject).toContain('зміни пошти');
+  // The letter language follows the request (no Referer / Accept-Language → en): either subject is the change-email one.
+  expect(m.subject).toMatch(/зміни пошти|email change/);
   expect(m.text).not.toMatch(/https?:\/\//);
   const code = /(\d{6})/.exec(m.subject)?.[1];
   expect(code).toMatch(/^\d{6}$/);

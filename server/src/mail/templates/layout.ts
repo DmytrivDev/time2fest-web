@@ -94,6 +94,8 @@ export interface MailFrameInput {
   readonly preheader?: string;
   /** Site root for the wordmark link. */
   readonly siteUrl?: string;
+  /** Code letters carry no link at all (AC-36: a code mail has no link): the wordmark is plain text. */
+  readonly noLinks?: boolean;
 }
 
 export function mailFrame(input: MailFrameInput): string {
@@ -123,7 +125,7 @@ export function mailFrame(input: MailFrameInput): string {
   }
 </style>`;
   return (
-    `<!doctype html><html lang="${esc(input.locale)}" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8">` +
+    `<!doctype html><html lang="${esc(input.locale)}"><head><meta charset="utf-8">` +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting">' +
     '<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">' +
     `<title>${esc(input.title ?? 'Time2Fest')}</title>${style}</head>` +
@@ -131,7 +133,7 @@ export function mailFrame(input: MailFrameInput): string {
     (input.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(input.preheader)}</div>` : '') +
     `<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.dark}" style="background:${C.dark}"><tr><td align="center" class="outer" style="padding:24px 12px">` +
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">' +
-    `<tr><td class="px" style="padding:6px 32px 20px"><div style="text-align:left"><a href="${esc(site)}/" style="text-decoration:none;font:bold 24px/26px ${F};letter-spacing:0.5px;color:${C.coral}">Time2Fest</a>` +
+    `<tr><td class="px" style="padding:6px 32px 20px"><div style="text-align:left">${input.noLinks ? `<span style="font:bold 24px/26px ${F};letter-spacing:0.5px;color:${C.coral}">Time2Fest</span>` : `<a href="${esc(site)}/" style="text-decoration:none;font:bold 24px/26px ${F};letter-spacing:0.5px;color:${C.coral}">Time2Fest</a>`}` +
     `<div style="font:13px/18px ${F};color:${C.yellow};padding-top:2px">celebrate the world</div></div></td></tr>` +
     `<tr><td class="px card t" bgcolor="#ffffff" style="background:#ffffff;padding:30px 32px 32px;font:16px/24px ${F};color:${C.text};border-radius:12px">${input.bodyHtml}</td></tr>` +
     `<tr><td class="px" style="padding:22px 32px 8px"><div style="font:bold 13px/20px ${F};color:${C.footer}">${esc(tag)}</div>` +
