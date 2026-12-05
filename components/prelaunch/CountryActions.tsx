@@ -13,7 +13,7 @@
  */
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useOfferWindows } from '@/components/offers/useOfferWindows';
 import { usePrefest } from '@/components/prefest/PrefestContext';
 import { Button } from '@/components/primitives/Button';
@@ -27,7 +27,8 @@ import { useSchedule } from '@/lib/api/hooks/auth';
 import { getData } from '@/lib/data/load';
 import { formatClock } from '@/lib/i18n/time';
 import { utcLabel } from '@/lib/map/model';
-import { countryShareSvg, type ShareScene } from '@/lib/prelaunch/countryShareImage';
+import { countryShareSvg } from '@/lib/prelaunch/countryShareImage';
+import { useInlineImages } from '@/lib/share/useInlineImages';
 import { PAGES } from '@/lib/prelaunch/href';
 import { dayMonth } from '@/lib/prefest/format';
 import { scheduleCountry } from '@/lib/schedule/scheduleCountry';
@@ -38,31 +39,6 @@ import { useKitScheduleArt } from './SchedulePrelaunch';
 import x from './countryActions.module.css';
 
 const SHARE_ID = 'O-COUNTRY-SHARE';
-
-/** Сцена як `data:`-URI для картинки поширення (SVG у `<img>` зовнішніх адрес не вантажить). */
-function useSceneUri(src: string | undefined): ShareScene | null {
-  const [uri, setUri] = useState<ShareScene | null>(null);
-  useEffect(() => {
-    if (!src) return;
-    let alive = true;
-    fetch(src)
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-      .then((svg) => {
-        if (!alive) return;
-        const bytes = new TextEncoder().encode(svg);
-        let bin = '';
-        bytes.forEach((b) => (bin += String.fromCharCode(b)));
-        const w = Number(/<svg[^>]*\swidth="([\d.]+)"/.exec(svg)?.[1]);
-        const h = Number(/<svg[^>]*\sheight="([\d.]+)"/.exec(svg)?.[1]);
-        setUri({ uri: `data:image/svg+xml;base64,${btoa(bin)}`, aspect: w > 0 && h > 0 ? w / h : 1.5 });
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [src]);
-  return uri;
-}
 
 export function CountryActions({
   iso,
@@ -88,7 +64,8 @@ export function CountryActions({
   const { requestSchedule } = useOfferWindows();
   const mySchedule = useSchedule();
   const now = useNow({ granularity: 'minute' });
-  const sceneUri = useSceneUri(sceneSrc);
+  const images = useInlineImages([sceneSrc]);
+  const sceneUri = (sceneSrc && images.get(sceneSrc)) || null;
   useKitScheduleArt();
 
   const eventId = scheduleCountry(getData(), iso, zoneId, now)?.eventId;

@@ -54,6 +54,20 @@
     "stamp": {
       "more": "También en la sala:",
       "all": "Todos en el pasaporte"
+    },
+    "postcard": {
+      "chipBefore": "Sala de visualización",
+      "chipLive": "En vivo ahora",
+      "beforeTitle1": "Recibamos",
+      "beforeTitle2": "el Año Nuevo juntos",
+      "beforeSub": "31 de diciembre · el Año Nuevo 38 veces en vivo y un chat común",
+      "date": "31.12",
+      "firstLine": "primera medianoche: {time} en tu hora",
+      "liveTitle1": "Año Nuevo",
+      "liveTitle2": "{count, plural, one {en # ciudad} other {en # ciudades}}",
+      "liveSub": "Mira conmigo: la misma sala",
+      "liveTag": "EN VIVO",
+      "footLead": "Año Nuevo 38 veces, en vivo en"
     }
   },
   "share": {
@@ -558,7 +572,7 @@
       "euQ": "Estoy en la UE o en el Reino Unido: ¿y los 14 días?",
       "euA": "Conservas el derecho de desistimiento de 14 días si antes del pago no marcaste la casilla de entrega inmediata. El reembolso en 30 días vale para todos. Detalles en los <terms>Términos</terms>.",
       "whenQ": "¿Cuándo se puede comprar?",
-      "whenA": "La venta se abrirá más cerca de la fiesta. El pase se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
+      "whenA": "Puedes conseguir el pase con antelación o durante la fiesta. Se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
     },
     "helpForm": {
       "formLabel": "Formulario de contacto",

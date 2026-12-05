@@ -54,6 +54,20 @@
     "stamp": {
       "more": "Also in the room:",
       "all": "All in the passport"
+    },
+    "postcard": {
+      "chipBefore": "Watch room",
+      "chipLive": "Live now",
+      "beforeTitle1": "Let’s ring in",
+      "beforeTitle2": "the New Year together",
+      "beforeSub": "31 December · New Year 38 times live, plus a shared chat",
+      "date": "Dec 31",
+      "firstLine": "first midnight — {time} your time",
+      "liveTitle1": "New Year",
+      "liveTitle2": "{count, plural, one {in # city} other {in # cities}}",
+      "liveSub": "Watch with me — the same room",
+      "liveTag": "LIVE",
+      "footLead": "New Year 38 times — live on"
     }
   },
   "share": {
@@ -1122,7 +1136,7 @@
       "euQ": "I’m in the EU or UK — what about the 14 days?",
       "euA": "Your 14-day right of withdrawal stays if you did not tick the box for immediate delivery before payment. The 30-day refund applies to everyone. Details are in the <terms>Terms</terms>.",
       "whenQ": "When can I buy it?",
-      "whenA": "Sales open closer to the celebration. The Pass is sold only for the current New Year: it is not sold after the {season} celebration ends."
+      "whenA": "You can get the Pass in advance or during the celebration. It is sold only for the current New Year: it is not sold after the {season} celebration ends."
     },
     "helpForm": {
       "formLabel": "Contact form",
