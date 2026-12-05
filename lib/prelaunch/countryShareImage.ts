@@ -4,6 +4,7 @@
  * адреси всередині SVG там не вантажаться); немає — темно-синій прямокутник у кольорах сцен.
  */
 import { SHARE_SIZE, type ShareRatio } from '@/lib/offers/shareImage';
+import { SHARE_FONT_FAMILY } from '@/lib/share/shareFont';
 
 export interface CountryShareText {
   /** «31 грудня · 22:45 за твоїм часом». */
@@ -30,11 +31,11 @@ export interface ShareScene {
   aspect: number;
 }
 
-export function countryShareSvg(ratio: ShareRatio, scene: ShareScene | null, text: CountryShareText): string {
+export function countryShareSvg(ratio: ShareRatio, scene: ShareScene | null, text: CountryShareText, fontStyle = ''): string {
   const { w, h } = SHARE_SIZE[ratio];
   const story = ratio === 'story';
   const cx = w / 2;
-  const font = 'font-family="Manrope, \'Segoe UI\', Arial, sans-serif"';
+  const font = `font-family="${SHARE_FONT_FAMILY}"`;
   const bursts = (
     [
       [0.13, 0.04, '#E8837F', 2.2],
@@ -66,7 +67,7 @@ export function countryShareSvg(ratio: ShareRatio, scene: ShareScene | null, tex
     ? `<image href="${scene.uri}" x="${cardX + (cardW - iw) / 2}" y="${cardY + (cardH - ih) / 2}" width="${iw}" height="${ih}"/>`
     : `<rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" fill="#272445"/>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-<defs><g id="bf"><circle r="15" fill="none" stroke="currentColor" stroke-width="13" stroke-dasharray="1.4 6.5"/><circle r="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 6.7"/><circle r="2.6" fill="currentColor"/></g>
+${fontStyle}<defs><g id="bf"><circle r="15" fill="none" stroke="currentColor" stroke-width="13" stroke-dasharray="1.4 6.5"/><circle r="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 6.7"/><circle r="2.6" fill="currentColor"/></g>
 <clipPath id="sc"><rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="16"/></clipPath></defs>
 <rect width="${w}" height="${h}" fill="#121214"/>
 <g opacity="0.38">${bursts}</g>

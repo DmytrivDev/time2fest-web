@@ -65,7 +65,7 @@
       "firstLine": "primera medianoche: {time} en tu hora",
       "liveTitle1": "Año Nuevo",
       "liveTitle2": "{count, plural, one {en # ciudad} other {en # ciudades}}",
-      "liveSub": "Mira conmigo: la misma sala",
+      "liveSub": "Lo vemos juntos en la sala de visualización",
       "liveTag": "EN VIVO",
       "footLead": "Año Nuevo 38 veces, en vivo en"
     }
@@ -276,7 +276,7 @@
       "titleIn": "Año Nuevo {inCountry}",
       "streamSoon": "Cerca de la celebración, aquí aparecerá una transmisión.",
       "actions": {
-        "schedule": "Añadir a mi programa",
+        "schedule": "Añadir al programa",
         "scheduled": "En mi programa",
         "scheduleRemoveAria": "Quitar del programa: {country}",
         "zone": "Otros países de la zona",

@@ -30,20 +30,32 @@
 .remove:hover {
   background: rgba(252, 226, 134, 0.16);
 }
-/* Телефон: дві колонки рівними парами (графік · пояс, кімната · поділитись). */
+/* Пара кнопок: на десктопі — частина одного ряду. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+/* Телефон: два ряди на всю ширину (графік · пояс, кімната · поділитись); кнопки ростуть від ширини тексту. Не влазить
+   пара в рядок — кожна кнопка окремим рядком на всю ширину (перенос `flex-wrap` + ріст). */
 @media (max-width: 767.98px) {
-  .row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Подвійний клас — сильніше за `home.actions` (`align-items: center`), що йде пізніше. */
+  .row.row {
+    flex-direction: column;
+    align-items: stretch;
   }
   .row > :global(.flex-1) {
     display: none;
   }
-  .row.row > * {
-    min-width: 0;
+  .pair.pair > * {
+    flex: 1 1 auto;
     justify-content: center;
-    padding-inline: 10px;
-    white-space: normal;
-    text-align: center;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  /* Стрілка «›» на телефоні не влазить: без неї «Додати в графік» і «Інші країни поясу» стають в один ряд (uk від 320). */
+  .pair.pair > [data-country-action='zone'] > svg {
+    display: none;
   }
 }

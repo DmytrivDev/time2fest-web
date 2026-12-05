@@ -287,6 +287,7 @@ describe('NFR-2 no module state: equal arguments give equal results', () => {
     seasonMoments: () => rules.seasonMoments({ seasonId: 's', zones: [{ zoneId: 'z', midnightMs: m }], events: [{ eventId: 'e', zoneId: 'z', countryIso: 'XX', momentMs: m, sortIndex: 0 }] }),
     stampAcceptUntil: () => rules.stampAcceptUntil(m, D),
     stampGrantedAt: () => rules.stampGrantedAt(m),
+    streamStartAt: () => rules.streamStartAt(m),
     toRuntime: () => rules.toRuntime(now, { id: 'e', midnightUtc: ev.midnightUtc, midnightMs: m }),
     toastSeason: () => rules.toastSeason(now, data, D),
     toastsOpenAt: () => rules.toastsOpenAt(data),
@@ -294,6 +295,9 @@ describe('NFR-2 no module state: equal arguments give equal results', () => {
     zoneState: () => rules.zoneState(now, zones[1]!, zones),
   };
 
+  it('streamStartAt is 15 minutes before midnight', () => {
+    expect(rules.streamStartAt(m)).toBe(m - 15 * MIN);
+  });
   it('covers every exported function', () => {
     const exported = Object.entries(rules)
       .filter(([, v]) => typeof v === 'function')

@@ -55,4 +55,12 @@ describe('reminder letter language', () => {
     const m = reminderMail({ ...base, siteUrl: 'https://staging.time2fest.com/', locale: 'en', events: [{ name: 'Fiji', url: 'u', iso: 'fj' }] });
     expect(m.html).toContain('src="https://staging.time2fest.com/mail/flags/fj.png"');
   });
+  it('a city, when given, shows as «місто · 00:00» under the country; the footer has no gendered forms', () => {
+    const m = reminderMail({ ...base, locale: 'uk', events: [{ name: 'Японія', url: 'u', iso: 'JP', city: 'Токіо' }] });
+    expect(m.html).toContain('Токіо · 00:00');
+    expect(m.text).toContain('Токіо · 00:00');
+    expect(m.html).toContain('Цей лист прийшов, бо в кабінеті Time2Fest увімкнено нагадування на пошту.');
+    expect(m.html).not.toMatch(/\(-ла\)/);
+    expect(mailOf('uk').html).not.toContain('· 00:00');
+  });
 });

@@ -6,6 +6,7 @@
  * Усі картинки — `data:`-URI (`useInlineImages`); немає — синій прямокутник у кольорах сцен.
  */
 import { SHARE_SIZE, type ShareRatio } from '@/lib/offers/shareImage';
+import { SHARE_FONT_FAMILY } from '@/lib/share/shareFont';
 
 export interface PostcardImage {
   uri: string;
@@ -133,6 +134,8 @@ export function roomPostcardSvg(
   first: PostcardCell | null,
   text: PostcardText,
   logo: PostcardImage | null,
+  /** `<style>` з вбудованим Manrope (`shareFontStyle`). */
+  fontStyle = '',
 ): string {
   clipN = 0;
   const { w, h } = SHARE_SIZE[ratio];
@@ -170,8 +173,8 @@ export function roomPostcardSvg(
   b += `<text x="${cx}" y="${footY}" text-anchor="middle" font-size="${fit(foot, st ? 50 : 38, w - 120)}" font-weight="700" fill="#ECECEF">${esc(text.footLead)} <tspan fill="${Y}">${esc(text.host)}</tspan></text>`;
   const ls = st ? 1 : 0.8;
   if (logo) b += `<image href="${logo.uri}" x="${st ? 90 : 60}" y="${st ? footY + 90 : h - 130}" width="${330 * ls}" height="${95 * ls}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Manrope, 'Segoe UI', Arial, sans-serif">
-<defs><g id="bf"><circle r="15" fill="none" stroke="currentColor" stroke-width="13" stroke-dasharray="1.4 6.5"/><circle r="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 6.7"/><circle r="2.6" fill="currentColor"/></g>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${SHARE_FONT_FAMILY}">
+${fontStyle}<defs><g id="bf"><circle r="15" fill="none" stroke="currentColor" stroke-width="13" stroke-dasharray="1.4 6.5"/><circle r="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 6.7"/><circle r="2.6" fill="currentColor"/></g>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></linearGradient>
 <linearGradient id="shadeL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
 ${b}</svg>`;

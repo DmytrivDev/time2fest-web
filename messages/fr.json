@@ -65,7 +65,7 @@
       "firstLine": "premier minuit — {time} à ton heure",
       "liveTitle1": "Le Nouvel An",
       "liveTitle2": "{count, plural, one {dans # ville} other {dans # villes}}",
-      "liveSub": "Regarde avec moi — la même salle",
+      "liveSub": "On regarde ensemble dans la salle de visionnage",
       "liveTag": "EN DIRECT",
       "footLead": "Le Nouvel An 38 fois — en direct sur"
     }
@@ -276,7 +276,7 @@
       "titleIn": "Le Nouvel An {inCountry}",
       "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête.",
       "actions": {
-        "schedule": "Ajouter à mon programme",
+        "schedule": "Ajouter au programme",
         "scheduled": "Dans mon programme",
         "scheduleRemoveAria": "Retirer du programme : {country}",
         "zone": "Autres pays du fuseau",

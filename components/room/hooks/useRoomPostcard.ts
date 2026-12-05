@@ -13,6 +13,7 @@ import { formatClock } from '@/lib/i18n/time';
 import { NEVER_REPRESENT } from '@/lib/prelaunch/zoneRepresentative';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { roomPostcardSvg, type PostcardCell } from '@/lib/room/roomPostcard';
+import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
 import { useInlineImages } from '@/lib/share/useInlineImages';
 
 export interface PostcardPlace {
@@ -43,6 +44,8 @@ export function useRoomPostcard(data: Dataset, live: readonly PostcardPlace[], h
   const srcs = useMemo(
     () => [
       LOGO,
+      SHARE_FONT_SRC.cyrillic,
+      SHARE_FONT_SRC.latin,
       ...(first ? [sceneSrc(first.iso, first.zoneId)] : []),
       ...live.flatMap((p) => [flagSrc(p.iso), sceneSrc(p.iso, p.zoneId)]),
     ],
@@ -83,6 +86,7 @@ export function useRoomPostcard(data: Dataset, live: readonly PostcardPlace[], h
               ...(first ? { firstLine: t('firstLine', { time: formatClock(first.midnightMs, { locale }) }) } : {}),
             },
         at(LOGO) ?? null,
+        shareFontStyle(at(SHARE_FONT_SRC.cyrillic)?.uri, at(SHARE_FONT_SRC.latin)?.uri),
       );
     },
     [imgs, live, first, t, host, locale],

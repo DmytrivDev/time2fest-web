@@ -65,7 +65,7 @@
       "firstLine": "first midnight — {time} your time",
       "liveTitle1": "New Year",
       "liveTitle2": "{count, plural, one {in # city} other {in # cities}}",
-      "liveSub": "Watch with me — the same room",
+      "liveSub": "Watching together in the watch room",
       "liveTag": "LIVE",
       "footLead": "New Year 38 times — live on"
     }
@@ -905,7 +905,7 @@
       "titleIn": "New Year {inCountry}",
       "streamSoon": "A stream will appear here closer to the celebration.",
       "actions": {
-        "schedule": "Add to my schedule",
+        "schedule": "Add to schedule",
         "scheduled": "In my schedule",
         "scheduleRemoveAria": "Remove from schedule: {country}",
         "zone": "Other countries in this zone",

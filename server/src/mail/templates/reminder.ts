@@ -14,6 +14,8 @@ export interface ReminderEvent {
   readonly url: string;
   /** ISO 3166-1 alpha-2 code (any case): the flag is `<site>/mail/flags/<iso>.png`. */
   readonly iso: string;
+  /** City of the event in the letter's language (the catalog has only Ukrainian names, so only uk letters get it): `Токіо · 00:00` under the name. */
+  readonly city?: string | undefined;
 }
 
 export interface ReminderMailInput {
@@ -60,7 +62,7 @@ const WORDS: Record<ConsentMailLocale, Words> = {
     plateBig: '15 хв',
     inMin: 'за 15 хвилин',
     open: 'Відкрити кімнату країни',
-    why: 'Ти отримав(-ла) цей лист, бо ввімкнув(-ла) нагадування на пошту у своєму кабінеті Time2Fest.',
+    why: 'Цей лист прийшов, бо в кабінеті Time2Fest увімкнено нагадування на пошту.',
     off: 'Відписатися від нагадувань',
     manage: 'Налаштування листів',
   },
@@ -132,7 +134,7 @@ export function reminderMail(input: ReminderMailInput): MailMessage {
     w.lead,
     ...(time ? [`${w.at} ${time} (${w.inMin})`] : []),
     '',
-    ...input.events.map((e) => `- ${e.name}: ${e.url}`),
+    ...input.events.map((e) => `- ${e.name}${e.city ? ` (${e.city} · 00:00)` : ''}: ${e.url}`),
     '',
     w.why,
     `${w.off}: ${input.unsubscribeUrl}`,
@@ -150,7 +152,9 @@ export function reminderMail(input: ReminderMailInput): MailMessage {
         `<table role="presentation" class="box" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid ${MAIL_COLORS.line};border-radius:12px;margin:0 0 12px"><tr><td style="padding:16px 18px">` +
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>' +
         `<td width="48" valign="middle" style="width:48px"><img src="${esc(flagUrl(input.siteUrl, e.iso))}" width="48" height="48" alt="${esc(e.name)}" style="display:block;width:48px;height:48px;border:0;outline:none;border-radius:50%;font:bold 11px/14px ${MAIL_FONT};color:${MAIL_COLORS.muted}"></td>` +
-        `<td valign="middle" style="padding-left:14px"><div class="t" style="font:bold 19px/24px ${MAIL_FONT};color:${MAIL_COLORS.text}">${esc(e.name)}</div></td></tr></table>` +
+        `<td valign="middle" style="padding-left:14px"><div class="t" style="font:bold 19px/24px ${MAIL_FONT};color:${MAIL_COLORS.text}">${esc(e.name)}</div>` +
+        (e.city ? `<div class="m" style="font:14px/20px ${MAIL_FONT};color:${MAIL_COLORS.muted}">${esc(e.city)} · 00:00</div>` : '') +
+        `</td></tr></table>` +
         '<div style="height:14px;line-height:14px;font-size:0">&nbsp;</div>' +
         `${mailButton(e.url, w.open)}</td></tr></table>`,
     )

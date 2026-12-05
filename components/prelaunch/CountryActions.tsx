@@ -28,6 +28,7 @@ import { getData } from '@/lib/data/load';
 import { formatClock } from '@/lib/i18n/time';
 import { utcLabel } from '@/lib/map/model';
 import { countryShareSvg } from '@/lib/prelaunch/countryShareImage';
+import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
 import { useInlineImages } from '@/lib/share/useInlineImages';
 import { PAGES } from '@/lib/prelaunch/href';
 import { dayMonth } from '@/lib/prefest/format';
@@ -64,7 +65,7 @@ export function CountryActions({
   const { requestSchedule } = useOfferWindows();
   const mySchedule = useSchedule();
   const now = useNow({ granularity: 'minute' });
-  const images = useInlineImages([sceneSrc]);
+  const images = useInlineImages([sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin]);
   const sceneUri = (sceneSrc && images.get(sceneSrc)) || null;
   useKitScheduleArt();
 
@@ -107,7 +108,7 @@ export function CountryActions({
               title,
               line: t('cardLine'),
               host,
-            })
+            }, shareFontStyle(images.get(SHARE_FONT_SRC.cyrillic)?.uri, images.get(SHARE_FONT_SRC.latin)?.uri))
           }
           previewAlt={t('previewAlt', { country: title })}
           shareText={t('shareText', { date, time })}
@@ -119,6 +120,8 @@ export function CountryActions({
 
   return (
     <div className={cn(home.actions, x.row, className)} role="group" aria-label={t('rowLabel')} data-country-actions="">
+      {/* Пари кнопок (телефон — два ряди на всю ширину: графік · пояс, кімната · поділитись). */}
+      <div className={x.pair}>
       {eventId && inSchedule ? (
         <span className={x.on} data-country-action="schedule" data-schedule-on={eventId}>
           <Icon name="calendar-check" size={18} strokeWidth={2.2} />
@@ -141,7 +144,9 @@ export function CountryActions({
         {t('zone')}
         <Icon name="chevron-right" size={16} strokeWidth={2} />
       </Button>
+      </div>
       <span className="flex-1" />
+      <div className={x.pair}>
       <Button asChild variant="tonal" className={home.tonal}>
         <NextLink href={site ? site.href(PAGES.room) : PAGES.room} data-country-action="room">
           <Icon name="grid4" size={18} className={home.accentIcon} />
@@ -152,6 +157,7 @@ export function CountryActions({
         <Icon name="share" size={18} className={home.accentIcon} />
         {t('share')}
       </Button>
+      </div>
     </div>
   );
 }
