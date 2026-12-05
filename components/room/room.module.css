@@ -124,6 +124,10 @@
 .barPhone .title {
   font-size: 14px;
 }
+/* 6.9: на передстарті `.page h2 { text-wrap: balance }` (prefest) ставить і `text-wrap-mode: wrap` — назва в один рядок. */
+:global(html[data-locale-status]) .title {
+  text-wrap-mode: nowrap;
+}
 .titleYel {
   color: var(--color-highlight);
 }
@@ -166,6 +170,21 @@
   width: 32px;
   padding: 0;
   justify-content: center;
+}
+/* Передстарт (6.9): коли смуга вузька (відкрите меню, 1024–1280, 3–4 вікна) — кнопка звуку лише значком; підпис для
+   читачів екрана лишається в `aria-label`. */
+:global(html[data-locale-status]) .bar {
+  container-type: inline-size;
+}
+@container (max-width: 440px) {
+  :global(html[data-locale-status]) .pill:has(.pillText) {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  :global(html[data-locale-status]) .pillText {
+    display: none;
+  }
 }
 .pillOn {
   border-color: var(--color-text);

@@ -48,15 +48,15 @@ El recibo del pago lo envía Creem, el vendedor del Pase.
 
 exports[`passPurchaseConsent mail (AC-63) > fr: subject, text and html carry the order, the price, both consents and the edition 1`] = `
 {
-  "subject": "Time2Fest : votre Pass Nouvel An et les conditions acceptées",
-  "text": "Merci pour votre achat ! Votre Pass est actif. Voici une copie des consentements que vous avez donnés sur notre site avant de payer.
+  "subject": "Time2Fest : ton Pass Nouvel An et les conditions acceptées",
+  "text": "Merci pour ton achat ! Ton Pass est actif. Voici une copie des consentements que tu as donnés sur notre site avant de payer.
 
 Produit: Pass Nouvel An
 Prix: 7.00 USD
 Commande: 0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3
 Date du paiement: 2026-12-31 21:05 UTC
 
-Vous avez coché:
+Tu as coché:
 [x] J’ai 18 ans ou plus.
 [x] Je demande que le Pass soit livré immédiatement et je reconnais que, dès le début de la livraison, je perds mon droit de rétractation de 14 jours (consommateurs de l’UE/EEE et du Royaume-Uni).
 Consentement donné: 2026-12-31 21:03 UTC
@@ -64,22 +64,22 @@ Consentement donné: 2026-12-31 21:03 UTC
 
 Conditions: https://time2fest.com/fr/terms/
 Paiements et remboursements: https://time2fest.com/fr/refunds/
-Le reçu de paiement vous est envoyé par Creem, le vendeur du Pass.
-Des questions ? Écrivez à support@time2fest.com",
+Le reçu de paiement t’est envoyé par Creem, le vendeur du Pass.
+Des questions ? Écris à support@time2fest.com",
 }
 `;
 
 exports[`passPurchaseConsent mail (AC-63) > uk: subject, text and html carry the order, the price, both consents and the edition 1`] = `
 {
-  "subject": "Time2Fest: ваш Новорічний пас і прийняті умови",
-  "text": "Дякуємо за покупку! Пас уже діє. Нижче — копія згод, які ви прийняли на нашому сайті перед оплатою.
+  "subject": "Time2Fest: твій Новорічний пас і прийняті умови",
+  "text": "Дякуємо за покупку! Пас уже діє. Нижче — копія згод, наданих тобою на нашому сайті перед оплатою.
 
 Товар: Новорічний пас
 Ціна: 7.00 USD
 Замовлення: 0b9c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3
 Дата оплати: 2026-12-31 21:05 UTC
 
-Ви відмітили:
+Твої галочки:
 [x] Мені 18 або більше років.
 [x] Я прошу почати надання паса негайно й визнаю, що з початком надання втрачаю право відмовитися від договору протягом 14 днів (для споживачів у ЄС/ЄЕЗ і Великій Британії).
 Згоду дано: 2026-12-31 21:03 UTC
@@ -88,6 +88,6 @@ exports[`passPurchaseConsent mail (AC-63) > uk: subject, text and html carry the
 Умови: https://time2fest.com/uk/terms/
 Оплата й повернення: https://time2fest.com/uk/refunds/
 Квитанцію про оплату надсилає Creem, продавець паса.
-Питання — пишіть на support@time2fest.com",
+Питання — пиши на support@time2fest.com",
 }
 `;

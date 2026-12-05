@@ -1,0 +1,49 @@
+/* Ряд кнопок під сценою сторінки країни (6.4): вигляд ряду дій під плеєром на Vercel (`home.module.css` → `.actions`). */
+.row {
+  margin-top: var(--spacing-3);
+}
+/* «У графіку» — плашка (6.11): видалення лише хрестиком. */
+.on {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--spacing-touch-min);
+  padding: 0 6px 0 14px;
+  border-radius: var(--radius-md, 10px);
+  background: rgba(252, 226, 134, 0.14);
+  color: var(--color-highlight);
+  font-size: 15px;
+  font-weight: 700;
+}
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-highlight);
+  cursor: pointer;
+}
+.remove:hover {
+  background: rgba(252, 226, 134, 0.16);
+}
+/* Телефон: дві колонки рівними парами (графік · пояс, кімната · поділитись). */
+@media (max-width: 767.98px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row > :global(.flex-1) {
+    display: none;
+  }
+  .row.row > * {
+    min-width: 0;
+    justify-content: center;
+    padding-inline: 10px;
+    white-space: normal;
+    text-align: center;
+  }
+}

@@ -380,7 +380,8 @@
       "room": "Go to the country room",
       "roomTitle": "Country room",
       "howTitle": "How they celebrate",
-      "nowBadge": "Now"
+      "nowBadge": "Now",
+      "scheduleRemoveAria": "Remove from schedule: {city}"
     },
     "panel": {
       "aria": "Time zone {offset}",
@@ -888,7 +889,22 @@
       "allCountries": "All countries",
       "photoAlt": "{country}: New Year celebration",
       "titleIn": "New Year {inCountry}",
-      "streamSoon": "A stream will appear here closer to the celebration."
+      "streamSoon": "A stream will appear here closer to the celebration.",
+      "actions": {
+        "schedule": "Add to my schedule",
+        "scheduled": "In my schedule",
+        "scheduleRemoveAria": "Remove from schedule: {country}",
+        "zone": "Other countries in this zone",
+        "room": "Watch room",
+        "share": "Share",
+        "shareTitle": "Share this country",
+        "shareSub": "A picture and an invitation for stories or messengers",
+        "shareText": "Be here 15 minutes before midnight — {date} at {time} your time, let’s welcome the New Year together",
+        "cardChip": "{date} · {time} your time",
+        "cardLine": "Let’s welcome the New Year together",
+        "previewAlt": "Card: {country}, New Year live",
+        "rowLabel": "Country page actions"
+      }
     },
     "pass": {
       "ticketTitle": "NEW YEAR PASS",
@@ -998,7 +1014,16 @@
         }
       },
       "notif": {
-        "emptyText": "Reminders about midnight in the countries on your schedule will show up here."
+        "emptyText": "Reminders about midnight in the countries on your schedule will show up here.",
+        "items": {
+          "account": {
+            "setup": {
+              "title": "Set up your profile: nickname and flag for chat",
+              "text": "Your pass is on your account. Pick a nickname and a flag to show up in chat.",
+              "action": "Set up"
+            }
+          }
+        }
       },
       "ratingPage": {
         "subtitle": "How viewers will rate the {year} New Year shows · updates every minute"
@@ -1191,6 +1216,15 @@
           "title": "Documents",
           "text": "<terms>Terms of use</terms>, <privacy>Privacy</privacy>, <cookies>Cookies</cookies> and <refunds>Payments and refunds</refunds>."
         }
+      }
+    },
+    "broadcast": {
+      "expected": "Stream expected",
+      "tbc": "Stream to be confirmed",
+      "countdown": "Countdown only",
+      "chip": {
+        "expected": "Expected",
+        "tbc": "To be confirmed"
       }
     }
   },

@@ -155,9 +155,11 @@ html[data-chat-dock-pad][data-has-chat-dock] body {
 
 /* Передстарт — рівний перенос рядків (5.20): без висячих коротких слів у кінці абзаців і підписів (`pretty`, успадковується
    всім текстом), заголовки — рядками рівної довжини (`balance`). Усі 4 мови. */
+/* Лише `text-wrap-style` (6.9): скорочення `text-wrap` ставить і `text-wrap-mode: wrap` і перебивало `white-space: nowrap`
+   однорядкових заголовків (назва вікна кімнати з трьома крапками переносилась у 2 рядки). */
 html[data-locale-status] body {
-  text-wrap: pretty;
+  text-wrap-style: pretty;
 }
 html[data-locale-status] :is(h1, h2, h3, h4, h5, h6) {
-  text-wrap: balance;
+  text-wrap-style: balance;
 }

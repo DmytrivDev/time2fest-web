@@ -47,7 +47,8 @@ function Body() {
   return (
     <div className={ps.main} data-view={view}>
       {/* Повернення з Creem (`?order=`) — смуга в контейнері сторінки: краї як у героя й картки оформлення. */}
-      <ReturnNotice frame={ps.notice} profileStep="page" />
+      {/* Вхід почався з кнопки паса (6.1): після входу — одразу оформлення, без кроку профілю. */}
+      <ReturnNotice frame={ps.notice} profileStep="none" />
       <PaymentSync />
       <Hero
         active={done}

@@ -197,7 +197,16 @@
         }
       },
       "notif": {
-        "emptyText": "Aquí aparecerán los recordatorios de la medianoche en los países de tu programa."
+        "emptyText": "Aquí aparecerán los recordatorios de la medianoche en los países de tu programa.",
+        "items": {
+          "account": {
+            "setup": {
+              "title": "Configura tu perfil: apodo y bandera para el chat",
+              "text": "Tu pase ya está en tu cuenta. Elige un apodo y una bandera para aparecer en el chat.",
+              "action": "Configurar"
+            }
+          }
+        }
       },
       "ratingPage": {
         "subtitle": "Cómo valorará el público los espectáculos de Año Nuevo {year} · se actualizará cada minuto"
@@ -251,7 +260,22 @@
       "allCountries": "Todos los países",
       "photoAlt": "{country}: celebración de Año Nuevo",
       "titleIn": "Año Nuevo {inCountry}",
-      "streamSoon": "Cerca de la celebración, aquí aparecerá una transmisión."
+      "streamSoon": "Cerca de la celebración, aquí aparecerá una transmisión.",
+      "actions": {
+        "schedule": "Añadir a mi programa",
+        "scheduled": "En mi programa",
+        "scheduleRemoveAria": "Quitar del programa: {country}",
+        "zone": "Otros países de la zona",
+        "room": "Sala de visualización",
+        "share": "Compartir",
+        "shareTitle": "Compartir este país",
+        "shareSub": "Una imagen y una invitación para historias o mensajería",
+        "shareText": "Ven 15 minutos antes de medianoche — el {date} a las {time} en tu hora, recibamos juntos el Año Nuevo",
+        "cardChip": "{date} · {time} en tu hora",
+        "cardLine": "Recibamos juntos el Año Nuevo",
+        "previewAlt": "Tarjeta: {country}, Año Nuevo en directo",
+        "rowLabel": "Acciones de la página del país"
+      }
     },
     "meta": {
       "country": {
@@ -628,6 +652,15 @@
           "title": "Documentos",
           "text": "<terms>Condiciones de uso</terms>, <privacy>Privacidad</privacy>, <cookies>Cookies</cookies> y <refunds>Pagos y reembolsos</refunds>."
         }
+      }
+    },
+    "broadcast": {
+      "expected": "Transmisión prevista",
+      "tbc": "Transmisión por confirmar",
+      "countdown": "Solo cuenta regresiva",
+      "chip": {
+        "expected": "Se espera",
+        "tbc": "Por confirmar"
       }
     }
   },
@@ -1729,7 +1762,8 @@
       "room": "Ir a la sala del país",
       "roomTitle": "Sala del país",
       "howTitle": "Cómo se celebra",
-      "nowBadge": "Ahora"
+      "nowBadge": "Ahora",
+      "scheduleRemoveAria": "Quitar del programa: {city}"
     },
     "panel": {
       "aria": "Zona horaria {offset}",

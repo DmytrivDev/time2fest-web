@@ -150,7 +150,7 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
       const c = countryOf(events.get(eventId) ?? '');
       if (c === undefined) return [];
       const name = reminderCountryName(locale, events.get(eventId) ?? '', c);
-      return [{ name, url: sitePage(site, locale, `/country/${c.slug}/?e=${encodeURIComponent(eventId)}`) }];
+      return [{ name, iso: events.get(eventId) ?? '', url: sitePage(site, locale, `/country/${c.slug}/?e=${encodeURIComponent(eventId)}`) }];
     });
     let outcome = 'sent';
     if (list.length === 0) {
@@ -166,6 +166,7 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
           events: list,
           unsubscribeUrl: `${site}/api/unsubscribe/reminders?t=${encodeUnsubscribe(r.subject_id, key)}`,
           siteUrl: site,
+          midnightMs: midnight,
         }),
       );
       if (res.ok) result.sent += 1;

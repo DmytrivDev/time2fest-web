@@ -29,6 +29,8 @@ export function ExpectedWatch({
 }) {
   const t = useTranslations('liveMap.country');
   const te = useTranslations('prefest.map.expected');
+  // Статус — з одного джерела (6.7): немає перевіреного типу — «Трансляція уточнюється».
+  const tb = useTranslations('prelaunch.broadcast');
   const cards: readonly (ExpectedKind | null)[] = kinds.includes('countdown')
     ? ['countdown']
     : kinds.length
@@ -48,7 +50,7 @@ export function ExpectedWatch({
               <div className={cn(zp.cardCity, m.cardPlace)}>{city}</div>
               <div className={m.countdownFoot}>
                 <p className={m.countdownText}>
-                {kind === 'countdown' ? te('countdownText') : kind ? te('expected') : te('neutral')}
+                {kind === 'countdown' ? te('countdownText') : kind ? tb('chip.expected') : tb('tbc')}
               </p>
               </div>
             </li>

@@ -17,6 +17,7 @@ import { CountryCrumbs, showCountryCrumbs } from '@/components/country/CountryCr
 import { CountryHeader, type CountryZoneOption } from '@/components/country/CountryHeader';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { HowToCard } from '@/components/live/HowToCard';
+import { CountryActions } from './CountryActions';
 import { ExpectedCards } from './ExpectedCards';
 import { CountdownScene } from '@/components/player/CountdownScene';
 import { PlayerSlot } from '@/components/player/PlayerSlot';
@@ -164,6 +165,16 @@ function Body({ iso }: { iso: string }) {
               />
             }
           />
+          {!after ? (
+            <CountryActions
+              iso={iso}
+              zoneId={zone.id}
+              midnightMs={zone.midnightMs}
+              title={zoneStory ? `${city} · ${country.name.uk}` : country.name.uk}
+              sceneSrc={sceneSrc?.src}
+              className={live.pad}
+            />
+          ) : null}
           <div className="flex flex-col gap-8 pb-8 pt-8">
             {/* Що саме тут очікується (рішення власника 2026-11-18): тип події й головне місто, без посилань. */}
             {!after ? (

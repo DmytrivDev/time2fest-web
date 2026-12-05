@@ -19,6 +19,7 @@ import { canUnlink, signInMethods } from '../domain/rights/signInMethods';
 import { authOf, mailOf } from '../endpoints/deps';
 import { failure } from '../endpoints/pipeline';
 import type { Ctx, Deps, Outcome } from '../endpoints/types';
+import { mailLocaleOfRequest } from '../mail/requestLocale';
 import { changeEmailCodeMail } from '../mail/templates/changeEmailCode';
 import type { EmailChangePorts } from '../rights/emailChange';
 import { publishProfileEvent } from '../rights/events';
@@ -197,7 +198,7 @@ export async function emailChangePorts(ctx: Ctx): Promise<EmailChangePorts> {
     },
     async send(to, code) {
       const from = String(deps.env.vars.T2F_MAIL_FROM ?? 'Time2Fest <code@mail.time2fest.com>');
-      return mailOf(deps).send(changeEmailCodeMail({ code, id: randomUUID(), from, to }));
+      return mailOf(deps).send(changeEmailCodeMail({ code, id: randomUUID(), from, to, locale: mailLocaleOfRequest(ctx.req) }));
     },
     async publishChanged(userId) {
       await publishSessionEvent(deps, userId, 'email-changed');

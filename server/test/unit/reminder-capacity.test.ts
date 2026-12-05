@@ -25,7 +25,7 @@ describe('reminder capacity', () => {
 });
 
 describe('reminder mail template', () => {
-  const base = { id: reminderMailId(KEY, 's1', '2026-27', 1), from: 'Time2Fest <x@mail.time2fest.com>', to: 'a@t2f.test', events: [{ name: 'Fiji', url: 'https://time2fest.com/country/fiji/?e=ev1' }], unsubscribeUrl: 'https://time2fest.com/api/unsubscribe/reminders?t=abc', siteUrl: 'https://time2fest.com' };
+  const base = { id: reminderMailId(KEY, 's1', '2026-27', 1), from: 'Time2Fest <x@mail.time2fest.com>', to: 'a@t2f.test', events: [{ name: 'Fiji', url: 'https://time2fest.com/country/fiji/?e=ev1', iso: 'FJ' }], unsubscribeUrl: 'https://time2fest.com/api/unsubscribe/reminders?t=abc', siteUrl: 'https://time2fest.com' };
 
   it('has the one-click headers, class reminder, an unsubscribe link and no account data, in four locales', () => {
     for (const locale of ['uk', 'en', 'es', 'fr'] as const) {
@@ -38,7 +38,7 @@ describe('reminder mail template', () => {
       expect(m.html).toContain(`lang="${locale}"`);
       expect(m.text).not.toContain('s1');
     }
-    expect(reminderMail({ ...base, locale: 'xx' }).subject).toContain('stream');
+    expect(reminderMail({ ...base, locale: 'xx' }).subject).toContain('15 minutes');
   });
 
   it('the id is stable per (account, season, midnight) and hides the subject', () => {

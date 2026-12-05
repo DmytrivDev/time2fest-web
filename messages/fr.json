@@ -197,7 +197,16 @@
         }
       },
       "notif": {
-        "emptyText": "Ici apparaîtront les rappels de minuit dans les pays de ton programme."
+        "emptyText": "Ici apparaîtront les rappels de minuit dans les pays de ton programme.",
+        "items": {
+          "account": {
+            "setup": {
+              "title": "Configure ton profil : pseudo et drapeau pour le chat",
+              "text": "Ton pass est sur ton compte. Choisis un pseudo et un drapeau pour apparaître dans le chat.",
+              "action": "Configurer"
+            }
+          }
+        }
       },
       "ratingPage": {
         "subtitle": "Comment les spectateurs noteront les shows du Nouvel An {year} · mise à jour chaque minute"
@@ -251,7 +260,22 @@
       "allCountries": "Tous les pays",
       "photoAlt": "{country} : célébration du Nouvel An",
       "titleIn": "Le Nouvel An {inCountry}",
-      "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête."
+      "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête.",
+      "actions": {
+        "schedule": "Ajouter à mon programme",
+        "scheduled": "Dans mon programme",
+        "scheduleRemoveAria": "Retirer du programme : {country}",
+        "zone": "Autres pays du fuseau",
+        "room": "Salle de visionnage",
+        "share": "Partager",
+        "shareTitle": "Partager ce pays",
+        "shareSub": "Une image et une invitation pour les stories ou les messageries",
+        "shareText": "Sois là 15 minutes avant minuit — le {date} à {time} à ton heure, fêtons le Nouvel An ensemble",
+        "cardChip": "{date} · {time} à ton heure",
+        "cardLine": "Fêtons le Nouvel An ensemble",
+        "previewAlt": "Carte : {country}, Nouvel An en direct",
+        "rowLabel": "Actions de la page du pays"
+      }
     },
     "meta": {
       "country": {
@@ -628,6 +652,15 @@
           "title": "Documents",
           "text": "<terms>Conditions d’utilisation</terms>, <privacy>Confidentialité</privacy>, <cookies>Cookies</cookies> et <refunds>Paiement et remboursement</refunds>."
         }
+      }
+    },
+    "broadcast": {
+      "expected": "Diffusion prévue",
+      "tbc": "Diffusion à confirmer",
+      "countdown": "Compte à rebours seul",
+      "chip": {
+        "expected": "Prévu",
+        "tbc": "À confirmer"
       }
     }
   },
@@ -1729,7 +1762,8 @@
       "room": "Aller au salon du pays",
       "roomTitle": "Salon du pays",
       "howTitle": "Comment on fête",
-      "nowBadge": "Maintenant"
+      "nowBadge": "Maintenant",
+      "scheduleRemoveAria": "Retirer du programme : {city}"
     },
     "panel": {
       "aria": "Fuseau {offset}",

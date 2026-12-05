@@ -7,7 +7,7 @@
 import { randomUUID } from 'node:crypto';
 import type { SupportLocale, SupportTopic } from '@time2fest/contracts';
 import type { MailMessage } from '../ports';
-import { esc } from './layout';
+import { esc, MAIL_COLORS, MAIL_FONT, mailButton, mailFrame, mailH1, mailKv, mailLink } from './layout';
 
 export const SUPPORT_MAILBOX = 'support@time2fest.com';
 const DOMAIN = 'mail.time2fest.com';
@@ -42,11 +42,18 @@ export function supportContactMail(input: SupportContactInput): MailMessage {
   const locale = headerSafe(input.locale);
   const subject = headerSafe(`Time2Fest support · ${topic} · ${locale}`);
   const text = [`Topic: ${topic}`, `Locale: ${locale}`, `From: ${email}`, '', input.message, '', '— Sent from the Help page contact form. Reply to answer the sender.'].join('\n');
-  const html =
-    '<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif">' +
-    `<p><b>Topic:</b> ${esc(topic)}<br><b>Locale:</b> ${esc(locale)}<br><b>From:</b> ${esc(email)}</p>` +
-    `<div style="white-space:pre-wrap;border-left:3px solid #ececf0;padding-left:12px">${esc(input.message)}</div>` +
-    '<p style="color:#6b6b73;font-size:12px">Sent from the Help page contact form. Reply to answer the sender.</p></body></html>';
+  const html = mailFrame({
+    locale: 'uk',
+    title: subject,
+    preheader: 'Нове звернення з форми «Допомога».',
+    bodyHtml:
+      mailH1('Звернення з «Допомоги»') +
+      mailKv([['Тема', topic], ['Мова сайту', locale], ['Від', { html: mailLink(`mailto:${email}`, email) }]]) +
+      `<div class="t" style="font:bold 15px/20px ${MAIL_FONT};color:${MAIL_COLORS.text};padding:0 0 10px">Повідомлення</div>` +
+      `<div class="t" style="white-space:pre-wrap;border-left:3px solid ${MAIL_COLORS.red};background:${MAIL_COLORS.page};border-radius:0 8px 8px 0;padding:12px 14px;font:15px/22px ${MAIL_FONT};color:${MAIL_COLORS.text};margin:0 0 18px">${esc(input.message)}</div>` +
+      mailButton(`mailto:${email}`, 'Відповісти'),
+    footerHtml: 'Надіслано з форми на сторінці «Допомога». Відповідь на цей лист піде відправникові (Reply-To).',
+  });
   return {
     id,
     to: SUPPORT_MAILBOX,

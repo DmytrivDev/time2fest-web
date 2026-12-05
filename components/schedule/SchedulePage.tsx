@@ -47,8 +47,10 @@ import { ZoneCountriesPanel, ZoneCountriesSub } from './ScheduleWindows';
 import '@/components/map/ZoneMap.css';
 import s from './schedule.module.css';
 import { hasPassNow, useHasPass, useSchedule } from '@/lib/api/hooks/auth';
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
-type SlotState = 'live' | 'main' | 'webcam' | 'countdown' | 'stamp' | 'missed';
+type SlotState = 'live' | 'main' | 'webcam' | 'tbc' | 'countdown' | 'stamp' | 'missed';
 interface SlotItem {
   c: ScheduleCountry;
   state: SlotState;
@@ -66,6 +68,7 @@ const SLOT_ICON: Record<SlotState, 'broadcast-live' | 'broadcast' | 'clock' | 's
   live: 'broadcast-live',
   main: 'broadcast',
   webcam: 'broadcast',
+  tbc: 'broadcast',
   countdown: 'clock',
   stamp: 'stamp',
   missed: 'clock',
@@ -80,6 +83,7 @@ export function SchedulePage() {
   const passPrice = useSitePrices().pass;
   const t = useTranslations('schedulePage');
   const tType = useTranslations('liveCards.eventCard.type');
+  const broadcast = useBroadcastLabel();
   const tA = useTranslations('windows.author');
   const locale = useLocale();
   const ready = useTimeReady();
@@ -170,7 +174,9 @@ export function SchedulePage() {
     });
 
   const slotLabel = (it: SlotItem) =>
-    it.state === 'live'
+    IS_PRELAUNCH_BUILD && it.state !== 'stamp' && it.state !== 'missed'
+      ? broadcast.of(it.c.iso, it.c.zoneId).text
+      : it.state === 'live'
       ? t('zone.live')
       : it.state === 'main'
         ? tType('main')

@@ -227,16 +227,30 @@
     font-size: 26px;
   }
 }
-/* Передстарт, телефон (правило каруселей 5.1, рішення власника 4.12): стрічка доходить до рамки блоку з обох боків
-   і заходить під неї; відступ від рамки до першої/останньої картки = проміжку між картками (16 px); краї м’яко
-   згасають, як стрічка країн поясу. */
+/* Передстарт (правило каруселей 5.1 на телефоні, 6.6 на десктопі — як на Vercel): стрічка доходить до рамки блоку з обох
+   боків і заходить під неї; відступ від рамки до першої/останньої картки = відступу блоку; по краях — м’яка тінь-згасання,
+   у яку заходить картка; коли стрічку прогорнуто до краю, з того боку тіні немає (`data-at-start` / `data-at-end`). */
+:global([data-locale]) .slider {
+  --rail-pad: 28px;
+  --fade-l: 32px;
+  --fade-r: 32px;
+  margin-inline: calc(-1 * var(--rail-pad));
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+}
+:global([data-locale]) .slider[data-at-start] {
+  --fade-l: 0px;
+}
+:global([data-locale]) .slider[data-at-end] {
+  --fade-r: 0px;
+}
+:global([data-locale]) .track {
+  padding-inline: var(--rail-pad);
+}
 @media (max-width: 767.98px) {
   :global([data-locale]) .slider {
-    margin-inline: -16px;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-  }
-  :global([data-locale]) .track {
-    padding-inline: 16px;
+    --rail-pad: 16px;
+    --fade-l: 16px;
+    --fade-r: 16px;
   }
 }
