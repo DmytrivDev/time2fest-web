@@ -12,7 +12,8 @@ import { setScheduleArt } from '@/components/schedule/scheduleArt';
 import type { ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { KitScene, kitSceneFor } from './KitScene';
 
-export function SchedulePrelaunch() {
+/** Сцени наборів у картках вікна поясу й заміни (і на сторінці країни — «Інші країни поясу», 6.4). */
+export function useKitScheduleArt(): void {
   const { model, data } = usePrefest();
   const art = useCallback(
     (c: ScheduleCountry) => {
@@ -23,5 +24,9 @@ export function SchedulePrelaunch() {
   );
   // Вікна поясу й заміни живуть у менеджері вікон, поза деревом сторінки, — тому сховище, а не контекст.
   useEffect(() => setScheduleArt(art), [art]);
+}
+
+export function SchedulePrelaunch() {
+  useKitScheduleArt();
   return <SchedulePage />;
 }

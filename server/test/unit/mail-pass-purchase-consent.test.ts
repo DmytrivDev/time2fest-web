@@ -49,6 +49,10 @@ describe('passPurchaseConsent mail (AC-63)', () => {
       expect(m.text).toContain(locale === 'en' ? 'https://time2fest.com/terms/' : `https://time2fest.com/${locale}/terms/`);
       expect(m.text).toContain(locale === 'en' ? 'https://time2fest.com/refunds/' : `https://time2fest.com/${locale}/refunds/`);
       expect(m.html).toContain(`lang="${locale}"`);
+      expect(m.html).toContain('background:#121214');
+      expect(m.html).toContain('celebrate the world');
+      expect(m.html).not.toMatch(/<img|background-image/);
+      expect(m.text).not.toMatch(/(Ваш|Ви відмітили|vous|votre|Vous)/);
       expect({ subject: m.subject, text: m.text }).toMatchSnapshot();
     });
   }

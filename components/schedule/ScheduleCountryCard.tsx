@@ -13,7 +13,9 @@ import { CalendarButton } from '@/components/live/CalendarButton';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { thumbOf } from '@/lib/live/thumb';
 import type { ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import s from '@/components/live/streamPicker.module.css';
@@ -37,8 +39,10 @@ export function ScheduleCountryCard({
   const tType = useTranslations('liveCards.eventCard.type');
   const thumb = c.row && (c.group === 'live' || c.group === 'webcam') ? thumbOf(c.row) : undefined;
   const art = useScheduleArt();
-  const label =
-    c.group === 'live' && c.row
+  const broadcast = useBroadcastLabel();
+  const label = IS_PRELAUNCH_BUILD
+    ? broadcast.of(c.iso, c.zoneId).text
+    : c.group === 'live' && c.row
       ? t('liveKind', { kind: tType(STREAM_TYPE_KEY[c.row.kind]) })
       : c.group === 'main'
         ? t('expectedMain')

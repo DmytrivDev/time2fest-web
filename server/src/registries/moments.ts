@@ -149,6 +149,14 @@ function processReminderDeps(): Promise<ReminderDeps> {
           return c === undefined || c.slug === '' ? undefined : { slug: c.slug, name: c.name };
         };
       },
+      async cityOf(now) {
+        const cat = await catalogViewOf(deps, now);
+        const cityIdOf = new Map(cat.stored.events.map((e) => [String(e.eventId), String(e.cityId)]));
+        return (eventId) => {
+          const id = cityIdOf.get(eventId);
+          return id === undefined ? undefined : cat.cityName(id) || undefined;
+        };
+      },
       alarm: { raise: (a) => deps.alarm.raise(a) },
       log: deps.log,
     };

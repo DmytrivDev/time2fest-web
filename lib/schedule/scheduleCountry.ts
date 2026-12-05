@@ -6,12 +6,19 @@ import type { CelebrationType, Dataset, Ms, ScheduledEvent } from '@/lib/data/ty
 import { countryEventsInZone, countryStreamRows, type StreamRowData } from '@/lib/live/countryData';
 // Чистий модуль (той самий `countryHref`, що перевидає BroadcastController): без плеєра й шва в графі імпортів.
 import { countryHref } from '@/lib/live/countryHref';
+import { broadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
-export type CountryGroup = 'live' | 'main' | 'webcam' | 'countdown';
-export const GROUP_ORDER: readonly CountryGroup[] = ['live', 'main', 'webcam', 'countdown'];
+const PRELAUNCH_GROUP: Record<BroadcastStatus, CountryGroup> = { expected: 'main', tbc: 'tbc', countdown: 'countdown' };
+
+/** `tbc` — «Трансляція уточнюється»: лише на передстарті (6.7), де групу дає `broadcastInfo`. */
+export type CountryGroup = 'live' | 'main' | 'webcam' | 'tbc' | 'countdown';
+export const GROUP_ORDER: readonly CountryGroup[] = ['live', 'main', 'webcam', 'tbc', 'countdown'];
 
 export interface ScheduleCountry {
   iso: string;
+  /** Пояс картки. */
+  zoneId: string;
   name: string;
   flagCode: string;
   href: string;
@@ -45,10 +52,14 @@ export function scheduleCountry(data: Dataset, iso: string, zoneId: string, now:
   // Трансляції ще немає в даних, але подія — головне святкування чи телетрансляція: «Очікується» (правка власника
   // 2026-11-06: Аргентина не «Лише відлік»); подія-вебкамера — «Вебкамера»; лише відлік — тільки для `countdown-only`.
   const byType: CountryGroup = main.type === 'main' || main.type === 'tv' ? 'main' : main.type === 'webcam' ? 'webcam' : 'countdown';
-  const group: CountryGroup = live ? 'live' : mainRow ? 'main' : rows.length ? 'webcam' : byType;
+  // Передстарт (6.7): група — зі статусу трансляції одного джерела (очікується → `main`, уточнюється → `tbc`, лише відлік).
+  const group: CountryGroup = IS_PRELAUNCH_BUILD
+    ? PRELAUNCH_GROUP[broadcastInfo(iso, zoneId).status]
+    : live ? 'live' : mainRow ? 'main' : rows.length ? 'webcam' : byType;
   const city = data.citiesById.get((row ? data.eventsById.get(row.eventId) : main)?.cityId ?? main.cityId);
   return {
     iso,
+    zoneId,
     name: country.name.uk,
     flagCode: country.flagCode,
     href: countryHref(country, { eventId: row?.eventId ?? main.id }),

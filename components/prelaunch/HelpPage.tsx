@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * «Допомога» (пакет 5.21, рішення власника 2026-12-05): сторінка — передусім форма. Зверху — часті питання, усі відкриті
- * (не акордеон), парна кількість — на десктопі дві колонки рівними парами; одразу під ними — форма звернення
- * (`HelpContactForm`, як у пакеті 4.21); нижче форми — коротко решта корисного з колишнього тексту сторінки (як дивитися,
+ * «Допомога» (пакет 5.21; порядок — пакет 6.10, рішення власника 2026-12-05): сторінка — передусім форма. Зверху — форма
+ * звернення «Напиши нам» (`HelpContactForm`, як у пакеті 4.21); під нею — часті питання, усі відкриті (не акордеон), парна
+ * кількість — на десктопі дві колонки рівними парами; нижче — коротко решта корисного з колишнього тексту сторінки (як дивитися,
  * чат, паспорт, режим вечірки, рейтинг, документи), без нумерації. Лише наявні частини сайту: секції й заголовки
  * головної (`prefest.module.css`), картки питань — вигляд «Коротко про головне» у відкритому стані.
  */
@@ -63,6 +63,16 @@ function Body() {
         <p className={p.intro}>{t('lead')}</p>
       </section>
 
+      <section className={cn(p.wrap, h.formSec)} aria-labelledby="help-form-h" data-block="help-form" id="contact">
+        <div className={h.formIntro}>
+          <h2 className={h.h2} id="help-form-h">
+            {t('formTitle')}
+          </h2>
+          <p className={h.formLead}>{t('formLead')}</p>
+        </div>
+        <HelpContactForm supportEmail={SITE.email} privacyHref={href('/privacy/')} />
+      </section>
+
       <section className={cn(p.wrap, h.faqSec)} aria-labelledby="help-faq-h" data-block="help-faq">
         <h2 className={h.h2} id="help-faq-h">
           {t('faqTitle')}
@@ -75,16 +85,6 @@ function Body() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className={cn(p.wrap, h.formSec)} aria-labelledby="help-form-h" data-block="help-form" id="contact">
-        <div className={h.formIntro}>
-          <h2 className={h.h2} id="help-form-h">
-            {t('formTitle')}
-          </h2>
-          <p className={h.formLead}>{t('formLead')}</p>
-        </div>
-        <HelpContactForm supportEmail={SITE.email} privacyHref={href('/privacy/')} />
       </section>
 
       <section className={cn(p.wrap, h.moreSec)} aria-labelledby="help-more-h" data-block="help-more">

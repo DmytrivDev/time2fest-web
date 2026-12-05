@@ -24,6 +24,8 @@ export interface CodeRequestState {
    * `runInBackgroundOrAwait` swallows a throw of the callback and still answers 200, so absence means «not delivered».
    */
   mail?: MailSendResult;
+  /** Site language of the request (`mailLocaleOfRequest`), for the letter. */
+  locale?: string;
   /** Set by the `user.create.after` hook during a verify. */
   userCreated?: boolean;
 }

@@ -20,6 +20,8 @@ import { fold, getSearchIndex, matchesCityName, matchesCountryName } from '@/lib
 import { scheduledCountries, zoneCountryIsos, zoneSlotCount } from '@/lib/schedule/countryZone';
 import { GROUP_ORDER, scheduleCountry, type CountryGroup, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { useNow } from '@/lib/time/TimeProvider';
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { ScheduleCountryCard } from './ScheduleCountryCard';
 import s from './schedule.module.css';
 import { useSchedule } from '@/lib/api/hooks/auth';
@@ -71,7 +73,11 @@ export function ZoneCountriesPanel({ zoneId, onToggle }: { zoneId: string; onTog
     items: shown.filter((c) => c.group === g).sort((a, b) => a.name.localeCompare(b.name, 'uk')),
   })).filter((x) => x.items.length > 0);
   const closed = countries[0] ? scheduleClosed(countries[0].midnightMs, now) : null;
-  const label: Record<CountryGroup, string> = { live: t('live'), main: t('main'), webcam: t('webcam'), countdown: t('countdown') };
+  const broadcast = useBroadcastLabel();
+  // Передстарт (6.7): заголовки груп — статуси одного джерела («Трансляція очікується / уточнюється», «Лише відлік»).
+  const label: Record<CountryGroup, string> = IS_PRELAUNCH_BUILD
+    ? { live: t('live'), main: broadcast.status('expected'), webcam: t('webcam'), tbc: broadcast.status('tbc'), countdown: broadcast.status('countdown') }
+    : { live: t('live'), main: t('main'), webcam: t('webcam'), tbc: t('countdown'), countdown: t('countdown') };
   return (
     <div className={s.panel} data-schedule-zone={zoneId}>
       {countries.length >= SEARCH_FROM ? (
@@ -137,8 +143,11 @@ export function ScheduleReplaceContent({
   const inZone = scheduledCountries(schedule, zoneId)
     .map((iso) => countries.find((c) => c.iso === iso))
     .filter((c): c is ScheduleCountry => !!c);
+  const broadcast = useBroadcastLabel();
   const stateOf = (c: ScheduleCountry) =>
-    c.group === 'live' ? tZone('live') : c.group === 'main' ? tType('main') : c.group === 'webcam' ? tType('webcam') : tType('countdownOnly');
+    IS_PRELAUNCH_BUILD
+      ? broadcast.of(c.iso, c.zoneId).text
+      : c.group === 'live' ? tZone('live') : c.group === 'main' ? tType('main') : c.group === 'webcam' ? tType('webcam') : tType('countdownOnly');
   return (
     <div className={s.panel} data-schedule-replace={eventId}>
       {adding ? (

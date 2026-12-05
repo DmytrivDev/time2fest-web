@@ -15,6 +15,7 @@ import { mediaAlt, usePrefest, type MediaItem } from '@/components/prefest/Prefe
 import type { ExpectedKind } from '@/components/map/mapPrefest';
 import { PostcardArt } from '@/components/stamp/StampArt';
 import { formatClock } from '@/lib/i18n/time';
+import { streamStartAt } from '@time2fest/rules/time';
 import { usePhone } from '@/lib/hooks/useMedia';
 import s from '@/components/live/streamCards.module.css';
 import x from './expectedCards.module.css';
@@ -42,6 +43,7 @@ export function ExpectedCards({
 }) {
   const t = useTranslations('country.streams');
   const te = useTranslations('prefest.map.expected');
+  const tb = useTranslations('prelaunch.broadcast');
   const { site } = usePrefest();
   const phone = usePhone();
   const photo = photoProp ?? (mediaSlot ? site?.media[mediaSlot] : undefined);
@@ -52,7 +54,8 @@ export function ExpectedCards({
     : kinds.length
       ? kinds
       : [null];
-  const time = formatClock(midnightMs);
+  // Трансляції починаються в середньому за 10–15 хв до півночі (6.5): час картки — на 15 хв раніше півночі.
+  const time = formatClock(streamStartAt(midnightMs));
 
   const thumb = (kind: ExpectedKind | null) => (
     <span className={s.thumb} aria-hidden={photo && kind !== 'countdown' ? undefined : true}>
@@ -80,11 +83,12 @@ export function ExpectedCards({
       ) : null}
     </span>
   );
+  // Статус — з одного джерела (6.7): є перевірений тип — «Очікується», немає — «Уточнюється»; лише відлік — без мітки.
   const status = (kind: ExpectedKind | null) =>
     kind === 'countdown' ? null : (
       <span className={s.chip}>
         <Icon name="broadcast" size={14} />
-        {t('status.expected')}
+        {tb(kind ? 'chip.expected' : 'chip.tbc')}
       </span>
     );
   const label = (kind: ExpectedKind | null) => (kind ? te(`kind.${kind}`) : te('neutralType'));

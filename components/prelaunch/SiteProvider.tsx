@@ -6,9 +6,7 @@
  */
 import { NextIntlClientProvider, useMessages } from 'next-intl';
 import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import expectedJson from '@/content/prelaunch/expected-streams.json';
 import mediaJson from '@/data/prelaunch/media.json';
-import type { ExpectedKind } from '@/components/map/mapPrefest';
 import {
   PrefestProvider,
   type MediaItem,
@@ -37,18 +35,10 @@ import {
 import { createDeviceTimeSource } from '@/lib/time/deviceTimeSource';
 import { utcWording } from '@/lib/prelaunch/utcWording';
 import { unitKey } from '@/lib/prelaunch/kits';
+import { expectedKinds } from '@/lib/prelaunch/broadcastStatus';
 import { TimeProvider } from '@/lib/time/TimeProvider';
 
 const MEDIA = (mediaJson as { items: Record<string, MediaItem> }).items;
-/** Очікувані трансляції «країна:пояс» → типи (`scripts/prelaunch/gen-expected.mjs`); немає запису — нейтрально. */
-const EXPECTED = (expectedJson as { kinds: Record<string, readonly ExpectedKind[]> }).kinds;
-const NONE: readonly ExpectedKind[] = [];
-/** Країни, трансляцій з яких не показуємо (рішення власника 2026-11-19): лише відлік. */
-const COUNTDOWN_ONLY = new Set(['RU', 'BY']);
-const ONLY_COUNTDOWN: readonly ExpectedKind[] = ['countdown'];
-const expectedKinds = (iso: string, zoneId: string): readonly ExpectedKind[] =>
-  COUNTDOWN_ONLY.has(iso) ? ONLY_COUNTDOWN : (EXPECTED[`${iso}:${zoneId}`] ?? NONE);
-
 /** Назви поясів IANA, що не збігаються з ідентифікатором міста в каталозі. */
 const ZONE_CITY_IDS: Record<string, string> = {
   kiev: 'kyiv',

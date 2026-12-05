@@ -10,6 +10,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { MailMessage } from '../ports';
+import { esc, MAIL_COLORS, MAIL_FONT, mailFrame, mailH1, mailKv, mailLink, mailMuted, mailP, mailQuote } from './layout';
 
 export const CONSENT_MAIL_LOCALES = ['uk', 'en', 'es', 'fr'] as const;
 export type ConsentMailLocale = (typeof CONSENT_MAIL_LOCALES)[number];
@@ -86,6 +87,7 @@ const SITE = 'https://time2fest.com';
 
 interface Words {
   subject: string;
+  h1: string;
   intro: string;
   product: string;
   productName: string;
@@ -103,23 +105,25 @@ interface Words {
 
 const WORDS: Readonly<Record<ConsentMailLocale, Words>> = {
   uk: {
-    subject: 'Time2Fest: ваш Новорічний пас і прийняті умови',
-    intro: 'Дякуємо за покупку! Пас уже діє. Нижче — копія згод, які ви прийняли на нашому сайті перед оплатою.',
+    subject: 'Time2Fest: твій Новорічний пас і прийняті умови',
+    h1: 'Твій Новорічний пас діє',
+    intro: 'Дякуємо за покупку! Пас уже діє. Нижче — копія згод, наданих тобою на нашому сайті перед оплатою.',
     product: 'Товар',
     productName: 'Новорічний пас',
     price: 'Ціна',
     order: 'Замовлення',
     date: 'Дата оплати',
-    accepted: 'Ви відмітили',
+    accepted: 'Твої галочки',
     acceptedAt: 'Згоду дано',
     edition: 'Редакція умов',
     terms: 'Умови',
     refunds: 'Оплата й повернення',
-    support: 'Питання — пишіть на',
+    support: 'Питання — пиши на',
     receipt: 'Квитанцію про оплату надсилає Creem, продавець паса.',
   },
   en: {
     subject: 'Time2Fest: your New Year Pass and the terms you accepted',
+    h1: 'Your New Year Pass is active',
     intro: 'Thank you for your purchase! Your Pass is active. Below is a copy of the consents you gave on our site before paying.',
     product: 'Product',
     productName: 'New Year Pass',
@@ -136,6 +140,7 @@ const WORDS: Readonly<Record<ConsentMailLocale, Words>> = {
   },
   es: {
     subject: 'Time2Fest: tu Pase de Año Nuevo y las condiciones que aceptaste',
+    h1: 'Tu Pase de Año Nuevo está activo',
     intro: '¡Gracias por tu compra! Tu Pase ya está activo. Abajo tienes una copia de los consentimientos que diste en nuestro sitio antes de pagar.',
     product: 'Producto',
     productName: 'Pase de Año Nuevo',
@@ -151,24 +156,23 @@ const WORDS: Readonly<Record<ConsentMailLocale, Words>> = {
     receipt: 'El recibo del pago lo envía Creem, el vendedor del Pase.',
   },
   fr: {
-    subject: 'Time2Fest : votre Pass Nouvel An et les conditions acceptées',
-    intro: 'Merci pour votre achat ! Votre Pass est actif. Voici une copie des consentements que vous avez donnés sur notre site avant de payer.',
+    subject: 'Time2Fest : ton Pass Nouvel An et les conditions acceptées',
+    h1: 'Ton Pass Nouvel An est actif',
+    intro: 'Merci pour ton achat ! Ton Pass est actif. Voici une copie des consentements que tu as donnés sur notre site avant de payer.',
     product: 'Produit',
     productName: 'Pass Nouvel An',
     price: 'Prix',
     order: 'Commande',
     date: 'Date du paiement',
-    accepted: 'Vous avez coché',
+    accepted: 'Tu as coché',
     acceptedAt: 'Consentement donné',
     edition: 'Édition des conditions',
     terms: 'Conditions',
     refunds: 'Paiements et remboursements',
-    support: 'Des questions ? Écrivez à',
-    receipt: 'Le reçu de paiement vous est envoyé par Creem, le vendeur du Pass.',
+    support: 'Des questions ? Écris à',
+    receipt: 'Le reçu de paiement t’est envoyé par Creem, le vendeur du Pass.',
   },
 };
-
-const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** `2026-12-31 22:00 UTC` — однаково для всіх мов, без залежності від локалі процесу. */
 export function utcStamp(ms: number): string {
@@ -215,16 +219,25 @@ export function passPurchaseConsentMail(input: PassPurchaseConsentInput): MailMe
     w.receipt,
     `${w.support} ${SUPPORT}`,
   ].join('\n');
-  const html =
-    `<!doctype html><html lang="${locale}"><body style="font-family:Arial,sans-serif">` +
-    `<p>${esc(w.intro)}</p>` +
-    `<table cellpadding="4">${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join('')}</table>` +
-    `<p>${esc(w.accepted)}:</p>` +
-    `<ul><li>&#9745; ${esc(texts.age18)}</li><li>&#9745; ${esc(texts.immediateSupply)}</li></ul>` +
-    `<p>${esc(w.acceptedAt)}: ${esc(utcStamp(Math.min(input.consentAge18At, input.consentSupplyAt)))}<br>${esc(w.edition)}: ${esc(input.textVersion)}</p>` +
-    `<p><a href="${esc(terms)}">${esc(w.terms)}</a> · <a href="${esc(refunds)}">${esc(w.refunds)}</a></p>` +
-    `<p>${esc(w.receipt)}</p>` +
-    `<p>${esc(w.support)} <a href="mailto:${SUPPORT}">${SUPPORT}</a></p></body></html>`;
+  const stamp = utcStamp(Math.min(input.consentAge18At, input.consentSupplyAt));
+  const html = mailFrame({
+    locale,
+    title: w.subject,
+    preheader: w.intro,
+    siteUrl: site,
+    bodyHtml:
+      mailH1(w.h1) +
+      mailP(esc(w.intro)) +
+      mailKv(rows) +
+      `<div class="t" style="font:bold 15px/20px ${MAIL_FONT};color:${MAIL_COLORS.text};padding:0 0 10px">${esc(w.accepted)}</div>` +
+      mailQuote(texts.age18) +
+      mailQuote(texts.immediateSupply) +
+      mailMuted(`${esc(w.acceptedAt)}: ${esc(stamp)} · ${esc(w.edition)}: ${esc(input.textVersion)}`) +
+      '<div style="height:8px;font-size:0;line-height:8px">&nbsp;</div>' +
+      mailP(`${mailLink(terms, w.terms)} &nbsp;·&nbsp; ${mailLink(refunds, w.refunds)}`) +
+      mailP(`${esc(w.support)} ${mailLink(`mailto:${SUPPORT}`, SUPPORT)}`) +
+      mailMuted(esc(w.receipt)),
+  });
   return {
     id,
     to: input.to,

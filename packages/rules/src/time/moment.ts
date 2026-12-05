@@ -7,8 +7,14 @@ import {
   RATE_DURATION,
   RATE_OPEN_AFTER,
   STAMP_DELAY,
+  STREAM_LEAD_BEFORE,
 } from './constants';
 import { midnightOf } from './event';
+
+/** Коли зазвичай починається трансляція свята: за `STREAM_LEAD_BEFORE` до півночі (передстарт, пакет 6.5). */
+export function streamStartAt(midnightMs: Ms): Ms {
+  return midnightMs - STREAM_LEAD_BEFORE;
+}
 
 export interface MomentTimeline {
   eventId: string;

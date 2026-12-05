@@ -72,7 +72,7 @@ export function createRefunds(deps: RefundsDeps): Refunds {
       return false;
     }
     const res = await mail.send(
-      passRefundAutoMail({ orderId: row.id, from: deps.mail.from(), to: row.email, priceCents: row.priceCents, currency: row.currency, reason: row.refundReason }),
+      passRefundAutoMail({ orderId: row.id, from: deps.mail.from(), to: row.email, priceCents: row.priceCents, currency: row.currency, reason: row.refundReason, locale: row.locale }),
     );
     if (!res.ok) {
       deps.log.warn({ event: 'payments-mail', mail: 'passRefundAuto', result: res.reason, orderId });

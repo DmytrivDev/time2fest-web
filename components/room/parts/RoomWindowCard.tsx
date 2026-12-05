@@ -163,7 +163,7 @@ export function RoomWindowCard({
             aria-label={t('soundHereLabel', { title: view.title })}
           >
             <Icon name="speaker" size={16} />
-            {phone ? null : t('soundHere')}
+            {phone ? null : <span className={s.pillText}>{t('soundHere')}</span>}
           </button>
         ) : (
           <button
@@ -174,7 +174,7 @@ export function RoomWindowCard({
             onClick={() => onSound(view.slot)}
           >
             <Icon name="speaker-off" size={16} />
-            {phone ? null : t('soundTo')}
+            {phone ? null : <span className={s.pillText}>{t('soundTo')}</span>}
           </button>
         )}
         <button

@@ -54,6 +54,20 @@
     "stamp": {
       "more": "Aussi dans la salle :",
       "all": "Tous dans le passeport"
+    },
+    "postcard": {
+      "chipBefore": "Salle de visionnage",
+      "chipLive": "En direct",
+      "beforeTitle1": "Fêtons",
+      "beforeTitle2": "le Nouvel An ensemble",
+      "beforeSub": "31 décembre · le Nouvel An 38 fois en direct et un chat commun",
+      "date": "31.12",
+      "firstLine": "premier minuit — {time} à ton heure",
+      "liveTitle1": "Le Nouvel An",
+      "liveTitle2": "{count, plural, one {dans # ville} other {dans # villes}}",
+      "liveSub": "On regarde ensemble dans la salle de visionnage",
+      "liveTag": "EN DIRECT",
+      "footLead": "Le Nouvel An 38 fois — en direct sur"
     }
   },
   "share": {
@@ -197,7 +211,16 @@
         }
       },
       "notif": {
-        "emptyText": "Ici apparaîtront les rappels de minuit dans les pays de ton programme."
+        "emptyText": "Ici apparaîtront les rappels de minuit dans les pays de ton programme.",
+        "items": {
+          "account": {
+            "setup": {
+              "title": "Configure ton profil : pseudo et drapeau pour le chat",
+              "text": "Ton pass est sur ton compte. Choisis un pseudo et un drapeau pour apparaître dans le chat.",
+              "action": "Configurer"
+            }
+          }
+        }
       },
       "ratingPage": {
         "subtitle": "Comment les spectateurs noteront les shows du Nouvel An {year} · mise à jour chaque minute"
@@ -251,7 +274,22 @@
       "allCountries": "Tous les pays",
       "photoAlt": "{country} : célébration du Nouvel An",
       "titleIn": "Le Nouvel An {inCountry}",
-      "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête."
+      "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête.",
+      "actions": {
+        "schedule": "Ajouter au programme",
+        "scheduled": "Dans mon programme",
+        "scheduleRemoveAria": "Retirer du programme : {country}",
+        "zone": "Autres pays du fuseau",
+        "room": "Salle de visionnage",
+        "share": "Partager",
+        "shareTitle": "Partager ce pays",
+        "shareSub": "Une image et une invitation pour les stories ou les messageries",
+        "shareText": "Sois là 15 minutes avant minuit — le {date} à {time} à ton heure, fêtons le Nouvel An ensemble",
+        "cardChip": "{date} · {time} à ton heure",
+        "cardLine": "Fêtons le Nouvel An ensemble",
+        "previewAlt": "Carte : {country}, Nouvel An en direct",
+        "rowLabel": "Actions de la page du pays"
+      }
     },
     "meta": {
       "country": {
@@ -534,7 +572,7 @@
       "euQ": "Je suis dans l’UE ou au Royaume-Uni : et les 14 jours ?",
       "euA": "Tu conserves ton droit de rétractation de 14 jours si, avant le paiement, tu n’as pas coché la case de livraison immédiate. Le remboursement sous 30 jours vaut pour tous. Détails dans les <terms>Conditions</terms>.",
       "whenQ": "Quand peut-on l’acheter ?",
-      "whenA": "La vente ouvrira à l’approche de la fête. Le Pass n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}."
+      "whenA": "Tu peux prendre le Pass à l’avance ou pendant la fête. Il n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}."
     },
     "helpForm": {
       "formLabel": "Formulaire de contact",
@@ -628,6 +666,15 @@
           "title": "Documents",
           "text": "<terms>Conditions d’utilisation</terms>, <privacy>Confidentialité</privacy>, <cookies>Cookies</cookies> et <refunds>Paiement et remboursement</refunds>."
         }
+      }
+    },
+    "broadcast": {
+      "expected": "Diffusion prévue",
+      "tbc": "Diffusion à confirmer",
+      "countdown": "Compte à rebours seul",
+      "chip": {
+        "expected": "Prévu",
+        "tbc": "À confirmer"
       }
     }
   },
@@ -1729,7 +1776,8 @@
       "room": "Aller au salon du pays",
       "roomTitle": "Salon du pays",
       "howTitle": "Comment on fête",
-      "nowBadge": "Maintenant"
+      "nowBadge": "Maintenant",
+      "scheduleRemoveAria": "Retirer du programme : {city}"
     },
     "panel": {
       "aria": "Fuseau {offset}",

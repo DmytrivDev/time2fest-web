@@ -1,0 +1,61 @@
+/* Ряд кнопок під сценою сторінки країни (6.4): вигляд ряду дій під плеєром на Vercel (`home.module.css` → `.actions`). */
+.row {
+  margin-top: var(--spacing-3);
+}
+/* «У графіку» — плашка (6.11): видалення лише хрестиком. */
+.on {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--spacing-touch-min);
+  padding: 0 6px 0 14px;
+  border-radius: var(--radius-md, 10px);
+  background: rgba(252, 226, 134, 0.14);
+  color: var(--color-highlight);
+  font-size: 15px;
+  font-weight: 700;
+}
+.remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-highlight);
+  cursor: pointer;
+}
+.remove:hover {
+  background: rgba(252, 226, 134, 0.16);
+}
+/* Пара кнопок: на десктопі — частина одного ряду. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+/* Телефон: два ряди на всю ширину (графік · пояс, кімната · поділитись); кнопки ростуть від ширини тексту. Не влазить
+   пара в рядок — кожна кнопка окремим рядком на всю ширину (перенос `flex-wrap` + ріст). */
+@media (max-width: 767.98px) {
+  /* Подвійний клас — сильніше за `home.actions` (`align-items: center`), що йде пізніше. */
+  .row.row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .row > :global(.flex-1) {
+    display: none;
+  }
+  .pair.pair > * {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  /* Стрілка «›» на телефоні не влазить: без неї «Додати в графік» і «Інші країни поясу» стають в один ряд (uk від 320). */
+  .pair.pair > [data-country-action='zone'] > svg {
+    display: none;
+  }
+}

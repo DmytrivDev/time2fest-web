@@ -3,6 +3,8 @@ const MIN = 60 * SEC;
 
 /** «How to celebrate» opens 15 min before midnight. */
 export const HOWTO_BEFORE = 15 * MIN;
+/** Prelaunch (package 6.4/6.5): streams start on average 10–15 min before midnight — the stream time shown and the «be here» invitation are 15 min before. */
+export const STREAM_LEAD_BEFORE = 15 * MIN;
 /** Stamp and system message come 15 s after midnight. */
 export const STAMP_DELAY = 15 * SEC;
 /** Presence beat interval near midnight, I = 20 s (SPEC-14 [А2]). */

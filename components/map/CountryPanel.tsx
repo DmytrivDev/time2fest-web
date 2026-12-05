@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useContext, useEffect, useRef, type Ref } from 'react';
@@ -472,6 +473,25 @@ function ScheduleWide({ eventId, city }: { eventId?: string | undefined; city: s
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
   const t = useTranslations('liveMap.country');
   if (!eventId || !onToggle) return null;
+  // Передстарт (6.11): «У графіку» — плашка, а не кнопка; прибрати з графіка — лише окремим хрестиком (повторний клік по
+  // плашці більше нічого не видаляє, щоб не прибрати країну випадково).
+  if (IS_PRELAUNCH_BUILD && inSchedule) {
+    return (
+      <div className={m.schedOn} data-schedule-wide="" data-schedule-on={eventId}>
+        <Icon name="calendar-check" size={18} strokeWidth={2.2} className={m.schedOnIcon} />
+        <span className={m.schedOnText}>{t('scheduleOn')}</span>
+        <button
+          type="button"
+          data-schedule-toggle={eventId}
+          aria-label={t('scheduleRemoveAria', { city })}
+          className={cn('t2f-focus', m.schedX)}
+          onClick={() => onToggle(eventId, false)}
+        >
+          <Icon name="close" size={16} strokeWidth={2.25} />
+        </button>
+      </div>
+    );
+  }
   return (
     <button
       type="button"

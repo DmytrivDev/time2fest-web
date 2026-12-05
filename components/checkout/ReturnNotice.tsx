@@ -198,8 +198,12 @@ function OrderNotice({
 
 type GoogleState = 'checking' | 'ok' | 'failed';
 
-/** Де відкрити крок «Як тебе показувати» для нового акаунта: вікном (макет `(live)`) чи сторінкою (`/pass/` — без вікон). */
-export type ProfileStepPlace = 'window' | 'page';
+/**
+ * Де відкрити крок «Як тебе показувати» для нового акаунта: вікном (макет `(live)`) чи сторінкою (`/pass/` — без вікон);
+ * `none` — не відкривати (передстарт, 6.1: вхід почався з кнопки паса — одразу оформлення; нік і прапор — сповіщенням у
+ * дзвіночку після оплати).
+ */
+export type ProfileStepPlace = 'window' | 'page' | 'none';
 
 function GoogleNotice({
   error,
@@ -229,7 +233,7 @@ function GoogleNotice({
       setEmail(user?.email ?? '');
       setState(user ? 'ok' : 'failed');
       // Новий акаунт: одразу «Як тебе показувати» (раз).
-      if (!user || !isNew || opened.current) return;
+      if (!user || !isNew || opened.current || profileStep === 'none') return;
       opened.current = true;
       if (profileStep === 'window')
         openAuth('signup', { step: { kind: 'welcome', email: user.email }, email: user.email });

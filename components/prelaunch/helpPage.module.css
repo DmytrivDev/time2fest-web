@@ -1,4 +1,4 @@
-/* «Допомога» (пакет 5.21): часті питання (усі відкриті, на десктопі — дві колонки рівними парами) → форма → коротко про
+/* «Допомога» (пакет 5.21, порядок — 6.10): форма → часті питання (усі відкриті, на десктопі — дві колонки рівними парами) → коротко про
    сайт. Картки — вигляд «Коротко про головне» головної у відкритому стані; заголовки — секцій сторінки. */
 .head.head {
   padding-top: var(--spacing-6);
@@ -12,7 +12,7 @@
   letter-spacing: -0.015em;
 }
 .faqSec {
-  margin-top: 40px;
+  margin-top: 56px;
 }
 .faq {
   display: grid;
@@ -57,7 +57,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 24px;
   align-items: start;
-  margin-top: 56px;
+  margin-top: 40px;
 }
 .formIntro {
   padding-top: 4px;
@@ -116,7 +116,7 @@
     font-size: 23px;
   }
   .faqSec {
-    margin-top: 28px;
+    margin-top: 40px;
   }
   .faq {
     grid-template-columns: minmax(0, 1fr);
@@ -130,7 +130,7 @@
   }
   .formSec {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: 40px;
+    margin-top: 28px;
   }
   .formLead.formLead {
     font-size: 15px;

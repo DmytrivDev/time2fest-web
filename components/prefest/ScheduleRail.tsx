@@ -29,6 +29,8 @@ import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { progressBar, rubberBand, snapPosition } from '@/lib/prefest/slider';
 import type { MainCelebration } from '@/lib/prefest/model';
 import { viewerTimeZone } from '@/lib/i18n/time';
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { MediaSlot } from './SceneCanvas';
 import { useClientReady, usePrefest } from './PrefestContext';
 import s from './prefest.module.css';
@@ -73,6 +75,9 @@ class SnapController {
       anim && !this.reduced ? 'transform .45s cubic-bezier(.2,.7,.2,1)' : 'none';
     tr.style.transform = `translate3d(${-this.pos}px,0,0)`;
     const mx = this.maxPos();
+    // Краї стрічки (передстарт 6.6): тінь з боку, куди ще можна гортати; на краю — без тіні.
+    sl.toggleAttribute('data-at-start', this.pos <= 1);
+    sl.toggleAttribute('data-at-end', this.pos >= mx - 1);
     const bar = progressBar(this.pos, mx, sl.clientWidth, tr.scrollWidth);
     if (this.bar) {
       this.bar.style.width = `${bar.widthPct}%`;
@@ -272,6 +277,7 @@ function withNode(text: string, node: ReactNode): ReactNode {
 
 export function ScheduleRail() {
   const t = useTranslations('prefest.schedule');
+  const broadcast = useBroadcastLabel();
   const { model, site } = usePrefest();
   const ready = useClientReady();
   const reduced = useReducedMotion();
@@ -403,8 +409,8 @@ export function ScheduleRail() {
                             )}
                       </span>
                       <span className={r.tag}>
-                        <Icon name="sparkles" size={15} />
-                        {t('tag')}
+                        <Icon name={IS_PRELAUNCH_BUILD ? (broadcast.of(c.iso, c.zoneId).status === 'countdown' ? 'clock' : 'broadcast') : 'sparkles'} size={15} />
+                        {IS_PRELAUNCH_BUILD ? broadcast.of(c.iso, c.zoneId).text : t('tag')}
                       </span>
                     </div>
                   </div>

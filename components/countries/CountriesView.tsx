@@ -6,6 +6,8 @@
  * передстартовий сайт). Розмітка й класи — ті самі, що були в `CountryList` (розділено 2026-11-18, задача A).
  * Опис сторінки — у шапці `CountryList.tsx`.
  */
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -109,6 +111,7 @@ function CountryCard({
 }) {
   const t = useTranslations('countries.card');
   const tp = useTranslations('liveMap.panel');
+  const broadcast = useBroadcastLabel();
   const locale = useLocale();
   const now = useNow({ granularity: 'minute' });
   const stream = c.streams?.[0];
@@ -149,7 +152,10 @@ function CountryCard({
               {t('replay')}
             </span>
           ) : (
-            <span className={styles.none}>{tp('streamNo')}</span>
+            <span className={styles.none}>
+              {/* Передстарт (6.7): статус трансляції з одного джерела замість масового «лише відлік». */}
+              {IS_PRELAUNCH_BUILD ? broadcast.of(c.iso, zone.id).statusText : tp('streamNo')}
+            </span>
           )}
         </span>
       </NextLink>

@@ -54,6 +54,20 @@
     "stamp": {
       "more": "También en la sala:",
       "all": "Todos en el pasaporte"
+    },
+    "postcard": {
+      "chipBefore": "Sala de visualización",
+      "chipLive": "En vivo ahora",
+      "beforeTitle1": "Recibamos",
+      "beforeTitle2": "el Año Nuevo juntos",
+      "beforeSub": "31 de diciembre · el Año Nuevo 38 veces en vivo y un chat común",
+      "date": "31.12",
+      "firstLine": "primera medianoche: {time} en tu hora",
+      "liveTitle1": "Año Nuevo",
+      "liveTitle2": "{count, plural, one {en # ciudad} other {en # ciudades}}",
+      "liveSub": "Lo vemos juntos en la sala de visualización",
+      "liveTag": "EN VIVO",
+      "footLead": "Año Nuevo 38 veces, en vivo en"
     }
   },
   "share": {
@@ -197,7 +211,16 @@
         }
       },
       "notif": {
-        "emptyText": "Aquí aparecerán los recordatorios de la medianoche en los países de tu programa."
+        "emptyText": "Aquí aparecerán los recordatorios de la medianoche en los países de tu programa.",
+        "items": {
+          "account": {
+            "setup": {
+              "title": "Configura tu perfil: apodo y bandera para el chat",
+              "text": "Tu pase ya está en tu cuenta. Elige un apodo y una bandera para aparecer en el chat.",
+              "action": "Configurar"
+            }
+          }
+        }
       },
       "ratingPage": {
         "subtitle": "Cómo valorará el público los espectáculos de Año Nuevo {year} · se actualizará cada minuto"
@@ -251,7 +274,22 @@
       "allCountries": "Todos los países",
       "photoAlt": "{country}: celebración de Año Nuevo",
       "titleIn": "Año Nuevo {inCountry}",
-      "streamSoon": "Cerca de la celebración, aquí aparecerá una transmisión."
+      "streamSoon": "Cerca de la celebración, aquí aparecerá una transmisión.",
+      "actions": {
+        "schedule": "Añadir al programa",
+        "scheduled": "En mi programa",
+        "scheduleRemoveAria": "Quitar del programa: {country}",
+        "zone": "Otros países de la zona",
+        "room": "Sala de visualización",
+        "share": "Compartir",
+        "shareTitle": "Compartir este país",
+        "shareSub": "Una imagen y una invitación para historias o mensajería",
+        "shareText": "Ven 15 minutos antes de medianoche — el {date} a las {time} en tu hora, recibamos juntos el Año Nuevo",
+        "cardChip": "{date} · {time} en tu hora",
+        "cardLine": "Recibamos juntos el Año Nuevo",
+        "previewAlt": "Tarjeta: {country}, Año Nuevo en directo",
+        "rowLabel": "Acciones de la página del país"
+      }
     },
     "meta": {
       "country": {
@@ -534,7 +572,7 @@
       "euQ": "Estoy en la UE o en el Reino Unido: ¿y los 14 días?",
       "euA": "Conservas el derecho de desistimiento de 14 días si antes del pago no marcaste la casilla de entrega inmediata. El reembolso en 30 días vale para todos. Detalles en los <terms>Términos</terms>.",
       "whenQ": "¿Cuándo se puede comprar?",
-      "whenA": "La venta se abrirá más cerca de la fiesta. El pase se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
+      "whenA": "Puedes conseguir el pase con antelación o durante la fiesta. Se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
     },
     "helpForm": {
       "formLabel": "Formulario de contacto",
@@ -628,6 +666,15 @@
           "title": "Documentos",
           "text": "<terms>Condiciones de uso</terms>, <privacy>Privacidad</privacy>, <cookies>Cookies</cookies> y <refunds>Pagos y reembolsos</refunds>."
         }
+      }
+    },
+    "broadcast": {
+      "expected": "Transmisión prevista",
+      "tbc": "Transmisión por confirmar",
+      "countdown": "Solo cuenta regresiva",
+      "chip": {
+        "expected": "Se espera",
+        "tbc": "Por confirmar"
       }
     }
   },
@@ -1729,7 +1776,8 @@
       "room": "Ir a la sala del país",
       "roomTitle": "Sala del país",
       "howTitle": "Cómo se celebra",
-      "nowBadge": "Ahora"
+      "nowBadge": "Ahora",
+      "scheduleRemoveAria": "Quitar del programa: {city}"
     },
     "panel": {
       "aria": "Zona horaria {offset}",

@@ -282,6 +282,10 @@
   justify-content: center;
   border-radius: 14px;
 }
+/* Передстарт (6.2): значок — угорі картки, на рівні з назвою «New Year Pass», а не посередині висоти. */
+:global(html[data-locale-status]) .plaqueIcon {
+  align-self: flex-start;
+}
 .plaqueOn .plaqueIcon {
   background: var(--color-highlight);
   color: var(--color-background);

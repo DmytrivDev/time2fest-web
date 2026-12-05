@@ -24,6 +24,7 @@ import { mailOf } from '../endpoints/deps';
 import { failure, newLogId } from '../endpoints/pipeline';
 import type { Ctx, Deps, Outcome } from '../endpoints/types';
 import type { MailSendResult } from '../mail/ports';
+import { mailLocaleOfRequest } from '../mail/requestLocale';
 import { signInCodeMail } from '../mail/templates/signInCode';
 import { DependencyUnavailable } from '../ports';
 import { codeRequestState, runCodeRequest, type CodeRequestState } from './scope';
@@ -50,7 +51,7 @@ export async function sendSignInCode({ email, otp, type }: { email: string; otp:
   const state = codeRequestState();
   if (state === undefined || type !== 'sign-in') throw new Error('auth: code delivery outside the code flow');
   const from = String(deps.env.vars.T2F_MAIL_FROM ?? 'Time2Fest <code@mail.time2fest.com>');
-  const message = signInCodeMail({ code: otp, id: randomUUID(), from, to: email });
+  const message = signInCodeMail({ code: otp, id: randomUUID(), from, to: email, locale: state.locale });
   try {
     state.mail = await mailOf(deps).send(message);
   } catch {
@@ -125,7 +126,7 @@ export async function requestCode(ctx: Ctx, wiring: AuthWiring, body: string | u
   const admitted = await admitCode(stores, keys, now);
   if (!admitted.ok) return { ok: false, error: admitted.error };
 
-  const state: CodeRequestState = {};
+  const state: CodeRequestState = { locale: mailLocaleOfRequest(ctx.req) };
   let res: Response;
   try {
     res = await runCodeRequest(state, () => call.send(JSON.stringify({ email, type: 'sign-in' })));

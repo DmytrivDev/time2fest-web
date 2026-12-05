@@ -10,7 +10,7 @@
  *   ім’я кожного; стрічка статична — з першого повідомлення, без прокрутки й смуги паузи) · «Що буде в кімнаті» (рамка «Коротко» «Цін») · «Як працює кімната» (`RoomHowTo`, 4 картки кімнати).
  * Без «Додати трансляцію», без «⋯» (рішення власника) і без «Режиму вечірки» (його сторінки на передстарті ще немає).
  * Вікна й чат — картинка (`inert`): не натискаються й не потрапляють у Tab. Діє лише «Поділитися»: те саме вікно, що
- * в кімнаті (картка кімнати `roomShareSvg`, посилання, WhatsApp, системне вікно), посилання — на цю сторінку; на десктопі
+ * в кімнаті (картка кімнати — листівка A `useRoomPostcard`, пакет 6.8, посилання, WhatsApp, системне вікно), посилання — на цю сторінку; на десктопі
  * відкривається в прикріпленій бічній панелі сайту (пакет 3.1, як меню), на телефоні — шторкою.
  * Тексти фактів — з наявних текстів кімнати й передстарту (31 грудня, YouTube, штамп опівночі, безплатно).
  */
@@ -27,14 +27,15 @@ import { RoomHowTo } from '@/components/room/parts/RoomHowTo';
 import { RoomInfoBar } from '@/components/room/parts/RoomInfoBar';
 import { RoomWindowCard } from '@/components/room/parts/RoomWindowCard';
 import rs from '@/components/room/room.module.css';
+import { useRoomPostcard } from '@/components/room/hooks/useRoomPostcard';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { ShareContent } from '@/components/stamp/Share';
 import { useMedia, usePhone } from '@/lib/hooks/useMedia';
 import type { Author, ChatMessage } from '@/lib/data/types';
+import { SITE_HOST } from '@/lib/config/site';
 import { formatClock, formatCountdown } from '@/lib/i18n/time';
 import { PAGES } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
-import { roomShareSvg } from '@/lib/room/shareRoomImage';
 import { useNow } from '@/lib/time/TimeProvider';
 import pg from './site.module.css';
 import r from './roomInfo.module.css';
@@ -98,6 +99,9 @@ const LINES_NARROW = 3;
 /** Чат поруч із вікнами — межа сітки макета в `roomInfo.module.css`. */
 const WIDE_QUERY = '(min-width: 1200px)';
 
+/** До свята в картці — запрошення, без вікон наживо. */
+const NO_LIVE: readonly never[] = [];
+
 function Body() {
   const t = useTranslations('prelaunch.roomInfo');
   const tChat = useTranslations('chat');
@@ -147,6 +151,9 @@ function Body() {
     [data],
   );
 
+  // Картка до свята (варіант A, пакет 6.8): картинки вантажаться одразу, до кліку.
+  const postcard = useRoomPostcard(data, NO_LIVE, SITE_HOST);
+
   // «Поділитися» — вікно кімнати з карткою кімнати; посилання — на цю сторінку.
   const openShare = () => {
     const cells = windows.map((w) => ({ city: w.city, time: formatClock(w.zone.midnightMs) }));
@@ -162,12 +169,7 @@ function Body() {
         <ShareContent
           data={{ place: places.join(' · '), time: '', url }}
           svgFor={(ratio) =>
-            roomShareSvg(ratio, cells, {
-              eyebrow: t('cardEyebrow'),
-              title: t('cardTitle'),
-              caption: t('cardCaption'),
-              brand: 'Time2Fest',
-            })
+            postcard(ratio)
           }
           previewAlt={t('previewAlt', { places: places.join(', ') })}
           shareText={t('shareText')}

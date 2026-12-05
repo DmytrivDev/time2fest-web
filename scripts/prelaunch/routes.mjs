@@ -17,8 +17,9 @@ export const STATIC_ROUTES = ENABLED_ROUTES;
 /** Закриті сторінки (вхід, кабінет, графік): у збірці є, пошуковикам — ні (`noindex`, поза `sitemap`). */
 export { PRIVATE_ROUTES };
 
-/** Теки з `public/`, потрібні передстартовому сайту (звуки ефіру й копія завантажувача YouTube — ні). */
-export const PUBLIC_ENTRIES = ['_next', 'brand', 'flags', 'emoji', '_headers'];
+/** Теки з `public/`, потрібні передстартовому сайту (звуки ефіру й копія завантажувача YouTube — ні); `mail` — прапори PNG
+ *  для листів сервера (`https://time2fest.com/mail/flags/<iso>.png`, пакет 6.3). */
+export const PUBLIC_ENTRIES = ['_next', 'brand', 'flags', 'emoji', 'mail', '_headers'];
 /** Необов’язкові теки: є — копіюємо (фото й відео задачі C у `public/media/`). */
 export const OPTIONAL_PUBLIC_ENTRIES = ['media'];
 
