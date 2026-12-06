@@ -165,6 +165,18 @@ export function FlagField({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, close]);
 
+  // 7.3 (власник 6.12): клік (дотик) будь-де поза пошуком і списком закриває список без вибору; фокус лишається там,
+  // куди людина натиснула.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      const pop = popRef.current;
+      if (pop && e.target instanceof Node && !pop.contains(e.target)) close(false);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [open, close]);
+
   // Десктоп: панель має незмінну висоту, список лежить поверх нижньої частини й не вищий за місце до низу панелі.
   useLayoutEffect(() => {
     if (!open || !column) return;

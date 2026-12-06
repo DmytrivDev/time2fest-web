@@ -230,18 +230,27 @@
 /* Передстарт (правило каруселей 5.1 на телефоні, 6.6 на десктопі — як на Vercel): стрічка доходить до рамки блоку з обох
    боків і заходить під неї; відступ від рамки до першої/останньої картки = відступу блоку; по краях — м’яка тінь-згасання,
    у яку заходить картка; коли стрічку прогорнуто до краю, з того боку тіні немає (`data-at-start` / `data-at-end`). */
+/* 7.1 (власник 6.12): картка, що поїхала за лівий край, не проглядає зовсім — смуга `--rail-pad − gap` від краю
+   повністю прозора (видно саму підкладку блоку — колір збігається на 100%), далі згасання до краю першої картки.
+   Справа так само: прозора смуга, далі м’яка тінь, у яку заходить наступна картка. */
 :global([data-locale]) .slider {
   --rail-pad: 28px;
-  --fade-l: 32px;
-  --fade-r: 32px;
+  --rail-gap: 16px;
+  --hide-l: calc(var(--rail-pad) - var(--rail-gap));
+  /* Кінець згасання — трохи раніше за край картки: після кроку стрічки картка стає на 1–3 px лівіше від відступу. */
+  --fade-l: calc(var(--rail-pad) - 4px);
+  --hide-r: calc(var(--rail-pad) - var(--rail-gap));
+  --fade-r: calc(var(--rail-pad) + 16px);
   margin-inline: calc(-1 * var(--rail-pad));
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent var(--hide-l), #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent calc(100% - var(--hide-r)));
+  mask-image: linear-gradient(90deg, transparent var(--hide-l), #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent calc(100% - var(--hide-r)));
 }
 :global([data-locale]) .slider[data-at-start] {
+  --hide-l: 0px;
   --fade-l: 0px;
 }
 :global([data-locale]) .slider[data-at-end] {
+  --hide-r: 0px;
   --fade-r: 0px;
 }
 :global([data-locale]) .track {
@@ -250,7 +259,6 @@
 @media (max-width: 767.98px) {
   :global([data-locale]) .slider {
     --rail-pad: 16px;
-    --fade-l: 16px;
-    --fade-r: 16px;
+    --fade-r: 32px;
   }
 }

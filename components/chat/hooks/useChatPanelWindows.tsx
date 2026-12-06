@@ -99,7 +99,8 @@ export function useChatPanelWindows(o: {
 
   const openAuthor = useCallback(
     (author: Author, message: ChatMessage) => {
-      const hasPass = authorHasPass(author);
+      // Свій нік: пас — і з позначки, і з акаунта цього пристрою (позначка в стрічці могла ще не оновитись після купівлі).
+      const hasPass = authorHasPass(author) || (!!author.isMine && hasPassNow());
       const readPath = author.isMine ? undefined : () => chatActions.authorPath(author, clock.getSnapshot());
       const path = author.isMine
         ? buildOwnPath(currentStamps(), currentSchedule(), getData(), clock.getSnapshot())

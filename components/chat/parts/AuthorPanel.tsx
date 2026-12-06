@@ -124,7 +124,8 @@ export function AuthorPanel({
   }, [polling, readPath]);
   const path = info ? info.points : pathProp;
   const routeHidden = info ? info.hidden : routeHiddenProp;
-  const showCard = isMine || (hasPass && !routeHidden);
+  // Шлях по світу — лише з пасом (рішення власника 5–6.12, 7.4): без паса його не видно й самому автору.
+  const showCard = hasPass && (isMine || !routeHidden);
   const { met, planned } = pathSummary(path);
   const rows = orderedRows(path);
   const route = routeCities(path);
@@ -225,12 +226,12 @@ export function AuthorPanel({
                   <PathMap points={[]} authorName={author.nick} geometry={geometry} zoneStates={zoneStates} />
                 </div>
                 <div className="t2f-author-lock">
-                  <p className="t2f-author-plate" data-row={routeHidden ? 'route-hidden' : 'no-pass'}>
+                  <p className="t2f-author-plate" data-row={routeHidden && !isMine ? 'route-hidden' : isMine ? 'no-pass-mine' : 'no-pass'}>
                     <span className="flex text-text-secondary">
-                      <Icon name={routeHidden ? 'eye-off' : 'lock'} size={18} />
+                      <Icon name={routeHidden && !isMine ? 'eye-off' : 'lock'} size={18} />
                     </span>
                     <span>
-                      {t.rich(routeHidden ? 'routeHidden' : 'noPass', { nick: author.nick, b: (chunks) => <b className="font-semibold">{chunks}</b> })}
+                      {t.rich(isMine ? 'noPassMine' : routeHidden ? 'routeHidden' : 'noPass', { nick: author.nick, b: (chunks) => <b className="font-semibold">{chunks}</b> })}
                     </span>
                   </p>
                 </div>
@@ -289,7 +290,7 @@ export function AuthorPanel({
 
       {!viewerHasPass ? (
         <div className="t2f-author-promo flex shrink-0 flex-col gap-2.5 border-t border-border p-3" data-row="promo">
-          <p className="px-1 text-caption text-text-secondary">{t('promoText')}</p>
+          <p className="px-1 text-caption text-text-secondary">{isMine ? t('promoTextMine') : t('promoText')}</p>
           <div className="flex gap-2">
             <Button variant="coral" className="t2f-author-promo-btn shrink-0" onClick={() => onGetPass?.()}>
               {offers('getPass')}

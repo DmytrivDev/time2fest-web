@@ -156,9 +156,9 @@ describe('панель автора O-AUTHOR (C13)', () => {
     expect(document.querySelector('[data-row="promo"]')).toBeNull();
   });
 
-  it('свій нік: «Ти» в рядку ніка, мапа й «Переглянути шлях» навіть без пасу, без «Поскаржитись»', async () => {
+  it('свій нік з пасом: «Ти» в рядку ніка, мапа й «Переглянути шлях», без «Поскаржитись»', async () => {
     const user = userEvent.setup();
-    show({ id: 'me', nick: 'Мирон', flagCode: 'UA', badges: [], isMine: true }, { hasPass: false, path: [], viewerHasPass: true });
+    show({ id: 'me', nick: 'Мирон', flagCode: 'UA', badges: ['pass'], isMine: true }, { hasPass: true, path: [], viewerHasPass: true });
     const nick = screen.getByRole('heading', { name: 'Мирон' });
     expect(nick.parentElement).toHaveTextContent('Ти');
     expect(document.querySelector('[data-row="path"]')).not.toBeNull();
@@ -168,4 +168,12 @@ describe('панель автора O-AUTHOR (C13)', () => {
     expect(screen.getByText('Ще ніде не зустрів Новий рік')).toBeInTheDocument();
     expect(document.querySelector('[data-row="actions"]')).toBeNull();
   });
+
+  it('свій нік без пасу (7.4): шлях закрито й самому — замок, пропозиція паса, без «Переглянути шлях»', () => {
+    show({ id: 'me', nick: 'Мирон', flagCode: 'UA', badges: [], isMine: true }, { hasPass: false, path: [], viewerHasPass: false });
+    expect(document.querySelector('[data-row="locked"]')).not.toBeNull();
+    expect(document.querySelector('[data-row="no-pass-mine"]')).toHaveTextContent('Свій шлях по світу видно з Новорічним пасом');
+    expect(screen.queryByRole('button', { name: /Переглянути шлях/ })).toBeNull();
+    expect(document.querySelector('[data-row="promo"]')).toHaveTextContent('Пас покаже твій шлях тобі й іншим у чаті');
+});
 });
