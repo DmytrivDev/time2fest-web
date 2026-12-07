@@ -7170,5 +7170,33 @@
       "description": "Les Îles Vierges des États-Unis fêtent 2027 à 4 h UTC : kallaloo, gâteau noir et rhum au guavaberry, puis feux d'artifice sur le port de Charlotte Amalie."
     },
     "kit": "vi"
+  },
+  "PR": {
+    "text": "La saison de Noël à Porto Rico s'étend de fin novembre à fin janvier, et la Saint-Sylvestre tombe en plein cœur. La « despedida de año » est la fête la plus bruyante de l'année : les familles se retrouvent autour du lechón, du riz aux pois d'Angole, des pasteles et du coquito à la noix de coco, et à minuit tout le monde s'embrasse au son de la musique, des trompettes, des sifflets et des confettis. Certains mangent douze raisins aux douze coups, d'autres jettent un seau d'eau dans la rue pour chasser le malheur de la maison, et le 1er janvier on s'habille en jaune pour la chance ou en blanc pour la santé.\n\nAu-dessus des quartiers de San Juan, minuit éclate en feux d'artifice à 4 h UTC. Et la fête continue : le 6 janvier, les enfants laissent des boîtes d'herbe pour les chameaux des Rois mages, et le troisième week-end de janvier le Vieux San Juan rassemble plus de 200 000 personnes aux fêtes de la rue San Sebastián, qui closent la saison.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "wave",
+        "title": "Un seau d'eau dans la rue",
+        "text": "À minuit, certains jettent un seau d'eau dans la rue : le malheur de la vieille année quitte la maison et laisse la place au bonheur."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "12 raisins à minuit",
+        "text": "Mange douze raisins aux douze coups de minuit : venue d'Espagne, la coutume promet la prospérité pour la nouvelle année."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Lechón, pasteles, coquito",
+        "text": "Les familles se retrouvent autour du lechón rôti, du riz aux pois d'Angole, des pasteles et du coquito, avec un tembleque ou un arroz con dulce en dessert."
+      }
+    ],
+    "meta": {
+      "title": "Porto Rico, Nouvel An 2027 : San Juan | Time2Fest",
+      "description": "Porto Rico accueille 2027 à minuit, soit 4 h UTC : lechón et coquito à table, douze raisins, un seau d'eau jeté dehors et feux d'artifice sur San Juan."
+    },
+    "kit": "pr"
   }
 }

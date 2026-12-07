@@ -7170,5 +7170,33 @@
       "description": "The U.S. Virgin Islands ring in 2027 at 04:00 UTC with kallaloo, black cake and guavaberry rum, then fireworks over the harbor of Charlotte Amalie."
     },
     "kit": "vi"
+  },
+  "PR": {
+    "text": "Puerto Rico's Christmas season runs from late November to late January, and New Year's Eve falls right at its height. The «despedida de año» is the loudest party of the year: families gather around lechón, rice with pigeon peas, pasteles and creamy coconut coquito, and at midnight everyone hugs and kisses to music, horns, whistles and confetti. Some eat twelve grapes as the clock strikes, some empty a bucket of water into the street to wash the bad out of the house, and on 1 January people wear yellow for luck or white for health.\n\nOver the neighbourhoods of San Juan, midnight bursts into fireworks at 04:00 UTC. And the party goes on: on 6 January children leave boxes of grass for the Three Kings' camels, and on the third weekend of January Old San Juan draws more than 200,000 people to the San Sebastián street festival that closes the season.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "wave",
+        "title": "A bucket of water out the door",
+        "text": "At midnight some people empty a bucket of water into the street, sending the bad of the old year out of the house and making room for the good."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "12 grapes at midnight",
+        "text": "Eat twelve grapes as the clock strikes twelve: the custom came from Spain and is meant to bring prosperity in the new year."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Lechón, pasteles, coquito",
+        "text": "Families gather around roast pork lechón, rice with pigeon peas, pasteles and coconut coquito, with tembleque or sweet arroz con dulce for dessert."
+      }
+    ],
+    "meta": {
+      "title": "Puerto Rico New Year 2027: San Juan | Time2Fest",
+      "description": "Puerto Rico greets 2027 at 04:00 UTC: lechón and coquito on the table, twelve grapes, a bucket of water out the door and fireworks over San Juan."
+    },
+    "kit": "pr"
   }
 }

@@ -4356,6 +4356,24 @@
         "title": "Îles Vierges des États-Unis, Nouvel An 2027 : Charlotte Amalie",
         "description": "Les Îles Vierges des États-Unis fêtent 2027 à 4 h UTC : kallaloo, gâteau noir et rhum au guavaberry, puis feux d'artifice sur le port de Charlotte Amalie."
       }
+    },
+    "PR": {
+      "uk": {
+        "title": "Пуерто-Рико, Новий рік 2027: Сан-Хуан | Time2Fest",
+        "description": "Пуерто-Рико зустрічає 2027 рік о 04:00 UTC: лечон і кокіто на столі, 12 виноградин, відро води за поріг і феєрверки над кварталами Сан-Хуана."
+      },
+      "en": {
+        "title": "Puerto Rico New Year 2027: San Juan | Time2Fest",
+        "description": "Puerto Rico greets 2027 at 04:00 UTC: lechón and coquito on the table, twelve grapes, a bucket of water out the door and fireworks over San Juan."
+      },
+      "es": {
+        "title": "Puerto Rico, Año Nuevo 2027: San Juan | Time2Fest",
+        "description": "Puerto Rico recibe 2027 a las 04:00 UTC: lechón y coquito en la mesa, doce uvas, un cubo de agua a la calle y fuegos sobre los barrios de San Juan."
+      },
+      "fr": {
+        "title": "Porto Rico, Nouvel An 2027 : San Juan | Time2Fest",
+        "description": "Porto Rico accueille 2027 à minuit, soit 4 h UTC : lechón et coquito à table, douze raisins, un seau d'eau jeté dehors et feux d'artifice sur San Juan."
+      }
     }
   }
 }

@@ -4481,6 +4481,22 @@
         "x": 45,
         "y": 55
       }
+    },
+    "country:PR": {
+      "src": "/media/photos/san-juan.webp",
+      "alt": {
+        "uk": "Новорічна ніч у Сан-Хуані: феєрверки над вогнями міста, на передньому плані — силуети пальм",
+        "en": "New Year’s Eve in San Juan: fireworks over the city lights, with palm silhouettes in the foreground",
+        "es": "Nochevieja en San Juan: fuegos artificiales sobre las luces de la ciudad, con siluetas de palmeras en primer plano",
+        "fr": "Nuit du Nouvel An à San Juan : feux d’artifice au-dessus des lumières de la ville, silhouettes de palmiers au premier plan"
+      },
+      "author": "Edgar Torres",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caimito,_San_Juan,_Puerto_Rico_-_panoramio_(2).jpg",
+      "position": {
+        "x": 55,
+        "y": 45
+      }
     }
   }
 }

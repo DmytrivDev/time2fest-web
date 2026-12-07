@@ -7170,5 +7170,33 @@
       "description": "Las Islas Vírgenes de EE. UU. reciben 2027 a las 04:00 UTC con kallaloo, bizcocho negro y ron de guavaberry, y fuegos sobre el puerto de Charlotte Amalie."
     },
     "kit": "vi"
+  },
+  "PR": {
+    "text": "La temporada navideña de Puerto Rico va de finales de noviembre a finales de enero, y la Nochevieja cae en pleno apogeo. La «despedida de año» es la fiesta más ruidosa del año: las familias se reúnen alrededor del lechón, el arroz con gandules, los pasteles y el coquito, y a medianoche todos se abrazan y se besan entre música, cornetas, pitos y confeti. Algunos comen doce uvas con las campanadas, otros lanzan un cubo de agua a la calle para sacar de la casa todo lo malo, y el 1 de enero la gente se viste de amarillo para la suerte o de blanco para la salud.\n\nSobre los barrios de San Juan, la medianoche estalla en fuegos artificiales a las 04:00 UTC. Y la fiesta sigue: el 6 de enero los niños dejan cajas con hierba para los camellos de los Reyes Magos, y el tercer fin de semana de enero el Viejo San Juan reúne a más de 200 000 personas en las Fiestas de la Calle San Sebastián, que cierran la temporada.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "wave",
+        "title": "Un cubo de agua a la calle",
+        "text": "A medianoche algunos lanzan un cubo de agua a la calle: así sale de la casa todo lo malo del año viejo y queda sitio para lo bueno."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "12 uvas a medianoche",
+        "text": "Come doce uvas con las doce campanadas: la costumbre llegó de España y promete prosperidad en el año nuevo."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Lechón, pasteles y coquito",
+        "text": "Las familias se reúnen alrededor del lechón asado, el arroz con gandules, los pasteles y el coquito, con tembleque o arroz con dulce de postre."
+      }
+    ],
+    "meta": {
+      "title": "Puerto Rico, Año Nuevo 2027: San Juan | Time2Fest",
+      "description": "Puerto Rico recibe 2027 a las 04:00 UTC: lechón y coquito en la mesa, doce uvas, un cubo de agua a la calle y fuegos sobre los barrios de San Juan."
+    },
+    "kit": "pr"
   }
 }
