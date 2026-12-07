@@ -7002,5 +7002,173 @@
       "description": "Martinica recibe 2027 a las 04:00 UTC: las familias esperan la medianoche en la mesa del réveillon y la víspera hay fuegos desde el fuerte Saint-Louis."
     },
     "kit": "mq"
+  },
+  "MS": {
+    "text": "El último día del año en Montserrat tiene nombre propio, el Día del Festival: el 31 de diciembre es festivo, en pleno Festival de Navidad, la mayor celebración de la isla. Durante todo diciembre suenan el calipso y la soca, los cantantes compiten por la corona de Rey del Calipso y los enmascarados, con trajes vistosos y látigos, van de casa en casa bailando polca y cuadrillas y reciben pequeños regalos. Muchos montserratenses que viven fuera vuelven a casa justo para estas fiestas.\n\nPlymouth, la capital oficial, yace bajo la ceniza del volcán Soufrière Hills desde 1995, así que la isla recibe el Año Nuevo en el norte, donde hoy vive la gente. El primer día del año es el Jump-up Day: el desfile final del festival con steelbands y mascaradas, mientras bailarines con cadenas recuerdan el fin de la esclavitud. La medianoche llega aquí a las 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "Día del Festival, 31 de diciembre",
+        "text": "El 31 de diciembre es festivo: último día del año en pleno Festival de Navidad, con calipso, steelbands y enmascarados, y al día siguiente el desfile del Jump-up Day cierra la fiesta."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Desfile del Jump-up Day",
+        "text": "El día de Año Nuevo cierra el festival con un desfile callejero: tocan las steelbands, bailan los enmascarados y bailarines con cadenas recuerdan la emancipación."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "Mascaradas de casa en casa",
+        "text": "Los enmascarados, con trajes vistosos y látigos, visitan las casas, bailan una polca y cinco cuadrillas y reciben pequeños regalos de los anfitriones."
+      }
+    ],
+    "meta": {
+      "title": "Montserrat, Año Nuevo 2027: Plymouth | Time2Fest",
+      "description": "Montserrat recibe 2027 a las 04:00 UTC: el 31 de diciembre es el Día del Festival y el 1 de enero lo cierra el desfile del Jump-up Day con steelbands."
+    },
+    "kit": "ms"
+  },
+  "SX": {
+    "text": "A medianoche el cielo de Sint Maarten se ilumina en más de un lugar: en los últimos años los bomberos han autorizado seis espectáculos — en Great Bay, Pelican, sobre la laguna y la playa de Simpson Bay, en Cupecoy y en Maho. Sobre la arena de Maho los aviones que aterrizan en el aeropuerto Princesa Juliana suelen pasar a menos de 30 metros, y en Nochevieja allí también estallan fuegos. La pirotecnia solo se vende con licencia de los bomberos y se puede lanzar unos pocos días alrededor de la fiesta.\n\nPhilipsburg recibe el año sobre Great Bay. A medianoche los fuegos del puerto salen de una barcaza en la bahía, una tradición de largo recorrido y el gran momento de la noche en la isla. Desde la mañana del 31 de diciembre se cierran 250 metros de agua alrededor de la barcaza, y familias y amigos se reúnen en el paseo marítimo para verlos juntos. El 1 de enero las tiendas cierran; abren bares, restaurantes, hoteles y panaderías.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre Great Bay",
+        "text": "A medianoche, desde una barcaza en la bahía de Philipsburg, salen los fuegos que el puerto organiza cada año. Familias y amigos los miran desde el Boardwalk Boulevard."
+      },
+      {
+        "id": "t2",
+        "iconId": "wave",
+        "title": "Seis fuegos a medianoche",
+        "text": "También hay fuegos en Pelican, sobre la laguna y la playa de Simpson Bay, en Cupecoy y en Maho, la playa sobre la que los aviones bajan rasantes para aterrizar."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "Un primer día tranquilo",
+        "text": "El primer día del año es festivo: en la parte neerlandesa las tiendas cierran desde las seis de la mañana. Solo abren bares, restaurantes, hoteles, panaderías y gasolineras."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo en Sint Maarten: Philipsburg | Time2Fest",
+      "description": "Sint Maarten recibe 2027 a medianoche (04:00 UTC): el puerto lanza sus fuegos desde una barcaza en Great Bay y otros cinco iluminan la costa, también en Maho."
+    },
+    "kit": "sx"
+  },
+  "TT": {
+    "text": "En Trinidad y Tobago la última noche del año se llama Old Year’s Night, y la mayoría la pasa en casa: familias y amigos se reúnen en sus patios, y la noche se resume en tres palabras: comida, fiesta y fuegos artificiales. La temporada navideña aún no termina: las fiestas de parang, canciones en español con cuatro y maracas, a las que aquí llaman chac-chacs, duran hasta enero. En la mesa de temporada hay pasteles de masa de maíz cocidos en hoja de plátano, black cake, sorrel rojo y ponche de crème.\n\nA medianoche el cielo de Puerto España y de los pueblos vecinos se enciende con fuegos artificiales particulares. Según una ley de 2025, sin permiso solo pueden lanzarse durante una hora en torno a la medianoche y nunca cerca de hospitales, refugios de animales o el aeropuerto. Y el 8 y 9 de febrero el Queen’s Park Savannah vuelve a ser el «Big Yard» del carnaval.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Noche en el patio",
+        "text": "Muchos reciben Old Year’s Night en casa: familias y amigos se juntan con comida y música, y antes compran sombreros de lentejuelas, gafas de fiesta y cornetas."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fuegos en torno a medianoche",
+        "text": "Los fuegos artificiales son parte de esta noche desde hace mucho; con una ley de 2025, sin permiso solo se lanzan entre las 23:30 y las 00:30, lejos de hospitales y refugios de animales."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Parang hasta enero",
+        "text": "Los grupos de parang van de casa en casa de amigos cantando en español con cuatro y maracas; sus fiestas duran de octubre a enero."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Trinidad y Tobago: Puerto España",
+      "description": "Trinidad y Tobago recibe 2027 a medianoche local (04:00 UTC) con Old Year’s Night en los patios, parang con cuatro y fuegos artificiales sobre Puerto España."
+    },
+    "kit": "tt"
+  },
+  "VC": {
+    "text": "En San Vicente y las Granadinas, el pollo entero para la cena de la Noche del Año Viejo antes se atrapaba en el patio; hoy se compra en el supermercado, pero sigue siendo el protagonista de la mesa del 31 de diciembre. A su lado, jamón, black cake empapado durante semanas en ron o vino y sorrel, una bebida especiada de color rojo oscuro. La medianoche más sonora del país está en Bequia: al dar las doce se abren los fuegos artificiales sobre la bahía Admiralty, y miles de personas en el paseo marítimo de Port Elizabeth y los visitantes de los yates en la bahía reciben el año juntos. Un comité de voluntarios organiza el espectáculo cada año desde 2000.\n\nKingstown despide el año en las iglesias: los fieles se reúnen para los oficios de la Noche del Año Viejo desde las nueve y media de la noche. Para entonces las Nueve Mañanas navideñas ya han terminado, el 1 de enero es festivo y el carnaval Vincy Mas no llega hasta julio.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Medianoche sobre Admiralty Bay",
+        "text": "En Bequia miles de personas llenan el paseo marítimo de Port Elizabeth, los yates fondean en la bahía y a medianoche en punto estalla sobre el puerto un espectáculo de fuegos que preparan voluntarios."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Pollo para el Año Viejo",
+        "text": "Las familias cocinan un pollo entero para la cena del 31 de diciembre, con jamón, black cake empapado en ron y sorrel especiado."
+      },
+      {
+        "id": "t3",
+        "iconId": "bell",
+        "title": "Oficio en la última noche",
+        "text": "En Kingstown los fieles acuden a los oficios de la Noche del Año Viejo desde las 21:30 y despiden el año rezando juntos."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en San Vicente y las Granadinas: Kingstown",
+      "description": "San Vicente y las Granadinas celebra la Noche del Año Viejo con pollo y sorrel y recibe 2027 a medianoche local (04:00 UTC) con fuegos sobre Bequia."
+    },
+    "kit": "vc"
+  },
+  "VG": {
+    "text": "La víspera de Año Nuevo en las Islas Vírgenes Británicas se llama Old Year’s Night, la noche del año viejo, y se vive junto al mar y sobre el agua. La mayor multitud se reúne cada año en la fiesta de la pequeña isla de Jost Van Dyke: cientos de personas celebran con música y comida, el tema cambia cada vez —de las togas a las «Noches árabes»— y ferris y taxis acuáticos desde Tortola, St. Thomas y St. John van y vienen toda la noche. En Tortola, la playa de Cane Garden Bay se anima horas antes de la medianoche con DJ y bandas en vivo.\n\nEn Road Town la fiesta se traslada al paseo marítimo, al Pier Park: en la Nochevieja de 2024 tocaron grupos locales, abrieron atracciones y tiendas, y la noche terminó con un gran espectáculo de fuegos artificiales. La medianoche llega aquí a las 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "boat",
+        "title": "Fiesta en Jost Van Dyke",
+        "text": "En Old Year’s Night cientos de personas llegan a Great Harbour, en Jost Van Dyke, en ferri, taxi acuático o en su propio velero, y celebran con música hasta la madrugada."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fuegos en el Pier Park",
+        "text": "En el paseo marítimo de Road Town, el Pier Park reúne grupos locales y atracciones, y a medianoche estallan los fuegos artificiales sobre la ciudad."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Playas hasta medianoche",
+        "text": "Mucho antes de la medianoche, la playa de Cane Garden Bay, en Tortola, se llena de gente, DJ y bandas en vivo, y Trellis Bay, junto al aeropuerto, tiene su propia fiesta; en 2019, con fuegos para miles de personas."
+      }
+    ],
+    "meta": {
+      "title": "Islas Vírgenes Británicas, Año Nuevo 2027: Road Town | Time2Fest",
+      "description": "Las Islas Vírgenes Británicas reciben 2027 a las 04:00 UTC: fiesta de Old Year’s Night en Jost Van Dyke, playas de Tortola y fuegos en el Pier Park."
+    },
+    "kit": "vg"
+  },
+  "VI": {
+    "text": "Kallaloo, fungi, pan dulce, jamón, goat water y bizcocho negro: esa es la mesa que se mantiene en las Islas Vírgenes de EE. UU. durante todo el «Christmastime», del 15 de diciembre al Día de Reyes, el 6 de enero, así que la Nochevieja cae justo en medio. En las copas, ron de guavaberry y sorrel de color rubí. La temporada suena a scratch bands: su quelbe, calipso y fungi encabezan los desfiles callejeros, a los que antes se sumaban enmascarados vestidos de zulúes, diablos y piratas.\n\nEn St. Thomas las familias celebran en fiestas y a medianoche miran los fuegos artificiales sobre el puerto de Charlotte Amalie, donde el año cambia a las 04:00 UTC; el 1 de enero ya hay cruceros atracados en los muelles. Mientras tanto, la vecina St. Croix vive su Festival de Navidad: fiesta de Nochevieja en la villa del festival, un J'ouvert al amanecer con pintura y polvos de colores y, el 6 de enero, desfile de máscaras y fuegos.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Kallaloo y bizcocho negro",
+        "text": "De Navidad al Día de Reyes la mesa reúne kallaloo, fungi, jamón, pan dulce y bizcocho negro, con ron de guavaberry y sorrel."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre el puerto",
+        "text": "En St. Thomas las familias se reúnen en fiestas y a medianoche (04:00 UTC) miran los fuegos sobre el puerto de Charlotte Amalie."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "J'ouvert en St. Croix",
+        "text": "A principios de enero el Festival de Navidad de St. Croix llena las calles de Frederiksted de miles de personas cubiertas de pintura y polvos de colores, y termina el 6 de enero con un desfile de máscaras."
+      }
+    ],
+    "meta": {
+      "title": "Islas Vírgenes de EE. UU., Año Nuevo 2027: Charlotte Amalie",
+      "description": "Las Islas Vírgenes de EE. UU. reciben 2027 a las 04:00 UTC con kallaloo, bizcocho negro y ron de guavaberry, y fuegos sobre el puerto de Charlotte Amalie."
+    },
+    "kit": "vi"
   }
 }

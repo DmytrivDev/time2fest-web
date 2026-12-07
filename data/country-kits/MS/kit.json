@@ -1,0 +1,103 @@
+{
+  "code": "MS",
+  "zone": "UTC-4",
+  "zoneId": "utc-0400",
+  "cityId": "plymouth",
+  "names": {
+    "uk": {
+      "name": "Монтсеррат",
+      "city": "Плімут",
+      "cityIn": "у Плімуті",
+      "countryIn": "на Монтсерраті",
+      "caps": "МОНТСЕРРАТ"
+    },
+    "en": {
+      "name": "Montserrat",
+      "city": "Plymouth",
+      "cityIn": "in Plymouth",
+      "countryIn": "in Montserrat",
+      "caps": "MONTSERRAT"
+    },
+    "es": {
+      "name": "Montserrat",
+      "city": "Plymouth",
+      "cityIn": "en Plymouth",
+      "countryIn": "en Montserrat",
+      "caps": "MONTSERRAT"
+    },
+    "fr": {
+      "name": "Montserrat",
+      "city": "Plymouth",
+      "cityIn": "à Plymouth",
+      "countryIn": "à Montserrat",
+      "caps": "MONTSERRAT"
+    }
+  },
+  "picto": "M20.00 19.40 C18.10 17.50 12.40 14.65 12.40 9.90 C12.40 6.10 17.15 5.15 20.00 8.47 C22.85 5.15 27.60 6.10 27.60 9.90 C27.60 14.65 21.90 17.50 20.00 19.40 Z M20.00 19.40 L20.00 10.37 M19.40 20.40 C17.50 22.30 14.65 28.00 9.90 28.00 C6.10 28.00 5.15 23.25 8.47 20.40 C5.15 17.55 6.10 12.80 9.90 12.80 C14.65 12.80 17.50 18.50 19.40 20.40 Z M19.40 20.40 L10.37 20.40 M20.60 20.40 C22.50 18.50 25.35 12.80 30.10 12.80 C33.90 12.80 34.85 17.55 31.52 20.40 C34.85 23.25 33.90 28.00 30.10 28.00 C25.35 28.00 22.50 22.30 20.60 20.40 Z M20.60 20.40 L29.63 20.40 M20.4 20.8 C20.8 26.6 22.6 31.4 26.4 35.6",
+  "flagColors": [
+    "#338AF3",
+    "#FFFFFF",
+    "#D80027"
+  ],
+  "palette": 5,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Монтсерраті"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Montserrat"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Montserrat"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Montserrat"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

@@ -7002,5 +7002,173 @@
       "description": "Martinique meets 2027 at 04:00 UTC: families wait for midnight at the réveillon table, and the night before, fireworks rise from Fort Saint-Louis over the bay."
     },
     "kit": "mq"
+  },
+  "MS": {
+    "text": "The last day of the year on Montserrat has a name of its own — Festival Day: 31 December is a holiday here, right in the middle of the Christmas Festival, the island's biggest celebration. All December long calypso and soca fill the air, singers compete for the Calypso King crown, and masqueraders in bright costumes with whips go from door to door, dancing a polka and quadrilles and receiving small gifts. Many Montserratians living abroad come home for exactly these holidays.\n\nPlymouth, the official capital, has lain under the ash of the Soufrière Hills volcano since 1995, so the island welcomes the New Year in the north, where people now live. The first day of the year is Jump-up Day: the festival's final parade with steelbands and masquerades, while dancers in chains recall the end of slavery. Midnight arrives here at 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "Festival Day, 31 December",
+        "text": "31 December is a holiday, the last day of the year amid the Christmas Festival of calypso, steelbands and masqueraders; the next day, the Jump-up Day parade ends it."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Jump-up Day parade, 1 January",
+        "text": "New Year's Day closes the festival with a street parade: steelbands play, masqueraders dance, and dancers in chains remember emancipation."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "Masqueraders door to door",
+        "text": "Masqueraders in bright costumes with whips call at homes, dance a polka and five quadrilles, and receive small gifts from their hosts."
+      }
+    ],
+    "meta": {
+      "title": "Montserrat New Year 2027: Plymouth | Time2Fest",
+      "description": "Montserrat meets 2027 at 04:00 UTC: 31 December is Festival Day, and on 1 January the Jump-up Day parade of steelbands and masqueraders ends the festival."
+    },
+    "kit": "ms"
+  },
+  "SX": {
+    "text": "At midnight the sky over Sint Maarten lights up in more than one place: in recent years the fire department has approved six displays — at Great Bay, Pelican, over Simpson Bay Lagoon and Simpson Bay Beach, at Cupecoy and at Maho. Over the sand at Maho, planes landing at Princess Juliana Airport usually pass less than 30 metres overhead, and on New Year’s Eve fireworks go up there too. Fireworks are sold only under a fire department licence and may be set off on just a few days around the holiday.\n\nPhilipsburg greets the year over Great Bay. At midnight the port’s fireworks rise from a barge in the bay — a long-standing tradition and the main event of the island’s New Year’s night. From the morning of 31 December 250 metres of water around the barge are closed, and families and friends gather on the waterfront to watch together. On 1 January shops stay shut; bars, restaurants, hotels and bakeries open.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fireworks over Great Bay",
+        "text": "At midnight fireworks put on every year by the port rise from a barge in Philipsburg’s bay. Families and friends watch from Boardwalk Boulevard on the waterfront."
+      },
+      {
+        "id": "t2",
+        "iconId": "wave",
+        "title": "Six displays at midnight",
+        "text": "Fireworks also go up at Pelican, over Simpson Bay Lagoon and Simpson Bay Beach, at Cupecoy and at Maho, the beach where planes come in low to land by day."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "A quiet first day",
+        "text": "The first day of the year is a day off: on the Dutch side shops close from six in the morning. Only bars, restaurants, hotels, bakeries and petrol stations stay open."
+      }
+    ],
+    "meta": {
+      "title": "New Year in Sint Maarten: Philipsburg | Time2Fest",
+      "description": "Sint Maarten greets 2027 at midnight (04:00 UTC): the port fires its show from a barge over Great Bay, and five more displays light the coast, Maho Beach too."
+    },
+    "kit": "sx"
+  },
+  "TT": {
+    "text": "In Trinidad and Tobago the last night of the year is called Old Year’s Night, and most people spend it at home: families and friends gather in their yards, and the night itself comes down to three words — food, fun and fireworks. The Christmas season is not over yet: parang fiestas, songs in Spanish to the cuatro and maracas known as chac-chacs, run into January. The seasonal table holds pastelles of cornmeal steamed in banana leaves, black cake, red sorrel and ponche de crème.\n\nAt midnight the sky over Port of Spain and the surrounding towns lights up with private fireworks. Under a 2025 law, without a permit they may only be set off during an hour around midnight and never near hospitals, animal shelters or the airport. And on 8–9 February the Queen’s Park Savannah becomes Carnival’s “Big Yard” once again.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "A night in the yard",
+        "text": "Many people see in Old Year’s Night at home: families and friends gather with food and music, and stock up beforehand on sequined hats, party glasses and flutes."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fireworks around midnight",
+        "text": "Fireworks are an old part of the night; under a 2025 law, without a permit they go up only between 23:30 and 00:30, away from hospitals and animal shelters."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Parang into January",
+        "text": "Parang groups go from house to house among friends, singing in Spanish to the cuatro and maracas; the music’s fiestas run from October into January."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Trinidad and Tobago: Port of Spain | Time2Fest",
+      "description": "Trinidad and Tobago greets 2027 at local midnight (04:00 UTC) with Old Year’s Night in family yards, parang to the cuatro and private fireworks over the city."
+    },
+    "kit": "tt"
+  },
+  "VC": {
+    "text": "In Saint Vincent and the Grenadines the whole chicken for the Old Year's Night dinner was once caught in the yard; today it comes from the supermarket, yet chicken is still the star of the table on 31 December. Beside it sit ham, black cake fed with rum or wine for weeks, and dark red spiced sorrel. The country's loudest midnight is on Bequia: on the stroke of twelve fireworks open over Admiralty Bay, and thousands on the Port Elizabeth waterfront and guests on yachts in the bay see the year in together. A volunteer committee has put on the show every year since 2000.\n\nKingstown sees the year out in church: congregations gather for Old Year's Night services from half past nine in the evening. By then the Christmas Nine Mornings are over, the first of January is a public holiday, and the Vincy Mas carnival only comes in July.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Midnight over Admiralty Bay",
+        "text": "On Bequia thousands fill the Port Elizabeth waterfront, yachts anchor in the bay, and at the stroke of midnight a volunteer-run fireworks show lights up the harbour."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Chicken for Old Year's Night",
+        "text": "Families cook a whole chicken for the 31 December dinner, served with ham, rum-soaked black cake and spiced sorrel."
+      },
+      {
+        "id": "t3",
+        "iconId": "bell",
+        "title": "A service on the last night",
+        "text": "In Kingstown congregations gather for Old Year's Night services from 9:30 pm and see the year out together in prayer."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Saint Vincent and the Grenadines: Kingstown",
+      "description": "Saint Vincent and the Grenadines keeps Old Year's Night with chicken and sorrel, then greets 2027 at local midnight (04:00 UTC) with fireworks over Bequia."
+    },
+    "kit": "vc"
+  },
+  "VG": {
+    "text": "New Year’s Eve in the British Virgin Islands is called Old Year’s Night, and it is spent by the sea and on the water. The biggest crowd every year gathers for the party on the small island of Jost Van Dyke: hundreds of people celebrate with music and food, the theme changes every time — from togas to “Arabian Nights” — and ferries and water taxis from Tortola, St. Thomas and St. John run there all night. On Tortola, Cane Garden Bay beach comes alive hours before midnight with DJs and live bands.\n\nIn Road Town the celebration moves to the waterfront Pier Park: on New Year’s Eve 2024 local bands played, funfair rides and shops stayed open, and the night ended with a big fireworks display. Midnight arrives here at 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "boat",
+        "title": "Party on Jost Van Dyke",
+        "text": "On Old Year’s Night hundreds of people sail into Great Harbour on Jost Van Dyke — by ferry, water taxi or their own yacht — and celebrate with music until the early hours."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fireworks at Pier Park",
+        "text": "On Road Town’s waterfront, local bands play and funfair rides turn at Pier Park, and at midnight fireworks burst over the town."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Beaches until midnight",
+        "text": "Long before midnight, Cane Garden Bay beach on Tortola fills with people, DJs and live bands, and Trellis Bay by the airport holds its own festivities — in 2019 with fireworks for thousands."
+      }
+    ],
+    "meta": {
+      "title": "British Virgin Islands New Year 2027: Road Town | Time2Fest",
+      "description": "The British Virgin Islands meet 2027 at 04:00 UTC: the Old Year’s Night party on Jost Van Dyke, beach fêtes on Tortola and fireworks at Road Town’s Pier Park."
+    },
+    "kit": "vg"
+  },
+  "VI": {
+    "text": "Kallaloo, fungi, sweet bread, ham, goat water and black cake: this is the table that holds across the U.S. Virgin Islands for all of «Christmastime», from 15 December to Three Kings Day on 6 January, so New Year's Eve lands right in the middle. In the glasses: guavaberry rum and ruby-red sorrel. The season sounds like scratch bands, whose quelbe, calypso and fungi lead the street tramps, once joined by masqueraders dressed as Zulus, Devils and Pirates.\n\nOn St. Thomas families celebrate at parties and at midnight watch fireworks over the harbor of Charlotte Amalie, where the year turns at 04:00 UTC; by 1 January cruise ships are already at the docks. Meanwhile neighbouring St. Croix is deep in its Christmas Festival: a New Year's Eve party in the Festival Village, a dawn J'ouvert of paint and coloured powder, and on 6 January a masquerade parade and fireworks.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Kallaloo and black cake",
+        "text": "From Christmas to Three Kings Day the table holds kallaloo, fungi, ham, sweet bread and black cake, with guavaberry rum and sorrel alongside."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fireworks over the harbor",
+        "text": "On St. Thomas families gather for parties and at midnight (04:00 UTC) watch fireworks over the harbor of Charlotte Amalie."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "J'ouvert on St. Croix",
+        "text": "In early January the St. Croix Christmas Festival fills the streets of Frederiksted with thousands of revellers in paint and coloured powder, ending on 6 January with a masquerade parade."
+      }
+    ],
+    "meta": {
+      "title": "U.S. Virgin Islands New Year 2027: Charlotte Amalie | Time2Fest",
+      "description": "The U.S. Virgin Islands ring in 2027 at 04:00 UTC with kallaloo, black cake and guavaberry rum, then fireworks over the harbor of Charlotte Amalie."
+    },
+    "kit": "vi"
   }
 }

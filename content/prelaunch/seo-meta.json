@@ -4248,6 +4248,114 @@
         "title": "Martinique, Nouvel An 2027 : Fort-de-France | Time2Fest",
         "description": "La Martinique fête 2027 à minuit, soit 4 h UTC : réveillon en famille jusqu'aux douze coups, et la veille, feu d'artifice du fort Saint-Louis sur la baie."
       }
+    },
+    "MS": {
+      "uk": {
+        "title": "Монтсеррат, Новий рік 2027: Плімут | Time2Fest",
+        "description": "Монтсеррат зустрічає 2027 рік о 04:00 UTC: 31 грудня тут День фестивалю, а 1 січня парад Джамп-апу зі сталевими барабанами завершує Різдвяний фестиваль."
+      },
+      "en": {
+        "title": "Montserrat New Year 2027: Plymouth | Time2Fest",
+        "description": "Montserrat meets 2027 at 04:00 UTC: 31 December is Festival Day, and on 1 January the Jump-up Day parade of steelbands and masqueraders ends the festival."
+      },
+      "es": {
+        "title": "Montserrat, Año Nuevo 2027: Plymouth | Time2Fest",
+        "description": "Montserrat recibe 2027 a las 04:00 UTC: el 31 de diciembre es el Día del Festival y el 1 de enero lo cierra el desfile del Jump-up Day con steelbands."
+      },
+      "fr": {
+        "title": "Montserrat, Nouvel An 2027 : Plymouth | Time2Fest",
+        "description": "Montserrat fête 2027 à minuit, soit 4 h UTC : le 31 décembre est le Festival Day, et le 1er janvier la parade du Jump-up Day clôt le festival."
+      }
+    },
+    "SX": {
+      "uk": {
+        "title": "Новий рік на Сінт-Мартені: Філіпсбург | Time2Fest",
+        "description": "Сінт-Мартен зустрічає 2027 рік опівночі (04:00 UTC): салют порту злітає з баржі над Грейт-Бей, ще п’ять феєрверків — уздовж узбережжя, як-от на пляжі Махо."
+      },
+      "en": {
+        "title": "New Year in Sint Maarten: Philipsburg | Time2Fest",
+        "description": "Sint Maarten greets 2027 at midnight (04:00 UTC): the port fires its show from a barge over Great Bay, and five more displays light the coast, Maho Beach too."
+      },
+      "es": {
+        "title": "Año Nuevo en Sint Maarten: Philipsburg | Time2Fest",
+        "description": "Sint Maarten recibe 2027 a medianoche (04:00 UTC): el puerto lanza sus fuegos desde una barcaza en Great Bay y otros cinco iluminan la costa, también en Maho."
+      },
+      "fr": {
+        "title": "Nouvel An à Sint Maarten : Philipsburg | Time2Fest",
+        "description": "Sint Maarten fête 2027 à minuit (04:00 UTC) : le port tire son feu depuis une barge sur Great Bay, et cinq autres illuminent la côte, dont celui de Maho Beach."
+      }
+    },
+    "TT": {
+      "uk": {
+        "title": "Новий рік у Тринідаді і Тобаго: Порт-оф-Спейн | Time2Fest",
+        "description": "Тринідад і Тобаго зустрічає 2027 рік опівночі за місцевим часом (04:00 UTC): Old Year’s Night у дворах із родиною, паранг під куатро й феєрверки над містом."
+      },
+      "en": {
+        "title": "New Year in Trinidad and Tobago: Port of Spain | Time2Fest",
+        "description": "Trinidad and Tobago greets 2027 at local midnight (04:00 UTC) with Old Year’s Night in family yards, parang to the cuatro and private fireworks over the city."
+      },
+      "es": {
+        "title": "Año Nuevo en Trinidad y Tobago: Puerto España",
+        "description": "Trinidad y Tobago recibe 2027 a medianoche local (04:00 UTC) con Old Year’s Night en los patios, parang con cuatro y fuegos artificiales sobre Puerto España."
+      },
+      "fr": {
+        "title": "Nouvel An à Trinité-et-Tobago : Port-d’Espagne",
+        "description": "Trinité-et-Tobago fête 2027 à minuit heure locale (04:00 UTC) : Old Year’s Night en famille dans les cours, parang au cuatro et feux d’artifice sur la ville."
+      }
+    },
+    "VC": {
+      "uk": {
+        "title": "Новий рік у Сент-Вінсенті і Гренадинах: Кінгстаун",
+        "description": "Сент-Вінсент і Гренадини проводжає Ніч старого року куркою й сорелом, а 2027-й зустрічає о місцевій півночі (04:00 UTC) салютом над затокою Бекії."
+      },
+      "en": {
+        "title": "New Year in Saint Vincent and the Grenadines: Kingstown",
+        "description": "Saint Vincent and the Grenadines keeps Old Year's Night with chicken and sorrel, then greets 2027 at local midnight (04:00 UTC) with fireworks over Bequia."
+      },
+      "es": {
+        "title": "Año Nuevo en San Vicente y las Granadinas: Kingstown",
+        "description": "San Vicente y las Granadinas celebra la Noche del Año Viejo con pollo y sorrel y recibe 2027 a medianoche local (04:00 UTC) con fuegos sobre Bequia."
+      },
+      "fr": {
+        "title": "Nouvel An à Saint-Vincent-et-les-Grenadines : Kingstown",
+        "description": "Saint-Vincent-et-les-Grenadines fête la Nuit de la vieille année avec poulet et sorrel, puis accueille 2027 à minuit local (04:00 UTC) sous les feux de Bequia."
+      }
+    },
+    "VG": {
+      "uk": {
+        "title": "Британські Віргінські Острови, Новий рік 2027: Роуд-Таун",
+        "description": "Британські Віргінські Острови зустрічають 2027 рік о 04:00 UTC: Old Year’s Night на Джост-Ван-Дайку, пляжі Тортоли й салют у Пір-парку Роуд-Тауна."
+      },
+      "en": {
+        "title": "British Virgin Islands New Year 2027: Road Town | Time2Fest",
+        "description": "The British Virgin Islands meet 2027 at 04:00 UTC: the Old Year’s Night party on Jost Van Dyke, beach fêtes on Tortola and fireworks at Road Town’s Pier Park."
+      },
+      "es": {
+        "title": "Islas Vírgenes Británicas, Año Nuevo 2027: Road Town | Time2Fest",
+        "description": "Las Islas Vírgenes Británicas reciben 2027 a las 04:00 UTC: fiesta de Old Year’s Night en Jost Van Dyke, playas de Tortola y fuegos en el Pier Park."
+      },
+      "fr": {
+        "title": "Îles Vierges britanniques, Nouvel An 2027 : Road Town | Time2Fest",
+        "description": "Îles Vierges britanniques : 2027 arrive à minuit, soit 4 h UTC, avec Old Year’s Night à Jost Van Dyke, les plages de Tortola et le feu d’artifice du Pier Park."
+      }
+    },
+    "VI": {
+      "uk": {
+        "title": "Американські Віргінські Острови, Новий рік 2027: Шарлотта-Амалі",
+        "description": "Американські Віргінські Острови зустрічають 2027 рік о 04:00 UTC: каллалу й чорний кекс на столі, ром на гуавабері й феєрверки над гаванню Шарлотта-Амалі."
+      },
+      "en": {
+        "title": "U.S. Virgin Islands New Year 2027: Charlotte Amalie | Time2Fest",
+        "description": "The U.S. Virgin Islands ring in 2027 at 04:00 UTC with kallaloo, black cake and guavaberry rum, then fireworks over the harbor of Charlotte Amalie."
+      },
+      "es": {
+        "title": "Islas Vírgenes de EE. UU., Año Nuevo 2027: Charlotte Amalie",
+        "description": "Las Islas Vírgenes de EE. UU. reciben 2027 a las 04:00 UTC con kallaloo, bizcocho negro y ron de guavaberry, y fuegos sobre el puerto de Charlotte Amalie."
+      },
+      "fr": {
+        "title": "Îles Vierges des États-Unis, Nouvel An 2027 : Charlotte Amalie",
+        "description": "Les Îles Vierges des États-Unis fêtent 2027 à 4 h UTC : kallaloo, gâteau noir et rhum au guavaberry, puis feux d'artifice sur le port de Charlotte Amalie."
+      }
     }
   }
 }

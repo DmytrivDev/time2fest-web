@@ -1,0 +1,104 @@
+{
+  "code": "VI",
+  "zone": "UTC-4",
+  "zoneId": "utc-0400",
+  "cityId": "charlotte-amalie",
+  "names": {
+    "uk": {
+      "name": "Американські Віргінські Острови",
+      "city": "Шарлотта-Амалі",
+      "cityIn": "у Шарлотта-Амалі",
+      "countryIn": "на Американських Віргінських Островах",
+      "caps": "ВІРГІНСЬКІ ОСТРОВИ США"
+    },
+    "en": {
+      "name": "U.S. Virgin Islands",
+      "city": "Charlotte Amalie",
+      "cityIn": "in Charlotte Amalie",
+      "countryIn": "in the U.S. Virgin Islands",
+      "caps": "U.S. VIRGIN ISLANDS"
+    },
+    "es": {
+      "name": "Islas Vírgenes de EE. UU.",
+      "city": "Charlotte Amalie",
+      "cityIn": "en Charlotte Amalie",
+      "countryIn": "en las Islas Vírgenes de EE. UU.",
+      "caps": "ISLAS VÍRGENES DE EE. UU."
+    },
+    "fr": {
+      "name": "Îles Vierges des États-Unis",
+      "city": "Charlotte Amalie",
+      "cityIn": "à Charlotte Amalie",
+      "countryIn": "aux îles Vierges des États-Unis",
+      "caps": "ÎLES VIERGES DES ÉTATS-UNIS"
+    }
+  },
+  "picto": "M1.5 37 H38.5 M3 37 V24 H13 M27 24 H37 V37 M3 24 V21.8 H5 V24 M7 24 V21.8 H9 V24 M11 24 V21.8 H13 V24 M27 24 V21.8 H29 V24 M31 24 V21.8 H33 V24 M35 24 V21.8 H37 V24 M6.6 33.6 V30.4 Q8 28.4 9.4 30.4 V33.6 M30.6 33.6 V30.4 Q32 28.4 33.4 30.4 V33.6 M13 37 V18 M27 37 V18 M12.4 18 H27.6 M13 18 V15.8 H14.8 V18 M25.2 18 V15.8 H27 V18 M17 37 V31 Q17 27.6 20 26 Q23 27.6 23 31 V37 M15.6 18 V7.6 M24.4 18 V7.6 M15 7.6 H25 M15.2 7.6 V5 H17.2 V7.6 M19 7.6 V5 H21 V7.6 M22.8 7.6 V5 H24.8 V7.6 M22.4 12.2 A2.4 2.4 0 1 1 17.6 12.2 A2.4 2.4 0 1 1 22.4 12.2 M20 12.2 V10.4 M20 12.2 H21.3",
+  "flagColors": [
+    "#F4C430",
+    "#FFFFFF",
+    "#2E5FA8",
+    "#C8102E"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Американських Віргінських Островах"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in the U.S. Virgin Islands"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en las Islas Vírgenes de EE. UU."
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "aux îles Vierges des États-Unis"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

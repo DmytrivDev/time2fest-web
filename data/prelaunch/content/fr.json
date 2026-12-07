@@ -7002,5 +7002,173 @@
       "description": "La Martinique fête 2027 à minuit, soit 4 h UTC : réveillon en famille jusqu'aux douze coups, et la veille, feu d'artifice du fort Saint-Louis sur la baie."
     },
     "kit": "mq"
+  },
+  "MS": {
+    "text": "Le dernier jour de l'année porte à Montserrat un nom à part, le Festival Day : le 31 décembre est férié, en plein Festival de Noël, la plus grande fête de l'île. Tout le mois de décembre résonnent le calypso et la soca, les chanteurs se disputent la couronne de Roi du calypso, et les masqueraders en costumes éclatants, fouet à la main, vont de porte en porte, dansent la polka et des quadrilles et reçoivent de petits cadeaux. Beaucoup de Montserratiens vivant à l'étranger rentrent justement pour ces fêtes.\n\nPlymouth, la capitale officielle, gît sous les cendres du volcan Soufrière Hills depuis 1995 : c'est donc dans le nord, où vivent désormais les habitants, que l'île accueille la nouvelle année. Le premier jour de l'an est le Jump-up Day, grande parade finale du festival avec steelbands et mascarades, où des danseurs enchaînés rappellent l'abolition de l'esclavage. Minuit sonne ici à 4 h UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "Festival Day, le 31 décembre",
+        "text": "Le 31 décembre est férié : dernier jour de l'année en plein Festival de Noël, entre calypso, steelbands et masqueraders, et dès le lendemain la parade du Jump-up Day clôt la fête."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Parade du Jump-up Day",
+        "text": "Le jour de l'An clôt le festival par une parade de rue : les steelbands jouent, les masqueraders dansent et des danseurs enchaînés rappellent l'émancipation."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "Masqueraders de porte en porte",
+        "text": "Les masqueraders, en costumes éclatants et fouet à la main, passent de maison en maison, dansent une polka et cinq quadrilles et reçoivent de petits cadeaux."
+      }
+    ],
+    "meta": {
+      "title": "Montserrat, Nouvel An 2027 : Plymouth | Time2Fest",
+      "description": "Montserrat fête 2027 à minuit, soit 4 h UTC : le 31 décembre est le Festival Day, et le 1er janvier la parade du Jump-up Day clôt le festival."
+    },
+    "kit": "ms"
+  },
+  "SX": {
+    "text": "À minuit, le ciel de Sint Maarten s’illumine à plusieurs endroits : ces dernières années, les pompiers ont autorisé six feux d’artifice — à Great Bay, à Pelican, sur le lagon et la plage de Simpson Bay, à Cupecoy et à Maho. Au-dessus du sable de Maho, les avions qui atterrissent à l’aéroport Princess Juliana passent d’ordinaire à moins de 30 mètres, et la nuit du Nouvel An un feu d’artifice y est aussi tiré. Les feux ne se vendent qu’avec une licence des pompiers et ne se tirent que quelques jours autour de la fête.\n\nPhilipsburg accueille l’année au-dessus de Great Bay. À minuit, le feu d’artifice du port part d’une barge dans la baie : une tradition de longue date et le grand moment de la nuit sur l’île. Dès le matin du 31 décembre, 250 mètres d’eau sont fermés autour de la barge, et familles et amis se retrouvent sur le front de mer pour le regarder ensemble. Le 1er janvier, les magasins restent fermés ; bars, restaurants, hôtels et boulangeries ouvrent.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Feu d’artifice sur Great Bay",
+        "text": "À minuit, le feu d’artifice offert chaque année par le port part d’une barge dans la baie de Philipsburg. Familles et amis le regardent depuis le Boardwalk Boulevard."
+      },
+      {
+        "id": "t2",
+        "iconId": "wave",
+        "title": "Six feux à minuit",
+        "text": "Des feux sont aussi tirés à Pelican, sur le lagon et la plage de Simpson Bay, à Cupecoy et à Maho, la plage que les avions survolent à basse altitude pour atterrir."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "Un premier jour au calme",
+        "text": "Le premier jour de l’année est chômé : côté néerlandais, les magasins ferment dès six heures du matin. Seuls bars, restaurants, hôtels, boulangeries et stations-service ouvrent."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An à Sint Maarten : Philipsburg | Time2Fest",
+      "description": "Sint Maarten fête 2027 à minuit (04:00 UTC) : le port tire son feu depuis une barge sur Great Bay, et cinq autres illuminent la côte, dont celui de Maho Beach."
+    },
+    "kit": "sx"
+  },
+  "TT": {
+    "text": "À Trinité-et-Tobago, la dernière nuit de l’année s’appelle Old Year’s Night, et on la passe surtout chez soi : familles et amis se retrouvent dans les cours, et la nuit tient en trois mots — repas, fête et feux d’artifice. La saison de Noël n’est pas finie : les fiestas de parang, chants en espagnol au cuatro et aux maracas qu’on appelle ici chac-chacs, durent jusqu’en janvier. Sur la table de saison, des pastelles de pâte de maïs cuites dans des feuilles de bananier, du black cake, du sorrel rouge et du ponche de crème.\n\nÀ minuit, le ciel de Port-d’Espagne et des villes voisines s’embrase de feux d’artifice privés. Selon une loi de 2025, sans permis on ne peut les tirer que pendant une heure autour de minuit, et jamais près des hôpitaux, des refuges pour animaux ou de l’aéroport. Et les 8 et 9 février, la Queen’s Park Savannah redevient le « Big Yard » du carnaval.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Une nuit dans la cour",
+        "text": "Beaucoup passent Old Year’s Night à la maison : familles et amis se réunissent autour du repas et de la musique, après avoir acheté chapeaux à paillettes, lunettes de fête et mirlitons."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Feux autour de minuit",
+        "text": "Les feux d’artifice font partie de cette nuit depuis longtemps ; selon une loi de 2025, sans permis on les tire seulement de 23 h 30 à 0 h 30, loin des hôpitaux et des refuges pour animaux."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Le parang jusqu’en janvier",
+        "text": "Les groupes de parang vont de maison en maison chez des amis et chantent en espagnol au cuatro et aux maracas ; leurs fiestas durent d’octobre à janvier."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 à Trinité-et-Tobago : Port-d’Espagne",
+      "description": "Trinité-et-Tobago fête 2027 à minuit heure locale (04:00 UTC) : Old Year’s Night en famille dans les cours, parang au cuatro et feux d’artifice sur la ville."
+    },
+    "kit": "tt"
+  },
+  "VC": {
+    "text": "À Saint-Vincent-et-les-Grenadines, le poulet entier du dîner de la Nuit de la vieille année s’attrapait autrefois dans la cour ; aujourd’hui on l’achète au supermarché, mais il reste la vedette de la table du 31 décembre. À côté, du jambon, du black cake nourri de rhum ou de vin pendant des semaines et du sorrel, une boisson épicée rouge sombre. Le minuit le plus bruyant du pays a lieu à Bequia : au douzième coup, le feu d’artifice s’ouvre au-dessus d’Admiralty Bay, et des milliers de personnes sur les quais de Port Elizabeth et les visiteurs à bord des voiliers de la baie entrent ensemble dans l’année. Un comité de bénévoles monte le spectacle chaque année depuis 2000.\n\nKingstown accompagne la fin de l’année à l’église : les fidèles se réunissent pour les offices de la Nuit de la vieille année dès vingt et une heures trente. Les Nine Mornings de Noël sont alors passés, le 1er janvier est férié et le carnaval Vincy Mas n’arrive qu’en juillet.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Minuit sur Admiralty Bay",
+        "text": "À Bequia, des milliers de personnes remplissent les quais de Port Elizabeth, les voiliers mouillent dans la baie et, à minuit pile, un feu d’artifice préparé par des bénévoles illumine le port."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Le poulet du 31 décembre",
+        "text": "Les familles cuisinent un poulet entier pour le dîner du 31 décembre, avec du jambon, du black cake imbibé de rhum et du sorrel épicé."
+      },
+      {
+        "id": "t3",
+        "iconId": "bell",
+        "title": "Office du dernier soir",
+        "text": "À Kingstown, les fidèles se retrouvent pour les offices de la Nuit de la vieille année dès 21 h 30 et accompagnent la fin de l’année par la prière."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 à Saint-Vincent-et-les-Grenadines : Kingstown",
+      "description": "Saint-Vincent-et-les-Grenadines fête la Nuit de la vieille année avec poulet et sorrel, puis accueille 2027 à minuit local (04:00 UTC) sous les feux de Bequia."
+    },
+    "kit": "vc"
+  },
+  "VG": {
+    "text": "Dans les îles Vierges britanniques, la Saint-Sylvestre s’appelle Old Year’s Night, la nuit de la vieille année, et elle se passe au bord de la mer et sur l’eau. La plus grande foule se retrouve chaque année à la fête de la petite île de Jost Van Dyke : des centaines de personnes célèbrent en musique autour d’un bon repas, le thème change à chaque fois — des toges aux « Nuits d’Arabie » — et ferries et bateaux-taxis font la navette depuis Tortola, Saint-Thomas et Saint-John toute la nuit. Sur Tortola, la plage de Cane Garden Bay s’anime des heures avant minuit avec DJ et groupes live.\n\nÀ Road Town, la fête gagne le front de mer et le Pier Park : le soir du 31 décembre 2024, des groupes locaux y ont joué, manèges et boutiques sont restés ouverts, et la nuit s’est achevée par un grand feu d’artifice. Minuit sonne ici à 4 h UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "boat",
+        "title": "Fête à Jost Van Dyke",
+        "text": "Pour Old Year’s Night, des centaines de personnes rejoignent Great Harbour, à Jost Van Dyke, en ferry, en bateau-taxi ou sur leur propre voilier, et font la fête en musique jusqu’au petit matin."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Feu d’artifice au Pier Park",
+        "text": "Sur le front de mer de Road Town, le Pier Park accueille groupes locaux et manèges, et à minuit le feu d’artifice éclate au-dessus de la ville."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Plages jusqu’à minuit",
+        "text": "Bien avant minuit, la plage de Cane Garden Bay, sur Tortola, se remplit de monde, de DJ et de groupes live, et Trellis Bay, près de l’aéroport, a sa propre fête — en 2019, avec un feu d’artifice pour des milliers de personnes."
+      }
+    ],
+    "meta": {
+      "title": "Îles Vierges britanniques, Nouvel An 2027 : Road Town | Time2Fest",
+      "description": "Îles Vierges britanniques : 2027 arrive à minuit, soit 4 h UTC, avec Old Year’s Night à Jost Van Dyke, les plages de Tortola et le feu d’artifice du Pier Park."
+    },
+    "kit": "vg"
+  },
+  "VI": {
+    "text": "Kallaloo, fungi, pain sucré, jambon, goat water et gâteau noir : c'est la table qui tient aux îles Vierges des États-Unis pendant tout le « Christmastime », du 15 décembre à la fête des Rois le 6 janvier, si bien que la Saint-Sylvestre tombe en plein milieu. Dans les verres, du rhum au guavaberry et du sorrel rouge rubis. La saison résonne des scratch bands, dont le quelbe, le calypso et le fungi mènent les défilés de rue, autrefois accompagnés de masques déguisés en Zoulous, en diables et en pirates.\n\nÀ Saint-Thomas, les familles font la fête et regardent à minuit les feux d'artifice au-dessus du port de Charlotte Amalie, où l'année change à 4 h UTC ; dès le 1er janvier, les paquebots sont déjà à quai. Pendant ce temps, Sainte-Croix voisine vit son festival de Noël : réveillon au village du festival, J'ouvert à l'aube dans la peinture et les poudres colorées et, le 6 janvier, parade masquée et feu d'artifice.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Kallaloo et gâteau noir",
+        "text": "De Noël à la fête des Rois, la table réunit kallaloo, fungi, jambon, pain sucré et gâteau noir, avec du rhum au guavaberry et du sorrel."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Feux sur le port",
+        "text": "À Saint-Thomas, les familles se retrouvent pour faire la fête et regardent à minuit (4 h UTC) les feux d'artifice sur le port de Charlotte Amalie."
+      },
+      {
+        "id": "t3",
+        "iconId": "mask",
+        "title": "J'ouvert à Sainte-Croix",
+        "text": "Début janvier, le festival de Noël de Sainte-Croix remplit les rues de Frederiksted de milliers de fêtards couverts de peinture et de poudre colorée, puis s'achève le 6 janvier par une parade masquée."
+      }
+    ],
+    "meta": {
+      "title": "Îles Vierges des États-Unis, Nouvel An 2027 : Charlotte Amalie",
+      "description": "Les Îles Vierges des États-Unis fêtent 2027 à 4 h UTC : kallaloo, gâteau noir et rhum au guavaberry, puis feux d'artifice sur le port de Charlotte Amalie."
+    },
+    "kit": "vi"
   }
 }

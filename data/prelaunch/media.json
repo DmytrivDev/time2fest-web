@@ -4385,6 +4385,102 @@
         "x": 55,
         "y": 60
       }
+    },
+    "country:MS": {
+      "src": "/media/photos/plymouth.webp",
+      "alt": {
+        "uk": "Літтл-Бей на півночі Монтсеррату згори: зелені схили, будиночки біля бухти, пляж і яхта на якорі",
+        "en": "Little Bay in northern Montserrat from above: green slopes, houses by the bay, a beach and a yacht at anchor",
+        "es": "Little Bay, en el norte de Montserrat, desde lo alto: laderas verdes, casas junto a la bahía, una playa y un yate fondeado",
+        "fr": "Little Bay, au nord de Montserrat, vue d’en haut : pentes vertes, maisons au bord de la baie, une plage et un voilier au mouillage"
+      },
+      "author": "Invertzoo",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Little_Bay_from_above,_Montserrat.JPG",
+      "position": {
+        "x": 55,
+        "y": 55
+      }
+    },
+    "country:SX": {
+      "src": "/media/photos/philipsburg.webp",
+      "alt": {
+        "uk": "Пасажирський літак дуже низько над пляжем Махо заходить на посадку в аеропорт принцеси Юліани; біля води — люди, позаду — готелі й пальми",
+        "en": "A passenger jet flies very low over Maho Beach on approach to Princess Juliana Airport; people by the water, hotels and palms behind",
+        "es": "Un avión de pasajeros vuela muy bajo sobre la playa de Maho al aterrizar en el aeropuerto Princesa Juliana; gente junto al agua, hoteles y palmeras detrás",
+        "fr": "Un avion de ligne passe très bas au-dessus de la plage de Maho avant d’atterrir à l’aéroport Princess Juliana ; des gens au bord de l’eau, hôtels et palmiers derrière"
+      },
+      "author": "Ymnes",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maho_Beach_Arrival_(Air_France),_2025.jpg",
+      "position": {
+        "x": 40,
+        "y": 45
+      }
+    },
+    "country:TT": {
+      "src": "/media/photos/port-of-spain.webp",
+      "alt": {
+        "uk": "Порт-оф-Спейн уночі з пагорба: вогні міста, проспект уздовж затоки Парія, порт і вежі центру",
+        "en": "Port of Spain at night from a hill: city lights, the avenue along the Gulf of Paria, the port and the downtown towers",
+        "es": "Puerto España de noche desde una colina: luces de la ciudad, la avenida a lo largo del golfo de Paria, el puerto y las torres del centro",
+        "fr": "Port-d’Espagne la nuit depuis une colline : lumières de la ville, l’avenue le long du golfe de Paria, le port et les tours du centre"
+      },
+      "author": "Christianwelsh",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Port_of_Spain_Skyline_at_Night.JPG",
+      "position": {
+        "x": 55,
+        "y": 50
+      }
+    },
+    "country:VC": {
+      "src": "/media/photos/kingstown.webp",
+      "alt": {
+        "uk": "Собор Успіння (католицький собор Святої Марії) у Кінгстауні: романська дзвіниця з червоним шатром, готична ажурна вежа з пінаклями, пальма й зелені пагорби",
+        "en": "The Cathedral of the Assumption (St Mary’s Catholic Cathedral) in Kingstown: a Romanesque bell tower with a red spire, a Gothic openwork tower with pinnacles, a palm and green hills",
+        "es": "La catedral de la Asunción (catedral católica de Santa María) en Kingstown: campanario románico con chapitel rojo, torre gótica calada con pináculos, una palmera y colinas verdes",
+        "fr": "La cathédrale de l’Assomption (cathédrale catholique Sainte-Marie) à Kingstown : clocher roman à flèche rouge, tour gothique ajourée à pinacles, un palmier et des collines vertes"
+      },
+      "author": "Stefan Krasowski",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kingstown_-_Cathedral_of_the_Assumption.jpg",
+      "position": {
+        "x": 50,
+        "y": 40
+      }
+    },
+    "country:VG": {
+      "src": "/media/photos/road-town.webp",
+      "alt": {
+        "uk": "Яхти на якорі в затоці Норт-Саунд на Вірджин-Горді одразу після заходу сонця, силуети зелених пагорбів",
+        "en": "Yachts at anchor in North Sound, Virgin Gorda, just after sunset, with silhouettes of green hills",
+        "es": "Yates fondeados en North Sound, Virgin Gorda, justo después de la puesta de sol, con siluetas de colinas verdes",
+        "fr": "Voiliers au mouillage dans le North Sound de Virgin Gorda juste après le coucher du soleil, silhouettes de collines vertes"
+      },
+      "author": "kansasphoto",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yachts_in_Virgin_Gorda.jpg",
+      "position": {
+        "x": 60,
+        "y": 60
+      }
+    },
+    "country:VI": {
+      "src": "/media/photos/charlotte-amalie.webp",
+      "alt": {
+        "uk": "Гавань Шарлотта-Амалі вночі: вогні набережної й міста на схилах пагорбів, яхти на воді",
+        "en": "Charlotte Amalie harbour at night: lights of the waterfront and of the town on the hillsides, yachts on the water",
+        "es": "El puerto de Charlotte Amalie de noche: luces del malecón y de la ciudad en las laderas, yates en el agua",
+        "fr": "Le port de Charlotte-Amalie la nuit : lumières du front de mer et de la ville à flanc de colline, voiliers sur l’eau"
+      },
+      "author": "Calyponte",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:StThomasHarbor.jpg",
+      "position": {
+        "x": 45,
+        "y": 55
+      }
     }
   }
 }

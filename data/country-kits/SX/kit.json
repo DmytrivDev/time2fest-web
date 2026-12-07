@@ -1,0 +1,103 @@
+{
+  "code": "SX",
+  "zone": "UTC-4",
+  "zoneId": "utc-0400",
+  "cityId": "philipsburg",
+  "names": {
+    "uk": {
+      "name": "Сінт-Мартен",
+      "city": "Філіпсбург",
+      "cityIn": "у Філіпсбурзі",
+      "countryIn": "на Сінт-Мартені",
+      "caps": "СІНТ-МАРТЕН"
+    },
+    "en": {
+      "name": "Sint Maarten",
+      "city": "Philipsburg",
+      "cityIn": "in Philipsburg",
+      "countryIn": "in Sint Maarten",
+      "caps": "SINT MAARTEN"
+    },
+    "es": {
+      "name": "Sint Maarten",
+      "city": "Philipsburg",
+      "cityIn": "en Philipsburg",
+      "countryIn": "en Sint Maarten",
+      "caps": "SINT MAARTEN"
+    },
+    "fr": {
+      "name": "Sint Maarten",
+      "city": "Philipsburg",
+      "cityIn": "à Philipsburg",
+      "countryIn": "à Sint Maarten",
+      "caps": "SINT MAARTEN"
+    }
+  },
+  "picto": "M20 3 Q22 3.4 22 7 V15 L36 22 V24.6 L22 21 V30 L27 33.4 V35.4 L20.8 34.2 Q20 36.6 19.2 34.2 L13 35.4 V33.4 L18 30 V21 L4 24.6 V22 L18 15 V7 Q18 3.4 20 3 Z M27.4 17.6 H30.2 V23.2 H27.4 Z M9.8 17.6 H12.6 V23.2 H9.8 Z M18.8 6.8 Q20 5.8 21.2 6.8",
+  "flagColors": [
+    "#ED2939",
+    "#FFFFFF",
+    "#002B7F"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Сінт-Мартені"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Sint Maarten"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Sint Maarten"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Sint Maarten"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

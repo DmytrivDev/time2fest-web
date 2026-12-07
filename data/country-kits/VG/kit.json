@@ -1,0 +1,103 @@
+{
+  "code": "VG",
+  "zone": "UTC-4",
+  "zoneId": "utc-0400",
+  "cityId": "road-town",
+  "names": {
+    "uk": {
+      "name": "Британські Віргінські Острови",
+      "city": "Роуд-Таун",
+      "cityIn": "у Роуд-Тауні",
+      "countryIn": "на Британських Віргінських Островах",
+      "caps": "БРИТАНСЬКІ ВІРГІНСЬКІ ОСТРОВИ"
+    },
+    "en": {
+      "name": "British Virgin Islands",
+      "city": "Road Town",
+      "cityIn": "in Road Town",
+      "countryIn": "in the British Virgin Islands",
+      "caps": "BRITISH VIRGIN ISLANDS"
+    },
+    "es": {
+      "name": "Islas Vírgenes Británicas",
+      "city": "Road Town",
+      "cityIn": "en Road Town",
+      "countryIn": "en las Islas Vírgenes Británicas",
+      "caps": "ISLAS VÍRGENES BRITÁNICAS"
+    },
+    "fr": {
+      "name": "Îles Vierges britanniques",
+      "city": "Road Town",
+      "cityIn": "à Road Town",
+      "countryIn": "aux îles Vierges britanniques",
+      "caps": "ÎLES VIERGES BRITANNIQUES"
+    }
+  },
+  "picto": "M21 30 H39 L36 34 H23.5 Z M30 30 V5.5 M30 6.5 L38 28 H30 M30 8.5 L22.5 28 H30 M1.5 34 C1.5 28 5 24.4 9 24.6 C13 24.8 15.2 28.4 15.2 34 M14.2 28.4 C15.6 26.4 18.8 26.6 19.8 29.4 C20.4 31 20.4 32.6 20 34 M1 34 H39 M24 37.5 Q26 36.3 28 37.5 Q30 38.7 32 37.5 Q34 36.3 36 37.5",
+  "flagColors": [
+    "#0052B4",
+    "#FFFFFF",
+    "#D80027"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Британських Віргінських Островах"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in the British Virgin Islands"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en las Islas Vírgenes Británicas"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "aux îles Vierges britanniques"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}
