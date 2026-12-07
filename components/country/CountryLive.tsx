@@ -34,6 +34,7 @@ import { CountryHeader } from '@/components/country/CountryHeader';
 import { MomentInflow } from '@/components/live/MomentInflow';
 import { StampBlock } from '@/components/stamp/StampBlock';
 import { ToastStrip } from '@/components/toast/ToastStrip';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 import { useMomentWindows } from '@/components/live/useMomentWindows';
 import { useGetPass } from '@/components/pass/PassWindow';
 import { useOfferWindows } from '@/components/offers/useOfferWindows';
@@ -236,7 +237,7 @@ export function CountryLive({ iso }: { iso: string }) {
         captionAside={chat.showButton}
         dock={!chatColumn}
         // Смуга тостів (телефон) — під липким рядком часу, та сама, що на головній (дошка `Phone-Toast-New`, 2026-11-12).
-        belowBar={<ToastStrip variant="phone" />}
+        belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive ? { place: mainCity, onSwitch: switchToMain } : null}
       />
@@ -245,7 +246,7 @@ export function CountryLive({ iso }: { iso: string }) {
         <>
           {/* Смуга тостів над штампом і пропозиціями (дошки `Desk-Toast-New`, `Desk-Country-Full`). */}
           <div className={cn(home.column, 'pt-4')}>
-            <ToastStrip variant="desk" />
+            {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
             {inflow}
           </div>
           <div className={home.sectionTop}>{events}</div>

@@ -660,8 +660,8 @@
       "f2Text": "Welcome midnight together — with your name and flag.",
       "f3Title": "Passport stamps",
       "f3Text": "Be in a country room at midnight to get a stamp.",
-      "f4Title": "Toasts of the World",
-      "f4Text": "Greet the whole world — everyone will see your toast."
+      "f4Title": "New Year Pass",
+      "f4Text": "Schedule, journey map and a badge in chat — $7 once, no subscription."
     },
     "countries": {
       "title": "How the world welcomes the New Year",
@@ -690,7 +690,7 @@
     "faq": {
       "title": "The essentials",
       "q1": "Is it free?",
-      "a1": "Yes. Streams, chat, country rooms and stamps are free for everyone. Only the New Year Pass and toasts are paid, and both are optional.",
+      "a1": "Yes. Streams, chat, country rooms and stamps are free for everyone. Only the New Year Pass is paid — $7 once, and it’s optional.",
       "q2": "When does it all start?",
       "a2": "The first midnight is on Kiritimati island, {when} in your time. From there, midnight travels the world for 26 hours.",
       "q3": "What do I need to watch?",

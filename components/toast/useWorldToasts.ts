@@ -4,6 +4,7 @@
  * До готовності часу (сервер, гідратація) — порожньо, щоб розмітка збігалась.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 import { useToastFeed } from '@/lib/api/hooks/toasts';
 import { getData } from '@/lib/data/load';
 import type { Ms } from '@/lib/data/types';
@@ -32,7 +33,7 @@ export function useWorldToasts(): WorldToasts {
   // Шов E4: стрічка — із сервісу `toasts` (свої + імітовані лише в тестовій/демо-збірці); «вже сказані» — за часом сайту.
   const feed = useToastFeed();
   const second = Math.floor(now / 1000) * 1000;
-  const toasts = useMemo(() => (ready ? feed.filter((t) => t.createdAt <= second) : []), [ready, feed, second]);
+  const toasts = useMemo(() => (TOASTS_ON && ready ? feed.filter((t) => t.createdAt <= second) : []), [ready, feed, second]);
   const midnights = zoneMidnights();
   const view = useMemo(() => stripView(toasts, second, midnights), [toasts, second, midnights]);
   return { ready, now: second, toasts, view, midnights };

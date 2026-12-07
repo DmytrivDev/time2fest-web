@@ -29,6 +29,7 @@ import { ratingState } from '@/lib/api/sim/rating';
 import type { ToastRecord } from '@/lib/toast/feed';
 import { toastGreetingMessages } from '@/lib/toast/greeting';
 import { simulatedToasts } from '@/lib/toast/worldToasts';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 import { toastMessage, toastRooms } from '@/lib/chat/toast';
 import { compareMessages, messageId } from '@/lib/chat/message';
 // Чисті id й порядок повідомлень — у `lib/chat/message` (реекспорт для імітатора й тестів).
@@ -451,7 +452,7 @@ export function createChatSimulator(opts: SimulatorOptions): ChatSimulator {
           ...ambientBetween(opts.script, opts.moments, opts.rooms, ambientFrom, now, opts.getSpeed?.() ?? 1),
           ...slowModeMessages(opts.script, opts.rooms, from, now),
           ...ratingLeaderMessages(opts.rooms, from, now),
-          ...worldToastMessages(opts.script, opts.rooms, from, now, opts.ownToasts?.() ?? []),
+          ...(TOASTS_ON ? worldToastMessages(opts.script, opts.rooms, from, now, opts.ownToasts?.() ?? []) : []),
         );
         batch.sort(compareMessages);
       }

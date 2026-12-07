@@ -18,7 +18,7 @@ export interface PassBuyLinks {
 /** Є вхід (Google, код на пошту, «Вже маєш акаунт?»). Передстартовий сайт входу не має — покупка гостем. */
 export const PASS_SIGN_IN = true;
 
-const FULL: PassBuyLinks = { home: '/', pass: '/pass/', terms: '/rules/', refunds: '/payments/', help: '/help/', passport: '/passport/' };
+const FULL: PassBuyLinks = { home: '/', pass: '/pass/', terms: '/terms/', refunds: '/refunds/', help: '/help/', passport: '/passport/' };
 
 export function usePassBuyLinks(): PassBuyLinks {
   return FULL;

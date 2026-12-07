@@ -31,7 +31,7 @@ const FEATURES: { key: 'f1' | 'f2' | 'f3' | 'f4'; icon: IconName | null }[] = [
   { key: 'f1', icon: null },
   { key: 'f2', icon: 'chat' },
   { key: 'f3', icon: 'stamp' },
-  { key: 'f4', icon: 'glass' },
+  { key: 'f4', icon: 'ticket' },
 ];
 
 export function WhatIs() {

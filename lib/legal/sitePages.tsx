@@ -1,0 +1,39 @@
+/**
+ * Серверна частина службових сторінок сайту свята (демо): тексти — ті самі файли, що й на time2fest.com
+ * (`content/prelaunch/legal/<документ>.<мова>.md`), читаються під час збирання. Мови, крім української, отримують свій
+ * набір текстів інтерфейсу (шапка, меню, підвал) — `clientMessages` мовного дерева.
+ */
+import type { Metadata } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import { LegalPage } from '@/components/legal/LegalPage';
+import { clientMessages } from '@/lib/prelaunch/messages';
+import { loadLegal } from '@/lib/prelaunch/legal';
+import { SITE_LEGAL_IDS, type LegalLocale, type SiteLegalId } from './siteLinks';
+
+export function siteLegalDoc(id: SiteLegalId, locale: LegalLocale) {
+  return loadLegal(id, locale);
+}
+
+export function legalMetadata(id: SiteLegalId, locale: LegalLocale): Metadata {
+  const doc = loadLegal(id, locale);
+  return { title: `${doc.title} — Time2Fest`, description: doc.short.replace(/\*\*|\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 160) };
+}
+
+export function SiteLegalPage({ id, locale = 'uk' }: { id: SiteLegalId; locale?: LegalLocale }) {
+  const doc = loadLegal(id, locale);
+  const docs = SITE_LEGAL_IDS.map((d) => loadLegal(d, locale));
+  const page = <LegalPage doc={doc} docs={docs} locale={locale} />;
+  return locale === 'uk' ? (
+    page
+  ) : (
+    <NextIntlClientProvider locale={locale} messages={clientMessages(locale)}>
+      {page}
+    </NextIntlClientProvider>
+  );
+}
+
+export function isSiteLegalId(v: string): v is SiteLegalId {
+  return (SITE_LEGAL_IDS as readonly string[]).includes(v);
+}
+
+export const siteLegalParams = () => SITE_LEGAL_IDS.map((doc) => ({ doc }));

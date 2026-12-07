@@ -6,8 +6,13 @@
  * праворуч текст на решту ширини: заголовок і «Оновлено …» · «Коротко» · розділи з номерами (абзаци, посилання, списки,
  * таблиці; значок посилання на розділ) · «Інші документи» · «Нагору». Телефон: сайдбару немає — під шапкою закріплена
  * смуга «Зміст · 3. Навіщо ▾», дотик відкриває шторку з тим самим списком.
+ *
+ * Тексти (2026-12-07, перед перевіркою Creem) — ті самі, що на time2fest.com: файли `content/prelaunch/legal/*.md`
+ * (розбір — `lib/prelaunch/legal.ts`), їх читає серверна сторінка (`lib/legal/sitePages.tsx`). Українська — за
+ * адресою без префікса (`/privacy/`), інші мови — `/en/privacy/`, `/es/…`, `/fr/…`; під датою — посилання на інші мови.
  */
 import { NotifDialog } from '@/components/notifications/NotifDialog';
+import NextLink from 'next/link';
 import { useState } from 'react';
 import { SkipLinks } from '@/components/primitives/a11y/SkipLinks';
 import { cn } from '@/components/primitives/cn';
@@ -15,19 +20,41 @@ import { useHeaderPass, useHeaderUser } from '@/components/auth/session';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { Menu } from '@/components/shell/Menu';
-import { LEGAL_DOCS, legalDoc, type LegalDocId } from '@/lib/legal/docs';
+import type { LegalDoc } from '@/lib/legal/docs';
+import { LEGAL_LOCALES, legalHref, type LegalLocale } from '@/lib/legal/siteLinks';
 import { LegalDocView } from './LegalDocView';
 import s from './legal.module.css';
 
-export function LegalPage({ id }: { id: LegalDocId }) {
-  const doc = legalDoc(id);
+const OTHER_LANGS: Record<LegalLocale, string> = {
+  uk: 'Цей документ іншими мовами:',
+  en: 'This document in other languages:',
+  es: 'Este documento en otros idiomas:',
+  fr: 'Ce document dans d’autres langues :',
+};
+const LANG_NAMES: Record<LegalLocale, string> = { uk: 'Українська', en: 'English', es: 'Español', fr: 'Français' };
+
+export function LegalPage({ doc, docs, locale = 'uk' }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const user = useHeaderUser();
   const hasPass = useHeaderPass();
 
+  const langs = (
+    <p className={s.short} data-legal-langs="">
+      {OTHER_LANGS[locale]}{' '}
+      {LEGAL_LOCALES.filter((l) => l !== locale).map((l, i) => (
+        <span key={l}>
+          {i ? ' · ' : null}
+          <NextLink href={legalHref(doc.href, l)} hrefLang={l} lang={l} className={cn('t2f-focus', s.link)}>
+            {LANG_NAMES[l]}
+          </NextLink>
+        </span>
+      ))}
+    </p>
+  );
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-text">
+    <div className="flex min-h-dvh flex-col bg-background text-text" lang={locale}>
       <SkipLinks targets={['content']} />
       <Header
         user={user}
@@ -40,7 +67,9 @@ export function LegalPage({ id }: { id: LegalDocId }) {
       <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
       <LegalDocView
         doc={doc}
-        docs={LEGAL_DOCS}
+        docs={docs}
+        notice={langs}
+        hrefFor={(href) => legalHref(href, locale)}
         wrap={(content, toTop) => (
           <>
             <main
@@ -48,7 +77,7 @@ export function LegalPage({ id }: { id: LegalDocId }) {
               tabIndex={-1}
               className={cn(s.main, 'focus:outline-none')}
               data-page="S-LEGAL"
-              data-legal={id}
+              data-legal={doc.id}
             >
               {content}
             </main>

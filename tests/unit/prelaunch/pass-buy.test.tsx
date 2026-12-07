@@ -80,7 +80,7 @@ describe('prelaunch pass seam', () => {
     const uk = renderHook(() => usePassBuyLinks(), { wrapper: wrap('uk') }).result.current;
     expect(en).toMatchObject({ home: '/', pass: '/pass/', terms: '/terms/', refunds: '/refunds/', help: null, passport: null });
     expect(uk).toMatchObject({ home: '/uk/', pass: '/uk/pass/', terms: '/uk/terms/', refunds: '/uk/refunds/' });
-    expect(renderHook(() => useFullLinks()).result.current).toMatchObject({ terms: '/rules/', refunds: '/payments/', help: '/help/' });
+    expect(renderHook(() => useFullLinks()).result.current).toMatchObject({ terms: '/terms/', refunds: '/refunds/', help: '/help/' });
     window.history.pushState({}, '', '/uk/pass/');
     expect(passReturnPath()).toBe('/uk/pass/');
     vi.unstubAllEnvs();

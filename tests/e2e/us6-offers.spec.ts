@@ -13,6 +13,7 @@
 import type { Page } from '@playwright/test';
 import { gotoAt, setPayResult, setTime } from './fixtures/time';
 import { expect, test } from './fixtures/youtube-stub';
+import { TOASTS_ON } from '../../lib/toast/enabled';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 test.beforeEach(async ({ page }, testInfo) => {
@@ -215,6 +216,7 @@ test.describe('US6 · пропозиція пасу після 2-го Новог
 // Рішення власника 2026-11-12: чайових-пропозиції під штампом більше немає — тост доступний усім і завжди
 // (смуга тостів під плеєром, келих у полі чату, «Підтримати»), зокрема власникам пасу.
 test.describe('US6 · тост замість чайових', () => {
+  test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
   test('після 3-го штампа (пас уже показували) — картки чайових немає; смуга тостів → вікно → тост у чаті', async ({
     page,
   }) => {
@@ -239,6 +241,7 @@ test.describe('US6 · тост замість чайових', () => {
   });
 
   test('власник пасу теж може сказати тост; у вікні — «Новорічний пас у тебе вже є»', async ({ page }) => {
+    test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
     await seedGuest(page, { stamps: TWO_STAMPS, hasPass: true });
     await gotoAt(page, LONDON_PLUS_6, 0);
     await page.locator('[data-toast-strip] [data-action="toast-open"]').first().click();
@@ -248,6 +251,7 @@ test.describe('US6 · тост замість чайових', () => {
 
   // Рішення 2026-11-13: у розгорнутій смузі — кнопка «Усі тости» на сторінку «Тости світу» (замість посилання на чат).
   test('розгорнута смуга: «Усі тости» — кнопка на сторінку «Тости світу»', async ({ page }) => {
+    test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
     await seedGuest(page, { stamps: TWO_STAMPS });
     await gotoAt(page, AZORES_PLUS_6, 0);
     const strip = page.locator('[data-toast-strip]');
@@ -264,6 +268,7 @@ test.describe('US6 · тост замість чайових', () => {
 
   // Рішення 2026-11-13: клік на картку тосту (десктоп) веде на «Тости світу», а не перемикає чат на «Світ».
   test('десктоп: картка тосту — посилання на «Тости світу»', async ({ page }) => {
+    test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
     test.skip(isPhone(page), 'картка-посилання є лише на десктопі');
     await seedGuest(page, { stamps: TWO_STAMPS });
     await gotoAt(page, AZORES_PLUS_6, 0);

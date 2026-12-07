@@ -11,6 +11,7 @@ import type { Page } from '@playwright/test';
 import { runAxe } from './fixtures/axe';
 import { advance, gotoAt, setChatAvailable, waitForTimeApi } from './fixtures/time';
 import { expect, test } from './fixtures/youtube-stub';
+import { TOASTS_ON } from '../../lib/toast/enabled';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 test.beforeEach(async ({ page }, testInfo) => {
@@ -376,7 +377,9 @@ test.describe('US4 · правки власника 2026-11-10: переклад
 // Тост у чаті (рішення власника 2026-11-12, дошки `Desk-Toast-New`, `Phone-Toast-New`): келих у полі завжди,
 // тости за рівнями, привітання опівночі від Time2Fest.
 test.describe('US4 · тост у чаті', () => {
+  test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
   test('келих «Сказати тост» у полі повідомлення відкриває вікно тосту', async ({ page }) => {
+    test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
     await startChat(page);
     const glass = page.getByRole('button', { name: 'Сказати тост' }).and(page.locator('[data-action="chat-toast"]'));
     await expect(glass).toBeVisible();

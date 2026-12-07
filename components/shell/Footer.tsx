@@ -47,7 +47,6 @@ const GROUPS: { key: 'groupFest' | 'groupYou' | 'groupHelp'; items: Item[] }[] =
     items: [
       { key: 'passport', href: '/passport/' },
       { key: 'pass', href: '/pass/' },
-      { key: 'toasts', href: '/support/' },
       { key: 'signIn', href: '/login/' },
     ],
   },
@@ -56,7 +55,7 @@ const GROUPS: { key: 'groupFest' | 'groupYou' | 'groupHelp'; items: Item[] }[] =
     items: [
       { key: 'help', href: '/help/' },
       { key: 'rules', href: '/rules/' },
-      { key: 'payments', href: '/payments/' },
+      { key: 'payments', href: '/refunds/' },
       { key: 'cookies', href: null },
     ],
   },

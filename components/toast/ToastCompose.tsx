@@ -26,7 +26,7 @@ function PayNote() {
       <Icon name="lock" size={14} />
       <span>
         {t('payNote')}{' '}
-        <NextLink href="/payments/" className="t2f-focus">
+        <NextLink href="/refunds/" className="t2f-focus">
           {t('terms')}
         </NextLink>
       </span>

@@ -10,6 +10,7 @@ import { useOpenToastWindow } from '@/components/toast/ToastWindow';
 import { useGuestStore } from '@/stores/guest';
 import { useToastStore } from '@/stores/toast';
 import { renderPage } from './render';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 
 const BEFORE = '2026-12-28T12:00:00Z';
 const DURING = '2026-12-31T22:40:00Z';
@@ -31,7 +32,8 @@ beforeEach(() => {
 });
 
 describe('тост лише під час свята', () => {
-  it('свято йде: у шапці «Сказати тост», смуга, вікно відкривається', () => {
+  // Тостів цього сезону немає (рішення власника 2026-11-26, `lib/toast/enabled.ts`): входів немає й під час свята.
+  it.skipIf(!TOASTS_ON)('свято йде: у шапці «Сказати тост», смуга, вікно відкривається', () => {
     renderPage(
       <>
         <Header />

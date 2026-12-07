@@ -1,9 +1,8 @@
-import type { Metadata } from 'next';
-import { LegalPage } from '@/components/legal/LegalPage';
+import { legalMetadata, SiteLegalPage } from '@/lib/legal/sitePages';
 
-export const metadata: Metadata = { title: 'Cookies — Time2Fest', description: 'Які cookies використовує Time2Fest і як змінити вибір.' };
+/** Службова сторінка (S-LEGAL): текст — той самий, що на time2fest.com (`content/prelaunch/legal/cookies.uk.md`). */
+export const metadata = legalMetadata('cookies', 'uk');
 
-/** Службова сторінка «Cookies» (S-LEGAL, дошка `Desk-Legal-New` варіант B, 2026-11-07). */
 export default function Page() {
-  return <LegalPage id="cookies" />;
+  return <SiteLegalPage id="cookies" />;
 }

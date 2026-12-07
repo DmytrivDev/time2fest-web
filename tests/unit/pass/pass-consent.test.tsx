@@ -68,8 +68,8 @@ describe('форма пасу: згоди', () => {
   it('під галочками — посилання на Умови й «Оплату й повернення»', () => {
     renderWithApp(<PassBuy variant="page" {...props} />);
     const row = document.querySelector('[data-row="fine-print"]')!;
-    expect(row.querySelector('a[href="/rules/"]')).toHaveTextContent('Умовами');
-    expect(row.querySelector('a[href^="/payments"]')).toHaveTextContent('Оплатою й поверненням');
+    expect(row.querySelector('a[href="/terms/"]')).toHaveTextContent('Умовами');
+    expect(row.querySelector('a[href^="/refunds"]')).toHaveTextContent('Оплатою й поверненням');
   });
 
   it('тексти затверджених згод — дослівно в чотирьох мовах (редакція 2026-12-03)', () => {

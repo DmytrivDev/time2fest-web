@@ -10,6 +10,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { gotoAt } from './fixtures/time';
 import { expect, test } from './fixtures/youtube-stub';
+import { TOASTS_ON } from '../../lib/toast/enabled';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 test.beforeEach(async ({ page }, testInfo) => {
@@ -83,6 +84,7 @@ for (const vp of [
     test.use({ viewport: { width: vp.width, height: vp.height }, hasTouch: true });
 
     test('сторінка з відео: меню, «Ще дії» й «Сказати тост» — під відео, чат — під смугою тостів', async ({ page }) => {
+      test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
       await seed(page);
       await gotoAt(page, AT, 0, '/');
       const g = await geometry(page);

@@ -7,6 +7,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { gotoAt } from './fixtures/time';
 import { expect, test } from './fixtures/youtube-stub';
+import { TOASTS_ON } from '../../lib/toast/enabled';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA', hasTouch: true, viewport: { width: 390, height: 844 } });
 // eslint-disable-next-line no-empty-pattern -- Playwright вимагає деструктурування першого аргументу
@@ -59,6 +60,7 @@ test('меню: свайп униз за шапку закриває шторк�
 });
 
 test('вікно тосту: свайп по шапці закриває; свайп по прокручуваному вмісту — ні', async ({ page }) => {
+  test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
   await seed(page);
   await gotoAt(page, AT, 0, '/');
   await page.locator('[data-toast-strip] [data-action="toast-open"]').first().click();

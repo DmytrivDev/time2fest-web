@@ -38,6 +38,7 @@ import { useGetPass } from '@/components/pass/PassWindow';
 import { streamRows } from '@/lib/live/countryData';
 import { ENDED_CARD_MS, windowEndedAt } from '@/lib/room/windowEnd';
 import { ToastStrip } from '@/components/toast/ToastStrip';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
@@ -288,7 +289,7 @@ export function RoomLive() {
         />
         {/* Смуга тостів — під вікнами й рядком дій кімнати, та сама, що на головній (дошки `Desk-Toast-New`,
             `Phone-Toast-New`, 2026-11-12). */}
-        <ToastStrip variant={chatColumn ? 'desk' : 'phone'} bare className={s.toastStrip} />
+        {TOASTS_ON ? <ToastStrip variant={chatColumn ? 'desk' : 'phone'} bare className={s.toastStrip} /> : null}
         {phone && sharedMore !== null && sharedMore > limit && !undo ? (
           // Перевірка дошок 2026-11-14: посилання з 3–4 вікнами на телефоні показувало 2 без пояснення.
           <div className={s.notice} role="status" data-room-notice="shared-phone">

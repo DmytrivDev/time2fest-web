@@ -1,9 +1,8 @@
-import type { Metadata } from 'next';
-import { LegalPage } from '@/components/legal/LegalPage';
+import { legalMetadata, SiteLegalPage } from '@/lib/legal/sitePages';
 
-export const metadata: Metadata = { title: 'Умови користування — Time2Fest', description: 'Як користуватися сайтом Time2Fest.' };
+/** Службова сторінка (S-LEGAL): текст — той самий, що на time2fest.com (`content/prelaunch/legal/terms.uk.md`). */
+export const metadata = legalMetadata('terms', 'uk');
 
-/** Службова сторінка «Умови користування» (S-LEGAL, дошка `Desk-Legal-New` варіант B, 2026-11-07). */
 export default function Page() {
-  return <LegalPage id="terms" />;
+  return <SiteLegalPage id="terms" />;
 }

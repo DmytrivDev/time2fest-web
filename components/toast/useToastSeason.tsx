@@ -8,6 +8,7 @@
  */
 import type { ReactNode } from 'react';
 import { getData } from '@/lib/data/load';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 import { canSayToast, toastSeason, type ToastSeason } from '@time2fest/rules/time';
 import { TimeProvider, useHasTime, useNow, useTimeReady } from '@/lib/time/TimeProvider';
 
@@ -20,7 +21,7 @@ export function useToastSeason(): ToastSeason | null {
 export function useCanToast(): boolean {
   const ready = useTimeReady();
   const now = useNow({ granularity: 'minute' });
-  return ready && canSayToast(now, getData());
+  return TOASTS_ON && ready && canSayToast(now, getData());
 }
 
 function Gate({ children }: { children: ReactNode }) {

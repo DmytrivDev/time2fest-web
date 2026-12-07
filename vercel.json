@@ -4,5 +4,37 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm build:demo",
   "outputDirectory": "out-demo",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/support",
+      "destination": "/pass/",
+      "permanent": false
+    },
+    {
+      "source": "/support/",
+      "destination": "/pass/",
+      "permanent": false
+    },
+    {
+      "source": "/payments",
+      "destination": "/refunds/",
+      "permanent": false
+    },
+    {
+      "source": "/payments/",
+      "destination": "/refunds/",
+      "permanent": false
+    },
+    {
+      "source": "/pricing",
+      "destination": "/pass/",
+      "permanent": false
+    },
+    {
+      "source": "/pricing/",
+      "destination": "/pass/",
+      "permanent": false
+    }
+  ]
 }

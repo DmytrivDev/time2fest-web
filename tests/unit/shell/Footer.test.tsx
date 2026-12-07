@@ -43,10 +43,11 @@ describe('Футер (варіант B)', () => {
     expect(href('Режим вечірки')).toBe('/tv');
     expect(href('Паспорт')).toBe('/passport');
     expect(href('Новорічний пас')).toBe('/pass');
-    expect(href('Тости')).toBe('/support');
+    // «Тости» прибрано: тостів цього сезону немає (рішення 2026-11-26).
+    expect(within(nav).queryByRole('link', { name: 'Тости' })).toBeNull();
     expect(href('Увійти')).toBe('/login');
     expect(href('Правила чату')).toBe('/rules');
-    expect(href('Оплата й повернення')).toBe('/payments');
+    expect(href('Оплата й повернення')).toBe('/refunds');
     const docs = screen.getByRole('list', { name: 'Документи' });
     expect(within(docs).getAllByRole('link').map((a) => [a.textContent, a.getAttribute('href')?.replace(/\/$/, '')])).toEqual([
       ['Умови', '/terms'],

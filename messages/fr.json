@@ -842,8 +842,8 @@
       "f2Text": "Fête minuit ensemble, avec ton pseudo et ton drapeau.",
       "f3Title": "Tampons dans le passeport",
       "f3Text": "Sois dans le salon d’un pays à minuit et reçois un tampon.",
-      "f4Title": "Toasts du monde",
-      "f4Text": "Souhaite la bonne année au monde entier : tout le monde verra ton toast."
+      "f4Title": "Pass Nouvel An",
+      "f4Text": "Planning, carte du parcours et badge dans le chat — 7 $ une seule fois, sans abonnement."
     },
     "countries": {
       "title": "Comment le monde fête le Nouvel An",
@@ -872,7 +872,7 @@
     "faq": {
       "title": "L’essentiel en bref",
       "q1": "Est-ce gratuit ?",
-      "a1": "Oui. Les diffusions, le chat, les salons des pays et les tampons sont gratuits pour tous. Seuls le Pass Nouvel An et les toasts sont payants, si tu le souhaites.",
+      "a1": "Oui. Les diffusions, le chat, les salons des pays et les tampons sont gratuits pour tous. Seul le Pass Nouvel An est payant — 7 $ une seule fois, si tu le souhaites.",
       "q2": "Quand tout commence-t-il ?",
       "a2": "Le premier minuit tombe sur l’île de Kiritimati, {when} à ton heure. Ensuite, minuit fait le tour du monde en 26 heures.",
       "q3": "De quoi ai-je besoin pour regarder ?",
@@ -2241,7 +2241,7 @@
       "cancelled": "Paiement annulé : tu n’as rien payé.",
       "expired": "Le délai de paiement est dépassé : la commande est fermée et tu n’as rien payé.",
       "slow": "Le paiement est encore en cours de traitement. Dès que Creem le confirme, tout s’active tout seul : tu peux fermer la page.",
-      "failed": "Impossible de vérifier le paiement faute de connexion. Si tu as été débité, ton pass ou ton toast s’activera tout seul.",
+      "failed": "Impossible de vérifier le paiement faute de connexion. Si tu as été débité, ton pass s’activera tout seul.",
       "missing": "Commande introuvable. Si tu as été débité, écris-nous et on règle ça.",
       "retry": "Revérifier",
       "help": "Aide",

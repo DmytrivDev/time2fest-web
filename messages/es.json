@@ -842,8 +842,8 @@
       "f2Text": "Recibe la medianoche en compañía, con tu nombre y tu bandera.",
       "f3Title": "Sellos en el pasaporte",
       "f3Text": "Quédate en la sala del país a medianoche y conseguirás tu sello.",
-      "f4Title": "Brindis del mundo",
-      "f4Text": "Saluda a todo el mundo: tu brindis lo verán todos."
+      "f4Title": "Pase de Año Nuevo",
+      "f4Text": "Agenda, mapa del recorrido y una insignia en el chat: $7 una sola vez, sin suscripción."
     },
     "countries": {
       "title": "Cómo se recibe el Año Nuevo en el mundo",
@@ -872,7 +872,7 @@
     "faq": {
       "title": "Lo esencial en pocas palabras",
       "q1": "¿Es gratis?",
-      "a1": "Sí. Las transmisiones, el chat, las salas de país y los sellos son gratis para todos. Solo el Pase de Año Nuevo y los brindis son de pago, y únicamente si quieres.",
+      "a1": "Sí. Las transmisiones, el chat, las salas de país y los sellos son gratis para todos. Solo el Pase de Año Nuevo es de pago: $7 una sola vez, y únicamente si quieres.",
       "q2": "¿Cuándo empieza todo?",
       "a2": "La primera medianoche es en la isla de Kiritimati, {when} en tu hora local. Después, la medianoche recorre el mundo durante 26 horas.",
       "q3": "¿Qué necesito para verlo?",
@@ -2241,7 +2241,7 @@
       "cancelled": "Pago cancelado: no se te ha cobrado nada.",
       "expired": "Se acabó el tiempo para pagar: el pedido se ha cerrado y no se te ha cobrado nada.",
       "slow": "El pago aún se está procesando. En cuanto Creem lo confirme, todo se activará solo; puedes cerrar la página.",
-      "failed": "No hemos podido comprobar el pago por falta de conexión. Si se te ha cobrado, el pase o el brindis se activará solo.",
+      "failed": "No hemos podido comprobar el pago por falta de conexión. Si se te ha cobrado, el pase se activará solo.",
       "missing": "No encontramos el pedido. Si se te ha cobrado, escríbenos y lo arreglamos.",
       "retry": "Comprobar de nuevo",
       "help": "Ayuda",

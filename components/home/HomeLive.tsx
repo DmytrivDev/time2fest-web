@@ -34,6 +34,7 @@ import { NowNext } from '@/components/live/NowNext';
 import { MomentInflow } from '@/components/live/MomentInflow';
 import { StampBlock } from '@/components/stamp/StampBlock';
 import { ToastStrip } from '@/components/toast/ToastStrip';
+import { TOASTS_ON } from '@/lib/toast/enabled';
 import { useMomentWindows } from '@/components/live/useMomentWindows';
 import { ZoneMap } from '@/components/map/ZoneMap';
 import { useGetPass } from '@/components/pass/PassWindow';
@@ -218,7 +219,7 @@ export function HomeLive() {
         captionAside={chat.showButton}
         dock={!chatColumn}
         // Смуга тостів (телефон) — під липким рядком часу (дошка `Phone-Toast-New`, 2026-11-12).
-        belowBar={<ToastStrip variant="phone" />}
+        belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive && city ? { place: city, onSwitch: backToAir } : null}
       />
@@ -226,7 +227,7 @@ export function HomeLive() {
       {chatColumn ? (
         <div className={cn(home.column, 'pt-4')}>
           {/* Смуга тостів — одразу під рядком дій плеєра, над штампом і пропозиціями (дошка `Desk-Toast-New`). */}
-          <ToastStrip variant="desk" />
+          {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
           {inflow}
           <div className="mt-2">{nowNext('carousel')}</div>
           {chat.column}

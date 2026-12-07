@@ -1,9 +1,8 @@
-import type { Metadata } from 'next';
-import { LegalPage } from '@/components/legal/LegalPage';
+import { legalMetadata, SiteLegalPage } from '@/lib/legal/sitePages';
 
-export const metadata: Metadata = { title: 'Політика конфіденційності — Time2Fest', description: 'Які дані збирає Time2Fest і навіщо.' };
+/** Службова сторінка (S-LEGAL): текст — той самий, що на time2fest.com (`content/prelaunch/legal/privacy.uk.md`). */
+export const metadata = legalMetadata('privacy', 'uk');
 
-/** Службова сторінка «Політика конфіденційності» (S-LEGAL, дошка `Desk-Legal-New` варіант B, 2026-11-07). */
 export default function Page() {
-  return <LegalPage id="privacy" />;
+  return <SiteLegalPage id="privacy" />;
 }

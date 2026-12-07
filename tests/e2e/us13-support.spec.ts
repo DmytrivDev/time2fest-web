@@ -8,11 +8,13 @@
  */
 import { gotoAt } from './fixtures/time';
 import { expect, test } from './fixtures/youtube-stub';
+import { TOASTS_ON } from '../../lib/toast/enabled';
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 test.describe.configure({ timeout: 90_000 });
 test.beforeEach(async ({ page }, testInfo) => {
   void page;
+  test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
   test.skip(testInfo.project.name === 'tv' || testInfo.project.name === 'prod', 'Тости світу: телефон і десктоп');
 });
 
