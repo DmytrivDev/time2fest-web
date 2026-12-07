@@ -6,6 +6,7 @@
  * Двигун повертає ключ і параметри для `messages/uk.json` (ICU `select` за родом);
  * `renderMetPhraseUk` — запасний рендер українською для оголошень і тестів.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import type { Country, Gender } from '@/lib/data/types';
 
 type CountryLike = Pick<Country, 'name' | 'gender'>;
@@ -34,7 +35,7 @@ export function metPhrase(input: CountryLike | readonly CountryLike[]): MetPhras
 /** «Франція, Німеччина й Італія». */
 export function joinNamesUk(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} й ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} ${inSiteLocale({ uk: 'й', en: 'and' })} ${names[names.length - 1]}`;
 }
 
 export function renderMetPhraseUk(p: MetPhrase): string {

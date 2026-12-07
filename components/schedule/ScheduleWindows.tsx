@@ -7,6 +7,7 @@
  * - «Замінити в графіку?» (`ScheduleReplaceContent`): «Додаєш» — та сама картка без календарика; нижче країни поясу з
  *   графіка рядками (прапор, назва до двох рядків, стан) і «Замінити»; «Скасувати».
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { useLocale, useTranslations } from 'next-intl';
 import { useId, useMemo, useState } from 'react';
 import { scheduleClosed } from '@/components/live/CalendarButton';
@@ -70,7 +71,7 @@ export function ZoneCountriesPanel({ zoneId, onToggle }: { zoneId: string; onTog
     : countries;
   const groups = GROUP_ORDER.map((g) => ({
     g,
-    items: shown.filter((c) => c.group === g).sort((a, b) => a.name.localeCompare(b.name, 'uk')),
+    items: shown.filter((c) => c.group === g).sort((a, b) => a.name.localeCompare(b.name, SITE_LOCALE)),
   })).filter((x) => x.items.length > 0);
   const closed = countries[0] ? scheduleClosed(countries[0].midnightMs, now) : null;
   const broadcast = useBroadcastLabel();

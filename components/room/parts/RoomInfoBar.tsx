@@ -7,6 +7,7 @@
  * без «Додати трансляцію» і «⋯», `party={false}` — без «Режиму вечірки», назва — не `<h1>` (`titleAs`). Кімната сайту
  * свята передає все й не змінюється.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import NextLink from 'next/link';
@@ -138,7 +139,7 @@ export function RoomInfoBar({
         {chatButton}
         {nextMidnight ? (
           <div className={s.timer} data-room-timer="">
-            <span>{t('untilMidnight', { cities: nextCities.join(' і ') })}</span>
+            <span>{t('untilMidnight', { cities: nextCities.join(inSiteLocale({ uk: ' і ', en: ' and ' })) })}</span>
             <b>{timerVeiled ? <TimerDigits key={nextMidnight} digits={timerText} veiled hint /> : timerText}</b>
           </div>
         ) : count ? (

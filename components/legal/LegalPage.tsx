@@ -11,6 +11,7 @@
  * (розбір — `lib/prelaunch/legal.ts`), їх читає серверна сторінка (`lib/legal/sitePages.tsx`). Українська — за
  * адресою без префікса (`/privacy/`), інші мови — `/en/privacy/`, `/es/…`, `/fr/…`; під датою — посилання на інші мови.
  */
+import { IS_DEMO_BUILD } from '@/lib/env';
 import { NotifDialog } from '@/components/notifications/NotifDialog';
 import NextLink from 'next/link';
 import { useState } from 'react';
@@ -68,7 +69,7 @@ export function LegalPage({ doc, docs, locale = 'uk' }: { doc: LegalDoc; docs: r
       <LegalDocView
         doc={doc}
         docs={docs}
-        notice={langs}
+        notice={IS_DEMO_BUILD ? undefined : langs}
         hrefFor={(href) => legalHref(href, locale)}
         wrap={(content, toTop) => (
           <>

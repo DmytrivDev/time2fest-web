@@ -8,6 +8,7 @@
  * привітання Hiro), і його переклад так, як він виглядає в чаті · «Оформити пас · $5» (коралова, той самий потік
  * покупки, що скрізь) і «Що дає пас». Закриття — × у шапці вікна.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
@@ -31,7 +32,7 @@ export function translateExample(message?: Pick<ChatMessage, 'text' | 'author'> 
   if (message?.author && message.text && lang && translated) {
     return { nick: message.author.nick, flagCode: message.author.flagCode, lang, original: message.text, translated };
   }
-  return { ...FALLBACK, translated: cannedTranslation(FALLBACK.original) ?? 'З Новим роком!' };
+  return { ...FALLBACK, translated: cannedTranslation(FALLBACK.original) ?? inSiteLocale({ uk: 'З Новим роком!', en: 'Happy New Year!' }) };
 }
 
 export interface TranslateGateProps {

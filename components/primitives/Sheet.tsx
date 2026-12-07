@@ -9,6 +9,7 @@
  * - `loading` — стан `l` (скелетон рядків).
  * Основа — Radix Dialog (фокус-пастка й повернення фокуса).
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { Dialog } from 'radix-ui';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useSwipeDown } from '@/lib/overlay/useSwipeDown';
@@ -65,8 +66,8 @@ export function Sheet({
   description,
   children,
   loading = false,
-  closeLabel = 'Закрити',
-  backLabel = 'Назад',
+  closeLabel = inSiteLocale({ uk: 'Закрити', en: 'Close' }),
+  backLabel = inSiteLocale({ uk: 'Назад', en: 'Back' }),
   boardHeader = false,
   onBack,
   authorHeader = false,
@@ -161,7 +162,7 @@ export function Sheet({
             {loading ? (
               // TODO(T053): <Skeleton variant="line" />
               <div className="flex flex-col gap-3" role="status">
-                <span className="sr-only">Завантаження</span>
+                <span className="sr-only">{inSiteLocale({ uk: 'Завантаження', en: 'Loading' })}</span>
                 <span className="h-4 w-3/4 rounded-sm bg-surface-raised" />
                 <span className="h-4 w-1/2 rounded-sm bg-surface-raised" />
                 <span className="h-4 w-2/3 rounded-sm bg-surface-raised" />

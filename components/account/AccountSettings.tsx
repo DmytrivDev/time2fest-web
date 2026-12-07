@@ -2,6 +2,7 @@
 
 /** Розділ «Налаштування» кабінету: формат часу, «Мій пояс», мова, перемикачі паспорта, підказок, тиші, руху. */
 
+import { IS_DEMO_BUILD } from '@/lib/env';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { usePrefestData, usePrefestSite } from '@/components/prefest/PrefestContext';
@@ -90,14 +91,17 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
         <div className="t2f-reveal" data-open={zoneOpen}>
           <div className="t2f-reveal-inner">{zoneOpen ? <ZonePicker onDone={() => setZoneOpen(false)} onSave={setting} /> : null}</div>
         </div>
-        <Row title={t('language')} hint={t('languageHint')}>
-          <Seg
-            label={t('language')}
-            value={locale}
-            options={languages.map((l) => ({ value: l.code, label: l.name, lang: l.code }))}
-            onChange={setLanguage}
-          />
-        </Row>
+        {/* Демо — лише англійською, без вибору мови (2026-12-07). */}
+        {IS_DEMO_BUILD ? null : (
+          <Row title={t('language')} hint={t('languageHint')}>
+            <Seg
+              label={t('language')}
+              value={locale}
+              options={languages.map((l) => ({ value: l.code, label: l.name, lang: l.code }))}
+              onChange={setLanguage}
+            />
+          </Row>
+        )}
         {chatPassport ? (
           <>
             <Toggle label={t('showPassport')} hint={t('showPassportHint')} checked={acc.showPassport} onChange={(v) => setting({ showPassport: v })} />

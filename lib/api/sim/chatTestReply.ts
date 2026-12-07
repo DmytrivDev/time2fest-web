@@ -3,6 +3,7 @@
  * Тестова збірка: «Хтось відповів мені» — щоб перевірити «Сповіщати про відповіді» без живих людей.
  * Аміра відповідає на останнє своє повідомлення гостя (або просто згадує ніком у «Світі», якщо своїх ще немає).
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { CHAT_SCRIPT } from '@/lib/chat-sim/script';
 import { useChatFeed } from '@/lib/chat-sim/store';
 import type { ChatMessage, Ms, RoomId } from '@/lib/data/types';
@@ -28,7 +29,7 @@ export function emitReplyToMe(now: Ms): ChatMessage | null {
     kind: 'regular',
     createdAt: now,
     author: { id: a.id, nick: a.nick, flagCode: a.flagCode, badges: [...a.badges] },
-    text: `І тебе з Новим роком, ${nick}!`,
+    text: inSiteLocale({ uk: `І тебе з Новим роком, ${nick}!`, en: `Happy New Year to you too, ${nick}!` }),
     replyTo: { id: mine?.id ?? 'none', nick, excerpt: (mine?.text ?? '').slice(0, 60) },
     moderation: 'ok',
   };

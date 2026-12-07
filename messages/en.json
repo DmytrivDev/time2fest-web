@@ -46,10 +46,44 @@
       "heading": "Watch room",
       "sub": "{count} of {limit} windows · sound in “{title}”",
       "untilMidnight": "until midnight · {cities}",
-      "phoneTimer": "Room · {count} of {limit} · until midnight"
+      "phoneTimer": "Room · {count} of {limit} · until midnight",
+      "metaTitle": "Watch room — New Year live",
+      "soundMoved": "Sound moved to the “{city}” window",
+      "zoneHint": "“+” adds a stream to the room · {free} of {limit} free",
+      "removed": "Window removed — {city}",
+      "tabStreams": "Streams",
+      "tabChat": "Chat",
+      "unavailable": "Stream is unavailable right now",
+      "subMuted": "{count} of {limit} windows · sound off",
+      "subOne": "{count} of {limit} windows",
+      "subEmpty": "Pick up to {limit} streams — they’ll play side by side",
+      "allPast": "Midnight has passed in all the windows",
+      "phoneCount": "Room · {count} of {limit}",
+      "addButton": "Add stream",
+      "replaceButton": "Replace stream",
+      "addShort": "Add",
+      "replaceShort": "Replace",
+      "addTitle": "Add stream",
+      "addSub": "{count} of {limit} in the room · “+” — into a free window",
+      "replaceTitle": "The room is full",
+      "replaceSub": "Pick a window to replace",
+      "replaceSubPhone": "Pick a window",
+      "promise": "Be here at midnight — a stamp for your passport: {cities}",
+      "currentTitle": "Current streams",
+      "added": "Added to the room — {city}",
+      "sharedPhone": "Opened a room with {count} windows — a phone shows 2, a computer shows all",
+      "currentSub": "{zone} · midnight at {time} your time",
+      "sharedPhoneNotice": "Your phone shows two windows. {hidden, plural, one {# more is} other {# more are}} in the link — open it on a computer to see all {count}."
     },
     "share": {
-      "button": "Share"
+      "button": "Share",
+      "title": "Share the room",
+      "sub": "A friend will open the same streams in the same places",
+      "eyebrow": "WATCH ROOM",
+      "cardTitle": "{count, plural, one {# city at midnight} other {# cities at midnight at once}}",
+      "caption": "Watch with me — the same room will open",
+      "previewAlt": "Watch room card: {places}",
+      "text": "Watching New Year {count, plural, one {in one window} other {in # windows at once}} — join me"
     },
     "stamp": {
       "more": "Also in the room:",
@@ -68,6 +102,89 @@
       "liveSub": "Watching together in the watch room",
       "liveTag": "LIVE",
       "footLead": "New Year 38 times — live on"
+    },
+    "tray": {
+      "label": "Watch room: collected streams",
+      "title": "Watch room",
+      "count": "{count} of {limit} windows · “+” on other streams",
+      "full": "room is full — remove one to add",
+      "windows": "Room windows",
+      "remove": "Remove from room: {title}",
+      "open": "Open room",
+      "hide": "Hide room panel"
+    },
+    "header": {
+      "title": "Watch room",
+      "back": "← {country}",
+      "backLabel": "Back: {country}",
+      "subline": "{count} of {limit} windows · sound plays in one",
+      "sublineOne": "{count} of {limit} windows",
+      "phoneLine": "Watch room · {count, plural, one {# window} other {# windows}}",
+      "add": "Add stream"
+    },
+    "status": {
+      "live": "Live",
+      "expected": "Expected",
+      "possible": "Stream possible",
+      "recording": "Recording"
+    },
+    "empty": {
+      "text": "Free window — add another stream",
+      "add": "Add stream"
+    },
+    "pick": {
+      "banner": "The room is full. Pick a window for “{title}”",
+      "hint": "— press “Replace this window” above the one you want",
+      "cancel": "Cancel"
+    },
+    "phoneLimit": {
+      "title": "On a phone the room holds up to 2 windows — remove one to add another",
+      "adding": "Add: {title}",
+      "hint": "Press “Remove” on one of the windows above — the new window will open in its place.",
+      "cancel": "Cancel"
+    },
+    "skip": {
+      "label": "Quick jumps in the room",
+      "nextWindow": "Next window",
+      "chat": "Go to chat"
+    },
+    "resume": {
+      "activate": "Press to turn on",
+      "label": "Turn on: {title}"
+    },
+    "add": {
+      "title": "Add stream",
+      "sub": "Zone {time} · {zoneNote}",
+      "subNoNote": "Zone {time}",
+      "others": "Other countries at {time}",
+      "inRoom": "In the room",
+      "full": "The room is full — pick a stream, then a window to replace",
+      "empty": "No other streams right now",
+      "pick": "Add to room: {title}",
+      "inRoomLabel": "{title} — already in the room"
+    },
+    "slot": {
+      "add": "Add stream",
+      "liveCount": "Live now: <b>{count}</b>",
+      "liveOne": "Live now, just one: <b>{title}</b>",
+      "allIn": "Everything that’s live is already here",
+      "nextAt": "Next streams — at <b>{time}</b>",
+      "none": "Nobody is live right now",
+      "nearest": "Nearest — {title} at <b>{time}</b>",
+      "schedule": "Add to schedule"
+    },
+    "undo": {
+      "removed": "Window removed",
+      "undo": "Undo"
+    },
+    "replace": {
+      "adding": "Adding",
+      "hint": "Press the window to replace. The number is its place in the grid, 1 is the main one.",
+      "hintPhone": "Press the window to replace.",
+      "pickLabel": "Replace window {position}: {title}",
+      "replace": "Replace",
+      "limitNote": "Up to 2 windows on a phone, up to 4 on a computer.",
+      "cancel": "Cancel"
     }
   },
   "share": {
@@ -102,7 +219,28 @@
       "clap": "Party popper",
       "fireworks": "Fireworks",
       "glasses": "Glasses",
-      "sparkles": "Sparkles"
+      "sparkles": "Sparkles",
+      "heart": "Heart",
+      "laugh": "Laugh",
+      "hug": "Hug",
+      "party": "Party",
+      "champagne": "Champagne",
+      "pray": "Thanks",
+      "loveeyes": "Love it",
+      "fire": "Fire",
+      "applause": "Applause",
+      "starstruck": "Wow",
+      "smile": "Smile",
+      "sad": "Sad",
+      "tree": "Tree",
+      "thumbs": "Cool",
+      "raised": "Hooray",
+      "dancer": "Dancer",
+      "dancing": "Dancing",
+      "gift": "Gift",
+      "star": "Star",
+      "earth": "World",
+      "yellowheart": "Yellow heart"
     },
     "held": "Under review",
     "announcementCaption": "Time2Fest · announcement",
@@ -158,7 +296,165 @@
       "report": "Report",
       "editProfile": "Change nick and flag",
       "routeHidden": "<b>{nick}</b> has hidden their journey"
-    }
+    },
+    "roomCountryPicker": "Country: {country}",
+    "roomsLabel": "Chat rooms",
+    "hide": "Hide chat",
+    "show": "Open chat",
+    "newMessages": "New messages",
+    "quietMode": "Quiet mode",
+    "quietHidden": "Messages hidden: {count}",
+    "moreActions": "More chat actions",
+    "rules": "Chat rules",
+    "inputLabel": "Message in “{room}” chat",
+    "inputPlaceholderCountry": "Message in the country chat",
+    "send": "Send",
+    "emojiButton": "Emoji",
+    "emojiPicker": "Emoji picker",
+    "emojiInsertLabel": "Insert {name}",
+    "emptyCountry": "It’s quiet here so far — be the first to say hi",
+    "emptyCountryRoom": "“Country” room · {country}.",
+    "emptyCountryFlag": "Your greeting will go out with your flag",
+    "unavailable": "Chat is temporarily unavailable, back in a minute",
+    "unavailableNote": "The stream and “Events” work as usual.",
+    "slowMode": "You can write again in {seconds} s",
+    "limitReached": "That’s enough",
+    "tooLong": "Message is too long",
+    "notSent": "Not sent — check your connection and try again",
+    "removed": "Message hidden by the chat rules",
+    "banPermanent": "You can no longer write in the chat",
+    "help": "Help",
+    "reply": "Reply",
+    "mention": "Mention",
+    "react": "React",
+    "report": "Report",
+    "repeat": "+{count} people said hi",
+    "systemMidnight": "{gender, select, other {{country} welcomed the New Year}}",
+    "unreadCount": "New messages: {count}",
+    "bannedInput": "Field is disabled: banned from chat",
+    "systemSlowMode": "The chat is busy — now there’s a pause between messages: {seconds, plural, one {# second} other {# seconds}}",
+    "systemPoll": "A poll is open",
+    "replyTo": "Reply · {nick}",
+    "toEvents": "To events",
+    "sendWait": "Send — wait {seconds} s",
+    "slowNote": "Slow mode: you can write in <b>{seconds} s</b>",
+    "slowActive": "Slow mode: one message every <b>{seconds} s</b>",
+    "linkError": "Links can’t be sent in chat — remove it, your text will stay",
+    "counterAnnounce": "{count} of {max} characters",
+    "limitAnnounce": "That’s enough: 200 characters",
+    "cancelReply": "Cancel reply",
+    "offline": "No connection — chat will come back as soon as you’re online",
+    "offlineInput": "Field is disabled while offline",
+    "reported": "Thanks, your report was sent",
+    "reportedVisible": "Thanks, your report was sent",
+    "reportFailed": "Report not sent — check your connection.",
+    "reportRetry": "Try again",
+    "showChat": "Show chat",
+    "collapse": "Collapse chat",
+    "toVideo": "To video",
+    "expand": "Expand chat",
+    "dockLabel": "Chat “{room}”",
+    "dockExpandLabel": "Expand chat “{room}”",
+    "dockExpandLabelUnread": "Expand chat “{room}”, new messages: {count}",
+    "dockNewPill": "{count} new",
+    "showChatUnread": "Show chat, new messages: {count}",
+    "reactionsPick": "Reaction",
+    "reactionLabel": "{mine, select, yes {Reaction {name}: {count}, yours. Remove} other {Reaction {name}: {count}. Add}}",
+    "reactionPickLabel": "Reaction {name}",
+    "actionsLabel": "Message actions · {nick}",
+    "actionsTitle": "Message actions",
+    "roomCountryAria": "Country: {country}",
+    "deleteOwn": "Delete message",
+    "deletedOwn": "Your message was deleted",
+    "deletedOther": "{nick}: message deleted",
+    "deletedQuote": "Message deleted",
+    "settings": {
+      "title": "Chat settings",
+      "allRooms": "apply in all rooms",
+      "open": "Chat settings",
+      "quiet": "Quiet mode",
+      "quietSub": "Hides identical greetings — real conversations stay",
+      "quietHidden": "Hidden {count, plural, one {# identical greeting} other {# identical greetings}}",
+      "translate": "Translate messages",
+      "translateSub": "Messages in other languages — translated to {lang}",
+      "siteLang": "English",
+      "notify": "Notify me about replies",
+      "notifySub": "A badge when someone replies to you — even if chat is collapsed",
+      "route": "Show my route",
+      "routeSub": "Others see the countries of your New Year",
+      "routeSubOff": "Only you see your route",
+      "passBadge": "New Year Pass required",
+      "getPass": "Get the Pass — {price}",
+      "more": "Learn more",
+      "nick": "My nickname and flag",
+      "nickEdit": "Change nickname and flag",
+      "noNick": "Not chosen yet — you’ll pick one with your first message",
+      "replied": "Someone replied to you",
+      "repliedCount": "{count, plural, one {Replies to you: #} other {Replies to you: #}}",
+      "lock": {
+        "quiet": "Quiet mode needs a New Year Pass.",
+        "translate": "Translating messages needs a New Year Pass.",
+        "notifyReplies": "Notifications about replies need a New Year Pass.",
+        "showRoute": "Showing your route to others needs a New Year Pass."
+      },
+      "legend": "New Year Pass features"
+    },
+    "translate": {
+      "from": "Translated from {lang}",
+      "original": "Original",
+      "show": "Show translation",
+      "action": "Translate",
+      "failed": "Couldn’t translate",
+      "retry": "Try again",
+      "langs": {
+        "en": "English",
+        "fr": "French",
+        "es": "Spanish",
+        "pt": "Portuguese",
+        "de": "German",
+        "tr": "Turkish",
+        "pl": "Polish",
+        "it": "Italian",
+        "ja": "Japanese",
+        "ko": "Korean",
+        "ar": "Arabic"
+      }
+    },
+    "translateGate": {
+      "title": "Message translation",
+      "badge": "New Year Pass",
+      "lead": "People write here from all over the world. With the New Year Pass, messages in other languages appear in English — and the “Original” is always next to them.",
+      "example": "This is how it looks in chat",
+      "exampleOriginal": "Original",
+      "exampleTranslated": "Translation",
+      "auto": "You can turn on translation for all messages in chat settings.",
+      "getPass": "Get the Pass · {price}",
+      "more": "What the Pass gives you"
+    },
+    "reactionsAll": "All reactions",
+    "passOnly": "With the New Year Pass",
+    "rulesPanel": {
+      "back": "Back to chat settings",
+      "backChat": "Back to chat",
+      "allRooms": "apply in all rooms",
+      "intro": "The chat is a shared celebration for people all over the world. A few simple rules so everyone has a good time.",
+      "done": "Got it",
+      "full": "Full site rules",
+      "kindTitle": "Greetings, not insults",
+      "kindText": "Be kind to everyone celebrating. Insults, political arguments and spam are hidden automatically.",
+      "lengthTitle": "Up to 200 characters",
+      "lengthText": "Short and to the point — that way people can keep up with the chat even at midnight.",
+      "linksTitle": "No links or contacts",
+      "linksText": "Links, phone numbers and social media aren’t sent in chat.",
+      "slowTitle": "Slow mode",
+      "slowText": "When a room gets very busy, you can write once every few seconds.",
+      "reportTitle": "See a violation? Report it",
+      "reportText": "In the “⋯” menu next to a message — “Report”. Moderators see it right away."
+    },
+    "toastBadge": "toast",
+    "systemRatingLeader": "New leader of the celebration rating — {city} · ★ {score} ·",
+    "systemRatingLink": "Rating",
+    "toastButton": "Make a toast"
   },
   "common": {
     "close": "Close",
@@ -2094,7 +2390,10 @@
       "help": "Help",
       "accountSetup": "Set up your account: add a nickname and a country to appear in the chat.",
       "accountSetupAction": "Set up"
-    }
+    },
+    "provider": "Creem",
+    "redirecting": "Taking you to the Creem payment page…",
+    "simulated": "Test build: payment is simulated"
   },
   "auth": {
     "email": {
@@ -2778,6 +3077,50 @@
       "chosen": "You gave {n} out of 5",
       "confirm": "Confirm",
       "change": "Change"
+    },
+    "offer": {
+      "pass": "Already {count, plural, one {# country} other {# countries}} in your passport — make your route visible and build your schedule",
+      "getPass": "Get the Pass",
+      "details": "Learn more",
+      "dismiss": "Close offer",
+      "alsoInPass": "Also in the Pass:",
+      "gateTitle": "Adding to your schedule needs a New Year Pass",
+      "gateWhat": "What the Pass gives you"
+    },
+    "remind": {
+      "allow": "Allow notifications",
+      "email": "Email",
+      "consent": "I agree to the privacy policy",
+      "done": "We’ll remind you as soon as the stream starts"
+    },
+    "share": {
+      "title": "Share",
+      "system": "Share…",
+      "whatsapp": "WhatsApp",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "download": "Download image",
+      "caption": "{place} · New Year at {time} your time",
+      "previewAlt": "Card preview: {caption}",
+      "generating": "Preparing your card"
+    },
+    "schedule": {
+      "replaceTitle": "Replace in your schedule?",
+      "replace": "Replace",
+      "keep": "Keep as is"
+    },
+    "cookies": {
+      "text": "We use cookies to make the site work and to see what we can improve.",
+      "accept": "Accept",
+      "necessaryOnly": "Necessary only",
+      "customize": "Customize",
+      "save": "Save choice",
+      "settingsTitle": "Cookie settings",
+      "necessary": "Necessary",
+      "analytics": "Analytics",
+      "marketing": "Marketing",
+      "facebook": "Facebook videos",
+      "saveFailed": "Couldn’t save settings"
     }
   },
   "tv": {
@@ -2961,5 +3304,119 @@
     "single": "{name} welcomed the New Year",
     "multi": "{names} welcomed the New Year",
     "fallback": "{name} · New Year has arrived"
+  },
+  "siteMeta": {
+    "tv": {
+      "title": "Party mode — Time2Fest"
+    },
+    "about": {
+      "title": "About us — Time2Fest",
+      "description": "Time2Fest — New Year around the world: midnight after midnight, live streams from every time zone."
+    },
+    "login": {
+      "title": "Sign in — Time2Fest"
+    },
+    "pass": {
+      "title": "New Year Pass — Time2Fest"
+    },
+    "countries": {
+      "title": "Countries and cities",
+      "description": "Time zone after time zone: countries, cities and New Year streams in your time."
+    },
+    "account": {
+      "title": "Your account — Time2Fest"
+    },
+    "signup": {
+      "title": "Create an account — Time2Fest"
+    },
+    "schedule": {
+      "title": "My schedule — Time2Fest"
+    },
+    "room": {
+      "title": "Watch room — New Year live"
+    },
+    "rating": {
+      "title": "Celebration rating — Time2Fest"
+    },
+    "passport": {
+      "title": "My New Year passport — Time2Fest"
+    },
+    "tvInfo": {
+      "title": "Party mode — how to turn it on — Time2Fest",
+      "description": "New Year on the big screen: how to turn on party mode on a TV, a laptop or by casting your screen."
+    },
+    "country": {
+      "title": "{country} — New Year live"
+    }
+  },
+  "reduceMotion": {
+    "label": "Reduce motion"
+  },
+  "timeMachine": {
+    "title": "Time machine",
+    "close": "Close panel",
+    "moment": "Moment",
+    "offset": "UTC offset",
+    "apply": "Apply",
+    "invalidT": "Invalid t",
+    "speed": "Speed",
+    "pause": "Pause",
+    "jumps": "Quick jumps",
+    "jumpsNone": "No broadcast event",
+    "jump": {
+      "minus15m": "−15 min",
+      "minus1m": "−1 min",
+      "midnight": "Midnight",
+      "plus14m": "+14 min",
+      "nextEvent": "Next event"
+    },
+    "virtualTime": "Virtual time",
+    "kyiv": "Kyiv",
+    "utc": "UTC",
+    "source": "Source",
+    "sourceMachine": "machine",
+    "sourceServer": "server",
+    "extras": "Extras",
+    "resetGuest": "Reset guest state",
+    "payResult": "Payment result",
+    "pay": {
+      "success": "Success",
+      "pending": "Pending",
+      "declined": "Declined",
+      "expired": "Expired"
+    },
+    "chatUnavailable": "Chat unavailable",
+    "chatSlow": "Slow mode (15 s)",
+    "chatEmptyCountry": "Empty “Country” room",
+    "offline": "No connection",
+    "authUnavailable": "Sign-in unavailable",
+    "googleCancelled": "Google: sign-in cancelled",
+    "googleRedirect": "Google: full page redirect",
+    "notifications": "Notifications (counter)",
+    "signOut": "Sign out of account",
+    "emitReply": "Someone replied to me in chat",
+    "code": "Code from the email",
+    "codeNone": "No code sent yet",
+    "codeLine": "{code} · {email}",
+    "codeExpire": "Expire the code",
+    "apiSlow": "Slow server (3 s)",
+    "apiDown": "Server not responding"
+  },
+  "demoTime": {
+    "title": "Time machine",
+    "note": "Temporary, test version only. The whole site sees the rewound time: countdown, fireworks, stamps.",
+    "now": "Now · your time",
+    "near": "Current midnight",
+    "after": "Next after it",
+    "left": "in {time}",
+    "ago": "was {time} ago",
+    "over": "The celebration is over: midnight has passed through all the zones.",
+    "jumpsLabel": "Jump to midnight: {place}",
+    "beforeMin": "{count} min before",
+    "beforeSec": "{count} s before",
+    "start": "To start",
+    "startHint": "20 min before midnight in Paris",
+    "restart": "Start over",
+    "restartHint": "A new guest: no account or Pass, 5 cities already met, 20 min before Paris again."
   }
 }

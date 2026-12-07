@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { PassportPage } from '@/components/passport/PassportPage';
 
-export const metadata: Metadata = { title: 'Мій паспорт Нових років — Time2Fest' };
+/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('siteMeta.passport');
+  return { title: t('title') };
+}
 
 /**
  * «Мій паспорт Нових років» — у макеті `(live)` з чатом праворуч, як «Мій графік» (рішення власника 2026-11-07):

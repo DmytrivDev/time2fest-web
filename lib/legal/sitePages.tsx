@@ -3,6 +3,7 @@
  * (`content/prelaunch/legal/<документ>.<мова>.md`), читаються під час збирання. Мови, крім української, отримують свій
  * набір текстів інтерфейсу (шапка, меню, підвал) — `clientMessages` мовного дерева.
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { LegalPage } from '@/components/legal/LegalPage';
@@ -20,11 +21,11 @@ export function legalMetadata(id: SiteLegalId, locale: LegalLocale): Metadata {
   return { title: `${doc.title} — Time2Fest`, description: doc.short.replace(/\*\*|\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 160) };
 }
 
-export function SiteLegalPage({ id, locale = 'uk' }: { id: SiteLegalId; locale?: LegalLocale }) {
+export function SiteLegalPage({ id, locale = SITE_LOCALE }: { id: SiteLegalId; locale?: LegalLocale }) {
   const doc = loadLegal(id, locale);
   const docs = SITE_LEGAL_IDS.map((d) => loadLegal(d, locale));
   const page = <LegalPage doc={doc} docs={docs} locale={locale} />;
-  return locale === 'uk' ? (
+  return locale === SITE_LOCALE ? (
     page
   ) : (
     <NextIntlClientProvider locale={locale} messages={withoutToastTexts(clientMessages(locale))}>

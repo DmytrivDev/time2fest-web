@@ -1,3 +1,4 @@
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { cn } from '../cn';
 
 /** Цілі швидких переходів: ідентифікатори орієнтирів у LiveShell. */
@@ -11,9 +12,9 @@ export type SkipTarget = keyof typeof SKIP_TARGETS;
 
 // TODO(i18n): перенести в messages/uk.json, коли з’явиться розділ shell.
 const LABELS: Record<SkipTarget, string> = {
-  content: 'Перейти до вмісту',
-  chat: 'Перейти до чату',
-  map: 'Перейти до мапи',
+  content: inSiteLocale({ uk: 'Перейти до вмісту', en: 'Skip to content' }),
+  chat: inSiteLocale({ uk: 'Перейти до чату', en: 'Skip to chat' }),
+  map: inSiteLocale({ uk: 'Перейти до мапи', en: 'Skip to map' }),
 };
 
 export interface SkipLinksProps {
@@ -28,7 +29,7 @@ export interface SkipLinksProps {
  */
 export function SkipLinks({ targets = ['content', 'chat', 'map'], className }: SkipLinksProps) {
   return (
-    <nav aria-label="Швидкі переходи" className={cn('t2f-skip-links', className)}>
+    <nav aria-label={inSiteLocale({ uk: 'Швидкі переходи', en: 'Quick links' })} className={cn('t2f-skip-links', className)}>
       <ul className="m-0 list-none p-0">
         {targets.map((t) => (
           <li key={t}>

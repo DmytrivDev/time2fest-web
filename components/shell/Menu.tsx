@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_DEMO_BUILD } from '@/lib/env';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -176,7 +177,8 @@ export function MenuBody({
         </div>
       ) : null}
 
-      {/* Мова — угорі, одним рядом; окремої кнопки мови в шапці немає. */}
+      {/* Мова — угорі, одним рядом; окремої кнопки мови в шапці немає. Демо — лише англійською, без вибору мови (2026-12-07). */}
+      {IS_DEMO_BUILD ? null : (
       <RadioGroup.Root
         aria-label={t('language')}
         value={language}
@@ -193,6 +195,7 @@ export function MenuBody({
           </RadioGroup.Item>
         ))}
       </RadioGroup.Root>
+      )}
 
       {user ? (
         <NextLink href="/account/" onClick={close} className={cn('t2f-focus t2f-transition', ms.card)} data-block="menu-account">

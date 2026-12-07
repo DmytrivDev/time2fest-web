@@ -6,6 +6,7 @@
  * і ті самі мінімальні розміри (200×200), що в плеєра. Мініатюра не є вбудованим плеєром,
  * звук не вмикається. `loading` (`l`) — скелетон `player`.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 
@@ -30,7 +31,7 @@ export function Facade({ videoId, title, onActivate, loading = false, className 
     // TODO(T053): замінити на <Skeleton variant="player" />, коли примітив з’явиться.
     return (
       <div className={cn(FRAME, 'bg-surface-raised', className)} role="status" aria-busy="true">
-        <span className="sr-only">Завантаження трансляції: {title}</span>
+        <span className="sr-only">{inSiteLocale({ uk: 'Завантаження трансляції', en: 'Loading stream' })}: {title}</span>
       </div>
     );
   }
@@ -40,7 +41,7 @@ export function Facade({ videoId, title, onActivate, loading = false, className 
       onClick={onActivate}
       data-facade=""
       className={cn(FRAME, 't2f-focus group block text-left', className)}
-      aria-label={`Грати: ${title}`}
+      aria-label={`${inSiteLocale({ uk: 'Грати', en: 'Play' })}: ${title}`}
     >
       {/* Статичний експорт: next/image без оптимізації не дає переваг; мініатюра — звичайний img. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

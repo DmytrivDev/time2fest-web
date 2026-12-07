@@ -9,6 +9,7 @@
  *   святкування, вебкамера, лише відлік);
  * - серії: «Усі континенти» (6), «5 поясів», «10 країн», «Усі пояси за свято».
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { regionOf, type RegionKey } from '@/lib/geo/regions';
 import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
@@ -87,7 +88,7 @@ export function passportStamps(stamps: readonly Stamp[], data: Dataset): Passpor
       } satisfies PassportStamp;
     })
     .filter((x): x is PassportStamp => x !== null)
-    .sort((a, b) => a.midnightMs - b.midnightMs || a.city.localeCompare(b.city, 'uk'));
+    .sort((a, b) => a.midnightMs - b.midnightMs || a.city.localeCompare(b.city, SITE_LOCALE));
 }
 
 export interface PassportStats {

@@ -6,6 +6,7 @@
  *   адаптер: стан з’єднання, повільний режим, «порожня кімната «Країна»» (лише свої повідомлення);
  * - підписка на кімнату «вмикає» її імітацію (`ChatSimRuntime` у `SimRuntime` веде стрічки на такті годинника).
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { fail, ok, type ApiError } from '../result';
 import type { ChatConnection, ChatEvent, ChatService } from '../contracts/chat';
 import { CHAT_MODERATION_DEFAULTS } from '@time2fest/contracts';
@@ -227,7 +228,7 @@ export function createSimChat(): ChatService {
       const text = findMessage(id)?.text;
       if (!text) return fail('not_found');
       if (aiCeilingExhausted) return fail('rate_limited', { reason: 'translate-limit' });
-      return ok(cannedTranslation(text) ?? `[переклад] ${text}`);
+      return ok(cannedTranslation(text) ?? `[${inSiteLocale({ uk: 'переклад', en: 'translation' })}] ${text}`);
     },
     async checkNick(nick) {
       const taken = CHAT_SCRIPT.authors.some((a) => a.nick.toLowerCase() === nick.trim().toLowerCase());

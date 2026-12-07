@@ -5,6 +5,7 @@
  * ціною, «Питання й відповіді». Їх бере і `PassPage` (`/pass/`), і передстартовий сайт (`components/prelaunch`), —
  * тому окремим модулем: імпорт `PassPage` тягнув би вхід, сповіщення й меню.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { Icon } from '@/components/primitives/Icon';
@@ -18,8 +19,8 @@ import s from './pass.module.css';
 /** Квиток пасу (той самий малюнок, що на дошках): небо з феєрверками, місто, корінець «СЕЗОН 2026/27». */
 export function TicketArt({
   brand = 'TIME2FEST · 2026/27',
-  title = 'НОВОРІЧНИЙ ПАС',
-  season = 'СЕЗОН',
+  title = inSiteLocale({ uk: 'НОВОРІЧНИЙ ПАС', en: 'NEW YEAR PASS' }),
+  season = inSiteLocale({ uk: 'СЕЗОН', en: 'SEASON' }),
   seasonValue = '2026/27',
 }: { brand?: string; title?: string; season?: string; seasonValue?: string }) {
   return (

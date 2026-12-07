@@ -4,6 +4,8 @@
  * Усі функції чисті: «зараз» і пояс передаються аргументами.
  */
 import type { ISO, Ms } from '@/lib/data/types';
+import { IS_DEMO_BUILD } from '@/lib/env';
+import { SITE_LOCALE } from './siteLocale';
 
 export type Locale = 'uk' | (string & {});
 
@@ -17,7 +19,7 @@ const phrase = (locale: Locale) => PHRASES[locale] ?? PHRASES.uk!;
  * Мова, якою форматується час, коли її не передано аргументом. Сайт ефіру — українською; мовне дерево
  * (`app/[locale]`) ставить мову сторінки один раз, у своєму провайдері (у браузері сторінка має одну мову).
  */
-let defaultLocale: Locale = 'uk';
+let defaultLocale: Locale = SITE_LOCALE;
 export function setDefaultTimeLocale(locale: Locale): void {
   defaultLocale = locale;
 }
@@ -129,7 +131,8 @@ function dayKey(ms: Ms, timeZone: string): string {
  * за мовою. Ставить його один раз на рендер провайдер сторінки (передстартовий сайт — `components/prelaunch/SiteProvider`),
  * як і мову; сайт свята його не ставить — там формат за мовою, як і був.
  */
-let hour12Pref: boolean | null = null;
+// Демо англійською — 24 год, як і досі: ширина часу в картках і мапі не змінюється.
+let hour12Pref: boolean | null = IS_DEMO_BUILD ? false : null;
 export function setTimeHour12(on: boolean | null): void {
   hour12Pref = on;
 }

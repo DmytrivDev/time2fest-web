@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { AccountPage } from '@/components/account/AccountPage';
 
-export const metadata: Metadata = { title: 'Кабінет — Time2Fest' };
+/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('siteMeta.account');
+  return { title: t('title') };
+}
 
 /** Кабінет — у макеті `(live)`: на десктопі праворуч на місці чату меню кабінету (рішення власника 2026-11-08). */
 export default function Account() {

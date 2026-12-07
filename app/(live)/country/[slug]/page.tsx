@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { CountryLive } from '@/components/country/CountryLive';
 import { getData } from '@/lib/data/load';
@@ -19,7 +20,8 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const country = getData().countriesBySlug.get(slug);
-  return country ? { title: `${country.name.uk} — Новий рік наживо` } : {};
+  const t = await getTranslations('siteMeta.country');
+  return country ? { title: t('title', { country: country.name.uk }) } : {};
 }
 
 export default async function CountryPage({ params }: Params) {

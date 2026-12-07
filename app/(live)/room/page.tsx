@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { RoomLive } from '@/components/room/RoomLive';
 
 /**
@@ -6,7 +7,11 @@ import { RoomLive } from '@/components/room/RoomLive';
  * Перехід сюди зі сторінки країни («+») — клієнтський у межах `(live)`: плеєр макета не перемонтовується,
  * відео, що грало, стає першим вікном (FR-042).
  */
-export const metadata: Metadata = { title: 'Кімната перегляду — Новий рік наживо' };
+/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('siteMeta.room');
+  return { title: t('title') };
+}
 
 export default function RoomPage() {
   return <RoomLive />;

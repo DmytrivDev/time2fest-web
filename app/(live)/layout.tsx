@@ -5,6 +5,7 @@
  * лише телефонний закріплений плеєр — `fixed`), iframe ніколи не переноситься в DOM.
  * Один `<main>` на сторінку; прихований `<h1>` ставить сама сторінка.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import type { ReactNode } from 'react';
 import { TimeMachineMount } from '@/components/dev/TimeMachineMount';
 import { PlayerHost } from '@/components/player/PlayerHost';
@@ -63,7 +64,7 @@ function LiveShell({ children }: { children: ReactNode }) {
                     {children}
                   </main>
                   {/* ChatPanel порталиться в #chat-slot; ChatSlotPanel (P18) — теж. */}
-                  <aside id="chat" aria-label="Чат" className={styles.chat}>
+                  <aside id="chat" aria-label={inSiteLocale({ uk: 'Чат', en: 'Chat' })} className={styles.chat}>
                     {/* id = CHAT_SLOT_ID з Panel.tsx (константу з клієнтського модуля в серверний макет не імпортуємо). */}
                     <div id="chat-slot" className={styles.chatSlot} />
                   </aside>

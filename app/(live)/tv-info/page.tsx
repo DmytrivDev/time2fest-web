@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { TvPhoneInfo } from '@/components/tv/TvPhoneInfo';
 
-export const metadata: Metadata = {
-  title: 'Режим вечірки — як увімкнути — Time2Fest',
-  description: 'Новий рік на великому екрані: як увімкнути режим вечірки на телевізорі, ноутбуці чи через трансляцію екрана.',
-};
+/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('siteMeta.tvInfo');
+  return { title: t('title'), description: t('description') };
+}
 
 /** Інформаційна сторінка режиму вечірки (`/tv` на телефоні веде сюди): `components/tv/TvPhoneInfo.tsx`. Плеєра немає; чат — як на «Країнах і містах». */
 export default function TvInfoPage() {

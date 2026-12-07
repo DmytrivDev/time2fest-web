@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { RatingPage } from '@/components/rating/RatingPage';
 
-export const metadata: Metadata = { title: 'Рейтинг святкувань — Time2Fest' };
+/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('siteMeta.rating');
+  return { title: t('title') };
+}
 
 /** «Рейтинг святкувань» — у макеті `(live)` з чатом праворуч (рішення власника 2026-11-07). */
 export default function Rating() {

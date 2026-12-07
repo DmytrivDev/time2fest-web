@@ -6,6 +6,7 @@
  * Правила коду: діє 10 хвилин; 5 невдалих спроб — код згорає, потрібен новий; новий код — не частіше ніж раз на 30 с;
  * не більше 5 кодів за 10 хвилин (далі «Забагато спроб» до часу, коли найстаріший вийде з вікна).
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 export const CODE_LENGTH = 6;
 export const CODE_TTL_MS = 10 * 60_000;
 export const CODE_MAX_ATTEMPTS = 5;
@@ -15,7 +16,7 @@ export const SEND_WINDOW_MS = 10 * 60_000;
 /** Адреса імітованого акаунта Google. */
 export const GOOGLE_DEMO_EMAIL = 'you@gmail.com';
 /** Ім’я, яке віддає імітований Google (у крок «Як тебе показувати» йде лише перше слово). */
-export const GOOGLE_DEMO_NAME = 'Олена Коваленко';
+export const GOOGLE_DEMO_NAME = inSiteLocale({ uk: 'Олена Коваленко', en: 'Olena Kovalenko' });
 /** Скільки триває імітований перехід до Google. */
 export const GOOGLE_DELAY_MS = 1_500;
 

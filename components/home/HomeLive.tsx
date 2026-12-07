@@ -24,6 +24,7 @@
  * повертає плеєр до ефіру. Людина сама обрала іншу трансляцію поясу, а головне почалось — «Головне святкування почалось ·
  * Перемкнути» в рядку під відео (без автоматичного перемикання).
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -77,7 +78,7 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
   const firstCountry = firstCity ? data.countriesByIso.get(firstCity.countryIso) : undefined;
   let date = '';
   try {
-    date = new Intl.DateTimeFormat('uk', { day: 'numeric', month: 'long', timeZone: viewerTimeZone() }).format(last.midnightMs);
+    date = new Intl.DateTimeFormat(SITE_LOCALE, { day: 'numeric', month: 'long', timeZone: viewerTimeZone() }).format(last.midnightMs);
   } catch {
     date = '';
   }

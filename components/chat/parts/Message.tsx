@@ -17,6 +17,7 @@
  * `mention`: «@нік» у тексті виділено.
  * Компонент повертає `<li>`; обгортку `<ol>` дає Chat (або історія).
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { EmojiText } from '@/components/primitives/Emoji';
 import type { KeyboardEvent, ReactNode } from 'react';
@@ -141,7 +142,7 @@ function MessageText({ message }: { message: ChatMessage }) {
   if (!tr.showing || tr.text === undefined) return <p className="t2f-msg-text text-chat text-text">{withMentions(message.text)}</p>;
   return (
     <>
-      <p className="t2f-msg-text text-chat text-text" lang="uk">
+      <p className="t2f-msg-text text-chat text-text" lang={SITE_LOCALE}>
         {withMentions(tr.text)}
       </p>
       <p className="t2f-msg-tr" data-row="translated">
@@ -351,7 +352,7 @@ export function Message({
       counter = true;
       body = (
         <>
-          <span>{t('repeat', { count: new Intl.NumberFormat('uk').format(s.count) })}</span>
+          <span>{t('repeat', { count: new Intl.NumberFormat(SITE_LOCALE).format(s.count) })}</span>
           <span aria-hidden="true" className="ms-1.5 inline-flex">
             {s.flagCodes.slice(0, 5).map((code, i) => (
               <Flag

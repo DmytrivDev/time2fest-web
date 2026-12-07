@@ -15,6 +15,7 @@
  * (штамп, оцінка, пропозиції, «Що дає», смуга cookies): одне за раз, `aria-live="polite"`,
  * фокус не переносить, висота резервується заздалегідь (вміст під ним не стрибає).
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { Dialog } from 'radix-ui';
 import { FocusScope } from 'radix-ui/internal';
 import { useState, type ReactNode } from 'react';
@@ -67,8 +68,8 @@ export function ChatSlotPanel({
   title,
   description,
   children,
-  closeLabel = 'Закрити',
-  backLabel = 'Назад',
+  closeLabel = inSiteLocale({ uk: 'Закрити', en: 'Close' }),
+  backLabel = inSiteLocale({ uk: 'Назад', en: 'Back' }),
   boardHeader = false,
   authorHeader = false,
   onBack,
@@ -196,7 +197,7 @@ export interface InFlowSlotProps {
   className?: string;
 }
 
-export function InFlowSlot({ children, reserveHeight = 0, label = 'Повідомлення під відео', className }: InFlowSlotProps) {
+export function InFlowSlot({ children, reserveHeight = 0, label = inSiteLocale({ uk: 'Повідомлення під відео', en: 'Message below the video' }), className }: InFlowSlotProps) {
   const occupied = children !== null && children !== undefined && children !== false;
   return (
     <section

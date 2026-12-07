@@ -6,12 +6,13 @@
  * моделі (Claude Haiku / OpenRouter) з кешем «повідомлення + мова» (той самий інтерфейс `translate`).
  * Мову повідомлення визначаємо за полем `lang`, якщо воно є, інакше — за прапором автора; кирилицю не перекладаємо.
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { useCallback, useEffect, useState } from 'react';
 import { getService } from '@/lib/api/services';
 import type { ChatMessage } from '@/lib/data/types';
 
-/** Мова сайту (поки одна). */
-export const SITE_LANG = 'uk';
+/** Мова сайту (поки одна; демо-збірка — англійська, `lib/i18n/siteLocale.ts`). */
+export const SITE_LANG: string = SITE_LOCALE;
 
 const BY_FLAG: Record<string, string> = {
   GB: 'en', US: 'en', AU: 'en', NZ: 'en', IE: 'en', IN: 'en', CA: 'en',
@@ -20,7 +21,7 @@ const BY_FLAG: Record<string, string> = {
 };
 
 /** Готові переклади повідомлень сценарію (імітатор). */
-const CANNED: Record<string, string> = {
+const CANNED_UK: Record<string, string> = {
   'Feliz Ano Novo, pessoal!': 'З Новим роком, друзі!',
   'Happy New Year, everyone!': 'З Новим роком усіх!',
   '明けましておめでとうございます！': 'З Новим роком!',
@@ -35,6 +36,21 @@ const CANNED: Record<string, string> = {
   'Tüm dünyaya sevgiler, yolum gizli kalsın 🙂': 'Любові всьому світу, а мій шлях хай буде таємницею 🙂',
 };
 
+/** Ті самі переклади англійською — для демо англійською. */
+const CANNED_EN: Record<string, string> = {
+  'Feliz Ano Novo, pessoal!': 'Happy New Year, friends!',
+  '明けましておめでとうございます！': 'Happy New Year!',
+  'Frohes neues Jahr!': 'Happy New Year!',
+  'Yeni yılınız kutlu olsun!': 'Happy New Year to you!',
+  'Cześć z Polski! Czekamy na północ': 'Hi from Poland! Waiting for midnight',
+  '새해 복 많이 받으세요!': 'Happy New Year!',
+  'Bonne année à tous !': 'Happy New Year, everyone!',
+  '¡Feliz Año Nuevo desde aquí!': 'Happy New Year from here!',
+  'İstanbul’dan herkese mutlu yıllar! 🎉': 'Happy New Year to everyone from Istanbul! 🎉',
+  'Tüm dünyaya sevgiler, yolum gizli kalsın 🙂': 'Love to the whole world, and let my route stay a secret 🙂',
+};
+const CANNED = SITE_LANG === 'en' ? CANNED_EN : CANNED_UK;
+
 const CYRILLIC = /[А-Яа-яІіЇїЄєҐґЁё]/;
 const LETTERS = /\p{L}/u;
 
@@ -43,7 +59,8 @@ export function messageLang(m: Pick<ChatMessage, 'text' | 'author'> & { lang?: s
   if (!m.text || !LETTERS.test(m.text)) return null;
   if (m.lang) return m.lang === SITE_LANG ? null : m.lang;
   if (CYRILLIC.test(m.text)) return null;
-  return BY_FLAG[m.author?.flagCode.toUpperCase() ?? ''] ?? 'en';
+  const lang = BY_FLAG[m.author?.flagCode.toUpperCase() ?? ''] ?? 'en';
+  return lang === SITE_LANG ? null : lang;
 }
 
 const cache = new Map<string, string>();

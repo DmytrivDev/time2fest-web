@@ -3,6 +3,7 @@
  * Дизайн — `docs/bmad/.../ux-Time2Fest-2026-10-21/home-prefest/design-desktop.html` (рішення власника 2026-11-17).
  * Усі часи — мітки UTC (мс); у час відвідувача їх переводять компоненти (`formatClock` тощо).
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import type { Dataset, Gender, Ms } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
 
@@ -96,26 +97,26 @@ export interface PrefestModelOptions {
  * місто без поясу в розкладі просто пропускається.
  */
 export const MAIN_CELEBRATIONS: readonly { iso: string; city: string; place: string; zoneId: string }[] = [
-  { iso: 'NZ', city: 'Окленд', place: 'Sky Tower', zoneId: 'utc+1300' },
-  { iso: 'AU', city: 'Сідней', place: 'Harbour Bridge', zoneId: 'utc+1100' },
-  { iso: 'JP', city: 'Токіо', place: 'дзвони храмів', zoneId: 'utc+0900' },
-  { iso: 'AE', city: 'Дубай', place: 'Бурдж-Халіфа', zoneId: 'utc+0400' },
-  { iso: 'DE', city: 'Берлін', place: 'Бранденбурзькі ворота', zoneId: 'utc+0100' },
-  { iso: 'FR', city: 'Париж', place: 'Єлисейські Поля', zoneId: 'utc+0100' },
-  { iso: 'IT', city: 'Рим', place: 'Колізей', zoneId: 'utc+0100' },
-  { iso: 'GB', city: 'Лондон', place: 'Біг-Бен і London Eye', zoneId: 'utc+0000' },
-  { iso: 'BR', city: 'Ріо-де-Жанейро', place: 'пляж Копакабана', zoneId: 'utc-0300' },
-  { iso: 'US', city: 'Нью-Йорк', place: 'Таймс-сквер', zoneId: 'utc-0500' },
-  { iso: 'US', city: 'Лос-Анджелес', place: 'Grand Park', zoneId: 'utc-0800' },
+  { iso: 'NZ', city: inSiteLocale({ uk: 'Окленд', en: 'Auckland' }), place: 'Sky Tower', zoneId: 'utc+1300' },
+  { iso: 'AU', city: inSiteLocale({ uk: 'Сідней', en: 'Sydney' }), place: 'Harbour Bridge', zoneId: 'utc+1100' },
+  { iso: 'JP', city: inSiteLocale({ uk: 'Токіо', en: 'Tokyo' }), place: inSiteLocale({ uk: 'дзвони храмів', en: 'temple bells' }), zoneId: 'utc+0900' },
+  { iso: 'AE', city: inSiteLocale({ uk: 'Дубай', en: 'Dubai' }), place: inSiteLocale({ uk: 'Бурдж-Халіфа', en: 'Burj Khalifa' }), zoneId: 'utc+0400' },
+  { iso: 'DE', city: inSiteLocale({ uk: 'Берлін', en: 'Berlin' }), place: inSiteLocale({ uk: 'Бранденбурзькі ворота', en: 'Brandenburg Gate' }), zoneId: 'utc+0100' },
+  { iso: 'FR', city: inSiteLocale({ uk: 'Париж', en: 'Paris' }), place: inSiteLocale({ uk: 'Єлисейські Поля', en: 'Champs-Élysées' }), zoneId: 'utc+0100' },
+  { iso: 'IT', city: inSiteLocale({ uk: 'Рим', en: 'Rome' }), place: inSiteLocale({ uk: 'Колізей', en: 'Colosseum' }), zoneId: 'utc+0100' },
+  { iso: 'GB', city: inSiteLocale({ uk: 'Лондон', en: 'London' }), place: inSiteLocale({ uk: 'Біг-Бен і London Eye', en: 'Big Ben and London Eye' }), zoneId: 'utc+0000' },
+  { iso: 'BR', city: inSiteLocale({ uk: 'Ріо-де-Жанейро', en: 'Rio de Janeiro' }), place: inSiteLocale({ uk: 'пляж Копакабана', en: 'Copacabana Beach' }), zoneId: 'utc-0300' },
+  { iso: 'US', city: inSiteLocale({ uk: 'Нью-Йорк', en: 'New York' }), place: inSiteLocale({ uk: 'Таймс-сквер', en: 'Times Square' }), zoneId: 'utc-0500' },
+  { iso: 'US', city: inSiteLocale({ uk: 'Лос-Анджелес', en: 'Los Angeles' }), place: 'Grand Park', zoneId: 'utc-0800' },
 ];
 
 /** Орієнтири на стрічці 38 поясів («Коли Новий рік прийде до тебе?»). */
 export const STRIP_LANDMARKS: readonly { city: string; zoneId: string }[] = [
-  { city: 'Окленд', zoneId: 'utc+1300' },
-  { city: 'Токіо', zoneId: 'utc+0900' },
-  { city: 'Дубай', zoneId: 'utc+0400' },
-  { city: 'Лондон', zoneId: 'utc+0000' },
-  { city: 'Нью-Йорк', zoneId: 'utc-0500' },
+  { city: inSiteLocale({ uk: 'Окленд', en: 'Auckland' }), zoneId: 'utc+1300' },
+  { city: inSiteLocale({ uk: 'Токіо', en: 'Tokyo' }), zoneId: 'utc+0900' },
+  { city: inSiteLocale({ uk: 'Дубай', en: 'Dubai' }), zoneId: 'utc+0400' },
+  { city: inSiteLocale({ uk: 'Лондон', en: 'London' }), zoneId: 'utc+0000' },
+  { city: inSiteLocale({ uk: 'Нью-Йорк', en: 'New York' }), zoneId: 'utc-0500' },
 ];
 
 /** Країни, що стоять першими в переліках (прапори «Ніч у русі», країна за замовчуванням); Росія й Білорусь — останніми. */

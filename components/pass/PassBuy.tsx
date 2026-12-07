@@ -11,6 +11,7 @@
  * Кнопка після оплати: на сторінці — «Повернутися на головну»; у вікні (воно поруч із трансляцією) — «Дивитися далі»:
  * закриває вікно, і права колонка стає такою, як була (чат чи нічого) — правка власника 2026-10-30.
  */
+import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -637,7 +638,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   const devicePass = session?.passOn === 'device' ? session.devicePass : null;
   const since = session?.passSince ?? undefined;
   const links = usePassBuyLinks();
-  const date = since !== undefined ? new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long' }).format(since) : null;
+  const date = since !== undefined ? new Intl.DateTimeFormat(inSiteLocale({ uk: 'uk-UA', en: 'en-GB' }), { day: 'numeric', month: 'long' }).format(since) : null;
   return (
     <div className={col(variant)} data-phase="active">
       <div className={s.activeHead}>

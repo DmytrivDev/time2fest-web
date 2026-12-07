@@ -11,6 +11,7 @@
  * («оцінки світу») дає сервіс `rating` (`lib/api/contracts/rating.ts`); у прототипі їх імітує `lib/api/sim/rating.ts`.
  * Оцінювання закривається через 12 год після останнього Нового року (адмінка).
  */
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import type { RatingAggregate } from '@/lib/api/contracts/rating';
 import type { Dataset, Ms, Stars } from '@/lib/data/types';
 import { isRateable } from '@/lib/passport/passport';
@@ -53,6 +54,8 @@ export interface RatingState {
 
 /** Порядковий числівник для «6-те місце»: 1-ше, 2-ге, 3-тє, 7-ме, 40-ве, 11-те… */
 export function ukOrdinal(n: number): string {
+  // Демо англійською (2026-12-07): 1st, 2nd, 3rd, 11th…
+  if (SITE_LOCALE === 'en') return `${n}${[11, 12, 13].includes(n % 100) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')}`;
   const two = n % 100;
   const one = n % 10;
   if (two >= 10 && two < 20) return `${n}-те`;
