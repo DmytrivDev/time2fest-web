@@ -24,6 +24,7 @@
  * повертає плеєр до ефіру. Людина сама обрала іншу трансляцію поясу, а головне почалось — «Головне святкування почалось ·
  * Перемкнути» в рядку під відео (без автоматичного перемикання).
  */
+import { useHydrated } from '@/components/auth/session';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
@@ -93,8 +94,11 @@ function useNowNextData(now: Ms) {
   const minute = Math.floor(now / 60_000) * 60_000;
   const data = useLiveData();
   const items = useMemo(() => nowNextItems(data, minute, schedule, { liveOthers: true, mainCards: true }), [data, minute, schedule]);
-  const progress = useMemo(() => ({ ...festProgress(data, minute), ...progressEdges(data) }), [data, minute]);
-  const zoneLabel = viewerZoneLabel();
+  // Пояс глядача відомий лише в браузері: статичний HTML збирається в UTC, і «(UTC)» замість «(Kyiv)» давало помилку гідратації #418
+  // (2026-12-07). До гідратації — без підпису поясу й країв прогресу.
+  const hydrated = useHydrated();
+  const progress = useMemo(() => ({ ...festProgress(data, minute), ...(hydrated ? progressEdges(data) : {}) }), [data, minute, hydrated]);
+  const zoneLabel = hydrated ? viewerZoneLabel() : '';
   return { items, progress, zoneLabel };
 }
 

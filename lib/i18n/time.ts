@@ -46,7 +46,8 @@ let viewerZone: string | null = null;
 /**
  * Передстартовий сайт: до гідратації час форматується за UTC — так само, як у статичному HTML (і на машині збирання, і
  * в браузері), щоб розмітка збіглася; після гідратації — за поясом відвідувача (`components/prelaunch/SiteProvider`).
- * Сайт свята цього не вмикає: там час до гідратації не показується.
+ * Сайт свята вмикає те саме в `useNow` (`lib/time/TimeProvider`) — лише на час статичного рендеру й гідратації компонента
+ * (помилка #418 на Vercel, де HTML збирається в UTC, 2026-12-07).
  */
 let holdUtc = false;
 export function holdViewerTimeZoneUtc(on: boolean): void {

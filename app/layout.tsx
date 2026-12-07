@@ -1,3 +1,4 @@
+import { IS_DEMO_BUILD } from '@/lib/env';
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
@@ -28,7 +29,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <ReducedMotionScript />
         {/* Ранній /api/time (SC-001): ефір не чекає гідратації, щоб дізнатися серверний час. */}
-        <script dangerouslySetInnerHTML={{ __html: TIME_PREFETCH_SCRIPT }} />
+        {/* Демо живе на «машині часу» без сервера: ранній запит `/api/time` там лише давав 404 у консолі (2026-12-07). */}
+        {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: TIME_PREFETCH_SCRIPT }} />}
       </head>
       <body>
         <ReducedMotionSync />

@@ -221,7 +221,7 @@ export function NowNext({
         id={titleId}
         className={s.head}
         title={title ?? tNav('nowAndNext')}
-        meta={currentOnly ? undefined : t('meta', { zone: zoneLabel })}
+        meta={currentOnly || !zoneLabel ? undefined : t('meta', { zone: zoneLabel })}
         action={
           <div className="flex items-center gap-4">
             {/* Обгортка без власного блока (`display: contents`); у планшеті-альбомі — окремий рядок під заголовком (T2). */}

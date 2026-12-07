@@ -4,6 +4,7 @@
  * Блоки під плеєром сторінки країни: «Трансляції · <Країна>», «Ще о … · інші країни поясу» (або «Зараз і далі»),
  * «Як святкувати», «Питання й відповіді». Виокремлено з `CountryLive.tsx` (WP-F).
  */
+import { useHydrated } from '@/components/auth/session';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import type { EventFilterValue } from '@/components/live/EventFilter';
@@ -77,7 +78,8 @@ export function CountryEvents({
   // «Зараз і далі» — і до півночі, і після (правка власника 2026-11-05: на Азорських островах його не було).
   const nowNext = useMemo(() => nowNextItems(data, minute, schedule, { liveOthers: true, mainCards: true }), [data, minute, schedule]);
   const progress = useMemo(() => festProgress(data, minute), [data, minute]);
-  const zoneLabel = viewerZoneLabel();
+  // Пояс глядача — лише після гідратації (статичний HTML збирається в UTC; #418, 2026-12-07).
+  const zoneLabel = useHydrated() ? viewerZoneLabel() : '';
 
   return (
     <div className="flex flex-col gap-8 pb-8">

@@ -9,6 +9,8 @@ import type { ISO } from '@/lib/data/types';
 import { seedDemoOnce } from '@/lib/demo/seed';
 import { notifyRecordingResync, setRecordingClock } from '@/lib/player/recordingSync';
 import { IS_DEMO_BUILD, IS_TEST_BUILD } from '@/lib/env';
+import { holdViewerTimeZoneUtc } from '@/lib/i18n/time';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { createClock, type Clock } from './clock';
 import { createAppTimeSource } from './params';
 import { machineKit } from './machineLoader';
@@ -106,6 +108,9 @@ function useTimeContext(): TimeContextValue {
 }
 
 const serverSnapshot = () => 0;
+const noopSubscribe = () => () => undefined;
+const notHydrating = () => false;
+const isHydrating = () => true;
 
 export interface UseNowOptions {
   /** 'second' (за замовчуванням) — кожен такт; 'minute' — лише при зміні хвилини (значення округлене вниз до хвилини). */
@@ -121,7 +126,13 @@ export function useNow(opts?: UseNowOptions): number {
   const { clock } = useTimeContext();
   const minute = opts?.granularity === 'minute';
   const getSnapshot = minute ? () => Math.floor(clock.getSnapshot() / 60_000) * 60_000 : clock.getSnapshot;
-  return useSyncExternalStore(clock.subscribe, getSnapshot, serverSnapshot);
+  const now = useSyncExternalStore(clock.subscribe, getSnapshot, serverSnapshot);
+  // Статичний HTML збирається в UTC (Vercel), а браузер знає пояс глядача. Next гідратує сегменти сторінки окремо, тож
+  // «гідратація ще йде» видно лише в самому компоненті: статичний рендер і гідратація беруть серверний знімок. Тоді час форматується за UTC,
+  // як у HTML; одразу після — за поясом глядача (помилка гідратації #418, 2026-12-07).
+  const hydrating = useSyncExternalStore(noopSubscribe, notHydrating, isHydrating);
+  if (!IS_PRELAUNCH_BUILD) holdViewerTimeZoneUtc(hydrating);
+  return now;
 }
 
 /** Джерело часу (`now()`, `status`, `ready`, `speed`, `subscribe`). */

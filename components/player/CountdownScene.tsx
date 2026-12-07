@@ -266,8 +266,10 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
               )}
             </div>
           </div>
+          {/* Картки традицій — лише в сцені від 48rem: на 41rem (вікно 800 і 1024 з чатом) вони з’їдали висоту, і рік лягав на
+              заголовок, а текст карток обрізався (2026-12-07). */}
           {traditions.length > 0 ? (
-            <div className="mt-2 hidden flex-col gap-2 @lg:flex">
+            <div className="mt-2 hidden flex-col gap-2 @3xl:flex">
               <h3 className="text-body-strong text-text">{t('howTo')}</h3>
               <ul className="flex gap-2.5">
                 {traditions.map((tr) => (
