@@ -8,6 +8,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { LegalPage } from '@/components/legal/LegalPage';
 import { clientMessages } from '@/lib/prelaunch/messages';
 import { loadLegal } from '@/lib/prelaunch/legal';
+import { withoutToastTexts } from '@/lib/toast/messages';
 import { SITE_LEGAL_IDS, type LegalLocale, type SiteLegalId } from './siteLinks';
 
 export function siteLegalDoc(id: SiteLegalId, locale: LegalLocale) {
@@ -26,7 +27,7 @@ export function SiteLegalPage({ id, locale = 'uk' }: { id: SiteLegalId; locale?:
   return locale === 'uk' ? (
     page
   ) : (
-    <NextIntlClientProvider locale={locale} messages={clientMessages(locale)}>
+    <NextIntlClientProvider locale={locale} messages={withoutToastTexts(clientMessages(locale))}>
       {page}
     </NextIntlClientProvider>
   );

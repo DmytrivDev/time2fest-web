@@ -6,6 +6,7 @@ import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { ApiGuard } from '@/lib/api/ApiGuard';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
+import { withoutToastTexts } from '@/lib/toast/messages';
 import './globals.css';
 
 const manrope = Manrope({
@@ -31,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <ReducedMotionSync />
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <NextIntlClientProvider locale={locale} messages={withoutToastTexts(messages)}>
           {/* Запобіжник шва: у збірці `http` без бекенду — «сервер недоступний», а не імітація. */}
           <ApiGuard>{children}</ApiGuard>
         </NextIntlClientProvider>
