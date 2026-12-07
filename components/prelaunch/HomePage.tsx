@@ -28,10 +28,11 @@ export function HomePage({ site }: { site: SiteData }) {
     <SiteShell site={site} current="home" page="S-PL-HOME" overlay>
       <PrefestHero className={s.heroFit} />
       <ScheduleRail />
+      {/* Ролик «Що таке Time2Fest» — одразу під розкладом, якомога вище (рішення власника 2026-12-07). */}
+      <WhatIs />
       <MyMidnight />
       <SiteMap />
       <NightWalk />
-      <WhatIs />
       {/* Пас — над «Як зустрічають Новий рік у світі» (рішення власника 2026-11-18). */}
       <PassBlock />
       <CountryCards />

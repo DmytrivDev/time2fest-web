@@ -4497,6 +4497,30 @@
         "x": 55,
         "y": 45
       }
+    },
+    "video:what:uk": {
+      "kind": "video",
+      "src": "/media/what/what-uk-v8/index.m3u8",
+      "poster": "/media/what/what-uk-v8-poster.webp",
+      "source": "film-uk-v8.mp4"
+    },
+    "video:what:en": {
+      "kind": "video",
+      "src": "/media/what/what-en-v2/index.m3u8",
+      "poster": "/media/what/what-en-v2-poster.webp",
+      "source": "film-en-v2.mp4"
+    },
+    "video:what:es": {
+      "kind": "video",
+      "src": "/media/what/what-es-v1/index.m3u8",
+      "poster": "/media/what/what-es-v1-poster.webp",
+      "source": "film-es-v1.mp4"
+    },
+    "video:what:fr": {
+      "kind": "video",
+      "src": "/media/what/what-fr-v2/index.m3u8",
+      "poster": "/media/what/what-fr-v2-poster.webp",
+      "source": "film-fr-v2.mp4"
     }
   }
 }

@@ -379,8 +379,14 @@
     "prefest": {
       "what": {
         "videoSoon": "Estamos preparando un video corto sobre Time2Fest. Muy pronto estará aquí.",
-        "f4Title": "Mapa de husos y tradiciones",
-        "f4Text": "Mira dónde ya llegó el Año Nuevo y lee cómo lo celebran los países."
+        "f4Title": "Pase de Año Nuevo: $7",
+        "f4Text": "Tu propia agenda, recordatorios e insignia en el chat. Pago único, sin suscripción.",
+        "f1Title": "Cuenta atrás y transmisiones a medianoche",
+        "f1Text": "La medianoche recorre el mundo durante 26 horas: mira gratis cómo la recibe cada zona horaria.",
+        "f2Title": "Salas de país y chat",
+        "f2Text": "Recibe el Año Nuevo en compañía: escribe en el chat con tu nombre y tu bandera.",
+        "f3Title": "Pasaporte con sellos",
+        "f3Text": "Quédate en la sala de un país a medianoche y su sello aparecerá en tu pasaporte."
       },
       "meta": {
         "description": "Recibe el Año Nuevo 38 veces mientras la medianoche recorre el mundo durante 26 horas. Programa en tu hora local, mapa de zonas horarias, tradiciones. Gratis."

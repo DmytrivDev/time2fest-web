@@ -379,8 +379,14 @@
     "prefest": {
       "what": {
         "videoSoon": "On prépare une courte vidéo sur Time2Fest. Elle arrive bientôt ici.",
-        "f4Title": "Carte des fuseaux et traditions",
-        "f4Text": "Vois où le Nouvel An est déjà arrivé et découvre comment les pays le fêtent."
+        "f4Title": "Pass Nouvel An — 7 $",
+        "f4Text": "Ton propre programme, des rappels et un badge dans le chat. Paiement unique, sans abonnement.",
+        "f1Title": "Compte à rebours et directs à minuit",
+        "f1Text": "Minuit fait le tour du monde en 26 heures : regarde gratuitement chaque fuseau le fêter.",
+        "f2Title": "Salons des pays et chat",
+        "f2Text": "Fête le Nouvel An ensemble : écris dans le chat avec ton pseudo et ton drapeau.",
+        "f3Title": "Passeport à tampons",
+        "f3Text": "Sois dans le salon d’un pays à minuit et son tampon arrive dans ton passeport."
       },
       "meta": {
         "description": "Fête le Nouvel An 38 fois : minuit fait le tour du monde en 26 heures. Programme à ton heure, carte des fuseaux, traditions. Gratuit."

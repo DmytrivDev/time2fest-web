@@ -1289,8 +1289,14 @@
       },
       "what": {
         "videoSoon": "We’re making a short video about Time2Fest. It’ll be here soon.",
-        "f4Title": "Time zone map and traditions",
-        "f4Text": "See where the New Year has already arrived and read how countries celebrate."
+        "f4Title": "New Year Pass — $7",
+        "f4Text": "Your own schedule, reminders and a chat badge. One-time, no subscription.",
+        "f1Title": "Countdown and midnight streams",
+        "f1Text": "Midnight travels the world for 26 hours — watch every time zone welcome it, free.",
+        "f2Title": "Country rooms and chat",
+        "f2Text": "Welcome the New Year together — chat with your name and flag.",
+        "f3Title": "Passport stamps",
+        "f3Text": "Be in a country room at midnight and its stamp lands in your passport."
       }
     },
     "overrides": {

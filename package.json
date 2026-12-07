@@ -60,6 +60,7 @@
     "@time2fest/contracts": "workspace:*",
     "@time2fest/rules": "workspace:*",
     "centrifuge": "5.8.0",
+    "hls.js": "^1.7.4",
     "next": "16.4.5",
     "next-intl": "4.14.9",
     "qrcode.react": "4.2.0",

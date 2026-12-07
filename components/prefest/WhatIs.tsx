@@ -1,10 +1,15 @@
 'use client';
 
-/** «Що таке Time2Fest»: заглушка ролика (висота = висота чотирьох плиток) і чотири плитки можливостей. */
+/**
+ * «Що таке Time2Fest»: ролик (або заглушка, поки його немає) і чотири плитки можливостей.
+ * Передстартовий сайт: ролик мовою сторінки — `video:what:<мова>` з `data/prelaunch/media.json` (запасний — `video:what`),
+ * велике 16:9 і плитки рядками поруч (`.withVideo`); заміна файлів ролика — `docs/site/prelaunch-home.md`.
+ */
 import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { usePrefest } from './PrefestContext';
+import { PromoVideo } from './PromoVideo';
 import { SceneCanvas } from './SceneCanvas';
 import w from './WhatIs.module.css';
 import s from './prefest.module.css';
@@ -37,22 +42,19 @@ const FEATURES: { key: 'f1' | 'f2' | 'f3' | 'f4'; icon: IconName | null }[] = [
 export function WhatIs() {
   const t = useTranslations('prefest.what');
   const { toast, site } = usePrefest();
-  const video = site?.media['video:what'];
+  const video = site ? (site.media[`video:what:${site.locale}`] ?? site.media['video:what']) : undefined;
   return (
     <section className={cn(s.sec, s.wrap)} id="what" aria-labelledby="what-h">
       <h2 className={s.h2} id="what-h">
         {t('title')}
       </h2>
-      <div className={w.what}>
+      <div className={cn(w.what, video && w.withVideo)}>
         {video ? (
-          // eslint-disable-next-line jsx-a11y/media-has-caption -- ролик без мовлення; субтитри додасть задача C разом із файлом
-          <video
+          <PromoVideo
             className={w.video}
             src={video.src}
             poster={video.poster}
-            controls
-            preload="none"
-            aria-label={t('videoTitle')}
+            label={t('videoTitle')}
           />
         ) : site ? (
           // Ролика ще немає: тимчасовий кадр без кнопки відтворення й без тривалості — єдина дозволена заглушка
