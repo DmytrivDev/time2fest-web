@@ -54,7 +54,8 @@ export function WhatIs() {
             className={w.video}
             src={video.src}
             poster={video.poster}
-            label={t('videoTitle')}
+            title={t('videoTitle')}
+            playLabel={t('videoAria')}
           />
         ) : site ? (
           // Ролика ще немає: тимчасовий кадр без кнопки відтворення й без тривалості — єдина дозволена заглушка
