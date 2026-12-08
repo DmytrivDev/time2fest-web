@@ -16,6 +16,13 @@ const WRANGLER_JS = path.join(WEB, 'node_modules', 'wrangler', 'bin', 'wrangler.
 const MARK = '# t2f-prelaunch: технічна адреса не індексується';
 const RULE = `\n${MARK}\nhttps://t2f-prelaunch.:subdomain.workers.dev/*\n  X-Robots-Tag: noindex\n`;
 
+// Мораторій (рішення власника 2026-12-08): поки сайт на перевірці Creem, викладання заборонене.
+const MORATORIUM = path.join(PKG, 'MORATORIUM');
+if (fs.existsSync(MORATORIUM) && process.env.T2F_MORATORIUM_OVERRIDE !== '1') {
+  console.error('deploy: мораторій на викладання time2fest.com — ' + MORATORIUM.replace(WEB, '.'));
+  console.error(fs.readFileSync(MORATORIUM, 'utf8'));
+  process.exit(3);
+}
 if (!fs.existsSync(path.join(OUT, 'index.html'))) {
   console.error('deploy: немає out-prelaunch — спершу pnpm build:prelaunch:domain');
   process.exit(1);
