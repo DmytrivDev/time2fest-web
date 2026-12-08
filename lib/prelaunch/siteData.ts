@@ -37,8 +37,42 @@ const STORIES: Record<Locale, Stories> = {
   fr: storiesFr as Stories,
 };
 
-export function siteData(locale: Locale): SiteData {
-  return { locale, names: NAMES[locale], inCountryUk: IN_COUNTRY.uk, stories: STORIES[locale] };
+/**
+ * Знак «розповідь є» замість самої розповіді в легкому наборі: повний текст показує лише сторінка країни, а решті
+ * сторінок досить ознаки «описано» (`isDescribed`: непорожній текст).
+ */
+export const DESCRIBED_MARK = '·';
+
+/**
+ * Легка розповідь (2026-12-08): дані сторінки йдуть у браузер з кожною сторінкою й кожним переходом (пропом
+ * `SiteProvider`), а повні тексти 270 країн важили ~740 КБ на сторінку — переходи на телефоні гальмували секундами.
+ * Лишаємо те, що показують картки, мапа й режим вечірки (три традиції, набір), і знак «описано».
+ */
+function slimStory(s: CountryStory): CountryStory {
+  return {
+    text: s.text.trim() ? DESCRIBED_MARK : '',
+    traditions: s.traditions,
+    ...(s.kit ? { kit: s.kit } : {}),
+  };
+}
+
+const SLIM: Partial<Record<Locale, Stories>> = {};
+function slimStories(locale: Locale): Stories {
+  return (SLIM[locale] ??= Object.fromEntries(Object.entries(STORIES[locale]).map(([k, v]) => [k, slimStory(v)])));
+}
+
+/**
+ * Мовні дані сторінки. `fullIso` — сторінка країни: повні розповіді цієї країни (головний пояс `ISO` і пояси `ISO@…`),
+ * решта — легкі. Без нього — усі легкі.
+ */
+export function siteData(locale: Locale, fullIso?: string): SiteData {
+  const all = STORIES[locale];
+  let stories = slimStories(locale);
+  if (fullIso) {
+    stories = { ...stories };
+    for (const [k, v] of Object.entries(all)) if (k === fullIso || k.startsWith(`${fullIso}@`)) stories[k] = v;
+  }
+  return { locale, names: NAMES[locale], inCountryUk: IN_COUNTRY.uk, stories };
 }
 
 /** Країни з розповіддю цією мовою (ISO). */

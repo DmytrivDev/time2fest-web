@@ -20,7 +20,7 @@ async function resolve(params: Params) {
   const { locale, slug } = await params;
   const iso = isoByUrlSlug(slug);
   if (!isLocale(locale) || !iso) notFound();
-  const site = siteData(locale);
+  const site = siteData(locale, iso);
   const name = site.names?.countries[iso] ?? getData().countriesByIso.get(iso)?.name.uk ?? iso;
   return {
     locale,

@@ -253,6 +253,22 @@ if (fs.existsSync(redirectsFile)) {
     else if (!to.includes(':') && to !== '/sitemap.xml' && !resolves(to)) err(`_redirects: «${from}» веде в нікуди (${to})`);
   }
 } else err('немає _redirects');
+// ── Вага даних сторінки ──────────────────────────────────────────────────────────────────────────────────────────
+// Дані сторінки (`…__PAGE__.txt`) браузер тягне на кожному переході сайтом. 2026-12-08 повні тексти всіх країн на
+// кожній сторінці дали ~740 КБ, і переходи на телефоні гальмували секундами — тепер межа.
+// Правові сторінки несуть усі вісім документів (вкладки), «Автори» — список усіх фото: у них межа більша.
+const PAGE_DATA_MAX = 400 * 1024;
+const PAGE_DATA_MAX_DOCS = 700 * 1024;
+const DOC_PAGES = /\/(terms|privacy|rules|cookies|refunds|credits)\//;
+let heaviest = { size: 0, file: '' };
+for (const f of files) {
+  if (!f.endsWith('__PAGE__.txt')) continue;
+  const size = fs.statSync(f).size;
+  const max = DOC_PAGES.test(rel(f)) ? PAGE_DATA_MAX_DOCS : PAGE_DATA_MAX;
+  if (size > heaviest.size) heaviest = { size, file: rel(f) };
+  if (size > max) err(`дані сторінки ${rel(f)} — ${Math.round(size / 1024)} КБ (межа ${max / 1024} КБ)`);
+}
+if (heaviest.file) console.log(`check:prelaunch: найважчі дані сторінки — ${heaviest.file}, ${Math.round(heaviest.size / 1024)} КБ`);
 if (longTitles) console.log(`check:prelaunch: title понад 65 знаків — ${longTitles}`);
 
 // ── Підсумок ───────────────────────────────────────────────────────────────────────────────────────────────────

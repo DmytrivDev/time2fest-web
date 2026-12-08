@@ -75,6 +75,9 @@ function Row({
         <NextLink
           href={href}
           aria-current={current ? 'page' : undefined}
+          // Без попереднього завантаження: відкрите меню інакше разом тягне дані всіх ~12 сторінок, і сторінка, яку
+          // натиснули, чекає в черзі (на телефоні — секунди, 2026-12-08). Дані однієї сторінки беруться після натискання.
+          prefetch={false}
           onClick={onNavigate}
           className={cn('t2f-focus t2f-transition', ms.row)}
         >
