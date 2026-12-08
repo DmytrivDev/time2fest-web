@@ -19,7 +19,7 @@
 //      «Time2Fest: Новий рік від першого до останнього» і вільним центром під кнопку «грати» (у версіях 2026-12-07:
 //      uk 12,3, en 12,2, es 12,5, fr 11,9 — мініатюра плеєра ще мала). Кінцевий кадр із логотипом не годиться: кнопка
 //      по центру закриває «time2fest.com».
-//   3. Записує `video:what:<мова>` у data/prelaunch/media.json і видаляє попередню версію цієї мови.
+//   3. Записує `video:what:<мова>` (і тривалість у секундах — її показує обкладинка) у data/prelaunch/media.json і видаляє попередню версію цієї мови.
 //   Якщо будь-який сегмент ≥ 25 МіБ — падає й нічого не міняє.
 // Далі — звичайний шлях передстартового сайту: збірка, перевірка, коміт, деплой (docs/site/prelaunch-home.md).
 import { spawnSync } from 'node:child_process';
@@ -151,6 +151,7 @@ json.items[`video:what:${locale}`] = {
   kind: 'video',
   src: `/media/what/${name}/index.m3u8`,
   poster: `/media/what/${posterName}`,
+  duration: Math.round(duration),
   source: path.basename(src),
 };
 let out = `${JSON.stringify(json, null, 2)}\n`;

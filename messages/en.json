@@ -1296,7 +1296,9 @@
         "f2Title": "Country rooms and chat",
         "f2Text": "Welcome the New Year together — chat with your name and flag.",
         "f3Title": "Passport stamps",
-        "f3Text": "Be in a country room at midnight and its stamp lands in your passport."
+        "f3Text": "Be in a country room at midnight and its stamp lands in your passport.",
+        "coverLong": "Watch the Time2Fest video",
+        "coverShort": "Watch the video"
       }
     },
     "overrides": {

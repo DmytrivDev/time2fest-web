@@ -4502,25 +4502,29 @@
       "kind": "video",
       "src": "/media/what/what-uk-v8/index.m3u8",
       "poster": "/media/what/what-uk-v8-poster.webp",
-      "source": "film-uk-v8.mp4"
+      "source": "film-uk-v8.mp4",
+      "duration": 151
     },
     "video:what:en": {
       "kind": "video",
       "src": "/media/what/what-en-v2/index.m3u8",
       "poster": "/media/what/what-en-v2-poster.webp",
-      "source": "film-en-v2.mp4"
+      "source": "film-en-v2.mp4",
+      "duration": 136
     },
     "video:what:es": {
       "kind": "video",
       "src": "/media/what/what-es-v1/index.m3u8",
       "poster": "/media/what/what-es-v1-poster.webp",
-      "source": "film-es-v1.mp4"
+      "source": "film-es-v1.mp4",
+      "duration": 149
     },
     "video:what:fr": {
       "kind": "video",
       "src": "/media/what/what-fr-v2/index.m3u8",
       "poster": "/media/what/what-fr-v2-poster.webp",
-      "source": "film-fr-v2.mp4"
+      "source": "film-fr-v2.mp4",
+      "duration": 136
     }
   }
 }
