@@ -297,16 +297,17 @@ export function EmailField({
 
 export function AgeLine({ mode, mt }: { mode: 'signin' | 'signup'; mt?: number }) {
   const t = useTranslations('auth');
+  const path = useSitePath();
   return (
     <p className={s.age} style={mtStyle(mt)}>
       {t.rich(mode === 'signup' ? 'ageSignup' : 'ageSignin', {
         terms: (c) => (
-          <a href="/rules/" target="_blank" rel="noopener" className="t2f-focus">
+          <a href={path('terms')} target="_blank" rel="noopener" className="t2f-focus">
             {c}
           </a>
         ),
         privacy: (c) => (
-          <NextLink href="/privacy/" className="t2f-focus">
+          <NextLink href={path('privacy')} className="t2f-focus">
             {c}
           </NextLink>
         ),

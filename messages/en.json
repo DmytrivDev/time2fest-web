@@ -1321,7 +1321,7 @@
       },
       "pass": {
         "faq": {
-          "a4": "Not yet: the pass is personal — it will work for whoever gets it.",
+          "a4": "Not yet: the Pass is personal — it works only for the account that bought it.",
           "a1": "No. The Pass is paid once and works for New Year {season} — there are no automatic charges.",
           "a3": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”."
         },
@@ -1477,7 +1477,7 @@
       "faq": {
         "refund": {
           "q": "How do I get a refund for the Pass?",
-          "a": "Within 30 days of purchase we refund the full price, for any reason. Write to us using the form below from the email you used at checkout, choose the “Refund” topic and add the purchase date or the order number from your receipt. Details: <refunds>Payments and refunds</refunds>."
+          "a": "Within 30 days of purchase we refund the full price, for any reason. Write to us using the form on this page from the email you used at checkout, choose the “Refund” topic and add the purchase date or the order number from your receipt. Details: <refunds>Payments and refunds</refunds>."
         },
         "video": {
           "q": "The video doesn’t play or glitches — what can I do?",
@@ -1672,7 +1672,7 @@
       "title": "New Year Pass",
       "priceNote": "one-time, for the whole season · no subscription",
       "activeNote": "until the end of the 2026/27 season",
-      "lead": "Works for the whole celebration and beyond — your journey and “My New Years” card stay with you",
+      "lead": "Works for the whole celebration — your journey and “My New Years” card stay with you after it",
       "active": "Active",
       "ticketLabel": "New Year Pass 2026/27",
       "buyTitle": "Get the Pass"

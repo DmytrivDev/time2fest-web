@@ -201,7 +201,7 @@
       },
       "pass": {
         "faq": {
-          "a4": "Por ahora no: el pase es personal y funcionará para quien lo consiga.",
+          "a4": "Por ahora no: el pase es personal y solo funciona en la cuenta que lo compró.",
           "a1": "No. El pase se paga una sola vez y vale para el Año Nuevo {season}; no hay cobros automáticos.",
           "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos»."
         },
@@ -617,7 +617,7 @@
       "faq": {
         "refund": {
           "q": "¿Cómo recupero el dinero del pase?",
-          "a": "En los 30 días siguientes a la compra te devolvemos el importe completo, sea cual sea el motivo. Escríbenos con el formulario de abajo desde el correo que usaste al pagar, elige el tema «Reembolso» y añade la fecha de compra o el número de pedido del recibo. Más detalles: <refunds>Pagos y reembolsos</refunds>."
+          "a": "En los 30 días siguientes a la compra te devolvemos el importe completo, sea cual sea el motivo. Escríbenos con el formulario de esta página desde el correo que usaste al pagar, elige el tema «Reembolso» y añade la fecha de compra o el número de pedido del recibo. Más detalles: <refunds>Pagos y reembolsos</refunds>."
         },
         "video": {
           "q": "El vídeo no funciona o falla: ¿qué hago?",
@@ -1310,14 +1310,14 @@
       "title": "Pase de Año Nuevo",
       "priceNote": "pago único para toda la temporada · sin suscripción",
       "activeNote": "hasta el final de la temporada 2026/27",
-      "lead": "Vale durante toda la fiesta y después: el recorrido y la tarjeta «Mis Años Nuevos» se quedan contigo",
+      "lead": "Vale durante toda la fiesta; el recorrido y la tarjeta «Mis Años Nuevos» se quedan contigo después",
       "active": "Activo",
       "ticketLabel": "Pase de Año Nuevo 2026/27",
       "buyTitle": "Conseguir el pase"
     },
     "buy": {
       "eyebrow": "Conseguir el pase",
-      "titleGuest": "Inicia sesión para conseguir el Pass",
+      "titleGuest": "Inicia sesión para conseguir el pase",
       "titleSigned": "Consíguelo para tu cuenta",
       "pay": "Conseguir el pase — {price}",
       "payNote": "El pago se realiza en la página de Creem.",

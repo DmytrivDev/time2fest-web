@@ -12,6 +12,8 @@ export const SITE_PATHS = {
   pass: '/pass/',
   passport: '/passport/',
   payments: '/refunds/',
+  terms: '/terms/',
+  privacy: '/privacy/',
 } as const;
 
 export type SitePathKey = keyof typeof SITE_PATHS;
