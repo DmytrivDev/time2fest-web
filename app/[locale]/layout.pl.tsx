@@ -1,3 +1,4 @@
+import { HydratedMark } from '@/lib/hooks/useClientNav';
 import type { Metadata } from 'next';
 import { Manrope } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
@@ -68,6 +69,9 @@ export default async function LocaleLayout({
       className={`${manrope.variable} dark`}
       style={{ colorScheme: 'dark' }}
       data-locale-status={LOCALE_STATUS[locale]}
+      // Плавна прокрутка якорів (site.module.css) — не для переходів між сторінками: інакше нова сторінка показувалась
+      // з місця прокрутки старої й «їхала» нагору ~1 с (2026-12-08). Next.js вимикає її на час переходу за цією позначкою.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
@@ -75,6 +79,7 @@ export default async function LocaleLayout({
       </head>
       <body>
         <ReducedMotionSync />
+        <HydratedMark />
         {content}
       </body>
     </html>

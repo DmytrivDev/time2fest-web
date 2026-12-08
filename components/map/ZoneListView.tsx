@@ -2,7 +2,8 @@
 
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useClientMount } from '@/lib/hooks/useClientNav';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
@@ -44,6 +45,22 @@ function widestClocks(locale: string): string[] {
 }
 
 export const COUNTRIES_HREF = '/countries/';
+
+/**
+ * Чи з’явився список після переходу в браузері (а не під час гідратації статичного HTML). Тоді вміст згорнутих поясів
+ * не малюємо, поки пояс не розгорнуть: на «Країнах» це ~300 карток і тисячі елементів, через які перехід на телефонах
+ * висів 2–3 с (2026-12-08). Розгорнутий раз пояс лишається намальованим (плавне згортання). У статичному HTML усе є
+ * одразу — для пошуковиків.
+ */
+function useLazyBodies(): (id: string, open: boolean) => boolean {
+  const lazy = useClientMount();
+  const seen = useRef<Set<string>>(new Set());
+  return (id, open) => {
+    if (!lazy) return true;
+    if (open) seen.current.add(id);
+    return seen.current.has(id);
+  };
+}
 
 export interface ZoneListViewProps {
   /** Усі пояси, від найсхіднішого (UTC+14) до найзахіднішого. */
@@ -137,6 +154,7 @@ export function ZoneListView({
   const [countryIso, setCountryIso] = useState<string | null>(null);
   const [pastOpen, setPastOpen] = useState(false);
   const now = useNow();
+  const withBody = useLazyBodies();
   const listed = new Set([...shown, ...past].map((z) => z.id));
   const rowOf = (id: string) => document.getElementById(`${uid}-${id}`)?.closest('li') ?? null;
   const toggle = (id: string) => {
@@ -190,7 +208,7 @@ export function ZoneListView({
           }}
           panelId={`${uid}-${z.id}`}
         >
-          {renderBody(z, stateOf(z.id))}
+          {withBody(z.id, open) ? renderBody(z, stateOf(z.id)) : null}
         </ZoneRow>
       );
     const country = open && countryIso ? z.countries.find((c) => c.iso === countryIso) : undefined;
@@ -204,6 +222,7 @@ export function ZoneListView({
         onToggle={() => toggle(z.id)}
         panelId={`${uid}-${z.id}`}
       >
+        {withBody(z.id, open) ? (
         <PanelSwap swapKey={country ? `c:${z.id}:${country.iso}` : `z:${z.id}`}>
           {country ? (
             <CountryPanel
@@ -234,6 +253,7 @@ export function ZoneListView({
             />
           )}
         </PanelSwap>
+        ) : null}
       </ZoneRow>
     );
   };

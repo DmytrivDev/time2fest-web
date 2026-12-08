@@ -49,6 +49,7 @@ import { MapScheduleContext, PlayMark, ScheduleButton } from '@/components/map/M
 import { StateBadge } from '@/components/map/ZonePanel';
 import { ZoneListView } from '@/components/map/ZoneListView';
 import { usePhone } from '@/lib/hooks/useMedia';
+import { useDeferAfterClientNav } from '@/lib/hooks/useClientNav';
 import { REGION_ORDER, regionOf, type RegionKey } from '@/lib/geo/regions';
 import nn from '@/components/live/nowNext.module.css';
 import styles from './countryList.module.css';
@@ -340,6 +341,8 @@ export function CountriesView({
   const now = useNow({ granularity: 'minute' });
   const data = dataProp ?? getData();
   const phone = usePhone();
+  // Перехід у браузері: спершу сторінка зі скелетом списку, рядки поясів — наступним кадром (телефони, 2026-12-08).
+  const deferList = useDeferAfterClientNav();
 
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -507,10 +510,10 @@ export function CountriesView({
           <div
             role="region"
             aria-label={t('listLabel')}
-            aria-busy={(!ready && !staticList) || undefined}
+            aria-busy={(!ready && !staticList) || deferList || undefined}
             className={styles.list}
           >
-            {!ready && !staticList ? (
+            {(!ready && !staticList) || deferList ? (
               <>
                 <span className="sr-only">{tCommon('loading')}</span>
                 <ZoneRowsSkeleton />

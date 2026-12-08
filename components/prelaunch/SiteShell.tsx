@@ -9,6 +9,7 @@ import { useNotifMigration } from '@/lib/prelaunch/notifMigration';
 import type { PageKey } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { LangHint } from './LangHint';
+import { NavProgress } from './NavProgress';
 import { LangPathContext } from './LangSwitch';
 import { SiteCookieLayer } from './SiteCookies';
 import { SiteFooter } from './SiteFooter';
@@ -88,6 +89,7 @@ export function SiteShell({
         <LangPathContext.Provider value={langPath ?? null}>
           <div ref={pageRef} className={cn(p.page, s.page)} data-page={page} data-locale={site.locale} data-side-pin={pinned ? '' : undefined}>
             <SkipLink to={skipTo} />
+            <NavProgress />
             <SiteHeader locale={site.locale} current={current} overlay={overlay} />
             {/* Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята, id — як у `(live)` (`#chat`,
                 `CHAT_SLOT_ID`); відкрита, поки відкрите вікно (`data-chat-forced` ставить менеджер вікон). */}
