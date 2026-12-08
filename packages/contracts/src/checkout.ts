@@ -8,7 +8,7 @@ import type { Money } from './site';
 export type Product = { kind: 'pass' };
 
 /** Versions of the consent texts the server accepts (newest last). Must equal `content/prelaunch/legal/edition.json` `date`. */
-export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26', '2026-12-03'];
+export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26', '2026-12-03', '2026-12-08'];
 
 /**
  * `ApiError.reason` values of `POST /api/checkout`. `sign-in-required` comes with code `unauthorized`

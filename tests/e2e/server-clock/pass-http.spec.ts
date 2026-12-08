@@ -40,7 +40,7 @@ test('signed-out buyer signs in by code in the card, pays on the fake Creem page
   await expect(page.locator('[data-row="consent"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Оформити пас/ })).toHaveCount(0);
   // AC-22: the server refuses a start without a verified account.
-  const refused = await page.request.post(`${SERVER}/api/checkout`, { data: { product: { kind: 'pass' }, returnPath: '/pass/', clientId: 'c-guest', priceVersion: 1, consent: { age18: true, immediateSupply: true, textVersion: '2026-12-03' } }, headers: { origin: new URL(baseURL as string).origin } });
+  const refused = await page.request.post(`${SERVER}/api/checkout`, { data: { product: { kind: 'pass' }, returnPath: '/pass/', clientId: 'c-guest', priceVersion: 1, consent: { age18: true, immediateSupply: true, textVersion: '2026-12-08' } }, headers: { origin: new URL(baseURL as string).origin } });
   expect(refused.status()).toBe(401);
 
   // AC-21a: code in the card, then consents + pay without a reload.

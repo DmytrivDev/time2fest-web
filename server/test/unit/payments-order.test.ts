@@ -167,9 +167,9 @@ describe('safeReturnPath (AC-8)', () => {
 });
 
 describe('consent (AC-6) and locale', () => {
-  const ok = { age18: true, immediateSupply: true, textVersion: '2026-11-26' };
+  const ok = { age18: true, immediateSupply: true, textVersion: '2026-12-03' };
   it('valid consent stores both instants and the version', () => {
-    expect(consentRecord(ok, 42)).toEqual({ age18At: 42, supplyAt: 42, textVersion: '2026-11-26' });
+    expect(consentRecord(ok, 42)).toEqual({ age18At: 42, supplyAt: 42, textVersion: '2026-12-03' });
   });
   for (const bad of [{ ...ok, age18: false }, { ...ok, immediateSupply: 'true' }, { ...ok, textVersion: '1999-01-01' }, { age18: true }, null, 'yes'])
     it(`refuses ${JSON.stringify(bad)}`, () => expect(consentRecord(bad, 1)).toBeNull());

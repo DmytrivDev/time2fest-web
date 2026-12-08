@@ -50,6 +50,8 @@ const TEXTS_2026_12_03: Readonly<Record<ConsentMailLocale, ConsentTexts>> = {
 export const CONSENT_TEXTS: Readonly<Record<string, Readonly<Record<ConsentMailLocale, ConsentTexts>>>> = {
   '2026-11-26': TEXTS_2026_12_03,
   '2026-12-03': TEXTS_2026_12_03,
+  // 2026-12-08: у документах додано ім'я продавця; рядки галочок не змінились.
+  '2026-12-08': TEXTS_2026_12_03,
 };
 
 /** Мова листа: мова замовлення, якщо вона з чотирьох, інакше `en`. */
