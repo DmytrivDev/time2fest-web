@@ -1,0 +1,103 @@
+{
+  "code": "TC",
+  "zone": "UTC-5",
+  "zoneId": "utc-0500",
+  "cityId": "cockburn-town",
+  "names": {
+    "uk": {
+      "name": "Острови Теркс і Кайкос",
+      "city": "Коктаун",
+      "cityIn": "у Коктауні",
+      "countryIn": "на Островах Теркс і Кайкос",
+      "caps": "ОСТРОВИ ТЕРКС І КАЙКОС"
+    },
+    "en": {
+      "name": "Turks and Caicos Islands",
+      "city": "Cockburn Town",
+      "cityIn": "in Cockburn Town",
+      "countryIn": "in the Turks and Caicos Islands",
+      "caps": "TURKS AND CAICOS ISLANDS"
+    },
+    "es": {
+      "name": "Islas Turcas y Caicos",
+      "city": "Cockburn Town",
+      "cityIn": "en Cockburn Town",
+      "countryIn": "en las Islas Turcas y Caicos",
+      "caps": "ISLAS TURCAS Y CAICOS"
+    },
+    "fr": {
+      "name": "Îles Turques-et-Caïques",
+      "city": "Cockburn Town",
+      "cityIn": "à Cockburn Town",
+      "countryIn": "aux îles Turques-et-Caïques",
+      "caps": "ÎLES TURQUES-ET-CAÏQUES"
+    }
+  },
+  "picto": "M9 34 C6 30 6 22.4 10 19.2 C13 17 19 17 22 19.2 C26 22.4 26 30 23 34 M11.8 18.6 V12.4 C11.8 10.4 20.2 10.4 20.2 12.4 V18.6 M14 13.4 V15.6 M16 12.6 V14.8 M18 13.4 V15.6 M12.4 34 C10.4 29 10.8 23 13 19.6 M16 34 V18.4 M19.6 34 C21.6 29 21.2 23 19 19.6 M7.2 26 L4.6 25 M8 21.6 L5.8 20 M7.6 30.4 L5 31 M24.4 21.6 L26.4 20.2 M10.2 19 L8.8 17 M21.8 19 L23.2 17 M27.6 34 C26.4 31.4 26.8 27.6 29.4 26.2 C31.2 25.2 34.4 25.2 36.2 26.2 C38.8 27.6 39.2 31.4 38 34 M30.4 26 C30.4 23.6 35.2 23.6 35.2 26 M32.8 34 V25.6 M38.6 29.4 L40 28.6 M2 34 H39 M4 37 h4 M14 37.4 h6 M27 37 h5",
+  "flagColors": [
+    "#012169",
+    "#FFFFFF",
+    "#C8102E"
+  ],
+  "palette": 5,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Островах Теркс і Кайкос"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in the Turks and Caicos Islands"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en las Islas Turcas y Caicos"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "aux îles Turques-et-Caïques"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

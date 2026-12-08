@@ -1566,6 +1566,60 @@
       "wide": true,
       "sky": "#151a36",
       "water": "#213354"
+    },
+    "CO": {
+      "src": "/scenes/CO-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#243537"
+    },
+    "EC": {
+      "src": "/scenes/EC-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#1f343e"
+    },
+    "HT": {
+      "src": "/scenes/HT-wide.svg",
+      "wide": true,
+      "sky": "#1d2846",
+      "water": "#1e354a"
+    },
+    "KY": {
+      "src": "/scenes/KY-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#133c44"
+    },
+    "PA": {
+      "src": "/scenes/PA-wide.svg",
+      "wide": true,
+      "sky": "#1d2846",
+      "water": "#20364a"
+    },
+    "TC": {
+      "src": "/scenes/TC-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#133f47"
+    },
+    "PN": {
+      "src": "/scenes/PN-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#143c44"
+    },
+    "PF": {
+      "src": "/scenes/PF-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#262b46"
+    },
+    "CK": {
+      "src": "/scenes/CK-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#173244"
     }
   }
 }

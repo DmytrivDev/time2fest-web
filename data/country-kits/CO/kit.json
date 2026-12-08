@@ -1,0 +1,103 @@
+{
+  "code": "CO",
+  "zone": "UTC-5",
+  "zoneId": "utc-0500",
+  "cityId": "bogota",
+  "names": {
+    "uk": {
+      "name": "Колумбія",
+      "city": "Богота",
+      "cityIn": "у Боготі",
+      "countryIn": "у Колумбії",
+      "caps": "КОЛУМБІЯ"
+    },
+    "en": {
+      "name": "Colombia",
+      "city": "Bogotá",
+      "cityIn": "in Bogotá",
+      "countryIn": "in Colombia",
+      "caps": "COLOMBIA"
+    },
+    "es": {
+      "name": "Colombia",
+      "city": "Bogotá",
+      "cityIn": "en Bogotá",
+      "countryIn": "en Colombia",
+      "caps": "COLOMBIA"
+    },
+    "fr": {
+      "name": "Colombie",
+      "city": "Bogota",
+      "cityIn": "à Bogota",
+      "countryIn": "en Colombie",
+      "caps": "COLOMBIE"
+    }
+  },
+  "picto": "M-1 38 L5 31.5 L10 24 L13.6 18.4 Q14.6 17 16 17 H29.4 Q31 17 32.4 18.6 L36 23.2 L41 29.6 M15 17 V7.4 H20 V17 M16.6 12.4 V10.2 A0.9 0.9 0 0 1 18.4 10.2 V12.4 M14.4 7.4 H20.6 M15.4 7.4 L17.5 2.4 L19.6 7.4 M17.5 3 V-1.4 M16 0 H19 M20 11.4 L21.4 9.2 H28.4 L29.8 11.4 M20 11.4 H29.2 V17 M23.2 15.2 V13.6 M26.6 15.2 V13.6 M8 31 Q10 29.4 12 31 M16 27.4 Q18 25.8 20 27.4 M25 30.6 Q27 29 29 30.6 M31.4 25.4 Q33.2 24 35 25.4",
+  "flagColors": [
+    "#FCD116",
+    "#003893",
+    "#CE1126"
+  ],
+  "palette": 1,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Колумбії"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Colombia"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Colombia"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "en Colombie"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

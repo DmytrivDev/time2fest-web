@@ -1,0 +1,103 @@
+{
+  "code": "PN",
+  "zone": "UTC-8",
+  "zoneId": "utc-0800",
+  "cityId": "pitcairn",
+  "names": {
+    "uk": {
+      "name": "Острови Піткерн",
+      "city": "Адамстаун",
+      "cityIn": "в Адамстауні",
+      "countryIn": "на островах Піткерн",
+      "caps": "ОСТРОВИ ПІТКЕРН"
+    },
+    "en": {
+      "name": "Pitcairn Islands",
+      "city": "Adamstown",
+      "cityIn": "in Adamstown",
+      "countryIn": "on the Pitcairn Islands",
+      "caps": "PITCAIRN ISLANDS"
+    },
+    "es": {
+      "name": "Islas Pitcairn",
+      "city": "Adamstown",
+      "cityIn": "en Adamstown",
+      "countryIn": "en las islas Pitcairn",
+      "caps": "ISLAS PITCAIRN"
+    },
+    "fr": {
+      "name": "Îles Pitcairn",
+      "city": "Adamstown",
+      "cityIn": "à Adamstown",
+      "countryIn": "aux îles Pitcairn",
+      "caps": "ÎLES PITCAIRN"
+    }
+  },
+  "picto": "M17.8 5.6 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0 M20 7.8 V35.4 M11.4 11.6 H28.6 M11.4 10.4 V12.8 M28.6 10.4 V12.8 M6.6 24.6 Q8.4 33.6 20 35.4 Q31.6 33.6 33.4 24.6 M4 27.6 L6.6 24.6 L9.6 26.8 M30.4 26.8 L33.4 24.6 L36 27.6",
+  "flagColors": [
+    "#FFFFFF",
+    "#E8C872",
+    "#5A8AE0"
+  ],
+  "palette": 5,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на островах Піткерн"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "on the Pitcairn Islands"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en las islas Pitcairn"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "aux îles Pitcairn"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

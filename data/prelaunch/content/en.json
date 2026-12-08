@@ -7198,5 +7198,257 @@
       "description": "Puerto Rico greets 2027 at 04:00 UTC: lechón and coquito on the table, twelve grapes, a bucket of water out the door and fireworks over San Juan."
     },
     "kit": "pr"
+  },
+  "CO": {
+    "text": "A few minutes before midnight, Colombian families play «Faltan cinco pa' las doce» — «Five minutes to twelve» — and after the last stroke comes Crescencio Salcedo’s «El año viejo», a song of thanks to the old year. Everyone hugs, says «feliz año» and heads outside to greet the neighbours. Meanwhile the «Año Viejo» burns in the yards — an effigy of old clothes, sawdust and newspaper, taking with it everything people want to leave behind. Those who trust omens eat twelve grapes, wear yellow underwear, put lentils in a pocket or walk around the block with a suitcase.\n\nThe night in Bogotá is cool, down to 6–10 °C, and in the centre of the country families gather around an asado with refajo. The city asks people to leave fireworks to certified professionals, and before the holidays the capital’s bus terminal adds more than a thousand buses.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Burning the old year",
+        "text": "In the yards people build an «Año Viejo» from worn-out clothes, sawdust and newspaper. At midnight, amid hugs, it is set alight as a farewell to everything past."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "A song for the old year",
+        "text": "Families wait for midnight by the radio: first «Faltan cinco pa' las doce», then, after the chimes, «El año viejo». Then everyone goes out to greet the neighbours."
+      },
+      {
+        "id": "t3",
+        "iconId": "ladle",
+        "title": "Paseo de olla on 1 January",
+        "text": "On the first of January families pack their cooking pots and head to a river to cook lunch together in the open air."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Colombia: Bogotá | Time2Fest",
+      "description": "Colombia greets 2027 at local midnight (05:00 UTC): the «Año Viejo» effigy goes up in flames, «El año viejo» plays on the radio and Bogotá gathers for asado."
+    },
+    "kit": "co"
+  },
+  "EC": {
+    "text": "The guest of honour tonight is an effigy simply called the «old year». Ecuadorians build it from old clothes, cardboard and sawdust, often stuff it with firecrackers, take it for a walk and sit it by the front door for the last hours of the year. «Widows» roam the streets — men in mourning dresses who joke with drivers and ask for a coin to pay for the «wake». At midnight the effigies burn right in the street, someone reads the old year's mock «will», and young people leap over the flames. There is still time for twelve grapes, a lap of the block with a suitcase and yellow underwear for money.\n\nThe best-known legend traces the custom to Guayaquil: in 1895, during a yellow fever epidemic, residents burned the belongings of the dead with bundles of straw. In December 2023, 16 blocks of Calle 6 de Marzo filled with cardboard monigotes. At midnight, 05:00 UTC, the city glows with thousands of bonfires — the council allows burning only on concrete streets.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Burning the old year",
+        "text": "At midnight families set their effigy alight right in the street, and young people jump over the flames to leave everything bad in the year gone by."
+      },
+      {
+        "id": "t2",
+        "iconId": "mask",
+        "title": "The old year's «widows»",
+        "text": "Men in black dresses, wigs and bold make-up stop cars, «mourn» the passing year and jokingly ask for a coin for its wake."
+      },
+      {
+        "id": "t3",
+        "iconId": "grapes",
+        "title": "12 grapes and a suitcase",
+        "text": "Eat twelve grapes, making a wish with each. Those dreaming of travel walk around the block with a suitcase, and yellow underwear is said to bring money."
+      }
+    ],
+    "meta": {
+      "title": "Ecuador New Year 2027: Guayaquil | Time2Fest",
+      "description": "Ecuador welcomes 2027 at 05:00 UTC: old-year effigies burn in Guayaquil's streets, «widows» beg drivers for coins and teens leap over the flames."
+    },
+    "kit": "ec-5"
+  },
+  "HT": {
+    "text": "In Haiti the first day of the year is also Independence Day: on 1 January 1804, in Gonaïves, the first free nation of Latin America and the Caribbean was proclaimed. So the table holds soup joumou, made with squash, beef, potatoes and vegetables, with vermicelli and bread. Enslaved people who grew the squash were once forbidden to eat it; since 2021 the soup has been on UNESCO's intangible heritage list. Cooking begins on 31 December, some is set aside for neighbours, and on 2 January, Ancestors' Day, the celebration carries on at the family table.\n\nIn Port-au-Prince people buy squash at the markets the day before, and midnight arrives at 05:00 UTC. On the morning of 1 January the soup is shared with family and close friends; in Carrefour in 2026 more than 300 people shared a pot of joumou to drums, slam and dance. In recent years dangerous roads have more than once kept families apart on this very day.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "ladle",
+        "title": "Soup joumou for breakfast",
+        "text": "Squash, beef and vegetables go on the stove on 31 December, and on the morning of 1 January the hot soup is eaten with bread: the taste of the freedom of 1804."
+      },
+      {
+        "id": "t2",
+        "iconId": "door",
+        "title": "A bowl for the neighbours",
+        "text": "Families cook more than they will eat: for neighbours who cannot afford the soup and for friends invited to the table, while communities gather for a konbit around a shared pot."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Ancestors' Day on 2 January",
+        "text": "A second holiday in a row honours those who died for freedom: ceremonies by day, and at home rice and beans, fried meat and spicy pikliz."
+      }
+    ],
+    "meta": {
+      "title": "Haiti New Year 2027: Port-au-Prince | Time2Fest",
+      "description": "Haiti welcomes 2027 at 05:00 UTC and greets 1 January as Independence Day: squash soup joumou, a bowl for the neighbours, family tables in Port-au-Prince."
+    },
+    "kit": "ht"
+  },
+  "KY": {
+    "text": "The night before 1 January has long been called Old Year Night in the Cayman Islands, and it is traditionally met in church, at a watch night service. Here the New Year closes a long festive season: before Christmas, families once carried white sand from the beach in baskets and raked it across their yards until it sparkled like snow, and for the table they baked “heavy cakes” of yam, cassava and potato. 1 January is a public holiday, and on such days people cook turtle, conch and whelks in coconut milk.\n\nNear George Town, in the Camana Bay district, people gather on The Crescent on 31 December for food, drinks, a DJ and fireworks — in 2018 they lit up the sky right at the countdown to midnight. Midnight in Cayman comes at 05:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Watch night service",
+        "text": "On the last night of the year Caymanians traditionally go to church for a watch night service and greet midnight in prayer — the old custom behind the name Old Year Night."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fireworks at Camana Bay",
+        "text": "On 31 December a DJ plays and restaurants stay busy on The Crescent at Camana Bay, and the evening ends with fireworks that families and friends gather to watch."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Turtle and heavy cakes",
+        "text": "On public holidays such as 1 January, families cook stewed turtle, conch and whelks in coconut milk, and the festive table traditionally has heavy cakes of yam and cassava."
+      }
+    ],
+    "meta": {
+      "title": "Cayman Islands New Year 2027: George Town | Time2Fest",
+      "description": "The Cayman Islands welcome 2027 at 05:00 UTC: Old Year Night watch services, fireworks at Camana Bay near George Town and stewed turtle on 1 January."
+    },
+    "kit": "ky"
+  },
+  "PA": {
+    "text": "Panama's old-year effigies stopped being simple rag dolls long ago. From mid-December, local artists line the Pan-American Highway in Bejuco de Chame and San Carlos with satirical «muñecos» — politicians, celebrities, the year's headline-makers. At midnight on 31 December they are set alight, and everything bad the year brought burns with them. Indoors, people eat twelve grapes to the twelve chimes, wear yellow underwear for money or red for love, and some walk around the block with a suitcase to travel more.\n\nThe capital greets 2027 by the water: the city hall throws a party on the Cinta Costera, the seafront boulevard along the bay, with salsa, urban music and folk «música típica». A host leads the countdown, and at midnight fireworks rise for ten minutes from a barge in the bay.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "The muñeco goes up in flames",
+        "text": "At midnight families set fire to the muñeco — an old-year effigy bought by the highway or made from straw and old clothes. Everything bad burns with it."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Grapes and yellow underwear",
+        "text": "Eat twelve grapes to the twelve chimes of midnight, and under your party clothes wear yellow underwear for money — or red for love."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks over the bay",
+        "text": "On the Cinta Costera salsa and música típica play, a host counts down the last seconds, and at midnight fireworks rise from a barge in the bay for ten minutes."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Panama: Panama City | Time2Fest",
+      "description": "Panama greets 2027 at local midnight (05:00 UTC): satirical muñecos burn, 12 grapes go with the chimes and fireworks rise from a barge off the Cinta Costera."
+    },
+    "kit": "pa"
+  },
+  "TC": {
+    "text": "The big New Year spectacle of the Turks and Caicos Islands is Grace Bay Beach on Providenciales. The first fireworks go up there around nine and ten in the evening, and at midnight several resorts light up the sky over the north coast at once. Big bonfires burn on the beach, musicians play, and local spots serve cracked conch and jerk chicken; some people bring their own food and drinks to the sand, others watch the fireworks from a boat. The festive season gets going already on Boxing Day, 26 December, with the Maskanoo festival: Junkanoo bands in costumes of painted cardboard and a late-night fireworks show.\n\nCockburn Town, the capital on Grand Turk, meets midnight at 05:00 UTC more quietly: its old limestone houses in Bermudian style line the beach along Front Street, and sources mention no big town fireworks.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fireworks over Grace Bay",
+        "text": "Smaller fireworks go up over Grace Bay Beach around 9 and 10 pm, and at midnight the main shows burst over the north coast of Providenciales."
+      },
+      {
+        "id": "t2",
+        "iconId": "flame",
+        "title": "Bonfires and conch",
+        "text": "Big bonfires burn on the beaches, musicians play, and local spots serve cracked conch and jerk chicken — it is a family-friendly night."
+      },
+      {
+        "id": "t3",
+        "iconId": "boat",
+        "title": "Fireworks from the sea",
+        "text": "Some meet midnight on the water: boats head out to sea to watch the fireworks over the shore from afar."
+      }
+    ],
+    "meta": {
+      "title": "Turks and Caicos Islands New Year 2027: Cockburn Town | Time2Fest",
+      "description": "The Turks and Caicos Islands meet 2027 at 05:00 UTC: fireworks over Grace Bay Beach, bonfires on the sand, cracked conch and a quiet midnight in Cockburn Town."
+    },
+    "kit": "tc"
+  },
+  "PN": {
+    "text": "The Pitcairn Islands are the least populated territory in the world: in 2023 just 35 people lived here permanently, all of them in Adamstown. So New Year here is the celebration of one small community. It falls in the southern summer: on 31 December the sun does not set until 19:33, December is the wettest month, and 1 January is a public holiday.\n\nMost islanders are Seventh-day Adventists, and the island's only church stands in Adamstown. 2027 begins on a Friday, so on the evening of the very first day the Sabbath, their day of rest, begins. The island's biggest celebration of its own comes three weeks later: on Bounty Day, 23 January, a model of the mutineers' ship is burned.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "A day off on 1 January",
+        "text": "The first day of the year is a public holiday on the islands. It is high summer: dawn comes around six in the morning, and dark only after half past seven in the evening."
+      },
+      {
+        "id": "t2",
+        "iconId": "sunset",
+        "title": "Sabbath at sunset",
+        "text": "Adventists keep the Sabbath from Friday evening to Saturday evening and do no work. 1 January 2027 is a Friday, so on Pitcairn the New Year holiday flows straight into the Sabbath rest."
+      },
+      {
+        "id": "t3",
+        "iconId": "flame",
+        "title": "Bounty Day, 23 January",
+        "text": "Not New Year, but the island's own main celebration: the community gathers for a big shared dinner and burns a model of the Bounty in memory of the mutineers' ship of 1790."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 on the Pitcairn Islands: Adamstown | Time2Fest",
+      "description": "The Pitcairn Islands greet 2027 at local midnight (08:00 UTC): a community of 35 people, a short summer night, a holiday on 1 January and the Adventist Sabbath."
+    },
+    "kit": "pn"
+  },
+  "PF": {
+    "text": "At midnight on 31 December the sky over French Polynesia bursts into fireworks: hotels set them off, and even more often families fire their own from the yard. On the island of Rurutu, New Year is the “tere”: people go to church first, then eat at home with the family and visit their elders, and the next day the whole district celebrates. The old Polynesian season of abundance, Matari’i i ni’a, comes earlier — on 20 November, a public holiday since 2025.\n\nOn Tahiti, New Year’s Eve is often spent at hotels and restaurants, with dinner, Tahitian dance and DJs. Before sunset in Faa’a, next to Papeete, runners line up for the last race of the year: 4.5 km from the town hall. Midnight here comes at 10:00 UTC, when almost the whole world has already welcomed 2027.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fireworks from every yard",
+        "text": "At midnight hotels and many families set off their own fireworks, so the sky lights up over all the islands."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "The “tere” on Rurutu",
+        "text": "On Rurutu the New Year starts at church, then families eat at home and visit their elders. The next day the whole district joins the feast."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "An evening of Tahitian dance",
+        "text": "Hotels and restaurants on Tahiti and Moorea host New Year’s dinners with Tahitian dance, live music and DJs — tables are booked well ahead."
+      }
+    ],
+    "meta": {
+      "title": "French Polynesia New Year 2027: Tahiti | Time2Fest",
+      "description": "French Polynesia meets 2027 at 10:00 UTC: backyard and hotel fireworks, the New Year “tere” on Rurutu and Tahitian dance dinners on Tahiti and Moorea."
+    },
+    "kit": "pf-10"
+  },
+  "CK": {
+    "text": "The Cook Islands are among the last places on Earth to greet the New Year: they keep UTC−10 with no daylight saving, so their clocks run 22–23 hours behind New Zealand. By the time the islands count down to midnight, New Zealand is nearly through the first day of the year. The holiday lasts longer here, though: both 1 and 2 January are public holidays.\n\nOn Rarotonga, home to the capital Avarua, New Year's Eve means the beach, music and fireworks. Over Muri lagoon the fireworks returned in 2022 after a five-year break: people watched from the beach by the sailing club. And at Raemaru Park families welcomed 2026 together with a local band, Māori songs and the first fireworks of the year.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fireworks over Muri lagoon",
+        "text": "People see in midnight on Muri beach, by the widest part of the lagoon with its four small motu islets. In 2022 the fireworks were watched from the shore by the sailing club, with DJs playing from 5 pm."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "A family night in the park",
+        "text": "At Raemaru Park families listen to a local band playing Māori songs and 1980s hits, while children eat candy floss and bounce on an inflatable castle until the first fireworks of the year."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "Two days off in a row",
+        "text": "Nobody works on 1 and 2 January, so after a night of parties there is a whole extra day to rest. The ride home is with a sober driver — the police remind everyone of that before the holiday."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in the Cook Islands: Avarua | Time2Fest",
+      "description": "The Cook Islands are among the last to greet 2027, at midnight local time (10:00 UTC): fireworks over Muri lagoon, a family night and two days off."
+    },
+    "kit": "ck"
   }
 }

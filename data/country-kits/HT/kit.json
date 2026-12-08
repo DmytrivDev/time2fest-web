@@ -1,0 +1,104 @@
+{
+  "code": "HT",
+  "zone": "UTC-5",
+  "zoneId": "utc-0500",
+  "cityId": "port-au-prince",
+  "names": {
+    "uk": {
+      "name": "Гаїті",
+      "city": "Порт-о-Пренс",
+      "cityIn": "у Порт-о-Пренсі",
+      "countryIn": "на Гаїті",
+      "caps": "ГАЇТІ"
+    },
+    "en": {
+      "name": "Haiti",
+      "city": "Port-au-Prince",
+      "cityIn": "in Port-au-Prince",
+      "countryIn": "in Haiti",
+      "caps": "HAITI"
+    },
+    "es": {
+      "name": "Haití",
+      "city": "Puerto Príncipe",
+      "cityIn": "en Puerto Príncipe",
+      "countryIn": "en Haití",
+      "caps": "HAITÍ"
+    },
+    "fr": {
+      "name": "Haïti",
+      "city": "Port-au-Prince",
+      "cityIn": "à Port-au-Prince",
+      "countryIn": "en Haïti",
+      "caps": "HAÏTI"
+    }
+  },
+  "picto": "M1.5 37 H38.5 M2 37 V28 H7 M33 28 H38 V37 M2 30 H7 M33 30 H38 M3.6 37 V33 Q4.5 31.4 5.4 33 V37 M34.6 37 V33 Q35.5 31.4 36.4 33 V37 M7 37 V14 M11 37 V14 M15 37 V14 M25 37 V14 M29 37 V14 M33 37 V14 M6 14 H16 M24 14 H34 M7.6 14 V10.4 M10.4 14 V10.4 M11.6 14 V10.4 M14.4 14 V10.4 M25.6 14 V10.4 M28.4 14 V10.4 M29.6 14 V10.4 M32.4 14 V10.4 M7.2 10.4 C7.2 6.6 10.8 6.6 10.8 10.4 Z M11.2 10.4 C11.2 6.6 14.8 6.6 14.8 10.4 Z M25.2 10.4 C25.2 6.6 28.8 6.6 28.8 10.4 Z M29.2 10.4 C29.2 6.6 32.8 6.6 32.8 10.4 Z M9 7.6 V5 M13 7.6 V5 M27 7.6 V5 M31 7.6 V5 M15 22 L20 17.6 L25 22 M21.2 20.6 A1.2 1.2 0 1 1 18.8 20.6 A1.2 1.2 0 1 1 21.2 20.6 M17 37 V29.4 Q20 25 23 29.4 V37",
+  "flagColors": [
+    "#00209F",
+    "#D21034",
+    "#FFFFFF",
+    "#F1B517"
+  ],
+  "palette": 0,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Гаїті"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Haiti"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Haití"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "en Haïti"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

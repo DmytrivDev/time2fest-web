@@ -7198,5 +7198,257 @@
       "description": "Puerto Rico recibe 2027 a las 04:00 UTC: lechón y coquito en la mesa, doce uvas, un cubo de agua a la calle y fuegos sobre los barrios de San Juan."
     },
     "kit": "pr"
+  },
+  "CO": {
+    "text": "Pocos minutos antes de la medianoche, en las casas colombianas suena «Faltan cinco pa' las doce», y después de la última campanada llega «El año viejo» de Crescencio Salcedo, una canción de gratitud al año que se va. Todos se abrazan, se desean «feliz año» y salen a la calle a saludar a los vecinos. Mientras tanto, en los patios arde el «Año Viejo», un muñeco de ropa vieja, aserrín y periódico que se lleva todo lo que se quiere dejar atrás. Quien cree en los agüeros come doce uvas, se pone ropa interior amarilla, guarda lentejas en el bolsillo o da la vuelta a la manzana con una maleta.\n\nLa noche en Bogotá es fresca, de 6 a 10 °C, y en el centro del país las familias se reúnen alrededor de un asado con refajo. La Alcaldía pide dejar la pólvora en manos de profesionales certificados, y antes de las fiestas la terminal de transporte suma más de mil buses.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Quemar el Año Viejo",
+        "text": "En los patios se arma el «Año Viejo» con ropa gastada, aserrín y periódico. A medianoche, entre abrazos, se le prende fuego para despedir todo lo que pasó."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "La canción del año viejo",
+        "text": "Las familias esperan la medianoche con la radio: primero «Faltan cinco pa' las doce» y, tras las campanadas, «El año viejo». Luego todos salen a saludar a los vecinos."
+      },
+      {
+        "id": "t3",
+        "iconId": "ladle",
+        "title": "Paseo de olla el 1 de enero",
+        "text": "El primero de enero las familias cargan sus ollas y van a un río para cocinar juntas al aire libre."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Colombia: Bogotá | Time2Fest",
+      "description": "Colombia recibe 2027 a medianoche local (05:00 UTC): arde el muñeco del Año Viejo, suena «El año viejo» en la radio y Bogotá se reúne alrededor de un asado."
+    },
+    "kit": "co"
+  },
+  "EC": {
+    "text": "El invitado de honor de esta noche es un muñeco al que llaman simplemente «año viejo». Los ecuatorianos lo hacen con ropa vieja, cartón y aserrín, a menudo lo rellenan de petardos, lo sacan a pasear y lo sientan junto a la puerta en las últimas horas del año. Por las calles andan las «viudas»: hombres vestidos de luto que bromean con los conductores y piden una moneda para el «velorio». A medianoche los monigotes arden en plena calle, alguien lee el «testamento» burlón del año que se va y los jóvenes saltan sobre las llamas. Aún queda tiempo para las doce uvas, la vuelta a la manzana con maleta y la ropa interior amarilla para el dinero.\n\nLa leyenda más conocida sitúa el origen en Guayaquil: en 1895, durante una epidemia de fiebre amarilla, los vecinos quemaron la ropa de los difuntos con atados de paja. En diciembre de 2023, 16 cuadras de la calle 6 de Marzo se llenaron de monigotes de cartón. A medianoche, a las 05:00 UTC, la ciudad brilla con miles de fogatas: el Municipio solo permite quemar sobre calles de hormigón.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Quemar el año viejo",
+        "text": "A medianoche las familias prenden fuego a su monigote en plena calle y los jóvenes saltan sobre las llamas para dejar lo malo en el año que termina."
+      },
+      {
+        "id": "t2",
+        "iconId": "mask",
+        "title": "Las «viudas» del año viejo",
+        "text": "Hombres con vestidos negros, pelucas y maquillaje llamativo paran los carros, «lloran» al año que se va y piden en broma una moneda para su velorio."
+      },
+      {
+        "id": "t3",
+        "iconId": "grapes",
+        "title": "12 uvas y una maleta",
+        "text": "Cómete doce uvas pidiendo un deseo con cada una. Quien sueña con viajar da la vuelta a la manzana con una maleta, y la ropa interior amarilla, dicen, atrae el dinero."
+      }
+    ],
+    "meta": {
+      "title": "Ecuador, Año Nuevo 2027: Guayaquil | Time2Fest",
+      "description": "Ecuador recibe 2027 a las 05:00 UTC: en Guayaquil arden los años viejos, las «viudas» piden monedas a los carros y los jóvenes saltan sobre el fuego."
+    },
+    "kit": "ec-5"
+  },
+  "HT": {
+    "text": "En Haití el primer día del año es también el Día de la Independencia: el 1 de enero de 1804, en Gonaïves, se proclamó la primera nación libre de América Latina y el Caribe. Por eso en la mesa está la sopa joumou, de calabaza, res, papas y verduras, con fideos y pan. A los esclavizados que cultivaban la calabaza se les prohibía comerla; desde 2021 la sopa figura en la lista de patrimonio inmaterial de la UNESCO. Se empieza a cocinar el 31 de diciembre, se guarda una parte para los vecinos y el 2 de enero, Día de los Ancestros, la fiesta sigue en la mesa familiar.\n\nEn Puerto Príncipe la víspera se compran calabazas en los mercados, y la medianoche llega a las 05:00 UTC. La mañana del 1 de enero la sopa se comparte con la familia y los amigos cercanos; en Carrefour, en 2026, más de 300 personas compartieron una olla de joumou entre tambores, slam y baile. En los últimos años, las carreteras peligrosas han separado más de una vez a las familias justo ese día.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "ladle",
+        "title": "Sopa joumou al desayuno",
+        "text": "La calabaza, la res y las verduras se ponen al fuego el 31 de diciembre, y la mañana del 1 de enero la sopa caliente se toma con pan: el sabor de la libertad de 1804."
+      },
+      {
+        "id": "t2",
+        "iconId": "door",
+        "title": "Un plato para el vecino",
+        "text": "Las familias cocinan más de lo que comerán: para los vecinos que no pueden pagar la sopa y para los amigos invitados a la mesa; los barrios se reúnen en un konbit con una olla común."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Día de los Ancestros, 2 de enero",
+        "text": "Un segundo feriado seguido honra a quienes murieron por la libertad: ceremonias de día y, en casa, arroz con frijoles, carne frita y pikliz picante."
+      }
+    ],
+    "meta": {
+      "title": "Haití, Año Nuevo 2027: Puerto Príncipe | Time2Fest",
+      "description": "Haití recibe 2027 a las 05:00 UTC y celebra el 1 de enero su independencia: sopa joumou de calabaza, un plato para el vecino y mesas en Puerto Príncipe."
+    },
+    "kit": "ht"
+  },
+  "KY": {
+    "text": "La noche anterior al 1 de enero se llama desde hace mucho Old Year Night en las Islas Caimán, la noche del año viejo, y tradicionalmente se recibe en la iglesia, en un servicio de vigilia (watch night). Aquí el Año Nuevo cierra una larga temporada de fiestas: antes de Navidad, las familias llevaban arena blanca de la playa en cestas y la rastrillaban por sus patios hasta que brillaba como la nieve, y para la mesa horneaban los «heavy cakes» de ñame, yuca y papa. El 1 de enero es feriado nacional, y en esos días se cocinan tortuga, caracol rosado y burgaos en leche de coco.\n\nCerca de George Town, en el barrio de Camana Bay, la gente se reúne el 31 de diciembre en The Crescent con comida, bebidas, un DJ y fuegos artificiales; en 2018 estallaron justo con la cuenta atrás a la medianoche. La medianoche llega a Caimán a las 05:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Vigilia de watch night",
+        "text": "En la última noche del año los caimaneses van tradicionalmente a la iglesia a un servicio de vigilia y reciben la medianoche rezando: de ahí el viejo nombre de Old Year Night."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fuegos en Camana Bay",
+        "text": "El 31 de diciembre, en The Crescent de Camana Bay, pincha un DJ y los restaurantes se llenan, y la velada termina con fuegos artificiales que familias y amigos se reúnen a ver."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Tortuga y heavy cakes",
+        "text": "En los feriados, como el 1 de enero, se cocinan tortuga guisada, caracol rosado y burgaos en leche de coco, y en la mesa de fiesta no faltan los heavy cakes de ñame y yuca."
+      }
+    ],
+    "meta": {
+      "title": "Islas Caimán, Año Nuevo 2027: George Town | Time2Fest",
+      "description": "Las Islas Caimán reciben 2027 a las 05:00 UTC: vigilia de Old Year Night, fuegos artificiales en Camana Bay, junto a George Town, y tortuga en la mesa."
+    },
+    "kit": "ky"
+  },
+  "PA": {
+    "text": "Los muñecos de año viejo en Panamá dejaron hace tiempo de ser simples figuras de trapo. Desde mediados de diciembre, artistas locales exhiben a orillas de la Interamericana, en Bejuco de Chame y San Carlos, muñecos satíricos: políticos, famosos, protagonistas del año. A medianoche del 31 de diciembre se queman, y con ellos arde todo lo malo que dejó el año. En casa se comen doce uvas con las doce campanadas, se usa ropa interior amarilla para el dinero o roja para el amor, y algunos dan la vuelta a la cuadra con una maleta para viajar más.\n\nLa capital recibe 2027 junto al mar: la Alcaldía organiza la fiesta en la Cinta Costera, el paseo frente a la bahía, con salsa, música urbana y música típica. Un animador guía el conteo regresivo y, a medianoche, los fuegos artificiales salen durante diez minutos desde una barcaza en la bahía.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "La quema del muñeco",
+        "text": "A medianoche las familias queman el muñeco de año viejo, comprado en la carretera o hecho con paja y ropa vieja. Con él arde todo lo malo."
+      },
+      {
+        "id": "t2",
+        "iconId": "grapes",
+        "title": "Uvas y ropa amarilla",
+        "text": "Cómete doce uvas con las doce campanadas y, bajo la ropa de fiesta, ponte ropa interior amarilla para el dinero o roja para el amor."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre la bahía",
+        "text": "En la Cinta Costera suenan salsa y música típica, un animador cuenta los últimos segundos y a medianoche los fuegos salen de una barcaza durante diez minutos."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Panamá: Ciudad de Panamá | Time2Fest",
+      "description": "Panamá recibe 2027 a medianoche local (05:00 UTC): arden los muñecos de año viejo, caen las 12 uvas y los fuegos salen de una barcaza frente a la Cinta Costera."
+    },
+    "kit": "pa"
+  },
+  "TC": {
+    "text": "El gran espectáculo de Año Nuevo de las Islas Turcas y Caicos es la playa de Grace Bay, en Providenciales. Los primeros fuegos se lanzan allí hacia las nueve y las diez de la noche, y a medianoche varios complejos iluminan a la vez el cielo de la costa norte. En la playa arden grandes hogueras y tocan músicos, y los locales sirven caracol rebozado y pollo jerk; unos llevan su propia comida y bebida a la arena, otros ven los fuegos desde un barco. La temporada festiva arranca ya el 26 de diciembre, Boxing Day, con el festival Maskanoo: bandas de junkanoo con trajes de cartón pintado y fuegos artificiales de madrugada.\n\nCockburn Town, la capital en Grand Turk, recibe la medianoche a las 05:00 UTC con más calma: sus viejas casas de piedra caliza de estilo bermudeño bordean la playa a lo largo de Front Street, y las fuentes no mencionan grandes fuegos en la ciudad.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre Grace Bay",
+        "text": "Hacia las 21:00 y las 22:00 se lanzan fuegos pequeños sobre la playa de Grace Bay, y a medianoche estallan los principales sobre la costa norte de Providenciales."
+      },
+      {
+        "id": "t2",
+        "iconId": "flame",
+        "title": "Hogueras y caracol",
+        "text": "En las playas arden grandes hogueras, tocan músicos y los locales sirven caracol rebozado y pollo jerk: es una noche para toda la familia."
+      },
+      {
+        "id": "t3",
+        "iconId": "boat",
+        "title": "Fuegos desde el mar",
+        "text": "Algunos reciben la medianoche en el agua: los barcos salen al mar para ver de lejos los fuegos sobre la costa."
+      }
+    ],
+    "meta": {
+      "title": "Islas Turcas y Caicos, Año Nuevo 2027: Cockburn Town",
+      "description": "Las Islas Turcas y Caicos reciben 2027 a las 05:00 UTC: fuegos sobre la playa de Grace Bay, hogueras en la arena y una medianoche tranquila en Cockburn Town."
+    },
+    "kit": "tc"
+  },
+  "PN": {
+    "text": "Las islas Pitcairn son el territorio menos poblado del mundo: en 2023 vivían aquí de forma permanente 35 personas, todas en Adamstown. Así que el Año Nuevo es la fiesta de una sola comunidad pequeña. Llega en pleno verano austral: el 31 de diciembre el sol no se pone hasta las 19:33, diciembre es el mes más lluvioso y el 1 de enero es festivo oficial.\n\nLa mayoría de los isleños son adventistas del séptimo día, y la única iglesia de la isla está en Adamstown. 2027 empieza en viernes, así que la misma tarde del primer día comienza para ellos el sábado, su día de descanso. La gran fiesta propia de la isla llega tres semanas después: el Día de la Bounty, el 23 de enero, se quema una maqueta del barco de los amotinados.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "sun",
+        "title": "Festivo el 1 de enero",
+        "text": "El primer día del año es festivo oficial en las islas. Es pleno verano: amanece hacia las seis de la mañana y no oscurece hasta pasadas las siete y media."
+      },
+      {
+        "id": "t2",
+        "iconId": "sunset",
+        "title": "Sábado al atardecer",
+        "text": "Los adventistas guardan el sábado desde la tarde del viernes hasta la del sábado y no trabajan. El 1 de enero de 2027 cae en viernes, así que en Pitcairn el festivo de Año Nuevo enlaza con el descanso del sábado."
+      },
+      {
+        "id": "t3",
+        "iconId": "flame",
+        "title": "Día de la Bounty, 23 de enero",
+        "text": "No es Año Nuevo, sino la gran fiesta propia de la isla: la comunidad se reúne en una gran cena compartida y quema una maqueta de la Bounty en recuerdo del barco de los amotinados de 1790."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en las Islas Pitcairn: Adamstown | Time2Fest",
+      "description": "Las Islas Pitcairn reciben 2027 a medianoche local (08:00 UTC): una comunidad de 35 personas, noche de verano, festivo el 1 de enero y el sábado adventista."
+    },
+    "kit": "pn"
+  },
+  "PF": {
+    "text": "A medianoche del 31 de diciembre el cielo de la Polinesia Francesa se llena de fuegos artificiales: los lanzan los hoteles y, todavía más a menudo, las propias familias desde sus patios. En la isla de Rurutu el Año Nuevo es el «tere»: primero se va a la iglesia, luego se cena en casa con la familia y se visita a los mayores, y al día siguiente celebra todo el distrito. La antigua estación de la abundancia, Matari’i i ni’a, llega antes: el 20 de noviembre, festivo desde 2025.\n\nEn Tahití la Nochevieja suele pasarse en hoteles y restaurantes, con cena, danza tahitiana y DJ. Antes de la puesta de sol, en Faa’a, junto a Papeete, los corredores salen a la última carrera del año: 4,5 km desde el ayuntamiento. Aquí la medianoche llega a las 10:00 UTC, cuando casi todo el mundo ya ha recibido 2027.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuegos desde cada patio",
+        "text": "A medianoche los hoteles y muchas familias lanzan sus propios fuegos artificiales, y el cielo se ilumina sobre todas las islas."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "El «tere» de Rurutu",
+        "text": "En Rurutu el Año Nuevo empieza en la iglesia; después las familias cenan en casa y visitan a los mayores. Al día siguiente lo celebra todo el distrito."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Noche de danza tahitiana",
+        "text": "Hoteles y restaurantes de Tahití y Moorea organizan cenas de Nochevieja con danza tahitiana, música en vivo y DJ; las mesas se reservan con antelación."
+      }
+    ],
+    "meta": {
+      "title": "Polinesia Francesa, Año Nuevo 2027: Tahití | Time2Fest",
+      "description": "La Polinesia Francesa recibe 2027 a las 10:00 UTC: fuegos en patios y hoteles, el «tere» de Rurutu y cenas con danza tahitiana en Tahití y Moorea."
+    },
+    "kit": "pf-10"
+  },
+  "CK": {
+    "text": "Las Islas Cook están entre los últimos lugares del planeta en recibir el Año Nuevo: usan UTC−10, sin horario de verano, y sus relojes van 22 o 23 horas por detrás de Nueva Zelanda. Cuando las islas cuentan los segundos hasta la medianoche, en Nueva Zelanda ya termina el primer día del año. A cambio, aquí la fiesta dura más: el 1 y el 2 de enero son festivos.\n\nEn Rarotonga, donde está la capital, Avarua, la Nochevieja es playa, música y fuegos artificiales. Sobre la laguna de Muri los fuegos volvieron en 2022 tras cinco años de pausa: se vieron desde la playa junto al club de vela. Y en el parque Raemaru las familias recibieron 2026 con una banda local, canciones maoríes y los primeros fuegos del año.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre la laguna de Muri",
+        "text": "La medianoche se recibe en la playa de Muri, junto a la parte más ancha de la laguna, con sus cuatro islotes o motu. En 2022 los fuegos se vieron desde la orilla junto al club de vela, con DJ desde las cinco de la tarde."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Fiesta familiar en el parque",
+        "text": "En el parque Raemaru las familias escuchan a una banda local con canciones maoríes y éxitos de los 80, mientras los niños comen algodón de azúcar y saltan en un castillo hinchable hasta los primeros fuegos del año."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "Dos días de fiesta seguidos",
+        "text": "El 1 y el 2 de enero no se trabaja, así que tras una noche de fiesta queda un día entero para descansar. A casa se vuelve con un conductor sobrio: la policía lo recuerda antes de las fiestas."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en las Islas Cook: Avarua | Time2Fest",
+      "description": "Las Islas Cook reciben 2027 entre los últimos, a medianoche local (10:00 UTC): fuegos sobre la laguna de Muri, fiesta en familia y dos días festivos."
+    },
+    "kit": "ck"
   }
 }

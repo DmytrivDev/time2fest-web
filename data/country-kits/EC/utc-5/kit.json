@@ -1,0 +1,103 @@
+{
+  "code": "EC",
+  "zone": "UTC-5",
+  "zoneId": "utc-0500",
+  "cityId": "guayaquil",
+  "names": {
+    "uk": {
+      "name": "Еквадор",
+      "city": "Гуаякіль",
+      "cityIn": "у Гуаякілі",
+      "countryIn": "в Еквадорі",
+      "caps": "ЕКВАДОР"
+    },
+    "en": {
+      "name": "Ecuador",
+      "city": "Guayaquil",
+      "cityIn": "in Guayaquil",
+      "countryIn": "in Ecuador",
+      "caps": "ECUADOR"
+    },
+    "es": {
+      "name": "Ecuador",
+      "city": "Guayaquil",
+      "cityIn": "en Guayaquil",
+      "countryIn": "en Ecuador",
+      "caps": "ECUADOR"
+    },
+    "fr": {
+      "name": "Équateur",
+      "city": "Guayaquil",
+      "cityIn": "à Guayaquil",
+      "countryIn": "en Équateur",
+      "caps": "ÉQUATEUR"
+    }
+  },
+  "picto": "M20 3 V5.6 M16.4 9.6 Q20 4.6 23.6 9.6 Z M16.8 9.6 V15 H23.2 V9.6 M20 9.6 V15 M13.4 15 H26.6 M13.4 15 V12.6 H26.6 V15 M14.6 15 L17 17 M25.4 15 L23 17 M17 17 L14.6 34 M23 17 L25.4 34 M16.4 21.4 L23.1 17.4 M15.8 25.2 L23.6 21.2 M15.3 29 L24.1 25 M18.6 34 V31 A1.4 1.4 0 0 1 21.4 31 V34 M5 37.4 Q20 32.6 35 37.4 M11 34 H29",
+  "flagColors": [
+    "#FFD100",
+    "#0072CE",
+    "#EF3340"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "в Еквадорі"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Ecuador"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Ecuador"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "en Équateur"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

@@ -4525,6 +4525,150 @@
       "poster": "/media/what/what-fr-v2-poster.webp",
       "source": "film-fr-v2.mp4",
       "duration": 136
+    },
+    "country:CO": {
+      "src": "/media/photos/bogota.webp",
+      "alt": {
+        "uk": "Новорічна північ у Боготі: салют над вежею Кольпатрія з різнобарвним підсвіченням фасаду",
+        "en": "New Year’s midnight in Bogotá: fireworks over the Colpatria Tower with its multicoloured lit façade",
+        "es": "Medianoche de Año Nuevo en Bogotá: fuegos artificiales sobre la Torre Colpatria con la fachada iluminada de colores",
+        "fr": "Minuit du Nouvel An à Bogotá : feux d’artifice au-dessus de la tour Colpatria à la façade illuminée de couleurs"
+      },
+      "author": "Oscar David González",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:A%C3%B1o_Nuevo_en_la_Torre_Colpatria_(4238122816).jpg",
+      "position": {
+        "x": 60,
+        "y": 25
+      }
+    },
+    "country:EC": {
+      "src": "/media/photos/guayaquil.webp",
+      "alt": {
+        "uk": "Гуаякіль у перші хвилини 1 січня: на вулиці догоряють опудала, сусіди проводжають старий рік",
+        "en": "Guayaquil in the first minutes of 1 January: effigies burning out in the street as neighbours see off the old year",
+        "es": "Guayaquil en los primeros minutos del 1 de enero: los años viejos se consumen en la calle mientras los vecinos despiden el año",
+        "fr": "Guayaquil dans les premières minutes du 1er janvier : des effigies finissent de brûler dans la rue, les voisins disent adieu à l’année"
+      },
+      "author": "Agencia de Noticias ANDES (César Muñoz A.)",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Quema_de_a%C3%B1os_viejos_(15979407538).jpg",
+      "position": {
+        "x": 60,
+        "y": 55
+      }
+    },
+    "country:HT": {
+      "src": "/media/photos/port-au-prince.webp",
+      "alt": {
+        "uk": "Карнавал у Порт-о-Пренсі: танцівниці в жовто-червоних костюмах на Марсовому полі",
+        "en": "Carnival in Port-au-Prince: dancers in yellow and red costumes on the Champ de Mars",
+        "es": "Carnaval en Puerto Príncipe: bailarinas con trajes amarillos y rojos en el Champ de Mars",
+        "fr": "Carnaval à Port-au-Prince : danseuses en costumes jaunes et rouges sur le Champ-de-Mars"
+      },
+      "author": "Dade70",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carnaval_de_Port-au-Prince.jpg",
+      "position": {
+        "x": 50,
+        "y": 45
+      }
+    },
+    "country:KY": {
+      "src": "/media/photos/george-town.webp",
+      "alt": {
+        "uk": "Камана-Бей з висоти: гавань із причалами й яхтами, квартал біля Севен-Майл-Біч і Карибське море на обрії",
+        "en": "Camana Bay from above: a harbour with docks and yachts, the district by Seven Mile Beach and the Caribbean Sea on the horizon",
+        "es": "Camana Bay desde lo alto: un puerto con muelles y yates, el barrio junto a Seven Mile Beach y el mar Caribe en el horizonte",
+        "fr": "Camana Bay vue d’en haut : un port avec pontons et yachts, le quartier près de Seven Mile Beach et la mer des Caraïbes à l’horizon"
+      },
+      "author": "Triminow",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:CB_Harbour.jpg",
+      "position": {
+        "x": 55,
+        "y": 55
+      }
+    },
+    "country:PA": {
+      "src": "/media/photos/panama.webp",
+      "alt": {
+        "uk": "Салют над Мірадор-дель-Пасіфіко на Сінта-Костері — свято 500-річчя міста Панама",
+        "en": "Fireworks over the Mirador del Pacífico on the Cinta Costera, celebrating the 500th anniversary of Panama City",
+        "es": "Fuegos artificiales sobre el Mirador del Pacífico en la Cinta Costera, por los 500 años de la ciudad de Panamá",
+        "fr": "Feux d’artifice au-dessus du Mirador del Pacífico sur la Cinta Costera, pour les 500 ans de la ville de Panama"
+      },
+      "author": "Ciudad PMA500",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:3D_Mapping_500_a%C3%B1os_de_la_ciudad_de_Panam%C3%A1_2019_2.jpg",
+      "position": {
+        "x": 20,
+        "y": 40
+      }
+    },
+    "country:TC": {
+      "src": "/media/photos/cockburn-town.webp",
+      "alt": {
+        "uk": "Захід сонця над морем біля Гранд-Терка: дерев’яний пірс, пальма й світлі промені крізь хмари",
+        "en": "Sunset over the sea off Grand Turk: a wooden pier, a palm and pale rays through the clouds",
+        "es": "Puesta de sol sobre el mar en Gran Turca: un muelle de madera, una palmera y rayos de luz entre las nubes",
+        "fr": "Coucher de soleil sur la mer à Grand Turk : un ponton en bois, un palmier et des rayons de lumière à travers les nuages"
+      },
+      "author": "Joe deSousa",
+      "license": "CC0 1.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grand_Turk_Sunset_(46533718342).jpg",
+      "position": {
+        "x": 50,
+        "y": 55
+      }
+    },
+    "country:PN": {
+      "src": "/media/photos/pitcairn.webp",
+      "alt": {
+        "uk": "Адамстаун на зеленому схилі над океаном: будинки серед дерев, скелястий берег",
+        "en": "Adamstown on a green slope above the ocean: houses among the trees and a rocky shore",
+        "es": "Adamstown en una ladera verde sobre el océano: casas entre los árboles y una costa rocosa",
+        "fr": "Adamstown sur un versant vert au-dessus de l’océan : maisons parmi les arbres et côte rocheuse"
+      },
+      "author": "doublecnz",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Adamstown.jpg",
+      "position": {
+        "x": 50,
+        "y": 55
+      }
+    },
+    "country:PF": {
+      "src": "/media/photos/tahiti.webp",
+      "alt": {
+        "uk": "Гавань Папеете з порому: набережна з пальмами, будинки на зелених схилах, гори Таїті в хмарах",
+        "en": "Papeete harbour from the ferry: a palm-lined waterfront, houses on green slopes and Tahiti’s mountains in the clouds",
+        "es": "El puerto de Papeete desde el ferry: un malecón con palmeras, casas en laderas verdes y las montañas de Tahití entre nubes",
+        "fr": "Le port de Papeete depuis le ferry : front de mer bordé de palmiers, maisons sur les pentes vertes et montagnes de Tahiti dans les nuages"
+      },
+      "author": "Jérémie Silvestro",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rade_de_Papeete.jpg",
+      "position": {
+        "x": 45,
+        "y": 60
+      }
+    },
+    "country:CK": {
+      "src": "/media/photos/rarotonga.webp",
+      "alt": {
+        "uk": "Схід місяця над лагуною Мурі: силует острівця-моту з пальмами й місячна доріжка на тихій воді",
+        "en": "Moonrise over Muri Lagoon: the silhouette of a palm-covered motu and a moonlit path on the still water",
+        "es": "Salida de la luna sobre la laguna de Muri: la silueta de un motu con palmeras y un reflejo de luna en el agua quieta",
+        "fr": "Lever de lune sur le lagon de Muri : silhouette d’un motu couvert de palmiers et chemin de lune sur l’eau calme"
+      },
+      "author": "ogwen",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moonrise_at_Muri_Beach_-_panoramio.jpg",
+      "position": {
+        "x": 50,
+        "y": 45
+      }
     }
   }
 }

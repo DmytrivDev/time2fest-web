@@ -4374,6 +4374,168 @@
         "title": "Porto Rico, Nouvel An 2027 : San Juan | Time2Fest",
         "description": "Porto Rico accueille 2027 à minuit, soit 4 h UTC : lechón et coquito à table, douze raisins, un seau d'eau jeté dehors et feux d'artifice sur San Juan."
       }
+    },
+    "CO": {
+      "uk": {
+        "title": "Колумбія: Новий рік 2027 у Боготі | Time2Fest",
+        "description": "Колумбія зустрічає 2027 рік опівночі за місцевим часом (05:00 UTC): опудало «Аньйо В’єхо» у вогні, пісня «El año viejo» і асадо прохолодної ночі в Боготі."
+      },
+      "en": {
+        "title": "New Year in Colombia: Bogotá | Time2Fest",
+        "description": "Colombia greets 2027 at local midnight (05:00 UTC): the «Año Viejo» effigy goes up in flames, «El año viejo» plays on the radio and Bogotá gathers for asado."
+      },
+      "es": {
+        "title": "Año Nuevo en Colombia: Bogotá | Time2Fest",
+        "description": "Colombia recibe 2027 a medianoche local (05:00 UTC): arde el muñeco del Año Viejo, suena «El año viejo» en la radio y Bogotá se reúne alrededor de un asado."
+      },
+      "fr": {
+        "title": "Nouvel An en Colombie : Bogota | Time2Fest",
+        "description": "La Colombie fête 2027 à minuit heure locale (05:00 UTC) : le pantin « Año Viejo » brûle, « El año viejo » passe à la radio et Bogota se réunit pour l’asado."
+      }
+    },
+    "EC": {
+      "uk": {
+        "title": "Еквадор, Новий рік 2027: Гуаякіль | Time2Fest",
+        "description": "Еквадор зустрічає 2027 рік о 05:00 UTC: у Гуаякілі просто на вулицях горять опудала старого року, «вдови» збирають монетки, а молодь стрибає через вогонь."
+      },
+      "en": {
+        "title": "Ecuador New Year 2027: Guayaquil | Time2Fest",
+        "description": "Ecuador welcomes 2027 at 05:00 UTC: old-year effigies burn in Guayaquil's streets, «widows» beg drivers for coins and teens leap over the flames."
+      },
+      "es": {
+        "title": "Ecuador, Año Nuevo 2027: Guayaquil | Time2Fest",
+        "description": "Ecuador recibe 2027 a las 05:00 UTC: en Guayaquil arden los años viejos, las «viudas» piden monedas a los carros y los jóvenes saltan sobre el fuego."
+      },
+      "fr": {
+        "title": "Équateur, Nouvel An 2027 : Guayaquil | Time2Fest",
+        "description": "L'Équateur fête 2027 à minuit, soit 5 h UTC : à Guayaquil brûlent les effigies de la vieille année et des « veuves » quêtent des pièces aux voitures."
+      }
+    },
+    "HT": {
+      "uk": {
+        "title": "Гаїті, Новий рік 2027: Порт-о-Пренс | Time2Fest",
+        "description": "Гаїті зустрічає 2027 рік о 05:00 UTC, а 1 січня святкує День незалежності: суп жуму з гарбуза, миска для сусіда й родинний стіл у Порт-о-Пренсі."
+      },
+      "en": {
+        "title": "Haiti New Year 2027: Port-au-Prince | Time2Fest",
+        "description": "Haiti welcomes 2027 at 05:00 UTC and greets 1 January as Independence Day: squash soup joumou, a bowl for the neighbours, family tables in Port-au-Prince."
+      },
+      "es": {
+        "title": "Haití, Año Nuevo 2027: Puerto Príncipe | Time2Fest",
+        "description": "Haití recibe 2027 a las 05:00 UTC y celebra el 1 de enero su independencia: sopa joumou de calabaza, un plato para el vecino y mesas en Puerto Príncipe."
+      },
+      "fr": {
+        "title": "Haïti, Nouvel An 2027 : Port-au-Prince | Time2Fest",
+        "description": "Haïti entre en 2027 à 5 h UTC et fête le 1er janvier son Indépendance : soupe joumou au giraumon, un bol pour les voisins, tables familiales à Port-au-Prince."
+      }
+    },
+    "KY": {
+      "uk": {
+        "title": "Кайманові Острови, Новий рік 2027: Джордж-Таун | Time2Fest",
+        "description": "Кайманові Острови зустрічають 2027 рік о 05:00 UTC: нічна служба Old Year Night, салют у Камана-Бей біля Джордж-Тауна й черепаха на святковому столі."
+      },
+      "en": {
+        "title": "Cayman Islands New Year 2027: George Town | Time2Fest",
+        "description": "The Cayman Islands welcome 2027 at 05:00 UTC: Old Year Night watch services, fireworks at Camana Bay near George Town and stewed turtle on 1 January."
+      },
+      "es": {
+        "title": "Islas Caimán, Año Nuevo 2027: George Town | Time2Fest",
+        "description": "Las Islas Caimán reciben 2027 a las 05:00 UTC: vigilia de Old Year Night, fuegos artificiales en Camana Bay, junto a George Town, y tortuga en la mesa."
+      },
+      "fr": {
+        "title": "Îles Caïmans, Nouvel An 2027 : George Town | Time2Fest",
+        "description": "Îles Caïmans : 2027 arrive à minuit, soit 5 h UTC, avec la veillée d’Old Year Night à l’église, le feu d’artifice de Camana Bay et la tortue mijotée."
+      }
+    },
+    "PA": {
+      "uk": {
+        "title": "Панама: Новий рік 2027 у місті Панама | Time2Fest",
+        "description": "Панама зустрічає 2027 рік опівночі за місцевим часом (05:00 UTC): сатиричні муньєкос у вогні, 12 виноградин і салют із баржі над затокою біля Сінта-Костери."
+      },
+      "en": {
+        "title": "New Year in Panama: Panama City | Time2Fest",
+        "description": "Panama greets 2027 at local midnight (05:00 UTC): satirical muñecos burn, 12 grapes go with the chimes and fireworks rise from a barge off the Cinta Costera."
+      },
+      "es": {
+        "title": "Año Nuevo en Panamá: Ciudad de Panamá | Time2Fest",
+        "description": "Panamá recibe 2027 a medianoche local (05:00 UTC): arden los muñecos de año viejo, caen las 12 uvas y los fuegos salen de una barcaza frente a la Cinta Costera."
+      },
+      "fr": {
+        "title": "Nouvel An au Panama : Panama | Time2Fest",
+        "description": "Le Panama fête 2027 à minuit heure locale (05:00 UTC) : muñecos satiriques en feu, 12 raisins aux douze coups et feu d’artifice tiré d’une barge dans la baie."
+      }
+    },
+    "TC": {
+      "uk": {
+        "title": "Острови Теркс і Кайкос, Новий рік 2027: Коктаун",
+        "description": "Острови Теркс і Кайкос зустрічають 2027 рік о 05:00 UTC: салюти над пляжем Грейс-Бей, вогнища на піску, смажений стромбус і північ у тихому Коктауні."
+      },
+      "en": {
+        "title": "Turks and Caicos Islands New Year 2027: Cockburn Town | Time2Fest",
+        "description": "The Turks and Caicos Islands meet 2027 at 05:00 UTC: fireworks over Grace Bay Beach, bonfires on the sand, cracked conch and a quiet midnight in Cockburn Town."
+      },
+      "es": {
+        "title": "Islas Turcas y Caicos, Año Nuevo 2027: Cockburn Town",
+        "description": "Las Islas Turcas y Caicos reciben 2027 a las 05:00 UTC: fuegos sobre la playa de Grace Bay, hogueras en la arena y una medianoche tranquila en Cockburn Town."
+      },
+      "fr": {
+        "title": "Îles Turques-et-Caïques, Nouvel An 2027 : Cockburn Town",
+        "description": "Îles Turques-et-Caïques : 2027 arrive à minuit, soit 5 h UTC, avec feux d’artifice sur Grace Bay, feux de plage, lambi frit et minuit paisible à Cockburn Town."
+      }
+    },
+    "PN": {
+      "uk": {
+        "title": "Острови Піткерн: Новий рік 2027 в Адамстауні | Time2Fest",
+        "description": "Острови Піткерн зустрічають 2027 рік опівночі за місцевим часом (08:00 UTC): громада з 35 людей, літня ніч, вихідний 1 січня й адвентистська субота."
+      },
+      "en": {
+        "title": "New Year on the Pitcairn Islands: Adamstown | Time2Fest",
+        "description": "The Pitcairn Islands greet 2027 at local midnight (08:00 UTC): a community of 35 people, a short summer night, a holiday on 1 January and the Adventist Sabbath."
+      },
+      "es": {
+        "title": "Año Nuevo en las Islas Pitcairn: Adamstown | Time2Fest",
+        "description": "Las Islas Pitcairn reciben 2027 a medianoche local (08:00 UTC): una comunidad de 35 personas, noche de verano, festivo el 1 de enero y el sábado adventista."
+      },
+      "fr": {
+        "title": "Nouvel An aux Îles Pitcairn : Adamstown | Time2Fest",
+        "description": "Les Îles Pitcairn fêtent 2027 à minuit heure locale (08:00 UTC) : une communauté de 35 personnes, une nuit d’été, le 1er janvier férié et le sabbat adventiste."
+      }
+    },
+    "PF": {
+      "uk": {
+        "title": "Французька Полінезія, Новий рік 2027: Таїті",
+        "description": "Французька Полінезія зустрічає 2027 рік о 10:00 UTC: салюти з дворів і готелів, «тере» на Руруту й новорічні вечері з таїтянськими танцями на Таїті."
+      },
+      "en": {
+        "title": "French Polynesia New Year 2027: Tahiti | Time2Fest",
+        "description": "French Polynesia meets 2027 at 10:00 UTC: backyard and hotel fireworks, the New Year “tere” on Rurutu and Tahitian dance dinners on Tahiti and Moorea."
+      },
+      "es": {
+        "title": "Polinesia Francesa, Año Nuevo 2027: Tahití | Time2Fest",
+        "description": "La Polinesia Francesa recibe 2027 a las 10:00 UTC: fuegos en patios y hoteles, el «tere» de Rurutu y cenas con danza tahitiana en Tahití y Moorea."
+      },
+      "fr": {
+        "title": "Polynésie française, Nouvel An 2027 : Tahiti | Time2Fest",
+        "description": "La Polynésie française accueille 2027 à 10:00 UTC : feux d’artifice des familles et des hôtels, le « tere » de Rurutu et dîners dansés à Tahiti."
+      }
+    },
+    "CK": {
+      "uk": {
+        "title": "Острови Кука: Новий рік 2027 в Аваруа | Time2Fest",
+        "description": "Острови Кука зустрічають 2027 рік серед останніх: північ о 10:00 UTC, салют над лагуною Мурі, родинне свято в парку Раемару й два вихідні поспіль."
+      },
+      "en": {
+        "title": "New Year in the Cook Islands: Avarua | Time2Fest",
+        "description": "The Cook Islands are among the last to greet 2027, at midnight local time (10:00 UTC): fireworks over Muri lagoon, a family night and two days off."
+      },
+      "es": {
+        "title": "Año Nuevo en las Islas Cook: Avarua | Time2Fest",
+        "description": "Las Islas Cook reciben 2027 entre los últimos, a medianoche local (10:00 UTC): fuegos sobre la laguna de Muri, fiesta en familia y dos días festivos."
+      },
+      "fr": {
+        "title": "Nouvel An aux Îles Cook : Avarua | Time2Fest",
+        "description": "Les Îles Cook fêtent 2027 parmi les derniers, à minuit heure locale (10:00 UTC) : feu d’artifice sur le lagon de Muri, fête en famille et deux jours fériés."
+      }
     }
   }
 }
