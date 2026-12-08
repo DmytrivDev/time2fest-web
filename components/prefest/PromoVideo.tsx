@@ -94,8 +94,10 @@ function Cover({
       <span className={c.pill} aria-hidden="true">
         <span className={c.ico}>
           <svg viewBox="0 0 24 24">
+            {/* Трикутник центровано за центром мас, а не за рамкою: зсув 0.19 виміряно по відмальованій формі із заокругленими кутами. */}
             <path
               d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"
+              transform="translate(0.19 0)"
               fill="currentColor"
             />
           </svg>

@@ -12,7 +12,7 @@ Estos términos explican cómo puede usted usar time2fest.com y sus subdominios 
 
 ## Quiénes somos {#who}
 
-El sitio lo gestiona Time2Fest, con sede en Ucrania («nosotros»). Contacto: support@time2fest.com.
+El sitio lo gestiona Andrii Dmytriv, persona física con sede en Ucrania, bajo el nombre Time2Fest («nosotros»). Contacto: support@time2fest.com.
 
 ## Qué se aplica hoy {#today}
 

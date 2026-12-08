@@ -8,7 +8,7 @@
 
 ## Who we are {#who}
 
-time2fest.com is run by Time2Fest, based in Ukraine (“we”, “us”). We are responsible (the controller) for the data described below. Contact for any privacy question or request: support@time2fest.com.
+time2fest.com is run by Andrii Dmytriv, an individual based in Ukraine, under the name Time2Fest (“we”, “us”). We are responsible (the controller) for the data described below. Contact for any privacy question or request: support@time2fest.com.
 
 ## On this site today {#today}
 

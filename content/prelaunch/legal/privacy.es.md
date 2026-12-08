@@ -8,7 +8,7 @@
 
 ## Quiénes somos {#who}
 
-time2fest.com lo gestiona Time2Fest, con sede en Ucrania («nosotros»). Somos responsables (el responsable del tratamiento) de los datos descritos a continuación. Contacto para cualquier pregunta o solicitud sobre privacidad: support@time2fest.com.
+time2fest.com lo gestiona Andrii Dmytriv, persona física con sede en Ucrania, bajo el nombre Time2Fest («nosotros»). Somos responsables (el responsable del tratamiento) de los datos descritos a continuación. Contacto para cualquier pregunta o solicitud sobre privacidad: support@time2fest.com.
 
 ## En este sitio hoy {#today}
 

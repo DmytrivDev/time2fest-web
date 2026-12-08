@@ -40,6 +40,7 @@ const GROUPS: {
     links: [
       { key: 'pass', path: PAGES.pass },
       { key: 'pricing', path: PAGES.pricing },
+      { key: 'help', path: PAGES.help },
     ],
   },
   {

@@ -12,7 +12,7 @@ Ces conditions expliquent comment vous pouvez utiliser time2fest.com et ses sous
 
 ## Qui nous sommes {#who}
 
-Le site est exploité par Time2Fest, établi en Ukraine (« nous »). Contact : support@time2fest.com.
+Le site est exploité par Andrii Dmytriv, personne physique établie en Ukraine, sous le nom Time2Fest (« nous »). Contact : support@time2fest.com.
 
 ## Ce qui s’applique aujourd’hui {#today}
 

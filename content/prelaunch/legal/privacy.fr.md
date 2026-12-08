@@ -8,7 +8,7 @@
 
 ## Qui nous sommes {#who}
 
-time2fest.com est exploité par Time2Fest, établi en Ukraine (« nous »). Nous sommes responsables (le responsable du traitement) des données décrites ci-dessous. Contact pour toute question ou demande relative à la vie privée : support@time2fest.com.
+time2fest.com est exploité par Andrii Dmytriv, personne physique établie en Ukraine, sous le nom Time2Fest (« nous »). Nous sommes responsables (le responsable du traitement) des données décrites ci-dessous. Contact pour toute question ou demande relative à la vie privée : support@time2fest.com.
 
 ## Sur ce site aujourd’hui {#today}
 

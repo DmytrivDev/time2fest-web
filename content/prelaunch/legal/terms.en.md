@@ -12,7 +12,7 @@ These terms explain how you may use time2fest.com and its subdomains (the “sit
 
 ## Who we are {#who}
 
-The site is run by Time2Fest, based in Ukraine (“we”, “us”). Contact: support@time2fest.com.
+The site is run by Andrii Dmytriv, an individual based in Ukraine, under the name Time2Fest (“we”, “us”). Contact: support@time2fest.com.
 
 ## What applies today {#today}
 
