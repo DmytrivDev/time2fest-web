@@ -109,6 +109,13 @@
 .ctaRow {
   margin-top: 32px;
 }
+/* Питання над кнопками пасу (time2fest.com, 2026-12-09). */
+.ctaAsk {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 0 0 14px !important;
+}
 .cdBox {
   justify-self: end;
   display: flex;

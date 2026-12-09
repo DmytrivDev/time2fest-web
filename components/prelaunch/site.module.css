@@ -562,9 +562,10 @@
     max-height: max(480px, calc(100vh - 65px - 20px));
     max-height: max(480px, calc(100dvh - 65px - 20px));
   }
+  /* Перший екран вищий (2026-12-09): розклад опускається нижче, питання й кнопки пасу — у першому екрані. */
   .heroFit.heroFit {
-    min-height: max(520px, min(700px, calc(100vh - 65px - 20px)));
-    min-height: max(520px, min(700px, calc(100dvh - 65px - 20px)));
+    min-height: max(560px, min(800px, calc(100vh - 65px)));
+    min-height: max(560px, min(800px, calc(100dvh - 65px)));
   }
 }
 

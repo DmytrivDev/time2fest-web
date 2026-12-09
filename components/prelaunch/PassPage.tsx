@@ -61,9 +61,11 @@ function Body() {
         }}
       />
       <section
+        id="buy"
         aria-label={t('buyTitle')}
         className={cn('t2f-chat-log t2f-slot-body', ps.card, pl.buyCard)}
         data-block="pass-buy"
+        style={{ scrollMarginTop: '5rem' }}
       >
         {/* Пакет 4.8 (як на Vercel): меню, сповіщення та інші вікна на десктопі стають на місце картки оформлення —
             `#chat-slot` усередині картки; закрили — оформлення повертається з усім уже введеним (воно лише сховане). На

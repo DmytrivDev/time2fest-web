@@ -192,10 +192,10 @@ function SignupForm({ flow, stream, onSwitchMode }: { flow: AuthFlow; stream: bo
         </>
       )}
       <GoogleFailed flow={flow} />
-      <GoogleButton primary label={t('signup.google')} onClick={flow.startGoogle} className={stream ? s.mt16 : s.mt24} />
+      <GoogleButton primary label={t('signup.google')} onClick={flow.startGoogle} className={stream ? s.mt16 : s.mt24} trackingId="signup-google" />
       <Separator label={t('signin.orEmail')} margin={stream ? '16px 0' : undefined} />
       <EmailField value={flow.email} onChange={flow.setEmail} error={err} hint={t('email.hintSignup')} readOnly={flow.sending} />
-      <BusyButton busy={flow.sending} busyLabel={t('sending')} className={stream ? s.mt12 : s.mt16} action="send-code">
+      <BusyButton busy={flow.sending} busyLabel={t('sending')} className={stream ? s.mt12 : s.mt16} action="send-code" trackingId="signup-email">
         {t('email.submit')}
       </BusyButton>
       <OfflineLine flow={flow} />

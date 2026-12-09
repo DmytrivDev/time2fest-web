@@ -13,6 +13,7 @@ import { PrefestHero } from '@/components/prefest/PrefestHero';
 import { PrefestMap } from '@/components/prefest/PrefestMap';
 import { ScheduleRail } from '@/components/prefest/ScheduleRail';
 import { WhatIs } from '@/components/prefest/WhatIs';
+import { localeHref, PAGES } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteShell } from './SiteShell';
 import { useSiteMapPrefest } from './useSiteMapPrefest';
@@ -24,9 +25,11 @@ function SiteMap() {
 }
 
 export function HomePage({ site }: { site: SiteData }) {
+  const pass = localeHref(site.locale, PAGES.pass);
   return (
     <SiteShell site={site} current="home" page="S-PL-HOME" overlay>
-      <PrefestHero className={s.heroFit} />
+      {/* Перший екран: питання й кнопки пасу замість календаря й розкладу (рішення власника 2026-12-09). */}
+      <PrefestHero className={s.heroFit} passCta={{ buyHref: `${pass}#buy`, perksHref: `${pass}#perks` }} />
       <ScheduleRail />
       {/* Ролик «Що таке Time2Fest» — одразу під розкладом, якомога вище (рішення власника 2026-12-07). */}
       <WhatIs />

@@ -98,9 +98,9 @@ export function Separator({ label, margin }: { label: string; margin?: string })
 }
 
 /** Google. `primary` — головна (коралова) кнопка кроку входу; у купівлі пасу головна — оплата, тож там Google спокійна. */
-export function GoogleButton({ label, onClick, className, primary }: { label: string; onClick: () => void; className?: string; primary?: boolean }) {
+export function GoogleButton({ label, onClick, className, primary, trackingId }: { label: string; onClick: () => void; className?: string; primary?: boolean; trackingId?: string }) {
   return (
-    <button type="button" onClick={onClick} className={cn('t2f-focus', s.btn, primary ? s.coral : s.second, className)} data-action="google">
+    <button type="button" onClick={onClick} className={cn('t2f-focus', s.btn, primary ? s.coral : s.second, className)} data-action="google" plerdy-tracking-id={trackingId}>
       <GoogleMark />
       {label}
     </button>
@@ -125,6 +125,7 @@ export function BusyButton({
   onClick,
   className,
   action,
+  trackingId,
 }: {
   busy: boolean;
   busyLabel: string;
@@ -134,6 +135,8 @@ export function BusyButton({
   onClick?: () => void;
   className?: string;
   action?: string;
+  /** Мітка події Plerdy (`plerdy-tracking-id`), стабільна між збірками. */
+  trackingId?: string;
 }) {
   return (
     <button
@@ -149,6 +152,7 @@ export function BusyButton({
       }}
       className={cn('t2f-focus', s.btn, s[tone], busy && s.busy, className)}
       data-action={action}
+      plerdy-tracking-id={trackingId}
     >
       {busy ? <BusyDot /> : null}
       {busy ? busyLabel : children}
@@ -479,12 +483,12 @@ function GetPassButton({ toPage, className, children }: { toPage?: boolean; clas
   const path = useSitePath();
   if (toPage)
     return (
-      <NextLink href={path('pass')} className={className} data-action="get-pass">
+      <NextLink href={path('pass')} className={className} data-action="get-pass" plerdy-tracking-id="pass-from-auth">
         {children}
       </NextLink>
     );
   return (
-    <button type="button" onClick={() => getPass()} className={className} data-action="get-pass">
+    <button type="button" onClick={() => getPass()} className={className} data-action="get-pass" plerdy-tracking-id="pass-from-auth">
       {children}
     </button>
   );

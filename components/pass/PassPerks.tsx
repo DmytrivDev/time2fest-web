@@ -255,7 +255,7 @@ export function PassPerksShowcase() {
   const [active, setActive] = useState<PerkKey>('schedule');
   const current = SHOWCASE_PERKS.find((p) => p.key === active);
   return (
-    <section aria-labelledby="pass-perks-title" className={s.perks} data-block="pass-perks">
+    <section id="perks" aria-labelledby="pass-perks-title" className={s.perks} data-block="pass-perks" style={{ scrollMarginTop: '5rem' }}>
       <span className={s.eyebrow}>
         <Icon name="spark" size={16} />
         {t('eyebrow')}

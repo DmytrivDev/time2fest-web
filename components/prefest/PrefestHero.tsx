@@ -5,6 +5,7 @@
  * canvas, відлік до першої півночі у світі та кнопки «Додати в календар» / «Дивитися розклад». З «менше руху» —
  * лише нерухомий кадр. Шапка — окремий компонент поверх банера (звідси верхній відступ 150).
  */
+import NextLink from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/primitives/Icon';
@@ -225,7 +226,16 @@ const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
 type Unit = 'days' | 'hours' | 'minutes' | 'seconds';
 
 /** `className` — доповнення висоти банера на передстартовому сайті (`heroFit`); демо — без нього. */
-export function PrefestHero({ className }: { className?: string } = {}) {
+/**
+ * `passCta` (time2fest.com, рішення власника 2026-12-09): замість «Додати в календар» і «Дивитися розклад» — питання й
+ * дві кнопки пасу на відстані одного кліку: «Купити пас» (до картки оформлення) і «Що дає пас» (до можливостей).
+ */
+export interface HeroPassCta {
+  buyHref: string;
+  perksHref: string;
+}
+
+export function PrefestHero({ className, passCta }: { className?: string; passCta?: HeroPassCta } = {}) {
   const t = useTranslations('prefest.hero');
   const tRoot = useTranslations('prefest');
   const { model, site } = usePrefest();
@@ -297,6 +307,20 @@ export function PrefestHero({ className }: { className?: string } = {}) {
           <p className={h.lead}>
             {t('lead')} <b>{t('leadFree')}</b>
           </p>
+          {passCta ? (
+            <div className={h.ctaRow} data-row="hero-pass">
+              <p className={h.ctaAsk}>{t('passAsk')}</p>
+              <div className={s.cta}>
+                <NextLink href={passCta.buyHref} className={cn(s.btn, s.btnCoral)} plerdy-tracking-id="pass-hero">
+                  <Icon name="ticket" size={20} />
+                  {t('passBuy')}
+                </NextLink>
+                <NextLink href={passCta.perksHref} className={cn(s.btn, s.btnGhost)} plerdy-tracking-id="pass-hero-perks">
+                  {t('passWhat')}
+                </NextLink>
+              </div>
+            </div>
+          ) : (
           <div className={cn(s.cta, h.ctaRow)}>
             <button
               type="button"
@@ -321,6 +345,7 @@ export function PrefestHero({ className }: { className?: string } = {}) {
               {t('seeSchedule')}
             </a>
           </div>
+          )}
         </div>
         <div className={h.cdBox}>
           <span className={h.cdLabel}>{t('countdownLabel')}</span>
