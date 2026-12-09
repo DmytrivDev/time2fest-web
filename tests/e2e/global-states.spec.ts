@@ -67,7 +67,7 @@ test.describe('Офлайн (quickstart 12)', () => {
 test.describe('Неіснуюча адреса (quickstart 13)', () => {
   test('404 з «На головну» і «Список країн»', async ({ page, ytStub }) => {
     void ytStub;
-    await page.goto('/takoi-storinky-nemaie/');
+    await page.goto('/uk/takoi-storinky-nemaie/');
     await expect(
       page.getByRole('heading', { level: 1, name: 'Такої сторінки немає' }),
     ).toBeVisible();
@@ -75,7 +75,7 @@ test.describe('Неіснуюча адреса (quickstart 13)', () => {
     const list = page.getByRole('main').getByRole('link', { name: 'Список країн' });
     await expect(home).toBeVisible();
     await expect(list).toBeVisible();
-    await expect(home).toHaveAttribute('href', '/');
+    await expect(home).toHaveAttribute('href', '/uk/');
     await expect(list).toHaveAttribute('href', /\/countries\/?$/);
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();

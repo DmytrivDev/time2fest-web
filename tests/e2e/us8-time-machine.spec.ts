@@ -90,7 +90,7 @@ test.describe('US8 · параметри адреси', () => {
     });
     // Server clock (AC-62): an invalid t is a warning and NO door POST; the page shows the server state, not the default start.
     if (inServerClock()) await setDoorClock(request, { at: Date.parse(DEFAULT_START), speed: 1 });
-    await page.goto('/?t=ось-не-дата&panel=1');
+    await page.goto('/uk/?t=ось-не-дата&panel=1');
     await waitForTimeApi(page);
     const at = await nowMs(page);
     const def = Date.parse(DEFAULT_START);
@@ -104,7 +104,7 @@ test.describe('US8 · параметри адреси', () => {
   test('без параметрів — старт о 01:38 за Києвом, далі звичайний хід', async ({ page, request }) => {
     // Server clock (AC-59): without params the page takes the door state, so the door is set to the default start first.
     if (inServerClock()) await setDoorClock(request, { at: Date.parse(DEFAULT_START), speed: 1 });
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     const at = await nowMs(page);
     expect(at - Date.parse(DEFAULT_START)).toBeGreaterThanOrEqual(0);
@@ -120,7 +120,7 @@ test.describe('US8 · параметри адреси', () => {
       page.on('request', (r) => {
         if (r.method() === 'POST' && r.url().includes('/api/_test/clock')) posts.push(r.url());
       });
-      await page.goto('/?speed=1000');
+      await page.goto('/uk/?speed=1000');
       await waitForTimeApi(page);
       await page.waitForTimeout(1_500);
       expect(posts, 'AC-62: невірний speed не доходить до дверей').toEqual([]);
@@ -146,7 +146,7 @@ test.describe('US8 · параметри адреси', () => {
     expect(Math.abs((await nowMs(page)) - target)).toBeLessThan(100);
 
     // Нова навігація без параметрів: час із сеансу, а не стартовий.
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     expect(Math.abs((await nowMs(page)) - target)).toBeLessThan(100);
     const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('t2f:session:timeMachine') ?? 'null'));
@@ -175,7 +175,7 @@ test.describe('US8 · прихована панель', () => {
   });
 
   test('?panel=1 відкриває одразу; показує час, швидкість і джерело', async ({ page }) => {
-    await gotoAt(page, '2027-01-01T02:00:10+02:00', 0, '/?panel=1');
+    await gotoAt(page, '2027-01-01T02:00:10+02:00', 0, '/uk/?panel=1');
     const p = panel(page);
     await expect(p).toBeVisible();
     await expect(p).toHaveAttribute('aria-modal', 'false');
@@ -186,7 +186,7 @@ test.describe('US8 · прихована панель', () => {
   });
 
   test('швидкість, стрибки й «Застосувати» керують часом', async ({ page }) => {
-    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/?panel=1');
+    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/?panel=1');
     const p = panel(page);
     await p.getByRole('radio', { name: '×10' }).click();
     await expectSpeed(page, 10);
@@ -213,7 +213,7 @@ test.describe('US8 · прихована панель', () => {
   });
 
   test('панель не перекриває плеєр і не блокує сторінку', async ({ page }) => {
-    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/?panel=1');
+    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/?panel=1');
     const p = panel(page);
     await expect(p).toBeVisible();
     await expectNothingOverPlayer(page);

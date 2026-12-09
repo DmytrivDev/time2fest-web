@@ -139,7 +139,7 @@ test.describe('US6 · пропозиція пасу після 2-го Новог
     await gotoAt(page, LONDON_PLUS_6, 0);
     await slot(page).getByRole('button', { name: 'Оформити пас · $7' }).click();
     await expect(page.getByRole('dialog', { name: 'Новорічний пас' })).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe('/');
+    expect(new URL(page.url()).pathname).toBe('/uk/');
     const acted = await page.evaluate(
       () =>
         (JSON.parse(localStorage.getItem('t2f:guest:v1') ?? '{}').state?.offers?.history ?? []).find(
@@ -191,7 +191,7 @@ test.describe('US6 · пропозиція пасу після 2-го Новог
     await slot(page).getByRole('button', { name: 'Детальніше' }).locator('visible=true').click();
     await expect(page.getByRole('heading', { level: 2, name: 'Що дає Новорічний пас' })).toHaveCount(0);
     await expect
-      .poll(async () => (await page.getByRole('dialog', { name: 'Новорічний пас' }).count()) > 0 || new URL(page.url()).pathname === '/pass/')
+      .poll(async () => (await page.getByRole('dialog', { name: 'Новорічний пас' }).count()) > 0 || new URL(page.url()).pathname === '/uk/pass/')
       .toBe(true);
   });
 
@@ -260,7 +260,7 @@ test.describe('US6 · тост замість чайових', () => {
     const all = strip.locator('[data-action="toast-all"]');
     await expect(all).toBeVisible();
     await expect(all).toHaveText('Усі тости');
-    await expect(all).toHaveAttribute('href', /^\/support\/?$/);
+    await expect(all).toHaveAttribute('href', /^\/uk\/support\/?$/);
     await all.click();
     await expect(page).toHaveURL(/\/support\//, { timeout: 20_000 });
     await expect(page.getByRole('heading', { level: 1, name: 'Тости світу' })).toBeVisible();
@@ -274,7 +274,7 @@ test.describe('US6 · тост замість чайових', () => {
     await gotoAt(page, AZORES_PLUS_6, 0);
     const card = page.locator('[data-toast-strip] [data-action="toast-card"]');
     await expect(card).toBeVisible({ timeout: 10_000 });
-    await expect(card).toHaveAttribute('href', /^\/support\/?$/);
+    await expect(card).toHaveAttribute('href', /^\/uk\/support\/?$/);
     await card.click();
     await expect(page).toHaveURL(/\/support\//, { timeout: 20_000 });
   });

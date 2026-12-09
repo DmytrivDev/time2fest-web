@@ -27,6 +27,7 @@ const baseURL = process.env.T2F_E2E_BASE ?? (port ? `http://127.0.0.1:${port}` :
 // Many other domain specs also set the time machine (`?t=`, `gotoAt`) and so move the same server clock: in this
 // config every project runs on ONE worker (two parallel workers made them overwrite each other's clock).
 // `server-clock` needs T2F_E2E_SERVER=http://127.0.0.1:<server port> (test doors answer on loopback only).
+// SPEC-25: the integration build is assembled per locale; specs open the Ukrainian site at `/uk/…` (en = root, es/fr under `/<l>/`).
 // `edge-offline` is a separate project against a production-mode edge: see tests/e2e/edge-offline/server-stopped.spec.ts.
 //
 // Matching is by path under tests/e2e (testMatch/testIgnore), never by a worktree-path grep: a worktree named

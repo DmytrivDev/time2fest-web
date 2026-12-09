@@ -25,7 +25,7 @@ test.afterEach(async ({ request }) => {
 test('signed-out buyer signs in by code in the card, pays on the fake Creem page, returns with two strips; the bell shows both', async ({ page, request, baseURL }) => {
   const email = uniqEmail('http');
   const orderId = trackOrderId(page);
-  await page.goto('/pass/');
+  await page.goto('/uk/pass/');
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();
   // AC-53: perks split into «Доступно одразу» / «З 31.12»; FAQ says 30 days.
   await expect(page.getByText('Доступно одразу').first()).toBeVisible();
@@ -71,7 +71,7 @@ test('signed-out buyer signs in by code in the card, pays on the fake Creem page
   await expect(page).toHaveURL(/\/signup\/$/, { timeout: 20_000 });
   expect(orderId()).not.toBe('');
 
-  await page.goto('/pass/');
+  await page.goto('/uk/pass/');
   await expect(page.getByText(/Твій пас уже діє|Пас активний/).first()).toBeVisible({ timeout: 20_000 });
   const session = await (await page.request.get(`${SERVER}/api/auth/get-session`)).json();
   expect((session as { value: { hasPass: boolean } }).value.hasPass).toBe(true);
@@ -80,7 +80,7 @@ test('signed-out buyer signs in by code in the card, pays on the fake Creem page
 test('Google in the card (fake OIDC) returns to /pass/ signed in with the consents (AC-21b)', async ({ page, request }) => {
   const sub = `g-${Date.now().toString(36)}`;
   const form = (await door(request, '/api/_test/auth/google-user', { sub, email: `${sub}@example.com`, emailVerified: true, name: 'Taras' })) as { username: string; claims: string };
-  await page.goto('/pass/');
+  await page.goto('/uk/pass/');
   await signInCard(page).getByRole('button', { name: /Google/ }).click();
   await page.waitForURL(/127\.0\.0\.1:8091/, { timeout: 20_000 });
   await page.locator('input[name="username"]').fill(form.username);
@@ -89,8 +89,8 @@ test('Google in the card (fake OIDC) returns to /pass/ signed in with the consen
   // Locally the callback lands on the server port; the session cookie is shared by 127.0.0.1, so the return path is opened on the site origin.
   await page.waitForURL((u) => u.port !== '8091' && /signin=google/.test(u.search), { timeout: 30_000 });
   const back = new URL(page.url());
-  expect(back.pathname.replace(/\/$/, '')).toBe('/pass');
-  await page.goto(`/pass/${back.search}`);
+  expect(back.pathname.replace(/\/$/, '')).toBe('/uk/pass');
+  await page.goto(`/uk/pass/${back.search}`);
   const done = page.getByRole('button', { name: 'Готово' });
   if (await done.isVisible({ timeout: 10_000 }).catch(() => false)) await done.click();
   await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
@@ -108,14 +108,14 @@ test('signed-in buyer: refund in the Creem dashboard -> state 9 «Оплату �
   const sess = (await (await page.request.get(`${origin}/api/auth/get-session`)).json()) as { value: { user: { id: string } } };
   await door(request, '/api/_test/rights/profile-seed', { subject: sess.value.user.id, nick: 'Олена', flagCode: 'UA' });
 
-  await page.goto('/pass/');
+  await page.goto('/uk/pass/');
   await expect(page.locator('[data-row="consent"]')).toBeVisible();
   await page.locator('[data-consent="age18"]').focus();
   await consentAndPay(page);
   await payOnFake(page);
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 60_000 });
 
-  await page.goto('/account/');
+  await page.goto('/uk/account/');
   await expect(page.locator('[data-block="pass-plaque"]')).toHaveAttribute('data-pass', 'active', { timeout: 20_000 });
 
   const tx = (await (await request.get(`${FAKE}/v1/transactions/search?page_size=5`, { headers: { 'x-api-key': API_KEY } })).json()) as { items: { id: string }[] };
@@ -125,7 +125,7 @@ test('signed-in buyer: refund in the Creem dashboard -> state 9 «Оплату �
     .poll(async () => ((await (await page.request.get(`${SERVER}/api/auth/get-session`)).json()) as { value: { passRefund?: { status: string } } }).value.passRefund?.status, { timeout: 30_000 })
     .toBe('refunded');
 
-  await page.goto('/account/');
+  await page.goto('/uk/account/');
   const plaque = page.locator('[data-block="pass-plaque"]');
   await expect(plaque).toHaveAttribute('data-pass', 'refunded', { timeout: 20_000 });
   await expect(plaque).toContainText('Оплату повернено, пас вимкнено');

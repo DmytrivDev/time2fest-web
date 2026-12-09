@@ -15,7 +15,7 @@ const dockMode = (page: import('@playwright/test').Page) => page.locator('[data-
 const headerTop = (page: import('@playwright/test').Page) => page.locator('[data-header-dock] > header').evaluate((e) => e.getBoundingClientRect().top);
 
 test('сторінка з плеєром: у потоці → закріплена після плеєра → назад у потік', async ({ page }) => {
-  await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/');
+  await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/');
   await page.waitForSelector('[data-player-slot="main"]');
   expect(await dockMode(page)).toBe('flow');
   const slotBottom = await page.locator('[data-player-slot="main"]').evaluate((e) => e.getBoundingClientRect().bottom + window.scrollY);
@@ -39,7 +39,7 @@ test('сторінка з плеєром: у потоці → закріплен
 });
 
 test('сторінка без плеєра: шапка липка завжди', async ({ page }) => {
-  await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/countries/');
+  await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/countries/');
   await page.waitForSelector('[data-header-dock]');
   await page.waitForTimeout(300);
   expect(await dockMode(page)).toBe('sticky');

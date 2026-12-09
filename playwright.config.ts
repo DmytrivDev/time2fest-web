@@ -22,11 +22,13 @@ export default defineConfig({
       command: 'pnpm dev:test',
       // Готовність — за файлом саме нашого сайту: чужий процес на порту 3000 (інший проєкт) не пройде перевірку, і прогін
       // не «перевикористає» його, а впаде з «порт зайнятий» (знахідка 2026-11-19: Remotion на :3000 і reuseExistingServer).
-      url: 'http://localhost:3000/brand/logo.png',
+      // SPEC-25: `pnpm dev:test` builds the uk site (basePath `/uk`), so its public files live under `/uk/`.
+      url: 'http://localhost:3000/uk/brand/logo.png',
       reuseExistingServer: true,
       timeout: 120_000,
     },
     {
+      // `pnpm build` assembles every locale into `out` (en at the root, uk/es/fr under `/<l>/`); the prod spec opens `/uk/…`.
       command: 'pnpm build && npx --yes serve@14 out -l 3100',
       url: 'http://localhost:3100/brand/logo.png',
       reuseExistingServer: true,

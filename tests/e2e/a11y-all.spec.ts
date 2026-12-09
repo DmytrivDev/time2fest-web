@@ -17,9 +17,9 @@ test.beforeEach(async ({ page, ytStub }, testInfo) => {
 });
 test.describe.configure({ timeout: 90_000 });
 
-const GB = '/country/velyka-brytaniia/';
-const FR = '/country/frantsiia/';
-const SN = '/country/senehal/';
+const GB = '/uk/country/united-kingdom/';
+const FR = '/uk/country/france/';
+const SN = '/uk/country/senegal/';
 
 interface Case {
   name: string;
@@ -29,19 +29,19 @@ interface Case {
 }
 
 const CASES: Case[] = [
-  { name: 'головна · до півночі', path: '/', at: '2027-01-01T01:50:00+02:00' },
-  { name: 'головна · +15 с', path: '/', at: '2027-01-01T02:00:16+02:00' },
-  { name: 'головна · +2 хв', path: '/', at: '2027-01-01T02:02:05+02:00' },
-  { name: 'головна · +14 хв', path: '/', at: '2027-01-01T02:14:05+02:00' },
+  { name: 'головна · до півночі', path: '/uk/', at: '2027-01-01T01:50:00+02:00' },
+  { name: 'головна · +15 с', path: '/uk/', at: '2027-01-01T02:00:16+02:00' },
+  { name: 'головна · +2 хв', path: '/uk/', at: '2027-01-01T02:02:05+02:00' },
+  { name: 'головна · +14 хв', path: '/uk/', at: '2027-01-01T02:14:05+02:00' },
   { name: 'країна · живе', path: GB, at: '2027-01-01T01:50:00+02:00' },
   { name: 'країна · очікується', path: FR, at: '2026-12-31T22:45:00Z' },
   { name: 'країна · лише відлік', path: SN, at: '2027-01-01T01:50:00+02:00' },
   { name: 'країна · запис', path: FR, at: '2027-01-01T01:40:00+02:00' },
-  { name: 'кімната', path: '/room/', at: '2027-01-01T01:50:00+02:00' },
-  { name: 'список країн', path: '/countries/', at: '2027-01-01T01:50:00+02:00' },
-  { name: 'ТВ', path: '/tv/', at: '2027-01-01T01:50:00+02:00' },
-  { name: 'ТВ · +15 с', path: '/tv/', at: '2027-01-01T02:00:16+02:00' },
-  { name: '404', path: '/takoi-storinky-nemaie/' },
+  { name: 'кімната', path: '/uk/room/', at: '2027-01-01T01:50:00+02:00' },
+  { name: 'список країн', path: '/uk/countries/', at: '2027-01-01T01:50:00+02:00' },
+  { name: 'ТВ', path: '/uk/tv/', at: '2027-01-01T01:50:00+02:00' },
+  { name: 'ТВ · +15 с', path: '/uk/tv/', at: '2027-01-01T02:00:16+02:00' },
+  { name: '404', path: '/uk/takoi-storinky-nemaie/' },
 ];
 
 function format(violations: Awaited<ReturnType<typeof runAxe>>): string[] {
@@ -76,7 +76,7 @@ test.describe('Клавіатура', () => {
   }, testInfo) => {
     void ytStub;
     test.skip(testInfo.project.name === 'tv', 'ТВ має власну навігацію стрілками (us7-tv)');
-    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/');
+    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/uk/');
     await page.locator('body').click({ position: { x: 1, y: 1 } });
     const seen: string[] = [];
     for (let i = 0; i < 25; i++) {
@@ -112,7 +112,7 @@ test.describe('Клавіатура', () => {
   }, testInfo) => {
     void ytStub;
     test.skip(testInfo.project.name === 'tv', 'на ТВ немає хедера');
-    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/');
+    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/uk/');
     // Мова — лише в меню (2026-11-08): перевіряємо меню на всіх розмірах.
     const trigger = page.getByRole('banner').getByRole('button', { name: 'Меню' });
     await trigger.focus();

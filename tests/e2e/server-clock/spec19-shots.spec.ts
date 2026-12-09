@@ -18,7 +18,7 @@ import { expect, test, type Page } from '@playwright/test';
 const DIR = process.env.T2F_SHOT_DIR;
 const BUILD = process.env.T2F_SHOT_BUILD ?? 'prelaunch';
 const W = Number(process.env.P18_W ?? 1440);
-const P = BUILD === 'prelaunch' ? '/uk' : '';
+const P = '/uk'; // prelaunch and the per-locale full site (uk build) both live under /uk
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA', viewport: { width: W, height: Number(process.env.P18_H ?? (W < 700 ? 844 : 900)) } });
 test.describe.configure({ mode: 'serial', timeout: 240_000 });
@@ -196,7 +196,7 @@ else {
     await clock(M_LONDON + 13 * 3_600_000);
 
     // rating-board: the list with votes and the card of the stamped, not yet rated events.
-    await page.goto('/rating/');
+    await page.goto('/uk/rating/');
     await hideConsent(page);
     await expect(page.locator(`[data-rate-card="${london}"]`)).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('[data-rating-row]:not([data-no-votes])').first()).toBeVisible({ timeout: 30_000 });
@@ -217,7 +217,7 @@ else {
       .poll(async () => ((await (await page.request.get(`${SERVER}/api/me/notifications`)).json()) as { value?: { items: { kind: string }[] } }).value?.items.map((i) => i.kind).sort().join(','), { timeout: 60_000 })
       .toContain('reply');
     await clock(Date.parse('2027-01-01T13:00:00Z'));
-    await page.goto('/');
+    await page.goto('/uk/');
     await hideConsent(page);
     await header(page).locator('button').first().click();
     const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
@@ -226,7 +226,7 @@ else {
     await snap(page, 'bell-stamp-reply');
 
     // unsubscribed strip (the server redirect target of the letter's link).
-    await page.goto('/account/?unsubscribed=reminders');
+    await page.goto('/uk/account/?unsubscribed=reminders');
     await expect(page.locator('[data-return-notice="unsubscribed-reminders"]')).toBeVisible({ timeout: 30_000 });
     await snap(page, 'unsubscribed-strip');
   });

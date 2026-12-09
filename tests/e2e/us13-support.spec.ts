@@ -27,7 +27,7 @@ const AFTER = '2027-01-02T14:00:00+02:00';
 const EMPTY = '2026-12-31T11:00:00+02:00';
 
 test('свято йде: «Тости світу», лічильники, усі тости — закріплені й найновіші, «Показати ще»', async ({ page }) => {
-  await gotoAt(page, PINNED, 1, '/support/');
+  await gotoAt(page, PINNED, 1, '/uk/support/');
   await expect(page.getByRole('heading', { level: 1, name: 'Тости світу' })).toBeVisible();
   await expect(page.locator('[data-toast-counters]')).toContainText(/\d+ тост\S* за свято · \d+ країн/);
   await expect(page.locator('[data-action="support-toast"]')).toHaveText('Сказати тост');
@@ -45,7 +45,7 @@ test('свято йде: «Тости світу», лічильники, усі
 });
 
 test('«Сказати тост» → $2 → підпис → тост з емодзі → «Оплатити $2» → «Чекаємо оплату» → «Тост опубліковано»', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/support/');
+  await gotoAt(page, AT, 1, '/uk/support/');
   await page.locator('[data-action="support-toast"]').click();
   const win = page.locator('[data-window="O-TOAST"]');
   await win.getByRole('radio', { name: '$2 · келих' }).click();
@@ -66,21 +66,21 @@ test('«Сказати тост» → $2 → підпис → тост з емо
 });
 
 test('/support/?toast=10 — вікно тосту одразу з $10', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/support/?toast=10');
+  await gotoAt(page, AT, 1, '/uk/support/?toast=10');
   const win = page.locator('[data-window="O-TOAST"]');
   await expect(win.getByRole('radio', { name: '$10 · феєрверк' })).toHaveAttribute('aria-checked', 'true');
   await expect(win.getByRole('button', { name: 'Оплатити $10' })).toBeVisible();
 });
 
 test('свято йде, тостів ще немає: «Тостів ще немає — скажи перший»', async ({ page }) => {
-  await gotoAt(page, EMPTY, 1, '/support/');
+  await gotoAt(page, EMPTY, 1, '/uk/support/');
   await expect(page.locator('[data-world-toasts]')).toContainText('Тостів ще немає — скажи перший');
   await expect(page.locator('[data-action="support-toast"]')).toBeVisible();
   await expect(page.locator('[data-toast-counters]')).toHaveCount(0);
 });
 
 test('до свята: «Тости відкриються разом зі святом», дата й час, три рівні без вибору; оплати немає', async ({ page }) => {
-  await gotoAt(page, BEFORE, 1, '/support/?toast=10');
+  await gotoAt(page, BEFORE, 1, '/uk/support/?toast=10');
   await expect(page.getByRole('heading', { level: 1, name: 'Тости світу' })).toBeVisible();
   const opens = page.locator('[data-toasts-open]');
   await expect(opens).toContainText('Тости відкриються разом зі святом');
@@ -101,7 +101,7 @@ test('до свята: «Тости відкриються разом зі св�
 });
 
 test('після свята: архів тостів без «Сказати тост», рядок про наступний Новий рік', async ({ page }) => {
-  await gotoAt(page, AFTER, 1, '/support/');
+  await gotoAt(page, AFTER, 1, '/uk/support/');
   await expect(page.getByRole('heading', { level: 1, name: 'Тости світу' })).toBeVisible();
   await expect(page.locator('main')).toContainText('Нові тости відкриються наступного Нового року.');
   await expect(page.locator('[data-action="support-toast"]')).toHaveCount(0);
@@ -113,20 +113,20 @@ test('після свята: архів тостів без «Сказати т�
 
 /** Після останньої півночі (14:00 за Києвом) наступної немає: закріплений тост лишається до кінця свята — до 16:00. */
 test('після останньої півночі закріплені тости «до 16:00» (кінець свята), а не зникають', async ({ page }) => {
-  await gotoAt(page, '2027-01-01T14:30:00+02:00', 0, '/support/');
+  await gotoAt(page, '2027-01-01T14:30:00+02:00', 0, '/uk/support/');
   const pinned = page.locator('[data-toast-list="pinned"] > li');
   await expect(pinned.first()).toContainText('до 16:00');
 });
 
 /** Межа кінця свята (2026-11-14): остання північ (UTC−12) = 14:00 за Києвом; свято йде ще 2 год — до 16:00. */
 test('ще свято: за 30 с до «остання північ + 2 год» «Сказати тост» є', async ({ page }) => {
-  await gotoAt(page, '2027-01-01T15:59:30+02:00', 0, '/support/');
+  await gotoAt(page, '2027-01-01T15:59:30+02:00', 0, '/uk/support/');
   await expect(page.locator('[data-action="support-toast"]')).toBeVisible();
   await expect(page.locator('main')).not.toContainText('Нові тости відкриються наступного Нового року.');
 });
 
 test('свято скінчилось: через 1,5 хв після «остання північ + 2 год» (годинник сторінки округлюється до хвилини, межа включно) — архів без «Сказати тост»', async ({ page }) => {
-  await gotoAt(page, '2027-01-01T16:01:30+02:00', 0, '/support/');
+  await gotoAt(page, '2027-01-01T16:01:30+02:00', 0, '/uk/support/');
   await expect(page.locator('main')).toContainText('Нові тости відкриються наступного Нового року.');
   await expect(page.locator('[data-action="support-toast"]')).toHaveCount(0);
 });

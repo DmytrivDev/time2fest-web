@@ -39,8 +39,8 @@ test('two contexts of one account: door-created item appears live, read in one i
   await b.addCookies(cookies);
   const pb = await b.newPage();
   const subB = notifSubscribed(pb);
-  await pa.goto('/');
-  await pb.goto('/');
+  await pa.goto('/uk/');
+  await pb.goto('/uk/');
   const bell = (p: typeof pa) => p.locator('[data-header-mine] button').first();
   await bell(pa).click();
   await bell(pb).click();

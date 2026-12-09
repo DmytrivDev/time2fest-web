@@ -25,7 +25,7 @@ test('AC-4: device clock +1 h / -1 h - page time differs from the unshifted page
     const ctx = await browser.newContext({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
     const page = await ctx.newPage();
     if (shift !== 0) await shiftDeviceClock(page, shift);
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     await expect.poll(async () => Math.abs(Date.parse((await getTime(page)).at) - at), { timeout: 10_000 }).toBeLessThan(1_500);
     const t = Date.parse((await getTime(page)).at);

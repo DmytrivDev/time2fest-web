@@ -48,7 +48,7 @@ async function seed(page: Page, pass: boolean, schedule: string[]) {
 
 test('поточний пояс відкритий, слоти; «+» — країни поясу; додали — тостер і «Повернути»', async ({ page }) => {
   await seed(page, true, ['evt_london_2027']);
-  await gotoAt(page, AT, 1, '/schedule/');
+  await gotoAt(page, AT, 1, '/uk/schedule/');
   const now = page.locator('[data-zone="utc+0000"]');
   await expect(now).toHaveAttribute('data-open', 'true');
   await expect(now.locator('[data-slot="GB"]')).toBeVisible();
@@ -72,7 +72,7 @@ test('поточний пояс відкритий, слоти; «+» — кра
 
 test('пояс повний — «Замінити в графіку?», нова країна на місці старої', async ({ page }) => {
   await seed(page, true, ['evt_rio-de-janeiro_2027', 'evt_buenos-aires_2027', 'evt_asuncion_2027']);
-  await gotoAt(page, AT, 1, '/schedule/');
+  await gotoAt(page, AT, 1, '/uk/schedule/');
   const zone = page.locator('[data-zone="utc-0300"]');
   await zone.getByRole('button', { expanded: false }).click();
   await zone.getByRole('button', { name: /Додати країну/ }).first().click();
@@ -89,7 +89,7 @@ test('пояс повний — «Замінити в графіку?», нов�
 
 test('без пасу — «+» відкриває «Графік — у Новорічному пасі»', async ({ page }) => {
   await seed(page, false, []);
-  await gotoAt(page, AT, 1, '/schedule/');
+  await gotoAt(page, AT, 1, '/uk/schedule/');
   await expect(page.locator('[data-schedule-page]')).toContainText('Графік — у Новорічному пасі');
   await page.locator('[data-zone="utc+0000"]').getByRole('button', { name: /Додати країну/ }).first().click();
   await expect(page.locator('[data-window="O-SCHEDULE-GATE"]')).toBeVisible();
@@ -99,7 +99,7 @@ test('старий стан: «пас на пристрої» без входу 
   // До правки пас жив на пристрої окремо від входу: лишався після виходу, а графік, складений з ним, показувався гостю.
   await seed(page, true, ['evt_lisbon_2027', 'evt_madrid_2027']);
   await page.addInitScript(() => localStorage.removeItem('t2f:auth:v1'));
-  await gotoAt(page, AT, 1, '/schedule/');
+  await gotoAt(page, AT, 1, '/uk/schedule/');
   const root = page.locator('[data-schedule-page]');
   await expect(root).toContainText('Графік — у Новорічному пасі');
   await expect(root.locator('[data-slot="PT"], [data-slot="ES"]')).toHaveCount(0);
@@ -110,16 +110,16 @@ test('старий стан: «пас на пристрої» без входу 
 
 test('відео головної не грає на сторінці без плеєра: графік — пауза, назад на головну — грає далі (правка 2026-11-10)', async ({ page, ytStub }) => {
   await seed(page, false, []);
-  await gotoAt(page, AT, 1, '/');
+  await gotoAt(page, AT, 1, '/uk/');
   await ytStub.waitForPlayer();
   await expect.poll(async () => (await ytStub.players())[0]?.state).toBe(1);
   // Перехід усередині сайту (той самий макет і той самий плеєр).
   // Посилання футера (на телефоні — у згорнутому акордеоні, тож клік скриптом).
-  await page.locator('footer a[href="/schedule/"]').first().evaluate((a: HTMLAnchorElement) => a.click());
+  await page.locator('footer a[href="/uk/schedule/"]').first().evaluate((a: HTMLAnchorElement) => a.click());
   await page.waitForURL(/\/schedule\//);
   await expect.poll(async () => (await ytStub.players())[0]?.state).toBe(2);
   await page.goBack();
-  await page.waitForURL((u) => u.pathname === '/');
+  await page.waitForURL((u) => u.pathname === '/uk/');
   await expect.poll(async () => (await ytStub.players())[0]?.state).toBe(1);
   expect((await ytStub.counters()).created).toBe(1);
 });

@@ -39,7 +39,7 @@ const putVote = (page: Page, origin: string, eventId: string, stars: number) =>
 
 test('OQ-2: an empty season - every row says «Ще немає оцінок», no place, no score; the board is public', async ({ page, request }) => {
   await setDoorClock(request, { at: M + 16_000, speed: 0, frozen: true });
-  await page.goto('/rating/');
+  await page.goto('/uk/rating/');
   const rows = page.locator('[data-rating-row]');
   await expect(rows.first()).toBeVisible({ timeout: 30_000 });
   const total = await rows.count();
@@ -56,7 +56,7 @@ test('AC-40: a vote with a stamp - own stars, the row leaves the zero-vote tail,
   const origin = originOf(baseURL);
   await makeSignedInAccount(page, request, origin, uniqEmail('rater'), 'Олена');
   await stamp(page, request, origin);
-  await page.goto('/rating/');
+  await page.goto('/uk/rating/');
   const card = page.locator(`[data-rate-card="${LONDON}"]`);
   await expect(card).toBeVisible({ timeout: 30_000 });
   await card.getByRole('radio', { name: '5 з 5' }).click();

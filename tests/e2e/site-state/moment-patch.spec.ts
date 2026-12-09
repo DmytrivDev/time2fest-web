@@ -49,7 +49,7 @@ test('AC-53: -20 min on the next event -> the countdown changes in <= 30 s witho
   expect((await getDoorClock(request)).now).toBe(target.moment - LEAD_MS);
 
   const page = await browser.newPage({ viewport: { width: 1520, height: 900 }, ...(baseURL ? { baseURL } : {}) });
-  await page.goto('/');
+  await page.goto('/uk/');
   const timer = page.locator('[data-caption-timer]:visible').first();
   await expect(timer).toContainText(/\d\d:\d\d/, { timeout: 60_000 });
   const before = await timer.textContent();

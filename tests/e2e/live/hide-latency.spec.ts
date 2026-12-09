@@ -43,7 +43,7 @@ test.afterAll(async ({ request }) => {
 
 test('AC-21: 20 hides reach the open tab, p95 <= 3 s', async ({ page, request }) => {
   const seen = watchVersions(page);
-  await page.goto('/');
+  await page.goto('/uk/');
   await expect(page.locator('[data-video-area]').first()).toBeVisible({ timeout: 60_000 });
 
   const chains = (await (await request.get(`${SERVER}/api/live/chains`)).json()) as Chains;

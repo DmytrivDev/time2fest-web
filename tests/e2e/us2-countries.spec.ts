@@ -22,7 +22,7 @@ const zoneRow = (page: Page, id: string) => page.locator(`[data-zone-list] [data
 const card = (page: Page, iso: string) => page.locator(`[data-country-card="${iso}"]`);
 
 async function openList(page: Page) {
-  await gotoAt(page, DEFAULT_START, 0, '/countries/');
+  await gotoAt(page, DEFAULT_START, 0, '/uk/countries/');
   await expect(page.getByRole('heading', { level: 1, name: 'Країни й міста' })).toBeVisible();
   await expect(zoneRow(page, 'utc+0000')).toBeVisible();
 }
@@ -65,13 +65,13 @@ test.describe('Країни й міста', () => {
     await expect(page.locator('[data-country-card][data-status="none"]')).toHaveCount(0);
   });
 
-  test('перехід на сторінку країни: Франція → /country/frantsiia/', async ({ page }) => {
+  test('перехід на сторінку країни: Франція → /country/france/', async ({ page }) => {
     await openList(page);
     await search(page).fill('Франція');
     const link = card(page, 'FR').getByRole('link', { name: /Франція/ });
-    await expect(link).toHaveAttribute('href', /\/country\/frantsiia\/?(\?zone=[^&]+)?$/);
+    await expect(link).toHaveAttribute('href', /\/country\/france\/?(\?zone=[^&]+)?$/);
     await link.click();
-    await expect(page).toHaveURL(/\/country\/frantsiia\/?(\?zone=[^&]+)?$/);
+    await expect(page).toHaveURL(/\/country\/france\/?(\?zone=[^&]+)?$/);
   });
 
   test('«Мапа» — мапа поясів замість списку; десктоп — колонка чату поруч', async ({ page }, testInfo) => {

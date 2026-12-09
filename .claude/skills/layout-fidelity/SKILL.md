@@ -29,8 +29,8 @@ Owner rule (decision.md 2026-11-14): every component comes from the existing lay
 
 ## 4. Capture and compare
 1. Stack up and seeded (skill `local-stack`), this worktree's database.
-2. Integration build of **this checkout**: `npx cross-env NEXT_PUBLIC_ENV=test NEXT_PUBLIC_API_MODE=http NEXT_DIST_DIR=out-fid next build`, serve `out-fid` on this worktree's web port, `/api/*` proxied to this worktree's server.
-3. Manifest subset: write `<tmp>/_fid-<wave>-<batch>.json` (ids from step 2; the leading `_` keeps the report out of `build-canvas.mjs`).
+2. Integration build of **this checkout**, Ukrainian site only: `node scripts/site/build.mjs --flavor int --locales uk --out out-fid` (SPEC-25: pages live under `/uk/`), serve `out-fid` on this worktree's web port, `/api/*` proxied to this worktree's server.
+3. Manifests: until `BT/manifests` itself is re-addressed after the SPEC-25 merge, make re-addressed copies (`/uk/…`, country urlSlug) with `node scripts/boards/readdress.mjs --in BT/manifests --out <tmp>/manifests` (never inside `BT`); then drop this sentence. Manifest subset: write `<tmp>/_fid-<wave>-<batch>.json` from those copies (ids from step 2; the leading `_` keeps the report out of `build-canvas.mjs`).
 4. `node scripts/boards/snapshot.mjs --manifest <tmp>/_fid-….json --base http://localhost:<web port> --web <this checkout> --shots <tmp>/shots --project <tmp>/project` — always both `--shots` and `--project` in a temp dir. The script still writes `BT/reports/_fid-….json`: delete it after the run.
 5. `node scripts/boards/compare-live.mjs --ref BT/shots --new <tmp>/shots --ids <ids> --out <tmp>/fid`.
 6. One capture run at a time on the machine (Chromium + Next + Docker on 16 GB).

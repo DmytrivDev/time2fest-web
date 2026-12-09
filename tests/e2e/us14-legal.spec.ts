@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 });
 
 test('футер → «Політика конфіденційності»: документ, зміст, розділи, без чату', async ({ page }) => {
-  await page.goto('/terms/');
+  await page.goto('/uk/terms/');
   await expect(page.getByRole('heading', { level: 1, name: 'Умови користування' })).toBeVisible();
   await page.getByRole('contentinfo').getByRole('link', { name: /Конфіденційність|Політика конфіденційності/ }).click();
   await expect(page).toHaveURL(/\/privacy\/?$/);
@@ -31,15 +31,15 @@ test('футер → «Політика конфіденційності»: до
 
 test('«Оплата й повернення»: лише пас за $7, тексти як на time2fest.com; англійська версія; правила чату — окремий документ', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('/refunds/');
+  await page.goto('/uk/refunds/');
   await expect(page.getByRole('table')).toContainText('Новорічний пас');
   await expect(page.getByRole('table')).toContainText('$7');
   await expect(page.getByRole('main')).not.toContainText(/тост/i);
   await page.getByRole('link', { name: 'English' }).click();
   // Dev-сервер збирає сторінку при першому відкритті — чекаємо довше.
-  await expect(page).toHaveURL(/\/en\/refunds\/?$/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/(en\/)?refunds\/?$/, { timeout: 30_000 });
   await expect(page.getByRole('heading', { level: 1, name: 'Payments & Refund Policy' })).toBeVisible();
   await expect(page.getByRole('main')).not.toContainText(/toast/i);
-  await page.goto('/rules/');
+  await page.goto('/uk/rules/');
   await expect(page.getByRole('heading', { level: 1, name: 'Правила чату' })).toBeVisible();
 });
