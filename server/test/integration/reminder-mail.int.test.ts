@@ -30,6 +30,7 @@ describe('reminder mails at T−15', { timeout: 300_000 }, () => {
   let alarms: { code: string }[] = [];
   let lines: LogLine[] = [];
   let mailOverride: MailService | undefined;
+  const orderSubjects: string[] = [];
 
   const group = (ms: readonly SeasonMoment[], now: number): MomentActionGroup => ({
     action: NOTIF_REMINDER_MAIL_ACTION,
@@ -76,6 +77,15 @@ describe('reminder mails at T−15', { timeout: 300_000 }, () => {
     ]);
     return { id, email };
   }
+  /** An order row of `subject` in `locale`, last updated at `updatedAt` (the reminder reads the newest one). */
+  async function orderOf(subject: string, locale: string, updatedAt: number): Promise<void> {
+    orderSubjects.push(subject);
+    await h.pool.query(
+      `INSERT INTO orders (id, client_id, subject, product_key, creem_product_id, price_cents, currency, price_version, status, consent_age18_at, consent_supply_at, consent_text_version, locale, return_path, created_at, updated_at)
+       VALUES ($1, $2, $3, 'pass', 'prod_x', 700, 'USD', 1, 'paid', 1, 1, '2026-11-26', $4, '/pass', $5, $5)`,
+      [randomUUID(), `c-${randomUUID()}`, subject, locale, updatedAt],
+    );
+  }
   const claims = async (id: string) => (await h.pool.query('SELECT outcome FROM reminder_mails WHERE subject = $1', [id])).rows;
 
   beforeAll(async () => {
@@ -92,6 +102,7 @@ describe('reminder mails at T−15', { timeout: 300_000 }, () => {
   }, 120_000);
 
   afterAll(async () => {
+    if (h && orderSubjects.length > 0) await h.pool.query('DELETE FROM orders WHERE subject = ANY($1::text[])', [orderSubjects]);
     await h?.close();
   }, 120_000);
 
@@ -178,5 +189,24 @@ describe('reminder mails at T−15', { timeout: 300_000 }, () => {
     mailOverride = undefined;
     expect((await run([only], a.at + 1_000)).sent).toBe(0);
     expect(await countMessages(MAILPIT_API, x.email)).toBe(0);
+  });
+
+  it('SPEC-25 AC-40: the letter follows the latest order language (es then fr → French); a pass without an order → English', async () => {
+    const ev = `loc-${randomUUID()}`;
+    const only = { ...a, eventId: ev, key: `${a.key}-${ev}` } as SeasonMoment;
+    const withOrders = await account({ schedule: [ev] });
+    await orderOf(withOrders.id, 'es', 1_000);
+    await orderOf(withOrders.id, 'fr', 2_000);
+    const noOrder = await account({ schedule: [ev] });
+    alarms = [];
+    expect((await run([only], a.at)).sent).toBe(2);
+    const fr = await waitForMessage(MAILPIT_API, withOrders.email);
+    expect(fr.html).toContain('<html lang="fr"');
+    expect(fr.subject).toContain('Nouvel An');
+    expect(fr.text).toContain('https://time2fest.com/fr/');
+    const en = await waitForMessage(MAILPIT_API, noOrder.email);
+    expect(en.html).toContain('<html lang="en"');
+    expect(en.subject).toContain('New Year');
+    expect(en.text).not.toContain('time2fest.com/fr/');
   });
 });
