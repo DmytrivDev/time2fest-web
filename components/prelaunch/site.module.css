@@ -805,7 +805,9 @@
   .page {
     --side-w: 340px;
     --side-gap: var(--spacing-6);
-    --side-out: max(0px, (100vw - var(--spacing-content-max)) / 2);
+    /* Поле поза сіткою 1440 px. `100%`, а не `100vw`: 100vw містить смугу прокрутки, і панель стояла на пів її ширини
+       лівіше від лінії контейнера (правка 2026-12-09). Для fixed-панелі % — ширина вікна без смуги, для main — ширина сторінки. */
+    --side-out: max(0px, (100% - var(--spacing-content-max)) / 2);
   }
   .side {
     display: block;
@@ -819,6 +821,8 @@
     max-height: 840px;
     border-radius: var(--radius-lg);
     background: var(--color-surface);
+    /* Рамка з усіх боків (правка 2026-12-09: зверху, справа й знизу її не було). */
+    border: 1px solid var(--color-border);
     overflow: hidden;
     /* Десктоп — як на Vercel (пакет 4.1): панель з’являється одразу, без виїзду, і вміст звужується одразу. */
     visibility: hidden;

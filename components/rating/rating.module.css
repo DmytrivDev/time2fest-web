@@ -367,6 +367,10 @@
 .aheadItem b {
   color: var(--color-text-secondary);
 }
+/* Прапор не стискається, коли вікно вужчає (правка 2026-12-09). */
+.aheadItem > :first-child {
+  flex: none;
+}
 
 /* «Рейтинг у чотирьох числах» (варіант D). */
 .info {

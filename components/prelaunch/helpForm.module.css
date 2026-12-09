@@ -14,11 +14,15 @@
 .topics {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   border: 0;
   min-width: 0;
+}
+/* Підпис поля — 10 px до поля, як «Тема» до чипів (правка 2026-12-09; у `TextField`/`Textarea` між ними лише 4 px). */
+.form label {
+  margin-bottom: 6px;
 }
 .chips {
   display: flex;
