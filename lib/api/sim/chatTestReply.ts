@@ -29,7 +29,7 @@ export function emitReplyToMe(now: Ms): ChatMessage | null {
     kind: 'regular',
     createdAt: now,
     author: { id: a.id, nick: a.nick, flagCode: a.flagCode, badges: [...a.badges] },
-    text: inSiteLocale({ uk: `І тебе з Новим роком, ${nick}!`, en: `Happy New Year to you too, ${nick}!` }),
+    text: inSiteLocale({ uk: `І тебе з Новим роком, ${nick}!`, en: `Happy New Year to you too, ${nick}!`, es: `¡Feliz Año Nuevo a ti también, ${nick}!`, fr: `Bonne année à toi aussi, ${nick}\u00a0!` }),
     replyTo: { id: mine?.id ?? 'none', nick, excerpt: (mine?.text ?? '').slice(0, 60) },
     moderation: 'ok',
   };

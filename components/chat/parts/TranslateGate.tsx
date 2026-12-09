@@ -32,7 +32,7 @@ export function translateExample(message?: Pick<ChatMessage, 'text' | 'author'> 
   if (message?.author && message.text && lang && translated) {
     return { nick: message.author.nick, flagCode: message.author.flagCode, lang, original: message.text, translated };
   }
-  return { ...FALLBACK, translated: cannedTranslation(FALLBACK.original) ?? inSiteLocale({ uk: 'З Новим роком!', en: 'Happy New Year!' }) };
+  return { ...FALLBACK, translated: cannedTranslation(FALLBACK.original) ?? inSiteLocale({ uk: 'З Новим роком!', en: 'Happy New Year!', es: '¡Feliz Año Nuevo!', fr: 'Bonne année\u00a0!' }) };
 }
 
 export interface TranslateGateProps {

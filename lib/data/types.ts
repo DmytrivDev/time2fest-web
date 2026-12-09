@@ -294,7 +294,7 @@ export type Stars = 1 | 2 | 3 | 4 | 5;
 export interface GuestState {
   v: 1;
   id: string;
-  locale: 'uk';
+  locale: 'uk' | 'en' | 'es' | 'fr';
   detectedFlag?: string;
   nick?: string;
   flagCode?: string;

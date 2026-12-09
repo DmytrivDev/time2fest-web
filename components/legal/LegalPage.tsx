@@ -22,6 +22,7 @@ import { Header } from '@/components/shell/Header';
 import { Menu } from '@/components/shell/Menu';
 import type { LegalDoc } from '@/lib/legal/docs';
 import { LEGAL_LOCALES, legalHref, otherLangHref, type LegalLocale } from '@/lib/legal/siteLinks';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { LegalDocView } from './LegalDocView';
 import s from './legal.module.css';
 
@@ -33,7 +34,7 @@ const OTHER_LANGS: Record<LegalLocale, string> = {
 };
 const LANG_NAMES: Record<LegalLocale, string> = { uk: 'Українська', en: 'English', es: 'Español', fr: 'Français' };
 
-export function LegalPage({ doc, docs, locale = 'uk' }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
+export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const user = useHeaderUser();

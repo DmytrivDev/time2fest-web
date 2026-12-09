@@ -17,6 +17,6 @@ export function resolveSiteLocale(raw: string | undefined, demo: boolean): Local
 export const SITE_LOCALE: Locale = resolveSiteLocale(process.env.NEXT_PUBLIC_SITE_LOCALE, IS_DEMO_BUILD);
 
 /** Рядок мовою сайту — для текстів у коді, яким ще немає місця в словнику (службові підписи, константи моделі). */
-export function inSiteLocale(text: { uk: string; en: string; es?: string; fr?: string }): string {
-  return text[SITE_LOCALE] ?? text.en;
+export function inSiteLocale(text: { uk: string; en: string; es: string; fr: string }): string {
+  return text[SITE_LOCALE];
 }

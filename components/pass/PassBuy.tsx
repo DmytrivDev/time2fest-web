@@ -639,7 +639,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   const devicePass = session?.passOn === 'device' ? session.devicePass : null;
   const since = session?.passSince ?? undefined;
   const links = usePassBuyLinks();
-  const date = since !== undefined ? new Intl.DateTimeFormat(inSiteLocale({ uk: 'uk-UA', en: 'en-GB' }), { day: 'numeric', month: 'long' }).format(since) : null;
+  const date = since !== undefined ? new Intl.DateTimeFormat(inSiteLocale({ uk: 'uk-UA', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' }), { day: 'numeric', month: 'long' }).format(since) : null;
   return (
     <div className={col(variant)} data-phase="active">
       <div className={s.activeHead}>
