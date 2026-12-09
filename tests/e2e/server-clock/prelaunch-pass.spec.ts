@@ -128,3 +128,50 @@ test('prelaunch: an account with a nick pays and sees only the paid strip (AC-31
   await expect(header(page).locator('button').first()).toBeVisible();
   await expect(header(page).locator('[data-bell-badge]')).toHaveCount(0, { timeout: 10_000 });
 });
+
+// SPEC-25 AC-47 (with AC-37, AC-41): the pass bought on the prelaunch site from `/pass/`, `/uk/pass/`, `/es/pass/`, `/fr/pass/` goes
+// start -> fake Creem -> return -> consent letter in the language of the page, as on the base branch. The start body names the
+// language, the return page keeps it, the letter (shared Mailpit, found by the buyer's unique address) has the subject word of
+// that language (`server/src/mail/templates/passPurchaseConsent.ts`, `SUBJECT_WORD` of `payments-consent-mail.int.test.ts`).
+type L = 'en' | 'uk' | 'es' | 'fr';
+const LANGS = (process.env.T2F_I18N_LOCALES ?? 'en,uk,es,fr').split(',').map((l) => l.trim()).filter((l): l is L => ['en', 'uk', 'es', 'fr'].includes(l));
+const pfx = (l: L) => (l === 'en' ? '' : `/${l}`);
+const SUBJECT_WORD: Record<L, string> = { uk: 'Новорічний пас', en: 'New Year Pass', es: 'Pase de Año Nuevo', fr: 'Pass Nouvel An' };
+const MAILPIT = 'http://127.0.0.1:8025';
+
+for (const l of LANGS) {
+  test(`prelaunch ${pfx(l)}/pass/: start locale ${l}, return on ${pfx(l)}/pass/?order=, consent letter in ${l} (AC-47)`, async ({ page, request, baseURL }) => {
+    const origin = new URL(baseURL as string).origin;
+    const email = uniqEmail(`pl${l}`);
+    await makeSignedInAccount(page, request, origin, email, 'Olena');
+    const starts: { locale?: string }[] = [];
+    const returns: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && new URL(r.url()).pathname === '/api/checkout') starts.push(r.postDataJSON() as { locale?: string });
+      if (r.isNavigationRequest() && r.frame() === page.mainFrame() && /[?&]order=/.test(r.url()) && r.url().startsWith(origin)) returns.push(new URL(r.url()).pathname);
+    });
+    await page.goto(`${pfx(l)}/pass/`);
+    await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+    await payFromCard(page);
+    await payOnFake(page);
+    expect(starts[starts.length - 1]?.locale).toBe(l);
+    await expect.poll(() => returns.length, { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(returns[0]).toBe(`${pfx(l)}/pass/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', l);
+    await expect
+      .poll(async () => ((await (await page.request.get(`${SERVER}/api/auth/get-session`)).json()) as { value: { hasPass: boolean } }).value.hasPass, { timeout: 60_000 })
+      .toBe(true);
+    // The consent letter: fake SMTP side = the shared Mailpit the test server sends to.
+    await expect
+      .poll(
+        async () => {
+          const res = await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=20`);
+          if (!res.ok()) return [];
+          const body = (await res.json()) as { messages?: { Subject: string }[] | null };
+          return (body.messages ?? []).map((m) => m.Subject);
+        },
+        { timeout: 60_000, message: `a letter to the buyer with «${SUBJECT_WORD[l]}» in the subject` },
+      )
+      .toEqual(expect.arrayContaining([expect.stringContaining(SUBJECT_WORD[l])]));
+  });
+}

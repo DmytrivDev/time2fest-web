@@ -37,6 +37,8 @@ const CLOCK_SPECS = ['global-states', 'us1-air', 'us16-notifications', 'us17-pas
 const clockSpecs = new RegExp(`${E2E}(server-clock.[^.]*[.]spec[.]ts|(${CLOCK_SPECS.join('|')})[.]spec[.]ts)$`);
 const edgeOffline = new RegExp(`${E2E}edge-offline.[^.]*[.]spec[.]ts$`);
 const siteState = new RegExp(`${E2E}site-state.[^.]*[.]spec[.]ts$`);
+// SPEC-25 (W39): language e2e over the assembled per-locale build, run with `--project=i18n`.
+const i18nSpecs = new RegExp(`${E2E}i18n.[^.]*[.]spec[.]ts$`);
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -46,8 +48,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { trace: 'retain-on-failure', baseURL },
   projects: [
-    { name: 'phone', use: { viewport: { width: 390, height: 844 } }, testIgnore: [/.*\.prod\.spec\.ts/, clockSpecs, edgeOffline, siteState] },
-    { name: 'desktop', use: { viewport: { width: 1520, height: 900 } }, testIgnore: [/.*\.prod\.spec\.ts/, clockSpecs, edgeOffline, siteState] },
+    { name: 'phone', use: { viewport: { width: 390, height: 844 } }, testIgnore: [/.*\.prod\.spec\.ts/, clockSpecs, edgeOffline, siteState, i18nSpecs] },
+    { name: 'desktop', use: { viewport: { width: 1520, height: 900 } }, testIgnore: [/.*\.prod\.spec\.ts/, clockSpecs, edgeOffline, siteState, i18nSpecs] },
     {
       name: 'server-clock',
       use: { viewport: { width: 1520, height: 900 } },
@@ -62,6 +64,15 @@ export default defineConfig({
       name: 'site-state',
       use: { viewport: { width: 1520, height: 900 } },
       testMatch: siteState,
+      fullyParallel: false,
+    },
+    {
+      // SPEC-25 W39 (AC-4, 7, 9, 10, 11, 29, NFR-2): the assembled int build; locales from `T2F_I18N_LOCALES` (default en,uk,es,fr).
+      // The default viewport is desktop 1440×900; specs that care set 375×812 themselves. Run:
+      //   npx playwright test -c playwright.http.config.ts --project=i18n --workers=2
+      name: 'i18n',
+      use: { viewport: { width: 1440, height: 900 } },
+      testMatch: i18nSpecs,
       fullyParallel: false,
     },
     {
