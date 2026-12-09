@@ -2,11 +2,11 @@
 
 /**
  * Згода на cookies передстартового сайту (дрібниці перед Creem, 2026-12-03): наявні `CookieBanner` і `CookieSettings`
- * сайту свята, без нового вигляду. Категорії — лише справжні: «Необхідні» (вхід, пристрій, налаштування) завжди
- * увімкнені; необов’язкових cookies на передстарті немає (аналітики й маркетингу немає — рішення власника 2026-12-01;
- * «Відео з Facebook» з’явиться разом із трансляціями), тож у «Налаштуваннях» — рядок, що їх немає.
- * - «Прийняти», «Лише необхідні» і × записують однаковий вибір (усе необов’язкове вимкнено): прийняти тут нічого
- *   більше, і згода не переноситься на майбутнє відео з Facebook, про яке людина ще не читала.
+ * сайту свята, без нового вигляду. «Необхідні» (вхід, пристрій, налаштування) завжди увімкнені; необов’язкова категорія —
+ * «Аналітика» (Plerdy, рішення власника 2026-12-09; раніше аналітики не було — 2026-12-01). «Відео з Facebook»
+ * з’явиться разом із трансляціями.
+ * - «Прийняти» вмикає аналітику; «Лише необхідні» і × — лише необхідні; згода не переноситься на майбутнє відео з
+ *   Facebook, про яке людина ще не читала. Скрипт Plerdy вантажить `PlerdyLoader` лише після згоди.
  * - Вибір пам’ятається в `guest.consent` (`localStorage`, як на сайті свята); «Налаштування cookies» у підвалі — будь-коли.
  * - Десктоп і планшет — смуга внизу завширшки зі сторінку; телефон вертикально — картка; телефон горизонтально — смуга
  *   компактна.
@@ -20,8 +20,11 @@ import { applyConsent, dismissSaveFailed, NECESSARY_ONLY, retryConsent, useConse
 import { useGuestStore } from '@/stores/guest';
 import s from './site.module.css';
 
-/** Необов’язкових категорій на передстарті немає. */
-export const PRELAUNCH_OPTIONAL_COOKIES: readonly (keyof CookieChoices)[] = [];
+/** Необов’язкова категорія передстарту — «Аналітика» (Plerdy, рішення власника 2026-12-09). */
+export const PRELAUNCH_OPTIONAL_COOKIES: readonly (keyof CookieChoices)[] = ['analytics'];
+
+/** «Прийняти» на передстарті вмикає лише аналітику: відео з Facebook ще немає, і згода на нього не переноситься. */
+const ACCEPT_PRELAUNCH = { analytics: true, marketing: false, facebookVideo: false } as const;
 
 function useMedia(query: string): boolean {
   return useSyncExternalStore(
@@ -62,7 +65,7 @@ export function SiteCookieLayer() {
       compact={!wide && landscape}
       saveFailed={failed}
       className={wide ? s.cookieBar : 't2f-cookie-phone'}
-      onAccept={() => applyConsent(NECESSARY_ONLY)}
+      onAccept={() => applyConsent(ACCEPT_PRELAUNCH)}
       onNecessaryOnly={() => applyConsent(NECESSARY_ONLY)}
       onClose={() => (failed ? dismissSaveFailed() : applyConsent(NECESSARY_ONLY))}
       onCustomize={openSettings}

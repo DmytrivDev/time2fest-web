@@ -1354,8 +1354,8 @@
         "seasonLineNoFlag": "Season {season} · the celebration is ahead"
       },
       "cookies": {
-        "text": "Only necessary ones: sign-in (including with Google), your device, language and settings. No advertising or tracking cookies.",
-        "textShort": "Only necessary cookies — no advertising or tracking."
+        "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on Plerdy analytics (clicks, scrolling, session recordings) only with your consent. No advertising.",
+        "textShort": "Necessary ones always on, Plerdy analytics only with your consent."
       }
     },
     "legal": {
@@ -2372,6 +2372,8 @@
     "categoriesLabel": "Cookie categories",
     "necessary": "Necessary",
     "necessaryText": "Always on",
+    "analytics": "Analytics",
+    "analyticsText": "Plerdy: clicks, scrolling and session recordings to make the site easier to use. What you type into fields is hidden.",
     "facebook": "Facebook video",
     "facebookText": "Needed to show streams that are only available on Facebook.",
     "noOptional": "There are no optional cookies on the site — no analytics, advertising or other ones. We count visits without cookies.",

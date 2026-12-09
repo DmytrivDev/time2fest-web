@@ -4,7 +4,7 @@
 - **pestaña:** Política de privacidad · **sobre qué:** qué datos recopilamos y por qué
 - **actualizado:** 3 de diciembre de 2026
 
-**En resumen.** Recopilamos lo mínimo posible. Puede usar el sitio sin cuenta; contamos las visitas sin cookies. Una cuenta solo necesita un correo electrónico: inicia sesión con un código enviado por correo o con Google. El Pase de Año Nuevo lo vende Creem, nuestro vendedor (merchant of record); los datos de su tarjeta los recibe Creem, no nosotros. Las notificaciones aparecen en la campana del sitio, y los correos de recordatorio solo se envían si los activa. El chat y las transmisiones en directo se abren el 31 de diciembre de 2026; para chatear elige un apodo y una bandera. No almacenamos su dirección IP sin procesar, no vendemos datos y no mostramos anuncios. La moderación y la traducción del chat usan un único proveedor de IA, Anthropic, que recibe solo el texto.
+**En resumen.** Recopilamos lo mínimo posible. Puede usar el sitio sin cuenta; contamos las visitas sin cookies, y la analítica del comportamiento en nuestras páginas (Plerdy) solo funciona con su consentimiento. Una cuenta solo necesita un correo electrónico: inicia sesión con un código enviado por correo o con Google. El Pase de Año Nuevo lo vende Creem, nuestro vendedor (merchant of record); los datos de su tarjeta los recibe Creem, no nosotros. Las notificaciones aparecen en la campana del sitio, y los correos de recordatorio solo se envían si los activa. El chat y las transmisiones en directo se abren el 31 de diciembre de 2026; para chatear elige un apodo y una bandera. No almacenamos su dirección IP sin procesar, no vendemos datos y no mostramos anuncios. La moderación y la traducción del chat usan un único proveedor de IA, Anthropic, que recibe solo el texto.
 
 ## Quiénes somos {#who}
 
@@ -16,10 +16,11 @@ Hoy time2fest.com ofrece: una cuenta atrás, el calendario de celebraciones y p�
 
 - **Datos técnicos de la visita.** Cuando abre una página, su navegador envía a nuestro proveedor de alojamiento, Cloudflare, su dirección IP, el tipo de navegador y de dispositivo, la dirección de la página y la hora de la solicitud. Sin esto no se puede entregar una página; los mismos datos ayudan a proteger el sitio de ataques.
 - **Estadísticas de visitas.** Usamos Cloudflare Web Analytics. No instala cookies, no almacena nada en su navegador y no le sigue por otros sitios. Solo vemos cifras globales: páginas vistas, países, sitios de referencia, tipos de dispositivo y de navegador.
+- **Analítica del comportamiento en las páginas, solo con su consentimiento.** Si pulsó «Aceptar» en el aviso de cookies o activó «Analítica» en «Configuración de cookies», el servicio Plerdy registra cómo usa nuestras páginas: clics, desplazamiento, páginas vistas y grabaciones de sesión (una reconstrucción de la página y de sus acciones, no un vídeo), además del tipo de dispositivo, el país y el sitio del que llegó. Lo que escribe en los campos de formularios se enmascara en su navegador. Plerdy usa su dirección IP solo en el momento de la solicitud, para determinar su país, y no la almacena con estos datos. Sin su consentimiento, o si su navegador envía Global Privacy Control o Do Not Track, Plerdy no recopila nada. Consulte [Cookies](/cookies/#plerdy).
 - **Correos electrónicos.** Si nos escribe, recibimos su dirección de correo electrónico y lo que incluya en su mensaje. Los mensajes a nuestras direcciones los recibe Cloudflare Email Routing y los reenvía a nuestro buzón.
 - **Ajustes en su dispositivo.** Su idioma, su elección sobre cookies y otros ajustes se almacenan en su navegador. A nuestro servidor solo llega lo que necesita una función cuando ha iniciado sesión, por ejemplo su programa y los ajustes de notificaciones. Consulte [Cookies](/cookies/).
 
-La medianoche «en su hora» se calcula en su navegador; su huso horario no se nos envía. Los archivos de calendario también se crean en su dispositivo. Las bases jurídicas son nuestro interés legítimo en gestionar un sitio seguro y entender qué páginas se leen (solo de forma agregada), y responderle cuando nos pregunta algo.
+La medianoche «en su hora» se calcula en su navegador; su huso horario no se nos envía. Los archivos de calendario también se crean en su dispositivo. Las bases jurídicas son nuestro interés legítimo en gestionar un sitio seguro y entender qué páginas se leen (solo de forma agregada), y responderle cuando nos pregunta algo. La analítica de Plerdy solo funciona con base en su consentimiento, que puede retirar en cualquier momento en «Configuración de cookies».
 
 El resto de esta política describe todos los datos que trata el sitio: los que ya se aplican y los del chat, las transmisiones en directo y los sellos, que se abren el 31 de diciembre de 2026.
 
@@ -76,6 +77,7 @@ Si elige «Continuar con Google», solo pedimos a Google los permisos básicos d
 | Traducir los mensajes del chat (una función del Pase) | ejecución de un contrato, art. 6(1)(b) |
 | Moderar el chat y los apodos (también con IA), reportes, prohibiciones, límites de frecuencia, prevención del fraude y del abuso | intereses legítimos, art. 6(1)(f) |
 | Estadísticas agregadas (sellos por evento, ventas del Pase, mensajes por sala, espectadores por país) | intereses legítimos, art. 6(1)(f); sin datos personales en los resultados |
+| Analítica opcional del comportamiento en las páginas (Plerdy) | su consentimiento, art. 6(1)(a) |
 | Vídeo opcional de Facebook | su consentimiento, art. 6(1)(a) |
 | Conservar los registros de pedidos y la prueba del consentimiento a la entrega inmediata | intereses legítimos, art. 6(1)(f): reembolsos, devoluciones de cargo, controversias y fraude; obligaciones legales, art. 6(1)(c), cuando lo exija la legislación contable o fiscal |
 
@@ -95,6 +97,7 @@ No usamos sus datos para publicidad, no los vendemos y no tomamos decisiones con
 | Google | «Iniciar sesión con Google» opcional | el correo electrónico, el nombre y el enlace a la foto de su cuenta de Google, facilitados con su permiso | Google |
 | YouTube (Google) | reproductor integrado en modo de privacidad mejorada (youtube-nocookie.com) e imágenes de vista previa de vídeos (i.ytimg.com) | cuando se carga una vista previa o el reproductor, Google recibe su dirección IP y datos del dispositivo; después de reproducir un vídeo, YouTube puede instalar cookies | Google |
 | Facebook (Meta) | reproductor de vídeo de respaldo, solo con su consentimiento | cuando se carga el reproductor, Meta recibe su dirección IP y datos del dispositivo y puede instalar cookies | Meta Platforms Ireland para usuarios de la UE; puede transferir datos a EE. UU. |
+| Plerdy (Andrii Chornyi, empresario individual, Ucrania) | analítica del comportamiento en las páginas: mapas de calor y grabaciones de sesión; solo con su consentimiento | clics, desplazamiento, páginas vistas, grabaciones de sesión con los campos de formularios enmascarados, tipo de dispositivo, país, sitio de referencia, un identificador seudónimo de visitante; la dirección IP se usa solo en el momento de la solicitud y no se almacena | servidores en Alemania (UE); el equipo de Plerdy trabaja desde Ucrania y puede acceder a los datos para dar soporte |
 
 Si Anthropic no está disponible, se usa un filtro integrado en nuestro servidor y la traducción no está disponible temporalmente; ningún otro proveedor de IA recibe su texto.
 
@@ -119,12 +122,13 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Prohibiciones de dispositivo | indefinidamente, incluso tras la eliminación de la cuenta, salvo que se levanten |
 | Correos que nos envía | mientras dure la conversación y hasta 12 meses después |
 | Copias de seguridad de la base de datos | los datos eliminados pueden permanecer en las copias de seguridad hasta 30 días |
+| Datos de analítica de Plerdy (clics, desplazamiento, grabaciones de sesión) | Plerdy los elimina automáticamente al terminar el periodo de historial de datos de nuestro plan; las grabaciones de sesión, al terminar el periodo fijado en nuestros ajustes de Plerdy; el identificador de visitante en su navegador, hasta que borre los datos del sitio |
 
 Las estadísticas de visitas se conservan solo de forma agregada; los registros técnicos de Cloudflare se conservan poco tiempo según las propias normas de Cloudflare.
 
 ## Cookies y almacenamiento local {#cookies}
 
-El sitio usa solo cookies y almacenamiento local necesarios (para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes); no hay cookies opcionales —ni analíticas, ni de marketing, ni de otro tipo—, así que el aviso de cookies no activa nada. Cuando se abran las transmisiones en directo, se añadirá un elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. Contamos las visitas sin cookies: Cloudflare Web Analytics solo nos muestra cifras generales (véase más arriba). La lista completa está en [Cookies](/cookies/).
+El sitio usa cookies y almacenamiento local necesarios (para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes). Solo hay una categoría opcional, «Analítica» (Plerdy): se activa solo si pulsa «Aceptar» en el aviso de cookies o la activa en «Configuración de cookies», y puede desactivarla allí en cualquier momento. No hay cookies publicitarias ni de marketing. Cuando se abran las transmisiones en directo, se añadirá otro elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. Contamos las visitas sin cookies: Cloudflare Web Analytics solo nos muestra cifras generales (véase más arriba). La lista completa está en [Cookies](/cookies/).
 
 ## Moderación e IA {#ai}
 

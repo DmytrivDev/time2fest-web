@@ -4,7 +4,7 @@
 - **onglet :** Politique de confidentialité · **en bref :** quelles données nous collectons et pourquoi
 - **mis à jour :** 3 décembre 2026
 
-**En bref.** Nous collectons aussi peu de données que possible. Vous pouvez utiliser le site sans compte ; nous comptons les visites sans cookies. Un compte ne nécessite qu’une adresse e-mail : vous vous connectez avec un code reçu par e-mail ou avec Google. Le Pass Nouvel An est vendu par Creem, notre vendeur (merchant of record) ; vos données de carte sont transmises à Creem, pas à nous. Les notifications apparaissent dans la cloche du site, et les e-mails de rappel ne sont envoyés que si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026 ; pour discuter, vous choisissez un pseudo et un drapeau. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
+**En bref.** Nous collectons aussi peu de données que possible. Vous pouvez utiliser le site sans compte ; nous comptons les visites sans cookies, et l’analyse du comportement sur nos pages (Plerdy) ne fonctionne qu’avec votre consentement. Un compte ne nécessite qu’une adresse e-mail : vous vous connectez avec un code reçu par e-mail ou avec Google. Le Pass Nouvel An est vendu par Creem, notre vendeur (merchant of record) ; vos données de carte sont transmises à Creem, pas à nous. Les notifications apparaissent dans la cloche du site, et les e-mails de rappel ne sont envoyés que si vous les activez. Le chat et les diffusions en direct ouvrent le 31 décembre 2026 ; pour discuter, vous choisissez un pseudo et un drapeau. Nous ne conservons pas votre adresse IP brute, nous ne vendons pas de données et nous n’affichons aucune publicité. La modération et la traduction du chat font appel à un seul fournisseur d’IA, Anthropic, qui ne reçoit que le texte.
 
 ## Qui nous sommes {#who}
 
@@ -16,10 +16,11 @@ Aujourd’hui, time2fest.com propose : un compte à rebours, le programme des c�
 
 - **Données techniques de visite.** Lorsque vous ouvrez une page, votre navigateur transmet à notre hébergeur, Cloudflare, votre adresse IP, le type de navigateur et d’appareil, l’adresse de la page et l’heure de la requête. Une page ne peut pas être affichée sans ces données ; elles servent aussi à protéger le site contre les attaques.
 - **Statistiques de visite.** Nous utilisons Cloudflare Web Analytics. Ce service ne dépose aucun cookie, ne stocke rien dans votre navigateur et ne vous suit pas sur d’autres sites. Nous ne voyons que des chiffres globaux : pages vues, pays, sites de provenance, types d’appareils et de navigateurs.
+- **Analyse du comportement sur les pages, uniquement avec votre consentement.** Si vous avez cliqué sur « Accepter » dans la bannière des cookies ou activé « Analytique » dans « Paramètres des cookies », le service Plerdy enregistre la façon dont vous utilisez nos pages : clics, défilement, pages vues et enregistrements de session (une reconstitution de la page et de vos actions, pas une vidéo), ainsi que le type d’appareil, le pays et le site d’où vous venez. Ce que vous saisissez dans les champs de formulaire est masqué dans votre navigateur. Plerdy n’utilise votre adresse IP qu’au moment de la requête, pour déterminer votre pays, et ne la conserve pas avec ces données. Sans votre consentement, ou si votre navigateur envoie Global Privacy Control ou Do Not Track, Plerdy ne collecte rien. Voir [Cookies](/cookies/#plerdy).
 - **E-mails.** Si vous nous écrivez, nous recevons votre adresse e-mail et tout ce que vous incluez dans votre message. Les messages adressés à nos adresses sont reçus par Cloudflare Email Routing et transférés vers notre boîte de réception.
 - **Réglages sur votre appareil.** Votre langue, votre choix concernant les cookies et d’autres réglages sont stockés dans votre navigateur. Seul ce dont une fonctionnalité a besoin parvient à notre serveur lorsque vous êtes connecté, par exemple votre programme et vos réglages de notifications. Voir [Cookies](/cookies/).
 
-Minuit « à votre heure » est calculé dans votre navigateur ; votre fuseau horaire ne nous est pas transmis. Les fichiers de calendrier sont également créés sur votre appareil. Les bases légales sont notre intérêt légitime à exploiter un site sécurisé et à comprendre quelles pages sont lues (uniquement de manière agrégée), et la réponse à vos demandes lorsque vous nous écrivez.
+Minuit « à votre heure » est calculé dans votre navigateur ; votre fuseau horaire ne nous est pas transmis. Les fichiers de calendrier sont également créés sur votre appareil. Les bases légales sont notre intérêt légitime à exploiter un site sécurisé et à comprendre quelles pages sont lues (uniquement de manière agrégée), et la réponse à vos demandes lorsque vous nous écrivez. L’analytique Plerdy repose uniquement sur votre consentement, que vous pouvez retirer à tout moment dans « Paramètres des cookies ».
 
 La suite de cette politique décrit toutes les données traitées par le site : celles qui s’appliquent déjà, et celles du chat, des diffusions en direct et des tampons, qui ouvrent le 31 décembre 2026.
 
@@ -76,6 +77,7 @@ Si vous choisissez « Continuer avec Google », nous ne demandons à Google que 
 | Traduction des messages du chat (une fonctionnalité du Pass) | exécution d’un contrat, art. 6(1)(b) |
 | Modération du chat et des pseudos (y compris par l’IA), signalements, interdictions, limites de fréquence, prévention de la fraude et des abus | intérêts légitimes, art. 6(1)(f) |
 | Statistiques agrégées (tampons par événement, ventes du Pass, messages par salon, spectateurs par pays) | intérêts légitimes, art. 6(1)(f) ; aucune donnée personnelle dans les résultats |
+| Analyse facultative du comportement sur les pages (Plerdy) | votre consentement, art. 6(1)(a) |
 | Vidéo facultative depuis Facebook | votre consentement, art. 6(1)(a) |
 | Conservation des données de commande et de la preuve du consentement à la livraison immédiate | intérêts légitimes, art. 6(1)(f) : remboursements, rétrofacturations, litiges et fraude ; obligations légales, art. 6(1)(c), lorsque le droit comptable ou fiscal l’exige |
 
@@ -95,6 +97,7 @@ Nous n’utilisons pas vos données à des fins publicitaires, nous ne les vendo
 | Google | « Se connecter avec Google », facultatif | l’adresse e-mail, le nom et le lien vers la photo de votre compte Google, fournis avec votre autorisation | Google |
 | YouTube (Google) | lecteur intégré en mode confidentialité renforcée (youtube-nocookie.com) et images d’aperçu des vidéos (i.ytimg.com) | lorsqu’un aperçu ou le lecteur se charge, Google reçoit votre adresse IP et les données de votre appareil ; après la lecture d’une vidéo, YouTube peut déposer des cookies | Google |
 | Facebook (Meta) | lecteur vidéo de secours, uniquement avec votre consentement | lorsque le lecteur se charge, Meta reçoit votre adresse IP et les données de votre appareil et peut déposer des cookies | Meta Platforms Ireland pour les utilisateurs de l’UE ; peut transférer des données aux États-Unis |
+| Plerdy (Andrii Chornyi, entrepreneur individuel, Ukraine) | analyse du comportement sur les pages : cartes de chaleur et enregistrements de session ; uniquement avec votre consentement | clics, défilement, pages vues, enregistrements de session avec champs de formulaire masqués, type d’appareil, pays, site de provenance, identifiant pseudonyme de visiteur ; l’adresse IP n’est utilisée qu’au moment de la requête et n’est pas conservée | serveurs en Allemagne (UE) ; l’équipe Plerdy travaille depuis l’Ukraine et peut accéder aux données pour assurer le support |
 
 Si Anthropic est indisponible, un filtre intégré sur notre serveur est utilisé et la traduction est temporairement indisponible ; aucun autre fournisseur d’IA ne reçoit votre texte.
 
@@ -119,12 +122,13 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Interdictions d’appareil | sans limite de durée, y compris après la suppression du compte, sauf levée |
 | E-mails que vous nous envoyez | tant que dure l’échange et jusqu’à 12 mois après |
 | Sauvegardes de la base de données | les données supprimées peuvent subsister dans les sauvegardes jusqu’à 30 jours |
+| Données d’analyse Plerdy (clics, défilement, enregistrements de session) | Plerdy les supprime automatiquement à la fin de la période d’historique des données de notre offre ; les enregistrements de session, à la fin de la période définie dans nos réglages Plerdy ; l’identifiant de visiteur dans votre navigateur, jusqu’à ce que vous effaciez les données du site |
 
 Les statistiques de visite ne sont conservées que sous forme agrégée ; les journaux techniques de Cloudflare sont conservés brièvement selon les règles propres à Cloudflare.
 
 ## Cookies et stockage local {#cookies}
 
-Le site n’utilise que des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages) ; il n’existe aucun cookie facultatif — ni mesure d’audience, ni marketing, ni autre —, la bannière des cookies n’active donc rien. À l’ouverture des diffusions en direct, un élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Nous comptons les visites sans cookies : Cloudflare Web Analytics ne nous montre que des chiffres globaux (voir plus haut). La liste complète figure dans [Cookies](/cookies/).
+Le site utilise des cookies et un stockage local nécessaires (pour vous garder connecté, reconnaître votre appareil et mémoriser vos réglages). Il n’existe qu’une seule catégorie facultative, « Analytique » (Plerdy) : elle n’est activée que si vous cliquez sur « Accepter » dans la bannière des cookies ou l’activez dans « Paramètres des cookies », et vous pouvez la désactiver au même endroit à tout moment. Il n’y a aucun cookie publicitaire ou de marketing. À l’ouverture des diffusions en direct, un autre élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Nous comptons les visites sans cookies : Cloudflare Web Analytics ne nous montre que des chiffres globaux (voir plus haut). La liste complète figure dans [Cookies](/cookies/).
 
 ## Modération et IA {#ai}
 

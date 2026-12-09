@@ -10,6 +10,7 @@ import type { PageKey } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { LangHint } from './LangHint';
 import { NavProgress } from './NavProgress';
+import { PlerdyLoader } from './PlerdyLoader';
 import { LangPathContext } from './LangSwitch';
 import { SiteCookieLayer } from './SiteCookies';
 import { SiteFooter } from './SiteFooter';
@@ -119,8 +120,9 @@ export function SiteShell({
             )}
             <SiteFooter locale={site.locale} />
             <LangHint locale={site.locale} />
-            {/* Згода на cookies: лише необхідні, необов’язкових немає (дрібниці перед Creem). */}
+            {/* Згода на cookies: необхідні завжди, «Аналітика» (Plerdy) — лише з дозволу (2026-12-09). */}
             <SiteCookieLayer />
+            <PlerdyLoader />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

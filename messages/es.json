@@ -233,8 +233,8 @@
         "seasonLineNoFlag": "Temporada {season} · la fiesta está por llegar"
       },
       "cookies": {
-        "text": "Solo las necesarias: inicio de sesión (también con Google), tu dispositivo, tu idioma y tus ajustes. Sin cookies de publicidad ni de seguimiento.",
-        "textShort": "Solo cookies necesarias, sin publicidad ni seguimiento."
+        "text": "Las necesarias siempre: inicio de sesión (también con Google), tu dispositivo, tu idioma y tus ajustes. La analítica de Plerdy (clics, desplazamiento, grabaciones de sesión) solo se activa con tu consentimiento. Sin publicidad.",
+        "textShort": "Las necesarias siempre; la analítica de Plerdy, solo con tu consentimiento."
       }
     },
     "country": {
@@ -1631,6 +1631,8 @@
     "categoriesLabel": "Categorías de cookies",
     "necessary": "Necesarias",
     "necessaryText": "Siempre activadas",
+    "analytics": "Analítica",
+    "analyticsText": "Plerdy: clics, desplazamiento y grabaciones de sesión para que el sitio sea más cómodo. Lo que escribes en los campos queda oculto.",
     "facebook": "Vídeos de Facebook",
     "facebookText": "Hacen falta para mostrar las transmisiones que solo se emiten en Facebook.",
     "noOptional": "En el sitio no hay cookies opcionales: ni analíticas, ni publicitarias, ni de otro tipo. Contamos las visitas sin cookies.",

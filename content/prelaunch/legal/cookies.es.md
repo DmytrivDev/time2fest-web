@@ -4,7 +4,7 @@
 - **pestaña:** Cookies · **sobre qué:** qué se almacena en su navegador
 - **actualizado:** 26 de noviembre de 2026
 
-**En resumen.** El sitio usa solo cookies y almacenamiento local necesarios: para mantener su sesión iniciada, reconocer su dispositivo y recordar sus ajustes, incluida su elección sobre cookies. No usamos cookies analíticas, publicitarias ni otras opcionales, así que en el aviso de cookies no hay nada que activar: elija el botón que elija, solo se usan cookies necesarias. Cuando se abran las transmisiones en directo, se añadirá un elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento.
+**En resumen.** Las cookies y el almacenamiento local necesarios mantienen su sesión iniciada, reconocen su dispositivo y recuerdan sus ajustes, incluida su elección sobre cookies; están siempre activos. Hay una categoría opcional, «Analítica»: el servicio Plerdy nos muestra cómo usan los visitantes nuestras páginas (clics, desplazamiento, grabaciones de sesión). Solo se activa si pulsa «Aceptar» en el aviso de cookies o la activa en «Configuración de cookies». No usamos cookies publicitarias. Cuando se abran las transmisiones en directo, se añadirá otro elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento.
 
 ## Qué se almacena {#today}
 
@@ -23,17 +23,31 @@ Estos elementos no se usan para rastreo ni publicidad. El almacenamiento local p
 
 ## El aviso de cookies y su elección {#banner}
 
-En su primera visita, el aviso de cookies muestra lo que almacenamos y ofrece «Aceptar», «Solo las necesarias» y «Configurar». Como no hay cookies opcionales, cualquier opción registra la misma elección: solo las necesarias. La elección se guarda en su dispositivo (claves t2f:); puede abrir «Configuración de cookies» al final de cualquier página en cualquier momento.
+En su primera visita, el aviso de cookies muestra lo que almacenamos y ofrece «Aceptar», «Solo las necesarias» y «Configurar». «Aceptar» activa la categoría opcional «Analítica» (Plerdy); «Solo las necesarias» y cerrar el aviso con la × la mantienen desactivada. En «Configurar» puede activar o desactivar esta categoría por separado. La elección se guarda en su dispositivo (claves t2f:); puede abrir «Configuración de cookies» al final de cualquier página en cualquier momento y cambiarla.
 
 ## Estadísticas sin cookies {#analytics}
 
 Contamos las visitas con Cloudflare Web Analytics. No instala cookies y no almacena nada en su navegador. Consulte la [Política de privacidad](/privacy/) para más detalles.
 
+## Opcional: analítica de Plerdy {#plerdy}
+
+Plerdy (plerdy.com) es un servicio que muestra cómo se usan las páginas web: mapas de calor de clics y desplazamiento y grabaciones de sesión. Una grabación de sesión no es un vídeo ni capturas de pantalla, sino una reconstrucción de la página y de sus acciones en ella: clics, desplazamiento y paso de una página a otra. Plerdy también ve el tipo de dispositivo, el país y el sitio del que llegó. Los valores que escribe en los campos de formularios se enmascaran en su navegador antes de enviarse; los campos de contraseña, correo electrónico, teléfono, nombre y dirección se enmascaran siempre. Usamos estos datos solo para entender qué funciona bien en el sitio y qué no.
+
+El código de Plerdy se carga solo cuando la categoría «Analítica» está activada: pulsó «Aceptar» en el aviso de cookies o la activó en «Configuración de cookies». Sin su consentimiento, Plerdy no se carga y no registra nada. Puede retirar su consentimiento en cualquier momento en el mismo lugar, «Configuración de cookies», al final de cualquier página; Plerdy deja de funcionar al recargar la página.
+
+Si su navegador envía la señal Global Privacy Control o Do Not Track, Plerdy no recopila datos sobre usted aunque haya dado su consentimiento ([más información en el sitio de Plerdy](https://www.plerdy.com/do-not-track/)).
+
+| Nombre | Tipo | Para qué | Duración |
+|---|---|---|---|
+| identificador de visitante y ajustes técnicos de Plerdy | almacenamiento local | un identificador seudónimo para reconocer visitas repetidas, además del origen del tráfico y los ajustes del código de Plerdy | hasta que borre los datos del sitio |
+
+Quién es Plerdy, dónde se conservan los datos y durante cuánto tiempo: consulte la [Política de privacidad](/privacy/#share).
+
 ## Opcional: vídeo de Facebook {#optional}
 
 Cuando se abran las transmisiones, el vídeo de Facebook se usará solo como fuente de respaldo cuando una celebración no esté disponible en YouTube. Se cargará solo si usted lo acepta en el aviso de cookies o en «Configuración de cookies», y puede retirar su consentimiento allí en cualquier momento. Sin su consentimiento, el reproductor de Facebook no se carga y Facebook no instala cookies a través de nuestro sitio.
 
-El reproductor de YouTube usa el modo de privacidad mejorada (youtube-nocookie.com): YouTube no instala cookies hasta que usted reproduce un vídeo; a partir de entonces se aplica la política propia de YouTube. No usamos cookies analíticas ni de marketing, por lo que no hay categorías de ese tipo para elegir.
+El reproductor de YouTube usa el modo de privacidad mejorada (youtube-nocookie.com): YouTube no instala cookies hasta que usted reproduce un vídeo; a partir de entonces se aplica la política propia de YouTube. No usamos cookies publicitarias ni de marketing.
 
 ## Cómo eliminar lo almacenado {#change}
 

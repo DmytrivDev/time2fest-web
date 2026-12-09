@@ -233,8 +233,8 @@
         "seasonLineNoFlag": "Saison {season} · la fête approche"
       },
       "cookies": {
-        "text": "Uniquement les nécessaires : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. Aucun cookie publicitaire ni de suivi.",
-        "textShort": "Uniquement des cookies nécessaires, sans publicité ni suivi."
+        "text": "Les nécessaires sont toujours actifs : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. L’analytique Plerdy (clics, défilement, enregistrements de session) ne s’active qu’avec ton accord. Aucune publicité.",
+        "textShort": "Les nécessaires toujours, l’analytique Plerdy seulement avec ton accord."
       }
     },
     "country": {
@@ -1631,6 +1631,8 @@
     "categoriesLabel": "Catégories de cookies",
     "necessary": "Nécessaires",
     "necessaryText": "Toujours activés",
+    "analytics": "Analytique",
+    "analyticsText": "Plerdy : clics, défilement et enregistrements de session pour rendre le site plus pratique. Ce que tu saisis dans les champs est masqué.",
     "facebook": "Vidéos Facebook",
     "facebookText": "Nécessaires pour afficher les diffusions qui passent uniquement par Facebook.",
     "noOptional": "Le site n’utilise aucun cookie facultatif : ni mesure d’audience, ni publicité, ni autre. Nous comptons les visites sans cookies.",

@@ -4,7 +4,7 @@
 - **tab:** Privacy Policy · **about:** what data we collect and why
 - **updated:** 3 December 2026
 
-**In short.** We collect as little as we can. You can use the site without an account; we count visits without cookies. An account needs only an email: you sign in with a code sent by email or with Google. The New Year Pass is sold by Creem, our merchant of record; your card details go to Creem, not to us. Notifications appear in the bell on the site, and reminder emails are sent only if you turn them on. Chat and live streams open on 31 December 2026; to chat you choose a nickname and a flag. We do not store your raw IP address, we do not sell data and we show no ads. Chat moderation and translation use one AI provider, Anthropic, which receives only the text.
+**In short.** We collect as little as we can. You can use the site without an account; we count visits without cookies, and behaviour analytics on our pages (Plerdy) runs only with your consent. An account needs only an email: you sign in with a code sent by email or with Google. The New Year Pass is sold by Creem, our merchant of record; your card details go to Creem, not to us. Notifications appear in the bell on the site, and reminder emails are sent only if you turn them on. Chat and live streams open on 31 December 2026; to chat you choose a nickname and a flag. We do not store your raw IP address, we do not sell data and we show no ads. Chat moderation and translation use one AI provider, Anthropic, which receives only the text.
 
 ## Who we are {#who}
 
@@ -16,10 +16,11 @@ Today time2fest.com offers: a countdown, the celebration schedule and country pa
 
 - **Technical visit data.** When you open a page, your browser sends our hosting provider, Cloudflare, your IP address, browser and device type, the page address and the time of the request. A page can’t be delivered without this; the same data helps protect the site from attacks.
 - **Visit statistics.** We use Cloudflare Web Analytics. It sets no cookies, stores nothing in your browser and doesn’t follow you across other sites. We only see overall numbers: page views, countries, referring sites, device and browser types.
+- **Page behaviour analytics, only with your consent.** If you pressed “Accept” in the cookie banner or turned on “Analytics” in “Cookie settings”, the Plerdy service records how you use our pages: clicks, scrolling, pages viewed and session recordings (a reconstruction of the page and your actions, not a video), plus your device type, country and the site you came from. What you type into form fields is masked in your browser. Plerdy uses your IP address only at the moment of the request, to determine your country, and does not store it with this data. Without your consent, or if your browser sends Global Privacy Control or Do Not Track, Plerdy collects nothing. See [Cookies](/cookies/#plerdy).
 - **Emails.** If you write to us, we receive your email address and whatever you include in your message. Messages to our addresses are received by Cloudflare Email Routing and forwarded to our mailbox.
 - **Settings on your device.** Your language, your cookie choice and other settings are stored in your browser. Only what a feature needs reaches our server when you are signed in, for example your schedule and notification settings. See [Cookies](/cookies/).
 
-Midnight “in your time” is calculated in your browser; your time zone is not sent to us. Calendar files are also created on your device. The legal bases are our legitimate interest in running a secure site and understanding which pages are read (in aggregate only), and replying to you when you ask us something.
+Midnight “in your time” is calculated in your browser; your time zone is not sent to us. Calendar files are also created on your device. The legal bases are our legitimate interest in running a secure site and understanding which pages are read (in aggregate only), and replying to you when you ask us something. Plerdy analytics runs only on the basis of your consent, which you can withdraw at any time in “Cookie settings”.
 
 The rest of this policy describes all the data the site processes: what already applies, and the data of the chat, live streams and stamps that open on 31 December 2026.
 
@@ -76,6 +77,7 @@ If you choose “Continue with Google”, we ask Google only for basic sign-in p
 | Translating chat messages (a Pass feature) | performance of a contract, Art. 6(1)(b) |
 | Moderating the chat and nicknames (including with AI), reports, bans, rate limits, preventing fraud and abuse | legitimate interests, Art. 6(1)(f) |
 | Aggregated statistics (stamps per event, Pass sales, messages per room, viewers per country) | legitimate interests, Art. 6(1)(f); no personal data in the results |
+| Optional page behaviour analytics (Plerdy) | your consent, Art. 6(1)(a) |
 | Optional video from Facebook | your consent, Art. 6(1)(a) |
 | Keeping order records and proof of consent to immediate delivery | legitimate interests, Art. 6(1)(f): refunds, chargebacks, disputes and fraud; legal obligations, Art. 6(1)(c), where accounting or tax law requires it |
 
@@ -95,6 +97,7 @@ We do not use your data for advertising, we do not sell it, and we do not make d
 | Google | optional “Sign in with Google” | your Google account email, name and picture link, provided with your permission | Google |
 | YouTube (Google) | embedded player in privacy-enhanced mode (youtube-nocookie.com) and video preview images (i.ytimg.com) | when a preview or the player loads, Google receives your IP address and device data; after you play a video, YouTube may set cookies | Google |
 | Facebook (Meta) | backup video player, only with your consent | when the player loads, Meta receives your IP address and device data and may set cookies | Meta Platforms Ireland for EU users; may transfer data to the USA |
+| Plerdy (Andrii Chornyi, individual entrepreneur, Ukraine) | page behaviour analytics: heatmaps and session recordings; only with your consent | clicks, scrolling, pages viewed, session recordings with form fields masked, device type, country, referring site, a pseudonymous visitor ID; the IP address is used only at the moment of the request and is not stored | servers in Germany (EU); the Plerdy team works from Ukraine and may access data to provide support |
 
 If Anthropic is unavailable, a built-in filter on our server is used and translation is temporarily unavailable; no other AI provider receives your text.
 
@@ -119,12 +122,13 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Device bans | indefinitely, including after account deletion, unless lifted |
 | Emails you send us | for as long as the conversation lasts and up to 12 months afterwards |
 | Database backups | deleted data can remain in backups for up to 30 days |
+| Plerdy analytics data (clicks, scrolling, session recordings) | Plerdy deletes it automatically after the data history period of our plan; session recordings after the period set in our Plerdy settings; the visitor ID in your browser until you clear the site data |
 
 Visit statistics are kept only in aggregated form; Cloudflare technical logs are kept briefly under Cloudflare’s own rules.
 
 ## Cookies and local storage {#cookies}
 
-The site uses only necessary cookies and local storage (to keep you signed in, to recognise your device and to remember your settings); there are no optional cookies — no analytics, marketing or others — so the cookie banner switches nothing on. When live streams open, one optional item will be added: video from Facebook, loaded only with your consent. We count visits without cookies: Cloudflare Web Analytics shows us only overall numbers (see above). The full list is in [Cookies](/cookies/).
+The site uses necessary cookies and local storage (to keep you signed in, to recognise your device and to remember your settings). There is only one optional category, “Analytics” (Plerdy): it is switched on only if you press “Accept” in the cookie banner or turn it on in “Cookie settings”, and you can turn it off there at any time. There are no advertising or marketing cookies. When live streams open, one more optional item will be added: video from Facebook, loaded only with your consent. We count visits without cookies: Cloudflare Web Analytics shows us only overall numbers (see above). The full list is in [Cookies](/cookies/).
 
 ## Moderation and AI {#ai}
 
