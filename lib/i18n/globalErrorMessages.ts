@@ -42,18 +42,30 @@ export function globalErrorMessages(locale: Locale, files: { en: MessageTree; es
 
 export type GlobalErrorSet = { locale: Locale; messages: MessageTree };
 
+// Кожен `require` — за буквальною умовою (`process.env.NEXT_PUBLIC_*` без проміжних змінних): лише так збирач
+// гарантовано відсікає чужі гілки. «Повний сайт» = не демо й не передстарт.
 function load(): GlobalErrorSet {
-  const demo = process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1';
-  const full = !demo && process.env.NEXT_PUBLIC_PRELAUNCH !== '1';
-  const loc = process.env.NEXT_PUBLIC_SITE_LOCALE;
-  if (full && loc === 'en') return { locale: 'en', messages: globalErrorMessages('en', { en: require('../../messages/en.json') }) };
-  if (full && loc === 'es') {
+  if (
+    process.env.NEXT_PUBLIC_PRELAUNCH !== '1' &&
+    !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
+    process.env.NEXT_PUBLIC_SITE_LOCALE === 'en'
+  ) {
+    return { locale: 'en', messages: globalErrorMessages('en', { en: require('../../messages/en.json') }) };
+  } else if (
+    process.env.NEXT_PUBLIC_PRELAUNCH !== '1' &&
+    !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
+    process.env.NEXT_PUBLIC_SITE_LOCALE === 'es'
+  ) {
     return { locale: 'es', messages: globalErrorMessages('es', { en: require('../../messages/en.json'), es: require('../../messages/es.json') }) };
-  }
-  if (full && loc === 'fr') {
+  } else if (
+    process.env.NEXT_PUBLIC_PRELAUNCH !== '1' &&
+    !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
+    process.env.NEXT_PUBLIC_SITE_LOCALE === 'fr'
+  ) {
     return { locale: 'fr', messages: globalErrorMessages('fr', { en: require('../../messages/en.json'), fr: require('../../messages/fr.json') }) };
+  } else {
+    return { locale: 'uk', messages: require('../../messages/uk.json') };
   }
-  return { locale: 'uk', messages: require('../../messages/uk.json') };
 }
 
 export const GLOBAL_ERROR: GlobalErrorSet = load();

@@ -6,15 +6,17 @@
  * Передстартовий сайт свою мову ставить сам і цього не читає.
  */
 import { IS_DEMO_BUILD } from '@/lib/env';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { isLocale, type Locale } from '@/i18n/locales';
 
 /** Мова збірки з її змінної; без значення або з невідомим — українська. Демо — англійська. */
-export function resolveSiteLocale(raw: string | undefined, demo: boolean): Locale {
+export function resolveSiteLocale(raw: string | undefined, demo: boolean, prelaunch: boolean = false): Locale {
   if (demo) return 'en';
+  if (prelaunch) return 'uk';
   return isLocale(raw) ? raw : 'uk';
 }
 
-export const SITE_LOCALE: Locale = resolveSiteLocale(process.env.NEXT_PUBLIC_SITE_LOCALE, IS_DEMO_BUILD);
+export const SITE_LOCALE: Locale = resolveSiteLocale(process.env.NEXT_PUBLIC_SITE_LOCALE, IS_DEMO_BUILD, IS_PRELAUNCH_BUILD);
 
 /** Рядок мовою сайту — для текстів у коді, яким ще немає місця в словнику (службові підписи, константи моделі). */
 export function inSiteLocale(text: { uk: string; en: string; es: string; fr: string }): string {

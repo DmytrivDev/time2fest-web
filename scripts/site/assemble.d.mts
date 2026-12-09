@@ -14,3 +14,4 @@ export declare function applyPlan(
   outDir: string,
 ): void;
 export declare function flattenSegmentPath(rel: string): string;
+export declare function isSafeOutDir(out: string, root: string): boolean;

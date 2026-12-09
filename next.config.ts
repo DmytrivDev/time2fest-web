@@ -46,7 +46,8 @@ const PRELAUNCH_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH === '1';
 const SITE_LOCALE_BUILD = ['en', 'uk', 'es', 'fr'].includes(process.env.NEXT_PUBLIC_SITE_LOCALE ?? '')
   ? (process.env.NEXT_PUBLIC_SITE_LOCALE as string)
   : 'uk';
-const DEMO_BUILD = process.env.NEXT_PUBLIC_DEMO === '1';
+// Same predicate as IS_DEMO_BUILD in lib/env.ts (test build AND NEXT_PUBLIC_DEMO=1).
+const DEMO_BUILD = TEST_BUILD && process.env.NEXT_PUBLIC_DEMO === '1';
 const BASE_PATH = !PRELAUNCH_BUILD && !DEMO_BUILD && SITE_LOCALE_BUILD !== 'en' ? `/${SITE_LOCALE_BUILD}` : '';
 
 const nextConfig: NextConfig = {

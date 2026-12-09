@@ -23,3 +23,7 @@ export declare function checkOutput(
     dataStrings?: string[];
   },
 ): string[];
+export declare function chunkStringsFrom(
+  catalogs: Record<string, unknown>,
+  opts?: { owners?: string[]; count?: number; minLen?: number },
+): Record<string, string[]>;

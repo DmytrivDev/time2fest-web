@@ -48,3 +48,33 @@ describe('returnPath / returnRoute', () => {
     expect(returnPath()).toBe('/uk/');
   });
 });
+
+describe('open redirect (S1)', () => {
+  const bad = ['/uk//evil.com/', '/es//\\evil', '/\t/evil.com', '/fr/%2F%2Fevil.com/', '/uk/%2fevil.com/', '/%5Cevil.com', '/uk/a\u0000b/', '/a//b/'];
+
+  it('routePath: після зняття префікса мови не лишає //… чи зворотної риски (адреса іншого сайту)', () => {
+    expect(routePath('/uk//evil.com/', true)).toBe('/');
+    expect(routePath('/es//\\evil', true)).toBe('/');
+    expect(routePath('/uk/\\evil.com', true)).toBe('/');
+    expect(routePath('/uk/rating/', true)).toBe('/rating/');
+  });
+
+  it('rememberReturn / returnPath відкидають небезпечні шляхи', () => {
+    for (const p of bad) {
+      sessionStorage.clear();
+      rememberReturn(p);
+      expect(returnPath()).toBe('/uk/');
+      sessionStorage.setItem('t2f:session:authReturn', p);
+      expect(returnPath()).toBe('/uk/');
+      expect(returnRoute()).toBe('/');
+    }
+  });
+
+  it('звичайні шляхи (із запитом, %2B, %2F далі в рядку) проходять', () => {
+    for (const p of ['/uk/rating/', '/uk/country/japan/?zone=utc%2B0900', '/uk/pass/?next=a%2Fb', '/rating/']) {
+      sessionStorage.clear();
+      rememberReturn(p);
+      expect(returnPath()).toBe(p);
+    }
+  });
+});

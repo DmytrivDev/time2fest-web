@@ -10,7 +10,7 @@ import { existsSync, rmSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE_LOCALES, applyPlan, assemblyPlan, listFiles } from './assemble.mjs';
+import { SITE_LOCALES, applyPlan, assemblyPlan, isSafeOutDir, listFiles } from './assemble.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
@@ -58,6 +58,10 @@ function sizeOf(dir) {
 
 function main(argv) {
   const args = parseArgs(argv);
+  if (!isSafeOutDir(args.out, ROOT)) {
+    console.error(`[site] refusing --out ${args.out}: must be a direct child of the repo root named out or out-<name> (not out-base)`);
+    return 1;
+  }
   const nextBin = createRequire(join(ROOT, 'package.json')).resolve('next/dist/bin/next');
   const dirs = {};
   const report = [];

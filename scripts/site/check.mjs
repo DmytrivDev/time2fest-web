@@ -11,7 +11,9 @@
 //   AC-14/15    private pages: noindex and no hreflang; every HTML has noindex; root _headers has X-Robots-Tag: noindex;
 //   AC-16/24    en/es/fr: no Cyrillic in title/description nor anywhere in HTML (allowlist: switcher self-names, the
 //               "other languages" block); /fr/country/japan/ title has «Japon»;
-//   NFR-1       20 control strings per catalog never occur in the files of another locale.
+//   NFR-1       20 control strings per catalog never occur in the files of another locale;
+//   NFR-1 chunks 4 long UI strings of the uk/es/fr catalogs never occur in the JS chunks of the en/es/fr builds
+//               (en root `_next/`, `/es/_next/`, `/fr/_next/`) — catches a bundled foreign catalog.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -220,7 +222,50 @@ export function checkOutput(outDir, cfg) {
       }
     }
   }
+
+  // ── NFR-1 (chunks): a foreign catalog bundled into en/es/fr JS ────────────────────────────────────
+  if (cfg.chunkStrings) {
+    const owners = Object.keys(cfg.chunkStrings);
+    const dataStrings = cfg.dataStrings ?? DATA_STRINGS;
+    for (const f of files.filter((x) => /(^|\/)_next\/.+\.js$/.test(x))) {
+      const here = localeOf(f);
+      if (here === 'uk') continue;
+      const text = read(f);
+      for (const o of owners) {
+        if (o === here) continue;
+        for (const s of cfg.chunkStrings[o]) {
+          if (dataStrings.includes(s)) continue;
+          if (text.includes(s) || text.includes(JSON.stringify(s).slice(1, -1))) err(`NFR-1 chunk leak: ${o} string «${s}» found in a ${here} JS chunk: /${f}`);
+        }
+      }
+    }
+  }
   return errors;
+}
+
+/**
+ * Chunk-leak strings: per catalog (uk, es, fr — en is the fallback layer and legitimately sits inside es/fr chunks) up to
+ * `count` long (≥ `minLen` chars) UI sentences, no placeholders, present in that catalog only; any namespace.
+ */
+export function chunkStringsFrom(catalogs, { owners = ['uk', 'es', 'fr'], count = 4, minLen = 40 } = {}) {
+  const flat = (obj, out = []) => {
+    for (const v of Object.values(obj)) {
+      if (v && typeof v === 'object') flat(v, out);
+      else if (typeof v === 'string') out.push(v);
+    }
+    return out;
+  };
+  const flats = Object.fromEntries(Object.entries(catalogs).map(([l, c]) => [l, flat(c)]));
+  const seen = new Map();
+  for (const [l, f] of Object.entries(flats)) for (const v of f) seen.set(v, new Set([...(seen.get(v) ?? []), l]));
+  const out = {};
+  for (const o of owners) {
+    const chr10 = String.fromCharCode(10);
+    const uniq = [...new Set((flats[o] ?? []).filter((v) => v.length >= minLen && !/[{}<>]/.test(v) && !v.includes(chr10) && seen.get(v).size === 1 && !DATA_STRINGS.includes(v)))];
+    const step = Math.max(1, Math.floor(uniq.length / count));
+    out[o] = uniq.filter((_, i) => i % step === 0).slice(0, count);
+  }
+  return out;
 }
 
 /** Control strings: values ≥12 chars, no placeholders, present in one catalog only; namespaces rendered on every page. */
@@ -267,6 +312,7 @@ async function main() {
     locales: flag('--locales')?.split(',').filter(Boolean),
     prelaunchDir: flag('--prelaunch') ? resolve(flag('--prelaunch')) : undefined,
     controlStrings: controlStringsFrom(Object.fromEntries(LOCALES.map((l) => [l, readJson(`messages/${l}.json`)]))),
+    chunkStrings: chunkStringsFrom(Object.fromEntries(LOCALES.map((l) => [l, readJson(`messages/${l}.json`)]))),
   };
   const errors = checkOutput(outDir, cfg);
   if (errors.length) {

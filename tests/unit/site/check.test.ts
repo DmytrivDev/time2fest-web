@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkOutput, controlStringsFrom, stripUrls, linkSets, pageMeta, storyText } from '../../../scripts/site/check.mjs';
+import { checkOutput, chunkStringsFrom, controlStringsFrom, stripUrls, linkSets, pageMeta, storyText } from '../../../scripts/site/check.mjs';
 
 const LOCALES = ['en', 'uk', 'es', 'fr'] as const;
 const PAGES = ['/', '/pass/', '/login/'];
@@ -190,5 +190,39 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
     expect(pageMeta(h)).toMatchObject({ lang: 'es', title: 'A & B', robots: 'noindex, nofollow' });
     expect(storyText('<div data-country-story=""><p>a</p><p>b</p></div>')).toBe('a\n\nb');
     expect(storyText('<p>none</p>')).toBeNull();
+  });
+});
+
+describe('NFR-1 chunk leaks (A2)', () => {
+  const chunkStrings = { uk: ['Тільки українське довге речення інтерфейсу'], es: ['Frase larga solo española de la interfaz'], fr: ['Phrase longue uniquement française'] };
+
+  it('a clean tree passes; each foreign catalog string inside a JS chunk of en/es/fr is reported', () => {
+    expect(run(tree(), { chunkStrings })).toEqual([]);
+    const uk = tree((w) => w('_next/static/chunks/a.js', 'x="Тільки українське довге речення інтерфейсу"'));
+    expect(hit(run(uk, { chunkStrings }), /NFR-1 chunk leak: uk string .* found in a en JS chunk: \/_next\/static\/chunks\/a\.js/)).toBe(true);
+    const es = tree((w) => w('fr/_next/static/chunks/a.js', 'x="Frase larga solo española de la interfaz"'));
+    expect(hit(run(es, { chunkStrings }), /es string .* found in a fr JS chunk/)).toBe(true);
+    const fr = tree((w) => w('es/_next/static/chunks/a.js', 'x="Phrase longue uniquement française"'));
+    expect(hit(run(fr, { chunkStrings }), /fr string .* found in a es JS chunk/)).toBe(true);
+  });
+
+  it('own-locale strings, uk chunks and non-chunk files are not chunk leaks', () => {
+    const t = tree((w) => {
+      w('es/_next/static/chunks/a.js', 'x="Frase larga solo española de la interfaz"');
+      w('uk/_next/static/chunks/a.js', 'x="Phrase longue uniquement française"');
+      w('notes.txt', 'Frase larga solo española de la interfaz');
+    });
+    expect(run(t, { chunkStrings })).toEqual([]);
+  });
+
+  it('chunkStringsFrom picks long unique strings of uk/es/fr only', () => {
+    const cs = chunkStringsFrom({
+      uk: { a: { x: 'Довге українське речення для перевірки тут', y: 'коротке' }, b: 'Спільне довге значення для всіх каталогів' },
+      es: { a: 'Una frase española bastante larga para comprobar', b: 'Спільне довге значення для всіх каталогів' },
+      en: { a: 'A long English sentence that must not be an owner' },
+    });
+    expect(cs.uk).toEqual(['Довге українське речення для перевірки тут']);
+    expect(cs.es).toEqual(['Una frase española bastante larga para comprobar']);
+    expect(cs.en).toBeUndefined();
   });
 });

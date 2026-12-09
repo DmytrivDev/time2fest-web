@@ -40,6 +40,7 @@ const LOCALE_PREFIX = /^\/(?:uk|es|fr)(?=[/?#]|$)/;
 export function routePath(path: string, full: boolean = FULL_SITE_BUILD): string {
   if (!full || !path.startsWith('/') || path.startsWith('//')) return path;
   const rest = path.replace(LOCALE_PREFIX, '');
-  if (rest === path) return path;
-  return rest.startsWith('/') ? rest : `/${rest}`;
+  const out = rest === path ? path : rest.startsWith('/') ? rest : `/${rest}`;
+  // `/uk//evil.com/` після зняття префікса стало б адресою іншого сайту (`//evil.com/`); зворотна риска — так само.
+  return out.startsWith('//') || out.includes('\\') ? '/' : out;
 }

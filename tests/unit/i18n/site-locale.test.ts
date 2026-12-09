@@ -18,6 +18,10 @@ describe('SPEC-25 site locale (AC-1, AC-8)', () => {
     for (const raw of [undefined, 'uk', 'es', 'fr']) expect(resolveSiteLocale(raw, true)).toBe('en');
   });
 
+  it('the prelaunch build is always Ukrainian', () => {
+    for (const raw of [undefined, 'en', 'es', 'fr']) expect(resolveSiteLocale(raw, false, true)).toBe('uk');
+  });
+
   it('the unit-test build (no env) is Ukrainian and inSiteLocale picks the uk value', () => {
     expect(SITE_LOCALE).toBe('uk');
     expect(inSiteLocale({ uk: 'так', en: 'yes', es: 'sí', fr: 'oui' })).toBe('так');

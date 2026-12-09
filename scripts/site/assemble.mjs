@@ -4,7 +4,7 @@
 // the root so raw asset paths (`/flags/…`) resolve. Each locale's `404.html` stays at its locale root. Segment data
 // folders `__next…/` are flattened into the dotted file names the browser requests.
 import { cpSync, mkdirSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 export const SITE_LOCALES = ['en', 'uk', 'es', 'fr'];
 /** Same ids as `SITE_LEGAL_IDS` in `lib/legal/siteLinks.ts` (checked by tests/unit/site/assemble.test.ts). */
@@ -89,4 +89,11 @@ export function applyPlan(plan, dirs, publicDir, outDir) {
     }
     cpSync(src, dest);
   }
+}
+
+/** `--out` is wiped with rmSync(recursive): only a direct child of the repo root named `out…` (not `out-base`) is allowed. */
+export function isSafeOutDir(out, root) {
+  const abs = resolve(root, out);
+  const name = basename(abs);
+  return relative(root, abs) === name && /^out[-\w]*$/.test(name) && name !== 'out-base';
 }
