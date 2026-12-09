@@ -186,7 +186,7 @@
       "inactive": "inactivo",
       "off": "desactivado",
       "refundedText": "Pago reembolsado, pase desactivado",
-      "activeText": "Temporada 2026/27 · programa, insignia en el chat, modo tranquilo",
+      "activeText": "Temporada 2026/27 · programa, insignia en el chat, modo silencioso",
       "device": "en este dispositivo",
       "deviceText": "El pase funciona en este dispositivo. Inicia sesión y lo tendrás en todos tus dispositivos.",
       "inactiveText": "Tu propio programa y recordatorios, insignia en el chat · <b>$7</b> una sola vez",
@@ -255,8 +255,8 @@
       "showPath": "Mostrar mi recorrido en el chat",
       "showPathHint": "Los países donde has recibido el Año Nuevo, junto a tu apodo (con el pase)",
       "hints": "Avisos del pasaporte en las páginas",
-      "hintsHint": "Los bloques sobre sellos bajo la emisión en la portada, en los países y en la sala",
-      "quiet": "Modo tranquilo del chat por defecto",
+      "hintsHint": "Los bloques sobre sellos bajo la transmisión en la portada, en los países y en la sala",
+      "quiet": "Modo silencioso del chat por defecto",
       "quietHint": "Ocultar los mensajes triviales desde el principio (con el pase)",
       "motion": "Reducir el movimiento",
       "motionHint": "Sin animaciones ni parpadeos",
@@ -269,7 +269,7 @@
       "stamp": "Ha llegado un sello a mi pasaporte",
       "reply": "Me han respondido en el chat",
       "emails": "Recordatorios por correo",
-      "emailsHint": "15 minutos antes de las celebraciones de tu agenda. Desactivados por defecto."
+      "emailsHint": "15 minutos antes de las celebraciones de tu programa. Desactivados por defecto."
     },
     "data": {
       "title": "Datos y cuenta",
@@ -277,7 +277,7 @@
       "downloadHint": "Apodo, sellos, programa y ajustes en un archivo",
       "downloadBtn": "Descargar",
       "delete": "Eliminar la cuenta",
-      "deleteHint": "Para siempre: pasaporte, programa y apodo. Reembolsos en 30 días: escribe a support@time2fest.com.",
+      "deleteHint": "Para siempre: pasaporte, programa y apodo. Para pedir un reembolso en los 30 días siguientes al pago, escribe a support@time2fest.com.",
       "deleteBtn": "Eliminar",
       "deleteConfirm": "¿Seguro que quieres eliminar la cuenta {email}? No se puede deshacer.",
       "deleteYes": "Sí, eliminar para siempre",
@@ -314,7 +314,7 @@
     "earlier": "Anteriores",
     "markAll": "Marcar todo como leído",
     "emptyTitle": "Todo tranquilo por ahora",
-    "emptyText": "Aquí aparecerán las emisiones de tu programa, los sellos, las respuestas del chat y los logros del pasaporte.",
+    "emptyText": "Aquí aparecerán las transmisiones de tu programa, los sellos, las respuestas del chat y los logros del pasaporte.",
     "ago": {
       "now": "ahora mismo",
       "min": "{n} min",
@@ -404,7 +404,7 @@
       "all": "Todas las notificaciones",
       "allHint": "Desactívalo todo con un solo interruptor",
       "live": {
-        "title": "Emisión de mi programa",
+        "title": "Transmisión de mi programa",
         "hint": "Cuando empieza la medianoche de un lugar que añadiste a tu programa"
       },
       "stamp": {
@@ -825,7 +825,7 @@
       "routeSub": "Los demás ven los países de tu Año Nuevo",
       "routeSubOff": "Solo tú ves tu recorrido",
       "passBadge": "Requiere el Pase de Año Nuevo",
-      "getPass": "Consigue el Pase: {price}",
+      "getPass": "Conseguir el pase: {price}",
       "more": "Saber más",
       "nick": "Mi apodo y bandera",
       "nickEdit": "Cambiar apodo y bandera",
@@ -869,7 +869,7 @@
       "exampleOriginal": "Texto original",
       "exampleTranslated": "Traducción",
       "auto": "Puedes activar la traducción de todos los mensajes en los ajustes del chat.",
-      "getPass": "Consigue el Pase · {price}",
+      "getPass": "Conseguir el pase · {price}",
       "more": "Qué incluye el Pase"
     },
     "reactionsAll": "Todas las reacciones",
@@ -957,13 +957,13 @@
       "change": "Cambiar"
     },
     "offer": {
-      "pass": "Ya {count, plural, one {# país} other {# países}} en tu pasaporte: haz visible tu ruta y arma tu programa",
-      "getPass": "Obtener el Pase",
+      "pass": "Ya hay {count, plural, one {# país} other {# países}} en tu pasaporte: haz visible tu ruta y arma tu programa",
+      "getPass": "Conseguir el pase",
       "details": "Más información",
       "dismiss": "Cerrar la oferta",
-      "alsoInPass": "También en el Pase:",
+      "alsoInPass": "También en el pase:",
       "gateTitle": "Para añadir a tu programa necesitas el Pase de Año Nuevo",
-      "gateWhat": "Qué te da el Pase"
+      "gateWhat": "Qué te da el pase"
     },
     "remind": {
       "allow": "Permitir notificaciones",
@@ -1014,7 +1014,7 @@
     "qrAltShare": "Código QR: abrir en el teléfono la tarjeta para compartir",
     "watchAgain": "Ver la medianoche otra vez",
     "pageHeading": "Modo fiesta — {place} en vivo",
-    "pageHeadingScene": "Modo fiesta — {place}, solo cuenta atrás",
+    "pageHeadingScene": "Modo fiesta — {place}, solo cuenta regresiva",
     "pageHeadingNone": "Modo fiesta — Time2Fest",
     "sidebarLabel": "Cuenta atrás actual, tradiciones y valoraciones",
     "momentLabel": "Sello",
@@ -1044,7 +1044,7 @@
     "keysOpen": "ver la transmisión",
     "keysBack": "Atrás",
     "keysExit": "salir del modo fiesta",
-    "timelineSub": "el programa y tu agenda",
+    "timelineSub": "la programación y tu programa",
     "filterAll": "Todos",
     "filterLive": "Con transmisión",
     "filterMine": "Mi programa",
@@ -1055,7 +1055,7 @@
     "cardRemove": "OK — quitar del programa",
     "fullscreen": "Pantalla completa",
     "scanPhone": "Escanea con el teléfono",
-    "sceneChip": "Solo cuenta atrás · escena de Time2Fest",
+    "sceneChip": "Solo cuenta regresiva · escena de Time2Fest",
     "sceneWhen": "hasta la medianoche · <b>{time}</b> en tu hora",
     "sceneYearWhen": "llegó la medianoche · <b>{time}</b> en tu hora",
     "changeStream": "Cambiar de transmisión",
@@ -1077,7 +1077,7 @@
     "welcomeKicker": "Te damos la bienvenida al modo fiesta",
     "welcomeTitle": "La pantalla funciona sola: tú solo celebra",
     "welcomeAutoTitle": "Piloto automático",
-    "welcomeAutoText": "En cada medianoche, la transmisión principal de la zona horaria; sin transmisión, la escena de cuenta atrás.",
+    "welcomeAutoText": "En cada medianoche, la transmisión principal de la zona horaria; sin transmisión, la escena de cuenta regresiva.",
     "welcomeRemoteTitle": "Mando",
     "welcomeRemoteText": "← → — cronología y pestañas, OK — cambiar, «Atrás» — salir.",
     "welcomeMineTitle": "Mi programa",
@@ -1091,7 +1091,7 @@
       "mockUntil": "hasta la medianoche",
       "mockTime": "00:22:15",
       "featAuto": "Cambia solo de transmisión en cada medianoche",
-      "featCountdown": "Gran cuenta atrás y «La fiesta por zonas horarias»",
+      "featCountdown": "Gran cuenta regresiva y «La fiesta por zonas horarias»",
       "featStamp": "El sello de medianoche a pantalla completa",
       "featMine": "Mi programa: solo las medianoches elegidas",
       "howTitle": "Cómo activarlo",
@@ -1154,7 +1154,7 @@
         "main": "Celebración principal",
         "webcam": "Webcam",
         "tv": "Emisión de televisión",
-        "countdownOnly": "Solo cuenta atrás"
+        "countdownOnly": "Solo cuenta regresiva"
       },
       "scheduleRemove": "Quitar del programa: {city}",
       "schedulePast": "{city} · la medianoche ya pasó, no se puede añadir al programa",
@@ -1762,7 +1762,7 @@
     "pathKicker": "Tu recorrido de Año Nuevo",
     "pathTitle": "{count, plural, one {# Año Nuevo ya es tuyo} other {# Años Nuevos ya son tuyos}}, y lo mejor está por llegar",
     "pathLabel": "Tu recorrido de Año Nuevo",
-    "pathMet": "{city}, {time} — ya lo recibió",
+    "pathMet": "{city}, {time} — recibido",
     "pathNext": "{city}, {time} — por llegar",
     "pathNow": "ahora",
     "pathLead": "El pase añade el recorrido y una insignia en el chat, el programa y, al final, la tarjeta «Mis Años Nuevos».",
@@ -1847,13 +1847,13 @@
       "signedAs": "Ya has iniciado sesión como <b>{email}</b>. El recibo está en tu correo.",
       "activeEyebrow": "Temporada 2026/27",
       "activeTitle": "Tu pase ya está activo",
-      "activeText": "Hasta el final de la temporada 2026/27. Conseguido el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
+      "activeText": "Hasta el final de la temporada 2026/27. Comprado el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
       "activeTextDevice": "Hasta el final de la temporada 2026/27: no hace falta comprarlo otra vez.",
       "toHome": "Ir al inicio",
       "passport": "Mi pasaporte de Años Nuevos",
       "sending": "Enviando…",
       "deviceNote": "El pase funciona en este dispositivo. Inicia sesión y lo tendrás en todos tus dispositivos.",
-      "deviceSignIn": "Entrar con código",
+      "deviceSignIn": "Iniciar sesión con un código",
       "activeTextGuestDevice": "Hasta el final de la temporada 2026/27. Pagado el {date} con <b>{email}</b>: el pase funciona en este dispositivo.",
       "startFailedTitle": "No se ha podido abrir el pago",
       "startFailedText": "No se ha cobrado nada: la página de pago no se ha abierto. Revisa tu conexión e inténtalo de nuevo.",
@@ -1864,7 +1864,7 @@
     },
     "perks": {
       "eyebrow": "En el pase",
-      "title": "Lo que da el Pase",
+      "title": "Lo que da el pase",
       "chat": "Insignia en el chat y recorrido visible",
       "chatText": "Junto a tu nombre aparece la insignia del pase, tus mensajes no se pierden en el flujo y los demás ven los países de tu Año Nuevo.",
       "schedule": "Tu propio programa y recordatorios",
@@ -1911,9 +1911,9 @@
       "chatxWith": "Traducción y avisos",
       "hint": "Elige una ventaja para ver cómo funciona",
       "groupNow": "Disponible de inmediato",
-      "groupNowItems": "Ajustes de notificaciones · Tu calendario de celebración · Tu plan en el mapa",
+      "groupNowItems": "Ajustes de notificaciones · Tu propio programa de la fiesta · Tu plan en el mapa",
       "groupLater": "Desde el 31.12",
-      "groupLaterItems": "Insignia en el chat y ruta visible · Modo de chat tranquilo · Traducción de mensajes y notificaciones del chat · Tarjeta «Mis Años Nuevos»"
+      "groupLaterItems": "Insignia en el chat y recorrido visible · Modo silencioso del chat · Traducción de mensajes y notificaciones del chat · Tarjeta «Mis Años Nuevos»"
     },
     "faq": {
       "title": "Preguntas y respuestas",
@@ -1982,7 +1982,7 @@
   },
   "cookies": {
     "title": "Cookies en Time2Fest",
-    "text": "Las necesarias, siempre. Los vídeos de Facebook solo los activamos con tu consentimiento.",
+    "text": "Las cookies necesarias están siempre activas. Los vídeos de Facebook solo los activamos con tu consentimiento.",
     "textShort": "Vídeos de Facebook: solo con tu consentimiento.",
     "close": "Cerrar: solo las necesarias",
     "closeShort": "Cerrar",
@@ -2024,7 +2024,7 @@
     }
   },
   "auth": {
-    "back": "Volver a las emisiones",
+    "back": "Volver a las transmisiones",
     "why": {
       "title": "Para qué sirve una cuenta",
       "passport": "Pasaporte en todos tus dispositivos",
@@ -2033,7 +2033,7 @@
       "scheduleText": "Reúne tus ciudades en un programa y te avisaremos antes de cada medianoche (con el Pase de Año Nuevo).",
       "purchases": "Tus compras a mano",
       "purchasesText": "El Pase de Año Nuevo y los recibos de pago, en un solo sitio.",
-      "free": "Puedes ver las emisiones y escribir en el chat sin cuenta."
+      "free": "Puedes ver las transmisiones y escribir en el chat sin cuenta."
     },
     "signin": {
       "title": "Iniciar sesión",
@@ -2058,7 +2058,7 @@
     "ageSignup": "La cuenta es a partir de los 13 años (16 en la UE). Al crear la cuenta aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
     "signup": {
       "title": "Crear una cuenta",
-      "google": "Crear con Google",
+      "google": "Registrarse con Google",
       "submit": "Crear una cuenta",
       "haveAccount": "¿Ya tienes cuenta?",
       "signinLink": "Iniciar sesión",
@@ -2085,13 +2085,13 @@
       "note": "El pase funciona en este dispositivo nada más pagar; inicia sesión y lo tendrás en todos tus dispositivos. El pago se hace en la página de Creem.",
       "card": "Tarjeta «Mis Años Nuevos»",
       "cardText": "El resumen de tu fiesta con todos tus sellos, listo para compartir.",
-      "quiet": "Modo tranquilo del chat",
+      "quiet": "Modo silencioso del chat",
       "quietText": "Oculta lo accesorio del chat: solo quedan tus mensajes y las respuestas que te dan."
     },
     "passRow": "<b>¿Aún sin pase?</b> {price} una sola vez, para toda la temporada",
     "google": {
       "title": "Te llevamos a Google…",
-      "lead": "Confirma el inicio de sesión en la ventana de Google y volverás a esta misma página. Mientras tanto, las emisiones siguen.",
+      "lead": "Confirma el inicio de sesión en la ventana de Google y volverás a esta misma página. Mientras tanto, las transmisiones siguen.",
       "progress": "Esperando la respuesta de Google",
       "cancel": "Cancelar",
       "note": "¿Has cancelado en Google o se ha cerrado la ventana? Volverás aquí con el aviso «No se completó el inicio de sesión con Google»; puedes reintentarlo o recibir un código por correo.",
@@ -2105,17 +2105,17 @@
     "tooMany": {
       "lead": "Tu pasaporte de sellos, tu programa y tus compras, en todos tus dispositivos.",
       "title": "Demasiados intentos",
-      "text": "Podrás pedir un código nuevo dentro de {minutes, plural, one {# minuto} many {# de minutos} other {# minutos}}, a las <b>{time}</b> en tu hora. El código que ya te ha llegado sigue funcionando.",
+      "text": "Podrás pedir un código nuevo dentro de {minutes, plural, one {# minuto} many {# de minutos} other {# minutos}}, a las <b>{time}</b> en tu hora local. El código que ya te ha llegado sigue funcionando.",
       "fieldHint": "El código del último correo sigue siendo válido durante 10 minutos.",
       "sendAt": "Recibir un código · a las {time}",
       "meanwhile": "mientras tanto",
-      "note": "Las emisiones y el chat funcionan sin iniciar sesión."
+      "note": "Las transmisiones y el chat funcionan sin iniciar sesión."
     },
     "unavailable": {
       "title": "El inicio de sesión no está disponible por ahora",
-      "lead": "Las emisiones y el chat funcionan; vuelve a iniciar sesión un poco más tarde. Los sellos de esta fiesta se guardan en tu dispositivo y pasarán a tu cuenta cuando inicies sesión.",
+      "lead": "Las transmisiones y el chat funcionan; vuelve a iniciar sesión un poco más tarde. Los sellos de esta fiesta se guardan en tu dispositivo y pasarán a tu cuenta cuando inicies sesión.",
       "retry": "Intentarlo de nuevo",
-      "toLive": "Volver a las emisiones",
+      "toLive": "Volver a las transmisiones",
       "offline": "Sin conexión. Lo que has escrito se queda en los campos y se enviará en cuanto vuelva la red."
     },
     "welcome": {
@@ -2136,7 +2136,7 @@
       "stamps": "{count, plural, =0 {Los sellos de esta fiesta se irán juntando en el pasaporte de tu cuenta} one {# sello de este dispositivo ya está en tu pasaporte} many {# de sellos de este dispositivo ya están en tu pasaporte} other {# sellos de este dispositivo ya están en tu pasaporte}}",
       "nick": "Tu apodo y tu bandera del chat:",
       "noNick": "Elegirás apodo y bandera con tu primer mensaje en el chat",
-      "back": "Volver a la emisión"
+      "back": "Volver a la transmisión"
     },
     "stream": {
       "lead": "Los sellos de esta fiesta, tu pasaporte y tu programa se guardarán en tu cuenta.",
@@ -2153,7 +2153,7 @@
       "lead": "Hemos enviado 6 cifras a <b>{email}</b>. El código es válido durante 10 minutos.",
       "change": "Cambiar el correo",
       "label": "Código del correo",
-      "submit": "Entrar",
+      "submit": "Iniciar sesión",
       "checking": "Comprobando…",
       "wrong": "{left, plural, one {El código no es correcto. Te queda # intento.} many {El código no es correcto. Te quedan # de intentos.} other {El código no es correcto. Te quedan # intentos.}}",
       "tooMany": "Demasiados intentos fallidos: este código ya no sirve. Pide uno nuevo.",
@@ -2248,7 +2248,7 @@
       "tileSchedule": "{country} · de tu programa",
       "tileZone": "cualquiera de {count, plural, one {# país} other {# países}} de la zona horaria",
       "blockTitle": "Próximo sello: {in}, a las {time}",
-      "blockSub": "en cualquiera de {count, plural, one {# país} other {# países}} de la zona horaria {utc} · estate a medianoche en la página del país o en la principal",
+      "blockSub": "en cualquiera de {count, plural, one {# país} other {# países}} de la zona horaria {utc} · a medianoche, entra en la página del país o en la principal",
       "passTag": "pase"
     },
     "series": {
@@ -2282,7 +2282,7 @@
       "countryPage": "Página del país",
       "keys": "← → — pasar las postales"
     },
-    "noRate": "Solo cuenta atrás, sin valoración",
+    "noRate": "Solo cuenta regresiva, sin valoración",
     "howTo": {
       "title": "Cómo conseguir sellos",
       "midnightTitle": "Estate ahí a medianoche",
@@ -2298,7 +2298,7 @@
   },
   "schedulePage": {
     "title": "Mi programa",
-    "subtitle": "{countries, plural, one {# país} many {# de países} other {# países}} · {zones, plural, one {# zona horaria} many {# de zonas horarias} other {# zonas horarias}} · horas en tu hora ({zone})",
+    "subtitle": "{countries, plural, one {# país} many {# de países} other {# países}} · {zones, plural, one {# zona horaria} many {# de zonas horarias} other {# zonas horarias}} · horas en tu hora local ({zone})",
     "subtitleEmpty": "Horas en tu hora ({zone})",
     "noPass": "El programa viene con el Pase de Año Nuevo",
     "getPass": "Conseguir el pase · {price}",
@@ -2342,7 +2342,7 @@
       "live": "En directo",
       "main": "Se espera la celebración principal",
       "webcam": "Webcam",
-      "countdown": "Solo cuenta atrás",
+      "countdown": "Solo cuenta regresiva",
       "none": "No se ha encontrado nada",
       "closed": "Faltan menos de 2 minutos para la medianoche: ya no se puede añadir",
       "liveKind": "En directo · {kind}",
@@ -2797,7 +2797,7 @@
       "f3Title": "Sellos en el pasaporte",
       "f3Text": "Quédate en la sala del país a medianoche y conseguirás tu sello.",
       "f4Title": "Pase de Año Nuevo",
-      "f4Text": "Agenda, mapa del recorrido y una insignia en el chat: $7 una sola vez, sin suscripción."
+      "f4Text": "Programa, mapa del recorrido y una insignia en el chat: $7 una sola vez, sin suscripción."
     },
     "countries": {
       "title": "Cómo se recibe el Año Nuevo en el mundo",
@@ -2920,7 +2920,7 @@
       "what": {
         "videoSoon": "Estamos preparando un video corto sobre Time2Fest. Muy pronto estará aquí.",
         "f4Title": "Pase de Año Nuevo: $7",
-        "f4Text": "Tu propia agenda, recordatorios e insignia en el chat. Pago único, sin suscripción.",
+        "f4Text": "Tu propio programa, recordatorios e insignia en el chat. Pago único, sin suscripción.",
         "f1Title": "Cuenta atrás y transmisiones a medianoche",
         "f1Text": "La medianoche recorre el mundo durante 26 horas: mira gratis cómo la recibe cada zona horaria.",
         "f2Title": "Salas de país y chat",
@@ -3007,7 +3007,7 @@
       },
       "tvInfo": {
         "title": "Modo fiesta — Año Nuevo en la pantalla grande",
-        "description": "Modo fiesta de Time2Fest: Año Nuevo en el ordenador, la tele o un proyector — cuenta atrás, el programa de zonas horarias y transmisiones que cambian solas."
+        "description": "Modo fiesta de Time2Fest: Año Nuevo en el ordenador, la tele o un proyector — cuenta regresiva, el programa de zonas horarias y transmisiones que cambian solas."
       },
       "help": {
         "title": "Ayuda — preguntas frecuentes",
@@ -3202,7 +3202,7 @@
       "title": "Cómo funciona la sala",
       "howtoTitle": "Cómo usarla",
       "lead": "La sala de visualización reúne varias celebraciones en una sola pantalla: hasta 4 transmisiones en vivo una al lado de otra, el sonido en una ventana y, al lado, un chat con gente de todo el mundo. Abre el 31 de diciembre, junto con las transmisiones.",
-      "mockCaption": "Ejemplo: así se verá la sala el 31 de diciembre. Por ahora hay escenas de cuenta atrás en lugar de transmisiones, y el chat es de muestra.",
+      "mockCaption": "Ejemplo: así se verá la sala el 31 de diciembre. Por ahora hay escenas de cuenta regresiva en lugar de transmisiones, y el chat es de muestra.",
       "factsTitle": "Qué habrá en la sala",
       "opensTitle": "Abre el 31 de diciembre.",
       "opensText": "La sala es gratis para todos: solo necesitas un navegador, no hay nada que instalar.",
@@ -3261,7 +3261,7 @@
       "payValidV": "Año Nuevo {season}: desde la compra hasta el 1 de enero de {year}, 14:00 UTC",
       "payAgeL": "Edad",
       "payAgeV": "Para comprar debes tener 18 años o más",
-      "refundTitle": "Reembolso en 30 días, sin dar motivos.",
+      "refundTitle": "Reembolso durante 30 días, sin dar motivos.",
       "refundText": "Si cambias de opinión o no te gusta, te devolvemos el precio íntegro, aunque ya hayas usado el pase.",
       "refundHow": "Escribe a <mail>{email}</mail> desde el correo con el que pagaste e indica la fecha de compra o el número de pedido del recibo",
       "refundReply": "Respondemos en un máximo de 3 días hábiles",
@@ -3278,7 +3278,7 @@
       "backQ": "¿Cuándo vuelve el dinero a mi tarjeta?",
       "backA": "Gestionamos el reembolso a través de Creem al método de pago original. Cuándo aparece en tu cuenta depende de tu banco.",
       "euQ": "Estoy en la UE o en el Reino Unido: ¿y los 14 días?",
-      "euA": "Conservas el derecho de desistimiento de 14 días si antes del pago no marcaste la casilla de entrega inmediata. El reembolso en 30 días vale para todos. Detalles en los <terms>Términos</terms>.",
+      "euA": "Conservas el derecho de desistimiento de 14 días si antes del pago no marcaste la casilla de entrega inmediata. El reembolso durante 30 días vale para todos. Detalles en los <terms>Términos</terms>.",
       "whenQ": "¿Cuándo se puede comprar?",
       "whenA": "Puedes conseguir el pase con antelación o durante la fiesta. Se vende solo para el Año Nuevo en curso: no se vende después de la fiesta {season}."
     },

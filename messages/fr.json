@@ -185,15 +185,15 @@
       "active": "actif",
       "inactive": "inactif",
       "off": "désactivé",
-      "refundedText": "Paiement remboursé, pass désactivé",
-      "activeText": "Saison 2026/27 · programme, badge dans le chat, mode calme",
+      "refundedText": "Paiement remboursé, Pass désactivé",
+      "activeText": "Saison 2026/27 · programme, badge dans le chat, mode discret",
       "device": "sur cet appareil",
       "deviceText": "Le Pass fonctionne sur cet appareil. Connecte-toi et il sera sur tous tes appareils.",
       "inactiveText": "Ton propre programme et tes rappels, badge dans le chat · <b>$7</b> une seule fois",
       "receipt": "Reçu",
       "what": "Ce qu’offre le Pass",
       "more": "En savoir plus",
-      "get": "Obtenir : 7 $"
+      "get": "Obtenir : $7"
     },
     "login": {
       "title": "Comment tu te connectes",
@@ -241,7 +241,7 @@
       "change": "Modifier",
       "zoneAuto": "Détecté automatiquement : {place}",
       "zoneChosen": "{place}",
-      "zoneWhy": "Le « à ton heure », les rappels et « ton » minuit en dépendent. Toi seul le vois.",
+      "zoneWhy": "Le « à ton heure », les rappels et « ton » minuit en dépendent. Visible uniquement par toi.",
       "country": "Pays",
       "countrySearch": "Chercher un pays",
       "zonePick": "Fuseau horaire · {count, plural, one {# fuseau} many {# de fuseaux} other {# fuseaux}} dans le pays",
@@ -256,7 +256,7 @@
       "showPathHint": "Les pays où tu as fêté le Nouvel An, à côté de ton pseudo (avec le Pass)",
       "hints": "Astuces du passeport sur les pages",
       "hintsHint": "Les blocs sur les tampons sous la diffusion, sur l’accueil, dans les pays et dans la salle",
-      "quiet": "Mode calme du chat par défaut",
+      "quiet": "Mode discret du chat par défaut",
       "quietHint": "Masquer d’emblée les messages anodins (avec le Pass)",
       "motion": "Réduire les animations",
       "motionHint": "Sans animations ni scintillements",
@@ -267,7 +267,7 @@
       "lead": "Ce qu’on t’envoie tant que le site est ouvert. La liste est sous la cloche de l’en-tête.",
       "beforeMidnight": "Avant un minuit de mon programme",
       "stamp": "Un tampon est arrivé dans mon passeport",
-      "reply": "On t’a répondu dans le chat",
+      "reply": "On m’a répondu dans le chat",
       "emails": "E-mails de rappel",
       "emailsHint": "15 minutes avant les célébrations de ton programme. Désactivés par défaut."
     },
@@ -277,7 +277,7 @@
       "downloadHint": "Pseudo, tampons, programme, réglages : dans un fichier",
       "downloadBtn": "Télécharger",
       "delete": "Supprimer le compte",
-      "deleteHint": "Définitivement : passeport, programme, pseudo. Remboursement sous 30 jours : écris à support@time2fest.com.",
+      "deleteHint": "Définitivement : passeport, programme, pseudo. Pour un remboursement dans les 30 jours suivant le paiement, écris à support@time2fest.com.",
       "deleteBtn": "Supprimer",
       "deleteConfirm": "Supprimer vraiment le compte {email} ? C’est irréversible.",
       "deleteYes": "Oui, supprimer définitivement",
@@ -365,37 +365,37 @@
       },
       "pay": {
         "paid": {
-          "title": "Paiement reçu, ton pass est actif",
-          "text": "Ton Pass du Nouvel An fonctionne. Merci !",
-          "action": "Voir le pass"
+          "title": "Paiement reçu, ton Pass est actif",
+          "text": "Ton Pass Nouvel An fonctionne. Merci !",
+          "action": "Voir le Pass"
         },
         "refund-started": {
           "pass-owned": {
             "title": "On te rembourse",
-            "text": "Tu as déjà un pass actif, donc on rembourse le second paiement sur la même carte.",
+            "text": "Tu as déjà un Pass actif, donc on rembourse le second paiement sur la même carte.",
             "action": "Détails"
           },
           "mismatch": {
             "title": "On te rembourse",
-            "text": "Le montant payé ne correspondait pas au prix du pass : il n’est pas activé et on te rembourse.",
+            "text": "Le montant payé ne correspondait pas au prix du Pass : il n’est pas activé et on te rembourse.",
             "action": "Détails"
           },
           "other": {
             "title": "On te rembourse",
-            "text": "Le paiement du pass sera remboursé sur la même carte.",
+            "text": "Le paiement du Pass sera remboursé sur la même carte.",
             "action": "Détails"
           }
         },
         "refunded": {
           "title": "Remboursement effectué",
-          "text": "Le remboursement du pass est terminé.",
+          "text": "Le remboursement du Pass est terminé.",
           "action": "Détails"
         }
       },
       "account": {
         "setup": {
           "title": "Configure ton compte",
-          "text": "Ton pass est déjà sur ton compte. Ajoute un pseudo et un pays pour apparaître dans le chat.",
+          "text": "Ton Pass est déjà sur ton compte. Ajoute un pseudo et un pays pour apparaître dans le chat.",
           "action": "Configurer"
         }
       }
@@ -425,7 +425,7 @@
       },
       "finance": {
         "title": "Paiements",
-        "hint": "À propos du paiement du pass et des remboursements. Toujours activés : on ne peut pas les couper."
+        "hint": "À propos du paiement du Pass et des remboursements. Toujours activés : on ne peut pas les couper."
       }
     },
     "loading": "Chargement des notifications",
@@ -825,7 +825,7 @@
       "routeSub": "Les autres voient les pays de ton Nouvel An",
       "routeSubOff": "Toi seul vois ton parcours",
       "passBadge": "Pass Nouvel An requis",
-      "getPass": "Prendre le Pass : {price}",
+      "getPass": "Obtenir le Pass : {price}",
       "more": "En savoir plus",
       "nick": "Mon pseudo et mon drapeau",
       "nickEdit": "Changer de pseudo et de drapeau",
@@ -869,7 +869,7 @@
       "exampleOriginal": "Texte original",
       "exampleTranslated": "Traduction",
       "auto": "Tu peux activer la traduction de tous les messages dans les réglages du chat.",
-      "getPass": "Prendre le Pass · {price}",
+      "getPass": "Obtenir le Pass · {price}",
       "more": "Ce que comprend le Pass"
     },
     "reactionsAll": "Toutes les réactions",
@@ -958,7 +958,7 @@
     },
     "offer": {
       "pass": "Déjà {count, plural, one {# pays} other {# pays}} dans ton passeport : rends ton parcours visible et construis ton programme",
-      "getPass": "Prendre le Pass",
+      "getPass": "Obtenir le Pass",
       "details": "En savoir plus",
       "dismiss": "Fermer l’offre",
       "alsoInPass": "Aussi dans le Pass :",
@@ -1044,7 +1044,7 @@
     "keysOpen": "regarder la diffusion",
     "keysBack": "Retour",
     "keysExit": "quitter le mode soirée",
-    "timelineSub": "le programme et ton programme perso",
+    "timelineSub": "la programmation et ton programme",
     "filterAll": "Tous",
     "filterLive": "Avec diffusion",
     "filterMine": "Mon programme",
@@ -1847,7 +1847,7 @@
       "signedAs": "Tu es déjà connecté en tant que <b>{email}</b>. Le reçu est dans ta messagerie.",
       "activeEyebrow": "Saison 2026/27",
       "activeTitle": "Ton Pass est déjà actif",
-      "activeText": "Jusqu’à la fin de la saison 2026/27. Obtenu le {date} avec <b>{email}</b> : inutile de payer une seconde fois.",
+      "activeText": "Jusqu’à la fin de la saison 2026/27. Acheté le {date} avec <b>{email}</b> : inutile de payer une seconde fois.",
       "activeTextDevice": "Jusqu’à la fin de la saison 2026/27 : inutile de payer une seconde fois.",
       "toHome": "Accueil",
       "passport": "Mon passeport des Nouvel An",
@@ -1911,9 +1911,9 @@
       "chatxWith": "Traduction et notifications",
       "hint": "Choisis un avantage pour voir comment il fonctionne",
       "groupNow": "Disponible immédiatement",
-      "groupNowItems": "Réglages des notifications · Ton programme de célébration · Ton plan sur la carte",
+      "groupNowItems": "Réglages des notifications · Ton propre programme de la fête · Ton plan sur la carte",
       "groupLater": "À partir du 31.12",
-      "groupLaterItems": "Badge dans le chat et parcours visible · Mode chat silencieux · Traduction des messages et notifications du chat · Carte « Mes Nouvel An »"
+      "groupLaterItems": "Badge dans le chat et parcours visible · Mode discret du chat · Traduction des messages et notifications du chat · Carte « Mes Nouvel An »"
     },
     "faq": {
       "title": "Questions et réponses",
@@ -2015,7 +2015,7 @@
       "cancelled": "Paiement annulé : tu n’as rien payé.",
       "expired": "Le délai de paiement est dépassé : la commande est fermée et tu n’as rien payé.",
       "slow": "Le paiement est encore en cours de traitement. Dès que Creem le confirme, tout s’active tout seul : tu peux fermer la page.",
-      "failed": "Impossible de vérifier le paiement faute de connexion. Si tu as été débité, ton pass s’activera tout seul.",
+      "failed": "Impossible de vérifier le paiement faute de connexion. Si tu as été débité, ton Pass s’activera tout seul.",
       "missing": "Commande introuvable. Si tu as été débité, écris-nous et on règle ça.",
       "retry": "Revérifier",
       "help": "Aide",
@@ -2058,7 +2058,7 @@
     "ageSignup": "Le compte est réservé aux 13 ans et plus (16 dans l’UE). En créant un compte, tu acceptes les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
     "signup": {
       "title": "Créer un compte",
-      "google": "Créer avec Google",
+      "google": "S’inscrire avec Google",
       "submit": "Créer un compte",
       "haveAccount": "Tu as déjà un compte ?",
       "signinLink": "Se connecter",
@@ -2085,7 +2085,7 @@
       "note": "Le Pass fonctionne sur cet appareil dès le paiement ; connecte-toi et il sera sur tous tes appareils. Le paiement se fait sur la page de Creem.",
       "card": "Carte « Mes Nouvel An »",
       "cardText": "Le bilan de ta fête avec tous tes tampons, prêt à partager.",
-      "quiet": "Mode calme du chat",
+      "quiet": "Mode discret du chat",
       "quietText": "Masque le superflu dans le chat : il ne reste que tes messages et les réponses qu’on te fait."
     },
     "passRow": "<b>Pas encore de Pass ?</b> {price} une seule fois, pour toute la saison",
@@ -2797,7 +2797,7 @@
       "f3Title": "Tampons dans le passeport",
       "f3Text": "Sois dans le salon d’un pays à minuit et reçois un tampon.",
       "f4Title": "Pass Nouvel An",
-      "f4Text": "Planning, carte du parcours et badge dans le chat — 7 $ une seule fois, sans abonnement."
+      "f4Text": "Programme, carte du parcours et badge dans le chat — $7 une seule fois, sans abonnement."
     },
     "countries": {
       "title": "Comment le monde fête le Nouvel An",
@@ -2826,7 +2826,7 @@
     "faq": {
       "title": "L’essentiel en bref",
       "q1": "Est-ce gratuit ?",
-      "a1": "Oui. Les diffusions, le chat, les salons des pays et les tampons sont gratuits pour tous. Seul le Pass Nouvel An est payant — 7 $ une seule fois, si tu le souhaites.",
+      "a1": "Oui. Les diffusions, le chat, les salons des pays et les tampons sont gratuits pour tous. Seul le Pass Nouvel An est payant — $7 une seule fois, si tu le souhaites.",
       "q2": "Quand tout commence-t-il ?",
       "a2": "Le premier minuit tombe sur l’île de Kiritimati, {when} à ton heure. Ensuite, minuit fait le tour du monde en 26 heures.",
       "q3": "De quoi ai-je besoin pour regarder ?",
@@ -2919,7 +2919,7 @@
       },
       "what": {
         "videoSoon": "On prépare une courte vidéo sur Time2Fest. Elle arrive bientôt ici.",
-        "f4Title": "Pass Nouvel An — 7 $",
+        "f4Title": "Pass Nouvel An — $7",
         "f4Text": "Ton propre programme, des rappels et un badge dans le chat. Paiement unique, sans abonnement.",
         "f1Title": "Compte à rebours et directs à minuit",
         "f1Text": "Minuit fait le tour du monde en 26 heures : regarde gratuitement chaque fuseau le fêter.",
@@ -3261,7 +3261,7 @@
       "payValidV": "Nouvel An {season} : de l’achat jusqu’au 1er janvier {year}, 14:00 UTC",
       "payAgeL": "Âge",
       "payAgeV": "Il faut avoir 18 ans ou plus pour acheter",
-      "refundTitle": "Remboursement sous 30 jours, sans justification.",
+      "refundTitle": "Remboursement possible pendant 30 jours, sans justification.",
       "refundText": "Tu as changé d’avis ou le Pass ne te plaît pas : nous te remboursons l’intégralité du prix, même si tu as déjà utilisé le Pass.",
       "refundHow": "Écris à <mail>{email}</mail> depuis l’e-mail utilisé pour le paiement, avec la date d’achat ou le numéro de commande du reçu",
       "refundReply": "Réponse sous 3 jours ouvrés",
@@ -3278,7 +3278,7 @@
       "backQ": "Quand l’argent revient-il sur ma carte ?",
       "backA": "Nous effectuons le remboursement via Creem sur le moyen de paiement d’origine. Le délai dépend de ta banque.",
       "euQ": "Je suis dans l’UE ou au Royaume-Uni : et les 14 jours ?",
-      "euA": "Tu conserves ton droit de rétractation de 14 jours si, avant le paiement, tu n’as pas coché la case de livraison immédiate. Le remboursement sous 30 jours vaut pour tous. Détails dans les <terms>Conditions</terms>.",
+      "euA": "Tu conserves ton droit de rétractation de 14 jours si, avant le paiement, tu n’as pas coché la case de livraison immédiate. Le remboursement possible pendant 30 jours vaut pour tous. Détails dans les <terms>Conditions</terms>.",
       "whenQ": "Quand peut-on l’acheter ?",
       "whenA": "Tu peux prendre le Pass à l’avance ou pendant la fête. Il n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}."
     },
@@ -3314,7 +3314,7 @@
       "faqTitle": "Questions fréquentes",
       "faq": {
         "refund": {
-          "q": "Comment me faire rembourser le pass ?",
+          "q": "Comment me faire rembourser le Pass ?",
           "a": "Dans les 30 jours suivant l’achat, nous remboursons le prix complet, quelle que soit la raison. Écris-nous avec le formulaire de cette page depuis l’adresse utilisée au paiement, choisis le sujet « Remboursement » et ajoute la date d’achat ou le numéro de commande du reçu. Détails : <refunds>Paiement et remboursement</refunds>."
         },
         "video": {
