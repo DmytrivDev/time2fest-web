@@ -10,7 +10,8 @@ import { authCodeError, type AuthIntent } from '@/lib/api/contracts/auth';
 import { authActions, useSession } from '@/lib/api/hooks/auth';
 import { isEmail } from '@/lib/auth/email';
 import { isAuthPath } from '@/lib/auth/paths';
-import { currentPath, returnPath } from '@/lib/auth/returnTo';
+import { currentPath, returnRoute } from '@/lib/auth/returnTo';
+import { withBasePath } from '@/lib/i18n/basePath';
 import { useTestControls } from '@/stores/testControls';
 
 /** Вхід відбувся (`isNew` — акаунт створено цим входом). */
@@ -228,7 +229,8 @@ export function useAuthFlow({ mode, initialStep, initialEmail = '', onSignedIn }
     const run = new AbortController();
     googleRun.current = run;
     // Куди Google поверне (у `http` — повний перехід): зі сторінки входу — туди, звідки прийшли входити; з вікна — на ту ж сторінку.
-    const back = isAuthPath(window.location.pathname) ? returnPath() : currentPath();
+    // Шлях документа з префіксом мови цієї сторінки (SPEC-25 AC-41): Google повертає на ту саму мову.
+    const back = isAuthPath(window.location.pathname) ? withBasePath(returnRoute()) : currentPath();
     const res = await authActions.google({ returnPath: back, signal: run.signal });
     if (run.signal.aborted) return;
     googleRun.current = null;

@@ -3,6 +3,7 @@
  * `sessionStorage` вкладки; збій сховища → головна.
  */
 import { isAuthPath, sitePath } from '@/lib/auth/paths';
+import { routePath, withBasePath } from '@/lib/i18n/basePath';
 import { safeGet, safeRemove, safeSet } from '@/lib/storage/safe';
 
 const KEY = 't2f:session:authReturn';
@@ -12,10 +13,21 @@ export function rememberReturn(path: string): void {
   safeSet('session', KEY, path);
 }
 
-/** Шлях повернення (без видалення — «До трансляцій» і після входу ведуть туди ж); без нього — головна (мовою сторінки). */
+/**
+ * Шлях повернення (без видалення — «До трансляцій» і після входу ведуть туди ж); без нього — головна (мовою сторінки).
+ * Шлях документа, як у `window.location` (з префіксом мови збірки, `/uk/rating/`): для сервера (повернення Google).
+ */
 export function returnPath(): string {
   const path = safeGet('session', KEY);
-  return path && path.startsWith('/') && !path.startsWith('//') && !isAuthPath(path) ? path : sitePath('home');
+  return path && path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') && !isAuthPath(path) ? path : withBasePath(sitePath('home'));
+}
+
+/**
+ * Той самий шлях для роутера Next і `next/link` цієї збірки (без префікса — Next додасть свій; сторінка іншої мови —
+ * ця сама сторінка мовою збірки). Демо й передстарт — як `returnPath()`.
+ */
+export function returnRoute(): string {
+  return routePath(returnPath());
 }
 
 export function clearReturn(): void {

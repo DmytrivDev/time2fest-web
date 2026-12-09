@@ -26,3 +26,20 @@ export function withBasePath(path: string, base: string = SITE_BASE_PATH): strin
   if (path === base || path.startsWith(`${base}/`) || path.startsWith(`${base}?`) || path.startsWith(`${base}#`)) return path;
   return `${base}${path}`;
 }
+
+/** Повний сайт (кожна мова — окрема збірка з `basePath`); демо й передстартова збірка — ні. */
+export const FULL_SITE_BUILD = !IS_DEMO_BUILD && !IS_PRELAUNCH_BUILD;
+
+const LOCALE_PREFIX = /^\/(?:uk|es|fr)(?=[/?#]|$)/;
+
+/**
+ * Шлях документа (з `basePath`, як у `window.location`) → шлях для роутера Next і `next/link` цієї збірки (без префікса;
+ * Next додасть свій). Шлях іншої мови стає тією самою сторінкою мовою цієї збірки (`/uk/rating/` у `es` → `/rating/`).
+ * Демо й передстарт — як є: там `/es/…`, `/uk/…` — звичайні сторінки збірки.
+ */
+export function routePath(path: string, full: boolean = FULL_SITE_BUILD): string {
+  if (!full || !path.startsWith('/') || path.startsWith('//')) return path;
+  const rest = path.replace(LOCALE_PREFIX, '');
+  if (rest === path) return path;
+  return rest.startsWith('/') ? rest : `/${rest}`;
+}

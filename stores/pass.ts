@@ -23,6 +23,8 @@ import { passReturnPath } from '@/lib/pass/buyLinks';
 import { authActions, authSession } from '@/lib/api/hooks/auth';
 import type { Ms } from '@/lib/data/types';
 import { defaultTimeLocale } from '@/lib/i18n/time';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
 
@@ -112,9 +114,12 @@ const INITIAL = {
   clientId: undefined,
 };
 
-/** Мова сайту для сторінки оплати; невідома — не передаємо. */
-function siteLocale(): { locale?: 'uk' | 'en' | 'es' | 'fr' } {
-  const l: string = defaultTimeLocale();
+/**
+ * Мова сторінки, з якої почали оплату (SPEC-25 AC-37): повний сайт і демо — мова збірки; передстартовий сайт — мова
+ * сторінки мовного дерева (`setDefaultTimeLocale`). Невідома — не передаємо (сервер візьме `en`, EC-17).
+ */
+export function siteLocale(prelaunch: boolean = IS_PRELAUNCH_BUILD, buildLocale: string = SITE_LOCALE): { locale?: 'uk' | 'en' | 'es' | 'fr' } {
+  const l: string = prelaunch ? defaultTimeLocale() : buildLocale;
   return l === 'uk' || l === 'en' || l === 'es' || l === 'fr' ? { locale: l } : {};
 }
 

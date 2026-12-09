@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { CountryLive } from '@/components/country/CountryLive';
 import { getData } from '@/lib/data/load';
 import { countryBySlugParam, urlSlugOf } from '@/lib/i18n/countrySlug';
+import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 
 /**
  * Сторінка країни, пульт (S-COUNTRY, US2): склад — `components/country/CountryLive.tsx` (ІНВ 4.3).
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const country = getData().countriesBySlug.get(countryBySlugParam(slug) ?? '');
   const t = await getTranslations('siteMeta.country');
-  return country ? { title: t('title', { country: country.name.uk }) } : {};
+  return country ? fullSiteMetadata(`/country/${urlSlugOf(country)}/`, { title: t('title', { country: country.name.uk }) }) : {};
 }
 
 export default async function CountryPage({ params }: Params) {
