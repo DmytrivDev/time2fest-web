@@ -33,6 +33,7 @@ import { formatClock } from '@/lib/i18n/time';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { usePassStore } from '@/stores/pass';
 import s from './pass.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export type PassBuyVariant = 'page' | 'stream';
 
@@ -145,7 +146,7 @@ function LockLine({ stream, consent }: { stream: boolean; consent?: boolean }) {
         <p className={s.consent}>
           {t.rich('consentNote', {
             terms: (c) => (
-              <a href={links.terms} target="_blank" rel="noopener" className="t2f-focus">
+              <a href={withBasePath(links.terms)} target="_blank" rel="noopener" className="t2f-focus">
                 {c}
               </a>
             ),

@@ -1,0 +1,165 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { checkOutput, controlStringsFrom, linkSets, pageMeta, storyText } from '../../../scripts/site/check.mjs';
+
+const LOCALES = ['en', 'uk', 'es', 'fr'] as const;
+const PAGES = ['/', '/pass/', '/login/'];
+const COUNTRIES = [
+  { slug: 'oae', urlSlug: 'united-arab-emirates' },
+  { slug: 'japan', urlSlug: 'japan' },
+];
+const TITLE: Record<string, string> = { en: 'Pass', uk: 'Пас', es: 'Pase', fr: 'Pass' };
+const cfgBase = { countries: COUNTRIES, pages: PAGES, privatePaths: ['/login/'] };
+
+const tmp: string[] = [];
+afterEach(() => {
+  for (const d of tmp.splice(0)) fs.rmSync(d, { recursive: true, force: true });
+});
+
+function page(lang: string, o: { title?: string; robots?: string; links?: string; body?: string } = {}) {
+  return `<!DOCTYPE html><html lang="${lang}"><head><title>${o.title ?? TITLE[lang]}</title><meta name="description" content="${o.title ?? TITLE[lang]} d"><meta name="robots" content="${o.robots ?? 'noindex, nofollow'}">${o.links ?? ''}</head><body>${o.body ?? ''}</body></html>`;
+}
+const prefix = (l: string) => (l === 'en' ? '' : `${l}/`);
+const href = (l: string, p: string) => `https://time2fest.com${l === 'en' ? '' : `/${l}`}${p}`;
+const links = (p: string) =>
+  `<link rel="canonical" href="${href('en', p)}">` + [...LOCALES, 'x-default'].map((l) => `<link rel="alternate" hreflang="${l}" href="${href(l === 'x-default' ? 'en' : l, p)}">`).join('');
+
+function put(root: string, rel: string, text: string) {
+  const f = path.join(root, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, text);
+}
+
+/** A valid mini output: 3 pages + 2 countries + 404, 4 locales. */
+function tree(mutate?: (put: (rel: string, text: string) => void, root: string) => void) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-site-'));
+  tmp.push(root);
+  const w = (rel: string, text: string) => put(root, rel, text);
+  w('_headers', '/*\n  X-Robots-Tag: noindex, nofollow\n');
+  for (const l of LOCALES) {
+    for (const p of PAGES) w(`${prefix(l)}${p.slice(1)}index.html`, page(l, { links: p === '/login/' ? '' : links(p) }));
+    for (const u of ['united-arab-emirates', 'japan']) w(`${prefix(l)}country/${u}/index.html`, page(l, { links: links(`/country/${u}/`), title: l === 'fr' && u === 'japan' ? 'Japon' : undefined }));
+    w(`${prefix(l)}404.html`, page(l));
+  }
+  mutate?.(w, root);
+  return root;
+}
+const run = (root: string, extra: Record<string, unknown> = {}) => checkOutput(root, { ...cfgBase, ...extra });
+const hit = (errors: string[], re: RegExp) => errors.some((e) => re.test(e));
+
+describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
+  it('a valid tree passes', () => {
+    expect(run(tree())).toEqual([]);
+  });
+
+  it('AC-1/2: a missing page, a missing 404 and an unexpected page are reported; /about/ is allowed', () => {
+    const missing = tree((_, r) => fs.rmSync(path.join(r, 'es/pass'), { recursive: true }));
+    expect(hit(run(missing), /missing page: \/es\/pass\/index\.html/)).toBe(true);
+    const no404 = tree((_, r) => fs.rmSync(path.join(r, 'fr/404.html')));
+    expect(hit(run(no404), /missing page: \/fr\/404\.html/)).toBe(true);
+    const extra = tree((w) => w('uk/zzz/index.html', page('uk')));
+    expect(hit(run(extra), /unexpected page: \/uk\/zzz\//)).toBe(true);
+    const about = tree((w) => w('about/index.html', page('en')));
+    expect(run(about)).toEqual([]);
+  });
+
+  it('AC-3/5: a country missing at its urlSlug and a page at the catalog slug are reported', () => {
+    const missing = tree((_, r) => fs.rmSync(path.join(r, 'es/country/united-arab-emirates'), { recursive: true }));
+    expect(hit(run(missing), /missing page: \/es\/country\/united-arab-emirates\//)).toBe(true);
+    const oae = tree((w) => w('country/oae/index.html', page('en')));
+    expect(hit(run(oae), /catalog slug \(AC-5\): \/country\/oae\//)).toBe(true);
+  });
+
+  it('AC-6: a page under /en/ is reported', () => {
+    const r = tree((w) => w('en/privacy/index.html', page('en')));
+    expect(hit(run(r), /page under \/en\/: \/en\/privacy\/index\.html/)).toBe(true);
+  });
+
+  it('AC-8: html lang must equal the address language', () => {
+    const r = tree((w) => w('es/pass/index.html', page('uk', { title: 'Pase', links: links('/pass/') })));
+    expect(hit(run(r), /<html lang> is uk but address language is es: \/es\/pass\//)).toBe(true);
+  });
+
+  it('AC-14: a private page with hreflang is reported; without it passes', () => {
+    const r = tree((w) => w('fr/login/index.html', page('fr', { links: links('/login/') })));
+    expect(hit(run(r), /private page has hreflang \(AC-14\): \/fr\/login\//)).toBe(true);
+  });
+
+  it('AC-15: a page without noindex and a _headers without X-Robots-Tag are reported', () => {
+    const r = tree((w) => w('pass/index.html', page('en', { robots: 'index, follow', links: links('/pass/') })));
+    expect(hit(run(r), /no noindex meta robots \(AC-15\): \/pass\//)).toBe(true);
+    const h = tree((w) => w('_headers', '/*\n  Referrer-Policy: x\n'));
+    expect(hit(run(h), /_headers lacks/)).toBe(true);
+  });
+
+  it('AC-16/24: Cyrillic in title, description or body of en/es/fr is reported; the allowlist is not', () => {
+    const t = tree((w) => w('es/pass/index.html', page('es', { title: 'Пас', links: links('/pass/') })));
+    expect(hit(run(t), /Cyrillic in <title> \(AC-24\): \/es\/pass\//)).toBe(true);
+    const b = tree((w) => w('fr/pass/index.html', page('fr', { links: links('/pass/'), body: '<p>Привіт</p>' })));
+    expect(hit(run(b), /Cyrillic in HTML \(AC-24\): \/fr\/pass\//)).toBe(true);
+    const ok = tree((w) =>
+      w('es/pass/index.html', page('es', { links: links('/pass/'), body: '<a lang="uk">Українська</a> УКР<p data-legal-langs="">Цей документ: <a>Українська</a></p>' })),
+    );
+    expect(run(ok)).toEqual([]);
+    const uk = tree((w) => w('uk/pass/index.html', page('uk', { links: links('/pass/'), body: '<p>Привіт</p>' })));
+    expect(run(uk)).toEqual([]);
+  });
+
+  it('AC-16: /fr/country/japan/ title must contain «Japon»', () => {
+    const bad = tree((w) => w('fr/country/japan/index.html', page('fr', { title: 'Pass', links: links('/country/japan/') })));
+    expect(hit(run(bad), /lacks «Japon»/)).toBe(true);
+    const good = tree((w) => w('fr/country/japan/index.html', page('fr', { title: 'Nouvel An au Japon', links: links('/country/japan/') })));
+    expect(hit(run(good), /Japon/)).toBe(false);
+  });
+
+  it('AC-3/13/30 against prelaunch: missing page, differing hreflang, differing story; /pricing/ ignored', () => {
+    const story = (t: string) => `<div data-country-story=""><div><h3>H</h3><p class="a">${t}</p><p class="a">Dos</p></div><ul></ul></div>`;
+    const pl = fs.mkdtempSync(path.join(os.tmpdir(), 'check-site-pl-'));
+    tmp.push(pl);
+    for (const l of LOCALES) for (const p of PAGES) put(pl, `${prefix(l)}${p.slice(1)}index.html`, page(l, { links: p === '/login/' ? '' : links(p) }));
+    put(pl, 'pricing/index.html', page('en'));
+    put(pl, 'es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Uno') }));
+    const out = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Uno') })));
+    expect(run(out, { prelaunchDir: pl })).toEqual([]);
+
+    const noPage = tree((_, r) => fs.rmSync(path.join(r, 'uk/pass'), { recursive: true }));
+    expect(hit(run(noPage, { prelaunchDir: pl }), /prelaunch page missing from the output \(AC-3\): \/uk\/pass\//)).toBe(true);
+
+    const hl = tree((w) => w('pass/index.html', page('en', { links: links('/pass/').replace('hreflang="es" href="https://time2fest.com/es/pass/"', 'hreflang="es" href="https://time2fest.com/es/x/"') })));
+    expect(hit(run(hl, { prelaunchDir: pl }), /canonical\/hreflang differ from prelaunch \(AC-13\): \/pass\//)).toBe(true);
+
+    const st = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Otro') })));
+    expect(hit(run(st, { prelaunchDir: pl }), /story text of \/es\/country\/japan\/index\.html differs/)).toBe(true);
+  });
+
+  it('NFR-1: a control string of another catalog inside a locale file is reported', () => {
+    const controlStrings = { uk: ['Тільки українська фраза'], es: ['Frase solo española'], en: [], fr: [] };
+    expect(run(tree(), { controlStrings })).toEqual([]);
+    const r = tree((w) => w('fr/_next/static/chunks/a.js', 'x="Frase solo española"'));
+    expect(hit(run(r, { controlStrings }), /NFR-1: es string «Frase solo española» found in a fr file/)).toBe(true);
+    const own = tree((w) => w('es/_next/static/chunks/a.js', 'x="Frase solo española"'));
+    expect(run(own, { controlStrings })).toEqual([]);
+    const root = tree((w) => w('_next/static/chunks/a.js', '"\\u0422"+"Тільки українська фраза"'));
+    expect(hit(run(root, { controlStrings }), /uk string .* found in a en file/)).toBe(true);
+  });
+
+  it('helpers: controlStringsFrom picks unique ≥12-char values of the named namespaces', () => {
+    const cs = controlStringsFrom({
+      uk: { menu: { a: 'Українська фраза один', b: 'Спільне значення тут' }, other: { x: 'Поза переліком значень' } },
+      en: { menu: { a: 'English phrase one', b: 'Спільне значення тут', c: 'short' } },
+    });
+    expect(cs.uk).toEqual(['Українська фраза один']);
+    expect(cs.en).toEqual(['English phrase one']);
+  });
+
+  it('helpers: linkSets, pageMeta, storyText', () => {
+    const h = page('es', { links: links('/pass/'), title: 'A &amp; B' });
+    expect(linkSets(h).canonical).toEqual(['https://time2fest.com/pass/']);
+    expect(linkSets(h).alternate).toHaveLength(5);
+    expect(pageMeta(h)).toMatchObject({ lang: 'es', title: 'A & B', robots: 'noindex, nofollow' });
+    expect(storyText('<div data-country-story=""><p>a</p><p>b</p></div>')).toBe('a\n\nb');
+    expect(storyText('<p>none</p>')).toBeNull();
+  });
+});

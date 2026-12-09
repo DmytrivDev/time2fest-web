@@ -36,6 +36,7 @@ import { greetingParts } from '@/lib/toast/feed';
 import { useChatPref } from '@/stores/chatPrefs';
 import { ReactionsRow, type MessageActionHandlers } from './MessageActions';
 import tm from './toastMessage.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export interface MessageLookup {
   /** Назва країни за кодом прапора («Австралія»). */
@@ -375,7 +376,7 @@ export function Message({
       body = (
         <>
           {t('systemRatingLeader', { city: s.city, score: s.score.toFixed(1).replace('.', ',') })}{' '}
-          <a href="/rating/" className="t2f-focus font-semibold underline underline-offset-2">
+          <a href={withBasePath('/rating/')} className="t2f-focus font-semibold underline underline-offset-2">
             {t('systemRatingLink')}
           </a>
         </>

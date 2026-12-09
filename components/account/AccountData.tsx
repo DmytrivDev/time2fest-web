@@ -16,6 +16,7 @@ import { sitePath } from '@/lib/auth/paths';
 import { Row } from './AccountParts';
 import { useSave } from './useSave';
 import s from './account.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 /** Скільки показуємо «Акаунт видалено» перед переходом на головну. */
 export const DELETED_PAUSE_MS = 1800;
@@ -43,7 +44,7 @@ export function AccountData() {
     if (!deleted) return;
     // Повне завантаження головної: сесію й кеші читаємо заново, уже без входу. Перечитати сесію тут не можна —
     // кабінет без входу сам перейде на `/login/` раніше, ніж головна.
-    const id = setTimeout(() => window.location.replace(sitePath('home')), DELETED_PAUSE_MS);
+    const id = setTimeout(() => window.location.replace(withBasePath(sitePath('home'))), DELETED_PAUSE_MS);
     return () => clearTimeout(id);
   }, [deleted]);
   const download = async () => {

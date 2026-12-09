@@ -18,6 +18,7 @@ import { useNow, useTimeMachine } from '@/lib/time/TimeProvider';
 import { resetDeviceState } from '@/stores/resetDevice';
 import ms from '@/components/shell/menu.module.css';
 import s from './time-machine.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 /** До найближчої півночі, с (від далекого до близького). */
 export const DEMO_JUMPS_NEAR = [10 * 60, 5 * 60, 30] as const;
@@ -80,7 +81,7 @@ export function TimeMachineBody() {
     } catch {
       /* сховище недоступне */
     }
-    window.location.assign('/');
+    window.location.assign(withBasePath('/'));
   };
 
   const card = (m: DemoMidnight, label: string, jumps: readonly number[], key: string) => (

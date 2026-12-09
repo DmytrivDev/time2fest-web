@@ -6,6 +6,7 @@ import { SITE_HOST } from '@/lib/config/site';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
 import type { PlayerChainInput } from '@/lib/player/PlayerProvider';
 import { posOf } from '@/stores/room';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 /** Ланцюжок події для вікна кімнати: обрана трансляція як є (без заглушки головного святкування, як у `countryChainInput`). */
 export function roomChainInput(data: Dataset, eventId: string, preferredSourceId?: string): PlayerChainInput {
@@ -35,7 +36,7 @@ export function roomShareUrl(windows: readonly GuestRoomWindow[], origin = typeo
   windows.forEach((w, i) => {
     byPos[posOf(w, i)] = encodeURIComponent(w.sourceId);
   });
-  return `${origin}/room/?w=${Array.from(byPos, (x) => x ?? '').join(',')}`;
+  return `${origin}${withBasePath('/room/')}?w=${Array.from(byPos, (x) => x ?? '').join(',')}`;
 }
 
 /** `?w=` → вікна з місцями сітки; невідомі джерела й повтори пропускаємо, місця інших вікон не зсуваються. */

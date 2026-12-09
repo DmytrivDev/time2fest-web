@@ -11,6 +11,7 @@ import type { RefObject } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import s from './chatRules.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 const RULES: { key: 'kind' | 'length' | 'links' | 'slow' | 'report'; icon: IconName }[] = [
   { key: 'kind', icon: 'party' },
@@ -72,7 +73,7 @@ export function ChatRules({ id, titleRef, onBack, fromSettings, onDone }: ChatRu
         <button type="button" onClick={onDone} className={cn('t2f-focus t2f-transition', s.done)}>
           {t('done')}
         </button>
-        <a href="/rules/" target="_blank" rel="noopener" className={cn('t2f-focus', s.full)}>
+        <a href={withBasePath('/rules/')} target="_blank" rel="noopener" className={cn('t2f-focus', s.full)}>
           {t('full')}
         </a>
       </div>
