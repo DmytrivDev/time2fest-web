@@ -53,6 +53,7 @@ import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/
 import { CountdownScene } from './CountdownScene';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { PlayerSlot } from './PlayerSlot';
+import { streamTitleOf } from '@/lib/live/streamTitle';
 
 export type VideoAreaKind = 'video' | 'loading' | 'countdown-scene' | 'expected-scene' | 'facebook-consent' | 'waiting';
 
@@ -140,7 +141,7 @@ function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'air
       kind: 'waiting',
       muted: true,
       switched: false,
-      waiting: { title: src?.title.uk ?? '', startsAt: Date.parse(sel.source.startsAt ?? '') || null },
+      waiting: { title: src ? streamTitleOf(src) : '', startsAt: Date.parse(sel.source.startsAt ?? '') || null },
     };
   }
   return { kind: props.airView === 'expected-scene' ? 'expected-scene' : 'countdown-scene', muted: true, switched: false };
@@ -284,7 +285,7 @@ export function PlayerBlock({
         }
       : { midnightMs: current.event.midnightMs, city: current.city, country: current.country, href: current.href, offsetMinutes: offsetOf(current.event.zoneId) }
     : null;
-  const captionTitle = title ?? (playingHere ? playing.source.title.uk : undefined);
+  const captionTitle = title ?? (playingHere ? streamTitleOf(playing.source) : undefined);
   const nextPlace = next ? { midnightMs: next.event.midnightMs, city: next.city, country: next.country, href: next.href } : null;
   // Без відео (сцена відліку) кнопка звуку керує звуком сцени: куранти й салют опівночі (власник 2026-11-11).
   const sceneSoundOn = useSceneSound();

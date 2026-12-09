@@ -1,0 +1,74 @@
+/**
+ * Назва трансляції мовою сторінки (SPEC-25 AC-31, EC-6). Сервер і дані віддають лише `title.uk` («Лондон · Еббі-Роуд»);
+ * на en/es/fr назва складається з перекладених міста й пам’ятки, а без перекладу пам’ятки — з міста й назви виду
+ * («Лондон · Вебкамера»); українська назва з даних тут не показується ніколи. Українська збірка й демо (його назви
+ * перекладено ще в даних, `lib/data/demoLocale`) віддають `title.uk` без змін. Результат — звичайний текст.
+ */
+import scheduleJson from '@/data/schedule.json';
+import { SITE_SOURCES } from '@/lib/data/localeSources';
+import type { LocaleSources } from '@/lib/data/demoLocale';
+import type { ScheduleFile, StreamSource } from '@/lib/data/types';
+import { IS_DEMO_BUILD } from '@/lib/env';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import type { Locale } from '@/i18n/locales';
+
+export type StreamKind = StreamSource['kind'];
+
+export type StreamTitleDict = {
+  /** Українська назва міста → назва мовою сторінки. */
+  cities: Record<string, string>;
+  /** Українська назва пам’ятки → назва мовою сторінки. */
+  landmarks: Record<string, string>;
+  /** Назва виду трансляції мовою сторінки. */
+  kinds: Record<StreamKind, string>;
+};
+
+/** Як `liveCards.eventCard.type.{main,webcam,tv}` у словниках (звіряє `tests/unit/live/stream-title.test.ts`). */
+export const STREAM_KIND_LABELS: Record<Locale, Record<StreamKind, string>> = {
+  uk: { main: 'Головне святкування', webcam: 'Вебкамера', tv: 'Телетрансляція' },
+  en: { main: 'Main celebration', webcam: 'Webcam', tv: 'TV broadcast' },
+  es: { main: 'Celebración principal', webcam: 'Webcam', tv: 'Emisión de televisión' },
+  fr: { main: 'Célébration principale', webcam: 'Webcam', tv: 'Diffusion télé' },
+};
+
+const SEPARATOR = ' · ';
+
+/** Словник назв за українськими ключами: міста розкладу + пам’ятки (словники, назви демо-трансляцій). */
+export function buildStreamTitleDict(schedule: ScheduleFile, src: LocaleSources, kinds: StreamTitleDict['kinds']): StreamTitleDict {
+  const cities: Record<string, string> = {};
+  const landmarks: Record<string, string> = {};
+  // Назви демо-трансляцій «Місто · Пам’ятка» дають ще й переклад обох частин (нижчий пріоритет за словники пам’яток).
+  for (const [uk, own] of Object.entries(src.demo.streams)) {
+    const ukParts = uk.split(SEPARATOR);
+    const ownParts = own.split(SEPARATOR);
+    if (ukParts.length !== 2 || ownParts.length !== 2) continue;
+    landmarks[ukParts[1]!] = ownParts[1]!;
+  }
+  Object.assign(landmarks, src.names.places, src.demo.landmarks);
+  for (const z of schedule.zones)
+    for (const c of z.countries)
+      for (const ci of c.cities) {
+        const own = src.names.cities[ci.id];
+        if (own) cities[ci.name.uk] = own;
+      }
+  return { cities, landmarks, kinds };
+}
+
+/** Чиста: `<місто> · <пам’ятка>`; пам’ятки або її перекладу немає — `<місто> · <вид>`; міста немає — лише вид. */
+export function localStreamTitle(source: Pick<StreamSource, 'title' | 'kind'>, locale: Locale, dict: StreamTitleDict): string {
+  if (locale === 'uk') return source.title.uk;
+  const [cityUk, ...rest] = source.title.uk.split(SEPARATOR);
+  const city = dict.cities[cityUk ?? ''];
+  const landmark = rest.length ? dict.landmarks[rest.join(SEPARATOR)] : undefined;
+  const tail = landmark ?? dict.kinds[source.kind];
+  return city ? `${city}${SEPARATOR}${tail}` : tail;
+}
+
+let siteDict: StreamTitleDict | null = null;
+
+/** Назва трансляції мовою збірки (для коду поза React і для компонентів). */
+export function streamTitleOf(source: Pick<StreamSource, 'title' | 'kind'>): string {
+  if (!SITE_SOURCES || IS_DEMO_BUILD || SITE_LOCALE === 'uk') return source.title.uk;
+  siteDict ??= buildStreamTitleDict(scheduleJson as unknown as ScheduleFile, SITE_SOURCES, STREAM_KIND_LABELS[SITE_LOCALE]);
+  return localStreamTitle(source, SITE_LOCALE, siteDict);
+}

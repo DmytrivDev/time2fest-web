@@ -44,6 +44,7 @@ import { TvNearest, TvNoPass, TvNow, TvShowSwitch, TvStreamsNow, TvWelcome } fro
 import { TvStampCard } from './TvStampCard';
 import styles from './tv.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
+import { streamTitleOf } from '@/lib/live/streamTitle';
 
 /** Відлік у колонці показуємо, поки до події більше 5 хвилин (EXPERIENCE S-TV). */
 export const COUNTDOWN_UNTIL_MS = 5 * 60_000;
@@ -259,7 +260,8 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
     );
   } else {
     const place = focus ?? current;
-    const watchingTitle = watching?.sourceId ? data.chainsByEventId.get(watching.event.id)?.sources.find((s) => s.id === watching.sourceId)?.title.uk : undefined;
+    const watchingSource = watching?.sourceId ? data.chainsByEventId.get(watching.event.id)?.sources.find((s) => s.id === watching.sourceId) : undefined;
+    const watchingTitle = watchingSource ? streamTitleOf(watchingSource) : undefined;
     const showCountdown = untilMs > COUNTDOWN_UNTIL_MS && mode === 'live';
     const showLine = !showCountdown && mode === 'live';
     body = (

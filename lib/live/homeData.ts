@@ -10,6 +10,7 @@ import { mainCardStream, mainSourceOf } from '@/lib/engine/mainCelebration';
 import { chainStatus, sourceStatus } from '@/lib/engine/sourceStatus';
 // Чистий модуль (той самий `countryHref`, що перевидає BroadcastController): без плеєра й шва в графі імпортів.
 import { countryHref } from '@/lib/live/countryHref';
+import { streamTitleOf } from '@/lib/live/streamTitle';
 
 const HOUR = 3_600_000;
 
@@ -54,7 +55,7 @@ export function eventCard(data: Dataset, event: ScheduledEvent, now: Ms, schedul
     stream,
     ...(main ? { main: true } : {}),
     ...(thumb ? { thumb } : {}),
-    ...(liveSource ? { liveSourceId: liveSource.id, liveTitle: liveSource.title.uk } : {}),
+    ...(liveSource ? { liveSourceId: liveSource.id, liveTitle: streamTitleOf(liveSource) } : {}),
     illustrationId: country?.illustrationId ?? 'generic',
     href: country ? countryHref(country, { eventId: event.id }) : '/',
     inSchedule: schedule.includes(event.id),

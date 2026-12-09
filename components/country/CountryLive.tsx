@@ -64,6 +64,7 @@ import { zoneOption } from './countryHelpers';
 import { FocusFromUrl } from './FocusFromUrl';
 import { useCountryPlayer } from './useCountryPlayer';
 import { useCountryStreams } from './useCountryStreams';
+import { streamTitleOf } from '@/lib/live/streamTitle';
 
 const PLAYER_TITLE_ID = 'player-title';
 
@@ -144,7 +145,7 @@ export function CountryLive({ iso }: { iso: string }) {
       rating={ratingRow ? { score: ratingRow.score, place: ratingRow.place } : undefined}
     />
   ) : null;
-  const title = currentSource?.title.uk ?? (current ? eventTitle(current.city) : '');
+  const title = (currentSource ? streamTitleOf(currentSource) : undefined) ?? (current ? eventTitle(current.city) : '');
   const noStreams = countryRows.length === 0;
   // Що під «Трансляціями» (концепція, дошка `Desk-Room-Plus`, погоджено 2026-11-05): у країни зараз іде трансляція наживо —
   // сусіди по поясу (та сама північ); ні (лише відлік, ще не почалась чи вже закінчилась) — «Зараз і далі».

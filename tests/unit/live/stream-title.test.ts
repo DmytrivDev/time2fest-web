@@ -1,0 +1,66 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { LocaleSources } from '@/lib/data/demoLocale';
+import type { ScheduleFile } from '@/lib/data/types';
+import { buildStreamTitleDict, localStreamTitle, STREAM_KIND_LABELS, streamTitleOf } from '@/lib/live/streamTitle';
+import type { Locale } from '@/i18n/locales';
+
+const read = <T>(rel: string): T => JSON.parse(readFileSync(resolve(process.cwd(), rel), 'utf8')) as T;
+const schedule = read<ScheduleFile>('data/schedule.json');
+const sources = (l: 'en' | 'es' | 'fr') =>
+  ({
+    names: read(`data/prelaunch/names/${l}.json`),
+    stories: {},
+    demo: read(`data/demo/${l}.json`),
+  }) as unknown as LocaleSources;
+
+const dictOf = (l: 'en' | 'es' | 'fr') => buildStreamTitleDict(schedule, sources(l), STREAM_KIND_LABELS[l]);
+const src = (uk: string, kind: 'main' | 'webcam' | 'tv' = 'webcam') => ({ title: { uk }, kind });
+
+describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
+  it('uk: назва з даних без змін', () => {
+    expect(localStreamTitle(src('Лондон · Еббі-Роуд'), 'uk', dictOf('fr'))).toBe('Лондон · Еббі-Роуд');
+  });
+
+  it('fr: місто й пам’ятка перекладені (пам’ятка зі словника)', () => {
+    const dict = dictOf('fr');
+    dict.landmarks['Еббі-Роуд'] = 'Abbey Road';
+    expect(localStreamTitle(src('Лондон · Еббі-Роуд'), 'fr', dict)).toBe('Londres · Abbey Road');
+  });
+
+  it('fr: пам’ятки без перекладу немає — місто й назва виду, ніколи українська', () => {
+    const t = localStreamTitle(src('Лондон · Еббі-Роуд'), 'fr', dictOf('fr'));
+    expect(t).toBe(`Londres · ${STREAM_KIND_LABELS.fr.webcam}`);
+    expect(t).not.toMatch(/[\u0400-\u04FF]/);
+  });
+
+  it('es: пам’ятка з назв демо-трансляцій і з names.places', () => {
+    expect(localStreamTitle(src('Париж · Ейфелева вежа', 'main'), 'es', dictOf('es'))).toMatch(/^París · \S/);
+    expect(localStreamTitle(src('Париж · Ейфелева вежа', 'main'), 'es', dictOf('es'))).not.toMatch(/[\u0400-\u04FF]/);
+  });
+
+  it('назва без пам’ятки: лише місто → місто · вид; невідоме місто → лише вид', () => {
+    expect(localStreamTitle(src('Лондон', 'tv'), 'es', dictOf('es'))).toBe(`Londres · ${STREAM_KIND_LABELS.es.tv}`);
+    expect(localStreamTitle(src('Невідоме · Щось', 'main'), 'en', dictOf('en'))).toBe(STREAM_KIND_LABELS.en.main);
+  });
+
+  it('результат — текст (розмітка не інтерпретується)', () => {
+    const dict = dictOf('en');
+    dict.landmarks['<img onerror=x>'] = '<b>x</b>';
+    expect(localStreamTitle(src('Лондон · <img onerror=x>'), 'en', dict)).toBe('London · <b>x</b>');
+  });
+
+  it('streamTitleOf у збірці uk віддає title.uk', () => {
+    expect(streamTitleOf(src('Лондон · Еббі-Роуд'))).toBe('Лондон · Еббі-Роуд');
+  });
+});
+
+describe('STREAM_KIND_LABELS = liveCards.eventCard.type у словниках', () => {
+  for (const l of ['uk', 'en', 'es', 'fr'] as Locale[]) {
+    it(l, () => {
+      const type = read<{ liveCards: { eventCard: { type: Record<string, string> } } }>(`messages/${l}.json`).liveCards.eventCard.type;
+      expect(STREAM_KIND_LABELS[l]).toEqual({ main: type.main, webcam: type.webcam, tv: type.tv });
+    });
+  }
+});

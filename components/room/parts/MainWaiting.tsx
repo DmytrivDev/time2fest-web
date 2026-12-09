@@ -4,6 +4,7 @@
 import { WaitingScene } from '@/components/player/CountdownScene';
 import { useLiveData } from '@/lib/api/hooks/live';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
+import { streamTitleOf } from '@/lib/live/streamTitle';
 
 export function MainWaiting() {
   const player = useOptionalPlayer();
@@ -14,5 +15,5 @@ export function MainWaiting() {
   const country = data.countriesByIso.get(data.eventsById.get(player.eventId)?.countryIso ?? '');
   const src = data.chainsByEventId.get(player.eventId)?.sources.find((s) => s.id === sel.source.id);
   if (!country || !src?.startsAt) return null;
-  return <WaitingScene compact country={country} waitingFor={{ title: src.title.uk, startsAt: Date.parse(src.startsAt) }} className="aspect-video" />;
+  return <WaitingScene compact country={country} waitingFor={{ title: streamTitleOf(src), startsAt: Date.parse(src.startsAt) }} className="aspect-video" />;
 }
