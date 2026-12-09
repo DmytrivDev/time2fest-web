@@ -41,7 +41,16 @@ const CATALOG_DIR = `.t2f-catalog/${process.env.NEXT_DIST_DIR ?? 'default'}`;
 
 const PRELAUNCH_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH === '1';
 
+// SPEC-25 (D1): the full site is built once per locale (scripts/site/build.mjs). `en` lives at the root, uk/es/fr under
+// `/<locale>`; without the env the build is Ukrainian, as before. Demo and prelaunch builds never get a basePath.
+const SITE_LOCALE_BUILD = ['en', 'uk', 'es', 'fr'].includes(process.env.NEXT_PUBLIC_SITE_LOCALE ?? '')
+  ? (process.env.NEXT_PUBLIC_SITE_LOCALE as string)
+  : 'uk';
+const DEMO_BUILD = process.env.NEXT_PUBLIC_DEMO === '1';
+const BASE_PATH = !PRELAUNCH_BUILD && !DEMO_BUILD && SITE_LOCALE_BUILD !== 'en' ? `/${SITE_LOCALE_BUILD}` : '';
+
 const nextConfig: NextConfig = {
+  ...(BASE_PATH ? { basePath: BASE_PATH } : {}),
   // Workspace package ships TS source, so Next must transpile it.
   transpilePackages: ['@time2fest/contracts', '@time2fest/rules'],
   // Мовне дерево (app/[locale]) — файли *.pl.tsx — збирається ЛИШЕ в збірці для домену (pnpm build:prelaunch), і в
@@ -68,6 +77,8 @@ const nextConfig: NextConfig = {
     // SPEC-08 (AC-58): літерал завжди — без адреси realtime `import('./realtime')` у lib/api/http/site.ts мертвий і
     // centrifuge не потрапляє в пакет (Next вбудовує лише задані NEXT_PUBLIC_*).
     NEXT_PUBLIC_REALTIME_URL: process.env.NEXT_PUBLIC_REALTIME_URL ?? '',
+    // SPEC-25: мова збірки повного сайту (lib/i18n/siteLocale.ts); демо й передстартова її не читають.
+    NEXT_PUBLIC_SITE_LOCALE: SITE_LOCALE_BUILD,
   },
   ...(API_MODE === 'http'
     ? {
