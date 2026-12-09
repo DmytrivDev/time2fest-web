@@ -12,6 +12,7 @@
  * - «Наступний штамп»: країна з графіка або країни наступної півночі;
  * - серії: «Усі континенти», «5 поясів», «10 країн», «Усі пояси за свято».
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
@@ -143,7 +144,7 @@ export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPa
         <FlagStrip code={r.flagCode} />
         <div className={s.cardArt}>
           <button type="button" aria-label={t('open', { city: r.city })} onClick={() => openBig(index)} className={cn('t2f-focus', s.cardOpen)}>
-            <StampArt illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: r.city.toLocaleUpperCase('uk') })} />
+            <StampArt illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: upperInSite(r.city) })} />
           </button>
           {entry ? (
             <button
@@ -193,7 +194,7 @@ export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPa
         <span aria-hidden="true" className={s.nextStrip} />
         <div className={s.nextArt} data-scene={!sched && nextScene ? '' : undefined}>
           {next.kind === 'schedule' ? (
-            <StampArt illustrationId={data.countriesByIso.get(next.country.iso)?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: next.country.place.split(' · ')[0]!.toLocaleUpperCase('uk') })} />
+            <StampArt illustrationId={data.countriesByIso.get(next.country.iso)?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(next.country.place.split(' · ')[0]!) })} />
           ) : nextScene ? (
             <span aria-hidden="true" className={s.nextBlank}>
               <span className={s.nextBlankIn}>{nextScene(next.zoneId)}</span>
@@ -292,7 +293,7 @@ export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPa
       <section className={s.box} aria-label={t('profileLabel')} data-passport-profile="">
         <div className={s.who}>
           <span aria-hidden="true" className={s.avatar}>
-            {name.slice(0, 1).toLocaleUpperCase('uk')}
+            {upperInSite(name.slice(0, 1))}
           </span>
           <div className={s.whoText}>
             <p className={s.name}>

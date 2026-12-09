@@ -5,6 +5,7 @@
  * відкриває її на місці чату (телефон — шторкою): «‹ 2 з 7 ›» (і клавіші ← →), листівка на всю ширину зі смужкою
  * прапора, місто, країна й час, оцінка (лише головні святкування з трансляцією), «Поділитися штампом», «Сторінка країни».
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -59,7 +60,7 @@ export function BigPostcard({ rows, start }: { rows: readonly PassportStamp[]; s
       </div>
       <div className={s.bigArt}>
         <FlagStrip code={r.flagCode} />
-        <StampArt illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: r.city.toLocaleUpperCase('uk') })} />
+        <StampArt illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: upperInSite(r.city) })} />
       </div>
       <p className={s.bigCity}>
         <Flag code={r.flagCode} diameter={24} decorative />

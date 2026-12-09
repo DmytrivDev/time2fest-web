@@ -49,7 +49,8 @@ const CANNED_EN: Record<string, string> = {
   'İstanbul’dan herkese mutlu yıllar! 🎉': 'Happy New Year to everyone from Istanbul! 🎉',
   'Tüm dünyaya sevgiler, yolum gizli kalsın 🙂': 'Love to the whole world, and let my route stay a secret 🙂',
 };
-const CANNED = SITE_LANG === 'en' ? CANNED_EN : CANNED_UK;
+// Ukrainian only on the Ukrainian page; en/es/fr pages get the English canned lines (demo: English, as before). es/fr scripts: SPEC-25 W25.
+const CANNED = SITE_LANG === 'uk' ? CANNED_UK : CANNED_EN;
 
 const CYRILLIC = /[А-Яа-яІіЇїЄєҐґЁё]/;
 const LETTERS = /\p{L}/u;

@@ -18,6 +18,7 @@
  * цьому пристрої — додамо до паспорта, щойно з’явиться зв’язок» на місці «Уже в твоєму паспорті», без кнопок (повтор — сам). Коралова «Поділитися» реєструється в `lib/overlay/coral`
  * (кнопка звуку стає нейтральною); alt листівки = текст штампа.
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { Fragment, useEffect, useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '@/components/primitives/Button';
@@ -122,7 +123,7 @@ export function Stamp({
   const placesShort = cities.length === 2 ? t('multi', { first: cities[0]!, second: cities[1]! }) : cities.join(' · ');
   const zone = stamps.length === 1 ? first.zone : undefined;
   const countries = [...new Set(stamps.map((s) => s.countryName))].join(' · ') + (zone ? ` · ${zone}` : '');
-  const stampText = t('stamped', { city: (zone ? `${placesShort} · ${zone}` : placesShort).toLocaleUpperCase('uk') });
+  const stampText = t('stamped', { city: upperInSite(zone ? `${placesShort} · ${zone}` : placesShort) });
   const multi = stamps.length > 1;
   const unconfirmed = saveState === 'unconfirmed';
   const strip = flagGradient(first.flagCode);

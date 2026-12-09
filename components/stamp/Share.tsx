@@ -8,6 +8,7 @@
  *
  * `ShareContent` — вигляд (історії, тести); `shareWindowSpec` — готове вікно для `OverlayManager` зі `Stamp`.
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/primitives/Button';
@@ -85,7 +86,7 @@ export function ShareContent({
 
   const caption = t('caption', { place: data.place, time: data.time });
   const svg = useMemo(
-    () => (svgFor ? svgFor(ratio) : shareCardSvg(ratio, { stampLine: t('stampLine'), place: data.place.toLocaleUpperCase('uk'), caption, brand: 'Time2Fest' })),
+    () => (svgFor ? svgFor(ratio) : shareCardSvg(ratio, { stampLine: t('stampLine'), place: upperInSite(data.place), caption, brand: 'Time2Fest' })),
     [ratio, data.place, caption, t, svgFor],
   );
   const src = useMemo(() => svgDataUrl(svg), [svg]);

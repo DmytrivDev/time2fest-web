@@ -8,6 +8,7 @@ import {
   formatShortCountdown,
   formatTimeForViewer,
   formatUtcHint,
+  setTimeHour12,
 } from '@/lib/i18n/time';
 
 const LONDON = Date.parse('2027-01-01T00:00:00Z');
@@ -85,5 +86,39 @@ describe('formatDurationShort (передстарт 4b): від доби — д�
   it('межа доби: 23 год 59 хв — години, рівно 24 год — «1 дн. 0 год»', () => {
     expect(formatDurationShort(24 * H - 60_000, 'uk')).toBe('23 год 59 хв');
     expect(formatDurationShort(24 * H, 'uk')).toBe('1 дн. 0 год');
+  });
+});
+
+describe('SPEC-25: phrases and clock per locale (AC-25)', () => {
+  const at = Date.parse('2027-01-01T15:05:00Z');
+  const now = Date.parse('2027-01-01T10:00:00Z');
+  it.each([
+    ['uk', '15:05 за вашим часом'],
+    ['en', '3:05 PM your time'],
+    ['es', '15:05 a tu hora'],
+    ['fr', '15:05 à ton heure'],
+  ])('«your time» phrase in %s', (locale, text) => {
+    const r = formatTimeForViewer(at, { now, locale: locale as 'uk', timeZone: 'UTC' });
+    expect(r.text.replace(/\s/g, ' ')).toBe(text);
+  });
+
+  it.each([
+    ['uk', 'північ була'],
+    ['es', 'la medianoche fue'],
+    ['fr', 'minuit a eu lieu'],
+  ])('midnight-ago in %s starts with the phrase', (locale, start) => {
+    expect(formatMidnightAgo(5 * 60_000, locale).startsWith(start)).toBe(true);
+  });
+
+  it('hour12: true gives 12-hour clock in es and fr; false gives 24-hour in en', () => {
+    setTimeHour12(true);
+    try {
+      expect(formatClock(at, { locale: 'es', timeZone: 'UTC' })).toMatch(/^3:05\s?p\.?\s?m\.?$/i);
+      expect(formatClock(at, { locale: 'fr', timeZone: 'UTC' })).toMatch(/^3:05\s?PM$/i);
+      setTimeHour12(false);
+      expect(formatClock(at, { locale: 'en', timeZone: 'UTC' })).toBe('15:05');
+    } finally {
+      setTimeHour12(null);
+    }
   });
 });

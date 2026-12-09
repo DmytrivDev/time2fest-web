@@ -10,11 +10,21 @@
  * Індекс будується один раз і мемоізується (`WeakMap` за набором даних; рядки країн — за `iso`).
  */
 import type { Dataset } from '@/lib/data/types';
+import { IS_DEMO_BUILD } from '@/lib/env';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+
+/** Мова нормалізації та порівняння назв: мова збірки; демо, де було `uk`, лишається на `uk`. */
+export const SEARCH_LOCALE: string = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE;
+
+/** Порівняння назв країн за правилами мови (`Intl.Collator`); за замовчуванням — мова збірки. */
+export function nameComparer(locale: string = SEARCH_LOCALE): (a: string, b: string) => number {
+  return new Intl.Collator(locale).compare;
+}
 
 /** Нормалізація для порівняння: нижній регістр, без діакритики, дефіси/апострофи/крапки → один пробіл. */
-export function fold(s: string): string {
+export function fold(s: string, locale: string = SEARCH_LOCALE): string {
   return s
-    .toLocaleLowerCase('uk')
+    .toLocaleLowerCase(locale)
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[’ʼ'`.,]/g, '')

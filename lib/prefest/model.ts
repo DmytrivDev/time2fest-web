@@ -6,6 +6,7 @@
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import type { Dataset, Gender, Ms } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
+import { nameComparer } from '@/lib/search/countrySearch';
 
 /**
  * Заглушка «Як святкувати» в `countries.json`: країна без власного тексту про традиції. Таку країну не публікуємо —
@@ -172,7 +173,8 @@ export function buildPrefestModel(data: Dataset, options: PrefestModelOptions = 
       href: options.href ? options.href(c) : countryHref(c),
     };
   });
-  countries.sort((a, b) => a.name.localeCompare(b.name, options.locale ?? 'uk'));
+  const compareNames = nameComparer(options.locale);
+  countries.sort((a, b) => compareNames(a.name, b.name));
   const countriesByIso = new Map(countries.map((c) => [c.iso, c]));
 
   const zones: PrefestZone[] = sortedZones.map((z, index) => ({

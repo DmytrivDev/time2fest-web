@@ -7,6 +7,7 @@
  * півночі, щоб її можна було відмотати назад; потім поточною стає наступна. «На старт» — за 20 хв до півночі
  * Парижа (лише час); «Почати спочатку» — ще й новий гість.
  */
+import { SITE_INTL_TAG } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
@@ -121,7 +122,7 @@ export function TimeMachineBody() {
       <div className={s.clock}>
         <span className={s.label}>{t('now')}</span>
         <span className={s.time} data-demo-now="">
-          {new Date(now).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          {new Date(now).toLocaleTimeString(SITE_INTL_TAG, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </span>
       </div>
       {near ? card(near, t('near'), DEMO_JUMPS_NEAR, 'near') : <p className={s.note}>{t('over')}</p>}

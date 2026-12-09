@@ -4,6 +4,7 @@
  */
 import type { Ms } from '@/lib/data/types';
 import { defaultTimeLocale, formatClock, utcLabel, viewerTimeZone, zoneOffsetMinutes } from '@/lib/i18n/time';
+import { localeTag } from '@/lib/i18n/localeTag';
 
 export { utcLabel };
 
@@ -14,7 +15,7 @@ export function clock(ms: Ms, timeZone?: string): string {
 
 /** «31 грудня» за часом відвідувача. */
 export function dayMonth(ms: Ms, timeZone?: string): string {
-  return new Intl.DateTimeFormat(defaultTimeLocale(), {
+  return new Intl.DateTimeFormat(localeTag(defaultTimeLocale()), {
     day: 'numeric',
     month: 'long',
     timeZone: timeZone ?? viewerTimeZone(),
