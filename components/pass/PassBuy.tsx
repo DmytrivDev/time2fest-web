@@ -292,7 +292,6 @@ function PayButton({ busy, disabled, mt = 16, label }: { busy: boolean; disabled
       className={cn('t2f-focus', a.btn, a.coral)}
       style={{ marginTop: `${mt / 16}rem`, ...(busy ? { background: '#A8333A', color: 'rgba(255,255,255,0.85)' } : null) }}
       data-action="pay"
-      plerdy-tracking-id="pass-pay"
     >
       {busy ? <Spinner /> : null}
       {busy ? t('opening') : (label ?? t('pay', { price }))}

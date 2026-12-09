@@ -311,11 +311,11 @@ export function PrefestHero({ className, passCta }: { className?: string; passCt
             <div className={h.ctaRow} data-row="hero-pass">
               <p className={h.ctaAsk}>{t('passAsk')}</p>
               <div className={s.cta}>
-                <NextLink href={passCta.buyHref} className={cn(s.btn, s.btnCoral)} plerdy-tracking-id="pass-hero">
+                <NextLink href={passCta.buyHref} className={cn(s.btn, s.btnCoral)}>
                   <Icon name="ticket" size={20} />
                   {t('passBuy')}
                 </NextLink>
-                <NextLink href={passCta.perksHref} className={cn(s.btn, s.btnGhost)} plerdy-tracking-id="pass-hero-perks">
+                <NextLink href={passCta.perksHref} className={cn(s.btn, s.btnGhost)}>
                   {t('passWhat')}
                 </NextLink>
               </div>

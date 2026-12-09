@@ -143,7 +143,6 @@ export function SiteHeader({
               aria-current={current === 'pass' ? 'page' : undefined}
               aria-label={t('pass')}
               className={cn('t2f-focus', hs.pass)}
-              plerdy-tracking-id="pass-header"
             >
               <Icon name="ticket" size={18} />
               <span className={hs.passShort}>{t('passShort')}</span>
