@@ -48,7 +48,7 @@ test.describe('S-AUTH · сторінка', () => {
     await expect(page.getByRole('button', { name: 'Продовжити з Google' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Створити акаунт' })).toHaveAttribute('href', '/uk/signup/');
     await expect(page.getByText('Ще немає Новорічного пасу?')).toBeVisible();
-    await expect(page.locator('[data-block="pass-hint"]').getByText('$5')).toBeVisible();
+    await expect(page.locator('[data-block="pass-hint"]').getByText('$7')).toBeVisible();
     // «Що дає пас» розгортає можливості на місці.
     await page.getByRole('button', { name: 'Що дає пас' }).click();
     // Розгорнуто — кнопка стає «Згорнути».
@@ -240,9 +240,11 @@ test.describe('S-AUTH · під час трансляції', () => {
     await expect(page.locator('[data-window="O-AUTH"]').getByRole('heading', { name: 'Акаунт створено' })).toBeVisible({ timeout: 5_000 });
     // Google — лише ім’я; «Готово» зберігає нік і закриває вікно, аватар у шапці — з новим ніком.
     await expect(page.locator('[data-window="O-AUTH"] [data-block="profile"]').getByLabel('Нік')).toHaveValue('Олена');
+    // «Олена» — нік автора імітованого чату (data/chat-script.json), сервіс профілю його не прийме: беремо вільний.
+    await page.locator('[data-window="O-AUTH"] [data-block="profile"]').getByLabel('Нік').fill('Оленка');
     await page.locator('[data-window="O-AUTH"]').getByRole('button', { name: 'Готово' }).click();
     await expect(page.locator('[data-window="O-AUTH"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Кабінет: Олена/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Кабінет: Оленка/ })).toBeVisible();
   });
 
   test('вікно входу: нова пошта з кодом — «Акаунт створено» (вікно не закривається саме); наявна — одразу входить', async ({ page }) => {
