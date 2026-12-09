@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { checkOutput, controlStringsFrom, linkSets, pageMeta, storyText } from '../../../scripts/site/check.mjs';
+import { checkOutput, controlStringsFrom, stripUrls, linkSets, pageMeta, storyText } from '../../../scripts/site/check.mjs';
 
 const LOCALES = ['en', 'uk', 'es', 'fr'] as const;
 const PAGES = ['/', '/pass/', '/login/'];
@@ -105,6 +105,35 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
     expect(run(ok)).toEqual([]);
     const uk = tree((w) => w('uk/pass/index.html', page('uk', { links: links('/pass/'), body: '<p>Привіт</p>' })));
     expect(run(uk)).toEqual([]);
+  });
+
+  it('AC-24: Cyrillic inside URLs (href values, visible http(s):// text) is ignored; plain Cyrillic text still fails', () => {
+    const url = 'https://commons.wikimedia.org/wiki/File:Начны_зімовы_Мінск.jpg';
+    const ok = tree((w) =>
+      w('fr/pass/index.html', page('fr', { links: links('/pass/'), body: `<a href="${url}">${url}</a> <a href="/x/Бишкек.jpg">Credit</a> <p>${url}</p>` })),
+    );
+    expect(run(ok)).toEqual([]);
+    const bad = tree((w) => w('fr/pass/index.html', page('fr', { links: links('/pass/'), body: `<a href="${url}">София</a>` })));
+    expect(hit(run(bad), /Cyrillic in HTML \(AC-24\): \/fr\/pass\//)).toBe(true);
+    expect(stripUrls('<a href="https://a/Б">x</a> see http://b/София now')).toBe('<a>x</a> see  now');
+  });
+
+  it('/404/index.html (also in the baseline) is an allowed extra page', () => {
+    expect(run(tree((w) => w('404/index.html', page('en'))))).toEqual([]);
+    expect(run(tree((w) => w('uk/404/index.html', page('uk'))))).toEqual([]);
+  });
+
+  it('NFR-1: data greetings («¡Feliz Año Nuevo!», «Bonne année !») are not leaks; other strings of that catalog still are', () => {
+    const controlStrings = { es: ['¡Feliz Año Nuevo!', 'Frase solo española'], fr: ['Bonne année !'], en: [], uk: [] };
+    const data = tree((w) => {
+      w('_next/static/chunks/a.js', 'x="¡Feliz Año Nuevo!" y="Bonne année !"');
+      w('uk/_next/static/chunks/a.js', 'x="Bonne année !"');
+    });
+    expect(run(data, { controlStrings })).toEqual([]);
+    const leak = tree((w) => w('_next/static/chunks/a.js', 'x="¡Feliz Año Nuevo!" y="Frase solo española"'));
+    expect(hit(run(leak, { controlStrings }), /es string «Frase solo española» found in a en file/)).toBe(true);
+    const cs = controlStringsFrom({ es: { menu: { a: '¡Feliz Año Nuevo!', b: 'Otra frase española' } }, en: { menu: { a: 'English phrase one' } } });
+    expect(cs.es).toEqual(['Otra frase española']);
   });
 
   it('AC-16: /fr/country/japan/ title must contain «Japon»', () => {

@@ -5,6 +5,7 @@ import { CountryLive } from '@/components/country/CountryLive';
 import { getData } from '@/lib/data/load';
 import { countryBySlugParam, urlSlugOf } from '@/lib/i18n/countrySlug';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
+import { countryIndexable } from '@/lib/prelaunch/siteData';
 
 /**
  * Сторінка країни, пульт (S-COUNTRY, US2): склад — `components/country/CountryLive.tsx` (ІНВ 4.3).
@@ -23,7 +24,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const country = getData().countriesBySlug.get(countryBySlugParam(slug) ?? '');
   const t = await getTranslations('siteMeta.country');
-  return country ? fullSiteMetadata(`/country/${urlSlugOf(country)}/`, { title: t('title', { country: country.name.uk }) }) : {};
+  if (!country) return {};
+  // `country.name.uk` — назва в мові збірки: `getData()` підставляє словник мови (en/es/fr, демо — англійська), у uk — українська.
+  // hreflang — як на передстарті: країна «лише факти» (не `countryIndexable`) — лише canonical (AC-13).
+  return fullSiteMetadata(
+    `/country/${urlSlugOf(country)}/`,
+    { title: t('title', { country: country.name.uk }) },
+    { alternates: countryIndexable(country.iso) },
+  );
 }
 
 export default async function CountryPage({ params }: Params) {

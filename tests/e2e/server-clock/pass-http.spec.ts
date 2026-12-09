@@ -101,8 +101,11 @@ async function googleReturn(page: Page, request: APIRequestContext, l: L) {
   expect(back.pathname.replace(/\/$/, '')).toBe(`${pfx(l)}/pass`);
   await page.goto(`${pfx(l)}/pass/${back.search}`);
   const done = page.getByRole('button', { name: DONE });
-  if (await done.isVisible({ timeout: 10_000 }).catch(() => false)) await done.click();
-  await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+  const consent = page.locator('[data-row="consent"]');
+  // Wait for whichever comes first (the optional «Done» dialog or the consents row): `isVisible()` does not wait.
+  await done.or(consent).first().waitFor({ state: 'visible', timeout: 30_000 });
+  if (await done.isVisible()) await done.click();
+  await expect(consent).toBeVisible({ timeout: 30_000 });
   await expect(signInCard(page)).toHaveCount(0); // signed in: consents instead of the sign-in form (the pay button appears once both are ticked)
 }
 

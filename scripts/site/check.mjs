@@ -28,7 +28,13 @@ export const PAGE_PATHS = [
   '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/',
 ];
 export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/passport/', '/tv/'];
-export const ALLOWED_EXTRA_PAGES = ['/about/'];
+export const ALLOWED_EXTRA_PAGES = ['/about/', '/404/'];
+/**
+ * NFR-1 control strings that are legitimately data in other locales: a country's local greeting and the canned chat
+ * translations («¡Feliz Año Nuevo!» is shown in the en/fr builds as Spain's greeting, «Bonne année !» as France's). Exact strings
+ * only, so a real leak of a wrong-locale UI catalog (20 other strings per catalog) is still caught.
+ */
+export const DATA_STRINGS = ['¡Feliz Año Nuevo!', 'Bonne année !'];
 /** Cyrillic that may stay on en/es/fr pages: the switcher's own names of the Ukrainian language. */
 export const CYRILLIC_ALLOW = ['Українська', 'УКР'];
 
@@ -95,8 +101,13 @@ export function storyText(html) {
   return paras.length ? paras.join('\n\n') : null;
 }
 
+/** URL text is not UI text: Wikimedia Commons file names in credits carry Cyrillic in hrefs and as visible link text. */
+const URL_ATTR = /\s(?:href|src|srcset|data-href|data-src|action|cite|poster)\s*=\s*"[^"]*"/gi;
+const URL_TOKEN = /(?:https?:)?\/\/[^\s<>"'`]+/gi;
+export const stripUrls = (html) => html.replace(URL_ATTR, '').replace(URL_TOKEN, '');
+
 const stripAllowed = (html) => {
-  let s = html.replace(/<p\b[^>]*data-legal-langs[^>]*>[\s\S]*?<\/p>/gi, '');
+  let s = stripUrls(html).replace(/<p\b[^>]*data-legal-langs[^>]*>[\s\S]*?<\/p>/gi, '');
   for (const w of CYRILLIC_ALLOW) s = s.split(w).join('');
   return s;
 };
@@ -196,12 +207,14 @@ export function checkOutput(outDir, cfg) {
   // ── NFR-1: control strings of one catalog never in another locale's files ─────────────────────────
   if (cfg.controlStrings) {
     const owners = Object.keys(cfg.controlStrings);
+    const dataStrings = cfg.dataStrings ?? DATA_STRINGS;
     for (const f of files.filter((x) => TEXT_EXT.test(x))) {
       const here = localeOf(f);
       const text = read(f);
       for (const o of owners) {
         if (o === here) continue;
         for (const s of cfg.controlStrings[o]) {
+          if (dataStrings.includes(s)) continue;
           if (text.includes(s) || text.includes(JSON.stringify(s).slice(1, -1))) err(`NFR-1: ${o} string «${s}» found in a ${here} file: /${f}`);
         }
       }
@@ -227,7 +240,7 @@ export function controlStringsFrom(catalogs, { namespaces = ['menu', 'nav', 'foo
     const cand = Object.keys(f)
       .filter((k) => namespaces.includes(k.split('.')[0]))
       .map((k) => f[k])
-      .filter((v) => v.length >= 12 && !/[{}<>]/.test(v) && all.get(v).size === 1);
+      .filter((v) => v.length >= 12 && !/[{}<>]/.test(v) && all.get(v).size === 1 && !DATA_STRINGS.includes(v));
     const uniq = [...new Set(cand)];
     const step = Math.max(1, Math.floor(uniq.length / count));
     out[l] = uniq.filter((_, i) => i % step === 0).slice(0, count);

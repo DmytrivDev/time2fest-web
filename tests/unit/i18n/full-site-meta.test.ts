@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { fullSiteAlternates, fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { PRIVATE_ROUTES } from '@/lib/prelaunch/pages.mjs';
 import { absoluteUrl, alternatesFor } from '@/lib/prelaunch/seo';
+import { countryIndexable } from '@/lib/prelaunch/siteData';
 
 describe('fullSiteMetadata', () => {
   it('es: /country/japan/ — canonical на себе, hreflang uk/en/es/fr + x-default = en, як у передстарту', () => {
@@ -57,5 +58,20 @@ describe('fullSiteMetadata', () => {
   it('збірка юніт-тестів (uk, повний сайт) — за замовчуванням /uk/', () => {
     expect(fullSiteMetadata('/rating/').alternates?.canonical).toBe('https://time2fest.com/uk/rating/');
     expect(fullSiteAlternates('/rating/')['x-default']).toBe('https://time2fest.com/rating/');
+  });
+
+  it('alternates: false — відкрита сторінка без hreflang, canonical лишається (країна «лише факти»)', () => {
+    const m = fullSiteMetadata('/country/niue/', { title: 'Niue' }, { locale: 'fr', full: true, alternates: false });
+    expect(m.alternates).toEqual({ canonical: 'https://time2fest.com/fr/country/niue/' });
+    expect(m.robots).toEqual({ index: false, follow: false });
+    expect(fullSiteMetadata('/country/niue/', {}, { locale: 'fr', full: true, alternates: true }).alternates).toHaveProperty('languages');
+  });
+
+  it('країни «лише факти» за правилом передстарту (countryIndexable) — без hreflang', () => {
+    for (const iso of ['AS', 'NU', 'UM']) {
+      expect(countryIndexable(iso)).toBe(false);
+      const m = fullSiteMetadata(`/country/${iso}/`, {}, { locale: 'en', full: true, alternates: countryIndexable(iso) });
+      expect(m.alternates).not.toHaveProperty('languages');
+    }
   });
 });

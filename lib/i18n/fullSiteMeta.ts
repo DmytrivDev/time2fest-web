@@ -34,12 +34,13 @@ export function isPrivatePath(path: string): boolean {
 export function fullSiteMetadata(
   path: string,
   base: Metadata = {},
-  opts: { locale?: Locale; full?: boolean } = {},
+  opts: { locale?: Locale; full?: boolean; alternates?: boolean } = {},
 ): Metadata {
   const full = opts.full ?? FULL_SITE_BUILD;
   if (!full) return base;
   const locale = opts.locale ?? SITE_LOCALE;
-  const open = !isPrivatePath(path);
+  // `alternates: false` — сторінка відкрита, але без hreflang (країна «лише факти» на передстарті: лише canonical).
+  const open = !isPrivatePath(path) && opts.alternates !== false;
   return {
     ...base,
     alternates: { canonical: absoluteUrl(locale, path), ...(open ? { languages: fullSiteAlternates(path) } : {}) },

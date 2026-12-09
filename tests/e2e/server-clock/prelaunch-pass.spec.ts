@@ -11,6 +11,15 @@ import { makeSignedInAccount, signInCard, signInInCard, payFromCard, trackOrderI
 import { FAKE, payOnFake, setupPayments, shot } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test, type Page } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/** Bell title of the «set up your profile» notification, read from the catalog (not hard-coded). */
+const SETUP_BELL_TITLE = (
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), 'messages', 'uk.json'), 'utf8')) as {
+    notif: { items: { account: { setup: { title: string } } } };
+  }
+).notif.items.account.setup.title;
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 // Згоду на cookies дано заздалегідь (плашку перевіряє окремий тест у prelaunch-account): вона не перекриває кнопки внизу.
@@ -73,7 +82,7 @@ test('prelaunch: signed-out card signs in by code, pays on the fake Creem page, 
   await header(page).locator('button').first().click();
   const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
   await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
-  await expect(dialog).toContainText('Налаштуй акаунт');
+  await expect(dialog).toContainText(SETUP_BELL_TITLE);
   await dialog.getByRole('button', { name: 'Налаштувати' }).click();
   const fin = page.getByRole('dialog').getByRole('switch', { name: 'Фінансові' });
   await expect(fin).toHaveAttribute('aria-checked', 'true');
@@ -93,7 +102,7 @@ test('prelaunch: signed-out card signs in by code, pays on the fake Creem page, 
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-return-notice="account-setup"]')).toHaveCount(0);
   await header(page).locator('button').first().click();
-  await expect(page.getByRole('dialog', { name: 'Сповіщення' })).toContainText('Налаштуй акаунт');
+  await expect(page.getByRole('dialog', { name: 'Сповіщення' })).toContainText(SETUP_BELL_TITLE);
 
   // The pass stays active after a reload.
   await page.goto('/uk/pass/');
@@ -120,7 +129,7 @@ test('prelaunch: an account with a nick pays and sees only the paid strip (AC-31
   await header(page).locator('button').first().click();
   const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
   await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
-  await expect(dialog).not.toContainText('Налаштуй акаунт');
+  await expect(dialog).not.toContainText(SETUP_BELL_TITLE);
   // Read → the badge is gone (and stays gone after a reload: the read state is on the server).
   await dialog.getByRole('button', { name: 'Прочитати все' }).click();
   await expect(badge).toHaveCount(0);
