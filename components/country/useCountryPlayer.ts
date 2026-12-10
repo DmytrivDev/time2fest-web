@@ -1,5 +1,5 @@
 /**
- * Пульт сторінки країни: вибір поясу, фокус з адреси, ланцюжок плеєра, режим «Відлік», ручний вибір трансляції,
+ * Пульт сторінки країни (сторінки поясу/регіону, SPEC-24): пояс — з адреси сторінки (`/country/<країна>/<пояс>/`), фокус з адреси, ланцюжок плеєра, режим «Відлік», ручний вибір трансляції,
  * «Подивитися північ ще раз», «Головне святкування почалось · Перемкнути». Виокремлено з `CountryLive.tsx` (WP-F);
  * сторінка сама НЕ переходить за ефіром (FR-024) — ланцюжок задається лише двічі (див. шапку `CountryLive.tsx`).
  */
@@ -10,11 +10,12 @@ import type { Country, Dataset, Ms, ScheduledEvent } from '@/lib/data/types';
 import { captionPhase, handoverMoment } from '@time2fest/rules/time';
 import { mainLiveLine, mainSourceOf } from '@/lib/engine/mainCelebration';
 import { sourceStatus } from '@/lib/engine/sourceStatus';
-import { countryMainEvent, countryZones, defaultZoneId, type StreamRowData } from '@/lib/live/countryData';
+import type { StreamRowData } from '@/lib/live/countryData';
+import { countryPagesOf, mainPage, pageBySlug, pageOfCity, pageOfZone } from '@/lib/pages/countryPages';
 import { countryHref } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
 import type { PlayerSource } from '@/lib/player/types';
-import { countryChainInput, countryFocusFrom, nextAfter, placeOf, scrollToPlayer, type CountryFocus } from './countryHelpers';
+import { countryChainInput, countryFocusFrom, nextAfter, pageEvents, placeOf, scrollToPlayer, type CountryFocus } from './countryHelpers';
 
 interface Args {
   data: Dataset;
@@ -23,55 +24,83 @@ interface Args {
   now: Ms;
   known: boolean;
   minute: Ms;
+  /** Слаг сторінки поясу/регіону з адреси; `null` — сторінка країни з одним поясом. */
+  pageSlug?: string | null;
 }
 
-export function useCountryPlayer({ data, iso, country, now, known, minute }: Args) {
+export function useCountryPlayer({ data, iso, country, now, known, minute, pageSlug = null }: Args) {
   const player = useOptionalPlayer();
   const actions = useOptionalPlayerActions();
-  const zones = useMemo(() => countryZones(data, country), [data, country]);
-  // Прийшли з ефіру («Лишитися тут ›»), а плеєр уже грає подію цієї країни — її пояс і лишаємо.
-  const adopted = player?.eventId ? data.eventsById.get(player.eventId) : undefined;
-  const [zoneId, setZoneId] = useState<string | null>(() =>
-    adopted && adopted.countryIso === iso ? adopted.zoneId : defaultZoneId(data, country),
-  );
-  const mainEvent = zoneId ? countryMainEvent(data, iso, zoneId) : undefined;
+  // Сторінки країни (SPEC-24): пояс сторінки — з адреси, вкладки — посилання на інші сторінки; вибору поясу в стані немає.
+  const pages = useMemo(() => countryPagesOf(data, country), [data, country]);
+  const page = useMemo(() => pageBySlug(pages, pageSlug) ?? mainPage(pages), [pages, pageSlug]);
+  const zoneId = page?.zoneId ?? null;
+  const mainEvent = useMemo(() => (page ? pageEvents(data, iso, page)[0] : undefined), [data, iso, page]);
 
   // Подія, яку людина сама обрала в «Трансляціях у цьому поясі» (інша країна з тією самою північчю).
   const [pickedEventId, setPickedEventId] = useState<string | null>(null);
   // Людина сама обрала трансляцію (дотик до трансляції, `?s=` в адресі) — для «Головне святкування почалось · Перемкнути».
   const [manual, setManual] = useState(false);
   const playing = player?.eventId ? data.eventsById.get(player.eventId) : undefined;
-  const playingOurs = !!playing && (playing.countryIso === iso || playing.id === pickedEventId);
+  // «Наше» — подія міст цієї сторінки (у США — свого регіону) або обрана людиною на сторінці.
+  const playingOurs = !!playing && (!!page?.cityIds.includes(playing.cityId) || playing.id === pickedEventId);
 
   // Пояс і подія з адреси (`?e=` / `?zone=`, власник 2026-11-10: «щоб перекидало на те, на що клікнув») — важливіші
   // за пояс за замовчуванням і за подію, яку вже грає плеєр.
-  const zoneIdList = useMemo(() => zones.map((z) => z.id), [zones]);
+  // Подія з адреси — лише з міст цієї сторінки; подія чи пояс іншої сторінки країни — заміна адреси (AC-9).
   const readFocus = useCallback(
-    (e: string | null, zone: string | null, s: string | null = null) => countryFocusFrom(data, iso, zoneIdList, e, zone, s),
-    [data, iso, zoneIdList],
+    (e: string | null, zone: string | null, s: string | null = null) => {
+      if (!page) return null;
+      const focus = countryFocusFrom(data, iso, [page.zoneId], e, zone, s);
+      if (focus?.eventId && !page.cityIds.includes(data.eventsById.get(focus.eventId)?.cityId ?? '')) return null;
+      return focus;
+    },
+    [data, iso, page],
+  );
+  const router = useRouter();
+  /** `?e=` події іншої сторінки країни (чи `?zone=` іншого поясу) → та сторінка, `e` і `s` лишаються; інакше — `false`. */
+  const redirectElsewhere = useCallback(
+    (e: string | null, zone: string | null, s: string | null): boolean => {
+      if (!page) return false;
+      const ev = e ? data.eventsById.get(e) : undefined;
+      const target =
+        ev && ev.countryIso === iso
+          ? pageOfCity(pages, ev.cityId)
+          : !ev && zone && zone !== page.zoneId
+            ? pageOfZone(pages, zone)
+            : undefined;
+      if (!target || target === page) return false;
+      const q = new URLSearchParams();
+      if (ev) q.set('e', ev.id);
+      if (ev && s) q.set('s', s);
+      const qs = q.toString();
+      router.replace(qs ? `${target.path}?${qs}` : target.path);
+      return true;
+    },
+    [data, iso, page, pages, router],
   );
   const [urlFocus, setUrlFocus] = useState<CountryFocus | null>(null);
   const onUrlFocus = useCallback(
-    (e: string | null, zone: string | null, s: string | null) => setUrlFocus(readFocus(e, zone, s)),
-    [readFocus],
+    (e: string | null, zone: string | null, s: string | null) => {
+      if (redirectElsewhere(e, zone, s)) return;
+      setUrlFocus(readFocus(e, zone, s));
+    },
+    [readFocus, redirectElsewhere],
   );
   const appliedFocus = useRef<string | null>(null);
 
-  // Один раз після того, як час відомий: пояс за замовчуванням (кілька поясів — найближча північ попереду, усі минули —
-  // остання; рішення 2026-11-05) і ланцюжок, якщо плеєр не грає подію цієї країни. Далі — лише дії людини.
-  // Є пояс / подія в адресі — їх відкриває ефект нижче (адресу читаємо й тут: `FocusFromUrl` може змонтуватися пізніше).
+  // Один раз після того, як час відомий: ланцюжок головної події сторінки, якщо плеєр не грає подію цієї сторінки
+  // (прийшли з ефіру — «Лишитися тут ›» — відео не перезапускається). Далі — лише дії людини.
+  // Є подія в адресі — її відкриває ефект нижче (адресу читаємо й тут: `FocusFromUrl` може змонтуватися пізніше).
   const initRef = useRef(false);
   useEffect(() => {
     if (!known || !actions || initRef.current) return;
     initRef.current = true;
     const sp = new URLSearchParams(window.location.search);
+    if (redirectElsewhere(sp.get('e'), sp.get('zone'), sp.get('s'))) return;
     if (readFocus(sp.get('e'), sp.get('zone'))) return;
-    if (playing && playing.countryIso === iso && player?.selection) return;
-    const zone = defaultZoneId(data, country, now) ?? zoneId;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- пояс за замовчуванням залежить від часу, відомого лише після синхронізації
-    if (zone !== zoneId) setZoneId(zone);
-    const ev = zone ? countryMainEvent(data, iso, zone) : undefined;
-    if (ev) actions.setChain(countryChainInput(data, ev.id));
+    if (playing && page?.cityIds.includes(playing.cityId) && player?.selection) return;
+    if (mainEvent) actions.setChain(countryChainInput(data, mainEvent.id));
     // Лише перший раз, коли час відомий.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [known, actions]);
@@ -91,11 +120,10 @@ export function useCountryPlayer({ data, iso, country, now, known, minute }: Arg
     const key = `${focus.zoneId}|${focus.eventId ?? ''}|${focus.sourceId ?? ''}`;
     if (appliedFocus.current === key) return;
     appliedFocus.current = key;
-    const main = countryMainEvent(data, iso, focus.zoneId);
+    const main = mainEvent;
     const target = focus.eventId ?? main?.id ?? null;
-    // Пояс і подія з адреси відомі лише після монтування.
+    // Подія з адреси відома лише після монтування.
     setCountdown(false);
-    setZoneId(focus.zoneId);
     setPickedEventId(focus.eventId && focus.eventId !== main?.id ? focus.eventId : null);
     setManual(!!focus.sourceId);
     if (target && (player?.eventId !== target || focus.sourceId)) actions.setChain(countryChainInput(data, target, focus.sourceId ?? undefined));
@@ -136,7 +164,6 @@ export function useCountryPlayer({ data, iso, country, now, known, minute }: Arg
 
   // Дотик до трансляції (правка власника 2026-11-11): своя країна — вмикається тут і сторінка йде вгору до плеєра (ще не
   // почалась — заглушка «Очікуйте трансляцію»); інша країна поясу — перехід на її сторінку з цією трансляцією.
-  const router = useRouter();
   const select = useCallback(
     (row: StreamRowData) => {
       if (row.countryIso !== iso) {
@@ -151,17 +178,6 @@ export function useCountryPlayer({ data, iso, country, now, known, minute }: Arg
       scrollToPlayer();
     },
     [actions, data, iso, router],
-  );
-  const changeZone = useCallback(
-    (id: string) => {
-      setCountdown(false);
-      setPickedEventId(null);
-      setManual(false);
-      setZoneId(id);
-      const ev = countryMainEvent(data, iso, id);
-      if (ev) actions?.setChain(countryChainInput(data, ev.id));
-    },
-    [actions, data, iso],
   );
   // «Відео | Відлік»: «Відлік» — ланцюжок без джерел (плеєр показує сцену); «Відео» — знову головна подія поясу.
   const setMode = useCallback(
@@ -232,7 +248,8 @@ export function useCountryPlayer({ data, iso, country, now, known, minute }: Arg
   return {
     player,
     actions,
-    zones,
+    pages,
+    page,
     zoneId,
     mainEvent,
     pickedEventId,
@@ -248,7 +265,6 @@ export function useCountryPlayer({ data, iso, country, now, known, minute }: Arg
     phase,
     expected,
     select,
-    changeZone,
     setMode,
     addToRoom,
     watchAgain,

@@ -1529,6 +1529,9 @@
       "sheet": {
         "title": "Diffusions à {time}"
       }
+    },
+    "zone": {
+      "splitState": "{state} : une partie de l’État est dans le fuseau horaire {zone}"
     }
   },
   "countries": {

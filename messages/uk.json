@@ -1529,6 +1529,9 @@
       "sheet": {
         "title": "Трансляції о {time}"
       }
+    },
+    "zone": {
+      "splitState": "Частина штату {state} — у поясі {zone}"
     }
   },
   "countries": {

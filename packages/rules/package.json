@@ -8,6 +8,7 @@
     "./text": "./src/text/index.ts",
     "./text/fallback": "./src/text/fallback.ts",
     "./schedule": "./src/schedule/index.ts",
+    "./pages": "./src/pages/index.ts",
     "./passport": "./src/passport/index.ts",
     "./rating": "./src/rating/index.ts"
   },

@@ -9,10 +9,13 @@
  *   автором і ліцензією) — лише для описаних країн · «Питання й відповіді» сторінки країни (без питань про трансляції й
  *   кімнату) · «Того ж часу Новий рік зустрічають» (схвалено власником 2026-11-18).
  * Два стани (`data-state`): «описано» (є розповідь мовою сторінки) і «лише факти» (без розповіді й вигаданих традицій).
+ * SPEC-24: країна з кількома поясами — сторінка на кожен пояс (у США — регіон), `pageSlug` з адреси; вкладки — посилання.
+ * Вміст — одиниці сторінки (`unitKey`: тексти, сцена, фото); немає — наявний запасний стан неголовного поясу (листівка
+ * країни, без фото, розповідь країни під назвою країни).
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { CountryCrumbs, showCountryCrumbs } from '@/components/country/CountryCrumbs';
 import { CountryHeader, type CountryZoneOption } from '@/components/country/CountryHeader';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
@@ -24,7 +27,11 @@ import { PlayerSlot } from '@/components/player/PlayerSlot';
 import { mediaAlt, usePrefest } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
-import { kitIcon, sceneFile, unitKey } from '@/lib/prelaunch/kits';
+import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
+import { pageOptionId } from '@/components/country/countryHelpers';
+import type { Locale } from '@/i18n/locales';
+import { countryPagesOf, mainPage, pageBySlug, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
+import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
 import { cn } from '@/components/primitives/cn';
 import shell from '@/app/(live)/live-shell.module.css';
 import live from '@/components/live/live.module.css';
@@ -41,7 +48,7 @@ import s from './site.module.css';
 /** Скільки країн того ж поясу показати посиланнями. */
 const NEIGHBORS = 12;
 
-function Body({ iso }: { iso: string }) {
+function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const t = useTranslations('prelaunch.country');
   const tc = useTranslations('country');
   const tNav = useTranslations('nav');
@@ -49,43 +56,58 @@ function Body({ iso }: { iso: string }) {
   const now = useNow({ granularity: 'minute' });
   const country = data.countriesByIso.get(iso);
   const pc = model.countriesByIso.get(iso);
-  const main = pc?.main ?? pc?.zones[0];
-  const [zoneId, setZoneId] = useState<string | undefined>(main?.zoneId);
-  const zone = data.zonesById.get(zoneId ?? '');
+  const locale = (site?.locale ?? 'uk') as Locale;
+  // Сторінки країни (SPEC-24): адреса мовного дерева — англійський urlSlug і в демо (`site.href` додає мову).
+  const pages = useMemo(
+    () => (country ? countryPagesOf(data, country, COUNTRY_EXTRAS[iso]?.urlSlug ?? country.slug) : []),
+    [data, country, iso],
+  );
+  const page = pageBySlug(pages, pageSlug) ?? mainPage(pages);
+  const zone = data.zonesById.get(page?.zoneId ?? '');
   const zoneOptions = useMemo<CountryZoneOption[] | undefined>(() => {
-    if (!pc || pc.zones.length < 2) return undefined;
-    return pc.zones.flatMap((z) => {
-      const zz = data.zonesById.get(z.zoneId);
-      return zz
-        ? [
-            {
-              id: z.zoneId,
-              utc: utcLabel(zz.offsetMinutes),
-              city: z.city ?? utcLabel(zz.offsetMinutes),
-              midnightMs: zz.midnightMs,
-            },
-          ]
-        : [];
+    if (pages.length < 2 || !site) return undefined;
+    // США (регіони, рішення власника В13): один ряд, групи за поясом з розділювачем «UTC−5».
+    const grouped = pages.some((p) => p.regionId);
+    return pages.flatMap((p) => {
+      const zz = data.zonesById.get(p.zoneId);
+      if (!zz) return [];
+      const utc = utcLabel(zz.offsetMinutes);
+      const title = pageTitleOf(p, locale, (id) => data.citiesById.get(id)?.name.uk ?? '') || utc;
+      return [
+        {
+          id: pageOptionId(p),
+          utc,
+          city: title,
+          midnightMs: zz.midnightMs,
+          href: site.href(p.path),
+          ...(grouped ? { group: utc } : {}),
+        },
+      ];
     });
-  }, [pc, data]);
-  if (!country || !pc || !zone || !site) return null;
+  }, [pages, data, site, locale]);
+  if (!country || !pc || !page || !zone || !site) return null;
 
-  const city = pc.zones.find((z) => z.zoneId === zone.id)?.city ?? country.name.uk;
-  // Одиниця набору — країна + пояс (`docs/site/country-kit.md` §6д): у неголовного поясу — свої тексти, сцена й фото.
-  const mainZone = zone.id === (pc.main ?? pc.zones[0])?.zoneId;
-  const zoneStory = mainZone ? undefined : site.zoneStory?.(iso, zone.id);
-  // Сцена: файл набору (пояс, для головного — і країна), інакше вбудована листівка; немає жодної — без сцени.
-  const sceneSrc = sceneFile(iso, zone.id, mainZone);
+  // Місто сторінки (сцена, «що очікується») і назва сторінки (вкладка, заголовок: регіон США чи місто поясу).
+  const city = data.citiesById.get(page.cityIds[0] ?? '')?.name.uk ?? country.name.uk;
+  const pageTitle = pageTitleOf(page, locale, () => city);
+  const region = regionOf(page.regionId);
+  // Одиниця набору — сторінка (`docs/site/country-kit.md` §6д, SPEC-24 AC-23): пояс `ISO@пояс`, регіон `ISO@пояс@регіон`.
+  const mainZone = page.main;
+  const unit = page.unitKey === iso ? page.zoneId : page.unitKey.slice(iso.length + 1);
+  const zoneStory = mainZone ? undefined : site.zoneStory?.(iso, unit);
+  // Сцена: файл набору (одиниця, для основної сторінки — і країна), інакше вбудована листівка; немає жодної — без сцени.
+  const sceneSrc = sceneFile(iso, unit, mainZone);
   const scene = Boolean(sceneSrc) || hasPostcardScene(country.illustrationId);
   // Видимий заголовок і H1 — «Новий рік у Новій Зеландії» (рішення власника 2026-11-19); рік — лише в title/description.
-  const inCountry = site.inCountry(iso);
+  // Неосновна сторінка: регіон — «Новий рік у Новій Англії» (форма «у …» з `regions.json`), пояс — «… — Перт · Австралія».
+  const inCountry = mainZone ? site.inCountry(iso) : region?.in[locale];
   const heading = inCountry
     ? t('titleIn', { ...SEASON_VALUES, inCountry })
-    : t('title', { ...SEASON_VALUES, country: country.name.uk });
+    : t('title', { ...SEASON_VALUES, country: mainZone ? country.name.uk : `${pageTitle} · ${country.name.uk}` });
   const after = now > 0 && now >= zone.midnightMs;
   // Фото одиниці: пояс (`country:BR@utc-0400`), для головного поясу — країни; чужого міста не показуємо.
   const photo =
-    site.media[`country:${unitKey(iso, zone.id)}`] ??
+    site.media[`country:${iso}@${unit}`] ??
     (mainZone ? site.media[`country:${iso}`] : undefined);
   const gallery = photo
     ? [
@@ -103,7 +125,8 @@ function Body({ iso }: { iso: string }) {
   const storyTraditions = zoneStory
     ? zoneStory.traditions.map((x) => ({ ...x, iconId: x.iconId ?? 'fireworks' }))
     : country.howTo.traditions;
-  const storyName = zoneStory ? city : country.name.uk;
+  const storyName = zoneStory ? pageTitle : country.name.uk;
+  const main = mainPage(pages);
   const faq = (['when', 'stamp'] as const).map((id) => ({
     id,
     question: tc(`faq.items.${id}.q`),
@@ -129,8 +152,10 @@ function Body({ iso }: { iso: string }) {
               links={[
                 { label: t('breadcrumbHome'), href: site.href(PAGES.home) },
                 { label: t('breadcrumbCountries'), href: site.href(PAGES.countries) },
+                // Неосновна сторінка поясу/регіону: країна — посиланням на основну сторінку.
+                ...(!mainZone && main ? [{ label: country.name.uk, href: site.href(main.path) }] : []),
               ]}
-              current={country.name.uk}
+              current={mainZone ? country.name.uk : pageTitle}
             />
           ) : null}
           {/* Як на наявній сторінці країни: H1 для читачів екрана й пошуку, видимий заголовок — рядок країни. */}
@@ -141,10 +166,22 @@ function Body({ iso }: { iso: string }) {
             midnightMs={zone.midnightMs}
             after={after}
             zones={zoneOptions}
-            selectedZoneId={zone.id}
-            onZoneChange={setZoneId}
+            selectedZoneId={pageOptionId(page)}
             displayName={heading}
           />
+          {/* Регіон США з частиною штату в сусідньому поясі (AC-14): примітка з `regions.json`. */}
+          {region?.splitStates.length ? (
+            <div className={cn(live.pad, 'flex flex-col')} data-split-states="">
+              {region.splitStates.map((x) => {
+                const z = data.zonesById.get(x.zoneId);
+                return (
+                  <p key={x.code} className="text-caption text-text-muted">
+                    {tc('zone.splitState', { state: x.names[locale], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId })}
+                  </p>
+                );
+              })}
+            </div>
+          ) : null}
           <PlayerSlot
             id="main"
             className={scene ? s.sceneFit : s.sceneBare}
@@ -170,7 +207,7 @@ function Body({ iso }: { iso: string }) {
               iso={iso}
               zoneId={zone.id}
               midnightMs={zone.midnightMs}
-              title={zoneStory ? `${city} · ${country.name.uk}` : country.name.uk}
+              title={zoneStory ? `${pageTitle} · ${country.name.uk}` : country.name.uk}
               sceneSrc={sceneSrc?.src}
               className={live.pad}
             />
@@ -180,10 +217,10 @@ function Body({ iso }: { iso: string }) {
             {!after ? (
               <ExpectedCards
                 country={country.name.uk}
-                kinds={site.expectedKinds?.(iso, zone.id) ?? []}
+                kinds={page.zoneMain ? (site.expectedKinds?.(iso, zone.id) ?? []) : []}
                 city={city}
                 mediaSlot={
-                  model.celebrations.find((c) => c.iso === iso && c.zoneId === zone.id)?.mediaSlot
+                  page.zoneMain ? model.celebrations.find((c) => c.iso === iso && c.zoneId === zone.id)?.mediaSlot : undefined
                 }
                 photo={photo}
 
@@ -229,10 +266,11 @@ function Body({ iso }: { iso: string }) {
   );
 }
 
-export function CountryPage({ site, iso }: { site: SiteData; iso: string }) {
+/** `pageSlug` — сторінка поясу/регіону (SPEC-24); `null` — країна з одним поясом. */
+export function CountryPage({ site, iso, pageSlug = null }: { site: SiteData; iso: string; pageSlug?: string | null }) {
   return (
     <SiteShell site={site} current="countries" page="S-PL-COUNTRY" pinned>
-      <Body iso={iso} />
+      <Body iso={iso} pageSlug={pageSlug} />
     </SiteShell>
   );
 }

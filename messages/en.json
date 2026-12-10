@@ -1529,6 +1529,9 @@
       "sheet": {
         "title": "Streams at {time}"
       }
+    },
+    "zone": {
+      "splitState": "Part of {state} is in the {zone} time zone"
     }
   },
   "countries": {

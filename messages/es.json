@@ -1529,6 +1529,9 @@
       "sheet": {
         "title": "Transmisiones a las {time}"
       }
+    },
+    "zone": {
+      "splitState": "Parte de {state} está en la zona horaria {zone}"
     }
   },
   "countries": {
