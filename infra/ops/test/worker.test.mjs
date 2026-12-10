@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { REPO_ROOT } from '../lib/exec.mjs';
-import { CHECK_BUNDLE_JS, createWorker, EDGE_DIR, NEXT_JS, parseDeploymentStatus, siteBuildEnv, WRANGLER_JS } from '../lib/worker.mjs';
+import { CHECK_BUNDLE_JS, createWorker, EDGE_DIR, parseDeploymentStatus, SITE_BUILD_JS, siteBuildEnv, WRANGLER_JS } from '../lib/worker.mjs';
 import { createFakeExec } from './support/fakeExec.mjs';
 
 const FIXTURE = fs.readFileSync(new URL('./fixtures/deployments-status.json', import.meta.url), 'utf8');
@@ -111,11 +111,10 @@ describe('deploy, rollback, secret', () => {
 describe('site build (AC-31)', () => {
   it('rehearsal builds test+http into out-edge-rehearsal — the same flags as the build:edge:rehearsal script', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
-    const script = String(pkg.scripts['build:edge:rehearsal']);
-    const flags = Object.fromEntries([...script.matchAll(/\b([A-Z_]+)=(\S+)/g)].map((m) => [m[1], m[2]]));
-    expect(script).toMatch(/next build$/);
-    expect(siteBuildEnv('rehearsal')).toEqual(flags);
-    expect(flags).toEqual({
+    // SPEC-25: the script assembles the four locale builds; its flags are the `rehearsal` flavor of scripts/site/build.mjs.
+    expect(String(pkg.scripts['build:edge:rehearsal'])).toBe('node scripts/site/build.mjs --flavor rehearsal');
+    // The `rehearsal` flavor env (scripts/site/build.mjs FLAVORS) + its output dir.
+    expect(siteBuildEnv('rehearsal')).toEqual({
       NEXT_PUBLIC_ENV: 'test',
       NEXT_PUBLIC_API_MODE: 'http',
       NEXT_PUBLIC_SITE_CLASS: 'rehearsal',
@@ -125,11 +124,11 @@ describe('site build (AC-31)', () => {
     expect(siteBuildEnv('prelaunch')).toBeNull();
   });
 
-  it('buildSite runs next build from the repo root with those flags and T2F_CATALOG_URL', async () => {
+  it('buildSite runs scripts/site/build.mjs --flavor rehearsal from the repo root with those flags and T2F_CATALOG_URL', async () => {
     const { run, seen } = recorder();
     const w = createWorker({ env: 'rehearsal', processEnv: ENV, run });
     expect(await w.buildSite()).toEqual({ code: 0 });
-    expect(seen[0].argv).toEqual([process.execPath, NEXT_JS, 'build']);
+    expect(seen[0].argv).toEqual([process.execPath, SITE_BUILD_JS, '--flavor', 'rehearsal', '--out', 'out-edge-rehearsal']);
     expect(seen[0].opts.cwd).toBe(REPO_ROOT);
     expect(seen[0].opts.env).toMatchObject({
       NEXT_PUBLIC_ENV: 'test',

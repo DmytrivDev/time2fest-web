@@ -9,13 +9,15 @@ import { ENVS } from './config.mjs';
 
 export const EDGE_DIR = path.join(REPO_ROOT, 'workers', 'edge');
 export const WRANGLER_JS = path.join(REPO_ROOT, NODE_TOOLS.wrangler);
-export const NEXT_JS = path.join(REPO_ROOT, NODE_TOOLS.next);
 export const CHECK_BUNDLE_JS = path.join(REPO_ROOT, 'scripts', 'check-bundle.mjs');
+// SPEC-25: the site is built once per locale and assembled (en at the root, /uk, /es, /fr) — `build:edge:rehearsal`.
+export const SITE_BUILD_JS = path.join(REPO_ROOT, 'scripts', 'site', 'build.mjs');
 export const ROLLBACK_MESSAGE = 't2f rollback';
 
 const STATUS_TIMEOUT_MS = 2 * 60_000;
 const DEPLOY_TIMEOUT_MS = 10 * 60_000;
-const BUILD_TIMEOUT_MS = 30 * 60_000;
+// Чотири збірки мов (SPEC-25) замість однієї: з запасом, але не безмежно.
+const BUILD_TIMEOUT_MS = 90 * 60_000;
 /** Версія Worker’а — UUID. */
 const RE_VERSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RE_SECRET_NAME = /^[A-Z][A-Z0-9_]{0,63}$/;
@@ -147,20 +149,21 @@ export function createWorker(o) {
     hasBuild: () => siteBuildEnv(o.env) !== null,
 
     /**
-     * `next build` у `test`+`http` у теку середовища (AC-31). `T2F_CATALOG_URL` — зі змінної або `https://<siteHost>`.
+     * Збірка сайту в теку середовища (AC-31) тим самим шляхом, що `build:edge:rehearsal`: `scripts/site/build.mjs
+     * --flavor <env> --out <distDir>` (4 мови, SPEC-25). `T2F_CATALOG_URL` — зі змінної або `https://<siteHost>`.
      * @returns {Promise<StepResult>}
      */
     async buildSite() {
       const vars = siteBuildEnv(o.env);
       if (!vars) return { code: 1, message: `для ${o.env} збірки сайту немає` };
       const catalog = o.processEnv.T2F_CATALOG_URL || (cfg.siteHost ? `https://${cfg.siteHost}` : '');
-      const r = await run(process.execPath, [NEXT_JS, 'build'], {
+      const r = await run(process.execPath, [SITE_BUILD_JS, '--flavor', o.env, '--out', vars.NEXT_DIST_DIR], {
         cwd: REPO_ROOT,
         env: { ...childEnv, ...vars, ...(catalog ? { T2F_CATALOG_URL: catalog } : {}) },
         timeoutMs: BUILD_TIMEOUT_MS,
         onLine,
       });
-      return r.code === 0 ? { code: 0 } : { code: 1, message: `next build завершився з кодом ${r.code}` };
+      return r.code === 0 ? { code: 0 } : { code: 1, message: `збірка сайту завершилася з кодом ${r.code}` };
     },
 
     /**

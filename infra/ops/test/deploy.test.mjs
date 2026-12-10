@@ -91,7 +91,8 @@ describe('deploy to the local node (rehearsal)', () => {
     expect(sc.readAt(sc.nodeFile('current.env'))).toBe(`T2F_ENV=rehearsal\nT2F_SERVER_SHA=${SHA_B}\n`);
     const order = sc.fx.calls.map((c) => c.argv.join(' '));
     const iHealth = order.map((a) => a.includes('health-probe')).lastIndexOf(true);
-    const iBuild = order.findIndex((a) => /[\\/]next build$/.test(a));
+    // SPEC-25: the site build is scripts/site/build.mjs (four locales assembled), not a bare `next build`.
+    const iBuild = order.findIndex((a) => /[\\/]site[\\/]build\.mjs --flavor rehearsal --out out-edge-rehearsal$/.test(a));
     const iDeploy = order.findIndex((a) => /wrangler\.js deploy --env rehearsal$/.test(a));
     expect(iHealth).toBeLessThan(iBuild);
     expect(iBuild).toBeLessThan(iDeploy);
@@ -251,7 +252,7 @@ describe('deploy to a remote node over ssh', () => {
 });
 
 describe('prelaunch (AC-21)', () => {
-  it('with both flags runs only the worker step: 0 docker, 0 ssh, 0 next build', async () => {
+  it('with both flags runs only the worker step: 0 docker, 0 ssh, 0 site build', async () => {
     const sc = world();
     const assets = fs.mkdtempSync(path.join(os.tmpdir(), 't2f-pre-'));
     cleanups.push(() => fs.rmSync(assets, { recursive: true, force: true }));
