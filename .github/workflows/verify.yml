@@ -3,9 +3,10 @@
 # `ops full` (infra/ops) follows the same rule.
 name: verify
 
-# Actions minutes are limited (private repo, $0 budget — owner decision 2026-11-24): content-only pushes
-# (country kits, prelaunch texts/scenes/photos, docs) skip CI. The prelaunch publish script runs its tests locally
-# before deploy. A push that touches any code still runs the full check; `workflow_dispatch` runs it by hand.
+# The repository is public, so Actions minutes are not limited; full runs (multi-locale builds, e2e) happen here and not
+# on the dev laptop (owner decision 2026-12-10). Content-only pushes (country kits, prelaunch texts/scenes/photos, docs)
+# still skip CI: the prelaunch publish script runs its tests locally before deploy. A push that touches any code runs
+# the full check; `workflow_dispatch` runs it by hand.
 on:
   push:
     paths-ignore:
@@ -145,3 +146,139 @@ jobs:
           T2F_CENTRIFUGO_API_KEY: ci-api-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
           T2F_TEST_CENTRIFUGO_REDIS_DB: '15'
         run: node scripts/db.mjs create && node scripts/db.mjs env && pnpm migrate && pnpm test:int && node scripts/verify-schema.mjs
+
+  # SPEC-25 (W39): the assembled integration build of all four locales, checked by scripts/site/check.mjs and driven by
+  # the language e2e (project `i18n`), axe over every locale prefix (a11y-all) and the pass purchase in each locale
+  # (pass-http over the fake Creem). Runs beside `verify`, with its own copy of the services (slot 0: server 4000,
+  # static int 4001, fake Creem 4005).
+  i18n-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    services:
+      # GitHub cannot pass `--databases`, so CI uses slot 0 (Redis DB 0 of 16, enough).
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_USER: t2f
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5433:5432']
+        options: --health-cmd "pg_isready -U t2f" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7.4.12-alpine
+        ports: ['6380:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+      # Local stand-in for R2 (same image and bucket as docker-compose.yml); the catalog copy tests need it.
+      r2:
+        image: adobe/s3mock:5.2.3
+        env:
+          COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: t2f-catalog
+        ports: ['9090:9090']
+      # Centrifugo for the realtime integration tests; same generated env as docker-compose.yml (`pnpm realtime:config --check`).
+      centrifugo:
+        image: centrifugo/centrifugo:v6.10.3
+        ports: ['8000:8000']
+        options: --health-cmd "wget -qO- http://127.0.0.1:8000/health" --health-interval 5s --health-retries 20
+        env:
+          CENTRIFUGO_CHANNEL_NAMESPACES: '[{"name":"chat","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":100,"history_ttl":"300s"},{"name":"live","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":10,"history_ttl":"300s","presence":true},{"name":"notif","allow_user_limited_channels":true,"force_recovery":true,"history_meta_ttl":"3600s","history_size":20,"history_ttl":"600s"},{"name":"orders","allow_user_limited_channels":true,"force_recovery":true,"history_meta_ttl":"3600s","history_size":20,"history_ttl":"600s"},{"name":"rating","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":1,"history_ttl":"300s"},{"name":"rttest","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":50,"history_ttl":"120s"},{"name":"site","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":10,"history_ttl":"300s"},{"name":"user","allow_user_limited_channels":true,"force_recovery":true,"history_meta_ttl":"3600s","history_size":20,"history_ttl":"600s"}]'
+          CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_ALLOW_SUBSCRIBE_FOR_ANONYMOUS: 'true'
+          CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_ALLOW_SUBSCRIBE_FOR_CLIENT: 'true'
+          CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_FORCE_RECOVERY: 'true'
+          CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_HISTORY_SIZE: '20'
+          CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_HISTORY_TTL: '300s'
+          CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: 'http://127.0.0.1:* http://localhost:*'
+          CENTRIFUGO_CLIENT_ALLOW_ANONYMOUS_CONNECT_WITHOUT_TOKEN: 'true'
+          CENTRIFUGO_CLIENT_DISALLOW_ANONYMOUS_CONNECTION_TOKENS: 'true'
+          CENTRIFUGO_CLIENT_PING_INTERVAL: '25s'
+          CENTRIFUGO_HEALTH_ENABLED: 'true'
+          CENTRIFUGO_ENGINE_TYPE: redis
+          CENTRIFUGO_ENGINE_REDIS_ADDRESS: redis://redis:6379/15
+          CENTRIFUGO_ENGINE_REDIS_PREFIX: t2f_centrifugo
+          CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: ci-hmac-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
+          CENTRIFUGO_HTTP_API_KEY: ci-api-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
+      # Mail and sign-in fakes (SPEC-10 AC-53, NFR-6): same images/env as docker-compose.yml; no real providers.
+      mailpit:
+        image: axllent/mailpit:v1.33.1
+        ports: ['1025:1025', '8025:8025']
+      mailpit-chaos:
+        image: axllent/mailpit:v1.33.1
+        ports: ['1026:1025', '8026:8025']
+        env:
+          MP_ENABLE_CHAOS: 'true'
+      oidc:
+        image: ghcr.io/navikt/mock-oauth2-server:7.0.2
+        ports: ['8091:8080']
+        env:
+          JSON_CONFIG: '{"interactiveLogin":true}'
+    env:
+      T2F_SLOT: '0'
+      T2F_I18N_LOCALES: en,uk,es,fr
+      T2F_E2E_BASE: http://127.0.0.1:4001
+      T2F_E2E_SERVER: http://127.0.0.1:4000
+      T2F_FAKE_CREEM_URL: http://127.0.0.1:4005
+      T2F_CENTRIFUGO_URL: http://127.0.0.1:8000
+      T2F_CENTRIFUGO_TOKEN_SECRET: ci-hmac-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
+      T2F_CENTRIFUGO_API_KEY: ci-api-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
+    steps:
+      - name: Lock dir
+        run: echo "T2F_LOCK_DIR=$RUNNER_TEMP/t2f-locks" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install pnpm
+        run: npm install -g pnpm@12.4.2
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: centrifugo ready
+        run: curl -sf http://127.0.0.1:8000/health || (docker restart ${{ job.services.centrifugo.id }} && sleep 5 && curl -sf http://127.0.0.1:8000/health)
+      - name: database
+        working-directory: server
+        run: node scripts/db.mjs create && node scripts/db.mjs env && pnpm migrate && pnpm seed
+      # The fake Creem starts first: without it the server's reconcile fails and auto-pauses payments.
+      - name: fake Creem and server
+        env:
+          # The fake's own key/secret/product (fakes/creem/server.mjs), not real credentials.
+          CREEM_MODE: test
+          CREEM_API_KEY_TEST: creem_test_fake_api_key
+          CREEM_WEBHOOK_SECRET_TEST: whsec_fake_webhook_secret
+          CREEM_PRODUCT_PASS_ID: prod_fake_pass
+          CREEM_API_BASE: http://127.0.0.1:4005
+        run: |
+          nohup node fakes/creem/server.mjs --port 4005 --webhook-url http://127.0.0.1:4000/api/webhooks/creem > "$RUNNER_TEMP/fake-creem.log" 2>&1 &
+          nohup node server/scripts/stack.mjs serve > "$RUNNER_TEMP/server.log" 2>&1 &
+          for i in $(seq 1 120); do curl -sf -o /dev/null http://127.0.0.1:4000/api/health && break; sleep 5; done
+          curl -sf -o /dev/null http://127.0.0.1:4000/api/health
+      - name: int build (4 locales, catalog from the server)
+        run: node scripts/site/build.mjs --flavor int --out out-int
+      - name: prelaunch build for the domain (canonical/hreflang baseline)
+        run: pnpm build:prelaunch:domain
+      - name: site check (int)
+        run: node scripts/site/check.mjs out-int --prelaunch out-prelaunch --flavor int
+      - name: serve int
+        run: |
+          nohup node server/scripts/serve-int.mjs > "$RUNNER_TEMP/serve-int.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4001/ && break; sleep 2; done
+          curl -sf -o /dev/null http://127.0.0.1:4001/
+      # Serial first: pass-http moves the one server clock (playwright.http.config.ts, NFR-4).
+      - name: e2e pass purchase (pass-http, 4 locales)
+        run: npx playwright test -c playwright.http.config.ts --project=server-clock --workers=1 tests/e2e/server-clock/pass-http.spec.ts
+      - name: e2e languages (project i18n)
+        if: ${{ !cancelled() }}
+        run: npx playwright test -c playwright.http.config.ts --project=i18n --workers=2
+      - name: e2e a11y (4 locales)
+        if: ${{ !cancelled() }}
+        run: npx playwright test -c playwright.http.config.ts --project=phone --project=desktop --workers=2 tests/e2e/a11y-all.spec.ts
+      - name: server logs
+        if: failure()
+        run: tail -n 100 "$RUNNER_TEMP/server.log" "$RUNNER_TEMP/fake-creem.log" "$RUNNER_TEMP/serve-int.log"
+      - name: test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i18n-e2e-results
+          path: test-results/
+          retention-days: 7
