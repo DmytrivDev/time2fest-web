@@ -114,10 +114,10 @@ describe('NFR-1 — busiest night within 80 % of the general bucket', () => {
  * SPEC-21a NFR-1: the busiest night with the stream sources wave on top — every schedule event with a chain cut to
  * `maxSourcesPerEvent` by `chainFull`, `maxWatchedChannels` channels spread over the event zones (uploads refresh,
  * playlist reads by `playlistDue`, one lawful search each by `searchDue`), the `candidates` class asked every tick up
- * to its ceiling, ad-hoc to its ceiling. Every call passes `allow` first. Budget [А2]: day 1 ≤ 7 422, day 2 ≤ 2 472.
+ * to its ceiling, ad-hoc to its ceiling. Every call passes `allow` first. Budget [А2]: day 1 ≤ 7 500 (перераховано 2026-12-10 на 305 подій, SPEC-24), day 2 ≤ 2 472.
  */
 describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
-  const BUDGET: Record<string, number> = { '2026-12-31': 7_422, '2027-01-01': 2_472 };
+  const BUDGET: Record<string, number> = { '2026-12-31': 7_500, '2027-01-01': 2_472 };
 
   interface WaveDay extends DayResult {
     statuses: number;
