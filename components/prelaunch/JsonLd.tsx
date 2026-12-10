@@ -10,7 +10,7 @@ export async function JsonLd({
   locale: Locale;
   page: MetaPage;
   /** Остання ланка крихт (назва й шлях без мови) — сторінка країни й документи. */
-  crumb?: { name: string; path: string };
+  crumb?: { name: string; path: string; parent?: { name: string; path: string } };
 }) {
   const data = await jsonLdFor(locale, page, crumb);
   if (!data) return null;

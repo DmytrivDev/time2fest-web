@@ -11,6 +11,9 @@
 // Пошуковики (SEO-звіт, розділ 8): canonical на себе; у відкритих сторінок — взаємний hreflang (усі мови + x-default),
 // без noindex (ключ `--index`) і title до 65 знаків; у закритих — noindex і без hreflang; sitemap = рівно відкриті
 // сторінки; JSON-LD читається; og:image є; robots.txt є; кожне правило `_redirects` веде на наявну сторінку.
+// Сторінки поясів (SPEC-24): кожна сторінка поясу/регіону є всіма мовами; кожна основа країни з кількома поясами має 301 на
+// основну сторінку (усі префікси, з рискою й без); `_redirects` у межах лімітів Cloudflare (≤2000 статичних, ≤100 динамічних);
+// жодне `<a href>` не веде на адресу, що переадресовується, чи на `?zone=`; сторінки sitemap — відкриті (без noindex, з hreflang).
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -23,6 +26,7 @@ import {
   root,
 } from './routes.mjs';
 import { localePath, openRoutes, SITE_ORIGIN } from './seo-files.mjs';
+import { countryPageModels } from './zone-pages.mjs';
 
 const args = process.argv.slice(2);
 const strict = args.includes('--strict');
@@ -253,6 +257,65 @@ if (fs.existsSync(redirectsFile)) {
     else if (!to.includes(':') && to !== '/sitemap.xml' && !resolves(to)) err(`_redirects: «${from}» веде в нікуди (${to})`);
   }
 } else err('немає _redirects');
+// ── 5. Сторінки поясів і переадресації основ (SPEC-24 AC-1, AC-6, AC-18, AC-19, NFR-1) ───────────────────────────
+const redirectLines = fs.existsSync(redirectsFile)
+  ? fs
+      .readFileSync(redirectsFile, 'utf8')
+      .split(/\r?\n/)
+      .filter((l) => l.trim() && !l.startsWith('#'))
+      .map((l) => l.split(' '))
+  : [];
+const redirectMap = new Map(redirectLines.map(([from, to]) => [from, to]));
+const staticRules = redirectLines.filter(([from]) => !from.includes('*')).length;
+const dynamicRules = redirectLines.length - staticRules;
+if (staticRules > 2000) err(`_redirects: ${staticRules} статичних правил (межа Cloudflare 2000)`);
+if (dynamicRules > 100) err(`_redirects: ${dynamicRules} динамічних правил (межа Cloudflare 100)`);
+const zoneModels = countryPageModels().filter((m) => m.multi);
+for (const m of zoneModels) {
+  const main = m.pages.find((p) => p.main).path;
+  for (const [prefix, target] of [['', main], ['/uk', `/uk${main}`], ['/es', `/es${main}`], ['/fr', `/fr${main}`], ['/en', main]])
+    for (const form of [`${prefix}/country/${m.urlSlug}`, `${prefix}/country/${m.urlSlug}/`])
+      if (redirectMap.get(form) !== target) err(`_redirects: немає 301 «${form}» → ${target} (основа країни з кількома поясами)`);
+  for (const l of locales) {
+    // Сторінка поясу є кожною мовою, а основи країни як сторінки немає (її віддає 301).
+    if (fileSet.has(`${publicPath(l, m.pages[0].path)}index.html`) === false) err(`немає сторінки поясу ${m.pages[0].path} (${l})`);
+    if (fileSet.has(`${publicPath(l, `/country/${m.urlSlug}/`)}index.html`)) err(`є сторінка основи країни з кількома поясами: ${publicPath(l, `/country/${m.urlSlug}/`)}`);
+  }
+}
+// Внутрішні посилання: жодного на адресу, що переадресовується (джерело правила `_redirects`), і жодного з `?zone=`.
+const redirecting = new Map();
+const zoneParam = new Map();
+for (const [p] of expected) {
+  if (!fileSet.has(p)) continue;
+  const page = fs.readFileSync(path.join(out, p), 'utf8');
+  for (const m of page.matchAll(/<a\s[^>]*?href="(\/[^"]*)"/g)) {
+    const url = m[1].replace(/&amp;/g, '&');
+    if (url.startsWith('//')) continue;
+    if (/[?&]zone=/.test(url)) zoneParam.set(url, (zoneParam.get(url) ?? 0) + 1);
+    const bare = url.split('#')[0].split('?')[0];
+    if (redirectMap.has(bare)) redirecting.set(bare, (redirecting.get(bare) ?? 0) + 1);
+  }
+}
+for (const [url, n] of redirecting) err(`посилання на адресу, що переадресовується: ${url} (${n} стор.)`);
+for (const [url, n] of zoneParam) err(`посилання з ?zone=: ${url} (${n} стор.)`);
+// Sitemap: кожна адреса — сторінка збірки, відкрита (без noindex у збірці для домену) і з hreflang; основ країн немає.
+if (fs.existsSync(sitemapFile)) {
+  const bases = new Set(zoneModels.flatMap((m) => locales.map((l) => absolute(l, `/country/${m.urlSlug}/`))));
+  for (const m of fs.readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    if (bases.has(m[1])) err(`sitemap.xml: основа країни з кількома поясами ${m[1]}`);
+    const route = m[1].slice(SITE_ORIGIN.length);
+    const lp = locales.find((l) => l !== DEFAULT_LOCALE && route.startsWith(`/${l}/`));
+    const file = `${route}index.html`;
+    if (!fileSet.has(file)) {
+      err(`sitemap.xml: немає сторінки ${m[1]}`);
+      continue;
+    }
+    const page = fs.readFileSync(path.join(out, file), 'utf8');
+    if (index && /noindex/.test(metaContent(page, 'name', 'robots') ?? '')) err(`sitemap.xml: сторінка з noindex ${m[1]}`);
+    if (!/<link rel="alternate" hrefLang=/.test(page)) err(`sitemap.xml: сторінка без hreflang ${m[1]}${lp ? '' : ''}`);
+  }
+}
+
 // ── Вага даних сторінки ──────────────────────────────────────────────────────────────────────────────────────────
 // Дані сторінки (`…__PAGE__.txt`) браузер тягне на кожному переході сайтом. 2026-12-08 повні тексти всіх країн на
 // кожній сторінці дали ~740 КБ, і переходи на телефоні гальмували секундами — тепер межа.

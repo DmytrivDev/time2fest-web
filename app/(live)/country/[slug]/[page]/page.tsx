@@ -7,7 +7,7 @@ import { countryBySlugParam, urlSlugOf } from '@/lib/i18n/countrySlug';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { countryPagesOf, hasZonePages, pageBySlug, pageTitleOf } from '@/lib/pages/countryPages';
-import { countryIndexable } from '@/lib/prelaunch/siteData';
+import { countryIndexable, unitIndexable } from '@/lib/prelaunch/siteData';
 
 /**
  * Сторінка поясу/регіону країни з кількома поясами (SPEC-24, AC-1, AC-4): `/country/<urlSlug>/<слаг>/` — склад той самий,
@@ -43,9 +43,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const r = resolve(slug, pageSlug);
   const t = await getTranslations('siteMeta.country');
   if (!r) return {};
-  // hreflang — лише в основної сторінки країни, описаної кожною мовою (як `countryIndexable`); власні набори поясів — SPEC-24 R2.
+  // hreflang — за правилом передстарту (AC-16, В14): основна сторінка — як країна, інші — лише з власним набором одиниці.
   return fullSiteMetadata(r.page.path, { title: t('title', { country: r.name }) }, {
-    alternates: r.page.main && countryIndexable(r.country.iso),
+    alternates: r.page.main ? countryIndexable(r.country.iso) : unitIndexable(r.page.unitKey),
   });
 }
 

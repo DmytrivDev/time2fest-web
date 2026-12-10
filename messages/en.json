@@ -2948,6 +2948,10 @@
         "titleFactsIn": "New Year {year} {inCountry}: Midnight Time & Countdown | Time2Fest",
         "descriptionFactsIn": "When New Year {year} arrives {inCountry}: midnight in your local time, a countdown to it and the country’s time zones."
       },
+      "zone": {
+        "title": "New Year {year} — {place}, {country}: Midnight Time & Countdown | Time2Fest",
+        "description": "{place}, {country}: when New Year {year} arrives, midnight in your local time, a countdown to it and New Year traditions."
+      },
       "pass": {
         "title": "New Year Pass for $7 — Time2Fest",
         "description": "Time2Fest New Year Pass: your own schedule and reminders, a chat badge, quiet mode, message translation and a “My New Years” card. $7 one-time, no subscription."

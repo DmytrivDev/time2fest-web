@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { COUNTRY_PAGES_INDEXED } from '../../lib/prelaunch/pages.mjs';
 import { DEFAULT_LOCALE, STATIC_ROUTES, root } from './routes.mjs';
+import { countryPageModels } from './zone-pages.mjs';
 
 export const SITE_ORIGIN = 'https://time2fest.com';
 
@@ -16,9 +17,11 @@ export const localePath = (locale, route) =>
   locale === DEFAULT_LOCALE ? route : `/${locale}${route}`;
 
 /**
- * Відкриті сторінки (SEO-звіт, розділ 6): головна, список країн, пас, тости, документи — і країни з опублікованим
- * набором головного поясу: розповідь із позначкою `kit` кожною мовою збірки, сцена й фото (те саме правило, що
- * `countryIndexable` у `lib/prelaunch/siteData.ts`; рішення власника 2026-11-21).
+ * Відкриті сторінки (SEO-звіт, розділ 6; SPEC-24 AC-16, AC-19): головна, список країн, пас, тости, документи — і сторінки
+ * країн з опублікованим набором: розповідь із позначкою `kit` кожною мовою збірки, сцена й фото (те саме правило, що
+ * `unitIndexable` у `lib/prelaunch/siteData.ts`; рішення власника 2026-11-21, В14). Країна з одним поясом — її сторінка
+ * `/country/<urlSlug>/`; з кількома — основна сторінка (успадковує індексацію країни, набір `ISO`) і сторінки поясів/регіонів
+ * з власним набором (`ISO@<пояс>[@<регіон>]`); основи (`/country/<urlSlug>/`) у sitemap немає — це 301.
  */
 export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED) {
   const countries = readJson('data/prelaunch/countries.json').countries;
@@ -28,11 +31,19 @@ export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED) {
   });
   const scenes = readJson('content/prelaunch/scenes/index.json').scenes;
   const media = readJson('data/prelaunch/media.json').items;
-  const described = Object.keys(countries)
-    .filter((iso) => stories.every((s) => s[iso]?.kit) && scenes[iso] && media[`country:${iso}`])
-    .sort();
   if (!countriesIndexed) return [...STATIC_ROUTES];
-  return [...STATIC_ROUTES, ...described.map((iso) => `/country/${countries[iso].urlSlug}/`)];
+  const unitOpen = (key) => stories.every((s) => s[key]?.kit) && scenes[key] && media[`country:${key}`];
+  const models = new Map(countryPageModels().map((m) => [m.iso, m]));
+  const routes = [];
+  for (const iso of Object.keys(countries).sort()) {
+    const model = models.get(iso);
+    if (!model?.multi) {
+      if (unitOpen(iso)) routes.push(`/country/${countries[iso].urlSlug}/`);
+      continue;
+    }
+    for (const p of model.pages) if (p.main ? unitOpen(iso) : unitOpen(p.unitKey)) routes.push(p.path);
+  }
+  return [...STATIC_ROUTES, ...routes];
 }
 
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -99,6 +110,15 @@ const ACCOUNT_PATHS = [
   '/profile',
 ];
 
+/** Старі слаги островів/поясів, назва яких не збігається зі слагом сторінки (старий слаг → слаг сторінки). */
+const OLD_SLUG_PAGE = { 'galápagos-islands': 'galapagos' };
+
+/** Сторінка поясу, на яку веде старий слаг країни з кількома поясами (збіг зі слагом сторінки); немає збігу — основна сторінка. */
+function oldSlugTarget(model, oldSlug) {
+  const page = model.pages.find((x) => x.slug === (OLD_SLUG_PAGE[oldSlug] ?? oldSlug));
+  return (page ?? model.pages.find((x) => x.main)).path;
+}
+
 /**
  * `_redirects` (Cloudflare Pages): 301 зі старих адрес одразу на кінцеву (SEO-звіт, розділ 7). Кожне правило — для
  * всіх чотирьох мов і для `/en/…`. Старий слаг країни з не-ASCII — і як є, і закодованим (так його просить браузер).
@@ -106,6 +126,7 @@ const ACCOUNT_PATHS = [
 export function redirectsFile() {
   const countries = readJson('data/prelaunch/countries.json').countries;
   const old = readJson('content/prelaunch/old-country-slugs.json').slugs;
+  const multi = new Map(countryPageModels().filter((m) => m.multi).map((m) => [m.iso, m]));
   const rules = [];
   // Правила з `*` — окремо й у кінці: Cloudflare (Workers Static Assets) рахує динамічними (ліміт 100) усі правила,
   // що стоять після першого правила з `*`. Джерела точних і динамічних правил не перетинаються, тож порядок безпечний.
@@ -129,9 +150,17 @@ export function redirectsFile() {
     for (const [slug, iso] of Object.entries(old)) {
       const now = countries[iso]?.urlSlug;
       if (now === slug) continue;
-      const to = now ? `${t}/country/${now}/` : `${t}/countries/`;
+      // Країна з кількома поясами: старий слаг пояса/острова — одразу на сторінку поясу (без ланцюжка), решта — на основну.
+      const target = multi.has(iso) ? oldSlugTarget(multi.get(iso), slug) : null;
+      const to = target ? `${t}${target}` : now ? `${t}/country/${now}/` : `${t}/countries/`;
       add(`${p}/country/${slug}`, to);
       add(`${p}/country/${slug}/`, to);
+    }
+    // Основа країни з кількома поясами (SPEC-24 AC-6, D5): 301 на основну сторінку тієї ж мови.
+    for (const m of multi.values()) {
+      const to = `${t}${m.pages.find((x) => x.main).path}`;
+      add(`${p}/country/${m.urlSlug}`, to);
+      add(`${p}/country/${m.urlSlug}/`, to);
     }
     for (const doc of ['/agreement', '/disclaimer']) add(`${p}${doc}`, `${t}/terms/`);
     // Тостів цього сезону немає (рішення власника 2026-11-26): сторінку прибрано, адреса веде на «Ціни».
@@ -151,7 +180,8 @@ export function redirectsFile() {
     '# Старі адреси time2fest.com → нові (SEO-звіт, розділ 7). Згенеровано build:prelaunch (scripts/prelaunch/seo-files.mjs).',
     '# 410 для особистих сторінок амбасадорів і 301 з адрес без кінцевої риски — на краї (docs/site/prelaunch-edge.md).',
   ];
-  return { count: rules.length, dynamic: rules.filter((r) => r.includes('*')).length, text: [...header, ...rules, ''].join('\n') };
+  const staticCount = rules.filter((r) => !r.includes('*')).length;
+  return { count: rules.length, dynamic: rules.length - staticCount, text: [...header, ...rules, ''].join('\n') };
 }
 
 /** `_headers` збірки для домену — без загального `X-Robots-Tag: noindex` (відкриті сторінки керуються `<meta robots>`). */

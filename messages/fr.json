@@ -2952,6 +2952,10 @@
         "titleFactsIn": "Nouvel An {year} {inCountry} : heure de minuit | Time2Fest",
         "descriptionFactsIn": "Quand arrive le Nouvel An {year} {inCountry} : minuit à ton heure, le compte à rebours et les fuseaux horaires du pays."
       },
+      "zone": {
+        "title": "Nouvel An {year} — {place}, {country} : heure de minuit | Time2Fest",
+        "description": "{place}, {country} : quand arrive le Nouvel An {year}, minuit à ton heure, le compte à rebours et les traditions du Nouvel An."
+      },
       "pass": {
         "title": "Pass Nouvel An pour $7 — Time2Fest",
         "description": "Pass Nouvel An Time2Fest : ton programme et des rappels, un badge dans le chat, le mode discret, la traduction des messages et la carte « Mes Nouvel An ». $7, paiement unique, sans abonnement."

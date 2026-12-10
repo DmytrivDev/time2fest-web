@@ -2952,6 +2952,10 @@
         "titleFactsIn": "Año Nuevo {year} {inCountry}: hora de medianoche | Time2Fest",
         "descriptionFactsIn": "Cuándo llega el Año Nuevo {year} {inCountry}: la medianoche en tu hora local, la cuenta regresiva y las zonas horarias del país."
       },
+      "zone": {
+        "title": "Año Nuevo {year} — {place}, {country}: hora de medianoche | Time2Fest",
+        "description": "{place}, {country}: cuándo llega el Año Nuevo {year}, la medianoche en tu hora local, la cuenta regresiva y las tradiciones de Año Nuevo."
+      },
       "pass": {
         "title": "Pase de Año Nuevo por $7 — Time2Fest",
         "description": "Pase de Año Nuevo de Time2Fest: tu propio programa y recordatorios, insignia en el chat, modo silencioso, traducción de mensajes y la tarjeta «Mis Años Nuevos». $7, pago único, sin suscripción."
