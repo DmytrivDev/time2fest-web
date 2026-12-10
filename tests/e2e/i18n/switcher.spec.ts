@@ -6,9 +6,9 @@
 import { expect, test } from '../fixtures/youtube-stub';
 import { makeSignedInAccount, uniqEmail } from '../fixtures/cardSignIn';
 import { SERVER, SKIP_REASON } from '../fixtures/serverClock';
-import { COUNTRY, LOCALES, MENU_BUTTON, PILL, at, prefix, type L } from './_lib';
+import { LOCALES, MENU_BUTTON, PILL, at, prefix, type L } from './_lib';
 
-const ZONE = '?zone=utc%2B0900';
+const ZONE_PAGE = '/country/australia/perth/?e=evt_perth_2027';
 
 async function openMenu(page: import('@playwright/test').Page) {
   await page.locator(MENU_BUTTON).click();
@@ -32,9 +32,9 @@ const pairs: [L, L][] = LOCALES.flatMap((a) => LOCALES.filter((b) => b !== a).ma
 
 test.describe('menu pills keep the page, the query and remember the choice', () => {
   for (const [from, to] of pairs) {
-    test(`${from} -> ${to}: country page with ?zone=`, async ({ page, ytStub }) => {
+    test(`${from} -> ${to}: zone page with ?e=`, async ({ page, ytStub }) => {
       void ytStub;
-      await switchViaMenu(page, from, to, `${COUNTRY}${ZONE}`);
+      await switchViaMenu(page, from, to, ZONE_PAGE);
     });
   }
   for (const [from, to] of pairs.slice(0, 2)) {
