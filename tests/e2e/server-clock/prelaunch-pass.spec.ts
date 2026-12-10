@@ -14,12 +14,15 @@ import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-/** Bell title of the «set up your profile» notification, read from the catalog (not hard-coded). */
+/**
+ * Bell title of the «set up your profile» notification, read from the catalog (not hard-coded). The prelaunch site shows
+ * its own wording: `prelaunch.overrides.notif…` over the full site's `notif…`.
+ */
 const SETUP_BELL_TITLE = (
   JSON.parse(fs.readFileSync(path.join(process.cwd(), 'messages', 'uk.json'), 'utf8')) as {
-    notif: { items: { account: { setup: { title: string } } } };
+    prelaunch: { overrides: { notif: { items: { account: { setup: { title: string } } } } } };
   }
-).notif.items.account.setup.title;
+).prelaunch.overrides.notif.items.account.setup.title;
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 // Згоду на cookies дано заздалегідь (плашку перевіряє окремий тест у prelaunch-account): вона не перекриває кнопки внизу.

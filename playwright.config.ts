@@ -36,7 +36,8 @@ export default defineConfig({
       command: 'pnpm build && npx --yes serve@14 out -l 3100',
       url: 'http://localhost:3100/brand/logo.png',
       reuseExistingServer: true,
-      timeout: 300_000,
+      // Four locale builds plus assembly (~8 min on the dev laptop, slower on CI runners): 30 min, finite on purpose.
+      timeout: 1_800_000,
     },
   ],
 });
