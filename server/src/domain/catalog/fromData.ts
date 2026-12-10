@@ -24,8 +24,8 @@ export const NATURAL_KEYS: Readonly<Record<CatalogCollection, string>> = {
 /** The fields the import owns, per collection: only these take part in the hash and the comparison. */
 export const IMPORTED_FIELDS: Readonly<Record<CatalogCollection, readonly string[]>> = {
   zones: ['zoneId', 'order', 'offsetMinutes', 'midnightUtc', 'representativeCityId'],
-  countries: ['iso', 'slug', 'name', 'gender', 'flagCode', 'zoneIds', 'illustrationId', 'howToText', 'gallery', 'popularity', 'sortIndex'],
-  cities: ['cityId', 'countryIso', 'zoneId', 'name', 'landmark', 'celebrationType', 'mapPoint', 'isCountryMain', 'sortIndex'],
+  countries: ['iso', 'slug', 'urlSlug', 'name', 'gender', 'flagCode', 'zoneIds', 'illustrationId', 'howToText', 'gallery', 'popularity', 'sortIndex'],
+  cities: ['cityId', 'countryIso', 'zoneId', 'name', 'landmark', 'celebrationType', 'mapPoint', 'isCountryMain', 'pageSlug', 'regionId', 'sortIndex'],
   events: ['eventId', 'cityId', 'zoneId', 'countryIso', 'midnightUtc', 'isMainCelebration', 'type', 'popularity', 'restrainedNote', 'slot', 'sortIndex'],
   traditions: ['traditionId', 'countryIso', 'title', 'text', 'iconId', 'sortIndex'],
 };
@@ -81,8 +81,30 @@ function row(collection: CatalogCollection, data: Record<string, unknown>): Sour
   return { collection, key, data, hash: rowHash(collection, data) };
 }
 
-/** Maps the two data files to rows. Sort indices keep the file order (zones, countries, cities, events). */
-export function fromData(schedule: CatalogSchedule, countries: CatalogCountries): SourceCatalog {
+/** The prelaunch countries file (`data/prelaunch/countries.json`), as far as the catalog reads it. */
+export const URL_SLUGS_FILE = 'prelaunch/countries.json';
+
+/**
+ * SPEC-24 AC-21: the country page URL segment per ISO from `data/prelaunch/countries.json`
+ * (`countries.<ISO>.urlSlug`). Anything that is not a slug string is left out.
+ */
+export function urlSlugsOf(prelaunch: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  const countries = (prelaunch as { countries?: unknown } | null)?.countries;
+  if (typeof countries !== 'object' || countries === null) return out;
+  for (const [iso, value] of Object.entries(countries)) {
+    const slug = (value as { urlSlug?: unknown } | null)?.urlSlug;
+    if (typeof slug === 'string' && /^[a-z0-9-]+$/.test(slug)) out[iso] = slug;
+  }
+  return out;
+}
+
+/**
+ * Maps the two data files to rows. Sort indices keep the file order (zones, countries, cities, events).
+ * `urlSlugs` (SPEC-24): when given, every country gets `urlSlug` — its entry, else its `slug`; when absent,
+ * no country has one (the rows then assemble back to `data/countries.json` exactly).
+ */
+export function fromData(schedule: CatalogSchedule, countries: CatalogCountries, urlSlugs?: Readonly<Record<string, string>>): SourceCatalog {
   const rows: SourceRow[] = [];
   const cityRows: SourceRow[] = [];
   const eventRows: SourceRow[] = [];
@@ -109,6 +131,8 @@ export function fromData(schedule: CatalogSchedule, countries: CatalogCountries)
             celebrationType: city.celebrationType,
             mapPoint: { x: city.mapPoint.x, y: city.mapPoint.y },
             isCountryMain: city.isCountryMain,
+            ...(city.pageSlug ? { pageSlug: city.pageSlug } : {}),
+            ...(city.regionId ? { regionId: city.regionId } : {}),
             sortIndex: cityIndex,
           }),
         );
@@ -141,6 +165,7 @@ export function fromData(schedule: CatalogSchedule, countries: CatalogCountries)
       row('countries', {
         iso: country.iso,
         slug: country.slug,
+        ...(urlSlugs ? { urlSlug: urlSlugs[country.iso] ?? country.slug } : {}),
         name: { uk: country.name.uk },
         gender: country.gender,
         flagCode: country.flagCode,

@@ -16,6 +16,7 @@ import { createLiveFanOutSubscribers } from '../live/fanout';
 import { readChains } from '../live/snapshot';
 import { createReplyNotifSubscriber } from '../notifications/chat';
 import type { LiveCountry } from '../notifications/live';
+import { countryPagePath } from '../notifications/zonePage';
 import { createLiveEarlySubscriber } from '../notifications/liveEarly';
 import { createPassportNotifSubscribers } from '../notifications/passport';
 import { createPayNotifSubscriber } from '../notifications/payments';
@@ -123,8 +124,9 @@ const notifPay = createPayNotifSubscriber(async () => {
 
 /** The catalog country of an ISO code from the shared catalog view (`endpoints/catalogView.ts`); `undefined` when unknown. */
 async function countryOfIso(iso: string, now: number): Promise<LiveCountry | undefined> {
-  const c = (await catalogViewOf(await processDeps(), now)).country(iso);
-  return c === undefined || c.slug === '' ? undefined : { slug: c.slug, flagCode: c.flagCode || c.iso };
+  const cat = await catalogViewOf(await processDeps(), now);
+  const c = cat.country(iso);
+  return c === undefined || c.slug === '' ? undefined : { slug: c.slug, urlSlug: c.urlSlug, pageSlugOf: cat.eventPageSlug, flagCode: c.flagCode || c.iso };
 }
 
 /** `stamp` / `goal` / `streak` items from `passport.stamp-granted` and `passport.merged` (SPEC-19 W48). */
@@ -152,7 +154,8 @@ const notifReply = createReplyNotifSubscriber(async () => {
     async hrefOf(room) {
       const iso = room.startsWith('country:') ? room.slice('country:'.length) : '';
       const country = iso === '' ? undefined : await countryOfIso(iso, deps.clock.now());
-      return country ? `/country/${country.slug}/` : '/';
+      // SPEC-24 AC-20: the country's main page (multi-zone: the base address redirects there).
+      return country ? countryPagePath(country) : '/';
     },
     now: () => deps.clock.now(),
     log: { warn: (f) => deps.log.warn(f) },

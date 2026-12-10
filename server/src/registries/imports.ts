@@ -33,12 +33,14 @@ export const importRegistry: readonly ImportRow[] = [
     async run(ctx) {
       // The root is loaded here: it imports the other registries, so a static import would be a cycle.
       const { payloadOf } = await import('../container');
+      // SPEC-24 D6: the removal rows are revertible; the registry is loaded here for the same cycle reason.
+      const { isRevertible } = await import('./revertHandlers');
       const payload = payloadOf(ctx.deps);
       return importCatalog(
         {
           store: createPayloadImportStore(payload),
           publisher: eventsOf(ctx.deps).publisher,
-          journal: createPayloadJournal(() => false),
+          journal: createPayloadJournal(isRevertible),
           clock: ctx.deps.clock,
           // SPEC-08 AC-4, AC-9: a changed catalog bumps the site version in the import's transaction.
           siteVersion: siteOf(ctx.deps).store,

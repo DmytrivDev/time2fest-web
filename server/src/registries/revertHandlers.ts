@@ -7,7 +7,7 @@ import type { PayloadRequest } from 'payload';
 import { resolveActor } from '../audit/journal';
 import type { RevertHandler } from '../audit/ports';
 import { createPayloadJournal } from '../adapters/payloadJournal';
-import { collectionUpdate, correctionSave, unattendedSetManual } from '../adapters/payloadRevert';
+import { catalogImportRemove, collectionUpdate, correctionSave, unattendedSetManual } from '../adapters/payloadRevert';
 import { processDeps } from '../adapters/processDeps';
 import { eventsOf, liveOf, siteOf } from '../endpoints/deps';
 import type { Deps } from '../endpoints/types';
@@ -62,6 +62,7 @@ const [liveApprove, streamsBlacklist, streamsCandidate] = sourcesRevertHandlers(
 ) as [RevertHandler, RevertHandler, RevertHandler];
 
 export const revertHandlerRegistry: readonly RevertHandler[] = [
+  catalogImportRemove,
   collectionUpdate,
   correctionSave,
   liveApprove,

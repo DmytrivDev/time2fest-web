@@ -37,7 +37,16 @@ export async function exportCatalog(ports: ExportPorts, opts: { write: boolean }
     return { code: 1, lines: [`export: the catalog is not available: ${got.error.code}${reason}`], changed: [], written: false };
   }
   const existing = { schedule: ports.readTarget('schedule.json'), countries: ports.readTarget('countries.json') };
-  const text = toData({ schedule: got.value.schedule, countries: got.value.countries }, existing);
+  // SPEC-24: `urlSlug` comes from `data/prelaunch/countries.json`, not from `countries.json`: it is not written back.
+  const countries = {
+    ...got.value.countries,
+    countries: got.value.countries.countries.map((c) => {
+      const out = { ...c };
+      delete out.urlSlug;
+      return out;
+    }),
+  };
+  const text = toData({ schedule: got.value.schedule, countries }, existing);
   const next: Record<ExportFile, string> = { 'schedule.json': text.schedule, 'countries.json': text.countries };
   const before: Record<ExportFile, string | undefined> = { 'schedule.json': existing.schedule, 'countries.json': existing.countries };
   const changed = EXPORT_FILES.filter((f) => before[f] !== next[f]);

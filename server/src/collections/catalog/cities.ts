@@ -29,6 +29,9 @@ export const cities: CollectionConfig = {
       ],
     },
     { name: 'isCountryMain', type: 'checkbox', label: 'Головне місто країни', defaultValue: false },
+    // SPEC-24 AC-21: the zone/region page slug and the US region id, both from the schedule (import-owned).
+    { name: 'pageSlug', type: 'text', label: 'Адреса сторінки поясу' },
+    { name: 'regionId', type: 'text', label: 'Регіон (США)' },
     { name: 'sortIndex', type: 'number', label: 'Порядок у списку' },
     importedHash,
   ],

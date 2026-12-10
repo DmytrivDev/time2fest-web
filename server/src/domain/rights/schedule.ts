@@ -35,6 +35,19 @@ export interface ScheduleCatalogSource {
   readonly cities: readonly Record<string, unknown>[];
 }
 
+/**
+ * SPEC-24 AC-35: a stored schedule without the ids the catalog no longer has (an event the import removed, e.g.
+ * `evt_urumqi_2027`). Hidden events stay: they are still known. Order and duplicates are kept as stored.
+ */
+export function pruneSchedule(ids: readonly string[], known: ReadonlySet<string>): string[] {
+  return ids.filter((id) => known.has(id));
+}
+
+/** The event ids of the rule's catalog (hidden ones included). */
+export function scheduleEventIds(cat: ScheduleCatalog): Set<string> {
+  return new Set(cat.events.map((e) => e.eventId));
+}
+
 const memo = new WeakMap<ScheduleCatalogSource, ScheduleCatalog>();
 
 export function scheduleCatalogFrom(stored: ScheduleCatalogSource): ScheduleCatalog {

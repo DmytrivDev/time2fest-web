@@ -117,7 +117,9 @@ function processLiveDeps(): Promise<LiveDeps> {
         const cat = await catalogViewOf(deps, now);
         return (iso): LiveCountry | undefined => {
           const c = cat.country(iso);
-          return c === undefined || c.slug === '' ? undefined : { slug: c.slug, flagCode: c.flagCode || c.iso };
+          return c === undefined || c.slug === ''
+            ? undefined
+            : { slug: c.slug, urlSlug: c.urlSlug, pageSlugOf: cat.eventPageSlug, flagCode: c.flagCode || c.iso };
         };
       },
       log: deps.log,
@@ -146,7 +148,7 @@ function processReminderDeps(): Promise<ReminderDeps> {
         const cat = await catalogViewOf(deps, now);
         return (iso): ReminderCountry | undefined => {
           const c = cat.country(iso);
-          return c === undefined || c.slug === '' ? undefined : { slug: c.slug, name: c.name };
+          return c === undefined || c.slug === '' ? undefined : { slug: c.slug, urlSlug: c.urlSlug, pageSlugOf: cat.eventPageSlug, name: c.name };
         };
       },
       async cityOf(now) {

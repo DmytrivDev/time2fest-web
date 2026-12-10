@@ -6,13 +6,17 @@
  * transaction); the audit hook of the collection writes the new journal row, marked `revertOf` through the
  * request context. `correctionSave` restores a whole correction through the correction service (one journal
  * row, one event per restored event). `unattendedSetManual` restores the unattended mode before the owner's
- * manual switch (one journal row, one event). Services come from the process deps (`processDeps`), built once.
+ * manual switch (one journal row, one event). `catalogImportRemove` (SPEC-24 D6) creates again a catalog row the
+ * import removed, from the row's `before`, while no row with its natural key exists; the collection's audit hook
+ * journals the create, marked `revertOf`. Services come from the process deps (`processDeps`), built once.
  */
 import type { CollectionSlug, PayloadRequest } from 'payload';
 import { REVERT_OF_CONTEXT_KEY, resolveActor } from '../audit/journal';
 import type { RevertHandler } from '../audit/ports';
+import { IMPORT_REMOVE_ACTION } from '../catalog/import';
 import { CORRECTION_ACTION, journalledState, revertCorrection } from '../corrections/service';
-import { restoreData } from '../domain/audit/revert';
+import { NATURAL_KEYS, type CatalogCollection } from '../domain/catalog/fromData';
+import { BOOKKEEPING_FIELDS, restoreData } from '../domain/audit/revert';
 import { correctionsOf, unattendedDepsOf } from '../endpoints/deps';
 import { journalledMode, revertManual, UNATTENDED_MANUAL_ACTION } from '../unattended/service';
 import { processDeps } from './processDeps';
@@ -30,6 +34,26 @@ export const collectionUpdate: RevertHandler = {
       overrideAccess: true,
       depth: 0,
     });
+  },
+};
+
+/** `catalog.import.remove` (SPEC-24 D6): `removed` while no row of the collection has the natural key. */
+export const catalogImportRemove: RevertHandler = {
+  key: IMPORT_REMOVE_ACTION,
+  async current(tx, entry) {
+    const req = tx as PayloadRequest;
+    const collection = entry.target.collection as CatalogCollection;
+    const key = String(entry.after?.key ?? '');
+    const field = NATURAL_KEYS[collection];
+    if (!field || !key) return null;
+    const found = await req.payload.find({ collection, where: { [field]: { equals: key } }, limit: 1, depth: 0, req, overrideAccess: true });
+    return { removed: found.totalDocs === 0, key };
+  },
+  async revert(tx, entry) {
+    const req = tx as PayloadRequest;
+    req.context = { ...req.context, [REVERT_OF_CONTEXT_KEY]: entry.id };
+    const data = Object.fromEntries(Object.entries(entry.before ?? {}).filter(([k]) => !BOOKKEEPING_FIELDS.has(k)));
+    await req.payload.create({ collection: entry.target.collection as CollectionSlug, data: data as never, req, overrideAccess: true, depth: 0 });
   },
 };
 

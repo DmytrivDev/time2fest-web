@@ -14,7 +14,7 @@ import {
   ZONE_SLOT_LIMIT,
   type ScheduleCatalog,
 } from '@time2fest/rules/schedule';
-import { SCHEDULE_MAX_IDS } from '../domain/rights/schedule';
+import { pruneSchedule, SCHEDULE_MAX_IDS, scheduleEventIds } from '../domain/rights/schedule';
 import type { RightsDb } from './ports';
 
 export type ScheduleResult = { ok: true; value: string[] } | { ok: false; error: ApiError };
@@ -76,7 +76,8 @@ export function createScheduleService(deps: ScheduleServiceDeps): ScheduleServic
         [subject],
       );
       const cur = await q.query<{ schedule: string[] }>('SELECT schedule FROM profiles WHERE subject_id = $1 FOR UPDATE', [subject]);
-      const current = cur.rows[0]?.schedule ?? [];
+      // SPEC-24 AC-35: ids of events the catalog no longer has drop out of the stored list before the rule runs.
+      const current = pruneSchedule(cur.rows[0]?.schedule ?? [], scheduleEventIds(cat));
       const out = next(current, cat);
       if (!Array.isArray(out)) return out;
       await q.query('UPDATE profiles SET schedule = $2::text[], updated_at = now() WHERE subject_id = $1', [subject, out]);

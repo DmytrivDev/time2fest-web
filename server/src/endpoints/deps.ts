@@ -150,6 +150,7 @@ async function catalogRefsOf(deps: Deps): Promise<CatalogRefs> {
   const refs: CatalogRefs = {
     countryIsos: new Set(stored.countries.flatMap((c) => str(c.iso))),
     zoneIds: new Set(stored.zones.flatMap((z) => str(z.zoneId))),
+    eventIds: new Set(stored.events.flatMap((e) => str(e.eventId))),
   };
   refsCache.set(deps, { at: now, refs });
   return refs;

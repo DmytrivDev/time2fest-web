@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CountriesFileSchema, ScheduleFileSchema } from '@time2fest/contracts/schemas';
-import { fromData, type CatalogCollection } from '../domain/catalog/fromData';
+import { fromData, URL_SLUGS_FILE, urlSlugsOf, type CatalogCollection } from '../domain/catalog/fromData';
 import { chainsFromData } from '../live/import';
 import { assertRegistry } from '../platform/registry';
 
@@ -54,13 +54,18 @@ export function isAllowedSource(source: string): boolean {
 
 const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data');
 
-function readData(file: 'schedule.json' | 'countries.json' | 'streams.json'): unknown {
+function readData(file: 'schedule.json' | 'countries.json' | 'streams.json' | typeof URL_SLUGS_FILE): unknown {
   return JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'));
 }
 
 /** Both data files mapped by the same function as `import catalog` (AC-88): one row set, two writers. */
 function catalogSource() {
-  return fromData(ScheduleFileSchema.parse(readData('schedule.json')), CountriesFileSchema.parse(readData('countries.json')));
+  // SPEC-24: country `urlSlug` from the prelaunch countries file, as the import reads it.
+  return fromData(
+    ScheduleFileSchema.parse(readData('schedule.json')),
+    CountriesFileSchema.parse(readData('countries.json')),
+    urlSlugsOf(readData(URL_SLUGS_FILE)),
+  );
 }
 
 /** The rows of one catalog collection with the import hash, so an `import catalog` after the seed sees "same". */

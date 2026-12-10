@@ -153,6 +153,11 @@ export function createPayloadImportStore(getPayload: () => Promise<Payload>): Ca
       const req = opts?.silent ? withContext(tx as PayloadRequest, INTERNAL_CONTEXT) : (tx as PayloadRequest);
       await req.payload.update({ collection, id, data: data as never, req, depth: 0, overrideAccess: true });
     },
+    async remove(tx, collection: CatalogCollectionName, id) {
+      // Internal context: no audit row from the delete hook (the import journals the removal with its undo data).
+      const req = withContext(tx as PayloadRequest, INTERNAL_CONTEXT);
+      await req.payload.delete({ collection, id, req, depth: 0, overrideAccess: true });
+    },
     async writeSeason(tx, season) {
       const req = withContext(tx as PayloadRequest, INTERNAL_CONTEXT);
       const data = { key: season.key, generatedAt: season.generatedAt, tzdbVersion: season.tzdbVersion };

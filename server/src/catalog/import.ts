@@ -7,11 +7,17 @@
  * anything is written: in one transaction, the added and changed rows (each journaled as `system:import`
  * by the audit hook), the season meta, one summary journal row, and one `catalog.changed` event, the last
  * only if something changed.
+ *
+ * SPEC-24 (D6): the plan's `removals` (cities and events the files dropped, imported and never edited in the
+ * admin) are deleted after the writes, events first; each removal gets its own journal row
+ * (`catalog.import.remove`, `before` = the stored row) that the owner can undo like a change. Country
+ * `urlSlug` comes from `prelaunch/countries.json` of the source directory; without that file every country
+ * gets its `slug`.
  */
 import { catalogVersionOf, type CatalogCountries, type CatalogSchedule } from '@time2fest/contracts';
 import { CatalogChangedSchema, CountriesFileSchema, ScheduleFileSchema } from '@time2fest/contracts/schemas';
 import type { Journal } from '../audit/ports';
-import { fromData, IMPORTED_FIELDS, NATURAL_KEYS, type CatalogCollection } from '../domain/catalog/fromData';
+import { fromData, IMPORTED_FIELDS, NATURAL_KEYS, URL_SLUGS_FILE, urlSlugsOf, type CatalogCollection } from '../domain/catalog/fromData';
 import { emptyDbRows, planImport, reportLines, type DbRows, type ImportPlan } from '../domain/catalog/importPlan';
 import { bumpedMeta } from '../domain/catalog/version';
 import type { EventPublisher } from '../events/ports';
@@ -21,6 +27,10 @@ import type { CatalogImportStore, StoredCatalog } from './ports';
 import { CATALOG_CHANGED_TOPIC } from './service';
 
 export const IMPORT_ACTION = 'catalog.import';
+/** The journal action of one row the import removed (SPEC-24 D6); revertible (`registries/revertHandlers.ts`). */
+export const IMPORT_REMOVE_ACTION = 'catalog.import.remove';
+/** Fields Payload keeps itself: never part of a removal's `before`. */
+const BOOKKEEPING = new Set(['id', 'createdAt', 'updatedAt']);
 export const SCHEDULE_FILE = 'schedule.json';
 export const COUNTRIES_FILE = 'countries.json';
 
@@ -110,13 +120,19 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
     return { code: 1, lines: [...schedule.lines, ...countries.lines] };
   }
 
-  const source = fromData(schedule.data, countries.data);
+  let urlSlugs: Record<string, string> = {};
+  try {
+    urlSlugs = urlSlugsOf(run.readSource(URL_SLUGS_FILE));
+  } catch {
+    // No prelaunch file in the source directory: every country falls back to its `slug`.
+  }
+  const source = fromData(schedule.data, countries.data, urlSlugs);
   const stored = await ports.store.read();
   const plan = planImport(source.rows, dbRowsOf(stored));
   const lines = reportLines(plan);
   if (!run.apply) return { code: 0, lines: ['dry run: nothing is written', ...lines], plan };
 
-  const changed = plan.counts.add + plan.counts.change;
+  const changed = plan.counts.add + plan.counts.change + plan.removals.length;
   const tx = await ports.store.begin();
   try {
     for (const entry of plan.entries) {
@@ -128,6 +144,21 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
       } else if (entry.backfillHash && entry.existingId) {
         await ports.store.update(tx, entry.row.collection, entry.existingId, { importedHash: entry.row.hash }, { silent: true });
       }
+    }
+    for (const removal of plan.removals) {
+      const raw = stored[removal.collection].find((r) => String(r.id) === removal.existingId) ?? {};
+      const before = Object.fromEntries(Object.entries(raw).filter(([k]) => !BOOKKEEPING.has(k)));
+      await ports.store.remove(tx, removal.collection, removal.existingId);
+      await ports.journal.append(tx, {
+        actor: { kind: 'system', id: 'import', label: 'import' },
+        action: IMPORT_REMOVE_ACTION,
+        target: { collection: removal.collection, id: removal.existingId },
+        at: ports.clock.now(),
+        before,
+        // Not `null`: the undo checks that the row is still absent (`removed`), found by its natural key.
+        after: { removed: true, key: removal.key },
+        revertOf: null,
+      });
     }
     let version: string | undefined;
     let published = false;
@@ -155,7 +186,7 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
       target: { collection: 'catalog', id: 'import' },
       at: ports.clock.now(),
       before: null,
-      after: { ...plan.counts, ...(version ? { version } : {}) },
+      after: { ...plan.counts, remove: plan.removals.length, ...(version ? { version } : {}) },
       revertOf: null,
     });
     await ports.store.commit(tx);

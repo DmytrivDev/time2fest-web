@@ -33,6 +33,8 @@ export const countries: CollectionConfig = {
   fields: [
     naturalKey('iso', 'ISO-код'),
     naturalKey('slug', 'Slug'),
+    // SPEC-24 AC-21: the URL segment of the country page, from `data/prelaunch/countries.json` (import-owned).
+    { name: 'urlSlug', type: 'text', label: 'Адреса сторінки країни' },
     localized('name', 'Назва', { maxLength: 80 }),
     { name: 'gender', type: 'select', label: 'Рід', options: [...GENDERS] },
     { name: 'flagCode', type: 'text', label: 'Код прапора' },

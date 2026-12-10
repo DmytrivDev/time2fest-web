@@ -8,6 +8,7 @@ import type { ApiError } from '@time2fest/contracts';
 import type { ProfileWire } from '@time2fest/contracts/schemas';
 import { isAllowedFlag } from '../domain/rights/flags';
 import { nickDisplay, nickKey } from '../domain/rights/nick';
+import { pruneSchedule } from '../domain/rights/schedule';
 import { applySettingsPatch, settingsOf } from '../domain/rights/settings';
 import { decodeEmailChange, emailChangeIdentifier } from '../domain/rights/signInMethods';
 import type { VerdictService } from '../moderation/verdict';
@@ -24,6 +25,8 @@ export interface ProfilePatchInput {
 export interface CatalogRefs {
   countryIsos: ReadonlySet<string>;
   zoneIds: ReadonlySet<string>;
+  /** SPEC-24 AC-35: the catalog's event ids; a stored schedule is read without the ids it does not have. */
+  eventIds?: ReadonlySet<string>;
 }
 
 export interface ProfileServiceDeps {
@@ -102,13 +105,19 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
 
   const detected = (country: string): string | null => (country === 'unknown' || country === '' ? null : country);
 
-  function wire(row: Row | undefined, x: Extras, edgeCountry: string): ProfileWire {
+  /** The catalog's event ids for pruning a stored schedule; unknown (no refs) → the schedule is returned as stored. */
+  async function knownEvents(refs?: CatalogRefs): Promise<ReadonlySet<string> | undefined> {
+    if (refs !== undefined) return refs.eventIds;
+    return (await deps.refs().catch(() => undefined))?.eventIds;
+  }
+
+  function wire(row: Row | undefined, x: Extras, edgeCountry: string, known?: ReadonlySet<string>): ProfileWire {
     return {
       nick: row?.nick ?? null,
       flagCode: row?.flag_code ?? null,
       detectedFlag: detected(edgeCountry),
       settings: settingsOf(row?.settings),
-      schedule: row?.schedule ?? [],
+      schedule: known === undefined ? (row?.schedule ?? []) : pruneSchedule(row?.schedule ?? [], known),
       googleLinked: x.googleLinked,
       pendingEmail: x.pendingEmail,
     };
@@ -125,8 +134,8 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
   return {
     async get(subject, edgeCountry) {
       const db = await deps.db();
-      const [row, x] = await Promise.all([readRow(db, subject), extras(db, subject)]);
-      return wire(row, x, edgeCountry);
+      const [row, x, known] = await Promise.all([readRow(db, subject), extras(db, subject), knownEvents()]);
+      return wire(row, x, edgeCountry, known);
     },
 
     async userExists(subject) {
@@ -186,7 +195,7 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
             [subject, nextNick, nextNick === null ? null : nickKey(nextNick), nextFlag, JSON.stringify(settings), current?.schedule ?? []],
           );
           const row = await readRow(q, subject);
-          return { ok: true, value: wire(row, await extras(q, subject), edgeCountry) } as ProfileResult<ProfileWire>;
+          return { ok: true, value: wire(row, await extras(q, subject), edgeCountry, await knownEvents(refs)) } as ProfileResult<ProfileWire>;
         });
       } catch (err) {
         if (isUnique(err)) return refuse('taken');

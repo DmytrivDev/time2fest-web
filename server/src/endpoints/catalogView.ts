@@ -17,6 +17,8 @@ export interface CatalogCountryView {
   iso: string;
   /** Catalog slug; empty when the row has none. */
   slug: string;
+  /** SPEC-24: URL segment of the country page; the slug when the row has none. */
+  urlSlug: string;
   /** Catalog flag code; empty when the row has none (callers pick their fallback). */
   flagCode: string;
   /** Names by locale (uk/en/es/fr), as in the catalog. */
@@ -32,6 +34,11 @@ export interface CatalogView {
   country(iso: string): CatalogCountryView | undefined;
   /** The Ukrainian name of a city (a plain string name as is); empty when unknown. */
   cityName(cityId: string): string;
+  /**
+   * SPEC-24: the zone/region page slug of an event — its city's `pageSlug`, else that of a city of the same country
+   * and zone (the zone's main city first); `undefined` for a country without zone pages or an unknown event.
+   */
+  eventPageSlug(eventId: string): string | undefined;
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -45,15 +52,31 @@ export function catalogViewFrom(stored: StoredCatalog, at: number): CatalogView 
     const iso = str(c.iso).toUpperCase();
     if (iso === '') continue;
     const name = typeof c.name === 'object' && c.name !== null ? (c.name as Record<string, string | undefined>) : {};
-    countries.set(iso, { iso, slug: str(c.slug), flagCode: str(c.flagCode), name });
+    countries.set(iso, { iso, slug: str(c.slug), urlSlug: str(c.urlSlug) || str(c.slug), flagCode: str(c.flagCode), name });
   }
   const cities = new Map(stored.cities.map((c) => [str(c.cityId), ukOf(c.name)]));
+  const cityPage = new Map<string, string>();
+  const zonePage = new Map<string, string>();
+  // Main cities first, so a zone's page is its main city's when several cities of the zone carry one.
+  for (const c of [...stored.cities].sort((a, b) => Number(b.isCountryMain === true) - Number(a.isCountryMain === true))) {
+    const page = str(c.pageSlug);
+    if (page === '') continue;
+    cityPage.set(str(c.cityId), page);
+    const zoneKey = `${str(c.countryIso).toUpperCase()}|${str(c.zoneId)}`;
+    if (!zonePage.has(zoneKey)) zonePage.set(zoneKey, page);
+  }
+  const eventPage = new Map<string, string>();
+  for (const e of stored.events) {
+    const page = cityPage.get(str(e.cityId)) ?? zonePage.get(`${str(e.countryIso).toUpperCase()}|${str(e.zoneId)}`);
+    if (page !== undefined) eventPage.set(str(e.eventId), page);
+  }
   return {
     at,
     stored,
     season: stored.season?.key ?? '',
     country: (iso) => countries.get(iso.toUpperCase()),
     cityName: (cityId) => cities.get(cityId) ?? '',
+    eventPageSlug: (eventId) => eventPage.get(eventId),
   };
 }
 

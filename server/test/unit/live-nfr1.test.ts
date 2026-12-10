@@ -203,8 +203,8 @@ describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
     return { days: [...days.values()], perEvent: [...chains.values()].map((c) => c.length), searches, refused };
   }
 
-  it('297 events × 3 ids, 100 channels, candidates and ad-hoc to their ceilings, 100 searches: each day ≤ 8 000 and within [А2]', () => {
-    expect(events).toHaveLength(297);
+  it('305 events × 3 ids, 100 channels, candidates and ad-hoc to their ceilings, 100 searches: each day ≤ 8 000 and within [А2]', () => {
+    expect(events).toHaveLength(305);
     const { days, perEvent, searches, refused } = simulateWave();
     // Open-window and off-window statuses are never refused.
     expect(refused).toBe(0);

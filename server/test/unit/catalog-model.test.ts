@@ -122,6 +122,9 @@ const SCHEDULE_MAP: Record<string, string> = {
   'zones[].countries[].cities[].celebrationType': 'cities.celebrationType',
   'zones[].countries[].cities[].isCountryMain': 'cities.isCountryMain',
   'zones[].countries[].cities[].mapPoint': 'cities.mapPoint',
+  // SPEC-24 W18 (AC-21): zone/region page slug and US region id.
+  'zones[].countries[].cities[].pageSlug': 'cities.pageSlug',
+  'zones[].countries[].cities[].regionId': 'cities.regionId',
   'zones[].countries[].cities[].landmark': 'cities.landmark',
   'zones[].countries[].cities[].events': 'nesting',
   'zones[].countries[].cities[].events[].id': 'events.eventId',
