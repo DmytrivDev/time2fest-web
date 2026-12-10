@@ -159,9 +159,10 @@ test.describe('new city events and China', () => {
   test(`${L0}: the new US city is on the map and its region page opens on its tab`, async ({ page, ytStub }) => {
     void ytStub;
     await page.goto(at(L0, '/'));
-    // Quiet or live, a dot exists for every city of the schedule with a map point (AC-30).
+    // New US region cities are dots without a name label (AC-30, В15: «нові точки на мапі — без підписів»).
     for (const city of ['nashville', 'dallas']) {
       await expect(page.locator(`[data-zone-map] [data-city="${city}"]`)).toHaveAttribute('aria-label', /\S/, { timeout: 30_000 });
+      await expect(page.locator(`[data-zone-map] [data-city-name="${city}"]`)).toHaveCount(0);
     }
     await page.goto(at(L0, `${US}deep-south/?e=evt_nashville_2027`));
     await expect(page.locator(`${TAB}[data-zone-option="utc-0600@deep-south"]`)).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });
@@ -176,7 +177,8 @@ test.describe('new city events and China', () => {
     await expect(page.locator('[data-country-header] [data-zone-option]')).toHaveCount(0);
     expect((await request.get(at(L0, '/country/china/urumqi/'))).status()).toBe(404);
     await page.goto(at(L0, '/'));
-    await expect(page.locator('[data-zone-map] [data-city="shanghai"], [data-zone-map] [data-city="beijing"]').first()).toBeAttached({ timeout: 30_000 });
+    // Міста Китаю — не точки мапи (`MAP_CITY_IDS`); Урумчі немає ні точкою, ні в даних.
+    await expect(page.locator('[data-zone-map] [data-city]').first()).toBeAttached({ timeout: 30_000 });
     await expect(page.locator('[data-zone-map] [data-city="urumqi"]')).toHaveCount(0);
   });
 });

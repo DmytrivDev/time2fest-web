@@ -144,7 +144,7 @@ function ZonesList({
                 aria-current={on ? 'page' : undefined}
                 data-zone-option={z.id}
                 onClick={() => onPick(z.id)}
-                className={cn('t2f-focus no-underline', h.sheetRow, on && h.sheetRowOn)}
+                className={cn('t2f-focus', h.sheetRow, on && h.sheetRowOn)}
               >
                 {body}
               </NextLink>
@@ -338,7 +338,7 @@ export function CountryHeader({
                       href={z.href}
                       aria-current={on ? 'page' : undefined}
                       data-zone-option={z.id}
-                      className={cn('t2f-focus no-underline', h.chip, on && h.chipOn)}
+                      className={cn('t2f-focus', h.chip, on && h.chipOn)}
                     >
                       {label}
                     </NextLink>

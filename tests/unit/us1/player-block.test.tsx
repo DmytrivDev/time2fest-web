@@ -88,7 +88,7 @@ describe('scheduleNow (FR-014)', () => {
   const london = data.eventsById.get('evt_london_2027')!;
 
   it('подія з графіка в тому самому слоті, що й ефір — «Канарські острови»', () => {
-    expect(scheduleNow(data, ['evt_canary_2027'], london)).toEqual({ place: 'Канарські острови', href: '/country/spain/?e=evt_canary_2027' });
+    expect(scheduleNow(data, ['evt_canary_2027'], london)).toEqual({ place: 'Канарські острови', href: '/country/spain/canary-islands/?e=evt_canary_2027' });
   });
 
   it('порожній графік, сама подія ефіру або інший слот — нічого', () => {

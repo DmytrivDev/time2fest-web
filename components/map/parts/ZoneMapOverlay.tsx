@@ -177,6 +177,7 @@ export function ZoneMapOverlay({
       })}
       {showNames
         ? cities.map((c) => {
+            if (c.named === false) return null;
             const pos = pointToPercent(c, geometry.meta);
             return (
               <span
