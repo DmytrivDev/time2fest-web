@@ -261,7 +261,7 @@ export async function jsonLdFor(
         '@type': 'Organization',
         name: 'Time2Fest',
         url: `${SITE_ORIGIN}/`,
-        logo: `${SITE_ORIGIN}/brand/logo.png`,
+        logo: `${SITE_ORIGIN}/brand/logo-sq.png`,
         sameAs: SOCIAL.map((s) => s.url),
       },
     ];

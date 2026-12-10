@@ -30,8 +30,8 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 /**
- * Іконка сайту — знак-феєрверк із лого шапки (`content/prelaunch/icons/*`, у корінь збірки копіює
- * `scripts/prelaunch/build.mjs`). Сторінки її не перекривають — успадковують усі мови.
+ * Іконка сайту — знак-салют із логотипа 2027 (`public/favicon.ico`, `icon.svg`, `apple-touch-icon.png`;
+ * у збірку їх бере `PUBLIC_ENTRIES` зі `scripts/prelaunch/routes.mjs`). Сторінки її не перекривають — успадковують усі мови.
  */
 export const metadata: Metadata = {
   icons: {

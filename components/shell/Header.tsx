@@ -153,9 +153,9 @@ export function Header({
       {celebration ? <CelebrationBackdrop reduced={celebration.reduced} /> : null}
       <div ref={bar} className={styles.bar} style={celebration && right !== null ? ({ '--celebration-right': `${right}px` } as CSSProperties) : undefined}>
         <NextLink href="/" aria-label={t('logoLabel')} className={cn('t2f-focus rounded-sm', styles.logo)}>
-          {/* Знак із макетів (PNG 300×86); ширина 112 px телефон / 150 px ширше. */}
+          {/* Логотип 2027 (SVG 698×200, пропорція як у старого PNG): ширина 112 px телефон / 150 px ширше, ≈41 px заввишки на 1440 (власник 2026-12-10). */}
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт, зображення вже потрібного розміру */}
-          <img src="/brand/logo.png" alt="" width={150} height={43} />
+          <img src="/brand/logo-h.svg" alt="Time2Fest — New Year 2027" width={150} height={43} />
         </NextLink>
 
         <nav aria-label={t('navLabel')} className={styles.nav}>

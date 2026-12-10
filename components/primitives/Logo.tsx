@@ -10,12 +10,12 @@ export type LogoProps = {
   className?: string;
 };
 
-/** Знак Time2Fest — той самий, що на макетах (`/brand/logo.png`, 300×86). */
+/** Логотип Time2Fest 2027 — салют, «Time2Fest» і «New Year 2027» (`/brand/logo-h.svg`, 698×200; власник 2026-12-10). */
 export function LogoMark({ variant = 'header' }: { variant?: 'header' | 'footer' | 'tv' }) {
   const w = variant === 'tv' ? 140 : variant === 'footer' ? 128 : 112;
-  const h = Math.round((w * 86) / 300);
+  const h = Math.round((w * 200) / 698);
   // eslint-disable-next-line @next/next/no-img-element -- статичний експорт, зображення вже потрібного розміру
-  return <img src="/brand/logo.png" alt="" width={w} height={h} className="block" style={{ width: w, height: 'auto' }} />;
+  return <img src="/brand/logo-h.svg" alt="Time2Fest — New Year 2027" width={w} height={h} className="block" style={{ width: w, height: 'auto' }} />;
 }
 
 /** P33. Посилання на головну; ціль щонайменше 44 px, фокус двошаровий. */

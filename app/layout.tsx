@@ -19,6 +19,18 @@ const manrope = Manrope({
 export const metadata: Metadata = {
   title: 'Time2Fest',
   robots: { index: false, follow: false },
+  // Іконка сайту в демо — та сама, що на домені (`public/`); збірки з basePath без неї, як і раніше.
+  ...(IS_DEMO_BUILD
+    ? {
+        icons: {
+          icon: [
+            { url: '/favicon.ico', sizes: '48x48' },
+            { url: '/icon.svg', type: 'image/svg+xml' },
+          ],
+          apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+        },
+      }
+    : {}),
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
