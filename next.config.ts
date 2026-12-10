@@ -43,7 +43,8 @@ const PRELAUNCH_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH === '1';
 
 // SPEC-25 (D1): the full site is built once per locale (scripts/site/build.mjs). `en` lives at the root, uk/es/fr under
 // `/<locale>`; without the env the build is Ukrainian, as before. Demo and prelaunch builds never get a basePath.
-const SITE_LOCALE_BUILD = ['en', 'uk', 'es', 'fr'].includes(process.env.NEXT_PUBLIC_SITE_LOCALE ?? '')
+// The prelaunch build is always 'uk' here (it has its own locale tree), so locale-gated `require`s fold to the uk branch.
+const SITE_LOCALE_BUILD = !PRELAUNCH_BUILD && ['en', 'uk', 'es', 'fr'].includes(process.env.NEXT_PUBLIC_SITE_LOCALE ?? '')
   ? (process.env.NEXT_PUBLIC_SITE_LOCALE as string)
   : 'uk';
 // Same predicate as IS_DEMO_BUILD in lib/env.ts (test build AND NEXT_PUBLIC_DEMO=1).

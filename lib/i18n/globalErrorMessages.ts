@@ -42,23 +42,22 @@ export function globalErrorMessages(locale: Locale, files: { en: MessageTree; es
 
 export type GlobalErrorSet = { locale: Locale; messages: MessageTree };
 
-// Кожен `require` — за буквальною умовою (`process.env.NEXT_PUBLIC_*` без проміжних змінних): лише так збирач
-// гарантовано відсікає чужі гілки. «Повний сайт» = не демо й не передстарт.
+// Кожен `require` — за буквальною умовою (`process.env.NEXT_PUBLIC_*` без проміжних змінних) і лише зі змінних, які
+// `next.config.ts` вбудовує завжди (`env`): невбудована змінна лишається читанням під час роботи, і збирач тягне всі
+// гілки (так `NEXT_PUBLIC_PRELAUNCH` тягнув `uk.json` у en/es/fr). Передстартова збірка мови не має: `next.config.ts`
+// ставить їй `NEXT_PUBLIC_SITE_LOCALE=uk`, тож вона завжди йде в останню гілку. «Повний сайт» = не демо.
 function load(): GlobalErrorSet {
   if (
-    process.env.NEXT_PUBLIC_PRELAUNCH !== '1' &&
     !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
     process.env.NEXT_PUBLIC_SITE_LOCALE === 'en'
   ) {
     return { locale: 'en', messages: globalErrorMessages('en', { en: require('../../messages/en.json') }) };
   } else if (
-    process.env.NEXT_PUBLIC_PRELAUNCH !== '1' &&
     !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
     process.env.NEXT_PUBLIC_SITE_LOCALE === 'es'
   ) {
     return { locale: 'es', messages: globalErrorMessages('es', { en: require('../../messages/en.json'), es: require('../../messages/es.json') }) };
   } else if (
-    process.env.NEXT_PUBLIC_PRELAUNCH !== '1' &&
     !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
     process.env.NEXT_PUBLIC_SITE_LOCALE === 'fr'
   ) {

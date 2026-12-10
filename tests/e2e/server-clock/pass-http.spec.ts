@@ -102,9 +102,12 @@ async function googleReturn(page: Page, request: APIRequestContext, l: L) {
   await page.goto(`${pfx(l)}/pass/${back.search}`);
   const done = page.getByRole('button', { name: DONE });
   const consent = page.locator('[data-row="consent"]');
-  // Wait for whichever comes first (the optional «Done» dialog or the consents row): `isVisible()` does not wait.
-  await done.or(consent).first().waitFor({ state: 'visible', timeout: 30_000 });
-  if (await done.isVisible()) await done.click();
+  // A new account (`&new=1`) is sent on to the profile step (`/signup/`, «Done» returns to /pass/); the consents row of
+  // /pass/ may flash for a moment before that redirect, so racing «Done» against it is flaky — branch on the flag.
+  if (/[?&]new=1\b/.test(back.search)) {
+    await done.waitFor({ state: 'visible', timeout: 30_000 });
+    await done.click();
+  }
   await expect(consent).toBeVisible({ timeout: 30_000 });
   await expect(signInCard(page)).toHaveCount(0); // signed in: consents instead of the sign-in form (the pay button appears once both are ticked)
 }
