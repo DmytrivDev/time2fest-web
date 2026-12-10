@@ -282,3 +282,41 @@ jobs:
           name: i18n-e2e-results
           path: test-results/
           retention-days: 7
+
+  # The demo (Vercel) must stay as it is (SPEC-25 hard condition): build it from this ref and from master, then compare the
+  # page list and the per-page CSS fingerprint (stylesheet hrefs = content hashes, inline styles). No secrets, no server.
+  # Pixels are not compared here: live webcam thumbnails and fireworks make screenshots non-deterministic.
+  demo-unchanged:
+    if: ${{ github.ref != 'refs/heads/master' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          path: head
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: master
+          path: base
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install pnpm
+        run: npm install -g pnpm@12.4.2
+      - name: demo build (master)
+        working-directory: base
+        run: pnpm install --frozen-lockfile && pnpm build:demo
+      - name: demo build (this ref)
+        working-directory: head
+        run: pnpm install --frozen-lockfile && pnpm build:demo
+      - name: compare page lists and CSS fingerprints
+        run: |
+          (cd base/out-demo && find . -name '*.html' | sort) > "$RUNNER_TEMP/paths-base.txt"
+          (cd head/out-demo && find . -name '*.html' | sort) > "$RUNNER_TEMP/paths-head.txt"
+          wc -l "$RUNNER_TEMP/paths-base.txt" "$RUNNER_TEMP/paths-head.txt"
+          diff "$RUNNER_TEMP/paths-base.txt" "$RUNNER_TEMP/paths-head.txt"
+          node head/scripts/site/css-fingerprint.mjs base/out-demo --out "$RUNNER_TEMP/css-base.json"
+          node head/scripts/site/css-fingerprint.mjs head/out-demo --out "$RUNNER_TEMP/css-head.json"
+          node head/scripts/site/css-fingerprint.mjs --compare "$RUNNER_TEMP/css-base.json" "$RUNNER_TEMP/css-head.json"
