@@ -1,14 +1,14 @@
 /**
  * SPEC-25 (NFR-1): тексти для `app/global-error.tsx`. Він підтягував весь `uk.json`, тож збірки en/es/fr везли
  * український словник у клієнтському чанку. Тепер у повному сайті береться лише мова збірки: невеликий зріз просторів,
- * які справді викликають `ErrorContent` і `StaticShell`, з `en.json` ← файл мови (без `uk.json`: паритет ключів
- * `en`/`es`/`fr` стережуть тести каталогів, тож українська тут нічого б не додала, а в en/es/fr її бути не повинно).
+ * які справді викликають `ErrorContent` і `StaticShell`, лише з файлу мови (без `uk.json` і без запасного
+ * `en.json`: повноту es/fr у цих просторах стереже тест, а чужий каталог у чанку — це витік, NFR-1).
  * Українська, демо й передстартова збірки — як раніше: увесь `uk.json`, `lang="uk"`.
  * Читання через `require` із буквальними перевірками змінної середовища (як `lib/data/localeSources.ts`).
  */
 /* eslint-disable @typescript-eslint/no-require-imports */
 import type { Locale } from '@/i18n/locales';
-import { mergeMessages, type MessageTree } from '@/lib/prelaunch/messageSet.mjs';
+import type { MessageTree } from '@/lib/prelaunch/messageSet.mjs';
 
 /** Простори, які викликають `ErrorContent`, `StaticShell` і їхні діти (шапка, меню, підвал, сповіщення). */
 export const GLOBAL_ERROR_NAMESPACES = [
@@ -34,10 +34,14 @@ export function pickNamespaces(tree: MessageTree, names: readonly string[] = GLO
   return out;
 }
 
-/** Зріз просторів для мови не-української: `en` ← файл мови. */
-export function globalErrorMessages(locale: Locale, files: { en: MessageTree; es?: MessageTree; fr?: MessageTree }): MessageTree {
-  const own = locale === 'es' ? files.es : locale === 'fr' ? files.fr : undefined;
-  return pickNamespaces(own ? mergeMessages(files.en, own) : files.en);
+/**
+ * Зріз просторів для мови не-української — лише з файлу своєї мови. Без запасного `en.json`: збирач клав би його
+ * цілим у чанк es/fr (NFR-1, check.mjs), а повноту es/fr у цих просторах стереже
+ * `tests/unit/i18n/global-error-messages.test.ts` (кожен ключ `en` є в es/fr).
+ */
+export function globalErrorMessages(locale: Locale, files: { en?: MessageTree; es?: MessageTree; fr?: MessageTree }): MessageTree {
+  const own = locale === 'es' ? files.es : locale === 'fr' ? files.fr : files.en;
+  return pickNamespaces(own ?? {});
 }
 
 export type GlobalErrorSet = { locale: Locale; messages: MessageTree };
@@ -56,12 +60,12 @@ function load(): GlobalErrorSet {
     !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
     process.env.NEXT_PUBLIC_SITE_LOCALE === 'es'
   ) {
-    return { locale: 'es', messages: globalErrorMessages('es', { en: require('../../messages/en.json'), es: require('../../messages/es.json') }) };
+    return { locale: 'es', messages: globalErrorMessages('es', { es: require('../../messages/es.json') }) };
   } else if (
     !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') &&
     process.env.NEXT_PUBLIC_SITE_LOCALE === 'fr'
   ) {
-    return { locale: 'fr', messages: globalErrorMessages('fr', { en: require('../../messages/en.json'), fr: require('../../messages/fr.json') }) };
+    return { locale: 'fr', messages: globalErrorMessages('fr', { fr: require('../../messages/fr.json') }) };
   } else {
     return { locale: 'uk', messages: require('../../messages/uk.json') };
   }

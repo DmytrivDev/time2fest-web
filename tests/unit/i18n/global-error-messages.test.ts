@@ -17,7 +17,18 @@ describe('SPEC-25 global-error messages (NFR-1)', () => {
     }
   });
 
-  it('es subset uses the es catalog over en', () => {
+  it('es/fr catalogs have every en key of these namespaces, so no en fallback is bundled', () => {
+    const keys = (o: unknown, p = ''): string[] =>
+      Object.entries((o ?? {}) as Record<string, unknown>).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
+    for (const own of [es, fr]) {
+      for (const n of GLOBAL_ERROR_NAMESPACES) {
+        const have = new Set(keys((own as Record<string, unknown>)[n]));
+        expect(keys((en as Record<string, unknown>)[n]).filter((k) => !have.has(k))).toEqual([]);
+      }
+    }
+  });
+
+  it('es subset uses the es catalog', () => {
     const m = globalErrorMessages('es', files) as Record<string, Record<string, string>> & { states: Record<string, string> };
     expect(m.states.errorTitle).toBe((es as never as Record<string, Record<string, string>> & { states: Record<string, string> }).states.errorTitle);
   });
