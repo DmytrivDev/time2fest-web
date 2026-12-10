@@ -26,7 +26,7 @@ export interface CatalogRefs {
   countryIsos: ReadonlySet<string>;
   zoneIds: ReadonlySet<string>;
   /** SPEC-24 AC-35: the catalog's event ids; a stored schedule is read without the ids it does not have. */
-  eventIds?: ReadonlySet<string>;
+  eventIds: ReadonlySet<string>;
 }
 
 export interface ProfileServiceDeps {
@@ -35,6 +35,8 @@ export interface ProfileServiceDeps {
   refs(): Promise<CatalogRefs>;
   /** Publishes the `profile` event to the subject; never throws. */
   publish(subject: string): Promise<void>;
+  /** A catalog read failure on the read path (the schedule is then returned as stored). */
+  log: { warn(entry: Record<string, unknown>): void };
 }
 
 export interface ProfileService extends AccountFacts {
@@ -105,10 +107,18 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
 
   const detected = (country: string): string | null => (country === 'unknown' || country === '' ? null : country);
 
-  /** The catalog's event ids for pruning a stored schedule; unknown (no refs) → the schedule is returned as stored. */
+  /**
+   * The catalog's event ids for pruning a stored schedule (`pruneSchedule`, as the schedule write path). The catalog
+   * cannot be read → a warning, and the schedule is returned as stored (a profile read never fails on the catalog).
+   */
   async function knownEvents(refs?: CatalogRefs): Promise<ReadonlySet<string> | undefined> {
     if (refs !== undefined) return refs.eventIds;
-    return (await deps.refs().catch(() => undefined))?.eventIds;
+    try {
+      return (await deps.refs()).eventIds;
+    } catch (err) {
+      deps.log.warn({ event: 'profile-schedule-prune', outcome: 'catalog-unavailable', error: err instanceof Error ? err.name : 'error' });
+      return undefined;
+    }
   }
 
   function wire(row: Row | undefined, x: Extras, edgeCountry: string, known?: ReadonlySet<string>): ProfileWire {

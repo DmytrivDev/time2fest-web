@@ -415,6 +415,7 @@ export interface Country {
   iso: string;
   slug: string;
   urlSlug?: string | null;
+  mainPageSlug?: string | null;
   name: {
     uk: string;
     en?: string | null;
@@ -1232,6 +1233,7 @@ export interface CountriesSelect<T extends boolean = true> {
   iso?: T;
   slug?: T;
   urlSlug?: T;
+  mainPageSlug?: T;
   name?:
     | T
     | {

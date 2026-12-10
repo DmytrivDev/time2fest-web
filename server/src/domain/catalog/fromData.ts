@@ -8,6 +8,7 @@
  */
 import { createHash } from 'node:crypto';
 import type { CatalogCountries, CatalogSchedule } from '@time2fest/contracts';
+import { cityPageSlugs, type PageCityRow } from './zonePages';
 
 export const CATALOG_COLLECTIONS = ['zones', 'countries', 'cities', 'events', 'traditions'] as const;
 export type CatalogCollection = (typeof CATALOG_COLLECTIONS)[number];
@@ -24,7 +25,7 @@ export const NATURAL_KEYS: Readonly<Record<CatalogCollection, string>> = {
 /** The fields the import owns, per collection: only these take part in the hash and the comparison. */
 export const IMPORTED_FIELDS: Readonly<Record<CatalogCollection, readonly string[]>> = {
   zones: ['zoneId', 'order', 'offsetMinutes', 'midnightUtc', 'representativeCityId'],
-  countries: ['iso', 'slug', 'urlSlug', 'name', 'gender', 'flagCode', 'zoneIds', 'illustrationId', 'howToText', 'gallery', 'popularity', 'sortIndex'],
+  countries: ['iso', 'slug', 'urlSlug', 'mainPageSlug', 'name', 'gender', 'flagCode', 'zoneIds', 'illustrationId', 'howToText', 'gallery', 'popularity', 'sortIndex'],
   cities: ['cityId', 'countryIso', 'zoneId', 'name', 'landmark', 'celebrationType', 'mapPoint', 'isCountryMain', 'pageSlug', 'regionId', 'sortIndex'],
   events: ['eventId', 'cityId', 'zoneId', 'countryIso', 'midnightUtc', 'isMainCelebration', 'type', 'popularity', 'restrainedNote', 'slot', 'sortIndex'],
   traditions: ['traditionId', 'countryIso', 'title', 'text', 'iconId', 'sortIndex'],
@@ -100,11 +101,55 @@ export function urlSlugsOf(prelaunch: unknown): Record<string, string> {
 }
 
 /**
+ * SPEC-24 AC-20: the main city per ISO from `data/prelaunch/countries.json` (`countries.<ISO>.mainCityId`).
+ * Anything that is not a non-empty string is left out.
+ */
+export function mainCityIdsOf(prelaunch: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  const countries = (prelaunch as { countries?: unknown } | null)?.countries;
+  if (typeof countries !== 'object' || countries === null) return out;
+  for (const [iso, value] of Object.entries(countries)) {
+    const id = (value as { mainCityId?: unknown } | null)?.mainCityId;
+    if (typeof id === 'string' && id !== '') out[iso] = id;
+  }
+  return out;
+}
+
+/** What the catalog reads of the prelaunch countries file. */
+export interface PrelaunchCatalog {
+  urlSlugs: Record<string, string>;
+  mainCityIds: Record<string, string>;
+}
+
+/**
+ * SPEC-24: the prelaunch countries file through `read` (the import's source reader or the seed's file read). An
+ * absent file (`ENOENT`) → `undefined`: the import then leaves `urlSlug` and `mainPageSlug` as stored. Any other
+ * failure (bad JSON, no access) throws an `Error` naming the file, so it is never mistaken for an absent file.
+ */
+export function prelaunchOf(read: (file: string) => unknown): PrelaunchCatalog | undefined {
+  let raw: unknown;
+  try {
+    raw = read(URL_SLUGS_FILE);
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code === 'ENOENT') return undefined;
+    const reason = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+    throw new Error(`${URL_SLUGS_FILE}: cannot be read (${reason})`, { cause: err });
+  }
+  return { urlSlugs: urlSlugsOf(raw), mainCityIds: mainCityIdsOf(raw) };
+}
+
+/**
  * Maps the two data files to rows. Sort indices keep the file order (zones, countries, cities, events).
  * `urlSlugs` (SPEC-24): when given, every country gets `urlSlug` — its entry, else its `slug`; when absent,
- * no country has one (the rows then assemble back to `data/countries.json` exactly).
+ * no country has one (the rows then assemble back to `data/countries.json` exactly). `mainCityIds` (SPEC-24 AC-20):
+ * when given, a multi-zone country gets `mainPageSlug` — the page slug of its main city (`domain/catalog/zonePages`).
  */
-export function fromData(schedule: CatalogSchedule, countries: CatalogCountries, urlSlugs?: Readonly<Record<string, string>>): SourceCatalog {
+export function fromData(
+  schedule: CatalogSchedule,
+  countries: CatalogCountries,
+  urlSlugs?: Readonly<Record<string, string>>,
+  mainCityIds?: Readonly<Record<string, string>>,
+): SourceCatalog {
   const rows: SourceRow[] = [];
   const cityRows: SourceRow[] = [];
   const eventRows: SourceRow[] = [];
@@ -157,6 +202,11 @@ export function fromData(schedule: CatalogSchedule, countries: CatalogCountries,
       }
     }
   }
+  const pages = mainCityIds ? cityPageSlugs(cityRows.map((r) => r.data as unknown as PageCityRow)) : undefined;
+  const mainPageSlugOf = (iso: string): string | undefined => {
+    const main = mainCityIds?.[iso];
+    return main === undefined ? undefined : pages?.city.get(main);
+  };
   const countryRows: SourceRow[] = [];
   const traditionRows: SourceRow[] = [];
   let traditionIndex = 0;
@@ -166,6 +216,7 @@ export function fromData(schedule: CatalogSchedule, countries: CatalogCountries,
         iso: country.iso,
         slug: country.slug,
         ...(urlSlugs ? { urlSlug: urlSlugs[country.iso] ?? country.slug } : {}),
+        ...(mainPageSlugOf(country.iso) ? { mainPageSlug: mainPageSlugOf(country.iso) } : {}),
         name: { uk: country.name.uk },
         gender: country.gender,
         flagCode: country.flagCode,

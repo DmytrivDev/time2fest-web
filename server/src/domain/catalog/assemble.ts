@@ -124,6 +124,7 @@ export function assembleCountries(rows: CatalogRows): CatalogCountries {
       iso,
       slug: str(c.slug),
       ...(str(c.urlSlug) ? { urlSlug: str(c.urlSlug) } : {}),
+      ...(str(c.mainPageSlug) ? { mainPageSlug: str(c.mainPageSlug) } : {}),
       name: textOf(c.name) ?? { uk: '' },
       gender: str(c.gender),
       flagCode: str(c.flagCode),

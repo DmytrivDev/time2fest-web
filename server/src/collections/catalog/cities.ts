@@ -1,6 +1,6 @@
 /** Cities of the catalog; `zoneId` and `countryIso` are text natural keys. */
 import type { CollectionConfig } from 'payload';
-import { catalogAccess, importedHash, localized, naturalKey } from './fields';
+import { catalogAccess, importedHash, localized, naturalKey, slugText } from './fields';
 import { bumpCatalogVersion, checkIntegrity } from './hooks';
 
 export const cities: CollectionConfig = {
@@ -30,8 +30,8 @@ export const cities: CollectionConfig = {
     },
     { name: 'isCountryMain', type: 'checkbox', label: 'Головне місто країни', defaultValue: false },
     // SPEC-24 AC-21: the zone/region page slug and the US region id, both from the schedule (import-owned).
-    { name: 'pageSlug', type: 'text', label: 'Адреса сторінки поясу' },
-    { name: 'regionId', type: 'text', label: 'Регіон (США)' },
+    slugText('pageSlug', 'Адреса сторінки поясу'),
+    slugText('regionId', 'Регіон (США)'),
     { name: 'sortIndex', type: 'number', label: 'Порядок у списку' },
     importedHash,
   ],

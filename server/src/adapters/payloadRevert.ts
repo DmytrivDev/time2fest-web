@@ -37,23 +37,33 @@ export const collectionUpdate: RevertHandler = {
   },
 };
 
-/** `catalog.import.remove` (SPEC-24 D6): `removed` while no row of the collection has the natural key. */
+/** The collections the import removes rows of (SPEC-24 D6). */
+const REMOVABLE: ReadonlySet<string> = new Set<CatalogCollection>(['cities', 'events']);
+
+/**
+ * `catalog.import.remove` (SPEC-24 D6): `removed` while no row of the collection has the natural key. The undo creates
+ * the row again without its `importedHash`: it is the owner's row now, so the next import keeps it (`kept`, reason
+ * `not-imported-or-edited`) instead of removing it again. An event whose city is still removed is refused by the
+ * catalog integrity hook (HTTP 400, nothing written): undo the city's removal first.
+ */
 export const catalogImportRemove: RevertHandler = {
   key: IMPORT_REMOVE_ACTION,
   async current(tx, entry) {
     const req = tx as PayloadRequest;
-    const collection = entry.target.collection as CatalogCollection;
+    const collection = entry.target.collection;
     const key = String(entry.after?.key ?? '');
-    const field = NATURAL_KEYS[collection];
-    if (!field || !key) return null;
-    const found = await req.payload.find({ collection, where: { [field]: { equals: key } }, limit: 1, depth: 0, req, overrideAccess: true });
+    if (!REMOVABLE.has(collection) || !key) return null;
+    const field = NATURAL_KEYS[collection as CatalogCollection];
+    const found = await req.payload.find({ collection: collection as CollectionSlug, where: { [field]: { equals: key } }, limit: 1, depth: 0, req, overrideAccess: true });
     return { removed: found.totalDocs === 0, key };
   },
   async revert(tx, entry) {
+    const collection = entry.target.collection;
+    if (!REMOVABLE.has(collection)) throw new Error(`${IMPORT_REMOVE_ACTION}: not a removable collection: ${collection}`);
     const req = tx as PayloadRequest;
     req.context = { ...req.context, [REVERT_OF_CONTEXT_KEY]: entry.id };
-    const data = Object.fromEntries(Object.entries(entry.before ?? {}).filter(([k]) => !BOOKKEEPING_FIELDS.has(k)));
-    await req.payload.create({ collection: entry.target.collection as CollectionSlug, data: data as never, req, overrideAccess: true, depth: 0 });
+    const data = Object.fromEntries(Object.entries(entry.before ?? {}).filter(([k]) => !BOOKKEEPING_FIELDS.has(k) && k !== 'importedHash'));
+    await req.payload.create({ collection: collection as CollectionSlug, data: data as never, req, overrideAccess: true, depth: 0 });
   },
 };
 

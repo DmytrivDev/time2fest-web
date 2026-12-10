@@ -37,12 +37,13 @@ export async function exportCatalog(ports: ExportPorts, opts: { write: boolean }
     return { code: 1, lines: [`export: the catalog is not available: ${got.error.code}${reason}`], changed: [], written: false };
   }
   const existing = { schedule: ports.readTarget('schedule.json'), countries: ports.readTarget('countries.json') };
-  // SPEC-24: `urlSlug` comes from `data/prelaunch/countries.json`, not from `countries.json`: it is not written back.
+  // SPEC-24: `urlSlug` and `mainPageSlug` come from `data/prelaunch/countries.json`, not from `countries.json`: not written back.
   const countries = {
     ...got.value.countries,
     countries: got.value.countries.countries.map((c) => {
       const out = { ...c };
       delete out.urlSlug;
+      delete out.mainPageSlug;
       return out;
     }),
   };

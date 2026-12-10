@@ -11,7 +11,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Payload } from 'payload';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createPayloadImportStore } from '../../src/adapters/payloadCatalog';
+import { createPayloadJournal } from '../../src/adapters/payloadJournal';
+import { importCatalog } from '../../src/catalog/import';
 import { payloadOf } from '../../src/container';
+import { eventsOf } from '../../src/endpoints/deps';
+import { isRevertible } from '../../src/registries/revertHandlers';
 import type { Deps } from '../../src/endpoints/types';
 import { importRegistry } from '../../src/registries/imports';
 import { IMPORT_CONTEXT, KINDS } from './catalog-helpers';
@@ -135,7 +140,14 @@ describe('import catalog removes Urumqi (SPEC-24 W19)', { timeout: 300_000 }, ()
     expect(again.published).toBe(false);
   });
 
-  it('the owner undoes the removal: city first, then the event; the next dry run lists them again', async () => {
+  it('undoing the event while its city is still removed is refused, nothing written', async () => {
+    const event = (await removalRows()).find((r) => r.target.collection === 'events');
+    const r = await rest('POST', `/audit-log/${event?.id}/revert`, { headers: owner });
+    expect(r.status, await r.clone().text()).toBe(400);
+    expect(await one('events', 'eventId', 'evt_urumqi_2027')).toBeUndefined();
+  });
+
+  it('the owner undoes the removal: city first, then the event; the restored rows are kept by the next import', async () => {
     const rows = await removalRows();
     const city = rows.find((r) => r.target.collection === 'cities');
     const event = rows.find((r) => r.target.collection === 'events');
@@ -145,8 +157,45 @@ describe('import catalog removes Urumqi (SPEC-24 W19)', { timeout: 300_000 }, ()
     expect(r2.status, await r2.clone().text()).toBe(200);
     expect(await one('cities', 'cityId', 'urumqi')).toMatchObject({ zoneId: 'utc+0600', countryIso: 'CN' });
     expect(await one('events', 'eventId', 'evt_urumqi_2027')).toMatchObject({ cityId: 'urumqi' });
-    // The restored rows are the import's again (hash kept): the data still drops them.
+    expect((await one('cities', 'cityId', 'urumqi'))?.importedHash ?? null).toBeNull();
+    // The restored rows are the owner's now (no hash): the data still drops them, the import keeps them.
     const dry = await run(false);
-    expect(dry.plan?.removals.map((r) => r.key)).toEqual(['evt_urumqi_2027', 'urumqi']);
+    expect(dry.plan?.removals).toEqual([]);
+    expect(dry.plan?.kept.map((r) => [r.key, r.reason])).toEqual([
+      ['evt_urumqi_2027', 'not-imported-or-edited'],
+      ['urumqi', 'not-imported-or-edited'],
+    ]);
+  });
+
+  it('an admin edit between the plan and the removal keeps the row (and its city)', async () => {
+    // Imported again from the old data: the rows carry the import hash, so the current data would remove them.
+    const back = await run(true, oldDir);
+    expect(back.code, back.lines.slice(0, 3).join('\n')).toBe(0);
+    expect((await run(false)).plan?.removals.map((r) => r.key)).toEqual(['evt_urumqi_2027', 'urumqi']);
+    const before = await removalRows();
+    const store = createPayloadImportStore(payloadOf(deps));
+    const racing = {
+      ...store,
+      async lockRow(tx: Parameters<typeof store.lockRow>[0], collection: Parameters<typeof store.lockRow>[1], id: string) {
+        if (collection === 'events') {
+          // The owner's edit lands (and commits) after the plan, before the import locks the row.
+          await payload.update({ collection: 'events', id, data: { popularity: 71 }, overrideAccess: true, depth: 0, context: { t2fInternal: true } });
+        }
+        return store.lockRow(tx, collection, id);
+      },
+    };
+    const res = await importCatalog(
+      { store: racing, publisher: eventsOf(deps).publisher, journal: createPayloadJournal(isRevertible), clock: deps.clock },
+      { apply: true, readSource: reader(dataDir) },
+    );
+    expect(res.code, res.lines.slice(0, 3).join('\n')).toBe(0);
+    expect(res.plan?.removals).toEqual([]);
+    expect(res.plan?.kept.map((r) => [r.key, r.reason])).toEqual([
+      ['evt_urumqi_2027', 'not-imported-or-edited'],
+      ['urumqi', 'referenced'],
+    ]);
+    expect(await one('events', 'eventId', 'evt_urumqi_2027')).toMatchObject({ popularity: 71 });
+    expect(await one('cities', 'cityId', 'urumqi')).toBeDefined();
+    expect(await removalRows()).toEqual(before);
   });
 });

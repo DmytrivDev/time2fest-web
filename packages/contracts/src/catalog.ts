@@ -68,6 +68,11 @@ export interface CatalogCountry {
   slug: string;
   /** SPEC-24: URL segment of the country page (`data/prelaunch/countries.json`); set by the catalog import. */
   urlSlug?: string;
+  /**
+   * SPEC-24 AC-20: page slug of the main page of a multi-zone country (the page of `mainCityId` in
+   * `data/prelaunch/countries.json`); absent for a single-zone country. Set by the catalog import.
+   */
+  mainPageSlug?: string;
   name: CatalogText;
   gender: string;
   flagCode: string;

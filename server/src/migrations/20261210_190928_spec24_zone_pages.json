@@ -1470,6 +1470,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "main_page_slug": {
+          "name": "main_page_slug",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "name_uk": {
           "name": "name_uk",
           "type": "varchar",
@@ -6535,6 +6541,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "87b8c64e-27ac-4dff-8d88-fadda97ecc96",
+  "id": "ef9e8914-84b1-4342-a9c4-b468f0dcf413",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

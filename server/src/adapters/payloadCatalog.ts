@@ -4,6 +4,7 @@
  * `t2fImport` (catalog hooks skip), `t2fTrusted` (server-side call) and `t2fActor: 'system:import'`
  * (the audit hook journals each write under that actor).
  */
+import { sql } from '@payloadcms/db-postgres';
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from 'payload';
 import type { CollectionSlug, Payload, PayloadRequest } from 'payload';
 import type {
@@ -157,6 +158,17 @@ export function createPayloadImportStore(getPayload: () => Promise<Payload>): Ca
       // Internal context: no audit row from the delete hook (the import journals the removal with its undo data).
       const req = withContext(tx as PayloadRequest, INTERNAL_CONTEXT);
       await req.payload.delete({ collection, id, req, depth: 0, overrideAccess: true });
+    },
+    async lockRow(tx, collection: CatalogCollectionName, id) {
+      const req = tx as PayloadRequest;
+      const db = req.payload.db as unknown as { sessions: Record<string, { db: { execute(q: unknown): Promise<unknown> } } | undefined> };
+      const txId = req.transactionID;
+      const session = txId ? db.sessions[String(await txId)]?.db : undefined;
+      if (!session) throw new Error('catalog import: lockRow needs an open transaction');
+      // The collection slug is the table name (the catalog collections have no custom `dbName`).
+      await session.execute(sql`SELECT 1 FROM ${sql.identifier(collection)} WHERE "id" = ${Number(id)} FOR UPDATE`);
+      const found = await req.payload.find({ collection, where: { id: { equals: id } }, limit: 1, depth: 0, req, overrideAccess: true });
+      return (found.docs[0] as Record<string, unknown> | undefined) ?? null;
     },
     async writeSeason(tx, season) {
       const req = withContext(tx as PayloadRequest, INTERNAL_CONTEXT);

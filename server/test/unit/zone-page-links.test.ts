@@ -1,17 +1,18 @@
-// SPEC-24 W21 (AC-20): server links lead to the zone page of the event (`?e=` kept); a chat reply to the country.
+// SPEC-24 W21 (AC-20): server links lead to the zone page of the event (`?e=` kept); a chat reply to the country's main page.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { StoredCatalog } from '../../src/catalog/ports';
-import { fromData, urlSlugsOf, type CatalogCollection } from '../../src/domain/catalog/fromData';
+import { fromData, mainCityIdsOf, urlSlugsOf, type CatalogCollection } from '../../src/domain/catalog/fromData';
 import { catalogViewFrom } from '../../src/endpoints/catalogView';
 import { liveHref } from '../../src/notifications/live';
 import { countryPagePath, eventPagePath, zonePagePath } from '../../src/notifications/zonePage';
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (name: string) => JSON.parse(readFileSync(path.join(serverDir, '../data', name), 'utf8'));
-const source = fromData(read('schedule.json'), read('countries.json'), urlSlugsOf(read('prelaunch/countries.json')));
+const prelaunch = read('prelaunch/countries.json');
+const source = fromData(read('schedule.json'), read('countries.json'), urlSlugsOf(prelaunch), mainCityIdsOf(prelaunch));
 const of = (c: CatalogCollection) => source.rows.filter((r) => r.collection === c).map((r) => ({ id: r.key, ...r.data }));
 const stored: StoredCatalog = {
   season: { id: '1', key: '2026-27', generatedAt: source.season.generatedAt, tzdbVersion: source.season.tzdbVersion },
@@ -26,7 +27,7 @@ const eventOf = (cityId: string) => String(stored.events.find((e) => e.cityId ==
 const pagesOf = (iso: string) => {
   const c = view.country(iso);
   if (!c) throw new Error(`fixture: ${iso}`);
-  return { slug: c.slug, urlSlug: c.urlSlug, pageSlugOf: view.eventPageSlug, flagCode: c.flagCode };
+  return { slug: c.slug, urlSlug: c.urlSlug, mainPageSlug: c.mainPageSlug, pageSlugOf: view.eventPageSlug, flagCode: c.flagCode };
 };
 
 describe('zone page paths (AC-20)', () => {
@@ -52,8 +53,10 @@ describe('zone page paths (AC-20)', () => {
     expect(eventPagePath(pagesOf('CN'), eventOf('beijing'))).toBe(`/country/china/?e=${encodeURIComponent(eventOf('beijing'))}`);
   });
 
-  it('a chat reply → the country base (multi-zone: redirected to the main page); no urlSlug → the slug', () => {
-    expect(countryPagePath(pagesOf('AU'))).toBe('/country/australia/');
+  it('a chat reply → the main page (multi-zone) or the country page (single zone); no urlSlug → the slug', () => {
+    expect(countryPagePath(pagesOf('AU'))).toBe('/country/australia/sydney/');
+    expect(countryPagePath(pagesOf('US'))).toBe('/country/united-states/new-york/');
+    expect(countryPagePath(pagesOf('AE'))).toBe('/country/united-arab-emirates/');
     expect(countryPagePath({ slug: 'oae' })).toBe('/country/oae/');
     expect(liveHref({ slug: 'ukraine', flagCode: 'UA' }, 'e 1')).toBe('/country/ukraine/?e=e%201');
     expect(liveHref(undefined, 'e1')).toBe('/');

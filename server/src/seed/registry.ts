@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CountriesFileSchema, ScheduleFileSchema } from '@time2fest/contracts/schemas';
-import { fromData, URL_SLUGS_FILE, urlSlugsOf, type CatalogCollection } from '../domain/catalog/fromData';
+import { fromData, prelaunchOf, URL_SLUGS_FILE, type CatalogCollection } from '../domain/catalog/fromData';
 import { chainsFromData } from '../live/import';
 import { assertRegistry } from '../platform/registry';
 
@@ -60,11 +60,13 @@ function readData(file: 'schedule.json' | 'countries.json' | 'streams.json' | ty
 
 /** Both data files mapped by the same function as `import catalog` (AC-88): one row set, two writers. */
 function catalogSource() {
-  // SPEC-24: country `urlSlug` from the prelaunch countries file, as the import reads it.
+  // SPEC-24: country `urlSlug` and `mainPageSlug` from the prelaunch countries file, read as the import reads it.
+  const prelaunch = prelaunchOf((file) => readData(file as typeof URL_SLUGS_FILE));
   return fromData(
     ScheduleFileSchema.parse(readData('schedule.json')),
     CountriesFileSchema.parse(readData('countries.json')),
-    urlSlugsOf(readData(URL_SLUGS_FILE)),
+    prelaunch?.urlSlugs,
+    prelaunch?.mainCityIds,
   );
 }
 

@@ -48,3 +48,15 @@ export function naturalKey(name: string, label: string): Field {
 
 /** The hash the import keeps to skip unchanged records. */
 export const importedHash: Field = { name: 'importedHash', type: 'text', admin: { hidden: true } };
+
+const SLUG = /^[a-z0-9-]+$/;
+
+/** A URL slug or id text field (SPEC-24): lower-case letters, digits and hyphens; empty or absent is allowed. */
+export function slugText(name: string, label: string): Field {
+  return {
+    name,
+    type: 'text',
+    label,
+    validate: (value: unknown) => (value === null || value === undefined || value === '' || (typeof value === 'string' && SLUG.test(value)) ? true : 'a-z, 0-9 and -'),
+  };
+}

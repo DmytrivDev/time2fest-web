@@ -63,6 +63,7 @@ const CountrySchema = z
     iso: z.string().regex(/^[A-Z]{2}$/),
     slug: z.string().min(1),
     urlSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    mainPageSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
     name: text,
     gender: z.string(),
     flagCode: z.string(),

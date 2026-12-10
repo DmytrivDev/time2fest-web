@@ -218,6 +218,7 @@ export function rightsOf(deps: Deps): RightsServices {
         verdict: () => moderationOf(deps).verdict,
         refs: () => catalogRefsOf(deps),
         publish: (subject) => publishProfileEvent(deps, subject),
+        log: { warn: (f) => deps.log.warn(f) },
       }),
       schedule: createScheduleService({
         db: () => rightsDbOf(deps),

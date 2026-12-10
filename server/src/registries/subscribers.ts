@@ -126,7 +126,7 @@ const notifPay = createPayNotifSubscriber(async () => {
 async function countryOfIso(iso: string, now: number): Promise<LiveCountry | undefined> {
   const cat = await catalogViewOf(await processDeps(), now);
   const c = cat.country(iso);
-  return c === undefined || c.slug === '' ? undefined : { slug: c.slug, urlSlug: c.urlSlug, pageSlugOf: cat.eventPageSlug, flagCode: c.flagCode || c.iso };
+  return c === undefined || c.slug === '' ? undefined : { slug: c.slug, urlSlug: c.urlSlug, mainPageSlug: c.mainPageSlug, pageSlugOf: cat.eventPageSlug, flagCode: c.flagCode || c.iso };
 }
 
 /** `stamp` / `goal` / `streak` items from `passport.stamp-granted` and `passport.merged` (SPEC-19 W48). */
@@ -154,7 +154,7 @@ const notifReply = createReplyNotifSubscriber(async () => {
     async hrefOf(room) {
       const iso = room.startsWith('country:') ? room.slice('country:'.length) : '';
       const country = iso === '' ? undefined : await countryOfIso(iso, deps.clock.now());
-      // SPEC-24 AC-20: the country's main page (multi-zone: the base address redirects there).
+      // SPEC-24 AC-20: the country's main page (`/country/<urlSlug>/<mainPageSlug>/`; base for a single zone).
       return country ? countryPagePath(country) : '/';
     },
     now: () => deps.clock.now(),
