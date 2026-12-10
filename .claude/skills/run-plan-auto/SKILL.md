@@ -61,6 +61,8 @@ On escalation: re-dispatch the remaining items (or the open findings, fix mode) 
 
 **Review.** Round 1 in one message: `architecture-review:architecture-reviewer` (scope: change; pass `D:/Work/Pets/Time2Fest/docs/backend/architecture.md` if it exists) **and** `security-reviewer` — for every wave spec, not only security-routed files. Architecture: max **2** rounds. Security: one round + one fix round for HIGH and MEDIUM; LOW → listed.
 
+**Dashboard after every phase (owner rule 2026-12-10).** The owner follows waves on the dashboard (http://127.0.0.1:4600, MCP `time2fest-board`). Right after each phase is committed (and after spec, plan, review, push to CI, merge) the sub-session updates its wave: `board_patch` section `waves`, id `SPEC-NN`, with `steps` = one step per plan phase (`key`, Ukrainian `title` like «R1 · Сторінки поясів і вкладки», `status` done / doing / todo — exactly one `doing`), wave `status` (`spec` → `plan` → `impl` → `review` while CI runs → `done` after merge) and a one-line `notes` of the current state; plus one `board_log` line. Never touch other waves or the «Затвердження» tab. If the MCP is unavailable, say so in the report so the orchestrator updates it.
+
 **Commits.** run-plan never commits. After its report the sub-session commits into its own branch (message in Ukrainian, attribution trailer from the session).
 
 ## 4. Report additions
