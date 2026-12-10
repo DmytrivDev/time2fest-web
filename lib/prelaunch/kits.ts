@@ -5,8 +5,12 @@
 import type { IconName } from '@/components/primitives/Icon';
 import scenesJson from '@/content/prelaunch/scenes/index.json';
 
-/** Ключ одиниці: `JP` (країна з одним поясом чи головний пояс) або `BR@utc-0400` (інший пояс багатопоясної країни). */
-export const unitKey = (iso: string, zoneId: string) => `${iso}@${zoneId}`;
+/**
+ * Ключ одиниці: `JP` (країна з одним поясом чи головний пояс) або `BR@utc-0400` (інший пояс багатопоясної країни);
+ * регіон США, що не веде свій пояс, — `US@utc-0500@new-england` (SPEC-24). Ключ країни (`JP`) будує сторінка, не ця функція.
+ */
+export const unitKey = (iso: string, zoneId: string, regionId?: string) =>
+  regionId ? `${iso}@${zoneId}@${regionId}` : `${iso}@${zoneId}`;
 
 /** Іконки традицій наборів (13 від конвеєра, `Icon.tsx`; `sun` — перший схід сонця, KR і TW). Невідома — `undefined`: наявний словник `HowToCard`. */
 const KIT_ICONS: Readonly<Record<string, IconName>> = {
@@ -73,11 +77,11 @@ export interface SceneFile {
 }
 
 /**
- * Сцена одиниці з файла: спершу поясу (`BR@utc-0400`), для головного поясу — і країни (`JP`). Немає — `undefined`
+ * Сцена одиниці з файла: спершу поясу (`BR@utc-0400`; з `regionId` — регіону, `US@utc-0500@new-england`), для головного поясу — і країни (`JP`). Немає — `undefined`
  * (тоді вбудована сцена `PostcardArt`, якщо є, або сторінка без сцени).
  */
-export function sceneFile(iso: string, zoneId: string, mainZone: boolean): SceneFile | undefined {
-  const entry = SCENES[unitKey(iso, zoneId)] ?? (mainZone ? SCENES[iso] : undefined);
+export function sceneFile(iso: string, zoneId: string, mainZone: boolean, regionId?: string): SceneFile | undefined {
+  const entry = SCENES[unitKey(iso, zoneId, regionId)] ?? (mainZone ? SCENES[iso] : undefined);
   return entry ? sceneOf(entry) : undefined;
 }
 

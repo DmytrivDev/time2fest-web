@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HowToCard } from '@/components/live/HowToCard';
@@ -112,5 +114,34 @@ describe('HowToCard з набором', () => {
     );
     const img = container.querySelector('img[src="/a.jpg"]') as HTMLImageElement;
     expect(img.style.objectPosition).toBe('50% 62%');
+  });
+});
+
+// SPEC-24 W22: ключ регіональної одиниці й сталість усіх чинних ключів.
+describe('ключі одиниць (SPEC-24)', () => {
+  it('unitKey: пояс — ISO@пояс, регіон — ISO@пояс@регіон', () => {
+    expect(unitKey('US', 'utc-0500')).toBe('US@utc-0500');
+    expect(unitKey('US', 'utc-0500', 'new-england')).toBe('US@utc-0500@new-england');
+    expect(unitKey('US', 'utc-0500', undefined)).toBe('US@utc-0500');
+  });
+
+  it('усі чинні ключі контенту, медіа й сцен — або ISO, або ISO@пояс і розв’язуються тим самим unitKey', () => {
+    const root = process.cwd();
+    const rd = (p: string) => JSON.parse(readFileSync(path.join(root, p), 'utf8'));
+    const scenes = rd('content/prelaunch/scenes/index.json').scenes;
+    const keys = [
+      ...Object.keys(rd('data/prelaunch/content/uk.json')),
+      ...Object.keys(rd('data/prelaunch/media.json').items)
+        .filter((k) => k.startsWith('country:'))
+        .map((k) => k.slice('country:'.length)),
+      ...Object.keys(rd('content/prelaunch/scenes/index.json').scenes),
+    ];
+    expect(keys.length).toBeGreaterThan(50);
+    for (const key of keys) {
+      const [iso = '', zoneId, regionId] = key.split('@');
+      if (!zoneId) continue; // ключ країни (`JP`) будує сторінка
+      expect(unitKey(iso, zoneId, regionId)).toBe(key);
+      expect(sceneFile(iso, zoneId, false, regionId) !== undefined).toBe(key in scenes);
+    }
   });
 });
