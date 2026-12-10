@@ -19,8 +19,8 @@ import s from './pass.module.css';
 /** Квиток пасу (той самий малюнок, що на дошках): небо з феєрверками, місто, корінець «СЕЗОН 2026/27». */
 export function TicketArt({
   brand = 'TIME2FEST · 2026/27',
-  title = inSiteLocale({ uk: 'НОВОРІЧНИЙ ПАС', en: 'NEW YEAR PASS' }),
-  season = inSiteLocale({ uk: 'СЕЗОН', en: 'SEASON' }),
+  title = inSiteLocale({ uk: 'НОВОРІЧНИЙ ПАС', en: 'NEW YEAR PASS', es: 'PASE DE AÑO NUEVO', fr: 'PASS NOUVEL AN' }),
+  season = inSiteLocale({ uk: 'СЕЗОН', en: 'SEASON', es: 'TEMPORADA', fr: 'SAISON' }),
   seasonValue = '2026/27',
 }: { brand?: string; title?: string; season?: string; seasonValue?: string }) {
   return (

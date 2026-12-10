@@ -25,6 +25,7 @@ import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { getData } from '@/lib/data/load';
+import { localeTag } from '@/lib/i18n/localeTag';
 import type { Dataset, Ms } from '@/lib/data/types';
 import { isZonePast, zoneState, type ZoneState } from '@time2fest/rules/time';
 import {
@@ -396,7 +397,7 @@ export function CountriesView({
   const subtitle = ready
     ? t('subtitle', {
         zone: viewerZoneLabel(),
-        date: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(now),
+        date: new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long' }).format(now),
         time: formatClock(now, { locale }),
       })
     : t('subtitleStatic');

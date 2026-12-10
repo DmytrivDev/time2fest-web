@@ -4,12 +4,13 @@ import { useTranslations } from 'next-intl';
 import { useChatColumn, useOverlay } from '@/components/shell/OverlayManager';
 import { SITE_HOST } from '@/lib/config/site';
 import { MORE_ACTIONS_ID, MoreActionsDesk, nativeShare, type ShareTarget } from './MoreActions';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 /** Адреса й текст для «Поділитися трансляцією» (пункт «⋯» і кнопка-іконка в підписі). */
 export function shareTargetFor(href: string | null, text: string): ShareTarget {
   return {
-    url: `${typeof window !== 'undefined' ? window.location.origin : `https://${SITE_HOST}`}${href ?? '/'}`,
-    shortUrl: `${SITE_HOST}${href ?? '/'}`,
+    url: `${typeof window !== 'undefined' ? window.location.origin : `https://${SITE_HOST}`}${withBasePath(href ?? '/')}`,
+    shortUrl: `${SITE_HOST}${withBasePath(href ?? '/')}`,
     text,
   };
 }

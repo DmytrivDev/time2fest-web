@@ -22,9 +22,9 @@ test.afterAll(async ({ request }) => {
 test('AC-61: 3 contexts (one with 2 pages) -> aggregate 3', async ({ browser }) => {
   const contexts = await Promise.all([browser.newContext(), browser.newContext(), browser.newContext()]);
   const pages = await Promise.all(contexts.map((c) => c.newPage()));
-  await Promise.all(pages.map((p) => p.goto('/')));
+  await Promise.all(pages.map((p) => p.goto('/uk/')));
   const second = await contexts[0]!.newPage();
-  await second.goto('/');
+  await second.goto('/uk/');
 
   const line = pages[1]!.getByText(/(Зараз на|^На|now on|^On) Time2Fest/i).first();
   await expect(line).toContainText(/\b3\b/, { timeout: 30_000 });

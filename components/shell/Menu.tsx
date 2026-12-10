@@ -12,6 +12,11 @@ import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Switch } from '@/components/primitives/Switch';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
+import { isLocale } from '@/i18n/locales';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { rememberLocale } from '@/lib/i18n/langMemory';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { switchTarget } from '@/lib/i18n/switchTarget';
 import { usePartyHref } from './OverlayManager';
 import { authActions, useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { useGuestStore } from '@/stores/guest';
@@ -155,7 +160,8 @@ export function MenuBody({
   const signedIn = signedInProp ?? Boolean(user);
   const hasPass = hasPassProp ?? (Boolean(user) && storedPass);
   const motion = reducedMotion ?? stored;
-  const language = languageProp ?? storedLocale ?? 'uk';
+  // Повний сайт: мова — це збірка (адреса сторінки); демо й передстарт — стор гостя, як і було.
+  const language = languageProp ?? (FULL_SITE_BUILD ? SITE_LOCALE : (storedLocale ?? 'uk'));
   const pathname = usePathname();
   const here = (href: string) => href !== '#' && !!pathname?.startsWith(href.replace(/\/$/, ''));
   // Поточна сторінка — з адреси (меню лишається відкритим між сторінками); `current` — для історій і тестів без роутера.
@@ -185,6 +191,11 @@ export function MenuBody({
         onValueChange={(v) => {
           useGuestStore.setState({ locale: v as typeof storedLocale });
           onLanguageChange?.(v);
+          // Та сама сторінка іншою мовою (інша збірка — повний перехід), із запитом і якорем; вибір запам’ятовується.
+          if (FULL_SITE_BUILD && isLocale(v) && v !== SITE_LOCALE) {
+            rememberLocale(v);
+            window.location.assign(switchTarget(v, pathname ?? '/', window.location.search, window.location.hash));
+          }
         }}
         orientation="horizontal"
         className={ms.langs}

@@ -25,7 +25,7 @@ test.afterEach(async ({ request }, testInfo) => {
 test.describe('SPEC-07 · server clock and the time machine', () => {
   test('AC-59: server clock 23:59:00 Paris - the page starts from it, not from the default start', async ({ page, request }) => {
     await setDoorClock(request, { at: PARIS_2359, speed: 1 });
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     await expect.poll(async () => Math.abs((await pageNow(page)) - (await getDoorClock(request)).now), { timeout: 10_000 }).toBeLessThan(1_500);
     expect(Math.abs((await pageNow(page)) - PARIS_2359)).toBeLessThan(45_000); // elapsed since the door was set (cold page load); the default start is days away
@@ -36,14 +36,14 @@ test.describe('SPEC-07 · server clock and the time machine', () => {
     const at = MIDNIGHT_LONDON - 600_000;
     await setDoorClock(request, { at, speed: 0 });
     await page.addInitScript(() => sessionStorage.setItem('t2f.timeMachine', JSON.stringify({ at: '2020-01-01T00:00:00Z', speed: 1 })));
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     await expect.poll(async () => Math.abs((await pageNow(page)) - at), { timeout: 10_000 }).toBeLessThan(1_500);
   });
 
   test('AC-60: ?t= and ?speed= reach the door and leave the URL', async ({ page, request }) => {
     const at = MIDNIGHT_LONDON - 120_000;
-    await page.goto(`/?t=${encodeURIComponent(new Date(at).toISOString())}&speed=0`);
+    await page.goto(`/uk/?t=${encodeURIComponent(new Date(at).toISOString())}&speed=0`);
     await waitForTimeApi(page);
     await expect.poll(async () => (await getDoorClock(request)).speed).toBe(0);
     expect(Math.abs((await getDoorClock(request)).now - at)).toBeLessThan(1_000);
@@ -52,7 +52,7 @@ test.describe('SPEC-07 · server clock and the time machine', () => {
   });
 
   test('AC-60: __t2f.timeMachine.set and advance - door state equals page state within 1 s', async ({ page, request }) => {
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     const at = MIDNIGHT_LONDON - 300_000;
     await setTime(page, { at: new Date(at).toISOString(), speed: 0 });
@@ -66,7 +66,7 @@ test.describe('SPEC-07 · server clock and the time machine', () => {
   test('AC-60: the time machine panel (pause, midnight, speed) reaches the door', async ({ page, request }) => {
     // «Північ» jumps to the NEXT midnight from now: start at 23:38 London so that it is London's (as in us8).
     await setDoorClock(request, { at: MIDNIGHT_LONDON - 22 * 60_000, speed: 1 });
-    await page.goto('/?panel=1');
+    await page.goto('/uk/?panel=1');
     await waitForTimeApi(page);
     const panel = page.getByRole('dialog', { name: 'Машина часу' });
     await expect(panel).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('SPEC-07 · server clock and the time machine', () => {
   });
 
   test('AC-61: a door change from outside - the page follows within 2 s; frozen means speed 0', async ({ page, request }) => {
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     const at = MIDNIGHT_LONDON - 3_600_000;
     await setDoorClock(request, { at, speed: 1 });
@@ -98,7 +98,7 @@ test.describe('SPEC-07 · server clock and the time machine', () => {
 
   test('AC-64: jump to 5 s before a zone midnight - a run-recorder row within 2 s after midnight', async ({ page, request }) => {
     await startNightRun(request, { speed: 1, from: MIDNIGHT_LONDON - 60_000 });
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     await setTime(page, { at: new Date(MIDNIGHT_LONDON - 5_000).toISOString(), speed: 1 });
     await expect

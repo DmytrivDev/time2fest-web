@@ -38,6 +38,7 @@ import type { StreamRowData } from '@/lib/live/countryData';
 import home from './home.module.css';
 import nn from './nowNext.module.css';
 import styles from './live.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export { MORE_ACTIONS_ID };
 
@@ -200,8 +201,8 @@ export function ActionRow({
   const picker = useStreamPicker({ mode, streams, onToggleSchedule });
   const place = remote ? (sharePlace ?? '') : (broadcast?.current?.city?.name.uk ?? '');
   const target: ShareTarget = {
-    url: `${typeof window !== 'undefined' ? window.location.origin : `https://${SITE_HOST}`}${href ?? '/'}`,
-    shortUrl: `${SITE_HOST}${href ?? '/'}`,
+    url: `${typeof window !== 'undefined' ? window.location.origin : `https://${SITE_HOST}`}${withBasePath(href ?? '/')}`,
+    shortUrl: `${SITE_HOST}${withBasePath(href ?? '/')}`,
     text: t('more.shareText', { place }),
   };
 

@@ -17,9 +17,14 @@ test.beforeEach(async ({ page, ytStub }, testInfo) => {
 });
 test.describe.configure({ timeout: 90_000 });
 
-const GB = '/country/velyka-brytaniia/';
-const FR = '/country/frantsiia/';
-const SN = '/country/senehal/';
+// SPEC-25 W39: the same axe cases run over every address prefix of the assembled build when `T2F_I18N_LOCALES` is set
+// (e.g. `en,uk,es,fr`; en = root, the others `/<l>/`). Without it only `/uk/` (the dev server and the old gate).
+const LOCALES = (process.env.T2F_I18N_LOCALES ?? 'uk').split(',').map((l) => l.trim()).filter(Boolean);
+const pfx = (l: string) => (l === 'en' ? '' : `/${l}`);
+
+const GB = '/country/united-kingdom/';
+const FR = '/country/france/';
+const SN = '/country/senegal/';
 
 interface Case {
   name: string;
@@ -28,7 +33,7 @@ interface Case {
   speed?: number;
 }
 
-const CASES: Case[] = [
+const BASE_CASES: Case[] = [
   { name: 'головна · до півночі', path: '/', at: '2027-01-01T01:50:00+02:00' },
   { name: 'головна · +15 с', path: '/', at: '2027-01-01T02:00:16+02:00' },
   { name: 'головна · +2 хв', path: '/', at: '2027-01-01T02:02:05+02:00' },
@@ -43,6 +48,10 @@ const CASES: Case[] = [
   { name: 'ТВ · +15 с', path: '/tv/', at: '2027-01-01T02:00:16+02:00' },
   { name: '404', path: '/takoi-storinky-nemaie/' },
 ];
+
+const CASES: Case[] = LOCALES.flatMap((l) =>
+  BASE_CASES.map((c) => ({ ...c, name: l === 'uk' ? c.name : `${c.name} [${l}]`, path: `${pfx(l)}${c.path}` })),
+);
 
 function format(violations: Awaited<ReturnType<typeof runAxe>>): string[] {
   return violations.map(
@@ -76,7 +85,7 @@ test.describe('Клавіатура', () => {
   }, testInfo) => {
     void ytStub;
     test.skip(testInfo.project.name === 'tv', 'ТВ має власну навігацію стрілками (us7-tv)');
-    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/');
+    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/uk/');
     await page.locator('body').click({ position: { x: 1, y: 1 } });
     const seen: string[] = [];
     for (let i = 0; i < 25; i++) {
@@ -112,7 +121,7 @@ test.describe('Клавіатура', () => {
   }, testInfo) => {
     void ytStub;
     test.skip(testInfo.project.name === 'tv', 'на ТВ немає хедера');
-    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/');
+    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/uk/');
     // Мова — лише в меню (2026-11-08): перевіряємо меню на всіх розмірах.
     const trigger = page.getByRole('banner').getByRole('button', { name: 'Меню' });
     await trigger.focus();

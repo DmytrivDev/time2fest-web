@@ -7,6 +7,7 @@
  * `role="dialog"` без блокування сторінки (`aria-modal="false"`, без підкладки й пастки фокуса),
  * поза областю плеєра.
  */
+import { SITE_INTL_TAG } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/primitives/Button';
@@ -49,7 +50,7 @@ function toLocalInput(ms: number, offset: string): string {
   return new Date(Math.round(ms) + offsetMs(offset)).toISOString().slice(0, 19);
 }
 
-const kyivFmt = new Intl.DateTimeFormat('uk-UA', {
+const kyivFmt = new Intl.DateTimeFormat(SITE_INTL_TAG, {
   timeZone: 'Europe/Kyiv',
   year: 'numeric',
   month: '2-digit',

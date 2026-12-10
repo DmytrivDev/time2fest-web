@@ -139,7 +139,7 @@ export function RoomInfoBar({
         {chatButton}
         {nextMidnight ? (
           <div className={s.timer} data-room-timer="">
-            <span>{t('untilMidnight', { cities: nextCities.join(inSiteLocale({ uk: ' і ', en: ' and ' })) })}</span>
+            <span>{t('untilMidnight', { cities: nextCities.join(inSiteLocale({ uk: ' і ', en: ' and ', es: ' y ', fr: ' et ' })) })}</span>
             <b>{timerVeiled ? <TimerDigits key={nextMidnight} digits={timerText} veiled hint /> : timerText}</b>
           </div>
         ) : count ? (

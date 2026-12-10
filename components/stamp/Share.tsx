@@ -8,6 +8,7 @@
  *
  * `ShareContent` — вигляд (історії, тести); `shareWindowSpec` — готове вікно для `OverlayManager` зі `Stamp`.
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/primitives/Button';
@@ -20,6 +21,8 @@ import { formatClock } from '@/lib/i18n/time';
 import { SHARE_SIZE, shareCardSvg, svgDataUrl, svgToPngBlob, type ShareRatio } from '@/lib/offers/shareImage';
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import type { StampEntry } from './Stamp';
+import { withBasePath } from '@/lib/i18n/basePath';
+import { urlSlugOf } from '@/lib/i18n/countrySlug';
 
 export const SHARE_WINDOW_ID = 'O-SHARE';
 
@@ -83,7 +86,7 @@ export function ShareContent({
 
   const caption = t('caption', { place: data.place, time: data.time });
   const svg = useMemo(
-    () => (svgFor ? svgFor(ratio) : shareCardSvg(ratio, { stampLine: t('stampLine'), place: data.place.toLocaleUpperCase('uk'), caption, brand: 'Time2Fest' })),
+    () => (svgFor ? svgFor(ratio) : shareCardSvg(ratio, { stampLine: t('stampLine'), place: upperInSite(data.place), caption, brand: 'Time2Fest' })),
     [ratio, data.place, caption, t, svgFor],
   );
   const src = useMemo(() => svgDataUrl(svg), [svg]);
@@ -196,7 +199,7 @@ export function shareDataFromStamps(stamps: readonly StampEntry[]): ShareData {
   return {
     place: stamps.map((s) => s.city).join(' · '),
     time: event ? formatClock(event.midnightMs) : '',
-    url: `${origin}${country ? `/country/${country.slug}/` : '/'}`,
+    url: `${origin}${withBasePath(country ? `/country/${urlSlugOf(country)}/` : '/')}`,
   };
 }
 

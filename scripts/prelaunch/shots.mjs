@@ -27,10 +27,18 @@ const PAGES = [
   { id: 'terms', path: '/terms/' },
   { id: '404', path: '/no-such-page/' },
 ];
-const LOCALES = [
+// `--all` — усі сторінки передстартового дерева (SPEC-25: регресія за AC-46); `--locales en,uk,es,fr` — набір мов.
+const EXTRA_PAGES = ['account', 'credits', 'help', 'login', 'passport', 'pricing', 'rating', 'refunds', 'room', 'rules', 'schedule', 'signup', 'tv', 'tv-info']
+  .map((id) => ({ id, path: `/${id}/` }));
+if (process.argv.includes('--all')) PAGES.push(...EXTRA_PAGES);
+const ALL_LOCALES = [
   { id: 'en', prefix: '', lang: 'en-US' },
   { id: 'uk', prefix: '/uk', lang: 'uk-UA' },
+  { id: 'es', prefix: '/es', lang: 'es-ES' },
+  { id: 'fr', prefix: '/fr', lang: 'fr-FR' },
 ];
+const pickedLocales = arg('--locales', 'en,uk').split(',');
+const LOCALES = ALL_LOCALES.filter((l) => pickedLocales.includes(l.id));
 const SIZES = [
   { id: 'p375', width: 375, height: 812 },
   { id: 'd1440', width: 1440, height: 900 },

@@ -33,7 +33,7 @@ test('AC-59: midnight on the server clock - the stamp shows and the server holds
   };
 
   await setDoorClock(request, { at: LONDON_MIDNIGHT - 320_000, speed: 0, frozen: true });
-  await page.goto('/');
+  await page.goto('/uk/');
   await waitForTimeApi(page);
   await ytStub.waitForPlayer();
   await expect(page.locator('[data-caption-timer]:visible').first()).toBeVisible();

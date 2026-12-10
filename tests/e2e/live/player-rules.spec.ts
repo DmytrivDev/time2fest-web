@@ -25,7 +25,7 @@ for (const vp of VIEWPORTS) {
   test(`AC-48: ${vp.name} - player >= 200x200, nothing over the iframe`, async ({ page, ytStub }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await ytStub.install();
-    await page.goto('/');
+    await page.goto('/uk/');
     await ytStub.waitForPlayer();
     await ytStub.fireReady();
     await expectPlayerMinSize(page);
@@ -45,7 +45,7 @@ test('AC-47: the room with three streams - one autoplaying player, the invisible
     windows: [1, 2, 3].map((n, slot) => ({ slot, sourceId: `src_london_${n}`, eventId: 'evt_london_2027' })),
     soundSlot: 0,
   });
-  await page.goto('/room/');
+  await page.goto('/uk/room/');
   await ytStub.waitForPlayer();
   await ytStub.fireReady();
   const players = await ytStub.players();

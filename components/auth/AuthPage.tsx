@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import type { AuthIntent } from '@/lib/api/contracts/auth';
 import { currentSession, useSession } from '@/lib/api/hooks/auth';
-import { returnPath, takeCodeSent, takeWelcome } from '@/lib/auth/returnTo';
+import { returnRoute, takeCodeSent, takeWelcome } from '@/lib/auth/returnTo';
 import { AuthSteps } from './AuthSteps';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { useAuthFlow, type AuthStep, type SignInResult } from './useAuthFlow';
@@ -49,7 +49,7 @@ export function AuthPage({ mode }: { mode: AuthIntent }) {
   const resolved = useRef<Promise<Start> | null>(null);
   useEffect(() => {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразово після монтування: sessionStorage (статичний експорт)
-    setExitHref(returnPath());
+    setExitHref(returnRoute());
     let alive = true;
     const pending = resolved.current ?? (resolved.current = resolveStart());
     void pending.then((next) => {
@@ -57,7 +57,7 @@ export function AuthPage({ mode }: { mode: AuthIntent }) {
       const signedIn = !next.step && !!currentSession()?.user;
       if (!alive) return;
       if (signedIn) {
-        router.replace(returnPath());
+        router.replace(returnRoute());
         return;
       }
       setStart(next);
@@ -67,8 +67,8 @@ export function AuthPage({ mode }: { mode: AuthIntent }) {
     };
   }, [router]);
 
-  const onSignedIn = useCallback(() => router.push(returnPath()), [router]);
-  const onExit = useCallback(() => router.push(returnPath()), [router]);
+  const onSignedIn = useCallback(() => router.push(returnRoute()), [router]);
+  const onExit = useCallback(() => router.push(returnRoute()), [router]);
 
   return (
     <main

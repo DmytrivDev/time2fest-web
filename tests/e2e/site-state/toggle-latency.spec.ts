@@ -47,7 +47,7 @@ test.afterAll(async ({ request }) => {
 
 test(NO_REALTIME ? 'AC-52: without realtime the tab has the new version within 30 s' : 'AC-52: 20 toggles reach the open tab, p95 <= 3 s', async ({ page, request }) => {
   const { seen } = watchVersions(page);
-  await page.goto('/');
+  await page.goto('/uk/');
   await expect(page.locator('[data-video-area]').first()).toBeVisible({ timeout: 60_000 });
 
   const samples: number[] = [];

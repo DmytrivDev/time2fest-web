@@ -31,7 +31,7 @@ export function Facade({ videoId, title, onActivate, loading = false, className 
     // TODO(T053): замінити на <Skeleton variant="player" />, коли примітив з’явиться.
     return (
       <div className={cn(FRAME, 'bg-surface-raised', className)} role="status" aria-busy="true">
-        <span className="sr-only">{inSiteLocale({ uk: 'Завантаження трансляції', en: 'Loading stream' })}: {title}</span>
+        <span className="sr-only">{inSiteLocale({ uk: 'Завантаження трансляції', en: 'Loading stream', es: 'Cargando la transmisión', fr: 'Chargement de la diffusion' })}: {title}</span>
       </div>
     );
   }
@@ -41,7 +41,7 @@ export function Facade({ videoId, title, onActivate, loading = false, className 
       onClick={onActivate}
       data-facade=""
       className={cn(FRAME, 't2f-focus group block text-left', className)}
-      aria-label={`${inSiteLocale({ uk: 'Грати', en: 'Play' })}: ${title}`}
+      aria-label={`${inSiteLocale({ uk: 'Грати', en: 'Play', es: 'Reproducir', fr: 'Lire' })}: ${title}`}
     >
       {/* Статичний експорт: next/image без оптимізації не дає переваг; мініатюра — звичайний img. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

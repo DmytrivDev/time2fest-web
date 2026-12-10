@@ -3,19 +3,44 @@
  * `sessionStorage` вкладки; збій сховища → головна.
  */
 import { isAuthPath, sitePath } from '@/lib/auth/paths';
+import { routePath, withBasePath } from '@/lib/i18n/basePath';
 import { safeGet, safeRemove, safeSet } from '@/lib/storage/safe';
 
 const KEY = 't2f:session:authReturn';
 
+/**
+ * Безпечний внутрішній шлях: з `/`, без `//` будь-де, зворотної риски, керівних символів і закодованих `/` чи `\`
+ * одразу після початкового `/` (або префікса мови) — інакше після зняття префікса мови вийшла б адреса іншого сайту.
+ */
+export function isSafeReturn(path: string): boolean {
+  if (!path.startsWith('/') || path.includes('//') || path.includes('\\')) return false;
+  for (let i = 0; i < path.length; i++) {
+    const c = path.charCodeAt(i);
+    if (c <= 0x1f || c === 0x7f) return false;
+  }
+  return !/^\/(?:(?:uk|es|fr)\/)?%(?:2f|5c)/i.test(path);
+}
+
 export function rememberReturn(path: string): void {
-  if (!path.startsWith('/') || path.startsWith('//') || isAuthPath(path)) return;
+  if (!isSafeReturn(path) || isAuthPath(path)) return;
   safeSet('session', KEY, path);
 }
 
-/** Шлях повернення (без видалення — «До трансляцій» і після входу ведуть туди ж); без нього — головна (мовою сторінки). */
+/**
+ * Шлях повернення (без видалення — «До трансляцій» і після входу ведуть туди ж); без нього — головна (мовою сторінки).
+ * Шлях документа, як у `window.location` (з префіксом мови збірки, `/uk/rating/`): для сервера (повернення Google).
+ */
 export function returnPath(): string {
   const path = safeGet('session', KEY);
-  return path && path.startsWith('/') && !path.startsWith('//') && !isAuthPath(path) ? path : sitePath('home');
+  return path && isSafeReturn(path) && !isAuthPath(path) ? path : withBasePath(sitePath('home'));
+}
+
+/**
+ * Той самий шлях для роутера Next і `next/link` цієї збірки (без префікса — Next додасть свій; сторінка іншої мови —
+ * ця сама сторінка мовою збірки). Демо й передстарт — як `returnPath()`.
+ */
+export function returnRoute(): string {
+  return routePath(returnPath());
 }
 
 export function clearReturn(): void {

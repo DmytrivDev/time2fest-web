@@ -13,7 +13,6 @@
  */
 import { IS_DEMO_BUILD } from '@/lib/env';
 import { NotifDialog } from '@/components/notifications/NotifDialog';
-import NextLink from 'next/link';
 import { useState } from 'react';
 import { SkipLinks } from '@/components/primitives/a11y/SkipLinks';
 import { cn } from '@/components/primitives/cn';
@@ -22,7 +21,8 @@ import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { Menu } from '@/components/shell/Menu';
 import type { LegalDoc } from '@/lib/legal/docs';
-import { LEGAL_LOCALES, legalHref, type LegalLocale } from '@/lib/legal/siteLinks';
+import { LEGAL_LOCALES, legalHref, otherLangHref, type LegalLocale } from '@/lib/legal/siteLinks';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { LegalDocView } from './LegalDocView';
 import s from './legal.module.css';
 
@@ -34,7 +34,7 @@ const OTHER_LANGS: Record<LegalLocale, string> = {
 };
 const LANG_NAMES: Record<LegalLocale, string> = { uk: 'Українська', en: 'English', es: 'Español', fr: 'Français' };
 
-export function LegalPage({ doc, docs, locale = 'uk' }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
+export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const user = useHeaderUser();
@@ -46,9 +46,10 @@ export function LegalPage({ doc, docs, locale = 'uk' }: { doc: LegalDoc; docs: r
       {LEGAL_LOCALES.filter((l) => l !== locale).map((l, i) => (
         <span key={l}>
           {i ? ' · ' : null}
-          <NextLink href={legalHref(doc.href, l)} hrefLang={l} lang={l} className={cn('t2f-focus', s.link)}>
+          {/* Інша мова — інша збірка з власним basePath: next/link додав би префікс поточної мови (блок є лише на повному сайті). */}
+          <a href={otherLangHref(doc.href, l)} hrefLang={l} lang={l} className={cn('t2f-focus', s.link)}>
             {LANG_NAMES[l]}
-          </NextLink>
+          </a>
         </span>
       ))}
     </p>

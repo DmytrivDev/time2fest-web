@@ -36,7 +36,7 @@ test('AC-44: red button with a stopped origin -> the strip in both tabs, the pla
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: edge.url });
   const tabs = [await desktop.newPage(), await phone.newPage()];
   for (const tab of tabs) {
-    await tab.goto('/');
+    await tab.goto('/uk/');
     await expect(tab.locator('[data-offline-notice="off"]').first()).toBeAttached({ timeout: 30_000 });
     await expect(tab.locator('[data-video-area]').first()).toBeVisible({ timeout: 30_000 });
   }

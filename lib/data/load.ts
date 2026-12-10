@@ -2,7 +2,8 @@
  * Статичні дані області: файли `web/data/*.json` імпортуються під час збирання,
  * індекси будуються один раз (`buildDataset`). Форма та сама, що пізніше віддаватиме Payload.
  */
-import { englishCountries, englishSchedule, englishStreams } from './demoLocale';
+import { localizeCountries, localizeSchedule, localizeStreams } from './demoLocale';
+import { SITE_SOURCES } from './localeSources';
 import countriesJson from '@/data/countries.json';
 import scheduleJson from '@/data/schedule.json';
 import streamsDemoJson from '@/data/streams.demo.json';
@@ -14,14 +15,19 @@ import type { CountriesFile, Dataset, ScheduleFile, StreamsFile } from './types'
 export { buildDataset } from './build';
 
 // Демо (2026-11-11): торішні записи свят, синхронізовані з північчю (`research_data/scripts/demo_streams_json.py`).
-// Демо англійською (2026-12-07): назви, розповіді й назви трансляцій — англійські (`./demoLocale`).
-export const data: Dataset = IS_DEMO_BUILD
+// Мова даних (SPEC-25 AC-30): демо — англійська (2026-12-07), повний сайт en/es/fr — своя мова (`./demoLocale`, `./localeSources`);
+// українська збірка — дані як є. Назви трансляцій у робочих збірках перекладає `lib/live/streamTitle` під час показу.
+const schedule = scheduleJson as unknown as ScheduleFile;
+const countries = countriesJson as unknown as CountriesFile;
+const streams = (IS_DEMO_BUILD ? streamsDemoJson : streamsJson) as unknown as StreamsFile;
+
+export const data: Dataset = SITE_SOURCES
   ? buildDataset(
-      englishSchedule(scheduleJson as unknown as ScheduleFile),
-      englishCountries(countriesJson as unknown as CountriesFile),
-      englishStreams(streamsDemoJson as unknown as StreamsFile),
+      localizeSchedule(schedule, SITE_SOURCES),
+      localizeCountries(countries, SITE_SOURCES),
+      IS_DEMO_BUILD ? localizeStreams(streams, SITE_SOURCES) : streams,
     )
-  : buildDataset(scheduleJson as unknown as ScheduleFile, countriesJson as unknown as CountriesFile, streamsJson as unknown as StreamsFile);
+  : buildDataset(schedule, countries, streams);
 
 export function getData(): Dataset {
   return data;

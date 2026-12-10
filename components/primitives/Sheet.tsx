@@ -66,8 +66,8 @@ export function Sheet({
   description,
   children,
   loading = false,
-  closeLabel = inSiteLocale({ uk: 'Закрити', en: 'Close' }),
-  backLabel = inSiteLocale({ uk: 'Назад', en: 'Back' }),
+  closeLabel = inSiteLocale({ uk: 'Закрити', en: 'Close', es: 'Cerrar', fr: 'Fermer' }),
+  backLabel = inSiteLocale({ uk: 'Назад', en: 'Back', es: 'Atrás', fr: 'Retour' }),
   boardHeader = false,
   onBack,
   authorHeader = false,
@@ -162,7 +162,7 @@ export function Sheet({
             {loading ? (
               // TODO(T053): <Skeleton variant="line" />
               <div className="flex flex-col gap-3" role="status">
-                <span className="sr-only">{inSiteLocale({ uk: 'Завантаження', en: 'Loading' })}</span>
+                <span className="sr-only">{inSiteLocale({ uk: 'Завантаження', en: 'Loading', es: 'Cargando', fr: 'Chargement' })}</span>
                 <span className="h-4 w-3/4 rounded-sm bg-surface-raised" />
                 <span className="h-4 w-1/2 rounded-sm bg-surface-raised" />
                 <span className="h-4 w-2/3 rounded-sm bg-surface-raised" />

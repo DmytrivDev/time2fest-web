@@ -7,7 +7,7 @@ describe('«Поділитися кімнатою»: місця сітки в п
   const b = { slot: 1, sourceId: 'src_london_2', eventId: 'evt_london_2027', pos: 3 };
 
   it('порожні місця між вікнами — порожні елементи', () => {
-    expect(roomShareUrl([a, b], 'https://x')).toBe('https://x/room/?w=src_london_1,,,src_london_2');
+    expect(roomShareUrl([a, b], 'https://x')).toBe('https://x/uk/room/?w=src_london_1,,,src_london_2');
   });
 
   it('посилання відкриває вікна на тих самих місцях; невідоме джерело не зсуває інші', () => {

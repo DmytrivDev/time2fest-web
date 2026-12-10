@@ -137,3 +137,34 @@ describe('next.config — three build kinds (FR-MIG-01, B3)', () => {
     await expect(load({ flavour: '', mode: 'sim', nodeEnv: 'production' })).rejects.toThrow(/Робоча збірка з імітацією заборонена/);
   });
 });
+
+describe('next.config — SPEC-25 per-locale basePath (D1)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  async function withLocale(locale: string | undefined, extra: Record<string, string> = {}): Promise<Cfg> {
+    vi.stubEnv('NEXT_PUBLIC_SITE_LOCALE', locale);
+    for (const [k, v] of Object.entries(extra)) vi.stubEnv(k, v);
+    return load({ flavour: 'test', mode: 'sim', nodeEnv: 'production' });
+  }
+
+  it.each([
+    [undefined, '/uk', 'uk'],
+    ['uk', '/uk', 'uk'],
+    ['es', '/es', 'es'],
+    ['fr', '/fr', 'fr'],
+    ['xx', '/uk', 'uk'],
+  ])('NEXT_PUBLIC_SITE_LOCALE=%j -> basePath %s, inlined locale %s', async (locale, basePath, inlined) => {
+    const cfg = await withLocale(locale);
+    expect(cfg.basePath).toBe(basePath);
+    expect((cfg.env as Record<string, string>).NEXT_PUBLIC_SITE_LOCALE).toBe(inlined);
+  });
+
+  it('en has no basePath key at all', async () => {
+    expect(await withLocale('en')).not.toHaveProperty('basePath');
+  });
+
+  it('demo and prelaunch builds never get a basePath', async () => {
+    expect(await withLocale('uk', { NEXT_PUBLIC_DEMO: '1' })).not.toHaveProperty('basePath');
+    expect(await withLocale('es', { NEXT_PUBLIC_PRELAUNCH: '1' })).not.toHaveProperty('basePath');
+  });
+});

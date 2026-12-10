@@ -43,12 +43,12 @@ async function expectAxeClean(page: Page) {
 
 test.describe('S-AUTH · сторінка', () => {
   test('вхід: Google, email, «Створити акаунт», картка пасу; одна коралова кнопка', async ({ page }) => {
-    await fresh(page, '/login/');
+    await fresh(page, '/uk/login/');
     await expect(page.getByRole('heading', { level: 1, name: 'Увійти' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Продовжити з Google' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Створити акаунт' })).toHaveAttribute('href', '/signup/');
+    await expect(page.getByRole('link', { name: 'Створити акаунт' })).toHaveAttribute('href', '/uk/signup/');
     await expect(page.getByText('Ще немає Новорічного пасу?')).toBeVisible();
-    await expect(page.locator('[data-block="pass-hint"]').getByText('$5')).toBeVisible();
+    await expect(page.locator('[data-block="pass-hint"]').getByText('$7')).toBeVisible();
     // «Що дає пас» розгортає можливості на місці.
     await page.getByRole('button', { name: 'Що дає пас' }).click();
     // Розгорнуто — кнопка стає «Згорнути».
@@ -58,7 +58,7 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('реєстрація: як вхід — картка «Ще немає пасу?» під формою, Google — коралова, пошта — «Отримати код»', async ({ page }) => {
-    await fresh(page, '/signup/');
+    await fresh(page, '/uk/signup/');
     await expect(page.getByRole('heading', { level: 1, name: 'Створити акаунт' })).toBeVisible();
     await expect(page.locator('[data-block="pass-hint"]')).toBeVisible();
     await expect(page.locator('[data-block="pass-offer"]')).toHaveCount(0);
@@ -68,7 +68,7 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('порожній і невірний email — помилка під полем; нова адреса — код, і лише після нього «Акаунт створено»', async ({ page }) => {
-    await fresh(page, '/signup/');
+    await fresh(page, '/uk/signup/');
     const submit = sendBtn(page);
     await submit.click();
     await expect(page.getByRole('alert').filter({ hasText: 'Введи email' })).toBeVisible();
@@ -100,7 +100,7 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('адреса з акаунтом — той самий код; вхід повертає, звідки прийшли', async ({ page }) => {
-    await fresh(page, '/login/');
+    await fresh(page, '/uk/login/');
     await page.evaluate(() => {
       localStorage.setItem('t2f:auth:v1', JSON.stringify({ state: { user: null, accounts: ['anna@example.com'], code: null, sends: [], passes: {} }, version: 2 }));
       sessionStorage.setItem('t2f:session:authReturn', '/countries/');
@@ -120,7 +120,7 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('помилки коду: не підходить (спроби), згорів після 5, прострочений, немає зв’язку', async ({ page }) => {
-    await fresh(page, '/login/');
+    await fresh(page, '/uk/login/');
     await page.getByLabel('Email').fill('a@example.com');
     await sendBtn(page).click();
     await expect(codeField(page)).toBeVisible();
@@ -165,7 +165,7 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('«Надсилаємо…» і «Перевіряємо…» поки сервіс відповідає (затримка з адреси)', async ({ page }) => {
-    await fresh(page, '/login/?simDelay=auth.requestCode:1500,auth.verifyCode:1500');
+    await fresh(page, '/uk/login/?simDelay=auth.requestCode:1500,auth.verifyCode:1500');
     await page.getByLabel('Email').fill('slow@example.com');
     await sendBtn(page).click();
     await expect(page.locator('main [data-action="send-code"]')).toHaveText('Надсилаємо…');
@@ -177,14 +177,14 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('вхід недоступний і Google скасовано — з машини часу', async ({ page }) => {
-    await fresh(page, '/login/');
+    await fresh(page, '/uk/login/');
     await page.evaluate(() => window.__t2f?.setAuthUnavailable(true));
     await page.getByLabel('Email').fill('a@example.com');
     await sendBtn(page).click();
     await expect(page.getByRole('heading', { name: 'Вхід тимчасово недоступний' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Спробувати ще' })).toBeVisible();
     await page.evaluate(() => window.__t2f?.setAuthUnavailable(false));
-    await page.goto('/login/');
+    await page.goto('/uk/login/');
     // Перемикач діє лише після появи тестового API (раніше `?.` мовчки нічого не робив — гонка, 2026-11-09).
     await waitForTimeApi(page);
     await page.evaluate(() => window.__t2f?.setGoogleCancelled(true));
@@ -194,7 +194,7 @@ test.describe('S-AUTH · сторінка', () => {
   });
 
   test('забагато кодів — «Забагато спроб» з часом нового коду', async ({ page }) => {
-    await fresh(page, '/login/');
+    await fresh(page, '/uk/login/');
     await page.evaluate(() => {
       const now = Date.now();
       localStorage.setItem(
@@ -240,9 +240,11 @@ test.describe('S-AUTH · під час трансляції', () => {
     await expect(page.locator('[data-window="O-AUTH"]').getByRole('heading', { name: 'Акаунт створено' })).toBeVisible({ timeout: 5_000 });
     // Google — лише ім’я; «Готово» зберігає нік і закриває вікно, аватар у шапці — з новим ніком.
     await expect(page.locator('[data-window="O-AUTH"] [data-block="profile"]').getByLabel('Нік')).toHaveValue('Олена');
+    // «Олена» — нік автора імітованого чату (data/chat-script.json), сервіс профілю його не прийме: беремо вільний.
+    await page.locator('[data-window="O-AUTH"] [data-block="profile"]').getByLabel('Нік').fill('Оленка');
     await page.locator('[data-window="O-AUTH"]').getByRole('button', { name: 'Готово' }).click();
     await expect(page.locator('[data-window="O-AUTH"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Кабінет: Олена/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Кабінет: Оленка/ })).toBeVisible();
   });
 
   test('вікно входу: нова пошта з кодом — «Акаунт створено» (вікно не закривається саме); наявна — одразу входить', async ({ page }) => {

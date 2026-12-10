@@ -1,37 +1,37 @@
 /**
- * Демо англійською (рішення власника 2026-12-07, перевірка Creem; `lib/i18n/siteLocale.ts`): дані сайту свята
- * перекладаються ще до побудови набору, тож наявний код далі читає `name.uk` і нічого не знає про мову — так само,
+ * Дані сайту мовою сторінки (SPEC-25 AC-30…AC-32; демо англійською — рішення власника 2026-12-07, `lib/i18n/siteLocale.ts`):
+ * каталог перекладається ще до побудови набору, тож наявний код далі читає `name.uk` і нічого не знає про мову — так само,
  * як передстартовий сайт (`localizeDataset` у `lib/prelaunch/site.ts`).
- * - країни, міста, пам’ятки — `data/prelaunch/names/en.json` (ті самі назви, що на time2fest.com/en);
- * - «Як святкують» — розповіді `data/prelaunch/content/en.json`; країна без розповіді — без тексту (не українська заглушка);
- * - пам’ятки, назви демо-трансляцій і сценарій чату — `data/demo/en.json`.
- * Робоча й тестова збірки цим не користуються (`IS_DEMO_BUILD`).
+ * - країни, міста, пам’ятки — `data/prelaunch/names/<мова>.json` (ті самі назви, що на time2fest.com);
+ * - «Як святкують» — розповіді `data/prelaunch/content/<мова>.json`; країна без розповіді — без тексту (не українська заглушка);
+ * - пам’ятки, назви демо-трансляцій і сценарій чату — `data/demo/<мова>.json`.
+ * Функції чисті й беруть словники аргументом (`LocaleSources`); який саме набір потрапляє в пакет, вирішує
+ * `./localeSources` (лише мова збірки). Українська збірка цим не користується.
  */
-import namesEn from '@/data/prelaunch/names/en.json';
-import storiesEn from '@/data/prelaunch/content/en.json';
-import demoEn from '@/data/demo/en.json';
 import type { CountriesFile, ScheduleFile, StreamsFile } from './types';
 
-type Story = {
+export type Story = {
   text: string;
   traditions: { id: string; title: string; text: string; iconId?: string }[];
 };
 
-const NAMES = namesEn as unknown as {
+export type LocaleNames = {
   countries: Record<string, string>;
   cities: Record<string, string>;
   places: Record<string, string>;
 };
-const STORIES = storiesEn as unknown as Record<string, Story>;
-const DEMO = demoEn as unknown as {
+
+export type DemoDict = {
   landmarks: Record<string, string>;
   streams: Record<string, string>;
   chat: Record<string, string>;
 };
 
-const landmark = (uk: string) => DEMO.landmarks[uk] ?? NAMES.places[uk] ?? uk;
+export type LocaleSources = { names: LocaleNames; stories: Record<string, Story>; demo: DemoDict };
 
-export function englishSchedule(file: ScheduleFile): ScheduleFile {
+const landmarkOf = (src: LocaleSources, uk: string) => src.demo.landmarks[uk] ?? src.names.places[uk] ?? uk;
+
+export function localizeSchedule(file: ScheduleFile, src: LocaleSources): ScheduleFile {
   return {
     ...file,
     zones: file.zones.map((z) => ({
@@ -40,22 +40,22 @@ export function englishSchedule(file: ScheduleFile): ScheduleFile {
         ...c,
         cities: c.cities.map((ci) => ({
           ...ci,
-          name: { uk: NAMES.cities[ci.id] ?? ci.name.uk },
-          ...(ci.landmark ? { landmark: { uk: landmark(ci.landmark.uk) } } : {}),
+          name: { uk: src.names.cities[ci.id] ?? ci.name.uk },
+          ...(ci.landmark ? { landmark: { uk: landmarkOf(src, ci.landmark.uk) } } : {}),
         })),
       })),
     })),
   };
 }
 
-export function englishCountries(file: CountriesFile): CountriesFile {
+export function localizeCountries(file: CountriesFile, src: LocaleSources): CountriesFile {
   return {
     ...file,
     countries: file.countries.map((c) => {
-      const story = STORIES[c.iso];
+      const story = src.stories[c.iso];
       return {
         ...c,
-        name: { uk: NAMES.countries[c.iso] ?? c.name.uk },
+        name: { uk: src.names.countries[c.iso] ?? c.name.uk },
         howTo: story
           ? {
               ...c.howTo,
@@ -72,23 +72,24 @@ export function englishCountries(file: CountriesFile): CountriesFile {
   };
 }
 
-export function englishStreams(file: StreamsFile): StreamsFile {
+/** Назви демо-трансляцій цілком (ключ — українська назва з `streams.demo.json`). Робочі назви — через `lib/live/streamTitle`. */
+export function localizeStreams(file: StreamsFile, src: LocaleSources): StreamsFile {
   return {
     ...file,
     chains: file.chains.map((ch) => ({
       ...ch,
       sources: ch.sources.map((s) => ({
         ...s,
-        title: { uk: DEMO.streams[s.title.uk] ?? s.title.uk },
+        title: { uk: src.demo.streams[s.title.uk] ?? s.title.uk },
       })),
     })),
   };
 }
 
-/** Ніки й фрази сценарію чату: кожен рядок, що є в словнику, — англійською. */
-export function englishChatScript<T>(script: T): T {
+/** Ніки й фрази сценарію чату: кожен рядок, що є в словнику, — мовою сторінки. */
+export function localizeChatScript<T>(script: T, chat: Record<string, string>): T {
   const walk = (v: unknown): unknown => {
-    if (typeof v === 'string') return DEMO.chat[v] ?? v;
+    if (typeof v === 'string') return chat[v] ?? v;
     if (Array.isArray(v)) return v.map(walk);
     if (v && typeof v === 'object')
       return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));

@@ -21,6 +21,7 @@ import { RoomAddConfirm } from './RoomAddConfirm';
 
 import { isScheduleClosed } from '@time2fest/rules/time';
 import s from './nowNext.module.css';
+import { streamTitleOf } from '@/lib/live/streamTitle';
 
 /** Стан трансляції події для рядка статусу картки (чотири статуси — `Badge stream-status`). */
 export type EventCardStream = 'live' | 'expected' | 'possible' | 'countdown-only';
@@ -194,11 +195,8 @@ export function EventCard({
   // На сторінці кімнати «+» додає одразу й на телефоні (без підтвердження).
   const confirmFirst = stack && !roomPage;
   const plusLabel = inRoom ? t('roomIn', { city: title }) : t('roomAdd', { city: title });
-  const playingTitle = playing
-    ? (chains
-        .get(playing.eventId)
-        ?.sources.find((x) => x.id === playing.sourceId)?.title.uk ?? '')
-    : '';
+  const playingSource = playing ? chains.get(playing.eventId)?.sources.find((x) => x.id === playing.sourceId) : undefined;
+  const playingTitle = playingSource ? streamTitleOf(playingSource) : '';
 
   return (
     <article

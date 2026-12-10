@@ -6,6 +6,7 @@
  * (`StampArt`) і поруч — прапор, місто (до 2 рядків; довга назва — меншим шрифтом), «Країна · Новий рік 2027» і QR
  * «Скануй, щоб поділитися» з видимою короткою адресою. Низ QR — на рівні низу листівки. Кнопок немає: поділитися — з телефона.
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
 import { cn } from '@/components/primitives/cn';
@@ -33,7 +34,7 @@ export interface TvStampCardProps {
 export function TvStampCard({ eventId, city, countryName, flagCode, illustrationId, className }: TvStampCardProps) {
   const t = useTranslations('windows.achievement');
   const tTv = useTranslations('tv');
-  const stampText = t('stamped', { city: city.toLocaleUpperCase('uk') });
+  const stampText = t('stamped', { city: upperInSite(city) });
   const strip = flagGradient(flagCode);
 
   return (

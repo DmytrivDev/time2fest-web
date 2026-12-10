@@ -4,13 +4,18 @@
 
 import { IS_DEMO_BUILD } from '@/lib/env';
 import { useLocale, useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { usePrefestData, usePrefestSite } from '@/components/prefest/PrefestContext';
 import { rememberLocale, useLocaleLinks } from '@/components/prelaunch/LangSwitch';
 import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
-import type { Locale } from '@/i18n/locales';
+import { isLocale, type Locale } from '@/i18n/locales';
 import { getData } from '@/lib/data/load';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { rememberLocale as rememberSiteLocale } from '@/lib/i18n/langMemory';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { switchTarget } from '@/lib/i18n/switchTarget';
 import { saveDeviceSettings, type DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { useAccountStore } from '@/stores/account';
@@ -40,11 +45,17 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   const pageLocale = useLocale() as Locale;
   const links = useLocaleLinks();
   const guestLocale = useGuestStore((g) => g.locale);
-  const locale: string = site ? pageLocale : guestLocale;
+  const pathname = usePathname() ?? '/';
+  // Повний сайт (SPEC-25): мова — це збірка; вибір веде на цей самий розділ кабінету іншою мовою.
+  const locale: string = site ? pageLocale : FULL_SITE_BUILD ? SITE_LOCALE : guestLocale;
   const languages = site ? MENU_LANGUAGES.filter((l) => links.some((x) => x.locale === l.code)) : MENU_LANGUAGES;
   const setLanguage = (v: string) => {
     if (!site) {
       useGuestStore.setState({ locale: v as typeof guestLocale });
+      if (FULL_SITE_BUILD && isLocale(v) && v !== SITE_LOCALE) {
+        rememberSiteLocale(v);
+        window.location.assign(switchTarget(v, pathname, window.location.search, '#settings'));
+      }
       return;
     }
     const href = links.find((x) => x.locale === v)?.href;

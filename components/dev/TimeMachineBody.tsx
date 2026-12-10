@@ -7,6 +7,7 @@
  * півночі, щоб її можна було відмотати назад; потім поточною стає наступна. «На старт» — за 20 хв до півночі
  * Парижа (лише час); «Почати спочатку» — ще й новий гість.
  */
+import { SITE_INTL_TAG } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
@@ -18,6 +19,7 @@ import { useNow, useTimeMachine } from '@/lib/time/TimeProvider';
 import { resetDeviceState } from '@/stores/resetDevice';
 import ms from '@/components/shell/menu.module.css';
 import s from './time-machine.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 /** До найближчої півночі, с (від далекого до близького). */
 export const DEMO_JUMPS_NEAR = [10 * 60, 5 * 60, 30] as const;
@@ -80,7 +82,7 @@ export function TimeMachineBody() {
     } catch {
       /* сховище недоступне */
     }
-    window.location.assign('/');
+    window.location.assign(withBasePath('/'));
   };
 
   const card = (m: DemoMidnight, label: string, jumps: readonly number[], key: string) => (
@@ -120,7 +122,7 @@ export function TimeMachineBody() {
       <div className={s.clock}>
         <span className={s.label}>{t('now')}</span>
         <span className={s.time} data-demo-now="">
-          {new Date(now).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+          {new Date(now).toLocaleTimeString(SITE_INTL_TAG, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </span>
       </div>
       {near ? card(near, t('near'), DEMO_JUMPS_NEAR, 'near') : <p className={s.note}>{t('over')}</p>}

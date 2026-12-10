@@ -9,9 +9,9 @@ import { expect, test } from './fixtures/youtube-stub';
 const JS = /\/_next\/static\/.*\.js(\?|$)/;
 
 const CASES = [
-  { url: '/country/ukraina/', kind: 'country' },
-  { url: '/login/', kind: 'login' },
-  { url: '/schedule/', kind: 'schedule' },
+  { url: '/uk/country/ukraine/', kind: 'country' },
+  { url: '/uk/login/', kind: 'login' },
+  { url: '/uk/schedule/', kind: 'schedule' },
 ] as const;
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -24,7 +24,7 @@ test.beforeEach(async ({ page }, testInfo) => {
  * (у dev-збірці RSC-відповідь буває довшою за будь-яку фіксовану затримку чанків — тоді скелетон не встигав з’явитись).
  */
 async function navigateSlow(page: Page, url: string) {
-  await page.goto('/');
+  await page.goto('/uk/');
   await page.waitForFunction(() => Boolean((window as unknown as { next?: { router?: unknown } }).next?.router));
   // Головна догружає власні чанки (ліниві частини) — даємо їй завершити, щоб затримувати лише чанки цільової сторінки.
   await page.waitForTimeout(2500);

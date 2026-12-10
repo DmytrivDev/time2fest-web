@@ -22,6 +22,7 @@ import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { Icon, GoogleMark, type IconName } from '@/components/primitives/Icon';
 import s from './auth.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export { s as authStyles };
 
@@ -302,7 +303,7 @@ export function AgeLine({ mode, mt }: { mode: 'signin' | 'signup'; mt?: number }
     <p className={s.age} style={mtStyle(mt)}>
       {t.rich(mode === 'signup' ? 'ageSignup' : 'ageSignin', {
         terms: (c) => (
-          <a href={path('terms')} target="_blank" rel="noopener" className="t2f-focus">
+          <a href={withBasePath(path('terms'))} target="_blank" rel="noopener" className="t2f-focus">
             {c}
           </a>
         ),

@@ -52,7 +52,7 @@ test.describe('портрет 834 × 1194', () => {
 
   test('головна: кегль 16 px, «Зараз і далі» сіткою по 3, «Дивляться люди» в рядку часу, «Першого ряду» немає', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/');
+    await gotoAt(page, AT, 1, '/uk/');
     expect(await rootPx(page)).toBe(16);
     const section = page.locator('[data-now-next][data-layout="grid"]');
     await expect(section).toBeVisible();
@@ -78,7 +78,7 @@ test.describe('портрет 834 × 1194', () => {
 
   test('паспорт: поля 32 px (вада T1), наступний штамп і «що робити» поруч', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/passport/');
+    await gotoAt(page, AT, 1, '/uk/passport/');
     const h1 = page.getByRole('heading', { level: 1 });
     await expect(h1).toBeVisible();
     expect(Math.round((await h1.boundingBox())!.x)).toBe(32);
@@ -95,7 +95,7 @@ test.describe('портрет 768 × 1024', () => {
 
   test('кегль пропорційно менший (×0,92), горизонтальної прокрутки немає', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/');
+    await gotoAt(page, AT, 1, '/uk/');
     expect(await rootPx(page)).toBe(14.75);
     expect(await noHScroll(page)).toBe(true);
   });
@@ -115,7 +115,7 @@ test.describe('портрет 768 × 1024', () => {
       const state = { v: 1, id: 'g-e2e-tablet-room', nightId: '2026-27', room };
       if (!localStorage.getItem('t2f:guest:v1')) localStorage.setItem('t2f:guest:v1', JSON.stringify({ state, version: 1 }));
     });
-    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/room/');
+    await gotoAt(page, '2027-01-01T01:50:00+02:00', 0, '/uk/room/');
     const slots = page.locator('[data-player-slot^="room:"]');
     await expect(slots).toHaveCount(3);
     for (const b of await slots.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
@@ -130,7 +130,7 @@ test.describe('альбом 1024 × 768', () => {
 
   test('головна: кегль 16 px, перемикач «Зараз і далі» не накриває підпис (T2)', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/');
+    await gotoAt(page, AT, 1, '/uk/');
     expect(await rootPx(page)).toBe(16);
     const section = page.locator('[data-now-next][data-layout="carousel"]');
     await expect(section).toBeVisible();
@@ -144,7 +144,7 @@ test.describe('альбом 1024 × 768', () => {
 
   test('паспорт: наступний штамп і «що робити» поруч', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/passport/');
+    await gotoAt(page, AT, 1, '/uk/passport/');
     const tile = await page.locator('[data-next="zone"]').boundingBox();
     const block = await page.locator('[data-next-block]').boundingBox();
     expect(Math.round(tile!.y)).toBe(Math.round(block!.y));

@@ -12,9 +12,9 @@ export type SkipTarget = keyof typeof SKIP_TARGETS;
 
 // TODO(i18n): перенести в messages/uk.json, коли з’явиться розділ shell.
 const LABELS: Record<SkipTarget, string> = {
-  content: inSiteLocale({ uk: 'Перейти до вмісту', en: 'Skip to content' }),
-  chat: inSiteLocale({ uk: 'Перейти до чату', en: 'Skip to chat' }),
-  map: inSiteLocale({ uk: 'Перейти до мапи', en: 'Skip to map' }),
+  content: inSiteLocale({ uk: 'Перейти до вмісту', en: 'Skip to content', es: 'Saltar al contenido', fr: 'Aller au contenu' }),
+  chat: inSiteLocale({ uk: 'Перейти до чату', en: 'Skip to chat', es: 'Saltar al chat', fr: 'Aller au chat' }),
+  map: inSiteLocale({ uk: 'Перейти до мапи', en: 'Skip to map', es: 'Saltar al mapa', fr: 'Aller à la carte' }),
 };
 
 export interface SkipLinksProps {
@@ -29,7 +29,7 @@ export interface SkipLinksProps {
  */
 export function SkipLinks({ targets = ['content', 'chat', 'map'], className }: SkipLinksProps) {
   return (
-    <nav aria-label={inSiteLocale({ uk: 'Швидкі переходи', en: 'Quick links' })} className={cn('t2f-skip-links', className)}>
+    <nav aria-label={inSiteLocale({ uk: 'Швидкі переходи', en: 'Quick links', es: 'Enlaces rápidos', fr: 'Liens rapides' })} className={cn('t2f-skip-links', className)}>
       <ul className="m-0 list-none p-0">
         {targets.map((t) => (
           <li key={t}>

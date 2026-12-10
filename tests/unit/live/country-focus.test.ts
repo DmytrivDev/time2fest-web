@@ -10,15 +10,15 @@ const br = data.countriesByIso.get('BR')!;
 
 describe('countryHref', () => {
   it('без уточнення — сторінка країни; з подією — ?e=, з поясом — ?zone= (закодовано)', () => {
-    expect(countryHref(br)).toBe('/country/brazyliia/');
-    expect(countryHref(br, { eventId: 'evt_rio-de-janeiro_2027' })).toBe('/country/brazyliia/?e=evt_rio-de-janeiro_2027');
-    expect(countryHref(br, { zoneId: 'utc+0100' })).toBe('/country/brazyliia/?zone=utc%2B0100');
+    expect(countryHref(br)).toBe('/country/brazil/');
+    expect(countryHref(br, { eventId: 'evt_rio-de-janeiro_2027' })).toBe('/country/brazil/?e=evt_rio-de-janeiro_2027');
+    expect(countryHref(br, { zoneId: 'utc+0100' })).toBe('/country/brazil/?zone=utc%2B0100');
   });
 
   it('«Зараз і далі»: картка Ріо-де-Жанейро веде саме на Ріо', () => {
     const items = nowNextItems(data, Date.parse('2027-01-01T03:55:00+02:00'), []);
     const rio = items.find((i) => i.id === 'evt_rio-de-janeiro_2027');
-    expect(rio?.href).toBe('/country/brazyliia/?e=evt_rio-de-janeiro_2027');
+    expect(rio?.href).toBe('/country/brazil/?e=evt_rio-de-janeiro_2027');
   });
 });
 

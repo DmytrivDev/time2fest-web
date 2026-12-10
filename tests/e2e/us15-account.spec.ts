@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 });
 
 async function signedIn(page: Page, pass = false) {
-  await page.goto('/');
+  await page.goto('/uk/');
   await page.evaluate((hasPass) => {
     localStorage.setItem(
       't2f:auth:v1',
@@ -27,11 +27,11 @@ async function signedIn(page: Page, pass = false) {
     }
     localStorage.removeItem('t2f:account:v1');
   }, pass);
-  await page.goto('/account/');
+  await page.goto('/uk/account/');
 }
 
 test('гість — на сторінку входу', async ({ page }) => {
-  await page.goto('/account/');
+  await page.goto('/uk/account/');
   await expect(page).toHaveURL(/\/login\/?/);
 });
 

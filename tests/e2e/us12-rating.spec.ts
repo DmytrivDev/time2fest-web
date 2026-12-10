@@ -61,7 +61,7 @@ test.describe('сторінка рейтингу', () => {
 
   test('відлік, оцінка з підтвердженням, «Твоя оцінка» в списку, фільтр «Де я був»', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/rating/');
+    await gotoAt(page, AT, 1, '/uk/rating/');
     await expect(page.getByRole('heading', { level: 1, name: 'Рейтинг святкувань' })).toBeVisible();
     await expect(page.locator('[data-rating-countdown="open"] [role="timer"]')).toBeVisible();
     // Київ уже оцінений — оцінити лишаються Окленд і Дубай.
@@ -95,7 +95,7 @@ test.describe('сторінка рейтингу', () => {
 
   test('сторінка країни після півночі: чіп «★ … · …-е місце ›» веде в рейтинг', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 1, '/country/ukraina/');
+    await gotoAt(page, AT, 1, '/uk/country/ukraine/');
     const chip = page.locator('[data-rating-chip]:visible');
     await expect(chip).toHaveText(/\d,\d · \d+-(ше|ге|тє|те|ме|ве) місце/);
     await chip.click();
@@ -106,7 +106,7 @@ test.describe('сторінка рейтингу', () => {
 test('ТВ: вкладка «Рейтинг» — топ-5 і QR «Оціни з телефона»', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'tv', 'Лише режим вечірки');
   await seed(page);
-  await gotoAt(page, AT, 1, '/tv/');
+  await gotoAt(page, AT, 1, '/uk/tv/');
   await page.getByRole('tab', { name: /Рейтинг/ }).click();
   const tab = page.locator('[data-tv-rating]');
   await expect(tab.locator('li')).toHaveCount(5);

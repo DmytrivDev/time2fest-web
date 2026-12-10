@@ -228,7 +228,7 @@ export function createSimChat(): ChatService {
       const text = findMessage(id)?.text;
       if (!text) return fail('not_found');
       if (aiCeilingExhausted) return fail('rate_limited', { reason: 'translate-limit' });
-      return ok(cannedTranslation(text) ?? `[${inSiteLocale({ uk: 'переклад', en: 'translation' })}] ${text}`);
+      return ok(cannedTranslation(text) ?? `[${inSiteLocale({ uk: 'переклад', en: 'translation', es: 'traducción', fr: 'traduction' })}] ${text}`);
     },
     async checkNick(nick) {
       const taken = CHAT_SCRIPT.authors.some((a) => a.nick.toLowerCase() === nick.trim().toLowerCase());

@@ -16,6 +16,7 @@ import { loadRoundFlags } from '@/lib/flags/roundFlags';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import { passportSvg, summarySvg, type SummaryText } from '@/lib/passport/summaryImage';
 import type { PassportStamp } from '@/lib/passport/passport';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export interface ShareSummary {
   name: string;
@@ -70,7 +71,7 @@ function RouteShare({ data }: { data: ShareSummary }) {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   return (
     <ShareContent
-      data={{ place: data.route, time: '', url: `${origin}/` }}
+      data={{ place: data.route, time: '', url: `${origin}${withBasePath('/')}` }}
       svgFor={svgFor}
       shareText={t('shareText', { countries: data.stats[1]?.value ?? '', continents: data.stats[2]?.value ?? '' })}
       previewAlt={t('previewAlt', { route: data.route })}
@@ -89,7 +90,7 @@ function PassportCardShare({ data }: { data: ShareSummary }) {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   return (
     <ShareContent
-      data={{ place: data.route, time: '', url: `${origin}/` }}
+      data={{ place: data.route, time: '', url: `${origin}${withBasePath('/')}` }}
       svgFor={svgFor}
       shareText={t('shareText', { countries: data.stats[1]?.value ?? '', continents: data.stats[2]?.value ?? '' })}
       previewAlt={t('previewAltPassport', { cities: data.rows.map((r) => r.city).join(', ') })}

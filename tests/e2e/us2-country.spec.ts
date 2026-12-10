@@ -26,9 +26,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 });
 test.describe.configure({ timeout: 90_000 });
 
-const GB = '/country/velyka-brytaniia/';
-const FR = '/country/frantsiia/';
-const SN = '/country/senehal/';
+const GB = '/uk/country/united-kingdom/';
+const FR = '/uk/country/france/';
+const SN = '/uk/country/senegal/';
 const LONDON_1 = 'zMCea32gpmg';
 const LONDON_2 = 'MXmzsjABC-U';
 const PARIS_1 = 'QI-PPEW2Bgc';
@@ -85,7 +85,7 @@ test.describe('US2 · сторінка країни', () => {
     await expect(page.getByRole('button', { name: 'Звук увімкнено' })).toBeVisible();
     await expect(streamRow(page, 'src_london_2').locator('button[aria-pressed="true"]')).toHaveCount(1);
     await expect(caption(page).last()).toContainText('Лондон · Темза й Лондонський міст');
-    await expect(page).toHaveURL(/\/country\/velyka-brytaniia\/?(\?.*)?$/);
+    await expect(page).toHaveURL(/\/country\/united-kingdom\/?(\?.*)?$/);
 
     await expectPlayerMinSize(page);
     await expectNothingOverPlayer(page);
@@ -169,7 +169,7 @@ test.describe('US2 · сторінка країни', () => {
     expect(after.loadVideoById).toBe(before.loadVideoById);
     expect(after.created).toBe(1);
     expect(await videoId(ytStub)).toBe(LONDON_1);
-    await expect(page).toHaveURL(/\/country\/velyka-brytaniia\//);
+    await expect(page).toHaveURL(/\/country\/united-kingdom\//);
   });
 
   test('«Лишитися тут ›» → пульт: та сама трансляція, відео не перезапускається', async ({ page, ytStub }) => {
@@ -178,7 +178,7 @@ test.describe('US2 · сторінка країни', () => {
     const iframeId = await ytStub.iframeId();
     const before = await ytStub.counters();
     await page.getByRole('link', { name: /Лишитися тут/ }).click();
-    await expect(page).toHaveURL(/\/country\/velyka-brytaniia\/?(\?e=[^&]+)?$/);
+    await expect(page).toHaveURL(/\/country\/united-kingdom\/?(\?e=[^&]+)?$/);
     await expect(block(page)).toBeVisible();
     await expect(streamRow(page, 'src_london_1')).toHaveAttribute('data-current', /.*/);
 
@@ -203,7 +203,7 @@ test.describe('US2 · сторінка країни', () => {
       expect(pages.length).toBe(countries.length);
     }
 
-    const res = await request.get('/country/no-such-country/');
+    const res = await request.get('/uk/country/no-such-country/');
     expect(res.status()).toBe(404);
     const ok = await page.goto(SN);
     expect(ok?.status()).toBe(200);
@@ -216,7 +216,7 @@ test.describe('US2 · сторінка країни', () => {
  * за Києвом (північ 17:00), вебкамери Токіо вже йдуть.
  */
 test.describe('US2 · головне святкування країни', () => {
-  const JP = '/country/yaponiia/';
+  const JP = '/uk/country/japan/';
   const TOKYO_MAIN = 'dfVK7ld38Ys';
   const SHINJUKU = 'GLQhbRGv5qU';
 
@@ -272,31 +272,31 @@ test.describe('сторінка країни відкриває пояс і мі
       : page.locator('[data-country-header] [data-zone-option][aria-checked="true"]');
 
   test('«Зараз і далі» на головній: Ріо-де-Жанейро → Бразилія, UTC−3 (а не перший пояс, що вже грає)', async ({ page }) => {
-    await gotoAt(page, '2027-01-01T03:55:00+02:00', 0, '/');
-    const rio = page.locator('a[href*="/country/brazyliia/"]').filter({ hasText: 'Ріо-де-Жанейро' }).first();
+    await gotoAt(page, '2027-01-01T03:55:00+02:00', 0, '/uk/');
+    const rio = page.locator('a[href*="/uk/country/brazil/"]').filter({ hasText: 'Ріо-де-Жанейро' }).first();
     await expect(rio).toHaveAttribute('href', /\?e=evt_rio-de-janeiro_2027/);
     await rio.scrollIntoViewIfNeeded();
     await rio.click();
     // дев-сервер віддає RSC сторінки не одразу
-    await expect(page).toHaveURL(/\/country\/brazyliia\/\?e=evt_rio-de-janeiro_2027/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/country\/brazil\/\?e=evt_rio-de-janeiro_2027/, { timeout: 30_000 });
     await expect(selectedZone(page)).toContainText('UTC−3');
     await expect(selectedZone(page)).toContainText('Ріо-де-Жанейро');
     await expect(page.locator('#player-title')).toContainText('Ріо');
   });
 
   test('пряма адреса: Австралія ?e=Перт → UTC+8; США ?zone=UTC−8 → Лос-Анджелес; без параметрів — як було', async ({ page }) => {
-    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/country/avstraliia/?e=evt_perth_2027');
+    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/australia/?e=evt_perth_2027');
     await expect(selectedZone(page)).toContainText('UTC+8');
-    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, `/country/ssha/?zone=${encodeURIComponent('utc-0800')}`);
+    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, `/uk/country/united-states/?zone=${encodeURIComponent('utc-0800')}`);
     await expect(selectedZone(page)).toContainText('UTC−8');
     // Подія з іншої країни чи невідомий пояс — ігноруються (пояс за замовчуванням).
-    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/country/ssha/?e=evt_perth_2027');
+    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/united-states/?e=evt_perth_2027');
     await expect(selectedZone(page)).toContainText('UTC−5');
   });
 
   test('та сама сторінка, інше місто в «Зараз і далі» — пояс перемикається', async ({ page }) => {
     // Після півночі Ріо (+45 хв) на сторінці — «Зараз і далі» з Манаусом (UTC−4).
-    await gotoAt(page, '2027-01-01T05:45:00+02:00', 0, '/country/brazyliia/?e=evt_rio-de-janeiro_2027');
+    await gotoAt(page, '2027-01-01T05:45:00+02:00', 0, '/uk/country/brazil/?e=evt_rio-de-janeiro_2027');
     await expect(selectedZone(page)).toContainText('UTC−3');
     const manaus = page.locator('a[href*="?e=evt_manaus_2027"]').first();
     await manaus.scrollIntoViewIfNeeded();

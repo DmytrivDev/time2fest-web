@@ -45,7 +45,7 @@ async function skipWelcome(page: Page) {
 
 async function openTv(page: Page, ytStub: YouTubeStub, iso: string, speed = 1, welcomed = true) {
   if (welcomed) await skipWelcome(page);
-  await gotoAt(page, iso, speed, '/tv/');
+  await gotoAt(page, iso, speed, '/uk/tv/');
   await ytStub.waitForPlayer();
 }
 
@@ -547,7 +547,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   }) => {
     // 00:20 UTC: ефір уже в наступному слоті (Азорські острови, трансляції немає).
     await skipWelcome(page);
-    await gotoAt(page, '2027-01-01T00:20:00Z', 0, '/tv/');
+    await gotoAt(page, '2027-01-01T00:20:00Z', 0, '/uk/tv/');
     await expect(page.locator('[data-tv-scene]')).toBeVisible();
     await expect(sidebar(page)).toHaveAttribute('data-tv-mode', 'scene');
     await expect(sidebar(page).locator('[data-tv-status="countdown-only"]')).toBeVisible();
@@ -567,7 +567,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   }) => {
     // Північ Азорських островів — 01:00 UTC; +5 с.
     await skipWelcome(page);
-    await gotoAt(page, '2027-01-01T01:00:05Z', 0, '/tv/');
+    await gotoAt(page, '2027-01-01T01:00:05Z', 0, '/uk/tv/');
     await expect(page.locator('[data-tv-scene]')).toBeVisible();
     await expect(page.locator('[data-tv-scene] [data-scene-celebrate]')).toContainText('З Новим роком!');
     await expect(page.getByRole('timer')).toHaveCount(0);
@@ -578,12 +578,12 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   }) => {
     await skipWelcome(page);
     for (const at of ['2027-01-01T14:30:00+02:00', '2027-01-01T15:59:30+02:00']) {
-      await gotoAt(page, at, 0, '/tv/');
+      await gotoAt(page, at, 0, '/uk/tv/');
       await expect(sidebar(page)).toHaveAttribute('data-tv-mode', 'moment');
       await expect(sidebar(page)).not.toContainText('Свято завершено');
       await expect(met(page)).toContainText(/зустріл[аи] Новий рік/);
     }
-    await gotoAt(page, '2027-01-01T16:01:30+02:00', 0, '/tv/');
+    await gotoAt(page, '2027-01-01T16:01:30+02:00', 0, '/uk/tv/');
     await expect(sidebar(page)).toHaveAttribute('data-tv-mode', 'over');
     await expect(sidebar(page)).toContainText('Свято завершено. З Новим роком!');
   });
@@ -591,7 +591,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   test('без трансляції, після салюту: на місці відліку — рік, що настав («2027», рішення 2026-11-14), не 00:00:00', async ({ page }) => {
     // Північ Азорських островів — 01:00 UTC; +2 хв — салют (40 с) минув, подія ще на екрані.
     await skipWelcome(page);
-    await gotoAt(page, '2027-01-01T01:02:00Z', 0, '/tv/');
+    await gotoAt(page, '2027-01-01T01:02:00Z', 0, '/uk/tv/');
     await expect(page.locator('[data-tv-scene] [data-tv-scene-year="2027"]')).toBeVisible();
     await expect(page.locator('[data-tv-scene]')).toContainText('північ настала');
     await expect(page.locator('[data-tv-scene]')).not.toContainText('00:00:00');
@@ -629,7 +629,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
 
   test('телефон: інформаційна сторінка замість режиму вечірки, без плеєра', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/tv/');
+    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/tv/');
     // `/tv` на телефоні веде на сторінку сайту `/tv-info/` (шапка, чат); машина часу переходить разом.
     await expect(page).toHaveURL(/\/tv-info\/\?t=/);
     const info = page.locator('[data-tv-phone]');
@@ -650,7 +650,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
     await openTv(page, ytStub, '2027-01-01T01:38:00+02:00', 0);
     await expect(sidebar(page).getByRole('link', { name: /Про режим вечірки/ })).toHaveAttribute('href', /\/tv-info\/?$/);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/tv-info/');
+    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/tv-info/');
     const info = page.locator('[data-tv-phone]');
     await expect(info.getByRole('link', { name: 'Увімкнути режим вечірки' })).toHaveAttribute('href', /\/tv\/?$/);
     await expect(info.getByRole('link', { name: /Відкрити тут/ })).toBeVisible();
@@ -661,7 +661,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
 
   test('телефон: «Увімкнути режим вечірки» сховано (на телефоні режиму немає)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/tv-info/');
+    await gotoAt(page, '2027-01-01T01:38:00+02:00', 0, '/uk/tv-info/');
     await expect(page.locator('[data-tv-phone]').getByRole('link', { name: 'Увімкнути режим вечірки' })).toBeHidden();
   });
 

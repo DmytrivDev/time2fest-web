@@ -42,7 +42,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 const AT = '2027-01-01T01:38:00+02:00';
 
 test('гість: вхід у картці (Google чи пошта) замість оплати, посилання на умови й конфіденційність', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/pass/');
+  await gotoAt(page, AT, 1, '/uk/pass/');
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();
   const card = page.locator('[data-row="card-sign-in"]');
   await expect(card.getByRole('button', { name: 'Продовжити з Google' })).toBeVisible();
@@ -50,13 +50,13 @@ test('гість: вхід у картці (Google чи пошта) заміст
   // Без входу ні згод, ні кнопки оплати.
   await expect(page.locator('[data-action="pay"]')).toHaveCount(0);
   await expect(page.locator('[data-consent="age18"]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Політикою конфіденційності' })).toHaveAttribute('href', '/privacy/');
+  await expect(page.getByRole('link', { name: 'Політикою конфіденційності' })).toHaveAttribute('href', '/uk/privacy/');
   // Жодного «мертвого» посилання на `#` у вмісті сторінки.
   await expect(page.locator('main a[href="#"]')).toHaveCount(0);
 });
 
 test('вхід кодом у картці → форма «Оформити на свій акаунт» → пас на акаунті', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/pass/');
+  await gotoAt(page, AT, 1, '/uk/pass/');
   await signInByCode(page, 'paid@example.com');
   await expect(page.locator('[data-row="card-sign-in"]')).toHaveCount(0);
   await expect(page.getByText('paid@example.com').first()).toBeVisible();
@@ -66,7 +66,7 @@ test('вхід кодом у картці → форма «Оформити на
 });
 
 test('Google у картці: після входу картка зникає, лишаються згоди й «Оформити пас»', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/pass/');
+  await gotoAt(page, AT, 1, '/uk/pass/');
   await page.locator('[data-row="card-sign-in"]').getByRole('button', { name: 'Продовжити з Google' }).click();
   await expect(page.locator('[data-row="card-sign-in"]')).toHaveCount(0, { timeout: 30_000 });
   await expect(page.locator('[data-consent="age18"]')).toBeVisible();
@@ -78,7 +78,7 @@ test('Google у картці: після входу картка зникає, �
 
 test('оплата після входу: «Чекаємо підтвердження» переживає перезавантаження → «Пас активний» → «Твій пас уже діє»', async ({ page }) => {
   // Швидкість 1: 30 с «Чекаємо підтвердження» не мають минути, поки сторінка перезавантажується.
-  await gotoAt(page, AT, 1, '/pass/');
+  await gotoAt(page, AT, 1, '/uk/pass/');
   await page.evaluate(() => (window as unknown as { __t2f: { setPayResult(r: string): void } }).__t2f.setPayResult('pending'));
   await signInByCode(page, 'olena@example.com');
   await consentAndBuy(page);
@@ -95,8 +95,8 @@ test('оплата після входу: «Чекаємо підтвердже�
   await page.reload();
   const active = page.locator('[data-phase="active"]');
   await expect(active).toContainText('Твій пас уже діє');
-  await expect(active.getByRole('link', { name: 'Мій паспорт Нових років' })).toHaveAttribute('href', '/passport/');
-  await expect(active.getByRole('link', { name: 'Допомога' })).toHaveAttribute('href', '/help/');
+  await expect(active.getByRole('link', { name: 'Мій паспорт Нових років' })).toHaveAttribute('href', '/uk/passport/');
+  await expect(active.getByRole('link', { name: 'Допомога' })).toHaveAttribute('href', '/uk/help/');
 });
 
 /** Старий стан пристрою: пас гостя без входу (до правки 2026-11-10 так лишалось після виходу й скидання). */
@@ -127,7 +127,7 @@ test('без входу паса немає: старий «пас на прис
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem('t2f:guest:v1', JSON.stringify({ state, version: 1 }));
   }, STALE_GUEST);
-  await gotoAt(page, AT, 1, '/pass/');
+  await gotoAt(page, AT, 1, '/uk/pass/');
   await expect(page.locator('[data-row="card-sign-in"]')).toBeVisible();
   await expect(page.locator('[data-phase="active"]')).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText('Твій пас уже діє');
@@ -136,11 +136,11 @@ test('без входу паса немає: старий «пас на прис
 });
 
 test('вхід Google без оплати пасу не дає; оплата дає; вихід знімає; «Скинути стан гостя» стирає все', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/login/');
+  await gotoAt(page, AT, 1, '/uk/login/');
   await page.getByRole('button', { name: /Google/ }).first().click();
   await page.getByRole('button', { name: 'Готово' }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
-  await gotoAt(page, AT, 1, '/pass/');
+  await page.waitForURL((u) => !u.pathname.startsWith('/uk/login'));
+  await gotoAt(page, AT, 1, '/uk/pass/');
   // Увійшов, але паса немає — форма оформлення для того, хто увійшов.
   await expect(page.locator('[data-phase="active"]')).toHaveCount(0);
   await consentAndBuy(page);
@@ -160,16 +160,16 @@ test('вхід Google без оплати пасу не дає; оплата д�
   await page.reload();
   await waitForTimeApi(page);
   // Знову Google — акаунт новий, паса немає.
-  await gotoAt(page, AT, 1, '/login/');
+  await gotoAt(page, AT, 1, '/uk/login/');
   await page.getByRole('button', { name: /Google/ }).first().click();
   await page.getByRole('button', { name: 'Готово' }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
-  await gotoAt(page, AT, 1, '/pass/');
+  await page.waitForURL((u) => !u.pathname.startsWith('/uk/login'));
+  await gotoAt(page, AT, 1, '/uk/pass/');
   await expect(page.locator('[data-phase="active"]')).toHaveCount(0);
 });
 
 test('сторінка входу: «Оформити пас» веде на сторінку «Новорічний пас»', async ({ page }) => {
-  await gotoAt(page, AT, 1, '/login/');
+  await gotoAt(page, AT, 1, '/uk/login/');
   await page.locator('[data-block="pass-hint"] [data-action="get-pass"]').click();
   await page.waitForURL(/\/pass\//);
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();

@@ -8,6 +8,7 @@ import http from 'node:http';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveNotFound, resolveFile } from './lib/staticResolve.mjs';
 import { resolveWorktree } from './lib/worktree.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -34,29 +35,6 @@ const TYPES = {
 const wt = resolveWorktree(here, process.env);
 const webPort = wt.ports.web;
 const serverPort = wt.ports.server;
-
-/** @param {string} urlPath @returns {string | null} an existing file under out-int, else null */
-function resolveFile(urlPath) {
-  let decoded;
-  try {
-    decoded = decodeURIComponent(urlPath);
-  } catch {
-    return null;
-  }
-  if (decoded.includes('\0')) return null;
-  const base = path.resolve(outDir);
-  const candidates = decoded.endsWith('/') ? [path.join(decoded, 'index.html')] : [decoded, path.join(decoded, 'index.html')];
-  for (const c of candidates) {
-    const full = path.resolve(base, '.' + path.sep + c);
-    if (full !== base && !full.startsWith(base + path.sep)) return null;
-    try {
-      if (fs.statSync(full).isFile()) return full;
-    } catch {
-      /* try next */
-    }
-  }
-  return null;
-}
 
 /** @param {http.IncomingMessage} req @param {http.ServerResponse} res */
 function proxy(req, res) {
@@ -85,14 +63,14 @@ function handle(req, res) {
     proxy(req, res);
     return;
   }
-  const file = resolveFile(url.pathname);
+  const file = resolveFile(outDir, url.pathname);
   if (file) {
     res.writeHead(200, { 'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
     return;
   }
-  const notFound = path.join(outDir, '404.html');
-  if (fs.existsSync(notFound)) {
+  const notFound = resolveNotFound(outDir, url.pathname);
+  if (notFound) {
     res.writeHead(404, { 'content-type': TYPES['.html'] });
     fs.createReadStream(notFound).pipe(res);
   } else {

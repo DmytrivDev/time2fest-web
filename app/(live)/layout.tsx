@@ -64,7 +64,7 @@ function LiveShell({ children }: { children: ReactNode }) {
                     {children}
                   </main>
                   {/* ChatPanel порталиться в #chat-slot; ChatSlotPanel (P18) — теж. */}
-                  <aside id="chat" aria-label={inSiteLocale({ uk: 'Чат', en: 'Chat' })} className={styles.chat}>
+                  <aside id="chat" aria-label={inSiteLocale({ uk: 'Чат', en: 'Chat', es: 'Chat', fr: 'Chat' })} className={styles.chat}>
                     {/* id = CHAT_SLOT_ID з Panel.tsx (константу з клієнтського модуля в серверний макет не імпортуємо). */}
                     <div id="chat-slot" className={styles.chatSlot} />
                   </aside>

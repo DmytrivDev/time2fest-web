@@ -9,6 +9,8 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { IS_DEMO_BUILD } from '@/lib/env';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import type {
   GuestConsent,
   GuestRoomWindow,
@@ -45,7 +47,8 @@ export function createDefaultGuest(): GuestState {
   return {
     v: GUEST_VERSION,
     id: newGuestId(),
-    locale: 'uk',
+    // Демо лишається як було (SPEC-25 AC-49): 'uk'.
+    locale: IS_DEMO_BUILD ? 'uk' : SITE_LOCALE,
     consent: { answered: false, necessary: true, analytics: false, marketing: false, facebookVideo: false },
     reducedMotion: false,
     chatHidden: false,

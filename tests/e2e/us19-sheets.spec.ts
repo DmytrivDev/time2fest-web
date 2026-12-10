@@ -86,7 +86,7 @@ for (const vp of [
     test('сторінка з відео: меню, «Ще дії» й «Сказати тост» — під відео, чат — під смугою тостів', async ({ page }) => {
       test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
       await seed(page);
-      await gotoAt(page, AT, 0, '/');
+      await gotoAt(page, AT, 0, '/uk/');
       const g = await geometry(page);
       expect(g.video).toBeGreaterThan(0);
       expect(g.above).toBeGreaterThan(g.video);
@@ -120,7 +120,7 @@ for (const vp of [
       await expect.poll(async () => Math.abs((await dock.boundingBox())!.y - g.above)).toBeLessThanOrEqual(3);
     });
 
-    for (const path of ['/countries/', '/pass/', '/login/']) {
+    for (const path of ['/uk/countries/', '/uk/pass/', '/uk/login/']) {
       test(`сторінка без відео ${path}: меню — на рівні шапка + 16:9`, async ({ page }) => {
         await seed(page);
         await gotoAt(page, AT, 0, path);
@@ -136,7 +136,7 @@ for (const vp of [
 
     test('перехід між сторінками не лишає відкритої чи порожньої шторки', async ({ page }) => {
       await seed(page);
-      await gotoAt(page, AT, 1, '/');
+      await gotoAt(page, AT, 1, '/uk/');
       // Меню → «Країни й міста».
       await menuButton(page).click();
       await openSheet(page).first().getByRole('link', { name: /Країни/ }).first().click();
@@ -147,12 +147,12 @@ for (const vp of [
       // Відкрите меню й перехід посиланням зі сторінки (картка країни).
       // Сторінка вже не скелетон: картки країн на місці (під навантаженням — не одразу).
       await expect
-        .poll(() => page.evaluate(() => [...document.querySelectorAll('main a[href^="/country/"]')].some((x) => x.getBoundingClientRect().height > 0)))
+        .poll(() => page.evaluate(() => [...document.querySelectorAll('main a[href^="/uk/country/"]')].some((x) => x.getBoundingClientRect().height > 0)))
         .toBe(true);
       await menuButton(page).click();
       await expect(openSheet(page).first()).toBeVisible();
       await page.evaluate(() => {
-        const a = [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/country/"]')].find((x) => x.getBoundingClientRect().height > 0);
+        const a = [...document.querySelectorAll<HTMLAnchorElement>('main a[href^="/uk/country/"]')].find((x) => x.getBoundingClientRect().height > 0);
         a?.click();
       });
       await expect(page).toHaveURL(/\/country\//, { timeout: 20_000 });
@@ -167,14 +167,14 @@ for (const vp of [
 
     test('«Режим вечірки» в меню й «Ще дії» веде на /tv-info/', async ({ page }) => {
       await seed(page);
-      await gotoAt(page, AT, 0, '/');
+      await gotoAt(page, AT, 0, '/uk/');
       await menuButton(page).click();
-      await expect(openSheet(page).first().getByRole('link', { name: /Режим вечірки/ })).toHaveAttribute('href', /^\/tv-info\/?$/);
+      await expect(openSheet(page).first().getByRole('link', { name: /Режим вечірки/ })).toHaveAttribute('href', /^\/uk\/tv-info\/?$/);
       await page.keyboard.press('Escape');
       await page.locator('button[aria-label="Ще дії"]').filter({ visible: true }).first().click();
-      await expect(openSheet(page).first().getByRole('link', { name: /Режим вечірки/ })).toHaveAttribute('href', /^\/tv-info\/?$/);
+      await expect(openSheet(page).first().getByRole('link', { name: /Режим вечірки/ })).toHaveAttribute('href', /^\/uk\/tv-info\/?$/);
       // Футер на телефоні — акордеони: посилання в DOM, хоч і згорнуте.
-      await expect(page.locator('footer a').filter({ hasText: 'Режим вечірки' })).toHaveAttribute('href', /^\/tv-info\/?$/);
+      await expect(page.locator('footer a').filter({ hasText: 'Режим вечірки' })).toHaveAttribute('href', /^\/uk\/tv-info\/?$/);
     });
   });
 }
@@ -183,8 +183,8 @@ test.describe('десктоп 1520 × 900', () => {
   test.use({ viewport: { width: 1520, height: 900 } });
   test('«Режим вечірки» веде на сам режим /tv/', async ({ page }) => {
     await seed(page);
-    await gotoAt(page, AT, 0, '/');
-    await expect(page.getByRole('main').getByRole('link', { name: 'Режим вечірки' })).toHaveAttribute('href', /^\/tv\/?$/);
-    await expect(page.locator('footer').getByRole('link', { name: 'Режим вечірки' })).toHaveAttribute('href', /^\/tv\/?$/);
+    await gotoAt(page, AT, 0, '/uk/');
+    await expect(page.getByRole('main').getByRole('link', { name: 'Режим вечірки' })).toHaveAttribute('href', /^\/uk\/tv\/?$/);
+    await expect(page.locator('footer').getByRole('link', { name: 'Режим вечірки' })).toHaveAttribute('href', /^\/uk\/tv\/?$/);
   });
 });

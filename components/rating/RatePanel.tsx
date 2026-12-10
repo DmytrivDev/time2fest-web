@@ -4,6 +4,7 @@
  * «Оцінити» з колонки «Твоя оцінка» на сторінці «Рейтинг святкувань» (власник 2026-11-07): оцінка відкривається на місці
  * чату (на телефоні — шторкою) — листівка святкування, місто й зірки з підтвердженням; після — «Твоя оцінка · Дякуємо!».
  */
+import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { FlagStrip } from '@/components/passport/FlagStrip';
 import { Flag } from '@/components/primitives/Flag';
@@ -28,7 +29,7 @@ export function RatePanel({ eventId }: { eventId: string }) {
     <div className={s.panel} data-rate-panel={eventId}>
       <div className={s.card}>
         <FlagStrip code={country?.flagCode ?? e.countryIso} />
-        <StampArt illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: city.toLocaleUpperCase('uk') })} />
+        <StampArt illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(city) })} />
         <div className={s.cardBody}>
           <p className={s.cardCity}>
             <Flag code={country?.flagCode ?? e.countryIso} diameter={20} decorative />

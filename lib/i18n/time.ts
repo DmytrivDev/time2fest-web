@@ -12,6 +12,8 @@ export type Locale = 'uk' | (string & {});
 const PHRASES: Record<string, { yourTime: string; midnightWas: string }> = {
   uk: { yourTime: 'за вашим часом', midnightWas: 'північ була' },
   en: { yourTime: 'your time', midnightWas: 'midnight was' },
+  es: { yourTime: 'a tu hora', midnightWas: 'la medianoche fue' },
+  fr: { yourTime: 'à ton heure', midnightWas: 'minuit a eu lieu' },
 };
 const phrase = (locale: Locale) => PHRASES[locale] ?? PHRASES.uk!;
 
@@ -132,8 +134,9 @@ function dayKey(ms: Ms, timeZone: string): string {
  * за мовою. Ставить його один раз на рендер провайдер сторінки (передстартовий сайт — `components/prelaunch/SiteProvider`),
  * як і мову; сайт свята його не ставить — там формат за мовою, як і був.
  */
-// Демо англійською — 24 год, як і досі: ширина часу в картках і мапі не змінюється.
-let hour12Pref: boolean | null = IS_DEMO_BUILD ? false : null;
+// Демо англійською — 24 год, як і досі: ширина часу в картках і мапі не змінюється. Повний сайт іншими мовами (SPEC-25) —
+// так само 24 год за замовчуванням, як і передстартовий сайт (`stores/account.ts`: `hour12: false`); українська — за мовою (24 год).
+let hour12Pref: boolean | null = IS_DEMO_BUILD || SITE_LOCALE !== 'uk' ? false : null;
 export function setTimeHour12(on: boolean | null): void {
   hour12Pref = on;
 }

@@ -6,6 +6,7 @@
 import { inSiteLocale } from '@/lib/i18n/siteLocale';
 import type { Dataset, Gender, Ms } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
+import { nameComparer } from '@/lib/search/countrySearch';
 
 /**
  * Заглушка «Як святкувати» в `countries.json`: країна без власного тексту про традиції. Таку країну не публікуємо —
@@ -97,26 +98,26 @@ export interface PrefestModelOptions {
  * місто без поясу в розкладі просто пропускається.
  */
 export const MAIN_CELEBRATIONS: readonly { iso: string; city: string; place: string; zoneId: string }[] = [
-  { iso: 'NZ', city: inSiteLocale({ uk: 'Окленд', en: 'Auckland' }), place: 'Sky Tower', zoneId: 'utc+1300' },
-  { iso: 'AU', city: inSiteLocale({ uk: 'Сідней', en: 'Sydney' }), place: 'Harbour Bridge', zoneId: 'utc+1100' },
-  { iso: 'JP', city: inSiteLocale({ uk: 'Токіо', en: 'Tokyo' }), place: inSiteLocale({ uk: 'дзвони храмів', en: 'temple bells' }), zoneId: 'utc+0900' },
-  { iso: 'AE', city: inSiteLocale({ uk: 'Дубай', en: 'Dubai' }), place: inSiteLocale({ uk: 'Бурдж-Халіфа', en: 'Burj Khalifa' }), zoneId: 'utc+0400' },
-  { iso: 'DE', city: inSiteLocale({ uk: 'Берлін', en: 'Berlin' }), place: inSiteLocale({ uk: 'Бранденбурзькі ворота', en: 'Brandenburg Gate' }), zoneId: 'utc+0100' },
-  { iso: 'FR', city: inSiteLocale({ uk: 'Париж', en: 'Paris' }), place: inSiteLocale({ uk: 'Єлисейські Поля', en: 'Champs-Élysées' }), zoneId: 'utc+0100' },
-  { iso: 'IT', city: inSiteLocale({ uk: 'Рим', en: 'Rome' }), place: inSiteLocale({ uk: 'Колізей', en: 'Colosseum' }), zoneId: 'utc+0100' },
-  { iso: 'GB', city: inSiteLocale({ uk: 'Лондон', en: 'London' }), place: inSiteLocale({ uk: 'Біг-Бен і London Eye', en: 'Big Ben and London Eye' }), zoneId: 'utc+0000' },
-  { iso: 'BR', city: inSiteLocale({ uk: 'Ріо-де-Жанейро', en: 'Rio de Janeiro' }), place: inSiteLocale({ uk: 'пляж Копакабана', en: 'Copacabana Beach' }), zoneId: 'utc-0300' },
-  { iso: 'US', city: inSiteLocale({ uk: 'Нью-Йорк', en: 'New York' }), place: inSiteLocale({ uk: 'Таймс-сквер', en: 'Times Square' }), zoneId: 'utc-0500' },
-  { iso: 'US', city: inSiteLocale({ uk: 'Лос-Анджелес', en: 'Los Angeles' }), place: 'Grand Park', zoneId: 'utc-0800' },
+  { iso: 'NZ', city: inSiteLocale({ uk: 'Окленд', en: 'Auckland', es: 'Auckland', fr: 'Auckland' }), place: 'Sky Tower', zoneId: 'utc+1300' },
+  { iso: 'AU', city: inSiteLocale({ uk: 'Сідней', en: 'Sydney', es: 'Sídney', fr: 'Sydney' }), place: 'Harbour Bridge', zoneId: 'utc+1100' },
+  { iso: 'JP', city: inSiteLocale({ uk: 'Токіо', en: 'Tokyo', es: 'Tokio', fr: 'Tokyo' }), place: inSiteLocale({ uk: 'дзвони храмів', en: 'temple bells', es: 'campanas de los templos', fr: 'cloches des temples' }), zoneId: 'utc+0900' },
+  { iso: 'AE', city: inSiteLocale({ uk: 'Дубай', en: 'Dubai', es: 'Dubái', fr: 'Dubaï' }), place: inSiteLocale({ uk: 'Бурдж-Халіфа', en: 'Burj Khalifa', es: 'Burj Khalifa', fr: 'Burj Khalifa' }), zoneId: 'utc+0400' },
+  { iso: 'DE', city: inSiteLocale({ uk: 'Берлін', en: 'Berlin', es: 'Berlín', fr: 'Berlin' }), place: inSiteLocale({ uk: 'Бранденбурзькі ворота', en: 'Brandenburg Gate', es: 'Puerta de Brandeburgo', fr: 'Porte de Brandebourg' }), zoneId: 'utc+0100' },
+  { iso: 'FR', city: inSiteLocale({ uk: 'Париж', en: 'Paris', es: 'París', fr: 'Paris' }), place: inSiteLocale({ uk: 'Єлисейські Поля', en: 'Champs-Élysées', es: 'Campos Elíseos', fr: 'Champs-Élysées' }), zoneId: 'utc+0100' },
+  { iso: 'IT', city: inSiteLocale({ uk: 'Рим', en: 'Rome', es: 'Roma', fr: 'Rome' }), place: inSiteLocale({ uk: 'Колізей', en: 'Colosseum', es: 'Coliseo', fr: 'Colisée' }), zoneId: 'utc+0100' },
+  { iso: 'GB', city: inSiteLocale({ uk: 'Лондон', en: 'London', es: 'Londres', fr: 'Londres' }), place: inSiteLocale({ uk: 'Біг-Бен і London Eye', en: 'Big Ben and London Eye', es: 'Big Ben y London Eye', fr: 'Big Ben et London Eye' }), zoneId: 'utc+0000' },
+  { iso: 'BR', city: inSiteLocale({ uk: 'Ріо-де-Жанейро', en: 'Rio de Janeiro', es: 'Río de Janeiro', fr: 'Rio de Janeiro' }), place: inSiteLocale({ uk: 'пляж Копакабана', en: 'Copacabana Beach', es: 'playa de Copacabana', fr: 'plage de Copacabana' }), zoneId: 'utc-0300' },
+  { iso: 'US', city: inSiteLocale({ uk: 'Нью-Йорк', en: 'New York', es: 'Nueva York', fr: 'New York' }), place: inSiteLocale({ uk: 'Таймс-сквер', en: 'Times Square', es: 'Times Square', fr: 'Times Square' }), zoneId: 'utc-0500' },
+  { iso: 'US', city: inSiteLocale({ uk: 'Лос-Анджелес', en: 'Los Angeles', es: 'Los Ángeles', fr: 'Los Angeles' }), place: 'Grand Park', zoneId: 'utc-0800' },
 ];
 
 /** Орієнтири на стрічці 38 поясів («Коли Новий рік прийде до тебе?»). */
 export const STRIP_LANDMARKS: readonly { city: string; zoneId: string }[] = [
-  { city: inSiteLocale({ uk: 'Окленд', en: 'Auckland' }), zoneId: 'utc+1300' },
-  { city: inSiteLocale({ uk: 'Токіо', en: 'Tokyo' }), zoneId: 'utc+0900' },
-  { city: inSiteLocale({ uk: 'Дубай', en: 'Dubai' }), zoneId: 'utc+0400' },
-  { city: inSiteLocale({ uk: 'Лондон', en: 'London' }), zoneId: 'utc+0000' },
-  { city: inSiteLocale({ uk: 'Нью-Йорк', en: 'New York' }), zoneId: 'utc-0500' },
+  { city: inSiteLocale({ uk: 'Окленд', en: 'Auckland', es: 'Auckland', fr: 'Auckland' }), zoneId: 'utc+1300' },
+  { city: inSiteLocale({ uk: 'Токіо', en: 'Tokyo', es: 'Tokio', fr: 'Tokyo' }), zoneId: 'utc+0900' },
+  { city: inSiteLocale({ uk: 'Дубай', en: 'Dubai', es: 'Dubái', fr: 'Dubaï' }), zoneId: 'utc+0400' },
+  { city: inSiteLocale({ uk: 'Лондон', en: 'London', es: 'Londres', fr: 'Londres' }), zoneId: 'utc+0000' },
+  { city: inSiteLocale({ uk: 'Нью-Йорк', en: 'New York', es: 'Nueva York', fr: 'New York' }), zoneId: 'utc-0500' },
 ];
 
 /** Країни, що стоять першими в переліках (прапори «Ніч у русі», країна за замовчуванням); Росія й Білорусь — останніми. */
@@ -172,7 +173,8 @@ export function buildPrefestModel(data: Dataset, options: PrefestModelOptions = 
       href: options.href ? options.href(c) : countryHref(c),
     };
   });
-  countries.sort((a, b) => a.name.localeCompare(b.name, options.locale ?? 'uk'));
+  const compareNames = nameComparer(options.locale);
+  countries.sort((a, b) => compareNames(a.name, b.name));
   const countriesByIso = new Map(countries.map((c) => [c.iso, c]));
 
   const zones: PrefestZone[] = sortedZones.map((z, index) => ({

@@ -97,7 +97,7 @@ test.describe('US1 · ефір на головній', () => {
       doorSet = true;
       await setDoorClock(request, { at: Date.parse(DEFAULT_START), speed: 1 });
     }
-    await page.goto('/');
+    await page.goto('/uk/');
     await waitForTimeApi(page);
     await ytStub.waitForPlayer();
 
@@ -232,7 +232,7 @@ test.describe('US1 · ефір на головній', () => {
     await expect(block.locator('[data-stamp-rate]')).toContainText('Ти поставив 4 з 5');
     await block.getByRole('button', { name: 'Підтвердити' }).click();
     await expect(block.locator('[data-stamp-rate]')).toContainText('Твоя оцінка');
-    await expect(block.getByRole('link', { name: /Рейтинг святкувань/ })).toHaveAttribute('href', /^\/rating\/?$/);
+    await expect(block.getByRole('link', { name: /Рейтинг святкувань/ })).toHaveAttribute('href', /^\/uk\/rating\/?$/);
     await expectNothingOverPlayer(page);
     await expectAxeClean(page);
   });
@@ -253,7 +253,7 @@ test.describe('US1 · ефір на головній', () => {
     const iframeId = await ytStub.iframeId();
 
     await page.getByRole('link', { name: /Лишитися тут/ }).click();
-    await expect(page).toHaveURL(/\/country\/velyka-brytaniia\/?(\?e=[^&]+)?$/);
+    await expect(page).toHaveURL(/\/country\/united-kingdom\/?(\?e=[^&]+)?$/);
 
     // Перехід ефіру настає вже на сторінці країни: відео лишається тим самим.
     await page.evaluate(() =>

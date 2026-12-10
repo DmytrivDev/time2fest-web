@@ -16,6 +16,7 @@ import { testEmail } from '../support/testEmail';
 import {
   fakeDeliveries,
   fakeKnobs,
+  fakeRequests,
   newJar,
   orderRows,
   payCheckout,
@@ -41,6 +42,7 @@ const orderIds: string[] = [];
 let alarms: AlarmInput[] = [];
 const MIN = 60_000;
 const NEWEST = LEGAL_TEXT_VERSIONS.at(-1)!;
+const SUBJECT_WORD = { uk: 'Новорічний пас', en: 'New Year Pass', es: 'Pase de Año Nuevo', fr: 'Pass Nouvel An' } as const;
 
 interface Started {
   orderId: string;
@@ -125,8 +127,9 @@ describe('passPurchaseConsent mail (AC-63)', { timeout: 120_000 }, () => {
     expect((await row(o.orderId)).consent_mail_at).not.toBeNull();
   });
 
-  it('each locale gets its own language; an unknown locale falls back to en', async () => {
-    for (const [locale, expected] of [['en', 'en'], ['es', 'es'], ['fr', 'fr'], ['de', 'en']] as const) {
+  it('each locale gets its own language; an unknown locale falls back to en (SPEC-25 AC-38)', async () => {
+    const seen = new Set<string>();
+    for (const [locale, expected] of [['uk', 'uk'], ['en', 'en'], ['es', 'es'], ['fr', 'fr'], ['de', 'en']] as const) {
       const o = await start(`cm-${locale}`, locale);
       await paid(o);
       expect((await row(o.orderId)).locale).toBe(expected);
@@ -134,6 +137,23 @@ describe('passPurchaseConsent mail (AC-63)', { timeout: 120_000 }, () => {
       expect(m).toHaveLength(1);
       expect(m[0]!.text).toContain(CONSENT_TEXTS[NEWEST]![expected].immediateSupply);
       expect(m[0]!.text).toContain(NEWEST);
+      expect(m[0]!.subject).toContain(SUBJECT_WORD[expected]);
+      seen.add(m[0]!.subject);
+    }
+    // uk, en, es, fr letters differ (the de order shares the en subject): 4 distinct subjects over 5 letters
+    expect(seen.size).toBe(4);
+  });
+
+  it('Creem gets one product_id for every locale and a customer with the email only (SPEC-25 AC-42)', async () => {
+    await resetFake(p.fake);
+    for (const locale of ['uk', 'en', 'es', 'fr']) await start(`cm-creem-${locale}`, locale);
+    const starts = (await fakeRequests(p.fake)).filter((r) => r.method === 'POST' && r.path === '/v1/checkouts');
+    expect(starts).toHaveLength(4);
+    expect(new Set(starts.map((r) => r.body?.product_id)).size).toBe(1);
+    for (const r of starts) {
+      const customer = r.body?.customer as Record<string, unknown>;
+      expect(Object.keys(customer)).toEqual(['email']);
+      expect(JSON.stringify(r.body)).not.toMatch(/locale|"name"|"lang/i);
     }
   });
 

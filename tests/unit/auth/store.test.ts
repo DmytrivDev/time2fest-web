@@ -97,7 +97,8 @@ describe('email і повернення', () => {
 
   it('повернення лише на свої сторінки, не на вхід', () => {
     clearReturn();
-    expect(returnPath()).toBe('/');
+    // Шлях документа: головна з префіксом мови збірки (юніт-збірка — /uk, SPEC-25 AC-41).
+    expect(returnPath()).toBe('/uk/');
     rememberReturn('/country/velyka-brytaniia/');
     expect(returnPath()).toBe('/country/velyka-brytaniia/');
     rememberReturn('/login/');

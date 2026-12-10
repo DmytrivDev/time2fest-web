@@ -20,7 +20,7 @@ test.skip(!SERVER, SKIP_REASON);
 const LIVE_AT = Date.parse('2027-01-01T01:50:00+02:00');
 const UNAVAILABLE = 'Чат тимчасово недоступний, повернемося за хвилину';
 const NOT_SENT = /Не надіслано/;
-const COUNTRY = '/country/velyka-brytaniia/';
+const COUNTRY = '/uk/country/united-kingdom/';
 
 const field = (page: Page) => page.getByRole('textbox', { name: /Повідомлення в чат/ });
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 768;
@@ -36,7 +36,7 @@ async function post(page: Page, path: string, data: unknown) {
   return (await res.json()) as { value?: unknown };
 }
 
-async function openAt(page: Page, path = '/') {
+async function openAt(page: Page, path = '/uk/') {
   await setDoorClock(page.request, { at: LIVE_AT, speed: 1, frozen: false });
   await page.goto(path);
   await waitForTimeApi(page);
@@ -71,7 +71,7 @@ test('AC-45: door site chat:false -> unavailable on home and on the country page
 });
 
 async function ac45ChatSwitch(page: Page): Promise<void> {
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   // The first history read of a cold dev server can take longer than the default 5 s.
   await expect(page.getByRole('log').first()).toBeVisible({ timeout: 30_000 });
   await post(page, '/api/_test/site', { action: 'switch', key: 'chat', value: false, mode: 'manual' });
@@ -89,7 +89,7 @@ async function ac45ChatSwitch(page: Page): Promise<void> {
 }
 
 test('AC-45: "room-forbidden" from the server (sixth room in 10 min) -> "not sent", the text stays in the composer', async ({ page }) => {
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   // The page's own guest gets a nick and writes to five country rooms over http (same cookies and origin as the UI),
   // 2.1 s apart (the server's 2 s interval between two sends of one subject).
   const answers = await page.evaluate(async () => {
@@ -127,7 +127,7 @@ test('AC-45: "room-forbidden" from the server (sixth room in 10 min) -> "not sen
 });
 
 test('NFR-9: axe clean with exactly one announcement row and the time-pending row; the log is polite', async ({ page }) => {
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   const at = LIVE_AT - 60_000;
   await post(page, '/api/_test/chat/seed', {
     room: 'world',
@@ -167,7 +167,7 @@ test('NFR-9: exactly one polite "new messages" announcement for two bursts withi
     });
   });
   const openedAt = Date.now();
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   const log = page.getByRole('log').first();
   await expect(log).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => {
@@ -243,7 +243,7 @@ async function sendHeld(page: Page, text: string, nick: string): Promise<void> {
 
 test('AC-16/AC-17: own held message is muted with the held label, controls disabled, delete stays; others never see it; release shows it once', async ({ page, browser }) => {
   test.skip(!process.env.NEXT_PUBLIC_REALTIME_URL, NEEDS_RT);
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
 
   await sendHeld(page, HELD_TEXT, 'P16Tester');
   const mine = row(page, HELD_TEXT);
@@ -261,7 +261,7 @@ test('AC-16/AC-17: own held message is muted with the held label, controls disab
   // Another visitor (own context) does not see it.
   const other = await browser.newContext({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA', viewport: page.viewportSize() ?? undefined, baseURL: test.info().project.use.baseURL });
   const op = await other.newPage();
-  await op.goto('/');
+  await op.goto('/uk/');
   await waitForTimeApi(op);
   if (isPhone(op)) {
     const expand = op.getByRole('button', { name: /^Розгорнути чат/ });
@@ -284,7 +284,7 @@ test('AC-16/AC-17: own held message is muted with the held label, controls disab
 
 test('AC-16/AC-17: a hide verdict removes the held row from the author feed', async ({ page }) => {
   test.skip(!process.env.NEXT_PUBLIC_REALTIME_URL, NEEDS_RT);
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   await sendHeld(page, 'Це буде приховано', 'P16Hider');
   const mine = row(page, 'Це буде приховано');
   await expect(mine).toHaveAttribute('data-held', 'true', { timeout: 20_000 });
@@ -313,7 +313,7 @@ async function openMenu(page: Page, nick: string) {
 }
 
 test('report: the message menu sends a report the server accepts, and thanks', async ({ page }) => {
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   await seedForeign(page);
   await reopenChat(page);
   const posted = page.waitForResponse((r) => r.url().includes('/api/chat/report') && r.request().method() === 'POST', { timeout: 30_000 });
@@ -326,7 +326,7 @@ test('report: the message menu sends a report the server accepts, and thanks', a
 });
 
 test('translate: without a pass the gate window; with a pass the server translation is shown', async ({ page }) => {
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   await seedForeign(page);
   await reopenChat(page);
   await openMenu(page, 'Emma');
@@ -353,7 +353,7 @@ test('AC-48: feed skeleton while the history is slow, then the messages (the fai
     await new Promise((r) => setTimeout(r, 4_000));
     await route.continue();
   });
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   const skeleton = page.locator('[data-row="loading"]').first();
   await expect(skeleton).toBeVisible({ timeout: 15_000 });
   await page.screenshot({ path: `${SHOTS}/feed-skeleton-${tagOf(page)}.png` });
@@ -363,7 +363,7 @@ test('AC-48: feed skeleton while the history is slow, then the messages (the fai
 
 // The path belongs to the pass: the card polls (and shows the skeleton) only for an author with the pass badge (AC-49).
 test('AC-49: the author card shows a skeleton while the path is slow, then settles', async ({ page }) => {
-  await openAt(page, '/');
+  await openAt(page, '/uk/');
   await seedForeign(page, ['pass']);
   await page.route('**/api/chat/authors/**/path**', async (route) => {
     await new Promise((r) => setTimeout(r, 3_000));

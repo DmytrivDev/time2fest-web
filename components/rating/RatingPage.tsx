@@ -28,6 +28,7 @@ import { StampRate } from '@/components/stamp/StampRate';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { getData } from '@/lib/data/load';
 import { formatClock, formatCountdown, formatDurationShort, viewerTimeZone } from '@/lib/i18n/time';
+import { localeTag, upperInSite } from '@/lib/i18n/localeTag';
 import { ratingActions, useMyVotes, useRatingBoard } from '@/lib/api/hooks/rating';
 import { isRatingOpenFor } from '@time2fest/rules/time';
 import type { Ms } from '@/lib/data/types';
@@ -96,14 +97,14 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
   const waiting = toRate.filter((id) => myVotes[id] === undefined).length;
   const rows = filter === 'mine' ? state.rows.filter((r) => stampedIds.has(r.eventId)) : state.rows;
   const tz = viewerTimeZone();
-  const closeDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: tz }).format(state.closeAt);
+  const closeDate = new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', timeZone: tz }).format(state.closeAt);
   const closeTime = formatClock(state.closeAt, { locale });
   // Скільки святкувань з трансляцією за свято (смужки — ті, що вже в рейтингу) і скільки часу оцінювання минуло (кільце).
   const firstMidnight = Math.min(...data.zones.map((z) => z.midnightMs));
   const ahead = aheadProp ? aheadProp.filter((a) => !isRatingOpenFor(minute, a.midnightMs)) : state.ahead;
   const total = aheadProp ? aheadProp.length : state.rows.length + state.ahead.length;
   const preStart = preStartProp && minute < firstMidnight;
-  const startDate = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: tz }).format(firstMidnight);
+  const startDate = new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', timeZone: tz }).format(firstMidnight);
   const startTime = formatClock(firstMidnight, { locale });
   const closeProgress = Math.min(1, Math.max(0, (minute - firstMidnight) / (state.closeAt - firstMidnight)));
 
@@ -180,7 +181,7 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
               return (
                 <li key={id} className={s.card} data-rate-card={id}>
                   <FlagStrip code={country?.flagCode ?? e.countryIso} />
-                  <StampArt illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: city.toLocaleUpperCase('uk') })} />
+                  <StampArt illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(city) })} />
                   <div className={s.cardBody}>
                     <p className={s.cardCity}>
                       <Flag code={country?.flagCode ?? e.countryIso} diameter={20} decorative />

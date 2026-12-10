@@ -18,6 +18,7 @@
  * Компонент повертає `<li>`; обгортку `<ol>` дає Chat (або історія).
  */
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { localeTag } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { EmojiText } from '@/components/primitives/Emoji';
 import type { KeyboardEvent, ReactNode } from 'react';
@@ -36,6 +37,7 @@ import { greetingParts } from '@/lib/toast/feed';
 import { useChatPref } from '@/stores/chatPrefs';
 import { ReactionsRow, type MessageActionHandlers } from './MessageActions';
 import tm from './toastMessage.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export interface MessageLookup {
   /** Назва країни за кодом прапора («Австралія»). */
@@ -352,7 +354,7 @@ export function Message({
       counter = true;
       body = (
         <>
-          <span>{t('repeat', { count: new Intl.NumberFormat(SITE_LOCALE).format(s.count) })}</span>
+          <span>{t('repeat', { count: new Intl.NumberFormat(localeTag(SITE_LOCALE)).format(s.count) })}</span>
           <span aria-hidden="true" className="ms-1.5 inline-flex">
             {s.flagCodes.slice(0, 5).map((code, i) => (
               <Flag
@@ -375,7 +377,7 @@ export function Message({
       body = (
         <>
           {t('systemRatingLeader', { city: s.city, score: s.score.toFixed(1).replace('.', ',') })}{' '}
-          <a href="/rating/" className="t2f-focus font-semibold underline underline-offset-2">
+          <a href={withBasePath('/rating/')} className="t2f-focus font-semibold underline underline-offset-2">
             {t('systemRatingLink')}
           </a>
         </>

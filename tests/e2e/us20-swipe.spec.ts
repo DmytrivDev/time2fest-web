@@ -52,7 +52,7 @@ const layer = (page: Page) => page.locator('[data-window-layer]:not([hidden])');
 
 test('меню: свайп униз за шапку закриває шторку', async ({ page }) => {
   await seed(page);
-  await gotoAt(page, AT, 0, '/');
+  await gotoAt(page, AT, 0, '/uk/');
   await menuButton(page).click();
   await expect(layer(page)).toBeVisible();
   await swipeDown(page, layer(page).locator('[data-swipe-zone]').first());
@@ -62,7 +62,7 @@ test('меню: свайп униз за шапку закриває шторк�
 test('вікно тосту: свайп по шапці закриває; свайп по прокручуваному вмісту — ні', async ({ page }) => {
   test.skip(!TOASTS_ON, 'Тостів цього сезону немає (рішення 2026-11-26, lib/toast/enabled.ts)');
   await seed(page);
-  await gotoAt(page, AT, 0, '/');
+  await gotoAt(page, AT, 0, '/uk/');
   await page.locator('[data-toast-strip] [data-action="toast-open"]').first().click();
   await expect(layer(page)).toBeVisible();
   // Тіло: палець у вмісті не веде шторку.
@@ -74,7 +74,7 @@ test('вікно тосту: свайп по шапці закриває; сва
 
 test('чат: свайп по шапці згортає; у вікні автора (Назад · Автор) — так само', async ({ page }) => {
   await seed(page);
-  await gotoAt(page, AT, 0, '/');
+  await gotoAt(page, AT, 0, '/uk/');
   await page.locator('[data-dock-expand]').click();
   const dock = page.locator('[data-chat-dock]');
   await expect(dock).toHaveAttribute('data-state', 'expanded');
@@ -85,7 +85,7 @@ test('чат: свайп по шапці згортає; у вікні авто�
   await expect(dock).toHaveAttribute('data-state', 'collapsed');
 });
 
-for (const path of ['/pass/', '/login/']) {
+for (const path of ['/uk/pass/', '/uk/login/']) {
   test(`${path}: меню в шторці (SideDialog) закривається свайпом`, async ({ page }) => {
     await seed(page);
     await gotoAt(page, AT, 0, path);
@@ -99,7 +99,7 @@ for (const path of ['/pass/', '/login/']) {
 
 test('юридична сторінка: шторка змісту (Sheet) закривається свайпом за ручку', async ({ page }) => {
   await seed(page);
-  await gotoAt(page, AT, 0, '/terms/');
+  await gotoAt(page, AT, 0, '/uk/terms/');
   const bar = page.locator('[data-legal-bar]');
   if (!(await bar.count())) test.skip(true, 'на цій сторінці немає шторки змісту');
   await bar.click();

@@ -68,7 +68,7 @@ describe('форма пасу: згоди', () => {
   it('під галочками — посилання на Умови й «Оплату й повернення»', () => {
     renderWithApp(<PassBuy variant="page" {...props} />);
     const row = document.querySelector('[data-row="fine-print"]')!;
-    expect(row.querySelector('a[href="/terms/"]')).toHaveTextContent('Умовами');
+    expect(row.querySelector('a[href="/uk/terms/"]')).toHaveTextContent('Умовами');
     expect(row.querySelector('a[href^="/refunds"]')).toHaveTextContent('Оплатою й поверненням');
   });
 

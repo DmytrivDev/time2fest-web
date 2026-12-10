@@ -11,6 +11,18 @@ import { makeSignedInAccount, signInCard, signInInCard, payFromCard, trackOrderI
 import { FAKE, payOnFake, setupPayments, shot } from '../fixtures/creemPay';
 import { SERVER, SKIP_REASON, resetServer } from '../fixtures/serverClock';
 import { expect, test, type Page } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+/**
+ * Bell title of the «set up your profile» notification, read from the catalog (not hard-coded). The prelaunch site shows
+ * its own wording: `prelaunch.overrides.notif…` over the full site's `notif…`.
+ */
+const SETUP_BELL_TITLE = (
+  JSON.parse(fs.readFileSync(path.join(process.cwd(), 'messages', 'uk.json'), 'utf8')) as {
+    prelaunch: { overrides: { notif: { items: { account: { setup: { title: string } } } } } };
+  }
+).prelaunch.overrides.notif.items.account.setup.title;
 
 test.use({ timezoneId: 'Europe/Kyiv', locale: 'uk-UA' });
 // Згоду на cookies дано заздалегідь (плашку перевіряє окремий тест у prelaunch-account): вона не перекриває кнопки внизу.
@@ -73,7 +85,7 @@ test('prelaunch: signed-out card signs in by code, pays on the fake Creem page, 
   await header(page).locator('button').first().click();
   const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
   await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
-  await expect(dialog).toContainText('Налаштуй акаунт');
+  await expect(dialog).toContainText(SETUP_BELL_TITLE);
   await dialog.getByRole('button', { name: 'Налаштувати' }).click();
   const fin = page.getByRole('dialog').getByRole('switch', { name: 'Фінансові' });
   await expect(fin).toHaveAttribute('aria-checked', 'true');
@@ -93,7 +105,7 @@ test('prelaunch: signed-out card signs in by code, pays on the fake Creem page, 
   await expect(page.getByText('Оплату підтверджено').first()).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-return-notice="account-setup"]')).toHaveCount(0);
   await header(page).locator('button').first().click();
-  await expect(page.getByRole('dialog', { name: 'Сповіщення' })).toContainText('Налаштуй акаунт');
+  await expect(page.getByRole('dialog', { name: 'Сповіщення' })).toContainText(SETUP_BELL_TITLE);
 
   // The pass stays active after a reload.
   await page.goto('/uk/pass/');
@@ -120,7 +132,7 @@ test('prelaunch: an account with a nick pays and sees only the paid strip (AC-31
   await header(page).locator('button').first().click();
   const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
   await expect(dialog).toContainText('Оплату зараховано, пас активний', { timeout: 30_000 });
-  await expect(dialog).not.toContainText('Налаштуй акаунт');
+  await expect(dialog).not.toContainText(SETUP_BELL_TITLE);
   // Read → the badge is gone (and stays gone after a reload: the read state is on the server).
   await dialog.getByRole('button', { name: 'Прочитати все' }).click();
   await expect(badge).toHaveCount(0);
@@ -128,3 +140,50 @@ test('prelaunch: an account with a nick pays and sees only the paid strip (AC-31
   await expect(header(page).locator('button').first()).toBeVisible();
   await expect(header(page).locator('[data-bell-badge]')).toHaveCount(0, { timeout: 10_000 });
 });
+
+// SPEC-25 AC-47 (with AC-37, AC-41): the pass bought on the prelaunch site from `/pass/`, `/uk/pass/`, `/es/pass/`, `/fr/pass/` goes
+// start -> fake Creem -> return -> consent letter in the language of the page, as on the base branch. The start body names the
+// language, the return page keeps it, the letter (shared Mailpit, found by the buyer's unique address) has the subject word of
+// that language (`server/src/mail/templates/passPurchaseConsent.ts`, `SUBJECT_WORD` of `payments-consent-mail.int.test.ts`).
+type L = 'en' | 'uk' | 'es' | 'fr';
+const LANGS = (process.env.T2F_I18N_LOCALES ?? 'en,uk,es,fr').split(',').map((l) => l.trim()).filter((l): l is L => ['en', 'uk', 'es', 'fr'].includes(l));
+const pfx = (l: L) => (l === 'en' ? '' : `/${l}`);
+const SUBJECT_WORD: Record<L, string> = { uk: 'Новорічний пас', en: 'New Year Pass', es: 'Pase de Año Nuevo', fr: 'Pass Nouvel An' };
+const MAILPIT = 'http://127.0.0.1:8025';
+
+for (const l of LANGS) {
+  test(`prelaunch ${pfx(l)}/pass/: start locale ${l}, return on ${pfx(l)}/pass/?order=, consent letter in ${l} (AC-47)`, async ({ page, request, baseURL }) => {
+    const origin = new URL(baseURL as string).origin;
+    const email = uniqEmail(`pl${l}`);
+    await makeSignedInAccount(page, request, origin, email, 'Olena');
+    const starts: { locale?: string }[] = [];
+    const returns: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && new URL(r.url()).pathname === '/api/checkout') starts.push(r.postDataJSON() as { locale?: string });
+      if (r.isNavigationRequest() && r.frame() === page.mainFrame() && /[?&]order=/.test(r.url()) && r.url().startsWith(origin)) returns.push(new URL(r.url()).pathname);
+    });
+    await page.goto(`${pfx(l)}/pass/`);
+    await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+    await payFromCard(page);
+    await payOnFake(page);
+    expect(starts[starts.length - 1]?.locale).toBe(l);
+    await expect.poll(() => returns.length, { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(returns[0]).toBe(`${pfx(l)}/pass/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', l);
+    await expect
+      .poll(async () => ((await (await page.request.get(`${SERVER}/api/auth/get-session`)).json()) as { value: { hasPass: boolean } }).value.hasPass, { timeout: 60_000 })
+      .toBe(true);
+    // The consent letter: fake SMTP side = the shared Mailpit the test server sends to.
+    await expect
+      .poll(
+        async () => {
+          const res = await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}&limit=20`);
+          if (!res.ok()) return [];
+          const body = (await res.json()) as { messages?: { Subject: string }[] | null };
+          return (body.messages ?? []).map((m) => m.Subject);
+        },
+        { timeout: 60_000, message: `a letter to the buyer with «${SUBJECT_WORD[l]}» in the subject` },
+      )
+      .toEqual(expect.arrayContaining([expect.stringContaining(SUBJECT_WORD[l])]));
+  });
+}

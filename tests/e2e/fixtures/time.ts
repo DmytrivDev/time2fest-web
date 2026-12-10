@@ -38,7 +38,7 @@ export async function waitForTimeApi(page: Page, timeout = 10_000): Promise<void
  * Відкрити сторінку у віртуальний момент `iso` зі швидкістю `speed` (`0` — заморожено).
  * Приклад: `await gotoAt(page, '2027-01-01T01:59:30+02:00', 10)`.
  */
-export async function gotoAt(page: Page, iso: ISO, speed = 1, path = '/'): Promise<void> {
+export async function gotoAt(page: Page, iso: ISO, speed = 1, path = '/uk/'): Promise<void> {
   const url = new URL(path, 'http://placeholder');
   url.searchParams.set('t', iso);
   url.searchParams.set('speed', String(speed));

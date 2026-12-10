@@ -20,6 +20,7 @@ import { usePassStore } from '@/stores/pass';
 import { PassBuy, usePassView } from './PassBuy';
 import { PassPerksCompact } from './PassPerks';
 import s from './pass.module.css';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export const PASS_WINDOW_ID = 'O-PASS-BUY';
 export const PASS_HREF = '/pass/';
@@ -106,7 +107,6 @@ export function usePassDetails(): () => void {
   return useCallback(() => {
     if (playing) return openWindow();
     if (router) router.push(PASS_HREF);
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- поза роутером Next
-    else window.location.assign(PASS_HREF);
+    else window.location.assign(withBasePath(PASS_HREF));
   }, [playing, openWindow, router]);
 }

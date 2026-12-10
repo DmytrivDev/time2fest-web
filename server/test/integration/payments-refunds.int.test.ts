@@ -31,7 +31,10 @@ import {
   paymentsHarness,
   recordingMail,
   resetFake,
+  resetStartIpLimits,
   selectPass,
+  signedInJar,
+  startBody,
   startOrder,
   subjectOf,
   until,
@@ -52,6 +55,7 @@ const userIds: string[] = [];
 let alarms: AlarmInput[] = [];
 
 const MIN = 60_000;
+const SUBJECT_WORD = { uk: 'Новорічний пас', en: 'New Year Pass', es: 'Pase de Año Nuevo', fr: 'Pass Nouvel An' } as const;
 const track = (o: StartedOrder) => {
   subjects.push(o.subject);
   orderIds.push(o.orderId);
@@ -145,6 +149,35 @@ describe('auto-refunds', { timeout: 120_000 }, () => {
     expect(await refundPosts(rb.creem_transaction_id)).toHaveLength(1);
     expect(refundMails(b.orderId)).toHaveLength(1);
     expect(refundMails(a.orderId)).toHaveLength(0);
+  });
+
+  it('second paid order on one email per site locale → the auto-refund letter is in that locale (SPEC-25 AC-39)', async () => {
+    const subjectsSeen = new Set<string>();
+    for (const locale of ['uk', 'en', 'es', 'fr'] as const) {
+      const email = testEmail(`rf-loc-${locale}`);
+      await resetCardTesting(p.h);
+      const jar = newJar();
+      const startIn = async (): Promise<StartedOrder> => {
+        await resetStartIpLimits(p.h);
+        await signedInJar(p, email, jar);
+        const res = await p.h.call('/api/checkout', { body: startBody(version, { locale }), jar });
+        const json = (await res.json()) as { ok: boolean; value?: { order: { id: string } } };
+        expect(json.ok).toBe(true);
+        const r = (await orderRows(p.pool, { id: json.value!.order.id }))[0]!;
+        return track({ orderId: String(r.id), checkoutId: String(r.creem_checkout_id), subject: String(r.subject), device: String(r.device_id), email: String(r.email), jar });
+      };
+      const a = await startIn();
+      const b = await startIn();
+      expect((await row(b.orderId)).locale).toBe(locale);
+      await pay(a, (x) => x.status === 'paid');
+      const rb = await pay(b, (x) => x.status === 'refunded');
+      expect(rb.refund_reason).toBe('pass-owned');
+      const letters = refundMails(b.orderId);
+      expect(letters).toHaveLength(1);
+      expect(letters[0]!.subject).toContain(SUBJECT_WORD[locale]);
+      subjectsSeen.add(letters[0]!.subject);
+    }
+    expect(subjectsSeen.size).toBe(4);
   });
 
   it('account erased between start and webhook (the real subject-data path) → order erased, no pass, refund requested (AC-22, [А24])', async () => {

@@ -68,8 +68,8 @@ export function ChatSlotPanel({
   title,
   description,
   children,
-  closeLabel = inSiteLocale({ uk: 'Закрити', en: 'Close' }),
-  backLabel = inSiteLocale({ uk: 'Назад', en: 'Back' }),
+  closeLabel = inSiteLocale({ uk: 'Закрити', en: 'Close', es: 'Cerrar', fr: 'Fermer' }),
+  backLabel = inSiteLocale({ uk: 'Назад', en: 'Back', es: 'Atrás', fr: 'Retour' }),
   boardHeader = false,
   authorHeader = false,
   onBack,
@@ -197,7 +197,7 @@ export interface InFlowSlotProps {
   className?: string;
 }
 
-export function InFlowSlot({ children, reserveHeight = 0, label = inSiteLocale({ uk: 'Повідомлення під відео', en: 'Message below the video' }), className }: InFlowSlotProps) {
+export function InFlowSlot({ children, reserveHeight = 0, label = inSiteLocale({ uk: 'Повідомлення під відео', en: 'Message below the video', es: 'Mensaje bajo el vídeo', fr: 'Message sous la vidéo' }), className }: InFlowSlotProps) {
   const occupied = children !== null && children !== undefined && children !== false;
   return (
     <section

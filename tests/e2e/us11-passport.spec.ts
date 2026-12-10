@@ -58,7 +58,7 @@ async function seed(page: Page, pass: boolean) {
 
 test('з пасом: інфографіка, мапа з шляхом і «Поділитися шляхом»; оцінка лише головних святкувань', async ({ page }) => {
   await seed(page, true);
-  await gotoAt(page, AT, 1, '/passport/');
+  await gotoAt(page, AT, 1, '/uk/passport/');
   const profile = page.locator('[data-passport-profile]');
   await expect(profile).toContainText('3');
   await expect(profile).toContainText('з 6');
@@ -76,7 +76,7 @@ test('з пасом: інфографіка, мапа з шляхом і «По�
 
 test('без пасу: мапа затемнена з карткою пасу; так само на «Моєму графіку»', async ({ page }) => {
   await seed(page, false);
-  await gotoAt(page, AT, 1, '/passport/');
+  await gotoAt(page, AT, 1, '/uk/passport/');
   await expect(page.locator('[data-passport-map="locked"] [data-path-lock="passport"]')).toBeVisible();
   await expect(page.locator('[data-action="share-route"]')).toHaveCount(0);
   await expect(page.locator('[data-point]')).toHaveCount(0);
@@ -88,13 +88,13 @@ test('без пасу: мапа затемнена з карткою пасу; �
   await expect(howTo.getByRole('listitem')).toHaveCount(4);
   await expect(howTo).toContainText('Штамп — автоматично');
   await expect(howTo.getByRole('link', { name: 'Увійди' })).toBeVisible();
-  await gotoAt(page, AT, 1, '/schedule/');
+  await gotoAt(page, AT, 1, '/uk/schedule/');
   await expect(page.locator('[data-path-lock="schedule"]')).toBeVisible();
 });
 
 test('велика листівка: гортати й «Поділитися штампом»; «За континентами»', async ({ page }) => {
   await seed(page, true);
-  await gotoAt(page, AT, 1, '/passport/');
+  await gotoAt(page, AT, 1, '/uk/passport/');
   await page.locator('[data-stamp-card="evt_dubai_2027"] button[aria-label^="Відкрити"]').click();
   const big = page.locator('[data-big-postcard]');
   await expect(big).toHaveAttribute('data-big-postcard', 'evt_dubai_2027');

@@ -28,8 +28,8 @@ test.beforeEach(async ({ page }, testInfo) => {
 test.describe.configure({ timeout: 90_000 });
 
 const NOW = '2027-01-01T01:50:00+02:00';
-const ROOM = '/room/';
-const GB = '/country/velyka-brytaniia/';
+const ROOM = '/uk/room/';
+const GB = '/uk/country/united-kingdom/';
 const GUEST_KEY = 't2f:guest:v1';
 
 interface SeedWindow {
@@ -625,7 +625,7 @@ test.describe('US3 · кімната перегляду', () => {
     await expect(win(page, 0)).not.toHaveAttribute('data-sound', '');
 
     // Посилання друга: вікна на тих самих місцях (1 і 4), між ними — вільні.
-    const shared = await page.evaluate(() => new URL('/room/?w=src_london_1,,,src_london_2', location.origin).href);
+    const shared = await page.evaluate(() => new URL('/uk/room/?w=src_london_1,,,src_london_2', location.origin).href);
     const friend = await page.context().newPage();
     await friend.goto(`${shared}&t=2027-01-01T01%3A50%3A00%2B02%3A00&speed=0`);
     await expect(friend.locator('[data-room-window][data-room-pos="3"]')).toHaveCount(1);

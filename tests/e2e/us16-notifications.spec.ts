@@ -126,7 +126,7 @@ test('http: відповідь іншого облікового запису в
   expect(reply.ok(), await reply.text()).toBe(true);
   await other.close();
 
-  await page.goto('/');
+  await page.goto('/uk/');
   await waitForTimeApi(page);
   await bell(page).click();
   await expect(page.locator('[data-notif="reply"]')).toContainText('Відповідь від Максим', { timeout: 30_000 });
@@ -144,12 +144,12 @@ test('http: штамп з присутності (beat + claim на годинн
   await expect
     .poll(async () => ((await (await page.request.get(`${SERVER}/api/me/notifications`)).json()) as { value?: { items: { kind: string }[] } }).value?.items.some((i) => i.kind === 'stamp'), { timeout: 60_000 })
     .toBe(true);
-  await page.goto('/');
+  await page.goto('/uk/');
   await waitForTimeApi(page);
   await bell(page).click();
   const item = page.locator('[data-notif="stamp"]').first();
   await expect(item).toContainText(/Штамп «.+» у паспорті/);
-  await expect(item).toHaveAttribute('href', /^\/passport/);
+  await expect(item).toHaveAttribute('href', /^\/uk\/passport/);
 });
 
 test('клік по сповіщенню: вікно відкрите, доки не відкриється нова сторінка (без проблиску чату)', async ({ page, request, baseURL, ytStub }) => {
@@ -174,12 +174,12 @@ test('клік по сповіщенню: вікно відкрите, доки 
     });
     mo.observe(document.body, { childList: true, subtree: true });
   });
-  const link = list.locator('a[data-notif][href^="/passport"]').first();
+  const link = list.locator('a[data-notif][href^="/uk/passport"]').first();
   await link.click();
   await expect(page).toHaveURL(/\/passport\/?/);
   await expect(list).toHaveCount(0);
   const closedAt = await page.evaluate(() => (window as unknown as { __notifClosedAt?: string }).__notifClosedAt);
-  expect(closedAt).toMatch(/^\/passport/);
+  expect(closedAt).toMatch(/^\/uk\/passport/);
 });
 
 test('«Прочитати все» — без стрибка: перший рядок і заголовок групи на тому самому місці (правка 2026-11-10)', async ({ page, request, baseURL, ytStub }) => {

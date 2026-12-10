@@ -30,7 +30,7 @@ test('AC-46: hide the playing source -> next video loads, same player, one ifram
   await ytStub.install();
   const chains = (await (await request.get(`${SERVER}/api/live/chains`)).json()) as Chains;
 
-  await page.goto('/');
+  await page.goto('/uk/');
   await ytStub.waitForPlayer();
   await ytStub.fireReady();
   // The chain under test is the one of the event the home page plays at the server clock.
@@ -60,7 +60,7 @@ test('AC-46: hide the playing source -> next video loads, same player, one ifram
 
 test('AC-46: a dead source (error 150) -> next video loads <= 1 s in the same player', async ({ page, ytStub }) => {
   await ytStub.install();
-  await page.goto('/');
+  await page.goto('/uk/');
   await ytStub.waitForPlayer();
   await ytStub.fireReady();
   await ytStub.fireStateChange(1);

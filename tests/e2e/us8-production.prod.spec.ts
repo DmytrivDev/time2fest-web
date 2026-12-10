@@ -17,7 +17,7 @@ test.describe('US8.2 · робоча збірка', () => {
   test('параметри t, speed, panel ігноруються; window.__t2f немає', async ({ page }) => {
     const warnings: string[] = [];
     page.on('console', (m) => warnings.push(m.text()));
-    await page.goto('/?t=2020-05-05T05:05:05Z&speed=600&panel=1');
+    await page.goto('/uk/?t=2020-05-05T05:05:05Z&speed=600&panel=1');
     await expect(page.locator('main#main')).toBeVisible();
     expect(await page.evaluate(() => '__t2f' in window)).toBe(false);
     expect(await page.locator('[data-t2f-time-machine]').count()).toBe(0);
@@ -29,7 +29,7 @@ test.describe('US8.2 · робоча збірка', () => {
   });
 
   test('Ctrl+Alt+T і Esc нічого не відкривають', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/uk/');
     await expect(page.locator('main#main')).toBeVisible();
     await page.locator('body').click({ position: { x: 5, y: 5 } });
     await page.keyboard.press('Control+Alt+t');
@@ -45,7 +45,7 @@ test.describe('US8.2 · робоча збірка', () => {
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
-    await page.goto('/');
+    await page.goto('/uk/');
     await expect(page.locator('main#main [data-backend-down]')).toBeVisible();
     await expect.poll(() => errors.some((e) => e.includes('сервіс недоступний'))).toBe(true);
   });

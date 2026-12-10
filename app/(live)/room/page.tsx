@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { RoomLive } from '@/components/room/RoomLive';
 
 /**
@@ -10,7 +11,7 @@ import { RoomLive } from '@/components/room/RoomLive';
 /** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('siteMeta.room');
-  return { title: t('title') };
+  return fullSiteMetadata('/room/', { title: t('title') });
 }
 
 export default function RoomPage() {

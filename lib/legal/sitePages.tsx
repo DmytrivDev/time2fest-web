@@ -4,6 +4,7 @@
  * набір текстів інтерфейсу (шапка, меню, підвал) — `clientMessages` мовного дерева.
  */
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { LegalPage } from '@/components/legal/LegalPage';
@@ -18,7 +19,9 @@ export function siteLegalDoc(id: SiteLegalId, locale: LegalLocale) {
 
 export function legalMetadata(id: SiteLegalId, locale: LegalLocale): Metadata {
   const doc = loadLegal(id, locale);
-  return { title: `${doc.title} — Time2Fest`, description: doc.short.replace(/\*\*|\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 160) };
+  const meta: Metadata = { title: `${doc.title} — Time2Fest`, description: doc.short.replace(/\*\*|\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 160) };
+  // Сторінка мовою збірки — з canonical і hreflang (SPEC-25 AC-13); `/en|es|fr/<док>/` живуть лише в демо — як були.
+  return locale === SITE_LOCALE ? fullSiteMetadata(`/${id}/`, meta) : meta;
 }
 
 export function SiteLegalPage({ id, locale = SITE_LOCALE }: { id: SiteLegalId; locale?: LegalLocale }) {
