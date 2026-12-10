@@ -72,7 +72,7 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       if (!target || target === page) return false;
       const q = new URLSearchParams();
       if (ev) q.set('e', ev.id);
-      if (ev && s) q.set('s', s);
+      if (ev && s && data.chainsByEventId.get(ev.id)?.sources.some((x) => x.id === s)) q.set('s', s);
       const qs = q.toString();
       router.replace(qs ? `${target.path}?${qs}` : target.path);
       return true;

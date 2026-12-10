@@ -4,6 +4,7 @@ import { countryPages } from '@time2fest/rules/pages';
 import { getData } from '@/lib/data/load';
 import { countryPagesOf } from '@/lib/pages/countryPages';
 import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
+import { generateStaticParams } from '@/app/[locale]/country/[slug]/[page]/page.pl';
 import * as files from '../../../scripts/prelaunch/seo-files.mjs';
 import * as routes from '../../../scripts/prelaunch/routes.mjs';
 import { countryPageModels } from '../../../scripts/prelaunch/zone-pages.mjs';
@@ -21,17 +22,24 @@ const map = new Map(
 );
 
 describe('модель сторінок країн у скриптах = правило countryPages', () => {
-  it('ті самі слаги, головна сторінка й ключі одиниць', () => {
+  it('усі країни: slug, path, cityIds, main, zoneMain, unitKey збігаються з правилом', () => {
     expect(multi).toHaveLength(20);
     const data = getData();
     for (const m of models) {
       const country = data.countriesByIso.get(m.iso)!;
       const rule = countryPagesOf(data, country, COUNTRY_EXTRAS[m.iso]!.urlSlug);
-      expect(m.pages.map((p) => [p.slug, p.path, p.main, p.unitKey])).toEqual(
-        rule.map((p) => [p.slug, p.path, p.main, p.unitKey]),
-      );
+      const pick = (p: { slug: string | null; path: string; cityIds: string[]; main: boolean; zoneMain: boolean; unitKey: string }) => ({
+        slug: p.slug, path: p.path, cityIds: p.cityIds, main: p.main, zoneMain: p.zoneMain, unitKey: p.unitKey,
+      });
+      expect(m.pages.map(pick), m.iso).toEqual(rule.map(pick));
     }
     expect(typeof countryPages).toBe('function');
+  });
+
+  it('маршрути передстарту: generateStaticParams сторінки поясу = countryRoutes() скриптів', () => {
+    const fromPage = (generateStaticParams() as { slug: string; page: string }[]).map((p) => `/country/${p.slug}/${p.page}/`);
+    const fromScripts = routes.countryRoutes().filter((r) => r.split('/').filter(Boolean).length === 3);
+    expect([...fromPage].sort()).toEqual([...fromScripts].sort());
   });
 });
 

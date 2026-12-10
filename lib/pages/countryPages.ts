@@ -84,6 +84,8 @@ export interface BaseRedirectTargets {
   events: Record<string, string>;
   /** Пояс → адреса першої сторінки поясу. */
   zones: Record<string, string>;
+  /** id події → id джерел її ланцюжка (`?s=` лишається лише з них). */
+  sources: Record<string, string[]>;
 }
 
 /** Цілі переадресації основи країни: основна сторінка, сторінка кожної події й кожного поясу. */
@@ -91,11 +93,16 @@ export function baseRedirectTargets(data: Dataset, pages: readonly CountryPageMo
   const main = (pages.find((p) => p.main) ?? pages[0])?.path ?? '/';
   const events: Record<string, string> = {};
   const zones: Record<string, string> = {};
+  const sources: Record<string, string[]> = {};
   for (const p of pages) {
     zones[p.zoneId] ??= p.path;
-    for (const e of data.events) if (p.cityIds.includes(e.cityId)) events[e.id] = p.path;
+    for (const e of data.events)
+      if (p.cityIds.includes(e.cityId)) {
+        events[e.id] = p.path;
+        sources[e.id] = (data.chainsByEventId.get(e.id)?.sources ?? []).map((x) => x.id);
+      }
   }
-  return { main, events, zones };
+  return { main, events, zones, sources };
 }
 
 /**
@@ -107,13 +114,24 @@ export function baseRedirectHref(search: string, t: BaseRedirectTargets): string
   const e = sp.get('e');
   const s = sp.get('s');
   const zone = sp.get('zone');
-  const byEvent = e ? t.events[e] : undefined;
-  if (byEvent) {
-    const q = new URLSearchParams({ e: e! });
-    if (s) q.set('s', s);
+  const byEvent = e ? ownPath(t.events, e) : undefined;
+  if (e && byEvent) {
+    const q = new URLSearchParams({ e });
+    if (s && ownSources(t, e).includes(s)) q.set('s', s);
     return `${byEvent}?${q.toString()}`;
   }
-  return (zone ? t.zones[zone] : undefined) ?? t.main;
+  return (zone ? ownPath(t.zones, zone) : undefined) ?? t.main;
+}
+
+/** Адреса зі словника лише за власним ключем (не `constructor`, `__proto__`) і лише рядок-шлях від кореня. */
+function ownPath(dict: Record<string, string>, key: string): string | undefined {
+  if (!Object.hasOwn(dict, key)) return undefined;
+  const v = dict[key];
+  return typeof v === 'string' && v.startsWith('/') && !v.startsWith('//') ? v : undefined;
+}
+
+function ownSources(t: BaseRedirectTargets, e: string): readonly string[] {
+  return Object.hasOwn(t.sources, e) ? t.sources[e]! : [];
 }
 
 /** Що відкрити на сторінці країни: подію (її сторінка), пояс (його сторінка) або нічого (основна сторінка). */

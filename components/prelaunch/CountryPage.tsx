@@ -27,7 +27,7 @@ import { PlayerSlot } from '@/components/player/PlayerSlot';
 import { mediaAlt, usePrefest } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
-import { kitIcon, sceneFile, unitKey } from '@/lib/prelaunch/kits';
+import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
 import { pageOptionId } from '@/components/country/countryHelpers';
 import type { Locale } from '@/i18n/locales';
 import { countryPagesOf, mainPage, pageBySlug, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
@@ -94,17 +94,25 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   // Одиниця набору — сторінка (`docs/site/country-kit.md` §6д, SPEC-24 AC-23): пояс `ISO@пояс`, регіон `ISO@пояс@регіон`.
   const mainZone = page.main;
   const unitRegion = mainZone ? undefined : (page.regionId ?? undefined);
-  const unit = unitKey(iso, page.zoneId, unitRegion);
+  const unit = page.unitKey;
   const zoneStory = mainZone ? undefined : site.zoneStory?.(iso, page.zoneId, unitRegion);
   // Сцена: файл набору (одиниця, для основної сторінки — і країна), інакше вбудована листівка; немає жодної — без сцени.
   const sceneSrc = sceneFile(iso, page.zoneId, mainZone, unitRegion);
   const scene = Boolean(sceneSrc) || hasPostcardScene(country.illustrationId);
   // Видимий заголовок і H1 — «Новий рік у Новій Зеландії» (рішення власника 2026-11-19); рік — лише в title/description.
-  // Неосновна сторінка: регіон — «Новий рік у Новій Англії» (форма «у …» з `regions.json`), пояс — «… — Перт · Австралія».
-  const inCountry = mainZone ? site.inCountry(iso) : region?.in[locale];
-  const heading = inCountry
-    ? t('titleIn', { ...SEASON_VALUES, inCountry })
-    : t('title', { ...SEASON_VALUES, country: mainZone ? country.name.uk : `${pageTitle} · ${country.name.uk}` });
+  // Неосновна сторінка: регіон — «Новий рік у Новій Англії» (форма «у …» з `regions.json`).
+  // Пояс без форми «у …» (міста): видимий рядок — заголовок країни (один рядок на 375, як на основній сторінці), місто —
+  // у рядку поясу під ним; H1 для пошуку — заголовок країни з містом, щоб кожна сторінка мала свій.
+  const countryIn = site.inCountry(iso);
+  const countryHeading = countryIn
+    ? t('titleIn', { ...SEASON_VALUES, inCountry: countryIn })
+    : t('title', { ...SEASON_VALUES, country: country.name.uk });
+  const heading = mainZone
+    ? countryHeading
+    : region?.in[locale]
+      ? t('titleIn', { ...SEASON_VALUES, inCountry: region.in[locale] })
+      : countryHeading;
+  const h1 = mainZone || region?.in[locale] ? heading : `${heading} · ${pageTitle}`;
   const after = now > 0 && now >= zone.midnightMs;
   // Фото одиниці: пояс (`country:BR@utc-0400`), для головного поясу — країни; чужого міста не показуємо.
   const photo =
@@ -161,7 +169,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
           ) : null}
           {/* Як на наявній сторінці країни: H1 для читачів екрана й пошуку, видимий заголовок — рядок країни. */}
           {/* Рядок країни показує той самий заголовок з роком (рішення власника 2026-11-19); крихти й списки — коротко. */}
-          <h1 className="sr-only">{heading}</h1>
+          <h1 className="sr-only">{h1}</h1>
           <CountryHeader
             country={country}
             midnightMs={zone.midnightMs}

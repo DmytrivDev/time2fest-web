@@ -47,9 +47,22 @@ describe('countryPagesOf (data)', () => {
 describe('baseRedirectHref', () => {
   const t = baseRedirectTargets(data, pagesOf('US', 'united-states'));
   it('event → its page keeping e and s; zone → first page of the zone; nothing or unknown → main', () => {
-    expect(baseRedirectHref('?e=evt_dallas_2027&s=x1', t)).toBe('/country/united-states/texas/?e=evt_dallas_2027&s=x1');
+    const withChain = { ...t, sources: { ...t.sources, evt_dallas_2027: ['x1'] } };
+    expect(baseRedirectHref('?e=evt_dallas_2027&s=x1', withChain)).toBe('/country/united-states/texas/?e=evt_dallas_2027&s=x1');
+    expect(baseRedirectHref('?e=evt_dallas_2027&s=x1', t)).toBe('/country/united-states/texas/?e=evt_dallas_2027');
     expect(baseRedirectHref('?zone=utc-0800', t)).toBe('/country/united-states/california-nevada/');
     expect(baseRedirectHref('', t)).toBe('/country/united-states/new-york/');
     expect(baseRedirectHref('?zone=utc+0900&e=nope', t)).toBe('/country/united-states/new-york/');
+  });
+
+  it('inherited keys and foreign source ids never leak into the result', () => {
+    const main = '/country/united-states/new-york/';
+    for (const k of ['constructor', '__proto__', 'toString', 'hasOwnProperty']) {
+      expect(baseRedirectHref(`?e=${k}`, t), k).toBe(main);
+      expect(baseRedirectHref(`?zone=${k}`, t), k).toBe(main);
+      expect(baseRedirectHref(`?e=evt_dallas_2027&s=${k}`, t), k).toBe('/country/united-states/texas/?e=evt_dallas_2027');
+    }
+    const href = baseRedirectHref('?e=constructor&zone=__proto__', t);
+    expect(typeof href === 'string' && href.startsWith('/')).toBe(true);
   });
 });

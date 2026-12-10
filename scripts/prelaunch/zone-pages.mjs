@@ -1,6 +1,6 @@
 // Сторінки країн з кількома поясами для скриптів збірки й перевірок (SPEC-24): дзеркало правила
-// `packages/rules/src/pages/countryPages.ts` (`countryPages`) на файлах даних. Тест `tests/unit/prelaunch/zone-pages.test.ts`
-// звіряє результат із правилом — розбіжність ламає тест.
+// `packages/rules/src/pages/countryPages.ts` (`countryPages`) на файлах даних. Тест `tests/unit/prelaunch/redirects.test.ts`
+// («модель сторінок країн у скриптах = правило countryPages») звіряє повну модель із правилом — розбіжність ламає тест.
 import fs from 'node:fs';
 import path from 'node:path';
 import { root } from './routes.mjs';

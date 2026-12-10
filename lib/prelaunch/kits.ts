@@ -3,14 +3,14 @@
  * традицій, сцени з файлів.
  */
 import type { IconName } from '@/components/primitives/Icon';
+import { pageUnitKey } from '@time2fest/rules/pages';
 import scenesJson from '@/content/prelaunch/scenes/index.json';
 
 /**
  * Ключ одиниці: `JP` (країна з одним поясом чи головний пояс) або `BR@utc-0400` (інший пояс багатопоясної країни);
  * регіон США, що не веде свій пояс, — `US@utc-0500@new-england` (SPEC-24). Ключ країни (`JP`) будує сторінка, не ця функція.
  */
-export const unitKey = (iso: string, zoneId: string, regionId?: string) =>
-  regionId ? `${iso}@${zoneId}@${regionId}` : `${iso}@${zoneId}`;
+export const unitKey = (iso: string, zoneId: string, regionId?: string) => pageUnitKey(iso, zoneId, regionId);
 
 /** Іконки традицій наборів (13 від конвеєра, `Icon.tsx`; `sun` — перший схід сонця, KR і TW). Невідома — `undefined`: наявний словник `HowToCard`. */
 const KIT_ICONS: Readonly<Record<string, IconName>> = {
