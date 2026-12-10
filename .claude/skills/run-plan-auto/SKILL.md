@@ -41,7 +41,7 @@ On escalation: re-dispatch the remaining items (or the open findings, fix mode) 
 
 **Stuck agents.** No report from a dispatched agent after 45 min of wall time → TaskStop it, record `HUNG`, re-dispatch the same work once with the same notes. Second hang → escalation rule 6 (Sonnet) or STOP (Opus).
 
-**Checks inside phases.** Implementers run only the targeted `verify.files` of their package and the tests of the files they changed — never `full`. `full` runs once, in the integration pass. A plan item "full verify" in the last phase is closed by that pass.
+**Checks inside phases.** Implementers run only the targeted `verify.files` of their package and the tests of the files they changed — never `full`. `full` runs once, in the integration pass — **on GitHub Actions, not on the laptop** (owner decision 2026-12-10): commit, ask the orchestrator to push the wave branch (never master), and read the CI result; locally run only targeted tests. A check missing from CI is added to `.github/workflows/verify.yml`, not run locally. A plan item "full verify" in the last phase is closed by that pass.
 
 **Parallelism (16 GB RAM).** At most **2** implementers at once (lanes), and only if no other worktree is running heavy work (ask the orchestrator in the report if unsure). Vitest `--maxWorkers=2`, Playwright `--workers=2`. Integration tests of the server run serially against this worktree's own database (`local-stack`).
 
