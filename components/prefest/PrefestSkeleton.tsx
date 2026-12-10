@@ -16,7 +16,7 @@ export function PrefestSkeleton() {
       <div className={k.hero}>
         <div className={cn(s.wrap, k.bar)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт; те саме зображення, що в шапці */}
-          <img src="/brand/logo.png" alt="" width={112} height={32} className={k.logo} />
+          <img src="/brand/logo-h.svg" alt="" width={112} height={32} className={k.logo} />
         </div>
         <div className={cn(s.wrap, k.heroGrid)}>
           <div>

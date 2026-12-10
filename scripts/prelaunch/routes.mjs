@@ -19,7 +19,8 @@ export { PRIVATE_ROUTES };
 
 /** Теки з `public/`, потрібні передстартовому сайту (звуки ефіру й копія завантажувача YouTube — ні); `mail` — прапори PNG
  *  для листів сервера (`https://time2fest.com/mail/flags/<iso>.png`, пакет 6.3). */
-export const PUBLIC_ENTRIES = ['_next', 'brand', 'flags', 'emoji', 'mail', '_headers'];
+// Іконка сайту (favicon.ico, icon.svg, apple-touch-icon.png) — у `public/`, спільна з демо (знак-салют 2027, власник 2026-12-10).
+export const PUBLIC_ENTRIES = ['_next', 'brand', 'flags', 'emoji', 'mail', '_headers', 'favicon.ico', 'icon.svg', 'apple-touch-icon.png'];
 /** Необов’язкові теки: є — копіюємо (фото й відео задачі C у `public/media/`). */
 export const OPTIONAL_PUBLIC_ENTRIES = ['media'];
 

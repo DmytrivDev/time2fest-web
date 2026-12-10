@@ -19,7 +19,7 @@ function HeaderSkeleton({ current }: { current?: 'about' }) {
       <div className={st.bar}>
         <span className={st.logo}>
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт; те саме зображення, що в шапці */}
-          <img src="/brand/logo.png" alt="" width={150} height={43} />
+          <img src="/brand/logo-h.svg" alt="" width={150} height={43} />
         </span>
         <span className={st.nav}>
           <span className={st.navLink}>{t('home')}</span>
