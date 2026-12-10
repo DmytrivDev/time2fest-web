@@ -1,0 +1,499 @@
+{
+ "version": 1,
+ "country": "US",
+ "regions": [
+  {
+   "id": "new-york",
+   "zoneId": "utc-0500",
+   "order": 0,
+   "mainCityId": "new-york",
+   "states": [
+    "NY",
+    "NJ"
+   ],
+   "names": {
+    "uk": "Нью-Йорк і Нью-Джерсі",
+    "en": "New York & New Jersey",
+    "es": "Nueva York y Nueva Jersey",
+    "fr": "New York et New Jersey"
+   },
+   "in": {
+    "uk": "у Нью-Йорку і Нью-Джерсі",
+    "en": "in New York and New Jersey",
+    "es": "en Nueva York y Nueva Jersey",
+    "fr": "à New York et dans le New Jersey"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "new-england",
+   "zoneId": "utc-0500",
+   "order": 1,
+   "mainCityId": "boston",
+   "states": [
+    "ME",
+    "NH",
+    "VT",
+    "MA",
+    "RI",
+    "CT"
+   ],
+   "names": {
+    "uk": "Нова Англія",
+    "en": "New England",
+    "es": "Nueva Inglaterra",
+    "fr": "Nouvelle-Angleterre"
+   },
+   "in": {
+    "uk": "у Новій Англії",
+    "en": "in New England",
+    "es": "en Nueva Inglaterra",
+    "fr": "en Nouvelle-Angleterre"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "capital-region",
+   "zoneId": "utc-0500",
+   "order": 2,
+   "mainCityId": "washington",
+   "states": [
+    "PA",
+    "DE",
+    "MD",
+    "DC",
+    "VA",
+    "WV"
+   ],
+   "names": {
+    "uk": "Столичний регіон",
+    "en": "Capital Region",
+    "es": "Región de la Capital",
+    "fr": "Région de la capitale"
+   },
+   "in": {
+    "uk": "у Столичному регіоні",
+    "en": "in the Capital Region",
+    "es": "en la Región de la Capital",
+    "fr": "dans la région de la capitale"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "southeast",
+   "zoneId": "utc-0500",
+   "order": 3,
+   "mainCityId": "miami",
+   "states": [
+    "NC",
+    "SC",
+    "GA",
+    "FL"
+   ],
+   "names": {
+    "uk": "Південний Схід",
+    "en": "Southeast",
+    "es": "Sureste",
+    "fr": "Sud-Est"
+   },
+   "in": {
+    "uk": "на Південному Сході",
+    "en": "in the Southeast",
+    "es": "en el Sureste",
+    "fr": "dans le Sud-Est"
+   },
+   "splitStates": [
+    {
+     "code": "FL",
+     "names": {
+      "uk": "Флорида",
+      "en": "Florida",
+      "es": "Florida",
+      "fr": "Floride"
+     },
+     "zoneId": "utc-0600"
+    }
+   ]
+  },
+  {
+   "id": "great-lakes",
+   "zoneId": "utc-0500",
+   "order": 4,
+   "mainCityId": "detroit",
+   "states": [
+    "OH",
+    "MI",
+    "IN",
+    "KY"
+   ],
+   "names": {
+    "uk": "Великі озера-схід",
+    "en": "Eastern Great Lakes",
+    "es": "Grandes Lagos (este)",
+    "fr": "Grands Lacs (est)"
+   },
+   "in": {
+    "uk": "на сході Великих озер",
+    "en": "in the Eastern Great Lakes",
+    "es": "en los Grandes Lagos (este)",
+    "fr": "dans la région des Grands Lacs (est)"
+   },
+   "splitStates": [
+    {
+     "code": "MI",
+     "names": {
+      "uk": "Мічиган",
+      "en": "Michigan",
+      "es": "Míchigan",
+      "fr": "Michigan"
+     },
+     "zoneId": "utc-0600"
+    },
+    {
+     "code": "IN",
+     "names": {
+      "uk": "Індіана",
+      "en": "Indiana",
+      "es": "Indiana",
+      "fr": "Indiana"
+     },
+     "zoneId": "utc-0600"
+    },
+    {
+     "code": "KY",
+     "names": {
+      "uk": "Кентуккі",
+      "en": "Kentucky",
+      "es": "Kentucky",
+      "fr": "Kentucky"
+     },
+     "zoneId": "utc-0600"
+    }
+   ]
+  },
+  {
+   "id": "chicago",
+   "zoneId": "utc-0600",
+   "order": 5,
+   "mainCityId": "chicago",
+   "states": [
+    "IL",
+    "WI",
+    "MN"
+   ],
+   "names": {
+    "uk": "Чикаго й Верхній Середній Захід",
+    "en": "Chicago & the Upper Midwest",
+    "es": "Chicago y el Alto Medio Oeste",
+    "fr": "Chicago et Haut-Midwest"
+   },
+   "in": {
+    "uk": "у Чикаго й на Верхньому Середньому Заході",
+    "en": "in Chicago and the Upper Midwest",
+    "es": "en Chicago y el Alto Medio Oeste",
+    "fr": "à Chicago et dans le Haut-Midwest"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "texas",
+   "zoneId": "utc-0600",
+   "order": 6,
+   "mainCityId": "dallas",
+   "states": [
+    "TX"
+   ],
+   "names": {
+    "uk": "Техас",
+    "en": "Texas",
+    "es": "Texas",
+    "fr": "Texas"
+   },
+   "in": {
+    "uk": "у Техасі",
+    "en": "in Texas",
+    "es": "en Texas",
+    "fr": "au Texas"
+   },
+   "splitStates": [
+    {
+     "code": "TX",
+     "names": {
+      "uk": "Техас",
+      "en": "Texas",
+      "es": "Texas",
+      "fr": "Texas"
+     },
+     "zoneId": "utc-0700"
+    }
+   ]
+  },
+  {
+   "id": "deep-south",
+   "zoneId": "utc-0600",
+   "order": 7,
+   "mainCityId": "nashville",
+   "states": [
+    "TN",
+    "AL",
+    "MS",
+    "LA",
+    "AR"
+   ],
+   "names": {
+    "uk": "Глибокий Південь",
+    "en": "Deep South",
+    "es": "Sur Profundo",
+    "fr": "Sud profond"
+   },
+   "in": {
+    "uk": "на Глибокому Півдні",
+    "en": "in the Deep South",
+    "es": "en el Sur Profundo",
+    "fr": "dans le Sud profond"
+   },
+   "splitStates": [
+    {
+     "code": "TN",
+     "names": {
+      "uk": "Теннессі",
+      "en": "Tennessee",
+      "es": "Tennessee",
+      "fr": "Tennessee"
+     },
+     "zoneId": "utc-0500"
+    }
+   ]
+  },
+  {
+   "id": "great-plains",
+   "zoneId": "utc-0600",
+   "order": 8,
+   "mainCityId": "st-louis",
+   "states": [
+    "IA",
+    "MO",
+    "KS",
+    "NE",
+    "OK",
+    "SD",
+    "ND"
+   ],
+   "names": {
+    "uk": "Великі рівнини",
+    "en": "Great Plains",
+    "es": "Grandes Llanuras",
+    "fr": "Grandes Plaines"
+   },
+   "in": {
+    "uk": "на Великих рівнинах",
+    "en": "on the Great Plains",
+    "es": "en las Grandes Llanuras",
+    "fr": "dans les Grandes Plaines"
+   },
+   "splitStates": [
+    {
+     "code": "KS",
+     "names": {
+      "uk": "Канзас",
+      "en": "Kansas",
+      "es": "Kansas",
+      "fr": "Kansas"
+     },
+     "zoneId": "utc-0700"
+    },
+    {
+     "code": "NE",
+     "names": {
+      "uk": "Небраска",
+      "en": "Nebraska",
+      "es": "Nebraska",
+      "fr": "Nebraska"
+     },
+     "zoneId": "utc-0700"
+    },
+    {
+     "code": "SD",
+     "names": {
+      "uk": "Південна Дакота",
+      "en": "South Dakota",
+      "es": "Dakota del Sur",
+      "fr": "Dakota du Sud"
+     },
+     "zoneId": "utc-0700"
+    },
+    {
+     "code": "ND",
+     "names": {
+      "uk": "Північна Дакота",
+      "en": "North Dakota",
+      "es": "Dakota del Norte",
+      "fr": "Dakota du Nord"
+     },
+     "zoneId": "utc-0700"
+    }
+   ]
+  },
+  {
+   "id": "rocky-mountains",
+   "zoneId": "utc-0700",
+   "order": 9,
+   "mainCityId": "denver",
+   "states": [
+    "CO",
+    "WY",
+    "MT",
+    "UT",
+    "ID"
+   ],
+   "names": {
+    "uk": "Скелясті гори",
+    "en": "Rocky Mountains",
+    "es": "Montañas Rocosas",
+    "fr": "Rocheuses"
+   },
+   "in": {
+    "uk": "у Скелястих горах",
+    "en": "in the Rocky Mountains",
+    "es": "en las Montañas Rocosas",
+    "fr": "dans les Rocheuses"
+   },
+   "splitStates": [
+    {
+     "code": "ID",
+     "names": {
+      "uk": "Айдахо",
+      "en": "Idaho",
+      "es": "Idaho",
+      "fr": "Idaho"
+     },
+     "zoneId": "utc-0800"
+    }
+   ]
+  },
+  {
+   "id": "desert-southwest",
+   "zoneId": "utc-0700",
+   "order": 10,
+   "mainCityId": "phoenix",
+   "states": [
+    "AZ",
+    "NM"
+   ],
+   "names": {
+    "uk": "Пустельний Південний Захід",
+    "en": "Desert Southwest",
+    "es": "Suroeste desértico",
+    "fr": "Sud-Ouest désertique"
+   },
+   "in": {
+    "uk": "на Пустельному Південному Заході",
+    "en": "in the Desert Southwest",
+    "es": "en el Suroeste desértico",
+    "fr": "dans le Sud-Ouest désertique"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "california-nevada",
+   "zoneId": "utc-0800",
+   "order": 11,
+   "mainCityId": "los-angeles",
+   "states": [
+    "CA",
+    "NV"
+   ],
+   "names": {
+    "uk": "Каліфорнія й Невада",
+    "en": "California & Nevada",
+    "es": "California y Nevada",
+    "fr": "Californie et Nevada"
+   },
+   "in": {
+    "uk": "у Каліфорнії й Неваді",
+    "en": "in California and Nevada",
+    "es": "en California y Nevada",
+    "fr": "en Californie et au Nevada"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "pacific-northwest",
+   "zoneId": "utc-0800",
+   "order": 12,
+   "mainCityId": "seattle",
+   "states": [
+    "WA",
+    "OR"
+   ],
+   "names": {
+    "uk": "Тихоокеанський Північний Захід",
+    "en": "Pacific Northwest",
+    "es": "Noroeste del Pacífico",
+    "fr": "Nord-Ouest Pacifique"
+   },
+   "in": {
+    "uk": "на Тихоокеанському Північному Заході",
+    "en": "in the Pacific Northwest",
+    "es": "en el Noroeste del Pacífico",
+    "fr": "dans le Nord-Ouest Pacifique"
+   },
+   "splitStates": [
+    {
+     "code": "OR",
+     "names": {
+      "uk": "Орегон",
+      "en": "Oregon",
+      "es": "Oregón",
+      "fr": "Oregon"
+     },
+     "zoneId": "utc-0700"
+    }
+   ]
+  },
+  {
+   "id": "alaska",
+   "zoneId": "utc-0900",
+   "order": 13,
+   "mainCityId": "anchorage",
+   "states": [
+    "AK"
+   ],
+   "names": {
+    "uk": "Аляска",
+    "en": "Alaska",
+    "es": "Alaska",
+    "fr": "Alaska"
+   },
+   "in": {
+    "uk": "на Алясці",
+    "en": "in Alaska",
+    "es": "en Alaska",
+    "fr": "en Alaska"
+   },
+   "splitStates": []
+  },
+  {
+   "id": "hawaii",
+   "zoneId": "utc-1000",
+   "order": 14,
+   "mainCityId": "honolulu",
+   "states": [
+    "HI"
+   ],
+   "names": {
+    "uk": "Гаваї",
+    "en": "Hawaii",
+    "es": "Hawái",
+    "fr": "Hawaï"
+   },
+   "in": {
+    "uk": "на Гаваях",
+    "en": "in Hawaii",
+    "es": "en Hawái",
+    "fr": "à Hawaï"
+   },
+   "splitStates": []
+  }
+ ]
+}

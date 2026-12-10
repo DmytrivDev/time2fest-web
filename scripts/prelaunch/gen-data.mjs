@@ -147,6 +147,7 @@ const CITY_EN = {
   'south-georgia': 'South Georgia',
   'st-barthelemy': 'Gustavia',
   'st-georges': 'St. George’s',
+  'st-louis': 'St. Louis',
   'st-helena': 'Jamestown',
   'st-johns': 'St. John’s',
   'st-johns-ag': 'St. John’s',

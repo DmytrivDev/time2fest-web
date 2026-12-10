@@ -54,6 +54,10 @@ export interface City {
   celebrationType: CelebrationType;
   mapPoint: { x: number; y: number };
   isCountryMain: boolean;
+  /** SPEC-24: page slug of the city's zone/region page (main city of a multi-zone zone; every US city). */
+  pageSlug?: string;
+  /** SPEC-24: US region id (US cities only). */
+  regionId?: string;
 }
 
 // ── 1.4 Event ──────────────────────────────────────────────────────────────
@@ -331,6 +335,8 @@ export interface CityNode {
   landmark?: { uk: string };
   celebrationType: CelebrationType;
   isCountryMain: boolean;
+  pageSlug?: string;
+  regionId?: string;
   mapPoint: { x: number; y: number };
   events: EventNode[];
 }

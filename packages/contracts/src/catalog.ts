@@ -29,6 +29,10 @@ export interface CatalogScheduleCity {
   landmark?: CatalogText;
   celebrationType: CatalogCelebrationType;
   isCountryMain: boolean;
+  /** SPEC-24: zone/region page slug (main city of a zone of a multi-zone country; every US city). */
+  pageSlug?: string;
+  /** SPEC-24: US region id (US cities only). */
+  regionId?: string;
   mapPoint: { x: number; y: number };
   events: CatalogScheduleEvent[];
 }
@@ -62,6 +66,8 @@ export interface CatalogTradition {
 export interface CatalogCountry {
   iso: string;
   slug: string;
+  /** SPEC-24: URL segment of the country page (`data/prelaunch/countries.json`); set by the catalog import. */
+  urlSlug?: string;
   name: CatalogText;
   gender: string;
   flagCode: string;

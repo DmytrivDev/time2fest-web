@@ -47,6 +47,8 @@ export function buildDataset(
           celebrationType: city.celebrationType,
           mapPoint: city.mapPoint,
           isCountryMain: city.isCountryMain,
+          ...(city.pageSlug ? { pageSlug: city.pageSlug } : {}),
+          ...(city.regionId ? { regionId: city.regionId } : {}),
         });
         for (const e of city.events) {
           const eventMs = e.midnightUtc === z.midnightUtc ? midnightMs : Date.parse(e.midnightUtc);

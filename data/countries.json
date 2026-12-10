@@ -1734,8 +1734,7 @@
       "gender": "m",
       "flagCode": "CN",
       "zoneIds": [
-        "utc+0800",
-        "utc+0600"
+        "utc+0800"
       ],
       "illustrationId": "cn-postcard",
       "howTo": {

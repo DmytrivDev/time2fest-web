@@ -309,7 +309,8 @@
      "main": true,
      "landmark": {
       "uk": "Оперний театр"
-     }
+     },
+     "pageSlug": "sydney"
     },
     {
      "id": "melbourne",
@@ -335,7 +336,8 @@
       "y": 0.694
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "adelaide"
     },
     {
      "id": "brisbane",
@@ -348,7 +350,8 @@
       "y": 0.6526
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "brisbane"
     },
     {
      "id": "darwin",
@@ -361,7 +364,8 @@
       "y": 0.5693
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "darwin"
     },
     {
      "id": "eucla",
@@ -374,7 +378,8 @@
       "y": 0.6762
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "eucla"
     },
     {
      "id": "perth",
@@ -387,7 +392,8 @@
       "y": 0.6775
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "perth"
     }
    ]
   },
@@ -837,7 +843,8 @@
       "y": 0.5214
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "fernando-de-noronha"
     },
     {
      "id": "rio-de-janeiro",
@@ -853,7 +860,8 @@
      "main": true,
      "landmark": {
       "uk": "Копакабана"
-     }
+     },
+     "pageSlug": "rio-de-janeiro"
     },
     {
      "id": "manaus",
@@ -866,7 +874,8 @@
       "y": 0.5174
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "manaus"
     },
     {
      "id": "rio-branco",
@@ -879,7 +888,8 @@
       "y": 0.5554
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "rio-branco"
     }
    ]
   },
@@ -1029,7 +1039,8 @@
       "y": 0.2357
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "st-johns"
     },
     {
      "id": "halifax",
@@ -1042,7 +1053,8 @@
       "y": 0.2519
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "halifax"
     },
     {
      "id": "toronto",
@@ -1055,7 +1067,8 @@
       "y": 0.2575
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "toronto"
     },
     {
      "id": "edmonton",
@@ -1068,7 +1081,8 @@
       "y": 0.2025
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "edmonton"
     },
     {
      "id": "vancouver",
@@ -1081,7 +1095,8 @@
       "y": 0.2263
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "vancouver"
     }
    ]
   },
@@ -1131,7 +1146,8 @@
       "y": 0.5648
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "lubumbashi"
     },
     {
      "id": "kinshasa",
@@ -1144,7 +1160,8 @@
       "y": 0.5239
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "kinshasa"
     }
    ]
   },
@@ -1294,7 +1311,8 @@
       "y": 0.6858
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "santiago"
     },
     {
      "id": "easter",
@@ -1307,7 +1325,8 @@
       "y": 0.6508
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "easter-island"
     }
    ]
   },
@@ -1355,19 +1374,6 @@
      "mapPoint": {
       "x": 0.8234,
       "y": 0.2783
-     },
-     "celebrationType": "countdown-only",
-     "main": true
-    },
-    {
-     "id": "urumqi",
-     "name": {
-      "uk": "Урумчі"
-     },
-     "tz": "Asia/Urumqi",
-     "mapPoint": {
-      "x": 0.7433,
-      "y": 0.2567
      },
      "celebrationType": "countdown-only",
      "main": true
@@ -1751,7 +1757,8 @@
       "y": 0.512
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "guayaquil"
     },
     {
      "id": "galapagos",
@@ -1764,7 +1771,8 @@
       "y": 0.505
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "galapagos"
     }
    ]
   },
@@ -1892,7 +1900,8 @@
      "main": true,
      "landmark": {
       "uk": "Пуерта-дель-Соль"
-     }
+     },
+     "pageSlug": "madrid"
     },
     {
      "id": "canary",
@@ -1905,7 +1914,8 @@
       "y": 0.3439
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "canary-islands"
     }
    ]
   },
@@ -2030,7 +2040,8 @@
       "y": 0.4613
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "pohnpei"
     },
     {
      "id": "chuuk",
@@ -2043,7 +2054,8 @@
       "y": 0.4588
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "chuuk"
     }
    ]
   },
@@ -2324,7 +2336,8 @@
       "y": 0.0735
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "danmarkshavn"
     },
     {
      "id": "nuuk",
@@ -2337,7 +2350,8 @@
       "y": 0.1434
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "nuuk"
     },
     {
      "id": "thule",
@@ -2350,7 +2364,8 @@
       "y": 0.0746
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "thule"
     }
    ]
   },
@@ -2756,7 +2771,8 @@
       "y": 0.5141
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "jayapura"
     },
     {
      "id": "makassar",
@@ -2769,7 +2785,8 @@
       "y": 0.5284
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "makassar"
     },
     {
      "id": "jakarta",
@@ -2782,7 +2799,8 @@
       "y": 0.5343
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "jakarta"
     }
    ]
   },
@@ -3213,7 +3231,8 @@
       "y": 0.4896
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "kiritimati"
     },
     {
      "id": "kanton",
@@ -3226,7 +3245,8 @@
       "y": 0.5155
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "kanton"
     },
     {
      "id": "tarawa",
@@ -3239,7 +3259,8 @@
       "y": 0.4921
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "tarawa"
     }
    ]
   },
@@ -3964,7 +3985,8 @@
       "y": 0.2338
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "ulaanbaatar"
     },
     {
      "id": "hovd",
@@ -3977,7 +3999,8 @@
       "y": 0.2332
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "hovd"
     }
    ]
   },
@@ -4227,7 +4250,8 @@
       "y": 0.3829
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "cancun"
     },
     {
      "id": "mexico-city",
@@ -4243,7 +4267,8 @@
      "main": true,
      "landmark": {
       "uk": "Сокало"
-     }
+     },
+     "pageSlug": "mexico-city"
     },
     {
      "id": "mazatlan",
@@ -4256,7 +4281,8 @@
       "y": 0.371
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "mazatlan"
     },
     {
      "id": "tijuana",
@@ -4269,7 +4295,8 @@
       "y": 0.3193
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "tijuana"
     }
    ]
   },
@@ -4622,7 +4649,8 @@
       "y": 0.7442
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "chatham"
     },
     {
      "id": "auckland",
@@ -4638,7 +4666,8 @@
      "main": true,
      "landmark": {
       "uk": "Скай-Тауер"
-     }
+     },
+     "pageSlug": "auckland"
     }
    ]
   },
@@ -4738,7 +4767,8 @@
       "y": 0.6285
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "gambier"
     },
     {
      "id": "marquesas",
@@ -4751,7 +4781,8 @@
       "y": 0.55
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "marquesas"
     },
     {
      "id": "tahiti",
@@ -4764,7 +4795,8 @@
       "y": 0.5974
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "tahiti"
     }
    ]
   },
@@ -4789,7 +4821,8 @@
       "y": 0.5345
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "bougainville"
     },
     {
      "id": "port-moresby",
@@ -4802,7 +4835,8 @@
       "y": 0.5528
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "port-moresby"
     }
    ]
   },
@@ -5008,7 +5042,8 @@
      "main": true,
      "landmark": {
       "uk": "Площа Комерсу"
-     }
+     },
+     "pageSlug": "lisbon"
     },
     {
      "id": "azores",
@@ -5021,7 +5056,8 @@
       "y": 0.2904
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "azores"
     }
    ]
   },
@@ -5196,7 +5232,8 @@
       "y": 0.2055
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "kamchatka"
     },
     {
      "id": "magadan",
@@ -5209,7 +5246,8 @@
       "y": 0.1691
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "magadan"
     },
     {
      "id": "vladivostok",
@@ -5222,7 +5260,8 @@
       "y": 0.2602
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "vladivostok"
     },
     {
      "id": "yakutsk",
@@ -5235,7 +5274,8 @@
       "y": 0.1556
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "yakutsk"
     },
     {
      "id": "irkutsk",
@@ -5248,7 +5288,8 @@
       "y": 0.2096
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "irkutsk"
     },
     {
      "id": "novosibirsk",
@@ -5261,7 +5302,8 @@
       "y": 0.1943
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "novosibirsk"
     },
     {
      "id": "omsk",
@@ -5274,7 +5316,8 @@
       "y": 0.1944
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "omsk"
     },
     {
      "id": "yekaterinburg",
@@ -5287,7 +5330,8 @@
       "y": 0.1842
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "yekaterinburg"
     },
     {
      "id": "samara",
@@ -5300,7 +5344,8 @@
       "y": 0.2044
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "samara"
     },
     {
      "id": "moscow",
@@ -5313,7 +5358,8 @@
       "y": 0.1902
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "moscow"
     },
     {
      "id": "kaliningrad",
@@ -5326,7 +5372,8 @@
       "y": 0.196
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "kaliningrad"
     }
    ]
   },
@@ -6360,7 +6407,8 @@
       "y": 0.3432
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "pageSlug": "midway"
     },
     {
      "id": "baker-island",
@@ -6374,7 +6422,8 @@
      },
      "celebrationType": "countdown-only",
      "main": true,
-     "manualOffsetMinutes": -720
+     "manualOffsetMinutes": -720,
+     "pageSlug": "baker-island"
     }
    ]
   },
@@ -6402,7 +6451,9 @@
      "main": true,
      "landmark": {
       "uk": "Таймс-сквер"
-     }
+     },
+     "regionId": "new-york",
+     "pageSlug": "new-york"
     },
     {
      "id": "chicago",
@@ -6415,7 +6466,9 @@
       "y": 0.2675
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "regionId": "chicago",
+     "pageSlug": "chicago"
     },
     {
      "id": "denver",
@@ -6428,7 +6481,9 @@
       "y": 0.2792
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "regionId": "rocky-mountains",
+     "pageSlug": "rocky-mountains"
     },
     {
      "id": "los-angeles",
@@ -6441,7 +6496,9 @@
       "y": 0.3108
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "regionId": "california-nevada",
+     "pageSlug": "california-nevada"
     },
     {
      "id": "las-vegas",
@@ -6454,7 +6511,9 @@
       "y": 0.2991
      },
      "celebrationType": "countdown-only",
-     "main": false
+     "main": false,
+     "regionId": "california-nevada",
+     "pageSlug": "california-nevada"
     },
     {
      "id": "anchorage",
@@ -6467,7 +6526,9 @@
       "y": 0.1599
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "regionId": "alaska",
+     "pageSlug": "alaska"
     },
     {
      "id": "honolulu",
@@ -6480,7 +6541,144 @@
       "y": 0.3816
      },
      "celebrationType": "countdown-only",
-     "main": true
+     "main": true,
+     "regionId": "hawaii",
+     "pageSlug": "hawaii"
+    },
+    {
+     "id": "boston",
+     "name": {
+      "uk": "Бостон"
+     },
+     "tz": "America/New_York",
+     "mapPoint": {
+      "x": 0.3026,
+      "y": 0.2647
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "new-england",
+     "pageSlug": "new-england"
+    },
+    {
+     "id": "washington",
+     "name": {
+      "uk": "Вашингтон"
+     },
+     "tz": "America/New_York",
+     "mapPoint": {
+      "x": 0.2861,
+      "y": 0.2839
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "capital-region",
+     "pageSlug": "capital-region"
+    },
+    {
+     "id": "miami",
+     "name": {
+      "uk": "Маямі"
+     },
+     "tz": "America/New_York",
+     "mapPoint": {
+      "x": 0.2772,
+      "y": 0.3568
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "southeast",
+     "pageSlug": "southeast"
+    },
+    {
+     "id": "detroit",
+     "name": {
+      "uk": "Детройт"
+     },
+     "tz": "America/Detroit",
+     "mapPoint": {
+      "x": 0.2693,
+      "y": 0.2648
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "great-lakes",
+     "pageSlug": "great-lakes"
+    },
+    {
+     "id": "dallas",
+     "name": {
+      "uk": "Даллас"
+     },
+     "tz": "America/Chicago",
+     "mapPoint": {
+      "x": 0.2311,
+      "y": 0.3179
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "texas",
+     "pageSlug": "texas"
+    },
+    {
+     "id": "nashville",
+     "name": {
+      "uk": "Нашвілл"
+     },
+     "tz": "America/Chicago",
+     "mapPoint": {
+      "x": 0.259,
+      "y": 0.2991
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "deep-south",
+     "pageSlug": "deep-south"
+    },
+    {
+     "id": "st-louis",
+     "name": {
+      "uk": "Сент-Луїс"
+     },
+     "tz": "America/Chicago",
+     "mapPoint": {
+      "x": 0.2495,
+      "y": 0.2854
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "great-plains",
+     "pageSlug": "great-plains"
+    },
+    {
+     "id": "phoenix",
+     "name": {
+      "uk": "Фінікс"
+     },
+     "tz": "America/Phoenix",
+     "mapPoint": {
+      "x": 0.1887,
+      "y": 0.3142
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "desert-southwest",
+     "pageSlug": "desert-southwest"
+    },
+    {
+     "id": "seattle",
+     "name": {
+      "uk": "Сіетл"
+     },
+     "tz": "America/Los_Angeles",
+     "mapPoint": {
+      "x": 0.1602,
+      "y": 0.2355
+     },
+     "celebrationType": "countdown-only",
+     "main": false,
+     "regionId": "pacific-northwest",
+     "pageSlug": "pacific-northwest"
     }
    ]
   },
