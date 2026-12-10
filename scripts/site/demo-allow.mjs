@@ -9,8 +9,18 @@ import { fileURLToPath } from 'node:url';
 import { countryPageModels } from '../prelaunch/zone-pages.mjs';
 import { compareFingerprints } from './css-fingerprint.mjs';
 
-/** Countries with several zones: their base address and every zone page changed (SPEC-24). */
-export const multiZoneSlugs = () => countryPageModels().filter((c) => c.multi).map((c) => c.urlSlug);
+/**
+ * Countries with several zones: their base address and every zone page changed (SPEC-24). Both slugs: the site's `urlSlug`
+ * and the catalog `slug` (`data/countries.json`), which the demo build uses in its addresses (`/country/ssha/texas/`).
+ */
+export const multiZoneSlugs = () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../data/countries.json', import.meta.url), 'utf8'));
+  const list = Array.isArray(catalog) ? catalog : catalog.countries;
+  const catalogSlug = new Map(list.map((c) => [c.iso, c.slug]));
+  return countryPageModels()
+    .filter((c) => c.multi)
+    .flatMap((c) => [c.urlSlug, catalogSlug.get(c.iso)].filter(Boolean));
+};
 
 /** Is the (page or file) path one that may differ from master? Accepts `./x`, `/x`, with or without a `/uk` prefix. */
 export function isAllowed(path, slugs = multiZoneSlugs()) {

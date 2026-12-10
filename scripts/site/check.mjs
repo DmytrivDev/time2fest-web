@@ -226,11 +226,12 @@ export function checkOutput(outDir, cfg) {
     }
   }
   const bad = new Map();
-  for (const [f, src] of html) {
+  for (const [, src] of html) {
     for (const m of src.matchAll(/<a\s[^>]*?href="(\/[^"]*)"/g)) {
       const url = unescapeHtml(m[1]);
       const bare = url.split('#')[0].split('?')[0].replace(/^\/(uk|es|fr)(?=\/)/, '');
-      if (/[?&]zone=/.test(url)) bad.set(`?zone= in ${url}`, (bad.get(`?zone= in ${url}`) ?? 0) + 1);
+      // `?zone=` веде на пояс лише на сторінці країни; `/countries/?zone=` — фільтр списку країн («Усі країни поясу ›»).
+      if (bare.startsWith('/country/') && /[?&]zone=/.test(url)) bad.set(`?zone= in ${url}`, (bad.get(`?zone= in ${url}`) ?? 0) + 1);
       else if (bases.has(bare)) bad.set(`redirecting base ${url}`, (bad.get(`redirecting base ${url}`) ?? 0) + 1);
     }
   }
