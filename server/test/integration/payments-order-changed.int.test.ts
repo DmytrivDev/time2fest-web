@@ -35,6 +35,7 @@ import {
   postWebhook,
   recordingMail,
   refundEvent,
+  resetCardTesting,
   resetFake,
   selectPass,
   startOrder,
@@ -274,7 +275,12 @@ describe('payments.order-changed → pay / account items', { timeout: 120_000 },
 
   it('50 webhooks: commit → pay row p95 ≤ 3 s (NFR-3)', async () => {
     const orders: StartedOrder[] = [];
-    for (let i = 0; i < 50; i += 1) orders.push(track(await startOrder(p, version, testEmail(`oc-lat-${i}`))));
+    // 50 new accounts from one client would raise the card-testing guard (20 new-subject starts in 10 min → 1 start per
+    // 10 min per client): this test measures the webhook path, so each start meets a lowered guard (as in other suites).
+    for (let i = 0; i < 50; i += 1) {
+      await resetCardTesting(p.h);
+      orders.push(track(await startOrder(p, version, testEmail(`oc-lat-${i}`))));
+    }
     const took = async (o: StartedOrder): Promise<number> => {
       expect((await postWebhook(p.h, completedEvent({ orderId: o.orderId, checkoutId: o.checkoutId }))).status).toBe(200);
       const committed = Date.now();
