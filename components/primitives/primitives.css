@@ -335,6 +335,12 @@ html[data-has-chat-dock] .t2f-cookie-phone {
 .t2f-cookie[data-compact='true'] .t2f-cookie-btn {
   font-size: 13.5px;
 }
+/* Телефон: дві кнопки в рівних колонках. Довший переклад (fr «Nécessaires uniquement») із ширшим шрифтом Android/Linux
+   не вміщався в рядок і вилазив за межі кнопки — переносимо на другий рядок. Українські написи вміщаються: без змін. */
+.t2f-cookie-phone .t2f-cookie-btn {
+  white-space: normal;
+  text-align: center;
+}
 
 /* Чат за макетом `Main`: пігулка поля, іконки шапки text-secondary, дії повідомлення — при наведенні чи фокусі
    (на макеті їх не видно; ціль лишається клікабельною на дотик). */

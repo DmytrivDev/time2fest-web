@@ -1074,7 +1074,10 @@
     flex: 1 1 auto;
     min-width: 0;
     padding-inline: 12px;
-    white-space: nowrap;
+    /* Довший переклад (es «Conseguir el pase · $7») із ширшим шрифтом Android/Linux переноситься на другий рядок замість
+       вилазити за кнопку; українські написи вміщаються в один рядок, як і були. */
+    white-space: normal;
+    text-align: center;
   }
   .grid {
     grid-template-columns: minmax(0, 1fr);
