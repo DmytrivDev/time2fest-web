@@ -8,5 +8,6 @@ export declare const PUBLIC_ENTRIES: string[];
 export declare const OPTIONAL_PUBLIC_ENTRIES: string[];
 export function countrySlugs(): string[];
 export function prelaunchLocales(only?: string): string[];
+export function countryRoutes(): string[];
 export function allowedRoutes(): string[];
 export function publicPath(locale: string, route: string): string;

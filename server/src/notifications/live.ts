@@ -7,7 +7,7 @@
  * season (attached to the account, or an unattached pass of the subject's device; revoked/erased excluded → AC-38) and
  * `live` allowed by their settings at this moment (absent row = defaults; off → nothing now and nothing later, AC-10),
  * in pages of 1 000 by subject id → one keyed bulk insert per page (`live:<season>:<eventId>`, a repeat adds nothing).
- * Server sends data only: `params {eventId, flagCode, midnight}`, `href` = the event on its country page.
+ * Server sends data only: `params {eventId, flagCode, midnight}`, `href` = the event on its zone page (SPEC-24 AC-20).
  */
 import { isInReminderWindow, HOWTO_BEFORE } from '@time2fest/rules/time';
 import { notifKeys } from '../domain/notifications/keys';
@@ -16,13 +16,13 @@ import type { Logger } from '../ports';
 import type { RightsQuery } from '../rights/ports';
 import type { MomentActionGroup, MomentActionRow } from '../scheduler/ports';
 import type { NewNotif } from './ports';
+import { eventPagePath, type CountryPages } from './zonePage';
 
 export const NOTIF_LIVE_ACTION = 'notif-live';
 /** Subjects read and inserted per page. */
 export const LIVE_PAGE = 1_000;
 
-export interface LiveCountry {
-  slug: string;
+export interface LiveCountry extends CountryPages {
   flagCode: string;
 }
 
@@ -82,9 +82,9 @@ export async function notifyScheduled(deps: Pick<LiveDeps, 'db' | 'createMany'>,
   return created;
 }
 
-/** The event on its country page (the page opens that event, like `countryHref`); unknown country → home. */
+/** The event on its zone page (the page opens that event, like `countryHref`); unknown country → home. */
 export function liveHref(country: LiveCountry | undefined, eventId: string): string {
-  return country ? `/country/${country.slug}/?e=${encodeURIComponent(eventId)}` : '/';
+  return country ? eventPagePath(country, eventId) : '/';
 }
 
 export async function runLive(group: MomentActionGroup, deps: LiveDeps): Promise<LiveRunResult> {

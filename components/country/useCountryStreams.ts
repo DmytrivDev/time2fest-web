@@ -17,6 +17,8 @@ interface Args {
   data: Dataset;
   iso: string;
   zoneId: string | null;
+  /** Міста сторінки (SPEC-24: у США — міста регіону); без них — усі міста країни в поясі. */
+  cityIds?: readonly string[];
   minute: Ms;
   mainEvent: ScheduledEvent | undefined;
   select: (row: StreamRowData) => void;
@@ -25,11 +27,11 @@ interface Args {
   passWindows: ReturnType<typeof useOfferWindows>;
 }
 
-export function useCountryStreams({ data, iso, zoneId, minute, mainEvent, select, addToRoom, hasPass, passWindows }: Args) {
-  const countryRows = useMemo(
-    () => (zoneId ? countryStreamRows(data, iso, zoneId, minute) : []),
-    [data, iso, zoneId, minute],
-  );
+export function useCountryStreams({ data, iso, zoneId, cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows }: Args) {
+  const countryRows = useMemo(() => {
+    const rows = zoneId ? countryStreamRows(data, iso, zoneId, minute) : [];
+    return cityIds ? rows.filter((r) => cityIds.includes(data.eventsById.get(r.eventId)?.cityId ?? '')) : rows;
+  }, [data, iso, zoneId, cityIds, minute]);
   const zoneRows = useMemo(
     () => (zoneId ? zoneStreamRows(data, zoneId, iso, minute) : []),
     [data, iso, zoneId, minute],

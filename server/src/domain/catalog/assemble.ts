@@ -83,6 +83,9 @@ export function assembleSchedule(rows: CatalogRows): CatalogSchedule {
           celebrationType: str(city.celebrationType) as CatalogScheduleCity['celebrationType'],
           isCountryMain: city.isCountryMain === true,
           mapPoint: { x: num(point.x), y: num(point.y) },
+          // SPEC-24: in the key order of `data/schedule.json` (region, then page slug).
+          ...(str(city.regionId) ? { regionId: str(city.regionId) } : {}),
+          ...(str(city.pageSlug) ? { pageSlug: str(city.pageSlug) } : {}),
           events: (eventsByCity.get(str(city.cityId)) ?? []).sort(bySort).map(eventOf),
         };
         const list = countries.get(str(city.countryIso)) ?? [];
@@ -120,6 +123,8 @@ export function assembleCountries(rows: CatalogRows): CatalogCountries {
     return {
       iso,
       slug: str(c.slug),
+      ...(str(c.urlSlug) ? { urlSlug: str(c.urlSlug) } : {}),
+      ...(str(c.mainPageSlug) ? { mainPageSlug: str(c.mainPageSlug) } : {}),
       name: textOf(c.name) ?? { uk: '' },
       gender: str(c.gender),
       flagCode: str(c.flagCode),

@@ -123,6 +123,8 @@ describe('_redirects', () => {
   const known = new Set([
     ...routes.STATIC_ROUTES,
     ...Object.values(extras).map((c) => `/country/${c.urlSlug}/`),
+    // SPEC-24: старі адреси й основи країн з кількома поясами ведуть на сторінки поясів.
+    ...routes.countryRoutes(),
   ]);
 
   it('у межах лімітів Cloudflare Pages, лише 301, без повторів', () => {

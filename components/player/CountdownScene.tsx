@@ -66,11 +66,16 @@ export interface CountdownSceneProps {
   traditions?: boolean;
   /** Рядок під відліком (передстартовий сайт: «Ближче до святкування тут з’явиться трансляція»). */
   note?: string;
+  /**
+   * Рядки під назвою місця (SPEC-24 AC-14: «Частина штату Техас — у поясі UTC−7»). Усередині накладки сцени, тож висота
+   * блоку не росте (рішення власника: висота над сценою — як на master).
+   */
+  placeNotes?: string[];
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, traditions, note }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, traditions, note, placeNotes }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} traditions={traditions} note={note} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} traditions={traditions} note={note} placeNotes={placeNotes} />;
 }
 
 /**
@@ -163,7 +168,7 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = false, art = true, artSrc, artPosition, artWide, traditions: withTraditions = true, note }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = false, art = true, artSrc, artPosition, artWide, traditions: withTraditions = true, note, placeNotes }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const titleId = useId();
   // Планшет: назва міста — цілим словом (на 1024 рвалась «Фернанду-ді- / Норонья», 2026-11-10). Поза планшетом —
@@ -264,6 +269,11 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
                   <p className="text-caption text-text-secondary @lg:hidden">{variant === 'mode' ? t('modeNote') : t('noStreamNote')}</p>
                 </>
               )}
+              {placeNotes?.map((n) => (
+                <p key={n} className="text-caption text-text-secondary" data-split-states="">
+                  {n}
+                </p>
+              ))}
             </div>
           </div>
           {/* Картки традицій — лише в сцені від 48rem: на 41rem (вікно 800 і 1024 з чатом) вони з’їдали висоту, і рік лягав на

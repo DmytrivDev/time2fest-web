@@ -7,11 +7,19 @@
  * anything is written: in one transaction, the added and changed rows (each journaled as `system:import`
  * by the audit hook), the season meta, one summary journal row, and one `catalog.changed` event, the last
  * only if something changed.
+ *
+ * SPEC-24 (D6): the plan's `removals` (cities and events the files dropped, imported and never edited in the
+ * admin) are deleted after the writes, events first; each removal gets its own journal row
+ * (`catalog.import.remove`, `before` = the stored row) that the owner can undo like a change; each row is read
+ * again inside the transaction and removed only while it still hashes to its `importedHash` (an admin edit since
+ * the plan keeps it). Country `urlSlug` and `mainPageSlug` come from `prelaunch/countries.json` of the source
+ * directory; without that file both are left as stored, and an unreadable file fails the run.
  */
 import { catalogVersionOf, type CatalogCountries, type CatalogSchedule } from '@time2fest/contracts';
 import { CatalogChangedSchema, CountriesFileSchema, ScheduleFileSchema } from '@time2fest/contracts/schemas';
 import type { Journal } from '../audit/ports';
-import { fromData, IMPORTED_FIELDS, NATURAL_KEYS, type CatalogCollection } from '../domain/catalog/fromData';
+import { BOOKKEEPING_FIELDS } from '../domain/audit/revert';
+import { fromData, IMPORTED_FIELDS, NATURAL_KEYS, prelaunchOf, rowHash, type CatalogCollection, type PrelaunchCatalog, type SourceRow } from '../domain/catalog/fromData';
 import { emptyDbRows, planImport, reportLines, type DbRows, type ImportPlan } from '../domain/catalog/importPlan';
 import { bumpedMeta } from '../domain/catalog/version';
 import type { EventPublisher } from '../events/ports';
@@ -21,6 +29,8 @@ import type { CatalogImportStore, StoredCatalog } from './ports';
 import { CATALOG_CHANGED_TOPIC } from './service';
 
 export const IMPORT_ACTION = 'catalog.import';
+/** The journal action of one row the import removed (SPEC-24 D6); revertible (`registries/revertHandlers.ts`). */
+export const IMPORT_REMOVE_ACTION = 'catalog.import.remove';
 export const SCHEDULE_FILE = 'schedule.json';
 export const COUNTRIES_FILE = 'countries.json';
 
@@ -91,6 +101,34 @@ function dbRowsOf(stored: StoredCatalog): DbRows {
   return db;
 }
 
+/** A stored row still holds what the import wrote: it has a hash and its fields still hash to it. */
+function stillImported(collection: CatalogCollection, row: Record<string, unknown>): boolean {
+  const hash = typeof row.importedHash === 'string' ? row.importedHash : '';
+  return hash !== '' && rowHash(collection, project(collection, row)) === hash;
+}
+
+/** SPEC-24 optional slug fields: absent from a changed source row → cleared in the database. */
+const CLEARED: Partial<Record<CatalogCollection, readonly string[]>> = { countries: ['urlSlug', 'mainPageSlug'], cities: ['pageSlug', 'regionId'] };
+
+/** Country fields the prelaunch file owns; without that file they stay as stored. */
+const PRELAUNCH_FIELDS = ['urlSlug', 'mainPageSlug'] as const;
+
+/** Without the prelaunch file: each country row carries its stored `urlSlug` / `mainPageSlug`, so they stay untouched. */
+function withStoredPrelaunch(rows: readonly SourceRow[], stored: StoredCatalog): SourceRow[] {
+  const byIso = new Map(stored.countries.map((c) => [String(c.iso), c]));
+  return rows.map((r) => {
+    if (r.collection !== 'countries') return r;
+    const own = byIso.get(r.key);
+    const data: Record<string, unknown> = { ...r.data };
+    for (const f of PRELAUNCH_FIELDS) {
+      const v = own?.[f];
+      if (typeof v === 'string' && v !== '') data[f] = v;
+      else delete data[f];
+    }
+    return { ...r, data, hash: rowHash('countries', data) };
+  });
+}
+
 export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): Promise<ImportResult> {
   let scheduleRaw: unknown;
   let countriesRaw: unknown;
@@ -110,13 +148,19 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
     return { code: 1, lines: [...schedule.lines, ...countries.lines] };
   }
 
-  const source = fromData(schedule.data, countries.data);
+  let prelaunch: PrelaunchCatalog | undefined;
+  try {
+    prelaunch = prelaunchOf(run.readSource);
+  } catch (err) {
+    return { code: 1, lines: [err instanceof Error ? err.message : String(err)] };
+  }
+  const source = fromData(schedule.data, countries.data, prelaunch?.urlSlugs, prelaunch?.mainCityIds);
   const stored = await ports.store.read();
-  const plan = planImport(source.rows, dbRowsOf(stored));
+  const rows = prelaunch ? source.rows : withStoredPrelaunch(source.rows, stored);
+  const plan = planImport(rows, dbRowsOf(stored));
   const lines = reportLines(plan);
   if (!run.apply) return { code: 0, lines: ['dry run: nothing is written', ...lines], plan };
 
-  const changed = plan.counts.add + plan.counts.change;
   const tx = await ports.store.begin();
   try {
     for (const entry of plan.entries) {
@@ -124,11 +168,45 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
       if (entry.group === 'add') {
         await ports.store.create(tx, entry.row.collection, data);
       } else if (entry.group === 'change' && entry.existingId) {
+        // An optional slug the source no longer has is cleared (an update leaves absent fields as they are).
+        for (const f of CLEARED[entry.row.collection] ?? []) if (!(f in data)) (data as Record<string, unknown>)[f] = null;
         await ports.store.update(tx, entry.row.collection, entry.existingId, data);
       } else if (entry.backfillHash && entry.existingId) {
         await ports.store.update(tx, entry.row.collection, entry.existingId, { importedHash: entry.row.hash }, { silent: true });
       }
     }
+    const removed: typeof plan.removals = [];
+    // Cities an event kept at this step still points at (events come first in `removals`).
+    const stillReferenced = new Set<string>();
+    for (const removal of plan.removals) {
+      // Read again under a row lock: an admin edit (or delete) between the plan and this write keeps the row.
+      const raw = await ports.store.lockRow(tx, removal.collection, removal.existingId);
+      if (raw === null) continue;
+      if (!stillImported(removal.collection, raw)) {
+        plan.kept.push({ ...removal, reason: 'not-imported-or-edited' });
+        if (removal.collection === 'events') stillReferenced.add(String(raw.cityId));
+        continue;
+      }
+      if (removal.collection === 'cities' && stillReferenced.has(removal.key)) {
+        plan.kept.push({ ...removal, reason: 'referenced' });
+        continue;
+      }
+      removed.push(removal);
+      const before = Object.fromEntries(Object.entries(raw).filter(([k]) => !BOOKKEEPING_FIELDS.has(k)));
+      await ports.store.remove(tx, removal.collection, removal.existingId);
+      await ports.journal.append(tx, {
+        actor: { kind: 'system', id: 'import', label: 'import' },
+        action: IMPORT_REMOVE_ACTION,
+        target: { collection: removal.collection, id: removal.existingId },
+        at: ports.clock.now(),
+        before,
+        // Not `null`: the undo checks that the row is still absent (`removed`), found by its natural key.
+        after: { removed: true, key: removal.key },
+        revertOf: null,
+      });
+    }
+    plan.removals = removed;
+    const changed = plan.counts.add + plan.counts.change + removed.length;
     let version: string | undefined;
     let published = false;
     const season = stored.season;
@@ -155,11 +233,11 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
       target: { collection: 'catalog', id: 'import' },
       at: ports.clock.now(),
       before: null,
-      after: { ...plan.counts, ...(version ? { version } : {}) },
+      after: { ...plan.counts, remove: plan.removals.length, ...(version ? { version } : {}) },
       revertOf: null,
     });
     await ports.store.commit(tx);
-    return { code: 0, lines: ['applied', ...lines], plan, ...(version ? { version } : {}), published };
+    return { code: 0, lines: ['applied', ...reportLines(plan)], plan, ...(version ? { version } : {}), published };
   } catch (err) {
     await ports.store.rollback(tx);
     return { code: 1, lines: [`import failed and was rolled back: ${err instanceof Error ? err.name : 'error'}`] };

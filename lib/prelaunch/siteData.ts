@@ -103,10 +103,23 @@ export function countryIndexable(
   locales: readonly Locale[] = SITE_LOCALES,
   enabled: boolean = COUNTRY_PAGES_INDEXED,
 ): boolean {
+  return unitIndexable(iso, locales, enabled);
+}
+
+/**
+ * Те саме правило для одиниці наборів (SPEC-24 AC-16, рішення В14): `ISO`, `ISO@<пояс>` або `ISO@<пояс>@<регіон>` —
+ * власна розповідь із позначкою набору кожною мовою збірки, сцена й фото одиниці. Сторінка без власного набору —
+ * `noindex`, без hreflang, поза sitemap; основна сторінка країни бере одиницю `ISO` (успадковує індексацію країни).
+ */
+export function unitIndexable(
+  unitKey: string,
+  locales: readonly Locale[] = SITE_LOCALES,
+  enabled: boolean = COUNTRY_PAGES_INDEXED,
+): boolean {
   return (
     enabled &&
-    locales.every((l) => Boolean((OWN_STORIES[l]?.[iso] as { kit?: string } | undefined)?.kit)) &&
-    Boolean(SCENES[iso]) &&
-    Boolean(MEDIA[`country:${iso}`])
+    locales.every((l) => Boolean((OWN_STORIES[l]?.[unitKey] as { kit?: string } | undefined)?.kit)) &&
+    Boolean(SCENES[unitKey]) &&
+    Boolean(MEDIA[`country:${unitKey}`])
   );
 }

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENABLED_ROUTES, PRIVATE_ROUTES } from '../../lib/prelaunch/pages.mjs';
+import { countryPageModels } from './zone-pages.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -41,9 +42,22 @@ export function prelaunchLocales(only = process.env.T2F_PRELAUNCH_LOCALES) {
   return LOCALES.filter((l) => LOCALE_STATUS[l] !== 'pending');
 }
 
+/**
+ * Сторінки країн однієї мови (шляхи без мови): країна з одним поясом — `/country/<urlSlug>/`; з кількома — сторінка кожного
+ * поясу/регіону `/country/<urlSlug>/<слаг>/`, основи немає (її віддає `_redirects`, SPEC-24 AC-6).
+ */
+export function countryRoutes() {
+  const models = countryPageModels();
+  const known = new Set(models.map((m) => m.urlSlug));
+  return [
+    ...models.flatMap((m) => m.pages.map((p) => p.path)),
+    ...countrySlugs().filter((s) => !known.has(s)).map((s) => `/country/${s}/`),
+  ];
+}
+
 /** Усі дозволені сторінки однієї мови (шляхи без мови). */
 export function allowedRoutes() {
-  return [...STATIC_ROUTES, ...PRIVATE_ROUTES, ...countrySlugs().map((s) => `/country/${s}/`)];
+  return [...STATIC_ROUTES, ...PRIVATE_ROUTES, ...countryRoutes()];
 }
 
 /** Де сторінка мови лежить у `out-prelaunch`: головна мова — в корені, решта — під `/<мова>/`. */

@@ -60,7 +60,10 @@ import home from '@/components/live/home.module.css';
 import styles from '@/components/live/live.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
 import { CountryEvents, NOW_NEXT_ID, STREAMS_ID } from './CountryEvents';
-import { zoneOption } from './countryHelpers';
+import { pageOption } from './countryHelpers';
+import { pageTitleOf, regionOf } from '@/lib/pages/countryPages';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { utcLabel } from '@/lib/map/model';
 import { FocusFromUrl } from './FocusFromUrl';
 import { useCountryPlayer } from './useCountryPlayer';
 import { useCountryStreams } from './useCountryStreams';
@@ -68,7 +71,11 @@ import { streamTitleOf } from '@/lib/live/streamTitle';
 
 const PLAYER_TITLE_ID = 'player-title';
 
-export function CountryLive({ iso }: { iso: string }) {
+/**
+ * `pageSlug` — сторінка поясу/регіону з адреси (SPEC-24, `/country/<країна>/<пояс>/`); без нього — сторінка країни з одним
+ * поясом. Вкладки — посилання на сторінки країни (`aria-current` на цій).
+ */
+export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: string | null }) {
   const tc = useTranslations('country');
   const tHead = useTranslations('country.header');
   const tChat = useTranslations('chat');
@@ -82,9 +89,9 @@ export function CountryLive({ iso }: { iso: string }) {
   const minute = Math.floor(now / 60_000) * 60_000;
 
   const {
-    zones, zoneId, mainEvent, playing, playingOurs, countdown, shownEvent, current, currentSource, currentStreamId,
-    next, phase, expected, select, changeZone, setMode, addToRoom, watchAgain, switchToMain, mainLive, mainCity, onUrlFocus,
-  } = useCountryPlayer({ data, iso, country, now, known, minute });
+    pages, page, zoneId, mainEvent, playing, playingOurs, countdown, shownEvent, current, currentSource, currentStreamId,
+    next, phase, expected, select, setMode, addToRoom, watchAgain, switchToMain, mainLive, mainCity, onUrlFocus,
+  } = useCountryPlayer({ data, iso, country, now, known, minute, pageSlug });
 
   // Присутність для штампа: подія, яку сторінка показує зараз (FR-060, `presenceSource: 'country'`): трансляція, що грає
   // (своя країна чи обрана вручну), інакше головна подія вибраного поясу. Штамп іде країні того, що дивляться (2026-11-16).
@@ -98,7 +105,7 @@ export function CountryLive({ iso }: { iso: string }) {
   const getPass = useGetPass();
 
   const { countryRows, streams, nbFilter, nbRows, nbCountdown, nbScheduleCount, changeNbFilter, pickerRows } =
-    useCountryStreams({ data, iso, zoneId, minute, mainEvent, select, addToRoom, hasPass, passWindows });
+    useCountryStreams({ data, iso, zoneId, cityIds: page?.cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows });
   const recording = !!shownEvent && known && eventStatus(now, shownEvent) === 'recording';
   const after = !!mainEvent && known && now >= stampGrantedAt(mainEvent.midnightMs);
 
@@ -114,17 +121,24 @@ export function CountryLive({ iso }: { iso: string }) {
   }, [mainEvent, passWindows]);
   const people = usePeopleNow();
 
-  const zoneOptions = useMemo(
-    () =>
-      zones.length > 1
-        ? zones.map((z) =>
-            zoneOption(data, iso, z, minute, (n) =>
-              n ? tHead('streamsCount', { count: n }) : tHead('countdownOnly'),
-            ),
-          )
-        : undefined,
-    [zones, data, iso, minute, tHead],
+  // Назва сторінки: регіон США — мовою збірки (`regions.json`), пояс — головне місто поясу.
+  const titleOf = useCallback(
+    (p: (typeof pages)[number]) => pageTitleOf(p, SITE_LOCALE, (id) => data.citiesById.get(id)?.name.uk ?? ''),
+    [data],
   );
+  const zoneOptions = useMemo(() => {
+    if (pages.length < 2) return undefined;
+    // США (регіони, рішення власника В13): усі регіони в одному ряду, групи за поясом з розділювачем «UTC−5».
+    const grouped = pages.some((p) => p.regionId);
+    return pages.flatMap((p) => {
+      const o = pageOption(data, iso, p, titleOf(p), minute, (n) => (n ? tHead('streamsCount', { count: n }) : tHead('countdownOnly')), grouped);
+      return o ? [o] : [];
+    });
+  }, [pages, data, iso, minute, tHead, titleOf]);
+  const selectedOption = zoneOptions?.find((o) => o.href === page?.path)?.id;
+  // Сторінка неосновного поясу/регіону: у заголовку — «Сідней · Австралія» (той самий вигляд, що в назві дій сторінки).
+  const headingName = page && !page.main ? `${titleOf(page)} · ${country.name.uk}` : country.name.uk;
+  const region = regionOf(page?.regionId);
   const zone = zoneId ? data.zonesById.get(zoneId) : undefined;
   // Чіп рейтингу біля назви — після півночі, якщо головне святкування вже в «Рейтингу святкувань».
   const { state: ratingBoardState } = useRatingBoard(minute);
@@ -138,8 +152,7 @@ export function CountryLive({ iso }: { iso: string }) {
       midnightMs={mainEvent.midnightMs}
       after={after}
       zones={zoneOptions}
-      selectedZoneId={zoneId ?? undefined}
-      onZoneChange={changeZone}
+      selectedZoneId={selectedOption}
       inSchedule={inSchedule}
       onToggleSchedule={toggleSchedule}
       rating={ratingRow ? { score: ratingRow.score, place: ratingRow.place } : undefined}
@@ -217,10 +230,15 @@ export function CountryLive({ iso }: { iso: string }) {
       </Suspense>
       {/* `data-skeleton` — поки час не відомий (статичний HTML до гідратації): той самий маркер, що в `loading.tsx` (2026-11-10). */}
       <h1 className="sr-only" data-skeleton={known ? undefined : 'country'}>
-        {tc('pageHeading', { country: country.name.uk })}
+        {tc('pageHeading', { country: headingName })}
       </h1>
       {header}
+      {/* Регіон США з частиною штату в сусідньому поясі (AC-14): примітка — у сцені під назвою місця (висота як на master). */}
       <PlayerBlock
+        placeNotes={region?.splitStates.map((x) => {
+          const z = data.zonesById.get(x.zoneId);
+          return tc('zone.splitState', { state: x.names[SITE_LOCALE], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId });
+        })}
         mode="remote"
         ready={known && (!playing || playingOurs)}
         phase={phase}

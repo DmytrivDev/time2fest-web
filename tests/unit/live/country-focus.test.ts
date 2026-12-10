@@ -4,21 +4,26 @@ import { countryFocusFrom } from '@/components/country/countryHelpers';
 import { getData } from '@/lib/data/load';
 import { nowNextItems } from '@/lib/live/homeData';
 import { countryHref } from '@/lib/live/countryHref';
+import { countryPagesOf } from '@/lib/pages/countryPages';
 
 const data = getData();
 const br = data.countriesByIso.get('BR')!;
 
 describe('countryHref', () => {
-  it('без уточнення — сторінка країни; з подією — ?e=, з поясом — ?zone= (закодовано)', () => {
-    expect(countryHref(br)).toBe('/country/brazil/');
-    expect(countryHref(br, { eventId: 'evt_rio-de-janeiro_2027' })).toBe('/country/brazil/?e=evt_rio-de-janeiro_2027');
-    expect(countryHref(br, { zoneId: 'utc+0100' })).toBe('/country/brazil/?zone=utc%2B0100');
+  it('без уточнення — основна сторінка; з подією — сторінка її міста з ?e=; з поясом — сторінка поясу; ніколи ?zone= (AC-17)', () => {
+    const pages = countryPagesOf(data, br);
+    const other = pages.find((p) => !p.main)!;
+    expect(countryHref(br)).toBe('/country/brazil/rio-de-janeiro/');
+    expect(countryHref(br, { eventId: 'evt_rio-de-janeiro_2027' })).toBe('/country/brazil/rio-de-janeiro/?e=evt_rio-de-janeiro_2027');
+    expect(countryHref(br, { zoneId: other.zoneId })).toBe(other.path);
+    expect(countryHref(br, { zoneId: 'utc+0100' })).toBe('/country/brazil/rio-de-janeiro/');
+    expect(countryHref(br, { zoneId: other.zoneId })).not.toContain('zone=');
   });
 
   it('«Зараз і далі»: картка Ріо-де-Жанейро веде саме на Ріо', () => {
     const items = nowNextItems(data, Date.parse('2027-01-01T03:55:00+02:00'), []);
     const rio = items.find((i) => i.id === 'evt_rio-de-janeiro_2027');
-    expect(rio?.href).toBe('/country/brazil/?e=evt_rio-de-janeiro_2027');
+    expect(rio?.href).toBe('/country/brazil/rio-de-janeiro/?e=evt_rio-de-janeiro_2027');
   });
 });
 

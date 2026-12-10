@@ -80,6 +80,8 @@ export interface MapCity {
   celebrationType: CelebrationType;
   /** `live` — для міста є трансляція (її показ залежить від стану поясу); `none` — лише відлік. */
   stream: 'live' | 'none';
+  /** `false` — точка без підпису (нові міста регіонів США, SPEC-24 В15). */
+  named?: boolean;
 }
 
 export interface MapModel {
@@ -98,7 +100,12 @@ export const MAP_CITY_IDS = [
   'berlin', 'paris', 'london', 'reykjavik', 'dakar', 'rio-de-janeiro', 'new-york', 'toronto', 'las-vegas', 'los-angeles',
 ] as const;
 
-/** Дані мапи з набору даних області: пояси з країнами й міста з `MAP_CITY_IDS`. */
+/**
+ * Міста-регіони США (SPEC-24 В15, погоджено 2026-12-10: «нові точки на мапі — без підписів»): точка є, підпису немає.
+ */
+export const MAP_POINT_IDS = ['boston', 'washington', 'miami', 'detroit', 'dallas', 'nashville', 'st-louis', 'phoenix', 'seattle'] as const;
+
+/** Дані мапи з набору даних області: пояси з країнами, міста з `MAP_CITY_IDS` (з підписом) і `MAP_POINT_IDS` (без). */
 export function buildMapModel(data: Dataset): MapModel {
   const zones: MapZone[] = [];
   const cities: MapCity[] = [];
@@ -184,7 +191,8 @@ export function buildMapModel(data: Dataset): MapModel {
       cityCount: zoneCities.length,
     });
   }
-  for (const id of MAP_CITY_IDS) {
+  const named = new Set<string>(MAP_CITY_IDS);
+  for (const id of [...MAP_CITY_IDS, ...MAP_POINT_IDS]) {
     const city = data.citiesById.get(id);
     if (!city) continue;
     cities.push({
@@ -197,6 +205,7 @@ export function buildMapModel(data: Dataset): MapModel {
       y: city.mapPoint.y,
       celebrationType: city.celebrationType,
       stream: city.celebrationType === 'countdown-only' ? 'none' : 'live',
+      ...(named.has(id) ? {} : { named: false }),
     });
   }
   return { zones, cities };

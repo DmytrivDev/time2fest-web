@@ -7,12 +7,23 @@ import { getData } from '@/lib/data/load';
 import { countryMetadata } from '@/lib/prelaunch/seo';
 import { COUNTRY_EXTRAS, inCountryOf, isoByUrlSlug } from '@/lib/prelaunch/site';
 import { countryIndexable, describedIsos, siteData } from '@/lib/prelaunch/siteData';
+import { countryPagesOf, hasZonePages } from '@/lib/pages/countryPages';
 
 type Params = Promise<{ locale: string; slug: string }>;
 
-/** Сторінка є для кожної з 246 країн і територій; адреса — англійська, однакова для всіх мов (`urlSlug`). */
+/**
+ * Сторінка є для кожної з 246 країн і територій; адреса — англійська, однакова для всіх мов (`urlSlug`).
+ * Країна з кількома поясами (SPEC-24) — лише сторінки поясів `[page]/page.pl.tsx`; основу `/country/<urlSlug>/` веде 301
+ * (`_redirects`), HTML тут не генерується.
+ */
 export function generateStaticParams() {
-  return Object.values(COUNTRY_EXTRAS).map((c) => ({ slug: c.urlSlug }));
+  const data = getData();
+  return Object.entries(COUNTRY_EXTRAS)
+    .filter(([iso, c]) => {
+      const country = data.countriesByIso.get(iso);
+      return !country || !hasZonePages(countryPagesOf(data, country, c.urlSlug));
+    })
+    .map(([, c]) => ({ slug: c.urlSlug }));
 }
 export const dynamicParams = false;
 

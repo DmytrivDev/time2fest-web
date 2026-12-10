@@ -24,6 +24,8 @@ const CitySchema = z
     landmark: text.optional(),
     celebrationType: CELEBRATION,
     isCountryMain: z.boolean(),
+    pageSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    regionId: z.string().regex(/^[a-z0-9-]+$/).optional(),
     mapPoint: z.looseObject({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
     events: z.array(EventSchema).length(1),
   })
@@ -60,6 +62,8 @@ const CountrySchema = z
   .object({
     iso: z.string().regex(/^[A-Z]{2}$/),
     slug: z.string().min(1),
+    urlSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
+    mainPageSlug: z.string().regex(/^[a-z0-9-]+$/).optional(),
     name: text,
     gender: z.string(),
     flagCode: z.string(),

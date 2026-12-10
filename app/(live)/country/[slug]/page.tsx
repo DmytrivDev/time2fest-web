@@ -2,15 +2,19 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { CountryLive } from '@/components/country/CountryLive';
+import { ZoneRedirect } from '@/components/country/ZoneRedirect';
 import { getData } from '@/lib/data/load';
 import { countryBySlugParam, urlSlugOf } from '@/lib/i18n/countrySlug';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
+import { baseRedirectTargets, countryPagesOf, hasZonePages, mainPage } from '@/lib/pages/countryPages';
 import { countryIndexable } from '@/lib/prelaunch/siteData';
 
 /**
  * Сторінка країни, пульт (S-COUNTRY, US2): склад — `components/country/CountryLive.tsx` (ІНВ 4.3).
  * Статичні сторінки для всіх країн з `countries.json` за адресою `/country/<urlSlug>/` (`lib/i18n/countrySlug.ts`; демо — каталожний slug); невідомий slug — 404 (`dynamicParams = false`).
  * Перехід сюди з головної («Лишитися тут ›») — клієнтський у межах `(live)`: плеєр макета не перемонтовується (SC-003).
+ * Країна з кількома поясами (SPEC-24 AC-8): тут лише запасна сторінка `noindex` з canonical на основний пояс, яка на клієнті
+ * замінює адресу на сторінку поясу (`ZoneRedirect`); самі пояси — `[page]/page.tsx`.
  */
 export const dynamicParams = false;
 
@@ -25,6 +29,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const country = getData().countriesBySlug.get(countryBySlugParam(slug) ?? '');
   const t = await getTranslations('siteMeta.country');
   if (!country) return {};
+  const pages = countryPagesOf(getData(), country);
+  if (hasZonePages(pages)) {
+    // Запасна сторінка основи: `noindex`, canonical — основна сторінка поясу, без hreflang.
+    const main = mainPage(pages)!;
+    const meta = fullSiteMetadata(main.path, { title: t('title', { country: country.name.uk }) }, { alternates: false });
+    return { ...meta, robots: { index: false, follow: false } };
+  }
   // `country.name.uk` — назва в мові збірки: `getData()` підставляє словник мови (en/es/fr, демо — англійська), у uk — українська.
   // hreflang — як на передстарті: країна «лише факти» (не `countryIndexable`) — лише canonical (AC-13).
   return fullSiteMetadata(
@@ -38,5 +49,7 @@ export default async function CountryPage({ params }: Params) {
   const { slug } = await params;
   const country = getData().countriesBySlug.get(countryBySlugParam(slug) ?? '');
   if (!country) notFound();
+  const pages = countryPagesOf(getData(), country);
+  if (hasZonePages(pages)) return <ZoneRedirect targets={baseRedirectTargets(getData(), pages)} />;
   return <CountryLive iso={country.iso} />;
 }

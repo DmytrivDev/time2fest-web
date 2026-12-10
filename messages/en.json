@@ -1455,6 +1455,7 @@
       "yourTime": "in your time",
       "zonesTitle": "Time zones · {country}",
       "zonesSub": "{count, plural, one {# time zone} other {# time zones}} — each with its own stamp",
+      "zonesRegionsSub": "{count, plural, one {# time zone} other {# time zones}} · {regions, plural, one {# region} other {# regions}} — each with its own stamp",
       "zonesPick": "Time zone: {zone}. Change",
       "streamsCount": "{count, plural, one {# stream} other {# streams}}",
       "countdownOnly": "countdown only",
@@ -1529,6 +1530,9 @@
       "sheet": {
         "title": "Streams at {time}"
       }
+    },
+    "zone": {
+      "splitState": "Part of {state} is in the {zone} time zone"
     }
   },
   "countries": {
@@ -2944,6 +2948,10 @@
         "descriptionFacts": "When New Year {year} arrives in {country}: midnight in your local time, a countdown to it and the country’s time zones.",
         "titleFactsIn": "New Year {year} {inCountry}: Midnight Time & Countdown | Time2Fest",
         "descriptionFactsIn": "When New Year {year} arrives {inCountry}: midnight in your local time, a countdown to it and the country’s time zones."
+      },
+      "zone": {
+        "title": "New Year {year} — {place}, {country}: Midnight Time & Countdown | Time2Fest",
+        "description": "{place}, {country}: when New Year {year} arrives, midnight in your local time, a countdown to it and New Year traditions."
       },
       "pass": {
         "title": "New Year Pass for $7 — Time2Fest",

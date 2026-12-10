@@ -9,6 +9,9 @@
 //   AC-30       --prelaunch, int build only (no --flavor or --flavor int): the /es/country/japan/ story text equals the
 //               prelaunch page's (the prod flavor reads the catalog from data/ and exports the country page as a client
 //               shell, so there is no story in its HTML to compare);
+//   AC-1/AC-8/AC-16/AC-18/AC-19 (SPEC-24) `cfg.zoneCountries`: every zone/region page × locales exists; the base page of a multi-zone
+//               country is a noindex fallback with canonical to the main zone page and no hreflang; zone pages without an own kit have no
+//               hreflang; no `<a href>` points to a multi-zone base or carries `?zone=`;
 //   AC-8        <html lang> = address language;
 //   AC-14/15    private pages: noindex and no hreflang; every HTML has noindex; root _headers has X-Robots-Tag: noindex;
 //   AC-16/24    en/es/fr: no Cyrillic in title/description nor anywhere in HTML (allowlist: switcher self-names, the
@@ -19,6 +22,8 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openRoutes } from '../prelaunch/seo-files.mjs';
+import { countryPageModels } from '../prelaunch/zone-pages.mjs';
 
 const LOCALES = ['en', 'uk', 'es', 'fr'];
 const PREFIXED = ['uk', 'es', 'fr'];
@@ -161,6 +166,7 @@ export function checkOutput(outDir, cfg) {
   for (const l of locales) {
     for (const p of pages) expected.add(`${prefix(l)}${p.slice(1)}index.html`);
     for (const u of goodCountry) expected.add(`${prefix(l)}country/${u}/index.html`);
+    for (const z of cfg.zoneCountries ?? []) for (const pg of z.pages) expected.add(`${prefix(l)}${pg.slice(1)}index.html`);
     expected.add(`${prefix(l)}404.html`);
   }
   for (const e of [...expected].sort()) if (!fileSet.has(e)) err(`missing page: /${e}`);
@@ -196,6 +202,41 @@ export function checkOutput(outDir, cfg) {
       if (CYR.test(stripAllowed(src))) err(`Cyrillic in HTML (AC-24): /${f}`);
     }
   }
+  // ── SPEC-24: zone pages, fallback base pages, link audit ──────────────────────────────────────────
+  const zones = cfg.zoneCountries ?? [];
+  const bases = new Set(zones.map((z) => `/country/${z.urlSlug}/`));
+  const openZone = new Set(cfg.openZonePages ?? []);
+  const origin = 'https://time2fest.com';
+  for (const z of zones) {
+    for (const l of locales) {
+      const baseFile = `${prefix(l)}country/${z.urlSlug}/index.html`;
+      const base = html.get(baseFile);
+      if (base) {
+        const { canonical, alternate } = linkSets(base);
+        const want = `${origin}/${prefix(l)}${z.main.slice(1)}`;
+        if (canonical.length !== 1 || canonical[0] !== want) err(`fallback base page canonical must be ${want} (AC-8): /${baseFile} has ${canonical.join(',')}`);
+        if (alternate.length) err(`fallback base page has hreflang (AC-8): /${baseFile}`);
+      }
+      for (const pg of z.pages) {
+        const f = `${prefix(l)}${pg.slice(1)}index.html`;
+        const src = html.get(f);
+        if (!src) continue;
+        if (!openZone.has(pg) && linkSets(src).alternate.length) err(`zone page without own kit has hreflang (AC-16): /${f}`);
+      }
+    }
+  }
+  const bad = new Map();
+  for (const [, src] of html) {
+    for (const m of src.matchAll(/<a\s[^>]*?href="(\/[^"]*)"/g)) {
+      const url = unescapeHtml(m[1]);
+      const bare = url.split('#')[0].split('?')[0].replace(/^\/(uk|es|fr)(?=\/)/, '');
+      // `?zone=` веде на пояс лише на сторінці країни; `/countries/?zone=` — фільтр списку країн («Усі країни поясу ›»).
+      if (bare.startsWith('/country/') && /[?&]zone=/.test(url)) bad.set(`?zone= in ${url}`, (bad.get(`?zone= in ${url}`) ?? 0) + 1);
+      else if (bases.has(bare)) bad.set(`redirecting base ${url}`, (bad.get(`redirecting base ${url}`) ?? 0) + 1);
+    }
+  }
+  for (const [what, n] of bad) err(`internal link to a redirecting address (AC-18): ${what} (${n} pages)`);
+
   const jp = html.get('fr/country/japan/index.html');
   if (jp && !/Japon/.test(pageMeta(jp).title)) err(`/fr/country/japan/ title lacks «Japon»: ${pageMeta(jp).title}`);
 
@@ -326,6 +367,10 @@ async function main() {
   const extras = readJson('data/prelaunch/countries.json').countries;
   const pages = await import(pathToFileURL(join(root, 'lib/prelaunch/pages.mjs')).href);
   const cfg = {
+    zoneCountries: countryPageModels()
+      .filter((m) => m.multi)
+      .map((m) => ({ urlSlug: m.urlSlug, main: m.pages.find((p) => p.main).path, pages: m.pages.map((p) => p.path) })),
+    openZonePages: openRoutes(LOCALES, true),
     countries: catalog.map((c) => ({ slug: c.slug, urlSlug: extras[c.iso]?.urlSlug })),
     privatePaths: pages.PRIVATE_ROUTES,
     locales: flag('--locales')?.split(',').filter(Boolean),

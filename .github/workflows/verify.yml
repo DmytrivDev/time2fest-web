@@ -256,6 +256,9 @@ jobs:
         run: node scripts/site/build.mjs --flavor int --out out-int
       - name: prelaunch build for the domain (canonical/hreflang baseline)
         run: pnpm build:prelaunch:domain
+      # SPEC-24 [А10]: every zone page in 4 languages, every multi-zone base has its 301, no internal link to a redirecting address.
+      - name: prelaunch check (domain build)
+        run: node scripts/prelaunch/check.mjs out-prelaunch --index
       - name: site check (int)
         run: node scripts/site/check.mjs out-int --prelaunch out-prelaunch --flavor int
       - name: serve int
@@ -316,7 +319,8 @@ jobs:
           (cd base/out-demo && find . -name '*.html' | sort) > "$RUNNER_TEMP/paths-base.txt"
           (cd head/out-demo && find . -name '*.html' | sort) > "$RUNNER_TEMP/paths-head.txt"
           wc -l "$RUNNER_TEMP/paths-base.txt" "$RUNNER_TEMP/paths-head.txt"
-          diff "$RUNNER_TEMP/paths-base.txt" "$RUNNER_TEMP/paths-head.txt"
+          # SPEC-24 (В17): differences only on the allow-list in scripts/site/demo-allow.mjs (multi-zone country pages, sitemap*, _redirects).
+          node head/scripts/site/demo-allow.mjs paths "$RUNNER_TEMP/paths-base.txt" "$RUNNER_TEMP/paths-head.txt"
           node head/scripts/site/css-fingerprint.mjs base/out-demo --out "$RUNNER_TEMP/css-base.json"
           node head/scripts/site/css-fingerprint.mjs head/out-demo --out "$RUNNER_TEMP/css-head.json"
-          node head/scripts/site/css-fingerprint.mjs --compare "$RUNNER_TEMP/css-base.json" "$RUNNER_TEMP/css-head.json"
+          node head/scripts/site/demo-allow.mjs css "$RUNNER_TEMP/css-base.json" "$RUNNER_TEMP/css-head.json"

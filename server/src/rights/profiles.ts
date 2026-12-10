@@ -8,6 +8,7 @@ import type { ApiError } from '@time2fest/contracts';
 import type { ProfileWire } from '@time2fest/contracts/schemas';
 import { isAllowedFlag } from '../domain/rights/flags';
 import { nickDisplay, nickKey } from '../domain/rights/nick';
+import { pruneSchedule } from '../domain/rights/schedule';
 import { applySettingsPatch, settingsOf } from '../domain/rights/settings';
 import { decodeEmailChange, emailChangeIdentifier } from '../domain/rights/signInMethods';
 import type { VerdictService } from '../moderation/verdict';
@@ -24,6 +25,8 @@ export interface ProfilePatchInput {
 export interface CatalogRefs {
   countryIsos: ReadonlySet<string>;
   zoneIds: ReadonlySet<string>;
+  /** SPEC-24 AC-35: the catalog's event ids; a stored schedule is read without the ids it does not have. */
+  eventIds: ReadonlySet<string>;
 }
 
 export interface ProfileServiceDeps {
@@ -32,6 +35,8 @@ export interface ProfileServiceDeps {
   refs(): Promise<CatalogRefs>;
   /** Publishes the `profile` event to the subject; never throws. */
   publish(subject: string): Promise<void>;
+  /** A catalog read failure on the read path (the schedule is then returned as stored). */
+  log: { warn(entry: Record<string, unknown>): void };
 }
 
 export interface ProfileService extends AccountFacts {
@@ -102,13 +107,27 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
 
   const detected = (country: string): string | null => (country === 'unknown' || country === '' ? null : country);
 
-  function wire(row: Row | undefined, x: Extras, edgeCountry: string): ProfileWire {
+  /**
+   * The catalog's event ids for pruning a stored schedule (`pruneSchedule`, as the schedule write path). The catalog
+   * cannot be read → a warning, and the schedule is returned as stored (a profile read never fails on the catalog).
+   */
+  async function knownEvents(refs?: CatalogRefs): Promise<ReadonlySet<string> | undefined> {
+    if (refs !== undefined) return refs.eventIds;
+    try {
+      return (await deps.refs()).eventIds;
+    } catch (err) {
+      deps.log.warn({ event: 'profile-schedule-prune', outcome: 'catalog-unavailable', error: err instanceof Error ? err.name : 'error' });
+      return undefined;
+    }
+  }
+
+  function wire(row: Row | undefined, x: Extras, edgeCountry: string, known?: ReadonlySet<string>): ProfileWire {
     return {
       nick: row?.nick ?? null,
       flagCode: row?.flag_code ?? null,
       detectedFlag: detected(edgeCountry),
       settings: settingsOf(row?.settings),
-      schedule: row?.schedule ?? [],
+      schedule: known === undefined ? (row?.schedule ?? []) : pruneSchedule(row?.schedule ?? [], known),
       googleLinked: x.googleLinked,
       pendingEmail: x.pendingEmail,
     };
@@ -125,8 +144,8 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
   return {
     async get(subject, edgeCountry) {
       const db = await deps.db();
-      const [row, x] = await Promise.all([readRow(db, subject), extras(db, subject)]);
-      return wire(row, x, edgeCountry);
+      const [row, x, known] = await Promise.all([readRow(db, subject), extras(db, subject), knownEvents()]);
+      return wire(row, x, edgeCountry, known);
     },
 
     async userExists(subject) {
@@ -186,7 +205,7 @@ export function createProfileService(deps: ProfileServiceDeps): ProfileService {
             [subject, nextNick, nextNick === null ? null : nickKey(nextNick), nextFlag, JSON.stringify(settings), current?.schedule ?? []],
           );
           const row = await readRow(q, subject);
-          return { ok: true, value: wire(row, await extras(q, subject), edgeCountry) } as ProfileResult<ProfileWire>;
+          return { ok: true, value: wire(row, await extras(q, subject), edgeCountry, await knownEvents(refs)) } as ProfileResult<ProfileWire>;
         });
       } catch (err) {
         if (isUnique(err)) return refuse('taken');

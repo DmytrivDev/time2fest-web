@@ -12,7 +12,7 @@
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { useDragScroll } from '@/components/primitives/Carousel';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
@@ -29,6 +29,7 @@ import styles from '@/components/live/live.module.css';
 export const ZONES_SHEET_ID = 'O-COUNTRY-ZONES';
 
 export interface CountryZoneOption {
+  /** Пояс (`utc-0500`); регіон США, що не головний у поясі, — `utc-0500@new-england` (`data-zone-option`). */
   id: string;
   /** «UTC−5». */
   utc: string;
@@ -38,6 +39,17 @@ export interface CountryZoneOption {
   midnightMs: number;
   /** «3 трансляції» / «лише відлік». */
   note?: string;
+  /** SPEC-24: адреса сторінки поясу/регіону — вкладка стає посиланням (`aria-current="page"` на поточній). */
+  href?: string;
+  /** SPEC-24 (США): підпис групи — пояс («UTC−5»); між групами — розділювач з ним, у вкладці пояс не повторюється. */
+  group?: string;
+}
+
+/** Опції з початком групи: `group` — підпис групи перед першою опцією групи (лише коли групи задано). */
+function withGroups(zones: readonly CountryZoneOption[]): { zone: CountryZoneOption; group?: string }[] {
+  return zones.map((zone, i) =>
+    zone.group && zone.group !== zones[i - 1]?.group ? { zone, group: zone.group } : { zone },
+  );
 }
 
 export interface CountryHeaderProps {
@@ -92,34 +104,63 @@ function ZonesList({
   timeZone?: string;
 }) {
   const t = useTranslations('country.header');
+  // Вкладки-посилання (SPEC-24): список посилань з `aria-current`; інакше — як раніше, радіогрупа.
+  const links = zones.some((z) => z.href);
   return (
-    <div role="radiogroup" aria-label={t('zones')} className={h.sheetList}>
-      {zones.map((z) => {
+    <div
+      role={links ? undefined : 'radiogroup'}
+      aria-label={t('zones')}
+      className={h.sheetList}
+      {...(links ? { 'data-zone-links': '' } : {})}
+    >
+      {withGroups(zones).map(({ zone: z, group }) => {
         const on = z.id === selected;
-        return (
-          <button
-            key={z.id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            data-zone-option={z.id}
-            onClick={() => onPick(z.id)}
-            className={cn('t2f-focus', h.sheetRow, on && h.sheetRowOn)}
-          >
+        const body = (
+          <>
             <span aria-hidden="true" className={cn(h.radio, on && h.radioOn)}>
               {on ? <Icon name="check" size={14} strokeWidth={2.6} /> : null}
             </span>
             <span className={h.sheetText}>
-              <span className={h.sheetCity}>
-                {z.city} · {z.utc}
-              </span>
+              <span className={h.sheetCity}>{z.group ? z.city : `${z.city} · ${z.utc}`}</span>
               {z.note ? <span className={h.sheetNote}>{z.note}</span> : null}
             </span>
             <span className={h.sheetTime}>
               <b>{formatClock(z.midnightMs, timeZone ? { timeZone } : {})}</b>
               <span>{t('yourTime')}</span>
             </span>
-          </button>
+          </>
+        );
+        return (
+          <Fragment key={z.id}>
+            {/* Підпис групи (США — пояс): наявний стиль підпису шторки (`sheetNote`), відступ — як у рядка (12 px). */}
+            {group ? (
+              <p data-zone-group={group} className={cn(h.sheetNote, 'm-0 px-3 pt-1')}>
+                {group}
+              </p>
+            ) : null}
+            {z.href ? (
+              <NextLink
+                href={z.href}
+                aria-current={on ? 'page' : undefined}
+                data-zone-option={z.id}
+                onClick={() => onPick(z.id)}
+                className={cn('t2f-focus', h.sheetRow, on && h.sheetRowOn)}
+              >
+                {body}
+              </NextLink>
+            ) : (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={on}
+                data-zone-option={z.id}
+                onClick={() => onPick(z.id)}
+                className={cn('t2f-focus', h.sheetRow, on && h.sheetRowOn)}
+              >
+                {body}
+              </button>
+            )}
+          </Fragment>
         );
       })}
     </div>
@@ -146,6 +187,17 @@ export function CountryHeader({
   // Смуга поясів ширша за рядок (Австралія — 5 поясів): мишею тягнемо, як інші стрічки сайту; дотик і тачпад — самі.
   const chipsRef = useRef<HTMLDivElement>(null);
   useDragScroll(chipsRef, '[data-zone-option]');
+  // Поточна вкладка за краєм ряду (США — 15 регіонів, В13): ряд прокручується до неї, сторінка — ні.
+  useEffect(() => {
+    const row = chipsRef.current;
+    const on = row
+      ? [...row.querySelectorAll<HTMLElement>('[data-zone-option]')].find((el) => el.dataset.zoneOption === selectedZoneId)
+      : undefined;
+    if (!row || !on) return;
+    const r = row.getBoundingClientRect();
+    const o = on.getBoundingClientRect();
+    if (o.left < r.left || o.right > r.right) row.scrollLeft += o.left - r.left - (r.width - o.width) / 2;
+  }, [selectedZoneId]);
 
   const name = country.name.uk;
   const tz = timeZone ? { timeZone } : {};
@@ -156,6 +208,7 @@ export function CountryHeader({
     : t.rich('midnightAt', { time, b: bold });
   const multi = !!zones && zones.length >= 2;
   const selected = multi ? zones.find((z) => z.id === selectedZoneId) : undefined;
+  const links = multi && zones.some((z) => z.href);
   const schedule = !after && onToggleSchedule;
   const schedAria = inSchedule
     ? tSched('scheduleOnAria', { city: name })
@@ -168,7 +221,10 @@ export function CountryHeader({
       kind: 'accent',
       chrome: 'board',
       title: t('zonesTitle', { country: name }),
-      description: t('zonesSub', { count: zones.length }),
+      // США: «6 поясів · 15 регіонів — у кожному свій штамп» (у кожного регіону своя подія й штамп).
+      description: zones.some((z) => z.group)
+        ? t('zonesRegionsSub', { count: new Set(zones.map((z) => z.group)).size, regions: zones.length })
+        : t('zonesSub', { count: zones.length }),
       content: (
         <div className="px-4 pb-4 pt-1">
           <ZonesList
@@ -176,7 +232,8 @@ export function CountryHeader({
             selected={selectedZoneId}
             timeZone={timeZone}
             onPick={(id) => {
-              onZoneChange?.(id);
+              // Вкладка-посилання: перехід робить саме посилання; тут лише закрити шторку.
+              if (!zones.find((z) => z.id === id)?.href) onZoneChange?.(id);
               overlay.close(ZONES_SHEET_ID);
             }}
           />
@@ -255,22 +312,51 @@ export function CountryHeader({
           ) : null}
         </div>
         {multi ? (
-          <div ref={chipsRef} role="radiogroup" aria-label={t('zones')} className={h.chips}>
-            {zones.map((z) => {
+          <div
+            ref={chipsRef}
+            role={links ? undefined : 'radiogroup'}
+            aria-label={t('zones')}
+            className={h.chips}
+            {...(links ? { 'data-zone-links': '' } : {})}
+          >
+            {withGroups(zones).map(({ zone: z, group }) => {
               const on = z.id === selectedZoneId;
-              return (
-                <button
-                  key={z.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  data-zone-option={z.id}
-                  onClick={() => onZoneChange?.(z.id)}
-                  className={cn('t2f-focus', h.chip, on && h.chipOn)}
-                >
-                  {z.utc} · {z.city}
+              const label = (
+                <>
+                  {z.group ? z.city : `${z.utc} · ${z.city}`}
                   <span className={h.chipTime}>{formatClock(z.midnightMs, tz)}</span>
-                </button>
+                </>
+              );
+              return (
+                <Fragment key={z.id}>
+                  {/* Розділювач групи (США — пояс, рішення власника В13): наявний стиль підпису рядка (`rowTime`), у межах висоти ряду. */}
+                  {group ? (
+                    <span data-zone-group={group} className={cn(h.rowTime, 'flex flex-none items-center')}>
+                      {group}
+                    </span>
+                  ) : null}
+                  {z.href ? (
+                    <NextLink
+                      href={z.href}
+                      aria-current={on ? 'page' : undefined}
+                      data-zone-option={z.id}
+                      className={cn('t2f-focus', h.chip, on && h.chipOn)}
+                    >
+                      {label}
+                    </NextLink>
+                  ) : (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      data-zone-option={z.id}
+                      onClick={() => onZoneChange?.(z.id)}
+                      className={cn('t2f-focus', h.chip, on && h.chipOn)}
+                    >
+                      {label}
+                    </button>
+                  )}
+                </Fragment>
               );
             })}
           </div>

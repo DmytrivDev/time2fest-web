@@ -3,7 +3,8 @@
 import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MAP_CITY_IDS, pointToPercent, utcLabel, type ZoneMapGeometry } from '@/lib/map/model';
+import { buildMapModel, MAP_CITY_IDS, MAP_POINT_IDS, pointToPercent, utcLabel, type ZoneMapGeometry } from '@/lib/map/model';
+import { getData } from '@/lib/data/load';
 import type { ScheduleFile } from '@/lib/data/types';
 
 const root = resolve(__dirname, '../../..');
@@ -83,6 +84,16 @@ describe('zonemap.json', () => {
   it('усі 20 міст мапи є в розкладі (разом із Лас-Вегасом)', () => {
     const ids = new Set(allCities.map((c) => c.id));
     for (const id of MAP_CITY_IDS) expect(ids.has(id)).toBe(true);
+  });
+
+  it('9 міст регіонів США — точки без підпису (SPEC-24 В15)', () => {
+    const model = buildMapModel(getData());
+    for (const id of MAP_POINT_IDS) {
+      const c = model.cities.find((x) => x.id === id);
+      expect(c, id).toBeDefined();
+      expect(c!.named).toBe(false);
+    }
+    expect(model.cities.filter((c) => c.named !== false).map((c) => c.id)).toEqual([...MAP_CITY_IDS]);
   });
 
   it('Лондон стоїть там, де на мапі Великої Британії (46.6 % / ~33 %)', () => {

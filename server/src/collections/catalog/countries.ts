@@ -1,7 +1,7 @@
 /** Countries of the catalog. `iso` and `slug` never change after creation (AC-46). */
 import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload';
 import { ValidationError } from 'payload';
-import { catalogAccess, importedHash, localized, naturalKey } from './fields';
+import { catalogAccess, importedHash, localized, naturalKey, slugText } from './fields';
 import { bumpCatalogVersion, checkIntegrity } from './hooks';
 
 export const GENDERS = ['m', 'f', 'n', 'pl'] as const;
@@ -33,6 +33,10 @@ export const countries: CollectionConfig = {
   fields: [
     naturalKey('iso', 'ISO-код'),
     naturalKey('slug', 'Slug'),
+    // SPEC-24 AC-21: the URL segment of the country page, from `data/prelaunch/countries.json` (import-owned).
+    slugText('urlSlug', 'Адреса сторінки країни'),
+    // SPEC-24 AC-20: the slug of the main page of a multi-zone country (its main city's page), import-owned.
+    slugText('mainPageSlug', 'Основна сторінка країни'),
     localized('name', 'Назва', { maxLength: 80 }),
     { name: 'gender', type: 'select', label: 'Рід', options: [...GENDERS] },
     { name: 'flagCode', type: 'text', label: 'Код прапора' },

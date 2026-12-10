@@ -1455,6 +1455,7 @@
       "yourTime": "à ton heure",
       "zonesTitle": "Fuseaux · {country}",
       "zonesSub": "{count, plural, one {# fuseau} other {# fuseaux}} — un tampon pour chacun",
+      "zonesRegionsSub": "{count, plural, one {# fuseau} other {# fuseaux}} · {regions, plural, one {# région} other {# régions}} — un tampon pour chacune",
       "zonesPick": "Fuseau : {zone}. Changer",
       "streamsCount": "{count, plural, one {# diffusion} other {# diffusions}}",
       "countdownOnly": "compte à rebours seul",
@@ -1529,6 +1530,9 @@
       "sheet": {
         "title": "Diffusions à {time}"
       }
+    },
+    "zone": {
+      "splitState": "{state} : une partie de l’État est dans le fuseau horaire {zone}"
     }
   },
   "countries": {
@@ -2948,6 +2952,10 @@
         "descriptionFacts": "Nouvel An {year} — {country} : l’heure de minuit à ton heure, le compte à rebours et les fuseaux horaires du pays.",
         "titleFactsIn": "Nouvel An {year} {inCountry} : heure de minuit | Time2Fest",
         "descriptionFactsIn": "Quand arrive le Nouvel An {year} {inCountry} : minuit à ton heure, le compte à rebours et les fuseaux horaires du pays."
+      },
+      "zone": {
+        "title": "Nouvel An {year} — {place}, {country} : heure de minuit | Time2Fest",
+        "description": "{place}, {country} : quand arrive le Nouvel An {year}, minuit à ton heure, le compte à rebours et les traditions du Nouvel An."
       },
       "pass": {
         "title": "Pass Nouvel An pour $7 — Time2Fest",

@@ -2,7 +2,7 @@
   "$schema": "schedule.schema.json",
   "version": 1,
   "season": "2026-27",
-  "generatedAt": "2026-11-20T20:23:53Z",
+  "generatedAt": "2026-12-10T17:18:13Z",
   "tzdbVersion": "2026f",
   "zones": [
     {
@@ -26,6 +26,7 @@
                 "x": 0.063,
                 "y": 0.4896
               },
+              "pageSlug": "kiritimati",
               "events": [
                 {
                   "id": "evt_kiritimati_2027",
@@ -61,6 +62,7 @@
                 "x": 0.0096,
                 "y": 0.7442
               },
+              "pageSlug": "chatham",
               "events": [
                 {
                   "id": "evt_chatham_2027",
@@ -99,6 +101,7 @@
                 "x": 0.9855,
                 "y": 0.7048
               },
+              "pageSlug": "auckland",
               "events": [
                 {
                   "id": "evt_auckland_2027",
@@ -125,6 +128,7 @@
                 "x": 0.023,
                 "y": 0.5155
               },
+              "pageSlug": "kanton",
               "events": [
                 {
                   "id": "evt_kanton_2027",
@@ -238,6 +242,7 @@
                 "x": 0.9407,
                 "y": 0.2055
               },
+              "pageSlug": "kamchatka",
               "events": [
                 {
                   "id": "evt_kamchatka_2027",
@@ -264,6 +269,7 @@
                 "x": 0.9806,
                 "y": 0.4921
               },
+              "pageSlug": "tarawa",
               "events": [
                 {
                   "id": "evt_tarawa_2027",
@@ -458,6 +464,7 @@
                 "x": 0.92,
                 "y": 0.6881
               },
+              "pageSlug": "sydney",
               "events": [
                 {
                   "id": "evt_sydney_2027",
@@ -505,6 +512,7 @@
                 "x": 0.9189,
                 "y": 0.1691
               },
+              "pageSlug": "magadan",
               "events": [
                 {
                   "id": "evt_magadan_2027",
@@ -531,6 +539,7 @@
                 "x": 0.9395,
                 "y": 0.4613
               },
+              "pageSlug": "pohnpei",
               "events": [
                 {
                   "id": "evt_pohnpei_2027",
@@ -583,6 +592,7 @@
                 "x": 0.9321,
                 "y": 0.5345
               },
+              "pageSlug": "bougainville",
               "events": [
                 {
                   "id": "evt_bougainville_2027",
@@ -670,6 +680,7 @@
                 "x": 0.885,
                 "y": 0.694
               },
+              "pageSlug": "adelaide",
               "events": [
                 {
                   "id": "evt_adelaide_2027",
@@ -705,6 +716,7 @@
                 "x": 0.9251,
                 "y": 0.6526
               },
+              "pageSlug": "brisbane",
               "events": [
                 {
                   "id": "evt_brisbane_2027",
@@ -731,6 +743,7 @@
                 "x": 0.8665,
                 "y": 0.2602
               },
+              "pageSlug": "vladivostok",
               "events": [
                 {
                   "id": "evt_vladivostok_2027",
@@ -757,6 +770,7 @@
                 "x": 0.9216,
                 "y": 0.4588
               },
+              "pageSlug": "chuuk",
               "events": [
                 {
                   "id": "evt_chuuk_2027",
@@ -835,6 +849,7 @@
                 "x": 0.9088,
                 "y": 0.5528
               },
+              "pageSlug": "port-moresby",
               "events": [
                 {
                   "id": "evt_port-moresby_2027",
@@ -870,6 +885,7 @@
                 "x": 0.8634,
                 "y": 0.5693
               },
+              "pageSlug": "darwin",
               "events": [
                 {
                   "id": "evt_darwin_2027",
@@ -960,6 +976,7 @@
                 "x": 0.8908,
                 "y": 0.5141
               },
+              "pageSlug": "jayapura",
               "events": [
                 {
                   "id": "evt_jayapura_2027",
@@ -986,6 +1003,7 @@
                 "x": 0.8602,
                 "y": 0.1556
               },
+              "pageSlug": "yakutsk",
               "events": [
                 {
                   "id": "evt_yakutsk_2027",
@@ -1099,6 +1117,7 @@
                 "x": 0.858,
                 "y": 0.6762
               },
+              "pageSlug": "eucla",
               "events": [
                 {
                   "id": "evt_eucla_2027",
@@ -1134,6 +1153,7 @@
                 "x": 0.8218,
                 "y": 0.6775
               },
+              "pageSlug": "perth",
               "events": [
                 {
                   "id": "evt_perth_2027",
@@ -1244,6 +1264,7 @@
                 "x": 0.8317,
                 "y": 0.5284
               },
+              "pageSlug": "makassar",
               "events": [
                 {
                   "id": "evt_makassar_2027",
@@ -1270,6 +1291,7 @@
                 "x": 0.7898,
                 "y": 0.2096
               },
+              "pageSlug": "irkutsk",
               "events": [
                 {
                   "id": "evt_irkutsk_2027",
@@ -1400,6 +1422,7 @@
                 "x": 0.7969,
                 "y": 0.2338
               },
+              "pageSlug": "ulaanbaatar",
               "events": [
                 {
                   "id": "evt_ulaanbaatar_2027",
@@ -1487,6 +1510,7 @@
                 "x": 0.7967,
                 "y": 0.5343
               },
+              "pageSlug": "jakarta",
               "events": [
                 {
                   "id": "evt_jakarta_2027",
@@ -1513,6 +1537,7 @@
                 "x": 0.7303,
                 "y": 0.1943
               },
+              "pageSlug": "novosibirsk",
               "events": [
                 {
                   "id": "evt_novosibirsk_2027",
@@ -1643,6 +1668,7 @@
                 "x": 0.7546,
                 "y": 0.2332
               },
+              "pageSlug": "hovd",
               "events": [
                 {
                   "id": "evt_hovd_2027",
@@ -1723,34 +1749,8 @@
       "order": 13,
       "offsetMinutes": 360,
       "midnightUtc": "2026-12-31T18:00:00Z",
-      "representativeCityId": "urumqi",
+      "representativeCityId": "omsk",
       "countries": [
-        {
-          "iso": "CN",
-          "cities": [
-            {
-              "id": "urumqi",
-              "name": {
-                "uk": "Урумчі"
-              },
-              "celebrationType": "countdown-only",
-              "isCountryMain": true,
-              "mapPoint": {
-                "x": 0.7433,
-                "y": 0.2567
-              },
-              "events": [
-                {
-                  "id": "evt_urumqi_2027",
-                  "midnightUtc": "2026-12-31T18:00:00Z",
-                  "isMainCelebration": true,
-                  "type": "countdown-only",
-                  "popularity": 70
-                }
-              ]
-            }
-          ]
-        },
         {
           "iso": "RU",
           "cities": [
@@ -1765,6 +1765,7 @@
                 "x": 0.7039,
                 "y": 0.1944
               },
+              "pageSlug": "omsk",
               "events": [
                 {
                   "id": "evt_omsk_2027",
@@ -2000,6 +2001,7 @@
                 "x": 0.6683,
                 "y": 0.1842
               },
+              "pageSlug": "yekaterinburg",
               "events": [
                 {
                   "id": "evt_yekaterinburg_2027",
@@ -2281,6 +2283,7 @@
                 "x": 0.6393,
                 "y": 0.2044
               },
+              "pageSlug": "samara",
               "events": [
                 {
                   "id": "evt_samara_2027",
@@ -2562,6 +2565,7 @@
                 "x": 0.6045,
                 "y": 0.1902
               },
+              "pageSlug": "moscow",
               "events": [
                 {
                   "id": "evt_moscow_2027",
@@ -3120,6 +3124,7 @@
                 "x": 0.5569,
                 "y": 0.196
               },
+              "pageSlug": "kaliningrad",
               "events": [
                 {
                   "id": "evt_kaliningrad_2027",
@@ -3539,6 +3544,7 @@
                 "x": 0.5763,
                 "y": 0.5648
               },
+              "pageSlug": "lubumbashi",
               "events": [
                 {
                   "id": "evt_lubumbashi_2027",
@@ -3973,6 +3979,7 @@
                 "x": 0.4898,
                 "y": 0.2756
               },
+              "pageSlug": "madrid",
               "events": [
                 {
                   "id": "evt_madrid_2027",
@@ -4638,6 +4645,7 @@
                 "x": 0.5425,
                 "y": 0.5239
               },
+              "pageSlug": "kinshasa",
               "events": [
                 {
                   "id": "evt_kinshasa_2027",
@@ -5118,6 +5126,7 @@
                 "x": 0.4572,
                 "y": 0.3439
               },
+              "pageSlug": "canary-islands",
               "events": [
                 {
                   "id": "evt_canary_2027",
@@ -5147,6 +5156,7 @@
                 "x": 0.4746,
                 "y": 0.2849
               },
+              "pageSlug": "lisbon",
               "events": [
                 {
                   "id": "evt_lisbon_2027",
@@ -5407,6 +5417,7 @@
                 "x": 0.4481,
                 "y": 0.0735
               },
+              "pageSlug": "danmarkshavn",
               "events": [
                 {
                   "id": "evt_danmarkshavn_2027",
@@ -5780,6 +5791,7 @@
                 "x": 0.4287,
                 "y": 0.2904
               },
+              "pageSlug": "azores",
               "events": [
                 {
                   "id": "evt_azores_2027",
@@ -5841,6 +5853,7 @@
                 "x": 0.41,
                 "y": 0.5214
               },
+              "pageSlug": "fernando-de-noronha",
               "events": [
                 {
                   "id": "evt_fernando-de-noronha_2027",
@@ -5867,6 +5880,7 @@
                 "x": 0.3563,
                 "y": 0.1434
               },
+              "pageSlug": "nuuk",
               "events": [
                 {
                   "id": "evt_nuuk_2027",
@@ -5931,6 +5945,7 @@
                 "x": 0.3801,
                 "y": 0.6273
               },
+              "pageSlug": "rio-de-janeiro",
               "events": [
                 {
                   "id": "evt_rio-de-janeiro_2027",
@@ -5986,6 +6001,7 @@
                 "x": 0.3037,
                 "y": 0.6858
               },
+              "pageSlug": "santiago",
               "events": [
                 {
                   "id": "evt_santiago_2027",
@@ -6177,6 +6193,7 @@
                 "x": 0.3536,
                 "y": 0.2357
               },
+              "pageSlug": "st-johns",
               "events": [
                 {
                   "id": "evt_st-johns_2027",
@@ -6212,6 +6229,7 @@
                 "x": 0.3333,
                 "y": 0.5174
               },
+              "pageSlug": "manaus",
               "events": [
                 {
                   "id": "evt_manaus_2027",
@@ -6238,6 +6256,7 @@
                 "x": 0.3233,
                 "y": 0.2519
               },
+              "pageSlug": "halifax",
               "events": [
                 {
                   "id": "evt_halifax_2027",
@@ -6654,6 +6673,7 @@
                 "x": 0.3089,
                 "y": 0.0746
               },
+              "pageSlug": "thule",
               "events": [
                 {
                   "id": "evt_thule_2027",
@@ -7004,6 +7024,8 @@
                 "x": 0.2944,
                 "y": 0.2738
               },
+              "regionId": "new-york",
+              "pageSlug": "new-york",
               "events": [
                 {
                   "id": "evt_new-york_2027",
@@ -7011,6 +7033,98 @@
                   "isMainCelebration": true,
                   "type": "webcam",
                   "popularity": 98
+                }
+              ]
+            },
+            {
+              "id": "boston",
+              "name": {
+                "uk": "Бостон"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.3026,
+                "y": 0.2647
+              },
+              "regionId": "new-england",
+              "pageSlug": "new-england",
+              "events": [
+                {
+                  "id": "evt_boston_2027",
+                  "midnightUtc": "2027-01-01T05:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
+                }
+              ]
+            },
+            {
+              "id": "detroit",
+              "name": {
+                "uk": "Детройт"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.2693,
+                "y": 0.2648
+              },
+              "regionId": "great-lakes",
+              "pageSlug": "great-lakes",
+              "events": [
+                {
+                  "id": "evt_detroit_2027",
+                  "midnightUtc": "2027-01-01T05:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
+                }
+              ]
+            },
+            {
+              "id": "miami",
+              "name": {
+                "uk": "Маямі"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.2772,
+                "y": 0.3568
+              },
+              "regionId": "southeast",
+              "pageSlug": "southeast",
+              "events": [
+                {
+                  "id": "evt_miami_2027",
+                  "midnightUtc": "2027-01-01T05:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
+                }
+              ]
+            },
+            {
+              "id": "washington",
+              "name": {
+                "uk": "Вашингтон"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.2861,
+                "y": 0.2839
+              },
+              "regionId": "capital-region",
+              "pageSlug": "capital-region",
+              "events": [
+                {
+                  "id": "evt_washington_2027",
+                  "midnightUtc": "2027-01-01T05:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
                 }
               ]
             }
@@ -7030,6 +7144,7 @@
                 "x": 0.3117,
                 "y": 0.5554
               },
+              "pageSlug": "rio-branco",
               "events": [
                 {
                   "id": "evt_rio-branco_2027",
@@ -7056,6 +7171,7 @@
                 "x": 0.2795,
                 "y": 0.2575
               },
+              "pageSlug": "toronto",
               "events": [
                 {
                   "id": "evt_toronto_2027",
@@ -7082,6 +7198,7 @@
                 "x": 0.259,
                 "y": 0.3829
               },
+              "pageSlug": "cancun",
               "events": [
                 {
                   "id": "evt_cancun_2027",
@@ -7108,6 +7225,7 @@
                 "x": 0.196,
                 "y": 0.6508
               },
+              "pageSlug": "easter-island",
               "events": [
                 {
                   "id": "evt_easter_2027",
@@ -7186,6 +7304,7 @@
                 "x": 0.2782,
                 "y": 0.512
               },
+              "pageSlug": "guayaquil",
               "events": [
                 {
                   "id": "evt_guayaquil_2027",
@@ -7377,6 +7496,8 @@
                 "x": 0.2565,
                 "y": 0.2675
               },
+              "regionId": "chicago",
+              "pageSlug": "chicago",
               "events": [
                 {
                   "id": "evt_chicago_2027",
@@ -7384,6 +7505,75 @@
                   "isMainCelebration": true,
                   "type": "countdown-only",
                   "popularity": 98
+                }
+              ]
+            },
+            {
+              "id": "dallas",
+              "name": {
+                "uk": "Даллас"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.2311,
+                "y": 0.3179
+              },
+              "regionId": "texas",
+              "pageSlug": "texas",
+              "events": [
+                {
+                  "id": "evt_dallas_2027",
+                  "midnightUtc": "2027-01-01T06:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
+                }
+              ]
+            },
+            {
+              "id": "nashville",
+              "name": {
+                "uk": "Нашвілл"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.259,
+                "y": 0.2991
+              },
+              "regionId": "deep-south",
+              "pageSlug": "deep-south",
+              "events": [
+                {
+                  "id": "evt_nashville_2027",
+                  "midnightUtc": "2027-01-01T06:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
+                }
+              ]
+            },
+            {
+              "id": "st-louis",
+              "name": {
+                "uk": "Сент-Луїс"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.2495,
+                "y": 0.2854
+              },
+              "regionId": "great-plains",
+              "pageSlug": "great-plains",
+              "events": [
+                {
+                  "id": "evt_st-louis_2027",
+                  "midnightUtc": "2027-01-01T06:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
                 }
               ]
             }
@@ -7403,6 +7593,7 @@
                 "x": 0.1848,
                 "y": 0.2025
               },
+              "pageSlug": "edmonton",
               "events": [
                 {
                   "id": "evt_edmonton_2027",
@@ -7432,6 +7623,7 @@
                 "x": 0.2246,
                 "y": 0.3922
               },
+              "pageSlug": "mexico-city",
               "events": [
                 {
                   "id": "evt_mexico-city_2027",
@@ -7484,6 +7676,7 @@
                 "x": 0.2511,
                 "y": 0.505
               },
+              "pageSlug": "galapagos",
               "events": [
                 {
                   "id": "evt_galapagos_2027",
@@ -7649,6 +7842,8 @@
                 "x": 0.2084,
                 "y": 0.2792
               },
+              "regionId": "rocky-mountains",
+              "pageSlug": "rocky-mountains",
               "events": [
                 {
                   "id": "evt_denver_2027",
@@ -7656,6 +7851,29 @@
                   "isMainCelebration": true,
                   "type": "countdown-only",
                   "popularity": 98
+                }
+              ]
+            },
+            {
+              "id": "phoenix",
+              "name": {
+                "uk": "Фінікс"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.1887,
+                "y": 0.3142
+              },
+              "regionId": "desert-southwest",
+              "pageSlug": "desert-southwest",
+              "events": [
+                {
+                  "id": "evt_phoenix_2027",
+                  "midnightUtc": "2027-01-01T07:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
                 }
               ]
             }
@@ -7675,6 +7893,7 @@
                 "x": 0.158,
                 "y": 0.2263
               },
+              "pageSlug": "vancouver",
               "events": [
                 {
                   "id": "evt_vancouver_2027",
@@ -7701,6 +7920,7 @@
                 "x": 0.2044,
                 "y": 0.371
               },
+              "pageSlug": "mazatlan",
               "events": [
                 {
                   "id": "evt_mazatlan_2027",
@@ -7736,6 +7956,8 @@
                 "x": 0.1715,
                 "y": 0.3108
               },
+              "regionId": "california-nevada",
+              "pageSlug": "california-nevada",
               "events": [
                 {
                   "id": "evt_los-angeles_2027",
@@ -7757,9 +7979,34 @@
                 "x": 0.1802,
                 "y": 0.2991
               },
+              "regionId": "california-nevada",
+              "pageSlug": "california-nevada",
               "events": [
                 {
                   "id": "evt_las-vegas_2027",
+                  "midnightUtc": "2027-01-01T08:00:00Z",
+                  "isMainCelebration": false,
+                  "type": "countdown-only",
+                  "popularity": 83
+                }
+              ]
+            },
+            {
+              "id": "seattle",
+              "name": {
+                "uk": "Сіетл"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": false,
+              "mapPoint": {
+                "x": 0.1602,
+                "y": 0.2355
+              },
+              "regionId": "pacific-northwest",
+              "pageSlug": "pacific-northwest",
+              "events": [
+                {
+                  "id": "evt_seattle_2027",
                   "midnightUtc": "2027-01-01T08:00:00Z",
                   "isMainCelebration": false,
                   "type": "countdown-only",
@@ -7783,6 +8030,7 @@
                 "x": 0.175,
                 "y": 0.3193
               },
+              "pageSlug": "tijuana",
               "events": [
                 {
                   "id": "evt_tijuana_2027",
@@ -7844,6 +8092,8 @@
                 "x": 0.0836,
                 "y": 0.1599
               },
+              "regionId": "alaska",
+              "pageSlug": "alaska",
               "events": [
                 {
                   "id": "evt_anchorage_2027",
@@ -7870,6 +8120,7 @@
                 "x": 0.1251,
                 "y": 0.6285
               },
+              "pageSlug": "gambier",
               "events": [
                 {
                   "id": "evt_gambier_2027",
@@ -7905,6 +8156,7 @@
                 "x": 0.1125,
                 "y": 0.55
               },
+              "pageSlug": "marquesas",
               "events": [
                 {
                   "id": "evt_marquesas_2027",
@@ -7940,6 +8192,8 @@
                 "x": 0.0615,
                 "y": 0.3816
               },
+              "regionId": "hawaii",
+              "pageSlug": "hawaii",
               "events": [
                 {
                   "id": "evt_honolulu_2027",
@@ -7992,6 +8246,7 @@
                 "x": 0.0845,
                 "y": 0.5974
               },
+              "pageSlug": "tahiti",
               "events": [
                 {
                   "id": "evt_tahiti_2027",
@@ -8079,6 +8334,7 @@
                 "x": 0.0073,
                 "y": 0.3432
               },
+              "pageSlug": "midway",
               "events": [
                 {
                   "id": "evt_midway_2027",
@@ -8114,6 +8370,7 @@
                 "x": 0.0098,
                 "y": 0.4989
               },
+              "pageSlug": "baker-island",
               "events": [
                 {
                   "id": "evt_baker-island_2027",

@@ -10,9 +10,10 @@ describe('prelaunch countryHref', () => {
   it('бере англійський urlSlug за ISO і мову з адреси сторінки, без ?e=', () => {
     const slug = COUNTRY_EXTRAS.KI!.urlSlug;
     at('/uk/schedule/');
-    expect(countryHref({ iso: 'KI', slug: 'kirybati' }, { eventId: 'evt_x' })).toBe(`/uk/country/${slug}/`);
+    expect(countryHref({ iso: 'KI', slug: 'kirybati' }, { eventId: 'evt_x' })).toBe(`/uk/country/${slug}/tarawa/`);
     at('/fr/schedule/');
-    expect(countryHref({ iso: 'KI', slug: 'kirybati' })).toBe(`/fr/country/${slug}/`);
+    expect(countryHref({ iso: 'KI', slug: 'kirybati' })).toBe(`/fr/country/${slug}/tarawa/`);
+    expect(countryHref({ iso: 'JP', slug: 'yaponiia' })).toBe('/fr/country/japan/');
   });
 
   it('без ISO — slug як є', () => {

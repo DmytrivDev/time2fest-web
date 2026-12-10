@@ -19,6 +19,7 @@ import { consentMailLocale, sitePage } from '../mail/templates/passPurchaseConse
 import type { RightsQuery } from '../rights/ports';
 import type { MomentActionGroup, MomentActionRow } from '../scheduler/ports';
 import { PASS_HOLDERS_CTE } from './live';
+import { eventPagePath, type CountryPages } from './zonePage';
 
 export const NOTIF_REMINDER_MAIL_ACTION = 'notif-reminder-mail';
 /** A run later than this after T−15 sends nothing (AC-60). */
@@ -26,8 +27,7 @@ export const REMINDER_LATE_MS = 300_000;
 export const REMINDER_PAGE = 500;
 const SEND_CHUNK = 10;
 
-export interface ReminderCountry {
-  slug: string;
+export interface ReminderCountry extends CountryPages {
   /** Names by locale (uk/en/es/fr), as in the catalog. */
   name: Readonly<Record<string, string | undefined>>;
 }
@@ -155,7 +155,7 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
       const name = reminderCountryName(locale, events.get(eventId) ?? '', c);
       // The catalog has city names only in Ukrainian: other letters show the country alone.
       const city = locale === 'uk' ? cityOf(eventId) || undefined : undefined;
-      return [{ name, iso: events.get(eventId) ?? '', url: sitePage(site, locale, `/country/${c.slug}/?e=${encodeURIComponent(eventId)}`), city }];
+      return [{ name, iso: events.get(eventId) ?? '', url: sitePage(site, locale, eventPagePath(c, eventId)), city }];
     });
     let outcome = 'sent';
     if (list.length === 0) {

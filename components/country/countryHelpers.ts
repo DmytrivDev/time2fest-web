@@ -4,10 +4,11 @@
  * `CountryLive.tsx` (WP-F).
  */
 import type { CountryZoneOption } from '@/components/country/CountryHeader';
-import type { Dataset, LoadedZone, Ms, ScheduledEvent } from '@/lib/data/types';
+import type { Dataset, Ms, ScheduledEvent } from '@/lib/data/types';
 import { airSlots, pickSlotEvent } from '@/lib/engine/currentAirEvent';
 import { isReducedMotionNow } from '@/lib/a11y/reducedMotion';
-import { countryMainEvent, countryStreamRows } from '@/lib/live/countryData';
+import { countryEventsInZone, countryStreamRows } from '@/lib/live/countryData';
+import type { CountryPageModel } from '@/lib/pages/countryPages';
 import { countryHref, type AirPlace } from '@/lib/player/BroadcastController';
 import type { PlayerChainInput } from '@/lib/player/PlayerProvider';
 import { utcLabel } from '@/lib/map/model';
@@ -19,7 +20,7 @@ export function placeOf(data: Dataset, event: ScheduledEvent | undefined | null)
     event,
     city: data.citiesById.get(event.cityId),
     country,
-    href: country ? countryHref(country) : null,
+    href: country ? countryHref(country, { eventId: event.id }) : null,
   };
 }
 
@@ -49,22 +50,41 @@ export function nextAfter(data: Dataset, event: ScheduledEvent, now: Ms): Schedu
     : null;
 }
 
-/** Пояс країни для вибору в шапці: місто головної події, «UTC−5», північ і скільки трансляцій. */
-export function zoneOption(
+/** Події сторінки (пояс, у США — регіон): події країни в поясі лише з міст сторінки; головна — перша. */
+export function pageEvents(data: Dataset, iso: string, page: Pick<CountryPageModel, 'zoneId' | 'cityIds'>): ScheduledEvent[] {
+  return countryEventsInZone(data, iso, page.zoneId).filter((e) => page.cityIds.includes(e.cityId));
+}
+
+/** `data-zone-option` вкладки: пояс; регіон США, що не головний у поясі, — `<пояс>@<регіон>`. */
+export function pageOptionId(page: Pick<CountryPageModel, 'zoneId' | 'zoneMain' | 'regionId' | 'slug'>): string {
+  return page.zoneMain ? page.zoneId : `${page.zoneId}@${page.regionId ?? page.slug ?? ''}`;
+}
+
+/**
+ * Вкладка сторінки поясу/регіону для шапки (SPEC-24): назва (регіон чи головне місто поясу), «UTC−5», північ, скільки
+ * трансляцій на сторінці, адреса сторінки; `grouped` — США: між групами поясів розділювач з «UTC−5».
+ */
+export function pageOption(
   data: Dataset,
   iso: string,
-  zone: LoadedZone,
+  page: CountryPageModel,
+  title: string,
   now: Ms,
   streamsNote: (n: number) => string,
-): CountryZoneOption {
-  const city = data.citiesById.get(countryMainEvent(data, iso, zone.id)?.cityId ?? '');
-  const n = countryStreamRows(data, iso, zone.id, now).length;
+  grouped: boolean,
+): CountryZoneOption | null {
+  const zone = data.zonesById.get(page.zoneId);
+  if (!zone) return null;
+  const utc = utcLabel(zone.offsetMinutes);
+  const n = countryStreamRows(data, iso, zone.id, now).filter((r) => page.cityIds.includes(data.eventsById.get(r.eventId)?.cityId ?? '')).length;
   return {
-    id: zone.id,
-    utc: utcLabel(zone.offsetMinutes),
-    city: city?.name.uk ?? '',
+    id: pageOptionId(page),
+    utc,
+    city: title,
     midnightMs: zone.midnightMs,
     note: streamsNote(n),
+    href: page.path,
+    ...(grouped ? { group: utc } : {}),
   };
 }
 

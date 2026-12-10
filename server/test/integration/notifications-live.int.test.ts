@@ -114,7 +114,8 @@ describe('notifications: live at T−15', { timeout: 300_000 }, () => {
     expect(first).toMatchObject({ kind: 'live', season, params: { eventId: a.eventId, midnight: midnightOf(a) } });
     expect(first?.params.flagCode).toMatch(/^[A-Z]{2}/);
     expect(first?.flag).toBe(first?.params.flagCode);
-    expect(first?.href).toMatch(new RegExp(`^/country/[a-z0-9-]+/\\?e=${encodeURIComponent(String(a.eventId))}$`));
+    // SPEC-24 AC-20: the zone page of the event when its country has zone pages.
+    expect(first?.href).toMatch(new RegExp(`^/country/[a-z0-9-]+/(?:[a-z0-9-]+/)?\\?e=${encodeURIComponent(String(a.eventId))}$`));
     expect((await items(guest)).map((i) => i.key)).toEqual([`live:${season}:${a.eventId}`]);
     expect(await items(free)).toEqual([]);
     await run([a], a.at + 2_000);

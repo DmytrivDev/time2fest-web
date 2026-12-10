@@ -134,6 +134,14 @@
                       "isCountryMain": {
                         "type": "boolean"
                       },
+                      "pageSlug": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-]+$"
+                      },
+                      "regionId": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9-]+$"
+                      },
                       "mapPoint": {
                         "type": "object",
                         "required": [

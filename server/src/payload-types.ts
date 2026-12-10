@@ -399,6 +399,8 @@ export interface City {
     y?: number | null;
   };
   isCountryMain?: boolean | null;
+  pageSlug?: string | null;
+  regionId?: string | null;
   sortIndex?: number | null;
   importedHash?: string | null;
   updatedAt: string;
@@ -412,6 +414,8 @@ export interface Country {
   id: number;
   iso: string;
   slug: string;
+  urlSlug?: string | null;
+  mainPageSlug?: string | null;
   name: {
     uk: string;
     en?: string | null;
@@ -1214,6 +1218,8 @@ export interface CitiesSelect<T extends boolean = true> {
         y?: T;
       };
   isCountryMain?: T;
+  pageSlug?: T;
+  regionId?: T;
   sortIndex?: T;
   importedHash?: T;
   updatedAt?: T;
@@ -1226,6 +1232,8 @@ export interface CitiesSelect<T extends boolean = true> {
 export interface CountriesSelect<T extends boolean = true> {
   iso?: T;
   slug?: T;
+  urlSlug?: T;
+  mainPageSlug?: T;
   name?:
     | T
     | {

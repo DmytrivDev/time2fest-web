@@ -41,6 +41,16 @@ export interface CatalogImportStore extends CatalogStore {
   create(tx: Tx, collection: CatalogCollectionName, data: Record<string, unknown>): Promise<void>;
   /** `silent`: no journal row (only for filling in a missing hash). */
   update(tx: Tx, collection: CatalogCollectionName, id: string, data: Record<string, unknown>, opts?: { silent?: boolean }): Promise<void>;
+  /**
+   * SPEC-24 D6: deletes one row the import removes. No journal row of its own: the import writes the
+   * `catalog.import.remove` row itself (with the undo data).
+   */
+  remove(tx: Tx, collection: CatalogCollectionName, id: string): Promise<void>;
+  /**
+   * SPEC-24 D6: the row as it is now inside `tx`, locked (`FOR UPDATE`) until the transaction ends; `null` when it
+   * no longer exists. The import checks it again before `remove` (an admin edit after the plan keeps the row).
+   */
+  lockRow(tx: Tx, collection: CatalogCollectionName, id: string): Promise<Record<string, unknown> | null>;
   /** Creates or updates the season without a journal row of its own (the run's summary row covers it). */
   writeSeason(tx: Tx, season: { id?: string; key: string; generatedAt: string; tzdbVersion: string }): Promise<void>;
 }

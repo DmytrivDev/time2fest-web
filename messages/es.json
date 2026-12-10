@@ -1455,6 +1455,7 @@
       "yourTime": "en tu hora local",
       "zonesTitle": "Zonas · {country}",
       "zonesSub": "{count, plural, one {# zona horaria} other {# zonas horarias}}: cada una con su sello",
+      "zonesRegionsSub": "{count, plural, one {# zona horaria} other {# zonas horarias}} · {regions, plural, one {# región} other {# regiones}}: cada una con su sello",
       "zonesPick": "Zona: {zone}. Cambiar",
       "streamsCount": "{count, plural, one {# transmisión} other {# transmisiones}}",
       "countdownOnly": "solo cuenta regresiva",
@@ -1529,6 +1530,9 @@
       "sheet": {
         "title": "Transmisiones a las {time}"
       }
+    },
+    "zone": {
+      "splitState": "Parte de {state} está en la zona horaria {zone}"
     }
   },
   "countries": {
@@ -2948,6 +2952,10 @@
         "descriptionFacts": "{country} y el Año Nuevo {year}: la hora de la medianoche en tu hora local, la cuenta regresiva y las zonas horarias del país.",
         "titleFactsIn": "Año Nuevo {year} {inCountry}: hora de medianoche | Time2Fest",
         "descriptionFactsIn": "Cuándo llega el Año Nuevo {year} {inCountry}: la medianoche en tu hora local, la cuenta regresiva y las zonas horarias del país."
+      },
+      "zone": {
+        "title": "Año Nuevo {year} — {place}, {country}: hora de medianoche | Time2Fest",
+        "description": "{place}, {country}: cuándo llega el Año Nuevo {year}, la medianoche en tu hora local, la cuenta regresiva y las tradiciones de Año Nuevo."
       },
       "pass": {
         "title": "Pase de Año Nuevo por $7 — Time2Fest",

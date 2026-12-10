@@ -6,6 +6,7 @@
  * the application ring receives plain functions built from it.
  */
 import type { StoredCatalog } from '../catalog/ports';
+import { cityPageSlugs } from '../domain/catalog/zonePages';
 import { processSingleton } from '../platform/singleton';
 import { catalogStoreOf, rootDepsOf } from './deps';
 import type { Deps } from './types';
@@ -17,6 +18,10 @@ export interface CatalogCountryView {
   iso: string;
   /** Catalog slug; empty when the row has none. */
   slug: string;
+  /** SPEC-24: URL segment of the country page; the slug when the row has none. */
+  urlSlug: string;
+  /** SPEC-24 AC-20: page slug of the main page of a multi-zone country; absent for a single-zone country. */
+  mainPageSlug?: string;
   /** Catalog flag code; empty when the row has none (callers pick their fallback). */
   flagCode: string;
   /** Names by locale (uk/en/es/fr), as in the catalog. */
@@ -32,6 +37,12 @@ export interface CatalogView {
   country(iso: string): CatalogCountryView | undefined;
   /** The Ukrainian name of a city (a plain string name as is); empty when unknown. */
   cityName(cityId: string): string;
+  /**
+   * SPEC-24: the zone/region page slug of an event by the site's page rule (`domain/catalog/zonePages`): its city's
+   * page, else its zone's lead page, else the country's main page; `undefined` for a single-zone country (its one
+   * page has no slug) or an unknown event.
+   */
+  eventPageSlug(eventId: string): string | undefined;
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -40,20 +51,46 @@ const ukOf = (v: unknown): string => (typeof v === 'string' ? v : typeof v === '
 
 /** Builds the view of one stored catalog (pure; exported for tests). */
 export function catalogViewFrom(stored: StoredCatalog, at: number): CatalogView {
+  const pages = cityPageSlugs(
+    stored.cities.map((c) => ({
+      cityId: str(c.cityId),
+      countryIso: str(c.countryIso),
+      zoneId: str(c.zoneId),
+      pageSlug: str(c.pageSlug),
+      isCountryMain: c.isCountryMain === true,
+    })),
+  );
   const countries = new Map<string, CatalogCountryView>();
   for (const c of stored.countries) {
     const iso = str(c.iso).toUpperCase();
     if (iso === '') continue;
     const name = typeof c.name === 'object' && c.name !== null ? (c.name as Record<string, string | undefined>) : {};
-    countries.set(iso, { iso, slug: str(c.slug), flagCode: str(c.flagCode), name });
+    // A stale `mainPageSlug` of a country that has one zone now is ignored, as its cities' `pageSlug`.
+    const mainPageSlug = pages.multiZone.has(iso) ? str(c.mainPageSlug) : '';
+    countries.set(iso, {
+      iso,
+      slug: str(c.slug),
+      urlSlug: str(c.urlSlug) || str(c.slug),
+      ...(mainPageSlug ? { mainPageSlug } : {}),
+      flagCode: str(c.flagCode),
+      name,
+    });
   }
   const cities = new Map(stored.cities.map((c) => [str(c.cityId), ukOf(c.name)]));
+  const eventPage = new Map<string, string>();
+  for (const e of stored.events) {
+    const iso = str(e.countryIso).toUpperCase();
+    if (!pages.multiZone.has(iso)) continue;
+    const page = pages.city.get(str(e.cityId)) ?? pages.zone.get(`${iso}|${str(e.zoneId)}`) ?? countries.get(iso)?.mainPageSlug;
+    if (page !== undefined) eventPage.set(str(e.eventId), page);
+  }
   return {
     at,
     stored,
     season: stored.season?.key ?? '',
     country: (iso) => countries.get(iso.toUpperCase()),
     cityName: (cityId) => cities.get(cityId) ?? '',
+    eventPageSlug: (eventId) => eventPage.get(eventId),
   };
 }
 

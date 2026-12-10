@@ -35,6 +35,206 @@
       "source": "/pricing/",
       "destination": "/pass/",
       "permanent": false
+    },
+    {
+      "source": "/country/kirybati",
+      "destination": "/country/kirybati/tarawa/",
+      "permanent": true
+    },
+    {
+      "source": "/country/kirybati/",
+      "destination": "/country/kirybati/tarawa/",
+      "permanent": true
+    },
+    {
+      "source": "/country/nova-zelandiia",
+      "destination": "/country/nova-zelandiia/auckland/",
+      "permanent": true
+    },
+    {
+      "source": "/country/nova-zelandiia/",
+      "destination": "/country/nova-zelandiia/auckland/",
+      "permanent": true
+    },
+    {
+      "source": "/country/rosiia",
+      "destination": "/country/rosiia/moscow/",
+      "permanent": true
+    },
+    {
+      "source": "/country/rosiia/",
+      "destination": "/country/rosiia/moscow/",
+      "permanent": true
+    },
+    {
+      "source": "/country/avstraliia",
+      "destination": "/country/avstraliia/sydney/",
+      "permanent": true
+    },
+    {
+      "source": "/country/avstraliia/",
+      "destination": "/country/avstraliia/sydney/",
+      "permanent": true
+    },
+    {
+      "source": "/country/mikroneziia",
+      "destination": "/country/mikroneziia/pohnpei/",
+      "permanent": true
+    },
+    {
+      "source": "/country/mikroneziia/",
+      "destination": "/country/mikroneziia/pohnpei/",
+      "permanent": true
+    },
+    {
+      "source": "/country/papua-nova-hvineia",
+      "destination": "/country/papua-nova-hvineia/port-moresby/",
+      "permanent": true
+    },
+    {
+      "source": "/country/papua-nova-hvineia/",
+      "destination": "/country/papua-nova-hvineia/port-moresby/",
+      "permanent": true
+    },
+    {
+      "source": "/country/indoneziia",
+      "destination": "/country/indoneziia/jakarta/",
+      "permanent": true
+    },
+    {
+      "source": "/country/indoneziia/",
+      "destination": "/country/indoneziia/jakarta/",
+      "permanent": true
+    },
+    {
+      "source": "/country/monholiia",
+      "destination": "/country/monholiia/ulaanbaatar/",
+      "permanent": true
+    },
+    {
+      "source": "/country/monholiia/",
+      "destination": "/country/monholiia/ulaanbaatar/",
+      "permanent": true
+    },
+    {
+      "source": "/country/dr-konho",
+      "destination": "/country/dr-konho/kinshasa/",
+      "permanent": true
+    },
+    {
+      "source": "/country/dr-konho/",
+      "destination": "/country/dr-konho/kinshasa/",
+      "permanent": true
+    },
+    {
+      "source": "/country/ispaniia",
+      "destination": "/country/ispaniia/madrid/",
+      "permanent": true
+    },
+    {
+      "source": "/country/ispaniia/",
+      "destination": "/country/ispaniia/madrid/",
+      "permanent": true
+    },
+    {
+      "source": "/country/portuhaliia",
+      "destination": "/country/portuhaliia/lisbon/",
+      "permanent": true
+    },
+    {
+      "source": "/country/portuhaliia/",
+      "destination": "/country/portuhaliia/lisbon/",
+      "permanent": true
+    },
+    {
+      "source": "/country/hrenlandiia",
+      "destination": "/country/hrenlandiia/nuuk/",
+      "permanent": true
+    },
+    {
+      "source": "/country/hrenlandiia/",
+      "destination": "/country/hrenlandiia/nuuk/",
+      "permanent": true
+    },
+    {
+      "source": "/country/brazyliia",
+      "destination": "/country/brazyliia/rio-de-janeiro/",
+      "permanent": true
+    },
+    {
+      "source": "/country/brazyliia/",
+      "destination": "/country/brazyliia/rio-de-janeiro/",
+      "permanent": true
+    },
+    {
+      "source": "/country/chyli",
+      "destination": "/country/chyli/santiago/",
+      "permanent": true
+    },
+    {
+      "source": "/country/chyli/",
+      "destination": "/country/chyli/santiago/",
+      "permanent": true
+    },
+    {
+      "source": "/country/kanada",
+      "destination": "/country/kanada/toronto/",
+      "permanent": true
+    },
+    {
+      "source": "/country/kanada/",
+      "destination": "/country/kanada/toronto/",
+      "permanent": true
+    },
+    {
+      "source": "/country/ssha",
+      "destination": "/country/ssha/new-york/",
+      "permanent": true
+    },
+    {
+      "source": "/country/ssha/",
+      "destination": "/country/ssha/new-york/",
+      "permanent": true
+    },
+    {
+      "source": "/country/meksyka",
+      "destination": "/country/meksyka/mexico-city/",
+      "permanent": true
+    },
+    {
+      "source": "/country/meksyka/",
+      "destination": "/country/meksyka/mexico-city/",
+      "permanent": true
+    },
+    {
+      "source": "/country/ekvador",
+      "destination": "/country/ekvador/guayaquil/",
+      "permanent": true
+    },
+    {
+      "source": "/country/ekvador/",
+      "destination": "/country/ekvador/guayaquil/",
+      "permanent": true
+    },
+    {
+      "source": "/country/frantsuzka-polineziia",
+      "destination": "/country/frantsuzka-polineziia/tahiti/",
+      "permanent": true
+    },
+    {
+      "source": "/country/frantsuzka-polineziia/",
+      "destination": "/country/frantsuzka-polineziia/tahiti/",
+      "permanent": true
+    },
+    {
+      "source": "/country/mali-viddaleni-ostrovy-ssha",
+      "destination": "/country/mali-viddaleni-ostrovy-ssha/midway/",
+      "permanent": true
+    },
+    {
+      "source": "/country/mali-viddaleni-ostrovy-ssha/",
+      "destination": "/country/mali-viddaleni-ostrovy-ssha/midway/",
+      "permanent": true
     }
   ]
 }

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -81,6 +82,8 @@ def schema() -> dict:
             "landmark": uk,
             "celebrationType": ctype,
             "isCountryMain": {"type": "boolean"},
+            "pageSlug": {"type": "string", "pattern": r"^[a-z0-9-]+$"},
+            "regionId": {"type": "string", "pattern": r"^[a-z0-9-]+$"},
             "mapPoint": {
                 "type": "object", "required": ["x", "y"],
                 "properties": {"x": {"type": "number", "minimum": 0, "maximum": 1}, "y": {"type": "number", "minimum": 0, "maximum": 1}},
@@ -168,8 +171,11 @@ def main(argv: list[str] | None = None) -> None:
                     "celebrationType": city["celebrationType"],
                     "isCountryMain": is_main,
                     "mapPoint": city["mapPoint"],
-                    "events": [event],
                 })
+                for opt in ("regionId", "pageSlug"):
+                    if opt in city:
+                        node[opt] = city[opt]
+                node["events"] = [event]
                 node_cities.append(node)
             node_cities.sort(key=lambda n: (not n["isCountryMain"], n["id"]))
             z["countries"].append({"iso": c["iso"], "cities": node_cities})
@@ -247,6 +253,37 @@ def main(argv: list[str] | None = None) -> None:
     print(f"записано: {out / 'schedule.json'}, {out / 'countries.json'}, {out / 'schedule.schema.json'}")
 
 
+def check_page_slugs(schedule: dict, countries: dict) -> None:
+    """SPEC-24: pageSlug/regionId — сторінки зон і регіонів."""
+    pat = re.compile(r"^[a-z0-9-]+$")
+    per_country: dict[str, dict[str, list[dict]]] = {}
+    for z in schedule["zones"]:
+        for cn in z["countries"]:
+            per_country.setdefault(cn["iso"], {})[z["id"]] = cn["cities"]
+    for iso, by_zone in per_country.items():
+        slug_zone: dict[str, str] = {}
+        for zid, cities in by_zone.items():
+            for city in cities:
+                ps = city.get("pageSlug")
+                if ps is not None:
+                    if not pat.match(ps):
+                        fail(f"pageSlug {ps!r} ({city['id']}): очікується ^[a-z0-9-]+$")
+                    # одна сторінка (регіон США) може мати кілька міст одного поясу; slug не може стосуватися двох поясів
+                    if slug_zone.setdefault(ps, zid) != zid:
+                        fail(f"{iso}: pageSlug {ps!r} у двох поясах")
+                    if iso != "US" and not city["isCountryMain"]:
+                        fail(f"{iso}: pageSlug лише в головного міста поясу ({city['id']})")
+                rid = city.get("regionId")
+                if rid is not None and not pat.match(rid):
+                    fail(f"regionId {rid!r} ({city['id']}): очікується ^[a-z0-9-]+$")
+                if iso == "US" and (rid is None or ps is None):
+                    fail(f"US: у міста {city['id']} немає regionId або pageSlug")
+            if len(by_zone) > 1 or iso == "US":
+                main = next(c for c in cities if c["isCountryMain"])
+                if "pageSlug" not in main:
+                    fail(f"{iso}: головне місто {main['id']} поясу {zid} без pageSlug")
+
+
 def check_invariants(schedule: dict, countries_file: dict) -> None:
     zs = schedule["zones"]
     countries = {c["iso"]: c for c in countries_file["countries"]}
@@ -292,6 +329,7 @@ def check_invariants(schedule: dict, countries_file: dict) -> None:
             fail(f"інваріант 5: zoneIds {iso}")
         if len(c["howTo"]["traditions"]) != 3 or len(c["howTo"]["gallery"]) not in (0, 3):
             fail(f"howTo {iso}")
+    check_page_slugs(schedule, countries)
     slugs = [c["slug"] for c in countries.values()]
     if len(set(slugs)) != len(slugs):
         fail("slug країн неунікальні")

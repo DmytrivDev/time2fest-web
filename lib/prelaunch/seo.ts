@@ -238,6 +238,30 @@ export async function countryMetadata(
   );
 }
 
+/**
+ * Сторінка поясу/регіону країни з кількома поясами (SPEC-24 AC-14, AC-16, [А5]): meta одиниці (`kitMeta`), інакше шаблон
+ * `prelaunch.meta.zone.*` з назвою міста/регіону й країни. `open` — одиниця має власний набір (`unitIndexable`): лише тоді
+ * сторінка індексується й має hreflang; інакше `noindex` без hreflang (рішення В14). `path` — `<urlSlug>/<слаг>`.
+ * Основна сторінка країни йде через `countryMetadata` (успадковує індексацію й meta країни).
+ */
+export async function zoneMetadata(
+  locale: Locale,
+  o: {
+    path: string;
+    /** Назва міста або регіону мовою сторінки. */
+    place: string;
+    country: string;
+    open: boolean;
+    kitMeta?: { title: string; description: string };
+  },
+): Promise<Metadata> {
+  const path = `/country/${o.path}/`;
+  if (o.open && o.kitMeta) return seoFields(locale, path, fitTitle(o.kitMeta.title), o.kitMeta.description, true);
+  const t = await getTranslations({ locale, namespace: 'prelaunch.meta.zone' });
+  const values = { ...SEASON_VALUES, place: o.place, country: o.country };
+  return seoFields(locale, path, fitTitle(t('title', values)), t('description', values), o.open);
+}
+
 /** Соцмережі з підвалу — `sameAs` організації. */
 const SOCIAL = (siteJson as { social: { name: string; url: string }[] }).social;
 
@@ -249,7 +273,7 @@ const SOCIAL = (siteJson as { social: { name: string; url: string }[] }).social;
 export async function jsonLdFor(
   locale: Locale,
   page: MetaPage,
-  crumb?: { name: string; path: string },
+  crumb?: { name: string; path: string; parent?: { name: string; path: string } },
 ): Promise<object[] | null> {
   if (page === 'notFound') return null;
   if (page === 'home') {
@@ -272,7 +296,9 @@ export async function jsonLdFor(
   if (!crumb) return null;
   const items: { name: string; path: string }[] = [{ name: t('home'), path: '/' }];
   if (page === 'country') items.push({ name: t('countries'), path: '/countries/' });
-  items.push(crumb);
+  // Сторінка поясу: Країни → країна (основна сторінка) → пояс (SPEC-24 AC-14).
+  if (crumb.parent) items.push(crumb.parent);
+  items.push({ name: crumb.name, path: crumb.path });
   return [
     {
       '@context': 'https://schema.org',

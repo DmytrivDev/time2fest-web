@@ -117,6 +117,8 @@ export interface PlayerBlockProps {
   onWatchLive?: () => void;
   /** «Головне святкування почалось · Перемкнути» (2026-11-13): місто головного святкування й перемикання на нього. */
   mainLive?: { place: string; onSwitch(): void } | null;
+  /** Рядки під назвою місця в сцені відліку (SPEC-24 AC-14, частина штату в сусідньому поясі). */
+  placeNotes?: string[];
   className?: string;
 }
 
@@ -153,12 +155,14 @@ function VideoFallback({
   countdownMode = false,
   waiting,
   onWatchLive,
+  placeNotes,
 }: {
   kind: VideoAreaKind;
   current: AirPlace | null;
   countdownMode?: boolean;
   waiting?: { title: string; startsAt: number | null };
   onWatchLive?: () => void;
+  placeNotes?: string[];
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   if (kind === 'video') return null;
@@ -186,6 +190,7 @@ function VideoFallback({
         offsetMinutes={zone?.offsetMinutes ?? 0}
         variant={kind === 'waiting' ? 'waiting' : countdownMode ? 'mode' : kind === 'expected-scene' ? 'expected' : 'no-stream'}
         {...(kind === 'waiting' && waiting ? { waitingFor: waiting, onWatchLive } : {})}
+        placeNotes={placeNotes}
       />
     </div>
   );
@@ -255,6 +260,7 @@ export function PlayerBlock({
   belowBar,
   onWatchLive,
   mainLive,
+  placeNotes,
   className,
 }: PlayerBlockProps) {
   const t = useTranslations('player');
@@ -313,7 +319,7 @@ export function PlayerBlock({
     <>
       <PlayerSlot
         id="main"
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} />}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} />}
       />
       {dock ? (
         <section aria-label={t('barLabel')} data-player-bar="" data-dock-above="" className={home.stickyBar}>

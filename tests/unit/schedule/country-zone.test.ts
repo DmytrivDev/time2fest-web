@@ -25,7 +25,8 @@ describe('графік — країна в поясі', () => {
   it('сховище: toggleSchedule — та сама логіка; інші записи не чіпає', () => {
     useGuestStore.setState({ schedule: [ev('london')] });
     useGuestStore.getState().toggleSchedule(ev('las-vegas'));
-    expect(new Set(useGuestStore.getState().schedule)).toEqual(new Set([ev('london'), ev('las-vegas'), ev('los-angeles')]));
+    // SPEC-24: Сіетл (регіон pacific-northwest) — США в поясі UTC−8, тож тягнеться разом (AC-32: одна країна в поясі).
+    expect(new Set(useGuestStore.getState().schedule)).toEqual(new Set([ev('london'), ev('las-vegas'), ev('los-angeles'), ev('seattle')]));
     useGuestStore.getState().toggleSchedule(ev('los-angeles'));
     expect(useGuestStore.getState().schedule).toEqual([ev('london')]);
   });

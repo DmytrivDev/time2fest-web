@@ -269,7 +269,7 @@ test.describe('сторінка країни відкриває пояс і мі
   const selectedZone = (page: Page) =>
     test.info().project.name === 'phone'
       ? page.locator('[data-country-row] button[aria-haspopup="dialog"]')
-      : page.locator('[data-country-header] [data-zone-option][aria-checked="true"]');
+      : page.locator('[data-country-header] [data-zone-option][aria-current="page"]');
 
   test('«Зараз і далі» на головній: Ріо-де-Жанейро → Бразилія, UTC−3 (а не перший пояс, що вже грає)', async ({ page }) => {
     await gotoAt(page, '2027-01-01T03:55:00+02:00', 0, '/uk/');
@@ -278,25 +278,25 @@ test.describe('сторінка країни відкриває пояс і мі
     await rio.scrollIntoViewIfNeeded();
     await rio.click();
     // дев-сервер віддає RSC сторінки не одразу
-    await expect(page).toHaveURL(/\/country\/brazil\/\?e=evt_rio-de-janeiro_2027/, { timeout: 30_000 });
+    await expect(page).toHaveURL(/\/country\/brazil\/rio-de-janeiro\/\?e=evt_rio-de-janeiro_2027/, { timeout: 30_000 });
     await expect(selectedZone(page)).toContainText('UTC−3');
     await expect(selectedZone(page)).toContainText('Ріо-де-Жанейро');
     await expect(page.locator('#player-title')).toContainText('Ріо');
   });
 
-  test('пряма адреса: Австралія ?e=Перт → UTC+8; США ?zone=UTC−8 → Лос-Анджелес; без параметрів — як було', async ({ page }) => {
-    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/australia/?e=evt_perth_2027');
+  test('пряма адреса сторінки: Австралія/Перт → UTC+8; США/Каліфорнія → UTC−8; основа з чужою подією — основна сторінка', async ({ page }) => {
+    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/australia/perth/?e=evt_perth_2027');
     await expect(selectedZone(page)).toContainText('UTC+8');
-    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, `/uk/country/united-states/?zone=${encodeURIComponent('utc-0800')}`);
+    await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/united-states/california-nevada/');
     await expect(selectedZone(page)).toContainText('UTC−8');
-    // Подія з іншої країни чи невідомий пояс — ігноруються (пояс за замовчуванням).
+    // Подія з іншої країни чи невідомий пояс на основі — ігноруються (основна сторінка: Нью-Йорк, UTC−5).
     await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/united-states/?e=evt_perth_2027');
     await expect(selectedZone(page)).toContainText('UTC−5');
   });
 
   test('та сама сторінка, інше місто в «Зараз і далі» — пояс перемикається', async ({ page }) => {
     // Після півночі Ріо (+45 хв) на сторінці — «Зараз і далі» з Манаусом (UTC−4).
-    await gotoAt(page, '2027-01-01T05:45:00+02:00', 0, '/uk/country/brazil/?e=evt_rio-de-janeiro_2027');
+    await gotoAt(page, '2027-01-01T05:45:00+02:00', 0, '/uk/country/brazil/rio-de-janeiro/?e=evt_rio-de-janeiro_2027');
     await expect(selectedZone(page)).toContainText('UTC−3');
     const manaus = page.locator('a[href*="?e=evt_manaus_2027"]').first();
     await manaus.scrollIntoViewIfNeeded();
