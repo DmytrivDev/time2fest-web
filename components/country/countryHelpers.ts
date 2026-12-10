@@ -20,7 +20,7 @@ export function placeOf(data: Dataset, event: ScheduledEvent | undefined | null)
     event,
     city: data.citiesById.get(event.cityId),
     country,
-    href: country ? countryHref(country) : null,
+    href: country ? countryHref(country, { eventId: event.id }) : null,
   };
 }
 

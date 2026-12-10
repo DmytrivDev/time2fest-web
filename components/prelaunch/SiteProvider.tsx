@@ -24,7 +24,8 @@ import {
 import { homeZoneChoice, useDeviceSettings } from '@/lib/prelaunch/accountSettings';
 import { buildPrefestModel } from '@/lib/prefest/model';
 import { PRELAUNCH_CELEBRATIONS } from '@/lib/prelaunch/celebrations';
-import { countryPath, localeHref } from '@/lib/prelaunch/href';
+import { countryPageHref } from '@/lib/pages/countryPages';
+import { localeHref } from '@/lib/prelaunch/href';
 import {
   COUNTRY_EXTRAS,
   inCountryOf,
@@ -77,7 +78,7 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
     const href = (path: string) => localeHref(site.locale, path);
     const model = buildPrefestModel(data, {
       locale: site.locale,
-      href: (c) => href(countryPath(COUNTRY_EXTRAS[c.iso]?.urlSlug ?? c.slug)),
+      href: (c) => href(countryPageHref(base, c, undefined, COUNTRY_EXTRAS[c.iso]?.urlSlug ?? c.slug)),
       mainCityId: (iso) => COUNTRY_EXTRAS[iso]?.mainCityId,
       label: labelFor(base, site),
       celebrations: PRELAUNCH_CELEBRATIONS,
@@ -87,7 +88,7 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
       href,
       media: MEDIA,
       expectedKinds,
-      zoneStory: (iso, zoneId) => site.stories[unitKey(iso, zoneId)],
+      zoneStory: (iso, zoneId, regionId) => site.stories[unitKey(iso, zoneId, regionId)],
       inCountry: (iso) => inCountryOf(site, iso),
       zoneCity: (timeZone) => {
         // Пояс, обраний у кабінеті, — з містом, яке там показано («за твоїм часом (Варшава)»).

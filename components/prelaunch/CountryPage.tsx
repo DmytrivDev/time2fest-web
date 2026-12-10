@@ -27,7 +27,7 @@ import { PlayerSlot } from '@/components/player/PlayerSlot';
 import { mediaAlt, usePrefest } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
-import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
+import { kitIcon, sceneFile, unitKey } from '@/lib/prelaunch/kits';
 import { pageOptionId } from '@/components/country/countryHelpers';
 import type { Locale } from '@/i18n/locales';
 import { countryPagesOf, mainPage, pageBySlug, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
@@ -93,10 +93,11 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const region = regionOf(page.regionId);
   // Одиниця набору — сторінка (`docs/site/country-kit.md` §6д, SPEC-24 AC-23): пояс `ISO@пояс`, регіон `ISO@пояс@регіон`.
   const mainZone = page.main;
-  const unit = page.unitKey === iso ? page.zoneId : page.unitKey.slice(iso.length + 1);
-  const zoneStory = mainZone ? undefined : site.zoneStory?.(iso, unit);
+  const unitRegion = mainZone ? undefined : (page.regionId ?? undefined);
+  const unit = unitKey(iso, page.zoneId, unitRegion);
+  const zoneStory = mainZone ? undefined : site.zoneStory?.(iso, page.zoneId, unitRegion);
   // Сцена: файл набору (одиниця, для основної сторінки — і країна), інакше вбудована листівка; немає жодної — без сцени.
-  const sceneSrc = sceneFile(iso, unit, mainZone);
+  const sceneSrc = sceneFile(iso, page.zoneId, mainZone, unitRegion);
   const scene = Boolean(sceneSrc) || hasPostcardScene(country.illustrationId);
   // Видимий заголовок і H1 — «Новий рік у Новій Зеландії» (рішення власника 2026-11-19); рік — лише в title/description.
   // Неосновна сторінка: регіон — «Новий рік у Новій Англії» (форма «у …» з `regions.json`), пояс — «… — Перт · Австралія».
@@ -107,7 +108,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const after = now > 0 && now >= zone.midnightMs;
   // Фото одиниці: пояс (`country:BR@utc-0400`), для головного поясу — країни; чужого міста не показуємо.
   const photo =
-    site.media[`country:${iso}@${unit}`] ??
+    site.media[`country:${unit}`] ??
     (mainZone ? site.media[`country:${iso}`] : undefined);
   const gallery = photo
     ? [

@@ -22,7 +22,7 @@ import { SHARE_SIZE, shareCardSvg, svgDataUrl, svgToPngBlob, type ShareRatio } f
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import type { StampEntry } from './Stamp';
 import { withBasePath } from '@/lib/i18n/basePath';
-import { urlSlugOf } from '@/lib/i18n/countrySlug';
+import { countryPageHref } from '@/lib/pages/countryPages';
 
 export const SHARE_WINDOW_ID = 'O-SHARE';
 
@@ -199,7 +199,7 @@ export function shareDataFromStamps(stamps: readonly StampEntry[]): ShareData {
   return {
     place: stamps.map((s) => s.city).join(' · '),
     time: event ? formatClock(event.midnightMs) : '',
-    url: `${origin}${withBasePath(country ? `/country/${urlSlugOf(country)}/` : '/')}`,
+    url: `${origin}${withBasePath(country ? countryPageHref(data, country) : '/')}`,
   };
 }
 

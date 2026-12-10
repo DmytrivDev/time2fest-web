@@ -1,19 +1,12 @@
 import type { Country } from '@/lib/data/types';
-import { urlSlugOf } from '@/lib/i18n/countrySlug';
+import { getData } from '@/lib/data/load';
+import { countryPageHref, type CountryAt } from '@/lib/pages/countryPages';
 
 /**
  * Сторінка країни (зі скісною рискою в кінці — `trailingSlash: true`). `at` — що саме відкрити (власник 2026-11-10: «щоб
- * перекидало на те, на що клікнув»): `e` — подія (місто й пояс), `zone` — пояс країни. Сторінка країни читає ці параметри
- * (`CountryLive`) і відкриває цей пояс і подію, а не пояс за замовчуванням.
+ * перекидало на те, на що клікнув»): `e` — подія → сторінка її міста й пояса (`?e=` лишається), `zone` — пояс → його сторінка,
+ * без нічого — основна сторінка. Ніколи не `?zone=` і не основа багатопоясної країни (SPEC-24, AC-17).
  */
-export function countryHref(
-  country: Pick<Country, 'slug'> & Partial<Pick<Country, 'iso'>>,
-  at?: { eventId?: string | null; zoneId?: string | null; sourceId?: string | null },
-): string {
-  const base = `/country/${urlSlugOf(country)}/`;
-  // `s` — обрана трансляція події (з «Інших країн поясу», 2026-11-11): сторінка вмикає саме її.
-  if (at?.eventId && at.sourceId) return `${base}?e=${encodeURIComponent(at.eventId)}&s=${encodeURIComponent(at.sourceId)}`;
-  if (at?.eventId) return `${base}?e=${encodeURIComponent(at.eventId)}`;
-  if (at?.zoneId) return `${base}?zone=${encodeURIComponent(at.zoneId)}`;
-  return base;
+export function countryHref(country: Pick<Country, 'slug'> & Partial<Pick<Country, 'iso'>>, at?: CountryAt): string {
+  return countryPageHref(getData(), country, at);
 }

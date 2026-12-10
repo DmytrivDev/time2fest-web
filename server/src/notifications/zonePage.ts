@@ -7,6 +7,8 @@
  * catalog does not carry the country's main city). `urlSlug` falls back to the catalog `slug`.
  */
 
+import { zonePagePath } from '@time2fest/rules/pages';
+
 /** What a link needs of a catalog country. */
 export interface CountryPages {
   /** Catalog slug (fallback of `urlSlug`). */
@@ -17,10 +19,7 @@ export interface CountryPages {
   pageSlugOf?(eventId: string): string | undefined;
 }
 
-// TODO(SPEC-24 L): replace with `zonePagePath` from `@time2fest/rules` (`packages/rules/src/pages/countryPages.ts`).
-export function zonePagePath(urlSlug: string, pageSlug?: string): string {
-  return pageSlug ? `/country/${urlSlug}/${pageSlug}/` : `/country/${urlSlug}/`;
-}
+export { zonePagePath };
 
 const urlSlugOf = (c: CountryPages): string => c.urlSlug || c.slug;
 

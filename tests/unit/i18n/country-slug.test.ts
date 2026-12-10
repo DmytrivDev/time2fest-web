@@ -36,11 +36,11 @@ describe('countrySlug (SPEC-25 AC-3…AC-5, EC-1, EC-11)', () => {
     for (const c of catalog) expect(countryBySlugParam(urlSlugOf(c, false), false)).toBe(c.slug);
   });
 
-  it('countryHref: /country/<urlSlug>/ і параметри e, s, zone', () => {
+  it('countryHref: /country/<urlSlug>/ і параметри e, s (країна з одним поясом; ніколи ?zone=)', () => {
     const u = extras.JP!.urlSlug;
     expect(countryHref(japan)).toBe(`/country/${u}/`);
     expect(countryHref(japan, { eventId: 'ev 1' })).toBe(`/country/${u}/?e=ev%201`);
     expect(countryHref(japan, { eventId: 'e', sourceId: 's' })).toBe(`/country/${u}/?e=e&s=s`);
-    expect(countryHref(japan, { zoneId: 'utc+0900' })).toBe(`/country/${u}/?zone=utc%2B0900`);
+    expect(countryHref(japan, { zoneId: 'utc+0900' })).toBe(`/country/${u}/`);
   });
 });

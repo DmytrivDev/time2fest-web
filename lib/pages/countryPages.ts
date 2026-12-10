@@ -11,6 +11,7 @@ import { urlSlugOf } from '@/lib/i18n/countrySlug';
 import { countryPages, type CountryPageModel } from '@time2fest/rules/pages';
 
 export type { CountryPageModel };
+import { mainPage, pageOfCity, pageOfZone, zonePagePath } from '@time2fest/rules/pages';
 export { mainPage, pageBySlug, pageOfCity, pageOfZone, hasZonePages, zonePagePath } from '@time2fest/rules/pages';
 
 type Loc = Record<Locale, string>;
@@ -113,4 +114,35 @@ export function baseRedirectHref(search: string, t: BaseRedirectTargets): string
     return `${byEvent}?${q.toString()}`;
   }
   return (zone ? t.zones[zone] : undefined) ?? t.main;
+}
+
+/** Що відкрити на сторінці країни: подію (її сторінка), пояс (його сторінка) або нічого (основна сторінка). */
+export interface CountryAt {
+  eventId?: string | null;
+  zoneId?: string | null;
+  sourceId?: string | null;
+}
+
+/**
+ * Адреса сторінки країни для посилання (SPEC-24, AC-17): подія → сторінка її міста, пояс → перша сторінка поясу, інакше
+ * основна сторінка; ніколи не `?zone=` і не основа багатопоясної країни. `?e=` (і `&s=`) лишаються — їх читає сторінка.
+ * Без `iso` чи без сторінок (країни немає в наборі) — основа `/country/<urlSlug>/`.
+ */
+export function countryPageHref(
+  data: Dataset,
+  country: Pick<Country, 'slug'> & Partial<Pick<Country, 'iso'>>,
+  at?: CountryAt,
+  urlSlug: string = urlSlugOf(country),
+): string {
+  const pages = country.iso ? countryPagesOf(data, { iso: country.iso, slug: country.slug }, urlSlug) : [];
+  const eventId = at?.eventId ?? undefined;
+  const event = eventId ? data.events.find((e) => e.id === eventId) : undefined;
+  const page =
+    (event && pageOfCity(pages, event.cityId)) ||
+    (at?.zoneId ? pageOfZone(pages, at.zoneId) : undefined) ||
+    mainPage(pages);
+  const base = page?.path ?? zonePagePath(urlSlug);
+  if (!eventId) return base;
+  const s = at?.sourceId ? `&s=${encodeURIComponent(at.sourceId)}` : '';
+  return `${base}?e=${encodeURIComponent(eventId)}${s}`;
 }

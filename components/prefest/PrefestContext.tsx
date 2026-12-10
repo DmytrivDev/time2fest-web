@@ -69,7 +69,7 @@ export interface PrefestSite {
   /** Типи очікуваних трансляцій країни в поясі (`content/prelaunch/expected-streams.json`); порожньо — нейтрально. */
   expectedKinds?: (iso: string, zoneId: string) => readonly ExpectedKind[];
   /** Тексти набору для неголовного поясу країни (`ISO@пояс`); немає — тексти країни. */
-  zoneStory?: (iso: string, zoneId: string) => CountryStory | undefined;
+  zoneStory?: (iso: string, zoneId: string, regionId?: string) => CountryStory | undefined;
   /** Країна й пояс, обрані в кабінеті («Налаштування» → «Країна й часовий пояс»); `null` — пояс пристрою. */
   home?: { iso: string; zoneId: string } | null;
 }
