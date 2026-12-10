@@ -221,8 +221,10 @@ export function CountryHeader({
       kind: 'accent',
       chrome: 'board',
       title: t('zonesTitle', { country: name }),
-      // США: вкладок 15 (регіони), поясів — стільки, скільки груп.
-      description: t('zonesSub', { count: new Set(zones.map((z) => z.group ?? z.id)).size }),
+      // США: «6 поясів · 15 регіонів — у кожному свій штамп» (у кожного регіону своя подія й штамп).
+      description: zones.some((z) => z.group)
+        ? t('zonesRegionsSub', { count: new Set(zones.map((z) => z.group)).size, regions: zones.length })
+        : t('zonesSub', { count: zones.length }),
       content: (
         <div className="px-4 pb-4 pt-1">
           <ZonesList

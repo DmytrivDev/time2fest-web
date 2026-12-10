@@ -1455,6 +1455,7 @@
       "yourTime": "à ton heure",
       "zonesTitle": "Fuseaux · {country}",
       "zonesSub": "{count, plural, one {# fuseau} other {# fuseaux}} — un tampon pour chacun",
+      "zonesRegionsSub": "{count, plural, one {# fuseau} other {# fuseaux}} · {regions, plural, one {# région} other {# régions}} — un tampon pour chacune",
       "zonesPick": "Fuseau : {zone}. Changer",
       "streamsCount": "{count, plural, one {# diffusion} other {# diffusions}}",
       "countdownOnly": "compte à rebours seul",

@@ -1455,6 +1455,7 @@
       "yourTime": "in your time",
       "zonesTitle": "Time zones · {country}",
       "zonesSub": "{count, plural, one {# time zone} other {# time zones}} — each with its own stamp",
+      "zonesRegionsSub": "{count, plural, one {# time zone} other {# time zones}} · {regions, plural, one {# region} other {# regions}} — each with its own stamp",
       "zonesPick": "Time zone: {zone}. Change",
       "streamsCount": "{count, plural, one {# stream} other {# streams}}",
       "countdownOnly": "countdown only",

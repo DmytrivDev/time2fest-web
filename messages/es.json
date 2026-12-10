@@ -1455,6 +1455,7 @@
       "yourTime": "en tu hora local",
       "zonesTitle": "Zonas · {country}",
       "zonesSub": "{count, plural, one {# zona horaria} other {# zonas horarias}}: cada una con su sello",
+      "zonesRegionsSub": "{count, plural, one {# zona horaria} other {# zonas horarias}} · {regions, plural, one {# región} other {# regiones}}: cada una con su sello",
       "zonesPick": "Zona: {zone}. Cambiar",
       "streamsCount": "{count, plural, one {# transmisión} other {# transmisiones}}",
       "countdownOnly": "solo cuenta regresiva",

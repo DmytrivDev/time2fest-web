@@ -1455,6 +1455,7 @@
       "yourTime": "за вашим часом",
       "zonesTitle": "Пояси · {country}",
       "zonesSub": "{count, plural, one {# пояс} few {# пояси} many {# поясів} other {# поясу}} — у кожному свій штамп",
+      "zonesRegionsSub": "{count, plural, one {# пояс} few {# пояси} many {# поясів} other {# поясу}} · {regions, plural, one {# регіон} few {# регіони} many {# регіонів} other {# регіону}} — у кожному свій штамп",
       "zonesPick": "Пояс: {zone}. Змінити",
       "streamsCount": "{count, plural, one {# трансляція} few {# трансляції} many {# трансляцій} other {# трансляції}}",
       "countdownOnly": "лише відлік",
