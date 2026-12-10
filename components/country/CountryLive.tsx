@@ -233,20 +233,12 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
         {tc('pageHeading', { country: headingName })}
       </h1>
       {header}
-      {/* Регіон США з частиною штату в сусідньому поясі (AC-14): примітка з `regions.json`. */}
-      {region?.splitStates.length ? (
-        <div className={cn(styles.pad, 'flex flex-col')} data-split-states="">
-          {region.splitStates.map((x) => {
-            const z = data.zonesById.get(x.zoneId);
-            return (
-              <p key={x.code} className="text-caption text-text-muted">
-                {tc('zone.splitState', { state: x.names[SITE_LOCALE], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId })}
-              </p>
-            );
-          })}
-        </div>
-      ) : null}
+      {/* Регіон США з частиною штату в сусідньому поясі (AC-14): примітка — у сцені під назвою місця (висота як на master). */}
       <PlayerBlock
+        placeNotes={region?.splitStates.map((x) => {
+          const z = data.zonesById.get(x.zoneId);
+          return tc('zone.splitState', { state: x.names[SITE_LOCALE], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId });
+        })}
         mode="remote"
         ready={known && (!playing || playingOurs)}
         phase={phase}

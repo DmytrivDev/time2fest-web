@@ -30,7 +30,7 @@ import { hasPostcardScene } from '@/components/stamp/StampArt';
 import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
 import { pageOptionId } from '@/components/country/countryHelpers';
 import type { Locale } from '@/i18n/locales';
-import { countryPagesOf, mainPage, pageBySlug, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
+import { countryPagesOf, mainPage, pageBySlug, pageInOf, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
 import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
 import { cn } from '@/components/primitives/cn';
 import shell from '@/app/(live)/live-shell.module.css';
@@ -100,19 +100,21 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const sceneSrc = sceneFile(iso, page.zoneId, mainZone, unitRegion);
   const scene = Boolean(sceneSrc) || hasPostcardScene(country.illustrationId);
   // Видимий заголовок і H1 — «Новий рік у Новій Зеландії» (рішення власника 2026-11-19); рік — лише в title/description.
-  // Неосновна сторінка: регіон — «Новий рік у Новій Англії» (форма «у …» з `regions.json`).
-  // Пояс без форми «у …» (міста): видимий рядок — заголовок країни (один рядок на 375, як на основній сторінці), місто —
-  // у рядку поясу під ним; H1 для пошуку — заголовок країни з містом, щоб кожна сторінка мала свій.
+  // Неосновна сторінка ([А4]): «Новий рік у <регіоні/місті>» — форма «у …» з `regions.json` / `zone-in.json`, тож кожна
+  // сторінка поясу має свій H1. Без форми — заголовок країни, а в H1 ще й назва сторінки.
   const countryIn = site.inCountry(iso);
   const countryHeading = countryIn
     ? t('titleIn', { ...SEASON_VALUES, inCountry: countryIn })
     : t('title', { ...SEASON_VALUES, country: country.name.uk });
-  const heading = mainZone
-    ? countryHeading
-    : region?.in[locale]
-      ? t('titleIn', { ...SEASON_VALUES, inCountry: region.in[locale] })
-      : countryHeading;
-  const h1 = mainZone || region?.in[locale] ? heading : `${heading} · ${pageTitle}`;
+  const pageIn = mainZone ? undefined : pageInOf(page, locale);
+  const heading = mainZone ? countryHeading : pageIn ? t('titleIn', { ...SEASON_VALUES, inCountry: pageIn }) : countryHeading;
+  const h1 = mainZone || pageIn ? heading : `${heading} · ${pageTitle}`;
+  // Регіон США з частиною штату в сусідньому поясі (AC-14): примітка з `regions.json` — у сцені під назвою місця, а не
+  // окремим рядком над сценою (висота блоку — як на master).
+  const splitNotes = region?.splitStates.map((x) => {
+    const z = data.zonesById.get(x.zoneId);
+    return tc('zone.splitState', { state: x.names[locale], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId });
+  });
   const after = now > 0 && now >= zone.midnightMs;
   // Фото одиниці: пояс (`country:BR@utc-0400`), для головного поясу — країни; чужого міста не показуємо.
   const photo =
@@ -178,19 +180,6 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
             selectedZoneId={pageOptionId(page)}
             displayName={heading}
           />
-          {/* Регіон США з частиною штату в сусідньому поясі (AC-14): примітка з `regions.json`. */}
-          {region?.splitStates.length ? (
-            <div className={cn(live.pad, 'flex flex-col')} data-split-states="">
-              {region.splitStates.map((x) => {
-                const z = data.zonesById.get(x.zoneId);
-                return (
-                  <p key={x.code} className="text-caption text-text-muted">
-                    {tc('zone.splitState', { state: x.names[locale], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId })}
-                  </p>
-                );
-              })}
-            </div>
-          ) : null}
           <PlayerSlot
             id="main"
             className={scene ? s.sceneFit : s.sceneBare}
@@ -208,6 +197,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 artWide={sceneSrc?.wide}
                 traditions={false}
                 note={t('streamSoon')}
+                placeNotes={splitNotes}
               />
             }
           />

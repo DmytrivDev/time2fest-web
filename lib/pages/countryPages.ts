@@ -5,6 +5,7 @@
  */
 import extrasJson from '@/data/prelaunch/countries.json';
 import regionsJson from '@/data/prelaunch/regions.json';
+import zoneInJson from '@/data/prelaunch/zone-in.json';
 import type { Locale } from '@/i18n/locales';
 import type { Country, Dataset } from '@/lib/data/types';
 import { urlSlugOf } from '@/lib/i18n/countrySlug';
@@ -28,6 +29,7 @@ export interface Region {
 
 const EXTRAS = (extrasJson as { countries: Record<string, { urlSlug?: string; mainCityId?: string }> }).countries;
 const REGIONS = new Map((regionsJson as unknown as { regions: Region[] }).regions.map((r) => [r.id, r]));
+const ZONE_IN = (zoneInJson as { cities: Record<string, Loc> }).cities;
 
 /** Регіон США за id. */
 export function regionOf(id: string | undefined): Region | undefined {
@@ -75,6 +77,16 @@ export function countryPagesOf(
 export function pageTitleOf(page: CountryPageModel, locale: Locale, cityName: (cityId: string) => string): string {
   const region = regionOf(page.regionId);
   return region ? region.names[locale] : cityName(page.cityIds[0] ?? '');
+}
+
+/**
+ * «у <регіоні/місті>» мовою `locale` для заголовка сторінки поясу ([А4] «Новий рік у <місті/регіоні>»): регіон США —
+ * `regions.json`, пояс — `zone-in.json` за головним містом сторінки; без форми — `undefined`.
+ */
+export function pageInOf(page: CountryPageModel, locale: Locale): string | undefined {
+  const region = regionOf(page.regionId);
+  if (region) return region.in[locale];
+  return ZONE_IN[page.cityIds[0] ?? '']?.[locale];
 }
 
 /** Куди веде основа `/country/<urlSlug>/` країни з кількома поясами (повний сайт, AC-8): адреси сторінок за подією й поясом. */
