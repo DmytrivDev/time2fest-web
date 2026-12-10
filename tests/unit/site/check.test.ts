@@ -161,6 +161,20 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
 
     const st = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Otro') })));
     expect(hit(run(st, { prelaunchDir: pl }), /story text of \/es\/country\/japan\/index\.html differs/)).toBe(true);
+    // AC-30 is for the int build only: the prod flavor exports the country page as a client shell without the story.
+    const shell = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: 'Mostramos el programa' })));
+    expect(run(shell, { prelaunchDir: pl, storyCheck: false })).toEqual([]);
+    expect(hit(run(shell, { prelaunchDir: pl }), /story text .* differs/)).toBe(true);
+  });
+
+  it('NFR-1: the TranslateGate 4-language greeting is skipped only as that literal; the same string elsewhere in the file is a leak', () => {
+    const controlStrings = { fr: ['Bonne année\u00a0!'], en: [], uk: [], es: [] };
+    const gate = '{uk:"З Новим роком!",en:"Happy New Year!",es:"¡Feliz Año Nuevo!",fr:"Bonne année\u00a0!"}';
+    expect(run(tree((w) => w('_next/static/chunks/a.js', `x=(0,a.K)(${gate})`)), { controlStrings })).toEqual([]);
+    const alsoElsewhere = tree((w) => w('es/_next/static/chunks/a.js', `x=(0,a.K)(${gate});y="Bonne année\u00a0!"`));
+    expect(hit(run(alsoElsewhere, { controlStrings }), /fr string «Bonne année.!» found in a es file/)).toBe(true);
+    const partial = tree((w) => w('_next/static/chunks/a.js', 'x={en:"Happy New Year!",fr:"Bonne année\u00a0!"}'));
+    expect(hit(run(partial, { controlStrings }), /fr string/)).toBe(true);
   });
 
   it('NFR-1: a control string of another catalog inside a locale file is reported', () => {

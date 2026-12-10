@@ -1,12 +1,14 @@
 // SPEC-25 W13: checker of the assembled full-site output.
-//   node scripts/site/check.mjs <outDir> [--prelaunch <out-prelaunch>] [--locales en,uk,es,fr]
+//   node scripts/site/check.mjs <outDir> [--prelaunch <out-prelaunch>] [--locales en,uk,es,fr] [--flavor int|prod|…]
 // Exit 1 with a list of failures. Rules (AC → check):
 //   AC-1/2/3/5  every [А2] page × 4 locales exists, every country at /country/<urlSlug>/, no `/country/<catalog slug>/`,
 //               404.html at each locale root, no unexpected pages (extras allowed: /about/);
 //   AC-6        nothing under /en/;
 //   AC-3        --prelaunch: every prelaunch HTML path except /pricing/ exists in the output;
 //   AC-13       --prelaunch: canonical and hreflang link sets equal on every shared page;
-//   AC-30       --prelaunch: the /es/country/japan/ story text equals the prelaunch page's;
+//   AC-30       --prelaunch, int build only (no --flavor or --flavor int): the /es/country/japan/ story text equals the
+//               prelaunch page's (the prod flavor reads the catalog from data/ and exports the country page as a client
+//               shell, so there is no story in its HTML to compare);
 //   AC-8        <html lang> = address language;
 //   AC-14/15    private pages: noindex and no hreflang; every HTML has noindex; root _headers has X-Robots-Tag: noindex;
 //   AC-16/24    en/es/fr: no Cyrillic in title/description nor anywhere in HTML (allowlist: switcher self-names, the
@@ -37,6 +39,23 @@ export const ALLOWED_EXTRA_PAGES = ['/about/', '/404/'];
  * only, so a real leak of a wrong-locale UI catalog (20 other strings per catalog) is still caught.
  */
 export const DATA_STRINGS = ['¡Feliz Año Nuevo!', 'Bonne année !'];
+/**
+ * NFR-1 exceptions bound to their context: inside a file, a foreign string is skipped only where it sits in the named
+ * construct (the matches are cut out before the search), so the same string anywhere else in that file is still a leak.
+ * - `components/chat/parts/TranslateGate.tsx` FALLBACK: the «Happy New Year» of the chat-translation example is an inline
+ *   4-language literal resolved at runtime by `inSiteLocale` (lib/i18n/siteLocale.ts), so every build carries all four
+ *   values; it is one greeting, not a bundled catalog.
+ */
+export const CONTEXT_EXCEPTIONS = [
+  {
+    source: 'components/chat/parts/TranslateGate.tsx (inSiteLocale greeting)',
+    context: /\{\s*uk\s*:\s*(["'])З Новим роком!\1\s*,\s*en\s*:\s*\1Happy New Year!\1\s*,\s*es\s*:\s*\1¡Feliz Año Nuevo!\1\s*,\s*fr\s*:\s*\1Bonne année[\u00a0 ]!\1\s*\}/g,
+  },
+];
+/** `text` without the constructs of CONTEXT_EXCEPTIONS. */
+export function withoutExceptions(text, exceptions = CONTEXT_EXCEPTIONS) {
+  return exceptions.reduce((t, e) => t.replace(e.context, ''), text);
+}
 /** Cyrillic that may stay on en/es/fr pages: the switcher's own names of the Ukrainian language. */
 export const CYRILLIC_ALLOW = ['Українська', 'УКР'];
 
@@ -198,7 +217,7 @@ export function checkOutput(outDir, cfg) {
       if (JSON.stringify(a) !== JSON.stringify(b)) err(`canonical/hreflang differ from prelaunch (AC-13): /${f}\n    prelaunch: ${JSON.stringify(a)}\n    output:    ${JSON.stringify(b)}`);
     }
     const sf = 'es/country/japan/index.html';
-    if (existsSync(join(cfg.prelaunchDir, sf)) && html.has(sf)) {
+    if (cfg.storyCheck !== false && existsSync(join(cfg.prelaunchDir, sf)) && html.has(sf)) {
       const a = storyText(readFileSync(join(cfg.prelaunchDir, sf), 'utf8'));
       const b = storyText(html.get(sf));
       if (a === null) err(`prelaunch /${sf} has no story to compare`);
@@ -212,7 +231,7 @@ export function checkOutput(outDir, cfg) {
     const dataStrings = cfg.dataStrings ?? DATA_STRINGS;
     for (const f of files.filter((x) => TEXT_EXT.test(x))) {
       const here = localeOf(f);
-      const text = read(f);
+      const text = withoutExceptions(read(f), cfg.contextExceptions);
       for (const o of owners) {
         if (o === here) continue;
         for (const s of cfg.controlStrings[o]) {
@@ -230,7 +249,7 @@ export function checkOutput(outDir, cfg) {
     for (const f of files.filter((x) => /(^|\/)_next\/.+\.js$/.test(x))) {
       const here = localeOf(f);
       if (here === 'uk') continue;
-      const text = read(f);
+      const text = withoutExceptions(read(f), cfg.contextExceptions);
       for (const o of owners) {
         if (o === here) continue;
         for (const s of cfg.chunkStrings[o]) {
@@ -299,7 +318,7 @@ async function main() {
   const flag = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : undefined);
   const outDir = resolve(args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--')) ?? '');
   if (!args.length || !existsSync(outDir)) {
-    console.error('usage: node scripts/site/check.mjs <outDir> [--prelaunch <out-prelaunch>] [--locales en,uk,es,fr]');
+    console.error('usage: node scripts/site/check.mjs <outDir> [--prelaunch <out-prelaunch>] [--locales en,uk,es,fr] [--flavor int|prod|…]');
     process.exit(2);
   }
   const readJson = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -311,6 +330,7 @@ async function main() {
     privatePaths: pages.PRIVATE_ROUTES,
     locales: flag('--locales')?.split(',').filter(Boolean),
     prelaunchDir: flag('--prelaunch') ? resolve(flag('--prelaunch')) : undefined,
+    storyCheck: (flag('--flavor') ?? 'int') === 'int',
     controlStrings: controlStringsFrom(Object.fromEntries(LOCALES.map((l) => [l, readJson(`messages/${l}.json`)]))),
     chunkStrings: chunkStringsFrom(Object.fromEntries(LOCALES.map((l) => [l, readJson(`messages/${l}.json`)]))),
   };

@@ -21,8 +21,14 @@ export declare function checkOutput(
     prelaunchDir?: string;
     controlStrings?: Record<string, string[]>;
     dataStrings?: string[];
+    /** NFR-1 constructs cut out before the search (default CONTEXT_EXCEPTIONS). */
+    contextExceptions?: { source: string; context: RegExp }[];
+    /** AC-30 story comparison: only for the integration build (catalog from the API); `prod` exports a client shell. */
+    storyCheck?: boolean;
   },
 ): string[];
+export declare const CONTEXT_EXCEPTIONS: { source: string; context: RegExp }[];
+export declare function withoutExceptions(text: string, exceptions?: { source: string; context: RegExp }[]): string;
 export declare function chunkStringsFrom(
   catalogs: Record<string, unknown>,
   opts?: { owners?: string[]; count?: number; minLen?: number },
