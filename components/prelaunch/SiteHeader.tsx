@@ -121,7 +121,7 @@ export function SiteHeader({
             className={cn('t2f-focus rounded-sm', hs.logo)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт, зображення вже потрібного розміру */}
-            <img src="/brand/logo-h.svg" alt="Time2Fest — New Year 2027" width={150} height={43} />
+            <img src="/brand/logo-h.svg" alt="Time2Fest — New Year 2027" width={150} height={44} />
           </NextLink>
           <nav aria-label={t('navLabel')} className={hs.nav}>
             {NAV.map((key) => (
