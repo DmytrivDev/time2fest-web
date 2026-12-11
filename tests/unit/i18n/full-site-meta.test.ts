@@ -68,7 +68,8 @@ describe('fullSiteMetadata', () => {
   });
 
   it('країни «лише факти» за правилом передстарту (countryIndexable) — без hreflang', () => {
-    for (const iso of ['AS', 'NU', 'UM']) {
+    // З 2026-12-11 набір є в кожної з 246 країн; «лише факти» лишається для коду без набору (ZZ).
+    for (const iso of ['ZZ']) {
       expect(countryIndexable(iso)).toBe(false);
       const m = fullSiteMetadata(`/country/${iso}/`, {}, { locale: 'en', full: true, alternates: countryIndexable(iso) });
       expect(m.alternates).not.toHaveProperty('languages');
