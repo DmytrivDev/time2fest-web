@@ -30,6 +30,27 @@ Supersedes: none
 | Копії бази — до 30 днів | R2 `backups/db/` | вже є (SPEC-13b, `ops/retention.ts`) |
 | Ключі ідемпотентності (технічні, містять id суб'єкта) | `idempotency_records` | **нове** — крок `idempotency`, 7 днів (AC-12) |
 
+## Зроблено до хвилі (не переписується) і доказ
+
+Перевірено в `server/src` і `git log` перед кожною фазою (2026-12-11, master 45d5c543). Пошук `retention|prune|DELETE FROM` у `server/src`: чистки чату, кодів, сесій, черги подій, замовлень, журналу адмінки й ключів ідемпотентності не було.
+
+| Що | Доказ |
+|---|---|
+| Самовидалення акаунта й «Завантажити мої дані»: `POST /api/me/delete`, `GET /api/me/export` | коміт 68de737d (злиття 3580f8c3), `server/src/endpoints/meData.ts:53`, `:103`, `:115` |
+| Обробники «дані суб'єкта»: `profile`, `passes`, `bans` | 37d43f3c, `server/src/rights/subjectData.ts` |
+| Обробник `chat` (анонімізація, реакції, скарги, переклади, ключі Redis) | ec367d64, `server/src/chat/subjectData.ts` |
+| Обробник `orders` (знеособлення, 3 роки) | f04a515b, `server/src/payments/subjectData.ts` |
+| Обробник `stamps` + чистка доказів присутності `presence-retention` | 9bd4a4e7, `server/src/presence/retention.ts` |
+| Ключі сигналів присутності, TTL 48 год (декларативний рядок) | `server/src/presence/intake.ts:25`, `server/src/registries/subjectData.ts:91` |
+| Добовий відбиток IP ≤24 год (декларативний рядок, ключі лімітів у Redis) | `server/src/registries/subjectData.ts:78`, `server/src/domain/rights/blocked.ts` |
+| Коди входу: видалення при використанні, 5 спроб, 10 хв (Better Auth) | `server/src/registries/subjectData.ts:39` |
+| Гість без даних — 30 днів | 9681dc97, `server/src/ops/guestPrune.ts` |
+| Копії бази — 30 щоденних / 72 годинні | 9d4f01d0, `server/src/domain/ops/retention.ts:9` |
+| Сесії без IP, user-agent ≤128 (FR-PRIV-03) | `server/src/auth/instance.ts:200` |
+| Аналітика Plerdy лише після згоди (FR-PRIV-07, бік сайту) | 83baae8c |
+
+Хвиля лише **доповнює** ці місця: нове завдання `privacy-retention`, рядок реєстру `events`, гілка 13 місяців у наявному `guestPrune`, очищення тексту видалених повідомлень у наявному обробнику `chat`. Дефектів у чужих теках не знайдено, крім браку ротації журналів контейнерів (`infra/ops/node/compose.yml` без `logging`) — виправлено точково (AC-14, AC-15).
+
 ## Рішення хвилі [А]
 
 - **[А1] S15-08 — текст видалених повідомлень.** Повідомлення, видалене автором чи модератором, зберігає текст до звичайної чистки (30 днів / 30 днів після свята) — для розгляду скарг; це збігається з рядком Політики «Chat messages and reports». **Але** при стиранні суб'єкта текст його видалених повідомлень очищується одразу (їх ніхто не бачить, підстав тримати немає). → AC-21
