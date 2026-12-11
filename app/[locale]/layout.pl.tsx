@@ -7,6 +7,7 @@ import { LOCALE_STATUS } from '@/i18n/locales';
 import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { IS_PRELAUNCH_BUILD, SITE_LOCALES } from '@/lib/prelaunch/env';
+import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { clientMessages } from '@/lib/prelaunch/messages';
 import { localeOf, type LocaleParams } from '@/lib/prelaunch/params';
 import '@/app/globals.css';
@@ -75,6 +76,8 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Тег Google (Ads, Analytics) першим у head; лише на time2fest.com, згода — Consent Mode v2 (2026-12-11). */}
+        <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />
         <ReducedMotionScript />
       </head>
       <body>
