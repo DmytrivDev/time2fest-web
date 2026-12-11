@@ -308,7 +308,7 @@ export function PrefestHero({ className, passCta }: { className?: string; passCt
             {t('lead')} <b>{t('leadFree')}</b>
           </p>
           {passCta ? (
-            <div className={h.ctaRow} data-row="hero-pass">
+            <div className={h.ctaRow} data-row="hero-pass" data-ga-location="hero">
               <p className={h.ctaAsk}>{t('passAsk')}</p>
               <div className={s.cta}>
                 <NextLink href={passCta.buyHref} className={cn(s.btn, s.btnCoral)}>

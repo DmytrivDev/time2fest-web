@@ -36,7 +36,8 @@ export function passLinkCta(href: string, base: string): PassCta | null {
 /** Делегований клік (фаза перехоплення на `document`): посилання на сторінку паса. */
 export function onDocumentClick(e: MouseEvent): void {
   const a = (e.target as Element | null)?.closest?.('a[href]');
-  if (!a) return;
+  // Посилання мови (`hreflang`: перемикач, підвал, меню, підказка) ведуть на ту саму сторінку іншою мовою — не кнопка паса.
+  if (!a || a.hasAttribute('hreflang')) return;
   const cta = passLinkCta(a.getAttribute('href') ?? '', window.location.href);
   if (cta) trackPassCta(cta, a, e);
 }

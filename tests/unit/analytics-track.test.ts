@@ -107,4 +107,13 @@ describe('pass CTA clicks', () => {
     expect(gtag).toHaveBeenCalledTimes(1);
     expect(gtag).toHaveBeenCalledWith('event', 'pass_cta_click', { cta: 'pass_details', location: 'home:header' });
   });
+  it('language links to the pass page in another language are not pass CTAs', () => {
+    const gtag = vi.fn();
+    (window as W).gtag = gtag;
+    document.body.innerHTML = '<footer><a id="l" href="/es/pass/" hreflang="es">Español</a></footer>';
+    const ev = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(ev, 'target', { value: document.getElementById('l') });
+    onDocumentClick(ev);
+    expect(gtag).not.toHaveBeenCalled();
+  });
 });
