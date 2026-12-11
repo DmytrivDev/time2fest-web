@@ -57,7 +57,7 @@ describe('GA4 events wrapper', () => {
   });
 
   it('begin_checkout waits for event_callback before leaving', async () => {
-    const gtag = vi.fn((_c: string, _n: string, p: { event_callback: () => void }) => p.event_callback());
+    const gtag = vi.fn((...a: unknown[]) => (a[2] as { event_callback: () => void }).event_callback());
     (window as W).gtag = gtag;
     await trackEventBeforeLeave('begin_checkout', { value: 7, currency: 'USD' });
     expect(gtag.mock.calls[0]![1]).toBe('begin_checkout');
