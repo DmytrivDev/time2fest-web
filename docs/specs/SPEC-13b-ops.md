@@ -373,8 +373,9 @@ Verify: unit — різниця гілки проти `master` поза `server/
 | ops | `ops/backup-failed`, `ops/backup-stale`, `ops/backup-not-configured` | page |
 | ops | `ops/unregistered-alarm`, `ops/heartbeat-fallback-window` | log |
 | telegram | `ops/telegram-delivery-failed`, `ops/telegram-not-configured` | log |
-| spend | `spend/server-80`, `spend/cloudflare-80`, `spend/mail-80` | page |
-| spend | `spend/server-50`, `spend/cloudflare-50`, `spend/mail-50` | log |
+| spend | `spend/server-80`, `spend/cloudflare-80` | page |
+| spend | `spend/server-50`, `spend/cloudflare-50` | log |
+| mail | `mail/daily-70`, `mail/ceiling-80`, `mail/plan-free`, `mail/all-providers-down`, `mail/provider-failover` (SPEC-10; рядок «пошта» в реєстрі витрат — `day`/`env` без власних тривог `spend/mail-*`) | page |
 | edge | `edge/origin-down` (зарезервовано, SPEC-22a) | page |
 
 Точні `source` і `code` — як у коді на момент плану (нотатки коду §1; стилі змішані — реєстр приймає обидва, нові коди 13b — `домен/kebab`). Рівень `live/statuses-stale` залежить від вікна — рядок реєстру описує обидва.

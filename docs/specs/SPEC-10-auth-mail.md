@@ -77,7 +77,7 @@ Supersedes: none
 
 ### Пристрій і гість (FR-ID-01, FR-ID-02)
 
-**AC-1 [server]** WHEN не-публічна відповідь `/api/*` іде на запит без `t2f_device`, the server shall встановити `t2f_device` (128 біт випадкових, `Secure; HttpOnly; SameSite=Lax; Path=/`, без `Domain`, `Max-Age` 400 діб).
+**AC-1 [server]** WHEN не-публічна відповідь `/api/*` іде на запит без `t2f_device`, the server shall встановити `t2f_device` (128 біт випадкових, `Secure; HttpOnly; SameSite=Lax; Path=/`, без `Domain`, `Max-Age` 400 діб). Виняток — маршрути з `RouteRow.noDeviceCookie` (`GET /api/time` і ехо-двері краю, вебхук Creem): їхні заголовки фіксовані (SPEC-02 AC-40), cookie пристрою вони не ставлять (коміт `510515a6`).
 Verify: integration — перший запит отримує cookie з цими атрибутами; другий з нею — не отримує нову.
 
 **AC-2 [server]** WHEN людина входить, виходить і входить іншим акаунтом на тому ж пристрої, the server shall записати в обидві сесії той самий id пристрою й не змінювати `t2f_device`.
