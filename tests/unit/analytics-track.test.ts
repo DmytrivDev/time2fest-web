@@ -38,7 +38,13 @@ describe('GA4 events wrapper', () => {
     (window as W).gtag = gtag;
     trackPassPurchase('ord_42', { amount: 700, currency: 'USD' });
     trackPassPurchase('ord_42', { amount: 700, currency: 'USD' });
-    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledTimes(2);
+    expect(gtag).toHaveBeenCalledWith('event', 'conversion', {
+      send_to: 'AW-18629396059/6BHfCInZssodENuMmLNF',
+      value: 7,
+      currency: 'USD',
+      transaction_id: 'ord_42',
+    });
     expect(gtag).toHaveBeenCalledWith('event', 'purchase', {
       transaction_id: 'ord_42',
       value: 7,
@@ -46,11 +52,12 @@ describe('GA4 events wrapper', () => {
       items: [{ item_id: 'new-year-pass', item_name: 'New Year Pass', price: 7, quantity: 1 }],
     });
     trackPassPurchase('ord_43');
-    expect(gtag).toHaveBeenLastCalledWith('event', 'purchase', expect.objectContaining({ transaction_id: 'ord_43', value: 7 }));
+    expect(gtag).toHaveBeenCalledWith('event', 'purchase', expect.objectContaining({ transaction_id: 'ord_43', value: 7 }));
+    expect(gtag).toHaveBeenLastCalledWith('event', 'conversion', expect.objectContaining({ transaction_id: 'ord_43', value: 7 }));
   });
 
   it('begin_checkout waits for event_callback before leaving', async () => {
-    const gtag = vi.fn((_c: string, _n: string, p: { event_callback: () => void }) => p.event_callback());
+    const gtag = vi.fn((...a: unknown[]) => (a[2] as { event_callback: () => void }).event_callback());
     (window as W).gtag = gtag;
     await trackEventBeforeLeave('begin_checkout', { value: 7, currency: 'USD' });
     expect(gtag.mock.calls[0]![1]).toBe('begin_checkout');
@@ -106,5 +113,14 @@ describe('pass CTA clicks', () => {
     onDocumentClick(ev);
     expect(gtag).toHaveBeenCalledTimes(1);
     expect(gtag).toHaveBeenCalledWith('event', 'pass_cta_click', { cta: 'pass_details', location: 'home:header' });
+  });
+  it('language links to the pass page in another language are not pass CTAs', () => {
+    const gtag = vi.fn();
+    (window as W).gtag = gtag;
+    document.body.innerHTML = '<footer><a id="l" href="/es/pass/" hreflang="es">Español</a></footer>';
+    const ev = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(ev, 'target', { value: document.getElementById('l') });
+    onDocumentClick(ev);
+    expect(gtag).not.toHaveBeenCalled();
   });
 });
