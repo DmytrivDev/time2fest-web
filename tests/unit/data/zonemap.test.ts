@@ -96,6 +96,57 @@ describe('zonemap.json', () => {
     expect(model.cities.filter((c) => c.named !== false).map((c) => c.id)).toEqual([...MAP_CITY_IDS]);
   });
 
+  it('регіони США — окремі області суходолу, кожен лише у своєму поясі чи поясі частини штату (us_regions.py)', () => {
+    const regions = (
+      JSON.parse(readFileSync(resolve(root, 'data/prelaunch/regions.json'), 'utf8')) as {
+        regions: { id: string; zoneId: string; splitStates: { zoneId: string }[] }[];
+      }
+    ).regions;
+    const seen = new Set<string>();
+    for (const z of geo.zones)
+      for (const c of z.countries) {
+        if (!c.region) continue;
+        expect(c.iso).toBe('US');
+        const r = regions.find((x) => x.id === c.region);
+        expect(r, c.region).toBeDefined();
+        const allowed = new Set([r!.zoneId, ...r!.splitStates.map((s) => s.zoneId), ...(r!.id === 'alaska' ? ['utc-1000'] : [])]);
+        expect(allowed.has(z.zoneId), `${c.region} у ${z.zoneId}`).toBe(true);
+        seen.add(c.region);
+      }
+    expect([...seen].sort()).toEqual(regions.map((r) => r.id).sort());
+    // У поясах регіонів суходіл США весь поділено на регіони.
+    for (const z of geo.zones.filter((g) => g.countries.some((c) => c.region)))
+      expect(z.countries.filter((c) => c.iso === 'US' && !c.region)).toHaveLength(0);
+    expect((geo.regionLines ?? '').length).toBeGreaterThan(200);
+  });
+
+  it('модель мапи: США в поясі — регіони цього поясу з містом і сторінкою регіону; пояс багатопоясної країни — місце', () => {
+    const model = buildMapModel(getData());
+    const us = (zoneId: string) => model.zones.find((z) => z.id === zoneId)!.countries.find((c) => c.iso === 'US')!;
+    expect(us('utc-0600').regions!.map((r) => r.id)).toEqual(['chicago', 'texas', 'deep-south', 'great-plains']);
+    const texas = us('utc-0600').regions!.find((r) => r.id === 'texas')!;
+    expect(texas.cityId).toBe('dallas');
+    expect(texas.href).toContain('/country/united-states/texas/');
+    expect(us('utc-0800').regions!.find((r) => r.id === 'california-nevada')!.cityIds).toEqual(
+      expect.arrayContaining(['los-angeles', 'las-vegas']),
+    );
+    const cd = model.zones.find((z) => z.id === 'utc+0200')!.countries.find((c) => c.iso === 'CD')!;
+    expect(cd.place).toBe('Лубумбаші');
+    expect(cd.href).toContain('/country/dr-congo/lubumbashi/');
+    expect(model.cities.find((c) => c.id === 'boston')!.regionId).toBe('new-england');
+  });
+
+  it('модель мапи: головне місто країни для шапки вікна; немає міста — немає рядка', () => {
+    const model = buildMapModel(getData());
+    const at = (zoneId: string, iso: string) => model.zones.find((z) => z.id === zoneId)!.countries.find((c) => c.iso === iso)!;
+    expect(at('utc+0200', 'UA').headCity).toBe('Київ');
+    expect(at('utc+0100', 'DE').headCity).toBe('Берлін');
+    expect(at('utc+0300', 'SA').headCity).toBe('Ер-Ріяд');
+    // Назва міста = назва країни (Кувейт) або острів замість міста (Острів Різдва) — рядка немає.
+    expect(at('utc+0300', 'KW').headCity).toBeUndefined();
+    expect(at('utc+0700', 'CX').headCity).toBeUndefined();
+  });
+
   it('Лондон стоїть там, де на мапі Великої Британії (46.6 % / ~33 %)', () => {
     const london = allCities.find((c) => c.id === 'london')!;
     const p = pointToPercent(london.mapPoint, geo.meta);

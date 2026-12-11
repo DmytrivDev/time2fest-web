@@ -15,6 +15,7 @@ import { MapWheelHintOnce } from './parts/MapWheelHintOnce';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { MapNowCard } from './MapSide';
 import type { MapCity, MapCountry, MapZone, ZoneMapGeometry } from '@/lib/map/model';
+import { regionIndex } from '@/lib/map/regions';
 import { ZoneListView } from './ZoneListView';
 import { MapScheduleContext } from './MapStreamCard';
 import { usePhone } from '@/lib/hooks/useMedia';
@@ -99,6 +100,8 @@ export function ZoneMap({
   const [hoverId, setHoverId] = useState<string | null>(null);
   // Країна під курсором (суходіл або її морська область): `zoneId:iso` — підсвічується сильніше за свій пояс.
   const [hotCountry, setHotCountry] = useState<string | null>(null);
+  // Регіон США під курсором (своя область суходолу, SPEC-24): підсвічуються всі його області.
+  const [hotRegion, setHotRegion] = useState<string | null>(null);
   // Місто під курсором: його пояс і країна лишаються підсвіченими, плашка — міста (дошка `Desk-Map-CityTips`).
   const [onCity, setOnCity] = useState<string | null>(null);
   // Підсвітка поясу з рядка черги — черги біля мапи більше немає (рішення 2026-11-04).
@@ -130,8 +133,14 @@ export function ZoneMap({
 
   const liveZoneId = ordered.find((z) => stateOf(z.id) === 'live')?.id;
 
-  const { selection, setSelection, selectedZoneId, pickedCountry, selectCountry } =
+  const { selection, setSelection, selectedZoneId, pickedCountry, pickedRegion, selectCountry } =
     useZoneMapSelection(cities, defaultSelectedZoneId);
+  // Регіони США: клік по області регіону (чи точці його міста) — вікно країни про регіон у поясі регіону.
+  const regions = useMemo(() => regionIndex(zones), [zones]);
+  const selectRegion = (id: string) => {
+    const r = regions.get(id);
+    if (r) setSelection({ kind: 'country', zoneId: r.zoneId, iso: r.iso, region: id });
+  };
   const {
     tabStop,
     ringId,
@@ -162,6 +171,8 @@ export function ZoneMap({
     cities,
     hoverId,
     hotCountry,
+    hotRegion,
+    regions,
     onCity,
     ringId,
     zoneById,
@@ -179,7 +190,7 @@ export function ZoneMap({
         .join(', ')} · ${t('state.live')}`
     : '';
 
-  const { slotRef, panelZone, panelCountry } = useZoneMapCard(selection, selectedZoneId, zoneById);
+  const { slotRef, panelZone, panelCountry, panelRegion } = useZoneMapCard(selection, selectedZoneId, zoneById);
   const cardSlot = (
     <ZoneMapCardSlot
       slotRef={slotRef}
@@ -187,6 +198,7 @@ export function ZoneMap({
       cardId={cardId}
       panelZone={panelZone}
       panelCountry={panelCountry}
+      panelRegion={panelRegion}
       open={Boolean(selectedZoneId)}
       ordered={ordered}
       stateOf={stateOf}
@@ -237,6 +249,10 @@ export function ZoneMap({
           tabStop={tabStop}
           hotCountry={hotCountry}
           pickedCountry={pickedCountry}
+          hotRegion={hotRegion}
+          pickedRegion={pickedRegion}
+          setHotRegion={setHotRegion}
+          selectRegion={selectRegion}
           pathRefs={pathRefs}
           setSelection={setSelection}
           setHoverId={setHoverId}
@@ -258,6 +274,7 @@ export function ZoneMap({
           dotRefs={dotRefs}
           pickedCountry={pickedCountry}
           selectCountry={selectCountry}
+          selectRegion={selectRegion}
           setOnCity={setOnCity}
           setHoverId={setHoverId}
           setHotCountry={setHotCountry}

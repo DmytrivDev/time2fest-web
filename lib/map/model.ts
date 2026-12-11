@@ -1,5 +1,6 @@
 import type { CelebrationType, Dataset, Gender, Ms } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
+import { countryPagesOf, pageOfZone } from '@/lib/pages/countryPages';
 
 /** Країна поясу на мапі: посилання, прапор і «Як святкувати» (до трьох традицій). */
 export interface MapCountry {
@@ -26,6 +27,32 @@ export interface MapCountry {
    * сторінку країни й без традицій; не задано — як на живій мапі.
    */
   described?: boolean;
+  /**
+   * Місце сторінки країни в цьому поясі, якщо в країни кілька сторінок (SPEC-24): головне місто поясу («Владивосток»).
+   * Для регіонів США — див. `regions`; у шапці вікна країни — «Росія · Владивосток».
+   */
+  place?: string;
+  /** Регіони країни (США, SPEC-24) з північчю в цьому поясі — у порядку `regions.json`; на мапі кожен — своя область. */
+  regions?: MapRegion[];
+  /**
+   * Головне місто країни в поясі для другого рядка шапки вікна країни («Україна / Київ», власник 2026-12-11).
+   * Немає, якщо міста немає: назва збігається з назвою країни мовою сторінки або це острів чи архіпелаг (`NO_CITY_IDS`).
+   */
+  headCity?: string;
+}
+
+/** Регіон США на мапі: своя область суходолу (`zonemap.json`, `countries[].region`), своє вікно країни. */
+export interface MapRegion {
+  /** id з `data/prelaunch/regions.json` (`texas`). */
+  id: string;
+  /** Головне місто регіону (його подія — «Додати в графік», його сторінка — кімната). */
+  cityId: string;
+  city: string;
+  /** Міста регіону (Каліфорнія й Невада — Лос-Анджелес і Лас-Вегас). */
+  cityIds: string[];
+  /** Сторінка регіону `/country/united-states/<region>/`. */
+  href: string;
+  eventIds: string[];
 }
 
 /** Трансляція країни у вікні країни: місто з подією, що має відео. */
@@ -82,12 +109,22 @@ export interface MapCity {
   stream: 'live' | 'none';
   /** `false` — точка без підпису (нові міста регіонів США, SPEC-24 В15). */
   named?: boolean;
+  /** Регіон США міста: дотик до точки відкриває вікно регіону. */
+  regionId?: string;
 }
 
 export interface MapModel {
   zones: MapZone[];
   cities: MapCity[];
 }
+
+/**
+ * «Міста» в даних, що насправді — острів, архіпелаг чи атол без названого міста: рядок міста в шапці не показуємо,
+ * щоб не вигадувати назву (2026-12-11).
+ */
+export const NO_CITY_IDS: ReadonlySet<string> = new Set([
+  'christmas', 'norfolk', 'isle-of-man', 'st-helena', 'south-georgia', 'pitcairn', 'chagos', 'kerguelen', 'tongatapu',
+]);
 
 export const countryPath = (slug: string): string => `/country/${slug}/`;
 
@@ -119,9 +156,15 @@ export function buildMapModel(data: Dataset): MapModel {
       const own = streamCities.filter((c) => c.countryIso === iso);
       return (own.find((c) => c.isCountryMain) ?? own[0])?.name.uk;
     };
-    const cityOf = (iso: string) => {
+    const mainOf = (iso: string) => {
       const own = zoneCities.filter((c) => c.countryIso === iso);
-      return (own.find((c) => c.isCountryMain) ?? own[0])?.name.uk;
+      return own.find((c) => c.isCountryMain) ?? own[0];
+    };
+    const cityOf = (iso: string) => mainOf(iso)?.name.uk;
+    const headCityOf = (c: { iso: string; name: { uk: string } }) => {
+      const m = mainOf(c.iso);
+      if (!m || NO_CITY_IDS.has(m.id) || m.name.uk.trim().toLowerCase() === c.name.uk.trim().toLowerCase()) return undefined;
+      return m.name.uk;
     };
     const zoneEvents = data.events.filter((e) => e.zoneId === z.id);
     // Вікно країни: трансляції (головне місто — першим), події для штампа, тиха зустріч.
@@ -143,6 +186,33 @@ export function buildMapModel(data: Dataset): MapModel {
         ...(quiet ? { quiet } : {}),
       };
     };
+    // Сторінки країни (SPEC-24): регіони США в поясі — окремі області мапи; пояс країни з кількома сторінками — місце.
+    const pageExtras = (c: { iso: string; slug: string }): Partial<MapCountry> => {
+      const pages = countryPagesOf(data, c);
+      if (pages.length < 2) return {};
+      const own = pages.filter((p) => p.zoneId === z.id);
+      if (own.some((p) => p.regionId)) {
+        const regions = own
+          .filter((p) => p.regionId)
+          .map<MapRegion>((p) => {
+            const cityId = p.cityIds[0] ?? '';
+            const eventIds = zoneEvents.filter((e) => p.cityIds.includes(e.cityId)).map((e) => e.id);
+            const main = zoneEvents.find((e) => e.cityId === cityId);
+            return {
+              id: p.regionId!,
+              cityId,
+              city: data.citiesById.get(cityId)?.name.uk ?? '',
+              cityIds: p.cityIds,
+              href: countryHref(c, main ? { eventId: main.id } : { zoneId: z.id }),
+              eventIds,
+            };
+          });
+        return { regions };
+      }
+      const cityId = pageOfZone(pages, z.id)?.cityIds[0];
+      const place = cityId ? data.citiesById.get(cityId)?.name.uk : undefined;
+      return place ? { place } : {};
+    };
     const countries = [...isoSet]
       .map((iso) => data.countriesByIso.get(iso))
       .filter((c): c is NonNullable<typeof c> => Boolean(c))
@@ -157,7 +227,9 @@ export function buildMapModel(data: Dataset): MapModel {
         gender: c.gender,
         ...(mainCityOf(c.iso) ? { mainCity: mainCityOf(c.iso) } : {}),
         ...(cityOf(c.iso) ? { city: cityOf(c.iso) } : {}),
+        ...(headCityOf(c) ? { headCity: headCityOf(c) } : {}),
         ...countryExtras(c.iso),
+        ...pageExtras(c),
       }));
     const rank = new Map(countries.map((c, i) => [c.iso, i]));
     const streams = streamCities
@@ -206,6 +278,7 @@ export function buildMapModel(data: Dataset): MapModel {
       celebrationType: city.celebrationType,
       stream: city.celebrationType === 'countdown-only' ? 'none' : 'live',
       ...(named.has(id) ? {} : { named: false }),
+      ...(city.regionId ? { regionId: city.regionId } : {}),
     });
   }
   return { zones, cities };
@@ -225,7 +298,8 @@ export interface ZoneMapGeometry {
     offset: string;
     offsetMinutes: number;
     zoneId: string;
-    countries: { iso: string; d: string }[];
+    /** `region` — область регіону США (`scripts/zonemap-v2/us_regions.py`): суходіл США в поясі поділено за штатами. */
+    countries: { iso: string; d: string; region?: string }[];
     sea?: { iso: string; d: string }[];
     band?: string;
     label: [number, number];
@@ -240,6 +314,8 @@ export interface ZoneMapGeometry {
   sea?: string;
   /** Лінія зміни дат. */
   dayline?: string;
+  /** Межі між регіонами США на суходолі (крім тих, що вже є межами поясів), один шлях. */
+  regionLines?: string;
   /** Великі озера (колір океану). */
   lakes?: string;
   /** Області дрібних островів (Андамани, Лакшадвіп, Маркізькі): `frame` — пунктирна рамка, інакше лише заливка. */

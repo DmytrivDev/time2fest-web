@@ -11,6 +11,7 @@ import { ZoneMap } from '@/components/map/ZoneMap';
 import type { MapPrefest } from '@/components/map/mapPrefest';
 import { cn } from '@/components/primitives/cn';
 import { buildMapModel, type MapModel } from '@/lib/map/model';
+import { splitLocalePath } from '@/lib/prelaunch/href';
 import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { prefestMapModel } from '@/lib/prefest/map';
 import { usePrefest } from './PrefestContext';
@@ -31,14 +32,17 @@ export function usePrefestMap(extra?: Partial<MapPrefest>): { mapModel: MapModel
     if (!site) return base;
     // Плашка «Кімната країни» (5.9): «Додати в графік» потребує подій країни — їх повертаємо (трансляцій не показуємо).
     const eventsOf = new Map(full.zones.flatMap((z) => z.countries.map((c) => [`${z.id}|${c.iso}`, c.eventIds ?? []] as const)));
-    // Мовне дерево: «Сторінка країни» веде на сторінку цієї мови, а не на сторінку ефіру.
+    // Мовне дерево: «Сторінка країни» веде на сторінку цієї мови, а не на сторінку ефіру. Країна з кількома сторінками
+    // (SPEC-24) — на сторінку свого поясу / регіону цієї мови (Лубумбаші, а не Кіншаса; Техас, а не Нью-Йорк).
+    const own = (href: string) => site.href(splitLocalePath(href.split('?')[0]!).path);
     return {
       ...base,
       zones: base.zones.map((z) => ({
         ...z,
         countries: z.countries.map((c) => ({
           ...c,
-          href: model.countriesByIso.get(c.iso)?.href ?? c.href,
+          href: c.place ? own(c.href) : (model.countriesByIso.get(c.iso)?.href ?? c.href),
+          ...(c.regions ? { regions: c.regions.map((r) => ({ ...r, href: own(r.href) })) } : {}),
           ...(room ? { eventIds: eventsOf.get(`${z.id}|${c.iso}`) ?? [] } : {}),
         })),
       })),
