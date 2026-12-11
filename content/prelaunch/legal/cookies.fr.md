@@ -4,7 +4,7 @@
 - **onglet :** Cookies · **en bref :** ce qui est stocké dans votre navigateur
 - **mis à jour :** 26 novembre 2026
 
-**En bref.** Les cookies et le stockage local nécessaires vous gardent connecté, reconnaissent votre appareil et mémorisent vos réglages, y compris votre choix concernant les cookies ; ils sont toujours actifs. Il existe une catégorie facultative, « Analytique » : le service Plerdy nous montre comment les visiteurs utilisent nos pages (clics, défilement, enregistrements de session). Elle n’est activée que si vous cliquez sur « Accepter » dans la bannière des cookies ou l’activez dans « Paramètres des cookies ». Nous n’utilisons aucun cookie publicitaire. À l’ouverture des diffusions en direct, un autre élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement.
+**En bref.** Les cookies et le stockage local nécessaires vous gardent connecté, reconnaissent votre appareil et mémorisent vos réglages, y compris votre choix concernant les cookies ; ils sont toujours actifs. Il existe deux catégories facultatives. « Analytique » : le service Plerdy nous montre comment les visiteurs utilisent nos pages (clics, défilement, enregistrements de session) et Google Analytics nous fournit des statistiques de visites. « Publicité » : Google Ads mesure lesquelles de nos annonces ont amené des visiteurs et affiche nos annonces à ceux qui ont déjà visité le site. Elles ne sont activées que si vous cliquez sur « Accepter » dans la bannière des cookies ou les activez dans « Paramètres des cookies ». Le site lui-même n’affiche aucune publicité de tiers. À l’ouverture des diffusions en direct, un autre élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement.
 
 ## Ce qui est stocké {#today}
 
@@ -23,7 +23,7 @@ Ces éléments ne servent ni au suivi ni à la publicité. Le stockage local res
 
 ## La bannière des cookies et votre choix {#banner}
 
-Lors de votre première visite, la bannière des cookies indique ce que nous stockons et propose « Accepter », « Nécessaires uniquement » et « Personnaliser ». « Accepter » active la catégorie facultative « Analytique » (Plerdy) ; « Nécessaires uniquement » et la fermeture de la bannière avec × la laissent désactivée. Dans « Personnaliser », vous pouvez activer ou désactiver cette catégorie séparément. Ce choix est conservé sur votre appareil (clés t2f:) ; vous pouvez ouvrir « Paramètres des cookies » en bas de chaque page à tout moment pour le modifier.
+Lors de votre première visite, la bannière des cookies indique ce que nous stockons et propose « Accepter », « Nécessaires uniquement » et « Personnaliser ». « Accepter » active les deux catégories facultatives : « Analytique » (Plerdy et Google Analytics) et « Publicité » (Google Ads) ; « Nécessaires uniquement » et la fermeture de la bannière avec × les laissent toutes deux désactivées. Dans « Personnaliser », vous pouvez activer ou désactiver chaque catégorie séparément. Ce choix est conservé sur votre appareil (clés t2f:) ; vous pouvez ouvrir « Paramètres des cookies » en bas de chaque page à tout moment pour le modifier.
 
 ## Statistiques sans cookies {#analytics}
 
@@ -43,11 +43,31 @@ Si votre navigateur envoie un signal Global Privacy Control ou Do Not Track, Ple
 
 Qui est Plerdy, où et combien de temps les données sont conservées : voir la [Politique de confidentialité](/privacy/#share).
 
+## Facultatif : Google Analytics {#google-analytics}
+
+Google Analytics nous fournit des statistiques de visites : pages consultées, provenance des visiteurs, type d’appareil et localisation approximative (niveau pays ou ville). Il utilise des identifiants pseudonymes ; Google Analytics 4 ne stocke pas les adresses IP. Il fonctionne grâce à une balise Google (Google Tag Manager, conteneur GTM-W73XVK7C) qui se charge sur toutes les pages mais s’exécute en Google Consent Mode v2 : par défaut, tout stockage est refusé, donc aucun cookie Google n’est déposé et Google ne reçoit que des signaux sans cookie et non identifiants (par exemple, qu’une page a été chargée), qu’il peut utiliser pour une modélisation agrégée. Les cookies de Google Analytics ne sont déposés que lorsque la catégorie « Analytique » est activée. Vous pouvez retirer votre consentement à tout moment dans « Paramètres des cookies », en bas de chaque page.
+
+| Nom | Type | Pourquoi | Durée |
+|---|---|---|---|
+| _ga | cookie | un identifiant pseudonyme pour distinguer les visiteurs | jusqu’à 2 ans |
+| _ga_ suivi d’un identifiant | cookie | conserve l’état de votre visite (session) | jusqu’à 2 ans |
+
+## Facultatif : publicité (Google Ads) {#google-ads}
+
+Lorsque la catégorie « Publicité » est activée, Google Ads mesure lesquelles de nos annonces ont amené des visiteurs et des actions (par exemple l’achat du Pass) et nous permet d’afficher nos annonces sur Google et YouTube à ceux qui ont déjà visité le site (remarketing). Sans votre consentement, la balise Google ne dépose aucun cookie publicitaire, comme décrit plus haut à propos de Consent Mode. Le site lui-même n’affiche toujours aucune publicité de tiers et nous ne vendons pas de données.
+
+| Nom | Type | Pourquoi | Durée |
+|---|---|---|---|
+| _gcl_au | cookie | relie un clic sur une annonce à une action sur le site | 90 jours |
+| IDE et autres cookies publicitaires de Google (google.com, doubleclick.net) | cookie | mesurer les annonces et afficher nos annonces à ceux qui ont déjà visité le site | jusqu’à 13 mois |
+
+Politique propre à Google : [policies.google.com/privacy](https://policies.google.com/privacy) ; comment Google utilise les données des sites partenaires : [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Qui est le fournisseur et où vont les données : voir la [Politique de confidentialité](/privacy/#share).
+
 ## Facultatif : la vidéo depuis Facebook {#optional}
 
 À l’ouverture des diffusions, la vidéo Facebook ne sera utilisée que comme source de secours lorsqu’une célébration n’est pas disponible sur YouTube. Elle ne sera chargée que si vous l’acceptez dans la bannière des cookies ou dans « Paramètres des cookies », où vous pouvez retirer votre consentement à tout moment. Sans votre consentement, le lecteur Facebook n’est pas chargé et Facebook ne dépose aucun cookie via notre site.
 
-Le lecteur YouTube utilise le mode confidentialité renforcée (youtube-nocookie.com) : YouTube ne dépose pas de cookies tant que vous ne lancez pas une vidéo ; ensuite, la politique propre à YouTube s’applique. Nous n’utilisons aucun cookie publicitaire ou de marketing.
+Le lecteur YouTube utilise le mode confidentialité renforcée (youtube-nocookie.com) : YouTube ne dépose pas de cookies tant que vous ne lancez pas une vidéo ; ensuite, la politique propre à YouTube s’applique. Nous ne déposons aucun cookie publicitaire sans votre consentement ; les seuls sont ceux de la catégorie facultative « Publicité » décrite plus haut.
 
 ## Comment supprimer ce qui est stocké {#change}
 

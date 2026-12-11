@@ -6,6 +6,7 @@ import { getLocale, getMessages } from 'next-intl/server';
 import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { ApiGuard } from '@/lib/api/ApiGuard';
+import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
 import { withoutToastTexts } from '@/lib/toast/messages';
 import './globals.css';
@@ -39,6 +40,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className={`${manrope.variable} dark`} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
       <head>
+        {/* Тег Google (Ads) першим у head; лише на time2fest.com, згода — Consent Mode v2 (2026-12-11). */}
+        {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />}
         <ReducedMotionScript />
         {/* Ранній /api/time (SC-001): ефір не чекає гідратації, щоб дізнатися серверний час. */}
         {/* Демо живе на «машині часу» без сервера: ранній запит `/api/time` там лише давав 404 у консолі (2026-12-07). */}

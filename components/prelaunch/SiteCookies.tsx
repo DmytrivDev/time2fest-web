@@ -20,11 +20,11 @@ import { applyConsent, dismissSaveFailed, NECESSARY_ONLY, retryConsent, useConse
 import { useGuestStore } from '@/stores/guest';
 import s from './site.module.css';
 
-/** Необов’язкова категорія передстарту — «Аналітика» (Plerdy, рішення власника 2026-12-09). */
-export const PRELAUNCH_OPTIONAL_COOKIES: readonly (keyof CookieChoices)[] = ['analytics'];
+/** Необов’язкові категорії передстарту: «Аналітика» (Plerdy, Google Analytics — 2026-12-09/11) і «Реклама» (Google Ads, 2026-12-11). */
+export const PRELAUNCH_OPTIONAL_COOKIES: readonly (keyof CookieChoices)[] = ['analytics', 'marketing'];
 
-/** «Прийняти» на передстарті вмикає лише аналітику: відео з Facebook ще немає, і згода на нього не переноситься. */
-const ACCEPT_PRELAUNCH = { analytics: true, marketing: false, facebookVideo: false } as const;
+/** «Прийняти» на передстарті вмикає аналітику й рекламу (Google Ads); відео з Facebook ще немає, і згода на нього не переноситься. */
+const ACCEPT_PRELAUNCH = { analytics: true, marketing: true, facebookVideo: false } as const;
 
 function useMedia(query: string): boolean {
   return useSyncExternalStore(

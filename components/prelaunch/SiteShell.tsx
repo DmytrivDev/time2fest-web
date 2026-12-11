@@ -10,6 +10,7 @@ import type { PageKey } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { LangHint } from './LangHint';
 import { NavProgress } from './NavProgress';
+import { GoogleConsentSync } from './GoogleConsentSync';
 import { PlerdyLoader } from './PlerdyLoader';
 import { LangPathContext } from './LangSwitch';
 import { SiteCookieLayer } from './SiteCookies';
@@ -123,6 +124,7 @@ export function SiteShell({
             {/* Згода на cookies: необхідні завжди, «Аналітика» (Plerdy) — лише з дозволу (2026-12-09). */}
             <SiteCookieLayer />
             <PlerdyLoader />
+            <GoogleConsentSync />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

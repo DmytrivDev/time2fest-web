@@ -2012,12 +2012,14 @@
     "necessary": "Nécessaires",
     "necessaryText": "Toujours activés",
     "analytics": "Analytique",
-    "analyticsText": "Plerdy : clics, défilement et enregistrements de session pour rendre le site plus pratique. Ce que tu saisis dans les champs est masqué.",
+    "analyticsText": "Plerdy et Google Analytics : clics, défilement, enregistrements de session et statistiques de visite pour rendre le site plus pratique. Ce que tu saisis dans les champs est masqué.",
     "facebook": "Vidéos Facebook",
     "facebookText": "Nécessaires pour afficher les diffusions qui passent uniquement par Facebook.",
     "noOptional": "Le site n’utilise aucun cookie facultatif : ni mesure d’audience, ni publicité, ni autre. Nous comptons les visites sans cookies.",
     "save": "Enregistrer mon choix",
-    "later": "Tu peux modifier ton choix à tout moment dans « Paramètres des cookies », en bas de la page."
+    "later": "Tu peux modifier ton choix à tout moment dans « Paramètres des cookies », en bas de la page.",
+    "marketing": "Publicité",
+    "marketingText": "Google Ads : pour savoir qui est venu grâce à nos publicités et les montrer à ceux qui ont déjà visité le site. Le site n’affiche aucune publicité de tiers."
   },
   "pay": {
     "provider": "Creem",
@@ -3213,8 +3215,8 @@
         "seasonLineNoFlag": "Saison {season} · la fête approche"
       },
       "cookies": {
-        "text": "Les nécessaires sont toujours actifs : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. L’analytique Plerdy (clics, défilement, enregistrements de session) ne s’active qu’avec ton accord. Aucune publicité.",
-        "textShort": "Les nécessaires toujours, l’analytique Plerdy seulement avec ton accord."
+        "text": "Les nécessaires sont toujours actifs : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. L’analytique (Plerdy, Google Analytics) et les cookies publicitaires Google Ads ne s’activent qu’avec ton accord. Le site n’affiche aucune publicité de tiers.",
+        "textShort": "Les nécessaires toujours ; analytique et publicité seulement avec ton accord."
       }
     },
     "legal": {

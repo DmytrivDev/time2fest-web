@@ -4,7 +4,7 @@
 - **pestaña:** Cookies · **sobre qué:** qué se almacena en su navegador
 - **actualizado:** 26 de noviembre de 2026
 
-**En resumen.** Las cookies y el almacenamiento local necesarios mantienen su sesión iniciada, reconocen su dispositivo y recuerdan sus ajustes, incluida su elección sobre cookies; están siempre activos. Hay una categoría opcional, «Analítica»: el servicio Plerdy nos muestra cómo usan los visitantes nuestras páginas (clics, desplazamiento, grabaciones de sesión). Solo se activa si pulsa «Aceptar» en el aviso de cookies o la activa en «Configuración de cookies». No usamos cookies publicitarias. Cuando se abran las transmisiones en directo, se añadirá otro elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento.
+**En resumen.** Las cookies y el almacenamiento local necesarios mantienen su sesión iniciada, reconocen su dispositivo y recuerdan sus ajustes, incluida su elección sobre cookies; están siempre activos. Hay dos categorías opcionales. «Analítica»: el servicio Plerdy nos muestra cómo usan los visitantes nuestras páginas (clics, desplazamiento, grabaciones de sesión) y Google Analytics nos ofrece estadísticas de visitas. «Publicidad»: Google Ads mide qué anuncios nuestros han traído visitantes y muestra nuestros anuncios a quienes ya han visitado el sitio. Ambas solo se activan si pulsa «Aceptar» en el aviso de cookies o las activa en «Configuración de cookies». El propio sitio no muestra anuncios de terceros. Cuando se abran las transmisiones en directo, se añadirá otro elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento.
 
 ## Qué se almacena {#today}
 
@@ -23,7 +23,7 @@ Estos elementos no se usan para rastreo ni publicidad. El almacenamiento local p
 
 ## El aviso de cookies y su elección {#banner}
 
-En su primera visita, el aviso de cookies muestra lo que almacenamos y ofrece «Aceptar», «Solo las necesarias» y «Configurar». «Aceptar» activa la categoría opcional «Analítica» (Plerdy); «Solo las necesarias» y cerrar el aviso con la × la mantienen desactivada. En «Configurar» puede activar o desactivar esta categoría por separado. La elección se guarda en su dispositivo (claves t2f:); puede abrir «Configuración de cookies» al final de cualquier página en cualquier momento y cambiarla.
+En su primera visita, el aviso de cookies muestra lo que almacenamos y ofrece «Aceptar», «Solo las necesarias» y «Configurar». «Aceptar» activa las dos categorías opcionales: «Analítica» (Plerdy y Google Analytics) y «Publicidad» (Google Ads); «Solo las necesarias» y cerrar el aviso con la × mantienen ambas desactivadas. En «Configurar» puede activar o desactivar cada categoría por separado. La elección se guarda en su dispositivo (claves t2f:); puede abrir «Configuración de cookies» al final de cualquier página en cualquier momento y cambiarla.
 
 ## Estadísticas sin cookies {#analytics}
 
@@ -43,11 +43,31 @@ Si su navegador envía la señal Global Privacy Control o Do Not Track, Plerdy n
 
 Quién es Plerdy, dónde se conservan los datos y durante cuánto tiempo: consulte la [Política de privacidad](/privacy/#share).
 
+## Opcional: Google Analytics {#google-analytics}
+
+Google Analytics nos ofrece estadísticas de visitas: páginas vistas, cómo llegaron las personas, tipo de dispositivo y ubicación aproximada (a nivel de país o ciudad). Usa identificadores seudónimos; Google Analytics 4 no almacena direcciones IP. Funciona mediante una etiqueta de Google (Google Tag Manager, contenedor GTM-W73XVK7C) que se carga en todas las páginas, pero se ejecuta en Google Consent Mode v2: por defecto todo almacenamiento está denegado, de modo que no se instalan cookies de Google y Google recibe solo señales sin cookies y no identificativas (por ejemplo, que se cargó una página), que puede usar para modelización agregada. Las cookies de Google Analytics solo se instalan cuando la categoría «Analítica» está activada. Puede retirar su consentimiento en cualquier momento en «Configuración de cookies», al final de cualquier página.
+
+| Nombre | Tipo | Para qué | Duración |
+|---|---|---|---|
+| _ga | cookie | un identificador seudónimo para distinguir a los visitantes | hasta 2 años |
+| _ga_ seguido de un ID | cookie | conserva el estado de su visita (sesión) | hasta 2 años |
+
+## Opcional: publicidad (Google Ads) {#google-ads}
+
+Con la categoría «Publicidad» activada, Google Ads mide qué anuncios nuestros han traído visitantes y acciones (por ejemplo, la compra del Pase) y nos permite mostrar nuestros anuncios en Google y YouTube a quienes ya han visitado el sitio (remarketing). Sin su consentimiento, la etiqueta de Google no instala cookies publicitarias, como se describe arriba sobre Consent Mode. El propio sitio sigue sin mostrar anuncios de terceros y no vendemos datos.
+
+| Nombre | Tipo | Para qué | Duración |
+|---|---|---|---|
+| _gcl_au | cookie | vincula un clic en un anuncio con una acción en el sitio | 90 días |
+| IDE y otras cookies publicitarias de Google (google.com, doubleclick.net) | cookie | medir anuncios y mostrar nuestros anuncios a quienes ya han visitado el sitio | hasta 13 meses |
+
+Política propia de Google: [policies.google.com/privacy](https://policies.google.com/privacy); cómo usa Google los datos de sitios asociados: [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Quién es el proveedor y adónde van los datos: consulte la [Política de privacidad](/privacy/#share).
+
 ## Opcional: vídeo de Facebook {#optional}
 
 Cuando se abran las transmisiones, el vídeo de Facebook se usará solo como fuente de respaldo cuando una celebración no esté disponible en YouTube. Se cargará solo si usted lo acepta en el aviso de cookies o en «Configuración de cookies», y puede retirar su consentimiento allí en cualquier momento. Sin su consentimiento, el reproductor de Facebook no se carga y Facebook no instala cookies a través de nuestro sitio.
 
-El reproductor de YouTube usa el modo de privacidad mejorada (youtube-nocookie.com): YouTube no instala cookies hasta que usted reproduce un vídeo; a partir de entonces se aplica la política propia de YouTube. No usamos cookies publicitarias ni de marketing.
+El reproductor de YouTube usa el modo de privacidad mejorada (youtube-nocookie.com): YouTube no instala cookies hasta que usted reproduce un vídeo; a partir de entonces se aplica la política propia de YouTube. No instalamos cookies publicitarias sin su consentimiento; las únicas son las de la categoría opcional «Publicidad» descrita arriba.
 
 ## Cómo eliminar lo almacenado {#change}
 

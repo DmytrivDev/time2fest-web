@@ -2012,12 +2012,14 @@
     "necessary": "Necessary",
     "necessaryText": "Always on",
     "analytics": "Analytics",
-    "analyticsText": "Plerdy: clicks, scrolling and session recordings to make the site easier to use. What you type into fields is hidden.",
+    "analyticsText": "Plerdy and Google Analytics: clicks, scrolling, session recordings and visit statistics to make the site easier to use. What you type into fields is hidden.",
     "facebook": "Facebook video",
     "facebookText": "Needed to show streams that are only available on Facebook.",
     "noOptional": "There are no optional cookies on the site — no analytics, advertising or other ones. We count visits without cookies.",
     "save": "Save choice",
-    "later": "You can change your choice any time in “Cookie settings” at the bottom of the page."
+    "later": "You can change your choice any time in “Cookie settings” at the bottom of the page.",
+    "marketing": "Advertising",
+    "marketingText": "Google Ads: to see who came to us from our ads and to show our ads to people who have already visited the site. The site shows no ads from others."
   },
   "pay": {
     "provider": "Creem",
@@ -3216,8 +3218,8 @@
         "seasonLineNoFlag": "Season {season} · the celebration is ahead"
       },
       "cookies": {
-        "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on Plerdy analytics (clicks, scrolling, session recordings) only with your consent. No advertising.",
-        "textShort": "Necessary ones always on, Plerdy analytics only with your consent."
+        "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on analytics (Plerdy, Google Analytics) and Google Ads advertising cookies only with your consent. The site shows no ads from others.",
+        "textShort": "Necessary ones always on; analytics and advertising only with your consent."
       }
     },
     "legal": {

@@ -205,6 +205,7 @@ export function CookieSettings({ value, onSave, saveFailed = false, onRetry, cla
   useRegisterCoral();
   const known: Partial<Record<keyof CookieChoices, { label: string; text: string }>> = {
     analytics: { label: t('analytics'), text: t('analyticsText') },
+    marketing: { label: t('marketing'), text: t('marketingText') },
     facebookVideo: { label: t('facebook'), text: t('facebookText') },
   };
   const rows = optional.flatMap((key) => {
