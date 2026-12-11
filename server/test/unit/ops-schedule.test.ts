@@ -370,7 +370,7 @@ describe('backups, stale, prune (AC-40, AC-45, NFR-2, AC-12)', () => {
     expect(isBackupStale(null, out)).toBe(true);
   });
 
-  it('AC-12: log alarms older than 30 days are pruned', () => {
-    expect(logPruneBefore(utc('2026-12-31T00:00:00Z'))).toBe(utc('2026-12-01T00:00:00Z'));
+  it('AC-12 (SPEC-20 AC-13): log alarms older than 14 days are pruned', () => {
+    expect(logPruneBefore(utc('2026-12-31T00:00:00Z'))).toBe(utc('2026-12-17T00:00:00Z'));
   });
 });

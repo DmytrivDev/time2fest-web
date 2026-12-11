@@ -20,6 +20,14 @@ export const SWAP_FILE = '/swapfile';
 export const SWAP_SIZE_MB = 2048;
 export const SWAPPINESS = 10;
 export const SWAP_SYSCTL = '/etc/sysctl.d/99-t2f-swap.conf';
+/**
+ * Журнали контейнерів (SPEC-20 AC-15): драйвер `journald` у compose, тут — строк 14 днів, як обіцяє Політика
+ * приватності («Server logs — 14 days»). `MaxFileSec=1day`: без поділу файлів за добою строк спрацьовує із запізненням.
+ */
+export const JOURNALD_CONF = '/etc/systemd/journald.conf.d/99-t2f.conf';
+export const JOURNALD_SETTINGS = '[Journal]\nMaxRetentionSec=14day\nMaxFileSec=1day\nSystemMaxUse=1G\n';
+/** The same text as a `printf` format: argv never carries a newline (`exec.mjs`). */
+const JOURNALD_PRINTF = JOURNALD_SETTINGS.replace(/\n/g, '\\n');
 /** Синхронізація часу (O·P16, AC-6/AC-7): chrony із `time.cloudflare.com`, без `systemd-timesyncd`. */
 export const CHRONY_SOURCES = '/etc/chrony/sources.d/t2f.sources';
 export const CHRONY_SOURCE_NTS = 'server time.cloudflare.com iburst nts';
@@ -123,6 +131,16 @@ export const ROOT_STEPS = [
         `chown root:root ${SWAP_FILE}; chmod 600 ${SWAP_FILE}; mkswap ${SWAP_FILE} >/dev/null; swapon ${SWAP_FILE}; fi; ` +
         `grep -q "^${SWAP_FILE} " /etc/fstab || echo "${SWAP_FILE} none swap sw 0 0" >> /etc/fstab; ` +
         `echo "vm.swappiness=${SWAPPINESS}" > ${SWAP_SYSCTL}; sysctl -q -p ${SWAP_SYSCTL}`,
+    ),
+  },
+  {
+    id: 'journald',
+    title: 'журнали: journald, строк 14 днів',
+    check: sh(`test "$(cat ${JOURNALD_CONF} 2>/dev/null)" = "$(printf '${JOURNALD_PRINTF}')"`),
+    apply: sh(
+      'set -e; ' +
+        `mkdir -p $(dirname ${JOURNALD_CONF}); printf '${JOURNALD_PRINTF}' > ${JOURNALD_CONF}; ` +
+        'systemctl restart systemd-journald',
     ),
   },
   {

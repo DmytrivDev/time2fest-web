@@ -16,9 +16,10 @@
  * anonymised like the others, and the translation cache rows of all the
  * subject's messages are deleted.
  * After the commit the subject's chat keys and `chat-send` idempotency results are deleted from the fast store (S15-06).
- * What stays: `chat.reply` internal events (`toSubject`/`fromSubject`) in the event log for its retention — the
- * event-log purge belongs to SPEC-20.
- * Retention «30 днів після свята» is declarative here; the purge job belongs to the privacy wave (FR-PRIV-06).
+ * SPEC-20 ([А1], AC-21, S15-08): the text (and language) of the subject's DELETED messages is cleared by the erase —
+ * nobody sees them, so nothing justifies keeping them; a deleted message of a live subject keeps its text until the
+ * retention purge (for report review). `chat.reply` events lose the subject id through the `events` row (S15-09).
+ * Retention «30 днів після свята»: the purge is the `chat` step of `privacy/retention.ts` (FR-PRIV-06).
  * Centrifugo's channel history (≤ 300 s) may still hold the old author for that long (EC-18, accepted).
  */
 import type { SubjectDataHandler } from '../platform/subjectData';
@@ -142,7 +143,9 @@ async function eraseOf(ports: ChatSubjectDataPorts, subjectId: string): Promise<
     );
     const own = await q.query<{ id: string; deleted: boolean }>(
       `UPDATE chat_messages
-          SET author_deleted = true, subject_id = NULL, author_id = NULL, nick = NULL, flag_code = NULL, badges = '{}'::text[]
+          SET author_deleted = true, subject_id = NULL, author_id = NULL, nick = NULL, flag_code = NULL, badges = '{}'::text[],
+              text = CASE WHEN deleted_at IS NOT NULL THEN NULL ELSE text END,
+              lang = CASE WHEN deleted_at IS NOT NULL THEN NULL ELSE lang END
         WHERE subject_id = $1
         RETURNING id, deleted_at IS NOT NULL AS deleted`,
       [subjectId],
@@ -190,7 +193,7 @@ export function createChatSubjectData(
     capability: CHAT_CAPABILITY,
     retention: CHAT_RETENTION,
     description:
-      'Chat messages (held ones included), reactions and reports of a subject (`chat_messages`, `chat_reactions`, `chat_reports`; `chat_translations` of its messages): export lists messages, reactions and its reports; erase/anonymise turns the author into «видалений», removes the reactions, unlinks the reports (`erased:<uuid>`, queue counts stay) and deletes the cached translations in one transaction. Kept 30 days after the holiday (purge job: privacy wave).',
+      'Chat messages (held ones included), reactions and reports of a subject (`chat_messages`, `chat_reactions`, `chat_reports`; `chat_translations` of its messages): export lists messages, reactions and its reports; erase/anonymise turns the author into «видалений», removes the reactions, unlinks the reports (`erased:<uuid>`, queue counts stay) and deletes the cached translations in one transaction. Kept 30 days after sending or 30 days after the holiday (`privacy-retention`, SPEC-20); deleted messages of an erased subject lose their text at once.',
     export: async (id) => exportOf((await ports()).db, id),
     erase: async (id) => eraseOf(await ports(), id),
     anonymise: async (id) => eraseOf(await ports(), id),
