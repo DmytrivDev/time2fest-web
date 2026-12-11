@@ -11,6 +11,7 @@ import type { AuthIntent, DevCode, Session } from '../contracts/auth';
 import type { Profile, ProfilePatch } from '../contracts/profile';
 import { createResource, useResource } from '../resource';
 import { getService } from '../services';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
 export const authSession = createResource<Session, Session>(() => {
   const svc = getService('auth');
@@ -112,3 +113,13 @@ export const profileActions = {
    */
   deleteAccount: () => getService('profile').deleteAccount(),
 } as const;
+
+/**
+ * П-ДЗ 1 «Свято паса» (рішення власника 2026-11-26): для якого Нового року діє пас — `passNight` сесії (сервер), у
+ * вигляді «2026/27». `null` — паса немає, сервер святкування не назвав, або це передстартова збірка (там тексти свої).
+ */
+export function usePassNight(): string | null {
+  const session = useSession().session;
+  if (IS_PRELAUNCH_BUILD || !session?.hasPass || !session.passNight) return null;
+  return session.passNight.replace('-', '/');
+}

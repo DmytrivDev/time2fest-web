@@ -183,6 +183,7 @@
     "pass": {
       "title": "Pass Nouvel An",
       "active": "actif",
+      "activeNight": "Pass valable pour le Nouvel An {night} · programme, badge dans le chat, mode discret",
       "inactive": "inactif",
       "off": "désactivé",
       "refundedText": "Paiement remboursé, Pass désactivé",
@@ -218,6 +219,8 @@
       "googleConnecting": "On te redirige vers Google…",
       "googleLinked": "Connecté",
       "googleDisconnect": "Déconnecter",
+      "googleTaken": "Ce compte Google est déjà associé à un autre profil. Connecte-toi avec lui ou choisis-en un autre.",
+      "googleLastMethod": "C’est ton seul moyen de connexion. Ajoute d’abord un e-mail — tu pourras ensuite dissocier Google.",
       "devices": "Appareils",
       "devicesHint": "Déconnexion de tous les appareils où tu es connecté",
       "signOutAll": "Tout déconnecter",
@@ -406,6 +409,10 @@
       "live": {
         "title": "Diffusion de mon programme",
         "hint": "Quand minuit commence dans un lieu que tu as ajouté à ton programme"
+      },
+      "reminders": {
+        "title": "E-mails de rappel",
+        "hint": "Un e-mail avant minuit dans les pays que tu as choisis"
       },
       "stamp": {
         "title": "Tampon dans le passeport",
@@ -1803,6 +1810,7 @@
       "activeNote": "jusqu’à la fin de la saison 2026/27",
       "lead": "Valable pendant toute la fête ; le parcours et la carte « Mes Nouvel An » restent ensuite avec toi",
       "active": "Actif",
+      "activeNight": "Pass valable pour le Nouvel An {night}",
       "ticketLabel": "Pass Nouvel An 2026/27",
       "buyTitle": "Obtenir le Pass"
     },
@@ -1850,15 +1858,19 @@
       "worksQuiet": "Le mode discret du chat se trouve dans le menu du chat",
       "signedAs": "Tu es déjà connecté en tant que <b>{email}</b>. Le reçu est dans ta messagerie.",
       "activeEyebrow": "Saison 2026/27",
+      "activeEyebrowNight": "Nouvel An {night}",
       "activeTitle": "Ton Pass est déjà actif",
       "activeText": "Jusqu’à la fin de la saison 2026/27. Acheté le {date} avec <b>{email}</b> : inutile de payer une seconde fois.",
+      "activeTextNight": "Acheté le {date} avec <b>{email}</b> : inutile de payer une seconde fois.",
       "activeTextDevice": "Jusqu’à la fin de la saison 2026/27 : inutile de payer une seconde fois.",
+      "activeTextDeviceNight": "Pass valable pour le Nouvel An {night} : inutile de payer une seconde fois.",
       "toHome": "Accueil",
       "passport": "Mon passeport des Nouvel An",
       "sending": "Envoi en cours…",
       "deviceNote": "Le Pass fonctionne sur cet appareil. Connecte-toi pour le retrouver sur tous tes appareils.",
       "deviceSignIn": "Se connecter avec un code",
       "activeTextGuestDevice": "Jusqu’à la fin de la saison 2026/27. Payé le {date} avec <b>{email}</b> : le Pass fonctionne sur cet appareil.",
+      "activeTextGuestDeviceNight": "Payé le {date} avec <b>{email}</b> : le Pass fonctionne sur cet appareil.",
       "startFailedTitle": "Impossible d’ouvrir le paiement",
       "startFailedText": "Tu n’as pas été débité : la page de paiement ne s’est pas ouverte. Vérifie ta connexion et réessaie.",
       "startUnavailableText": "Le paiement est momentanément indisponible : réessaie un peu plus tard. Tu n’as pas été débité.",
@@ -2366,7 +2378,9 @@
       "replaced": "Remplacé dans le programme : {from} → {to}",
       "undo": "Annuler",
       "open": "Mon programme",
-      "failed": "Impossible d’enregistrer le programme. Vérifie ta connexion et réessaie."
+      "failed": "Impossible d’enregistrer le programme. Vérifie ta connexion et réessaie.",
+      "forbidden": "Mon programme est une fonction du Pass Nouvel An",
+      "getPass": "Obtenir le Pass"
     }
   },
   "ratingPage": {

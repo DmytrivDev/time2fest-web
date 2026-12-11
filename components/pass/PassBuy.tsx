@@ -28,7 +28,7 @@ import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices, useSiteState } from '@/lib/api/hooks/site';
 import { passPriceVersion } from '@/lib/offers/prices';
 import { authCodeError } from '@/lib/api/contracts/auth';
-import { authActions, useHasPass, useProfile, useSession } from '@/lib/api/hooks/auth';
+import { authActions, useHasPass, usePassNight, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { usePassStore } from '@/stores/pass';
@@ -639,12 +639,14 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   const devicePass = session?.passOn === 'device' ? session.devicePass : null;
   const since = session?.passSince ?? undefined;
   const links = usePassBuyLinks();
+  // П-ДЗ 1: свято паса з `passNight` сервера замість «до кінця сезону».
+  const night = usePassNight();
   const date = since !== undefined ? new Intl.DateTimeFormat(inSiteLocale({ uk: 'uk-UA', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' }), { day: 'numeric', month: 'long' }).format(since) : null;
   return (
     <div className={col(variant)} data-phase="active">
       <div className={s.activeHead}>
         {/* Без іконки квитка: вона вже в заголовку вікна й у герої сторінки (v102). */}
-        <span className={s.eyebrow}>{t('activeEyebrow')}</span>
+        <span className={s.eyebrow}>{night ? t('activeEyebrowNight', { night }) : t('activeEyebrow')}</span>
         <span className={s.activeBadge}>
           <Icon name="tick" size={14} />
           {p('active')}
@@ -655,10 +657,12 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
       </h3>
       <p className={s.text}>
         {devicePass && date
-          ? t.rich('activeTextGuestDevice', { date, email: devicePass.email, b: Bold })
+          ? t.rich(night ? 'activeTextGuestDeviceNight' : 'activeTextGuestDevice', { date, email: devicePass.email, b: Bold })
           : user && date
-            ? t.rich('activeText', { date, email: user.email, b: Bold })
-            : t('activeTextDevice')}
+            ? t.rich(night ? 'activeTextNight' : 'activeText', { date, email: user.email, b: Bold })
+            : night
+              ? t('activeTextDeviceNight', { night })
+              : t('activeTextDevice')}
       </p>
       <DoneButton variant={variant} onDone={onDone} mt={20} homeLabel={t('toHome')} />
       {variant === 'page' ? (

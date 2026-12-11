@@ -241,6 +241,10 @@
   align-items: center;
   gap: 14px;
 }
+/* П-ДЗ 3–4: помилка Google (`google-taken`, `last-method`) одразу під рядком Google. */
+.googleErr {
+  padding-bottom: 12px;
+}
 
 /* Плашка пасу. */
 .plaque {
@@ -800,15 +804,25 @@
   .plaque {
     flex-wrap: wrap;
   }
-  /* Стан №9 (pdz-09-refunded.p390): назва в один рядок, чип «вимкнено» під нею. */
+  /* Правка власника 2026-11-26 (pdz-09-refunded.p390): на телефоні «Новорічний пас» — в один рядок, позначка стану
+     (активний / неактивний / вимкнено / на цьому пристрої) — під назвою, далі текст. Передстартовий сайт має свій вигляд. */
+  :global(html:not([data-locale-status])) .plaqueTitle,
   .plaque[data-pass='refunded'] .plaqueTitle {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
+    white-space: nowrap;
   }
   .plaqueActs {
     width: 100%;
     justify-content: flex-end;
+  }
+  /* П-ДЗ 4 (pdz-04-last-method.p390): «Відключити» — під «Підключено». */
+  .acts {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    margin-left: auto;
   }
   /* Передстарт (5.19): кнопка — зліва, на рівні з текстом (після значка 48 px і проміжку 16 px). */
   :global(html[data-locale-status]) .plaqueActs {

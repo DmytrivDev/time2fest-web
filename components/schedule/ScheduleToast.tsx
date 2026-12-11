@@ -14,6 +14,7 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { useOverActions } from '@/components/room/RoomTray';
 import { useChatColumn } from '@/components/shell/OverlayManager';
+import { useOpenPassWindow } from '@/components/pass/PassWindow';
 import { profileActions } from '@/lib/api/hooks/auth';
 import { hideScheduleToast, SCHEDULE_TOAST_MS, useScheduleToast } from './toastStore';
 import s from './schedule.module.css';
@@ -26,6 +27,7 @@ export function ScheduleToast() {
   const active = !!toast;
   const { box, overVideo } = useBarGeometry(el, column, active);
   const overActions = useOverActions(el, active);
+  const openPass = useOpenPassWindow();
 
   useEffect(() => {
     if (!toast) return;
@@ -44,13 +46,28 @@ export function ScheduleToast() {
       data-schedule-toast=""
       data-hidden={overVideo || overActions || (column && !box) ? 'true' : undefined}
       style={style}
-      className={cn(s.toast, !column && s.toastPhone)}
+      data-forbidden={toast.forbidden ? '' : undefined}
+      className={cn(s.toast, !column && s.toastPhone, toast.forbidden && s.toastForbidden)}
     >
       <span aria-hidden="true" className={s.toastIcon}>
         <Icon name={toast.failed ? 'alert' : 'calendar-check'} size={18} />
       </span>
       <span className={s.toastText}>{toast.text}</span>
-      {toast.failed ? null : (
+      {/* П-ДЗ 5: графік — функція паса; одна дія «Отримати пас» (вікно паса, як «Оформити пас»). */}
+      {toast.forbidden ? (
+        <button
+          type="button"
+          data-action="schedule-get-pass"
+          onClick={() => {
+            hideScheduleToast();
+            openPass();
+          }}
+          className={cn('t2f-focus t2f-press', s.toastUndo)}
+        >
+          {t('getPass')}
+        </button>
+      ) : null}
+      {toast.failed || toast.forbidden ? null : (
         <button
           type="button"
           data-action="schedule-undo"
@@ -65,12 +82,12 @@ export function ScheduleToast() {
         </button>
       )}
       {/* Перехід у «Мій графік» поруч із «Повернути» (власник 2026-11-15, п. 18). */}
-      {toast.failed ? null : (
+      {toast.failed || toast.forbidden ? null : (
         <NextLink href="/schedule/" data-action="schedule-open" onClick={hideScheduleToast} className={cn('t2f-focus t2f-press', s.toastUndo, s.toastLink)}>
           {t('open')}
         </NextLink>
       )}
-      <span aria-hidden="true" className={s.toastBar} />
+      {toast.forbidden ? null : <span aria-hidden="true" className={s.toastBar} />}
     </div>
   );
 }
