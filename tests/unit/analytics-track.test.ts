@@ -38,7 +38,13 @@ describe('GA4 events wrapper', () => {
     (window as W).gtag = gtag;
     trackPassPurchase('ord_42', { amount: 700, currency: 'USD' });
     trackPassPurchase('ord_42', { amount: 700, currency: 'USD' });
-    expect(gtag).toHaveBeenCalledTimes(1);
+    expect(gtag).toHaveBeenCalledTimes(2);
+    expect(gtag).toHaveBeenCalledWith('event', 'conversion', {
+      send_to: 'AW-18629396059/6BHfCInZssodENuMmLNF',
+      value: 7,
+      currency: 'USD',
+      transaction_id: 'ord_42',
+    });
     expect(gtag).toHaveBeenCalledWith('event', 'purchase', {
       transaction_id: 'ord_42',
       value: 7,
@@ -46,7 +52,8 @@ describe('GA4 events wrapper', () => {
       items: [{ item_id: 'new-year-pass', item_name: 'New Year Pass', price: 7, quantity: 1 }],
     });
     trackPassPurchase('ord_43');
-    expect(gtag).toHaveBeenLastCalledWith('event', 'purchase', expect.objectContaining({ transaction_id: 'ord_43', value: 7 }));
+    expect(gtag).toHaveBeenCalledWith('event', 'purchase', expect.objectContaining({ transaction_id: 'ord_43', value: 7 }));
+    expect(gtag).toHaveBeenLastCalledWith('event', 'conversion', expect.objectContaining({ transaction_id: 'ord_43', value: 7 }));
   });
 
   it('begin_checkout waits for event_callback before leaving', async () => {

@@ -62,6 +62,9 @@ export const PASS_CURRENCY = 'USD';
 
 const PURCHASE_KEY = 't2f:ga-purchase:';
 
+/** Конверсія «Покупка — Новорічний пас» у Google Ads (ідентифікатор і мітка не секрет — вони у коді сторінки). */
+export const ADS_PURCHASE_SEND_TO = 'AW-18629396059/6BHfCInZssodENuMmLNF';
+
 /**
  * `purchase` за оплачене замовлення паса — один раз на замовлення (сторінку повернення перезавантажили, замовлення
  * прийшло і з повернення, і з каналу вікна — друга подія не йде). `transaction_id` — номер замовлення сервера.
@@ -82,6 +85,8 @@ export function trackPassPurchase(orderId: string, price?: { amount: number; cur
     currency: price?.currency ?? PASS_CURRENCY,
     items: [{ ...PASS_ITEM, price: value, quantity: 1 }],
   });
+  // Та сама покупка — конверсією в Google Ads (тег Google Ads стоїть у контейнері GTM; згоду вирішує Consent Mode).
+  trackEvent('conversion', { send_to: ADS_PURCHASE_SEND_TO, value, currency: price?.currency ?? PASS_CURRENCY, transaction_id: orderId });
 }
 
 /**
