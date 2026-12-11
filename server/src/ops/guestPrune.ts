@@ -7,8 +7,11 @@
  * guests kept for other data never starve the rest (S10-09).
  * SPEC-11 W29 ([П-5], AC-31, AC-50): `profile`/`bans` data does not keep a guest; `held` (an `auth_link_retries` row
  * from it, or an active unattached pass on its device) does; after a removal `afterGuestRemoved` erases its rights rows.
+ * SPEC-20 (AC-11, FR-PRIV-06): a guest kept for its data but inactive for 13 months is erased through the whole
+ * subject-data registry (`eraseSubject`, which also deletes the guest); a failed erase keeps it for the next run.
  */
 import { GUEST_PRUNE_BATCH, holdsOtherData, isStale, staleBefore } from '../domain/auth/guestPrune';
+import { guestExpiryBefore } from '../domain/privacy/retention';
 import type { SubjectDataResult } from '../platform/subjectData';
 import type { Logger } from '../ports';
 import type { OpsLease } from './ports';
@@ -42,6 +45,8 @@ export interface GuestPruneJobDeps {
   held?(guestId: string): Promise<boolean>;
   /** Runs after the guest was deleted (its profile and bans rows; nick released). */
   afterGuestRemoved?(guestId: string): Promise<void>;
+  /** Erases a guest with data through every subject-data handler, the guest itself last (SPEC-20 AC-11); true = done. */
+  eraseSubject?(guestId: string): Promise<boolean>;
   log: Logger;
 }
 
@@ -58,6 +63,8 @@ export function createGuestPruneJob(deps: GuestPruneJobDeps): GuestPruneJob {
       let removed = 0;
       let kept = 0;
       let failed = 0;
+      let expired = 0;
+      const expireBefore = guestExpiryBefore(now);
       const batch = await deps.guests.staleGuests(before, GUEST_PRUNE_BATCH, cursor);
       cursor = batch.length < GUEST_PRUNE_BATCH ? undefined : batch[batch.length - 1]?.cursor;
       for (const guest of batch) {
@@ -67,13 +74,16 @@ export function createGuestPruneJob(deps: GuestPruneJobDeps): GuestPruneJob {
           failed += 1;
           continue;
         }
-        if (holdsOtherData(exported.results, deps.ownCapability)) {
-          kept += 1;
-          continue;
-        }
-        const keptBy = deps.held ? await deps.held(guest.id).catch(() => null) : false;
+        const expiring = deps.eraseSubject !== undefined && guest.lastActiveAtMs < expireBefore;
+        const keptBy = holdsOtherData(exported.results, deps.ownCapability) ? true : deps.held ? await deps.held(guest.id).catch(() => null) : false;
         if (keptBy === null) {
           failed += 1;
+          continue;
+        }
+        if (keptBy && expiring) {
+          // 13 months without activity: the Privacy policy's limit for a guest session, whatever it holds.
+          if (await deps.eraseSubject!(guest.id).catch(() => false)) expired += 1;
+          else failed += 1;
           continue;
         }
         if (keptBy) {
@@ -86,7 +96,7 @@ export function createGuestPruneJob(deps: GuestPruneJobDeps): GuestPruneJob {
         }
       }
       if (failed > 0) deps.log.warn({ event: 'auth-guest-prune', outcome: 'export-failed', failed });
-      return { result: 'pruned', removed, kept, failed };
+      return expired > 0 ? { result: 'pruned', removed, kept, failed, expired } : { result: 'pruned', removed, kept, failed };
     },
     async release() {
       await deps.lease.release('ops-auth').catch(() => {});

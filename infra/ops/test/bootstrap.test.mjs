@@ -27,12 +27,13 @@ const UFW_ACTIVE = [
   '',
 ].join('\n');
 /** Прапорець стану вузла для кожного кроку. */
-const FLAG = /** @type {Record<string, 'user' | 'docker' | 'dir' | 'ufw' | 'swap' | 'time' | 'sshd'>} */ ({
+const FLAG = /** @type {Record<string, 'user' | 'docker' | 'dir' | 'ufw' | 'swap' | 'journal' | 'time' | 'sshd'>} */ ({
   'deploy-user': 'user',
   docker: 'docker',
   'node-dir': 'dir',
   firewall: 'ufw',
   swap: 'swap',
+  journald: 'journal',
   'time-sync': 'time',
   sshd: 'sshd',
 });
@@ -49,10 +50,10 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /**
  * Підставний вузол: стан, виклики `{ user, kind, step }`, транспорти від імені користувача.
- * @param {Partial<{ user: boolean, docker: boolean, dir: boolean, ufw: boolean, swap: boolean, time: boolean, tracking: string, trackingCode: number, sshd: boolean, rootRefused: boolean, deployLogin: boolean, sshdVerifyFails: boolean, dropIn: boolean }>} [o]
+ * @param {Partial<{ user: boolean, docker: boolean, dir: boolean, ufw: boolean, swap: boolean, journal: boolean, time: boolean, tracking: string, trackingCode: number, sshd: boolean, rootRefused: boolean, deployLogin: boolean, sshdVerifyFails: boolean, dropIn: boolean }>} [o]
  */
 function fakeNode(o = {}) {
-  const st = { user: false, docker: false, dir: false, ufw: false, swap: false, time: false, tracking: TRACKING_OK, trackingCode: 0, sshd: false, rootRefused: false, deployLogin: true, sshdVerifyFails: false, dropIn: false, ...o };
+  const st = { user: false, docker: false, dir: false, ufw: false, swap: false, journal: false, time: false, tracking: TRACKING_OK, trackingCode: 0, sshd: false, rootRefused: false, deployLogin: true, sshdVerifyFails: false, dropIn: false, ...o };
   /** @type {{ user: string, kind: string, step: string, inputLength: number }[]} */
   const calls = [];
   /** @param {string} user @param {string[]} argv @returns {{ kind: string, step: string, code: number, stdout?: string }} */
@@ -131,7 +132,7 @@ describe('ops bootstrap', () => {
   it('prepares a fresh node in order: user, Docker, dir, firewall, swap, time-sync, deploy login, sshd', async () => {
     const n = fakeNode();
     expect(await main(BOOT, n.deps)).toBe(0);
-    expect(applied(n)).toEqual(['deploy-user', 'docker', 'node-dir', 'firewall', 'swap', 'time-sync', 'sshd']);
+    expect(applied(n)).toEqual(['deploy-user', 'docker', 'node-dir', 'firewall', 'swap', 'journald', 'time-sync', 'sshd']);
 
     // Крок 7 (вхід deploy) — після брандмауера й підкачки і до будь-якого виклику кроку sshd.
     expect(n.calls.map((c) => `${c.user}:${c.kind}:${c.step}`).indexOf('deploy:login:deploy')).toBeGreaterThan(
@@ -148,8 +149,8 @@ describe('ops bootstrap', () => {
     const text = n.out.join('\n');
     expect(text).toContain(FINGERPRINT);
     expect(text).toContain('bootstrap: 5 swap — зроблено');
-    expect(text).toContain('bootstrap: 7 deploy-login — вхід deploy працює');
-    expect(text).toContain('bootstrap: 8 sshd — зроблено');
+    expect(text).toContain('bootstrap: 8 deploy-login — вхід deploy працює');
+    expect(text).toContain('bootstrap: 9 sshd — зроблено');
     expect(text).toContain('bootstrap: готово');
     expect(n.fx.calls[0].argv).toEqual(['ssh-keygen', '-l', '-F', HOST, '-f', path.join(n.stateRoot, 'known_hosts')]);
   });
@@ -163,7 +164,7 @@ describe('ops bootstrap', () => {
     expect(seq.slice(at + 1).filter((x) => x.startsWith('root:'))).toEqual([]);
     // Після sshd — лише вхід deploy, і він не перший: перевірка ззовні.
     expect(seq.slice(at + 1)).toEqual(['deploy:login:deploy', 'deploy:measure:tracking']);
-    expect(n.out.join('\n')).toContain('bootstrap: 8 sshd — зроблено');
+    expect(n.out.join('\n')).toContain('bootstrap: 9 sshd — зроблено');
     expect(n.err).toEqual([]);
     expect(n.st.dropIn).toBe(true);
     // Перевірка дійсної конфігурації стоїть у команді apply після reload.
@@ -175,7 +176,7 @@ describe('ops bootstrap', () => {
   it('L2: a failing in-connection check fails the step with the real exit code and removes the drop-in', async () => {
     const n = fakeNode({ sshdVerifyFails: true });
     expect(await main(BOOT, n.deps)).toBe(1);
-    expect(n.err.join('\n')).toContain('8 sshd (SSH: без входу root і паролів) не вдався (код 1)');
+    expect(n.err.join('\n')).toContain('9 sshd (SSH: без входу root і паролів) не вдався (код 1)');
     expect(n.st.dropIn).toBe(false);
     expect(n.st.sshd).toBe(false);
     const seq = n.calls.map((c) => `${c.user}:${c.kind}:${c.step}`);
@@ -187,21 +188,21 @@ describe('ops bootstrap', () => {
   it('never runs step 8 (sshd) when the deploy login check fails', async () => {
     const n = fakeNode({ deployLogin: false });
     expect(await main(BOOT, n.deps)).toBe(1);
-    expect(applied(n)).toEqual(['deploy-user', 'docker', 'node-dir', 'firewall', 'swap', 'time-sync']);
+    expect(applied(n)).toEqual(['deploy-user', 'docker', 'node-dir', 'firewall', 'swap', 'journald', 'time-sync']);
     expect(n.calls.some((c) => c.step === 'sshd')).toBe(false);
     expect(n.st.sshd).toBe(false);
     expect(n.err.join('\n')).toContain('вхід root НЕ вимкнено');
   });
 
   it('with every check already passing makes 0 mutating calls and reports `без змін`', async () => {
-    const n = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, time: true, sshd: true });
+    const n = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, journal: true, time: true, sshd: true });
     expect(await main(BOOT, n.deps)).toBe(0);
     expect(applied(n)).toEqual([]);
     expect(n.out.join('\n')).toContain('bootstrap: без змін');
   });
 
   it('when root is refused on rerun, checks as deploy only and reports `без змін`', async () => {
-    const n = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, time: true, sshd: true, rootRefused: true });
+    const n = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, journal: true, time: true, sshd: true, rootRefused: true });
     expect(await main(BOOT, n.deps)).toBe(0);
     expect(applied(n)).toEqual([]);
     expect(n.calls.filter((c) => c.user === 'root').map((c) => c.kind)).toEqual(['login']);
@@ -333,7 +334,7 @@ describe('swap step (owner decision 2026-11-17: 1 vCPU / 2 GB node)', () => {
   });
 
   it('a node that already has swap: the step is skipped without an apply call', async () => {
-    const n = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, time: true });
+    const n = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, journal: true, time: true });
     expect(await main(BOOT, n.deps)).toBe(0);
     expect(applied(n)).toEqual(['sshd']);
     expect(n.out.join('\n')).toContain('bootstrap: 5 swap — вже зроблено');
@@ -368,7 +369,7 @@ describe('time-sync step (O·P16, AC-6, AC-7)', () => {
 
   it('runs after swap and before sshd', () => {
     const ids = ROOT_STEPS.map((x) => x.id);
-    expect(ids.indexOf('time-sync')).toBe(ids.indexOf('swap') + 1);
+    expect(ids.indexOf('time-sync')).toBe(ids.indexOf('journald') + 1);
     expect(ids.indexOf('time-sync')).toBeLessThan(ids.indexOf('sshd'));
   });
 
@@ -398,7 +399,7 @@ describe('time-sync step (O·P16, AC-6, AC-7)', () => {
     const n = fakeNode();
     expect(await main(BOOT, n.deps)).toBe(0);
     expect(n.out).toContain('CHRONY offset_ms=12');
-    expect(n.out.join('\n')).toContain('bootstrap: 6 time-sync — зроблено');
+    expect(n.out.join('\n')).toContain('bootstrap: 7 time-sync — зроблено');
   });
 
   it('offset 150 ms: non-zero exit with the time-state message', async () => {
@@ -415,10 +416,10 @@ describe('time-sync step (O·P16, AC-6, AC-7)', () => {
   });
 
   it('already prepared node (root refused): the measurement still runs and gates the result', async () => {
-    const ok = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, time: true, sshd: true, rootRefused: true });
+    const ok = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, journal: true, time: true, sshd: true, rootRefused: true });
     expect(await main(BOOT, ok.deps)).toBe(0);
     expect(ok.out).toContain('CHRONY offset_ms=12');
-    const bad = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, time: true, sshd: true, rootRefused: true, trackingCode: 1 });
+    const bad = fakeNode({ user: true, docker: true, dir: true, ufw: true, swap: true, journal: true, time: true, sshd: true, rootRefused: true, trackingCode: 1 });
     expect(await main(BOOT, bad.deps)).toBe(1);
     expect(bad.err.join('\n')).toContain('chrony не працює');
   });

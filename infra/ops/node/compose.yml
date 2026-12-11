@@ -9,6 +9,11 @@ services:
     # postgres:17.12-alpine (індексний дайджест, linux/amd64 + arm64)
     image: postgres:17.12-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
     restart: unless-stopped
+    # Журнали — у journald, строк 14 днів задає node:bootstrap (SPEC-20 AC-14, AC-15).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
     env_file: postgres.env
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -25,6 +30,11 @@ services:
     # redis:7.4.12-alpine (індексний дайджест, linux/amd64 + arm64)
     image: redis:7.4.12-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
+    # Журнали — у journald, строк 14 днів задає node:bootstrap (SPEC-20 AC-14, AC-15).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
     env_file: redis.env
     # Пароль (S1) — з redis.env у файл налаштувань контейнера, не в argv процесу; без пароля Redis не стартує.
     # Далі — штатний docker-entrypoint.sh образу (власник /data, перехід на користувача redis).
@@ -51,6 +61,11 @@ services:
     # centrifugo/centrifugo:v6.10.3 (індексний дайджест, linux/amd64 + arm64) — та сама версія, що в docker-compose.yml
     image: centrifugo/centrifugo:v6.10.3@sha256:33fdbbce7d195dde316cbde17bc1d2a17b9e345de82799d1ec3c2bb8916e3803
     restart: unless-stopped
+    # Журнали — у journald, строк 14 днів задає node:bootstrap (SPEC-20 AC-14, AC-15).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
     command: centrifugo
     # Ключі (HMAC токенів, ключ API) і адреса рушія з паролем Redis — у centrifugo.env (`edge-secret --generate`).
     env_file: centrifugo.env
@@ -95,6 +110,11 @@ services:
   server:
     image: t2f-server:${T2F_SERVER_SHA:?set by ops}
     restart: unless-stopped
+    # Журнали — у journald, строк 14 днів задає node:bootstrap (SPEC-20 AC-14, AC-15).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
     env_file: server.env
     environment:
       T2F_ENV: ${T2F_ENV:?set by ops}
@@ -123,6 +143,11 @@ services:
     # cloudflare/cloudflared (той самий дайджест, що в infra/cloudflare)
     image: cloudflare/cloudflared@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
     restart: unless-stopped
+    # Журнали — у journald, строк 14 днів задає node:bootstrap (SPEC-20 AC-14, AC-15).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
     command: tunnel --no-autoupdate run
     env_file: cloudflared.env
     mem_limit: 128m

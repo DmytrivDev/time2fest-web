@@ -11,6 +11,7 @@
  * `chat-reports` states the retention of reports (30 days after the holiday; purge job SPEC-20).
  * SPEC-19: handler `notifications` (`notifications/subjectData.ts`; items and settings, erase deletes both).
  * SPEC-17: handler `orders` (`payments/subjectData.ts`; export, erase = anonymise — rows kept 3 years for accounting, К5).
+ * SPEC-20: handler `events` (`privacy/eventsSubjectData.ts`; the subject id leaves the payloads of the event outbox).
  */
 import { rightsDbOf } from '../auth/pool';
 import { requireSubjectDataDeps } from '../auth/scope';
@@ -25,6 +26,7 @@ import { createNotificationsSubjectData } from '../notifications/subjectData';
 import { createRatingSubjectData } from '../rating/subjectData';
 import { createOrdersSubjectData } from '../payments/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
+import { createEventsSubjectData } from '../privacy/eventsSubjectData';
 import { assertRegistry } from '../platform/registry';
 import type { SubjectDataRow } from '../platform/subjectData';
 
@@ -66,8 +68,12 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     declarative: true,
     retention: CHAT_RETENTION,
     description:
-      'Chat reports (`chat_reports`: message, reporter subject, room, time): handled by the `chat` row — export lists the reports of the subject, erase/anonymise replaces the reporter with `erased:<uuid>` so queue counts stay. Kept 30 days after the holiday (purge job: SPEC-20).',
+      'Chat reports (`chat_reports`: message, reporter subject, room, time): handled by the `chat` row — export lists the reports of the subject, erase/anonymise replaces the reporter with `erased:<uuid>` so queue counts stay. Kept 30 days after the holiday (`privacy-retention` deletes them with their message, SPEC-20).',
   },
+  createEventsSubjectData(async () => {
+    const deps = requireSubjectDataDeps();
+    return { db: await rightsDbOf(deps), now: () => deps.clock.now() };
+  }),
   {
     capability: 'ip-day-fingerprint',
     declarative: true,

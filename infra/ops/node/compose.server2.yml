@@ -7,6 +7,11 @@ services:
   server:
     image: t2f-server:${T2F_SERVER_SHA:?set by ops}
     restart: unless-stopped
+    # Журнали — у journald, строк 14 днів задає node:bootstrap (SPEC-20 AC-14, AC-15).
+    logging:
+      driver: journald
+      options:
+        tag: '{{.Name}}'
     env_file: server.env
     environment:
       T2F_ENV: ${T2F_ENV:?set by ops}

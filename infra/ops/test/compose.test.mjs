@@ -84,6 +84,14 @@ describe('node compose.yml', () => {
     }
   });
 
+  it('SPEC-20 AC-14: every service logs to journald (14-day retention set by node:bootstrap)', () => {
+    for (const [name, body] of Object.entries(c.services)) {
+      const at = body.findIndex((l) => /^ {4}logging:\s*$/.test(l));
+      expect(at, name).toBeGreaterThan(-1);
+      expect(body[at + 1], name).toMatch(/^ {6}driver:\s*journald\s*$/);
+    }
+  });
+
   it('keeps postgres and redis on backend only, server off any open network but egress', () => {
     expect(networksOf(c.services.postgres)).toEqual(['backend']);
     expect(networksOf(c.services.redis)).toEqual(['backend']);

@@ -26,9 +26,12 @@ import type { CatalogCopyDeps } from './catalog/copy';
 import { realClock } from './clock';
 import { counterOf, quotaDay } from './domain/live/quota';
 import { MICROS_PER_USD, periodsAt } from './domain/moderation/spend';
-import { alarmStoreOf, catalogStoreOf, presenceOf } from './endpoints/deps';
+import { alarmStoreOf, catalogStoreOf, presenceOf, seasonCtxOf } from './endpoints/deps';
 import { rightsDbOf } from './auth/pool';
 import { createPresenceRetention } from './presence/retention';
+import { createPrivacyRetentionJob } from './privacy/retention';
+import { celebrationWindow } from './domain/ops/schedule';
+import { seasonEndMs } from './domain/rights/passSeason';
 import type { AppEnv, Deps } from './endpoints/types';
 import { createBackupJob, type BackupDeps } from './ops/backup';
 import { keyIdOf, parseBackupKey } from './ops/backupFormat';
@@ -38,7 +41,7 @@ import { createMailPlanJob } from './ops/mailPlan';
 import { createGuestPruneJob } from './ops/guestPrune';
 import { createLinkRetryJob } from './ops/linkRetry';
 import { createLinkRetryPorts } from './auth/merge';
-import { authGuestKeep, createAuthGuestStore, runSubjectDataInScope } from './auth/subjectData';
+import { AUTH_CAPABILITY, authGuestKeep, createAuthGuestStore, runSubjectDataInScope } from './auth/subjectData';
 import { GUEST_PRUNE_IGNORED } from './domain/auth/guestPrune';
 import { subjectDataRegistry } from './registries/subjectData';
 import type { Logger } from './ports';
@@ -155,6 +158,14 @@ export function opsRunnerDepsOf(deps: Deps, ops: OpsWiring, payload: () => Promi
       exportSubject: (id) => runSubjectDataInScope(deps, 'export', id, deps.subjectData ?? subjectDataRegistry),
       ownCapability: GUEST_PRUNE_IGNORED,
       ...authGuestKeep(() => deps),
+      // SPEC-20 AC-11: 13 months without activity — every handler erases, the guest itself (`auth`) last, like `POST /api/me/delete`.
+      async eraseSubject(id) {
+        const rows = deps.subjectData ?? subjectDataRegistry;
+        const first = await runSubjectDataInScope(deps, 'erase', id, rows.filter((r) => r.capability !== AUTH_CAPABILITY));
+        if (!first.ok) return false;
+        const last = await runSubjectDataInScope(deps, 'erase', id, rows.filter((r) => r.capability === AUTH_CAPABILITY));
+        return last.ok;
+      },
       log: deps.log,
     }),
     // Guest-merge retries (SPEC-11 W29b): `deps.authLinks` read per run.
@@ -170,6 +181,23 @@ export function opsRunnerDepsOf(deps: Deps, ops: OpsWiring, payload: () => Promi
       });
       return { run: () => job.run(deps.clock.now()) };
     })(),
+    // Privacy-policy retention (SPEC-20 AC-1): wall clock (the `now` the ticker or the door passes).
+    privacyRetention: createPrivacyRetentionJob({
+      lease: ops.lease,
+      db: () => rightsDbOf(deps),
+      async window(now) {
+        let zones: { zones: { midnightMs: number }[] } | null = null;
+        try {
+          const stored = await catalogStoreOf(deps).read();
+          if (stored.season) zones = { zones: stored.zones.map((z) => ({ midnightMs: Date.parse(str(z.midnightUtc)) })).filter((z) => Number.isFinite(z.midnightMs)) };
+        } catch {
+          zones = null;
+        }
+        return celebrationWindow(zones, now);
+      },
+      seasonEnd: (key) => seasonEndMs(key, seasonCtxOf(deps)),
+      log: deps.log,
+    }),
     sources: {
       async zones() {
         const stored = await catalogStoreOf(deps).read();

@@ -392,6 +392,9 @@ Docker, створює каталог вузла, закриває брандм�
 `bootstrap` переводить на `allow` одним рядком команди (спершу `allow`, потім видалення `limit`). Ще до SSH-кроку він вмикає підкачку
 (вузол 1 vCPU / 2 GB, рішення 2026-11-17): файл `/swapfile` на 2 GB (режим 600, рядок у `/etc/fstab`) і
 `vm.swappiness=10` у `/etc/sysctl.d/99-t2f-swap.conf`; якщо `swapon --show` уже показує `/swapfile`, файл не чіпається.
+Далі — журнали (SPEC-20): `/etc/systemd/journald.conf.d/99-t2f.conf` з `MaxRetentionSec=14day`, `MaxFileSec=1day`,
+`SystemMaxUse=1G` і перезапуск journald; сервіси compose пишуть журнали драйвером `journald`, тож журнали контейнерів
+живуть 14 днів, як обіцяє Політика приватності. На вже підготовленому вузлі цей крок робить повторний `bootstrap`.
 Вузол realtime (`capacity realtime-create`) проходить той самий перелік кроків. Якщо `--host` — ім’я, `bootstrap`
 з’єднується з уже перевіреною IPv4-адресою цього імені (`-o HostKeyAlias=<ім’я>`, тож `known_hosts` лишається за
 іменем), а не розв’язує ім’я вдруге; ім’я без IPv4-адреси — код 2.

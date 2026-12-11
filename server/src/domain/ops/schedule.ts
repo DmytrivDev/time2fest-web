@@ -21,8 +21,8 @@ const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 /** Запізнення, з яким пропущений слот ще надсилається (AC-21). */
 export const MISSED_SLOT_GRACE_MS = 10 * MIN;
-/** Скільки днів живуть `log`-тривоги (AC-12). */
-export const LOG_ALARM_RETENTION_MS = 30 * DAY;
+/** Скільки днів живуть `log`-тривоги (AC-12; SPEC-20 AC-13: 14 днів, як журнали сервера в Політиці приватності). */
+export const LOG_ALARM_RETENTION_MS = 14 * DAY;
 export const STALE_OUTSIDE_WINDOW_MS = 26 * HOUR;
 export const STALE_IN_WINDOW_MS = 2 * HOUR;
 
