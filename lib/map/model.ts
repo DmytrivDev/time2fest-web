@@ -34,6 +34,11 @@ export interface MapCountry {
   place?: string;
   /** Регіони країни (США, SPEC-24) з північчю в цьому поясі — у порядку `regions.json`; на мапі кожен — своя область. */
   regions?: MapRegion[];
+  /**
+   * Головне місто країни в поясі для другого рядка шапки вікна країни («Україна / Київ», власник 2026-12-11).
+   * Немає, якщо міста немає: назва збігається з назвою країни мовою сторінки або це острів чи архіпелаг (`NO_CITY_IDS`).
+   */
+  headCity?: string;
 }
 
 /** Регіон США на мапі: своя область суходолу (`zonemap.json`, `countries[].region`), своє вікно країни. */
@@ -113,6 +118,14 @@ export interface MapModel {
   cities: MapCity[];
 }
 
+/**
+ * «Міста» в даних, що насправді — острів, архіпелаг чи атол без названого міста: рядок міста в шапці не показуємо,
+ * щоб не вигадувати назву (2026-12-11).
+ */
+export const NO_CITY_IDS: ReadonlySet<string> = new Set([
+  'christmas', 'norfolk', 'isle-of-man', 'st-helena', 'south-georgia', 'pitcairn', 'chagos', 'kerguelen', 'tongatapu',
+]);
+
 export const countryPath = (slug: string): string => `/country/${slug}/`;
 
 /**
@@ -143,9 +156,15 @@ export function buildMapModel(data: Dataset): MapModel {
       const own = streamCities.filter((c) => c.countryIso === iso);
       return (own.find((c) => c.isCountryMain) ?? own[0])?.name.uk;
     };
-    const cityOf = (iso: string) => {
+    const mainOf = (iso: string) => {
       const own = zoneCities.filter((c) => c.countryIso === iso);
-      return (own.find((c) => c.isCountryMain) ?? own[0])?.name.uk;
+      return own.find((c) => c.isCountryMain) ?? own[0];
+    };
+    const cityOf = (iso: string) => mainOf(iso)?.name.uk;
+    const headCityOf = (c: { iso: string; name: { uk: string } }) => {
+      const m = mainOf(c.iso);
+      if (!m || NO_CITY_IDS.has(m.id) || m.name.uk.trim().toLowerCase() === c.name.uk.trim().toLowerCase()) return undefined;
+      return m.name.uk;
     };
     const zoneEvents = data.events.filter((e) => e.zoneId === z.id);
     // Вікно країни: трансляції (головне місто — першим), події для штампа, тиха зустріч.
@@ -208,6 +227,7 @@ export function buildMapModel(data: Dataset): MapModel {
         gender: c.gender,
         ...(mainCityOf(c.iso) ? { mainCity: mainCityOf(c.iso) } : {}),
         ...(cityOf(c.iso) ? { city: cityOf(c.iso) } : {}),
+        ...(headCityOf(c) ? { headCity: headCityOf(c) } : {}),
         ...countryExtras(c.iso),
         ...pageExtras(c),
       }));

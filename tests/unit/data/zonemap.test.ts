@@ -136,6 +136,17 @@ describe('zonemap.json', () => {
     expect(model.cities.find((c) => c.id === 'boston')!.regionId).toBe('new-england');
   });
 
+  it('модель мапи: головне місто країни для шапки вікна; немає міста — немає рядка', () => {
+    const model = buildMapModel(getData());
+    const at = (zoneId: string, iso: string) => model.zones.find((z) => z.id === zoneId)!.countries.find((c) => c.iso === iso)!;
+    expect(at('utc+0200', 'UA').headCity).toBe('Київ');
+    expect(at('utc+0100', 'DE').headCity).toBe('Берлін');
+    expect(at('utc+0300', 'SA').headCity).toBe('Ер-Ріяд');
+    // Назва міста = назва країни (Кувейт) або острів замість міста (Острів Різдва) — рядка немає.
+    expect(at('utc+0300', 'KW').headCity).toBeUndefined();
+    expect(at('utc+0700', 'CX').headCity).toBeUndefined();
+  });
+
   it('Лондон стоїть там, де на мапі Великої Британії (46.6 % / ~33 %)', () => {
     const london = allCities.find((c) => c.id === 'london')!;
     const p = pointToPercent(london.mapPoint, geo.meta);

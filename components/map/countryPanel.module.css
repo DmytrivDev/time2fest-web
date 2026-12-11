@@ -29,7 +29,7 @@
   color: var(--color-text);
   text-decoration: none;
 }
-/* Місце сторінки в шапці (регіон США, місто поясу): два рядки — країна й місце (варіанти — `PanelName`). */
+/* Місце сторінки в шапці (регіон США, місто поясу): два рядки — країна й під нею місце (`PanelName`). */
 .nameStack {
   display: flex;
   flex-direction: column;

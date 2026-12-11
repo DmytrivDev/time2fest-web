@@ -109,6 +109,9 @@ export function CountryPanel({
 }: CountryPanelProps) {
   const locale = useLocale();
   const country = region ? regionCountry(countryProp, region, regionName(region.id, locale)) : countryProp;
+  // Другий рядок шапки: регіон США — «Техас · Даллас»; пояс країни з кількома сторінками — місто поясу; інакше — головне
+  // місто країни («Україна / Київ», власник 2026-12-11). Немає міста — немає рядка.
+  const headLine = region ? `${country.place} · ${region.city}` : (country.place ?? country.headCity);
   const zoneBtnRef = useTakeFocus(takeFocus, `${zone.id}:${country.iso}`);
   const t = useTranslations('liveMap.country');
   const tPre = useTranslations('prefest.map');
@@ -127,12 +130,12 @@ export function CountryPanel({
       {pageLinked ? (
         <NextLink href={country.href} className={cn('t2f-focus', m.nameLink)} data-country-page-link="">
           <Flag code={country.flagCode} diameter={phone ? 32 : 40} decorative />
-          <PanelName name={country.name} place={country.place} />
+          <PanelName name={country.name} place={headLine} />
         </NextLink>
       ) : (
         <span className={m.nameLink}>
           <Flag code={country.flagCode} diameter={phone ? 32 : 40} decorative />
-          <PanelName name={country.name} place={country.place} />
+          <PanelName name={country.name} place={headLine} />
         </span>
       )}
       {state === 'live' && streams.length === 0 ? (
@@ -334,42 +337,15 @@ export function CountryPanel({
 }
 
 /**
- * Як показати місце сторінки (регіон США, місто поясу) у шапці вікна країни — варіант на вибір власника (2026-12-11):
- * `inline` — «США · Нова Англія» одним заголовком (довге — у два рядки); `stack` — назва країни, під нею місце;
- * `eyebrow` — над заголовком дрібно країна, заголовок — місце.
+ * Місце сторінки (регіон США, місто поясу) у шапці вікна країни: назва країни заголовком,
+ * під нею дрібніше місце (варіант B, рішення власника 2026-12-11).
  */
-type PlaceHead = 'inline' | 'stack' | 'eyebrow';
-const PLACE_HEAD: PlaceHead = 'inline';
-
-function placeHead(): PlaceHead {
-  // Лише для зйомки варіантів (не в збірці): `localStorage['t2f-place-head']`.
-  if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
-    const v = window.localStorage.getItem('t2f-place-head');
-    if (v === 'inline' || v === 'stack' || v === 'eyebrow') return v;
-  }
-  return PLACE_HEAD;
-}
-
 function PanelName({ name, place }: { name: string; place?: string | undefined }) {
   if (!place) return <h3 className={zp.name}>{name}</h3>;
-  const head = placeHead();
-  if (head === 'stack')
-    return (
-      <h3 className={cn(zp.name, m.nameStack)} data-place-head="stack">
-        <span className={m.nameLine}>{name}</span>
-        <span className={m.placeLine}>{place}</span>
-      </h3>
-    );
-  if (head === 'eyebrow')
-    return (
-      <span className={m.nameStack} data-place-head="eyebrow">
-        <span className={zp.smallCap}>{name}</span>
-        <h3 className={zp.name}>{place}</h3>
-      </span>
-    );
   return (
-    <h3 className={zp.name} data-place-head="inline">
-      {name}{'\u00a0· '}{place}
+    <h3 className={cn(zp.name, m.nameStack)}>
+      <span className={m.nameLine}>{name}</span>
+      <span className={m.placeLine}>{place}</span>
     </h3>
   );
 }
