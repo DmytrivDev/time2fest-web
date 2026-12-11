@@ -170,7 +170,9 @@ describe('PassBuy — картка оформлення', () => {
     expect(screen.getByRole('heading', { name: 'Твій пас уже діє' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Оформити пас/ })).toBeNull();
     expect(screen.getByRole('link', { name: 'На головну' })).toHaveAttribute('href', '/');
-    expect(screen.getByText('Сезон 2026/27')).toBeInTheDocument();
+    // П-ДЗ 1 (рішення власника 2026-11-26): свято паса з `passNight` сесії замість «Сезон 2026/27».
+    expect(screen.getByText('Новий рік 2026/27')).toBeInTheDocument();
+    expect(screen.queryByText(/до кінця сезону/i)).toBeNull();
   });
 
   it('пас уже є, вікно: «Дивитися далі» і «Детальніше про пас», без «Мій паспорт»', () => {

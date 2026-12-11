@@ -183,6 +183,7 @@
     "pass": {
       "title": "Pase de Año Nuevo",
       "active": "activo",
+      "activeNight": "Pase válido para el Año Nuevo {night} · programa, insignia en el chat, modo silencioso",
       "inactive": "inactivo",
       "off": "desactivado",
       "refundedText": "Pago reembolsado, pase desactivado",
@@ -218,6 +219,8 @@
       "googleConnecting": "Te llevamos a Google…",
       "googleLinked": "Conectado",
       "googleDisconnect": "Desconectar",
+      "googleTaken": "Esta cuenta de Google ya está vinculada a otro perfil. Entra con ella o elige otra.",
+      "googleLastMethod": "Es tu único método de acceso. Primero añade un correo; luego podrás desvincular Google.",
       "devices": "Dispositivos",
       "devicesHint": "Cierra sesión en todos los dispositivos donde has entrado",
       "signOutAll": "Cerrar sesión en todos",
@@ -406,6 +409,10 @@
       "live": {
         "title": "Transmisión de mi programa",
         "hint": "Cuando empieza la medianoche de un lugar que añadiste a tu programa"
+      },
+      "reminders": {
+        "title": "Correos de recordatorio",
+        "hint": "Un correo antes de la medianoche en los países que elegiste"
       },
       "stamp": {
         "title": "Sello en el pasaporte",
@@ -1803,6 +1810,7 @@
       "activeNote": "hasta el final de la temporada 2026/27",
       "lead": "Vale durante toda la fiesta; el recorrido y la tarjeta «Mis Años Nuevos» se quedan contigo después",
       "active": "Activo",
+      "activeNight": "Pase válido para el Año Nuevo {night}",
       "ticketLabel": "Pase de Año Nuevo 2026/27",
       "buyTitle": "Conseguir el pase"
     },
@@ -1850,15 +1858,19 @@
       "worksQuiet": "El modo silencioso del chat está en el menú del chat",
       "signedAs": "Ya has iniciado sesión como <b>{email}</b>. El recibo está en tu correo.",
       "activeEyebrow": "Temporada 2026/27",
+      "activeEyebrowNight": "Año Nuevo {night}",
       "activeTitle": "Tu pase ya está activo",
       "activeText": "Hasta el final de la temporada 2026/27. Comprado el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
+      "activeTextNight": "Comprado el {date} con <b>{email}</b>: no hace falta comprarlo otra vez.",
       "activeTextDevice": "Hasta el final de la temporada 2026/27: no hace falta comprarlo otra vez.",
+      "activeTextDeviceNight": "Pase válido para el Año Nuevo {night}: no hace falta comprarlo otra vez.",
       "toHome": "Ir al inicio",
       "passport": "Mi pasaporte de Años Nuevos",
       "sending": "Enviando…",
       "deviceNote": "El pase funciona en este dispositivo. Inicia sesión y lo tendrás en todos tus dispositivos.",
       "deviceSignIn": "Iniciar sesión con un código",
       "activeTextGuestDevice": "Hasta el final de la temporada 2026/27. Pagado el {date} con <b>{email}</b>: el pase funciona en este dispositivo.",
+      "activeTextGuestDeviceNight": "Pagado el {date} con <b>{email}</b>: el pase funciona en este dispositivo.",
       "startFailedTitle": "No se ha podido abrir el pago",
       "startFailedText": "No se ha cobrado nada: la página de pago no se ha abierto. Revisa tu conexión e inténtalo de nuevo.",
       "startUnavailableText": "El pago no está disponible por ahora: inténtalo un poco más tarde. No se ha cobrado nada.",
@@ -2366,7 +2378,9 @@
       "replaced": "Sustituido en el programa: {from} → {to}",
       "undo": "Deshacer",
       "open": "Mi programa",
-      "failed": "No se ha podido guardar el programa. Revisa la conexión e inténtalo de nuevo."
+      "failed": "No se ha podido guardar el programa. Revisa la conexión e inténtalo de nuevo.",
+      "forbidden": "Mi programa es una función del Pase de Año Nuevo",
+      "getPass": "Conseguir el pase"
     }
   },
   "ratingPage": {

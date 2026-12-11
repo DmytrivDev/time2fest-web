@@ -303,7 +303,10 @@ export function ReturnNotice({
     unsubscribed?: boolean;
   } | null>(null);
   useEffect(() => {
-    const p = takeParams(['order', 'signin', 'error', 'new', 'unsubscribed']);
+    // `error` без `signin` — не наше: так повертається прив’язка Google з кабінету (`?error=google-taken`, П-ДЗ 3), її
+    // читає блок «Як ти входиш» (`AccountLogin`).
+    const signin = new URL(window.location.href).searchParams.has('signin');
+    const p = takeParams(signin ? ['order', 'signin', 'error', 'new', 'unsubscribed'] : ['order', 'unsubscribed']);
     if (!p) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразово після монтування: параметри адреси (статичний експорт)
     setRet({

@@ -34,6 +34,8 @@ function sessionOf(a: AuthState): Session {
     hasPass: accountHasPass(a),
     passOn,
     passSince: passOn === 'account' && u ? (a.passes[u.email] ?? null) : passOn === 'device' ? (a.devicePass?.since ?? null) : null,
+    // FR-ID-15: пас діє на поточний Новий рік (як `passNight` сервера; П-ДЗ 1).
+    ...(passOn ? { passNight: '2026-27' as const } : {}),
     devicePass: a.devicePass ? { email: a.devicePass.email, since: a.devicePass.since } : null,
     // Код для входу (код зміни пошти — у профілі).
     code: a.code?.purpose === 'signin' ? codeInfoOf(a.code) : null,

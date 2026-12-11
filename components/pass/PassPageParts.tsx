@@ -12,6 +12,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { Reveal } from '@/components/primitives/Reveal';
 import { cn } from '@/components/primitives/cn';
 import { formatUsd } from '@/lib/offers/format';
+import { usePassNight } from '@/lib/api/hooks/auth';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import s from './pass.module.css';
@@ -99,6 +100,7 @@ export function TicketArt({
 export function Hero({ active, ticket, priceLabel = false }: { active: boolean; ticket?: Parameters<typeof TicketArt>[0]; priceLabel?: boolean }) {
   const passPrice = useSitePrices().pass;
   const t = useTranslations('pass.page');
+  const night = usePassNight();
   const title = (
     <h1 id="pass-title" className={s.title}>
       {t('title')}
@@ -125,7 +127,7 @@ export function Hero({ active, ticket, priceLabel = false }: { active: boolean; 
         ) : priceLabel ? null : (
           <span className={s.price}>{formatUsd(passPrice)}</span>
         )}
-        <span className={s.priceNote}>{active ? t('activeNote') : t('priceNote', SEASON_VALUES)}</span>
+        <span className={s.priceNote}>{active ? (night ? t('activeNight', { night }) : t('activeNote')) : t('priceNote', SEASON_VALUES)}</span>
         <p className={s.lead}>{t('lead')}</p>
       </div>
     </section>

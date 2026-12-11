@@ -45,6 +45,15 @@ export interface PassWindowsApi {
 
 const countryName = (iso: string) => getData().countriesByIso.get(iso)?.name.uk ?? iso;
 
+/**
+ * Сервер не зберіг графік: `forbidden` — паса немає або його вимкнено (П-ДЗ 5, «Мій графік — функція Новорічного паса» і
+ * «Отримати пас»); інше (`schedule-full`, мережа) — плашка-помилка.
+ */
+function showScheduleFailure(tS: (key: 'toast.forbidden' | 'toast.failed') => string, code: string, prev: readonly string[]) {
+  if (code === 'forbidden') showScheduleToast(tS('toast.forbidden'), prev, { forbidden: true });
+  else showScheduleToast(tS('toast.failed'), prev, { failed: true });
+}
+
 export function useOfferWindows(): PassWindowsApi {
   const overlay = useOverlay();
   const { open, current } = overlay;
@@ -96,7 +105,7 @@ export function useOfferWindows(): PassWindowsApi {
       if (!eventId || !event) return;
       const prev = currentSchedule();
       void profileActions.replaceSchedule(outIso, eventId).then((res) => {
-        if (!res.ok) showScheduleToast(tS('toast.failed'), prev, { failed: true });
+        if (!res.ok) showScheduleFailure(tS, res.error.code, prev);
       });
       showScheduleToast(tS('toast.replaced', { from: countryName(outIso), to: countryName(event.countryIso) }), prev);
       // Передстартовий сайт (пакет 4.15): заміна з вікна поясу не закриває панель — повертаємось до країн цього поясу.
@@ -139,7 +148,7 @@ export function useOfferWindows(): PassWindowsApi {
         }
         // Сервер не зберіг (`schedule-full`, мережа) — та сама плашка стає помилкою (у `sim` — `?simFail=profile.toggleSchedule:network`).
         void profileActions.toggleSchedule(eventId).then((res) => {
-          if (!res.ok) showScheduleToast(tS('toast.failed'), prev, { failed: true });
+          if (!res.ok) showScheduleFailure(tS, res.error.code, prev);
         });
         const iso = getData().eventsById.get(eventId)?.countryIso ?? '';
         showScheduleToast(tS(result === 'added' ? 'toast.added' : 'toast.removed', { country: countryName(iso) }), prev);

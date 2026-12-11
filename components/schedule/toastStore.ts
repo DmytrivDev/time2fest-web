@@ -8,8 +8,11 @@ import { create } from 'zustand';
 export const SCHEDULE_TOAST_MS = 6000;
 
 export interface ScheduleToastState {
-  /** `failed` — сервер не зберіг графік: плашка-помилка без «Повернути» (стан для `http`). */
-  toast: { id: number; text: string; prev: string[]; failed?: boolean } | null;
+  /**
+   * `failed` — сервер не зберіг графік: плашка-помилка без «Повернути» (стан для `http`). `forbidden` — сервер відмовив,
+   * бо паса немає або його вимкнено (П-ДЗ 5): замість «Повернути» і «Мій графік» — «Отримати пас», без смужки відліку.
+   */
+  toast: { id: number; text: string; prev: string[]; failed?: boolean; forbidden?: boolean } | null;
 }
 
 export const useScheduleToast = create<ScheduleToastState>(() => ({ toast: null }));
@@ -17,9 +20,11 @@ export const useScheduleToast = create<ScheduleToastState>(() => ({ toast: null 
 let seq = 0;
 
 /** Показати тостер; `prev` — графік до дії (для «Повернути»). */
-export function showScheduleToast(text: string, prev: readonly string[], opts: { failed?: boolean } = {}): void {
+export function showScheduleToast(text: string, prev: readonly string[], opts: { failed?: boolean; forbidden?: boolean } = {}): void {
   seq += 1;
-  useScheduleToast.setState({ toast: { id: seq, text, prev: [...prev], ...(opts.failed ? { failed: true } : {}) } });
+  useScheduleToast.setState({
+    toast: { id: seq, text, prev: [...prev], ...(opts.failed ? { failed: true } : {}), ...(opts.forbidden ? { forbidden: true } : {}) },
+  });
 }
 
 export function hideScheduleToast(): void {

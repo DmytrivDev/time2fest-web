@@ -772,6 +772,11 @@ html[data-has-chat-dock] .toastPhone {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* П-ДЗ 5 (pdz-05-schedule-forbidden): текст відмови переноситься, а не обрізається. */
+.toastForbidden .toastText {
+  white-space: normal;
+  line-height: 1.35;
+}
 .toastUndo {
   display: inline-flex;
   flex: none;

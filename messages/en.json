@@ -183,6 +183,7 @@
     "pass": {
       "title": "New Year Pass",
       "active": "active",
+      "activeNight": "Pass valid for New Year {night} · schedule, chat badge, quiet mode",
       "inactive": "inactive",
       "off": "off",
       "refundedText": "Payment refunded, pass turned off",
@@ -218,6 +219,8 @@
       "googleConnecting": "Taking you to Google…",
       "googleLinked": "Connected",
       "googleDisconnect": "Disconnect",
+      "googleTaken": "This Google account is already linked to another profile. Sign in with it or choose another one.",
+      "googleLastMethod": "This is your only way to sign in. Add an email first — then you can unlink Google.",
       "devices": "Devices",
       "devicesHint": "Sign out of every device you’re signed in on",
       "signOutAll": "Sign out everywhere",
@@ -406,6 +409,10 @@
       "live": {
         "title": "Stream from my schedule",
         "hint": "When midnight starts for a place you added to your schedule"
+      },
+      "reminders": {
+        "title": "Reminder emails",
+        "hint": "An email before midnight in the countries you chose"
       },
       "stamp": {
         "title": "Passport stamp",
@@ -1803,6 +1810,7 @@
       "activeNote": "until the end of the 2026/27 season",
       "lead": "Works for the whole celebration — your journey and “My New Years” card stay with you after it",
       "active": "Active",
+      "activeNight": "Pass valid for New Year {night}",
       "ticketLabel": "New Year Pass 2026/27",
       "buyTitle": "Get the Pass"
     },
@@ -1850,15 +1858,19 @@
       "worksQuiet": "Quiet chat mode is in the chat menu",
       "signedAs": "You’re already signed in as <b>{email}</b>. Your receipt is in your inbox.",
       "activeEyebrow": "Season 2026/27",
+      "activeEyebrowNight": "New Year {night}",
       "activeTitle": "Your Pass is already active",
       "activeText": "Valid until the end of the 2026/27 season. Purchased on {date} with <b>{email}</b> — no need to buy it again.",
+      "activeTextNight": "Purchased on {date} with <b>{email}</b> — no need to buy it again.",
       "activeTextDevice": "Valid until the end of the 2026/27 season — no need to buy it again.",
+      "activeTextDeviceNight": "Pass valid for New Year {night} — no need to buy it again.",
       "toHome": "Back to home",
       "passport": "My New Year passport",
       "sending": "Sending…",
       "deviceNote": "The Pass works on this device. Sign in and it will be on all your devices.",
       "deviceSignIn": "Sign in with a code",
       "activeTextGuestDevice": "Valid until the end of the 2026/27 season. Paid on {date} with <b>{email}</b> — the Pass works on this device.",
+      "activeTextGuestDeviceNight": "Paid on {date} with <b>{email}</b> — the Pass works on this device.",
       "startFailedTitle": "Couldn’t open payment",
       "startFailedText": "You haven’t been charged: the payment page didn’t open. Check your connection and try again.",
       "startUnavailableText": "Payment is temporarily unavailable — try again a little later. You haven’t been charged.",
@@ -2366,7 +2378,9 @@
       "replaced": "Replaced in schedule: {from} → {to}",
       "undo": "Undo",
       "open": "My schedule",
-      "failed": "Couldn’t save the schedule — check your connection and try again."
+      "failed": "Couldn’t save the schedule — check your connection and try again.",
+      "forbidden": "My schedule is a New Year Pass feature",
+      "getPass": "Get the pass"
     }
   },
   "ratingPage": {

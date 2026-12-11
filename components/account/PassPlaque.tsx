@@ -11,7 +11,7 @@ import NextLink from 'next/link';
 import { useOpenPassWindow } from '@/components/pass/PassWindow';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
-import { useSession } from '@/lib/api/hooks/auth';
+import { usePassNight, useSession } from '@/lib/api/hooks/auth';
 import { hasSitePage, useSitePath } from '@/lib/auth/paths';
 import { getData } from '@/lib/data/load';
 import { isCelebrating } from '@time2fest/rules/time';
@@ -27,6 +27,8 @@ export function PassPlaque({ hasPass }: { hasPass: boolean }) {
   // SPEC-17 AC-52: пас повернено (стан №9) — лише коли активного паса немає.
   const refunded = !hasPass && session?.passRefund?.status === 'refunded';
   const device = hasPass && session?.passOn === 'device' ? session.devicePass : null;
+  // П-ДЗ 1: «Пас діє на Новий рік 2026/27» — з `passNight` сервера.
+  const night = usePassNight();
   return (
     <div className={cn(s.plaque, hasPass ? s.plaqueOn : s.plaqueOff)} data-block="pass-plaque" data-pass={device ? 'device' : hasPass ? 'active' : refunded ? 'refunded' : 'inactive'}>
       <span aria-hidden="true" className={s.plaqueIcon}>
@@ -41,7 +43,9 @@ export function PassPlaque({ hasPass }: { hasPass: boolean }) {
           {device
             ? t('deviceText')
             : hasPass
-              ? t('activeText')
+              ? night
+                ? t('activeNight', { night })
+                : t('activeText')
               : refunded
                 ? t('refundedText')
                 : t.rich('inactiveText', { b: (x) => <b>{x}</b> })}

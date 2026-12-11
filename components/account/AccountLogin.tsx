@@ -4,8 +4,8 @@
 
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
-import { BusyButton, CodeField, DemoCodeHint, ResendButton } from '@/components/auth/AuthParts';
+import { useEffect, useState, type ReactNode } from 'react';
+import { BusyButton, CodeField, DemoCodeHint, ErrorLine, ResendButton } from '@/components/auth/AuthParts';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { authCodeError } from '@/lib/api/contracts/auth';
@@ -40,7 +40,22 @@ export function AccountLogin() {
   const [codeError, setCodeError] = useState<{ text: string; dead: boolean } | null>(null);
   const [checking, setChecking] = useState(false);
   const [changed, setChanged] = useState<string | null>(null);
+  // П-ДЗ 3–4: відмови Google під рядком Google — `google-taken` (повернення з Google з `?error=google-taken`, у `sim` —
+  // відмова `linkGoogle`) і `last-method` (відмова «Відключити»). Зникає при наступній спробі.
+  const [googleError, setGoogleError] = useState<'google-taken' | 'last-method' | null>(null);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('error') !== 'google-taken') return;
+    url.searchParams.delete('error');
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразово після монтування: параметр адреси (статичний експорт)
+    setGoogleError('google-taken');
+  }, []);
   const google = user?.via === 'google';
+  // Google підключено: вхід через Google (сесія) або прив’язка в профілі. «Відключити» є в обох випадках (П-ДЗ 4: у
+  // акаунта лише з Google відмова `last-method`); після вдалого відключення сесія ще «через Google» — пам’ятаємо тут.
+  const [unlinked, setUnlinked] = useState(false);
+  const linked = !unlinked && (google || googleLinked);
   const email = user?.email ?? '';
 
   /** Відмова надсилання коду → рядок під полем. */
@@ -107,7 +122,19 @@ export function AccountLogin() {
   };
   const connect = () => {
     setConnecting(true);
-    void profileActions.linkGoogle().then(() => setConnecting(false));
+    setGoogleError(null);
+    void profileActions.linkGoogle().then((res) => {
+      setConnecting(false);
+      if (res.ok) setUnlinked(false);
+      if (!res.ok && res.error.reason === 'google-taken') setGoogleError('google-taken');
+    });
+  };
+  const disconnect = () => {
+    setGoogleError(null);
+    void profileActions.unlinkGoogle().then((res) => {
+      if (res.ok) setUnlinked(true);
+      else if (res.error.reason === 'last-method') setGoogleError('last-method');
+    });
   };
 
   return (
@@ -116,13 +143,11 @@ export function AccountLogin() {
       <p className={s.lead}>{google ? t('noteGoogle') : t('noteEmail')}</p>
 
       <div className={s.rows}>
-        <Row title={t('google')} hint={google || googleLinked ? t('googleOn') : connecting ? t('googleConnecting') : t('googleOff')}>
-          {google ? (
-            <span className={s.ok}>{t('googleLinked')}</span>
-          ) : googleLinked ? (
+        <Row title={t('google')} hint={linked ? t('googleOn') : connecting ? t('googleConnecting') : t('googleOff')}>
+          {linked ? (
             <span className={s.acts}>
               <span className={s.ok}>{t('googleLinked')}</span>
-              <button type="button" onClick={() => void profileActions.unlinkGoogle()} className={cn('t2f-focus', s.link)}>
+              <button type="button" onClick={disconnect} className={cn('t2f-focus', s.link)}>
                 {t('googleDisconnect')}
               </button>
             </span>
@@ -133,6 +158,12 @@ export function AccountLogin() {
             </button>
           )}
         </Row>
+        {googleError ? (
+          // Той самий рядок помилки, що «Код не підходить» (вхід), під рядком Google — до наступної лінії.
+          <div className={s.googleErr} data-error={googleError}>
+            <ErrorLine mt={0}>{t(googleError === 'google-taken' ? 'googleTaken' : 'googleLastMethod')}</ErrorLine>
+          </div>
+        ) : null}
 
         <Row title={t('email')} hint={google ? t('emailGoogle', { email }) : t('emailHint', { email })}>
           {!google && !editing && !pending ? (

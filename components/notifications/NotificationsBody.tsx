@@ -12,7 +12,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { Flag } from '@/components/primitives/Flag';
@@ -22,6 +22,7 @@ import { NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind } 
 import { notifItemText } from '@/lib/notifications/itemText';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { notifActions, useNotifications, useNotifSettings } from '@/lib/api/hooks/notifications';
+import { profileActions, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { useNow } from '@/lib/time/TimeProvider';
 import s from './notifications.module.css';
 
@@ -210,6 +211,48 @@ export function NotificationsBody({ onSettings, onGo }: { onSettings: () => void
 const PRELAUNCH_KINDS: readonly NotifToggleKind[] = ['live'];
 
 /** Налаштування сповіщень — у вікні O-NOTIF і в кабінеті. `kinds` — які види показувати (типово всі; передстарт — `live`). */
+/**
+ * П-ДЗ 2 «Листи-нагадування» (рішення власника 2026-11-26): рядок одразу під «Трансляція з мого графіка». Поле профілю
+ * `settings.reminderEmails` (типово вимкнено — людина вмикає сама). Лист потребує пошти, тож рядок лише для того, хто
+ * ввійшов; без паса графіка немає — перемикач неактивний (вимкнений), підказка та сама (макет `pdz-02-reminder-emails`).
+ * Передстартова збірка має власний рядок у кабінеті (`AccountNotifications`).
+ */
+function ReminderEmailsRow() {
+  const t = useTranslations('notif.settings.reminders');
+  const hintId = useId();
+  const session = useSession().session;
+  const saved = useProfile()?.settings.reminderEmails ?? false;
+  // Оптимістично, як решта перемикачів: положення змінюється одразу, відмова сервера повертає назад.
+  const [pending, setPending] = useState<boolean | null>(null);
+  if (!session?.user) return null;
+  const locked = !session.hasPass;
+  const change = async (v: boolean) => {
+    setPending(v);
+    await profileActions.update({ settings: { reminderEmails: v } });
+    setPending(null);
+  };
+  return (
+    <li className={s.setRow} data-block="reminder-emails" data-locked={locked ? '' : undefined}>
+      <span aria-hidden="true" className={cn(s.tile, s.tileSm, s.live)}>
+        <Icon name="at" size={18} />
+      </span>
+      <span className={s.setText}>
+        <Switch
+          label={<span className={s.setTitle}>{t('title')}</span>}
+          checked={!locked && (pending ?? saved)}
+          disabled={locked}
+          aria-describedby={hintId}
+          onCheckedChange={(v) => void change(v)}
+          className={s.switch}
+        />
+        <span id={hintId} className={s.setHint}>
+          {t('hint')}
+        </span>
+      </span>
+    </li>
+  );
+}
+
 export function NotifSettings({
   compact = false,
   kinds: shown = IS_PRELAUNCH_BUILD ? PRELAUNCH_KINDS : NOTIF_TOGGLE_KINDS,
@@ -231,15 +274,18 @@ export function NotifSettings({
       </div>
       <ul className={s.list}>
         {shown.map((k) => (
-          <li key={k} className={s.setRow}>
-            <span aria-hidden="true" className={cn(s.tile, s.tileSm, s[k])}>
-              <Icon name={KIND_ICON[k]} size={18} />
-            </span>
-            <span className={s.setText}>
-              <Switch label={<span className={s.setTitle}>{t(`${k}.title`)}</span>} checked={enabled && kinds[k]} disabled={!enabled} onCheckedChange={(v) => void setKind(k, v)} className={s.switch} />
-              <span className={s.setHint}>{t(`${k}.hint`)}</span>
-            </span>
-          </li>
+          <Fragment key={k}>
+            <li className={s.setRow}>
+              <span aria-hidden="true" className={cn(s.tile, s.tileSm, s[k])}>
+                <Icon name={KIND_ICON[k]} size={18} />
+              </span>
+              <span className={s.setText}>
+                <Switch label={<span className={s.setTitle}>{t(`${k}.title`)}</span>} checked={enabled && kinds[k]} disabled={!enabled} onCheckedChange={(v) => void setKind(k, v)} className={s.switch} />
+                <span className={s.setHint}>{t(`${k}.hint`)}</span>
+              </span>
+            </li>
+            {k === 'live' && !IS_PRELAUNCH_BUILD ? <ReminderEmailsRow /> : null}
+          </Fragment>
         ))}
         <li className={s.setRow} data-notif-finance="">
           <span aria-hidden="true" className={cn(s.tile, s.tileSm, s.pay)}>
