@@ -1620,6 +1620,96 @@
       "wide": true,
       "sky": "#142b3a",
       "water": "#173244"
+    },
+    "AS": {
+      "src": "/scenes/AS-wide.svg",
+      "wide": true,
+      "sky": "#151a36",
+      "water": "#44485c"
+    },
+    "CD@utc+0200": {
+      "src": "/scenes/CD-utc+0200-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#402c36"
+    },
+    "KI@utc+1300": {
+      "src": "/scenes/KI-utc+1300-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#52495d"
+    },
+    "NU": {
+      "src": "/scenes/NU-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#1a2a44"
+    },
+    "RU@utc+1000": {
+      "src": "/scenes/RU-utc+1000-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#163f48"
+    },
+    "RU@utc+1100": {
+      "src": "/scenes/RU-utc+1100-wide.svg",
+      "wide": true,
+      "sky": "#151a36",
+      "water": "#233051"
+    },
+    "RU@utc+1200": {
+      "src": "/scenes/RU-utc+1200-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#1b384c"
+    },
+    "RU@utc+0200": {
+      "src": "/scenes/RU-utc+0200-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#152d3d"
+    },
+    "RU@utc+0400": {
+      "src": "/scenes/RU-utc+0400-wide.svg",
+      "wide": true,
+      "sky": "#1d2846",
+      "water": "#4e5b71"
+    },
+    "RU@utc+0500": {
+      "src": "/scenes/RU-utc+0500-wide.svg",
+      "wide": true,
+      "sky": "#1d2846",
+      "water": "#747690"
+    },
+    "RU@utc+0600": {
+      "src": "/scenes/RU-utc+0600-wide.svg",
+      "wide": true,
+      "sky": "#1d2846",
+      "water": "#82849b"
+    },
+    "RU@utc+0700": {
+      "src": "/scenes/RU-utc+0700-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#8d7d95"
+    },
+    "RU@utc+0800": {
+      "src": "/scenes/RU-utc+0800-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#282341"
+    },
+    "RU@utc+0900": {
+      "src": "/scenes/RU-utc+0900-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#575b7a"
+    },
+    "UM": {
+      "src": "/scenes/UM-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#284152"
     }
   }
 }

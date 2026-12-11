@@ -1,0 +1,99 @@
+{
+  "code": "CD",
+  "zone": "UTC+2",
+  "zoneId": "utc+0200",
+  "cityId": "lubumbashi",
+  "names": {
+    "uk": {
+      "name": "ДР Конго",
+      "city": "Лубумбаші",
+      "cityIn": "у Лубумбаші",
+      "caps": "ЛУБУМБАШІ · ДР КОНГО"
+    },
+    "en": {
+      "name": "DR Congo",
+      "city": "Lubumbashi",
+      "cityIn": "in Lubumbashi",
+      "caps": "LUBUMBASHI · DR CONGO"
+    },
+    "es": {
+      "name": "RD del Congo",
+      "city": "Lubumbashi",
+      "cityIn": "en Lubumbashi",
+      "caps": "LUBUMBASHI · RD DEL CONGO"
+    },
+    "fr": {
+      "name": "RD Congo",
+      "city": "Lubumbashi",
+      "cityIn": "à Lubumbashi",
+      "caps": "LUBUMBASHI · RD CONGO"
+    }
+  },
+  "picto": "M11.5 2.2 V7.4 M9.6 4.2 H13.4 M7.4 11.2 L11.5 7.4 L15.6 11.2 M8 11.2 V36 M15 11.2 V36 M8 11.2 H15 M10 17.6 V14.6 Q11.5 12.2 13 14.6 V17.6 M8 19.8 H15 M15 21.2 L24.6 13.6 L34.2 21.2 V36 M15 21.2 H34.2 M17.6 25.6 H31.6 M19.4 28.6 V31 M24.6 28.6 V31 M29.8 28.6 V31 M18 36 V34 Q19.6 31.8 21.2 34 V36 M23 36 V34 Q24.6 31.8 26.2 34 V36 M28 36 V34 Q29.6 31.8 31.2 34 V36 M5 36 H35",
+  "flagColors": [
+    "#007FFF",
+    "#F7D618",
+    "#CE1021"
+  ],
+  "palette": 4,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Лубумбаші"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Lubumbashi"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Lubumbashi"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Lubumbashi"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

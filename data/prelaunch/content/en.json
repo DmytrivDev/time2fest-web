@@ -7450,5 +7450,377 @@
       "description": "The Cook Islands are among the last to greet 2027, at midnight local time (10:00 UTC): fireworks over Muri lagoon, a family night and two days off."
     },
     "kit": "ck"
+  },
+  "AS": {
+    "text": "Only 64 km of ocean separate the two Samoas, yet they greet the New Year almost a full day apart. At the end of 2011 independent Samoa moved to the other side of the International Date Line, while American Samoa stayed on UTC−11 — so it is now among the last places on Earth to reach the new year. The night itself is above all about church: services begin at 6 pm or about two hours before midnight, and parties follow. 1 January is a holiday, with government offices and banks closed.\n\nPago Pago sits at the inner end of one of the world's largest natural harbours, beneath steep green slopes topped by Rainmaker Mountain. Late on 31 December some people drive 14 km west to the village of Poloa, where they watch the last sunset of the year from the roadside or the beach.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "A service before midnight",
+        "text": "New Year's Eve on the islands starts in church: some services begin at 6 pm, others two hours before midnight, and visitors are welcome. On 1 January many people go to church again."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Po o Moli, the Night of Lights",
+        "text": "In Methodist parishes, families build trees up to 4.5 m tall and hang them with sweets, fabric, cookies, canned food, saimin noodles and sometimes cash. After the midnight service the gifts are handed out: first to church and village leaders, then to elders, guests and the congregation."
+      },
+      {
+        "id": "t3",
+        "iconId": "sunset",
+        "title": "The last sunset",
+        "text": "Around 6 pm people drive to Poloa, a village on the western tip of Tutuila, to watch the last sunset of the year. Locals see it straight from the roadside or the beach."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in American Samoa: Pago Pago | Time2Fest",
+      "description": "Church services before midnight, the Methodist Night of Lights and the year's last sunset at Poloa: American Samoa greets 2027 among the last, at 11:00 UTC."
+    },
+    "kit": "as"
+  },
+  "CD@utc+0200": {
+    "text": "Many Congolese spend the last night of the year in church, praying, singing and giving thanks for the year that is ending, while some greet midnight in bars. It is the same in Kinshasa, Kananga and Mbuji-Mayi. Children ask their parents for new clothes and gifts, and families set money aside early for a generous table and sweet drinks.\n\nLubumbashi runs on the eastern time zone and meets the year an hour before Kinshasa, at 22:00 UTC. Churches here pray through the night, and at the university parish of the Holy Spirit the New Year's Eve mass is a thanksgiving. On the morning of 1 January the city heads to the markets for food. December is the rainy season: 2025 arrived in a downpour.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "A night vigil in church",
+        "text": "On 31 December Lubumbashi's churches pray and sing from evening until morning, giving thanks for the year that is ending."
+      },
+      {
+        "id": "t2",
+        "iconId": "white",
+        "title": "New clothes for the children",
+        "text": "For the holidays children ask their parents for new clothes and gifts, so families start saving for them early."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Market run on 1 January",
+        "text": "On the holiday morning residents go to the markets for food to lay a generous family table with sweet drinks."
+      }
+    ],
+    "kit": "cd+2"
+  },
+  "KI@utc+1300": {
+    "text": "Between Kiritimati and Tarawa, New Year in Kiribati takes one more step: at UTC+13, an hour after the Line Islands, midnight reaches the Phoenix Islands. Across the country the holiday rests on church and community. After the service people gather for a botaki, a shared celebration in the maneaba, the meeting house, where everyone brings something. On the table: roast pig, crayfish, taro and sweet sap from coconut flowers.\n\nKanton is the largest of the Phoenix Islands and, until recently, the only inhabited one: a narrow ring of coral land around a lagoon, home to 41 people in 2020. In late November 2026 its residents, mostly government workers and missionaries, were taken to Tarawa and told their return could take four years. So on New Year’s night midnight over Kanton will most likely arrive in silence, over the lagoon and the seabirds of the PIPA reserve.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Church, then a botaki",
+        "text": "The year begins in church and then with the community: at a botaki in the maneaba everyone adds something to the shared table. Many families celebrate quietly at home."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Roast pig and coconut sap",
+        "text": "The festive table means roast pig, crayfish, taro, bananas and coconuts. People drink the sweet sap collected from coconut flowers."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Choirs until New Year",
+        "text": "From Christmas to New Year, Kiribati sings in choirs, dances and races canoes. Dancers spread their arms and turn their heads sharply, like a frigatebird."
+      }
+    ],
+    "kit": "ki+13"
+  },
+  "NU": {
+    "text": "Niue is one of the last places on Earth to greet the new year: the island keeps UTC−11, so when midnight strikes here, neighbouring New Zealand is already starting 2 January. Most islanders belong to the Ekalesia Niue church, so the year opens with the Prayer Week, and at its end comes the takai — a loud drive around the island. Village by village, people set off in decorated cars, trucks and motorbikes, honking horns, blasting music and dressing up as cartoon characters.\n\nAlofi is the capital, home to 597 people in 2017, and also one of the island's 14 villages, so the celebration here is just as village-like and family-centred. The first and second of January are public holidays, and Sunday on Niue is a quiet day: fishing and other activities are not allowed.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "The Prayer Week",
+        "text": "On Niue the new year opens with the Prayer Week: six in ten islanders belong to the Ekalesia Niue church. Its last day, a Friday, traditionally starts the takai weekend."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Takai round the island",
+        "text": "Decorated cars, trucks and motorbikes drive round the island village by village: horns blare, music pours from open car boots, and the flags of Niue and its villages fly."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Treats by the roadside",
+        "text": "People waiting by the road get sweets and crisps from the takai. In 2021 the cars even handed out tins of corned beef and sardines, and crackers."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Niue: Alofi | Time2Fest",
+      "description": "Niue is among the last to greet 2027, at local midnight (11:00 UTC): the Prayer Week, the takai drive in decorated cars and trucks, and holidays on 1–2 January."
+    },
+    "kit": "nu"
+  },
+  "RU@utc+1000": {
+    "text": "New Year in Russia is above all a family night. A tree goes up at home, Ded Moroz and Snegurochka bring presents, and the table waits with Olivier salad, herring under a fur coat, pelmeni and mandarins. People make a wish while the chimes strike, clink champagne on the twelfth stroke, and fireworks go up in the courtyards right after midnight. The days off run all the way to Christmas on 7 January.\n\nVladivostok runs on UTC+10, so midnight comes here at 17:00 Moscow time. The city celebration gathers on the central square: a 20-metre spruce, a skating rink, a fair of local makers and Ded Moroz's wooden house. The city fireworks there go up earlier, at 22:00, and on New Year's night the rink stays open until 2 am. Winter is dry: recent New Year's Eves brought frost and a thin layer of snow.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Chimes at 17:00 Moscow time",
+        "text": "While the chimes strike, people make a wish and clink champagne on the twelfth stroke. In Vladivostok this happens seven hours before Moscow."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fireworks at 22:00 and a rink",
+        "text": "On the central square by the 20-metre spruce a concert plays, and at 22:00 the city fireworks go up. On New Year's night the rink stays open until 2 am, so skating at midnight is possible too."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Olivier, shuba and mandarins",
+        "text": "At home a long table is laid: Olivier salad, herring under a fur coat, pelmeni, champagne and the inevitable mandarins. Tonight family comes first, the food second."
+      }
+    ],
+    "kit": "ru+10"
+  },
+  "RU@utc+1100": {
+    "text": "New Year is Russia's main family holiday of winter. A tree goes up at home, Ded Moroz and Snegurochka bring presents, and the table holds Olivier salad, herring under a fur coat, pelmeni and mandarins. People make a wish while the chimes strike, clink champagne on the twelfth stroke, and fireworks go up outside right after midnight. The days off run all the way to Christmas on 7 January.\n\nMagadan greets the year at UTC+11: 16:00 Moscow time, an hour after Kamchatka. The city's main tree, 16 metres tall, glows on Magadan Square under a 35-metre tent of lights, while the tallest, at 20 metres, stands on Theatre Square. On 31 December in recent years the town has seen −18 to −28 °C and half a metre of snow or more.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Chimes at 16:00 Moscow time",
+        "text": "While the chimes strike, make a wish, and on the twelfth stroke clink a glass of champagne. In Magadan midnight arrives at 16:00 Moscow time, an hour after Kamchatka."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Shuba, pelmeni and mandarins",
+        "text": "The night begins at home, at a long table with Olivier salad, herring under a fur coat, pelmeni and mandarins. The main thing is to gather the whole family; the food comes second."
+      },
+      {
+        "id": "t3",
+        "iconId": "tree",
+        "title": "Theatre Square after midnight",
+        "text": "After the chimes, people in Magadan head out to the tree on Theatre Square, where there is often a concert, an ice slide and ice figures, and in some years city fireworks."
+      }
+    ],
+    "kit": "ru+11"
+  },
+  "RU@utc+1200": {
+    "text": "A tree, mandarins and Olivier salad: New Year in Russia never goes without them. It is the main family holiday of winter, with a long table of 'shuba' herring salad and pelmeni, presents from Ded Moroz and Snegurochka, a wish made while the chimes strike and champagne on the twelfth stroke. Fireworks go up outside right after midnight, and the days off run on to Christmas on 7 January.\n\nKamchatka, together with Chukotka, enters the year first in the country: it runs on UTC+12, so midnight comes when it is only 15:00 in Moscow. The region's main tree, 18 metres tall, stands in the centre of Petropavlovsk-Kamchatsky; for the night into 2027 a celebration from 22:00 to 1 am and fireworks at midnight are planned there. It all happens in snow: on 31 December in recent years the city has had 70 to 100 centimetres of it.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "A wish on the chimes",
+        "text": "While the chimes strike, make a wish, and on the twelfth stroke clink a glass of champagne. In Kamchatka this happens first in Russia, at 15:00 Moscow time."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "An 18-metre tree",
+        "text": "In the centre of Petropavlovsk-Kamchatsky the region's main tree glows beside a four-metre Ded Moroz. On New Year's night there is a celebration from 22:00 to 1 am, with fireworks at midnight."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Olivier and mandarins",
+        "text": "Families gather at a long table: Olivier salad, herring under a fur coat, pelmeni and the inevitable mandarins. What matters most tonight is being together, and only then the food."
+      }
+    ],
+    "kit": "ru+12"
+  },
+  "RU@utc+0200": {
+    "text": "Kaliningrad is the last place in Russia to see in the New Year: its midnight comes on UTC+2, when it is already one in the morning in Moscow. The holiday is a family one — a tree at home, presents from Ded Moroz and Snegurochka, Olivier salad, herring under a fur coat and pelmeni on the table, and champagne on the twelfth stroke of the chimes. The city gave up mass street parties on New Year's night back in 2012 and there was no city fireworks show last year, so after midnight the sky is lit by the residents themselves.\n\nThe main tree stands in Victory Square. On Kant Island, beside the 14th-century brick Gothic cathedral, a New Year fair runs: on the night into 1 January 2026 it stayed open until three, with forshmak among the treats. There is usually no frost for the holiday: most often it is above zero and wet, and snow does not fall every year.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "An hour after Moscow",
+        "text": "Kaliningrad is Russia's westernmost time zone, so midnight arrives here when it is already 01:00 in Moscow. People make a wish as the chimes strike and clink champagne on the twelfth stroke."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "A fair by the cathedral",
+        "text": "On Kant Island, home to the cathedral and Kant's tomb, a fair runs through the holidays. On New Year's night it stays open late: last time until three, with forshmak among the treats."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Street fun on 2 and 7 January",
+        "text": "Kaliningraders spend New Year's night at home or with friends, while the city holds its open-air programmes on 2 January and at Christmas on 7 January. The days off last until 8 January."
+      }
+    ],
+    "kit": "ru+2"
+  },
+  "RU@utc+0400": {
+    "text": "Samara greets the New Year on the Volga, one hour ahead of Moscow: when midnight strikes here, it is only 23:00 in the capital. The heart of the celebration is Kuibyshev Square, the second largest square in Russia and in Europe. Seven trees with programmable garlands go up there and skating rinks are poured, and last year the square also had a Ded Moroz estate and ice sculptures. In 2023/24 the city fireworks were called off, and last year local musicians played on the square at midnight.\n\nAt home it is the same as everywhere in Russia: a tree in the living room, presents from Ded Moroz and Snegurochka, Olivier salad, herring under a fur coat and mandarins on the table. People make a wish while the chimes strike, drink champagne on the twelfth stroke, and after midnight fireworks crackle in the courtyards. In recent years there has been snow on every 31 December, and December is when the Volga freezes over.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Seven trees, three rinks",
+        "text": "Kuibyshev Square gets seven trees with programmable garlands and two skating rinks, with a third in the garden at the corner of Chapaevskaya and Krasnoarmeyskaya streets. People skate until March, weather permitting."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Olivier, shuba and mandarins",
+        "text": "The heart of the night is a long family table: Olivier salad, herring under a fur coat, pelmeni and mandarins. People make a wish as the chimes strike and clink champagne glasses on the twelfth stroke."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks after the chimes",
+        "text": "The city does not hold fireworks every New Year's night: in 2023/24 they were cancelled. So after the chimes people in Samara go outside and launch their own."
+      }
+    ],
+    "kit": "ru+4"
+  },
+  "RU@utc+0500": {
+    "text": "Yekaterinburg, Russia's fourth-largest city, grew up in 1723 around an ironworks and a dam on the Iset, which is why the City Pond still lies right in the centre. The main city tree and a snow town with slides have gone up on 1905 Square every winter since 1947. This season the tree is back there, while the main ice town is being built in Mayakovsky Park for the first time and will stay open all New Year's night.\n\nAt home the holiday is the same as across the country: Olivier salad, herring under a fur coat, pelmeni and mandarins, with presents from Ded Moroz and Snegurochka. Midnight comes at UTC+5, two hours before Moscow. Then fireworks crackle in the courtyards, and there is almost always snow: on 31 December in recent years 21–45 cm lay on the ground.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "The tree on 1905 Square",
+        "text": "The city's main tree stands again on 1905 Square, where it has gone up every winter since 1947. In December 2024 a skating rink was poured here for the first time."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "An ice town until morning",
+        "text": "This winter the main ice town is being built in Mayakovsky Park for the first time. It stays open all New Year's night, so people stroll there until morning."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks after midnight",
+        "text": "People make a wish to the chimes and clink champagne, then head out into the courtyards to set off their own fireworks. The custom dates back to the late 1980s."
+      }
+    ],
+    "kit": "ru+5"
+  },
+  "RU@utc+0600": {
+    "text": "Omsk, on the Irtysh, greets the year on UTC+6, at 21:00 Moscow time. The main party is in the Omsk Fortress, where the city began in 1716: the main city tree stands there, ice sculptures and slides go up around it, and last year the celebrations ran until 3 am. At one in the morning, on the bank of the Irtysh, a large clay sculpture of the Fire Horse, the symbol of 2026 made by an Omsk potter, was fired. No city fireworks are planned again, and next winter Omsk becomes Russia's \"New Year Capital\".\n\nAt home it is the same as across the country: Olivier salad, herring under a fur coat, pelmeni and mandarins, a wish while the chimes strike and champagne on the twelfth stroke, presents from Ded Moroz and Snegurochka. Snow is almost certain: on 31 December in recent years there were 16 to 30 centimetres, with frosts down to minus twenty.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "A clay horse in the fire",
+        "text": "Last year, at one in the morning on the bank of the Irtysh, a clay sculpture of the new year's symbol was fired for the first time. An Omsk potter made it, and the firing was part of New Year's night at the fortress."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "A tree in the fortress",
+        "text": "The city's main tree goes up in the Omsk Fortress again. Last year ice sculptures and slides surrounded it, and the party ran from 23:30 until 3 am."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Pelmeni, shuba and champagne",
+        "text": "Set the table the Omsk way: Olivier salad, herring under a fur coat, pelmeni and mandarins. While the chimes strike, make a wish, and on the twelfth stroke clink a glass of champagne."
+      }
+    ],
+    "kit": "ru+6"
+  },
+  "RU@utc+0700": {
+    "text": "The longest days off of the year in Russia begin at the family table: Olivier salad, herring under a fur coat, pelmeni and the inevitable mandarins, with presents from Ded Moroz and Snegurochka under the tree. While the chimes strike, people make a wish, clink champagne on the twelfth stroke, and after midnight fireworks crackle in the courtyards. The holidays run on to Christmas on 7 January.\n\nNovosibirsk, the country's third-largest city, greets the year on UTC+7, at 20:00 Moscow time. The main city tree, 21 metres tall, stands in Theatre Square in front of the Opera and Ballet Theatre, the largest theatre building in Russia; the city's tree was first put up here in 1954. There will be no city fireworks, but snow is almost certain: on 31 December in recent years there were 30 to 60 centimetres of it.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "A wish four hours early",
+        "text": "While the chimes strike, make a wish, and on the twelfth stroke clink a glass of champagne. In Novosibirsk midnight comes four hours before Moscow's, when it is only 20:00 there."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "A tree by the opera house",
+        "text": "The city's main tree glows in Theatre Square in front of the Opera and Ballet Theatre. Last New Year's night a city celebration ran there from 22:00 until 2 am."
+      },
+      {
+        "id": "t3",
+        "iconId": "snowflake",
+        "title": "An ice town on the Ob",
+        "text": "An ice town is being built on the Ob embankment again this winter; last season it opened on 31 December itself. And from 4 January snow sculptors compete in Arena park."
+      }
+    ],
+    "kit": "ru+7"
+  },
+  "RU@utc+0800": {
+    "text": "In Russia New Year is spent at home, with family. A tree glows in the living room, Ded Moroz and Snegurochka bring the children presents, and the table holds Olivier salad, herring under a fur coat, pelmeni and mandarins. People make a wish while the chimes strike, drink champagne on the twelfth stroke, set off fireworks in the courtyards after midnight, and the days off stretch on to Christmas on 7 January.\n\nIrkutsk on the Angara enters the year on UTC+8, when it is only 19:00 in Moscow. The main tree is a new 30-metre one in Kirov Square. There will be no city fireworks and no big concert on New Year's night, so at midnight the sky is lit by the residents themselves. On 31 December it can drop to −25 °C, and below the dam the Angara never freezes and stands in fog.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "A wish five hours early",
+        "text": "While the chimes strike, people make a wish and clink champagne glasses on the twelfth stroke. In Irkutsk midnight comes five hours earlier than in Moscow."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Skating on Konny Island",
+        "text": "For the holidays Konny Island gets a 4,500 m² skating rink that is open around the clock and free, next to an ice labyrinth with slides and a 14-metre tree."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks from the courtyard",
+        "text": "First comes a long family table with Olivier salad, 'shuba' and pelmeni. There are no city fireworks this night, so after the chimes people in Irkutsk go outside and launch their own."
+      }
+    ],
+    "kit": "ru+8"
+  },
+  "RU@utc+0900": {
+    "text": "New Year is the main family holiday of winter in Russia. People decorate a tree at home, Ded Moroz and Snegurochka bring presents to children, and the table fills with Olivier salad, herring under a fur coat, pelmeni and mandarins. A wish is made while the chimes strike, fireworks crackle outside after midnight, and the days off run on to Christmas on 7 January.\n\nYakutsk is the coldest city of its size on Earth: on 31 December in recent years it has been between −34 and −51 °C here. It also opens the New Year season first in the country: on 1 December 2026 Ded Moroz and Chyskhaan, the Yakut lord of cold, half man and half bull, lit a 20-metre tree on Republic Square.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "A wish at 18:00 Moscow time",
+        "text": "While the chimes strike, people make a wish and clink champagne on the twelfth stroke. In Yakutsk midnight comes six hours before Moscow, when it is only 18:00 there."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "A feast at −40 outside",
+        "text": "The night is spent at home around a long family table: pelmeni, Olivier salad, herring under a fur coat and the inevitable mandarins. On 31 December it can be below −40 outside here, so the party stays in the warm kitchen."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks on the lakes",
+        "text": "Yakutsk has held no city fireworks since 2022, so at midnight residents set off their own in the permitted spots, on lakes Saisary, Teploye and Shchorsa."
+      }
+    ],
+    "kit": "ru+9"
+  },
+  "UM": {
+    "text": "In the United States Minor Outlying Islands, Midway Atoll greets the new year among the very last places on Earth: the atoll keeps Samoa Time (UTC−11), so midnight comes 25 hours after the Line Islands of Kiribati. Nobody lives here permanently — about forty refuge staff and contractors work on Sand Island, and tourists are not allowed in. So there are no street parties or fireworks, and 1 January is a day off for US federal workers.\n\nThe real hosts of the night are the albatrosses. Around 70% of the world's Laysan albatrosses nest on Midway, and by December the birds are already sitting on eggs. That is when volunteers begin the yearly census: in the winter of 2025/26 they counted 589,623 nests. And Wisdom, the oldest known wild bird, banded here in 1956, usually returns to the atoll in late November.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "One of the last midnights",
+        "text": "Midway keeps Samoa Time (UTC−11): the year turns here at 11:00 UTC, 25 hours after the Line Islands, the first to greet it."
+      },
+      {
+        "id": "t2",
+        "iconId": "book",
+        "title": "The nest census",
+        "text": "Every December volunteers walk the colonies and count each nest with a bird sitting on it. The census takes weeks — last time it was finished only in January."
+      },
+      {
+        "id": "t3",
+        "iconId": "bird",
+        "title": "Chicks after the holidays",
+        "text": "Laysan albatrosses nest from November to July and incubate the egg for about 65 days. So the chicks hatch after New Year — like Wisdom's on 30 January 2025."
+      }
+    ],
+    "meta": {
+      "title": "United States Minor Outlying Islands: Midway 2027 | Time2Fest",
+      "description": "Midway Atoll, in the United States Minor Outlying Islands, greets 2027 among the last, at local midnight (11:00 UTC): no fireworks, just albatross nests."
+    },
+    "kit": "um-11"
   }
 }

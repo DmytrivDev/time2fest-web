@@ -7450,5 +7450,377 @@
       "description": "Las Islas Cook reciben 2027 entre los últimos, a medianoche local (10:00 UTC): fuegos sobre la laguna de Muri, fiesta en familia y dos días festivos."
     },
     "kit": "ck"
+  },
+  "AS": {
+    "text": "Solo 64 km de océano separan las dos Samoas, pero reciben el Año Nuevo con casi un día de diferencia. A finales de 2011 la Samoa independiente pasó al otro lado de la línea internacional de cambio de fecha, mientras que la Samoa Americana se quedó en UTC−11, y hoy está entre los últimos lugares del planeta adonde llega el año nuevo. La noche es ante todo de iglesia: los oficios empiezan a las seis de la tarde o unas dos horas antes de la medianoche, y después vienen las fiestas. El 1 de enero es festivo y cierran las oficinas del gobierno y los bancos.\n\nPago Pago se asienta al fondo de uno de los mayores puertos naturales del mundo, bajo laderas verdes y escarpadas que corona el monte Rainmaker. En la tarde del 31 de diciembre hay quien recorre 14 km hacia el oeste, hasta el pueblo de Poloa, para ver desde la carretera o la playa la última puesta de sol del año.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Oficio antes de medianoche",
+        "text": "La Nochevieja en las islas empieza en la iglesia: algunos oficios comienzan a las seis de la tarde, otros dos horas antes de la medianoche, y los visitantes son bienvenidos. El 1 de enero muchos vuelven a misa."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Po o Moli, la Noche de Luces",
+        "text": "En las parroquias metodistas, las familias montan árboles de hasta 4,5 m y los cuelgan de dulces, telas, galletas, latas, fideos saimin y a veces dinero. Tras el oficio de medianoche se reparten los regalos: primero a los líderes de la iglesia y del pueblo, luego a mayores, invitados y fieles."
+      },
+      {
+        "id": "t3",
+        "iconId": "sunset",
+        "title": "La última puesta de sol",
+        "text": "Hacia las seis de la tarde la gente va a Poloa, un pueblo en el extremo oeste de Tutuila, para ver la última puesta de sol del año. Los vecinos la contemplan desde la cuneta o la playa."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Samoa Americana: Pago Pago | Time2Fest",
+      "description": "Oficios antes de medianoche, la Noche de Luces metodista y el último atardecer en Poloa: Samoa Americana recibe 2027 entre los últimos, a las 11:00 UTC."
+    },
+    "kit": "as"
+  },
+  "CD@utc+0200": {
+    "text": "Muchos congoleños pasan la última noche del año en la iglesia, rezando, cantando y dando gracias por el año que termina, mientras otros reciben la medianoche en los bares. Así ocurre en Kinsasa, en Kananga y en Mbuji-Mayi. Los niños piden a sus padres ropa nueva y regalos, y las familias ahorran con tiempo para una mesa generosa y bebidas dulces.\n\nLubumbashi vive en el huso del este y recibe el año una hora antes que Kinsasa, a las 22:00 UTC. Aquí las iglesias rezan toda la noche, y en la parroquia universitaria del Espíritu Santo la misa de Nochevieja es una acción de gracias. La mañana del 1 de enero la ciudad va a los mercados a comprar comida. Diciembre es temporada de lluvias: 2025 llegó con un aguacero.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Vigilia nocturna en la iglesia",
+        "text": "El 31 de diciembre las iglesias de Lubumbashi rezan y cantan desde la tarde hasta la mañana, dando gracias por el año que termina."
+      },
+      {
+        "id": "t2",
+        "iconId": "white",
+        "title": "Estrenos para los niños",
+        "text": "En las fiestas los niños piden a sus padres ropa nueva y regalos, así que las familias ahorran para ello con tiempo."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Al mercado el 1 de enero",
+        "text": "La mañana de la fiesta los vecinos van a los mercados a comprar comida para una mesa familiar generosa con bebidas dulces."
+      }
+    ],
+    "kit": "cd+2"
+  },
+  "KI@utc+1300": {
+    "text": "Entre Kiritimati y Tarawa, el Año Nuevo de Kiribati da un paso más: con UTC+13, una hora después de las islas de la Línea, la medianoche llega a las islas Fénix. En todo el país la fiesta gira en torno a la iglesia y la comunidad. Tras el oficio, la gente se reúne en un botaki, una celebración compartida en la maneaba, la casa de reunión, a la que cada uno aporta algo. En la mesa: cerdo asado, langostas, taro y la savia dulce de las flores del cocotero.\n\nKanton es la mayor de las islas Fénix y, hasta hace poco, la única habitada: un estrecho anillo de coral en torno a una laguna, donde vivían 41 personas en 2020. A finales de noviembre de 2026 sus habitantes, sobre todo funcionarios y misioneros, fueron trasladados a Tarawa y les dijeron que el regreso podría tardar cuatro años. Así que en Nochevieja la medianoche llegará a Kanton, muy probablemente, en silencio, sobre la laguna y las aves marinas de la reserva PIPA.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Oficio y después botaki",
+        "text": "El año se recibe en la iglesia y luego en comunidad: en el botaki de la maneaba cada uno aporta algo a la mesa común. Muchas familias lo celebran tranquilas en casa."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Cerdo asado y savia de coco",
+        "text": "La mesa de fiesta lleva cerdo asado, langostas, taro, plátanos y cocos. Se bebe la savia dulce que se recoge de las flores del cocotero."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Coros hasta Año Nuevo",
+        "text": "De Navidad a Año Nuevo, en Kiribati cantan coros, bailan y compiten en carreras de canoas. En la danza abren los brazos y giran la cabeza de golpe, como un ave fragata."
+      }
+    ],
+    "kit": "ki+13"
+  },
+  "NU": {
+    "text": "Niue es uno de los últimos lugares del mundo en recibir el año nuevo: la isla vive en UTC−11, así que cuando aquí suenan las doce, en la vecina Nueva Zelanda ya empieza el 2 de enero. La mayoría de sus habitantes pertenece a la iglesia Ekalesia Niue, por eso el año arranca con la Semana de Oración, y al final llega el takai: una ruidosa vuelta a la isla. Pueblo tras pueblo, la gente sale en coches, camiones y motos decorados, toca el claxon, pone música a todo volumen y se disfraza de personajes de dibujos animados.\n\nAlofi es la capital, con 597 habitantes en 2017, y a la vez uno de los 14 pueblos de la isla, así que aquí la fiesta también es de pueblo y en familia. El 1 y el 2 de enero son festivos, y el domingo en Niue es día de calma: la pesca y otras actividades están prohibidas.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "La Semana de Oración",
+        "text": "En Niue el año nuevo empieza con la Semana de Oración: seis de cada diez isleños pertenecen a la iglesia Ekalesia Niue. Su último día, un viernes, abre por tradición el fin de semana del takai."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Takai alrededor de la isla",
+        "text": "Coches, camiones y motos decorados recorren la isla pueblo a pueblo: suenan los cláxones, la música sale de los maleteros abiertos y ondean las banderas de Niue y de sus pueblos."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Regalos junto al camino",
+        "text": "Quienes esperan junto a la carretera reciben del takai caramelos y patatas fritas. En 2021 desde los coches repartieron hasta latas de carne en conserva y sardinas, y galletas saladas."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Niue: Alofi | Time2Fest",
+      "description": "Niue recibe 2027 entre los últimos del mundo, a medianoche local (11:00 UTC): Semana de Oración, el takai en coches decorados y festivos el 1 y el 2 de enero."
+    },
+    "kit": "nu"
+  },
+  "RU@utc+1000": {
+    "text": "El Año Nuevo en Rusia es ante todo una noche en familia. En casa se monta el árbol, Ded Moroz y Snegúrochka traen regalos y en la mesa esperan la ensalada Olivier, el arenque bajo abrigo de piel, los pelmeni y las mandarinas. Mientras suenan las campanadas se pide un deseo, en la duodécima se brinda con champán y justo después de medianoche estallan los fuegos artificiales en los patios. Los días libres duran hasta la Navidad del 7 de enero.\n\nVladivostok vive en UTC+10, y la medianoche llega a las 17:00 de Moscú. La fiesta de la ciudad se reúne en la plaza central: un abeto de 20 metros, una pista de patinaje, una feria de artesanos locales y la casita de Ded Moroz. Los fuegos de la ciudad se lanzan antes, a las 22:00, y en Nochevieja la pista abre hasta las 2:00. El invierno es seco: los últimos 31 de diciembre trajeron helada y una fina capa de nieve.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Campanadas a las 17:00 de Moscú",
+        "text": "Mientras suenan las campanadas se pide un deseo y en la duodécima se brinda con champán. En Vladivostok ocurre siete horas antes que en Moscú."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Fuegos a las 22:00 y patinaje",
+        "text": "En la plaza central, junto al abeto de 20 metros, hay concierto y a las 22:00 estallan los fuegos de la ciudad. En Nochevieja la pista abre hasta las 2:00, así que se puede patinar también a medianoche."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Olivier, shuba y mandarinas",
+        "text": "En casa se pone una mesa larga: ensalada Olivier, arenque bajo abrigo de piel, pelmeni, champán y las inevitables mandarinas. Esta noche lo primero es la familia; la comida, después."
+      }
+    ],
+    "kit": "ru+10"
+  },
+  "RU@utc+1100": {
+    "text": "El Año Nuevo es la gran fiesta familiar del invierno en Rusia. En casa se monta el árbol, Ded Moroz y Snegúrochka traen regalos y en la mesa hay ensalada Olivier, arenque bajo abrigo de piel, pelmeni y mandarinas. Mientras suenan las campanadas se pide un deseo, en la duodécima se brinda con champán y justo después de medianoche estallan fuegos artificiales en la calle. Los días libres siguen hasta la Navidad del 7 de enero.\n\nMagadán recibe el año en UTC+11: a las 16:00 de Moscú, una hora después que Kamchatka. El árbol principal de la ciudad, de 16 metros, brilla en la plaza Magadánskaya bajo una carpa de luces de 35 metros, y el más alto, de 20 metros, está en la plaza del Teatro. El 31 de diciembre de los últimos años hubo entre −18 y −28 °C y medio metro de nieve o más.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Campanadas a las 16:00 de Moscú",
+        "text": "Mientras suenan las campanadas, pide un deseo y en la duodécima brinda con una copa de champán. En Magadán la medianoche llega a las 16:00 de Moscú, una hora después que en Kamchatka."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Shuba, pelmeni y mandarinas",
+        "text": "La noche empieza en casa, en una mesa larga con ensalada Olivier, arenque bajo abrigo de piel, pelmeni y mandarinas. Lo principal es reunir a toda la familia; la comida va después."
+      },
+      {
+        "id": "t3",
+        "iconId": "tree",
+        "title": "La plaza del Teatro tras medianoche",
+        "text": "Tras las campanadas, los vecinos de Magadán salen al árbol de la plaza del Teatro, donde suele haber concierto, tobogán de hielo y figuras de hielo, y algunos años fuegos artificiales de la ciudad."
+      }
+    ],
+    "kit": "ru+11"
+  },
+  "RU@utc+1200": {
+    "text": "Un árbol, mandarinas y ensalada Olivier: el Año Nuevo en Rusia nunca pasa sin ellos. Es la gran fiesta familiar del invierno, con una mesa larga de ensalada «shuba» de arenque y pelmeni, regalos de Ded Moroz y Snegúrochka, un deseo mientras suenan las campanadas y champán en la duodécima. Justo después de medianoche se lanzan fuegos artificiales en la calle, y los días libres siguen hasta la Navidad del 7 de enero.\n\nKamchatka, junto con Chukotka, es la primera del país en entrar en el año: vive en UTC+12, así que la medianoche llega cuando en Moscú apenas son las 15:00. El árbol principal de la región, de 18 metros, está en el centro de Petropávlovsk-Kamchatski; para la noche hacia 2027 hay prevista allí una fiesta de 22:00 a 1:00 y fuegos artificiales a medianoche. Todo ocurre entre nieve: el 31 de diciembre de los últimos años la ciudad ha tenido de 70 a 100 centímetros.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un deseo con las campanadas",
+        "text": "Mientras suenan las campanadas, pide un deseo y en la duodécima brinda con una copa de champán. En Kamchatka esto ocurre antes que en el resto de Rusia, a las 15:00 de Moscú."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Un árbol de 18 metros",
+        "text": "En el centro de Petropávlovsk-Kamchatski brilla el árbol principal de la región junto a un Ded Moroz de cuatro metros. En Nochevieja hay fiesta de 22:00 a 1:00 y fuegos artificiales a medianoche."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Olivier y mandarinas",
+        "text": "Las familias se reúnen en una mesa larga: ensalada Olivier, arenque bajo abrigo de piel, pelmeni y las inevitables mandarinas. Lo más importante esta noche es estar juntos; la comida viene después."
+      }
+    ],
+    "kit": "ru+12"
+  },
+  "RU@utc+0200": {
+    "text": "Kaliningrad es el último lugar de Rusia en recibir el Año Nuevo: su medianoche llega con UTC+2, cuando en Moscú ya es la una de la madrugada. La fiesta es familiar: árbol en casa, regalos de Ded Moroz y Snegúrochka, ensalada Olivier, arenque «bajo abrigo de piel» y pelmeni en la mesa, y champán en la duodécima campanada. La ciudad renunció a las fiestas masivas en Nochevieja ya en 2012 y el año pasado no hubo fuegos artificiales municipales, así que tras la medianoche el cielo lo iluminan los propios vecinos.\n\nEl árbol principal está en la plaza de la Victoria. En la isla de Kant, junto a la catedral gótica de ladrillo del siglo XIV, funciona un mercado de Año Nuevo: la noche del 1 de enero de 2026 abrió hasta las tres, con forshmak entre sus bocados. En estas fechas casi nunca hiela: lo habitual es que haga algo de calor y humedad, y la nieve no cae todos los años.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Una hora después de Moscú",
+        "text": "Kaliningrad es el huso horario más occidental de Rusia: aquí la medianoche llega cuando en Moscú ya es la 01:00. Con las campanadas se pide un deseo y en la duodécima se brinda con champán."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Un mercado junto a la catedral",
+        "text": "En la isla de Kant, donde están la catedral y la tumba de Kant, funciona un mercado durante las fiestas. En Nochevieja abre hasta tarde: la última vez, hasta las tres, con forshmak entre sus bocados."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Fiestas el 2 y el 7 de enero",
+        "text": "La Nochevieja los vecinos de Kaliningrad la pasan en casa o con amigos, y la ciudad organiza sus programas al aire libre el 2 de enero y en Navidad, el 7. Los días libres duran hasta el 8 de enero."
+      }
+    ],
+    "kit": "ru+2"
+  },
+  "RU@utc+0400": {
+    "text": "Samara recibe el Año Nuevo a orillas del Volga, una hora antes que Moscú: cuando aquí dan las doce, en la capital apenas son las 23:00. El corazón de la fiesta es la plaza Kúibyshev, la segunda más grande de Rusia y de Europa. Allí se instalan siete árboles con guirnaldas programables y se preparan pistas de patinaje, y el año pasado hubo además una casa de Ded Moroz y esculturas de hielo. En 2023/24 se suspendieron los fuegos artificiales municipales, y el año pasado tocaron músicos locales en la plaza a medianoche.\n\nEn casa es como en toda Rusia: el árbol en el salón, regalos de Ded Moroz y Snegúrochka, y en la mesa ensalada Olivier, arenque «bajo abrigo de piel» y mandarinas. Mientras suenan las campanadas se pide un deseo, en la duodécima se brinda con champán y después de medianoche estallan fuegos artificiales en los patios. En los últimos años siempre ha habido nieve el 31 de diciembre, y es en diciembre cuando el Volga se cubre de hielo.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Siete árboles y tres pistas",
+        "text": "En la plaza Kúibyshev se instalan siete árboles con guirnaldas programables y dos pistas de patinaje, y una tercera en el jardín de la esquina de Chapáyevskaya y Krasnoarméiskaya. Se patina hasta marzo si el tiempo lo permite."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Olivier, «shuba» y mandarinas",
+        "text": "Lo principal de esta noche es una larga mesa familiar: ensalada Olivier, arenque «bajo abrigo de piel», pelmeni y mandarinas. Con las campanadas se pide un deseo y en la duodécima se brinda con champán."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos tras las campanadas",
+        "text": "La ciudad no lanza fuegos artificiales todas las Nocheviejas: en 2023/24 se suspendieron. Así que, tras las campanadas, los vecinos de Samara salen a la calle a lanzar los suyos."
+      }
+    ],
+    "kit": "ru+4"
+  },
+  "RU@utc+0500": {
+    "text": "Ekaterimburgo, cuarta ciudad de Rusia, nació en 1723 alrededor de una fundición y de una presa sobre el Iset; por eso el Estanque de la Ciudad sigue en pleno centro. Desde 1947, cada invierno el árbol principal y una ciudad de nieve con toboganes se levantan en la plaza 1905. Esta temporada el árbol vuelve allí, y la gran ciudad de hielo se monta por primera vez en el parque Mayakovski, abierta toda la noche de Año Nuevo.\n\nEn casa la fiesta es como en todo el país: ensalada Olivier, arenque bajo abrigo, pelmeni y mandarinas, y regalos de Ded Moroz y Snegúrochka. La medianoche llega a UTC+5, dos horas antes que en Moscú. Después crepitan los fuegos artificiales en los patios, y la nieve casi nunca falta: el 31 de diciembre de los últimos años había entre 21 y 45 cm.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "El árbol de la plaza 1905",
+        "text": "El árbol principal de la ciudad vuelve a la plaza 1905, donde se instala cada invierno desde 1947. En diciembre de 2024 se abrió aquí una pista de patinaje por primera vez."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "Ciudad de hielo hasta el alba",
+        "text": "Este invierno la gran ciudad de hielo se levanta por primera vez en el parque Mayakovski. No cierra en la noche de Año Nuevo, así que la gente pasea allí hasta el alba."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos tras la medianoche",
+        "text": "Con las campanadas se pide un deseo y se brinda con champán; luego la gente sale a los patios a lanzar sus propios fuegos artificiales, costumbre que viene de finales de los 80."
+      }
+    ],
+    "kit": "ru+5"
+  },
+  "RU@utc+0600": {
+    "text": "Omsk, a orillas del Irtish, recibe el año en UTC+6, a las 21:00 de Moscú. La fiesta principal es en la fortaleza de Omsk, donde nació la ciudad en 1716: allí se alza el árbol principal de la ciudad, crecen esculturas y toboganes de hielo, y el año pasado la celebración duró hasta las tres de la madrugada. A la una, a orillas del Irtish, se coció en un horno una gran escultura de barro del Caballo de Fuego, símbolo de 2026, obra de un alfarero de Omsk. Tampoco esta vez hay fuegos artificiales oficiales, y el próximo invierno Omsk será la «Capital del Año Nuevo» de Rusia.\n\nEn casa todo es como en el resto del país: ensalada Olivier, arenque bajo abrigo de piel, pelmeni y mandarinas, un deseo mientras suenan las campanadas y champán en la duodécima, regalos de Ded Moroz y Snegúrochka. La nieve es casi segura: el 31 de diciembre de los últimos años había de 16 a 30 centímetros, con heladas de hasta veinte bajo cero.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Un caballo de barro al fuego",
+        "text": "El año pasado, a la una de la madrugada y a orillas del Irtish, se coció por primera vez una escultura de barro con el símbolo del nuevo año. La hizo un alfarero de Omsk, y la cocción formó parte de la Nochevieja en la fortaleza."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Un árbol en la fortaleza",
+        "text": "El árbol principal de la ciudad vuelve a levantarse en la fortaleza de Omsk. El año pasado lo rodeaban esculturas y toboganes de hielo, y la fiesta duró de las 23:30 a las 3:00."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Pelmeni, shuba y champán",
+        "text": "Pon la mesa como en Omsk: ensalada Olivier, arenque bajo abrigo de piel, pelmeni y mandarinas. Mientras suenan las campanadas, pide un deseo y en la duodécima brinda con champán."
+      }
+    ],
+    "kit": "ru+6"
+  },
+  "RU@utc+0700": {
+    "text": "Los días libres más largos del año en Rusia empiezan en la mesa familiar: ensalada Olivier, arenque bajo abrigo de piel, pelmeni y las inevitables mandarinas, con regalos de Ded Moroz y Snegúrochka bajo el árbol. Mientras suenan las campanadas se pide un deseo, en la duodécima se brinda con champán y después de medianoche crepitan los fuegos artificiales en los patios. Las fiestas siguen hasta la Navidad del 7 de enero.\n\nNovosibirsk, la tercera ciudad más grande del país, recibe el año en UTC+7, a las 20:00 de Moscú. El árbol principal de la ciudad, de 21 metros, se alza en la plaza del Teatro, ante el Teatro de Ópera y Ballet, el mayor edificio teatral de Rusia; el árbol de la ciudad se instaló aquí por primera vez en 1954. No habrá fuegos artificiales oficiales, pero la nieve es casi segura: el 31 de diciembre de los últimos años había de 30 a 60 centímetros.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un deseo cuatro horas antes",
+        "text": "Mientras suenan las campanadas, pide un deseo y en la duodécima brinda con champán. En Novosibirsk la medianoche llega cuatro horas antes que en Moscú, donde apenas son las 20:00."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Un árbol ante la ópera",
+        "text": "El árbol principal de la ciudad brilla en la plaza del Teatro, ante el Teatro de Ópera y Ballet. La última Nochevieja hubo allí una fiesta de la ciudad de 22:00 a 2:00."
+      },
+      {
+        "id": "t3",
+        "iconId": "snowflake",
+        "title": "Una ciudad de hielo junto al Obi",
+        "text": "Este invierno vuelve a levantarse una ciudad de hielo en el malecón del Obi; la temporada pasada abrió justo el 31 de diciembre. Y desde el 4 de enero, escultores de nieve compiten en el parque Arena."
+      }
+    ],
+    "kit": "ru+7"
+  },
+  "RU@utc+0800": {
+    "text": "En Rusia el Año Nuevo se recibe en casa, en familia. En el salón brilla el árbol, Ded Moroz y Snegúrochka traen regalos a los niños y en la mesa hay ensalada Olivier, arenque «bajo abrigo de piel», pelmeni y mandarinas. Mientras suenan las campanadas se pide un deseo, en la duodécima se brinda con champán, después de medianoche estallan fuegos artificiales en los patios y los días libres se alargan hasta la Navidad del 7 de enero.\n\nIrkutsk, a orillas del Angará, entra en el año con UTC+8, cuando en Moscú apenas son las 19:00. El árbol principal es nuevo, de 30 metros, en la plaza Kírov. En Nochevieja no habrá fuegos artificiales municipales ni gran concierto, así que a medianoche el cielo lo iluminan los propios vecinos. El 31 de diciembre se llega a −25 °C, y aguas abajo de la presa el Angará no se congela y se cubre de niebla.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un deseo cinco horas antes",
+        "text": "Mientras suenan las campanadas se pide un deseo y en la duodécima se brinda con champán. En Irkutsk la medianoche llega cinco horas antes que en Moscú."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Patinaje en la isla Konny",
+        "text": "En las fiestas la isla Konny tiene una pista de patinaje de 4500 m², abierta día y noche y gratis, junto a un laberinto de hielo con toboganes y un árbol de 14 metros."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos desde el patio",
+        "text": "Primero, una larga mesa familiar con ensalada Olivier, «shuba» y pelmeni. Esta noche no hay fuegos municipales, así que tras las campanadas los vecinos de Irkutsk salen a lanzar los suyos."
+      }
+    ],
+    "kit": "ru+8"
+  },
+  "RU@utc+0900": {
+    "text": "El Año Nuevo es la gran fiesta familiar del invierno en Rusia. En casa se adorna un árbol, Ded Moroz y Snegúrochka traen regalos a los niños y la mesa se llena de ensalada Olivier, arenque bajo abrigo de piel, pelmeni y mandarinas. Se pide un deseo mientras suenan las campanadas, después de medianoche estallan los fuegos artificiales en la calle y los días libres siguen hasta la Navidad del 7 de enero.\n\nYakutsk es la ciudad más fría de su tamaño en la Tierra: el 31 de diciembre de los últimos años ha hecho aquí entre −34 y −51 °C. Y es la primera del país en abrir la temporada: el 1 de diciembre de 2026, Ded Moroz y Chyskhaan, el señor yakuto del frío, mitad hombre y mitad toro, encendieron un árbol de 20 metros en la plaza de la República.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un deseo a las 18:00 de Moscú",
+        "text": "Mientras suenan las campanadas se pide un deseo y en la duodécima se brinda con champán. En Yakutsk la medianoche llega seis horas antes que en Moscú, cuando allí apenas son las 18:00."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Una cena a −40 fuera",
+        "text": "La noche se pasa en casa, en una larga mesa familiar: pelmeni, ensalada Olivier, arenque bajo abrigo de piel y las inevitables mandarinas. El 31 de diciembre aquí puede hacer menos de −40 fuera, así que la fiesta se queda en la cocina caliente."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre los lagos",
+        "text": "Yakutsk no organiza fuegos artificiales municipales desde 2022, así que a medianoche los vecinos lanzan los suyos en los lugares permitidos: los lagos Saisary, Tióploye y Shchorsa."
+      }
+    ],
+    "kit": "ru+9"
+  },
+  "UM": {
+    "text": "En las Islas Ultramarinas Menores de Estados Unidos, el atolón de Midway recibe el Año Nuevo entre los últimos lugares del planeta: aquí rige la hora de Samoa (UTC−11), y la medianoche llega 25 horas después que en las islas de la Línea, en Kiribati. No hay habitantes permanentes: en la isla Sand trabajan unas cuarenta personas del refugio y contratistas, y no se admiten turistas. Por eso no hay fiestas ni fuegos artificiales, y el 1 de enero es día libre para los empleados federales de EE. UU.\n\nLos verdaderos anfitriones de la noche son los albatros. En Midway anida cerca del 70 % de los albatros de Laysan del mundo, y en diciembre las aves ya están incubando. Es entonces cuando los voluntarios empiezan el censo anual: en el invierno de 2025/26 contaron 589 623 nidos. Y Wisdom, el ave silvestre más longeva que se conoce, anillada aquí en 1956, suele volver al atolón a finales de noviembre.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Una de las últimas medianoches",
+        "text": "Midway se rige por la hora de Samoa (UTC−11): el año cambia aquí a las 11:00 UTC, 25 horas después que en las islas de la Línea, las primeras en recibirlo."
+      },
+      {
+        "id": "t2",
+        "iconId": "book",
+        "title": "El censo de nidos",
+        "text": "Cada diciembre, voluntarios recorren las colonias y cuentan los nidos con un ave encima. El censo dura semanas: la última vez terminó ya en enero."
+      },
+      {
+        "id": "t3",
+        "iconId": "bird",
+        "title": "Polluelos tras las fiestas",
+        "text": "Los albatros de Laysan anidan de noviembre a julio e incuban el huevo unos 65 días. Así, los polluelos nacen después de Año Nuevo, como el de Wisdom el 30 de enero de 2025."
+      }
+    ],
+    "meta": {
+      "title": "Islas Ultramarinas Menores de Estados Unidos: Midway | Time2Fest",
+      "description": "El atolón Midway (Islas Ultramarinas Menores de Estados Unidos) recibe 2027 entre los últimos, a medianoche local (11:00 UTC), entre nidos de albatros."
+    },
+    "kit": "um-11"
   }
 }

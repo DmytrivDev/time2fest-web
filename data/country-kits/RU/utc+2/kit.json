@@ -1,0 +1,103 @@
+{
+  "code": "RU",
+  "zone": "UTC+2",
+  "zoneId": "utc+0200",
+  "cityId": "kaliningrad",
+  "names": {
+    "uk": {
+      "name": "Росія",
+      "city": "Калінінград",
+      "cityIn": "у Калінінграді",
+      "countryIn": "у Росії",
+      "caps": "КАЛІНІНГРАД · РОСІЯ"
+    },
+    "en": {
+      "name": "Russia",
+      "city": "Kaliningrad",
+      "cityIn": "in Kaliningrad",
+      "countryIn": "in Russia",
+      "caps": "KALININGRAD · RUSSIA"
+    },
+    "es": {
+      "name": "Rusia",
+      "city": "Kaliningrad",
+      "cityIn": "en Kaliningrad",
+      "countryIn": "en Rusia",
+      "caps": "KALININGRAD · RUSIA"
+    },
+    "fr": {
+      "name": "Russie",
+      "city": "Kaliningrad",
+      "cityIn": "à Kaliningrad",
+      "countryIn": "en Russie",
+      "caps": "KALININGRAD · RUSSIE"
+    }
+  },
+  "picto": "M2 37 H38 M5 37 V16 H13 V37 M7.4 20.2 A1.6 1.6 0 1 0 10.6 20.2 A1.6 1.6 0 1 0 7.4 20.2 M7.8 37 V31.6 L9 30 L10.2 31.6 V37 M5 16 Q7.6 10 9 2.6 Q10.4 10 13 16 M9 2.6 V0.4 M9 0.8 L11 1.4 L9 2 M13 27 H36 V37 M13 19 H31 L36 27 M31 19 V27 M22.8 19 L24 10.4 L25.2 19 M16.6 37 V32 L17.6 30.4 L18.6 32 V37 M22.6 37 V32 L23.6 30.4 L24.6 32 V37 M28.6 37 V32 L29.6 30.4 L30.6 32 V37",
+  "flagColors": [
+    "#FFFFFF",
+    "#0039A6",
+    "#D52B1E"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Калінінграді"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Kaliningrad"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Kaliningrad"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Kaliningrad"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

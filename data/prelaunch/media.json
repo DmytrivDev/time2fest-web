@@ -4669,6 +4669,246 @@
         "x": 50,
         "y": 45
       }
+    },
+    "country:AS": {
+      "src": "/media/photos/pago-pago.webp",
+      "alt": {
+        "uk": "Гавань Паго-Паго згори: глибока бухта між крутими зеленими горами, забудова вздовж берега, причали й судна",
+        "en": "Pago Pago harbour from above: a deep bay between steep green mountains, buildings along the shore, piers and ships",
+        "es": "El puerto de Pago Pago desde el aire: una bahía profunda entre montañas verdes escarpadas, edificios a lo largo de la costa, muelles y barcos",
+        "fr": "Le port de Pago Pago vu d'en haut : une baie profonde entre des montagnes vertes abruptes, des bâtiments le long du rivage, des quais et des navires"
+      },
+      "author": "Iseulaolemoana",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pagopago_amerika_s%C4%81moa.jpg",
+      "position": {
+        "x": 45,
+        "y": 60
+      }
+    },
+    "country:CD@utc+0200": {
+      "src": "/media/photos/lubumbashi.webp",
+      "alt": {
+        "uk": "Центр Лубумбаші: широка вулиця з пальмами, аркади колоніальних будинків і багатоповерхівка з округлими балконами",
+        "en": "Downtown Lubumbashi: a wide street with palm trees, colonial arcades and a high-rise with rounded balconies",
+        "es": "El centro de Lubumbashi: una calle ancha con palmeras, arcadas coloniales y un edificio alto con balcones redondeados",
+        "fr": "Le centre de Lubumbashi : une large rue bordée de palmiers, des arcades coloniales et une tour aux balcons arrondis"
+      },
+      "author": "Oasisk",
+      "license": "CC BY 2.5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Downtown_Lubumbashi,_Democratic_Republic_of_the_Congo_-_20061130.jpg",
+      "position": {
+        "x": 55,
+        "y": 50
+      }
+    },
+    "country:KI@utc+1300": {
+      "src": "/media/photos/kanton.webp",
+      "alt": {
+        "uk": "Атол Кантон з Міжнародної космічної станції: вузьке кільце суходолу довкола бірюзової лагуни, прибій на рифі",
+        "en": "Kanton Atoll seen from the International Space Station: a narrow ring of land around a turquoise lagoon, surf on the reef",
+        "es": "El atolón Kanton visto desde la Estación Espacial Internacional: un estrecho anillo de tierra alrededor de una laguna turquesa, oleaje en el arrecife",
+        "fr": "L'atoll de Kanton vu depuis la Station spatiale internationale : un mince anneau de terre autour d'un lagon turquoise, des vagues sur le récif"
+      },
+      "author": "ISS Expedition 42 crew (NASA)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kanton_atoll_ISS042.jpg",
+      "position": {
+        "x": 45,
+        "y": 50
+      }
+    },
+    "country:NU": {
+      "src": "/media/photos/alofi.webp",
+      "alt": {
+        "uk": "Арка Талава на північно-західному березі Ніуе в променях призахідного сонця: кам’яна арка, порослі травою скелі й рифова тераса з калюжами",
+        "en": "Talava Arches on Niue's north-west coast in the light of the setting sun: a stone arch, grassy cliffs and a reef platform with tide pools",
+        "es": "Los arcos de Talava en la costa noroeste de Niue a la luz del sol poniente: un arco de piedra, acantilados cubiertos de hierba y una terraza de arrecife con charcas",
+        "fr": "Les arches de Talava sur la côte nord-ouest de Niue dans la lumière du soleil couchant : une arche de pierre, des falaises herbeuses et une terrasse récifale avec des flaques"
+      },
+      "author": "Pseudopanax at English Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Reef_towards_Talava_Arch_at_sunset.jpg",
+      "position": {
+        "x": 55,
+        "y": 50
+      }
+    },
+    "country:RU@utc+1000": {
+      "src": "/media/photos/vladivostok.webp",
+      "alt": {
+        "uk": "Токаревський маяк узимку з висоти: коса з маяком серед замерзлого моря біля Владивостока",
+        "en": "The Tokarevsky lighthouse in winter from above: a spit with a lighthouse amid the frozen sea near Vladivostok",
+        "es": "El faro de Tokarevski en invierno desde lo alto: una lengua de tierra con un faro en medio del mar helado, cerca de Vladivostok",
+        "fr": "Le phare de Tokarevski en hiver vu d'en haut : une langue de terre avec un phare au milieu de la mer gelée, près de Vladivostok"
+      },
+      "author": "Nadezhda Moryak",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/high-angle-view-of-a-lighthouse-on-a-frozen-bay-10996000/",
+      "position": {
+        "x": 48,
+        "y": 45
+      }
+    },
+    "country:RU@utc+1100": {
+      "src": "/media/photos/magadan.webp",
+      "alt": {
+        "uk": "Зимовий захід сонця над замерзлою бухтою Нагаєва: засніжені вулиці Магадана з ліхтарями, сопки обабіч бухти",
+        "en": "Winter sunset over the frozen Nagayev Bay: snowy streets of Magadan with street lamps, hills on both sides of the bay",
+        "es": "Atardecer invernal sobre la bahía helada de Nagáyev: calles nevadas de Magadán con farolas y colinas a ambos lados de la bahía",
+        "fr": "Coucher de soleil hivernal sur la baie gelée de Nagaïev : les rues enneigées de Magadan avec leurs lampadaires, des collines de chaque côté de la baie"
+      },
+      "author": "Maarten Takens",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sea_of_Okhotsk_seen_from_Nagaev_Bay.jpg",
+      "position": {
+        "x": 50,
+        "y": 55
+      }
+    },
+    "country:RU@utc+1200": {
+      "src": "/media/photos/kamchatka.webp",
+      "alt": {
+        "uk": "Петропавловськ-Камчатський з сопки Мішенної: квартали на пагорбах, над ними засніжені Корякська й Авачинська сопки",
+        "en": "Petropavlovsk-Kamchatsky from Mishennaya Hill: blocks on hillsides with the snow-covered Koryaksky and Avachinsky volcanoes behind",
+        "es": "Petropávlovsk-Kamchatski desde la colina Mishénnaya: barrios en las laderas y, detrás, los volcanes nevados Koriakski y Avachinski",
+        "fr": "Petropavlovsk-Kamtchatski depuis la colline Michennaïa : des quartiers sur les pentes et, derrière, les volcans enneigés Koriaksky et Avatchinsky"
+      },
+      "author": "Nikita Zhuravlev",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petropavlovsk-Kamchatsky,_2025.jpg",
+      "position": {
+        "x": 40,
+        "y": 35
+      }
+    },
+    "country:RU@utc+0200": {
+      "src": "/media/photos/kaliningrad.webp",
+      "alt": {
+        "uk": "Кафедральний собор Калінінграда зимовою ніччю, з підсвіткою; праворуч — могила Канта",
+        "en": "Kaliningrad Cathedral on a winter night, lit up; Kant's tomb on the right",
+        "es": "La catedral de Kaliningrado en una noche de invierno, iluminada; a la derecha, la tumba de Kant",
+        "fr": "La cathédrale de Kaliningrad une nuit d'hiver, illuminée ; à droite, le tombeau de Kant"
+      },
+      "author": "Amber bracelet",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%B0%D1%84%D0%B5%D0%B4%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80_(%D0%9A%D0%B0%D0%BB%D0%B8%D0%BD%D0%B8%D0%BD%D0%B3%D1%80%D0%B0%D0%B4)_2.jpg",
+      "position": {
+        "x": 45,
+        "y": 45
+      }
+    },
+    "country:RU@utc+0400": {
+      "src": "/media/photos/samara.webp",
+      "alt": {
+        "uk": "Новорічна ніч на набережній Волги в Самарі: засніжена алея, гірлянди на деревах, ліхтарі й ковзанка",
+        "en": "New Year's night on the Volga embankment in Samara: a snowy alley, garlands on the trees, street lamps and an ice rink",
+        "es": "Noche de Año Nuevo en el malecón del Volga en Samara: un paseo nevado, guirnaldas en los árboles, farolas y una pista de hielo",
+        "fr": "Nuit du Nouvel An sur le quai de la Volga à Samara : une allée enneigée, des guirlandes dans les arbres, des lampadaires et une patinoire"
+      },
+      "author": "Aleksandr Mullin",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D1%8F%D1%8F_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%B0%D1%8F_-_panoramio.jpg",
+      "position": {
+        "x": 45,
+        "y": 55
+      }
+    },
+    "country:RU@utc+0500": {
+      "src": "/media/photos/yekaterinburg.webp",
+      "alt": {
+        "uk": "Новорічна ніч в Історичному сквері Єкатеринбурга: висока ялинка з гірляндами, крижане містечко в синіх вогнях, позаду хмарочос «Висоцький»",
+        "en": "New Year's night in Historical Square, Yekaterinburg: a tall tree with garlands, an ice town in blue lights, the Vysotsky skyscraper behind",
+        "es": "Noche de Año Nuevo en la Plaza Histórica de Ekaterimburgo: un alto árbol con guirnaldas, una ciudad de hielo con luces azules y el rascacielos Vysotski al fondo",
+        "fr": "Nuit du Nouvel An sur la place Historique d'Iekaterinbourg : un grand sapin à guirlandes, une ville de glace aux lumières bleues et, derrière, le gratte-ciel Vyssotski"
+      },
+      "author": "Vyacheslav Bukharov",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Historical_square_in_Yekaterinburg_(Jan_2025)-1.jpg",
+      "position": {
+        "x": 58,
+        "y": 38
+      }
+    },
+    "country:RU@utc+0600": {
+      "src": "/media/photos/omsk.webp",
+      "alt": {
+        "uk": "Омськ узимку вночі: світний напис «ОМСК 2021» на засніженій площі перед музичним театром",
+        "en": "Omsk on a winter night: a glowing \"OMSK 2021\" sign on a snowy square in front of the music theatre",
+        "es": "Omsk en una noche de invierno: un cartel luminoso «OMSK 2021» en una plaza nevada frente al teatro musical",
+        "fr": "Omsk une nuit d'hiver : une enseigne lumineuse « OMSK 2021 » sur une place enneigée devant le théâtre musical"
+      },
+      "author": "Evgeniy Shukhman",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/illuminated-text-on-snow-near-building-8786854/",
+      "position": {
+        "x": 50,
+        "y": 60
+      }
+    },
+    "country:RU@utc+0700": {
+      "src": "/media/photos/novosibirsk.webp",
+      "alt": {
+        "uk": "Головна новорічна ялинка Новосибірська на засніженій площі ввечері, сніг падає, довкола гуляють люди",
+        "en": "Novosibirsk's main New Year tree on a snowy square in the evening, snow falling and people strolling around",
+        "es": "El árbol de Año Nuevo principal de Novosibirsk en una plaza nevada al anochecer, con nieve cayendo y gente paseando alrededor",
+        "fr": "Le grand sapin du Nouvel An de Novossibirsk sur une place enneigée le soir, la neige tombe et des gens se promènent autour"
+      },
+      "author": "Bato Damdinov",
+      "license": "Unsplash License",
+      "sourceUrl": "https://unsplash.com/photos/OmjR33ufOPA",
+      "position": {
+        "x": 57,
+        "y": 35
+      }
+    },
+    "country:RU@utc+0800": {
+      "src": "/media/photos/irkutsk.webp",
+      "alt": {
+        "uk": "Зимовий вечір в історичному центрі Іркутська: морозна імла, засніжена набережна, Спаська церква й Богоявленський собор",
+        "en": "A winter evening in Irkutsk's historic centre: frosty haze, a snowy embankment, the Saviour Church and the Epiphany Cathedral",
+        "es": "Una tarde de invierno en el centro histórico de Irkutsk: bruma helada, un malecón nevado, la iglesia del Salvador y la catedral de la Epifanía",
+        "fr": "Un soir d'hiver dans le centre historique d'Irkoutsk : brume glaciale, quai enneigé, église du Sauveur et cathédrale de l'Épiphanie"
+      },
+      "author": "Tatiana Kuzniecowa Wiensko",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B5%D1%80%D0%B4%D1%86%D0%B5_%D0%98%D1%80%D0%BA%D1%83%D1%82%D1%81%D0%BA%D0%B0.jpg",
+      "position": {
+        "x": 47,
+        "y": 55
+      }
+    },
+    "country:RU@utc+0900": {
+      "src": "/media/photos/yakutsk.webp",
+      "alt": {
+        "uk": "Якутськ на початку грудня: низьке зимове сонце над засніженою вулицею, ліворуч — Преображенський собор з дзвіницею",
+        "en": "Yakutsk in early December: a low winter sun over a snowy street, the Transfiguration Cathedral with its bell tower on the left",
+        "es": "Yakutsk a principios de diciembre: un sol bajo de invierno sobre una calle nevada y, a la izquierda, la catedral de la Transfiguración con su campanario",
+        "fr": "Iakoutsk début décembre : un soleil bas d'hiver sur une rue enneigée et, à gauche, la cathédrale de la Transfiguration avec son clocher"
+      },
+      "author": "SmallSonMarex",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B0%D0%B4%D0%BE%D1%8F%D0%BA%D1%83%D1%82%D1%81%D0%BA%D0%B8%D0%B9_%D0%9F%D1%80%D0%B5%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D0%9A%D0%B0%D1%84%D0%B5%D0%B4%D1%80%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9_%D1%81%D0%BE%D0%B1%D0%BE%D1%80,_%D0%AF%D0%BA%D1%83%D1%82%D1%81%D0%BA_03.12.2026_(3).jpg",
+      "position": {
+        "x": 45,
+        "y": 45
+      }
+    },
+    "country:UM": {
+      "src": "/media/photos/midway.webp",
+      "alt": {
+        "uk": "Острів Сенд, атол Мідвей: вогняний захід сонця над колонією альбатросів Лейсана біля старої казарми «Чарлі» й залізних дерев",
+        "en": "Sand Island, Midway Atoll: a fiery sunset over a colony of Laysan albatrosses near the old Charlie Barracks and ironwood trees",
+        "es": "Isla Sand, atolón de Midway: una puesta de sol ardiente sobre una colonia de albatros de Laysan junto a los antiguos cuarteles Charlie y los árboles de casuarina",
+        "fr": "Île Sand, atoll de Midway : un coucher de soleil flamboyant sur une colonie d'albatros de Laysan près de l'ancienne caserne Charlie et des filaos"
+      },
+      "author": "Forest and Kim Starr",
+      "license": "CC BY 3.0 US",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Starr-170628-0076-Casuarina_equisetifolia-with_firery_sunset_and_Laysan_Albatross_chicks-Charlie_Barracks_Sand_Island-Midway_Atoll_(36288725392).jpg",
+      "position": {
+        "x": 45,
+        "y": 55
+      }
     }
   }
 }

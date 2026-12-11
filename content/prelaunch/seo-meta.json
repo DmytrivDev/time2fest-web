@@ -4536,6 +4536,60 @@
         "title": "Nouvel An aux Îles Cook : Avarua | Time2Fest",
         "description": "Les Îles Cook fêtent 2027 parmi les derniers, à minuit heure locale (10:00 UTC) : feu d’artifice sur le lagon de Muri, fête en famille et deux jours fériés."
       }
+    },
+    "AS": {
+      "uk": {
+        "title": "Американське Самоа: Новий рік 2027 у Паго-Паго | Time2Fest",
+        "description": "Служби перед північчю, методистська Ніч вогнів і останній захід сонця в Полоа: Американське Самоа зустрічає 2027 рік одним із останніх, об 11:00 UTC."
+      },
+      "en": {
+        "title": "New Year in American Samoa: Pago Pago | Time2Fest",
+        "description": "Church services before midnight, the Methodist Night of Lights and the year's last sunset at Poloa: American Samoa greets 2027 among the last, at 11:00 UTC."
+      },
+      "es": {
+        "title": "Año Nuevo en Samoa Americana: Pago Pago | Time2Fest",
+        "description": "Oficios antes de medianoche, la Noche de Luces metodista y el último atardecer en Poloa: Samoa Americana recibe 2027 entre los últimos, a las 11:00 UTC."
+      },
+      "fr": {
+        "title": "Nouvel An aux Samoa américaines : Pago Pago | Time2Fest",
+        "description": "Offices avant minuit, Nuit des lumières méthodiste et dernier coucher de soleil à Poloa : les Samoa américaines fêtent 2027 parmi les dernières, à 11:00 UTC."
+      }
+    },
+    "NU": {
+      "uk": {
+        "title": "Ніуе: Новий рік 2027 в Алофі | Time2Fest",
+        "description": "Ніуе зустрічає 2027 рік одним з останніх у світі, опівночі за місцевим часом (11:00 UTC): Тиждень молитов, такаї в прикрашених авто й вихідні 1–2 січня."
+      },
+      "en": {
+        "title": "New Year in Niue: Alofi | Time2Fest",
+        "description": "Niue is among the last to greet 2027, at local midnight (11:00 UTC): the Prayer Week, the takai drive in decorated cars and trucks, and holidays on 1–2 January."
+      },
+      "es": {
+        "title": "Año Nuevo en Niue: Alofi | Time2Fest",
+        "description": "Niue recibe 2027 entre los últimos del mundo, a medianoche local (11:00 UTC): Semana de Oración, el takai en coches decorados y festivos el 1 y el 2 de enero."
+      },
+      "fr": {
+        "title": "Nouvel An à Niue : Alofi | Time2Fest",
+        "description": "Niue fête 2027 parmi les derniers au monde, à minuit heure locale (11:00 UTC) : Semaine de prière, takai en voitures décorées, fériés les 1er et 2 janvier."
+      }
+    },
+    "UM": {
+      "uk": {
+        "title": "Малі віддалені острови США: Новий рік на Мідвеї | Time2Fest",
+        "description": "Атол Мідвей (Малі віддалені острови США) зустрічає 2027 рік одним з останніх, опівночі за місцевим часом (11:00 UTC): без салюту, серед гнізд альбатросів."
+      },
+      "en": {
+        "title": "United States Minor Outlying Islands: Midway 2027 | Time2Fest",
+        "description": "Midway Atoll, in the United States Minor Outlying Islands, greets 2027 among the last, at local midnight (11:00 UTC): no fireworks, just albatross nests."
+      },
+      "es": {
+        "title": "Islas Ultramarinas Menores de Estados Unidos: Midway | Time2Fest",
+        "description": "El atolón Midway (Islas Ultramarinas Menores de Estados Unidos) recibe 2027 entre los últimos, a medianoche local (11:00 UTC), entre nidos de albatros."
+      },
+      "fr": {
+        "title": "Îles mineures éloignées des États-Unis : Midway 2027 | Time2Fest",
+        "description": "L’atoll Midway (Îles mineures éloignées des États-Unis) fête 2027 parmi les derniers, à minuit heure locale (11:00 UTC) : pas de feu d’artifice, des albatros."
+      }
     }
   }
 }

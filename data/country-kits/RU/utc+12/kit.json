@@ -1,0 +1,103 @@
+{
+  "code": "RU",
+  "zone": "UTC+12",
+  "zoneId": "utc+1200",
+  "cityId": "kamchatka",
+  "names": {
+    "uk": {
+      "name": "Росія",
+      "city": "Камчатка",
+      "cityIn": "на Камчатці",
+      "countryIn": "у Росії",
+      "caps": "КАМЧАТКА · РОСІЯ"
+    },
+    "en": {
+      "name": "Russia",
+      "city": "Kamchatka",
+      "cityIn": "in Kamchatka",
+      "countryIn": "in Russia",
+      "caps": "KAMCHATKA · RUSSIA"
+    },
+    "es": {
+      "name": "Rusia",
+      "city": "Kamchatka",
+      "cityIn": "en Kamchatka",
+      "countryIn": "en Rusia",
+      "caps": "KAMCHATKA · RUSIA"
+    },
+    "fr": {
+      "name": "Russie",
+      "city": "Kamtchatka",
+      "cityIn": "au Kamtchatka",
+      "countryIn": "en Russie",
+      "caps": "KAMTCHATKA · RUSSIE"
+    }
+  },
+  "picto": "M2.4 28 C8 26.4 11.6 21 13.8 15.4 C15.2 11.6 16.2 8 17.4 5.2 C18.6 8 19.8 11.6 21.4 15.2 C22.6 18 24 20.2 25.6 21.6 M13.6 15.8 L15.2 14.2 L16.6 15.8 L18.2 14 L19.8 15.6 L21.2 14.6 M17.4 5.2 V11 M24.4 20.6 C26.2 18.6 27.6 15.8 29.2 13.6 H31.2 L32.4 12.2 L33.6 13.6 H35 C36 15.6 37 20 38.2 25.6 M2.4 28 H38.2 M3 32.6 q2.5 -1.8 5 0 t5 0 t5 0 t5 0 t5 0 t5 0 t5 0 M8 36.6 q2.5 -1.6 5 0 t5 0 t5 0 t5 0 t5 0",
+  "flagColors": [
+    "#FFFFFF",
+    "#0039A6",
+    "#D52B1E"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Камчатці"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Kamchatka"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Kamchatka"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "au Kamtchatka"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}
