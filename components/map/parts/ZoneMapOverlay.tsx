@@ -22,6 +22,7 @@ export function ZoneMapOverlay({
   dotRefs,
   pickedCountry,
   selectCountry,
+  selectRegion,
   setOnCity,
   setHoverId,
   setHotCountry,
@@ -37,6 +38,8 @@ export function ZoneMapOverlay({
   dotRefs: RefObject<Map<string, HTMLElement>>;
   pickedCountry: string | null;
   selectCountry: (zoneId: string, iso: string) => void;
+  /** Місто регіону США — вікно регіону. */
+  selectRegion?: (id: string) => void;
   setOnCity: (id: string | null) => void;
   setHoverId: (id: string | null) => void;
   setHotCountry: (key: string | null) => void;
@@ -169,7 +172,12 @@ export function ZoneMapOverlay({
             className={cn(cls, 'z-10')}
             style={style}
             {...cityHover}
-            onClick={() => selectCountry(city.zoneId, city.countryIso)}
+            onClick={(e) => {
+              // Телефон: зони дотику 44 px сусідніх точок перекриваються (міста США) — береться точка, найближча до пальця.
+              const c = nearestCity(e, city, cities, dotRefs.current) ?? city;
+              if (c.regionId && selectRegion) selectRegion(c.regionId);
+              else selectCountry(c.zoneId, c.countryIso);
+            }}
           >
             {dot}
           </button>
@@ -194,4 +202,29 @@ export function ZoneMapOverlay({
         : null}
     </div>
   );
+}
+
+/** Місто, чия точка найближча до місця дотику (серед точок, у чию зону 44 px він потрапив); без координат — `null`. */
+function nearestCity<C extends { id: string }>(
+  e: { clientX: number; clientY: number; detail: number },
+  hit: C,
+  cities: readonly C[],
+  dots: Map<string, HTMLElement>,
+): C | null {
+  // Клавіатура (Enter / пробіл): `detail === 0` і координат дотику немає — саме це місто.
+  if (e.detail === 0) return null;
+  let best: C | null = null;
+  let bestD = Infinity;
+  for (const c of cities) {
+    const el = dots.get(c.id);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) continue;
+    const d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
+    if (d < bestD) {
+      bestD = d;
+      best = c;
+    }
+  }
+  return best ?? hit;
 }

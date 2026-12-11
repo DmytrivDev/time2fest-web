@@ -12,11 +12,11 @@ import m from '@/components/map/zoneMap.module.css';
 /** Що під курсором: пояс (смуга в океані), країна (суходіл чи морська область острівної країни) або точка міста. */
 export type MapTipTarget =
   | { kind: 'zone'; zoneId: string }
-  | { kind: 'country'; zoneId: string; iso: string }
+  | { kind: 'country'; zoneId: string; iso: string; region?: string }
   | { kind: 'city'; zoneId: string; cityId: string };
 
 export const tipKey = (t: MapTipTarget | null): string | null =>
-  t ? (t.kind === 'zone' ? `z:${t.zoneId}` : t.kind === 'country' ? `c:${t.zoneId}:${t.iso}` : `m:${t.cityId}`) : null;
+  t ? (t.kind === 'zone' ? `z:${t.zoneId}` : t.kind === 'country' ? `c:${t.zoneId}:${t.iso}:${t.region ?? ''}` : `m:${t.cityId}`) : null;
 
 /** Фаза поясу для тексту плашки: «в ефірі» до півночі й 15 хв після неї (`zoneState`) — два різні тексти. */
 export type TipPhase = 'future' | 'next' | 'liveBefore' | 'liveAfter' | 'past';
@@ -167,7 +167,7 @@ export function CountryTip({
     <>
       <div className={m.tipHead}>
         <Flag code={country.flagCode} diameter={24} decorative />
-        <span className={m.tipTitle}>{country.name}</span>
+        <span className={m.tipTitle}>{country.place ? `${country.name} · ${country.place}` : country.name}</span>
       </div>
       <div className={m.tipSub} data-tip-zones={zoneCount}>
         {zoneCount > 1 ? t('countryZones', { offset, count: zoneCount - 1 }) : offset}

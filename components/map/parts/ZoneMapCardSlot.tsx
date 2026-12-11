@@ -4,7 +4,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { Reveal } from '@/components/primitives/Reveal';
 import type { ZoneState } from '@time2fest/rules/time';
-import type { MapCountry, MapZone } from '@/lib/map/model';
+import type { MapCountry, MapRegion, MapZone } from '@/lib/map/model';
 import { CountryPanel } from '@/components/map/CountryPanel';
 import { PanelSwap } from './PanelSwap';
 import { ZonePanel } from '@/components/map/ZonePanel';
@@ -17,6 +17,7 @@ export function ZoneMapCardSlot({
   cardId,
   panelZone,
   panelCountry,
+  panelRegion,
   open,
   ordered,
   stateOf,
@@ -32,6 +33,8 @@ export function ZoneMapCardSlot({
   cardId: string;
   panelZone: MapZone | undefined;
   panelCountry: MapCountry | undefined;
+  /** Регіон США (вибрано його область): вікно країни про регіон. */
+  panelRegion?: MapRegion | undefined;
   /** Чи є вибраний пояс (вікно відкрите). */
   open: boolean;
   ordered: MapZone[];
@@ -49,13 +52,16 @@ export function ZoneMapCardSlot({
     <Reveal open={open}>
       {/* Пояс ↔ країна — плавний зсув і висота (рішення 2026-11-04; відкотити — `PANEL_SWAP` у PanelSwap.tsx). */}
       <PanelSwap
-        swapKey={panelCountry ? `c:${panelZone.id}:${panelCountry.iso}` : `z:${panelZone.id}`}
+        swapKey={
+          panelCountry ? `c:${panelZone.id}:${panelCountry.iso}:${panelRegion?.id ?? ''}` : `z:${panelZone.id}`
+        }
       >
         {panelCountry ? (
           <CountryPanel
             ref={cardRef}
             zone={panelZone}
             country={panelCountry}
+            region={panelRegion}
             state={stateOf(panelZone.id)}
             // Пояси країни — у порядку опівночі (схід → захід).
             zones={ordered

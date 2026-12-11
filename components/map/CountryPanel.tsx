@@ -13,7 +13,8 @@ import { isZonePast, type ZoneState } from '@time2fest/rules/time';
 import { formatClock, formatCountdown, formatDurationShort } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import { StateSwatch } from './MapSide';
-import { utcLabel, type MapCountry, type MapCountryStream, type MapZone } from '@/lib/map/model';
+import { utcLabel, type MapCountry, type MapCountryStream, type MapRegion, type MapZone } from '@/lib/map/model';
+import { regionCountry, regionName } from '@/lib/map/regions';
 import { MapScheduleContext, MapStreamCard, ScheduleButton, type MapStreamMode } from './MapStreamCard';
 import { Slider, StateBadge } from './ZonePanel';
 import zp from './zonePanel.module.css';
@@ -47,6 +48,8 @@ export interface CountryZoneChip {
 export interface CountryPanelProps {
   zone: MapZone;
   country: MapCountry;
+  /** Регіон США (клік по його області): назва, місто, «Де дивитися» й кімната — регіону. */
+  region?: MapRegion | undefined;
   state: ZoneState;
   /** Пояси країни (схід → захід); більше одного — рядок кнопок під шапкою. */
   zones: readonly CountryZoneChip[];
@@ -90,7 +93,8 @@ export function useTakeFocus(active: boolean, key: string) {
  */
 export function CountryPanel({
   zone,
-  country,
+  country: countryProp,
+  region,
   state,
   zones,
   nextZone,
@@ -103,6 +107,8 @@ export function CountryPanel({
   takeFocus = false,
   ref,
 }: CountryPanelProps) {
+  const locale = useLocale();
+  const country = region ? regionCountry(countryProp, region, regionName(region.id, locale)) : countryProp;
   const zoneBtnRef = useTakeFocus(takeFocus, `${zone.id}:${country.iso}`);
   const t = useTranslations('liveMap.country');
   const tPre = useTranslations('prefest.map');
@@ -121,12 +127,12 @@ export function CountryPanel({
       {pageLinked ? (
         <NextLink href={country.href} className={cn('t2f-focus', m.nameLink)} data-country-page-link="">
           <Flag code={country.flagCode} diameter={phone ? 32 : 40} decorative />
-          <h3 className={zp.name}>{country.name}</h3>
+          <PanelName name={country.name} place={country.place} />
         </NextLink>
       ) : (
         <span className={m.nameLink}>
           <Flag code={country.flagCode} diameter={phone ? 32 : 40} decorative />
-          <h3 className={zp.name}>{country.name}</h3>
+          <PanelName name={country.name} place={country.place} />
         </span>
       )}
       {state === 'live' && streams.length === 0 ? (
@@ -290,7 +296,7 @@ export function CountryPanel({
       data-country-panel={country.iso}
       data-zone-id={zone.id}
       data-state={state}
-      aria-label={t('aria', { country: country.name })}
+      aria-label={t('aria', { country: country.place ? `${country.name} · ${country.place}` : country.name })}
     >
       {embedded ? null : close}
       {phone ? (
@@ -324,6 +330,47 @@ export function CountryPanel({
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * Як показати місце сторінки (регіон США, місто поясу) у шапці вікна країни — варіант на вибір власника (2026-12-11):
+ * `inline` — «США · Нова Англія» одним заголовком (довге — у два рядки); `stack` — назва країни, під нею місце;
+ * `eyebrow` — над заголовком дрібно країна, заголовок — місце.
+ */
+type PlaceHead = 'inline' | 'stack' | 'eyebrow';
+const PLACE_HEAD: PlaceHead = 'inline';
+
+function placeHead(): PlaceHead {
+  // Лише для зйомки варіантів (не в збірці): `localStorage['t2f-place-head']`.
+  if (process.env.NODE_ENV !== 'production' && typeof window !== 'undefined') {
+    const v = window.localStorage.getItem('t2f-place-head');
+    if (v === 'inline' || v === 'stack' || v === 'eyebrow') return v;
+  }
+  return PLACE_HEAD;
+}
+
+function PanelName({ name, place }: { name: string; place?: string | undefined }) {
+  if (!place) return <h3 className={zp.name}>{name}</h3>;
+  const head = placeHead();
+  if (head === 'stack')
+    return (
+      <h3 className={cn(zp.name, m.nameStack)} data-place-head="stack">
+        <span className={m.nameLine}>{name}</span>
+        <span className={m.placeLine}>{place}</span>
+      </h3>
+    );
+  if (head === 'eyebrow')
+    return (
+      <span className={m.nameStack} data-place-head="eyebrow">
+        <span className={zp.smallCap}>{name}</span>
+        <h3 className={zp.name}>{place}</h3>
+      </span>
+    );
+  return (
+    <h3 className={zp.name} data-place-head="inline">
+      {name}{'\u00a0· '}{place}
+    </h3>
   );
 }
 

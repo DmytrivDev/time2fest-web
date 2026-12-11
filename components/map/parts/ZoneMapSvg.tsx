@@ -25,6 +25,10 @@ export function ZoneMapSvg({
   tabStop,
   hotCountry,
   pickedCountry,
+  hotRegion,
+  pickedRegion,
+  setHotRegion,
+  selectRegion,
   pathRefs,
   setSelection,
   setHoverId,
@@ -47,6 +51,10 @@ export function ZoneMapSvg({
   tabStop: string | null;
   hotCountry: string | null;
   pickedCountry: string | null;
+  hotRegion: string | null;
+  pickedRegion: string | null;
+  setHotRegion: (id: string | null) => void;
+  selectRegion: (id: string) => void;
   pathRefs: RefObject<Map<string, SVGGElement>>;
   setSelection: Dispatch<SetStateAction<Selection>>;
   setHoverId: (id: string | null) => void;
@@ -139,6 +147,10 @@ export function ZoneMapSvg({
               hotCountry={hotCountry}
               pickedCountry={pickedCountry}
               onHotCountry={setHotCountry}
+              hotRegion={hotRegion}
+              pickedRegion={pickedRegion}
+              onHotRegion={setHotRegion}
+              onSelectRegion={selectRegion}
               onSelectCountry={(iso) => selectCountry(g.zoneId, iso)}
               areas={geometry.areas?.filter((a) => a.zoneId === g.zoneId)}
               pathRefs={pathRefs}
@@ -154,6 +166,7 @@ export function ZoneMapSvg({
       {geometry.lakes ? <path d={geometry.lakes} className="t2f-zm-lakes" /> : null}
       {geometry.sea ? <path d={geometry.sea} className="t2f-zm-sea" /> : null}
       {geometry.borders ? <path d={geometry.borders} className="t2f-zm-borders" /> : null}
+      {geometry.regionLines ? <path d={geometry.regionLines} className="t2f-zm-rlines" /> : null}
       {geometry.zoneLines ? <path d={geometry.zoneLines} className="t2f-zm-zlines" /> : null}
       {geometry.dayline ? <path d={geometry.dayline} className="t2f-zm-dayline" /> : null}
     </svg>

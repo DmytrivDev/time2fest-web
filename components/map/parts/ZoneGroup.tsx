@@ -23,6 +23,12 @@ export interface ZoneGroupProps {
   /** Країна, чиє вікно відкрите (`zoneId:iso`). */
   pickedCountry: string | null;
   onHotCountry: (key: string | null) => void;
+  /** Регіон США під курсором / вибраний (`MapRegion.id`): підсвічуються всі його області, як країна. */
+  hotRegion?: string | null;
+  pickedRegion?: string | null;
+  onHotRegion?: (id: string | null) => void;
+  /** Клік по області регіону — вікно країни про регіон. */
+  onSelectRegion?: (id: string) => void;
   /** Клік по суші країни (чи області її островів) — вікно країни. */
   onSelectCountry: (iso: string) => void;
   /** Області дрібних островів поясу (рамка) — частина країни, як її морська область. */
@@ -51,6 +57,10 @@ export function ZoneGroup({
   hotCountry,
   pickedCountry,
   onHotCountry,
+  hotRegion,
+  pickedRegion,
+  onHotRegion,
+  onSelectRegion,
   onSelectCountry,
   areas,
   pathRefs,
@@ -101,19 +111,38 @@ export function ZoneGroup({
       onPointerEnter={() => onHover(g.zoneId)}
       onPointerLeave={() => onHover(null)}
     >
-      {g.countries.map((c, i) => (
-        <path
-          key={`${c.iso}-${i}`}
-          d={c.d}
-          data-iso={c.iso}
-          data-hot={hot(c.iso) ? 'true' : undefined}
-          className="t2f-zone-land"
-          fillRule="evenodd"
-          onClick={pick(c.iso)}
-          onPointerEnter={enter(c.iso)}
-          onPointerLeave={leave}
-        />
-      ))}
+      {g.countries.map((c, i) =>
+        c.region && onSelectRegion ? (
+          // Область регіону США: своя підсвітка, свій клік (вікно країни про регіон).
+          <path
+            key={`${c.iso}-${c.region}-${i}`}
+            d={c.d}
+            data-iso={c.iso}
+            data-region={c.region}
+            data-hot={hotRegion === c.region || pickedRegion === c.region ? 'true' : undefined}
+            className="t2f-zone-land"
+            fillRule="evenodd"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectRegion(c.region!);
+            }}
+            onPointerEnter={() => onHotRegion?.(c.region!)}
+            onPointerLeave={() => onHotRegion?.(null)}
+          />
+        ) : (
+          <path
+            key={`${c.iso}-${i}`}
+            d={c.d}
+            data-iso={c.iso}
+            data-hot={hot(c.iso) ? 'true' : undefined}
+            className="t2f-zone-land"
+            fillRule="evenodd"
+            onClick={pick(c.iso)}
+            onPointerEnter={enter(c.iso)}
+            onPointerLeave={leave}
+          />
+        ),
+      )}
       {areas?.map((a) => (
         <rect
           key={`area-${a.x0}`}
