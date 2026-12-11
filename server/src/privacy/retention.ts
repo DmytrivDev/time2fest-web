@@ -5,8 +5,9 @@
  *   and cached translations, in one transaction; replies to them lose the quoted excerpt and nick (EC-1);
  * - `auth-codes`: expired sign-in codes (`auth_verifications`);
  * - `sessions`: sessions expired over a day ago, except each user's latest one (guest activity is read from it, [А6]);
- * - `accounting`: orders (final states), payment webhooks and admin-log rows older than 3 years;
- * - `events`: outbox rows older than 14 days, except each topic's latest one (topic versions keep growing, [А3]);
+ * - `accounting`: orders (final states, dated by their last change), payment webhooks and admin-log rows older than 3 years;
+ * - `events`: outbox rows older than 14 days, except each topic's latest one (topic versions keep growing, [А3]),
+ *   which keeps only topic and version (payload emptied, S20-02);
  * - `passes`: unattached passes of an ended season lose their payment email and device ([А], AC-10);
  * - `idempotency`: `order`-class idempotency records older than 7 days.
  * Each step deletes at most `PRIVACY_BATCH` rows per run; a failing step is a log line (step + pg code, never data,
@@ -52,7 +53,20 @@ function codeOf(err: unknown): string {
   return typeof code === 'string' ? code : 'unknown';
 }
 
+/** S20-03: a big New Year night falls due on one day — up to this many chat batches per run (≈2.4 M rows a day). */
+export const CHAT_BATCHES_PER_RUN = 20;
+
 async function chatStep(db: RightsDb, now: number, window: HolidayWindow): Promise<number> {
+  let total = 0;
+  for (let i = 0; i < CHAT_BATCHES_PER_RUN; i += 1) {
+    const n = await chatBatch(db, now, window);
+    total += n;
+    if (n < PRIVACY_BATCH) break;
+  }
+  return total;
+}
+
+async function chatBatch(db: RightsDb, now: number, window: HolidayWindow): Promise<number> {
   const { before, protect } = chatCutoff(now, window);
   return db.tx(async (q) => {
     const due = await q.query<{ id: string }>(
@@ -89,7 +103,7 @@ async function accountingStep(db: RightsDb, now: number): Promise<number> {
   const orders = await simpleDelete(
     db,
     `DELETE FROM orders WHERE id IN (
-       SELECT id FROM orders WHERE created_at < $1 AND status NOT IN ('open', 'pending') ORDER BY created_at LIMIT $2)`,
+       SELECT id FROM orders WHERE GREATEST(created_at, updated_at) < $1 AND status NOT IN ('open', 'pending') ORDER BY created_at LIMIT $2)`,
     [before, PRIVACY_BATCH],
   );
   const hooks = await simpleDelete(
@@ -147,16 +161,22 @@ export function createPrivacyRetentionJob(deps: PrivacyRetentionDeps): PrivacyRe
         [new Date(sessionsBefore(now)), PRIVACY_BATCH],
       ),
     accounting: accountingStep,
-    events: (db, now) =>
-      simpleDelete(
+    events: async (db, now) => {
+      const before = new Date(eventsBefore(now));
+      const deleted = await simpleDelete(
         db,
         `DELETE FROM internal_events WHERE id IN (
            SELECT e.id FROM internal_events e
             WHERE e.committed_at < $1
               AND EXISTS (SELECT 1 FROM internal_events n WHERE n.topic = e.topic AND n.id > e.id)
             ORDER BY e.id LIMIT $2)`,
-        [new Date(eventsBefore(now)), PRIVACY_BATCH],
-      ),
+        [before, PRIVACY_BATCH],
+      );
+      // S20-02: the latest event of a quiet topic stays for its version, but not its payload (it may name a subject,
+      // e.g. an event the erase itself published): after 14 days only topic and version remain.
+      const emptied = await simpleDelete(db, 'UPDATE internal_events SET payload = NULL WHERE committed_at < $1 AND payload IS NOT NULL', [before]);
+      return deleted + emptied;
+    },
     passes: (db, now) => passesStep(db, now, deps.seasonEnd),
     idempotency: (db, now) =>
       simpleDelete(

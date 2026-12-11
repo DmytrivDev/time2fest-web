@@ -12,12 +12,15 @@ export const CHAT_KEEP_MS = 30 * DAY;
 export const EVENTS_KEEP_MS = 14 * DAY;
 /** Expired sessions linger one day (a session refreshed at the edge of its expiry is never cut mid-request). */
 export const SESSION_EXPIRED_GRACE_MS = DAY;
-/** Orders, payment webhooks and the admin log: 3 years (accounting). Calendar-free: 3 × 365 days + 1 leap day. */
-export const ACCOUNTING_KEEP_MS = (3 * 365 + 1) * DAY;
+/** Orders, payment webhooks and the admin log: 3 years (accounting). 3 × 365 days: the shortest 3 calendar years. */
+export const ACCOUNTING_KEEP_MS = 3 * 365 * DAY;
 /** `order`-class idempotency records: a retry window, far above the 24 h the platform promises (AC-55 SPEC-02). */
 export const IDEMPOTENCY_KEEP_MS = 7 * DAY;
-/** A guest with data and no activity for 13 months is erased (FR-PRIV-06). 13 × 31 days: never earlier than promised. */
-export const GUEST_EXPIRY_MS = 13 * 31 * DAY;
+/**
+ * A guest with data and no activity is erased «no later than 13 months» after its last activity (FR-PRIV-06). 13 calendar
+ * months are at least 393 days; 380 days leaves two weeks for the hourly batched walk to reach every guest (S20-01).
+ */
+export const GUEST_EXPIRY_MS = 380 * DAY;
 /** Rows per step per run ([А7]); the tail goes on the next run. */
 export const PRIVACY_BATCH = 5_000;
 

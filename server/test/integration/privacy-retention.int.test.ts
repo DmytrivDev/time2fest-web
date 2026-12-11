@@ -185,8 +185,8 @@ describe('privacy-retention (SPEC-20 AC-1 … AC-12)', () => {
     const at = new Date(NOW - EVENTS_KEEP_MS - DAY);
     for (const v of [1, 2, 3]) await c.pool.query(`INSERT INTO internal_events (topic, version, payload, committed_at) VALUES ($1, $2, '{}'::jsonb, $3)`, [TOPIC, v, at]);
     await job().runNow(NOW);
-    const rows = (await c.pool.query('SELECT version::int AS v FROM internal_events WHERE topic = $1', [TOPIC])).rows;
-    expect(rows).toEqual([{ v: 3 }]);
+    const rows = (await c.pool.query('SELECT version::int AS v, payload FROM internal_events WHERE topic = $1', [TOPIC])).rows;
+    expect(rows).toEqual([{ v: 3, payload: null }]);
   });
 });
 

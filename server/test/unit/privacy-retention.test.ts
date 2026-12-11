@@ -124,7 +124,8 @@ describe('guest expiry after 13 months (AC-11)', () => {
     expect(erased).toEqual(['old']);
   });
 
-  it('13 months is never shorter than the policy promises', () => {
-    expect(GUEST_EXPIRY_MS).toBeGreaterThanOrEqual(13 * 31 * DAY);
+  it('S20-01: the expiry lands before the shortest 13 calendar months (393 days), after a year', () => {
+    expect(GUEST_EXPIRY_MS).toBeLessThan(393 * DAY);
+    expect(GUEST_EXPIRY_MS).toBeGreaterThan(365 * DAY);
   });
 });
