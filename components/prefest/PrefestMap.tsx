@@ -56,6 +56,7 @@ export function usePrefestMap(extra?: Partial<MapPrefest>): { mapModel: MapModel
           },
           `time2fest-${country.iso.toLowerCase()}.ics`,
           anchor,
+          { country: country.iso, zone: zone.id, location: 'map' },
         ),
       ...(site?.expectedKinds ? { expectedKinds: site.expectedKinds, linkAllPages: true } : {}),
       ...extra,

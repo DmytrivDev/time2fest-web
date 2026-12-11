@@ -293,6 +293,7 @@ export function ScheduleRail() {
       },
       `time2fest-${asciiSlug(c.city)}.ics`,
       anchor,
+      { country: c.iso, zone: c.zoneId, city: asciiSlug(c.city), location: 'schedule-rail' },
     );
 
   return (

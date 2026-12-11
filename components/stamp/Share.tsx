@@ -23,6 +23,7 @@ import { useRegisterCoral } from '@/lib/overlay/coral';
 import type { StampEntry } from './Stamp';
 import { withBasePath } from '@/lib/i18n/basePath';
 import { countryPageHref } from '@/lib/pages/countryPages';
+import { trackEvent } from '@/lib/analytics/track';
 
 export const SHARE_WINDOW_ID = 'O-SHARE';
 
@@ -51,6 +52,8 @@ export interface ShareContentProps {
   shareText?: string;
   /** Початок імені файлу PNG (`time2fest-stamp`). */
   fileStem?: string;
+  /** GA4 `share`: що поширюють (`content_type`) і що саме (`item_id`, напр. ISO країни); без — `fileStem`. */
+  track?: { contentType: string; itemId?: string };
   className?: string;
 }
 
@@ -75,6 +78,7 @@ export function ShareContent({
   previewAlt,
   shareText,
   fileStem = 'time2fest-stamp',
+  track,
   className,
 }: ShareContentProps) {
   const t = useTranslations('share');
@@ -96,10 +100,14 @@ export function ShareContent({
   const text = shareText ?? t('shareText', { place: data.place });
   const waHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${data.url}`)}`;
 
-  const copy = async () => {
+  const shared = (method: string) =>
+    trackEvent('share', { method, content_type: track?.contentType ?? fileStem, item_id: track?.itemId });
+
+  const copy = async (fromNative = false) => {
     try {
       await navigator.clipboard.writeText(data.url);
       setCopied(true);
+      shared(fromNative ? 'copy_link_fallback' : 'copy_link');
     } catch {
       // буфер недоступний — посилання видно в рядку нижче, його можна виділити
     }
@@ -110,7 +118,11 @@ export function ShareContent({
     try {
       if (onNativeShare) await onNativeShare(payload);
       else if (typeof navigator.share === 'function') await navigator.share(payload);
-      else await copy();
+      else {
+        await copy(true);
+        return;
+      }
+      shared('native');
     } catch {
       // людина закрила системне вікно — не помилка
     }
@@ -121,6 +133,7 @@ export function ShareContent({
     try {
       const blob = await renderPng(svg, size.w, size.h);
       onDownload(blob, `${fileStem}-${ratio === 'story' ? '9x16' : '1x1'}.png`);
+      shared('download');
     } catch {
       setFailed(true);
     }
@@ -169,13 +182,13 @@ export function ShareContent({
         </li>
         <li>
           <Button variant="tonal" size="lg" className="w-full" asChild>
-            <a href={waHref} target="_blank" rel="noopener noreferrer">
+            <a href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => shared('whatsapp')}>
               {t('whatsapp')}
             </a>
           </Button>
         </li>
         <li>
-          <Button variant="tonal" size="lg" iconLeft={copied ? 'check' : undefined} className="w-full" onClick={copy}>
+          <Button variant="tonal" size="lg" iconLeft={copied ? 'check' : undefined} className="w-full" onClick={() => void copy()}>
             {copied ? t('copied') : t('copy')}
           </Button>
         </li>

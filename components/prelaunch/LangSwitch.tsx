@@ -13,6 +13,7 @@ import { cn } from '@/components/primitives/cn';
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales';
 import { SITE_LOCALES } from '@/lib/prelaunch/env';
 import { localeHref, splitLocalePath } from '@/lib/prelaunch/href';
+import { trackLanguageSwitch } from '@/lib/analytics/track';
 import s from './site.module.css';
 
 export const LANG_KEY = 't2f:lang';
@@ -93,7 +94,10 @@ export function LangSwitch({ locale, className }: { locale: Locale; className?: 
                 lang={l.locale}
                 aria-current={l.locale === locale ? 'true' : undefined}
                 className={s.langItem}
-                onClick={() => rememberLocale(l.locale)}
+                onClick={() => {
+                  trackLanguageSwitch(l.locale, 'header-switch', locale);
+                  rememberLocale(l.locale);
+                }}
               >
                 {LOCALE_NAMES[l.locale]}
                 {l.locale === locale ? <Icon name="check" size={16} /> : null}

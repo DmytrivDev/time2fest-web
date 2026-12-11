@@ -27,6 +27,7 @@ import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
+import { PASS_CURRENCY, PASS_ITEM, PASS_VALUE, trackEventBeforeLeave, trackPassPurchase } from '@/lib/analytics/track';
 
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -140,7 +141,11 @@ function listen(): void {
     const st = usePassStore.getState();
     if (o.clientId !== st.clientId || o.product.kind !== 'pass') return;
     if (o.status === 'pending') usePassStore.setState({ phase: 'pending', pendingSince: o.pendingSince });
-    else if (o.status === 'paid') usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined });
+    else if (o.status === 'paid') {
+      // GA4 `purchase` (раз на замовлення): оплату підтвердили, поки вікно ще відкрите.
+      trackPassPurchase(o.id, o.price);
+      usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined });
+    }
     else if (o.status === 'declined') usePassStore.setState({ phase: 'failed', pendingSince: undefined, clientId: undefined });
     else if (o.status === 'expired') usePassStore.setState({ phase: 'expired', pendingSince: undefined, clientId: undefined });
     else if (o.status === 'cancelled') usePassStore.setState({ phase: 'form', pendingSince: undefined, clientId: undefined });
@@ -200,7 +205,15 @@ export const usePassStore = create<PassFlowState>()(
             // Подія замовлення могла вже змінити фазу («чекаємо», «оплачено») — тоді не повертаємо «переходимо».
             if (get().phase === 'form' && res.value.order.status === 'open') set({ phase: 'opening' });
             // Сторінка оплати провайдера (Creem): переходимо на видану адресу; імітація дає не-адресу (`#sim-checkout`) — лишаємось.
-            if (isPayPageUrl(res.value.checkoutUrl)) window.location.assign(res.value.checkoutUrl);
+            if (isPayPageUrl(res.value.checkoutUrl)) {
+              const url = res.value.checkoutUrl;
+              // GA4 `begin_checkout` — перед переходом на Creem (чекаємо відправки, не довше 0,7 с).
+              void trackEventBeforeLeave('begin_checkout', {
+                currency: PASS_CURRENCY,
+                value: PASS_VALUE,
+                items: [{ ...PASS_ITEM, price: PASS_VALUE, quantity: 1 }],
+              }).then(() => window.location.assign(url));
+            }
             return;
           }
           // Сесія скінчилась між входом і оплатою (AC-24): назад до кроків входу в картці, без помилки оплати.

@@ -335,6 +335,7 @@ export function PrefestHero({ className, passCta }: { className?: string; passCt
                   },
                   site ? 'time2fest-new-year.ics' : 'time2fest-novyi-rik.ics',
                   e.currentTarget,
+                  { location: 'hero-first-midnight' },
                 )
               }
             >

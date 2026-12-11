@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { usePrefestData, usePrefestSite } from '@/components/prefest/PrefestContext';
 import { rememberLocale, useLocaleLinks } from '@/components/prelaunch/LangSwitch';
+import { trackLanguageSwitch } from '@/lib/analytics/track';
 import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
 import { isLocale, type Locale } from '@/i18n/locales';
@@ -60,6 +61,7 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
     }
     const href = links.find((x) => x.locale === v)?.href;
     if (!href || v === pageLocale) return;
+    trackLanguageSwitch(v, 'account-settings', pageLocale);
     rememberLocale(v as Locale);
     window.location.assign(`${href}#settings`);
   };

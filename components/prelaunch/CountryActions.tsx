@@ -113,6 +113,7 @@ export function CountryActions({
           previewAlt={t('previewAlt', { country: title })}
           shareText={t('shareText', { date, time })}
           fileStem="time2fest-country"
+          track={{ contentType: 'country_card', itemId: `${iso}:${zoneId}` }}
         />
       ),
     });

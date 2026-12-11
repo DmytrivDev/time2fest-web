@@ -15,6 +15,7 @@ import { LOCALE_NAMES, type Locale } from '@/i18n/locales';
 import { localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { isRouteEnabled } from '@/lib/prelaunch/pages.mjs';
 import { rememberLocale, useLocaleLinks } from './LangSwitch';
+import { trackLanguageSwitch } from '@/lib/analytics/track';
 import { CookieSettingsLink } from './SiteCookies';
 import { SocialLinks } from './SocialIcon';
 import s from './site.module.css';
@@ -97,7 +98,10 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                   hrefLang={l.locale}
                   lang={l.locale}
                   aria-current={l.locale === locale ? 'true' : undefined}
-                  onClick={() => rememberLocale(l.locale)}
+                  onClick={() => {
+                    trackLanguageSwitch(l.locale, 'footer', locale);
+                    rememberLocale(l.locale);
+                  }}
                 >
                   {LOCALE_NAMES[l.locale]}
                 </a>

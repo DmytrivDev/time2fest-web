@@ -24,6 +24,7 @@ import { useGuestStore } from '@/stores/guest';
 import type { Locale } from '@/i18n/locales';
 import { isPageEnabled, localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { rememberLocale, useLocaleLinks } from './LangSwitch';
+import { trackLanguageSwitch } from '@/lib/analytics/track';
 import { SocialLinks } from './SocialIcon';
 import s from './site.module.css';
 
@@ -167,7 +168,10 @@ export function SiteMenuBody({
                 lang={l.code}
                 aria-current={on ? 'true' : undefined}
                 data-state={on ? 'checked' : 'unchecked'}
-                onClick={() => rememberLocale(l.code as Locale)}
+                onClick={() => {
+                  trackLanguageSwitch(l.code, 'menu', locale);
+                  rememberLocale(l.code as Locale);
+                }}
                 className={cn('t2f-focus t2f-transition', ms.lang, s.menuLang)}
               >
                 {l.name}

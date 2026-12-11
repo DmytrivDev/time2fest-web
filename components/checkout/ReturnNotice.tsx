@@ -28,6 +28,7 @@ import { useOrderReturn, type OrderReturnState } from '@/lib/api/hooks/checkout'
 import { useSitePath } from '@/lib/auth/paths';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
+import { trackPassPurchase } from '@/lib/analytics/track';
 
 /** Прочитати й прибрати параметр з адреси (раз після монтування — статичний експорт не знає параметрів). */
 function takeParams(names: readonly string[]): Record<string, string> | null {
@@ -169,6 +170,11 @@ function OrderNotice({
   const key = state.kind === 'paid' ? 'paidPass' : state.kind;
   const help = usePassBuyLinks().help;
   const final = state.kind !== 'checking' && state.kind !== 'pending';
+  // Подія GA4 `purchase` — лише коли сервер підтвердив оплату паса (раз на замовлення, `trackPassPurchase`).
+  const paidPass = state.kind === 'paid' && state.order?.product?.kind === 'pass' ? state.order : null;
+  useEffect(() => {
+    if (paidPass) trackPassPurchase(paidPass.id, paidPass.price);
+  }, [paidPass]);
   return (
     <>
       <Strip

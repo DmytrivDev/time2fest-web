@@ -11,6 +11,7 @@ import type { SiteData } from '@/lib/prelaunch/site';
 import { LangHint } from './LangHint';
 import { NavProgress } from './NavProgress';
 import { GoogleConsentSync } from './GoogleConsentSync';
+import { GaClickEvents } from './GaClickEvents';
 import { PlerdyLoader } from './PlerdyLoader';
 import { LangPathContext } from './LangSwitch';
 import { SiteCookieLayer } from './SiteCookies';
@@ -125,6 +126,7 @@ export function SiteShell({
             <SiteCookieLayer />
             <PlerdyLoader />
             <GoogleConsentSync />
+            <GaClickEvents />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

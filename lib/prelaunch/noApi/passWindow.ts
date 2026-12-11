@@ -17,6 +17,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { useSitePath } from '@/lib/auth/paths';
 import { usePassStore } from '@/stores/pass';
+import { trackPassCta } from '@/lib/analytics/passCta';
 
 export const PASS_WINDOW_ID = 'O-PASS-BUY';
 export const PASS_HREF = '/pass/';
@@ -58,7 +59,10 @@ export function useOpenPassWindow(): () => void {
 export function usePassDetails(): () => void {
   const router = useRouter();
   const path = useSitePath();
-  return useCallback(() => router.push(path('pass')), [router, path]);
+  return useCallback(() => {
+    trackPassCta('pass_details', typeof document === 'undefined' ? null : document.activeElement);
+    router.push(path('pass'));
+  }, [router, path]);
 }
 
 /** «Оформити пас» звідусіль: вікно оформлення (посилання — без переходу за його адресою). */
@@ -67,6 +71,7 @@ export function useGetPass(): (e?: MouseEvent) => void {
   return useCallback(
     (e?: MouseEvent) => {
       e?.preventDefault();
+      trackPassCta('get_pass', (e?.currentTarget as Element | undefined) ?? (typeof document === 'undefined' ? null : document.activeElement), e?.nativeEvent);
       open();
     },
     [open],

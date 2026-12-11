@@ -7,6 +7,7 @@
  * - Інше — меню (Google, Outlook.com, Apple / `.ics`) біля кнопки: `CalendarMenuHost`.
  */
 import { calendarAction, currentCalendarPlatform } from './calendarPlatform';
+import { trackEvent } from '@/lib/analytics/track';
 import { buildIcs, googleCalendarUrl, hasIcsRoute, icsUrl, outlookCalendarUrl, type CalendarEvent } from './ics';
 
 export interface CalendarMenuRequest {
@@ -56,10 +57,19 @@ export function addToOutlookCalendar(event: CalendarEvent): void {
   if (typeof window !== 'undefined') openUrl(outlookCalendarUrl(event));
 }
 
+/** Що передати в GA4 `add_to_calendar`: країна (ISO), пояс (`zoneId`), місто й місце кнопки (без особистих даних). */
+export interface CalendarTrack {
+  country?: string;
+  zone?: string;
+  city?: string;
+  location: string;
+}
+
 /** Кнопка «Додати в календар»: дія за платформою (див. вище). */
-export function addToCalendar(event: CalendarEvent, fileName: string, anchor: HTMLElement | null = null): void {
+export function addToCalendar(event: CalendarEvent, fileName: string, anchor: HTMLElement | null = null, track?: CalendarTrack): void {
   if (typeof window === 'undefined') return;
   const action = calendarAction(currentCalendarPlatform());
+  if (track) trackEvent('add_to_calendar', { ...track, method: action });
   if (action === 'google') addToGoogleCalendar(event);
   else if (action === 'apple') addToAppleCalendar(event, fileName);
   else {
