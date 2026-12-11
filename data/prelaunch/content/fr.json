@@ -7450,5 +7450,377 @@
       "description": "Les Îles Cook fêtent 2027 parmi les derniers, à minuit heure locale (10:00 UTC) : feu d’artifice sur le lagon de Muri, fête en famille et deux jours fériés."
     },
     "kit": "ck"
+  },
+  "AS": {
+    "text": "Seuls 64 km d’océan séparent les deux Samoa, et pourtant elles fêtent le Nouvel An à presque un jour d’écart. Fin 2011, le Samoa indépendant est passé de l’autre côté de la ligne de changement de date, tandis que les Samoa américaines sont restées à UTC−11 : elles comptent désormais parmi les derniers endroits de la planète où arrive la nouvelle année. La nuit est avant tout celle de l’église : les offices commencent à 18 h ou environ deux heures avant minuit, puis viennent les fêtes. Le 1er janvier est férié, administrations et banques ferment.\n\nPago Pago s’étend au fond de l’un des plus grands ports naturels du monde, sous des pentes vertes et abruptes dominées par le mont Rainmaker. En fin d’après-midi le 31 décembre, certains font 14 km vers l’ouest jusqu’au village de Poloa pour regarder, au bord de la route ou sur la plage, le dernier coucher de soleil de l’année.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Un office avant minuit",
+        "text": "Le réveillon sur les îles commence à l’église : certains offices débutent à 18 h, d’autres deux heures avant minuit, et les visiteurs sont les bienvenus. Le 1er janvier, beaucoup y retournent."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Po o Moli, la Nuit des lumières",
+        "text": "Dans les paroisses méthodistes, les familles dressent des arbres jusqu’à 4,5 m, garnis de bonbons, de tissu, de biscuits, de conserves, de nouilles saimin, parfois de billets. Après l’office de minuit, on distribue les cadeaux : d’abord aux responsables de l’église et du village, puis aux anciens, aux invités et aux fidèles."
+      },
+      {
+        "id": "t3",
+        "iconId": "sunset",
+        "title": "Le dernier coucher de soleil",
+        "text": "Vers 18 h, on se rend à Poloa, village de la pointe ouest de Tutuila, pour voir le dernier coucher de soleil de l’année. Les habitants le regardent depuis le bord de la route ou la plage."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 aux Samoa américaines : Pago Pago | Time2Fest",
+      "description": "Offices avant minuit, Nuit des lumières méthodiste et dernier coucher de soleil à Poloa : les Samoa américaines fêtent 2027 parmi les dernières, à 11:00 UTC."
+    },
+    "kit": "as"
+  },
+  "CD@utc+0200": {
+    "text": "Beaucoup de Congolais passent la dernière nuit de l’année à l’église, à prier, chanter et rendre grâce pour l’année qui s’achève, tandis que d’autres accueillent minuit dans les bars. C’est vrai à Kinshasa comme à Kananga ou à Mbuji-Mayi. Les enfants demandent à leurs parents des habits neufs et des cadeaux, et les familles mettent de l’argent de côté pour une table copieuse et des boissons sucrées.\n\nLubumbashi vit à l’heure de l’Est et entre dans l’année une heure avant Kinshasa, à 22 h UTC. Ici, les églises prient toute la nuit, et à la paroisse universitaire du Saint-Esprit la messe du réveillon est une action de grâce. Le matin du 1er janvier, la ville file au marché faire ses courses. Décembre est la saison des pluies : 2025 est arrivée sous une grosse averse.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "Veillée de prière à l’église",
+        "text": "Le 31 décembre, les églises de Lubumbashi prient et chantent du soir au matin pour rendre grâce de l’année qui s’achève."
+      },
+      {
+        "id": "t2",
+        "iconId": "white",
+        "title": "Des habits neufs pour les enfants",
+        "text": "Pour les fêtes, les enfants demandent des habits neufs et des cadeaux, alors les familles économisent bien à l’avance."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Au marché le 1er janvier",
+        "text": "Le matin de la fête, les habitants vont au marché pour dresser une table familiale copieuse, avec des boissons sucrées."
+      }
+    ],
+    "kit": "cd+2"
+  },
+  "KI@utc+1300": {
+    "text": "Entre Kiritimati et Tarawa, le Nouvel An des Kiribati franchit une étape de plus : à UTC+13, une heure après les îles de la Ligne, minuit atteint les îles Phoenix. Dans tout le pays, la fête repose sur l’église et la communauté. Après l’office, on se retrouve pour un botaki, une fête partagée dans la maneaba, la maison de réunion, où chacun apporte quelque chose. Sur la table : cochon rôti, langoustes, taro et sève sucrée des fleurs de cocotier.\n\nKanton est la plus grande des îles Phoenix et, jusqu’à récemment, la seule habitée : un étroit anneau de corail autour d’un lagon, où vivaient 41 personnes en 2020. Fin novembre 2026, ses habitants, surtout des fonctionnaires et des missionnaires, ont été emmenés à Tarawa, avec l’annonce d’un retour qui pourrait prendre quatre ans. La nuit du Nouvel An, minuit arrivera donc très probablement à Kanton dans le silence, sur le lagon et les oiseaux marins de la réserve PIPA.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "L’office, puis le botaki",
+        "text": "L’année s’ouvre à l’église, puis en communauté : au botaki de la maneaba, chacun apporte quelque chose à la table commune. Beaucoup de familles fêtent tranquillement chez elles."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Cochon rôti et sève de coco",
+        "text": "La table de fête, c’est du cochon rôti, des langoustes, du taro, des bananes et des noix de coco. On boit la sève sucrée récoltée sur les fleurs du cocotier."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Des chœurs jusqu’au Nouvel An",
+        "text": "De Noël au Nouvel An, les Kiribati chantent en chœur, dansent et font des courses de pirogues. Les danseurs ouvrent les bras et tournent vivement la tête, comme une frégate."
+      }
+    ],
+    "kit": "ki+13"
+  },
+  "NU": {
+    "text": "Niue est l’un des derniers endroits du monde à accueillir la nouvelle année : l’île vit à l’heure UTC−11, et quand minuit sonne ici, la Nouvelle-Zélande voisine entame déjà le 2 janvier. La plupart des habitants appartiennent à l’Église Ekalesia Niue : l’année s’ouvre donc sur la Semaine de prière, puis vient le takai, un tour de l’île bruyant. Village après village, on part en voitures, camions et motos décorés, on klaxonne, on monte le son et on se déguise en personnages de dessins animés.\n\nAlofi est la capitale, avec 597 habitants en 2017, mais aussi l’un des 14 villages de l’île : la fête y reste villageoise et familiale. Les 1er et 2 janvier sont fériés, et le dimanche, à Niue, est un jour de calme : la pêche et d’autres activités y sont interdites.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "bell",
+        "title": "La Semaine de prière",
+        "text": "À Niue, l’année s’ouvre sur la Semaine de prière : six habitants sur dix appartiennent à l’Église Ekalesia Niue. Son dernier jour, un vendredi, lance par tradition le week-end du takai."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Le takai autour de l’île",
+        "text": "Voitures, camions et motos décorés font le tour de l’île village après village : les klaxons retentissent, la musique sort des coffres ouverts et flottent les drapeaux de Niue et des villages."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Des friandises au bord de la route",
+        "text": "Ceux qui attendent au bord de la route reçoivent du takai des bonbons et des chips. En 2021, les voitures distribuaient même des boîtes de corned-beef et de sardines, et des crackers."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 à Niue : Alofi | Time2Fest",
+      "description": "Niue fête 2027 parmi les derniers au monde, à minuit heure locale (11:00 UTC) : Semaine de prière, takai en voitures décorées, fériés les 1er et 2 janvier."
+    },
+    "kit": "nu"
+  },
+  "RU@utc+1000": {
+    "text": "Le Nouvel An en Russie est d’abord une nuit en famille. On dresse le sapin à la maison, Ded Moroz et Snegourotchka apportent les cadeaux, et sur la table attendent la salade Olivier, le hareng sous manteau de fourrure, les pelmeni et les mandarines. Pendant que sonne le carillon, on fait un vœu, on trinque au champagne au douzième coup, et juste après minuit les feux d’artifice partent des cours d’immeubles. Les congés durent jusqu’au Noël du 7 janvier.\n\nVladivostok vit à UTC+10 : minuit y sonne à 17 h heure de Moscou. La fête de la ville se tient sur la place centrale : un épicéa de 20 mètres, une patinoire, un marché d’artisans locaux et la maisonnette de Ded Moroz. Le feu d’artifice de la ville part plus tôt, à 22 h, et cette nuit-là la patinoire reste ouverte jusqu’à 2 h. L’hiver est sec : ces derniers 31 décembre, il a gelé sous une fine couche de neige.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Le carillon à 17 h de Moscou",
+        "text": "Pendant que sonne le carillon, on fait un vœu et on trinque au champagne au douzième coup. À Vladivostok, cela arrive sept heures avant Moscou."
+      },
+      {
+        "id": "t2",
+        "iconId": "fireworks",
+        "title": "Feu d’artifice à 22 h et patinoire",
+        "text": "Sur la place centrale, près de l’épicéa de 20 mètres, un concert se joue et à 22 h part le feu d’artifice de la ville. La nuit du Nouvel An, la patinoire reste ouverte jusqu’à 2 h : on peut patiner même à minuit."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Olivier, chouba et mandarines",
+        "text": "À la maison, on dresse une longue table : salade Olivier, hareng sous manteau de fourrure, pelmeni, champagne et les incontournables mandarines. Ce soir, la famille d’abord, le repas ensuite."
+      }
+    ],
+    "kit": "ru+10"
+  },
+  "RU@utc+1100": {
+    "text": "Le Nouvel An est la grande fête familiale de l’hiver en Russie. On dresse le sapin à la maison, Ded Moroz et Snegourotchka apportent les cadeaux, et sur la table on trouve la salade Olivier, le hareng sous manteau de fourrure, les pelmeni et les mandarines. Pendant le carillon, on fait un vœu, on trinque au champagne au douzième coup, et dès minuit passé les feux d’artifice éclatent dehors. Les congés durent jusqu’au Noël du 7 janvier.\n\nMagadan entre dans l’année à UTC+11 : 16 h à Moscou, une heure après le Kamtchatka. Le grand sapin de la ville, haut de 16 mètres, brille place Magadanskaïa sous un chapiteau lumineux de 35 mètres, et le plus haut, de 20 mètres, se dresse place du Théâtre. Le 31 décembre, ces dernières années, il faisait de −18 à −28 °C, avec un demi-mètre de neige ou plus.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Le carillon à 16 h de Moscou",
+        "text": "Pendant que sonne le carillon, fais un vœu, puis trinque au champagne au douzième coup. À Magadan, minuit arrive à 16 h heure de Moscou, une heure après le Kamtchatka."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Chouba, pelmeni et mandarines",
+        "text": "La nuit commence à la maison, autour d’une longue table avec salade Olivier, hareng sous manteau de fourrure, pelmeni et mandarines. L’essentiel est de réunir toute la famille, le repas vient ensuite."
+      },
+      {
+        "id": "t3",
+        "iconId": "tree",
+        "title": "Place du Théâtre après minuit",
+        "text": "Après le carillon, les habitants de Magadan sortent vers le sapin de la place du Théâtre : on y trouve souvent un concert, une glissade de glace et des sculptures de glace, et certaines années un feu d’artifice de la ville."
+      }
+    ],
+    "kit": "ru+11"
+  },
+  "RU@utc+1200": {
+    "text": "Un sapin, des mandarines et la salade Olivier : le Nouvel An en Russie ne se passe jamais d’eux. C’est la grande fête familiale de l’hiver, avec une longue table de salade de hareng « chouba » et de pelmeni, les cadeaux de Ded Moroz et de Snegourotchka, un vœu pendant que sonne le carillon et du champagne au douzième coup. Juste après minuit, on tire des feux d’artifice dehors, et les congés durent jusqu’au Noël du 7 janvier.\n\nLe Kamtchatka, avec la Tchoukotka, entre le premier du pays dans l’année : il vit à UTC+12, si bien que minuit sonne quand il n’est que 15 h à Moscou. Le grand sapin de la région, haut de 18 mètres, se dresse au centre de Petropavlovsk-Kamtchatski ; pour la nuit vers 2027, une fête de 22 h à 1 h et un feu d’artifice à minuit y sont prévus. Tout se passe dans la neige : le 31 décembre, ces dernières années, la ville en comptait de 70 à 100 centimètres.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un vœu sur le carillon",
+        "text": "Pendant que sonne le carillon, fais un vœu, puis trinque au champagne au douzième coup. Au Kamtchatka, cela arrive avant le reste de la Russie, à 15 h heure de Moscou."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Un sapin de 18 mètres",
+        "text": "Au centre de Petropavlovsk-Kamtchatski brille le grand sapin de la région, à côté d’un Ded Moroz de quatre mètres. La nuit du Nouvel An, la fête dure de 22 h à 1 h, avec un feu d’artifice à minuit."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Olivier et mandarines",
+        "text": "Les familles se retrouvent autour d’une longue table : salade Olivier, hareng sous manteau de fourrure, pelmeni et les incontournables mandarines. Ce soir, l’essentiel est d’être ensemble, le repas vient ensuite."
+      }
+    ],
+    "kit": "ru+12"
+  },
+  "RU@utc+0200": {
+    "text": "Kaliningrad est le dernier endroit de Russie à passer au Nouvel An : son minuit tombe à UTC+2, quand il est déjà une heure du matin à Moscou. La fête est familiale : un sapin à la maison, les cadeaux de Ded Moroz et Snegourotchka, salade Olivier, hareng « sous manteau de fourrure » et pelmeni sur la table, et le champagne au douzième coup du carillon. La ville a renoncé aux grandes fêtes de rue du réveillon dès 2012 et il n’y a pas eu de feu d’artifice municipal l’an dernier : après minuit, ce sont les habitants qui illuminent le ciel.\n\nLe grand sapin se dresse place de la Victoire. Sur l’île de Kant, près de la cathédrale gothique en brique du XIVe siècle, un marché du Nouvel An s’installe : la nuit du 1er janvier 2026, il est resté ouvert jusqu’à trois heures, avec du forshmak parmi les douceurs. Il gèle rarement pour la fête : le plus souvent il fait au-dessus de zéro et humide, et la neige ne tombe pas chaque année.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Une heure après Moscou",
+        "text": "Kaliningrad est le fuseau le plus occidental de Russie : minuit y arrive quand il est déjà 1 h à Moscou. On fait un vœu pendant le carillon et on trinque au champagne au douzième coup."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Un marché près de la cathédrale",
+        "text": "Sur l’île de Kant, où se trouvent la cathédrale et le tombeau de Kant, un marché s’installe pendant les fêtes. La nuit du Nouvel An, il ferme tard : la dernière fois à trois heures, avec du forshmak au menu."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Fêtes les 2 et 7 janvier",
+        "text": "Les habitants de Kaliningrad passent la nuit du Nouvel An chez eux ou chez des amis, et la ville organise ses fêtes en plein air le 2 janvier et à Noël, le 7. Les congés durent jusqu’au 8 janvier."
+      }
+    ],
+    "kit": "ru+2"
+  },
+  "RU@utc+0400": {
+    "text": "Samara fête le Nouvel An au bord de la Volga, une heure avant Moscou : quand minuit sonne ici, il n’est que 23 h dans la capitale. Le cœur de la fête est la place Kouïbychev, la deuxième plus grande de Russie et d’Europe. On y installe sept sapins aux guirlandes programmables et on y aménage des patinoires ; l’an dernier, il y avait aussi un domaine de Ded Moroz et des sculptures de glace. En 2023/24, le feu d’artifice municipal a été annulé, et l’an dernier, des musiciens locaux ont joué sur la place à minuit.\n\nÀ la maison, c’est comme partout en Russie : le sapin au salon, les cadeaux de Ded Moroz et Snegourotchka, et sur la table la salade Olivier, le hareng « sous manteau de fourrure » et les mandarines. On fait un vœu pendant que sonne le carillon, on boit le champagne au douzième coup, et après minuit les feux d’artifice crépitent dans les cours. Ces dernières années, il y a toujours eu de la neige le 31 décembre, et c’est en décembre que la Volga se couvre de glace.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Sept sapins, trois patinoires",
+        "text": "La place Kouïbychev accueille sept sapins aux guirlandes programmables et deux patinoires, plus une troisième dans le square à l’angle des rues Tchapaïevskaïa et Krasnoarmeïskaïa. On patine jusqu’en mars si le temps le permet."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Olivier, « shuba » et mandarines",
+        "text": "L’essentiel de la nuit, c’est une longue table familiale : salade Olivier, hareng « sous manteau de fourrure », pelmeni et mandarines. On fait un vœu pendant le carillon et on trinque au champagne au douzième coup."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feux après le carillon",
+        "text": "La ville ne tire pas de feu d’artifice chaque nuit de Nouvel An : en 2023/24, il a été annulé. Après le carillon, les habitants de Samara sortent donc tirer les leurs."
+      }
+    ],
+    "kit": "ru+4"
+  },
+  "RU@utc+0500": {
+    "text": "Iekaterinbourg, quatrième ville de Russie, est née en 1723 autour d’une usine métallurgique et d’un barrage sur l’Isset ; l’étang de la Ville occupe donc toujours le centre. Depuis 1947, chaque hiver, le grand sapin de la ville et une cité de neige avec ses glissades s’installent place 1905. Cette saison, le sapin y revient, tandis que la grande ville de glace est construite pour la première fois au parc Maïakovski et restera ouverte toute la nuit du Nouvel An.\n\nÀ la maison, la fête ressemble à celle de tout le pays : salade Olivier, hareng sous manteau, pelmeni et mandarines, cadeaux de Ded Moroz et Snegourotchka. Minuit sonne à UTC+5, deux heures avant Moscou. Puis les feux d’artifice crépitent dans les cours, et la neige est presque toujours là : le 31 décembre, ces dernières années, il y en avait 21 à 45 cm.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Le sapin de la place 1905",
+        "text": "Le grand sapin de la ville se dresse de nouveau place 1905, où on l’installe chaque hiver depuis 1947. En décembre 2024, on y a coulé une patinoire pour la première fois."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "Ville de glace jusqu’à l’aube",
+        "text": "Cet hiver, la grande ville de glace est construite pour la première fois au parc Maïakovski. Elle reste ouverte toute la nuit du Nouvel An : on s’y promène jusqu’au matin."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feux d’artifice après minuit",
+        "text": "Aux douze coups, on fait un vœu et on trinque au champagne, puis on sort dans les cours tirer ses propres feux d’artifice. La coutume remonte à la fin des années 1980."
+      }
+    ],
+    "kit": "ru+5"
+  },
+  "RU@utc+0600": {
+    "text": "Omsk, sur l’Irtych, accueille l’année à UTC+6, à 21 h heure de Moscou. La grande fête a lieu dans la forteresse d’Omsk, berceau de la ville en 1716 : on y dresse le grand sapin de la ville, des sculptures et des toboggans de glace l’entourent, et l’an dernier la fête a duré jusqu’à 3 h du matin. À une heure, au bord de l’Irtych, on a cuit au four une grande sculpture d’argile du Cheval de feu, symbole de 2026, œuvre d’un potier d’Omsk. Pas de feu d’artifice officiel cette fois encore, et l’hiver prochain Omsk deviendra la « capitale du Nouvel An » de Russie.\n\nÀ la maison, c’est comme partout dans le pays : salade Olivier, hareng sous manteau de fourrure, pelmeni et mandarines, un vœu pendant que sonne le carillon et du champagne au douzième coup, des cadeaux de Ded Moroz et de Snegourotchka. La neige est presque assurée : le 31 décembre, ces dernières années, il y en avait de 16 à 30 centimètres, par des gels allant jusqu’à moins vingt.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "flame",
+        "title": "Un cheval d’argile au feu",
+        "text": "L’an dernier, à une heure du matin au bord de l’Irtych, on a cuit pour la première fois une sculpture d’argile du symbole de la nouvelle année. Un potier d’Omsk l’avait modelée, et la cuisson faisait partie de la nuit du Nouvel An à la forteresse."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Un sapin dans la forteresse",
+        "text": "Le grand sapin de la ville se dresse de nouveau dans la forteresse d’Omsk. L’an dernier, sculptures et toboggans de glace l’entouraient, et la fête a duré de 23 h 30 à 3 h."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Pelmeni, shouba et champagne",
+        "text": "Dresse la table comme à Omsk : salade Olivier, hareng sous manteau de fourrure, pelmeni et mandarines. Pendant que sonne le carillon, fais un vœu, puis trinque au champagne au douzième coup."
+      }
+    ],
+    "kit": "ru+6"
+  },
+  "RU@utc+0700": {
+    "text": "Les plus longs congés de l’année en Russie commencent à la table familiale : salade Olivier, hareng sous manteau de fourrure, pelmeni et les incontournables mandarines, avec les cadeaux de Ded Moroz et de Snegourotchka sous le sapin. Pendant que sonne le carillon, on fait un vœu, on trinque au champagne au douzième coup, et après minuit les feux d’artifice crépitent dans les cours. Les fêtes durent jusqu’au Noël du 7 janvier.\n\nNovossibirsk, troisième ville du pays, accueille l’année à UTC+7, à 20 h heure de Moscou. Le grand sapin de la ville, haut de 21 mètres, se dresse square du Théâtre, devant le Théâtre d’opéra et de ballet, le plus grand bâtiment théâtral de Russie ; le sapin de la ville y a été installé pour la première fois en 1954. Pas de feu d’artifice officiel, mais la neige est presque assurée : le 31 décembre, ces dernières années, il y en avait de 30 à 60 centimètres.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un vœu quatre heures plus tôt",
+        "text": "Pendant que sonne le carillon, fais un vœu, puis trinque au champagne au douzième coup. À Novossibirsk, minuit arrive quatre heures avant Moscou, où il n’est alors que 20 h."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Un sapin devant l’opéra",
+        "text": "Le grand sapin de la ville brille square du Théâtre, devant le Théâtre d’opéra et de ballet. Au dernier Nouvel An, une fête de la ville s’y est tenue de 22 h à 2 h."
+      },
+      {
+        "id": "t3",
+        "iconId": "snowflake",
+        "title": "Une ville de glace sur l’Ob",
+        "text": "Cet hiver, une ville de glace se construit de nouveau sur les quais de l’Ob ; la saison dernière, elle a ouvert le 31 décembre même. Et dès le 4 janvier, des sculpteurs de neige s’affrontent au parc Arena."
+      }
+    ],
+    "kit": "ru+7"
+  },
+  "RU@utc+0800": {
+    "text": "En Russie, on fête le Nouvel An à la maison, en famille. Le sapin brille au salon, Ded Moroz et Snegourotchka apportent les cadeaux aux enfants, et sur la table il y a la salade Olivier, le hareng « sous manteau de fourrure », les pelmeni et les mandarines. On fait un vœu pendant que sonne le carillon, on boit le champagne au douzième coup, les feux d’artifice éclatent dans les cours après minuit et les congés durent jusqu’au Noël orthodoxe du 7 janvier.\n\nIrkoutsk, sur l’Angara, entre dans l’année à UTC+8, quand il n’est que 19 h à Moscou. Le grand sapin, neuf, mesure 30 mètres, square Kirov. Pas de feu d’artifice municipal ni de grand concert la nuit du Nouvel An : à minuit, ce sont les habitants qui illuminent le ciel. Le 31 décembre, il peut faire −25 °C, et en aval du barrage l’Angara ne gèle jamais et reste noyée de brume.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un vœu cinq heures plus tôt",
+        "text": "Pendant que sonne le carillon, on fait un vœu et on trinque au champagne au douzième coup. À Irkoutsk, minuit arrive cinq heures avant Moscou."
+      },
+      {
+        "id": "t2",
+        "iconId": "tree",
+        "title": "Patinoire de l’île Konny",
+        "text": "Pendant les fêtes, l’île Konny accueille une patinoire de 4 500 m², ouverte jour et nuit et gratuite, à côté d’un labyrinthe de glace avec toboggans et d’un sapin de 14 mètres."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feux d’artifice dans la cour",
+        "text": "D’abord, une longue table familiale avec salade Olivier, « shuba » et pelmeni. Pas de feu d’artifice municipal cette nuit : après le carillon, les habitants d’Irkoutsk sortent tirer les leurs."
+      }
+    ],
+    "kit": "ru+8"
+  },
+  "RU@utc+0900": {
+    "text": "Le Nouvel An est la grande fête familiale de l’hiver en Russie. On décore un sapin à la maison, Ded Moroz et Snegourotchka apportent les cadeaux aux enfants, et la table se couvre de salade Olivier, de hareng sous manteau de fourrure, de pelmeni et de mandarines. On fait un vœu pendant que sonne le carillon, les feux d’artifice crépitent dehors après minuit, et les congés durent jusqu’au Noël du 7 janvier.\n\nIakoutsk est la ville la plus froide de sa taille sur Terre : le 31 décembre, ces dernières années, il y a fait entre −34 et −51 °C. C’est aussi elle qui ouvre la première la saison : le 1er décembre 2026, Ded Moroz et Tchyskhaan, le maître iakoute du froid, mi-homme mi-taureau, ont allumé un sapin de 20 mètres sur la place de la République.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un vœu à 18 h, heure de Moscou",
+        "text": "Pendant que sonne le carillon, on fait un vœu et on trinque au champagne au douzième coup. À Iakoutsk, minuit arrive six heures avant Moscou, quand il n’y est que 18 h."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Un repas par −40 dehors",
+        "text": "La nuit se passe à la maison, autour d’une longue table familiale : pelmeni, salade Olivier, hareng sous manteau de fourrure et les incontournables mandarines. Le 31 décembre, il peut faire moins de −40 dehors, alors la fête reste dans la cuisine bien chaude."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feux sur les lacs",
+        "text": "Iakoutsk n’organise plus de feu d’artifice municipal depuis 2022 : à minuit, les habitants tirent les leurs aux endroits autorisés, sur les lacs Saïssary, Tioploïe et Chtchorsa."
+      }
+    ],
+    "kit": "ru+9"
+  },
+  "UM": {
+    "text": "Aux Îles mineures éloignées des États-Unis, l’atoll Midway accueille le Nouvel An parmi les tout derniers endroits de la planète : l’atoll vit à l’heure des Samoa (UTC−11), et minuit y sonne 25 heures après les îles de la Ligne, à Kiribati. Personne n’y vit à l’année : une quarantaine d’agents de la réserve et de sous-traitants travaillent sur l’île Sand, et les touristes n’y sont pas admis. Pas de fête ni de feu d’artifice, donc, et le 1er janvier est chômé pour les employés fédéraux américains.\n\nLes vrais maîtres de la nuit sont les albatros. Environ 70 % des albatros de Laysan du monde nichent à Midway, et en décembre les oiseaux couvent déjà. C’est alors que des bénévoles lancent le recensement annuel : à l’hiver 2025/26, ils ont compté 589 623 nids. Et Wisdom, le plus vieil oiseau sauvage connu, bagué ici en 1956, revient d’ordinaire sur l’atoll fin novembre.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "L’un des derniers minuits",
+        "text": "Midway vit à l’heure des Samoa (UTC−11) : l’année y change à 11:00 UTC, 25 heures après les îles de la Ligne, les premières à l’accueillir."
+      },
+      {
+        "id": "t2",
+        "iconId": "book",
+        "title": "Le recensement des nids",
+        "text": "Chaque décembre, des bénévoles parcourent les colonies et comptent les nids occupés par un oiseau. Le recensement dure des semaines : la dernière fois, il s’est achevé en janvier."
+      },
+      {
+        "id": "t3",
+        "iconId": "bird",
+        "title": "Des poussins après les fêtes",
+        "text": "Les albatros de Laysan nichent de novembre à juillet et couvent l’œuf environ 65 jours. Les poussins éclosent donc après le Nouvel An, comme celui de Wisdom le 30 janvier 2025."
+      }
+    ],
+    "meta": {
+      "title": "Îles mineures éloignées des États-Unis : Midway 2027 | Time2Fest",
+      "description": "L’atoll Midway (Îles mineures éloignées des États-Unis) fête 2027 parmi les derniers, à minuit heure locale (11:00 UTC) : pas de feu d’artifice, des albatros."
+    },
+    "kit": "um-11"
   }
 }

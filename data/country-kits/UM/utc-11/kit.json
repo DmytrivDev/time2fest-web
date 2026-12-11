@@ -1,0 +1,103 @@
+{
+  "code": "UM",
+  "zone": "UTC-11",
+  "zoneId": "utc-1100",
+  "cityId": "midway",
+  "names": {
+    "uk": {
+      "name": "Малі віддалені острови США",
+      "city": "Мідвей",
+      "cityIn": "на Мідвеї",
+      "countryIn": "на Малих віддалених островах США",
+      "caps": "МІДВЕЙ · США"
+    },
+    "en": {
+      "name": "United States Minor Outlying Islands",
+      "city": "Midway",
+      "cityIn": "on Midway",
+      "countryIn": "in the United States Minor Outlying Islands",
+      "caps": "MIDWAY · USA"
+    },
+    "es": {
+      "name": "Islas Ultramarinas Menores de Estados Unidos",
+      "city": "Midway",
+      "cityIn": "en Midway",
+      "countryIn": "en las Islas Ultramarinas Menores de Estados Unidos",
+      "caps": "MIDWAY · EE. UU."
+    },
+    "fr": {
+      "name": "Îles mineures éloignées des États-Unis",
+      "city": "Midway",
+      "cityIn": "à Midway",
+      "countryIn": "dans les Îles mineures éloignées des États-Unis",
+      "caps": "MIDWAY · É.-U."
+    }
+  },
+  "picto": "M18.4 15.6 C15 13.8 11.6 13 8.6 13.4 L2 17.4 L8.6 17.2 C12.4 17.4 15.6 18.2 18.3 19.8 M21.6 15.6 C25 13.8 28.4 13 31.4 13.4 L38 17.4 L31.4 17.2 C27.6 17.4 24.4 18.2 21.7 19.8 M5.8 15.2 L6.4 17.3 M34.2 15.2 L33.6 17.3 M20 11.4 C21.8 11.6 22.2 14.6 22 18 C21.8 21.6 21 23.8 20 25 C19 23.8 18.2 21.6 18 18 C17.8 14.6 18.2 11.6 20 11.4 Z M20 11.4 V8.4 M5 33 q3.75 -2.6 7.5 0 t7.5 0 t7.5 0 t7.5 0",
+  "flagColors": [
+    "#D22F3C",
+    "#FFFFFF",
+    "#6A7BD8"
+  ],
+  "palette": 1,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Мідвеї"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "on Midway"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Midway"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Midway"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

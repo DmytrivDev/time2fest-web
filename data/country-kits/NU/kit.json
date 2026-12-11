@@ -1,0 +1,103 @@
+{
+  "code": "NU",
+  "zone": "UTC-11",
+  "zoneId": "utc-1100",
+  "cityId": "alofi",
+  "names": {
+    "uk": {
+      "name": "Ніуе",
+      "city": "Алофі",
+      "cityIn": "в Алофі",
+      "countryIn": "на Ніуе",
+      "caps": "НІУЕ"
+    },
+    "en": {
+      "name": "Niue",
+      "city": "Alofi",
+      "cityIn": "in Alofi",
+      "countryIn": "in Niue",
+      "caps": "NIUE"
+    },
+    "es": {
+      "name": "Niue",
+      "city": "Alofi",
+      "cityIn": "en Alofi",
+      "countryIn": "en Niue",
+      "caps": "NIUE"
+    },
+    "fr": {
+      "name": "Niue",
+      "city": "Alofi",
+      "cityIn": "à Alofi",
+      "countryIn": "à Niue",
+      "caps": "NIUE"
+    }
+  },
+  "picto": "M5.4 31 L4.6 25 L5.2 20 L4.2 15.4 L6.4 12 Q9 10.4 12 11.6 Q15.6 10.2 19 11.2 Q22.6 10 26.4 11 L28.4 7.2 Q32 5.4 35 6.2 Q37 5.6 38 6.4 L37.2 15 L38 22 L37.4 31 M10.6 31 L10.4 24 Q10.8 17 16.6 16 Q22.6 15.4 24.4 21.4 L25.4 31 M3 31 H10.6 M25.4 31 H39 M30.6 10.4 q0.8 4 0 8 M34.2 13 q0.6 3 0 6 M7.4 11.4 l0.6 -2.4 l0.8 2 M15.2 10.9 l0.6 -2.4 l0.8 2 M31.2 6.1 l0.6 -2.4 l0.8 2 M3 35.6 q2 -1.6 4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0 t4 0",
+  "flagColors": [
+    "#F2D68A",
+    "#E8837F",
+    "#9FB4F0"
+  ],
+  "palette": 1,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Ніуе"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Niue"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Niue"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Niue"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

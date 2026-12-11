@@ -133,10 +133,9 @@ describe('модель головної в мовному дереві', () => {
         .filter((k) => !k.includes('@'))
         .sort(),
     );
-    const andorra = m.countriesByIso.get('UM'); // країна без набору (AD, потім EH отримали набори)
-    expect(andorra?.described).toBe(false);
-    expect(andorra?.text).toBe('');
-    expect(andorra?.traditions).toEqual([]);
+    // Усі 246 країн мають набір (останньою — UM, 2026-12-11); країни поза каталогом моделі немає.
+    expect(m.countriesByIso.get('UM')?.described).toBe(true);
+    expect(m.countriesByIso.get('ZZ')).toBeUndefined();
   });
 
   it('англійською — назви, міста, пам’ятки й адреси без кирилиці', () => {
@@ -322,13 +321,13 @@ describe('одне правило індексації сторінки краї
   it('відкрита лише країна з власною розповіддю кожною мовою збірки', async () => {
     const { countryIndexable } = await import('@/lib/prelaunch/siteData');
     expect(countryIndexable('JP', ['en', 'uk'], true)).toBe(true);
-    expect(countryIndexable('UM', ['en', 'uk'], true)).toBe(false);
+    expect(countryIndexable('ZZ', ['en', 'uk'], true)).toBe(false);
     // Перемикач: з 2026-11-21 відкрито (опубліковані набори); `false` закриває всі країни.
     expect(countryIndexable('JP', ['en', 'uk'])).toBe(true);
     expect(countryIndexable('JP', ['en', 'uk'], false)).toBe(false);
     // Тексти задачі C — власні розповіді всіма чотирма мовами: описана країна відкрита й в іспанській збірці.
     expect(countryIndexable('JP', ['en', 'uk', 'es', 'fr'], true)).toBe(true);
-    expect(countryIndexable('UM', ['en', 'uk', 'es', 'fr'], true)).toBe(false);
+    expect(countryIndexable('ZZ', ['en', 'uk', 'es', 'fr'], true)).toBe(false);
   });
 });
 

@@ -92,7 +92,8 @@ describe('sitemap і robots', () => {
     const { count, text } = files.sitemapXml(ALL, true);
     expect(count).toBe(open.length * ALL.length);
     expect(text).toContain('<loc>https://time2fest.com/uk/country/japan/</loc>');
-    expect(text).not.toContain('/country/us-outlying-islands/');
+    expect(text).toContain('/country/us-outlying-islands/'); // UM — останній набір, усі країни описані
+    expect(text).not.toContain('/country/zz/');
     expect(text.match(/hreflang="x-default"/g)).toHaveLength(count);
     expect(text).not.toMatch(/lastmod|priority|changefreq/);
   });
