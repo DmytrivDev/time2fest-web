@@ -163,6 +163,11 @@
 .chips::-webkit-scrollbar {
   display: none;
 }
+/* Відступ у кінці стрічки на ширину тіні (26 + gap 6 = 32 px): докрутивши до краю, остання вкладка не під тінню (власник 2026-12-11). */
+.chips::after {
+  content: '';
+  flex: 0 0 26px;
+}
 .chip {
   display: inline-flex;
   flex: none;
