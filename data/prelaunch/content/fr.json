@@ -7822,5 +7822,125 @@
       "description": "L’atoll Midway (Îles mineures éloignées des États-Unis) fête 2027 parmi les derniers, à minuit heure locale (11:00 UTC) : pas de feu d’artifice, des albatros."
     },
     "kit": "um-11"
+  },
+  "US@utc-0500@new-england": {
+    "text": "Boston accueille la nouvelle année avec First Night, une fête des arts sans alcool que la ville a inventée la veille de 1976 et que bien d’autres villes ont reprise ensuite. Pour 2026, First Night a eu lieu pour la cinquantième fois. Dès le matin, des spectacles sur glace animaient la patinoire Frog Pond du parc Boston Common, des groupes jouaient sur la place de l’hôtel de ville à partir de 14 h, et dès 20 h métro, trains de banlieue, bus et ferries étaient gratuits pour tous.\n\nÀ minuit, comme dans tout le pays, on chante « Auld Lang Syne ». Le 1er janvier est un jour férié fédéral, et en 2027 il tombe un vendredi. Après la nuit sur la place viennent donc trois jours de repos, et les plus courageux commencent l’année dans l’eau froide de la baie.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Deux feux d’artifice",
+        "text": "Le soir, le défilé de First Night va de la place de l’hôtel de ville au parc Boston Common, où le premier feu d’artifice commence à 19 h, pratique pour les familles avec enfants. Le second illumine la place de l’hôtel de ville à minuit (comme pour 2026)."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "La balade des sculptures de glace",
+        "text": "Du midi du 31 décembre jusqu’à peu après minuit, la ville se remplit de sculptures de glace. La plupart sont sur la place de l’hôtel de ville, d’autres à Charlestown, East Boston et dans le Seaport : on passe de l’une à l’autre à pied."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Un plongeon le 1er janvier",
+        "text": "Les L Street Brownies de South Boston fêtent le premier jour de l’année par une baignade dans la baie de Dorchester glacée, et des centaines de personnes les rejoignent. Le premier bain du Nouvel An attesté date de 1904."
+      }
+    ],
+    "kit": "us-5-new-england"
+  },
+  "US@utc-0500@great-lakes": {
+    "text": "Ici, Detroit, c’est « the D », et le soir du réveillon Campus Martius faisait autrefois descendre une sculpture coiffée d’un immense D. L’hiver, la place accueille une patinoire plus grande que celle du Rockefeller Center et le sapin officiel de la ville. Au sud, de l’autre côté de la rivière Détroit, se trouve Windsor, au Canada : les deux rives passent minuit au même instant.\n\nAutour des Grands Lacs, les villes font descendre à minuit bien plus que des boules. À Port Clinton, au bord du lac Érié, « capitale mondiale du doré », un grand poisson descend ; Elmore fait tomber une saucisse et, à Parma près de Cleveland, un pierogi gonflable plonge dans un bac de crème fraîche. Le Michigan a sa boule-cerise à Traverse City et, à Negaunee, une boulette de viande descendue dans une marmite de sauce tomate.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un symbole local à minuit",
+        "text": "Bien des villes de l’Ohio et du Michigan font descendre leur propre objet au lieu d’une boule. À Wyandotte, près de Detroit, une boule d’acier descend deux fois : à 21 h, puis à minuit."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "Patiner à Campus Martius",
+        "text": "En plein centre de Detroit, on patine en plein air tout l’hiver, à côté du sapin illuminé de la ville."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "La chanson de Guy Lombardo",
+        "text": "À minuit, on chante « Auld Lang Syne ». L’habitude vient de Guy Lombardo, né à London, en Ontario : dès 1929, son orchestre terminait chaque réveillon avec elle."
+      }
+    ],
+    "kit": "us-5-great-lakes"
+  },
+  "US@utc-0500@southeast": {
+    "text": "Miami accueille le Nouvel An en plein air, au bord d'une eau tiède. La grande fête de la ville a lieu à Bayfront Park, sur la baie de Biscayne, et plus de 70 000 personnes y viennent chaque année. Depuis les années 1980, à l'approche de minuit, la Grande Orange monte lentement le long de l'hôtel InterContinental : une orange en néon de 11 mètres à lunettes de soleil, signée par l'enseigniste local Steve Carpenter. À minuit, un feu d'artifice en musique éclate au-dessus de la baie.\n\nDans les années 1970, un défilé illuminé de l'Orange Bowl descendait le boulevard Biscayne le soir du réveillon, devant jusqu'à un demi-million de personnes. Et le 1er janvier, comme partout dans le Sud des États-Unis, on mange le hoppin' John, pois et riz, avec du chou cavalier pour la chance, et certains laissent trois pois dans l'assiette.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Attends la Grande Orange",
+        "text": "Avant minuit, une orange en néon de 11 mètres à lunettes de soleil grimpe le long de l'hôtel InterContinental, au-dessus de Bayfront Park. Miami garde cette tradition depuis les années 1980."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Concert à Bayfront Park",
+        "text": "Le 31 décembre 2026, le parc ouvre à 17 h et l'entrée est libre. Afrojack et Sean Paul sont annoncés, ainsi que la salsa et le merengue d'Oscar D'León et Wilfrido Vargas."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feu d'artifice sur Biscayne",
+        "text": "À minuit, un feu d'artifice réglé sur la musique illumine la baie. On le voit le mieux depuis le front de mer de Bayfront Park, où plus de 70 000 personnes se retrouvent chaque année."
+      }
+    ],
+    "kit": "us-5-southeast"
+  },
+  "US@utc-0500@capital-region": {
+    "text": "La région de la capitale accueille le Nouvel An sur les deux rives du Potomac. À Washington, on fête dans les restaurants et sur les toits avec vue sur la ville, on lève le champagne à minuit et on se retrouve le 1er janvier pour un brunch de fête. Sur l'autre rive, dans la vieille ville d'Alexandria, First Night en est à sa 32e édition le 31 décembre 2026 : le jour, une fête familiale sur six scènes au mémorial maçonnique George Washington, le soir, musique et magie, et un feu d'artifice de la ville au-dessus du Potomac à 20 h et à minuit.\n\nLe réveillon dernier, Washington a ouvert la 250e année des États-Unis : le Washington Monument s'est couvert de projections et, à minuit, un feu d'artifice a éclaté au-dessus du National Mall. Rien n'est encore annoncé pour cette fois. Jusqu'au 1er janvier, le sapin de Noël national brille sur l'Ellipse, une tradition depuis 1923.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Feu d'artifice sur le Potomac",
+        "text": "Le 31 décembre 2026, Alexandria tire un feu d'artifice au-dessus du Potomac deux fois, à 20 h et à minuit. Le meilleur point de vue : Waterfront Park, au bord du fleuve."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "First Night à Alexandria",
+        "text": "Le festival en est à sa 32e année. De midi à 17 h, programme familial sur six scènes au mémorial maçonnique George Washington, puis concerts et magie dans la vieille ville le soir."
+      },
+      {
+        "id": "t3",
+        "iconId": "tree",
+        "title": "Le sapin de Noël national",
+        "text": "Jusqu'au 1er janvier 2027, le sapin de l'Ellipse se visite gratuitement. Des sapins plus petits pour chaque État l'entourent, et chaque soir un spectacle de lumière et de musique a lieu toutes les demi-heures."
+      }
+    ],
+    "kit": "us-5-capital-region"
+  },
+  "US@utc-0600@texas": {
+    "text": "Au Texas, dans le Sud des États-Unis, Dallas accueille le Nouvel An au pied de la Reunion Tower, une tour de 171 mètres coiffée d'une boule ajourée, ouverte en 1978. Chaque année, elle accueille Lone Star NYE : à minuit, feu d'artifice, drones et spectacle lumineux de la boule illuminent le ciel au-dessus de la tour, visibles dans tout Dallas et Fort Worth. La fête pour 2026 était la dixième, avec plus de 5 000 effets pyrotechniques et 500 drones. Et le 1er janvier, place au football américain : le Cotton Bowl Classic s'est joué pour la première fois le jour de l'An 1937 à Fair Park.\n\nComme partout dans le Sud, on mange des pois à œil noir pour la chance le premier jour de l'année. Au Texas, ils deviennent aussi le « caviar texan », des pois marinés avec oignon et poivrons. La cuisinière Helen Corbitt l'a servi pour la première fois un soir de réveillon vers 1940, avant de diriger le restaurant de Neiman Marcus à Dallas.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Lone Star NYE sur la tour",
+        "text": "À minuit, feu d'artifice, drones et lumières de la boule remplissent le ciel au-dessus de la Reunion Tower. Pour 2026, plus de 5 000 effets et 500 drones, visibles de nombreux points de Dallas."
+      },
+      {
+        "id": "t2",
+        "iconId": "football",
+        "title": "Le Cotton Bowl le 1er janvier",
+        "text": "Ce match de football universitaire se joue le jour de l'An depuis 1937 : d'abord à Fair Park, à Dallas, puis depuis 2010 au stade de la ville voisine d'Arlington. Le 1er janvier 2027, c'est un quart de finale des playoffs."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Caviar texan aux pois",
+        "text": "Les pois à œil noir sont le plat porte-bonheur du premier jour de l'an dans tout le Sud. Au Texas, on les marine aussi avec oignon et poivrons pour une salade froide."
+      }
+    ],
+    "kit": "us-6-texas"
   }
 }

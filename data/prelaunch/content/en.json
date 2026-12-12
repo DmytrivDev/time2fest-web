@@ -7822,5 +7822,125 @@
       "description": "Midway Atoll, in the United States Minor Outlying Islands, greets 2027 among the last, at local midnight (11:00 UTC): no fireworks, just albatross nests."
     },
     "kit": "um-11"
+  },
+  "US@utc-0500@new-england": {
+    "text": "Boston welcomes the New Year with First Night, an alcohol-free arts celebration the city invented on the eve of 1976 and many other towns later borrowed. For 2026 First Night was held for the 50th time. From the morning there were ice shows at the Frog Pond rink on Boston Common, bands played the plaza by City Hall from 2 p.m., and from 8 p.m. the subway, commuter rail, buses and ferries carried everyone for free.\n\nAt midnight, as across the country, people sing Auld Lang Syne. New Year’s Day is a federal holiday, and in 2027 it falls on a Friday. So after the night on the plaza come three days off, and the boldest start the year in the cold water of the bay.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Two fireworks shows in one night",
+        "text": "In the evening the First Night parade walks from City Hall Plaza to Boston Common, where the first fireworks start at 7 p.m., handy for families with kids. The second show lights up City Hall Plaza at midnight (as it did for 2026)."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "An ice sculpture stroll",
+        "text": "From noon on 31 December until just after midnight the city fills with ice sculptures. Most stand on City Hall Plaza, others in Charlestown, East Boston and the Seaport, so people walk from one to the next."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "A plunge on 1 January",
+        "text": "South Boston’s L Street Brownies greet the first day of the year with a swim in chilly Dorchester Bay, and hundreds of people join them. The first New Year’s Day swim on record dates from 1904."
+      }
+    ],
+    "kit": "us-5-new-england"
+  },
+  "US@utc-0500@great-lakes": {
+    "text": "Detroit is simply “the D” here, and on New Year’s Eve Campus Martius once lowered a sculpture crowned with a giant letter D. In winter the square gets a skating rink larger than Rockefeller Center’s and the city’s official Christmas tree. South of the city, across the Detroit River, lies Canada’s Windsor — and both shores greet midnight at the same moment.\n\nThe towns around the Great Lakes lower far more than balls at midnight. In Port Clinton on Lake Erie, the “Walleye Capital of the World”, a giant fish comes down; Elmore drops a sausage, and in Parma near Cleveland an inflatable pierogi lands in a tub of sour cream. Michigan has a cherry ball in Traverse City and, in Negaunee, a meatball lowered into a pot of tomato sauce.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "A local symbol at midnight",
+        "text": "Many Ohio and Michigan towns lower something of their own instead of a ball. In Wyandotte near Detroit a steel ball comes down twice: at 9 p.m. and again at midnight."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "Skating at Campus Martius",
+        "text": "Right in the centre of Detroit you can skate under the open sky all winter, next to the glowing city Christmas tree."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Guy Lombardo’s song",
+        "text": "At midnight people sing Auld Lang Syne. The habit was set by Guy Lombardo from London, Ontario: from 1929 his orchestra closed every New Year’s Eve with it."
+      }
+    ],
+    "kit": "us-5-great-lakes"
+  },
+  "US@utc-0500@southeast": {
+    "text": "Miami welcomes the New Year outdoors, by warm water. The city's main party is held in Bayfront Park on Biscayne Bay, and more than 70,000 people come every year. Since the 1980s, as midnight approaches, the Big Orange slowly rises up the wall of the InterContinental hotel: an 11-metre neon orange in sunglasses made by local neon artist Steve Carpenter. At midnight fireworks set to music burst over the bay.\n\nIn the 1970s a lit-up Orange Bowl parade rolled down Biscayne Boulevard on New Year's Eve, watched by up to half a million people. And on 1 January, as across the US South, people eat Hoppin' John, peas and rice, with collard greens for luck, and some leave three peas on the plate.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Wait for the Big Orange",
+        "text": "Before midnight an 11-metre neon orange in sunglasses climbs the wall of the InterContinental hotel above Bayfront Park. Miami has kept this tradition since the 1980s."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "A concert in Bayfront Park",
+        "text": "On 31 December 2026 the park gates open at 5 pm and entry is free. Afrojack and Sean Paul are announced, plus salsa and merengue from Oscar D'León and Wilfrido Vargas."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks over Biscayne Bay",
+        "text": "At midnight fireworks choreographed to music light up the bay. The best view is from the Bayfront Park waterfront, where more than 70,000 people gather each year."
+      }
+    ],
+    "kit": "us-5-southeast"
+  },
+  "US@utc-0500@capital-region": {
+    "text": "The capital region sees in the New Year on both banks of the Potomac. In Washington people celebrate in restaurants and on rooftops with views of the city, raise champagne at midnight and meet for a festive brunch on 1 January. Across the river, in Old Town Alexandria, First Night runs for the 32nd time on 31 December 2026: a family party with six stages at the George Washington Masonic National Memorial by day, music and magic in the evening, and city fireworks over the Potomac at 8 pm and at midnight.\n\nLast New Year's Eve Washington opened America's 250th year: the Washington Monument was lit with projections, and at midnight fireworks burst over the National Mall. Whether that returns has not been announced yet. Until 1 January the National Christmas Tree glows on the Ellipse, a tradition since 1923.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fireworks over the Potomac",
+        "text": "On 31 December 2026 Alexandria fires fireworks over the Potomac twice, at 8 pm and at midnight. The best view is from Waterfront Park on the riverbank."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "First Night in Alexandria",
+        "text": "The festival is in its 32nd year. From noon to 5 pm there is a family programme on six stages at the George Washington Masonic National Memorial, then concerts and magic in Old Town in the evening."
+      },
+      {
+        "id": "t3",
+        "iconId": "tree",
+        "title": "The National Christmas Tree",
+        "text": "Until 1 January 2027 you can see the tree on the Ellipse for free. Smaller trees for every state stand around it, and each evening there is a light and music show every half hour."
+      }
+    ],
+    "kit": "us-5-capital-region"
+  },
+  "US@utc-0600@texas": {
+    "text": "In Texas, in the US South, Dallas greets the New Year beneath Reunion Tower, a 171-metre tower crowned with an openwork ball, opened in 1978. Every year it hosts Lone Star NYE: at midnight fireworks, drones and the ball's light show fill the sky above the tower, visible across Dallas and Fort Worth. The celebration for 2026 was the tenth, with more than 5,000 pyrotechnic effects and 500 drones. And on 1 January people watch football: the Cotton Bowl Classic was first played on New Year's Day 1937 at Fair Park.\n\nAs everywhere in the South, black-eyed peas are eaten for luck on the first day of the year. In Texas they also become Texas caviar, peas pickled with onion and peppers. Cook Helen Corbitt first served it on New Year's Eve around 1940; she later ran the Neiman Marcus restaurant in Dallas.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Lone Star NYE over the tower",
+        "text": "At midnight fireworks, drones and the lights of the ball fill the sky above Reunion Tower. The 2026 show had more than 5,000 effects and 500 drones, seen from many spots across Dallas."
+      },
+      {
+        "id": "t2",
+        "iconId": "football",
+        "title": "The Cotton Bowl on 1 January",
+        "text": "This college football game has been played on New Year's Day since 1937: first at Fair Park in Dallas, and since 2010 at the stadium in nearby Arlington. On 1 January 2027 it is a playoff quarterfinal."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Texas caviar of black-eyed peas",
+        "text": "Black-eyed peas are the lucky food of the first day of the year across the South. In Texas they are also pickled with onion and peppers and served as a cold salad."
+      }
+    ],
+    "kit": "us-6-texas"
   }
 }

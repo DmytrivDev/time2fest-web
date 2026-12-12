@@ -131,7 +131,8 @@ export type IconName =
   | 'tradition-coin'
   | 'tradition-mask'
   | 'tradition-mistletoe'
-  | 'tradition-bicycle';
+  | 'tradition-bicycle'
+  | 'tradition-football';
 
 export type IconSize = 9 | 12 | 14 | 15 | 16 | 18 | 20 | 22 | 24 | 26 | 32;
 
@@ -810,6 +811,12 @@ const PATHS: Record<IconName, ReactNode> = {
       <circle cx="6" cy="16" r="3.5" />
       <circle cx="18" cy="16" r="3.5" />
       <path d="M6 16l3.5-7h6.5L18 16M9.5 9L12 16h-6M12 16l4-7M8.5 6.5h2.5M15 6.5h2l-1 2.5" />
+    </>
+  ),  'tradition-football': (
+    <>
+      <path d="M5 19C4 12 12 4 19 5c1 7-7 15-14 14z" />
+      <path d="M9 15l6-6" />
+      <path d="M10 12l2 2M11.5 10.5l2 2" />
     </>
   ),
 };

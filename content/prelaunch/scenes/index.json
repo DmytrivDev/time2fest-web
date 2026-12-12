@@ -1710,6 +1710,36 @@
       "wide": true,
       "sky": "#10162e",
       "water": "#284152"
+    },
+    "US@utc-0500@new-england": {
+      "src": "/scenes/US-utc-0500-new-england-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#173244"
+    },
+    "US@utc-0500@great-lakes": {
+      "src": "/scenes/US-utc-0500-great-lakes-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#1a2a44"
+    },
+    "US@utc-0500@southeast": {
+      "src": "/scenes/US-utc-0500-southeast-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#2a2444"
+    },
+    "US@utc-0500@capital-region": {
+      "src": "/scenes/US-utc-0500-capital-region-wide.svg",
+      "wide": true,
+      "sky": "#151a36",
+      "water": "#232f52"
+    },
+    "US@utc-0600@texas": {
+      "src": "/scenes/US-utc-0600-texas-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#1e362f"
     }
   }
 }

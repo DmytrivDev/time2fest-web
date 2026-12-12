@@ -7822,5 +7822,125 @@
       "description": "El atolón Midway (Islas Ultramarinas Menores de Estados Unidos) recibe 2027 entre los últimos, a medianoche local (11:00 UTC), entre nidos de albatros."
     },
     "kit": "um-11"
+  },
+  "US@utc-0500@new-england": {
+    "text": "Boston recibe el Año Nuevo con First Night, una fiesta de las artes sin alcohol que la ciudad inventó en la víspera de 1976 y que después copiaron muchas otras ciudades. Para recibir 2026, First Night se celebró por quincuagésima vez. Desde la mañana hubo espectáculos sobre hielo en la pista Frog Pond del parque Boston Common, desde las dos de la tarde tocaron grupos en la plaza del Ayuntamiento y desde las 20:00 el metro, los trenes de cercanías, los autobuses y los ferris fueron gratis para todos.\n\nA medianoche, como en todo el país, se canta «Auld Lang Syne». El 1 de enero es festivo federal y en 2027 cae en viernes. Así que tras la noche en la plaza quedan tres días libres, y los más valientes empiezan el año en el agua fría de la bahía.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Dos castillos de fuegos",
+        "text": "Por la tarde, el desfile de First Night va de la plaza del Ayuntamiento al parque Boston Common, donde a las 19:00 empiezan los primeros fuegos, ideales para familias con niños. Los segundos estallan a medianoche sobre la plaza del Ayuntamiento (así fue para recibir 2026)."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "Paseo de esculturas de hielo",
+        "text": "Desde el mediodía del 31 de diciembre hasta poco después de medianoche, la ciudad se llena de esculturas de hielo. La mayoría está en la plaza del Ayuntamiento y otras en Charlestown, East Boston y el Seaport, así que se recorren a pie."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Un chapuzón el 1 de enero",
+        "text": "Los L Street Brownies de South Boston reciben el primer día del año con un baño en las frías aguas de la bahía de Dorchester, y cientos de personas se les unen. El primer baño de Año Nuevo documentado es de 1904."
+      }
+    ],
+    "kit": "us-5-new-england"
+  },
+  "US@utc-0500@great-lakes": {
+    "text": "A Detroit aquí la llaman simplemente «the D», y en Nochevieja en Campus Martius se bajaba una escultura con una enorme letra D. En invierno la plaza tiene una pista de patinaje más grande que la del Rockefeller Center y el árbol de Navidad oficial de la ciudad. Al sur, al otro lado del río Detroit, está la canadiense Windsor, y ambas orillas reciben la medianoche a la vez.\n\nLos pueblos de los Grandes Lagos bajan a medianoche mucho más que bolas. En Port Clinton, a orillas del lago Erie y «capital mundial del lucioperca», desciende un gran pez; Elmore baja una salchicha y en Parma, cerca de Cleveland, un pierogi inflable cae en una tina de crema agria. Míchigan tiene una bola de cereza en Traverse City y, en Negaunee, una albóndiga que bajan a una olla de salsa de tomate.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Un símbolo propio a medianoche",
+        "text": "Muchos pueblos de Ohio y Míchigan bajan algo propio en lugar de una bola. En Wyandotte, cerca de Detroit, una bola de acero baja dos veces: a las 21:00 y a medianoche."
+      },
+      {
+        "id": "t2",
+        "iconId": "snowflake",
+        "title": "Patinar en Campus Martius",
+        "text": "En pleno centro de Detroit se puede patinar al aire libre todo el invierno, junto al árbol de Navidad iluminado de la ciudad."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "La canción de Guy Lombardo",
+        "text": "A medianoche se canta «Auld Lang Syne». La costumbre la fijó Guy Lombardo, de London (Ontario): desde 1929 su orquesta cerraba con ella cada Nochevieja."
+      }
+    ],
+    "kit": "us-5-great-lakes"
+  },
+  "US@utc-0500@southeast": {
+    "text": "Miami recibe el Año Nuevo al aire libre, junto al agua tibia. La gran fiesta de la ciudad se celebra en Bayfront Park, a orillas de la bahía de Biscayne, y cada año acuden más de 70 000 personas. Desde los años 80, antes de la medianoche, la Gran Naranja sube despacio por la fachada del hotel InterContinental: una naranja de neón de 11 metros con gafas de sol, obra del rotulista local Steve Carpenter. A medianoche, fuegos artificiales con música estallan sobre la bahía.\n\nEn los años 70, un desfile iluminado del Orange Bowl recorría el bulevar Biscayne en Nochevieja ante hasta medio millón de personas. Y el 1 de enero, como en todo el sur de EE. UU., se come hoppin' John, guisantes con arroz, con berza para la suerte, y hay quien deja tres guisantes en el plato.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Espera la Gran Naranja",
+        "text": "Antes de medianoche, una naranja de neón de 11 metros con gafas de sol sube por la fachada del hotel InterContinental, sobre Bayfront Park. Miami mantiene esta tradición desde los años 80."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "Concierto en Bayfront Park",
+        "text": "El 31 de diciembre de 2026 el parque abre a las 17:00 y la entrada es libre. Están anunciados Afrojack y Sean Paul, además de salsa y merengue con Oscar D'León y Wilfrido Vargas."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre la bahía de Biscayne",
+        "text": "A medianoche, fuegos artificiales al ritmo de la música iluminan la bahía. Se ven mejor desde el paseo de Bayfront Park, donde cada año se reúnen más de 70 000 personas."
+      }
+    ],
+    "kit": "us-5-southeast"
+  },
+  "US@utc-0500@capital-region": {
+    "text": "La región de la capital recibe el Año Nuevo a ambas orillas del Potomac. En Washington se celebra en restaurantes y azoteas con vistas a la ciudad, se brinda con champán a medianoche y el 1 de enero se queda para un brunch festivo. En la otra orilla, en el casco antiguo de Alexandria, First Night celebra su 32.ª edición el 31 de diciembre de 2026: de día, una fiesta familiar con seis escenarios en el Memorial Masónico Nacional George Washington; de noche, música y magia, y fuegos artificiales de la ciudad sobre el Potomac a las 20:00 y a medianoche.\n\nLa pasada Nochevieja Washington abrió el año 250 de Estados Unidos: el Monumento a Washington se iluminó con proyecciones y a medianoche estallaron fuegos sobre el National Mall. Aún no se ha anunciado si se repetirá. Hasta el 1 de enero brilla en la Elipse el Árbol de Navidad Nacional, una tradición desde 1923.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre el Potomac",
+        "text": "El 31 de diciembre de 2026 Alexandria lanza fuegos artificiales sobre el Potomac dos veces, a las 20:00 y a medianoche. Se ven mejor desde Waterfront Park, a orillas del río."
+      },
+      {
+        "id": "t2",
+        "iconId": "music",
+        "title": "First Night en Alexandria",
+        "text": "El festival cumple su 32.º año. De mediodía a las 17:00 hay programa familiar en seis escenarios del Memorial Masónico George Washington y, por la noche, conciertos y magia en el casco antiguo."
+      },
+      {
+        "id": "t3",
+        "iconId": "tree",
+        "title": "El Árbol de Navidad Nacional",
+        "text": "Hasta el 1 de enero de 2027 el árbol de la Elipse se visita gratis. Lo rodean árboles más pequeños de cada estado y cada noche hay un espectáculo de luz y música cada media hora."
+      }
+    ],
+    "kit": "us-5-capital-region"
+  },
+  "US@utc-0600@texas": {
+    "text": "En Texas, en el sur de EE. UU., Dallas recibe el Año Nuevo bajo la Reunion Tower, una torre de 171 metros coronada por una esfera calada e inaugurada en 1978. Cada año acoge Lone Star NYE: a medianoche, fuegos artificiales, drones y el espectáculo de luces de la esfera llenan el cielo sobre la torre, visibles en todo Dallas y Fort Worth. La fiesta de bienvenida a 2026 fue la décima, con más de 5000 efectos pirotécnicos y 500 drones. Y el 1 de enero toca fútbol americano: el Cotton Bowl Classic se jugó por primera vez el Año Nuevo de 1937 en Fair Park.\n\nComo en todo el Sur, el primer día del año se comen frijoles de carita para la suerte. En Texas también se preparan como «caviar texano», frijoles marinados con cebolla y pimientos. La cocinera Helen Corbitt lo sirvió por primera vez en Nochevieja hacia 1940 y más tarde dirigió el restaurante de Neiman Marcus en Dallas.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Lone Star NYE sobre la torre",
+        "text": "A medianoche, fuegos, drones y las luces de la esfera llenan el cielo sobre la Reunion Tower. En 2026 hubo más de 5000 efectos y 500 drones, visibles desde muchos puntos de Dallas."
+      },
+      {
+        "id": "t2",
+        "iconId": "football",
+        "title": "El Cotton Bowl el 1 de enero",
+        "text": "Este partido de fútbol americano universitario se juega en Año Nuevo desde 1937: primero en Fair Park, en Dallas, y desde 2010 en el estadio de la vecina Arlington. El 1 de enero de 2027 es un cuarto de final del playoff."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Caviar texano de frijoles",
+        "text": "Los frijoles de carita son la comida de la suerte del primer día del año en todo el Sur. En Texas, además, se marinan con cebolla y pimientos y se sirven como ensalada fría."
+      }
+    ],
+    "kit": "us-6-texas"
   }
 }

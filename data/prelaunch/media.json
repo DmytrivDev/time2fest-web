@@ -4909,6 +4909,86 @@
         "x": 45,
         "y": 55
       }
+    },
+    "country:US@utc-0500@new-england": {
+      "src": "/media/photos/boston.webp",
+      "alt": {
+        "uk": "Салют над Бостонською гаванню й хмарочосами Бостона вночі",
+        "en": "Fireworks over Boston Harbor and the Boston skyline at night",
+        "es": "Fuegos artificiales sobre el puerto y los rascacielos de Boston de noche",
+        "fr": "Feu d’artifice au-dessus du port et des gratte-ciel de Boston la nuit"
+      },
+      "author": "Eric Kilby",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_Fireworks_-_Composite_(21189670832).jpg",
+      "position": {
+        "x": 50,
+        "y": 58
+      }
+    },
+    "country:US@utc-0500@great-lakes": {
+      "src": "/media/photos/detroit.webp",
+      "alt": {
+        "uk": "Салют над рікою Детройт і нічним Детройтом — вигляд із Віндзора (Канада), фестиваль Freedom Festival",
+        "en": "Fireworks over the Detroit River and downtown Detroit at night, seen from Windsor (Canada) during the Freedom Festival",
+        "es": "Fuegos artificiales sobre el río Detroit y el centro de Detroit de noche, vistos desde Windsor (Canadá) durante el Freedom Festival",
+        "fr": "Feu d’artifice au-dessus de la rivière Détroit et du centre de Détroit la nuit, vu de Windsor (Canada) pendant le Freedom Festival"
+      },
+      "author": "Vito Palmisano",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fireworks_DetroitWindsorIntlFreedomFest.jpg",
+      "position": {
+        "x": 50,
+        "y": 60
+      }
+    },
+    "country:US@utc-0500@southeast": {
+      "src": "/media/photos/miami.webp",
+      "alt": {
+        "uk": "Оушен-драйв у Маямі-Біч уночі: ар-деко готелі Penguin, Crescent і McAlpin у неоновому світлі, пальми",
+        "en": "Ocean Drive in Miami Beach at night: the Art Deco Penguin, Crescent and McAlpin hotels in neon light, palm trees",
+        "es": "Ocean Drive en Miami Beach de noche: los hoteles art déco Penguin, Crescent y McAlpin con luces de neón, palmeras",
+        "fr": "Ocean Drive à Miami Beach la nuit : les hôtels Art déco Penguin, Crescent et McAlpin sous les néons, palmiers"
+      },
+      "author": "Gzzz",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ocean_Drive_by_night_2.jpg",
+      "position": {
+        "x": 55,
+        "y": 55
+      }
+    },
+    "country:US@utc-0500@capital-region": {
+      "src": "/media/photos/washington.webp",
+      "alt": {
+        "uk": "Новорічна ніч 31.12.2025 у Вашингтоні: Меморіал Лінкольна, Монумент Вашингтона з проєкцією до 250-річчя США й купол Капітолію, вигляд з Арлінгтона",
+        "en": "New Year’s Eve 2025 in Washington, seen from Arlington: the Lincoln Memorial, the Washington Monument with a projection for the US 250th anniversary, and the Capitol dome",
+        "es": "Nochevieja de 2025 en Washington vista desde Arlington: el Monumento a Lincoln, el Monumento a Washington con una proyección por el 250.º aniversario de EE. UU. y la cúpula del Capitolio",
+        "fr": "Réveillon 2025 à Washington vu d’Arlington : le Lincoln Memorial, le Washington Monument avec une projection pour les 250 ans des États-Unis et le dôme du Capitole"
+      },
+      "author": "NASA/Bill Ingalls",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Washington_Monument_Lighting_and_New_Year%E2%80%99s_Eve_Show_(NHQ202512310015).jpg",
+      "position": {
+        "x": 55,
+        "y": 55
+      }
+    },
+    "country:US@utc-0600@texas": {
+      "src": "/media/photos/dallas.webp",
+      "alt": {
+        "uk": "Центр Далласа вночі: Реюніон-тауер з кулею вогнів, хмарочоси Bank of America Plaza і Фаунтин-плейс",
+        "en": "Downtown Dallas at night: Reunion Tower with its ball of lights, Bank of America Plaza and Fountain Place",
+        "es": "El centro de Dallas de noche: la Reunion Tower con su esfera de luces, Bank of America Plaza y Fountain Place",
+        "fr": "Le centre de Dallas la nuit : la Reunion Tower et sa boule de lumières, Bank of America Plaza et Fountain Place"
+      },
+      "author": "Carol M. Highsmith",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dallas_reunion_tower.jpg",
+      "position": {
+        "x": 43,
+        "y": 55
+      }
     }
   }
 }

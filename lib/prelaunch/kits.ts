@@ -43,6 +43,7 @@ const KIT_ICONS: Readonly<Record<string, IconName>> = {
   mask: 'tradition-mask',
   mistletoe: 'tradition-mistletoe',
   bicycle: 'tradition-bicycle',
+  football: 'tradition-football',
 };
 
 export function kitIcon(iconId: string | undefined): IconName | undefined {

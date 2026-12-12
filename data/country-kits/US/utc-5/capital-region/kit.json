@@ -1,0 +1,100 @@
+{
+  "code": "US",
+  "zone": "UTC-5",
+  "zoneId": "utc-0500",
+  "regionId": "capital-region",
+  "cityId": "washington",
+  "names": {
+    "uk": {
+      "name": "США",
+      "city": "Вашингтон",
+      "cityIn": "у Вашингтоні",
+      "caps": "ВАШИНГТОН · США"
+    },
+    "en": {
+      "name": "United States",
+      "city": "Washington",
+      "cityIn": "in Washington",
+      "caps": "WASHINGTON · USA"
+    },
+    "es": {
+      "name": "Estados Unidos",
+      "city": "Washington",
+      "cityIn": "en Washington",
+      "caps": "WASHINGTON · EE. UU."
+    },
+    "fr": {
+      "name": "États-Unis",
+      "city": "Washington",
+      "cityIn": "à Washington",
+      "caps": "WASHINGTON · É.-U."
+    }
+  },
+  "picto": "M3 37 H37 M5 37 V34.5 H35 V37 M8 34.5 V27 M11.4 34.5 V27 M14.8 34.5 V27 M18.2 34.5 V27 M21.8 34.5 V27 M25.2 34.5 V27 M28.6 34.5 V27 M32 34.5 V27 M6 27 H34 V24 H6 Z M8.5 24 V20 H31.5 V24 M18 20 L18.9 8.6 L20 3 L21.1 8.6 L22 20 M18.9 8.6 H21.1",
+  "flagColors": [
+    "#B22234",
+    "#FFFFFF",
+    "#4A6FD8"
+  ],
+  "palette": 2,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Вашингтоні"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Washington"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Washington"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Washington"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}
