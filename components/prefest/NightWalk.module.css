@@ -58,15 +58,43 @@
   color: var(--color-highlight);
   margin-top: 6px;
 }
-.date {
-  font-size: 18px;
-  font-weight: 600;
-  margin-top: 8px !important;
-}
 .zone {
   font-size: 14px;
   color: var(--color-text-muted);
-  margin-top: 2px !important;
+  margin-top: 14px !important;
+}
+/* Плашка «31 грудня · за твоїм часом» під годинником (рішення власника 2026-12-12, варіант A). */
+.plaque {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px !important;
+  padding: 8px 16px 8px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-highlight) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-highlight) 45%, transparent);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.plaque svg {
+  color: var(--color-highlight);
+  flex: none;
+}
+.plaque b {
+  font-weight: 800;
+}
+.plaqueMine {
+  background: var(--color-highlight);
+  border-color: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+.plaqueMine svg {
+  color: currentColor;
+}
+.plaqueSkel {
+  margin-top: 12px;
+  border-radius: 999px;
 }
 .flags {
   display: flex;
@@ -206,6 +234,13 @@
   }
   .time {
     font-size: 72px;
+  }
+  .plaque {
+    font-size: 15px;
+    padding: 7px 14px 7px 10px;
+  }
+  .zone {
+    margin-top: 12px !important;
   }
   .flags {
     min-height: 0;

@@ -2791,6 +2791,9 @@
       "statHours": "<b>26</b> heures",
       "statCountries": "<b>{count}</b> pays et territoires",
       "clockKicker": "À ton heure",
+      "midnightIn": "Minuit en {utc} sonnera à",
+      "localDate": "{date} · à ton heure",
+      "localMine": "<b>C’est ton minuit</b> · {date}",
       "zoneLine": "{utc} · minuit n° {n} sur 38",
       "nowKicker": "Le Nouvel An arrive à :",
       "more": "et {count} de plus",
@@ -2918,7 +2921,9 @@
       },
       "night": {
         "intro": "Fais glisser le curseur pour voir à quelle heure, chez toi, minuit arrive dans chaque fuseau et qui fête.",
-        "clockKicker": "À ton heure"
+        "clockKicker": "À ton heure",
+        "localDate": "{date} · à ton heure",
+        "localMine": "<b>C’est ton minuit</b> · {date}"
       },
       "faq": {
         "a2": "Le premier minuit tombe sur l’île de Kiritimati, {when} à ton heure. Ensuite, minuit fait le tour du monde en 26 heures.",

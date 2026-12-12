@@ -2791,6 +2791,9 @@
       "statHours": "<b>26</b> hours",
       "statCountries": "<b>{count}</b> countries and territories",
       "clockKicker": "In your time",
+      "midnightIn": "Midnight in {utc} arrives at",
+      "localDate": "{date} · your time",
+      "localMine": "<b>This is your midnight</b> · {date}",
       "zoneLine": "{utc} · midnight #{n} of 38",
       "nowKicker": "New Year is arriving in:",
       "more": "and {count} more",
@@ -2914,7 +2917,9 @@
       },
       "night": {
         "intro": "Drag the slider to see when midnight reaches each time zone in your time, and who’s celebrating.",
-        "clockKicker": "Your time"
+        "clockKicker": "Your time",
+        "localDate": "{date} · your time",
+        "localMine": "<b>This is your midnight</b> · {date}"
       },
       "faq": {
         "a2": "The first midnight is on Kiritimati Island, {when} your time. Then midnight travels the world for 26 hours.",
