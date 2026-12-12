@@ -44,6 +44,14 @@ export function NightWalk() {
     [],
   );
 
+  // Посилання /uk/#night: браузер прокручує до блоку ще до того, як мапа й розклад вище домалюються за часом людини,
+  // і блок з'їжджає вниз (на телефоні ≈ 180 px). Після готовності сторінки прокручуємо до якоря ще раз, один раз.
+  useEffect(() => {
+    if (!ready || window.location.hash !== '#night') return;
+    const raf = requestAnimationFrame(() => document.getElementById('night')?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
+
   const go = (i: number) => {
     indexRef.current = i;
     setIndex(i);
