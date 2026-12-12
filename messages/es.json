@@ -2791,6 +2791,9 @@
       "statHours": "<b>26</b> horas",
       "statCountries": "<b>{count}</b> países y territorios",
       "clockKicker": "En tu hora local",
+      "midnightIn": "Hora de la medianoche en {utc}:",
+      "localDate": "{date} · en tu hora local",
+      "localMine": "<b>Es tu medianoche</b> · {date}",
       "zoneLine": "{utc} · medianoche n.º {n} de 38",
       "nowKicker": "El Año Nuevo llega a:",
       "more": "y {count} más",
@@ -2918,7 +2921,9 @@
       },
       "night": {
         "intro": "Mueve el control deslizante y verás a qué hora, en tu hora local, llega la medianoche a cada zona horaria y quién la celebra.",
-        "clockKicker": "En tu hora local"
+        "clockKicker": "En tu hora local",
+        "localDate": "{date} · en tu hora local",
+        "localMine": "<b>Es tu medianoche</b> · {date}"
       },
       "faq": {
         "a2": "La primera medianoche es en la isla de Kiritimati, {when} en tu hora local. Después, la medianoche recorre el mundo durante 26 horas.",

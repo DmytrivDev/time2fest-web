@@ -1,6 +1,9 @@
 'use client';
 
-/** «Свято в русі»: годинник півночі обраного поясу в часі відвідувача, прапори країн, повзунок на 38 поясів і «Програти свято». */
+/**
+ * «Свято в русі»: годинник півночі обраного поясу в часі відвідувача, плашка з датою «… · за твоїм часом» (або «Це твоя
+ * північ», коли пояс — свій), прапори країн, повзунок на 38 поясів і «Програти свято». Плашка — рішення власника 2026-12-12.
+ */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -9,7 +12,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { Flag } from '@/components/primitives/Flag';
 import { cn } from '@/components/primitives/cn';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
-import { clock, dayMonth, utcLabel } from '@/lib/prefest/format';
+import { clock, dayMonth, utcLabel, viewerOffsetMinutes } from '@/lib/prefest/format';
 import { byPreference, countriesMetBefore, type PrefestCountry } from '@/lib/prefest/model';
 import { useClientReady, usePrefest } from './PrefestContext';
 import n from './NightWalk.module.css';
@@ -40,6 +43,14 @@ export function NightWalk() {
     },
     [],
   );
+
+  // Посилання /uk/#night: браузер прокручує до блоку ще до того, як мапа й розклад вище домалюються за часом людини,
+  // і блок з'їжджає вниз (на телефоні ≈ 180 px). Після готовності сторінки прокручуємо до якоря ще раз, один раз.
+  useEffect(() => {
+    if (!ready || window.location.hash !== '#night') return;
+    const raf = requestAnimationFrame(() => document.getElementById('night')?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
 
   const go = (i: number) => {
     indexRef.current = i;
@@ -84,6 +95,8 @@ export function NightWalk() {
   const met = countriesMetBefore(model, index);
   const utc = utcLabel(zone.offsetMinutes);
   const time = ready ? clock(zone.midnightMs) : '--:--';
+  // Свій пояс — зсув відвідувача в мить цієї півночі (літній час уже врахований).
+  const mine = ready && zone.offsetMinutes === viewerOffsetMinutes(zone.midnightMs);
 
   return (
     <section className={cn(s.sec, s.wrap)} id="night" aria-labelledby="night-h">
@@ -99,13 +112,23 @@ export function NightWalk() {
         </div>
         <div className={n.grid}>
           <div>
-            <span className={n.k}>{t('clockKicker')}</span>
+            <span className={n.k}>{t('midnightIn', { utc })}</span>
             <div className={n.time}>
               {ready ? time : <Bar className={n.skel} h={[72, 80, 112]} w={[210, 240, 320]} />}
             </div>
-            <p className={n.date}>
-              {ready ? dayMonth(zone.midnightMs) : <Bar className={n.skel} h={27} w={120} />}
-            </p>
+            {/* Дата обов'язкова: залежно від поясу людини північ припадає на 30 грудня … 2 січня. */}
+            {ready ? (
+              <p className={cn(n.plaque, mine && n.plaqueMine)}>
+                <Icon name={mine ? 'party' : 'calendar'} size={18} />
+                <span>
+                  {mine
+                    ? t.rich('localMine', { ...bold, date: dayMonth(zone.midnightMs) })
+                    : t('localDate', { date: dayMonth(zone.midnightMs) })}
+                </span>
+              </p>
+            ) : (
+              <Bar className={cn(n.skel, n.plaqueSkel)} h={42} w={240} />
+            )}
             <p className={n.zone}>{t('zoneLine', { utc, n: index + 1 })}</p>
           </div>
           <div>
