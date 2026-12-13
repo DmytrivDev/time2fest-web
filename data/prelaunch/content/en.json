@@ -7942,5 +7942,125 @@
       }
     ],
     "kit": "us-6-texas"
+  },
+  "US@utc-0600@great-plains": {
+    "text": "St. Louis, Missouri, sees the year out at Kiener Plaza in the heart of downtown. Looking east you see the Old Courthouse with its 1864 cast-iron dome and the 192-metre steel Gateway Arch. All winter the plaza hosts Winterfest with an ice rink, curling and igloos, and on 31 December the family party Neon Nights closes it: a DJ, fire dancers and fireworks at 8 p.m. Midnight itself belongs to bars and rooftops: in Soulard balloons drop and glasses clink, and on the roof of 360 St. Louis the night ends with fireworks.\n\nFor kids, City Museum throws an early party with karaoke, and its balloons drop at 8 p.m. The same evening the St. Louis Symphony Orchestra plays a New Year's Eve concert in the renovated Powell Hall.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Neon Nights at Kiener Plaza",
+        "text": "On 31 December from 4 p.m. a DJ plays and fire dancers perform on the plaza, and at 8 p.m. the fireworks go up. It closes the winter Winterfest with its ice rink."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "An early midnight for kids",
+        "text": "City Museum hosts a kids' party with crafts and karaoke, and the balloons drop as early as 8 p.m. The fun lasts until 9 p.m."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "A concert at Powell Hall",
+        "text": "On 31 December the St. Louis Symphony Orchestra plays a New Year's Eve programme in the renovated Powell Hall. This year conductor Samuel Hollister leads the evening."
+      }
+    ],
+    "kit": "us-6-great-plains"
+  },
+  "US@utc-0700@desert-southwest": {
+    "text": "Phoenix greets the New Year in the Sonoran Desert, where winter is warm: on 31 December in 2022–2025 days reached 16–21 °C and it was still 8–16 °C around midnight. The party starts in daylight: in 2025 children counted down to a Noon Year's Eve at the Children's Museum of Phoenix, with balloons falling on the stroke of twelve. That evening the Phoenix Symphony played its New Year's Eve concert at Symphony Hall, one of the city's best-loved traditions. On 30–31 December 2026 the Decadence Arizona festival fills Phoenix Raceway in Avondale, and in neighbouring Scottsdale a drone show lights up the countdown to 2027.\n\nOther Arizona towns drop their own symbols at midnight: Flagstaff a giant pine cone, Tucson a taco, Prescott a cowboy boot. And on 2 January the children's Fiesta Bowl Parade marches down Central Avenue in Phoenix.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fountains in the backyard",
+        "text": "From 26 December to 4 January Arizona cities cannot ban home fireworks, and from 11 p.m. to 1 a.m. not even a night curfew applies. Only ground devices are allowed: fountains, sparklers, wheels — no rockets or firecrackers."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "A pine cone, a boot, a taco",
+        "text": "Flagstaff lowers a pine cone from the Weatherford Hotel, Tucson a giant taco. Prescott drops its boot twice: at 10 p.m., when it is midnight in New York, and at midnight, each time with fireworks."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Fiesta Bowl Parade, 2 January",
+        "text": "On the morning of 2 January 2027 the children's Fiesta Bowl Parade marches 2.4 km down Central Avenue in Phoenix for the 54th time. On 30 December the Fiesta Bowl itself is a college football quarterfinal in nearby Glendale."
+      }
+    ],
+    "kit": "us-7-desert-southwest"
+  },
+  "US@utc-0600@deep-south": {
+    "text": "Nashville, the capital of country music, greets the New Year with Nashville's Big Bash, a free concert at Bicentennial Capitol Mall below the hill of the Tennessee State Capitol. At midnight a red music note almost five metres tall, with 28,000 LED pixels, drops down a 42-metre tower, rice-paper confetti falls, and fireworks rise from the tower and from Capitol Hill. In 2025 the party drew 205,000 people, and CBS broadcasts it nationwide. A giant guitar used to drop here; after 2011 the note took its place.\n\nMany spend the night on Lower Broadway, where honky-tonks play live country from morning till late and charge no cover. And at the Ryman, the 'Mother Church of Country Music' opened in 1892, midnight comes each year with Old Crow Medicine Show.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Note, confetti and fireworks",
+        "text": "At midnight in the park below the Capitol a red note drops down the tower, 45 kg of rice-paper confetti fall, and fireworks fire from the tower and the hill. Entry is free; gates open at 5:30 p.m."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "Broadway honky-tonks",
+        "text": "On Lower Broadway, nicknamed the Honky Tonk Highway, live music plays from 10 a.m. until late at night and the bars charge no cover. So the night easily passes moving from stage to stage."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Midnight at the Ryman",
+        "text": "Old Crow Medicine Show has played New Year's Eve shows since 2009 and sees in midnight at the Ryman, home of the Grand Ole Opry from 1943 to 1974. Shows on 30 and 31 December 2026 are already on the hall's calendar."
+      }
+    ],
+    "kit": "us-6-deep-south"
+  },
+  "US@utc-0800@pacific-northwest": {
+    "text": "Seattle welcomes the New Year beneath the Space Needle, the 184-metre tower built for the 1962 World’s Fair. On the stroke of midnight, fireworks and a light show launch straight from the tower; organisers call it North America’s largest structurally launched fireworks display. Before midnight, Seattle Center around the tower hosts a free party. The weather has its say here: for the arrival of 2020, high winds cancelled the fireworks and only a light show went ahead.\n\nThe night is usually mild and damp: on 31 December 2022–2025 it stayed at +1…+4 °C even overnight, with no snow. Some see in midnight aboard a boat on Elliott Bay, and on 1 January the bravest plunge into Lake Washington.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Party at Seattle Center",
+        "text": "Before midnight, the park around the Space Needle turns into a free party. Grab a spot on the International Fountain Lawn or near Fisher Pavilion — the best views of the fireworks."
+      },
+      {
+        "id": "t2",
+        "iconId": "boat",
+        "title": "Midnight on deck",
+        "text": "On New Year’s Eve, boats leave Pier 55 for Elliott Bay and cruise Lake Union. At midnight the Space Needle fireworks are visible from the deck, weather permitting."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "A lake plunge on 1 January",
+        "text": "On New Year’s Day, Seattle Parks hosts the Polar Bear Plunge at Matthews Beach — a dash into chilly Lake Washington."
+      }
+    ],
+    "kit": "us-8-pacific-northwest"
+  },
+  "FM@utc+1000": {
+    "text": "Chuuk State in Micronesia keeps UTC+10, so midnight arrives at 14:00 UTC, an hour later than on Pohnpei. On Weno, the main island of Chuuk Lagoon, New Year is a loud celebration for the whole community: mountains of food are cooked during the day, and in the evening some people go to Mass at ten. At midnight candy is thrown to the children, and “teams” set off around the island, shouting “Happy New Year!” and banging on pots, sheet metal and empty cans.\n\nThe noise goes on until morning: car horns, music from loudspeakers, a few firecrackers here and there, and more dancing in the yards. Weno is split almost evenly between Congregationalists and Catholics, and many people see in the year near their own church. Only on 2 January does the island return to everyday life.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "ladle",
+        "title": "Teams with pots and cans",
+        "text": "At midnight, “teams” walk around the island shouting “Happy New Year!” and banging on pots and empty cans, stopping by houses to dance."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "Mass, then a noisy walk home",
+        "text": "Some people go to Mass at ten in the evening and walk home banging on sheet metal and pots, and that is how the new year begins."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Breadfruit and fish",
+        "text": "During the day people cook mountains of food — grilled chicken, breadfruit, local fish and rice — and after midnight share a big meal, often at church."
+      }
+    ],
+    "kit": "fm+10"
   }
 }

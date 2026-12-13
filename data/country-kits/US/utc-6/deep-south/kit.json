@@ -1,0 +1,100 @@
+{
+  "code": "US",
+  "zone": "UTC-6",
+  "zoneId": "utc-0600",
+  "regionId": "deep-south",
+  "cityId": "nashville",
+  "names": {
+    "uk": {
+      "name": "США",
+      "city": "Нашвілл",
+      "cityIn": "у Нашвіллі",
+      "caps": "НАШВІЛЛ · США"
+    },
+    "en": {
+      "name": "United States",
+      "city": "Nashville",
+      "cityIn": "in Nashville",
+      "caps": "NASHVILLE · USA"
+    },
+    "es": {
+      "name": "Estados Unidos",
+      "city": "Nashville",
+      "cityIn": "en Nashville",
+      "caps": "NASHVILLE · EE. UU."
+    },
+    "fr": {
+      "name": "États-Unis",
+      "city": "Nashville",
+      "cityIn": "à Nashville",
+      "caps": "NASHVILLE · É.-U."
+    }
+  },
+  "picto": "M3 37 H37 M12.6 11 V2.5 M27.4 11 V2.5 M11.6 6.4 H13.6 M26.4 6.4 H28.4 M12 11 H28 M12 11 V37 M28 11 V37 M16.6 16 A3.4 3 0 0 1 23.4 16 M15 20 L17 16.6 H23 L25 20 H15 M15 20 V37 M25 20 V37 M18.4 22 V37 M21.6 22 V37 M12 25 H9.6 V37 M28 24 H30.4 V37",
+  "flagColors": [
+    "#B22234",
+    "#FFFFFF",
+    "#4A6FD8"
+  ],
+  "palette": 4,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Нашвіллі"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Nashville"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Nashville"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Nashville"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

@@ -7942,5 +7942,125 @@
       }
     ],
     "kit": "us-6-texas"
+  },
+  "US@utc-0600@great-plains": {
+    "text": "St. Louis, en Misuri, despide el año en Kiener Plaza, en pleno centro. Hacia el este se ven el Old Courthouse, con su cúpula de hierro fundido de 1864, y el Gateway Arch, un arco de acero de 192 metros. Todo el invierno la plaza acoge Winterfest, con pista de hielo, curling e iglús, y el 31 de diciembre lo cierra la fiesta familiar Neon Nights: DJ, bailarines de fuego y fuegos artificiales a las 20:00. La medianoche ya es de bares y azoteas: en Soulard caen globos y se brinda, y en la azotea de 360 St. Louis la noche termina con fuegos.\n\nPara los niños, el City Museum organiza una fiesta temprana con karaoke, y allí los globos caen a las ocho de la tarde. Esa misma noche la Orquesta Sinfónica de St. Louis ofrece su concierto de Nochevieja en el renovado Powell Hall.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Neon Nights en Kiener Plaza",
+        "text": "El 31 de diciembre, desde las 16:00, pincha un DJ y actúan bailarines de fuego en la plaza, y a las 20:00 estallan los fuegos. Así se cierra Winterfest, con su pista de hielo."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Medianoche temprana infantil",
+        "text": "El City Museum celebra una fiesta infantil con manualidades y karaoke, y los globos caen ya a las 20:00. La fiesta dura hasta las 21:00."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Concierto en Powell Hall",
+        "text": "El 31 de diciembre la Orquesta Sinfónica de St. Louis toca un programa de Nochevieja en el renovado Powell Hall. Este año dirige la velada Samuel Hollister."
+      }
+    ],
+    "kit": "us-6-great-plains"
+  },
+  "US@utc-0700@desert-southwest": {
+    "text": "Phoenix recibe el Año Nuevo en el desierto de Sonora, donde el invierno es templado: el 31 de diciembre de 2022 a 2025 se alcanzaron de 16 a 21 °C de día y aún hacía de 8 a 16 °C hacia la medianoche. La fiesta empieza con luz de día: en 2025 los niños contaron hacia un «Año Nuevo del mediodía» en el Museo Infantil de Phoenix, con globos cayendo justo a las doce. Esa noche la Phoenix Symphony ofreció su concierto de Nochevieja en el Symphony Hall, una de las tradiciones más queridas de la ciudad. El 30 y 31 de diciembre de 2026 el festival Decadence Arizona llena el autódromo Phoenix Raceway, en Avondale, y en la vecina Scottsdale un espectáculo de drones acompaña la cuenta atrás hacia 2027.\n\nOtras ciudades de Arizona bajan sus propios símbolos a medianoche: Flagstaff, una piña gigante; Tucson, un taco; Prescott, una bota vaquera. Y el 2 de enero el desfile infantil del Fiesta Bowl recorre la avenida Central de Phoenix.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fuentes de luz en el patio",
+        "text": "Del 26 de diciembre al 4 de enero las ciudades de Arizona no pueden prohibir los fuegos caseros, y de las 23:00 a la 1:00 ni siquiera rige la prohibición nocturna. Solo se permiten los de suelo: fuentes, bengalas, ruedas; cohetes y petardos, no."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Una piña, una bota y un taco",
+        "text": "Flagstaff baja una piña desde el hotel Weatherford y Tucson, un taco gigante. Prescott deja caer su bota dos veces: a las 22:00, cuando es medianoche en Nueva York, y a medianoche, siempre con fuegos."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Desfile del Fiesta Bowl, 2 de enero",
+        "text": "La mañana del 2 de enero de 2027, el desfile infantil del Fiesta Bowl recorre por 54.ª vez 2,4 km de la avenida Central de Phoenix. El 30 de diciembre, el Fiesta Bowl se juega como cuartos de final del fútbol universitario en la vecina Glendale."
+      }
+    ],
+    "kit": "us-7-desert-southwest"
+  },
+  "US@utc-0600@deep-south": {
+    "text": "Nashville, la capital del country, recibe el Año Nuevo con Nashville's Big Bash, un concierto gratuito en el Bicentennial Capitol Mall, al pie de la colina del Capitolio de Tennessee. A medianoche, una nota musical roja de casi cinco metros y 28 000 píxeles LED baja por una torre de 42 metros, cae confeti de papel de arroz y los fuegos artificiales suben desde la torre y desde Capitol Hill. En 2025 la fiesta reunió a 205 000 personas, y la CBS la emite para todo el país. Antes aquí se dejaba caer una guitarra gigante; después de 2011 la sustituyó la nota.\n\nMuchos pasan la noche en Lower Broadway, donde los honky-tonks tocan country en vivo desde la mañana hasta tarde y sin cobrar entrada. Y en el Ryman, la «iglesia madre del country», abierto en 1892, cada año la medianoche llega con Old Crow Medicine Show.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Nota, confeti y fuegos",
+        "text": "A medianoche, en el parque al pie del Capitolio, una nota roja baja por la torre, caen 45 kg de confeti de papel de arroz y hay fuegos desde la torre y la colina. Entrada libre; las puertas abren a las 17:30."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "Los honky-tonks de Broadway",
+        "text": "En Lower Broadway, apodada Honky Tonk Highway, la música en vivo suena desde las 10 de la mañana hasta muy tarde y los bares no cobran entrada. La noche se pasa fácil de escenario en escenario."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Medianoche en el Ryman",
+        "text": "Old Crow Medicine Show da conciertos de Nochevieja desde 2009 y recibe la medianoche en el Ryman, sede del Grand Ole Opry de 1943 a 1974. Los conciertos del 30 y 31 de diciembre de 2026 ya están en cartel."
+      }
+    ],
+    "kit": "us-6-deep-south"
+  },
+  "US@utc-0800@pacific-northwest": {
+    "text": "Seattle recibe el Año Nuevo bajo la Space Needle, la torre de 184 metros construida para la Exposición Universal de 1962. A medianoche en punto, los fuegos artificiales y un espectáculo de luces salen directamente de la torre: los organizadores lo llaman el mayor espectáculo pirotécnico de Norteamérica lanzado desde una estructura. Antes de medianoche, el Seattle Center, alrededor de la torre, acoge una fiesta gratuita. El tiempo también manda: para la llegada de 2020, el viento fuerte obligó a cancelar los fuegos y solo hubo luces.\n\nLa noche suele ser suave y húmeda: el 31 de diciembre de 2022 a 2025 hubo +1…+4 °C incluso de madrugada y nada de nieve. Hay quien recibe la medianoche en barco por la bahía de Elliott, y el 1 de enero los más valientes se lanzan al lago Washington.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Fiesta en el Seattle Center",
+        "text": "Antes de medianoche, el parque junto a la Space Needle se convierte en una fiesta gratuita. Busca sitio en el césped de la Fuente Internacional o junto al Fisher Pavilion: desde ahí se ven mejor los fuegos."
+      },
+      {
+        "id": "t2",
+        "iconId": "boat",
+        "title": "Medianoche en cubierta",
+        "text": "En Nochevieja, los barcos salen del muelle 55 hacia la bahía de Elliott y navegan por el lago Union. A medianoche, desde cubierta se ven los fuegos de la Space Needle si el tiempo lo permite."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Chapuzón en el lago el 1 de enero",
+        "text": "El día de Año Nuevo, los parques de Seattle organizan el Polar Bear Plunge en Matthews Beach: una carrera hacia el agua fría del lago Washington."
+      }
+    ],
+    "kit": "us-8-pacific-northwest"
+  },
+  "FM@utc+1000": {
+    "text": "El estado de Chuuk, en Micronesia, vive en UTC+10, así que la medianoche llega a las 14:00 UTC, una hora más tarde que en Pohnpei. En Weno, la isla principal de la laguna de Chuuk, el Año Nuevo es una fiesta ruidosa de toda la comunidad: durante el día se cocina muchísima comida y por la noche algunos van a la misa de las diez. A medianoche se lanzan caramelos a los niños y los «equipos» recorren la isla gritando «Happy New Year!» y golpeando ollas, chapas y latas vacías.\n\nEl ruido sigue hasta el amanecer: cláxones, música en altavoces, algún petardo aquí y allá y más baile en los patios. En Weno hay casi tantos congregacionalistas como católicos, y mucha gente recibe el año junto a su iglesia. Solo el 2 de enero la isla vuelve a la vida de siempre.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "ladle",
+        "title": "Equipos con ollas y latas",
+        "text": "A medianoche, los «equipos» recorren la isla gritando «Happy New Year!» y golpeando ollas y latas vacías, y se paran a bailar junto a las casas."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "Misa y vuelta con estruendo",
+        "text": "Algunos van a misa a las diez de la noche y vuelven a casa a pie golpeando chapas y ollas: así empieza el año nuevo."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Fruta del pan y pescado",
+        "text": "Durante el día se cocina muchísima comida —pollo a la brasa, fruta del pan, pescado local y arroz— y tras la medianoche se comparte una gran comida, a menudo en la iglesia."
+      }
+    ],
+    "kit": "fm+10"
   }
 }

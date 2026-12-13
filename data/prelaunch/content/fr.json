@@ -7942,5 +7942,125 @@
       }
     ],
     "kit": "us-6-texas"
+  },
+  "US@utc-0600@great-plains": {
+    "text": "Saint-Louis, dans le Missouri, dit au revoir à l'année sur Kiener Plaza, en plein centre-ville. Vers l'est, on voit l'Old Courthouse, ancien palais de justice coiffé d'une coupole en fonte de 1864, et la Gateway Arch, une arche d'acier de 192 mètres. Tout l'hiver, la place accueille Winterfest avec patinoire, curling et igloos, et le 31 décembre la fête familiale Neon Nights le clôt : DJ, cracheurs de feu et feu d'artifice à 20 h. Minuit, lui, se fête dans les bars et sur les toits : à Soulard, les ballons tombent et les verres trinquent, et sur le toit du 360 St. Louis la soirée finit par un feu d'artifice.\n\nPour les enfants, le City Museum organise une fête plus tôt avec karaoké, et les ballons y tombent à 20 h. Le même soir, l'Orchestre symphonique de Saint-Louis donne son concert du Nouvel An dans le Powell Hall rénové.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Neon Nights sur Kiener Plaza",
+        "text": "Le 31 décembre dès 16 h, un DJ joue et des cracheurs de feu se produisent sur la place, puis le feu d'artifice part à 20 h. C'est la clôture de Winterfest et de sa patinoire."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Un minuit avancé pour enfants",
+        "text": "Le City Museum organise une fête pour enfants avec bricolage et karaoké, et les ballons tombent dès 20 h. La fête dure jusqu'à 21 h."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Concert au Powell Hall",
+        "text": "Le 31 décembre, l'Orchestre symphonique de Saint-Louis joue un programme de réveillon dans le Powell Hall rénové. Cette année, le chef Samuel Hollister dirige la soirée."
+      }
+    ],
+    "kit": "us-6-great-plains"
+  },
+  "US@utc-0700@desert-southwest": {
+    "text": "Phoenix accueille le Nouvel An dans le désert de Sonora, où l'hiver est doux : le 31 décembre, de 2022 à 2025, il faisait 16 à 21 °C le jour et encore 8 à 16 °C vers minuit. La fête commence en plein jour : en 2025, les enfants ont fait le compte à rebours d'un « Nouvel An de midi » au musée des enfants de Phoenix, sous une pluie de ballons à midi pile. Le soir même, le Phoenix Symphony donnait son concert du réveillon au Symphony Hall, l'une des traditions préférées de la ville. Les 30 et 31 décembre 2026, le festival Decadence Arizona investit le circuit Phoenix Raceway à Avondale, et dans la ville voisine de Scottsdale un spectacle de drones accompagne le compte à rebours vers 2027.\n\nD'autres villes d'Arizona font descendre leurs propres symboles à minuit : Flagstaff une pomme de pin géante, Tucson un taco, Prescott une botte de cow-boy. Et le 2 janvier, le défilé des enfants du Fiesta Bowl parcourt Central Avenue à Phoenix.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Fontaines dans le jardin",
+        "text": "Du 26 décembre au 4 janvier, les villes d'Arizona ne peuvent pas interdire les feux d'artifice domestiques, et de 23 h à 1 h même l'interdiction nocturne ne s'applique pas. Seuls ceux au sol sont permis : fontaines, cierges magiques, roues ; ni fusées ni pétards."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Pomme de pin, botte et taco",
+        "text": "Flagstaff fait descendre une pomme de pin depuis l'hôtel Weatherford, Tucson un taco géant. Prescott lâche sa botte deux fois : à 22 h, quand il est minuit à New York, puis à minuit, chaque fois avec un feu d'artifice."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Défilé du Fiesta Bowl, 2 janvier",
+        "text": "Le matin du 2 janvier 2027, le défilé des enfants du Fiesta Bowl parcourt pour la 54e fois 2,4 km de Central Avenue à Phoenix. Le 30 décembre, le Fiesta Bowl lui-même est un quart de finale de football universitaire dans la ville voisine de Glendale."
+      }
+    ],
+    "kit": "us-7-desert-southwest"
+  },
+  "US@utc-0600@deep-south": {
+    "text": "Nashville, capitale de la country, accueille le Nouvel An avec Nashville's Big Bash, un concert gratuit au Bicentennial Capitol Mall, au pied de la colline du Capitole du Tennessee. À minuit, une note de musique rouge de près de cinq mètres, garnie de 28 000 pixels LED, descend le long d'une tour de 42 mètres, des confettis en papier de riz tombent et le feu d'artifice part de la tour et de Capitol Hill. En 2025, la fête a réuni 205 000 personnes, et CBS la diffuse dans tout le pays. Autrefois on y faisait tomber une guitare géante ; après 2011, la note l'a remplacée.\n\nBeaucoup passent la nuit sur Lower Broadway, où les honky-tonks jouent de la country en live du matin jusque tard, sans droit d'entrée. Et au Ryman, « l'église mère de la country » ouverte en 1892, minuit sonne chaque année avec Old Crow Medicine Show.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "fireworks",
+        "title": "Note, confettis et feu d'artifice",
+        "text": "À minuit, dans le parc au pied du Capitole, une note rouge descend la tour, 45 kg de confettis en papier de riz tombent et le feu d'artifice part de la tour et de la colline. Entrée libre, ouverture à 17 h 30."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "Les honky-tonks de Broadway",
+        "text": "Sur Lower Broadway, surnommée Honky Tonk Highway, la musique live joue de 10 h jusque tard dans la nuit, et les bars ne font pas payer l'entrée. La nuit passe vite, de scène en scène."
+      },
+      {
+        "id": "t3",
+        "iconId": "music",
+        "title": "Minuit au Ryman",
+        "text": "Old Crow Medicine Show joue pour le réveillon depuis 2009 et fête minuit au Ryman, maison du Grand Ole Opry de 1943 à 1974. Les concerts des 30 et 31 décembre 2026 sont déjà à l'affiche."
+      }
+    ],
+    "kit": "us-6-deep-south"
+  },
+  "US@utc-0800@pacific-northwest": {
+    "text": "Seattle accueille le Nouvel An au pied de la Space Needle, la tour de 184 mètres construite pour l’Exposition universelle de 1962. À minuit pile, feux d’artifice et spectacle de lumière partent directement de la tour : les organisateurs le présentent comme le plus grand feu d’artifice d’Amérique du Nord tiré depuis une structure. Avant minuit, le Seattle Center, autour de la tour, accueille une fête gratuite. La météo a son mot à dire : pour l’arrivée de 2020, le vent violent a fait annuler les feux, remplacés par un simple spectacle de lumière.\n\nLa nuit est d’ordinaire douce et humide : les 31 décembre 2022 à 2025, il faisait +1…+4 °C même au cœur de la nuit, sans neige. Certains passent minuit sur un bateau dans la baie d’Elliott, et le 1er janvier les plus courageux plongent dans le lac Washington.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Fête au Seattle Center",
+        "text": "Avant minuit, le parc autour de la Space Needle devient une fête gratuite. Installe-toi sur la pelouse de l’International Fountain ou près du Fisher Pavilion : c’est de là qu’on voit le mieux les feux."
+      },
+      {
+        "id": "t2",
+        "iconId": "boat",
+        "title": "Minuit sur le pont",
+        "text": "Le soir du réveillon, des bateaux quittent le quai 55 pour la baie d’Elliott et naviguent sur le lac Union. À minuit, on voit depuis le pont les feux de la Space Needle, si la météo le permet."
+      },
+      {
+        "id": "t3",
+        "iconId": "wave",
+        "title": "Plongeon dans le lac le 1er janvier",
+        "text": "Le jour de l’An, les parcs de Seattle organisent le Polar Bear Plunge à Matthews Beach : une course dans l’eau froide du lac Washington."
+      }
+    ],
+    "kit": "us-8-pacific-northwest"
+  },
+  "FM@utc+1000": {
+    "text": "L’État de Chuuk, en Micronésie, vit à l’heure UTC+10 : minuit y sonne à 14 h UTC, une heure après Pohnpei. À Weno, l’île principale du lagon de Chuuk, le Nouvel An est une fête bruyante de toute la communauté : on cuisine des montagnes de plats dans la journée, et le soir certains vont à la messe de 22 h. À minuit, on lance des bonbons aux enfants, et les « équipes » partent faire le tour de l’île en criant « Happy New Year! » et en tapant sur des casseroles, des tôles et des boîtes vides.\n\nLe vacarme dure jusqu’au matin : klaxons, musique dans les haut-parleurs, quelques pétards ici et là, et encore des danses dans les cours. Weno compte presque autant de congrégationalistes que de catholiques, et beaucoup fêtent la nouvelle année près de leur église. Ce n’est que le 2 janvier que l’île retrouve son quotidien.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "ladle",
+        "title": "Des équipes à casseroles",
+        "text": "À minuit, des « équipes » font le tour de l’île en criant « Happy New Year! » et en tapant sur des casseroles et des boîtes vides, puis s’arrêtent danser devant les maisons."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "La messe, puis un retour bruyant",
+        "text": "Certains vont à la messe de 22 h et rentrent à pied en tapant sur des tôles et des casseroles : c’est ainsi que commence la nouvelle année."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Fruit à pain et poisson",
+        "text": "Dans la journée, on prépare des montagnes de plats — poulet grillé, fruit à pain, poisson local et riz — et après minuit on partage un grand repas, souvent à l’église."
+      }
+    ],
+    "kit": "fm+10"
   }
 }

@@ -1,0 +1,99 @@
+{
+  "code": "FM",
+  "zone": "UTC+10",
+  "zoneId": "utc+1000",
+  "cityId": "chuuk",
+  "names": {
+    "uk": {
+      "name": "Мікронезія",
+      "city": "Чуук",
+      "cityIn": "на Чууку",
+      "caps": "ЧУУК · МІКРОНЕЗІЯ"
+    },
+    "en": {
+      "name": "Micronesia",
+      "city": "Chuuk",
+      "cityIn": "in Chuuk",
+      "caps": "CHUUK · MICRONESIA"
+    },
+    "es": {
+      "name": "Micronesia",
+      "city": "Chuuk",
+      "cityIn": "en Chuuk",
+      "caps": "CHUUK · MICRONESIA"
+    },
+    "fr": {
+      "name": "Micronésie",
+      "city": "Chuuk",
+      "cityIn": "à Chuuk",
+      "caps": "CHUUK · MICRONÉSIE"
+    }
+  },
+  "picto": "M2.5 27 L6 24 Q6.5 14.5 11 14.5 Q15.5 14.5 16 19.5 L19 20 L27 11 L37.5 24 M2.5 34 H37.5 M19 34 V27 H22.5 V34 M18.6 27 L20.75 24.6 L22.9 27 M20.75 24.6 V21.4 M19.5 22.6 H22 M22.5 30 L24.3 28.3 H32 L33.8 30 V34 M25 31.6 h2 M29.4 31.6 h2 M5 37.5 h7 M16 37.5 h9 M29 37.5 h6",
+  "flagColors": [
+    "#75B2DD",
+    "#FFFFFF",
+    "#FCE286"
+  ],
+  "palette": 5,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Чууку"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Chuuk"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Chuuk"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Chuuk"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

@@ -1740,6 +1740,36 @@
       "wide": true,
       "sky": "#112a2e",
       "water": "#1e362f"
+    },
+    "US@utc-0600@great-plains": {
+      "src": "/scenes/US-utc-0600-great-plains-wide.svg",
+      "wide": true,
+      "sky": "#1d2846",
+      "water": "#5d5c5e"
+    },
+    "US@utc-0700@desert-southwest": {
+      "src": "/scenes/US-utc-0700-desert-southwest-wide.svg",
+      "wide": true,
+      "sky": "#151a36",
+      "water": "#332c32"
+    },
+    "US@utc-0600@deep-south": {
+      "src": "/scenes/US-utc-0600-deep-south-wide.svg",
+      "wide": true,
+      "sky": "#2a1d3c",
+      "water": "#2a2444"
+    },
+    "US@utc-0800@pacific-northwest": {
+      "src": "/scenes/US-utc-0800-pacific-northwest-wide.svg",
+      "wide": true,
+      "sky": "#142b3a",
+      "water": "#173244"
+    },
+    "FM@utc+1000": {
+      "src": "/scenes/FM-utc+1000-wide.svg",
+      "wide": true,
+      "sky": "#112a2e",
+      "water": "#143c44"
     }
   }
 }

@@ -1,0 +1,100 @@
+{
+  "code": "US",
+  "zone": "UTC-7",
+  "zoneId": "utc-0700",
+  "regionId": "desert-southwest",
+  "cityId": "phoenix",
+  "names": {
+    "uk": {
+      "name": "США",
+      "city": "Фінікс",
+      "cityIn": "у Фініксі",
+      "caps": "ФІНІКС · США"
+    },
+    "en": {
+      "name": "United States",
+      "city": "Phoenix",
+      "cityIn": "in Phoenix",
+      "caps": "PHOENIX · USA"
+    },
+    "es": {
+      "name": "Estados Unidos",
+      "city": "Phoenix",
+      "cityIn": "en Phoenix",
+      "caps": "PHOENIX · EE. UU."
+    },
+    "fr": {
+      "name": "États-Unis",
+      "city": "Phoenix",
+      "cityIn": "à Phoenix",
+      "caps": "PHOENIX · É.-U."
+    }
+  },
+  "picto": "M3 36 H37 M3 28 Q5 24 7.5 23.4 Q9.5 23.5 10.6 25.2 L12 24.6 Q13 23 13.6 21.8 M26.2 18.2 Q28.4 18 30.4 20.2 Q33 23.4 35 25.2 Q36.2 26.2 37 27.6 M17.6 36 V10.4 A2.4 2.4 0 0 1 22.4 10.4 V36 M17.6 25 H15.4 Q13.6 25 13.6 23 V16.8 A1.6 1.6 0 0 1 16.8 16.8 V22 H17.6 M22.4 22.4 H24.4 Q26.2 22.4 26.2 20.4 V13.8 A1.6 1.6 0 0 0 23 13.8 V19.6 H22.4 M20 12 V34",
+  "flagColors": [
+    "#B22234",
+    "#FFFFFF",
+    "#4A6FD8"
+  ],
+  "palette": 2,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "у Фініксі"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Phoenix"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Phoenix"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Phoenix"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

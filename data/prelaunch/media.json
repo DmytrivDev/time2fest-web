@@ -4989,6 +4989,86 @@
         "x": 43,
         "y": 55
       }
+    },
+    "country:US@utc-0600@great-plains": {
+      "src": "/media/photos/st-louis.webp",
+      "alt": {
+        "uk": "Сент-Луїс уночі з берега Міссісіпі: арка «Ворота на Захід», купол Старого суду й хмарочоси центру над рікою",
+        "en": "St. Louis at night from the Mississippi: the Gateway Arch, the dome of the Old Courthouse and the downtown towers above the river",
+        "es": "San Luis de noche desde el Misisipi: el Gateway Arch, la cúpula del Old Courthouse y las torres del centro sobre el río",
+        "fr": "Saint-Louis la nuit depuis le Mississippi : la Gateway Arch, le dôme de l’Old Courthouse et les tours du centre au-dessus du fleuve"
+      },
+      "author": "Daniel Schwen",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:St_Louis_night_expblend.jpg",
+      "position": {
+        "x": 40,
+        "y": 55
+      }
+    },
+    "country:US@utc-0700@desert-southwest": {
+      "src": "/media/photos/phoenix.webp",
+      "alt": {
+        "uk": "Центр Фінікса вночі з гори Саут-Маунтін, за ним — гори Фінікс",
+        "en": "Downtown Phoenix at night seen from South Mountain, with the Phoenix Mountains behind",
+        "es": "El centro de Phoenix de noche visto desde South Mountain, con las Phoenix Mountains al fondo",
+        "fr": "Le centre de Phoenix la nuit vu de South Mountain, avec les Phoenix Mountains à l’arrière-plan"
+      },
+      "author": "Alan Stark",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Downtown_Phoenix_Skyline_at_Night.jpg",
+      "position": {
+        "x": 40,
+        "y": 55
+      }
+    },
+    "country:US@utc-0600@deep-south": {
+      "src": "/media/photos/nashville.webp",
+      "alt": {
+        "uk": "Північ у Раймені, Нашвілл: новорічний концерт Old Crow Medicine Show, з-під стелі падають кульки (1 січня 2025, 00:00)",
+        "en": "Midnight at the Ryman Auditorium in Nashville: balloons fall from the ceiling during Old Crow Medicine Show’s New Year’s Eve concert (1 January 2025)",
+        "es": "Medianoche en el Ryman Auditorium de Nashville: caen globos del techo durante el concierto de Nochevieja de Old Crow Medicine Show (1 de enero de 2025)",
+        "fr": "Minuit au Ryman Auditorium de Nashville : des ballons tombent du plafond pendant le concert du Nouvel An d’Old Crow Medicine Show (1er janvier 2025)"
+      },
+      "author": "Artaxerxes",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:New_Year%27s_Eve_celebration_Old_Crow_Medicine_Show_Ryman_Auditorium_downtown_Nashville_TN_December_2024_01.jpg",
+      "position": {
+        "x": 50,
+        "y": 62
+      }
+    },
+    "country:US@utc-0800@pacific-northwest": {
+      "src": "/media/photos/seattle.webp",
+      "alt": {
+        "uk": "Новорічний салют злітає просто зі Спейс-Ніддла, Сіетл, ніч на 2011 рік",
+        "en": "New Year’s fireworks launching from the Space Needle in Seattle, the night into 2011",
+        "es": "Fuegos artificiales de Año Nuevo lanzados desde la Space Needle de Seattle, la noche de 2011",
+        "fr": "Feu d’artifice du Nouvel An tiré depuis la Space Needle à Seattle, la nuit du passage à 2011"
+      },
+      "author": "Dan Bennett",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seattle_New_Years_Eve_Fireworks_2011.jpg",
+      "position": {
+        "x": 51,
+        "y": 40
+      }
+    },
+    "country:FM@utc+1000": {
+      "src": "/media/photos/micronesia-chuuk.webp",
+      "alt": {
+        "uk": "Вено з повітря: гора Тонначау над портом і прибережними кварталами, бірюзова лагуна Чуук із рифами",
+        "en": "Weno from the air: Mount Tonnachau above the port and coastal neighbourhoods, the turquoise Chuuk Lagoon with its reefs",
+        "es": "Weno desde el aire: el monte Tonnachau sobre el puerto y los barrios costeros, la laguna turquesa de Chuuk con sus arrecifes",
+        "fr": "Weno vu du ciel : le mont Tonnachau au-dessus du port et des quartiers côtiers, le lagon turquoise de Chuuk et ses récifs"
+      },
+      "author": "Motoki Kurabayashi",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Weno_island.jpg",
+      "position": {
+        "x": 45,
+        "y": 40
+      }
     }
   }
 }
