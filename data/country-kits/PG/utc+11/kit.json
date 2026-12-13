@@ -1,0 +1,99 @@
+{
+  "code": "PG",
+  "zone": "UTC+11",
+  "zoneId": "utc+1100",
+  "cityId": "bougainville",
+  "names": {
+    "uk": {
+      "name": "Папуа Нова Гвінея",
+      "city": "Бугенвіль",
+      "cityIn": "на Бугенвілі",
+      "caps": "БУГЕНВІЛЬ · ПАПУА НОВА ГВІНЕЯ"
+    },
+    "en": {
+      "name": "Papua New Guinea",
+      "city": "Bougainville",
+      "cityIn": "in Bougainville",
+      "caps": "BOUGAINVILLE · PAPUA NEW GUINEA"
+    },
+    "es": {
+      "name": "Papúa Nueva Guinea",
+      "city": "Bougainville",
+      "cityIn": "en Bougainville",
+      "caps": "BOUGAINVILLE · PAPÚA N. GUINEA"
+    },
+    "fr": {
+      "name": "Papouasie-Nouvelle-Guinée",
+      "city": "Bougainville",
+      "cityIn": "à Bougainville",
+      "caps": "BOUGAINVILLE · PNG"
+    }
+  },
+  "picto": "M2 33 H38 M4 33 C11 32.4 15.6 25 18.2 16.4 Q20 14.8 21.8 16.4 C24.4 25 29 32.4 36 33 M19.4 18 Q18.6 24.6 15.4 30.6 M20.8 18.4 Q22.2 25 26.2 31 M18.8 15.9 Q16.6 14.4 17.6 12.2 Q15.6 10.2 17.8 8.4 Q17.4 5.6 20.6 5.4 Q22 3 25 4 Q27.4 2.2 29.8 4 Q32.8 3.6 33.2 6.4 Q35.4 8 33.6 10 Q32.6 12.4 29.8 11.6 Q27.6 13 25.4 11.6 Q23.2 12.6 22.4 11.2 Q22.2 13.6 21.2 15.9 M7 36.6 H15 M19 36.6 H27",
+  "flagColors": [
+    "#CE1126",
+    "#FCD116",
+    "#FFFFFF"
+  ],
+  "palette": 2,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на Бугенвілі"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in Bougainville"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en Bougainville"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "à Bougainville"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

@@ -8062,5 +8062,197 @@
       }
     ],
     "kit": "fm+10"
+  },
+  "MN@utc+0700": {
+    "text": "Khovd sits at the foot of the Mongolian Altai, in the valley of the Buyant River, 1,406 metres above sea level. Western Mongolia - Khovd, Uvs and Bayan-Ölgii - keeps UTC+7, so midnight comes here an hour later than in Ulaanbaatar. Winters in this region are long, dry and frosty. In late December a New Year tree goes up on the town’s central square: in 2023 its lights were switched on on 20 December at 20:00, with residents and children gathered around.\n\nMongolia has celebrated New Year on 1 January since the socialist era. It is a day off and one of the biggest holidays of the year, and the night itself is spent with family. Gifts for children and adults come from Övliin Övgön, the Mongolian Grandfather Winter. Tsagaan Sar, the ’White Moon’, is a separate lunar New Year that comes later.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Tree lights in Khovd",
+        "text": "A few days before the holiday, the New Year tree on Khovd’s central square is lit up, and residents come along with their children."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Midnight an hour later",
+        "text": "Khovd, Uvs and Bayan-Ölgii keep UTC+7, so they greet the year an hour after the capital. At midnight the national anthem of Mongolia plays on TV."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Family night and gifts",
+        "text": "New Year’s Eve is spent at home with family, and Övliin Övgön brings presents for children and grown-ups alike."
+      }
+    ],
+    "kit": "mn+7"
+  },
+  "PG@utc+1100": {
+    "text": "Bougainville is the first part of Papua New Guinea to greet the New Year: it keeps its own time zone, so midnight comes an hour earlier than in Port Moresby. The region's provisional capital, Buka, sits on its island above the Buka Passage, a narrow, fast-flowing channel only about 200 metres wide. Before the holiday the small town fills with shoppers: last season, from Christmas right up to New Year, people stocked up in the shops, at Buka Market and at street stalls.\n\nMost Bougainvilleans are Catholic, around 70 %, and the cathedral of Our Lady of the Assumption stands on Buka Island itself. For Catholics, 1 January is the Solemnity of Mary, Mother of God, so the first day of the year is also a major church feast. The festive meal is a mumu: pork and vegetables slow-cooked in an earth oven, and in the islands it comes rich with coconut cream.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Midnight an hour early",
+        "text": "Bougainville keeps its own time, UTC+11. When midnight strikes here, it is still 23:00 in Port Moresby, so the country's New Year begins right here."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "A church feast on 1 January",
+        "text": "Around 70 % of Bougainvilleans are Catholic, and on 1 January the Church keeps the Solemnity of Mary, Mother of God, a day when Catholics go to Mass."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Mumu with coconut cream",
+        "text": "For celebrations, Papua New Guinea cooks pork in a mumu, an earth oven. On the islands, Bougainville among them, the mumu gets plenty of coconut cream."
+      }
+    ],
+    "kit": "pg+11"
+  },
+  "GL@utc+0000": {
+    "text": "In Danmarkshavn the New Year is met by a handful of people: this weather station in northeast Greenland, inside the world's largest national park, has a permanent population of six. The holiday passes in total darkness - the sun does not rise in November or December, and at noon on 31 December it sits almost ten degrees below the horizon. Twice a day the crew sends up a weather balloon, and nearby still stands the 'Villa', the hut of the 1906 Danmark Expedition.\n\nAll over Greenland the New Year is greeted twice - at Denmark's midnight and at Greenland's own. The station, though, keeps Iceland's time, since it is supplied from there, so one night here holds three midnights: Denmark's at 23:00, its own at 00:00 UTC and Nuuk's at 02:00.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Three midnights in one night",
+        "text": "The station keeps Iceland's time, UTC+0. Here Denmark's New Year comes at 23:00, Danmarkshavn's own at midnight and Nuuk's only at 02:00."
+      },
+      {
+        "id": "t2",
+        "iconId": "balloon",
+        "title": "A balloon twice a day",
+        "text": "Twice a day the crew releases a weather balloon: it climbs to about 35 kilometres and bursts, while its data go by satellite to forecasters worldwide."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "First sun on 11 February",
+        "text": "On New Year's Eve, and even at midday, there is not so much as twilight here. The sun first peeks over the horizon after the polar night on 11 February 2027."
+      }
+    ],
+    "kit": "gl+0"
+  },
+  "GL@utc-0400": {
+    "text": "Pituffik, formerly Thule, lies in northwest Greenland, 1,210 kilometres north of the Arctic Circle, on North Star Bay. No civilian settlements remain on the bay: the only people here are the base staff - about 150 US service members plus civilian workers from several countries - and you can only come with a permit. Above the bay rises the flat-topped mountain Uummannaq, \"heart-shaped\"; at its foot Knud Rasmussen founded the Thule trading post in 1910, and in 1953 the Inughuit had to move from here to Qaanaaq.\n\nThe holiday falls in the polar night: the sun set on 31 October and only returns on 10 February. As everywhere in Greenland, the year is welcomed twice: Denmark's midnight arrives here at 19:00, and the local one comes last in the country, at 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Greenland's last midnight",
+        "text": "Pituffik keeps Atlantic Time, UTC-4, so the year turns here at 04:00 UTC - two hours later than in Nuuk and neighbouring Qaanaaq."
+      },
+      {
+        "id": "t2",
+        "iconId": "cliff",
+        "title": "Uummannaq, the heart mountain",
+        "text": "The Inughuit named the flat-topped mountain above the bay Uummannaq - \"heart-shaped\". The Thule trading post stood at its foot, and a 1916 dig there gave its name to the Thule culture, ancestors of the Inuit."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "Say it in Greenlandic",
+        "text": "\"Ukiortaami pilluaritsi!\" is how Greenlanders wish a happy New Year. Literally it means \"be happy at the New Year\"."
+      }
+    ],
+    "kit": "gl-4"
+  },
+  "PF@utc-0900": {
+    "text": "The Gambier Islands are the first part of French Polynesia to welcome the New Year: midnight comes here at 09:00 UTC - half an hour before the Marquesas and an hour before Tahiti. About 1,400 people live on the islands (2017 census), more than a third of them in the village of Rikitea on Mangareva, below Mount Duff. Most locals are Catholic, and the heart of the community is St Michael's coral cathedral, built in 1839-1848: it seats 1,200, and its altar is decorated with mother of pearl and black pearls from the local lagoons.\n\nAcross French Polynesia, hotels and families light up the sky with fireworks at midnight, and 1 January is a public holiday. Catholics mark the Solemnity of Mary, Mother of God that day, and people wish each other a happy year in Tahitian: “Ia ora i te matahiti api!”",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "First in Polynesia",
+        "text": "Gambier welcomes 2027 at 09:00 UTC - an hour before Tahiti. Midnight strikes in Alaska at the very same moment."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "1 January: Mary, Mother of God",
+        "text": "Most people in Gambier are Catholic, and on 1 January the Church marks the Solemnity of Mary, Mother of God. The islands' main church is St Michael's coral cathedral in Rikitea."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "“Ia ora i te matahiti api!”",
+        "text": "This is how you wish someone a happy New Year in Tahitian. The phrase closes official New Year messages in French Polynesia too."
+      }
+    ],
+    "kit": "pf-9"
+  },
+  "EC@utc-0600": {
+    "text": "The Galápagos greet the New Year an hour after mainland Ecuador: the islands lie a thousand kilometres off the coast and keep UTC-6, so when Quito and Guayaquil reach midnight it is only 23:00 here. Fireworks are banned across the archipelago - a 2024 resolution of the island government forbids bringing them in or setting them off, and officials repeat the reminder before the holiday. The night passes without bangs, and in Puerto Baquerizo Moreno, the provincial capital, sea lions sleep as usual on benches and on the town beach set aside just for them.\n\nMost of the more than 30,000 islanders came from the mainland or descend from those who did. In Ecuador the year is seen off with an «old year» effigy of rags and cardboard, a mock «will» read aloud and twelve grapes eaten for wishes.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "wave",
+        "title": "Midnight without fireworks",
+        "text": "Fireworks are banned on the islands, so the New Year arrives here without bangs or flashes - a way of protecting the archipelago's animals and plants."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Two midnights in one night",
+        "text": "At 23:00 island time the New Year already reaches Quito and Guayaquil. Call family on the mainland, then greet your own an hour later."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "The old year's will",
+        "text": "Before midnight Ecuadorians read a mock «will» of the departing year, listing what it leaves behind. Then its effigy goes up in flames."
+      }
+    ],
+    "kit": "ec-6"
+  },
+  "PF@utc-0930": {
+    "text": "The Marquesas Islands of French Polynesia greet the New Year at 9:30 UTC - one of the few time zones in the world offset by half an hour, so midnight arrives here half an hour before Tahiti. On Ua Pou the night is usually spent at dinner-dances, and the mayor addresses the community with a speech. At midnight the sky over all of French Polynesia lights up with fireworks from hotels and families.\n\nDecember on the archipelago is festive anyway: every two years the six inhabited islands gather for the Matavaa festival - songs, dances, carving and a shared feast. The latest ran on 15-20 December 2025 on Ua Huka.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Dinner-dances on Ua Pou",
+        "text": "On Ua Pou the New Year is usually seen in at dinner-dances, and the mayor greets the community with a speech."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "A Matavaa December",
+        "text": "Every two years in December the islands gather for the Matavaa festival: songs, dances, carving and the shared kai'ia mau feast."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fireworks over the islands",
+        "text": "At midnight the sky over French Polynesia flares with fireworks from hotels and from families setting them off in their own yards."
+      }
+    ],
+    "kit": "pf-930"
+  },
+  "UM@utc-1200": {
+    "text": "Baker Island, in the United States Minor Outlying Islands, is the last place on Earth where the new year arrives. It lies in the UTC−12 zone, so midnight comes here on 1 January at 12:00 UTC, 26 hours after the Line Islands of Kiribati. Nobody lives here: it is a flat island with no trees and no lagoon, about 2 km², ringed by a narrow reef. Since 1974 it has been a wildlife refuge, open only with a special permit. So there is no party and no fireworks.\n\nThe night belongs to the seabirds and the surf. Near the site of a former village on the west coast stands a day beacon. Hawaiian workers who dug guano here in the 19th century called the island Puaka‘ilima, after the ilima flower. It was first sighted in 1818 by Nantucket whalers, who named it New Nantucket.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "The last midnight on Earth",
+        "text": "The year turns here on 1 January at 12:00 UTC, 26 hours after the Line Islands. When this midnight comes, the new year has reached every corner of the planet."
+      },
+      {
+        "id": "t2",
+        "iconId": "letter",
+        "title": "The AoE deadline",
+        "text": "Engineers and scientists set deadlines “Anywhere on Earth”: a day ends when it ends on Baker and Howland. So your 31 December AoE lasts until 12:00 UTC on 1 January."
+      },
+      {
+        "id": "t3",
+        "iconId": "bird",
+        "title": "A night for the birds",
+        "text": "Only holders of a U.S. Fish and Wildlife Service permit may land. The island is home to large colonies of lesser frigatebirds, masked boobies and sooty terns."
+      }
+    ],
+    "kit": "um-12"
   }
 }

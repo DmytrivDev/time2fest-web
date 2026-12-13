@@ -5069,6 +5069,134 @@
         "x": 45,
         "y": 40
       }
+    },
+    "country:MN@utc+0700": {
+      "src": "/media/photos/hovd.webp",
+      "alt": {
+        "uk": "Центральна площа Ховда: біла будівля із зеленим дахом, пам'ятник, тополі й скеляста гора Алтаю за містом",
+        "en": "Khovd's central square: a white building with a green roof, a monument, poplars and a rocky Altai mountain behind the town",
+        "es": "La plaza central de Hovd: un edificio blanco con tejado verde, un monumento, álamos y una montaña rocosa del Altái detrás de la ciudad",
+        "fr": "La place centrale de Khovd : un bâtiment blanc au toit vert, un monument, des peupliers et une montagne rocheuse de l'Altaï derrière la ville"
+      },
+      "author": "Nahcamuk",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khovd_Main_Square.jpg",
+      "position": {
+        "x": 62,
+        "y": 45
+      }
+    },
+    "country:PG@utc+1100": {
+      "src": "/media/photos/bougainville.webp",
+      "alt": {
+        "uk": "Білий острів біля Бугенвілю на світанку: світлий піщаний берег, мангрові острівці й гори на обрії",
+        "en": "White Island near Bougainville at dawn: a pale sandy shore, mangrove islets and mountains on the horizon",
+        "es": "La isla White junto a Bougainville al amanecer: playa de arena clara, islotes de manglar y montañas en el horizonte",
+        "fr": "L'île White près de Bougainville à l'aube : une plage de sable clair, des îlots de mangrove et des montagnes à l'horizon"
+      },
+      "author": "Jeremy Weate",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:White_Island,_Bougainville.jpg",
+      "position": {
+        "x": 60,
+        "y": 55
+      }
+    },
+    "country:GL@utc+0000": {
+      "src": "/media/photos/danmarkshavn.webp",
+      "alt": {
+        "uk": "Денмарксхавн узимку 1907 року: «Вілла» експедиції «Данмарк» на засніженому березі, вмерзлий у кригу корабель «Данмарк», пологі гори на обрії",
+        "en": "Danmarkshavn in winter 1907: the Danmark Expedition's house on the snowy shore, the ship Danmark frozen into the ice, low mountains on the horizon",
+        "es": "Danmarkshavn en el invierno de 1907: la casa de la expedición Danmark en la costa nevada, el barco Danmark atrapado en el hielo y montañas bajas en el horizonte",
+        "fr": "Danmarkshavn à l'hiver 1907 : la maison de l'expédition Danmark sur la côte enneigée, le navire Danmark pris dans la glace, des montagnes basses à l'horizon"
+      },
+      "author": "Achton Friis",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danmarkshavn_during_the_Danmark_Expedition.jpg",
+      "position": {
+        "x": 55,
+        "y": 50
+      }
+    },
+    "country:GL@utc-0400": {
+      "src": "/media/photos/thule.webp",
+      "alt": {
+        "uk": "Пітуфік, Гренландія: північне сяйво й зоряне небо полярної ночі над засніженою рівниною й далекими вогнями, 11 грудня 2017 року",
+        "en": "Pituffik, Greenland: northern lights and a starry polar-night sky over a snowy plain and distant lights, 11 December 2017",
+        "es": "Pituffik, Groenlandia: auroras boreales y un cielo estrellado de noche polar sobre una llanura nevada y luces lejanas, 11 de diciembre de 2017",
+        "fr": "Pituffik, Groenland : aurores boréales et ciel étoilé de la nuit polaire au-dessus d'une plaine enneigée et de lumières lointaines, 11 décembre 2017"
+      },
+      "author": "Airman 1st Class Dennis Hoffman, U.S. Air Force (U.S. Department of Defense Current Photos)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aurora_Borealis,_at_Thule_Air_Base,_in_2017_-_171211-F-SO188-811_(38274699375).jpg",
+      "position": {
+        "x": 55,
+        "y": 70
+      }
+    },
+    "country:PF@utc-0900": {
+      "src": "/media/photos/gambier.webp",
+      "alt": {
+        "uk": "Лагуна Мангареви згори: Рікітеа вздовж берега, коралові мілини й перлові ферми в бірюзовій воді",
+        "en": "The Mangareva lagoon from above: Rikitea along the shore, coral shallows and pearl farms in turquoise water",
+        "es": "La laguna de Mangareva desde lo alto: Rikitea a lo largo de la costa, bajíos de coral y granjas perlíferas en agua turquesa",
+        "fr": "Le lagon de Mangareva vu d'en haut : Rikitea le long du rivage, des hauts-fonds coralliens et des fermes perlières dans l'eau turquoise"
+      },
+      "author": "Henning Axt",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_down_to_Lagoon_and_Rikitea_-_panoramio.jpg",
+      "position": {
+        "x": 45,
+        "y": 62
+      }
+    },
+    "country:EC@utc-0600": {
+      "src": "/media/photos/galapagos.webp",
+      "alt": {
+        "uk": "Скеля Кікер-Рок (Леон-Дормідо) біля острова Сан-Крістобаль у сутінках",
+        "en": "Kicker Rock (León Dormido) off San Cristóbal Island at dusk",
+        "es": "El León Dormido (Kicker Rock) frente a la isla San Cristóbal al atardecer",
+        "fr": "Le rocher Kicker Rock (León Dormido) au large de l'île San Cristóbal au crépuscule"
+      },
+      "author": "Andrew Turner",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kicker_Rock_(6519176511).jpg",
+      "position": {
+        "x": 45,
+        "y": 50
+      }
+    },
+    "country:PF@utc-0930": {
+      "src": "/media/photos/marquesas.webp",
+      "alt": {
+        "uk": "Берег Нуку-Хіви: прибій і зелені схили під хмарами",
+        "en": "The coast of Nuku Hiva: surf and green slopes under the clouds",
+        "es": "La costa de Nuku Hiva: oleaje y laderas verdes bajo las nubes",
+        "fr": "La côte de Nuku Hiva : la houle et des pentes vertes sous les nuages"
+      },
+      "author": "BMR & MAM",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Les_%C3%AEles_Marquises_Nuku_Hiva_(52886842475).jpg",
+      "position": {
+        "x": 45,
+        "y": 45
+      }
+    },
+    "country:UM@utc-1200": {
+      "src": "/media/photos/baker-island.webp",
+      "alt": {
+        "uk": "Острів Бейкер: дві маскові олуші на піщаному березі серед низьких витких рослин, позаду - прибій на рифі",
+        "en": "Baker Island: two masked boobies on a sandy shore among low creeping plants, surf on the reef behind",
+        "es": "Isla Baker: dos piqueros enmascarados en una playa de arena entre plantas rastreras bajas, con el oleaje del arrecife al fondo",
+        "fr": "Île Baker : deux fous masqués sur une plage de sable parmi des plantes rampantes basses, la houle sur le récif à l'arrière-plan"
+      },
+      "author": "U.S. Fish and Wildlife Service Headquarters",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Masked_boobies_on_Baker_Island_NWR_(5123996838).jpg",
+      "position": {
+        "x": 45,
+        "y": 60
+      }
     }
   }
 }

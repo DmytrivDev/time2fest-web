@@ -1,0 +1,103 @@
+{
+  "code": "UM",
+  "zone": "UTC-12",
+  "zoneId": "utc-1200",
+  "cityId": "baker-island",
+  "names": {
+    "uk": {
+      "name": "Малі віддалені острови США",
+      "city": "Острів Бейкер",
+      "cityIn": "на острові Бейкер",
+      "countryIn": "на Малих віддалених островах США",
+      "caps": "БЕЙКЕР · США"
+    },
+    "en": {
+      "name": "United States Minor Outlying Islands",
+      "city": "Baker Island",
+      "cityIn": "on Baker Island",
+      "countryIn": "in the United States Minor Outlying Islands",
+      "caps": "BAKER · USA"
+    },
+    "es": {
+      "name": "Islas Ultramarinas Menores de Estados Unidos",
+      "city": "Isla Baker",
+      "cityIn": "en la isla Baker",
+      "countryIn": "en las Islas Ultramarinas Menores de Estados Unidos",
+      "caps": "BAKER · EE. UU."
+    },
+    "fr": {
+      "name": "Îles mineures éloignées des États-Unis",
+      "city": "Île Baker",
+      "cityIn": "sur l’île Baker",
+      "countryIn": "dans les Îles mineures éloignées des États-Unis",
+      "caps": "BAKER · É.-U."
+    }
+  },
+  "picto": "M14 33 L15.8 13 H24.2 L26 33 M15 13 V10.4 H25 V13 M21.4 10.4 V8.2 M20.4 8.2 H22.4 M20.4 33 V27 Q21.8 26 23.2 27 V33 M19.6 17 V19.4 M27.6 33 V10.4 M25.1 22 H27.6 M6 33 H34 M3.6 14.6 Q6 12.4 8.4 14.8 Q10.8 12.4 13.2 14.6 M8.4 14.8 L7.8 16.8 M8.4 14.8 L9 16.8 M5 37 q3.75 -2.2 7.5 0 t7.5 0 t7.5 0 t7.5 0",
+  "flagColors": [
+    "#D22F3C",
+    "#FFFFFF",
+    "#6A7BD8"
+  ],
+  "palette": 5,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на острові Бейкер"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "on Baker Island"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en la isla Baker"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "sur l’île Baker"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

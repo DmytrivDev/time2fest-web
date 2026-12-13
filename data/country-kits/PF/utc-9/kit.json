@@ -1,0 +1,103 @@
+{
+  "code": "PF",
+  "zone": "UTC-9",
+  "zoneId": "utc-0900",
+  "cityId": "gambier",
+  "names": {
+    "uk": {
+      "name": "Французька Полінезія",
+      "city": "Гамб’є",
+      "cityIn": "на островах Гамб’є",
+      "countryIn": "у Французькій Полінезії",
+      "caps": "ГАМБ’Є · ФРАНЦУЗЬКА ПОЛІНЕЗІЯ"
+    },
+    "en": {
+      "name": "French Polynesia",
+      "city": "Gambier",
+      "cityIn": "in the Gambier Islands",
+      "countryIn": "in French Polynesia",
+      "caps": "GAMBIER · FRENCH POLYNESIA"
+    },
+    "es": {
+      "name": "Polinesia Francesa",
+      "city": "Gambier",
+      "cityIn": "en las islas Gambier",
+      "countryIn": "en la Polinesia Francesa",
+      "caps": "GAMBIER · POLINESIA FRANCESA"
+    },
+    "fr": {
+      "name": "Polynésie française",
+      "city": "Gambier",
+      "cityIn": "aux îles Gambier",
+      "countryIn": "en Polynésie française",
+      "caps": "GAMBIER · POLYNÉSIE FRANÇAISE"
+    }
+  },
+  "picto": "M4 36 H36 M7 36 V12 H15 V36 M25 36 V12 H33 V36 M7 12 Q11 7.6 15 12 M25 12 Q29 7.6 33 12 M11 9.8 V4 M9.3 5.8 H12.7 M29 9.8 V4 M27.3 5.8 H30.7 M7 22 H15 M25 22 H33 M15 24 L20 19.5 L25 24 M9.8 19.4 V16.6 A1.2 1.2 0 0 1 12.2 16.6 V19.4 M27.8 19.4 V16.6 A1.2 1.2 0 0 1 30.2 16.6 V19.4 M22 27 A2 2 0 1 1 18 27 A2 2 0 1 1 22 27 M18.4 36 V32.8 A1.6 1.6 0 0 1 21.6 32.8 V36 M10 31 V28.4 A1 1 0 0 1 12 28.4 V31 M28 31 V28.4 A1 1 0 0 1 30 28.4 V31",
+  "flagColors": [
+    "#D80027",
+    "#FFFFFF",
+    "#FFDA44"
+  ],
+  "palette": 3,
+  "shareCard": {
+    "total": 38,
+    "texts": {
+      "uk": {
+        "badge": "Штамп отримано",
+        "head": [
+          "Новий рік",
+          "на островах Гамб’є"
+        ],
+        "progress7": "7 з 38 півночей у паспорті",
+        "first": "Перша північ із 38",
+        "hook": "38 півночей наживо — time2fest.com"
+      },
+      "en": {
+        "badge": "Stamp collected",
+        "head": [
+          "New Year",
+          "in the Gambier Islands"
+        ],
+        "progress7": "7 of 38 midnights in my passport",
+        "first": "First midnight of 38",
+        "hook": "38 midnights live — time2fest.com"
+      },
+      "es": {
+        "badge": "Sello conseguido",
+        "head": [
+          "Año Nuevo",
+          "en las islas Gambier"
+        ],
+        "progress7": "7 de 38 medianoches en mi pasaporte",
+        "first": "Primera medianoche de 38",
+        "hook": "38 medianoches en vivo — time2fest.com"
+      },
+      "fr": {
+        "badge": "Tampon obtenu",
+        "head": [
+          "Nouvel An",
+          "aux îles Gambier"
+        ],
+        "progress7": "7 minuits sur 38 dans mon passeport",
+        "first": "Premier minuit sur 38",
+        "hook": "38 minuits en direct — time2fest.com"
+      }
+    },
+    "plural": "N з 38 <іменник> — іменник за 38; якщо іменник після N: uk 1/21… північ, 2–4/22–24… півночі, інакше півночей; en/es 1 — однина; fr 0–1 однина, від 2 множина. N — з паспорта людини."
+  },
+  "stream": {
+    "uk": {
+      "live": "НАЖИВО"
+    },
+    "en": {
+      "live": "LIVE"
+    },
+    "es": {
+      "live": "EN VIVO"
+    },
+    "fr": {
+      "live": "EN DIRECT"
+    }
+  }
+}

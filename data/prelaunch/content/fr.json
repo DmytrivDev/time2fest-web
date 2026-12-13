@@ -8062,5 +8062,197 @@
       }
     ],
     "kit": "fm+10"
+  },
+  "MN@utc+0700": {
+    "text": "Khovd s’étend au pied de l’Altaï mongol, dans la vallée de la rivière Buyant, à 1 406 mètres d’altitude. L’ouest de la Mongolie - Khovd, Uvs et Bayan-Ölgii - vit à l’heure UTC+7 : minuit y sonne une heure après Oulan-Bator. Les hivers de la région sont longs, secs et glacials. Fin décembre, un sapin du Nouvel An se dresse sur la place centrale de la ville : en 2023, ses lumières ont été allumées le 20 décembre à 20 h, devant les habitants et les enfants.\n\nLa Mongolie fête le Nouvel An du 1er janvier depuis l’époque socialiste. C’est un jour férié et l’une des plus grandes fêtes de l’année, et la nuit se passe en famille. Les cadeaux des enfants comme des adultes sont apportés par Övliin Övgön, le Grand-père Hiver mongol. Tsagaan Sar, la « Lune blanche », est un autre Nouvel An, lunaire, qui vient plus tard.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Le sapin de Khovd s’allume",
+        "text": "Quelques jours avant la fête, on allume le sapin du Nouvel An sur la place centrale de Khovd, et les habitants viennent avec leurs enfants."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Minuit une heure plus tard",
+        "text": "Khovd, Uvs et Bayan-Ölgii vivent à UTC+7 et accueillent l’année une heure après la capitale. À minuit, l’hymne de la Mongolie passe à la télévision."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Soirée en famille et cadeaux",
+        "text": "Le soir du réveillon se passe à la maison en famille, et Övliin Övgön apporte des cadeaux aux enfants comme aux adultes."
+      }
+    ],
+    "kit": "mn+7"
+  },
+  "PG@utc+1100": {
+    "text": "Bougainville est la première partie de la Papouasie-Nouvelle-Guinée à accueillir le Nouvel An : elle a son propre fuseau horaire, et minuit y sonne une heure plus tôt qu’à Port Moresby. Sa capitale provisoire, Buka, se dresse sur son île au bord du passage de Buka, un chenal étroit aux courants rapides, large d’environ 200 mètres. Avant la fête, la petite ville se remplit d’acheteurs : la saison dernière, de Noël jusqu’au Nouvel An, on a fait le plein dans les boutiques, au marché de Buka et auprès des vendeurs de rue.\n\nLa plupart des habitants sont catholiques, environ 70 %, et la cathédrale Notre-Dame-de-l’Assomption se trouve sur l’île de Buka. Pour les catholiques, le 1er janvier est la solennité de Marie, Mère de Dieu : le premier jour de l’année est donc aussi une grande fête religieuse. Le repas de fête, c’est le mumu : porc et légumes cuits lentement dans un four creusé dans la terre, et dans les îles, avec beaucoup de crème de coco.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Minuit une heure plus tôt",
+        "text": "Bougainville vit à sa propre heure, UTC+11. Quand minuit sonne ici, il n’est encore que 23 h à Port Moresby : le Nouvel An du pays commence donc ici."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "Fête religieuse le 1er janvier",
+        "text": "Environ 70 % des habitants de Bougainville sont catholiques, et le 1er janvier l’Église célèbre la solennité de Marie, Mère de Dieu, jour de messe pour les catholiques."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Mumu à la crème de coco",
+        "text": "Pour les fêtes, en Papouasie-Nouvelle-Guinée, on cuit le porc dans un mumu, un four creusé dans la terre. Dans les îles, comme à Bougainville, on y ajoute beaucoup de crème de coco."
+      }
+    ],
+    "kit": "pg+11"
+  },
+  "GL@utc+0000": {
+    "text": "À Danmarkshavn, le Nouvel An est accueilli par une poignée de personnes : cette station météo du nord-est du Groenland, dans le plus grand parc national du monde, compte six habitants permanents. La fête se passe dans le noir complet - le soleil ne se lève ni en novembre ni en décembre, et à midi le 31 décembre il reste presque dix degrés sous l'horizon. Deux fois par jour, l'équipe lâche un ballon-sonde, et tout près se dresse encore la « Villa », la cabane de l'expédition Danmark de 1906.\n\nPartout au Groenland, on fête le Nouvel An deux fois : au minuit danois et au sien. La station, elle, vit à l'heure de l'Islande, d'où elle est ravitaillée : une seule nuit compte donc ici trois minuits - celui du Danemark à 23 h, le sien à 00 h UTC et celui de Nuuk à 02 h.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Trois minuits en une nuit",
+        "text": "La station vit à l'heure de l'Islande, UTC+0. Ici, le Nouvel An danois tombe à 23 h, celui de Danmarkshavn à minuit et celui de Nuuk seulement à 02 h."
+      },
+      {
+        "id": "t2",
+        "iconId": "balloon",
+        "title": "Un ballon deux fois par jour",
+        "text": "Deux fois par jour, l'équipe lâche un ballon-sonde : il monte à environ 35 kilomètres puis éclate, et ses données partent par satellite vers les météorologues du monde."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "Premier soleil le 11 février",
+        "text": "Le soir du Nouvel An, et même à midi, il n'y a pas le moindre crépuscule ici. Le soleil réapparaît après la nuit polaire le 11 février 2027."
+      }
+    ],
+    "kit": "gl+0"
+  },
+  "GL@utc-0400": {
+    "text": "Pituffik, l'ancienne Thulé, se trouve au nord-ouest du Groenland, à 1 210 kilomètres au nord du cercle polaire, au bord de la baie de North Star. Il n'y a plus de village civil sur la baie : seul le personnel de la base vit ici - environ 150 militaires américains et des employés civils de plusieurs pays - et on n'y vient qu'avec un permis. Au-dessus de la baie se dresse la montagne tabulaire Uummannaq, « en forme de cœur » ; à son pied, Knud Rasmussen fonda en 1910 le comptoir de Thulé, et en 1953 les Inughuit durent partir d'ici pour Qaanaaq.\n\nLa fête tombe en pleine nuit polaire : le soleil s'est couché le 31 octobre et ne revient que le 10 février. Comme partout au Groenland, on fête l'an deux fois : le minuit danois arrive ici à 19 h, et le minuit local est le dernier du pays, à 4 h UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Le dernier minuit du Groenland",
+        "text": "Pituffik vit à l'heure de l'Atlantique, UTC-4 : l'année y change à 4 h UTC, deux heures après Nuuk et la ville voisine de Qaanaaq."
+      },
+      {
+        "id": "t2",
+        "iconId": "cliff",
+        "title": "Uummannaq, la montagne-cœur",
+        "text": "Les Inughuit ont baptisé la montagne tabulaire au-dessus de la baie Uummannaq, « en forme de cœur ». Le comptoir de Thulé s'élevait à son pied, et des fouilles de 1916 ont donné son nom à la culture de Thulé, ancêtre des Inuits."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "Souhaite-le en groenlandais",
+        "text": "« Ukiortaami pilluaritsi ! » : c'est ainsi qu'on souhaite la bonne année en groenlandais. Littéralement, « soyez heureux pour la nouvelle année »."
+      }
+    ],
+    "kit": "gl-4"
+  },
+  "PF@utc-0900": {
+    "text": "Les îles Gambier sont les premières de Polynésie française à fêter le Nouvel An : minuit y sonne à 09:00 UTC, une demi-heure avant les Marquises et une heure avant Tahiti. Environ 1 400 personnes vivent dans l’archipel (recensement de 2017), dont plus d’un tiers au village de Rikitea, à Mangareva, au pied du mont Duff. La plupart sont catholiques, et le cœur de la communauté est la cathédrale Saint-Michel, bâtie en corail entre 1839 et 1848 : elle compte 1 200 places et son autel est orné de nacre et de perles noires des lagons.\n\nPartout en Polynésie française, hôtels et familles tirent des feux d’artifice à minuit, et le 1er janvier est férié. Ce jour-là, les catholiques célèbrent la solennité de Marie, Mère de Dieu, et l’on se souhaite la bonne année en tahitien : « Ia ora i te matahiti api ! »",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Premiers en Polynésie",
+        "text": "Les Gambier accueillent 2027 à 09:00 UTC, une heure avant Tahiti. Au même instant, minuit sonne aussi en Alaska."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "1er janvier : Marie, Mère de Dieu",
+        "text": "La plupart des habitants des Gambier sont catholiques, et le 1er janvier l’Église célèbre Marie, Mère de Dieu. Le grand sanctuaire des îles est la cathédrale de corail Saint-Michel, à Rikitea."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "« Ia ora i te matahiti api ! »",
+        "text": "C’est ainsi qu’on souhaite la bonne année en tahitien. La formule conclut aussi les vœux officiels du Nouvel An en Polynésie française."
+      }
+    ],
+    "kit": "pf-9"
+  },
+  "EC@utc-0600": {
+    "text": "Les Galápagos fêtent le Nouvel An une heure après l'Équateur continental : les îles sont à mille kilomètres de la côte et vivent à UTC-6, si bien qu'à minuit à Quito et Guayaquil il n'est que 23 h ici. Les feux d'artifice sont interdits dans tout l'archipel - une résolution du gouvernement des îles de 2024 défend de les importer ou de les tirer, et les autorités le rappellent avant les fêtes. La nuit passe sans détonations, et à Puerto Baquerizo Moreno, la capitale provinciale, les otaries dorment comme toujours sur les bancs et sur la plage de la ville qui leur est réservée.\n\nLa plupart des plus de 30 000 insulaires viennent du continent ou en descendent. En Équateur, on dit adieu à l'année avec un pantin du « vieil an » fait de vieux habits et de carton, la lecture de son « testament » moqueur et douze raisins pour faire des vœux.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "wave",
+        "title": "Minuit sans feux d'artifice",
+        "text": "Les feux d'artifice sont interdits sur les îles : le Nouvel An arrive ici sans détonations ni éclairs, pour protéger la faune et la flore de l'archipel."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Deux minuits en un soir",
+        "text": "À 23 h, heure des îles, le Nouvel An arrive déjà à Quito et Guayaquil. Appelle ta famille sur le continent, puis fête le tien une heure plus tard."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "Le testament du vieil an",
+        "text": "Avant minuit, en Équateur, on lit le « testament » moqueur de l'année qui s'en va, avec ce qu'elle laisse derrière elle. Puis on brûle son pantin."
+      }
+    ],
+    "kit": "ec-6"
+  },
+  "PF@utc-0930": {
+    "text": "Les îles Marquises, en Polynésie française, fêtent le Nouvel An à 9 h 30 UTC - l’un des rares fuseaux du monde décalés d’une demi-heure, si bien que minuit y sonne une demi-heure avant Tahiti. À Ua Pou, la soirée se passe d’habitude en dîners dansants, et le maire adresse un discours à la population. À minuit, le ciel de toute la Polynésie française s’illumine des feux d’artifice des hôtels et des familles.\n\nDécembre est déjà une saison de fête dans l’archipel : tous les deux ans, les six îles habitées se retrouvent au festival Matavaa - chants, danses, sculpture et festin partagé. Le dernier s’est tenu du 15 au 20 décembre 2025 à Ua Huka.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Dîners dansants à Ua Pou",
+        "text": "À Ua Pou, on accueille d’habitude la nouvelle année lors de dîners dansants, et le maire salue la population par un discours."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Un décembre de Matavaa",
+        "text": "Tous les deux ans en décembre, les îles se retrouvent au festival Matavaa : chants, danses, sculpture et le festin partagé kai'ia mau."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Feux sur les îles",
+        "text": "À minuit, le ciel de Polynésie française s’embrase des feux tirés par les hôtels et par les familles depuis leur jardin."
+      }
+    ],
+    "kit": "pf-930"
+  },
+  "UM@utc-1200": {
+    "text": "L’île Baker, dans les Îles mineures éloignées des États-Unis, est le dernier endroit de la Terre où arrive le Nouvel An. Elle se trouve dans le fuseau UTC−12 : minuit y sonne le 1er janvier à 12:00 UTC, 26 heures après les îles de la Ligne, à Kiribati. Personne n’y vit : c’est une île plate, sans arbres ni lagon, d’environ 2 km², entourée d’un récif étroit. Depuis 1974, c’est une réserve naturelle où l’on n’entre qu’avec un permis spécial. Pas de fête ni de feu d’artifice, donc.\n\nLa nuit appartient aux oiseaux marins et au ressac. Près du site d’un ancien village, sur la côte ouest, se dresse une balise de jour. Les ouvriers hawaïens qui y extrayaient le guano au XIXe siècle appelaient l’île Puaka‘ilima, d’après la fleur d’ilima. Des baleiniers de Nantucket l’ont aperçue les premiers en 1818 et l’ont baptisée New Nantucket.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Le dernier minuit du monde",
+        "text": "Ici, l’année change le 1er janvier à 12:00 UTC, 26 heures après les îles de la Ligne. Quand sonne ce minuit, la nouvelle année a déjà atteint chaque recoin de la planète."
+      },
+      {
+        "id": "t2",
+        "iconId": "letter",
+        "title": "L’échéance « AoE »",
+        "text": "Ingénieurs et chercheurs fixent des échéances « Anywhere on Earth » : un jour se termine quand il se termine à Baker et Howland. Ton 31 décembre AoE dure donc jusqu’à 12:00 UTC le 1er janvier."
+      },
+      {
+        "id": "t3",
+        "iconId": "bird",
+        "title": "Une nuit pour les oiseaux",
+        "text": "On n’y débarque qu’avec un permis du Service américain de la pêche et de la faune. L’île abrite de grandes colonies de frégates ariel, de fous masqués et de sternes fuligineuses."
+      }
+    ],
+    "kit": "um-12"
   }
 }

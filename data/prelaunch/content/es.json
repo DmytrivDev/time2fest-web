@@ -8062,5 +8062,197 @@
       }
     ],
     "kit": "fm+10"
+  },
+  "MN@utc+0700": {
+    "text": "Khovd se encuentra al pie del Altái mongol, en el valle del río Buyant, a 1406 metros de altitud. El oeste de Mongolia - Khovd, Uvs y Bayan-Ölgii - vive en UTC+7, así que la medianoche llega aquí una hora más tarde que en Ulán Bator. Los inviernos en esta región son largos, secos y helados. A finales de diciembre se instala un árbol de Año Nuevo en la plaza central de la ciudad: en 2023 sus luces se encendieron el 20 de diciembre a las 20:00, con vecinos y niños alrededor.\n\nMongolia celebra el Año Nuevo del 1 de enero desde la época socialista. Es día festivo y una de las mayores fiestas del año, y la noche se pasa en familia. Los regalos para niños y adultos los trae Övliin Övgön, el Abuelo Invierno mongol. Tsagaan Sar, la «Luna Blanca», es otro Año Nuevo, lunar, que llega más tarde.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "tree",
+        "title": "Luces del árbol en Khovd",
+        "text": "Unos días antes de la fiesta se encienden las luces del árbol de Año Nuevo en la plaza central de Khovd, y los vecinos acuden con sus hijos."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Medianoche una hora después",
+        "text": "Khovd, Uvs y Bayan-Ölgii viven en UTC+7 y reciben el año una hora después que la capital. A medianoche suena en la televisión el himno de Mongolia."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Noche en familia y regalos",
+        "text": "La Nochevieja se pasa en casa con la familia, y Övliin Övgön trae regalos tanto a los niños como a los adultos."
+      }
+    ],
+    "kit": "mn+7"
+  },
+  "PG@utc+1100": {
+    "text": "Bougainville es la primera parte de Papúa Nueva Guinea en recibir el Año Nuevo: tiene su propio huso horario y la medianoche llega una hora antes que en Port Moresby. Su capital provisional, Buka, está en una isla junto al paso de Buka, un canal estrecho y de corrientes rápidas de apenas unos 200 metros de ancho. Antes de la fiesta el pueblo se llena de compradores: la temporada pasada, desde Navidad hasta Año Nuevo, la gente se abasteció en las tiendas, en el mercado de Buka y en los puestos callejeros.\n\nLa mayoría de los bougainvilleses son católicos, cerca del 70 %, y la catedral de Nuestra Señora de la Asunción está en la propia isla de Buka. Para los católicos, el 1 de enero es la solemnidad de Santa María, Madre de Dios, así que el primer día del año es también una gran fiesta religiosa. La comida festiva es un mumu: cerdo y verduras cocinados despacio en un horno de tierra, y en las islas, con abundante crema de coco.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Medianoche una hora antes",
+        "text": "Bougainville tiene su propia hora, UTC+11. Cuando aquí dan las doce, en Port Moresby aún son las 23:00, así que el Año Nuevo del país empieza justo aquí."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "Fiesta religiosa el 1 de enero",
+        "text": "Cerca del 70 % de los bougainvilleses son católicos, y el 1 de enero la Iglesia celebra la solemnidad de Santa María, Madre de Dios, día de misa para los católicos."
+      },
+      {
+        "id": "t3",
+        "iconId": "feast",
+        "title": "Mumu con crema de coco",
+        "text": "En las fiestas, en Papúa Nueva Guinea se cocina cerdo en un mumu, un horno de tierra. En las islas, como Bougainville, el mumu lleva abundante crema de coco."
+      }
+    ],
+    "kit": "pg+11"
+  },
+  "GL@utc+0000": {
+    "text": "En Danmarkshavn el Año Nuevo lo recibe un puñado de personas: esta estación meteorológica del noreste de Groenlandia, en el parque nacional más grande del mundo, tiene seis habitantes permanentes. La fiesta transcurre en plena oscuridad - el sol no sale ni en noviembre ni en diciembre, y al mediodía del 31 de diciembre está casi diez grados bajo el horizonte. Dos veces al día el equipo suelta un globo sonda, y cerca sigue en pie la «Villa», la cabaña de la expedición Danmark de 1906.\n\nEn toda Groenlandia el Año Nuevo se recibe dos veces: a la medianoche danesa y a la propia. La estación, en cambio, vive con la hora de Islandia, desde donde se abastece, así que aquí una sola noche tiene tres medianoches: la danesa a las 23:00, la propia a las 00:00 UTC y la de Nuuk a las 02:00.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Tres medianoches en una noche",
+        "text": "La estación vive con la hora de Islandia, UTC+0. Aquí el Año Nuevo de Dinamarca llega a las 23:00, el de Danmarkshavn a medianoche y el de Nuuk, a las 02:00."
+      },
+      {
+        "id": "t2",
+        "iconId": "balloon",
+        "title": "Un globo dos veces al día",
+        "text": "Dos veces al día el equipo suelta un globo sonda: sube unos 35 kilómetros y estalla, y sus datos llegan por satélite a los meteorólogos del mundo."
+      },
+      {
+        "id": "t3",
+        "iconId": "sun",
+        "title": "Primer sol, el 11 de febrero",
+        "text": "En Nochevieja, e incluso al mediodía, aquí no hay ni crepúsculo. El sol vuelve a asomar tras la noche polar el 11 de febrero de 2027."
+      }
+    ],
+    "kit": "gl+0"
+  },
+  "GL@utc-0400": {
+    "text": "Pituffik, la antigua Thule, está en el noroeste de Groenlandia, a 1210 kilómetros al norte del círculo polar ártico, junto a la bahía de North Star. En la bahía ya no quedan pueblos civiles: aquí solo vive el personal de la base - unos 150 militares de EE. UU. y trabajadores civiles de varios países - y solo se llega con permiso. Sobre la bahía se alza la montaña de cima plana Uummannaq, «con forma de corazón»; a sus pies Knud Rasmussen fundó en 1910 la factoría de Thule, y en 1953 los inughuit tuvieron que trasladarse de aquí a Qaanaaq.\n\nLa fiesta llega en plena noche polar: el sol se ocultó el 31 de octubre y no vuelve hasta el 10 de febrero. Como en toda Groenlandia, el año se recibe dos veces: la medianoche de Dinamarca llega aquí a las 19:00, y la propia es la última del país, a las 04:00 UTC.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "La última medianoche de Groenlandia",
+        "text": "Pituffik se rige por la hora del Atlántico, UTC-4, así que el año cambia aquí a las 04:00 UTC: dos horas más tarde que en Nuuk y en la vecina Qaanaaq."
+      },
+      {
+        "id": "t2",
+        "iconId": "cliff",
+        "title": "Uummannaq, la montaña corazón",
+        "text": "Los inughuit llamaron Uummannaq, «con forma de corazón», a la montaña de cima plana sobre la bahía. A sus pies estaba la factoría de Thule, y una excavación de 1916 dio nombre a la cultura Thule, antepasada de los inuit."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "Felicita en groenlandés",
+        "text": "«Ukiortaami pilluaritsi!»: así se desea feliz Año Nuevo en groenlandés. Literalmente significa «sed felices en el Año Nuevo»."
+      }
+    ],
+    "kit": "gl-4"
+  },
+  "PF@utc-0900": {
+    "text": "Las islas Gambier son el primer lugar de la Polinesia Francesa que recibe el Año Nuevo: aquí la medianoche llega a las 09:00 UTC, media hora antes que en las Marquesas y una hora antes que en Tahití. En las islas viven unas 1400 personas (censo de 2017), más de un tercio en el pueblo de Rikitea, en Mangareva, al pie del monte Duff. La mayoría son católicos, y el corazón de la comunidad es la catedral de coral de San Miguel, construida entre 1839 y 1848: tiene 1200 plazas y su altar está adornado con nácar y perlas negras de las lagunas.\n\nEn toda la Polinesia Francesa, hoteles y familias llenan el cielo de fuegos artificiales a medianoche, y el 1 de enero es festivo. Ese día los católicos celebran la solemnidad de Santa María, Madre de Dios, y la gente se desea feliz año en tahitiano: «Ia ora i te matahiti api!».",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "Primeros en Polinesia",
+        "text": "Gambier recibe 2027 a las 09:00 UTC, una hora antes que Tahití. En ese mismo instante llega la medianoche a Alaska."
+      },
+      {
+        "id": "t2",
+        "iconId": "bell",
+        "title": "1 de enero: Santa María",
+        "text": "La mayoría en Gambier es católica, y el 1 de enero la Iglesia celebra la solemnidad de Santa María, Madre de Dios. El templo principal es la catedral de coral de San Miguel, en Rikitea."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "«Ia ora i te matahiti api!»",
+        "text": "Así se desea feliz Año Nuevo en tahitiano. La frase cierra también los mensajes oficiales de Año Nuevo en la Polinesia Francesa."
+      }
+    ],
+    "kit": "pf-9"
+  },
+  "EC@utc-0600": {
+    "text": "Galápagos recibe el Año Nuevo una hora después que el Ecuador continental: las islas están a mil kilómetros de la costa y usan UTC-6, así que cuando en Quito y Guayaquil ya es medianoche, aquí apenas son las 23:00. Los fuegos artificiales están prohibidos en el archipiélago: una resolución del gobierno insular de 2024 impide ingresarlos y usarlos, y antes de las fiestas las autoridades lo recuerdan. La noche pasa sin estruendo, y en Puerto Baquerizo Moreno, la capital provincial, los lobos marinos duermen como siempre en las bancas y en la playa del pueblo reservada para ellos.\n\nLa mayoría de los más de 30 000 isleños llegó del continente o desciende de quienes llegaron. En Ecuador el año se despide con el monigote del «año viejo» hecho de ropa vieja y cartón, la lectura de su «testamento» burlón y doce uvas para pedir deseos.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "wave",
+        "title": "Medianoche sin pirotecnia",
+        "text": "En las islas la pirotecnia está prohibida, así que el Año Nuevo llega sin estallidos ni destellos: así se cuidan la fauna y la flora del archipiélago."
+      },
+      {
+        "id": "t2",
+        "iconId": "clock",
+        "title": "Dos medianoches en una noche",
+        "text": "A las 23:00, hora de las islas, el Año Nuevo ya llega a Quito y Guayaquil. Saluda a tu familia del continente y una hora después recibe el tuyo."
+      },
+      {
+        "id": "t3",
+        "iconId": "letter",
+        "title": "El testamento del año viejo",
+        "text": "Antes de medianoche, en Ecuador se lee el «testamento» burlón del año que se va, con lo que deja atrás. Después se quema su monigote."
+      }
+    ],
+    "kit": "ec-6"
+  },
+  "PF@utc-0930": {
+    "text": "Las islas Marquesas, en la Polinesia Francesa, reciben el Año Nuevo a las 9:30 UTC - una de las pocas zonas horarias del mundo con un desfase de media hora, así que la medianoche llega aquí media hora antes que a Tahití. En Ua Pou la noche suele pasarse en cenas con baile, y el alcalde dirige un discurso a la comunidad. A medianoche el cielo de toda la Polinesia Francesa se ilumina con los fuegos artificiales de hoteles y familias.\n\nDiciembre ya es festivo en el archipiélago: cada dos años las seis islas habitadas se reúnen en el festival Matavaa - cantos, danzas, talla y un banquete compartido. El último se celebró del 15 al 20 de diciembre de 2025 en Ua Huka.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "music",
+        "title": "Cenas con baile en Ua Pou",
+        "text": "En Ua Pou el Año Nuevo suele recibirse en cenas con baile, y el alcalde saluda a la comunidad con un discurso."
+      },
+      {
+        "id": "t2",
+        "iconId": "feast",
+        "title": "Un diciembre de Matavaa",
+        "text": "Cada dos años, en diciembre, las islas se reúnen en el festival Matavaa: cantos, danzas, talla y el banquete compartido kai'ia mau."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Fuegos sobre las islas",
+        "text": "A medianoche el cielo de la Polinesia Francesa se enciende con fuegos de hoteles y de familias que los lanzan desde sus patios."
+      }
+    ],
+    "kit": "pf-930"
+  },
+  "UM@utc-1200": {
+    "text": "La isla Baker, en las Islas Ultramarinas Menores de Estados Unidos, es el último lugar de la Tierra donde llega el Año Nuevo. Está en el huso UTC−12, así que la medianoche llega el 1 de enero a las 12:00 UTC, 26 horas después que en las islas de la Línea, en Kiribati. Aquí no vive nadie: es una isla llana, sin árboles ni laguna, de unos 2 km², rodeada por un arrecife estrecho. Desde 1974 es un refugio de vida silvestre al que solo se entra con un permiso especial. Por eso no hay fiesta ni fuegos artificiales.\n\nLa noche es de las aves marinas y del oleaje. Junto al lugar de una antigua aldea, en la costa oeste, se alza una baliza diurna. Los trabajadores hawaianos que extraían guano aquí en el siglo XIX llamaban a la isla Puaka‘ilima, por la flor ilima. La avistaron por primera vez en 1818 balleneros de Nantucket, que la llamaron Nueva Nantucket.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "clock",
+        "title": "La última medianoche",
+        "text": "Aquí el año cambia el 1 de enero a las 12:00 UTC, 26 horas después que en las islas de la Línea. Cuando llega esta medianoche, el año nuevo ya ha alcanzado cada rincón del planeta."
+      },
+      {
+        "id": "t2",
+        "iconId": "letter",
+        "title": "El plazo «AoE»",
+        "text": "Ingenieros y científicos fijan plazos «Anywhere on Earth»: un día termina cuando termina en Baker y Howland. Así, tu 31 de diciembre AoE dura hasta las 12:00 UTC del 1 de enero."
+      },
+      {
+        "id": "t3",
+        "iconId": "bird",
+        "title": "Una noche para las aves",
+        "text": "Solo se puede desembarcar con un permiso del Servicio de Pesca y Vida Silvestre de EE. UU. La isla acoge grandes colonias de rabihorcados chicos, piqueros enmascarados y charranes sombríos."
+      }
+    ],
+    "kit": "um-12"
   }
 }
