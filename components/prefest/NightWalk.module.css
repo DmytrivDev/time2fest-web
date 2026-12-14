@@ -297,3 +297,25 @@
 .ghost .pill {
   animation: none;
 }
+
+/* «та ще N ›» — посилання на пояс на сторінці «Країни» (правка власника 2026-12-14). */
+.flags > .moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 8px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.flags > .moreLink svg {
+  color: var(--color-text-secondary);
+  transition: transform 0.15s ease;
+}
+.flags > .moreLink:hover svg {
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flags > .moreLink svg {
+    transition: none;
+  }
+}
