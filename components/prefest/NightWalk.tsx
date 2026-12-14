@@ -50,7 +50,7 @@ export function NightWalk() {
   // і блок з'їжджає вниз (на телефоні ≈ 180 px). Після готовності сторінки прокручуємо до якоря ще раз, один раз.
   useEffect(() => {
     if (!ready || window.location.hash !== '#night') return;
-    const raf = requestAnimationFrame(() => document.getElementById('night')?.scrollIntoView({ block: 'start' }));
+    const raf = requestAnimationFrame(() => document.getElementById('night')?.scrollIntoView({ block: 'start', behavior: 'instant' }));
     return () => cancelAnimationFrame(raf);
   }, [ready]);
 

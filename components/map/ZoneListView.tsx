@@ -139,7 +139,9 @@ function keepRowInView(rowOf: () => HTMLElement | null): () => void {
   const place = () => {
     const li = rowOf();
     if (done || !li || typeof window.scrollTo !== 'function') return;
-    window.scrollTo({ top: Math.max(0, li.getBoundingClientRect().top + window.scrollY - stickyTopOffset() - 8), behavior: 'auto' });
+    // `instant`, не `auto`: на сайті `scroll-behavior: smooth`, і `auto` стає плавною анімацією, яку кожна наступна
+    // зміна розміру починає знову, а в неактивній вкладці вона не рухається зовсім — сторінка лишалась угорі (2026-12-15).
+    window.scrollTo({ top: Math.max(0, li.getBoundingClientRect().top + window.scrollY - stickyTopOffset() - 8), behavior: 'instant' });
   };
   raf = window.requestAnimationFrame(place);
   if (typeof ResizeObserver === 'function') {
