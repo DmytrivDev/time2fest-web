@@ -2797,6 +2797,7 @@
       "zoneLine": "{utc} · midnight #{n} of 38",
       "nowKicker": "New Year is arriving in:",
       "more": "and {count} more",
+      "allZone": "All countries in {utc}",
       "met": "<b>{zones, plural, one {# time zone} other {# time zones}}</b> {zones, plural, one {has} other {have}} already welcomed the New Year — that’s {countries, plural, one {# country or territory} other {# countries and territories}}.",
       "first": "This is the world’s first midnight. 37 more time zones to go.",
       "capFirst": "First midnight · Kiritimati",

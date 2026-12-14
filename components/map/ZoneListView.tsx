@@ -119,6 +119,40 @@ function scrollToRow(li: HTMLElement, collapsing: HTMLElement | null) {
 }
 
 /**
+ * Рядок поясу з адреси (`?zone=`) — під шапку, і тримаємо його там, поки сторінка домальовується (час людини, ліниві тіла
+ * поясів, шрифти зсувають усе вниз): до першого жесту людини або 2,5 с. Без цього рядок опинявся під шапкою (2026-12-14).
+ * Повертає «зупинити».
+ */
+function keepRowInView(rowOf: () => HTMLElement | null): () => void {
+  const gestures = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+  let raf = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let ro: ResizeObserver | null = null;
+  let done = false;
+  const stop = () => {
+    if (done) return;
+    done = true;
+    window.cancelAnimationFrame(raf);
+    if (timer) clearTimeout(timer);
+    ro?.disconnect();
+    for (const g of gestures) window.removeEventListener(g, stop);
+  };
+  const place = () => {
+    const li = rowOf();
+    if (done || !li || typeof window.scrollTo !== 'function') return;
+    window.scrollTo({ top: Math.max(0, li.getBoundingClientRect().top + window.scrollY - stickyTopOffset() - 8), behavior: 'auto' });
+  };
+  raf = window.requestAnimationFrame(place);
+  if (typeof ResizeObserver === 'function') {
+    ro = new ResizeObserver(() => place());
+    ro.observe(document.body);
+  }
+  for (const g of gestures) window.addEventListener(g, stop, { passive: true });
+  timer = setTimeout(stop, 2500);
+  return stop;
+}
+
+/**
  * Вкладка «Список» біля мапи (рішення власника 2026-11-03, дошка `Desk-Map-ListView`, варіант C): пояс, що зараз наживо,
  * і п’ять найближчих; рядок — як на сторінці «Країни й міста», клік розгортає його на місці з умістом вікна поясу
  * (без стрілок і «×»). Відкритий один пояс; на старті — той, що наживо, і він іде за північчю. Далі — згорнуті «Вже
@@ -177,10 +211,8 @@ export function ZoneListView({
     if (!focusZoneId || allOpen) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- пояс з адреси відомий лише після монтування
     openZone(focusZoneId);
-    const id = window.requestAnimationFrame(() =>
-      document.getElementById(`${uid}-${focusZoneId}`)?.parentElement?.scrollIntoView({ block: 'start' }),
-    );
-    return () => window.cancelAnimationFrame(id);
+    // Рядок поясу (`li`, з заголовком), а не тіло з `id` під ним — інакше заголовок ховався під шапкою.
+    return keepRowInView(() => rowOf(focusZoneId));
     // Лише коли змінюється сам пояс з посилання.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusZoneId]);

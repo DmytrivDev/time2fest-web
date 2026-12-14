@@ -2797,6 +2797,7 @@
       "zoneLine": "{utc} · medianoche n.º {n} de 38",
       "nowKicker": "El Año Nuevo llega a:",
       "more": "y {count} más",
+      "allZone": "Todos los países de {utc}",
       "met": "Ya han recibido el Año Nuevo <b>{zones, plural, one {# zona horaria} other {# zonas horarias}}</b>, con {countries, plural, one {# país o territorio} other {# países y territorios}}.",
       "first": "Es la primera medianoche del mundo. Aún quedan 37 zonas horarias.",
       "capFirst": "Primera medianoche · Kiritimati",

@@ -12,6 +12,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { Flag } from '@/components/primitives/Flag';
 import { cn } from '@/components/primitives/cn';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
+import { useSitePath } from '@/lib/auth/paths';
 import { clock, dayMonth, utcLabel, viewerOffsetMinutes } from '@/lib/prefest/format';
 import { byPreference, countriesMetBefore, type PrefestCountry } from '@/lib/prefest/model';
 import { useClientReady, usePrefest } from './PrefestContext';
@@ -24,6 +25,7 @@ const bold = { b: (c: ReactNode) => <b>{c}</b> };
 
 export function NightWalk() {
   const t = useTranslations('prefest.night');
+  const sitePath = useSitePath();
   const { model, site } = usePrefest();
   const ready = useClientReady();
   const reduced = useReducedMotion();
@@ -170,7 +172,20 @@ export function NightWalk() {
                       </span>
                     ),
                   )}
-                  {list.length > SHOWN ? <span className={cn(n.pill, n.more)}>{t('more', { count: list.length - SHOWN })}</span> : null}
+                  {list.length <= SHOWN ? null : site ? (
+                    // «та ще N» — на сторінку «Країни» з розгорнутим поясом (`?zone=`, як «Усі країни поясу ›» зі
+                    // сторінки країни); правка власника 2026-12-14.
+                    <NextLink
+                      href={`${sitePath('countries')}?zone=${encodeURIComponent(zone.id)}`}
+                      className={cn(n.pill, n.more, n.pillLink, n.moreLink)}
+                      aria-label={t('allZone', { utc })}
+                    >
+                      {t('more', { count: list.length - SHOWN })}
+                      <Icon name="chevron-right" size={16} />
+                    </NextLink>
+                  ) : (
+                    <span className={cn(n.pill, n.more)}>{t('more', { count: list.length - SHOWN })}</span>
+                  )}
                 </div>
                 <p className={n.met} aria-live="polite">
                   {index === 0 ? t('first') : t.rich('met', { ...bold, zones: index, countries: met })}

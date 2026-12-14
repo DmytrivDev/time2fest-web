@@ -2797,6 +2797,7 @@
       "zoneLine": "{utc} · minuit n° {n} sur 38",
       "nowKicker": "Le Nouvel An arrive à :",
       "more": "et {count} de plus",
+      "allZone": "Tous les pays de {utc}",
       "met": "Le Nouvel An a déjà été fêté dans <b>{zones, plural, one {# fuseau} other {# fuseaux}}</b>, soit {countries, plural, one {# pays ou territoire} other {# pays et territoires}}.",
       "first": "C’est le premier minuit du monde. Il reste encore 37 fuseaux.",
       "capFirst": "Premier minuit · Kiritimati",
