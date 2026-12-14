@@ -39,12 +39,17 @@ export function useDeferAfterClientNav(): boolean {
   useEffect(() => {
     if (!clientMount) return;
     let t = 0;
+    const finish = () => startTransition(() => setDone(true));
     const raf = window.requestAnimationFrame(() => {
-      t = window.setTimeout(() => startTransition(() => setDone(true)), 0);
+      t = window.setTimeout(finish, 0);
     });
+    // Кадру може не бути (вкладка чи WebView не відмальовується) — тоді список лишався б на «Завантажуємо» назавжди
+    // (2026-12-15); показуємо його за таймером.
+    const fallback = window.setTimeout(finish, 250);
     return () => {
       window.cancelAnimationFrame(raf);
       window.clearTimeout(t);
+      window.clearTimeout(fallback);
     };
   }, [clientMount]);
   return clientMount && !done;
