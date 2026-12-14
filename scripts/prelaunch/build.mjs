@@ -167,6 +167,12 @@ fs.writeFileSync(path.join(out, '_redirects'), redirects.text);
 if (index) {
   const headers = path.join(out, '_headers');
   fs.writeFileSync(headers, headersForIndex(fs.readFileSync(headers, 'utf8')));
+  // Захисні заголовки для домену (рішення власника 2026-12-14): лише https, без вгадування типу файлів,
+  // сайт не вбудовується в чужі сторінки. Повного CSP немає навмисно (YouTube, аналітика).
+  fs.appendFileSync(
+    headers,
+    "\n# Захист: HSTS, nosniff, заборона вбудовування в чужі сторінки.\n/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors 'self'\n",
+  );
 }
 console.log(
   `build:prelaunch: ${pages} сторінок, ${locales.length} мов → ${OUT_DIR}; ${index ? 'для домену (відкриті сторінки індексуються)' : 'перегляд (noindex)'}; sitemap — ${sitemap.count} адрес; _redirects — ${redirects.count} правил (${redirects.dynamic} з *)`,
