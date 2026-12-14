@@ -126,14 +126,13 @@ function scrollToRow(li: HTMLElement, collapsing: HTMLElement | null) {
 function keepRowInView(rowOf: () => HTMLElement | null): () => void {
   const gestures = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
   let raf = 0;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let ro: ResizeObserver | null = null;
   let done = false;
   const stop = () => {
     if (done) return;
     done = true;
     window.cancelAnimationFrame(raf);
-    if (timer) clearTimeout(timer);
+    clearTimeout(timer);
     ro?.disconnect();
     for (const g of gestures) window.removeEventListener(g, stop);
   };
@@ -148,7 +147,7 @@ function keepRowInView(rowOf: () => HTMLElement | null): () => void {
     ro.observe(document.body);
   }
   for (const g of gestures) window.addEventListener(g, stop, { passive: true });
-  timer = setTimeout(stop, 2500);
+  const timer = setTimeout(stop, 2500);
   return stop;
 }
 
