@@ -133,6 +133,7 @@ function keepRowInView(rowOf: () => HTMLElement | null): () => void {
     done = true;
     window.cancelAnimationFrame(raf);
     clearTimeout(timer);
+    for (const t of ticks) clearTimeout(t);
     ro?.disconnect();
     for (const g of gestures) window.removeEventListener(g, stop);
   };
@@ -144,6 +145,8 @@ function keepRowInView(rowOf: () => HTMLElement | null): () => void {
     window.scrollTo({ top: Math.max(0, li.getBoundingClientRect().top + window.scrollY - stickyTopOffset() - 8), behavior: 'instant' });
   };
   raf = window.requestAnimationFrame(place);
+  // Кадри й ResizeObserver бувають відсутні (вкладка не відмальовується) — ще кілька спроб за таймером.
+  const ticks = [0, 300, 900, 1800].map((ms) => setTimeout(place, ms));
   if (typeof ResizeObserver === 'function') {
     ro = new ResizeObserver(() => place());
     ro.observe(document.body);
