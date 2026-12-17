@@ -19,15 +19,15 @@ export function kitSceneFor(model: Pick<PrefestModel, 'countriesByIso'>, iso: st
   return sceneFile(iso, zoneId, !pc || main?.zoneId === zoneId);
 }
 
-/** Слоти паспорта, графіка й вечірки: на телефоні — до ширини екрана, на десктопі — до ~480 px. */
+/** Слоти паспорта й графіка (вечірка — своє `sizes`, сцена там велика): на телефоні — до ширини екрана, на десктопі — до ~480 px. */
 const SLOT_SIZES = '(max-width: 768px) 100vw, 480px';
 
 /** Сцена на всю площу батька (батько — `position: relative` і має розмір). */
-export function KitSceneArt({ scene, className }: { scene: SceneFile; className?: string }) {
+export function KitSceneArt({ scene, className, sizes = SLOT_SIZES }: { scene: SceneFile; className?: string; sizes?: string }) {
   if (scene.wide) {
     return (
       <span className={cn(s.fill, className)} data-kit-scene="wide">
-        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} raster={scene.wide.raster} sizes={SLOT_SIZES} />
+        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} raster={scene.wide.raster} sizes={sizes} />
       </span>
     );
   }
@@ -45,6 +45,6 @@ export function KitSceneBlank({ className }: { className?: string }) {
 }
 
 /** Сцена або синій прямокутник. */
-export function KitScene({ scene, className }: { scene: SceneFile | undefined; className?: string }) {
-  return scene ? <KitSceneArt scene={scene} className={className} /> : <KitSceneBlank className={className} />;
+export function KitScene({ scene, className, sizes }: { scene: SceneFile | undefined; className?: string; sizes?: string }) {
+  return scene ? <KitSceneArt scene={scene} className={className} {...(sizes ? { sizes } : {})} /> : <KitSceneBlank className={className} />;
 }
