@@ -50,3 +50,39 @@
     max-width: none;
   }
 }
+
+/*
+ * Растрова сцена (`raster.json`, 1920×823 ≈ 2,33:1; пам'ятка — у правій третині).
+ * - рамка від 1:1 до 3:2 (паспорт, «Мій графік», вечірка): `cover` на всю рамку з прив'язкою праворуч — без смуг тла,
+ *   пам'ятка в кадрі (у 3:2 видно праві 64 % кадру, у 1:1 — праві 43 %);
+ * - портрет (на весь екран на телефоні): смуга як у SVG, але в пропорціях растру; над і під нею — колір неба й води растру.
+ */
+@container (max-aspect-ratio: 3 / 2) and (min-aspect-ratio: 1 / 1) {
+  .raster {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: right center;
+  }
+}
+@container (max-aspect-ratio: 1 / 1) {
+  .raster {
+    aspect-ratio: 1920 / 823;
+    object-fit: cover;
+    object-position: right bottom;
+  }
+}
+/* М'який темний градієнт ліворуч під відліком і назвою (растр світліший і детальніший за SVG). */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(8 10 26 / 0.62) 0%, rgb(8 10 26 / 0.38) 30%, rgb(8 10 26 / 0) 58%);
+  pointer-events: none;
+}
+@container (max-aspect-ratio: 3 / 2) {
+  .shade {
+    background: linear-gradient(to right, rgb(8 10 26 / 0.55) 0%, rgb(8 10 26 / 0.2) 55%, rgb(8 10 26 / 0) 75%);
+  }
+}

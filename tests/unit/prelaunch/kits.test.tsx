@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HowToCard } from '@/components/live/HowToCard';
-import { kitIcon, sceneFile, sceneOf, unitKey } from '@/lib/prelaunch/kits';
+import { kitIcon, rasterScene, SCENE_RASTER, sceneFile, sceneOf, unitKey } from '@/lib/prelaunch/kits';
 import { describedIsos } from '@/lib/prelaunch/siteData';
 import { renderWithApp } from '../_support/render';
 
@@ -22,21 +22,44 @@ describe('набори країн', () => {
   });
 
   it('сцена з файла: пояс, для головного — країна; чужий пояс і країна без файла — нічого', () => {
-    // Пачка 2: затверджені набори — широкі сцени 480×200 з кольорами тла.
+    // Усі одиниці — растр (scene2 з панелі, рішення власника 2026-12-18): webp 1920 і 800, кольори тла з растру.
     expect(sceneFile('BR', 'utc-0400', false)).toMatchObject({
-      src: '/scenes/BR-utc-0400-wide.svg',
+      src: '/scenes/BR-utc-0400-wide.webp',
       position: 'right center',
-      wide: { sky: expect.stringMatching(/^#[0-9a-f]{6}$/), water: expect.stringMatching(/^#[0-9a-f]{6}$/) },
+      wide: {
+        sky: expect.stringMatching(/^#[0-9a-f]{6}$/),
+        water: expect.stringMatching(/^#[0-9a-f]{6}$/),
+        raster: { small: '/scenes/BR-utc-0400-wide-sm.webp', width: 1920, height: 823 },
+      },
     });
-    expect(sceneFile('JP', 'utc+0900', true)).toMatchObject({ src: '/scenes/JP-wide.svg', position: 'right center' });
+    expect(sceneFile('JP', 'utc+0900', true)).toMatchObject({ src: '/scenes/JP-wide.webp', position: 'right center' });
     expect(sceneFile('JP', 'utc+0900', false)).toBeUndefined();
-    expect(sceneFile('BR', 'utc-0300', true)).toMatchObject({ src: '/scenes/BR-wide.svg' });
+    expect(sceneFile('BR', 'utc-0300', true)).toMatchObject({ src: '/scenes/BR-wide.webp' });
     expect(sceneFile('BR', 'utc-0300', false)).toBeUndefined();
-    // Пачка 3: FR теж широка; TH — новий набір.
-    expect(sceneFile('FR', 'utc+0100', true)).toMatchObject({ src: '/scenes/FR-wide.svg', position: 'right center' });
-    expect(sceneFile('TH', 'utc+0700', true)).toMatchObject({ src: '/scenes/TH-wide.svg' });
-    expect(sceneFile('UM', 'utc-1100', true)).toMatchObject({ src: '/scenes/UM-wide.svg' }); // UM — останній набір (2026-12-11)
+    expect(sceneFile('US', 'utc-0500', false, 'new-england')).toMatchObject({ src: '/scenes/US-utc-0500-new-england-wide.webp' });
+    expect(sceneFile('UM', 'utc-1100', true)).toMatchObject({ src: '/scenes/UM-wide.webp' });
     expect(sceneFile('ZZ', 'utc+0000', true)).toBeUndefined(); // країна без файла
+  });
+
+  it('растр покриває всі сцени index.json, і кожен webp лежить у content/prelaunch/scenes', () => {
+    const dir = path.join(process.cwd(), 'content', 'prelaunch', 'scenes');
+    const index = JSON.parse(readFileSync(path.join(dir, 'index.json'), 'utf8')) as { scenes: Record<string, unknown> };
+    const keys = Object.keys(index.scenes);
+    expect(keys.length).toBeGreaterThanOrEqual(303);
+    expect(keys.filter((k) => !SCENE_RASTER[k])).toEqual([]);
+    for (const k of keys) {
+      const r = SCENE_RASTER[k]!;
+      expect(existsSync(path.join(dir, path.basename(r.src))), r.src).toBe(true);
+      expect(existsSync(path.join(dir, path.basename(r.small))), r.small).toBe(true);
+    }
+  });
+
+  it('запис raster.json → сцена: webp, правий край, кольори й мала копія', () => {
+    expect(rasterScene({ src: '/scenes/X.webp', small: '/scenes/X-sm.webp', width: 1920, height: 823, sky: '#111111', water: '#222222' })).toEqual({
+      src: '/scenes/X.webp',
+      position: 'right center',
+      wide: { sky: '#111111', water: '#222222', raster: { small: '/scenes/X-sm.webp', width: 1920, height: 823 } },
+    });
   });
 
   it('запис сцени: шлях 3:2 — верх по центру; широка — правий край і кольори тла; фокус 3:2 — свій', () => {

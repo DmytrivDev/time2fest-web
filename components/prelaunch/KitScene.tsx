@@ -19,12 +19,15 @@ export function kitSceneFor(model: Pick<PrefestModel, 'countriesByIso'>, iso: st
   return sceneFile(iso, zoneId, !pc || main?.zoneId === zoneId);
 }
 
+/** Слоти паспорта, графіка й вечірки: на телефоні — до ширини екрана, на десктопі — до ~480 px. */
+const SLOT_SIZES = '(max-width: 768px) 100vw, 480px';
+
 /** Сцена на всю площу батька (батько — `position: relative` і має розмір). */
 export function KitSceneArt({ scene, className }: { scene: SceneFile; className?: string }) {
   if (scene.wide) {
     return (
       <span className={cn(s.fill, className)} data-kit-scene="wide">
-        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} />
+        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} raster={scene.wide.raster} sizes={SLOT_SIZES} />
       </span>
     );
   }

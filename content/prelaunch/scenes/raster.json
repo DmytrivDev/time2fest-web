@@ -1,0 +1,3035 @@
+{
+  "_about": "Растрові сцени (scene2 з панелі, Nano Banana 3): ключ як в index.json → webp 1920 (src) і 800 (small), кольори неба й води. Генерує scripts/prelaunch/scene-raster.mjs — руками не правити.",
+  "scenes": {
+    "AD": {
+      "src": "/scenes/AD-wide.webp",
+      "small": "/scenes/AD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#565e72",
+      "sha": "13ab7bfd6434",
+      "from": "AD/scene-ai.jpg"
+    },
+    "AE": {
+      "src": "/scenes/AE-wide.webp",
+      "small": "/scenes/AE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b0f27",
+      "water": "#2f3a53",
+      "sha": "0c3ae9b5fb76",
+      "from": "AE/scene-ai.jpg"
+    },
+    "AF": {
+      "src": "/scenes/AF-wide.webp",
+      "small": "/scenes/AF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#6b5749",
+      "sha": "b375c857a0fa",
+      "from": "AF/scene-ai.jpg"
+    },
+    "AG": {
+      "src": "/scenes/AG-wide.webp",
+      "small": "/scenes/AG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373f59",
+      "sha": "637757d11c61",
+      "from": "AG/scene-ai.jpg"
+    },
+    "AI": {
+      "src": "/scenes/AI-wide.webp",
+      "small": "/scenes/AI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#304f67",
+      "sha": "238aee72f0f9",
+      "from": "AI/scene-ai.jpg"
+    },
+    "AL": {
+      "src": "/scenes/AL-wide.webp",
+      "small": "/scenes/AL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#685b61",
+      "sha": "138bd3549583",
+      "from": "AL/scene-ai.jpg"
+    },
+    "AM": {
+      "src": "/scenes/AM-wide.webp",
+      "small": "/scenes/AM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f28",
+      "water": "#2e2b3e",
+      "sha": "4d89cf6c5a54",
+      "from": "AM/scene-ai.jpg"
+    },
+    "AO": {
+      "src": "/scenes/AO-wide.webp",
+      "small": "/scenes/AO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#383d58",
+      "sha": "1d1380af2629",
+      "from": "AO/scene-ai.jpg"
+    },
+    "AR": {
+      "src": "/scenes/AR-wide.webp",
+      "small": "/scenes/AR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3b4058",
+      "sha": "738dbd9965a2",
+      "from": "AR/scene-ai.jpg"
+    },
+    "AS": {
+      "src": "/scenes/AS-wide.webp",
+      "small": "/scenes/AS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#363e56",
+      "sha": "5ab8278b2fcd",
+      "from": "AS/scene-ai.jpg"
+    },
+    "AT": {
+      "src": "/scenes/AT-wide.webp",
+      "small": "/scenes/AT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#746d78",
+      "sha": "3b4991e50f83",
+      "from": "AT/scene-ai.jpg"
+    },
+    "AU": {
+      "src": "/scenes/AU-wide.webp",
+      "small": "/scenes/AU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f142d",
+      "water": "#484863",
+      "sha": "e3820882caee",
+      "from": "AU/utc+11/scene-ai.jpg"
+    },
+    "AU@utc+0800": {
+      "src": "/scenes/AU-utc+0800-wide.webp",
+      "small": "/scenes/AU-utc+0800-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#383e59",
+      "sha": "7cebd65d3851",
+      "from": "AU/utc+8/scene-ai.jpg"
+    },
+    "AU@utc+0845": {
+      "src": "/scenes/AU-utc+0845-wide.webp",
+      "small": "/scenes/AU-utc+0845-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132c",
+      "water": "#948178",
+      "sha": "8d3ece046640",
+      "from": "AU/utc+845/scene-ai.jpg"
+    },
+    "AU@utc+0930": {
+      "src": "/scenes/AU-utc+0930-wide.webp",
+      "small": "/scenes/AU-utc+0930-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#404567",
+      "sha": "339d53833ddb",
+      "from": "AU/utc+930/scene-ai.jpg"
+    },
+    "AU@utc+1000": {
+      "src": "/scenes/AU-utc+1000-wide.webp",
+      "small": "/scenes/AU-utc+1000-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b102a",
+      "water": "#353d55",
+      "sha": "6958892d2fd7",
+      "from": "AU/utc+10/scene-ai.jpg"
+    },
+    "AU@utc+1030": {
+      "src": "/scenes/AU-utc+1030-wide.webp",
+      "small": "/scenes/AU-utc+1030-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#4e4756",
+      "sha": "53e2544ecd1d",
+      "from": "AU/utc+1030/scene-ai.jpg"
+    },
+    "AW": {
+      "src": "/scenes/AW-wide.webp",
+      "small": "/scenes/AW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3b4057",
+      "sha": "8e32b86da50d",
+      "from": "AW/scene-ai.jpg"
+    },
+    "AX": {
+      "src": "/scenes/AX-wide.webp",
+      "small": "/scenes/AX-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3b4059",
+      "sha": "07ed8e68c8d9",
+      "from": "AX/scene-ai.jpg"
+    },
+    "AZ": {
+      "src": "/scenes/AZ-wide.webp",
+      "small": "/scenes/AZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#363d56",
+      "sha": "da242f5753d7",
+      "from": "AZ/scene-ai.jpg"
+    },
+    "BA": {
+      "src": "/scenes/BA-wide.webp",
+      "small": "/scenes/BA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#394c53",
+      "sha": "44e516deffcc",
+      "from": "BA/scene-ai.jpg"
+    },
+    "BB": {
+      "src": "/scenes/BB-wide.webp",
+      "small": "/scenes/BB-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353b56",
+      "sha": "3db08b32d851",
+      "from": "BB/scene-ai.jpg"
+    },
+    "BD": {
+      "src": "/scenes/BD-wide.webp",
+      "small": "/scenes/BD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#3b4059",
+      "sha": "9ea28225269b",
+      "from": "BD/scene-ai.jpg"
+    },
+    "BE": {
+      "src": "/scenes/BE-wide.webp",
+      "small": "/scenes/BE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373d56",
+      "sha": "125c2aedc4b0",
+      "from": "BE/scene-ai.jpg"
+    },
+    "BF": {
+      "src": "/scenes/BF-wide.webp",
+      "small": "/scenes/BF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#935743",
+      "sha": "cd14f05708d7",
+      "from": "BF/scene-ai.jpg"
+    },
+    "BG": {
+      "src": "/scenes/BG-wide.webp",
+      "small": "/scenes/BG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#898cb1",
+      "sha": "6e4f49aeef32",
+      "from": "BG/scene-ai.jpg"
+    },
+    "BH": {
+      "src": "/scenes/BH-wide.webp",
+      "small": "/scenes/BH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a1029",
+      "water": "#323d58",
+      "sha": "c393506b5dad",
+      "from": "BH/scene-ai.jpg"
+    },
+    "BI": {
+      "src": "/scenes/BI-wide.webp",
+      "small": "/scenes/BI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#48464a",
+      "sha": "6b2079d934d2",
+      "from": "BI/scene-ai.jpg"
+    },
+    "BJ": {
+      "src": "/scenes/BJ-wide.webp",
+      "small": "/scenes/BJ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f29",
+      "water": "#394157",
+      "sha": "dbb16b08b63f",
+      "from": "BJ/scene-ai.jpg"
+    },
+    "BL": {
+      "src": "/scenes/BL-wide.webp",
+      "small": "/scenes/BL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#3b415e",
+      "sha": "3b3622ced01e",
+      "from": "BL/scene-ai.jpg"
+    },
+    "BM": {
+      "src": "/scenes/BM-wide.webp",
+      "small": "/scenes/BM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#39415a",
+      "sha": "c829eeba1fc9",
+      "from": "BM/scene-ai.jpg"
+    },
+    "BN": {
+      "src": "/scenes/BN-wide.webp",
+      "small": "/scenes/BN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#4f4f66",
+      "sha": "1965f3fb1d04",
+      "from": "BN/scene-ai.jpg"
+    },
+    "BO": {
+      "src": "/scenes/BO-wide.webp",
+      "small": "/scenes/BO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f28",
+      "water": "#4e3f39",
+      "sha": "4aa0c9a7cc46",
+      "from": "BO/scene-ai.jpg"
+    },
+    "BQ": {
+      "src": "/scenes/BQ-wide.webp",
+      "small": "/scenes/BQ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f29",
+      "water": "#715b6f",
+      "sha": "3b4197db1a94",
+      "from": "BQ/scene-ai.jpg"
+    },
+    "BR": {
+      "src": "/scenes/BR-wide.webp",
+      "small": "/scenes/BR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#111b3a",
+      "water": "#333850",
+      "sha": "159928add49b",
+      "from": "BR/utc-3/scene-ai.jpg"
+    },
+    "BR@utc-0200": {
+      "src": "/scenes/BR-utc-0200-wide.webp",
+      "small": "/scenes/BR-utc-0200-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#313a55",
+      "sha": "d42d48fdd425",
+      "from": "BR/utc-2/scene-ai.jpg"
+    },
+    "BR@utc-0400": {
+      "src": "/scenes/BR-utc-0400-wide.webp",
+      "small": "/scenes/BR-utc-0400-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#383d58",
+      "sha": "5977ebcf6f44",
+      "from": "BR/utc-4/scene-ai.jpg"
+    },
+    "BR@utc-0500": {
+      "src": "/scenes/BR-utc-0500-wide.webp",
+      "small": "/scenes/BR-utc-0500-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#383f59",
+      "sha": "fe6d377c387c",
+      "from": "BR/utc-5/scene-ai.jpg"
+    },
+    "BS": {
+      "src": "/scenes/BS-wide.webp",
+      "small": "/scenes/BS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353c58",
+      "sha": "5dcb1667f7cc",
+      "from": "BS/scene-ai.jpg"
+    },
+    "BT": {
+      "src": "/scenes/BT-wide.webp",
+      "small": "/scenes/BT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b112c",
+      "water": "#3b3d42",
+      "sha": "99d433ebfe95",
+      "from": "BT/scene-ai.jpg"
+    },
+    "BW": {
+      "src": "/scenes/BW-wide.webp",
+      "small": "/scenes/BW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#514e4b",
+      "sha": "86a771cfb333",
+      "from": "BW/scene-ai.jpg"
+    },
+    "BY": {
+      "src": "/scenes/BY-wide.webp",
+      "small": "/scenes/BY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383f58",
+      "sha": "ef4965f21cc1",
+      "from": "BY/scene-ai.jpg"
+    },
+    "BZ": {
+      "src": "/scenes/BZ-wide.webp",
+      "small": "/scenes/BZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3a4053",
+      "sha": "37f9217ba790",
+      "from": "BZ/scene-ai.jpg"
+    },
+    "CA": {
+      "src": "/scenes/CA-wide.webp",
+      "small": "/scenes/CA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#323d57",
+      "sha": "e9abd1ab11e8",
+      "from": "CA/utc-5/scene-ai.jpg"
+    },
+    "CA@utc-0330": {
+      "src": "/scenes/CA-utc-0330-wide.webp",
+      "small": "/scenes/CA-utc-0330-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353d56",
+      "sha": "c4d5d55bb3b9",
+      "from": "CA/utc-330/scene-ai.jpg"
+    },
+    "CA@utc-0400": {
+      "src": "/scenes/CA-utc-0400-wide.webp",
+      "small": "/scenes/CA-utc-0400-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#383f57",
+      "sha": "3c4a40ad99bb",
+      "from": "CA/utc-4/scene-ai.jpg"
+    },
+    "CA@utc-0600": {
+      "src": "/scenes/CA-utc-0600-wide.webp",
+      "small": "/scenes/CA-utc-0600-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#8088aa",
+      "sha": "58a546d66e97",
+      "from": "CA/utc-6/scene-ai.jpg"
+    },
+    "CA@utc-0700": {
+      "src": "/scenes/CA-utc-0700-wide.webp",
+      "small": "/scenes/CA-utc-0700-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f28",
+      "water": "#393e57",
+      "sha": "2e93372b2655",
+      "from": "CA/utc-7/scene-ai.jpg"
+    },
+    "CC": {
+      "src": "/scenes/CC-wide.webp",
+      "small": "/scenes/CC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#355d70",
+      "sha": "d7e630a6a0ee",
+      "from": "CC/scene-ai.jpg"
+    },
+    "CD": {
+      "src": "/scenes/CD-wide.webp",
+      "small": "/scenes/CD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#363d57",
+      "sha": "700ac0054638",
+      "from": "CD/utc+1/scene-ai.jpg"
+    },
+    "CD@utc+0200": {
+      "src": "/scenes/CD-utc+0200-wide.webp",
+      "small": "/scenes/CD-utc+0200-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#555050",
+      "sha": "0b92944220c4",
+      "from": "CD/utc+2/scene-ai.jpg"
+    },
+    "CF": {
+      "src": "/scenes/CF-wide.webp",
+      "small": "/scenes/CF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#383c56",
+      "sha": "bc64fbe6b30a",
+      "from": "CF/scene-ai.jpg"
+    },
+    "CG": {
+      "src": "/scenes/CG-wide.webp",
+      "small": "/scenes/CG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#534741",
+      "sha": "96ae2d9987ca",
+      "from": "CG/scene-ai.jpg"
+    },
+    "CH": {
+      "src": "/scenes/CH-wide.webp",
+      "small": "/scenes/CH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3c4259",
+      "sha": "0366f8216c35",
+      "from": "CH/scene-ai.jpg"
+    },
+    "CI": {
+      "src": "/scenes/CI-wide.webp",
+      "small": "/scenes/CI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#393f58",
+      "sha": "8c1c2dc6c5cb",
+      "from": "CI/scene-ai.jpg"
+    },
+    "CK": {
+      "src": "/scenes/CK-wide.webp",
+      "small": "/scenes/CK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#344961",
+      "sha": "5ad1fca67c78",
+      "from": "CK/scene-ai.jpg"
+    },
+    "CL": {
+      "src": "/scenes/CL-wide.webp",
+      "small": "/scenes/CL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#323c58",
+      "sha": "8e9148e5f00f",
+      "from": "CL/utc-3/scene-ai.jpg"
+    },
+    "CL@utc-0500": {
+      "src": "/scenes/CL-utc-0500-wide.webp",
+      "small": "/scenes/CL-utc-0500-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#343c59",
+      "sha": "082671b2118d",
+      "from": "CL/utc-5/scene-ai.jpg"
+    },
+    "CM": {
+      "src": "/scenes/CM-wide.webp",
+      "small": "/scenes/CM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b1029",
+      "water": "#414559",
+      "sha": "3141a46f9cf1",
+      "from": "CM/scene-ai.jpg"
+    },
+    "CN": {
+      "src": "/scenes/CN-wide.webp",
+      "small": "/scenes/CN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#675f69",
+      "sha": "5954d258c0b0",
+      "from": "CN/utc+8/scene-ai.jpg"
+    },
+    "CO": {
+      "src": "/scenes/CO-wide.webp",
+      "small": "/scenes/CO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#413e4e",
+      "sha": "67160b615b62",
+      "from": "CO/scene-ai.jpg"
+    },
+    "CR": {
+      "src": "/scenes/CR-wide.webp",
+      "small": "/scenes/CR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#343c57",
+      "sha": "7adbcfc13045",
+      "from": "CR/scene-ai.jpg"
+    },
+    "CU": {
+      "src": "/scenes/CU-wide.webp",
+      "small": "/scenes/CU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383e57",
+      "sha": "c1407912be92",
+      "from": "CU/scene-ai.jpg"
+    },
+    "CV": {
+      "src": "/scenes/CV-wide.webp",
+      "small": "/scenes/CV-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3d415d",
+      "sha": "ce2ec9b678f3",
+      "from": "CV/scene-ai.jpg"
+    },
+    "CW": {
+      "src": "/scenes/CW-wide.webp",
+      "small": "/scenes/CW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373f57",
+      "sha": "86e43db120b5",
+      "from": "CW/scene-ai.jpg"
+    },
+    "CX": {
+      "src": "/scenes/CX-wide.webp",
+      "small": "/scenes/CX-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f152f",
+      "water": "#283a44",
+      "sha": "d4c9013608ba",
+      "from": "CX/scene-ai.jpg"
+    },
+    "CY": {
+      "src": "/scenes/CY-wide.webp",
+      "small": "/scenes/CY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#2d374b",
+      "sha": "8e11d2fef09e",
+      "from": "CY/scene-ai.jpg"
+    },
+    "CZ": {
+      "src": "/scenes/CZ-wide.webp",
+      "small": "/scenes/CZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132c",
+      "water": "#2b344b",
+      "sha": "1ed8fa6aa66a",
+      "from": "CZ/scene-ai.jpg"
+    },
+    "DE": {
+      "src": "/scenes/DE-wide.webp",
+      "small": "/scenes/DE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353e57",
+      "sha": "040e62534edb",
+      "from": "DE/scene-ai.jpg"
+    },
+    "DJ": {
+      "src": "/scenes/DJ-wide.webp",
+      "small": "/scenes/DJ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b112b",
+      "water": "#353d58",
+      "sha": "dd95d5af6eea",
+      "from": "DJ/scene-ai.jpg"
+    },
+    "DK": {
+      "src": "/scenes/DK-wide.webp",
+      "small": "/scenes/DK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#454459",
+      "sha": "059328f54d1f",
+      "from": "DK/scene-ai.jpg"
+    },
+    "DM": {
+      "src": "/scenes/DM-wide.webp",
+      "small": "/scenes/DM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353c57",
+      "sha": "53d6eba56beb",
+      "from": "DM/scene-ai.jpg"
+    },
+    "DO": {
+      "src": "/scenes/DO-wide.webp",
+      "small": "/scenes/DO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#393e56",
+      "sha": "00110c9836c8",
+      "from": "DO/scene-ai.jpg"
+    },
+    "DZ": {
+      "src": "/scenes/DZ-wide.webp",
+      "small": "/scenes/DZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c122b",
+      "water": "#343d58",
+      "sha": "9e59975c997c",
+      "from": "DZ/scene-ai.jpg"
+    },
+    "EC": {
+      "src": "/scenes/EC-wide.webp",
+      "small": "/scenes/EC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#383e57",
+      "sha": "ac5ccc20b9ad",
+      "from": "EC/utc-5/scene-ai.jpg"
+    },
+    "EC@utc-0600": {
+      "src": "/scenes/EC-utc-0600-wide.webp",
+      "small": "/scenes/EC-utc-0600-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#383d59",
+      "sha": "5a2e8312e932",
+      "from": "EC/utc-6/scene-ai.jpg"
+    },
+    "EE": {
+      "src": "/scenes/EE-wide.webp",
+      "small": "/scenes/EE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#141834",
+      "water": "#b9bcca",
+      "sha": "e1ef1eadc629",
+      "from": "EE/scene-ai.jpg"
+    },
+    "EG": {
+      "src": "/scenes/EG-wide.webp",
+      "small": "/scenes/EG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#6e5b5d",
+      "sha": "93d594d8cbb9",
+      "from": "EG/scene-ai.jpg"
+    },
+    "EH": {
+      "src": "/scenes/EH-wide.webp",
+      "small": "/scenes/EH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b1029",
+      "water": "#343e54",
+      "sha": "39dd4e08975f",
+      "from": "EH/scene-ai.jpg"
+    },
+    "ER": {
+      "src": "/scenes/ER-wide.webp",
+      "small": "/scenes/ER-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#72615f",
+      "sha": "d96b2461aa58",
+      "from": "ER/scene-ai.jpg"
+    },
+    "ES": {
+      "src": "/scenes/ES-wide.webp",
+      "small": "/scenes/ES-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#7d6c6b",
+      "sha": "3a9284974518",
+      "from": "ES/utc+1/scene-ai.jpg"
+    },
+    "ES@utc+0000": {
+      "src": "/scenes/ES-utc+0000-wide.webp",
+      "small": "/scenes/ES-utc+0000-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c122c",
+      "water": "#3c425a",
+      "sha": "a14a507e84f7",
+      "from": "ES/utc+0/scene-ai.jpg"
+    },
+    "ET": {
+      "src": "/scenes/ET-wide.webp",
+      "small": "/scenes/ET-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#181d3c",
+      "water": "#624840",
+      "sha": "8b827510d77a",
+      "from": "ET/scene-ai.jpg"
+    },
+    "FI": {
+      "src": "/scenes/FI-wide.webp",
+      "small": "/scenes/FI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#727896",
+      "sha": "ae86c5ddeb01",
+      "from": "FI/scene-ai.jpg"
+    },
+    "FJ": {
+      "src": "/scenes/FJ-wide.webp",
+      "small": "/scenes/FJ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#424560",
+      "sha": "db45f251b414",
+      "from": "FJ/scene-ai.jpg"
+    },
+    "FK": {
+      "src": "/scenes/FK-wide.webp",
+      "small": "/scenes/FK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#333b54",
+      "sha": "0ebf6a4f9fdb",
+      "from": "FK/scene-ai.jpg"
+    },
+    "FM": {
+      "src": "/scenes/FM-wide.webp",
+      "small": "/scenes/FM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3b3d52",
+      "sha": "bf690b23f9a7",
+      "from": "FM/utc+11/scene-ai.jpg"
+    },
+    "FM@utc+1000": {
+      "src": "/scenes/FM-utc+1000-wide.webp",
+      "small": "/scenes/FM-utc+1000-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#35415a",
+      "sha": "4927398aecf3",
+      "from": "FM/utc+10/scene-ai.jpg"
+    },
+    "FO": {
+      "src": "/scenes/FO-wide.webp",
+      "small": "/scenes/FO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#383f56",
+      "sha": "d4b4f471dd3a",
+      "from": "FO/scene-ai.jpg"
+    },
+    "FR": {
+      "src": "/scenes/FR-wide.webp",
+      "small": "/scenes/FR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#393f57",
+      "sha": "02f20b3b8fe8",
+      "from": "FR/scene-ai.jpg"
+    },
+    "GA": {
+      "src": "/scenes/GA-wide.webp",
+      "small": "/scenes/GA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#394058",
+      "sha": "d115f339f9d0",
+      "from": "GA/scene-ai.jpg"
+    },
+    "GB": {
+      "src": "/scenes/GB-wide.webp",
+      "small": "/scenes/GB-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#43455f",
+      "sha": "94eb1470924c",
+      "from": "GB/scene-ai.jpg"
+    },
+    "GD": {
+      "src": "/scenes/GD-wide.webp",
+      "small": "/scenes/GD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#363d57",
+      "sha": "86043fed9704",
+      "from": "GD/scene-ai.jpg"
+    },
+    "GE": {
+      "src": "/scenes/GE-wide.webp",
+      "small": "/scenes/GE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f132d",
+      "water": "#3e4759",
+      "sha": "ca4bb8ab0a3f",
+      "from": "GE/scene-ai.jpg"
+    },
+    "GF": {
+      "src": "/scenes/GF-wide.webp",
+      "small": "/scenes/GF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#343d57",
+      "sha": "7172db018460",
+      "from": "GF/scene-ai.jpg"
+    },
+    "GG": {
+      "src": "/scenes/GG-wide.webp",
+      "small": "/scenes/GG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3f425a",
+      "sha": "49caa7dcc23f",
+      "from": "GG/scene-ai.jpg"
+    },
+    "GH": {
+      "src": "/scenes/GH-wide.webp",
+      "small": "/scenes/GH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#363c58",
+      "sha": "5471bf86702d",
+      "from": "GH/scene-ai.jpg"
+    },
+    "GI": {
+      "src": "/scenes/GI-wide.webp",
+      "small": "/scenes/GI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383d57",
+      "sha": "2aa7d67be557",
+      "from": "GI/scene-ai.jpg"
+    },
+    "GL": {
+      "src": "/scenes/GL-wide.webp",
+      "small": "/scenes/GL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#10182f",
+      "water": "#464f67",
+      "sha": "6ba4eda8fea1",
+      "from": "GL/utc-2/scene-ai.jpg"
+    },
+    "GL@utc+0000": {
+      "src": "/scenes/GL-utc+0000-wide.webp",
+      "small": "/scenes/GL-utc+0000-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#868fa8",
+      "sha": "0aaa790f0fcc",
+      "from": "GL/utc+0/scene-ai.jpg"
+    },
+    "GL@utc-0400": {
+      "src": "/scenes/GL-utc-0400-wide.webp",
+      "small": "/scenes/GL-utc-0400-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e152d",
+      "water": "#616b87",
+      "sha": "9c24d03f592b",
+      "from": "GL/utc-4/scene-ai.jpg"
+    },
+    "GM": {
+      "src": "/scenes/GM-wide.webp",
+      "small": "/scenes/GM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#353d57",
+      "sha": "782e52e1bf57",
+      "from": "GM/scene-ai.jpg"
+    },
+    "GN": {
+      "src": "/scenes/GN-wide.webp",
+      "small": "/scenes/GN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c122b",
+      "water": "#333c56",
+      "sha": "b39482ac8541",
+      "from": "GN/scene-ai.jpg"
+    },
+    "GP": {
+      "src": "/scenes/GP-wide.webp",
+      "small": "/scenes/GP-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373e57",
+      "sha": "bea0deb87700",
+      "from": "GP/scene-ai.jpg"
+    },
+    "GQ": {
+      "src": "/scenes/GQ-wide.webp",
+      "small": "/scenes/GQ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#383e58",
+      "sha": "a30dc97d8a54",
+      "from": "GQ/scene-ai.jpg"
+    },
+    "GR": {
+      "src": "/scenes/GR-wide.webp",
+      "small": "/scenes/GR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#070d26",
+      "water": "#4e4c40",
+      "sha": "45a9cbf36177",
+      "from": "GR/scene-ai.jpg"
+    },
+    "GS": {
+      "src": "/scenes/GS-wide.webp",
+      "small": "/scenes/GS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353c59",
+      "sha": "99e7f62a8250",
+      "from": "GS/scene-ai.jpg"
+    },
+    "GT": {
+      "src": "/scenes/GT-wide.webp",
+      "small": "/scenes/GT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#504b55",
+      "sha": "9786f0738504",
+      "from": "GT/scene-ai.jpg"
+    },
+    "GU": {
+      "src": "/scenes/GU-wide.webp",
+      "small": "/scenes/GU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#4b4a69",
+      "sha": "2fcebeff398a",
+      "from": "GU/scene-ai.jpg"
+    },
+    "GW": {
+      "src": "/scenes/GW-wide.webp",
+      "small": "/scenes/GW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383d57",
+      "sha": "29bf75105daa",
+      "from": "GW/scene-ai.jpg"
+    },
+    "GY": {
+      "src": "/scenes/GY-wide.webp",
+      "small": "/scenes/GY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#3c3f57",
+      "sha": "a957e44586d3",
+      "from": "GY/scene-ai.jpg"
+    },
+    "HK": {
+      "src": "/scenes/HK-wide.webp",
+      "small": "/scenes/HK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#444a64",
+      "sha": "a403453cbb73",
+      "from": "HK/scene-ai.jpg"
+    },
+    "HN": {
+      "src": "/scenes/HN-wide.webp",
+      "small": "/scenes/HN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#383e55",
+      "sha": "9f123886af1e",
+      "from": "HN/scene-ai.jpg"
+    },
+    "HR": {
+      "src": "/scenes/HR-wide.webp",
+      "small": "/scenes/HR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3c425f",
+      "sha": "2d4e11b3dade",
+      "from": "HR/scene-ai.jpg"
+    },
+    "HT": {
+      "src": "/scenes/HT-wide.webp",
+      "small": "/scenes/HT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#343a56",
+      "sha": "0cb35da64d97",
+      "from": "HT/scene-ai.jpg"
+    },
+    "HU": {
+      "src": "/scenes/HU-wide.webp",
+      "small": "/scenes/HU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#44455d",
+      "sha": "cfc2f0250570",
+      "from": "HU/scene-ai.jpg"
+    },
+    "ID": {
+      "src": "/scenes/ID-wide.webp",
+      "small": "/scenes/ID-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#585754",
+      "sha": "a0a3840404d3",
+      "from": "ID/utc+7/scene-ai.jpg"
+    },
+    "ID@utc+0800": {
+      "src": "/scenes/ID-utc+0800-wide.webp",
+      "small": "/scenes/ID-utc+0800-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373956",
+      "sha": "584f179da33a",
+      "from": "ID/utc+8/scene-ai.jpg"
+    },
+    "ID@utc+0900": {
+      "src": "/scenes/ID-utc+0900-wide.webp",
+      "small": "/scenes/ID-utc+0900-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#28304a",
+      "sha": "17474af36b07",
+      "from": "ID/utc+9/scene-ai.jpg"
+    },
+    "IE": {
+      "src": "/scenes/IE-wide.webp",
+      "small": "/scenes/IE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3e4259",
+      "sha": "da162d8b2b06",
+      "from": "IE/scene-ai.jpg"
+    },
+    "IL": {
+      "src": "/scenes/IL-wide.webp",
+      "small": "/scenes/IL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#141b37",
+      "water": "#293136",
+      "sha": "1cd5b1a4df82",
+      "from": "IL/scene-ai.jpg"
+    },
+    "IM": {
+      "src": "/scenes/IM-wide.webp",
+      "small": "/scenes/IM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#514f46",
+      "sha": "f9a82e9c47cb",
+      "from": "IM/scene-ai.jpg"
+    },
+    "IN": {
+      "src": "/scenes/IN-wide.webp",
+      "small": "/scenes/IN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#5e5750",
+      "sha": "549e3e148091",
+      "from": "IN/scene-ai.jpg"
+    },
+    "IO": {
+      "src": "/scenes/IO-wide.webp",
+      "small": "/scenes/IO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#142142",
+      "water": "#5a7b81",
+      "sha": "c7767045635e",
+      "from": "IO/scene-ai.jpg"
+    },
+    "IQ": {
+      "src": "/scenes/IQ-wide.webp",
+      "small": "/scenes/IQ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#77594e",
+      "sha": "df031f0ef40a",
+      "from": "IQ/scene-ai.jpg"
+    },
+    "IR": {
+      "src": "/scenes/IR-wide.webp",
+      "small": "/scenes/IR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b112a",
+      "water": "#7a6f7c",
+      "sha": "f130cc7e7059",
+      "from": "IR/scene-ai.jpg"
+    },
+    "IS": {
+      "src": "/scenes/IS-wide.webp",
+      "small": "/scenes/IS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#333d58",
+      "sha": "47c0a131a81e",
+      "from": "IS/scene-ai.jpg"
+    },
+    "IT": {
+      "src": "/scenes/IT-wide.webp",
+      "small": "/scenes/IT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#414357",
+      "sha": "0669d28311fd",
+      "from": "IT/scene-ai.jpg"
+    },
+    "JE": {
+      "src": "/scenes/JE-wide.webp",
+      "small": "/scenes/JE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#363e58",
+      "sha": "c605570f75dc",
+      "from": "JE/scene-ai.jpg"
+    },
+    "JM": {
+      "src": "/scenes/JM-wide.webp",
+      "small": "/scenes/JM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#353c56",
+      "sha": "57313b011c78",
+      "from": "JM/scene-ai.jpg"
+    },
+    "JO": {
+      "src": "/scenes/JO-wide.webp",
+      "small": "/scenes/JO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#2c2233",
+      "water": "#9d6a4f",
+      "sha": "a9011217f548",
+      "from": "JO/scene-ai.jpg"
+    },
+    "JP": {
+      "src": "/scenes/JP-wide.webp",
+      "small": "/scenes/JP-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f142d",
+      "water": "#3b3f59",
+      "sha": "e2a8e4f0ee2a",
+      "from": "JP/scene-ai.jpg"
+    },
+    "KE": {
+      "src": "/scenes/KE-wide.webp",
+      "small": "/scenes/KE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#394535",
+      "sha": "f21164eef499",
+      "from": "KE/scene-ai.jpg"
+    },
+    "KG": {
+      "src": "/scenes/KG-wide.webp",
+      "small": "/scenes/KG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#9da1bf",
+      "sha": "fb181c0ddda6",
+      "from": "KG/scene-ai.jpg"
+    },
+    "KH": {
+      "src": "/scenes/KH-wide.webp",
+      "small": "/scenes/KH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#10152f",
+      "water": "#514d5b",
+      "sha": "7d35d78d5b78",
+      "from": "KH/scene-ai.jpg"
+    },
+    "KI": {
+      "src": "/scenes/KI-wide.webp",
+      "small": "/scenes/KI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#495666",
+      "sha": "f7009c9cb242",
+      "from": "KI/utc+12/scene-ai.jpg"
+    },
+    "KI@utc+1300": {
+      "src": "/scenes/KI-utc+1300-wide.webp",
+      "small": "/scenes/KI-utc+1300-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#141b36",
+      "water": "#7e8081",
+      "sha": "3b5ff7599eb3",
+      "from": "KI/utc+13/scene-ai.jpg"
+    },
+    "KI@utc+1400": {
+      "src": "/scenes/KI-utc+1400-wide.webp",
+      "small": "/scenes/KI-utc+1400-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#11172c",
+      "water": "#666672",
+      "sha": "bed8efd6cc14",
+      "from": "KI/utc+14/scene-ai.jpg"
+    },
+    "KM": {
+      "src": "/scenes/KM-wide.webp",
+      "small": "/scenes/KM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#3c425b",
+      "sha": "e747a6b0c5e9",
+      "from": "KM/scene-ai.jpg"
+    },
+    "KN": {
+      "src": "/scenes/KN-wide.webp",
+      "small": "/scenes/KN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#353d58",
+      "sha": "e40090740cbf",
+      "from": "KN/scene-ai.jpg"
+    },
+    "KP": {
+      "src": "/scenes/KP-wide.webp",
+      "small": "/scenes/KP-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#454968",
+      "sha": "841f99fa6ab8",
+      "from": "KP/scene-ai.jpg"
+    },
+    "KR": {
+      "src": "/scenes/KR-wide.webp",
+      "small": "/scenes/KR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#393c5e",
+      "sha": "98102ee32e17",
+      "from": "KR/scene-ai.jpg"
+    },
+    "KW": {
+      "src": "/scenes/KW-wide.webp",
+      "small": "/scenes/KW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#39415b",
+      "sha": "58407d63943e",
+      "from": "KW/scene-ai.jpg"
+    },
+    "KY": {
+      "src": "/scenes/KY-wide.webp",
+      "small": "/scenes/KY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#343e59",
+      "sha": "ee2b499c958a",
+      "from": "KY/scene-ai.jpg"
+    },
+    "KZ": {
+      "src": "/scenes/KZ-wide.webp",
+      "small": "/scenes/KZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#908ca5",
+      "sha": "ee635adafd28",
+      "from": "KZ/scene-ai.jpg"
+    },
+    "LA": {
+      "src": "/scenes/LA-wide.webp",
+      "small": "/scenes/LA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#383e56",
+      "sha": "3d6cc0cc085a",
+      "from": "LA/scene-ai.jpg"
+    },
+    "LB": {
+      "src": "/scenes/LB-wide.webp",
+      "small": "/scenes/LB-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122e",
+      "water": "#556079",
+      "sha": "2761d8caf012",
+      "from": "LB/scene-ai.jpg"
+    },
+    "LC": {
+      "src": "/scenes/LC-wide.webp",
+      "small": "/scenes/LC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c102a",
+      "water": "#3f4264",
+      "sha": "7ab9f0d299cd",
+      "from": "LC/scene-ai.jpg"
+    },
+    "LI": {
+      "src": "/scenes/LI-wide.webp",
+      "small": "/scenes/LI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#6c7494",
+      "sha": "7d23cc1bc801",
+      "from": "LI/scene-ai.jpg"
+    },
+    "LK": {
+      "src": "/scenes/LK-wide.webp",
+      "small": "/scenes/LK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#373e58",
+      "sha": "cf91b3b7cd2b",
+      "from": "LK/scene-ai.jpg"
+    },
+    "LR": {
+      "src": "/scenes/LR-wide.webp",
+      "small": "/scenes/LR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#393e56",
+      "sha": "56526970c4b7",
+      "from": "LR/scene-ai.jpg"
+    },
+    "LS": {
+      "src": "/scenes/LS-wide.webp",
+      "small": "/scenes/LS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#7d6a63",
+      "sha": "14ece4b80a3f",
+      "from": "LS/scene-ai.jpg"
+    },
+    "LT": {
+      "src": "/scenes/LT-wide.webp",
+      "small": "/scenes/LT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#a0a2ba",
+      "sha": "e5cc469e727b",
+      "from": "LT/scene-ai.jpg"
+    },
+    "LU": {
+      "src": "/scenes/LU-wide.webp",
+      "small": "/scenes/LU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#403b3b",
+      "sha": "ffe7c43ddf5e",
+      "from": "LU/scene-ai.jpg"
+    },
+    "LV": {
+      "src": "/scenes/LV-wide.webp",
+      "small": "/scenes/LV-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#404660",
+      "sha": "9181b31c3c34",
+      "from": "LV/scene-ai.jpg"
+    },
+    "LY": {
+      "src": "/scenes/LY-wide.webp",
+      "small": "/scenes/LY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f132d",
+      "water": "#2a3146",
+      "sha": "a044f9582aca",
+      "from": "LY/scene-ai.jpg"
+    },
+    "MA": {
+      "src": "/scenes/MA-wide.webp",
+      "small": "/scenes/MA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#3d425b",
+      "sha": "f3e3f9a60c45",
+      "from": "MA/scene-ai.jpg"
+    },
+    "MC": {
+      "src": "/scenes/MC-wide.webp",
+      "small": "/scenes/MC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#343e57",
+      "sha": "540f9c3b169a",
+      "from": "MC/scene-ai.jpg"
+    },
+    "MD": {
+      "src": "/scenes/MD-wide.webp",
+      "small": "/scenes/MD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#949ab5",
+      "sha": "ff1209239e30",
+      "from": "MD/scene-ai.jpg"
+    },
+    "ME": {
+      "src": "/scenes/ME-wide.webp",
+      "small": "/scenes/ME-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#3f415e",
+      "sha": "bd294e3da843",
+      "from": "ME/scene-ai.jpg"
+    },
+    "MF": {
+      "src": "/scenes/MF-wide.webp",
+      "small": "/scenes/MF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#333c56",
+      "sha": "02ef57d65d22",
+      "from": "MF/scene-ai.jpg"
+    },
+    "MG": {
+      "src": "/scenes/MG-wide.webp",
+      "small": "/scenes/MG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#413744",
+      "sha": "55c6622c4c77",
+      "from": "MG/scene-ai.jpg"
+    },
+    "MH": {
+      "src": "/scenes/MH-wide.webp",
+      "small": "/scenes/MH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#465166",
+      "sha": "ed0c5985b331",
+      "from": "MH/scene-ai.jpg"
+    },
+    "MK": {
+      "src": "/scenes/MK-wide.webp",
+      "small": "/scenes/MK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3e415c",
+      "sha": "fbca68adccc3",
+      "from": "MK/scene-ai.jpg"
+    },
+    "ML": {
+      "src": "/scenes/ML-wide.webp",
+      "small": "/scenes/ML-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#49455a",
+      "sha": "b75e83e25702",
+      "from": "ML/scene-ai.jpg"
+    },
+    "MM": {
+      "src": "/scenes/MM-wide.webp",
+      "small": "/scenes/MM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3b4359",
+      "sha": "0982fcc30b7a",
+      "from": "MM/scene-ai.jpg"
+    },
+    "MN": {
+      "src": "/scenes/MN-wide.webp",
+      "small": "/scenes/MN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132c",
+      "water": "#9fa2bf",
+      "sha": "847cfd1b82e2",
+      "from": "MN/utc+8/scene-ai.jpg"
+    },
+    "MN@utc+0700": {
+      "src": "/scenes/MN-utc+0700-wide.webp",
+      "small": "/scenes/MN-utc+0700-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#9597b8",
+      "sha": "3cd0d99f0beb",
+      "from": "MN/utc+7/scene-ai.jpg"
+    },
+    "MO": {
+      "src": "/scenes/MO-wide.webp",
+      "small": "/scenes/MO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#71666d",
+      "sha": "ea7766ce7eda",
+      "from": "MO/scene-ai.jpg"
+    },
+    "MP": {
+      "src": "/scenes/MP-wide.webp",
+      "small": "/scenes/MP-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b1028",
+      "water": "#203049",
+      "sha": "c224a64d42ab",
+      "from": "MP/scene-ai.jpg"
+    },
+    "MQ": {
+      "src": "/scenes/MQ-wide.webp",
+      "small": "/scenes/MQ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383e57",
+      "sha": "805385e17876",
+      "from": "MQ/scene-ai.jpg"
+    },
+    "MR": {
+      "src": "/scenes/MR-wide.webp",
+      "small": "/scenes/MR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#ae7558",
+      "sha": "fa9bd0d32abd",
+      "from": "MR/scene-ai.jpg"
+    },
+    "MS": {
+      "src": "/scenes/MS-wide.webp",
+      "small": "/scenes/MS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#2f3955",
+      "sha": "ed8971b688ef",
+      "from": "MS/scene-ai.jpg"
+    },
+    "MT": {
+      "src": "/scenes/MT-wide.webp",
+      "small": "/scenes/MT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3e3f5b",
+      "sha": "066b47fd1dab",
+      "from": "MT/scene-ai.jpg"
+    },
+    "MU": {
+      "src": "/scenes/MU-wide.webp",
+      "small": "/scenes/MU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#394461",
+      "sha": "4b06c7ebe4ec",
+      "from": "MU/scene-ai.jpg"
+    },
+    "MV": {
+      "src": "/scenes/MV-wide.webp",
+      "small": "/scenes/MV-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#101531",
+      "water": "#345a6a",
+      "sha": "7cabcea297c2",
+      "from": "MV/scene-ai.jpg"
+    },
+    "MW": {
+      "src": "/scenes/MW-wide.webp",
+      "small": "/scenes/MW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#33405c",
+      "sha": "8ee013a38628",
+      "from": "MW/scene-ai.jpg"
+    },
+    "MX": {
+      "src": "/scenes/MX-wide.webp",
+      "small": "/scenes/MX-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#464356",
+      "sha": "c9e967cad05b",
+      "from": "MX/utc-6/scene-ai.jpg"
+    },
+    "MX@utc-0500": {
+      "src": "/scenes/MX-utc-0500-wide.webp",
+      "small": "/scenes/MX-utc-0500-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#2f5161",
+      "sha": "e564385ee58f",
+      "from": "MX/utc-5/scene-ai.jpg"
+    },
+    "MX@utc-0700": {
+      "src": "/scenes/MX-utc-0700-wide.webp",
+      "small": "/scenes/MX-utc-0700-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#353c56",
+      "sha": "7fac9abffe24",
+      "from": "MX/utc-7/scene-ai.jpg"
+    },
+    "MX@utc-0800": {
+      "src": "/scenes/MX-utc-0800-wide.webp",
+      "small": "/scenes/MX-utc-0800-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f27",
+      "water": "#2d3b53",
+      "sha": "399429ad06b2",
+      "from": "MX/utc-8/scene-ai.jpg"
+    },
+    "MY": {
+      "src": "/scenes/MY-wide.webp",
+      "small": "/scenes/MY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#3b4257",
+      "sha": "2a482b9e1405",
+      "from": "MY/scene-ai.jpg"
+    },
+    "MZ": {
+      "src": "/scenes/MZ-wide.webp",
+      "small": "/scenes/MZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#59534f",
+      "sha": "de80bd699e69",
+      "from": "MZ/scene-ai.jpg"
+    },
+    "NA": {
+      "src": "/scenes/NA-wide.webp",
+      "small": "/scenes/NA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#61564e",
+      "sha": "3d1b11ca6724",
+      "from": "NA/scene-ai.jpg"
+    },
+    "NC": {
+      "src": "/scenes/NC-wide.webp",
+      "small": "/scenes/NC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#262f4b",
+      "sha": "316e644d24a1",
+      "from": "NC/scene-ai.jpg"
+    },
+    "NE": {
+      "src": "/scenes/NE-wide.webp",
+      "small": "/scenes/NE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#af7d5d",
+      "sha": "5b52e7247e48",
+      "from": "NE/scene-ai.jpg"
+    },
+    "NF": {
+      "src": "/scenes/NF-wide.webp",
+      "small": "/scenes/NF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132c",
+      "water": "#364030",
+      "sha": "cfd1a8dd759e",
+      "from": "NF/scene-ai.jpg"
+    },
+    "NG": {
+      "src": "/scenes/NG-wide.webp",
+      "small": "/scenes/NG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373e56",
+      "sha": "72f64e5502aa",
+      "from": "NG/scene-ai.jpg"
+    },
+    "NI": {
+      "src": "/scenes/NI-wide.webp",
+      "small": "/scenes/NI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373d57",
+      "sha": "7820f426202c",
+      "from": "NI/scene-ai.jpg"
+    },
+    "NL": {
+      "src": "/scenes/NL-wide.webp",
+      "small": "/scenes/NL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3b3f57",
+      "sha": "e5b0e5d3a69e",
+      "from": "NL/scene-ai.jpg"
+    },
+    "NO": {
+      "src": "/scenes/NO-wide.webp",
+      "small": "/scenes/NO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#6f7692",
+      "sha": "fb849da3ea8d",
+      "from": "NO/scene-ai.jpg"
+    },
+    "NP": {
+      "src": "/scenes/NP-wide.webp",
+      "small": "/scenes/NP-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e142e",
+      "water": "#766564",
+      "sha": "2407131e3fcf",
+      "from": "NP/scene-ai.jpg"
+    },
+    "NR": {
+      "src": "/scenes/NR-wide.webp",
+      "small": "/scenes/NR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122d",
+      "water": "#414365",
+      "sha": "92e1f984165e",
+      "from": "NR/scene-ai.jpg"
+    },
+    "NU": {
+      "src": "/scenes/NU-wide.webp",
+      "small": "/scenes/NU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c102a",
+      "water": "#303e54",
+      "sha": "35c78baac832",
+      "from": "NU/scene-ai.jpg"
+    },
+    "NZ": {
+      "src": "/scenes/NZ-wide.webp",
+      "small": "/scenes/NZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f142e",
+      "water": "#414266",
+      "sha": "d26e12b3218e",
+      "from": "NZ/utc+13/scene-ai.jpg"
+    },
+    "NZ@utc+1345": {
+      "src": "/scenes/NZ-utc+1345-wide.webp",
+      "small": "/scenes/NZ-utc+1345-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#293348",
+      "sha": "de67dec9a897",
+      "from": "NZ/utc+1345/scene-ai.jpg"
+    },
+    "OM": {
+      "src": "/scenes/OM-wide.webp",
+      "small": "/scenes/OM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d132d",
+      "water": "#45475c",
+      "sha": "3da1425ea08a",
+      "from": "OM/scene-ai.jpg"
+    },
+    "PA": {
+      "src": "/scenes/PA-wide.webp",
+      "small": "/scenes/PA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#323d56",
+      "sha": "9a9c5b96dd69",
+      "from": "PA/scene-ai.jpg"
+    },
+    "PE": {
+      "src": "/scenes/PE-wide.webp",
+      "small": "/scenes/PE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e142d",
+      "water": "#3a3f39",
+      "sha": "27ad602e30df",
+      "from": "PE/scene-ai.jpg"
+    },
+    "PF": {
+      "src": "/scenes/PF-wide.webp",
+      "small": "/scenes/PF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353e57",
+      "sha": "63d453832673",
+      "from": "PF/utc-10/scene-ai.jpg"
+    },
+    "PF@utc-0900": {
+      "src": "/scenes/PF-utc-0900-wide.webp",
+      "small": "/scenes/PF-utc-0900-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#38455e",
+      "sha": "57ea5adf8353",
+      "from": "PF/utc-9/scene-ai.jpg"
+    },
+    "PF@utc-0930": {
+      "src": "/scenes/PF-utc-0930-wide.webp",
+      "small": "/scenes/PF-utc-0930-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#333954",
+      "sha": "976d4332a703",
+      "from": "PF/utc-930/scene-ai.jpg"
+    },
+    "PG": {
+      "src": "/scenes/PG-wide.webp",
+      "small": "/scenes/PG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#43414d",
+      "sha": "9de1161b2598",
+      "from": "PG/utc+10/scene-ai.jpg"
+    },
+    "PG@utc+1100": {
+      "src": "/scenes/PG-utc+1100-wide.webp",
+      "small": "/scenes/PG-utc+1100-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d132d",
+      "water": "#41445d",
+      "sha": "5b368ffadef7",
+      "from": "PG/utc+11/scene-ai.jpg"
+    },
+    "PH": {
+      "src": "/scenes/PH-wide.webp",
+      "small": "/scenes/PH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#6e6468",
+      "sha": "f378521379a0",
+      "from": "PH/scene-ai.jpg"
+    },
+    "PK": {
+      "src": "/scenes/PK-wide.webp",
+      "small": "/scenes/PK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#4c4e50",
+      "sha": "60eb277b5bb3",
+      "from": "PK/scene-ai.jpg"
+    },
+    "PL": {
+      "src": "/scenes/PL-wide.webp",
+      "small": "/scenes/PL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#373c57",
+      "sha": "f31e9d7efc6a",
+      "from": "PL/scene-ai.jpg"
+    },
+    "PM": {
+      "src": "/scenes/PM-wide.webp",
+      "small": "/scenes/PM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#384258",
+      "sha": "d1bc2c6210da",
+      "from": "PM/scene-ai.jpg"
+    },
+    "PN": {
+      "src": "/scenes/PN-wide.webp",
+      "small": "/scenes/PN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#2f3b54",
+      "sha": "1ba095606cfb",
+      "from": "PN/scene-ai.jpg"
+    },
+    "PR": {
+      "src": "/scenes/PR-wide.webp",
+      "small": "/scenes/PR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#43465d",
+      "sha": "c5aa57a3fd3e",
+      "from": "PR/scene-ai.jpg"
+    },
+    "PS": {
+      "src": "/scenes/PS-wide.webp",
+      "small": "/scenes/PS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#504d4d",
+      "sha": "da9f78997633",
+      "from": "PS/scene-ai.jpg"
+    },
+    "PT": {
+      "src": "/scenes/PT-wide.webp",
+      "small": "/scenes/PT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#3a4058",
+      "sha": "1d8945d971f6",
+      "from": "PT/utc+0/scene-ai.jpg"
+    },
+    "PT@utc-0100": {
+      "src": "/scenes/PT-utc-0100-wide.webp",
+      "small": "/scenes/PT-utc-0100-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#374057",
+      "sha": "7f1a85e7cb25",
+      "from": "PT/utc-1/scene-ai.jpg"
+    },
+    "PW": {
+      "src": "/scenes/PW-wide.webp",
+      "small": "/scenes/PW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#353b58",
+      "sha": "d2fd06e74e9f",
+      "from": "PW/scene-ai.jpg"
+    },
+    "PY": {
+      "src": "/scenes/PY-wide.webp",
+      "small": "/scenes/PY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3a4056",
+      "sha": "308d457e6dee",
+      "from": "PY/scene-ai.jpg"
+    },
+    "QA": {
+      "src": "/scenes/QA-wide.webp",
+      "small": "/scenes/QA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3a4058",
+      "sha": "c7d739f07283",
+      "from": "QA/scene-ai.jpg"
+    },
+    "RE": {
+      "src": "/scenes/RE-wide.webp",
+      "small": "/scenes/RE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3d445c",
+      "sha": "a284ac7aeaec",
+      "from": "RE/scene-ai.jpg"
+    },
+    "RO": {
+      "src": "/scenes/RO-wide.webp",
+      "small": "/scenes/RO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#444660",
+      "sha": "6c43e6876c9d",
+      "from": "RO/scene-ai.jpg"
+    },
+    "RS": {
+      "src": "/scenes/RS-wide.webp",
+      "small": "/scenes/RS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373d57",
+      "sha": "3de0058d3007",
+      "from": "RS/scene-ai.jpg"
+    },
+    "RU": {
+      "src": "/scenes/RU-wide.webp",
+      "small": "/scenes/RU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#979bb2",
+      "sha": "82b2ba645125",
+      "from": "RU/utc+3/scene-ai.jpg"
+    },
+    "RU@utc+0200": {
+      "src": "/scenes/RU-utc+0200-wide.webp",
+      "small": "/scenes/RU-utc+0200-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#4c4353",
+      "sha": "a0ba2bdd41a0",
+      "from": "RU/utc+2/scene-ai.jpg"
+    },
+    "RU@utc+0400": {
+      "src": "/scenes/RU-utc+0400-wide.webp",
+      "small": "/scenes/RU-utc+0400-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#9a9ab0",
+      "sha": "103134c2d0a9",
+      "from": "RU/utc+4/scene-ai.jpg"
+    },
+    "RU@utc+0500": {
+      "src": "/scenes/RU-utc+0500-wide.webp",
+      "small": "/scenes/RU-utc+0500-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0a0f2a",
+      "water": "#8f96b3",
+      "sha": "07e2a5671c94",
+      "from": "RU/utc+5/scene-ai.jpg"
+    },
+    "RU@utc+0600": {
+      "src": "/scenes/RU-utc+0600-wide.webp",
+      "small": "/scenes/RU-utc+0600-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#a2a4bc",
+      "sha": "82396ef26d22",
+      "from": "RU/utc+6/scene-ai.jpg"
+    },
+    "RU@utc+0700": {
+      "src": "/scenes/RU-utc+0700-wide.webp",
+      "small": "/scenes/RU-utc+0700-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132d",
+      "water": "#999cba",
+      "sha": "24ea97b353c3",
+      "from": "RU/utc+7/scene-ai.jpg"
+    },
+    "RU@utc+0800": {
+      "src": "/scenes/RU-utc+0800-wide.webp",
+      "small": "/scenes/RU-utc+0800-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f142d",
+      "water": "#51516f",
+      "sha": "5c800a7f5317",
+      "from": "RU/utc+8/scene-ai.jpg"
+    },
+    "RU@utc+0900": {
+      "src": "/scenes/RU-utc+0900-wide.webp",
+      "small": "/scenes/RU-utc+0900-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#9799b0",
+      "sha": "9436d46ed9f0",
+      "from": "RU/utc+9/scene-ai.jpg"
+    },
+    "RU@utc+1000": {
+      "src": "/scenes/RU-utc+1000-wide.webp",
+      "small": "/scenes/RU-utc+1000-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#555b79",
+      "sha": "edb51111462b",
+      "from": "RU/utc+10/scene-ai.jpg"
+    },
+    "RU@utc+1100": {
+      "src": "/scenes/RU-utc+1100-wide.webp",
+      "small": "/scenes/RU-utc+1100-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e132c",
+      "water": "#9fa1b2",
+      "sha": "aa1fdd3e57b1",
+      "from": "RU/utc+11/scene-ai.jpg"
+    },
+    "RU@utc+1200": {
+      "src": "/scenes/RU-utc+1200-wide.webp",
+      "small": "/scenes/RU-utc+1200-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d132d",
+      "water": "#363854",
+      "sha": "9daf1b60ad39",
+      "from": "RU/utc+12/scene-ai.jpg"
+    },
+    "RW": {
+      "src": "/scenes/RW-wide.webp",
+      "small": "/scenes/RW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#434a3b",
+      "sha": "77c31ed8c35a",
+      "from": "RW/scene-ai.jpg"
+    },
+    "SA": {
+      "src": "/scenes/SA-wide.webp",
+      "small": "/scenes/SA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112c",
+      "water": "#4e4b3c",
+      "sha": "669f8ac5a77c",
+      "from": "SA/scene-ai.jpg"
+    },
+    "SB": {
+      "src": "/scenes/SB-wide.webp",
+      "small": "/scenes/SB-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122d",
+      "water": "#3c435e",
+      "sha": "3452e78b50fd",
+      "from": "SB/scene-ai.jpg"
+    },
+    "SC": {
+      "src": "/scenes/SC-wide.webp",
+      "small": "/scenes/SC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#4e4b5b",
+      "sha": "dad16d973f17",
+      "from": "SC/scene-ai.jpg"
+    },
+    "SD": {
+      "src": "/scenes/SD-wide.webp",
+      "small": "/scenes/SD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b1029",
+      "water": "#875341",
+      "sha": "79f7101f6503",
+      "from": "SD/scene-ai.jpg"
+    },
+    "SE": {
+      "src": "/scenes/SE-wide.webp",
+      "small": "/scenes/SE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c102a",
+      "water": "#343b54",
+      "sha": "3a3739198267",
+      "from": "SE/scene-ai.jpg"
+    },
+    "SG": {
+      "src": "/scenes/SG-wide.webp",
+      "small": "/scenes/SG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3f465b",
+      "sha": "55bd39e089f9",
+      "from": "SG/scene-ai.jpg"
+    },
+    "SH": {
+      "src": "/scenes/SH-wide.webp",
+      "small": "/scenes/SH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#44445c",
+      "sha": "ab501fcac654",
+      "from": "SH/scene-ai.jpg"
+    },
+    "SI": {
+      "src": "/scenes/SI-wide.webp",
+      "small": "/scenes/SI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#414563",
+      "sha": "ed09c9fd1f24",
+      "from": "SI/scene-ai.jpg"
+    },
+    "SJ": {
+      "src": "/scenes/SJ-wide.webp",
+      "small": "/scenes/SJ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#111a31",
+      "water": "#8d91b3",
+      "sha": "31670e7d17a0",
+      "from": "SJ/scene-ai.jpg"
+    },
+    "SK": {
+      "src": "/scenes/SK-wide.webp",
+      "small": "/scenes/SK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3c4058",
+      "sha": "27842987f80c",
+      "from": "SK/scene-ai.jpg"
+    },
+    "SL": {
+      "src": "/scenes/SL-wide.webp",
+      "small": "/scenes/SL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#564b4e",
+      "sha": "f93f470459f1",
+      "from": "SL/scene-ai.jpg"
+    },
+    "SM": {
+      "src": "/scenes/SM-wide.webp",
+      "small": "/scenes/SM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#464246",
+      "sha": "4dd8a620b4ea",
+      "from": "SM/scene-ai.jpg"
+    },
+    "SN": {
+      "src": "/scenes/SN-wide.webp",
+      "small": "/scenes/SN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383e58",
+      "sha": "5ba3cc5898aa",
+      "from": "SN/scene-ai.jpg"
+    },
+    "SO": {
+      "src": "/scenes/SO-wide.webp",
+      "small": "/scenes/SO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b102a",
+      "water": "#3a4255",
+      "sha": "8ed6ee016938",
+      "from": "SO/scene-ai.jpg"
+    },
+    "SR": {
+      "src": "/scenes/SR-wide.webp",
+      "small": "/scenes/SR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#393f58",
+      "sha": "5c0ff5f3d551",
+      "from": "SR/scene-ai.jpg"
+    },
+    "SS": {
+      "src": "/scenes/SS-wide.webp",
+      "small": "/scenes/SS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#151b38",
+      "water": "#2e343e",
+      "sha": "aa00216bf08a",
+      "from": "SS/scene-ai.jpg"
+    },
+    "ST": {
+      "src": "/scenes/ST-wide.webp",
+      "small": "/scenes/ST-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#3c415d",
+      "sha": "29248a1a5d3f",
+      "from": "ST/scene-ai.jpg"
+    },
+    "SV": {
+      "src": "/scenes/SV-wide.webp",
+      "small": "/scenes/SV-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#4f4c48",
+      "sha": "ae428933ebb9",
+      "from": "SV/scene-ai.jpg"
+    },
+    "SX": {
+      "src": "/scenes/SX-wide.webp",
+      "small": "/scenes/SX-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#395f77",
+      "sha": "97a1d8ec4ee4",
+      "from": "SX/scene-ai.jpg"
+    },
+    "SY": {
+      "src": "/scenes/SY-wide.webp",
+      "small": "/scenes/SY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#39373c",
+      "sha": "6dd05329dcb8",
+      "from": "SY/scene-ai.jpg"
+    },
+    "SZ": {
+      "src": "/scenes/SZ-wide.webp",
+      "small": "/scenes/SZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e122c",
+      "water": "#485643",
+      "sha": "0edab65b3c57",
+      "from": "SZ/scene-ai.jpg"
+    },
+    "TC": {
+      "src": "/scenes/TC-wide.webp",
+      "small": "/scenes/TC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#38435d",
+      "sha": "3d90972e33d8",
+      "from": "TC/scene-ai.jpg"
+    },
+    "TD": {
+      "src": "/scenes/TD-wide.webp",
+      "small": "/scenes/TD-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3b3e56",
+      "sha": "229db5072acc",
+      "from": "TD/scene-ai.jpg"
+    },
+    "TF": {
+      "src": "/scenes/TF-wide.webp",
+      "small": "/scenes/TF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3b415d",
+      "sha": "983a7b7ed7e8",
+      "from": "TF/scene-ai.jpg"
+    },
+    "TG": {
+      "src": "/scenes/TG-wide.webp",
+      "small": "/scenes/TG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#4e505a",
+      "sha": "8fe01ba47e77",
+      "from": "TG/scene-ai.jpg"
+    },
+    "TH": {
+      "src": "/scenes/TH-wide.webp",
+      "small": "/scenes/TH-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3f4259",
+      "sha": "4a3bd35b8b6c",
+      "from": "TH/scene-ai.jpg"
+    },
+    "TJ": {
+      "src": "/scenes/TJ-wide.webp",
+      "small": "/scenes/TJ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#263133",
+      "sha": "c496a349b8d8",
+      "from": "TJ/scene-ai.jpg"
+    },
+    "TK": {
+      "src": "/scenes/TK-wide.webp",
+      "small": "/scenes/TK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#34415c",
+      "sha": "b3b1f33aab26",
+      "from": "TK/scene-ai.jpg"
+    },
+    "TL": {
+      "src": "/scenes/TL-wide.webp",
+      "small": "/scenes/TL-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f152e",
+      "water": "#2a3244",
+      "sha": "d8ac83bc8ff0",
+      "from": "TL/scene-ai.jpg"
+    },
+    "TM": {
+      "src": "/scenes/TM-wide.webp",
+      "small": "/scenes/TM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#a19594",
+      "sha": "73c0812f043a",
+      "from": "TM/scene-ai.jpg"
+    },
+    "TN": {
+      "src": "/scenes/TN-wide.webp",
+      "small": "/scenes/TN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#373d5c",
+      "sha": "d3085721a755",
+      "from": "TN/scene-ai.jpg"
+    },
+    "TO": {
+      "src": "/scenes/TO-wide.webp",
+      "small": "/scenes/TO-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#464e5b",
+      "sha": "70c0c241f45f",
+      "from": "TO/scene-ai.jpg"
+    },
+    "TR": {
+      "src": "/scenes/TR-wide.webp",
+      "small": "/scenes/TR-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383d56",
+      "sha": "d508170b677d",
+      "from": "TR/scene-ai.jpg"
+    },
+    "TT": {
+      "src": "/scenes/TT-wide.webp",
+      "small": "/scenes/TT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#333c56",
+      "sha": "70986774fb89",
+      "from": "TT/scene-ai.jpg"
+    },
+    "TV": {
+      "src": "/scenes/TV-wide.webp",
+      "small": "/scenes/TV-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#4f6173",
+      "sha": "52385a920a69",
+      "from": "TV/scene-ai.jpg"
+    },
+    "TW": {
+      "src": "/scenes/TW-wide.webp",
+      "small": "/scenes/TW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c1129",
+      "water": "#313c54",
+      "sha": "cdc074e5eed9",
+      "from": "TW/scene-ai.jpg"
+    },
+    "TZ": {
+      "src": "/scenes/TZ-wide.webp",
+      "small": "/scenes/TZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#393e61",
+      "sha": "2bb85c10dd63",
+      "from": "TZ/scene-ai.jpg"
+    },
+    "UA": {
+      "src": "/scenes/UA-wide.webp",
+      "small": "/scenes/UA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#10162e",
+      "water": "#746c95",
+      "sha": "97783015e123",
+      "from": "UA/scene-ai.jpg"
+    },
+    "UG": {
+      "src": "/scenes/UG-wide.webp",
+      "small": "/scenes/UG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0f1430",
+      "water": "#5d3d2d",
+      "sha": "875d299c58ba",
+      "from": "UG/scene-ai.jpg"
+    },
+    "UM": {
+      "src": "/scenes/UM-wide.webp",
+      "small": "/scenes/UM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#334564",
+      "sha": "f96862bb0c8e",
+      "from": "UM/utc-11/scene-ai.jpg"
+    },
+    "UM@utc-1200": {
+      "src": "/scenes/UM-utc-1200-wide.webp",
+      "small": "/scenes/UM-utc-1200-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0b1028",
+      "water": "#273651",
+      "sha": "43e9b7d5f108",
+      "from": "UM/utc-12/scene-ai.jpg"
+    },
+    "US": {
+      "src": "/scenes/US-wide.webp",
+      "small": "/scenes/US-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#363c57",
+      "sha": "089b67160dfb",
+      "from": "US/utc-5/scene-ai.jpg"
+    },
+    "US@utc-0500@capital-region": {
+      "src": "/scenes/US-utc-0500-capital-region-wide.webp",
+      "small": "/scenes/US-utc-0500-capital-region-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#353e57",
+      "sha": "f6291208dda8",
+      "from": "US/utc-5/capital-region/scene-ai.jpg"
+    },
+    "US@utc-0500@great-lakes": {
+      "src": "/scenes/US-utc-0500-great-lakes-wide.webp",
+      "small": "/scenes/US-utc-0500-great-lakes-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c102a",
+      "water": "#353e55",
+      "sha": "e9543643e80e",
+      "from": "US/utc-5/great-lakes/scene-ai.jpg"
+    },
+    "US@utc-0500@new-england": {
+      "src": "/scenes/US-utc-0500-new-england-wide.webp",
+      "small": "/scenes/US-utc-0500-new-england-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353d57",
+      "sha": "a8c935033df0",
+      "from": "US/utc-5/new-england/scene-ai.jpg"
+    },
+    "US@utc-0500@southeast": {
+      "src": "/scenes/US-utc-0500-southeast-wide.webp",
+      "small": "/scenes/US-utc-0500-southeast-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#36425d",
+      "sha": "3149f38b5973",
+      "from": "US/utc-5/southeast/scene-ai.jpg"
+    },
+    "US@utc-0600": {
+      "src": "/scenes/US-utc-0600-wide.webp",
+      "small": "/scenes/US-utc-0600-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#353d57",
+      "sha": "e99208d65358",
+      "from": "US/utc-6/scene-ai.jpg"
+    },
+    "US@utc-0600@deep-south": {
+      "src": "/scenes/US-utc-0600-deep-south-wide.webp",
+      "small": "/scenes/US-utc-0600-deep-south-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#3f435b",
+      "sha": "5e33d1a899a1",
+      "from": "US/utc-6/deep-south/scene-ai.jpg"
+    },
+    "US@utc-0600@great-plains": {
+      "src": "/scenes/US-utc-0600-great-plains-wide.webp",
+      "small": "/scenes/US-utc-0600-great-plains-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#393e57",
+      "sha": "02dec477e123",
+      "from": "US/utc-6/great-plains/scene-ai.jpg"
+    },
+    "US@utc-0600@texas": {
+      "src": "/scenes/US-utc-0600-texas-wide.webp",
+      "small": "/scenes/US-utc-0600-texas-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#353e58",
+      "sha": "aca4462887a7",
+      "from": "US/utc-6/texas/scene-ai.jpg"
+    },
+    "US@utc-0700": {
+      "src": "/scenes/US-utc-0700-wide.webp",
+      "small": "/scenes/US-utc-0700-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#494558",
+      "sha": "56f09b694b9a",
+      "from": "US/utc-7/scene-ai.jpg"
+    },
+    "US@utc-0700@desert-southwest": {
+      "src": "/scenes/US-utc-0700-desert-southwest-wide.webp",
+      "small": "/scenes/US-utc-0700-desert-southwest-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#614d48",
+      "sha": "1ccfc130430f",
+      "from": "US/utc-7/desert-southwest/scene-ai.jpg"
+    },
+    "US@utc-0800": {
+      "src": "/scenes/US-utc-0800-wide.webp",
+      "small": "/scenes/US-utc-0800-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#343b56",
+      "sha": "dd482d9e7568",
+      "from": "US/utc-8/scene-ai.jpg"
+    },
+    "US@utc-0800@pacific-northwest": {
+      "src": "/scenes/US-utc-0800-pacific-northwest-wide.webp",
+      "small": "/scenes/US-utc-0800-pacific-northwest-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#3e4361",
+      "sha": "7d3c29d144c8",
+      "from": "US/utc-8/pacific-northwest/scene-ai.jpg"
+    },
+    "US@utc-0900": {
+      "src": "/scenes/US-utc-0900-wide.webp",
+      "small": "/scenes/US-utc-0900-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#515c79",
+      "sha": "c026b75f43a3",
+      "from": "US/utc-9/scene-ai.jpg"
+    },
+    "US@utc-1000": {
+      "src": "/scenes/US-utc-1000-wide.webp",
+      "small": "/scenes/US-utc-1000-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#3c405a",
+      "sha": "5b49e0bb5486",
+      "from": "US/utc-10/scene-ai.jpg"
+    },
+    "UY": {
+      "src": "/scenes/UY-wide.webp",
+      "small": "/scenes/UY-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#383d56",
+      "sha": "96b6ab35a9a7",
+      "from": "UY/scene-ai.jpg"
+    },
+    "UZ": {
+      "src": "/scenes/UZ-wide.webp",
+      "small": "/scenes/UZ-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#5f606b",
+      "sha": "95f90cb7f068",
+      "from": "UZ/scene-ai.jpg"
+    },
+    "VA": {
+      "src": "/scenes/VA-wide.webp",
+      "small": "/scenes/VA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#4d4a57",
+      "sha": "485cbb6fae1a",
+      "from": "VA/scene-ai.jpg"
+    },
+    "VC": {
+      "src": "/scenes/VC-wide.webp",
+      "small": "/scenes/VC-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#363c57",
+      "sha": "7d7cd43e69c6",
+      "from": "VC/scene-ai.jpg"
+    },
+    "VE": {
+      "src": "/scenes/VE-wide.webp",
+      "small": "/scenes/VE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#363d57",
+      "sha": "0ce8c4e9dd06",
+      "from": "VE/scene-ai.jpg"
+    },
+    "VG": {
+      "src": "/scenes/VG-wide.webp",
+      "small": "/scenes/VG-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112a",
+      "water": "#343c57",
+      "sha": "1a52816a55df",
+      "from": "VG/scene-ai.jpg"
+    },
+    "VI": {
+      "src": "/scenes/VI-wide.webp",
+      "small": "/scenes/VI-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d112b",
+      "water": "#383e58",
+      "sha": "b4f3e1e2771d",
+      "from": "VI/scene-ai.jpg"
+    },
+    "VN": {
+      "src": "/scenes/VN-wide.webp",
+      "small": "/scenes/VN-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e122c",
+      "water": "#363c57",
+      "sha": "95486d0f044e",
+      "from": "VN/scene-ai.jpg"
+    },
+    "VU": {
+      "src": "/scenes/VU-wide.webp",
+      "small": "/scenes/VU-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d132d",
+      "water": "#3d3d5b",
+      "sha": "84d35218ffac",
+      "from": "VU/scene-ai.jpg"
+    },
+    "WF": {
+      "src": "/scenes/WF-wide.webp",
+      "small": "/scenes/WF-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122c",
+      "water": "#3e435d",
+      "sha": "8214dd9b5942",
+      "from": "WF/scene-ai.jpg"
+    },
+    "WS": {
+      "src": "/scenes/WS-wide.webp",
+      "small": "/scenes/WS-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122d",
+      "water": "#3b4961",
+      "sha": "3df6ae642ce6",
+      "from": "WS/scene-ai.jpg"
+    },
+    "YE": {
+      "src": "/scenes/YE-wide.webp",
+      "small": "/scenes/YE-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#575369",
+      "sha": "a35701d7fe21",
+      "from": "YE/scene-ai.jpg"
+    },
+    "YT": {
+      "src": "/scenes/YT-wide.webp",
+      "small": "/scenes/YT-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d132d",
+      "water": "#46495d",
+      "sha": "aab83b001c17",
+      "from": "YT/scene-ai.jpg"
+    },
+    "ZA": {
+      "src": "/scenes/ZA-wide.webp",
+      "small": "/scenes/ZA-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e1330",
+      "water": "#3a3f5e",
+      "sha": "d0fbb388d2cd",
+      "from": "ZA/scene-ai.jpg"
+    },
+    "ZM": {
+      "src": "/scenes/ZM-wide.webp",
+      "small": "/scenes/ZM-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0e1330",
+      "water": "#373f4f",
+      "sha": "2c1be8e29771",
+      "from": "ZM/scene-ai.jpg"
+    },
+    "ZW": {
+      "src": "/scenes/ZW-wide.webp",
+      "small": "/scenes/ZW-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0c112b",
+      "water": "#5f5641",
+      "sha": "48371ff1a361",
+      "from": "ZW/scene-ai.jpg"
+    }
+  }
+}

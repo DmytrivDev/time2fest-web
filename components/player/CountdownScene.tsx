@@ -22,7 +22,7 @@ import { Button } from '@/components/primitives/Button';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { PostcardArt } from '@/components/stamp/StampArt';
-import { WideSceneArt } from './WideSceneArt';
+import { WideSceneArt, type WideSceneRaster } from './WideSceneArt';
 import wideCss from './WideSceneArt.module.css';
 import type { Country, Ms } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
@@ -60,8 +60,8 @@ export interface CountdownSceneProps {
   artSrc?: string;
   /** Точка фокусу сцени з файла (`object-position`); типово — центр. */
   artPosition?: string;
-  /** Сцена з файла — широка (480×200): кадрування за правим краєм, тло неба й води у вузькій рамці (`WideSceneArt`). */
-  artWide?: { sky?: string; water?: string };
+  /** Сцена з файла — широка (SVG 480×200 чи растр, `raster`): кадрування за правим краєм, тло неба й води у вузькій рамці (`WideSceneArt`). */
+  artWide?: { sky?: string; water?: string; raster?: WideSceneRaster };
   /** `false` — без «Як святкують» на сцені: сторінка показує традиції окремою карткою нижче (передстартовий сайт). */
   traditions?: boolean;
   /** Рядок під відліком (передстартовий сайт: «Ближче до святкування тут з’явиться трансляція»). */
@@ -198,7 +198,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
       className={cn('@container relative size-full min-h-player-min-height overflow-hidden bg-surface-raised', className, fs.pseudo && 'fixed! inset-0 z-50 h-dvh! w-screen!')}
     >
       {art && artSrc && artWide ? (
-        <WideSceneArt src={artSrc} sky={artWide.sky} water={artWide.water} />
+        <WideSceneArt src={artSrc} sky={artWide.sky} water={artWide.water} raster={artWide.raster} />
       ) : art && artSrc ? (
         // eslint-disable-next-line @next/next/no-img-element -- статичний SVG сцени
         <img

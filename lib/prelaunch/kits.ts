@@ -2,9 +2,11 @@
  * Набори «країна + пояс» (конвеєр «Країни», `docs/site/country-kit.md`) у передстартовому сайті: ключ одиниці, іконки
  * традицій, сцени з файлів.
  */
+import type { WideSceneRaster } from '@/components/player/WideSceneArt';
 import type { IconName } from '@/components/primitives/Icon';
 import { pageUnitKey } from '@time2fest/rules/pages';
 import scenesJson from '@/content/prelaunch/scenes/index.json';
+import rasterJson from '@/content/prelaunch/scenes/raster.json';
 
 /**
  * Ключ одиниці: `JP` (країна з одним поясом чи головний пояс) або `BR@utc-0400` (інший пояс багатопоясної країни);
@@ -75,8 +77,37 @@ export interface SceneFile {
   src: string;
   /** Для `object-position`, напр. `50% 0%` (лише сцена 3:2). */
   position: string;
-  /** Широка сцена 480×200: кадрування за правим краєм (`WideSceneArt`), кольори тла для вузької рамки. */
-  wide?: { sky?: string; water?: string };
+  /**
+   * Широка сцена (SVG 480×200 чи растр): кадрування за правим краєм (`WideSceneArt`), кольори тла для вузької рамки;
+   * `raster` — растрова сцена (`raster.json`): `src` — webp 1920, `raster.small` — webp 800 для `srcSet`.
+   */
+  wide?: { sky?: string; water?: string; raster?: WideSceneRaster };
+}
+
+/** Запис `raster.json` (генерує `scripts/prelaunch/scene-raster.mjs` із затверджених `scene2` панелі). */
+export interface RasterEntry {
+  src: string;
+  small: string;
+  width: number;
+  height: number;
+  sky: string;
+  water: string;
+}
+
+/**
+ * Растрові сцени (Nano Banana 3; рішення власника 2026-12-17 — проба, 2026-12-18 — усі 303 одиниці): ключ як в
+ * `index.json`. Є растр — сторінка, паспорт, графік, вечірка, кімната й картки «поділитись» показують його, SVG не
+ * вантажиться (у збірку SVG іде лише для ключів без растру).
+ */
+export const SCENE_RASTER = (rasterJson as { scenes: Record<string, RasterEntry> }).scenes;
+
+/** Растр → сцена: широка (кадрування за правим краєм), кольори верху неба й низу води растру для вузької рамки. */
+export function rasterScene(r: RasterEntry): SceneFile {
+  return {
+    src: r.src,
+    position: 'right center',
+    wide: { sky: r.sky, water: r.water, raster: { small: r.small, width: r.width, height: r.height } },
+  };
 }
 
 /**
@@ -84,8 +115,11 @@ export interface SceneFile {
  * (тоді вбудована сцена `PostcardArt`, якщо є, або сторінка без сцени).
  */
 export function sceneFile(iso: string, zoneId: string, mainZone: boolean, regionId?: string): SceneFile | undefined {
-  const entry = SCENES[unitKey(iso, zoneId, regionId)] ?? (mainZone ? SCENES[iso] : undefined);
-  return entry ? sceneOf(entry) : undefined;
+  const unit = unitKey(iso, zoneId, regionId);
+  const key = SCENES[unit] ? unit : mainZone && SCENES[iso] ? iso : undefined;
+  if (!key) return undefined;
+  const raster = SCENE_RASTER[key];
+  return raster ? rasterScene(raster) : sceneOf(SCENES[key]!);
 }
 
 /** Запис `index.json` → сцена для сторінки (окремо — для тестів формату). */
