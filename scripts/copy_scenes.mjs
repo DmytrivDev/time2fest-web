@@ -11,7 +11,7 @@ if (!fs.existsSync(out)) throw new Error(`copy_scenes: немає теки ${out
 fs.mkdirSync(path.join(out, 'scenes'), { recursive: true });
 let n = 0;
 for (const f of fs.readdirSync(src)) {
-  if (!f.endsWith('.svg')) continue;
+  if (!/\.(svg|webp)$/.test(f)) continue;
   fs.copyFileSync(path.join(src, f), path.join(out, 'scenes', f));
   n += 1;
 }

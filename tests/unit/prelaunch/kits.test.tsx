@@ -3,7 +3,7 @@ import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { HowToCard } from '@/components/live/HowToCard';
-import { kitIcon, sceneFile, sceneOf, unitKey } from '@/lib/prelaunch/kits';
+import { kitIcon, SCENE_RASTER, sceneFile, sceneOf, unitKey } from '@/lib/prelaunch/kits';
 import { describedIsos } from '@/lib/prelaunch/siteData';
 import { renderWithApp } from '../_support/render';
 
@@ -37,6 +37,15 @@ describe('набори країн', () => {
     expect(sceneFile('TH', 'utc+0700', true)).toMatchObject({ src: '/scenes/TH-wide.svg' });
     expect(sceneFile('UM', 'utc-1100', true)).toMatchObject({ src: '/scenes/UM-wide.svg' }); // UM — останній набір (2026-12-11)
     expect(sceneFile('ZZ', 'utc+0000', true)).toBeUndefined(); // країна без файла
+  });
+
+  it('растрова сцена зі списку SCENE_RASTER: webp замість SVG на сторінці, SVG лишається в src', () => {
+    expect(sceneFile('JP', 'utc+0900', true)).toMatchObject({
+      src: '/scenes/JP-wide.svg',
+      wide: { raster: '/scenes/JP-wide.webp', sky: SCENE_RASTER.JP!.sky },
+    });
+    expect(sceneFile('BR', 'utc-0400', false)?.wide?.raster).toBeUndefined(); // інший пояс — свій SVG
+    expect(sceneFile('FR', 'utc+0100', true)?.wide?.raster).toBeUndefined();
   });
 
   it('запис сцени: шлях 3:2 — верх по центру; широка — правий край і кольори тла; фокус 3:2 — свій', () => {

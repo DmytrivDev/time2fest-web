@@ -61,7 +61,7 @@ export interface CountdownSceneProps {
   /** Точка фокусу сцени з файла (`object-position`); типово — центр. */
   artPosition?: string;
   /** Сцена з файла — широка (480×200): кадрування за правим краєм, тло неба й води у вузькій рамці (`WideSceneArt`). */
-  artWide?: { sky?: string; water?: string };
+  artWide?: { sky?: string; water?: string; raster?: string };
   /** `false` — без «Як святкують» на сцені: сторінка показує традиції окремою карткою нижче (передстартовий сайт). */
   traditions?: boolean;
   /** Рядок під відліком (передстартовий сайт: «Ближче до святкування тут з’явиться трансляція»). */
@@ -198,7 +198,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
       className={cn('@container relative size-full min-h-player-min-height overflow-hidden bg-surface-raised', className, fs.pseudo && 'fixed! inset-0 z-50 h-dvh! w-screen!')}
     >
       {art && artSrc && artWide ? (
-        <WideSceneArt src={artSrc} sky={artWide.sky} water={artWide.water} />
+        <WideSceneArt src={artSrc} sky={artWide.sky} water={artWide.water} raster={artWide.raster} />
       ) : art && artSrc ? (
         // eslint-disable-next-line @next/next/no-img-element -- статичний SVG сцени
         <img

@@ -76,16 +76,34 @@ export interface SceneFile {
   /** Для `object-position`, напр. `50% 0%` (лише сцена 3:2). */
   position: string;
   /** Широка сцена 480×200: кадрування за правим краєм (`WideSceneArt`), кольори тла для вузької рамки. */
-  wide?: { sky?: string; water?: string };
+  wide?: { sky?: string; water?: string; raster?: string };
 }
+
+/**
+ * Растрові сцени (Nano Banana 3, проба 2026-12-16, рішення власника 2026-12-17): одиниця зі списку показує на сторінці
+ * растр `/scenes/<ключ>-wide.webp` замість SVG; SVG лишається для листівок «поділитись». Ключ — як у `index.json`
+ * (`JP`, `BR@utc-0400`). Щоб повернути SVG — прибрати рядок; щоб додати країну — дописати рядок і покласти webp.
+ * `sky` і `water` — кольори верху неба й низу води растру для вузької рамки.
+ */
+export const SCENE_RASTER: Readonly<Record<string, { sky: string; water: string }>> = {
+  JP: { sky: '#0f142d', water: '#383d58' },
+  UA: { sky: '#10162e', water: '#726c95' },
+  NZ: { sky: '#0f142d', water: '#3d4065' },
+  AU: { sky: '#0f142c', water: '#454662' },
+  BR: { sky: '#111a39', water: '#303650' },
+};
 
 /**
  * Сцена одиниці з файла: спершу поясу (`BR@utc-0400`; з `regionId` — регіону, `US@utc-0500@new-england`), для головного поясу — і країни (`JP`). Немає — `undefined`
  * (тоді вбудована сцена `PostcardArt`, якщо є, або сторінка без сцени).
  */
 export function sceneFile(iso: string, zoneId: string, mainZone: boolean, regionId?: string): SceneFile | undefined {
-  const entry = SCENES[unitKey(iso, zoneId, regionId)] ?? (mainZone ? SCENES[iso] : undefined);
-  return entry ? sceneOf(entry) : undefined;
+  const unit = unitKey(iso, zoneId, regionId);
+  const key = SCENES[unit] ? unit : mainZone && SCENES[iso] ? iso : undefined;
+  if (!key) return undefined;
+  const scene = sceneOf(SCENES[key]!);
+  const raster = SCENE_RASTER[key];
+  return raster && scene.wide ? { ...scene, wide: { ...raster, raster: `/scenes/${key}-wide.webp` } } : scene;
 }
 
 /** Запис `index.json` → сцена для сторінки (окремо — для тестів формату). */

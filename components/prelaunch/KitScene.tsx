@@ -24,7 +24,7 @@ export function KitSceneArt({ scene, className }: { scene: SceneFile; className?
   if (scene.wide) {
     return (
       <span className={cn(s.fill, className)} data-kit-scene="wide">
-        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} />
+        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} raster={scene.wide.raster} />
       </span>
     );
   }

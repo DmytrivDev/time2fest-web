@@ -50,3 +50,25 @@
     max-width: none;
   }
 }
+
+/* Растрова сцена (`SCENE_RASTER`, 1920×823 ≈ 2,33:1): на вузькій рамці — `cover` замість `fill`, щоб не розтягувати;
+   пам'ятка праворуч, тож прив'язка до правого нижнього краю. */
+@container (max-aspect-ratio: 3 / 2) {
+  .raster {
+    aspect-ratio: 1920 / 823;
+    object-fit: cover;
+    object-position: right bottom;
+  }
+}
+/* М'який темний градієнт ліворуч під відліком і назвою (лише для растру: він світліший і детальніший за SVG). */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(8 10 26 / 0.62) 0%, rgb(8 10 26 / 0.38) 30%, rgb(8 10 26 / 0) 58%);
+  pointer-events: none;
+}
+@container (max-aspect-ratio: 3 / 2) {
+  .shade {
+    background: linear-gradient(to right, rgb(8 10 26 / 0.55) 0%, rgb(8 10 26 / 0.2) 55%, rgb(8 10 26 / 0) 75%);
+  }
+}

@@ -95,7 +95,7 @@ const prelaunchScenes = path.join(root, 'content', 'prelaunch', 'scenes');
 if (fs.existsSync(prelaunchScenes)) {
   fs.mkdirSync(path.join(out, 'scenes'), { recursive: true });
   for (const f of fs.readdirSync(prelaunchScenes))
-    if (f.endsWith('.svg')) fs.copyFileSync(path.join(prelaunchScenes, f), path.join(out, 'scenes', f));
+    if (/\.(svg|webp)$/.test(f)) fs.copyFileSync(path.join(prelaunchScenes, f), path.join(out, 'scenes', f));
 }
 // Відео й фото лише для домену (банер тощо) лежать поза `public/`, щоб не потрапити в демо.
 const prelaunchMedia = path.join(root, 'content', 'prelaunch', 'media');
