@@ -2,7 +2,6 @@
  * Набори «країна + пояс» (конвеєр «Країни», `docs/site/country-kit.md`) у передстартовому сайті: ключ одиниці, іконки
  * традицій, сцени з файлів.
  */
-import type { WideSceneRaster } from '@/components/player/WideSceneArt';
 import type { IconName } from '@/components/primitives/Icon';
 import { pageUnitKey } from '@time2fest/rules/pages';
 import scenesJson from '@/content/prelaunch/scenes/index.json';
@@ -82,6 +81,13 @@ export interface SceneFile {
    * `raster` — растрова сцена (`raster.json`): `src` — webp 1920, `raster.small` — webp 800 для `srcSet`.
    */
   wide?: { sky?: string; water?: string; raster?: WideSceneRaster };
+}
+
+/** Растрова сцена: мала копія для `srcSet` і розмір повної. */
+export interface WideSceneRaster {
+  small: string;
+  width: number;
+  height: number;
 }
 
 /** Запис `raster.json` (генерує `scripts/prelaunch/scene-raster.mjs` із затверджених `scene2` панелі). */

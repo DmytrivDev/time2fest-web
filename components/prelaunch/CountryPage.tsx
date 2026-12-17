@@ -28,6 +28,7 @@ import { mediaAlt, usePrefest } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
 import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
+import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
 import { pageOptionId } from '@/components/country/countryHelpers';
 import type { Locale } from '@/i18n/locales';
 import { countryPagesOf, mainPage, pageBySlug, pageInOf, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
@@ -195,6 +196,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 artSrc={sceneSrc?.src}
                 artPosition={sceneSrc?.position}
                 artWide={sceneSrc?.wide}
+                artNode={isRasterScene(sceneSrc) ? <RasterSceneArt scene={sceneSrc} /> : undefined}
                 traditions={false}
                 note={t('streamSoon')}
                 placeNotes={splitNotes}

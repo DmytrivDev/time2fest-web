@@ -40,6 +40,7 @@ import { useNow } from '@/lib/time/TimeProvider';
 import pg from './site.module.css';
 import r from './roomInfo.module.css';
 import { kitSceneFor } from './KitScene';
+import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
 import { SiteShell } from './SiteShell';
 
 /**
@@ -229,6 +230,7 @@ function Body() {
                       artSrc={w.scene?.src}
                       artPosition={w.scene?.position}
                       artWide={w.scene?.wide}
+                      artNode={isRasterScene(w.scene) ? <RasterSceneArt scene={w.scene} sizes="(max-width: 768px) 100vw, 40vw" /> : undefined}
                       traditions={false}
                       className="aspect-video"
                     />

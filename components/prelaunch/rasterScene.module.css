@@ -1,0 +1,50 @@
+/*
+ * Растрова сцена (`RasterSceneArt`, 1920×823 ≈ 2,33:1; пам'ятка — у правій третині). Блок — контейнер розміру:
+ * - рамка від 1:1 і ширша (сторінка країни, кімната, паспорт, «Мій графік», вечірка): `cover` на всю рамку з прив'язкою
+ *   праворуч — пам'ятка в кадрі (у 3:2 видно праві 64 % кадру, у 1:1 — праві 43 %);
+ * - портрет (на весь екран на телефоні): смуга в пропорціях растру нижче середини, як у SVG (`WideSceneArt`);
+ *   над і під нею — колір верху неба й низу води растру.
+ */
+.box {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--scene-sky, #151a36) 0%,
+    var(--scene-sky, #151a36) 45%,
+    var(--scene-water, #0e1430) 55%,
+    var(--scene-water, #0e1430) 100%
+  );
+}
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: right center;
+}
+@container (max-aspect-ratio: 1 / 1) {
+  .img {
+    inset: auto 0 16cqh auto;
+    width: 160cqw;
+    height: auto;
+    aspect-ratio: 1920 / 823;
+    object-position: right bottom;
+  }
+}
+/* М'який темний градієнт ліворуч під відліком і назвою (растр світліший і детальніший за SVG). */
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgb(8 10 26 / 0.62) 0%, rgb(8 10 26 / 0.38) 30%, rgb(8 10 26 / 0) 58%);
+  pointer-events: none;
+}
+@container (max-aspect-ratio: 3 / 2) {
+  .shade {
+    background: linear-gradient(to right, rgb(8 10 26 / 0.55) 0%, rgb(8 10 26 / 0.2) 55%, rgb(8 10 26 / 0) 75%);
+  }
+}

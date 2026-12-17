@@ -13,7 +13,7 @@
  * весь екран (`SceneMidnight`).
  */
 import { useTranslations } from 'next-intl';
-import { useId, useRef } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/components/primitives/cn';
 import home from '@/components/live/home.module.css';
@@ -22,7 +22,7 @@ import { Button } from '@/components/primitives/Button';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { PostcardArt } from '@/components/stamp/StampArt';
-import { WideSceneArt, type WideSceneRaster } from './WideSceneArt';
+import { WideSceneArt } from './WideSceneArt';
 import wideCss from './WideSceneArt.module.css';
 import type { Country, Ms } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
@@ -60,8 +60,10 @@ export interface CountdownSceneProps {
   artSrc?: string;
   /** Точка фокусу сцени з файла (`object-position`); типово — центр. */
   artPosition?: string;
-  /** Сцена з файла — широка (SVG 480×200 чи растр, `raster`): кадрування за правим краєм, тло неба й води у вузькій рамці (`WideSceneArt`). */
-  artWide?: { sky?: string; water?: string; raster?: WideSceneRaster };
+  /** Сцена з файла — широка (480×200): кадрування за правим краєм, тло неба й води у вузькій рамці (`WideSceneArt`). */
+  artWide?: { sky?: string; water?: string };
+  /** Готова сцена замість `artSrc` (передстартовий сайт: растр `RasterSceneArt`); `artWide` лишає вузьку колонку тексту. */
+  artNode?: ReactNode;
   /** `false` — без «Як святкують» на сцені: сторінка показує традиції окремою карткою нижче (передстартовий сайт). */
   traditions?: boolean;
   /** Рядок під відліком (передстартовий сайт: «Ближче до святкування тут з’явиться трансляція»). */
@@ -73,9 +75,9 @@ export interface CountdownSceneProps {
   placeNotes?: string[];
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, traditions, note, placeNotes }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, placeNotes }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} traditions={traditions} note={note} placeNotes={placeNotes} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} placeNotes={placeNotes} />;
 }
 
 /**
@@ -168,7 +170,7 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = false, art = true, artSrc, artPosition, artWide, traditions: withTraditions = true, note, placeNotes }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = false, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note, placeNotes }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const titleId = useId();
   // Планшет: назва міста — цілим словом (на 1024 рвалась «Фернанду-ді- / Норонья», 2026-11-10). Поза планшетом —
@@ -197,8 +199,10 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
       data-midnight-phase={phase.kind}
       className={cn('@container relative size-full min-h-player-min-height overflow-hidden bg-surface-raised', className, fs.pseudo && 'fixed! inset-0 z-50 h-dvh! w-screen!')}
     >
-      {art && artSrc && artWide ? (
-        <WideSceneArt src={artSrc} sky={artWide.sky} water={artWide.water} raster={artWide.raster} />
+      {art && artNode ? (
+        artNode
+      ) : art && artSrc && artWide ? (
+        <WideSceneArt src={artSrc} sky={artWide.sky} water={artWide.water} />
       ) : art && artSrc ? (
         // eslint-disable-next-line @next/next/no-img-element -- статичний SVG сцени
         <img
