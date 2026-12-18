@@ -323,4 +323,4 @@ jobs:
           node head/scripts/site/demo-allow.mjs paths "$RUNNER_TEMP/paths-base.txt" "$RUNNER_TEMP/paths-head.txt"
           node head/scripts/site/css-fingerprint.mjs base/out-demo --out "$RUNNER_TEMP/css-base.json"
           node head/scripts/site/css-fingerprint.mjs head/out-demo --out "$RUNNER_TEMP/css-head.json"
-          node head/scripts/site/demo-allow.mjs css "$RUNNER_TEMP/css-base.json" "$RUNNER_TEMP/css-head.json"
+          node head/scripts/site/demo-allow.mjs css "$RUNNER_TEMP/css-base.json" "$RUNNER_TEMP/css-head.json" base/out-demo head/out-demo

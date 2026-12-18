@@ -42,16 +42,16 @@ function Who({ route, size }: { route: SharedRoute; size: number }) {
 }
 
 /** `plain` — без заголовка з ніком (посилання не діє): лише текст і «Оформити Новорічний пас». */
-function OwnerPanel({ route, block = false, plain = false }: { route: SharedRoute; block?: boolean; plain?: boolean }) {
+function OwnerPanel({ route, boxed = false, plain = false }: { route: SharedRoute; boxed?: boolean; plain?: boolean }) {
   const t = useTranslations('schedulePage.share');
   const getPass = useGetPass();
   return (
-    <div className={cn(sh.ownerPanel, block && sh.ownerBlock)} data-route-owner={block ? 'block' : 'window'}>
-      {block && !plain ? (
+    <div className={cn(sh.ownerPanel, boxed && sh.ownerBlock)} data-route-owner={boxed ? 'block' : 'window'}>
+      {boxed && !plain ? (
         <p className={sh.ownerTitle}>{t.rich('pageTitle', { who: () => <Who route={route} size={22} /> })}</p>
       ) : null}
       {/* У вікні без графіка текст уже в заголовку вікна. */}
-      {plain && !block ? null : <p className={sh.ownerText}>{t('panelText')}</p>}
+      {plain && !boxed ? null : <p className={sh.ownerText}>{t('panelText')}</p>}
       <button type="button" onClick={() => getPass()} className={cn('t2f-focus t2f-press', sh.btnCoral)} data-action="get-pass">
         {t('getPass')}
       </button>
@@ -122,7 +122,7 @@ export function SharedSchedulePage() {
           <h1 className={s.h1}>{state === 'gone' ? tS('gone') : tS('loadError')}</h1>
           {state === 'gone' ? <p className={s.subtitle}>{tS('goneText')}</p> : null}
         </header>
-        {chatColumn ? null : <OwnerPanel route={route} block plain />}
+        {chatColumn ? null : <OwnerPanel route={route} boxed plain />}
         <PageChat />
       </div>
     );
@@ -192,7 +192,7 @@ export function SharedSchedulePage() {
         ) : null}
       </section>
 
-      {chatColumn ? null : <OwnerPanel route={route} block />}
+      {chatColumn ? null : <OwnerPanel route={route} boxed />}
       <PageChat />
     </div>
   );
