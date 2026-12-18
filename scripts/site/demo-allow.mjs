@@ -27,6 +27,8 @@ export function isAllowed(path, slugs = multiZoneSlugs()) {
   const p = '/' + path.replace(/^\.?\/+/, '').replace(/^(uk|en|es|fr)\//, '');
   const base = p.split('/').pop() ?? '';
   if (/^sitemap/i.test(base) || base === '_redirects') return true;
+  // SPEC-26: пас у подарунок — нова закрита сторінка друга `/gift/` і картка оформлення на `/pass/` (вибір, поля, вікно).
+  if (/^\/(gift|pass)(\/|$)/.test(p)) return true;
   const m = /^\/country\/([^/]+)(?:\/|$)/.exec(p);
   return !!m && slugs.includes(m[1]);
 }
@@ -43,7 +45,7 @@ export function diffPaths(a, b) {
 function report(diffs, slugs) {
   const allowed = diffs.filter((d) => isAllowed(d.replace(/^[^:]+:\s*/, ''), slugs));
   const rest = diffs.filter((d) => !allowed.includes(d));
-  console.log(`allowed differences (multi-zone country pages, sitemap*, _redirects): ${allowed.length}`);
+  console.log(`allowed differences (multi-zone country pages, sitemap*, _redirects, SPEC-26 /gift/ and /pass/): ${allowed.length}`);
   if (rest.length) {
     console.log(rest.join('\n'));
     console.log(`${rest.length} difference(s) outside the allow-list`);
