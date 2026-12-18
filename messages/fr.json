@@ -1938,7 +1938,7 @@
       "q3": "Comment me faire rembourser ?",
       "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : nous te remboursons l’intégralité du prix, quel que soit le motif, même si tu as déjà utilisé le Pass. Un paiement erroné (un deuxième Pass pour le même compte ou e-mail, un montant qui ne correspond pas à la commande) est remboursé automatiquement. Après un remboursement, le Pass est désactivé ; supprimer ton compte ne rembourse pas le paiement à lui seul. Détails dans « Paiement et remboursement ».",
       "q4": "Peut-on offrir un Pass ?",
-      "a4": "Pas pour le moment : le Pass appartient à la personne qui a payé. Il fonctionne sur l’appareil du paiement et se rattache au premier compte auquel tu te connectes ici (une seule fois)."
+      "a4": "Oui. Dans la carte du pass, choisis « En cadeau », signe le cadeau et paie. Tu reçois un lien pour ton ami et un certificat PDF avec un QR code. Ton ami ouvre le lien, se connecte - et le pass est sur son compte."
     },
     "window": {
       "title": "Pass Nouvel An",
@@ -2029,6 +2029,7 @@
       "checking": "Vérification de ton paiement…",
       "pending": "On attend la confirmation de Creem, en général moins d’une minute.",
       "paidPass": "Paiement confirmé : ton Pass Nouvel An est activé.",
+      "paidGift": "Paiement confirmé - ton cadeau est prêt.",
       "declined": "Le paiement n’a pas abouti et tu n’as rien payé. Tu peux réessayer.",
       "cancelled": "Paiement annulé : tu n’as rien payé.",
       "expired": "Le délai de paiement est dépassé : la commande est fermée et tu n’as rien payé.",
@@ -3042,6 +3043,10 @@
       "help": {
         "title": "Aide — questions fréquentes",
         "description": "Réponses aux questions fréquentes sur Time2Fest : diffusions, chat, passeport, Pass Nouvel An et paiement."
+      },
+      "gift": {
+        "title": "Un pass du Nouvel An en cadeau",
+        "description": "On t'a offert un pass du Nouvel An Time2Fest. Connecte-toi - et le pass sera sur ton compte."
       }
     },
     "header": {
@@ -3458,6 +3463,109 @@
     },
     "country": {
       "title": "{country} — Nouvel An en direct"
+    }
+  },
+  "gift": {
+    "choice": {
+      "label": "Pour qui est le pass",
+      "self": "Pour moi",
+      "gift": "En cadeau",
+      "howto": "Comment offrir un pass"
+    },
+    "form": {
+      "guestTitle": "Confirme ton e-mail pour offrir un pass",
+      "guestNote": "Pas besoin de créer de compte : Google ou un code par e-mail suffit. Une copie du lien pour ton ami et le certificat arriveront à cette adresse.",
+      "recipientLabel": "Prénom de ton ami",
+      "recipientHint": "Facultatif. Le message du certificat commencera par lui.",
+      "signatureLabel": "De la part de",
+      "signatureHint": "Cette signature figurera sur le certificat. Par exemple : « Maman et papa ».",
+      "signatureNeeded": "Ajoute une signature pour payer.",
+      "accountNote": "Après le paiement, le lien pour ton ami et le certificat apparaîtront ici, et une copie arrivera à cette adresse.",
+      "pay": "Acheter le pass en cadeau - {price}",
+      "giftMore": "Acheter un pass en cadeau",
+      "giftMoreNote": "Tu as déjà ton pass - et tu peux en offrir un à un ami."
+    },
+    "ready": {
+      "windowTitle": "Ton cadeau est prêt",
+      "status": "Paiement confirmé",
+      "title": "Ton cadeau est prêt !",
+      "text": "Envoie le lien ou le certificat à ton ami. Il l'ouvre, se connecte - et le pass est à lui. Le lien ne fonctionne qu'une fois.",
+      "to": "Pour : {name}",
+      "from": "De : {signature}",
+      "copy": "Copier le lien pour ton ami",
+      "copied": "Lien copié",
+      "copyFailed": "Impossible de copier - sélectionne le lien et copie-le à la main.",
+      "pdf": "Télécharger le certificat (PDF)",
+      "pdfBusy": "Préparation du certificat…",
+      "pdfFailed": "Impossible de créer le certificat. Réessaie.",
+      "emailNote": "Nous avons envoyé une copie du lien et du certificat à <b>{email}</b>.",
+      "refundNote": "Un remboursement reste possible tant que ton ami n'a pas activé le cadeau.",
+      "more": "Offrir un autre pass",
+      "done": "Terminé",
+      "loading": "Chargement de ton cadeau…",
+      "missing": "Nous ne trouvons pas encore le cadeau. Le lien est dans l'e-mail - vérifie ta boîte.",
+      "activated": "Ton ami a activé le cadeau - le pass est à lui.",
+      "revoked": "Le cadeau est annulé : l'argent a été remboursé et le lien ne fonctionne plus.",
+      "noticeLabel": "Ton cadeau est prêt",
+      "noticeHide": "Masquer"
+    },
+    "howto": {
+      "title": "Comment offrir un pass",
+      "s1t": "Choisis « En cadeau »",
+      "s1": "Dans la carte du pass, au-dessus du paiement.",
+      "s2t": "Signe le cadeau",
+      "s2": "Le prénom de ton ami est facultatif. Ta signature figurera sur le certificat.",
+      "s3t": "Confirme ton e-mail et paie",
+      "s3": "Google ou un code par e-mail - sans inscription. Paiement de {price} sur la page Creem.",
+      "s4t": "Transmets le cadeau",
+      "s4": "Copie le lien ou télécharge le certificat PDF avec un QR code. Une copie arrive dans ta boîte.",
+      "note": "Ton ami ouvre le lien, se connecte - et le pass est à lui. Le lien ne fonctionne qu'une fois. Si ton ami a déjà un pass, le lien reste valable - transfère-le à quelqu'un d'autre.",
+      "ok": "Compris"
+    },
+    "claim": {
+      "metaTitle": "Un pass du Nouvel An en cadeau - Time2Fest",
+      "eyebrow": "Cadeau",
+      "loading": "Ouverture de ton cadeau…",
+      "hello": "Salut, {name} !",
+      "title": "Ce pass est un cadeau pour toi",
+      "from": "De : <b>{signature}</b>",
+      "lead": "Le pass du Nouvel An Time2Fest pour la fête 2026/27. Connecte-toi - et le pass sera sur ton compte.",
+      "signInTitle": "Connecte-toi pour recevoir ton pass",
+      "activateAs": "Le pass ira sur <b>{email}</b>.",
+      "activate": "Recevoir le pass",
+      "activating": "Activation…",
+      "notYou": "Ce n'est pas toi ?",
+      "doneTitle": "Le pass est à toi - bonne année !",
+      "doneText": "Le pass est sur <b>{email}</b>. Il vaut pour toute la fête 2026/27.",
+      "toHome": "Accueil",
+      "toPass": "Ce que donne le pass",
+      "usedTitle": "Ce cadeau est déjà activé",
+      "usedText": "Le lien ne fonctionne qu'une fois. Si c'est toi qui l'as activé, le pass est déjà sur ton compte.",
+      "ownedTitle": "Tu as déjà un pass",
+      "ownedText": "Transfère le cadeau à quelqu'un d'autre - le lien fonctionne toujours.",
+      "revokedTitle": "Ce cadeau a été annulé",
+      "revokedText": "L'argent a été remboursé, le lien ne fonctionne donc plus.",
+      "expiredTitle": "Ce cadeau a expiré",
+      "expiredText": "La fête 2026/27 est terminée - le pass ne peut plus être activé.",
+      "missingTitle": "Cadeau introuvable",
+      "missingText": "Ouvre le lien en entier, avec la partie après « # ». Tu peux le copier depuis l'e-mail ou le certificat.",
+      "errorTitle": "Impossible d'ouvrir le cadeau",
+      "errorText": "Vérifie ta connexion et réessaie.",
+      "limitedText": "Trop d'essais. Réessaie un peu plus tard.",
+      "retry": "Réessayer"
+    },
+    "cert": {
+      "title": "Certificat cadeau",
+      "hello": "Salut, {name} !",
+      "lead": "Ce pass est un cadeau pour toi",
+      "pass": "Pass du Nouvel An 2026/27",
+      "perksTitle": "Ce que donne le pass",
+      "wish": "Que cette fête dure longtemps : minuit après minuit, pays après pays - accueille le Nouvel An avec le monde entier !",
+      "from": "De",
+      "howTitle": "Comment recevoir le pass",
+      "how": "Ouvre le lien ou vise le QR code avec ton appareil photo et connecte-toi - avec Google ou un code par e-mail. Le pass arrive directement sur ton compte.",
+      "once": "Le lien ne fonctionne qu'une fois.",
+      "file": "time2fest-cadeau"
     }
   }
 }

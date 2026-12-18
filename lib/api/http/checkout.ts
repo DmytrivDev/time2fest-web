@@ -9,7 +9,21 @@
  *   перечитування незавершених замовлень → подія на кожне.
  * - `baseUrl` — префікс адрес (`''` — той самий origin, як передстартова збірка). `dev` немає: підтверджує вебхук.
  */
-import { isCheckoutStartResponse, isFinalOrder, isOrder, isOrderEvent, isOrderList, parseSession, type Order } from '@time2fest/contracts';
+import {
+  isCheckoutStartResponse,
+  isFinalOrder,
+  isGiftClaimResult,
+  isGiftList,
+  isGiftPublic,
+  isOrder,
+  isOrderEvent,
+  isOrderList,
+  parseSession,
+  type Gift,
+  type GiftClaimResult,
+  type GiftPublic,
+  type Order,
+} from '@time2fest/contracts';
 import type { CheckoutService } from '../contracts/checkout';
 import { fail, ok, type ApiResult } from '../result';
 import { errorOf } from './errors';
@@ -22,6 +36,9 @@ export const CHECKOUT_URLS = {
   status: (orderId: string) => `/api/orders/${encodeURIComponent(orderId)}`,
   cancel: (orderId: string) => `/api/orders/${encodeURIComponent(orderId)}/cancel`,
   open: '/api/me/orders?open=1',
+  gifts: '/api/me/gifts',
+  giftLookup: '/api/gifts/lookup',
+  giftClaim: '/api/gifts/claim',
 } as const;
 
 /** Адреса читання сесії (акаунт для особистого каналу); та сама, що в адаптері входу, але без його модуля — див. `./errors`. */
@@ -100,6 +117,10 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
   const parseOrder = (v: unknown): Order | null => (isOrder(v) ? (v as Order) : null);
   const parseStart = (v: unknown) => (isCheckoutStartResponse(v) ? (v as { order: Order; checkoutUrl: string }) : null);
   const parseList = (v: unknown): readonly Order[] | null => (isOrderList(v) ? (v as Order[]) : null);
+
+  const parseGifts = (v: unknown): readonly Gift[] | null => (isGiftList(v) ? (v as Gift[]) : null);
+  const parseGiftPublic = (v: unknown): GiftPublic | null => (isGiftPublic(v) ? (v as GiftPublic) : null);
+  const parseClaim = (v: unknown): GiftClaimResult | null => (isGiftClaimResult(v) ? (v as GiftClaimResult) : null);
 
   const emit = (o: Order) => {
     for (const l of [...listeners]) l(o);
@@ -204,6 +225,9 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
       if (r.ok) track(r.value);
       return r;
     },
+    gifts: () => call(CHECKOUT_URLS.gifts, 'GET', undefined, parseGifts),
+    giftLookup: (token) => call(CHECKOUT_URLS.giftLookup, 'POST', { token }, parseGiftPublic),
+    giftClaim: (token) => call(CHECKOUT_URLS.giftClaim, 'POST', { token }, parseClaim),
     subscribe(onUpdate) {
       listeners.add(onUpdate);
       live ??= startLive();

@@ -1,0 +1,320 @@
+/* Пас у подарунок (SPEC-26): перемикач «Собі / У подарунок», поля, «Як купити», «Подарунок готовий», сторінка друга. */
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+}
+.choice :global(.t2f-seg) {
+  width: 100%;
+}
+.choice :global(.t2f-seg-item) {
+  flex: 1 1 0;
+}
+.howtoLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.howtoLink:hover {
+  color: var(--color-text);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.need {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+/* Вікно «Як купити пас у подарунок». */
+.howto {
+  padding: 4px 20px 20px;
+  display: flex;
+  flex-direction: column;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 12px;
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-weight: 800;
+  font-size: 15px;
+}
+.stepTitle {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+.stepText {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+.howtoNote {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-highlight-tint);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* «Подарунок готовий». */
+.ready {
+  display: flex;
+  flex-direction: column;
+}
+.readyHead {
+  position: relative;
+  padding: 18px 16px 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(249, 74, 81, 0.18), rgba(252, 226, 134, 0.12));
+  overflow: hidden;
+}
+.readyStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-highlight);
+}
+.readyTitle {
+  margin: 6px 0 0;
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.25;
+}
+.readyWho {
+  margin: 8px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+  row-gap: 2px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.readyWho b {
+  color: var(--color-text);
+  font-weight: 700;
+}
+.readyText {
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.linkBox {
+  margin-top: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.linkBox:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.actionNote {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.fine {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+.fine b {
+  color: var(--color-text-secondary);
+}
+
+/* Плашка на телефоні над пасом (наполегливе нагадування, ховається кнопкою). */
+.notice {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 226, 134, 0.35);
+  background: var(--color-surface);
+}
+.noticeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.noticeTitle {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 17px;
+}
+.noticeWho {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Сторінка друга `/gift/`. */
+.claim {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  margin: 24px auto 48px;
+  padding: 0 16px;
+}
+.claimCard {
+  padding: 22px 20px 20px;
+  border-radius: 16px;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+}
+.claimEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-highlight);
+}
+.claimHello {
+  margin: 14px 0 0;
+  font-size: 18px;
+  color: var(--color-text-secondary);
+}
+.claimTitle {
+  margin: 4px 0 0;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.claimFrom {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+.claimFrom b {
+  color: var(--color-highlight);
+  font-weight: 800;
+}
+.claimLead {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.claimTicket {
+  margin-top: 18px;
+}
+.claimBadge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--color-highlight-tint);
+  color: var(--color-highlight);
+}
+.claimStateTitle {
+  margin: 14px 0 0;
+  font-weight: 800;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.claimText {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.claimText b {
+  color: var(--color-text);
+}
+.claimSignIn {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+.claimSignInTitle {
+  margin: 0;
+  font-weight: 700;
+  font-size: 17px;
+}
+.spinner {
+  animation: giftSpin 0.9s linear infinite;
+}
+@keyframes giftSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

@@ -116,6 +116,11 @@ export function useOverlay(): OverlayApi {
   return useContext(OverlayContext) ?? NOOP_API;
 }
 
+/** Чи є на сторінці OverlayManager (сторінки без нього — напр. `/pass/` повного сайту — показують вікно самі, `Sheet`). */
+export function useHasOverlayManager(): boolean {
+  return useContext(OverlayContext) !== null;
+}
+
 /** Чи відкрите якесь вікно (рушій пропозицій: `overlayOpen`, data-model 2). */
 export function useOverlayOpen(): boolean {
   return useOverlay().current !== null;

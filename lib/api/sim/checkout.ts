@@ -10,7 +10,8 @@
  * Події замовлень ідуть підписникам СИНХРОННО (як вебхук → канал): вікна оновлюються в тому ж такті таймера.
  */
 import { fail, ok } from '../result';
-import { isFinalOrder, LEGAL_TEXT_VERSIONS, type CheckoutService, type Order } from '../contracts/checkout';
+import { isFinalOrder, LEGAL_TEXT_VERSIONS, type CheckoutService, type Gift, type GiftPublic, type Order } from '../contracts/checkout';
+import { giftLinkOf, GIFT_NAME_MAX, GIFT_SIGNATURE_MAX, type GiftLocale } from '@time2fest/contracts';
 import type { Ms } from '@/lib/data/types';
 import { normalizeEmail } from '@/lib/auth/email';
 import { PAY_ROUNDTRIP_MS, PENDING_CONFIRM_MS, SIM_PASS_PRICE_CENTS, SIM_PASS_PRICE_VERSION } from '@/lib/offers/paySim';
@@ -19,6 +20,48 @@ import { emailHasPass, useAuthStore } from '@/stores/auth';
 import { useTestControls } from '@/stores/testControls';
 
 export const ORDERS_STORAGE_KEY = 't2f:orders:v1';
+/** Імітований «сервер» подарунків (SPEC-26): подарунки з токенами живуть у сховищі пристрою — посилання можна відкрити в цій же вкладці. */
+export const SIM_GIFTS_STORAGE_KEY = 't2f:sim-gifts:v1';
+
+interface SimGift extends Gift {
+  token: string;
+  buyerEmail: string;
+  activatedBy?: string;
+}
+
+function readGifts(): SimGift[] {
+  try {
+    const raw = JSON.parse(safeGet('local', SIM_GIFTS_STORAGE_KEY) ?? '[]') as unknown;
+    return Array.isArray(raw) ? (raw as SimGift[]) : [];
+  } catch {
+    return [];
+  }
+}
+function writeGifts(list: SimGift[]): void {
+  safeSet('local', SIM_GIFTS_STORAGE_KEY, JSON.stringify(list));
+}
+function updateGift(id: string, patch: Partial<SimGift>): void {
+  writeGifts(readGifts().map((g) => (g.id === id ? { ...g, ...patch } : g)));
+}
+/** Як сервер ([Г3]): без керівних і невидимих символів, пробіли — один, обрізка за кодовими точками. */
+function cleanText(raw: unknown, max: number): string {
+  if (typeof raw !== 'string') return '';
+  // eslint-disable-next-line no-control-regex -- як сервер: керівні символи прибираємо
+  const s = raw.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+  return [...s].slice(0, max).join('').trim();
+}
+const simToken = () => {
+  const bytes = new Uint8Array(32);
+  globalThis.crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+function wireGift(sg: SimGift): Gift {
+  const g: Partial<SimGift> = { ...sg };
+  delete g.token;
+  delete g.buyerEmail;
+  delete g.activatedBy;
+  return sg.status === 'ready' ? { ...(g as Gift), link: giftLinkOf(window.location.origin, sg.locale, sg.token) } : (g as Gift);
+}
 
 const orders = new Map<string, Order>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -90,6 +133,11 @@ function complete(id: string): void {
   const o = orders.get(id);
   if (!o || isFinalOrder(o.status)) return;
   const now = Date.now();
+  if (o.gift) {
+    updateGift(o.gift.id, { status: 'ready', paidAt: now });
+    put({ ...o, status: 'paid', pendingSince: undefined, updatedAt: now });
+    return;
+  }
   const auth = useAuthStore.getState();
   if (auth.user) auth.grantPass(auth.user.email, now);
   else auth.grantDevicePass(normalizeEmail(o.email ?? ''), now);
@@ -111,7 +159,14 @@ export function confirmDueOrders(now: Ms): Order[] {
 /** Тестова кнопка «повернути гроші» (у `http` — Creem і вебхук): сплачене замовлення вікна → `refunded`. */
 export function simRefundOrder(clientId: string): void {
   load();
-  for (const o of orders.values()) if (o.clientId === clientId && o.status === 'paid') put({ ...o, status: 'refunded', updatedAt: Date.now() });
+  for (const o of orders.values()) {
+    if (o.clientId !== clientId || o.status !== 'paid') continue;
+    if (o.gift) {
+      const g = readGifts().find((x) => x.id === o.gift!.id);
+      updateGift(o.gift.id, { refunded: true, ...(g?.status === 'ready' ? { status: 'revoked' as const } : {}) });
+    }
+    put({ ...o, status: 'refunded', updatedAt: Date.now() });
+  }
 }
 
 /** Тестова кнопка «підтвердити» (у `http` — вебхук): замовлення вікна з цим `clientId`. */
@@ -142,6 +197,7 @@ export function resetSimCheckout(): void {
   orders.clear();
   priceVersion = SIM_PASS_PRICE_VERSION;
   safeRemove('local', ORDERS_STORAGE_KEY);
+  safeRemove('local', SIM_GIFTS_STORAGE_KEY);
 }
 
 export function createSimCheckout(): CheckoutService {
@@ -159,9 +215,33 @@ export function createSimCheckout(): CheckoutService {
       if (same) return ok({ order: same, checkoutUrl: '#sim-checkout' });
       if (req.priceVersion !== priceVersion) return fail('conflict', { reason: 'price-changed' });
       const email = user.email;
-      if (emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
+      // Подарунок (SPEC-26 [Г2]): пас покупця не перевіряємо — купити другові можна й маючи свій.
+      const giftReq = req.gift;
+      const signature = giftReq ? cleanText(giftReq.signature, GIFT_SIGNATURE_MAX) : '';
+      if (giftReq && !signature) return fail('validation', { reason: 'gift-signature' });
+      if (!giftReq && emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
       const now = Date.now();
+      let gift: { id: string } | undefined;
+      if (giftReq) {
+        const recipientName = cleanText(giftReq.recipientName, GIFT_NAME_MAX);
+        const locale: GiftLocale = req.locale ?? 'en';
+        const g: SimGift = {
+          id: `gift-${req.clientId}`,
+          orderId: `ord-${req.clientId}`,
+          status: 'pending',
+          ...(recipientName ? { recipientName } : {}),
+          signature,
+          locale,
+          createdAt: now,
+          refunded: false,
+          token: simToken(),
+          buyerEmail: normalizeEmail(email),
+        };
+        writeGifts([...readGifts(), g]);
+        gift = { id: g.id };
+      }
       const order = put({
+        ...(gift ? { gift } : {}),
         id: `ord-${req.clientId}`,
         clientId: req.clientId,
         product: req.product,
@@ -203,6 +283,32 @@ export function createSimCheckout(): CheckoutService {
     async open() {
       load();
       return ok([...orders.values()].filter((o) => !isFinalOrder(o.status)));
+    },
+    async gifts() {
+      const user = useAuthStore.getState().user;
+      if (!user) return fail('unauthorized', { reason: 'sign-in-required' });
+      const me = normalizeEmail(user.email);
+      return ok(readGifts().filter((g) => g.buyerEmail === me && g.status !== 'pending').map(wireGift));
+    },
+    async giftLookup(token) {
+      const g = readGifts().find((x) => x.token === token);
+      if (!g || g.status === 'pending') return fail('not_found');
+      const pub: GiftPublic = { status: g.status, signature: g.signature, locale: g.locale, ...(g.recipientName ? { recipientName: g.recipientName } : {}) };
+      return ok(pub);
+    },
+    async giftClaim(token) {
+      const auth = useAuthStore.getState();
+      if (!auth.user) return fail('unauthorized', { reason: 'sign-in-required' });
+      const g = readGifts().find((x) => x.token === token);
+      if (!g || g.status === 'pending') return fail('not_found');
+      const me = normalizeEmail(auth.user.email);
+      if (g.status === 'activated') return g.activatedBy === me ? ok({ status: 'activated' as const }) : fail('conflict', { reason: 'gift-used' });
+      if (g.status === 'revoked') return fail('conflict', { reason: 'gift-revoked' });
+      if (emailHasPass(auth, me)) return fail('conflict', { reason: 'pass-owned' });
+      const now = Date.now();
+      updateGift(g.id, { status: 'activated', activatedAt: now, activatedBy: me });
+      auth.grantPass(auth.user.email, g.paidAt ?? now);
+      return ok({ status: 'activated' as const });
     },
     dev: { setClock: setCheckoutClock, confirm: simConfirmOrder, refund: simRefundOrder, reset: resetSimCheckout },
   };

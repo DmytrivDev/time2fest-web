@@ -16,7 +16,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { getService } from '@/lib/api/services';
-import { LEGAL_TEXT_VERSIONS, type CheckoutConsent } from '@/lib/api/contracts/checkout';
+import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX, LEGAL_TEXT_VERSIONS, type CheckoutConsent, type GiftStart } from '@/lib/api/contracts/checkout';
 import { siteState } from '@/lib/api/hooks/site';
 import { passPriceVersion } from '@/lib/offers/prices';
 import { passReturnPath } from '@/lib/pass/buyLinks';
@@ -50,7 +50,25 @@ export function isPayPageUrl(raw: string): boolean {
   return (url.protocol === 'http:' || url.protocol === 'https:') && LOOPBACK_HOSTS.has(host) && LOOPBACK_HOSTS.has(here);
 }
 
-export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success';
+export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success' | 'giftReady';
+
+/** Кому пас (SPEC-26): собі чи другові в подарунок. */
+export type PassMode = 'self' | 'gift';
+
+/** Поля подарунка: ім’я друга (необов’язково) і підпис дарувальника (на сертифікаті). */
+export interface GiftFields {
+  recipientName: string;
+  signature: string;
+}
+
+/** Підпис і ім’я так, як їх прийме сервер ([Г3]); без підпису — `null` (оплату не починаємо). */
+export function giftStartOf(f: GiftFields): GiftStart | null {
+  const clean = (v: string, max: number) => [...v.replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim();
+  const signature = clean(f.signature, GIFT_SIGNATURE_MAX);
+  if (!signature) return null;
+  const recipientName = clean(f.recipientName, GIFT_NAME_MAX);
+  return recipientName ? { recipientName, signature } : { signature };
+}
 
 /** «Чекаємо підтвердження» → підтверджено (час сайту). */
 export const PASS_CONFIRM_MS = PENDING_CONFIRM_MS;
@@ -60,6 +78,7 @@ export const PASS_FLOW_STORAGE_KEY = 't2f:pass-flow:v1';
 /** Що зберігаємо: лише незавершену оплату (і `clientId` її замовлення). */
 interface PassPersisted {
   phase: PassPhase;
+  mode?: PassMode;
   pendingSince?: Ms;
   clientId?: string;
 }
@@ -80,10 +99,17 @@ export interface PassFlowState {
   pendingSince?: Ms;
   /** Замовлення цього вікна в спільному процесі оплати (`checkout`, шов E4). */
   clientId?: string;
+  /** Собі чи в подарунок (SPEC-26). */
+  mode: PassMode;
+  gift: GiftFields;
+  /** Оплачений подарунок цього вікна (`giftReady`): посилання й сертифікат — `GiftReady`. */
+  giftId?: string;
+  setMode(mode: PassMode): void;
+  setGift(patch: Partial<GiftFields>): void;
   setConsent(patch: Partial<PassFlowState['consent']>): void;
   setPriceVersion(v: number | undefined): void;
   /** «Продовжити з Google» у картці: лише вхід, з поверненням на сторінку пасу; оплату сам не починає (AC-21b). */
-  startGoogle(): void;
+  startGoogle(returnPath?: string): void;
   /** «Оформити пас» того, хто увійшов, і «Спробувати ще». */
   /** `consent` і `priceVersion` дає форма (або `opts`); без обох галочок чи версії ціни оплата не починається. */
   pay(opts?: { consent?: CheckoutConsent; priceVersion?: number }): void;
@@ -113,6 +139,9 @@ const INITIAL = {
   priceChanged: false,
   pendingSince: undefined,
   clientId: undefined,
+  mode: 'self' as PassMode,
+  gift: { recipientName: '', signature: '' },
+  giftId: undefined,
 };
 
 /**
@@ -144,7 +173,9 @@ function listen(): void {
     else if (o.status === 'paid') {
       // GA4 `purchase` (раз на замовлення): оплату підтвердили, поки вікно ще відкрите.
       trackPassPurchase(o.id, o.price);
-      usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined });
+      // Подарунок (SPEC-26): паса покупцю немає — посилання для друга й сертифікат.
+      if (o.gift) usePassStore.setState({ phase: 'giftReady', giftId: o.gift.id, pendingSince: undefined, clientId: undefined });
+      else usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined });
     }
     else if (o.status === 'declined') usePassStore.setState({ phase: 'failed', pendingSince: undefined, clientId: undefined });
     else if (o.status === 'expired') usePassStore.setState({ phase: 'expired', pendingSince: undefined, clientId: undefined });
@@ -159,15 +190,17 @@ export const usePassStore = create<PassFlowState>()(
 
   return {
     ...INITIAL,
+    setMode: (mode) => set({ mode }),
+    setGift: (patch) => set((st) => ({ gift: { ...st.gift, ...patch } })),
     setConsent: (patch) => set((st) => ({ consent: { ...st.consent, ...patch } })),
     setPriceVersion: (v) => set({ priceVersion: v }),
-    startGoogle: () => {
+    startGoogle: (returnPath) => {
       set({ phase: 'google', googleFailed: false });
       // Вхід Google — через сервіс входу (шов, залишки E5); «скасовано» з тестової панелі читає адаптер. Повернення — на цю ж сторінку пасу.
       googleRun?.abort();
       const run = new AbortController();
       googleRun = run;
-      void authActions.google({ returnPath: passReturnPath(), signal: run.signal }).then((res) => {
+      void authActions.google({ returnPath: returnPath ?? passReturnPath(), signal: run.signal }).then((res) => {
         if (run.signal.aborted || get().phase !== 'google') return;
         googleRun = null;
         if (!res.ok) {
@@ -186,6 +219,8 @@ export const usePassStore = create<PassFlowState>()(
       if (get().phase === 'opening' || get().clientId) return;
       const inputs = startInputs(get(), opts);
       if (!inputs) return;
+      const gift = get().mode === 'gift' ? giftStartOf(get().gift) : undefined;
+      if (gift === null) return;
       const clientId = newClientId();
       set({ phase: 'opening', clientId, starting: true, startError: null, priceChanged: false });
       listen();
@@ -196,6 +231,7 @@ export const usePassStore = create<PassFlowState>()(
           clientId,
           priceVersion: inputs.priceVersion,
           consent: inputs.consent,
+          ...(gift ? { gift } : {}),
           ...siteLocale(),
         })
         .then((res) => {
@@ -257,15 +293,17 @@ export const usePassStore = create<PassFlowState>()(
     storage: safeJsonStorage<PassPersisted>('local'),
     skipHydration: true,
     partialize: (s): PassPersisted =>
-      s.phase === 'opening' || s.phase === 'pending' ? { phase: s.phase, pendingSince: s.pendingSince, clientId: s.clientId } : { phase: 'form' },
+      // Режим «У подарунок» переживає вхід Google (повний перехід сторінки) — його зберігаємо завжди; поля подарунка — ні.
+      s.phase === 'opening' || s.phase === 'pending' ? { phase: s.phase, mode: s.mode, pendingSince: s.pendingSince, clientId: s.clientId } : { phase: 'form', mode: s.mode },
     merge: (persisted, current) => {
       const p = (persisted ?? {}) as Partial<PassPersisted>;
-      if (p.phase !== 'opening' && p.phase !== 'pending') return current;
+      if (p.phase !== 'opening' && p.phase !== 'pending') return p.mode === 'gift' && current.phase === 'form' ? { ...current, mode: 'gift' } : current;
       // Оплата вже йде в іншій вкладці чи до перезавантаження цієї — не перебиваємо поточне оформлення.
       if (current.phase !== 'form') return current;
       return {
         ...current,
         phase: p.phase,
+        mode: p.mode === 'gift' ? 'gift' : 'self',
         pendingSince: typeof p.pendingSince === 'number' ? p.pendingSince : undefined,
         clientId: typeof p.clientId === 'string' ? p.clientId : undefined,
       };

@@ -57,12 +57,15 @@
     "capacity": "node infra/ops/ops.mjs capacity"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
     "@time2fest/contracts": "workspace:*",
     "@time2fest/rules": "workspace:*",
     "centrifuge": "5.8.0",
     "hls.js": "^1.7.4",
     "next": "16.4.5",
     "next-intl": "4.14.9",
+    "pdf-lib": "1.17.1",
+    "qrcode-generator": "2.0.4",
     "qrcode.react": "4.2.0",
     "radix-ui": "1.7.0",
     "react": "19.3.0",

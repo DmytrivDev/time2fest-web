@@ -1938,7 +1938,7 @@
       "q3": "How do I get a refund?",
       "a3": "Write to support@time2fest.com within 30 days of payment and we will refund the full price for any reason, even if you used the Pass. An erroneous payment (a second Pass for the same account or email, an amount that does not match the order) is refunded automatically. After a refund the Pass is turned off; deleting your account does not by itself refund the payment. Details are in “Payments & Refunds”.",
       "q4": "Can I give the Pass as a gift?",
-      "a4": "Not yet: the Pass belongs to whoever paid for it — it works on the device used for payment and attaches to the first account you sign in to here (once only)."
+      "a4": "Yes. In the pass card choose \"As a gift\", sign the gift and pay. You get a link for your friend and a PDF certificate with a QR code. Your friend opens the link, signs in - and the pass is on their account."
     },
     "window": {
       "title": "New Year Pass",
@@ -2029,6 +2029,7 @@
       "checking": "Checking your payment…",
       "pending": "Waiting for confirmation from Creem — usually under a minute.",
       "paidPass": "Payment confirmed — your New Year Pass is active.",
+      "paidGift": "Payment confirmed - your gift is ready.",
       "declined": "The payment did not go through — you were not charged. You can try again.",
       "cancelled": "The payment was cancelled — you were not charged.",
       "expired": "The time to pay ran out — the order was closed and you were not charged.",
@@ -3038,6 +3039,10 @@
       "help": {
         "title": "Help — frequently asked questions",
         "description": "Answers to common questions about Time2Fest: streams, chat, passport, the New Year Pass and payment."
+      },
+      "gift": {
+        "title": "A New Year pass as a gift",
+        "description": "Someone gifted you a Time2Fest New Year pass. Sign in - and the pass is on your account."
       }
     },
     "header": {
@@ -3461,6 +3466,109 @@
     },
     "country": {
       "title": "{country} — New Year live"
+    }
+  },
+  "gift": {
+    "choice": {
+      "label": "Who is the pass for",
+      "self": "For me",
+      "gift": "As a gift",
+      "howto": "How to gift a pass"
+    },
+    "form": {
+      "guestTitle": "Confirm your email to gift a pass",
+      "guestNote": "No sign-up needed: Google or a code from an email is enough. We'll send a copy of the link for your friend and the certificate to this email.",
+      "recipientLabel": "Friend's name",
+      "recipientHint": "Optional. The greeting on the certificate starts with it.",
+      "signatureLabel": "From",
+      "signatureHint": "This signature goes on the certificate. For example: \"Mom and Dad\".",
+      "signatureNeeded": "Add a signature to pay.",
+      "accountNote": "After payment the link for your friend and the certificate appear here, and a copy goes to this email.",
+      "pay": "Buy the pass as a gift - {price}",
+      "giftMore": "Buy a pass as a gift",
+      "giftMoreNote": "You already have your pass - and you can gift one to a friend."
+    },
+    "ready": {
+      "windowTitle": "Your gift is ready",
+      "status": "Payment confirmed",
+      "title": "Your gift is ready!",
+      "text": "Send your friend the link or the certificate. They open it, sign in - and the pass is theirs. The link works once.",
+      "to": "To: {name}",
+      "from": "From: {signature}",
+      "copy": "Copy the link for your friend",
+      "copied": "Link copied",
+      "copyFailed": "Couldn't copy - select the link and copy it by hand.",
+      "pdf": "Download the certificate (PDF)",
+      "pdfBusy": "Preparing the certificate…",
+      "pdfFailed": "Couldn't build the certificate. Try again.",
+      "emailNote": "We sent a copy of the link and the certificate to <b>{email}</b>.",
+      "refundNote": "A refund is possible until your friend activates the gift.",
+      "more": "Gift another pass",
+      "done": "Done",
+      "loading": "Loading your gift…",
+      "missing": "We can't find the gift yet. The link is in the email - check your inbox.",
+      "activated": "Your friend has activated the gift - the pass is theirs.",
+      "revoked": "The gift is cancelled: the money was refunded and the link no longer works.",
+      "noticeLabel": "Your gift is ready",
+      "noticeHide": "Hide"
+    },
+    "howto": {
+      "title": "How to gift a pass",
+      "s1t": "Choose \"As a gift\"",
+      "s1": "In the pass card, above the payment.",
+      "s2t": "Sign the gift",
+      "s2": "Your friend's name is optional. Your signature goes on the certificate.",
+      "s3t": "Confirm your email and pay",
+      "s3": "Google or a code from an email - no sign-up. Pay {price} on the Creem page.",
+      "s4t": "Pass the gift on",
+      "s4": "Copy the link or download the PDF certificate with a QR code. A copy comes to your email.",
+      "note": "Your friend opens the link, signs in - and the pass is theirs. The link works once. If your friend already has a pass, the link stays alive - forward it to someone else.",
+      "ok": "Got it"
+    },
+    "claim": {
+      "metaTitle": "A New Year pass as a gift - Time2Fest",
+      "eyebrow": "Gift",
+      "loading": "Opening your gift…",
+      "hello": "Hi, {name}!",
+      "title": "This pass is a gift for you",
+      "from": "From: <b>{signature}</b>",
+      "lead": "The Time2Fest New Year pass for the 2026/27 celebration. Sign in - and the pass is on your account.",
+      "signInTitle": "Sign in to get your pass",
+      "activateAs": "The pass goes to <b>{email}</b>.",
+      "activate": "Get the pass",
+      "activating": "Activating…",
+      "notYou": "Not you?",
+      "doneTitle": "The pass is yours - Happy New Year!",
+      "doneText": "The pass is on <b>{email}</b>. It works for the whole 2026/27 celebration.",
+      "toHome": "Home",
+      "toPass": "What the pass gives",
+      "usedTitle": "This gift is already activated",
+      "usedText": "The link works once. If you activated it, the pass is already on your account.",
+      "ownedTitle": "You already have a pass",
+      "ownedText": "Forward the gift to someone else - the link still works.",
+      "revokedTitle": "This gift was cancelled",
+      "revokedText": "The money for it was refunded, so the link no longer works.",
+      "expiredTitle": "This gift has expired",
+      "expiredText": "The 2026/27 celebration is over - the pass can't be activated anymore.",
+      "missingTitle": "Gift not found",
+      "missingText": "Open the full link - including the part after \"#\". You can copy it from the email or the certificate.",
+      "errorTitle": "Couldn't open the gift",
+      "errorText": "Check your connection and try again.",
+      "limitedText": "Too many tries. Try again a bit later.",
+      "retry": "Try again"
+    },
+    "cert": {
+      "title": "Gift certificate",
+      "hello": "Hi, {name}!",
+      "lead": "This pass is a gift for you",
+      "pass": "New Year pass 2026/27",
+      "perksTitle": "What the pass gives",
+      "wish": "May this celebration be a long one: midnight after midnight, country after country - welcome the New Year with the whole world!",
+      "from": "From",
+      "howTitle": "How to get the pass",
+      "how": "Open the link or point your camera at the QR code and sign in - with Google or a code from an email. The pass goes straight to your account.",
+      "once": "The link works once.",
+      "file": "time2fest-gift"
     }
   }
 }

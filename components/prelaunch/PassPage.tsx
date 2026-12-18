@@ -12,6 +12,8 @@ import { useEffect } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { ReturnNotice } from '@/components/checkout/ReturnNotice';
 import { PassBuy, usePassView } from '@/components/pass/PassBuy';
+import { GiftNotices } from '@/components/gift/GiftNotice';
+import { useHasPass } from '@/lib/api/hooks/auth';
 import { useOrderUpdates } from '@/lib/api/hooks/checkout';
 import { refreshAfterPayment } from '@/lib/prelaunch/deviceSession';
 import { resumePassFlow } from '@/stores/pass';
@@ -41,7 +43,9 @@ function PaymentSync() {
 function Body() {
   const t = useTranslations('pass.page');
   const view = usePassView();
-  const done = view === 'success' || view === 'active';
+  // З пасом герой лишається «Активний», навіть коли картка купує пас у подарунок (SPEC-26).
+  const hasPass = useHasPass();
+  const done = view === 'success' || view === 'active' || hasPass;
   const tTicket = useTranslations('prelaunch.pass');
   const tf = useTranslations('pass.faq');
   return (
@@ -50,6 +54,8 @@ function Body() {
       {/* Вхід почався з кнопки паса (6.1): після входу — одразу оформлення, без кроку профілю. */}
       <ReturnNotice frame={ps.notice} profileStep="none" />
       <PaymentSync />
+      {/* Подарунок оплачено (SPEC-26): на телефоні — плашка з посиланням і PDF над пасом. */}
+      <GiftNotices />
       <Hero
         active={done}
         priceLabel

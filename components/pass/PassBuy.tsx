@@ -31,23 +31,30 @@ import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, useHasPass, usePassNight, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
-import { usePassStore } from '@/stores/pass';
+import { giftStartOf, usePassStore } from '@/stores/pass';
+import { GiftChoice, GiftFields } from '@/components/gift/GiftChoice';
+import { GiftReady } from '@/components/gift/GiftReady';
+import { usePassColumn } from '@/components/gift/GiftNotice';
+import g from '@/components/gift/gift.module.css';
 import s from './pass.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
 
 export type PassBuyVariant = 'page' | 'stream';
 
-export type PassView = 'guest' | 'signed' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success' | 'active';
+export type PassView = 'guest' | 'signed' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success' | 'active' | 'giftReady';
 
 /** Що показати зараз: з пасом — «уже діє» (крім щойно оплаченого), далі — етап оплати, далі — хто людина. */
 export function usePassView(): PassView {
   const hydrated = useHydrated();
   const phase = usePassStore((st) => st.phase);
+  const gift = usePassStore((st) => st.mode === 'gift');
   const hasPass = useHasPass();
   const user = (useSession().session?.user ?? null);
   if (!hydrated) return 'guest';
   if (phase === 'success') return 'success';
-  if (hasPass) return 'active';
+  // Подарунок (SPEC-26): оплачено — посилання й сертифікат; з власним пасом можна купити пас другові.
+  if (phase === 'giftReady') return 'giftReady';
+  if (hasPass && !gift) return 'active';
   if (phase === 'opening' || phase === 'pending' || phase === 'failed' || phase === 'startFailed' || phase === 'expired') return phase;
   return user ? 'signed' : 'guest';
 }
@@ -64,6 +71,8 @@ const col = (variant: PassBuyVariant) => cn(s.body, variant === 'page' ? 'flex f
 function Head({ signed }: { signed: boolean }) {
   const price = formatUsd(useSitePrices().pass);
   const t = useTranslations('pass.buy');
+  const tg = useTranslations('gift.form');
+  const gift = usePassStore((st) => st.mode === 'gift');
   return (
     <>
       <div className={s.head}>
@@ -73,7 +82,7 @@ function Head({ signed }: { signed: boolean }) {
         </span>
         <span className={s.headPrice}>{price}</span>
       </div>
-      <h3 className={s.h3}>{signed ? t('titleSigned') : t('titleGuest')}</h3>
+      <h3 className={s.h3}>{gift ? (signed ? tg('giftMore') : tg('guestTitle')) : signed ? t('titleSigned') : t('titleGuest')}</h3>
     </>
   );
 }
@@ -232,7 +241,9 @@ function useSyncPriceVersion(): void {
 function usePayReady(): boolean {
   const { age18, immediateSupply } = usePassStore((st) => st.consent);
   const version = usePassStore((st) => st.priceVersion);
-  return age18 && immediateSupply && version !== undefined;
+  // Подарунок без підпису не оплачуємо (SPEC-26 [Г3]).
+  const giftOk = usePassStore((st) => st.mode !== 'gift' || giftStartOf(st.gift) !== null);
+  return age18 && immediateSupply && version !== undefined && giftOk;
 }
 
 /**
@@ -327,6 +338,8 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
   const au = useTranslations('auth');
   const stream = variant === 'stream';
   const flow = useAuthFlow({ mode: 'signin', initialStep, initialEmail, onSignedIn: noop });
+  const tg = useTranslations('gift.form');
+  const giftMode = usePassStore((st) => st.mode === 'gift');
   const google = usePassStore((st) => st.phase === 'google');
   const googleFailed = usePassStore((st) => st.googleFailed);
   if (flow.step.kind === 'welcome') return null;
@@ -350,6 +363,12 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
       }}
     >
       {!stream ? <Head signed={false} /> : null}
+      <GiftChoice />
+      {giftMode ? (
+        <p className={a.hint} style={{ marginTop: '0.25rem' }} data-row="gift-guest-note">
+          {tg('guestNote')}
+        </p>
+      ) : null}
       <GoogleButton
         label={google ? au('google.title') : au('signin.google')}
         onClick={() => !google && usePassStore.getState().startGoogle()}
@@ -383,21 +402,28 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
   const t = useTranslations('pass.buy');
   const stream = variant === 'stream';
   const email = (useSession().session?.user?.email ?? '');
+  const tg = useTranslations('gift.form');
+  const price = formatUsd(useSitePrices().pass);
   const flow = usePassStore();
   const busy = flow.phase === 'opening' || flow.starting;
+  const giftMode = flow.mode === 'gift';
+  const signatureMissing = giftMode && giftStartOf(flow.gift) === null;
   return (
     <form
       noValidate
       className={col(variant)}
+      data-mode={flow.mode}
       onSubmit={(e) => {
         e.preventDefault();
         if (!busy) flow.pay();
       }}
     >
       {!stream ? <Head signed /> : null}
+      <GiftChoice />
+      {giftMode ? <GiftFields /> : null}
       <AccountRow
         email={email}
-        note={t('accountNote')}
+        note={giftMode ? tg('accountNote') : t('accountNote')}
         mt={stream ? 14 : 20}
         notYou={() => {
           void authActions.signOut();
@@ -406,7 +432,8 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       />
       <ConsentChecks mt={stream ? 14 : 16} />
       <PriceChangedNote />
-      <PayButton busy={busy} mt={stream ? 14 : 16} />
+      <PayButton busy={busy} mt={stream ? 14 : 16} label={giftMode ? tg('pay', { price }) : undefined} />
+      {signatureMissing && !busy ? <p className={g.need}>{tg('signatureNeeded')}</p> : null}
       {busy ? (
         <p role="status" className={cn(a.hint, a.center)} style={{ marginTop: '0.5rem' }}>
           {t('openingNote')}
@@ -665,6 +692,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
               : t('activeTextDevice')}
       </p>
       <DoneButton variant={variant} onDone={onDone} mt={20} homeLabel={t('toHome')} />
+      <GiftMore />
       {variant === 'page' ? (
         links.passport !== null ? (
           <NextLink href={links.passport} className={cn('t2f-focus', a.btn, a.ghost)} style={{ marginTop: '0.5rem' }}>
@@ -677,6 +705,24 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
       {devicePass ? <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} /> : null}
       <LinkRow items={[{ label: t('refunds'), to: 'refunds' }, { label: t('help'), to: 'help' }]} mt={4} />
     </div>
+  );
+}
+
+/** З пасом: «Купити пас у подарунок» — та сама картка в режимі подарунка (SPEC-26). */
+function GiftMore() {
+  const tg = useTranslations('gift.form');
+  return (
+    <button
+      type="button"
+      className={cn('t2f-focus', a.btn, a.ghost)}
+      style={{ marginTop: '0.5rem' }}
+      onClick={() => usePassStore.getState().setMode('gift')}
+      data-action="gift-more"
+      title={tg('giftMoreNote')}
+    >
+      <Icon name="party" size={18} />
+      {tg('giftMore')}
+    </button>
   );
 }
 
@@ -697,11 +743,29 @@ export function PassBuy(props: PassBuyProps) {
   // «Увійти кодом» біля пасу пристрою: код уже надіслано — крок «Введи код» у цій же картці (без вікна й переходів).
   const [deviceCode, setDeviceCode] = useState(false);
   const { variant, onDone } = props;
+  const column = usePassColumn();
+  const giftId = usePassStore((st) => st.giftId);
   const onCodeSent = () => setDeviceCode(true);
   if (deviceCode && !signedIn && (view === 'success' || view === 'active')) {
     return <SignInCard variant={variant} initialStep={{ kind: 'code' }} />;
   }
   switch (view) {
+    // Подарунок оплачено: десктоп і вікно — посилання й PDF у картці; телефон — плашка над пасом (`GiftNotices`), картка — оформлення.
+    case 'giftReady':
+      if ((variant === 'stream' || column) && giftId) {
+        return (
+          <div className={col(variant)}>
+            <GiftReady
+              giftId={giftId}
+              onMore={() => {
+                usePassStore.getState().reset();
+                usePassStore.getState().setMode('gift');
+              }}
+            />
+          </div>
+        );
+      }
+      return signedIn ? <SignedForm variant={variant} /> : <SignInCard variant={variant} />;
     case 'success':
       return <Success variant={variant} onDone={onDone} onCodeSent={onCodeSent} />;
     case 'active':

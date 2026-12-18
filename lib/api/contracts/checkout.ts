@@ -7,7 +7,7 @@
  * Лише вебхук видає пас; сторінка повернення нічого не видає. Тостів сезону немає (рішення 2026-11-26).
  */
 import type { ApiResult, Unsubscribe } from '../result';
-import type { CheckoutSession, CheckoutStartRequest, Order } from '@time2fest/contracts';
+import type { CheckoutSession, CheckoutStartRequest, Gift, GiftClaimResult, GiftPublic, Order } from '@time2fest/contracts';
 import type { Ms } from '@/lib/data/types';
 
 export {
@@ -27,7 +27,15 @@ export type {
   OrderEvent,
   OrderStatus,
   Product,
+  Gift,
+  GiftClaimReason,
+  GiftClaimResult,
+  GiftPublic,
+  GiftPublicStatus,
+  GiftStart,
+  GiftStatus,
 } from '@time2fest/contracts';
+export { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX, isGiftToken } from '@time2fest/contracts';
 
 /**
  * Помилки `start`: `conflict` з `reason: 'pass-owned'` (на цю пошту/акаунт пас уже є — на акаунті чи ще неприєднаний;
@@ -45,6 +53,15 @@ export interface CheckoutService {
   cancel(orderId: string): Promise<ApiResult<Order>>;
   /** Незавершені замовлення цього гостя чи акаунта — довести до кінця після перезавантаження. `GET /api/me/orders?open=1`. */
   open(): Promise<ApiResult<readonly Order[]>>;
+  /** Пас у подарунок (SPEC-26): подарунки покупця з посиланням для друга (лише `ready`). `GET /api/me/gifts`. */
+  gifts(): Promise<ApiResult<readonly Gift[]>>;
+  /** Сторінка друга: що за подарунок. Невідомий і неоплачений токен — однаково `not_found`. `POST /api/gifts/lookup`. */
+  giftLookup(token: string): Promise<ApiResult<GiftPublic>>;
+  /**
+   * Активувати подарунок на акаунт, у який увійшли. `conflict` з `reason`: `pass-owned` (пас уже є, посилання живе),
+   * `gift-used`, `gift-revoked`, `gift-expired`; `unauthorized/sign-in-required`. `POST /api/gifts/claim`.
+   */
+  giftClaim(token: string): Promise<ApiResult<GiftClaimResult>>;
   /**
    * Лише `sim` у тестовій і демо-збірці: годинник сайту, тестова кнопка «підтвердити», «повернути гроші», «Скинути стан гостя». У `http` —
    * немає (підтверджує вебхук). Стори вікон звертаються сюди замість імпорту імітації — щоб її не було в робочій збірці.

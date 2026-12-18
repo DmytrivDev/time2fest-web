@@ -1938,7 +1938,7 @@
       "q3": "¿Cómo recupero mi dinero?",
       "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos».",
       "q4": "¿Se puede regalar el pase?",
-      "a4": "Por ahora no: el pase pertenece a quien lo paga, funciona en el dispositivo del pago y se vincula a la primera cuenta con la que inicies sesión aquí (solo una vez)."
+      "a4": "Sí. En la tarjeta del pase elige «De regalo», firma el regalo y paga. Recibirás un enlace para tu amigo y un certificado PDF con código QR. Tu amigo abre el enlace, inicia sesión - y el pase estará en su cuenta."
     },
     "window": {
       "title": "Pase de Año Nuevo",
@@ -2029,6 +2029,7 @@
       "checking": "Comprobando tu pago…",
       "pending": "Esperando la confirmación de Creem; suele tardar menos de un minuto.",
       "paidPass": "Pago confirmado: tu Pase de Año Nuevo ya está activo.",
+      "paidGift": "Pago confirmado - tu regalo está listo.",
       "declined": "El pago no se ha completado y no se te ha cobrado nada. Puedes intentarlo de nuevo.",
       "cancelled": "Pago cancelado: no se te ha cobrado nada.",
       "expired": "Se acabó el tiempo para pagar: el pedido se ha cerrado y no se te ha cobrado nada.",
@@ -3042,6 +3043,10 @@
       "help": {
         "title": "Ayuda — preguntas frecuentes",
         "description": "Respuestas a preguntas frecuentes sobre Time2Fest: transmisiones, chat, pasaporte, el Pase de Año Nuevo y el pago."
+      },
+      "gift": {
+        "title": "Un pase de Año Nuevo de regalo",
+        "description": "Te regalaron un pase de Año Nuevo de Time2Fest. Inicia sesión - y el pase estará en tu cuenta."
       }
     },
     "header": {
@@ -3458,6 +3463,109 @@
     },
     "country": {
       "title": "{country} — Año Nuevo en vivo"
+    }
+  },
+  "gift": {
+    "choice": {
+      "label": "Para quién es el pase",
+      "self": "Para mí",
+      "gift": "De regalo",
+      "howto": "Cómo regalar un pase"
+    },
+    "form": {
+      "guestTitle": "Confirma tu correo para regalar un pase",
+      "guestNote": "No hace falta registrarse: basta con Google o un código por correo. A este correo llegará una copia del enlace para tu amigo y el certificado.",
+      "recipientLabel": "Nombre de tu amigo",
+      "recipientHint": "Opcional. El saludo del certificado empezará con él.",
+      "signatureLabel": "De parte de",
+      "signatureHint": "Esta firma aparecerá en el certificado. Por ejemplo: «Mamá y papá».",
+      "signatureNeeded": "Añade una firma para pagar.",
+      "accountNote": "Tras el pago, aquí aparecerán el enlace para tu amigo y el certificado, y una copia llegará a este correo.",
+      "pay": "Comprar el pase de regalo - {price}",
+      "giftMore": "Comprar un pase de regalo",
+      "giftMoreNote": "Ya tienes tu pase - y puedes regalar uno a un amigo."
+    },
+    "ready": {
+      "windowTitle": "Tu regalo está listo",
+      "status": "Pago confirmado",
+      "title": "¡Tu regalo está listo!",
+      "text": "Envía a tu amigo el enlace o el certificado. Lo abre, inicia sesión - y el pase es suyo. El enlace funciona una sola vez.",
+      "to": "Para: {name}",
+      "from": "De: {signature}",
+      "copy": "Copiar el enlace para tu amigo",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar - selecciona el enlace y cópialo a mano.",
+      "pdf": "Descargar el certificado (PDF)",
+      "pdfBusy": "Preparando el certificado…",
+      "pdfFailed": "No se pudo crear el certificado. Inténtalo de nuevo.",
+      "emailNote": "Enviamos una copia del enlace y del certificado a <b>{email}</b>.",
+      "refundNote": "Puedes pedir el reembolso mientras tu amigo no active el regalo.",
+      "more": "Regalar otro pase",
+      "done": "Listo",
+      "loading": "Cargando tu regalo…",
+      "missing": "Aún no encontramos el regalo. El enlace está en el correo - revisa tu bandeja.",
+      "activated": "Tu amigo ya activó el regalo - el pase es suyo.",
+      "revoked": "El regalo se canceló: el dinero fue reembolsado y el enlace ya no funciona.",
+      "noticeLabel": "Tu regalo está listo",
+      "noticeHide": "Ocultar"
+    },
+    "howto": {
+      "title": "Cómo regalar un pase",
+      "s1t": "Elige «De regalo»",
+      "s1": "En la tarjeta del pase, encima del pago.",
+      "s2t": "Firma el regalo",
+      "s2": "El nombre de tu amigo es opcional. Tu firma aparecerá en el certificado.",
+      "s3t": "Confirma tu correo y paga",
+      "s3": "Google o un código por correo - sin registro. Pagas {price} en la página de Creem.",
+      "s4t": "Entrega el regalo",
+      "s4": "Copia el enlace o descarga el certificado PDF con código QR. Te llegará una copia por correo.",
+      "note": "Tu amigo abre el enlace, inicia sesión - y el pase es suyo. El enlace funciona una sola vez. Si tu amigo ya tiene pase, el enlace no se pierde - reenvíalo a otra persona.",
+      "ok": "Entendido"
+    },
+    "claim": {
+      "metaTitle": "Un pase de Año Nuevo de regalo - Time2Fest",
+      "eyebrow": "Regalo",
+      "loading": "Abriendo tu regalo…",
+      "hello": "¡Hola, {name}!",
+      "title": "Este pase es un regalo para ti",
+      "from": "De: <b>{signature}</b>",
+      "lead": "El pase de Año Nuevo de Time2Fest para la celebración 2026/27. Inicia sesión - y el pase estará en tu cuenta.",
+      "signInTitle": "Inicia sesión para recibir tu pase",
+      "activateAs": "El pase irá a <b>{email}</b>.",
+      "activate": "Recibir el pase",
+      "activating": "Activando…",
+      "notYou": "¿No eres tú?",
+      "doneTitle": "El pase es tuyo - ¡Feliz Año Nuevo!",
+      "doneText": "El pase ya está en <b>{email}</b>. Vale para toda la celebración 2026/27.",
+      "toHome": "Inicio",
+      "toPass": "Qué incluye el pase",
+      "usedTitle": "Este regalo ya se activó",
+      "usedText": "El enlace funciona una sola vez. Si lo activaste tú, el pase ya está en tu cuenta.",
+      "ownedTitle": "Ya tienes un pase",
+      "ownedText": "Reenvía el regalo a otra persona - el enlace sigue funcionando.",
+      "revokedTitle": "Este regalo se canceló",
+      "revokedText": "El dinero se reembolsó, así que el enlace ya no funciona.",
+      "expiredTitle": "Este regalo caducó",
+      "expiredText": "La celebración 2026/27 terminó - ya no se puede activar el pase.",
+      "missingTitle": "No encontramos el regalo",
+      "missingText": "Abre el enlace completo, con la parte después de «#». Puedes copiarlo del correo o del certificado.",
+      "errorTitle": "No se pudo abrir el regalo",
+      "errorText": "Revisa tu conexión e inténtalo de nuevo.",
+      "limitedText": "Demasiados intentos. Inténtalo un poco más tarde.",
+      "retry": "Reintentar"
+    },
+    "cert": {
+      "title": "Certificado de regalo",
+      "hello": "¡Hola, {name}!",
+      "lead": "Este pase es un regalo para ti",
+      "pass": "Pase de Año Nuevo 2026/27",
+      "perksTitle": "Qué incluye el pase",
+      "wish": "Que esta fiesta sea larga: medianoche tras medianoche, país tras país - ¡recibe el Año Nuevo con todo el mundo!",
+      "from": "De",
+      "howTitle": "Cómo recibir el pase",
+      "how": "Abre el enlace o apunta la cámara al código QR e inicia sesión - con Google o un código por correo. El pase irá directo a tu cuenta.",
+      "once": "El enlace funciona una sola vez.",
+      "file": "time2fest-regalo"
     }
   }
 }

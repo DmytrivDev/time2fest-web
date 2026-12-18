@@ -27,6 +27,8 @@ export const PAGES = {
   schedule: '/schedule/',
   passport: '/passport/',
   tv: '/tv/',
+  // Пас у подарунок (SPEC-26): сторінка друга, закрита.
+  gift: '/gift/',
 } as const;
 export type PageKey = keyof typeof PAGES;
 

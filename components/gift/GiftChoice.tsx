@@ -1,0 +1,79 @@
+'use client';
+
+/**
+ * Пас у подарунок (SPEC-26) — частини картки оформлення: перемикач «Собі / У подарунок» з посиланням «Як купити пас у
+ * подарунок» (вікно `O-GIFT-HOWTO`) і поля подарунка (ім’я друга - за бажанням, підпис - обов’язково). Стан — `stores/pass`.
+ */
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { useHasOverlayManager } from '@/components/shell/OverlayManager';
+import { SegmentedControl } from '@/components/primitives/SegmentedControl';
+import { TextField } from '@/components/primitives/TextField';
+import { Icon } from '@/components/primitives/Icon';
+import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@/lib/api/contracts/checkout';
+import { usePassStore, type PassMode } from '@/stores/pass';
+import { GiftHowToSheet, useOpenGiftHowTo } from './GiftHowTo';
+import g from './gift.module.css';
+
+export function GiftChoice() {
+  const t = useTranslations('gift.choice');
+  const mode = usePassStore((st) => st.mode);
+  const openWindow = useOpenGiftHowTo();
+  const managed = useHasOverlayManager();
+  const [sheet, setSheet] = useState(false);
+  const openHowTo = managed ? openWindow : () => setSheet(true);
+  return (
+    <div className={g.choice} data-row="gift-choice">
+      <SegmentedControl
+        label={t('label')}
+        value={mode}
+        onValueChange={(v) => v && usePassStore.getState().setMode(v as PassMode)}
+        options={[
+          { value: 'self', label: t('self') },
+          { value: 'gift', label: t('gift') },
+        ]}
+      />
+      <button
+        type="button"
+        className={`t2f-focus ${g.howtoLink}`}
+        onClick={openHowTo}
+        data-action="gift-howto"
+      >
+        <Icon name="help" size={16} />
+        {t('howto')}
+      </button>
+      {managed ? null : <GiftHowToSheet open={sheet} onOpenChange={setSheet} />}
+    </div>
+  );
+}
+
+export function GiftFields() {
+  const t = useTranslations('gift.form');
+  const gift = usePassStore((st) => st.gift);
+  const set = usePassStore((st) => st.setGift);
+  return (
+    <div className={g.fields} data-row="gift-fields">
+      <TextField
+        label={t('recipientLabel')}
+        hint={t('recipientHint')}
+        value={gift.recipientName}
+        maxLength={GIFT_NAME_MAX}
+        counter
+        autoComplete="off"
+        onChange={(e) => set({ recipientName: e.target.value })}
+        data-field="gift-recipient"
+      />
+      <TextField
+        label={t('signatureLabel')}
+        hint={t('signatureHint')}
+        value={gift.signature}
+        maxLength={GIFT_SIGNATURE_MAX}
+        counter
+        required
+        autoComplete="name"
+        onChange={(e) => set({ signature: e.target.value })}
+        data-field="gift-signature"
+      />
+    </div>
+  );
+}

@@ -167,7 +167,7 @@ function OrderNotice({
 }) {
   const t = useTranslations('pay.return');
   const { state, retry } = useOrderReturn(orderId);
-  const key = state.kind === 'paid' ? 'paidPass' : state.kind;
+  const key = state.kind === 'paid' ? (state.order?.gift ? 'paidGift' : 'paidPass') : state.kind;
   const help = usePassBuyLinks().help;
   const final = state.kind !== 'checking' && state.kind !== 'pending';
   // Подія GA4 `purchase` — лише коли сервер підтвердив оплату паса (раз на замовлення, `trackPassPurchase`).

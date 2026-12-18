@@ -15,8 +15,9 @@ import { useTranslations } from 'next-intl';
 import { useContext } from 'react';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
-import { useSession } from '@/lib/api/hooks/auth';
+import { useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { PassBuy, usePassView } from './PassBuy';
+import { GiftNotices } from '@/components/gift/GiftNotice';
 import { Faq, Hero } from './PassPageParts';
 import { PassPerksShowcase } from './PassPerks';
 import s from './pass.module.css';
@@ -56,9 +57,11 @@ export function PassPage() {
   const view = usePassView();
   const { panel } = useContext(PassSideContext);
   // Після оплати змінюється лише картка оформлення (v102): герой — «✓ Активний», плитки й питання лишаються.
-  const done = view === 'success' || view === 'active';
+  const hasPass = useHasPass();
+  const done = view === 'success' || view === 'active' || hasPass;
   return (
     <main id="content" tabIndex={-1} className={cn(s.main, 'focus:outline-none')} data-page="S-PASS" data-view={view}>
+      <GiftNotices />
       <Hero active={done} />
       <section aria-label={t('buyTitle')} className={cn('t2f-chat-log t2f-slot-body', s.card)} data-block="pass-buy">
         {/* Десктоп: меню й сповіщення — на місці оформлення, як вікна на місці чату (власник 2026-11-09); закрити —

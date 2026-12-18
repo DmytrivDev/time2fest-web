@@ -106,5 +106,25 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
       expect((await unwrap(svc.status(order.id))).status).toBe('paid');
       expect(await svc.cancel(order.id)).toMatchObject({ ok: false, error: { code: 'conflict', reason: 'already-paid' } });
     });
+
+    // SPEC-26: the gift pass — the same order with a gift; paid → a one-time link for a friend, the buyer gets no pass.
+    it('a gift without a signature → validation; with one → the order carries the gift id', async () => {
+      const svc = await buyer();
+      expect(await svc.start(request({ gift: { signature: ' ' } }))).toMatchObject({ ok: false, error: { code: 'validation' } });
+      const { order } = await unwrap(svc.start(request({ gift: { recipientName: 'Ann', signature: 'Mom' } })));
+      expect(order.gift?.id).toEqual(expect.any(String));
+    });
+
+    it('a paid gift is listed with a link; the link token looks the gift up; an unknown token → not_found', async () => {
+      const svc = await buyer();
+      const { order } = await unwrap(svc.start(request({ gift: { recipientName: 'Ann', signature: 'Mom' } })));
+      await ctx.pay(svc, order);
+      const gift = (await unwrap(svc.gifts())).find((x) => x.orderId === order.id);
+      expect(gift).toMatchObject({ id: order.gift!.id, status: 'ready', recipientName: 'Ann', signature: 'Mom', refunded: false });
+      const token = /\/gift\/#([A-Za-z0-9_-]{43})$/.exec(gift!.link ?? '')?.[1];
+      expect(token).toBeDefined();
+      expect(await unwrap(svc.giftLookup(token!))).toMatchObject({ status: 'ready', recipientName: 'Ann', signature: 'Mom' });
+      expect(await svc.giftLookup('A'.repeat(43))).toMatchObject({ ok: false, error: { code: 'not_found' } });
+    });
   });
 }
