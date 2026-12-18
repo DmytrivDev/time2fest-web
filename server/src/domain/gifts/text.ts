@@ -6,6 +6,7 @@
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@time2fest/contracts';
 
 // C0/C1 controls, bidi overrides/isolates, zero-width and other invisible format characters.
+// eslint-disable-next-line no-control-regex -- stripping control characters is the point here
 const INVISIBLE = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufff9-\ufffb]/g;
 
 /** The cleaned text, or `''` when nothing visible is left. */
