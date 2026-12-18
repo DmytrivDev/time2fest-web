@@ -6,13 +6,14 @@
 // Перезапуск після зміни сцени на панелі: `node scripts/prelaunch/scene-raster.mjs` — незмінені файли пропускаються (sha1 джерела).
 // Покриття: кожен ключ `index.json` має мати растр; інакше код 1 і список відсутніх.
 // Шлях до панелі: `T2F_DASHBOARD` (тека `dashboard/`), типово — `../dashboard` від кореня сайту.
+// Інший checkout сайту (worktree публікації): `T2F_WEB_ROOT` — куди писати webp і raster.json (sharp — з цієї копії).
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-const root = path.resolve(import.meta.dirname, '..', '..');
-const dashboard = path.resolve(process.env.T2F_DASHBOARD ?? path.join(root, '..', 'dashboard'));
+const root = path.resolve(process.env.T2F_WEB_ROOT ?? path.join(import.meta.dirname, '..', '..'));
+const dashboard = path.resolve(process.env.T2F_DASHBOARD ?? path.join(import.meta.dirname, '..', '..', '..', 'dashboard'));
 const kitsDir = path.join(dashboard, 'data', 'country-kits');
 const scenesDir = path.join(root, 'content', 'prelaunch', 'scenes');
 const outJson = path.join(scenesDir, 'raster.json');
@@ -119,7 +120,7 @@ fs.writeFileSync(
     },
     null,
     2,
-  )}\n`,
+  )}\n`.replace(/\n/g, '\r\n'), // файли сайту — CRLF (як publish-apply)
 );
 
 // Файли webp, яких більше немає в raster.json (сцену прибрали чи перейменували ключ), — прибрати.
