@@ -9,7 +9,7 @@ import { useCallback } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { authStyles as a } from '@/components/auth/AuthParts';
-import { Sheet } from '@/components/primitives/Sheet';
+import { SideDialog } from '@/components/shell/SideDialog';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
@@ -46,7 +46,7 @@ function GiftHowToBody({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Вікно шторкою без OverlayManager на сторінці (повний сайт `/pass/`); `useOpenGiftHowTo` тоді нічого не робить. */
+/** Бічне вікно сайту (як меню: десктоп — панель праворуч, телефон — шторка) без OverlayManager на сторінці (повний сайт `/pass/`). */
 export function GiftHowToSheet({
   open,
   onOpenChange,
@@ -56,9 +56,9 @@ export function GiftHowToSheet({
 }) {
   const t = useTranslations('gift.howto');
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t('title')} boardHeader>
+    <SideDialog open={open} onOpenChange={onOpenChange} title={t('title')}>
       <GiftHowToBody onClose={() => onOpenChange(false)} />
-    </Sheet>
+    </SideDialog>
   );
 }
 

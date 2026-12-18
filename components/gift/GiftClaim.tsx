@@ -214,8 +214,17 @@ export function GiftClaim() {
   }, []);
 
   useEffect(() => {
-    token.current = takeGiftToken();
-    load();
+    const read = () => {
+      token.current = takeGiftToken();
+      load();
+    };
+    read();
+    // Інше посилання в тій самій вкладці (`/gift/#…` → `/gift/#…`) не перезавантажує сторінку — читаємо новий фрагмент.
+    const onHash = () => {
+      if (window.location.hash.length > 1) read();
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, [load]);
 
   const claim = async () => {
