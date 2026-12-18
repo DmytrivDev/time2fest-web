@@ -62,6 +62,8 @@ export interface MainCelebration {
   zoneIndex: number;
   /** Місце для фото міста: `city:<ідентифікатор міста>` (`data/prelaunch/media.json`). */
   mediaSlot: string;
+  /** Місто в каталозі (для посилання на сторінку його поясу чи регіону, SPEC-24). */
+  cityId?: string;
 }
 
 export interface PrefestModel {
@@ -205,8 +207,9 @@ export function buildPrefestModel(data: Dataset, options: PrefestModelOptions = 
     const z = zonesById.get(e.zoneId);
     const c = countriesByIso.get(e.iso);
     if (!z || !c) return [];
-    const mediaSlot = `city:${cityIdByName.get(`${e.iso}|${e.city}`) ?? `${e.iso.toLowerCase()}-${e.zoneId}`}`;
-    return [{ ...e, city: label(e.city), place: label(e.place), flagCode: c.flagCode, midnightMs: z.midnightMs, zoneIndex: z.index, mediaSlot }];
+    const cityId = cityIdByName.get(`${e.iso}|${e.city}`);
+    const mediaSlot = `city:${cityId ?? `${e.iso.toLowerCase()}-${e.zoneId}`}`;
+    return [{ ...e, city: label(e.city), place: label(e.place), flagCode: c.flagCode, midnightMs: z.midnightMs, zoneIndex: z.index, mediaSlot, ...(cityId ? { cityId } : {}) }];
   });
 
   return {

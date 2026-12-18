@@ -28,6 +28,8 @@ import { clock, dayMonth, viewerZoneName } from '@/lib/prefest/format';
 import { addToCalendar } from '@/lib/prefest/addToCalendar';
 import { progressBar, rubberBand, snapPosition } from '@/lib/prefest/slider';
 import type { MainCelebration } from '@/lib/prefest/model';
+import { countryPagesOf, pageOfCity, pageOfZone } from '@/lib/pages/countryPages';
+import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
 import { viewerTimeZone } from '@/lib/i18n/time';
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
@@ -278,7 +280,7 @@ function withNode(text: string, node: ReactNode): ReactNode {
 export function ScheduleRail() {
   const t = useTranslations('prefest.schedule');
   const broadcast = useBroadcastLabel();
-  const { model, site } = usePrefest();
+  const { model, site, data } = usePrefest();
   const ready = useClientReady();
   const reduced = useReducedMotion();
   const sl = useSnapSlider(reduced);
@@ -363,7 +365,11 @@ export function ScheduleRail() {
             <div ref={sl.mountTrack} className={r.track}>
               {model.celebrations.map((c, i) => {
                 const country = model.countriesByIso.get(c.iso);
-                const href = country?.described ? country.href : null;
+                // Країна з кількома поясами (США, Кірибаті…): посилання на сторінку поясу/регіону міста, не на головний пояс.
+                const dc = data.countriesByIso.get(c.iso);
+                const pages = dc ? countryPagesOf(data, dc, COUNTRY_EXTRAS[c.iso]?.urlSlug ?? dc.slug) : [];
+                const page = (c.cityId ? pageOfCity(pages, c.cityId) : undefined) ?? pageOfZone(pages, c.zoneId);
+                const href = country?.described ? (site && page?.slug ? site.href(page.path) : country.href) : null;
                 const who = (
                   <>
                     <Flag code={c.flagCode} diameter={20} decorative />
