@@ -11,7 +11,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { rightsDbOf } from '../../src/auth/pool';
 import type { MailService } from '../../src/mail/ports';
 import { createGiftsSubjectData } from '../../src/gifts/subjectData';
-import type { CookieJar } from '../support/authClient';
+import { freshIp, type CookieJar } from '../support/authClient';
 import { testEmail } from '../support/testEmail';
 import {
   completedEvent,
@@ -70,7 +70,8 @@ async function paidGift(tag: string) {
   return { orderId, token, tx, buyer: s.jar };
 }
 
-const lookup = (token: string, jar: CookieJar = newJar()) => p.h.call('/api/gifts/lookup', { body: { token }, jar });
+const lookup = (token: string, jar: CookieJar = newJar(), ip?: string) =>
+  p.h.call('/api/gifts/lookup', { body: { token }, jar, ...(ip ? { ip } : {}) });
 const claim = (token: string, jar: CookieJar) => p.h.call('/api/gifts/claim', { body: { token }, jar });
 const recipient = (tag: string) => signedInJar(p, testEmail(tag), newJar());
 
@@ -187,9 +188,11 @@ describe('gift pass', { timeout: 120_000 }, () => {
     expect(a.status).toBe(404);
     expect(await a.text()).toBe(await b.text());
     await p.h.deps.redis.deleteByPrefix('rl:gift-');
+    // One client: the per-client limit keys on the daily fingerprint of its address (the test client draws a fresh one per call).
     const jar = newJar();
+    const ip = freshIp();
     const codes: number[] = [];
-    for (let i = 0; i < 21; i++) codes.push((await lookup(pending, jar)).status);
+    for (let i = 0; i < 21; i++) codes.push((await lookup(pending, jar, ip)).status);
     expect(codes.slice(0, 20).every((c) => c === 404)).toBe(true);
     expect(codes[20]).toBe(429);
   });
