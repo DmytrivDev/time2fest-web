@@ -29,7 +29,7 @@ import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
 import { useInlineImages } from '@/lib/share/useInlineImages';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
-import s from './schedule.module.css';
+import sh from './share.module.css';
 
 const NICK_PREF = 't2f-route-share-nick';
 
@@ -182,22 +182,22 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
       fileStem="time2fest-route"
       track={{ contentType: 'route' }}
       extra={
-        <div className={s.linkRow}>
+        <div className={sh.linkRow}>
           {nick ? (
             <Switch checked={showNick} onCheckedChange={setShowNick} label={t('showNick', { nick })} labelSide="end" data-row="nick" />
           ) : null}
           {link.state === 'error' ? (
-            <p role="status" className={s.linkNote}>
+            <p role="status" className={sh.linkNote}>
               {t('linkError')}
             </p>
           ) : null}
           {link.state === 'off' ? (
-            <p role="status" className={s.linkNote}>
+            <p role="status" className={sh.linkNote}>
               {t('linkOffDone')}
             </p>
           ) : null}
           {link.state === 'ok' ? (
-            <button type="button" onClick={() => void turnOff()} className={cn('t2f-focus', s.linkOff)} data-action="route-link-off">
+            <button type="button" onClick={() => void turnOff()} className={cn('t2f-focus', sh.linkOff)} data-action="route-link-off">
               {t('linkOff')}
             </button>
           ) : null}
@@ -239,12 +239,12 @@ export function RouteShareButtons({ schedule, now, zoneStates }: Omit<RouteShare
   };
 
   return (
-    <div className={s.shareRow} data-route-share="">
-      <button type="button" disabled={empty} onClick={open} className={cn('t2f-focus t2f-press', s.btnCoral)} data-action="share-route">
+    <div className={sh.shareRow} data-route-share="">
+      <button type="button" disabled={empty} onClick={open} className={cn('t2f-focus t2f-press', sh.btnCoral)} data-action="share-route">
         <Icon name="share" size={18} />
         {t('share')}
       </button>
-      <button type="button" disabled={empty} onClick={() => void copy()} className={cn('t2f-focus t2f-press', s.btnSecondary)} data-action="copy-route-link">
+      <button type="button" disabled={empty} onClick={() => void copy()} className={cn('t2f-focus t2f-press', sh.btnSecondary)} data-action="copy-route-link">
         <Icon name={copied ? 'check' : 'link'} size={18} />
         {copied ? tShare('copied') : tShare('copy')}
       </button>

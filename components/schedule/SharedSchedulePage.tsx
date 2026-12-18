@@ -27,13 +27,14 @@ import { shareIdFromPath, sharedRouteOf, type SharedRoute } from '@/lib/schedule
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import '@/components/map/ZoneMap.css';
 import s from './schedule.module.css';
+import sh from './share.module.css';
 
 export const ROUTE_OWNER_WINDOW_ID = 'O-ROUTE-OWNER';
 
 function Who({ route, size }: { route: SharedRoute; size: number }) {
   const t = useTranslations('schedulePage.share');
   return (
-    <span className={s.who}>
+    <span className={sh.who}>
       {route.flagCode ? <Flag code={route.flagCode} diameter={size} decorative /> : null}
       <span>{route.nick ?? t('traveller')}</span>
     </span>
@@ -45,13 +46,13 @@ function OwnerPanel({ route, block = false, plain = false }: { route: SharedRout
   const t = useTranslations('schedulePage.share');
   const getPass = useGetPass();
   return (
-    <div className={cn(s.ownerPanel, block && s.ownerBlock)} data-route-owner={block ? 'block' : 'window'}>
+    <div className={cn(sh.ownerPanel, block && sh.ownerBlock)} data-route-owner={block ? 'block' : 'window'}>
       {block && !plain ? (
-        <p className={s.ownerTitle}>{t.rich('pageTitle', { who: () => <Who route={route} size={22} /> })}</p>
+        <p className={sh.ownerTitle}>{t.rich('pageTitle', { who: () => <Who route={route} size={22} /> })}</p>
       ) : null}
       {/* У вікні без графіка текст уже в заголовку вікна. */}
-      {plain && !block ? null : <p className={s.ownerText}>{t('panelText')}</p>}
-      <button type="button" onClick={() => getPass()} className={cn('t2f-focus t2f-press', s.btnCoral)} data-action="get-pass">
+      {plain && !block ? null : <p className={sh.ownerText}>{t('panelText')}</p>}
+      <button type="button" onClick={() => getPass()} className={cn('t2f-focus t2f-press', sh.btnCoral)} data-action="get-pass">
         {t('getPass')}
       </button>
     </div>
