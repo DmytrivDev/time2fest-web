@@ -79,6 +79,14 @@ async function linkProfile(p: RightsLinkPorts, fromSubject: string, toSubject: s
     const guest = (await q.query<ProfileRow>(`SELECT ${cols} FROM profiles WHERE subject_id = $1 FOR UPDATE`, [fromSubject])).rows[0];
     if (guest === undefined) return false;
     const account = (await q.query<ProfileRow>(`SELECT ${cols} FROM profiles WHERE subject_id = $1 FOR UPDATE`, [toSubject])).rows[0];
+    // "Share my schedule" (owner 2026-12-18): the guest's active link follows it to the account unless the account has
+    // its own (then the guest's link stops working). Read before the delete: the FK cascades the guest's links away.
+    const share = (
+      await q.query<{ id: string; show_nick: boolean; created_at: unknown; opens: number }>(
+        'SELECT id, show_nick, created_at, opens FROM schedule_shares WHERE subject_id = $1 AND disabled_at IS NULL',
+        [fromSubject],
+      )
+    ).rows[0];
     // The guest row goes first: its nick key is free before the account may take it (unique index).
     await q.query('DELETE FROM profiles WHERE subject_id = $1', [fromSubject]);
     const accountNick = account?.nick ?? null;
@@ -96,6 +104,12 @@ async function linkProfile(p: RightsLinkPorts, fromSubject: string, toSubject: s
          settings = EXCLUDED.settings, schedule = EXCLUDED.schedule, updated_at = now()`,
       [toSubject, nick, nickKey, flag, JSON.stringify(settings), schedule],
     );
+    if (share !== undefined) {
+      await q.query(
+        `INSERT INTO schedule_shares (id, subject_id, show_nick, created_at, opens) VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING`,
+        [share.id, toSubject, share.show_nick, share.created_at, share.opens],
+      );
+    }
     return true;
   });
   if (moved) await p.publishProfile(toSubject);

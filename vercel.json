@@ -236,5 +236,15 @@
       "destination": "/country/mali-viddaleni-ostrovy-ssha/midway/",
       "permanent": true
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/s/:id",
+      "destination": "/s/"
+    },
+    {
+      "source": "/s/:id/",
+      "destination": "/s/"
+    }
   ]
 }

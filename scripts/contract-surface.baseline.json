@@ -1124,6 +1124,18 @@
             "fn": "setSchedule(eventIds: readonly string[]): Promise<ApiResult<readonly string[]>>;"
           }
         },
+        "shareSchedule": {
+          "optional": true,
+          "type": {
+            "fn": "shareSchedule?(showNick: boolean): Promise<ApiResult<ScheduleShare>>;"
+          }
+        },
+        "sharedSchedule": {
+          "optional": true,
+          "type": {
+            "fn": "sharedSchedule?(id: string): Promise<ApiResult<SharedSchedule>>;"
+          }
+        },
         "subscribe": {
           "optional": true,
           "type": {
@@ -1140,6 +1152,12 @@
           "optional": false,
           "type": {
             "fn": "unlinkGoogle(): Promise<ApiResult<Profile>>;"
+          }
+        },
+        "unshareSchedule": {
+          "optional": true,
+          "type": {
+            "fn": "unshareSchedule?(): Promise<ApiResult<void>>;"
           }
         },
         "update": {
@@ -6690,6 +6708,110 @@
     },
     "packages/contracts/src/result.ts#ok": {
       "fn": "export function ok<T>(value: T): ApiResult<T>"
+    },
+    "packages/contracts/src/scheduleShare.schemas.ts#ScheduleShareBody": {
+      "text": "z.infer<typeof scheduleShareBody>"
+    },
+    "packages/contracts/src/scheduleShare.schemas.ts#scheduleShareBody": {
+      "text": "ZodObject<{ showNick: ZodBoolean; }, $strict>"
+    },
+    "packages/contracts/src/scheduleShare.schemas.ts#scheduleShareDisabledSchema": {
+      "text": "ZodObject<{ ok: ZodLiteral<true>; }, $strict>"
+    },
+    "packages/contracts/src/scheduleShare.schemas.ts#scheduleShareIdSchema": {
+      "text": "ZodString"
+    },
+    "packages/contracts/src/scheduleShare.schemas.ts#scheduleShareSchema": {
+      "text": "ZodObject<{ id: ZodString; showNick: ZodBoolean; }, $strict>"
+    },
+    "packages/contracts/src/scheduleShare.schemas.ts#sharedScheduleSchema": {
+      "text": "ZodObject<{ flagCode: ZodNullable<ZodString>; nick: ZodNullable<ZodString>; schedule: ZodArray<ZodString>; }, $strict>"
+    },
+    "packages/contracts/src/scheduleShare.ts#SCHEDULE_SHARE_ID_ALPHABET": {
+      "text": "\"23456789abcdefghjkmnpqrstuvwxyz\""
+    },
+    "packages/contracts/src/scheduleShare.ts#SCHEDULE_SHARE_ID_LENGTH": {
+      "text": "10"
+    },
+    "packages/contracts/src/scheduleShare.ts#SCHEDULE_SHARE_PATH": {
+      "text": "\"/api/schedule/share\""
+    },
+    "packages/contracts/src/scheduleShare.ts#SCHEDULE_SHARE_REASONS": {
+      "text": "readonly [\"gone\"]"
+    },
+    "packages/contracts/src/scheduleShare.ts#ScheduleShare": {
+      "props": {
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "showNick": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/scheduleShare.ts#ScheduleShareDisabled": {
+      "props": {
+        "ok": {
+          "optional": false,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
+        }
+      }
+    },
+    "packages/contracts/src/scheduleShare.ts#ScheduleShareReason": {
+      "text": "(typeof SCHEDULE_SHARE_REASONS)[number]"
+    },
+    "packages/contracts/src/scheduleShare.ts#SharedSchedule": {
+      "props": {
+        "flagCode": {
+          "optional": false,
+          "type": {
+            "union": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "nick": {
+          "optional": false,
+          "type": {
+            "union": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "schedule": {
+          "optional": false,
+          "type": {
+            "text": "string[]"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/scheduleShare.ts#isScheduleShareId": {
+      "fn": "export function isScheduleShareId(x: unknown): x is string"
+    },
+    "packages/contracts/src/scheduleShare.ts#parseScheduleShare": {
+      "fn": "export function parseScheduleShare(x: unknown): ScheduleShare | null"
+    },
+    "packages/contracts/src/scheduleShare.ts#parseScheduleShareDisabled": {
+      "fn": "export function parseScheduleShareDisabled(x: unknown): ScheduleShareDisabled | null"
+    },
+    "packages/contracts/src/scheduleShare.ts#parseSharedSchedule": {
+      "fn": "export function parseSharedSchedule(x: unknown): SharedSchedule | null"
+    },
+    "packages/contracts/src/scheduleShare.ts#scheduleSharePath": {
+      "fn": "export function scheduleSharePath(id: string): string"
     },
     "packages/contracts/src/schemas.ts#ApiErrorCodeSchema": {
       "text": "ZodEnum<{ conflict: \"conflict\"; forbidden: \"forbidden\"; network: \"network\"; not_found: \"not_found\"; rate_limited: \"rate_limited\"; unauthorized: \"unauthorized\"; unavailable: \"unavailable\"; unknown: \"unknown\"; validation: \"validation\"; }>"

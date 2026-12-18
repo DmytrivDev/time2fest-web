@@ -1,8 +1,9 @@
 'use client';
 
 /**
- * Сторінка чужого графіка за посиланням (`/schedule/share/?r=…&n=…&c=…`, рішення власника 2026-12-18). Лише перегляд;
- * бачить будь-хто, з пасом чи без. Усе — з адреси (`lib/schedule/shareLink.ts`), сервера немає.
+ * Сторінка чужого графіка за коротким посиланням `[/uk|/es|/fr]/s/<id>` (рішення власника 2026-12-18). Лише перегляд;
+ * бачить будь-хто, з пасом чи без. Графік, нік і прапор — з сервера за id (`fetchSharedSchedule`), завжди поточні;
+ * вимкнене чи невідоме посилання — «Посилання більше не діє».
  * Зверху вниз: «Графік <прапор> <нік>», «Час — за вашим часом (<пояс>)», «Маршрут» з лічильником «у графіку» (без
  * посилання на паспорт — він був би чужим), мапа й легенда, маршрут і «Далі». Бічна панель: десктоп — вікно праворуч,
  * відкрите з самого початку; телефон — блок під мапою: ще раз «Графік <прапор> <нік>», текст і «Оформити Новорічний пас».
@@ -18,9 +19,10 @@ import { useChatColumn, useOverlay } from '@/components/shell/OverlayManager';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import { formatClock, viewerZoneLabel } from '@/lib/i18n/time';
-import { isBeforeNight, scheduleZoneState } from '@/lib/schedule/zoneState';
+import { scheduleZoneState } from '@/lib/schedule/zoneState';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
-import { decodeSharedRoute, type SharedRoute } from '@/lib/schedule/shareLink';
+import { fetchSharedSchedule } from '@/lib/api/hooks/scheduleShare';
+import { shareIdFromPath, sharedRouteOf, type SharedRoute } from '@/lib/schedule/sharedRoute';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import '@/components/map/ZoneMap.css';
 import s from './schedule.module.css';
@@ -37,15 +39,17 @@ function Who({ route, size }: { route: SharedRoute; size: number }) {
   );
 }
 
-function OwnerPanel({ route, block = false }: { route: SharedRoute; block?: boolean }) {
+/** `plain` — без заголовка з ніком (посилання не діє): лише текст і «Оформити Новорічний пас». */
+function OwnerPanel({ route, block = false, plain = false }: { route: SharedRoute; block?: boolean; plain?: boolean }) {
   const t = useTranslations('schedulePage.share');
   const getPass = useGetPass();
   return (
     <div className={cn(s.ownerPanel, block && s.ownerBlock)} data-route-owner={block ? 'block' : 'window'}>
-      {block ? (
+      {block && !plain ? (
         <p className={s.ownerTitle}>{t.rich('pageTitle', { who: () => <Who route={route} size={22} /> })}</p>
       ) : null}
-      <p className={s.ownerText}>{t('panelText')}</p>
+      {/* У вікні без графіка текст уже в заголовку вікна. */}
+      {plain && !block ? null : <p className={s.ownerText}>{t('panelText')}</p>}
       <button type="button" onClick={() => getPass()} className={cn('t2f-focus t2f-press', s.btnCoral)} data-action="get-pass">
         {t('getPass')}
       </button>
@@ -63,10 +67,28 @@ export function SharedSchedulePage() {
   const chatColumn = useChatColumn();
   const overlay = useOverlay();
   const data = getData();
-  // Адреса читається лише в браузері (статичний експорт): до того — порожній графік.
+  // Id — з адреси (статичний експорт: читається лише в браузері), графік — із сервера.
   const [route, setRoute] = useState<SharedRoute>({ schedule: [], nick: null, flagCode: null });
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- параметри адреси доступні лише на клієнті
-  useEffect(() => setRoute(decodeSharedRoute(window.location.search, data)), [data]);
+  const [state, setState] = useState<'loading' | 'ok' | 'gone' | 'error'>('loading');
+  useEffect(() => {
+    const id = shareIdFromPath(window.location.pathname);
+    let alive = true;
+    if (!id) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- адреса доступна лише на клієнті
+      setState('gone');
+      return;
+    }
+    void fetchSharedSchedule(id).then((r) => {
+      if (!alive) return;
+      if ('schedule' in r) {
+        setRoute(sharedRouteOf(r, data));
+        setState('ok');
+      } else setState('error' in r ? 'error' : 'gone');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [data]);
 
   const path = useMemo(() => buildSchedulePath([], route.schedule, data, now), [route.schedule, data, now]);
   const zoneStates = useMemo(() => Object.fromEntries(data.zones.map((z) => [z.id, scheduleZoneState(now, z, data.zones)])), [data, now]);
@@ -76,26 +98,37 @@ export function SharedSchedulePage() {
   const hubs = planned.filter((p) => !p.hubOf);
   const routeLine = routeCities(hubs, 3).met.join(' → ');
   const nextHub = hubs.find((p) => p.midnightMs >= now);
-  const beforeNight = isBeforeNight(now, data.zones);
 
   const heading = (size: number): ReactNode => tS.rich('pageTitle', { who: () => <Who route={route} size={size} /> });
 
   // Десктоп: вікно праворуч відкрите з самого початку (як вікна сайту на місці чату).
-  const loaded = route.schedule.length > 0 || route.nick !== null;
   useEffect(() => {
-    if (!chatColumn) return;
+    if (!chatColumn || state === 'loading') return;
     overlay.open({
       id: ROUTE_OWNER_WINDOW_ID,
       kind: 'form',
-      title: heading(22),
-      content: <OwnerPanel route={route} />,
+      title: state === 'ok' ? heading(22) : tS('panelText'),
+      content: <OwnerPanel route={route} plain={state !== 'ok'} />,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- вікно оновлюється, коли прочитано адресу чи змінилась розкладка
-  }, [chatColumn, loaded, route]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- вікно оновлюється, коли прийшов графік чи змінилась розкладка
+  }, [chatColumn, state, route]);
+
+  if (state === 'gone' || state === 'error') {
+    return (
+      <div className={s.page} data-schedule-share={state}>
+        <header className={s.top}>
+          <h1 className={s.h1}>{state === 'gone' ? tS('gone') : tS('loadError')}</h1>
+          {state === 'gone' ? <p className={s.subtitle}>{tS('goneText')}</p> : null}
+        </header>
+        {chatColumn ? null : <OwnerPanel route={route} block plain />}
+        <PageChat />
+      </div>
+    );
+  }
 
   const zoneLabel = ready ? viewerZoneLabel() : '';
   return (
-    <div className={s.page} data-schedule-share="" data-skeleton={ready ? undefined : 'schedule'}>
+    <div className={s.page} data-schedule-share={state} data-skeleton={ready && state === 'ok' ? undefined : 'schedule'}>
       <header className={s.top}>
         <h1 className={s.h1}>{heading(30)}</h1>
         <p className={s.subtitle}>{t('subtitleEmpty', { zone: zoneLabel })}</p>
@@ -122,24 +155,21 @@ export function SharedSchedulePage() {
                 <span className={s.legRing} />
                 {tA('legendSchedule')}
               </li>
-              {beforeNight ? null : (
-                <li>
-                  <span className="t2f-pathmap-legend-now" />
-                  {t('path.legendNow')}
-                </li>
-              )}
+              {/* Легенда — як перелічив власник (welcome, in schedule, now), і до ночі теж (правка 2026-12-18). */}
+              <li>
+                <span className="t2f-pathmap-legend-now" />
+                {t('path.legendNow')}
+              </li>
             </ul>
             <ul className={cn(s.legend, s.legendZones)} aria-hidden="true">
               <li>
                 <span className={s.zoneSw} data-state="past" />
                 {t('path.zonePast')}
               </li>
-              {beforeNight ? null : (
-                <li>
-                  <span className={s.zoneSw} data-state="live" />
-                  {t('path.zoneNow')}
-                </li>
-              )}
+              <li>
+                <span className={s.zoneSw} data-state="live" />
+                {t('path.zoneNow')}
+              </li>
               <li>
                 <span className={s.zoneSw} data-state="future" />
                 {t('path.zoneAhead')}

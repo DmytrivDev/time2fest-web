@@ -2388,6 +2388,13 @@
       "share": "Share",
       "windowTitle": "Share the route",
       "kicker": "MY NEW YEAR ROUTE · 2027",
+      "footer": "Time2Fest · New Year 2027",
+      "gone": "This link no longer works",
+      "goneText": "It was turned off, or there is no such link.",
+      "loadError": "Couldn’t load the schedule. Refresh the page.",
+      "linkOff": "Turn off link",
+      "linkOffDone": "Link turned off. Share again to get a new one.",
+      "linkError": "Couldn’t create the link. Try again.",
       "stats": "{zones, plural, one {# midnight} other {# midnights}} · {countries, plural, one {# country} other {# countries}}",
       "shareText": "My New Year 2027 route: {zones, plural, one {# midnight} other {# midnights}}, {countries, plural, one {# country} other {# countries}}",
       "previewAlt": "Route card: map and flags, {zones, plural, one {# midnight} other {# midnights}}, {countries, plural, one {# country} other {# countries}}",
@@ -2398,7 +2405,8 @@
       "counts": "In schedule: {planned, plural, one {# country} other {# countries}}",
       "empty": "No countries in this schedule yet",
       "panelText": "Want to build your own schedule and get notifications?",
-      "getPass": "Get the New Year Pass"
+      "getPass": "Get the New Year Pass",
+      "single": "Midnight at {time} · {zone}"
     }
   },
   "ratingPage": {

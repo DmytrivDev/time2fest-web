@@ -38,6 +38,7 @@ Supersedes: none
 |---|---|
 | Самовидалення акаунта й «Завантажити мої дані»: `POST /api/me/delete`, `GET /api/me/export` | коміт 68de737d (злиття 3580f8c3), `server/src/endpoints/meData.ts:53`, `:103`, `:115` |
 | Обробники «дані суб'єкта»: `profile`, `passes`, `bans` | 37d43f3c, `server/src/rights/subjectData.ts` |
+| Посилання на графік `schedule_shares` (доповнення 2026-12-18, рішення власника): експорт — `profile.scheduleShares` `{id, showNick, createdAt, disabledAt, opens}`; стирання — рядки суб'єкта видаляє обробник `profile` (і каскад FK від `profiles`); при злитті гостя активне посилання переходить до акаунта, якщо в того свого немає | `server/src/rights/subjectData.ts`, `server/src/rights/links.ts`, міграція `20261218_210000_schedule_shares` |
 | Обробник `chat` (анонімізація, реакції, скарги, переклади, ключі Redis) | ec367d64, `server/src/chat/subjectData.ts` |
 | Обробник `orders` (знеособлення, 3 роки) | f04a515b, `server/src/payments/subjectData.ts` |
 | Обробник `stamps` + чистка доказів присутності `presence-retention` | 9bd4a4e7, `server/src/presence/retention.ts` |

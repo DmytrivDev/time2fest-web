@@ -130,6 +130,12 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'rating-vote-client', limit: 10, windowMs: 3_600_000, keys: [], onStoreDown: 'memory' },
   // Realtime connection tokens (SPEC-06 AC-16): 30 a minute per client, counted in this process if Redis is down.
   { key: 'realtime-token', limit: 30, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  // "Share my schedule" (owner decision 2026-12-18): create / turn off a link, 20 a minute per subject AND per device
+  // (the DELETE without a session never falls into one shared bucket); counted in this process if Redis is down.
+  { key: 'schedule-share', limit: 20, windowMs: 60_000, keys: ['subject', 'device'], onStoreDown: 'memory' },
+  // The public read of a shared schedule: 120 a minute per client (ipDay) — a party behind one NAT opening a link is
+  // fine, walking the id space is not (31^10 ids). Memory fallback (a public read never fails closed).
+  { key: 'schedule-share-read', limit: 120, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
   // The public site snapshot (SPEC-08 AC-3, AC-37): mostly answered by the edge cache, so the origin sees few
   // reads; 600 a minute per client keeps a reload storm or a reader test far below the limit. Counted in this
   // process if Redis is down (a public read never fails closed on the fast store).

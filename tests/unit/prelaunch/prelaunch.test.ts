@@ -273,7 +273,7 @@ describe('список дозволених сторінок', () => {
     expect(allowed).toContain('/country/japan/');
     expect(allowed).not.toContain('/country/australia/');
     expect(allowed).toContain('/country/australia/sydney/');
-    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/schedule/share/', '/passport/', '/tv/']);
+    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/']);
     // Відкриті сторінки — без входу, кабінету, оплати й ефіру; «/room/» — сторінка-пояснення з макетом кімнати (2.6), не ефір;
     // «/tv-info/» — «Про режим» (пакет 3.4), сам режим вечірки «/tv/» закритий.
     expect(

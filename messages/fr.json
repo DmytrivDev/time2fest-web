@@ -2388,6 +2388,13 @@
       "share": "Partager",
       "windowTitle": "Partager le parcours",
       "kicker": "MON PARCOURS DU NOUVEL AN · 2027",
+      "footer": "Time2Fest · Nouvel An 2027",
+      "gone": "Ce lien ne fonctionne plus",
+      "goneText": "Il a été désactivé, ou ce lien n’existe pas.",
+      "loadError": "Impossible de charger le programme. Actualise la page.",
+      "linkOff": "Désactiver le lien",
+      "linkOffDone": "Lien désactivé. Partage à nouveau pour en obtenir un nouveau.",
+      "linkError": "Impossible de créer le lien. Réessaie.",
       "stats": "{zones, plural, one {# minuit} many {# minuits} other {# minuits}} · {countries, plural, one {# pays} many {# pays} other {# pays}}",
       "shareText": "Mon parcours du Nouvel An 2027 : {zones, plural, one {# minuit} many {# minuits} other {# minuits}}, {countries, plural, one {# pays} many {# pays} other {# pays}}",
       "previewAlt": "Carte du parcours : carte et drapeaux, {zones, plural, one {# minuit} many {# minuits} other {# minuits}}, {countries, plural, one {# pays} many {# pays} other {# pays}}",
@@ -2398,7 +2405,8 @@
       "counts": "Au programme : {planned, plural, one {# pays} many {# pays} other {# pays}}",
       "empty": "Ce programme n’a encore aucun pays",
       "panelText": "Envie de composer ton propre programme et de recevoir des notifications ?",
-      "getPass": "Obtenir le Pass Nouvel An"
+      "getPass": "Obtenir le Pass Nouvel An",
+      "single": "Minuit à {time} · {zone}"
     }
   },
   "ratingPage": {

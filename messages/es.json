@@ -2388,6 +2388,13 @@
       "share": "Compartir",
       "windowTitle": "Compartir la ruta",
       "kicker": "MI RUTA DE AÑO NUEVO · 2027",
+      "footer": "Time2Fest · Año Nuevo 2027",
+      "gone": "Este enlace ya no funciona",
+      "goneText": "Se desactivó o no existe.",
+      "loadError": "No se pudo cargar el programa. Actualiza la página.",
+      "linkOff": "Desactivar enlace",
+      "linkOffDone": "Enlace desactivado. Si vuelves a compartir, tendrás uno nuevo.",
+      "linkError": "No se pudo crear el enlace. Inténtalo de nuevo.",
       "stats": "{zones, plural, one {# medianoche} many {# de medianoches} other {# medianoches}} · {countries, plural, one {# país} many {# de países} other {# países}}",
       "shareText": "Mi ruta de Año Nuevo 2027: {zones, plural, one {# medianoche} many {# de medianoches} other {# medianoches}}, {countries, plural, one {# país} many {# de países} other {# países}}",
       "previewAlt": "Tarjeta de la ruta: mapa y banderas, {zones, plural, one {# medianoche} many {# de medianoches} other {# medianoches}}, {countries, plural, one {# país} many {# de países} other {# países}}",
@@ -2398,7 +2405,8 @@
       "counts": "En el programa: {planned, plural, one {# país} many {# de países} other {# países}}",
       "empty": "Este programa aún no tiene países",
       "panelText": "¿Quieres armar tu propio programa y recibir avisos?",
-      "getPass": "Conseguir el Pase de Año Nuevo"
+      "getPass": "Conseguir el Pase de Año Nuevo",
+      "single": "Medianoche a las {time} · {zone}"
     }
   },
   "ratingPage": {

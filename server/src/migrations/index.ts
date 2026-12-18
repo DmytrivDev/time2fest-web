@@ -17,6 +17,7 @@ import * as migration_20261130_210000_spec17_payments_mail from './20261130_2100
 import * as migration_20261202_110110_spec19_notifications from './20261202_110110_spec19_notifications';
 import * as migration_20261204_074501_spec19_rating from './20261204_074501_spec19_rating';
 import * as migration_20261210_190928_spec24_zone_pages from './20261210_190928_spec24_zone_pages';
+import * as migration_20261218_210000_schedule_shares from './20261218_210000_schedule_shares';
 
 export const migrations = [
   {
@@ -112,6 +113,11 @@ export const migrations = [
   {
     up: migration_20261210_190928_spec24_zone_pages.up,
     down: migration_20261210_190928_spec24_zone_pages.down,
-    name: '20261210_190928_spec24_zone_pages'
+    name: '20261210_190928_spec24_zone_pages',
+  },
+  {
+    up: migration_20261218_210000_schedule_shares.up,
+    down: migration_20261218_210000_schedule_shares.down,
+    name: '20261218_210000_schedule_shares',
   },
 ];

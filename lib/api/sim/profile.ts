@@ -14,6 +14,8 @@ import { DEFAULT_ACCOUNT, useAccountStore } from '@/stores/account';
 import { accountHasPass, passPlace, useAuthStore, type AuthCode } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
+import { isScheduleShareId } from '@time2fest/contracts';
+import { loadShares, saveShares, simShareId } from './scheduleShare';
 
 /** Ключі налаштувань, що живуть у сховищі акаунта (поле шва без сховища сюди не потрапляє). */
 type SettingKey = keyof typeof DEFAULT_ACCOUNT & keyof ProfileSettings;
@@ -66,6 +68,9 @@ const FLAG_OK = (c: string): boolean => /^[A-Z]{2}$/.test(c) || (SPECIAL_FLAG_CO
 
 /** Графік — лише з пасом (як сервер: `forbidden`). */
 const hasPass = (): boolean => passPlace(useAuthStore.getState()) !== null;
+
+/** Власник посилань на графік: акаунт за поштою, без входу — гість цього браузера. */
+const shareOwner = (): string => useAuthStore.getState().user?.email ?? 'guest';
 
 export function createSimProfile(): ProfileService {
   return {
@@ -182,7 +187,21 @@ export function createSimProfile(): ProfileService {
         exportedAt: new Date().toISOString(),
         data: {
           auth: { email: user.email, methods: [user.via] },
-          profile: { nick: guest.nick, flagCode: guest.flagCode, schedule: guest.schedule },
+          profile: {
+            nick: guest.nick,
+            flagCode: guest.flagCode,
+            schedule: guest.schedule,
+            // Як сервер: посилання на графік — у розділі профілю.
+            scheduleShares: loadShares()
+              .filter((x) => x.owner === user.email)
+              .map((x) => ({
+                id: x.id,
+                showNick: x.showNick,
+                createdAt: new Date(x.createdAt).toISOString(),
+                disabledAt: x.disabledAt === null ? null : new Date(x.disabledAt).toISOString(),
+                opens: x.opens,
+              })),
+          },
           stamps: guest.stamps,
           passes: accountHasPass(useAuthStore.getState()) ? [{ place: 'device' }] : [],
           settings: Object.fromEntries(Object.entries(useAccountStore.getState()).filter(([, v]) => typeof v !== 'function')),
@@ -190,10 +209,52 @@ export function createSimProfile(): ProfileService {
         kept: [],
       });
     },
+    async shareSchedule(showNick) {
+      if (!hasPass()) return fail('forbidden');
+      const owner = shareOwner();
+      const list = loadShares();
+      const cur = list.find((x) => x.owner === owner && x.disabledAt === null);
+      if (cur) {
+        cur.showNick = showNick;
+        saveShares(list);
+        return ok({ id: cur.id, showNick });
+      }
+      const id = simShareId();
+      saveShares([...list, { id, owner, showNick, createdAt: Date.now(), disabledAt: null, opens: 0 }]);
+      return ok({ id, showNick });
+    },
+    async unshareSchedule() {
+      const owner = shareOwner();
+      const list = loadShares();
+      const cur = list.find((x) => x.owner === owner && x.disabledAt === null);
+      if (cur) {
+        cur.disabledAt = Date.now();
+        saveShares(list);
+      }
+      return ok(undefined);
+    },
+    async sharedSchedule(id) {
+      if (!isScheduleShareId(id)) return fail('not_found');
+      const list = loadShares();
+      const row = list.find((x) => x.id === id);
+      if (!row) return fail('not_found');
+      if (row.disabledAt !== null) return fail('not_found', { reason: 'gone' });
+      row.opens += 1;
+      saveShares(list);
+      // У демо «сервер» — цей браузер: графік, нік і прапор — поточні з його сховища.
+      const g = useGuestStore.getState();
+      return ok({
+        nick: row.showNick ? (g.nick ?? null) : null,
+        flagCode: row.showNick ? (g.flagCode ?? null) : null,
+        schedule: [...g.schedule],
+      });
+    },
     async deleteAccount() {
       // Як сервер: без входу → `unauthorized`.
       if (!useAuthStore.getState().user) return fail('unauthorized');
       const email = useAuthStore.getState().user?.email ?? '';
+      // Посилання на графік ідуть разом з акаунтом (і гостьові цього браузера — гість теж стирається).
+      saveShares(loadShares().filter((x) => x.owner !== email && x.owner !== 'guest'));
       useAuthStore.setState((a) => ({
         user: null,
         accounts: a.accounts.filter((x) => x !== email),

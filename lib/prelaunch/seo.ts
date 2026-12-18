@@ -70,7 +70,7 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   signup: '/signup/',
   account: '/account/',
   schedule: '/schedule/',
-  scheduleShare: '/schedule/share/',
+  scheduleShare: '/s/',
 };
 
 export interface PageMetaOptions {

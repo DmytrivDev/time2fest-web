@@ -3,11 +3,12 @@
 /**
  * «Поділитись маршрутом» на «Моєму графіку» (рішення власника 2026-12-18): під мапою дві кнопки — «Поділитись» (вікно
  * O-SHARE з картинкою маршруту, як «Поділитися шляхом» паспорта: 9:16 / 1:1, «Поділитися…», WhatsApp, посилання,
- * зображення) і «Копіювати посилання» на сторінку графіка (`/schedule/share/?r=…&n=…&c=…`, `lib/schedule/shareLink.ts`).
+ * зображення) і «Копіювати посилання» на сторінку графіка. Посилання коротке, через базу: `[/uk|/es|/fr]/s/<id>`, одне на
+ * акаунт (повторне «поділитися» дає той самий id), показує завжди поточний графік (`lib/api/hooks/scheduleShare.ts`).
  * У вікні людина бачить, що нік буде видно, і може його прибрати (тоді «Traveller» без прапора); вибір запам’ятовується
- * й діє і на кнопку «Копіювати посилання».
+ * й діє і на кнопку «Копіювати посилання». Там же — «Вимкнути посилання»: сторінка скаже «Посилання більше не діє».
  */
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Switch } from '@/components/primitives/Switch';
 import { Icon } from '@/components/primitives/Icon';
@@ -15,6 +16,7 @@ import { cn } from '@/components/primitives/cn';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { SHARE_WINDOW_ID, ShareContent } from '@/components/stamp/Share';
 import { useProfile } from '@/lib/api/hooks/auth';
+import { createScheduleShare, disableScheduleShare } from '@/lib/api/hooks/scheduleShare';
 import { getData } from '@/lib/data/load';
 import type { Dataset } from '@/lib/data/types';
 import { loadRoundFlags } from '@/lib/flags/roundFlags';
@@ -22,8 +24,10 @@ import type { ZoneMapGeometry } from '@/lib/map/model';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import { scheduledCountries } from '@/lib/schedule/countryZone';
 import { routeSvg, type RouteSlot } from '@/lib/schedule/routeImage';
+import { formatClock, viewerZoneLabel } from '@/lib/i18n/time';
+import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
+import { useInlineImages } from '@/lib/share/useInlineImages';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
-import { cleanFlag, cleanNick, encodeSharedRoute } from '@/lib/schedule/shareLink';
 import s from './schedule.module.css';
 
 const NICK_PREF = 't2f-route-share-nick';
@@ -39,11 +43,21 @@ export function routeSlots(schedule: readonly string[], data: Dataset): RouteSlo
     .filter((x) => x.flagCodes.length > 0);
 }
 
-/** Адреса сторінки графіка поруч із поточною («/uk/schedule/» → «/uk/schedule/share/»). */
-export function routeShareUrl(query: string): string {
+/** Адреса сторінки графіка за id поруч із поточною мовою: «/uk/schedule/» → «https://…/uk/s/<id>». */
+export function routeShareUrl(id: string): string {
   if (typeof window === 'undefined') return '';
-  const base = window.location.pathname.replace(/schedule\/?(share\/?)?$/, '');
-  return `${window.location.origin}${base}schedule/share/?${query}`;
+  const base = window.location.pathname.replace(/schedule\/?$/, '');
+  return `${window.location.origin}${base}s/${id}`;
+}
+
+/** Id посилання цієї сторінки (одне на акаунт): кнопка «Копіювати» бере його одразу, без очікування сервера. */
+let cachedId: string | null = null;
+
+/** Створює посилання або оновлює `showNick` наявного; `null` — не вдалося (немає мережі, паса чи сервера). */
+async function ensureShare(showNick: boolean): Promise<string | null> {
+  const r = await createScheduleShare(showNick);
+  cachedId = r.ok ? r.value.id : null;
+  return cachedId;
 }
 
 function readNickPref(): boolean {
@@ -121,16 +135,42 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
   const geometry = useGeometry();
   const points = useMemo(() => buildSchedulePath([], schedule, data, now), [schedule, data, now]);
   const name = who?.nick ?? t('traveller');
+  const locale = useLocale();
+  const images = useInlineImages([SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin]);
+  const fontStyle = shareFontStyle(images.get(SHARE_FONT_SRC.cyrillic)?.uri, images.get(SHARE_FONT_SRC.latin)?.uri);
+  // Один пояс — великий прапор з містом і часом півночі (за часом того, хто ділиться).
+  const hub = points.find((p) => !p.hubOf);
+  const single = slots.length === 1 && hub ? { city: hub.city, time: t('single', { time: formatClock(hub.midnightMs, { locale }), zone: viewerZoneLabel() }) } : undefined;
   const text = {
     kicker: t('kicker'),
     name,
     nameFlag: who?.flagCode ?? null,
     stats: t('stats', { zones: slots.length, countries }),
-    brand: 'Time2Fest · time2fest.com',
+    host: 'time2fest.com',
+    footer: t('footer'),
+    ...(single ? { single } : {}),
   };
   const map = geometry ? { geometry, zoneStates, visited: [], points } : null;
-  const svgFor = (ratio: ShareRatio) => routeSvg(ratio, text, map, slots, flags);
-  const url = routeShareUrl(encodeSharedRoute(schedule, data, who ?? undefined));
+  const svgFor = (ratio: ShareRatio) => routeSvg(ratio, text, map, slots, flags, fontStyle);
+  // Посилання — з бази: створюємо при відкритті вікна й коли змінюється «показувати нік» (той самий id).
+  const [link, setLink] = useState<{ id: string | null; state: 'pending' | 'ok' | 'error' | 'off' }>({ id: cachedId, state: 'pending' });
+  useEffect(() => {
+    let alive = true;
+    void ensureShare(showNick).then((id) => {
+      if (alive) setLink({ id, state: id ? 'ok' : 'error' });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [showNick]);
+  const turnOff = async () => {
+    const r = await disableScheduleShare();
+    if (r.ok) {
+      cachedId = null;
+      setLink({ id: null, state: 'off' });
+    }
+  };
+  const url = link.id ? routeShareUrl(link.id) : '';
   return (
     <ShareContent
       data={{ place: name, time: '', url }}
@@ -140,15 +180,26 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
       fileStem="time2fest-route"
       track={{ contentType: 'route' }}
       extra={
-        nick ? (
-          <Switch
-            checked={showNick}
-            onCheckedChange={setShowNick}
-            label={t('showNick', { nick })}
-            labelSide="end"
-            data-row="nick"
-          />
-        ) : null
+        <div className={s.linkRow}>
+          {nick ? (
+            <Switch checked={showNick} onCheckedChange={setShowNick} label={t('showNick', { nick })} labelSide="end" data-row="nick" />
+          ) : null}
+          {link.state === 'error' ? (
+            <p role="status" className={s.linkNote}>
+              {t('linkError')}
+            </p>
+          ) : null}
+          {link.state === 'off' ? (
+            <p role="status" className={s.linkNote}>
+              {t('linkOffDone')}
+            </p>
+          ) : null}
+          {link.state === 'ok' ? (
+            <button type="button" onClick={() => void turnOff()} className={cn('t2f-focus', s.linkOff)} data-action="route-link-off">
+              {t('linkOff')}
+            </button>
+          ) : null}
+        </div>
       }
     />
   );
@@ -160,8 +211,8 @@ export function RouteShareButtons({ schedule, now, zoneStates }: Omit<RouteShare
   const tShare = useTranslations('share');
   const overlay = useOverlay();
   const profile = useProfile();
-  const nick = cleanNick(profile?.nick);
-  const flagCode = cleanFlag(profile?.flagCode);
+  const nick = profile?.nick?.trim() || null;
+  const flagCode = profile?.flagCode ? profile.flagCode.toLowerCase() : null;
   const [copied, setCopied] = useState(false);
   const empty = schedule.length === 0;
 
@@ -174,9 +225,10 @@ export function RouteShareButtons({ schedule, now, zoneStates }: Omit<RouteShare
     });
 
   const copy = async () => {
-    const who = readNickPref() && nick ? { nick, flagCode } : undefined;
     try {
-      await navigator.clipboard.writeText(routeShareUrl(encodeSharedRoute(schedule, getData(), who)));
+      const id = cachedId ?? (await ensureShare(readNickPref()));
+      if (!id) return;
+      await navigator.clipboard.writeText(routeShareUrl(id));
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {

@@ -94,3 +94,5 @@ export * from './chat.schemas';
 export * from './checkout.schemas';
 
 export * from './support.schemas';
+
+export * from './scheduleShare.schemas';

@@ -7,6 +7,7 @@ import { useAccountStore } from '@/stores/account';
 import { useAuthStore } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
+import { SIM_SHARES_KEY } from '@/lib/api/sim/scheduleShare';
 import { describeDomain, type ProfileSuiteCtx } from '../../contract/profile.suite';
 import { fullZoneOfData } from '../../contract/zones';
 
@@ -15,6 +16,7 @@ beforeEach(() => {
   useGuestStore.getState().resetGuest();
   useAccountStore.getState().reset();
   useTestControls.setState({ authUnavailable: false, googleCancelled: false });
+  localStorage.removeItem(SIM_SHARES_KEY);
 });
 afterEach(() => vi.useRealTimers());
 

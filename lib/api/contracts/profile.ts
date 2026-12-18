@@ -4,8 +4,11 @@
  * Суто пристроєві речі — тема, згорнуті блоки, вікна кімнати, згода на cookies — лишаються в `localStorage` і сюди не йдуть.
  * Дії повертають збережений профіль; інтерфейс змінює свої поля одразу (оптимістично), як і раніше.
  */
+import type { ScheduleShare, SharedSchedule } from '@time2fest/contracts';
 import type { ApiResult, Unsubscribe } from '../result';
 import type { NickReason } from './chat';
+
+export type { ScheduleShare, SharedSchedule };
 
 /** Причина відмови прив’язки Google (`conflict`): цей Google уже зайнятий. */
 export type LinkGoogleReason = 'google-taken';
@@ -87,6 +90,18 @@ export interface ProfileService {
   exportData(): Promise<ApiResult<Record<string, unknown>>>;
   /** Видалення акаунта (разом з даними гостя на пристрої). `DELETE /api/me`. */
   deleteAccount(): Promise<ApiResult<void>>;
+  /**
+   * «Поділитися графіком» коротким посиланням (рішення власника 2026-12-18). `POST /api/schedule/share {showNick}`:
+   * потрібен пас (`forbidden`); одне посилання на акаунт — повторно той самий id з новим `showNick`.
+   */
+  shareSchedule?(showNick: boolean): Promise<ApiResult<ScheduleShare>>;
+  /** Вимкнути посилання (`DELETE /api/schedule/share`); наступне «поділитися» дасть НОВИЙ id. */
+  unshareSchedule?(): Promise<ApiResult<void>>;
+  /**
+   * Чужий графік за посиланням (`GET /api/schedule/share/:id`, без входу): поточний графік, нік і прапор — якщо власник
+   * їх показує. Невідомий id — `not_found`; вимкнене посилання — `not_found` з `reason: 'gone'`.
+   */
+  sharedSchedule?(id: string): Promise<ApiResult<SharedSchedule>>;
 }
 
 export type { NickReason };

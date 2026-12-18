@@ -24,6 +24,7 @@ import { ratingCloseAt } from '@time2fest/rules/time';
 import { createNotificationsService, type NotificationsService } from '../notifications/service';
 import { createNotificationsStore } from '../notifications/store';
 import { createScheduleService, type ScheduleService } from '../rights/schedule';
+import { createScheduleShareService, createSqlScheduleShareStore, type ScheduleShareService } from '../rights/scheduleShare';
 import { scheduleCatalogFrom } from '../domain/rights/schedule';
 import type { ScheduleCatalog } from '@time2fest/rules/schedule';
 import { createProfileService, type CatalogRefs, type ProfileService } from '../rights/profiles';
@@ -128,6 +129,8 @@ export interface RightsServices {
   bans: BanService;
   profiles: ProfileService;
   schedule: ScheduleService;
+  /** "Share my schedule" links (owner decision 2026-12-18). */
+  scheduleShare: ScheduleShareService;
 }
 const rightsCache = processSingleton('deps.rights', () => new WeakMap<Deps, RightsServices>());
 
@@ -225,6 +228,12 @@ export function rightsOf(deps: Deps): RightsServices {
         hasPass: (subject, device) => built!.passes.hasPass(subject, device),
         catalog: () => scheduleCatalogOf(deps),
         publish: (subject) => publishProfileEvent(deps, subject),
+      }),
+      scheduleShare: createScheduleShareService({
+        store: async () => createSqlScheduleShareStore(await rightsDbOf(deps)),
+        hasPass: (subject, device) => built!.passes.hasPass(subject, device),
+        catalog: () => scheduleCatalogOf(deps),
+        log: { warn: (f) => deps.log.warn(f) },
       }),
     };
     rightsCache.set(deps, built);
