@@ -25,6 +25,7 @@ import { meAccountRoutes } from '../endpoints/meAccount';
 import { notificationRoutes } from '../endpoints/notifications';
 import { ratingRoutes } from '../endpoints/rating';
 import { orderRoutes } from '../endpoints/orders';
+import { giftRoutes } from '../endpoints/gifts';
 import { presenceBeatRoute } from '../endpoints/presence';
 import { realtimeTokenRoute } from '../endpoints/realtimeToken';
 import { siteStateRoute } from '../endpoints/siteState';
@@ -48,6 +49,7 @@ export const routeRegistry: readonly RouteRow[] = [
   chatTranslateRoute,
   checkoutStartRoute,
   creemWebhookRoute,
+  ...giftRoutes,
   healthRoute,
   liveChainsRoute,
   liveSourceErrorsRoute,

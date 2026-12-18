@@ -84,6 +84,13 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // Creem webhook (SPEC-17 AC-14): 600 a minute per client; counted in this process if Redis is down (the signature,
   // not the limit, is the boundary; a refused webhook would only be retried by the provider).
   { key: 'creem-webhook', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  // Gift pass (SPEC-26 [Г9], AC-9): the link holder's lookup — 20 a minute per client (route row) and 200 a day per client
+  // (keyed `ipDay`, counted by the handler); counted in this process if Redis is down (the 256-bit token, not the limit,
+  // is the boundary). The claim — 10 a minute per subject (route row) and 30 a day per client; refused if Redis is down.
+  { key: 'gift-claim', limit: 10, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
+  { key: 'gift-claim-ip-day', limit: 30, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
+  { key: 'gift-lookup', limit: 20, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  { key: 'gift-lookup-day', limit: 200, windowMs: 86_400_000, keys: [], onStoreDown: 'memory' },
   // The public live chains (SPEC-12 AC-3): mostly answered by the edge cache; 600 a minute per client, counted in
   // this process if Redis is down (a public read never fails closed on the fast store).
   { key: 'live-read', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },

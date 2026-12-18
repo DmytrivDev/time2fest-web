@@ -682,6 +682,24 @@
             }
           }
         },
+        "giftClaim": {
+          "optional": false,
+          "type": {
+            "fn": "giftClaim(token: string): Promise<ApiResult<GiftClaimResult>>;"
+          }
+        },
+        "giftLookup": {
+          "optional": false,
+          "type": {
+            "fn": "giftLookup(token: string): Promise<ApiResult<GiftPublic>>;"
+          }
+        },
+        "gifts": {
+          "optional": false,
+          "type": {
+            "fn": "gifts(): Promise<ApiResult<readonly Gift[]>>;"
+          }
+        },
         "open": {
           "optional": false,
           "type": {
@@ -4065,25 +4083,25 @@
       "text": "ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#checkoutSessionSchema": {
-      "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
+      "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#checkoutStartBody": {
-      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
+      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; gift: ZodOptional<ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#openOrdersQuery": {
       "text": "ZodObject<{ open: ZodLiteral<\"1\">; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderEventSchema": {
-      "text": "ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\"order\">; }, $strict>"
+      "text": "ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\"order\">; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderIdParams": {
       "text": "ZodObject<{ id: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderListSchema": {
-      "text": "ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>>"
+      "text": "ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>>"
     },
     "packages/contracts/src/checkout.schemas.ts#orderSchema": {
-      "text": "ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>"
+      "text": "ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#productSchema": {
       "text": "ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>"
@@ -4162,6 +4180,12 @@
             "ref": "packages/contracts/src/checkout.ts#CheckoutConsent"
           }
         },
+        "gift": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/gift.ts#GiftStart"
+          }
+        },
         "locale": {
           "optional": true,
           "type": {
@@ -4223,6 +4247,19 @@
           "optional": true,
           "type": {
             "text": "string"
+          }
+        },
+        "gift": {
+          "optional": true,
+          "type": {
+            "props": {
+              "id": {
+                "optional": false,
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
           }
         },
         "id": {
@@ -4660,6 +4697,203 @@
           }
         }
       }
+    },
+    "packages/contracts/src/gift.schemas.ts#giftClaimResultSchema": {
+      "text": "ZodObject<{ status: ZodLiteral<\"activated\">; }, $strict>"
+    },
+    "packages/contracts/src/gift.schemas.ts#giftListSchema": {
+      "text": "ZodArray<ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodString; status: ZodEnum<{ activated: \"activated\"; pending: \"pending\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>>"
+    },
+    "packages/contracts/src/gift.schemas.ts#giftPublicSchema": {
+      "text": "ZodObject<{ locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; recipientName: ZodOptional<ZodString>; signature: ZodString; status: ZodEnum<{ activated: \"activated\"; expired: \"expired\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>"
+    },
+    "packages/contracts/src/gift.schemas.ts#giftSchema": {
+      "text": "ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodString; status: ZodEnum<{ activated: \"activated\"; pending: \"pending\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>"
+    },
+    "packages/contracts/src/gift.schemas.ts#giftStartSchema": {
+      "text": "ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/gift.schemas.ts#giftTokenBody": {
+      "text": "ZodObject<{ token: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/gift.ts#GIFT_CLAIM_REASONS": {
+      "text": "readonly [\"pass-owned\", \"gift-used\", \"gift-revoked\", \"gift-expired\", \"sign-in-required\"]"
+    },
+    "packages/contracts/src/gift.ts#GIFT_NAME_MAX": {
+      "text": "40"
+    },
+    "packages/contracts/src/gift.ts#GIFT_PUBLIC_STATUSES": {
+      "text": "readonly [\"ready\", \"activated\", \"revoked\", \"expired\"]"
+    },
+    "packages/contracts/src/gift.ts#GIFT_SIGNATURE_MAX": {
+      "text": "40"
+    },
+    "packages/contracts/src/gift.ts#GIFT_STATUSES": {
+      "text": "readonly [\"pending\", \"ready\", \"activated\", \"revoked\"]"
+    },
+    "packages/contracts/src/gift.ts#GIFT_TOKEN_PATTERN": {
+      "text": "RegExp"
+    },
+    "packages/contracts/src/gift.ts#Gift": {
+      "props": {
+        "activatedAt": {
+          "optional": true,
+          "type": {
+            "text": "number"
+          }
+        },
+        "createdAt": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "link": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "locale": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/gift.ts#GiftLocale"
+          }
+        },
+        "orderId": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "paidAt": {
+          "optional": true,
+          "type": {
+            "text": "number"
+          }
+        },
+        "recipientName": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "refunded": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "signature": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "status": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/gift.ts#GiftStatus"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/gift.ts#GiftClaimReason": {
+      "text": "(typeof GIFT_CLAIM_REASONS)[number]"
+    },
+    "packages/contracts/src/gift.ts#GiftClaimResult": {
+      "props": {
+        "status": {
+          "optional": false,
+          "type": {
+            "union": [
+              "'activated'"
+            ]
+          }
+        }
+      }
+    },
+    "packages/contracts/src/gift.ts#GiftLocale": {
+      "union": [
+        "'en'",
+        "'es'",
+        "'fr'",
+        "'uk'"
+      ]
+    },
+    "packages/contracts/src/gift.ts#GiftPublic": {
+      "props": {
+        "locale": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/gift.ts#GiftLocale"
+          }
+        },
+        "recipientName": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "signature": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "status": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/gift.ts#GiftPublicStatus"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/gift.ts#GiftPublicStatus": {
+      "text": "(typeof GIFT_PUBLIC_STATUSES)[number]"
+    },
+    "packages/contracts/src/gift.ts#GiftStart": {
+      "props": {
+        "recipientName": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
+        "signature": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/gift.ts#GiftStatus": {
+      "text": "(typeof GIFT_STATUSES)[number]"
+    },
+    "packages/contracts/src/gift.ts#giftLinkOf": {
+      "fn": "export function giftLinkOf(origin: string, locale: GiftLocale, token: string): string"
+    },
+    "packages/contracts/src/gift.ts#isGiftToken": {
+      "text": "(x: unknown) => x is string"
+    },
+    "packages/contracts/src/giftGuard.ts#isGift": {
+      "fn": "export function isGift(x: unknown): boolean"
+    },
+    "packages/contracts/src/giftGuard.ts#isGiftClaimResult": {
+      "fn": "export function isGiftClaimResult(x: unknown): boolean"
+    },
+    "packages/contracts/src/giftGuard.ts#isGiftList": {
+      "fn": "export function isGiftList(x: unknown): boolean"
+    },
+    "packages/contracts/src/giftGuard.ts#isGiftPublic": {
+      "fn": "export function isGiftPublic(x: unknown): boolean"
     },
     "packages/contracts/src/live.schemas.ts#ChainsResponseSchema": {
       "text": "ZodObject<{ at: ZodString; chains: ZodArray<ZodObject<{ eventId: ZodString; sources: ZodArray<ZodObject<{ alwaysOn: ZodOptional<ZodBoolean>; embeddable: ZodBoolean; id: ZodString; isLive: ZodBoolean; isRecording: ZodOptional<ZodBoolean>; kind: ZodEnum<{ main: \"main\"; tv: \"tv\"; webcam: \"webcam\"; }>; lastChecked: ZodString; order: ZodNumber; override: ZodOptional<ZodBoolean>; platform: ZodEnum<{ facebook: \"facebook\"; twitch: \"twitch\"; youtube: \"youtube\"; }>; replay: ZodOptional<ZodObject<{ url: ZodString; videoId: ZodOptional<ZodString>; }, $strict>>; startsAt: ZodOptional<ZodString>; status: ZodEnum<{ expected: \"expected\"; live: \"live\"; possible: \"possible\"; }>; sync: ZodOptional<ZodObject<{ durationSec: ZodOptional<ZodNumber>; midnightSec: ZodNumber; }, $strict>>; test: ZodOptional<ZodBoolean>; testNote: ZodOptional<ZodString>; title: ZodObject<{ uk: ZodString; }, $strict>; url: ZodString; verified: ZodBoolean; videoId: ZodOptional<ZodString>; }, $strict>>; version: ZodOptional<ZodNumber>; }, $strict>>; version: ZodNumber; }, $strict>"
@@ -8329,6 +8563,16 @@
         "packages/contracts/src/catalog.schemas.ts#CatalogPayloadSchema: text changed (\"ZodObject<{ countries: ZodObject<{ countries: ZodArray<ZodObject<{ flagCode: ZodString; gender: ZodString; howTo: ZodObject<{ gallery: ZodArray<ZodObject<{ alt: ZodString; author: ZodString; license: ZodString; src: ZodString; }, $strict>>; text: ZodString; traditions: ZodArray<ZodObject<{ iconId: ZodString; id: ZodString; text: ZodString; title: ZodString; }, $strict>>; }, $strict>; illustrationId: ZodString; iso: ZodString; name: ZodObject<{ uk: ZodString; }, $loose>; popularity: ZodNumber; slug: ZodString; urlSlug: ZodOptional<ZodString>; zoneIds: ZodArray<ZodString>; }, $strict>>; version: ZodLiteral<1>; }, $strict>; schedule: ZodObject<{ $schema: ZodOptional<ZodString>; generatedAt: ZodString; season: ZodLiteral<\\\"2026-27\\\">; tzdbVersion: ZodLiteral<\\\"2026f\\\">; version: ZodLiteral<1>; zones: ZodArray<ZodObject<{ countries: ZodArray<ZodObject<{ cities: ZodArray<ZodObject<{ celebrationType: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; events: ZodArray<ZodObject<{ id: ZodString; isMainCelebration: ZodBoolean; midnightUtc: ZodString; popularity: ZodNumber; restrained: ZodOptional<ZodObject<{ note: ZodObject<{ uk: ZodString; }, $loose>; }, $loose>>; type: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; }, $strict>>; id: ZodString; isCountryMain: ZodBoolean; landmark: ZodOptional<ZodObject<{ uk: ZodString; }, $loose>>; mapPoint: ZodObject<{ x: ZodNumber; y: ZodNumber; }, $loose>; name: ZodObject<{ uk: ZodString; }, $loose>; pageSlug: ZodOptional<ZodString>; regionId: ZodOptional<ZodString>; }, $strict>>; iso: ZodString; }, $strict>>; id: ZodString; midnightUtc: ZodString; offsetMinutes: ZodNumber; order: ZodNumber; representativeCityId: ZodString; }, $strict>>; }, $strict>; version: ZodString; }, $strict>\" -> \"ZodObject<{ countries: ZodObject<{ countries: ZodArray<ZodObject<{ flagCode: ZodString; gender: ZodString; howTo: ZodObject<{ gallery: ZodArray<ZodObject<{ alt: ZodString; author: ZodString; license: ZodString; src: ZodString; }, $strict>>; text: ZodString; traditions: ZodArray<ZodObject<{ iconId: ZodString; id: ZodString; text: ZodString; title: ZodString; }, $strict>>; }, $strict>; illustrationId: ZodString; iso: ZodString; mainPageSlug: ZodOptional<ZodString>; name: ZodObject<{ uk: ZodString; }, $loose>; popularity: ZodNumber; slug: ZodString; urlSlug: ZodOptional<ZodString>; zoneIds: ZodArray<ZodString>; }, $strict>>; version: ZodLiteral<1>; }, $strict>; schedule: ZodObject<{ $schema: ZodOptional<ZodString>; generatedAt: ZodString; season: ZodLiteral<\\\"2026-27\\\">; tzdbVersion: ZodLiteral<\\\"2026f\\\">; version: ZodLiteral<1>; zones: ZodArray<ZodObject<{ countries: ZodArray<ZodObject<{ cities: ZodArray<ZodObject<{ celebrationType: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; events: ZodArray<ZodObject<{ id: ZodString; isMainCelebration: ZodBoolean; midnightUtc: ZodString; popularity: ZodNumber; restrained: ZodOptional<ZodObject<{ note: ZodObject<{ uk: ZodString; }, $loose>; }, $loose>>; type: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; }, $strict>>; id: ZodString; isCountryMain: ZodBoolean; landmark: ZodOptional<ZodObject<{ uk: ZodString; }, $loose>>; mapPoint: ZodObject<{ x: ZodNumber; y: ZodNumber; }, $loose>; name: ZodObject<{ uk: ZodString; }, $loose>; pageSlug: ZodOptional<ZodString>; regionId: ZodOptional<ZodString>; }, $strict>>; iso: ZodString; }, $strict>>; id: ZodString; midnightUtc: ZodString; offsetMinutes: ZodNumber; order: ZodNumber; representativeCityId: ZodString; }, $strict>>; }, $strict>; version: ZodString; }, $strict>\")",
         "packages/contracts/src/catalog.schemas.ts#CountriesFileSchema: text changed (\"ZodObject<{ countries: ZodArray<ZodObject<{ flagCode: ZodString; gender: ZodString; howTo: ZodObject<{ gallery: ZodArray<ZodObject<{ alt: ZodString; author: ZodString; license: ZodString; src: ZodString; }, $strict>>; text: ZodString; traditions: ZodArray<ZodObject<{ iconId: ZodString; id: ZodString; text: ZodString; title: ZodString; }, $strict>>; }, $strict>; illustrationId: ZodString; iso: ZodString; name: ZodObject<{ uk: ZodString; }, $loose>; popularity: ZodNumber; slug: ZodString; urlSlug: ZodOptional<ZodString>; zoneIds: ZodArray<ZodString>; }, $strict>>; version: ZodLiteral<1>; }, $strict>\" -> \"ZodObject<{ countries: ZodArray<ZodObject<{ flagCode: ZodString; gender: ZodString; howTo: ZodObject<{ gallery: ZodArray<ZodObject<{ alt: ZodString; author: ZodString; license: ZodString; src: ZodString; }, $strict>>; text: ZodString; traditions: ZodArray<ZodObject<{ iconId: ZodString; id: ZodString; text: ZodString; title: ZodString; }, $strict>>; }, $strict>; illustrationId: ZodString; iso: ZodString; mainPageSlug: ZodOptional<ZodString>; name: ZodObject<{ uk: ZodString; }, $loose>; popularity: ZodNumber; slug: ZodString; urlSlug: ZodOptional<ZodString>; zoneIds: ZodArray<ZodString>; }, $strict>>; version: ZodLiteral<1>; }, $strict>\")",
         "packages/contracts/src/schemas.ts#CatalogResponseSchema: text changed (\"ZodUnion<readonly [ZodObject<{ ok: ZodLiteral<true>; value: ZodObject<{ countries: ZodObject<{ countries: ZodArray<ZodObject<{ flagCode: ZodString; gender: ZodString; howTo: ZodObject<{ gallery: ZodArray<ZodObject<{ alt: ZodString; author: ZodString; license: ZodString; src: ZodString; }, $strict>>; text: ZodString; traditions: ZodArray<ZodObject<{ iconId: ZodString; id: ZodString; text: ZodString; title: ZodString; }, $strict>>; }, $strict>; illustrationId: ZodString; iso: ZodString; name: ZodObject<{ uk: ZodString; }, $loose>; popularity: ZodNumber; slug: ZodString; urlSlug: ZodOptional<ZodString>; zoneIds: ZodArray<ZodString>; }, $strict>>; version: ZodLiteral<1>; }, $strict>; schedule: ZodObject<{ $schema: ZodOptional<ZodString>; generatedAt: ZodString; season: ZodLiteral<\\\"2026-27\\\">; tzdbVersion: ZodLiteral<\\\"2026f\\\">; version: ZodLiteral<1>; zones: ZodArray<ZodObject<{ countries: ZodArray<ZodObject<{ cities: ZodArray<ZodObject<{ celebrationType: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; events: ZodArray<ZodObject<{ id: ZodString; isMainCelebration: ZodBoolean; midnightUtc: ZodString; popularity: ZodNumber; restrained: ZodOptional<ZodObject<{ note: ZodObject<{ uk: ZodString; }, $loose>; }, $loose>>; type: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; }, $strict>>; id: ZodString; isCountryMain: ZodBoolean; landmark: ZodOptional<ZodObject<{ uk: ZodString; }, $loose>>; mapPoint: ZodObject<{ x: ZodNumber; y: ZodNumber; }, $loose>; name: ZodObject<{ uk: ZodString; }, $loose>; pageSlug: ZodOptional<ZodString>; regionId: ZodOptional<ZodString>; }, $strict>>; iso: ZodString; }, $strict>>; id: ZodString; midnightUtc: ZodString; offsetMinutes: ZodNumber; order: ZodNumber; representativeCityId: ZodString; }, $strict>>; }, $strict>; version: ZodString; }, $strict>; }, $strict>, ZodObject<{ error: ZodObject<{ attemptsLeft: ZodOptional<ZodNumber>; code: ZodEnum<{ conflict: \\\"conflict\\\"; forbidden: \\\"forbidden\\\"; network: \\\"network\\\"; not_found: \\\"not_found\\\"; rate_limited: \\\"rate_limited\\\"; unauthorized: \\\"unauthorized\\\"; unavailable: \\\"unavailable\\\"; unknown: \\\"unknown\\\"; validation: \\\"validation\\\"; }>; message: ZodOptional<ZodString>; reason: ZodOptional<ZodString>; retryAfterMs: ZodOptional<ZodNumber>; }, $strict>; ok: ZodLiteral<false>; }, $strict>]>\" -> \"ZodUnion<readonly [ZodObject<{ ok: ZodLiteral<true>; value: ZodObject<{ countries: ZodObject<{ countries: ZodArray<ZodObject<{ flagCode: ZodString; gender: ZodString; howTo: ZodObject<{ gallery: ZodArray<ZodObject<{ alt: ZodString; author: ZodString; license: ZodString; src: ZodString; }, $strict>>; text: ZodString; traditions: ZodArray<ZodObject<{ iconId: ZodString; id: ZodString; text: ZodString; title: ZodString; }, $strict>>; }, $strict>; illustrationId: ZodString; iso: ZodString; mainPageSlug: ZodOptional<ZodString>; name: ZodObject<{ uk: ZodString; }, $loose>; popularity: ZodNumber; slug: ZodString; urlSlug: ZodOptional<ZodString>; zoneIds: ZodArray<ZodString>; }, $strict>>; version: ZodLiteral<1>; }, $strict>; schedule: ZodObject<{ $schema: ZodOptional<ZodString>; generatedAt: ZodString; season: ZodLiteral<\\\"2026-27\\\">; tzdbVersion: ZodLiteral<\\\"2026f\\\">; version: ZodLiteral<1>; zones: ZodArray<ZodObject<{ countries: ZodArray<ZodObject<{ cities: ZodArray<ZodObject<{ celebrationType: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; events: ZodArray<ZodObject<{ id: ZodString; isMainCelebration: ZodBoolean; midnightUtc: ZodString; popularity: ZodNumber; restrained: ZodOptional<ZodObject<{ note: ZodObject<{ uk: ZodString; }, $loose>; }, $loose>>; type: ZodEnum<{ \\\"countdown-only\\\": \\\"countdown-only\\\"; main: \\\"main\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; }, $strict>>; id: ZodString; isCountryMain: ZodBoolean; landmark: ZodOptional<ZodObject<{ uk: ZodString; }, $loose>>; mapPoint: ZodObject<{ x: ZodNumber; y: ZodNumber; }, $loose>; name: ZodObject<{ uk: ZodString; }, $loose>; pageSlug: ZodOptional<ZodString>; regionId: ZodOptional<ZodString>; }, $strict>>; iso: ZodString; }, $strict>>; id: ZodString; midnightUtc: ZodString; offsetMinutes: ZodNumber; order: ZodNumber; representativeCityId: ZodString; }, $strict>>; }, $strict>; version: ZodString; }, $strict>; }, $strict>, ZodObject<{ error: ZodObject<{ attemptsLeft: ZodOptional<ZodNumber>; code: ZodEnum<{ conflict: \\\"conflict\\\"; forbidden: \\\"forbidden\\\"; network: \\\"network\\\"; not_found: \\\"not_found\\\"; rate_limited: \\\"rate_limited\\\"; unauthorized: \\\"unauthorized\\\"; unavailable: \\\"unavailable\\\"; unknown: \\\"unknown\\\"; validation: \\\"validation\\\"; }>; message: ZodOptional<ZodString>; reason: ZodOptional<ZodString>; retryAfterMs: ZodOptional<ZodNumber>; }, $strict>; ok: ZodLiteral<false>; }, $strict>]>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-18T20:57:49.821Z",
+      "changes": [
+        "packages/contracts/src/checkout.schemas.ts#checkoutSessionSchema: text changed (\"ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>\" -> \"ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>\")",
+        "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; gift: ZodOptional<ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")",
+        "packages/contracts/src/checkout.schemas.ts#orderEventSchema: text changed (\"ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\\\"order\\\">; }, $strict>\" -> \"ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\\\"order\\\">; }, $strict>\")",
+        "packages/contracts/src/checkout.schemas.ts#orderListSchema: text changed (\"ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>>\" -> \"ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>>\")",
+        "packages/contracts/src/checkout.schemas.ts#orderSchema: text changed (\"ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>\" -> \"ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>\")"
       ]
     }
   ]

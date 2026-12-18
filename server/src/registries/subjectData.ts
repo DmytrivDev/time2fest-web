@@ -11,6 +11,7 @@
  * `chat-reports` states the retention of reports (30 days after the holiday; purge job SPEC-20).
  * SPEC-19: handler `notifications` (`notifications/subjectData.ts`; items and settings, erase deletes both).
  * SPEC-17: handler `orders` (`payments/subjectData.ts`; export, erase = anonymise — rows kept 3 years for accounting, К5).
+ * SPEC-26: handler `gifts` (`gifts/subjectData.ts`; buyer and recipient sides, the token is never exported).
  * SPEC-20: handler `events` (`privacy/eventsSubjectData.ts`; the subject id leaves the payloads of the event outbox).
  */
 import { rightsDbOf } from '../auth/pool';
@@ -25,6 +26,7 @@ import { chatOf, notificationsOf, ratingOf } from '../endpoints/deps';
 import { createNotificationsSubjectData } from '../notifications/subjectData';
 import { createRatingSubjectData } from '../rating/subjectData';
 import { createOrdersSubjectData } from '../payments/subjectData';
+import { createGiftsSubjectData } from '../gifts/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { createEventsSubjectData } from '../privacy/eventsSubjectData';
 import { assertRegistry } from '../platform/registry';
@@ -74,6 +76,10 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     const deps = requireSubjectDataDeps();
     return { db: await rightsDbOf(deps), now: () => deps.clock.now() };
   }),
+  createGiftsSubjectData(
+    () => rightsDbOf(requireSubjectDataDeps()),
+    () => requireSubjectDataDeps().clock.now(),
+  ),
   {
     capability: 'ip-day-fingerprint',
     declarative: true,

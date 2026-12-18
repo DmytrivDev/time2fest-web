@@ -24,6 +24,7 @@ import { createReconcile, type Reconcile } from '../payments/reconcile';
 import { createRefunds, refundRetryJob, type PaymentsMailPort, type Refunds } from '../payments/refunds';
 import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../payments/runner';
 import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps } from '../payments/service';
+import { createGiftsService, type GiftsService } from '../gifts/service';
 import { processSingleton } from '../platform/singleton';
 import { DEFAULT_MAIL_FROM } from '../registries/env';
 import { toggle as toggleSite } from '../site/service';
@@ -43,6 +44,8 @@ export interface PaymentsBundle {
   consentMail: ConsentMail;
   processor: Processor;
   runner: PaymentsRunner;
+  /** SPEC-26: gift orders, the link and its activation. */
+  gifts: GiftsService;
 }
 
 const bundles = processSingleton('deps.paymentsBundle', () => new WeakMap<Deps, PaymentsBundle>());
@@ -99,6 +102,21 @@ function build(deps: Deps): PaymentsBundle {
   const reconcile = createReconcile({ db, creem, fast, alarm, log });
 
   const saleEnd = Date.parse(String(deps.env.vars.T2F_PASS_SALE_END ?? '2027-01-01T14:00:00Z'));
+  // SPEC-26: the gifts service shares the rights pool, the clock and the passes; `signInGate` is the payments one (late-bound).
+  const gifts = createGiftsService({
+    db,
+    now,
+    seasonEnd: () => seasonCtxOf(deps).currentEndMs,
+    signInGate: (input) => service.signInGate(input),
+    passes: {
+      view: (input) => passes().view(input),
+      passOwnedByEmail: (email) => passes().passOwnedByEmail(email),
+      grantPass: (input) => passes().grantPass(input),
+      revokePass: (grantRef) => passes().revokePass(grantRef),
+    },
+    newId: () => randomUUID(),
+    log,
+  });
   const serviceDeps = (): PaymentsServiceDeps => ({
     db,
     now,
@@ -109,6 +127,7 @@ function build(deps: Deps): PaymentsBundle {
     cardTesting,
     publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),
     accounts: { hasNick: (subject) => rightsOf(deps).profiles.hasNick(subject) },
+    gifts,
     newId: () => randomUUID(),
     log: { warn: log.warn },
   });
@@ -125,7 +144,7 @@ function build(deps: Deps): PaymentsBundle {
     season: () => seasonCtxOf(deps),
   };
   const refunds = createRefunds({ db, now, creem, mail, events, alarm, log });
-  const consentMail = createConsentMail({ db, now, mail, log });
+  const consentMail = createConsentMail({ db, now, mail, log, gifts });
   const processor = createProcessor({
     db,
     now,
@@ -141,6 +160,7 @@ function build(deps: Deps): PaymentsBundle {
     events,
     alarm,
     log,
+    gifts,
   });
   const runner = createPaymentsRunner({
     jobs: [
@@ -155,7 +175,7 @@ function build(deps: Deps): PaymentsBundle {
     log: { warn: log.warn },
     holderId: `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`,
   });
-  return { creem, serviceDeps, autopause, cardTesting, reconcile, service, refunds, consentMail, processor, runner };
+  return { creem, serviceDeps, autopause, cardTesting, reconcile, service, refunds, consentMail, processor, runner, gifts };
 }
 
 /** The payments bundle of the process root of `served` (built once). */
@@ -192,3 +212,5 @@ export const paymentsProcessorOf = (deps: Deps): Processor => paymentsBundleOf(d
  * (`startPaymentsTicker` in `container.ts`) and the `payments-tick` door. No timer here.
  */
 export const paymentsRunnerOf = (deps: Deps): PaymentsRunner => paymentsBundleOf(deps).runner;
+/** The gift pass service (SPEC-26). */
+export const giftsOf = (deps: Deps): GiftsService => paymentsBundleOf(deps).gifts;

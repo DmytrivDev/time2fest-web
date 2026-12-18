@@ -15,6 +15,8 @@
 import type { CheckoutSession, Order } from '@time2fest/contracts';
 import type { ApiFailure, ApiSuccess } from '../endpoints/types';
 import { consentRecord, orderLocale } from '../domain/payments/consent';
+import { giftTextsOf } from '../domain/gifts/text';
+import type { GiftsService } from '../gifts/service';
 import { applyEvent, wireStatus, type OrderEffect, type OrderEvent, type RefundReason } from '../domain/payments/order';
 import { safeReturnPath } from '../domain/payments/returnPath';
 import type { SiteRecord } from '../domain/site/snapshot';
@@ -47,6 +49,11 @@ export interface PaymentsServiceDeps {
    * account of a `paid` order whose profile has no nick. Absent → no notice.
    */
   accounts?: Pick<AccountFacts, 'hasNick'>;
+  /**
+   * SPEC-26: gift orders. `create` runs inside the start transaction; `byOrder` marks the Creem metadata and the wire.
+   * Absent → a start with `gift` is `validation/invalid-input`.
+   */
+  gifts?: Pick<GiftsService, 'create' | 'byOrder'>;
   newId(): string;
   store?: OrdersStore;
   log: { warn(fields: Record<string, unknown>): void };
@@ -66,6 +73,8 @@ export interface StartInput {
     priceVersion: number;
     consent: unknown;
     locale?: string | undefined;
+    /** SPEC-26: buy as a gift (texts cleaned here, [Г3]). */
+    gift?: { recipientName?: string | undefined; signature: string } | undefined;
   };
 }
 
@@ -161,13 +170,23 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
   }
 
   /** `POST /v1/checkouts` for an `open` order, then `pending` (AC-7, AC-13). */
+  /** The gift id of a gift order (SPEC-26), else `null`. */
+  async function giftIdOf(orderId: string): Promise<string | null> {
+    if (deps.gifts === undefined) return null;
+    return (await deps.gifts.byOrder(orderId))?.id ?? null;
+  }
+
+  const withGift = (order: Order, giftId: string | null): Order => (giftId === null ? order : { ...order, gift: { id: giftId } });
+
   async function createSession(row: OrderRow, origin: string, creem: CreemPort): Promise<Result<CheckoutSession>> {
+    const giftId = await giftIdOf(row.id);
     const outcome = await creem.createCheckout({
       productId: row.creemProductId,
       requestId: row.id,
       ...(row.email !== null ? { email: row.email } : {}),
       successUrl: successUrl(origin, row.returnPath, row.id),
-      metadata: { orderId: row.id },
+      // SPEC-26 [Г2], В10: the same pass product, marked as a gift in the metadata.
+      metadata: giftId === null ? { orderId: row.id } : { orderId: row.id, gift: '1' },
     });
     const now = deps.now();
     if (!outcome.ok || outcome.data.checkoutUrl === undefined) {
@@ -177,7 +196,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     const checkout = outcome.data;
     const moved = await transition(row.id, { type: 'session-created' }, () => ({ creemCheckoutId: checkout.id, pendingSince: now }));
     if (moved === null || !('row' in moved)) return fail('unavailable');
-    return { ok: true, value: { order: toWire(moved.row), checkoutUrl: checkout.checkoutUrl as string } };
+    return { ok: true, value: { order: withGift(toWire(moved.row), giftId), checkoutUrl: checkout.checkoutUrl as string } };
   }
 
   /** The session URL of a `pending` order (not stored: read back from Creem). */
@@ -185,7 +204,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     if (row.creemCheckoutId === null) return fail('unavailable');
     const got = await creem.getCheckout(row.creemCheckoutId);
     if (!got.ok || got.data.checkoutUrl === undefined) return fail('unavailable');
-    return { ok: true, value: { order: toWire(row), checkoutUrl: got.data.checkoutUrl } };
+    return { ok: true, value: { order: withGift(toWire(row), await giftIdOf(row.id)), checkoutUrl: got.data.checkoutUrl } };
   }
 
   /** The sale is open: before the sale end, both switches on, a pass selected, a Creem client (AC-10, AC-11). */
@@ -238,6 +257,9 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       const now = deps.now();
       const consent = consentRecord(body.consent, now);
       if (consent === null) return fail('validation', 'invalid-input');
+      // SPEC-26 [Г3]: a gift needs a visible signature and the gifts port.
+      const texts = body.gift === undefined ? null : giftTextsOf(body.gift);
+      if (body.gift !== undefined && (texts === null || deps.gifts === undefined)) return fail('validation', 'invalid-input');
 
       const prior = await store.byClient(db, subject, body.clientId);
       if (prior !== null) return existing(prior, origin);
@@ -253,10 +275,13 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       }
 
       // S17-02: only the caller's own holdings answer `pass-owned` (the device's, the account's, the account's own email).
-      if ((await deps.passes.view({ accountId, device })).hasPass) return fail('conflict', 'pass-owned');
-      if (await deps.passes.passOwnedByEmail(email)) return fail('conflict', 'pass-owned');
+      // SPEC-26 [Г2]: a gift is bought for somebody else — the buyer's own pass does not matter.
+      if (texts === null) {
+        if ((await deps.passes.view({ accountId, device })).hasPass) return fail('conflict', 'pass-owned');
+        if (await deps.passes.passOwnedByEmail(email)) return fail('conflict', 'pass-owned');
+      }
 
-      const inserted = await store.insert(db, {
+      const newOrder = {
         id: deps.newId(),
         clientId: body.clientId,
         subject,
@@ -272,6 +297,14 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
         locale: orderLocale(body.locale),
         returnPath: safeReturnPath(body.returnPath),
         createdAt: now,
+      };
+      // The order and its gift row commit together (SPEC-26 AC-1): a gift order never exists without its token.
+      const inserted = await db.tx(async (q) => {
+        const row = await store.insert(q, newOrder);
+        if (row !== null && texts !== null && deps.gifts !== undefined) {
+          await deps.gifts.create(q, { orderId: row.id, buyerAccountId: accountId, texts, locale: row.locale, siteOrigin: origin, createdAt: now });
+        }
+        return row;
       });
       if (inserted === null) {
         // A concurrent start with the same clientId won the insert: answer like a repeat (AC-4).
@@ -284,7 +317,8 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     async status(id, viewer) {
       const row = await store.byId(await deps.db(), id);
       if (row === null || !canSee(row, viewer)) return notFound();
-      const wire = wireFor(row, viewer);
+      const giftId = await giftIdOf(row.id);
+      const wire = withGift(wireFor(row, viewer), giftId);
       // Derived on each read, never stored: it disappears once a nick is saved. Only the buyer account itself sees it.
       const setup =
         wire.status === 'paid' && viewer.accountId !== null && row.accountId === viewer.accountId && deps.accounts !== undefined && !(await deps.accounts.hasNick(viewer.accountId));

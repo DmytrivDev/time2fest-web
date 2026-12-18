@@ -9,6 +9,9 @@
  * failure the order is given up (`consent_mail_failed_at`) with alarm `payments/consent-mail-failed` (`page`, once per
  * order). Orders that go straight to an auto-refund get `passRefundAuto` only. Emails are never logged.
  */
+import { giftLinkOf } from '@time2fest/contracts';
+import type { GiftsService } from '../gifts/service';
+import { passGiftMail } from '../mail/templates/passGift';
 import { passPurchaseConsentMail } from '../mail/templates/passPurchaseConsent';
 import type { RightsDb } from '../rights/ports';
 import type { PaymentsMailPort } from './refunds';
@@ -28,6 +31,8 @@ export interface ConsentMailDeps {
   mail: PaymentsMailPort;
   log: LogPort;
   orders?: OrdersStore;
+  /** SPEC-26 [Г10]: a gift order gets `passGift` (link, certificate, the same consent block) instead. */
+  gifts?: Pick<GiftsService, 'byOrder'>;
 }
 
 export type ConsentMailOutcome = 'sent' | 'failed' | 'skipped';
@@ -45,10 +50,30 @@ export function createConsentMail(deps: ConsentMailDeps): ConsentMail {
 
   async function sendRow(db: RightsDb, row: OrderRow): Promise<ConsentMailOutcome> {
     const service = deps.mail.service();
+    const gift = deps.gifts === undefined ? null : await deps.gifts.byOrder(row.id, db);
+    const mailName = gift === null ? 'passPurchaseConsent' : 'passGift';
     const res = service === undefined
       ? ({ ok: false, reason: 'no-mail' } as const)
       : await service.send(
-          passPurchaseConsentMail({
+          gift !== null
+            ? passGiftMail({
+                orderId: row.id,
+                giftId: gift.id,
+                from: deps.mail.from(),
+                to: row.email as string,
+                locale: row.locale,
+                priceCents: row.priceCents,
+                currency: row.currency,
+                paidAt: row.paidAt ?? row.updatedAt,
+                textVersion: row.consentTextVersion,
+                consentAge18At: row.consentAge18At,
+                consentSupplyAt: row.consentSupplyAt,
+                link: giftLinkOf(gift.siteOrigin, gift.locale, gift.token),
+                recipientName: gift.recipientName,
+                signature: gift.signature,
+                siteUrl: gift.siteOrigin,
+              })
+            : passPurchaseConsentMail({
             orderId: row.id,
             from: deps.mail.from(),
             to: row.email as string,
@@ -66,7 +91,7 @@ export function createConsentMail(deps: ConsentMailDeps): ConsentMail {
       return 'sent';
     }
     await orders.markOnce(db, row.id, 'consentMailDueSince', deps.now());
-    deps.log.warn({ event: 'payments-mail', mail: 'passPurchaseConsent', result: res.reason, orderId: row.id });
+    deps.log.warn({ event: 'payments-mail', mail: mailName, result: res.reason, orderId: row.id });
     return 'failed';
   }
 

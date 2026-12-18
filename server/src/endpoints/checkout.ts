@@ -55,7 +55,7 @@ export const checkoutStartRoute: RouteRow = {
       device: ctx.device,
       origin,
       ipDay,
-      body: { returnPath: body.returnPath, clientId: body.clientId, priceVersion: body.priceVersion, consent: body.consent, locale: body.locale },
+      body: { returnPath: body.returnPath, clientId: body.clientId, priceVersion: body.priceVersion, consent: body.consent, locale: body.locale, gift: body.gift },
     });
   },
 };

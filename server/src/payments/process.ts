@@ -19,8 +19,12 @@
  * - A throw leaves the row `received` (the retry job runs it again); the row is `processed` only after the effects.
  * - An order erased with its subject (W31): the event's customer email / id are not copied onto the row and are wiped
  *   from the stored projection after settling (AC-46).
+ * SPEC-26: a gift order (a `gifts` row) is never granted to the buyer and skips the buyer's `pass-owned` check; once
+ * paid the gift becomes `ready` (the buyer's letter is the consent mail's gift variant). A refund or dispute marks the
+ * gift refunded: revoked when not yet activated, else the recipient's pass goes with the existing revoke effect.
  * Emails are never logged.
  */
+import type { GiftsService } from '../gifts/service';
 import { grantRefOf } from '../domain/payments/grantRef';
 import type { OrderEffect } from '../domain/payments/order';
 import { rank } from '../domain/payments/order';
@@ -53,6 +57,8 @@ export interface ProcessorDeps {
   log: { info(fields: Record<string, unknown>): void; warn(fields: Record<string, unknown>): void };
   inbox?: InboxStore;
   orders?: OrdersStore;
+  /** SPEC-26 gift orders; absent → no order is a gift. */
+  gifts?: Pick<GiftsService, 'byOrder' | 'markReady' | 'markRefunded'>;
 }
 
 /** What one run did: the final inbox state or `gone` (not `received` any more). */
@@ -103,8 +109,9 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     const match = matchPayment({ productId: order.creemProductId, priceCents: order.priceCents, currency: order.currency }, { productId: p.productId, amount: p.amount, currency: p.currency });
     const alive = order.accountId === null ? null : await accountExists(q, order.accountId);
     const accountDeleted = alive === false;
+    const gift = deps.gifts === undefined ? null : await deps.gifts.byOrder(order.id);
     let passOwned = false;
-    if (rank(order.status) < 2 && match.ok && !accountDeleted && order.internal !== 'erased') {
+    if (gift === null && rank(order.status) < 2 && match.ok && !accountDeleted && order.internal !== 'erased') {
       const view = await deps.passes.view({ accountId: alive === true ? order.accountId : null, device: order.deviceId ?? '' });
       passOwned = view.hasPass || (order.email !== null && (await deps.passes.passOwnedByEmail(order.email)));
     }
@@ -126,7 +133,12 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     await runEffects(out.row, out.effects);
     if (!match.ok) deps.log.warn({ event: 'payment-mismatch', orderId: order.id, reason: match.reason });
     const row = out.row;
-    if (row.status === 'paid' && row.internal === null) {
+    if (row.status === 'paid' && row.internal === null && gift !== null && deps.gifts !== undefined) {
+      // SPEC-26 AC-3: no pass for the buyer; the link starts working. The letter is the gift variant of the consent mail.
+      const ready = await deps.gifts.markReady(row.id, row.paidAt ?? deps.now());
+      if (out.changed || ready) metric('payments.checkouts', 'paid-gift');
+      await deps.consentMail.send(row.id);
+    } else if (row.status === 'paid' && row.internal === null) {
       const granted = await grant(row, alive === true);
       if (out.changed) metric('payments.checkouts', 'paid');
       // SPEC-19 W11: once per order — on the committed transition, or on the grant that heals a crash after it.
@@ -168,6 +180,9 @@ export function createProcessor(deps: ProcessorDeps): Processor {
       ...(p.transactionId !== undefined && row.creemTransactionId === null ? { creemTransactionId: p.transactionId } : {}),
     }));
     if (out === null || 'refuse' in out) throw new Error(`payments: order moved during ${type}`);
+    // SPEC-26 AC-11: before the revoke, so a claim racing it sees the refund after its grant and revokes its own pass;
+    // the gift link stops, or (once activated) the revoke below takes the recipient's pass.
+    if (out.row.status === 'refunded' && deps.gifts !== undefined) await deps.gifts.markRefunded(out.row.id, out.row.refundedAt ?? p.createdAt);
     await runEffects(out.row, out.effects);
     // Healing a crash after the commit: the pass of a refunded order is revoked again (idempotent).
     if (!out.changed && out.row.status === 'refunded') await deps.passes.revokePass(grantRefOf(out.row.id));

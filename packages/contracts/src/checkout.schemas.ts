@@ -1,5 +1,6 @@
 /** Zod wire schemas of the checkout contract (SPEC-17). Server and tests only. */
 import { z } from 'zod';
+import { giftStartSchema } from './gift.schemas';
 import { ACCOUNT_NOTICES, LEGAL_TEXT_VERSIONS, ORDER_STATUSES } from './checkout';
 
 const ms = z.number().int().nonnegative();
@@ -24,6 +25,7 @@ export const checkoutStartBody = z
     priceVersion: z.number().int().min(1),
     consent: checkoutConsentSchema,
     locale: z.enum(['uk', 'en', 'es', 'fr']).optional(),
+    gift: giftStartSchema.optional(),
   })
   .strict();
 export type CheckoutStartBody = z.infer<typeof checkoutStartBody>;
@@ -43,6 +45,7 @@ export const orderSchema = z
     updatedAt: ms,
     email: email.optional(),
     accountNotice: z.enum(ACCOUNT_NOTICES).optional(),
+    gift: z.object({ id: z.string().min(1).max(64) }).strict().optional(),
   })
   .strict();
 

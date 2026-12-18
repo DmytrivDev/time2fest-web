@@ -3,6 +3,7 @@
  * One product: the New Year Pass (Creem, merchant of record). No toast branch, no price in the start body (NFR-5).
  * The service interface stays in `lib/api/contracts/checkout.ts`; the schemas are in `checkout.schemas.ts`.
  */
+import type { GiftStart } from './gift';
 import type { Money } from './site';
 
 export type Product = { kind: 'pass' };
@@ -40,6 +41,8 @@ export interface CheckoutStartRequest {
   consent: CheckoutConsent;
   /** Site language for the Creem checkout page and the receipt (anything else is stored as `en`). */
   locale?: 'uk' | 'en' | 'es' | 'fr';
+  /** SPEC-26: buy the pass as a gift (no pass for the buyer; a one-time link instead). */
+  gift?: GiftStart;
 }
 
 export const ORDER_STATUSES = ['open', 'pending', 'paid', 'declined', 'cancelled', 'expired', 'refunded'] as const;
@@ -61,6 +64,8 @@ export interface Order {
   email?: string;
   /** Owner-only hint after a paid order: the buyer is signed in but has no nick yet (SPEC-19 AC-27/AC-28). */
   accountNotice?: AccountNotice;
+  /** SPEC-26: the order is a gift; its gift id. */
+  gift?: { id: string };
 }
 
 export interface CheckoutSession {
