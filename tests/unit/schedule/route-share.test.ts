@@ -138,7 +138,7 @@ describe('routeImage', () => {
     const geometry = zonemap as unknown as ZoneMapGeometry;
     const dir = process.env.SKETCH_DIR;
     const read = (p: string) => readFileSync(join(process.cwd(), p));
-    const flagSrc = (code: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(read(`public/flags/round/${code}.svg`).toString('utf8'))}`;
+    const flagSrc = (code: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(read(`public/flags/round/${code.toLowerCase()}.svg`).toString('utf8'))}`;
     const woff = (f: string) => `data:font/woff2;base64,${read(`public/brand/fonts/${f}`).toString('base64')}`;
     const fontStyle = dir ? shareFontStyle(woff('manrope-cyrillic.woff2'), woff('manrope-latin.woff2')) : '';
     const locale = (process.env.SKETCH_LOCALE ?? 'en') as 'en' | 'uk';

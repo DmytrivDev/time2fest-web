@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPEC-24 AC-28 (В17): the `demo-unchanged` job compares the demo build of this ref with master. Differences are allowed
-// ONLY on the paths below; everything else must match. The one place that lists them.
+// ONLY on the paths below (and the route-share pages, 2026-12-18); everything else must match. The one place that lists them.
 //   node scripts/site/demo-allow.mjs paths <paths-base.txt> <paths-head.txt>   (page lists, `find` output)
 //   node scripts/site/demo-allow.mjs css <css-base.json> <css-head.json>        (css-fingerprint output)
 // Exit 1 when a difference is outside the allow-list; allowed differences are printed and do not fail.
@@ -27,6 +27,9 @@ export function isAllowed(path, slugs = multiZoneSlugs()) {
   const p = '/' + path.replace(/^\.?\/+/, '').replace(/^(uk|en|es|fr)\//, '');
   const base = p.split('/').pop() ?? '';
   if (/^sitemap/i.test(base) || base === '_redirects') return true;
+  // «Поділитися маршрутом» (рішення власника 2026-12-18): нова сторінка чужого графіка `/s/` і кнопки й вікно на
+  // «Моєму графіку» — навмисна зміна демо.
+  if (/^\/s\/(index\.html)?$/.test(p) || /^\/schedule\/(index\.html)?$/.test(p)) return true;
   const m = /^\/country\/([^/]+)(?:\/|$)/.exec(p);
   return !!m && slugs.includes(m[1]);
 }
