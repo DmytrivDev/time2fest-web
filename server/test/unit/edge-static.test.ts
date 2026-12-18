@@ -60,6 +60,8 @@ describe('edge privacy, static (SPEC-05)', () => {
       'endpoints/rating.ts',
       // Prelaunch package 4.21: the Help contact form limits per client (3 / 10 min, 10 / day) key on the daily fingerprint.
       'endpoints/supportContact.ts',
+      // SPEC-26: the gift token lookup limit per client (200 / day, against token guessing) keys on the daily fingerprint.
+      'endpoints/gifts.ts',
     ]);
     const calls = /\b(fingerprintOf|daySalts)\(|\.ipDay\(/;
     const found = files(SRC).filter((f) => calls.test(readFileSync(f, 'utf8'))).map(rel);
