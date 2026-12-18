@@ -94,7 +94,8 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const region = regionOf(page.regionId);
   // Одиниця набору — сторінка (`docs/site/country-kit.md` §6д, SPEC-24 AC-23): пояс `ISO@пояс`, регіон `ISO@пояс@регіон`.
   const mainZone = page.main;
-  const unitRegion = mainZone ? undefined : (page.regionId ?? undefined);
+  // Перший регіон поясу (Чикаго, Скелясті гори, Каліфорнія, Аляска, Гаваї) — одиниця поясу `ISO@пояс`, як `page.unitKey`.
+  const unitRegion = mainZone || page.zoneMain ? undefined : (page.regionId ?? undefined);
   const unit = page.unitKey;
   const zoneStory = mainZone ? undefined : site.zoneStory?.(iso, page.zoneId, unitRegion);
   // Сцена: файл набору (одиниця, для основної сторінки — і країна), інакше вбудована листівка; немає жодної — без сцени.

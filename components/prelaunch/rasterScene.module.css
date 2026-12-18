@@ -10,13 +10,8 @@
   inset: 0;
   container-type: size;
   overflow: hidden;
-  background: linear-gradient(
-    to bottom,
-    var(--scene-sky, #151a36) 0%,
-    var(--scene-sky, #151a36) 45%,
-    var(--scene-water, #0e1430) 55%,
-    var(--scene-water, #0e1430) 100%
-  );
+  /* Поки вантажиться растр (перемикання поясів) і поза смугою на телефоні — суцільне нічне небо, без світлої «води» (власник 2026-12-18). */
+  background: var(--scene-sky, #0c112b);
 }
 .img {
   position: absolute;
