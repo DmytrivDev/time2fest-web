@@ -334,7 +334,7 @@ describe('route card sketches (SKETCH_DIR writes the files)', () => {
         stats: t('stats', { zones: slots.length, countries }),
         host: 'time2fest.com',
         footer: t('footer'),
-        single: { city: data.citiesById.get('kiritimati')?.name.uk ?? 'Kiritimati', time: t('single', { time: '12:00', zone: 'Kyiv' }) },
+        single: { city: data.citiesById.get('kiritimati')?.name.uk ?? 'Kiritimati', time: t('single', { time: '12:00', zone: locale === 'uk' ? 'Київ' : 'Kyiv' }) },
       };
       for (const ratio of ['story', 'square'] as const) write(`route-${n}-${ratio}.svg`, routeSvg(ratio, text, map, slots, flags, fontStyle, bg(ratio)));
       if (n === 10) write('route-10-story-plain.svg', routeSvg('story', text, map, slots, flags, fontStyle));

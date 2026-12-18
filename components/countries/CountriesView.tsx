@@ -28,13 +28,8 @@ import { getData } from '@/lib/data/load';
 import { localeTag } from '@/lib/i18n/localeTag';
 import type { Dataset, Ms } from '@/lib/data/types';
 import { isZonePast, zoneState, type ZoneState } from '@time2fest/rules/time';
-import {
-  formatClock,
-  formatCountdown,
-  formatDurationShort,
-  formatTimeForViewer,
-  viewerZoneLabel,
-} from '@/lib/i18n/time';
+import { formatClock, formatCountdown, formatDurationShort, formatTimeForViewer } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import {
   fold,
   getSearchIndex,
@@ -396,7 +391,7 @@ export function CountriesView({
 
   const subtitle = ready
     ? t('subtitle', {
-        zone: viewerZoneLabel(),
+        zone: viewerCityLabel(),
         date: new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long' }).format(now),
         time: formatClock(now, { locale }),
       })

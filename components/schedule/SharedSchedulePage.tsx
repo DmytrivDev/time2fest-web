@@ -18,7 +18,8 @@ import { Flag } from '@/components/primitives/Flag';
 import { useChatColumn, useOverlay } from '@/components/shell/OverlayManager';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
-import { formatClock, viewerZoneLabel } from '@/lib/i18n/time';
+import { formatClock } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { scheduleZoneState } from '@/lib/schedule/zoneState';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { fetchSharedSchedule } from '@/lib/api/hooks/scheduleShare';
@@ -126,7 +127,7 @@ export function SharedSchedulePage() {
     );
   }
 
-  const zoneLabel = ready ? viewerZoneLabel() : '';
+  const zoneLabel = ready ? viewerCityLabel() : '';
   return (
     <div className={s.page} data-schedule-share={state} data-skeleton={ready && state === 'ok' ? undefined : 'schedule'}>
       <header className={s.top}>

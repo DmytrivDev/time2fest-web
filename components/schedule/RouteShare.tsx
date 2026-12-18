@@ -24,7 +24,8 @@ import type { ZoneMapGeometry } from '@/lib/map/model';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import { scheduledCountries } from '@/lib/schedule/countryZone';
 import { ROUTE_BG_SRC, routeSvg, type RouteSlot } from '@/lib/schedule/routeImage';
-import { formatClock, viewerZoneLabel } from '@/lib/i18n/time';
+import { formatClock } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
 import { useInlineImages } from '@/lib/share/useInlineImages';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
@@ -140,7 +141,7 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
   const fontStyle = shareFontStyle(images.get(SHARE_FONT_SRC.cyrillic)?.uri, images.get(SHARE_FONT_SRC.latin)?.uri);
   // Один пояс — великий прапор з містом і часом півночі (за часом того, хто ділиться).
   const hub = points.find((p) => !p.hubOf);
-  const single = slots.length === 1 && hub ? { city: hub.city, time: t('single', { time: formatClock(hub.midnightMs, { locale }), zone: viewerZoneLabel() }) } : undefined;
+  const single = slots.length === 1 && hub ? { city: hub.city, time: t('single', { time: formatClock(hub.midnightMs, { locale }), zone: viewerCityLabel() }) } : undefined;
   const text = {
     kicker: t('kicker'),
     name,

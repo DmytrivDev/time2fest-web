@@ -53,7 +53,8 @@ import { useLiveData, usePeopleNow } from '@/lib/api/hooks/live';
 import { useChatRooms } from '@/lib/api/hooks/chat';
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, RoomId } from '@/lib/data/types';
-import { formatClock, viewerTimeZone, viewerZoneLabel } from '@/lib/i18n/time';
+import { formatClock, viewerTimeZone } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { festProgress, nowNextItems, scheduleNow } from '@/lib/live/homeData';
 import { mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
@@ -99,7 +100,7 @@ function useNowNextData(now: Ms) {
   // (2026-12-07). До гідратації — без підпису поясу й країв прогресу.
   const hydrated = useHydrated();
   const progress = useMemo(() => ({ ...festProgress(data, minute), ...(hydrated ? progressEdges(data) : {}) }), [data, minute, hydrated]);
-  const zoneLabel = hydrated ? viewerZoneLabel() : '';
+  const zoneLabel = hydrated ? viewerCityLabel() : '';
   return { items, progress, zoneLabel };
 }
 
