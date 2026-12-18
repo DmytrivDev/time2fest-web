@@ -2383,6 +2383,22 @@
       "failed": "No se ha podido guardar el programa. Revisa la conexión e inténtalo de nuevo.",
       "forbidden": "Mi programa es una función del Pase de Año Nuevo",
       "getPass": "Conseguir el pase"
+    },
+    "share": {
+      "share": "Compartir",
+      "windowTitle": "Compartir la ruta",
+      "kicker": "MI RUTA DE AÑO NUEVO · 2027",
+      "stats": "{zones, plural, one {# medianoche} many {# de medianoches} other {# medianoches}} · {countries, plural, one {# país} many {# de países} other {# países}}",
+      "shareText": "Mi ruta de Año Nuevo 2027: {zones, plural, one {# medianoche} many {# de medianoches} other {# medianoches}}, {countries, plural, one {# país} many {# de países} other {# países}}",
+      "previewAlt": "Tarjeta de la ruta: mapa y banderas, {zones, plural, one {# medianoche} many {# de medianoches} other {# medianoches}}, {countries, plural, one {# país} many {# de países} other {# países}}",
+      "showNick": "Mostrar mi apodo ({nick}) en la tarjeta y la página",
+      "traveller": "Viajero",
+      "pageTitle": "Programa de <who></who>",
+      "journey": "Recorrido",
+      "counts": "En el programa: {planned, plural, one {# país} many {# de países} other {# países}}",
+      "empty": "Este programa aún no tiene países",
+      "panelText": "¿Quieres armar tu propio programa y recibir avisos?",
+      "getPass": "Conseguir el Pase de Año Nuevo"
     }
   },
   "ratingPage": {
@@ -3042,6 +3058,10 @@
       "help": {
         "title": "Ayuda — preguntas frecuentes",
         "description": "Respuestas a preguntas frecuentes sobre Time2Fest: transmisiones, chat, pasaporte, el Pase de Año Nuevo y el pago."
+      },
+      "scheduleShare": {
+        "title": "Programa de Año Nuevo compartido",
+        "description": "Una ruta de Año Nuevo por las zonas horarias, compartida desde Time2Fest."
       }
     },
     "header": {
@@ -3458,6 +3478,9 @@
     },
     "country": {
       "title": "{country} — Año Nuevo en vivo"
+    },
+    "scheduleShare": {
+      "title": "Programa de Año Nuevo compartido | Time2Fest"
     }
   }
 }

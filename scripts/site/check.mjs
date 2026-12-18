@@ -32,11 +32,11 @@ const CYR = /[\u0400-\u04FF]/;
 
 /** Pages of [А2] (path without locale), besides `/country/<urlSlug>/`. */
 export const PAGE_PATHS = [
-  '/', '/before/', '/countries/', '/room/', '/schedule/', '/passport/', '/rating/', '/tv/', '/tv-info/',
+  '/', '/before/', '/countries/', '/room/', '/schedule/', '/schedule/share/', '/passport/', '/rating/', '/tv/', '/tv-info/',
   '/login/', '/signup/', '/account/', '/pass/',
   '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/',
 ];
-export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/passport/', '/tv/'];
+export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/schedule/share/', '/passport/', '/tv/'];
 export const ALLOWED_EXTRA_PAGES = ['/about/', '/404/'];
 /**
  * NFR-1 control strings that are legitimately data in other locales: a country's local greeting and the canned chat

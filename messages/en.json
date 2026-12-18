@@ -2383,6 +2383,22 @@
       "failed": "Couldn’t save the schedule — check your connection and try again.",
       "forbidden": "My schedule is a New Year Pass feature",
       "getPass": "Get the pass"
+    },
+    "share": {
+      "share": "Share",
+      "windowTitle": "Share the route",
+      "kicker": "MY NEW YEAR ROUTE · 2027",
+      "stats": "{zones, plural, one {# midnight} other {# midnights}} · {countries, plural, one {# country} other {# countries}}",
+      "shareText": "My New Year 2027 route: {zones, plural, one {# midnight} other {# midnights}}, {countries, plural, one {# country} other {# countries}}",
+      "previewAlt": "Route card: map and flags, {zones, plural, one {# midnight} other {# midnights}}, {countries, plural, one {# country} other {# countries}}",
+      "showNick": "Show my nickname ({nick}) on the card and the page",
+      "traveller": "Traveller",
+      "pageTitle": "Schedule of <who></who>",
+      "journey": "Journey",
+      "counts": "In schedule: {planned, plural, one {# country} other {# countries}}",
+      "empty": "No countries in this schedule yet",
+      "panelText": "Want to build your own schedule and get notifications?",
+      "getPass": "Get the New Year Pass"
     }
   },
   "ratingPage": {
@@ -3038,6 +3054,10 @@
       "help": {
         "title": "Help — frequently asked questions",
         "description": "Answers to common questions about Time2Fest: streams, chat, passport, the New Year Pass and payment."
+      },
+      "scheduleShare": {
+        "title": "Shared New Year schedule",
+        "description": "A New Year route through the time zones, shared from Time2Fest."
       }
     },
     "header": {
@@ -3461,6 +3481,9 @@
     },
     "country": {
       "title": "{country} — New Year live"
+    },
+    "scheduleShare": {
+      "title": "Shared New Year schedule | Time2Fest"
     }
   }
 }

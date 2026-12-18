@@ -42,10 +42,11 @@ export type MetaPage =
   | 'signup'
   | 'account'
   | 'schedule'
+  | 'scheduleShare'
   | 'notFound';
 
 /** Закриті сторінки (вхід, кабінет, «Мій графік»): `noindex`, без `hreflang`, поза `sitemap` (`PRIVATE_ROUTES`). */
-const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule', 'passport', 'tv'];
+const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule', 'scheduleShare', 'passport', 'tv'];
 
 /** Шлях сторінки без мови (сторінка країни — свій, `/country/<slug>/`). */
 export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound'>, string>> = {
@@ -69,6 +70,7 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   signup: '/signup/',
   account: '/account/',
   schedule: '/schedule/',
+  scheduleShare: '/schedule/share/',
 };
 
 export interface PageMetaOptions {

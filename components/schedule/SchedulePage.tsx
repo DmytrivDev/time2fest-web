@@ -41,6 +41,7 @@ import { scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCo
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { isBeforeNight, scheduleZoneState } from '@/lib/schedule/zoneState';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
+import { RouteShareButtons } from './RouteShare';
 import { SCHEDULE_ZONE_ID, useScheduleReplace } from './scheduleReplace';
 import { ZoneCountriesPanel, ZoneCountriesSub } from './ScheduleWindows';
 // Кольорові зразки стану поясу (`StateSwatch`) — ті самі, що в легенді мапи.
@@ -410,6 +411,7 @@ export function SchedulePage() {
             ) : null}
           </div>
         ) : null}
+        {hasPass ? <RouteShareButtons schedule={schedule} now={now} zoneStates={zoneStates} /> : null}
       </section>
 
       <section aria-labelledby="schedule-ahead" className={s.section}>

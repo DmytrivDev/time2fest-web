@@ -164,6 +164,76 @@
 .routeNext {
   color: var(--color-text-muted);
 }
+/* Сторінка чужого графіка (2026-12-18): нік з круглим прапором у заголовку; панель «Свій графік — з пасом». */
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  vertical-align: bottom;
+  overflow-wrap: anywhere;
+}
+.ownerPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px 20px;
+}
+.ownerBlock {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+.ownerBlock .btnCoral {
+  align-self: stretch;
+}
+.ownerTitle {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.ownerText {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+/* «Поділитись маршрутом» (2026-12-18): кнопки під мапою — ті самі, що «Поділитися шляхом» у паспорті. */
+.shareRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.btnCoral,
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btnCoral {
+  border: 0;
+  background: var(--color-primary-fill);
+  color: #fff;
+}
+.btnSecondary {
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text);
+}
+.btnCoral:disabled,
+.btnSecondary:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
 @media (max-width: 767.98px) {
   .pathCard {
     padding: 14px;
@@ -182,6 +252,11 @@
   }
   .route {
     flex-direction: column;
+  }
+  /* Телефон: дві кнопки поруч на всю ширину («Поділитись» ліворуч, посилання праворуч). */
+  .shareRow > button {
+    flex: 1 1 0;
+    padding: 0 10px;
   }
   /* Телефон: текст переноситься, кнопка — під ним; іконка — на рівні першого рядка (правка власника 2026-11-06). */
 }
