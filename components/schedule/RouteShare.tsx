@@ -23,7 +23,7 @@ import { loadRoundFlags } from '@/lib/flags/roundFlags';
 import type { ZoneMapGeometry } from '@/lib/map/model';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import { scheduledCountries } from '@/lib/schedule/countryZone';
-import { routeSvg, type RouteSlot } from '@/lib/schedule/routeImage';
+import { ROUTE_BG_SRC, routeSvg, type RouteSlot } from '@/lib/schedule/routeImage';
 import { formatClock, viewerZoneLabel } from '@/lib/i18n/time';
 import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
 import { useInlineImages } from '@/lib/share/useInlineImages';
@@ -136,7 +136,7 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
   const points = useMemo(() => buildSchedulePath([], schedule, data, now), [schedule, data, now]);
   const name = who?.nick ?? t('traveller');
   const locale = useLocale();
-  const images = useInlineImages([SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin]);
+  const images = useInlineImages([SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin, ROUTE_BG_SRC.story, ROUTE_BG_SRC.square]);
   const fontStyle = shareFontStyle(images.get(SHARE_FONT_SRC.cyrillic)?.uri, images.get(SHARE_FONT_SRC.latin)?.uri);
   // Один пояс — великий прапор з містом і часом півночі (за часом того, хто ділиться).
   const hub = points.find((p) => !p.hubOf);
@@ -151,7 +151,8 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
     ...(single ? { single } : {}),
   };
   const map = geometry ? { geometry, zoneStates, visited: [], points } : null;
-  const svgFor = (ratio: ShareRatio) => routeSvg(ratio, text, map, slots, flags, fontStyle);
+  // Фон із розмитим салютом — коли завантажився; до того картка на чистому темному тлі.
+  const svgFor = (ratio: ShareRatio) => routeSvg(ratio, text, map, slots, flags, fontStyle, images.get(ROUTE_BG_SRC[ratio])?.uri ?? '');
   // Посилання — з бази: створюємо при відкритті вікна й коли змінюється «показувати нік» (той самий id).
   const [link, setLink] = useState<{ id: string | null; state: 'pending' | 'ok' | 'error' | 'off' }>({ id: cachedId, state: 'pending' });
   useEffect(() => {
