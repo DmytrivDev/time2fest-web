@@ -252,6 +252,8 @@ export function GiftClaim() {
   if (!hydrated || state.kind === 'loading') {
     body = (
       <div className={g.claimCard} role="status" aria-live="polite" data-gift-state="loading">
+        {/* Статичний HTML (до гідратації) теж має один <h1> (check:prelaunch); видимий заголовок з’являється зі станом. */}
+        <h1 className="sr-only">{t('title')}</h1>
         <p className={g.claimText} style={{ marginTop: 0 }}>
           {t('loading')}
         </p>
