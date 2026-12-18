@@ -10,6 +10,7 @@ import { WideSceneArt } from '@/components/player/WideSceneArt';
 import { cn } from '@/components/primitives/cn';
 import type { PrefestModel } from '@/lib/prefest/model';
 import { sceneFile, type SceneFile } from '@/lib/prelaunch/kits';
+import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
 import s from './kitScene.module.css';
 
 /** Сцена одиниці «країна + пояс» за моделлю сайту: головний пояс країни бере й сцену країни (`JP`). */
@@ -19,8 +20,18 @@ export function kitSceneFor(model: Pick<PrefestModel, 'countriesByIso'>, iso: st
   return sceneFile(iso, zoneId, !pc || main?.zoneId === zoneId);
 }
 
+/** Слоти паспорта й графіка (вечірка — своє `sizes`, сцена там велика): на телефоні — до ширини екрана, на десктопі — до ~480 px. */
+const SLOT_SIZES = '(max-width: 768px) 100vw, 480px';
+
 /** Сцена на всю площу батька (батько — `position: relative` і має розмір). */
-export function KitSceneArt({ scene, className }: { scene: SceneFile; className?: string }) {
+export function KitSceneArt({ scene, className, sizes = SLOT_SIZES }: { scene: SceneFile; className?: string; sizes?: string }) {
+  if (isRasterScene(scene)) {
+    return (
+      <span className={cn(s.fill, className)} data-kit-scene="raster">
+        <RasterSceneArt scene={scene} sizes={sizes} />
+      </span>
+    );
+  }
   if (scene.wide) {
     return (
       <span className={cn(s.fill, className)} data-kit-scene="wide">
@@ -42,6 +53,6 @@ export function KitSceneBlank({ className }: { className?: string }) {
 }
 
 /** Сцена або синій прямокутник. */
-export function KitScene({ scene, className }: { scene: SceneFile | undefined; className?: string }) {
-  return scene ? <KitSceneArt scene={scene} className={className} /> : <KitSceneBlank className={className} />;
+export function KitScene({ scene, className, sizes }: { scene: SceneFile | undefined; className?: string; sizes?: string }) {
+  return scene ? <KitSceneArt scene={scene} className={className} {...(sizes ? { sizes } : {})} /> : <KitSceneBlank className={className} />;
 }

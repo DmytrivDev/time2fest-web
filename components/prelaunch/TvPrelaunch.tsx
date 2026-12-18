@@ -219,7 +219,7 @@ function TvParty() {
                   midnightMs={place.event.midnightMs}
                   offsetMinutes={data.zonesById.get(place.event.zoneId)?.offsetMinutes ?? 0}
                   className="size-full"
-                  art={<KitScene scene={kitSceneFor(model, place.event.countryIso, place.event.zoneId)} />}
+                  art={<KitScene scene={kitSceneFor(model, place.event.countryIso, place.event.zoneId)} sizes="(max-width: 768px) 100vw, 70vw" />}
                 />
               ) : null}
             </div>

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 
 export interface InlineImage {
   uri: string;
-  /** Ширина / висота (для SVG — з атрибутів кореня; інакше 1.5). */
+  /** Ширина / висота (для SVG — з атрибутів кореня; растр — з розміру картинки; не вдалося — 1.5). */
   aspect: number;
 }
 
@@ -35,6 +35,16 @@ async function load(src: string): Promise<InlineImage> {
     let bin = '';
     bytes.forEach((b) => (bin += String.fromCharCode(b)));
     return { uri: `data:image/svg+xml;base64,${btoa(bin)}`, aspect };
+  }
+  // Растр (сцени `raster.json`, 2,33:1): справжні пропорції, щоб рамка картки й обрізка плитки йшли за кадром.
+  if (typeof createImageBitmap === 'function' && blob.type.startsWith('image/')) {
+    try {
+      const bmp = await createImageBitmap(blob);
+      if (bmp.width > 0 && bmp.height > 0) aspect = bmp.width / bmp.height;
+      bmp.close();
+    } catch {
+      // лишається 1.5
+    }
   }
   return { uri: await toDataUri(blob), aspect };
 }
