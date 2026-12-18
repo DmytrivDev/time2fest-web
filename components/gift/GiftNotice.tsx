@@ -50,7 +50,7 @@ export function GiftNotices() {
     const id = takeGiftParam();
     if (!id) return;
     unhide(id);
-    usePassStore.setState({ phase: 'giftReady', giftId: id });
+    usePassStore.setState({ phase: 'giftReady', giftId: id, mode: 'gift' });
   }, []);
   if (!hydrated || column) return null;
   const shown = gifts.filter((x) => x.status === 'ready' && x.link && !isGiftNoticeHidden(x.id));

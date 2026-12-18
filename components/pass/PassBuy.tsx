@@ -73,6 +73,8 @@ function Head({ signed }: { signed: boolean }) {
   const t = useTranslations('pass.buy');
   const tg = useTranslations('gift.form');
   const gift = usePassStore((st) => st.mode === 'gift');
+  // Покупець повернувся з листа (`/pass/?gift=<id>`) без входу: підтвердити пошту, щоб відкрити свій подарунок.
+  const opening = usePassStore((st) => st.phase === 'giftReady' || (st.phase === 'google' && !!st.giftId));
   return (
     <>
       <div className={s.head}>
@@ -82,7 +84,7 @@ function Head({ signed }: { signed: boolean }) {
         </span>
         <span className={s.headPrice}>{price}</span>
       </div>
-      <h3 className={s.h3}>{gift ? (signed ? tg('giftMore') : tg('guestTitle')) : signed ? t('titleSigned') : t('titleGuest')}</h3>
+      <h3 className={s.h3}>{gift ? (signed ? tg('giftMore') : opening ? tg('openTitle') : tg('guestTitle')) : signed ? t('titleSigned') : t('titleGuest')}</h3>
     </>
   );
 }
@@ -186,7 +188,7 @@ function Spinner({ size = 20, big }: { size?: number; big?: boolean }) {
 }
 
 /** «Оформлюємо на акаунт …» — той, хто увійшов, email не вводить. */
-function AccountRow({ email, note, mt = 16, notYou }: { email: string; note: string; mt?: number; notYou?: () => void }) {
+function AccountRow({ email, note, label, mt = 16, notYou }: { email: string; note: string; label?: string; mt?: number; notYou?: () => void }) {
   const t = useTranslations('pass.buy');
   const nick = useProfile()?.nick ?? undefined;
   return (
@@ -196,7 +198,7 @@ function AccountRow({ email, note, mt = 16, notYou }: { email: string; note: str
           {(nick?.trim() || email).charAt(0).toUpperCase()}
         </span>
         <span className={s.accountText}>
-          <span className={s.accountLabel}>{t('accountFor')}</span>
+          <span className={s.accountLabel}>{label ?? t('accountFor')}</span>
           <span className={s.emailLine}>
             <span className={s.accountEmail} title={email}>
               {email}
@@ -342,6 +344,8 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
   const giftMode = usePassStore((st) => st.mode === 'gift');
   const google = usePassStore((st) => st.phase === 'google');
   const googleFailed = usePassStore((st) => st.googleFailed);
+  // SPEC-26 (уточнення 19.12): для подарунка це «підтвердити пошту для чека й посилання», а не вхід; з листа — відкрити свій подарунок.
+  const opening = usePassStore((st) => st.phase === 'giftReady' || (st.phase === 'google' && !!st.giftId));
   if (flow.step.kind === 'welcome') return null;
   if (flow.step.kind !== 'form') {
     return (
@@ -363,10 +367,10 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
       }}
     >
       {!stream ? <Head signed={false} /> : null}
-      <GiftChoice />
-      {giftMode ? (
+      {opening ? null : <GiftChoice />}
+      {giftMode || opening ? (
         <p className={a.hint} style={{ marginTop: '0.25rem' }} data-row="gift-guest-note">
-          {tg('guestNote')}
+          {opening ? tg('openNote') : tg('guestNote')}
         </p>
       ) : null}
       <GoogleButton
@@ -392,7 +396,7 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
           {au('unavailable.offline')}
         </p>
       ) : null}
-      <AgeLine mode="signin" mt={8} />
+      <AgeLine mode="signin" mt={8} gift={giftMode || opening} />
     </form>
   );
 }
@@ -424,6 +428,7 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       <AccountRow
         email={email}
         note={giftMode ? tg('accountNote') : t('accountNote')}
+        label={giftMode ? tg('emailFor') : undefined}
         mt={stream ? 14 : 20}
         notYou={() => {
           void authActions.signOut();
@@ -752,6 +757,8 @@ export function PassBuy(props: PassBuyProps) {
   switch (view) {
     // Подарунок оплачено: десктоп і вікно — посилання й PDF у картці; телефон — плашка над пасом (`GiftNotices`), картка — оформлення.
     case 'giftReady':
+      // Без входу (покупець відкрив посилання з листа) — спершу підтвердити пошту; далі подарунок відкриється тут.
+      if (!signedIn) return <SignInCard variant={variant} />;
       if ((variant === 'stream' || column) && giftId) {
         return (
           <div className={col(variant)}>

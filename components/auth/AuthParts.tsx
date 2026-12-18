@@ -296,23 +296,26 @@ export function EmailField({
   );
 }
 
-export function AgeLine({ mode, mt }: { mode: 'signin' | 'signup'; mt?: number }) {
+export function AgeLine({ mode, mt, gift = false }: { mode: 'signin' | 'signup'; mt?: number; gift?: boolean }) {
   const t = useTranslations('auth');
+  // Пас у подарунок (SPEC-26): пошту лише підтверджують для чека й посилання — рядок без «акаунта» й «входу».
+  const tg = useTranslations('gift.form');
   const path = useSitePath();
+  const links = {
+    terms: (c: ReactNode) => (
+      <a href={withBasePath(path('terms'))} target="_blank" rel="noopener" className="t2f-focus">
+        {c}
+      </a>
+    ),
+    privacy: (c: ReactNode) => (
+      <NextLink href={path('privacy')} className="t2f-focus">
+        {c}
+      </NextLink>
+    ),
+  };
   return (
     <p className={s.age} style={mtStyle(mt)}>
-      {t.rich(mode === 'signup' ? 'ageSignup' : 'ageSignin', {
-        terms: (c) => (
-          <a href={withBasePath(path('terms'))} target="_blank" rel="noopener" className="t2f-focus">
-            {c}
-          </a>
-        ),
-        privacy: (c) => (
-          <NextLink href={path('privacy')} className="t2f-focus">
-            {c}
-          </NextLink>
-        ),
-      })}
+      {gift ? tg.rich('agree', links) : t.rich(mode === 'signup' ? 'ageSignup' : 'ageSignin', links)}
     </p>
   );
 }

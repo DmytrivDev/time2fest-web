@@ -3474,7 +3474,11 @@
     },
     "form": {
       "guestTitle": "Confirme ton e-mail pour offrir un pass",
-      "guestNote": "Pas besoin de créer de compte : Google ou un code par e-mail suffit. Une copie du lien pour ton ami et le certificat arriveront à cette adresse.",
+      "guestNote": "Sans inscription : Google ou un code par e-mail. Nous gardons ton e-mail uniquement pour le reçu et le lien du cadeau.",
+      "emailFor": "Reçu et lien envoyés à",
+      "agree": "En confirmant ton e-mail, tu acceptes les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
+      "openTitle": "Confirme ton e-mail pour ouvrir ton cadeau",
+      "openNote": "Utilise l’e-mail avec lequel tu as payé : le lien pour ton ami et le certificat s’affichent ici.",
       "recipientLabel": "Prénom de ton ami",
       "recipientHint": "Facultatif. Le message du certificat commencera par lui.",
       "signatureLabel": "De la part de",

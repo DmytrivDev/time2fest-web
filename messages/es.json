@@ -3474,7 +3474,11 @@
     },
     "form": {
       "guestTitle": "Confirma tu correo para regalar un pase",
-      "guestNote": "No hace falta registrarse: basta con Google o un código por correo. A este correo llegará una copia del enlace para tu amigo y el certificado.",
+      "guestNote": "Sin registro: Google o un código por correo. Guardamos tu correo solo para el recibo y el enlace del regalo.",
+      "emailFor": "Recibo y enlace a",
+      "agree": "Al confirmar tu correo aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
+      "openTitle": "Confirma tu correo para abrir tu regalo",
+      "openNote": "Usa el correo con el que pagaste: el enlace para tu amigo y el certificado aparecen aquí.",
       "recipientLabel": "Nombre de tu amigo",
       "recipientHint": "Opcional. El saludo del certificado empezará con él.",
       "signatureLabel": "De parte de",

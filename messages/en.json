@@ -3477,7 +3477,11 @@
     },
     "form": {
       "guestTitle": "Confirm your email to gift a pass",
-      "guestNote": "No sign-up needed: Google or a code from an email is enough. We'll send a copy of the link for your friend and the certificate to this email.",
+      "guestNote": "No sign-up: Google or a code from an email. We keep your email only for the receipt and the gift link.",
+      "emailFor": "Receipt and link go to",
+      "agree": "By confirming your email you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
+      "openTitle": "Confirm your email to open your gift",
+      "openNote": "Use the email you paid with: the link for your friend and the certificate appear right here.",
       "recipientLabel": "Friend's name",
       "recipientHint": "Optional. The greeting on the certificate starts with it.",
       "signatureLabel": "From",

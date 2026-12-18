@@ -195,7 +195,11 @@ export const usePassStore = create<PassFlowState>()(
     setConsent: (patch) => set((st) => ({ consent: { ...st.consent, ...patch } })),
     setPriceVersion: (v) => set({ priceVersion: v }),
     startGoogle: (returnPath) => {
-      set({ phase: 'google', googleFailed: false });
+      // Покупець відкрив подарунок з листа (`/pass/?gift=<id>`) і підтверджує пошту: після входу — назад до подарунка.
+      const giftId = get().phase === 'giftReady' ? get().giftId : undefined;
+      const back = giftId ? ('giftReady' as const) : ('form' as const);
+      if (giftId && !returnPath) returnPath = `${passReturnPath()}?gift=${encodeURIComponent(giftId)}`;
+      set({ phase: 'google', googleFailed: false, giftId });
       // Вхід Google — через сервіс входу (шов, залишки E5); «скасовано» з тестової панелі читає адаптер. Повернення — на цю ж сторінку пасу.
       googleRun?.abort();
       const run = new AbortController();
@@ -204,15 +208,15 @@ export const usePassStore = create<PassFlowState>()(
         if (run.signal.aborted || get().phase !== 'google') return;
         googleRun = null;
         if (!res.ok) {
-          set({ phase: 'form', googleFailed: true });
+          set({ phase: back, googleFailed: true });
           return;
         }
         if (res.value.kind === 'redirect') {
           window.location.assign(res.value.url);
           return;
         }
-        // Увійшли: сесія вже в сервісі входу — картка сама покаже форму того, хто увійшов (або «Пас уже є»).
-        set({ phase: 'form' });
+        // Увійшли: сесія вже в сервісі входу — картка сама покаже форму того, хто увійшов (або «Пас уже є»), чи подарунок.
+        set({ phase: back });
       });
     },
     pay: (opts) => {
