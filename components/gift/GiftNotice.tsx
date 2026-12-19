@@ -52,11 +52,19 @@ export function GiftNotices() {
     unhide(id);
     usePassStore.setState({ phase: 'giftReady', giftId: id, mode: 'gift' });
   }, []);
+  // Щойно подарунок готовий (оплата в цьому вікні чи посилання з листа), телефон показує плашку: людина могла лишитися
+  // внизу біля картки, де нічого не змінилось, і заплатити вдруге.
+  const readyId = usePassStore((st) => (st.phase === 'giftReady' ? st.giftId : undefined));
+  const readyShown = gifts.some((x) => x.id === readyId && x.status === 'ready' && !!x.link);
+  useEffect(() => {
+    if (!readyId || !readyShown || column) return;
+    document.querySelector('[data-block="gift-notices"]')?.scrollIntoView({ block: 'start' });
+  }, [readyId, readyShown, column]);
   if (!hydrated || column) return null;
   const shown = gifts.filter((x) => x.status === 'ready' && x.link && !isGiftNoticeHidden(x.id));
   if (!shown.length) return null;
   return (
-    <div data-block="gift-notices">
+    <div data-block="gift-notices" style={{ scrollMarginTop: '5rem' }}>
       {shown.map((gift) => (
         <GiftNoticeCard
           key={gift.id}
