@@ -60,7 +60,7 @@ GIFT = {
         },
         "howto": {
             "title": "Як купити пас у подарунок",
-            "note": "Друг перейде за посиланням, увійде - і пас буде його. Посилання спрацює один раз. Якщо в друга вже є пас, посилання не згорить - перешли його комусь іншому.",
+            "note": "Посилання спрацює один раз. Якщо в друга вже є пас, посилання не згорить - перешли його комусь іншому.",
             "ok": "Зрозуміло",
         },
         "section": {
@@ -174,7 +174,7 @@ GIFT = {
         },
         "howto": {
             "title": "How to gift a pass",
-            "note": "Your friend opens the link, signs in - and the pass is theirs. The link works once. If your friend already has a pass, the link stays alive - forward it to someone else.",
+            "note": "The link works once. If your friend already has a pass, the link stays alive - forward it to someone else.",
             "ok": "Got it",
         },
         "section": {
@@ -288,7 +288,7 @@ GIFT = {
         },
         "howto": {
             "title": "Cómo regalar un pase",
-            "note": "Tu amigo abre el enlace, inicia sesión - y el pase es suyo. El enlace funciona una sola vez. Si tu amigo ya tiene pase, el enlace no se pierde - reenvíalo a otra persona.",
+            "note": "El enlace funciona una sola vez. Si tu amigo ya tiene pase, el enlace no se pierde - reenvíalo a otra persona.",
             "ok": "Entendido",
         },
         "section": {
@@ -402,7 +402,7 @@ GIFT = {
         },
         "howto": {
             "title": "Comment offrir un pass",
-            "note": "Ton ami ouvre le lien, se connecte - et le pass est à lui. Le lien ne fonctionne qu'une fois. Si ton ami a déjà un pass, le lien reste valable - transfère-le à quelqu'un d'autre.",
+            "note": "Le lien ne fonctionne qu'une fois. Si ton ami a déjà un pass, le lien reste valable - transfère-le à quelqu'un d'autre.",
             "ok": "Compris",
         },
         "section": {

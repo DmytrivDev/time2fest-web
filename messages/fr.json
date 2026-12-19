@@ -3516,7 +3516,7 @@
     },
     "howto": {
       "title": "Comment offrir un pass",
-      "note": "Ton ami ouvre le lien, se connecte - et le pass est à lui. Le lien ne fonctionne qu'une fois. Si ton ami a déjà un pass, le lien reste valable - transfère-le à quelqu'un d'autre.",
+      "note": "Le lien ne fonctionne qu'une fois. Si ton ami a déjà un pass, le lien reste valable - transfère-le à quelqu'un d'autre.",
       "ok": "Compris"
     },
     "section": {
