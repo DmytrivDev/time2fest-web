@@ -119,13 +119,17 @@ describe('gift pass', { timeout: 120_000 }, () => {
     expect(row).toMatchObject({ recipient_name: 'Таня', signature: 'Мама й тато', paid_at: null });
   });
 
-  it('a guest is sent to sign in; an empty signature is invalid (AC-1)', async () => {
+  it('a guest is sent to sign in; name and signature are optional (AC-1, owner 2026-12-19)', async () => {
     await resetStartIpLimits(p.h);
     const guest = await p.h.call('/api/checkout', { body: startBody(version, { gift }), jar: newJar() });
     expect(guest.status).toBe(401);
     expect((await json(guest)).error?.reason).toBe('sign-in-required');
     const empty = await startGift(testEmail('gift-empty'), newJar(), { gift: { signature: ' \u200b ' } });
-    expect(empty.res.status).toBe(400);
+    expect(empty.res.status).toBe(200);
+    const row = (await p.pool.query('SELECT recipient_name, signature FROM gifts WHERE order_id = $1::uuid', [empty.body.value!.order!.id])).rows[0];
+    expect(row).toEqual({ recipient_name: null, signature: null });
+    const bare = await startGift(testEmail('gift-bare'), newJar(), { gift: {} });
+    expect(bare.res.status).toBe(200);
   });
 
   it('paid → ready, no pass for the buyer, one passGift letter over 3 webhooks, link in the list (AC-3, AC-5, AC-12)', async () => {

@@ -74,7 +74,7 @@ export interface StartInput {
     consent: unknown;
     locale?: string | undefined;
     /** SPEC-26: buy as a gift (texts cleaned here, [Г3]). */
-    gift?: { recipientName?: string | undefined; signature: string } | undefined;
+    gift?: { recipientName?: string | undefined; signature?: string | undefined } | undefined;
   };
 }
 
@@ -257,9 +257,9 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       const now = deps.now();
       const consent = consentRecord(body.consent, now);
       if (consent === null) return fail('validation', 'invalid-input');
-      // SPEC-26 [Г3]: a gift needs a visible signature and the gifts port.
+      // SPEC-26 [Г3]: a gift needs the gifts port; its name and signature are optional (owner 2026-12-19).
       const texts = body.gift === undefined ? null : giftTextsOf(body.gift);
-      if (body.gift !== undefined && (texts === null || deps.gifts === undefined)) return fail('validation', 'invalid-input');
+      if (body.gift !== undefined && deps.gifts === undefined) return fail('validation', 'invalid-input');
 
       const prior = await store.byClient(db, subject, body.clientId);
       if (prior !== null) return existing(prior, origin);

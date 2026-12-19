@@ -4086,7 +4086,7 @@
       "text": "ZodObject<{ checkoutUrl: ZodString; order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \"setup\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\"USD\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; status: ZodEnum<{ cancelled: \"cancelled\"; declined: \"declined\"; expired: \"expired\"; open: \"open\"; paid: \"paid\"; pending: \"pending\"; refunded: \"refunded\"; }>; updatedAt: ZodNumber; }, $strict>; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#checkoutStartBody": {
-      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; gift: ZodOptional<ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
+      "text": "ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; gift: ZodOptional<ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodOptional<ZodString>; }, $strict>>; locale: ZodOptional<ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\"pass\">; }, $strict>; returnPath: ZodString; }, $strict>"
     },
     "packages/contracts/src/checkout.schemas.ts#openOrdersQuery": {
       "text": "ZodObject<{ open: ZodLiteral<\"1\">; }, $strict>"
@@ -4702,16 +4702,16 @@
       "text": "ZodObject<{ status: ZodLiteral<\"activated\">; }, $strict>"
     },
     "packages/contracts/src/gift.schemas.ts#giftListSchema": {
-      "text": "ZodArray<ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodString; status: ZodEnum<{ activated: \"activated\"; pending: \"pending\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>>"
+      "text": "ZodArray<ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodOptional<ZodString>; status: ZodEnum<{ activated: \"activated\"; pending: \"pending\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>>"
     },
     "packages/contracts/src/gift.schemas.ts#giftPublicSchema": {
-      "text": "ZodObject<{ locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; recipientName: ZodOptional<ZodString>; signature: ZodString; status: ZodEnum<{ activated: \"activated\"; expired: \"expired\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>"
+      "text": "ZodObject<{ locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; recipientName: ZodOptional<ZodString>; signature: ZodOptional<ZodString>; status: ZodEnum<{ activated: \"activated\"; expired: \"expired\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>"
     },
     "packages/contracts/src/gift.schemas.ts#giftSchema": {
-      "text": "ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodString; status: ZodEnum<{ activated: \"activated\"; pending: \"pending\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>"
+      "text": "ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodOptional<ZodString>; status: ZodEnum<{ activated: \"activated\"; pending: \"pending\"; ready: \"ready\"; revoked: \"revoked\"; }>; }, $strict>"
     },
     "packages/contracts/src/gift.schemas.ts#giftStartSchema": {
-      "text": "ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>"
+      "text": "ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodOptional<ZodString>; }, $strict>"
     },
     "packages/contracts/src/gift.schemas.ts#giftTokenBody": {
       "text": "ZodObject<{ token: ZodString; }, $strict>"
@@ -4791,7 +4791,7 @@
           }
         },
         "signature": {
-          "optional": false,
+          "optional": true,
           "type": {
             "text": "string"
           }
@@ -4842,7 +4842,7 @@
           }
         },
         "signature": {
-          "optional": false,
+          "optional": true,
           "type": {
             "text": "string"
           }
@@ -4867,7 +4867,7 @@
           }
         },
         "signature": {
-          "optional": false,
+          "optional": true,
           "type": {
             "text": "string"
           }
@@ -8573,6 +8573,16 @@
         "packages/contracts/src/checkout.schemas.ts#orderEventSchema: text changed (\"ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\\\"order\\\">; }, $strict>\" -> \"ZodObject<{ order: ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>; type: ZodLiteral<\\\"order\\\">; }, $strict>\")",
         "packages/contracts/src/checkout.schemas.ts#orderListSchema: text changed (\"ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>>\" -> \"ZodArray<ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>>\")",
         "packages/contracts/src/checkout.schemas.ts#orderSchema: text changed (\"ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>\" -> \"ZodObject<{ accountNotice: ZodOptional<ZodEnum<{ setup: \\\"setup\\\"; }>>; clientId: ZodString; createdAt: ZodNumber; email: ZodOptional<ZodString>; gift: ZodOptional<ZodObject<{ id: ZodString; }, $strict>>; id: ZodString; pendingSince: ZodOptional<ZodNumber>; price: ZodOptional<ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>>; priceVersion: ZodOptional<ZodNumber>; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; status: ZodEnum<{ cancelled: \\\"cancelled\\\"; declined: \\\"declined\\\"; expired: \\\"expired\\\"; open: \\\"open\\\"; paid: \\\"paid\\\"; pending: \\\"pending\\\"; refunded: \\\"refunded\\\"; }>; updatedAt: ZodNumber; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-19T09:56:28.398Z",
+      "changes": [
+        "packages/contracts/src/checkout.schemas.ts#checkoutStartBody: text changed (\"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; gift: ZodOptional<ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\" -> \"ZodObject<{ clientId: ZodString; consent: ZodObject<{ age18: ZodLiteral<true>; immediateSupply: ZodLiteral<true>; textVersion: ZodString; }, $strict>; gift: ZodOptional<ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodOptional<ZodString>; }, $strict>>; locale: ZodOptional<ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>>; priceVersion: ZodNumber; product: ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>; returnPath: ZodString; }, $strict>\")",
+        "packages/contracts/src/gift.schemas.ts#giftListSchema: text changed (\"ZodArray<ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodString; status: ZodEnum<{ activated: \\\"activated\\\"; pending: \\\"pending\\\"; ready: \\\"ready\\\"; revoked: \\\"revoked\\\"; }>; }, $strict>>\" -> \"ZodArray<ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodOptional<ZodString>; status: ZodEnum<{ activated: \\\"activated\\\"; pending: \\\"pending\\\"; ready: \\\"ready\\\"; revoked: \\\"revoked\\\"; }>; }, $strict>>\")",
+        "packages/contracts/src/gift.schemas.ts#giftPublicSchema: text changed (\"ZodObject<{ locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; recipientName: ZodOptional<ZodString>; signature: ZodString; status: ZodEnum<{ activated: \\\"activated\\\"; expired: \\\"expired\\\"; ready: \\\"ready\\\"; revoked: \\\"revoked\\\"; }>; }, $strict>\" -> \"ZodObject<{ locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; recipientName: ZodOptional<ZodString>; signature: ZodOptional<ZodString>; status: ZodEnum<{ activated: \\\"activated\\\"; expired: \\\"expired\\\"; ready: \\\"ready\\\"; revoked: \\\"revoked\\\"; }>; }, $strict>\")",
+        "packages/contracts/src/gift.schemas.ts#giftSchema: text changed (\"ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodString; status: ZodEnum<{ activated: \\\"activated\\\"; pending: \\\"pending\\\"; ready: \\\"ready\\\"; revoked: \\\"revoked\\\"; }>; }, $strict>\" -> \"ZodObject<{ activatedAt: ZodOptional<ZodNumber>; createdAt: ZodNumber; id: ZodString; link: ZodOptional<ZodString>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; orderId: ZodString; paidAt: ZodOptional<ZodNumber>; recipientName: ZodOptional<ZodString>; refunded: ZodBoolean; signature: ZodOptional<ZodString>; status: ZodEnum<{ activated: \\\"activated\\\"; pending: \\\"pending\\\"; ready: \\\"ready\\\"; revoked: \\\"revoked\\\"; }>; }, $strict>\")",
+        "packages/contracts/src/gift.schemas.ts#giftStartSchema: text changed (\"ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodString; }, $strict>\" -> \"ZodObject<{ recipientName: ZodOptional<ZodString>; signature: ZodOptional<ZodString>; }, $strict>\")"
       ]
     }
   ]

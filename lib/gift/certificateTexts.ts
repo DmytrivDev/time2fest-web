@@ -13,7 +13,7 @@ export function certificateTexts(t: RootTranslate, recipientName?: string): Cert
   const name = recipientName?.trim();
   return {
     title: t('gift.cert.title'),
-    hello: name ? t('gift.cert.hello', { name }) : null,
+    hello: name ? t('gift.cert.hello', { name }) : t('gift.cert.helloNoName'),
     lead: t('gift.cert.lead'),
     ticketBrand: t('pass.buy.ticketBrand'),
     ticketName: t('pass.buy.ticketName'),

@@ -69,7 +69,6 @@ export function GiftFields() {
         value={gift.signature}
         maxLength={GIFT_SIGNATURE_MAX}
         counter
-        required
         autoComplete="name"
         onChange={(e) => set({ signature: e.target.value })}
         data-field="gift-signature"

@@ -21,7 +21,9 @@ describe('gift texts', () => {
     ['🎉'.repeat(41), '🎉'.repeat(40)],
   ])('%j → %j', (raw, out) => expect(cleanGiftText(raw, 40)).toBe(out));
   it('signature is required, the name optional', () => {
-    expect(giftTextsOf({ signature: '  ' })).toBeNull();
+    expect(giftTextsOf({ signature: '  ' })).toEqual({ signature: null, recipientName: null });
+    expect(giftTextsOf({})).toEqual({ signature: null, recipientName: null });
+    expect(giftTextsOf({ recipientName: 'Ann' })).toEqual({ signature: null, recipientName: 'Ann' });
     expect(giftTextsOf({ signature: 'Mom', recipientName: ' ' })).toEqual({ signature: 'Mom', recipientName: null });
     expect(giftTextsOf({ signature: 'Mom', recipientName: 'Ann' })).toEqual({ signature: 'Mom', recipientName: 'Ann' });
   });

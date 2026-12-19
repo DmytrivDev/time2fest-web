@@ -39,12 +39,6 @@
   gap: 12px;
   margin-top: 8px;
 }
-.need {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
 
 /* Вікно «Як купити пас у подарунок». */
 .howto {

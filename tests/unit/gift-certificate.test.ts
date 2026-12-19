@@ -1,6 +1,6 @@
 /**
  * SPEC-26 AC-24: the gift certificate PDF — real text in the site language, the giver's signature, the link as a Link
- * annotation (QR and text), no greeting without a name. `T2F_CERT_OUT=<dir>` also writes the uk and en samples there.
+ * annotation (QR and text), a greeting without a name when there is none. `T2F_CERT_OUT=<dir>` also writes the uk and en samples there.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +15,7 @@ const fontDir = path.resolve(__dirname, '../../public/brand/fonts');
 // Base64: jsdom's ArrayBuffer is another realm, pdf-lib's type check would refuse it.
 const file = (name: string): string => fs.readFileSync(path.join(fontDir, name)).toString('base64');
 const fonts = { regular: file('manrope-cert-500.ttf'), bold: file('manrope-cert-800.ttf') };
+const background = fs.readFileSync(path.resolve(__dirname, '../../public/gift/cert-bg.jpg')).toString('base64');
 const LINK = 'https://time2fest.com/uk/gift/#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCd';
 
 type Messages = typeof uk;
@@ -52,6 +53,7 @@ describe('gift certificate PDF', () => {
       link: LINK,
       locale: 'uk',
       fonts,
+      background,
     });
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe('%PDF-');
     const body = raw(bytes);
@@ -62,15 +64,16 @@ describe('gift certificate PDF', () => {
       fs.writeFileSync(path.join(process.env.T2F_CERT_OUT, 'gift-certificate-uk.pdf'), bytes);
   });
 
-  it('builds en without a name (no greeting line)', async () => {
+  it('builds en without a name (greeting without a name)', async () => {
     const texts = textsOf(en as unknown as Messages);
-    expect(texts.hello).toBeNull();
+    expect(texts.hello).toBe('Hey there!');
     const bytes = await buildCertificate({
       texts,
       signature: 'Alex',
       link: LINK.replace('/uk', ''),
       locale: 'en',
       fonts,
+      background,
     });
     expect(bytes.length).toBeGreaterThan(10_000);
     if (process.env.T2F_CERT_OUT)

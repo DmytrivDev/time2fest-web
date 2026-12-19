@@ -12,10 +12,11 @@ export const GIFT_SIGNATURE_MAX = 40;
 export const GIFT_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 export const isGiftToken = (x: unknown): x is string => typeof x === 'string' && GIFT_TOKEN_PATTERN.test(x);
 
-/** What the buyer adds to the checkout start body. */
+/** What the buyer adds to the checkout start body. Both texts are optional (owner 2026-12-19): no name - a greeting
+ * without a name; no signature - no «From» line anywhere. */
 export interface GiftStart {
   recipientName?: string;
-  signature: string;
+  signature?: string;
 }
 
 export const GIFT_STATUSES = ['pending', 'ready', 'activated', 'revoked'] as const;
@@ -32,7 +33,7 @@ export interface Gift {
   orderId: string;
   status: GiftStatus;
   recipientName?: string;
-  signature: string;
+  signature?: string;
   locale: GiftLocale;
   createdAt: number;
   paidAt?: number;
@@ -46,7 +47,7 @@ export interface Gift {
 export interface GiftPublic {
   status: GiftPublicStatus;
   recipientName?: string;
-  signature: string;
+  signature?: string;
   locale: GiftLocale;
 }
 

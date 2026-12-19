@@ -70,7 +70,7 @@ export function giftWire(row: GiftRow): Gift {
     orderId: row.orderId,
     status,
     ...(row.recipientName !== null ? { recipientName: row.recipientName } : {}),
-    signature: row.signature ?? '-',
+    ...(row.signature !== null ? { signature: row.signature } : {}),
     locale: row.locale,
     createdAt: row.createdAt,
     ...(row.paidAt !== null ? { paidAt: row.paidAt } : {}),
@@ -150,7 +150,7 @@ export function createGiftsService(deps: GiftsDeps): GiftsService {
       if (status === null) return giftNotFound();
       return {
         ok: true,
-        value: { status, ...(row.recipientName !== null ? { recipientName: row.recipientName } : {}), signature: row.signature ?? '-', locale: row.locale },
+        value: { status, ...(row.recipientName !== null ? { recipientName: row.recipientName } : {}), ...(row.signature !== null ? { signature: row.signature } : {}), locale: row.locale },
       };
     },
 

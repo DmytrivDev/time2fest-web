@@ -31,11 +31,10 @@ import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, useHasPass, usePassNight, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
-import { giftStartOf, usePassStore } from '@/stores/pass';
+import { usePassStore } from '@/stores/pass';
 import { GiftChoice, GiftFields } from '@/components/gift/GiftChoice';
 import { GiftReady } from '@/components/gift/GiftReady';
 import { usePassColumn } from '@/components/gift/GiftNotice';
-import g from '@/components/gift/gift.module.css';
 import s from './pass.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
 
@@ -243,9 +242,7 @@ function useSyncPriceVersion(): void {
 function usePayReady(): boolean {
   const { age18, immediateSupply } = usePassStore((st) => st.consent);
   const version = usePassStore((st) => st.priceVersion);
-  // Подарунок без підпису не оплачуємо (SPEC-26 [Г3]).
-  const giftOk = usePassStore((st) => st.mode !== 'gift' || giftStartOf(st.gift) !== null);
-  return age18 && immediateSupply && version !== undefined && giftOk;
+  return age18 && immediateSupply && version !== undefined;
 }
 
 /**
@@ -411,7 +408,6 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
   const flow = usePassStore();
   const busy = flow.phase === 'opening' || flow.starting;
   const giftMode = flow.mode === 'gift';
-  const signatureMissing = giftMode && giftStartOf(flow.gift) === null;
   return (
     <form
       noValidate
@@ -438,7 +434,6 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       <ConsentChecks mt={stream ? 14 : 16} />
       <PriceChangedNote />
       <PayButton busy={busy} mt={stream ? 14 : 16} label={giftMode ? tg('pay', { price }) : undefined} />
-      {signatureMissing && !busy ? <p className={g.need}>{tg('signatureNeeded')}</p> : null}
       {busy ? (
         <p role="status" className={cn(a.hint, a.center)} style={{ marginTop: '0.5rem' }}>
           {t('openingNote')}

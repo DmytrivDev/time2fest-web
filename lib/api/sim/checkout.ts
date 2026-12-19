@@ -218,7 +218,6 @@ export function createSimCheckout(): CheckoutService {
       // Подарунок (SPEC-26 [Г2]): пас покупця не перевіряємо — купити другові можна й маючи свій.
       const giftReq = req.gift;
       const signature = giftReq ? cleanText(giftReq.signature, GIFT_SIGNATURE_MAX) : '';
-      if (giftReq && !signature) return fail('validation', { reason: 'gift-signature' });
       if (!giftReq && emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
       const now = Date.now();
       let gift: { id: string } | undefined;
@@ -230,7 +229,7 @@ export function createSimCheckout(): CheckoutService {
           orderId: `ord-${req.clientId}`,
           status: 'pending',
           ...(recipientName ? { recipientName } : {}),
-          signature,
+          ...(signature ? { signature } : {}),
           locale,
           createdAt: now,
           refunded: false,
@@ -293,7 +292,7 @@ export function createSimCheckout(): CheckoutService {
     async giftLookup(token) {
       const g = readGifts().find((x) => x.token === token);
       if (!g || g.status === 'pending') return fail('not_found');
-      const pub: GiftPublic = { status: g.status, signature: g.signature, locale: g.locale, ...(g.recipientName ? { recipientName: g.recipientName } : {}) };
+      const pub: GiftPublic = { status: g.status, ...(g.signature ? { signature: g.signature } : {}), locale: g.locale, ...(g.recipientName ? { recipientName: g.recipientName } : {}) };
       return ok(pub);
     },
     async giftClaim(token) {

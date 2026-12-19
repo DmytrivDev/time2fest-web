@@ -14,7 +14,7 @@ export function isGift(x: unknown): boolean {
   if (!isStr(x.id, 1, 64) || !isStr(x.orderId, 1, 64)) return false;
   if (typeof x.status !== 'string' || !(GIFT_STATUSES as readonly string[]).includes(x.status)) return false;
   if (x.recipientName !== undefined && !isStr(x.recipientName, 1, GIFT_NAME_MAX)) return false;
-  if (!isStr(x.signature, 1, GIFT_SIGNATURE_MAX)) return false;
+  if (x.signature !== undefined && !isStr(x.signature, 1, GIFT_SIGNATURE_MAX)) return false;
   if (typeof x.locale !== 'string' || !LOCALES.includes(x.locale)) return false;
   if (!isMs(x.createdAt)) return false;
   if (x.paidAt !== undefined && !isMs(x.paidAt)) return false;
@@ -32,7 +32,8 @@ export function isGiftPublic(x: unknown): boolean {
   if (!isRec(x) || !onlyKeys(x, ['status', 'recipientName', 'signature', 'locale'])) return false;
   if (typeof x.status !== 'string' || !(GIFT_PUBLIC_STATUSES as readonly string[]).includes(x.status)) return false;
   if (x.recipientName !== undefined && !isStr(x.recipientName, 1, GIFT_NAME_MAX)) return false;
-  return isStr(x.signature, 1, GIFT_SIGNATURE_MAX) && typeof x.locale === 'string' && LOCALES.includes(x.locale);
+  if (x.signature !== undefined && !isStr(x.signature, 1, GIFT_SIGNATURE_MAX)) return false;
+  return typeof x.locale === 'string' && LOCALES.includes(x.locale);
 }
 
 export function isGiftClaimResult(x: unknown): boolean {

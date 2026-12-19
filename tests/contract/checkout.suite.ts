@@ -108,9 +108,10 @@ export function describeDomain(name: string, makeService: () => CheckoutService,
     });
 
     // SPEC-26: the gift pass — the same order with a gift; paid → a one-time link for a friend, the buyer gets no pass.
-    it('a gift without a signature → validation; with one → the order carries the gift id', async () => {
+    it('a gift without a name and a signature is fine (owner 2026-12-19); the order carries the gift id', async () => {
       const svc = await buyer();
-      expect(await svc.start(request({ gift: { signature: ' ' } }))).toMatchObject({ ok: false, error: { code: 'validation' } });
+      const blank = await unwrap(svc.start(request({ gift: { signature: ' ' } })));
+      expect(blank.order.gift?.id).toEqual(expect.any(String));
       const { order } = await unwrap(svc.start(request({ gift: { recipientName: 'Ann', signature: 'Mom' } })));
       expect(order.gift?.id).toEqual(expect.any(String));
     });

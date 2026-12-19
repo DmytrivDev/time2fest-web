@@ -260,11 +260,13 @@ export function GiftClaim() {
           <Icon name="party" size={16} />
           {t('eyebrow')}
         </span>
-        {gift.recipientName ? (
-          <p className={g.claimHello}>{t('hello', { name: gift.recipientName })}</p>
-        ) : null}
+        <p className={g.claimHello}>
+          {gift.recipientName ? t('hello', { name: gift.recipientName }) : t('helloNoName')}
+        </p>
         <h1 className={g.claimTitle}>{t('title')}</h1>
-        <p className={g.claimFrom}>{t.rich('from', { signature: gift.signature, b: Bold })}</p>
+        {gift.signature ? (
+          <p className={g.claimFrom}>{t.rich('from', { signature: gift.signature, b: Bold })}</p>
+        ) : null}
         <Ticket />
         <p className={g.claimLead}>{t('lead')}</p>
         {user ? (

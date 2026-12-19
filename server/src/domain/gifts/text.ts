@@ -15,12 +15,14 @@ export function cleanGiftText(raw: string, max: number): string {
   return Array.from(flat).slice(0, max).join('').trim();
 }
 
-export type GiftTexts = { recipientName: string | null; signature: string };
+export type GiftTexts = { recipientName: string | null; signature: string | null };
 
-/** Both texts of a start body; `null` when the signature is empty after cleaning (→ `validation/invalid-input`). */
-export function giftTextsOf(input: { recipientName?: string | undefined; signature: string }): GiftTexts | null {
-  const signature = cleanGiftText(input.signature, GIFT_SIGNATURE_MAX);
-  if (signature === '') return null;
+/**
+ * Both texts of a start body; each is optional (owner 2026-12-19): empty after cleaning → `null` (no greeting name, no
+ * «From» line on the certificate, the activation page and the letter).
+ */
+export function giftTextsOf(input: { recipientName?: string | undefined; signature?: string | undefined }): GiftTexts {
+  const signature = input.signature === undefined ? '' : cleanGiftText(input.signature, GIFT_SIGNATURE_MAX);
   const name = input.recipientName === undefined ? '' : cleanGiftText(input.recipientName, GIFT_NAME_MAX);
-  return { recipientName: name === '' ? null : name, signature };
+  return { recipientName: name === '' ? null : name, signature: signature === '' ? null : signature };
 }

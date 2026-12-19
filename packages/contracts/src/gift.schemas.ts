@@ -9,7 +9,7 @@ const locale = z.enum(['uk', 'en', 'es', 'fr']);
 export const giftStartSchema = z
   .object({
     recipientName: z.string().max(GIFT_NAME_MAX * 4).optional(),
-    signature: z.string().min(1).max(GIFT_SIGNATURE_MAX * 4),
+    signature: z.string().max(GIFT_SIGNATURE_MAX * 4).optional(),
   })
   .strict();
 
@@ -19,7 +19,7 @@ export const giftSchema = z
     orderId: z.string().min(1).max(64),
     status: z.enum(GIFT_STATUSES),
     recipientName: z.string().min(1).max(GIFT_NAME_MAX).optional(),
-    signature: z.string().min(1).max(GIFT_SIGNATURE_MAX),
+    signature: z.string().min(1).max(GIFT_SIGNATURE_MAX).optional(),
     locale,
     createdAt: ms,
     paidAt: ms.optional(),
@@ -34,7 +34,7 @@ export const giftPublicSchema = z
   .object({
     status: z.enum(GIFT_PUBLIC_STATUSES),
     recipientName: z.string().min(1).max(GIFT_NAME_MAX).optional(),
-    signature: z.string().min(1).max(GIFT_SIGNATURE_MAX),
+    signature: z.string().min(1).max(GIFT_SIGNATURE_MAX).optional(),
     locale,
   })
   .strict();

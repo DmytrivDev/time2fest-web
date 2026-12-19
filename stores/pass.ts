@@ -55,19 +55,18 @@ export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | '
 /** Кому пас (SPEC-26): собі чи другові в подарунок. */
 export type PassMode = 'self' | 'gift';
 
-/** Поля подарунка: ім’я друга (необов’язково) і підпис дарувальника (на сертифікаті). */
+/** Поля подарунка: ім’я друга й підпис дарувальника (обидва необов’язкові, на сертифікаті). */
 export interface GiftFields {
   recipientName: string;
   signature: string;
 }
 
-/** Підпис і ім’я так, як їх прийме сервер ([Г3]); без підпису — `null` (оплату не починаємо). */
-export function giftStartOf(f: GiftFields): GiftStart | null {
+/** Підпис і ім’я так, як їх прийме сервер ([Г3]); обидва необов’язкові (власник 2026-12-19): порожнє не надсилаємо. */
+export function giftStartOf(f: GiftFields): GiftStart {
   const clean = (v: string, max: number) => [...v.replace(/\s+/g, ' ').trim()].slice(0, max).join('').trim();
   const signature = clean(f.signature, GIFT_SIGNATURE_MAX);
-  if (!signature) return null;
   const recipientName = clean(f.recipientName, GIFT_NAME_MAX);
-  return recipientName ? { recipientName, signature } : { signature };
+  return { ...(recipientName ? { recipientName } : {}), ...(signature ? { signature } : {}) };
 }
 
 /** «Чекаємо підтвердження» → підтверджено (час сайту). */
@@ -224,7 +223,6 @@ export const usePassStore = create<PassFlowState>()(
       const inputs = startInputs(get(), opts);
       if (!inputs) return;
       const gift = get().mode === 'gift' ? giftStartOf(get().gift) : undefined;
-      if (gift === null) return;
       const clientId = newClientId();
       set({ phase: 'opening', clientId, starting: true, startError: null, priceChanged: false });
       listen();

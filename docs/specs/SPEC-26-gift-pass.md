@@ -30,7 +30,7 @@ Supersedes: none (доповнює SPEC-17 і SPEC-19)
 
 - **[Г1] Підтвердження пошти = наявний вхід у картці.** Сервер приймає оплату лише від акаунта з підтвердженою поштою (SPEC-19 AC-22), тож «підтвердити пошту» - це ті самі кроки Google / код у картці. Технічно створюється сесія акаунта (так само, як для «Собі»); у тексті картки для подарунка - «Підтверди пошту», а не «Увійди». Окремого механізму «пошта без акаунта» не робимо: він дублював би вхід і SPEC-19. → AC-1, AC-21
 - **[Г2] Замовлення подарунка - те саме замовлення `orders`** (товар `pass`, ціна, згоди, Creem), плюс рядок нової таблиці `gifts` з `order_id`. У Creem - `metadata = {orderId, gift: '1'}`. Пас покупцю не видається; перевірки `pass-owned` покупця на старті й при оплаті немає (людина з пасом може дарувати; подарунків - скільки завгодно в межах лімітів старту). → AC-1, AC-2, AC-4
-- **[Г3] Поля:** `recipientName` - необов'язкове, 0-40 символів; `signature` - обов'язковий, 1-40 символів. Сервер прибирає керівні символи, стискає пробіли, обрізає; порожнє після цього - `validation/invalid-input`. Модерації тексту немає: текст бачить лише покупець (сертифікат) і отримувач посилання. → AC-1
+- **[Г3] Поля:** `recipientName` - необов'язкове, 0-40 символів; `signature` - необов'язковий, 0-40 символів (власник 19.12; було «обов'язковий»). Сервер прибирає керівні символи, стискає пробіли, обрізає; порожнє після цього - `null` (без імені - звертання без імені, без підпису - блоку «Від» немає ніде). Модерації тексту немає: текст бачить лише покупець (сертифікат) і отримувач посилання. → AC-1
 - **[Г4] Токен посилання** - 32 випадкові байти (`crypto.randomBytes`), base64url (43 символи), створюється разом із замовленням і діє лише після оплати. Зберігається в `gifts.token` (унікальний індекс), бо покупець має бачити посилання знову (сторінка, лист); перебір 256 біт неможливий. → AC-5, AC-9
 - **[Г5] Адреса посилання** - `<origin сторінки старту><префікс мови>/gift/#<токен>` (токен у фрагменті: не йде в журнали CDN, аналітику й заголовок Referer; сторінка одразу прибирає його з адресного рядка й тримає в `sessionStorage` до кінця входу, зокрема через Google). Префікс мови - як у адресах сайту (en без префікса, інші `/uk`, `/es`, `/fr`). → AC-5, AC-26
 - **[Г6] Стани подарунка:** `pending` (не оплачено) → `ready` (оплачено, посилання діє) → `activated` (пас видано отримувачу) | `revoked` (повернення чи чарджбек до активації). Після активації повернення відкликає пас отримувача наявним механізмом SPEC-17 (`grantRef = creem:<orderId>`), подарунок лишається `activated` з ознакою `refunded`. Неоплачене замовлення, що спливло чи скасоване, - подарунок `pending` назавжди (посилання не діє). → AC-3, AC-11
@@ -75,8 +75,8 @@ Supersedes: none (доповнює SPEC-17 і SPEC-19)
 
 ### Старт і оплата
 
-**AC-1 [contracts, server]** The checkout start body shall мати необов'язкове `gift: {recipientName?: string, signature: string}` [Г3]; WHEN старт має `gift`, the server shall після тих самих перевірок SPEC-17/19 (вхід із підтвердженою поштою, згоди, ідемпотентність, продаж, ціна, перебір карток) створити замовлення й рядок `gifts` (`pending`, токен [Г4], мова, origin) в одній транзакції, без перевірки `pass-owned` покупця [Г2]; IF після очищення підпис порожній або довший за межу, THEN `validation/invalid-input` без замовлення.
-Verify: integration — a signed-in buyer who already has a pass starts a gift → 200 with `order.gift.id`; a guest → `unauthorized/sign-in-required`; empty signature → 400, no order; unit — sanitiser table.
+**AC-1 [contracts, server]** The checkout start body shall мати необов'язкове `gift: {recipientName?: string, signature?: string}` [Г3]; WHEN старт має `gift`, the server shall після тих самих перевірок SPEC-17/19 (вхід із підтвердженою поштою, згоди, ідемпотентність, продаж, ціна, перебір карток) створити замовлення й рядок `gifts` (`pending`, токен [Г4], мова, origin) в одній транзакції, без перевірки `pass-owned` покупця [Г2]; IF текст довший за сирову межу схеми, THEN `validation/invalid-input` без замовлення; порожні ім'я й підпис після очищення - `null` (власник 19.12).
+Verify: integration — a signed-in buyer who already has a pass starts a gift → 200 with `order.gift.id`; a guest → `unauthorized/sign-in-required`; empty signature → 200, `signature` is null; unit — sanitiser table.
 
 **AC-2 [server]** WHEN сесія Creem створюється для замовлення-подарунка, the server shall передати `metadata = {orderId, gift:'1'}` і той самий товар паса й ціну [Г2, В10].
 Verify: integration — the fake request log holds the pass product id and `metadata.gift === '1'`.
@@ -130,7 +130,7 @@ Verify: integration — log capture over AC-1…AC-11 has no token, name or sign
 Verify: unit — the switch renders both options, the gift mode shows the gift fields; a person with a pass sees the gift action.
 
 **AC-21 [web]** WHILE обрано «У подарунок», the card shall показувати поля «Ім'я друга (необов'язково)» і «Твій підпис» з лічильником межі, кроки підтвердження пошти для того, хто не увійшов (ті самі Google / код, заголовок «Підтверди пошту»), а для того, хто увійшов - «Квитанція й посилання прийдуть на <пошта>»; дві галочки згоди й «Оплатити подарунок - $7»; старт передає `gift`.
-Verify: unit — start payload carries `gift` with trimmed values; button disabled without the signature or the consents.
+Verify: unit — start payload carries `gift` with trimmed values, empty fields left out; button disabled without the consents.
 
 **AC-22 [web]** The link «Як купити пас у подарунок» біля перемикача shall відкривати вікно `O-GIFT-HOWTO` з 4 кроками (десктоп - панель на місці картки, телефон - шторка) [Г13].
 Verify: e2e/manual — screenshots at 1440 and 375.
@@ -190,9 +190,9 @@ stateDiagram-v2
 - Пошта: `passGift` через механізм листа згоди.
 
 **Контракти (proposed, додавальні):**
-- `CheckoutStartRequest.gift?: {recipientName?: string; signature: string}`; `Order.gift?: {id: string}`.
-- `Gift` = `{id, orderId, status: 'pending'|'ready'|'activated'|'revoked', recipientName?, signature, locale, createdAt, paidAt?, activatedAt?, refunded, link?}`.
-- `GiftPublic` = `{status: 'ready'|'activated'|'revoked'|'expired', recipientName?, signature, locale}`.
+- `CheckoutStartRequest.gift?: {recipientName?: string; signature?: string}`; `Order.gift?: {id: string}`.
+- `Gift` = `{id, orderId, status: 'pending'|'ready'|'activated'|'revoked', recipientName?, signature?, locale, createdAt, paidAt?, activatedAt?, refunded, link?}`.
+- `GiftPublic` = `{status: 'ready'|'activated'|'revoked'|'expired', recipientName?, signature?, locale}`.
 - `GiftClaimResult` = `{status: 'activated'}`; помилки `conflict/pass-owned|gift-used|gift-revoked|gift-expired`, `unauthorized/sign-in-required`, `not_found`, `rate_limited`.
 
 ## Untrusted inputs
@@ -257,3 +257,10 @@ stateDiagram-v2
 - після купівлі покупцю нічого не вмикається (пасу в нього немає) і онбординг профілю не показується;
 - посилання з листа `/pass/?gift=<id>` без входу показує «Підтверди пошту, щоб відкрити подарунок» (та сама пошта, якою платив); після коду — «Подарунок готовий» з посиланням і PDF. Вхід Google повертає на ту саму адресу з `?gift=`.
 - PDF збирає браузер лише після кнопки «Завантажити сертифікат» (динамічний `import`: pdf-lib, fontkit і шрифти не входять у загальний пакет сторінок).
+
+## Правки власника 19.12 (після перегляду сертифіката)
+
+- **Тло сертифіката:** приглушений розмитий салют із затверджених сцен ШІ по краях, центр темний - техніка картки маршруту v4 (`route-share`). Скрипт `scripts/gift/cert-bg.py` → `public/gift/cert-bg.jpg` (900×1273, ~43 КБ, JPEG, бо pdf-lib не вбудовує WebP); у PDF - растр під векторним шаром у межах картки. PDF ~85 КБ. Не завантажилось тло - сертифікат суцільний.
+- **Тексти:** звертання й заголовок неформально, по-людськи, для кожної мови окремо (не переклад): uk «Таня, лови подарунок!» / «Новорічний пас - твій», en «Hey Tanya!» / «This one's for you», es «¡Hola, Tanya!» / «Este pase es para ti», fr «Coucou Tanya !» / «Ce pass est pour toi». «Що дає пас» на сертифікаті - «Що ти отримаєш» (en «What you get», es «Lo que te espera», fr «Ce qui t'attend»); кнопка на сторінці друга - «Що в пасі». Ті самі тексти на сторінці друга.
+- **Порожні поля:** ім'я й підпис необов'язкові. Без імені - звертання без імені («Лови подарунок!», «Hey there!», «¡Hola!», «Coucou !»); без підпису - блоку «Від» немає в PDF, на сторінці друга, у панелі «Подарунок готовий» і в листі. Тест - `tests/unit/gift/gift-empty-fields.test.tsx` (4 випадки × PDF, сторінка друга, панель).
+- Українське звертання - у називному відмінку («Таня, …»): кличний з довільного імені не утворити надійно, а в розмовній мові називний у звертанні звичний.

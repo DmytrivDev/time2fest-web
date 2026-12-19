@@ -1,8 +1,8 @@
 /**
  * PDF-сертифікат подарунка (SPEC-26 [Г11]): збирається в браузері покупця — сервер токена в PDF не бачить і нічого не
- * рендерить. A4, нічна гама сайту: логотип, «{ім’я}, привіт!» (без імені — без привітання), «Цей пас - тобі в подарунок»,
- * квиток паса, що дає пас (тексти `pass.perks`), побажання, підпис дарувальника, QR-код і клікабельне посилання
- * (анотація Link). Текст справжній — виділяється й шукається: шрифт Manrope вбудовано підмножиною (`manrope-cert-*.ttf`).
+ * рендерить. A4, нічна гама сайту на тлі з приглушеним салютом (`public/gift/cert-bg.jpg`, растр під вектором): логотип,
+ * привітання (з ім’ям друга чи без), заголовок, квиток паса, що дає пас (тексти `pass.perks`), побажання, «Від» і підпис
+ * дарувальника (без підпису блоку немає), QR-код і клікабельне посилання (анотація Link). Текст справжній — виділяється й шукається: шрифт Manrope вбудовано підмножиною (`manrope-cert-*.ttf`).
  */
 import fontkit from '@pdf-lib/fontkit';
 import {
@@ -29,8 +29,8 @@ import { LOGO_SHAPES, LOGO_SIZE } from './logoPaths';
 export interface CertificateTexts {
   /** «Подарунковий сертифікат» — над заголовком і в назві документа. */
   title: string;
-  /** «{name}, привіт!» — `null`, якщо імені друга немає. */
-  hello: string | null;
+  /** Привітання: з ім’ям друга чи без нього (`helloNoName`). */
+  hello: string;
   lead: string;
   ticketBrand: string;
   ticketName: string;
@@ -47,7 +47,10 @@ export interface CertificateTexts {
 
 export interface CertificateInput {
   texts: CertificateTexts;
-  signature: string;
+  /** Підпис дарувальника; порожній чи відсутній — без «Від» (власник 2026-12-19). */
+  signature?: string | undefined;
+  /** Тло картки (JPEG, `public/gift/cert-bg.jpg`); без нього — суцільне. */
+  background?: ArrayBuffer | Uint8Array | string | undefined;
   link: string;
   locale: string;
   /** TrueType: байти чи base64. */
@@ -122,6 +125,33 @@ function centered(
     } else page.drawText(l, { x: o.cx - w / 2, y, size: o.size, font: o.font, color: o.color });
   }
   return y;
+}
+
+/** Обрізка заокругленим прямокутником (до `popGraphicsState`): ліво, низ, право, верх, радіус. */
+function pushRoundClip(
+  page: PDFPage,
+  l: number,
+  bt: number,
+  r: number,
+  tp: number,
+  rad: number,
+): void {
+  const c = rad * 0.5523;
+  page.pushOperators(
+    pushGraphicsState(),
+    moveTo(l + rad, bt),
+    lineTo(r - rad, bt),
+    appendBezierCurve(r - rad + c, bt, r, bt + rad - c, r, bt + rad),
+    lineTo(r, tp - rad),
+    appendBezierCurve(r, tp - rad + c, r - rad + c, tp, r - rad, tp),
+    lineTo(l + rad, tp),
+    appendBezierCurve(l + rad - c, tp, l, tp - rad + c, l, tp - rad),
+    lineTo(l, bt + rad),
+    appendBezierCurve(l, bt + rad - c, l + rad - c, bt, l + rad, bt),
+    closePath(),
+    clip(),
+    endPath(),
+  );
 }
 
 function roundRect(
@@ -257,23 +287,8 @@ function drawTicket(
     { x: x0, y: top, scale: k, color: TICKET.paper },
   );
   // Небо в рамці 208×130 з радіусом 8: обрізка заокругленим прямокутником, у ній — смуги градієнта, зорі, салют, місто.
-  const [l, r, tp, bt, rad] = [X(10), X(218), Y(10), Y(140), 8 * k];
-  const c = rad * 0.5523;
-  page.pushOperators(
-    pushGraphicsState(),
-    moveTo(l + rad, bt),
-    lineTo(r - rad, bt),
-    appendBezierCurve(r - rad + c, bt, r, bt + rad - c, r, bt + rad),
-    lineTo(r, tp - rad),
-    appendBezierCurve(r, tp - rad + c, r - rad + c, tp, r - rad, tp),
-    lineTo(l + rad, tp),
-    appendBezierCurve(l + rad - c, tp, l, tp - rad + c, l, tp - rad),
-    lineTo(l, bt + rad),
-    appendBezierCurve(l, bt + rad - c, l + rad - c, bt, l + rad, bt),
-    closePath(),
-    clip(),
-    endPath(),
-  );
+  const [l, r] = [X(10), X(218)];
+  pushRoundClip(page, l, Y(140), r, Y(10), 8 * k);
   const bands = 26;
   for (let i = 0; i < bands; i++) {
     const m = (i + 0.5) / bands;
@@ -401,16 +416,25 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   pdf.setLanguage(input.locale);
   pdf.setCreator('time2fest.com');
   pdf.setProducer('time2fest.com');
+  const bg = input.background ? await pdf.embedJpg(input.background) : null;
+  const signature = input.signature?.trim() || null;
   const cx = W / 2;
   const inner = W - 2 * 72;
   // Верх сторінки до «Від» включно; повертає базову лінію «Від».
   const drawTop = (page: PDFPage, ticketW: number): number => {
     page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.bg });
-    roundRect(page, 24, 24, W - 48, H - 48, 22, {
-      fill: C.surface,
-      border: C.border,
-      borderWidth: 1,
-    });
+    // Картка: тло з приглушеним салютом по краях (растр), поверх - рамка й увесь вектор.
+    if (bg) {
+      pushRoundClip(page, 24, 24, W - 24, H - 24, 22);
+      page.drawImage(bg, { x: 24, y: 24, width: W - 48, height: H - 48 });
+      page.pushOperators(popGraphicsState());
+      roundRect(page, 24, 24, W - 48, H - 48, 22, { border: C.border, borderWidth: 1 });
+    } else
+      roundRect(page, 24, 24, W - 48, H - 48, 22, {
+        fill: C.surface,
+        border: C.border,
+        borderWidth: 1,
+      });
     // Конфеті в кутах — як на успіху оплати.
     const confetti: [number, number, number, RGB][] = [
       [70, H - 70, 3, C.highlight],
@@ -434,20 +458,19 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
       color: C.highlight,
       spacing: 1.4,
     });
-    if (t.hello)
-      y = centered(page, t.hello, {
-        font: regular,
-        size: 19,
-        cx,
-        top: y - 18,
-        max: inner,
-        color: C.secondary,
-      });
+    y = centered(page, t.hello, {
+      font: regular,
+      size: 19,
+      cx,
+      top: y - 18,
+      max: inner,
+      color: C.secondary,
+    });
     y = centered(page, t.lead, {
       font: bold,
       size: 31,
       cx,
-      top: y - (t.hello ? 6 : 18),
+      top: y - 6,
       max: inner,
       color: C.text,
       leading: 38,
@@ -486,21 +509,22 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
       color: C.secondary,
       leading: 19,
     });
-    y = centered(page, t.from, {
-      font: regular,
-      size: 11,
-      cx,
-      top: y - 16,
-      max: inner,
-      color: C.muted,
-    });
+    if (signature)
+      y = centered(page, t.from, {
+        font: regular,
+        size: 11,
+        cx,
+        top: y - 16,
+        max: inner,
+        color: C.muted,
+      });
     return y;
   };
   // Підпис має вміститися над блоком QR. Довге ім’я, заголовок у 2 рядки й довге побажання (fr, es) - квиток менший:
   // верх пробно складається на тимчасовій сторінці, яку одразу прибираємо.
   const sigRoom = (y: number) => y - 2 - (44 + 140 + 12);
   const sigFits = (y: number, size: number) =>
-    wrapText(input.signature, bold, size, inner).length * size * 1.25 <= sigRoom(y);
+    (signature ? wrapText(signature, bold, size, inner).length * size * 1.25 : 0) <= sigRoom(y);
   let ticketW = 272;
   for (const w of [272, 236, 200]) {
     ticketW = w;
@@ -518,15 +542,16 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   const boxH = 140;
   // Підпис над блоком QR: довгий (2 рядки) чи довге побажання - дрібніше, щоб не залізти на блок.
   const sig = [24, 20, 17, 14].find((size) => sigFits(y, size)) ?? 14;
-  centered(page, input.signature, {
-    font: bold,
-    size: sig,
-    cx,
-    top: y - 2,
-    max: inner,
-    color: C.highlight,
-    leading: sig * 1.25,
-  });
+  if (signature)
+    centered(page, signature, {
+      font: bold,
+      size: sig,
+      cx,
+      top: y - 2,
+      max: inner,
+      color: C.highlight,
+      leading: sig * 1.25,
+    });
   roundRect(page, boxX, boxY, boxW, boxH, 16, { fill: C.raised });
   const qrSize = 112;
   const qrX = boxX + 16;
@@ -581,6 +606,16 @@ export async function loadCertificateFonts(base = ''): Promise<CertificateInput[
   };
   const [regular, bold] = await Promise.all([get(500), get(800)]);
   return { regular, bold };
+}
+
+/** Тло сертифіката (`public/gift/cert-bg.jpg`, ~45 КБ); не завантажилось - сертифікат без нього. */
+export async function loadCertificateBackground(base = ''): Promise<ArrayBuffer | undefined> {
+  try {
+    const res = await fetch(`${base}/gift/cert-bg.jpg`);
+    return res.ok ? await res.arrayBuffer() : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Зберегти PDF файлом (посилання з `download`). */

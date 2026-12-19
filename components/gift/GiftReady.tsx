@@ -51,9 +51,12 @@ function usePdf(gift: Gift | undefined) {
     setBusy(true);
     setFailed(false);
     try {
-      const { buildCertificate, loadCertificateFonts, savePdf } =
+      const { buildCertificate, loadCertificateBackground, loadCertificateFonts, savePdf } =
         await import('@/lib/gift/certificate');
-      const fonts = await loadCertificateFonts(withBasePath(''));
+      const [fonts, background] = await Promise.all([
+        loadCertificateFonts(withBasePath('')),
+        loadCertificateBackground(withBasePath('')),
+      ]);
       const t = (key: string, values?: Record<string, string>) => root(key, values);
       const bytes = await buildCertificate({
         texts: certificateTexts(t, gift.recipientName),
@@ -61,6 +64,7 @@ function usePdf(gift: Gift | undefined) {
         link: gift.link,
         locale: gift.locale,
         fonts,
+        background,
       });
       savePdf(bytes, root('gift.cert.file'));
     } catch {
@@ -123,10 +127,11 @@ export function GiftActions({ gift, compact }: { gift: Gift; compact?: boolean }
 
 function Who({ gift }: { gift: Gift }) {
   const t = useTranslations('gift.ready');
+  if (!gift.recipientName && !gift.signature) return null;
   return (
     <p className={g.readyWho}>
       {gift.recipientName ? <span>{t('to', { name: gift.recipientName })}</span> : null}
-      <span>{t('from', { signature: gift.signature })}</span>
+      {gift.signature ? <span>{t('from', { signature: gift.signature })}</span> : null}
     </p>
   );
 }
