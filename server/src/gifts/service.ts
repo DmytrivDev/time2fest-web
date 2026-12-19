@@ -87,7 +87,11 @@ export function createGiftsService(deps: GiftsDeps): GiftsService {
   /** Grant the claimed gift's pass; `pass-owned` → release the claim. A refund that raced the grant revokes it again. */
   async function grantFor(db: RightsDb, row: GiftRow, accountId: string): Promise<Result<GiftClaimResult>> {
     const grantRef = grantRefOf(row.orderId);
-    const res = await deps.passes.grantPass({ holder: { account: accountId }, source: 'gift', grantRef, issuedAt: row.paidAt ?? deps.now() });
+    const grant = () => deps.passes.grantPass({ holder: { account: accountId }, source: 'gift', grantRef, issuedAt: row.paidAt ?? deps.now() });
+    let res = await grant();
+    // A parallel claim of the same account may have just granted THIS gift's pass: the account's own-pass check then sees
+    // it as «another pass». It is committed by now, so one more grant finds it by `grantRef` — never release then (AC-6).
+    if (res.kind === 'pass-owned') res = await grant();
     if (res.kind === 'pass-owned') {
       await store.release(db, row.id, accountId);
       deps.log.info({ event: 'gift-claim', result: 'pass-owned-released', giftId: row.id });
@@ -98,6 +102,8 @@ export function createGiftsService(deps: GiftsDeps): GiftsService {
       await deps.passes.revokePass(grantRef);
       return fail('conflict', 'gift-revoked');
     }
+    // The gift's pass belongs to somebody else (their claim won): this account gets nothing.
+    if (res.pass.attachedUserId !== accountId) return fail('conflict', 'gift-used');
     if (res.pass.revokedAt !== null) return fail('conflict', 'gift-revoked');
     if (res.created) deps.log.info({ event: 'metric', metric: 'gifts.claims', result: 'activated' });
     return { ok: true, value: { status: 'activated' } };

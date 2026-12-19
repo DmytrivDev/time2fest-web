@@ -66,7 +66,7 @@ const TOKEN = 'T'.repeat(43);
 const ACC_A = '00000000-0000-4000-8000-00000000000a';
 const ACC_B = '00000000-0000-4000-8000-00000000000b';
 
-function world(opts: { paid?: boolean; seasonEnd?: number; owners?: Set<string>; grantRefuse?: Set<string> } = {}) {
+function world(opts: { paid?: boolean; seasonEnd?: number; owners?: Set<string>; grantRefuse?: Set<string>; ownGrantRaceOnce?: Set<string> } = {}) {
   const gift: GiftRow = {
     id: '00000000-0000-4000-8000-000000000001',
     orderId: '00000000-0000-4000-8000-000000000002',
@@ -122,10 +122,15 @@ function world(opts: { paid?: boolean; seasonEnd?: number; owners?: Set<string>;
         const account = (holder as { account: string }).account;
         grants.push(account);
         if (opts.grantRefuse?.has(account)) return { kind: 'pass-owned' };
+        // The account's own-pass check saw this gift's pass a parallel claim of the same account just granted (CI race).
+        if (opts.ownGrantRaceOnce?.delete(account)) {
+          passes.set(grantRef, account);
+          return { kind: 'pass-owned' };
+        }
+        // Like `rights/passes.grantPass`: an existing pass of this `grantRef` is returned as it is, whoever holds it.
         const had = passes.get(grantRef);
-        if (had !== undefined && had !== account) return { kind: 'pass-owned' };
-        passes.set(grantRef, account);
-        return { kind: 'granted', created: had === undefined, pass: { revokedAt: null } as never };
+        if (had === undefined) passes.set(grantRef, account);
+        return { kind: 'granted', created: had === undefined, pass: { revokedAt: null, attachedUserId: had ?? account } as never };
       },
       revokePass: async () => ({ pass: null, revoked: false }),
     },
@@ -164,6 +169,13 @@ describe('gift claim service', () => {
     expect(await w.claim(ACC_A)).toEqual({ ok: false, error: { code: 'conflict', reason: 'pass-owned' } });
     expect(w.gift.activatedAt).toBeNull();
     expect((await w.service.lookup(TOKEN)).ok).toBe(true);
+  });
+
+  it('the account\'s own parallel grant seen as «pass-owned» never releases the claim (AC-6)', async () => {
+    const w = world({ ownGrantRaceOnce: new Set([ACC_A]) });
+    expect(await w.claim(ACC_A)).toEqual({ ok: true, value: { status: 'activated' } });
+    expect(w.gift.activatedBy).toBe(ACC_A);
+    expect(await w.claim(ACC_B)).toEqual({ ok: false, error: { code: 'conflict', reason: 'gift-used' } });
   });
 
   it('a race of parallel claims has exactly one winner (AC-6)', async () => {
