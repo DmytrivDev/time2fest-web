@@ -24,6 +24,7 @@ import { AuthSteps } from '@/components/auth/AuthSteps';
 import { useAuthFlow } from '@/components/auth/useAuthFlow';
 import { useHydrated } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
+import { withBasePath } from '@/lib/i18n/basePath';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { getService } from '@/lib/api/services';
 import type { GiftPublic } from '@/lib/api/contracts/checkout';
@@ -32,6 +33,7 @@ import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { forgetGiftToken, takeGiftToken } from '@/lib/gift/storage';
 import ps from '@/components/pass/pass.module.css';
 import { TicketArt } from '@/components/pass/PassPageParts';
+import { GiftPerksLink } from './GiftPerks';
 import g from './gift.module.css';
 
 type ClaimState =
@@ -255,7 +257,11 @@ export function GiftClaim() {
   } else if (state.kind === 'ready') {
     const gift = state.gift;
     body = (
-      <div className={g.claimCard} data-gift-state="ready">
+      <div
+        className={cn(g.claimCard, g.claimFest)}
+        style={{ backgroundImage: `url(${withBasePath('/gift/cert-bg.jpg')})` }}
+        data-gift-state="ready"
+      >
         <span className={g.claimEyebrow}>
           <Icon name="party" size={16} />
           {t('eyebrow')}
@@ -268,6 +274,7 @@ export function GiftClaim() {
           <p className={g.claimFrom}>{t.rich('from', { signature: gift.signature, b: Bold })}</p>
         ) : null}
         <Ticket />
+        <GiftPerksLink />
         <p className={g.claimLead}>{t('lead')}</p>
         {user ? (
           <div className={g.claimSignIn}>

@@ -6,7 +6,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { PDFPage } from 'pdf-lib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Gift, GiftPublic } from '@time2fest/contracts';
@@ -98,6 +98,11 @@ describe('gift without a name and/or a signature (owner 2026-12-19)', () => {
       expect(screen.getByText(c.name ? 'Таня, лови подарунок!' : 'Лови подарунок!')).toBeTruthy();
       expect(Boolean(screen.queryByText(/^Від:/))).toBe(Boolean(c.signature));
       expect(Boolean(screen.queryByText('Мама й тато'))).toBe(Boolean(c.signature));
+      // «Що дає пас» under the ticket: the pass features, no «buy» action - this is a gift.
+      fireEvent.click(screen.getByRole('button', { name: tr('gift.claim.perks') }));
+      const dialog = await screen.findByRole('dialog');
+      expect(dialog.querySelector('[data-window="O-GIFT-PERKS"]')).not.toBeNull();
+      expect(dialog.textContent).not.toContain(tr('offers.getPass'));
       restore();
     });
 

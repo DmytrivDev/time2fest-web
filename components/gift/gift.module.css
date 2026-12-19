@@ -12,6 +12,11 @@
 .choice :global(.t2f-seg-item) {
   flex: 1 1 0;
 }
+/* Дві половини по 50 %: пігулка на всю половину, текст по центру (правка власника 2026-12-19). */
+.choice :global(.t2f-seg-pill) {
+  flex: 1 1 auto;
+  justify-content: center;
+}
 .howtoLink {
   align-self: flex-start;
   display: inline-flex;
@@ -263,7 +268,18 @@
 .claimTicket {
   display: flex;
   justify-content: center;
-  margin: 22px 0 8px;
+  margin: 22px 0 4px;
+}
+/* Картка подарунка: приглушений салют по краях, як тло сертифіката (`public/gift/cert-bg.jpg`, адреса - з `style`). */
+.claimFest {
+  background-color: var(--color-surface);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+/* «Що дає пас» під квитком: тихе посилання, головна дія - «Отримати пас». */
+.claimPerks {
+  align-self: center;
+  min-height: 36px;
 }
 .claimBadge {
   display: grid;

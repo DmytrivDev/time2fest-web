@@ -3548,6 +3548,7 @@
       "doneText": "The pass is on <b>{email}</b>. It works for the whole 2026/27 celebration.",
       "toHome": "Home",
       "toPass": "What's in the pass",
+      "perks": "What's in the pass",
       "usedTitle": "This gift is already activated",
       "usedText": "The link works once. If you activated it, the pass is already on your account.",
       "ownedTitle": "You already have a pass",

@@ -3545,6 +3545,7 @@
       "doneText": "Le pass est sur <b>{email}</b>. Il vaut pour toute la fête 2026/27.",
       "toHome": "Accueil",
       "toPass": "Ce que contient le pass",
+      "perks": "Ce que contient le pass",
       "usedTitle": "Ce cadeau est déjà activé",
       "usedText": "Le lien ne fonctionne qu'une fois. Si c'est toi qui l'as activé, le pass est déjà sur ton compte.",
       "ownedTitle": "Tu as déjà un pass",
