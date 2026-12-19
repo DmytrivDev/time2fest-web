@@ -111,8 +111,11 @@ export function cssRules(css) {
   return out;
 }
 
-/** CSS-module prefixes in a rule (`.j2N0uG_hero` → `j2N0uG`). */
-const modulePrefixes = (rule) => [...rule.matchAll(/\.([A-Za-z0-9-]{6})_[A-Za-z]/g)].map((m) => m[1]);
+/**
+ * CSS-module prefixes in a rule (`.j2N0uG_hero` → `j2N0uG`). A hash that starts with a digit gets a leading `_`
+ * (`._5GJmEG_choice` → `_5GJmEG`, SPEC-26 gift.module.css): without it such a module was never seen as new.
+ */
+export const modulePrefixes = (rule) => [...rule.matchAll(/\.(_?[A-Za-z0-9-]{6})_[A-Za-z]/g)].map((m) => m[1]);
 
 /** Rules per page: the page's stylesheets read from the build folder, in link order. */
 function pageRules(outDir, fp, cache) {
