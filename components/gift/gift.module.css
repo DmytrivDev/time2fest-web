@@ -305,8 +305,3 @@
   font-weight: 700;
   font-size: 17px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-}
