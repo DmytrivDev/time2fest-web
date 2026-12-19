@@ -81,6 +81,21 @@ async function putProfile(id: string, p: { nick?: string | null; flag?: string |
   );
 }
 
+/** «Поділитися графіком» (2026-12-18): a random link id in the table's alphabet. */
+const shareId = () => [...randomBytes(10)].map((b) => '23456789abcdefghjkmnpqrstuvwxyz'[b % 31]).join('');
+const putShare = async (subject: string, id: string, p: { showNick?: boolean; opens?: number; disabled?: boolean } = {}) =>
+  pool.query('INSERT INTO schedule_shares (id, subject_id, show_nick, opens, disabled_at) VALUES ($1, $2, $3, $4, $5)', [
+    id,
+    subject,
+    p.showNick ?? true,
+    p.opens ?? 0,
+    p.disabled ? new Date() : null,
+  ]);
+const sharesOf = async (subject: string) =>
+  (await pool.query('SELECT id, show_nick, opens, disabled_at IS NOT NULL AS off FROM schedule_shares WHERE subject_id = $1 ORDER BY id', [subject]))
+    .rows as { id: string; show_nick: boolean; opens: number; off: boolean }[];
+const shareRow = async (id: string) => (await pool.query('SELECT subject_id FROM schedule_shares WHERE id = $1', [id])).rows[0] as { subject_id: string } | undefined;
+
 beforeAll(async () => {
   pool = new pg.Pool({ connectionString: process.env.DATABASE_URI, max: 4 });
   h = await buildAuthHarness(redis, (deps: Deps) => {
@@ -178,6 +193,40 @@ describe('merge rows bans / passes / profile', () => {
     await signInAs(g.jar, addr);
     expect(await profileOf(account)).toMatchObject({ nick: own, nick_key: own.toLowerCase(), flag_code: 'UA' });
     expect((await pool.query('SELECT count(*)::int AS n FROM profiles WHERE nick_key = $1', [theirs.toLowerCase()])).rows[0]).toEqual({ n: 0 });
+  });
+
+  it('schedule share: the guest\'s active link moves to an account without one — same address, nick choice and opens', { timeout: 60_000 }, async () => {
+    const addr = email('share-move');
+    const account = await signInAs(new CookieJar(), addr);
+    await putProfile(account, { schedule: ['aa1'] });
+    const g = await guest();
+    await putProfile(g.id, { nick: `Gs${tag}`, schedule: ['bb1'] });
+    const [active, old] = [shareId(), shareId()];
+    await putShare(g.id, active, { showNick: false, opens: 7 });
+    await putShare(g.id, old, { disabled: true });
+    expect(await signInAs(g.jar, addr)).toBe(account);
+
+    // The address people already have keeps working, now as the account's link; the guest's rows are gone with it.
+    expect(await sharesOf(account)).toEqual([{ id: active, show_nick: false, opens: 7, off: false }]);
+    expect(await sharesOf(g.id)).toEqual([]);
+    // A link the guest had turned off is not carried over: its address stays unknown ("gone"), never reused.
+    expect(await shareRow(old)).toBeUndefined();
+  });
+
+  it('schedule share: an account with its own link keeps it; the guest\'s link stops working', { timeout: 60_000 }, async () => {
+    const addr = email('share-keep');
+    const account = await signInAs(new CookieJar(), addr);
+    await putProfile(account, {});
+    const own = shareId();
+    await putShare(account, own, { opens: 3 });
+    const g = await guest();
+    await putProfile(g.id, { schedule: ['cc1'] });
+    const theirs = shareId();
+    await putShare(g.id, theirs);
+    expect(await signInAs(g.jar, addr)).toBe(account);
+
+    expect(await sharesOf(account)).toEqual([{ id: own, show_nick: true, opens: 3, off: false }]);
+    expect(await shareRow(theirs)).toBeUndefined();
   });
 
   it('AC-49: a throwing profile row → guest kept without sessions, retry row, alarm', { timeout: 60_000 }, async () => {

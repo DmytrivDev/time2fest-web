@@ -45,8 +45,9 @@ export type ShellHeaderProps = Pick<HeaderProps, 'current' | 'hasPass' | 'user'>
 export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: userProp }: ShellHeaderProps) {
   // Поточний пункт навігації — з маршруту: «Країни» для списку й сторінок країн, інакше переданий.
   const pathname = usePathname();
-  // Сторінки поза навігацією «Головна / Країни» (`/tv-info/`, `/schedule/`) — без підсвіченого пункту.
-  const outside = ['/tv-info', '/schedule', '/support', '/rating', '/passport', '/account'].some((p) => pathname?.startsWith(p));
+  // Сторінки поза навігацією «Головна / Країни» (`/tv-info/`, `/schedule/`, чужий графік `/s/<id>/`) — без підсвіченого пункту.
+  const outside =
+    ['/tv-info', '/schedule', '/support', '/rating', '/passport', '/account'].some((p) => pathname?.startsWith(p)) || /^\/s(\/|$)/.test(pathname ?? '');
   const current = pathname?.startsWith('/countries') || pathname?.startsWith('/country/') ? 'countries' : outside ? undefined : currentProp;
   const t = useTranslations('menu');
   const overlay = useOverlay();
