@@ -18,6 +18,7 @@ import { cn } from '@/components/primitives/cn';
 import { useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { PassBuy, usePassView } from './PassBuy';
 import { GiftNotices } from '@/components/gift/GiftNotice';
+import { GiftSection } from '@/components/gift/GiftSection';
 import { Faq, Hero } from './PassPageParts';
 import { PassPerksShowcase } from './PassPerks';
 import s from './pass.module.css';
@@ -72,6 +73,8 @@ export function PassPage() {
         </div>
       </section>
       <PassPerksShowcase />
+      {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
+      <GiftSection />
       <Faq />
     </main>
   );

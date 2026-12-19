@@ -13,6 +13,7 @@ import { cn } from '@/components/primitives/cn';
 import { ReturnNotice } from '@/components/checkout/ReturnNotice';
 import { PassBuy, usePassView } from '@/components/pass/PassBuy';
 import { GiftNotices } from '@/components/gift/GiftNotice';
+import { GiftSection } from '@/components/gift/GiftSection';
 import { useHasPass } from '@/lib/api/hooks/auth';
 import { useOrderUpdates } from '@/lib/api/hooks/checkout';
 import { refreshAfterPayment } from '@/lib/prelaunch/deviceSession';
@@ -84,6 +85,8 @@ function Body() {
         </div>
       </section>
       <PassPerksShowcase />
+      {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
+      <GiftSection />
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}
       <PrefestFaqList
         stacks

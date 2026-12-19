@@ -3519,16 +3519,24 @@
     },
     "howto": {
       "title": "How to gift a pass",
-      "s1t": "Choose \"As a gift\"",
-      "s1": "In the pass card, above the payment.",
-      "s2t": "Sign the gift",
-      "s2": "Your friend's name and your signature are optional. Both go on the certificate.",
-      "s3t": "Confirm your email and pay",
-      "s3": "Google or a code from an email - no sign-up. Pay {price} on the Creem page.",
-      "s4t": "Pass the gift on",
-      "s4": "Copy the link or download the PDF certificate with a QR code. A copy comes to your email.",
       "note": "Your friend opens the link, signs in - and the pass is theirs. The link works once. If your friend already has a pass, the link stays alive - forward it to someone else.",
       "ok": "Got it"
+    },
+    "section": {
+      "eyebrow": "Gift",
+      "title": "Give a friend the pass",
+      "lead": "You pay, your friend gets the pass - for the whole 2026/27 celebration.",
+      "cta": "Buy as a gift"
+    },
+    "steps": {
+      "s1t": "Pick \"As a gift\"",
+      "s1": "Add your friend's name and your signature - both optional. They go on the certificate.",
+      "s2t": "Pay and get the link",
+      "s2": "Confirm your email with Google or a code - no sign-up. After payment the link and the PDF certificate show up right here and land in your inbox.",
+      "s3t": "Send it over",
+      "s3": "Drop the link in a chat or send the PDF - whatever works. You can print the certificate too.",
+      "s4t": "Your friend gets the pass",
+      "s4": "They open the link, sign in - and the pass is theirs. Then it's New Year around the world, midnight after midnight."
     },
     "claim": {
       "metaTitle": "A New Year pass as a gift - Time2Fest",

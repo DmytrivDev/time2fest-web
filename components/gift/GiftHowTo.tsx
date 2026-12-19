@@ -11,27 +11,18 @@ import { Icon } from '@/components/primitives/Icon';
 import { authStyles as a } from '@/components/auth/AuthParts';
 import { SideDialog } from '@/components/shell/SideDialog';
 import { useOverlay } from '@/components/shell/OverlayManager';
-import { formatUsd } from '@/lib/offers/format';
-import { useSitePrices } from '@/lib/api/hooks/site';
 import ps from '@/components/pass/pass.module.css';
 import g from './gift.module.css';
+import { GiftSteps } from './GiftSection';
 
 export const GIFT_HOWTO_ID = 'O-GIFT-HOWTO';
 
 function GiftHowToBody({ onClose }: { onClose: () => void }) {
   const t = useTranslations('gift.howto');
-  const price = formatUsd(useSitePrices().pass);
-  const steps = [1, 2, 3, 4] as const;
   return (
     <div className={g.howto} data-window={GIFT_HOWTO_ID}>
-      <ol className={g.steps}>
-        {steps.map((n) => (
-          <li key={n}>
-            <span className={g.stepTitle}>{t(`s${n}t`)}</span>
-            <p className={g.stepText}>{t(`s${n}`, { price })}</p>
-          </li>
-        ))}
-      </ol>
+      {/* Ті самі кроки, що в секції «Пас у подарунок» сторінки паса - одна версія тексту. */}
+      <GiftSteps compact />
       <p className={g.howtoNote}>{t('note')}</p>
       <button
         type="button"

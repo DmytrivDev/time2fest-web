@@ -51,45 +51,109 @@
   display: flex;
   flex-direction: column;
 }
-.steps {
+/* Кроки подарунка (`GiftSteps`): у секції сторінки паса - плитки (телефон - стовпчик, ≥ 640 - 2, ≥ 1280 - 4 в ряд),
+   у вікні «Як купити» - стовпчик без рамок. */
+.giftSteps {
   list-style: none;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .giftSteps:not(.giftStepsCompact) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .giftSteps:not(.giftStepsCompact) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.giftStep {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  counter-reset: step;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
-.steps li {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  column-gap: 12px;
-  counter-increment: step;
+.giftStepsCompact {
+  margin: 0;
+  gap: 16px;
 }
-.steps li::before {
-  content: counter(step);
-  grid-row: span 2;
+.giftStepsCompact .giftStep {
+  flex-direction: row;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.giftStepIcon {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
-  background: var(--color-highlight);
-  color: var(--color-on-highlight);
-  font-weight: 800;
-  font-size: 15px;
+  background: var(--color-highlight-tint);
+  color: var(--color-highlight);
 }
-.stepTitle {
+.giftStepsCompact .giftStepIcon {
+  width: 34px;
+  height: 34px;
+}
+.giftStepBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.giftStepTitle {
   font-weight: 700;
   font-size: 15px;
   line-height: 1.35;
   color: var(--color-text);
 }
-.stepText {
-  margin: 2px 0 0;
+.giftStepNum {
+  color: var(--color-highlight);
+}
+.giftStepText {
   font-size: 14px;
   line-height: 1.45;
   color: var(--color-text-secondary);
+}
+
+/* Секція «Пас у подарунок» на сторінці паса - між «Що дає пас» і питаннями. */
+.giftSection {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+}
+.giftHead {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.giftLead {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+@media (min-width: 768px) {
+  .giftHead {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .giftCta {
+    flex: none;
+    width: auto;
+    padding-inline: 20px;
+  }
 }
 .howtoNote {
   margin: 18px 0 0;

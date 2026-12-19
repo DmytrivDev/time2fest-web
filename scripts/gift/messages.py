@@ -60,16 +60,24 @@ GIFT = {
         },
         "howto": {
             "title": "Як купити пас у подарунок",
-            "s1t": "Обери «У подарунок»",
-            "s1": "У картці пасу, над оплатою.",
-            "s2t": "Підпиши подарунок",
-            "s2": "Ім’я друга й твій підпис - за бажанням. Обидва будуть на сертифікаті.",
-            "s3t": "Підтверди пошту й оплати",
-            "s3": "Google або код з листа - без реєстрації. Оплата {price} на сторінці Creem.",
-            "s4t": "Передай подарунок",
-            "s4": "Скопіюй посилання або завантаж сертифікат PDF з QR-кодом. Копія прийде тобі на пошту.",
             "note": "Друг перейде за посиланням, увійде - і пас буде його. Посилання спрацює один раз. Якщо в друга вже є пас, посилання не згорить - перешли його комусь іншому.",
             "ok": "Зрозуміло",
+        },
+        "section": {
+            "eyebrow": "Подарунок",
+            "title": "Подаруй пас другові",
+            "lead": "Оплачуєш ти, а пас дістається другові - на все свято 2026/27.",
+            "cta": "Купити в подарунок"
+        },
+        "steps": {
+            "s1t": "Обери «У подарунок»",
+            "s1": "Впиши ім’я друга й свій підпис - обидва за бажанням. Вони будуть на сертифікаті.",
+            "s2t": "Оплати й отримай посилання",
+            "s2": "Пошту підтвердиш через Google чи кодом з листа, без реєстрації. Після оплати посилання й PDF-сертифікат з’являться тут і прийдуть тобі на пошту.",
+            "s3t": "Перешли другові",
+            "s3": "Посилання в месенджері чи PDF - як тобі зручніше. Сертифікат можна й роздрукувати.",
+            "s4t": "Друг отримує пас",
+            "s4": "Відкриває посилання, входить - і пас уже його. А далі Новий рік по всьому світу, північ за північчю."
         },
         "claim": {
             "metaTitle": "Новорічний пас у подарунок - Time2Fest",
@@ -166,16 +174,24 @@ GIFT = {
         },
         "howto": {
             "title": "How to gift a pass",
-            "s1t": "Choose \"As a gift\"",
-            "s1": "In the pass card, above the payment.",
-            "s2t": "Sign the gift",
-            "s2": "Your friend's name and your signature are optional. Both go on the certificate.",
-            "s3t": "Confirm your email and pay",
-            "s3": "Google or a code from an email - no sign-up. Pay {price} on the Creem page.",
-            "s4t": "Pass the gift on",
-            "s4": "Copy the link or download the PDF certificate with a QR code. A copy comes to your email.",
             "note": "Your friend opens the link, signs in - and the pass is theirs. The link works once. If your friend already has a pass, the link stays alive - forward it to someone else.",
             "ok": "Got it",
+        },
+        "section": {
+            "eyebrow": "Gift",
+            "title": "Give a friend the pass",
+            "lead": "You pay, your friend gets the pass - for the whole 2026/27 celebration.",
+            "cta": "Buy as a gift"
+        },
+        "steps": {
+            "s1t": "Pick \"As a gift\"",
+            "s1": "Add your friend's name and your signature - both optional. They go on the certificate.",
+            "s2t": "Pay and get the link",
+            "s2": "Confirm your email with Google or a code - no sign-up. After payment the link and the PDF certificate show up right here and land in your inbox.",
+            "s3t": "Send it over",
+            "s3": "Drop the link in a chat or send the PDF - whatever works. You can print the certificate too.",
+            "s4t": "Your friend gets the pass",
+            "s4": "They open the link, sign in - and the pass is theirs. Then it's New Year around the world, midnight after midnight."
         },
         "claim": {
             "metaTitle": "A New Year pass as a gift - Time2Fest",
@@ -272,16 +288,24 @@ GIFT = {
         },
         "howto": {
             "title": "Cómo regalar un pase",
-            "s1t": "Elige «De regalo»",
-            "s1": "En la tarjeta del pase, encima del pago.",
-            "s2t": "Firma el regalo",
-            "s2": "El nombre de tu amigo y tu firma son opcionales. Ambos aparecerán en el certificado.",
-            "s3t": "Confirma tu correo y paga",
-            "s3": "Google o un código por correo - sin registro. Pagas {price} en la página de Creem.",
-            "s4t": "Entrega el regalo",
-            "s4": "Copia el enlace o descarga el certificado PDF con código QR. Te llegará una copia por correo.",
             "note": "Tu amigo abre el enlace, inicia sesión - y el pase es suyo. El enlace funciona una sola vez. Si tu amigo ya tiene pase, el enlace no se pierde - reenvíalo a otra persona.",
             "ok": "Entendido",
+        },
+        "section": {
+            "eyebrow": "Regalo",
+            "title": "Regala el pase a un amigo",
+            "lead": "Tú pagas y tu amigo recibe el pase - para toda la celebración 2026/27.",
+            "cta": "Comprar de regalo"
+        },
+        "steps": {
+            "s1t": "Elige «De regalo»",
+            "s1": "Añade el nombre de tu amigo y tu firma - ambos opcionales. Aparecerán en el certificado.",
+            "s2t": "Paga y recibe el enlace",
+            "s2": "Confirma tu correo con Google o con un código, sin registro. Tras el pago, el enlace y el certificado PDF aparecen aquí y te llegan por correo.",
+            "s3t": "Envíaselo",
+            "s3": "Comparte el enlace por chat o manda el PDF - como prefieras. También puedes imprimir el certificado.",
+            "s4t": "Tu amigo recibe el pase",
+            "s4": "Abre el enlace, inicia sesión - y el pase es suyo. Y luego, Año Nuevo por todo el mundo, medianoche tras medianoche."
         },
         "claim": {
             "metaTitle": "Un pase de Año Nuevo de regalo - Time2Fest",
@@ -378,16 +402,24 @@ GIFT = {
         },
         "howto": {
             "title": "Comment offrir un pass",
-            "s1t": "Choisis « En cadeau »",
-            "s1": "Dans la carte du pass, au-dessus du paiement.",
-            "s2t": "Signe le cadeau",
-            "s2": "Le prénom de ton ami et ta signature sont facultatifs. Les deux figureront sur le certificat.",
-            "s3t": "Confirme ton e-mail et paie",
-            "s3": "Google ou un code par e-mail - sans inscription. Paiement de {price} sur la page Creem.",
-            "s4t": "Transmets le cadeau",
-            "s4": "Copie le lien ou télécharge le certificat PDF avec un QR code. Une copie arrive dans ta boîte.",
             "note": "Ton ami ouvre le lien, se connecte - et le pass est à lui. Le lien ne fonctionne qu'une fois. Si ton ami a déjà un pass, le lien reste valable - transfère-le à quelqu'un d'autre.",
             "ok": "Compris",
+        },
+        "section": {
+            "eyebrow": "Cadeau",
+            "title": "Offre le pass à un ami",
+            "lead": "Tu paies, ton ami reçoit le pass - pour toute la fête 2026/27.",
+            "cta": "Acheter en cadeau"
+        },
+        "steps": {
+            "s1t": "Choisis « En cadeau »",
+            "s1": "Ajoute le prénom de ton ami et ta signature - tous deux facultatifs. Ils figurent sur le certificat.",
+            "s2t": "Paie et reçois le lien",
+            "s2": "Confirme ton e-mail avec Google ou un code, sans inscription. Après le paiement, le lien et le certificat PDF apparaissent ici et arrivent dans ta boîte mail.",
+            "s3t": "Envoie-le",
+            "s3": "Partage le lien dans une messagerie ou envoie le PDF - comme tu veux. Tu peux aussi imprimer le certificat.",
+            "s4t": "Ton ami reçoit le pass",
+            "s4": "Il ouvre le lien, se connecte - et le pass est à lui. Ensuite, le Nouvel An tout autour du monde, minuit après minuit."
         },
         "claim": {
             "metaTitle": "Un pass du Nouvel An en cadeau - Time2Fest",

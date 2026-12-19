@@ -3516,16 +3516,24 @@
     },
     "howto": {
       "title": "Cómo regalar un pase",
-      "s1t": "Elige «De regalo»",
-      "s1": "En la tarjeta del pase, encima del pago.",
-      "s2t": "Firma el regalo",
-      "s2": "El nombre de tu amigo y tu firma son opcionales. Ambos aparecerán en el certificado.",
-      "s3t": "Confirma tu correo y paga",
-      "s3": "Google o un código por correo - sin registro. Pagas {price} en la página de Creem.",
-      "s4t": "Entrega el regalo",
-      "s4": "Copia el enlace o descarga el certificado PDF con código QR. Te llegará una copia por correo.",
       "note": "Tu amigo abre el enlace, inicia sesión - y el pase es suyo. El enlace funciona una sola vez. Si tu amigo ya tiene pase, el enlace no se pierde - reenvíalo a otra persona.",
       "ok": "Entendido"
+    },
+    "section": {
+      "eyebrow": "Regalo",
+      "title": "Regala el pase a un amigo",
+      "lead": "Tú pagas y tu amigo recibe el pase - para toda la celebración 2026/27.",
+      "cta": "Comprar de regalo"
+    },
+    "steps": {
+      "s1t": "Elige «De regalo»",
+      "s1": "Añade el nombre de tu amigo y tu firma - ambos opcionales. Aparecerán en el certificado.",
+      "s2t": "Paga y recibe el enlace",
+      "s2": "Confirma tu correo con Google o con un código, sin registro. Tras el pago, el enlace y el certificado PDF aparecen aquí y te llegan por correo.",
+      "s3t": "Envíaselo",
+      "s3": "Comparte el enlace por chat o manda el PDF - como prefieras. También puedes imprimir el certificado.",
+      "s4t": "Tu amigo recibe el pase",
+      "s4": "Abre el enlace, inicia sesión - y el pase es suyo. Y luego, Año Nuevo por todo el mundo, medianoche tras medianoche."
     },
     "claim": {
       "metaTitle": "Un pase de Año Nuevo de regalo - Time2Fest",
