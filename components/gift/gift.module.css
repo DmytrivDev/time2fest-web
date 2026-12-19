@@ -80,6 +80,14 @@
   border: 1px solid var(--color-border);
   background: var(--color-surface);
 }
+/* Телефон: іконка ліворуч від тексту - плитки нижчі. */
+@media (max-width: 639.98px) {
+  .giftStep {
+    flex-direction: row;
+    align-items: flex-start;
+    padding: 14px;
+  }
+}
 .giftStepsCompact {
   margin: 0;
   gap: 16px;
