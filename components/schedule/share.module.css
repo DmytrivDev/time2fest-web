@@ -10,13 +10,13 @@
   vertical-align: bottom;
   overflow-wrap: anywhere;
 }
-/* Вікно: відступи як у вікна паса (`pass.module.css .window`) - збоку як у шапки вікна (16 px), зверху без власного. */
+/* Вікно (правка власника 2026-12-19): тіло вікна сайту вже має відступ 1 rem з усіх боків, тож власного немає -
+   текст і кнопки стоять під заголовком вікна, як вміст вікна паса. Блок на телефоні - з відступом `.ownerBlock`. */
 .ownerPanel {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
-  padding: 0 16px 16px;
 }
 .ownerButtons {
   display: flex;
