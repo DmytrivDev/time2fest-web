@@ -19,7 +19,7 @@ describe('gift contract (SPEC-26)', () => {
   });
 
   it('schemas and guards agree on gifts', () => {
-    const cases: unknown[] = [gift, { ...gift, recipientName: 'Таня' }, { ...gift, status: 'nope' }, { ...gift, refunded: 'no' }, { ...gift, extra: 1 }, { ...gift, signature: '' }, { ...gift, locale: 'de' }];
+    const cases: unknown[] = [gift, { ...gift, recipientName: 'Таня' }, { ...gift, status: 'nope' }, { ...gift, refunded: 'no' }, { ...gift, extra: 1 }, { ...gift, signature: '' }, (({ signature: _s, ...rest }) => rest)(gift), { ...gift, locale: 'de' }];
     for (const c of cases) expect(isGift(c)).toBe(giftSchema.safeParse(c).success);
     expect(isGiftList([gift])).toBe(giftListSchema.safeParse([gift]).success);
     const pub = { status: 'expired', signature: 'S', locale: 'en' };
@@ -31,7 +31,9 @@ describe('gift contract (SPEC-26)', () => {
   it('start body takes an optional gift; order carries an optional gift id', () => {
     const base = { product: { kind: 'pass' }, returnPath: '/pass/', clientId: 'c1', priceVersion: 1, consent: { age18: true, immediateSupply: true, textVersion: '2026-12-08' } };
     expect(checkoutStartBody.safeParse({ ...base, gift: { signature: 'Mom', recipientName: 'Ann' } }).success).toBe(true);
-    expect(checkoutStartBody.safeParse({ ...base, gift: { recipientName: 'Ann' } }).success).toBe(false);
+    // Name and signature are both optional (owner 2026-12-19).
+    expect(checkoutStartBody.safeParse({ ...base, gift: { recipientName: 'Ann' } }).success).toBe(true);
+    expect(checkoutStartBody.safeParse({ ...base, gift: {} }).success).toBe(true);
     expect(checkoutStartBody.safeParse({ ...base, gift: { signature: 'x', price: 1 } }).success).toBe(false);
     const order = { id: 'o', clientId: 'c', product: { kind: 'pass' }, status: 'paid', createdAt: 1, updatedAt: 2, gift: { id: 'g' } };
     expect(isOrder(order)).toBe(true);
