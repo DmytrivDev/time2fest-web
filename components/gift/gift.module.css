@@ -305,14 +305,6 @@
   font-weight: 700;
   font-size: 17px;
 }
-.spinner {
-  animation: giftSpin 0.9s linear infinite;
-}
-@keyframes giftSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .spinner {
     animation: none;
