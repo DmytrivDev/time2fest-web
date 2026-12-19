@@ -11,10 +11,19 @@
  * - `exportData` — `GET /api/me/export`: голий JSON файлу (`parseAccountExport`), помилки — у звичному конверті.
  *   `deleteAccount` — `POST /api/me/delete {}` (`parseAccountDeleted`); сервер стирає дані, закриває всі сесії й чистить
  *   cookie входу; кеш профілю скидаємо (винесено з SPEC-20 4.12). Токенів не зберігаємо: лише cookie.
+ * - Посилання на графік (рішення власника 2026-12-18): `shareSchedule` — `POST /api/schedule/share {showNick}`,
+ *   `unshareSchedule` — `DELETE /api/schedule/share`, `sharedSchedule` — `GET /api/schedule/share/<id>` (без входу;
+ *   id невірної форми — `not_found` без запиту).
  */
 import {
   ACCOUNT_DATA_PATHS,
   isProfileEvent,
+  isScheduleShareId,
+  parseScheduleShare,
+  parseScheduleShareDisabled,
+  parseSharedSchedule,
+  SCHEDULE_SHARE_PATH,
+  scheduleSharePath,
   isSessionEvent,
   parseAccountDeleted,
   parseAccountExport,
@@ -39,6 +48,7 @@ export const PROFILE_URLS = {
   google: '/api/me/google',
   delete: ACCOUNT_DATA_PATHS.delete,
   export: ACCOUNT_DATA_PATHS.export,
+  scheduleShare: SCHEDULE_SHARE_PATH,
 } as const;
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -241,6 +251,12 @@ export function createHttpProfile(options: HttpProfileOptions = {}): ProfileServ
       return last ? ok(last) : readProfile();
     },
     unlinkGoogle: () => profileCall(PROFILE_URLS.google, 'DELETE'),
+    shareSchedule: (showNick) => call(PROFILE_URLS.scheduleShare, 'POST', { showNick }, parseScheduleShare),
+    async unshareSchedule() {
+      const r = await call(PROFILE_URLS.scheduleShare, 'DELETE', undefined, parseScheduleShareDisabled);
+      return r.ok ? ok(undefined) : r;
+    },
+    sharedSchedule: (id) => (isScheduleShareId(id) ? call(scheduleSharePath(id), 'GET', undefined, parseSharedSchedule) : Promise.resolve(fail('not_found'))),
     async exportData() {
       let res: ProfileFetchResponse;
       try {

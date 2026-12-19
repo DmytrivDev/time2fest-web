@@ -126,6 +126,50 @@ export function describeDomain(name: string, makeService: () => ProfileService, 
       });
     });
 
+    describe('schedule share link (owner 2026-12-18)', () => {
+      const ID = /^[23456789abcdefghjkmnpqrstuvwxyz]{10}$/;
+
+      it('without a pass → forbidden', async () => {
+        const svc = makeService();
+        expect(await svc.shareSchedule!(true)).toMatchObject({ ok: false, error: { code: 'forbidden' } });
+      });
+
+      it('one link per account; the read is live; a hidden nick hides the flag too; off → gone, then a new id', async () => {
+        const svc = makeService();
+        await ctx.givePass(svc);
+        const nick = `Share${Math.floor(Math.random() * 1e6)}`;
+        await unwrap(svc.update({ nick, flagCode: 'UA' }));
+        const [a, b] = ctx.fullZone().eventIds;
+        await unwrap(svc.setSchedule([a!]));
+
+        const first = await unwrap(svc.shareSchedule!(true));
+        expect(first).toEqual({ id: expect.stringMatching(ID), showNick: true });
+        expect(await unwrap(svc.shareSchedule!(true))).toEqual(first);
+        expect(await unwrap(svc.sharedSchedule!(first.id))).toEqual({ nick, flagCode: 'UA', schedule: [a] });
+
+        await unwrap(svc.setSchedule([a!, b!]));
+        expect(await unwrap(svc.shareSchedule!(false))).toEqual({ id: first.id, showNick: false });
+        const hidden = await unwrap(svc.sharedSchedule!(first.id));
+        expect(hidden).toMatchObject({ nick: null, flagCode: null });
+        expect(hidden.schedule).toEqual(expect.arrayContaining([a, b]));
+
+        expect(await svc.unshareSchedule!()).toEqual({ ok: true, value: undefined });
+        expect(await svc.sharedSchedule!(first.id)).toMatchObject({ ok: false, error: { code: 'not_found', reason: 'gone' } });
+        const second = await unwrap(svc.shareSchedule!(true));
+        expect(second.id).not.toBe(first.id);
+        expect((await svc.sharedSchedule!(second.id)).ok).toBe(true);
+      });
+
+      it('an unknown or malformed id → not_found', async () => {
+        const svc = makeService();
+        for (const id of ['2345678923', 'nope', '../me/profile']) {
+          const r = await svc.sharedSchedule!(id);
+          expect(r).toMatchObject({ ok: false, error: { code: 'not_found' } });
+          expect(r.ok === false && r.error.reason).toBeFalsy();
+        }
+      });
+    });
+
     describe('email change', () => {
       it('request → pending; a wrong code counts down; cancel clears it', async () => {
         const svc = makeService();

@@ -33,7 +33,8 @@ import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import type { Stamp } from '@/lib/data/types';
 import type { ZoneState } from '@time2fest/rules/time';
-import { formatClock, utcLabel, viewerZoneLabel } from '@/lib/i18n/time';
+import { formatClock, utcLabel } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { scheduledCountries, zoneSlotCount } from '@/lib/schedule/countryZone';
@@ -41,6 +42,7 @@ import { scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCo
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { isBeforeNight, scheduleZoneState } from '@/lib/schedule/zoneState';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
+import { RouteShareButtons } from './RouteShare';
 import { SCHEDULE_ZONE_ID, useScheduleReplace } from './scheduleReplace';
 import { ZoneCountriesPanel, ZoneCountriesSub } from './ScheduleWindows';
 // Кольорові зразки стану поясу (`StateSwatch`) — ті самі, що в легенді мапи.
@@ -302,7 +304,7 @@ export function SchedulePage() {
     );
   };
 
-  const zoneLabel = ready ? viewerZoneLabel() : '';
+  const zoneLabel = ready ? viewerCityLabel() : '';
   return (
     // `data-skeleton` — поки час не відомий (статичний HTML до гідратації): той самий маркер, що в `loading.tsx` (2026-11-10).
     <div className={s.page} data-schedule-page="" data-skeleton={ready ? undefined : 'schedule'}>
@@ -410,6 +412,7 @@ export function SchedulePage() {
             ) : null}
           </div>
         ) : null}
+        {hasPass ? <RouteShareButtons schedule={schedule} now={now} zoneStates={zoneStates} /> : null}
       </section>
 
       <section aria-labelledby="schedule-ahead" className={s.section}>

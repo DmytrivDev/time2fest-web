@@ -28,6 +28,7 @@ import { orderRoutes } from '../endpoints/orders';
 import { giftRoutes } from '../endpoints/gifts';
 import { presenceBeatRoute } from '../endpoints/presence';
 import { realtimeTokenRoute } from '../endpoints/realtimeToken';
+import { scheduleShareRoutes } from '../endpoints/scheduleShare';
 import { siteStateRoute } from '../endpoints/siteState';
 import { stampRoutes } from '../endpoints/stamps';
 import { supportContactRoute } from '../endpoints/supportContact';
@@ -62,6 +63,7 @@ export const routeRegistry: readonly RouteRow[] = [
   presenceBeatRoute,
   ...ratingRoutes,
   realtimeTokenRoute,
+  ...scheduleShareRoutes,
   siteStateRoute,
   ...stampRoutes,
   supportContactRoute,

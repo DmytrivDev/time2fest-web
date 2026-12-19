@@ -32,7 +32,8 @@ import { useStamps, useUnconfirmedStamps } from '@/lib/api/hooks/passport';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import { zoneState } from '@time2fest/rules/time';
-import { formatClock, formatDurationShort, utcLabel, viewerZoneLabel } from '@/lib/i18n/time';
+import { formatClock, formatDurationShort, utcLabel } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import {
   CONTINENTS,
   nextMidnightOfContinent,
@@ -280,7 +281,7 @@ export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPa
     <div id="content" tabIndex={-1} className={cn(s.pageWrap, 'focus:outline-none')} data-page="S-PROFILE">
       <header className={s.head}>
         <h1 className={s.h1}>{t('title')}</h1>
-        <p className={s.sub}>{t('subtitle', { zone: timeReady ? (zoneLabel?.() ?? viewerZoneLabel()) : '' })}</p>
+        <p className={s.sub}>{t('subtitle', { zone: timeReady ? (zoneLabel?.() ?? viewerCityLabel()) : '' })}</p>
         {unconfirmed.length ? (
           // Штамп, якого сервер ще не підтвердив довше хвилини (стан №14): тихо, без кнопок — повтор іде сам.
           <p className={cn(s.sub, 'flex items-center gap-1.5')} data-row="stamp-unconfirmed" role="status">

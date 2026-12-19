@@ -18,7 +18,11 @@
       "/uk/ambassadors/list/*",
       "/es/ambassadors/list/*",
       "/fr/ambassadors/list/*",
-      "/en/ambassadors/list/*"
+      "/en/ambassadors/list/*",
+      "/s/*",
+      "/uk/s/*",
+      "/es/s/*",
+      "/fr/s/*"
     ]
   },
   "vars": {

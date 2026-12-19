@@ -2384,6 +2384,31 @@
       "failed": "Couldn’t save the schedule — check your connection and try again.",
       "forbidden": "My schedule is a New Year Pass feature",
       "getPass": "Get the pass"
+    },
+    "share": {
+      "share": "Share",
+      "windowTitle": "Share the route",
+      "kicker": "MY NEW YEAR ROUTE · 2027",
+      "footer": "Time2Fest · New Year 2027",
+      "gone": "This link no longer works",
+      "goneText": "It was turned off, or there is no such link.",
+      "loadError": "Couldn’t load the schedule. Refresh the page.",
+      "linkOff": "Turn off link",
+      "linkOffDone": "Link turned off. Share again to get a new one.",
+      "linkError": "Couldn’t create the link. Try again.",
+      "stats": "{zones, plural, one {# midnight} other {# midnights}} · {countries, plural, one {# country} other {# countries}}",
+      "shareText": "My New Year 2027 route: {zones, plural, one {# midnight} other {# midnights}}, {countries, plural, one {# country} other {# countries}}",
+      "previewAlt": "Route card: map and flags, {zones, plural, one {# midnight} other {# midnights}}, {countries, plural, one {# country} other {# countries}}",
+      "showNick": "Show my nickname ({nick}) on the card and the page",
+      "traveller": "Traveller",
+      "pageTitle": "Schedule of <who></who>",
+      "journey": "Journey",
+      "counts": "In schedule: {planned, plural, one {# country} other {# countries}}",
+      "empty": "No countries in this schedule yet",
+      "panelText": "Want to build your own schedule and get notifications?",
+      "getPass": "Get the New Year Pass",
+      "passDetails": "What the Pass gives",
+      "single": "Midnight at {time} · {zone}"
     }
   },
   "ratingPage": {
@@ -3040,6 +3065,10 @@
         "title": "Help — frequently asked questions",
         "description": "Answers to common questions about Time2Fest: streams, chat, passport, the New Year Pass and payment."
       },
+      "scheduleShare": {
+        "title": "Shared New Year schedule",
+        "description": "A New Year route through the time zones, shared from Time2Fest."
+      },
       "gift": {
         "title": "A New Year pass as a gift",
         "description": "Someone gifted you a Time2Fest New Year pass. Sign in - and the pass is on your account."
@@ -3466,6 +3495,9 @@
     },
     "country": {
       "title": "{country} — New Year live"
+    },
+    "scheduleShare": {
+      "title": "Shared New Year schedule | Time2Fest"
     }
   },
   "gift": {

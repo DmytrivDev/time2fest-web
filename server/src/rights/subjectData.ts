@@ -3,8 +3,9 @@
  * `passes` and `bans` of `registries/subjectData.ts`. Like the `auth` row, a handler holds no deps: it reads them from
  * the auth scope (`requireSubjectDataDeps`), so callers run the registry through `runSubjectDataInScope`. Application
  * ring (A3): `createRightsSubjectData(db)` takes the database getter; `auth/subjectData.ts` wires it to the scope.
- * - `profile`: export nick, flag, settings, schedule and the pending email change `{email, sentAt}`; erase = the row
- *   (nick freed) and the pending change code `t2f-change-email-<id>`; anonymise = erase.
+ * - `profile`: export nick, flag, settings, schedule, the pending email change `{email, sentAt}` and the schedule share
+ *   links `{id, showNick, createdAt, disabledAt, opens}` (owner decision 2026-12-18); erase = the links, the row (nick
+ *   freed) and the pending change code `t2f-change-email-<id>`; anonymise = erase.
  * - `passes`: export `{season, source, issuedAt, place}` of the passes attached to the subject or unattached on its
  *   devices (no email, no device id); erase of an account strips the attached passes (account id, email, device),
  *   unattached passes stay on their payment email (FR-PRIV-05, EC-9).
@@ -30,6 +31,15 @@ export interface ProfileSubjectExport {
   settings: Record<string, unknown>;
   schedule: string[];
   pendingEmailChange: { email: string; sentAt: string } | null;
+  /** "Share my schedule" links, active and turned off (`schedule_shares`). */
+  scheduleShares: ScheduleShareSubjectExport[];
+}
+export interface ScheduleShareSubjectExport {
+  id: string;
+  showNick: boolean;
+  createdAt: string;
+  disabledAt: string | null;
+  opens: number;
 }
 export interface PassSubjectExport {
   season: string;
@@ -66,6 +76,20 @@ async function pendingChangeOf(db: RightsQuery, subjectId: string): Promise<Prof
   return email === null ? null : { email, sentAt: iso(row.created_at) };
 }
 
+async function sharesOf(db: RightsQuery, subjectId: string): Promise<ScheduleShareSubjectExport[]> {
+  const res = await db.query<{ id: string; show_nick: boolean; created_at: unknown; disabled_at: unknown; opens: number }>(
+    'SELECT id, show_nick, created_at, disabled_at, opens FROM schedule_shares WHERE subject_id = $1 ORDER BY created_at, id',
+    [subjectId],
+  );
+  return res.rows.map((r) => ({
+    id: r.id,
+    showNick: r.show_nick,
+    createdAt: iso(r.created_at),
+    disabledAt: r.disabled_at === null || r.disabled_at === undefined ? null : iso(r.disabled_at),
+    opens: Number(r.opens),
+  }));
+}
+
 async function profileExport(db: RightsQuery, subjectId: string): Promise<ProfileSubjectExport | null> {
   const res = await db.query<{ nick: string | null; flag_code: string | null; settings: Record<string, unknown>; schedule: string[] }>(
     'SELECT nick, flag_code, settings, schedule FROM profiles WHERE subject_id = $1',
@@ -73,11 +97,15 @@ async function profileExport(db: RightsQuery, subjectId: string): Promise<Profil
   );
   const row = res.rows[0];
   const pendingEmailChange = await pendingChangeOf(db, subjectId);
-  if (row === undefined) return pendingEmailChange === null ? null : { nick: null, flagCode: null, settings: {}, schedule: [], pendingEmailChange };
-  return { nick: row.nick, flagCode: row.flag_code, settings: row.settings, schedule: [...row.schedule], pendingEmailChange };
+  // A share row needs the profile row (FK), so no profile row means no links.
+  if (row === undefined) return pendingEmailChange === null ? null : { nick: null, flagCode: null, settings: {}, schedule: [], pendingEmailChange, scheduleShares: [] };
+  const scheduleShares = await sharesOf(db, subjectId);
+  return { nick: row.nick, flagCode: row.flag_code, settings: row.settings, schedule: [...row.schedule], pendingEmailChange, scheduleShares };
 }
 
 async function profileErase(db: RightsQuery, subjectId: string): Promise<{ erased: boolean }> {
+  // The links go first (the FK would cascade them too; explicit so the erase never depends on it).
+  await db.query('DELETE FROM schedule_shares WHERE subject_id = $1', [subjectId]);
   const res = await db.query('DELETE FROM profiles WHERE subject_id = $1', [subjectId]);
   await db.query('DELETE FROM auth_verifications WHERE identifier = $1', [changeEmailIdentifier(subjectId)]);
   return { erased: (res.rowCount ?? 0) > 0 };

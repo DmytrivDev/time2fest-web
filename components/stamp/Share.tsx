@@ -10,7 +10,7 @@
  */
 import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
@@ -54,6 +54,8 @@ export interface ShareContentProps {
   fileStem?: string;
   /** GA4 `share`: що поширюють (`content_type`) і що саме (`item_id`, напр. ISO країни); без — `fileStem`. */
   track?: { contentType: string; itemId?: string };
+  /** Рядок над кнопками (маршрут: «Показувати нік», 2026-12-18). */
+  extra?: ReactNode;
   className?: string;
 }
 
@@ -79,6 +81,7 @@ export function ShareContent({
   shareText,
   fileStem = 'time2fest-stamp',
   track,
+  extra,
   className,
 }: ShareContentProps) {
   const t = useTranslations('share');
@@ -174,6 +177,7 @@ export function ShareContent({
           {t('downloadFailed')}
         </p>
       ) : null}
+      {extra}
       <ul className="flex flex-col gap-2" data-row="actions">
         <li>
           <Button variant="coral" size="lg" iconLeft="share" className="w-full" onClick={nativeShare}>

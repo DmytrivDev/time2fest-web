@@ -95,4 +95,5 @@ export * from './checkout.schemas';
 
 export * from './support.schemas';
 
+export * from './scheduleShare.schemas';
 export * from './gift.schemas';

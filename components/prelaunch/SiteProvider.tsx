@@ -38,20 +38,9 @@ import { utcWording } from '@/lib/prelaunch/utcWording';
 import { unitKey } from '@/lib/prelaunch/kits';
 import { expectedKinds } from '@/lib/prelaunch/broadcastStatus';
 import { TimeProvider } from '@/lib/time/TimeProvider';
+import { ZONE_CITY_IDS } from '@/lib/i18n/zoneCity';
 
 const MEDIA = (mediaJson as { items: Record<string, MediaItem> }).items;
-/** Назви поясів IANA, що не збігаються з ідентифікатором міста в каталозі. */
-const ZONE_CITY_IDS: Record<string, string> = {
-  kiev: 'kyiv',
-  saigon: 'ho-chi-minh',
-  ho_chi_minh: 'ho-chi-minh',
-  calcutta: 'new-delhi',
-  kolkata: 'new-delhi',
-  katmandu: 'kathmandu',
-  rangoon: 'yangon',
-  godthab: 'nuuk',
-  sao_paulo: 'rio-de-janeiro',
-};
 
 /** `useLayoutEffect` у браузері; під час збирання (сервер) — нічого. */
 const useIsoLayoutEffect = typeof window === 'undefined' ? () => undefined : useLayoutEffect;

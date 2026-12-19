@@ -28,5 +28,6 @@ export * from './chatGuard';
 export * from './checkout';
 export * from './checkoutGuard';
 export * from './support';
+export * from './scheduleShare';
 export * from './gift';
 export * from './giftGuard';

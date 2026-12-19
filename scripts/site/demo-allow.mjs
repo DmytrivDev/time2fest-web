@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPEC-24 AC-28 (В17): the `demo-unchanged` job compares the demo build of this ref with master. Differences are allowed
-// ONLY on the paths below; everything else must match. The one place that lists them.
+// ONLY on the paths below (and the route-share pages, 2026-12-18); everything else must match. The one place that lists them.
 //   node scripts/site/demo-allow.mjs paths <paths-base.txt> <paths-head.txt>   (page lists, `find` output)
 //   node scripts/site/demo-allow.mjs css <css-base.json> <css-head.json> [<base-out> <head-out>]   (css-fingerprint output)
 // With the two build folders, link differences outside the allow-list still pass when the CSS itself is the same
@@ -31,6 +31,9 @@ export function isAllowed(path, slugs = multiZoneSlugs()) {
   const p = '/' + path.replace(/^\.?\/+/, '').replace(/^(uk|en|es|fr)\//, '');
   const base = p.split('/').pop() ?? '';
   if (/^sitemap/i.test(base) || base === '_redirects') return true;
+  // «Поділитися маршрутом» (рішення власника 2026-12-18): нова сторінка чужого графіка `/s/` і кнопки й вікно на
+  // «Моєму графіку» — навмисна зміна демо.
+  if (/^\/s\/(index\.html)?$/.test(p) || /^\/schedule\/(index\.html)?$/.test(p)) return true;
   // SPEC-26 (2026-12-19): пас у подарунок — нова закрита сторінка друга `/gift/` (на master її немає). Стилі подарунка —
   // окремий модуль `components/gift/gift.module.css`, тож решта сторінок відрізняється лише новим модулем CSS (`css`).
   if (/^\/gift(\/|$)/.test(p)) return true;

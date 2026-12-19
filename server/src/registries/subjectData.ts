@@ -4,6 +4,7 @@
  * SPEC-10: `auth` (handler; callers run the registry through `runSubjectDataInScope`, the handler reads deps from the
  * auth scope) and `auth-codes` (declarative: a sign-in code lives 10 min).
  * SPEC-11: handlers `bans`, `passes`, `profile` (`rights/subjectData.ts`, wired to the scope in `auth/subjectData.ts`).
+ *   2026-12-18: `profile` also covers the schedule share links (`schedule_shares`: export `scheduleShares`, erase deletes).
  * SPEC-14: handler `stamps` (`presence/subjectData.ts`, same scope wiring) and declarative `presence-beats` (Redis beat
  * keys, TTL 48 h, `presence/intake.ts` `PRESENCE_KEY_TTL_MS`).
  * SPEC-15: handler `chat` (`chat/subjectData.ts`; messages and reactions over `chatOf` of the scope's deps).

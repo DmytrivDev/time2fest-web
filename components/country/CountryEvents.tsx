@@ -20,7 +20,8 @@ import { Link } from '@/components/primitives/Link';
 import { useTabletPortrait } from '@/components/shell/OverlayManager';
 import { useSchedule } from '@/lib/api/hooks/auth';
 import type { Country, Dataset, LoadedZone, Ms, ScheduledEvent } from '@/lib/data/types';
-import { formatClock, viewerZoneLabel } from '@/lib/i18n/time';
+import { formatClock } from '@/lib/i18n/time';
+import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { festProgress, nowNextItems } from '@/lib/live/homeData';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { utcLabel } from '@/lib/map/model';
@@ -79,7 +80,7 @@ export function CountryEvents({
   const nowNext = useMemo(() => nowNextItems(data, minute, schedule, { liveOthers: true, mainCards: true }), [data, minute, schedule]);
   const progress = useMemo(() => festProgress(data, minute), [data, minute]);
   // Пояс глядача — лише після гідратації (статичний HTML збирається в UTC; #418, 2026-12-07).
-  const zoneLabel = useHydrated() ? viewerZoneLabel() : '';
+  const zoneLabel = useHydrated() ? viewerCityLabel() : '';
 
   return (
     <div className="flex flex-col gap-8 pb-8">
