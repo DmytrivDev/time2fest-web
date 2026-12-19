@@ -29,7 +29,8 @@ const CASES = [
 const label = (c: (typeof CASES)[number]) =>
   `${c.name ? 'name' : 'no name'} × ${c.signature ? 'signature' : 'no signature'}`;
 
-const TOKEN = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE';
+/** A well-formed 43-char gift token (base64url), not a secret. */
+const TOKEN = 'Ab'.repeat(21) + 'C';
 const tr = (key: string, values?: Record<string, string>): string => {
   let v: unknown = uk;
   for (const k of key.split('.')) v = (v as Record<string, unknown>)[k];
