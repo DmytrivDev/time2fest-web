@@ -80,6 +80,10 @@ interface PassPersisted {
   mode?: PassMode;
   pendingSince?: Ms;
   clientId?: string;
+  orderId?: string;
+  checkoutUrl?: string;
+  /** Коли (годинник пристрою) почали оплату: незавершена оплата не живе довше `PASS_WAIT_MAX_MS`. */
+  startedAt?: number;
 }
 
 export interface PassFlowState {
@@ -98,6 +102,12 @@ export interface PassFlowState {
   pendingSince?: Ms;
   /** Замовлення цього вікна в спільному процесі оплати (`checkout`, шов E4). */
   clientId?: string;
+  /** Id замовлення з `start` (для «Скасувати»). */
+  orderId?: string;
+  /** Сторінка оплати Creem цього замовлення: «Повернутися до оплати». */
+  checkoutUrl?: string;
+  /** Коли на цьому пристрої почали оплату (`Date.now()`). */
+  startedAt?: number;
   /** Собі чи в подарунок (SPEC-26). */
   mode: PassMode;
   gift: GiftFields;
@@ -111,11 +121,13 @@ export interface PassFlowState {
   startGoogle(returnPath?: string): void;
   /** «Оформити пас» того, хто увійшов, і «Спробувати ще». */
   /** `consent` і `priceVersion` дає форма (або `opts`); без обох галочок чи версії ціни оплата не починається. */
-  pay(opts?: { consent?: CheckoutConsent; priceVersion?: number }): void;
+  pay(opts?: { consent?: CheckoutConsent; priceVersion?: number; retried?: boolean }): void;
   /** Тестова кнопка «підтвердити» (у `http` — вебхук; у `sim` — `CheckoutSettler` за часом сайту). */
   confirm(): void;
   /** Нове оформлення (вихід з акаунта, «Не ти?», закриття успіху). */
   reset(): void;
+  /** «Скасувати» в «Чекаємо підтвердження»: замовлення скасовується на сервері, картка — знову форма (режим лишається). */
+  cancel(): Promise<void>;
   /** Після відновлення зі сховища: перерваний перехід на оплату — довести до результату; перерваний Google — до форми. */
   resume(): void;
 }
@@ -138,6 +150,9 @@ const INITIAL = {
   priceChanged: false,
   pendingSince: undefined,
   clientId: undefined,
+  orderId: undefined,
+  checkoutUrl: undefined,
+  startedAt: undefined,
   mode: 'self' as PassMode,
   gift: { recipientName: '', signature: '' },
   giftId: undefined,
@@ -159,6 +174,18 @@ function startInputs(st: PassFlowState, opts?: { consent?: CheckoutConsent; pric
   return consent && priceVersion !== undefined ? { consent, priceVersion } : null;
 }
 
+/**
+ * Скільки живе незавершена оплата на пристрої (правка власника 2026-12-19: повернувся з Creem без оплати — не «чекаємо» вічно).
+ * Сервер закриває неоплачене замовлення за 60 хв (`server/src/payments/expire.ts`); тут — із запасом.
+ */
+export const PASS_WAIT_MAX_MS = 75 * 60_000;
+
+/** Скинути незавершену оплату: знову форма, режим і поля подарунка лишаються. */
+const CLEAR_ORDER = { phase: 'form' as PassPhase, pendingSince: undefined, clientId: undefined, orderId: undefined, checkoutUrl: undefined, startedAt: undefined, starting: false };
+
+/** Ціна паса в центах зі знімка `site`; без продукту — `undefined`. */
+const passPrice = (data: ReturnType<typeof siteState.getSnapshot>['data']): number | undefined => data?.products.find((p) => p.key === 'pass')?.price.amount;
+
 const newClientId = () => `pass-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 /** Підписка вікна на свої замовлення (один раз на вкладку). */
@@ -174,11 +201,11 @@ function listen(): void {
       trackPassPurchase(o.id, o.price);
       // Подарунок (SPEC-26): паса покупцю немає — посилання для друга й сертифікат.
       if (o.gift) usePassStore.setState({ phase: 'giftReady', giftId: o.gift.id, pendingSince: undefined, clientId: undefined });
-      else usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined });
+      else usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
     }
     else if (o.status === 'declined') usePassStore.setState({ phase: 'failed', pendingSince: undefined, clientId: undefined });
     else if (o.status === 'expired') usePassStore.setState({ phase: 'expired', pendingSince: undefined, clientId: undefined });
-    else if (o.status === 'cancelled') usePassStore.setState({ phase: 'form', pendingSince: undefined, clientId: undefined });
+    else if (o.status === 'cancelled') usePassStore.setState(CLEAR_ORDER);
   });
 }
 
@@ -220,11 +247,12 @@ export const usePassStore = create<PassFlowState>()(
     },
     pay: (opts) => {
       if (get().phase === 'opening' || get().clientId) return;
+      const retried = opts?.retried === true;
       const inputs = startInputs(get(), opts);
       if (!inputs) return;
       const gift = get().mode === 'gift' ? giftStartOf(get().gift) : undefined;
       const clientId = newClientId();
-      set({ phase: 'opening', clientId, starting: true, startError: null, priceChanged: false });
+      set({ phase: 'opening', clientId, orderId: undefined, checkoutUrl: undefined, startedAt: Date.now(), starting: true, startError: null, priceChanged: false });
       listen();
       void getService('checkout')
         .start({
@@ -240,6 +268,7 @@ export const usePassStore = create<PassFlowState>()(
           if (get().clientId !== clientId) return;
           set({ starting: false });
           if (res.ok) {
+            set({ orderId: res.value.order.id, ...(isPayPageUrl(res.value.checkoutUrl) ? { checkoutUrl: res.value.checkoutUrl } : {}) });
             // Подія замовлення могла вже змінити фазу («чекаємо», «оплачено») — тоді не повертаємо «переходимо».
             if (get().phase === 'form' && res.value.order.status === 'open') set({ phase: 'opening' });
             // Сторінка оплати провайдера (Creem): переходимо на видану адресу; імітація дає не-адресу (`#sim-checkout`) — лишаємось.
@@ -261,8 +290,22 @@ export const usePassStore = create<PassFlowState>()(
           }
           // Ціна змінилась (AC-51): замовлення немає — перечитуємо знімок, форма показує нову ціну; нового старту сам не робимо.
           else if (res.error.reason === 'price-changed') {
-            set({ phase: 'form', clientId: undefined, priceChanged: true });
-            void siteState.refresh().then(() => set({ priceVersion: passPriceVersion(siteState.getSnapshot().data) }));
+            // Передстартовий сайт спершу знає лише версію ціни зі збірки (1), а на сервері вона може бути новіша: тоді перший
+            // клік «Оплатити» мовчки вертав форму (власник 2026-12-19). Сума та сама, що бачила людина, — повторюємо раз самі;
+            // інша сума — форма з «ціну оновлено», без нового старту (AC-51).
+            const seen = passPrice(siteState.getSnapshot().data);
+            set({ clientId: undefined });
+            void siteState.refresh().then(() => {
+              const data = siteState.getSnapshot().data;
+              const version = passPriceVersion(data);
+              const samePrice = seen !== undefined && passPrice(data) === seen;
+              if (!retried && samePrice && version !== undefined && version !== inputs.priceVersion && get().phase === 'opening' && !get().clientId) {
+                set({ phase: 'form', priceVersion: version });
+                get().pay({ ...opts, priceVersion: version, retried: true });
+                return;
+              }
+              set({ phase: get().phase === 'opening' ? 'form' : get().phase, priceChanged: true, priceVersion: version, starting: false });
+            });
           }
           else set({ phase: 'startFailed', startError: res.error.code === 'unavailable' ? 'unavailable' : 'network', clientId: undefined });
         });
@@ -276,16 +319,35 @@ export const usePassStore = create<PassFlowState>()(
       googleRun = null;
       set({ ...INITIAL });
     },
+    cancel: async () => {
+      const { clientId, orderId } = get();
+      // Картка вертається одразу; замовлення скасовуємо на сервері (не знайшли — його закриє сервер за годину).
+      set(CLEAR_ORDER);
+      if (!clientId) return;
+      const svc = getService('checkout');
+      let id = orderId;
+      if (!id) {
+        const open = await svc.open();
+        id = open.ok ? open.value.find((o) => o.clientId === clientId)?.id : undefined;
+      }
+      if (id) await svc.cancel(id);
+    },
     resume: () => {
       const { phase, clientId } = get();
       if (phase === 'google') set({ phase: 'form' });
       if ((phase !== 'opening' && phase !== 'pending') || !clientId) return;
+      // Оплата, якої не завершили за `PASS_WAIT_MAX_MS` (пішли з Creem без оплати), — знову форма, а не вічне «чекаємо».
+      const startedAt = get().startedAt;
+      if (startedAt === undefined || Date.now() - startedAt > PASS_WAIT_MAX_MS) {
+        set(CLEAR_ORDER);
+        return;
+      }
       listen();
       // Замовлення немає (сховище оплат стерто) — до форми, а не вічне «переходимо на оплату».
       void getService('checkout')
         .open()
         .then((res) => {
-          if (res.ok && !res.value.some((o) => o.clientId === clientId) && get().clientId === clientId) set({ phase: 'form', pendingSince: undefined, clientId: undefined });
+          if (res.ok && !res.value.some((o) => o.clientId === clientId) && get().clientId === clientId) set(CLEAR_ORDER);
         });
     },
   };
@@ -296,7 +358,9 @@ export const usePassStore = create<PassFlowState>()(
     skipHydration: true,
     partialize: (s): PassPersisted =>
       // Режим «У подарунок» переживає вхід Google (повний перехід сторінки) — його зберігаємо завжди; поля подарунка — ні.
-      s.phase === 'opening' || s.phase === 'pending' ? { phase: s.phase, mode: s.mode, pendingSince: s.pendingSince, clientId: s.clientId } : { phase: 'form', mode: s.mode },
+      s.phase === 'opening' || s.phase === 'pending'
+        ? { phase: s.phase, mode: s.mode, pendingSince: s.pendingSince, clientId: s.clientId, orderId: s.orderId, checkoutUrl: s.checkoutUrl, startedAt: s.startedAt }
+        : { phase: 'form', mode: s.mode },
     merge: (persisted, current) => {
       const p = (persisted ?? {}) as Partial<PassPersisted>;
       if (p.phase !== 'opening' && p.phase !== 'pending') return p.mode === 'gift' && current.phase === 'form' ? { ...current, mode: 'gift' } : current;
@@ -308,6 +372,9 @@ export const usePassStore = create<PassFlowState>()(
         mode: p.mode === 'gift' ? 'gift' : 'self',
         pendingSince: typeof p.pendingSince === 'number' ? p.pendingSince : undefined,
         clientId: typeof p.clientId === 'string' ? p.clientId : undefined,
+        orderId: typeof p.orderId === 'string' ? p.orderId : undefined,
+        checkoutUrl: typeof p.checkoutUrl === 'string' && isPayPageUrl(p.checkoutUrl) ? p.checkoutUrl : undefined,
+        startedAt: typeof p.startedAt === 'number' ? p.startedAt : undefined,
       };
     },
   }),

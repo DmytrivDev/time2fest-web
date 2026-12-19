@@ -448,6 +448,8 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
 function Pending({ variant, onDone }: { variant: PassBuyVariant; onDone?: () => void }) {
   const t = useTranslations('pass.buy');
   const email = useSession().session?.user?.email ?? '';
+  // Пішли з Creem без оплати (власник 2026-12-19): повернутися на ту саму сторінку оплати чи скасувати — знову форма.
+  const checkoutUrl = usePassStore((st) => st.checkoutUrl);
   return (
     <div className={col(variant)} data-phase="pending">
       <div role="status" aria-live="polite" className={s.status}>
@@ -459,7 +461,24 @@ function Pending({ variant, onDone }: { variant: PassBuyVariant; onDone?: () => 
         <Icon name="envelope" size={18} />
         <span>{t.rich('pendingNote', { email, b: Bold })}</span>
       </p>
-      <DoneButton variant={variant} onDone={onDone} ghost mt={16} />
+      <p className={cn(a.hint, a.center)} style={{ marginTop: '1rem' }} data-row="pending-left">
+        {t('pendingLeft')}
+      </p>
+      {checkoutUrl ? (
+        <a href={checkoutUrl} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '0.5rem' }} data-action="back-to-pay">
+          {t('pendingBack')}
+        </a>
+      ) : null}
+      <button
+        type="button"
+        className={cn('t2f-focus', a.btn, a.ghost)}
+        style={{ marginTop: '0.5rem' }}
+        onClick={() => void usePassStore.getState().cancel()}
+        data-action="cancel-pay"
+      >
+        {t('pendingCancel')}
+      </button>
+      <DoneButton variant={variant} onDone={onDone} ghost mt={8} />
       <LinkRow items={[{ label: t('payHelp'), to: 'help' }]} mt={4} />
     </div>
   );
