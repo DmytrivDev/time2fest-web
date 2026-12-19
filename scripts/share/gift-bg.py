@@ -4,9 +4,9 @@
 Вихід у `public/gift/`:
 - `cert-bg.jpg` - тло PDF-сертифіката (pdf-lib не вбудовує WebP): салют зменшено до 62 % і притиснуто до країв (не
   під логотипом і заголовком), пропорції картки A4 (547×794 пт) - подовженням порожнього низу, без спотворення.
-- `card-bg.webp` - картка сторінки друга `/gift/` на ширших екранах (≥ 640).
-- `card-bg-narrow.webp` - телефон: картка вужча, тому салют зменшено й притиснуто до країв, середина - чисте тло,
-  лінії не заходять під текст.
+- `card-bg.webp` - картка сторінки друга `/gift/` (вузька, з текстом на всю ширину): лише два верхні салюти,
+  зменшені й притиснуті до кутів, на рівному тлі #0c141f (колір картинки); центрований заголовок картки стоїть між і
+  під ними, текст і форма нижче - на чистому тлі. Однаково для телефона й десктопа (масштаб - від ширини картки).
 
 Запуск (з `web/`): python -X utf8 scripts/share/gift-bg.py <шлях до B-gold-foil.png>   (потрібен Pillow)
 Техніка обробки - як у `scripts/share/route-bg.py` (Pillow, без мережі).
@@ -53,6 +53,24 @@ def narrow(src: Image.Image, k: float) -> Image.Image:
     return out
 
 
+CARD_BG = (12, 20, 31)  # #0c141f - тло картинки посередині; те саме - `background-color` картки
+
+
+def corners(src: Image.Image, w: int, k: float) -> Image.Image:
+    """Смуга для картки: верхні салюти (ліворуч і праворуч, без бічних нижче) на рівному тлі, лише лінії."""
+    sw, sh = src.size
+    box_w, box_h = int(sw * 0.38), int(sh * 0.30)
+    s = w / sw * k
+    cw, ch = int(box_w * s), int(box_h * s)
+    out = Image.new('RGB', (w, ch + 8), CARD_BG)
+    for crop, x in (((0, 0, box_w, box_h), 0), ((sw - box_w, 0, sw, box_h), w - cw)):
+        part = src.crop(crop).resize((cw, ch), Image.LANCZOS)
+        lum = part.convert('L')
+        mask = ImageChops.subtract(lum, lum.filter(ImageFilter.GaussianBlur(12))).point(lambda v: min(255, v * 6))
+        out.paste(part, (x, 0), mask)
+    return out
+
+
 def main() -> None:
     src = Image.open(sys.argv[1]).convert('RGB')
     OUT.mkdir(parents=True, exist_ok=True)
@@ -61,10 +79,8 @@ def main() -> None:
     scaled = narrow(src, 0.62).resize((w, round(src.height * w / src.width)), Image.LANCZOS)
     cert = extend(scaled, h)
     cert.save(OUT / 'cert-bg.jpg', quality=82, optimize=True, progressive=True)
-    card = src.resize((720, 960), Image.LANCZOS)
-    card.save(OUT / 'card-bg.webp', quality=80, method=6)
-    narrow(src, 0.70).resize((720, 960), Image.LANCZOS).save(OUT / 'card-bg-narrow.webp', quality=80, method=6)
-    for name in ('cert-bg.jpg', 'card-bg.webp', 'card-bg-narrow.webp'):
+    corners(src, 720, 0.62).save(OUT / 'card-bg.webp', quality=82, method=6)
+    for name in ('cert-bg.jpg', 'card-bg.webp'):
         print(name, (OUT / name).stat().st_size, 'bytes')
 
 

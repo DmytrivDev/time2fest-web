@@ -342,20 +342,27 @@
   justify-content: center;
   margin: 22px 0 4px;
 }
-/* Картка подарунка: золоті лінії салюту по краях на темному синьому (вибір власника 19.12, `scripts/share/gift-bg.py`;
-   адреси - змінними зі `style`). Картинка - на всю ширину, згори; нижче - її ж колір тла. Телефон - вужчий варіант:
-   салют менший і біля країв, не під текстом. */
+/* Картка подарунка: золоті салюти у верхніх кутах на темному синьому (вибір власника 19.12, `scripts/share/gift-bg.py`;
+   адреса - змінною зі `style`). Смуга на всю ширину згори, нижче - її ж колір. Заголовок по центру, між салютами;
+   привітання - під смугою (висота смуги ~ чверть ширини картки), тож лінії не заходять під текст і форму. */
 .claimFest {
-  background-color: #0b131c;
-  background-image: var(--gift-bg-narrow);
+  container-type: inline-size;
+  background-color: #0c141f;
+  background-image: var(--gift-bg);
   background-repeat: no-repeat;
   background-position: top center;
   background-size: 100% auto;
 }
-@media (min-width: 640px) {
-  .claimFest {
-    background-image: var(--gift-bg);
-  }
+.claimFest > .claimEyebrow {
+  align-self: center;
+}
+.claimFest > .claimHello {
+  margin-top: max(14px, calc(21cqi - 36px));
+}
+.claimFest > .claimHello,
+.claimFest > .claimTitle,
+.claimFest > .claimFrom {
+  text-align: center;
 }
 /* «Що дає пас» під квитком: тихе посилання, головна дія - «Отримати пас». */
 .claimPerks {

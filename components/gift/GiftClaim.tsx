@@ -262,7 +262,6 @@ export function GiftClaim() {
         style={
           {
             '--gift-bg': `url(${withBasePath('/gift/card-bg.webp')})`,
-            '--gift-bg-narrow': `url(${withBasePath('/gift/card-bg-narrow.webp')})`,
           } as CSSProperties
         }
         data-gift-state="ready"
