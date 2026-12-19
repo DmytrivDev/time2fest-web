@@ -1,14 +1,21 @@
 /**
- * Правка власника 2026-12-19: «Чекаємо підтвердження» не вічне («Скасувати», межа часу, «Повернутися до оплати»).
+ * Правки власника 2026-12-19: «Чекаємо підтвердження» не вічне («Скасувати», межа часу, «Повернутися до оплати»),
+ * і перший клік «Оплатити» на передстартовому сайті (версія ціни збірки старіша за серверну) не губиться.
  */
 import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { siteState } from '@/lib/api/hooks/site';
 import { fail, ok } from '@/lib/api/result';
 import { getService } from '@/lib/api/services';
+import { setSimPriceVersion } from '@/lib/api/sim/checkout';
 import { useAuthStore } from '@/stores/auth';
 import { PASS_WAIT_MAX_MS, usePassStore } from '@/stores/pass';
 
 const T0 = Date.UTC(2026, 11, 28, 18, 0, 0);
+type Snap = ReturnType<typeof siteState.getSnapshot>;
+const snapWith = (version: number, amount = 700) =>
+  ({ status: 'ready', error: null, data: { products: [{ key: 'pass', price: { amount, currency: 'USD' }, priceVersion: version }] } }) as unknown as Snap;
+
 describe('stores/pass — правки 2026-12-19', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -17,8 +24,47 @@ describe('stores/pass — правки 2026-12-19', () => {
     useAuthStore.getState().signInGoogle(T0);
   });
   afterEach(() => {
+    setSimPriceVersion(1);
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it('`price-changed` з тією самою сумою: другий `start` сам, з новою версією; «ціну оновлено» не показуємо', async () => {
+    const start = vi.spyOn(getService('checkout'), 'start');
+    let snap = snapWith(1);
+    vi.spyOn(siteState, 'getSnapshot').mockImplementation(() => snap);
+    vi.spyOn(siteState, 'refresh').mockImplementation(async () => {
+      snap = snapWith(2);
+    });
+    setSimPriceVersion(2);
+    usePassStore.setState({ consent: { age18: true, immediateSupply: true }, priceVersion: 1 });
+    usePassStore.getState().pay();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(start).toHaveBeenCalledTimes(2);
+    expect(start.mock.calls[1]![0]).toMatchObject({ priceVersion: 2 });
+    expect(usePassStore.getState().priceChanged).toBe(false);
+    expect(usePassStore.getState().phase).not.toBe('form');
+  });
+
+  it('`price-changed` з іншою сумою: форма й «ціну оновлено», без другого `start`', async () => {
+    const start = vi.spyOn(getService('checkout'), 'start');
+    let snap = snapWith(1);
+    vi.spyOn(siteState, 'getSnapshot').mockImplementation(() => snap);
+    vi.spyOn(siteState, 'refresh').mockImplementation(async () => {
+      snap = snapWith(2, 900);
+    });
+    setSimPriceVersion(2);
+    usePassStore.setState({ consent: { age18: true, immediateSupply: true }, priceVersion: 1 });
+    usePassStore.getState().pay();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
+    });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(usePassStore.getState().phase).toBe('form');
+    expect(usePassStore.getState().priceChanged).toBe(true);
+    expect(usePassStore.getState().priceVersion).toBe(2);
   });
 
   it('«Скасувати»: форма одразу (режим лишається), замовлення скасовано на сервері', async () => {

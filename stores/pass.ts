@@ -121,7 +121,7 @@ export interface PassFlowState {
   startGoogle(returnPath?: string): void;
   /** «Оформити пас» того, хто увійшов, і «Спробувати ще». */
   /** `consent` і `priceVersion` дає форма (або `opts`); без обох галочок чи версії ціни оплата не починається. */
-  pay(opts?: { consent?: CheckoutConsent; priceVersion?: number }): void;
+  pay(opts?: { consent?: CheckoutConsent; priceVersion?: number; retried?: boolean }): void;
   /** Тестова кнопка «підтвердити» (у `http` — вебхук; у `sim` — `CheckoutSettler` за часом сайту). */
   confirm(): void;
   /** Нове оформлення (вихід з акаунта, «Не ти?», закриття успіху). */
@@ -182,6 +182,9 @@ export const PASS_WAIT_MAX_MS = 75 * 60_000;
 
 /** Скинути незавершену оплату: знову форма, режим і поля подарунка лишаються. */
 const CLEAR_ORDER = { phase: 'form' as PassPhase, pendingSince: undefined, clientId: undefined, orderId: undefined, checkoutUrl: undefined, startedAt: undefined, starting: false };
+
+/** Ціна паса в центах зі знімка `site`; без продукту — `undefined`. */
+const passPrice = (data: ReturnType<typeof siteState.getSnapshot>['data']): number | undefined => data?.products.find((p) => p.key === 'pass')?.price.amount;
 
 const newClientId = () => `pass-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -244,6 +247,7 @@ export const usePassStore = create<PassFlowState>()(
     },
     pay: (opts) => {
       if (get().phase === 'opening' || get().clientId) return;
+      const retried = opts?.retried === true;
       const inputs = startInputs(get(), opts);
       if (!inputs) return;
       const gift = get().mode === 'gift' ? giftStartOf(get().gift) : undefined;
@@ -286,8 +290,22 @@ export const usePassStore = create<PassFlowState>()(
           }
           // Ціна змінилась (AC-51): замовлення немає — перечитуємо знімок, форма показує нову ціну; нового старту сам не робимо.
           else if (res.error.reason === 'price-changed') {
-            set({ phase: 'form', clientId: undefined, priceChanged: true });
-            void siteState.refresh().then(() => set({ priceVersion: passPriceVersion(siteState.getSnapshot().data) }));
+            // Передстартовий сайт спершу знає лише версію ціни зі збірки (1), а на сервері вона може бути новіша: тоді перший
+            // клік «Оплатити» мовчки вертав форму (власник 2026-12-19). Сума та сама, що бачила людина, — повторюємо раз самі;
+            // інша сума — форма з «ціну оновлено», без нового старту (AC-51).
+            const seen = passPrice(siteState.getSnapshot().data);
+            set({ clientId: undefined });
+            void siteState.refresh().then(() => {
+              const data = siteState.getSnapshot().data;
+              const version = passPriceVersion(data);
+              const samePrice = seen !== undefined && passPrice(data) === seen;
+              if (!retried && samePrice && version !== undefined && version !== inputs.priceVersion && get().phase === 'opening' && !get().clientId) {
+                set({ phase: 'form', priceVersion: version });
+                get().pay({ ...opts, priceVersion: version, retried: true });
+                return;
+              }
+              set({ phase: get().phase === 'opening' ? 'form' : get().phase, priceChanged: true, priceVersion: version, starting: false });
+            });
           }
           else set({ phase: 'startFailed', startError: res.error.code === 'unavailable' ? 'unavailable' : 'network', clientId: undefined });
         });
