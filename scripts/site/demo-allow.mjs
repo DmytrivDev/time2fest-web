@@ -2,12 +2,16 @@
 // SPEC-24 AC-28 (В17): the `demo-unchanged` job compares the demo build of this ref with master. Differences are allowed
 // ONLY on the paths below; everything else must match. The one place that lists them.
 //   node scripts/site/demo-allow.mjs paths <paths-base.txt> <paths-head.txt>   (page lists, `find` output)
-//   node scripts/site/demo-allow.mjs css <css-base.json> <css-head.json>        (css-fingerprint output)
+//   node scripts/site/demo-allow.mjs css <css-base.json> <css-head.json> [<base-out> <head-out>]   (css-fingerprint output)
+// With the two build folders, link differences outside the allow-list still pass when the CSS itself is the same
+// (2026-12-18, route-share): Turbopack merges page CSS into shared chunks, so a new style on one page renames the
+// shared chunk on every page. Then the rules are compared: nothing changed or removed, only new CSS modules added,
+// the same order on every page (`compareCssContent`).
 // Exit 1 when a difference is outside the allow-list; allowed differences are printed and do not fail.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { countryPageModels } from '../prelaunch/zone-pages.mjs';
-import { compareFingerprints } from './css-fingerprint.mjs';
+import { compareCssContent, compareFingerprints } from './css-fingerprint.mjs';
 
 /**
  * Countries with several zones: their base address and every zone page changed (SPEC-24). Both slugs: the site's `urlSlug`
@@ -27,8 +31,9 @@ export function isAllowed(path, slugs = multiZoneSlugs()) {
   const p = '/' + path.replace(/^\.?\/+/, '').replace(/^(uk|en|es|fr)\//, '');
   const base = p.split('/').pop() ?? '';
   if (/^sitemap/i.test(base) || base === '_redirects') return true;
-  // SPEC-26: пас у подарунок — нова закрита сторінка друга `/gift/` і картка оформлення на `/pass/` (вибір, поля, вікно).
-  if (/^\/(gift|pass)(\/|$)/.test(p)) return true;
+  // SPEC-26 (2026-12-19): пас у подарунок — нова закрита сторінка друга `/gift/` (на master її немає). Стилі подарунка —
+  // окремий модуль `components/gift/gift.module.css`, тож решта сторінок відрізняється лише новим модулем CSS (`css`).
+  if (/^\/gift(\/|$)/.test(p)) return true;
   const m = /^\/country\/([^/]+)(?:\/|$)/.exec(p);
   return !!m && slugs.includes(m[1]);
 }
@@ -45,7 +50,7 @@ export function diffPaths(a, b) {
 function report(diffs, slugs) {
   const allowed = diffs.filter((d) => isAllowed(d.replace(/^[^:]+:\s*/, ''), slugs));
   const rest = diffs.filter((d) => !allowed.includes(d));
-  console.log(`allowed differences (multi-zone country pages, sitemap*, _redirects, SPEC-26 /gift/ and /pass/): ${allowed.length}`);
+  console.log(`allowed differences (multi-zone country pages, sitemap*, _redirects, SPEC-26 /gift/): ${allowed.length}`);
   if (rest.length) {
     console.log(rest.join('\n'));
     console.log(`${rest.length} difference(s) outside the allow-list`);
@@ -60,8 +65,14 @@ function main(argv) {
   const slugs = multiZoneSlugs();
   if (kind === 'paths' && a && b) return report(diffPaths(lines(a), lines(b)), slugs);
   if (kind === 'css' && a && b) {
-    const diffs = compareFingerprints(JSON.parse(readFileSync(a, 'utf8')), JSON.parse(readFileSync(b, 'utf8')));
-    return report(diffs, slugs);
+    const [fa, fb] = [JSON.parse(readFileSync(a, 'utf8')), JSON.parse(readFileSync(b, 'utf8'))];
+    const code = report(compareFingerprints(fa, fb), slugs);
+    const [baseOut, headOut] = argv.slice(3);
+    if (code === 0 || !baseOut || !headOut) return code;
+    const content = compareCssContent(baseOut, headOut, fa, fb);
+    console.log(content.lines.join('\n'));
+    console.log(content.ok ? 'link differences are chunk regrouping only: CSS rules are the same' : 'CSS rules differ');
+    return content.ok ? 0 : 1;
   }
   console.error('usage: demo-allow.mjs paths <base.txt> <head.txt> | css <base.json> <head.json>');
   return 2;

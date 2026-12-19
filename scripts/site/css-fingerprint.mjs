@@ -85,3 +85,118 @@ function main(argv) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main(process.argv.slice(2)));
+
+/**
+ * CSS rules of a stylesheet as flat strings with their @-rule context (`@media (...) .a{...}`), whitespace
+ * normalised. Used to tell a chunk regrouping (same rules, other file names) from a real change of styles.
+ */
+export function cssRules(css) {
+  const out = [];
+  const stack = [];
+  let buf = '';
+  const clean = (s) => s.replace(/\s+/g, ' ').trim();
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+    if (ch === '{') {
+      stack.push(clean(buf));
+      buf = '';
+    } else if (ch === '}') {
+      const sel = stack.pop() ?? '';
+      if (buf.trim()) out.push([...stack, sel].join(' ') + '{' + clean(buf) + '}');
+      buf = '';
+    } else if (ch === ';' && !stack.length) {
+      if (buf.trim()) out.push(clean(buf) + ';');
+      buf = '';
+    } else buf += ch;
+  }
+  return out;
+}
+
+/** CSS-module prefixes in a rule (`.j2N0uG_hero` → `j2N0uG`). */
+const modulePrefixes = (rule) => [...rule.matchAll(/\.([A-Za-z0-9-]{6})_[A-Za-z]/g)].map((m) => m[1]);
+
+/** Rules per page: the page's stylesheets read from the build folder, in link order. */
+function pageRules(outDir, fp, cache) {
+  const res = {};
+  for (const [page, items] of Object.entries(fp)) {
+    res[page] = items.flatMap((href) => {
+      if (href.startsWith('style:')) return [href];
+      if (!cache.has(href)) {
+        let css = '';
+        try {
+          css = readFileSync(join(outDir, href.split('?')[0]), 'utf8');
+        } catch {
+          css = 'missing:' + href;
+        }
+        cache.set(href, cssRules(css));
+      }
+      return cache.get(href);
+    });
+  }
+  return res;
+}
+
+/**
+ * Compare two builds by CSS content when the link fingerprints differ. Passes when only the chunk grouping changed:
+ *  1. every rule of the base build is in the head build, unchanged (with its @media context), and the head build adds
+ *     only rules of NEW CSS modules (all their module prefixes absent from the base build);
+ *  2. on every page, no element carries classes of two CSS modules whose order flipped (the cascade is the same for it).
+ * A page may lose rules of a module it does not import (Next loads CSS by import graph; a looser chunk merged it in).
+ * Returns `{ ok, lines }` for the report.
+ */
+export function compareCssContent(baseDir, headDir, fpA, fpB) {
+  const a = pageRules(baseDir, fpA, new Map());
+  const b = pageRules(headDir, fpB, new Map());
+  const all = (x) => new Set(Object.values(x).flat());
+  const ra = all(a);
+  const rb = all(b);
+  const basePrefixes = new Set([...ra].flatMap(modulePrefixes));
+  const isNew = (r) => {
+    const p = modulePrefixes(r);
+    return p.length > 0 && p.every((x) => !basePrefixes.has(x));
+  };
+  const lines = [];
+  const removed = [...ra].filter((r) => !rb.has(r));
+  const added = [...rb].filter((r) => !ra.has(r));
+  const addedOther = added.filter((r) => !isNew(r));
+  for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
+  for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);
+  // Order: the cascade between two CSS modules matters only for an element that carries classes of both. For each page,
+  // find module pairs whose order flipped; the page fails only if its HTML has an element with classes of such a pair.
+  let orderPages = 0;
+  let movedPages = 0;
+  for (const page of Object.keys(fpA)) {
+    if (!(page in b)) continue;
+    const pb = new Set(b[page]);
+    const pa = new Set(a[page]);
+    const firstPos = (rules, shared) => {
+      const pos = new Map();
+      rules.filter((r) => shared.has(r)).forEach((r, i) => modulePrefixes(r).forEach((m) => pos.has(m) || pos.set(m, i)));
+      return pos;
+    };
+    const oa = firstPos(a[page], pb);
+    const ob = firstPos(b[page], pa);
+    const mods = [...oa.keys()].filter((m) => ob.has(m));
+    const flipped = [];
+    for (const m of mods) for (const n of mods) if (m < n && oa.get(m) < oa.get(n) !== ob.get(m) < ob.get(n)) flipped.push([m, n]);
+    if (!flipped.length) continue;
+    movedPages += 1;
+    let html = '';
+    try {
+      html = readFileSync(join(headDir, page), 'utf8');
+    } catch {
+      // no page — nothing to clash
+    }
+    const elements = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1]);
+    const clash = flipped.filter(([m, n]) => elements.some((c) => c.includes(m + '_') && c.includes(n + '_')));
+    if (clash.length) {
+      orderPages += 1;
+      if (orderPages <= 10) lines.push(`order of CSS modules changed on one element: ${page} (${clash.map((x) => x.join('/')).join(', ')})`);
+    }
+  }
+  const newPrefixes = [...new Set(added.filter(isNew).flatMap(modulePrefixes))];
+  lines.push(
+    `css content: ${ra.size} base rules, ${removed.length} gone/changed, ${addedOther.length} added outside new modules, ` +
+      `${added.length - addedOther.length} rules of new modules (${newPrefixes.join(', ') || 'none'}), module order moved on ${movedPages} page(s), on a shared element on ${orderPages}`,
+  );
+  return { ok: removed.length === 0 && addedOther.length === 0 && orderPages === 0, lines };
+}
