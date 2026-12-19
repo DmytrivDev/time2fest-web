@@ -31,6 +31,7 @@ import { authActions, authSession, useSession } from '@/lib/api/hooks/auth';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { forgetGiftToken, takeGiftToken } from '@/lib/gift/storage';
 import ps from '@/components/pass/pass.module.css';
+import { TicketArt } from '@/components/pass/PassPageParts';
 import g from './gift.module.css';
 
 type ClaimState =
@@ -112,20 +113,12 @@ function ClaimSignIn() {
   );
 }
 
-/** Квиток паса — як у героя сторінки паса (корал і жовтий корінець). */
+/** Квиток паса — той самий малюнок, що в героя сторінки паса (`TicketArt`): кремовий квиток, нічне місто, салют, «СЕЗОН 2026/27». */
 function Ticket() {
   const t = useTranslations('pass.buy');
   return (
-    <div role="img" aria-label={t('ticketLabelNoName')} className={cn(ps.ticket, g.claimTicket)}>
-      <div className={ps.ticketMain}>
-        <span className={ps.ticketBrand}>{t('ticketBrand')}</span>
-        <span className={ps.ticketName}>{t('ticketName')}</span>
-      </div>
-      <div aria-hidden="true" className={ps.ticketStub}>
-        <span className={ps.ticketStar}>★</span>
-        <span className={ps.ticketSeason}>{t('ticketSeason')}</span>
-        <span className={ps.ticketYear}>2026/27</span>
-      </div>
+    <div role="img" aria-label={`${t('ticketName')} 2026/27`} className={g.claimTicket}>
+      <TicketArt brand={t('ticketBrand')} title={t('ticketName')} season={t('ticketSeason')} />
     </div>
   );
 }

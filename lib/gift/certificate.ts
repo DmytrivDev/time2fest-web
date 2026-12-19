@@ -6,8 +6,17 @@
  */
 import fontkit from '@pdf-lib/fontkit';
 import {
+  LineCapStyle,
   PDFDocument,
   PDFName,
+  appendBezierCurve,
+  clip,
+  closePath,
+  endPath,
+  lineTo,
+  moveTo,
+  popGraphicsState,
+  pushGraphicsState,
   PDFString,
   rgb,
   type PDFFont,
@@ -196,65 +205,190 @@ function linkAnnot(pdf: PDFDocument, rect: [number, number, number, number], url
   );
 }
 
-/** Квиток паса (як на сайті): основна частина — корал, корінець — жовтий, між ними пунктир. */
+/** Кольори квитка паса — ті самі, що в `TicketArt` (components/pass/PassPageParts.tsx). */
+const TICKET = {
+  paper: hex('#EFE7D6'),
+  skyTop: hex('#1B2142'),
+  skyBottom: hex('#5A3F5E'),
+  star: hex('#F2EBDD'),
+  city: hex('#2C3454'),
+  title: hex('#FCE286'),
+  perforation: hex('#B9AE9C'),
+  red: hex('#D93A41'),
+  season: hex('#2A2620'),
+  year: hex('#6A6254'),
+  fireworks: [hex('#E8C872'), hex('#E8837F'), hex('#8CC7C2'), hex('#F2EBDD')],
+};
+/** Будинки міста `[x, y, w, h]` у координатах SVG 320×150 — як у `TicketArt`. */
+const CITY: [number, number, number, number][] = [
+  [10, 118, 18, 22],
+  [30, 110, 12, 30],
+  [44, 120, 16, 20],
+  [62, 104, 10, 36],
+  [74, 116, 20, 24],
+  [96, 108, 14, 32],
+  [112, 98, 8, 42],
+  [122, 114, 18, 26],
+  [142, 106, 12, 34],
+  [156, 118, 20, 22],
+  [178, 110, 12, 30],
+  [192, 120, 26, 20],
+];
+
+/**
+ * Квиток паса — той самий малюнок, що в героя сторінки паса (`TicketArt`, SVG 320×150), перенесений у вектор PDF:
+ * кремовий квиток із вирізами, нічне небо (градієнт смугами) у заокругленій рамці, салют, місто, «NEW YEAR PASS»,
+ * перфорація, червона зірка й «SEASON 2026/27». Текст — справжній (Manrope).
+ */
 function drawTicket(
   page: PDFPage,
   t: CertificateTexts,
   f: { regular: PDFFont; bold: PDFFont },
   cx: number,
   top: number,
+  width: number,
 ): number {
-  const w = 330;
-  const h = 96;
-  const stub = 92;
-  const x = cx - w / 2;
-  const y = top - h;
-  roundRect(page, x, y, w, h, 14, { fill: C.primary });
-  roundRect(page, x + w - stub, y, stub, h, 14, { fill: C.highlight });
-  page.drawRectangle({ x: x + w - stub, y, width: 14, height: h, color: C.highlight });
-  page.drawLine({
-    start: { x: x + w - stub, y: y + 8 },
-    end: { x: x + w - stub, y: y + h - 8 },
-    thickness: 1.2,
-    color: C.onHighlight,
-    dashArray: [4, 4],
-    opacity: 0.5,
+  const k = width / 320;
+  const x0 = cx - (320 * k) / 2;
+  const X = (x: number) => x0 + x * k;
+  const Y = (y: number) => top - y * k;
+  page.drawSvgPath(
+    'M12 0 H218 a12 12 0 0 0 24 0 H308 a12 12 0 0 1 12 12 V138 a12 12 0 0 1 -12 12 H242 a12 12 0 0 0 -24 0 H12 a12 12 0 0 1 -12 -12 V12 a12 12 0 0 1 12 -12 Z',
+    { x: x0, y: top, scale: k, color: TICKET.paper },
+  );
+  // Небо в рамці 208×130 з радіусом 8: обрізка заокругленим прямокутником, у ній — смуги градієнта, зорі, салют, місто.
+  const [l, r, tp, bt, rad] = [X(10), X(218), Y(10), Y(140), 8 * k];
+  const c = rad * 0.5523;
+  page.pushOperators(
+    pushGraphicsState(),
+    moveTo(l + rad, bt),
+    lineTo(r - rad, bt),
+    appendBezierCurve(r - rad + c, bt, r, bt + rad - c, r, bt + rad),
+    lineTo(r, tp - rad),
+    appendBezierCurve(r, tp - rad + c, r - rad + c, tp, r - rad, tp),
+    lineTo(l + rad, tp),
+    appendBezierCurve(l + rad - c, tp, l, tp - rad + c, l, tp - rad),
+    lineTo(l, bt + rad),
+    appendBezierCurve(l, bt + rad - c, l + rad - c, bt, l + rad, bt),
+    closePath(),
+    clip(),
+    endPath(),
+  );
+  const bands = 26;
+  for (let i = 0; i < bands; i++) {
+    const m = (i + 0.5) / bands;
+    const mix = (a: number, b: number) => a + (b - a) * m;
+    const a = TICKET.skyTop;
+    const b = TICKET.skyBottom;
+    page.drawRectangle({
+      x: l,
+      y: Y(10 + (130 * (i + 1)) / bands) - 0.3,
+      width: r - l,
+      height: (130 / bands) * k + 0.6,
+      color: rgb(mix(a.red, b.red), mix(a.green, b.green), mix(a.blue, b.blue)),
+    });
+  }
+  for (const [sx, sy, sr] of [
+    [30, 24, 1],
+    [120, 18, 1.1],
+    [196, 40, 0.9],
+    [60, 70, 0.8],
+  ] as const)
+    page.drawCircle({ x: X(sx), y: Y(sy), size: sr * k, color: TICKET.star, opacity: 0.7 });
+  const fireworks: [number, number, number][] = [
+    [60, 52, 0.8],
+    [150, 40, 0.65],
+    [194, 84, 0.5],
+    [108, 22, 0.35],
+  ];
+  fireworks.forEach(([fx, fy, fs], i) => {
+    const color = TICKET.fireworks[i];
+    const q = fs * k;
+    page.drawCircle({
+      x: X(fx),
+      y: Y(fy),
+      size: 15 * q,
+      borderColor: color,
+      borderWidth: 13 * q,
+      borderDashArray: [1.4 * q, 6.5 * q],
+    });
+    page.drawCircle({
+      x: X(fx),
+      y: Y(fy),
+      size: 26 * q,
+      borderColor: color,
+      borderWidth: 2.6 * q,
+      borderDashArray: [0.1 * q, 6.7 * q],
+      borderLineCap: LineCapStyle.Round,
+    });
+    page.drawCircle({ x: X(fx), y: Y(fy), size: 2.6 * q, color });
   });
-  page.drawText(t.ticketBrand, {
-    x: x + 20,
-    y: y + h - 30,
-    size: 10,
-    font: f.bold,
-    color: C.white,
-    opacity: 0.85,
-  });
-  const nameSize = Math.min(
-    24,
-    (w - stub - 40) / Math.max(1, f.bold.widthOfTextAtSize(t.ticketName, 1)),
+  for (const [bx, by, bw, bh] of CITY)
+    page.drawRectangle({
+      x: X(bx),
+      y: Y(by + bh),
+      width: bw * k,
+      height: bh * k,
+      color: TICKET.city,
+    });
+  page.pushOperators(popGraphicsState());
+
+  const spaced = (
+    text: string,
+    x: number,
+    y: number,
+    size: number,
+    font: PDFFont,
+    color: RGB,
+    spacing: number,
+    opacity = 1,
+  ) => {
+    let at = x;
+    for (const ch of text) {
+      page.drawText(ch, { x: at, y, size, font, color, opacity });
+      at += font.widthOfTextAtSize(ch, size) + spacing;
+    }
+  };
+  spaced(t.ticketBrand, X(24), Y(40), 9 * k, f.bold, TICKET.star, 1.6 * k, 0.85);
+  const titleSize = Math.min(
+    17 * k,
+    (190 * k) / Math.max(1, f.bold.widthOfTextAtSize(t.ticketName, 1)),
   );
   page.drawText(t.ticketName, {
-    x: x + 20,
-    y: y + 26,
-    size: nameSize,
+    x: X(24),
+    y: Y(132),
+    size: titleSize,
     font: f.bold,
-    color: C.white,
+    color: TICKET.title,
   });
-  const sx = x + w - stub / 2;
-  page.drawText(t.ticketSeason, {
-    x: sx - f.bold.widthOfTextAtSize(t.ticketSeason, 9) / 2,
-    y: y + h - 34,
-    size: 9,
-    font: f.bold,
-    color: C.onHighlight,
+  page.drawLine({
+    start: { x: X(230), y: Y(18) },
+    end: { x: X(230), y: Y(132) },
+    thickness: 1.6 * k,
+    color: TICKET.perforation,
+    dashArray: [3 * k, 4 * k],
   });
+  page.drawSvgPath(
+    'M275 44 l5.5 12 l13 1.5 l-9.8 8.8 l2.8 12.8 l-11.5 -6.6 l-11.5 6.6 l2.8 -12.8 l-9.8 -8.8 l13 -1.5 Z',
+    { x: x0, y: top, scale: k, color: TICKET.red },
+  );
+  const seasonSize = Math.min(
+    11 * k,
+    (76 * k) /
+      Math.max(1, f.bold.widthOfTextAtSize(t.ticketSeason, 1) + 0.1 * [...t.ticketSeason].length),
+  );
+  const seasonW =
+    f.bold.widthOfTextAtSize(t.ticketSeason, seasonSize) +
+    k * Math.max(0, [...t.ticketSeason].length - 1);
+  spaced(t.ticketSeason, X(275) - seasonW / 2, Y(102), seasonSize, f.bold, TICKET.season, k);
   page.drawText(t.ticketYear, {
-    x: sx - f.bold.widthOfTextAtSize(t.ticketYear, 17) / 2,
-    y: y + 30,
-    size: 17,
-    font: f.bold,
-    color: C.onHighlight,
+    x: X(275) - f.regular.widthOfTextAtSize(t.ticketYear, 9 * k) / 2,
+    y: Y(118),
+    size: 9 * k,
+    font: f.regular,
+    color: TICKET.year,
   });
-  return y;
+  return Y(150);
 }
 
 export async function buildCertificate(input: CertificateInput): Promise<Uint8Array> {
@@ -267,114 +401,132 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   pdf.setLanguage(input.locale);
   pdf.setCreator('time2fest.com');
   pdf.setProducer('time2fest.com');
-  const page = pdf.addPage([W, H]);
   const cx = W / 2;
   const inner = W - 2 * 72;
+  // Верх сторінки до «Від» включно; повертає базову лінію «Від».
+  const drawTop = (page: PDFPage, ticketW: number): number => {
+    page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.bg });
+    roundRect(page, 24, 24, W - 48, H - 48, 22, {
+      fill: C.surface,
+      border: C.border,
+      borderWidth: 1,
+    });
+    // Конфеті в кутах — як на успіху оплати.
+    const confetti: [number, number, number, RGB][] = [
+      [70, H - 70, 3, C.highlight],
+      [96, H - 92, 2, C.primary],
+      [W - 80, H - 76, 3, C.primary],
+      [W - 104, H - 58, 2, C.highlight],
+      [64, 150, 2.5, C.primary],
+      [W - 66, 170, 2.5, C.highlight],
+      [W - 90, 120, 2, C.text],
+      [92, 112, 2, C.highlight],
+    ];
+    for (const [x, y, r, color] of confetti) page.drawCircle({ x, y, size: r, color });
 
-  page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.bg });
-  roundRect(page, 24, 24, W - 48, H - 48, 22, {
-    fill: C.surface,
-    border: C.border,
-    borderWidth: 1,
-  });
-  // Конфеті в кутах — як на успіху оплати.
-  const confetti: [number, number, number, RGB][] = [
-    [70, H - 70, 3, C.highlight],
-    [96, H - 92, 2, C.primary],
-    [W - 80, H - 76, 3, C.primary],
-    [W - 104, H - 58, 2, C.highlight],
-    [64, 150, 2.5, C.primary],
-    [W - 66, 170, 2.5, C.highlight],
-    [W - 90, 120, 2, C.text],
-    [92, 112, 2, C.highlight],
-  ];
-  for (const [x, y, r, color] of confetti) page.drawCircle({ x, y, size: r, color });
+    let y = drawLogo(page, cx, H - 62, 190);
+    y = centered(page, t.title.toUpperCase(), {
+      font: bold,
+      size: 10.5,
+      cx,
+      top: y - 22,
+      max: inner,
+      color: C.highlight,
+      spacing: 1.4,
+    });
+    if (t.hello)
+      y = centered(page, t.hello, {
+        font: regular,
+        size: 19,
+        cx,
+        top: y - 18,
+        max: inner,
+        color: C.secondary,
+      });
+    y = centered(page, t.lead, {
+      font: bold,
+      size: 31,
+      cx,
+      top: y - (t.hello ? 6 : 18),
+      max: inner,
+      color: C.text,
+      leading: 38,
+    });
+    y = drawTicket(page, t, { regular, bold }, cx, y - 16, ticketW);
 
-  let y = drawLogo(page, cx, H - 62, 190);
-  y = centered(page, t.title.toUpperCase(), {
-    font: bold,
-    size: 10.5,
-    cx,
-    top: y - 22,
-    max: inner,
-    color: C.highlight,
-    spacing: 1.4,
-  });
-  if (t.hello)
-    y = centered(page, t.hello, {
-      font: regular,
-      size: 19,
+    // Що дає пас — жовті крапки, по центру блоком.
+    y = centered(page, t.perksTitle.toUpperCase(), {
+      font: bold,
+      size: 10,
       cx,
       top: y - 18,
       max: inner,
-      color: C.secondary,
+      color: C.muted,
+      spacing: 1.2,
     });
-  y = centered(page, t.lead, {
-    font: bold,
-    size: 31,
-    cx,
-    top: y - (t.hello ? 6 : 18),
-    max: inner,
-    color: C.text,
-    leading: 38,
-  });
-  y = drawTicket(page, t, { regular, bold }, cx, y - 22);
+    const perkSize = 12.5;
+    const listW = Math.min(
+      inner,
+      Math.max(...t.perks.map((p) => regular.widthOfTextAtSize(p, perkSize))) + 18,
+    );
+    const lx = cx - listW / 2;
+    y -= 6;
+    for (const p of t.perks) {
+      y -= 18;
+      page.drawCircle({ x: lx + 4, y: y + 4, size: 3, color: C.highlight });
+      page.drawText(p, { x: lx + 18, y, size: perkSize, font: regular, color: C.text });
+    }
 
-  // Що дає пас — жовті крапки, по центру блоком.
-  y = centered(page, t.perksTitle.toUpperCase(), {
-    font: bold,
-    size: 10,
-    cx,
-    top: y - 22,
-    max: inner,
-    color: C.muted,
-    spacing: 1.2,
-  });
-  const perkSize = 12.5;
-  const listW = Math.min(
-    inner,
-    Math.max(...t.perks.map((p) => regular.widthOfTextAtSize(p, perkSize))) + 18,
-  );
-  const lx = cx - listW / 2;
-  y -= 6;
-  for (const p of t.perks) {
-    y -= 19;
-    page.drawCircle({ x: lx + 4, y: y + 4, size: 3, color: C.highlight });
-    page.drawText(p, { x: lx + 18, y, size: perkSize, font: regular, color: C.text });
+    y = centered(page, t.wish, {
+      font: regular,
+      size: 13,
+      cx,
+      top: y - 14,
+      max: inner - 30,
+      color: C.secondary,
+      leading: 19,
+    });
+    y = centered(page, t.from, {
+      font: regular,
+      size: 11,
+      cx,
+      top: y - 16,
+      max: inner,
+      color: C.muted,
+    });
+    return y;
+  };
+  // Підпис має вміститися над блоком QR. Довге ім’я, заголовок у 2 рядки й довге побажання (fr, es) - квиток менший:
+  // верх пробно складається на тимчасовій сторінці, яку одразу прибираємо.
+  const sigRoom = (y: number) => y - 2 - (44 + 140 + 12);
+  const sigFits = (y: number, size: number) =>
+    wrapText(input.signature, bold, size, inner).length * size * 1.25 <= sigRoom(y);
+  let ticketW = 272;
+  for (const w of [272, 236, 200]) {
+    ticketW = w;
+    const probe = pdf.addPage([W, H]);
+    const fits = sigFits(drawTop(probe, w), 20);
+    pdf.removePage(pdf.getPageCount() - 1);
+    if (fits) break;
   }
-
-  y = centered(page, t.wish, {
-    font: regular,
-    size: 13,
-    cx,
-    top: y - 16,
-    max: inner - 30,
-    color: C.secondary,
-    leading: 19,
-  });
-  y = centered(page, t.from, {
-    font: regular,
-    size: 11,
-    cx,
-    top: y - 20,
-    max: inner,
-    color: C.muted,
-  });
-  centered(page, input.signature, {
-    font: bold,
-    size: 24,
-    cx,
-    top: y - 2,
-    max: inner,
-    color: C.highlight,
-    leading: 30,
-  });
-
+  const page = pdf.addPage([W, H]);
+  const y = drawTop(page, ticketW);
   // Низ: QR-код ліворуч, як отримати й посилання праворуч.
   const boxX = 48;
   const boxY = 44;
   const boxW = W - 96;
   const boxH = 140;
+  // Підпис над блоком QR: довгий (2 рядки) чи довге побажання - дрібніше, щоб не залізти на блок.
+  const sig = [24, 20, 17, 14].find((size) => sigFits(y, size)) ?? 14;
+  centered(page, input.signature, {
+    font: bold,
+    size: sig,
+    cx,
+    top: y - 2,
+    max: inner,
+    color: C.highlight,
+    leading: sig * 1.25,
+  });
   roundRect(page, boxX, boxY, boxW, boxH, 16, { fill: C.raised });
   const qrSize = 112;
   const qrX = boxX + 16;
