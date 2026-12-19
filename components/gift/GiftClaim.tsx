@@ -9,7 +9,7 @@
  */
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   AgeLine,
   Bold,
@@ -259,7 +259,12 @@ export function GiftClaim() {
     body = (
       <div
         className={cn(g.claimCard, g.claimFest)}
-        style={{ backgroundImage: `url(${withBasePath('/gift/cert-bg.jpg')})` }}
+        style={
+          {
+            '--gift-bg': `url(${withBasePath('/gift/card-bg.webp')})`,
+            '--gift-bg-narrow': `url(${withBasePath('/gift/card-bg-narrow.webp')})`,
+          } as CSSProperties
+        }
         data-gift-state="ready"
       >
         <span className={g.claimEyebrow}>

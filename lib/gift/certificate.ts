@@ -1,6 +1,6 @@
 /**
  * PDF-сертифікат подарунка (SPEC-26 [Г11]): збирається в браузері покупця — сервер токена в PDF не бачить і нічого не
- * рендерить. A4, нічна гама сайту на тлі з приглушеним салютом (`public/gift/cert-bg.jpg`, растр під вектором): логотип,
+ * рендерить. A4, нічна гама сайту на тлі із золотими лініями салюту по краях (`public/gift/cert-bg.jpg`, растр під вектором): логотип,
  * привітання (з ім’ям друга чи без), заголовок, квиток паса, що дає пас (тексти `pass.perks`), побажання, «Від» і підпис
  * дарувальника (без підпису блоку немає), QR-код і клікабельне посилання (анотація Link). Текст справжній — виділяється й шукається: шрифт Manrope вбудовано підмножиною (`manrope-cert-*.ttf`).
  */
@@ -423,7 +423,7 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
   // Верх сторінки до «Від» включно; повертає базову лінію «Від».
   const drawTop = (page: PDFPage, ticketW: number): number => {
     page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: C.bg });
-    // Картка: тло з приглушеним салютом по краях (растр), поверх - рамка й увесь вектор.
+    // Картка: тло із золотим салютом по краях (растр), поверх - рамка й увесь вектор.
     if (bg) {
       pushRoundClip(page, 24, 24, W - 24, H - 24, 22);
       page.drawImage(bg, { x: 24, y: 24, width: W - 48, height: H - 48 });
@@ -435,7 +435,7 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
         border: C.border,
         borderWidth: 1,
       });
-    // Конфеті в кутах — як на успіху оплати.
+    // Конфеті в кутах — як на успіху оплати (лише без тла).
     const confetti: [number, number, number, RGB][] = [
       [70, H - 70, 3, C.highlight],
       [96, H - 92, 2, C.primary],
@@ -446,7 +446,8 @@ export async function buildCertificate(input: CertificateInput): Promise<Uint8Ar
       [W - 90, 120, 2, C.text],
       [92, 112, 2, C.highlight],
     ];
-    for (const [x, y, r, color] of confetti) page.drawCircle({ x, y, size: r, color });
+    // З тлом салюту (своє золото й іскри) конфеті не малюємо.
+    if (!bg) for (const [x, y, r, color] of confetti) page.drawCircle({ x, y, size: r, color });
 
     let y = drawLogo(page, cx, H - 62, 190);
     y = centered(page, t.title.toUpperCase(), {
@@ -608,7 +609,7 @@ export async function loadCertificateFonts(base = ''): Promise<CertificateInput[
   return { regular, bold };
 }
 
-/** Тло сертифіката (`public/gift/cert-bg.jpg`, ~45 КБ); не завантажилось - сертифікат без нього. */
+/** Тло сертифіката (`public/gift/cert-bg.jpg`, ~36 КБ); не завантажилось - сертифікат без нього. */
 export async function loadCertificateBackground(base = ''): Promise<ArrayBuffer | undefined> {
   try {
     const res = await fetch(`${base}/gift/cert-bg.jpg`);

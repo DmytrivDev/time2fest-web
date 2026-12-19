@@ -342,11 +342,20 @@
   justify-content: center;
   margin: 22px 0 4px;
 }
-/* Картка подарунка: приглушений салют по краях, як тло сертифіката (`public/gift/cert-bg.jpg`, адреса - з `style`). */
+/* Картка подарунка: золоті лінії салюту по краях на темному синьому (вибір власника 19.12, `scripts/share/gift-bg.py`;
+   адреси - змінними зі `style`). Картинка - на всю ширину, згори; нижче - її ж колір тла. Телефон - вужчий варіант:
+   салют менший і біля країв, не під текстом. */
 .claimFest {
-  background-color: var(--color-surface);
+  background-color: #0b131c;
+  background-image: var(--gift-bg-narrow);
   background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background-position: top center;
+  background-size: 100% auto;
+}
+@media (min-width: 640px) {
+  .claimFest {
+    background-image: var(--gift-bg);
+  }
 }
 /* «Що дає пас» під квитком: тихе посилання, головна дія - «Отримати пас». */
 .claimPerks {
