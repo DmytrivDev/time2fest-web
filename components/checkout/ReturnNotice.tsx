@@ -29,6 +29,7 @@ import { useSitePath } from '@/lib/auth/paths';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { trackPassPurchase } from '@/lib/analytics/track';
+import { usePassStore } from '@/stores/pass';
 
 /** Прочитати й прибрати параметр з адреси (раз після монтування — статичний експорт не знає параметрів). */
 function takeParams(names: readonly string[]): Record<string, string> | null {
@@ -175,6 +176,12 @@ function OrderNotice({
   useEffect(() => {
     if (paidPass) trackPassPurchase(paidPass.id, paidPass.price);
   }, [paidPass]);
+  // Подарунок оплачено (SPEC-26): картка одразу показує «Подарунок готовий» — замовлення вже не серед незавершених,
+  // тож вікно паса саме про нього не дізнається (правка власника 2026-12-19).
+  const paidGiftId = paidPass?.gift?.id;
+  useEffect(() => {
+    if (paidGiftId) usePassStore.setState({ phase: 'giftReady', giftId: paidGiftId, mode: 'gift', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
+  }, [paidGiftId]);
   return (
     <>
       <Strip
