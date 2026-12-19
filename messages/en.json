@@ -3482,6 +3482,8 @@
       "agree": "By confirming your email you agree to the <terms>Terms</terms> and the <privacy>Privacy Policy</privacy>.",
       "openTitle": "Confirm your email to open your gift",
       "openNote": "Use the email you paid with: the link for your friend and the certificate appear right here.",
+      "codeSubmit": "Confirm email",
+      "codeNote": "We use this email only for the receipt and the gift link.",
       "recipientLabel": "Friend's name",
       "recipientHint": "Optional. The greeting on the certificate starts with it.",
       "signatureLabel": "From",

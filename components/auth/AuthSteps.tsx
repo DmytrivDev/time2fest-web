@@ -53,9 +53,11 @@ export interface AuthStepsProps {
   onExit: () => void;
   /** Сторінка: адреса повернення для посилань. */
   exitHref?: string;
+  /** SPEC-26 (19.12): покупка подарунка — крок коду каже «Підтвердити пошту», без «Увійти» й «залишишся в акаунті». */
+  confirmEmail?: boolean;
 }
 
-export function AuthSteps({ flow, variant, onSwitchMode, onExit, exitHref = '/' }: AuthStepsProps) {
+export function AuthSteps({ flow, variant, onSwitchMode, onExit, exitHref = '/', confirmEmail = false }: AuthStepsProps) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   // Новий крок: на верх і фокус на заголовок (зчитувач чує, що змінилось).
@@ -78,13 +80,13 @@ export function AuthSteps({ flow, variant, onSwitchMode, onExit, exitHref = '/' 
   return (
     <div ref={ref} className={cn('flex flex-col', stream && s.stream)} data-auth-step={flow.step.kind} data-auth-mode={flow.mode}>
       <TitleLevel.Provider value={stream ? 'h3' : 'h1'}>
-        <Step flow={flow} stream={stream} onSwitchMode={onSwitchMode} onExit={onExit} exitHref={exitHref} />
+        <Step flow={flow} stream={stream} onSwitchMode={onSwitchMode} onExit={onExit} exitHref={exitHref} confirmEmail={confirmEmail} />
       </TitleLevel.Provider>
     </div>
   );
 }
 
-function Step({ flow, stream, onSwitchMode, onExit, exitHref }: Omit<AuthStepsProps, 'variant'> & { stream: boolean }) {
+function Step({ flow, stream, onSwitchMode, onExit, exitHref, confirmEmail }: Omit<AuthStepsProps, 'variant'> & { stream: boolean }) {
   switch (flow.step.kind) {
     case 'form':
       return flow.mode === 'signup' ? (
@@ -97,7 +99,7 @@ function Step({ flow, stream, onSwitchMode, onExit, exitHref }: Omit<AuthStepsPr
     case 'google':
       return <GoogleStep flow={flow} stream={stream} />;
     case 'code':
-      return <CodeStep flow={flow} />;
+      return <CodeStep flow={flow} confirmEmail={confirmEmail} />;
     case 'toomany':
       return <TooManyStep flow={flow} until={flow.step.until} />;
     case 'unavailable':
@@ -299,8 +301,9 @@ function useCodeError(flow: AuthFlow): string | null {
  * лишилось; 5 невдалих — код згорів; минуло 10 хв — прострочений; немає зв’язку — «Спробувати ще»); «Надіслати ще раз»
  * з відліком 30 с; «Змінити пошту». Згорілий чи прострочений код — головна дія «Надіслати новий код».
  */
-function CodeStep({ flow }: { flow: AuthFlow }) {
+function CodeStep({ flow, confirmEmail = false }: { flow: AuthFlow; confirmEmail?: boolean }) {
   const t = useTranslations('auth');
+  const tg = useTranslations('gift.form');
   const st = flow.codeState;
   const error = useCodeError(flow);
   const email = flow.codeEmail;
@@ -345,7 +348,7 @@ function CodeStep({ flow }: { flow: AuthFlow }) {
         </BusyButton>
       ) : (
         <BusyButton busy={checking} busyLabel={t('code.checking')} tone="coral" className={s.mt16} action="verify">
-          {t('code.submit')}
+          {confirmEmail ? tg('codeSubmit') : t('code.submit')}
         </BusyButton>
       )}
       {dead ? null : (
@@ -362,9 +365,15 @@ function CodeStep({ flow }: { flow: AuthFlow }) {
         </>
       )}
       <ResendLine flow={flow} email={email} />
-      <Note icon="moon" mt={20}>
-        {t('code.stay')}
-      </Note>
+      {confirmEmail ? (
+        <Note icon="envelope" mt={20}>
+          {tg('codeNote')}
+        </Note>
+      ) : (
+        <Note icon="moon" mt={20}>
+          {t('code.stay')}
+        </Note>
+      )}
     </form>
   );
 }

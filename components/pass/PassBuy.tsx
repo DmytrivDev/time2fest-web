@@ -350,7 +350,7 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
   if (flow.step.kind !== 'form') {
     return (
       <div className={col(variant)} data-row="card-sign-in" data-step={flow.step.kind}>
-        <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} />
+        <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} confirmEmail={giftMode || opening} />
       </div>
     );
   }

@@ -3479,6 +3479,8 @@
       "agree": "Al confirmar tu correo aceptas los <terms>Términos</terms> y la <privacy>Política de privacidad</privacy>.",
       "openTitle": "Confirma tu correo para abrir tu regalo",
       "openNote": "Usa el correo con el que pagaste: el enlace para tu amigo y el certificado aparecen aquí.",
+      "codeSubmit": "Confirmar correo",
+      "codeNote": "Usamos este correo solo para el recibo y el enlace del regalo.",
       "recipientLabel": "Nombre de tu amigo",
       "recipientHint": "Opcional. El saludo del certificado empezará con él.",
       "signatureLabel": "De parte de",
