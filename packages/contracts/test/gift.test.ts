@@ -19,7 +19,7 @@ describe('gift contract (SPEC-26)', () => {
   });
 
   it('schemas and guards agree on gifts', () => {
-    const cases: unknown[] = [gift, { ...gift, recipientName: 'Таня' }, { ...gift, status: 'nope' }, { ...gift, refunded: 'no' }, { ...gift, extra: 1 }, { ...gift, signature: '' }, (({ signature: _s, ...rest }) => rest)(gift), { ...gift, locale: 'de' }];
+    const cases: unknown[] = [gift, { ...gift, recipientName: 'Таня' }, { ...gift, status: 'nope' }, { ...gift, refunded: 'no' }, { ...gift, extra: 1 }, { ...gift, signature: '' }, { ...gift, signature: undefined }, { ...gift, locale: 'de' }];
     for (const c of cases) expect(isGift(c)).toBe(giftSchema.safeParse(c).success);
     expect(isGiftList([gift])).toBe(giftListSchema.safeParse([gift]).success);
     const pub = { status: 'expired', signature: 'S', locale: 'en' };
