@@ -2406,6 +2406,7 @@
       "empty": "Este programa aún no tiene países",
       "panelText": "¿Quieres armar tu propio programa y recibir avisos?",
       "getPass": "Conseguir el Pase de Año Nuevo",
+      "passDetails": "Qué incluye el Pase",
       "single": "Medianoche a las {time} · {zone}"
     }
   },

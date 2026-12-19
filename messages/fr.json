@@ -2406,6 +2406,7 @@
       "empty": "Ce programme n’a encore aucun pays",
       "panelText": "Envie de composer ton propre programme et de recevoir des notifications ?",
       "getPass": "Obtenir le Pass Nouvel An",
+      "passDetails": "Ce qu’offre le Pass",
       "single": "Minuit à {time} · {zone}"
     }
   },

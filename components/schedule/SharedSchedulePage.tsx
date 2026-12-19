@@ -12,7 +12,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { PageChat } from '@/components/chat/PageChat';
 import { PathMap } from '@/components/map/PathMap';
-import { useGetPass } from '@/components/pass/PassWindow';
+import NextLink from 'next/link';
+import { PASS_HREF, useGetPass } from '@/components/pass/PassWindow';
+import { Button } from '@/components/primitives/Button';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { localeHref, PAGES } from '@/lib/prelaunch/href';
+import type { Locale } from '@/i18n/locales';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { useChatColumn, useOverlay } from '@/components/shell/OverlayManager';
@@ -45,6 +50,7 @@ function Who({ route, size }: { route: SharedRoute; size: number }) {
 function OwnerPanel({ route, boxed = false, plain = false }: { route: SharedRoute; boxed?: boolean; plain?: boolean }) {
   const t = useTranslations('schedulePage.share');
   const getPass = useGetPass();
+  const locale = useLocale();
   return (
     <div className={cn(sh.ownerPanel, boxed && sh.ownerBlock)} data-route-owner={boxed ? 'block' : 'window'}>
       {boxed && !plain ? (
@@ -52,9 +58,18 @@ function OwnerPanel({ route, boxed = false, plain = false }: { route: SharedRout
       ) : null}
       {/* У вікні без графіка текст уже в заголовку вікна. */}
       {plain && !boxed ? null : <p className={sh.ownerText}>{t('panelText')}</p>}
-      <button type="button" onClick={() => getPass()} className={cn('t2f-focus t2f-press', sh.btnCoral)} data-action="get-pass">
-        {t('getPass')}
-      </button>
+      {/* Кнопки паса, як скрізь на сайті: коралова з білою іконкою паса і другорядна «Що дає пас» → сторінка паса
+          (правка власника 2026-12-19). */}
+      <div className={sh.ownerButtons}>
+        <Button variant="coral" size="lg" iconLeft="ticket" data-action="get-pass" onClick={() => getPass()} className="w-full">
+          {t('getPass')}
+        </Button>
+        <Button variant="secondary" size="lg" asChild className="w-full">
+          <NextLink href={IS_PRELAUNCH_BUILD ? localeHref(locale as Locale, PAGES.pass) : PASS_HREF} data-action="pass-details">
+            {t('passDetails')}
+          </NextLink>
+        </Button>
+      </div>
     </div>
   );
 }

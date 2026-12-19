@@ -2406,6 +2406,7 @@
       "empty": "No countries in this schedule yet",
       "panelText": "Want to build your own schedule and get notifications?",
       "getPass": "Get the New Year Pass",
+      "passDetails": "What the Pass gives",
       "single": "Midnight at {time} · {zone}"
     }
   },
