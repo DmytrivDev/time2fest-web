@@ -38,6 +38,7 @@ import { keyIdOf, parseBackupKey } from './ops/backupFormat';
 import type { OpsRunnerDeps, OpsWiring } from './ops/runner';
 import { createSpendJob, type SpendJob } from './ops/spend';
 import { createMailPlanJob } from './ops/mailPlan';
+import { createRealtimeProbeJob } from './ops/realtimeProbe';
 import { createGuestPruneJob } from './ops/guestPrune';
 import { createLinkRetryJob } from './ops/linkRetry';
 import { createLinkRetryPorts } from './auth/merge';
@@ -142,6 +143,8 @@ export function buildSpendJob(deps: Deps, ops: OpsWiring, payload: () => Promise
  * (AC-18, AC-19), open `page` alarms, the last successful backup (`backup-runs`, S8), spend over 50 % (S9) and the journal of skipped slots (AC-21); the backup job (S8). All lazy: nothing is read while building deps.
  */
 export function opsRunnerDepsOf(deps: Deps, ops: OpsWiring, payload: () => Promise<Payload>, backupDeps: BackupDeps): OpsRunnerDeps {
+  const realtimeProbe = createRealtimeProbeJob({ lease: ops.lease, alarm: deps.alarm, client: () => deps.realtimeApi });
+  deps.realtimeProbe = realtimeProbe;
   const str = (v: unknown): string => (typeof v === 'string' ? v : v === null || v === undefined ? '' : String(v));
   const spend = buildSpendJob(deps, ops, payload);
   return {
@@ -198,6 +201,7 @@ export function opsRunnerDepsOf(deps: Deps, ops: OpsWiring, payload: () => Promi
       seasonEnd: (key) => seasonEndMs(key, seasonCtxOf(deps)),
       log: deps.log,
     }),
+    realtimeProbe,
     sources: {
       async zones() {
         const stored = await catalogStoreOf(deps).read();

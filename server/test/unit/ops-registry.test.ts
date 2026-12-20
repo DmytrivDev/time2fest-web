@@ -87,8 +87,8 @@ const SPEC_TABLE: [domain: string, source: string, code: string, level: OpsAlarm
   ['notifications', 'notifications', 'notif/pay-undelivered', 'log'],
 ];
 
-const DOMAINS = ['clock', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'ops', 'telegram', 'spend', 'platform', 'mail', 'auth', 'presence', 'chat', 'payments', 'notifications'];
-const RESERVED = ['edge', 'toasts'];
+const DOMAINS = ['clock', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'ops', 'telegram', 'spend', 'platform', 'mail', 'auth', 'presence', 'chat', 'payments', 'notifications', 'realtime', 'edge'];
+const RESERVED = ['toasts'];
 
 const alarm = { source: 'x', code: 'y', level: 'log' as const, meaning: 'Щось сталося.', action: 'Зробити щось.', detailKeys: ['a'] };
 const row = (domain: string, over: Partial<OpsDomainRow> = {}): OpsDomainRow => ({ domain, title: 'Т', ownerWave: 'SPEC-00', alarms: [], metrics: [], ...over });
@@ -124,7 +124,7 @@ describe('ops registry (AC-24, AC-25)', () => {
     expect(found?.alarm.levelNote).toMatch(/log/);
   });
 
-  it('AC-29: publish failures are log; skipped and rebuild gates are info; origin-down is reserved for SPEC-22a', () => {
+  it('AC-29: publish failures are log; skipped and rebuild gates are info; origin-down is a live `page` of SPEC-22a (raised by the edge Worker)', () => {
     expect(findKind('site', 'site/publish-failed')?.alarm.level).toBe('log');
     expect(findKind('live', 'live/publish-failed')?.alarm.level).toBe('log');
     for (const [s, c] of [
@@ -139,7 +139,9 @@ describe('ops registry (AC-24, AC-25)', () => {
       expect(findKind(s, c)?.alarm.level, c).toBe('info');
     }
     const edge = findKind('edge', 'origin-down');
-    expect(edge?.domain.reserved).toBe(true);
+    expect(edge?.alarm.level).toBe('page');
+    expect(edge?.domain.reserved).toBeUndefined();
+    expect(edge?.domain.metrics.find((m) => m.key === 'edge.originCheck')?.pendingNote).toBeUndefined();
     expect(edge?.domain.ownerWave).toBe('SPEC-22a');
   });
 

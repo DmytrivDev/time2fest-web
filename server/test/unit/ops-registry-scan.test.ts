@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import { findKind, kindOf } from '../../src/registries/ops';
+import { findKind, kindOf, NIGHT_PAGE_KINDS } from '../../src/registries/ops';
 
 const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
 
@@ -132,5 +132,15 @@ describe('ops registry scanner (AC-26)', () => {
       'fx.ts:3 catalog/copy-failed is not in registries/ops.ts',
       'fx.ts:4 dynamic kind \'catalog\' | k is neither literal nor allowlisted',
     ]);
+  });
+  it('AC-12: every NIGHT_PAGE_KINDS entry is in the registry at level page, without duplicates', () => {
+    expect(NIGHT_PAGE_KINDS.length).toBeGreaterThanOrEqual(17);
+    const missing = NIGHT_PAGE_KINDS.filter((k) => findKind(k.source, k.code) === undefined).map((k) => kindOf(k));
+    expect(missing).toEqual([]);
+    const notPage = NIGHT_PAGE_KINDS.filter((k) => findKind(k.source, k.code)?.alarm.level !== 'page').map((k) => kindOf(k));
+    expect(notPage).toEqual([]);
+    expect(new Set(NIGHT_PAGE_KINDS.map((k) => kindOf(k))).size).toBe(NIGHT_PAGE_KINDS.length);
+    // The toasts of the season are not woken for (SPEC-22a).
+    expect(NIGHT_PAGE_KINDS.some((k) => k.code.startsWith('toasts_'))).toBe(false);
   });
 });

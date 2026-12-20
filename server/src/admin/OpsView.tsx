@@ -262,6 +262,26 @@ export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
             </div>
           )}
         </Block>
+        <Block id="edge" title={T.blocks.edge} unavailable={b.edge === null} red={b.edge?.state === 'fail' && b.edge.failStreak >= 3}>
+          {b.edge && (
+            <div className="t2f-metrics">
+              <M
+                testId="ops-edge-origin-check"
+                title={b.edge.state === 'no-data' ? T.edgeNoData : b.edge.state === 'ok' ? T.edgeOk : T.edgeFail}
+                value={when(b.edge.checkedAt)}
+                note={[
+                  T.edgeLastCheck,
+                  b.edge.state === 'no-data' ? '' : b.edge.state === 'ok' ? `${T.edgeOkStreak}: ${b.edge.okStreak}` : `${T.edgeFailStreak}: ${b.edge.failStreak}`,
+                  b.edge.status !== null && b.edge.state === 'fail' ? `HTTP ${b.edge.status}` : (b.edge.reason ?? ''),
+                  b.edge.downSince && b.edge.state !== 'no-data' ? `${T.edgeDownSince} ${when(b.edge.downSince)}` : '',
+                  b.edge.paged ? T.edgePaged : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            </div>
+          )}
+        </Block>
         <Block id="spend" title={T.blocks.spend} unavailable={b.spend === null}>
           {b.spend && (
             <div className="t2f-metrics">

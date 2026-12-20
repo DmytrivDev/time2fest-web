@@ -15,6 +15,7 @@ import { festivalState } from '../scheduler/festival';
 import { readSnapshot } from '../site/snapshot';
 import { festivalDepsOf } from './processDeps';
 import { createPayloadBackupRuns } from './payloadOps';
+import { readOriginCheckRaw } from '../ops/edgeOriginCheck';
 
 const PERCENT = 100;
 const CONTEXT = { t2fTrusted: true, t2fInternal: true };
@@ -147,5 +148,11 @@ export async function overviewSourcesOf(deps: Deps): Promise<OverviewSources> {
       if (!deps.ops) throw new Error('ops not wired');
       return spendJobOf(deps, deps.ops, payload).rows(now);
     },
+    async edgeOriginCheck() {
+      // The same R2 store and prefix as the catalog copy (`deps.catalogCopy`); no bucket configured → no data.
+      const r2 = deps.catalogCopy?.();
+      return readOriginCheckRaw(r2?.objects, r2?.prefix);
+    },
+    realtime: () => deps.realtimeProbe?.status() ?? { state: 'unknown', lastCheckAt: null, failStreak: 0, downSince: null },
   };
 }

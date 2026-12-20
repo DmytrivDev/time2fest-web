@@ -21,6 +21,7 @@ import type { BackupJob, BackupJobOutcome } from './backup';
 import type { GuestPruneJob, GuestPruneOutcome } from './guestPrune';
 import type { LinkRetryJob, LinkRetryOutcome } from './linkRetry';
 import type { MailPlanJob, MailPlanOutcome } from './mailPlan';
+import type { RealtimeProbeJob, RealtimeProbeOutcome } from './realtimeProbe';
 import type { PresenceRetentionJob, PresenceRetentionOutcome } from '../presence/retention';
 import type { PrivacyRetentionJob, PrivacyRetentionOutcome } from '../privacy/retention';
 import { createDigestJob, type SpendOver50 } from './digest';
@@ -48,7 +49,7 @@ export interface OpsWiring {
 }
 
 /** Jobs of one tick, in run order. */
-export const OPS_JOBS = ['heartbeat', 'digest', 'log-prune', 'backup', 'backup-stale', 'spend', 'mail-plan', 'auth-link-retry', 'auth-guest-prune', 'presence-retention', 'privacy-retention', 'sender'] as const;
+export const OPS_JOBS = ['heartbeat', 'digest', 'log-prune', 'backup', 'backup-stale', 'spend', 'mail-plan', 'auth-link-retry', 'auth-guest-prune', 'presence-retention', 'privacy-retention', 'realtime', 'sender'] as const;
 export type OpsJobName = (typeof OPS_JOBS)[number];
 
 export type OpsJobOutcome =
@@ -62,6 +63,7 @@ export type OpsJobOutcome =
   | LinkRetryOutcome
   | PresenceRetentionOutcome
   | PrivacyRetentionOutcome
+  | RealtimeProbeOutcome
   | { result: 'started' }
   | { result: 'off' | 'idle' }
   | { result: 'failed'; code: string };
@@ -106,6 +108,8 @@ export interface OpsRunnerDeps {
   presenceRetention?: PresenceRetentionJob | null;
   /** The Privacy-policy retention (SPEC-20 W1); `null` / absent — none in this process. */
   privacyRetention?: PrivacyRetentionJob | null;
+  /** The realtime probe (SPEC-22a AC-8); `null` / absent — none in this process. */
+  realtimeProbe?: RealtimeProbeJob | null;
 }
 
 function codeOf(err: unknown): string {
@@ -114,7 +118,7 @@ function codeOf(err: unknown): string {
 }
 
 /** The jobs of one process; no timer (the ticker, the door or a test drives `tick`). */
-export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend = null, mailPlan = null, guestPrune = null, linkRetry = null, presenceRetention = null, privacyRetention = null }: OpsRunnerDeps): OpsRunner {
+export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend = null, mailPlan = null, guestPrune = null, linkRetry = null, presenceRetention = null, privacyRetention = null, realtimeProbe = null }: OpsRunnerDeps): OpsRunner {
   const sink = ops.telegram.sink;
   const chatId = ops.telegram.chatId ?? '';
   const sender: Sender | null = sink ? createSender({ lease: ops.lease, outbox: ops.outbox, sink, chatId, cls: ops.cls, alarm }) : null;
@@ -162,6 +166,7 @@ export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend
     'auth-guest-prune': async (now) => (guestPrune ? guestPrune.run(now) : { result: 'off' }),
     'presence-retention': async (now) => (presenceRetention ? presenceRetention.run(now) : { result: 'off' }),
     'privacy-retention': async (now) => (privacyRetention ? privacyRetention.run(now) : { result: 'off' }),
+    realtime: async (now) => (realtimeProbe ? realtimeProbe.run(now) : { result: 'off' }),
     sender: async (now) => {
       if (!sender) return { result: 'off' };
       const r = await sender.tick(now);
@@ -195,6 +200,7 @@ export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend
       await guestPrune?.release();
       await linkRetry?.release();
       await privacyRetention?.release();
+      await realtimeProbe?.release();
     },
   };
 }

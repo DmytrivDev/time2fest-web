@@ -7,6 +7,7 @@
 import type { R2Meter } from '../ops/meter';
 import type { DumpRunner } from '../ops/ports';
 import type { OpsRunner, OpsWiring } from '../ops/runner';
+import type { RealtimeProbeClient, RealtimeProbeJob } from '../ops/realtimeProbe';
 import type { ApiError } from '@time2fest/contracts';
 import type { ZodType } from 'zod';
 import type { AlarmService } from '../alarms/service';
@@ -187,6 +188,10 @@ export interface Deps {
   r2Meter?: R2Meter;
   /** The ops jobs over `ops` (SPEC-13b W18), no timer: ticked by `startProcessBackground` and the `ops-tick` door. */
   opsRunner?: OpsRunner;
+  /** The realtime probe job (SPEC-22a AC-8): the same instance feeds the runner and the overview metric `realtime.check`. */
+  realtimeProbe?: RealtimeProbeJob;
+  /** The Centrifugo `info` client of the probe (SPEC-22a AC-8); a test replaces it with a failing one. */
+  realtimeApi?: RealtimeProbeClient;
   /**
    * Test seams of the backup job (SPEC-13b [П-8]): the `pg_dump` runner (default: the local binary) and the
    * multipart part size (default 16 MB). Never set in production code.

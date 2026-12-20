@@ -105,12 +105,12 @@ describe('ops alarms over the Telegram fake (W40)', () => {
     expect(await markers()).toHaveLength(0);
   }, 60_000);
 
-  it('AC-29: publish-failed rows are `log` kinds; skipped/frozen/disabled/not-configured are info; edge/origin-down is reserved `page`', () => {
+  it('AC-29: publish-failed rows are `log` kinds; skipped/frozen/disabled/not-configured are info; edge/origin-down is a `page` (SPEC-22a: no longer reserved)', () => {
     expect(findKind('site', 'site/publish-failed')?.alarm.level).toBe('log');
     expect(findKind('live', 'live/publish-failed')?.alarm.level).toBe('log');
     const edge = findKind('edge', 'origin-down') ?? findKind('edge', 'edge/origin-down');
     expect(edge?.alarm.level).toBe('page');
-    expect(edge?.domain.reserved).toBe(true);
+    expect(edge?.domain.reserved).toBeUndefined();
     const infos = opsRegistry.flatMap((d) => d.alarms).filter((a) => /skipped|rebuild-frozen|rebuild-disabled|rebuild-not-configured/.test(a.code));
     expect(infos.length).toBeGreaterThan(0);
     for (const a of infos) expect(a.level, `${a.source}/${a.code}`).toBe('info');

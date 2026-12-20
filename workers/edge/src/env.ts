@@ -12,11 +12,26 @@ export interface EdgeEnv {
   SITE_BUCKET?: SiteBucket;
   /** Environment prefix of the bucket keys (same as the server's `T2F_R2_PREFIX`), e.g. `test/`. */
   R2_PREFIX?: string;
+  /**
+   * SPEC-22a: bucket for the origin-check state (`<OPS_R2_PREFIX>ops/origin-check.json`) where SITE_BUCKET is not
+   * bound (production). Absent → the cron falls back to SITE_BUCKET + R2_PREFIX.
+   */
+  OPS_BUCKET?: OpsBucket;
+  /** Prefix of `OPS_BUCKET` keys, same as the server's `T2F_R2_PREFIX` (e.g. `production/`). */
+  OPS_R2_PREFIX?: string;
+  /** Telegram bot of the alarms (same bot and chat as the server, SPEC-13b); secrets, never logged. */
+  T2F_TELEGRAM_BOT_TOKEN?: string;
+  T2F_TELEGRAM_CHAT_ID?: string;
 }
 
 /** The subset of an R2 binding the edge uses. */
 export interface SiteBucket {
   get(key: string): Promise<{ text(): Promise<string> } | null>;
+}
+
+/** The subset of an R2 binding the origin check uses (read and write of one small JSON object). */
+export interface OpsBucket extends SiteBucket {
+  put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
 }
 
 /** The subset of the Workers Cache API the edge uses (the default cache in the runtime, see `publicCache.ts`). */
@@ -50,4 +65,20 @@ export function siteBucketOf(
   const { SITE_BUCKET: bucket, R2_PREFIX: prefix } = env;
   if (!bucket || typeof prefix !== 'string' || !R2_PREFIX_PATTERN.test(prefix)) return null;
   return { bucket, prefix };
+}
+
+/**
+ * The bucket and prefix of the ops state (SPEC-22a): `OPS_BUCKET` + `OPS_R2_PREFIX`, else `SITE_BUCKET` +
+ * `R2_PREFIX` when that binding can also write; null (fail closed) on a missing or malformed prefix.
+ */
+export function opsBucketOf(
+  env: Pick<EdgeEnv, 'OPS_BUCKET' | 'OPS_R2_PREFIX' | 'SITE_BUCKET' | 'R2_PREFIX'>,
+): { bucket: OpsBucket; prefix: string } | null {
+  if (env.OPS_BUCKET) {
+    const prefix = env.OPS_R2_PREFIX;
+    return typeof prefix === 'string' && R2_PREFIX_PATTERN.test(prefix) ? { bucket: env.OPS_BUCKET, prefix } : null;
+  }
+  const site = siteBucketOf(env);
+  if (!site || typeof (site.bucket as Partial<OpsBucket>).put !== 'function') return null;
+  return { bucket: site.bucket as OpsBucket, prefix: site.prefix };
 }

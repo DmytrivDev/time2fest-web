@@ -170,18 +170,19 @@ export const opsRegistry: readonly OpsDomainRow[] = [
     domain: 'edge',
     title: 'Край',
     ownerWave: 'SPEC-22a',
-    reserved: true,
     alarms: [
       {
+        // Піднімає й шле в Telegram cron Worker'а краю (`workers/edge/src/originCheck.ts`), не сервер: сервер про свою
+        // смерть сказати не може. Ті самі слова — у `ORIGIN_DOWN_MEANING` / `ORIGIN_DOWN_ACTION` Worker'а.
         source: 'edge',
         code: 'origin-down',
         level: 'page',
-        meaning: 'Зовнішня перевірка не дістає сервер через край (зарезервовано, SPEC-22a).',
+        meaning: 'Зовнішня перевірка краю не дістає сервер 3 рази поспіль.',
         action: 'Перевірити вузол, тунель і стан сервера.',
         detailKeys: ['status'],
       },
     ],
-    metrics: [{ key: 'edge.originCheck', title: 'Зовнішня перевірка сервера', pendingNote: 'SPEC-22a' }],
+    metrics: [{ key: 'edge.originCheck', title: 'Зовнішня перевірка сервера' }],
   },
   {
     domain: 'live',
@@ -528,6 +529,14 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       },
       {
         source: 'ops',
+        code: 'emergency-deploy',
+        level: 'log',
+        meaning: 'Вихід на сервер під час заморозки (нічне вікно) за позначкою аварійного випуску.',
+        action: 'Переконатися, що аварійний випуск справді був потрібен; причину записано в запуску випуску.',
+        detailKeys: [],
+      },
+      {
+        source: 'ops',
         code: 'heartbeat-fallback-window',
         level: 'log',
         meaning: 'У каталозі немає поясів — вікно ночі взято за замовчуванням.',
@@ -798,6 +807,30 @@ export const opsRegistry: readonly OpsDomainRow[] = [
     ],
   },
   {
+    domain: 'realtime',
+    title: 'Realtime',
+    ownerWave: 'SPEC-22a',
+    alarms: [
+      {
+        source: 'realtime',
+        code: 'realtime/unavailable',
+        level: 'page',
+        meaning: 'API Centrifugo не відповідає три перевірки поспіль: чат і живі оновлення не доходять до людей.',
+        action: 'Перевірити контейнер Centrifugo і мережу вузла; перезапустити за нічною інструкцією.',
+        detailKeys: ['fails'],
+      },
+      {
+        source: 'realtime',
+        code: 'realtime/recovered',
+        level: 'log',
+        meaning: 'Centrifugo знову відповідає; тривалість простою — в деталях.',
+        action: 'Нічого; за потреби розібрати причину простою в журналі.',
+        detailKeys: ['downtimeMs'],
+      },
+    ],
+    metrics: [{ key: 'realtime.check', title: 'Перевірка realtime' }],
+  },
+  {
     domain: 'scheduler',
     title: 'Планувальник',
     ownerWave: 'SPEC-07',
@@ -1044,6 +1077,30 @@ export function assertOpsRegistry(rows: readonly OpsDomainRow[]): void {
 }
 
 assertOpsRegistry(opsRegistry);
+
+/**
+ * Тривоги `page`, що о нічній порі мають дійти до власника (SPEC-22a AC-12): повний перелік таблиці «що будить».
+ * Сканер реєстру падає, якщо елемент відсутній у реєстрі чи не `page`. Тости сезону (`mod/toasts_spend_*`) не входять.
+ */
+export const NIGHT_PAGE_KINDS: readonly { source: string; code: string }[] = [
+  { source: 'edge', code: 'origin-down' },
+  { source: 'scheduler', code: 'lag' },
+  { source: 'scheduler', code: 'lease_unreachable' },
+  { source: 'clock', code: 'edge-divergence' },
+  { source: 'payments', code: 'payments/autopause-long' },
+  { source: 'payments', code: 'payments/refund-due' },
+  { source: 'payments', code: 'payments/refund-overdue' },
+  { source: 'payments', code: 'payments/webhook-signature-burst' },
+  { source: 'payments', code: 'payments/unknown-order' },
+  { source: 'payments', code: 'payments/card-testing' },
+  { source: 'presence', code: 'presence/downtime' },
+  { source: 'live', code: 'live/statuses-stale' },
+  { source: 'live', code: 'live/quota-80' },
+  { source: 'mod', code: 'spend_80' },
+  { source: 'mail', code: 'mail/ceiling-80' },
+  { source: 'chat', code: 'chat/unavailable' },
+  { source: 'realtime', code: 'realtime/unavailable' },
+];
 
 const byKind = new Map<string, { domain: OpsDomainRow; alarm: OpsAlarmRow }>(
   opsRegistry.flatMap((domain) => domain.alarms.map((alarm) => [`${alarm.source}\u0000${alarm.code}`, { domain, alarm }] as const)),
