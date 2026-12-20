@@ -159,6 +159,18 @@ describe('import catalog', { timeout: 300_000 }, () => {
     expect(await counts()).toEqual(before);
   });
 
+  it('SPEC-22a S2: a plain import of a source with another season key is refused (a new season only via season:new)', async () => {
+    await run(true);
+    const dir = copyOfData((s) => {
+      (s as unknown as { season: string }).season = '2027-28';
+    });
+    const before = await counts();
+    const result = await run(true, dir);
+    expect(result.code).toBe(1);
+    expect(result.lines.join('\n')).toMatch(/season 2027-28 differs from the catalog season .+; a new season only via ops season:new/);
+    expect(await counts()).toEqual(before);
+  });
+
   it('AC-79: the CLI dry-runs in the rehearsal class without test doors', () => {
     // The local env file minus the doors switch, so the process has no `T2F_TEST_DOORS` at all.
     const local: Record<string, string> = {};

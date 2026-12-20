@@ -12,6 +12,7 @@
 import type { Logger } from '../ports';
 import type {
   CentrifugoApi,
+  CentrifugoInfoApi,
   CentrifugoPresenceApi,
   CentrifugoPublishInput,
   PresenceInfo,
@@ -61,7 +62,7 @@ function presenceEntries(result: Record<string, unknown>): PresenceInfo[] {
   return entries;
 }
 
-export function createCentrifugoApi({ url, apiKey, log }: CentrifugoApiOptions): CentrifugoApi & CentrifugoPresenceApi & { info(): Promise<'ok' | 'unavailable'> } {
+export function createCentrifugoApi({ url, apiKey, log }: CentrifugoApiOptions): CentrifugoApi & CentrifugoPresenceApi & CentrifugoInfoApi {
   const base = url.replace(/\/+$/, '');
 
   async function call(method: 'publish' | 'disconnect' | 'presence' | 'info', body: unknown): Promise<ApiReply> {

@@ -2,7 +2,8 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { ObjectStore } from '../../src/catalog/ports';
-import { edgeOriginBlock, ORIGIN_CHECK_KEY, ORIGIN_CHECK_STALE_MS, readOriginCheckRaw } from '../../src/ops/edgeOriginCheck';
+import { edgeOriginBlock, ORIGIN_CHECK_KEY, ORIGIN_CHECK_STALE_MS } from '../../src/domain/ops/edgeOriginBlock';
+import { readOriginCheckRaw } from '../../src/ops/edgeOriginCheck';
 import { buildOverview, type OverviewSources } from '../../src/ops/overview';
 import { OverviewSchema } from '../../src/ops/overviewSchema';
 import { findKind } from '../../src/registries/ops';

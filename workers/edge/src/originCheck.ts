@@ -239,24 +239,35 @@ export async function runOriginCheck(env: EdgeEnv, deps: OriginCheckDeps): Promi
   const prev = await readState(ops.bucket, key);
   const result = await checkOrigin(env.ORIGIN_URL, env.T2F_EDGE_SECRET, deps);
   const now = deps.now();
-  let { state, send } = nextState(prev, result, now);
-
-  if (send) {
-    const token = env.T2F_TELEGRAM_BOT_TOKEN;
-    const chatId = env.T2F_TELEGRAM_CHAT_ID;
-    if (token && chatId) {
-      const delivered = await sendTelegram(token, chatId, buildMessage(env.EDGE_ENV, send, now), deps);
-      if (delivered) state = afterDelivery(state, send);
-      log(`origin-check: ${send.kind} ${delivered ? 'delivered' : 'not delivered, retry on next check'}`);
-    } else {
-      log(`origin-check: ${send.kind} not sent (telegram not configured)`);
+  const { state, send } = nextState(prev, result, now);
+  const write = async (value: OriginCheckState): Promise<boolean> => {
+    try {
+      await ops.bucket.put(key, JSON.stringify(value), { httpMetadata: { contentType: 'application/json' } });
+      return true;
+    } catch {
+      log('origin-check: state write failed');
+      return false;
     }
-  }
+  };
 
-  try {
-    await ops.bucket.put(key, JSON.stringify(state), { httpMetadata: { contentType: 'application/json' } });
-  } catch {
-    log('origin-check: state write failed');
+  const token = env.T2F_TELEGRAM_BOT_TOKEN;
+  const chatId = env.T2F_TELEGRAM_CHAT_ID;
+  if (send && !(token && chatId)) log(`origin-check: ${send.kind} not sent (telegram not configured)`);
+  if (!send || !token || !chatId) {
+    await write(state);
+    return state;
   }
+  // Security review S6: the state that records this message (lastPageAt) is written before the send, and nothing is
+  // sent when that write fails — otherwise a broken R2 put would page on every check (no lastPageAt kept).
+  const recorded = afterDelivery(state, send);
+  if (!(await write(recorded))) {
+    log(`origin-check: ${send.kind} not sent (state write failed)`);
+    return state;
+  }
+  const delivered = await sendTelegram(token, chatId, buildMessage(env.EDGE_ENV, send, now), deps);
+  log(`origin-check: ${send.kind} ${delivered ? 'delivered' : 'not delivered, retry on next check'}`);
+  if (delivered) return recorded;
+  // Not delivered: put back the state without the message, so the next check retries (EC-6).
+  await write(state);
   return state;
 }

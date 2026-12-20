@@ -154,6 +154,48 @@ export function assertClass(cls, dryRun) {
   );
 }
 
+/** The compose service of the app on the node (`infra/ops/node/compose.yml`); its env holds the real class. */
+export const APP_SERVICE = 'server';
+/** Production hosts (security review S3); the rehearsal ones (`rehearsal.`, `o-rehearsal.`) are not on this list. */
+export const PRODUCTION_HOSTS = ['time2fest.com', 'www.time2fest.com', 'o.time2fest.com', 'admin.time2fest.com'];
+const PRODUCTION_WORDS = ['t2f_production', 'production'];
+
+/**
+ * The class the running app container reports (`printenv T2F_ENV`) must be `rehearsal` too: `T2F_ENV` of the shell
+ * alone could be set by mistake on the production node (security review S3).
+ * @param {string | undefined} containerCls trimmed output of `printenv T2F_ENV` in the app container
+ */
+export function assertContainerClass(containerCls) {
+  if (containerCls === 'rehearsal') return;
+  throw new FaultDrillError(
+    `refused: the app container «${APP_SERVICE}» reports class «${containerCls || '(none)'}» — a fault drill runs only on the rehearsal node`,
+    3,
+  );
+}
+
+/**
+ * Refuses any target that looks like production: a production host in `--base-url`, or `production` /
+ * `t2f_production` in the host, the compose project or the compose file path (security review S3).
+ * @param {{ baseUrl: string, composeProject: string, composeFile: string }} target
+ */
+export function assertNotProduction({ baseUrl, composeProject, composeFile }) {
+  const host = new URL(baseUrl).hostname.toLowerCase();
+  const hit =
+    (PRODUCTION_HOSTS.includes(host) && `host ${host}`) ||
+    [
+      ['host', host],
+      ['compose project', composeProject],
+      ['compose file', composeFile],
+    ]
+      .map(([what, value]) => {
+        const v = String(value ?? '').toLowerCase();
+        const word = PRODUCTION_WORDS.find((w) => v.includes(w));
+        return word ? `${what} «${value}» contains «${word}»` : '';
+      })
+      .find(Boolean);
+  if (hit) throw new FaultDrillError(`refused: production target (${hit}) — a fault drill runs only on the rehearsal node`, 3);
+}
+
 /** @param {string} dep */
 export function planFor(dep) {
   const service = CONTAINERS[dep];

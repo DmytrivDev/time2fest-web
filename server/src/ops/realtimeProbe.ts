@@ -2,18 +2,19 @@
  * Перевірка realtime (SPEC-22a AC-8…AC-11), ring 3 — лише порти, годинник стінний. Раз на 30 с під орендою
  * `ops-realtime` питає API Centrifugo (`info`); рішення про тривогу — чиста функція `nextRealtimeState`.
  * Метрика `realtime.check` — останній стан, який бачив цей процес.
+ * Серія невдач (streak) живе в пам'яті процесу: коли оренду перебирає інший процес, він рахує з нуля, тож тривога
+ * може прийти на кілька перевірок пізніше. Прийнятно: 31.12 працює один вузол (рецензія архітектури A5).
  */
 import { initialRealtimeState, nextRealtimeState, type RealtimeProbeState } from '../domain/ops/realtimeProbe';
 import type { Alarm } from '../ports';
+import type { CentrifugoInfoApi } from '../realtime/ports';
 import type { OpsLease } from './ports';
 
 export const REALTIME_EVERY_MS = 30_000;
 const LEASE_TTL_MS = 90_000;
 
 /** Клієнт перевірки; у тестах підміняється, тож Docker зупиняти не треба. */
-export interface RealtimeProbeClient {
-  info(): Promise<'ok' | 'unavailable'>;
-}
+export type RealtimeProbeClient = CentrifugoInfoApi;
 
 export interface RealtimeCheckStatus {
   state: 'unknown' | 'ok' | 'down';

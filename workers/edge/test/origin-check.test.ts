@@ -187,6 +187,29 @@ describe('origin check (SPEC-22a)', () => {
     expect(t.state()?.lastPageAt).toBe(t.now());
   });
 
+  it('security S6: the state with lastPageAt is written before the send; a failed R2 put sends nothing (no page spam)', async () => {
+    const t = setup();
+    for (let i = 0; i < 2; i++) await t.tick(503);
+    // At the send the R2 object already records the page.
+    let atSend: OriginCheckState | null = null;
+    const fetch = t.deps.fetch;
+    t.deps.fetch = async (input: string, init: RequestInit) => {
+      if (input.startsWith('https://api.telegram.org/')) atSend = t.state();
+      return fetch(input, init);
+    };
+    await t.tick(503);
+    expect(t.telegram()).toHaveLength(1);
+    expect(atSend).toMatchObject({ failStreak: 3, lastPageAt: t.now() });
+
+    // R2 put broken: every later check (past the 15 min repeat) sends nothing.
+    t.bucket.put = async () => {
+      throw new Error('r2 down');
+    };
+    for (let i = 0; i < 5; i++) await t.tick(503, 16 * MIN);
+    expect(t.telegram()).toHaveLength(1);
+    expect(t.logs.filter((l) => l.includes('not sent (state write failed)')).length).toBeGreaterThan(0);
+  });
+
   it('EC-3: streaks count checks, not minutes — a skipped cron minute gives no false page', async () => {
     const t = setup();
     await t.tick(503);

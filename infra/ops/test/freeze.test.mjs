@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { runFreezeGate } from '../freeze-gate.mjs';
-import { freezeGate, freezeState } from '../lib/freeze.mjs';
+import { freezeConfigError, freezeGate, freezeState } from '../lib/freeze.mjs';
 
 const cfg = JSON.parse(readFileSync(new URL('../freeze.config.json', import.meta.url), 'utf8'));
 const t = (iso) => Date.parse(iso);
@@ -52,5 +52,34 @@ describe('runFreezeGate', () => {
     expect(run('2026-12-31T12:00:00Z', {}).status).toBe(1);
     expect(run('2026-12-31T12:00:00Z', { T2F_DEPLOY_REASON: 'r', T2F_DEPLOY_EMERGENCY: 'true' }).status).toBe(0);
     expect(run('2026-12-01T00:00:00Z', {}).status).toBe(0);
+  });
+});
+
+describe('freeze config and summary (security review S4, S5, S9)', () => {
+  const io = (wrote = /** @type {string[]} */ ([])) => ({ out() {}, appendFile: (/** @type {string} */ _p, /** @type {string} */ t) => wrote.push(t) });
+  it('the shipped config is valid', () => expect(freezeConfigError(cfg)).toBeNull());
+  it('a bad or unordered config fails closed with exit 2', () => {
+    const bad = [
+      null,
+      { ...cfg, hardFrom: 'not a date' },
+      { ...cfg, hardUntil: undefined },
+      { ...cfg, hardFrom: cfg.hardUntil },
+      { ...cfg, fixesOnlyFrom: '2027-01-01T00:00:00Z' },
+      { ...cfg, fixesOnlyUntil: '2026-12-31T00:00:00Z' },
+    ];
+    for (const c of bad) {
+      expect(freezeConfigError(c), JSON.stringify(c)).not.toBeNull();
+      expect(runFreezeGate(['--now', '2026-06-01T00:00:00Z'], { T2F_DEPLOY_REASON: 'r', T2F_DEPLOY_EMERGENCY: 'true' }, { ...io(), config: /** @type {any} */ (c) })).toBe(2);
+    }
+  });
+  it('an emergency deploy is a prominent heading; the reason is inline code without backticks or breaks; no server alarm claimed', () => {
+    const wrote = /** @type {string[]} */ ([]);
+    const code = runFreezeGate(['--now', '2027-01-01T00:00:00Z'], { T2F_DEPLOY_REASON: 'fix `x`\n## hi', T2F_DEPLOY_EMERGENCY: 'true', GITHUB_STEP_SUMMARY: 's.md' }, io(wrote));
+    expect(code).toBe(0);
+    const text = wrote.join('');
+    expect(text).toContain('## EMERGENCY DEPLOY');
+    expect(text).toContain('Reason: `fix x ## hi`');
+    expect(text).not.toMatch(/^## hi/m);
+    expect(text).not.toContain('ops/emergency-deploy');
   });
 });

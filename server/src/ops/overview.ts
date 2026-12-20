@@ -5,7 +5,7 @@
  */
 import type { AlarmRecord, LogAlarmRecord } from '../alarms/ports';
 import { celebrationWindow } from '../domain/ops/schedule';
-import { edgeOriginBlock } from './edgeOriginCheck';
+import { edgeOriginBlock } from '../domain/ops/edgeOriginBlock';
 import { findKind, kindOf, opsRegistry } from '../registries/ops';
 import {
   BLOCK_KEYS,

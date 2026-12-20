@@ -114,6 +114,8 @@ describe('season transition (AC-30, AC-31, EC-5)', { timeout: 600_000 }, () => {
 
   it('AC-30: the real run creates the season, its zones and events, and a journal row; a repeat duplicates nothing', async () => {
     const eventsBefore = await count('events');
+    // audit-log is not wiped between runs on a reused slot database: count this run's rows only.
+    const journalBefore = await count('audit-log', { action: { equals: SEASON_NEW_ACTION } });
     const out = await season(true, FEB15);
     expect(out.code, out.lines.join('\n')).toBe(0);
     expect(await count('seasons')).toBe(2);
@@ -123,7 +125,7 @@ describe('season transition (AC-30, AC-31, EC-5)', { timeout: 600_000 }, () => {
     expect(await count('events', { eventId: { like: '_2027' } })).toBe(0);
     const zone = (await payload.find({ collection: 'zones' as never, where: { zoneId: { equals: 'utc+1400' } } as never, overrideAccess: true, depth: 0 })).docs[0] as unknown as { midnightUtc: string };
     expect(zone.midnightUtc).toBe('2027-12-31T10:00:00Z');
-    expect(await count('audit-log', { action: { equals: SEASON_NEW_ACTION } })).toBe(1);
+    expect(await count('audit-log', { action: { equals: SEASON_NEW_ACTION } })).toBe(journalBefore + 1);
 
     const before = await counts();
     const again = await season(true, FEB15);

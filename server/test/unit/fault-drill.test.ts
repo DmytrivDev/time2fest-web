@@ -6,7 +6,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { DEPS, FaultDrillError, assertClass, parseArgs, planFor } from '../../scripts/lib/faultDrill.mjs';
+import { readFileSync } from 'node:fs';
+import { DEPS, FaultDrillError, assertClass, assertContainerClass, assertNotProduction, parseArgs, planFor } from '../../scripts/lib/faultDrill.mjs';
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../scripts/fault-drill.mjs');
 
@@ -62,6 +63,38 @@ describe('fault-drill class guard (AC-24, [А6])', () => {
     const dry = run('test', ['--dry-run']);
     expect(dry.status).toBe(0);
     expect(JSON.parse(dry.stdout)).toMatchObject({ dep: 'redis', dryRun: true, ok: true });
+  });
+});
+
+describe('fault-drill production guard (security review S3)', () => {
+  const ok = { baseUrl: 'https://rehearsal.time2fest.com', composeProject: 't2f-node-rehearsal', composeFile: '/srv/t2f/compose.yml' };
+  it('refuses production hosts, and `production` / `t2f_production` in the host, compose project or file', () => {
+    for (const host of ['time2fest.com', 'www.time2fest.com', 'o.time2fest.com', 'admin.time2fest.com', 'production.example']) {
+      expect(() => assertNotProduction({ ...ok, baseUrl: `https://${host}` }), host).toThrow(FaultDrillError);
+    }
+    expect(() => assertNotProduction({ ...ok, composeProject: 't2f-node-production' })).toThrow(/compose project/);
+    expect(() => assertNotProduction({ ...ok, composeProject: 't2f_production' })).toThrow(/production/);
+    expect(() => assertNotProduction({ ...ok, composeFile: '/srv/production/compose.yml' })).toThrow(/compose file/);
+  });
+  it('lets the rehearsal hosts of workers/edge/wrangler.json and loopback through', () => {
+    const wrangler = readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../workers/edge/wrangler.json'), 'utf8');
+    const hosts = [...wrangler.matchAll(/https?:\/\/([a-z0-9.-]*rehearsal[a-z0-9.-]*)/g)].map((m) => m[1]!);
+    hosts.push('rehearsal.time2fest.com');
+    expect(hosts.length).toBeGreaterThan(1);
+    for (const host of hosts) expect(() => assertNotProduction({ ...ok, baseUrl: `https://${host}` }), host).not.toThrow();
+    expect(() => assertNotProduction({ ...ok, baseUrl: 'http://127.0.0.1:3000' })).not.toThrow();
+  });
+  it('the app container must report class rehearsal', () => {
+    expect(() => assertContainerClass('rehearsal')).not.toThrow();
+    for (const c of ['production', 'test', '', undefined]) expect(() => assertContainerClass(c), String(c)).toThrow(FaultDrillError);
+  });
+  it('the script refuses a production base URL even with T2F_ENV=rehearsal', () => {
+    const r = spawnSync(process.execPath, [SCRIPT, '--dep', 'redis', '--minutes', '1', '--base-url', 'https://o.time2fest.com', '--dry-run'], {
+      env: { ...process.env, T2F_ENV: 'rehearsal' },
+      encoding: 'utf8',
+    });
+    expect(r.status).toBe(3);
+    expect(r.stderr).toContain('production target');
   });
 });
 

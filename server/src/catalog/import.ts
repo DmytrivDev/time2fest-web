@@ -165,11 +165,20 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
   }
   const source = fromData(schedule.data, countries.data, prelaunch?.urlSlugs, prelaunch?.mainCityIds);
   const stored = await ports.store.read();
-  // SPEC-22a: after `ops season:new` the catalog holds a later season; an older source (a stale `data/schedule.json`)
-  // would carry it back a year. Refused; only `season:new` changes the season.
+  // SPEC-22a: only `ops season:new` (which checks EC-5) changes the season. A plain import whose source season differs
+  // from the stored one is refused: an older source (a stale `data/schedule.json`) would carry the catalog back a
+  // year, a newer one would skip the season:new checks (security review S2).
   const storedKey = stored.season?.key ?? '';
-  if (run.seasonKey === undefined && SEASON_KEY.test(storedKey) && SEASON_KEY.test(source.season.key) && source.season.key < storedKey) {
-    return { code: 1, lines: [`${SCHEDULE_FILE}: season ${source.season.key} is older than the catalog season ${storedKey}`] };
+  if (run.seasonKey === undefined && stored.season && source.season.key !== storedKey) {
+    const older = SEASON_KEY.test(storedKey) && SEASON_KEY.test(source.season.key) && source.season.key < storedKey;
+    return {
+      code: 1,
+      lines: [
+        older
+          ? `${SCHEDULE_FILE}: season ${source.season.key} is older than the catalog season ${storedKey}`
+          : `${SCHEDULE_FILE}: season ${source.season.key} differs from the catalog season ${storedKey}; a new season only via ops season:new`,
+      ],
+    };
   }
   const rows = prelaunch ? source.rows : withStoredPrelaunch(source.rows, stored);
   const plan = planImport(rows, dbRowsOf(stored));

@@ -16,15 +16,17 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { FaultDrillError, assertClass, parseArgs, planFor } from './lib/faultDrill.mjs';
+import { APP_SERVICE, FaultDrillError, assertClass, assertContainerClass, assertNotProduction, parseArgs, planFor } from './lib/faultDrill.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COMPOSE_FILE = process.env.T2F_COMPOSE_FILE ?? path.resolve(HERE, '../../docker-compose.yml');
 const say = (line) => process.stderr.write(`${line}\n`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const COMPOSE_PROJECT = process.env.T2F_COMPOSE_PROJECT ?? 't2f';
+
 function compose(...args) {
-  return execFileSync('docker', ['compose', '-p', process.env.T2F_COMPOSE_PROJECT ?? 't2f', '-f', COMPOSE_FILE, ...args], { stdio: 'pipe', encoding: 'utf8', timeout: 120_000 });
+  return execFileSync('docker', ['compose', '-p', COMPOSE_PROJECT, '-f', COMPOSE_FILE, ...args], { stdio: 'pipe', encoding: 'utf8', timeout: 120_000 });
 }
 
 async function waitHealthy(service) {
@@ -58,6 +60,8 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const cls = process.env.T2F_ENV;
   assertClass(cls, args.dryRun);
+  // Security review S3: never a production target, whatever the shell says.
+  assertNotProduction({ baseUrl: args.baseUrl, composeProject: COMPOSE_PROJECT, composeFile: COMPOSE_FILE });
   const plan = planFor(args.dep);
   /** @type {any} */
   const report = { dep: args.dep, class: cls, dryRun: args.dryRun, minutes: args.minutes, baseUrl: args.baseUrl, startedAt: new Date().toISOString(), plan, samples: [], recovery: [], ok: false };
@@ -72,11 +76,37 @@ async function main() {
     return 0;
   }
 
+  // Security review S3: the running app container must report the rehearsal class as well (real runs only).
+  let containerCls = '';
+  try {
+    containerCls = compose('exec', '-T', APP_SERVICE, 'printenv', 'T2F_ENV').trim();
+  } catch {
+    containerCls = '';
+  }
+  assertContainerClass(containerCls);
+
   let cut = false;
+  // S8: Ctrl+C or a kill during the drill starts the stopped container again before exiting.
+  const onSignal = (signal) => {
+    if (cut && plan.kind === 'container') {
+      try {
+        compose('start', plan.service);
+        say(`${signal}: started ${plan.service} again`);
+      } catch (err) {
+        say(`${signal}: could not start ${plan.service}: ${String(err?.message ?? err)}`);
+      }
+    } else if (cut) {
+      say(`${signal}: lift the manual cut of ${plan.external.what}`);
+    }
+    process.exit(130);
+  };
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
   try {
     if (plan.kind === 'container') {
-      compose('stop', plan.service);
+      // S8: marked before the stop, so a stop that half-succeeds is still started again.
       cut = true;
+      compose('stop', plan.service);
       say(`stopped ${plan.service}`);
     } else {
       await waitEnter(`manual step: cut ${plan.external.what}: ${plan.external.how}. Press Enter when done.`);

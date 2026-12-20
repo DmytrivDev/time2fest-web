@@ -529,14 +529,6 @@ export const opsRegistry: readonly OpsDomainRow[] = [
       },
       {
         source: 'ops',
-        code: 'emergency-deploy',
-        level: 'log',
-        meaning: 'Вихід на сервер під час заморозки (нічне вікно) за позначкою аварійного випуску.',
-        action: 'Переконатися, що аварійний випуск справді був потрібен; причину записано в запуску випуску.',
-        detailKeys: [],
-      },
-      {
-        source: 'ops',
         code: 'heartbeat-fallback-window',
         level: 'log',
         meaning: 'У каталозі немає поясів — вікно ночі взято за замовчуванням.',

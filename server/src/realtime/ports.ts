@@ -90,6 +90,11 @@ export interface CentrifugoPresenceApi {
   presence(channel: string): Promise<PresenceOutcome>;
 }
 
+/** Centrifugo's `info` call (SPEC-22a AC-8): does the node answer its API. Never throws. */
+export interface CentrifugoInfoApi {
+  info(): Promise<'ok' | 'unavailable'>;
+}
+
 /** Timers, substituted by a manual scheduler in tests. */
 export interface Scheduler {
   setTimeout(fn: () => void, ms: number): unknown;

@@ -16,6 +16,7 @@ import { readSnapshot } from '../site/snapshot';
 import { festivalDepsOf } from './processDeps';
 import { createPayloadBackupRuns } from './payloadOps';
 import { readOriginCheckRaw } from '../ops/edgeOriginCheck';
+import { createS3ObjectStore } from './s3';
 
 const PERCENT = 100;
 const CONTEXT = { t2fTrusted: true, t2fInternal: true };
@@ -149,9 +150,27 @@ export async function overviewSourcesOf(deps: Deps): Promise<OverviewSources> {
       return spendJobOf(deps, deps.ops, payload).rows(now);
     },
     async edgeOriginCheck() {
-      // The same R2 store and prefix as the catalog copy (`deps.catalogCopy`); no bucket configured → no data.
-      const r2 = deps.catalogCopy?.();
-      return readOriginCheckRaw(r2?.objects, r2?.prefix);
+      // The prefix and credentials of the catalog copy (`deps.catalogCopy`); the bucket is T2F_R2_OPS_BUCKET when set
+      // (production keeps the state out of the backup bucket, security review S1), else the catalog bucket. No bucket
+      // configured or a failed read → `null`, i.e. the block shows «no data», never an error.
+      try {
+        const r2 = deps.catalogCopy?.();
+        if (!r2) return null;
+        const v = deps.env.vars;
+        const opsBucket = v.T2F_R2_OPS_BUCKET;
+        const objects =
+          opsBucket && v.T2F_R2_ENDPOINT && v.T2F_R2_ACCESS_KEY_ID && v.T2F_R2_SECRET_ACCESS_KEY
+            ? createS3ObjectStore({
+                endpoint: String(v.T2F_R2_ENDPOINT),
+                bucket: String(opsBucket),
+                accessKeyId: String(v.T2F_R2_ACCESS_KEY_ID),
+                secretAccessKey: String(v.T2F_R2_SECRET_ACCESS_KEY),
+              })
+            : r2.objects;
+        return await readOriginCheckRaw(objects, r2.prefix);
+      } catch {
+        return null;
+      }
     },
     realtime: () => deps.realtimeProbe?.status() ?? { state: 'unknown', lastCheckAt: null, failStreak: 0, downSince: null },
   };

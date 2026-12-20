@@ -8,6 +8,31 @@
  * @typedef {'open' | 'fixes-only' | 'hard'} FreezeState
  */
 
+const KEYS = /** @type {const} */ (['fixesOnlyFrom', 'hardFrom', 'hardUntil', 'fixesOnlyUntil']);
+
+/**
+ * Перевірка конфігурації (рецензія безпеки S4): усі чотири часи — дійсні дати ISO і впорядковані
+ * fixesOnlyFrom ≤ hardFrom < hardUntil ≤ fixesOnlyUntil. Інакше — текст помилки (ворота закриваються).
+ * @param {unknown} cfg
+ * @returns {string | null} null — конфігурація правильна
+ */
+export function freezeConfigError(cfg) {
+  if (cfg === null || typeof cfg !== 'object') return 'freeze: config is not an object';
+  const c = /** @type {Record<string, unknown>} */ (cfg);
+  /** @type {number[]} */
+  const t = [];
+  for (const k of KEYS) {
+    const ms = typeof c[k] === 'string' ? Date.parse(/** @type {string} */ (c[k])) : Number.NaN;
+    if (!Number.isFinite(ms)) return `freeze: config ${k} is not a valid time`;
+    t.push(ms);
+  }
+  const [fixesOnlyFrom, hardFrom, hardUntil, fixesOnlyUntil] = /** @type {[number, number, number, number]} */ (t);
+  if (!(fixesOnlyFrom <= hardFrom && hardFrom < hardUntil && hardUntil <= fixesOnlyUntil)) {
+    return 'freeze: config times are out of order (need fixesOnlyFrom <= hardFrom < hardUntil <= fixesOnlyUntil)';
+  }
+  return null;
+}
+
 /**
  * @param {number | Date} nowMs
  * @param {FreezeConfig} cfg

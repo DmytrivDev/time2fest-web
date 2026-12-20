@@ -88,7 +88,9 @@ describe('wrangler.json', () => {
   });
 
   it('SPEC-22a: production writes the ops state through OPS_BUCKET (its bucket, prefix `production/`), nowhere else', () => {
-    expect(config.env.production!.r2_buckets).toEqual([{ binding: 'OPS_BUCKET', bucket_name: BUCKETS.production }]);
+    // Security review S1: a dedicated ops bucket, never the R/W catalog/backup bucket `time2fest-prod`.
+    expect(config.env.production!.r2_buckets).toEqual([{ binding: 'OPS_BUCKET', bucket_name: 'time2fest-prod-ops' }]);
+    expect(JSON.stringify(config.env.production!.r2_buckets)).not.toContain(`"${BUCKETS.production}"`);
     expect(config.env.production!.vars?.OPS_R2_PREFIX).toBe('production/');
     expect(config.env.production!.vars?.OPS_R2_PREFIX).toMatch(R2_PREFIX_PATTERN);
     for (const name of ['test', 'rehearsal', 'prelaunch'] as const) {
