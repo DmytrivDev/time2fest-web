@@ -96,7 +96,7 @@ describe('deploy workflow', () => {
   };
 
   it('S11: SSH material is written after the install, right before the deploy, and removed last', () => {
-    expect(steps()).toEqual(['actions/checkout', 'actions/setup-node', 'Install pnpm', 'Install dependencies', 'SSH material', 'Deploy', 'Remove SSH material']);
+    expect(steps()).toEqual(['actions/checkout', 'actions/setup-node', 'Freeze gate', 'Install pnpm', 'Install dependencies', 'SSH material', 'Deploy', 'Remove SSH material']);
   });
 
   it('S2: the last step removes the SSH material whatever the outcome', () => {
