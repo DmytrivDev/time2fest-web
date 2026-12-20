@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// @ts-nocheck — a hand-run CLI; the typed logic is scripts/lib/faultDrill.mjs
 /**
  * SPEC-22a AC-24 / [А6] — the NFR-14 fault drill on the rehearsal node. Run by hand, only in class `rehearsal`
  * (`T2F_ENV=rehearsal`); in any other class it refuses with a non-zero exit (class `test` only with `--dry-run`).
@@ -20,15 +19,19 @@ import { APP_SERVICE, FaultDrillError, assertClass, assertContainerClass, assert
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const COMPOSE_FILE = process.env.T2F_COMPOSE_FILE ?? path.resolve(HERE, '../../docker-compose.yml');
+/** @param {string} line */
 const say = (line) => process.stderr.write(`${line}\n`);
+/** @param {number} ms */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const COMPOSE_PROJECT = process.env.T2F_COMPOSE_PROJECT ?? 't2f';
 
+/** @param {...string} args */
 function compose(...args) {
   return execFileSync('docker', ['compose', '-p', COMPOSE_PROJECT, '-f', COMPOSE_FILE, ...args], { stdio: 'pipe', encoding: 'utf8', timeout: 120_000 });
 }
 
+/** @param {string} service */
 async function waitHealthy(service) {
   const id = compose('ps', '-q', service).trim();
   for (let i = 0; i < 120; i += 1) {
@@ -39,16 +42,18 @@ async function waitHealthy(service) {
   return false;
 }
 
+/** @param {string} baseUrl @param {{ path: string, expect: number[] }} p */
 async function probe(baseUrl, p) {
   const started = Date.now();
   try {
     const res = await fetch(baseUrl + p.path, { signal: AbortSignal.timeout(10_000) });
     return { path: p.path, status: res.status, expected: p.expect, ok: p.expect.includes(res.status), ms: Date.now() - started };
   } catch (err) {
-    return { path: p.path, status: null, expected: p.expect, ok: false, ms: Date.now() - started, error: String(err?.message ?? err) };
+    return { path: p.path, status: null, expected: p.expect, ok: false, ms: Date.now() - started, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
+/** @param {string} prompt */
 async function waitEnter(prompt) {
   say(prompt);
   const rl = readline.createInterface({ input: process.stdin });
@@ -70,7 +75,7 @@ async function main() {
   say('expected NFR-14 behaviour:');
   for (const line of plan.checklist) say(`  - ${line}`);
   if (args.dryRun) {
-    say(plan.kind === 'container' ? `  would run: docker compose stop ${plan.service}, probe, start ${plan.service}` : `  would ask the operator to cut ${plan.external.what}`);
+    say(plan.kind === 'container' ? `  would run: docker compose stop ${plan.service}, probe, start ${plan.service}` : `  would ask the operator to cut ${plan.external?.what}`);
     report.ok = true;
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     return 0;
@@ -87,16 +92,17 @@ async function main() {
 
   let cut = false;
   // S8: Ctrl+C or a kill during the drill starts the stopped container again before exiting.
+  /** @param {NodeJS.Signals} signal */
   const onSignal = (signal) => {
     if (cut && plan.kind === 'container') {
       try {
-        compose('start', plan.service);
+        compose('start', String(plan.service));
         say(`${signal}: started ${plan.service} again`);
       } catch (err) {
-        say(`${signal}: could not start ${plan.service}: ${String(err?.message ?? err)}`);
+        say(`${signal}: could not start ${plan.service}: ${err instanceof Error ? err.message : String(err)}`);
       }
     } else if (cut) {
-      say(`${signal}: lift the manual cut of ${plan.external.what}`);
+      say(`${signal}: lift the manual cut of ${plan.external?.what}`);
     }
     process.exit(130);
   };
@@ -106,10 +112,10 @@ async function main() {
     if (plan.kind === 'container') {
       // S8: marked before the stop, so a stop that half-succeeds is still started again.
       cut = true;
-      compose('stop', plan.service);
+      compose('stop', String(plan.service));
       say(`stopped ${plan.service}`);
     } else {
-      await waitEnter(`manual step: cut ${plan.external.what}: ${plan.external.how}. Press Enter when done.`);
+      await waitEnter(`manual step: cut ${plan.external?.what}: ${plan.external?.how}. Press Enter when done.`);
       cut = true;
     }
     const end = Date.now() + args.minutes * 60_000;
@@ -125,8 +131,8 @@ async function main() {
   } finally {
     if (cut) {
       if (plan.kind === 'container') {
-        compose('start', plan.service);
-        report.restarted = await waitHealthy(plan.service);
+        compose('start', String(plan.service));
+        report.restarted = await waitHealthy(String(plan.service));
         say(`started ${plan.service}: ${report.restarted ? 'healthy' : 'NOT healthy'}`);
       } else {
         await waitEnter('manual step: lift the cut, then press Enter.');
@@ -136,7 +142,7 @@ async function main() {
   await sleep(5_000);
   for (const p of plan.probes) report.recovery.push(await probe(args.baseUrl, { ...p, expect: [200] }));
   report.finishedAt = new Date().toISOString();
-  report.ok = report.samples.every((s) => s.ok) && report.recovery.every((r) => r.ok) && (plan.kind !== 'container' || report.restarted === true);
+  report.ok = report.samples.every((/** @type {{ ok: boolean }} */ s) => s.ok) && report.recovery.every((/** @type {{ ok: boolean }} */ r) => r.ok) && (plan.kind !== 'container' || report.restarted === true);
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   return report.ok ? 0 : 1;
 }
