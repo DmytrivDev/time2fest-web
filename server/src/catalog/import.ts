@@ -47,7 +47,16 @@ export interface ImportRun {
   apply: boolean;
   /** The parsed content of a source file; throws when it cannot be read. */
   readSource(file: string): unknown;
+  /**
+   * SPEC-22a [А7] (`ops season:new`): the source is a NEW season with this key. The run creates its season record
+   * (the old one stays, for the old season's stamps, ratings and schedule) and writes a `catalog.season-new` row.
+   */
+  seasonKey?: string;
 }
+
+/** The journal action of a season created by `ops season:new` (AC-30). */
+export const SEASON_NEW_ACTION = 'catalog.season-new';
+const SEASON_KEY = /^\d{4}-\d{2}$/;
 
 export interface ImportResult {
   code: 0 | 1;
@@ -156,6 +165,12 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
   }
   const source = fromData(schedule.data, countries.data, prelaunch?.urlSlugs, prelaunch?.mainCityIds);
   const stored = await ports.store.read();
+  // SPEC-22a: after `ops season:new` the catalog holds a later season; an older source (a stale `data/schedule.json`)
+  // would carry it back a year. Refused; only `season:new` changes the season.
+  const storedKey = stored.season?.key ?? '';
+  if (run.seasonKey === undefined && SEASON_KEY.test(storedKey) && SEASON_KEY.test(source.season.key) && source.season.key < storedKey) {
+    return { code: 1, lines: [`${SCHEDULE_FILE}: season ${source.season.key} is older than the catalog season ${storedKey}`] };
+  }
   const rows = prelaunch ? source.rows : withStoredPrelaunch(source.rows, stored);
   const plan = planImport(rows, dbRowsOf(stored));
   const lines = reportLines(plan);
@@ -209,7 +224,8 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
     const changed = plan.counts.add + plan.counts.change + removed.length;
     let version: string | undefined;
     let published = false;
-    const season = stored.season;
+    const fresh = run.seasonKey !== undefined && stored.season?.key !== run.seasonKey;
+    const season = fresh ? null : stored.season;
     if (changed > 0 || !season) {
       // The source's time, unless the catalog is already at or past it (an admin change bumped it): then one second on.
       const generatedAt =
@@ -218,7 +234,7 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
           : source.season.generatedAt;
       await ports.store.writeSeason(tx, {
         ...(season ? { id: season.id } : {}),
-        key: season?.key ?? source.season.key,
+        key: season?.key ?? run.seasonKey ?? source.season.key,
         generatedAt,
         tzdbVersion: source.season.tzdbVersion,
       });
@@ -226,6 +242,17 @@ export async function importCatalog(ports: CatalogImportPorts, run: ImportRun): 
       await ports.siteVersion?.bumpVersion(tx);
       await ports.publisher.publish(tx, CATALOG_CHANGED_TOPIC, CatalogChangedSchema.parse({ version, at: generatedAt }));
       published = true;
+    }
+    if (fresh) {
+      await ports.journal.append(tx, {
+        actor: { kind: 'system', id: 'import', label: 'ops season:new' },
+        action: SEASON_NEW_ACTION,
+        target: { collection: 'seasons', id: run.seasonKey! },
+        at: ports.clock.now(),
+        before: stored.season ? { key: stored.season.key } : null,
+        after: { key: run.seasonKey!, ...plan.counts, remove: plan.removals.length },
+        revertOf: null,
+      });
     }
     await ports.journal.append(tx, {
       actor: { kind: 'system', id: 'import', label: 'import' },

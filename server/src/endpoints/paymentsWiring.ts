@@ -8,6 +8,7 @@
  * Ports: the rights pool, the server clock, the site record, personal channels through `deps.realtime.publisher`
  * (the same path as the session and chat events; `eventsOf` is the internal events port), mail through `mailOf`.
  */
+import { saleEndAt } from '../domain/payments/saleWindow';
 import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import { rightsDbOf } from '../auth/pool';
@@ -122,7 +123,8 @@ function build(deps: Deps): PaymentsBundle {
     now,
     creem,
     site: () => siteOf(deps).store.read(),
-    saleEnd: () => saleEnd,
+    // SPEC-22a AC-28: after the holiday the sale reopens for the next one (its sale end, a year on).
+    saleEnd: () => saleEndAt(now(), saleEnd, seasonCtxOf(deps)),
     passes: { passOwnedByEmail: (email) => passes().passOwnedByEmail(email), view: (input) => passes().view(input) },
     cardTesting,
     publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),

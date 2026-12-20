@@ -13,6 +13,10 @@
  *                                           завантажити копію, перевірити sha256 і id ключа, розшифрувати потоком у
  *                                           `pg_restore` ПОРОЖНЬОЇ цілі (AC-53, AC-55, AC-59). Читає лише `T2F_R2_*`,
  *                                           `T2F_BACKUP_KEY`, `DATABASE_URI`, `T2F_RESTORE_TMP`, `T2F_ENV`.
+ *   season:new --key <рік свята> [--dry-run] [--source-dir <dir>]
+ *                                           новий сезон каталогу через `import catalog` (SPEC-22a [А7], AC-30, EC-5):
+ *                                           сухий прогін — звіт без змін; відмова (2), поки не минуло вікно свята
+ *                                           поточного сезону; повтор нічого не дублює.
  *
  * Вихід: 0 — зроблено; 2 — відмова (аргументи, середовище, ціль не порожня, оренда зайнята, копія не налаштована);
  * 3 — перевірка копії не пройшла (`sha256|key-id|auth|size`, тимчасові файли прибрано); 1 — збій. Жодне значення
@@ -41,7 +45,8 @@ const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 
 export const OPS_USAGE =
   'usage: ops status | backup-now | restore-record --at <ISO> --key <k> --duration-ms <n> [--loss-ms <n>] --result ok|failed --target <t> | ' +
-  'spend-record server --hours <n> --usd-per-hour <r> --reason <text> | restore-pull [--key <k|latest>] [--manifest-only]';
+  'spend-record server --hours <n> --usd-per-hour <r> --reason <text> | restore-pull [--key <k|latest>] [--manifest-only] | ' +
+  'season:new --key <year> [--dry-run] [--source-dir <dir>]';
 
 export const RESTORE_RECORD_ACTION = 'ops.restore-record';
 export const SPEND_RECORD_ACTION = 'ops.spend-record';
@@ -60,7 +65,8 @@ export type OpsCommand =
   | { cmd: 'backup-now' }
   | { cmd: 'restore-record'; run: RestoreRun }
   | { cmd: 'spend-record'; hours: number; usdPerHour: number; reason: string }
-  | { cmd: 'restore-pull'; ref: string; manifestOnly: boolean };
+  | { cmd: 'restore-pull'; ref: string; manifestOnly: boolean }
+  | { cmd: 'season:new'; year: string; apply: boolean; sourceDir: string };
 
 type Parsed = { ok: true; command: OpsCommand } | { ok: false; message: string };
 
@@ -136,6 +142,14 @@ export function parseOpsArgs(argv: readonly string[]): Parsed {
       if (!BACKUP_REF.test(ref)) return bad('--key must be a backup key, a stamp or latest');
       return { ok: true, command: { cmd: 'restore-pull', ref, manifestOnly: f.has('manifest-only') } };
     }
+    case 'season:new': {
+      const f = flagsOf(rest, ['key', 'source-dir'], ['dry-run']);
+      if (typeof f === 'string') return bad(f);
+      const year = f.get('key') ?? '';
+      if (!/^\d{4}$/.test(year)) return bad('--key must be a 4-digit holiday year');
+      const sourceDir = path.resolve(f.get('source-dir') ?? path.join(serverDir, '../data'));
+      return { ok: true, command: { cmd: 'season:new', year, apply: !f.has('dry-run'), sourceDir } };
+    }
     default:
       return bad('unknown command');
   }
@@ -147,6 +161,8 @@ export interface OpsCliPorts {
   backupNow(now: number): Promise<BackupOutcome | { result: 'held-elsewhere' }>;
   recordRestore(run: RestoreRun, now: number): Promise<void>;
   recordSpend(hours: number, usdPerHour: number, reason: string, now: number): Promise<void>;
+  /** SPEC-22a AC-30: `season:new` over the catalog import ports. */
+  seasonNew(year: string, apply: boolean, sourceDir: string): Promise<{ code: 0 | 1 | 2; lines: string[] }>;
   close(): Promise<void>;
 }
 
@@ -261,6 +277,11 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
         await ports.recordSpend(command.hours, command.usdPerHour, command.reason, now);
         io.out(JSON.stringify({ ok: true, recorded: 'server', period: monthPeriod(now), hours: command.hours, usd: command.hours * command.usdPerHour }));
         return 0;
+      case 'season:new': {
+        const out = await ports.seasonNew(command.year, command.apply, command.sourceDir);
+        for (const line of out.lines) (out.code === 0 ? io.out : io.err)(line);
+        return out.code;
+      }
     }
   } finally {
     await ports.close();
@@ -315,6 +336,11 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
       // `capacity night` records 0 h with the hourly rate ([П-6]): a journal line, no counter change.
       if (hours > 0) await spendMod.recordServerHours(payloadOps.createPayloadSpendCounters(payload), hours, usdPerHour, now);
       await journalOf('spend-counters').line(SPEND_RECORD_ACTION, `server:${monthPeriod(now)}`, { hours, usdPerHour, reason }, now);
+    },
+    async seasonNew(year, apply, sourceDir) {
+      const [{ catalogImportPortsOf }, { newSeason }] = await Promise.all([import('../registries/imports'), import('../catalog/seasonNew')]);
+      const readSource = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(sourceDir, file), 'utf8'));
+      return newSeason(await catalogImportPortsOf(deps), { apply, year, readSource });
     },
     close: () =>
       payload()
