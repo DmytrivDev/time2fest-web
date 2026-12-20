@@ -262,6 +262,24 @@ export function OpsView({ overview, message, onAcknowledge }: OpsViewProps) {
             </div>
           )}
         </Block>
+        <Block id="realtime" title={T.blocks.realtime} unavailable={b.realtime === null} red={b.realtime?.state === 'down'}>
+          {b.realtime && (
+            <div className="t2f-metrics">
+              <M
+                testId="ops-realtime-check"
+                title={b.realtime.state === 'unknown' ? T.realtimeUnknown : b.realtime.state === 'ok' ? T.realtimeOk : T.realtimeDown}
+                value={when(b.realtime.lastCheckAt)}
+                note={[
+                  T.realtimeLastCheck,
+                  b.realtime.state === 'down' ? `${T.realtimeFailStreak}: ${b.realtime.failStreak}` : '',
+                  b.realtime.downSince && b.realtime.state === 'down' ? `${T.realtimeDownSince} ${when(b.realtime.downSince)}` : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+            </div>
+          )}
+        </Block>
         <Block id="edge" title={T.blocks.edge} unavailable={b.edge === null} red={b.edge?.state === 'fail' && b.edge.failStreak >= 3}>
           {b.edge && (
             <div className="t2f-metrics">
