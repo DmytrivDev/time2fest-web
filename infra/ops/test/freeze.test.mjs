@@ -5,6 +5,7 @@ import { runFreezeGate } from '../freeze-gate.mjs';
 import { freezeConfigError, freezeGate, freezeState } from '../lib/freeze.mjs';
 
 const cfg = JSON.parse(readFileSync(new URL('../freeze.config.json', import.meta.url), 'utf8'));
+/** @param {string} iso */
 const t = (iso) => Date.parse(iso);
 
 describe('freezeState', () => {
@@ -38,6 +39,7 @@ describe('freezeGate', () => {
 
 describe('runFreezeGate', () => {
   it('writes the summary and returns 0 on allow, emergency noted', () => {
+    /** @type {[string, string][]} */
     const wrote = [];
     const code = runFreezeGate(['--now', '2027-01-01T00:00:00Z'], { T2F_DEPLOY_REASON: 'down', T2F_DEPLOY_EMERGENCY: 'true', GITHUB_STEP_SUMMARY: 's.md' }, { out() {}, appendFile: (p, s) => wrote.push([p, s]) });
     expect(code).toBe(0);
@@ -47,6 +49,7 @@ describe('runFreezeGate', () => {
     expect(runFreezeGate(['--now', '2027-01-01T00:00:00Z'], {}, { out() {} })).toBe(1);
   });
   it('CLI exits 1 on deny and 0 when open', () => {
+    /** @param {string} now @param {Record<string, string>} env */
     const run = (now, env) =>
       spawnSync(process.execPath, [new URL('../freeze-gate.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), '--now', now], { env: { ...process.env, T2F_DEPLOY_REASON: '', T2F_DEPLOY_EMERGENCY: '', GITHUB_STEP_SUMMARY: '', ...env }, encoding: 'utf8' });
     expect(run('2026-12-31T12:00:00Z', {}).status).toBe(1);
