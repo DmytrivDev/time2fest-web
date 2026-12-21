@@ -1,5 +1,6 @@
 // Викладає передстартовий сайт (out-prelaunch) у Worker t2f-prelaunch.
-//   node workers/prelaunch/scripts/deploy.mjs [--dry-run]
+//   node workers/prelaunch/scripts/deploy.mjs [--dry-run] [--over-full-site]
+// Якщо в Worker'і вже є повна версія сайту (мітка full-site, SPEC-22b) — відмова з кодом 4 без --over-full-site.
 // Перед викладенням дописує в out-prelaunch/_headers правило для технічної адреси *.workers.dev:
 // `X-Robots-Tag: noindex` лише для цього хоста (на time2fest.com не діє). Маршрутів і власних доменів у
 // wrangler.json немає — цей скрипт домену не торкається; домен підключається окремо (етап 2, docs/services/cloudflare.md).
@@ -8,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OVER_FULL_SITE_FLAG, guardDecision } from './fullSiteGuard.mjs';
 
 const PKG = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = path.resolve(PKG, '..', '..');
@@ -46,7 +48,31 @@ if (!process.env.CLOUDFLARE_API_TOKEN) {
   console.error('deploy: немає CLOUDFLARE_API_TOKEN у середовищі');
   process.exit(1);
 }
+const dryRun = process.argv.includes('--dry-run');
+// Запобіжник SPEC-22b: після завантаження повної версії (мітка full-site) — лише з явним прапорцем.
+if (!dryRun) {
+  const list = spawnSync(process.execPath, [WRANGLER_JS, 'versions', 'list', '--json', '-c', path.join(PKG, 'wrangler.json')], {
+    cwd: PKG,
+    env: process.env,
+    encoding: 'utf8',
+  });
+  let listed;
+  if (list.status !== 0) listed = { ok: false, error: `wrangler versions list: код ${list.status}` };
+  else {
+    try {
+      listed = { ok: true, versions: JSON.parse(list.stdout) };
+    } catch {
+      listed = { ok: false, error: 'wrangler versions list: не JSON' };
+    }
+  }
+  const d = guardDecision({ listed, flag: process.argv.includes(OVER_FULL_SITE_FLAG) });
+  if (!d.allow) {
+    console.error('deploy: ' + d.reason);
+    process.exit(4);
+  }
+  if (d.note) console.error('deploy: ' + d.note);
+}
 const args = [WRANGLER_JS, 'deploy', '-c', path.join(PKG, 'wrangler.json')];
-if (process.argv.includes('--dry-run')) args.push('--dry-run');
+if (dryRun) args.push('--dry-run');
 const r = spawnSync(process.execPath, args, { cwd: PKG, stdio: 'inherit', env: process.env });
 process.exit(r.status ?? 1);
