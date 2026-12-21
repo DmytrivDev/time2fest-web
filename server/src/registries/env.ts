@@ -123,6 +123,9 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'T2F_R2_ACCESS_KEY_ID', schema: z.string().min(1).optional(), secret: true, requiredIn: REQ },
       { name: 'T2F_R2_BUCKET', schema: z.string().min(1).optional(), isolated: true, requiredIn: REQ },
       { name: 'T2F_R2_ENDPOINT', schema: z.url().optional(), isolated: true, requiredIn: REQ },
+      // SPEC-22a (security review S1): bucket of the edge origin-check state (production: `time2fest-prod-ops`);
+      // same endpoint and keys as T2F_R2_BUCKET; absent → the catalog bucket (rehearsal).
+      { name: 'T2F_R2_OPS_BUCKET', schema: z.string().min(1).optional(), isolated: true },
       { name: 'T2F_R2_PREFIX', schema: z.string().regex(/^[a-z0-9_]+\/$/).optional(), requiredIn: REQ },
       { name: 'T2F_R2_SECRET_ACCESS_KEY', schema: z.string().min(1).optional(), secret: true, requiredIn: REQ },
     ],

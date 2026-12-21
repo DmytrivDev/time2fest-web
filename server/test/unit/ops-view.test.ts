@@ -57,6 +57,19 @@ describe('overview and OpsView', () => {
     expect(out).toContain('data-testid="ops-ack-2"');
   });
 
+  it('SPEC-22a AC-11: the realtime block renders unknown by default and red «down» with the streak after failed checks', async () => {
+    const unknown = await html();
+    expect(unknown).toContain('data-testid="ops-realtime"');
+    expect(unknown).toContain('data-testid="ops-realtime-check"');
+    expect(unknown).toContain('ще не перевірявся');
+    const down = await html({ realtime: () => ({ state: 'down', lastCheckAt: NOW - 5_000, failStreak: 4, downSince: NOW - 60_000 }) });
+    expect(down).toContain('доставка не працює');
+    expect(down).toContain('невдалих поспіль: 4');
+    const ok = await html({ realtime: () => ({ state: 'ok', lastCheckAt: NOW - 5_000, failStreak: 0, downSince: null }) });
+    expect(ok).toContain('доставка працює');
+    expect(ok).not.toContain('невдалих поспіль');
+  });
+
   it('AC-23: Telegram turns red after 70 minutes without a delivered heartbeat inside the window, not before', () => {
     const zones = { zones: [{ midnightMs: NOW }] };
     expect(telegramBlock({ status: 'configured', lastDeliveredAt: NOW - 69 * 60_000, zones }, NOW).red).toBe(false);

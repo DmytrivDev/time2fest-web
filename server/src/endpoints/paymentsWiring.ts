@@ -10,6 +10,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
+import { saleEndAt } from '../domain/payments/saleWindow';
 import { rightsDbOf } from '../auth/pool';
 import { CAP_PAY_ACTOR, createAutopause, type Autopause } from '../payments/health';
 import { createCardTesting, type CardTesting } from '../payments/cardTesting';
@@ -102,6 +103,9 @@ function build(deps: Deps): PaymentsBundle {
   const reconcile = createReconcile({ db, creem, fast, alarm, log });
 
   const saleEnd = Date.parse(String(deps.env.vars.T2F_PASS_SALE_END ?? '2027-01-01T14:00:00Z'));
+  // The env registry already refuses a malformed value at boot (z.iso.datetime); this guard keeps a bad value that
+  // slipped past it (a test double, a hand-built env) from silently closing or opening the sale (security review S10).
+  if (!Number.isFinite(saleEnd)) throw new Error('T2F_PASS_SALE_END is not a valid ISO instant');
   // SPEC-26: the gifts service shares the rights pool, the clock and the passes; `signInGate` is the payments one (late-bound).
   const gifts = createGiftsService({
     db,
@@ -122,7 +126,8 @@ function build(deps: Deps): PaymentsBundle {
     now,
     creem,
     site: () => siteOf(deps).store.read(),
-    saleEnd: () => saleEnd,
+    // SPEC-22a AC-28: after the holiday the sale reopens for the next one (its sale end, a year on).
+    saleEnd: () => saleEndAt(now(), saleEnd, seasonCtxOf(deps)),
     passes: { passOwnedByEmail: (email) => passes().passOwnedByEmail(email), view: (input) => passes().view(input) },
     cardTesting,
     publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),

@@ -53,9 +53,15 @@ async function findEach(payload: Payload, collections: readonly CollectionSlug[]
   return out;
 }
 
-/** THE current season: the one with the lowest id (numeric order). One lookup for the import, the endpoint and the hooks. */
+/**
+ * THE current season: the latest holiday — the greatest key (`2027-28` after `2026-27`, SPEC-22a [А7]: the season
+ * switch goes by the holiday date, no flag); among equal keys the lowest id (numeric order). One lookup for the
+ * import, the endpoint and the hooks. The catalog rows (zones, events) are those of this season.
+ */
 function currentSeasonOf(seasons: readonly Record<string, unknown>[]): Record<string, unknown> | undefined {
-  return [...seasons].sort((a, b) => String(a.id).localeCompare(String(b.id), 'en', { numeric: true }))[0];
+  return [...seasons].sort(
+    (a, b) => String(b.key).localeCompare(String(a.key), 'en') || String(a.id).localeCompare(String(b.id), 'en', { numeric: true }),
+  )[0];
 }
 
 /** `CatalogReader` over Payload (the integrity hook of the catalog collections). */

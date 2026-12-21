@@ -12,6 +12,7 @@
 import type { Logger } from '../ports';
 import type {
   CentrifugoApi,
+  CentrifugoInfoApi,
   CentrifugoPresenceApi,
   CentrifugoPublishInput,
   PresenceInfo,
@@ -61,10 +62,10 @@ function presenceEntries(result: Record<string, unknown>): PresenceInfo[] {
   return entries;
 }
 
-export function createCentrifugoApi({ url, apiKey, log }: CentrifugoApiOptions): CentrifugoApi & CentrifugoPresenceApi {
+export function createCentrifugoApi({ url, apiKey, log }: CentrifugoApiOptions): CentrifugoApi & CentrifugoPresenceApi & CentrifugoInfoApi {
   const base = url.replace(/\/+$/, '');
 
-  async function call(method: 'publish' | 'disconnect' | 'presence', body: unknown): Promise<ApiReply> {
+  async function call(method: 'publish' | 'disconnect' | 'presence' | 'info', body: unknown): Promise<ApiReply> {
     try {
       const res = await fetch(`${base}/api/${method}`, {
         method: 'POST',
@@ -112,6 +113,12 @@ export function createCentrifugoApi({ url, apiKey, log }: CentrifugoApiOptions):
 
     async disconnectUser(user: string, code: number, reason: string): Promise<'ok' | 'unavailable'> {
       const reply = await call('disconnect', { user, disconnect: { code, reason } });
+      return reply.kind === 'result' ? 'ok' : 'unavailable';
+    },
+
+    /** SPEC-22a AC-8: the node answers `info` — the realtime probe of the ops runner. */
+    async info(): Promise<'ok' | 'unavailable'> {
+      const reply = await call('info', {});
       return reply.kind === 'result' ? 'ok' : 'unavailable';
     },
 

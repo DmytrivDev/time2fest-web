@@ -89,7 +89,7 @@ describe('owner monitoring overview', { timeout: 120_000 }, () => {
     const text = await res.text();
     expect(Buffer.byteLength(text, 'utf8')).toBeLessThanOrEqual(OVERVIEW_MAX_BYTES);
     const o = OverviewSchema.parse((JSON.parse(text) as { value: unknown }).value);
-    expect(Object.keys(o.blocks).sort()).toEqual(['alarms', 'backups', 'catalog', 'live', 'logAlarms', 'moderation', 'pending', 'scheduler', 'site', 'spend', 'telegram', 'time']);
+    expect(Object.keys(o.blocks).sort()).toEqual(['alarms', 'backups', 'catalog', 'edge', 'live', 'logAlarms', 'moderation', 'pending', 'realtime', 'scheduler', 'site', 'spend', 'telegram', 'time']);
     for (const [name, value] of Object.entries(deps.env.vars)) {
       if (typeof value !== 'string' || value.length < 8 || !/KEY|TOKEN|SECRET|PASSWORD|URI/i.test(name)) continue;
       expect(text.includes(value), `secret ${name} leaked`).toBe(false);

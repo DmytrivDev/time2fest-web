@@ -5,6 +5,7 @@
  */
 import type { AlarmRecord, LogAlarmRecord } from '../alarms/ports';
 import { celebrationWindow } from '../domain/ops/schedule';
+import { edgeOriginBlock } from '../domain/ops/edgeOriginBlock';
 import { findKind, kindOf, opsRegistry } from '../registries/ops';
 import {
   BLOCK_KEYS,
@@ -49,6 +50,10 @@ export interface OverviewSources {
   }>;
   telegram(): Promise<TelegramInput>;
   spend(now: number): Promise<SpendRow[]>;
+  /** SPEC-22a AC-6: raw `<prefix>ops/origin-check.json` written by the edge cron; absent or `null` → «немає даних від краю». */
+  edgeOriginCheck?(): Promise<string | null>;
+  /** SPEC-22a AC-11: the last realtime check this process saw; absent → `unknown`. */
+  realtime?(): { state: 'unknown' | 'ok' | 'down'; lastCheckAt: number | null; failStreak: number; downSince: number | null };
 }
 
 export interface TelegramInput {
@@ -157,6 +162,11 @@ export async function buildOverview(s: OverviewSources): Promise<Overview> {
     },
     telegram: async () => telegramBlock(await s.telegram(), now),
     spend: async () => ({ rows: await s.spend(now) }),
+    edge: async () => edgeOriginBlock((await s.edgeOriginCheck?.()) ?? null, now),
+    realtime: async () => {
+      const r = s.realtime?.() ?? { state: 'unknown' as const, lastCheckAt: null, failStreak: 0, downSince: null };
+      return { state: r.state, lastCheckAt: isoOrNull(r.lastCheckAt), failStreak: r.failStreak, downSince: isoOrNull(r.downSince) };
+    },
     pending: async () => pendingBlock(),
   };
   // Послідовно: читання можуть ділити одну сесію бази (pg не терпить паралельних запитів на клієнті); збій одного не чіпає інших.

@@ -1,0 +1,6 @@
+{
+  "fixesOnlyFrom": "2026-12-29T00:00:00Z",
+  "hardFrom": "2026-12-31T08:00:00Z",
+  "hardUntil": "2027-01-01T14:00:00Z",
+  "fixesOnlyUntil": "2027-01-02T00:00:00Z"
+}

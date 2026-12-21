@@ -8,7 +8,7 @@ const text = z.looseObject({ uk: z.string().min(1) });
 
 const EventSchema = z
   .object({
-    id: z.string().regex(/^evt_[a-z0-9-]+_2027$/),
+    id: z.string().regex(/^evt_[a-z0-9-]+_\d{4}$/),
     midnightUtc: z.string().regex(ISO_SECONDS),
     isMainCelebration: z.boolean(),
     type: CELEBRATION,
@@ -49,9 +49,10 @@ export const ScheduleFileSchema = z
   .object({
     $schema: z.string().optional(),
     version: z.literal(1),
-    season: z.literal('2026-27'),
+    // SPEC-22a [А7]: a later season (`ops season:new`) imports through the same schema.
+    season: z.string().regex(/^\d{4}-\d{2}$/),
     generatedAt: z.string().regex(ISO_SECONDS),
-    tzdbVersion: z.literal('2026f'),
+    tzdbVersion: z.string().regex(/^\d{4}[a-z]$/),
     zones: z.array(ZoneSchema).length(38),
   })
   .strict();

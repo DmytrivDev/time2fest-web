@@ -16,7 +16,7 @@ export const OVERVIEW_MAX_BYTES = 64 * 1024;
 /** Найбільше відкритих `page`-тривог у відповіді (AC-32). */
 export const OVERVIEW_MAX_ALARMS = 100;
 
-export const BLOCK_KEYS = ['alarms', 'logAlarms', 'time', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'backups', 'telegram', 'spend', 'pending'] as const;
+export const BLOCK_KEYS = ['alarms', 'logAlarms', 'time', 'scheduler', 'catalog', 'site', 'live', 'moderation', 'backups', 'telegram', 'spend', 'realtime', 'edge', 'pending'] as const;
 export type OverviewBlockKey = (typeof BLOCK_KEYS)[number];
 
 const iso = z.string();
@@ -128,6 +128,26 @@ export const SpendRowSchema = z.object({
 });
 export const SpendBlockSchema = z.object({ rows: z.array(SpendRowSchema) });
 
+export const RealtimeBlockSchema = z.object({
+  state: z.enum(['unknown', 'ok', 'down']),
+  lastCheckAt: iso.nullable(),
+  failStreak: z.number(),
+  downSince: iso.nullable(),
+});
+
+/** SPEC-22a AC-6: `edge.originCheck` — зовнішня перевірка сервера cron'ом краю (з R2); `no-data` — стан старший за 5 хв. */
+export const EdgeBlockSchema = z.object({
+  state: z.enum(['ok', 'fail', 'no-data']),
+  checkedAt: iso.nullable(),
+  ageMs: z.number().nullable(),
+  status: z.number().int().nullable(),
+  reason: z.string().nullable(),
+  failStreak: z.number().int(),
+  okStreak: z.number().int(),
+  downSince: iso.nullable(),
+  paged: z.boolean(),
+});
+
 export const PendingBlockSchema = z.object({
   rows: z.array(z.object({ domain: z.string(), domainTitle: z.string(), metricKey: z.string(), title: z.string(), ownerWave: z.string() })),
 });
@@ -147,6 +167,8 @@ export const OverviewSchema = z.object({
     backups: BackupsBlockSchema.nullable(),
     telegram: TelegramBlockSchema.nullable(),
     spend: SpendBlockSchema.nullable(),
+    realtime: RealtimeBlockSchema.nullable(),
+    edge: EdgeBlockSchema.nullable(),
     pending: PendingBlockSchema.nullable(),
   }),
   errors: z.array(z.enum(BLOCK_KEYS)),

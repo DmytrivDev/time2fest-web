@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { R2_PREFIX_PATTERN } from '../src/env';
 
 type Env = {
+  triggers?: { crons?: string[] };
   workers_dev?: boolean;
   preview_urls?: boolean;
   assets?: { directory?: string; html_handling?: string; run_worker_first?: string[] };
@@ -63,7 +64,7 @@ describe('wrangler.json', () => {
     ]);
     expect(config.env.rehearsal!.vars?.R2_PREFIX).toBe('rehearsal/');
     for (const name of ['test', 'production', 'prelaunch'] as const) {
-      expect(config.env[name]!.r2_buckets ?? [], name).toEqual([]);
+      expect((config.env[name]!.r2_buckets ?? []).filter((b) => b.binding === 'SITE_BUCKET'), name).toEqual([]);
       expect(config.env[name]!.vars, name).not.toHaveProperty('R2_PREFIX');
     }
   });
@@ -75,6 +76,25 @@ describe('wrangler.json', () => {
       const prefix = config.env[name]!.vars?.R2_PREFIX;
       expect(prefix, name).toMatch(R2_PREFIX_PATTERN);
       expect(prefix, name).toBe(`${name}/`);
+    }
+  });
+
+  it('SPEC-22a AC-7: the origin-check cron runs every minute in rehearsal, prelaunch and production; never in test', () => {
+    expect(config).not.toHaveProperty('triggers');
+    for (const name of ['rehearsal', 'prelaunch', 'production'] as const) {
+      expect(config.env[name]!.triggers?.crons, name).toEqual(['* * * * *']);
+    }
+    expect(config.env.test!.triggers?.crons ?? []).toEqual([]);
+  });
+
+  it('SPEC-22a: production writes the ops state through OPS_BUCKET (its bucket, prefix `production/`), nowhere else', () => {
+    // Security review S1: a dedicated ops bucket, never the R/W catalog/backup bucket `time2fest-prod`.
+    expect(config.env.production!.r2_buckets).toEqual([{ binding: 'OPS_BUCKET', bucket_name: 'time2fest-prod-ops' }]);
+    expect(JSON.stringify(config.env.production!.r2_buckets)).not.toContain(`"${BUCKETS.production}"`);
+    expect(config.env.production!.vars?.OPS_R2_PREFIX).toBe('production/');
+    expect(config.env.production!.vars?.OPS_R2_PREFIX).toMatch(R2_PREFIX_PATTERN);
+    for (const name of ['test', 'rehearsal', 'prelaunch'] as const) {
+      expect((config.env[name]!.r2_buckets ?? []).filter((b) => b.binding === 'OPS_BUCKET'), name).toEqual([]);
     }
   });
 });

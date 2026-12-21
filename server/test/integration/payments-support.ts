@@ -3,6 +3,7 @@
  * deps use it (`CREEM_API_KEY_TEST`, `CREEM_API_BASE`), the `site` pass product selected through the test products,
  * guests (a fresh cookie jar → a guest on the first write), the order rows of a test and a start body.
  */
+import type { Deps } from '../../src/endpoints/types';
 import { randomBytes } from 'node:crypto';
 import { expect } from 'vitest';
 import pg from 'pg';
@@ -37,14 +38,14 @@ export interface PaymentsHarness {
 }
 
 /** Starts the fake and an auth harness pointed at it (the Creem env is set before the deps are built). */
-export async function paymentsHarness(): Promise<PaymentsHarness> {
+export async function paymentsHarness(prepare?: (deps: Deps) => void): Promise<PaymentsHarness> {
   const fake = (await startFakeCreem({ port: 0 })) as FakeCreem;
   const saved = { key: process.env.CREEM_API_KEY_TEST, base: process.env.CREEM_API_BASE, hook: process.env.CREEM_WEBHOOK_SECRET_TEST };
   process.env.CREEM_API_KEY_TEST = FAKE_API_KEY;
   process.env.CREEM_API_BASE = fake.url;
   process.env.CREEM_WEBHOOK_SECRET_TEST = FAKE_WEBHOOK_SECRET;
   const redis = ownRedis();
-  const h = await buildAuthHarness(redis);
+  const h = await buildAuthHarness(redis, prepare);
   process.env.CREEM_API_KEY_TEST = saved.key;
   process.env.CREEM_API_BASE = saved.base;
   process.env.CREEM_WEBHOOK_SECRET_TEST = saved.hook;

@@ -16,6 +16,12 @@ on:
         description: Причина запуску (лише в назві запуску й журналі)
         type: string
         required: false
+        default: ''
+      emergency:
+        description: Аварійний запуск під час жорсткого заморожування (потрібна reason)
+        type: boolean
+        required: false
+        default: false
       catalogVersion:
         description: Версія каталогу, після зміни якої запущено (лише в назві запуску й журналі)
         type: string
@@ -44,6 +50,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
+      - name: Freeze gate
+        env:
+          T2F_DEPLOY_REASON: ${{ inputs.reason }}
+          T2F_DEPLOY_EMERGENCY: ${{ inputs.emergency }}
+        run: node infra/ops/freeze-gate.mjs
       - name: Install pnpm
         run: npm install -g pnpm@12.4.2
       - name: Install dependencies

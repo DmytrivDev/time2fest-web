@@ -376,6 +376,8 @@ export function createDeps(raw: RawEnv, overrides: DepsOverrides = {}): Deps {
   const centrifugoApi =
     centrifugoUrl !== undefined && centrifugoApiKey !== undefined ? createCentrifugoApi({ url: centrifugoUrl, apiKey: centrifugoApiKey, log }) : undefined;
   const signer = tokenSecret !== undefined ? createHs256Signer(tokenSecret) : undefined;
+  // The realtime probe (SPEC-22a AC-8) asks the same API; read lazily by the ops job, so a test can replace it.
+  if (centrifugoApi !== undefined) deps.realtimeApi = centrifugoApi;
   deps.realtime = overrides.realtime ?? {
     ...(signer !== undefined ? { signer } : {}),
     random: () => randomInt(0, 2 ** 32) / 2 ** 32,
