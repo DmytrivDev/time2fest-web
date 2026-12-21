@@ -7,8 +7,8 @@ import { HTTP_DOMAINS } from '../../../lib/api/http/domains';
 const root = path.resolve(__dirname, '../../..');
 
 describe('межі хвилі realtime', () => {
-  it('AC-55: HTTP_DOMAINS містить лише catalog, site (SPEC-08), live (SPEC-12), auth і profile (SPEC-11), passport (SPEC-14), chat (SPEC-15), checkout (SPEC-17), notifications (SPEC-19), rating (SPEC-19B)', () => {
-    expect([...HTTP_DOMAINS].sort()).toEqual(['auth', 'catalog', 'chat', 'checkout', 'live', 'notifications', 'passport', 'profile', 'rating', 'site']);
+  it('AC-55: HTTP_DOMAINS містить лише catalog, site (SPEC-08), live (SPEC-12), auth і profile (SPEC-11), passport (SPEC-14), chat (SPEC-15), checkout (SPEC-17), notifications (SPEC-19), rating (SPEC-19B), toasts (SPEC-22b: порожній адаптер, тостів цього сезону немає)', () => {
+    expect([...HTTP_DOMAINS].sort()).toEqual(['auth', 'catalog', 'chat', 'checkout', 'live', 'notifications', 'passport', 'profile', 'rating', 'site', 'toasts']);
   });
 
   it('AC-55: верхньорівневі файли lib/api/http/*.ts не імпортують ./realtime; винятки SPEC-08 — site.ts і SPEC-12 — live.ts: лише типи й динамічний import за прапорцем збірки', () => {

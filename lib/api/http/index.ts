@@ -14,6 +14,7 @@ import { createHttpPassport } from '@/lib/api/http/passport';
 import { createHttpProfile } from '@/lib/api/http/profile';
 import { createHttpRating } from './rating';
 import { createHttpSite } from './site';
+import { createHttpToasts } from './toasts';
 import { buildSnapshot } from '../site/buildSnapshot';
 import { getData } from '@/lib/data/load';
 import type { HttpDomain } from './domains';
@@ -35,6 +36,8 @@ const factories: { [K in HttpDomain]: () => Services[K] } = {
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),
   // Ланцюжки збірки — для передстартової збірки (без мережі); так само впорскуємо, щоб адаптер не тягнув `lib/data`.
+  // Тостів цього сезону немає — порожня стрічка (SPEC-22b), щоб робоча збірка не падала в «сервіс недоступний».
+  toasts: () => createHttpToasts(),
   live: () => createHttpLive({ buildChains: () => [...getData().chainsByEventId.values()] }),
 };
 
