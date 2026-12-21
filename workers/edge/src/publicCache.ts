@@ -51,6 +51,11 @@ export function defaultCache(): EdgeCache {
   return (globalThis as unknown as { caches: { default: EdgeCache } }).caches.default;
 }
 
+/** Кеш краю або `undefined` поза Cloudflare (у Node-тестах його немає). */
+export function optionalCache(): EdgeCache | undefined {
+  return (globalThis as unknown as { caches?: unknown }).caches === undefined ? undefined : defaultCache();
+}
+
 /** Budget of one public-path origin call; past it the call is aborted and counts as an origin failure. */
 export const PUBLIC_ORIGIN_BUDGET_MS = 1500;
 /** One R2 fallback read per key per isolate per this window (the memo keeps "absent" too). */

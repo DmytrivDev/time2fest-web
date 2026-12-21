@@ -1,6 +1,6 @@
 // «Поділитися маршрутом» (2026-12-18): Worker віддає сторінку /<мова?>/s/ за коротким посиланням /<мова?>/s/<id>.
 import { describe, expect, it } from 'vitest';
-import { sharePage, shareRoute } from '../../../workers/prelaunch/src/shareRoute';
+import { sharePage, shareRoute } from '../../../workers/edge/src/shareRoute';
 
 describe('share route', () => {
   it('maps /s/<id> to the static page of its language', () => {

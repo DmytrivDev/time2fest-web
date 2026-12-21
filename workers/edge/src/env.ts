@@ -8,6 +8,8 @@ export interface EdgeEnv {
   /** Shared secret sent to the origin as `x-t2f-edge`; never logged. */
   T2F_EDGE_SECRET?: string;
   ASSETS: { fetch(req: Request): Promise<Response> };
+  /** Головний хост (за замовчуванням time2fest.com): на будь-якому іншому відповіді йдуть з `X-Robots-Tag: noindex`. */
+  MAIN_HOST?: string;
   /** R2 bucket of the environment (SPEC-08): site copy and red button. Absent → neither is read. */
   SITE_BUCKET?: SiteBucket;
   /** Environment prefix of the bucket keys (same as the server's `T2F_R2_PREFIX`), e.g. `test/`. */

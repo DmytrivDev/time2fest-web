@@ -6,7 +6,7 @@ type Env = {
   triggers?: { crons?: string[] };
   workers_dev?: boolean;
   preview_urls?: boolean;
-  assets?: { directory?: string; html_handling?: string; run_worker_first?: string[] };
+  assets?: { directory?: string; html_handling?: string; not_found_handling?: string; run_worker_first?: string[] };
   vars?: Record<string, string>;
   r2_buckets?: { binding?: string; bucket_name?: string }[];
 } & Record<string, unknown>;
@@ -20,6 +20,11 @@ const BUCKETS: Record<string, string> = {
   rehearsal: 'time2fest-rehearsal',
   production: 'time2fest-prod',
 };
+const PRELAUNCH_FIRST = (
+  JSON.parse(readFileSync(new URL('../../prelaunch/wrangler.json', import.meta.url), 'utf8')) as {
+    assets: { run_worker_first: string[] };
+  }
+).assets.run_worker_first;
 const NAMES = ['test', 'rehearsal', 'prelaunch', 'production'] as const;
 
 describe('wrangler.json', () => {
@@ -31,7 +36,13 @@ describe('wrangler.json', () => {
     it(`${name}: assets, worker-first API paths, no workers.dev bypass`, () => {
       const env = config.env[name]!;
       expect(env.assets?.directory).toBeTruthy();
-      expect(env.assets?.run_worker_first).toEqual(['/api', '/api/*']);
+      if (name === 'rehearsal' || name === 'production') {
+        // SPEC-22b M1: ті самі шляхи «спершу Worker», що й у передстартовому Worker-і.
+        expect(env.assets?.run_worker_first).toEqual(PRELAUNCH_FIRST);
+        expect(env.assets?.not_found_handling).toBe('404-page');
+      } else {
+        expect(env.assets?.run_worker_first).toEqual(['/api', '/api/*']);
+      }
       expect(env.assets?.html_handling).toBe('force-trailing-slash');
       expect(env.workers_dev).toBe(false);
       expect(env.preview_urls).toBe(false);
