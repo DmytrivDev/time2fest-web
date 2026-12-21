@@ -6,7 +6,9 @@ import { getLocale, getMessages } from 'next-intl/server';
 import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { ApiGuard } from '@/lib/api/ApiGuard';
+import { MarketingTags } from '@/components/site/MarketingTags';
 import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
+import { SITE_INDEX_BUILD, SITE_ORIGIN } from '@/lib/prelaunch/seo';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
 import { withoutToastTexts } from '@/lib/toast/messages';
 import './globals.css';
@@ -19,6 +21,7 @@ const manrope = Manrope({
 
 export const metadata: Metadata = {
   title: 'Time2Fest',
+  // Типово — закрито; відкриті сторінки збірки `prod` ставлять свій `robots` (SPEC-22b M2, `lib/i18n/fullSiteSeo.tsx`).
   robots: { index: false, follow: false },
   // Іконка сайту в демо — та сама, що на домені (`public/`); збірки з basePath без неї, як і раніше.
   ...(IS_DEMO_BUILD
@@ -30,6 +33,21 @@ export const metadata: Metadata = {
           ],
           apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
         },
+      }
+    : {}),
+  // Збірка для домену (SPEC-22b M2): іконка — як на передстарті, повними адресами (файли `public/` лежать у корені домену,
+  // а збірки uk/es/fr мають `basePath`).
+  ...(SITE_INDEX_BUILD
+    ? {
+        icons: {
+          icon: [
+            { url: `${SITE_ORIGIN}/favicon.ico`, sizes: '48x48' },
+            { url: `${SITE_ORIGIN}/icon.svg`, type: 'image/svg+xml' },
+          ],
+          apple: [{ url: `${SITE_ORIGIN}/apple-touch-icon.png`, sizes: '180x180' }],
+        },
+        // Meta domain verification (Business Manager, 2026-12-21) — як у `app/[locale]/layout.pl.tsx`; не трекер.
+        other: { 'facebook-domain-verification': 't2s6aeo8vmj33m66yru8maebfe0gj9' },
       }
     : {}),
 };
@@ -52,6 +70,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <NextIntlClientProvider locale={locale} messages={withoutToastTexts(messages)}>
           {/* Запобіжник шва: у збірці `http` без бекенду — «сервер недоступний», а не імітація. */}
           <ApiGuard>{children}</ApiGuard>
+          {/* Plerdy, Meta Pixel, згода для тегу Google — лише збірка для домену, лише зі згодою (SPEC-22b M2). */}
+          {SITE_INDEX_BUILD ? <MarketingTags /> : null}
         </NextIntlClientProvider>
       </body>
     </html>

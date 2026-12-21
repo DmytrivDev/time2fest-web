@@ -6,6 +6,8 @@ import { ZoneRedirect } from '@/components/country/ZoneRedirect';
 import { getData } from '@/lib/data/load';
 import { countryBySlugParam, urlSlugOf } from '@/lib/i18n/countrySlug';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
+import { countrySeo, SiteJsonLd } from '@/lib/i18n/fullSiteSeo';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { baseRedirectTargets, countryPagesOf, hasZonePages, mainPage } from '@/lib/pages/countryPages';
 import { countryIndexable } from '@/lib/prelaunch/siteData';
 
@@ -36,6 +38,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const meta = fullSiteMetadata(main.path, { title: t('title', { country: country.name.uk }) }, { alternates: false });
     return { ...meta, robots: { index: false, follow: false } };
   }
+  // SPEC-22b M2: повний сайт — title, опис, canonical, hreflang, robots, OG — як на передстарті (`countryMetadata`).
+  const seo = FULL_SITE_BUILD ? countrySeo(slug) : null;
+  if (seo) return seo.metadata();
   // `country.name.uk` — назва в мові збірки: `getData()` підставляє словник мови (en/es/fr, демо — англійська), у uk — українська.
   // hreflang — як на передстарті: країна «лише факти» (не `countryIndexable`) — лише canonical (AC-13).
   return fullSiteMetadata(
@@ -51,5 +56,11 @@ export default async function CountryPage({ params }: Params) {
   if (!country) notFound();
   const pages = countryPagesOf(getData(), country);
   if (hasZonePages(pages)) return <ZoneRedirect targets={baseRedirectTargets(getData(), pages)} />;
-  return <CountryLive iso={country.iso} />;
+  const seo = FULL_SITE_BUILD ? countrySeo(slug) : null;
+  return (
+    <>
+      {seo ? <SiteJsonLd page="country" crumb={seo.crumb} /> : null}
+      <CountryLive iso={country.iso} />
+    </>
+  );
 }

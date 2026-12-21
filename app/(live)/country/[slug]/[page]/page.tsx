@@ -6,6 +6,8 @@ import { getData } from '@/lib/data/load';
 import { countryBySlugParam, urlSlugOf } from '@/lib/i18n/countrySlug';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
+import { countrySeo, SiteJsonLd } from '@/lib/i18n/fullSiteSeo';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { countryPagesOf, hasZonePages, pageBySlug, pageTitleOf } from '@/lib/pages/countryPages';
 import { countryIndexable, unitIndexable } from '@/lib/prelaunch/siteData';
 
@@ -43,6 +45,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const r = resolve(slug, pageSlug);
   const t = await getTranslations('siteMeta.country');
   if (!r) return {};
+  // SPEC-22b M2: повний сайт — теги передстарту (`countryMetadata` для основної сторінки, `zoneMetadata` для решти).
+  const seo = FULL_SITE_BUILD ? countrySeo(slug, pageSlug) : null;
+  if (seo) return seo.metadata();
   // hreflang — за правилом передстарту (AC-16, В14): основна сторінка — як країна, інші — лише з власним набором одиниці.
   return fullSiteMetadata(r.page.path, { title: t('title', { country: r.name }) }, {
     alternates: r.page.main ? countryIndexable(r.country.iso) : unitIndexable(r.page.unitKey),
@@ -53,5 +58,11 @@ export default async function CountryZonePage({ params }: Params) {
   const { slug, page: pageSlug } = await params;
   const r = resolve(slug, pageSlug);
   if (!r) notFound();
-  return <CountryLive iso={r.country.iso} pageSlug={r.page.slug} />;
+  const seo = FULL_SITE_BUILD ? countrySeo(slug, pageSlug) : null;
+  return (
+    <>
+      {seo ? <SiteJsonLd page="country" crumb={seo.crumb} /> : null}
+      <CountryLive iso={r.country.iso} pageSlug={r.page.slug} />
+    </>
+  );
 }

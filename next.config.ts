@@ -81,6 +81,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_REALTIME_URL: process.env.NEXT_PUBLIC_REALTIME_URL ?? '',
     // SPEC-25: мова збірки повного сайту (lib/i18n/siteLocale.ts); демо й передстартова її не читають.
     NEXT_PUBLIC_SITE_LOCALE: SITE_LOCALE_BUILD,
+    // SPEC-22b M2: повний сайт для домену (збірка `prod`) — відкриті сторінки без `noindex`, піксель Meta (lib/prelaunch/seo.ts).
+    NEXT_PUBLIC_SITE_INDEX: process.env.NEXT_PUBLIC_SITE_INDEX ?? '',
   },
   ...(API_MODE === 'http'
     ? {

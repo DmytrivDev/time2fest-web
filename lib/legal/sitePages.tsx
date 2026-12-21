@@ -5,6 +5,7 @@
  */
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
+import { legalCrumb, SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { LegalPage } from '@/components/legal/LegalPage';
@@ -24,12 +25,24 @@ export function legalMetadata(id: SiteLegalId, locale: LegalLocale): Metadata {
   return locale === SITE_LOCALE ? fullSiteMetadata(`/${id}/`, meta) : meta;
 }
 
+/**
+ * Метадані документа мовою збірки (SPEC-22b M2): повний сайт — ті самі, що на передстарті (`pageMetadata`: title, опис,
+ * canonical, hreflang, robots, OG); демо — як було (`legalMetadata`).
+ */
+export function siteLegalMetadata(id: SiteLegalId): Promise<Metadata> {
+  return sitePageMetadata(id, legalMetadata(id, SITE_LOCALE));
+}
+
 export function SiteLegalPage({ id, locale = SITE_LOCALE }: { id: SiteLegalId; locale?: LegalLocale }) {
   const doc = loadLegal(id, locale);
   const docs = SITE_LEGAL_IDS.map((d) => loadLegal(d, locale));
   const page = <LegalPage doc={doc} docs={docs} locale={locale} />;
   return locale === SITE_LOCALE ? (
-    page
+    <>
+      {/* Хлібні крихти JSON-LD — як на передстарті; лише повний сайт (демо — без них). */}
+      <SiteJsonLd page={id} crumb={legalCrumb(id, locale)} />
+      {page}
+    </>
   ) : (
     <NextIntlClientProvider locale={locale} messages={withoutToastTexts(clientMessages(locale))}>
       {page}
