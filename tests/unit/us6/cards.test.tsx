@@ -192,7 +192,7 @@ describe('CookieBanner', () => {
     unmount();
     const r2 = renderPlain(<CookieBanner variant="bar" compact hidden />);
     const hidden = document.querySelector('[data-cookie-banner="bar"]')!;
-    expect(hidden).toHaveTextContent('Відео з Facebook — лише з твоєї згоди.');
+    expect(hidden).toHaveTextContent('Необхідні — завжди; аналітика, реклама й відео з Facebook — лише з твоєї згоди.');
     expect(hidden).toHaveAttribute('data-hidden', 'true');
     expect(hidden).toHaveAttribute('aria-hidden', 'true');
     r2.unmount();

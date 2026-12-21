@@ -1,8 +1,9 @@
 /**
- * Відлік кімнати: найближча північ у вікнах, міста цієї півночі, таймер `гг:хх:сс` і міста, у яких ще можна отримати
+ * Відлік кімнати: найближча північ у вікнах, міста цієї півночі, таймер `гг:хх:сс` (понад добу — з днями) і міста, у яких ще можна отримати
  * штамп. Чиста функція (без React). Виокремлено з `RoomLive.tsx` (WP-F).
  */
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
+import { formatCountdown } from '@/lib/i18n/time';
 
 export function roomCountdown({
   windows,
@@ -35,10 +36,8 @@ export function roomCountdown({
       ]
     : [];
   const left = nextMidnight ? Math.max(0, nextMidnight - now) : 0;
-  const hh = String(Math.floor(left / 3_600_000)).padStart(2, '0');
-  const mm = String(Math.floor((left % 3_600_000) / 60_000)).padStart(2, '0');
-  const ss = String(Math.floor((left % 60_000) / 1000)).padStart(2, '0');
-  const timerText = `${hh}:${mm}:${ss}`;
+  // Той самий формат, що й решта відліків: понад добу — з днями («9:16:49:16»), менше — «гг:хх:сс» (SPEC-22b).
+  const timerText = formatCountdown(left);
   const stampCities = [
     ...new Set(
       midnights

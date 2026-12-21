@@ -22,6 +22,13 @@ import { useGuestStore } from '@/stores/guest';
 
 export const COOKIES_WINDOW_ID = 'O-COOKIES';
 
+/**
+ * Необов’язкові категорії повного сайту (редакція документів 2026-12-21, SPEC-22b): «Аналітика» (Plerdy, Google
+ * Analytics), «Реклама» (Google Ads, Meta Pixel) і «Відео з Facebook». «Прийняти» (`ACCEPT_ALL`) вмикає всі три —
+ * тож у «Налаштуваннях cookies» кожну з них можна вимкнути окремо.
+ */
+export const SITE_OPTIONAL_COOKIES: readonly (keyof CookieChoices)[] = ['analytics', 'marketing', 'facebookVideo'];
+
 const noopSubscribe = () => () => undefined;
 /** `false` на сервері й під час гідратації: збережена згода читається лише на клієнті, тож розмітка збігається. */
 export function useHydrated(): boolean {
@@ -177,7 +184,7 @@ export function CookieLayer() {
   const hydrated = useHydrated();
   const answered = useGuestStore((s) => s.consent.answered);
   const failed = useConsentSaveFailed();
-  const openSettings = useCookieSettings();
+  const openSettings = useCookieSettings(SITE_OPTIONAL_COOKIES);
   const { current } = useOverlay();
   const column = useChatColumn();
   const landscape = useLandscape();
@@ -215,6 +222,6 @@ export function CookieLayer() {
 
 /** Футер макета з робочим «Налаштування cookies». */
 export function CookieFooter() {
-  const openSettings = useCookieSettings();
+  const openSettings = useCookieSettings(SITE_OPTIONAL_COOKIES);
   return <Footer onCookiesClick={openSettings} />;
 }

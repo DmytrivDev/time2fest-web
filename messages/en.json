@@ -2001,8 +2001,8 @@
   },
   "cookies": {
     "title": "Cookies on Time2Fest",
-    "text": "Necessary cookies are always on. We turn on Facebook video only with your consent.",
-    "textShort": "Facebook video — only with your consent.",
+    "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on analytics (Plerdy, Google Analytics), advertising cookies (Google Ads, Meta Pixel) and Facebook video only with your consent. The site shows no ads from others.",
+    "textShort": "Necessary ones always on; analytics, advertising and Facebook video only with your consent.",
     "close": "Close — necessary only",
     "closeShort": "Close",
     "accept": "Accept",

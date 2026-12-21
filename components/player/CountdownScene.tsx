@@ -25,7 +25,7 @@ import { PostcardArt } from '@/components/stamp/StampArt';
 import { WideSceneArt } from './WideSceneArt';
 import wideCss from './WideSceneArt.module.css';
 import type { Country, Ms } from '@/lib/data/types';
-import { formatClock } from '@/lib/i18n/time';
+import { COUNTDOWN_DAYS, formatClock, formatCountdown } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { Fireworks } from './Fireworks';
@@ -49,7 +49,7 @@ export interface CountdownSceneProps {
   /** `waiting`: «Дивитися, що вже йде ›» — у поясі зараз щось іде наживо; відкриває список трансляцій (2026-11-13). */
   onWatchLive?: () => void;
   className?: string;
-  /** Відлік понад добу — з днями (передстартовий сайт); див. `SceneCountdown`. */
+  /** Відлік понад добу — з днями (типово — так у всіх збірках, SPEC-22b); див. `SceneCountdown`. */
   longCountdown?: boolean;
   /** `false` — без ілюстрації-листівки: відлік і решта частин на тлі сцени (передстартовий сайт для країн без своєї сцени). */
   art?: boolean;
@@ -108,7 +108,9 @@ export function WaitingScene({
   // До гідратації «зараз» невідоме (0): відомий початок показуємо, відлік — «–:––».
   const startsAt = waitingFor.startsAt && (now === 0 || waitingFor.startsAt > now) ? waitingFor.startsAt : null;
   const left = startsAt ? Math.max(0, Math.ceil((startsAt - now) / 1_000)) : 0;
-  const leftText = now > 0 ? `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}` : '–:––';
+  // Понад добу — з днями, як решта відліків («9:16:49:16», а не «13961:03»); менше доби — хвилини й секунди, як і досі.
+  const leftText =
+    now <= 0 ? '–:––' : left >= 86_400 ? formatCountdown(left * 1_000) : `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
   return (
     <section
       aria-labelledby={titleId}
@@ -170,7 +172,7 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = false, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note, placeNotes }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note, placeNotes }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const titleId = useId();
   // Планшет: назва міста — цілим словом (на 1024 рвалась «Фернанду-ді- / Норонья», 2026-11-10). Поза планшетом —

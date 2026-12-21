@@ -2001,8 +2001,8 @@
   },
   "cookies": {
     "title": "Cookies en Time2Fest",
-    "text": "Las cookies necesarias están siempre activas. Los vídeos de Facebook solo los activamos con tu consentimiento.",
-    "textShort": "Vídeos de Facebook: solo con tu consentimiento.",
+    "text": "Las necesarias siempre: inicio de sesión (también con Google), tu dispositivo, tu idioma y tus ajustes. La analítica (Plerdy, Google Analytics), las cookies publicitarias (Google Ads, Meta Pixel) y los vídeos de Facebook solo se activan con tu consentimiento. El sitio no muestra anuncios de terceros.",
+    "textShort": "Las necesarias siempre; analítica, publicidad y vídeos de Facebook, solo con tu consentimiento.",
     "close": "Cerrar: solo las necesarias",
     "closeShort": "Cerrar",
     "accept": "Aceptar",
