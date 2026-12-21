@@ -35,7 +35,7 @@ function world(o = {}) {
   fs.writeFileSync(path.join(examplesDir, 'cloudflared.env.example'), `${header}TUNNEL_TOKEN=\n`);
   fs.writeFileSync(
     path.join(examplesDir, 'centrifugo.env.example'),
-    `${header}CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY=\nCENTRIFUGO_HTTP_API_KEY=\nCENTRIFUGO_ENGINE_REDIS_ADDRESS=\n`,
+    `${header}CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY=\nCENTRIFUGO_HTTP_API_KEY=\nCENTRIFUGO_ENGINE_REDIS_ADDRESS=\nCENTRIFUGO_CLIENT_ALLOWED_ORIGINS=\n`,
   );
   const tunnelEnvFile = path.join(sc.stateRoot, 'cf', 'tunnel-rehearsal.env');
   fs.mkdirSync(path.dirname(tunnelEnvFile), { recursive: true });
@@ -116,6 +116,8 @@ describe('edge-secret --generate', () => {
     const cu = new URL(String(getVar(rt, 'CENTRIFUGO_ENGINE_REDIS_ADDRESS')));
     expect([cu.protocol, cu.hostname, cu.port, cu.pathname, cu.username]).toEqual(['redis:', 'redis', '6379', '/1', '']);
     expect(decodeURIComponent(cu.password)).toBe(redisPass);
+    // SPEC-22b: походження — сайт репетиції (compose.yml спільний для середовищ).
+    expect(getVar(rt, 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS')).toBe('https://rehearsal.time2fest.com');
 
     // Worker: `wrangler secret put T2F_EDGE_SECRET`, значення — лише на stdin (43 символи + перевод рядка).
     const puts = w.sc.wranglerCalls().filter((c) => c.argv.includes('secret'));
@@ -150,6 +152,24 @@ describe('edge-secret --generate', () => {
     expect(text).toContain('server.env T2F_CENTRIFUGO_API_KEY — згенеровано');
     expect(text).toContain('server.env PAYLOAD_SECRET — вже було');
     expectNowhere(w, secretsOf(w));
+  });
+
+  it('SPEC-22b: a node centrifugo.env without allowed origins gets them; every other value stays', async () => {
+    const w = world();
+    expect(await main(GEN, w.deps())).toBe(0);
+    const rtPath = path.join(w.localDir, 'centrifugo.env');
+    const strip = (/** @type {string} */ t) => t.split('\n').filter((l) => !l.startsWith('CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=')).join('\n');
+    fs.writeFileSync(rtPath, strip(fs.readFileSync(rtPath, 'utf8')));
+    const others = ['server.env', 'postgres.env', 'redis.env', 'cloudflared.env'].map((n) => w.local(n));
+    const rtBefore = w.local('centrifugo.env');
+    w.sc.out.length = 0;
+
+    expect(await main(GEN, w.deps())).toBe(0);
+    expect(['server.env', 'postgres.env', 'redis.env', 'cloudflared.env'].map((n) => w.local(n))).toEqual(others);
+    expect(strip(w.local('centrifugo.env'))).toBe(strip(rtBefore));
+    expect(getVar(w.local('centrifugo.env'), 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS')).toBe('https://rehearsal.time2fest.com');
+    expect(w.sc.out.join('\n')).toContain('centrifugo.env CENTRIFUGO_CLIENT_ALLOWED_ORIGINS — задано');
+    expect(w.sc.out.join('\n')).not.toContain('згенеровано');
   });
 
   it('refuses with 2 when server.env and centrifugo.env hold different Centrifugo keys', async () => {
@@ -432,6 +452,8 @@ describe('edge-secret --generate --env production (server only; the site is t2f-
     expect(edge).toMatch(/^[A-Za-z0-9_-]{43}$/);
     expect(new Set([auth, edge, getVar(srv, 'PAYLOAD_SECRET')]).size).toBe(3);
     expect(getVar(w.local('cloudflared.env'), 'TUNNEL_TOKEN')).toBe(TUNNEL);
+    // SPEC-22b: Centrifugo production приймає клієнтів лише з сайту production.
+    expect(getVar(w.local('centrifugo.env'), 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS')).toBe('https://time2fest.com');
 
     // Без Worker’а: жодного виклику, жодного wrangler, жодної позначки «ще не в Worker’і».
     expect(w.touched).toEqual([]);
@@ -497,5 +519,14 @@ describe('edge-secret --generate --env production (server only; the site is t2f-
     expect(await main(PROD, w.deps())).toBe(2);
     expect(w.sc.err.join('\n')).toContain('T2F_REDIS_PREFIX');
     expect(w.local('server.env')).toBe('T2F_REDIS_PREFIX=t2f:rehearsal:\n');
+  });
+
+  it('SPEC-22b: the rehearsal origin in a production centrifugo.env refuses with 2 and changes nothing', async () => {
+    const w = prodWorld();
+    fs.mkdirSync(w.localDir, { recursive: true });
+    fs.writeFileSync(path.join(w.localDir, 'centrifugo.env'), 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=https://rehearsal.time2fest.com\n');
+    expect(await main(PROD, w.deps())).toBe(2);
+    expect(w.sc.err.join('\n')).toContain('CENTRIFUGO_CLIENT_ALLOWED_ORIGINS');
+    expect(w.local('centrifugo.env')).toBe('CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=https://rehearsal.time2fest.com\n');
   });
 });

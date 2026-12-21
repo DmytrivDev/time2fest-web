@@ -67,10 +67,12 @@ services:
       options:
         tag: '{{.Name}}'
     command: centrifugo
-    # Ключі (HMAC токенів, ключ API) і адреса рушія з паролем Redis — у centrifugo.env (`edge-secret --generate`).
+    # Ключі (HMAC токенів, ключ API), адреса рушія з паролем Redis і походження сайту середовища
+    # (CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: rehearsal і production ділять цей файл) — у centrifugo.env
+    # (`edge-secret --generate`); без походження `deploy` відмовляє.
     env_file: centrifugo.env
-    # Конфігурація класу rehearsal: `pnpm --dir server realtime:config --print-env rehearsal` (рядок у рядок;
-    # перевіряє infra/ops/test/compose.test.mjs). Клієнтський порт 8000 — лише для cloudflared (мережа realtime);
+    # Конфігурація класу rehearsal (= production, крім походжень): `pnpm --dir server realtime:config --print-env rehearsal`
+    # рядок у рядок без CENTRIFUGO_CLIENT_ALLOWED_ORIGINS (перевіряє infra/ops/test/compose.test.mjs). Клієнтський порт 8000 — лише для cloudflared (мережа realtime);
     # HTTP API і health — внутрішній порт 9000 (сервер через backend, з ключем).
     environment:
       CENTRIFUGO_CHANNEL_NAMESPACES: '[{"name":"chat","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":100,"history_ttl":"300s"},{"name":"live","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":10,"history_ttl":"300s","presence":true},{"name":"notif","allow_user_limited_channels":true,"force_recovery":true,"history_meta_ttl":"3600s","history_size":20,"history_ttl":"600s"},{"name":"orders","allow_user_limited_channels":true,"force_recovery":true,"history_meta_ttl":"3600s","history_size":20,"history_ttl":"600s"},{"name":"rating","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":1,"history_ttl":"300s"},{"name":"site","allow_subscribe_for_anonymous":true,"allow_subscribe_for_client":true,"force_recovery":true,"history_size":10,"history_ttl":"300s"},{"name":"user","allow_user_limited_channels":true,"force_recovery":true,"history_meta_ttl":"3600s","history_size":20,"history_ttl":"600s"}]'
@@ -79,7 +81,6 @@ services:
       CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_FORCE_RECOVERY: 'true'
       CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_HISTORY_SIZE: '20'
       CENTRIFUGO_CHANNEL_WITHOUT_NAMESPACE_HISTORY_TTL: '300s'
-      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: 'https://rehearsal.time2fest.com'
       CENTRIFUGO_CLIENT_ALLOW_ANONYMOUS_CONNECT_WITHOUT_TOKEN: 'true'
       CENTRIFUGO_CLIENT_DISALLOW_ANONYMOUS_CONNECTION_TOKENS: 'true'
       CENTRIFUGO_CLIENT_PING_INTERVAL: '25s'

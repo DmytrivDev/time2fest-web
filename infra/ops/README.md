@@ -98,7 +98,7 @@
 |---|---|---|
 | `compose.yml` | розгортання (з `git show <sha>:infra/ops/node/compose.yml`) | сервіси `postgres`, `redis`, `server`, `cloudflared`; жодного опублікованого порту; мережі: `backend` (внутрішня) — лише `postgres`, `redis`, `server`; `tunnel` (внутрішня) — лише `server` і `cloudflared`; вихід назовні — `egress` (сервер) і `tunnel-egress` (`cloudflared`) |
 | `current.env`, `next.env` | розгортання, відкат | SHA образу для підстановки в Compose: поточний і той, що розгортається |
-| `server.env`, `postgres.env`, `redis.env`, `cloudflared.env`, `centrifugo.env` | `edge-secret --generate`, замінa секрету | змінні вузла, режим 0600; `redis.env` — `REDIS_PASSWORD` (Redis без пароля не стартує), той самий пароль — у `REDIS_URL` |
+| `server.env`, `postgres.env`, `redis.env`, `cloudflared.env`, `centrifugo.env` | `edge-secret --generate`, замінa секрету | змінні вузла, режим 0600; `redis.env` — `REDIS_PASSWORD` (Redis без пароля не стартує), той самий пароль — у `REDIS_URL`; `centrifugo.env` — ще й `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` середовища (без нього `deploy` — код 2) |
 | `journal.jsonl` | розгортання, відкат, заміна секрету | журнал розгортань |
 | `deploy.lock` | замок | `flock` на вузлі |
 
@@ -159,8 +159,31 @@ Postgres і Redis (кожен — 32 випадкові байти з систе
 у `server.env` і ті самі значення в `centrifugo.env` (`CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY`, `CENTRIFUGO_HTTP_API_KEY`)
 плюс `CENTRIFUGO_ENGINE_REDIS_ADDRESS` (Redis вузла з паролем, база 1). Наявні значення не змінюються; розбіжність ключів
 між двома файлами — відмова (код 2). Старіший вузол: `edge-secret --generate --target <ip>`, потім `deploy`.
-Решта конфігурації — у `compose.yml` рядок у рядок з `pnpm --dir server realtime:config --print-env rehearsal` (звіряє
-`test/compose.test.mjs`). `deploy` піднімає `postgres redis centrifugo` до здоров'я перед міграціями. Мережі: `backend`
+
+**Походження клієнтів за середовищем (SPEC-22b).** `compose.yml` спільний для проєктів `t2f-rehearsal` і `t2f-production`
+на одному вузлі, тож `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` у ньому немає: його дописує `edge-secret --generate` у
+`centrifugo.env`, коли рядка немає чи він порожній — rehearsal `https://rehearsal.time2fest.com`, production
+`https://time2fest.com` (лише апекс: www веде на нього; значення — `client.allowed_origins` з
+`server/realtime/centrifugo.<env>.json`, збіг звіряє `test/compose.test.mjs`). Решта значень файлу не змінюється.
+Походження репетиції в `.local/production/centrifugo.env` — код 2. `deploy` до будь-якої зміни перевіряє на вузлі
+`grep -q '^CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=.' centrifugo.env`; немає — код 2 (інакше Centrifugo відхиляв би WebSocket сайту).
+Тому після цієї зміни кожне середовище спершу проходить `edge-secret --generate --target`, потім `deploy`:
+
+- production: `pnpm edge:secret -- --env production --generate --target <ip> --confirm production --allow-main-domain`
+  (бере з `infra/ops/.local/production/`, дописує лише походження й надсилає файли в `/srv/t2f/production/`), потім
+  `pnpm deploy:env -- --env production --target <ip> --confirm production --allow-main-domain`. Розгортання кладе новий
+  `compose.yml` і на кроці `migrate` виконує `up -d --wait postgres redis centrifugo` — Compose перестворює лише
+  контейнер Centrifugo, бо змінилося його оточення; postgres і redis не чіпаються.
+- rehearsal: `pnpm edge:secret -- --env rehearsal --generate --target <ip>`, потім звичайний `pnpm deploy:env -- --env
+  rehearsal --target <ip>` (значення те саме, що було в `compose.yml`, контейнер може й не перестворюватися).
+
+Без нового розгортання (на вузлі вже `compose.yml` без цього рядка, змінено лише `centrifugo.env`) Centrifugo одного
+середовища перестворює команда на вузлі, наприклад для production:
+`cd /srv/t2f/production && docker compose -p t2f-production -f compose.yml --env-file current.env up -d --no-deps --wait centrifugo`.
+Зі старим `compose.yml` вона не допоможе: `environment:` переважає `env_file`, і там лишається походження репетиції.
+
+Решта конфігурації — у `compose.yml` рядок у рядок з `pnpm --dir server realtime:config --print-env rehearsal` без
+походжень (класи rehearsal і production відрізняються лише ними; звіряє `test/compose.test.mjs`). `deploy` піднімає `postgres redis centrifugo` до здоров'я перед міграціями. Мережі: `backend`
 (сервер → API 9000) і `realtime` (лише cloudflared → клієнтський порт 8000; ingress тунелю веде лише на 8000).
 Ім'я `rt-rehearsal.time2fest.com` — `infra/cloudflare`; збірка сайту репетиції бере `NEXT_PUBLIC_REALTIME_URL` з `buildEnv`.
 

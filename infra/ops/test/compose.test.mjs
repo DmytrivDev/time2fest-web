@@ -166,9 +166,15 @@ describe('node compose.yml: Centrifugo (SPEC-06 → вузол)', () => {
     return out;
   }
 
-  it('environment is exactly the generated rehearsal config, plus engine and admin off', () => {
-    const json = JSON.parse(readFileSync(new URL('../../../server/realtime/centrifugo.rehearsal.json', import.meta.url), 'utf8'));
-    const want = flatten(json, 'CENTRIFUGO', new Map());
+  /** @param {string} env */
+  const classConfig = (env) => JSON.parse(readFileSync(new URL(`../../../server/realtime/centrifugo.${env}.json`, import.meta.url), 'utf8'));
+  const ORIGINS = 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS';
+
+  it('environment is exactly the generated rehearsal config without origins, plus engine and admin off', () => {
+    const want = flatten(classConfig('rehearsal'), 'CENTRIFUGO', new Map());
+    // SPEC-22b: походження різні для середовищ спільного файлу — вони в centrifugo.env (edge-secret --generate).
+    expect(want.get(ORIGINS)).toBe('https://rehearsal.time2fest.com');
+    want.delete(ORIGINS);
     /** @type {Map<string, string>} */
     const got = new Map();
     for (const line of c.services.centrifugo) {
@@ -176,11 +182,22 @@ describe('node compose.yml: Centrifugo (SPEC-06 → вузол)', () => {
       if (m) got.set(m[1], m[2].replace(/''/g, "'"));
     }
     for (const [k, v] of want) expect(got.get(k), k).toBe(v);
-    expect(want.get('CENTRIFUGO_CLIENT_ALLOWED_ORIGINS')).toBe('https://rehearsal.time2fest.com');
+    expect(got.has(ORIGINS)).toBe(false);
+    expect(body()).not.toContain(ORIGINS);
     expect(want.get('CENTRIFUGO_HTTP_SERVER_INTERNAL_PORT')).toBe('9000');
     expect(got.get('CENTRIFUGO_ENGINE_TYPE')).toBe('redis');
     expect(got.get('CENTRIFUGO_ADMIN_ENABLED')).toBe('false');
     expect([...got.keys()].filter((k) => !want.has(k)).sort()).toEqual(['CENTRIFUGO_ADMIN_ENABLED', 'CENTRIFUGO_ENGINE_REDIS_PREFIX', 'CENTRIFUGO_ENGINE_TYPE']);
+  });
+
+  it('SPEC-22b: rehearsal and production classes differ only in origins; edge-secret writes each class origin', async () => {
+    const { CENTRIFUGO_ORIGINS } = await import('../lib/secrets/envFile.mjs');
+    const reh = flatten(classConfig('rehearsal'), 'CENTRIFUGO', new Map());
+    const prod = flatten(classConfig('production'), 'CENTRIFUGO', new Map());
+    expect(Object.fromEntries([...prod].filter(([k]) => k !== ORIGINS))).toEqual(Object.fromEntries([...reh].filter(([k]) => k !== ORIGINS)));
+    expect(CENTRIFUGO_ORIGINS).toEqual({ rehearsal: reh.get(ORIGINS), production: prod.get(ORIGINS) });
+    expect(CENTRIFUGO_ORIGINS.production).toBe('https://time2fest.com');
+    expect(readFileSync(new URL('../node/centrifugo.env.example', import.meta.url), 'utf8')).toMatch(/^CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=$/m);
   });
 
   it('keys and the engine address come from centrifugo.env only', () => {

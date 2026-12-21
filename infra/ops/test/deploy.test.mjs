@@ -243,6 +243,25 @@ describe('deploy to a remote node over ssh', () => {
     expect(outcomes(sc).at(-1)).toMatchObject({ downtimeSeconds: 0 });
   });
 
+  it('SPEC-22b: no Centrifugo origins in the node centrifugo.env refuses with 2 before any change (fail closed)', async () => {
+    const sc = world({ target: HOST, running: SHA_A, nodeImages: [SHA_A], origins: false });
+    expect(await main(REMOTE, sc.deps())).toBe(2);
+    expect(sc.err.join('\n')).toContain('CENTRIFUGO_CLIENT_ALLOWED_ORIGINS');
+    const ssh = sc.fx.callsOf(`ssh:${HOST}`).map((c) => c.argv.join(' '));
+    expect(ssh).toContain('grep -q ^CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=. /srv/t2f/rehearsal/centrifugo.env');
+    expect(sc.dockerCalls().filter((c) => c.argv.includes('compose') || c.argv.includes('load'))).toEqual([]);
+    expect(sc.fx.calls.filter((c) => c.transport === 'start')).toEqual([]);
+    expect(outcomes(sc)).toEqual([]);
+    expect(sc.remoteFiles.get('/srv/t2f/rehearsal/current.env')).toBe(`T2F_ENV=rehearsal\nT2F_SERVER_SHA=${SHA_A}\n`);
+  });
+
+  it('SPEC-22b: the local node without Centrifugo origins refuses with 2 as well', async () => {
+    const sc = world({ running: SHA_A, images: [SHA_A], origins: false });
+    expect(await main(LOCAL, sc.deps())).toBe(2);
+    expect(sc.err.join('\n')).toContain('CENTRIFUGO_CLIENT_ALLOWED_ORIGINS');
+    expect(stepsOk(sc)).toEqual([]);
+  });
+
   it('a server env without --target refuses (code 2, 0 calls beyond git)', async () => {
     const sc = world();
     expect(await main(['deploy', '--env', 'rehearsal'], sc.deps())).toBe(2);
