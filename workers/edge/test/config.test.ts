@@ -108,4 +108,9 @@ describe('wrangler.json', () => {
       expect((config.env[name]!.r2_buckets ?? []).filter((b) => b.binding === 'OPS_BUCKET'), name).toEqual([]);
     }
   });
+
+  it('SPEC-22b [А5]: production — той самий Worker, що тримає time2fest.com (t2f-prelaunch): перемикання й відкат — versions deploy', () => {
+    expect((config.env.production as { name?: string }).name).toBe('t2f-prelaunch');
+    for (const name of ['test', 'rehearsal', 'prelaunch'] as const) expect((config.env[name] as { name?: string }).name).toBeUndefined();
+  });
 });

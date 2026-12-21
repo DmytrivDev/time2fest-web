@@ -73,6 +73,7 @@
       "vars": { "EDGE_ENV": "prelaunch" }
     },
     "production": {
+      "name": "t2f-prelaunch",
       "workers_dev": false,
       "preview_urls": false,
       "assets": {
