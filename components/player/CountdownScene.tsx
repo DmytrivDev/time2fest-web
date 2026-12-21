@@ -108,9 +108,10 @@ export function WaitingScene({
   // До гідратації «зараз» невідоме (0): відомий початок показуємо, відлік — «–:––».
   const startsAt = waitingFor.startsAt && (now === 0 || waitingFor.startsAt > now) ? waitingFor.startsAt : null;
   const left = startsAt ? Math.max(0, Math.ceil((startsAt - now) / 1_000)) : 0;
-  // Понад добу — з днями, як решта відліків («9:16:49:16», а не «13961:03»); менше доби — хвилини й секунди, як і досі.
+  // Від години — як решта відліків: «02:05:00», понад добу з днями «9:16:49:16» (а не «125:00» / «13961:03», 2026-12-22);
+  // менше години — хвилини й секунди «08:24», як і досі.
   const leftText =
-    now <= 0 ? '–:––' : left >= 86_400 ? formatCountdown(left * 1_000) : `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+    now <= 0 ? '–:––' : left >= 3_600 ? formatCountdown(left * 1_000) : `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
   return (
     <section
       aria-labelledby={titleId}

@@ -34,11 +34,14 @@ describe('відлік понад добу — з днями', () => {
     expect(room(5 * H + 3 * S)).toBe('05:00:03');
   });
 
-  it('картка «до початку»: понад добу — з днями, менше — хвилини й секунди, як і досі', () => {
+  it('картка «до початку»: понад добу — з днями, від години — ГГ:ХХ:СС, менше години — хвилини й секунди', () => {
     const country = { name: { uk: 'Японія' }, flagCode: 'JP', illustrationId: 'postcard-template' };
     const far = renderApp(<WaitingScene country={country} waitingFor={{ title: 'Токіо', startsAt: NOW + 9 * D + 16 * H + 61 * S }} />, NOW);
     expect(far.container.querySelector('[data-waiting-left] b')).toHaveTextContent('9:16:01:01');
     far.unmount();
+    const hours = renderApp(<WaitingScene country={country} waitingFor={{ title: 'Токіо', startsAt: NOW + 2 * H + 5 * 60 * S }} />, NOW);
+    expect(hours.container.querySelector('[data-waiting-left] b')).toHaveTextContent('02:05:00');
+    hours.unmount();
     const near = renderApp(<WaitingScene country={country} waitingFor={{ title: 'Токіо', startsAt: NOW + 12 * 60 * S + 5 * S }} />, NOW);
     expect(near.container.querySelector('[data-waiting-left] b')).toHaveTextContent('12:05');
   });
