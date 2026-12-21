@@ -100,6 +100,8 @@ async function eraseOf(db: RightsDb, subjectId: string, now: number): Promise<{ 
         [row.id, next.status, next.internal, now],
       );
     }
+    // Meta Conversions API consent rows (browser ids, user agent) go with the subject.
+    await q.query(`DELETE FROM order_marketing WHERE order_id = ANY($1::uuid[])`, [ids]);
     const events = await wipeEventSubjectData(q, ids);
     return { orders: ids.length, cancelled, events };
   });

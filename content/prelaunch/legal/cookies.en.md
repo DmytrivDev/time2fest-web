@@ -4,7 +4,7 @@
 - **tab:** Cookies · **about:** what is stored in your browser
 - **updated:** 26 November 2026
 
-**In short.** Necessary cookies and local storage keep you signed in, recognise your device and remember your settings, including your cookie choice; they are always on. There are two optional categories. “Analytics”: the Plerdy service shows us how visitors use our pages (clicks, scrolling, session recordings), and Google Analytics gives us visit statistics. “Advertising”: Google Ads measures which of our ads brought visitors and shows our ads to people who have already visited. Both are switched on only if you press “Accept” in the cookie banner or turn them on in “Cookie settings”. The site itself shows no ads from others. When live streams open, one more optional item will be added: video from Facebook, loaded only with your consent.
+**In short.** Necessary cookies and local storage keep you signed in, recognise your device and remember your settings, including your cookie choice; they are always on. There are two optional categories. “Analytics”: the Plerdy service shows us how visitors use our pages (clicks, scrolling, session recordings), and Google Analytics gives us visit statistics. “Advertising”: Google Ads measures which of our ads brought visitors and shows our ads to people who have already visited. Both are switched on only if you press “Accept” in the cookie banner or turn them on in “Cookie settings”. The site itself shows no ads from others. When live streams open, one more optional item will be added: video from Facebook, loaded only with your consent. With “Advertising” on, the Meta Pixel also measures our ads on Facebook and Instagram.
 
 ## What is stored {#today}
 
@@ -23,7 +23,7 @@ These entries are not used for tracking or advertising. Local storage stays on y
 
 ## Cookie banner and your choice {#banner}
 
-On your first visit the cookie banner shows what we store and offers “Accept”, “Necessary only” and “Customize”. “Accept” turns on both optional categories: “Analytics” (Plerdy and Google Analytics) and “Advertising” (Google Ads); “Necessary only” and closing the banner with × keep both off. In “Customize” you can turn each category on or off on its own. The choice is stored on your device (t2f: keys); you can open “Cookie settings” at the bottom of any page at any time and change it.
+On your first visit the cookie banner shows what we store and offers “Accept”, “Necessary only” and “Customize”. “Accept” turns on both optional categories: “Analytics” (Plerdy and Google Analytics) and “Advertising” (Google Ads); “Necessary only” and closing the banner with × keep both off. In “Customize” you can turn each category on or off on its own. The choice is stored on your device (t2f: keys); you can open “Cookie settings” at the bottom of any page at any time and change it. “Advertising” also turns on the Meta Pixel.
 
 ## Statistics without cookies {#analytics}
 
@@ -62,6 +62,21 @@ With the “Advertising” category on, Google Ads measures which of our ads bro
 | IDE and other Google advertising cookies (google.com, doubleclick.net) | cookie | measuring ads and showing our ads to people who already visited | up to 13 months |
 
 Google’s own policy: [policies.google.com/privacy](https://policies.google.com/privacy); how Google uses data from partner sites: [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Who the provider is and where data goes: see the [Privacy Policy](/privacy/#share).
+
+## Optional: advertising (Meta Pixel) {#meta}
+
+When the “Advertising” category is on, the Meta Pixel of Meta Platforms Ireland Limited measures which of our ads on Facebook and Instagram brought visitors and actions: page views, opening the Pass page and starting a Pass checkout. Meta may also use this to show our ads to people who have already visited. The Pixel loads only with your consent and only on time2fest.com; without consent it is not loaded and sets no cookies. If your browser sends a Global Privacy Control or Do Not Track signal, we do not load it even after consent.
+
+The payment happens on Creem’s page, so the Pixel does not see the purchase itself. If you gave this consent before starting the checkout, our server reports the purchase to Meta after payment (Conversions API): the time, the order number, the price and currency, the page address, your browser’s user agent, the _fbp and _fbc identifiers and your email address as a SHA-256 hash, never in plain text. Without consent at the start of the checkout, the purchase is not reported to Meta.
+
+You can withdraw your consent at any time in “Cookie settings” at the bottom of any page: the page reloads, the Pixel stops and its _fbp and _fbc cookies are deleted.
+
+| Name | Type | Purpose | Duration |
+|---|---|---|---|
+| _fbp | cookie | a pseudonymous browser identifier for measuring our ads | 90 days |
+| _fbc | cookie | which click on our ad brought you (from the fbclid parameter of the link) | 90 days |
+
+Meta’s own policy: [facebook.com/privacy/policy](https://www.facebook.com/privacy/policy/). Who this provider is and where the data goes: see the [Privacy Policy](/privacy/#share).
 
 ## Optional: video from Facebook {#optional}
 

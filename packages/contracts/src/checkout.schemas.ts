@@ -17,6 +17,10 @@ export const checkoutConsentSchema = z
   .strict();
 
 /** `POST /api/checkout` body: strict, no price field, no email (the account's email is used, SPEC-19 AC-23). */
+/** Meta first-party ids (`fb.<n>.<ms>.<value>`), bounded; the object's presence = marketing consent. */
+const metaId = z.string().max(600).regex(/^fb\.\d\.\d{10,14}\.[A-Za-z0-9_.-]+$/);
+export const checkoutMarketingSchema = z.object({ fbp: metaId.optional(), fbc: metaId.optional() }).strict();
+
 export const checkoutStartBody = z
   .object({
     product: productSchema,
@@ -26,6 +30,7 @@ export const checkoutStartBody = z
     consent: checkoutConsentSchema,
     locale: z.enum(['uk', 'en', 'es', 'fr']).optional(),
     gift: giftStartSchema.optional(),
+    marketing: checkoutMarketingSchema.optional(),
   })
   .strict();
 export type CheckoutStartBody = z.infer<typeof checkoutStartBody>;

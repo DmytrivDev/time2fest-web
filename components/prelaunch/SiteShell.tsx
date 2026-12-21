@@ -13,6 +13,7 @@ import { NavProgress } from './NavProgress';
 import { GoogleConsentSync } from './GoogleConsentSync';
 import { GaClickEvents } from './GaClickEvents';
 import { PlerdyLoader } from './PlerdyLoader';
+import { MetaPixelLoader } from './MetaPixelLoader';
 import { LangPathContext } from './LangSwitch';
 import { SiteCookieLayer } from './SiteCookies';
 import { SiteFooter } from './SiteFooter';
@@ -125,6 +126,8 @@ export function SiteShell({
             {/* Згода на cookies: необхідні завжди, «Аналітика» (Plerdy) — лише з дозволу (2026-12-09). */}
             <SiteCookieLayer />
             <PlerdyLoader />
+            {/* Meta Pixel: only with "Marketing" consent (2026-12-21). */}
+            <MetaPixelLoader />
             <GoogleConsentSync />
             <GaClickEvents />
           </div>

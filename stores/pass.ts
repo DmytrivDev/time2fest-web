@@ -28,6 +28,8 @@ import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
 import { PASS_CURRENCY, PASS_ITEM, PASS_VALUE, trackEventBeforeLeave, trackPassPurchase } from '@/lib/analytics/track';
+import { marketingStartFields, trackMetaInitiateCheckout } from '@/lib/analytics/metaPixel';
+import { useGuestStore } from '@/stores/guest';
 
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -254,6 +256,8 @@ export const usePassStore = create<PassFlowState>()(
       const clientId = newClientId();
       set({ phase: 'opening', clientId, orderId: undefined, checkoutUrl: undefined, startedAt: Date.now(), starting: true, startError: null, priceChanged: false });
       listen();
+      // Meta InitiateCheckout (only when the pixel is loaded, i.e. marketing consent); event id = this checkout's client id.
+      trackMetaInitiateCheckout(clientId, PASS_VALUE, PASS_CURRENCY, gift !== undefined);
       void getService('checkout')
         .start({
           product: { kind: 'pass' },
@@ -263,6 +267,8 @@ export const usePassStore = create<PassFlowState>()(
           consent: inputs.consent,
           ...(gift ? { gift } : {}),
           ...siteLocale(),
+          // Marketing consent + Meta browser ids for the server-side Purchase (Conversions API); absent without consent.
+          ...marketingStartFields(useGuestStore.getState().consent),
         })
         .then((res) => {
           if (get().clientId !== clientId) return;

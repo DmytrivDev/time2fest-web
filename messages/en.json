@@ -2022,7 +2022,7 @@
     "save": "Save choice",
     "later": "You can change your choice any time in “Cookie settings” at the bottom of the page.",
     "marketing": "Advertising",
-    "marketingText": "Google Ads: to see who came to us from our ads and to show our ads to people who have already visited the site. The site shows no ads from others."
+    "marketingText": "Google Ads and Meta Pixel (Facebook, Instagram): to see who came to us from our ads and to show our ads to people who have already visited the site. The site shows no ads from others."
   },
   "pay": {
     "provider": "Creem",
@@ -3261,7 +3261,7 @@
         "seasonLineNoFlag": "Season {season} · the celebration is ahead"
       },
       "cookies": {
-        "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on analytics (Plerdy, Google Analytics) and Google Ads advertising cookies only with your consent. The site shows no ads from others.",
+        "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on analytics (Plerdy, Google Analytics) and advertising cookies (Google Ads, Meta Pixel) only with your consent. The site shows no ads from others.",
         "textShort": "Necessary ones always on; analytics and advertising only with your consent."
       }
     },

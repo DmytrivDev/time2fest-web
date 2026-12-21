@@ -4,7 +4,7 @@
 - **pestaña:** Cookies · **sobre qué:** qué se almacena en su navegador
 - **actualizado:** 26 de noviembre de 2026
 
-**En resumen.** Las cookies y el almacenamiento local necesarios mantienen su sesión iniciada, reconocen su dispositivo y recuerdan sus ajustes, incluida su elección sobre cookies; están siempre activos. Hay dos categorías opcionales. «Analítica»: el servicio Plerdy nos muestra cómo usan los visitantes nuestras páginas (clics, desplazamiento, grabaciones de sesión) y Google Analytics nos ofrece estadísticas de visitas. «Publicidad»: Google Ads mide qué anuncios nuestros han traído visitantes y muestra nuestros anuncios a quienes ya han visitado el sitio. Ambas solo se activan si pulsa «Aceptar» en el aviso de cookies o las activa en «Configuración de cookies». El propio sitio no muestra anuncios de terceros. Cuando se abran las transmisiones en directo, se añadirá otro elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento.
+**En resumen.** Las cookies y el almacenamiento local necesarios mantienen su sesión iniciada, reconocen su dispositivo y recuerdan sus ajustes, incluida su elección sobre cookies; están siempre activos. Hay dos categorías opcionales. «Analítica»: el servicio Plerdy nos muestra cómo usan los visitantes nuestras páginas (clics, desplazamiento, grabaciones de sesión) y Google Analytics nos ofrece estadísticas de visitas. «Publicidad»: Google Ads mide qué anuncios nuestros han traído visitantes y muestra nuestros anuncios a quienes ya han visitado el sitio. Ambas solo se activan si pulsa «Aceptar» en el aviso de cookies o las activa en «Configuración de cookies». El propio sitio no muestra anuncios de terceros. Cuando se abran las transmisiones en directo, se añadirá otro elemento opcional: el vídeo de Facebook, que se carga solo con su consentimiento. Con «Publicidad» activada, el Meta Pixel también mide nuestros anuncios en Facebook e Instagram.
 
 ## Qué se almacena {#today}
 
@@ -23,7 +23,7 @@ Estos elementos no se usan para rastreo ni publicidad. El almacenamiento local p
 
 ## El aviso de cookies y su elección {#banner}
 
-En su primera visita, el aviso de cookies muestra lo que almacenamos y ofrece «Aceptar», «Solo las necesarias» y «Configurar». «Aceptar» activa las dos categorías opcionales: «Analítica» (Plerdy y Google Analytics) y «Publicidad» (Google Ads); «Solo las necesarias» y cerrar el aviso con la × mantienen ambas desactivadas. En «Configurar» puede activar o desactivar cada categoría por separado. La elección se guarda en su dispositivo (claves t2f:); puede abrir «Configuración de cookies» al final de cualquier página en cualquier momento y cambiarla.
+En su primera visita, el aviso de cookies muestra lo que almacenamos y ofrece «Aceptar», «Solo las necesarias» y «Configurar». «Aceptar» activa las dos categorías opcionales: «Analítica» (Plerdy y Google Analytics) y «Publicidad» (Google Ads); «Solo las necesarias» y cerrar el aviso con la × mantienen ambas desactivadas. En «Configurar» puede activar o desactivar cada categoría por separado. La elección se guarda en su dispositivo (claves t2f:); puede abrir «Configuración de cookies» al final de cualquier página en cualquier momento y cambiarla. «Publicidad» también activa el Meta Pixel.
 
 ## Estadísticas sin cookies {#analytics}
 
@@ -62,6 +62,21 @@ Con la categoría «Publicidad» activada, Google Ads mide qué anuncios nuestro
 | IDE y otras cookies publicitarias de Google (google.com, doubleclick.net) | cookie | medir anuncios y mostrar nuestros anuncios a quienes ya han visitado el sitio | hasta 13 meses |
 
 Política propia de Google: [policies.google.com/privacy](https://policies.google.com/privacy); cómo usa Google los datos de sitios asociados: [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Quién es el proveedor y adónde van los datos: consulte la [Política de privacidad](/privacy/#share).
+
+## Opcional: publicidad (Meta Pixel) {#meta}
+
+Cuando la categoría «Publicidad» está activada, el Meta Pixel de Meta Platforms Ireland Limited mide qué anuncios nuestros en Facebook e Instagram han traído visitantes y acciones: páginas vistas, la apertura de la página del Pase y el inicio de la compra del Pase. Meta también puede usarlo para mostrar nuestros anuncios a quienes ya han visitado el sitio. El Pixel se carga solo con su consentimiento y solo en time2fest.com; sin consentimiento no se carga ni instala cookies. Si su navegador envía la señal Global Privacy Control o Do Not Track, no lo cargamos aunque haya dado su consentimiento.
+
+El pago se realiza en la página de Creem, así que el Pixel no ve la compra en sí. Si dio este consentimiento antes de iniciar la compra, después del pago nuestro servidor informa a Meta de la compra (Conversions API): la hora, el número de pedido, el precio y la moneda, la dirección de la página, el agente de usuario de su navegador, los identificadores _fbp y _fbc y su correo electrónico como hash SHA-256, nunca en texto claro. Sin consentimiento al iniciar la compra, no se informa a Meta de ella.
+
+Puede retirar su consentimiento en cualquier momento en «Configuración de cookies», al final de cualquier página: la página se recarga, el Pixel se detiene y sus cookies _fbp y _fbc se borran.
+
+| Nombre | Tipo | Para qué | Duración |
+|---|---|---|---|
+| _fbp | cookie | un identificador seudónimo del navegador para medir nuestros anuncios | 90 días |
+| _fbc | cookie | qué clic en nuestro anuncio le trajo (a partir del parámetro fbclid del enlace) | 90 días |
+
+Política propia de Meta: [facebook.com/privacy/policy](https://www.facebook.com/privacy/policy/). Quién es este proveedor y adónde van los datos: consulte la [Política de privacidad](/privacy/#share).
 
 ## Opcional: vídeo de Facebook {#optional}
 

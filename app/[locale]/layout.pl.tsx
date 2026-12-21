@@ -78,6 +78,8 @@ export default async function LocaleLayout({
       <head>
         {/* Тег Google (Ads, Analytics) першим у head; лише на time2fest.com, згода — Consent Mode v2 (2026-12-11). */}
         <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />
+        {/* Meta domain verification (Business Manager, 2026-12-21): static, not a tracker, present regardless of consent. */}
+        <meta name="facebook-domain-verification" content="t2s6aeo8vmj33m66yru8maebfe0gj9" />
         <ReducedMotionScript />
       </head>
       <body>

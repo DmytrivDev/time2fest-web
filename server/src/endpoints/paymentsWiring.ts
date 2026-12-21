@@ -19,6 +19,7 @@ import { expireJob } from '../payments/expire';
 import { creemFromEnv } from '../payments/fromEnv';
 import type { CreemPort } from '../payments/ports';
 import type { OrderEventsPort } from '../payments/events';
+import { createMetaCapi } from '../payments/metaCapi';
 import { createProcessor, type Processor } from '../payments/process';
 import { publishOrder } from '../payments/publish';
 import { createReconcile, type Reconcile } from '../payments/reconcile';
@@ -150,6 +151,15 @@ function build(deps: Deps): PaymentsBundle {
   };
   const refunds = createRefunds({ db, now, creem, mail, events, alarm, log });
   const consentMail = createConsentMail({ db, now, mail, log, gifts });
+  // Meta Conversions API (2026-12-21): live mode only, token from the env, read at send time.
+  const marketing = createMetaCapi({
+    db,
+    now,
+    live: () => mode === 'live',
+    token: () => (typeof deps.env.vars.META_CAPI_TOKEN === 'string' ? deps.env.vars.META_CAPI_TOKEN : undefined),
+    testEventCode: () => (typeof deps.env.vars.META_CAPI_TEST_EVENT_CODE === 'string' ? deps.env.vars.META_CAPI_TEST_EVENT_CODE : undefined),
+    log,
+  });
   const processor = createProcessor({
     db,
     now,
@@ -166,6 +176,7 @@ function build(deps: Deps): PaymentsBundle {
     alarm,
     log,
     gifts,
+    marketing,
   });
   const runner = createPaymentsRunner({
     jobs: [

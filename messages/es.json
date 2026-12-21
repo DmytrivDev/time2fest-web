@@ -2022,7 +2022,7 @@
     "save": "Guardar mi elección",
     "later": "Puedes cambiar tu elección cuando quieras en «Configuración de cookies», al final de la página.",
     "marketing": "Publicidad",
-    "marketingText": "Google Ads: para saber quién llegó desde nuestros anuncios y mostrarlos a quien ya visitó el sitio. El sitio no muestra anuncios de terceros."
+    "marketingText": "Google Ads y Meta Pixel (Facebook, Instagram): para saber quién llegó desde nuestros anuncios y mostrarlos a quien ya visitó el sitio. El sitio no muestra anuncios de terceros."
   },
   "pay": {
     "provider": "Creem",
@@ -3258,7 +3258,7 @@
         "seasonLineNoFlag": "Temporada {season} · la fiesta está por llegar"
       },
       "cookies": {
-        "text": "Las necesarias siempre: inicio de sesión (también con Google), tu dispositivo, tu idioma y tus ajustes. La analítica (Plerdy, Google Analytics) y las cookies publicitarias de Google Ads solo se activan con tu consentimiento. El sitio no muestra anuncios de terceros.",
+        "text": "Las necesarias siempre: inicio de sesión (también con Google), tu dispositivo, tu idioma y tus ajustes. La analítica (Plerdy, Google Analytics) y las cookies publicitarias (Google Ads, Meta Pixel) solo se activan con tu consentimiento. El sitio no muestra anuncios de terceros.",
         "textShort": "Las necesarias siempre; analítica y publicidad, solo con tu consentimiento."
       }
     },

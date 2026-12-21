@@ -16,6 +16,13 @@ describe('checkout start body', () => {
   it('rejects an email field (SPEC-19 AC-23: the account email is used)', () => {
     expect(checkoutStartBody.safeParse({ ...start, email: 'a@b.co' }).success).toBe(false);
   });
+  it('optional marketing (Meta ids) is accepted only in its strict shape', () => {
+    const fbp = 'fb.1.1766300000000.123456789';
+    expect(checkoutStartBody.safeParse({ ...start, marketing: {} }).success).toBe(true);
+    expect(checkoutStartBody.safeParse({ ...start, marketing: { fbp, fbc: 'fb.1.1766300000000.IwAR0abc' } }).success).toBe(true);
+    for (const bad of [{ fbp: 'x' }, { fbp, ip: '1.2.3.4' }, { fbc: 'fb.1.1.' + 'a'.repeat(700) }, true])
+      expect(checkoutStartBody.safeParse({ ...start, marketing: bad }).success).toBe(false);
+  });
   it('start reasons include sign-in-required (SPEC-19 AC-22)', () => {
     expect(CHECKOUT_START_REASONS).toContain('sign-in-required');
   });

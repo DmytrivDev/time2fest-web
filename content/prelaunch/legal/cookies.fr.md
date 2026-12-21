@@ -4,7 +4,7 @@
 - **onglet :** Cookies · **en bref :** ce qui est stocké dans votre navigateur
 - **mis à jour :** 26 novembre 2026
 
-**En bref.** Les cookies et le stockage local nécessaires vous gardent connecté, reconnaissent votre appareil et mémorisent vos réglages, y compris votre choix concernant les cookies ; ils sont toujours actifs. Il existe deux catégories facultatives. « Analytique » : le service Plerdy nous montre comment les visiteurs utilisent nos pages (clics, défilement, enregistrements de session) et Google Analytics nous fournit des statistiques de visites. « Publicité » : Google Ads mesure lesquelles de nos annonces ont amené des visiteurs et affiche nos annonces à ceux qui ont déjà visité le site. Elles ne sont activées que si vous cliquez sur « Accepter » dans la bannière des cookies ou les activez dans « Paramètres des cookies ». Le site lui-même n’affiche aucune publicité de tiers. À l’ouverture des diffusions en direct, un autre élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement.
+**En bref.** Les cookies et le stockage local nécessaires vous gardent connecté, reconnaissent votre appareil et mémorisent vos réglages, y compris votre choix concernant les cookies ; ils sont toujours actifs. Il existe deux catégories facultatives. « Analytique » : le service Plerdy nous montre comment les visiteurs utilisent nos pages (clics, défilement, enregistrements de session) et Google Analytics nous fournit des statistiques de visites. « Publicité » : Google Ads mesure lesquelles de nos annonces ont amené des visiteurs et affiche nos annonces à ceux qui ont déjà visité le site. Elles ne sont activées que si vous cliquez sur « Accepter » dans la bannière des cookies ou les activez dans « Paramètres des cookies ». Le site lui-même n’affiche aucune publicité de tiers. À l’ouverture des diffusions en direct, un autre élément facultatif s’ajoutera : la vidéo depuis Facebook, chargée uniquement avec votre consentement. Lorsque « Publicité » est activée, le Meta Pixel mesure aussi nos annonces sur Facebook et Instagram.
 
 ## Ce qui est stocké {#today}
 
@@ -23,7 +23,7 @@ Ces éléments ne servent ni au suivi ni à la publicité. Le stockage local res
 
 ## La bannière des cookies et votre choix {#banner}
 
-Lors de votre première visite, la bannière des cookies indique ce que nous stockons et propose « Accepter », « Nécessaires uniquement » et « Personnaliser ». « Accepter » active les deux catégories facultatives : « Analytique » (Plerdy et Google Analytics) et « Publicité » (Google Ads) ; « Nécessaires uniquement » et la fermeture de la bannière avec × les laissent toutes deux désactivées. Dans « Personnaliser », vous pouvez activer ou désactiver chaque catégorie séparément. Ce choix est conservé sur votre appareil (clés t2f:) ; vous pouvez ouvrir « Paramètres des cookies » en bas de chaque page à tout moment pour le modifier.
+Lors de votre première visite, la bannière des cookies indique ce que nous stockons et propose « Accepter », « Nécessaires uniquement » et « Personnaliser ». « Accepter » active les deux catégories facultatives : « Analytique » (Plerdy et Google Analytics) et « Publicité » (Google Ads) ; « Nécessaires uniquement » et la fermeture de la bannière avec × les laissent toutes deux désactivées. Dans « Personnaliser », vous pouvez activer ou désactiver chaque catégorie séparément. Ce choix est conservé sur votre appareil (clés t2f:) ; vous pouvez ouvrir « Paramètres des cookies » en bas de chaque page à tout moment pour le modifier. « Publicité » active aussi le Meta Pixel.
 
 ## Statistiques sans cookies {#analytics}
 
@@ -62,6 +62,21 @@ Lorsque la catégorie « Publicité » est activée, Google Ads mesure lesquelle
 | IDE et autres cookies publicitaires de Google (google.com, doubleclick.net) | cookie | mesurer les annonces et afficher nos annonces à ceux qui ont déjà visité le site | jusqu’à 13 mois |
 
 Politique propre à Google : [policies.google.com/privacy](https://policies.google.com/privacy) ; comment Google utilise les données des sites partenaires : [policies.google.com/technologies/partner-sites](https://policies.google.com/technologies/partner-sites). Qui est le fournisseur et où vont les données : voir la [Politique de confidentialité](/privacy/#share).
+
+## Facultatif : publicité (Meta Pixel) {#meta}
+
+Lorsque la catégorie « Publicité » est activée, le Meta Pixel de Meta Platforms Ireland Limited mesure lesquelles de nos annonces sur Facebook et Instagram ont amené des visiteurs et des actions : pages vues, ouverture de la page du Pass et début de la commande du Pass. Meta peut aussi s’en servir pour afficher nos annonces à ceux qui ont déjà visité le site. Le Pixel ne se charge qu’avec votre consentement et uniquement sur time2fest.com ; sans consentement, il n’est pas chargé et ne dépose aucun cookie. Si votre navigateur envoie un signal Global Privacy Control ou Do Not Track, nous ne le chargeons pas, même après votre consentement.
+
+Le paiement a lieu sur la page de Creem : le Pixel ne voit donc pas l’achat lui-même. Si vous avez donné ce consentement avant de commencer la commande, notre serveur signale l’achat à Meta après le paiement (Conversions API) : l’heure, le numéro de commande, le prix et la devise, l’adresse de la page, l’agent utilisateur de votre navigateur, les identifiants _fbp et _fbc et votre adresse e-mail sous forme de hachage SHA-256, jamais en clair. Sans consentement au début de la commande, l’achat n’est pas signalé à Meta.
+
+Vous pouvez retirer votre consentement à tout moment dans « Paramètres des cookies », en bas de chaque page : la page se recharge, le Pixel s’arrête et ses cookies _fbp et _fbc sont supprimés.
+
+| Nom | Type | Finalité | Durée |
+|---|---|---|---|
+| _fbp | cookie | un identifiant pseudonyme du navigateur pour mesurer nos annonces | 90 jours |
+| _fbc | cookie | quel clic sur notre annonce vous a amené (à partir du paramètre fbclid du lien) | 90 jours |
+
+Politique propre de Meta : [facebook.com/privacy/policy](https://www.facebook.com/privacy/policy/). Qui est ce prestataire et où vont les données : voir la [Politique de confidentialité](/privacy/#share).
 
 ## Facultatif : la vidéo depuis Facebook {#optional}
 

@@ -214,7 +214,14 @@ export function createHttpCheckout(options: HttpCheckoutOptions = {}): CheckoutS
 
   return {
     start: async (req) => {
-      const r = await call(CHECKOUT_URLS.start, 'POST', req, parseStart);
+      let r = await call(CHECKOUT_URLS.start, 'POST', req, parseStart);
+      // A server that predates the optional `marketing` field refuses the strict body before doing anything; the
+      // purchase must never depend on ad measurement, so the same start is sent once more without it.
+      if (!r.ok && r.error.code === 'validation' && req.marketing !== undefined) {
+        const { marketing: _drop, ...plain } = req;
+        void _drop;
+        r = await call(CHECKOUT_URLS.start, 'POST', plain, parseStart);
+      }
       if (r.ok) track([r.value.order]);
       return r;
     },

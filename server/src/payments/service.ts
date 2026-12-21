@@ -23,6 +23,7 @@ import type { SiteRecord } from '../domain/site/snapshot';
 import type { PassView } from '../domain/rights/passView';
 import type { AccountFacts, RightsDb, RightsQuery } from '../rights/ports';
 import type { CardTesting } from './cardTesting';
+import { storeMarketing, type MarketingInput } from './metaCapi';
 import type { CreemPort } from './ports';
 import { canSee, ordersStore, seenByDeviceOnly, type OrderRow, type OrderViewer, type OrdersStore } from './store';
 
@@ -75,7 +76,11 @@ export interface StartInput {
     locale?: string | undefined;
     /** SPEC-26: buy as a gift (texts cleaned here, [Г3]). */
     gift?: { recipientName?: string | undefined; signature?: string | undefined } | undefined;
+    /** Present = the buyer granted marketing cookies: stored for the Meta Conversions API `Purchase` (`metaCapi.ts`). */
+    marketing?: MarketingInput | undefined;
   };
+  /** The browser user agent (kept only with `marketing`). */
+  userAgent?: string | null | undefined;
 }
 
 type Result<T> = ApiSuccess<T> | ApiFailure;
@@ -248,7 +253,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     flagRefund,
     signInGate,
 
-    async start({ subject, subjectKind, device, origin, ipDay, body }) {
+    async start({ subject, subjectKind, device, origin, ipDay, body, userAgent }) {
       const db = await deps.db();
       // SPEC-19 AC-22: first, before any insert or Creem call; AC-23: the order email is the account's own.
       const email = await verifiedEmail(db, subjectKind, subject);
@@ -304,6 +309,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
         if (row !== null && texts !== null && deps.gifts !== undefined) {
           await deps.gifts.create(q, { orderId: row.id, buyerAccountId: accountId, texts, locale: row.locale, siteOrigin: origin, createdAt: now });
         }
+        if (row !== null && body.marketing !== undefined) await storeMarketing(q, row.id, body.marketing, userAgent ?? null, now);
         return row;
       });
       if (inserted === null) {

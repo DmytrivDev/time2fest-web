@@ -172,6 +172,16 @@ export const envRegistry: readonly EnvBlock[] = [
     ],
   },
   {
+    // Meta Conversions API (owner decision 2026-12-21): the pass `Purchase` from the Creem webhook, live mode only, only
+    // for buyers with marketing consent. Without the token nothing is sent. The test event code routes events to
+    // Events Manager → Test events (leave empty in normal operation).
+    key: 'marketing',
+    vars: [
+      { name: 'META_CAPI_TEST_EVENT_CODE', schema: z.string().max(64).optional() },
+      { name: 'META_CAPI_TOKEN', schema: z.string().min(1).optional(), secret: true },
+    ],
+  },
+  {
     // SPEC-13b: Telegram alarms and encrypted backups. Optional in `test` and `rehearsal` (absent: the
     // Telegram sink is off / the backup does not start, AC-14, AC-48); required in production (AC-67).
     key: 'ops',

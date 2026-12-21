@@ -34,6 +34,7 @@ import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { ConsentMail } from './consentMail';
 import { publishOrderChanged, type OrderEventsPort } from './events';
 import { inboxStore, type EventProjection, type InboxRow, type InboxStore } from './inbox';
+import type { MetaCapi } from './metaCapi';
 import type { Refunds } from './refunds';
 import { wipeEventSubjectData } from './subjectData';
 import type { PaymentsService } from './service';
@@ -59,6 +60,8 @@ export interface ProcessorDeps {
   orders?: OrdersStore;
   /** SPEC-26 gift orders; absent → no order is a gift. */
   gifts?: Pick<GiftsService, 'byOrder' | 'markReady' | 'markRefunded'>;
+  /** Meta Conversions API `Purchase` (2026-12-21): fire-and-forget on a newly paid order; absent → nothing sent. */
+  marketing?: Pick<MetaCapi, 'onPaid'>;
 }
 
 /** What one run did: the final inbox state or `gone` (not `received` any more). */
@@ -105,6 +108,15 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     }
   }
 
+  /** Never awaited and never throws: ad measurement must not delay or break the webhook or the pass. */
+  function reportPurchase(row: OrderRow): void {
+    try {
+      void deps.marketing?.onPaid(row);
+    } catch {
+      /* a synchronous throw of the port is ignored too */
+    }
+  }
+
   async function completed(q: RightsDb, order: OrderRow, p: EventProjection): Promise<OrderRow> {
     const match = matchPayment({ productId: order.creemProductId, priceCents: order.priceCents, currency: order.currency }, { productId: p.productId, amount: p.amount, currency: p.currency });
     const alive = order.accountId === null ? null : await accountExists(q, order.accountId);
@@ -137,12 +149,14 @@ export function createProcessor(deps: ProcessorDeps): Processor {
       // SPEC-26 AC-3: no pass for the buyer; the link starts working. The letter is the gift variant of the consent mail.
       const ready = await deps.gifts.markReady(row.id, row.paidAt ?? deps.now());
       if (out.changed || ready) metric('payments.checkouts', 'paid-gift');
+      if (out.changed) reportPurchase(row);
       await deps.consentMail.send(row.id);
     } else if (row.status === 'paid' && row.internal === null) {
       const granted = await grant(row, alive === true);
       if (out.changed) metric('payments.checkouts', 'paid');
       // SPEC-19 W11: once per order — on the committed transition, or on the grant that heals a crash after it.
       if (granted.ok && (out.changed || granted.created)) await publishOrderChanged(deps.events, deps.log, row, 'paid');
+      if (granted.ok && out.changed) reportPurchase(row);
       // W54: after the grant commit; never blocks it (a failure is retried by the `consent-mail-retry` job).
       if (granted.ok) await deps.consentMail.send(row.id);
     } else if (out.changed && row.internal === 'refundNeeded') {

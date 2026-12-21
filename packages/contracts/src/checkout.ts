@@ -43,6 +43,16 @@ export interface CheckoutStartRequest {
   locale?: 'uk' | 'en' | 'es' | 'fr';
   /** SPEC-26: buy the pass as a gift (no pass for the buyer; a one-time link instead). */
   gift?: GiftStart;
+  /**
+   * Present only when the buyer granted the "marketing" cookie category: the server may then report the purchase to
+   * Meta (Conversions API). `fbp` / `fbc` are Meta's first-party browser and click ids, when set.
+   */
+  marketing?: CheckoutMarketing;
+}
+
+export interface CheckoutMarketing {
+  fbp?: string;
+  fbc?: string;
 }
 
 export const ORDER_STATUSES = ['open', 'pending', 'paid', 'declined', 'cancelled', 'expired', 'refunded'] as const;
