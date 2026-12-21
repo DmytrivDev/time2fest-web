@@ -160,11 +160,12 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
     expect(hit(run(hl, { prelaunchDir: pl, storyCheck: false }), /canonical\/hreflang differ from prelaunch \(AC-13\): \/pass\//)).toBe(true);
 
     const st = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Otro') })));
-    expect(hit(run(st, { prelaunchDir: pl, storyCheck: false }), /story text of \/es\/country\/japan\/index\.html differs/)).toBe(true);
+    // Порівняння історії (AC-30) — лише в збірці int (типово увімкнене).
+    expect(hit(run(st, { prelaunchDir: pl }), /story text of \/es\/country\/japan\/index\.html differs/)).toBe(true);
     // AC-30 is for the int build only: the prod flavor exports the country page as a client shell without the story.
     const shell = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: 'Mostramos el programa' })));
     expect(run(shell, { prelaunchDir: pl, storyCheck: false })).toEqual([]);
-    expect(hit(run(shell, { prelaunchDir: pl, storyCheck: false }), /story text .* differs/)).toBe(true);
+    expect(hit(run(shell, { prelaunchDir: pl }), /story text .* differs/)).toBe(true);
   });
 
   it('NFR-1: the TranslateGate 4-language greeting is skipped only as that literal; the same string elsewhere in the file is a leak', () => {
