@@ -23,7 +23,7 @@ export const localePath = (locale, route) =>
  * `/country/<urlSlug>/`; з кількома — основна сторінка (успадковує індексацію країни, набір `ISO`) і сторінки поясів/регіонів
  * з власним набором (`ISO@<пояс>[@<регіон>]`); основи (`/country/<urlSlug>/`) у sitemap немає — це 301.
  */
-export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED) {
+export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED, staticRoutes = STATIC_ROUTES) {
   const countries = readJson('data/prelaunch/countries.json').countries;
   const stories = locales.map((l) => {
     const file = path.join(root, 'data', 'prelaunch', 'content', `${l}.json`);
@@ -31,7 +31,7 @@ export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED) {
   });
   const scenes = readJson('content/prelaunch/scenes/index.json').scenes;
   const media = readJson('data/prelaunch/media.json').items;
-  if (!countriesIndexed) return [...STATIC_ROUTES];
+  if (!countriesIndexed) return [...staticRoutes];
   const unitOpen = (key) => stories.every((s) => s[key]?.kit) && scenes[key] && media[`country:${key}`];
   const models = new Map(countryPageModels().map((m) => [m.iso, m]));
   const routes = [];
@@ -43,14 +43,21 @@ export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED) {
     }
     for (const p of model.pages) if (p.main ? unitOpen(iso) : unitOpen(p.unitKey)) routes.push(p.path);
   }
-  return [...STATIC_ROUTES, ...routes];
+  return [...staticRoutes, ...routes];
 }
+
+/**
+ * Повний сайт (SPEC-22b M2, `scripts/site/build.mjs --flavor prod`): відкриті сторінки ті самі, що на передстарті, крім
+ * тих, яких у повному сайті немає (`FULL_SITE_DROPPED` — на них веде 301 з `_redirects`).
+ */
+export const FULL_SITE_DROPPED = { '/pricing/': '/pass/' };
+export const FULL_SITE_STATIC_ROUTES = STATIC_ROUTES.filter((r) => !(r in FULL_SITE_DROPPED));
 
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** `sitemap.xml`: кожна відкрита сторінка кожною мовою + взаємні `xhtml:link` (усі мови й `x-default`). */
-export function sitemapXml(locales, countriesIndexed = COUNTRY_PAGES_INDEXED) {
-  const routes = openRoutes(locales, countriesIndexed);
+export function sitemapXml(locales, countriesIndexed = COUNTRY_PAGES_INDEXED, staticRoutes = STATIC_ROUTES) {
+  const routes = openRoutes(locales, countriesIndexed, staticRoutes);
   const urls = [];
   for (const route of routes) {
     const alts = locales.map((l) => [l, `${SITE_ORIGIN}${localePath(l, route)}`]);
@@ -123,7 +130,7 @@ function oldSlugTarget(model, oldSlug) {
  * `_redirects` (Cloudflare Pages): 301 зі старих адрес одразу на кінцеву (SEO-звіт, розділ 7). Кожне правило — для
  * всіх чотирьох мов і для `/en/…`. Старий слаг країни з не-ASCII — і як є, і закодованим (так його просить браузер).
  */
-export function redirectsFile() {
+export function redirectsFile({ fullSite = false } = {}) {
   const countries = readJson('data/prelaunch/countries.json').countries;
   const old = readJson('content/prelaunch/old-country-slugs.json').slugs;
   const multi = new Map(countryPageModels().filter((m) => m.multi).map((m) => [m.iso, m]));
@@ -164,7 +171,9 @@ export function redirectsFile() {
     }
     for (const doc of ['/agreement', '/disclaimer']) add(`${p}${doc}`, `${t}/terms/`);
     // Тостів цього сезону немає (рішення власника 2026-11-26): сторінку прибрано, адреса веде на «Ціни».
-    add(`${p}/toasts`, `${t}/pricing/`);
+    // Повний сайт «Цін» не має (SPEC-22b M2): `/pricing/` і `/toasts` — одразу на пас, без ланцюжка.
+    add(`${p}/toasts`, fullSite ? `${t}${FULL_SITE_DROPPED['/pricing/']}` : `${t}/pricing/`);
+    if (fullSite) for (const [from, to] of Object.entries(FULL_SITE_DROPPED)) add(`${p}${from}`, `${t}${to}`);
     // «Про проєкт» до окремого дизайну немає (рішення 2026-11-18) — про сайт і контакти розповідає головна.
     for (const x of ['/about', '/contact']) add(`${p}${x}`, home);
     for (const x of ['/ambassadors', '/ambassadors/list', '/become-ambassador']) add(`${p}${x}`, home);
@@ -177,7 +186,7 @@ export function redirectsFile() {
   rules.push(...dynamicRules);
   rules.push('/en/* /:splat 301');
   const header = [
-    '# Старі адреси time2fest.com → нові (SEO-звіт, розділ 7). Згенеровано build:prelaunch (scripts/prelaunch/seo-files.mjs).',
+    `# Старі адреси time2fest.com → нові (SEO-звіт, розділ 7). Згенеровано ${fullSite ? 'build --flavor prod (scripts/site/build.mjs)' : 'build:prelaunch'} (scripts/prelaunch/seo-files.mjs).`,
     '# 410 для особистих сторінок амбасадорів і 301 з адрес без кінцевої риски — на краї (docs/site/prelaunch-edge.md).',
   ];
   const staticCount = rules.filter((r) => !r.includes('*')).length;
@@ -188,4 +197,23 @@ export function redirectsFile() {
 export function headersForIndex(text) {
   // `[ \t]*`, не `\s*`: у файлі з CRLF `^` збігається й після `\r`, і `\s*` з'їдав би перенос рядка шляху.
   return text.replace(/^[ \t]*X-Robots-Tag:[^\r\n]*\r?\n/m, '');
+}
+
+/** Кеш відео й фото (`/media/*`): ролик банера йде по колу, без кешу браузер качав би його на кожному колі. */
+export const MEDIA_CACHE_HEADERS =
+  '\n# Відео й фото передстартового сайту не змінюються між збірками.\n/media/*\n  Cache-Control: public, max-age=86400\n';
+
+/**
+ * Захисні заголовки для домену (рішення власника 2026-12-14): лише https, без вгадування типу файлів, сайт не вбудовується
+ * в чужі сторінки. Повного CSP немає навмисно (YouTube, аналітика).
+ */
+export const SECURITY_HEADERS =
+  "\n# Захист: HSTS, nosniff, заборона вбудовування в чужі сторінки.\n/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors 'self'\n";
+
+/**
+ * `_headers` повного сайту для домену (SPEC-22b M2) з `public/_headers`: ті самі правила, що в `out-prelaunch` збірки
+ * `--index` — без `X-Robots-Tag: noindex`, кеш `/media/*` (якщо медіа є), захисні заголовки.
+ */
+export function domainHeaders(text, { media = true } = {}) {
+  return headersForIndex(text) + (media ? MEDIA_CACHE_HEADERS : '') + SECURITY_HEADERS;
 }

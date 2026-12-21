@@ -14,6 +14,11 @@
 //               hreflang; no `<a href>` points to a multi-zone base or carries `?zone=`;
 //   AC-8        <html lang> = address language;
 //   AC-14/15    private pages: noindex and no hreflang; every HTML has noindex; root _headers has X-Robots-Tag: noindex;
+//   SPEC-22b M2 `cfg.index` (--flavor prod, the build for the domain): instead of the line above — the open pages of the
+//               sitemap (`openPaths`) carry no noindex, every other page does; `_headers` has no X-Robots-Tag but has the
+//               security headers and the /media/* cache; robots.txt (with the sitemap), sitemap.xml and _redirects
+//               (with /pricing/ → /pass/) exist; with --prelaunch also title, description, robots, Open Graph and
+//               JSON-LD equal the prelaunch page's;
 //   AC-16/24    en/es/fr: no Cyrillic in title/description nor anywhere in HTML (allowlist: switcher self-names, the
 //               "other languages" block); /fr/country/japan/ title has «Japon»;
 //   NFR-1       20 control strings per catalog never occur in the files of another locale;
@@ -22,7 +27,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { openRoutes } from '../prelaunch/seo-files.mjs';
+import { FULL_SITE_STATIC_ROUTES, openRoutes } from '../prelaunch/seo-files.mjs';
 import { countryPageModels } from '../prelaunch/zone-pages.mjs';
 
 const LOCALES = ['en', 'uk', 'es', 'fr'];
@@ -117,6 +122,17 @@ export function pageMeta(html) {
   };
 }
 
+/** Head tags compared with the prelaunch page in the domain build (SPEC-22b M2): Open Graph, Twitter, JSON-LD. */
+export function headTags(html) {
+  const head = /<head\b[\s\S]*?<\/head>/i.exec(html)?.[0] ?? html;
+  const og = tagsOf(head, 'meta')
+    .filter((m) => /^(og|twitter):/.test(m.property ?? m.name ?? ''))
+    .map((m) => `${m.property ?? m.name}=${unescapeHtml(m.content ?? '')}`)
+    .sort();
+  const ld = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).sort();
+  return { og, ld };
+}
+
 /** Paragraphs of the «Як <країна> зустрічає Новий рік» story (`data-country-story`), as plain text. */
 export function storyText(html) {
   const at = html.indexOf('data-country-story');
@@ -195,7 +211,11 @@ export function checkOutput(outDir, cfg) {
     const l = localeOf(f);
     const { lang, title, description, robots } = pageMeta(src);
     if (lang !== l) err(`<html lang> is ${lang} but address language is ${l}: /${f}`);
-    if (!/noindex/.test(robots)) err(`no noindex meta robots (AC-15): /${f}`);
+    if (cfg.index) {
+      const open = (cfg.openPaths ?? []).includes(pathOf(f)) && !f.endsWith('404.html');
+      if (open && /noindex/.test(robots)) err(`open page has noindex (SPEC-22b M2): /${f}`);
+      if (!open && !/noindex/.test(robots)) err(`closed page without noindex (SPEC-22b M2): /${f}`);
+    } else if (!/noindex/.test(robots)) err(`no noindex meta robots (AC-15): /${f}`);
     if (privatePaths.includes(pathOf(f)) && linkSets(src).alternate.length) err(`private page has hreflang (AC-14): /${f}`);
     if (l !== 'uk') {
       if (CYR.test(title)) err(`Cyrillic in <title> (AC-24): /${f}`);
@@ -242,7 +262,17 @@ export function checkOutput(outDir, cfg) {
   if (jp && !/Japon/.test(pageMeta(jp).title)) err(`/fr/country/japan/ title lacks «Japon»: ${pageMeta(jp).title}`);
 
   const headers = fileSet.has('_headers') ? read('_headers') : '';
-  if (!/X-Robots-Tag:\s*noindex/i.test(headers)) err('root _headers lacks `X-Robots-Tag: noindex` (AC-15)');
+  if (cfg.index) {
+    if (/X-Robots-Tag/i.test(headers)) err('domain build: _headers still sets X-Robots-Tag (SPEC-22b M2)');
+    for (const h of ['Strict-Transport-Security:', 'X-Content-Type-Options: nosniff', "frame-ancestors 'self'", '/media/*'])
+      if (!headers.includes(h)) err(`domain build: _headers lacks ${h} (SPEC-22b M2)`);
+    const robotsTxt = fileSet.has('robots.txt') ? read('robots.txt') : '';
+    if (!/^Sitemap: https:\/\/time2fest\.com\/sitemap\.xml$/m.test(robotsTxt) || /Disallow: \/$/m.test(robotsTxt))
+      err('domain build: robots.txt must allow all and name the sitemap (SPEC-22b M2)');
+    if (!fileSet.has('sitemap.xml')) err('domain build: no sitemap.xml (SPEC-22b M2)');
+    const redirects = fileSet.has('_redirects') ? read('_redirects') : '';
+    if (!/^\/pricing\/ \/pass\/ 301$/m.test(redirects)) err('domain build: _redirects lacks /pricing/ → /pass/ (SPEC-22b M2)');
+  } else if (!/X-Robots-Tag:\s*noindex/i.test(headers)) err('root _headers lacks `X-Robots-Tag: noindex` (AC-15)');
 
   // ── prelaunch comparison ──────────────────────────────────────────────────────────────────────────
   if (cfg.prelaunchDir) {
@@ -257,6 +287,18 @@ export function checkOutput(outDir, cfg) {
       const a = linkSets(readFileSync(join(cfg.prelaunchDir, f), 'utf8'));
       const b = linkSets(html.get(f) ?? read(f));
       if (JSON.stringify(a) !== JSON.stringify(b)) err(`canonical/hreflang differ from prelaunch (AC-13): /${f}\n    prelaunch: ${JSON.stringify(a)}\n    output:    ${JSON.stringify(b)}`);
+      if (cfg.index) {
+        const plSrc = readFileSync(join(cfg.prelaunchDir, f), 'utf8');
+        const outSrc = html.get(f) ?? read(f);
+        const pm = pageMeta(plSrc);
+        const om = pageMeta(outSrc);
+        for (const k of ['title', 'description', 'robots'])
+          if (pm[k] !== om[k]) err(`${k} differs from prelaunch (SPEC-22b M2): /${f}\n    prelaunch: ${pm[k]}\n    output:    ${om[k]}`);
+        const ph = headTags(plSrc);
+        const oh = headTags(outSrc);
+        if (JSON.stringify(ph.og) !== JSON.stringify(oh.og)) err(`Open Graph/Twitter differ from prelaunch (SPEC-22b M2): /${f}`);
+        if (JSON.stringify(ph.ld) !== JSON.stringify(oh.ld)) err(`JSON-LD differs from prelaunch (SPEC-22b M2): /${f}`);
+      }
     }
     const sf = 'es/country/japan/index.html';
     if (cfg.storyCheck !== false && existsSync(join(cfg.prelaunchDir, sf)) && html.has(sf)) {
@@ -377,6 +419,9 @@ async function main() {
     locales: flag('--locales')?.split(',').filter(Boolean),
     prelaunchDir: flag('--prelaunch') ? resolve(flag('--prelaunch')) : undefined,
     storyCheck: (flag('--flavor') ?? 'int') === 'int',
+    // SPEC-22b M2: the prod flavor is the build for the domain (indexable open pages, domain files).
+    index: flag('--flavor') === 'prod',
+    openPaths: openRoutes(LOCALES, true, FULL_SITE_STATIC_ROUTES),
     controlStrings: controlStringsFrom(Object.fromEntries(LOCALES.map((l) => [l, readJson(`messages/${l}.json`)]))),
     chunkStrings: chunkStringsFrom(Object.fromEntries(LOCALES.map((l) => [l, readJson(`messages/${l}.json`)]))),
   };

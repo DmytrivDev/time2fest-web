@@ -23,7 +23,14 @@ import {
   publicPath,
   root,
 } from './routes.mjs';
-import { headersForIndex, redirectsFile, robotsTxt, sitemapXml } from './seo-files.mjs';
+import {
+  headersForIndex,
+  MEDIA_CACHE_HEADERS,
+  redirectsFile,
+  robotsTxt,
+  SECURITY_HEADERS,
+  sitemapXml,
+} from './seo-files.mjs';
 
 const BUILD_DIR = '.next-prelaunch';
 const OUT_DIR = 'out-prelaunch';
@@ -100,10 +107,7 @@ if (fs.existsSync(prelaunchMedia)) {
   fs.cpSync(prelaunchMedia, path.join(out, 'media'), { recursive: true });
   // Ролик банера йде по колу: без кешу браузер на кожному колі качав би файл наново (ривок на стику).
   // Правило — лише в `_headers` збірки для домену; `public/_headers` демо не змінюється.
-  fs.appendFileSync(
-    path.join(out, '_headers'),
-    '\n# Відео й фото передстартового сайту не змінюються між збірками.\n/media/*\n  Cache-Control: public, max-age=86400\n',
-  );
+  fs.appendFileSync(path.join(out, '_headers'), MEDIA_CACHE_HEADERS);
 }
 
 function flattenSegments(fromDir, toPrefix) {
@@ -164,12 +168,8 @@ fs.writeFileSync(path.join(out, '_redirects'), redirects.text);
 if (index) {
   const headers = path.join(out, '_headers');
   fs.writeFileSync(headers, headersForIndex(fs.readFileSync(headers, 'utf8')));
-  // Захисні заголовки для домену (рішення власника 2026-12-14): лише https, без вгадування типу файлів,
-  // сайт не вбудовується в чужі сторінки. Повного CSP немає навмисно (YouTube, аналітика).
-  fs.appendFileSync(
-    headers,
-    "\n# Захист: HSTS, nosniff, заборона вбудовування в чужі сторінки.\n/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors 'self'\n",
-  );
+  // Захисні заголовки для домену (рішення власника 2026-12-14; текст — `SECURITY_HEADERS`, спільний із повним сайтом).
+  fs.appendFileSync(headers, SECURITY_HEADERS);
 }
 console.log(
   `build:prelaunch: ${pages} сторінок, ${locales.length} мов → ${OUT_DIR}; ${index ? 'для домену (відкриті сторінки індексуються)' : 'перегляд (noindex)'}; sitemap — ${sitemap.count} адрес; _redirects — ${redirects.count} правил (${redirects.dynamic} з *)`,
