@@ -114,3 +114,15 @@ describe('edge Worker: X-Robots-Tag', () => {
     expect(res.headers.get('x-robots-tag')).toBeNull();
   });
 });
+
+describe('edge Worker: robots.txt дзеркала', () => {
+  it('чужий хост — Disallow: / без звернення до статики; головний — файл збірки', async () => {
+    calls.length = 0;
+    const mirror = await go('https://rehearsal.time2fest.com/robots.txt');
+    expect(mirror.status).toBe(200);
+    expect(await mirror.text()).toContain('Disallow: /');
+    expect(calls).toEqual([]);
+    const main = await go(`${MAIN}/robots.txt`);
+    expect(await main.text()).toContain('static');
+  });
+});

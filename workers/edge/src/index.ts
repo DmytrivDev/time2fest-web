@@ -17,7 +17,7 @@ export default {
     const cache = optionalCache();
     const cf = (req as { cf?: { country?: string } }).cf;
     // Маршрути передстартового сайту (SPEC-22b): до статики; `/api` лишається за `handle`.
-    const extra = url.pathname === '/api' || url.pathname.startsWith('/api/') ? null : prelaunchRoutes(req, env, url);
+    const extra = url.pathname === '/api' || url.pathname.startsWith('/api/') ? null : prelaunchRoutes(req, env, url, env.EDGE_ENV === 'test' ? 'test.time2fest.com' : env.MAIN_HOST);
     const res = extra
       ? await extra
       : await handle(req, env, {

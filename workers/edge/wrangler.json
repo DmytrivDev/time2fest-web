@@ -43,6 +43,7 @@
           "/fr/ambassadors/list/*",
           "/en/ambassadors/list/*",
           "/s/*",
+          "/robots.txt",
           "/uk/s/*",
           "/es/s/*",
           "/fr/s/*"
@@ -90,6 +91,7 @@
           "/fr/ambassadors/list/*",
           "/en/ambassadors/list/*",
           "/s/*",
+          "/robots.txt",
           "/uk/s/*",
           "/es/s/*",
           "/fr/s/*"
