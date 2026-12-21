@@ -6,6 +6,8 @@
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOWN_SQL } from '../../src/migrations/20261130_122614_spec17_payments';
+// Later migrations go down first: `order_marketing` (2026-12-21) references `orders`.
+import { DOWN_SQL as MARKETING_DOWN_SQL } from '../../src/migrations/20261221_120000_order_marketing';
 
 let pool: pg.Pool;
 const tag = `schema-${Date.now()}`;
@@ -72,6 +74,7 @@ describe('payments tables', () => {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query(MARKETING_DOWN_SQL);
       await client.query(DOWN_SQL);
       const t = await client.query(
         `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('orders','payment_events','payment_products')`,
