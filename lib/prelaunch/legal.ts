@@ -187,3 +187,12 @@ export function loadLegal(id: LegalId, locale: Locale): LegalDoc {
   }
   throw new Error(`legal: немає файла content/prelaunch/legal/${id}.${locale}.md`);
 }
+
+/**
+ * Documents for the side navigation and "Other documents" of a legal page: only id, link, tab, title and the "about"
+ * line are used there, so the texts (`short`, `sections`) are dropped. Every legal page used to ship all eight full
+ * texts in its page data (`__PAGE__.txt`), which pushed "Credits" over the page-data limit of `check:prelaunch`.
+ */
+export function legalNavDocs(locale: Locale): LegalDoc[] {
+  return LEGAL_IDS.map((id) => ({ ...loadLegal(id, locale), short: '', sections: [] }));
+}
