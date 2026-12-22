@@ -18,3 +18,18 @@ export function useFestOver(): boolean {
   const now = useNow({ granularity: 'minute' });
   return ready && isFestOver(now, getData());
 }
+
+/**
+ * Початок свята - перша північ сезону (Кірітіматі), рішення 2026-12-22: святковий стан сайту вмикається раніше (00:00 UTC
+ * 31 грудня), але «свято триває», «зараз», «наживо» - лише з першої півночі; до неї - «попереду», «далі».
+ */
+export function festStartAt(data: ZonesLike): Ms {
+  let first = Infinity;
+  for (const z of data.zones) if (z.midnightMs < first) first = z.midnightMs;
+  return first;
+}
+
+/** Свято вже йде: настала перша північ сезону. Невідомий час (`0`) чи немає поясів - ні. */
+export function isFestRunning(now: Ms, data: ZonesLike): boolean {
+  return now > 0 && data.zones.length > 0 && now >= festStartAt(data);
+}

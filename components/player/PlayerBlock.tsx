@@ -54,9 +54,8 @@ import { CountdownScene } from './CountdownScene';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import { useNow } from '@/lib/time/TimeProvider';
-import { farAhead, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
+import { farAhead, preStartSceneStatus, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { PlayerSlot } from './PlayerSlot';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
@@ -206,24 +205,20 @@ function VideoFallback({
   // Рішення 2026-12-22: підпис і рядок - за статусом місця (`broadcastStatus`): `expected` - «трансляції - з 31 грудня» ·
   // «з’явиться»; `tbc` - «уточнюється» · «Якщо трансляція буде…»; `countdown` - «трансляції тут немає» без рядка.
   const kit = kitSceneProps(eventKitScene(current.event.id), '100vw');
-  const firstMidnight = FULL_SITE_BUILD ? Math.min(...getData().zones.map((z) => z.midnightMs)) : 0;
-  const preStart =
-    FULL_SITE_BUILD &&
-    kind === 'countdown-scene' &&
-    !countdownMode &&
-    minute > 0 &&
-    minute < firstMidnight;
+  // Токіо (джерело в даних «очікується», `expected-scene`) - так само, як Бразилія: до першої півночі сезону сцена без
+  // джерела й «очікується» однакові - підпис за статусом, а не «трансляції тут немає» + «почнеться сама» (2026-12-22).
+  const preStatus = preStartSceneStatus(kind, current.event, minute, { countdownMode });
   return (
     <div data-video-area={kind} className="size-full">
       <CountdownScene
         {...kit}
         {...(FULL_SITE_BUILD && remote ? { traditions: false } : {})}
-        {...(preStart ? { streamStatus: broadcastInfo(current.event.countryIso, current.event.zoneId).status } : {})}
+        {...(preStatus ? { streamStatus: preStatus } : {})}
         country={current.country}
         cityName={eventTitle(current.city)}
         midnightMs={current.event.midnightMs}
         offsetMinutes={zone?.offsetMinutes ?? 0}
-        variant={kind === 'waiting' ? 'waiting' : countdownMode ? 'mode' : kind === 'expected-scene' ? 'expected' : 'no-stream'}
+        variant={kind === 'waiting' ? 'waiting' : countdownMode ? 'mode' : kind === 'expected-scene' && !preStatus ? 'expected' : 'no-stream'}
         {...(kind === 'waiting' && waiting ? { waitingFor: waiting, onWatchLive } : {})}
         placeNotes={placeNotes}
       />

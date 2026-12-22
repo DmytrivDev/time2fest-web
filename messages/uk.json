@@ -2231,6 +2231,8 @@
     "seasonLineNoFlag": "Сезон 2026/27 · свято триває",
     "seasonLineOver": "{country} · Сезон {season} · свято завершено",
     "seasonLineOverNoFlag": "Сезон {season} · свято завершено",
+    "seasonLineAhead": "{country} · Сезон {season} · свято попереду",
+    "seasonLineAheadNoFlag": "Сезон {season} · свято попереду",
     "passBadge": "Пас",
     "tiles": {
       "stamps": "{count, plural, one {штамп} few {штампи} other {штампів}}",

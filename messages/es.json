@@ -2231,6 +2231,8 @@
     "seasonLineNoFlag": "Temporada 2026/27 · la fiesta continúa",
     "seasonLineOver": "{country} · Temporada {season} · la fiesta terminó",
     "seasonLineOverNoFlag": "Temporada {season} · la fiesta terminó",
+    "seasonLineAhead": "{country} · Temporada {season} · la fiesta está por llegar",
+    "seasonLineAheadNoFlag": "Temporada {season} · la fiesta está por llegar",
     "passBadge": "Pase",
     "tiles": {
       "stamps": "{count, plural, one {sello} other {sellos}}",

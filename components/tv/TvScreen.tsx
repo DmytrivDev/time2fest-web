@@ -43,6 +43,7 @@ import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
 import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
+import { preStartSceneStatus } from '@/lib/player/sceneAhead';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
@@ -94,6 +95,7 @@ const TV_SCENE_SIZES = '(max-width: 768px) 100vw, 70vw';
 export function PlayerFallback({ ready, current, view }: { ready: boolean; current: AirPlace | null; view: string | undefined }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const player = useOptionalPlayer();
+  const minute = useNow({ granularity: 'minute' });
   if (!ready || !current?.country) return <Skeleton variant="player" className="size-full" />;
   if (player?.selection?.kind === 'facebook-consent') {
     return <FacebookConsentCard onAllow={() => setConsent({ facebookVideo: true })} className="size-full" />;
@@ -105,7 +107,8 @@ export function PlayerFallback({ ready, current, view }: { ready: boolean; curre
       cityName={eventTitle(current.city)}
       midnightMs={current.event.midnightMs}
       offsetMinutes={zone?.offsetMinutes ?? 0}
-      variant={view === 'expected-scene' ? 'expected' : 'no-stream'}
+      // До першої півночі «почнеться сама» - неправда за дні до свята (Токіо, 2026-12-22): як сцена без джерела.
+      variant={view === 'expected-scene' && !preStartSceneStatus('expected-scene', current.event, minute) ? 'expected' : 'no-stream'}
       broadcastOf={{ iso: current.event.countryIso, zoneId: current.event.zoneId }}
       art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES).artNode}
     />

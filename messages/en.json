@@ -2231,6 +2231,8 @@
     "seasonLineNoFlag": "Season 2026/27 · the celebration is on",
     "seasonLineOver": "{country} · Season {season} · the celebration is over",
     "seasonLineOverNoFlag": "Season {season} · the celebration is over",
+    "seasonLineAhead": "{country} · Season {season} · the celebration is ahead",
+    "seasonLineAheadNoFlag": "Season {season} · the celebration is ahead",
     "passBadge": "Pass",
     "tiles": {
       "stamps": "{count, plural, one {stamp} other {stamps}}",

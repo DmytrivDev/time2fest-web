@@ -28,7 +28,8 @@ import { Icon } from '@/components/primitives/Icon';
 import { getData } from '@/lib/data/load';
 import { localeTag } from '@/lib/i18n/localeTag';
 import type { Dataset, Ms } from '@/lib/data/types';
-import { isZonePast, zoneState, type ZoneState } from '@time2fest/rules/time';
+import { isZonePast, type ZoneState } from '@time2fest/rules/time';
+import { siteZoneState } from '@/lib/schedule/zoneState';
 import { formatClock, formatCountdown, formatDurationShort, formatTimeForViewer } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import {
@@ -350,7 +351,7 @@ export function CountriesView({
   const states = useMemo(() => {
     const m = new Map<string, ZoneState>();
     for (const z of mapModel.zones)
-      m.set(z.id, now > 0 ? zoneState(now, z, mapModel.zones) : 'future');
+      m.set(z.id, now > 0 ? siteZoneState(now, z, mapModel.zones) : 'future');
     return m;
   }, [mapModel, now]);
   const stateOf = (id: string): ZoneState => states.get(id) ?? 'future';

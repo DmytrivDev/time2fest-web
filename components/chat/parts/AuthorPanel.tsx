@@ -32,7 +32,7 @@ import type { AuthorPathInfo } from '@/lib/api/contracts/chat';
 import { pathSummary, routeCities, type PathPoint } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
 import type { Author, ChatMessage } from '@/lib/data/types';
-import { zoneState } from '@time2fest/rules/time';
+import { siteZoneState } from '@/lib/schedule/zoneState';
 import { useNow } from '@/lib/time/TimeProvider';
 import { PathLegend, PathMap } from '@/components/map/PathMap';
 import type { ZoneMapGeometry } from '@/lib/map/model';
@@ -136,7 +136,7 @@ export function AuthorPanel({
   const now = useNow({ granularity: 'minute' });
   const zoneStates = useMemo(() => {
     const zones = getData().zones;
-    return Object.fromEntries(zones.map((z) => [z.id, now > 0 ? zoneState(now, z, zones) : 'future'] as const));
+    return Object.fromEntries(zones.map((z) => [z.id, now > 0 ? siteZoneState(now, z, zones) : 'future'] as const));
   }, [now]);
   // Скарга — на цього автора й це повідомлення: панель, перевідкрита на іншу людину, знову показує кнопку.
   const reportKey = `${author.id}|${author.nick}|${message?.id ?? ''}`;

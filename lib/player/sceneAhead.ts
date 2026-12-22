@@ -6,6 +6,7 @@
 import { getData } from '@/lib/data/load';
 import type { Ms } from '@/lib/data/types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { broadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
 
 /** Від скількох мс до початку (трансляції чи півночі місця) показуємо сцену відліку замість відео й екрана очікування. */
 export const WAITING_SCREEN_MS = 24 * 3_600_000;
@@ -19,4 +20,27 @@ export function farAhead(at: Ms | null | undefined, now: Ms, full: boolean = FUL
 export function sceneAheadOfEvent(eventId: string | null | undefined, now: Ms, full: boolean = FULL_SITE_BUILD): boolean {
   if (!full || !eventId) return false;
   return farAhead(getData().eventsById.get(eventId)?.midnightMs, now, full);
+}
+
+/** Перша північ сезону (Кірітіматі), мс epoch UTC; немає поясів - `Infinity`. */
+export function firstMidnightMs(): Ms {
+  return Math.min(...getData().zones.map((z) => z.midnightMs));
+}
+
+/**
+ * Підпис сцени відліку плеєра до першої півночі сезону (рішення 2026-12-22): статус трансляції місця
+ * (`lib/prelaunch/broadcastStatus`) - один для сцени без джерела (`countdown-scene`) і сцени, де джерело в даних ще
+ * «очікується» (`expected-scene`, Токіо). `null` - підпис як був (після першої півночі, режим відліку, демо, невідомий час).
+ * Вибір відео автопілотом від цього не залежить.
+ */
+export function preStartSceneStatus(
+  kind: string,
+  place: { countryIso: string; zoneId: string },
+  now: Ms,
+  opts: { countdownMode?: boolean; full?: boolean; firstMidnight?: Ms } = {},
+): BroadcastStatus | null {
+  const { countdownMode = false, full = FULL_SITE_BUILD, firstMidnight = firstMidnightMs() } = opts;
+  if (!full || countdownMode || now <= 0 || now >= firstMidnight) return null;
+  if (kind !== 'countdown-scene' && kind !== 'expected-scene') return null;
+  return broadcastInfo(place.countryIso, place.zoneId).status;
 }

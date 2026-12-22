@@ -34,7 +34,7 @@ import { getData } from '@/lib/data/load';
 import { eventKitScene, kitArt } from '@/components/player/KitArt';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { zoneFaceEvent } from '@/lib/scene/kitScene';
-import { zoneState } from '@time2fest/rules/time';
+import { siteZoneState } from '@/lib/schedule/zoneState';
 import { formatClock, formatDurationShort, utcLabel } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import {
@@ -48,7 +48,7 @@ import {
 } from '@/lib/passport/passport';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
-import { isFestOver } from '@/lib/live/festOver';
+import { isFestOver, isFestRunning } from '@/lib/live/festOver';
 import { ratingActions, useMyVotes } from '@/lib/api/hooks/rating';
 import { BIG_POSTCARD_ID, BigPostcard } from './BigPostcard';
 import { FlagStrip } from './FlagStrip';
@@ -120,11 +120,13 @@ export function PassportPage({
   const data = getData();
   // Після кінця свята (`celebrationEndAt`, як у сторінки підтримки) - «свято завершено» замість «свято триває».
   const over = isFestOver(now, data);
+  // До першої півночі сезону (святковий стан уже ввімкнено о 00:00 UTC) - «свято попереду», не «свято триває».
+  const season = over ? 'Over' : isFestRunning(now, data) ? '' : 'Ahead';
   const schedule = useMemo(() => (hasPass ? scheduleRaw : []), [hasPass, scheduleRaw]);
   const rows = useMemo(() => (ready ? passportStamps(stamps, data) : []), [ready, stamps, data]);
   const stats = passportStats(rows, data);
   const zoneStates = useMemo(
-    () => Object.fromEntries(data.zones.map((z) => [z.id, now > 0 ? zoneState(now, z, data.zones) : 'future'])),
+    () => Object.fromEntries(data.zones.map((z) => [z.id, now > 0 ? siteZoneState(now, z, data.zones) : 'future'])),
     [data, now],
   );
   // Шлях: зустрінуті й лише наступний вузол з графіка («Далі за графіком»).
@@ -329,8 +331,8 @@ export function PassportPage({
             <p className={s.from}>
               {flagCode ? <Flag code={flagCode} diameter={16} decorative /> : null}
               {flagCode
-                ? t(over ? 'seasonLineOver' : 'seasonLine', { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode })
-                : t(over ? 'seasonLineOverNoFlag' : 'seasonLineNoFlag', SEASON_VALUES)}
+                ? t(`seasonLine${season}`, { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode })
+                : t(`seasonLine${season}NoFlag`, SEASON_VALUES)}
             </p>
             {!user ? (
               <p className={s.saved}>
