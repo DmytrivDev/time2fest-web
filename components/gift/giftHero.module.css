@@ -171,6 +171,34 @@
     margin-top: 0;
   }
 }
+/* Планшет-альбом 1024–1199: заголовок fr ставав у 4 рядки, і вікно cookies закривало кнопку на 1024×768.
+   Менший заголовок, вужчий сертифікат і щільніші відступи — кнопка вище вікна cookies у всіх 4 мовах. */
+@media (min-width: 1024px) and (max-width: 1199.98px) {
+  .hero {
+    padding: 22px 28px;
+    grid-template-columns: minmax(0, 1fr) 176px;
+    column-gap: 28px;
+  }
+  .hero .title {
+    max-width: none;
+    font-size: 28px;
+  }
+  .hero .lead {
+    font-size: 15px;
+  }
+  .list {
+    gap: 8px;
+  }
+  .list li {
+    font-size: 15px;
+  }
+  .buy {
+    margin-top: 16px;
+  }
+  .hero .price b {
+    font-size: 30px;
+  }
+}
 /* Десктоп: картка оформлення поруч — кнопка першого екрана на мить обводить її золотим. */
 .flash {
   animation: gift-flash 1.4s ease-out;
