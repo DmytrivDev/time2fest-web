@@ -62,6 +62,8 @@ describe('edge privacy, static (SPEC-05)', () => {
       'endpoints/supportContact.ts',
       // SPEC-26: the gift token lookup limit per client (200 / day, against token guessing) keys on the daily fingerprint.
       'endpoints/gifts.ts',
+      // SPEC-27: the same limits per client for the invitation codes of streamers.
+      'endpoints/streamers.ts',
     ]);
     const calls = /\b(fingerprintOf|daySalts)\(|\.ipDay\(/;
     const found = files(SRC).filter((f) => calls.test(readFileSync(f, 'utf8'))).map(rel);

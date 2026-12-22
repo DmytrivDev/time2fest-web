@@ -22,8 +22,8 @@ function setup(over: { file?: string; siteUrl?: string | null; purged?: boolean;
   const purge = vi.fn(async () => over.purged ?? true);
   const close = vi.fn(async () => undefined);
   const open = vi.fn(async () => ({ streamers: { service, siteUrl: over.siteUrl ?? null, purge }, close }) as unknown as OpsCliPorts);
-  const readInput = vi.fn((_file: string) => {
-    if (over.file === 'missing') throw new Error('ENOENT secret/path');
+  const readInput = vi.fn((file: string) => {
+    if (over.file === 'missing') throw new Error(`ENOENT secret/path/${file}`);
     return over.file ?? FILE;
   });
   const run = (...argv: string[]) => runOps(argv, { out: (l) => out.push(l), err: (l) => err.push(l) }, { open, openRestore: () => 'unused', now: () => 0, readInput });

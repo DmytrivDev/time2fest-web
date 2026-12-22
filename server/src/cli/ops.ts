@@ -88,8 +88,7 @@ export type OpsCommand =
   | { cmd: 'streamers:invites-log' }
   | { cmd: StreamerAction; nick: string };
 
-const STREAMER_ACTIONS = ['streamers:hide', 'streamers:unhide', 'streamers:clear-avatar', 'streamers:revoke'] as const;
-export type StreamerAction = (typeof STREAMER_ACTIONS)[number];
+export type StreamerAction = 'streamers:hide' | 'streamers:unhide' | 'streamers:clear-avatar' | 'streamers:revoke';
 /** The link host when neither `--origin` nor `T2F_SITE_URL` gives one. */
 const DEFAULT_SITE_ORIGIN = 'https://time2fest.com';
 
