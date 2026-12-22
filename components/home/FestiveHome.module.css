@@ -1,0 +1,74 @@
+/*
+ * Святкова головна повного сайту: блоки time2fest.com (`components/prefest`) під живою частиною. Вигляд самих блоків —
+ * їхні модулі; тут лише вбудовування в сітку `(live)` і заголовок над плеєром (перемикач `FESTIVE_HERO_ON`).
+ */
+
+/* `.page` time2fest.com тримає висоту екрана — тут блоки йдуть потоком під живою частиною. */
+.sections.sections {
+  min-height: 0;
+  background: transparent;
+  padding-bottom: 112px;
+}
+@media (max-width: 767.98px) {
+  .sections.sections {
+    padding-bottom: 80px;
+  }
+}
+
+/* Колонка `(live)` уже має поля сторінки, а блоки time2fest.com ставлять свої (`.wrap`): знімаємо поле колонки, щоб
+   вміст стояв на тій самій лінії, що й плеєр. */
+@media (min-width: 768px) and (max-width: 1199.98px) and (orientation: landscape) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .sections.sections {
+    margin-inline: calc(-1 * var(--spacing-margin-mobile));
+  }
+  .map {
+    margin-inline: var(--spacing-margin-mobile);
+  }
+}
+@media (min-width: 1200px) {
+  .sections.sections {
+    margin-inline: calc(-1 * var(--spacing-margin-desktop));
+  }
+  .map {
+    margin-inline: var(--spacing-margin-desktop);
+  }
+}
+
+/* Жива мапа поясів на місці мапи time2fest.com: відступ блоку, як у секцій. */
+.map {
+  padding-block: 32px;
+}
+@media (max-width: 767.98px) {
+  .map {
+    padding-inline: var(--spacing-4);
+  }
+}
+
+/* Заголовок і кнопки паса над блоком плеєра — у мові банера time2fest.com, без сцени під ним. */
+.hero.hero {
+  min-height: 0;
+  background: transparent;
+  padding: 8px 0 20px;
+}
+.title {
+  font-size: 56px;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.title em {
+  font-style: normal;
+  color: var(--color-highlight);
+}
+.cta {
+  margin-top: 20px;
+}
+@media (max-width: 767.98px) {
+  .hero.hero {
+    padding: 16px 16px 16px;
+  }
+  .title {
+    font-size: 36px;
+  }
+}

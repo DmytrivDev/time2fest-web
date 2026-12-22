@@ -6,41 +6,21 @@
  */
 import { NextIntlClientProvider, useMessages } from 'next-intl';
 import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
-import mediaJson from '@/data/prelaunch/media.json';
-import {
-  PrefestProvider,
-  type MediaItem,
-  type PrefestSite,
-} from '@/components/prefest/PrefestContext';
-import { catalogData, setPageData } from '@/lib/prelaunch/pageData';
+import { PrefestProvider, type PrefestSite } from '@/components/prefest/PrefestContext';
+import { setPageData } from '@/lib/prelaunch/pageData';
 import {
   holdViewerTimeZoneUtc,
   setDefaultTimeLocale,
   setTimeHour12,
   setViewerZoneChoice,
-  viewerZoneChoice,
-  viewerZoneLabel,
 } from '@/lib/i18n/time';
 import { homeZoneChoice, useDeviceSettings } from '@/lib/prelaunch/accountSettings';
-import { buildPrefestModel } from '@/lib/prefest/model';
-import { PRELAUNCH_CELEBRATIONS } from '@/lib/prelaunch/celebrations';
-import { countryPageHref } from '@/lib/pages/countryPages';
 import { localeHref } from '@/lib/prelaunch/href';
-import {
-  COUNTRY_EXTRAS,
-  inCountryOf,
-  labelFor,
-  localizeDataset,
-  type SiteData,
-} from '@/lib/prelaunch/site';
+import type { SiteData } from '@/lib/prelaunch/site';
+import { buildSiteValue } from '@/lib/prelaunch/siteValue';
 import { createDeviceTimeSource } from '@/lib/time/deviceTimeSource';
 import { utcWording } from '@/lib/prelaunch/utcWording';
-import { unitKey } from '@/lib/prelaunch/kits';
-import { expectedKinds } from '@/lib/prelaunch/broadcastStatus';
 import { TimeProvider } from '@/lib/time/TimeProvider';
-import { ZONE_CITY_IDS } from '@/lib/i18n/zoneCity';
-
-const MEDIA = (mediaJson as { items: Record<string, MediaItem> }).items;
 
 /** `useLayoutEffect` у браузері; під час збирання (сервер) — нічого. */
 const useIsoLayoutEffect = typeof window === 'undefined' ? () => undefined : useLayoutEffect;
@@ -61,37 +41,7 @@ export function SiteProvider({ site, children }: { site: SiteData; children: Rea
   const hour12 = device.hour12;
   setTimeHour12(hour12);
   const [source] = useState(createDeviceTimeSource);
-  const value = useMemo(() => {
-    const base = catalogData();
-    const data = localizeDataset(base, site);
-    const href = (path: string) => localeHref(site.locale, path);
-    const model = buildPrefestModel(data, {
-      locale: site.locale,
-      href: (c) => href(countryPageHref(base, c, undefined, COUNTRY_EXTRAS[c.iso]?.urlSlug ?? c.slug)),
-      mainCityId: (iso) => COUNTRY_EXTRAS[iso]?.mainCityId,
-      label: labelFor(base, site),
-      celebrations: PRELAUNCH_CELEBRATIONS,
-    });
-    const prefestSite: PrefestSite = {
-      locale: site.locale,
-      href,
-      media: MEDIA,
-      expectedKinds,
-      zoneStory: (iso, zoneId, regionId) => site.stories[unitKey(iso, zoneId, regionId)],
-      inCountry: (iso) => inCountryOf(site, iso),
-      zoneCity: (timeZone) => {
-        // Пояс, обраний у кабінеті, — з містом, яке там показано («за твоїм часом (Варшава)»).
-        const chosen = viewerZoneChoice();
-        if (chosen && chosen.timeZone === timeZone) return chosen.label;
-        const raw = (timeZone.split('/').pop() ?? '').toLowerCase();
-        const city = data.citiesById.get(ZONE_CITY_IDS[raw] ?? raw.replace(/_/g, '-'));
-        if (city) return city.name.uk;
-        // Української назви немає — краще без міста, ніж латинкою («за твоїм часом»).
-        return site.locale === 'uk' ? '' : viewerZoneLabel(timeZone);
-      },
-    };
-    return { data, model, prefestSite };
-  }, [site]);
+  const value = useMemo(() => buildSiteValue(site, (path: string) => localeHref(site.locale, path)), [site]);
   // «Країна й часовий пояс» з кабінету: весь «твій час» сторінки — за цим поясом, з його містом у підписах; «Коли Новий рік
   // прийде до тебе?» відкривається з цією країною. Не обрано — пояс пристрою, як і був.
   const choice = useMemo(

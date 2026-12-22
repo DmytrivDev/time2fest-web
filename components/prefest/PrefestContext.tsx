@@ -72,6 +72,11 @@ export interface PrefestSite {
   zoneStory?: (iso: string, zoneId: string, regionId?: string) => CountryStory | undefined;
   /** Країна й пояс, обрані в кабінеті («Налаштування» → «Країна й часовий пояс»); `null` — пояс пристрою. */
   home?: { iso: string; zoneId: string } | null;
+  /**
+   * Святкова головна повного сайту (ніч свята): рядки, правдиві лише до свята, сховані (`PrefestFaq`: «31 грудня трансляції
+   * будуть…»). Передстартовий сайт — без нього.
+   */
+  festive?: boolean;
 }
 
 interface PrefestContextValue {

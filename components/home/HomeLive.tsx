@@ -64,6 +64,9 @@ import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
 import home from '@/components/live/home.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
+import { FESTIVE_HERO_ON } from '@/lib/live/festiveHome';
+import type { SiteData } from '@/lib/prelaunch/site';
+import { FestiveHeroLazy, FestiveSectionsLazy } from './FestiveHomeLazy';
 
 const CHAT_ROOMS = ['world'] as const;
 const PLAYER_TITLE_ID = 'player-title';
@@ -110,7 +113,11 @@ function useMapData() {
   return { mapModel, people };
 }
 
-export function HomeLive() {
+/**
+ * `festive` — мовні дані time2fest.com (`siteData`): святкова головна повного сайту — під живою частиною блоки головної
+ * time2fest.com (`FestiveHome`), жива мапа поясів — на місці їхньої мапи. Демо — без нього, як і було.
+ */
+export function HomeLive({ festive = null }: { festive?: SiteData | null } = {}) {
   const t = useTranslations('a11y');
   const tPlayer = useTranslations('player');
   const broadcast = useBroadcast();
@@ -178,12 +185,16 @@ export function HomeLive() {
     roomLabel: tChat('roomWorld'),
     panel: { country: airCountry ? { iso: airCountry.iso, name: airCountry.name.uk } : undefined, startInWorld: true },
   });
-  const map = (
+  const zoneMap = (
     // `id` — ціль «Перейти до мапи» і посилання-пропуску.
     <div id="zone-map">
       <ZoneMap {...mapModel} onToggleSchedule={passWindows.requestSchedule} />
     </div>
   );
+  // Святкова головна (повний сайт): під живою частиною — блоки time2fest.com, мапа поясів — серед них, на своєму місці.
+  const Sections = festive ? FestiveSectionsLazy : null;
+  const map = Sections && festive ? <Sections site={festive} map={zoneMap} /> : zoneMap;
+  const FestiveHero = festive && FESTIVE_HERO_ON ? FestiveHeroLazy : null;
   const nowNext = (layout: 'carousel' | 'stack' | 'grid') => (
     <NowNext
       items={items}
@@ -210,6 +221,8 @@ export function HomeLive() {
   return (
     <>
       <h1 className="sr-only">{city ? t('pageHeadingLive', { place: city }) : t('pageHeadingLive', { place: 'Time2Fest' })}</h1>
+      {/* Заголовок і пас time2fest.com — над блоком плеєра, не поверх нього (перемикач `FESTIVE_HERO_ON`). */}
+      {FestiveHero ? <FestiveHero /> : null}
       <PlayerBlock
         mode="broadcast"
         ready={ready}
@@ -253,8 +266,9 @@ export function HomeLive() {
               </p>
             ) : null}
             {nowNext(tabletPortrait ? 'grid' : 'stack')}
-            {map}
+            {Sections ? null : map}
           </div>
+          {Sections ? map : null}
           {chat.dock}
         </>
       )}
