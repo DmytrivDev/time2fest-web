@@ -29,6 +29,7 @@ import { PENDING_CONFIRM_MS } from '@/lib/offers/paySim';
 import { safeJsonStorage } from '@/lib/storage/safe';
 import { PASS_CURRENCY, PASS_ITEM, PASS_VALUE, trackEventBeforeLeave, trackPassPurchase } from '@/lib/analytics/track';
 import { marketingStartFields, trackMetaInitiateCheckout } from '@/lib/analytics/metaPixel';
+import { funnelPaid, funnelStep, withFunnelMark } from '@/lib/analytics/funnel';
 import { useGuestStore } from '@/stores/guest';
 
 
@@ -201,6 +202,7 @@ function listen(): void {
     else if (o.status === 'paid') {
       // GA4 `purchase` (раз на замовлення): оплату підтвердили, поки вікно ще відкрите.
       trackPassPurchase(o.id, o.price);
+      funnelPaid(o.id);
       // Подарунок (SPEC-26): паса покупцю немає — посилання для друга й сертифікат.
       if (o.gift) usePassStore.setState({ phase: 'giftReady', giftId: o.gift.id, pendingSince: undefined, clientId: undefined });
       else usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
@@ -258,10 +260,12 @@ export const usePassStore = create<PassFlowState>()(
       listen();
       // Meta InitiateCheckout (only when the pixel is loaded, i.e. marketing consent); event id = this checkout's client id.
       trackMetaInitiateCheckout(clientId, PASS_VALUE, PASS_CURRENCY, gift !== undefined);
+      // Лічильник воронки: старт оплати; мітка вкладки їде в `returnPath` і повертається з Creem (`lib/analytics/funnel`).
+      funnelStep('checkout');
       void getService('checkout')
         .start({
           product: { kind: 'pass' },
-          returnPath: passReturnPath(),
+          returnPath: withFunnelMark(passReturnPath()),
           clientId,
           priceVersion: inputs.priceVersion,
           consent: inputs.consent,

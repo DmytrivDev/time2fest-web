@@ -28,6 +28,9 @@
   "vars": {
     "ORIGIN_URL": "https://o.time2fest.com"
   },
+  "analytics_engine_datasets": [
+    { "binding": "FUNNEL", "dataset": "t2f_funnel" }
+  ],
   "observability": {
     "enabled": false
   }

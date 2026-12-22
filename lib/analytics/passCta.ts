@@ -5,6 +5,7 @@
  * один клік — одна подія (позначка на події браузера).
  */
 import { clickLocation, trackEvent } from './track';
+import { funnelStep } from './funnel';
 
 export type PassCta = 'get_pass' | 'pass_details' | 'pass_page';
 
@@ -16,6 +17,7 @@ export function trackPassCta(cta: PassCta, target: Element | null, native?: Even
     seen.add(native);
   }
   trackEvent('pass_cta_click', { cta, location: clickLocation(target) });
+  funnelStep('cta');
 }
 
 /** Посилання на сторінку паса (будь-якою мовою): яка це кнопка; не паса — `null`. */
