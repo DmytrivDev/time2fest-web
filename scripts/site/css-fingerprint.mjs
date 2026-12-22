@@ -140,6 +140,9 @@ function pageRules(outDir, fp, cache) {
   return res;
 }
 
+/** SPEC-27 (2026-12-23): new rules of the Streamer Pass inside existing style files; every other rule must stay as on master. */
+const SPEC27_ADDED = /^\.(?:t2f-seg-count\b|[\w-]+_streamer[A-Z]\w*|[\w-]+_choice\[data-options="3"\])/;
+
 /**
  * Compare two builds by CSS content when the link fingerprints differ. Passes when only the chunk grouping changed:
  *  1. every rule of the base build is in the head build, unchanged (with its @media context), and the head build adds
@@ -162,7 +165,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const lines = [];
   const removed = [...ra].filter((r) => !rb.has(r));
   const added = [...rb].filter((r) => !ra.has(r));
-  const addedOther = added.filter((r) => !isNew(r));
+  const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
   for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);
   // Order: the cascade between two CSS modules matters only for an element that carries classes of both. For each page,

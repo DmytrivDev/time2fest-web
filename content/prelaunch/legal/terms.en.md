@@ -75,7 +75,7 @@ The validity of the Pass is not changed (above); the features from 31.12 cost no
 
 Translation is done automatically by AI and may be inaccurate. Translation is available from 31 December 2026. It may be temporarily unavailable if the AI provider is down or our AI budget for the night is reached; the other Pass features keep working.
 
-The Pass is bought only with an account. If you are not signed in, you sign in or register while getting the Pass — with Google or with a code we send to your email; if there is no account with that email yet, it is created at that moment. A Pass bought earlier without an account on this device is attached to your account as soon as you sign in on it. One Pass per person per celebration: a second Pass for the same account or email is refunded automatically. The Pass is personal: it cannot be given as a gift, resold or transferred.
+The Pass is bought only with an account. If you are not signed in, you sign in or register while getting the Pass — with Google or with a code we send to your email; if there is no account with that email yet, it is created at that moment. A Pass bought earlier without an account on this device is attached to your account as soon as you sign in on it. One Pass per person per celebration: a second Pass for the same account or email is refunded automatically. One exception: you can add the Streamer Pass to a New Year Pass you already have. The New Year Pass can be bought as a gift: your friend activates it in their own account with a one-time link. An activated Pass is personal: it cannot be resold or transferred.
 
 ## Streamer Pass {#streamer-pass}
 
