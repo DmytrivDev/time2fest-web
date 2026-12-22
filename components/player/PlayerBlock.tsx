@@ -127,6 +127,9 @@ export interface PlayerBlockProps {
   className?: string;
 }
 
+/** Від скількох мс до початку трансляції показуємо екран очікування замість сцени відліку (святковий стан). */
+export const WAITING_SCREEN_MS = 24 * 3_600_000;
+
 function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'airView'>): {
   kind: VideoAreaKind;
   muted: boolean;
@@ -136,6 +139,7 @@ function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'air
 } {
   const player = useOptionalPlayer();
   const chains = useStreamChains();
+  const minute = useNow({ granularity: 'minute' });
   if (props.videoArea) return { kind: props.videoArea, muted: player?.muted ?? true, switched: false };
   if (!props.ready || !player || !player.selection) return { kind: 'loading', muted: true, switched: false };
   const sel = player.selection;
@@ -144,11 +148,16 @@ function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'air
   if (sel.kind === 'facebook-consent') return { kind: 'facebook-consent', muted: true, switched };
   if (sel.kind === 'waiting') {
     const src = chains.get(player.eventId ?? '')?.sources.find((s) => s.id === sel.source.id);
+    const startsAt = Date.parse(sel.source.startsAt ?? '') || null;
+    // Святковий стан (SPEC-22b): за добу й більше до початку — сцена відліку, як на time2fest.com; «Трансляція
+    // очікується · Почнеться о …» — лише в останню добу, коли час без дати однозначний.
+    if (FULL_SITE_BUILD && startsAt !== null && minute > 0 && startsAt - minute >= WAITING_SCREEN_MS)
+      return { kind: props.airView === 'expected-scene' ? 'expected-scene' : 'countdown-scene', muted: true, switched: false };
     return {
       kind: 'waiting',
       muted: true,
       switched: false,
-      waiting: { title: src ? streamTitleOf(src) : '', startsAt: Date.parse(sel.source.startsAt ?? '') || null },
+      waiting: { title: src ? streamTitleOf(src) : '', startsAt },
     };
   }
   return { kind: props.airView === 'expected-scene' ? 'expected-scene' : 'countdown-scene', muted: true, switched: false };
