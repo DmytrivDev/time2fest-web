@@ -7,6 +7,7 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { DOWN_SQL } from '../../src/migrations/20261130_122614_spec17_payments';
 // Later migrations go down first: `order_marketing` (2026-12-21) references `orders`.
+import { DOWN_SQL as STREAMER_DOWN_SQL } from '../../src/migrations/20261223_010000_streamer_pass';
 import { DOWN_SQL as MARKETING_DOWN_SQL } from '../../src/migrations/20261221_120000_order_marketing';
 
 let pool: pg.Pool;
@@ -54,6 +55,15 @@ describe('payments tables', () => {
     await expect(order(4, { locale: 'de' })).rejects.toMatchObject({ code: '23514' });
   });
 
+  it("SPEC-27: orders.tier is 'streamer' or NULL; the product key takes pass:streamer and nothing else new", async () => {
+    await order(20);
+    await pool.query(`UPDATE orders SET tier = 'streamer' WHERE id = $1`, [uuid(20)]);
+    await expect(pool.query(`UPDATE orders SET tier = 'gold' WHERE id = $1`, [uuid(20)])).rejects.toMatchObject({ code: '23514' });
+    const def = await pool.query(`SELECT pg_get_constraintdef(oid) AS d FROM pg_constraint WHERE conname = 'payment_products_key_check'`);
+    expect(String(def.rows[0]?.d)).toContain('pass:streamer');
+    expect(String(def.rows[0]?.d)).not.toContain('toast');
+  });
+
   it('(subject, client_id) is unique (23505)', async () => {
     await order(5, { client_id: 'same' });
     await expect(order(6, { client_id: 'same' })).rejects.toMatchObject({ code: '23505' });
@@ -74,6 +84,7 @@ describe('payments tables', () => {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      await client.query(STREAMER_DOWN_SQL);
       await client.query(MARKETING_DOWN_SQL);
       await client.query(DOWN_SQL);
       const t = await client.query(
