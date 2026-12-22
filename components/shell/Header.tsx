@@ -20,11 +20,9 @@ import { HeaderAvatar, type HeaderUser } from './HeaderAvatar';
 
 export { HeaderAvatar, type HeaderUser };
 
-/**
- * Ціль пункту «Ціни» повного сайту (SPEC-22b, як на time2fest.com): шапка, меню й підвал беруть її звідси. Сторінку
- * `/pricing/` повному сайту дадуть окремо (рішення 2026-12-22); змінити ціль — лише тут.
- */
-export const PRICING_HREF = '/pricing/';
+import { PRICING_HREF } from './pricingHref';
+
+export { PRICING_HREF };
 
 export interface HeaderProps {
   /** Є активний Новорічний пас: кнопки «Новорічний пас» немає, на аватарі — золоте кільце й ярлик «ПАС». */

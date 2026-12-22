@@ -17,7 +17,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { Switch } from '@/components/primitives/Switch';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { useGuestStore } from '@/stores/guest';
-import { PRICING_HREF } from './Header';
+import { PRICING_HREF } from './pricingHref';
 import s from './footer.module.css';
 
 /**

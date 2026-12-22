@@ -20,10 +20,11 @@ import { switchTarget } from '@/lib/i18n/switchTarget';
 import { usePartyHref } from './OverlayManager';
 import { authActions, useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { useGuestStore } from '@/stores/guest';
-import { SocialLinks } from '@/components/prelaunch/SocialIcon';
-import site from '@/components/prelaunch/site.module.css';
+import site from './menuSite.module.css';
+import { SocialLinksLazy } from './FullSiteLazy';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
-import { HeaderAvatar, PRICING_HREF } from './Header';
+import { HeaderAvatar } from './Header';
+import { PRICING_HREF } from './pricingHref';
 import ms from './menu.module.css';
 import { SideDialog } from './SideDialog';
 
@@ -346,7 +347,7 @@ export function MenuBody({
       </nav>
 
       {/* Повний сайт: пошта й соцмережі одним рядом унизу, як у меню time2fest.com (SPEC-22b). */}
-      {FULL_SITE_BUILD ? <SocialLinks className={site.menuSocial} /> : null}
+      {FULL_SITE_BUILD && SocialLinksLazy ? <SocialLinksLazy className={site.menuSocial} /> : null}
 
       {/* «Вийти» — у кінці списку, до нього гортають (не закріплене; власник 2026-11-08). */}
       {signedIn ? (

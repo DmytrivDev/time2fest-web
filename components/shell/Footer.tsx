@@ -12,7 +12,7 @@ import { usePartyHref } from '@/components/shell/OverlayManager';
 import { useSession } from '@/lib/api/hooks/auth';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useGuestStore } from '@/stores/guest';
-import { FullSiteFooter } from './FullSiteFooter';
+import { FullSiteFooterLazy } from './FullSiteLazy';
 import s from './footer.module.css';
 
 export interface FooterProps {
@@ -85,7 +85,7 @@ const noopSubscribe = () => () => undefined;
  * Підвал: повний сайт — підвал time2fest.com (`FullSiteFooter`, SPEC-22b, 2026-12-22); демо — підвал варіанта B, як був.
  */
 export function Footer({ cookieLayer = true, ...props }: FooterProps) {
-  return FULL_SITE_BUILD ? <FullSiteFooter cookieLayer={cookieLayer} /> : <LiveFooter {...props} />;
+  return FULL_SITE_BUILD && FullSiteFooterLazy ? <FullSiteFooterLazy cookieLayer={cookieLayer} /> : <LiveFooter {...props} />;
 }
 
 function LiveFooter({ reducedMotion, onReducedMotionChange, onCookiesClick, className }: Omit<FooterProps, 'cookieLayer'>) {

@@ -1,0 +1,23 @@
+/* Меню повного сайту — як меню time2fest.com (`components/prelaunch/site.module.css`: .menuLang, .menuContent, .menuSocial).
+   Окремим модулем, щоб демо не тягнуло стилів time2fest.com (SPEC-24 AC-28); класи ставляться лише в `FULL_SITE_BUILD`. */
+
+/* Мови в меню — посилання (на сайті свята — кнопки): підпис по центру клітинки, клітинки однакові. */
+.menuLang {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Меню — колонка на всю висоту панелі: пункти вгорі, ряд значків — притиснутий до низу, по лівому краю. */
+.menuContent {
+  min-height: 100%;
+}
+.menuSocial.menuSocial {
+  justify-content: flex-start;
+  margin: auto 0 4px;
+  padding: 18px 12px 0;
+}
