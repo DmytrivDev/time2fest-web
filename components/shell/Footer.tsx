@@ -10,7 +10,9 @@ import { Logo } from '@/components/primitives/Logo';
 import { Switch } from '@/components/primitives/Switch';
 import { usePartyHref } from '@/components/shell/OverlayManager';
 import { useSession } from '@/lib/api/hooks/auth';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useGuestStore } from '@/stores/guest';
+import { FullSiteFooter } from './FullSiteFooter';
 import s from './footer.module.css';
 
 export interface FooterProps {
@@ -19,6 +21,11 @@ export interface FooterProps {
   onReducedMotionChange?: (value: boolean) => void;
   /** Відкрити налаштування cookies (B-COOKIES); без обробника — посилання на сторінку Cookies. */
   onCookiesClick?: () => void;
+  /**
+   * Повний сайт: разом із підвалом — плашка cookies (`CookieLayer`); `false` — плашку вже поставив макет (`(live)`).
+   * Демо не читає.
+   */
+  cookieLayer?: boolean;
   className?: string;
 }
 
@@ -74,7 +81,14 @@ const noopSubscribe = () => () => undefined;
  * Умови · Конфіденційність · Cookies, попередження про спалахи й «Зменшити рух» (ІНВ C23). Вибору мови немає — лише в шапці.
  * Телефон: колонки — плавні акордеони. Поточна сторінка підсвічена; «Увійти» ховається, коли вже увійшли.
  */
-export function Footer({ reducedMotion, onReducedMotionChange, onCookiesClick, className }: FooterProps) {
+/**
+ * Підвал: повний сайт — підвал time2fest.com (`FullSiteFooter`, SPEC-22b, 2026-12-22); демо — підвал варіанта B, як був.
+ */
+export function Footer({ cookieLayer = true, ...props }: FooterProps) {
+  return FULL_SITE_BUILD ? <FullSiteFooter cookieLayer={cookieLayer} /> : <LiveFooter {...props} />;
+}
+
+function LiveFooter({ reducedMotion, onReducedMotionChange, onCookiesClick, className }: Omit<FooterProps, 'cookieLayer'>) {
   const t = useTranslations('footer');
   const stored = useGuestStore((st) => st.reducedMotion);
   const setStored = useGuestStore((st) => st.setReducedMotion);

@@ -16,7 +16,9 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { CookieBanner, CookieSettings, type CookieChoices, type CookieVariant } from '@/components/legal/Cookies';
 import { Footer } from '@/components/shell/Footer';
-import { useChatColumn, useOverlay } from '@/components/shell/OverlayManager';
+import { useChatColumn, useHasOverlayManager, useOverlay } from '@/components/shell/OverlayManager';
+import { SideDialog } from '@/components/shell/SideDialog';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { ACCEPT_ALL, applyConsent, dismissSaveFailed, NECESSARY_ONLY, retryConsent, useConsentSaveFailed } from '@/lib/offers/cookieFlow';
 import { useGuestStore } from '@/stores/guest';
 
@@ -50,6 +52,53 @@ function useLandscape(): boolean {
 const EDGE = 16;
 /** Запас між низом відео й верхом плашки. */
 const GAP = 8;
+
+const WIDE = '(min-width: 768px)';
+function subscribeWide(cb: () => void) {
+  if (typeof window === 'undefined' || !window.matchMedia) return () => undefined;
+  const mq = window.matchMedia(WIDE);
+  mq.addEventListener('change', cb);
+  return () => mq.removeEventListener('change', cb);
+}
+function useWide(): boolean {
+  return useSyncExternalStore(subscribeWide, () => !!window.matchMedia?.(WIDE).matches, () => false);
+}
+
+/**
+ * Повний сайт (SPEC-22b): уже за цієї ширини колонки смуга в один ряд стискає текст у вузьку високу смужку, тож у вужчій
+ * колонці — картка у два ряди (той самий `card`, що на телефоні).
+ */
+export const MIN_BAR_COLUMN = 720;
+/** Повний сайт: найширша смуга без відео — як на time2fest.com (`.cookieBar`, 1040 px по центру). */
+const MAX_BAR = 1040;
+/** Повний сайт, сторінки без колонки чату й відео (пас, вхід, документи, допомога, 404): геометрія time2fest.com. */
+export const SITE_BAR_STYLE: CSSProperties = {
+  left: EDGE,
+  right: EDGE,
+  bottom: `calc(${EDGE}px + env(safe-area-inset-bottom, 0px))`,
+  marginInline: 'auto',
+  maxWidth: MAX_BAR,
+};
+
+/**
+ * Сторінки без менеджера вікон (повний сайт: пас, вхід, документи, 404): «Налаштування cookies» відкривається бічним
+ * вікном самого `CookieLayer` — стан тут, бо кнопка може бути й у підвалі.
+ */
+const fallbackSettings = { open: false, subs: new Set<() => void>() };
+function setFallbackSettings(open: boolean) {
+  fallbackSettings.open = open;
+  fallbackSettings.subs.forEach((f) => f());
+}
+function useFallbackSettings(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      fallbackSettings.subs.add(cb);
+      return () => fallbackSettings.subs.delete(cb);
+    },
+    () => fallbackSettings.open,
+    () => false,
+  );
+}
 
 /** Видимий прямокутник відео (хост плеєра) або `null`, коли відео немає чи воно сховане. */
 function videoRect(): DOMRect | null {
@@ -85,6 +134,8 @@ function columnBox(): { left: number; width: number } | null {
 export function useBarGeometry(el: HTMLElement | null, column: boolean, active: boolean) {
   const [box, setBox] = useState<{ left: number; width: number } | null>(null);
   const [overVideo, setOverVideo] = useState(false);
+  // Колонка — відео (сітка кімнати чи плеєр), а не вміст `<main>`.
+  const [video, setVideo] = useState(false);
   useEffect(() => {
     if (!active || !el) return;
     let frame = 0;
@@ -95,6 +146,7 @@ export function useBarGeometry(el: HTMLElement | null, column: boolean, active: 
         setBox((prev) => (prev && next && prev.left === next.left && prev.width === next.width ? prev : next));
       }
       const v = videoRect();
+      setVideo(v !== null);
       if (!v) {
         setOverVideo(false);
         return;
@@ -123,13 +175,17 @@ export function useBarGeometry(el: HTMLElement | null, column: boolean, active: 
       ro?.disconnect();
     };
   }, [el, column, active]);
-  return { box, overVideo };
+  return { box, overVideo, video };
 }
 
 function SettingsWindow({ optional }: { optional?: readonly (keyof CookieChoices)[] }) {
   const consent = useGuestStore((s) => s.consent);
   const failed = useConsentSaveFailed();
-  const { close } = useOverlay();
+  const overlay = useOverlay();
+  const close = (id: string) => {
+    overlay.close(id);
+    setFallbackSettings(false);
+  };
   return (
     <CookieSettings
       optional={optional}
@@ -149,11 +205,16 @@ function SettingsWindow({ optional }: { optional?: readonly (keyof CookieChoices
 export function useCookieSettings(optional?: readonly (keyof CookieChoices)[]): () => void {
   const t = useTranslations('cookies');
   const { open } = useOverlay();
+  const managed = useHasOverlayManager();
   const title = t('settingsTitle');
   return useCallback(
-    // Як вікна пасу й чайових: на місці чату, на телефоні — той самий шар без затемнення і тієї ж висоти.
-    () => open({ id: COOKIES_WINDOW_ID, kind: 'form', title, content: <SettingsWindow optional={optional} /> }),
-    [open, title, optional],
+    // Як вікна пасу й чайових: на місці чату, на телефоні — той самий шар без затемнення і тієї ж висоти. Без менеджера
+    // вікон (повний сайт поза `(live)`) — бічне вікно `CookieLayer`.
+    () =>
+      managed || !FULL_SITE_BUILD
+        ? open({ id: COOKIES_WINDOW_ID, kind: 'form', title, content: <SettingsWindow optional={optional} /> })
+        : setFallbackSettings(true),
+    [open, title, optional, managed],
   );
 }
 
@@ -179,49 +240,115 @@ export function useReservedBottom(el: HTMLElement | null, active: boolean) {
   }, [el, active]);
 }
 
-/** В макеті, одразу після посилань-пропусків. */
+/**
+ * В макеті, одразу після посилань-пропусків. Повний сайт (SPEC-22b) — на кожній сторінці: у `(live)` тут, поза ним —
+ * з підвалом (`components/shell/Footer`); геометрія — `fullGeometry`.
+ */
 export function CookieLayer() {
+  const t = useTranslations('cookies');
   const hydrated = useHydrated();
   const answered = useGuestStore((s) => s.consent.answered);
   const failed = useConsentSaveFailed();
   const openSettings = useCookieSettings(SITE_OPTIONAL_COOKIES);
   const { current } = useOverlay();
+  const managed = useHasOverlayManager();
+  const fallbackOpen = useFallbackSettings();
   const column = useChatColumn();
   const landscape = useLandscape();
+  const wide = useWide();
   const [el, setEl] = useState<HTMLElement | null>(null);
 
   // «Налаштувати»: поки вікно налаштувань відкрите, плашки немає.
-  const settingsOpen = current?.id === COOKIES_WINDOW_ID;
+  const settingsOpen = current?.id === COOKIES_WINDOW_ID || fallbackOpen;
   const visible = hydrated && (!answered || failed) && !settingsOpen;
-  const variant: CookieVariant = column || landscape ? 'bar' : 'card';
-  const { box, overVideo } = useBarGeometry(el, column, visible);
+  const { box, overVideo, video } = useBarGeometry(el, column, visible);
   useReservedBottom(el, visible);
-  if (!visible) return null;
 
-  const style: CSSProperties | undefined =
-    column && box ? { left: box.left, width: box.width, bottom: EDGE } : undefined;
+  // Без менеджера вікон (поза `(live)`) налаштування — бічне вікно тут (кнопка й у підвалі, тож і без плашки).
+  const fallback =
+    FULL_SITE_BUILD && !managed ? (
+      <SideDialog open={fallbackOpen} onOpenChange={setFallbackSettings} title={t('settingsTitle')}>
+        <SettingsWindow optional={SITE_OPTIONAL_COOKIES} />
+      </SideDialog>
+    ) : null;
+  if (!visible) return fallback;
+
+  const g = FULL_SITE_BUILD
+    ? fullGeometry({ column, landscape, wide, managed, box, video })
+    : {
+        variant: (column || landscape ? 'bar' : 'card') as CookieVariant,
+        compact: !column && landscape,
+        style: column && box ? { left: box.left, width: box.width, bottom: EDGE } : undefined,
+        phone: !column,
+        waiting: column && !box,
+      };
   return (
-    <CookieBanner
-      ref={setEl}
-      variant={variant}
-      compact={!column && landscape}
-      hidden={overVideo || (column && !box)}
-      saveFailed={failed}
-      style={style}
-      className={column ? undefined : 't2f-cookie-phone'}
-      onAccept={() => applyConsent(ACCEPT_ALL)}
-      onNecessaryOnly={() => applyConsent(NECESSARY_ONLY)}
-      onClose={() => (failed ? dismissSaveFailed() : applyConsent(NECESSARY_ONLY))}
-      onCustomize={openSettings}
-      onRetry={() => {
-        retryConsent();
-      }}
-    />
+    <>
+      <CookieBanner
+        ref={setEl}
+        variant={g.variant}
+        compact={g.compact}
+        hidden={overVideo || g.waiting}
+        saveFailed={failed}
+        style={g.style}
+        className={g.phone ? 't2f-cookie-phone' : undefined}
+        onAccept={() => applyConsent(ACCEPT_ALL)}
+        onNecessaryOnly={() => applyConsent(NECESSARY_ONLY)}
+        onClose={() => (failed ? dismissSaveFailed() : applyConsent(NECESSARY_ONLY))}
+        onCustomize={openSettings}
+        onRetry={() => {
+          retryConsent();
+        }}
+      />
+      {fallback}
+    </>
   );
+}
+
+type Geometry = { variant: CookieVariant; compact: boolean; style: CSSProperties | undefined; phone: boolean; waiting: boolean };
+
+/**
+ * Де стоїть плашка повного сайту (SPEC-22b, еталон — time2fest.com):
+ * - колонка чату (`(live)`, десктоп і планшет-альбом): у колонці відео, а без відео — у колонці вмісту, не ширше 1040 px по
+ *   центру (як на time2fest.com, але чат праворуч не закриває); колонка вужча за 720 px — картка у два ряди тієї ж ширини,
+ *   а не смуга з тексту завширшки кілька слів;
+ * - сторінки без чату й відео (пас, вхід, документи, допомога, 404) від 768 px — смуга time2fest.com (`SITE_BAR_STYLE`);
+ * - телефон і планшет-портрет у `(live)` — як було (картка над «Розгорнути чат»; горизонтально — компактна смуга).
+ */
+export function fullGeometry({
+  column,
+  landscape,
+  wide,
+  managed,
+  box,
+  video,
+}: {
+  column: boolean;
+  landscape: boolean;
+  wide: boolean;
+  managed: boolean;
+  box: { left: number; width: number } | null;
+  video: boolean;
+}): Geometry {
+  if (column && managed) {
+    if (!box) return { variant: 'bar', compact: false, style: undefined, phone: false, waiting: true };
+    const width = video ? box.width : Math.min(box.width, MAX_BAR);
+    const left = video ? box.left : box.left + Math.round((box.width - width) / 2);
+    return {
+      variant: width < MIN_BAR_COLUMN ? 'card' : 'bar',
+      compact: false,
+      style: { left, width, bottom: EDGE },
+      phone: false,
+      waiting: false,
+    };
+  }
+  if (wide && !managed) return { variant: 'bar', compact: false, style: SITE_BAR_STYLE, phone: false, waiting: false };
+  return { variant: column || landscape ? 'bar' : 'card', compact: !column && landscape, style: undefined, phone: true, waiting: false };
 }
 
 /** Футер макета з робочим «Налаштування cookies». */
 export function CookieFooter() {
   const openSettings = useCookieSettings(SITE_OPTIONAL_COOKIES);
-  return <Footer onCookiesClick={openSettings} />;
+  // Плашку `(live)` ставить сам макет (`CookieLayer` одразу після посилань-пропусків) — підвал другої не ставить.
+  return <Footer onCookiesClick={openSettings} cookieLayer={false} />;
 }

@@ -20,7 +20,10 @@ import { switchTarget } from '@/lib/i18n/switchTarget';
 import { usePartyHref } from './OverlayManager';
 import { authActions, useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { useGuestStore } from '@/stores/guest';
-import { HeaderAvatar } from './Header';
+import { SocialLinks } from '@/components/prelaunch/SocialIcon';
+import site from '@/components/prelaunch/site.module.css';
+import { trackLanguageSwitch } from '@/lib/analytics/track';
+import { HeaderAvatar, PRICING_HREF } from './Header';
 import ms from './menu.module.css';
 import { SideDialog } from './SideDialog';
 
@@ -148,6 +151,7 @@ export function MenuBody({
 }: MenuBodyProps) {
   const t = useTranslations('menu');
   const th = useTranslations('header');
+  const tp = useTranslations('prelaunch.header');
   const stored = useGuestStore((s) => s.reducedMotion);
   const setStored = useGuestStore((s) => s.setReducedMotion);
   const storedPass = useHasPass();
@@ -175,7 +179,7 @@ export function MenuBody({
   const partyHref = usePartyHref();
 
   return (
-    <div className={ms.content} data-menu-body="">
+    <div className={cn(ms.content, FULL_SITE_BUILD && site.menuContent)} data-menu-body="">
       {pausedPlace ? (
         <div role="status" className={ms.paused}>
           <Icon name="pause" size={16} />
@@ -193,6 +197,7 @@ export function MenuBody({
           onLanguageChange?.(v);
           // Та сама сторінка іншою мовою (інша збірка — повний перехід), із запитом і якорем; вибір запам’ятовується.
           if (FULL_SITE_BUILD && isLocale(v) && v !== SITE_LOCALE) {
+            trackLanguageSwitch(v, 'menu', SITE_LOCALE);
             rememberLocale(v);
             window.location.assign(switchTarget(v, pathname ?? '/', window.location.search, window.location.hash));
           }
@@ -201,7 +206,7 @@ export function MenuBody({
         className={ms.langs}
       >
         {languages.map((l) => (
-          <RadioGroup.Item key={l.code} value={l.code} lang={l.code} className={cn('t2f-focus t2f-transition', ms.lang)}>
+          <RadioGroup.Item key={l.code} value={l.code} lang={l.code} className={cn('t2f-focus t2f-transition', ms.lang, FULL_SITE_BUILD && site.menuLang)}>
             {l.name}
           </RadioGroup.Item>
         ))}
@@ -252,11 +257,34 @@ export function MenuBody({
       )}
 
       <nav aria-label={t('navLabel')}>
-        <Section title={t('sectionSite')} className={ms.notDesk}>
-          <Row href="/" icon="home" title={t('home')} current={page === 'home'} onNavigate={navigate} />
-          <Row href="/countries" icon="map" title={t('countries')} current={page === 'countries'} onNavigate={navigate} />
-          <Row href="/about/" icon="info" title={t('about')} current={page === 'about'} onNavigate={navigate} />
-        </Section>
+        {FULL_SITE_BUILD ? (
+          // Повний сайт — рядки меню time2fest.com (SPEC-22b): Головна, Країни, Новорічний пас, Ціни — на всіх ширинах; без «Про нас».
+          <Section title={t('sectionSite')}>
+            <Row href="/" icon="home" title={tp('home')} current={page === 'home'} onNavigate={navigate} />
+            <Row href="/countries/" icon="map" title={tp('countries')} current={page === 'countries'} onNavigate={navigate} />
+            <Row
+              href="/pass/"
+              icon="ticket"
+              title={tp('pass')}
+              highlight
+              current={here('/pass/')}
+              onNavigate={(e) => {
+                // Свято йде — оформлення вікном під трансляцією, як «Пас» у шапці.
+                if (onPass) {
+                  e.preventDefault();
+                  onPass();
+                } else navigate();
+              }}
+            />
+            <Row href={PRICING_HREF} icon="card" title={tp('pricing')} current={here(PRICING_HREF)} onNavigate={navigate} />
+          </Section>
+        ) : (
+          <Section title={t('sectionSite')} className={ms.notDesk}>
+            <Row href="/" icon="home" title={t('home')} current={page === 'home'} onNavigate={navigate} />
+            <Row href="/countries" icon="map" title={t('countries')} current={page === 'countries'} onNavigate={navigate} />
+            <Row href="/about/" icon="info" title={t('about')} current={page === 'about'} onNavigate={navigate} />
+          </Section>
+        )}
         <Section title={t('sectionMine')}>
           <Row
             href="/passport/"
@@ -316,6 +344,9 @@ export function MenuBody({
           </li>
         </Section>
       </nav>
+
+      {/* Повний сайт: пошта й соцмережі одним рядом унизу, як у меню time2fest.com (SPEC-22b). */}
+      {FULL_SITE_BUILD ? <SocialLinks className={site.menuSocial} /> : null}
 
       {/* «Вийти» — у кінці списку, до нього гортають (не закріплене; власник 2026-11-08). */}
       {signedIn ? (

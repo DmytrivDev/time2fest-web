@@ -6,6 +6,8 @@
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import type { CookieChoices } from '@/components/legal/Cookies';
 import siteJson from '@/data/prelaunch/site.json';
 import { Logo } from '@/components/primitives/Logo';
 import { cn } from '@/components/primitives/cn';
@@ -22,7 +24,7 @@ import s from './site.module.css';
 
 export const SITE = siteJson as { email: string; social: { name: string; url: string }[] };
 
-type FootKey = PageKey | 'schedule' | 'map';
+export type FootKey = PageKey | 'schedule' | 'map';
 const GROUPS: {
   title: 'groupFest' | 'groupAbout' | 'groupDocs';
   links: { key: FootKey; path: string }[];
@@ -57,7 +59,30 @@ const GROUPS: {
   },
 ];
 
-export function SiteFooter({ locale }: { locale: Locale }) {
+/**
+ * Той самий підвал і в повному сайті (SPEC-22b, `components/shell/Footer`): там адреси — шляхи збірки без мови (`basePath`
+ * додає `next/link`), свої цілі для «Розклад» / «Мапа поясів» / «Ціни», свої категорії cookies і живий рядок `extra`.
+ * Без цих пропсів — передстартовий сайт, як був.
+ */
+export function SiteFooter({
+  locale,
+  hrefOf = (path) => localeHref(locale, path),
+  paths,
+  enabled = (path) => path.includes('#') || isRouteEnabled(path),
+  optionalCookies,
+  extra,
+}: {
+  locale: Locale;
+  /** Шлях сторінки → адреса посилання. */
+  hrefOf?: (path: string) => string;
+  /** Інші цілі пунктів (повний сайт: якорі головної, «Ціни»). */
+  paths?: Partial<Record<FootKey, string>>;
+  /** Чи показувати пункт. */
+  enabled?: (path: string) => boolean;
+  optionalCookies?: readonly (keyof CookieChoices)[];
+  /** Рядок під нижньою смугою (повний сайт: попередження про спалахи й «Зменшити рух»). */
+  extra?: ReactNode;
+}) {
   const t = useTranslations('prelaunch.footer');
   const h = useTranslations('prelaunch.header');
   const langs = useLocaleLinks();
@@ -66,7 +91,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
       <div className={p.wrap}>
         <div className={ft.cols}>
           <div className={ft.brand}>
-            <Logo variant="footer" href={localeHref(locale, PAGES.home)} label={h('logoLabel')} />
+            <Logo variant="footer" href={hrefOf(PAGES.home)} label={h('logoLabel')} />
             <p className={ft.tag}>{t('tagline')}</p>
             {/* Пошта підтримки — на кожній сторінці (вимога платіжного провайдера; рішення власника 2026-11-26). */}
             <a className={ft.mail} href={`mailto:${SITE.email}`} aria-label={`${t('support')}: ${SITE.email}`}>
@@ -78,13 +103,16 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <div className={ft.col} key={g.title}>
               <p className={s.footTitle}>{t(g.title)}</p>
               {g.links
-                .filter((l) => l.path.includes('#') || isRouteEnabled(l.path))
+                .map((l) => ({ key: l.key, path: paths?.[l.key] ?? l.path }))
+                .filter((l) => enabled(l.path))
                 .map((l) => (
-                  <NextLink key={l.key} href={localeHref(locale, l.path)}>
+                  <NextLink key={l.key} href={hrefOf(l.path)}>
                     {t(l.key)}
                   </NextLink>
                 ))}
-              {g.title === 'groupDocs' ? <CookieSettingsLink className={s.footButton} /> : null}
+              {g.title === 'groupDocs' ? (
+                <CookieSettingsLink className={s.footButton} {...(optionalCookies ? { optional: optionalCookies } : {})} />
+              ) : null}
             </div>
           ))}
         </div>
@@ -109,6 +137,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             ))}
           </ul>
         </div>
+        {extra}
       </div>
     </footer>
   );

@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
@@ -9,6 +10,7 @@ import { DemoClock } from '@/components/dev/DemoClock';
 import { WhenCanToast } from '@/components/toast/useToastSeason';
 import { useUnreadNotifCount } from '@/lib/api/hooks/notifications';
 import { IS_DEMO_BUILD } from '@/lib/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { HeaderDock } from './HeaderDock';
 import { CelebrationBackdrop, CelebrationContent, type HeaderCelebrationProps } from './HeaderCelebration';
 import styles from './header.module.css';
@@ -17,6 +19,12 @@ import styles from './header.module.css';
 import { HeaderAvatar, type HeaderUser } from './HeaderAvatar';
 
 export { HeaderAvatar, type HeaderUser };
+
+/**
+ * Ціль пункту «Ціни» повного сайту (SPEC-22b, як на time2fest.com): шапка, меню й підвал беруть її звідси. Сторінку
+ * `/pricing/` повному сайту дадуть окремо (рішення 2026-12-22); змінити ціль — лише тут.
+ */
+export const PRICING_HREF = '/pricing/';
 
 export interface HeaderProps {
   /** Є активний Новорічний пас: кнопки «Новорічний пас» немає, на аватарі — золоте кільце й ярлик «ПАС». */
@@ -96,6 +104,9 @@ export function Header({
   className,
 }: HeaderProps) {
   const t = useTranslations('header');
+  // Повний сайт (SPEC-22b): написи шапки — ті самі, що на time2fest.com (`prelaunch.header`); демо — як було.
+  const tp = useTranslations('prelaunch.header');
+  const pathname = usePathname();
   const unread = useUnreadNotifCount();
   const count = notifications ?? unread;
   const toastLink = (
@@ -152,24 +163,43 @@ export function Header({
     >
       {celebration ? <CelebrationBackdrop reduced={celebration.reduced} /> : null}
       <div ref={bar} className={styles.bar} style={celebration && right !== null ? ({ '--celebration-right': `${right}px` } as CSSProperties) : undefined}>
-        <NextLink href="/" aria-label={t('logoLabel')} className={cn('t2f-focus rounded-sm', styles.logo)}>
+        <NextLink href="/" aria-label={FULL_SITE_BUILD ? tp('logoLabel') : t('logoLabel')} className={cn('t2f-focus rounded-sm', styles.logo)}>
           {/* Логотип 2027 (SVG 688×200, великі літери): ширина 112 px телефон / 150 px ширше, ≈41 px заввишки на 1440 (власник 2026-12-10). */}
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт, зображення вже потрібного розміру */}
           <img src="/brand/logo-h.svg" alt="Time2Fest — New Year 2027" width={150} height={44} />
         </NextLink>
 
-        <nav aria-label={t('navLabel')} className={styles.nav}>
-          <NextLink href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
-            {t('home')}
-          </NextLink>
-          <NextLink href="/countries" aria-current={current === 'countries' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
-            {t('countries')}
-          </NextLink>
-          {/* «Про нас» — сторінка `/about/` (2026-11-09). */}
-          <NextLink href="/about/" aria-current={current === 'about' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
-            {t('about')}
-          </NextLink>
-        </nav>
+        {FULL_SITE_BUILD ? (
+          // Повний сайт — як time2fest.com (SPEC-22b, 2026-12-22): «Головна · Країни · Ціни», без «Про нас».
+          <nav aria-label={tp('navLabel')} className={styles.nav}>
+            <NextLink href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {tp('home')}
+            </NextLink>
+            <NextLink href="/countries/" aria-current={current === 'countries' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {tp('countries')}
+            </NextLink>
+            <NextLink
+              href={PRICING_HREF}
+              aria-current={pathname?.startsWith(PRICING_HREF.replace(/\/$/, '')) ? 'page' : undefined}
+              className={cn('t2f-focus', styles.navLink)}
+            >
+              {tp('pricing')}
+            </NextLink>
+          </nav>
+        ) : (
+          <nav aria-label={t('navLabel')} className={styles.nav}>
+            <NextLink href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {t('home')}
+            </NextLink>
+            <NextLink href="/countries" aria-current={current === 'countries' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {t('countries')}
+            </NextLink>
+            {/* «Про нас» — сторінка `/about/` (2026-11-09). */}
+            <NextLink href="/about/" aria-current={current === 'about' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {t('about')}
+            </NextLink>
+          </nav>
+        )}
 
         <span className={styles.spacer} />
 
@@ -179,7 +209,8 @@ export function Header({
         ) : null}
 
         {/* «Сказати тост» — лише поки свято йде (2026-11-13): вікно тосту на місці чату; без вікон — «Тости світу». */}
-        {toast === undefined ? <WhenCanToast>{toastLink}</WhenCanToast> : toast ? toastLink : null}
+        {/* Повний сайт — без «Сказати тост»: тостів цього сезону немає, на time2fest.com кнопки теж немає (SPEC-22b). */}
+        {FULL_SITE_BUILD ? null : toast === undefined ? <WhenCanToast>{toastLink}</WhenCanToast> : toast ? toastLink : null}
 
         {/* «Новорічний пас» — єдина яскрава кнопка (покупка); з пасом її немає — статус на аватарі. */}
         {hasPass ? null : (
@@ -187,12 +218,12 @@ export function Header({
             href="/pass/"
             onClick={onPassClick}
             aria-current={passCurrent ? 'page' : undefined}
-            aria-label={t('passFull')}
+            aria-label={FULL_SITE_BUILD ? tp('pass') : t('passFull')}
             className={cn('t2f-focus', styles.pass)}
           >
             <Icon name="ticket" size={18} />
-            <span className={styles.passShort}>{t('passShort')}</span>
-            <span className={styles.passFull}>{t('passFull')}</span>
+            <span className={styles.passShort}>{FULL_SITE_BUILD ? tp('passShort') : t('passShort')}</span>
+            <span className={styles.passFull}>{FULL_SITE_BUILD ? tp('pass') : t('passFull')}</span>
           </NextLink>
         )}
 
@@ -240,14 +271,14 @@ export function Header({
           <button
             ref={menu}
             type="button"
-            aria-label={t('menu')}
+            aria-label={FULL_SITE_BUILD ? (menuOpen ? tp('menuClose') : tp('menu')) : t('menu')}
             aria-expanded={menuOpen}
             aria-haspopup="dialog"
             onClick={onMenuClick}
             className={cn('t2f-focus', styles.text, styles.menu)}
           >
             <Icon name={menuOpen ? 'close' : 'menu'} size={20} />
-            <span className={styles.label}>{t('menu')}</span>
+            <span className={styles.label}>{FULL_SITE_BUILD ? tp('menu') : t('menu')}</span>
           </button>
         </div>
         {celebration ? <CelebrationContent key={celebration.celebration.id} {...celebration} /> : null}

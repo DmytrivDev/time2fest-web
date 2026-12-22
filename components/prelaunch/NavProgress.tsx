@@ -3,9 +3,11 @@
 /**
  * Знак переходу (власник 2026-12-08: «натискаю — меню згортається, і нічого не видно, поки сторінка не відкриється»):
  * тонка смужка кольору сайту вгорі екрана з’являється одразу після кліку по посиланню на іншу сторінку сайту. Оболонка
- * (`SiteShell`) — у кожній сторінці, тож нова сторінка монтується вже без смужки.
+ * (`SiteShell`) — у кожній сторінці, тож нова сторінка монтується вже без смужки. Повний сайт (SPEC-22b): оболонка `(live)`
+ * живе між сторінками, тож смужка гасне й зі зміною адреси.
  */
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import s from './site.module.css';
 
@@ -22,7 +24,14 @@ function internalNav(e: MouseEvent): boolean {
 
 export function NavProgress() {
   const t = useTranslations('common');
+  const pathname = usePathname();
   const [on, setOn] = useState(false);
+  // Нова адреса — смужка гасне (оновлення стану під час рендера, без ефекту).
+  const [seen, setSeen] = useState(pathname);
+  if (seen !== pathname) {
+    setSeen(pathname);
+    setOn(false);
+  }
   useEffect(() => {
     let timer = 0;
     const onClick = (e: MouseEvent) => {

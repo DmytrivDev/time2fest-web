@@ -44,7 +44,7 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   // розділ кабінету іншою мовою і запам’ятовується так само, як у перемикачі шапки.
   const site = usePrefestSite();
   const pageLocale = useLocale() as Locale;
-  const links = useLocaleLinks();
+  const links = useLocaleLinks({ tree: site !== null });
   const guestLocale = useGuestStore((g) => g.locale);
   const pathname = usePathname() ?? '/';
   // Повний сайт (SPEC-25): мова — це збірка; вибір веде на цей самий розділ кабінету іншою мовою.
