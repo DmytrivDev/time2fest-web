@@ -65,7 +65,9 @@ describe('сцена відліку плеєра (повний сайт)', () =>
     const area = container.querySelector('[data-video-area="countdown-scene"]')!;
     await waitFor(() => expect(area.querySelector('[data-kit-scene="raster"] img')).not.toBeNull());
     expect(area.querySelector('[data-kit-scene] img')?.getAttribute('src')).toMatch(/^\/scenes\//);
-    expect(area).toHaveTextContent('Ближче до святкування тут з’явиться трансляція.');
+    // Кірітіматі - трансляція уточнюється (раунд 5, 2026-12-22): без обіцянки, лише «якщо буде».
+    expect(area).toHaveTextContent('Якщо трансляція буде, вона з’явиться тут.');
+    expect(area).not.toHaveTextContent('Ближче до святкування тут з’явиться трансляція.');
     // Сторінка країни: традиції — карткою нижче, не на сцені.
     expect(area.querySelector('h3')).toBeNull();
   });

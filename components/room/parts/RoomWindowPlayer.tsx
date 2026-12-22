@@ -32,7 +32,7 @@ import { eventKitScene, kitArt, kitSceneProps } from '@/components/player/KitArt
 import { eventTitle } from '@/components/live/Caption';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
-import { streamExpected } from '@/lib/prelaunch/broadcastStatus';
+import { broadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
 import { createStallWatch, type StallWatch } from '@/lib/player/stall';
 import { useGuestStore } from '@/stores/guest';
 import { ResumeCard } from './RoomGrid';
@@ -83,7 +83,6 @@ export function RoomWindowPlayer({
   onStart,
 }: RoomWindowPlayerProps) {
   const t = useTranslations('room.page');
-  const tCountry = useTranslations('prelaunch.country');
   const time = useTimeSource();
   const slotId: PlayerSlotId = `room:${slot}`;
   const facebookConsent = useGuestStore((s) => s.consent.facebookVideo);
@@ -267,14 +266,14 @@ export function RoomWindowPlayer({
   const event = getData().eventsById.get(eventId);
   const country = getData().countriesByIso.get(event?.countryIso ?? '');
   /** Сцена відліку набору на місці плеєра (святковий стан). */
-  const scene = (note: string | undefined, soon = false) =>
+  const scene = (note: string | undefined, status?: BroadcastStatus) =>
     event && country ? (
       <div className={FRAME} data-room-scene="">
         <CountdownScene
           {...kitSceneProps(eventKitScene(eventId), ROOM_SCENE_SIZES)}
           traditions={false}
           {...(note ? { note } : {})}
-          streamSoon={soon}
+          {...(status ? { streamStatus: status } : {})}
           country={country}
           cityName={eventTitle(getData().citiesById.get(event.cityId)) || title}
           midnightMs={event.midnightMs}
@@ -285,9 +284,8 @@ export function RoomWindowPlayer({
       </div>
     ) : null;
   if (FULL_SITE_BUILD && sceneAhead) {
-    // Рішення 2026-12-22: «з’явиться трансляція» й «трансляції - з 31 грудня» - лише там, де трансляція очікується.
-    const soon = !!event && streamExpected(event.countryIso, event.zoneId);
-    fallback = scene(soon ? tCountry('streamSoon') : undefined, soon);
+    // Рішення 2026-12-22: підпис і рядок сцени - за статусом місця (очікується / уточнюється / лише відлік).
+    fallback = scene(undefined, event ? broadcastInfo(event.countryIso, event.zoneId).status : undefined);
   } else if (waiting && country) {
     fallback = (
       <div className={FRAME}>

@@ -55,6 +55,7 @@ import { countryZoneEvents } from '@/lib/schedule/countryZone';
 import { useRatingBoard } from '@/lib/api/hooks/rating';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
+import { pendingStatus } from '@/lib/prelaunch/broadcastStatus';
 import { eventTitle } from '@/components/live/Caption';
 import home from '@/components/live/home.module.css';
 import styles from '@/components/live/live.module.css';
@@ -155,7 +156,12 @@ export function CountryLive({
     // США (регіони, рішення власника В13): усі регіони в одному ряду, групи за поясом з розділювачем «UTC−5».
     const grouped = pages.some((p) => p.regionId);
     return pages.flatMap((p) => {
-      const o = pageOption(data, iso, p, titleOf(p), minute, (n) => (n ? tHead('streamsCount', { count: n }) : tHead('countdownOnly')), grouped);
+      // Без трансляцій у даних: «лише відлік» - лише де її точно не буде; інакше «трансляція очікується / уточнюється».
+      const empty = () => {
+        const pending = pendingStatus(iso, p.zoneId, data.zonesById.get(p.zoneId)?.midnightMs ?? 0, minute);
+        return pending === 'tbc' ? tHead('streamTbc') : pending === 'expected' ? tHead('streamExpected') : tHead('countdownOnly');
+      };
+      const o = pageOption(data, iso, p, titleOf(p), minute, (n) => (n ? tHead('streamsCount', { count: n }) : empty()), grouped);
       if (!o) return [];
       // До свята — без «N трансляцій / лише відлік» у вкладці (як на time2fest.com): трансляцій ще немає ніде.
       if (prefest.beforeFest) delete o.note;

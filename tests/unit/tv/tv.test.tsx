@@ -9,6 +9,7 @@ import { placeholderShortCode, shareShortUrl, shareUrl } from '@/lib/config/site
 import { getData } from '@/lib/data/load';
 import { filterTimeline, nearestLive, remainingFest, tvTimeline, zoneLiveRows } from '@/lib/tv/tvData';
 import { pickNext } from '@/lib/tv/useRemoteKeys';
+import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import { renderWithApp } from '../_support/render';
 
 vi.stubGlobal('matchMedia', (query: string) => ({
@@ -166,7 +167,11 @@ describe('компоненти ТВ', () => {
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('data-tv-initial');
     expect(btn).toHaveAttribute('data-program');
-    expect(within(btn).getByText('Лише відлік')).toBeInTheDocument();
+    // Каталог «лише відлік», а текст - за статусом місця (рішення 2026-12-22): «Лише відлік» лише для `countdown`.
+    const ev = data.eventsById.get(item.id)!;
+    const st = broadcastInfo(ev.countryIso, ev.zoneId).status;
+    const label = st === 'countdown' ? 'Лише відлік' : st === 'tbc' ? 'Трансляція уточнюється' : 'Трансляція очікується';
+    expect(within(btn).getByText(label)).toBeInTheDocument();
     expect(within(btn).getByText('Програма')).toBeInTheDocument();
     expect(within(btn).getByText(item.utc)).toBeInTheDocument();
     expect(btn).not.toHaveAccessibleName(/OK — (додати|прибрати)/);

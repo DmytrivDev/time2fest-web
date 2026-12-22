@@ -544,12 +544,16 @@
     "scene": {
       "caption": "Escena de cuenta regresiva de Time2Fest · aquí no hay transmisión",
       "captionSoon": "Escena de cuenta regresiva de Time2Fest · transmisiones en vivo desde el 31 de diciembre",
+      "captionTbc": "Escena de cuenta regresiva de Time2Fest · transmisión por confirmar",
+      "captionNone": "Escena de cuenta regresiva de Time2Fest · aquí no hay transmisión",
       "expected": "La transmisión empezará sola en cuanto aparezca",
       "expectedNote": "escena de cuenta regresiva · hora local {time}",
       "midnightAt": "Medianoche a las <time>{value}</time> en tu hora local",
       "localTime": "Hora local · {time}",
       "noStreamNote": "escena de cuenta regresiva · aquí no hay transmisión",
       "noStreamNoteSoon": "escena de cuenta regresiva · transmisiones en vivo desde el 31 de diciembre",
+      "noStreamNoteTbc": "escena de cuenta regresiva · transmisión por confirmar",
+      "noStreamNoteNone": "escena de cuenta regresiva · aquí no hay transmisión",
       "modeCaption": "Modo «Cuenta regresiva» · medianoche exacta, sin el retraso del vídeo",
       "modeNote": "Modo «Cuenta regresiva» · sin el retraso del vídeo",
       "howTo": "Cómo se celebra",
@@ -1024,6 +1028,7 @@
     "watchAgain": "Ver la medianoche otra vez",
     "pageHeading": "Modo fiesta — {place} en vivo",
     "pageHeadingScene": "Modo fiesta — {place}, solo cuenta regresiva",
+    "pageHeadingSceneStatus": "Modo fiesta - {place} · {status}",
     "pageHeadingNone": "Modo fiesta — Time2Fest",
     "sidebarLabel": "Cuenta atrás actual, tradiciones y valoraciones",
     "momentLabel": "Sello",
@@ -1065,6 +1070,8 @@
     "fullscreen": "Maximizar",
     "scanPhone": "Escanea con el teléfono",
     "sceneChip": "Solo cuenta regresiva · escena de Time2Fest",
+    "sceneChipTbc": "Transmisión por confirmar · escena de Time2Fest",
+    "sceneChipExpected": "Transmisión prevista · escena de Time2Fest",
     "sceneWhen": "hasta la medianoche · <b>{time}</b> en tu hora",
     "sceneYearWhen": "llegó la medianoche · <b>{time}</b> en tu hora",
     "changeStream": "Cambiar de transmisión",
@@ -1389,6 +1396,7 @@
       "cityPast": "Lo celebró hace {dur}",
       "cityReplay": "Repetición disponible",
       "cityQuiet": "Solo cuenta regresiva · medianoche en {dur}",
+      "cityPending": "{status} · medianoche en {dur}",
       "cityQuietAfter": "Solo cuenta regresiva · acaba de llegar la medianoche"
     }
   },
@@ -1468,6 +1476,8 @@
       "zonesPick": "Zona: {zone}. Cambiar",
       "streamsCount": "{count, plural, one {# transmisión} other {# transmisiones}}",
       "countdownOnly": "solo cuenta regresiva",
+      "streamTbc": "transmisión por confirmar",
+      "streamExpected": "transmisión prevista",
       "ratingChip": "{score} · puesto {place}",
       "ratingAria": "Ranking de celebraciones: {score} de 5, puesto {place}"
     },
@@ -3196,6 +3206,7 @@
       "photoAlt": "{country}: celebración de Año Nuevo",
       "titleIn": "Año Nuevo {inCountry}",
       "streamSoon": "Cerca de la celebración, aquí aparecerá una transmisión.",
+      "streamMaybe": "Si hay transmisión, aparecerá aquí.",
       "actions": {
         "schedule": "Añadir al programa",
         "scheduled": "En mi programa",
@@ -3422,7 +3433,7 @@
         },
         "start": {
           "q": "¿Cuándo empiezan las transmisiones?",
-          "a": "El 31 de diciembre, con la primera medianoche en Kiritimati. Hasta entonces el sitio tiene cuentas atrás, el horario de las medianoches y páginas de países con sus tradiciones; la transmisión aparecerá en la página del país cerca de su celebración."
+          "a": "El 31 de diciembre, cuando la medianoche empiece su recorrido por el mundo en Kiritimati. Hasta entonces el sitio tiene cuentas atrás, el horario de las medianoches y páginas de países con sus tradiciones; si un país tiene transmisión, aparecerá en su página cerca de la celebración."
         },
         "account": {
           "q": "¿Cómo inicio sesión y cómo borro mi cuenta?",

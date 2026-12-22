@@ -54,7 +54,7 @@ import { CountdownScene } from './CountdownScene';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { streamExpected } from '@/lib/prelaunch/broadcastStatus';
+import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import { useNow } from '@/lib/time/TimeProvider';
 import { farAhead, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { PlayerSlot } from './PlayerSlot';
@@ -184,7 +184,6 @@ function VideoFallback({
   remote?: boolean;
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
-  const tCountry = useTranslations('prelaunch.country');
   const minute = useNow({ granularity: 'minute' });
   if (kind === 'video') return null;
   if (kind === 'loading' || !current?.country) {
@@ -204,8 +203,8 @@ function VideoFallback({
   const zone = getData().zonesById.get(current.event.zoneId);
   // Повний сайт (SPEC-22b): сцена набору країни, як на time2fest.com; до першої півночі сезону сцена без трансляції ще й
   // каже «Ближче до святкування тут з’явиться трансляція» (з першої півночі — неправда: «трансляції тут немає»).
-  // Рішення 2026-12-22: лише там, де трансляція очікується (`streamExpected`), і тоді підпис «трансляції - з 31 грудня»;
-  // де її точно не буде - «трансляції тут немає» і без «з’явиться».
+  // Рішення 2026-12-22: підпис і рядок - за статусом місця (`broadcastStatus`): `expected` - «трансляції - з 31 грудня» ·
+  // «з’явиться»; `tbc` - «уточнюється» · «Якщо трансляція буде…»; `countdown` - «трансляції тут немає» без рядка.
   const kit = kitSceneProps(eventKitScene(current.event.id), '100vw');
   const firstMidnight = FULL_SITE_BUILD ? Math.min(...getData().zones.map((z) => z.midnightMs)) : 0;
   const preStart =
@@ -213,14 +212,13 @@ function VideoFallback({
     kind === 'countdown-scene' &&
     !countdownMode &&
     minute > 0 &&
-    minute < firstMidnight &&
-    streamExpected(current.event.countryIso, current.event.zoneId);
+    minute < firstMidnight;
   return (
     <div data-video-area={kind} className="size-full">
       <CountdownScene
         {...kit}
         {...(FULL_SITE_BUILD && remote ? { traditions: false } : {})}
-        {...(preStart ? { note: tCountry('streamSoon'), streamSoon: true } : {})}
+        {...(preStart ? { streamStatus: broadcastInfo(current.event.countryIso, current.event.zoneId).status } : {})}
         country={current.country}
         cityName={eventTitle(current.city)}
         midnightMs={current.event.midnightMs}

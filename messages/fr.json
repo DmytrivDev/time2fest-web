@@ -544,12 +544,16 @@
     "scene": {
       "caption": "Scène de compte à rebours Time2Fest · pas de diffusion ici",
       "captionSoon": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
+      "captionTbc": "Scène de compte à rebours Time2Fest · diffusion à confirmer",
+      "captionNone": "Scène de compte à rebours Time2Fest · pas de diffusion ici",
       "expected": "La diffusion démarrera d’elle-même dès qu’elle apparaîtra",
       "expectedNote": "scène de compte à rebours · heure locale {time}",
       "midnightAt": "Minuit à <time>{value}</time> à ton heure",
       "localTime": "Heure locale · {time}",
       "noStreamNote": "scène de compte à rebours · pas de diffusion ici",
       "noStreamNoteSoon": "scène de compte à rebours · diffusions en direct dès le 31 décembre",
+      "noStreamNoteTbc": "scène de compte à rebours · diffusion à confirmer",
+      "noStreamNoteNone": "scène de compte à rebours · pas de diffusion ici",
       "modeCaption": "Mode « Compte à rebours » · minuit exact, sans retard vidéo",
       "modeNote": "Mode « Compte à rebours » · sans retard vidéo",
       "howTo": "Comment on fête",
@@ -1024,6 +1028,7 @@
     "watchAgain": "Revoir minuit",
     "pageHeading": "Mode soirée — {place} en direct",
     "pageHeadingScene": "Mode soirée — {place}, compte à rebours seulement",
+    "pageHeadingSceneStatus": "Mode soirée - {place} · {status}",
     "pageHeadingNone": "Mode soirée — Time2Fest",
     "sidebarLabel": "Compte à rebours en cours, traditions et classement",
     "momentLabel": "Tampon",
@@ -1065,6 +1070,8 @@
     "fullscreen": "Plein écran",
     "scanPhone": "Scanne avec ton téléphone",
     "sceneChip": "Compte à rebours seulement · scène Time2Fest",
+    "sceneChipTbc": "Diffusion à confirmer · scène Time2Fest",
+    "sceneChipExpected": "Diffusion prévue · scène Time2Fest",
     "sceneWhen": "avant minuit · <b>{time}</b> à ton heure",
     "sceneYearWhen": "minuit est arrivé · <b>{time}</b> à ton heure",
     "changeStream": "Changer de diffusion",
@@ -1389,6 +1396,7 @@
       "cityPast": "Fêté il y a {dur}",
       "cityReplay": "Rediffusion disponible",
       "cityQuiet": "Compte à rebours seul · minuit dans {dur}",
+      "cityPending": "{status} · minuit dans {dur}",
       "cityQuietAfter": "Compte à rebours seul · minuit vient de sonner"
     }
   },
@@ -1468,6 +1476,8 @@
       "zonesPick": "Fuseau : {zone}. Changer",
       "streamsCount": "{count, plural, one {# diffusion} other {# diffusions}}",
       "countdownOnly": "compte à rebours seul",
+      "streamTbc": "diffusion à confirmer",
+      "streamExpected": "diffusion prévue",
       "ratingChip": "{score} · n° {place}",
       "ratingAria": "Classement des célébrations : {score} sur 5, n° {place}"
     },
@@ -3196,6 +3206,7 @@
       "photoAlt": "{country} : célébration du Nouvel An",
       "titleIn": "Le Nouvel An {inCountry}",
       "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête.",
+      "streamMaybe": "S’il y a une diffusion, elle apparaîtra ici.",
       "actions": {
         "schedule": "Ajouter au programme",
         "scheduled": "Dans mon programme",
@@ -3422,7 +3433,7 @@
         },
         "start": {
           "q": "Quand commencent les diffusions ?",
-          "a": "Le 31 décembre, avec le premier minuit à Kiritimati. D’ici là, le site propose des comptes à rebours, l’horaire des minuits et des pages de pays avec leurs traditions ; la diffusion apparaîtra sur la page du pays à l’approche de sa fête."
+          "a": "Le 31 décembre, quand minuit commencera son tour du monde à Kiritimati. D’ici là, le site propose des comptes à rebours, l’horaire des minuits et des pages de pays avec leurs traditions ; si un pays a une diffusion, elle apparaîtra sur sa page à l’approche de la fête."
         },
         "account": {
           "q": "Comment me connecter et supprimer mon compte ?",

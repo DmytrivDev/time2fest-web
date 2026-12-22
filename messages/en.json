@@ -544,12 +544,16 @@
     "scene": {
       "caption": "Time2Fest countdown scene · no stream here",
       "captionSoon": "Time2Fest countdown scene · live streams from December 31",
+      "captionTbc": "Time2Fest countdown scene · stream to be confirmed",
+      "captionNone": "Time2Fest countdown scene · no stream here",
       "expected": "The stream will start on its own as soon as it appears",
       "expectedNote": "countdown scene · local time {time}",
       "midnightAt": "Midnight at <time>{value}</time> your time",
       "localTime": "Local time · {time}",
       "noStreamNote": "countdown scene · no stream here",
       "noStreamNoteSoon": "countdown scene · live streams from December 31",
+      "noStreamNoteTbc": "countdown scene · stream to be confirmed",
+      "noStreamNoteNone": "countdown scene · no stream here",
       "modeCaption": "“Countdown” mode · exact midnight with no video delay",
       "modeNote": "“Countdown” mode · no video delay",
       "howTo": "How they celebrate",
@@ -1024,6 +1028,7 @@
     "watchAgain": "Watch midnight again",
     "pageHeading": "Party mode — {place} live",
     "pageHeadingScene": "Party mode — {place}, countdown only",
+    "pageHeadingSceneStatus": "Party mode - {place} · {status}",
     "pageHeadingNone": "Party mode — Time2Fest",
     "sidebarLabel": "Countdown, what’s on screen now, traditions and rating",
     "momentLabel": "Stamp",
@@ -1065,6 +1070,8 @@
     "fullscreen": "Full screen",
     "scanPhone": "Scan with your phone",
     "sceneChip": "Countdown only · Time2Fest scene",
+    "sceneChipTbc": "Stream to be confirmed · Time2Fest scene",
+    "sceneChipExpected": "Stream expected · Time2Fest scene",
     "sceneWhen": "until midnight · <b>{time}</b> your time",
     "sceneYearWhen": "midnight has come · <b>{time}</b> your time",
     "changeStream": "Change stream",
@@ -1389,6 +1396,7 @@
       "cityPast": "Celebrated {dur} ago",
       "cityReplay": "Replay available",
       "cityQuiet": "Countdown only · midnight in {dur}",
+      "cityPending": "{status} · midnight in {dur}",
       "cityQuietAfter": "Countdown only · midnight just arrived"
     }
   },
@@ -1468,6 +1476,8 @@
       "zonesPick": "Time zone: {zone}. Change",
       "streamsCount": "{count, plural, one {# stream} other {# streams}}",
       "countdownOnly": "countdown only",
+      "streamTbc": "stream to be confirmed",
+      "streamExpected": "stream expected",
       "ratingChip": "{score} · #{place}",
       "ratingAria": "Celebration ranking: {score} out of 5, ranked #{place}"
     },
@@ -3192,6 +3202,7 @@
       "photoAlt": "{country}: New Year celebration",
       "titleIn": "New Year {inCountry}",
       "streamSoon": "A stream will appear here closer to the celebration.",
+      "streamMaybe": "If there is a stream, it will appear here.",
       "actions": {
         "schedule": "Add to schedule",
         "scheduled": "In my schedule",
@@ -3419,7 +3430,7 @@
         },
         "start": {
           "q": "When do the streams start?",
-          "a": "On December 31, with the first midnight in Kiritimati. Until then the site has countdowns, the schedule of midnights and country pages with traditions; a stream appears on a country’s page closer to its celebration."
+          "a": "On December 31, as midnight sets off around the world from Kiritimati. Until then the site has countdowns, the schedule of midnights and country pages with traditions; if a country has a stream, it appears on its page closer to the celebration."
         },
         "account": {
           "q": "How do I sign in, and how do I delete my account?",

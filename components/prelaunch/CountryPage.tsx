@@ -30,6 +30,7 @@ import { hasPostcardScene } from '@/components/stamp/StampArt';
 import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
 import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
 import { faqWhenKey, pageOptionId } from '@/components/country/countryHelpers';
+import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import type { Locale } from '@/i18n/locales';
 import { countryPagesOf, mainPage, pageBySlug, pageInOf, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
 import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
@@ -202,7 +203,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 artWide={sceneSrc?.wide}
                 artNode={isRasterScene(sceneSrc) ? <RasterSceneArt scene={sceneSrc} /> : undefined}
                 traditions={false}
-                note={t('streamSoon')}
+                streamStatus={broadcastInfo(iso, zone.id).status}
                 placeNotes={splitNotes}
               />
             }

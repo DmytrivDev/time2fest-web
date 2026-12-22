@@ -15,6 +15,8 @@ import { Icon, type IconName } from '@/components/primitives/Icon';
 import { formatAgo, formatClock } from '@/lib/i18n/time';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
 import { useNow } from '@/lib/time/TimeProvider';
+import { getData } from '@/lib/data/load';
+import { pendingStatus } from '@/lib/prelaunch/broadcastStatus';
 import type { TvTimelineItem } from '@/lib/tv/tvData';
 import styles from './tv.module.css';
 
@@ -46,6 +48,7 @@ export function TvTimelineCard({ item, onAir = false, dim = false, initial = fal
   const t = useTranslations('tv');
   const tType = useTranslations('liveCards.eventCard.type');
   const tBadge = useTranslations('primitives.badge');
+  const tBroadcast = useTranslations('prelaunch.broadcast');
   const locale = useLocale();
   const now = useNow({ granularity: 'minute' });
   const past = isPastStatus(item.status);
@@ -71,10 +74,16 @@ export function TvTimelineCard({ item, onAir = false, dim = false, initial = fal
       </>
     );
   } else {
+    // Каталог каже «лише відлік», а статус місця - очікується чи уточнюється (Кірітіматі): «Трансляція уточнюється»
+    // (рішення 2026-12-22); вибір відео від цього не залежить.
+    const ev = item.stream === 'countdown-only' ? getData().eventsById.get(item.id) : undefined;
+    const pending = ev ? pendingStatus(ev.countryIso, ev.zoneId, item.midnightMs, now) : null;
     status = (
       <>
-        <Icon name={STATUS_ICON[item.stream]} size={18} className={item.stream === 'countdown-only' ? 'text-text-muted' : 'text-text-secondary'} />
-        <span className="truncate text-text-secondary">{tBadge(`status.${STATUS_KEY[item.stream as Exclude<EventCardStream, 'live'>]}`)}</span>
+        <Icon name={pending ? 'broadcast-dashed' : STATUS_ICON[item.stream]} size={18} className={item.stream === 'countdown-only' && !pending ? 'text-text-muted' : 'text-text-secondary'} />
+        <span className="truncate text-text-secondary">
+          {pending ? tBroadcast(pending) : tBadge(`status.${STATUS_KEY[item.stream as Exclude<EventCardStream, 'live'>]}`)}
+        </span>
       </>
     );
   }

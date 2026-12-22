@@ -21,6 +21,7 @@ import { arrivedYear } from '@time2fest/rules/time';
 import type { Country, Ms } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
+import type { BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
 import styles from './tv.module.css';
 
 export interface TvSceneProps {
@@ -39,9 +40,14 @@ export interface TvSceneProps {
    * без листівки в куті. Без пропа — як було (градієнт і листівка).
    */
   art?: ReactNode;
+  /**
+   * Статус трансляції місця (`lib/prelaunch/broadcastStatus`, рішення 2026-12-22): до півночі без відео - «Трансляція
+   * очікується / уточнюється · сцена Time2Fest»; `countdown` чи без пропа - «Лише відлік · сцена Time2Fest».
+   */
+  status?: BroadcastStatus;
 }
 
-export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art }: TvSceneProps) {
+export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, status }: TvSceneProps) {
   const t = useTranslations('player.scene');
   const tTv = useTranslations('tv');
   const locale = useLocale();
@@ -75,7 +81,13 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
       <div className={styles.sceneTop}>
         <span className={styles.sceneChip}>
           <Icon name="clock" size={16} />
-          {variant === 'expected' ? t('expected') : tTv('sceneChip')}
+          {variant === 'expected'
+            ? t('expected')
+            : !past && status === 'tbc'
+              ? tTv('sceneChipTbc')
+              : !past && status === 'expected'
+                ? tTv('sceneChipExpected')
+                : tTv('sceneChip')}
         </span>
         <div className="flex items-center gap-3.5">
           <Flag code={country.flagCode} size="lg" decorative />

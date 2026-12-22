@@ -38,11 +38,15 @@ export function expectedKinds(iso: string, zoneId: string): readonly ExpectedKin
 }
 
 /**
- * Трансляція в «країна:пояс» очікується (сцена відліку до її початку, рішення 2026-12-22): усе, крім «Лише відлік»
- * (`countdown`, Росія й Білорусь) - і перевірене `expected`, і `tbc` (поки не знаємо - не обіцяємо, що її не буде).
+ * Статус місця, у якого в даних ще немає джерела трансляції, поки його північ попереду (рішення 2026-12-22): `expected` чи
+ * `tbc` - підпис «Трансляція очікується / уточнюється» замість «Лише відлік» (і коли каталог каже `countdown-only`, а статус
+ * `tbc`, як у Кірітіматі). `null` - «Лише відлік»: статус `countdown` або північ уже минула. Невідомий час (`0`) - попереду.
+ * Вибір відео автопілотом від цього не залежить.
  */
-export function streamExpected(iso: string, zoneId: string): boolean {
-  return broadcastInfo(iso, zoneId).status !== 'countdown';
+export function pendingStatus(iso: string, zoneId: string, midnightMs: number, now: number): Exclude<BroadcastStatus, 'countdown'> | null {
+  if (now > 0 && now >= midnightMs) return null;
+  const { status } = broadcastInfo(iso, zoneId);
+  return status === 'countdown' ? null : status;
 }
 
 export function broadcastInfo(iso: string, zoneId: string): BroadcastInfo {

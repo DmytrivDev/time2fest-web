@@ -42,6 +42,7 @@ import { useBroadcast, type AirPlace } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
+import { broadcastInfo, pendingStatus } from '@/lib/prelaunch/broadcastStatus';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
@@ -105,6 +106,7 @@ export function PlayerFallback({ ready, current, view }: { ready: boolean; curre
       midnightMs={current.event.midnightMs}
       offsetMinutes={zone?.offsetMinutes ?? 0}
       variant={view === 'expected-scene' ? 'expected' : 'no-stream'}
+      status={broadcastInfo(current.event.countryIso, current.event.zoneId).status}
       art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES).artNode}
     />
   );
@@ -133,6 +135,7 @@ export function TvScreen(props: TvScreenProps = {}) {
 
 function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   const t = useTranslations('tv');
+  const tBroadcast = useTranslations('prelaunch.broadcast');
   const router = useRouter();
   const { ready, current, air, watching, watch, setPrefer } = useBroadcast();
   const now = useNow();
@@ -213,7 +216,15 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
 
   const city = (watching ?? current)?.city?.name.uk;
   const stream = !!watching || air?.view === 'stream';
-  const heading = !city ? t('pageHeadingNone') : stream ? t('pageHeading', { place: city }) : t('pageHeadingScene', { place: city });
+  const headPlace = watching ?? current;
+  const headPending = !stream && headPlace ? pendingStatus(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : null;
+  const heading = !city
+    ? t('pageHeadingNone')
+    : stream
+      ? t('pageHeading', { place: city })
+      : headPending
+        ? t('pageHeadingSceneStatus', { place: city, status: tBroadcast(headPending) })
+        : t('pageHeadingScene', { place: city });
 
   return (
     <div className={styles.stage}>
