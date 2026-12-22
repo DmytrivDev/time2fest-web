@@ -274,7 +274,7 @@ test.describe('US4 · чат свята', () => {
     await expect(panel.locator('[data-point="met"]').first()).toBeVisible();
     await expect(panel.locator('[data-point="planned"]').first()).toBeVisible();
     await panel.locator('[data-point="met"]').first().hover();
-    await expect(page.getByText(/північ о \d\d:\d\d за вашим часом/).first()).toBeVisible();
+    await expect(page.getByText(/північ о \d\d:\d\d за твоїм часом/).first()).toBeVisible();
     await expect(panel.getByText('Хочеш, щоб інші бачили твій шлях? Оформи Новорічний пас.')).toBeVisible();
     // Картка «Переглянути шлях»: зустрінуті місця, далі заплановані (без часу), прапори з’єднані пунктиром.
     await panel.getByRole('button', { name: /Переглянути шлях/ }).click();

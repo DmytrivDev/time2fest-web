@@ -3227,7 +3227,6 @@
       },
       "pass": {
         "faq": {
-          "a4": "Pas pour le moment : le Pass est personnel, il ne fonctionne que pour le compte qui l’a acheté.",
           "a1": "Non. Le Pass se paie une seule fois et vaut pour le Nouvel An {season} : aucun prélèvement automatique.",
           "a3": "Écris à support@time2fest.com dans les 30 jours suivant le paiement : nous te remboursons l’intégralité du prix, quel que soit le motif, même si tu as déjà utilisé le Pass. Un paiement erroné (un deuxième Pass pour le même compte ou e-mail, un montant qui ne correspond pas à la commande) est remboursé automatiquement. Après un remboursement, le Pass est désactivé ; supprimer ton compte ne rembourse pas le paiement à lui seul. Détails dans « Paiement et remboursement »."
         },
@@ -3260,6 +3259,12 @@
       "cookies": {
         "text": "Les nécessaires sont toujours actifs : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. L’analytique (Plerdy, Google Analytics) et les cookies publicitaires (Google Ads, Meta Pixel) ne s’activent qu’avec ton accord. Le site n’affiche aucune publicité de tiers.",
         "textShort": "Les nécessaires toujours ; analytique et publicité seulement avec ton accord."
+      },
+      "offers": {
+        "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
+      },
+      "auth": {
+        "passRow": "<b>Pas encore de Pass ?</b> {price} une seule fois, pour le Nouvel An {season}"
       }
     },
     "legal": {

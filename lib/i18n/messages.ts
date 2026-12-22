@@ -1,8 +1,12 @@
 /**
- * SPEC-25: набір текстів повного сайту для мови збірки. Українська — `uk.json` без змін (той самий об'єкт);
- * інша мова — `uk.json` ← `en.json` ← файл мови (чого немає в мові — англійською, чого немає й там — українською; AC-23).
- * Правки передстартового сайту `prelaunch.overrides` прибрано з усіх шарів, щоб українські тексти не потрапляли в
- * набір en/es/fr (NFR-1, [А5]). Порожній рядок не перекриває (як `lib/prelaunch/messageSet.mjs`).
+ * SPEC-25: набір текстів повного сайту для мови збірки: `uk.json` ← `en.json` ← файл мови (чого немає в мові —
+ * англійською, чого немає й там — українською; AC-23). Порожній рядок не перекриває (як `lib/prelaunch/messageSet.mjs`).
+ *
+ * SPEC-22b (2026-12-22, рішення власника: time2fest.com — еталон вигляду й текстів): поверх — ті самі правки, що й на
+ * передстартовому сайті, — `prelaunch.prefest` на простір `prefest` і `prelaunch.overrides` (тон «ти», новіші
+ * формулювання). Правки — лише з файла самої мови: українські не потрапляють у набір en/es/fr (NFR-1, [А5]).
+ * Не переносимо (`FULL_SITE_KEEP`) лише те, що правдиве тільки до запуску або суперечить живим функціям.
+ * Демо цей набір не читає (`i18n/request.ts`), тож не змінюється.
  */
 import type { Locale } from '@/i18n/locales';
 import { mergeMessages, type MessageTree } from '@/lib/prelaunch/messageSet.mjs';
@@ -11,6 +15,44 @@ export type MessageFiles = { uk: MessageTree; en?: MessageTree; es?: MessageTree
 
 const isTree = (v: unknown): v is MessageTree => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+/**
+ * Правки передстарту, які повний сайт НЕ бере (лишається базовий текст), і чому:
+ * - `player.scene.caption`, `player.scene.noStreamNote` — «трансляції — з 31 грудня»: у ніч свята неправда;
+ * - `passport.seasonLine*` — «свято попереду»; `ratingPage.subtitle`, `ratingPage.noneMine` — майбутній час;
+ * - `liveMap.list.now` — «Перший» замість «Зараз»: у живому списку зараз є поточний пояс;
+ * - `notif.emptyText` — лише нагадування; у повному сайті сповіщень більше видів;
+ * - `cookies.text`, `cookies.textShort` — без «відео з Facebook»: живий плеєр Facebook потребує цієї згоди.
+ */
+export const FULL_SITE_KEEP: readonly string[] = [
+  'player.scene.caption',
+  'player.scene.noStreamNote',
+  'passport.seasonLine',
+  'passport.seasonLineNoFlag',
+  'ratingPage.subtitle',
+  'ratingPage.noneMine',
+  'liveMap.list.now',
+  'notif.emptyText',
+  'cookies.text',
+  'cookies.textShort',
+];
+
+function without(tree: MessageTree, paths: readonly string[]): MessageTree {
+  const out: MessageTree = { ...tree };
+  for (const path of paths) {
+    const parts = path.split('.');
+    let o: MessageTree = out;
+    for (const p of parts.slice(0, -1)) {
+      if (!isTree(o[p])) {
+        o = {};
+        break;
+      }
+      o = o[p] = { ...(o[p] as MessageTree) };
+    }
+    delete o[parts.at(-1)!];
+  }
+  return out;
+}
+
 function withoutPrelaunchOverrides(m: MessageTree | undefined): MessageTree | undefined {
   if (!m || !isTree(m.prelaunch) || !('overrides' in m.prelaunch)) return m;
   const prelaunch = { ...m.prelaunch };
@@ -18,8 +60,18 @@ function withoutPrelaunchOverrides(m: MessageTree | undefined): MessageTree | un
   return { ...m, prelaunch };
 }
 
+/** `prelaunch.overrides` самого файла мови (без `FULL_SITE_KEEP`), або порожньо. */
+function ownOverrides(m: MessageTree | undefined): MessageTree {
+  const o = isTree(m?.prelaunch) ? (m.prelaunch as MessageTree).overrides : undefined;
+  return isTree(o) ? without(o, FULL_SITE_KEEP) : {};
+}
+
 export function fullSiteMessages(locale: Locale, files: MessageFiles): MessageTree {
-  if (locale === 'uk') return files.uk;
-  const layers = locale === 'en' ? [files.en] : [files.en, files[locale]];
-  return mergeMessages(withoutPrelaunchOverrides(files.uk), ...layers.map(withoutPrelaunchOverrides));
+  const layers = locale === 'uk' ? [] : locale === 'en' ? [files.en] : [files.en, files[locale]];
+  const base = mergeMessages(withoutPrelaunchOverrides(files.uk), ...layers.map(withoutPrelaunchOverrides));
+  // Тексти головної time2fest.com (`prelaunch.prefest`) — уже злиті uk ← en ← мова, як на передстартовому сайті.
+  const prelaunch = isTree(base.prelaunch) ? base.prelaunch : {};
+  const prefest = isTree(base.prefest) ? base.prefest : undefined;
+  const withPrefest = isTree(prelaunch.prefest) ? { ...base, prefest: mergeMessages(prefest, prelaunch.prefest) } : base;
+  return mergeMessages(withPrefest, ownOverrides(files[locale]));
 }

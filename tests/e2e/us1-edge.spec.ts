@@ -1,7 +1,7 @@
 /**
  * US1 — крайні випадки ефіру (T066): подія без трансляції → сцена відліку (FR-015);
  * Facebook без згоди → картка на місці плеєра (FR-044); `onError(101)` → наступне джерело й повідомлення (FR-043);
- * рядок «За вашим графіком зараз — <Місто> · Перейти ›» (FR-014); під відео при прокрутці нічого не плаває (мініплеєра немає — рішення власника);
+ * рядок «За твоїм графіком зараз — <Місто> · Перейти ›» (FR-014); під відео при прокрутці нічого не плаває (мініплеєра немає — рішення власника);
  * закріплений плеєр ≥ 200 px на телефоні.
  */
 import type { Page } from '@playwright/test';
@@ -101,12 +101,12 @@ test.describe('US1 · крайні випадки ефіру', () => {
     await expectNothingOverPlayer(page);
   });
 
-  test('рядок графіка: «За вашим графіком зараз — <Місто> · Перейти ›» (FR-014)', async ({ page, ytStub }) => {
+  test('рядок графіка: «За твоїм графіком зараз — <Місто> · Перейти ›» (FR-014)', async ({ page, ytStub }) => {
     await seedSchedule(page, ['evt_canary_2027']);
     await gotoAt(page, '2027-01-01T01:58:00+02:00', 0);
     await ytStub.waitForPlayer();
     const hint = page.locator('[data-schedule-hint]');
-    await expect(hint).toContainText('За вашим графіком зараз — Канарські острови');
+    await expect(hint).toContainText('За твоїм графіком зараз — Канарські острови');
     const link = hint.getByRole('link', { name: /Перейти/ });
     await expect(link).toHaveAttribute('href', /\/country\/[a-z-]+\/?\?e=evt_canary_2027$/);
   });

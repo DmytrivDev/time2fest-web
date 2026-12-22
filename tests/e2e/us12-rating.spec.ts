@@ -1,6 +1,6 @@
 /**
  * «Рейтинг святкувань» за дошками `Desk-Rating-New` / `Phone-Rating-New` v2 (рішення власника 2026-11-07): відлік до
- * закриття, «Оціни, де ти був» з підтвердженням оцінки, список з медалями й колонкою «Твоя оцінка», фільтр «Де я був»,
+ * закриття, «Оціни, де ти був» з підтвердженням оцінки, список з медалями й колонкою «Твоя оцінка», фільтр «Мої»,
  * «Ще попереду», «Рейтинг у чотирьох числах»; «Оцінити» в списку — оцінка на місці чату; на сторінці країни — чіп «★ 4,7 · 2-ге місце ›»; на ТВ — вкладка «Рейтинг».
  */
 import type { Page } from '@playwright/test';
@@ -59,7 +59,7 @@ test.describe('сторінка рейтингу', () => {
     test.skip(testInfo.project.name === 'tv' || testInfo.project.name === 'prod', 'Рейтинг: телефон і десктоп');
   });
 
-  test('відлік, оцінка з підтвердженням, «Твоя оцінка» в списку, фільтр «Де я був»', async ({ page }) => {
+  test('відлік, оцінка з підтвердженням, «Твоя оцінка» в списку, фільтр «Мої»', async ({ page }) => {
     await seed(page);
     await gotoAt(page, AT, 1, '/uk/rating/');
     await expect(page.getByRole('heading', { level: 1, name: 'Рейтинг святкувань' })).toBeVisible();
@@ -80,7 +80,7 @@ test.describe('сторінка рейтингу', () => {
     await expect(page.locator('[data-rating-row="evt_kyiv_2027"]').getByLabel('Твоя оцінка: 4 з 5')).toBeVisible();
     // Медалі — перші три місця.
     await expect(page.locator('[data-rating-row][data-place]')).toHaveCount(3);
-    await page.getByRole('button', { name: 'Де я був' }).click();
+    await page.getByRole('button', { name: 'Мої', exact: true }).click();
     await expect(page.locator('[data-rating-row]')).toHaveCount(3);
     await expect(page.getByRole('heading', { name: 'Ще попереду' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Рейтинг у чотирьох числах' })).toBeVisible();

@@ -66,7 +66,7 @@ test('signed-out buyer signs in by code in the card, pays on the fake Creem page
   await page.locator('[data-header-mine] button').first().click();
   // On /pass/ the panel opens inside the checkout card region (no role=dialog there): match its items as links.
   await expect(page.getByRole('link', { name: /Оплату зараховано, пас активний/ })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('link', { name: /Налаштуй акаунт щойно/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Налаштуй профіль: нік і прапор для чату щойно/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await setup.getByRole('button', { name: 'Налаштувати' }).click();
   await expect(page).toHaveURL(/\/signup\/$/, { timeout: 20_000 });

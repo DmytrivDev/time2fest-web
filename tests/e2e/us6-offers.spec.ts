@@ -106,7 +106,7 @@ test.describe('US6 · пропозиція пасу після 2-го Новог
     const card = offerCard(page, '2 Нових роки вже твої — далі буде ще краще');
     await expect(card).toBeVisible({ timeout: 10_000 });
     await expect(slot(page)).toContainText('Оформити пас · $7');
-    await expect(slot(page)).toContainText('разово, на весь сезон · без підписки');
+    await expect(slot(page)).toContainText('разово, на Новий рік 2026/27 · без підписки');
     await expect(slot(page).getByRole('list', { name: 'Твій новорічний шлях' })).toBeVisible();
     await expect(slot(page)).toContainText('Наступна північ · за');
 

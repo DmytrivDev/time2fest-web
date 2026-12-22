@@ -134,7 +134,7 @@ test.describe('альбом 1024 × 768', () => {
     expect(await rootPx(page)).toBe(16);
     const section = page.locator('[data-now-next][data-layout="carousel"]');
     await expect(section).toBeVisible();
-    const meta = await section.getByText('за вашим часом', { exact: false }).first().boundingBox();
+    const meta = await section.getByText('за твоїм часом', { exact: false }).first().boundingBox();
     const filter = await section.locator('[data-row="filter"]').first().boundingBox();
     expect(meta && filter).toBeTruthy();
     // Перемикач — нижче підпису, без перетину.

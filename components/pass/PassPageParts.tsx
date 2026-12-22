@@ -164,7 +164,7 @@ export function Faq() {
                 </button>
               </h3>
               <Reveal open={expanded} id={`${uid}-a${n}`}>
-                <p className={s.faqAnswer}>{t(`a${n}`)}</p>
+                <p className={s.faqAnswer}>{t(`a${n}`, SEASON_VALUES)}</p>
               </Reveal>
             </div>
           );

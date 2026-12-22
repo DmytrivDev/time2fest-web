@@ -13,6 +13,7 @@ import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import { OfferCard, PaymentNotice } from './OfferCard';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 
 export interface PassFeature {
   key: 'schedule' | 'path' | 'card';
@@ -55,7 +56,7 @@ export function PassPrice() {
   return (
     <p className="flex flex-wrap items-baseline gap-x-2" data-row="price">
       <span className="text-headline-sm text-text">{formatUsd(passPrice)}</span>
-      <span className="text-caption text-text-muted">{t('priceNote')}</span>
+      <span className="text-caption text-text-muted">{t('priceNote', SEASON_VALUES)}</span>
     </p>
   );
 }

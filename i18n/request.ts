@@ -23,7 +23,7 @@ export default getRequestConfig(async ({ locale }) => {
     ]);
     return { locale: 'en', messages: mergeMessages(uk.default as never, en.default as never) };
   }
-  if (SITE_LOCALE === 'uk') return { locale: 'uk', messages: (await import('../messages/uk.json')).default };
+  // Українська теж іде через `fullSiteMessages`: правки time2fest.com (тон «ти» тощо, SPEC-22b, 2026-12-22).
   const [{ fullSiteMessages }, uk, en] = await Promise.all([
     import('../lib/i18n/messages'),
     import('../messages/uk.json'),

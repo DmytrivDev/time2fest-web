@@ -106,7 +106,7 @@ if (BUILD === 'prelaunch') {
     await header(page).locator('button').first().click();
     const dialog = page.getByRole('dialog', { name: 'Сповіщення' });
     await expect(dialog).toContainText('Гроші повернуто', { timeout: 30_000 });
-    await expect(dialog).toContainText('Налаштуй акаунт');
+    await expect(dialog).toContainText('Налаштуй профіль');
     await snap(page, 'e-bell-financial');
     await dialog.getByRole('button', { name: 'Налаштувати' }).click();
     const fin = page.getByRole('dialog').getByRole('switch', { name: 'Фінансові' });

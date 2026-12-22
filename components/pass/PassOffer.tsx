@@ -22,6 +22,7 @@ import type { PathPoint } from '@/lib/offers/passPath';
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import { OfferCard } from './OfferCard';
 import s from './passOffer.module.css';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 
 export interface PassOfferCountry {
   iso: string;
@@ -130,7 +131,7 @@ export function PassOffer({ count, met, next, now, onClose, onDetails, onGetPass
           </Button>
         </div>
         <div className={s.noteRow}>
-          <span className={s.note}>{t('priceNote')}</span>
+          <span className={s.note}>{t('priceNote', SEASON_VALUES)}</span>
           <button type="button" onClick={onDetails} className={cn('t2f-focus', s.detailsPhone)}>
             {t('details')}
           </button>

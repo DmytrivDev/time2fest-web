@@ -6,7 +6,7 @@
  * Свято штампа в шапці (дошки `Desk-Stamp-Header` / `Phone-Stamp-Header`, 2026-11-12): підказка за хвилину до півночі,
  * на «+15 с» шапка ≈ 10 с золота строго у своїй висоті, «Подивитися штамп» — до картки під плеєром з фокусом, дзвіночок +1.
  *
- * Часовий пояс браузера — Київ: «північ о 02:00 за вашим часом» для Лондона.
+ * Часовий пояс браузера — Київ: «північ о 02:00 за твоїм часом» для Лондона.
  */
 import type { Page } from '@playwright/test';
 import { runAxe } from './fixtures/axe';
@@ -102,7 +102,7 @@ test.describe('US1 · ефір на головній', () => {
     await ytStub.waitForPlayer();
 
     await expect(timer(page)).toContainText(/до півночі\s*00:2[12]:\d\d/);
-    await expect(row3(page)).toHaveText('Велика Британія · північ о 02:00 за вашим часом');
+    await expect(row3(page)).toHaveText('Велика Британія · північ о 02:00 за твоїм часом');
     await expect(caption(page).getByRole('link', { name: /Лондон/ })).toBeVisible();
 
     // Відео грає без звуку, автозапуск — один плеєр на сторінці.
@@ -136,7 +136,7 @@ test.describe('US1 · ефір на головній', () => {
     await startAt(page, ytStub, '2027-01-01T01:59:58+02:00', 1);
     await openChat(page);
     // До півночі — «північ о 02:00»; з півночі (0…+15 с) таймера вже немає, рядок 3 — «зустріла» (2026-11-14, home.md).
-    await expect(row3(page)).toHaveText(/Велика Британія( · північ о 02:00 за вашим часом| зустріла Новий рік)/);
+    await expect(row3(page)).toHaveText(/Велика Британія( · північ о 02:00 за твоїм часом| зустріла Новий рік)/);
 
     const at = await waitForMoment(page);
     expect(at).toBeGreaterThanOrEqual(STAMP_AT);
@@ -273,7 +273,7 @@ test.describe('US1 · ефір на головній', () => {
 
   test('сценарій 6: «+15 хв» — ефір на наступній події, навіть якщо до неї година', async ({ page, ytStub }) => {
     await startAt(page, ytStub, '2027-01-01T02:14:55+02:00', 1);
-    await expect(row3(page)).toHaveText('Португалія · північ о 03:00 за вашим часом', { timeout: 15_000 });
+    await expect(row3(page)).toHaveText('Португалія · північ о 03:00 за твоїм часом', { timeout: 15_000 });
     await expect(caption(page).getByRole('link', { name: /Азорські острови/ })).toBeVisible();
     // Трансляції в Азорських островів немає — на місці плеєра сцена відліку, не плеєр.
     await expect(page.locator('[data-player-slot="main"]')).toHaveAttribute('data-player-state', 'fallback');
@@ -285,7 +285,7 @@ test.describe('US1 · ефір на головній', () => {
   test('перехід ефіру з трансляцією на трансляцію — той самий плеєр, loadVideoById', async ({ page, ytStub }) => {
     // Париж (північ 01:00 за Києвом) → Лондон о 01:15.
     await startAt(page, ytStub, '2027-01-01T01:14:56+02:00', 1);
-    await expect(row3(page)).toHaveText('Велика Британія · північ о 02:00 за вашим часом', { timeout: 15_000 });
+    await expect(row3(page)).toHaveText('Велика Британія · північ о 02:00 за твоїм часом', { timeout: 15_000 });
     await expect.poll(async () => (await ytStub.players())[0]?.videoId).toBe(LONDON_VIDEO);
     const c = await ytStub.counters();
     expect(c.created).toBe(1);

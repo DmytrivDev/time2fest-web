@@ -23,6 +23,7 @@ import { useSitePrices } from '@/lib/api/hooks/site';
 import { Icon, GoogleMark, type IconName } from '@/components/primitives/Icon';
 import s from './auth.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 
 export { s as authStyles };
 
@@ -609,7 +610,7 @@ export function PassRow({ mt }: { mt?: number }) {
             <Icon name="ticket" size={16} />
           </span>
         </span>
-        <span>{t.rich('passRow', { price: formatUsd(passPrice), b: Bold })}</span>
+        <span>{t.rich('passRow', { price: formatUsd(passPrice), b: Bold, ...SEASON_VALUES })}</span>
       </span>
       <Reveal open={open} className={s.colReveal}>
         <PassPerks id={`${uid}-more`} dense />
