@@ -39,11 +39,15 @@ const skipNext = process.argv.includes('--skip-next'); // лише переск�
 const index = process.argv.includes('--index');
 
 const node = (args, env = {}) => {
+  // `next build` дописує свою теку збірки в `include` tsconfig.json; повертаємо файл як був (чисте дерево, SPEC-22b).
+  const tsconfig = path.resolve(root, 'tsconfig.json');
+  const tsconfigBefore = fs.readFileSync(tsconfig);
   const r = spawnSync(process.execPath, args, {
     cwd: root,
     stdio: 'inherit',
     env: { ...process.env, ...env },
   });
+  fs.writeFileSync(tsconfig, tsconfigBefore);
   return r.status ?? 1;
 };
 const fail = (message) => {

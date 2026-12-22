@@ -353,6 +353,11 @@ jobs:
       # One package for every host (2026-12-22): the prod build carries the realtime code, the address comes from the Worker.
       - name: bundle check (prod, realtime allowed, no test doors)
         run: node scripts/check-bundle.mjs out --allow-realtime
+      # The package proves «the same commit» only from a clean tree: a build that changes tracked files fails here.
+      - name: tree still clean after the builds
+        run: |
+          git status --porcelain --untracked-files=no
+          git diff --exit-code --stat
       - name: package of both states (+ /package-id.json)
         run: node scripts/site/package-states.mjs --prefest out-prelaunch --festive out --out out-package
 

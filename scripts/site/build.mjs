@@ -101,11 +101,16 @@ function main(argv) {
     if (!args.skipNext) {
       const t0 = Date.now();
       console.log(`\n[site] ${args.flavor}/${locale}: next build → ${dist}`);
+      // `next build` дописує свою теку збірки в `include` tsconfig.json; повертаємо файл як був, щоб дерево лишалось чистим
+      // і `/package-id.json` не мав `dirty: true` (SPEC-22b: доказ «той самий коміт»).
+      const tsconfig = join(ROOT, 'tsconfig.json');
+      const tsconfigBefore = readFileSync(tsconfig);
       const r = spawnSync(process.execPath, [nextBin, 'build'], {
         cwd: ROOT,
         stdio: 'inherit',
         env: { ...process.env, ...FLAVORS[args.flavor].env, NEXT_PUBLIC_SITE_LOCALE: locale, NEXT_DIST_DIR: dist },
       });
+      writeFileSync(tsconfig, tsconfigBefore);
       if (r.status !== 0) {
         console.error(`[site] ${args.flavor}/${locale}: next build failed (exit ${r.status})`);
         return 1;
