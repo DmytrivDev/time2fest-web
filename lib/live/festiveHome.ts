@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { airSlots, type AirSchedule, type AirState, type ChainIndex } from '@/lib/engine/currentAirEvent';
 
 /**
@@ -33,8 +33,10 @@ export function homeAirStarted(
  */
 export function useHeroAtMount(ready: boolean, airStarted: boolean): boolean | null {
   const [decided, setDecided] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (ready && decided === null) setDecided(!airStarted);
-  }, [ready, airStarted, decided]);
+  // Рішення фіксується під час рендеру (а не в ефекті): React одразу перерендерить із ним, без каскаду ефектів.
+  if (ready && decided === null) {
+    setDecided(!airStarted);
+    return !airStarted;
+  }
   return decided;
 }
