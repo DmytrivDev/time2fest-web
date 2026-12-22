@@ -310,6 +310,9 @@ export function PlayerBlock({
   const titleId = titleIdProp ?? `${autoId}-title`;
   const actions = useOptionalPlayerActions();
   const area = useVideoArea({ ready, videoArea, airView });
+  // «Наживо» — лише коли відео справді грає (святковий стан): не поки вантажиться, не на паузі, не на «грати».
+  const playerStatus = useOptionalPlayer()?.status;
+  const liveNow = area.kind === 'video' && (!FULL_SITE_BUILD || playerStatus === undefined || playerStatus === 'playing');
   const switched = switchedProp ?? area.switched;
   const chain = useStreamChain(current?.event.id);
   const verified = area.kind === 'video' && !!chain?.sources.some((s) => s.verified);
@@ -370,7 +373,7 @@ export function PlayerBlock({
               phase={phase}
               current={place}
               next={nextPlace}
-              live={area.kind === 'video'}
+              live={liveNow}
               timeZone={timeZone}
               mode={mode}
               variant="bar"
@@ -403,7 +406,7 @@ export function PlayerBlock({
               phase={phase}
               current={place ?? { midnightMs: current.event.midnightMs, city: current.city, country: current.country, href: current.href }}
               next={next ? { midnightMs: next.event.midnightMs, city: next.city, country: next.country, href: next.href } : null}
-              live={area.kind === 'video'}
+              live={liveNow}
               verified={verified}
               timeZone={timeZone}
               titleId={titleId}

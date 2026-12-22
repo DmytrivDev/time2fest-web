@@ -53,7 +53,7 @@ import { useLiveData, usePeopleNow } from '@/lib/api/hooks/live';
 import { useChatRooms } from '@/lib/api/hooks/chat';
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, RoomId } from '@/lib/data/types';
-import { formatClock, viewerTimeZone } from '@/lib/i18n/time';
+import { formatClock, formatViewerDate } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { festProgress, nowNextItems, scheduleNow } from '@/lib/live/homeData';
 import { mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
@@ -86,7 +86,8 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
   const firstCountry = firstFace ? data.countriesByIso.get(firstFace.countryIso) : undefined;
   let date = '';
   try {
-    date = new Intl.DateTimeFormat(localeTag(SITE_LOCALE), { day: 'numeric', month: 'long', timeZone: viewerTimeZone() }).format(last.midnightMs);
+    // Пояс глядача ще невідомий (сайт свята, гідратація) — порожнє місце тієї ж ширини, не дата за UTC.
+    date = formatViewerDate(last.midnightMs, { locale: localeTag(SITE_LOCALE) });
   } catch {
     date = '';
   }

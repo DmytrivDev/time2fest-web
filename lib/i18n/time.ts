@@ -224,6 +224,26 @@ export function formatTimeForViewer(
   };
 }
 
+/**
+ * «31 грудня» за поясом глядача (дата півночі, кінець оцінювання). Сайт свята, поки пояс невідомий (`viewerTimePending`) і
+ * пояс не передано, — не дата за UTC, а порожнє місце тієї самої ширини (цифрові пропуски на місці знаків), щоб нічого не
+ * стрибало, коли з’явиться справжня дата.
+ */
+export function formatViewerDate(
+  utc: ISO | Ms,
+  opts: { locale?: string; timeZone?: string; format?: Intl.DateTimeFormatOptions } = {},
+): string {
+  const locale = opts.locale ?? defaultLocale;
+  const format = opts.format ?? { day: 'numeric', month: 'long' };
+  const ms = toMs(utc);
+  if (opts.timeZone === undefined && viewerTimePending()) {
+    return dtf(locale, { ...format, timeZone: 'UTC' }).format(ms).replace(/\S/g, VIEWER_DATE_BLANK);
+  }
+  return dtf(locale, { ...format, timeZone: opts.timeZone ?? viewerTimeZone() }).format(ms);
+}
+/** Знак-заповнювач дати (U+2007, цифровий пропуск): місце зарезервоване, нічого не видно. */
+export const VIEWER_DATE_BLANK = '\u2007';
+
 /** «00:00 UTC» — лише для підказки (картка поясу). */
 export function formatUtcHint(utc: ISO | Ms): string {
   const d = new Date(toMs(utc));

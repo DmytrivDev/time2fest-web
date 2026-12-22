@@ -7,17 +7,19 @@
 import { act, render, waitFor } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { useEffect } from 'react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { captionPhase } from '@time2fest/rules/time';
 import { PlayerBlock } from '@/components/player/PlayerBlock';
 import { PlayerHost } from '@/components/player/PlayerHost';
 import { CountdownScene } from '@/components/player/CountdownScene';
+import { RoomWindowPlayer } from '@/components/room/parts/RoomWindowPlayer';
 import { getStreamChains } from '@/lib/api/hooks/live';
 import { getData } from '@/lib/data/load';
 import { countryHref } from '@/lib/live/countryHref';
 import type { AirPlace } from '@/lib/player/BroadcastController';
 import { PlayerProvider, usePlayerActions } from '@/lib/player/PlayerProvider';
 import { farAhead, sceneAheadOfEvent, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
+import { STALL_TIMEOUT_MS } from '@/lib/player/stall';
 import {
   formatClock,
   formatTimeForViewer,
@@ -30,6 +32,9 @@ import { stubBrowserApis, wrap } from '../us1/render';
 const yt = vi.hoisted(() => ({
   handlers: null as null | { onError?: (code: number) => void; onStateChange?: (s: number) => void },
   created: 0,
+  muted: true,
+  loads: [] as string[],
+  stallMs: 60_000,
 }));
 
 vi.mock('@/lib/player/youtubeApi', async (orig) => {
@@ -41,18 +46,29 @@ vi.mock('@/lib/player/youtubeApi', async (orig) => {
       yt.handlers = opts.handlers ?? null;
       return {
         videoId: null,
-        load() {},
+        load(id: string) {
+          yt.loads.push(id);
+        },
         cue() {},
         play() {},
         pause() {},
         mute() {},
         unMute() {},
-        isMuted: () => true,
+        isMuted: () => yt.muted,
         isAudible: () => false,
         getIframe: () => null,
         destroy() {},
       };
     }),
+  };
+});
+
+// Сторож «не заграло»: у тестах — `yt.stallMs` (типово хвилина, щоб не заважати іншим перевіркам).
+vi.mock('@/lib/player/stall', async (orig) => {
+  const real = await orig<typeof import('@/lib/player/stall')>();
+  return {
+    ...real,
+    createStallWatch: (onStall: () => void, opts: { canFail?: () => boolean } = {}) => real.createStallWatch(onStall, { ...opts, ms: yt.stallMs }),
   };
 });
 
@@ -189,5 +205,126 @@ describe('«за твоїм часом»: поки пояс невідомий �
     const { container } = render(wrap(scene, now));
     expect(container).toHaveTextContent('17:00');
     expect(container).not.toHaveTextContent(VIEWER_TIME_PLACEHOLDER);
+  });
+});
+
+describe('трансляція не заграла за 12 с — недоступна', () => {
+  const eventId = 'evt_rio-de-janeiro_2027';
+  const near = () => data.eventsById.get(eventId)!.midnightMs - 2 * 3_600_000;
+  beforeEach(() => {
+    yt.stallMs = 150;
+  });
+  afterEach(() => {
+    yt.handlers = null;
+    yt.loads = [];
+    yt.stallMs = 60_000;
+  });
+
+  it('сторож: 12 с; заграло, пауза чи «грати» — знято; плеєр без місця — чекає далі', async () => {
+    expect(STALL_TIMEOUT_MS).toBe(12_000);
+    const { createStallWatch } = await vi.importActual<typeof import('@/lib/player/stall')>('@/lib/player/stall');
+    vi.useFakeTimers();
+    try {
+      const onStall = vi.fn();
+      const w = createStallWatch(onStall, { ms: 12_000 });
+      w.arm();
+      vi.advanceTimersByTime(11_999);
+      expect(onStall).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(onStall).toHaveBeenCalledTimes(1);
+      w.arm();
+      w.clear();
+      vi.advanceTimersByTime(20_000);
+      expect(onStall).toHaveBeenCalledTimes(1);
+      let slot = false;
+      const held = createStallWatch(onStall, { ms: 1_000, canFail: () => slot });
+      held.arm();
+      vi.advanceTimersByTime(3_000);
+      expect(onStall).toHaveBeenCalledTimes(1);
+      slot = true;
+      vi.advanceTimersByTime(1_000);
+      expect(onStall).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('усі джерела мовчать без помилки — по черзі наступне, далі сцена; «Наживо» так і не з’явилось', async () => {
+    const { container } = renderCountry(eventId, near());
+    await waitFor(() => expect(yt.handlers).not.toBeNull());
+    expect(container.querySelector('[data-player-block]')).not.toHaveTextContent('Наживо');
+    await waitFor(() => expect(container.querySelector('[data-player-slot]')?.getAttribute('data-player-state')).toBe('fallback'), {
+      timeout: 3_000,
+    });
+    expect(yt.loads).toContain(chains.get(eventId)!.sources[1]!.videoId); // друге джерело пробували
+    await waitFor(() => expect(container.querySelector('[data-video-area] [data-kit-scene]')).not.toBeNull());
+  });
+
+  it('автозапуск заблоковано — не провал: плеєр видно (кнопка «грати» YouTube), джерело те саме', async () => {
+    yt.muted = true;
+    const { container } = renderCountry(eventId, near());
+    await waitFor(() => expect(yt.handlers).not.toBeNull());
+    act(() => (yt.handlers as { onAutoplayBlocked?: () => void }).onAutoplayBlocked?.());
+    await new Promise((r) => setTimeout(r, 500));
+    expect(container.querySelector('[data-player-slot]')?.getAttribute('data-player-state')).toBe('video');
+    expect(container.querySelector<HTMLElement>('[data-player-host]')!.dataset.veiled).toBeUndefined();
+    expect(new Set(yt.loads)).toEqual(new Set([chains.get(eventId)!.sources[0]!.videoId])); // без перемикання
+    expect(container.querySelector('[data-player-block]')).not.toHaveTextContent('Наживо');
+  });
+
+  it('заграло — «Наживо»; пауза людини — не провал, «Наживо» зникає', async () => {
+    const { container } = renderCountry(eventId, near());
+    await waitFor(() => expect(yt.handlers).not.toBeNull());
+    act(() => yt.handlers!.onStateChange?.(1));
+    await waitFor(() => expect(container.querySelector('[data-player-block]')).toHaveTextContent('Наживо'));
+    act(() => yt.handlers!.onStateChange?.(2));
+    await new Promise((r) => setTimeout(r, 500));
+    expect(container.querySelector('[data-player-slot]')?.getAttribute('data-player-state')).toBe('video');
+    expect(new Set(yt.loads)).toEqual(new Set([chains.get(eventId)!.sources[0]!.videoId])); // без перемикання
+    expect(container.querySelector('[data-player-block]')).not.toHaveTextContent('Наживо');
+  });
+});
+
+describe('вікна кімнати (мультиперегляд) — те саме правило сцени', () => {
+  const eventId = 'evt_rio-de-janeiro_2027';
+  const chain = () => chains.get(eventId)!;
+  afterEach(() => {
+    yt.handlers = null;
+    yt.loads = [];
+    yt.stallMs = 60_000;
+  });
+  function renderRoom(now: number) {
+    return render(
+      wrap(
+        <RoomWindowPlayer
+          slot={2}
+          eventId={eventId}
+          sources={chain().sources}
+          preferredSourceId={chain().sources[0]!.id}
+          title="Ріо-де-Жанейро"
+          started
+          hasSound={false}
+          soundAllowed={false}
+          onStart={() => undefined}
+        />,
+        now,
+      ),
+    );
+  }
+
+  it('за 9 днів до півночі — сцена набору, без iframe', async () => {
+    const { container } = renderRoom(data.eventsById.get(eventId)!.midnightMs - 9 * DAY);
+    await waitFor(() => expect(container.querySelector('[data-room-scene] [data-kit-scene]')).not.toBeNull());
+    expect(container.querySelector('[data-player-slot]')?.getAttribute('data-player-state')).toBe('fallback');
+  });
+
+  it('вантажиться — сцена під прозорим плеєром; не заграло й без помилки — далі сцена на місці плеєра', async () => {
+    yt.stallMs = 150;
+    const { container } = renderRoom(data.eventsById.get(eventId)!.midnightMs - 2 * 3_600_000);
+    const slot = container.querySelector('[data-player-slot]')!;
+    await waitFor(() => expect(slot.querySelector('[data-video-under] [data-kit-scene]')).not.toBeNull());
+    expect(slot.querySelector('[data-veiled]')).not.toBeNull();
+    await waitFor(() => expect(container.querySelector('[data-room-scene]')).not.toBeNull(), { timeout: 3_000 });
+    expect(slot.getAttribute('data-player-state')).toBe('fallback');
   });
 });

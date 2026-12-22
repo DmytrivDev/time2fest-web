@@ -12,7 +12,9 @@ import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
 import { advanceChain, consentEventFor, selectSource, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from './sceneAhead';
+import { createStallWatch, type StallWatch } from './stall';
 import { shouldReport } from './sourceErrors';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from './youtubeApi';
 
@@ -221,6 +223,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const videoId = selection?.kind === 'source' && selection.source.platform === 'youtube' ? (selection.source.videoId ?? null) : null;
+
+  // Святковий стан: відео задано, а за 12 с ні PLAYING, ні BUFFERING і без помилки — джерело недоступне (`lib/player/stall`).
+  // Сторож живе в ref і створюється в ефекті (до ефекту плеєра нижче); обробники IFrame API беруть його звідти.
+  const stallRef = useRef<StallWatch | null>(null);
+  useEffect(() => {
+    const w = createStallWatch(() => handleBreak({ type: 'not-live' }), { canFail: () => slotsRef.current.has('main') });
+    stallRef.current = w;
+    return () => {
+      w.clear();
+      if (stallRef.current === w) stallRef.current = null;
+    };
+  }, [handleBreak]);
+  const stall = useMemo<StallWatch>(
+    () => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear() }),
+    [],
+  );
   // TODO(US1 T069): джерело Facebook зі згодою — власне вбудовування; зараз хост лишається схованим.
 
   // Створення одного плеєра й зміна відео через loadVideoById.
@@ -228,6 +246,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!hostElement) return;
     const handle = handleRef.current;
     if (!videoId) {
+      stall.clear();
       handle?.pause();
       if (handle) setStatus('paused');
       return;
@@ -235,6 +254,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (handle) {
       handle.load(videoId);
       handle.play();
+      if (FULL_SITE_BUILD) stall.arm();
       return;
     }
     if (creatingRef.current) return;
@@ -261,11 +281,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             pausedForNoSlot.current = true;
             return;
           }
+          if (state === YTState.PLAYING || state === YTState.BUFFERING || state === YTState.PAUSED || state === YTState.ENDED) stall.clear();
           if (state === YTState.PLAYING) setStatus('playing');
           else if (state === YTState.PAUSED) setStatus('paused');
           else if (state === YTState.ENDED) handleBreak({ type: 'ended' });
         },
         onError: (code) => {
+          stall.clear();
           reportError(code);
           handleBreak({ type: 'error', code });
         },
@@ -277,6 +299,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             h.play();
             return;
           }
+          // Не провал: людина натисне «грати» сама (кнопка YouTube у видимому плеєрі).
+          stall.clear();
           setStatus('autoplay-blocked');
         },
       },
@@ -287,6 +311,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const sel = live.current.selection;
         const wanted = sel?.kind === 'source' ? sel.source.videoId : undefined;
         if (wanted) h.load(wanted);
+        if (FULL_SITE_BUILD && wanted) stall.arm();
       })
       .catch((err: unknown) => {
         console.error('[player]', err);
@@ -295,7 +320,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .finally(() => {
         creatingRef.current = false;
       });
-  }, [hostElement, videoId, handleBreak, reportError]);
+  }, [hostElement, videoId, handleBreak, reportError, stall]);
 
   // Сторінка без плеєра (графік, паспорт, рейтинг, кабінет, «Підтримати», «Країни й міста»): слоту `main` немає, хост
   // схований — але iframe жив і грав зі звуком (правка власника 2026-11-10). Без слоту — пауза; слот повернувся

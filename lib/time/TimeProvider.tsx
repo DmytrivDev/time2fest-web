@@ -184,6 +184,17 @@ export function useNow(opts?: UseNowOptions): number {
   return now;
 }
 
+/**
+ * Пояс глядача відомий (гідратацію компонента закінчено). Для компонентів, що пишуть час «за твоїм часом» без `useNow`:
+ * під час статичного рендеру й гідратації — заповнювач (сайт свята, `lib/i18n/time`), одразу після — перемальовування з
+ * часом глядача, навіть якщо батько не перемальовується. Працює й без `<TimeProvider>`.
+ */
+export function useViewerZoneKnown(): boolean {
+  const hydrating = useSyncExternalStore(noopSubscribe, notHydrating, isHydrating);
+  if (!IS_PRELAUNCH_BUILD) holdViewerTimeZoneUtc(hydrating);
+  return !hydrating;
+}
+
 /** Джерело часу (`now()`, `status`, `ready`, `speed`, `subscribe`). */
 export function useTimeSource(): TimeSourceLike {
   return useTimeContext().source;
