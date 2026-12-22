@@ -82,7 +82,7 @@ export function nowNextItems(
 ): EventCardData[] {
   const out: EventCardData[] = [];
   for (const slot of airSlots(data)) {
-    const pick = pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId);
+    const pick = pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId);
     if (!pick) continue;
     out.push(eventCard(data, pick.event, now, schedule, { main: !!opts.mainCards }));
     if (!opts.liveOthers) continue;

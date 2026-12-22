@@ -46,7 +46,7 @@ export function scrollToPlayer() {
 export function nextAfter(data: Dataset, event: ScheduledEvent, now: Ms): ScheduledEvent | null {
   const slot = airSlots(data).find((s) => s.midnightMs > event.midnightMs);
   return slot
-    ? (pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId)?.event ?? null)
+    ? (pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId)?.event ?? null)
     : null;
 }
 

@@ -10,7 +10,7 @@ import type {
 } from '@/lib/data/types';
 import { currentSlotIndex, handoverMoment, toRuntime } from '@time2fest/rules/time';
 import { chainStatus, firstPlayableSource } from './sourceStatus';
-import { representativePool } from '@/lib/prelaunch/zoneRepresentative';
+import { representativeAmong, representativePool } from '@/lib/prelaunch/zoneRepresentative';
 
 export type AirView = 'stream' | 'countdown-scene' | 'expected-scene' | 'festival-over';
 
@@ -39,21 +39,27 @@ interface Pick_ {
 export interface AirSlot {
   midnightMs: Ms;
   midnightUtc: ISO;
-  /** Кандидати в обличчя поясу (`representativePool`: без Росії й Білорусі, UTC+12 — Фіджі) — з них обирає ефір. */
+  /** Події, з яких обирає ефір (`representativePool`: у спільному поясі — без Росії й Білорусі). */
   events: ScheduledEvent[];
+  /** Обличчя поясу (`representativeAmong`): назва й сцена; ефір бере його, якщо ніхто інший не має придатного джерела. */
+  faceId: string | null;
   /** Усі головні святкування слота (решта трансляцій поясу наживо, «Зараз і далі»). */
   allEvents: ScheduledEvent[];
 }
 
 /**
- * Слоти ефіру: унікальні моменти півночі з подіями `isMainCelebration`, за зростанням. Подія ефіру — лише з кандидатів
- * в обличчя поясу (`lib/prelaunch/zoneRepresentative.ts`, одне джерело для time2fest.com і сайту свята).
+ * Слоти ефіру: унікальні моменти півночі з подіями `isMainCelebration`, за зростанням. Обличчя поясу — з
+ * `lib/prelaunch/zoneRepresentative.ts` (одне джерело для time2fest.com і сайту свята).
  */
 export function airSlots(schedule: AirSchedule): AirSlot[] {
   const out: AirSlot[] = [];
   for (const slot of schedule.eventsBySlot) {
     const allEvents = slot.events.filter((e) => e.isMainCelebration);
-    if (allEvents.length) out.push({ midnightMs: slot.midnightMs, midnightUtc: slot.midnightUtc, events: representativePool(allEvents), allEvents });
+    if (!allEvents.length) continue;
+    const events = representativePool(allEvents);
+    const face = representativeAmong(slot.events, schedule.countriesByIso);
+    const faceId = face && events.includes(face) ? face.id : null;
+    out.push({ midnightMs: slot.midnightMs, midnightUtc: slot.midnightUtc, events, faceId, allEvents });
   }
   return out.sort((a, b) => a.midnightMs - b.midnightMs);
 }
@@ -67,6 +73,8 @@ export function pickSlotEvent(
   events: readonly ScheduledEvent[],
   countriesByIso: AirSchedule['countriesByIso'],
   chains: ChainIndex,
+  /** Обличчя поясу (`AirSlot.faceId`): обирається перед іншими, якщо в інших немає придатного джерела, а в нього — є чи нема. */
+  faceId?: string | null,
 ): Pick_ | null {
   let best: (Pick_ & { rank: number }) | null = null;
   for (const event of events) {
@@ -76,7 +84,7 @@ export function pickSlotEvent(
     const rank = source ? 2 : status === 'expected' ? 1 : 0;
     const view: Pick_['view'] = source ? 'stream' : rank === 1 ? 'expected-scene' : 'countdown-scene';
     const cand = { event, source, view, rank };
-    if (!best || better(cand, best, countriesByIso)) best = cand;
+    if (!best || better(cand, best, countriesByIso, faceId ?? null)) best = cand;
   }
   return best ? { event: best.event, source: best.source, view: best.view } : null;
 }
@@ -85,7 +93,11 @@ function better(
   a: { event: ScheduledEvent; rank: number },
   b: { event: ScheduledEvent; rank: number },
   countries: AirSchedule['countriesByIso'],
+  faceId: string | null,
 ): boolean {
+  // Придатне джерело — перше; далі обличчя поясу (назва й сцена поясу, `zoneRepresentative`); далі очікуване джерело.
+  if ((a.rank === 2) !== (b.rank === 2)) return a.rank === 2;
+  if (faceId && (a.event.id === faceId) !== (b.event.id === faceId)) return a.event.id === faceId;
   if (a.rank !== b.rank) return a.rank > b.rank;
   if (a.event.popularity !== b.event.popularity) return a.event.popularity > b.event.popularity;
   const ca = countries.get(a.event.countryIso)?.popularity ?? 0;
@@ -102,9 +114,9 @@ export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIn
     return { event: null, slotMidnightUtc: null, nextEvent: null, source: null, view: 'festival-over', handoverAt: null };
   }
   const slot = slots[i]!;
-  const cur = pickSlotEvent(now, slot.events, schedule.countriesByIso, streams)!;
+  const cur = pickSlotEvent(now, slot.events, schedule.countriesByIso, streams, slot.faceId)!;
   const nextSlot = slots[i + 1];
-  const next = nextSlot ? pickSlotEvent(now, nextSlot.events, schedule.countriesByIso, streams) : null;
+  const next = nextSlot ? pickSlotEvent(now, nextSlot.events, schedule.countriesByIso, streams, nextSlot.faceId) : null;
   return {
     event: toRuntime(now, cur.event),
     slotMidnightUtc: slot.midnightUtc,

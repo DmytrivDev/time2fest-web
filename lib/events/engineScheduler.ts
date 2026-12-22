@@ -171,7 +171,7 @@ export function createEngineScheduler(deps: SchedulerDeps): EngineScheduler {
             const presenceSources: Record<string, PresenceSource> = {};
             for (const id of presentEventIds) presenceSources[id] = presence[id]!;
             const isos = [...new Set(slot.events.map((e) => e.countryIso))];
-            const air = pickSlotEvent(tl.stampAt, slot.events, deps.data.countriesByIso, deps.data.chainsByEventId);
+            const air = pickSlotEvent(tl.stampAt, slot.events, deps.data.countriesByIso, deps.data.chainsByEventId, slot.faceId);
             const payload: UiEventMap['moment:stamp'] = {
               eventKey: `stamp:${slotKey}`,
               at: tl.stampAt,
@@ -219,8 +219,8 @@ export function createEngineScheduler(deps: SchedulerDeps): EngineScheduler {
           at: tl.handoverSoonAt,
           order: 3,
           run: (isLate) => {
-            const fromEv = pickSlotEvent(tl.handoverSoonAt, slot.events, deps.data.countriesByIso, deps.data.chainsByEventId);
-            const toEv = pickSlotEvent(tl.handoverSoonAt, next.events, deps.data.countriesByIso, deps.data.chainsByEventId);
+            const fromEv = pickSlotEvent(tl.handoverSoonAt, slot.events, deps.data.countriesByIso, deps.data.chainsByEventId, slot.faceId);
+            const toEv = pickSlotEvent(tl.handoverSoonAt, next.events, deps.data.countriesByIso, deps.data.chainsByEventId, next.faceId);
             if (!fromEv || !toEv) return;
             const payload: UiEventMap['air:handover-soon'] = {
               eventKey: `handover-soon:${fromEv.event.id}`,
@@ -240,7 +240,7 @@ export function createEngineScheduler(deps: SchedulerDeps): EngineScheduler {
           at: tl.handoverAt,
           order: 4,
           run: (isLate) => {
-            const fromEv = pickSlotEvent(tl.handoverAt - 1, slot.events, deps.data.countriesByIso, deps.data.chainsByEventId);
+            const fromEv = pickSlotEvent(tl.handoverAt - 1, slot.events, deps.data.countriesByIso, deps.data.chainsByEventId, slot.faceId);
             const air = currentAirEvent(tl.handoverAt, deps.data, deps.data.chainsByEventId);
             if (!fromEv) return;
             const payload: UiEventMap['air:handover'] = {
