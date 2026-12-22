@@ -6,7 +6,7 @@ import { ACCOUNT_NOTICES, LEGAL_TEXT_VERSIONS, ORDER_STATUSES } from './checkout
 const ms = z.number().int().nonnegative();
 const email = z.string().min(3).max(254).regex(/^[^\s@]+@[^\s@]+$/);
 
-export const productSchema = z.object({ kind: z.literal('pass') }).strict();
+export const productSchema = z.object({ kind: z.literal('pass'), tier: z.literal('streamer').optional() }).strict();
 
 export const checkoutConsentSchema = z
   .object({

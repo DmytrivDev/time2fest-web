@@ -6,7 +6,8 @@
 import type { GiftStart } from './gift';
 import type { Money } from './site';
 
-export type Product = { kind: 'pass' };
+/** `tier: 'streamer'` - the Streamer Pass (SPEC-27); absent - the plain New Year Pass. */
+export type Product = { kind: 'pass'; tier?: 'streamer' };
 
 /** Versions of the consent texts the server accepts (newest last). Must equal `content/prelaunch/legal/edition.json` `date`. */
 export const LEGAL_TEXT_VERSIONS: readonly string[] = ['2026-11-26', '2026-12-03', '2026-12-08', '2026-12-21'];
