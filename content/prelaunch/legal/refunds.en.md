@@ -4,13 +4,14 @@
 - **tab:** Payments & Refunds · **about:** how payment works and when you get your money back
 - **updated:** 3 December 2026
 
-**In short.** One product — the New Year Pass, $7, one-time, taxes included, sold by Creem. Changed your mind or did not like it — write within 30 days to support@time2fest.com and we will refund you. It does not matter whether you used the Pass; no reason needed.
+**In short.** Two products: the New Year Pass ($7) and the Streamer Pass ($19) - both one-time, taxes included, sold by Creem. The refund rules are the same. Changed your mind or did not like it — write within 30 days to support@time2fest.com and we will refund you. It does not matter whether you used the Pass; no reason needed.
 
 ## Price {#price}
 
 | Product | Price | What you get |
 |---|---|---|
 | New Year Pass | $7, one-time | extra features for New Year 2026/27, from purchase until 1 January 2027, 14:00 UTC |
+| Streamer Pass | $19, one-time | everything in the New Year Pass, plus a channel on your profile, your own picture and a tick in the chat, and a place in the “Streamers” tab - for the same period |
 
 What the Pass includes is described in the [Terms of Use](/terms/) and on the [pricing page](/pricing/). Prices include applicable taxes (such as VAT). There are no subscriptions and no automatic renewals. The Pass is not sold after the 2026/27 celebration ends. You must be 18 or older to buy.
 

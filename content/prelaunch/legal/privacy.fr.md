@@ -39,6 +39,8 @@ La suite de cette politique décrit toutes les données traitées par le site : 
 | Identifiant du compte Google, nom, adresse e-mail et lien vers la photo de profil, et les jetons de connexion renvoyés par Google (voir « [Connexion avec Google](#google) ») | si vous vous connectez avec Google | non |
 | Sessions : heure de connexion, expiration et description abrégée du navigateur | lorsque vous vous connectez ou démarrez une session invité | non ; vous voyez vos sessions dans votre compte |
 | Messages du chat, réactions et réponses | lorsque vous écrivez | oui, dans le salon |
+| Chaîne de streamer : nom, lien et image ; indication que vous êtes sur le site | si vous avez le Pass Streamer et avez rempli ces champs | oui ; votre navigateur réduit l’image, nous ne recevons pas l’original |
+| Invitation de streamer : pseudo public et lien de la chaîne, issus de sources ouvertes | lorsque nous préparons un cadeau pour vous | le pseudo et le nom de la chaîne sont visibles par toute personne ayant le lien d’invitation |
 | Signalements que vous envoyez, et interdictions | lorsque vous signalez ou faites l’objet d’une interdiction | non |
 | Tampons de passeport, « parcours », notes, programme, notifications, réglages | lorsque vous utilisez ces fonctionnalités | le « parcours » des détenteurs du Pass est public ; le reste est privé |
 | Signaux de présence | tant que le salon d’un pays est ouvert autour de son minuit, pour attribuer un tampon | non, temporaires |
@@ -125,6 +127,7 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Journaux du serveur | 14 jours |
 | Session invité sans activité | supprimée au plus tard 13 mois après la dernière activité |
 | Données du compte : adresse e-mail, pseudo, tampons, programme, réglages, notifications | jusqu’à la suppression de votre compte |
+| Chaîne de streamer : nom, lien, image | jusqu’à ce que vous les retiriez ou supprimiez votre compte |
 | Données de connexion avec Google : identifiant du compte Google, jetons | jusqu’à ce que vous déconnectiez Google dans votre compte ou supprimiez votre compte |
 | Un Pass acheté auparavant sans compte et pas encore rattaché à un compte | jusqu’à la fin de la validité du Pass |
 | Commandes et journal d’administration | 3 ans ; après la suppression du compte, sans votre identité |

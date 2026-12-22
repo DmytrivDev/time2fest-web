@@ -39,6 +39,8 @@ The rest of this policy describes all the data the site processes: what already 
 | Google account ID, name, email and profile picture link, and the sign-in tokens Google returns (see “[Sign in with Google](#google)”) | if you sign in with Google | no |
 | Sessions: sign-in time, expiry and a shortened browser description | when you sign in or start a guest session | no; you see your sessions in your account |
 | Chat messages, reactions and replies | when you write | yes, in the room |
+| Streamer channel: name, link and picture; a sign that you are on the site now | if you have the Streamer Pass and filled in these fields | yes; your browser makes the picture smaller, we do not receive the original |
+| Streamer invitation: public nickname and channel link from open sources | when we prepare a gift for you | the nickname and channel name are visible to anyone with the invitation link |
 | Reports you send, and bans | when you report or are banned | no |
 | Passport stamps, “path”, ratings, schedule, notifications, settings | when you use these features | the “path” of Pass holders is public; the rest is private |
 | Presence signals | while a country’s room is open around its midnight, to give a stamp | no, temporary |
@@ -125,6 +127,7 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Server logs | 14 days |
 | Guest session without activity | deleted no later than 13 months after the last activity |
 | Account data: email, nickname, stamps, schedule, settings, notifications | until you delete your account |
+| Streamer channel: name, link, picture | until you remove them or delete your account |
 | Google sign-in data: Google account ID, tokens | until you disconnect Google in your account or delete your account |
 | A Pass bought earlier without an account and not yet attached to one | until the end of the Pass’s validity |
 | Orders and the admin log | 3 years; after account deletion, without your identity |

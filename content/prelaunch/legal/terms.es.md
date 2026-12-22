@@ -4,7 +4,7 @@
 - **pestaña:** Términos de uso · **sobre qué:** cómo usar el sitio y el Pase
 - **actualizado:** 3 de diciembre de 2026
 
-**En resumen.** Time2Fest es un sitio web gratuito para recibir el Año Nuevo alrededor del mundo a medida que la medianoche recorre los husos horarios. Ver es gratis para todos. El único producto de pago es el Pase de Año Nuevo: $7, un pago único, válido solo para el Año Nuevo 2026/27, sin suscripción. El inicio de sesión y la venta del Pase ya están abiertos (el Pase lo vende Creem, nuestro vendedor, merchant of record); el chat y las transmisiones en directo se abren el 31 de diciembre de 2026. Sea amable en el chat: está moderado, en parte con ayuda de IA.
+**En resumen.** Time2Fest es un sitio web gratuito para recibir el Año Nuevo alrededor del mundo a medida que la medianoche recorre los husos horarios. Ver es gratis para todos. Hay dos productos de pago: el Pase de Año Nuevo ($7) y el Pase de streamer ($19), pagos únicos, válidos solo para el Año Nuevo 2026/27, sin suscripción. El inicio de sesión y la venta del Pase ya están abiertos (el Pase lo vende Creem, nuestro vendedor, merchant of record); el chat y las transmisiones en directo se abren el 31 de diciembre de 2026. Sea amable en el chat: está moderado, en parte con ayuda de IA.
 
 ## Sobre estos términos {#about}
 
@@ -30,7 +30,7 @@ De forma gratuita, sin cuenta:
 - el chat: una sala «Mundo» y una sala para cada país;
 - sellos de pasaporte por estar en la sala de un país a su medianoche, y valoraciones con estrellas de los espectáculos.
 
-No hay suscripciones, ni publicidad, ni acceso de pago a las transmisiones: todas las transmisiones se pueden ver gratis para todos. El único producto de pago opcional es el Pase de Año Nuevo. Podemos cambiar, añadir o eliminar funciones gratuitas.
+No hay suscripciones, ni publicidad, ni acceso de pago a las transmisiones: todas las transmisiones se pueden ver gratis para todos. Hay dos productos de pago opcionales: el Pase de Año Nuevo y el Pase de streamer. Podemos cambiar, añadir o eliminar funciones gratuitas.
 
 ## Edad y cuentas {#accounts}
 
@@ -76,6 +76,12 @@ La validez del Pase no cambia (arriba); las funciones desde el 31.12 no cuestan 
 La traducción la realiza automáticamente una IA y puede ser inexacta. La traducción está disponible desde el 31 de diciembre de 2026. Puede no estar disponible temporalmente si el proveedor de IA no funciona o si se alcanza nuestro presupuesto de IA para la noche; las demás funciones del Pase siguen funcionando.
 
 El Pase solo se compra con una cuenta. Si no ha iniciado sesión, al obtener el Pase debe iniciar sesión o registrarse — con Google o con un código que enviamos a su correo electrónico; si todavía no existe una cuenta con ese correo, se crea en ese momento. Un Pase comprado antes sin cuenta en este dispositivo se vincula a su cuenta en cuanto inicie sesión en él. Un Pase por persona y por celebración: un segundo Pase para la misma cuenta o el mismo correo electrónico se reembolsa automáticamente. El Pase es personal: no se puede regalar, revender ni transferir.
+
+## Pase de streamer {#streamer-pass}
+
+El Pase de streamer es una compra única de **$19** (impuestos incluidos) o un regalo de Time2Fest con una invitación personal. Incluye todo lo del Pase de Año Nuevo y añade un canal en su perfil (nombre y enlace), su propia imagen y una marca junto a su apodo en el chat, y un lugar en la pestaña «Streamers» mientras está en el sitio. Su validez y las reglas de pago y reembolso son las mismas que las del Pase de Año Nuevo. También puede comprarlo si ya tiene el Pase de Año Nuevo.
+
+Este Pase no inicia su emisión, no la comprueba ni la muestra en el sitio. Usted responde del contenido de su canal. El enlace, el nombre y la imagen deben ser suyos y respetar las reglas del sitio; de lo contrario, podemos ocultarlos. Una invitación funciona una sola vez, para una sola cuenta, y no tiene valor en dinero.
 
 ## Compras y pago {#purchases}
 

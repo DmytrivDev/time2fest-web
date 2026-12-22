@@ -39,6 +39,8 @@ El resto de esta política describe todos los datos que trata el sitio: los que 
 | Identificador de la cuenta de Google, nombre, correo electrónico y enlace a la foto de perfil, y los tokens de inicio de sesión que devuelve Google (véase «[Inicio de sesión con Google](#google)») | si inicia sesión con Google | no |
 | Sesiones: hora de inicio de sesión, caducidad y una descripción abreviada del navegador | cuando inicia sesión o comienza una sesión de invitado | no; usted ve sus sesiones en su cuenta |
 | Mensajes del chat, reacciones y respuestas | cuando escribe | sí, en la sala |
+| Canal de streamer: nombre, enlace e imagen; señal de que está ahora en el sitio | si tiene el Pase de streamer y ha rellenado estos campos | sí; su navegador reduce la imagen y no recibimos el original |
+| Invitación de streamer: apodo público y enlace al canal, de fuentes abiertas | cuando preparamos un regalo para usted | el apodo y el nombre del canal los ve quien tenga el enlace de la invitación |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
 | Sellos de pasaporte, «ruta», valoraciones, calendario, notificaciones, ajustes | cuando usa estas funciones | la «ruta» de los titulares del Pase es pública; el resto es privado |
 | Señales de presencia | mientras la sala de un país está abierta en torno a su medianoche, para otorgar un sello | no, temporal |
@@ -125,6 +127,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Registros del servidor | 14 días |
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
+| Canal de streamer: nombre, enlace, imagen | hasta que los quite o elimine su cuenta |
 | Datos del inicio de sesión con Google: identificador de la cuenta de Google, tokens | hasta que desconecte Google en su cuenta o elimine su cuenta |
 | Un Pase comprado antes sin cuenta y aún no vinculado a una | hasta el final de la validez del Pase |
 | Pedidos y el registro de administración | 3 años; tras la eliminación de la cuenta, sin su identidad |

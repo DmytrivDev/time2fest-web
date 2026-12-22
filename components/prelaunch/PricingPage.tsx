@@ -157,6 +157,8 @@ export function PricingBody() {
         </div>
         {buy(pg.pricingBuyBelow)}
         <p className={pg.pricingNote}>{t('laterNote')}</p>
+        {/* Пас стрімера (SPEC-27): окремий товар, ті самі умови. */}
+        <p className={pg.pricingNote}>{t('streamerNote')}</p>
       </section>
 
       <section className={cn(p.sec, p.wrap)} aria-labelledby="pay-h" data-block="pricing-pay">
