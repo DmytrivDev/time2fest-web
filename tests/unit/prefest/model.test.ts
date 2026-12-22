@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { getData } from '@/lib/data/load';
+import { buildDataset } from '@/lib/data/build';
+import type { CountriesFile, ScheduleFile, StreamsFile } from '@/lib/data/types';
+import countriesJson from '@/data/countries.json';
+import scheduleJson from '@/data/schedule.json';
+import streamsJson from '@/data/streams.json';
 import { buildPrefestModel, countriesMetBefore, defaultCountry, isDescribed, viewerZone } from '@/lib/prefest/model';
 
+
+// Каталог `data/` без розповідей наборів — як у передсвятковій збірці (у тестах `rawData()` — дані святкової uk-збірки,
+// де всі 246 країн уже з розповідями наборів, SPEC-22b ff2fe9e0).
+const rawData = () =>
+  buildDataset(
+    scheduleJson as unknown as ScheduleFile,
+    countriesJson as unknown as CountriesFile,
+    streamsJson as unknown as StreamsFile,
+  );
+
 describe('buildPrefestModel', () => {
-  const model = buildPrefestModel(getData());
+  const model = buildPrefestModel(rawData());
 
   it('38 поясів у порядку півночі, перший — Кірітіматі (UTC+14)', () => {
     expect(model.zones).toHaveLength(38);
@@ -16,7 +30,7 @@ describe('buildPrefestModel', () => {
   });
 
   it('усі країни каталогу; описані — лише з власним текстом', () => {
-    expect(model.countries).toHaveLength(getData().countries.length);
+    expect(model.countries).toHaveLength(rawData().countries.length);
     expect(model.described.every((c) => c.described && c.traditions.length > 0 && c.text.length > 0)).toBe(true);
     expect(model.countriesByIso.get('AD')?.described).toBe(false);
     expect(model.countriesByIso.get('AD')?.traditions).toEqual([]);

@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { getData } from '@/lib/data/load';
+import { buildDataset } from '@/lib/data/build';
+import type { CountriesFile, ScheduleFile, StreamsFile } from '@/lib/data/types';
+import countriesJson from '@/data/countries.json';
+import scheduleJson from '@/data/schedule.json';
+import streamsJson from '@/data/streams.json';
 import { buildMapModel } from '@/lib/map/model';
 import { prefestMapModel } from '@/lib/prefest/map';
 import { buildPrefestModel } from '@/lib/prefest/model';
 
+
+// Каталог `data/` без розповідей наборів — як у передсвятковій збірці (у тестах `rawData()` — дані святкової uk-збірки,
+// де всі 246 країн уже з розповідями наборів, SPEC-22b ff2fe9e0).
+const rawData = () =>
+  buildDataset(
+    scheduleJson as unknown as ScheduleFile,
+    countriesJson as unknown as CountriesFile,
+    streamsJson as unknown as StreamsFile,
+  );
+
 describe('prefestMapModel', () => {
-  const data = getData();
+  const data = rawData();
   const model = buildPrefestModel(data);
   const map = prefestMapModel(buildMapModel(data), (iso) => model.countriesByIso.get(iso)?.described ?? false);
 
