@@ -77,7 +77,7 @@ import { createGithubDispatch } from './adapters/githubDispatch';
 import { REBUILD_TICK_MS } from './domain/site/rebuild';
 import { parseLiveConfig } from './domain/live/config';
 import { createPayloadLiveFanOutClaim, createPayloadLiveStore, createPayloadQuotaStore, createPgLiveLease } from './adapters/payloadLive';
-import { createYoutubeFakeSource } from './adapters/youtubeFake';
+import { youtubeAdapterFor, youtubeWiringFor } from './adapters/youtubeWiring';
 import { createLivePoller, LIVE_PASS_MS, liveEventsFrom } from './live/poller';
 import type { SourcesDeps } from './live/sources';
 import { createStreamsWatch, type StreamsWatch, type WatchDeps } from './live/watch';
@@ -91,7 +91,7 @@ import { lazySiteChannels } from './domain/site/channels';
 import { payloadUnattendedDeps } from './adapters/payloadUnattended';
 import { createAlarmService } from './alarms/service';
 import { createPgEventLog, createPgEventPublisher, createPgEventSource, eventsChannel } from './adapters/pgEvents';
-import { loadEnv, type EnvClass, type RawEnv } from './platform/env';
+import { loadEnv, type RawEnv } from './platform/env';
 import { daySalts } from './platform/fingerprint';
 import { createLogger } from './platform/logger';
 import { createDeliveringAlarm } from './alarms/delivery';
@@ -754,33 +754,28 @@ export function rebuildDepsOf(deps: Deps, opts: { dispatchBaseUrl?: string } = {
   };
 }
 
-/**
- * Which YouTube adapter a class uses (SPEC-12 [П-4], AC-39): the fake for every class in this wave — the real adapter
- * is built only by the port suite, pointed at the fake.
- */
-const YOUTUBE_ADAPTER: Readonly<Record<EnvClass, 'fake' | 'real'>> = { test: 'fake', rehearsal: 'fake', production: 'fake' };
-
-export function youtubeAdapterFor(cls: EnvClass): 'fake' | 'real' {
-  return YOUTUBE_ADAPTER[cls];
-}
+/** Which YouTube adapter a class uses (SPEC-12 AC-39, SPEC-22b): fake in test and rehearsal, real in production. */
+export { youtubeAdapterFor };
 
 /**
- * The live wiring (SPEC-12): Postgres stores and leases, the configuration of `T2F_LIVE_CONFIG`, and the status
- * source only with `T2F_YOUTUBE_BASE_URL` (production has none in this wave, so no poller runs there).
+ * The live wiring (SPEC-12): Postgres stores and leases, the configuration of `T2F_LIVE_CONFIG`, and the YouTube
+ * source of `youtubeWiringFor` — the fake with `T2F_YOUTUBE_BASE_URL` in test and rehearsal, the real API with
+ * `T2F_YOUTUBE_API_KEY` in production (SPEC-22b). No source = no poller and no sources watch; a production process
+ * without the key logs one line with the code only.
  */
 function createLiveWiring(deps: Deps, payload: () => Promise<Payload>): LiveWiring {
   const parsed = parseLiveConfig(deps.env.vars.T2F_LIVE_CONFIG as string | undefined);
   if (!parsed.ok) throw new Error(`env: invalid ${parsed.failing.join(', ')}`);
-  const adapter = youtubeAdapterFor(deps.env.class);
-  const base = deps.env.vars.T2F_YOUTUBE_BASE_URL as string | undefined;
+  const youtube = youtubeWiringFor(deps.env.class, deps.env.vars);
+  if (youtube.missing) deps.log.warn({ event: 'youtube_source', result: youtube.missing });
   return {
     store: createPayloadLiveStore({ payload, clock: deps.clock }),
     quota: createPayloadQuotaStore(payload),
     lease: createPgLiveLease({ payload, journal: createPayloadJournal(isRevertible), holderId: `${hostname()}:${process.pid}:${randomBytes(4).toString('hex')}` }),
     events: liveEventsFrom(createPayloadCorrectionReader(payload)),
     cfg: parsed.config,
-    caller: { envClass: deps.env.class, adapter },
-    ...(base !== undefined && adapter === 'fake' ? { statuses: createYoutubeFakeSource(base) } : {}),
+    caller: { envClass: deps.env.class, adapter: youtube.adapter },
+    ...(youtube.source ? { statuses: youtube.source } : {}),
   };
 }
 

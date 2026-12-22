@@ -168,6 +168,22 @@ describe('rehearsal with the real adapter (AC-40)', () => {
   });
 });
 
+describe('production with the real adapter (SPEC-22b): no blackout, no rehearsal budget', () => {
+  const prodReal: CallerContext = { envClass: 'production', adapter: 'real' };
+  const night = at('2026-12-31T12:00:00Z');
+  it('calls on 31.12 are allowed within the day budget', () => {
+    for (const cls of QUOTA_CLASSES) expect(allow({}, cls, night, cfg, prodReal).ok, cls).toBe(true);
+    expect(allow(used(5_000, night), 'statuses', night, cfg, prodReal).ok).toBe(true);
+    for (const iso of ['2026-12-29T00:00:00Z', '2026-12-30T12:00:00Z', '2027-01-01T23:59:59Z']) {
+      expect(allow({}, 'statuses', at(iso), cfg, prodReal).ok, iso).toBe(true);
+    }
+  });
+  it('the production buckets still bind', () => {
+    const full = cfg.buckets.queries.perDay;
+    expect(allow(used(full, night), 'statuses', night, cfg, prodReal)).toEqual({ ok: false, reason: 'quota-exhausted' });
+  });
+});
+
 describe('stale statuses (AC-36)', () => {
   it('page in an open window after 2 min without a fresh check, log outside, nothing while fresh', () => {
     expect(staleLevel({ inOpenWindow: true, since: NOW }, NOW + 2 * MIN, cfg)).toBeNull();

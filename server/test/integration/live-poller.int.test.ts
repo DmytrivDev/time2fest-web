@@ -121,8 +121,9 @@ afterAll(async () => {
 });
 
 describe('live poller (fake YouTube, test clock)', () => {
-  it('AC-39: every class selects the fake; the status source exists only with T2F_YOUTUBE_BASE_URL', () => {
-    for (const cls of ['test', 'rehearsal', 'production'] as const) expect(youtubeAdapterFor(cls)).toBe('fake');
+  it('AC-39: test and rehearsal select the fake (production the real API, SPEC-22b); the fake source exists only with T2F_YOUTUBE_BASE_URL', () => {
+    for (const cls of ['test', 'rehearsal'] as const) expect(youtubeAdapterFor(cls)).toBe('fake');
+    expect(youtubeAdapterFor('production')).toBe('real');
     expect(live.statuses).toBeDefined();
     expect(liveOf(testDeps({ log: silent }, { T2F_YOUTUBE_BASE_URL: undefined })).statuses).toBeUndefined();
   });

@@ -107,7 +107,7 @@ export interface SiteWiring extends SiteDeps {
 }
 
 /**
- * The live air (SPEC-12): stores, lease, configuration and, only with `T2F_YOUTUBE_BASE_URL`, the status source the
+ * The live air (SPEC-12): stores, lease, configuration and, when wired (`youtubeWiringFor`), the status source the
  * poller calls (without it no poller runs and statuses stay as imported).
  */
 export interface LiveWiring {
@@ -118,7 +118,7 @@ export interface LiveWiring {
   cfg: LiveConfig;
   caller: CallerContext;
   /**
-   * The YouTube source (fake only in this wave): statuses for the poller; channels, playlists and search for the
+   * The YouTube source (the fake in test and rehearsal, the real API in production, SPEC-22b): statuses for the poller; channels, playlists and search for the
    * sources watch (SPEC-21a [П-4]). Absent = neither the poller nor the watch runs.
    */
   statuses?: VideoStatusSource & SearchSource & ChannelSource & PlaylistSource;
