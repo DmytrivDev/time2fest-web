@@ -8,7 +8,8 @@ export function isNoindexHost(url: URL, mainHost: string | undefined): boolean {
 
 /** Копія відповіді з `X-Robots-Tag: noindex` (заголовки відповіді ASSETS незмінні, тому нова відповідь). */
 export function withNoindex(res: Response): Response {
-  if (res.status === 101 || res.webSocket) return res;
+  // `webSocket` є лише в типах workers; тести перевіряються з типами node — тому звуження, як `request.cf` в index.ts.
+  if (res.status === 101 || (res as { webSocket?: unknown }).webSocket) return res;
   const headers = new Headers(res.headers);
   headers.set('X-Robots-Tag', 'noindex');
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
