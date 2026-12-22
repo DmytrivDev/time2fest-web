@@ -27,6 +27,19 @@ describe('css module prefixes', () => {
     expect(modulePrefixes('._5GJmEG_choice .t2f-seg{a:b}')).toEqual(['_5GJmEG']);
   });
 
+  it("a new module's @keyframes count as that module's rules", () => {
+    expect(modulePrefixes('@keyframes RafjGW_gift-flash 0%,45%{box-shadow:none}')).toEqual(['RafjGW']);
+    const shared = '.aaaaaa_x{color:red}';
+    const base = build({ 's1.css': shared }, { home: ['s1.css'] });
+    const head = build(
+      { 's2.css': shared + '.RafjGW_flash{animation:RafjGW_gift-flash 1s}@keyframes RafjGW_gift-flash{0%{opacity:1}to{opacity:0}}' },
+      { home: ['s2.css'] },
+    );
+    const res = compareCssContent(base, head, fingerprintDir(base), fingerprintDir(head)) as { ok: boolean; lines: string[] };
+    expect(res.lines.join('\n')).not.toContain('outside a new CSS module');
+    expect(res.ok).toBe(true);
+  });
+
   it('a new module whose hash starts with a digit passes as a new module', () => {
     const shared = '.aaaaaa_x{color:red}';
     const base = build({ 's1.css': shared }, { home: ['s1.css'] });
