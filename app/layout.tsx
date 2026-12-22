@@ -7,6 +7,8 @@ import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { ApiGuard } from '@/lib/api/ApiGuard';
 import { MarketingTags } from '@/components/site/MarketingTags';
+import { FunnelCounter } from '@/components/prelaunch/FunnelCounter';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { SITE_INDEX_BUILD, SITE_ORIGIN } from '@/lib/prelaunch/seo';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
@@ -72,6 +74,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <ApiGuard>{children}</ApiGuard>
           {/* Plerdy, Meta Pixel, згода для тегу Google — лише збірка для домену, лише зі згодою (SPEC-22b M2). */}
           {SITE_INDEX_BUILD ? <MarketingTags /> : null}
+          {/* Знеособлений лічильник воронки (без cookies і сховища): у передстарті — у SiteShell, тут — повний сайт. */}
+          {FULL_SITE_BUILD ? <FunnelCounter /> : null}
         </NextIntlClientProvider>
       </body>
     </html>

@@ -12,7 +12,10 @@
  * (блок «Що дає пас» на екрані), `cta` (будь-яка кнопка паса), `signin` (код на пошту чи Google), `checkout` (старт
  * оплати Creem), `paid` (оплату підтверджено). Кожен крок — раз на вкладку для однієї мітки.
  */
-import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { IS_DEMO_BUILD } from '@/lib/env';
+
+/** Передстарт і повний сайт (time2fest.com, 2026-12-22: власник погодив лічильник для домену); демо — ні. */
+const FUNNEL_ENABLED = !IS_DEMO_BUILD;
 
 export type FunnelStep = 'entry' | 'perks' | 'cta' | 'signin' | 'checkout' | 'paid';
 export const FUNNEL_STEPS: readonly FunnelStep[] = ['entry', 'perks', 'cta', 'signin', 'checkout', 'paid'];
@@ -99,7 +102,7 @@ const state: State = {
   sent: new Set(),
   paidOrders: new Set(),
   send: defaultSend,
-  enabled: IS_PRELAUNCH_BUILD,
+  enabled: FUNNEL_ENABLED,
 };
 
 /** Для тестів: власна відправка, увімкнення поза передстартовою збіркою, скидання пам'яті. */
@@ -109,7 +112,7 @@ export function resetFunnelForTest(opts: { send?: Send; enabled?: boolean } = {}
   state.sent = new Set();
   state.paidOrders = new Set();
   state.send = opts.send ?? defaultSend;
-  state.enabled = opts.enabled ?? IS_PRELAUNCH_BUILD;
+  state.enabled = opts.enabled ?? FUNNEL_ENABLED;
 }
 
 export function funnelMark(): FunnelMark | null {
