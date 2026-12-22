@@ -128,7 +128,14 @@ for (const file of files) {
 
 // ── 3. Сторінки: посилання, заголовки, мова, заглушки ──────────────────────────────────────────────────────────
 const resolves = (url) => {
-  const clean = url.split('#')[0].split('?')[0];
+  const raw = url.split('#')[0].split('?')[0];
+  // Адреса у файлі може бути закодованою (`%2B` замість `+` у назвах сцен): файл на диску — з розкодованим іменем.
+  let clean = raw;
+  try {
+    clean = decodeURIComponent(raw);
+  } catch {
+    /* лишаємо як є */
+  }
   if (clean === '') return true;
   if (fileSet.has(clean)) return true;
   return clean.endsWith('/')
