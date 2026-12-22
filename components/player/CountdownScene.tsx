@@ -76,7 +76,7 @@ export interface CountdownSceneProps {
 }
 
 export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, placeNotes }: CountdownSceneProps) {
-  if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} />;
+  if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} />;
   return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} placeNotes={placeNotes} />;
 }
 
@@ -93,6 +93,7 @@ export function WaitingScene({
   compact = false,
   onWatchLive,
   className,
+  artNode,
 }: {
   country: Pick<Country, 'name' | 'flagCode' | 'illustrationId'>;
   /** `startsAt`: мс epoch UTC; `null` чи 0 — початок невідомий. */
@@ -101,6 +102,8 @@ export function WaitingScene({
   compact?: boolean;
   onWatchLive?: () => void;
   className?: string;
+  /** Сцена набору країни замість листівки (повний сайт, `components/player/KitArt`). */
+  artNode?: ReactNode;
 }) {
   const t = useTranslations('player.scene');
   const titleId = useId();
@@ -119,7 +122,7 @@ export function WaitingScene({
       data-starts={startsAt ? 'known' : 'unknown'}
       className={cn('@container relative size-full min-h-player-min-height overflow-hidden bg-surface-raised', className)}
     >
-      <PostcardArt illustrationId={country.illustrationId} fill className="absolute inset-0 size-full" />
+      {artNode ?? <PostcardArt illustrationId={country.illustrationId} fill className="absolute inset-0 size-full" />}
       {/* Вузький кадр (телефон, вікно кімнати) — лише мітка, назва, початок і відлік; підзаголовок і примітка — від @lg. */}
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-background/70 p-3 text-center @lg:gap-3 @lg:p-8">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-highlight/60 bg-background/70 px-3 py-1 text-label-badge text-highlight">

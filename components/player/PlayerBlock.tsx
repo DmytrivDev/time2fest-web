@@ -51,7 +51,10 @@ import { useCoralWindowOpen } from '@/lib/overlay/coral';
 import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/sceneAudio';
 import { CountdownScene } from './CountdownScene';
+import { eventKitScene, kitSceneProps } from './KitArt';
 import { FacebookConsentCard } from './FacebookConsentCard';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { useNow } from '@/lib/time/TimeProvider';
 import { PlayerSlot } from './PlayerSlot';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
@@ -156,6 +159,7 @@ function VideoFallback({
   waiting,
   onWatchLive,
   placeNotes,
+  remote = false,
 }: {
   kind: VideoAreaKind;
   current: AirPlace | null;
@@ -163,8 +167,12 @@ function VideoFallback({
   waiting?: { title: string; startsAt: number | null };
   onWatchLive?: () => void;
   placeNotes?: string[];
+  /** Сторінка країни (пульт): традиції — карткою нижче, не на сцені (повний сайт, як time2fest.com). */
+  remote?: boolean;
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
+  const tCountry = useTranslations('prelaunch.country');
+  const minute = useNow({ granularity: 'minute' });
   if (kind === 'video') return null;
   if (kind === 'loading' || !current?.country) {
     return (
@@ -181,9 +189,17 @@ function VideoFallback({
     );
   }
   const zone = getData().zonesById.get(current.event.zoneId);
+  // Повний сайт (SPEC-22b): сцена набору країни, як на time2fest.com; до першої півночі сезону сцена без трансляції ще й
+  // каже «Ближче до святкування тут з’явиться трансляція» (з першої півночі — неправда: «трансляції тут немає»).
+  const kit = kitSceneProps(eventKitScene(current.event.id), '100vw');
+  const firstMidnight = FULL_SITE_BUILD ? Math.min(...getData().zones.map((z) => z.midnightMs)) : 0;
+  const preStart = FULL_SITE_BUILD && kind === 'countdown-scene' && !countdownMode && minute > 0 && minute < firstMidnight;
   return (
     <div data-video-area={kind} className="size-full">
       <CountdownScene
+        {...kit}
+        {...(FULL_SITE_BUILD && remote ? { traditions: false } : {})}
+        {...(preStart ? { note: tCountry('streamSoon') } : {})}
         country={current.country}
         cityName={eventTitle(current.city)}
         midnightMs={current.event.midnightMs}
@@ -319,7 +335,7 @@ export function PlayerBlock({
     <>
       <PlayerSlot
         id="main"
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} />}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} />}
       />
       {dock ? (
         <section aria-label={t('barLabel')} data-player-bar="" data-dock-above="" className={home.stickyBar}>

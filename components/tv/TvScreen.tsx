@@ -49,6 +49,7 @@ import { useGuestStore } from '@/stores/guest';
 import { useTvPrefs } from '@/stores/tv';
 import { TvKeyHints } from './TvKeyHints';
 import { TvScene } from './TvScene';
+import { eventKitScene, kitSceneProps } from '@/components/player/KitArt';
 import { TvSidebar, type TvPanel } from './TvSidebar';
 import { TvTimeline } from './TvTimeline';
 import type { TvCardAction } from './TvTimelineCard';
@@ -85,8 +86,11 @@ function useTvScale(ref: RefObject<HTMLDivElement | null>) {
   }, [ref]);
 }
 
-/** Що стоїть на місці плеєра, поки хост не показує відео. */
-function PlayerFallback({ ready, current, view }: { ready: boolean; current: AirPlace | null; view: string | undefined }) {
+/** `sizes` сцени набору (повний сайт; як у режимі вечірки передстарту). */
+const TV_SCENE_SIZES = '(max-width: 768px) 100vw, 70vw';
+
+/** Що стоїть на місці плеєра, поки хост не показує відео; повний сайт — зі сценою набору країни, як time2fest.com. */
+export function PlayerFallback({ ready, current, view }: { ready: boolean; current: AirPlace | null; view: string | undefined }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const player = useOptionalPlayer();
   if (!ready || !current?.country) return <Skeleton variant="player" className="size-full" />;
@@ -101,6 +105,7 @@ function PlayerFallback({ ready, current, view }: { ready: boolean; current: Air
       midnightMs={current.event.midnightMs}
       offsetMinutes={zone?.offsetMinutes ?? 0}
       variant={view === 'expected-scene' ? 'expected' : 'no-stream'}
+      art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES).artNode}
     />
   );
 }

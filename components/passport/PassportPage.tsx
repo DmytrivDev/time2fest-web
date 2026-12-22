@@ -31,6 +31,9 @@ import { stampEntry } from '@/components/stamp/StampBlock';
 import { useStamps, useUnconfirmedStamps } from '@/lib/api/hooks/passport';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
+import { eventKitScene, kitArt } from '@/components/player/KitArt';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { zoneFaceEvent } from '@/lib/scene/kitScene';
 import { zoneState } from '@time2fest/rules/time';
 import { formatClock, formatDurationShort, utcLabel } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
@@ -71,7 +74,21 @@ export interface PassportPageProps {
   zoneLabel?: () => string;
 }
 
-export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPageProps = {}) {
+/**
+ * Повний сайт (SPEC-22b, як time2fest.com): «Наступний штамп» поясу — місто й сцена набору країни обличчя поясу
+ * (`zoneFaceEvent`: головне святкування, без Росії й Білорусі); сцени немає — синій прямокутник. Демо — як було.
+ */
+const fullNextPlaceName = (zoneId: string): string | undefined => {
+  const e = zoneFaceEvent(getData(), zoneId);
+  return e ? getData().citiesById.get(e.cityId)?.name.uk : undefined;
+};
+const fullNextScene = (zoneId: string): ReactNode => kitArt(eventKitScene(zoneFaceEvent(getData(), zoneId)?.id));
+
+export function PassportPage({
+  nextPlaceName = FULL_SITE_BUILD ? fullNextPlaceName : undefined,
+  zoneLabel,
+  nextScene = FULL_SITE_BUILD ? fullNextScene : undefined,
+}: PassportPageProps = {}) {
   const t = useTranslations('passport');
   const tMap = useTranslations('passport.map');
   const tStamp = useTranslations('windows.achievement');

@@ -24,6 +24,7 @@ import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from '@/lib/pl
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import { getData } from '@/lib/data/load';
 import { WaitingScene } from '@/components/player/CountdownScene';
+import { eventKitScene, kitSceneProps } from '@/components/player/KitArt';
 import { useGuestStore } from '@/stores/guest';
 import { ResumeCard } from './RoomGrid';
 
@@ -40,6 +41,8 @@ export const roomPlayers = {
   },
 };
 
+/** `sizes` сцени набору у вікні кімнати (повний сайт): вікно — частина сітки, як макет передстарту. */
+const ROOM_SCENE_SIZES = '(max-width: 768px) 100vw, 40vw';
 const FRAME = 'relative aspect-video w-full min-h-player-min-height min-w-player-min-height overflow-hidden bg-surface';
 
 export interface RoomWindowPlayerProps {
@@ -217,7 +220,7 @@ export function RoomWindowPlayer({
   if (waiting && country) {
     fallback = (
       <div className={FRAME}>
-        <WaitingScene compact country={country} waitingFor={{ title, startsAt }} className="absolute inset-0" />
+        <WaitingScene compact country={country} waitingFor={{ title, startsAt }} className="absolute inset-0" artNode={kitSceneProps(eventKitScene(eventId), ROOM_SCENE_SIZES).artNode} />
       </div>
     );
   } else if (!started) {
