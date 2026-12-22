@@ -126,3 +126,39 @@ describe('edge Worker: robots.txt дзеркала', () => {
     expect(await main.text()).toContain('static');
   });
 });
+
+describe('edge Worker: лічильник воронки POST /api/step (перенесено з передстарту, 2026-12-22)', () => {
+  const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
+  const step = (e: EdgeEnv) =>
+    go(
+      `${MAIN}/api/step`,
+      {
+        method: 'POST',
+        body: 'c=camp&a=ad1&s=entry',
+        headers: { 'user-agent': UA, 'sec-fetch-site': 'same-origin', origin: MAIN, 'content-type': 'text/plain' },
+      },
+      e,
+    );
+
+  it('пише одну точку у FUNNEL і не йде на сервер', async () => {
+    const points: unknown[] = [];
+    let origin = 0;
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      origin += 1;
+      return new Response('origin');
+    }) as typeof fetch;
+    try {
+      const res = await step(env({ ORIGIN_URL: 'https://o.example', T2F_EDGE_SECRET: 's', FUNNEL: { writeDataPoint: (p) => void points.push(p) } }));
+      expect(res.status).toBe(204);
+      expect(points).toEqual([{ blobs: ['camp', 'ad1', 'entry'], doubles: [1], indexes: ['camp'] }]);
+      expect(origin).toBe(0);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('без прив’язки FUNNEL (дзеркало, тести) — 204 без запису', async () => {
+    expect((await step(env())).status).toBe(204);
+  });
+});

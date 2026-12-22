@@ -10,6 +10,7 @@ import { authStyles as a } from '@/components/auth/AuthParts';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { usePassStore } from '@/stores/pass';
+import { funnelStep } from '@/lib/analytics/funnel';
 import ps from '@/components/pass/pass.module.css';
 import g from './gift.module.css';
 
@@ -44,6 +45,8 @@ export function GiftSteps({ compact = false }: { compact?: boolean }) {
 
 /** Картка оформлення - у режимі подарунка й на екрані (десктоп - праворуч угорі, телефон - над пасом). */
 function openGiftCard() {
+  // Лічильник воронки: «Купити в подарунок» — теж кнопка паса.
+  funnelStep('cta');
   const st = usePassStore.getState();
   // Щойно оплачений пас чи подарунок - спершу назад до форми, далі новий подарунок.
   if (st.phase === 'success' || st.phase === 'giftReady') st.reset();

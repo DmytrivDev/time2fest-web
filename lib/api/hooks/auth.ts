@@ -6,6 +6,7 @@
  * `hydrated && useAuthStore.user`), а сервіс тихо оновлює. Пас — лише `session.hasPass` (не окремий стан гостя).
  * Дії асинхронні й повертають `ApiResult` — крок вікна вирішує компонент (`useAuthFlow`).
  */
+import { funnelStep, withFunnelMark } from '@/lib/analytics/funnel';
 import { useSyncExternalStore } from 'react';
 import type { AuthIntent, DevCode, Session } from '../contracts/auth';
 import type { Profile, ProfilePatch } from '../contracts/profile';
@@ -47,10 +48,17 @@ export function hasPassNow(): boolean {
 
 export const authActions = {
   /** Надіслати код із 6 цифр на пошту (вхід і створення акаунта). */
-  requestCode: (email: string, intent: AuthIntent) => getService('auth').requestCode(email, intent),
+  requestCode: (email: string, intent: AuthIntent) => {
+    funnelStep('signin');
+    return getService('auth').requestCode(email, intent);
+  },
   /** Перевірити код і увійти. */
   verifyCode: (email: string, code: string) => getService('auth').verifyCode(email, code),
-  google: (opts: { returnPath: string; signal?: AbortSignal }) => getService('auth').google(opts),
+  // Лічильник воронки (передстарт): крок «вхід» і мітка вкладки в адресі повернення від Google (`lib/analytics/funnel`).
+  google: (opts: { returnPath: string; signal?: AbortSignal }) => {
+    funnelStep('signin');
+    return getService('auth').google({ ...opts, returnPath: withFunnelMark(opts.returnPath) });
+  },
   signOut: () => getService('auth').signOut(),
   /** Свіжа сесія від сервісу (сторінка входу: «уже увійшов — далі»). */
   session: () => getService('auth').session(),

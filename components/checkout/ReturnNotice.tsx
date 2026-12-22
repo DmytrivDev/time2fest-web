@@ -29,6 +29,7 @@ import { useSitePath } from '@/lib/auth/paths';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { trackPassPurchase } from '@/lib/analytics/track';
+import { funnelPaid } from '@/lib/analytics/funnel';
 import { usePassStore } from '@/stores/pass';
 
 /** Прочитати й прибрати параметр з адреси (раз після монтування — статичний експорт не знає параметрів). */
@@ -174,7 +175,10 @@ function OrderNotice({
   // Подія GA4 `purchase` — лише коли сервер підтвердив оплату паса (раз на замовлення, `trackPassPurchase`).
   const paidPass = state.kind === 'paid' && state.order?.product?.kind === 'pass' ? state.order : null;
   useEffect(() => {
-    if (paidPass) trackPassPurchase(paidPass.id, paidPass.price);
+    if (paidPass) {
+      trackPassPurchase(paidPass.id, paidPass.price);
+      funnelPaid(paidPass.id);
+    }
   }, [paidPass]);
   // Подарунок оплачено (SPEC-26): картка одразу показує «Подарунок готовий» — замовлення вже не серед незавершених,
   // тож вікно паса саме про нього не дізнається (правка власника 2026-12-19).

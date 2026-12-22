@@ -101,6 +101,7 @@
       "routes": [{ "pattern": "time2fest.com", "custom_domain": true }],
       "triggers": { "crons": ["* * * * *"] },
       "r2_buckets": [{ "binding": "OPS_BUCKET", "bucket_name": "time2fest-prod-ops" }],
+      "analytics_engine_datasets": [{ "binding": "FUNNEL", "dataset": "t2f_funnel" }],
       "vars": { "EDGE_ENV": "production", "ORIGIN_URL": "https://o.time2fest.com", "OPS_R2_PREFIX": "production/" }
     }
   }

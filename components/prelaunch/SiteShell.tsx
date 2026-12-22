@@ -12,6 +12,7 @@ import { LangHint } from './LangHint';
 import { NavProgress } from './NavProgress';
 import { GoogleConsentSync } from './GoogleConsentSync';
 import { GaClickEvents } from './GaClickEvents';
+import { FunnelCounter } from './FunnelCounter';
 import { PlerdyLoader } from './PlerdyLoader';
 import { MetaPixelLoader } from './MetaPixelLoader';
 import { LangPathContext } from './LangSwitch';
@@ -130,6 +131,8 @@ export function SiteShell({
             <MetaPixelLoader />
             <GoogleConsentSync />
             <GaClickEvents />
+            {/* Знеособлений лічильник воронки реклами без cookies і сховища (2026-12-22). */}
+            <FunnelCounter />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

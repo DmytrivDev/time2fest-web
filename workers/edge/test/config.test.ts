@@ -113,4 +113,12 @@ describe('wrangler.json', () => {
     expect((config.env.production as { name?: string }).name).toBe('t2f-prelaunch');
     for (const name of ['test', 'rehearsal', 'prelaunch'] as const) expect((config.env[name] as { name?: string }).name).toBeUndefined();
   });
+  it('лічильник воронки (2026-12-22): FUNNEL лише в production, той самий датасет, що в передстарті', () => {
+    const pre = JSON.parse(readFileSync(new URL('../../prelaunch/wrangler.json', import.meta.url), 'utf8')) as {
+      analytics_engine_datasets?: unknown;
+    };
+    expect(config.env.production!.analytics_engine_datasets).toEqual(pre.analytics_engine_datasets);
+    expect(config.env.production!.analytics_engine_datasets).toEqual([{ binding: 'FUNNEL', dataset: 't2f_funnel' }]);
+    for (const name of ['test', 'rehearsal', 'prelaunch'] as const) expect(config.env[name]!.analytics_engine_datasets, name).toBeUndefined();
+  });
 });

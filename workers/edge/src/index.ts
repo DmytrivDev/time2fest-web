@@ -1,5 +1,6 @@
 // Worker entry. The only file that touches `request.cf` and the runtime globals.
 import type { EdgeEnv } from './env';
+import { FUNNEL_PATH, funnel } from './funnel';
 import { handle } from './handler';
 import { runOriginCheck } from './originCheck';
 import { prelaunchRoutes } from './prelaunchRoutes';
@@ -14,6 +15,8 @@ interface EdgeContext {
 export default {
   async fetch(req: Request, env: EdgeEnv, ctx: EdgeContext): Promise<Response> {
     const url = new URL(req.url);
+    // Лічильник воронки реклами (перенесено з передстарту, 2026-12-22): обробляється тут, на сервер не йде.
+    if (url.pathname === FUNNEL_PATH) return funnel(req, env, url);
     const cache = optionalCache();
     const cf = (req as { cf?: { country?: string } }).cf;
     // Маршрути передстартового сайту (SPEC-22b): до статики; `/api` лишається за `handle`.

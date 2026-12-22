@@ -14,12 +14,14 @@
 //      `/api/time` — годинник краю, публічні адреси (`PUBLIC_ROUTES`) — кеш краю, лише потім проксі (S17-10).
 //   4) /calendar/<uid>.ics?… — подія для «Календаря» на iPhone (передстарт 1.8, `calendar.ts`).
 //   5) /<мова?>/s/<id> — чужий графік за коротким посиланням (2026-12-18, `shareRoute.js`): HTML сторінки /<мова?>/s/.
+//   6) POST /api/step — знеособлений лічильник воронки реклами (`workers/edge/src/funnel.ts`, 2026-12-22): лише тут, на сервер не йде.
 // На будь-якому хості, крім time2fest.com, додає X-Robots-Tag: noindex (технічна адреса *.workers.dev).
 import { handle } from '../../edge/src/handler';
 import { defaultCache } from '../../edge/src/publicCache';
 import { prelaunchRoutes } from '../../edge/src/prelaunchRoutes';
 import { notFound, unavailable } from '../../edge/src/responses';
 import { applyRobots } from '../../edge/src/robots';
+import { FUNNEL_PATH, funnel } from '../../edge/src/funnel';
 
 // Уся логіка пунктів 1, 2, 4, 5 живе в `workers/edge/src` (SPEC-22b M1): один код для обох Worker-ів.
 // Тут лишається лише `/api` (власна обгортка з ORIGIN_URL) і noindex поза головним хостом.
@@ -51,12 +53,13 @@ async function api(request, env, pathname, ctx) {
 export default {
   /**
    * @param {Request} request
-   * @param {{ ASSETS: { fetch(req: Request): Promise<Response> }, ORIGIN_URL?: string, T2F_EDGE_SECRET?: string }} env
+   * @param {{ ASSETS: { fetch(req: Request): Promise<Response> }, ORIGIN_URL?: string, T2F_EDGE_SECRET?: string, FUNNEL?: import('../../edge/src/funnel').FunnelDataset }} env
    * @param {{ waitUntil(work: Promise<unknown>): void }} [ctx]
    * @returns {Promise<Response>}
    */
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === FUNNEL_PATH) return funnel(request, env, url);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return api(request, env, url.pathname, ctx);
     const routed = prelaunchRoutes(request, env, url);
     if (routed) return applyRobots(await routed, url, undefined);
