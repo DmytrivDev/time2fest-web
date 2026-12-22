@@ -12,6 +12,7 @@ import { siteBucketOf, type EdgeCache, type EdgeDeps, type EdgeEnv } from './env
 import { proxy } from './proxy';
 import { redButtonState } from './redButton';
 import { unavailable } from './responses';
+import { shareOnce, type Slots } from './shareOnce';
 
 /** Same values as `SITE_SOURCE_HEADER` / `SITE_VERSION_HEADER` in `packages/contracts/src/site.ts` (a test pins them). */
 export const SOURCE_HEADER = 'x-t2f-source';
@@ -62,19 +63,25 @@ export function optionalCache(): EdgeCache | undefined {
 export const PUBLIC_ORIGIN_BUDGET_MS = 1500;
 /** One R2 fallback read per key per isolate per this window (the memo keeps "absent" too). */
 export const R2_COPY_MEMO_MS = 10_000;
+/** Past this an R2 read of another request counts as lost. */
+const R2_READ_BUDGET_MS = 1_000;
 /** The only client headers a shared public answer's origin request carries; `proxy()` adds its own on top. */
 const FORWARDED_HEADERS = ['accept', 'user-agent', 'cf-connecting-ip'] as const;
 
-/** Route keys whose background refresh is in flight in this isolate (one at a time per route). */
-const refreshing = new Set<string>();
-/** Cache-miss origin calls in flight in this isolate, one per cache key: every waiter gets the same answer. */
-const inflight = new Map<string, Promise<PublicBody | null>>();
-/** R2 fallback reads per bucket key: started at `at` (edge clock), shared by every request in the window. */
-const r2Memo = new Map<string, { at: number; state: Promise<PublicBody | null> }>();
+/** Background refreshes of this isolate by route key: when each started (one at a time per route; a lost one expires). */
+const refreshing = new Map<string, number>();
+/** A refresh older than this is lost (its request ended early) and no longer blocks the next one. */
+export const REFRESH_LOST_MS = 5_000;
+/** Cache-miss origin calls in flight in this isolate, one per cache key: every waiter gets the same value (`shareOnce`). */
+const inflight: Slots<PublicBody | null> = new Map();
+/** R2 fallback reads per bucket key: the finished value read at `at` (edge clock), and the reads in flight. */
+const r2Memo = new Map<string, { at: number; body: PublicBody | null }>();
+const r2Inflight: Slots<PublicBody | null> = new Map();
 
 /** Forgets the isolate state of this module (tests only: every test is a "fresh isolate"). */
 export function resetPublicCacheMemo(): void {
   r2Memo.clear();
+  r2Inflight.clear();
   inflight.clear();
   refreshing.clear();
 }
@@ -111,8 +118,9 @@ export async function servePublic(
   const copy = deps.cache ? await readCopy(deps.cache, key, deps.now()) : null;
   if (copy && copy.age <= route.freshMs) return answer(copy.body, copy.version, 'cache');
   if (copy && copy.age <= route.freshMs + route.staleMs) {
-    if (origin && !refreshing.has(route.key)) {
-      refreshing.add(route.key);
+    const started = refreshing.get(route.key);
+    if (origin && (started === undefined || Date.now() - started > REFRESH_LOST_MS)) {
+      refreshing.set(route.key, Date.now());
       const work = fetchOrigin(req, key, route, origin, deps)
         .then((fresh) => (fresh ? store(deps, key, route, fresh) : undefined))
         .catch(() => undefined)
@@ -153,17 +161,17 @@ function originOnce(
   origin: NonNullable<Origin>,
   deps: EdgeDeps,
 ): Promise<PublicBody | null> {
-  const running = inflight.get(key.url);
-  if (running) return running;
-  const work = fetchOrigin(req, key, route, origin, deps)
-    .then(async (fresh) => {
-      if (fresh) await store(deps, key, route, fresh).catch(() => undefined);
-      return fresh;
-    })
-    .catch(() => null)
-    .finally(() => inflight.delete(key.url));
-  inflight.set(key.url, work);
-  return work;
+  return shareOnce(inflight, key.url, PUBLIC_ORIGIN_BUDGET_MS + 500, () => {
+    const work = fetchOrigin(req, key, route, origin, deps)
+      .then(async (fresh) => {
+        if (fresh) await store(deps, key, route, fresh).catch(() => undefined);
+        return fresh;
+      })
+      .catch(() => null);
+    // The call outlives a client that leaves: its answer still reaches the cache and the followers.
+    if (deps.waitUntil) deps.waitUntil(work.then(() => undefined));
+    return work;
+  });
 }
 
 /**
@@ -272,13 +280,14 @@ async function readR2(env: EdgeEnv, route: PublicRoute, now: number): Promise<Pu
   if (!site) return null;
   const full = `${site.prefix}${route.r2Copy}`;
   const memo = r2Memo.get(full);
-  let state: Promise<PublicBody | null>;
-  if (memo && now >= memo.at && now - memo.at < R2_COPY_MEMO_MS) state = memo.state;
-  else {
-    state = readR2Object(site.bucket, full, guardOf(route));
-    r2Memo.set(full, { at: now, state });
-  }
-  const body = await state;
+  const body =
+    memo && now >= memo.at && now - memo.at < R2_COPY_MEMO_MS
+      ? memo.body
+      : await shareOnce(r2Inflight, full, R2_READ_BUDGET_MS, async () => {
+          const read = await readR2Object(site.bucket, full, guardOf(route));
+          r2Memo.set(full, { at: now, body: read });
+          return read;
+        });
   return body && route.r2MaxAgeMs !== undefined && !youngEnough(body, now, route.r2MaxAgeMs) ? null : body;
 }
 
