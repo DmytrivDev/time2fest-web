@@ -22,12 +22,19 @@
       "/s/*",
       "/uk/s/*",
       "/es/s/*",
-      "/fr/s/*"
+      "/fr/s/*",
+      "/pass/",
+      "/uk/pass/",
+      "/es/pass/",
+      "/fr/pass/"
     ]
   },
   "vars": {
     "ORIGIN_URL": "https://o.time2fest.com"
   },
+  "kv_namespaces": [
+    { "binding": "SITE_STATE", "id": "a0598afd8a5b47498ac84d7d8b333151" }
+  ],
   "analytics_engine_datasets": [
     { "binding": "FUNNEL", "dataset": "t2f_funnel" }
   ],

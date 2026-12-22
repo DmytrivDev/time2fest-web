@@ -22,8 +22,11 @@ const STEPS: readonly { n: 1 | 2 | 3 | 4; icon: IconName }[] = [
 ];
 
 /** 4 кроки подарунка: у секції - плитками в ряд (телефон - стовпчиком), у вікні - стовпчиком (`compact`). */
-export function GiftSteps({ compact = false }: { compact?: boolean }) {
+export function GiftSteps({ compact = false, picked = false }: { compact?: boolean; picked?: boolean }) {
   const t = useTranslations('gift.steps');
+  const th = useTranslations('gift.hero');
+  // «У подарунок» уже вибрано (`#gift`) — перший крок одразу про імена.
+  const text = (key: 's1t' | 's1' | 's2t' | 's2' | 's3t' | 's3' | 's4t' | 's4') => (picked && (key === 's1t' || key === 's1') ? th(key) : t(key));
   return (
     <ol className={cn(g.giftSteps, compact && g.giftStepsCompact)} data-row="gift-steps">
       {STEPS.map(({ n, icon }) => (
@@ -33,9 +36,9 @@ export function GiftSteps({ compact = false }: { compact?: boolean }) {
           </span>
           <span className={g.giftStepBody}>
             <span className={g.giftStepTitle}>
-              <span className={g.giftStepNum}>{n}.</span> {t(`s${n}t`)}
+              <span className={g.giftStepNum}>{n}.</span> {text(`s${n}t`)}
             </span>
-            <span className={g.giftStepText}>{t(`s${n}`)}</span>
+            <span className={g.giftStepText}>{text(`s${n}`)}</span>
           </span>
         </li>
       ))}
@@ -44,7 +47,7 @@ export function GiftSteps({ compact = false }: { compact?: boolean }) {
 }
 
 /** Картка оформлення - у режимі подарунка й на екрані (десктоп - праворуч угорі, телефон - над пасом). */
-function openGiftCard() {
+export function openGiftCard() {
   // Лічильник воронки: «Купити в подарунок» — теж кнопка паса.
   funnelStep('cta');
   const st = usePassStore.getState();
@@ -61,11 +64,13 @@ function openGiftCard() {
   );
 }
 
-export function GiftSection() {
+/** `hero` — на сторінці є перший екран подарунка (`GiftHero`, `#gift` — його); `gift` — сторінку відкрито по подарунок. */
+export function GiftSection({ hero = false, gift = false }: { hero?: boolean; gift?: boolean }) {
+  const th = useTranslations('gift.hero');
   const t = useTranslations('gift.section');
   return (
     <section
-      id="gift"
+      id={hero ? 'gift-how' : 'gift'}
       aria-labelledby="pass-gift-title"
       className={g.giftSection}
       data-block="pass-gift"
@@ -78,21 +83,23 @@ export function GiftSection() {
       <div className={g.giftHead}>
         <div>
           <h2 id="pass-gift-title" className={ps.perksTitle}>
-            {t('title')}
+            {gift ? th('howTitle') : t('title')}
           </h2>
           <p className={g.giftLead}>{t('lead')}</p>
         </div>
-        <button
-          type="button"
-          className={cn('t2f-focus', a.btn, a.ghost, g.giftCta)}
-          onClick={openGiftCard}
-          data-action="gift-buy"
-        >
-          <Icon name="party" size={18} />
-          {t('cta')}
-        </button>
+        {gift ? null : (
+          <button
+            type="button"
+            className={cn('t2f-focus', a.btn, a.ghost, g.giftCta)}
+            onClick={openGiftCard}
+            data-action="gift-buy"
+          >
+            <Icon name="party" size={18} />
+            {t('cta')}
+          </button>
+        )}
       </div>
-      <GiftSteps />
+      <GiftSteps picked={gift} />
     </section>
   );
 }

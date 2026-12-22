@@ -15,9 +15,11 @@
 //   4) /calendar/<uid>.ics?… — подія для «Календаря» на iPhone (передстарт 1.8, `calendar.ts`).
 //   5) /<мова?>/s/<id> — чужий графік за коротким посиланням (2026-12-18, `shareRoute.js`): HTML сторінки /<мова?>/s/.
 //   6) POST /api/step — знеособлений лічильник воронки реклами (`funnel.ts`, 2026-12-22): лише тут, на сервер не йде.
+//   7) /<мова?>/pass/ — вимикач першого екрана подарунка (KV `gift-hero`, `workers/edge/src/giftHero.ts`, 2026-12-22).
 // На будь-якому хості, крім time2fest.com, додає X-Robots-Tag: noindex (технічна адреса *.workers.dev).
 import { handle } from '../../edge/src/handler';
 import { defaultCache } from '../../edge/src/publicCache';
+import { isPassPage, passPage } from '../../edge/src/giftHero';
 import { notFound, unavailable } from '../../edge/src/responses';
 import { calendar } from './calendar';
 import { shareRoute } from './shareRoute';
@@ -100,7 +102,7 @@ async function api(request, env, pathname, ctx) {
 export default {
   /**
    * @param {Request} request
-   * @param {{ ASSETS: { fetch(req: Request): Promise<Response> }, ORIGIN_URL?: string, T2F_EDGE_SECRET?: string, FUNNEL?: import('./funnel').FunnelDataset }} env
+   * @param {{ ASSETS: { fetch(req: Request): Promise<Response> }, ORIGIN_URL?: string, T2F_EDGE_SECRET?: string, FUNNEL?: import('./funnel').FunnelDataset, SITE_STATE?: import('../../edge/src/giftHero').FlagKv }} env
    * @param {{ waitUntil(work: Promise<unknown>): void }} [ctx]
    * @returns {Promise<Response>}
    */
@@ -108,6 +110,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === FUNNEL_PATH) return funnel(request, env, url);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return api(request, env, url.pathname, ctx);
+    if (isPassPage(request, url)) return passPage(request, env.SITE_STATE, (r) => env.ASSETS.fetch(r));
     if (url.pathname.startsWith('/media/hero/')) return media(request, env, url);
     if (url.pathname.startsWith('/calendar/')) return calendar(request, url);
     const shared = shareRoute(request, env, url);
