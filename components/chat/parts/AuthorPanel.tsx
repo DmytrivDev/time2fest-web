@@ -28,6 +28,9 @@ import { Flag } from '@/components/primitives/Flag';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { Icon } from '@/components/primitives/Icon';
 import { useChatColumn } from '@/components/shell/OverlayManager';
+import { StreamerChannel } from '@/components/streamers/StreamerChannel';
+import { StreamerFace, StreamerTick } from '@/components/streamers/StreamerFace';
+import { useStreamer } from '@/lib/api/hooks/streamers';
 import type { AuthorPathInfo } from '@/lib/api/contracts/chat';
 import { pathSummary, routeCities, type PathPoint } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
@@ -108,6 +111,8 @@ export function AuthorPanel({
   const common = useTranslations('common');
   const column = useChatColumn();
   const isMine = !!author.isMine;
+  // Стрімер (SPEC-27): картинка, галочка й канал над шляхом.
+  const streamer = useStreamer(author.id);
   // Шлях з адаптера: `undefined` — ще вантажиться (скелет), перечитуємо кожні 300 мс, але не довше 10 с (далі — порожній шлях).
   const [info, setInfo] = useState<AuthorPathInfo | undefined>(() => (readPath && !isMine ? readPath() : undefined));
   const [gaveUp, setGaveUp] = useState(false);
@@ -151,12 +156,17 @@ export function AuthorPanel({
     <div data-window="O-AUTHOR" data-pass={hasPass ? 'yes' : 'no'} data-author-compact={column ? 'false' : 'true'} className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
       <div className="t2f-chat-log t2f-author-body" data-row="body">
         <header className="flex items-center gap-3">
-          <Flag code={author.flagCode} size="xl" name={countryName} decorative={!countryName} />
+          {streamer ? (
+            <StreamerFace avatar={streamer.avatar} flagCode={author.flagCode} size="xl" name={countryName} />
+          ) : (
+            <Flag code={author.flagCode} size="xl" name={countryName} decorative={!countryName} />
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2">
               <h2 tabIndex={-1} className="t2f-author-nick">
                 {author.nick}
               </h2>
+              {streamer ? <StreamerTick size="lg" /> : null}
               {isMine && onEditProfile ? (
                 <button
                   type="button"
@@ -189,6 +199,7 @@ export function AuthorPanel({
           </div>
         </header>
 
+        {streamer?.channel ? <StreamerChannel channel={streamer.channel} /> : null}
 
         <section aria-labelledby="author-path-title" className="flex min-w-0 flex-col gap-2" data-row="path">
             <div>

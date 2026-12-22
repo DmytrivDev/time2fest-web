@@ -10,20 +10,27 @@ import { SegmentedControl, type SegmentOption } from '@/components/primitives/Se
 import { getData } from '@/lib/data/load';
 import type { RoomKey } from '@/components/chat/hooks/useChatPanelRoom';
 
+/** Вкладка чату: кімната чи «Стрімери» (SPEC-27). */
+export type ChatTab = RoomKey | 'streamers';
+
 export function ChatRoomSwitcher({
   country,
   countries,
   onCountryChange,
   activeKey,
   onRoomChange,
+  streamers,
 }: {
   country?: { iso: string; name: string };
   countries?: { iso: string; name: string }[];
   onCountryChange?: (iso: string) => void;
-  activeKey: RoomKey;
-  onRoomChange: (key: RoomKey) => void;
+  activeKey: ChatTab;
+  onRoomChange: (key: ChatTab) => void;
+  /** Скільки стрімерів зараз на сайті; без значення вкладки немає. */
+  streamers?: number;
 }) {
   const t = useTranslations('chat');
+  const ts = useTranslations('streamer.chat');
   const multi = !!countries && countries.length > 1 && !!country;
   const options: SegmentOption[] = [
     { value: 'world', label: t('roomWorld') },
@@ -49,12 +56,13 @@ export function ChatRoomSwitcher({
           } satisfies SegmentOption,
         ]
       : []),
+    ...(streamers === undefined ? [] : [{ value: 'streamers', label: ts('tab'), count: streamers, ariaLabel: ts('tabAria', { count: streamers }) }]),
   ];
   return (
     <SegmentedControl
       label={t('roomsLabel')}
       value={activeKey}
-      onValueChange={(v) => onRoomChange(v as RoomKey)}
+      onValueChange={(v) => onRoomChange(v as ChatTab)}
       options={options}
     />
   );

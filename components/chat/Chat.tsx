@@ -75,6 +75,8 @@ export interface ChatProps {
    * без смуги «Стрічку зупинено». Повна кімната цього не використовує.
    */
   staticFeed?: boolean;
+  /** Вкладка поверх стрічки («Стрімери», SPEC-27): стрічка лишається на місці, але прихована - без стрибка прокрутки. */
+  cover?: ReactNode;
   className?: string;
 }
 
@@ -98,6 +100,7 @@ export function Chat({
   messageActions,
   announceNew = false,
   staticFeed = false,
+  cover,
   className,
 }: ChatProps) {
   const t = useTranslations('chat');
@@ -154,7 +157,7 @@ export function Chat({
         headerExtra={headerExtra}
         collapseMode={collapseMode}
         manualPause={manualPause}
-        pauseDisabled={state !== 'live'}
+        pauseDisabled={state !== 'live' || !!cover}
         onTogglePause={() => setManualPause((v) => !v)}
         toVideo={toVideo}
         onHide={onHide}
@@ -170,7 +173,7 @@ export function Chat({
         onRules={onRules}
       />
       )}
-      {!down && !staticFeed && !settingsOpen && (manualPause || (scrolledUp && !(inlineMenu && menuMessage))) ? (
+      {!down && !cover && !staticFeed && !settingsOpen && (manualPause || (scrolledUp && !(inlineMenu && menuMessage))) ? (
         <p role="status" className="t2f-chat-pausednote" data-row="paused">
           <Icon name="pause" size={14} strokeWidth={2} />
           {t('pausedNote')}
@@ -180,7 +183,7 @@ export function Chat({
 
       {state === 'unavailable' ? (
         <ChatUnavailable onHide={onHide} onToEvents={onToEvents} collapseMode={collapseMode} />
-      ) : state === 'l' ? (
+      ) : state === 'l' && !cover ? (
         <ChatLoading />
       ) : settings && settingsOpen ? (
         <div ref={settingsBoxRef} className="relative flex min-h-0 flex-1 flex-col">
@@ -209,8 +212,10 @@ export function Chat({
             onBlur={(e) => {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
             }}
+            inert={!!cover}
             className={cn(
               't2f-focus t2f-chat-log min-h-0 flex-1 overflow-x-hidden',
+              cover ? 'invisible' : undefined,
               // Статична стрічка — від верху (жива притиснута до низу: `justify-end` у `ChatFeed`).
               staticFeed ? 'overflow-y-hidden [&>ol]:justify-start' : 'overflow-y-auto',
             )}
@@ -236,7 +241,8 @@ export function Chat({
             )}
           </div>
           {/* Пауза (`Phone-Chat-Paused`): лише «Нові повідомлення N ↓» поверх стрічки (absolute) — висота не змінюється. */}
-          {menu && menuMessage && !inlineMenu ? (
+          {cover}
+          {!cover && menu && menuMessage && !inlineMenu ? (
             <MessageMenu
               key={menuMessage.id}
               message={menuMessage}
@@ -251,12 +257,12 @@ export function Chat({
               onTranslateLocked={messageActions?.onTranslateLocked}
             />
           ) : null}
-          {paused && !(manualPause || scrolledUp) ? (
+          {!cover && paused && !(manualPause || scrolledUp) ? (
             <p role="status" className="sr-only" data-row="paused">
               {t('pausedNote')}
             </p>
           ) : null}
-          {paused && newCount > 0 && !(inlineMenu && menuMessage) ? (
+          {!cover && paused && newCount > 0 && !(inlineMenu && menuMessage) ? (
             <button
               type="button"
               onClick={jumpToUnseen}
@@ -269,7 +275,7 @@ export function Chat({
           ) : null}
         </div>
       )}
-      {state === 'live' || state === 'empty' ? composer : null}
+      {state === 'live' || state === 'empty' || (cover && !down) ? composer : null}
     </div>
   );
 }

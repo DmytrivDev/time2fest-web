@@ -27,6 +27,8 @@ import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { PassMark } from '@/components/primitives/PassMark';
+import { StreamerFace, StreamerTick } from '@/components/streamers/StreamerFace';
+import { useStreamer } from '@/lib/api/hooks/streamers';
 import { TierMeta } from '@/components/toast/ToastBubble';
 import type { Author, ChatMessage, Country, Gender, SystemPayload } from '@/lib/data/types';
 import { getData } from '@/lib/data/load';
@@ -235,6 +237,8 @@ export function Message({
 }: MessageProps) {
   const t = useTranslations('chat');
   const met = useTranslations('met');
+  // Стрімер (SPEC-27): картинка замість прапора й галочка; решта людей - без змін.
+  const streamer = useStreamer(message.author?.deleted ? undefined : message.author?.id);
   const time = formatClock(message.createdAt);
 
   // Видалене автором: тонкий рядок замість повідомлення — бачать усі (своє — «Твоє повідомлення видалено»).
@@ -479,11 +483,12 @@ export function Message({
             {/* Ціль 44 px невидима; наведення — підсвітка всього рядка повідомлення, фокус — рамка лише навколо
                 прапора й імені (раніше підсвітка 44-піксельної цілі заходила на попереднє повідомлення). */}
             <span className={cn('t2f-nick-label inline-flex items-center gap-1.5 rounded-sm', held && 'opacity-55')}>
-              <Flag code={a.flagCode} size="xs" decorative />
+              {streamer ? <StreamerFace avatar={streamer.avatar} flagCode={a.flagCode} /> : <Flag code={a.flagCode} size="xs" decorative />}
               <span className="t2f-nick-name">{a.nick}</span>
             </span>
           </button>
         ) : null}
+        {streamer ? <StreamerTick /> : null}
         {pass ? <PassMark /> : null}
         {message.toast ? (
           <span data-toast-badge="" className="t2f-toast-badge">
