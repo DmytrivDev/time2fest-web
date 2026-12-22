@@ -6,6 +6,7 @@ import { getLocale, getMessages } from 'next-intl/server';
 import { ReducedMotionScript } from '@/lib/a11y/ReducedMotionHeadScript';
 import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { ApiGuard } from '@/lib/api/ApiGuard';
+import { StreamerBeat } from '@/components/streamers/StreamerBeat';
 import { MarketingTags } from '@/components/site/MarketingTags';
 import { FunnelCounter } from '@/components/prelaunch/FunnelCounter';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
@@ -74,7 +75,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ReducedMotionSync />
         <NextIntlClientProvider locale={locale} messages={withoutToastTexts(messages)}>
           {/* Запобіжник шва: у збірці `http` без бекенду — «сервер недоступний», а не імітація. */}
-          <ApiGuard>{children}</ApiGuard>
+          <ApiGuard>
+            {children}
+            {/* SPEC-27: стрімер «на сайті», поки відкрита будь-яка сторінка; решті людей - нічого. */}
+            <StreamerBeat />
+          </ApiGuard>
           {/* Plerdy, Meta Pixel, згода для тегу Google — лише збірка для домену, лише зі згодою (SPEC-22b M2). */}
           {SITE_INDEX_BUILD ? <MarketingTags /> : null}
           {/* Знеособлений лічильник воронки (без cookies і сховища): у передстарті — у SiteShell, тут — повний сайт. */}

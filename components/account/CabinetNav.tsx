@@ -12,6 +12,7 @@ import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
 import { CLOSE_MS } from '@/components/shell/OverlayManager';
 import { authActions } from '@/lib/api/hooks/auth';
 import { useStamps } from '@/lib/api/hooks/passport';
+import { useMyStreamer } from '@/lib/api/hooks/streamers';
 import { hasSitePage, useSitePath } from '@/lib/auth/paths';
 import { SECTIONS, type SectionId } from './accountSections';
 import s from './account.module.css';
@@ -21,6 +22,7 @@ export function CabinetNav({ active, hasPass, onPick }: { active: SectionId; has
   const th = useTranslations('header');
   const user = useHeaderUser();
   const stamps = useStamps().length;
+  const { streamer } = useMyStreamer();
   const router = useRouter();
   const path = useSitePath();
   if (!user) return null;
@@ -40,7 +42,7 @@ export function CabinetNav({ active, hasPass, onPick }: { active: SectionId; has
         </span>
       </div>
       <ul className={s.navList}>
-        {SECTIONS.map((x) => (
+        {SECTIONS.filter((x) => x.id !== 'streamer' || streamer).map((x) => (
           <li key={x.id}>
             <a
               href={`#${x.id}`}
