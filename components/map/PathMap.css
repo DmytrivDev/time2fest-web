@@ -38,31 +38,6 @@
   filter: blur(calc(3px * var(--pm-k))) brightness(0.55);
   transform: scale(1.02);
 }
-/* Сайт свята (`data-tone='site'`, лише `FULL_SITE_BUILD`): тон — як на time2fest.com (`components/prelaunch/site.module.css`,
-   рішення власника 2026-12-04): кольори поясів точно як на мапі головної, без приглушення; під карткою паса мапа лише
-   розмита, не затемнена. Демо — без атрибута, як було. */
-.t2f-pathmap[data-tone='site'] {
-  background: #16161a;
-}
-.t2f-pathmap[data-tone='site'] .t2f-pathmap-zone {
-  fill: var(--color-zone-future);
-  stroke: #141417;
-}
-.t2f-pathmap[data-tone='site'] .t2f-pathmap-zone[data-state='future'] {
-  fill: var(--color-zone-future);
-}
-.t2f-pathmap[data-tone='site'] .t2f-pathmap-zone[data-state='next'] {
-  fill: var(--color-zone-next);
-}
-.t2f-pathmap[data-tone='site'] .t2f-pathmap-zone[data-state='live'] {
-  fill: var(--color-zone-live);
-}
-.t2f-pathmap[data-tone='site'] .t2f-pathmap-zone[data-state='past'] {
-  fill: #34343b;
-}
-.t2f-pathmap[data-tone='site'] .t2f-pathmap-locked {
-  filter: blur(calc(3px * var(--pm-k)));
-}
 /* Зона точки: до 44 px, але не ширша за відстань до сусідньої точки (`--pm-hit`, % ширини мапи) — зони не
    перекриваються (правка власника 2026-11-10). */
 .t2f-pathmap-hit {

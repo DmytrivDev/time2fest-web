@@ -1,0 +1,25 @@
+/* Сайт свята (клас `site` цього модуля, лише `FULL_SITE_BUILD`; окремим модулем — демо лише отримує новий модуль, SPEC-24 AC-28): тон — як на time2fest.com (`components/prelaunch/site.module.css`,
+   рішення власника 2026-12-04): кольори поясів точно як на мапі головної, без приглушення; під карткою паса мапа лише
+   розмита, не затемнена. Демо — без атрибута, як було. */
+.site {
+  background: #16161a;
+}
+.site :global(.t2f-pathmap-zone) {
+  fill: var(--color-zone-future);
+  stroke: #141417;
+}
+.site :global(.t2f-pathmap-zone[data-state='future']) {
+  fill: var(--color-zone-future);
+}
+.site :global(.t2f-pathmap-zone[data-state='next']) {
+  fill: var(--color-zone-next);
+}
+.site :global(.t2f-pathmap-zone[data-state='live']) {
+  fill: var(--color-zone-live);
+}
+.site :global(.t2f-pathmap-zone[data-state='past']) {
+  fill: #34343b;
+}
+.site :global(.t2f-pathmap-locked) {
+  filter: blur(calc(3px * var(--pm-k)));
+}

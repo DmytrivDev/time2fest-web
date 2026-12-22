@@ -102,10 +102,22 @@ export function localizeDataset(data: Dataset, site: SiteData): Dataset {
   };
 }
 
+/** Ключ `names.places` у даних сторінки: український текст пам’ятки без кирилиці в HTML (AC-24). */
+export const placeKey = (uk: string): string => encodeURIComponent(uk);
+const placeFromKey = (key: string): string => {
+  try {
+    return decodeURIComponent(key);
+  } catch {
+    return key;
+  }
+};
+
 /** Український текст з констант моделі (місто чи пам’ятка головного місця) → мовою сторінки. */
 export function labelFor(data: Dataset, site: SiteData): (uk: string) => string {
   if (!site.names) return (uk) => uk;
-  const map = new Map<string, string>(Object.entries(site.names.places));
+  const places = site.names.places;
+  const map = new Map<string, string>();
+  for (const [key, value] of Object.entries(places)) map.set(placeFromKey(key), value);
   for (const c of data.cities) {
     const name = site.names.cities[c.id];
     if (name && !map.has(c.name.uk)) map.set(c.name.uk, name);

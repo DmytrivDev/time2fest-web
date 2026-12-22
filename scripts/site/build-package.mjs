@@ -35,10 +35,10 @@ export function packageSteps(argv) {
 
 function main(argv) {
   for (const step of packageSteps(argv)) {
-    console.log(`\n[build:package] node ${step.join(' ')}`);
+    console.log(`\nbuild:package — node ${step.join(' ')}`);
     const r = spawnSync(process.execPath, step, { cwd: ROOT, stdio: 'inherit' });
     if (r.status !== 0) {
-      console.error(`[build:package] failed: node ${step.join(' ')} (exit ${r.status})`);
+      console.error(`build:package — failed: node ${step.join(' ')} (exit ${r.status})`);
       return r.status || 1;
     }
   }
@@ -49,7 +49,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   try {
     process.exit(main(process.argv.slice(2)));
   } catch (e) {
-    console.error(`[build:package] ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`build:package — ${e instanceof Error ? e.message : String(e)}`);
     process.exit(2);
   }
 }

@@ -9,6 +9,7 @@ import mediaJson from '@/data/prelaunch/media.json';
 import namesEn from '@/data/prelaunch/names/en.json';
 import namesEs from '@/data/prelaunch/names/es.json';
 import namesFr from '@/data/prelaunch/names/fr.json';
+import { placeKey } from './site';
 import type { Locale } from '@/i18n/locales';
 import { SITE_LOCALES } from './env';
 import { COUNTRY_PAGES_INDEXED } from './pages.mjs';
@@ -19,11 +20,20 @@ type Stories = Record<string, CountryStory>;
 /** Форма «у країні» 4 мовами (`content/prelaunch/in-country.json`) — заголовок і метатексти сторінки країни. */
 const IN_COUNTRY = inCountryJson as unknown as Record<Locale, Record<string, string>>;
 
+/**
+ * Ключі `places` — український текст пам’ятки; у дані сторінки (і в її HTML) вони йдуть закодованими `placeKey`, щоб
+ * en/es/fr не несли кирилиці (AC-24, SPEC-22b). Розкодовує `labelFor` (`lib/prelaunch/site.ts`).
+ */
+const encodedPlaces = (names: SiteNames): SiteNames => ({
+  ...names,
+  places: Object.fromEntries(Object.entries(names.places).map(([uk, v]) => [placeKey(uk), v])),
+});
+
 const NAMES: Record<Locale, SiteNames | null> = {
   uk: null,
-  en: { ...(namesEn as SiteNames), countriesIn: IN_COUNTRY.en },
-  es: { ...(namesEs as SiteNames), countriesIn: IN_COUNTRY.es },
-  fr: { ...(namesFr as SiteNames), countriesIn: IN_COUNTRY.fr },
+  en: encodedPlaces({ ...(namesEn as SiteNames), countriesIn: IN_COUNTRY.en }),
+  es: encodedPlaces({ ...(namesEs as SiteNames), countriesIn: IN_COUNTRY.es }),
+  fr: encodedPlaces({ ...(namesFr as SiteNames), countriesIn: IN_COUNTRY.fr }),
 };
 
 /**

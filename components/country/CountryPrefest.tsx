@@ -87,7 +87,7 @@ export function CountryNeighbours({
       <ul className={s.chips}>
         {list.map((c) => (
           <li key={c.iso}>
-            <NextLink className={s.chipLink} href={countryHref(c)}>
+            <NextLink className={s.chipLink} href={countryHref(c, { zoneId })}>
               <Flag code={c.flagCode} diameter={24} decorative />
               {c.name.uk}
             </NextLink>

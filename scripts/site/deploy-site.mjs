@@ -186,7 +186,7 @@ export async function deploySite(argv, deps = {}) {
   try {
     args = parseArgs(argv);
   } catch (e) {
-    err(`[deploy:site] ${e instanceof Error ? e.message : e}`);
+    err(`deploy:site — ${e instanceof Error ? e.message : e}`);
     return 2;
   }
   const git = async (/** @type {string[]} */ a) => run('git', a, { cwd: root, env, capture: true });
@@ -195,7 +195,7 @@ export async function deploySite(argv, deps = {}) {
   // ---- 1. коміт ----
   const head = (await git(['rev-parse', 'HEAD'])).stdout.trim();
   if (!/^[0-9a-f]{40}$/.test(head)) {
-    err('[deploy:site] git rev-parse HEAD failed');
+    err('deploy:site — git rev-parse HEAD failed');
     return 2;
   }
   const dirty = (await git(['status', '--porcelain', '--untracked-files=no'])).stdout.trim() !== '';
@@ -212,21 +212,21 @@ export async function deploySite(argv, deps = {}) {
     'KV SITE_STATE: not touched',
   ];
   if (args.dryRun) {
-    log('[deploy:site] --dry-run, plan:');
+    log('deploy:site — --dry-run, plan:');
     for (const l of plan) log(`  - ${l}`);
   }
   if (!onMaster && !args.allowBranch) {
-    err(`[deploy:site] refused: ${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`);
+    err(`deploy:site — refused: ${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`);
     return 2;
   }
   if (!args.rehearsalOnly && dirty) {
-    err('[deploy:site] refused: tracked files have uncommitted changes; the Worker code would not match the commit');
+    err('deploy:site — refused: tracked files have uncommitted changes; the Worker code would not match the commit');
     return 2;
   }
   if (!args.dryRun) {
     const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', ...(args.rehearsalOnly ? [] : ['CLOUDFLARE_ZONE_ID'])].filter((n) => !env[n]);
     if (missing.length) {
-      err(`[deploy:site] missing: ${missing.join(', ')}`);
+      err(`deploy:site — missing: ${missing.join(', ')}`);
       return 2;
     }
   }
@@ -234,36 +234,36 @@ export async function deploySite(argv, deps = {}) {
   // ---- 2. пакет ----
   const dir = resolve(root, args.packageDir ?? DEFAULT_PACKAGE);
   if (!args.packageDir && !args.dryRun) {
-    log(`\n[deploy:site] build the package once (catalog: ${env.T2F_CATALOG_URL ? 'T2F_CATALOG_URL' : 'data/'})`);
+    log(`\ndeploy:site — build the package once (catalog: ${env.T2F_CATALOG_URL ? 'T2F_CATALOG_URL' : 'data/'})`);
     const b = await node([join(root, 'scripts', 'site', 'build-package.mjs')], root);
     if (b.code !== 0) {
-      err(`[deploy:site] build failed (exit ${b.code}); nothing deployed`);
+      err(`deploy:site — build failed (exit ${b.code}); nothing deployed`);
       return 1;
     }
   }
   if (args.dryRun && !existsSync(dir)) {
-    log(`[deploy:site] --dry-run: ${dir} does not exist yet; stop here`);
+    log(`deploy:site — --dry-run: ${dir} does not exist yet; stop here`);
     return 0;
   }
   const verified = verifyPackageId(dir);
   if (!verified.ok) {
-    err(`[deploy:site] refused: ${dir}: ${verified.reason}`);
+    err(`deploy:site — refused: ${dir}: ${verified.reason}`);
     return 2;
   }
   const id = verified.id;
   if (id.commit !== head) {
-    err(`[deploy:site] refused: the package is from ${id.commit.slice(0, 12)}, the checkout is ${head.slice(0, 12)} (Worker and package must be one commit)`);
+    err(`deploy:site — refused: the package is from ${id.commit.slice(0, 12)}, the checkout is ${head.slice(0, 12)} (Worker and package must be one commit)`);
     return 2;
   }
   if (!existsSync(join(dir, '__fest', 'index.html')) || !existsSync(join(dir, 'index.html'))) {
-    err('[deploy:site] refused: not a two-state package (no index.html or __fest/index.html)');
+    err('deploy:site — refused: not a two-state package (no index.html or __fest/index.html)');
     return 2;
   }
-  log(`[deploy:site] package ${dir}: commit ${id.commit}, ${id.files} files, sha256 ${id.sha256}`);
+  log(`deploy:site — package ${dir}: commit ${id.commit}, ${id.files} files, sha256 ${id.sha256}`);
   if (args.dryRun) return 0;
 
   const deployEnv = async (/** @type {'rehearsal' | 'production'} */ target) => {
-    log(`\n[deploy:site] wrangler deploy --env ${target}`);
+    log(`\ndeploy:site — wrangler deploy --env ${target}`);
     const r = await node(
       [WRANGLER_JS, 'deploy', '--env', target, '--assets', dir, '--tag', FULL_SITE_TAG, '--message', `site package ${id.sha256.slice(0, 16)} @ ${id.commit.slice(0, 12)}`],
       EDGE_DIR,
@@ -279,38 +279,38 @@ export async function deploySite(argv, deps = {}) {
       if (last.ok) break;
       if (i < attempts - 1) await wait(SMOKE_DELAY_MS);
     }
-    log(`[deploy:site] smoke ${origin}:`);
+    log(`deploy:site — smoke ${origin}:`);
     for (const l of last.lines) log(`  ${l}`);
     return last;
   };
 
   // ---- 3–4. дзеркало ----
   if ((await deployEnv('rehearsal')) !== 0) {
-    err('[deploy:site] rehearsal deploy failed; production untouched');
+    err('deploy:site — rehearsal deploy failed; production untouched');
     return 1;
   }
   const r = await smoke(REHEARSAL_ORIGIN, 'rehearsal', true);
   if (!r.ok) {
-    err('[deploy:site] rehearsal smoke failed; production untouched');
+    err('deploy:site — rehearsal smoke failed; production untouched');
     return 1;
   }
   if (args.rehearsalOnly) {
-    log(`\n[deploy:site] commit ${id.commit}\n  ${REHEARSAL_ORIGIN}: sha256 ${r.servedHash}\n  ${PRODUCTION_ORIGIN}: not deployed (--rehearsal-only)`);
+    log(`\ndeploy:site — commit ${id.commit}\n  ${REHEARSAL_ORIGIN}: sha256 ${r.servedHash}\n  ${PRODUCTION_ORIGIN}: not deployed (--rehearsal-only)`);
     return 0;
   }
 
   // ---- 5. запобіжник production ----
   const again = packageHash(dir);
   if (again.hash !== id.sha256 || again.hash !== r.servedHash) {
-    err('[deploy:site] refused: the package changed after the rehearsal deploy, or the mirror serves another hash; production untouched');
+    err('deploy:site — refused: the package changed after the rehearsal deploy, or the mirror serves another hash; production untouched');
     return 2;
   }
   if (id.dirty) {
-    err('[deploy:site] refused: the package was built from a tree with uncommitted changes; production untouched');
+    err('deploy:site — refused: the package was built from a tree with uncommitted changes; production untouched');
     return 2;
   }
   if (existsSync(moratorium) && env.T2F_MORATORIUM_OVERRIDE !== '1') {
-    err(`[deploy:site] refused: deploy moratorium for time2fest.com (${moratorium}); production untouched`);
+    err(`deploy:site — refused: deploy moratorium for time2fest.com (${moratorium}); production untouched`);
     return 2;
   }
   const holders = deps.checkDomainHolders ?? (await import('../../workers/edge/scripts/deploy.mjs')).checkDomainHolders;
@@ -324,19 +324,19 @@ export async function deploySite(argv, deps = {}) {
     takeFrom: args.takeFrom,
   });
   if (!held.ok) {
-    err(`[deploy:site] refused: ${held.message}; production untouched`);
+    err(`deploy:site — refused: ${held.message}; production untouched`);
     return 2;
   }
   if ((await deployEnv('production')) !== 0) {
-    err('[deploy:site] production deploy failed; roll back with `npx wrangler rollback --env production` (workers/edge) if the site is broken');
+    err('deploy:site — production deploy failed; roll back with `npx wrangler rollback --env production` (workers/edge) if the site is broken');
     return 1;
   }
   const p = await smoke(PRODUCTION_ORIGIN, 'production', false);
 
   // ---- 6. підсумок ----
-  log(`\n[deploy:site] commit ${id.commit}\n  ${REHEARSAL_ORIGIN}: sha256 ${r.servedHash}\n  ${PRODUCTION_ORIGIN}: sha256 ${p.servedHash ?? '(none)'}`);
+  log(`\ndeploy:site — commit ${id.commit}\n  ${REHEARSAL_ORIGIN}: sha256 ${r.servedHash}\n  ${PRODUCTION_ORIGIN}: sha256 ${p.servedHash ?? '(none)'}`);
   if (!p.ok) {
-    err('[deploy:site] production check failed after the deploy; look at the site, roll back with `npx wrangler rollback --env production` if needed');
+    err('deploy:site — production check failed after the deploy; look at the site, roll back with `npx wrangler rollback --env production` if needed');
     return 1;
   }
   return 0;
