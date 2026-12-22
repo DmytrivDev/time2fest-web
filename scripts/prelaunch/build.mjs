@@ -26,6 +26,7 @@ import {
 import {
   headersForIndex,
   MEDIA_CACHE_HEADERS,
+  SCENE_CACHE_HEADERS,
   redirectsFile,
   robotsTxt,
   SECURITY_HEADERS,
@@ -104,7 +105,11 @@ for (const entry of OPTIONAL_PUBLIC_ENTRIES) {
 }
 // Сцени наборів країн: `content/prelaunch/scenes/` → `/scenes/` (webp растру; SVG — лише для ключів без растру).
 const prelaunchScenes = path.join(root, 'content', 'prelaunch', 'scenes');
-if (fs.existsSync(prelaunchScenes)) copyScenes(prelaunchScenes, out);
+if (fs.existsSync(prelaunchScenes)) {
+  copyScenes(prelaunchScenes, out);
+  // Адреси сцен мають версію (`?v=`) — кеш назавжди (2026-12-22).
+  fs.appendFileSync(path.join(out, '_headers'), SCENE_CACHE_HEADERS);
+}
 // Відео й фото лише для домену (банер тощо) лежать поза `public/`, щоб не потрапити в демо.
 const prelaunchMedia = path.join(root, 'content', 'prelaunch', 'media');
 if (fs.existsSync(prelaunchMedia)) {

@@ -82,6 +82,8 @@ describe('_headers повного сайту', () => {
     expect(h).toContain('Strict-Transport-Security: max-age=31536000');
     expect(h).toContain("Content-Security-Policy: frame-ancestors 'self'");
     expect(files.domainHeaders(PUBLIC_HEADERS, { media: false })).not.toContain('/media/*');
+    // Сцени з версією в адресі (?v=sha) — кеш назавжди (2026-12-22).
+    expect(h).toContain('/scenes/*\n  Cache-Control: public, max-age=31536000, immutable');
   });
 
   it('public/_headers (демо, тестові збірки) — як було, з noindex', () => {

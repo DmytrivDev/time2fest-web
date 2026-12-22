@@ -98,6 +98,8 @@ export interface RasterEntry {
   height: number;
   sky: string;
   water: string;
+  /** sha1 джерела сцени (12 знаків) — версія адреси (`?v=`): нова сцена — нова адреса, стара лишається в кеші надовго. */
+  sha?: string;
 }
 
 /**
@@ -109,10 +111,13 @@ export const SCENE_RASTER = (rasterJson as { scenes: Record<string, RasterEntry>
 
 /** Растр → сцена: широка (кадрування за правим краєм), кольори верху неба й низу води растру для вузької рамки. */
 export function rasterScene(r: RasterEntry): SceneFile {
+  // Версія в адресі (2026-12-22): сцени кешуються надовго (`/scenes/*` у `_headers`), тож оновлена сцена набору має
+  // прийти за новою адресою. Без `sha` — адреса як є.
+  const v = r.sha ? `?v=${r.sha}` : '';
   return {
-    src: r.src,
+    src: `${r.src}${v}`,
     position: 'right center',
-    wide: { sky: r.sky, water: r.water, raster: { small: r.small, width: r.width, height: r.height } },
+    wide: { sky: r.sky, water: r.water, raster: { small: `${r.small}${v}`, width: r.width, height: r.height } },
   };
 }
 

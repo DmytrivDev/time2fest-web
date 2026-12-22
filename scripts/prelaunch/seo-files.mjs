@@ -205,6 +205,14 @@ export const MEDIA_CACHE_HEADERS =
   '\n# Відео й фото передстартового сайту не змінюються між збірками.\n/media/*\n  Cache-Control: public, max-age=86400\n';
 
 /**
+ * Сцени наборів країн (`/scenes/*`, 2026-12-22): кожна адреса сцени на сторінках має версію `?v=<sha1 джерела>`
+ * (`rasterScene`, `lib/prelaunch/kits.ts`), тож нова сцена — нова адреса, і стару можна кешувати назавжди. Без цього
+ * правила хостинг віддавав `max-age=0, must-revalidate` — повторний запит на кожному відкритті.
+ */
+export const SCENE_CACHE_HEADERS =
+  '\n# Сцени: адреса з версією (?v=sha джерела) — кеш назавжди.\n/scenes/*\n  Cache-Control: public, max-age=31536000, immutable\n';
+
+/**
  * Захисні заголовки для домену (рішення власника 2026-12-14): лише https, без вгадування типу файлів, сайт не вбудовується
  * в чужі сторінки. Повного CSP немає навмисно (YouTube, аналітика).
  */
@@ -216,5 +224,5 @@ export const SECURITY_HEADERS =
  * `--index` — без `X-Robots-Tag: noindex`, кеш `/media/*` (якщо медіа є), захисні заголовки.
  */
 export function domainHeaders(text, { media = true } = {}) {
-  return headersForIndex(text) + (media ? MEDIA_CACHE_HEADERS : '') + SECURITY_HEADERS;
+  return headersForIndex(text) + (media ? MEDIA_CACHE_HEADERS : '') + SCENE_CACHE_HEADERS + SECURITY_HEADERS;
 }

@@ -30,7 +30,7 @@ describe('сцена набору за даними сайту', () => {
   it('місто основної сторінки — сцена країни (растр у /scenes/ від кореня домену)', () => {
     const scene = kitSceneOfCity(data, london.cityId);
     expect(scene).toEqual(sceneFile('GB', london.zoneId, true));
-    expect(scene?.src).toMatch(/^\/scenes\/.+\.webp$/);
+    expect(scene?.src).toMatch(/^\/scenes\/.+\.webp\?v=[0-9a-f]{12}$/);
     expect(scene?.wide?.raster).toBeDefined();
   });
 
