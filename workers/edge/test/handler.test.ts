@@ -371,3 +371,26 @@ describe('GET /api/live/chains through the handler (SPEC-12 AC-11, AC-12)', () =
     expect([...stored.keys()]).toEqual(['https://test.time2fest.com/api/live/chains']);
   });
 });
+
+describe('streamer pictures (SPEC-27): proxied with the origin headers intact', () => {
+  const PICTURE = '/api/streamers/avatar/abcdefghijklmnopqrstuv';
+  const headers = { 'content-type': 'image/webp', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" };
+
+  it('GET keeps the type, the cache and the security headers and the exact bytes', async () => {
+    const bytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 255]);
+    const { env, deps, calls } = setup({}, { respond: async () => new Response(bytes, { status: 200, headers }) });
+    const res = await handle(new Request(`https://time2fest.com${PICTURE}`), env, deps);
+    expect(calls[0]?.input).toBe(`${ORIGIN}${PICTURE}`);
+    for (const [k, v] of Object.entries(headers)) expect(res.headers.get(k), k).toBe(v);
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(bytes);
+  });
+
+  it('the directory goes through the public branch, a picture and the own card do not', async () => {
+    const { env, deps, calls } = setup({}, { respond: async () => json({ ok: true, value: { at: 1, streamers: [{ authorId: 'a', nick: 'n', flagCode: '', online: false, email: 'x@y.z' }] }, version: 1 }) });
+    // A body the contract does not know (an email) never leaves the edge.
+    expect((await handle(new Request('https://time2fest.com/api/streamers'), env, deps)).status).toBe(503);
+    expect((await handle(new Request('https://time2fest.com/api/me/streamer'), env, deps)).status).toBe(200);
+    expect(calls).toHaveLength(2);
+    resetPublicCacheMemo();
+  });
+});

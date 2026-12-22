@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import worker from '../src/index';
 import type { EdgeEnv } from '../src/env';
+import { resetSiteStateMemory } from '../src/siteState';
 
 const BYTES = new Uint8Array(Array.from({ length: 100 }, (_, i) => i));
 const calls: string[] = [];
@@ -76,6 +77,37 @@ describe('edge Worker: календар, графік, амбасадори', ()
     expect(res.headers.get('x-robots-tag')).toBe('noindex');
     expect(res.headers.get('cache-control')).toBe('public, max-age=300');
     expect(calls).toEqual(['GET /uk/s/']);
+  });
+  it('/streamer/<код> усіма мовами й у будь-якому регістрі віддає сторінку запрошення з noindex; HEAD без тіла', async () => {
+    calls.length = 0;
+    for (const p of ['/streamer/ABCD2345', '/uk/streamer/abcd2345/', '/es/streamer/AbCd2345', '/fr/streamer/ABCD2345']) {
+      const res = await go(`${MAIN}${p}`);
+      expect(res.status, p).toBe(200);
+      expect(res.headers.get('x-robots-tag'), p).toBe('noindex');
+    }
+    const head = await go(`${MAIN}/streamer/ABCD2345`, { method: 'HEAD' });
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe('');
+    expect(calls).toEqual(['GET /streamer/', 'GET /uk/streamer/', 'GET /es/streamer/', 'GET /fr/streamer/', 'HEAD /streamer/']);
+  });
+  it('інші адреси під /streamer/ — звичайна статика', async () => {
+    calls.length = 0;
+    await go(`${MAIN}/streamer/`);
+    await go(`${MAIN}/de/streamer/ABCD2345`);
+    await go(`${MAIN}/streamer/ABCD2345/x`);
+    expect(calls).toEqual(['GET /streamer/', 'GET /de/streamer/ABCD2345', 'GET /streamer/ABCD2345/x']);
+  });
+  it('запрошення в обох станах сайту: своя сторінка кожного стану, no-cache', async () => {
+    for (const state of ['prefest', 'festive']) {
+      resetSiteStateMemory();
+      calls.length = 0;
+      const res = await go(`${MAIN}/uk/streamer/ABCD2345`, {}, env({ SITE_STATE: { get: async () => state } as unknown as EdgeEnv['SITE_STATE'] }));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('x-robots-tag')).toBe('noindex');
+      expect(res.headers.get('cache-control')).toBe('no-cache');
+      expect(calls).toEqual([state === 'festive' ? 'GET /__fest/uk/streamer/' : 'GET /uk/streamer/']);
+    }
+    resetSiteStateMemory();
   });
   it('амбасадори: 410 для вкладених, 301 на головну мови для списку', async () => {
     const gone = await go(`${MAIN}/uk/ambassadors/list/kyiv`);

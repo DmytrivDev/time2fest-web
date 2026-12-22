@@ -174,8 +174,9 @@ describe('public list drives the branch (AC-23 edge half)', () => {
   it('serves every listed path through the public branch', async () => {
     // A valid body per route: the edge checks each answer with the guard of its row (BODY_GUARDS).
     const ratingBody = { ok: true, value: { rows: [], totalVotes: 0, closeAt: 0, closed: false }, version: 0 };
-    const bodyOf = (key: string) => (key === 'live-chains' ? { version: 1, at: '2026-12-31T00:00:00.000Z', chains: [] } : key === 'rating' ? ratingBody : snapshot(1));
-    expect(PUBLIC_ROUTES.map((r) => r.key).sort()).toEqual(['live-chains', 'rating', 'site-state']);
+    const streamersBody = { ok: true, value: { at: 5, streamers: [] }, version: 5 };
+    const bodyOf = (key: string) => (key === 'live-chains' ? { version: 1, at: '2026-12-31T00:00:00.000Z', chains: [] } : key === 'rating' ? ratingBody : key === 'streamers' ? streamersBody : snapshot(1));
+    expect(PUBLIC_ROUTES.map((r) => r.key).sort()).toEqual(['live-chains', 'rating', 'site-state', 'streamers']);
     for (const route of PUBLIC_ROUTES) {
       const { get, origin } = setup();
       origin.respond = async () => json(bodyOf(route.key));

@@ -1,10 +1,11 @@
-// Маршрути передстартового сайту (раніше окремий Worker `t2f-prelaunch`): медіа банера, календар, чужий графік,
+// Маршрути передстартового сайту (раніше окремий Worker `t2f-prelaunch`): медіа банера, календар, чужий графік, запрошення стрімера,
 // застарілі адреси амбасадорів. Виконуються ДО статики; `/api` тут не обробляється.
 import { calendar } from './calendar';
 import { legacyAmbassadors } from './legacy';
 import { media } from './media';
 import { isNoindexHost } from './robots';
 import { shareRoute } from './shareRoute';
+import { streamerRoute } from './streamerRoute';
 
 /** Відповідь для адрес цієї групи або `null` (тоді далі — звичайна маршрутизація / ASSETS). */
 export function prelaunchRoutes(
@@ -25,5 +26,7 @@ export function prelaunchRoutes(
   if (url.pathname.startsWith('/calendar/')) return calendar(request, url);
   const shared = shareRoute(request, env, url);
   if (shared) return shared;
+  const invited = streamerRoute(request, env, url);
+  if (invited) return invited;
   return legacyAmbassadors(request, url);
 }

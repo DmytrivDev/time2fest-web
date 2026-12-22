@@ -5,6 +5,7 @@
 import type { PublicRoute } from '../../../packages/contracts/src/publicRoutes';
 import { parseChainsResponse } from '../../../packages/contracts/src/liveGuard';
 import { isRatingBoard } from '../../../packages/contracts/src/ratingGuard';
+import { isStreamerDirectory } from '../../../packages/contracts/src/streamerGuard';
 import { parseSiteState } from '../../../packages/contracts/src/siteGuard';
 import { SITE_CACHE_TAG } from '../../../packages/contracts/src/site';
 import { siteBucketOf, type EdgeCache, type EdgeDeps, type EdgeEnv } from './env';
@@ -27,17 +28,18 @@ type BodyGuard = (x: unknown) => PublicBody | null;
 
 /**
  * The rating board answers the API envelope `{ok:true,value:RatingBoard}` plus `version` (= the board's total votes), so the
- * edge can keep and serve it like the other public bodies (SPEC-19 NFR-6).
+ * edge can keep and serve it like the other public bodies (SPEC-19 NFR-6). The streamer directory (SPEC-27) does the same
+ * with `version` = its moment.
  */
-function parseRatingResponse(x: unknown): PublicBody | null {
+const envelopeOf = (isValue: (v: unknown) => boolean): BodyGuard => (x) => {
   if (typeof x !== 'object' || x === null) return null;
   const env = x as { ok?: unknown; value?: unknown; version?: unknown };
   // Only the contract keys: an unknown envelope key is refused, and the stored body is rebuilt (S19-23).
   if (Object.keys(env).some((k) => k !== 'ok' && k !== 'value' && k !== 'version')) return null;
-  if (env.ok !== true || !isRatingBoard(env.value) || typeof env.version !== 'number') return null;
+  if (env.ok !== true || !isValue(env.value) || typeof env.version !== 'number') return null;
   return { ok: true, value: env.value, version: env.version } as PublicBody;
-}
-const BODY_GUARDS: Readonly<Record<string, BodyGuard>> = { 'live-chains': parseChainsResponse, rating: parseRatingResponse };
+};
+const BODY_GUARDS: Readonly<Record<string, BodyGuard>> = { 'live-chains': parseChainsResponse, rating: envelopeOf(isRatingBoard), streamers: envelopeOf(isStreamerDirectory) };
 const guardOf = (route: PublicRoute): BodyGuard => BODY_GUARDS[route.key] ?? parseSiteState;
 
 export type PublicSource = 'red-button' | 'origin' | 'cache' | 'r2';
