@@ -55,8 +55,8 @@ export function usePassView(): PassView {
   if (phase === 'success') return 'success';
   // Подарунок (SPEC-26): оплачено — посилання й сертифікат; з власним пасом можна купити пас другові.
   if (phase === 'giftReady') return 'giftReady';
-  // Пас стрімера (SPEC-27) купує й той, хто вже має Новорічний; «уже діє» - лише в того, хто вже стрімер.
-  if (mode === 'streamer' ? !!streamer : hasPass && mode === 'self') return 'active';
+  // Пас для стрімера (SPEC-27) купує й той, хто вже має Новорічний; «уже діє» - лише в того, хто вже стрімер.
+  if (mode === 'streamer' ? !!streamer : mode === 'self' && (hasPass || !!streamer)) return 'active';
   if (phase === 'opening' || phase === 'pending' || phase === 'failed' || phase === 'startFailed' || phase === 'expired') return phase;
   return user ? 'signed' : 'guest';
 }
@@ -773,7 +773,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   );
 }
 
-/** З Новорічним пасом: «Оформити пас стрімера» - та сама картка в режимі стрімера (SPEC-27); не в продажу - нічого. */
+/** З Новорічним пасом: «Оформити пас для стрімера» - та сама картка в режимі стрімера (SPEC-27); не в продажу - нічого. */
 function StreamerMore() {
   const ts = useTranslations('streamer.buy');
   const { ready } = useMyStreamer();

@@ -4,7 +4,7 @@ import type { IconName } from '@/components/primitives/Icon';
 
 export const SECTIONS = [
   { id: 'profile', icon: 'user' },
-  /** Лише в того, хто має пас стрімера (SPEC-27). */
+  /** Лише в того, хто має пас для стрімера (SPEC-27). */
   { id: 'streamer', icon: 'users' },
   { id: 'settings', icon: 'filter' },
   { id: 'notifications', icon: 'bell' },

@@ -55,8 +55,8 @@ describe('картка паса', () => {
     card();
     await settle();
     fireEvent.click(option()!);
-    expect(screen.getByRole('heading', { name: 'Пас стрімера на свій акаунт' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Оформити пас стрімера - $19' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Пас для стрімера на свій акаунт' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Оформити пас для стрімера - $19' })).toBeInTheDocument();
     expect(screen.getByText('Пас не запускає й не перевіряє твою трансляцію.')).toBeInTheDocument();
     expect(usePassStore.getState().priceVersion).toBe(SIM_STREAMER_PRICE_VERSION);
     fireEvent.click(screen.getByRole('radio', { name: 'Собі' }));
@@ -87,13 +87,13 @@ describe('картка паса', () => {
     expect(start.mock.calls[1]![0].product).toEqual({ kind: 'pass' });
   });
 
-  it('власник Новорічного паса може оформити пас стрімера', async () => {
+  it('власник Новорічного паса може оформити пас для стрімера', async () => {
     await signIn();
     act(() => useAuthStore.getState().grantPass(EMAIL, Date.now()));
     card();
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: 'Оформити пас стрімера' }));
-    expect(screen.getByRole('button', { name: 'Оформити пас стрімера - $19' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Оформити пас для стрімера' }));
+    expect(screen.getByRole('button', { name: 'Оформити пас для стрімера - $19' })).toBeInTheDocument();
   });
 
   it('стрімер бачить «вже діє» і шлях до каналу, а не ще одну купівлю', async () => {
@@ -103,9 +103,9 @@ describe('картка паса', () => {
     await act(async () => void (await myStreamer.refresh()));
     card();
     await settle();
-    expect(screen.getByRole('heading', { name: 'Твій пас стрімера вже діє' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Твій пас для стрімера вже діє' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Мій канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
-    expect(screen.queryByRole('button', { name: 'Оформити пас стрімера' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Оформити пас для стрімера' })).toBeNull();
   });
 
   it('успіх веде до полів каналу', async () => {
@@ -113,7 +113,7 @@ describe('картка паса', () => {
     usePassStore.setState({ phase: 'success', mode: 'streamer' });
     card();
     await settle();
-    expect(screen.getByRole('heading', { name: 'Пас стрімера активний!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Пас для стрімера активний!' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Заповнити канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
   });
 });

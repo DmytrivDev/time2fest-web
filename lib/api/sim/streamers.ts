@@ -1,5 +1,5 @@
 /**
- * Адаптер `sim` домену «Стрімери» (SPEC-27): кілька демо-стрімерів із сценарію чату, ціна паса стрімера, свій запис і
+ * Адаптер `sim` домену «Стрімери» (SPEC-27): кілька демо-стрімерів із сценарію чату, ціна паса для стрімера, свій запис і
  * запрошення - усе в сховищі пристрою, щоб можливість було видно без сервера.
  * Демо-запрошення: `STREAMER` (готове), `USEDCASE` (ним скористався інший), `REVXKEDX` (скасоване), `EXPREDXX` (прострочене).
  */
@@ -34,7 +34,7 @@ interface SimState {
 }
 
 let productOn = true;
-/** Тести: паса стрімера немає в продажу. */
+/** Тести: паса для стрімера немає в продажу. */
 export function setSimStreamerProduct(on: boolean): void {
   productOn = on;
 }
@@ -57,7 +57,7 @@ const myEmail = (): string | null => {
   const user = useAuthStore.getState().user;
   return user ? normalizeEmail(user.email) : null;
 };
-/** Чи є пас стрімера в акаунта (сервер: рядок `streamers`). */
+/** Чи є пас для стрімера в акаунта (сервер: рядок `streamers`). */
 export const simIsStreamer = (email: string): boolean => read().mine[normalizeEmail(email)] !== undefined;
 /** «Вебхук» чи запрошення: акаунт стає стрімером. */
 export function grantSimStreamer(email: string, source: MyStreamer['source'], channel: MyStreamer['channel'] = null): void {

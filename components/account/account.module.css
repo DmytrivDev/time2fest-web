@@ -105,6 +105,7 @@
 }
 .streamerPlatform {
   align-items: flex-start;
+  margin-top: 6px;
 }
 .whoText {
   display: flex;

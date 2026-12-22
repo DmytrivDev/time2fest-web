@@ -113,7 +113,7 @@ export interface StreamerProductView {
   loading: boolean;
 }
 
-/** Пас стрімера в продажу (ціна й її версія) - одне читання довідника на картку паса. */
+/** Пас для стрімера в продажу (ціна й її версія) - одне читання довідника на картку паса. */
 export function useStreamerProduct(): StreamerProductView {
   const data = useDirectoryStore((st) => st.data);
   const failed = useDirectoryStore((st) => st.view.failed);
@@ -123,7 +123,7 @@ export function useStreamerProduct(): StreamerProductView {
   return { product: data?.product, loading: data === undefined && !failed };
 }
 
-/** Ціна паса стрімера поза React (старт оплати). */
+/** Ціна паса для стрімера поза React (старт оплати). */
 export const currentStreamerProduct = (): StreamerProduct | undefined => useDirectoryStore.getState().data?.product;
 
 /** Тести: забути довідник і опитування. */

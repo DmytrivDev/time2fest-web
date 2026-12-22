@@ -67,12 +67,11 @@ describe('картинка', () => {
 
 describe('довідник', () => {
   const row = { authorId: 'u1', nick: 'Nova', flagCode: 'UA', online: true };
-  it('зіпсований рядок пропускає, решту показує; чужу адресу картинки не бере', () => {
-    const d = parseDirectory({ at: 1, streamers: [row, { nick: 'x' }, { ...row, authorId: 'u2', avatar: 'https://evil.example/a.png' }, { ...row, authorId: 'u3', channel: { name: 'C', url: 'javascript:alert(1)', platform: 'twitch' } }] });
-    expect(d?.streamers.map((s) => s.authorId)).toEqual(['u1', 'u2', 'u3']);
-    expect(d?.streamers[1]).not.toHaveProperty('avatar');
-    expect(d?.streamers[2]).not.toHaveProperty('channel');
-    expect(d).not.toHaveProperty('product');
+  it('дозволена відповідь проходить (і без прапора); чужа адреса картинки чи посилання не https - ні', () => {
+    const ok = { at: 1, streamers: [row, { ...row, flagCode: '' }] };
+    expect(parseDirectory(ok)).toEqual(ok);
+    expect(parseDirectory({ at: 1, streamers: [{ ...row, avatar: 'https://evil.example/a.png' }] })).toBeNull();
+    expect(parseDirectory({ at: 1, streamers: [{ ...row, channel: { name: 'C', url: 'javascript:alert(1)', platform: 'twitch' } }] })).toBeNull();
   });
   it('платформа: назва чи адреса сайту', () => {
     expect(platformLabel({ platform: 'twitch', url: 'https://twitch.tv/x' })).toBe('Twitch');

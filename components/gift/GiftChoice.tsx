@@ -20,7 +20,7 @@ export function GiftChoice() {
   const t = useTranslations('gift.choice');
   const ts = useTranslations('streamer.buy');
   const mode = usePassStore((st) => st.mode);
-  // «Для стрімера» (SPEC-27) - лише поки пас стрімера в продажу; зник з продажу - знову «Собі».
+  // «Для стрімера» (SPEC-27) - лише поки пас для стрімера в продажу; зник з продажу - знову «Собі».
   const { product, loading } = useStreamerProduct();
   const streamer = !!product || (mode === 'streamer' && loading);
   useEffect(() => {
@@ -42,15 +42,17 @@ export function GiftChoice() {
           ...(streamer ? [{ value: 'streamer', label: ts('option') }] : []),
         ]}
       />
-      <button
-        type="button"
-        className={`t2f-focus ${g.howtoLink}`}
-        onClick={openHowTo}
-        data-action="gift-howto"
-      >
-        <Icon name="help" size={16} />
-        {t('howto')}
-      </button>
+      {mode === 'streamer' ? null : (
+        <button
+          type="button"
+          className={`t2f-focus ${g.howtoLink}`}
+          onClick={openHowTo}
+          data-action="gift-howto"
+        >
+          <Icon name="help" size={16} />
+          {t('howto')}
+        </button>
+      )}
       {managed ? null : <GiftHowToSheet open={sheet} onOpenChange={setSheet} />}
     </div>
   );

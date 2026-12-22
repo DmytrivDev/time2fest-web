@@ -35,11 +35,11 @@ describe('запрошення', () => {
   it('готове: привітання, подарунок, вхід тут; щойно ввійшли - пас активується сам', async () => {
     await open('streamer');
     expect(screen.getByText('Привіт, NovaPlays')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Пас стрімера - твій' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Пас для стрімера - твій' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Продовжити з Google' })).toBeInTheDocument();
     signIn();
     await settle();
-    expect(screen.getByRole('heading', { name: 'Пас стрімера твій!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Пас для стрімера твій!' })).toBeInTheDocument();
     expect(simIsStreamer(EMAIL)).toBe(true);
     expect(screen.getByRole('link', { name: 'Заповнити канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
   });
@@ -82,7 +82,7 @@ describe('запрошення', () => {
     await open('STREAMER');
     fireEvent.click(screen.getByRole('button', { name: 'Отримати пас' }));
     await settle();
-    expect(screen.getByRole('heading', { name: 'У тебе вже є пас стрімера' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'У тебе вже є пас для стрімера' })).toBeInTheDocument();
   });
 
   it('своє використане запрошення - «уже твій»', async () => {

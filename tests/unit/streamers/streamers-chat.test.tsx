@@ -180,7 +180,7 @@ describe('кабінет', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Назва каналу' }), { target: { value: 'Nova' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Посилання на канал' }), { target: { value: 'twitch.tv/nova' } });
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Зберегти' })));
-    expect(screen.getByRole('alert')).toHaveTextContent('Пас стрімера на цьому акаунті вже не діє.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Пас для стрімера на цьому акаунті вже не діє.');
     restore();
   });
 });

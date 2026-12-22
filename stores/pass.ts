@@ -57,7 +57,7 @@ export function isPayPageUrl(raw: string): boolean {
 
 export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success' | 'giftReady';
 
-/** Який пас: собі, другові в подарунок (SPEC-26) чи пас стрімера (SPEC-27). */
+/** Який пас: собі, другові в подарунок (SPEC-26) чи пас для стрімера (SPEC-27). */
 export type PassMode = 'self' | 'gift' | 'streamer';
 /** Режим зі сховища; незнайоме значення - «Собі». */
 const savedMode = (m: unknown): PassMode => (m === 'gift' || m === 'streamer' ? m : 'self');
@@ -194,8 +194,8 @@ const CLEAR_ORDER = { phase: 'form' as PassPhase, pendingSince: undefined, clien
 const passPrice = (data: ReturnType<typeof siteState.getSnapshot>['data']): number | undefined => data?.products.find((p) => p.key === 'pass')?.price.amount;
 
 /**
- * Ціна й версія, з якими працює оплата в цьому режимі: пас стрімера - з довідника стрімерів, решта - зі знімка `site`
- * (SPEC-27: ключа паса стрімера у знімку немає).
+ * Ціна й версія, з якими працює оплата в цьому режимі: пас для стрімера - з довідника стрімерів, решта - зі знімка `site`
+ * (SPEC-27: ключа паса для стрімера у знімку немає).
  */
 function priceNow(mode: PassMode): { cents?: number; version?: number } {
   if (mode === 'streamer') {
@@ -241,7 +241,7 @@ export const usePassStore = create<PassFlowState>()(
 
   return {
     ...INITIAL,
-    // У паса стрімера своя ціна: версію покладе форма нового режиму.
+    // У паса для стрімера своя ціна: версію покладе форма нового режиму.
     setMode: (mode) => set((st) => ({ mode, ...(st.mode !== mode && (mode === 'streamer' || st.mode === 'streamer') ? { priceVersion: undefined, priceChanged: false } : {}) })),
     setGift: (patch) => set((st) => ({ gift: { ...st.gift, ...patch } })),
     setConsent: (patch) => set((st) => ({ consent: { ...st.consent, ...patch } })),
@@ -342,7 +342,7 @@ export const usePassStore = create<PassFlowState>()(
               set({ phase: get().phase === 'opening' ? 'form' : get().phase, priceChanged: true, priceVersion: version, starting: false });
             });
           }
-          // Пас стрімера на цьому акаунті вже є (оформили в іншій вкладці) - картка покаже його.
+          // Пас для стрімера на цьому акаунті вже є (оформили в іншій вкладці) - картка покаже його.
           else if (streamer && res.error.reason === 'pass-owned') {
             set({ phase: 'form', clientId: undefined });
             streamerActivated();

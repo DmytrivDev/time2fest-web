@@ -1,23 +1,11 @@
 /* Стрімери (SPEC-27): кругла картинка на місці прапора, галочка, список у вкладці чату, канал на картці автора. */
 
-/* Місце - рівно як у прапора того ж розміру: картинка, що дійшла пізніше чи не відкрилась, рядок не зсуває. */
+/* Місце (розмір - у компоненті, як у `Flag`) рівно як у прапора: картинка, що дійшла пізніше чи не відкрилась, рядок не зсуває. */
 .face {
   position: relative;
   display: inline-block;
   flex: none;
   vertical-align: middle;
-}
-.face[data-size='xs'] {
-  width: 16px;
-  height: 16px;
-}
-.face[data-size='row'] {
-  width: 36px;
-  height: 36px;
-}
-.face[data-size='xl'] {
-  width: 40px;
-  height: 40px;
 }
 .photo {
   position: absolute;
@@ -31,9 +19,7 @@
 }
 /* У рядку чату картинка трохи більша за прапор, але займає його місце. */
 .face[data-size='xs'] .photo {
-  inset: -2px;
-  width: 20px;
-  height: 20px;
+  transform: scale(1.25);
 }
 .mark {
   display: inline-flex;

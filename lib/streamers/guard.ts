@@ -1,8 +1,9 @@
 /**
- * Охоронці відповідей домену «Стрімери» для адаптера `http` (без zod у пакеті сайту). Рядок довідника, який не вдалося
- * прочитати, пропускаємо, а решту показуємо: одна дивна картка не має лишити чат без усіх інших.
+ * Охоронці відповідей домену «Стрімери» для адаптера `http` (без zod у пакеті сайту). Довідник
+ * перевіряє спільний охоронець контрактів (`isStreamerDirectory`), той самий, що й на межі Cloudflare.
  */
 import {
+  isStreamerDirectory,
   normalizeChannelUrl,
   STREAMER_INVITE_STATUSES,
   STREAMER_PLATFORMS,
@@ -11,7 +12,6 @@ import {
   type StreamerClaimResult,
   type StreamerDirectory,
   type StreamerInvitePublic,
-  type StreamerPublic,
 } from '@time2fest/contracts';
 
 type Raw = Record<string, unknown>;
@@ -30,28 +30,7 @@ export function parseChannel(x: unknown): StreamerChannel | null {
   return url && platform ? { name: c.name, url, platform } : null;
 }
 
-function parseStreamer(x: unknown): StreamerPublic | null {
-  const s = obj(x);
-  if (!s || !text(s.authorId) || !text(s.nick) || !text(s.flagCode)) return null;
-  const avatar = avatarOf(s.avatar);
-  const channel = parseChannel(s.channel);
-  return { authorId: s.authorId, nick: s.nick, flagCode: s.flagCode, ...(avatar ? { avatar } : {}), ...(channel ? { channel } : {}), online: s.online === true };
-}
-
-function parseProduct(x: unknown): StreamerDirectory['product'] {
-  const p = obj(x);
-  const price = obj(p?.price);
-  if (!p || !price || typeof price.amount !== 'number' || !(price.amount > 0) || price.currency !== 'USD') return undefined;
-  if (typeof p.priceVersion !== 'number') return undefined;
-  return { price: { amount: price.amount, currency: price.currency }, priceVersion: p.priceVersion };
-}
-
-export function parseDirectory(x: unknown): StreamerDirectory | null {
-  const d = obj(x);
-  if (!d || typeof d.at !== 'number' || !Array.isArray(d.streamers)) return null;
-  const product = parseProduct(d.product);
-  return { at: d.at, streamers: d.streamers.map(parseStreamer).filter((s): s is StreamerPublic => s !== null), ...(product ? { product } : {}) };
-}
+export const parseDirectory = (x: unknown): StreamerDirectory | null => (isStreamerDirectory(x) ? (x as StreamerDirectory) : null);
 
 export function parseMyStreamer(x: unknown): MyStreamer | null {
   const m = obj(x);

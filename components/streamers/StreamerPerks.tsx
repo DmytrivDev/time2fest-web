@@ -1,4 +1,4 @@
-/** Що дає пас стрімера (SPEC-27): перелік у картці оформлення, на успіху й на запрошенні. */
+/** Що дає пас для стрімера (SPEC-27): перелік у картці оформлення, на успіху й на запрошенні. */
 import { useTranslations } from 'next-intl';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';

@@ -30,7 +30,7 @@ export type {
 } from '@time2fest/contracts';
 
 export interface StreamersService {
-  /** `GET /api/streamers`: усі активні стрімери й ціна паса стрімера (`product`; немає - не продається). */
+  /** `GET /api/streamers`: усі активні стрімери й ціна паса для стрімера (`product`; немає - не продається). */
   directory(): Promise<ApiResult<StreamerDirectory>>;
   /** `GET /api/me/streamer`: `null` - не стрімер. */
   me(): Promise<ApiResult<MyStreamer | null>>;
