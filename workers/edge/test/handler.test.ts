@@ -171,7 +171,9 @@ describe('edge handler (Node)', () => {
     expect(files.length).toBeGreaterThan(0);
     const cfOptions = /cacheTtl|cacheEverything|cacheKey|cacheTtlByStatus|\bcf:/;
     for (const f of files) {
-      const text = readFileSync(new URL(f, dir), 'utf8');
+      let text = readFileSync(new URL(f, dir), 'utf8');
+      // Стан сайту (2026-12-22): `cacheTtl` тут — опція читання Workers KV (`SITE_STATE.get`), а не кешу fetch.
+      if (f === 'siteState.ts') text = text.replace(/\bcacheTtl\b/g, '');
       expect(text, f).not.toMatch(cfOptions);
       if (f !== 'publicCache.ts') expect(text, f).not.toMatch(/\bcaches\b/);
     }

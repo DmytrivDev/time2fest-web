@@ -12,6 +12,7 @@ import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { SITE_INDEX_BUILD, SITE_ORIGIN } from '@/lib/prelaunch/seo';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
+import { stateWatcherScript } from '@/lib/site/stateWatcher';
 import { withoutToastTexts } from '@/lib/toast/messages';
 import './globals.css';
 
@@ -66,6 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Ранній /api/time (SC-001): ефір не чекає гідратації, щоб дізнатися серверний час. */}
         {/* Демо живе на «машині часу» без сервера: ранній запит `/api/time` там лише давав 404 у консолі (2026-12-07). */}
         {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: TIME_PREFETCH_SCRIPT }} />}
+        {/* Стан сайту (2026-12-22): після перемикання на `prefest` відкрита вкладка перезавантажиться сама; демо — без нього. */}
+        {FULL_SITE_BUILD ? <script dangerouslySetInnerHTML={{ __html: stateWatcherScript('festive') }} /> : null}
       </head>
       <body>
         <ReducedMotionSync />

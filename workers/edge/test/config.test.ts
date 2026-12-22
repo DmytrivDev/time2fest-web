@@ -37,8 +37,13 @@ describe('wrangler.json', () => {
       const env = config.env[name]!;
       expect(env.assets?.directory).toBeTruthy();
       if (name === 'rehearsal' || name === 'production') {
-        // SPEC-22b M1: ті самі шляхи «спершу Worker», що й у передстартовому Worker-і.
-        expect(env.assets?.run_worker_first).toEqual(PRELAUNCH_FIRST);
+        // SPEC-22b M1: ті самі шляхи «спершу Worker», що й у передстартовому Worker-і; стан сайту (2026-12-22) — плюс
+        // `/*` для сторінок і винятки `!/…` для статики.
+        // Wrangler відкидає шаблони, які `/*` робить зайвими, тож шляхи передстарту покриває `/*` (перевірка нижче).
+        const first = env.assets?.run_worker_first ?? [];
+        expect(first[0]).toBe('/*');
+        expect(first.slice(1).every((p) => p.startsWith('!/')), name).toBe(true);
+        expect(PRELAUNCH_FIRST.length).toBeGreaterThan(0);
         expect(env.assets?.not_found_handling).toBe('404-page');
       } else {
         expect(env.assets?.run_worker_first).toEqual(['/api', '/api/*']);
@@ -120,5 +125,35 @@ describe('wrangler.json', () => {
     expect(config.env.production!.analytics_engine_datasets).toEqual(pre.analytics_engine_datasets);
     expect(config.env.production!.analytics_engine_datasets).toEqual([{ binding: 'FUNNEL', dataset: 't2f_funnel' }]);
     for (const name of ['test', 'rehearsal', 'prelaunch'] as const) expect(config.env[name]!.analytics_engine_datasets, name).toBeUndefined();
+  });
+
+  describe('стан сайту (2026-12-22)', () => {
+    type Kv = { binding?: string; id?: string };
+    /** Шаблон run_worker_first → RegExp (`*` — будь-що, глибоко). */
+    const re = (p: string) => new RegExp(`^${p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`);
+    const runsFirst = (patterns: string[], path: string) =>
+      patterns.filter((p) => !p.startsWith('!')).some((p) => re(p).test(path)) &&
+      !patterns.filter((p) => p.startsWith('!')).some((p) => re(p.slice(1)).test(path));
+
+    it('SITE_STATE: KV лише в rehearsal і production', () => {
+      for (const name of ['rehearsal', 'production'] as const) {
+        const kv = (config.env[name]!.kv_namespaces ?? []) as Kv[];
+        expect(kv.filter((k) => k.binding === 'SITE_STATE'), name).toHaveLength(1);
+      }
+      for (const name of ['test', 'prelaunch'] as const) expect(config.env[name]!.kv_namespaces, name).toBeUndefined();
+    });
+
+    for (const name of ['rehearsal', 'production'] as const) {
+      it(`${name}: Worker першим для сторінок і RSC, але не для статики; маршрути Worker-а не затінені`, () => {
+        const first = config.env[name]!.assets!.run_worker_first!;
+        expect(first.length).toBeLessThanOrEqual(100);
+        for (const path of ['/', '/pass/', '/uk/pass/', '/country/ua/index.txt', '/pass/__next._full.txt', '/__fest/x/', '/s/abcdefgh', '/api/state'])
+          expect(runsFirst(first, path), path).toBe(true);
+        for (const path of ['/_next/static/chunks/a.js', '/uk/_next/static/a.css', '/flags/ua.svg', '/scenes/ua.webp', '/media/photos/a.jpg', '/favicon.ico', '/sitemap.xml'])
+          expect(runsFirst(first, path), path).toBe(false);
+        for (const path of PRELAUNCH_FIRST.map((p) => p.replace('*', 'x')))
+          expect(runsFirst(first, path), path).toBe(true);
+      });
+    }
   });
 });

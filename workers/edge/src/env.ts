@@ -1,4 +1,5 @@
 import type { FunnelDataset } from './funnel';
+import type { StateKv } from './siteState';
 
 // Bindings, vars and secrets of the edge Worker (wrangler.json; secret via `wrangler secret put`).
 export type EdgeEnvName = 'test' | 'rehearsal' | 'prelaunch' | 'production';
@@ -28,6 +29,8 @@ export interface EdgeEnv {
   /** Telegram bot of the alarms (same bot and chat as the server, SPEC-13b); secrets, never logged. */
   T2F_TELEGRAM_BOT_TOKEN?: string;
   T2F_TELEGRAM_CHAT_ID?: string;
+  /** Workers KV зі станом сайту (`prefest` | `festive`, ключ `state`): rehearsal і production. Немає → завжди `prefest`, `/api/state` — 404. */
+  SITE_STATE?: StateKv;
 }
 
 /** The subset of an R2 binding the edge uses. */

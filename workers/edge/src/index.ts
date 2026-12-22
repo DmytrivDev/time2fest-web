@@ -6,24 +6,39 @@ import { runOriginCheck } from './originCheck';
 import { prelaunchRoutes } from './prelaunchRoutes';
 import { optionalCache } from './publicCache';
 import { applyRobots } from './robots';
+import { STATE_PATH, festNotFound, isFestPath, isStatefulPath, readSiteState, stateAssets, stateResponse } from './siteState';
 
 /** The subset of the runtime's `ExecutionContext` the edge uses. */
 interface EdgeContext {
   waitUntil(work: Promise<unknown>): void;
 }
 
+const isApi = (pathname: string): boolean => pathname === '/api' || pathname.startsWith('/api/');
+
 export default {
   async fetch(req: Request, env: EdgeEnv, ctx: EdgeContext): Promise<Response> {
     const url = new URL(req.url);
     // Лічильник воронки реклами (перенесено з передстарту, 2026-12-22): обробляється тут, на сервер не йде.
     if (url.pathname === FUNNEL_PATH) return funnel(req, env, url);
+    let pageEnv = env;
+    // Стан сайту (2026-12-22): лише там, де прив'язано KV `SITE_STATE` (rehearsal, production); інде — як було.
+    if (env.SITE_STATE) {
+      if (url.pathname === STATE_PATH && (req.method === 'GET' || req.method === 'HEAD')) {
+        return stateResponse(await readSiteState(env.SITE_STATE, Date.now()));
+      }
+      if (isFestPath(url.pathname)) return applyRobots(festNotFound(), url, env.MAIN_HOST);
+      if (!isApi(url.pathname)) {
+        const { state } = isStatefulPath(url.pathname) ? await readSiteState(env.SITE_STATE, Date.now()) : { state: 'prefest' as const };
+        pageEnv = { ...env, ASSETS: stateAssets(env.ASSETS, state) };
+      }
+    }
     const cache = optionalCache();
     const cf = (req as { cf?: { country?: string } }).cf;
     // Маршрути передстартового сайту (SPEC-22b): до статики; `/api` лишається за `handle`.
-    const extra = url.pathname === '/api' || url.pathname.startsWith('/api/') ? null : prelaunchRoutes(req, env, url, env.EDGE_ENV === 'test' ? 'test.time2fest.com' : env.MAIN_HOST);
+    const extra = isApi(url.pathname) ? null : prelaunchRoutes(req, pageEnv, url, env.EDGE_ENV === 'test' ? 'test.time2fest.com' : env.MAIN_HOST);
     const res = extra
       ? await extra
-      : await handle(req, env, {
+      : await handle(req, pageEnv, {
           fetch: (input, init) => fetch(input, init),
           now: Date.now,
           cf,
