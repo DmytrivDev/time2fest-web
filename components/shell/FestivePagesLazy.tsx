@@ -10,5 +10,5 @@ import dynamic from 'next/dynamic';
 const FULL =
   !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') && process.env.NEXT_PUBLIC_PRELAUNCH !== '1';
 
-export const FestiveHelpLazy = FULL ? dynamic(() => import('./FestivePages').then((m) => m.FestiveHelp)) : null;
-export const FestiveNotFoundLazy = FULL ? dynamic(() => import('./FestivePages').then((m) => m.FestiveNotFound)) : null;
+export const FestiveHelpLazy = FULL ? dynamic(() => import('./FestivePages').then((m) => m.FestiveHelp), { loading: () => null }) : null;
+export const FestiveNotFoundLazy = FULL ? dynamic(() => import('./FestivePages').then((m) => m.FestiveNotFound), { loading: () => null }) : null;
