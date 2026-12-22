@@ -13,6 +13,7 @@ import { cn } from '@/components/primitives/cn';
 import { ReturnNotice } from '@/components/checkout/ReturnNotice';
 import { PassBuy, usePassView } from '@/components/pass/PassBuy';
 import { GiftNotices } from '@/components/gift/GiftNotice';
+import { GiftHero, useGiftEntry } from '@/components/gift/GiftHero';
 import { GiftSection } from '@/components/gift/GiftSection';
 import { useHasPass } from '@/lib/api/hooks/auth';
 import { useOrderUpdates } from '@/lib/api/hooks/checkout';
@@ -44,6 +45,7 @@ function PaymentSync() {
 function Body() {
   const t = useTranslations('pass.page');
   const view = usePassView();
+  const gift = useGiftEntry();
   // З пасом герой лишається «Активний», навіть коли картка купує пас у подарунок (SPEC-26).
   const hasPass = useHasPass();
   const done = view === 'success' || view === 'active' || hasPass;
@@ -57,6 +59,8 @@ function Body() {
       <PaymentSync />
       {/* Подарунок оплачено (SPEC-26): на телефоні — плашка з посиланням і PDF над пасом. */}
       <GiftNotices />
+      {/* `/pass/#gift` (реклама, власник 22.12): перший екран подарунка замість героя. */}
+      <GiftHero />
       <Hero
         active={done}
         priceLabel
@@ -86,7 +90,7 @@ function Body() {
       </section>
       <PassPerksShowcase />
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
-      <GiftSection />
+      <GiftSection hero gift={gift} />
       {/* Питання — у вигляді «Коротко про головне» головної (рішення власника 2026-11-19); ті самі питання сторінки паса. */}
       <PrefestFaqList
         stacks

@@ -1,4 +1,5 @@
 // Worker entry. The only file that touches `request.cf` and the runtime globals.
+import { isPassPage, passPage } from './giftHero';
 import type { EdgeEnv } from './env';
 import { FUNNEL_PATH, funnel } from './funnel';
 import { handle } from './handler';
@@ -52,7 +53,11 @@ export default {
       : url.pathname === YT_LIVE_PATH
         ? serveYtLoader(req, deps)
         : prelaunchRoutes(req, pageEnv, url, env.EDGE_ENV === 'test' ? 'test.time2fest.com' : env.MAIN_HOST);
-    const res = extra ? await extra : await handle(req, pageEnv, deps);
+    const res = extra
+      ? await extra
+      : isPassPage(req, url)
+        ? await passPage(req, env.SITE_STATE, (r) => handle(r, pageEnv, deps)) // вимикач екрана подарунка
+        : await handle(req, pageEnv, deps);
     // Середовище `test` не змінюємо; в інших не головний хост (дзеркало, *.workers.dev) завжди noindex, як і хост, закритий
     // налаштуваннями (`SITE_INDEXABLE` не `1`).
     if (env.EDGE_ENV === 'test') return res;

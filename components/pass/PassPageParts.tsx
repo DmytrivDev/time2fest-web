@@ -107,7 +107,7 @@ export function Hero({ active, ticket, priceLabel = false }: { active: boolean; 
     </h1>
   );
   return (
-    <section aria-labelledby="pass-title" className={cn(s.gold, s.hero)}>
+    <section aria-labelledby="pass-title" className={cn(s.gold, s.hero)} data-block="pass-hero">
       <TicketArt {...ticket} />
       <div className={s.heroText}>
         {priceLabel && !active ? (

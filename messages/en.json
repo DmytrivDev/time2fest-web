@@ -3590,6 +3590,23 @@
       "note": "The link works once. If your friend already has a pass, the link stays alive - forward it to someone else.",
       "ok": "Got it"
     },
+    "hero": {
+      "title": "Gift a friend New Year around the world",
+      "lead": "A New Year Pass 2026/27 with a certificate",
+      "once": "one-time",
+      "gets": "Your friend gets:",
+      "p1": "Their own New Year schedule with reminders",
+      "p2": "Quiet chat and message translation",
+      "p3": "\"My New Years\" card with stamps to keep",
+      "now": "Works right away",
+      "later": "From December 31",
+      "cert": "PDF certificate - send it or print it",
+      "certAlt": "Example of the gift certificate",
+      "free": "Streams and chat are free for everyone - the pass adds the extras above.",
+      "howTitle": "How the gift works",
+      "s1t": "Add the names",
+      "s1": "Your friend's name and your signature - both optional. They go on the certificate."
+    },
     "section": {
       "eyebrow": "Gift",
       "title": "Give a friend the pass",
