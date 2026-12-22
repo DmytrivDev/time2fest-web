@@ -75,6 +75,7 @@ export function createConsentMail(deps: ConsentMailDeps): ConsentMail {
               })
             : passPurchaseConsentMail({
             orderId: row.id,
+            tier: row.tier,
             from: deps.mail.from(),
             to: row.email as string,
             locale: row.locale,

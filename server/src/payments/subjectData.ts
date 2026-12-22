@@ -28,6 +28,8 @@ export interface OrderSubjectExport {
   id: string;
   status: OrderStatus;
   product: 'pass';
+  /** SPEC-27: present on a Streamer Pass order. */
+  tier?: 'streamer';
   price: { amount: number; currency: string };
   createdAt: number;
   paidAt: number | null;
@@ -41,6 +43,7 @@ async function exportOf(db: RightsQuery, subjectId: string): Promise<OrderSubjec
   const res = await db.query<{
     id: string;
     status: OrderStatus;
+    tier: 'streamer' | null;
     internal: OrderInternal | null;
     price_cents: number;
     currency: string;
@@ -50,7 +53,7 @@ async function exportOf(db: RightsQuery, subjectId: string): Promise<OrderSubjec
     consent_supply_at: string;
     consent_text_version: string;
   }>(
-    `SELECT id::text AS id, status, internal, price_cents, currency, created_at, paid_at, consent_age18_at, consent_supply_at, consent_text_version
+    `SELECT id::text AS id, status, tier, internal, price_cents, currency, created_at, paid_at, consent_age18_at, consent_supply_at, consent_text_version
        FROM orders WHERE ${OF_SUBJECT} ORDER BY created_at, id`,
     [subjectId],
   );
@@ -58,6 +61,7 @@ async function exportOf(db: RightsQuery, subjectId: string): Promise<OrderSubjec
     id: r.id,
     status: wireStatus({ status: r.status, internal: r.internal }),
     product: 'pass',
+    ...(r.tier === 'streamer' ? { tier: r.tier } : {}),
     price: { amount: num(r.price_cents), currency: r.currency },
     createdAt: num(r.created_at),
     paidAt: r.paid_at === null ? null : num(r.paid_at),
