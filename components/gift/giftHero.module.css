@@ -7,6 +7,7 @@
   grid-template-areas: 'head head' 'buy buy' 'gets cert' 'free free';
   column-gap: 14px;
 }
+/* `.hero .title` тощо: спільне правило сторінок (`prefest.module.css`) обнуляє поля `h2` і `p`. */
 :global(html[data-pass-gift]) .hero {
   display: grid;
 }
@@ -26,7 +27,7 @@
 .head {
   grid-area: head;
 }
-.title {
+.hero .title {
   margin: 5px 0 6px;
   font-weight: 800;
   font-size: 24px;
@@ -34,7 +35,7 @@
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
-.lead {
+.hero .lead {
   margin: 0;
   font-size: 14px;
   line-height: 1.4;
@@ -48,16 +49,16 @@
   align-items: center;
   margin-top: 14px;
 }
-.price {
+.hero .price {
   margin: 0;
 }
-.price b {
+.hero .price b {
   display: block;
   font-weight: 800;
   font-size: 28px;
   line-height: 1;
 }
-.price span {
+.hero .price span {
   font-size: 12px;
   color: var(--color-text-secondary);
 }
@@ -67,7 +68,7 @@
 .gets {
   grid-area: gets;
 }
-.getsTitle {
+.hero .getsTitle {
   margin: 18px 0 12px;
   font-weight: 700;
   font-size: 14px;
@@ -120,7 +121,7 @@
   line-height: 1.25;
   color: var(--color-text-secondary);
 }
-.free {
+.hero .free {
   grid-area: free;
   margin: 12px 0 0;
   font-size: 12px;
@@ -134,11 +135,12 @@
     grid-template-areas: 'head cert' 'gets cert' 'buy cert' 'free cert';
     column-gap: 36px;
   }
-  .title {
+  .hero .title {
     margin: 8px 0;
+    max-width: 460px;
     font-size: 36px;
   }
-  .lead {
+  .hero .lead {
     font-size: 17px;
   }
   .list {
@@ -149,19 +151,20 @@
   }
   .list small,
   .cert figcaption,
-  .free,
-  .price span {
+  .hero .free,
+  .hero .price span {
     font-size: 13px;
   }
-  .getsTitle {
+  .hero .getsTitle {
     font-size: 16px;
   }
   .buy {
     grid-template-columns: auto 240px;
+    justify-content: start;
     gap: 22px;
     margin-top: 22px;
   }
-  .price b {
+  .hero .price b {
     font-size: 36px;
   }
   .cert {
