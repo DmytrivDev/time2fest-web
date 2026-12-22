@@ -10,12 +10,14 @@
  * - «Кімната перегляду» — сторінка кімнати;
  * - «Поділитись» — картинка зі сценою країни (`countryShareSvg`) і запрошення «будь тут за 15 хвилин до опівночі».
  * Без назви й часу (вони вже на сцені), відліку, звуку, вибору трансляції, «Відео / Відлік» і «Режиму вечірки».
+ * Сцени країн у вікні «Інші країни поясу» ставить сторінка (`useKitScheduleArt` передстарту, `KitScheduleArt` повного сайту).
+ * Повний сайт (SPEC-22b) показує цей самий ряд на сторінці країни до трансляцій (`components/country/CountryPrefest`).
  */
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback } from 'react';
 import { useOfferWindows } from '@/components/offers/useOfferWindows';
-import { usePrefest } from '@/components/prefest/PrefestContext';
+import { usePrefestSite } from '@/components/prefest/PrefestContext';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
@@ -36,7 +38,6 @@ import { scheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { useNow } from '@/lib/time/TimeProvider';
 import { streamStartAt } from '@time2fest/rules/time';
 import home from '@/components/live/home.module.css';
-import { useKitScheduleArt } from './SchedulePrelaunch';
 import x from './countryActions.module.css';
 
 const SHARE_ID = 'O-COUNTRY-SHARE';
@@ -60,15 +61,14 @@ export function CountryActions({
   const t = useTranslations('prelaunch.country.actions');
   const tz = useTranslations('schedulePage');
   const locale = useLocale();
-  const { site } = usePrefest();
+  // Повний сайт (сторінка країни до трансляцій) — без `PrefestProvider`: адреси без мовного префікса, `basePath` додає Next.
+  const site = usePrefestSite();
   const overlay = useOverlay();
   const { requestSchedule } = useOfferWindows();
   const mySchedule = useSchedule();
   const now = useNow({ granularity: 'minute' });
   const images = useInlineImages([sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin]);
   const sceneUri = (sceneSrc && images.get(sceneSrc)) || null;
-  useKitScheduleArt();
-
   const eventId = scheduleCountry(getData(), iso, zoneId, now)?.eventId;
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
 
@@ -147,6 +147,7 @@ export function CountryActions({
       </div>
       <span className="flex-1" />
       <div className={x.pair}>
+      {/* Передстарт — сторінка «Як працює кімната»; повний сайт — справжня кімната перегляду (живе: вікна з трансляціями). */}
       <Button asChild variant="tonal" className={home.tonal}>
         <NextLink href={site ? site.href(PAGES.room) : PAGES.room} data-country-action="room">
           <Icon name="grid4" size={18} className={home.accentIcon} />

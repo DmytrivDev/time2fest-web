@@ -6,7 +6,7 @@
  */
 import { useHydrated } from '@/components/auth/session';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { EventFilterValue } from '@/components/live/EventFilter';
 import type { CountryZoneOption } from '@/components/country/CountryHeader';
 import { Faq, type FaqItem } from '@/components/live/Faq';
@@ -62,6 +62,15 @@ interface Props {
   getPass: ReturnType<typeof useGetPass>;
   /** Набір сторінки (повний сайт): розповідь поясу й фото. */
   kit?: CountryKit;
+  /**
+   * Повний сайт до трансляцій (SPEC-22b, як time2fest.com): «Трансляції - очікуються» (`ExpectedCards`) замість карток
+   * трансляцій країни. Немає — живі картки, як було.
+   */
+  expected?: ReactNode;
+  /** Повний сайт до свята: без «Зараз і далі» (на time2fest.com його немає; у ніч свята — живий блок). */
+  hideNowNext?: boolean;
+  /** Повний сайт: «Того ж часу Новий рік зустрічають» (між «Як святкувати» і питаннями, як на time2fest.com). */
+  neighbours?: ReactNode;
 }
 
 /** Дані «Як святкувати» повного сайту: розповідь поясу (назва блоку — назва сторінки), інакше країни; фото набору. */
@@ -78,7 +87,7 @@ export function countryHowTo(country: Pick<Country, 'name' | 'howTo'>, kit: Coun
 export function CountryEvents({
   data, country, minute, chatColumn, mainEvent, zoneId, zone, zoneOptions, recording, liveNow, countdown, countryRows,
   currentStreamId, currentRow, select, addToRoom, nbRows, nbCountdown, nbFilter, changeNbFilter, nbScheduleCount,
-  zoneCountries, hasPass, passWindows, getPass, kit,
+  zoneCountries, hasPass, passWindows, getPass, kit, expected, hideNowNext = false, neighbours,
 }: Props) {
   const tc = useTranslations('country');
   const tStreams = useTranslations('country.streams');
@@ -105,6 +114,7 @@ export function CountryEvents({
   return (
     <div className="flex flex-col gap-8 pb-8">
       <div className={cn(styles.pad, 'flex flex-col gap-9')}>
+        {expected ?? (
         <StreamCards
           id={STREAMS_ID}
           heading={
@@ -122,6 +132,7 @@ export function CountryEvents({
           onSelect={select}
           onAddToRoom={addToRoom}
         />
+        )}
         {liveNow ? (
           <StreamCards
             heading={tStreams('othersHeading', { time })}
@@ -147,7 +158,7 @@ export function CountryEvents({
           />
         ) : null}
       </div>
-      {!liveNow && nowNext.length ? (
+      {!liveNow && !hideNowNext && nowNext.length ? (
         <NowNext
           items={nowNext}
           zoneLabel={zoneLabel}
@@ -184,7 +195,10 @@ export function CountryEvents({
           className={styles.pad}
         />
       )}
-      <Faq items={faqItems} columns={2} className={styles.pad} />
+      {neighbours}
+      {/* Повний сайт — вигляд питань time2fest.com (дві незалежні колонки карток); питання про перемикання й кімнату —
+          живі функції, лишаються. Демо — як було. */}
+      <Faq items={faqItems} columns={2} cards={FULL_SITE_BUILD} className={styles.pad} />
     </div>
   );
 }

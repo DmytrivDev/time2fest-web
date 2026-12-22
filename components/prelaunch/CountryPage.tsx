@@ -43,6 +43,7 @@ import { PAGES } from '@/lib/prelaunch/href';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { useNow } from '@/lib/time/TimeProvider';
+import { useKitScheduleArt } from './SchedulePrelaunch';
 import { SiteShell } from './SiteShell';
 import s from './site.module.css';
 
@@ -55,6 +56,8 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const tNav = useTranslations('nav');
   const { model, data, site } = usePrefest();
   const now = useNow({ granularity: 'minute' });
+  // Сцени країн у вікні «Інші країни поясу» (ряд дій, 6.4).
+  useKitScheduleArt();
   const country = data.countriesByIso.get(iso);
   const pc = model.countriesByIso.get(iso);
   const locale = (site?.locale ?? 'uk') as Locale;
