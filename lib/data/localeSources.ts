@@ -4,7 +4,7 @@
  * гілки, тож у пакет потрапляє лише набір своєї мови (як у `i18n/request.ts`), а не всі три.
  */
 /* eslint-disable @typescript-eslint/no-require-imports */
-import type { LocaleSources } from './demoLocale';
+import type { LocaleSources, Story } from './demoLocale';
 
 function pack(names: unknown, stories: unknown, demo: unknown): LocaleSources {
   return { names, stories, demo } as unknown as LocaleSources;
@@ -40,3 +40,22 @@ function pick(): LocaleSources | null {
 
 /** Словники мови збірки; `null` — українська (нічого не перекладати). */
 export const SITE_SOURCES: LocaleSources | null = pick();
+
+/**
+ * Українська повна збірка (SPEC-22b паритет): розповіді наборів `data/prelaunch/content/uk.json` — ті самі тексти «Як
+ * святкують», що на time2fest.com (назви лишаються з каталогу). Демо, передстарт і збірки en/es/fr — `null`.
+ */
+function pickUkStories(): Record<string, Story> | null {
+  if (process.env.NEXT_PUBLIC_PRELAUNCH === '1') return null;
+  if (process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') return null;
+  if (
+    process.env.NEXT_PUBLIC_SITE_LOCALE === 'en' ||
+    process.env.NEXT_PUBLIC_SITE_LOCALE === 'es' ||
+    process.env.NEXT_PUBLIC_SITE_LOCALE === 'fr'
+  ) {
+    return null;
+  }
+  return require('../../data/prelaunch/content/uk.json') as Record<string, Story>;
+}
+
+export const SITE_UK_STORIES: Record<string, Story> | null = pickUkStories();

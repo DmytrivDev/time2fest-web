@@ -68,6 +68,7 @@ import { FocusFromUrl } from './FocusFromUrl';
 import { useCountryPlayer } from './useCountryPlayer';
 import { useCountryStreams } from './useCountryStreams';
 import { streamTitleOf } from '@/lib/live/streamTitle';
+import type { CountryKit } from '@/lib/data/countryKit';
 
 const PLAYER_TITLE_ID = 'player-title';
 
@@ -75,7 +76,16 @@ const PLAYER_TITLE_ID = 'player-title';
  * `pageSlug` — сторінка поясу/регіону з адреси (SPEC-24, `/country/<країна>/<пояс>/`); без нього — сторінка країни з одним
  * поясом. Вкладки — посилання на сторінки країни (`aria-current` на цій).
  */
-export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: string | null }) {
+export function CountryLive({
+  iso,
+  pageSlug = null,
+  kit,
+}: {
+  iso: string;
+  pageSlug?: string | null;
+  /** Набір сторінки (повний сайт, SPEC-22b паритет): розповідь поясу й фото «Як святкувати»; демо — немає. */
+  kit?: CountryKit;
+}) {
   const tc = useTranslations('country');
   const tHead = useTranslations('country.header');
   const tChat = useTranslations('chat');
@@ -209,6 +219,7 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
       hasPass={hasPass}
       passWindows={passWindows}
       getPass={getPass}
+      kit={kit}
     />
   );
 

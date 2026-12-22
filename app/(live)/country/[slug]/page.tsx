@@ -10,6 +10,8 @@ import { countrySeo, SiteJsonLd } from '@/lib/i18n/fullSiteSeo';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { baseRedirectTargets, countryPagesOf, hasZonePages, mainPage } from '@/lib/pages/countryPages';
 import { countryIndexable } from '@/lib/prelaunch/siteData';
+import { countryKit } from '@/lib/data/countryKit';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 
 /**
  * Сторінка країни, пульт (S-COUNTRY, US2): склад — `components/country/CountryLive.tsx` (ІНВ 4.3).
@@ -57,10 +59,13 @@ export default async function CountryPage({ params }: Params) {
   const pages = countryPagesOf(getData(), country);
   if (hasZonePages(pages)) return <ZoneRedirect targets={baseRedirectTargets(getData(), pages)} />;
   const seo = FULL_SITE_BUILD ? countrySeo(slug) : null;
+  // Повний сайт (SPEC-22b паритет): фото набору в «Як святкувати», як на time2fest.com; демо — без змін.
+  const page = mainPage(pages);
+  const kit = FULL_SITE_BUILD && page ? countryKit(country.iso, page, SITE_LOCALE, country.name.uk, country.name.uk) : undefined;
   return (
     <>
       {seo ? <SiteJsonLd page="country" crumb={seo.crumb} /> : null}
-      <CountryLive iso={country.iso} />
+      <CountryLive iso={country.iso} kit={kit} />
     </>
   );
 }

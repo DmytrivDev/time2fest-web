@@ -26,6 +26,9 @@ import { festProgress, nowNextItems } from '@/lib/live/homeData';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { utcLabel } from '@/lib/map/model';
 import styles from '@/components/live/live.module.css';
+import type { CountryKit } from '@/lib/data/countryKit';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { kitIcon } from '@/lib/prelaunch/kits';
 
 /** Якорі блоків «Трансляції · Країна» і «Зараз і далі» (ціль «Дивитися, що вже йде ↓» у `CountryLive`). */
 export const STREAMS_ID = 'country-streams';
@@ -57,12 +60,25 @@ interface Props {
   hasPass: boolean;
   passWindows: ReturnType<typeof useOfferWindows>;
   getPass: ReturnType<typeof useGetPass>;
+  /** Набір сторінки (повний сайт): розповідь поясу й фото. */
+  kit?: CountryKit;
+}
+
+/** Дані «Як святкувати» повного сайту: розповідь поясу (назва блоку — назва сторінки), інакше країни; фото набору. */
+export function countryHowTo(country: Pick<Country, 'name' | 'howTo'>, kit: CountryKit | undefined) {
+  const story = kit?.zoneStory;
+  return {
+    name: story?.title ?? country.name.uk,
+    traditions: story?.traditions ?? country.howTo.traditions,
+    text: story?.text ?? country.howTo.text,
+    gallery: kit?.photo ? [kit.photo] : [],
+  };
 }
 
 export function CountryEvents({
   data, country, minute, chatColumn, mainEvent, zoneId, zone, zoneOptions, recording, liveNow, countdown, countryRows,
   currentStreamId, currentRow, select, addToRoom, nbRows, nbCountdown, nbFilter, changeNbFilter, nbScheduleCount,
-  zoneCountries, hasPass, passWindows, getPass,
+  zoneCountries, hasPass, passWindows, getPass, kit,
 }: Props) {
   const tc = useTranslations('country');
   const tStreams = useTranslations('country.streams');
@@ -74,6 +90,10 @@ export function CountryEvents({
     question: tc(`faq.items.${id}.q`),
     answer: tc(`faq.items.${id}.a`, { time: mainEvent ? formatClock(mainEvent.midnightMs) : '' }),
   }));
+
+  // «Як святкувати» повного сайту (SPEC-22b паритет, як `CountryPage` передстарту): розповідь поясу замість тексту країни,
+  // фото й іконки набору; немає ні тексту, ні карток — блоку немає. Демо — як було.
+  const howTo = countryHowTo(country, kit);
 
   const schedule = useSchedule();
   // «Зараз і далі» — і до півночі, і після (правка власника 2026-11-05: на Азорських островах його не було).
@@ -142,14 +162,28 @@ export function CountryEvents({
           className={styles.pad}
         />
       ) : null}
-      <HowToCard
-        country={country.name.uk}
-        traditions={country.howTo.traditions}
-        gallery={country.howTo.gallery}
-        text={country.howTo.text}
-        variant="full"
-        className={styles.pad}
-      />
+      {FULL_SITE_BUILD ? (
+        howTo.text || howTo.traditions.length ? (
+          <HowToCard
+            country={howTo.name}
+            traditions={howTo.traditions}
+            gallery={howTo.gallery}
+            text={howTo.text}
+            variant="full"
+            iconFor={kitIcon}
+            className={styles.pad}
+          />
+        ) : null
+      ) : (
+        <HowToCard
+          country={country.name.uk}
+          traditions={country.howTo.traditions}
+          gallery={country.howTo.gallery}
+          text={country.howTo.text}
+          variant="full"
+          className={styles.pad}
+        />
+      )}
       <Faq items={faqItems} columns={2} className={styles.pad} />
     </div>
   );

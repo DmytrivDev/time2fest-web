@@ -2,8 +2,8 @@
  * Статичні дані області: файли `web/data/*.json` імпортуються під час збирання,
  * індекси будуються один раз (`buildDataset`). Форма та сама, що пізніше віддаватиме Payload.
  */
-import { localizeCountries, localizeSchedule, localizeStreams } from './demoLocale';
-import { SITE_SOURCES } from './localeSources';
+import { localizeCountries, localizeHowTo, localizeSchedule, localizeStreams } from './demoLocale';
+import { SITE_SOURCES, SITE_UK_STORIES } from './localeSources';
 import countriesJson from '@/data/countries.json';
 import scheduleJson from '@/data/schedule.json';
 import streamsDemoJson from '@/data/streams.demo.json';
@@ -21,13 +21,16 @@ const schedule = scheduleJson as unknown as ScheduleFile;
 const countries = countriesJson as unknown as CountriesFile;
 const streams = (IS_DEMO_BUILD ? streamsDemoJson : streamsJson) as unknown as StreamsFile;
 
+// Українська повна збірка (SPEC-22b паритет): «Як святкують» — з розповідей наборів, як на time2fest.com.
 export const data: Dataset = SITE_SOURCES
   ? buildDataset(
       localizeSchedule(schedule, SITE_SOURCES),
       localizeCountries(countries, SITE_SOURCES),
       IS_DEMO_BUILD ? localizeStreams(streams, SITE_SOURCES) : streams,
     )
-  : buildDataset(schedule, countries, streams);
+  : SITE_UK_STORIES
+    ? buildDataset(schedule, localizeHowTo(countries, SITE_UK_STORIES), streams)
+    : buildDataset(schedule, countries, streams);
 
 export function getData(): Dataset {
   return data;
