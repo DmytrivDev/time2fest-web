@@ -149,6 +149,18 @@ function stripFestLocation(res: Response, base: URL): Response {
 }
 
 /**
+ * Запит до ASSETS з `redirect: 'manual'`. Прив'язка ASSETS — це `fetch` сервісу: запит з `redirect: 'follow'` (типовий для
+ * `new Request(url)`) вона проводить через переадресацію сама і віддає 200 з чужим тілом під початковою адресою
+ * (2026-12-22: `/country/australia/` у святковому стані показувала передстартовий Сідней). Переадресацію бачить браузер.
+ */
+function manual(req: Request, url: string = req.url): Request {
+  const method = req.method.toUpperCase();
+  // Запит з тілом лишається як є (вхідний запит Worker-а й так `manual`); сторінки — лише GET і HEAD.
+  if (method !== 'GET' && method !== 'HEAD') return req;
+  return new Request(url, { method, headers: req.headers, redirect: 'manual' });
+}
+
+/**
  * ASSETS з урахуванням стану. `prefest` — звичайна статика (HTML/RSC — з `no-cache`). `festive` для сторінкових шляхів:
  * спершу `/__fest<шлях>`; 2xx/304 — віддаємо; переадресація — без префікса в `Location`; 404 — звичайна статика
  * (сторінка лише передстарту, наприклад `/pricing/`), а якщо й там 404 — 404-сторінка святкового стану.
@@ -159,14 +171,14 @@ export function stateAssets(assets: AssetFetcher, state: SiteState, host: HostSe
       const url = new URL(req.url);
       const method = req.method.toUpperCase();
       if (state !== 'festive' || (method !== 'GET' && method !== 'HEAD') || !isStatefulPath(url.pathname)) {
-        return finalizePage(await assets.fetch(req), url.pathname, host);
+        return finalizePage(await assets.fetch(manual(req)), url.pathname, host);
       }
       const festUrl = new URL(url);
       festUrl.pathname = `${FEST_PREFIX}${url.pathname}`;
-      const fest = await assets.fetch(new Request(festUrl.toString(), { method, headers: req.headers }));
+      const fest = await assets.fetch(manual(req, festUrl.toString()));
       if ((fest.status >= 200 && fest.status < 300) || fest.status === 304) return finalizePage(fest, url.pathname, host);
       if (fest.status >= 300 && fest.status < 400) return stripFestLocation(fest, url);
-      const plain = await assets.fetch(req);
+      const plain = await assets.fetch(manual(req));
       if (plain.status !== 404) {
         await fest.body?.cancel().catch(() => undefined);
         return finalizePage(plain, url.pathname, host);

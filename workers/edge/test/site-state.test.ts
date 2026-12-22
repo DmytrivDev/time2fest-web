@@ -19,20 +19,40 @@ const FILES: Record<string, { body: string; type: string }> = {
   '/__fest/pass/__next.pass.__PAGE__.txt': { body: 'fest seg', type: 'text/plain' },
   '/__fest/tv/': { body: 'fest tv', type: 'text/html' },
   '/__fest/s/': { body: 'fest share', type: 'text/html' },
+  // Багатопоясна країна: у передстарті базової сторінки немає (лише переадресація на головний пояс), у святковому — є.
+  '/country/au/sydney/': { body: 'pre sydney', type: 'text/html' },
+  '/__fest/country/au/': { body: 'fest au', type: 'text/html' },
+  '/__fest/country/au/sydney/': { body: 'fest sydney', type: 'text/html' },
 };
+/** `_redirects` пакета: ASSETS застосовує їх раніше за файли. Під `/__fest` правил немає (package-states.mjs). */
+const REDIRECTS: Record<string, string> = { '/country/au/': '/country/au/sydney/' };
 const calls: string[] = [];
+const redirectModes: string[] = [];
 const ASSETS = {
-  fetch: async (req: Request) => {
+  fetch: async (req: Request): Promise<Response> => {
+    const res = await assetsOnce(req);
+    // Як прив'язка в workerd: запит з `redirect: 'follow'` (типовий для `new Request`) іде за переадресацією сам.
+    const loc = res.headers.get('location');
+    if (req.redirect === 'follow' && res.status >= 300 && res.status < 400 && loc) {
+      return ASSETS.fetch(new Request(new URL(loc, req.url).toString(), { method: req.method, headers: req.headers }));
+    }
+    return res;
+  },
+};
+async function assetsOnce(req: Request): Promise<Response> {
+  {
     const p = new URL(req.url).pathname;
     calls.push(p);
+    redirectModes.push(`${p} ${req.redirect}`);
+    if (REDIRECTS[p]) return new Response(null, { status: 301, headers: { location: REDIRECTS[p] } });
     const f = FILES[p];
     if (f) return new Response(f.body, { status: 200, headers: { 'content-type': f.type, 'cache-control': 'public, max-age=0, must-revalidate' } });
     // Шлях без кінцевої риски до наявної сторінки — 307, як у ASSETS.
     if (FILES[`${p}/`]) return new Response(null, { status: 307, headers: { location: `${p}/` } });
     const notFound = p.startsWith('/__fest/') ? 'fest 404' : 'pre 404';
     return new Response(notFound, { status: 404, headers: { 'content-type': 'text/html' } });
-  },
-};
+  }
+}
 
 function kvOf(value: string | null | Error): StateKv & { reads: number; ttl: (number | undefined)[] } {
   const kv = {
@@ -64,6 +84,7 @@ afterEach(() => {
 beforeEach(() => {
   resetSiteStateMemory();
   calls.length = 0;
+  redirectModes.length = 0;
 });
 
 describe('readSiteState', () => {
@@ -152,6 +173,31 @@ describe('сторінки за станом', () => {
     const res = await go('/tv', env(kvOf('festive')));
     expect(res.status).toBe(307);
     expect(res.headers.get('location')).toBe('/tv/');
+  });
+  it('festive: базова сторінка багатопоясної країни — святкова, 200 (переадресація лише передстарту її не затуляє)', async () => {
+    const res = await go('/country/au/', env(kvOf('festive')));
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('fest au');
+  });
+  it('prefest: базова сторінка багатопоясної країни — 301 на головний пояс', async () => {
+    const res = await go('/country/au/', env(kvOf('prefest')));
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('/country/au/sydney/');
+  });
+  it('festive: запит до /__fest іде з redirect: manual — ASSETS не йде за переадресацією сам', async () => {
+    await go('/tv', env(kvOf('festive')));
+    expect(redirectModes).toContain('/__fest/tv manual');
+    expect(redirectModes.some((m) => m.endsWith(' follow'))).toBe(false);
+  });
+  it('festive: переадресація з /__fest на звичайну адресу віддається браузеру, а не підміняє сторінку', async () => {
+    REDIRECTS['/__fest/country/au/'] = '/country/au/sydney/';
+    try {
+      const res = await go('/country/au/', env(kvOf('festive')));
+      expect(res.status).toBe(301);
+      expect(res.headers.get('location')).toBe('/country/au/sydney/');
+    } finally {
+      delete REDIRECTS['/__fest/country/au/'];
+    }
   });
   it('festive: сторінка лише передстарту (/pricing/) — звичайна', async () => {
     expect(await (await go('/pricing/', env(kvOf('festive')))).text()).toBe('pre pricing');

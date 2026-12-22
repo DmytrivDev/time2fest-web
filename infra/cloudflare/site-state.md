@@ -51,6 +51,25 @@ powershell -ExecutionPolicy Bypass -File .\infra\cloudflare\site-state.ps1 -Env 
 powershell -ExecutionPolicy Bypass -File .\infra\cloudflare\site-state.ps1 -Env production -State prefest
 ```
 
+## Перевірка стану ззовні
+
+Після перемикання (і після кожного викладення пакета) — чи кожна адреса з `sitemap.xml` (усі мови) та її батьківські адреси
+(базові сторінки багатопоясних країн у sitemap не входять) віддають сторінку потрібного стану; не більше 4 запитів разом:
+
+```
+cd D:\Work\Pets\Time2Fest\web
+node scripts/site/state-check.mjs https://rehearsal.time2fest.com festive --also /about/,/uk/about/,/es/about/,/fr/about/
+```
+
+Ознаки в розмітці без `<script>`: передстарт — `data-locale-status` на `<html>`; святковий стан — `data-header-dock` /
+`data-footer-live` / `data-live-announcer`. Код виходу 1 і список — є розбіжності.
+
+Чому `_redirects` не копіюються під `/__fest`: ASSETS застосовує `_redirects` раніше за файли, тож правило передстарту
+`/country/australia/ → …/sydney/` під `/__fest` затуляло святкову базову сторінку країни (2026-12-22). А запит Worker-а
+до ASSETS іде з `redirect: 'manual'`: з типовим `follow` прив'язка сама йде за переадресацією й віддає 200 з чужим тілом.
+`package-states.mjs` не збирає пакет, якщо правило затуляє сторінку `/__fest/` чи сторінку передстарту, або сторінка
+передстарту не має святкової пари (крім `PREFEST_ONLY_PAGES`).
+
 ## Скільки чекати
 
 Числа з документації Cloudflare (перевірено 2026-12-22):

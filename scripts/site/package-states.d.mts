@@ -14,11 +14,18 @@ export declare function mergeHeaders(
 ): { text: string; rules: number; conflicts: string[] };
 export type RedirectRule = { from: string; to: string; code: string };
 export declare function parseRedirects(text: string): RedirectRule[];
+export declare const PREFEST_ONLY_PAGES: RegExp;
 export declare function mergeRedirects(
   preText: string,
   festText: string,
-  festPagePaths?: string[],
-): { text: string; statics: number; dynamics: number; copies: number; conflicts: string[]; dropped: string[] };
+): { text: string; rules: RedirectRule[]; statics: number; dynamics: number; conflicts: string[]; dropped: string[] };
+export declare function checkStatePairs(a: {
+  prePages: string[];
+  festPages: string[];
+  preRedirects: RedirectRule[];
+  festRedirects: RedirectRule[];
+  rules: RedirectRule[];
+}): string[];
 export declare function seoLinks(html: string): { canonical: string | null; alternates: string[] };
 export declare function seoDiff(path: string, preHtml: string, festHtml: string): string | null;
 export declare function planPackage(

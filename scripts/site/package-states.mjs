@@ -7,8 +7,11 @@
 // - решта святкових файлів — у корені; той самий шлях з іншими байтами — помилка зі списком шляхів;
 // - один `robots.txt` і один `sitemap.xml` — передстартові (обидва стани мають однакові канонічні адреси);
 // - `_headers` і `_redirects` зливаються; конфлікт правила для того самого шляху — помилка. Святкове `/pricing/` → `/pass/`
-//   (і `/toasts` → `/pass/`) відкидається: `/pricing/` лишається сторінкою. Правила, що стосуються сторінок святкового стану,
-//   дублюються з префіксом `/__fest` — ASSETS застосовує їх до переписаної адреси;
+//   (і `/toasts` → `/pass/`) відкидається: `/pricing/` лишається сторінкою. Правила `_redirects` НЕ дублюються під `/__fest`:
+//   ASSETS застосовує `_redirects` раніше за файли, тож така копія затуляла б сторінку святкового стану (2026-12-22: базові
+//   сторінки багатопоясних країн і `/about/` у святковому стані віддавали передстартову переадресацію);
+// - пари станів (`checkStatePairs`): сторінка передстарту без святкової пари (крім PREFEST_ONLY_PAGES), переадресація передстарту,
+//   що в святковому стані веде в нікуди, чи правило, яке затуляє сторінку `/__fest/` або сторінку передстарту, — помилка;
 // - canonical і hreflang кожної сторінки, що є в обох станах, мають збігатися — інакше помилка;
 // - понад 100 000 файлів (ліміт Workers Paid) або файл понад 25 MiB — помилка;
 // - маніфест сторінок кожного стану — `<out>.manifest.json` поруч із пакетом (не викладається);
@@ -30,6 +33,8 @@ export const SINGLE_FILES = ['robots.txt', 'sitemap.xml'];
 export const DROPPED_FESTIVE_FILES = ['_routes.json'];
 /** Святкові переадресації, що в пакеті не діють: `/pricing/` лишається сторінкою передстарту. */
 const DROPPED_FESTIVE_REDIRECT = /^(\/(?:uk|es|fr|en))?\/(?:pricing|toasts)\/?$/;
+/** Сторінки, яким дозволено бути лише в передстарті (у святковому стані Worker віддає їх зі звичайної статики). */
+export const PREFEST_ONLY_PAGES = /^(\/(?:uk|es|fr))?\/pricing\/$/;
 
 const base = (rel) => rel.slice(rel.lastIndexOf('/') + 1);
 
@@ -145,9 +150,10 @@ const isDynamic = (r) => r.from.includes('*') || /:[A-Za-z]/.test(r.from);
 /**
  * Злиття `_redirects`: спершу точні правила (передстарт, далі нові святкові), потім динамічні — Cloudflare рахує
  * динамічними всі правила після першого з `*`. Те саме джерело з іншою ціллю чи кодом — конфлікт. Святкові `/pricing/`
- * і `/toasts` відкидаються. Правило, джерело якого збігається з адресою сторінки святкового стану, дублюється з `/__fest`.
+ * і `/toasts` відкидаються. Копій під `/__fest` немає: правило з джерелом-сторінкою святкового стану діє лише в передстарті
+ * (у святковому стані `/__fest/<шлях>` — файл, і Worker віддає його); `checkStatePairs` стежить, щоб нічого не затуляло.
  */
-export function mergeRedirects(preText, festText, festPagePaths = []) {
+export function mergeRedirects(preText, festText) {
   const pre = parseRedirects(preText);
   const fest = parseRedirects(festText);
   const conflicts = [];
@@ -173,20 +179,71 @@ export function mergeRedirects(preText, festText, festPagePaths = []) {
     bySource.set(r.from, r);
     all.push(r);
   }
-  const copies = [];
-  for (const r of all) {
-    const re = patternRegExp(r.from);
-    if (festPagePaths.some((p) => re.test(p))) copies.push({ ...r, from: `${FEST_PREFIX}${r.from}` });
-  }
-  const rules = [...all, ...copies];
-  const statics = rules.filter((r) => !isDynamic(r));
-  const dynamics = rules.filter(isDynamic);
+  const statics = all.filter((r) => !isDynamic(r));
+  const dynamics = all.filter(isDynamic);
+  const rules = [...statics, ...dynamics];
   const text = [
-    '# Злито scripts/site/package-states.mjs: передстарт + святковий стан (+ копії з /__fest для сторінок святкового стану).',
-    ...[...statics, ...dynamics].map((r) => `${r.from} ${r.to} ${r.code}`),
+    '# Злито scripts/site/package-states.mjs: передстарт + святковий стан. Під /__fest правил немає (вони затуляли б сторінки свята).',
+    ...rules.map((r) => `${r.from} ${r.to} ${r.code}`),
     '',
   ].join('\n');
-  return { text, statics: statics.length, dynamics: dynamics.length, copies: copies.length, conflicts, dropped };
+  return { text, rules, statics: statics.length, dynamics: dynamics.length, conflicts, dropped };
+}
+
+// ---------- пари станів ----------
+
+/** Шлях сторінки-цілі переадресації без запиту й якоря; null — зовнішня адреса, ціль із підстановкою чи файл. */
+function targetPath(to) {
+  if (!to.startsWith('/') || to.startsWith('//') || to.includes(':') || to.includes('*')) return null;
+  const path = to.replace(/[?#].*$/, '');
+  return path.slice(path.lastIndexOf('/') + 1).includes('.') ? null : path;
+}
+
+/**
+ * Пари станів у пакеті. Повертає список помилок.
+ * - сторінка передстарту без сторінки святкового стану (крім `PREFEST_ONLY_PAGES`);
+ * - переадресація передстарту, джерело якої не є сторінкою свята (тож святковий стан її успадковує), веде на адресу,
+ *   якої в святковому стані немає (ні сторінки свята, ні сторінки передстарту, ні іншого правила);
+ * - правило пакета, яке затуляє сторінку `/__fest/…` (ASSETS застосовує `_redirects` раніше за файли);
+ * - правило святкового стану, яке затуляє сторінку передстарту.
+ * @param {{ prePages: string[], festPages: string[], preRedirects: {from:string,to:string,code:string}[],
+ *   festRedirects: {from:string,to:string,code:string}[], rules: {from:string,to:string,code:string}[] }} a
+ */
+export function checkStatePairs({ prePages, festPages, preRedirects, festRedirects, rules }) {
+  const errors = [];
+  const fest = new Set(festPages);
+  const pre = new Set(prePages);
+  const sources = new Set(rules.map((r) => r.from));
+  const slash = (p) => (p.endsWith('/') ? p : `${p}/`);
+  const noPair = prePages.filter((p) => !fest.has(p) && !PREFEST_ONLY_PAGES.test(p));
+  if (noPair.length) errors.push(`prefest page without a festive page (${noPair.length}):\n  ${noPair.slice(0, 50).join('\n  ')}`);
+
+  const dangling = [];
+  for (const r of preRedirects) {
+    if (isDynamic(r) || fest.has(slash(r.from))) continue;
+    const t = targetPath(r.to);
+    if (t === null) continue;
+    if (fest.has(slash(t)) || pre.has(slash(t)) || sources.has(t)) continue;
+    dangling.push(`${r.from} ${r.to}`);
+  }
+  if (dangling.length) {
+    errors.push(`prefest redirect with no target in the festive state (${dangling.length}):\n  ${dangling.slice(0, 50).join('\n  ')}`);
+  }
+
+  const shadows = [];
+  const festRaw = festPages.flatMap((p) => [`${FEST_PREFIX}${p}`, `${FEST_PREFIX}${p}`.replace(/\/$/, '')]);
+  for (const r of rules) {
+    const re = patternRegExp(r.from);
+    const hit = festRaw.find((p) => re.test(p));
+    if (hit || r.from.startsWith(`${FEST_PREFIX}/`)) shadows.push(`${r.from} ${r.to} ${r.code} (festive page ${hit ?? r.from})`);
+  }
+  for (const r of festRedirects) {
+    const re = patternRegExp(r.from);
+    const hit = prePages.find((p) => re.test(p) || re.test(p.replace(/\/$/, '')));
+    if (hit && sources.has(r.from)) shadows.push(`${r.from} ${r.to} ${r.code} (prefest page ${hit})`);
+  }
+  if (shadows.length) errors.push(`_redirects rule shadows a page (${shadows.length}):\n  ${shadows.slice(0, 50).join('\n  ')}`);
+  return errors;
 }
 
 // ---------- canonical / hreflang ----------
@@ -283,11 +340,23 @@ export function packageStates({ prefestDir, festiveDir, outDir, manifestPath, dr
   const headers = mergeHeaders(read(prefestDir, '_headers'), read(festiveDir, '_headers'), festPagePaths);
   for (const c of headers.conflicts) errors.push(`_headers conflict: ${c}`);
   if (headers.rules > LIMITS.headerRules) errors.push(`_headers: ${headers.rules} rules > ${LIMITS.headerRules}`);
-  const redirects = mergeRedirects(read(prefestDir, '_redirects'), read(festiveDir, '_redirects'), festPagePaths);
+  const preRedirectsText = read(prefestDir, '_redirects');
+  const festRedirectsText = read(festiveDir, '_redirects');
+  const redirects = mergeRedirects(preRedirectsText, festRedirectsText);
   for (const c of redirects.conflicts) errors.push(`_redirects conflict: ${c}`);
   if (redirects.statics > LIMITS.staticRedirects) errors.push(`_redirects: ${redirects.statics} static > ${LIMITS.staticRedirects}`);
   if (redirects.dynamics > LIMITS.dynamicRedirects) errors.push(`_redirects: ${redirects.dynamics} dynamic > ${LIMITS.dynamicRedirects}`);
   for (const d of redirects.dropped) warnings.push(`_redirects: festive rule dropped (/pricing/ stays a page): ${d}`);
+
+  errors.push(
+    ...checkStatePairs({
+      prePages: plan.manifest.prefest,
+      festPages: plan.manifest.festive,
+      preRedirects: parseRedirects(preRedirectsText),
+      festRedirects: parseRedirects(festRedirectsText),
+      rules: redirects.rules,
+    }),
+  );
 
   const preSet = new Set(plan.manifest.prefest);
   const both = plan.manifest.festive.filter((p) => preSet.has(p));
@@ -320,7 +389,6 @@ export function packageStates({ prefestDir, festiveDir, outDir, manifestPath, dr
     headerRules: headers.rules,
     staticRedirects: redirects.statics,
     dynamicRedirects: redirects.dynamics,
-    festRedirectCopies: redirects.copies,
   };
   if (errors.length || dryRun) return { errors, warnings, stats };
 

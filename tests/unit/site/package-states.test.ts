@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  checkStatePairs,
   isStatePage,
   mergeHeaders,
   mergeRedirects,
@@ -104,7 +105,7 @@ describe('packageStates', () => {
     expect(read('robots.txt')).toBe(PRE['robots.txt']);
   });
 
-  it('_redirects: злиття, /pricing/ лишається сторінкою, копії з /__fest для сторінок свята, динамічні — в кінці', () => {
+  it('_redirects: злиття, /pricing/ лишається сторінкою, без копій під /__fest, динамічні — в кінці', () => {
     const { r, read } = run();
     const text = read('_redirects');
     const lines = text.split('\n').filter((l) => l && !l.startsWith('#'));
@@ -113,7 +114,8 @@ describe('packageStates', () => {
     expect(lines.some((l) => l.startsWith('/pricing'))).toBe(false);
     expect(lines.some((l) => l.startsWith('/uk/pricing'))).toBe(false);
     expect(lines).toContain('/old/ /tv/ 301');
-    expect(lines).toContain('/__fest/about/ / 301');
+    expect(lines).toContain('/about/ / 301');
+    expect(lines.some((l) => l.startsWith('/__fest'))).toBe(false);
     expect(lines.at(-1)).toBe('/en/* /:splat 301');
     expect(r.warnings.join('\n')).toContain('/pricing/ /pass/ 301');
   });
@@ -152,6 +154,22 @@ describe('packageStates', () => {
     expect(all).toContain('_headers conflict: /* Referrer-Policy');
   });
 
+  it('пари станів: сторінка передстарту без святкової — помилка, пакет не пишеться', () => {
+    const { r, outDir } = run({ ...PRE, 'help/index.html': html('/help/') }, FEST);
+    expect(r.errors.join('\n')).toContain('prefest page without a festive page (1):\n  /help/');
+    expect(existsSync(outDir)).toBe(false);
+  });
+
+  it('пари станів: правило, що затуляє сторінку /__fest, — помилка', () => {
+    const { r } = run({ ...PRE, _redirects: `${PRE._redirects}/__fest/tv/ / 301\n` }, FEST);
+    expect(r.errors.join('\n')).toContain('_redirects rule shadows a page (1):\n  /__fest/tv/ / 301');
+  });
+
+  it('пари станів: правило святкового стану, що затуляє сторінку передстарту, — помилка', () => {
+    const { r } = run(PRE, { ...FEST, _redirects: '/pass/ /tv/ 301\n' });
+    expect(r.errors.join('\n')).toContain('/pass/ /tv/ 301 (prefest page /pass/)');
+  });
+
   it('canonical/hreflang сторінки в обох станах мають збігатися', () => {
     const { r } = run(PRE, { ...FEST, 'pass/index.html': html('/pass/', '<link rel="alternate" hrefLang="fr" href="https://time2fest.com/fr/pass/"/>') });
     expect(r.errors.join('\n')).toContain('/pass/: hreflang');
@@ -179,6 +197,33 @@ describe('чисті функції', () => {
   });
   it('mergeRedirects: закодоване джерело /pricing/ теж відкидається', () => {
     expect(mergeRedirects('', '/uk/pricing/ /uk/pass/ 301\n').dropped).toHaveLength(1);
+  });
+  it('checkStatePairs: базова сторінка багатопоясної країни — переадресація в передстарті, сторінка в святковому стані', () => {
+    const preRedirects = [
+      { from: '/country/au', to: '/country/au/sydney/', code: '301' },
+      { from: '/country/au/', to: '/country/au/sydney/', code: '301' },
+    ];
+    const base = {
+      prePages: ['/', '/country/au/sydney/', '/pricing/', '/uk/pricing/'],
+      festPages: ['/', '/country/au/', '/country/au/sydney/'],
+      preRedirects,
+      festRedirects: [],
+    };
+    expect(checkStatePairs({ ...base, rules: preRedirects })).toEqual([]);
+    // Стара копія під /__fest затуляла святкову сторінку (так було на дзеркалі 2026-12-22).
+    const copied = [...preRedirects, { from: '/__fest/country/au/', to: '/country/au/sydney/', code: '301' }];
+    expect(checkStatePairs({ ...base, rules: copied }).join('\n')).toContain('/__fest/country/au/ /country/au/sydney/ 301');
+  });
+  it('checkStatePairs: переадресація передстарту, що в святковому стані веде в нікуди, — помилка; файл і зовнішня ціль — ні', () => {
+    const preRedirects = [
+      { from: '/old/', to: '/gone/', code: '301' },
+      { from: '/api/sitemap.xml', to: '/sitemap.xml', code: '301' },
+      { from: '/x/', to: 'https://example.com/', code: '302' },
+      { from: '/en/*', to: '/:splat', code: '301' },
+    ];
+    const e = checkStatePairs({ prePages: ['/'], festPages: ['/'], preRedirects, festRedirects: [], rules: preRedirects });
+    expect(e).toHaveLength(1);
+    expect(e[0]).toContain('prefest redirect with no target in the festive state (1):\n  /old/ /gone/');
   });
   it('seoDiff: однакові — null', () => {
     expect(seoDiff('/', html('/'), html('/'))).toBeNull();
