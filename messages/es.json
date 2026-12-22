@@ -130,7 +130,7 @@
     "reduceMotion": "Reducir movimiento",
     "privacyShort": "Privacidad",
     "logoLabel": "Time2Fest — ir al inicio",
-    "about": "El Año Nuevo en todo el mundo, medianoche tras medianoche. Transmisiones en vivo de todas las zonas horarias, chat y pasaporte de sellos.",
+    "about": "El Año Nuevo en todo el mundo, medianoche tras medianoche. Transmisiones en vivo desde grandes ciudades del mundo y muchos otros lugares, chat y pasaporte de sellos.",
     "emailLabel": "Escribir a soporte",
     "socialLabel": "Estamos en redes sociales",
     "groupFest": "La fiesta",
@@ -1272,7 +1272,7 @@
       "countdownOnly": "Solo cuenta regresiva",
       "countdownText": "Sin transmisión",
       "scheduleAdd": "Añadir a mi programa",
-      "scheduleOn": "En tu programa · te avisaremos 10 min antes",
+      "scheduleOn": "En tu programa · te avisaremos 15 min antes",
       "scheduleAddAria": "Añadir a mi programa: {city}",
       "scheduleOnAria": "En tu programa: {city}. Quitar del programa",
       "openStream": "Abrir la transmisión",
@@ -1967,7 +1967,7 @@
       "listTitle": "Tus ciudades en una sola lista",
       "listText": "Añade desde «Ahora y después», el mapa y las páginas de los países, y mira cuándo llega cada medianoche.",
       "remindTitle": "Recordatorio antes de cada medianoche",
-      "remindText": "10 minutos antes, un aviso con el enlace a la transmisión.",
+      "remindText": "15 minutos antes, un aviso con el enlace a la transmisión.",
       "filterTitle": "Filtro «Mi programa»",
       "filterText": "En «Ahora y después» verás solo tus ciudades, sin buscar entre todas las zonas horarias.",
       "more": "Y además, en el pase: insignia y recorrido en el chat, modo silencioso, tarjeta «Mis Años Nuevos».",
@@ -2518,7 +2518,7 @@
   },
   "aboutPage": {
     "title": "Quiénes somos",
-    "lead": "El Año Nuevo en todo el mundo, medianoche tras medianoche. Transmisiones en vivo de todas las zonas horarias, chat y pasaporte de sellos.",
+    "lead": "El Año Nuevo en todo el mundo, medianoche tras medianoche. Transmisiones en vivo desde grandes ciudades del mundo y muchos otros lugares, chat y pasaporte de sellos.",
     "soon": "Pronto publicaremos la historia del equipo y del proyecto.",
     "write": "Escríbenos"
   },
@@ -2711,7 +2711,7 @@
       "eyebrow": "31 de diciembre de 2026 — 1 de enero de 2027 · en vivo",
       "titleStart": "Recibe el Año Nuevo",
       "titleEm": "38 veces",
-      "lead": "La medianoche recorre el mundo durante 26 horas: de Kiribati a Nueva York, pasando por Sídney, Dubái y Kyiv. Mira en vivo las celebraciones de cada zona horaria.",
+      "lead": "La medianoche recorre el mundo durante 26 horas: de Kiribati a Nueva York, pasando por Sídney, Dubái y Kyiv. Mira en vivo las celebraciones desde grandes ciudades del mundo y muchos otros lugares.",
       "leadFree": "Gratis.",
       "addCalendar": "Añadir al calendario",
       "seeSchedule": "Ver el programa",
@@ -2844,7 +2844,7 @@
       "videoLength": "1:20",
       "videoSoon": "Pronto publicaremos un vídeo sobre la plataforma",
       "f1Title": "Transmisiones en vivo",
-      "f1Text": "Celebraciones desde ciudades de cada zona horaria, una tras otra.",
+      "f1Text": "Celebraciones desde grandes ciudades del mundo y muchos otros lugares, una tras otra.",
       "f2Title": "Salas de país con chat",
       "f2Text": "Recibe la medianoche en compañía, con tu nombre y tu bandera.",
       "f3Title": "Sellos en el pasaporte",
@@ -2919,7 +2919,7 @@
         "eyebrow": "Año Nuevo {year} en todo el mundo · en vivo el 31 de diciembre",
         "countdownLabel": "Hasta la primera medianoche del mundo",
         "countdownWhere": "Kiritimati — la primera medianoche del mundo · <b>{when}</b> en tu hora local",
-        "lead": "La medianoche recorre el mundo durante 26 horas: de Kiritimati a Nueva York, pasando por Sídney, Dubái y Kyiv. El 31 de diciembre verás aquí transmisiones en vivo de celebraciones de todas las zonas horarias."
+        "lead": "La medianoche recorre el mundo durante 26 horas: de Kiritimati a Nueva York, pasando por Sídney, Dubái y Kyiv. El 31 de diciembre verás aquí transmisiones en vivo de celebraciones desde grandes ciudades del mundo y muchos otros lugares."
       },
       "schedule": {
         "tz": "en tu hora local",
@@ -2977,7 +2977,7 @@
         "f4Title": "Pase de Año Nuevo: $7",
         "f4Text": "Tu propio programa, recordatorios e insignia en el chat. Pago único, sin suscripción.",
         "f1Title": "Cuenta atrás y transmisiones a medianoche",
-        "f1Text": "La medianoche recorre el mundo durante 26 horas: mira gratis cómo la recibe cada zona horaria.",
+        "f1Text": "La medianoche recorre el mundo durante 26 horas: mira gratis cómo la reciben grandes ciudades del mundo y muchos otros lugares.",
         "f2Title": "Salas de país y chat",
         "f2Text": "Recibe el Año Nuevo en compañía: escribe en el chat con tu nombre y tu bandera.",
         "f3Title": "Pasaporte con sellos",
@@ -3464,7 +3464,7 @@
     },
     "about": {
       "title": "Sobre nosotros — Time2Fest",
-      "description": "Time2Fest: el Año Nuevo en todo el mundo, medianoche tras medianoche, con transmisiones en vivo de cada zona horaria."
+      "description": "Time2Fest: el Año Nuevo en todo el mundo, medianoche tras medianoche, con transmisiones en vivo desde grandes ciudades del mundo y muchos otros lugares."
     },
     "login": {
       "title": "Iniciar sesión — Time2Fest"

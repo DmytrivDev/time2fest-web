@@ -130,7 +130,7 @@
     "reduceMotion": "Réduire les animations",
     "privacyShort": "Confidentialité",
     "logoLabel": "Time2Fest — accueil",
-    "about": "Le Nouvel An partout dans le monde, minuit après minuit. Diffusions en direct de tous les fuseaux horaires, chat et passeport de tampons.",
+    "about": "Le Nouvel An partout dans le monde, minuit après minuit. Diffusions en direct depuis de grandes villes du monde et bien d’autres endroits, chat et passeport de tampons.",
     "emailLabel": "Écrire au support",
     "socialLabel": "Retrouve-nous sur les réseaux sociaux",
     "groupFest": "Fête",
@@ -1272,7 +1272,7 @@
       "countdownOnly": "Compte à rebours seul",
       "countdownText": "Pas de diffusion",
       "scheduleAdd": "Ajouter au programme",
-      "scheduleOn": "Dans ton programme · rappel 10 min avant",
+      "scheduleOn": "Dans ton programme · rappel 15 min avant",
       "scheduleAddAria": "Ajouter au programme : {city}",
       "scheduleOnAria": "Dans ton programme : {city}. Retirer du programme",
       "openStream": "Ouvrir la diffusion",
@@ -1967,7 +1967,7 @@
       "listTitle": "Tes villes choisies en une seule liste",
       "listText": "Ajoute-les depuis « Maintenant et après », la carte et les pages des pays, et vois quel minuit arrive quand.",
       "remindTitle": "Un rappel avant chaque minuit",
-      "remindText": "10 minutes avant : une notification avec le lien vers la diffusion.",
+      "remindText": "15 minutes avant : une notification avec le lien vers la diffusion.",
       "filterTitle": "Filtre « Mon programme »",
       "filterText": "Dans « Maintenant et après », seulement tes villes, sans chercher parmi tous les fuseaux.",
       "more": "Et aussi dans le Pass : badge et parcours dans le chat, mode discret, carte « Mes Nouvel An ».",
@@ -2518,7 +2518,7 @@
   },
   "aboutPage": {
     "title": "À propos",
-    "lead": "Le Nouvel An dans le monde entier, minuit après minuit. Diffusions en direct de tous les fuseaux horaires, chat et passeport de tampons.",
+    "lead": "Le Nouvel An dans le monde entier, minuit après minuit. Diffusions en direct depuis de grandes villes du monde et bien d’autres endroits, chat et passeport de tampons.",
     "soon": "L’histoire de l’équipe et du projet arrivera bientôt.",
     "write": "Nous écrire"
   },
@@ -2711,7 +2711,7 @@
       "eyebrow": "31 décembre 2026 — 1er janvier 2027 · en direct",
       "titleStart": "Fête le Nouvel An",
       "titleEm": "38 fois",
-      "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York en passant par Sydney, Dubaï et Kyiv. Regarde les célébrations en direct de chaque fuseau horaire.",
+      "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York en passant par Sydney, Dubaï et Kyiv. Regarde les célébrations en direct depuis de grandes villes du monde et bien d’autres endroits.",
       "leadFree": "Gratuit.",
       "addCalendar": "Ajouter au calendrier",
       "seeSchedule": "Voir le programme",
@@ -2844,7 +2844,7 @@
       "videoLength": "1:20",
       "videoSoon": "La vidéo de présentation de la plateforme arrivera bientôt",
       "f1Title": "Diffusions en direct",
-      "f1Text": "Les célébrations des villes de chaque fuseau, l’une après l’autre.",
+      "f1Text": "Les célébrations de grandes villes du monde et de bien d’autres endroits, l’une après l’autre.",
       "f2Title": "Salons des pays avec chat",
       "f2Text": "Fête minuit ensemble, avec ton pseudo et ton drapeau.",
       "f3Title": "Tampons dans le passeport",
@@ -2919,7 +2919,7 @@
         "eyebrow": "Nouvel An {year} dans le monde entier · en direct le 31 décembre",
         "countdownLabel": "Avant le premier minuit du monde",
         "countdownWhere": "Kiritimati — le premier minuit du monde · <b>{when}</b> à ton heure",
-        "lead": "Minuit fait le tour du monde en 26 heures, de Kiritimati à New York en passant par Sydney, Dubaï et Kyiv. Le 31 décembre, tu regarderas ici en direct les célébrations de chaque fuseau horaire."
+        "lead": "Minuit fait le tour du monde en 26 heures, de Kiritimati à New York en passant par Sydney, Dubaï et Kyiv. Le 31 décembre, tu regarderas ici en direct les célébrations de grandes villes du monde et de bien d’autres endroits."
       },
       "schedule": {
         "tz": "à ton heure",
@@ -2977,7 +2977,7 @@
         "f4Title": "Pass Nouvel An — $7",
         "f4Text": "Ton propre programme, des rappels et un badge dans le chat. Paiement unique, sans abonnement.",
         "f1Title": "Compte à rebours et directs à minuit",
-        "f1Text": "Minuit fait le tour du monde en 26 heures : regarde gratuitement chaque fuseau le fêter.",
+        "f1Text": "Minuit fait le tour du monde en 26 heures : regarde gratuitement de grandes villes du monde et bien d’autres endroits le fêter.",
         "f2Title": "Salons des pays et chat",
         "f2Text": "Fête le Nouvel An ensemble : écris dans le chat avec ton pseudo et ton drapeau.",
         "f3Title": "Passeport à tampons",
@@ -3464,7 +3464,7 @@
     },
     "about": {
       "title": "À propos de nous — Time2Fest",
-      "description": "Time2Fest : le Nouvel An dans le monde entier, minuit après minuit, avec des directs de chaque fuseau horaire."
+      "description": "Time2Fest : le Nouvel An dans le monde entier, minuit après minuit, avec des directs depuis de grandes villes du monde et bien d’autres endroits."
     },
     "login": {
       "title": "Se connecter — Time2Fest"

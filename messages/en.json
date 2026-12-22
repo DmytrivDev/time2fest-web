@@ -130,7 +130,7 @@
     "reduceMotion": "Reduce motion",
     "privacyShort": "Privacy",
     "logoLabel": "Time2Fest — home",
-    "about": "New Year around the world, midnight by midnight. Live streams from every time zone, chat and a passport of stamps.",
+    "about": "New Year around the world, midnight by midnight. Live streams from big cities and many other places, chat and a passport of stamps.",
     "emailLabel": "Contact support",
     "socialLabel": "Find us on social media",
     "groupFest": "Celebration",
@@ -1272,7 +1272,7 @@
       "countdownOnly": "Countdown only",
       "countdownText": "No stream",
       "scheduleAdd": "Add to schedule",
-      "scheduleOn": "In your schedule · we’ll remind you 10 min before",
+      "scheduleOn": "In your schedule · we’ll remind you 15 min before",
       "scheduleAddAria": "Add to schedule: {city}",
       "scheduleOnAria": "In your schedule: {city}. Remove from schedule",
       "openStream": "Open the stream",
@@ -1967,7 +1967,7 @@
       "listTitle": "Your chosen cities in one list",
       "listText": "Add from “Now and next”, the map and country pages — and see when each midnight comes.",
       "remindTitle": "A reminder before every midnight",
-      "remindText": "10 minutes before — a notification with a link to the stream.",
+      "remindText": "15 minutes before — a notification with a link to the stream.",
       "filterTitle": "“My Schedule” filter",
       "filterText": "In “Now and next”, see only your cities, with no digging through all the time zones.",
       "more": "Plus, in the Pass: a chat badge and journey, quiet mode, and the “My New Years” card.",
@@ -2518,7 +2518,7 @@
   },
   "aboutPage": {
     "title": "About us",
-    "lead": "New Year around the world, midnight by midnight. Live streams from every time zone, chat and a passport of stamps.",
+    "lead": "New Year around the world, midnight by midnight. Live streams from big cities and many other places, chat and a passport of stamps.",
     "soon": "The story of the team and the project is coming soon.",
     "write": "Write to us"
   },
@@ -2711,7 +2711,7 @@
       "eyebrow": "December 31, 2026 — January 1, 2027 · live",
       "titleStart": "Welcome the New Year",
       "titleEm": "38 times",
-      "lead": "Midnight travels the world for 26 hours — from Kiribati through Sydney, Dubai and Kyiv to New York. Watch live streams of the celebrations from every time zone.",
+      "lead": "Midnight travels the world for 26 hours — from Kiribati through Sydney, Dubai and Kyiv to New York. Watch live streams of the celebrations from big cities and many other places around the world.",
       "leadFree": "Free.",
       "addCalendar": "Add to calendar",
       "seeSchedule": "View schedule",
@@ -2844,7 +2844,7 @@
       "videoLength": "1:20",
       "videoSoon": "The video about the platform is coming soon",
       "f1Title": "Live streams",
-      "f1Text": "Celebrations from cities in every time zone, one after another.",
+      "f1Text": "Celebrations from big cities and many other places, one after another.",
       "f2Title": "Country rooms with chat",
       "f2Text": "Welcome midnight together — with your name and flag.",
       "f3Title": "Passport stamps",
@@ -2915,7 +2915,7 @@
         "eyebrow": "New Year {year} around the world · live on December 31",
         "countdownLabel": "Until the world’s first midnight",
         "countdownWhere": "Kiritimati — the world’s first midnight · <b>{when}</b> your time",
-        "lead": "Midnight travels the world for 26 hours — from Kiritimati through Sydney, Dubai and Kyiv to New York. On 31 December you’ll watch live streams of celebrations from every time zone here."
+        "lead": "Midnight travels the world for 26 hours — from Kiritimati through Sydney, Dubai and Kyiv to New York. On 31 December you’ll watch live streams of celebrations from big cities and many other places around the world here."
       },
       "schedule": {
         "tz": "your time",
@@ -2973,7 +2973,7 @@
         "f4Title": "New Year Pass — $7",
         "f4Text": "Your own schedule, reminders and a chat badge. One-time, no subscription.",
         "f1Title": "Countdown and midnight streams",
-        "f1Text": "Midnight travels the world for 26 hours — watch every time zone welcome it, free.",
+        "f1Text": "Midnight travels the world for 26 hours — watch big cities and many other places welcome it, free.",
         "f2Title": "Country rooms and chat",
         "f2Text": "Welcome the New Year together — chat with your name and flag.",
         "f3Title": "Passport stamps",
@@ -3467,7 +3467,7 @@
     },
     "about": {
       "title": "About us — Time2Fest",
-      "description": "Time2Fest — New Year around the world: midnight after midnight, live streams from every time zone."
+      "description": "Time2Fest — New Year around the world: midnight after midnight, live streams from big cities and many other places."
     },
     "login": {
       "title": "Sign in — Time2Fest"
