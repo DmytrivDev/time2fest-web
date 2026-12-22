@@ -86,7 +86,7 @@ export function nowNextItems(
     if (!pick) continue;
     out.push(eventCard(data, pick.event, now, schedule, { main: !!opts.mainCards }));
     if (!opts.liveOthers) continue;
-    const liveOthers = slot.events
+    const liveOthers = slot.allEvents
       .filter((e) => e.id !== pick.event.id && chainStatus(data.chainsByEventId.get(e.id), now) === 'live')
       .sort((a, b) => b.popularity - a.popularity || (data.countriesByIso.get(b.countryIso)?.popularity ?? 0) - (data.countriesByIso.get(a.countryIso)?.popularity ?? 0));
     for (const e of liveOthers) out.push(eventCard(data, e, now, schedule));

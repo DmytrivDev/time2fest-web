@@ -5,6 +5,7 @@
 import { getData } from '@/lib/data/load';
 import type { ScheduledEvent } from '@/lib/data/types';
 import { airSlots } from '@/lib/engine/currentAirEvent';
+import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import { midnightOf } from '@time2fest/rules/time';
 import type { OfferContext } from '@/lib/engine/offerEligibility';
 import { useGuestStore } from '@/stores/guest';
@@ -26,7 +27,8 @@ export function buildOfferContext(): OfferContext | null {
   const lastMs = midnightOf(last);
 
   const nextSlot = airSlots(data).find((slot) => slot.midnightMs > lastMs);
-  const next = nextSlot?.events[0] ?? null;
+  // Обличчя поясу наступної півночі — одне джерело (`zoneRepresentative`).
+  const next = (nextSlot && zoneRepresentative(data, nextSlot.events[0]!.zoneId)) ?? null;
 
   return {
     stamps: guest.stamps,

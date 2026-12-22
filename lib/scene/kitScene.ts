@@ -7,7 +7,7 @@
 import type { Dataset, ScheduledEvent } from '@/lib/data/types';
 import { countryPagesOf, pageOfCity, pageOfZone, type CountryPageModel } from '@/lib/pages/countryPages';
 import { sceneFile, type SceneFile } from '@/lib/prelaunch/kits';
-import { NEVER_REPRESENT } from '@/lib/prelaunch/zoneRepresentative';
+import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 
 function sceneOfPage(iso: string, zoneId: string, page: CountryPageModel | undefined): SceneFile | undefined {
   // Сторінки немає (країна без міст) — пояс країни як головний: сцена країни.
@@ -37,13 +37,7 @@ export function kitSceneOfEvent(data: Dataset, eventId: string): SceneFile | und
   return event ? kitSceneOfCity(data, event.cityId) : undefined;
 }
 
-/**
- * Обличчя поясу (паспорт, «Наступний штамп»): головне святкування поясу, найпопулярніше, без Росії й Білорусі (правило
- * власника, `lib/prelaunch/zoneRepresentative.ts`), — якщо в поясі є інші країни.
- */
+/** Обличчя поясу (паспорт, «Наступний штамп») — одне джерело: `zoneRepresentative` (`lib/prelaunch/zoneRepresentative.ts`). */
 export function zoneFaceEvent(data: Dataset, zoneId: string): ScheduledEvent | undefined {
-  const all = data.events.filter((e) => e.zoneId === zoneId);
-  const others = all.filter((e) => !NEVER_REPRESENT.has(e.countryIso));
-  const pool = others.length ? others : all;
-  return [...pool].sort((a, b) => Number(b.isMainCelebration) - Number(a.isMainCelebration) || b.popularity - a.popularity)[0];
+  return zoneRepresentative(data, zoneId);
 }

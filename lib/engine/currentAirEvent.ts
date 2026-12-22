@@ -10,6 +10,7 @@ import type {
 } from '@/lib/data/types';
 import { currentSlotIndex, handoverMoment, toRuntime } from '@time2fest/rules/time';
 import { chainStatus, firstPlayableSource } from './sourceStatus';
+import { representativePool } from '@/lib/prelaunch/zoneRepresentative';
 
 export type AirView = 'stream' | 'countdown-scene' | 'expected-scene' | 'festival-over';
 
@@ -35,12 +36,24 @@ interface Pick_ {
   view: Exclude<AirView, 'festival-over'>;
 }
 
-/** Слоти ефіру: унікальні моменти півночі з подіями `isMainCelebration`, за зростанням. */
-export function airSlots(schedule: AirSchedule): { midnightMs: Ms; midnightUtc: ISO; events: ScheduledEvent[] }[] {
-  const out: { midnightMs: Ms; midnightUtc: ISO; events: ScheduledEvent[] }[] = [];
+export interface AirSlot {
+  midnightMs: Ms;
+  midnightUtc: ISO;
+  /** Кандидати в обличчя поясу (`representativePool`: без Росії й Білорусі, UTC+12 — Фіджі) — з них обирає ефір. */
+  events: ScheduledEvent[];
+  /** Усі головні святкування слота (решта трансляцій поясу наживо, «Зараз і далі»). */
+  allEvents: ScheduledEvent[];
+}
+
+/**
+ * Слоти ефіру: унікальні моменти півночі з подіями `isMainCelebration`, за зростанням. Подія ефіру — лише з кандидатів
+ * в обличчя поясу (`lib/prelaunch/zoneRepresentative.ts`, одне джерело для time2fest.com і сайту свята).
+ */
+export function airSlots(schedule: AirSchedule): AirSlot[] {
+  const out: AirSlot[] = [];
   for (const slot of schedule.eventsBySlot) {
-    const events = slot.events.filter((e) => e.isMainCelebration);
-    if (events.length) out.push({ midnightMs: slot.midnightMs, midnightUtc: slot.midnightUtc, events });
+    const allEvents = slot.events.filter((e) => e.isMainCelebration);
+    if (allEvents.length) out.push({ midnightMs: slot.midnightMs, midnightUtc: slot.midnightUtc, events: representativePool(allEvents), allEvents });
   }
   return out.sort((a, b) => a.midnightMs - b.midnightMs);
 }

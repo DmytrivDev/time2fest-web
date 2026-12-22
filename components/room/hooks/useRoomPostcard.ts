@@ -10,7 +10,7 @@ import { useCallback, useMemo } from 'react';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import type { Dataset } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
-import { NEVER_REPRESENT } from '@/lib/prelaunch/zoneRepresentative';
+import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { roomPostcardSvg, type PostcardCell } from '@/lib/room/roomPostcard';
 import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
@@ -30,10 +30,7 @@ const sceneSrc = (iso: string, zoneId: string) => sceneFile(iso, zoneId, true)?.
 function firstMidnight(data: Dataset): { iso: string; zoneId: string; midnightMs: number } | null {
   const zone = [...data.zones].sort((a, b) => a.midnightMs - b.midnightMs)[0];
   if (!zone) return null;
-  const events = data.events
-    .filter((e) => e.zoneId === zone.id && !NEVER_REPRESENT.has(e.countryIso))
-    .sort((a, b) => Number(b.isMainCelebration) - Number(a.isMainCelebration) || b.popularity - a.popularity);
-  const ev = events[0];
+  const ev = zoneRepresentative(data, zone.id);
   return ev ? { iso: ev.countryIso, zoneId: zone.id, midnightMs: zone.midnightMs } : null;
 }
 

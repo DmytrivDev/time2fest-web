@@ -66,6 +66,7 @@ import home from '@/components/live/home.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
 import { FESTIVE_HERO_ON } from '@/lib/live/festiveHome';
 import type { SiteData } from '@/lib/prelaunch/site';
+import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import { FestiveHeroLazy, FestiveSectionsLazy } from './FestiveHomeLazy';
 
 const CHAT_ROOMS = ['world'] as const;
@@ -80,8 +81,9 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
   const first = data.zones[0];
   const last = data.zones[data.zones.length - 1];
   if (!first || !last) return {};
-  const firstCity = data.citiesById.get(first.representativeCityId);
-  const firstCountry = firstCity ? data.countriesByIso.get(firstCity.countryIso) : undefined;
+  // Обличчя першого поясу — одне джерело (`zoneRepresentative`).
+  const firstFace = zoneRepresentative(data, first.id);
+  const firstCountry = firstFace ? data.countriesByIso.get(firstFace.countryIso) : undefined;
   let date = '';
   try {
     date = new Intl.DateTimeFormat(localeTag(SITE_LOCALE), { day: 'numeric', month: 'long', timeZone: viewerTimeZone() }).format(last.midnightMs);
