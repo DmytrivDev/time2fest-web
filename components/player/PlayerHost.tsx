@@ -9,13 +9,16 @@
  *   або слот у `position: fixed`;
  * - ніколи не переноситься в DOM і не має React-дітей: iframe створює IFrame API у вузлі,
  *   доданому в effect (`PlayerProvider.attachHost`);
- * - менше 200×200 або немає відео → схований (`visibility: hidden`, `inert`).
+ * - менше 200×200 або немає відео → схований (`visibility: hidden`, `inert`);
+ * - святковий стан (SPEC-22b): поки плеєр створюється й відео ще не заграло (`idle`/`loading`), хост прозорий — під ним
+ *   сцена набору країни (`PlayerSlot.under`), а не чорний прямокутник iframe (дефект 2026-12-22).
  * Нічого не лежить поверх хоста: z-index вище за вміст сторінки, нижче за вікна й банери, які ніколи не стають
  * на прямокутник плеєра (див. CookieLayer).
  */
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePlayer, usePlayerInternals } from '@/lib/player/PlayerProvider';
 import { computeHostPlacement, type HostMode } from '@/lib/player/placement';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 
 /** Найближчий предок у `position: fixed`. */
 function inFixedContext(el: HTMLElement): boolean {
@@ -28,8 +31,9 @@ function inFixedContext(el: HTMLElement): boolean {
 export function PlayerHost() {
   const hostRef = useRef<HTMLDivElement>(null);
   const { attachHost, slotElement } = usePlayerInternals();
-  const { videoId } = usePlayer();
+  const { videoId, status } = usePlayer();
   const hasVideo = videoId !== null;
+  const veiled = FULL_SITE_BUILD && hasVideo && (status === 'idle' || status === 'loading');
 
   useEffect(() => {
     const host = hostRef.current;
@@ -64,6 +68,11 @@ export function PlayerHost() {
       // Кути як у слоту (телефон — без кутів, десктоп — rounded.lg).
       if (slotElement) s.borderRadius = getComputedStyle(slotElement).borderRadius;
       host.dataset.visible = p.visible ? 'true' : 'false';
+      // Відео ще не заграло — прозорий і без дотиків: видно сцену під ним.
+      s.opacity = veiled ? '0' : '';
+      s.pointerEvents = veiled ? 'none' : '';
+      if (veiled) host.dataset.veiled = '';
+      else delete host.dataset.veiled;
       host.dataset.mode = p.mode;
       // Схований хост не повинен бути в порядку Tab і для зчитувача.
       host.inert = !p.visible;
@@ -105,7 +114,7 @@ export function PlayerHost() {
       io.disconnect();
       window.removeEventListener('resize', schedule);
     };
-  }, [slotElement, hasVideo]);
+  }, [slotElement, hasVideo, veiled]);
 
   // Без дітей і без керованого React `style`: позицію ставить effect вище.
   return <div ref={hostRef} data-player-host="" className="invisible absolute z-30 overflow-hidden" />;

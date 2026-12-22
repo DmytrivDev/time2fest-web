@@ -56,6 +56,16 @@ let holdUtc = false;
 export function holdViewerTimeZoneUtc(on: boolean): void {
   holdUtc = on;
 }
+
+/**
+ * Сайт свята: поки пояс глядача невідомий (статичний HTML і гідратація — `holdUtc`), час «за твоїм часом» не показуємо
+ * взагалі — замість нього заповнювач тієї ж ширини, без стрибка (дефект 2026-12-22: Японія на телефоні — «північ о 15:00
+ * за твоїм часом» за UTC замість 17:00). Передстартовий сайт пише в ці миті «за UTC» (`lib/prelaunch/utcWording`), демо — як було.
+ */
+export const VIEWER_TIME_PLACEHOLDER = '––:––';
+export function viewerTimePending(): boolean {
+  return FULL_SITE_BUILD && holdUtc;
+}
 /**
  * Пояс, обраний людиною (кабінет → «Налаштування» → «Країна й часовий пояс»): над поясом пристрою, з назвою міста для
  * підпису «за твоїм часом (Варшава)». Ставить його провайдер сторінки (передстартовий сайт —
@@ -152,6 +162,8 @@ export function timeHour12(): boolean | null {
 
 /** Годину й хвилини у форматі мови: «03:00» (uk, 24 год) або «3:00 AM» (en-US, 12 год); обраний формат — над мовою. */
 export function formatClock(utc: ISO | Ms, opts: { locale?: Locale; timeZone?: string } = {}): string {
+  // Час глядача (пояс не передано), а пояс ще невідомий — заповнювач; явний пояс (місцевий час, UTC) — як завжди.
+  if (opts.timeZone === undefined && viewerTimePending()) return VIEWER_TIME_PLACEHOLDER;
   const locale = opts.locale ?? defaultLocale;
   const timeZone = opts.timeZone ?? viewerTimeZone();
   const pref = timeHour12();
@@ -190,8 +202,13 @@ export function formatTimeForViewer(
   opts: { now: Ms; locale?: Locale; timeZone?: string },
 ): ViewerTime {
   const locale = opts.locale ?? defaultLocale;
-  const timeZone = opts.timeZone ?? viewerTimeZone();
   const ms = toMs(utc);
+  if (opts.timeZone === undefined && viewerTimePending()) {
+    // День теж за поясом глядача — поки він невідомий, без дати.
+    const time = VIEWER_TIME_PLACEHOLDER;
+    return { time, date: null, sameDay: true, text: `${time} ${phrase(locale).yourTime}`, utcHint: formatUtcHint(ms) };
+  }
+  const timeZone = opts.timeZone ?? viewerTimeZone();
   const time = formatClock(ms, { locale, timeZone });
   const sameDay = dayKey(ms, timeZone) === dayKey(opts.now, timeZone);
   const date = sameDay

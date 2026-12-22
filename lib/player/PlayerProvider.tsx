@@ -12,6 +12,7 @@ import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
 import { advanceChain, consentEventFor, selectSource, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
+import { sceneAheadOfEvent } from './sceneAhead';
 import { shouldReport } from './sourceErrors';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from './youtubeApi';
 
@@ -144,10 +145,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .join('|');
   }, [chain, clockNow]);
 
+  // Святковий стан (SPEC-22b): до півночі місця доба й більше — сцена відліку, як на time2fest.com, навіть коли є вебкамера
+  // чи інша жива трансляція; відео не вантажимо. Під час гідратації (годинник ще 0) — за часом джерела.
+  const sceneAhead = sceneAheadOfEvent(chain?.eventId, clockNow > 0 ? clockNow : time.now());
+
   // Вибір джерела: зміна ланцюжка, згоди, списку недоступних чи початок очікуваного джерела.
   const selection = useMemo<ChainSelection | null>(() => {
     void startedKey;
     if (!chain) return null;
+    if (sceneAhead) return { kind: 'countdown-scene' };
     const ctx = { slot: 'main' as const, eventId: chain.eventId, sources: chain.sources, failed, facebookConsent, now: time.now() };
     const preferred = chain.preferredSourceId ? chain.sources.find((s) => s.id === chain.preferredSourceId) : undefined;
     if (preferred && !failed.includes(preferred.id)) {
@@ -159,7 +165,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
     }
     return selectSource(ctx);
-  }, [chain, failed, facebookConsent, time, startedKey]);
+  }, [chain, failed, facebookConsent, time, startedKey, sceneAhead]);
 
   // Стан для обробників IFrame API (вони створюються один раз).
   const live = useRef({ chain, failed, facebookConsent, selection });

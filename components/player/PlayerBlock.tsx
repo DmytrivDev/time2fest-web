@@ -51,10 +51,11 @@ import { useCoralWindowOpen } from '@/lib/overlay/coral';
 import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/sceneAudio';
 import { CountdownScene } from './CountdownScene';
-import { eventKitScene, kitSceneProps } from './KitArt';
+import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useNow } from '@/lib/time/TimeProvider';
+import { farAhead, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { PlayerSlot } from './PlayerSlot';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
@@ -127,8 +128,8 @@ export interface PlayerBlockProps {
   className?: string;
 }
 
-/** Від скількох мс до початку трансляції показуємо екран очікування замість сцени відліку (святковий стан). */
-export const WAITING_SCREEN_MS = 24 * 3_600_000;
+/** Від скількох мс до початку трансляції (чи півночі місця) показуємо сцену відліку (святковий стан): `lib/player/sceneAhead`. */
+export { WAITING_SCREEN_MS };
 
 function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'airView'>): {
   kind: VideoAreaKind;
@@ -151,7 +152,7 @@ function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'air
     const startsAt = Date.parse(sel.source.startsAt ?? '') || null;
     // Святковий стан (SPEC-22b): за добу й більше до початку — сцена відліку, як на time2fest.com; «Трансляція
     // очікується · Почнеться о …» — лише в останню добу, коли час без дати однозначний.
-    if (FULL_SITE_BUILD && startsAt !== null && minute > 0 && startsAt - minute >= WAITING_SCREEN_MS)
+    if (farAhead(startsAt, minute))
       return { kind: props.airView === 'expected-scene' ? 'expected-scene' : 'countdown-scene', muted: true, switched: false };
     return {
       kind: 'waiting',
@@ -219,6 +220,18 @@ function VideoFallback({
         {...(kind === 'waiting' && waiting ? { waitingFor: waiting, onWatchLive } : {})}
         placeNotes={placeNotes}
       />
+    </div>
+  );
+}
+
+/**
+ * Святковий стан (SPEC-22b): сцена набору країни ПІД хостом плеєра — поки відео вантажиться, коли вбудовування не
+ * вдалося чи хост порожній, на місці плеєра сцена, а не чорний прямокутник (дефект 2026-12-22, Бразилія й Австралія).
+ */
+function SceneUnder({ eventId }: { eventId: string | undefined }) {
+  return (
+    <div data-video-under="" aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {kitArt(eventKitScene(eventId), '100vw')}
     </div>
   );
 }
@@ -347,6 +360,7 @@ export function PlayerBlock({
     <>
       <PlayerSlot
         id="main"
+        under={FULL_SITE_BUILD ? <SceneUnder eventId={current?.event.id} /> : undefined}
         fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} />}
       />
       {dock ? (
