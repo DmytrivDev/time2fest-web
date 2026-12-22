@@ -102,11 +102,14 @@ describe('перемикач заголовка й паса над плеєро�
     expect(container.querySelector('[data-festive-hero]')).toBeNull();
   });
 
-  it('увімкнено: заголовок time2fest.com і кнопки паса, без «31 грудня»', () => {
+  it('увімкнено: святковий рядок над заголовком, заголовок, вступ і кнопки паса, без «31 грудня»', () => {
     const { container } = renderUi(<FestiveHero on />);
     const hero = container.querySelector('[data-festive-hero]')!;
     expect(hero).not.toBeNull();
     expect(hero.textContent).toContain('Зустрінь Новий рік 38 разів');
+    expect(hero.textContent).toContain('Наживо - Новий рік іде світом');
+    expect(hero.textContent).toContain('Дивись живі трансляції святкувань з великих міст світу та багатьох інших місць.');
+    expect(hero.textContent).toContain('Безплатно.');
     expect(screen.getByRole('link', { name: 'Купити пас' })).toHaveAttribute('href', expect.stringMatching(/^\/pass\/?#buy$/));
     expect(screen.getByRole('link', { name: 'Що дає пас' })).toHaveAttribute('href', expect.stringMatching(/^\/pass\/?#perks$/));
     expect(hero.textContent).not.toMatch(/31 грудня/);

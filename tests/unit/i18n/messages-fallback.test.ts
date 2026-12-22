@@ -86,3 +86,32 @@ describe('SPEC-22b: future-tense prelaunch.prefest keys stay base in the festive
     expect(at(localeMessages('uk', files), 'prefest.hero.lead')).toContain('31 грудня тут будуть');
   });
 });
+
+describe('SPEC-22b: festive-only texts (2026-12-22)', () => {
+  const files = { uk: ukFile, en: enFile, es: esFile, fr: frFile } as never;
+  const at = (tree: unknown, path: string) =>
+    path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], tree);
+
+  it.each(['uk', 'en', 'es', 'fr'] as const)('%s: share text and hero eyebrow of the night have no «31 December»', (l) => {
+    const fest = fullSiteMessages(l, files);
+    for (const path of ['prefest.mine.shareTextLive', 'prefest.hero.eyebrowLive', 'prefest.hero.countdownLabelLive']) {
+      const v = at(fest, path) as string;
+      expect(v, `${l} ${path}`).toBeTruthy();
+      expect(v, `${l} ${path}`).not.toMatch(/31|—/);
+    }
+    expect(at(fest, 'passport.seasonLineOver')).toContain('{season}');
+    expect(at(fest, 'passport.seasonLineOverNoFlag')).toContain('{season}');
+  });
+
+  it('uk: exact approved wording', () => {
+    const fest = fullSiteMessages('uk', files);
+    expect(at(fest, 'prefest.mine.shareTextLive')).toBe(
+      'Дивлюся, як північ 26 годин іде світом - наживо, зі спільним чатом. Приєднуйся, це безплатно: time2fest.com',
+    );
+    expect(at(fest, 'passport.seasonLineOver')).toBe('{country} · Сезон {season} · свято завершено');
+    expect(at(fest, 'states.notFoundHint')).toBe('Можливо, посилання застаріло або в ньому помилка. Почни з головної.');
+    expect(at(fest, 'country.faq.items.when.aPast')).toBe('Північ у цій країні настала о {time} за твоїм часом.');
+    // Передстарт лишає свій текст поширення.
+    expect(at(localeMessages('uk', files), 'prefest.mine.shareText')).toMatch(/^31 грудня/);
+  });
+});

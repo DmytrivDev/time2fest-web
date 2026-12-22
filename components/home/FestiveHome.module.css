@@ -61,6 +61,12 @@
   font-style: normal;
   color: var(--color-highlight);
 }
+.eyebrow {
+  margin-bottom: 14px;
+}
+.lead.lead {
+  margin-top: 16px !important;
+}
 .cta {
   margin-top: 20px;
 }

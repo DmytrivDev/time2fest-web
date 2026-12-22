@@ -55,6 +55,15 @@ export function pageEvents(data: Dataset, iso: string, page: Pick<CountryPageMod
   return countryEventsInZone(data, iso, page.zoneId).filter((e) => page.cityIds.includes(e.cityId));
 }
 
+/**
+ * «Коли північ за моїм часом?» у питаннях сторінки країни (рішення 2026-12-22): до півночі поясу сторінки — `a`
+ * («настане»), від неї — `aPast` («настала»). Північ — події сторінки (сторінка поясу чи головний пояс основи), не першого
+ * поясу країни; невідомий час (`0`) — `a`.
+ */
+export function faqWhenKey(midnightMs: Ms | undefined, now: Ms): 'a' | 'aPast' {
+  return midnightMs !== undefined && now > 0 && now >= midnightMs ? 'aPast' : 'a';
+}
+
 /** `data-zone-option` вкладки: пояс; регіон США, що не головний у поясі, — `<пояс>@<регіон>`. */
 export function pageOptionId(page: Pick<CountryPageModel, 'zoneId' | 'zoneMain' | 'regionId' | 'slug'>): string {
   return page.zoneMain ? page.zoneId : `${page.zoneId}@${page.regionId ?? page.slug ?? ''}`;

@@ -48,6 +48,7 @@ import {
 } from '@/lib/passport/passport';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
+import { isFestOver } from '@/lib/live/festOver';
 import { ratingActions, useMyVotes } from '@/lib/api/hooks/rating';
 import { BIG_POSTCARD_ID, BigPostcard } from './BigPostcard';
 import { FlagStrip } from './FlagStrip';
@@ -117,6 +118,8 @@ export function PassportPage({
   useEffect(() => setReady(true), []);
 
   const data = getData();
+  // Після останньої півночі сезону — «свято завершено» замість «свято триває» (рішення 2026-12-22).
+  const over = isFestOver(now, data.zones);
   const schedule = useMemo(() => (hasPass ? scheduleRaw : []), [hasPass, scheduleRaw]);
   const rows = useMemo(() => (ready ? passportStamps(stamps, data) : []), [ready, stamps, data]);
   const stats = passportStats(rows, data);
@@ -325,7 +328,9 @@ export function PassportPage({
             </p>
             <p className={s.from}>
               {flagCode ? <Flag code={flagCode} diameter={16} decorative /> : null}
-              {flagCode ? t('seasonLine', { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode }) : t('seasonLineNoFlag', SEASON_VALUES)}
+              {flagCode
+                ? t(over ? 'seasonLineOver' : 'seasonLine', { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode })
+                : t(over ? 'seasonLineOverNoFlag' : 'seasonLineNoFlag', SEASON_VALUES)}
             </p>
             {!user ? (
               <p className={s.saved}>

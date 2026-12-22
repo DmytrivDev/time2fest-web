@@ -18,6 +18,7 @@ import { useGetPass } from '@/components/pass/PassWindow';
 import { cn } from '@/components/primitives/cn';
 import { Link } from '@/components/primitives/Link';
 import { useTabletPortrait } from '@/components/shell/OverlayManager';
+import { faqWhenKey } from '@/components/country/countryHelpers';
 import { useSchedule } from '@/lib/api/hooks/auth';
 import type { Country, Dataset, LoadedZone, Ms, ScheduledEvent } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
@@ -97,7 +98,9 @@ export function CountryEvents({
   const faqItems: FaqItem[] = (['when', 'stamp', 'switch', 'room'] as const).map((id) => ({
     id,
     question: tc(`faq.items.${id}.q`),
-    answer: tc(`faq.items.${id}.a`, { time: mainEvent ? formatClock(mainEvent.midnightMs) : '' }),
+    answer: tc(`faq.items.${id}.${id === 'when' ? faqWhenKey(mainEvent?.midnightMs, minute) : 'a'}`, {
+      time: mainEvent ? formatClock(mainEvent.midnightMs) : '',
+    }),
   }));
 
   // «Як святкувати» повного сайту (SPEC-22b паритет, як `CountryPage` передстарту): розповідь поясу замість тексту країни,

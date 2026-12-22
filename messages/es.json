@@ -1134,7 +1134,7 @@
     "errorRetry": "Intentarlo de nuevo",
     "toHome": "Ir al inicio",
     "notFound": "Esta página no existe",
-    "notFoundHint": "Puede que el enlace esté desactualizado o tenga un error. La fiesta sigue en la página de inicio.",
+    "notFoundHint": "Puede que el enlace esté desactualizado o tenga un error. Empieza por la página de inicio.",
     "errorHint": "La página no se ha cargado. Inténtalo de nuevo: normalmente funciona.",
     "toCountries": "Lista de países",
     "loadingStream": "Cargando la transmisión",
@@ -1479,7 +1479,8 @@
       "items": {
         "when": {
           "q": "¿A qué hora es medianoche en mi hora local?",
-          "a": "La medianoche en este país llegará a las {time} en tu hora local. La cuenta regresiva corre en la propia página, no tienes que calcular nada."
+          "a": "La medianoche en este país llegará a las {time} en tu hora local. La cuenta regresiva corre en la propia página, no tienes que calcular nada.",
+          "aPast": "La medianoche en este país llegó a las {time} en tu hora local."
         },
         "stamp": {
           "q": "¿Habrá sello si no hay transmisión?",
@@ -2213,6 +2214,8 @@
     "subtitle": "Sellos por estar a medianoche · horas según tu hora local ({zone})",
     "seasonLine": "{country} · Temporada 2026/27 · la fiesta continúa",
     "seasonLineNoFlag": "Temporada 2026/27 · la fiesta continúa",
+    "seasonLineOver": "{country} · Temporada {season} · la fiesta terminó",
+    "seasonLineOverNoFlag": "Temporada {season} · la fiesta terminó",
     "passBadge": "Pase",
     "tiles": {
       "stamps": "{count, plural, one {sello} other {sellos}}",
@@ -2709,6 +2712,7 @@
       "aria": "Año Nuevo en todo el mundo",
       "stock": "vídeo de archivo · primero, un fotograma estático",
       "eyebrow": "31 de diciembre de 2026 — 1 de enero de 2027 · en vivo",
+      "eyebrowLive": "En vivo - el Año Nuevo recorre el mundo",
       "titleStart": "Recibe el Año Nuevo",
       "titleEm": "38 veces",
       "lead": "La medianoche recorre el mundo durante 26 horas: de Kiribati a Nueva York, pasando por Sídney, Dubái y Kyiv. Mira en vivo las celebraciones desde grandes ciudades del mundo y muchos otros lugares.",
@@ -2719,6 +2723,7 @@
       "passBuy": "Comprar el pase",
       "passWhat": "Qué te da el pase",
       "countdownLabel": "Hasta la medianoche",
+      "countdownLabelLive": "Hasta la próxima medianoche",
       "countdownWhere": "Kiritimati — la primera medianoche del mundo · <b>{when}</b> en tu hora local",
       "days": "{count, plural, one {día} other {días}}",
       "hours": "{count, plural, one {hora} other {horas}}",
@@ -2790,7 +2795,8 @@
       "storyInvite": "Recibe la medianoche conmigo —",
       "storySite": "time2fest.com",
       "storyCaption": "Tarjeta para stories, 1080 × 1920",
-      "shareText": "Mi Año Nuevo llegará en la zona n.º {n} de las 38 zonas horarias del mundo. Recibe la medianoche conmigo — time2fest.com"
+      "shareText": "Mi Año Nuevo llegará en la zona n.º {n} de las 38 zonas horarias del mundo. Recibe la medianoche conmigo — time2fest.com",
+      "shareTextLive": "Estoy viendo cómo la medianoche recorre el mundo durante 26 horas, en directo y con un chat compartido. Únete, es gratis: time2fest.com"
     },
     "map": {
       "calendarTitle": "Medianoche · {country} — Time2Fest",

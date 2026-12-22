@@ -29,7 +29,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
 import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
 import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
-import { pageOptionId } from '@/components/country/countryHelpers';
+import { faqWhenKey, pageOptionId } from '@/components/country/countryHelpers';
 import type { Locale } from '@/i18n/locales';
 import { countryPagesOf, mainPage, pageBySlug, pageInOf, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
 import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
@@ -146,7 +146,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const faq = (['when', 'stamp'] as const).map((id) => ({
     id,
     question: tc(`faq.items.${id}.q`),
-    answer: tc(`faq.items.${id}.a`, { time: formatClock(zone.midnightMs) }),
+    answer: tc(`faq.items.${id}.${id === 'when' ? faqWhenKey(zone.midnightMs, now) : 'a'}`, { time: formatClock(zone.midnightMs) }),
   }));
   const neighbors = model.zonesById
     .get(zone.id)

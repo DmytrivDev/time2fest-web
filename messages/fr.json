@@ -1134,7 +1134,7 @@
     "errorRetry": "Réessayer",
     "toHome": "Accueil",
     "notFound": "Cette page n’existe pas",
-    "notFoundHint": "Le lien est peut-être périmé ou contient une erreur. La fête continue sur la page d’accueil.",
+    "notFoundHint": "Le lien est peut-être périmé ou contient une erreur. Commence par la page d’accueil.",
     "errorHint": "La page ne s’est pas chargée. Réessaie, cela suffit souvent.",
     "toCountries": "Liste des pays",
     "loadingStream": "Chargement de la diffusion",
@@ -1479,7 +1479,8 @@
       "items": {
         "when": {
           "q": "Quand est-il minuit à mon heure ?",
-          "a": "Il sera minuit dans ce pays à {time} à ton heure. Le compte à rebours défile directement sur la page, inutile de calculer."
+          "a": "Il sera minuit dans ce pays à {time} à ton heure. Le compte à rebours défile directement sur la page, inutile de calculer.",
+          "aPast": "Minuit a sonné dans ce pays à {time} à ton heure."
         },
         "stamp": {
           "q": "Aurai-je un tampon s’il n’y a pas de diffusion ?",
@@ -2213,6 +2214,8 @@
     "subtitle": "Tampons pour ta présence à minuit · heures à ton heure ({zone})",
     "seasonLine": "{country} · Saison 2026/27 · la fête continue",
     "seasonLineNoFlag": "Saison 2026/27 · la fête continue",
+    "seasonLineOver": "{country} · Saison {season} · la fête est terminée",
+    "seasonLineOverNoFlag": "Saison {season} · la fête est terminée",
     "passBadge": "Pass",
     "tiles": {
       "stamps": "{count, plural, one {tampon} other {tampons}}",
@@ -2709,6 +2712,7 @@
       "aria": "Le Nouvel An dans le monde entier",
       "stock": "vidéo d’illustration · d’abord une image fixe",
       "eyebrow": "31 décembre 2026 — 1er janvier 2027 · en direct",
+      "eyebrowLive": "En direct - le Nouvel An fait le tour du monde",
       "titleStart": "Fête le Nouvel An",
       "titleEm": "38 fois",
       "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York en passant par Sydney, Dubaï et Kyiv. Regarde les célébrations en direct depuis de grandes villes du monde et bien d’autres endroits.",
@@ -2719,6 +2723,7 @@
       "passBuy": "Acheter le pass",
       "passWhat": "Ce que t’offre le pass",
       "countdownLabel": "Avant minuit",
+      "countdownLabelLive": "Jusqu’au prochain minuit",
       "countdownWhere": "Kiritimati — le premier minuit du monde · <b>{when}</b> à ton heure",
       "days": "{count, plural, one {jour} other {jours}}",
       "hours": "{count, plural, one {heure} other {heures}}",
@@ -2790,7 +2795,8 @@
       "storyInvite": "Fête minuit avec moi —",
       "storySite": "time2fest.com",
       "storyCaption": "Carte pour les stories, 1080 × 1920",
-      "shareText": "Pour moi, le Nouvel An arrive au fuseau n° {n} sur 38 dans le monde. Fête minuit avec moi — time2fest.com"
+      "shareText": "Pour moi, le Nouvel An arrive au fuseau n° {n} sur 38 dans le monde. Fête minuit avec moi — time2fest.com",
+      "shareTextLive": "Je regarde minuit faire le tour du monde pendant 26 heures, en direct et avec un chat commun. Rejoins-moi, c’est gratuit : time2fest.com"
     },
     "map": {
       "calendarTitle": "Minuit · {country} — Time2Fest",

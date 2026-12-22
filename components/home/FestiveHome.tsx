@@ -92,16 +92,24 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
 
 /**
  * Заголовок time2fest.com і кнопки паса над блоком плеєра (перемикач `FESTIVE_HERO_ON`, типово вимкнено). Стоїть у потоці
- * над плеєром, не поверх нього: поверх плеєра YouTube нічого бути не може. Без рядка над заголовком і вступу —
- * у них «31 грудня тут будуть…», у ніч свята це вже не майбутнє.
+ * над плеєром, не поверх нього: поверх плеєра YouTube нічого бути не може. Рядок над заголовком — святковий
+ * (`eyebrowLive`, не «31 грудня — наживо»); вступ — базовий текст `prefest.hero.lead` (у святковому наборі `FULL_SITE_KEEP`
+ * лишає його замість «31 грудня тут будуть…», рішення 2026-12-22).
  */
 export function FestiveHero({ on = FESTIVE_HERO_ON }: { on?: boolean } = {}) {
   const t = useTranslations('prefest.hero');
   if (!on) return null;
   return (
     <div className={cn(p.page, f.hero)} data-festive-hero="">
+      <p className={cn(h.eyebrow, f.eyebrow)}>
+        <i aria-hidden="true" />
+        {t('eyebrowLive')}
+      </p>
       <p className={f.title}>
         {t('titleStart')} <em>{t('titleEm')}</em>
+      </p>
+      <p className={cn(h.lead, f.lead)}>
+        {t('lead')} <b>{t('leadFree')}</b>
       </p>
       <div className={f.cta} data-row="hero-pass" data-ga-location="hero">
         <p className={h.ctaAsk}>{t('passAsk')}</p>

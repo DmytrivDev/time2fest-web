@@ -1134,7 +1134,7 @@
     "errorRetry": "Try again",
     "toHome": "Back to home",
     "notFound": "This page doesn’t exist",
-    "notFoundHint": "The link may be outdated or contain a typo. The celebration is still going on the home page.",
+    "notFoundHint": "The link may be outdated or contain a typo. Start from the home page.",
     "errorHint": "The page didn’t load. Try again — that usually helps.",
     "toCountries": "Country list",
     "loadingStream": "Loading the stream",
@@ -1479,7 +1479,8 @@
       "items": {
         "when": {
           "q": "When is midnight in my time?",
-          "a": "Midnight in this country arrives at {time} in your time. The countdown runs right on the page, so there’s no need to work it out yourself."
+          "a": "Midnight in this country arrives at {time} in your time. The countdown runs right on the page, so there’s no need to work it out yourself.",
+          "aPast": "Midnight in this country arrived at {time} in your time."
         },
         "stamp": {
           "q": "Will I get a stamp if there’s no stream?",
@@ -2213,6 +2214,8 @@
     "subtitle": "Stamps are for being there at midnight · times in your local time ({zone})",
     "seasonLine": "{country} · Season 2026/27 · the celebration is on",
     "seasonLineNoFlag": "Season 2026/27 · the celebration is on",
+    "seasonLineOver": "{country} · Season {season} · the celebration is over",
+    "seasonLineOverNoFlag": "Season {season} · the celebration is over",
     "passBadge": "Pass",
     "tiles": {
       "stamps": "{count, plural, one {stamp} other {stamps}}",
@@ -2709,6 +2712,7 @@
       "aria": "New Year around the world",
       "stock": "stock video · static frame first",
       "eyebrow": "December 31, 2026 — January 1, 2027 · live",
+      "eyebrowLive": "Live - New Year is travelling the world",
       "titleStart": "Welcome the New Year",
       "titleEm": "38 times",
       "lead": "Midnight travels the world for 26 hours — from Kiribati through Sydney, Dubai and Kyiv to New York. Watch live streams of the celebrations from big cities and many other places around the world.",
@@ -2719,6 +2723,7 @@
       "passBuy": "Get the pass",
       "passWhat": "What the pass gives you",
       "countdownLabel": "Until midnight",
+      "countdownLabelLive": "Until the next midnight",
       "countdownWhere": "Kiritimati — the world’s first midnight · <b>{when}</b> in your time",
       "days": "{count, plural, one {day} other {days}}",
       "hours": "{count, plural, one {hour} other {hours}}",
@@ -2790,7 +2795,8 @@
       "storyInvite": "Join me for midnight —",
       "storySite": "time2fest.com",
       "storyCaption": "Story card, 1080 × 1920",
-      "shareText": "I’m #{n} of the world’s 38 time zones to welcome the New Year. Join me for midnight — time2fest.com"
+      "shareText": "I’m #{n} of the world’s 38 time zones to welcome the New Year. Join me for midnight — time2fest.com",
+      "shareTextLive": "I’m watching midnight travel the world for 26 hours - live, with a shared chat. Join me, it’s free: time2fest.com"
     },
     "map": {
       "calendarTitle": "Midnight · {country} — Time2Fest",
