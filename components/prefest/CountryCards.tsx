@@ -4,6 +4,7 @@
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Bar } from '@/components/skeleton/parts';
+import sk from './CountryCardsSkel.module.css';
 import { Flag } from '@/components/primitives/Flag';
 import { cn } from '@/components/primitives/cn';
 import { cardLayout, featuredCards, showDescribedCount, soonFlagIsos } from '@/lib/prefest/countryCards';
@@ -54,7 +55,7 @@ export function CountryCards() {
           const zone = first ? model.zonesById.get(first.zoneId) : undefined;
           const time = ready && zone ? clock(zone.midnightMs) : '--:--';
           const bold = {
-            b: (x: React.ReactNode) => (ready && zone ? <b>{x}</b> : <Bar className={c.skel} h={14} w={40} />),
+            b: (x: React.ReactNode) => (ready && zone ? <b>{x}</b> : <Bar className={sk.skel} h={14} w={40} />),
           };
           const trad = country.traditions[0];
           return (

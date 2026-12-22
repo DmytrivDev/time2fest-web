@@ -1,0 +1,6 @@
+/* Заглушка поясу в підписі карток країн (`Bar` з `components/skeleton`): рядковий блок посеред тексту. Подвійний клас —
+   щоб не залежати від порядку модулів у спільному CSS (`.box { display: block }` скелета), SPEC-24 AC-28. */
+.skel.skel {
+  display: inline-block;
+  vertical-align: middle;
+}
