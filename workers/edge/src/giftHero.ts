@@ -5,7 +5,7 @@
  * без нової збірки й викладення; діє за ~1 хв. Один файл на Worker сайту й на Worker пакета (дзеркало).
  */
 export interface FlagKv {
-  get(key: string, options?: { cacheTtl?: number }): Promise<string | null>;
+  get(key: string): Promise<string | null>;
 }
 export const GIFT_HERO_KEY = 'gift-hero';
 const PASS = /^\/(?:(?:uk|es|fr|en)\/)?pass\/$/;
@@ -15,7 +15,7 @@ export const isPassPage = (req: Request, url: URL): boolean => (req.method === '
 async function heroOff(kv: FlagKv | undefined): Promise<boolean> {
   if (!kv) return false;
   try {
-    return (await kv.get(GIFT_HERO_KEY, { cacheTtl: 60 })) === 'off';
+    return (await kv.get(GIFT_HERO_KEY)) === 'off';
   } catch {
     return false;
   }
