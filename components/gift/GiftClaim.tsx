@@ -45,9 +45,8 @@ type ClaimState =
 const noop = () => undefined;
 
 /** Вхід у самій картці: Google (повернення на цю ж сторінку) або пошта → код із 6 цифр. */
-function ClaimSignIn() {
+export function ClaimSignIn({ title }: { title: string }) {
   const au = useTranslations('auth');
-  const t = useTranslations('gift.claim');
   const flow = useAuthFlow({ mode: 'signin', onSignedIn: noop });
   const [google, setGoogle] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
@@ -72,7 +71,7 @@ function ClaimSignIn() {
   if (flow.step.kind === 'welcome') return null;
   return (
     <div className={g.claimSignIn} data-row="gift-sign-in" data-step={flow.step.kind}>
-      <h2 className={g.claimSignInTitle}>{t('signInTitle')}</h2>
+      <h2 className={g.claimSignInTitle}>{title}</h2>
       {flow.step.kind !== 'form' ? (
         <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} />
       ) : (
@@ -125,7 +124,7 @@ function Ticket() {
   );
 }
 
-function StateCard({
+export function StateCard({
   icon,
   title,
   text,
@@ -305,7 +304,7 @@ export function GiftClaim() {
             </BusyButton>
           </div>
         ) : (
-          <ClaimSignIn />
+          <ClaimSignIn title={t('signInTitle')} />
         )}
       </div>
     );

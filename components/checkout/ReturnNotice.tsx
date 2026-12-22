@@ -30,6 +30,8 @@ import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { trackPassPurchase } from '@/lib/analytics/track';
 import { funnelPaid } from '@/lib/analytics/funnel';
+import { streamerActivated } from '@/lib/api/hooks/streamers';
+import { isStreamerProduct } from '@/lib/streamers/product';
 import { usePassStore } from '@/stores/pass';
 
 /** Прочитати й прибрати параметр з адреси (раз після монтування — статичний експорт не знає параметрів). */
@@ -186,6 +188,13 @@ function OrderNotice({
   useEffect(() => {
     if (paidGiftId) usePassStore.setState({ phase: 'giftReady', giftId: paidGiftId, mode: 'gift', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
   }, [paidGiftId]);
+  // Пас стрімера оплачено (SPEC-27): картка показує успіх з кроком «Заповнити канал» - так само, як для подарунка.
+  const paidStreamer = !!paidPass && isStreamerProduct(paidPass.product);
+  useEffect(() => {
+    if (!paidStreamer) return;
+    streamerActivated();
+    usePassStore.setState({ phase: 'success', mode: 'streamer', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
+  }, [paidStreamer]);
   return (
     <>
       <Strip

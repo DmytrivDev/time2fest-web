@@ -18,7 +18,9 @@ import { persist } from 'zustand/middleware';
 import { getService } from '@/lib/api/services';
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX, LEGAL_TEXT_VERSIONS, type CheckoutConsent, type GiftStart } from '@/lib/api/contracts/checkout';
 import { siteState } from '@/lib/api/hooks/site';
+import { currentStreamerProduct, refreshDirectory, streamerActivated } from '@/lib/api/hooks/streamers';
 import { passPriceVersion } from '@/lib/offers/prices';
+import { isStreamerProduct, STREAMER_PRODUCT } from '@/lib/streamers/product';
 import { passReturnPath } from '@/lib/pass/buyLinks';
 import { authActions, authSession } from '@/lib/api/hooks/auth';
 import type { Ms } from '@/lib/data/types';
@@ -55,8 +57,10 @@ export function isPayPageUrl(raw: string): boolean {
 
 export type PassPhase = 'form' | 'google' | 'opening' | 'pending' | 'failed' | 'startFailed' | 'expired' | 'success' | 'giftReady';
 
-/** Кому пас (SPEC-26): собі чи другові в подарунок. */
-export type PassMode = 'self' | 'gift';
+/** Який пас: собі, другові в подарунок (SPEC-26) чи пас стрімера (SPEC-27). */
+export type PassMode = 'self' | 'gift' | 'streamer';
+/** Режим зі сховища; незнайоме значення - «Собі». */
+const savedMode = (m: unknown): PassMode => (m === 'gift' || m === 'streamer' ? m : 'self');
 
 /** Поля подарунка: ім’я друга й підпис дарувальника (обидва необов’язкові, на сертифікаті). */
 export interface GiftFields {
@@ -111,7 +115,7 @@ export interface PassFlowState {
   checkoutUrl?: string;
   /** Коли на цьому пристрої почали оплату (`Date.now()`). */
   startedAt?: number;
-  /** Собі чи в подарунок (SPEC-26). */
+  /** Собі, в подарунок (SPEC-26) чи для стрімера (SPEC-27). */
   mode: PassMode;
   gift: GiftFields;
   /** Оплачений подарунок цього вікна (`giftReady`): посилання й сертифікат — `GiftReady`. */
@@ -189,6 +193,20 @@ const CLEAR_ORDER = { phase: 'form' as PassPhase, pendingSince: undefined, clien
 /** Ціна паса в центах зі знімка `site`; без продукту — `undefined`. */
 const passPrice = (data: ReturnType<typeof siteState.getSnapshot>['data']): number | undefined => data?.products.find((p) => p.key === 'pass')?.price.amount;
 
+/**
+ * Ціна й версія, з якими працює оплата в цьому режимі: пас стрімера - з довідника стрімерів, решта - зі знімка `site`
+ * (SPEC-27: ключа паса стрімера у знімку немає).
+ */
+function priceNow(mode: PassMode): { cents?: number; version?: number } {
+  if (mode === 'streamer') {
+    const p = currentStreamerProduct();
+    return { cents: p?.price.amount, version: p?.priceVersion };
+  }
+  const data = siteState.getSnapshot().data;
+  return { cents: passPrice(data), version: passPriceVersion(data) };
+}
+const refreshPrice = (mode: PassMode): Promise<void> => (mode === 'streamer' ? refreshDirectory() : siteState.refresh());
+
 const newClientId = () => `pass-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 /** Підписка вікна на свої замовлення (один раз на вкладку). */
@@ -205,7 +223,10 @@ function listen(): void {
       funnelPaid(o.id);
       // Подарунок (SPEC-26): паса покупцю немає — посилання для друга й сертифікат.
       if (o.gift) usePassStore.setState({ phase: 'giftReady', giftId: o.gift.id, pendingSince: undefined, clientId: undefined });
-      else usePassStore.setState({ phase: 'success', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
+      else {
+        if (isStreamerProduct(o.product)) streamerActivated();
+        usePassStore.setState({ phase: 'success', mode: isStreamerProduct(o.product) ? 'streamer' : 'self', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
+      }
     }
     else if (o.status === 'declined') usePassStore.setState({ phase: 'failed', pendingSince: undefined, clientId: undefined });
     else if (o.status === 'expired') usePassStore.setState({ phase: 'expired', pendingSince: undefined, clientId: undefined });
@@ -220,7 +241,8 @@ export const usePassStore = create<PassFlowState>()(
 
   return {
     ...INITIAL,
-    setMode: (mode) => set({ mode }),
+    // У паса стрімера своя ціна: версію покладе форма нового режиму.
+    setMode: (mode) => set((st) => ({ mode, ...(st.mode !== mode && (mode === 'streamer' || st.mode === 'streamer') ? { priceVersion: undefined, priceChanged: false } : {}) })),
     setGift: (patch) => set((st) => ({ gift: { ...st.gift, ...patch } })),
     setConsent: (patch) => set((st) => ({ consent: { ...st.consent, ...patch } })),
     setPriceVersion: (v) => set({ priceVersion: v }),
@@ -254,17 +276,21 @@ export const usePassStore = create<PassFlowState>()(
       const retried = opts?.retried === true;
       const inputs = startInputs(get(), opts);
       if (!inputs) return;
-      const gift = get().mode === 'gift' ? giftStartOf(get().gift) : undefined;
+      const mode = get().mode;
+      const gift = mode === 'gift' ? giftStartOf(get().gift) : undefined;
+      const streamer = mode === 'streamer';
+      const cents = priceNow(mode).cents;
+      const value = streamer && cents !== undefined ? cents / 100 : PASS_VALUE;
       const clientId = newClientId();
       set({ phase: 'opening', clientId, orderId: undefined, checkoutUrl: undefined, startedAt: Date.now(), starting: true, startError: null, priceChanged: false });
       listen();
       // Meta InitiateCheckout (only when the pixel is loaded, i.e. marketing consent); event id = this checkout's client id.
-      trackMetaInitiateCheckout(clientId, PASS_VALUE, PASS_CURRENCY, gift !== undefined);
+      trackMetaInitiateCheckout(clientId, value, PASS_CURRENCY, gift !== undefined);
       // Лічильник воронки: старт оплати; мітка вкладки їде в `returnPath` і повертається з Creem (`lib/analytics/funnel`).
       funnelStep('checkout');
       void getService('checkout')
         .start({
-          product: { kind: 'pass' },
+          product: streamer ? STREAMER_PRODUCT : { kind: 'pass' },
           returnPath: withFunnelMark(passReturnPath()),
           clientId,
           priceVersion: inputs.priceVersion,
@@ -287,8 +313,8 @@ export const usePassStore = create<PassFlowState>()(
               // GA4 `begin_checkout` — перед переходом на Creem (чекаємо відправки, не довше 0,7 с).
               void trackEventBeforeLeave('begin_checkout', {
                 currency: PASS_CURRENCY,
-                value: PASS_VALUE,
-                items: [{ ...PASS_ITEM, price: PASS_VALUE, quantity: 1 }],
+                value,
+                items: [{ ...PASS_ITEM, price: value, quantity: 1 }],
               }).then(() => window.location.assign(url));
             }
             return;
@@ -303,12 +329,11 @@ export const usePassStore = create<PassFlowState>()(
             // Передстартовий сайт спершу знає лише версію ціни зі збірки (1), а на сервері вона може бути новіша: тоді перший
             // клік «Оплатити» мовчки вертав форму (власник 2026-12-19). Сума та сама, що бачила людина, — повторюємо раз самі;
             // інша сума — форма з «ціну оновлено», без нового старту (AC-51).
-            const seen = passPrice(siteState.getSnapshot().data);
+            const seen = cents;
             set({ clientId: undefined });
-            void siteState.refresh().then(() => {
-              const data = siteState.getSnapshot().data;
-              const version = passPriceVersion(data);
-              const samePrice = seen !== undefined && passPrice(data) === seen;
+            void refreshPrice(mode).then(() => {
+              const { cents: fresh, version } = priceNow(mode);
+              const samePrice = seen !== undefined && fresh === seen;
               if (!retried && samePrice && version !== undefined && version !== inputs.priceVersion && get().phase === 'opening' && !get().clientId) {
                 set({ phase: 'form', priceVersion: version });
                 get().pay({ ...opts, priceVersion: version, retried: true });
@@ -316,6 +341,11 @@ export const usePassStore = create<PassFlowState>()(
               }
               set({ phase: get().phase === 'opening' ? 'form' : get().phase, priceChanged: true, priceVersion: version, starting: false });
             });
+          }
+          // Пас стрімера на цьому акаунті вже є (оформили в іншій вкладці) - картка покаже його.
+          else if (streamer && res.error.reason === 'pass-owned') {
+            set({ phase: 'form', clientId: undefined });
+            streamerActivated();
           }
           else set({ phase: 'startFailed', startError: res.error.code === 'unavailable' ? 'unavailable' : 'network', clientId: undefined });
         });
@@ -367,19 +397,19 @@ export const usePassStore = create<PassFlowState>()(
     storage: safeJsonStorage<PassPersisted>('local'),
     skipHydration: true,
     partialize: (s): PassPersisted =>
-      // Режим «У подарунок» переживає вхід Google (повний перехід сторінки) — його зберігаємо завжди; поля подарунка — ні.
+      // Режим «У подарунок» чи «Для стрімера» переживає вхід Google (повний перехід сторінки) — його зберігаємо завжди; поля подарунка — ні.
       s.phase === 'opening' || s.phase === 'pending'
         ? { phase: s.phase, mode: s.mode, pendingSince: s.pendingSince, clientId: s.clientId, orderId: s.orderId, checkoutUrl: s.checkoutUrl, startedAt: s.startedAt }
         : { phase: 'form', mode: s.mode },
     merge: (persisted, current) => {
       const p = (persisted ?? {}) as Partial<PassPersisted>;
-      if (p.phase !== 'opening' && p.phase !== 'pending') return p.mode === 'gift' && current.phase === 'form' ? { ...current, mode: 'gift' } : current;
+      if (p.phase !== 'opening' && p.phase !== 'pending') return savedMode(p.mode) !== 'self' && current.phase === 'form' ? { ...current, mode: savedMode(p.mode) } : current;
       // Оплата вже йде в іншій вкладці чи до перезавантаження цієї — не перебиваємо поточне оформлення.
       if (current.phase !== 'form') return current;
       return {
         ...current,
         phase: p.phase,
-        mode: p.mode === 'gift' ? 'gift' : 'self',
+        mode: savedMode(p.mode),
         pendingSince: typeof p.pendingSince === 'number' ? p.pendingSince : undefined,
         clientId: typeof p.clientId === 'string' ? p.clientId : undefined,
         orderId: typeof p.orderId === 'string' ? p.orderId : undefined,

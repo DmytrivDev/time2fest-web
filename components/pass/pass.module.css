@@ -503,6 +503,14 @@
   font-size: 13px;
 }
 
+/* пас стрімера (SPEC-27) */
+.streamerNote {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
 /* помилка оплати */
 .failBadge {
   align-self: flex-start;

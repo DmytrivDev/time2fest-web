@@ -11,7 +11,7 @@ import { Header } from '@/components/shell/Header';
 import { Menu } from '@/components/shell/Menu';
 import { TimeProvider } from '@/lib/time/TimeProvider';
 import { PaymentWatcher } from '@/components/checkout/PaymentWatcher';
-import { ReturnNotice } from '@/components/checkout/ReturnNotice';
+import { ReturnNotice, type ProfileStepPlace } from '@/components/checkout/ReturnNotice';
 import { ApiRuntime } from '@/lib/api/ApiRuntime';
 
 /**
@@ -22,7 +22,8 @@ export type PassSidePanel = null | 'menu' | 'notif' | 'notif-settings';
 /** Що стоїть на місці картки оформлення (десктоп, рішення власника 2026-11-09): меню, сповіщення чи саме оформлення (`null`). */
 export const PassSideContext = createContext<{ panel: PassSidePanel; setPanel: (p: PassSidePanel) => void }>({ panel: null, setPanel: () => undefined });
 
-export function PassShell({ children, passCurrent = true }: { children: ReactNode; passCurrent?: boolean }) {
+/** `profileStep` - де новий акаунт Google проходить крок ніка; `none` - сторінка веде його сама (запрошення стрімера). */
+export function PassShell({ children, passCurrent = true, profileStep = 'page' }: { children: ReactNode; passCurrent?: boolean; profileStep?: ProfileStepPlace }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [panel, setPanel] = useState<PassSidePanel>(null);
@@ -45,7 +46,7 @@ export function PassShell({ children, passCurrent = true }: { children: ReactNod
           <Menu open={menuOpen} onOpenChange={setMenuOpen} signedIn={Boolean(user)} hasPass={hasPass} />
           <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
           {/* Повернення з Creem (`?order=`) і з Google — смуга під шапкою. */}
-          <ReturnNotice profileStep="page" />
+          <ReturnNotice profileStep={profileStep} />
           <PassSideContext.Provider value={{ panel, setPanel }}>{children}</PassSideContext.Provider>
           <Footer />
         </div>

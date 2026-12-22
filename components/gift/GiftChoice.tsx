@@ -5,25 +5,33 @@
  * подарунок» (вікно `O-GIFT-HOWTO`) і поля подарунка (ім’я друга - за бажанням, підпис - обов’язково). Стан — `stores/pass`.
  */
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useHasOverlayManager } from '@/components/shell/OverlayManager';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { TextField } from '@/components/primitives/TextField';
 import { Icon } from '@/components/primitives/Icon';
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@/lib/api/contracts/checkout';
+import { useStreamerProduct } from '@/lib/api/hooks/streamers';
 import { usePassStore, type PassMode } from '@/stores/pass';
 import { GiftHowToSheet, useOpenGiftHowTo } from './GiftHowTo';
 import g from './gift.module.css';
 
 export function GiftChoice() {
   const t = useTranslations('gift.choice');
+  const ts = useTranslations('streamer.buy');
   const mode = usePassStore((st) => st.mode);
+  // «Для стрімера» (SPEC-27) - лише поки пас стрімера в продажу; зник з продажу - знову «Собі».
+  const { product, loading } = useStreamerProduct();
+  const streamer = !!product || (mode === 'streamer' && loading);
+  useEffect(() => {
+    if (mode === 'streamer' && !streamer) usePassStore.getState().setMode('self');
+  }, [mode, streamer]);
   const openWindow = useOpenGiftHowTo();
   const managed = useHasOverlayManager();
   const [sheet, setSheet] = useState(false);
   const openHowTo = managed ? openWindow : () => setSheet(true);
   return (
-    <div className={g.choice} data-row="gift-choice">
+    <div className={g.choice} data-row="gift-choice" data-options={streamer ? 3 : 2}>
       <SegmentedControl
         label={t('label')}
         value={mode}
@@ -31,6 +39,7 @@ export function GiftChoice() {
         options={[
           { value: 'self', label: t('self') },
           { value: 'gift', label: t('gift') },
+          ...(streamer ? [{ value: 'streamer', label: ts('option') }] : []),
         ]}
       />
       <button

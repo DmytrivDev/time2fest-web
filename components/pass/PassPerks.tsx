@@ -13,8 +13,7 @@ import { Fragment, useId, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Reveal } from '@/components/primitives/Reveal';
-import { formatUsd } from '@/lib/offers/format';
-import { useSitePrices } from '@/lib/api/hooks/site';
+import { usePassOffer } from '@/components/streamers/usePassOffer';
 import s from './pass.module.css';
 
 const UA = 'linear-gradient(#0057B7 50%, #FFD700 50%)';
@@ -338,7 +337,7 @@ export function PassPerksShowcase() {
 
 /** Вікно під трансляцією: ціна, назви можливостей і «Усе про пас». */
 export function PassPerksCompact() {
-  const passPrice = useSitePrices().pass;
+  const { price } = usePassOffer();
   const sitePath = useSitePath();
   const t = useTranslations('pass.perks');
   const p = useTranslations('pass.page');
@@ -349,7 +348,7 @@ export function PassPerksCompact() {
       style={{ borderColor: 'rgba(252,226,134,0.22)' }}
     >
       <div className={s.priceRow}>
-        <span>{formatUsd(passPrice)}</span>
+        <span>{price ?? '…'}</span>
         {/* Передстарт: «на Новий рік {season}» (`prelaunch.overrides`); сайт свята підстановок не має. */}
         <span>{p('priceNote', SEASON_VALUES)}</span>
       </div>

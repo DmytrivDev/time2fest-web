@@ -17,6 +17,13 @@
   flex: 1 1 auto;
   justify-content: center;
 }
+/* Три варіанти (SPEC-27): ширина за підписом, менші поля - вміщається на 320 px усіма мовами. */
+.choice[data-options='3'] :global(.t2f-seg-item) {
+  flex: 1 1 auto;
+}
+.choice[data-options='3'] :global(.t2f-seg-pill) {
+  padding: 0 6px;
+}
 .howtoLink {
   align-self: flex-start;
   display: inline-flex;
