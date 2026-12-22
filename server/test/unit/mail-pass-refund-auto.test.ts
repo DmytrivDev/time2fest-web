@@ -52,3 +52,13 @@ describe('passRefundAuto mail (AC-48)', () => {
     expect(m.headers['Message-ID']).toBe(`<${m.id}@mail.time2fest.com>`);
   });
 });
+
+it('SPEC-27: the letter of a Streamer Pass order names the Streamer Pass in every language', () => {
+  const NAME = { uk: ['Пас для стрімера', 'Новорічний'], en: ['Streamer Pass', 'New Year Pass'], es: ['Pase de streamer', 'Año Nuevo'], fr: ['Pass Streamer', 'Nouvel An'] } as const;
+  for (const [locale, [own, plain]] of Object.entries(NAME)) {
+    const m = passRefundAutoMail({ ...input, locale, reason: 'pass-owned', tier: 'streamer' });
+    expect(m.subject, locale).toContain(own);
+    expect(m.text, locale).toContain(own);
+    expect(m.text, locale).not.toContain(plain);
+  }
+});

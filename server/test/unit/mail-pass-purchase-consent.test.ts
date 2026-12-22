@@ -82,3 +82,13 @@ describe('passPurchaseConsent mail (AC-63)', () => {
     }
   });
 });
+
+describe('SPEC-27: the letter of a Streamer Pass order', () => {
+  const NAME = { uk: ['Пас для стрімера', 'Новорічн'], en: ['Streamer Pass', 'New Year Pass'], es: ['Pase de streamer', 'Pase de Año Nuevo'], fr: ['Pass Streamer', 'Pass Nouvel An'] } as const;
+  it.each(CONSENT_MAIL_LOCALES)('%s names the Streamer Pass, not the plain one', (locale) => {
+    const m = passPurchaseConsentMail({ ...base, locale, priceCents: 1900, tier: 'streamer' });
+    expect(m.text).toContain(NAME[locale][0]);
+    expect(m.html).toContain(NAME[locale][0]);
+    expect(m.subject).not.toContain(NAME[locale][1]);
+  });
+});
