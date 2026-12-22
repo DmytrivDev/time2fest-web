@@ -3227,6 +3227,7 @@
       },
       "pass": {
         "faq": {
+          "a4": "Por ahora no: el pase es personal y solo funciona en la cuenta que lo compró.",
           "a1": "No. El pase se paga una sola vez y vale para el Año Nuevo {season}; no hay cobros automáticos.",
           "a3": "Escribe a support@time2fest.com en los 30 días siguientes al pago y te devolvemos el precio íntegro por cualquier motivo, aunque ya hayas usado el pase. Un pago erróneo (un segundo pase para la misma cuenta o correo, un importe que no coincide con el pedido) se reembolsa automáticamente. Tras el reembolso, el pase se desactiva; eliminar la cuenta no reembolsa el pago por sí solo. Detalles en «Pagos y reembolsos»."
         },
