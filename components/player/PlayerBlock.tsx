@@ -68,6 +68,8 @@ export interface ScheduleHintData {
 
 export interface PlayerBlockProps {
   mode: 'broadcast' | 'remote';
+  /** Сторінка країни до старту трансляцій (повна збірка): ряд дій сторінки — `CountryActions`, як на time2fest.com; свій ряд не малюємо. */
+  hideActions?: boolean;
   /** Час відомий (після синхронізації); до того — скелетони. */
   ready: boolean;
   phase: CaptionPhase | null;
@@ -252,6 +254,7 @@ function BarSound({ muted, available, onUnmute, onMute }: { muted: boolean; avai
 
 export function PlayerBlock({
   mode,
+  hideActions = false,
   ready,
   phase,
   current,
@@ -394,7 +397,7 @@ export function PlayerBlock({
               }
               {...(captionTitle !== undefined ? { title: captionTitle } : {})}
             />
-            {bar ? null : (
+            {bar || hideActions ? null : (
             <ActionRow
               hideSound={dock}
               mode={mode}

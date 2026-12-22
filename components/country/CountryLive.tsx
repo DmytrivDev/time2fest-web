@@ -324,6 +324,7 @@ export function CountryLive({
           return tc('zone.splitState', { state: x.names[SITE_LOCALE], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId });
         })}
         mode="remote"
+        hideActions={prefest.on}
         ready={known && (!playing || playingOurs)}
         phase={phase}
         current={current}
