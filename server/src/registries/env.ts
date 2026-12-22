@@ -153,7 +153,8 @@ export const envRegistry: readonly EnvBlock[] = [
   },
   {
     // SPEC-10: mail. Main transport = SMTP_HOST / SMTP_PORT (block `platform`) + SMTP_USER / SMTP_PASSWORD (Resend);
-    // fallback = SMTP_FALLBACK_* (Cloudflare Email Service). In `test` both hosts must be loopback (AC-47).
+    // fallback = T2F_CF_ACCOUNT_ID + T2F_CF_EMAIL_TOKEN (Cloudflare Email Sending API) or SMTP_FALLBACK_*. In `test` both
+    // SMTP hosts must be loopback and the Cloudflare token is refused (AC-47).
     key: 'mail',
     vars: [
       { name: 'SMTP_FALLBACK_DAILY_CEILING', schema: intIn(1, 1_000_000).default(100) },
@@ -163,6 +164,11 @@ export const envRegistry: readonly EnvBlock[] = [
       { name: 'SMTP_FALLBACK_USER', schema: z.string().min(1).optional() },
       { name: 'SMTP_PASSWORD', schema: z.string().min(1).optional(), secret: true },
       { name: 'SMTP_USER', schema: z.string().min(1).optional() },
+      // SPEC-22b: запасний канал через Cloudflare Email Sending REST API (на вузлі DO порти 465/587 закриті, тож
+      // SMTP_FALLBACK_* там не працює). Обидві задано → запасний = API; інакше — SMTP_FALLBACK_* як раніше.
+      // Стеля доби — SMTP_FALLBACK_DAILY_CEILING для того запасного, що діє.
+      { name: 'T2F_CF_ACCOUNT_ID', schema: z.string().regex(/^[0-9a-f]{32}$/).optional() },
+      { name: 'T2F_CF_EMAIL_TOKEN', schema: z.string().min(1).optional(), secret: true },
       { name: 'T2F_MAIL_DAILY_CEILING', schema: intIn(1, 1_000_000).default(100) },
       { name: 'T2F_MAIL_FROM', schema: z.string().min(3).default(DEFAULT_MAIL_FROM) },
       // Reply-To кожного листа (рішення власника 2026-12-01): `code@mail…` вхідної пошти не має; `support@` пересилає

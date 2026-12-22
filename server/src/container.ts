@@ -19,6 +19,7 @@ import { createCentrifugoApi } from './adapters/centrifugoApi';
 import { createHs256Signer } from './adapters/centrifugoToken';
 import { createSessionSubjects } from './adapters/sessionSubjects';
 import { createAuthWiring } from './auth/instance';
+import { fallbackDailyCeiling, mailFallbackTransport } from './adapters/mailFallback';
 import { createSmtpTransport } from './adapters/smtpMail';
 import type { MailService } from './mail/ports';
 import { createMailQueue } from './mail/queue';
@@ -227,10 +228,9 @@ export function spendJobOf(deps: Deps, ops: OpsWiring, payload: () => Promise<Pa
   return buildSpendJob(deps, ops, payload);
 }
 
-/** Builds the dependencies from a raw environment. Throws, naming variables only, when it is invalid. */
 /**
  * The mail service (SPEC-10 W20) over the primary SMTP (`SMTP_HOST`/`SMTP_PORT`, Resend) and the optional
- * fallback (`SMTP_FALLBACK_*`, Cloudflare Email); wall clock; `undefined` without `SMTP_HOST`.
+ * fallback (`mailFallbackTransport`: Cloudflare API or `SMTP_FALLBACK_*`); wall clock; `undefined` without `SMTP_HOST`.
  */
 function mailServiceFor(env: AppEnv, store: FastStore, alarm: Alarm, log: Logger): MailService | undefined {
   const v = env.vars;
@@ -247,30 +247,20 @@ function mailServiceFor(env: AppEnv, store: FastStore, alarm: Alarm, log: Logger
     }),
     { provider: MAIL_PRIMARY, log },
   );
-  const fbHost = str(v.SMTP_FALLBACK_HOST);
-  const fallback =
-    fbHost !== undefined
-      ? createMailQueue(
-          createSmtpTransport({
-            host: fbHost,
-            port: Number(v.SMTP_FALLBACK_PORT ?? 587),
-            ...(replyTo !== undefined ? { replyTo } : {}),
-            ...(str(v.SMTP_FALLBACK_USER) !== undefined ? { user: str(v.SMTP_FALLBACK_USER), password: str(v.SMTP_FALLBACK_PASSWORD) } : {}),
-          }),
-          { provider: MAIL_FALLBACK, log },
-        )
-      : undefined;
+  const fb = mailFallbackTransport(v, replyTo);
+  const fallback = fb ? createMailQueue(fb.transport, { provider: MAIL_FALLBACK, log }) : undefined;
   return createMailService({
     primary,
     ...(fallback ? { fallback } : {}),
     store,
     alarm,
     clock: realClock,
-    ceilings: { primary: Number(v.T2F_MAIL_DAILY_CEILING ?? 100), fallback: Number(v.SMTP_FALLBACK_DAILY_CEILING ?? 100) },
+    ceilings: { primary: Number(v.T2F_MAIL_DAILY_CEILING ?? 100), fallback: fallbackDailyCeiling(fb?.kind, Number(v.SMTP_FALLBACK_DAILY_CEILING ?? 100)) },
     log,
   });
 }
 
+/** Builds the dependencies from a raw environment. Throws, naming variables only, when it is invalid. */
 export function createDeps(raw: RawEnv, overrides: DepsOverrides = {}): Deps {
   const loaded = loadEnv(raw, envRegistry);
   if (!loaded.ok) throw new Error(`env: invalid ${loaded.failing.join(', ')}`);

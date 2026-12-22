@@ -34,6 +34,7 @@
     "payments": "tsx src/cli/payments.ts",
     "telegram-test": "tsx src/cli/telegramTest.ts",
     "youtube:smoke": "tsx src/cli/youtubeSmoke.ts",
+    "mail:fallback-smoke": "tsx src/cli/mailFallbackSmoke.ts",
     "site:prepared": "tsx src/cli/sitePrepared.ts",
     "k6": "node scripts/k6.mjs",
     "serve": "node scripts/stack.mjs serve",
