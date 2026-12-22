@@ -104,7 +104,7 @@ export function buildIcs(event: CalendarEvent, nowMs: Ms = Date.now()): string {
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     `DESCRIPTION:${escapeText(event.title)}`,
-    'TRIGGER:-PT10M',
+    'TRIGGER:-PT15M',
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
