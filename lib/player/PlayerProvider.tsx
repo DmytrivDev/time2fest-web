@@ -316,6 +316,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .catch((err: unknown) => {
         console.error('[player]', err);
         setStatus('idle');
+        // API YouTube не завантажився (ні копія, ні оригінал) — як сторож зависання: наступне джерело або сцена.
+        // Відмова API запам’ятована, тож решта YouTube-джерел ланцюжка відпадає одразу, без нового очікування.
+        creatingRef.current = false;
+        if (FULL_SITE_BUILD) handleBreak({ type: 'not-live' });
       })
       .finally(() => {
         creatingRef.current = false;
