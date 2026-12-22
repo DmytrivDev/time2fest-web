@@ -14,6 +14,7 @@ import { createSimProfile } from './profile';
 import { createSimToasts } from './toasts';
 import { createSimRating } from './rating';
 import { createSimSite } from './site';
+import { createSimStreamers } from './streamers';
 import { withFaults } from './faults';
 
 export { simFaults } from './faults';
@@ -30,5 +31,6 @@ export const simFactories: ServiceFactories = {
   toasts: () => withFaults('toasts', createSimToasts()),
   chat: () => withFaults('chat', createSimChat()),
   site: () => withFaults('site', createSimSite()),
+  streamers: () => withFaults('streamers', createSimStreamers()),
   catalog: () => createSimCatalog(),
 };

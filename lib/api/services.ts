@@ -18,6 +18,7 @@ import type { PassportService } from './contracts/passport';
 import type { ProfileService } from './contracts/profile';
 import type { RatingService } from './contracts/rating';
 import type { SiteService } from './contracts/site';
+import type { StreamersService } from './contracts/streamers';
 import type { ToastsService } from './contracts/toasts';
 import { httpFactories } from './http';
 // Імітація — лише через `simEntry` (у робочій збірці `http` його підміняє `next.config.ts`, і `sim` не потрапляє в пакет;
@@ -37,6 +38,7 @@ export interface Services {
   rating: RatingService;
   notifications: NotificationsService;
   site: SiteService;
+  streamers: StreamersService;
 }
 
 export type ServiceName = keyof Services;

@@ -14,7 +14,7 @@ import { apiDomains, domainSource, faultControls, MIGRATED_DOMAINS, missingDomai
 import messages from '@/messages/uk.json';
 
 /** In `MIGRATED_DOMAINS` order: every domain over http (toasts: empty adapter since SPEC-22b), so nothing is left on sim. */
-const HTTP_NOW = ['notifications', 'rating', 'live', 'auth', 'profile', 'checkout', 'toasts', 'chat', 'passport', 'catalog', 'site'];
+const HTTP_NOW = ['notifications', 'rating', 'live', 'auth', 'profile', 'checkout', 'toasts', 'chat', 'passport', 'catalog', 'site', 'streamers'];
 const SIM_REST = MIGRATED_DOMAINS.filter((d) => !HTTP_NOW.includes(d));
 
 describe('who serves a domain — three build kinds', () => {
