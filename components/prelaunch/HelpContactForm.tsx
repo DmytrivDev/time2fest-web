@@ -9,6 +9,7 @@
  * це не зупиняє), ліміт частоти на сервері й перевірка довжини. Стани — «надіслано» і помилка. Лише наявні частини сайту:
  * `TextField`, `Textarea`, чипи-фільтри, `Button`, `StatusMessage`.
  */
+import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/primitives/Button';
@@ -183,9 +184,9 @@ export function HelpContactForm({ supportEmail, privacyHref }: { supportEmail: s
         <p className={s.privacy}>
           {t.rich('privacy', {
             link: (c) => (
-              <a href={privacyHref} className={cn('t2f-focus', s.link)}>
+              <NextLink href={privacyHref} className={cn('t2f-focus', s.link)}>
                 {c}
-              </a>
+              </NextLink>
             ),
           })}
         </p>
