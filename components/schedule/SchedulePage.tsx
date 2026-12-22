@@ -50,7 +50,6 @@ import '@/components/map/ZoneMap.css';
 import s from './schedule.module.css';
 import { hasPassNow, useHasPass, useSchedule } from '@/lib/api/hooks/auth';
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
-import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
 type SlotState = 'live' | 'main' | 'webcam' | 'tbc' | 'countdown' | 'stamp' | 'missed';
 interface SlotItem {
@@ -176,8 +175,10 @@ export function SchedulePage() {
     });
 
   const slotLabel = (it: SlotItem) =>
-    (IS_PRELAUNCH_BUILD || it.c.byStatus) && it.state !== 'stamp' && it.state !== 'missed'
+    it.c.byStatus && it.state !== 'stamp' && it.state !== 'missed'
       ? broadcast.of(it.c.iso, it.c.zoneId).text
+      : it.c.quiet && it.state !== 'stamp' && it.state !== 'missed'
+      ? broadcast.status(it.c.quiet)
       : it.state === 'live'
       ? t('zone.live')
       : it.state === 'main'

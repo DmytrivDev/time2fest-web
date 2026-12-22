@@ -22,7 +22,7 @@ import { countryHref } from '@/lib/live/countryHref';
 import { homeAirStarted, useHeroAtMount } from '@/lib/live/festiveHome';
 import type { AirPlace } from '@/lib/player/BroadcastController';
 import { PlayerProvider } from '@/lib/player/PlayerProvider';
-import { broadcastInfo, pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { broadcastInfo, quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { localeMessages } from '@/lib/prelaunch/messageSet.mjs';
 import { CountdownScene } from '@/components/player/CountdownScene';
 import { TvScene } from '@/components/tv/TvScene';
@@ -69,13 +69,14 @@ describe('«трансляція очікується» - broadcastStatus (expec
     expect(broadcastInfo('RU', 'utc+0300').status).toBe('countdown');
   });
 
-  it('pendingStatus: до півночі - статус замість «Лише відлік»; Росія й минула північ - «Лише відлік» (null)', () => {
+  it('quietLabel: до півночі - статус; після - «Без трансляції», а Росія - «Лише відлік» завжди', () => {
     const ki = data.eventsById.get('evt_kiritimati_2027')!;
-    expect(pendingStatus('KI', 'utc+1400', ki.midnightMs, ki.midnightMs - DAY)).toBe('tbc');
-    expect(pendingStatus('KI', 'utc+1400', ki.midnightMs, 0)).toBe('tbc');
-    expect(pendingStatus('KI', 'utc+1400', ki.midnightMs, ki.midnightMs + 1)).toBeNull();
-    expect(pendingStatus('BR', 'utc-0300', ki.midnightMs, ki.midnightMs - DAY)).toBe('expected');
-    expect(pendingStatus('RU', 'utc+0300', ki.midnightMs, ki.midnightMs - DAY)).toBeNull();
+    expect(quietLabel('KI', 'utc+1400', ki.midnightMs, ki.midnightMs - DAY)).toBe('tbc');
+    expect(quietLabel('KI', 'utc+1400', ki.midnightMs, 0)).toBe('tbc');
+    expect(quietLabel('KI', 'utc+1400', ki.midnightMs, ki.midnightMs + 1)).toBe('none');
+    expect(quietLabel('BR', 'utc-0300', ki.midnightMs, ki.midnightMs - DAY)).toBe('expected');
+    expect(quietLabel('RU', 'utc+0300', ki.midnightMs, ki.midnightMs - DAY)).toBe('countdown');
+    expect(quietLabel('RU', 'utc+0300', ki.midnightMs, ki.midnightMs + DAY)).toBe('countdown');
   });
 });
 
@@ -153,10 +154,10 @@ describe('передстартовий стан (time2fest.com): той сами
 
 describe('ТБ: «Лише відлік» лише там, де трансляції точно не буде', () => {
   const now = firstMidnight - 9 * DAY;
-  const chip = (eventId: string) => {
+  const chip = (eventId: string, at = now) => {
     const p = placeOf(eventId);
-    const status = broadcastInfo(p.event.countryIso, p.event.zoneId).status;
-    const { container } = render(wrap(<TvScene country={p.country!} cityName="X" midnightMs={p.event.midnightMs} status={status} />, now));
+    const where = { iso: p.event.countryIso, zoneId: p.event.zoneId };
+    const { container } = render(wrap(<TvScene country={p.country!} cityName="X" midnightMs={p.event.midnightMs} broadcastOf={where} />, at));
     return container.querySelector('[data-tv-scene]')!.textContent;
   };
   it('Кірітіматі - «Трансляція уточнюється · сцена Time2Fest»; Ріо - очікується; Москва - «Лише відлік»', () => {
@@ -164,6 +165,12 @@ describe('ТБ: «Лише відлік» лише там, де трансляц
     expect(chip('evt_kiritimati_2027')).not.toContain('Лише відлік');
     expect(chip('evt_rio-de-janeiro_2027')).toContain('Трансляція очікується · сцена Time2Fest');
     expect(chip('evt_moscow_2027')).toContain('Лише відлік · сцена Time2Fest');
+  });
+  it('після півночі: Кірітіматі - «Без трансляції · сцена Time2Fest»; Москва - «Лише відлік»', () => {
+    const ki = data.eventsById.get('evt_kiritimati_2027')!;
+    const mo = data.eventsById.get('evt_moscow_2027')!;
+    expect(chip('evt_kiritimati_2027', ki.midnightMs + 3 * 3_600_000)).toContain('Без трансляції · сцена Time2Fest');
+    expect(chip('evt_moscow_2027', mo.midnightMs + 3 * 3_600_000)).toContain('Лише відлік · сцена Time2Fest');
   });
 });
 

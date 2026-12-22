@@ -43,7 +43,7 @@ import type { AirPlace } from '@/lib/player/BroadcastController';
 import type { Locale } from '@/i18n/locales';
 import { localeHref } from '@/lib/prelaunch/href';
 import { useNow } from '@/lib/time/TimeProvider';
-import { broadcastInfo, pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
 import { withoutRuByRepresentatives } from '@/lib/prelaunch/zoneRepresentative';
@@ -168,7 +168,7 @@ function TvParty() {
   const onAirId = place?.event.id ?? null;
   const city = place?.city?.name.uk ?? place?.country?.name.uk ?? '';
   // «Лише відлік» у заголовку - лише там, де трансляції точно не буде (рішення 2026-12-22).
-  const headPending = place ? pendingStatus(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now) : null;
+  const headLabel = place ? quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now) : 'countdown';
   const mineReady = hasPass && schedule.length > 0;
 
   const tabs = (
@@ -216,8 +216,8 @@ function TvParty() {
           <h1 className="sr-only">
             {!city
               ? t('pageHeadingNone')
-              : headPending
-                ? t('pageHeadingSceneStatus', { place: city, status: tBroadcast(headPending) })
+              : headLabel !== 'countdown'
+                ? t('pageHeadingSceneStatus', { place: city, status: tBroadcast(headLabel) })
                 : t('pageHeadingScene', { place: city })}
           </h1>
           <div className={styles.playerArea}>
@@ -228,7 +228,7 @@ function TvParty() {
                   cityName={city}
                   midnightMs={place.event.midnightMs}
                   offsetMinutes={data.zonesById.get(place.event.zoneId)?.offsetMinutes ?? 0}
-                  status={broadcastInfo(place.event.countryIso, place.event.zoneId).status}
+                  broadcastOf={{ iso: place.event.countryIso, zoneId: place.event.zoneId }}
                   className="size-full"
                   art={<KitScene scene={kitSceneFor(model, place.event.countryIso, place.event.zoneId)} sizes="(max-width: 768px) 100vw, 70vw" />}
                 />

@@ -1072,6 +1072,7 @@
     "sceneChip": "Countdown only · Time2Fest scene",
     "sceneChipTbc": "Stream to be confirmed · Time2Fest scene",
     "sceneChipExpected": "Stream expected · Time2Fest scene",
+    "sceneChipNone": "No stream · Time2Fest scene",
     "sceneWhen": "until midnight · <b>{time}</b> your time",
     "sceneYearWhen": "midnight has come · <b>{time}</b> your time",
     "changeStream": "Change stream",
@@ -1397,6 +1398,7 @@
       "cityReplay": "Replay available",
       "cityQuiet": "Countdown only · midnight in {dur}",
       "cityPending": "{status} · midnight in {dur}",
+      "cityPendingAfter": "{status} · midnight just arrived",
       "cityQuietAfter": "Countdown only · midnight just arrived"
     }
   },
@@ -1478,6 +1480,7 @@
       "countdownOnly": "countdown only",
       "streamTbc": "stream to be confirmed",
       "streamExpected": "stream expected",
+      "streamNone": "no stream",
       "ratingChip": "{score} · #{place}",
       "ratingAria": "Celebration ranking: {score} out of 5, ranked #{place}"
     },
@@ -3475,9 +3478,12 @@
       "expected": "Stream expected",
       "tbc": "Stream to be confirmed",
       "countdown": "Countdown only",
+      "none": "No stream",
       "chip": {
         "expected": "Expected",
-        "tbc": "To be confirmed"
+        "tbc": "To be confirmed",
+        "none": "No stream",
+        "countdown": "Countdown only"
       }
     }
   },

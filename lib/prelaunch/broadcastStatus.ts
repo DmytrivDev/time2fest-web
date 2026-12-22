@@ -37,16 +37,19 @@ export function expectedKinds(iso: string, zoneId: string): readonly ExpectedKin
   return COUNTDOWN_ONLY.has(iso) ? ONLY_COUNTDOWN : (EXPECTED[`${iso}:${zoneId}`] ?? NONE);
 }
 
+/** Підпис місця без трансляції в даних: ключ `prelaunch.broadcast.<label>` (і `chip.<label>`). */
+export type QuietLabel = 'expected' | 'tbc' | 'none' | 'countdown';
+
 /**
- * Статус місця, у якого в даних ще немає джерела трансляції, поки його північ попереду (рішення 2026-12-22): `expected` чи
- * `tbc` - підпис «Трансляція очікується / уточнюється» замість «Лише відлік» (і коли каталог каже `countdown-only`, а статус
- * `tbc`, як у Кірітіматі). `null` - «Лише відлік»: статус `countdown` або північ уже минула. Невідомий час (`0`) - попереду.
- * Вибір відео автопілотом від цього не залежить.
+ * Один підпис місця, у якого в даних немає трансляції (рішення 2026-12-22) - для графіка, ТБ і мапи. До півночі - статус:
+ * «Трансляція очікується / уточнюється» (і коли каталог каже `countdown-only`, а статус `tbc`, як у Кірітіматі) або «Лише
+ * відлік» (`countdown`: Росія, Білорусь). Після півночі - «Лише відлік» лише для `countdown`, решта - «Без трансляції»
+ * (`none`). Невідомий час (`0`) - північ попереду. Вибір відео автопілотом від цього не залежить.
  */
-export function pendingStatus(iso: string, zoneId: string, midnightMs: number, now: number): Exclude<BroadcastStatus, 'countdown'> | null {
-  if (now > 0 && now >= midnightMs) return null;
+export function quietLabel(iso: string, zoneId: string, midnightMs: number, now: number): QuietLabel {
   const { status } = broadcastInfo(iso, zoneId);
-  return status === 'countdown' ? null : status;
+  if (status === 'countdown') return 'countdown';
+  return now > 0 && now >= midnightMs ? 'none' : status;
 }
 
 export function broadcastInfo(iso: string, zoneId: string): BroadcastInfo {

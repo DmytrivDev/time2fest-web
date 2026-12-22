@@ -7,7 +7,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { isZonePast, type ZoneState } from '@time2fest/rules/time';
 import { formatDurationShort, formatTimeForViewer, viewerTimeZone } from '@/lib/i18n/time';
 import { utcLabel, type MapCity, type MapCountry, type MapZone } from '@/lib/map/model';
-import { pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import m from '@/components/map/zoneMap.module.css';
 
 /** Що під курсором: пояс (смуга в океані), країна (суходіл чи морська область острівної країни) або точка міста. */
@@ -209,7 +209,8 @@ export function CityTip({ city, zone, country, state, now }: { city: MapCity; zo
   const stream = city.stream === 'live';
   // «Лише відлік» - лише там, де трансляції точно не буде; інакше статус місця (очікується / уточнюється), рішення 2026-12-22.
   const tBroadcast = useTranslations('prelaunch.broadcast');
-  const pending = stream ? null : pendingStatus(city.countryIso, city.zoneId, zone.midnightMs, now);
+  const label = quietLabel(city.countryIso, city.zoneId, zone.midnightMs, now);
+  const quiet = label === 'countdown' ? null : tBroadcast(label);
   const line = stream
     ? phase === 'liveBefore'
       ? t('cityLiveBefore', { dur })
@@ -221,9 +222,11 @@ export function CityTip({ city, zone, country, state, now }: { city: MapCity; zo
     : phase === 'past'
       ? t('cityPast', { dur })
       : phase === 'liveAfter'
-        ? t('cityQuietAfter')
-        : pending
-          ? t('cityPending', { status: tBroadcast(pending), dur })
+        ? quiet
+          ? t('cityPendingAfter', { status: quiet })
+          : t('cityQuietAfter')
+        : quiet
+          ? t('cityPending', { status: quiet, dur })
           : t('cityQuiet', { dur });
   const where = [city.landmark, country?.name].filter(Boolean).join(' · ');
   return (

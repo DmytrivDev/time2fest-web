@@ -1072,6 +1072,7 @@
     "sceneChip": "Лише відлік · сцена Time2Fest",
     "sceneChipTbc": "Трансляція уточнюється · сцена Time2Fest",
     "sceneChipExpected": "Трансляція очікується · сцена Time2Fest",
+    "sceneChipNone": "Без трансляції · сцена Time2Fest",
     "sceneWhen": "до півночі · <b>{time}</b> за вашим часом",
     "sceneYearWhen": "північ настала · <b>{time}</b> за вашим часом",
     "changeStream": "Змінити трансляцію",
@@ -1397,6 +1398,7 @@
       "cityReplay": "Є повтор",
       "cityQuiet": "Лише відлік · північ через {dur}",
       "cityPending": "{status} · північ через {dur}",
+      "cityPendingAfter": "{status} · північ щойно настала",
       "cityQuietAfter": "Лише відлік · північ щойно настала"
     }
   },
@@ -1478,6 +1480,7 @@
       "countdownOnly": "лише відлік",
       "streamTbc": "трансляція уточнюється",
       "streamExpected": "трансляція очікується",
+      "streamNone": "без трансляції",
       "ratingChip": "{score} · {place} місце",
       "ratingAria": "Рейтинг святкувань: {score} з 5, {place} місце"
     },
@@ -3604,9 +3607,12 @@
       "expected": "Трансляція очікується",
       "tbc": "Трансляція уточнюється",
       "countdown": "Лише відлік",
+      "none": "Без трансляції",
       "chip": {
         "expected": "Очікується",
-        "tbc": "Уточнюється"
+        "tbc": "Уточнюється",
+        "none": "Без трансляції",
+        "countdown": "Лише відлік"
       }
     }
   },

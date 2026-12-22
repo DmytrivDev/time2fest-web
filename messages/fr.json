@@ -1072,6 +1072,7 @@
     "sceneChip": "Compte à rebours seulement · scène Time2Fest",
     "sceneChipTbc": "Diffusion à confirmer · scène Time2Fest",
     "sceneChipExpected": "Diffusion prévue · scène Time2Fest",
+    "sceneChipNone": "Pas de diffusion · scène Time2Fest",
     "sceneWhen": "avant minuit · <b>{time}</b> à ton heure",
     "sceneYearWhen": "minuit est arrivé · <b>{time}</b> à ton heure",
     "changeStream": "Changer de diffusion",
@@ -1397,6 +1398,7 @@
       "cityReplay": "Rediffusion disponible",
       "cityQuiet": "Compte à rebours seul · minuit dans {dur}",
       "cityPending": "{status} · minuit dans {dur}",
+      "cityPendingAfter": "{status} · minuit vient de sonner",
       "cityQuietAfter": "Compte à rebours seul · minuit vient de sonner"
     }
   },
@@ -1478,6 +1480,7 @@
       "countdownOnly": "compte à rebours seul",
       "streamTbc": "diffusion à confirmer",
       "streamExpected": "diffusion prévue",
+      "streamNone": "pas de diffusion",
       "ratingChip": "{score} · n° {place}",
       "ratingAria": "Classement des célébrations : {score} sur 5, n° {place}"
     },
@@ -3478,9 +3481,12 @@
       "expected": "Diffusion prévue",
       "tbc": "Diffusion à confirmer",
       "countdown": "Compte à rebours seul",
+      "none": "Pas de diffusion",
       "chip": {
         "expected": "Prévu",
-        "tbc": "À confirmer"
+        "tbc": "À confirmer",
+        "none": "Pas de diffusion",
+        "countdown": "Compte à rebours seul"
       }
     }
   },

@@ -1072,6 +1072,7 @@
     "sceneChip": "Solo cuenta regresiva · escena de Time2Fest",
     "sceneChipTbc": "Transmisión por confirmar · escena de Time2Fest",
     "sceneChipExpected": "Transmisión prevista · escena de Time2Fest",
+    "sceneChipNone": "Sin transmisión · escena de Time2Fest",
     "sceneWhen": "hasta la medianoche · <b>{time}</b> en tu hora",
     "sceneYearWhen": "llegó la medianoche · <b>{time}</b> en tu hora",
     "changeStream": "Cambiar de transmisión",
@@ -1397,6 +1398,7 @@
       "cityReplay": "Repetición disponible",
       "cityQuiet": "Solo cuenta regresiva · medianoche en {dur}",
       "cityPending": "{status} · medianoche en {dur}",
+      "cityPendingAfter": "{status} · acaba de llegar la medianoche",
       "cityQuietAfter": "Solo cuenta regresiva · acaba de llegar la medianoche"
     }
   },
@@ -1478,6 +1480,7 @@
       "countdownOnly": "solo cuenta regresiva",
       "streamTbc": "transmisión por confirmar",
       "streamExpected": "transmisión prevista",
+      "streamNone": "sin transmisión",
       "ratingChip": "{score} · puesto {place}",
       "ratingAria": "Ranking de celebraciones: {score} de 5, puesto {place}"
     },
@@ -3478,9 +3481,12 @@
       "expected": "Transmisión prevista",
       "tbc": "Transmisión por confirmar",
       "countdown": "Solo cuenta regresiva",
+      "none": "Sin transmisión",
       "chip": {
         "expected": "Se espera",
-        "tbc": "Por confirmar"
+        "tbc": "Por confirmar",
+        "none": "Sin transmisión",
+        "countdown": "Solo cuenta regresiva"
       }
     }
   },

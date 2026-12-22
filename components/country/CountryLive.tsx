@@ -55,7 +55,7 @@ import { countryZoneEvents } from '@/lib/schedule/countryZone';
 import { useRatingBoard } from '@/lib/api/hooks/rating';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
-import { pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { quietLabel, type QuietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { eventTitle } from '@/components/live/Caption';
 import home from '@/components/live/home.module.css';
 import styles from '@/components/live/live.module.css';
@@ -77,6 +77,13 @@ import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { KitScheduleArt } from '@/components/schedule/KitScheduleArt';
 import { CountryActionsLazy, CountryNeighboursLazy, CountryPrefestCrumbsLazy, ExpectedCardsLazy } from './CountryPrefestLazy';
+
+const QUIET_HEAD: Record<QuietLabel, 'streamExpected' | 'streamTbc' | 'streamNone' | 'countdownOnly'> = {
+  expected: 'streamExpected',
+  tbc: 'streamTbc',
+  none: 'streamNone',
+  countdown: 'countdownOnly',
+};
 
 const PLAYER_TITLE_ID = 'player-title';
 
@@ -156,10 +163,11 @@ export function CountryLive({
     // США (регіони, рішення власника В13): усі регіони в одному ряду, групи за поясом з розділювачем «UTC−5».
     const grouped = pages.some((p) => p.regionId);
     return pages.flatMap((p) => {
-      // Без трансляцій у даних: «лише відлік» - лише де її точно не буде; інакше «трансляція очікується / уточнюється».
+      // Без трансляцій у даних: «лише відлік» - лише де її точно не буде; інакше «трансляція очікується / уточнюється»,
+      // після півночі - «без трансляції» (`quietLabel`).
       const empty = () => {
-        const pending = pendingStatus(iso, p.zoneId, data.zonesById.get(p.zoneId)?.midnightMs ?? 0, minute);
-        return pending === 'tbc' ? tHead('streamTbc') : pending === 'expected' ? tHead('streamExpected') : tHead('countdownOnly');
+        const label = quietLabel(iso, p.zoneId, data.zonesById.get(p.zoneId)?.midnightMs ?? 0, minute);
+        return tHead(QUIET_HEAD[label]);
       };
       const o = pageOption(data, iso, p, titleOf(p), minute, (n) => (n ? tHead('streamsCount', { count: n }) : empty()), grouped);
       if (!o) return [];

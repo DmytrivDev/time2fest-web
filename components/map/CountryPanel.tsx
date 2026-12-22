@@ -2,7 +2,7 @@
 
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { expectedKinds, pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { expectedKinds, quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { getData } from '@/lib/data/load';
 import { addCountryToCalendar } from '@/lib/prefest/addToCalendar';
 import { CalendarMenuHost } from '@/components/prefest/CalendarMenuHost';
@@ -515,19 +515,21 @@ function CountdownCard({ city, eventId }: { city: string; eventId?: string | und
   const t = useTranslations('liveMap.country');
   const tBroadcast = useTranslations('prelaunch.broadcast');
   const now = useNow({ granularity: 'minute' });
-  // Каталог без трансляції, а статус місця - очікується чи уточнюється (Кірітіматі): не «Лише відлік» (рішення 2026-12-22).
+  // Каталог без трансляції: підпис - `quietLabel` (очікується / уточнюється / без трансляції / лише відлік), рішення 2026-12-22.
   const ev = eventId ? getData().eventsById.get(eventId) : undefined;
-  const pending = ev ? pendingStatus(ev.countryIso, ev.zoneId, ev.midnightMs, now) : null;
+  const label = ev ? quietLabel(ev.countryIso, ev.zoneId, ev.midnightMs, now) : 'countdown';
+  const pending = label === 'expected' || label === 'tbc' ? label : null;
   return (
     <li className={cn(zp.card, m.countdownCard)} data-countdown-card="">
       <div className={zp.cardTop}>
-        <span className={zp.cardType}>{pending ? tBroadcast(`chip.${pending}`) : t('countdownOnly')}</span>
+        <span className={zp.cardType}>{label === 'countdown' ? t('countdownOnly') : tBroadcast(`chip.${label}`)}</span>
         <Icon name="clock" size={12} className={m.muted} />
       </div>
       <div className={cn(zp.cardCity, m.cardPlace)}>{city}</div>
       {/* Календарик і тут (графік — це країни, рішення 2026-11-04): той самий запис, що кнопка в кімнаті країни. */}
       <div className={m.countdownFoot}>
-        <p className={m.countdownText}>{pending ? tBroadcast(pending) : t('countdownText')}</p>
+        {/* «Без трансляції» уже в мітці вище - другим рядком не повторюємо. */}
+        {label === 'none' ? null : <p className={m.countdownText}>{pending ? tBroadcast(pending) : t('countdownText')}</p>}
         <ScheduleButton eventId={eventId} city={city} />
       </div>
     </li>

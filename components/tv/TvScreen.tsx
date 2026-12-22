@@ -42,7 +42,7 @@ import { useBroadcast, type AirPlace } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
-import { broadcastInfo, pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
@@ -106,7 +106,7 @@ export function PlayerFallback({ ready, current, view }: { ready: boolean; curre
       midnightMs={current.event.midnightMs}
       offsetMinutes={zone?.offsetMinutes ?? 0}
       variant={view === 'expected-scene' ? 'expected' : 'no-stream'}
-      status={broadcastInfo(current.event.countryIso, current.event.zoneId).status}
+      broadcastOf={{ iso: current.event.countryIso, zoneId: current.event.zoneId }}
       art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES).artNode}
     />
   );
@@ -217,13 +217,13 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   const city = (watching ?? current)?.city?.name.uk;
   const stream = !!watching || air?.view === 'stream';
   const headPlace = watching ?? current;
-  const headPending = !stream && headPlace ? pendingStatus(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : null;
+  const headLabel = !stream && headPlace ? quietLabel(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : 'countdown';
   const heading = !city
     ? t('pageHeadingNone')
     : stream
       ? t('pageHeading', { place: city })
-      : headPending
-        ? t('pageHeadingSceneStatus', { place: city, status: tBroadcast(headPending) })
+      : headLabel !== 'countdown'
+        ? t('pageHeadingSceneStatus', { place: city, status: tBroadcast(headLabel) })
         : t('pageHeadingScene', { place: city });
 
   return (

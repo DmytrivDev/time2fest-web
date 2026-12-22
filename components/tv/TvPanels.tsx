@@ -17,7 +17,7 @@ import { Icon, type IconName } from '@/components/primitives/Icon';
 import { QRCode } from '@/components/primitives/QRCode';
 import { PASS_SHORT_URL, PASS_URL } from '@/lib/config/site';
 import { getData } from '@/lib/data/load';
-import { pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { useNow } from '@/lib/time/TimeProvider';
 import { formatClock } from '@/lib/i18n/time';
 import type { StreamRowData } from '@/lib/live/countryData';
@@ -45,8 +45,8 @@ export function TvNow({ place, stream, title, canChange, onChange, changeRef }: 
   const tBadge = useTranslations('primitives.badge');
   const tBroadcast = useTranslations('prelaunch.broadcast');
   const now = useNow({ granularity: 'minute' });
-  // Без відео: «Лише відлік» лише там, де трансляції точно не буде; інакше - очікується / уточнюється (рішення 2026-12-22).
-  const pending = stream ? null : pendingStatus(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now);
+  // Без відео: «Лише відлік» лише там, де трансляції точно не буде; інакше - очікується / уточнюється / без трансляції.
+  const label = quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now);
   const city = place.city?.name.uk ?? place.country?.name.uk ?? '';
   const where = title ?? (stream ? `${city} · ${tType(STREAM_TYPE_KEY[place.event.type])}` : place.country?.name.uk ?? city);
   return (
@@ -60,9 +60,9 @@ export function TvNow({ place, stream, title, canChange, onChange, changeRef }: 
             <span aria-hidden="true">●</span> {tBadge('live')}
           </span>
         ) : (
-          <span className={styles.statusChip} data-tv-status={pending ?? 'countdown-only'}>
-            <Icon name={pending ? 'broadcast-dashed' : 'clock'} size={16} />
-            {pending ? tBroadcast(pending) : tBadge('status.countdownOnly')}
+          <span className={styles.statusChip} data-tv-status={label === 'countdown' ? 'countdown-only' : label}>
+            <Icon name={label === 'expected' || label === 'tbc' ? 'broadcast-dashed' : 'clock'} size={16} />
+            {label === 'countdown' ? tBadge('status.countdownOnly') : tBroadcast(label)}
           </span>
         )}
       </div>

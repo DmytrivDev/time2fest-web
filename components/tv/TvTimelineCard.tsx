@@ -16,7 +16,7 @@ import { formatAgo, formatClock } from '@/lib/i18n/time';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
 import { useNow } from '@/lib/time/TimeProvider';
 import { getData } from '@/lib/data/load';
-import { pendingStatus } from '@/lib/prelaunch/broadcastStatus';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import type { TvTimelineItem } from '@/lib/tv/tvData';
 import styles from './tv.module.css';
 
@@ -77,7 +77,8 @@ export function TvTimelineCard({ item, onAir = false, dim = false, initial = fal
     // Каталог каже «лише відлік», а статус місця - очікується чи уточнюється (Кірітіматі): «Трансляція уточнюється»
     // (рішення 2026-12-22); вибір відео від цього не залежить.
     const ev = item.stream === 'countdown-only' ? getData().eventsById.get(item.id) : undefined;
-    const pending = ev ? pendingStatus(ev.countryIso, ev.zoneId, item.midnightMs, now) : null;
+    const label = ev ? quietLabel(ev.countryIso, ev.zoneId, item.midnightMs, now) : null;
+    const pending = label && label !== 'countdown' ? label : null;
     status = (
       <>
         <Icon name={pending ? 'broadcast-dashed' : STATUS_ICON[item.stream]} size={18} className={item.stream === 'countdown-only' && !pending ? 'text-text-muted' : 'text-text-secondary'} />
