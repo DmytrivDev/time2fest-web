@@ -118,8 +118,8 @@ export function PassportPage({
   useEffect(() => setReady(true), []);
 
   const data = getData();
-  // Після останньої півночі сезону — «свято завершено» замість «свято триває» (рішення 2026-12-22).
-  const over = isFestOver(now, data.zones);
+  // Після кінця свята (`celebrationEndAt`, як у сторінки підтримки) - «свято завершено» замість «свято триває».
+  const over = isFestOver(now, data);
   const schedule = useMemo(() => (hasPass ? scheduleRaw : []), [hasPass, scheduleRaw]);
   const rows = useMemo(() => (ready ? passportStamps(stamps, data) : []), [ready, stamps, data]);
   const stats = passportStats(rows, data);

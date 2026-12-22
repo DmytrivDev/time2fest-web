@@ -542,12 +542,14 @@
     "muteHint": "El sonido se activa con un toque en el botón junto al vídeo",
     "howToCelebrate": "Cómo celebrar",
     "scene": {
-      "caption": "Escena de cuenta regresiva de Time2Fest · transmisiones en vivo desde el 31 de diciembre",
+      "caption": "Escena de cuenta regresiva de Time2Fest · aquí no hay transmisión",
+      "captionSoon": "Escena de cuenta regresiva de Time2Fest · transmisiones en vivo desde el 31 de diciembre",
       "expected": "La transmisión empezará sola en cuanto aparezca",
       "expectedNote": "escena de cuenta regresiva · hora local {time}",
       "midnightAt": "Medianoche a las <time>{value}</time> en tu hora local",
       "localTime": "Hora local · {time}",
-      "noStreamNote": "escena de cuenta regresiva · transmisiones en vivo desde el 31 de diciembre",
+      "noStreamNote": "escena de cuenta regresiva · aquí no hay transmisión",
+      "noStreamNoteSoon": "escena de cuenta regresiva · transmisiones en vivo desde el 31 de diciembre",
       "modeCaption": "Modo «Cuenta regresiva» · medianoche exacta, sin el retraso del vídeo",
       "modeNote": "Modo «Cuenta regresiva» · sin el retraso del vídeo",
       "howTo": "Cómo se celebra",
@@ -2713,6 +2715,7 @@
       "stock": "vídeo de archivo · primero, un fotograma estático",
       "eyebrow": "31 de diciembre de 2026 — 1 de enero de 2027 · en vivo",
       "eyebrowLive": "En vivo - el Año Nuevo recorre el mundo",
+      "eyebrowSoon": "31 de diciembre - en vivo",
       "titleStart": "Recibe el Año Nuevo",
       "titleEm": "38 veces",
       "lead": "La medianoche recorre el mundo durante 26 horas: de Kiribati a Nueva York, pasando por Sídney, Dubái y Kyiv. Mira en vivo las celebraciones desde grandes ciudades del mundo y muchos otros lugares.",
@@ -3271,6 +3274,12 @@
       },
       "auth": {
         "passRow": "<b>¿Aún sin pase?</b> {price} una sola vez, para el Año Nuevo {season}"
+      },
+      "player": {
+        "scene": {
+          "caption": "Escena de cuenta regresiva de Time2Fest · transmisiones en vivo desde el 31 de diciembre",
+          "noStreamNote": "escena de cuenta regresiva · transmisiones en vivo desde el 31 de diciembre"
+        }
       }
     },
     "legal": {

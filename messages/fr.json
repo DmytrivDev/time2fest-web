@@ -542,12 +542,14 @@
     "muteHint": "Le son s’active d’un seul appui sur le bouton à côté de la vidéo",
     "howToCelebrate": "Comment on fête",
     "scene": {
-      "caption": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
+      "caption": "Scène de compte à rebours Time2Fest · pas de diffusion ici",
+      "captionSoon": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
       "expected": "La diffusion démarrera d’elle-même dès qu’elle apparaîtra",
       "expectedNote": "scène de compte à rebours · heure locale {time}",
       "midnightAt": "Minuit à <time>{value}</time> à ton heure",
       "localTime": "Heure locale · {time}",
-      "noStreamNote": "scène de compte à rebours · diffusions en direct dès le 31 décembre",
+      "noStreamNote": "scène de compte à rebours · pas de diffusion ici",
+      "noStreamNoteSoon": "scène de compte à rebours · diffusions en direct dès le 31 décembre",
       "modeCaption": "Mode « Compte à rebours » · minuit exact, sans retard vidéo",
       "modeNote": "Mode « Compte à rebours » · sans retard vidéo",
       "howTo": "Comment on fête",
@@ -2713,6 +2715,7 @@
       "stock": "vidéo d’illustration · d’abord une image fixe",
       "eyebrow": "31 décembre 2026 — 1er janvier 2027 · en direct",
       "eyebrowLive": "En direct - le Nouvel An fait le tour du monde",
+      "eyebrowSoon": "31 décembre - en direct",
       "titleStart": "Fête le Nouvel An",
       "titleEm": "38 fois",
       "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York en passant par Sydney, Dubaï et Kyiv. Regarde les célébrations en direct depuis de grandes villes du monde et bien d’autres endroits.",
@@ -3271,6 +3274,12 @@
       },
       "auth": {
         "passRow": "<b>Pas encore de Pass ?</b> {price} une seule fois, pour le Nouvel An {season}"
+      },
+      "player": {
+        "scene": {
+          "caption": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
+          "noStreamNote": "scène de compte à rebours · diffusions en direct dès le 31 décembre"
+        }
       }
     },
     "legal": {

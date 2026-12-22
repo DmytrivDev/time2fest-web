@@ -32,6 +32,7 @@ import { eventKitScene, kitArt, kitSceneProps } from '@/components/player/KitArt
 import { eventTitle } from '@/components/live/Caption';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
+import { streamExpected } from '@/lib/prelaunch/broadcastStatus';
 import { createStallWatch, type StallWatch } from '@/lib/player/stall';
 import { useGuestStore } from '@/stores/guest';
 import { ResumeCard } from './RoomGrid';
@@ -266,13 +267,14 @@ export function RoomWindowPlayer({
   const event = getData().eventsById.get(eventId);
   const country = getData().countriesByIso.get(event?.countryIso ?? '');
   /** Сцена відліку набору на місці плеєра (святковий стан). */
-  const scene = (note: string) =>
+  const scene = (note: string | undefined, soon = false) =>
     event && country ? (
       <div className={FRAME} data-room-scene="">
         <CountdownScene
           {...kitSceneProps(eventKitScene(eventId), ROOM_SCENE_SIZES)}
           traditions={false}
-          note={note}
+          {...(note ? { note } : {})}
+          streamSoon={soon}
           country={country}
           cityName={eventTitle(getData().citiesById.get(event.cityId)) || title}
           midnightMs={event.midnightMs}
@@ -283,7 +285,9 @@ export function RoomWindowPlayer({
       </div>
     ) : null;
   if (FULL_SITE_BUILD && sceneAhead) {
-    fallback = scene(tCountry('streamSoon'));
+    // Рішення 2026-12-22: «з’явиться трансляція» й «трансляції - з 31 грудня» - лише там, де трансляція очікується.
+    const soon = !!event && streamExpected(event.countryIso, event.zoneId);
+    fallback = scene(soon ? tCountry('streamSoon') : undefined, soon);
   } else if (waiting && country) {
     fallback = (
       <div className={FRAME}>

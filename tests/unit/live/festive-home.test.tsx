@@ -102,8 +102,8 @@ describe('перемикач заголовка й паса над плеєро�
     expect(container.querySelector('[data-festive-hero]')).toBeNull();
   });
 
-  it('увімкнено: святковий рядок над заголовком, заголовок, вступ і кнопки паса, без «31 грудня»', () => {
-    const { container } = renderUi(<FestiveHero on />);
+  it('увімкнено, трансляція в ефірі: «Наживо - …», заголовок, вступ і кнопки паса, без «31 грудня тут будуть»', () => {
+    const { container } = renderUi(<FestiveHero on live />);
     const hero = container.querySelector('[data-festive-hero]')!;
     expect(hero).not.toBeNull();
     expect(hero.textContent).toContain('Зустрінь Новий рік 38 разів');
@@ -112,7 +112,7 @@ describe('перемикач заголовка й паса над плеєро�
     expect(hero.textContent).toContain('Безплатно.');
     expect(screen.getByRole('link', { name: 'Купити пас' })).toHaveAttribute('href', expect.stringMatching(/^\/pass\/?#buy$/));
     expect(screen.getByRole('link', { name: 'Що дає пас' })).toHaveAttribute('href', expect.stringMatching(/^\/pass\/?#perks$/));
-    expect(hero.textContent).not.toMatch(/31 грудня/);
+    expect(hero.textContent).not.toMatch(/31 грудня тут будуть/);
     // Поверх плеєра — нічого: заголовок у потоці, не в слоті плеєра.
     expect(hero.closest('[data-player-slot]')).toBeNull();
   });

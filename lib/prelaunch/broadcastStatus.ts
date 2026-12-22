@@ -37,6 +37,14 @@ export function expectedKinds(iso: string, zoneId: string): readonly ExpectedKin
   return COUNTDOWN_ONLY.has(iso) ? ONLY_COUNTDOWN : (EXPECTED[`${iso}:${zoneId}`] ?? NONE);
 }
 
+/**
+ * Трансляція в «країна:пояс» очікується (сцена відліку до її початку, рішення 2026-12-22): усе, крім «Лише відлік»
+ * (`countdown`, Росія й Білорусь) - і перевірене `expected`, і `tbc` (поки не знаємо - не обіцяємо, що її не буде).
+ */
+export function streamExpected(iso: string, zoneId: string): boolean {
+  return broadcastInfo(iso, zoneId).status !== 'countdown';
+}
+
 export function broadcastInfo(iso: string, zoneId: string): BroadcastInfo {
   const kinds = expectedKinds(iso, zoneId);
   if (kinds.includes('countdown')) return { status: 'countdown', kinds: [] };

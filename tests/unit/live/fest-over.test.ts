@@ -1,29 +1,34 @@
 /**
- * Рішення 2026-12-22: «свято завершено» після останньої півночі (паспорт) і «Північ … настала» у питаннях сторінки
+ * Рішення 2026-12-22: «свято завершено» після кінця свята (паспорт, `celebrationEndAt`, як сторінка підтримки) і «Північ … настала» у питаннях сторінки
  * країни після півночі поясу сторінки (для країни з кількома поясами — пояс сторінки, не перший пояс країни).
  */
 import { describe, expect, it } from 'vitest';
 import { faqWhenKey, pageEvents } from '@/components/country/countryHelpers';
 import { getData } from '@/lib/data/load';
-import { isFestOver, lastMidnightMs } from '@/lib/live/festOver';
+import { isFestOver } from '@/lib/live/festOver';
+import { celebrationEndAt, toastSeason } from '@time2fest/rules/time';
 import { countryPagesOf, mainPage, pageBySlug } from '@/lib/pages/countryPages';
 
 const data = getData();
 const HOUR = 3_600_000;
 
-describe('isFestOver', () => {
-  const last = lastMidnightMs(data.zones)!;
+describe('isFestOver: the same end as the support page (celebrationEndAt)', () => {
+  const end = celebrationEndAt(data);
+  const last = Math.max(...data.zones.map((z) => z.midnightMs));
 
-  it('the last midnight is the latest zone midnight of the season', () => {
-    expect(last).toBe(Math.max(...data.zones.map((z) => z.midnightMs)));
+  it('the end is the last midnight + 2 h, and the support page says «after» from the same moment', () => {
+    expect(end).toBe(last + 2 * HOUR);
+    expect(toastSeason(end, data)).toBe('during');
+    expect(toastSeason(end + 1, data)).toBe('after');
   });
 
-  it('false before the last midnight and for an unknown time; true from it on', () => {
-    expect(isFestOver(0, data.zones)).toBe(false);
-    expect(isFestOver(last - 60_000, data.zones)).toBe(false);
-    expect(isFestOver(last, data.zones)).toBe(true);
-    expect(isFestOver(last + 24 * HOUR, data.zones)).toBe(true);
-    expect(isFestOver(last, [])).toBe(false);
+  it('false before the end (also right after the last midnight) and for an unknown time; true after it', () => {
+    expect(isFestOver(0, data)).toBe(false);
+    expect(isFestOver(last + HOUR, data)).toBe(false);
+    expect(isFestOver(end, data)).toBe(false);
+    expect(isFestOver(end + 1, data)).toBe(true);
+    expect(isFestOver(end + 24 * HOUR, data)).toBe(true);
+    expect(isFestOver(end + 1, { zones: [] })).toBe(false);
   });
 });
 

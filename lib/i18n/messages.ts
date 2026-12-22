@@ -17,7 +17,8 @@ const isTree = (v: unknown): v is MessageTree => v !== null && typeof v === 'obj
 
 /**
  * Правки передстарту, які повний сайт НЕ бере (лишається базовий текст), і чому:
- * - `player.scene.caption`, `player.scene.noStreamNote` — «трансляції — з 31 грудня»: у ніч свята неправда;
+ * - `player.scene.caption`, `player.scene.noStreamNote` — «трансляції — з 31 грудня» лише там, де трансляція очікується:
+ *   повний сайт обирає за даними (`streamExpected`) між базовим «трансляції тут немає» і `captionSoon` / `noStreamNoteSoon`;
  * - `passport.seasonLine*` — «свято попереду»; `ratingPage.subtitle`, `ratingPage.noneMine` — майбутній час;
  * - `liveMap.list.now` — «Перший» замість «Зараз»: у живому списку зараз є поточний пояс;
  * - `notif.emptyText` — лише нагадування; у повному сайті сповіщень більше видів;

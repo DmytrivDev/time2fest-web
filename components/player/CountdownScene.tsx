@@ -69,15 +69,20 @@ export interface CountdownSceneProps {
   /** Рядок під відліком (передстартовий сайт: «Ближче до святкування тут з’явиться трансляція»). */
   note?: string;
   /**
+   * Трансляція тут очікується (святковий стан до її початку, рішення 2026-12-22): підпис сцени «трансляції - з 31 грудня»
+   * замість «трансляції тут немає» - поруч із «Ближче до святкування тут з’явиться трансляція» без суперечності.
+   */
+  streamSoon?: boolean;
+  /**
    * Рядки під назвою місця (SPEC-24 AC-14: «Частина штату Техас — у поясі UTC−7»). Усередині накладки сцени, тож висота
    * блоку не росте (рішення власника: висота над сценою — як на master).
    */
   placeNotes?: string[];
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, placeNotes }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamSoon = false, placeNotes }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} placeNotes={placeNotes} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} streamSoon={streamSoon} placeNotes={placeNotes} />;
 }
 
 /**
@@ -176,7 +181,7 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note, placeNotes }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note, streamSoon = false, placeNotes }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const titleId = useId();
   // Планшет: назва міста — цілим словом (на 1024 рвалась «Фернанду-ді- / Норонья», 2026-11-10). Поза планшетом —
@@ -233,7 +238,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/50 to-transparent p-4 @lg:bg-linear-to-r @lg:from-background/80 @lg:via-background/30 @lg:to-transparent @lg:p-8">
-          <p className="hidden text-label-sm text-text-secondary @lg:block">{variant === 'mode' ? t('modeCaption') : t('caption')}</p>
+          <p className="hidden text-label-sm text-text-secondary @lg:block">{variant === 'mode' ? t('modeCaption') : streamSoon ? t('captionSoon') : t('caption')}</p>
           {/* Примітка (передстартовий сайт) — одразу під відліком, не внизу над країною. */}
           {/* Широка сцена: пам'ятка праворуч — на вузькій рамці відлік і примітка в лівих 60 %, текст переноситься. */}
           <div className={cn('flex min-h-0 flex-1 flex-col justify-center gap-1 @lg:gap-2', artWide && wideCss.textCol)} data-scene-count-col="">
@@ -276,7 +281,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
               ) : (
                 <>
                   <p className="hidden text-caption text-text-secondary @lg:block">{t('localTime', { time: local })}</p>
-                  <p className="text-caption text-text-secondary @lg:hidden">{variant === 'mode' ? t('modeNote') : t('noStreamNote')}</p>
+                  <p className="text-caption text-text-secondary @lg:hidden">{variant === 'mode' ? t('modeNote') : streamSoon ? t('noStreamNoteSoon') : t('noStreamNote')}</p>
                 </>
               )}
               {placeNotes?.map((n) => (

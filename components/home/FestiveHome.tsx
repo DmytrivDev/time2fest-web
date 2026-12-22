@@ -96,14 +96,15 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
  * (`eyebrowLive`, не «31 грудня — наживо»); вступ — базовий текст `prefest.hero.lead` (у святковому наборі `FULL_SITE_KEEP`
  * лишає його замість «31 грудня тут будуть…», рішення 2026-12-22).
  */
-export function FestiveHero({ on = FESTIVE_HERO_ON }: { on?: boolean } = {}) {
+export function FestiveHero({ on = FESTIVE_HERO_ON, live = false }: { on?: boolean; live?: boolean } = {}) {
   const t = useTranslations('prefest.hero');
   if (!on) return null;
   return (
     <div className={cn(p.page, f.hero)} data-festive-hero="">
-      <p className={cn(h.eyebrow, f.eyebrow)}>
-        <i aria-hidden="true" />
-        {t('eyebrowLive')}
+      {/* До першої трансляції - «31 грудня - наживо» без крапки; крапка й «Наживо - …» - лише поки трансляція справді в ефірі. */}
+      <p className={cn(h.eyebrow, f.eyebrow)} data-hero-eyebrow={live ? 'live' : 'soon'}>
+        {live ? <i aria-hidden="true" /> : null}
+        {live ? t('eyebrowLive') : t('eyebrowSoon')}
       </p>
       <p className={f.title}>
         {t('titleStart')} <em>{t('titleEm')}</em>

@@ -54,6 +54,7 @@ import { CountdownScene } from './CountdownScene';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { streamExpected } from '@/lib/prelaunch/broadcastStatus';
 import { useNow } from '@/lib/time/TimeProvider';
 import { farAhead, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { PlayerSlot } from './PlayerSlot';
@@ -203,15 +204,23 @@ function VideoFallback({
   const zone = getData().zonesById.get(current.event.zoneId);
   // Повний сайт (SPEC-22b): сцена набору країни, як на time2fest.com; до першої півночі сезону сцена без трансляції ще й
   // каже «Ближче до святкування тут з’явиться трансляція» (з першої півночі — неправда: «трансляції тут немає»).
+  // Рішення 2026-12-22: лише там, де трансляція очікується (`streamExpected`), і тоді підпис «трансляції - з 31 грудня»;
+  // де її точно не буде - «трансляції тут немає» і без «з’явиться».
   const kit = kitSceneProps(eventKitScene(current.event.id), '100vw');
   const firstMidnight = FULL_SITE_BUILD ? Math.min(...getData().zones.map((z) => z.midnightMs)) : 0;
-  const preStart = FULL_SITE_BUILD && kind === 'countdown-scene' && !countdownMode && minute > 0 && minute < firstMidnight;
+  const preStart =
+    FULL_SITE_BUILD &&
+    kind === 'countdown-scene' &&
+    !countdownMode &&
+    minute > 0 &&
+    minute < firstMidnight &&
+    streamExpected(current.event.countryIso, current.event.zoneId);
   return (
     <div data-video-area={kind} className="size-full">
       <CountdownScene
         {...kit}
         {...(FULL_SITE_BUILD && remote ? { traditions: false } : {})}
-        {...(preStart ? { note: tCountry('streamSoon') } : {})}
+        {...(preStart ? { note: tCountry('streamSoon'), streamSoon: true } : {})}
         country={current.country}
         cityName={eventTitle(current.city)}
         midnightMs={current.event.midnightMs}
@@ -340,6 +349,8 @@ export function PlayerBlock({
   // Без відео (сцена відліку) кнопка звуку керує звуком сцени: куранти й салют опівночі (власник 2026-11-11).
   const sceneSoundOn = useSceneSound();
   const scene = area.kind === 'countdown-scene' || area.kind === 'expected-scene';
+  // Повний сайт: на сцені смуги під плеєром немає (вона повторює місто й відлік сцени); демо - як було.
+  const sceneNoBar = FULL_SITE_BUILD && scene;
   const sound = scene
     ? { muted: !sceneSoundOn, available: true, onUnmute: enableSceneSound, onMute: disableSceneSound }
     : { muted: area.muted, available: area.kind === 'video', onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
@@ -366,7 +377,9 @@ export function PlayerBlock({
         under={FULL_SITE_BUILD ? <SceneUnder eventId={current?.event.id} /> : undefined}
         fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} />}
       />
-      {dock ? (
+      {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
+          повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}
+      {dock && !sceneNoBar ? (
         <section aria-label={t('barLabel')} data-player-bar="" data-dock-above="" className={home.stickyBar}>
           {place && phase ? (
             <Caption
@@ -425,7 +438,7 @@ export function PlayerBlock({
             />
             {bar || hideActions ? null : (
             <ActionRow
-              hideSound={dock}
+              hideSound={dock && !sceneNoBar}
               mode={mode}
               button={phase.button}
               streams={streams}

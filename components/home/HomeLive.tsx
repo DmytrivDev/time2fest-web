@@ -64,7 +64,7 @@ import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
 import home from '@/components/live/home.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
-import { FESTIVE_HERO_ON } from '@/lib/live/festiveHome';
+import { FESTIVE_HERO_ON, homeAirStarted, useHeroAtMount } from '@/lib/live/festiveHome';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import { FestiveHeroLazy, FestiveSectionsLazy } from './FestiveHomeLazy';
@@ -197,7 +197,12 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   // Святкова головна (повний сайт): під живою частиною — блоки time2fest.com, мапа поясів — серед них, на своєму місці.
   const Sections = festive ? FestiveSectionsLazy : null;
   const map = Sections && festive ? <Sections site={festive} map={zoneMap} /> : zoneMap;
-  const FestiveHero = festive && FESTIVE_HERO_ON ? FestiveHeroLazy : null;
+  // Заголовок над плеєром (рішення 2026-12-22): лише до першої трансляції ефіру; вирішується раз на монтуванні (без
+  // стрибка під час перегляду). Рядок над заголовком з червоною крапкою - поки ефір справді показує трансляцію.
+  const airStarted = ready && homeAirStarted(air, data);
+  const heroAtMount = useHeroAtMount(ready, airStarted);
+  const FestiveHero = festive && FESTIVE_HERO_ON && heroAtMount ? FestiveHeroLazy : null;
+  const airOn = ready && air?.view === 'stream';
   const nowNext = (layout: 'carousel' | 'stack' | 'grid') => (
     <NowNext
       items={items}
@@ -225,7 +230,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
     <>
       <h1 className="sr-only">{city ? t('pageHeadingLive', { place: city }) : t('pageHeadingLive', { place: 'Time2Fest' })}</h1>
       {/* Заголовок і пас time2fest.com — над блоком плеєра, не поверх нього (перемикач `FESTIVE_HERO_ON`). */}
-      {FestiveHero ? <FestiveHero /> : null}
+      {FestiveHero ? <FestiveHero live={airOn} /> : null}
       <PlayerBlock
         mode="broadcast"
         ready={ready}
