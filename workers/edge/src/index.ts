@@ -7,6 +7,7 @@ import { prelaunchRoutes } from './prelaunchRoutes';
 import { optionalCache } from './publicCache';
 import { hostSettings } from './hostConfig';
 import { applyRobots, withNoindex } from './robots';
+import { YT_LIVE_PATH, serveYtLoader } from './ytLoader';
 import { STATE_PATH, festNotFound, isFestPath, isStatefulPath, readSiteState, stateAssets, stateResponse } from './siteState';
 
 /** The subset of the runtime's `ExecutionContext` the edge uses. */
@@ -38,16 +39,20 @@ export default {
     const cache = optionalCache();
     const cf = (req as { cf?: { country?: string } }).cf;
     // Маршрути передстартового сайту (SPEC-22b): до статики; `/api` лишається за `handle`.
-    const extra = isApi(url.pathname) ? null : prelaunchRoutes(req, pageEnv, url, env.EDGE_ENV === 'test' ? 'test.time2fest.com' : env.MAIN_HOST);
-    const res = extra
-      ? await extra
-      : await handle(req, pageEnv, {
-          fetch: (input, init) => fetch(input, init),
-          now: Date.now,
-          cf,
-          ...(cache ? { cache } : {}),
-          waitUntil: (p) => ctx.waitUntil(p),
-        });
+    const deps = {
+      fetch: (input: string, init: RequestInit) => fetch(input, init),
+      now: Date.now,
+      cf,
+      ...(cache ? { cache } : {}),
+      waitUntil: (p: Promise<unknown>) => ctx.waitUntil(p),
+    };
+    // Свіжий завантажувач YouTube (2026-12-22): запасний шлях плеєра, коли копія `/yt/iframe_api.js` застаріла.
+    const extra = isApi(url.pathname)
+      ? null
+      : url.pathname === YT_LIVE_PATH
+        ? serveYtLoader(req, deps)
+        : prelaunchRoutes(req, pageEnv, url, env.EDGE_ENV === 'test' ? 'test.time2fest.com' : env.MAIN_HOST);
+    const res = extra ? await extra : await handle(req, pageEnv, deps);
     // Середовище `test` не змінюємо; в інших не головний хост (дзеркало, *.workers.dev) завжди noindex, як і хост, закритий
     // налаштуваннями (`SITE_INDEXABLE` не `1`).
     if (env.EDGE_ENV === 'test') return res;

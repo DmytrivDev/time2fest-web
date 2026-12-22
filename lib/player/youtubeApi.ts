@@ -9,7 +9,6 @@
  *   запустить відео; згода на cookies сайту для плеєра не потрібна (рішення 2026-11-02).
  * - запис торішнього свята (демо) грає з позиції `recordingPosition` і перемотується за годинником (`recordingSync`).
  */
-import { useGuestStore } from '@/stores/guest';
 import { DRIFT_SEC, onRecordingResync, recordingPosition } from './recordingSync';
 
 /**
@@ -78,8 +77,12 @@ declare global {
   }
 }
 
-/** Запасний завантажувач — оригінал з youtube.com (ставить cookies YouTube, тож лише після згоди, див. нижче). */
-export const OFFICIAL_IFRAME_API_SRC = 'https://www.youtube.com/iframe_api';
+/**
+ * Запасний завантажувач — свіжа копія з нашого Worker-а (`workers/edge/src/ytLoader.ts`): Worker сам бере
+ * youtube.com/iframe_api без даних відвідувача й віддає лише тіло, тож браузер на youtube.com/iframe_api не ходить і
+ * cookies YouTube від завантажувача не отримує — для всіх, незалежно від згоди.
+ */
+export const LIVE_IFRAME_API_SRC = '/yt/iframe_api.live.js';
 /**
  * Скільки чекати `onYouTubeIframeAPIReady` від кожного завантажувача. Наша копія має зашиту адресу
  * `www-widgetapi.js` з хешем версії: коли YouTube її прибере, копія завантажиться (onerror не буде), а внутрішній
@@ -87,45 +90,39 @@ export const OFFICIAL_IFRAME_API_SRC = 'https://www.youtube.com/iframe_api';
  */
 export const IFRAME_API_TIMEOUT_MS = 8_000;
 
-/**
- * Чи можна підвантажити оригінал з youtube.com: він ставить стежувальні cookies YouTube, тому — лише за згоди на
- * cookies «Реклама» (`consent.marketing`, рішення 2026-11-02: до згоди cookies YouTube не ставимо). Без згоди запасного
- * шляху немає — обіцянка відхиляється, і плеєр показує свій стан помилки.
- */
-function officialLoaderAllowed(): boolean {
-  try {
-    const c = useGuestStore.getState().consent;
-    return c.answered === true && c.marketing === true;
-  } catch {
-    return false;
-  }
-}
-
 let apiPromise: Promise<YTNamespace> | null = null;
-/** Оригінал з youtube.com вставляємо щонайбільше раз на сторінку. */
-let officialInjected = false;
+/** Простір імен, яким обіцянка вже виконалась: пізня друга копія API (`window.YT` замінили) його не підмінить. */
+let resolvedYT: YTNamespace | null = null;
+/** Запасний завантажувач вставляємо щонайбільше раз на сторінку. */
+let liveInjected = false;
 
 /**
  * Завантажує `iframe_api` один раз на сторінку: спершу наша копія; якщо за `IFRAME_API_TIMEOUT_MS` API не готовий
- * або копія не завантажилась — один раз оригінал з youtube.com (якщо дозволяє згода). Не вийшло й так — відмова;
- * вона запам’ятовується до перезавантаження сторінки, щоб наступні джерела ланцюжка не чекали знову по 16 с.
+ * або копія не завантажилась — один раз свіжа копія з Worker-а. Не вийшло й так — відмова; вона запам’ятовується до
+ * перезавантаження сторінки, щоб наступні джерела ланцюжка не чекали знову по 16 с.
+ * Рівно одне виконання: другий `onYouTubeIframeAPIReady` (пізно прокинулась перша копія) нічого не робить.
  */
 export function loadYouTubeIframeApi(): Promise<YTNamespace> {
   if (typeof window === 'undefined') return Promise.reject(new Error('YouTube IFrame API: лише в браузері'));
-  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (resolvedYT) return Promise.resolve(resolvedYT);
   if (apiPromise) return apiPromise;
+  if (window.YT?.Player) {
+    resolvedYT = window.YT;
+    return Promise.resolve(resolvedYT);
+  }
 
   apiPromise = new Promise<YTNamespace>((resolve, reject) => {
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    let stage: 'primary' | 'official' = 'primary';
+    let stage: 'primary' | 'live' = 'primary';
     const finish = (err: Error | null) => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
       timer = null;
-      if (err) reject(err);
-      else resolve(window.YT as YTNamespace);
+      if (err) return reject(err);
+      resolvedYT = window.YT as YTNamespace;
+      resolve(resolvedYT);
     };
     const inject = (src: string, onFail: () => void) => {
       const script = document.createElement('script');
@@ -136,23 +133,21 @@ export function loadYouTubeIframeApi(): Promise<YTNamespace> {
       if (timer) clearTimeout(timer);
       timer = setTimeout(onFail, IFRAME_API_TIMEOUT_MS);
     };
-    const fail = () => finish(new Error('YouTube IFrame API: не завантажився (копія й оригінал)'));
+    const fail = () => finish(new Error('YouTube IFrame API: не завантажився (копія й свіжа копія)'));
     const fallback = () => {
       if (settled || stage !== 'primary') return;
-      stage = 'official';
-      if (officialInjected || !officialLoaderAllowed()) {
-        finish(new Error('YouTube IFrame API: копія не спрацювала, оригінал з youtube.com недоступний без згоди'));
-        return;
-      }
-      officialInjected = true;
-      // Копія вже поставила `YT = { loading: 1 }` — оригінал побачив би це й нічого не вантажив. `var YT` з класичного
-      // скрипта не видаляється, тож лише обнуляємо.
+      stage = 'live';
+      if (liveInjected) return fail();
+      liveInjected = true;
+      // Копія вже поставила `YT = { loading: 1 }` — свіжий завантажувач побачив би це й нічого не вантажив.
+      // `var YT` з класичного скрипта не видаляється, тож лише обнуляємо.
       if (window.YT && !window.YT.Player) (window as { YT?: unknown }).YT = undefined;
-      inject(OFFICIAL_IFRAME_API_SRC, fail);
+      inject(LIVE_IFRAME_API_SRC, fail);
     };
 
     const previous = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
+      if (settled) return;
       previous?.();
       if (window.YT?.Player) finish(null);
       else finish(new Error('YouTube IFrame API: немає YT.Player'));
