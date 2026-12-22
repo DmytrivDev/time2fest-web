@@ -82,7 +82,9 @@ export function siteData(locale: Locale, fullIso?: string): SiteData {
     stories = { ...stories };
     for (const [k, v] of Object.entries(all)) if (k === fullIso || k.startsWith(`${fullIso}@`)) stories[k] = v;
   }
-  return { locale, names: NAMES[locale], inCountryUk: IN_COUNTRY.uk, stories };
+  // Українські форми «у країні» — лише українській сторінці: en/es/fr мають власні (`names.countriesIn`), а дані сторінки
+  // йдуть у її HTML, де кирилиці бути не може (AC-24, SPEC-22b).
+  return { locale, names: NAMES[locale], ...(locale === 'uk' ? { inCountryUk: IN_COUNTRY.uk } : {}), stories };
 }
 
 /** Країни з розповіддю цією мовою (ISO). */
