@@ -51,7 +51,7 @@ describe('паспорт', () => {
     if (any.kind === 'zone') {
       expect(any.zoneId).toBe('utc+0000');
       expect(any.total).toBeGreaterThan(5);
-      const order = ['live', 'main', 'webcam', 'countdown'];
+      const order = ['live', 'main', 'webcam', 'tbc', 'countdown'];
       const groups = any.countries.map((c) => order.indexOf(c.group));
       expect(groups).toEqual([...groups].sort((a, b) => a - b));
     }

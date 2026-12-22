@@ -1,5 +1,7 @@
 'use client';
 
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import NextLink from 'next/link';
 import { useMapPrefest } from './mapPrefest';
 import { useLocale, useTranslations } from 'next-intl';
@@ -447,6 +449,7 @@ function Countries({
   const streamIsos = new Set((zone.streams ?? []).map((s) => s.iso));
   // Графік — це країни: календарик на кожній країні поясу, що ще попереду, і там, де лише відлік (рішення 2026-11-04).
   const ahead = !prefest && (state === 'next' || state === 'future');
+  const broadcast = useBroadcastLabel();
   const eventOf = (c: MapCountry) => c.streams?.[0]?.eventId ?? c.eventIds?.[0];
   const group = (g: { key: RegionKey | 'other'; list: MapCountry[] }) => (
     <div key={g.key} className={m.region} data-region={g.key}>
@@ -512,7 +515,10 @@ function Countries({
                   {t('streamYes')}
                 </span>
               ) : (
-                <span className={m.topNoStream}>{t('streamNo')}</span>
+                <span className={m.topNoStream}>
+                  {/* Повний сайт (SPEC-22b паритет D): джерела ще немає — статус одного джерела, як на time2fest.com. */}
+                  {FULL_SITE_BUILD && state !== 'past' ? broadcast.of(c.iso, zone.id).statusText : t('streamNo')}
+                </span>
               )}
             </NextLink>
             {ahead && eventOf(c) ? (

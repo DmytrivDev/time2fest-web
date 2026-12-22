@@ -10,6 +10,8 @@ import { mainCardStream, mainSourceOf } from '@/lib/engine/mainCelebration';
 import { chainStatus, sourceStatus } from '@/lib/engine/sourceStatus';
 // Чистий модуль (той самий `countryHref`, що перевидає BroadcastController): без плеєра й шва в графі імпортів.
 import { countryHref } from '@/lib/live/countryHref';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { viewerZoneChoice, zoneOffsetMinutes } from '@/lib/i18n/time';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
 const HOUR = 3_600_000;
@@ -23,6 +25,9 @@ function streamOf(data: Dataset, event: ScheduledEvent, now: Ms): EventCardStrea
 function isOwnMidnight(data: Dataset, event: ScheduledEvent): boolean {
   const zone = data.zonesById.get(event.zoneId);
   if (!zone) return false;
+  // Повний сайт: пояс, обраний у кабінеті («Країна й часовий пояс»), — над поясом браузера.
+  const chosen = FULL_SITE_BUILD ? viewerZoneChoice() : null;
+  if (chosen) return zoneOffsetMinutes(event.midnightMs, chosen.timeZone) === zone.offsetMinutes;
   // Лише зсув поясу браузера в момент півночі (не «зараз» пристрою).
   return -new Date(event.midnightMs).getTimezoneOffset() === zone.offsetMinutes;
 }

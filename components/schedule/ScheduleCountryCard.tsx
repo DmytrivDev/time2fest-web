@@ -40,7 +40,7 @@ export function ScheduleCountryCard({
   const thumb = c.row && (c.group === 'live' || c.group === 'webcam') ? thumbOf(c.row) : undefined;
   const art = useScheduleArt();
   const broadcast = useBroadcastLabel();
-  const label = IS_PRELAUNCH_BUILD
+  const label = IS_PRELAUNCH_BUILD || c.byStatus
     ? broadcast.of(c.iso, c.zoneId).text
     : c.group === 'live' && c.row
       ? t('liveKind', { kind: tType(STREAM_TYPE_KEY[c.row.kind]) })

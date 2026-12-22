@@ -17,6 +17,9 @@ import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
 import { RoomPageContext, usePlayingTarget, useRoomToggle } from '@/components/room/hooks/useRoomToggle';
 import type { RoomTarget } from '@/stores/room';
 import { Tooltip } from '@/components/primitives/Tooltip';
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { getData } from '@/lib/data/load';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { RoomAddConfirm } from './RoomAddConfirm';
 
 import { isScheduleClosed } from '@time2fest/rules/time';
@@ -155,10 +158,17 @@ export function EventCard({
   // Головне святкування, що ще не почалось (2026-11-13): без «Наживо» — «Очікується», а картка ефіру на головній —
   // «В ефірі · очікується» (та сама позначка «В ефірі», що й у зчитувача; підпис сусідів «Головне святкування» не повторюємо).
   const mainWaiting = main && stream !== 'live';
+  // Повний сайт (SPEC-22b паритет D): у даних ще немає джерела — статус одного джерела, як на time2fest.com
+  // («Трансляція очікується / уточнюється», «Лише відлік»); джерело є — його стан.
+  const broadcast = useBroadcastLabel();
+  const noSourceEvent = FULL_SITE_BUILD && stream === 'countdown-only' && !isPast ? getData().eventsById.get(id) : undefined;
+  const noSource = noSourceEvent ? broadcast.of(noSourceEvent.countryIso, noSourceEvent.zoneId) : null;
   const statusLabel =
     stream === 'live'
       ? typeLabel
-      : mainWaiting
+      : noSource
+        ? noSource.statusText
+        : mainWaiting
         ? isOnAir
           ? t('mainExpectedOnAir', { onAir: tBadge('onAir') })
           : t('mainExpected')
@@ -172,7 +182,8 @@ export function EventCard({
   // неактивний з підказкою; був у графіку — лишається жовтим, лише тьмянішим.
   const scheduleClosed = isPast || isScheduleClosed(now, midnightMs);
   const scheduleInert = scheduleClosed || !onToggleSchedule;
-  const icon: IconName = stream === 'live' && isOnAir ? 'broadcast-live' : STATUS_ICON[stream];
+  const icon: IconName =
+    stream === 'live' && isOnAir ? 'broadcast-live' : noSource && noSource.status !== 'countdown' ? 'broadcast' : STATUS_ICON[stream];
   const iconClass =
     stream === 'live'
       ? isOnAir || !isPast

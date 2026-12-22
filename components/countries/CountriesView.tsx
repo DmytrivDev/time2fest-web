@@ -8,6 +8,7 @@
  */
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -150,8 +151,8 @@ function CountryCard({
             </span>
           ) : (
             <span className={styles.none}>
-              {/* Передстарт (6.7): статус трансляції з одного джерела замість масового «лише відлік». */}
-              {IS_PRELAUNCH_BUILD ? broadcast.of(c.iso, zone.id).statusText : tp('streamNo')}
+              {/* Передстарт (6.7): статус трансляції з одного джерела замість масового «лише відлік»; повний сайт — поки північ попереду. */}
+              {IS_PRELAUNCH_BUILD || (FULL_SITE_BUILD && !after) ? broadcast.of(c.iso, zone.id).statusText : tp('streamNo')}
             </span>
           )}
         </span>

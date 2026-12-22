@@ -12,7 +12,7 @@ import type { MapPrefest } from '@/components/map/mapPrefest';
 import { cn } from '@/components/primitives/cn';
 import { buildMapModel, type MapModel } from '@/lib/map/model';
 import { splitLocalePath } from '@/lib/prelaunch/href';
-import { addToCalendar } from '@/lib/prefest/addToCalendar';
+import { addCountryToCalendar } from '@/lib/prefest/addToCalendar';
 import { prefestMapModel } from '@/lib/prefest/map';
 import { usePrefest } from './PrefestContext';
 import s from './prefest.module.css';
@@ -51,16 +51,11 @@ export function usePrefestMap(extra?: Partial<MapPrefest>): { mapModel: MapModel
   const prefest = useMemo<MapPrefest>(
     () => ({
       onCountryCalendar: (zone, country, anchor) =>
-        addToCalendar(
-          {
-            uid: `time2fest-${zone.id}-${country.iso.toLowerCase()}`,
-            title: t('calendarTitle', { country: country.name }),
-            description: t('calendarText', { country: country.name }),
-            startMs: zone.midnightMs,
-          },
-          `time2fest-${country.iso.toLowerCase()}.ics`,
+        addCountryToCalendar(
+          zone,
+          country,
+          { title: t('calendarTitle', { country: country.name }), description: t('calendarText', { country: country.name }) },
           anchor,
-          { country: country.iso, zone: zone.id, location: 'map' },
         ),
       ...(site?.expectedKinds ? { expectedKinds: site.expectedKinds, linkAllPages: true } : {}),
       ...extra,

@@ -176,7 +176,7 @@ export function SchedulePage() {
     });
 
   const slotLabel = (it: SlotItem) =>
-    IS_PRELAUNCH_BUILD && it.state !== 'stamp' && it.state !== 'missed'
+    (IS_PRELAUNCH_BUILD || it.c.byStatus) && it.state !== 'stamp' && it.state !== 'missed'
       ? broadcast.of(it.c.iso, it.c.zoneId).text
       : it.state === 'live'
       ? t('zone.live')
