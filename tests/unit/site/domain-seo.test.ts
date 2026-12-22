@@ -33,16 +33,15 @@ describe('_redirects повного сайту', () => {
   const full = files.redirectsFile({ fullSite: true });
   const rules = (t: string) => t.split('\n').filter((l) => l && !l.startsWith('#'));
 
-  it('/pricing/ (усі мови й /en/) → /pass/ тієї ж мови, 301; /toasts — одразу на пас, без ланцюжка', () => {
-    const r = new Set(rules(full.text));
+  it('«Ціни» — сторінка і в повному сайті (SPEC-22b, 2026-12-22): правил з /pricing немає; /toasts → /pricing/ тієї ж мови', () => {
+    const r = rules(full.text);
+    expect(r.filter((l) => /^(\/(uk|es|fr|en))?\/pricing/.test(l))).toEqual([]);
     for (const [p, t] of [['', ''], ['/uk', '/uk'], ['/es', '/es'], ['/fr', '/fr'], ['/en', '']])
-      for (const from of [`${p}/pricing`, `${p}/pricing/`, `${p}/toasts`, `${p}/toasts/`]) expect(r.has(`${from} ${t}/pass/ 301`), from).toBe(true);
-    for (const l of rules(full.text)) expect(l.split(' ')[1], l).not.toMatch(/\/pricing\/$/);
+      for (const from of [`${p}/toasts`, `${p}/toasts/`]) expect(r, from).toContain(`${from} ${t}/pricing/ 301`);
   });
 
-  it('решта правил — рівно ті, що на передстарті (старі адреси, основи країн з кількома поясами, /en/*)', () => {
-    const changed = (l: string) => /\/(pricing|toasts)\/? /.test(l);
-    expect(rules(full.text).filter((l) => !changed(l))).toEqual(rules(pre.text).filter((l) => !changed(l)));
+  it('правила — рівно ті, що на передстарті (старі адреси, основи країн з кількома поясами, /en/*)', () => {
+    expect(rules(full.text)).toEqual(rules(pre.text));
     // Динамічні правила — у кінці (ліміт Cloudflare на правила після першого з `*`).
     const all = rules(full.text);
     const firstStar = all.findIndex((l) => l.includes('*'));
@@ -57,13 +56,14 @@ describe('_redirects повного сайту', () => {
 });
 
 describe('sitemap і robots повного сайту', () => {
-  it('ті самі адреси, що на передстарті, без /pricing/; hreflang 4 мови + x-default', () => {
+  it('ті самі адреси, що на передстарті, з /pricing/; hreflang 4 мови + x-default', () => {
     const pre = files.openRoutes(LOCALES, true);
     const full = files.openRoutes(LOCALES, true, files.FULL_SITE_STATIC_ROUTES);
-    expect(full).toEqual(pre.filter((r) => r !== '/pricing/'));
+    expect(full).toEqual(pre);
+    expect(full).toContain('/pricing/');
     const xml = files.sitemapXml(LOCALES, true, files.FULL_SITE_STATIC_ROUTES);
     expect(xml.count).toBe(full.length * LOCALES.length);
-    expect(xml.text).not.toContain('/pricing/');
+    expect(xml.text).toContain('https://time2fest.com/pricing/');
     expect(xml.text).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://time2fest.com/"/>');
   });
 
@@ -110,8 +110,8 @@ describe('writeDomainFiles', () => {
     const r = writeDomainFiles(out, root);
     expect(r).toMatchObject({ scenes: 1, media: true });
     expect(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8')).toContain('Sitemap: https://time2fest.com/sitemap.xml');
-    expect(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')).not.toContain('/pricing/');
-    expect(fs.readFileSync(path.join(out, '_redirects'), 'utf8')).toMatch(/^\/pricing\/ \/pass\/ 301$/m);
+    expect(fs.readFileSync(path.join(out, 'sitemap.xml'), 'utf8')).toContain('/pricing/');
+    expect(fs.readFileSync(path.join(out, '_redirects'), 'utf8')).not.toMatch(/^\/pricing/m);
     const h = fs.readFileSync(path.join(out, '_headers'), 'utf8');
     expect(h).not.toMatch(/X-Robots-Tag/);
     expect(h).toContain('/media/*');
@@ -125,7 +125,8 @@ describe('адреси передстарту є в повному сайті (S
   it('кожна сторінка out-prelaunch — сторінка повного сайту або 301 у _redirects повного сайту', () => {
     // Сторінки повного сайту: службові (`PAGE_PATHS` перевірки збірки) + `/country/<urlSlug>/` кожної країни каталогу
     // (`generateStaticParams`, `urlSlugOf`) + сторінки поясів країн з кількома поясами (модель = правило `countryPages`).
-    const fullPages = new Set<string>(PAGE_PATHS);
+    // `/pricing/` — сторінка лише повного сайту (`app/pricing/page.full.tsx`), у `PAGE_PATHS` перевірки її ще немає.
+    const fullPages = new Set<string>([...PAGE_PATHS, '/pricing/']);
     for (const c of (countriesJson as { countries: { iso: string; slug: string }[] }).countries)
       fullPages.add(`/country/${urlSlugOf(c, false)}/`);
     for (const m of countryPageModels()) for (const p of m.pages) fullPages.add(p.path);

@@ -40,7 +40,8 @@ const PAY_ROWS = ['Price', 'Currency', 'Taxes', 'Sub', 'Seller', 'Valid', 'Age']
 const REFUND_FACTS = ['refundReply', 'refundWay', 'refundOff'] as const;
 const QUESTIONS = ['once', 'seller', 'refund', 'back', 'eu', 'when'] as const;
 
-function Body() {
+/** Вміст сторінки без оболонки: передстарт — у `SiteShell`, повний сайт — у `FestiveSitePage` (SPEC-22b). */
+export function PricingBody() {
   const t = useTranslations('prelaunch.pricing');
   const { site } = usePrefest();
   const link = (href: string, className: string | undefined = 'underline underline-offset-2') =>
@@ -214,7 +215,7 @@ function Body() {
 export function PricingPage({ site }: { site: SiteData }) {
   return (
     <SiteShell site={site} current="pricing" page="S-PL-PRICING">
-      <Body />
+      <PricingBody />
     </SiteShell>
   );
 }

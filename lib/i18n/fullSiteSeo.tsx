@@ -18,7 +18,7 @@ import { inCountryOf, isoByUrlSlug } from '@/lib/prelaunch/site';
 import { countryIndexable, describedIsos, siteData, unitIndexable } from '@/lib/prelaunch/siteData';
 import type { Locale } from '@/i18n/locales';
 
-/** Сторінки повного сайту з відповідником на передстарті (`/pricing/` у повному сайті немає — 301 на `/pass/`). */
+/** Сторінки повного сайту з відповідником на передстарті (`/pricing/` — окремо: `app/pricing/page.full.tsx` бере `pageMetadata` сам). */
 export type SitePage = Exclude<MetaPage, 'country' | 'notFound' | 'pricing'>;
 
 /** Ланки хлібних крихт (`jsonLdFor`). */

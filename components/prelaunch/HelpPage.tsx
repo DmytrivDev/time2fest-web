@@ -40,7 +40,8 @@ const LINKS: Record<string, string> = {
   cookies: '/cookies/',
 };
 
-function Body() {
+/** Вміст сторінки без оболонки: передстарт — у `SiteShell`, повний сайт — у `FestiveSitePage` (SPEC-22b). */
+export function HelpBody() {
   const t = useTranslations('prelaunch.helpPage');
   const { site } = usePrefest();
   const href = (path: string) => (site ? site.href(path) : path);
@@ -107,7 +108,7 @@ function Body() {
 export function HelpPage({ site }: { site: SiteData }) {
   return (
     <SiteShell site={site} current="help" page="S-PL-HELP">
-      <Body />
+      <HelpBody />
     </SiteShell>
   );
 }

@@ -48,9 +48,11 @@ export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED, st
 
 /**
  * Повний сайт (SPEC-22b M2, `scripts/site/build.mjs --flavor prod`): відкриті сторінки ті самі, що на передстарті, крім
- * тих, яких у повному сайті немає (`FULL_SITE_DROPPED` — на них веде 301 з `_redirects`).
+ * тих, яких у повному сайті немає (`FULL_SITE_DROPPED` — на них веде 301 з `_redirects`). Зараз таких немає: «Ціни»
+ * (`/pricing/`) у повному сайті — та сама сторінка, що на time2fest.com (`app/pricing/page.full.tsx`, 2026-12-22).
  */
-export const FULL_SITE_DROPPED = { '/pricing/': '/pass/' };
+/** @type {Record<string, string>} */
+export const FULL_SITE_DROPPED = {};
 export const FULL_SITE_STATIC_ROUTES = STATIC_ROUTES.filter((r) => !(r in FULL_SITE_DROPPED));
 
 const xml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -170,9 +172,8 @@ export function redirectsFile({ fullSite = false } = {}) {
       add(`${p}/country/${m.urlSlug}/`, to);
     }
     for (const doc of ['/agreement', '/disclaimer']) add(`${p}${doc}`, `${t}/terms/`);
-    // Тостів цього сезону немає (рішення власника 2026-11-26): сторінку прибрано, адреса веде на «Ціни».
-    // Повний сайт «Цін» не має (SPEC-22b M2): `/pricing/` і `/toasts` — одразу на пас, без ланцюжка.
-    add(`${p}/toasts`, fullSite ? `${t}${FULL_SITE_DROPPED['/pricing/']}` : `${t}/pricing/`);
+    // Тостів цього сезону немає (рішення власника 2026-11-26): сторінку прибрано, адреса веде на «Ціни» (і в повному сайті).
+    add(`${p}/toasts`, `${t}/pricing/`);
     if (fullSite) for (const [from, to] of Object.entries(FULL_SITE_DROPPED)) add(`${p}${from}`, `${t}${to}`);
     // «Про проєкт» до окремого дизайну немає (рішення 2026-11-18) — про сайт і контакти розповідає головна.
     for (const x of ['/about', '/contact']) add(`${p}${x}`, home);
