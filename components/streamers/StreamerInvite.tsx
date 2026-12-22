@@ -168,7 +168,9 @@ export function StreamerInvite() {
         </div>
         {channelName ? <p className={g.claimFrom}>{t('channel', { name: channelName })}</p> : null}
         <StreamerPerks note />
-        <p className={g.claimLead}>{t('lead')}</p>
+        <p className={g.claimLead} style={{ marginTop: 0, paddingTop: '0.75rem' }}>
+          {t('lead')}
+        </p>
         {user ? (
           <div className={g.claimSignIn} data-row="invite-account">
             <p className={a.hint} style={{ marginTop: 0 }}>
