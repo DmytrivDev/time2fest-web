@@ -31,6 +31,7 @@ import { realtimeTokenRoute } from '../endpoints/realtimeToken';
 import { scheduleShareRoutes } from '../endpoints/scheduleShare';
 import { siteStateRoute } from '../endpoints/siteState';
 import { stampRoutes } from '../endpoints/stamps';
+import { streamerRoutes } from '../endpoints/streamers';
 import { supportContactRoute } from '../endpoints/supportContact';
 import { timeRoute } from '../endpoints/time';
 import { unsubscribeRoutes } from '../endpoints/unsubscribe';
@@ -66,6 +67,7 @@ export const routeRegistry: readonly RouteRow[] = [
   ...scheduleShareRoutes,
   siteStateRoute,
   ...stampRoutes,
+  ...streamerRoutes,
   supportContactRoute,
   timeRoute,
   ...unsubscribeRoutes,

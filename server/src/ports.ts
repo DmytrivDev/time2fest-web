@@ -42,6 +42,13 @@ export interface FastStore {
   /** Deletes every key under the prefix and returns how many were deleted. */
   deleteByPrefix(prefix: string): Promise<number>;
   /**
+   * Sorted set (SPEC-27 streamers online): `member` gets `score`, members scored more than `keepMs` below it are dropped
+   * and the key lives `keepMs` more. Optional like `info`: a store without it has nobody online.
+   */
+  zTouch?(key: string, member: string, score: number, keepMs: number): Promise<void>;
+  /** The members whose score is at least `minScore`. */
+  zSince?(key: string, minScore: number): Promise<string[]>;
+  /**
    * Identity of the running store: its run id (changes on every restart) and uptime in seconds (SPEC-14 AC-14).
    * Optional: only the presence sampler reads it.
    */

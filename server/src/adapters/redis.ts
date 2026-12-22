@@ -115,6 +115,13 @@ export function createRedisStore(vars: RedisStoreVars, opts: { onError?: (err: u
         } while (cursor !== '0');
         return deleted;
       }),
+    zTouch: (key, member, score, keepMs) =>
+      op(async () => {
+        const res = await client.multi().zadd(key, score, member).zremrangebyscore(key, '-inf', `(${score - keepMs}`).pexpire(key, keepMs).exec();
+        if (!res) throw new DependencyUnavailable('redis');
+        for (const [err] of res) if (err) throw err;
+      }),
+    zSince: (key, minScore) => op(() => client.zrangebyscore(key, minScore, '+inf')),
     info: () =>
       op(async () => {
         const text = await client.info('server');
@@ -140,6 +147,7 @@ interface MemoryEntry {
 /** In-process `FastStore` with lazy expiry, timed by `clock`. One per process. */
 export function createMemoryStore(clock: Clock): FastStore {
   const map = new Map<string, MemoryEntry>();
+  const zsets = new Map<string, Map<string, number>>();
   // A fixed run id per store: a new store is a "restart" of the in-process fast store.
   const runId = randomUUID();
   const startedAt = clock.now();
@@ -179,6 +187,7 @@ export function createMemoryStore(clock: Clock): FastStore {
     },
     async del(key) {
       map.delete(key);
+      zsets.delete(key);
     },
     async delIfEquals(key, value) {
       if (live(key)?.value !== value) return false;
@@ -193,7 +202,17 @@ export function createMemoryStore(clock: Clock): FastStore {
           n += 1;
         }
       }
+      for (const key of [...zsets.keys()]) if (key.startsWith(prefix) && zsets.delete(key)) n += 1;
       return n;
+    },
+    async zTouch(key, member, score, keepMs) {
+      const set = zsets.get(key) ?? new Map<string, number>();
+      zsets.set(key, set);
+      set.set(member, score);
+      for (const [m, s] of set) if (s < score - keepMs) set.delete(m);
+    },
+    async zSince(key, minScore) {
+      return [...(zsets.get(key) ?? [])].filter(([, s]) => s >= minScore).map(([m]) => m);
     },
     async info() {
       return { runId, uptimeS: Math.max(0, Math.floor((clock.now() - startedAt) / 1000)) };

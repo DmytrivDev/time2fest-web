@@ -99,11 +99,12 @@ function hasNoStore(value: string | null): boolean {
  *   unless the row is `noDeviceCookie` (fixed headers: `/api/time`, the edge probe door).
  * - A `publicWhenAnonymous` row answered without a subject with a `public` `Cache-Control` (SPEC-15 AC-19): treated
  *   as public for that answer — the header is kept and no cookie is set, so the bytes are the same for everybody.
+ * - A `publicAsset` row (SPEC-27, a picture) with a `public` `Cache-Control`: the same, whoever asks.
  */
 function finalize(res: Response, route: RouteRow, log: Logger, newDeviceId?: string, anonymous = false): Response {
   const headers = new Headers(res.headers);
   const publicAnswer =
-    route.publicWhenAnonymous === true && anonymous && /^\s*public(,|\s|$)/i.test(headers.get('cache-control') ?? '') && !headers.has('set-cookie');
+    (route.publicAsset === true || (route.publicWhenAnonymous === true && anonymous)) && /^\s*public(,|\s|$)/i.test(headers.get('cache-control') ?? '') && !headers.has('set-cookie');
   if (route.public || publicAnswer) {
     if (headers.has('set-cookie')) {
       headers.delete('set-cookie');

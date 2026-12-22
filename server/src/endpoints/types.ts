@@ -261,6 +261,12 @@ export interface RouteRow {
    */
   publicWhenAnonymous?: true;
   /**
+   * SPEC-27: a public file at an unguessable address (a streamer's picture), the same bytes for everybody. Not in
+   * `PUBLIC_ROUTES` (the edge does not keep it), but the browser may: a `public` `Cache-Control` of the handler is kept
+   * and no cookie is set. An answer without it follows the non-public rules.
+   */
+  publicAsset?: true;
+  /**
    * A non-public route whose response headers are fixed by an earlier contract: `finalize` does not add the SPEC-10 device
    * cookie (AC-1). Only `/api/time` (headers of `functions/api/time.ts`, AC-40), the edge probe door (exact
    * `Set-Cookie`, SPEC-05 AC-35) and the Creem webhook (a server-to-server call, SPEC-17 AC-14); none reads `ctx.device`.
