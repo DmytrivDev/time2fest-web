@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FirstSceneEarly } from '@/components/scene/FirstSceneEarly';
 import { SiteProvider } from '@/components/prelaunch/SiteProvider';
 import { TvPrelaunch } from '@/components/prelaunch/TvPrelaunch';
 import { localeOf, type LocaleParams } from '@/lib/prelaunch/params';
@@ -17,6 +18,8 @@ export default async function Page({ params }: { params: LocaleParams }) {
   const locale = await localeOf(params);
   return (
     <SiteProvider site={siteData(locale)}>
+      {/* Сцена в HTML з самого початку (холодне відкриття, 2026-12-22): `sizes` — як у сцени `TvPrelaunch`. */}
+      <FirstSceneEarly sizes="(max-width: 768px) 100vw, 70vw" />
       <div className="bg-background text-text" data-page="S-PL-TV" data-locale={locale}>
         <TvPrelaunch />
       </div>

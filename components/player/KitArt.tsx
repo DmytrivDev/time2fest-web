@@ -11,17 +11,24 @@
  */
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
+import { preload } from 'react-dom';
 import { getData } from '@/lib/data/load';
 import type { Dataset } from '@/lib/data/types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import type { SceneFile } from '@/lib/prelaunch/kits';
 import { kitSceneOfEvent, kitSceneOfZone } from '@/lib/scene/kitScene';
+import { sceneImage } from '@/lib/scene/sceneImage';
 
 // Умова — та сама, що `FULL_SITE_BUILD`, але прямо зі змінних збірки: пакувальник обчислює її під час збирання й не
 // бере шматок сцени (і його стилі) у демо й передстартову збірку.
 const KitSceneLazy =
   !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') && process.env.NEXT_PUBLIC_PRELAUNCH !== '1'
-    ? dynamic(() => import('@/components/prelaunch/KitScene').then((m) => m.KitScene), { ssr: false })
+    ? dynamic(() => import('@/components/prelaunch/KitScene').then((m) => m.KitScene), {
+        ssr: false,
+        // Поки вантажиться шматок сцени — скелетон сайту (відблиск; з `prefers-reduced-motion` — без нього) на місці
+        // картинки; відлік і назва сцени вже видно поверх (2026-12-22).
+        loading: () => <span aria-hidden="true" data-scene-wait="" className="t2f-shine absolute inset-0 overflow-hidden" />,
+      })
     : null;
 
 /** Сцена набору (немає сцени — синій прямокутник, як на передстартовому сайті); не повний сайт — `undefined`. */
@@ -47,5 +54,24 @@ export function zoneKitScene(iso: string, zoneId: string, data: Dataset = getDat
  */
 export function kitSceneProps(scene: SceneFile | undefined, sizes?: string): { artNode?: ReactNode; artWide?: { sky?: string; water?: string } } {
   if (!scene || !KitSceneLazy) return {};
+  // Сцена на місці плеєра (сторінка країни, ТБ, вікна кімнати) — видима: картинку просимо одразу, не чекаючи шматка сцени.
+  if (sizes) preloadKitScene(scene, sizes);
   return { artNode: kitArt(scene, sizes), ...(scene.wide ? { artWide: scene.wide } : {}) };
+}
+
+/**
+ * `<link rel="preload" as="image" fetchpriority="high">` сцени (2026-12-22: на холодному відкритті сторінки країни й ТБ
+ * сцена з'являлась через 5–8 с — запит картинки починався лише після всього JS і шматка сцени `next/dynamic`). Під час
+ * серверного рендеру React кладе посилання в `<head>` статичного HTML, у браузері — одразу в `document.head`; повтор
+ * тієї самої сцени React не дублює. `href` / `srcset` / `sizes` — ті самі, що в `<img>` сцени (`sceneImage`). Не повний
+ * сайт — нічого.
+ */
+export function preloadKitScene(scene: SceneFile | undefined, sizes: string = '100vw', full: boolean = FULL_SITE_BUILD): void {
+  if (!full || !scene) return;
+  const img = sceneImage(scene, sizes);
+  preload(img.src, {
+    as: 'image',
+    fetchPriority: 'high',
+    ...(img.srcSet ? { imageSrcSet: img.srcSet, imageSizes: img.sizes } : {}),
+  });
 }

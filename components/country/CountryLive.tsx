@@ -75,6 +75,7 @@ import { mainPage } from '@/lib/pages/countryPages';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { sceneFile } from '@/lib/prelaunch/kits';
+import { eventKitScene, preloadKitScene } from '@/components/player/KitArt';
 import { KitScheduleArt } from '@/components/schedule/KitScheduleArt';
 import { CountryActionsLazy, CountryNeighboursLazy, CountryPrefestCrumbsLazy, ExpectedCardsLazy } from './CountryPrefestLazy';
 
@@ -118,6 +119,9 @@ export function CountryLive({
     pages, page, zoneId, mainEvent, playing, playingOurs, countdown, shownEvent, current, currentSource, currentStreamId,
     next, phase, expected, select, setMode, addToRoom, watchAgain, switchToMain, mainLive, mainCity, onUrlFocus,
   } = useCountryPlayer({ data, iso, country, now, known, minute, pageSlug });
+  // Сцена сторінки (сцена відліку чи сцена під відео, поки воно вантажиться) — `<link rel="preload">` уже в статичному
+  // HTML: на холодному відкритті картинка не чекає всього JS (2026-12-22). Демо й передстарт — нічого.
+  preloadKitScene(eventKitScene(mainEvent?.id, data), '100vw');
 
   // Присутність для штампа: подія, яку сторінка показує зараз (FR-060, `presenceSource: 'country'`): трансляція, що грає
   // (своя країна чи обрана вручну), інакше головна подія вибраного поясу. Штамп іде країні того, що дивляться (2026-11-16).

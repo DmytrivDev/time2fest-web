@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { FirstSceneEarly } from '@/components/scene/FirstSceneEarly';
 import { getTranslations } from 'next-intl/server';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
@@ -13,5 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Режим вечірки (S-TV): склад сторінки — `components/tv/TvScreen.tsx` (C22). */
 export default function TvPage() {
-  return <TvScreen />;
+  // Сцена в HTML з самого початку (холодне відкриття, 2026-12-22): `sizes` — як у сцени `TvScreen`.
+  return (
+    <>
+      <FirstSceneEarly sizes="(max-width: 768px) 100vw, 70vw" />
+      <TvScreen />
+    </>
+  );
 }

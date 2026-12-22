@@ -7,6 +7,7 @@
  */
 import { useEffect, useRef } from 'react';
 import { mediaAlt, usePrefest, type MediaItem } from './PrefestContext';
+import { useImageLoaded } from '@/lib/scene/useImageLoaded';
 
 export const SCENE_COLORS = ['#FCE286', '#F94A51', '#FFF1BF', '#EDB843', '#FF9B8A', '#BFD7FF'];
 
@@ -105,25 +106,39 @@ export function MediaSlot({
   seed: number;
 } & SceneOptions) {
   const { site } = usePrefest();
+  const { loaded, ref, onLoad } = useImageLoaded(item?.src);
   if (item)
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- статичний експорт
-      <img
-        src={item.src}
-        alt={mediaAlt(item, site?.locale, alt)}
-        loading="lazy"
-        decoding="async"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          // Точка фокусу з `media.json` (`position`), щоб головне в кадрі лишалось видимим у картці; типово — центр.
-          ...(item.position ? { objectPosition: `${item.position.x}% ${item.position.y}%` } : {}),
-          display: 'block',
-        }}
-      />
+      <>
+        {/* Скелетон сайту під фото, поки воно вантажиться (2026-12-22): відблиск, з `prefers-reduced-motion` — без нього. */}
+        {loaded ? null : (
+          <span
+            aria-hidden="true"
+            data-media-wait=""
+            className="t2f-shine bg-surface"
+            style={{ position: 'absolute', inset: 0 }}
+          />
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт */}
+        <img
+          ref={ref}
+          onLoad={onLoad}
+          src={item.src}
+          alt={mediaAlt(item, site?.locale, alt)}
+          loading="lazy"
+          decoding="async"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            // Точка фокусу з `media.json` (`position`), щоб головне в кадрі лишалось видимим у картці; типово — центр.
+            ...(item.position ? { objectPosition: `${item.position.x}% ${item.position.y}%` } : {}),
+            display: 'block',
+          }}
+        />
+      </>
     );
   return (
     <>
