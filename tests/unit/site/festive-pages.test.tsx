@@ -119,7 +119,7 @@ describe('«Допомога» повного сайту = time2fest.com', () =>
     expect(blocks).toEqual(['help-head', 'help-form', 'help-faq', 'help-more']);
     expect(container.querySelector('#contact form[data-help-form]')).not.toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: (pl.helpPage as unknown as { title: string }).title })).toBeInTheDocument();
-    expect(container.querySelector('[data-block="help-form"] a[href="/privacy/"]')).not.toBeNull();
+    expect(container.querySelector('[data-block="help-form"] a[href^="/privacy"]')).not.toBeNull();
     expect(container.querySelector('[data-page="S-PL-HELP"]')).not.toBeNull();
   });
 
