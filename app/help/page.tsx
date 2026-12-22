@@ -1,3 +1,4 @@
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { FestiveHelpLazy } from '@/components/shell/FestivePagesLazy';
 import { legalCrumb, SiteJsonLd } from '@/lib/i18n/fullSiteSeo';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
@@ -14,7 +15,7 @@ export function generateMetadata() {
  * часті питання й «Коротко про сайт» (`HelpBody`), JSON-LD з тією самою крихтою (SPEC-22b). Демо — текстовий документ, як було.
  */
 export default function Page() {
-  if (FestiveHelpLazy)
+  if (FULL_SITE_BUILD && FestiveHelpLazy)
     return (
       <>
         <SiteJsonLd page="help" crumb={legalCrumb('help')} />

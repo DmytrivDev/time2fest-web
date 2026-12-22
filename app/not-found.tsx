@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Повний сайт — 404 time2fest.com (`NotFoundBody`: тексти й вигляд) в оболонці повного сайту (SPEC-22b); демо — як було. */
 export default function NotFound() {
-  if (FestiveNotFoundLazy)
+  if (FULL_SITE_BUILD && FestiveNotFoundLazy)
     return (
       <>
         <SiteJsonLd page="notFound" />

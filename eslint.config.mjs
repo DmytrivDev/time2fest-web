@@ -103,7 +103,7 @@ const fallbackPatterns = [
 ];
 
 export default tseslint.config(
-  { ignores: ['.cache/**', '.claude/**', '.next/**', '.next-*/**', 'out/**', 'out-*/**', 'public/yt/**', 'server/**', 'workers/**', 'infra/**', 'storybook-static/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'next-env.d.ts'] },
+  { ignores: ['.cache/**', '.claude/**', '.next/**', '.next-*/**', 'out/**', 'out-*/**', 'public/yt/**', 'server/**', 'workers/**', 'infra/**', 'storybook-static/**', 'node_modules/**', 'playwright-report/**', 'test-results/**', 'next-env.d.ts', '**/*.d.mts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...nextVitals,

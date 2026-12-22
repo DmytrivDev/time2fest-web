@@ -220,7 +220,9 @@ export function checkOutput(outDir, cfg) {
     if (l !== 'uk') {
       if (CYR.test(title)) err(`Cyrillic in <title> (AC-24): /${f}`);
       if (CYR.test(description)) err(`Cyrillic in description (AC-24): /${f}`);
-      if (CYR.test(stripAllowed(src))) err(`Cyrillic in HTML (AC-24): /${f}`);
+      const stripped = stripAllowed(src);
+      const cyr = stripped.search(CYR);
+      if (cyr >= 0) err(`Cyrillic in HTML (AC-24): /${f} …${stripped.slice(Math.max(0, cyr - 60), cyr + 40).replace(/\s+/g, ' ')}…`);
     }
   }
   // ── SPEC-24: zone pages, fallback base pages, link audit ──────────────────────────────────────────
@@ -247,16 +249,20 @@ export function checkOutput(outDir, cfg) {
     }
   }
   const bad = new Map();
-  for (const [, src] of html) {
+  const firstFrom = new Map();
+  for (const [file, src] of html) {
     for (const m of src.matchAll(/<a\s[^>]*?href="(\/[^"]*)"/g)) {
       const url = unescapeHtml(m[1]);
       const bare = url.split('#')[0].split('?')[0].replace(/^\/(uk|es|fr)(?=\/)/, '');
       // `?zone=` веде на пояс лише на сторінці країни; `/countries/?zone=` — фільтр списку країн («Усі країни поясу ›»).
       if (bare.startsWith('/country/') && /[?&]zone=/.test(url)) bad.set(`?zone= in ${url}`, (bad.get(`?zone= in ${url}`) ?? 0) + 1);
-      else if (bases.has(bare)) bad.set(`redirecting base ${url}`, (bad.get(`redirecting base ${url}`) ?? 0) + 1);
+      else if (bases.has(bare)) {
+        bad.set(`redirecting base ${url}`, (bad.get(`redirecting base ${url}`) ?? 0) + 1);
+        if (!firstFrom.has(`redirecting base ${url}`)) firstFrom.set(`redirecting base ${url}`, file);
+      }
     }
   }
-  for (const [what, n] of bad) err(`internal link to a redirecting address (AC-18): ${what} (${n} pages)`);
+  for (const [what, n] of bad) err(`internal link to a redirecting address (AC-18): ${what} (${n} pages${firstFrom.has(what) ? `, e.g. /${firstFrom.get(what)}` : ''})`);
 
   const jp = html.get('fr/country/japan/index.html');
   if (jp && !/Japon/.test(pageMeta(jp).title)) err(`/fr/country/japan/ title lacks «Japon»: ${pageMeta(jp).title}`);
