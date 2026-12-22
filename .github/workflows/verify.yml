@@ -349,3 +349,13 @@ jobs:
         run: pnpm build
       - name: site check (prod, against prelaunch)
         run: node scripts/site/check.mjs out --prelaunch out-prelaunch --flavor prod
+
+      # SPEC-22b: both builds for the rehearsal mirror (pre-fest / festive state side by side) without a local multi-locale build.
+      - name: upload builds for the mirror
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-builds
+          path: |
+            out/
+            out-prelaunch/
+          retention-days: 3
