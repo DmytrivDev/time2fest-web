@@ -26,6 +26,19 @@ const US_PAGES = [
 
 const pathOf = (page: Page) => new URL(page.url()).pathname;
 
+/**
+ * Головна: прокрутити до мапи поясів і дочекатися точок міст. Геометрія мапи вантажиться, лише коли мапа наближається до
+ * екрана (`useGeometry`, SC-001); на святковій головній повного сайту (SPEC-22b) мапа стоїть серед блоків time2fest.com,
+ * далеко під першим екраном, тож без прокрутки точок немає. Прокрутка — у повторі: блоки головної приходять окремим шматком.
+ */
+async function openHomeMap(page: Page) {
+  await page.goto(at(L0, '/'));
+  await expect(async () => {
+    await page.locator('[data-zone-map]').scrollIntoViewIfNeeded({ timeout: 5000 });
+    await expect(page.locator('[data-zone-map] [data-city]').first()).toBeAttached({ timeout: 3000 });
+  }).toPass({ timeout: 25_000 });
+}
+
 test.describe('tabs are links', () => {
   for (const l of LOCALES) {
     test(`${l}: Australia tabs are <a> links, aria-current marks the page, a click opens that zone`, async ({ page, ytStub }) => {
@@ -158,10 +171,10 @@ test.describe('United States: 15 regions, one row, grouped by zone', () => {
 test.describe('new city events and China', () => {
   test(`${L0}: the new US city is on the map and its region page opens on its tab`, async ({ page, ytStub }) => {
     void ytStub;
-    await page.goto(at(L0, '/'));
+    await openHomeMap(page);
     // New US region cities are dots without a name label (AC-30, В15: «нові точки на мапі — без підписів»).
     for (const city of ['nashville', 'dallas']) {
-      await expect(page.locator(`[data-zone-map] [data-city="${city}"]`)).toHaveAttribute('aria-label', /\S/, { timeout: 30_000 });
+      await expect(page.locator(`[data-zone-map] [data-city="${city}"]`)).toHaveAttribute('aria-label', /\S/);
       await expect(page.locator(`[data-zone-map] [data-city-name="${city}"]`)).toHaveCount(0);
     }
     await page.goto(at(L0, `${US}deep-south/?e=evt_nashville_2027`));
@@ -176,9 +189,8 @@ test.describe('new city events and China', () => {
     expect(pathOf(page)).toBe(at(L0, '/country/china/'));
     await expect(page.locator('[data-country-header] [data-zone-option]')).toHaveCount(0);
     expect((await request.get(at(L0, '/country/china/urumqi/'))).status()).toBe(404);
-    await page.goto(at(L0, '/'));
     // Міста Китаю — не точки мапи (`MAP_CITY_IDS`); Урумчі немає ні точкою, ні в даних.
-    await expect(page.locator('[data-zone-map] [data-city]').first()).toBeAttached({ timeout: 30_000 });
+    await openHomeMap(page);
     await expect(page.locator('[data-zone-map] [data-city="urumqi"]')).toHaveCount(0);
   });
 });
