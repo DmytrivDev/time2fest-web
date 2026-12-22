@@ -125,8 +125,7 @@ describe('адреси передстарту є в повному сайті (S
   it('кожна сторінка out-prelaunch — сторінка повного сайту або 301 у _redirects повного сайту', () => {
     // Сторінки повного сайту: службові (`PAGE_PATHS` перевірки збірки) + `/country/<urlSlug>/` кожної країни каталогу
     // (`generateStaticParams`, `urlSlugOf`) + сторінки поясів країн з кількома поясами (модель = правило `countryPages`).
-    // `/pricing/` — сторінка лише повного сайту (`app/pricing/page.full.tsx`), у `PAGE_PATHS` перевірки її ще немає.
-    const fullPages = new Set<string>([...PAGE_PATHS, '/pricing/']);
+    const fullPages = new Set<string>(PAGE_PATHS);
     for (const c of (countriesJson as { countries: { iso: string; slug: string }[] }).countries)
       fullPages.add(`/country/${urlSlugOf(c, false)}/`);
     for (const m of countryPageModels()) for (const p of m.pages) fullPages.add(p.path);

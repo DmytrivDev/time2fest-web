@@ -31,6 +31,12 @@ export interface EdgeEnv {
   T2F_TELEGRAM_CHAT_ID?: string;
   /** Workers KV зі станом сайту (`prefest` | `festive`, ключ `state`): rehearsal і production. Немає → завжди `prefest`, `/api/state` — 404. */
   SITE_STATE?: StateKv;
+  /** Клас хоста для сторінок пакета (`production` | `rehearsal`, `hostConfig.ts`); немає — сторінки без вставки. */
+  HOST_CLASS?: string;
+  /** Адреса Centrifugo для сторінок цього хоста (`wss://…`); немає — сайт без realtime. */
+  REALTIME_URL?: string;
+  /** `1` — хост відкритий пошуковикам (лише production); інакше noindex у заголовку й `<meta>`. */
+  SITE_INDEXABLE?: string;
 }
 
 /** The subset of an R2 binding the edge uses. */

@@ -350,12 +350,55 @@ jobs:
       - name: site check (prod, against prelaunch)
         run: node scripts/site/check.mjs out --prelaunch out-prelaunch --flavor prod
 
-      # SPEC-22b: both builds for the rehearsal mirror (pre-fest / festive state side by side) without a local multi-locale build.
-      - name: upload builds for the mirror
+      # One package for every host (2026-12-22): the prod build carries the realtime code, the address comes from the Worker.
+      - name: bundle check (prod, realtime allowed, no test doors)
+        run: node scripts/check-bundle.mjs out --allow-realtime
+      - name: package of both states (+ /package-id.json)
+        run: node scripts/site/package-states.mjs --prefest out-prelaunch --festive out --out out-package
+
+      # SPEC-22b: the package for the mirror without a local multi-locale build, split so a download takes only what it
+      # needs. Download all five into one folder to get `out-package/` back (`deploy:site --package <dir>`). Shared media,
+      # scenes and emoji go once, in `site-shared`.
+      - name: upload package — shared media
         uses: actions/upload-artifact@v4
         with:
-          name: site-builds
+          name: site-shared
           path: |
-            out/
-            out-prelaunch/
+            out-package/media/
+            out-package/scenes/
+            out-package/emoji/
+          retention-days: 3
+      - name: upload package — en (root locale, root files, package-id)
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-en
+          path: |
+            out-package/
+            !out-package/uk/**
+            !out-package/es/**
+            !out-package/fr/**
+            !out-package/__fest/uk/**
+            !out-package/__fest/es/**
+            !out-package/__fest/fr/**
+            !out-package/media/**
+            !out-package/scenes/**
+            !out-package/emoji/**
+          retention-days: 3
+      - name: upload package — uk
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-uk
+          path: |
+            out-package/uk/
+            out-package/__fest/uk/
+          retention-days: 3
+      - name: upload package — es and fr
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-es-fr
+          path: |
+            out-package/es/
+            out-package/fr/
+            out-package/__fest/es/
+            out-package/__fest/fr/
           retention-days: 3

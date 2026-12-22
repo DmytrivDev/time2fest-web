@@ -62,6 +62,34 @@ describe('next.config dev rewrite (AC-44)', () => {
     expect(set.env).toHaveProperty('NEXT_PUBLIC_REALTIME_URL', 'wss://rt.test/connection/websocket');
   });
 
+  it('SPEC-22b: *.full.tsx pages (festive /pricing/) only in the full site — not in the demo, not in prelaunch', async () => {
+    vi.stubEnv('NEXT_PUBLIC_DEMO', '');
+    vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', '');
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).pageExtensions).toContain('full.tsx');
+    expect((await load({ nodeEnv: 'production', flavour: 'test', mode: '' })).pageExtensions).toContain('full.tsx');
+    vi.stubEnv('NEXT_PUBLIC_DEMO', '1');
+    expect((await load({ nodeEnv: 'production', flavour: 'test', mode: '' })).pageExtensions).toEqual(['tsx', 'ts', 'jsx', 'js']);
+    vi.stubEnv('NEXT_PUBLIC_DEMO', '');
+    vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', '1');
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).pageExtensions).toEqual(['pl.tsx']);
+  });
+
+  it('one package (2026-12-22): NEXT_PUBLIC_REALTIME is the build flag — on with =1 or an inlined address, never in prelaunch', async () => {
+    vi.stubEnv('NEXT_PUBLIC_REALTIME_URL', undefined);
+    vi.stubEnv('NEXT_PUBLIC_REALTIME', undefined);
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).env).toHaveProperty('NEXT_PUBLIC_REALTIME', '');
+    vi.stubEnv('NEXT_PUBLIC_REALTIME', '1');
+    const on = await load({ nodeEnv: 'production', flavour: '', mode: '' });
+    expect(on.env).toHaveProperty('NEXT_PUBLIC_REALTIME', '1');
+    expect(on.env).toHaveProperty('NEXT_PUBLIC_REALTIME_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_REALTIME', undefined);
+    vi.stubEnv('NEXT_PUBLIC_REALTIME_URL', 'wss://rt.test/connection/websocket');
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).env).toHaveProperty('NEXT_PUBLIC_REALTIME', '1');
+    vi.stubEnv('NEXT_PUBLIC_REALTIME', '1');
+    vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', '1');
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).env).toHaveProperty('NEXT_PUBLIC_REALTIME', '');
+  });
+
   it('test + http fetches the catalog (version inlined, alias to the fetched files); a failed fetch exits 1 with no fallback', async () => {
     const cfg = await load({ flavour: 'test', mode: 'http', nodeEnv: 'production' });
     expect((cfg.env as Record<string, string>).NEXT_PUBLIC_CATALOG_VERSION).toBe('v-test');

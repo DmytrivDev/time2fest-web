@@ -195,11 +195,12 @@ describe('build:package', () => {
       'scripts/site/package-states.mjs --prefest out-prelaunch --festive out --out out-package',
     ]);
   });
-  it('rehearsal і пропуск уже зібраних виходів', () => {
-    const steps = packageSteps(['--flavor', 'rehearsal', '--skip-prefest']).map((s) => s.join(' '));
-    expect(steps.at(-2)).toBe('scripts/site/build.mjs --flavor rehearsal');
-    expect(steps.at(-1)).toContain('--festive out-edge-rehearsal');
+  it('один пакет на всі хости: лише prod; пропуск уже зібраних виходів', () => {
+    const steps = packageSteps(['--skip-prefest']).map((s) => s.join(' '));
+    expect(steps.at(-2)).toBe('scripts/site/build.mjs --flavor prod');
+    expect(steps.at(-1)).toContain('--festive out ');
     expect(steps.join('\n')).not.toContain('prelaunch/build.mjs');
+    expect(() => packageSteps(['--flavor', 'rehearsal'])).toThrow();
     expect(() => packageSteps(['--flavor', 'test'])).toThrow();
   });
 });

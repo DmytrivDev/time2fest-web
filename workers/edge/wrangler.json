@@ -28,7 +28,7 @@
       "workers_dev": false,
       "preview_urls": false,
       "assets": {
-        "directory": "../../out-edge-rehearsal",
+        "directory": "../../out-package",
         "binding": "ASSETS",
         "html_handling": "force-trailing-slash",
         "not_found_handling": "404-page",
@@ -82,11 +82,14 @@
       "routes": [{ "pattern": "rehearsal.time2fest.com", "custom_domain": true }],
       "triggers": { "crons": ["* * * * *"] },
       "r2_buckets": [{ "binding": "SITE_BUCKET", "bucket_name": "time2fest-rehearsal" }],
-      "kv_namespaces": [{ "binding": "SITE_STATE", "id": "REPLACE_WITH_REHEARSAL_SITE_STATE_KV_ID" }],
+      "kv_namespaces": [{ "binding": "SITE_STATE", "id": "9640debafbba4f1299cd2bbdbb5c7f85" }],
       "vars": {
         "EDGE_ENV": "rehearsal",
         "ORIGIN_URL": "https://o-rehearsal.time2fest.com",
-        "R2_PREFIX": "rehearsal/"
+        "R2_PREFIX": "rehearsal/",
+        "HOST_CLASS": "rehearsal",
+        "REALTIME_URL": "wss://rt-rehearsal.time2fest.com/connection/websocket",
+        "SITE_INDEXABLE": "0"
       }
     },
     "prelaunch": {
@@ -108,7 +111,7 @@
       "workers_dev": false,
       "preview_urls": false,
       "assets": {
-        "directory": "../../out",
+        "directory": "../../out-package",
         "binding": "ASSETS",
         "html_handling": "force-trailing-slash",
         "not_found_handling": "404-page",
@@ -162,9 +165,16 @@
       "routes": [{ "pattern": "time2fest.com", "custom_domain": true }],
       "triggers": { "crons": ["* * * * *"] },
       "r2_buckets": [{ "binding": "OPS_BUCKET", "bucket_name": "time2fest-prod-ops" }],
-      "kv_namespaces": [{ "binding": "SITE_STATE", "id": "REPLACE_WITH_PRODUCTION_SITE_STATE_KV_ID" }],
+      "kv_namespaces": [{ "binding": "SITE_STATE", "id": "a0598afd8a5b47498ac84d7d8b333151" }],
       "analytics_engine_datasets": [{ "binding": "FUNNEL", "dataset": "t2f_funnel" }],
-      "vars": { "EDGE_ENV": "production", "ORIGIN_URL": "https://o.time2fest.com", "OPS_R2_PREFIX": "production/" }
+      "vars": {
+        "EDGE_ENV": "production",
+        "ORIGIN_URL": "https://o.time2fest.com",
+        "OPS_R2_PREFIX": "production/",
+        "HOST_CLASS": "production",
+        "REALTIME_URL": "wss://rt.time2fest.com/connection/websocket",
+        "SITE_INDEXABLE": "1"
+      }
     }
   }
 }

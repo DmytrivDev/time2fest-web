@@ -26,6 +26,7 @@ import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ConnectionState, RealtimeTransport } from './realtime/types';
 import { subscribeCountedViewers, type CountedViewersOptions } from './viewerPresence';
 import type { StreamChain } from '@/lib/data/types';
+import { realtimeUrl } from '@/lib/site/hostConfig';
 
 export const LIVE_CHAINS_URL = '/api/live/chains';
 export const LIVE_VIEWERS_URL = '/api/live/viewers';
@@ -70,11 +71,13 @@ export interface HttpLiveOptions {
   channels?: ChannelNames;
 }
 
-/** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (AC-23). */
+/**
+ * Прапорець збірки `NEXT_PUBLIC_REALTIME`: без нього гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (AC-23).
+ * Адреса — в рантаймі від хоста (`lib/site/hostConfig.ts`); хост без неї — без realtime, лише перечитування.
+ */
 function defaultLoadTransport(): (() => Promise<RealtimeTransport>) | null {
-  return process.env.NEXT_PUBLIC_REALTIME_URL
-    ? () => import('./realtime').then((m) => m.getRealtimeTransport())
-    : null;
+  const load = process.env.NEXT_PUBLIC_REALTIME === '1' ? () => import('./realtime').then((m) => m.getRealtimeTransport()) : null;
+  return load && realtimeUrl() ? load : null;
 }
 
 const defaultTimers: LiveTimers = {

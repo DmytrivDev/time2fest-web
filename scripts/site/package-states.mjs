@@ -11,12 +11,15 @@
 //   дублюються з префіксом `/__fest` — ASSETS застосовує їх до переписаної адреси;
 // - canonical і hreflang кожної сторінки, що є в обох станах, мають збігатися — інакше помилка;
 // - понад 100 000 файлів (ліміт Workers Paid) або файл понад 25 MiB — помилка;
-// - маніфест сторінок кожного стану — `<out>.manifest.json` поруч із пакетом (не викладається).
+// - маніфест сторінок кожного стану — `<out>.manifest.json` поруч із пакетом (не викладається);
+// - посвідчення пакета `/package-id.json` (коміт, час, sha256 файлів — `package-id.mjs`): за ним `deploy:site` перевіряє,
+//   що дзеркало й time2fest.com отримали ті самі байти.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isSafeOutDir, listFiles } from './assemble.mjs';
+import { gitState, writePackageId } from './package-id.mjs';
 
 export const FEST_PREFIX = '/__fest';
 /** Ліміти Workers Static Assets (Workers Paid): файлів на версію, розмір файлу, правила `_headers` і `_redirects`. */
@@ -387,7 +390,9 @@ function main(argv) {
     console.log('[package] --check: no errors');
     return 0;
   }
+  const id = writePackageId(outDir, gitState(ROOT));
   console.log(`[package] ${args.out}: ${r.stats.total} files (manifest ${args.out}.manifest.json)`);
+  console.log(`[package] package-id: commit ${id.commit}${id.dirty ? ' (dirty)' : ''}, sha256 ${id.sha256}`);
   return 0;
 }
 

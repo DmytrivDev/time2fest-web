@@ -5,6 +5,8 @@
 // Сторінки святкового стану лежать у пакеті під прихованим префіксом `/__fest/<той самий шлях>`
 // (scripts/site/package-states.mjs). У стані `festive` Worker віддає їх замість звичайних; інше — звичайна статика.
 
+import { injectHost, type HostSettings } from './hostConfig';
+
 /** Значення стану. */
 export type SiteState = 'prefest' | 'festive';
 
@@ -18,6 +20,8 @@ export const KV_CACHE_TTL = 60;
 export const MEMO_MS = 10_000;
 /** Адреса, з якої відкриті вкладки дізнаються стан (`components/site/StateWatcher.tsx`). */
 export const STATE_PATH = '/api/state';
+/** Посвідчення пакета (`scripts/site/package-id.mjs`): звичайний файл пакета, але завжди `no-store`. */
+export const PACKAGE_ID_PATH = '/package-id.json';
 
 /** Підмножина прив'язки KV, яку читає край. */
 export interface StateKv {
@@ -121,12 +125,16 @@ function withHeaders(res: Response, set: Record<string, string>): Response {
 }
 
 /**
- * Останній крок кожної сторінки з краю: `Cache-Control: no-cache` для HTML і RSC. Тут же згодом — HTMLRewriter
- * (налаштування хоста: noindex, адреса realtime, керування годинником), щоб пакет був однаковим для всіх хостів.
+ * Останній крок кожної сторінки з краю: `Cache-Control: no-cache` для HTML і RSC; у HTML — налаштування хоста
+ * (`hostConfig.ts`: `window.__T2F_HOST__`, noindex для закритого хоста), щоб пакет був однаковим для всіх хостів.
+ * `/package-id.json` — `no-store`.
  */
-export function finalizePage(res: Response, pathname: string): Response {
+export async function finalizePage(res: Response, pathname: string, host: HostSettings | null = null): Promise<Response> {
+  if (pathname === PACKAGE_ID_PATH) return withHeaders(res, { 'Cache-Control': 'no-store' });
   if (!isPageResponse(res, pathname)) return res;
-  return withHeaders(res, { 'Cache-Control': 'no-cache' });
+  const page = withHeaders(res, { 'Cache-Control': 'no-cache' });
+  const type = page.headers.get('content-type') ?? '';
+  return host && type.includes('text/html') ? injectHost(page, host) : page;
 }
 
 /** Шлях `Location` без прихованого префікса (переадресація ASSETS `/__fest/x` → `/__fest/x/`). */
@@ -145,26 +153,26 @@ function stripFestLocation(res: Response, base: URL): Response {
  * спершу `/__fest<шлях>`; 2xx/304 — віддаємо; переадресація — без префікса в `Location`; 404 — звичайна статика
  * (сторінка лише передстарту, наприклад `/pricing/`), а якщо й там 404 — 404-сторінка святкового стану.
  */
-export function stateAssets(assets: AssetFetcher, state: SiteState): AssetFetcher {
+export function stateAssets(assets: AssetFetcher, state: SiteState, host: HostSettings | null = null): AssetFetcher {
   return {
     async fetch(req: Request): Promise<Response> {
       const url = new URL(req.url);
       const method = req.method.toUpperCase();
       if (state !== 'festive' || (method !== 'GET' && method !== 'HEAD') || !isStatefulPath(url.pathname)) {
-        return finalizePage(await assets.fetch(req), url.pathname);
+        return finalizePage(await assets.fetch(req), url.pathname, host);
       }
       const festUrl = new URL(url);
       festUrl.pathname = `${FEST_PREFIX}${url.pathname}`;
       const fest = await assets.fetch(new Request(festUrl.toString(), { method, headers: req.headers }));
-      if ((fest.status >= 200 && fest.status < 300) || fest.status === 304) return finalizePage(fest, url.pathname);
+      if ((fest.status >= 200 && fest.status < 300) || fest.status === 304) return finalizePage(fest, url.pathname, host);
       if (fest.status >= 300 && fest.status < 400) return stripFestLocation(fest, url);
       const plain = await assets.fetch(req);
       if (plain.status !== 404) {
         await fest.body?.cancel().catch(() => undefined);
-        return finalizePage(plain, url.pathname);
+        return finalizePage(plain, url.pathname, host);
       }
       await plain.body?.cancel().catch(() => undefined);
-      return finalizePage(fest, url.pathname);
+      return finalizePage(fest, url.pathname, host);
     },
   };
 }

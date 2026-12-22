@@ -17,22 +17,25 @@ import { createHttpSite } from './site';
 import { createHttpToasts } from './toasts';
 import { buildSnapshot } from '../site/buildSnapshot';
 import { getData } from '@/lib/data/load';
+import { realtimeUrl } from '@/lib/site/hostConfig';
 import type { HttpDomain } from './domains';
 
-/** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (як `site.ts`). */
-const realtimeLoader = process.env.NEXT_PUBLIC_REALTIME_URL
-  ? () => import('./realtime').then((m) => m.getRealtimeTransport())
-  : null;
+/**
+ * Прапорець збірки `NEXT_PUBLIC_REALTIME`: без нього гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (як
+ * `site.ts`). Адреса — в рантаймі від хоста (`lib/site/hostConfig.ts`); без неї адаптери живуть без realtime.
+ */
+const loadRealtime = process.env.NEXT_PUBLIC_REALTIME === '1' ? () => import('./realtime').then((m) => m.getRealtimeTransport()) : null;
+const realtimeLoader = () => (loadRealtime && realtimeUrl() ? loadRealtime : null);
 
 const factories: { [K in HttpDomain]: () => Services[K] } = {
-  auth: () => createHttpAuth({ transport: realtimeLoader }),
-  profile: () => createHttpProfile({ transport: realtimeLoader }),
+  auth: () => createHttpAuth({ transport: realtimeLoader() }),
+  profile: () => createHttpProfile({ transport: realtimeLoader() }),
   catalog: () => createHttpCatalog(),
-  chat: () => createHttpChat({ transport: realtimeLoader, catalog: getData, sessionUrl: SESSION_URL }),
-  checkout: () => createHttpCheckout({ transport: realtimeLoader, pollOpen: true }),
-  notifications: () => createHttpNotifications({ transport: realtimeLoader }),
-  passport: () => createHttpPassport({ transport: realtimeLoader }),
-  rating: () => createHttpRating({ transport: realtimeLoader }),
+  chat: () => createHttpChat({ transport: realtimeLoader(), catalog: getData, sessionUrl: SESSION_URL }),
+  checkout: () => createHttpCheckout({ transport: realtimeLoader(), pollOpen: true }),
+  notifications: () => createHttpNotifications({ transport: realtimeLoader() }),
+  passport: () => createHttpPassport({ transport: realtimeLoader() }),
+  rating: () => createHttpRating({ transport: realtimeLoader() }),
   // Запасний знімок збірки (FR-EDGE-06 крок 5) впорскуємо тут, щоб адаптер не тягнув `lib/data`.
   site: () => createHttpSite({ buildSnapshot: () => buildSnapshot(getData().meta) }),
   // Ланцюжки збірки — для передстартової збірки (без мережі); так само впорскуємо, щоб адаптер не тягнув `lib/data`.

@@ -18,6 +18,7 @@
     "build:prelaunch": "node scripts/prelaunch/build.mjs",
     "build:prelaunch:domain": "node scripts/prelaunch/build.mjs --index",
     "build:package": "node scripts/site/build-package.mjs",
+    "deploy:site": "node scripts/site/deploy-site.mjs",
     "package:states": "node scripts/site/package-states.mjs",
     "check:prelaunch": "node scripts/prelaunch/check.mjs out-prelaunch",
     "serve:prelaunch": "node scripts/prelaunch/serve.mjs out-prelaunch",

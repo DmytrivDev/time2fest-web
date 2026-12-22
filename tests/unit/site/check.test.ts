@@ -143,15 +143,20 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
     expect(hit(run(good), /Japon/)).toBe(false);
   });
 
-  it('AC-3/13/30 against prelaunch: missing page, differing hreflang, differing story; /pricing/ ignored', () => {
+  it('AC-3/13/30 against prelaunch: missing page, differing hreflang, differing story; /pricing/ is a page like any other', () => {
     const story = (t: string) => `<div data-country-story=""><div><h3>H</h3><p class="a">${t}</p><p class="a">Dos</p></div><ul></ul></div>`;
     const pl = fs.mkdtempSync(path.join(os.tmpdir(), 'check-site-pl-'));
     tmp.push(pl);
     for (const l of LOCALES) for (const p of PAGES) put(pl, `${prefix(l)}${p.slice(1)}index.html`, page(l, { links: p === '/login/' ? '' : links(p) }));
-    put(pl, 'pricing/index.html', page('en'));
     put(pl, 'es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Uno') }));
     const out = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Uno') })));
     expect(run(out, { prelaunchDir: pl, storyCheck: false })).toEqual([]);
+
+    const pricingPl = fs.mkdtempSync(path.join(os.tmpdir(), 'check-site-pl-'));
+    tmp.push(pricingPl);
+    fs.cpSync(pl, pricingPl, { recursive: true });
+    put(pricingPl, 'pricing/index.html', page('en'));
+    expect(hit(run(out, { prelaunchDir: pricingPl, storyCheck: false }), /prelaunch page missing from the output \(AC-3\): \/pricing\//)).toBe(true);
 
     const noPage = tree((_, r) => fs.rmSync(path.join(r, 'uk/pass'), { recursive: true }));
     expect(hit(run(noPage, { prelaunchDir: pl, storyCheck: false }), /prelaunch page missing from the output \(AC-3\): \/uk\/pass\//)).toBe(true);
@@ -252,7 +257,7 @@ describe('scripts/site/check.mjs — the build for the domain (SPEC-22b M2, `--f
       w('_headers', DOMAIN_HEADERS);
       w('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: https://time2fest.com/sitemap.xml\n');
       w('sitemap.xml', '<urlset/>');
-      w('_redirects', '/pricing/ /pass/ 301\n');
+      w('_redirects', '/old/ /pass/ 301\n');
       for (const l of LOCALES)
         for (const p of OPEN)
           w(`${prefix(l)}${p.slice(1)}index.html`, page(l, { robots: 'index, follow', links: links(p), title: l === 'fr' && p === '/country/japan/' ? 'Japon' : undefined }));
@@ -276,10 +281,10 @@ describe('scripts/site/check.mjs — the build for the domain (SPEC-22b M2, `--f
       w('_headers', '/*\n  X-Robots-Tag: noindex\n');
       fs.rmSync(path.join(root, 'sitemap.xml'));
       w('robots.txt', 'User-agent: *\nDisallow: /\n');
-      w('_redirects', '');
+      w('_redirects', '/uk/pricing/ /uk/pass/ 301\n');
     });
     const errors = runIndex(r);
-    for (const re of [/still sets X-Robots-Tag/, /lacks Strict-Transport-Security/, /lacks \/media\/\*/, /robots\.txt must allow/, /no sitemap\.xml/, /lacks \/pricing\/ → \/pass\//])
+    for (const re of [/still sets X-Robots-Tag/, /lacks Strict-Transport-Security/, /lacks \/media\/\*/, /robots\.txt must allow/, /no sitemap\.xml/, /_redirects redirects \/pricing/])
       expect(hit(errors, re), String(re)).toBe(true);
   });
 

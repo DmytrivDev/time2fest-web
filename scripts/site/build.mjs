@@ -23,7 +23,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
  * domain files of out-prelaunch (`writeDomainFiles`). Every other flavor stays noindex (`public/_headers`, `<meta robots>`).
  */
 export const FLAVORS = {
-  prod: { env: { NEXT_PUBLIC_SITE_INDEX: '1' }, out: 'out', domain: true },
+  // Пакет для дзеркала й домену (2026-12-22): код realtime є (`NEXT_PUBLIC_REALTIME`), адреса — від Worker-а в рантаймі.
+  prod: { env: { NEXT_PUBLIC_SITE_INDEX: '1', NEXT_PUBLIC_REALTIME: '1' }, out: 'out', domain: true },
   test: { env: { NEXT_PUBLIC_ENV: 'test' }, out: 'out-test' },
   int: { env: { NEXT_PUBLIC_ENV: 'test', NEXT_PUBLIC_API_MODE: 'http' }, out: 'out-int' },
   'edge-test': { env: { NEXT_PUBLIC_ENV: 'test', NEXT_PUBLIC_API_MODE: 'http' }, out: 'out-edge-test' },
@@ -65,8 +66,8 @@ function sizeOf(dir) {
 
 /**
  * Domain files of the full site (SPEC-22b M2), the same generators as `scripts/prelaunch/build.mjs --index`:
- * `robots.txt` with the sitemap address, `sitemap.xml` (open pages × 4 locales with hreflang; no `/pricing/`),
- * `_redirects` (legacy 301s + `/pricing/` → `/pass/`), `_headers` without `X-Robots-Tag: noindex` plus `/media/*` cache and
+ * `robots.txt` with the sitemap address, `sitemap.xml` (open pages × 4 locales with hreflang, `/pricing/` too),
+ * `_redirects` (legacy 301s; `/pricing/` is a page, no rule), `_headers` without `X-Robots-Tag: noindex` plus `/media/*` cache and
  * security headers; country scenes (`/scenes/`) and domain media (`/media/`: banner video, OG image, photos).
  */
 export function writeDomainFiles(outDir, root = ROOT) {

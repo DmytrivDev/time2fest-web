@@ -87,10 +87,58 @@ $0,50 за мільйон; записи — 1 млн/міс у плані, да�
    `npx wrangler rollback --env production` або `npx wrangler versions deploy <id попередньої версії>@100% --env production`
    з `workers/edge`. Це єдиний випадок, коли міняється версія.
 
+## Викладання
+
+Правило власника: дзеркало `rehearsal.time2fest.com` і time2fest.com отримують **той самий пакет** — один коміт, одна
+збірка, однакові хеші файлів. Одна команда (з `web/`, ключ — у змінній `CLOUDFLARE_API_TOKEN`):
+
+```
+cd D:\Work\Pets\Time2Fest\web
+pnpm deploy:site --dry-run
+pnpm deploy:site
+```
+
+Що робить `scripts/site/deploy-site.mjs`:
+
+1. Перевіряє, що коміт є на `origin/master`, а відстежувані файли без незакомічених змін.
+2. Збирає пакет **один раз** (`build-package.mjs` → `out-package/`, разом із `/package-id.json`) або бере готовий:
+   `--package <тека>` (наприклад, артефакти CI `site-shared`, `site-en`, `site-uk`, `site-es-fr`, завантажені в одну теку).
+   Посвідчення перераховується; пакет іншого коміту чи змінений після пакування — відмова.
+3. `wrangler deploy --env rehearsal --assets <пакет> --tag full-site`.
+4. Перевіряє дзеркало: `/`, `/uk/`, сторінку країни, `/pass/` (200 і вставка хоста `rehearsal`), `/api/state`,
+   `/package-id.json` = локальний хеш. До 12 спроб через 5 с.
+5. Лише якщо 4 пройшов: запобіжник (той самий хеш на дзеркалі й у теці, пакет не з «брудного» дерева, немає
+   `workers/prelaunch/MORATORIUM`, тримач time2fest.com — сам `t2f-prelaunch`; потрібна `CLOUDFLARE_ZONE_ID`), далі
+   `wrangler deploy --env production --assets <пакет> --tag full-site` і перевірка `https://time2fest.com/package-id.json`.
+   Мітка `full-site` тримає запобіжник старого викладання передстарту (`workers/prelaunch/scripts/fullSiteGuard.mjs`).
+6. Друкує коміт і хеш на обох адресах.
+
+Прапорці: `--rehearsal-only` (пробний запуск, лише дзеркало), `--allow-branch` (коміт не з master — лише разом із
+`--rehearsal-only`), `--dry-run` (лише план), `--take-domain-from <тримач>` (як у `workers/edge/scripts/deploy.mjs`).
+Режиму «лише production» немає. Стан сайту (KV) команда **не чіпає**. Аварійний відкат — `wrangler rollback`
+(розділ «Відкат»).
+
+Те саме в GitHub Actions: `.github/workflows/deploy-site.yml` (ручний запуск із master; типово — лише дзеркало). Потрібен
+секрет репозиторію `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, Workers Routes Read, DNS Read, Workers Custom Domains
+Read); рахунок і зона вписані у файл.
+
+### Чим відрізняються хости (усе — поза пакетом)
+
+| Різниця | Де |
+|---|---|
+| Стан `prefest`/`festive` | KV `SITE_STATE` кожного env |
+| Ім'я Worker-а, маршрути, прив'язки (KV, R2, Analytics) | `workers/edge/wrangler.json`, `env.rehearsal` / `env.production` |
+| Клас хоста, адреса realtime, індексація | vars `HOST_CLASS`, `REALTIME_URL`, `SITE_INDEXABLE` там само; Worker вставляє їх у кожну HTML-сторінку як `window.__T2F_HOST__` (`workers/edge/src/hostConfig.ts`, сайт читає `lib/site/hostConfig.ts`) |
+| `noindex` на дзеркалі | Worker: `X-Robots-Tag: noindex` і `<meta name="robots" content="noindex">` замість robots сторінки |
+| Сервер застосунку, база, ключі | `ORIGIN_URL` у vars і секрети Worker-а; сервери — `infra/ops` |
+| Годинник дзеркала | сервер дзеркала (`/api/time`); сайт на дзеркалі ще слухає подію `clock` (клас хоста `rehearsal`) |
+| Access на адмінці | Cloudflare Access |
+
+Каталог (`T2F_CATALOG_URL`) — дані збірки, однакові для обох хостів: береться під час збірки пакета (порожньо — `data/`).
+
 ## Один раз перед першим перемиканням (робить оркестратор)
 
-1. `npx wrangler kv namespace create SITE_STATE --env production` (і `--env rehearsal`) — id вписати у
-   `workers/edge/wrangler.json` замість `REPLACE_WITH_…_SITE_STATE_KV_ID`.
-2. Пакет обох станів: `pnpm build:package` (або `--flavor rehearsal`) → `out-package/`; директорію assets Worker-а
-   спрямувати на нього й викласти Worker один раз.
+1. Простори KV створено 2026-12-22: `t2f-site-state-rehearsal` (`9640debafbba4f1299cd2bbdbb5c7f85`) і
+   `t2f-site-state-production` (`a0598afd8a5b47498ac84d7d8b333151`); id — у `workers/edge/wrangler.json`.
+2. Пакет і викладання — розділ «Викладання» вище (`assets.directory` обох env — `out-package`).
 3. Ключа `state` спочатку немає — Worker вважає `prefest`.

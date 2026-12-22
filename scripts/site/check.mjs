@@ -4,7 +4,7 @@
 //   AC-1/2/3/5  every [А2] page × 4 locales exists, every country at /country/<urlSlug>/, no `/country/<catalog slug>/`,
 //               404.html at each locale root, no unexpected pages (extras allowed: /about/);
 //   AC-6        nothing under /en/;
-//   AC-3        --prelaunch: every prelaunch HTML path except /pricing/ exists in the output;
+//   AC-3        --prelaunch: every prelaunch HTML path exists in the output (/pricing/ is a page in both, SPEC-22b);
 //   AC-13       --prelaunch: canonical and hreflang link sets equal on every shared page;
 //   AC-30       --prelaunch, int build only (no --flavor or --flavor int): the /es/country/japan/ story text equals the
 //               prelaunch page's (the prod flavor reads the catalog from data/ and exports the country page as a client
@@ -16,8 +16,8 @@
 //   AC-14/15    private pages: noindex and no hreflang; every HTML has noindex; root _headers has X-Robots-Tag: noindex;
 //   SPEC-22b M2 `cfg.index` (--flavor prod, the build for the domain): instead of the line above — the open pages of the
 //               sitemap (`openPaths`) carry no noindex, every other page does; `_headers` has no X-Robots-Tag but has the
-//               security headers and the /media/* cache; robots.txt (with the sitemap), sitemap.xml and _redirects
-//               (with /pricing/ → /pass/) exist; with --prelaunch also title, description, robots, Open Graph and
+//               security headers and the /media/* cache; robots.txt (with the sitemap) and sitemap.xml exist and
+//               _redirects has no /pricing rule (it is a page); with --prelaunch also title, description, robots, Open Graph and
 //               JSON-LD equal the prelaunch page's;
 //   AC-16/24    en/es/fr: no Cyrillic in title/description nor anywhere in HTML (allowlist: switcher self-names, the
 //               "other languages" block); /fr/country/japan/ title has «Japon»;
@@ -39,7 +39,7 @@ const CYR = /[\u0400-\u04FF]/;
 export const PAGE_PATHS = [
   '/', '/before/', '/countries/', '/room/', '/schedule/', '/s/', '/passport/', '/rating/', '/tv/', '/tv-info/',
   '/login/', '/signup/', '/account/', '/pass/', '/gift/',
-  '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/',
+  '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/', '/pricing/',
 ];
 // `/gift/` — сторінка друга з подарунком (SPEC-26): закрита, токен лише у фрагменті адреси.
 export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/'];
@@ -271,14 +271,13 @@ export function checkOutput(outDir, cfg) {
       err('domain build: robots.txt must allow all and name the sitemap (SPEC-22b M2)');
     if (!fileSet.has('sitemap.xml')) err('domain build: no sitemap.xml (SPEC-22b M2)');
     const redirects = fileSet.has('_redirects') ? read('_redirects') : '';
-    if (!/^\/pricing\/ \/pass\/ 301$/m.test(redirects)) err('domain build: _redirects lacks /pricing/ → /pass/ (SPEC-22b M2)');
+    if (/^(\/(?:uk|es|fr|en))?\/pricing\b/m.test(redirects)) err('domain build: _redirects redirects /pricing, but it is a page (SPEC-22b)');
   } else if (!/X-Robots-Tag:\s*noindex/i.test(headers)) err('root _headers lacks `X-Robots-Tag: noindex` (AC-15)');
 
   // ── prelaunch comparison ──────────────────────────────────────────────────────────────────────────
   if (cfg.prelaunchDir) {
     const plFiles = walk(cfg.prelaunchDir).filter((f) => f.endsWith('.html') && !f.startsWith('_next/') && !f.split('/').some((s) => s.startsWith('_')));
     for (const f of plFiles) {
-      if (pathOf(f) === '/pricing/') continue;
       if (!fileSet.has(f)) {
         err(`prelaunch page missing from the output (AC-3): /${f}`);
         continue;

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Стан сайту (2026-12-22): ОДНА команда, що збирає обидва стани й пакет для Worker-а краю. Щоденні набори країн потрапляють
 // в обидва стани, бо обидві збірки читають ті самі дані (`data/`, `content/prelaunch/`).
-//   pnpm build:package [--flavor prod|rehearsal] [--out out-package] [--skip-prefest] [--skip-festive]
+//   pnpm build:package [--out out-package] [--skip-prefest] [--skip-festive]
+// Один пакет на всі хости (2026-12-22): святковий стан — завжди збірка `prod`; різницю між дзеркалом і time2fest.com
+// (адреса realtime, клас хоста, noindex) дописує Worker (`workers/edge/src/hostConfig.ts`). `T2F_CATALOG_URL` — з оточення.
 // 0. `prebuild`:  sync_tokens --check, sync_yt_loader
 // 1. передстарт: `node scripts/prelaunch/build.mjs --index`            → out-prelaunch/
-// 2. свято:      `node scripts/site/build.mjs --flavor <flavor>`         → out/ (prod) | out-edge-rehearsal/ (rehearsal)
-// 3. пакет:      `node scripts/site/package-states.mjs --prefest out-prelaunch --festive <2> --out <out>`
+// 2. свято:      `node scripts/site/build.mjs --flavor prod`             → out/
+// 3. пакет:      `node scripts/site/package-states.mjs --prefest out-prelaunch --festive out --out <out>` (+ /package-id.json)
 // `--skip-*` — узяти вже зібраний вихід (наприклад, з артефакту CI). Важка команда (п'ять `next build`): на ноутбуці — лише
 // за потреби; перед збіркою перевірити вільне місце на диску.
 import { spawnSync } from 'node:child_process';
@@ -14,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { FLAVORS } from './build.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-export const PACKAGE_FLAVORS = ['prod', 'rehearsal'];
+/** Один пакет для дзеркала й домену — одна збірка святкового стану. */
+export const PACKAGE_FLAVORS = ['prod'];
 
 export function packageSteps(argv) {
   const flag = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);

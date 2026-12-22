@@ -59,7 +59,8 @@ const nextConfig: NextConfig = {
   // ній немає нічого іншого: ні ефіру, ні входу, ні оплати, ні кабінету. Демо, тестова й робоча збірки мовного дерева
   // не бачать: Turbopack групує CSS усіх сторінок разом, і нові сторінки переставляли б чанки наявних (перевірено
   // 2026-11-18: зсув заголовка /before і кнопки «Тости»), а демо має лишатись точно таким, як є.
-  pageExtensions: PRELAUNCH_BUILD ? ['pl.tsx'] : ['tsx', 'ts', 'jsx', 'js'],
+  // `*.full.tsx` — сторінки лише повного сайту (святкове `/pricing/`, SPEC-22b): демо їх не бачить, передстарт — теж.
+  pageExtensions: PRELAUNCH_BUILD ? ['pl.tsx'] : DEMO_BUILD ? ['tsx', 'ts', 'jsx', 'js'] : ['full.tsx', 'tsx', 'ts', 'jsx', 'js'],
   // Типи перевіряє окремий крок (tsc --noEmit); у збірці для домену не дублюємо.
   ...(PRELAUNCH_BUILD ? { typescript: { ignoreBuildErrors: true } } : {}),
   output: 'export',
@@ -79,6 +80,11 @@ const nextConfig: NextConfig = {
     // SPEC-08 (AC-58): літерал завжди — без адреси realtime `import('./realtime')` у lib/api/http/site.ts мертвий і
     // centrifuge не потрапляє в пакет (Next вбудовує лише задані NEXT_PUBLIC_*).
     NEXT_PUBLIC_REALTIME_URL: process.env.NEXT_PUBLIC_REALTIME_URL ?? '',
+    // Пакет для домену (2026-12-22): код realtime є чи нема — прапорець збірки; адреса — в рантаймі від Worker-а
+    // (`lib/site/hostConfig.ts`), тож ті самі байти служать і дзеркалу, і time2fest.com. Задана адреса-літерал (інтеграційна
+    // збірка) теж вмикає код. Передстартова збірка — ніколи (AC-58).
+    NEXT_PUBLIC_REALTIME:
+      !PRELAUNCH_BUILD && (process.env.NEXT_PUBLIC_REALTIME === '1' || !!process.env.NEXT_PUBLIC_REALTIME_URL) ? '1' : '',
     // SPEC-25: мова збірки повного сайту (lib/i18n/siteLocale.ts); демо й передстартова її не читають.
     NEXT_PUBLIC_SITE_LOCALE: SITE_LOCALE_BUILD,
     // SPEC-22b M2: повний сайт для домену (збірка `prod`) — відкриті сторінки без `noindex`, піксель Meta (lib/prelaunch/seo.ts).

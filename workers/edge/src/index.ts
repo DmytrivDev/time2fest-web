@@ -5,7 +5,8 @@ import { handle } from './handler';
 import { runOriginCheck } from './originCheck';
 import { prelaunchRoutes } from './prelaunchRoutes';
 import { optionalCache } from './publicCache';
-import { applyRobots } from './robots';
+import { hostSettings } from './hostConfig';
+import { applyRobots, withNoindex } from './robots';
 import { STATE_PATH, festNotFound, isFestPath, isStatefulPath, readSiteState, stateAssets, stateResponse } from './siteState';
 
 /** The subset of the runtime's `ExecutionContext` the edge uses. */
@@ -21,6 +22,8 @@ export default {
     // Лічильник воронки реклами (перенесено з передстарту, 2026-12-22): обробляється тут, на сервер не йде.
     if (url.pathname === FUNNEL_PATH) return funnel(req, env, url);
     let pageEnv = env;
+    // Налаштування хоста (один пакет на дзеркало й домен, 2026-12-22): vars env-а; `null` — env без `HOST_CLASS`.
+    const host = hostSettings(env, url);
     // Стан сайту (2026-12-22): лише там, де прив'язано KV `SITE_STATE` (rehearsal, production); інде — як було.
     if (env.SITE_STATE) {
       if (url.pathname === STATE_PATH && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -29,7 +32,7 @@ export default {
       if (isFestPath(url.pathname)) return applyRobots(festNotFound(), url, env.MAIN_HOST);
       if (!isApi(url.pathname)) {
         const { state } = isStatefulPath(url.pathname) ? await readSiteState(env.SITE_STATE, Date.now()) : { state: 'prefest' as const };
-        pageEnv = { ...env, ASSETS: stateAssets(env.ASSETS, state) };
+        pageEnv = { ...env, ASSETS: stateAssets(env.ASSETS, state, host) };
       }
     }
     const cache = optionalCache();
@@ -45,8 +48,10 @@ export default {
           ...(cache ? { cache } : {}),
           waitUntil: (p) => ctx.waitUntil(p),
         });
-    // Середовище `test` не змінюємо; в інших не головний хост (дзеркало, *.workers.dev) завжди noindex.
-    return env.EDGE_ENV === 'test' ? res : applyRobots(res, url, env.MAIN_HOST);
+    // Середовище `test` не змінюємо; в інших не головний хост (дзеркало, *.workers.dev) завжди noindex, як і хост, закритий
+    // налаштуваннями (`SITE_INDEXABLE` не `1`).
+    if (env.EDGE_ENV === 'test') return res;
+    return host && !host.indexable ? withNoindex(res) : applyRobots(res, url, env.MAIN_HOST);
   },
   /** Cron Trigger (SPEC-22a AC-1): the external origin check; request handling above is untouched (AC-5). */
   scheduled(_event: unknown, env: EdgeEnv, ctx: EdgeContext): void {

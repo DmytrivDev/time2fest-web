@@ -20,7 +20,7 @@ describe('межі хвилі realtime', () => {
       const src = fs.readFileSync(path.join(dir, f), 'utf8');
       if (f === 'index.ts') {
         // SPEC-11: the auth/profile factories get the transport through the same build-flag dynamic import as site.ts.
-        const dynamic = /process\.env\.NEXT_PUBLIC_REALTIME_URL\s*\?\s*\(\) => import\('\.\/realtime'\)/;
+        const dynamic = /process\.env\.NEXT_PUBLIC_REALTIME === '1'\s*\?\s*\(\) => import\('\.\/realtime'\)/;
         expect(src, f).toMatch(dynamic);
         expect(src.replace(dynamic, ''), f).not.toMatch(anyImport);
         continue;
@@ -36,7 +36,7 @@ describe('межі хвилі realtime', () => {
         continue;
       }
       const allowedType = /^import type \{[^}]*\} from '\.\/realtime\/types';$/m;
-      const allowedDynamic = /process\.env\.NEXT_PUBLIC_REALTIME_URL\s*\?\s*\(\) => import\('\.\/realtime'\)/;
+      const allowedDynamic = /process\.env\.NEXT_PUBLIC_REALTIME === '1'\s*\?\s*\(\) => import\('\.\/realtime'\)/;
       expect(src, f).toMatch(allowedType);
       expect(src, f).toMatch(allowedDynamic);
       const rest = src.replace(allowedType, '').replace(allowedDynamic, '');

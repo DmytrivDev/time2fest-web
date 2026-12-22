@@ -15,6 +15,7 @@ import { applySiteEvent, type SiteEvent, type SiteService, type SiteState } from
 import { fail, ok, type ApiResult } from '../result';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ConnectionState, RealtimeTransport } from './realtime/types';
+import { realtimeUrl } from '@/lib/site/hostConfig';
 
 export const SITE_STATE_URL = '/api/site/state';
 /** Перечитування, поки realtime не `connected` (AC-48). */
@@ -48,11 +49,13 @@ export interface HttpSiteOptions {
   channels?: ChannelNames;
 }
 
-/** Літерал збирання: без `NEXT_PUBLIC_REALTIME_URL` гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (AC-58). */
+/**
+ * Прапорець збірки `NEXT_PUBLIC_REALTIME`: без нього гілка з `import()` мертва, і `centrifuge` у пакет не потрапляє (AC-58).
+ * Адреса — в рантаймі від хоста (`lib/site/hostConfig.ts`); хост без неї — без realtime, лише перечитування.
+ */
 function defaultLoadTransport(): (() => Promise<RealtimeTransport>) | null {
-  return process.env.NEXT_PUBLIC_REALTIME_URL
-    ? () => import('./realtime').then((m) => m.getRealtimeTransport())
-    : null;
+  const load = process.env.NEXT_PUBLIC_REALTIME === '1' ? () => import('./realtime').then((m) => m.getRealtimeTransport()) : null;
+  return load && realtimeUrl() ? load : null;
 }
 
 const defaultTimers: SiteTimers = {

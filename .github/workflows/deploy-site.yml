@@ -1,0 +1,65 @@
+name: deploy-site
+
+# Викладання сайту (2026-12-22): `pnpm deploy:site` — ОДИН пакет (обидва стани) спершу на дзеркало
+# rehearsal.time2fest.com, перевірка, далі ті самі байти на time2fest.com (infra/cloudflare/site-state.md, «Викладання»).
+# Стан сайту (KV SITE_STATE) не чіпає. Лише з master. Секрет — лише за іменем у `env:`; жодного `${{ }}` у `run:`.
+# Секрет `CLOUDFLARE_API_TOKEN` (права: Workers Scripts Edit, Workers Routes Read, DNS Read, Workers Custom Domains Read)
+# заводить власник; рахунок і зона — не секрети.
+on:
+  workflow_dispatch:
+    inputs:
+      rehearsal_only:
+        description: Лише дзеркало (пробний запуск), без time2fest.com
+        type: boolean
+        required: false
+        default: true
+      catalog_url:
+        description: T2F_CATALOG_URL для збірки (порожньо — каталог з data/)
+        type: string
+        required: false
+        default: ''
+
+run-name: deploy-site ${{ inputs.rehearsal_only && 'rehearsal only' || 'rehearsal + production' }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+jobs:
+  deploy-site:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 22
+      - name: Install pnpm
+        run: npm install -g pnpm@12.4.2
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Plan
+        run: pnpm deploy:site --dry-run
+      - name: Deploy (build once, rehearsal, smoke, production)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: e39d1720eb4bf4e31999f4fa85b45fe9
+          CLOUDFLARE_ZONE_ID: 06347d1502c0fdad39baa61582234a8a
+          T2F_CATALOG_URL: ${{ inputs.catalog_url }}
+          T2F_REHEARSAL_ONLY: ${{ inputs.rehearsal_only }}
+        run: |
+          if [ "$T2F_REHEARSAL_ONLY" = "true" ]; then
+            pnpm deploy:site --rehearsal-only
+          else
+            pnpm deploy:site
+          fi
+      - name: Package id
+        if: always()
+        run: cat out-package/package-id.json || true
