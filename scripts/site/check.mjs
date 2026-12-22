@@ -38,11 +38,12 @@ const CYR = /[\u0400-\u04FF]/;
 /** Pages of [А2] (path without locale), besides `/country/<urlSlug>/`. */
 export const PAGE_PATHS = [
   '/', '/before/', '/countries/', '/room/', '/schedule/', '/s/', '/passport/', '/rating/', '/tv/', '/tv-info/',
-  '/login/', '/signup/', '/account/', '/pass/', '/gift/',
+  '/login/', '/signup/', '/account/', '/pass/', '/gift/', '/streamer/',
   '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/', '/pricing/',
 ];
+// `/streamer/` - запрошення стрімера (SPEC-27): закрита, код у шляху.
 // `/gift/` — сторінка друга з подарунком (SPEC-26): закрита, токен лише у фрагменті адреси.
-export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/'];
+export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/', '/streamer/'];
 export const ALLOWED_EXTRA_PAGES = ['/about/', '/404/'];
 /**
  * NFR-1 control strings that are legitimately data in other locales: a country's local greeting and the canned chat
