@@ -131,7 +131,7 @@ describe('«Допомога» повного сайту = time2fest.com', () =>
 
   it('сторінка повного сайту бере форму, демо — текстовий документ', () => {
     const page = readFileSync('app/help/page.tsx', 'utf8');
-    expect(page).toMatch(/if \(FestiveHelpLazy\)/);
+    expect(page).toMatch(/if \(FULL_SITE_BUILD && FestiveHelpLazy\)/);
     expect(page).toMatch(/<SiteLegalPage id="help" \/>/);
   });
 });
@@ -150,7 +150,7 @@ describe('404 повного сайту = time2fest.com', () => {
   it('метадані — як у мовному дереві (`pageMetadata(…, notFound)`); демо — StaticShell, як було', () => {
     const page = readFileSync('app/not-found.tsx', 'utf8');
     expect(page).toMatch(/pageMetadata\(SITE_LOCALE, 'notFound'\)/);
-    expect(page).toMatch(/if \(FestiveNotFoundLazy\)/);
+    expect(page).toMatch(/if \(FULL_SITE_BUILD && FestiveNotFoundLazy\)/);
     expect(page).toMatch(/<StaticShell>\s*<NotFoundContent \/>/);
   });
 });
