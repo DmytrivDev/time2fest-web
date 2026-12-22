@@ -82,6 +82,7 @@ export const LIVE_TEXT = {
 export const SITE_SWITCH_LABELS: Record<string, string> = {
   chat: 'Чат',
   pass: 'Новорічний пас',
+  'pass:streamer': 'Пас для стрімера',
   passGift: 'Пас у подарунок',
   payments: 'Платежі',
   viewersMap: 'Мапа глядачів',

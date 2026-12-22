@@ -20,6 +20,7 @@ import * as migration_20261210_190928_spec24_zone_pages from './20261210_190928_
 import * as migration_20261218_210000_schedule_shares from './20261218_210000_schedule_shares';
 import * as migration_20261219_010000_gift_pass from './20261219_010000_gift_pass';
 import * as migration_20261221_120000_order_marketing from './20261221_120000_order_marketing';
+import * as migration_20261223_010000_streamer_pass from './20261223_010000_streamer_pass';
 
 export const migrations = [
   {
@@ -131,5 +132,10 @@ export const migrations = [
     up: migration_20261221_120000_order_marketing.up,
     down: migration_20261221_120000_order_marketing.down,
     name: '20261221_120000_order_marketing',
+  },
+  {
+    up: migration_20261223_010000_streamer_pass.up,
+    down: migration_20261223_010000_streamer_pass.down,
+    name: '20261223_010000_streamer_pass',
   },
 ];

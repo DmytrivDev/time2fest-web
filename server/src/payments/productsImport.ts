@@ -1,6 +1,6 @@
 /**
  * `import products` (SPEC-17 AC-41, [П-14], [А21]), application layer. Reads `products.creem.<mode>.json`
- * (`{"pass": ["prod_…"]}`), verifies every id with `CreemPort.getProduct` and upserts `payment_products`. One bad
+ * (`{"pass": ["prod_…"], "pass:streamer": ["prod_…"]}`), verifies every id with `CreemPort.getProduct` and upserts `payment_products`. One bad
  * entry rejects the whole run: nothing is written (`apply=false` never writes). Rows of this mode that are no longer
  * listed are deactivated, so the catalog follows the file.
  */
@@ -17,8 +17,12 @@ export interface ProductsImportPorts {
 
 export const productsFile = (mode: CreemMode): string => `products.creem.${mode}.json`;
 
+/** The keys sold this season (SPEC-27: the Streamer Pass is its own product). */
+const IMPORT_KEYS: readonly string[] = ['pass', 'pass:streamer'];
+
 interface Verified {
   id: string;
+  key: string;
   priceCents: number;
 }
 
@@ -39,15 +43,19 @@ export async function importProducts(ports: ProductsImportPorts, run: { apply: b
   };
   const ok: Verified[] = [];
   for (const [key, ids] of Object.entries(raw as Record<string, unknown>)) {
-    if (key !== 'pass') {
-      reject(`key ${JSON.stringify(key)}`, 'only the key "pass" is sold (no toasts)');
+    if (!IMPORT_KEYS.includes(key)) {
+      reject(`key ${JSON.stringify(key)}`, 'only the keys "pass" and "pass:streamer" are sold (no toasts)');
       continue;
     }
     if (!Array.isArray(ids) || ids.some((i) => typeof i !== 'string')) {
-      reject('key "pass"', 'value must be a list of product ids');
+      reject(`key ${JSON.stringify(key)}`, 'value must be a list of product ids');
       continue;
     }
     for (const id of new Set(ids as string[])) {
+      if (ok.some((p) => p.id === id && p.key !== key)) {
+        reject(id, 'listed under two keys');
+        continue;
+      }
       const got = await ports.creem.getProduct(id);
       if (!got.ok) {
         reject(id, `Creem lookup failed (${got.kind}${got.status === undefined ? '' : ` ${got.status}`})`);
@@ -59,8 +67,8 @@ export async function importProducts(ports: ProductsImportPorts, run: { apply: b
       else if (p.billingType !== 'onetime') reject(id, 'not a one-time product');
       else if (p.taxMode !== 'inclusive') reject(id, 'tax mode is not inclusive');
       else {
-        ok.push({ id, priceCents: p.price });
-        lines.push(`products: ok ${id} ${p.price} USD`);
+        ok.push({ id, key, priceCents: p.price });
+        lines.push(`products: ok ${id} ${p.price} USD${key === 'pass' ? '' : ` (${key})`}`);
       }
     }
   }
@@ -77,9 +85,9 @@ export async function importProducts(ports: ProductsImportPorts, run: { apply: b
   for (const p of ok) {
     await db.query(
       `INSERT INTO payment_products (creem_product_id, key, mode, price_cents, currency, active, verified_at)
-       VALUES ($1, 'pass', $2, $3, 'USD', true, $4)
-       ON CONFLICT (creem_product_id) DO UPDATE SET mode = EXCLUDED.mode, price_cents = EXCLUDED.price_cents, currency = 'USD', active = true, verified_at = EXCLUDED.verified_at`,
-      [p.id, ports.mode, p.priceCents, at],
+       VALUES ($1, $5, $2, $3, 'USD', true, $4)
+       ON CONFLICT (creem_product_id) DO UPDATE SET key = EXCLUDED.key, mode = EXCLUDED.mode, price_cents = EXCLUDED.price_cents, currency = 'USD', active = true, verified_at = EXCLUDED.verified_at`,
+      [p.id, ports.mode, p.priceCents, at, p.key],
     );
   }
   await db.query(`UPDATE payment_products SET active = false WHERE mode = $1 AND creem_product_id <> ALL($2::text[])`, [ports.mode, ok.map((p) => p.id)]);

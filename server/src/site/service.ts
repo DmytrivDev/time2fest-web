@@ -8,10 +8,9 @@
  * nothing. The reason and the mode live in the row's `after` (`JournalEntry` has no reason field, DR-11).
  * The site lock is taken before the publish (see `ports.ts`, lock order).
  */
-import type { ProductKey } from '@time2fest/contracts';
 import type { Actor, Journal, RevertHandler, StoredJournalEntry } from '../audit/ports';
 import { deepEqual } from '../domain/audit/revert';
-import { chooseProduct as choose, clearProduct, isProductKey, type ProductSelection } from '../domain/site/products';
+import { chooseProduct as choose, clearProduct, isSaleKey, type ProductSelection, type SaleKey } from '../domain/site/products';
 import { applyToggle, checkToggle, switchValue, validReason, type ToggleMode, type ToggleRequest } from '../domain/site/switches';
 import type { EventPublisher } from '../events/ports';
 import type { Clock } from '../ports';
@@ -66,7 +65,7 @@ function switchView(record: SiteRecord, req: Pick<ToggleRequest, 'key' | 'room' 
   };
 }
 
-function productView(key: ProductKey, selection: ProductSelection | undefined): Record<string, unknown> {
+function productView(key: SaleKey, selection: ProductSelection | undefined): Record<string, unknown> {
   return { key, selection: selection ? { productId: selection.productId, price: { ...selection.price }, priceVersion: selection.priceVersion } : null };
 }
 
@@ -127,7 +126,7 @@ export async function toggle(deps: SiteDeps, tx: Tx | null, actor: Actor, input:
 /** Chooses a listed product for a key (AC-19, AC-20); `invalid` with `unknown-product` / `other-key` otherwise. */
 export async function chooseProduct(deps: SiteDeps, tx: Tx | null, actor: Actor, input: ProductInput, revertOf: string | null = null): Promise<SiteResult> {
   if (actor.kind === 'agent') return refuse('forbidden');
-  if (!isProductKey(input.key) || typeof input.productId !== 'string' || !validReason(input.reason)) return refuse('invalid');
+  if (!isSaleKey(input.key) || typeof input.productId !== 'string' || !validReason(input.reason)) return refuse('invalid');
   const key = input.key;
   const list = await deps.products.list();
   return deps.store.inTransaction(tx, async (t) => {
@@ -159,7 +158,7 @@ async function currentOf(deps: SiteDeps, tx: Tx, entry: StoredJournalEntry): Pro
     const req = { key: after.key, room: typeof after.room === 'string' ? after.room : undefined, tier: typeof after.tier === 'string' ? after.tier : undefined };
     return { ...switchView(record, req), ...bookkeeping };
   }
-  if (!isProductKey(after.key)) return null;
+  if (!isSaleKey(after.key)) return null;
   return { ...productView(after.key, record.productSelections[after.key]), ...bookkeeping };
 }
 
@@ -184,7 +183,7 @@ async function revertSwitch(deps: SiteDeps, tx: Tx, entry: StoredJournalEntry, a
  */
 async function revertProduct(deps: SiteDeps, tx: Tx, entry: StoredJournalEntry, actor: Actor): Promise<void> {
   const before = entry.before ?? {};
-  if (!isProductKey(before.key)) throw new Error('site revert: unreadable journal row');
+  if (!isSaleKey(before.key)) throw new Error('site revert: unreadable journal row');
   const key = before.key;
   const selection = before.selection as { productId?: unknown } | null | undefined;
   if (selection && typeof selection.productId === 'string') {
