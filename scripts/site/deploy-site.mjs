@@ -37,6 +37,9 @@ export const PRODUCTION_WORKER = 't2f-prelaunch';
 /** Скільки чекати, поки нова версія почне відповідати (поширення по вузлах — секунди). */
 export const SMOKE_ATTEMPTS = 12;
 export const SMOKE_DELAY_MS = 5_000;
+/** Спроби `wrangler deploy` на одне середовище і пауза між ними (повтор після «fetch failed»). */
+export const DEPLOY_ATTEMPTS = 3;
+export const DEPLOY_RETRY_MS = 20_000;
 
 /**
  * @typedef {{ code: number, stdout: string }} RunResult
@@ -262,13 +265,24 @@ export async function deploySite(argv, deps = {}) {
   log(`deploy:site — package ${dir}: commit ${id.commit}, ${id.files} files, sha256 ${id.sha256}`);
   if (args.dryRun) return 0;
 
+  // Повтор (2026-12-22): wrangler інколи падає на «fetch failed» одразу після хешування файлів, а повтор проходить.
+  // Невдале `wrangler deploy` нічого не змінює на краю (версія стає живою лише в кінці), тож повтор безпечний.
   const deployEnv = async (/** @type {'rehearsal' | 'production'} */ target) => {
-    log(`\ndeploy:site — wrangler deploy --env ${target}`);
-    const r = await node(
-      [WRANGLER_JS, 'deploy', '--env', target, '--assets', dir, '--tag', FULL_SITE_TAG, '--message', `site package ${id.sha256.slice(0, 16)} @ ${id.commit.slice(0, 12)}`],
-      EDGE_DIR,
-    );
-    return r.code;
+    let code = 1;
+    for (let i = 1; i <= DEPLOY_ATTEMPTS; i += 1) {
+      log(`\ndeploy:site — wrangler deploy --env ${target}${i > 1 ? ` (attempt ${i}/${DEPLOY_ATTEMPTS})` : ''}`);
+      const r = await node(
+        [WRANGLER_JS, 'deploy', '--env', target, '--assets', dir, '--tag', FULL_SITE_TAG, '--message', `site package ${id.sha256.slice(0, 16)} @ ${id.commit.slice(0, 12)}`],
+        EDGE_DIR,
+      );
+      code = r.code;
+      if (code === 0) break;
+      if (i < DEPLOY_ATTEMPTS) {
+        err(`deploy:site — wrangler deploy --env ${target} failed (exit ${code}); retrying in ${DEPLOY_RETRY_MS / 1000} s`);
+        await wait(DEPLOY_RETRY_MS);
+      }
+    }
+    return code;
   };
   const smoke = async (/** @type {string} */ origin, /** @type {'rehearsal' | 'production'} */ hostClass, /** @type {boolean} */ full) => {
     const countryPath = countryPathOf(dir);

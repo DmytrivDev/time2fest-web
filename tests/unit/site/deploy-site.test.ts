@@ -32,7 +32,7 @@ afterEach(() => {
 interface Opts {
   onMaster?: boolean;
   dirty?: boolean;
-  rehearsalDeploy?: number;
+  rehearsalDeploy?: number | (() => number);
   productionDeploy?: number;
   servedHash?: (origin: string) => string;
   holders?: { ok: true; taken: string[] } | { ok: false; message: string };
@@ -51,7 +51,7 @@ function harness(hash: string, o: Opts = {}) {
     const target = args[args.indexOf('--env') + 1];
     if (args.some((a) => a.endsWith('wrangler.js'))) {
       events.push(`deploy ${target} ${args.includes('--assets') ? 'assets' : ''} ${args.includes('kv') ? 'KV!' : ''}`.trim());
-      return { code: target === 'rehearsal' ? (o.rehearsalDeploy ?? 0) : (o.productionDeploy ?? 0), stdout: '' };
+      return { code: target === 'rehearsal' ? (typeof o.rehearsalDeploy === 'function' ? o.rehearsalDeploy() : (o.rehearsalDeploy ?? 0)) : (o.productionDeploy ?? 0), stdout: '' };
     }
     events.push(`node ${args.join(' ')}`);
     return { code: 0, stdout: '' };
@@ -108,7 +108,16 @@ describe('deploy:site', () => {
     const { root, hash } = makeRoot();
     const h = harness(hash, { rehearsalDeploy: 1 });
     expect(await deploySite(['--package', 'pkg'], { ...h.deps, root })).toBe(1);
-    expect(deploys(h.events)).toEqual(['deploy rehearsal assets']);
+    // три спроби (повтор після «fetch failed»), production не чіпається
+    expect(deploys(h.events)).toEqual(['deploy rehearsal assets', 'deploy rehearsal assets', 'deploy rehearsal assets']);
+  });
+
+  it('збій wrangler на першій спробі — повтор проходить, викладання триває', async () => {
+    const { root, hash } = makeRoot();
+    let n = 0;
+    const h = harness(hash, { rehearsalDeploy: () => (++n === 1 ? 1 : 0) });
+    expect(await deploySite(['--package', 'pkg', '--rehearsal-only'], { ...h.deps, root })).toBe(0);
+    expect(deploys(h.events)).toEqual(['deploy rehearsal assets', 'deploy rehearsal assets']);
   });
 
   it('дзеркало віддає інший хеш — перевірка не пройшла, production не чіпається', async () => {
