@@ -524,7 +524,7 @@ describe('security-review fixes (S8-01 … S8-06)', () => {
       return json(snapshot(4));
     };
     const all = Promise.all(Array.from({ length: 100 }, () => get()));
-    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => setTimeout(r, 100)); // every request is past the red button and waits for the leader
     release();
     const answers = await all;
     expect(calls).toHaveLength(1);
@@ -537,7 +537,10 @@ describe('security-review fixes (S8-01 … S8-06)', () => {
 
   it('S8-02: a failed shared call is not kept: the next miss asks the origin again', async () => {
     const { get, calls, origin } = setup({}, { noCache: true });
-    origin.respond = async () => new Response('cf', { status: 530 });
+    origin.respond = async () => {
+      await new Promise((r) => setTimeout(r, 100));
+      return new Response('cf', { status: 530 });
+    };
     await Promise.all([get(), get(), get()]);
     expect(calls).toHaveLength(1);
     origin.respond = async () => json(snapshot(2));
