@@ -165,7 +165,9 @@ export function createHttpPassport(options: HttpPassportOptions = {}): PassportS
   }
 
   const beat = (b: PresenceBeat): Promise<ApiResult<{ nextBeatMs: number | null }>> =>
-    call(PASSPORT_URLS.beat, 'POST', { eventIds: b.eventIds.slice(0, MAX_BEAT_EVENTS), source: b.source, openedAt: b.openedAt }, parseBeat);
+    // `openedAt` — ціле число мс (схема сервера `ms.int()`): годинник сайту дає дробові мс, і сервер відповідав 400
+    // `validation · openedAt` на кожен перший пульс головної (дзеркало, 2026-12-22).
+    call(PASSPORT_URLS.beat, 'POST', { eventIds: b.eventIds.slice(0, MAX_BEAT_EVENTS), source: b.source, openedAt: Math.max(0, Math.round(b.openedAt)) }, parseBeat);
 
   /** Пульси поверхні: перший — одразу, далі за `nextBeatMs` годинника сайту; `null` — зупинка. */
   function startBeats(surface: PresenceSurfaceInput, clock: PresenceClock): () => void {

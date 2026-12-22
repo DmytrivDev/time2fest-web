@@ -31,8 +31,8 @@ import { CountdownScene } from '@/components/player/CountdownScene';
 import { eventKitScene, kitArt, kitSceneProps } from '@/components/player/KitArt';
 import { eventTitle } from '@/components/live/Caption';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
-import { broadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
+import { preStartSceneStatus, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
+import type { BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
 import { createStallWatch, type StallWatch } from '@/lib/player/stall';
 import { useGuestStore } from '@/stores/guest';
 import { ResumeCard } from './RoomGrid';
@@ -284,8 +284,10 @@ export function RoomWindowPlayer({
       </div>
     ) : null;
   if (FULL_SITE_BUILD && sceneAhead) {
-    // Рішення 2026-12-22: підпис і рядок сцени - за статусом місця (очікується / уточнюється / лише відлік).
-    fallback = scene(undefined, event ? broadcastInfo(event.countryIso, event.zoneId).status : undefined);
+    // Рішення 2026-12-22: підпис і рядок сцени - за статусом місця (очікується / уточнюється / лише відлік), як у сцени
+    // плеєра, де джерело в даних є, але відео ще не вантажимо (`expected-scene`): та сама `preStartSceneStatus`.
+    const status = event ? preStartSceneStatus('expected-scene', event, now > 0 ? now : time.now()) : null;
+    fallback = scene(undefined, status ?? undefined);
   } else if (waiting && country) {
     fallback = (
       <div className={FRAME}>

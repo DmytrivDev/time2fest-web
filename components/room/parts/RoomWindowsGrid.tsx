@@ -17,6 +17,9 @@ import { SlotTile, UndoTile, type SlotState } from './RoomSlots';
 import { RoomEndedCard } from './RoomEndedCard';
 import { RoomWindowCard, type RoomWindowCardView } from './RoomWindowCard';
 import { RoomWindowPlayer } from './RoomWindowPlayer';
+import { RoomPreviewWindows } from './RoomPreviewWindows';
+import { showRoomPreview } from '@/components/room/roomPreview';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { flagOf } from '@/components/room/roomShare';
 import type { RoomDrag } from '@/components/room/hooks/useRoomDrag';
 import s from '@/components/room/room.module.css';
@@ -154,7 +157,11 @@ export function RoomWindowsGrid({
     ...views.map((v) => v.order),
     ...(showUndoTile && undo ? [undo.pos] : []),
   ]);
-  const slotPositions = phone
+  // Святковий стан, порожня кімната й наживо нікого — сцени найближчих поясів замість вільних місць (2026-12-22).
+  const preview = showRoomPreview({ full: FULL_SITE_BUILD, windows: windows.length, slotState, undo: showUndoTile });
+  const slotPositions = preview
+    ? []
+    : phone
     ? windows.length === 0
       ? [0]
       : []
@@ -197,6 +204,7 @@ export function RoomWindowsGrid({
       {showUndoTile && undo ? (
         <UndoTile title={undo.title} order={undo.pos} onUndo={onUndo} />
       ) : null}
+      {preview ? <RoomPreviewWindows data={data} now={now} phone={phone} /> : null}
       {slotPositions.map((p) => (
         <SlotTile
           key={`slot-${p}`}
