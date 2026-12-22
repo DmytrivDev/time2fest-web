@@ -141,7 +141,8 @@ function pageRules(outDir, fp, cache) {
 }
 
 /** SPEC-27 (2026-12-23): new rules of the Streamer Pass inside existing style files; every other rule must stay as on master. */
-const SPEC27_ADDED = /^\.(?:t2f-seg-count\b|[\w-]+_streamer[A-Z]\w*|[\w-]+_choice\[data-options="3"\])/;
+const SPEC27_ADDED =
+  /^(?:@media [^)]*\) )?(?:\.t2f-seg-count\b|\.[\w-]+_streamer[A-Z]\w*|\.[\w-]+_choice\[data-options="3"\]|\.t2f-chat-head:has\(\.t2f-seg-item:nth-child\(3\)\))|^@layer utilities \.opacity-0\{opacity:0\}$/;
 
 /**
  * Compare two builds by CSS content when the link fingerprints differ. Passes when only the chunk grouping changed:
