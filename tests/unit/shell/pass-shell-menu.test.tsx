@@ -41,7 +41,7 @@ describe('PassShell: меню й сповіщення на десктопі', { 
   });
 
   it('`sidePanel` має лише сторінка, яка справді малює картку', () => {
-    expect(readFileSync('app/pass/page.tsx', 'utf8')).toContain('<PassShell sidePanel>');
+    expect(readFileSync('app/pass/page.tsx', 'utf8')).toMatch(/<PassShell sidePanel\b/);
     for (const f of ['app/gift/page.tsx', 'app/streamer/page.tsx']) expect(readFileSync(f, 'utf8')).not.toContain('sidePanel');
   });
 });
