@@ -277,7 +277,10 @@ jobs:
         run: npx playwright test -c playwright.http.config.ts --project=phone --project=desktop --workers=2 tests/e2e/a11y-all.spec.ts
       - name: server logs
         if: failure()
-        run: tail -n 100 "$RUNNER_TEMP/server.log" "$RUNNER_TEMP/fake-creem.log" "$RUNNER_TEMP/serve-int.log"
+        # The whole log goes to the artifact: a server stall in the middle of a run is not in the last 100 lines (2026-12-23).
+        run: |
+          tail -n 100 "$RUNNER_TEMP/server.log" "$RUNNER_TEMP/fake-creem.log" "$RUNNER_TEMP/serve-int.log"
+          mkdir -p test-results && cp "$RUNNER_TEMP/server.log" test-results/server.log
       - name: test results
         if: failure()
         uses: actions/upload-artifact@v4
