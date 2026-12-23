@@ -150,7 +150,9 @@ export async function fetchPackage(argv, deps = {}) {
   const run = deps.run ?? realRun;
   const fetch = deps.fetch ?? globalThis.fetch;
   const log = deps.log ?? ((s) => console.log(s));
-  const root = deps.root ?? resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+  // З worktree (`web/.claude/worktrees/<x>`) пакет кладеться в головну копію `web/`: його бачать усі worktree,
+  // і відносні --out/--dedupe-against рахуються звідти.
+  const root = deps.root ?? resolve(dirname(fileURLToPath(import.meta.url)), '../..').split(/[\\/]\.claude[\\/]worktrees[\\/]/)[0];
   const free = deps.free ?? freeBytes;
   const margin = deps.margin ?? MARGIN_BYTES;
   const tar = deps.tar ?? (process.platform === 'win32' ? 'C:\\Windows\\System32\\tar.exe' : 'tar');
