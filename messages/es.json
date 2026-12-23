@@ -3740,6 +3740,7 @@
       "errNotStreamer": "El pase de streamer ya no está activo en esta cuenta."
     },
     "chat": {
+      "passLabel": "Pase de streamer",
       "tab": "Streamers",
       "tabAria": "Streamers, ahora en el sitio: {count}",
       "tick": "Streamer",

@@ -105,6 +105,7 @@ describe('вкладка «Стрімери»', () => {
     expect(link).toHaveAttribute('href', 'https://www.twitch.tv/karimlive');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
+    expect(document.querySelector('[data-badge="pass"]')).toHaveTextContent('Пас для стрімера');
   });
 });
 

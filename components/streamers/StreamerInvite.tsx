@@ -165,7 +165,7 @@ export function StreamerInvite() {
         <h1 className={g.claimTitle}>{t('title')}</h1>
         <p className={g.claimFrom}>{t.rich('from', { b: Bold })}</p>
         <div role="img" aria-label={`${tb('ticketName')} 2026/27`} className={g.claimTicket}>
-          <TicketArt brand={p('ticketBrand')} title={tb('ticketName')} season={p('ticketSeason')} />
+          <TicketArt brand={p('ticketBrand')} title={tb('ticketName')} season={p('ticketSeason')} clearBrand />
         </div>
         {channelName ? <p className={g.claimFrom}>{t('channel', { name: channelName })}</p> : null}
         <StreamerPerks note />

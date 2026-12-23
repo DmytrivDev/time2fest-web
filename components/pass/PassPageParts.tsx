@@ -23,7 +23,9 @@ export function TicketArt({
   title = inSiteLocale({ uk: 'НОВОРІЧНИЙ ПАС', en: 'NEW YEAR PASS', es: 'PASE DE AÑO NUEVO', fr: 'PASS NOUVEL AN' }),
   season = inSiteLocale({ uk: 'СЕЗОН', en: 'SEASON', es: 'TEMPORADA', fr: 'SAISON' }),
   seasonValue = '2026/27',
-}: { brand?: string; title?: string; season?: string; seasonValue?: string }) {
+  clearBrand = false,
+}: { brand?: string; title?: string; season?: string; seasonValue?: string; /** Салюти нижче рядка бренду: на малому квитку вони не перекривають напис. */ clearBrand?: boolean }) {
+  const [gold, coral, teal, white] = clearBrand ? ['58 74', '148 73', '194 42', '104 62'] : ['60 52', '150 40', '194 84', '108 22'];
   return (
     <svg viewBox="0 0 320 150" className={s.heroArt} aria-hidden="true" focusable="false">
       <defs>
@@ -52,10 +54,10 @@ export function TicketArt({
           <circle cx="196" cy="40" r="0.9" />
           <circle cx="60" cy="70" r="0.8" />
         </g>
-        <use href="#pass-fw" transform="translate(60 52) scale(0.8)" style={{ color: '#E8C872' }} />
-        <use href="#pass-fw" transform="translate(150 40) scale(0.65)" style={{ color: '#E8837F' }} />
-        <use href="#pass-fw" transform="translate(194 84) scale(0.5)" style={{ color: '#8CC7C2' }} />
-        <use href="#pass-fw" transform="translate(108 22) scale(0.35)" style={{ color: '#F2EBDD' }} />
+        <use href="#pass-fw" transform={`translate(${gold}) scale(0.8)`} style={{ color: '#E8C872' }} />
+        <use href="#pass-fw" transform={`translate(${coral}) scale(0.65)`} style={{ color: '#E8837F' }} />
+        <use href="#pass-fw" transform={`translate(${teal}) scale(0.5)`} style={{ color: '#8CC7C2' }} />
+        <use href="#pass-fw" transform={`translate(${white}) scale(0.35)`} style={{ color: '#F2EBDD' }} />
         <g fill="#2C3454">
           {[
             [10, 118, 18, 22],

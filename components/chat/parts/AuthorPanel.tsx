@@ -107,6 +107,7 @@ export function AuthorPanel({
   const t = useTranslations('chat.author');
   const chatT = useTranslations('chat');
   const w = useTranslations('windows.author');
+  const ts = useTranslations('streamer.chat');
   const offers = useTranslations('offers');
   const common = useTranslations('common');
   const column = useChatColumn();
@@ -192,7 +193,7 @@ export function AuthorPanel({
                   <i aria-hidden="true">
                     <Icon name="ticket" size={12} className="[stroke-width:2.4]" />
                   </i>
-                  {t('passLabel')}
+                  {streamer ? ts('passLabel') : t('passLabel')}
                 </span>
               ) : null}
             </div>
