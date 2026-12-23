@@ -25,6 +25,9 @@ import { sitePath, useSitePath } from '@/lib/auth/paths';
 import { currentPath, rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { withBasePath } from '@/lib/i18n/basePath';
 import { inviteCodeFrom } from '@/lib/streamers/inviteCode';
+import type { InviteMedia } from '@/lib/scene/inviteMedia';
+import { InviteHero, InviteTiles } from './InviteAbout';
+import s from './invite.module.css';
 import { StreamerPerks } from './StreamerPerks';
 import { useStreamerSection } from './useStreamerSection';
 
@@ -73,7 +76,7 @@ function LinkButton({ href, tone, action, onClick, children }: { href: string; t
   );
 }
 
-export function StreamerInvite() {
+export function StreamerInvite({ media }: { media?: InviteMedia }) {
   const t = useTranslations('streamer.invite');
   const tb = useTranslations('streamer.buy');
   const p = useTranslations('pass.buy');
@@ -146,7 +149,7 @@ export function StreamerInvite() {
   let body: React.ReactNode;
   if (!hydrated || state.kind === 'loading') {
     body = (
-      <div className={g.claimCard} role="status" aria-live="polite" data-invite-state="loading">
+      <div className={cn(g.claimCard, s.wait)} role="status" aria-live="polite" data-invite-state="loading">
         <h1 className="sr-only">{t('title')}</h1>
         <p className={g.claimText} style={{ marginTop: 0 }}>
           {t('loading')}
@@ -163,15 +166,13 @@ export function StreamerInvite() {
         </span>
         <p className={g.claimHello}>{nick ? t('hello', { nick }) : t('helloNoNick')}</p>
         <h1 className={g.claimTitle}>{t('title')}</h1>
-        <p className={g.claimFrom}>{t.rich('from', { b: Bold })}</p>
+        <p className={g.claimFrom}>
+          {channelName && channelName !== nick ? t.rich('fromFor', { name: channelName, b: Bold }) : t.rich('from', { b: Bold })}
+        </p>
         <div role="img" aria-label={`${tb('ticketName')} 2026/27`} className={g.claimTicket}>
           <TicketArt brand={p('ticketBrand')} title={tb('ticketName')} season={p('ticketSeason')} streamer />
         </div>
-        {channelName ? <p className={g.claimFrom}>{t('channel', { name: channelName })}</p> : null}
-        <StreamerPerks note />
-        <p className={g.claimLead} style={{ marginTop: 0, paddingTop: '0.75rem' }}>
-          {t('lead')}
-        </p>
+        <StreamerPerks />
         {user ? (
           <div className={g.claimSignIn} data-row="invite-account">
             <p className={a.hint} style={{ marginTop: 0 }}>
@@ -185,7 +186,7 @@ export function StreamerInvite() {
             </BusyButton>
           </div>
         ) : (
-          <ClaimSignIn title={t('signInTitle')} />
+          <ClaimSignIn title={t('signInTitle')} googleFirst />
         )}
       </div>
     );
@@ -257,9 +258,12 @@ export function StreamerInvite() {
       </StateCard>
     );
   }
+  const invited = !hydrated || state.kind === 'loading' || state.kind === 'ready';
   return (
-    <main id="content" tabIndex={-1} className={cn(g.claim, 'focus:outline-none')} data-page="S-STREAMER">
-      {body}
+    <main id="content" tabIndex={-1} className={cn(s.page, 'focus:outline-none')} data-page="S-STREAMER" data-first={invited ? 'about' : 'card'}>
+      <InviteHero media={media} />
+      <div className={s.side}>{body}</div>
+      <InviteTiles media={media} />
     </main>
   );
 }

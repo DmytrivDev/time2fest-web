@@ -3761,9 +3761,8 @@
       "hello": "Hola, {nick}",
       "helloNoNick": "¡Hola!",
       "title": "El pase de streamer es tuyo",
-      "from": "Un regalo de <b>Time2Fest</b>",
-      "channel": "Para el canal {name}",
-      "lead": "Un pase de streamer de Time2Fest para la fiesta 2026/27. Inicia sesión y estará en tu cuenta.",
+      "from": "Un regalo de <b>Time2Fest</b> para tu canal",
+      "fromFor": "Un regalo de <b>Time2Fest</b> para el canal {name}",
       "signInTitle": "Inicia sesión para recibir el pase",
       "activateAs": "El pase estará en la cuenta <b>{email}</b>.",
       "notYou": "¿No eres tú?",
@@ -3793,6 +3792,21 @@
       "errorText": "Comprueba la conexión e inténtalo de nuevo.",
       "limitedText": "Demasiados intentos. Prueba un poco más tarde.",
       "retry": "Intentar de nuevo"
+    },
+    "about": {
+      "eyebrow": "31 de diciembre - 1 de enero · en vivo",
+      "title": "Time2Fest: Año Nuevo <em>en todo el mundo</em>",
+      "lead": "La medianoche recorre el mundo durante 26 horas: de Kiribati a Nueva York y más allá. Mira cómo la reciben y celebra 38 veces en lugar de una.",
+      "what": "Qué pasa aquí",
+      "liveTitle": "Transmisiones en vivo",
+      "liveText": "Celebraciones de grandes ciudades e islas lejanas, una tras otra. Gratis.",
+      "countTitle": "Cuenta atrás a cada medianoche",
+      "countText": "Mira dónde llega ahora el Año Nuevo y cuánto falta.",
+      "countWhere": "Para la medianoche en Tokio",
+      "chatTitle": "Salas de país con chat",
+      "chatText": "Espectadores de distintos países escriben juntos, con su nombre y su bandera.",
+      "stampsTitle": "Pasaporte con sellos",
+      "stampsText": "Quédate en la sala de un país a medianoche y su sello aparecerá en tu pasaporte."
     }
   }
 }

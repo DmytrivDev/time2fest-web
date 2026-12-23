@@ -3758,9 +3758,8 @@
       "hello": "Hello, {nick}",
       "helloNoNick": "Hello!",
       "title": "The Streamer Pass is yours",
-      "from": "A gift from <b>Time2Fest</b>",
-      "channel": "For the channel {name}",
-      "lead": "A Time2Fest Streamer Pass for the 2026/27 celebration. Sign in and it goes to your account.",
+      "from": "A gift from <b>Time2Fest</b> for your channel",
+      "fromFor": "A gift from <b>Time2Fest</b> for {name}",
       "signInTitle": "Sign in to get your pass",
       "activateAs": "The pass will be on <b>{email}</b>.",
       "notYou": "Not you?",
@@ -3790,6 +3789,21 @@
       "errorText": "Check your connection and try again.",
       "limitedText": "Too many attempts. Try again a little later.",
       "retry": "Try again"
+    },
+    "about": {
+      "eyebrow": "December 31 - January 1 · live",
+      "title": "Time2Fest - New Year <em>around the world</em>",
+      "lead": "Midnight travels the world for 26 hours - from Kiribati to New York and beyond. Watch it arrive and celebrate 38 times instead of once.",
+      "what": "What happens here",
+      "liveTitle": "Live streams",
+      "liveText": "Celebrations from big cities and faraway islands, one after another. Free.",
+      "countTitle": "Countdown to every midnight",
+      "countText": "See where the New Year arrives next and how long is left.",
+      "countWhere": "Until midnight in Tokyo",
+      "chatTitle": "Country rooms with chat",
+      "chatText": "Viewers from different countries write side by side - with a name and a flag.",
+      "stampsTitle": "Passport stamps",
+      "stampsText": "Be in a country room at midnight and its stamp lands in your passport."
     }
   }
 }

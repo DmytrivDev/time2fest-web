@@ -3761,9 +3761,8 @@
       "hello": "Bonjour, {nick}",
       "helloNoNick": "Bonjour !",
       "title": "Le Pass Streamer est à toi",
-      "from": "Un cadeau de <b>Time2Fest</b>",
-      "channel": "Pour la chaîne {name}",
-      "lead": "Un Pass Streamer Time2Fest pour la fête 2026/27. Connecte-toi et il sera sur ton compte.",
+      "from": "Un cadeau de <b>Time2Fest</b> pour ta chaîne",
+      "fromFor": "Un cadeau de <b>Time2Fest</b> pour la chaîne {name}",
       "signInTitle": "Connecte-toi pour recevoir le Pass",
       "activateAs": "Le Pass sera sur le compte <b>{email}</b>.",
       "notYou": "Ce n’est pas toi ?",
@@ -3793,6 +3792,21 @@
       "errorText": "Vérifie ta connexion et réessaie.",
       "limitedText": "Trop de tentatives. Réessaie un peu plus tard.",
       "retry": "Réessayer"
+    },
+    "about": {
+      "eyebrow": "31 décembre - 1er janvier · en direct",
+      "title": "Time2Fest : le Nouvel An <em>dans le monde entier</em>",
+      "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York et au-delà. Regarde-le arriver et fête-le 38 fois au lieu d’une.",
+      "what": "Ce qui se passe ici",
+      "liveTitle": "Directs",
+      "liveText": "Des fêtes de grandes villes et d’îles lointaines, l’une après l’autre. Gratuit.",
+      "countTitle": "Compte à rebours de chaque minuit",
+      "countText": "Vois où le Nouvel An arrive ensuite et combien de temps il reste.",
+      "countWhere": "Avant minuit à Tokyo",
+      "chatTitle": "Salons des pays avec chat",
+      "chatText": "Des spectateurs de différents pays écrivent côte à côte, avec leur pseudo et leur drapeau.",
+      "stampsTitle": "Passeport à tampons",
+      "stampsText": "Sois dans le salon d’un pays à minuit et son tampon arrive dans ton passeport."
     }
   }
 }
