@@ -161,8 +161,7 @@
       "profile": "Profile",
       "settings": "Settings",
       "notifications": "Notifications",
-      "data": "Data & account",
-      "streamer": "Streamer channel"
+      "data": "Data & account"
     },
     "mine": "My celebration",
     "passport": "My passport",
@@ -3735,6 +3734,8 @@
       "save": "Save",
       "saved": "Saved",
       "clear": "Remove channel",
+      "passTitle": "Streamer Pass",
+      "passText": "Everything in the New Year Pass, plus your channel, picture and tick in chat",
       "errNotStreamer": "The Streamer Pass is no longer active on this account."
     },
     "chat": {
@@ -3769,6 +3770,7 @@
       "doneTitle": "The Streamer Pass is yours!",
       "doneText": "It is on <b>{email}</b> for the whole 2026/27 celebration. Now add your channel: name, link and picture.",
       "nickText": "It is on <b>{email}</b>. The nickname \"{nick}\" is already taken - choose one so people recognise you in chat. Your channel comes next.",
+      "nickRefusedText": "It is on <b>{email}</b>. The nickname \"{nick}\" cannot be used here - choose one so people recognise you in chat. Your channel comes next.",
       "toNick": "Choose a nickname",
       "toChannel": "Add my channel",
       "toHome": "Go to the home page",

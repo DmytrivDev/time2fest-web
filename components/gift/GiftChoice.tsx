@@ -11,7 +11,7 @@ import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { TextField } from '@/components/primitives/TextField';
 import { Icon } from '@/components/primitives/Icon';
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@/lib/api/contracts/checkout';
-import { useStreamerProduct } from '@/lib/api/hooks/streamers';
+import { useMyStreamer, useStreamerProduct } from '@/lib/api/hooks/streamers';
 import { usePassStore, type PassMode } from '@/stores/pass';
 import { HowToSheet, useOpenHowTo } from './GiftHowTo';
 import g from './gift.module.css';
@@ -23,7 +23,9 @@ export function GiftChoice() {
   const mode = usePassStore((st) => st.mode);
   // «Для стрімера» (SPEC-27) - лише поки пас для стрімера в продажу; зник з продажу - знову «Собі».
   const { product, loading } = useStreamerProduct();
-  const streamer = !!product || (mode === 'streamer' && loading);
+  // Хто вже має пас для стрімера, другого не купує: лишаються «Собі» і «У подарунок».
+  const owned = useMyStreamer().streamer !== null;
+  const streamer = !owned && (!!product || (mode === 'streamer' && loading));
   useEffect(() => {
     if (mode === 'streamer' && !streamer) usePassStore.getState().setMode('self');
   }, [mode, streamer]);

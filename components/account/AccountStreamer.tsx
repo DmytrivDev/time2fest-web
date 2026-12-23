@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Розділ «Канал стрімера» (SPEC-27) - лише в того, хто має пас для стрімера: картинка (квадрат по центру, `lib/streamers/avatar`),
+ * «Канал стрімера» (SPEC-27) у розділі «Профіль» - лише в того, хто має пас для стрімера: картинка (квадрат по центру, `lib/streamers/avatar`),
  * назва, посилання й платформа каналу. Причина помилки - біля свого поля.
  */
 import { useTranslations } from 'next-intl';
@@ -37,10 +37,10 @@ export function AccountStreamer() {
     // Чекає чи не дійшло - кажемо лише тому, хто йшов саме сюди: решта людей не стрімери й розділу не бачать.
     if (!wanted || (ready && !failed)) return null;
     return (
-      <section id={STREAMER_SECTION_ID} aria-labelledby="streamer-h" className={s.card} data-state={failed ? 'failed' : 'loading'}>
-        <h2 id="streamer-h" className={s.h2}>
+      <section id={STREAMER_SECTION_ID} aria-labelledby="streamer-h" className={s.login} data-state={failed ? 'failed' : 'loading'}>
+        <h3 id="streamer-h" className={s.h3}>
           {t('title')}
-        </h2>
+        </h3>
         {failed ? (
           <>
             <p className={s.err} role="alert">
@@ -60,10 +60,10 @@ export function AccountStreamer() {
     );
   }
   return (
-    <section id={STREAMER_SECTION_ID} ref={ref} aria-labelledby="streamer-h" className={s.card} data-state="ready">
-      <h2 id="streamer-h" className={s.h2}>
+    <section id={STREAMER_SECTION_ID} ref={ref} aria-labelledby="streamer-h" className={s.login} data-state="ready">
+      <h3 id="streamer-h" className={s.h3}>
         {t('title')}
-      </h2>
+      </h3>
       <p className={s.lead}>{t('lead')}</p>
       {streamer.hidden ? (
         <p className={s.err} role="status" data-row="streamer-hidden">

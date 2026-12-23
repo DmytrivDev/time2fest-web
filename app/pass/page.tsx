@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Pass() {
   return (
-    <PassShell sidePanel>
+    // Новий акаунт Google лишається на оформленні (власник 2026-12-23): нік і прапор - смугою «Налаштуй акаунт» після оплати.
+    <PassShell sidePanel profileStep="none">
       <SiteJsonLd page="pass" />
       <PassPage />
     </PassShell>

@@ -17,6 +17,7 @@ import { getData } from '@/lib/data/load';
 import { detectFlag } from '@/lib/geo/detectFlag';
 import { useGuestStore } from '@/stores/guest';
 import { AccountLogin } from './AccountLogin';
+import { AccountStreamer } from './AccountStreamer';
 import { PassPlaque } from './PassPlaque';
 import { useSave } from './useSave';
 import s from './account.module.css';
@@ -151,6 +152,8 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
       </form>
 
       <PassPlaque hasPass={hasPass} />
+      {/* Стрімер: канал - частина профілю, одразу під пасом (власник 2026-12-23). */}
+      <AccountStreamer />
       <AccountLogin />
     </section>
   );

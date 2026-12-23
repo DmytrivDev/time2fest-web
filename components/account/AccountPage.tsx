@@ -23,7 +23,6 @@ import { AccountData } from './AccountData';
 import { AccountNotifications } from './AccountNotifications';
 import { AccountProfile } from './AccountProfile';
 import { AccountSettings } from './AccountSettings';
-import { AccountStreamer } from './AccountStreamer';
 import { CabinetNav } from './CabinetNav';
 import { useActiveSection, useChatSlot, useGuestRedirect } from './useAccountPage';
 import s from './account.module.css';
@@ -70,7 +69,6 @@ export function AccountPage({ skeletonTitle = false }: { skeletonTitle?: boolean
       <p className={s.pageLead}>{t('lead')}</p>
       <div className={s.sections}>
         <AccountProfile hasPass={hasPass} />
-        <AccountStreamer />
         <AccountSettings hasPass={hasPass} />
         <AccountNotifications />
         <AccountData />

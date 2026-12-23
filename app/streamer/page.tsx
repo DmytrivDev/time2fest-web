@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Streamer() {
   return (
-    <PassShell passCurrent={false} profileStep="none">
+    <PassShell passCurrent={false} profileStep="none" notice="streamer">
       <StreamerInvite media={inviteMedia()} />
     </PassShell>
   );

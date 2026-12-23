@@ -161,8 +161,7 @@
       "profile": "Perfil",
       "settings": "Ajustes",
       "notifications": "Notificaciones",
-      "data": "Datos y cuenta",
-      "streamer": "Canal de streamer"
+      "data": "Datos y cuenta"
     },
     "mine": "Mi fiesta",
     "passport": "Mi pasaporte",
@@ -3738,6 +3737,8 @@
       "save": "Guardar",
       "saved": "Guardado",
       "clear": "Quitar el canal",
+      "passTitle": "Pase para streamers",
+      "passText": "Todo lo del Pase de Año Nuevo, más tu canal, imagen y marca en el chat",
       "errNotStreamer": "El pase de streamer ya no está activo en esta cuenta."
     },
     "chat": {
@@ -3772,6 +3773,7 @@
       "doneTitle": "¡El pase de streamer es tuyo!",
       "doneText": "Ya está en la cuenta <b>{email}</b> durante toda la fiesta 2026/27. Ahora añade tu canal: nombre, enlace e imagen.",
       "nickText": "Ya está en la cuenta <b>{email}</b>. El apodo «{nick}» ya está ocupado: elige otro para que te reconozcan en el chat. Después añadirás tu canal.",
+      "nickRefusedText": "Ya está en la cuenta <b>{email}</b>. El apodo «{nick}» no se puede usar: elige otro para que te reconozcan en el chat. Después añadirás tu canal.",
       "toNick": "Elegir apodo",
       "toChannel": "Añadir mi canal",
       "toHome": "Ir al inicio",

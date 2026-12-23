@@ -16,6 +16,7 @@ import { PaymentWatcher } from '@/components/checkout/PaymentWatcher';
 import { ScheduleToast } from '@/components/schedule/ScheduleToast';
 import { OfflineNotice } from '@/components/shell/Offline';
 import { ReturnNotice } from '@/components/checkout/ReturnNotice';
+import nf from '@/components/checkout/noticeFrame.module.css';
 import { OverlayManager } from '@/components/shell/OverlayManager';
 import { ShellHeader } from '@/components/shell/ShellHeader';
 import { ApiRuntime } from '@/lib/api/ApiRuntime';
@@ -54,7 +55,7 @@ function LiveShell({ children }: { children: ReactNode }) {
               {/* Немає мережі: одна смуга в потоці (не поверх відео); відлік іде далі, зникає сама. */}
               <OfflineNotice />
               {/* Повернення з Creem (`?order=`) і з Google (`?signin=google`) — смуга в потоці, як «Немає з’єднання». */}
-              <ReturnNotice />
+              <ReturnNotice frame={nf.home} />
               {/* `.shell` — position: relative: PlayerHost стоїть у ньому абсолютно над слотом (прокрутка без JS). */}
               <div className={styles.shell}>
                 <div className={styles.top}>

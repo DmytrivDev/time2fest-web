@@ -161,8 +161,7 @@
       "profile": "Profil",
       "settings": "Réglages",
       "notifications": "Notifications",
-      "data": "Données et compte",
-      "streamer": "Chaîne de streamer"
+      "data": "Données et compte"
     },
     "mine": "Ma fête",
     "passport": "Mon passeport",
@@ -3738,6 +3737,8 @@
       "save": "Enregistrer",
       "saved": "Enregistré",
       "clear": "Retirer la chaîne",
+      "passTitle": "Pass streamer",
+      "passText": "Tout le Pass du Nouvel An, plus ta chaîne, ton image et ta coche dans le chat",
       "errNotStreamer": "Le Pass Streamer n’est plus actif sur ce compte."
     },
     "chat": {
@@ -3772,6 +3773,7 @@
       "doneTitle": "Le Pass Streamer est à toi !",
       "doneText": "Il est sur le compte <b>{email}</b> pour toute la fête 2026/27. Ajoute maintenant ta chaîne : nom, lien et image.",
       "nickText": "Il est sur le compte <b>{email}</b>. Le pseudo « {nick} » est déjà pris : choisis-en un pour qu’on te reconnaisse dans le chat. Ta chaîne vient ensuite.",
+      "nickRefusedText": "Il est sur le compte <b>{email}</b>. Le pseudo « {nick} » ne peut pas être utilisé : choisis-en un pour qu’on te reconnaisse dans le chat. Ta chaîne vient ensuite.",
       "toNick": "Choisir un pseudo",
       "toChannel": "Ajouter ma chaîne",
       "toHome": "Aller à l’accueil",

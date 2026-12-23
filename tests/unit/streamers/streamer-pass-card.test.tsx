@@ -122,5 +122,22 @@ describe('картка паса', () => {
     await settle();
     expect(screen.getByRole('heading', { name: 'Пас для стрімера активний!' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Заповнити канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
+    // Дві дії (власник 2026-12-23): канал і пас у подарунок; «Повернутися на головну» тут немає.
+    expect(screen.queryByRole('link', { name: 'Повернутися на головну' })).toBeNull();
+  });
+
+  it('після оплати «Купити пас у подарунок» відкриває форму лише з «Собі» і «У подарунок»', async () => {
+    useAuthStore.getState().signInVerified(EMAIL, Date.now());
+    grantSimStreamer(EMAIL, 'purchase');
+    act(() => useAuthStore.getState().grantPass(EMAIL, Date.now()));
+    await act(async () => void (await myStreamer.refresh()));
+    usePassStore.setState({ phase: 'success', mode: 'streamer' });
+    const { container } = card();
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'Купити пас у подарунок' }));
+    await settle();
+    expect(usePassStore.getState()).toMatchObject({ phase: 'form', mode: 'gift' });
+    expect(container.querySelector('[data-row="gift-choice"]')).toHaveAttribute('data-options', '2');
+    expect(container.querySelector('[data-row="gift-fields"]')).not.toBeNull();
   });
 });

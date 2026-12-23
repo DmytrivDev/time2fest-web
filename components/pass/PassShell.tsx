@@ -12,6 +12,7 @@ import { Menu } from '@/components/shell/Menu';
 import { TimeProvider } from '@/lib/time/TimeProvider';
 import { PaymentWatcher } from '@/components/checkout/PaymentWatcher';
 import { ReturnNotice, type ProfileStepPlace } from '@/components/checkout/ReturnNotice';
+import nf from '@/components/checkout/noticeFrame.module.css';
 import { ApiRuntime } from '@/lib/api/ApiRuntime';
 
 /**
@@ -32,11 +33,14 @@ export function PassShell({
   passCurrent = true,
   profileStep = 'page',
   sidePanel = false,
+  notice = 'pass',
 }: {
   children: ReactNode;
   passCurrent?: boolean;
   profileStep?: ProfileStepPlace;
   sidePanel?: boolean;
+  /** Чиї поля бере смуга повернення: краї смуги = краї вмісту сторінки. */
+  notice?: 'pass' | 'streamer' | 'gift';
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -60,7 +64,7 @@ export function PassShell({
           <Menu open={menuOpen} onOpenChange={setMenuOpen} signedIn={Boolean(user)} hasPass={hasPass} />
           <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
           {/* Повернення з Creem (`?order=`) і з Google — смуга під шапкою. */}
-          <ReturnNotice profileStep={profileStep} />
+          <ReturnNotice profileStep={profileStep} frame={nf[notice]} />
           <PassSideContext.Provider value={{ panel, setPanel }}>{children}</PassSideContext.Provider>
           <Footer />
         </div>

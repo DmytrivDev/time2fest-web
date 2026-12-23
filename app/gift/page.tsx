@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Gift() {
   return (
-    <PassShell passCurrent={false}>
+    <PassShell passCurrent={false} notice="gift">
       <GiftClaim />
     </PassShell>
   );

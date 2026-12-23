@@ -693,9 +693,12 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           <NextLink href={section} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem' }} onClick={() => onDone?.()} data-action="to-channel">
             {ts('toChannel')}
           </NextLink>
+          {/* Дві дії (власник 2026-12-23): канал і пас у подарунок; «на головну» - у шапці. */}
+          <GiftMore />
         </>
-      ) : null}
-      <DoneButton variant={variant} onDone={onDone} ghost={streamer} mt={streamer ? 8 : 18} />
+      ) : (
+        <DoneButton variant={variant} onDone={onDone} mt={18} />
+      )}
       {variant === 'stream' && !streamer ? <MoreButton onDone={onDone} /> : null}
       {devicePass ? (
         <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} />
@@ -801,7 +804,12 @@ function GiftMore() {
       type="button"
       className={cn('t2f-focus', a.btn, a.ghost)}
       style={{ marginTop: '0.5rem' }}
-      onClick={() => usePassStore.getState().setMode('gift')}
+      onClick={() => {
+        const flow = usePassStore.getState();
+        // Щойно оплачений пас показує успіх, поки етап не скинуто - без цього форма подарунка не відкрилась би.
+        if (flow.phase === 'success') flow.reset();
+        flow.setMode('gift');
+      }}
       data-action="gift-more"
       title={tg('giftMoreNote')}
     >

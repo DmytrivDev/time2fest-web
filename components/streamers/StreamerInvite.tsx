@@ -30,6 +30,7 @@ import { InviteHero, InviteTiles } from './InviteAbout';
 import s from './invite.module.css';
 import { StreamerPerks } from './StreamerPerks';
 import { useStreamerSection } from './useStreamerSection';
+import { validateNick } from '@time2fest/rules/text';
 
 type State =
   | { kind: 'loading' }
@@ -195,7 +196,7 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
     const needNick = !state.nickApplied && !myNick;
     const email = user?.email ?? '';
     body = (
-      <StateCard icon="tick" title={t('doneTitle')} text={t.rich(needNick ? 'nickText' : 'doneText', { email, nick: state.nick, b: Bold })} data="done">
+      <StateCard icon="tick" title={t('doneTitle')} text={t.rich(needNick ? (validateNick(state.nick) === null ? 'nickText' : 'nickRefusedText') : 'doneText', { email, nick: state.nick, b: Bold })} data="done">
         {needNick ? (
           <button
             type="button"
