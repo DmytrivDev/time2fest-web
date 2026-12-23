@@ -11,5 +11,5 @@ export declare function hashFiles(files: string[], o?: { concurrency?: number })
 export declare function filesOf(dir: string): string[];
 export declare function hashDir(dir: string): Promise<{ read: number; bytes: number }>;
 export declare function wranglerMap(dir: string): Promise<Record<string, { h: string; s: number; m: number }>>;
-export declare function wranglerEnv(dir: string, mapFile: string, env: NodeJS.ProcessEnv): Promise<NodeJS.ProcessEnv>;
+export declare function wranglerEnv(dir: string, mapFile: string, env: Record<string, string | undefined>): Promise<Record<string, string | undefined>>;
 export declare function resetStoreForTests(): void;

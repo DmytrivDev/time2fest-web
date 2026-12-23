@@ -81,7 +81,7 @@ interface Opts {
 function harness(hash: string, o: Opts = {}) {
   const events: string[] = [];
   let t = 0;
-  const run = async (cmd: string, args: string[], opts?: { cwd: string }) => {
+  const run = async (cmd: string, args: string[], opts?: { cwd: string; env?: Record<string, string | undefined> }) => {
     if (cmd === 'git') {
       events.push(`git ${args[0]}`);
       if (args[0] === 'rev-parse') return { code: 0, stdout: `${HEAD}\n` };
@@ -99,7 +99,7 @@ function harness(hash: string, o: Opts = {}) {
       const assets = path.basename(args[args.indexOf('--assets') + 1] ?? '');
       events.push(`deploy ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
       // wrangler отримує готові хеші кожного файлу теки (і хук), а не рахує їх сам
-      const assetsDir = args[args.indexOf('--assets') + 1];
+      const assetsDir = args[args.indexOf('--assets') + 1] ?? '';
       const mapFile = opts?.env?.T2F_ASSET_HASHES;
       if (!mapFile || !String(opts?.env?.NODE_OPTIONS).includes('wrangler-hash-hook.cjs')) throw new Error('wrangler without prepared hashes');
       const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
