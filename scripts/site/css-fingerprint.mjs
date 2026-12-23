@@ -132,38 +132,28 @@ const SPEC27_ADDED =
   /^(?:@media [^)]*\) )?(?:\.t2f-seg-count\b|\.[\w-]+_streamer[A-Z]\w*|\.[\w-]+_choice\[data-options="3"\]|\.t2f-chat-head:has\(\.t2f-seg-item:nth-child\(3\)\))|^@layer utilities \.opacity-0\{opacity:0\}$/;
 
 /**
- * Which of the CSS module prefixes nothing in the build folders can put on an element: neither a page (html, its txt payload)
- * nor a script reachable from one. Reachable: the script's file name is written in a page or in a reachable script (lazy chunks
- * too). The bundler may also emit a chunk behind a switch that is off in this build; no file names it, so it never loads.
+ * CSS modules that left the stylesheets linked by the pages but are whole in the head build (2026-12-24): the bundler gave them
+ * a file of their own, which loads together with the lazy chunk that uses them. True only when every rule of the module that is
+ * gone from the pages is in some CSS file of the head build, unchanged, and no page of either build carries its classes.
  */
-function deadModules(prefixes, dirs) {
-  const left = new Set(prefixes);
-  for (const dir of left.size ? dirs : []) {
-    const scripts = new Map();
-    const queue = [];
-    const read = (p) => {
-      const text = readFileSync(p, 'utf8');
-      for (const m of left) if (text.includes(m + '_')) left.delete(m);
-      for (const [name] of text.matchAll(/[\w~.-]+\.js\b/g)) {
-        if (!scripts.has(name)) continue;
-        queue.push(...scripts.get(name));
-        scripts.delete(name);
-      }
-    };
-    const pages = [];
-    const list = (d) => {
-      for (const e of readdirSync(d, { withFileTypes: true })) {
-        const p = join(d, e.name);
-        if (e.isDirectory()) list(p);
-        else if (e.name.endsWith('.js')) scripts.set(e.name, [...(scripts.get(e.name) ?? []), p]);
-        else if (/\.(html|txt)$/.test(e.name)) pages.push(p);
-      }
-    };
-    list(dir);
-    pages.forEach(read);
-    while (queue.length) read(queue.pop());
-  }
-  return left;
+function movedToLazy(gone, headPrefixes, baseDir, headDir) {
+  const byModule = new Map();
+  for (const r of gone) for (const m of modulePrefixes(r)) if (!headPrefixes.has(m)) byModule.set(m, [...(byModule.get(m) ?? []), r]);
+  if (!byModule.size) return new Set();
+  const css = new Set();
+  const scan = (dir, head) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) scan(p, head);
+      else if (/\.html$/.test(e.name)) {
+        const text = readFileSync(p, 'utf8');
+        for (const m of [...byModule.keys()]) if (text.includes(m + '_')) byModule.delete(m);
+      } else if (head && /\.css$/.test(e.name)) for (const r of cssRuleParts(readFileSync(p, 'utf8'))) css.add(r.text);
+    }
+  };
+  scan(baseDir, false);
+  scan(headDir, true);
+  return new Set([...byModule].filter(([, rules]) => rules.every((r) => css.has(r))).map(([m]) => m));
 }
 
 /**
@@ -174,8 +164,7 @@ function deadModules(prefixes, dirs) {
  *     a rule of each module may apply to the element and both declare a conflicting property with equal importance and
  *     equal specificity (or sit in different @layer contexts), and the two rules swapped places. Anything that can't be
  *     parsed counts as a conflict (`css-order-conflict.mjs`).
- * A rule may also go when its whole CSS module is dead (2026-12-24): the module has no rule left in the head build, and no
- * page of either build, nor a script a page can load, names its classes, so nothing could ever wear them (`deadModules`).
+ * A CSS module may also leave the page stylesheets for a file of its own, loaded with its lazy chunk (`movedToLazy`).
  * A page may lose rules of a module it does not import (Next loads CSS by import graph; a looser chunk merged it in).
  * Returns `{ ok, lines }` for the report.
  */
@@ -194,12 +183,12 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const lines = [];
   const gone = [...ra].filter((r) => !rb.has(r));
   const headPrefixes = new Set([...rb].flatMap(modulePrefixes));
-  const dead = deadModules(new Set(gone.flatMap(modulePrefixes).filter((m) => !headPrefixes.has(m))), [baseDir, headDir]);
-  const isDead = (r) => {
+  const moved = movedToLazy(gone, headPrefixes, baseDir, headDir);
+  const isMoved = (r) => {
     const p = modulePrefixes(r);
-    return p.length > 0 && p.every((m) => dead.has(m));
+    return p.length > 0 && p.every((m) => moved.has(m));
   };
-  const removed = gone.filter((r) => !isDead(r));
+  const removed = gone.filter((r) => !isMoved(r));
   const added = [...rb].filter((r) => !ra.has(r));
   const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
@@ -256,7 +245,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
       if (orderPages <= 10) lines.push(`order of CSS modules changed on one element: ${page} ${clash.join(', ')}`);
     }
   }
-  if (dead.size) lines.push(`unused CSS modules gone (no page or loadable script names them): ${[...dead].join(', ')}, ${gone.length - removed.length} rules`);
+  if (moved.size) lines.push(`CSS modules moved whole to a lazy chunk's own file (no page carries them): ${[...moved].join(', ')}, ${gone.length - removed.length} rules`);
   const newPrefixes = [...new Set(added.filter(isNew).flatMap(modulePrefixes))];
   lines.push(
     `css content: ${ra.size} base rules, ${removed.length} gone/changed, ${addedOther.length} added outside new modules, ` +

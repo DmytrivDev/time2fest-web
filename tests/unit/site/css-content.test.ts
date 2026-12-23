@@ -49,22 +49,22 @@ describe('css content check', () => {
     expect(res.ok).toBe(true);
   });
 
-  it('a CSS module may go only whole and only when no page or script names it (2026-12-24)', () => {
-    const DEAD = '.dddddd_row{margin:0}.dddddd_on{color:red}';
-    const make = (css: string, script = '', body = '<div class="bbbbbb_hero"></div><script src="/_next/app.js"></script>') =>
+  it('a CSS module may leave the pages only whole, for a file of its own (2026-12-24)', () => {
+    const LAZY = '.dddddd_row{margin:0}.dddddd_on{color:red}';
+    const make = (css: string, own = '', more = '') =>
       build({
-        files: { 's1.css': SHARED + HOME + css, 'g.css': '.flex{display:flex}', 'app.js': 'load("static/chunks/lazy.js")', 'lazy.js': script, 'orphan.js': 'x={row:"dddddd_row"}' },
-        pages: { home: { css: ['g.css', 's1.css'], html: body } },
+        files: { 's1.css': SHARED + HOME + css, 'g.css': '.flex{display:flex}', 'own.css': own },
+        pages: { home: { css: ['g.css', 's1.css'], html: '<div class="bbbbbb_hero"></div>' + more } },
       });
-    const res = check(make(DEAD), make(''));
-    expect(res.lines.join('\n')).toContain('unused CSS modules gone (no page or loadable script names them): dddddd, 2 rules');
+    const res = check(make(LAZY), make('', LAZY));
+    expect(res.lines.join('\n')).toContain("moved whole to a lazy chunk's own file (no page carries them): dddddd, 2 rules");
     expect(res.ok).toBe(true);
-    // a page, or a lazy script a page can load, of either build still names the class (`orphan.js`, which nobody loads, does not count)
-    expect(check(make(DEAD, '', '<p class="dddddd_on"></p>'), make('')).ok).toBe(false);
-    expect(check(make(DEAD, 'x={row:"dddddd_row"}'), make('')).ok).toBe(false);
-    expect(check(make(DEAD), make('', 'x={row:"dddddd_row"}')).ok).toBe(false);
-    // part of the module stays: a rule was removed, not the module
-    expect(check(make(DEAD), make('.dddddd_row{margin:0}')).ok).toBe(false);
+    // the rules are nowhere in the new build, or not all of them, or changed
+    expect(check(make(LAZY), make('')).ok).toBe(false);
+    expect(check(make(LAZY), make('', '.dddddd_row{margin:0}')).ok).toBe(false);
+    expect(check(make(LAZY), make('', LAZY.replace('red', 'blue'))).ok).toBe(false);
+    // a page carries the class, so it needs the rule at once
+    expect(check(make(LAZY), make('', LAZY, '<p class="dddddd_on"></p>')).ok).toBe(false);
   });
 
   it('fails when an existing rule changes, or a utility is added outside a new module', () => {
