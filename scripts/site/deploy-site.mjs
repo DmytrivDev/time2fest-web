@@ -58,6 +58,7 @@ import {
   verifyComposite,
   waitFor200,
 } from './deploy-steps.mjs';
+import { hashDir, hashStats, saveStore, openHashStore, wranglerEnv } from './hash-store.mjs';
 import { CARRIED_FILE, PACKAGE_ID_FILE, packageHash, readPackageId, verifyPackageId } from './package-id.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -260,7 +261,7 @@ export async function deploySite(argv, deps = {}) {
     else err(`deploy:site — refused: ${m}`);
     return !args.dryRun;
   };
-  const node = (/** @type {string[]} */ a, /** @type {string} */ cwd) => run(process.execPath, a, { cwd, env });
+  const node = (/** @type {string[]} */ a, /** @type {string} */ cwd, /** @type {NodeJS.ProcessEnv} */ e = env) => run(process.execPath, a, { cwd, env: e });
 
   // ---- 1. коміт ----
   const head = (await git(['rev-parse', 'HEAD'])).stdout.trim();
@@ -313,6 +314,8 @@ export async function deploySite(argv, deps = {}) {
   }
   /** @type {Map<string, string>} */
   const nextFiles = new Map();
+  // Кожен файл читається один раз (паралельно); далі всі перевірки беруть хеші зі сховища.
+  await hashDir(dir);
   const verified = verifyPackageId(dir, { fileHashes: nextFiles });
   if (!verified.ok) {
     err(`deploy:site — refused: ${dir}: ${verified.reason}`);
@@ -383,6 +386,7 @@ export async function deploySite(argv, deps = {}) {
       }
       /** @type {Map<string, string>} */
       const files = new Map();
+      await hashDir(pdir);
       /** @type {PackageId} */
       let pid;
       if (readPackageId(pdir)) {
@@ -561,13 +565,17 @@ export async function deploySite(argv, deps = {}) {
       worker === 'edge'
         ? [WRANGLER_JS, 'deploy', '--env', target, '--assets', assets, '--tag', FULL_SITE_TAG, '--message', message]
         : [WRANGLER_JS, 'deploy', '-c', prelaunchConfig, '--assets', assets, '--message', message];
+    // Хеші ассетів — зі сховища: wrangler їх не рахує вдруге (`wrangler-hash-hook.cjs`).
+    const wenv = await wranglerEnv(assets, join(stateDir, target, 'asset-hashes.json'), env);
+    const st = hashStats();
+    log(`deploy:site — asset hashes for wrangler: ${assets} (store: ${st.store ?? 'memory'}; this run read ${st.reads} files, ${(st.readBytes / 2 ** 20).toFixed(0)} MiB)`);
     let code = 1;
     for (let i = 1; i <= DEPLOY_ATTEMPTS; i += 1) {
       log(
         `\ndeploy:site — wrangler deploy ${worker === 'edge' ? `--env ${target}` : '(prelaunch Worker t2f-prelaunch)'} --assets ${assets}${codeRoot === root ? '' : ` (code from ${codeRoot})`}${i > 1 ? ` (attempt ${i}/${DEPLOY_ATTEMPTS})` : ''}`,
       );
       const cwd = codeRoot === root ? (worker === 'edge' ? EDGE_DIR : PRELAUNCH_DIR) : join(codeRoot, 'workers', worker);
-      const r = await node(wranglerArgs, cwd);
+      const r = await node(wranglerArgs, cwd, wenv);
       code = r.code;
       if (code === 0) break;
       if (i < DEPLOY_ATTEMPTS) {
@@ -726,5 +734,9 @@ export async function deploySite(argv, deps = {}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  process.exit(await deploySite(process.argv.slice(2)));
+  // --dry-run нічого не пише, і сховище хешів теж: лише читає.
+  openHashStore(undefined, { readOnly: process.argv.includes('--dry-run') });
+  const code = await deploySite(process.argv.slice(2));
+  saveStore();
+  process.exit(code);
 }

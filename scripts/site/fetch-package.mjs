@@ -16,6 +16,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { isSafeOutDir } from './assemble.mjs';
+import { hashFiles, hashStats, saveStore, openHashStore } from './hash-store.mjs';
 import { fileSha256, verifyPackageId, walk } from './package-id.mjs';
 
 export const DEFAULT_REPO = 'DmytrivDev/time2fest-web';
@@ -277,16 +278,24 @@ export async function fetchPackage(argv, deps = {}) {
       cleanup();
       return 1;
     }
+    // Кожен новий файл хешується зараз, одним читанням (паралельно, sha256 і хеш ассета wrangler); сховище хешів
+    // запам'ятовує їх, тож перевірка пакета тут і deploy-site.mjs з wrangler-ом диск уже не читають.
+    const hashed = await hashFiles(entries.map((e) => join(outDir, e)));
     const d = oldDir ? dedupeAgainst(outDir, entries, oldDir) : { linked: 0, linkedBytes: 0, newBytes: entries.reduce((s, e) => s + statSync(join(outDir, e)).size, 0) };
     rmSync(zip, { force: true });
     created.splice(created.indexOf(zip), 1);
     totalLinked += d.linkedBytes;
     totalNew += d.newBytes;
+    saveStore();
+    log(`  hashed ${hashed.read} files (${GiB(hashed.bytes)}) while unpacking`);
     log(`  ${entries.length} files: ${d.linked} hard-linked to the old build (${GiB(d.linkedBytes)}), ${GiB(d.newBytes)} new; zip removed; disk used so far ${GiB(startFree - free(outDir))}`);
   }
   const v = verifyPackageId(outDir);
   log(`\nfetch-package — ${outDir}: ${v.ok ? `package-id ok, commit ${v.id.commit}, ${v.id.files} files, sha256 ${v.id.sha256}` : `package-id FAILED: ${v.reason}`}`);
   log(`  new bytes ${GiB(totalNew)}, shared with the old build ${GiB(totalLinked)}, peak extra disk ${GiB(peak)}`);
+  saveStore();
+  const hs = hashStats();
+  log(`  hashes: ${hs.store ?? 'memory only'} (${hs.entries} entries; this run read ${hs.reads} files, ${GiB(hs.readBytes)})`);
   if (!v.ok) return 1;
   if (headSha && v.id.commit !== headSha) {
     log(`fetch-package — package commit ${v.id.commit} ≠ run commit ${headSha}`);
@@ -296,5 +305,6 @@ export async function fetchPackage(argv, deps = {}) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  openHashStore(undefined, { readOnly: process.argv.includes('--dry-run') });
   process.exit(await fetchPackage(process.argv.slice(2)));
 }

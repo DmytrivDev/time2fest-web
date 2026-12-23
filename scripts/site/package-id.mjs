@@ -7,9 +7,10 @@
 //   node scripts/site/package-id.mjs <dir> --verify           — перерахувати й порівняти із записаним (код 1 — різниця)
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hashesOf } from './hash-store.mjs';
 
 export const PACKAGE_ID_FILE = 'package-id.json';
 /** Список файлів, перенесених з іншої збірки на час двокрокового викладання (`deploy-steps.mjs`); у хеш не входить. */
@@ -33,22 +34,11 @@ export function walk(dir, prefix = '') {
 export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * sha256 файлу з кешем на час процесу за (пристрій, inode, розмір, mtime): жорсткі посилання (жива тека, теки кроків
- * `deploy-steps.mjs`, пакет з `fetch-package.mjs`) і та сама тека двічі читаються з диска один раз. Зміна файлу на місці
- * змінює mtime — кеш промахується.
- * @type {Map<string, string>}
+ * sha256 файлу через сховище хешів (`hash-store.mjs`): файл з тим самим (том, file id, розмір, mtime) читається один раз —
+ * жорсткі посилання (жива тека, теки кроків, пакет з `fetch-package.mjs`) теж.
+ * @param {string} file
  */
-const shaCache = new Map();
-/** @param {string} file */
-export function fileSha256(file) {
-  const st = statSync(file, { bigint: true });
-  const key = `${st.dev}:${st.ino}:${st.size}:${st.mtimeNs}`;
-  const hit = st.ino ? shaCache.get(key) : undefined;
-  if (hit) return hit;
-  const sha = createHash('sha256').update(readFileSync(file)).digest('hex');
-  if (st.ino) shaCache.set(key, sha);
-  return sha;
-}
+export const fileSha256 = (file) => hashesOf(file).sha256;
 
 /**
  * Хеш пакета: sha256 над рядками `<шлях>\t<sha256 файлу>\n` у порядку шляхів. Службові файли (`META_FILES`)

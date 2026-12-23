@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { deploySite, parseArgs, PRODUCTION_ORIGIN, REHEARSAL_ORIGIN } from '../../../scripts/site/deploy-site.mjs';
 import { readRecord, recordLive } from '../../../scripts/site/deploy-steps.mjs';
 import { packageHash, writePackageId } from '../../../scripts/site/package-id.mjs';
+import { assetHash, filesOf } from '../../../scripts/site/hash-store.mjs';
 
 const HEAD = 'a'.repeat(40);
 const OLD_COMMIT = 'c'.repeat(40);
@@ -97,6 +98,14 @@ function harness(hash: string, o: Opts = {}) {
       const target = args.includes('--env') ? args[args.indexOf('--env') + 1] : 'prelaunch';
       const assets = path.basename(args[args.indexOf('--assets') + 1] ?? '');
       events.push(`deploy ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
+      // wrangler отримує готові хеші кожного файлу теки (і хук), а не рахує їх сам
+      const assetsDir = args[args.indexOf('--assets') + 1];
+      const mapFile = opts?.env?.T2F_ASSET_HASHES;
+      if (!mapFile || !String(opts?.env?.NODE_OPTIONS).includes('wrangler-hash-hook.cjs')) throw new Error('wrangler without prepared hashes');
+      const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
+      for (const f of filesOf(assetsDir)) {
+        if (map[path.resolve(f)]?.h !== assetHash(fs.readFileSync(f), f)) throw new Error(`no prepared hash for ${f}`);
+      }
       const code = target === 'rehearsal' ? (typeof o.rehearsalDeploy === 'function' ? o.rehearsalDeploy() : (o.rehearsalDeploy ?? 0)) : (o.productionDeploy ?? 0);
       return { code, stdout: '' };
     }

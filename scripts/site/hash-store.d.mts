@@ -1,0 +1,15 @@
+export declare const STORE_ENV: string;
+export declare const HASH_CONCURRENCY: number;
+export declare const WRANGLER_HOOK: string;
+export type Hashes = { sha256: string; asset: string };
+export declare function assetHash(buf: Buffer, file: string): string;
+export declare function openHashStore(p?: string, o?: { readOnly?: boolean }): string;
+export declare function saveStore(): void;
+export declare function hashStats(): { reads: number; readBytes: number; hits: number; entries: number; store: string | null };
+export declare function hashesOf(file: string): Hashes;
+export declare function hashFiles(files: string[], o?: { concurrency?: number }): Promise<{ read: number; bytes: number }>;
+export declare function filesOf(dir: string): string[];
+export declare function hashDir(dir: string): Promise<{ read: number; bytes: number }>;
+export declare function wranglerMap(dir: string): Promise<Record<string, { h: string; s: number; m: number }>>;
+export declare function wranglerEnv(dir: string, mapFile: string, env: NodeJS.ProcessEnv): Promise<NodeJS.ProcessEnv>;
+export declare function resetStoreForTests(): void;
