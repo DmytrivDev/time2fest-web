@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   assetHash,
   filesOf,
@@ -21,6 +21,23 @@ import {
   wranglerEnv,
 } from '../../../scripts/site/hash-store.mjs';
 import { packageHash } from '../../../scripts/site/package-id.mjs';
+
+// stat крізь підміну: тест повторного номера inode (ext4 одразу віддає звільнений номер новому файлу) — і на Windows.
+const statHook = vi.hoisted(() => ({ fn: null as null | ((file: string, st: fs.Stats | fs.BigIntStats) => fs.Stats | fs.BigIntStats) }));
+vi.mock('node:fs', async (orig) => {
+  const real = await orig<typeof import('node:fs')>();
+  const wrap =
+    <F extends (...a: never[]) => unknown>(f: F) =>
+    (...a: Parameters<F>) => {
+      const st = f(...a) as fs.Stats | fs.BigIntStats | undefined;
+      return statHook.fn && st ? statHook.fn(String(a[0]), st) : st;
+    };
+  const statSync = wrap(real.statSync);
+  const lstatSync = wrap(real.lstatSync);
+  return { ...real, default: { ...real, statSync, lstatSync }, statSync, lstatSync };
+});
+/** Той самий stat з іншими полями. */
+const withFields = <T extends object>(st: T, over: Partial<Record<keyof T, unknown>>): T => Object.assign(Object.create(Object.getPrototypeOf(st)), st, over);
 
 const require = createRequire(import.meta.url);
 const hook = require('../../../scripts/site/wrangler-hash-hook.cjs') as {
@@ -175,6 +192,51 @@ describe('хеш ассета і хук wrangler', () => {
     expect(hashesOf(f)).toEqual({ sha256: '5'.repeat(64), asset: '6'.repeat(32) });
     expect(hashStats().reads).toBe(0);
   });
+
+  // run 51386388922: 19 файлів, щойно завантажених з хоста, дістали номери inode звільнених заглушок і вважалися заглушками.
+  // Тут заглушку видалено без відома сховища (як rmSync теки), а новий справжній файл бачить її номер inode — він не
+  // заглушка ні для isPlaceholder, ні для hashesOf, ні для мапи wrangler; інша, жива заглушка й посилання на неї — так.
+  // Обидві гілки ознаки (поза Windows — права 000, на Windows — час створення).
+  for (const platform of ['win32', 'linux'] as const) {
+    it(`номер inode заглушки в справжнього файлу — не заглушка; заглушка й посилання на неї — так (${platform})`, async () => {
+      const was = Object.getOwnPropertyDescriptor(process, 'platform')!;
+      Object.defineProperty(process, 'platform', { value: platform });
+      try {
+        const ph = path.join(tmp, 'live', 'a.js');
+        registerPlaceholder(ph, { size: 3, sha256: 'a'.repeat(64), asset: 'b'.repeat(32) });
+        const phSt = fs.statSync(ph, { bigint: true });
+        const gone = path.join(tmp, 'live', 'gone.js');
+        registerPlaceholder(gone, { size: 3, sha256: 'c'.repeat(64), asset: 'd'.repeat(32) });
+        const goneSt = fs.statSync(gone, { bigint: true });
+        fs.rmSync(path.join(tmp, 'live', 'gone.js'), { force: true });
+        const link = path.join(tmp, 'step2', 'a-link.js');
+        fs.mkdirSync(path.dirname(link), { recursive: true });
+        fs.linkSync(ph, link);
+        const real = put('step2/b.js', 'abc');
+        const realIno = fs.statSync(real, { bigint: true }).ino;
+        statHook.fn = (_file, st) => {
+          const big = typeof st.ino === 'bigint';
+          // справжній файл — з номером заглушки; заглушка поза Windows має права 000 (тут їх показує підміна)
+          if (BigInt(st.ino) === realIno) return withFields(st, { dev: big ? goneSt.dev : Number(goneSt.dev), ino: big ? goneSt.ino : Number(goneSt.ino) });
+          if (platform === 'linux' && BigInt(st.ino) === phSt.ino) return withFields(st, { mode: big ? 0o100000n : 0o100000 });
+          return st;
+        };
+        expect(isPlaceholder(real)).toBe(false);
+        expect(hashesOf(real)).toEqual({ sha256: createHash('sha256').update('abc').digest('hex'), asset: assetHash(Buffer.from('abc'), real) });
+        expect(isPlaceholder(ph)).toBe(true);
+        expect(isPlaceholder(link)).toBe(true);
+        expect(hashesOf(link)).toEqual({ sha256: 'a'.repeat(64), asset: 'b'.repeat(32) });
+        const env = await wranglerEnv(path.join(tmp, 'step2'), path.join(tmp, 'map.json'), {});
+        const map = JSON.parse(fs.readFileSync(env.T2F_ASSET_HASHES!, 'utf8'));
+        expect(map[path.resolve(real)].p).toBeUndefined();
+        expect(map[path.resolve(real)].h).toBe(assetHash(Buffer.from('abc'), real));
+        expect(map[path.resolve(link)]).toMatchObject({ h: 'b'.repeat(32), p: 1 });
+      } finally {
+        statHook.fn = null;
+        Object.defineProperty(process, 'platform', was);
+      }
+    });
+  }
 
   it('перевірка завантаження стоїть у wrangler до черги завантаження; заглушку — зупинка, справжній файл — так', () => {
     const src = fs.readFileSync(WRANGLER_CLI, 'utf8');
