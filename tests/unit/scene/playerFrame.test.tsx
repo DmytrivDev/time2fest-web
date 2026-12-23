@@ -93,7 +93,7 @@ describe('головна: рамка першого поясу', () => {
     ),
   );
 
-  it('обличчя першого поясу — Кірітіматі; у HTML назва, прапор, заповнювач і <img> без src (його ставить скрипт)', () => {
+  it('обличчя першого поясу — Кірітіматі; у HTML назва, прапор, заповнювач, <img> з src і preload (як на сторінці країни)', () => {
     expect(frame.place.event.countryIso).toBe('KI');
     expect(frame.before).toBe(firstFace(data)!.firstMidnightMs);
     expect(html).toContain(`${frame.place.country!.name.uk} · `);
@@ -101,33 +101,30 @@ describe('головна: рамка першого поясу', () => {
     expect(html).toContain('data-first-frame=""');
     const img = /<img[^>]*data-first-scene-img=""[^>]*>/.exec(html)?.[0];
     expect(img).toBeTruthy();
-    expect(attr(img!, 'src')).toBeNull();
-    // Сцену першого поясу не просить React (вона правильна лише до першої півночі): preload — лише скрипт `FirstSceneEarly`.
-    expect(html).not.toMatch(/<link rel="preload"[^>]*KI-utc/);
+    // 2026-12-23: картинка й preload — у статичному HTML (сканер попереднього завантаження бачить їх одразу; сцена головної
+    // на Fast 3G — ~3 с, а не 6–9 с, поки скрипт чекав стилів сторінки).
+    const want = sceneImage(kitSceneOfEvent(data, frame.place.event.id)!, '100vw');
+    expect(attr(img!, 'src')).toBe(want.src);
+    expect(attr(img!, 'srcSet') ?? attr(img!, 'srcset')).toBe(want.srcSet);
+    const preload = /<link rel="preload"[^>]*KI-utc[^>]*>/.exec(html)?.[0];
+    expect(preload, 'preload of the first-zone scene').toBeTruthy();
+    expect(attr(preload!, 'imageSrcSet') ?? attr(preload!, 'imagesrcset')).toBe(want.srcSet);
   });
 
-  it('скрипт рамки: до першої півночі — ті самі srcset/sizes, що в preload; після — рамку ховає, картинки немає', () => {
+  it('скрипт рамки головної: до першої півночі нічого не робить; після — рамку ховає', () => {
     const scene = kitSceneOfEvent(data, frame.place.event.id)!;
     const want = sceneImage(scene, '100vw');
     const js = firstFrameScript(want, { before: frame.before });
-    const preload = firstSceneScript('100vw', data)!;
-    expect(preload).toContain(JSON.stringify(want.srcSet));
     const realNow = Date.now;
     try {
-      document.body.innerHTML = '<section data-scene=""><span data-first-frame=""><img data-first-scene-img=""><script></script></span></section>';
-      const img = document.querySelector('img')!;
-      const run = () => new Function('document', 'window', 'matchMedia', js.replace('document.currentScript', 'document.querySelector("script")'))(document, window, window.matchMedia);
+      const run = () => new Function('document', 'window', 'matchMedia', js)(document, window, window.matchMedia);
+      const styles = () => [...document.head.querySelectorAll('style')].map((s) => s.textContent).join('');
       Date.now = () => frame.before - 1;
       run();
-      expect(img.getAttribute('srcset')).toBe(want.srcSet);
-      expect(img.getAttribute('sizes')).toBe('100vw');
-      expect(img.getAttribute('src')).toBe(want.src);
-      img.removeAttribute('src');
-      img.removeAttribute('srcset');
+      expect(styles()).not.toContain('[data-first-frame]');
       Date.now = () => frame.before;
       run();
-      expect(img.getAttribute('src')).toBeNull();
-      const style = [...document.head.querySelectorAll('style')].map((s) => s.textContent).join('');
+      const style = styles();
       expect(style).toContain('[data-scene]:has([data-first-frame]){visibility:hidden}');
     } finally {
       Date.now = realNow;

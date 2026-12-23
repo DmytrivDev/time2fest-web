@@ -65,20 +65,25 @@ export function kitArtFramed(scene: SceneFile | undefined, sizes: string, firstO
   if (!KitSceneQuiet) return undefined;
   const r = scene?.wide?.raster ? sceneImage(scene, sizes) : null;
   const first = firstOnly !== undefined;
+  // Картинку ставить скрипт лише там, де її видно не всюди (`/tv/`: телефон сцени не бачить, `media`). Головна — `src` уже
+  // в статичному HTML (2026-12-23), як на сторінці країни: картинку бачить сканер попереднього завантаження, і вона не
+  // чекає, поки стилі сторінки дозволять виконатись вбудованому скрипту (Fast 3G: сцена головної на 6–9 с замість ~3).
+  const scripted = first && !!firstOnly.media;
   return (
     <span aria-hidden="true" data-scene-frame="" {...(first ? { [FIRST_FRAME_ATTR]: '' } : {})} style={FRAME_BOX}>
       {r ? (
         <span style={{ ...FRAME_BOX, background: scene?.wide?.sky ?? '#0c112b' }}>
-          {/* Сцена першого поясу (головна, ТБ, поки час невідомий) правильна лише до першої півночі: тоді `src` ставить скрипт
-              одразу після картинки й лише до `firstBefore`, після — рамку ховає (`firstFrameScript`), і картинка не
-              вантажиться. Той самий `<img>`, що й далі: React лише допише атрибути, нічого не перемонтовується. */}
+          {/* Сцена першого поясу (головна, ТБ, поки час невідомий) правильна лише до першої півночі: після неї рамку ховає
+              скрипт одразу після картинки (`firstFrameScript`), а на `/tv/` він же й ставить `src` — лише до першої півночі
+              й лише там, де сцену видно. Той самий `<img>`, що й далі: React лише змінить атрибути, нічого не перемонтовується. */}
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний растр сцени (статичний експорт, без next/image) */}
           <img
-            {...(first ? { 'data-first-scene-img': '' } : { src: r.src, srcSet: r.srcSet, sizes: r.srcSet ? r.sizes : undefined })}
+            {...(first ? { 'data-first-scene-img': '' } : {})}
+            {...(scripted ? {} : { src: r.src, srcSet: r.srcSet, sizes: r.srcSet ? r.sizes : undefined })}
             alt=""
             fetchPriority="high"
             style={FRAME_IMG}
-            suppressHydrationWarning={first}
+            suppressHydrationWarning={scripted}
           />
           {first ? <script dangerouslySetInnerHTML={{ __html: firstFrameScript(r, firstOnly) }} /> : null}
           <span style={FRAME_SHADE} />
@@ -99,9 +104,10 @@ export interface FirstOnly {
 export const FIRST_FRAME_ATTR = 'data-first-frame';
 
 /**
- * Скрипт одразу після `<img>` рамки першого поясу: до першої півночі — `sizes`, `srcset`, `src` (ті самі, що в preload
- * `FirstSceneEarly`); після — правило в `<head>`, що ховає рамку (`[data-first-frame]`): сцена, назва й прапор першого поясу
- * тоді неправда. Атрибут знімає сам React, щойно час відомий (рамка стає звичайною), тож правило далі нічого не ховає.
+ * Скрипт одразу після `<img>` рамки першого поясу: після першої півночі — правило в `<head>`, що ховає рамку
+ * (`[data-first-frame]`): сцена, назва й прапор першого поясу тоді неправда. Атрибут знімає сам React, щойно час відомий
+ * (рамка стає звичайною), тож правило далі нічого не ховає. З `media` (`/tv/`) — ще й до першої півночі ставить `sizes`,
+ * `srcset`, `src` (ті самі, що в preload `FirstSceneEarly`), лише якщо `media` збігається; без `media` вони вже в HTML.
  */
 export function firstFrameScript(img: { src: string; srcSet?: string; sizes?: string }, { before, media }: FirstOnly): string {
   const set = [
@@ -110,7 +116,9 @@ export function firstFrameScript(img: { src: string; srcSet?: string; sizes?: st
   ].join('');
   // Уся сцена (`CountdownScene`, `TvScene` — обидві з `data-scene`): назва й прапор першого поясу теж неправда.
   const hide = JSON.stringify(`[data-scene]:has([${FIRST_FRAME_ATTR}]){visibility:hidden}`);
-  return `(function(){var s=document.currentScript,i=s&&s.previousElementSibling;if(!i)return;if(Date.now()<${before}){${media ? `if(window.matchMedia&&matchMedia(${JSON.stringify(media)}).matches){${set}}` : set}}else{var t=document.createElement("style");t.textContent=${hide};document.head.appendChild(t)}})()`;
+  const after = `var t=document.createElement("style");t.textContent=${hide};document.head.appendChild(t)`;
+  if (!media) return `(function(){if(Date.now()>=${before}){${after}}})()`;
+  return `(function(){var s=document.currentScript,i=s&&s.previousElementSibling;if(!i)return;if(Date.now()<${before}){if(window.matchMedia&&matchMedia(${JSON.stringify(media)}).matches){${set}}}else{${after}}})()`;
 }
 
 /** Сцена набору (немає сцени — синій прямокутник, як на передстартовому сайті); не повний сайт — `undefined`. */
@@ -141,8 +149,9 @@ export function kitSceneProps(
 ): { artNode?: ReactNode; artWide?: { sky?: string; water?: string } } {
   if (!scene || !KitSceneLazy) return {};
   // Сцена на місці плеєра (сторінка країни, ТБ, вікна кімнати) — видима: картинку просимо одразу, не чекаючи шматка сцени.
-  // Рамка першого поясу — без: її preload ставить скрипт `FirstSceneEarly` лише до першої півночі.
-  if (sizes && !opts.first) preloadKitScene(scene, sizes);
+  // Рамка першого поясу на `/tv/` (`media`) — без: її preload ставить скрипт `FirstSceneEarly` лише до першої півночі й лише
+  // там, де сцену видно. Головна — так само, як сторінка країни (після першої півночі картинка першого поясу — зайві 14–51 КБ).
+  if (sizes && !opts.first?.media) preloadKitScene(scene, sizes);
   // `framed` — сцена плеєра: картинка вже в статичному HTML (`kitArtFramed`).
   const artNode = opts.framed && sizes ? kitArtFramed(scene, sizes, opts.first) : kitArt(scene, sizes);
   return { artNode, ...(scene.wide ? { artWide: scene.wide } : {}) };

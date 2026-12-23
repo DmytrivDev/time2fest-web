@@ -1,5 +1,4 @@
 import { HomeLive } from '@/components/home/HomeLive';
-import { FirstSceneEarly } from '@/components/scene/FirstSceneEarly';
 import type { Metadata } from 'next';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
@@ -23,8 +22,6 @@ export default function LivePage() {
   return (
     <>
       <SiteJsonLd page="home" />
-      {/* Сцена плеєра в HTML з самого початку (холодне відкриття, 2026-12-22): `sizes` — як у сцени `PlayerBlock`. */}
-      <FirstSceneEarly sizes="100vw" />
       <HomeLive festive={FULL_SITE_BUILD ? siteData(SITE_LOCALE) : null} />
     </>
   );

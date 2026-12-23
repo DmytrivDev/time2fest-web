@@ -114,8 +114,8 @@ describe('рамка першого поясу й годинник пристр�
   it('годинник пристрою поспішає (каже «після», насправді — до): рамку сховано, після JS — сцена Кірітіматі видима', async () => {
     const serverNow = frame.before - 9 * DAY;
     const { container, errors, beforeHydration } = await openWithDeviceClock(ki, frame.before + DAY, serverNow);
-    // До JS: картинки немає, правило ховає рамку.
-    expect(beforeHydration).toEqual({ src: null, hidden: true });
+    // До JS: картинка першого поясу вже в HTML (2026-12-23), але правило ховає рамку.
+    expect(beforeHydration).toEqual({ src: kiScene.src, hidden: true });
     // Після JS: `data-first-frame` знято — правило більше нічого не ховає; картинку поставив React.
     expect(container.querySelector('[data-first-frame]')).toBeNull();
     expect(container.querySelector('[data-scene]:has([data-first-frame])')).toBeNull();
@@ -131,6 +131,6 @@ describe('рамка першого поясу й годинник пристр�
     const { container, beforeHydration } = await openWithDeviceClock(ki, serverNow, serverNow);
     expect(beforeHydration.src).toBe(kiScene.src);
     expect(frameImg(container)!.getAttribute('src')).toBe(kiScene.src);
-    expect(firstFrameScript(kiScene, { before: frame.before })).toContain(`Date.now()<${frame.before}`);
+    expect(firstFrameScript(kiScene, { before: frame.before })).toContain(`Date.now()>=${frame.before}`);
   });
 });
