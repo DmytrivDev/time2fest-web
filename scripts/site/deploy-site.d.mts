@@ -12,6 +12,8 @@ export declare function parseArgs(argv: string[]): {
   dryRun: boolean;
   takeFrom: string | undefined;
   previous: { rehearsal?: string; production?: string };
+  previousRecord: { rehearsal?: string; production?: string };
+  productionOnly: boolean;
   singleStep: boolean;
   previousWorkerCommit: string | undefined;
   toolingAhead: boolean;

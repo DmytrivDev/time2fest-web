@@ -5,23 +5,28 @@
 //   node scripts/site/deploy-watch.mjs [--origin https://rehearsal.time2fest.com] [--pages /,/uk/]
 //                                      [--duration 900] [--interval 2] [--log <file.jsonl>] [--until-file <path>]
 // --until-file: зупинитися, щойно файл з'явиться (кінець викладання в workflow), і підбити підсумок.
+// --builds <a,b>: збірки, між якими йде викладання (record.json чи тека пакета); мітка сторінки тоді — package-id тієї
+// збірки, де є ВСІ її шматки й стилі (`pkg:<sha12>`, обидві — `pkg:a+b`); без них — `set:<хеш>` повного набору.
 // Код виходу: 0 — жодного не-200 на шматках і сторінках; 1 — були; 2 — помилка аргументів.
 // Нічого не змінює: лише GET.
-import { appendFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { staticRefs } from './deploy-steps.mjs';
+import { servedFiles, staticRefs } from './deploy-steps.mjs';
+import { PACKAGE_ID_FILE, walk } from './package-id.mjs';
 
 export const DEFAULT_ORIGIN = 'https://rehearsal.time2fest.com';
 
 /**
- * @typedef {{ origin: string, pages: string[], durationS: number, intervalS: number, logFile: string | null, untilFile: string | null }} WatchArgs
+ * @typedef {{ origin: string, pages: string[], durationS: number, intervalS: number, logFile: string | null, untilFile: string | null, builds: string[] }} WatchArgs
+ * @typedef {{ id: string, files: Set<string> }} KnownBuild
  * @typedef {{ t: string, page: string, build: string | null, url: string, status: number }} Miss
  */
 
 /** @param {string[]} argv @returns {WatchArgs} */
 export function parseArgs(argv) {
-  const valued = ['--origin', '--pages', '--duration', '--interval', '--log', '--until-file'];
+  const valued = ['--origin', '--pages', '--duration', '--interval', '--log', '--until-file', '--builds'];
   for (let i = 0; i < argv.length; i += 1) {
     const a = String(argv[i]);
     if (!valued.includes(a)) throw new Error(`unknown argument: ${a}`);
@@ -40,21 +45,44 @@ export function parseArgs(argv) {
     if (!Number.isFinite(x) || x <= 0) throw new Error(`${n} must be a positive number`);
     return x;
   };
-  return { origin, pages, durationS: num('--duration', 900), intervalS: num('--interval', 2), logFile: val('--log') ?? null, untilFile: val('--until-file') ?? null };
+  return { origin, pages, durationS: num('--duration', 900), intervalS: num('--interval', 2), logFile: val('--log') ?? null, untilFile: val('--until-file') ?? null, builds: (val('--builds') ?? '').split(',').filter(Boolean) };
 }
 
 /**
- * Мітка збірки сторінки: id збірки Next з `/_next/static/<id>/_buildManifest.js` чи `_ssgManifest.js`, інакше — перший
- * хешований `.css` (щоб розрізнити стару й нову HTML).
- * @param {string[]} refs
+ * Збірка для міток: `record.json` викладання (власні + перенесені файли) чи тека пакета.
+ * @param {string} spec
+ * @returns {KnownBuild}
  */
-export function buildIdOf(refs) {
-  for (const r of refs) {
-    const m = /\/_next\/static\/([^/]+)\/_(?:build|ssg)Manifest\.js$/.exec(r);
-    if (m) return m[1];
+export function loadBuild(spec) {
+  if (statSync(spec).isDirectory()) {
+    const id = (() => {
+      try {
+        return String(JSON.parse(readFileSync(join(spec, PACKAGE_ID_FILE), 'utf8')).sha256);
+      } catch {
+        return spec;
+      }
+    })();
+    return { id, files: new Set(walk(spec)) };
   }
-  const css = refs.filter((r) => r.endsWith('.css')).sort()[0];
-  return css ? `css:${css.slice(css.lastIndexOf('/') + 1)}` : null;
+  const rec = JSON.parse(readFileSync(spec, 'utf8'));
+  return { id: String(rec.packageId.sha256), files: new Set(servedFiles(rec).keys()) };
+}
+
+/**
+ * Мітка збірки сторінки — за ПОВНИМ набором її `/_next/static` (скрипти й стилі), не за одним файлом: однаковий за
+ * вмістом CSS буває в кількох збірках. Відомі збірки (`builds`) — мітка `pkg:<sha12>` тієї, де є всі шматки сторінки
+ * (`pkg:a+b`, якщо в обох; `set:<хеш>?`, якщо в жодній); інакше `set:<8 hex>` відсортованого набору.
+ * @param {string[]} refs
+ * @param {KnownBuild[]} [builds]
+ */
+export function buildIdOf(refs, builds = []) {
+  const set = [...new Set(refs)].sort();
+  if (!set.length) return null;
+  const tag = `set:${createHash('sha256').update(set.join('\n')).digest('hex').slice(0, 8)}`;
+  if (!builds.length) return tag;
+  const rels = set.map((r) => r.replace(/^\//, ''));
+  const owners = builds.filter((b) => rels.every((r) => b.files.has(r))).map((b) => b.id.slice(0, 12));
+  return owners.length ? `pkg:${owners.join('+')}` : `${tag}?`;
 }
 
 /**
@@ -75,7 +103,7 @@ async function get(fetch, url, wantText = false) {
 
 /**
  * Один обхід: кожна сторінка, усі її `/_next/static`, а для `.css` — ще й `url(/_next/static/…)` з тіла.
- * @param {{ fetch: typeof globalThis.fetch, origin: string, pages: string[], now?: () => Date }} o
+ * @param {{ fetch: typeof globalThis.fetch, origin: string, pages: string[], now?: () => Date, builds?: KnownBuild[] }} o
  * @returns {Promise<{ requests: number, misses: Miss[], builds: Record<string, string | null> }>}
  */
 export async function watchRound(o) {
@@ -94,7 +122,7 @@ export async function watchRound(o) {
       continue;
     }
     const refs = staticRefs(p.text);
-    const build = buildIdOf(refs);
+    const build = buildIdOf(refs, o.builds);
     builds[page] = build;
     const queue = [...refs];
     const seen = new Set(queue);
@@ -163,13 +191,22 @@ export async function runWatch(argv, deps = {}) {
     return 2;
   }
   log(`deploy-watch — ${args.origin} ${args.pages.join(' ')} every ${args.intervalS} s for ${args.durationS} s`);
+  /** @type {KnownBuild[]} */
+  let builds;
+  try {
+    builds = args.builds.map(loadBuild);
+  } catch (e) {
+    log(`deploy-watch — --builds: ${e instanceof Error ? e.message : e}`);
+    return 2;
+  }
+  if (builds.length) log(`deploy-watch — labels by package: ${builds.map((b) => b.id.slice(0, 12)).join(', ')}`);
   const start = now();
   const rounds = [];
   /** @type {Record<string, string | null>} */
   let lastBuilds = {};
   while (now() - start < args.durationS * 1000 && !(args.untilFile && existsSync(args.untilFile))) {
     const t0 = now();
-    const r = await watchRound({ fetch, origin: args.origin, pages: args.pages, now: () => new Date(now()) });
+    const r = await watchRound({ fetch, origin: args.origin, pages: args.pages, now: () => new Date(now()), builds });
     rounds.push(r);
     const changed = JSON.stringify(r.builds) !== JSON.stringify(lastBuilds);
     lastBuilds = r.builds;

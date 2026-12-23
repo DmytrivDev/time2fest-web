@@ -27,7 +27,8 @@
 // Режиму «лише production» немає; аварійний відкат — `wrangler rollback` (site-state.md, «Відкат»).
 // Ключ — лише зі змінної `CLOUDFLARE_API_TOKEN`; у вивід і аргументи не потрапляє.
 import { spawn as nodeSpawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -42,6 +43,7 @@ import {
   planWorkerCode,
   prepareWorkerArchive,
   readRecord as readLiveRecord,
+  restoreFromRecord,
   isStatic,
   isToolingPath,
   liveDir,
@@ -90,6 +92,8 @@ export const DEPLOY_RETRY_MS = 20_000;
  *   dryRun: boolean,
  *   takeFrom: string | undefined,
  *   previous: { rehearsal?: string, production?: string },
+ *   previousRecord: { rehearsal?: string, production?: string },
+ *   productionOnly: boolean,
  *   singleStep: boolean,
  *   previousWorkerCommit: string | undefined,
  *   toolingAhead: boolean,
@@ -101,8 +105,16 @@ export const DEPLOY_RETRY_MS = 20_000;
 
 /** @param {string[]} argv @returns {Args} */
 export function parseArgs(argv) {
-  const valued = ['--package', '--take-domain-from', '--previous-rehearsal', '--previous-production', '--previous-worker-commit'];
-  const known = [...valued, '--rehearsal-only', '--allow-branch', '--dry-run', '--single-step', '--tooling-ahead'];
+  const valued = [
+    '--package',
+    '--take-domain-from',
+    '--previous-rehearsal',
+    '--previous-production',
+    '--previous-rehearsal-record',
+    '--previous-production-record',
+    '--previous-worker-commit',
+  ];
+  const known = [...valued, '--rehearsal-only', '--production-only', '--allow-branch', '--dry-run', '--single-step', '--tooling-ahead'];
   for (let i = 0; i < argv.length; i += 1) {
     const a = String(argv[i]);
     if (!known.includes(a)) throw new Error(`unknown argument: ${a}`);
@@ -119,12 +131,19 @@ export function parseArgs(argv) {
     dryRun: argv.includes('--dry-run'),
     takeFrom: val('--take-domain-from'),
     previous: { rehearsal: val('--previous-rehearsal'), production: val('--previous-production') },
+    previousRecord: { rehearsal: val('--previous-rehearsal-record'), production: val('--previous-production-record') },
+    productionOnly: argv.includes('--production-only'),
     singleStep: argv.includes('--single-step'),
     previousWorkerCommit: val('--previous-worker-commit'),
     toolingAhead: argv.includes('--tooling-ahead'),
   };
   if (args.allowBranch && !args.rehearsalOnly) throw new Error('--allow-branch only with --rehearsal-only: a branch commit never goes to time2fest.com');
-  if (args.rehearsalOnly && args.previous.production) throw new Error('--previous-production with --rehearsal-only: production is not deployed');
+  if (args.rehearsalOnly && (args.previous.production || args.previousRecord.production)) throw new Error('--previous-production with --rehearsal-only: production is not deployed');
+  if (args.rehearsalOnly && args.productionOnly) throw new Error('--rehearsal-only and --production-only together');
+  if (args.productionOnly && (args.previous.rehearsal || args.previousRecord.rehearsal)) throw new Error('--previous-rehearsal with --production-only: the mirror is not deployed');
+  for (const t of /** @type {const} */ (['rehearsal', 'production'])) {
+    if (args.previous[t] && args.previousRecord[t]) throw new Error(`--previous-${t} and --previous-${t}-record together`);
+  }
   return args;
 }
 
@@ -237,7 +256,7 @@ export async function deploySite(argv, deps = {}) {
   const root = deps.root ?? ROOT;
   const moratorium = deps.moratorium ?? MORATORIUM;
   const attempts = deps.attempts ?? SMOKE_ATTEMPTS;
-  const stateDir = deps.stateDir ?? join(root, STATE_DIR);
+  let stateDir = deps.stateDir ?? join(root, STATE_DIR);
 
   /** @type {Args} */
   let args;
@@ -249,13 +268,17 @@ export async function deploySite(argv, deps = {}) {
   }
   // GitHub Actions (рішення власника 2026-12-23, .github/workflows/deploy-site.yml): запису на раннері немає, тож жива
   // збірка дається явно (--previous-rehearsal з артефактів її прогону CI) і звіряється з хостом; лише дзеркало.
+  // Production з CI — лише --production-only (дзеркало вже має цей пакет), з окремим підтвердженням у workflow.
   const inCi = env.GITHUB_ACTIONS === 'true' || env.CI === 'true';
-  if (inCi && !args.rehearsalOnly) {
-    err('deploy:site — refused: production from GitHub Actions is not enabled in this version (--rehearsal-only)');
+  if (inCi && !args.rehearsalOnly && !args.productionOnly) {
+    err('deploy:site — refused: on a CI runner one host per run: --rehearsal-only or --production-only');
     return 2;
   }
-  if (inCi && (args.singleStep || !args.previous.rehearsal)) {
-    err('deploy:site — refused: on a CI runner there is no record; give the live build with --previous-rehearsal <dir> (its CI artifacts). No blind deploy, no --single-step');
+  const ciTarget = args.productionOnly ? 'production' : 'rehearsal';
+  if (inCi && (args.singleStep || !(args.previous[ciTarget] || args.previousRecord[ciTarget]))) {
+    err(
+      `deploy:site — refused: on a CI runner there is no record; give the live build with --previous-${ciTarget} <dir> or --previous-${ciTarget}-record <record.json>. No blind deploy, no --single-step`,
+    );
     return 2;
   }
   const git = async (/** @type {string[]} */ a) => run('git', a, { cwd: root, env, capture: true });
@@ -364,7 +387,41 @@ export async function deploySite(argv, deps = {}) {
 
   // ---- 2b. два кроки на кожен хост: план і теки (до будь-якого викладання) ----
   /** @type {Array<'rehearsal' | 'production'>} */
-  const targets = args.rehearsalOnly ? ['rehearsal'] : ['rehearsal', 'production'];
+  const targets = args.rehearsalOnly ? ['rehearsal'] : args.productionOnly ? ['production'] : ['rehearsal', 'production'];
+  // --production-only: дзеркало вже віддає саме цей пакет (перевірене попереднім викладанням) — інакше відмова.
+  if (args.productionOnly) {
+    const r = await fetch(`${REHEARSAL_ORIGIN}/${PACKAGE_ID_FILE}`, { headers: { 'cache-control': 'no-cache' } }).catch(() => null);
+    const sha = r && r.status === 200 ? (await r.json().catch(() => null))?.sha256 : null;
+    if (sha !== id.sha256 && refuse(`--production-only: ${REHEARSAL_ORIGIN} serves ${String(sha).slice(0, 12)}, not this package ${id.sha256.slice(0, 12)}; deploy the mirror first`)) return 2;
+  }
+  // Жива збірка з запису (GitHub Actions): тека-заглушки з хешами запису, звірена з хостом. У --dry-run — у тимчасовій
+  // теці поза репозиторієм.
+  if (args.previousRecord.rehearsal || args.previousRecord.production) {
+    if (args.dryRun) stateDir = mkdtempSync(join(tmpdir(), 't2f-deploy-dry-'));
+    for (const target of targets) {
+      const f = args.previousRecord[/** @type {'rehearsal' | 'production'} */ (target)];
+      if (!f) continue;
+      const origin = target === 'rehearsal' ? REHEARSAL_ORIGIN : PRODUCTION_ORIGIN;
+      /** @type {any} */
+      let rec;
+      try {
+        rec = JSON.parse(readFileSync(resolve(root, f), 'utf8'));
+      } catch (e) {
+        err(`deploy:site — refused: --previous-${target}-record ${f}: ${e instanceof Error ? e.message : e}`);
+        return 2;
+      }
+      if (rec?.env !== target) {
+        err(`deploy:site — refused: --previous-${target}-record is a record of ${rec?.env}`);
+        return 2;
+      }
+      const v = await restoreFromRecord({ stateDir, rec, fetch, origin });
+      if (!v.ok) {
+        err(`deploy:site — refused: --previous-${target}-record is not what ${origin} serves: ${v.reason}`);
+        return 2;
+      }
+      log(`deploy:site — ${target}: live build from its record (package ${rec.packageId.sha256.slice(0, 12)}, ${servedFiles(rec).size} files as hash-only placeholders; ${v.checked} /_next/static files checked against ${origin})`);
+    }
+  }
   /**
    * @typedef {{ mode: 'single' }
    *   | { mode: 'two', live: LiveRecord, bootstrap: { dir: string, files: Map<string, string> } | null,
@@ -730,7 +787,7 @@ export async function deploySite(argv, deps = {}) {
   };
 
   // ---- 3–4. дзеркало ----
-  const r = await deployTarget('rehearsal');
+  const r = args.productionOnly ? { code: 0, servedHash: id.sha256 } : await deployTarget('rehearsal');
   if (r.code !== 0) {
     err('deploy:site — rehearsal deploy or smoke failed; production untouched');
     return 1;
