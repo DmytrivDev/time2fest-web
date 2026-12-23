@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cssRuleParts, htmlElements, orderConflict } from './css-order-conflict.mjs';
 
 function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
@@ -91,24 +92,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) proce
  * normalised. Used to tell a chunk regrouping (same rules, other file names) from a real change of styles.
  */
 export function cssRules(css) {
-  const out = [];
-  const stack = [];
-  let buf = '';
-  const clean = (s) => s.replace(/\s+/g, ' ').trim();
-  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
-    if (ch === '{') {
-      stack.push(clean(buf));
-      buf = '';
-    } else if (ch === '}') {
-      const sel = stack.pop() ?? '';
-      if (buf.trim()) out.push([...stack, sel].join(' ') + '{' + clean(buf) + '}');
-      buf = '';
-    } else if (ch === ';' && !stack.length) {
-      if (buf.trim()) out.push(clean(buf) + ';');
-      buf = '';
-    } else buf += ch;
-  }
-  return out;
+  return cssRuleParts(css).map((r) => r.text);
 }
 
 /**
@@ -119,8 +103,8 @@ export function cssRules(css) {
 export const modulePrefixes = (rule) =>
   [...rule.matchAll(/(?:\.|@keyframes\s+)(_?[A-Za-z0-9-]{6})_[A-Za-z]/g)].map((m) => m[1]);
 
-/** Rules per page: the page's stylesheets read from the build folder, in link order. */
-function pageRules(outDir, fp, cache) {
+/** Rules per page: the page's stylesheets read from the build folder, in link order. `parts` collects rule text → structure. */
+function pageRules(outDir, fp, cache, parts) {
   const res = {};
   for (const [page, items] of Object.entries(fp)) {
     res[page] = items.flatMap((href) => {
@@ -132,7 +116,9 @@ function pageRules(outDir, fp, cache) {
         } catch {
           css = 'missing:' + href;
         }
-        cache.set(href, cssRules(css));
+        const list = cssRuleParts(css);
+        for (const r of list) if (!parts.has(r.text)) parts.set(r.text, r);
+        cache.set(href, list.map((r) => r.text));
       }
       return cache.get(href);
     });
@@ -144,13 +130,17 @@ function pageRules(outDir, fp, cache) {
  * Compare two builds by CSS content when the link fingerprints differ. Passes when only the chunk grouping changed:
  *  1. every rule of the base build is in the head build, unchanged (with its @media context), and the head build adds
  *     only rules of NEW CSS modules (all their module prefixes absent from the base build);
- *  2. on every page, no element carries classes of two CSS modules whose order flipped (the cascade is the same for it).
+ *  2. on every page, no element carries classes of two CSS modules whose order flipped in a way that can matter for it:
+ *     a rule of each module may apply to the element and both declare a conflicting property with equal importance and
+ *     equal specificity (or sit in different @layer contexts), and the two rules swapped places. Anything that can't be
+ *     parsed counts as a conflict (`css-order-conflict.mjs`).
  * A page may lose rules of a module it does not import (Next loads CSS by import graph; a looser chunk merged it in).
  * Returns `{ ok, lines }` for the report.
  */
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
-  const a = pageRules(baseDir, fpA, new Map());
-  const b = pageRules(headDir, fpB, new Map());
+  const parts = new Map();
+  const a = pageRules(baseDir, fpA, new Map(), parts);
+  const b = pageRules(headDir, fpB, new Map(), parts);
   const all = (x) => new Set(Object.values(x).flat());
   const ra = all(a);
   const rb = all(b);
@@ -191,11 +181,30 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
     } catch {
       // no page — nothing to clash
     }
-    const elements = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1]);
-    const clash = flipped.filter(([m, n]) => elements.some((c) => c.includes(m + '_') && c.includes(n + '_')));
+    const elements = htmlElements(html);
+    const lastPos = (rules) => {
+      const pos = new Map();
+      rules.forEach((r, i) => pos.set(r, i));
+      return pos;
+    };
+    const posA = lastPos(a[page]);
+    const posB = lastPos(b[page]);
+    const structured = b[page].map((t) => parts.get(t)).filter(Boolean);
+    const carries = (el, m) => el.classes.some((c) => c.startsWith(m + '_'));
+    const clash = [];
+    for (const [m, n] of flipped) {
+      for (const el of elements) {
+        if (!carries(el, m) || !carries(el, n)) continue;
+        const reason = orderConflict(m, n, el, structured, posA, posB, modulePrefixes);
+        if (reason) {
+          clash.push(`(${m}/${n}): ${reason}`);
+          break;
+        }
+      }
+    }
     if (clash.length) {
       orderPages += 1;
-      if (orderPages <= 10) lines.push(`order of CSS modules changed on one element: ${page} (${clash.map((x) => x.join('/')).join(', ')})`);
+      if (orderPages <= 10) lines.push(`order of CSS modules changed on one element: ${page} ${clash.join(', ')}`);
     }
   }
   const newPrefixes = [...new Set(added.filter(isNew).flatMap(modulePrefixes))];
