@@ -169,7 +169,6 @@ describe('Cloudflare mail adapter: request (docs: email-service/api/send-emails/
       text: 'text body',
       html: '<p>html body</p>',
       headers: {
-        'Message-ID': '<mail-id-2@mail.time2fest.com>',
         'List-Unsubscribe': '<https://time2fest.com/u/abc>',
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
       },
@@ -183,12 +182,10 @@ describe('Cloudflare mail adapter: request (docs: email-service/api/send-emails/
     expect(p.headers).toBeUndefined();
   });
 
-  it('a sign-in code keeps its headers (Message-ID, idempotency, auto-submitted)', async () => {
+  it('a sign-in code sends only the headers Cloudflare accepts: one foreign header refuses the whole mail (400, 10202)', async () => {
     await cf().send(codeMail());
     const h = got[0]!.body.headers as Record<string, string>;
-    expect(h['Message-ID']).toBe('<mail-id-1@mail.time2fest.com>');
-    expect(h['Auto-Submitted']).toBe('auto-generated');
-    expect(h['X-Entity-Ref-ID']).toBe('mail-id-1');
+    expect(h).toEqual({ 'Auto-Submitted': 'auto-generated', 'X-Entity-Ref-ID': 'mail-id-1' });
     expect(String(got[0]!.body.text)).toContain('482913');
   });
 

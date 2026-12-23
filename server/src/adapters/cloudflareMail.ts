@@ -39,6 +39,23 @@ type Address = string | { address: string; name?: string };
 
 const FROM = 'from';
 const REPLY_TO = 'reply-to';
+/**
+ * Власні заголовки, які Cloudflare приймає (/email-service/reference/headers/), крім `X-*`. Один чужий заголовок
+ * відхиляє ВЕСЬ лист (HTTP 400, 10202); `Message-ID`, `Date` тощо ставить сам Cloudflare — тож зайві не надсилаються.
+ */
+const ALLOWED_HEADERS = new Set([
+  'in-reply-to',
+  'references',
+  'list-unsubscribe',
+  'list-unsubscribe-post',
+  'list-id',
+  'list-help',
+  'precedence',
+  'auto-submitted',
+  'content-language',
+  'importance',
+]);
+const headerAllowed = (lower: string): boolean => lower.startsWith('x-') || ALLOWED_HEADERS.has(lower);
 /** Документований шаблон поля `address`: лише друковані ASCII. */
 const PRINTABLE_ASCII = /^[\x20-\x7E]+$/;
 const PLAIN_ADDRESS = /^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",]+$/;
@@ -120,7 +137,7 @@ export function buildCloudflarePayload(msg: MailMessage, replyToDefault?: string
     const lower = k.toLowerCase();
     if (lower === FROM) from = v;
     else if (lower === REPLY_TO) replyTo = v;
-    else headers[k] = v;
+    else if (headerAllowed(lower)) headers[k] = v;
   }
   return {
     ...(from !== undefined ? { from: addressOf(from) } : {}),
