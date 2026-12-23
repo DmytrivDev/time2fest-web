@@ -55,6 +55,6 @@ describe('галочка = пункт умов', () => {
 
   it('найновіша версія текстів у контракті = дата редакції (edition.json)', () => {
     expect(LEGAL_TEXT_VERSIONS.at(-1)).toBe(edition.date);
-    expect(edition.date).toBe('2026-12-23');
+    expect(edition.date).toBe('2026-12-24');
   });
 });
