@@ -13,7 +13,7 @@
  * Згода «Відео з Facebook» пишеться в `guest.consent.facebookVideo` — її ж читає картка плеєра `FacebookConsentCard`.
  */
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { CookieBanner, CookieSettings, type CookieChoices, type CookieVariant } from '@/components/legal/Cookies';
 import { Footer } from '@/components/shell/Footer';
 import { useChatColumn, useHasOverlayManager, useOverlay } from '@/components/shell/OverlayManager';
@@ -246,6 +246,23 @@ export function useReservedBottom(el: HTMLElement | null, active: boolean) {
 }
 
 /**
+ * Плашка одразу над згорнутим чатом (2026-12-23): макет (і плашка) гідратується раніше за сторінку, а `ChatDock` ставить
+ * `html[data-has-chat-dock]` лише своїм ефектом після гідратації сторінки, хоча сам він уже є в статичному HTML. Плашка
+ * з'являлась унизу поверх чату й за кілька секунд підскакувала на 56 px (CLS 0.046 на телефоні з повільною мережею).
+ * Тепер, якщо вікно чату вже в розмітці, той самий атрибут ставимо до першого кадру плашки; `ChatDock` потім ставить його
+ * сам і знімає, коли зникає. Лише портрет: в альбомі згорнутий чат місця внизу не займає (`useChatDockLayout`).
+ */
+export function useEarlyDockLift(active: boolean) {
+  useLayoutEffect(() => {
+    if (!active) return;
+    const html = document.documentElement;
+    if (!html.hasAttribute('data-has-chat-dock') && document.querySelector('[data-chat-dock]')) {
+      html.setAttribute('data-has-chat-dock', '');
+    }
+  }, [active]);
+}
+
+/**
  * В макеті, одразу після посилань-пропусків. Повний сайт (SPEC-22b) — на кожній сторінці: у `(live)` тут, поза ним —
  * з підвалом (`components/shell/Footer`); геометрія — `fullGeometry`.
  */
@@ -267,6 +284,7 @@ export function CookieLayer() {
   const settingsOpen = current?.id === COOKIES_WINDOW_ID || fallbackOpen;
   const visible = hydrated && (!answered || failed) && !settingsOpen;
   const { box, overVideo, video } = useBarGeometry(el, column, visible);
+  useEarlyDockLift(FULL_SITE_BUILD && visible && !column && !landscape);
   useReservedBottom(el, visible);
 
   // Без менеджера вікон (поза `(live)`) налаштування — бічне вікно тут (кнопка й у підвалі, тож і без плашки).
