@@ -65,7 +65,7 @@ jobs:
       - name: Cloudflare token (read-only check)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }} # not a secret (infra/cloudflare/site-state.md)
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::secret CLOUDFLARE_API_TOKEN is missing in environment site-deploy"; exit 1; }
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID (variable or secret) is missing in environment site-deploy"; exit 1; }
@@ -105,7 +105,7 @@ jobs:
       - name: Deploy (two steps) with the watcher
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }} # not a secret (infra/cloudflare/site-state.md)
         run: |
           mkdir -p watch
           args=(--rehearsal-only --allow-branch --package out-new --previous-rehearsal out-live)
