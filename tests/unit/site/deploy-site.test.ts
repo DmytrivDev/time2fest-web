@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { deploySite, parseArgs, PRODUCTION_ORIGIN, REHEARSAL_ORIGIN } from '../../../scripts/site/deploy-site.mjs';
 import { readRecord, recordLive } from '../../../scripts/site/deploy-steps.mjs';
 import { packageHash, writePackageId } from '../../../scripts/site/package-id.mjs';
-import { assetHash, filesOf } from '../../../scripts/site/hash-store.mjs';
+import { assetHash, filesOf, isPlaceholder } from '../../../scripts/site/hash-store.mjs';
 
 const HEAD = 'a'.repeat(40);
 const OLD_COMMIT = 'c'.repeat(40);
@@ -85,6 +85,8 @@ interface Opts {
 
 function harness(hash: string, o: Opts = {}) {
   const events: string[] = [];
+  /** Скільки заглушок у теці кожного виклику wrangler. */
+  const placeholders: string[] = [];
   /** Хости, куди вже викладено нову збірку (крок 2 чи одним кроком). */
   const deployedTo = new Set<string>();
   let t = 0;
@@ -111,6 +113,8 @@ function harness(hash: string, o: Opts = {}) {
       const mapFile = opts?.env?.T2F_ASSET_HASHES;
       if (!mapFile || !String(opts?.env?.NODE_OPTIONS).includes('wrangler-hash-hook.cjs')) throw new Error('wrangler without prepared hashes');
       const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
+      // скільки заглушок у теці, яку бачить wrangler (крок 2 — завжди 0)
+      placeholders.push(`${assets} ${filesOf(assetsDir).filter((f) => isPlaceholder(f)).length}`);
       for (const f of filesOf(assetsDir)) {
         const e = map[path.resolve(f)];
         // заглушки живої збірки (запис): хеш з запису, байтів немає — їх і не читаємо
@@ -152,6 +156,7 @@ function harness(hash: string, o: Opts = {}) {
   const logs: string[] = [];
   return {
     events,
+    placeholders,
     logs,
     deps: {
       run,
@@ -572,6 +577,31 @@ describe('deploy:site', () => {
       expect(rec?.packageId.sha256).toBe(hash);
       expect(Object.keys(rec?.assets ?? {}).sort()).toEqual([...Object.keys(rec?.files ?? {}), ...(rec?.carried ?? []).map((c) => c.path)].sort());
       expect(h.logs.join('\n')).toMatch(/live build from its record \(package [0-9a-f]{12}, \d+ files as hash-only placeholders; 1 \/_next\/static files checked/);
+      // крок 1 іде на заглушках, крок 2 — лише справжні байти: перенесений old.js завантажено з хоста й звірено з записом
+      expect(h.placeholders).toEqual([expect.stringMatching(/^step1 [1-9]\d*$/), 'step2 0']);
+      expect(h.logs.join('\n')).toMatch(/rehearsal: 1 carried files of the live build fetched from https:\/\/rehearsal\.time2fest\.com and checked against the record/);
+    });
+
+    it('крок 2 з запису: перенесений файл на хості інший чи не 200 — відмова до будь-якого викладання', async () => {
+      const a = withRecord();
+      // перший запит old.js — перевірка живої збірки (збігається), другий — байти для кроку 2
+      const second = (bad: () => Response) => {
+        let n = 0;
+        return (o: string, p: string, e: string[]) => (p === '/_next/static/chunks/old.js' && o === REHEARSAL_ORIGIN && ++n === 2 ? bad() : a.serve(o, p, e));
+      };
+      const argv = ['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'];
+      const env = { ...ENV, GITHUB_ACTIONS: 'true' };
+      const tampered = harness(a.hash, { serve: second(() => new Response('OLx')) });
+      expect(await deploySite(argv, { ...tampered.deps, env, root: a.root })).toBe(2);
+      expect(tampered.logs.join('\n')).toMatch(/step 2 needs the real bytes .*old\.js: live bytes differ from the record \(sha256\)\. Nothing was uploaded/);
+      const longer = harness(a.hash, { serve: second(() => new Response('OLD!')) });
+      expect(await deploySite(argv, { ...longer.deps, env, root: a.root })).toBe(2);
+      expect(longer.logs.join('\n')).toMatch(/old\.js: live size 4, the record says 3/);
+      const gone = harness(a.hash, { serve: second(() => new Response('nope', { status: 404 })) });
+      expect(await deploySite(argv, { ...gone.deps, env, root: a.root })).toBe(2);
+      expect(gone.logs.join('\n')).toMatch(/old\.js → 404/);
+      expect(deploys([...tampered.events, ...longer.events, ...gone.events])).toEqual([]);
+      expect(fs.existsSync(path.join(a.root, 'out-deploy', 'rehearsal', 'carried-bytes'))).toBe(false);
     });
 
     it('запис не збігається з хостом (інший пакет, інші байти шматка) чи без assets — відмова до викладання', async () => {

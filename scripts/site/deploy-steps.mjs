@@ -528,6 +528,56 @@ export async function verifyAgainstLive(o) {
   return { ok: true, checked: refs.size };
 }
 
+/**
+ * Справжні байти файлів живої збірки з хоста (для кроку 2 в режимі запису: там лише справжні файли, жодної заглушки).
+ * Кожен файл: 200, той самий розмір, sha256 і хеш ассета, що в записі; інакше — відмова, у теці нічого не лишається.
+ * Паралельно, `concurrency` запитів одночасно.
+ * @param {{ fetch: typeof globalThis.fetch, origin: string, dir: string,
+ *   files: { path: string, sha256: string, asset: string, size: number }[], concurrency?: number }} o
+ * @returns {Promise<{ ok: true, files: Map<string, string>, bytes: number } | { ok: false, reason: string }>}
+ */
+export async function fetchLiveBytes(o) {
+  rmSync(o.dir, { recursive: true, force: true });
+  const headers = { 'user-agent': 't2f-deploy-site', 'cache-control': 'no-cache' };
+  /** @type {Map<string, string>} */
+  const files = new Map();
+  /** @type {string | null} */
+  let failed = null;
+  let bytes = 0;
+  let i = 0;
+  const worker = async () => {
+    while (!failed && i < o.files.length) {
+      const f = /** @type {{ path: string, sha256: string, asset: string, size: number }} */ (o.files[i++]);
+      const url = `${o.origin}/${f.path}`;
+      const r = await o.fetch(url, { headers }).catch((/** @type {unknown} */ e) => /** @type {const} */ ({ error: String(e) }));
+      if ('error' in r) {
+        failed ??= `${url}: ${r.error}`;
+        return;
+      }
+      if (r.status !== 200) {
+        failed ??= `${url} → ${r.status}`;
+        return;
+      }
+      const buf = Buffer.from(await r.arrayBuffer());
+      const to = join(o.dir, f.path);
+      if (buf.length !== f.size) failed ??= `${f.path}: live size ${buf.length}, the record says ${f.size}`;
+      else if (createHash('sha256').update(buf).digest('hex') !== f.sha256) failed ??= `${f.path}: live bytes differ from the record (sha256)`;
+      else if (assetHash(buf, to) !== f.asset) failed ??= `${f.path}: live bytes differ from the record (asset hash)`;
+      if (failed) return;
+      mkdirSync(dirname(to), { recursive: true });
+      writeFileSync(to, buf);
+      files.set(f.path, to);
+      bytes += buf.length;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(o.concurrency ?? 16, o.files.length)) }, worker));
+  if (failed) {
+    rmSync(o.dir, { recursive: true, force: true });
+    return { ok: false, reason: failed };
+  }
+  return { ok: true, files, bytes };
+}
+
 // ---------------- код Worker-а кроку 1 ----------------
 // Крок 1 іде на коді Worker-а, який зараз живий (запис `workerCommit`), а не на новому: якщо код між живим комітом і HEAD
 // однаковий — з робочої копії; якщо ні — `git archive <живий коміт>` у `out-deploy/worker-code/<коміт>/` і wrangler звідти.
