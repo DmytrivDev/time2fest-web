@@ -46,7 +46,9 @@ import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { preStartSceneStatus } from '@/lib/player/sceneAhead';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
-import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
+import { TV_MEDIA, tvLeftWidth, tvRoomy, tvScale, tvScaleScript } from '@/lib/tv/tvScale';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { firstFrame, type FirstFrame } from '@/lib/scene/firstFace';
 import { useGuestStore } from '@/stores/guest';
 import { useTvPrefs } from '@/stores/tv';
 import { TvKeyHints } from './TvKeyHints';
@@ -90,12 +92,40 @@ function useTvScale(ref: RefObject<HTMLDivElement | null>) {
 
 /** `sizes` сцени набору (повний сайт; як у режимі вечірки передстарту). */
 const TV_SCENE_SIZES = '(max-width: 768px) 100vw, 70vw';
+const TV_SCALE_JS = tvScaleScript();
 
 /** Що стоїть на місці плеєра, поки хост не показує відео; повний сайт — зі сценою набору країни, як time2fest.com. */
-export function PlayerFallback({ ready, current, view }: { ready: boolean; current: AirPlace | null; view: string | undefined }) {
+export function PlayerFallback({
+  ready,
+  current,
+  view,
+  frameFirst = null,
+}: {
+  ready: boolean;
+  current: AirPlace | null;
+  view: string | undefined;
+  /** Святковий стан: рамка в статичному HTML, поки час невідомий — обличчя першого поясу (`firstFrame`). */
+  frameFirst?: FirstFrame | null;
+}) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const player = useOptionalPlayer();
   const minute = useNow({ granularity: 'minute' });
+  // Рамка (2026-12-23): сцена першого поясу з назвою, прапором і відліком без цифр — та сама `TvScene`, що й після часу.
+  const first = !ready && FULL_SITE_BUILD && frameFirst?.place.country ? frameFirst : null;
+  if (first?.place.country) {
+    const fz = getData().zonesById.get(first.place.event.zoneId);
+    return (
+      <TvScene
+        country={first.place.country}
+        cityName={eventTitle(first.place.city)}
+        midnightMs={first.place.event.midnightMs}
+        offsetMinutes={fz?.offsetMinutes ?? 0}
+        variant="no-stream"
+        broadcastOf={{ iso: first.place.event.countryIso, zoneId: first.place.event.zoneId }}
+        art={kitSceneProps(eventKitScene(first.place.event.id), TV_SCENE_SIZES, { framed: true, first: { before: first.before, media: TV_MEDIA } }).artNode}
+      />
+    );
+  }
   if (!ready || !current?.country) return <Skeleton variant="player" className="size-full" />;
   if (player?.selection?.kind === 'facebook-consent') {
     return <FacebookConsentCard onAllow={() => setConsent({ facebookVideo: true })} className="size-full" />;
@@ -110,7 +140,7 @@ export function PlayerFallback({ ready, current, view }: { ready: boolean; curre
       // До першої півночі «почнеться сама» - неправда за дні до свята (Токіо, 2026-12-22): як сцена без джерела.
       variant={view === 'expected-scene' && !preStartSceneStatus('expected-scene', current.event, minute) ? 'expected' : 'no-stream'}
       broadcastOf={{ iso: current.event.countryIso, zoneId: current.event.zoneId }}
-      art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES).artNode}
+      art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES, { framed: true }).artNode}
     />
   );
 }
@@ -132,8 +162,15 @@ export function TvScreen(props: TvScreenProps = {}) {
     // Машина часу (`?t=`) переходить разом зі сторінкою.
     if (phone) router.replace(`/tv-info/${window.location.search}`);
   }, [phone, suspend, router]);
-  if (phone !== false) return null;
-  return <TvParty {...props} />;
+  // Статичний HTML (2026-12-23): екран вечірки вже в HTML (сцена першого поясу видно до JS); телефон його не бачить (правило
+  // нижче) і після JS іде на `/tv-info/`.
+  if (phone === true) return null;
+  return (
+    <>
+      <style>{`@media ${PHONE_QUERY}{[data-tv-stage]{display:none}}`}</style>
+      <TvParty {...props} />
+    </>
+  );
 }
 
 function TvParty({ online, full: fullProp = false }: TvScreenProps) {
@@ -198,6 +235,7 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   useRemoteKeys({ rootRef, onExit: exit, onBack: back, ready });
 
   const data = useLiveData();
+  const frameFirst = useMemo(() => (FULL_SITE_BUILD ? firstFrame(data) : null), [data]);
   const minute = Math.floor(now / 60_000) * 60_000;
   const items = useMemo(() => tvTimeline(data, minute, schedule), [data, minute, schedule]);
   const fest = useMemo(() => festProgress(data, minute), [data, minute]);
@@ -230,12 +268,12 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
         : t('pageHeadingScene', { place: city });
 
   return (
-    <div className={styles.stage}>
-      <div ref={rootRef} data-surface="tv" data-full={full ? '' : undefined} data-tl-active={timelineActive ? '' : undefined} data-video={stream ? '' : undefined} className={cn(styles.root)} data-tv-root="">
+    <div className={styles.stage} data-tv-stage="">
+      <div ref={rootRef} suppressHydrationWarning data-surface="tv" data-full={full ? '' : undefined} data-tl-active={timelineActive ? '' : undefined} data-video={stream ? '' : undefined} className={cn(styles.root)} data-tv-root="">
         <main id="main" tabIndex={-1} className={cn(styles.left, 'outline-none')}>
           <h1 className="sr-only">{heading}</h1>
           <div className={styles.playerArea}>
-            <PlayerSlot id="main" className={styles.playerSlot} fallback={<PlayerFallback ready={ready} current={current} view={air?.view} />} />
+            <PlayerSlot id="main" className={styles.playerSlot} fallback={<PlayerFallback ready={ready} current={current} view={air?.view} frameFirst={frameFirst} />} />
           </div>
           <TvTimeline
             items={items}
@@ -251,6 +289,8 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
         </main>
         <TvSidebar online={online} onFullscreen={enterFull} panel={panel} onPanelChange={setPanel} changeRef={changeRef} />
       </div>
+      {/* Масштаб вікна ще до JS (статичний HTML): ті самі змінні, що ставить `useTvScale`. */}
+      <script dangerouslySetInnerHTML={{ __html: TV_SCALE_JS }} />
     </div>
   );
 }

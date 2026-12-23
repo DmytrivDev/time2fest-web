@@ -6,6 +6,7 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import s from './skeleton.module.css';
+import under from './dockUnderCookie.module.css';
 
 /**
  * Заливка з відблиском — як у `Skeleton` (`.t2f-shine`, primitives.css). `cn` і `Skeleton` сюди не імпортуємо: `cn.ts`
@@ -121,7 +122,7 @@ export function PlayerBar() {
 /** Згорнутий чат унизу (телефон і планшет-портрет) — там, де стане `ChatDock`. */
 export function DockBar() {
   return (
-    <div aria-hidden="true" className={s.dock}>
+    <div aria-hidden="true" className={cx(s.dock, under.under)}>
       <span className={s.dockHandle} />
       <Row>
         <Bar w={20} h={20} />

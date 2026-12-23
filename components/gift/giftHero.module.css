@@ -198,6 +198,10 @@
   .hero .price b {
     font-size: 30px;
   }
+  /* fr «paiement unique» переносився у 2 рядки під $7 (2026-12-23). */
+  .hero .price span {
+    white-space: nowrap;
+  }
 }
 /* Десктоп: картка оформлення поруч — кнопка першого екрана на мить обводить її золотим. */
 .flash {

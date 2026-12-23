@@ -10,7 +10,7 @@
  * `scripts/site/build.mjs`); `<img src="/scenes/…">` не залежить від `basePath` мовної збірки (`/uk`, `/es`, `/fr`).
  */
 import dynamic from 'next/dynamic';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { preload } from 'react-dom';
 import { getData } from '@/lib/data/load';
 import type { Dataset } from '@/lib/data/types';
@@ -30,6 +30,88 @@ const KitSceneLazy =
         loading: () => <span aria-hidden="true" data-scene-wait="" className="t2f-shine absolute inset-0 overflow-hidden" />,
       })
     : null;
+
+// Той самий шматок без заповнювача: під ним уже лежить картинка сцени зі статичного HTML (`kitArtFramed`), відблиск її б закрив.
+const KitSceneQuiet =
+  !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') && process.env.NEXT_PUBLIC_PRELAUNCH !== '1'
+    ? dynamic(() => import('@/components/prelaunch/KitScene').then((m) => m.KitScene), { ssr: false, loading: () => null })
+    : null;
+
+// Рамка сцени в статичному HTML — лише вбудовані стилі: жодного нового правила в CSS сторінок (перевірка `demo-unchanged`).
+// Вигляд — як у `RasterSceneArt` у рамці від 1:1 і ширшій (тло неба, `cover` праворуч, темний градієнт ліворуч).
+const FRAME_BOX: CSSProperties = { position: 'absolute', inset: 0, overflow: 'hidden' };
+const FRAME_IMG: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  width: '100%',
+  height: '100%',
+  maxWidth: 'none',
+  objectFit: 'cover',
+  objectPosition: 'right center',
+};
+const FRAME_SHADE: CSSProperties = {
+  position: 'absolute',
+  inset: 0,
+  background: 'linear-gradient(to right, rgb(8 10 26 / 0.62) 0%, rgb(8 10 26 / 0.38) 30%, rgb(8 10 26 / 0) 58%)',
+};
+
+/**
+ * Сцена з рамкою в статичному HTML (2026-12-23, холодне відкриття на Fast 3G): растр сцени — звичайним `<img>` з тими самими
+ * `src` / `srcSet` / `sizes`, що в `<link rel="preload">` (`sceneImage`), тож картинку видно ще до всього JS; поверх — та сама
+ * сцена `KitScene`, що й досі (непрозоре тло неба `RasterSceneArt` повністю закриває рамку, тож після завантаження вигляд
+ * не змінюється). Сцена не растрова — лише `KitScene`, як `kitArt`. Не повний сайт — `undefined`.
+ */
+export function kitArtFramed(scene: SceneFile | undefined, sizes: string, firstOnly?: FirstOnly): ReactNode {
+  if (!KitSceneQuiet) return undefined;
+  const r = scene?.wide?.raster ? sceneImage(scene, sizes) : null;
+  const first = firstOnly !== undefined;
+  return (
+    <span aria-hidden="true" data-scene-frame="" {...(first ? { [FIRST_FRAME_ATTR]: '' } : {})} style={FRAME_BOX}>
+      {r ? (
+        <span style={{ ...FRAME_BOX, background: scene?.wide?.sky ?? '#0c112b' }}>
+          {/* Сцена першого поясу (головна, ТБ, поки час невідомий) правильна лише до першої півночі: тоді `src` ставить скрипт
+              одразу після картинки й лише до `firstBefore`, після — рамку ховає (`firstFrameScript`), і картинка не
+              вантажиться. Той самий `<img>`, що й далі: React лише допише атрибути, нічого не перемонтовується. */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- статичний растр сцени (статичний експорт, без next/image) */}
+          <img
+            {...(first ? { 'data-first-scene-img': '' } : { src: r.src, srcSet: r.srcSet, sizes: r.srcSet ? r.sizes : undefined })}
+            alt=""
+            fetchPriority="high"
+            style={FRAME_IMG}
+            suppressHydrationWarning={first}
+          />
+          {first ? <script dangerouslySetInnerHTML={{ __html: firstFrameScript(r, firstOnly) }} /> : null}
+          <span style={FRAME_SHADE} />
+        </span>
+      ) : null}
+      <KitSceneQuiet scene={scene} sizes={sizes} />
+    </span>
+  );
+}
+
+/** Рамка першого поясу: правильна до `before` (перша північ сезону); `media` — картинку беремо лише там, де її видно. */
+export interface FirstOnly {
+  before: number;
+  media?: string;
+}
+
+/** Атрибут рамки першого поясу: правило, що ховає її після першої півночі (`firstFrameScript`). */
+export const FIRST_FRAME_ATTR = 'data-first-frame';
+
+/**
+ * Скрипт одразу після `<img>` рамки першого поясу: до першої півночі — `sizes`, `srcset`, `src` (ті самі, що в preload
+ * `FirstSceneEarly`); після — правило в `<head>`, що ховає рамку (`[data-first-frame]`): сцена, назва й прапор першого поясу
+ * тоді неправда. Атрибут знімає сам React, щойно час відомий (рамка стає звичайною), тож правило далі нічого не ховає.
+ */
+export function firstFrameScript(img: { src: string; srcSet?: string; sizes?: string }, { before, media }: FirstOnly): string {
+  const set = [
+    ...(img.srcSet ? [`i.sizes=${JSON.stringify(img.sizes ?? '100vw')};i.srcset=${JSON.stringify(img.srcSet)};`] : []),
+    `i.src=${JSON.stringify(img.src)};`,
+  ].join('');
+  // Уся сцена (`CountdownScene`, `TvScene` — обидві з `data-scene`): назва й прапор першого поясу теж неправда.
+  const hide = JSON.stringify(`[data-scene]:has([${FIRST_FRAME_ATTR}]){visibility:hidden}`);
+  return `(function(){var s=document.currentScript,i=s&&s.previousElementSibling;if(!i)return;if(Date.now()<${before}){${media ? `if(window.matchMedia&&matchMedia(${JSON.stringify(media)}).matches){${set}}` : set}}else{var t=document.createElement("style");t.textContent=${hide};document.head.appendChild(t)}})()`;
+}
 
 /** Сцена набору (немає сцени — синій прямокутник, як на передстартовому сайті); не повний сайт — `undefined`. */
 export function kitArt(scene: SceneFile | undefined, sizes?: string): ReactNode {
@@ -52,11 +134,18 @@ export function zoneKitScene(iso: string, zoneId: string, data: Dataset = getDat
  * рамка (`artWide` — відлік у лівій колонці, пам'ятка праворуч). Сцени немає чи не повний сайт — `{}`: лишається
  * вбудована листівка.
  */
-export function kitSceneProps(scene: SceneFile | undefined, sizes?: string): { artNode?: ReactNode; artWide?: { sky?: string; water?: string } } {
+export function kitSceneProps(
+  scene: SceneFile | undefined,
+  sizes?: string,
+  opts: { framed?: boolean; first?: FirstOnly } = {},
+): { artNode?: ReactNode; artWide?: { sky?: string; water?: string } } {
   if (!scene || !KitSceneLazy) return {};
   // Сцена на місці плеєра (сторінка країни, ТБ, вікна кімнати) — видима: картинку просимо одразу, не чекаючи шматка сцени.
-  if (sizes) preloadKitScene(scene, sizes);
-  return { artNode: kitArt(scene, sizes), ...(scene.wide ? { artWide: scene.wide } : {}) };
+  // Рамка першого поясу — без: її preload ставить скрипт `FirstSceneEarly` лише до першої півночі.
+  if (sizes && !opts.first) preloadKitScene(scene, sizes);
+  // `framed` — сцена плеєра: картинка вже в статичному HTML (`kitArtFramed`).
+  const artNode = opts.framed && sizes ? kitArtFramed(scene, sizes, opts.first) : kitArt(scene, sizes);
+  return { artNode, ...(scene.wide ? { artWide: scene.wide } : {}) };
 }
 
 /**
