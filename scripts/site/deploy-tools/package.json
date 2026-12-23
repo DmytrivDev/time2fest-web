@@ -1,0 +1,8 @@
+{
+  "name": "t2f-deploy-tools",
+  "private": true,
+  "description": "Only the tools the GitHub deploy job needs (deploy-site.yml): wrangler at the repo's version. Installed with pnpm --frozen-lockfile --ignore-scripts; keep the version equal to devDependencies.wrangler in the root package.json.",
+  "dependencies": {
+    "wrangler": "4.149.0"
+  }
+}

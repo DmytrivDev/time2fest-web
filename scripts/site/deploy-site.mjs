@@ -40,6 +40,7 @@ import {
   composeStep1,
   composeStep2,
   envDir,
+  fetchLiveBytes,
   planWorkerCode,
   prepareWorkerArchive,
   readRecord as readLiveRecord,
@@ -60,7 +61,7 @@ import {
   verifyComposite,
   waitFor200,
 } from './deploy-steps.mjs';
-import { hashDir, hashStats, saveStore, openHashStore, wranglerEnv } from './hash-store.mjs';
+import { filesOf, hashDir, hashStats, isPlaceholder, saveStore, openHashStore, wranglerEnv } from './hash-store.mjs';
 import { CARRIED_FILE, PACKAGE_ID_FILE, packageHash, readPackageId, verifyPackageId } from './package-id.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -317,7 +318,10 @@ export async function deploySite(argv, deps = {}) {
     log('deploy:site — --dry-run, plan:');
     for (const l of plan) log(`  - ${l}`);
   }
-  if (!onMaster && !args.allowBranch && refuse(`${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`)) return 2;
+  // Сухий прогін не вимагає master: друкує невиконану умову й перевіряє решту плану; справжній запуск — відмова.
+  const masterUnmet = !onMaster && !args.allowBranch;
+  if (masterUnmet && args.dryRun) log('  - commit on origin/master: NOT MET (required for the real run)');
+  else if (masterUnmet && refuse(`${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`)) return 2;
   if (!args.rehearsalOnly && dirty && refuse('tracked files have uncommitted changes; the Worker code would not match the commit')) return 2;
   if (!args.dryRun) {
     const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', ...(args.rehearsalOnly ? [] : ['CLOUDFLARE_ZONE_ID'])].filter((n) => !env[n]);
@@ -587,6 +591,9 @@ export async function deploySite(argv, deps = {}) {
   if (args.dryRun) {
     log(`deploy:site — --dry-run: nothing deployed, no files written${refusals.length ? '; the real run would refuse:' : ''}`);
     for (const m of refusals) log(`  - ${m}`);
+    if (refusals.length) log(`deploy:site — dry run status: WOULD REFUSE (${refusals.length} problem${refusals.length > 1 ? 's' : ''} above)`);
+    else if (masterUnmet) log('deploy:site — dry run status: PLAN OK; the real run still requires the commit on origin/master (NOT MET)');
+    else log('deploy:site — dry run status: PLAN OK; the real run would proceed');
     return refusals.length ? 2 : 0;
   }
 
@@ -639,9 +646,39 @@ export async function deploySite(argv, deps = {}) {
     /** @type {Array<[string, string]>} */
     const s2 = [...nextFiles.keys()].map((rel) => [rel, join(dir, rel)]);
     s2.push([PACKAGE_ID_FILE, join(dir, PACKAGE_ID_FILE)]);
-    for (const c of p.step2Carried) s2.push([c.path, join(ld, c.path)]);
+    // Крок 2 — лише справжні байти: перенесені файли живої збірки, відомі лише з запису (заглушки), завантажуються з хоста
+    // й звіряються з записом (розмір, sha256, хеш ассета). Будь-яка розбіжність чи не 200 — відмова до будь-якого викладання.
+    const fromRecord = p.step2Carried.filter((c) => isPlaceholder(join(ld, c.path)));
+    /** @type {Map<string, string>} */
+    let fetched = new Map();
+    if (fromRecord.length) {
+      const origin = target === 'rehearsal' ? REHEARSAL_ORIGIN : PRODUCTION_ORIGIN;
+      const want = [];
+      for (const c of fromRecord) {
+        const a = p.live.assets?.[c.path];
+        if (!a) {
+          err(`deploy:site — refused (${target}): ${c.path} has no asset hash in the record; step 2 needs its real bytes`);
+          return 2;
+        }
+        want.push({ path: c.path, sha256: c.sha256, asset: a[0], size: a[1] });
+      }
+      const t0 = Date.now();
+      const got = await fetchLiveBytes({ fetch, origin, dir: join(envDir(stateDir, target), 'carried-bytes'), files: want });
+      if (!got.ok) {
+        err(`deploy:site — refused (${target}): step 2 needs the real bytes of the live build's /_next/static: ${got.reason}. Nothing was uploaded`);
+        return 2;
+      }
+      fetched = got.files;
+      log(`deploy:site — ${target}: ${want.length} carried files of the live build fetched from ${origin} and checked against the record (${Math.round(got.bytes / 2 ** 10)} KiB, ${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    }
+    for (const c of p.step2Carried) s2.push([c.path, fetched.get(c.path) ?? join(ld, c.path)]);
     const m1 = p.add.length ? materialize(p.step1Dir, s1, { [CARRIED_FILE]: carriedFileBody(p.live.packageId.sha256, p.step1Carried) }) : null;
     const m2 = materialize(p.step2Dir, s2, { [CARRIED_FILE]: carriedFileBody(id.sha256, p.step2Carried) });
+    const inStep2 = filesOf(p.step2Dir).filter((f) => isPlaceholder(f));
+    if (inStep2.length) {
+      err(`deploy:site — refused (${target}): ${inStep2.length} placeholders in the step 2 folder (e.g. ${inStep2[0]}); step 2 takes only real bytes`);
+      return 2;
+    }
     const v1 = m1 ? verifyComposite(p.step1Dir, { packageId: p.live.packageId, carried: p.step1Carried }) : { ok: /** @type {const} */ (true) };
     const v2 = verifyComposite(p.step2Dir, { packageId: id, carried: p.step2Carried });
     const lim = [...(m1 ? checkLimits(sizesOf(p.step1Dir)) : []), ...checkLimits(sizesOf(p.step2Dir))];
@@ -750,6 +787,11 @@ export async function deploySite(argv, deps = {}) {
       }
       // ---- крок 2: нова збірка + /_next/static попередньої ----
       const msg2 = `${label} + ${p.step2Carried.length} carried static of ${p.live.packageId.sha256.slice(0, 16)}`;
+      const ph = filesOf(p.step2Dir).find((f) => isPlaceholder(f));
+      if (ph) {
+        err(`deploy:site — ${target} step 2 refused before wrangler: ${ph} is a placeholder; step 2 takes only real bytes`);
+        return { code: 1, servedHash: null };
+      }
       if ((await deployEnv(target, p.step2Dir, 'edge', msg2, p.codeRoot2)) !== 0) {
         err(`deploy:site — ${target} step 2 failed; the host serves the live build${p.add.length ? ' + the new chunks (step 1)' : ''}`);
         return { code: 1, servedHash: null };
