@@ -37,6 +37,7 @@ import { StreamerPerks } from '@/components/streamers/StreamerPerks';
 import { usePassOffer } from '@/components/streamers/usePassOffer';
 import { useStreamerSection } from '@/components/streamers/useStreamerSection';
 import s from './pass.module.css';
+import st from './streamerTicket.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
 
 export type PassBuyVariant = 'page' | 'stream';
@@ -658,8 +659,8 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           {streamer ? ts('successTitle') : t('successTitle')}
         </h3>
       </div>
-      <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={cn(s.ticket, streamer && s.ticketStreamer)}>
-        <div className={s.ticketMain}>
+      <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={s.ticket}>
+        <div className={cn(s.ticketMain, streamer && st.main)}>
           <span className={s.ticketBrand}>{t('ticketBrand')}</span>
           <span className={s.ticketName}>{streamer ? ts('ticketName') : t('ticketName')}</span>
           {name && (
