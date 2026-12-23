@@ -4,6 +4,7 @@ import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
 import { PassShell } from '@/components/pass/PassShell';
 import { StreamerInvite } from '@/components/streamers/StreamerInvite';
+import { inviteMedia } from '@/lib/scene/inviteMedia';
 
 /** Запрошення стрімера `/streamer/<код>` (SPEC-27): сервер віддає цю сторінку для будь-якого коду; закрита (`PRIVATE_ROUTES`). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Streamer() {
   return (
     <PassShell passCurrent={false} profileStep="none">
-      <StreamerInvite />
+      <StreamerInvite media={inviteMedia()} />
     </PassShell>
   );
 }

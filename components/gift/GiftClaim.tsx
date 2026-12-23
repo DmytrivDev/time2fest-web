@@ -45,7 +45,8 @@ type ClaimState =
 const noop = () => undefined;
 
 /** Вхід у самій картці: Google (повернення на цю ж сторінку) або пошта → код із 6 цифр. */
-export function ClaimSignIn({ title }: { title: string }) {
+/** `googleFirst` - головна (коралова) кнопка Google, «Отримати код» - другорядна (запрошення стрімера, 2026-12-23). */
+export function ClaimSignIn({ title, googleFirst = false }: { title: string; googleFirst?: boolean }) {
   const au = useTranslations('auth');
   const flow = useAuthFlow({ mode: 'signin', onSignedIn: noop });
   const [google, setGoogle] = useState(false);
@@ -86,6 +87,7 @@ export function ClaimSignIn({ title }: { title: string }) {
           <GoogleButton
             label={google ? au('google.title') : au('signin.google')}
             onClick={startGoogle}
+            primary={googleFirst}
             className={a.mt16}
           />
           {googleFailed ? <ErrorLine mt={8}>{au('google.failed')}</ErrorLine> : null}
@@ -100,8 +102,8 @@ export function ClaimSignIn({ title }: { title: string }) {
           <BusyButton
             busy={flow.sending}
             busyLabel={au('sending')}
-            tone="coral"
-            className={a.mt16}
+            tone={googleFirst ? 'second' : 'coral'}
+            className={googleFirst ? a.mt12 : a.mt16}
             action="send-code"
           >
             {au('email.submit')}

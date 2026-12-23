@@ -1,0 +1,292 @@
+/* Запрошення стрімера (SPEC-27, дизайн власника 2026-12-23): десктоп - ліворуч знайомство з Time2Fest, праворуч пас і вхід;
+   телефон - вступ, запрошення, картки, ролик. Окремий модуль: стилі подарунка й пасу не змінюються. */
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin: 12px auto 48px;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Запрошення вже не активувати чи щойно активоване: телефон - спершу картка зі станом. */
+.page[data-first='card'] .side {
+  order: -1;
+}
+.side > * {
+  border: 1px solid rgba(252, 226, 134, 0.28);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(252, 226, 134, 0.2);
+  background: #0c112b;
+}
+.hero > img {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 148px;
+  max-width: none;
+  object-fit: cover;
+  object-position: right bottom;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px);
+  mask-image: linear-gradient(to bottom, transparent, #000 32px);
+}
+.heroText {
+  position: relative;
+  padding: 18px 18px 136px;
+}
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-highlight);
+}
+.heroTitle {
+  margin: 8px 0 0;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+.heroTitle em {
+  font-style: normal;
+  color: var(--color-highlight);
+}
+.heroLead {
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #d9d9e2;
+}
+.wait {
+  min-height: 560px;
+}
+.perks {
+  margin-top: 0;
+}
+.about {
+  min-width: 0;
+}
+.aboutTitle {
+  margin: 8px 0 0;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.tiles {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.tile {
+  overflow: hidden;
+  padding-bottom: 18px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.tile h3 {
+  margin: 16px 18px 4px;
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.tile p {
+  margin: 0 18px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.art {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  background: linear-gradient(150deg, #232450, #17172c);
+}
+.live {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: var(--color-surface);
+}
+.live > span {
+  position: relative;
+  overflow: hidden;
+  background: #0c112b;
+}
+.live img,
+.count > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 84% bottom;
+}
+.count > img {
+  object-position: right bottom;
+}
+.clock {
+  position: absolute;
+  left: 18px;
+  top: 44px;
+}
+.clock small {
+  display: block;
+  font-size: 13px;
+  color: #d9d9e2;
+}
+.clock b {
+  display: block;
+  font-size: 36px;
+  line-height: 1.2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.chat {
+  box-sizing: border-box;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+.msg {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.msg:nth-child(2) {
+  margin-left: 36px;
+}
+.msg img {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.msg > span {
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.msg b {
+  margin-right: 4px;
+  color: var(--color-highlight);
+}
+.stamps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #3b2850, #191a35);
+}
+.stamps img {
+  width: 33%;
+  max-width: 132px;
+  height: auto;
+  transform: rotate(-8deg);
+}
+.stamps img:nth-child(2) {
+  transform: rotate(4deg) translateY(-8px);
+}
+.stamps img:nth-child(3) {
+  transform: rotate(10deg);
+}
+.video {
+  position: relative;
+  width: 100%;
+  margin-top: 16px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: #000;
+}
+@media (min-width: 640px) {
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .page {
+    max-width: 720px;
+  }
+}
+/* Від планшета сцена на весь блок, текст - на вільному небі ліворуч. */
+@media (min-width: 640px) {
+  .hero {
+    min-height: 320px;
+  }
+  .hero > img {
+    inset: 0;
+    height: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .heroText {
+    padding: 28px;
+    max-width: 440px;
+  }
+  .heroTitle {
+    font-size: 34px;
+  }
+}
+/* Картка стоїть на місці, лише коли вміщається у висоту вікна. */
+@media (min-width: 1024px) and (min-height: 940px) {
+  .side {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .page {
+    max-width: 1240px;
+    margin-top: 28px;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    grid-template-rows: auto 1fr;
+    gap: 28px 32px;
+  }
+  .side {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: start;
+  }
+  .page[data-first='card'] .side {
+    order: 0;
+  }
+  .hero {
+    min-height: 372px;
+  }
+  .heroText {
+    padding: 32px;
+    max-width: 480px;
+  }
+  .heroTitle {
+    margin-top: 12px;
+    font-size: 40px;
+    line-height: 1.12;
+  }
+  .heroLead {
+    margin-top: 14px;
+    max-width: 400px;
+    font-size: 16px;
+    text-shadow: 0 1px 8px #0c112b;
+  }
+  .aboutTitle {
+    margin-top: 0;
+    font-size: 24px;
+  }
+}
