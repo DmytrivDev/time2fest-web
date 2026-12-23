@@ -29,6 +29,61 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    steps:
+      # `runner` context is not available in job-level `env`, so set it in a step.
+      - name: Lock dir
+        run: echo "T2F_LOCK_DIR=$RUNNER_TEMP/t2f-locks" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install pnpm
+        run: npm install -g pnpm@12.4.2
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: web full
+        run: npx tsc --noEmit -p . && node scripts/contract-surface.mjs --check && npx eslint . && npx vitest run --maxWorkers=2 && node scripts/sync_tokens.mjs --check && npx cross-env NEXT_DIST_DIR=out-verify next build
+      - name: bundle check
+        run: node scripts/check-bundle.mjs out-verify
+      # Передстартовий сайт (мовне дерево app/[locale]) звичайна збірка не бачить — збираємо й перевіряємо окремо.
+      - name: prelaunch build
+        run: pnpm build:prelaunch
+      - name: contracts full
+        working-directory: packages/contracts
+        run: npx tsc --noEmit -p . && npx vitest run --maxWorkers=2 && node ../../scripts/contract-surface.mjs --check
+      - name: rules full
+        working-directory: packages/rules
+        run: npx tsc --noEmit -p . && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
+      - name: edge full
+        working-directory: workers/edge
+        run: node ../../node_modules/typescript/bin/tsc --noEmit -p . && node ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.test.json && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
+      - name: infra full
+        working-directory: infra/cloudflare
+        run: node ../../node_modules/typescript/bin/tsc --noEmit -p . && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
+      - name: ops full
+        working-directory: infra/ops
+        run: node ../../node_modules/typescript/bin/tsc --noEmit -p . && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
+      - name: secret check
+        run: node scripts/check-secrets.mjs
+      - name: research_data path check
+        run: node scripts/check-research-data.mjs
+      - name: contract suites (sim)
+        run: pnpm contracts:run --sim-only
+      - name: server unit
+        working-directory: server
+        run: npx tsc --noEmit -p . && npx eslint . && npx vitest run --maxWorkers=2
+
+  # The server integration files share one database and run one by one, so the 22 minutes are split over five runners, each
+  # with its own services (2026-12-23). Every file still runs once.
+  server-int:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     services:
       # GitHub cannot pass `--databases`, so CI uses slot 0 (Redis DB 0 of 16, enough).
       postgres:
@@ -98,37 +153,6 @@ jobs:
         run: npm install -g pnpm@12.4.2
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: web full
-        run: npx tsc --noEmit -p . && node scripts/contract-surface.mjs --check && npx eslint . && npx vitest run --maxWorkers=2 && node scripts/sync_tokens.mjs --check && npx cross-env NEXT_DIST_DIR=out-verify next build
-      - name: bundle check
-        run: node scripts/check-bundle.mjs out-verify
-      # Передстартовий сайт (мовне дерево app/[locale]) звичайна збірка не бачить — збираємо й перевіряємо окремо.
-      - name: prelaunch build
-        run: pnpm build:prelaunch
-      - name: contracts full
-        working-directory: packages/contracts
-        run: npx tsc --noEmit -p . && npx vitest run --maxWorkers=2 && node ../../scripts/contract-surface.mjs --check
-      - name: rules full
-        working-directory: packages/rules
-        run: npx tsc --noEmit -p . && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
-      - name: edge full
-        working-directory: workers/edge
-        run: node ../../node_modules/typescript/bin/tsc --noEmit -p . && node ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.test.json && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
-      - name: infra full
-        working-directory: infra/cloudflare
-        run: node ../../node_modules/typescript/bin/tsc --noEmit -p . && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
-      - name: ops full
-        working-directory: infra/ops
-        run: node ../../node_modules/typescript/bin/tsc --noEmit -p . && node ../../node_modules/vitest/vitest.mjs run --maxWorkers=2
-      - name: secret check
-        run: node scripts/check-secrets.mjs
-      - name: research_data path check
-        run: node scripts/check-research-data.mjs
-      - name: contract suites (sim)
-        run: pnpm contracts:run --sim-only
-      - name: server unit
-        working-directory: server
-        run: npx tsc --noEmit -p . && npx eslint . && npx vitest run --maxWorkers=2
       - name: centrifugo ready
         run: curl -sf http://127.0.0.1:8000/health || (docker restart ${{ job.services.centrifugo.id }} && sleep 5 && curl -sf http://127.0.0.1:8000/health)
       - name: PostgreSQL 17 client (SPEC-13b backup/restore tests)
@@ -145,15 +169,21 @@ jobs:
           T2F_CENTRIFUGO_TOKEN_SECRET: ci-hmac-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
           T2F_CENTRIFUGO_API_KEY: ci-api-${{ github.run_id }}-${{ github.run_attempt }}-0123456789abcdef
           T2F_TEST_CENTRIFUGO_REDIS_DB: '15'
-        run: node scripts/db.mjs create && node scripts/db.mjs env && pnpm migrate && pnpm test:int && node scripts/verify-schema.mjs
+          T2F_SHARD: ${{ matrix.shard }}
+        run: node scripts/db.mjs create && node scripts/db.mjs env && pnpm migrate && pnpm test:int --shard="$T2F_SHARD/5" && node scripts/verify-schema.mjs
 
   # SPEC-25 (W39): the assembled integration build of all four locales, checked by scripts/site/check.mjs and driven by
   # the language e2e (project `i18n`), axe over every locale prefix (a11y-all) and the pass purchase in each locale
   # (pass-http over the fake Creem). Runs beside `verify`, with its own copy of the services (slot 0: server 4000,
   # static int 4001, fake Creem 4005).
+  # Each suite has its own runner, build and server (2026-12-23); the build checks run once, beside `pass`.
   i18n-e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [pass, i18n-1, i18n-2, a11y-phone, a11y-desktop]
     services:
       # GitHub cannot pass `--databases`, so CI uses slot 0 (Redis DB 0 of 16, enough).
       postgres:
@@ -255,11 +285,14 @@ jobs:
       - name: int build (4 locales, catalog from the server)
         run: node scripts/site/build.mjs --flavor int --out out-int
       - name: prelaunch build for the domain (canonical/hreflang baseline)
+        if: matrix.suite == 'pass'
         run: pnpm build:prelaunch:domain
       # SPEC-24 [А10]: every zone page in 4 languages, every multi-zone base has its 301, no internal link to a redirecting address.
       - name: prelaunch check (domain build)
+        if: matrix.suite == 'pass'
         run: node scripts/prelaunch/check.mjs out-prelaunch --index
       - name: site check (int)
+        if: matrix.suite == 'pass'
         run: node scripts/site/check.mjs out-int --prelaunch out-prelaunch --flavor int
       - name: serve int
         run: |
@@ -268,24 +301,31 @@ jobs:
           curl -sf -o /dev/null http://127.0.0.1:4001/
       # Serial first: pass-http moves the one server clock (playwright.http.config.ts, NFR-4).
       - name: e2e pass purchase (pass-http, 4 locales)
+        if: matrix.suite == 'pass'
         run: npx playwright test -c playwright.http.config.ts --project=server-clock --workers=1 tests/e2e/server-clock/pass-http.spec.ts
-      - name: e2e languages (project i18n)
-        if: ${{ !cancelled() }}
-        run: npx playwright test -c playwright.http.config.ts --project=i18n --workers=2
-      - name: e2e a11y (4 locales)
-        if: ${{ !cancelled() }}
-        run: npx playwright test -c playwright.http.config.ts --project=phone --project=desktop --workers=2 tests/e2e/a11y-all.spec.ts
+      - name: e2e languages (project i18n, part 1 of 2)
+        if: matrix.suite == 'i18n-1'
+        run: npx playwright test -c playwright.http.config.ts --project=i18n --workers=2 --shard=1/2
+      - name: e2e languages (project i18n, part 2 of 2)
+        if: matrix.suite == 'i18n-2'
+        run: npx playwright test -c playwright.http.config.ts --project=i18n --workers=2 --shard=2/2
+      - name: e2e a11y (4 locales, phone)
+        if: matrix.suite == 'a11y-phone'
+        run: npx playwright test -c playwright.http.config.ts --project=phone --workers=2 tests/e2e/a11y-all.spec.ts
+      - name: e2e a11y (4 locales, desktop)
+        if: matrix.suite == 'a11y-desktop'
+        run: npx playwright test -c playwright.http.config.ts --project=desktop --workers=2 tests/e2e/a11y-all.spec.ts
       - name: server logs
         if: failure()
         # The whole log goes to the artifact: a server stall in the middle of a run is not in the last 100 lines (2026-12-23).
         run: |
-          tail -n 100 "$RUNNER_TEMP/server.log" "$RUNNER_TEMP/fake-creem.log" "$RUNNER_TEMP/serve-int.log"
+          tail -n 100 "$RUNNER_TEMP/server.log" "$RUNNER_TEMP/fake-creem.log" "$RUNNER_TEMP/serve-int.log" || true
           mkdir -p test-results && cp "$RUNNER_TEMP/server.log" test-results/server.log
       - name: test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: i18n-e2e-results
+          name: i18n-e2e-results-${{ matrix.suite }}
           path: test-results/
           retention-days: 7
 
