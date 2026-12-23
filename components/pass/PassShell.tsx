@@ -22,13 +22,27 @@ export type PassSidePanel = null | 'menu' | 'notif' | 'notif-settings';
 /** Що стоїть на місці картки оформлення (десктоп, рішення власника 2026-11-09): меню, сповіщення чи саме оформлення (`null`). */
 export const PassSideContext = createContext<{ panel: PassSidePanel; setPanel: (p: PassSidePanel) => void }>({ panel: null, setPanel: () => undefined });
 
-/** `profileStep` - де новий акаунт Google проходить крок ніка; `none` - сторінка веде його сама (запрошення стрімера). */
-export function PassShell({ children, passCurrent = true, profileStep = 'page' }: { children: ReactNode; passCurrent?: boolean; profileStep?: ProfileStepPlace }) {
+/**
+ * `sidePanel` - на сторінці є закріплена картка оформлення (`PassSideContext`), і на десктопі меню й сповіщення стають на її місце.
+ * Без неї (подарунок, запрошення стрімера) вони відкриваються бічним вікном поверх, як на службових сторінках.
+ * `profileStep` - де новий акаунт Google проходить крок ніка; `none` - сторінка веде його сама (запрошення стрімера).
+ */
+export function PassShell({
+  children,
+  passCurrent = true,
+  profileStep = 'page',
+  sidePanel = false,
+}: {
+  children: ReactNode;
+  passCurrent?: boolean;
+  profileStep?: ProfileStepPlace;
+  sidePanel?: boolean;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [panel, setPanel] = useState<PassSidePanel>(null);
   // Десктоп: картка оформлення — закріплена колонка праворуч (як чат), тож меню й сповіщення стають на її місце.
-  const desktop = () => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches;
+  const desktop = () => sidePanel && typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches;
   const onMenu = () => (desktop() ? setPanel((p) => (p === 'menu' ? null : 'menu')) : setMenuOpen(true));
   const onNotif = () => (desktop() ? setPanel((p) => (p === 'notif' || p === 'notif-settings' ? null : 'notif')) : setNotifOpen((v) => !v));
   const user = useHeaderUser();

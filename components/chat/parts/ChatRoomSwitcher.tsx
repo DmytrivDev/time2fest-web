@@ -9,6 +9,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { SegmentedControl, type SegmentOption } from '@/components/primitives/SegmentedControl';
 import { getData } from '@/lib/data/load';
 import type { RoomKey } from '@/components/chat/hooks/useChatPanelRoom';
+import s from './chatRooms.module.css';
 
 /** Вкладка чату: кімната чи «Стрімери» (SPEC-27). */
 export type ChatTab = RoomKey | 'streamers';
@@ -64,6 +65,7 @@ export function ChatRoomSwitcher({
       value={activeKey}
       onValueChange={(v) => onRoomChange(v as ChatTab)}
       options={options}
+      className={streamers === undefined ? undefined : s.rooms}
     />
   );
 }
