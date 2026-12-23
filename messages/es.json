@@ -3604,6 +3604,8 @@
       "lead": "Un Pase de Año Nuevo 2026/27 con certificado",
       "once": "pago único",
       "gets": "Tu amigo recibe:",
+      "p0": "Transmisiones, cuenta atrás y pasaporte con sellos",
+      "freeNow": "Ya es gratis para todos",
       "p1": "Su propio programa con recordatorios",
       "p2": "Chat silencioso y traducción de mensajes",
       "p3": "Tarjeta «Mis Años Nuevos» con sellos de recuerdo",
@@ -3611,7 +3613,6 @@
       "later": "Desde el 31 de diciembre",
       "cert": "Certificado PDF - envíalo o imprímelo",
       "certAlt": "Ejemplo del certificado de regalo",
-      "free": "Las transmisiones y el chat son gratis para todos - el pase añade lo de arriba.",
       "howTitle": "Cómo funciona el regalo",
       "s1t": "Añade los nombres",
       "s1": "El nombre de tu amigo y tu firma - ambos opcionales. Aparecerán en el certificado."
@@ -3807,6 +3808,18 @@
       "chatText": "Espectadores de distintos países escriben juntos, con su nombre y su bandera.",
       "stampsTitle": "Pasaporte con sellos",
       "stampsText": "Quédate en la sala de un país a medianoche y su sello aparecerá en tu pasaporte."
+    },
+    "howto": {
+      "title": "Qué incluye el pase de streamer",
+      "p1t": "Todo lo del Pase de Año Nuevo",
+      "p1": "Tu propio programa con recordatorios, chat silencioso, traducción de mensajes y la tarjeta «Mis Años Nuevos».",
+      "p2t": "Tu canal en tu perfil",
+      "p2": "Nombre y enlace, para que lo abran con un solo clic.",
+      "p3t": "Tu imagen y una marca en el chat",
+      "p3": "Van junto a tu apodo - se te ve enseguida.",
+      "p4t": "Un lugar en la pestaña «Streamers»",
+      "p4": "Mientras estás en el sitio, cualquiera en el chat puede encontrarte ahí.",
+      "note": "Transmites en tu canal como siempre - el pase no inicia ni comprueba tu emisión."
     }
   }
 }

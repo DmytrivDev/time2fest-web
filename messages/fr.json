@@ -3604,6 +3604,8 @@
       "lead": "Un Pass Nouvel An 2026/27 avec certificat",
       "once": "paiement unique",
       "gets": "Ton ami reçoit :",
+      "p0": "Directs, compte à rebours et passeport à tampons",
+      "freeNow": "Déjà gratuit pour tous",
       "p1": "Son propre programme avec des rappels",
       "p2": "Chat discret et traduction des messages",
       "p3": "Carte « Mes Nouvel An » avec tampons en souvenir",
@@ -3611,7 +3613,6 @@
       "later": "À partir du 31 décembre",
       "cert": "Certificat PDF - à envoyer ou à imprimer",
       "certAlt": "Exemple du certificat cadeau",
-      "free": "Les diffusions et le chat sont gratuits pour tous - le pass ajoute ce qui est ci-dessus.",
       "howTitle": "Comment marche le cadeau",
       "s1t": "Ajoute les prénoms",
       "s1": "Le prénom de ton ami et ta signature - tous deux facultatifs. Ils figurent sur le certificat."
@@ -3807,6 +3808,18 @@
       "chatText": "Des spectateurs de différents pays écrivent côte à côte, avec leur pseudo et leur drapeau.",
       "stampsTitle": "Passeport à tampons",
       "stampsText": "Sois dans le salon d’un pays à minuit et son tampon arrive dans ton passeport."
+    },
+    "howto": {
+      "title": "Ce que donne le Pass Streamer",
+      "p1t": "Tout ce qu’il y a dans le Pass Nouvel An",
+      "p1": "Ton propre programme avec des rappels, le chat discret, la traduction des messages et la carte « Mes Nouvel An ».",
+      "p2t": "Ta chaîne sur ton profil",
+      "p2": "Son nom et un lien, pour l’ouvrir en un clic.",
+      "p3t": "Ton image et une coche dans le chat",
+      "p3": "Elles sont près de ton pseudo - on te repère tout de suite.",
+      "p4t": "Une place dans l’onglet « Streamers »",
+      "p4": "Quand tu es sur le site, tout le monde dans le chat peut t’y trouver.",
+      "note": "Tu diffuses sur ta chaîne comme d’habitude - le Pass ne lance pas et ne vérifie pas ta diffusion."
     }
   }
 }

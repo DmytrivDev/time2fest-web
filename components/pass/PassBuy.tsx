@@ -356,7 +356,6 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
   const flow = useAuthFlow({ mode: 'signin', initialStep, initialEmail, onSignedIn: noop });
   const tg = useTranslations('gift.form');
   const giftMode = usePassStore((st) => st.mode === 'gift');
-  const streamerMode = usePassStore((st) => st.mode === 'streamer');
   const google = usePassStore((st) => st.phase === 'google');
   const googleFailed = usePassStore((st) => st.googleFailed);
   // SPEC-26 (уточнення 19.12): для подарунка це «підтвердити пошту для чека й посилання», а не вхід; з листа — відкрити свій подарунок.
@@ -383,7 +382,6 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
     >
       {!stream ? <Head signed={false} /> : null}
       {opening ? null : <GiftChoice />}
-      {streamerMode && !opening ? <StreamerPerks note /> : null}
       {giftMode || opening ? (
         <p className={a.hint} style={{ marginTop: '0.25rem' }} data-row="gift-guest-note">
           {opening ? tg('openNote') : tg('guestNote')}
@@ -442,7 +440,6 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       {!stream ? <Head signed /> : null}
       <GiftChoice />
       {giftMode ? <GiftFields /> : null}
-      {streamerMode ? <StreamerPerks note /> : null}
       <AccountRow
         email={email}
         note={giftMode ? tg('accountNote') : streamerMode ? ts('accountNote') : t('accountNote')}

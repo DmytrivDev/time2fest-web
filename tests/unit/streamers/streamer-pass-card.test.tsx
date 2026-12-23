@@ -1,5 +1,5 @@
 /** SPEC-27: картка паса - третій варіант, ціна з довідника, рівень у старті оплати, успіх і «вже діє». */
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PassBuy } from '@/components/pass/PassBuy';
 import { LEGAL_TEXT_VERSIONS } from '@/lib/api/contracts/checkout';
@@ -57,7 +57,14 @@ describe('картка паса', () => {
     fireEvent.click(option()!);
     expect(screen.getByRole('heading', { name: 'Пас для стрімера на свій акаунт' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Оформити пас для стрімера - $19' })).toBeInTheDocument();
-    expect(screen.getByText('Пас не запускає й не перевіряє твою трансляцію.')).toBeInTheDocument();
+    // Замість «Як купити пас у подарунок» - «Що дає пас для стрімера» з переліком у вікні (власник 2026-12-23).
+    expect(screen.queryByRole('button', { name: 'Як купити пас у подарунок' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Що дає пас для стрімера' }));
+    const win = await screen.findByRole('dialog', { name: 'Що дає пас для стрімера' });
+    expect(within(win).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(win).getByText(/не запускає й не перевіряє твою трансляцію/)).toBeInTheDocument();
+    fireEvent.click(within(win).getByRole('button', { name: 'Зрозуміло' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
     expect(usePassStore.getState().priceVersion).toBe(SIM_STREAMER_PRICE_VERSION);
     fireEvent.click(screen.getByRole('radio', { name: 'Собі' }));
     expect(document.querySelector('[data-row="streamer-perks"]')).toBeNull();

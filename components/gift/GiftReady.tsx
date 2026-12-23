@@ -228,7 +228,8 @@ export function takeGiftParam(): string | null {
   if (typeof window === 'undefined') return null;
   const url = new URL(window.location.href);
   const id = url.searchParams.get('gift');
-  if (id === null) return null;
+  // `/pass/?gift` без номера — адреса першого екрана подарунка (`GiftHero`): лишається як є.
+  if (!id) return null;
   url.searchParams.delete('gift');
   window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
   return /^[\w-]{1,80}$/.test(id) ? id : null;

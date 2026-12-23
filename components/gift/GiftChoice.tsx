@@ -13,12 +13,13 @@ import { Icon } from '@/components/primitives/Icon';
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@/lib/api/contracts/checkout';
 import { useStreamerProduct } from '@/lib/api/hooks/streamers';
 import { usePassStore, type PassMode } from '@/stores/pass';
-import { GiftHowToSheet, useOpenGiftHowTo } from './GiftHowTo';
+import { HowToSheet, useOpenHowTo } from './GiftHowTo';
 import g from './gift.module.css';
 
 export function GiftChoice() {
   const t = useTranslations('gift.choice');
   const ts = useTranslations('streamer.buy');
+  const tw = useTranslations('streamer.howto');
   const mode = usePassStore((st) => st.mode);
   // «Для стрімера» (SPEC-27) - лише поки пас для стрімера в продажу; зник з продажу - знову «Собі».
   const { product, loading } = useStreamerProduct();
@@ -26,7 +27,8 @@ export function GiftChoice() {
   useEffect(() => {
     if (mode === 'streamer' && !streamer) usePassStore.getState().setMode('self');
   }, [mode, streamer]);
-  const openWindow = useOpenGiftHowTo();
+  const howto = mode === 'streamer' ? 'streamer' : 'gift';
+  const openWindow = useOpenHowTo(howto);
   const managed = useHasOverlayManager();
   const [sheet, setSheet] = useState(false);
   const openHowTo = managed ? openWindow : () => setSheet(true);
@@ -42,18 +44,11 @@ export function GiftChoice() {
           ...(streamer ? [{ value: 'streamer', label: ts('option') }] : []),
         ]}
       />
-      {mode === 'streamer' ? null : (
-        <button
-          type="button"
-          className={`t2f-focus ${g.howtoLink}`}
-          onClick={openHowTo}
-          data-action="gift-howto"
-        >
-          <Icon name="help" size={16} />
-          {t('howto')}
-        </button>
-      )}
-      {managed ? null : <GiftHowToSheet open={sheet} onOpenChange={setSheet} />}
+      <button type="button" className={`t2f-focus ${g.howtoLink}`} onClick={openHowTo} data-action={`${howto}-howto`}>
+        <Icon name="help" size={16} />
+        {howto === 'streamer' ? tw('title') : t('howto')}
+      </button>
+      {managed ? null : <HowToSheet kind={howto} open={sheet} onOpenChange={setSheet} />}
     </div>
   );
 }

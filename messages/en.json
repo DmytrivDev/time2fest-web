@@ -3601,6 +3601,8 @@
       "lead": "A New Year Pass 2026/27 with a certificate",
       "once": "one-time",
       "gets": "Your friend gets:",
+      "p0": "Live streams, countdowns and a stamp passport",
+      "freeNow": "Already free for everyone",
       "p1": "Their own New Year schedule with reminders",
       "p2": "Quiet chat and message translation",
       "p3": "\"My New Years\" card with stamps to keep",
@@ -3608,7 +3610,6 @@
       "later": "From December 31",
       "cert": "PDF certificate - send it or print it",
       "certAlt": "Example of the gift certificate",
-      "free": "Streams and chat are free for everyone - the pass adds the extras above.",
       "howTitle": "How the gift works",
       "s1t": "Add the names",
       "s1": "Your friend's name and your signature - both optional. They go on the certificate."
@@ -3804,6 +3805,18 @@
       "chatText": "Viewers from different countries write side by side - with a name and a flag.",
       "stampsTitle": "Passport stamps",
       "stampsText": "Be in a country room at midnight and its stamp lands in your passport."
+    },
+    "howto": {
+      "title": "What the Streamer Pass gives",
+      "p1t": "Everything in the New Year Pass",
+      "p1": "Your own schedule with reminders, quiet chat, message translation and the \"My New Years\" card.",
+      "p2t": "Your channel on your profile",
+      "p2": "Its name and a link, so viewers can open it in one click.",
+      "p3t": "Your picture and a tick in chat",
+      "p3": "They stand by your nickname - people spot you right away.",
+      "p4t": "A place in the \"Streamers\" tab",
+      "p4": "While you are on the site, everyone in the chat can find you there.",
+      "note": "You stream on your own channel as usual - the pass does not start or check your broadcast."
     }
   }
 }
