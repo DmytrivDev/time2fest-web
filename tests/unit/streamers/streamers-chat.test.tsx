@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { AccountStreamer } from '@/components/account/AccountStreamer';
 import { OverlayManager } from '@/components/shell/OverlayManager';
-import { DIRECTORY_POLL_MS, myStreamer, refreshDirectory, resetDirectoryForTest, startStreamerBeat, watchDirectory } from '@/lib/api/hooks/streamers';
+import { DIRECTORY_AFTER_BEAT_MS, DIRECTORY_POLL_MS, myStreamer, refreshDirectory, resetDirectoryForTest, startStreamerBeat, watchDirectory } from '@/lib/api/hooks/streamers';
 import { fail } from '@/lib/api/result';
 import { getService, setServicesForTest } from '@/lib/api/services';
 import { grantSimStreamer, resetSimStreamers } from '@/lib/api/sim/streamers';
@@ -142,6 +142,21 @@ describe('«я на сайті»', () => {
     stop2();
     await vi.advanceTimersByTimeAsync(5 * 60_000);
     expect(beat).toHaveBeenCalledTimes(1 + 4);
+  });
+
+  it('після першого «я на сайті» відкритий чат перечитує список раз, не чекаючи хвилини', async () => {
+    vi.useFakeTimers();
+    useAuthStore.getState().signInVerified('nova@example.com', Date.now());
+    grantSimStreamer('nova@example.com', 'purchase');
+    const directory = vi.spyOn(getService('streamers'), 'directory');
+    const unwatch = watchDirectory();
+    const stop = startStreamerBeat('u1');
+    await vi.advanceTimersByTimeAsync(10);
+    const before = directory.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(DIRECTORY_AFTER_BEAT_MS + 10);
+    expect(directory).toHaveBeenCalledTimes(before + 1);
+    stop();
+    unwatch();
   });
 });
 

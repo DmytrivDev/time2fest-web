@@ -27,6 +27,8 @@ import { currentSession, useSession } from './auth';
 export const DIRECTORY_POLL_MS = 60_000;
 /** Розкид ±10 %, щоб вкладки не ходили на сервер одночасно. */
 export const DIRECTORY_JITTER = 0.1;
+/** Скільки чекати після власного «я на сайті», щоб довідник уже був без старої копії на краю (`s-maxage=15`). */
+export const DIRECTORY_AFTER_BEAT_MS = 16_000;
 
 export interface StreamerDirectoryView {
   byId: ReadonlyMap<string, StreamerPublic>;
@@ -236,6 +238,8 @@ export function startStreamerBeat(userId: string): () => void {
   let stopped = false;
   let sending = false;
   let sentAt = 0;
+  let first = true;
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   let pause = STREAMER_BEAT_MS;
 
   const schedule = (ms: number) => {
@@ -249,8 +253,12 @@ export function startStreamerBeat(userId: string): () => void {
     const res = await getService('streamers').beat();
     sending = false;
     if (stopped) return;
-    if (res.ok) pause = Math.max(res.value.nextBeatMs, STREAMER_BEAT_MS / 2);
-    else if (res.error.code === 'forbidden' || res.error.code === 'unauthorized') {
+    if (res.ok) {
+      pause = Math.max(res.value.nextBeatMs, STREAMER_BEAT_MS / 2);
+      // Стрімер має побачити себе у вкладці «Стрімери» без хвилини порожнього списку.
+      if (first) refreshTimer = setTimeout(() => void (watchers > 0 && refreshDirectory()), DIRECTORY_AFTER_BEAT_MS);
+      first = false;
+    } else if (res.error.code === 'forbidden' || res.error.code === 'unauthorized') {
       rememberNotStreamer(userId);
       return;
     }
@@ -268,6 +276,7 @@ export function startStreamerBeat(userId: string): () => void {
   return () => {
     stopped = true;
     clearTimeout(next);
+    clearTimeout(refreshTimer);
     document.removeEventListener('visibilitychange', onVisible);
     beatWakers.delete(wake);
   };
