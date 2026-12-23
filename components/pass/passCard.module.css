@@ -42,3 +42,16 @@
     padding-top: 8px;
   }
 }
+
+/* Кроки входу в картці (код, «Вхід тимчасово недоступний»…): поля дає сама картка, крок своїх бічних не додає. */
+.steps.steps [data-auth-step] {
+  padding: 0;
+}
+.claimSteps.claimSteps [data-auth-step] {
+  padding-top: 12px;
+}
+@media (min-width: 1024px) {
+  .claimSteps.claimSteps [data-auth-step] {
+    padding-top: 20px;
+  }
+}

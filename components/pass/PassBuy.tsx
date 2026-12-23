@@ -37,6 +37,7 @@ import { StreamerPerks } from '@/components/streamers/StreamerPerks';
 import { usePassOffer } from '@/components/streamers/usePassOffer';
 import { useStreamerSection } from '@/components/streamers/useStreamerSection';
 import s from './pass.module.css';
+import pc from './passCard.module.css';
 import st from './streamerTicket.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
 
@@ -363,7 +364,7 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
   if (flow.step.kind === 'welcome') return null;
   if (flow.step.kind !== 'form') {
     return (
-      <div className={col(variant)} data-row="card-sign-in" data-step={flow.step.kind}>
+      <div className={cn(col(variant), pc.steps)} data-row="card-sign-in" data-step={flow.step.kind}>
         <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} confirmEmail={giftMode || opening} />
       </div>
     );

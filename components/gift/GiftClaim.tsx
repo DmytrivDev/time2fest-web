@@ -32,6 +32,7 @@ import { authActions, authSession, useSession } from '@/lib/api/hooks/auth';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { forgetGiftToken, takeGiftToken } from '@/lib/gift/storage';
 import ps from '@/components/pass/pass.module.css';
+import pc from '@/components/pass/passCard.module.css';
 import { TicketArt } from '@/components/pass/PassPageParts';
 import { GiftPerksLink } from './GiftPerks';
 import g from './gift.module.css';
@@ -71,7 +72,7 @@ export function ClaimSignIn({ title, googleFirst = false }: { title: string; goo
   };
   if (flow.step.kind === 'welcome') return null;
   return (
-    <div className={g.claimSignIn} data-row="gift-sign-in" data-step={flow.step.kind}>
+    <div className={cn(g.claimSignIn, pc.steps, pc.claimSteps)} data-row="gift-sign-in" data-step={flow.step.kind}>
       <h2 className={g.claimSignInTitle}>{title}</h2>
       {flow.step.kind !== 'form' ? (
         <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} />
