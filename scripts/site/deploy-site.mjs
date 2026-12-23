@@ -26,9 +26,15 @@
 // 6. друкує коміт і хеш на обох адресах.
 // Режиму «лише production» немає; аварійний відкат — `wrangler rollback` (site-state.md, «Відкат»).
 // Ключ — лише зі змінної `CLOUDFLARE_API_TOKEN`; у вивід і аргументи не потрапляє.
+//
+// `--dry-run` (2026-12-23, після run 51443869889): нічого не викладає й не змінює `out-deploy/`, але проходить ту саму
+// підготовку, що й справжній запуск, — код Worker-а кожного кроку (git archive), теки обох кроків (жорсткі посилання,
+// жива тека з запису, перенесені байти з хоста лише GET-ом), перевірку файлів, які wrangler читає сам
+// (`wranglerReadsProblems`), і `wrangler deploy --dry-run` на кожну теку з тим самим кодом, конфігом і хуком хешів, без
+// ключа Cloudflare. Усе це — у тимчасовій теці `out-dry-run-*` у корені (той самий диск: посилання, а не копії), яка
+// прибирається наприкінці.
 import { spawn as nodeSpawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -60,6 +66,7 @@ import {
   verifyAgainstLive,
   verifyComposite,
   waitFor200,
+  wranglerReadsProblems,
 } from './deploy-steps.mjs';
 import { filesOf, hashDir, hashStats, isPlaceholder, saveStore, openHashStore, wranglerEnv } from './hash-store.mjs';
 import { CARRIED_FILE, PACKAGE_ID_FILE, packageHash, readPackageId, verifyPackageId } from './package-id.mjs';
@@ -248,6 +255,22 @@ export function countryPathOf(dir) {
  * @returns {Promise<number>} код виходу: 0 — усе, 1 — крок не вдався, 2 — відмова до будь-якої зміни
  */
 export async function deploySite(argv, deps = {}) {
+  /** @type {string[]} */
+  const scratch = [];
+  try {
+    return await deploySiteIn(argv, deps, scratch);
+  } finally {
+    for (const d of scratch) rmSync(d, { recursive: true, force: true });
+  }
+}
+
+/**
+ * @param {string[]} argv
+ * @param {Parameters<typeof deploySite>[1]} deps
+ * @param {string[]} scratch тимчасові теки (--dry-run), що прибираються після запуску
+ * @returns {Promise<number>}
+ */
+async function deploySiteIn(argv, deps, scratch) {
   const run = deps.run ?? realRun;
   const fetch = deps.fetch ?? globalThis.fetch;
   const env = deps.env ?? process.env;
@@ -258,6 +281,8 @@ export async function deploySite(argv, deps = {}) {
   const moratorium = deps.moratorium ?? MORATORIUM;
   const attempts = deps.attempts ?? SMOKE_ATTEMPTS;
   let stateDir = deps.stateDir ?? join(root, STATE_DIR);
+  /** Куди пишуться теки кроків, код Worker-а з архіву, перенесені байти: справжній запуск — тека стану; --dry-run — тимчасова. */
+  let workDir = stateDir;
 
   /** @type {Args} */
   let args;
@@ -398,10 +423,16 @@ export async function deploySite(argv, deps = {}) {
     const sha = r && r.status === 200 ? (await r.json().catch(() => null))?.sha256 : null;
     if (sha !== id.sha256 && refuse(`--production-only: ${REHEARSAL_ORIGIN} serves ${String(sha).slice(0, 12)}, not this package ${id.sha256.slice(0, 12)}; deploy the mirror first`)) return 2;
   }
-  // Жива збірка з запису (GitHub Actions): тека-заглушки з хешами запису, звірена з хостом. У --dry-run — у тимчасовій
-  // теці поза репозиторієм.
+  // Жива збірка з запису (GitHub Actions): тека-заглушки з хешами запису (файли, які wrangler читає сам, — справжні байти
+  // з запису), звірена з хостом. У --dry-run — у тимчасовій теці `out-dry-run-*`.
+  if (args.dryRun) {
+    // У корені, не в системній тимчасовій теці: той самий диск, що пакет і жива тека, — жорсткі посилання, а не копії.
+    workDir = mkdtempSync(join(root, 'out-dry-run-'));
+    scratch.push(workDir);
+  }
   if (args.previousRecord.rehearsal || args.previousRecord.production) {
-    if (args.dryRun) stateDir = mkdtempSync(join(tmpdir(), 't2f-deploy-dry-'));
+    // Запис дає живу теку заново: у --dry-run і вона — у тимчасовій теці.
+    stateDir = workDir;
     for (const target of targets) {
       const f = args.previousRecord[/** @type {'rehearsal' | 'production'} */ (target)];
       if (!f) continue;
@@ -423,13 +454,16 @@ export async function deploySite(argv, deps = {}) {
         err(`deploy:site — refused: --previous-${target}-record is not what ${origin} serves: ${v.reason}`);
         return 2;
       }
-      log(`deploy:site — ${target}: live build from its record (package ${rec.packageId.sha256.slice(0, 12)}, ${servedFiles(rec).size} files as hash-only placeholders; ${v.checked} /_next/static files checked against ${origin})`);
+      log(
+        `deploy:site — ${target}: live build from its record (package ${rec.packageId.sha256.slice(0, 12)}, ${servedFiles(rec).size - v.real.length} files as hash-only placeholders` +
+          `${v.real.length ? ` + ${v.real.join(', ')} as real bytes from the record (wrangler reads them itself)` : ''}; ${v.checked} /_next/static files checked against ${origin})`,
+      );
     }
   }
   /**
    * @typedef {{ mode: 'single' }
    *   | { mode: 'two', live: LiveRecord, bootstrap: { dir: string, files: Map<string, string> } | null,
-   *       add: Carried[], step1Carried: Carried[], step2Carried: Carried[], step1Dir: string, step2Dir: string,
+   *       add: Carried[], step1Carried: Carried[], step2Carried: Carried[], step1Dir: string, step2Dir: string, liveRoot: string,
    *       code: { source: 'checkout' | 'archive', commit: string, changed?: string[] }, codeRoot: string,
    *       code2: { source: 'checkout' | 'archive', commit: string, changed?: string[] }, codeRoot2: string }} Prep
    */
@@ -527,7 +561,8 @@ export async function deploySite(argv, deps = {}) {
         err(`deploy:site — refused: ${target} live folder does not match its record: ${v.reason}`);
         return 2;
       }
-      if (!args.dryRun) {
+      // Жива тека з запису — тимчасова і в --dry-run: перев'язування й там (теки кроків — як у справжньому запуску).
+      if (!args.dryRun || stateDir === workDir) {
         const r = relinkIdentical(liveDir(stateDir, target), v.files, dir, nextFiles);
         if (r.relinked) log(`deploy:site — ${target}: ${r.relinked} files of the live folder now share the package's copy (${Math.round(r.bytes / 2 ** 20)} MiB freed)`);
       }
@@ -580,21 +615,15 @@ export async function deploySite(argv, deps = {}) {
       add: s1.add,
       step1Carried: s1.carried,
       step2Carried: s2.carried,
-      step1Dir: join(envDir(stateDir, target), 'step1'),
-      step2Dir: join(envDir(stateDir, target), 'step2'),
+      step1Dir: join(envDir(workDir, target), 'step1'),
+      step2Dir: join(envDir(workDir, target), 'step2'),
+      // перша жива тека (`--previous-<env>`) записується в workDir; інакше — тека стану
+      liveRoot: bootstrap ? workDir : stateDir,
       code: code.source === 'error' ? { source: 'checkout', commit: head } : code,
       codeRoot: root,
       code2: code2.source === 'error' ? { source: 'checkout', commit: head } : code2,
       codeRoot2: root,
     };
-  }
-  if (args.dryRun) {
-    log(`deploy:site — --dry-run: nothing deployed, no files written${refusals.length ? '; the real run would refuse:' : ''}`);
-    for (const m of refusals) log(`  - ${m}`);
-    if (refusals.length) log(`deploy:site — dry run status: WOULD REFUSE (${refusals.length} problem${refusals.length > 1 ? 's' : ''} above)`);
-    else if (masterUnmet) log('deploy:site — dry run status: PLAN OK; the real run still requires the commit on origin/master (NOT MET)');
-    else log('deploy:site — dry run status: PLAN OK; the real run would proceed');
-    return refusals.length ? 2 : 0;
   }
 
   // Код Worker-а кроку 1 з живого коміту, якщо він відрізняється від HEAD (одна тека на вид і коміт).
@@ -606,7 +635,7 @@ export async function deploySite(argv, deps = {}) {
     if (p.code2.source === 'archive') {
       const k2 = `edge@${p.code2.commit}`;
       if (!archives.has(k2)) {
-        const a = await prepareWorkerArchive({ run, env, root, stateDir, kind: 'edge', commit: p.code2.commit });
+        const a = await prepareWorkerArchive({ run, env, root, stateDir: workDir, kind: 'edge', commit: p.code2.commit });
         if (!a.ok) {
           err(`deploy:site — refused: ${a.reason}`);
           return 2;
@@ -619,7 +648,7 @@ export async function deploySite(argv, deps = {}) {
     if (!p.add.length || p.code.source !== 'archive') continue;
     const key = `${p.live.worker}@${p.code.commit}`;
     if (!archives.has(key)) {
-      const a = await prepareWorkerArchive({ run, env, root, stateDir, kind: p.live.worker, commit: p.code.commit });
+      const a = await prepareWorkerArchive({ run, env, root, stateDir: workDir, kind: p.live.worker, commit: p.code.commit });
       if (!a.ok) {
         err(`deploy:site — refused (${target}): ${a.reason}`);
         return 2;
@@ -635,9 +664,9 @@ export async function deploySite(argv, deps = {}) {
     const p = prep[target];
     if (p.mode !== 'two') continue;
     if (p.bootstrap) {
-      recordLive(stateDir, { env: target, worker: p.live.worker, workerCommit: p.live.workerCommit, step: 0, dir: p.bootstrap.dir, packageId: p.live.packageId, files: p.bootstrap.files });
+      recordLive(workDir, { env: target, worker: p.live.worker, workerCommit: p.live.workerCommit, step: 0, dir: p.bootstrap.dir, packageId: p.live.packageId, files: p.bootstrap.files });
     }
-    const ld = liveDir(stateDir, target);
+    const ld = liveDir(p.liveRoot, target);
     const served = servedFiles(p.live);
     /** @type {Array<[string, string]>} */
     const s1 = [...served.keys()].map((rel) => [rel, join(ld, rel)]);
@@ -663,7 +692,7 @@ export async function deploySite(argv, deps = {}) {
         want.push({ path: c.path, sha256: c.sha256, asset: a[0], size: a[1] });
       }
       const t0 = Date.now();
-      const got = await fetchLiveBytes({ fetch, origin, dir: join(envDir(stateDir, target), 'carried-bytes'), files: want });
+      const got = await fetchLiveBytes({ fetch, origin, dir: join(envDir(workDir, target), 'carried-bytes'), files: want });
       if (!got.ok) {
         err(`deploy:site — refused (${target}): step 2 needs the real bytes of the live build's /_next/static: ${got.reason}. Nothing was uploaded`);
         return 2;
@@ -686,6 +715,13 @@ export async function deploySite(argv, deps = {}) {
       for (const e of [...(v1.ok ? [] : [v1.reason]), ...(v2.ok ? [] : [v2.reason]), ...lim]) err(`deploy:site — refused (${target}): ${e}`);
       return 2;
     }
+    // Файли, які wrangler читає сам (`_redirects`, `_headers`, `.assetsignore`), — лише справжні байти (run 51443869889:
+    // заглушка `_redirects` з правами 000 у кроці 1 — EACCES у wrangler). Відмова до будь-якого викладання.
+    const reads = [...(m1 ? wranglerReadsProblems(p.step1Dir) : []), ...wranglerReadsProblems(p.step2Dir)];
+    if (reads.length) {
+      for (const e of reads) err(`deploy:site — refused (${target}): ${e}`);
+      return 2;
+    }
     const copied = (m1?.copiedBytes ?? 0) + m2.copiedBytes;
     log(`deploy:site — ${target}: step folders ready (${(m1?.linked ?? 0) + m2.linked} hard links, ${(m1?.copied ?? 0) + m2.copied} copies, ${Math.round(copied / 2 ** 20)} MiB copied)`);
   }
@@ -699,32 +735,61 @@ export async function deploySite(argv, deps = {}) {
     /** @type {string} */ message,
     /** @type {string} */ codeRoot = root,
   ) => {
-    if (args.dryRun) throw new Error('deploy:site — internal: --dry-run reached wrangler deploy');
+    const dry = args.dryRun;
     const prelaunchConfig = join(codeRoot, 'workers', 'prelaunch', 'wrangler.json');
-    const wranglerArgs =
-      worker === 'edge'
+    const wranglerArgs = [
+      ...(worker === 'edge'
         ? [WRANGLER_JS, 'deploy', '--env', target, '--assets', assets, '--tag', FULL_SITE_TAG, '--message', message]
-        : [WRANGLER_JS, 'deploy', '-c', prelaunchConfig, '--assets', assets, '--message', message];
+        : [WRANGLER_JS, 'deploy', '-c', prelaunchConfig, '--assets', assets, '--message', message]),
+      ...(dry ? ['--dry-run'] : []),
+    ];
     // Хеші ассетів — зі сховища: wrangler їх не рахує вдруге (`wrangler-hash-hook.cjs`).
-    const wenv = await wranglerEnv(assets, join(stateDir, target, 'asset-hashes.json'), env);
+    const wenv = await wranglerEnv(assets, join(workDir, target, 'asset-hashes.json'), env);
+    // --dry-run: wrangler без ключа й облікового запису — нічого не може завантажити навіть помилково.
+    if (dry) for (const k of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_API_KEY', 'CLOUDFLARE_EMAIL', 'CLOUDFLARE_ACCOUNT_ID']) delete wenv[k];
     const st = hashStats();
     log(`deploy:site — asset hashes for wrangler: ${assets} (store: ${st.store ?? 'memory'}; this run read ${st.reads} files, ${(st.readBytes / 2 ** 20).toFixed(0)} MiB)`);
     let code = 1;
-    for (let i = 1; i <= DEPLOY_ATTEMPTS; i += 1) {
+    const attempts = dry ? 1 : DEPLOY_ATTEMPTS;
+    for (let i = 1; i <= attempts; i += 1) {
       log(
-        `\ndeploy:site — wrangler deploy ${worker === 'edge' ? `--env ${target}` : '(prelaunch Worker t2f-prelaunch)'} --assets ${assets}${codeRoot === root ? '' : ` (code from ${codeRoot})`}${i > 1 ? ` (attempt ${i}/${DEPLOY_ATTEMPTS})` : ''}`,
+        `\ndeploy:site — wrangler deploy${dry ? ' --dry-run' : ''} ${worker === 'edge' ? `--env ${target}` : '(prelaunch Worker t2f-prelaunch)'} --assets ${assets}${codeRoot === root ? '' : ` (code from ${codeRoot})`}${i > 1 ? ` (attempt ${i}/${attempts})` : ''}`,
       );
       const cwd = codeRoot === root ? (worker === 'edge' ? EDGE_DIR : PRELAUNCH_DIR) : join(codeRoot, 'workers', worker);
       const r = await node(wranglerArgs, cwd, wenv);
       code = r.code;
       if (code === 0) break;
-      if (i < DEPLOY_ATTEMPTS) {
+      if (i < attempts) {
         err(`deploy:site — wrangler deploy (${target}) failed (exit ${code}); retrying in ${DEPLOY_RETRY_MS / 1000} s`);
         await wait(DEPLOY_RETRY_MS);
       }
     }
     return code;
   };
+  if (args.dryRun) {
+    // Те, що справжній запуск передасть wrangler, — тут `wrangler deploy --dry-run`: той самий код, конфіг, теки й хук.
+    // Помилка читання файлів теки (права, заглушка, каталог замість файлу), конфігу чи збирання коду — видно тут.
+    for (const target of targets) {
+      const p = prep[target];
+      if (p.mode !== 'two') continue;
+      const steps = /** @type {Array<[string, string, 'edge' | 'prelaunch', string]>} */ ([
+        ...(p.add.length ? [['step 1', p.step1Dir, p.live.worker, p.codeRoot]] : []),
+        ['step 2', p.step2Dir, 'edge', p.codeRoot2],
+      ]);
+      for (const [name, assets, worker, codeRoot] of steps) {
+        const c = await deployEnv(target, assets, worker, `dry run ${name}`, codeRoot);
+        if (c === 0) log(`deploy:site — ${target} ${name}: wrangler deploy --dry-run passed`);
+        else refusals.push(`${target} ${name}: wrangler deploy --dry-run failed (exit ${c}); see its output above`);
+      }
+    }
+    log(`deploy:site — --dry-run: nothing deployed, out-deploy/ untouched${refusals.length ? '; the real run would refuse:' : ''}`);
+    for (const m of refusals) log(`  - ${m}`);
+    if (refusals.length) log(`deploy:site — dry run status: WOULD REFUSE (${refusals.length} problem${refusals.length > 1 ? 's' : ''} above)`);
+    else if (masterUnmet) log('deploy:site — dry run status: PLAN OK; the real run still requires the commit on origin/master (NOT MET)');
+    else log('deploy:site — dry run status: PLAN OK; the real run would proceed');
+    return refusals.length ? 2 : 0;
+  }
+
   const smoke = async (/** @type {string} */ origin, /** @type {'rehearsal' | 'production'} */ hostClass, /** @type {boolean} */ full) => {
     const countryPath = countryPathOf(dir);
     /** @type {{ ok: boolean, lines: string[], servedHash: string | null }} */

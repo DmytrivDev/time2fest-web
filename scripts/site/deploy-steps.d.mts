@@ -13,6 +13,7 @@ export type LiveRecord = {
   workerCommit: string;
   history?: StepLog[];
   assets?: Record<string, [string, number]>;
+  wranglerReads?: Record<string, string>;
 };
 export type StepLog = {
   at: string;
@@ -92,4 +93,7 @@ export declare function waitFor200(o: {
 }): Promise<{ ok: boolean; rounds: number; checks: number; failures: string[]; elapsedMs: number }>;
 export declare function verifyAgainstLive(o: { fetch: typeof globalThis.fetch; origin: string; dir: string; pages?: string[] }): Promise<{ ok: true; checked: number } | { ok: false; reason: string }>;
 export declare function assetsOf(dir: string, paths: Iterable<string>): Record<string, [string, number]>;
-export declare function restoreFromRecord(o: { stateDir: string; rec: LiveRecord; fetch: typeof globalThis.fetch; origin: string }): Promise<{ ok: true; checked: number } | { ok: false; reason: string }>;
+export declare function restoreFromRecord(o: { stateDir: string; rec: LiveRecord; fetch: typeof globalThis.fetch; origin: string }): Promise<{ ok: true; checked: number; real: string[] } | { ok: false; reason: string }>;
+export declare const WRANGLER_READS: string[];
+export declare function wranglerReadsProblems(dir: string): string[];
+export declare function wranglerReadsOf(dir: string, paths: Iterable<string>): Record<string, string>;

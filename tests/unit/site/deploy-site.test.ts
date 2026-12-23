@@ -94,6 +94,8 @@ interface Opts {
   ancestor?: boolean;
   /** `git diff --name-only <коміт пакета> HEAD`. */
   toolingDiff?: string;
+  /** Код `wrangler deploy --dry-run`. */
+  dryRunCode?: number;
   /** Відповідь на адресу (перекриває типові). */
   serve?: (origin: string, pathname: string, events: string[]) => Response | undefined;
 }
@@ -121,8 +123,17 @@ function harness(hash: string, o: Opts = {}) {
     if (args.some((a) => a.endsWith('wrangler.js'))) {
       const target = args.includes('--env') ? args[args.indexOf('--env') + 1] : 'prelaunch';
       const assets = path.basename(args[args.indexOf('--assets') + 1] ?? '');
-      if (assets === 'step2' || !assets.startsWith('step')) deployedTo.add(target ?? '');
-    events.push(`deploy ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
+      const dry = args.includes('--dry-run');
+      // `wrangler deploy --dry-run` (сухий прогін deploy-site): нічого не викладає і не бачить ключа Cloudflare
+      if (dry && (opts?.env?.CLOUDFLARE_API_TOKEN || opts?.env?.CLOUDFLARE_ACCOUNT_ID)) throw new Error('wrangler --dry-run with a Cloudflare key');
+      if (!dry && (assets === 'step2' || !assets.startsWith('step'))) deployedTo.add(target ?? '');
+      events.push(`${dry ? 'dry-run' : 'deploy'} ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
+      // файли, які wrangler читає сам, — справжні байти (у справжньому wrangler заглушка — EACCES)
+      const readsDir = args[args.indexOf('--assets') + 1] ?? '';
+      for (const n of ['_redirects', '_headers', '.assetsignore']) {
+        const f = path.join(readsDir, n);
+        if (fs.existsSync(f) && isPlaceholder(f)) throw new Error(`wrangler would read the placeholder ${f}`);
+      }
       // wrangler отримує готові хеші кожного файлу теки (і хук), а не рахує їх сам
       const assetsDir = args[args.indexOf('--assets') + 1] ?? '';
       const mapFile = opts?.env?.T2F_ASSET_HASHES;
@@ -135,6 +146,7 @@ function harness(hash: string, o: Opts = {}) {
         // заглушки живої збірки (запис): хеш з запису, байтів немає — їх і не читаємо
         if (!e || (!e.p && e.h !== assetHash(fs.readFileSync(f), f))) throw new Error(`no prepared hash for ${f}`);
       }
+      if (dry) return { code: o.dryRunCode ?? 0, stdout: '' };
       const code = target === 'rehearsal' ? (typeof o.rehearsalDeploy === 'function' ? o.rehearsalDeploy() : (o.rehearsalDeploy ?? 0)) : (o.productionDeploy ?? 0);
       return { code, stdout: '' };
     }
@@ -393,7 +405,7 @@ describe('deploy:site', () => {
     expect(h.logs.join('\n')).toMatch(/serves package bbbbbbbbbbbb, the record says .*Re-sync: --previous-rehearsal/);
   });
 
-  it('--dry-run плану production з передстартовою збіркою: друкує план, лише GET, жодного wrangler і жодного файлу', async () => {
+  it('--dry-run плану production з передстартовою збіркою: лише GET, теки кроків і wrangler --dry-run на кожен крок, жодного файлу після', async () => {
     const { root, hash, serve } = prelaunchRoot();
     const h = harness(hash, { serve, workerDiff: 'workers/prelaunch/wrangler.json\n' });
     const methods: string[] = [];
@@ -401,10 +413,10 @@ describe('deploy:site', () => {
       methods.push(init?.method ?? 'GET');
       return h.deps.fetch(url);
     }) as unknown as typeof globalThis.fetch;
-    const run = async (cmd: string, args: string[], opts?: { cwd: string }) => {
-      if (args.some((x) => x.endsWith('wrangler.js'))) throw new Error('wrangler called in --dry-run');
-      if (cmd === 'git' && !['rev-parse', 'status', 'merge-base', 'cat-file', 'diff'].includes(args[0]!)) throw new Error(`git ${args[0]} in --dry-run`);
-      if (cmd !== 'git') throw new Error(`${cmd} in --dry-run`);
+    const run = async (cmd: string, args: string[], opts?: { cwd: string; env?: Record<string, string | undefined> }) => {
+      if (args.some((x) => x.endsWith('wrangler.js')) && !args.includes('--dry-run')) throw new Error('wrangler deploy in --dry-run');
+      if (cmd === 'git' && !['rev-parse', 'status', 'merge-base', 'cat-file', 'diff', 'archive'].includes(args[0]!)) throw new Error(`git ${args[0]} in --dry-run`);
+      if (cmd !== 'git' && !/tar(\.exe)?$/.test(cmd) && !args.some((x) => x.endsWith('wrangler.js'))) throw new Error(`${cmd} in --dry-run`);
       return h.deps.run(cmd, args, opts);
     };
     const listing = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).map(String).sort() : []);
@@ -418,7 +430,23 @@ describe('deploy:site', () => {
     expect(plan).toMatch(/production: .*matches https:\/\/time2fest\.com/);
     expect(plan).toMatch(/step 1 Worker: t2f-prelaunch .* code @ dddddddddddd: 1 files differ from HEAD → git archive/);
     expect(plan).toMatch(/step 2 Worker: edge \(--env production/);
-    expect(plan).toMatch(/--dry-run: nothing deployed, no files written/);
+    // обидва кроки — wrangler deploy --dry-run з тим самим кодом (крок 1 — з архіву живого коміту), що й справжній запуск
+    expect(h.events.filter((e) => e.startsWith('dry-run'))).toEqual(['dry-run rehearsal step1 @archive', 'dry-run rehearsal step2', 'dry-run prelaunch step1 @archive', 'dry-run production step2']);
+    expect(plan).toMatch(/production step 1: wrangler deploy --dry-run passed/);
+    expect(plan).toMatch(/--dry-run: nothing deployed, out-deploy\/ untouched/);
+    expect(plan).toMatch(/dry run status: PLAN OK/);
+  });
+
+  it('--dry-run: wrangler deploy --dry-run кроку падає — WOULD REFUSE, код 2', async () => {
+    const { root, hash } = makeRoot();
+    const h = harness(hash, { dryRunCode: 1 });
+    expect(await deploySite(['--dry-run', '--package', 'pkg', '--rehearsal-only'], { ...h.deps, root })).toBe(2);
+    const out = h.logs.join('\n');
+    expect(out).toMatch(/rehearsal step 1: wrangler deploy --dry-run failed \(exit 1\)/);
+    expect(out).toMatch(/rehearsal step 2: wrangler deploy --dry-run failed/);
+    expect(out).toMatch(/dry run status: WOULD REFUSE \(2 problems above\)$/);
+    expect(deploys(h.events)).toEqual([]);
+    expect(fs.readdirSync(root).filter((n) => n.startsWith('out-dry-run-'))).toEqual([]);
   });
 
   it('--previous-production, якого хост не віддає, — відмова до будь-якого викладання', async () => {
@@ -520,7 +548,7 @@ describe('deploy:site', () => {
     expect(h.events.indexOf(builds[0]!)).toBeLessThan(h.events.indexOf('deploy rehearsal step2'));
     const d = harness(hash, { liveHash: hash });
     expect(await deploySite(['--dry-run', '--rehearsal-only'], { ...d.deps, root })).toBe(0);
-    expect(d.events.filter((e) => !e.startsWith('git') && !e.startsWith('GET'))).toEqual([]);
+    expect(d.events.filter((e) => !e.startsWith('git') && !e.startsWith('GET'))).toEqual(['dry-run rehearsal step2']);
     expect(d.logs.join('\n')).toContain('KV SITE_STATE: not touched');
     expect(d.logs.join('\n')).toMatch(/step 2: \d+ package \+ \d+ carried/);
   });
@@ -563,8 +591,8 @@ describe('deploy:site', () => {
 
   describe('жива збірка з запису (GitHub Actions)', () => {
     /** Запис дзеркала з assets, як його лишає викладання; хост віддає стару збірку. */
-    const withRecord = () => {
-      const made = makeRoot(HEAD, { seed: false });
+    const withRecord = (o: { old?: Record<string, string>; files?: Record<string, string> } = {}) => {
+      const made = makeRoot(HEAD, { seed: false, ...o });
       const rec = (() => {
         const tmpState = path.join(made.root, 'tmp-state');
         const files = new Map<string, string>();
@@ -598,6 +626,57 @@ describe('deploy:site', () => {
       // крок 1 іде на заглушках, крок 2 — лише справжні байти: перенесений old.js завантажено з хоста й звірено з записом
       expect(h.placeholders).toEqual([expect.stringMatching(/^step1 [1-9]\d*$/), 'step2 0']);
       expect(h.logs.join('\n')).toMatch(/rehearsal: 1 carried files of the live build fetched from https:\/\/rehearsal\.time2fest\.com and checked against the record/);
+    });
+
+    // run 51443869889: у кроці 1 `_redirects` живої збірки був заглушкою з правами 000, а wrangler читає його сам
+    // (resolveAssetOptions) — EACCES тричі. Тепер запис несе справжні байти файлів, які wrangler читає сам.
+    describe('файли, які wrangler читає сам (_redirects, _headers)', () => {
+      const OLD_RULES = { ...OLD_FILES, _redirects: '/old/ /new/ 301\n', _headers: '/*\n  X-Old: 1\n' };
+      const NEW_RULES = { ...NEW_FILES, _redirects: '/other/ /new/ 301\n', _headers: '/*\n  X-New: 1\n' };
+      const argv = ['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'];
+      const env = { ...ENV, GITHUB_ACTIONS: 'true' };
+
+      it('запис несе їхні байти: у теці кроку 1 — справжні байти живої збірки (сухий і справжній прогін)', async () => {
+        const a = withRecord({ old: OLD_RULES, files: NEW_RULES });
+        expect(Object.keys(a.rec.wranglerReads ?? {}).sort()).toEqual(['_headers', '_redirects']);
+        const dry = harness(a.hash, { serve: a.serve });
+        expect(await deploySite([...argv, '--dry-run'], { ...dry.deps, env, root: a.root })).toBe(0);
+        expect(dry.events.filter((e) => e.startsWith('dry-run'))).toEqual(['dry-run rehearsal step1', 'dry-run rehearsal step2']);
+        expect(dry.logs.join('\n')).toMatch(/_redirects, _headers as real bytes from the record \(wrangler reads them itself\)/);
+        const h = harness(a.hash, { serve: a.serve });
+        expect(await deploySite(argv, { ...h.deps, env, root: a.root })).toBe(0);
+        expect(deploys(h.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2']);
+        // після кроку 2 жива тека — нова збірка; її запис знову несе байти для наступного викладання
+        const rec = readRecord(path.join(a.root, 'out-deploy'), 'rehearsal');
+        expect(Buffer.from(rec?.wranglerReads?._redirects ?? '', 'base64').toString()).toBe(NEW_RULES._redirects);
+      });
+
+      it('запису без байтів рятує лише такий самий файл нової збірки; інший — відмова до wrangler (сухий і справжній)', async () => {
+        const same = withRecord({ old: OLD_RULES, files: { ...NEW_FILES, _redirects: OLD_RULES._redirects, _headers: OLD_RULES._headers } });
+        fs.writeFileSync(path.join(same.root, 'rec.json'), JSON.stringify({ ...same.rec, wranglerReads: undefined }));
+        const ok = harness(same.hash, { serve: same.serve });
+        expect(await deploySite(argv, { ...ok.deps, env, root: same.root })).toBe(0);
+        expect(deploys(ok.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2']);
+
+        const diff = withRecord({ old: OLD_RULES, files: NEW_RULES });
+        fs.writeFileSync(path.join(diff.root, 'rec.json'), JSON.stringify({ ...diff.rec, wranglerReads: undefined }));
+        for (const extra of [['--dry-run'], []]) {
+          const h = harness(diff.hash, { serve: diff.serve });
+          expect(await deploySite([...argv, ...extra], { ...h.deps, env, root: diff.root })).toBe(2);
+          expect(h.logs.join('\n')).toMatch(/refused \(rehearsal\): .*step1[\\/]_redirects: wrangler reads _redirects itself, but here it is a placeholder/);
+          expect(h.events.filter((e) => e.startsWith('deploy') || e.startsWith('dry-run'))).toEqual([]);
+        }
+      });
+
+      it('байти запису не збігаються з його хешами — відмова до будь-якого викладання', async () => {
+        const a = withRecord({ old: OLD_RULES, files: NEW_RULES });
+        const bad = { ...a.rec, wranglerReads: { ...a.rec.wranglerReads, _redirects: Buffer.from('/old/ /wen/ 301\n').toString('base64') } };
+        fs.writeFileSync(path.join(a.root, 'rec.json'), JSON.stringify(bad));
+        const h = harness(a.hash, { serve: a.serve });
+        expect(await deploySite(argv, { ...h.deps, env, root: a.root })).toBe(2);
+        expect(h.logs.join('\n')).toMatch(/_redirects: the record's bytes do not match its sha256/);
+        expect(deploys(h.events)).toEqual([]);
+      });
     });
 
     it('крок 2 з запису: перенесений файл на хості інший чи не 200 — відмова до будь-якого викладання', async () => {

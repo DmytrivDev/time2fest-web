@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetStoreForTests } from '../../../scripts/site/hash-store.mjs';
-import { checkRecord, makeRecord } from '../../../scripts/site/live-record.mjs';
+import { addWranglerReads, checkRecord, makeRecord } from '../../../scripts/site/live-record.mjs';
 import { writePackageId } from '../../../scripts/site/package-id.mjs';
 
 let tmp: string;
@@ -45,5 +45,24 @@ describe('live-record', () => {
     expect((await checkRecord({ ...rec, assets: undefined }, { env: 'rehearsal', fetch: host({ sha256: id.sha256 }) })).reason).toMatch(/no asset hashes/);
     fs.writeFileSync(path.join(dir, 'index.html'), 'changed');
     await expect(makeRecord(dir, { env: 'rehearsal', workerCommit: 'e'.repeat(40) })).rejects.toThrow(/does not match/);
+  });
+
+  it('файли, які wrangler читає сам: makeRecord несе їхні байти; --add-wrangler-reads дописує лише звірені з записом', async () => {
+    const dir = path.join(tmp, 'out-prelaunch');
+    tree(dir, { 'index.html': 'x', _redirects: '/a/ /b/ 301\n', _headers: '/*\n  X: y\n' });
+    const rec = await makeRecord(dir, { env: 'production', workerCommit: 'c'.repeat(40) });
+    expect(Buffer.from(rec.wranglerReads?._redirects ?? '', 'base64').toString()).toBe('/a/ /b/ 301\n');
+    const bare = { ...rec, wranglerReads: undefined };
+    expect((await checkRecord(bare, { env: 'production', fetch: host(null) })).reason).toMatch(/no bytes for _redirects, _headers/);
+    const ok = addWranglerReads(bare, dir);
+    expect(ok.ok && ok.added).toEqual(['_redirects', '_headers']);
+    expect(ok.ok && ok.rec.wranglerReads).toEqual(rec.wranglerReads);
+    // інша тека (інші байти того самого розміру) — відмова, запис не змінюється
+    const other = path.join(tmp, 'other');
+    tree(other, { 'index.html': 'x', _redirects: '/a/ /c/ 301\n', _headers: '/*\n  X: y\n' });
+    expect(addWranglerReads(bare, other)).toEqual({ ok: false, reason: expect.stringMatching(/_redirects: sha256 differs from the record/) });
+    fs.rmSync(path.join(other, '_headers'));
+    fs.writeFileSync(path.join(other, '_redirects'), '/a/ /b/ 301\n');
+    expect(addWranglerReads(bare, other)).toEqual({ ok: false, reason: expect.stringMatching(/_headers is missing/) });
   });
 });

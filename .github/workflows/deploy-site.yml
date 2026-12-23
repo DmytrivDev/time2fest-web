@@ -8,7 +8,9 @@ name: deploy-site
 # передстартова збірка, — infra/cloudflare/live/production-prelaunch.json; запис звіряється з хостом, файли без байтів
 # (заглушки) wrangler не завантажує ніколи (scripts/site/wrangler-hash-hook.cjs). Немає придатного запису — для дзеркала
 # повна жива збірка з `previous_run_id`, інакше відмова. Код Worker-а кожного кроку — з коміту його збірки, інструменти —
-# з цієї гілки. Production: лише з підтвердженням `deploy time2fest.com <new_run_id>`, повністю зелений прогін, дзеркало
+# з цієї гілки. Файли, які wrangler читає сам (_redirects, _headers, .assetsignore), — справжні байти з запису (`wranglerReads`),
+# не заглушки (run 51443869889). dry_run=true: теки обох кроків і `wrangler deploy --dry-run` на кожну, без ключа.
+# Production: лише з підтвердженням `deploy time2fest.com <new_run_id>`, повністю зелений прогін, дзеркало
 # вже з цим пакетом; KV не чіпається. Сторож (deploy-watch) працює весь час; не-200 — job червоний.
 # Докладно — infra/cloudflare/site-state.md.
 on:
@@ -25,7 +27,7 @@ on:
         options: [rehearsal, production]
         default: rehearsal
       dry_run:
-        description: check the token and print both steps' plans; deploy nothing
+        description: check the token, print both steps' plans, build both step folders and run wrangler deploy --dry-run on each; deploy nothing
         required: true
         type: boolean
         default: true
