@@ -51,6 +51,7 @@ export function useGiftEntry(): boolean {
 }
 
 const PERKS = [
+  ['p0', 'freeNow'],
   ['p1', 'now'],
   ['p2', 'later'],
   ['p3', 'later'],
@@ -117,7 +118,6 @@ export function GiftHero() {
           <img src={`/gift/cert-example-${locale}.webp`} alt={t('certAlt')} width={480} height={696} decoding="async" />
           <figcaption>{t('cert')}</figcaption>
         </figure>
-        <p className={h.free}>{t('free')}</p>
       </section>
     </>
   );

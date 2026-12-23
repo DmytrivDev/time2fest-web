@@ -3558,6 +3558,8 @@
       "lead": "Un Pass Nouvel An 2026/27 avec certificat",
       "once": "paiement unique",
       "gets": "Ton ami reçoit :",
+      "p0": "Directs, compte à rebours et passeport à tampons",
+      "freeNow": "Déjà gratuit pour tous",
       "p1": "Son propre programme avec des rappels",
       "p2": "Chat discret et traduction des messages",
       "p3": "Carte « Mes Nouvel An » avec tampons en souvenir",
@@ -3565,7 +3567,6 @@
       "later": "À partir du 31 décembre",
       "cert": "Certificat PDF - à envoyer ou à imprimer",
       "certAlt": "Exemple du certificat cadeau",
-      "free": "Les diffusions et le chat sont gratuits pour tous - le pass ajoute ce qui est ci-dessus.",
       "howTitle": "Comment marche le cadeau",
       "s1t": "Ajoute les prénoms",
       "s1": "Le prénom de ton ami et ta signature - tous deux facultatifs. Ils figurent sur le certificat."
