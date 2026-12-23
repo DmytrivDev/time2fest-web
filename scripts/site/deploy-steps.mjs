@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { META_FILES, PACKAGE_ID_FILE, cmp, packageHash, walk } from './package-id.mjs';
+import { META_FILES, PACKAGE_ID_FILE, cmp, fileSha256, packageHash, walk } from './package-id.mjs';
 
 /** Тека стану викладання (під `out-*`, тож поза git). */
 export const STATE_DIR = 'out-deploy';
@@ -201,7 +201,7 @@ export function materialize(dir, sources, written = {}) {
 export const carriedFileBody = (packageSha, carried) => `${JSON.stringify({ packageId: packageSha, carried }, null, 1)}\n`;
 
 /** @param {string} file */
-const sha256Of = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const sha256Of = (file) => fileSha256(file);
 
 /**
  * Тека = власна збірка (хеш = `packageId.sha256`) + перенесені файли (кожен = sha256 зі списку). Інших файлів немає.

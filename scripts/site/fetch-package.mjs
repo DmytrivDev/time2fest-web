@@ -10,14 +10,13 @@
 // Місце: перед стартом і перед кожною частиною — вільне ≥ (розпакована частина + її zip + 2 ГБ запасу); розмір частини —
 // за старою збіркою (ті самі шляхи), інакше zip × 4. Токен — з `gh auth token`, у вивід не потрапляє.
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { createWriteStream, existsSync, linkSync, mkdirSync, readFileSync, rmSync, statSync, statfsSync, unlinkSync } from 'node:fs';
+import { createWriteStream, existsSync, linkSync, mkdirSync, rmSync, statSync, statfsSync, unlinkSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { isSafeOutDir } from './assemble.mjs';
-import { verifyPackageId, walk } from './package-id.mjs';
+import { fileSha256, verifyPackageId, walk } from './package-id.mjs';
 
 export const DEFAULT_REPO = 'DmytrivDev/time2fest-web';
 export const MARGIN_BYTES = 2 * 2 ** 30;
@@ -92,7 +91,7 @@ export function spacePlan(artifacts, oldSizes, margin = MARGIN_BYTES) {
 }
 
 /** @param {string} file */
-const sha256Of = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+const sha256Of = (file) => fileSha256(file);
 
 /**
  * Файли частини, однакові з тим самим шляхом старої збірки, стають жорсткими посиланнями НА файл старої збірки.
