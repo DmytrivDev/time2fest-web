@@ -317,7 +317,10 @@ export async function deploySite(argv, deps = {}) {
     log('deploy:site — --dry-run, plan:');
     for (const l of plan) log(`  - ${l}`);
   }
-  if (!onMaster && !args.allowBranch && refuse(`${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`)) return 2;
+  // Сухий прогін не вимагає master: друкує невиконану умову й перевіряє решту плану; справжній запуск — відмова.
+  const masterUnmet = !onMaster && !args.allowBranch;
+  if (masterUnmet && args.dryRun) log('  - commit on origin/master: NOT MET (required for the real run)');
+  else if (masterUnmet && refuse(`${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`)) return 2;
   if (!args.rehearsalOnly && dirty && refuse('tracked files have uncommitted changes; the Worker code would not match the commit')) return 2;
   if (!args.dryRun) {
     const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', ...(args.rehearsalOnly ? [] : ['CLOUDFLARE_ZONE_ID'])].filter((n) => !env[n]);
@@ -587,6 +590,9 @@ export async function deploySite(argv, deps = {}) {
   if (args.dryRun) {
     log(`deploy:site — --dry-run: nothing deployed, no files written${refusals.length ? '; the real run would refuse:' : ''}`);
     for (const m of refusals) log(`  - ${m}`);
+    if (refusals.length) log(`deploy:site — dry run status: WOULD REFUSE (${refusals.length} problem${refusals.length > 1 ? 's' : ''} above)`);
+    else if (masterUnmet) log('deploy:site — dry run status: PLAN OK; the real run still requires the commit on origin/master (NOT MET)');
+    else log('deploy:site — dry run status: PLAN OK; the real run would proceed');
     return refusals.length ? 2 : 0;
   }
 

@@ -600,5 +600,31 @@ describe('deploy:site', () => {
       expect(ok.logs.join('\n')).not.toMatch(/rehearsal: live/);
       expect(deploys([...wrong.events, ...ok.events])).toEqual([]);
     });
+
+    it('сухий прогін production не вимагає master: NOT MET у плані, решта перевіряється, ясний підсумок; справжній — відмова', async () => {
+      const { root, hash } = makeRoot();
+      const serve = (o: string, p: string) => (o === REHEARSAL_ORIGIN && p === '/package-id.json' ? Response.json({ sha256: hash }) : undefined);
+      const dry = harness(hash, { onMaster: false, serve });
+      expect(await deploySite(['--package', 'pkg', '--production-only', '--dry-run'], { ...dry.deps, root })).toBe(0);
+      const out = dry.logs.join('\n');
+      expect(out).toMatch(/commit on origin\/master: NOT MET \(required for the real run\)/);
+      expect(out).toMatch(/production: live/);
+      expect(out).toMatch(/dry run status: PLAN OK; the real run still requires the commit on origin\/master \(NOT MET\)$/);
+      expect(out).not.toMatch(/is not on origin\/master/);
+      // інша відмова в сухому прогоні — код 2 і підсумок WOULD REFUSE, master лишається окремим рядком
+      const bad = harness(hash, { onMaster: false, servedHash: () => 'd'.repeat(64) });
+      expect(await deploySite(['--package', 'pkg', '--production-only', '--dry-run'], { ...bad.deps, root })).toBe(2);
+      expect(bad.logs.join('\n')).toMatch(/NOT MET[\s\S]*dry run status: WOULD REFUSE \(1 problem above\)$/);
+      // на master — звичайний підсумок
+      const master = harness(hash, { serve });
+      expect(await deploySite(['--package', 'pkg', '--production-only', '--dry-run'], { ...master.deps, root })).toBe(0);
+      expect(master.logs.join('\n')).toMatch(/dry run status: PLAN OK; the real run would proceed$/);
+      expect(master.logs.join('\n')).not.toMatch(/NOT MET/);
+      // справжній запуск не з master — жорстка відмова, жодного викладання
+      const real = harness(hash, { onMaster: false, serve });
+      expect(await deploySite(['--package', 'pkg', '--production-only'], { ...real.deps, root })).toBe(2);
+      expect(real.logs.join('\n')).toMatch(/refused: [0-9a-f]{12} is not on origin\/master/);
+      expect(deploys([...dry.events, ...bad.events, ...master.events, ...real.events])).toEqual([]);
+    });
   });
 });

@@ -85,7 +85,7 @@ jobs:
       - name: Cloudflare token (read-only check)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }}
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::secret CLOUDFLARE_API_TOKEN is missing in environment site-deploy"; exit 1; }
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID (variable or secret) is missing in environment site-deploy"; exit 1; }
@@ -99,10 +99,18 @@ jobs:
         with:
           node-version: 22
 
-      - name: Deploy tools only (wrangler; deploy scripts use node built-ins)
+      # The Cloudflare key is in this job, so nothing is resolved fresh: wrangler and every
+      # dependency come from scripts/site/deploy-tools/pnpm-lock.yaml (pruned from the repo's
+      # pnpm-lock.yaml, same versions as CI), frozen, with no install scripts at all.
+      # wrangler deploy needs none: esbuild and workerd binaries come as their platform packages.
+      - name: Deploy tools only (pinned lockfile; deploy scripts use node built-ins)
         run: |
-          ver=$(node -p "require('./package.json').devDependencies.wrangler")
-          npm install --prefix "$RUNNER_TEMP/deploy-deps" --no-save --no-audit --no-fund "wrangler@$ver" > /dev/null
+          t=$(date +%s)
+          npm install -g --no-audit --no-fund pnpm@12.4.2 > /dev/null
+          mkdir -p "$RUNNER_TEMP/deploy-deps"
+          cp scripts/site/deploy-tools/package.json scripts/site/deploy-tools/pnpm-lock.yaml "$RUNNER_TEMP/deploy-deps/"
+          (cd "$RUNNER_TEMP/deploy-deps" && pnpm install --frozen-lockfile --ignore-scripts --ignore-workspace --prod --reporter=silent)
+          echo "deploy tools installed in $(( $(date +%s) - t )) s"
           ln -s "$RUNNER_TEMP/deploy-deps/node_modules" node_modules
           node node_modules/wrangler/bin/wrangler.js --version
           command -v bsdtar >/dev/null || sudo apt-get install -y -qq libarchive-tools >/dev/null
@@ -147,8 +155,8 @@ jobs:
       - name: Deploy (two steps) with the watcher
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID || secrets.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID || '06347d1502c0fdad39baa61582234a8a' }}  # time2fest.com zone, not a secret (infra/cloudflare/run-rt-apply.ps1)
         run: |
           mkdir -p watch
           if [ "$TARGET" = production ]; then

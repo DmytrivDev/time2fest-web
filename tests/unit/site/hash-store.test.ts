@@ -153,6 +153,29 @@ describe('хеш ассета і хук wrangler', () => {
     expect(Object.values(JSON.parse(fs.readFileSync(store, 'utf8')).entries).map((e) => (e as { sha256: string }).sha256)).not.toContain('a'.repeat(64));
   });
 
+  // Поза Windows заглушка має права 000: другий запис у неї давав EACCES (verify на Linux, 45f10daf). На Windows chmod
+  // пропускається, тож права 000 тут перевіряються лише поза win32 — саме там, де помилка була.
+  it('заглушка вдруге на тому самому місці: старий файл прибирається, не переписується; посилання на стару лишаються', () => {
+    const f = path.join(tmp, 'live', 'a.js');
+    registerPlaceholder(f, { size: 10, sha256: '1'.repeat(64), asset: '2'.repeat(32) });
+    if (process.platform !== 'win32') {
+      expect(fs.statSync(f).mode & 0o777).toBe(0);
+      if (process.getuid?.() !== 0) expect(() => fs.writeFileSync(f, '')).toThrow(/EACCES/);
+    }
+    const link = path.join(tmp, 'step1-a.js');
+    fs.linkSync(f, link);
+    registerPlaceholder(f, { size: 20, sha256: '3'.repeat(64), asset: '4'.repeat(32) });
+    expect(fs.statSync(f).size).toBe(20);
+    if (process.platform !== 'win32') expect(fs.statSync(f).mode & 0o777).toBe(0);
+    expect(hashesOf(f)).toEqual({ sha256: '3'.repeat(64), asset: '4'.repeat(32) });
+    expect(isPlaceholder(link)).toBe(true);
+    expect(fs.statSync(link).size).toBe(10);
+    expect(hashesOf(link)).toEqual({ sha256: '1'.repeat(64), asset: '2'.repeat(32) });
+    registerPlaceholder(f, { size: 5, sha256: '5'.repeat(64), asset: '6'.repeat(32) });
+    expect(hashesOf(f)).toEqual({ sha256: '5'.repeat(64), asset: '6'.repeat(32) });
+    expect(hashStats().reads).toBe(0);
+  });
+
   it('перевірка завантаження стоїть у wrangler до черги завантаження; заглушку — зупинка, справжній файл — так', () => {
     const src = fs.readFileSync(WRANGLER_CLI, 'utf8');
     const patched = hook.patchUpload(hook.patchSource(src)!)!;

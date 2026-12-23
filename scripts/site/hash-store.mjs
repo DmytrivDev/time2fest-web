@@ -9,7 +9,7 @@
 // (`openHashStore`). Без `openHashStore` (бібліотека, тести) — лише пам'ять процесу. Wrangler отримує готові хеші через
 // `wrangler-hash-hook.cjs` (`wranglerEnv`).
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, truncateSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
@@ -147,7 +147,24 @@ export function hashesOf(file) {
  */
 export function registerPlaceholder(file, h) {
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, '');
+  // Наявний файл (зокрема заглушка з правами 000 поза Windows: писати в неї — EACCES) прибирається, а не
+  // переписується: видалення потребує лише права запису в теку, а жорсткі посилання на старий файл не змінюються.
+  const old = (() => {
+    try {
+      return lstatSync(file, { bigint: true });
+    } catch {
+      return null;
+    }
+  })();
+  if (old) {
+    const k0 = keyOf(old);
+    if (k0 && Number(old.nlink) <= 1) {
+      placeholders.delete(k0);
+      mem.delete(k0);
+    }
+    rmSync(file, { force: true });
+  }
+  writeFileSync(file, '', { flag: 'wx' });
   truncateSync(file, h.size);
   if (process.platform !== 'win32') chmodSync(file, 0o000);
   const st = statSync(file, { bigint: true });

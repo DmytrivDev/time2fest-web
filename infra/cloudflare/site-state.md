@@ -155,10 +155,13 @@ gh workflow run deploy-site.yml --ref master -f new_run_id=<прогін> -f tar
   (без прав читання); wrangler отримує їхні хеші з запису й завантажує лише те, чого Cloudflare не має. Якщо Cloudflare
   попросить заглушку, `wrangler-hash-hook.cjs` зупиняє крок до першого завантаження. Немає придатного запису — для дзеркала
   повна жива збірка з `previous_run_id`, для production — відмова.
-- Ставиться лише wrangler (скрипти викладання — на вбудованих модулях Node; Worker-и не мають npm-залежностей у бандлі).
+- Ставиться лише wrangler (скрипти викладання — на вбудованих модулях Node; Worker-и не мають npm-залежностей у бандлі),
+  і без нового розв'язання версій: `scripts/site/deploy-tools/pnpm-lock.yaml` (вирізаний із `pnpm-lock.yaml` репозиторію),
+  `pnpm install --frozen-lockfile --ignore-scripts`. Скрипти встановлення не потрібні: esbuild і workerd приходять
+  пакетами своєї платформи. Нова версія wrangler у корені — оновити й цей lockfile (`tests/unit/site/deploy-tools.test.ts`).
 - Сторож `deploy-watch` позначає сторінку package-id збірки, де є всі її шматки (`--builds <запис живої>,out-new`).
-- Ключ — `CLOUDFLARE_API_TOKEN` (середовище `site-deploy`); ще потрібні `CLOUDFLARE_ACCOUNT_ID`, для production —
-  `CLOUDFLARE_ZONE_ID` (змінні чи секрети того ж середовища). KV не читається й не пишеться: стан prefest не змінюється.
+- Ключ — `CLOUDFLARE_API_TOKEN` (середовище `site-deploy`); ще потрібні `CLOUDFLARE_ACCOUNT_ID` і, для production,
+  `CLOUDFLARE_ZONE_ID` (не секрет: типове значення зони time2fest.com стоїть у workflow, змінна середовища його перекриває). KV не читається й не пишеться: стан prefest не змінюється.
 
 Ноутбук і далі може викладати: перед кроками він звіряє `/package-id.json` хоста із записом `out-deploy/<env>/`; якщо хост
 отримав іншу збірку (з GitHub), відмова з підказкою `--previous-<env> <тека збірки, яку віддає хост>`.
