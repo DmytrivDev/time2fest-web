@@ -13,6 +13,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { FlagField } from '@/components/chat/FlagField';
 import { usePrefestData } from '@/components/prefest/PrefestContext';
 import { generatedNick, suggestNick } from '@/lib/auth/suggestNick';
+import { lastGuestNick } from '@/lib/api/hooks/profileMirror';
 import { validateNick, type NickIssue } from '@/lib/chat/nick';
 import { NICK_MAX } from '@/lib/chat/send';
 import { getData } from '@/lib/data/load';
@@ -28,8 +29,9 @@ export function ProfileForm({ email, googleName, stream, onDone }: { email: stri
   // Підставляємо раз — при відкритті кроку.
   const [initial] = useState(() => {
     const g = useGuestStore.getState();
-    const suggested = suggestNick({ email, googleName, chatNick: g.nick });
-    const source = g.nick && suggested === g.nick.trim() ? 'chat' : suggested ? (googleName ? 'google' : 'email') : 'gen';
+    const chatNick = g.nick ?? lastGuestNick();
+    const suggested = suggestNick({ email, googleName, chatNick });
+    const source = chatNick && suggested === chatNick.trim() ? 'chat' : suggested ? (googleName ? 'google' : 'email') : 'gen';
     const detected = g.detectedFlag ?? detectFlag();
     return { nick: suggested ?? generatedNick(t('guestNick')), source, flag: g.flagCode ?? detected ?? 'earth', detected };
   });

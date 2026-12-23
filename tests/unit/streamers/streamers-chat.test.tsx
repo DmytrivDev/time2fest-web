@@ -19,7 +19,7 @@ import { renderWithApp } from '../_support/render';
 
 stubBrowserApis();
 const PARTY = Date.parse('2027-01-01T00:20:00Z');
-const BEFORE = Date.parse('2026-12-25T12:00:00Z');
+const AFTER = Date.parse('2027-01-02T00:00:00Z');
 const msg = (id: string, author: Author): ChatMessage => ({ id, room: 'world', kind: 'regular', createdAt: PARTY - 60_000, author, text: `text ${id}`, moderation: 'ok' });
 const KARIM: Author = { id: 'u_karim', nick: 'Karim', flagCode: 'EG', badges: ['pass'] };
 const ANA: Author = { id: 'u_ana', nick: 'Ana Clara', flagCode: 'BR', badges: [] };
@@ -74,8 +74,8 @@ describe('рядок чату', () => {
 
 describe('вкладка «Стрімери»', () => {
   const tab = () => screen.queryByRole('radio', { name: /^Стрімери/ });
-  it('до відкриття чату вкладки немає', async () => {
-    await setup(BEFORE);
+  it('після останньої півночі вкладки немає', async () => {
+    await setup(AFTER);
     expect(tab()).toBeNull();
   });
   it('на сторінці без кімнати країни: «Світ» і «Стрімери» з числом; список без тих, кого немає на сайті', async () => {

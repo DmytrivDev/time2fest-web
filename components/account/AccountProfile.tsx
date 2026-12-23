@@ -35,8 +35,11 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
   const storedNick = profile?.nick ?? undefined;
   const storedFlag = profile?.flagCode ?? profile?.detectedFlag ?? undefined;
   const detected = useMemo(() => useGuestStore.getState().detectedFlag ?? detectFlag(), []);
-  const [nick, setNick] = useState(storedNick ?? user.name);
-  const [flag, setFlag] = useState(storedFlag ?? detected ?? 'earth');
+  // Чернетка - лише те, що людина змінила сама: профіль із сервера може прийти після першого кадру.
+  const [nickDraft, setNick] = useState<string | null>(null);
+  const [flagDraft, setFlag] = useState<string | null>(null);
+  const nick = nickDraft ?? storedNick ?? user.name;
+  const flag = flagDraft ?? storedFlag ?? detected ?? 'earth';
   const [touched, setTouched] = useState(false);
   const save = useSave();
   const sv = useTranslations('account.save');

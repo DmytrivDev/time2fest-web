@@ -210,7 +210,10 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
   /** [С8]: only into an empty nick, by the profile's own rules. `true` - the profile carries the invitation's nick. */
   async function applyNick(accountId: string, nick: string, country: string): Promise<boolean> {
     try {
-      const current = (await deps.profiles.get(accountId, country)).nick;
+      const profile = await deps.profiles.get(accountId, country);
+      // The public list has no request of the streamer to detect a flag from: keep the detected one, as the chat shows it.
+      if (profile.flagCode === null && profile.detectedFlag !== null) await deps.profiles.patch(accountId, { flagCode: profile.detectedFlag }, country);
+      const current = profile.nick;
       if (current !== null && current !== '') return nickKey(current) === nickKey(nick);
       return (await deps.profiles.patch(accountId, { nick }, country)).ok;
     } catch (err) {
