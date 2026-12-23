@@ -100,6 +100,9 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
   };
 }
 
+/** Краї «Прогресу свята», поки пояс глядача невідомий: нерозривні пробіли — рядок тієї ж висоти без тексту. */
+const EDGES_PENDING = { startLabel: '\u00a0', endLabel: '\u00a0' } as const;
+
 function useNowNextData(now: Ms) {
   const schedule = useSchedule();
   const minute = Math.floor(now / 60_000) * 60_000;
@@ -108,7 +111,12 @@ function useNowNextData(now: Ms) {
   // Пояс глядача відомий лише в браузері: статичний HTML збирається в UTC, і «(UTC)» замість «(Kyiv)» давало помилку гідратації #418
   // (2026-12-07). До гідратації — без підпису поясу й країв прогресу.
   const hydrated = useHydrated();
-  const progress = useMemo(() => ({ ...festProgress(data, minute), ...(hydrated ? progressEdges(data) : {}) }), [data, minute, hydrated]);
+  // Краї — за часом глядача, тож лише після гідратації; до неї (повний сайт) — порожні підписи: рядок країв уже є і має
+  // ту саму висоту, тож «Прогрес свята» й усе під ним не з'їжджають на 21 px (2026-12-23). Демо — як було.
+  const progress = useMemo(
+    () => ({ ...festProgress(data, minute), ...(hydrated ? progressEdges(data) : FULL_SITE_BUILD ? EDGES_PENDING : {}) }),
+    [data, minute, hydrated],
+  );
   const zoneLabel = hydrated ? viewerCityLabel() : '';
   return { items, progress, zoneLabel };
 }
