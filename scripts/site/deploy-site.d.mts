@@ -11,6 +11,8 @@ export declare function parseArgs(argv: string[]): {
   allowBranch: boolean;
   dryRun: boolean;
   takeFrom: string | undefined;
+  previous: { rehearsal?: string; production?: string };
+  singleStep: boolean;
 };
 export declare function countryPathOf(dir: string): string;
 export declare function smokeOnce(
@@ -31,5 +33,7 @@ export declare function deploySite(
     root?: string;
     moratorium?: string;
     attempts?: number;
+    stateDir?: string;
+    now?: () => number;
   },
 ): Promise<number>;
