@@ -39,6 +39,11 @@ on:
         required: false
         type: string
         default: ''
+      full_live:
+        description: mirror only - ignore records and download the live build in full from previous_run_id
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -58,6 +63,7 @@ jobs:
       REPO: ${{ github.repository }}
       NEW_RUN: ${{ inputs.new_run_id }}
       PREV_RUN: ${{ inputs.previous_run_id }}
+      FULL_LIVE: ${{ inputs.full_live }}
       TARGET: ${{ inputs.target }}
       DRY_RUN: ${{ inputs.dry_run }}
       CONFIRM: ${{ inputs.confirm }}
@@ -121,7 +127,11 @@ jobs:
         run: |
           mkdir -p live
           found=
-          for id in $(gh run list -R "$REPO" -w deploy-site.yml --status success -L 20 --json databaseId -q '.[].databaseId'); do
+          if [ "$FULL_LIVE" = true ]; then
+            [ "$TARGET" = rehearsal ] && [ -n "$PREV_RUN" ] || { echo "::error::full_live is for the mirror and needs previous_run_id"; exit 1; }
+            echo "live build: full_live - records ignored"
+          fi
+          for id in $( [ "$FULL_LIVE" = true ] || gh run list -R "$REPO" -w deploy-site.yml --status success -L 20 --json databaseId -q '.[].databaseId'); do
             rm -rf live/rec
             gh run download "$id" -R "$REPO" -n deploy-watch -D live/rec > /dev/null 2>&1 || continue
             f="live/rec/out-deploy/$TARGET/record.json"
