@@ -98,10 +98,11 @@ export function cssRules(css) {
 /**
  * CSS-module prefixes in a rule (`.j2N0uG_hero` → `j2N0uG`). A hash that starts with a digit gets a leading `_`
  * (`._5GJmEG_choice` → `_5GJmEG`, SPEC-26 gift.module.css): without it such a module was never seen as new.
+ * The hash is base64url, so it may contain `_` itself (`.wb_WdG_tablet` → `wb_WdG`, 2026-12-23).
  * A module's `@keyframes` carry the same prefix (`@keyframes RafjGW_gift-flash` → `RafjGW`): they belong to that module.
  */
 export const modulePrefixes = (rule) =>
-  [...rule.matchAll(/(?:\.|@keyframes\s+)(_?[A-Za-z0-9-]{6})_[A-Za-z]/g)].map((m) => m[1]);
+  [...rule.matchAll(/(?:\.|@keyframes\s+)(_?[A-Za-z0-9_-]{6})_[A-Za-z]/g)].map((m) => m[1]);
 
 /** Rules per page: the page's stylesheets read from the build folder, in link order. `parts` collects rule text → structure. */
 function pageRules(outDir, fp, cache, parts) {
