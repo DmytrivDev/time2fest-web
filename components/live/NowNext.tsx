@@ -175,7 +175,7 @@ export function NowNext({
           ))}
         </ol>
         {hidden > 0 || expanded || mapHref ? (
-          <div className={s.stackFoot}>
+          <div className={cn('flex-wrap', s.stackFoot)}>
             {hidden > 0 || expanded ? (
               <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className={cn('t2f-focus t2f-press t2f-transition', s.moreBtn)}>
                 {expanded ? t('showLess') : t('showMore', { count: hidden })}
