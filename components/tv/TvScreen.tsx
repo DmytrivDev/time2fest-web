@@ -162,8 +162,10 @@ export function TvScreen(props: TvScreenProps = {}) {
     // Машина часу (`?t=`) переходить разом зі сторінкою.
     if (phone) router.replace(`/tv-info/${window.location.search}`);
   }, [phone, suspend, router]);
-  // Статичний HTML (2026-12-23): екран вечірки вже в HTML (сцена першого поясу видно до JS); телефон його не бачить (правило
-  // нижче) і після JS іде на `/tv-info/`.
+  // Демо й передстартова збірка — як раніше: екран лише після JS, коли відомо, що це не телефон (HTML і стилі демо не міняються).
+  if (!FULL_SITE_BUILD) return phone === false ? <TvParty {...props} /> : null;
+  // Святковий стан, статичний HTML (2026-12-23): екран вечірки вже в HTML (сцена першого поясу видно до JS); телефон його не
+  // бачить (правило нижче) і після JS іде на `/tv-info/`.
   if (phone === true) return null;
   return (
     <>
