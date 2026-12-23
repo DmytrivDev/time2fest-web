@@ -6,6 +6,7 @@
  */
 import type { CSSProperties, ReactNode } from 'react';
 import s from './skeleton.module.css';
+import under from './dockUnderCookie.module.css';
 
 /**
  * Заливка з відблиском — як у `Skeleton` (`.t2f-shine`, primitives.css). `cn` і `Skeleton` сюди не імпортуємо: `cn.ts`
@@ -121,14 +122,18 @@ export function PlayerBar() {
 /** Згорнутий чат унизу (телефон і планшет-портрет) — там, де стане `ChatDock`. */
 export function DockBar() {
   return (
-    <div aria-hidden="true" className={s.dock}>
-      <span className={s.dockHandle} />
-      <Row>
-        <Bar w={20} h={20} />
-        <Bar w={120} h={18} />
-        <Grow />
-        <Bar shape="pill" w={64} h={24} />
-      </Row>
+    // Обгортка (2026-12-23) кладе заповнювач під плашку cookies (`dockUnderCookie.module.css`); клас нового модуля — на
+    // власному елементі, не поруч із класом `skeleton.module.css` (порядок модулів на одному елементі — перевірка демо).
+    <div className={under.under}>
+      <div aria-hidden="true" className={s.dock}>
+        <span className={s.dockHandle} />
+        <Row>
+          <Bar w={20} h={20} />
+          <Bar w={120} h={18} />
+          <Grow />
+          <Bar shape="pill" w={64} h={24} />
+        </Row>
+      </div>
     </div>
   );
 }

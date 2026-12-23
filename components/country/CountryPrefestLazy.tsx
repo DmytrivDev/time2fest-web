@@ -12,6 +12,7 @@
  * так поводиться лише сам блок, решта сторінки гідратується на місці.
  */
 import dynamic from 'next/dynamic';
+import { memo } from 'react';
 
 // Власна межа `Suspense` для блоку (див. вище; `next/dynamic` вимагає опції літералом); заповнювач порожній: крихти й
 // сусіди вже є в HTML збірки, ряд дій і «Трансляції - очікуються» з’являються після гідратації.
@@ -19,11 +20,23 @@ import dynamic from 'next/dynamic';
 const FULL =
   !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') && process.env.NEXT_PUBLIC_PRELAUNCH !== '1';
 
+// Блоки — у `memo` (2026-12-23): сторінка країни перемальовується щосекунди (час), і кожен новий рендер блоку з ще не
+// гідратованою межею (шматок у дорозі) React вважав оновленням межі — й, не маючи шматка, викидав її серверний HTML:
+// крихти, ряд дій і картки зникали й поверталися (CLS 0.4–0.8 на телефоні з повільною мережею). Властивості блоків —
+// рядки, числа й незмінні об'єкти набору, тож з `memo` межа не чіпається, доки не прийде шматок, і гідратується на місці.
+// Шматок вантажиться, щойно виконується JS сторінки, а не коли React дійде до блоків.
+const load = () => import('./CountryPrefest');
+if (FULL && typeof window !== 'undefined') void load();
+
 export const CountryPrefestCrumbsLazy = FULL
-  ? dynamic(() => import('./CountryPrefest').then((m) => m.CountryPrefestCrumbs), { loading: () => null })
+  ? memo(dynamic(() => import('./CountryPrefest').then((m) => m.CountryPrefestCrumbs), { loading: () => null }))
   : null;
-export const CountryActionsLazy = FULL ? dynamic(() => import('./CountryPrefest').then((m) => m.CountryActions), { loading: () => null }) : null;
-export const ExpectedCardsLazy = FULL ? dynamic(() => import('./CountryPrefest').then((m) => m.ExpectedCards), { loading: () => null }) : null;
+export const CountryActionsLazy = FULL
+  ? memo(dynamic(() => import('./CountryPrefest').then((m) => m.CountryActions), { loading: () => null }))
+  : null;
+export const ExpectedCardsLazy = FULL
+  ? memo(dynamic(() => import('./CountryPrefest').then((m) => m.ExpectedCards), { loading: () => null }))
+  : null;
 export const CountryNeighboursLazy = FULL
-  ? dynamic(() => import('./CountryPrefest').then((m) => m.CountryNeighbours), { loading: () => null })
+  ? memo(dynamic(() => import('./CountryPrefest').then((m) => m.CountryNeighbours), { loading: () => null }))
   : null;

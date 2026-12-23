@@ -30,7 +30,7 @@ import { COUNTDOWN_DAYS, formatClock, formatCountdown } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { Fireworks } from './Fireworks';
-import { midnightPhase, SceneCountdown, SceneFullscreenButton, SceneMidnightCenter, SceneYear, useMidnightSound, useSceneFullscreen } from './SceneMidnight';
+import { midnightPhase, SceneCountdown, SceneCountdownPending, SceneFullscreenButton, SceneMidnightCenter, SceneYear, useMidnightSound, useSceneFullscreen } from './SceneMidnight';
 import { arrivedYear } from '@time2fest/rules/time';
 
 export type CountdownSceneVariant = 'no-stream' | 'expected' | 'mode' | 'waiting';
@@ -83,11 +83,16 @@ export interface CountdownSceneProps {
    * блоку не росте (рішення власника: висота над сценою — як на master).
    */
   placeNotes?: string[];
+  /**
+   * Рамка плеєра в статичному HTML (святковий стан, 2026-12-23): поки час невідомий — заповнювач відліку без цифр
+   * (`SceneCountdownPending`), а підпис і рядок статусу порожні (статус залежить від часу). Після гідратації — як завжди.
+   */
+  pending?: boolean;
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} {...(pending ? { pending } : {})} />;
 }
 
 /**
@@ -186,7 +191,7 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const tCountry = useTranslations('prelaunch.country');
   const note =
@@ -207,6 +212,8 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
   const fs = useSceneFullscreen(sectionRef);
   const reduced = useReducedMotion();
   const phase = midnightPhase(midnightMs, now);
+  // Рамка зі статичного HTML: час ще невідомий (`idle`) — без тексту, що залежить від часу.
+  const framing = pending && phase.kind === 'idle';
   useMidnightSound(midnightMs, phase);
   const center = phase.kind === 'final' || phase.kind === 'celebrate';
   const year = arrivedYear(midnightMs, offsetMinutes);
@@ -250,11 +257,17 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/50 to-transparent p-4 @lg:bg-linear-to-r @lg:from-background/80 @lg:via-background/30 @lg:to-transparent @lg:p-8">
-          <p className="hidden text-label-sm text-text-secondary @lg:block">{variant === 'mode' ? t('modeCaption') : t(captionKey)}</p>
+          <p className="hidden text-label-sm text-text-secondary @lg:block">{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : t(captionKey)}</p>
           {/* Примітка (передстартовий сайт) — одразу під відліком, не внизу над країною. */}
           {/* Широка сцена: пам'ятка праворуч — на вузькій рамці відлік і примітка в лівих 60 %, текст переноситься. */}
           <div className={cn('flex min-h-0 flex-1 flex-col justify-center gap-1 @lg:gap-2', artWide && wideCss.textCol)} data-scene-count-col="">
-            {phase.kind === 'count' ? <SceneCountdown left={phase.left} days={longCountdown} /> : phase.kind === 'after' ? <SceneYear year={year} /> : null}
+            {phase.kind === 'count' ? (
+              <SceneCountdown left={phase.left} days={longCountdown} />
+            ) : phase.kind === 'after' ? (
+              <SceneYear year={year} />
+            ) : framing ? (
+              <SceneCountdownPending days={longCountdown} />
+            ) : null}
             {note && phase.kind === 'count' ? <p className="text-caption text-text-secondary @lg:text-body">{note}</p> : null}
           </div>
           <div className="flex items-center gap-3 @lg:gap-5">
@@ -293,7 +306,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
               ) : (
                 <>
                   <p className="hidden text-caption text-text-secondary @lg:block">{t('localTime', { time: local })}</p>
-                  <p className="text-caption text-text-secondary @lg:hidden">{variant === 'mode' ? t('modeNote') : t(noteKey)}</p>
+                  <p className="text-caption text-text-secondary @lg:hidden">{framing ? '\u00a0' : variant === 'mode' ? t('modeNote') : t(noteKey)}</p>
                 </>
               )}
               {placeNotes?.map((n) => (

@@ -9,30 +9,40 @@
 import { getData } from '@/lib/data/load';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
-import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
+import { firstFace } from '@/lib/scene/firstFace';
 import { kitSceneOfEvent } from '@/lib/scene/kitScene';
 import { sceneImage } from '@/lib/scene/sceneImage';
 
 /** Скрипт, що до `firstMidnight` додає preload картинки сцени (рядок для `<script>`; `null` — сцени немає). */
-export function firstSceneScript(sizes: string, data = getData()): string | null {
-  const first = [...data.zones].sort((a, b) => a.midnightMs - b.midnightMs)[0];
-  const face = first ? zoneRepresentative(data, first.id) : undefined;
-  const scene = face ? kitSceneOfEvent(data, face.id) : undefined;
-  if (!first || !scene) return null;
+export function firstSceneScript(sizes: string, data = getData(), media?: string): string | null {
+  const face = firstFace(data);
+  const scene = face ? kitSceneOfEvent(data, face.event.id) : undefined;
+  if (!face || !scene) return null;
   const img = sceneImage(scene, sizes);
   const attrs: [string, string][] = [
     ['rel', 'preload'],
     ['as', 'image'],
     ['fetchpriority', 'high'],
+    // `/tv/` на телефоні — інформаційна сторінка без сцени: там картинка не потрібна.
+    ...(media ? ([['media', media]] as [string, string][]) : []),
     ...(img.srcSet ? ([['imagesrcset', img.srcSet], ['imagesizes', img.sizes ?? sizes]] as [string, string][]) : []),
     ['href', img.src],
   ];
   const set = attrs.map(([k, v]) => `l.setAttribute(${JSON.stringify(k)},${JSON.stringify(v)});`).join('');
-  return `(function(){if(Date.now()>=${first.midnightMs})return;var l=document.createElement("link");${set}document.head.appendChild(l)})()`;
+  return `(function(){if(Date.now()>=${face.firstMidnightMs})return;var l=document.createElement("link");${set}document.head.appendChild(l)})()`;
 }
 
-export function FirstSceneEarly({ sizes, full = FULL_SITE_BUILD || IS_PRELAUNCH_BUILD }: { sizes: string; full?: boolean }) {
+export function FirstSceneEarly({
+  sizes,
+  media,
+  full = FULL_SITE_BUILD || IS_PRELAUNCH_BUILD,
+}: {
+  sizes: string;
+  /** `media` посилання (preload лише там, де сцену справді видно). */
+  media?: string;
+  full?: boolean;
+}) {
   if (!full) return null;
-  const js = firstSceneScript(sizes);
+  const js = firstSceneScript(sizes, getData(), media);
   return js ? <script data-first-scene="" dangerouslySetInnerHTML={{ __html: js }} /> : null;
 }

@@ -126,6 +126,23 @@ export function SceneCountdown({ left, days = COUNTDOWN_DAYS }: { left: number; 
   );
 }
 
+/**
+ * Заповнювач відліку в статичному HTML (рамка плеєра, 2026-12-23): той самий підпис і той самий рядок, але без цифр — час
+ * сторінка знає лише після JS, а застарілий відлік у кешованому HTML був би неправдою. Рамка сцени — фіксованого розміру,
+ * тож поява цифр нічого не зсуває.
+ */
+export function SceneCountdownPending({ days = COUNTDOWN_DAYS }: { days?: boolean }) {
+  const t = useTranslations('player.scene');
+  return (
+    <div className="flex flex-col" data-scene-countdown="pending" aria-hidden="true">
+      <span className="text-label-sm uppercase tracking-wide text-text-secondary">{t('countdownLabel')}</span>
+      <span className={cn('font-extrabold leading-none tabular-nums text-highlight', fx.glow)} style={{ fontSize: 'max(1.75rem, 7.5cqw)' }}>
+        {days ? '–:––:––:––' : '––:––:––'}
+      </span>
+    </div>
+  );
+}
+
 /** Останні 12 с і «З Новим роком!» — по центру сцени. */
 export function SceneMidnightCenter({ phase, place, year }: { phase: MidnightPhase; place: string; year: number }) {
   const t = useTranslations('player.scene');

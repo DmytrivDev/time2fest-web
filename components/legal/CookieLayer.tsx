@@ -233,8 +233,13 @@ export function useReservedBottom(el: HTMLElement | null, active: boolean) {
       ro = new ResizeObserver(apply);
       ro.observe(el);
     }
+    // Плашка піднімається над згорнутим чатом (`html[data-has-chat-dock]`), а розміру не міняє: відступ — і на зміну
+    // атрибутів `<html>` (2026-12-23; чат міг з'явитися вже після першого виміру — низ футера ховався під плашкою).
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(apply) : undefined;
+    mo?.observe(document.documentElement, { attributes: true });
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
       document.body.style.paddingBottom = prev;
     };
   }, [el, active]);

@@ -119,8 +119,16 @@ function DeviceSettingsScope({ state, children }: { state: TimeContextValue; chi
   const messages = intl?.messages;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const live = useMemo(() => (messages ? { ...messages } : null), [messages, settings]);
+  // Значення контексту — те саме, поки не змінились налаштування (2026-12-23): новий об'єкт на кожен рендер (тут —
+  // одразу після гідратації, `useApplyDeviceSettings`) — це зміна контексту, а її React доносить і в ще не гідратовані межі
+  // `Suspense` (сторінка, чий шматок JS ще вантажиться): він викидав серверний HTML сторінки й показував скелетон
+  // `loading.tsx`, доки не прийде весь JS (Fast 3G: сцена й відлік зникали на ~20 с).
+  const value = useMemo(
+    () => ({ source: state.source, machine: state.machine, clock: state.clock, settings }),
+    [state, settings],
+  );
   const time = (
-    <TimeContext.Provider value={{ source: state.source, machine: state.machine, clock: state.clock, settings }}>
+    <TimeContext.Provider value={value}>
       {children}
     </TimeContext.Provider>
   );

@@ -29,6 +29,8 @@ import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { localeTag } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { firstFrame } from '@/lib/scene/firstFace';
 import { createPortal } from 'react-dom';
 import { useChatLookup } from '@/components/chat/hooks/useChatLookup';
 import { useLiveChat } from '@/components/chat/hooks/useLiveChat';
@@ -203,6 +205,8 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   const heroAtMount = useHeroAtMount(ready, airStarted);
   const FestiveHero = festive && FESTIVE_HERO_ON && heroAtMount ? FestiveHeroLazy : null;
   const airOn = ready && air?.view === 'stream';
+  // Рамка плеєра в статичному HTML (2026-12-23): поки час невідомий — сцена обличчя першого поясу (до першої півночі).
+  const frameFirst = useMemo(() => (FULL_SITE_BUILD ? firstFrame(data) : null), [data]);
   const nowNext = (layout: 'carousel' | 'stack' | 'grid') => (
     <NowNext
       items={items}
@@ -250,6 +254,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
         belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive && city ? { place: city, onSwitch: backToAir } : null}
+        frameFirst={frameFirst}
       />
 
       {chatColumn ? (

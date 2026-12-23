@@ -14,6 +14,7 @@ import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { SITE_INDEX_BUILD, SITE_ORIGIN } from '@/lib/prelaunch/seo';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
 import { stateWatcherScript } from '@/lib/site/stateWatcher';
+import { chunkReloadScript } from '@/lib/site/chunkReload';
 import { withoutToastTexts } from '@/lib/toast/messages';
 import './globals.css';
 
@@ -70,6 +71,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: TIME_PREFETCH_SCRIPT }} />}
         {/* Стан сайту (2026-12-22): після перемикання на `prefest` відкрита вкладка перезавантажиться сама; демо — без нього. */}
         {FULL_SITE_BUILD ? <script dangerouslySetInnerHTML={{ __html: stateWatcherScript('festive') }} /> : null}
+        {/* Застарілий чанк після нового викладення (2026-12-23): одне перезавантаження, без петлі; демо — без нього. */}
+        {FULL_SITE_BUILD ? <script dangerouslySetInnerHTML={{ __html: chunkReloadScript() }} /> : null}
       </head>
       <body>
         <ReducedMotionSync />

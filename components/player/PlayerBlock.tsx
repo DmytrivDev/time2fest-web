@@ -52,6 +52,7 @@ import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/sceneAudio';
 import { CountdownScene } from './CountdownScene';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
+import type { FirstFrame } from '@/lib/scene/firstFace';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useNow } from '@/lib/time/TimeProvider';
@@ -125,6 +126,11 @@ export interface PlayerBlockProps {
   mainLive?: { place: string; onSwitch(): void } | null;
   /** Рядки під назвою місця в сцені відліку (SPEC-24 AC-14, частина штату в сусідньому поясі). */
   placeNotes?: string[];
+  /**
+   * Святковий стан: рамка плеєра в статичному HTML, поки `current` ще невідоме (головна — ефір вирішує час): обличчя першого
+   * поясу, правильне до першої півночі (`firstFrame`). Сторінка країни не передає: її місце відоме й без часу.
+   */
+  frameFirst?: FirstFrame | null;
   className?: string;
 }
 
@@ -172,6 +178,7 @@ function VideoFallback({
   onWatchLive,
   placeNotes,
   remote = false,
+  frameFirst = null,
 }: {
   kind: VideoAreaKind;
   current: AirPlace | null;
@@ -181,10 +188,33 @@ function VideoFallback({
   placeNotes?: string[];
   /** Сторінка країни (пульт): традиції — карткою нижче, не на сцені (повний сайт, як time2fest.com). */
   remote?: boolean;
+  frameFirst?: FirstFrame | null;
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const minute = useNow({ granularity: 'minute' });
   if (kind === 'video') return null;
+  // Святковий стан (2026-12-23): поки час невідомий (статичний HTML, гідратація) — рамка плеєра: сцена, назва з прапором і
+  // заповнювач відліку, а не сірий скелетон; та сама `CountdownScene`, що й після гідратації, тож нічого не перемонтовується.
+  const first = current ? null : frameFirst;
+  const frame = FULL_SITE_BUILD && kind === 'loading' ? (current ?? first?.place) : null;
+  if (frame?.country) {
+    const fz = getData().zonesById.get(frame.event.zoneId);
+    return (
+      <div data-video-area="loading" className="size-full">
+        <CountdownScene
+          {...kitSceneProps(eventKitScene(frame.event.id), '100vw', { framed: true, ...(first ? { first: { before: first.before } } : {}) })}
+          {...(remote ? { traditions: false } : {})}
+          country={frame.country}
+          cityName={eventTitle(frame.city)}
+          midnightMs={frame.event.midnightMs}
+          offsetMinutes={fz?.offsetMinutes ?? 0}
+          variant="no-stream"
+          placeNotes={placeNotes}
+          pending
+        />
+      </div>
+    );
+  }
   if (kind === 'loading' || !current?.country) {
     return (
       <div data-video-area="loading" className="size-full">
@@ -204,7 +234,7 @@ function VideoFallback({
   // каже «Ближче до святкування тут з’явиться трансляція» (з першої півночі — неправда: «трансляції тут немає»).
   // Рішення 2026-12-22: підпис і рядок - за статусом місця (`broadcastStatus`): `expected` - «трансляції - з 31 грудня» ·
   // «з’явиться»; `tbc` - «уточнюється» · «Якщо трансляція буде…»; `countdown` - «трансляції тут немає» без рядка.
-  const kit = kitSceneProps(eventKitScene(current.event.id), '100vw');
+  const kit = kitSceneProps(eventKitScene(current.event.id), '100vw', { framed: true });
   // Токіо (джерело в даних «очікується», `expected-scene`) - так само, як Бразилія: до першої півночі сезону сцена без
   // джерела й «очікується» однакові - підпис за статусом, а не «трансляції тут немає» + «почнеться сама» (2026-12-22).
   const preStatus = preStartSceneStatus(kind, current.event, minute, { countdownMode });
@@ -221,6 +251,7 @@ function VideoFallback({
         variant={kind === 'waiting' ? 'waiting' : countdownMode ? 'mode' : kind === 'expected-scene' && !preStatus ? 'expected' : 'no-stream'}
         {...(kind === 'waiting' && waiting ? { waitingFor: waiting, onWatchLive } : {})}
         placeNotes={placeNotes}
+        pending
       />
     </div>
   );
@@ -304,6 +335,7 @@ export function PlayerBlock({
   onWatchLive,
   mainLive,
   placeNotes,
+  frameFirst = null,
   className,
 }: PlayerBlockProps) {
   const t = useTranslations('player');
@@ -343,7 +375,9 @@ export function PlayerBlock({
   const sceneSoundOn = useSceneSound();
   const scene = area.kind === 'countdown-scene' || area.kind === 'expected-scene';
   // Повний сайт: на сцені смуги під плеєром немає (вона повторює місто й відлік сцени); демо - як було.
-  const sceneNoBar = FULL_SITE_BUILD && scene;
+  // Рамка плеєра в статичному HTML (сцена до гідратації) — теж сцена: без смуги, тож після гідратації нічого не зсувається.
+  const framed = FULL_SITE_BUILD && area.kind === 'loading' && !!(current ?? frameFirst?.place)?.country;
+  const sceneNoBar = FULL_SITE_BUILD && (scene || framed);
   const sound = scene
     ? { muted: !sceneSoundOn, available: true, onUnmute: enableSceneSound, onMute: disableSceneSound }
     : { muted: area.muted, available: area.kind === 'video', onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
@@ -368,7 +402,7 @@ export function PlayerBlock({
       <PlayerSlot
         id="main"
         under={FULL_SITE_BUILD ? <SceneUnder eventId={current?.event.id} /> : undefined}
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} />}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} frameFirst={frameFirst} />}
       />
       {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
           повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}

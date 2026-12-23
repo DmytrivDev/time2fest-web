@@ -15,7 +15,7 @@
  */
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useOfferWindows } from '@/components/offers/useOfferWindows';
 import { usePrefestSite } from '@/components/prefest/PrefestContext';
 import { Button } from '@/components/primitives/Button';
@@ -42,6 +42,30 @@ import x from './countryActions.module.css';
 
 const SHARE_ID = 'O-COUNTRY-SHARE';
 
+/** `true` — після події `load` сторінки й першої вільної миті браузера (`requestIdleCallback`; без нього — 1 с). */
+function useAfterLoadIdle(): boolean {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    let cancel = () => {};
+    const later = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(() => setIdle(true), { timeout: 3_000 });
+        cancel = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(() => setIdle(true), 1_000);
+        cancel = () => window.clearTimeout(id);
+      }
+    };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return () => {
+      window.removeEventListener('load', later);
+      cancel();
+    };
+  }, []);
+  return idle;
+}
+
 export function CountryActions({
   iso,
   zoneId,
@@ -67,7 +91,10 @@ export function CountryActions({
   const { requestSchedule } = useOfferWindows();
   const mySchedule = useSchedule();
   const now = useNow({ granularity: 'minute' });
-  const images = useInlineImages([sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin]);
+  // Картинка поширення (повна сцена й шрифти) — лише коли сторінка вже завантажилась і браузер вільний (2026-12-23): на
+  // телефоні сцена на сторінці — мала копія (`-sm`), і повний файл для картки забирав мережу в неї на холодному відкритті.
+  const idle = useAfterLoadIdle();
+  const images = useInlineImages(idle ? [sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin] : []);
   const sceneUri = (sceneSrc && images.get(sceneSrc)) || null;
   const eventId = scheduleCountry(getData(), iso, zoneId, now)?.eventId;
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
