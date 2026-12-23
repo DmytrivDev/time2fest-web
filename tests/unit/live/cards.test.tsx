@@ -102,7 +102,8 @@ describe('NowNext', () => {
     expect(screen.getAllByRole('article')).toHaveLength(4);
     const more = screen.getByRole('button', { name: /Ще 5 подій/ });
     expect(more).toHaveAttribute('aria-expanded', 'false');
-    expect(screen.getByRole('link', { name: /Країни й пояси/ })).toHaveAttribute('href', '/countries/');
+    // next/link; у vitest немає trailingSlash із next.config.ts, у збірці адреса — /countries/ (links.spec.ts).
+    expect(screen.getByRole('link', { name: /Країни й пояси/ })).toHaveAttribute('href', '/countries');
     fireEvent.click(more);
     expect(screen.getAllByRole('article')).toHaveLength(9);
     expect(screen.getByRole('button', { name: 'Згорнути' })).toBeInTheDocument();

@@ -201,7 +201,7 @@ describe('O-NICK — прапор: пошук замість поля, спис�
     expect(within(dialog).getByRole('img', { name: /ШШШШШШШШШШШШШШШШШШШШ/ })).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Оформити пас' })).toBeInTheDocument();
     expect(within(dialog).queryByText('Оплата буде на наступному етапі')).not.toBeInTheDocument();
-    expect(within(dialog).getByRole('link', { name: 'Умови й правила чату' })).toHaveAttribute('href', '/rules/');
+    expect(within(dialog).getByRole('link', { name: 'Умови й правила чату' })).toHaveAttribute('href', '/uk/rules/');
   });
 });
 
