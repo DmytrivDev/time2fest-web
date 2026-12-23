@@ -34,6 +34,7 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { Link } from '@/components/primitives/Link';
 import { Skeleton } from '@/components/primitives/Skeleton';
+import { BlockSkeletonTitle } from './BlockSkeleton';
 import { StatusMessage } from '@/components/primitives/StatusMessage';
 import { useHasStamp } from '@/lib/api/hooks/passport';
 import { useStreamChain, useStreamChains } from '@/lib/api/hooks/live';
@@ -479,6 +480,9 @@ export function PlayerBlock({
             />
             )}
           </>
+        ) : dock ? (
+          // Скелетон тієї ж висоти, що й справжній рядок назви з рядом дій (`BlockSkeleton.tsx`): нічого під ним не стрибає.
+          <BlockSkeletonTitle actions={!bar && !hideActions} />
         ) : (
           <div className="flex flex-col gap-2" aria-hidden="true">
             <Skeleton variant="line" className="w-1/3" />
