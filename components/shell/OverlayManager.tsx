@@ -19,7 +19,7 @@
  * під ним, якщо вона позначена `data-dock-above`), решта — під відео.
  */
 import { usePathname } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { CHAT_DOCK_SLOT_ID, ChatSlotPanel, InFlowSlot, LAYER_DOCK_SLOT_ID } from '@/components/primitives/Panel';
 import { Sheet } from '@/components/primitives/Sheet';
 import { isReducedMotionNow } from '@/lib/a11y/reducedMotion';
@@ -236,9 +236,18 @@ export function OverlayManager({ children, columnHidden = false }: OverlayManage
     setCurrent(next);
   }, []);
 
+  // Колонка чату — рефом (2026-12-23): `open` той самий і після гідратації, коли `useChatColumn` стає `true`; інакше нове
+  // значення контексту вікон доходило до ще не гідратованої сторінки, і React викидав її серверний HTML (скелетон
+  // `loading.tsx` на ~20 с на повільній мережі, потім стрибок, CLS ~0.17 на десктопі).
+  const chatColumnRef = useRef(chatColumn);
+  useLayoutEffect(() => {
+    chatColumnRef.current = chatColumn;
+  }, [chatColumn]);
+
   const open = useCallback(
     (spec: OverlaySpec) => {
       const prev = ref.current;
+      const chatColumn = chatColumnRef.current;
       // Телефон: вікно чату — усередині розгорнутого чату; чат згорнутий — окремий шар, чат не розгортаємо.
       const separate =
         !!spec.inChat && spec.kind !== 'inflow' && !chatColumn && dockSlotExists() && !useChatDock.getState().expanded;
@@ -253,7 +262,7 @@ export function OverlayManager({ children, columnHidden = false }: OverlayManage
       set({ ...spec, separate: keep ?? separate, openedAt: window.location.pathname });
       if (prev && prev.id !== spec.id) prev.onClose?.();
     },
-    [set, chatColumn],
+    [set],
   );
 
   const close = useCallback(
