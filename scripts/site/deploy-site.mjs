@@ -471,7 +471,7 @@ export async function deploySite(argv, deps = {}) {
               code.source === 'checkout' ? 'same as HEAD → from this checkout' : code.source === 'archive' ? `${code.changed.length} files differ from HEAD → git archive ${code.commit.slice(0, 12)} into ${STATE_DIR}/worker-code/` : 'UNKNOWN'
             }\n`
           : '') +
-        `  step 2 Worker: edge (--env ${target}, --tag ${FULL_SITE_TAG}) code @ ${codeCommit.slice(0, 12)}${codeCommit === head ? ' (HEAD)' : ' (package commit; same Worker code as HEAD)'} → from this checkout\n` +
+        `  step 2 Worker: edge (--env ${target}, --tag ${FULL_SITE_TAG}) code @ ${codeCommit.slice(0, 12)}${codeCommit === head ? ' (HEAD)' : args.toolingAhead ? ' (package commit; HEAD adds only deploy tooling)' : ' (package commit ≠ HEAD: refused without --tooling-ahead)'} → from this checkout\n` +
         `  step 2: ${nextFiles.size} package + ${s2.carried.length} carried /_next/static of ${live.packageId.sha256.slice(0, 12)} = ${step2Count} files (limit ${ASSET_LIMITS.files})`,
     );
     if (Math.max(step1Count, step2Count) > ASSET_LIMITS.files) {
