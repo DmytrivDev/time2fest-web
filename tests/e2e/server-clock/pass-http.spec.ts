@@ -83,7 +83,6 @@ test('signed-out buyer signs in by code in the card, pays on the fake Creem page
 type L = 'en' | 'uk' | 'es' | 'fr';
 const I18N_LOCALES = (process.env.T2F_I18N_LOCALES ?? 'en,uk,es,fr').split(',').map((l) => l.trim()).filter((l): l is L => ['en', 'uk', 'es', 'fr'].includes(l));
 const pfx = (l: L) => (l === 'en' ? '' : `/${l}`);
-const DONE = /Готово|Done|Listo|Terminé/;
 
 async function googleReturn(page: Page, request: APIRequestContext, l: L) {
   const sub = `g-${Date.now().toString(36)}`;
@@ -100,15 +99,11 @@ async function googleReturn(page: Page, request: APIRequestContext, l: L) {
   // AC-41: the return path carries the language of the page the sign-in started on.
   expect(back.pathname.replace(/\/$/, '')).toBe(`${pfx(l)}/pass`);
   await page.goto(`${pfx(l)}/pass/${back.search}`);
-  const done = page.getByRole('button', { name: DONE });
-  const consent = page.locator('[data-row="consent"]');
-  // A new account (`&new=1`) is sent on to the profile step (`/signup/`, «Done» returns to /pass/); the consents row of
-  // /pass/ may flash for a moment before that redirect, so racing «Done» against it is flaky — branch on the flag.
-  if (/[?&]new=1\b/.test(back.search)) {
-    await done.waitFor({ state: 'visible', timeout: 30_000 });
-    await done.click();
-  }
-  await expect(consent).toBeVisible({ timeout: 30_000 });
+  // A new account (`&new=1`) stays on the checkout (owner 2026-12-23): no jump to `/signup/`; the nick is offered after payment.
+  expect(back.searchParams.get('new')).toBe('1');
+  await expect(page.locator('[data-return-notice="google-ok"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-row="consent"]')).toBeVisible({ timeout: 30_000 });
+  expect(new URL(page.url()).pathname.replace(/\/$/, '')).toBe(`${pfx(l)}/pass`);
   await expect(signInCard(page)).toHaveCount(0); // signed in: consents instead of the sign-in form (the pay button appears once both are ticked)
 }
 
