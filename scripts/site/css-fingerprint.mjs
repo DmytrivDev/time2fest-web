@@ -131,21 +131,38 @@ function pageRules(outDir, fp, cache, parts) {
 const SPEC27_ADDED =
   /^(?:@media [^)]*\) )?(?:\.t2f-seg-count\b|\.[\w-]+_streamer[A-Z]\w*|\.[\w-]+_choice\[data-options="3"\]|\.t2f-chat-head:has\(\.t2f-seg-item:nth-child\(3\)\))|^@layer utilities \.opacity-0\{opacity:0\}$/;
 
-/** Which of the CSS module prefixes no html, js or txt file of the build folders names. */
+/**
+ * Which of the CSS module prefixes nothing in the build folders can put on an element: neither a page (html, its txt payload)
+ * nor a script reachable from one. Reachable: the script's file name is written in a page or in a reachable script (lazy chunks
+ * too). The bundler may also emit a chunk behind a switch that is off in this build; no file names it, so it never loads.
+ */
 function deadModules(prefixes, dirs) {
   const left = new Set(prefixes);
-  const scan = (dir) => {
-    for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (!left.size) return;
-      const p = join(dir, e.name);
-      if (e.isDirectory()) scan(p);
-      else if (/\.(html|js|txt)$/.test(e.name)) {
-        const text = readFileSync(p, 'utf8');
-        for (const m of left) if (text.includes(m + '_')) left.delete(m);
+  for (const dir of left.size ? dirs : []) {
+    const scripts = new Map();
+    const queue = [];
+    const read = (p) => {
+      const text = readFileSync(p, 'utf8');
+      for (const m of left) if (text.includes(m + '_')) left.delete(m);
+      for (const [name] of text.matchAll(/[\w~.-]+\.js\b/g)) {
+        if (!scripts.has(name)) continue;
+        queue.push(...scripts.get(name));
+        scripts.delete(name);
       }
-    }
-  };
-  if (left.size) dirs.forEach(scan);
+    };
+    const pages = [];
+    const list = (d) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name);
+        if (e.isDirectory()) list(p);
+        else if (e.name.endsWith('.js')) scripts.set(e.name, [...(scripts.get(e.name) ?? []), p]);
+        else if (/\.(html|txt)$/.test(e.name)) pages.push(p);
+      }
+    };
+    list(dir);
+    pages.forEach(read);
+    while (queue.length) read(queue.pop());
+  }
   return left;
 }
 
@@ -158,7 +175,7 @@ function deadModules(prefixes, dirs) {
  *     equal specificity (or sit in different @layer contexts), and the two rules swapped places. Anything that can't be
  *     parsed counts as a conflict (`css-order-conflict.mjs`).
  * A rule may also go when its whole CSS module is dead (2026-12-24): the module has no rule left in the head build, and no
- * html, js or txt file of either build names its classes, so nothing could ever wear them (`deadModules`).
+ * page of either build, nor a script a page can load, names its classes, so nothing could ever wear them (`deadModules`).
  * A page may lose rules of a module it does not import (Next loads CSS by import graph; a looser chunk merged it in).
  * Returns `{ ok, lines }` for the report.
  */
@@ -239,7 +256,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
       if (orderPages <= 10) lines.push(`order of CSS modules changed on one element: ${page} ${clash.join(', ')}`);
     }
   }
-  if (dead.size) lines.push(`unused CSS modules gone (no page or script names them): ${[...dead].join(', ')}, ${gone.length - removed.length} rules`);
+  if (dead.size) lines.push(`unused CSS modules gone (no page or loadable script names them): ${[...dead].join(', ')}, ${gone.length - removed.length} rules`);
   const newPrefixes = [...new Set(added.filter(isNew).flatMap(modulePrefixes))];
   lines.push(
     `css content: ${ra.size} base rules, ${removed.length} gone/changed, ${addedOther.length} added outside new modules, ` +
