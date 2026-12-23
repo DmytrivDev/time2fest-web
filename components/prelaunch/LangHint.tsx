@@ -13,6 +13,7 @@ import { SITE_LOCALES } from '@/lib/prelaunch/env';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
 import { LANG_KEY, rememberLocale, useLocaleLinks } from './LangSwitch';
 import { useCookieBannerVisible } from './SiteCookies';
+import d from './langHintDock.module.css';
 import s from './site.module.css';
 
 const HINT: Record<Locale, { text: string; yes: string; close: string }> = {
@@ -64,7 +65,7 @@ export function LangHint({ locale }: { locale: Locale }) {
   if (!href) return null;
   const copy = HINT[target];
   return (
-    <aside className={cn(s.hint, shown && s.hintOn)} lang={target} data-lang-hint={target}>
+    <aside className={cn(s.hint, d.dock, shown && s.hintOn)} lang={target} data-lang-hint={target}>
       <Icon name="globe" size={18} />
       <span className={s.hintText}>{copy.text}</span>
       <a className={s.hintYes} href={href} hrefLang={target} onClick={() => {

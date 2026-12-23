@@ -1,0 +1,8 @@
+/* Підказка мови й чат на телефоні (2026-12-23): стоїть над згорнутим чатом, а не поверх його кнопки; у розгорнутому чаті
+   ховається, як і плашка cookies. Без згорнутого чату `--chat-dock-h` не задано - відступ 16 px, як у `site.module.css`. */
+:global(html[data-has-chat-dock]) .dock {
+  bottom: calc(var(--chat-dock-h, 4px) + 12px);
+}
+:global(html[data-chat-dock-expanded]) .dock {
+  display: none;
+}
