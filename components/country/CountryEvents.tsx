@@ -17,7 +17,7 @@ import type { useOfferWindows } from '@/components/offers/useOfferWindows';
 import { useGetPass } from '@/components/pass/PassWindow';
 import { cn } from '@/components/primitives/cn';
 import { Link } from '@/components/primitives/Link';
-import { useTabletPortrait } from '@/components/shell/OverlayManager';
+import { NowNextByScreen } from '@/components/live/NowNextByScreen';
 import { faqWhenKey } from '@/components/country/countryHelpers';
 import { useSchedule } from '@/lib/api/hooks/auth';
 import type { Country, Dataset, LoadedZone, Ms, ScheduledEvent } from '@/lib/data/types';
@@ -92,8 +92,6 @@ export function CountryEvents({
 }: Props) {
   const tc = useTranslations('country');
   const tStreams = useTranslations('country.streams');
-  // Планшет-портрет (`Tab-P-New`, 2026-11-10): «Зараз і далі» — сіткою карток, як на головній.
-  const tabletPortrait = useTabletPortrait();
   const time = mainEvent ? formatClock(mainEvent.midnightMs) : '';
   const faqItems: FaqItem[] = (['when', 'stamp', 'switch', 'room'] as const).map((id) => ({
     id,
@@ -113,6 +111,22 @@ export function CountryEvents({
   const progress = useMemo(() => festProgress(data, minute), [data, minute]);
   // Пояс глядача — лише після гідратації (статичний HTML збирається в UTC; #418, 2026-12-07).
   const zoneLabel = useHydrated() ? viewerCityLabel() : '';
+
+  const nowNextBlock = (layout: 'carousel' | 'stack' | 'grid', primary = true) => (
+    <NowNext
+      items={nowNext}
+      zoneLabel={zoneLabel}
+      layout={layout}
+      progress={progress}
+      mapHref={layout === 'grid' ? '/countries/' : undefined}
+      onToggleSchedule={passWindows.requestSchedule}
+      scheduleLocked={!hasPass}
+      onScheduleLocked={passWindows.openPassInfoBoard}
+      onGetPass={() => getPass()}
+      id={primary ? NOW_NEXT_ID : undefined}
+      className={styles.pad}
+    />
+  );
 
   return (
     <div className="flex flex-col gap-8 pb-8">
@@ -162,19 +176,12 @@ export function CountryEvents({
         ) : null}
       </div>
       {!liveNow && !hideNowNext && nowNext.length ? (
-        <NowNext
-          items={nowNext}
-          zoneLabel={zoneLabel}
-          layout={chatColumn ? 'carousel' : tabletPortrait ? 'grid' : 'stack'}
-          progress={progress}
-          mapHref={tabletPortrait ? '/countries/' : undefined}
-          onToggleSchedule={passWindows.requestSchedule}
-          scheduleLocked={!hasPass}
-          onScheduleLocked={passWindows.openPassInfoBoard}
-          onGetPass={() => getPass()}
-          id={NOW_NEXT_ID}
-          className={styles.pad}
-        />
+        chatColumn ? (
+          nowNextBlock('carousel')
+        ) : (
+          // Телефон — список, планшет-портрет — сітка; до гідратації в HTML обидва, видно потрібний (`NowNextByScreen`).
+          <NowNextByScreen render={nowNextBlock} />
+        )
       ) : null}
       {FULL_SITE_BUILD ? (
         howTo.text || howTo.traditions.length ? (

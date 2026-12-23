@@ -169,9 +169,7 @@ export function NowNext({
   } else if (stack) {
     body = (
       <>
-        {/* `key`: на планшеті-портреті статичний HTML — список (розмір екрана ще невідомий), після гідратації — сітка
-            (`HomeLive`). Новий список, а не ті самі картки на нових місцях: картки не «стрибають» (CLS, 2026-12-23). */}
-        <ol key={grid ? 'grid' : 'stack'} aria-label={t('listLabel')} className={grid ? s.grid : s.stack}>
+        <ol aria-label={t('listLabel')} className={grid ? s.grid : s.stack}>
           {shown.map((item) => (
             <li key={item.id}>{card(item)}</li>
           ))}

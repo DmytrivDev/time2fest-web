@@ -1,0 +1,20 @@
+/*
+ * «Зараз і далі» до гідратації (повний сайт, 2026-12-23): у статичному HTML обидва варіанти — список (телефон) і сітка
+ * (планшет-портрет); видно той, що відповідає екрану, тим самим запитом, що й `TABLET_PORTRAIT_QUERY`
+ * (`components/shell/OverlayManager.tsx`). Після гідратації лишається лише видимий — ті самі вузли, нічого не рухається.
+ * Обгортки без власного блока (`display: contents`): розкладка — як без них.
+ */
+.notTablet {
+  display: contents;
+}
+.tablet {
+  display: none;
+}
+@media (min-width: 768px) and (max-width: 1199.98px) and (orientation: portrait) {
+  .notTablet {
+    display: none;
+  }
+  .tablet {
+    display: contents;
+  }
+}

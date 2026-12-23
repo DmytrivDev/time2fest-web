@@ -50,7 +50,8 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { WIDE_SLOT_ID } from '@/components/primitives/Panel';
 import { useStreamPicker } from '@/components/live/ActionRow';
-import { useChatColumn, useTabletPortrait } from '@/components/shell/OverlayManager';
+import { useChatColumn } from '@/components/shell/OverlayManager';
+import { NowNextByScreen } from '@/components/live/NowNextByScreen';
 import { useLiveData, usePeopleNow } from '@/lib/api/hooks/live';
 import { useChatRooms } from '@/lib/api/hooks/chat';
 import { getData } from '@/lib/data/load';
@@ -130,7 +131,6 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   const now = useNow();
   const chatColumn = useChatColumn();
   // Планшет-портрет (`Tab-P-New`, 2026-11-10): структура телефона, «Зараз і далі» — сіткою карток.
-  const tabletPortrait = useTabletPortrait();
   const schedule = useSchedule();
   const eventId = current?.event.id ?? null;
 
@@ -207,7 +207,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   const airOn = ready && air?.view === 'stream';
   // Рамка плеєра в статичному HTML (2026-12-23): поки час невідомий — сцена обличчя першого поясу (до першої півночі).
   const frameFirst = useMemo(() => (FULL_SITE_BUILD ? firstFrame(data) : null), [data]);
-  const nowNext = (layout: 'carousel' | 'stack' | 'grid') => (
+  const nowNext = (layout: 'carousel' | 'stack' | 'grid', primary = true) => (
     <NowNext
       items={items}
       zoneLabel={zoneLabel}
@@ -219,7 +219,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
       onScheduleLocked={passWindows.openPassInfoBoard}
       onGetPass={() => getPass()}
       airEventId={eventId}
-      id={NOW_NEXT_ID}
+      id={primary ? NOW_NEXT_ID : undefined}
       onSelectAir={() => {
         // Картка головного святкування: плеєр — знову ефір (заглушка чи відео), сторінка — вгору до плеєра.
         watch(null);
@@ -278,7 +278,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
                 {tPlayer('peopleNowShort', { count: people })}
               </p>
             ) : null}
-            {nowNext(tabletPortrait ? 'grid' : 'stack')}
+            <NowNextByScreen render={nowNext} />
             {Sections ? null : map}
           </div>
           {Sections ? map : null}
