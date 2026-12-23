@@ -524,7 +524,7 @@ export function PassHint({ className, toPage }: { className?: string; toPage?: b
       </Reveal>
       <div className={s.priceRow}>
         <span className={s.priceSm}>{formatUsd(passPrice)}</span>
-        <span className={s.priceNote}>{o('priceNote')}</span>
+        <span className={s.priceNote}>{o('priceNote', SEASON_VALUES)}</span>
       </div>
       <div className={s.pair}>
         <GetPassButton toPage={toPage} className={cn('t2f-focus', s.btn, s.passBtn)}>
@@ -571,7 +571,7 @@ export function PassOfferCard({ welcome, className, toPage }: { welcome?: boolea
       </Reveal>
       <div className={s.priceRow} style={mtStyle(18)}>
         <span className={s.priceLg}>{formatUsd(passPrice)}</span>
-        <span className={s.priceLgNote}>{o('priceNote')}</span>
+        <span className={s.priceLgNote}>{o('priceNote', SEASON_VALUES)}</span>
       </div>
       <GetPassButton toPage={toPage} className={cn('t2f-focus', s.btn, s.passBtn, s.mt16)}>
         {t('get', { price: formatUsd(passPrice) })}
