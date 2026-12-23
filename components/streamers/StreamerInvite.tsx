@@ -71,7 +71,7 @@ const backFromSignIn = () => typeof window !== 'undefined' && new URL(window.loc
 
 function LinkButton({ href, tone, action, onClick, children }: { href: string; tone: 'coral' | 'ghost'; action: string; onClick?: () => void; children: React.ReactNode }) {
   return (
-    <NextLink href={href} onClick={onClick} className={cn('t2f-focus', a.btn, a[tone])} style={{ marginTop: tone === 'coral' ? '1.25rem' : '0.5rem' }} data-action={action}>
+    <NextLink href={href} onClick={onClick} className={cn('t2f-focus', a.btn, a[tone])} style={{ marginTop: tone === 'coral' ? '1.25rem' : '0.5rem', textWrap: 'balance' }} data-action={action}>
       {children}
     </NextLink>
   );

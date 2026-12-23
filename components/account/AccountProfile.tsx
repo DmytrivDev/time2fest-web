@@ -185,7 +185,7 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
           if (issue || save.state === 'saving') return;
           void save.run(profileActions.update({ nick: nick.trim(), flagCode: flag }));
         }}
-        className={s.form}
+        className={cn(s.form, streamer && p.form)}
       >
         <div className={s.field}>
           <div className={s.fieldHead}>

@@ -150,10 +150,10 @@ export function StateCard({
       <span aria-hidden="true" className={g.claimBadge}>
         <Icon name={icon} size={24} />
       </span>
-      <h1 ref={ref} tabIndex={-1} className={cn(g.claimStateTitle, 'focus:outline-none')}>
+      <h1 ref={ref} tabIndex={-1} className={cn(g.claimStateTitle, 'focus:outline-none')} style={{ textWrap: 'balance' }}>
         {title}
       </h1>
-      {text ? <p className={g.claimText}>{text}</p> : null}
+      {text ? <p className={g.claimText} style={{ textWrap: 'pretty' }}>{text}</p> : null}
       {children}
     </div>
   );

@@ -8,15 +8,19 @@ import { stubBrowserApis } from '../us1/render';
 import { renderWithApp } from '../_support/render';
 
 stubBrowserApis();
-const { push, leave } = vi.hoisted(() => ({ push: vi.fn(), leave: vi.fn() }));
-vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), useRouter: () => ({ push, replace: push, prefetch: vi.fn() }) }));
+const { push, leave, router } = vi.hoisted(() => {
+  const push = vi.fn();
+  // Один і той самий об’єкт, як у Next: від нього залежить ефект старту сторінки входу.
+  return { push, leave: vi.fn(), router: { push, replace: push, prefetch: vi.fn() } };
+});
+vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), useRouter: () => router }));
 vi.mock('@/lib/auth/leave', () => ({ leaveTo: leave }));
 
 const settle = async () => {
   for (let i = 0; i < 6; i++) await act(async () => void (await new Promise((r) => setTimeout(r, 0))));
 };
 const signUp = async () => {
-  renderWithApp(<AuthPage mode="login" />);
+  renderWithApp(<AuthPage mode="signin" />);
   await settle();
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'fresh@example.com' } });
   fireEvent.click(screen.getByRole('button', { name: 'Отримати код' }));

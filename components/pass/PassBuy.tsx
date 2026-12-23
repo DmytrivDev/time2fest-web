@@ -690,7 +690,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           <p className={s.text} style={{ marginTop: '1rem' }} data-row="streamer-next">
             {ts('nextStep')}
           </p>
-          <NextLink href={channel.href} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem' }} onClick={() => onDone?.()} data-action="to-channel">
+          <NextLink href={channel.href} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem', textWrap: 'balance' }} onClick={() => onDone?.()} data-action="to-channel">
             {channel.label}
           </NextLink>
           {/* Дві дії (власник 2026-12-23): канал і пас у подарунок; «на головну» - у шапці. */}
@@ -753,7 +753,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
               : t('activeTextDevice')}
       </p>
       {streamer ? (
-        <NextLink href={channel.href} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1.25rem' }} onClick={() => onDone?.()} data-action="to-channel">
+        <NextLink href={channel.href} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1.25rem', textWrap: 'balance' }} onClick={() => onDone?.()} data-action="to-channel">
           {channel.label}
         </NextLink>
       ) : null}
