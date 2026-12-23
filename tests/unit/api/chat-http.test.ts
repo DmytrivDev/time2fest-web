@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HTTP_DOMAINS } from '@/lib/api/http/domains';
-import { AUTHOR_PATH_RETRY_MS, createHttpChat, DISCONNECT_GRACE_MS } from '@/lib/api/http/chat';
+import { AUTHOR_PATH_RETRY_MS, createHttpChat, DISCONNECT_GRACE_MS, HISTORY_RETRY_MS } from '@/lib/api/http/chat';
 import { createChannelNames } from '@/lib/api/http/channelNames';
 import type { Dataset } from '@/lib/data/types';
 import type { ProfileFetch } from '@/lib/api/http/profile';
@@ -200,6 +200,35 @@ describe('http chat', () => {
     await flush();
     expect(svc.connection('world')).toBe('ok');
     expect(states).toEqual(['unavailable', 'ok', 'unavailable', 'ok']);
+  });
+
+  it('a failed resync of an open chat retries by itself until the history is back (2026-12-23)', async () => {
+    let failing = false;
+    const f = fakeFetch(() => (failing ? { status: 503, body: { ok: false, error: { code: 'unavailable' } } } : history([wireMsg('m1')])));
+    const tr = fakeTransport();
+    const svc = createHttpChat({ fetch: f, transport: tr.t });
+    const ev: ChatEvent[] = [];
+    const off = svc.subscribeRoom('world', (e) => ev.push(e));
+    await flush();
+    failing = true;
+    tr.subs[0]!.listener.onResync!();
+    await flush();
+    expect(svc.connection('world')).toBe('unavailable');
+    await vi.advanceTimersByTimeAsync(HISTORY_RETRY_MS);
+    expect(f).toHaveBeenCalledTimes(3);
+    expect(svc.connection('world')).toBe('unavailable');
+    failing = false;
+    await vi.advanceTimersByTimeAsync(HISTORY_RETRY_MS);
+    expect(svc.connection('world')).toBe('ok');
+    expect(ev.filter((e) => e.type === 'snapshot')).toHaveLength(1);
+    // Nobody listens: no more retries.
+    failing = true;
+    tr.subs[0]!.listener.onResync!();
+    await flush();
+    const calls = f.mock.calls.length;
+    off();
+    await vi.advanceTimersByTimeAsync(HISTORY_RETRY_MS * 3);
+    expect(f).toHaveBeenCalledTimes(calls);
   });
 
   it('send: body, mapped message with isMine, reasons kept', async () => {
