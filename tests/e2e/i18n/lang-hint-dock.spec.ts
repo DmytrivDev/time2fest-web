@@ -10,7 +10,7 @@ test('a visitor with another browser language can open the chat while the hint i
   const hint = page.locator('[data-lang-hint]');
   const dock = page.locator('[data-chat-dock] button').first();
   await expect(cookies.or(hint).first()).toBeVisible({ timeout: 20_000 });
-  if (await cookies.count()) await cookies.getByRole('button', { name: 'Necessary only' }).click();
+  if (await cookies.count()) await cookies.getByRole('button', { name: 'Necessary only', exact: true }).click();
   await expect(hint).toBeVisible();
   await expect(async () => {
     const h = (await hint.boundingBox())!;
