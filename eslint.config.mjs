@@ -107,7 +107,9 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...nextVitals,
-  { rules: jsxA11y.flatConfigs.recommended.rules },
+  // Плагін jsx-a11y приходить із `nextVitals` лише для цих розширень: у `.cjs` його немає, і правило без плагіна валить увесь ESLint.
+  { files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'], rules: jsxA11y.flatConfigs.recommended.rules },
+  { files: ['**/*.cjs'], rules: { '@typescript-eslint/no-require-imports': 'off' } },
   {
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     plugins: { local: noArbitraryTailwind },
