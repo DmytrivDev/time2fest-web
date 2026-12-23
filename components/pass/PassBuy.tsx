@@ -35,7 +35,7 @@ import { GiftReady } from '@/components/gift/GiftReady';
 import { usePassColumn } from '@/components/gift/GiftNotice';
 import { StreamerPerks } from '@/components/streamers/StreamerPerks';
 import { usePassOffer } from '@/components/streamers/usePassOffer';
-import { useStreamerSection } from '@/components/streamers/useStreamerSection';
+import { useChannelLink } from '@/components/streamers/useStreamerSection';
 import s from './pass.module.css';
 import pc from './passCard.module.css';
 import st from './streamerTicket.module.css';
@@ -628,7 +628,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
   const t = useTranslations('pass.buy');
   const ts = useTranslations('streamer.buy');
   const streamer = usePassStore((st) => st.mode === 'streamer');
-  const section = useStreamerSection();
+  const channel = useChannelLink(true);
   const session = useSession().session;
   // Пас лише на цьому пристрої (гість) — пояснення й «Увійти кодом» замість «Ти вже увійшов».
   const devicePass = session?.passOn === 'device' ? session.devicePass : null;
@@ -690,8 +690,8 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           <p className={s.text} style={{ marginTop: '1rem' }} data-row="streamer-next">
             {ts('nextStep')}
           </p>
-          <NextLink href={section} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem' }} onClick={() => onDone?.()} data-action="to-channel">
-            {ts('toChannel')}
+          <NextLink href={channel.href} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem' }} onClick={() => onDone?.()} data-action="to-channel">
+            {channel.label}
           </NextLink>
           {/* Дві дії (власник 2026-12-23): канал і пас у подарунок; «на головну» - у шапці. */}
           <GiftMore />
@@ -718,7 +718,7 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   const p = useTranslations('pass.page');
   const ts = useTranslations('streamer.buy');
   const { streamer } = useMyStreamer();
-  const section = useStreamerSection();
+  const channel = useChannelLink();
   const session = useSession().session;
   const user = session?.user ?? null;
   // Пас живе лише на цьому пристрої (гість): до першого акаунта, в який ввійдуть тут (рішення 2026-11-15).
@@ -753,8 +753,8 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
               : t('activeTextDevice')}
       </p>
       {streamer ? (
-        <NextLink href={section} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1.25rem' }} onClick={() => onDone?.()} data-action="to-channel">
-          {ts('myChannel')}
+        <NextLink href={channel.href} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1.25rem' }} onClick={() => onDone?.()} data-action="to-channel">
+          {channel.label}
         </NextLink>
       ) : null}
       <DoneButton variant={variant} onDone={onDone} ghost={!!streamer} mt={streamer ? 8 : 20} homeLabel={t('toHome')} />

@@ -14,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Gift() {
   return (
-    <PassShell passCurrent={false} notice="gift">
+    // Новий акаунт Google лишається тут і забирає подарунок (власник 2026-12-23).
+    <PassShell passCurrent={false} profileStep="none" notice="gift">
       <GiftClaim />
     </PassShell>
   );

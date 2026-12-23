@@ -43,6 +43,22 @@ export function returnRoute(): string {
   return routePath(returnPath());
 }
 
+/** Сторінка, куди людина прийшла по свій пас: запрошення стрімера чи подарунок. */
+export const isClaimPath = (path: string): boolean => /^(\/[a-z]{2})?\/(streamer|gift)(\/|$|[?#])/.test(path);
+
+/**
+ * Прийшли входити зі сторінки запрошення чи подарунка: адреса документа, куди повернути одразу після входу, з міткою
+ * `signin` (сторінка запрошення сама активує пас). Нового акаунта на кроці «Як тебе показувати» не тримаємо (власник
+ * 2026-12-23). `null` - прийшли з іншої сторінки.
+ */
+export function claimReturn(): string | null {
+  const path = returnPath();
+  if (!isClaimPath(path)) return null;
+  const url = new URL(path, 'https://t2f.invalid');
+  url.searchParams.set('signin', 'email');
+  return url.pathname + url.search + url.hash;
+}
+
 export function clearReturn(): void {
   safeRemove('session', KEY);
 }

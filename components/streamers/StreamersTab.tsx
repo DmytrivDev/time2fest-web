@@ -60,8 +60,6 @@ export function StreamersTab({ countryName, onOpen }: { countryName?: (flagCode:
                 </span>
                 {p.channel ? (
                   <span className={s.about}>
-                    <span>{p.channel.name}</span>
-                    <span aria-hidden="true">·</span>
                     <span>{platformLabel(p.channel)}</span>
                   </span>
                 ) : null}

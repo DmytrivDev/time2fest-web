@@ -26,6 +26,7 @@ import { StatusMessage, type StatusKind } from '@/components/primitives/StatusMe
 import { authActions } from '@/lib/api/hooks/auth';
 import { useOrderReturn, type OrderReturnState } from '@/lib/api/hooks/checkout';
 import { useSitePath } from '@/lib/auth/paths';
+import { useStreamerSection } from '@/components/streamers/useStreamerSection';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { trackPassPurchase } from '@/lib/analytics/track';
@@ -113,15 +114,19 @@ function setupDismissed(orderId: string): boolean {
 /** Друга смуга після оплати (SPEC-19, AC-29): акаунт без ніка → «Налаштуй акаунт»; дія відкриває крок профілю. Нік є — сервер не шле `accountNotice`. */
 function AccountSetupNotice({
   orderId,
+  streamer,
   profileStep,
 }: {
   orderId: string;
+  /** Оплачено пас для стрімера: нік - це назва каналу, тож налаштування в «Профілі», а не на сторінці реєстрації. */
+  streamer: boolean;
   profileStep: ProfileStepPlace;
 }) {
   const t = useTranslations('pay.return');
   const openAuth = useOpenAuthWindow();
   const router = useRouter();
   const sitePath = useSitePath();
+  const section = useStreamerSection();
   const [hidden, setHidden] = useState(() => setupDismissed(orderId));
   if (hidden) return null;
   const close = () => {
@@ -133,7 +138,8 @@ function AccountSetupNotice({
     setHidden(true);
   };
   const open = () => {
-    if (profileStep === 'window') {
+    if (streamer) router.push(section);
+    else if (profileStep === 'window') {
       void authActions.session().then((res) => {
         const email = res.ok ? (res.value.user?.email ?? '') : '';
         openAuth('signup', { step: { kind: 'welcome', email }, email });
@@ -188,11 +194,11 @@ function OrderNotice({
   useEffect(() => {
     if (paidGiftId) usePassStore.setState({ phase: 'giftReady', giftId: paidGiftId, mode: 'gift', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
   }, [paidGiftId]);
-  // Пас стрімера оплачено (SPEC-27): картка показує успіх з кроком «Заповнити канал» - так само, як для подарунка.
+  // Пас стрімера оплачено (SPEC-27): картка показує успіх з кроком «Налаштувати інформацію про мій канал» - так само, як для подарунка.
   const paidStreamer = !!paidPass && isStreamerProduct(paidPass.product);
   useEffect(() => {
     if (!paidStreamer) return;
-    streamerActivated();
+    void streamerActivated();
     usePassStore.setState({ phase: 'success', mode: 'streamer', pendingSince: undefined, clientId: undefined, checkoutUrl: undefined });
   }, [paidStreamer]);
   return (
@@ -216,7 +222,7 @@ function OrderNotice({
         {t(key)}
       </Strip>
       {state.kind === 'paid' && state.order?.accountNotice === 'setup' ? (
-        <AccountSetupNotice orderId={orderId} profileStep={profileStep} />
+        <AccountSetupNotice orderId={orderId} streamer={paidStreamer} profileStep={profileStep} />
       ) : null}
     </>
   );

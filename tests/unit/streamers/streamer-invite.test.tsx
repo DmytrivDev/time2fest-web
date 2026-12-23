@@ -1,8 +1,11 @@
-/** SPEC-27: сторінка запрошення - стани, активація після входу, крок ніка, повтор після збою. */
-import { act, fireEvent, screen } from '@testing-library/react';
+/** SPEC-27: сторінка запрошення - стани, активація після входу, напис кнопки до каналу, новий акаунт без сторінки реєстрації, повтор після збою. */
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PassShell } from '@/components/pass/PassShell';
 import { StreamerInvite } from '@/components/streamers/StreamerInvite';
 import { resetDirectoryForTest } from '@/lib/api/hooks/streamers';
+import { takeWelcome } from '@/lib/auth/returnTo';
 import { fail, ok, type ApiResult } from '@/lib/api/result';
 import { getService, setServicesForTest } from '@/lib/api/services';
 import { grantSimStreamer, resetSimStreamers, simIsStreamer } from '@/lib/api/sim/streamers';
@@ -11,7 +14,9 @@ import { useGuestStore } from '@/stores/guest';
 import { renderWithApp } from '../_support/render';
 
 const push = vi.fn();
-vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn() }) }));
+vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), useRouter: () => ({ push, replace: push, prefetch: vi.fn() }) }));
+const ACTIVE = 'Твій пас для стрімера вже діє';
+const toAccount = expect.stringMatching(/^\/account\/?#streamer$/);
 
 const EMAIL = 'nova@example.com';
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 20))));
@@ -39,10 +44,10 @@ describe('запрошення', () => {
     expect(screen.getByRole('button', { name: 'Продовжити з Google' })).toBeInTheDocument();
     signIn();
     await settle();
-    expect(screen.getByRole('heading', { name: 'Пас для стрімера твій!' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: ACTIVE })).toBeInTheDocument();
     expect(simIsStreamer(EMAIL)).toBe(true);
-    expect(screen.getByRole('link', { name: 'Заповнити канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
-  });
+    expect(screen.getByRole('link', { name: 'Налаштувати інформацію про мій канал' })).toHaveAttribute('href', toAccount);
+  }, 20_000);
 
   it('прийшли вже з входом: пас чекає на кнопку й показує пошту', async () => {
     signIn();
@@ -54,14 +59,76 @@ describe('запрошення', () => {
     expect(simIsStreamer(EMAIL)).toBe(true);
   });
 
-  it('нік зайнятий, свого немає - спершу крок ніка', async () => {
-    const restore = setServicesForTest({ streamers: { ...getService('streamers'), inviteClaim: async () => ok({ status: 'activated', nickApplied: false }) } });
+  it('новий акаунт Google (`new=1`): лишається тут і бачить «вже діє», а не сторінку реєстрації', async () => {
+    act(() => void useAuthStore.getState().signInGoogle(Date.now()));
+    window.history.replaceState(null, '', '/streamer/STREAMER?signin=google&new=1');
+    renderWithApp(
+      <PassShell passCurrent={false} profileStep="none" notice="streamer">
+        <StreamerInvite />
+      </PassShell>,
+    );
+    await settle();
+    await settle();
+    expect(screen.getByRole('heading', { name: ACTIVE })).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+    expect(takeWelcome()).toBe(false);
+    // Шапка: чинний пас стрімера - кнопки «Новорічний пас» немає.
+    expect(within(screen.getByRole('banner')).queryByRole('link', { name: 'Новорічний пас' })).toBeNull();
+  }, 20_000);
+
+  it('новий акаунт кодом із пошти в цій картці - те саме вікно', async () => {
+    await open('STREAMER');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: EMAIL } });
+    fireEvent.click(screen.getByRole('button', { name: 'Отримати код' }));
+    await settle();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: useAuthStore.getState().code!.code } });
+    await settle();
+    await settle();
+    expect(screen.getByRole('heading', { name: ACTIVE })).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it.each(['app/streamer/page.tsx', 'app/gift/page.tsx', 'app/pass/page.tsx'])('%s не веде новий акаунт на реєстрацію', (f) => {
+    expect(readFileSync(f, 'utf8')).toContain('profileStep="none"');
+  });
+
+  it('посилання на канал уже є - «Мій канал»', async () => {
+    const real = getService('streamers');
+    const restore = setServicesForTest({
+      streamers: {
+        ...real,
+        inviteClaim: async () => {
+          grantSimStreamer(EMAIL, 'invite', { name: 'Nova', url: 'https://twitch.tv/nova', platform: 'twitch' });
+          return ok({ status: 'activated', nickApplied: true });
+        },
+      },
+    });
     signIn();
     await open('STREAMER');
     fireEvent.click(screen.getByRole('button', { name: 'Отримати пас' }));
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: 'Обрати нік' }));
-    expect(push).toHaveBeenCalledWith('/signup/');
+    expect(screen.getByRole('link', { name: 'Мій канал' })).toHaveAttribute('href', toAccount);
+    restore();
+  });
+
+  it('нік зайнятий, свого немає - кажемо про це, а обрати свій можна в профілі, не на сторінці реєстрації', async () => {
+    const real = getService('streamers');
+    const restore = setServicesForTest({
+      streamers: {
+        ...real,
+        inviteClaim: async () => {
+          grantSimStreamer(EMAIL, 'invite');
+          return ok({ status: 'activated', nickApplied: false });
+        },
+      },
+    });
+    signIn();
+    await open('STREAMER');
+    fireEvent.click(screen.getByRole('button', { name: 'Отримати пас' }));
+    await settle();
+    expect(screen.getByText(/Нік «NovaPlays» уже зайнятий/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Налаштувати інформацію про мій канал' })).toHaveAttribute('href', toAccount);
+    expect(push).not.toHaveBeenCalled();
     restore();
   });
 
@@ -82,14 +149,15 @@ describe('запрошення', () => {
     await open('STREAMER');
     fireEvent.click(screen.getByRole('button', { name: 'Отримати пас' }));
     await settle();
-    expect(screen.getByRole('heading', { name: 'У тебе вже є пас для стрімера' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: ACTIVE })).toBeInTheDocument();
+    expect(screen.getByText(/запрошення лишилось невикористаним/)).toBeInTheDocument();
   });
 
-  it('своє використане запрошення - «уже твій»', async () => {
+  it('своє використане запрошення - «вже діє»', async () => {
     signIn();
     await act(async () => void (await getService('streamers').inviteClaim('STREAMER')));
     await open('STREAMER');
-    expect(screen.getByRole('heading', { name: 'Цей пас уже твій' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: ACTIVE })).toBeInTheDocument();
   });
 
   it('збій мережі: «Спробувати ще» відкриває запрошення', async () => {

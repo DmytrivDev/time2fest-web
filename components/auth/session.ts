@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react';
 import type { HeaderUser } from '@/components/shell/Header';
 import { useProfile, useSession } from '@/lib/api/hooks/auth';
+import { useIsStreamer } from '@/lib/api/hooks/streamers';
 
 const noopSubscribe = () => () => undefined;
 
@@ -12,11 +13,15 @@ export function useHydrated(): boolean {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
-/** Пас того, хто увійшов, — «Пас ✓» у хедері (після гідратації, як і користувач). Джерело — сесія (сервіс входу). */
+/**
+ * Пас того, хто увійшов, — «Пас ✓» у хедері (після гідратації, як і користувач). Джерело — сесія (сервіс входу); чинний пас
+ * для стрімера теж пас: кнопки «Новорічний пас» у шапці немає (власник 2026-12-23).
+ */
 export function useHeaderPass(): boolean {
   const hydrated = useHydrated();
   const hasPass = useSession().session?.hasPass ?? false;
-  return hydrated && hasPass;
+  const streamer = useIsStreamer();
+  return hydrated && (hasPass || streamer);
 }
 
 export function useHeaderUser(): HeaderUser | null {

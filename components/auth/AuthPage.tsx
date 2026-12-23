@@ -15,10 +15,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import type { AuthIntent } from '@/lib/api/contracts/auth';
 import { currentSession, useSession } from '@/lib/api/hooks/auth';
-import { returnRoute, takeCodeSent, takeWelcome } from '@/lib/auth/returnTo';
+import { claimReturn, returnRoute, takeCodeSent, takeWelcome } from '@/lib/auth/returnTo';
 import { AuthSteps } from './AuthSteps';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { useAuthFlow, type AuthStep, type SignInResult } from './useAuthFlow';
+import { leaveTo } from '@/lib/auth/leave';
 import s from './auth.module.css';
 
 interface Start {
@@ -37,6 +38,8 @@ async function resolveStart(): Promise<Start> {
   if (takeCodeSent() && code && code.expiresAt > Date.now()) return { step: { kind: 'code' }, email: code.email };
   return {};
 }
+
+const noClaim = () => claimReturn() === null;
 
 export function AuthPage({ mode }: { mode: AuthIntent }) {
   // Підписка на сесію (і синхронізація вкладок у `sim`) — поки сторінка відкрита.
@@ -67,7 +70,12 @@ export function AuthPage({ mode }: { mode: AuthIntent }) {
     };
   }, [router]);
 
-  const onSignedIn = useCallback(() => router.push(returnRoute()), [router]);
+  const onSignedIn = useCallback(() => {
+    // Запрошення стрімера й подарунок - адреси, яких немає серед сторінок збірки: повний перехід.
+    const claim = claimReturn();
+    if (claim) leaveTo(claim);
+    else router.push(returnRoute());
+  }, [router]);
   const onExit = useCallback(() => router.push(returnRoute()), [router]);
 
   return (
@@ -109,7 +117,7 @@ function Flow({
   onExit: () => void;
   exitHref: string;
 }) {
-  const flow = useAuthFlow({ mode, initialStep: start.step, initialEmail: start.email, onSignedIn });
+  const flow = useAuthFlow({ mode, initialStep: start.step, initialEmail: start.email, onSignedIn, welcome: noClaim });
   const kind = flow.step.kind;
   return (
     <div className={s.layout}>

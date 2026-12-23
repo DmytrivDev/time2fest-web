@@ -56,6 +56,13 @@ describe('сторінка паса: повернено (№9)', () => {
     expect(document.querySelector('form')!.textContent).toMatch(/Оплатити|\$/);
   });
 
+  it('без входу про повернення не кажемо, навіть коли сервер його прислав', () => {
+    session.value = { ...base, user: null, passRefund: { status: 'refunded', refundedAt: 5 } };
+    renderWithApp(<PassBuy {...props} />);
+    expect(document.querySelector('[data-block="pass-plaque"]')).toBeNull();
+    expect(screen.queryByText('Оплату повернено, пас вимкнено')).toBeNull();
+  });
+
   it('без passRefund плашки немає', () => {
     session.value = { ...base };
     renderWithApp(<PassBuy {...props} />);

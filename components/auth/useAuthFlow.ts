@@ -52,6 +52,8 @@ export interface AuthFlowOptions {
   initialEmail?: string;
   /** Вхід у вже наявний акаунт (сторінка — повернення, вікно — закриття). */
   onSignedIn: (result: SignInResult) => void;
+  /** `false` - новий акаунт іде далі без кроку «Як тебе показувати» (запрошення стрімера, подарунок). */
+  welcome?: () => boolean;
 }
 
 function isOffline(): boolean {
@@ -61,7 +63,7 @@ function isOffline(): boolean {
 
 export const CODE_DIGITS = 6;
 
-export function useAuthFlow({ mode, initialStep, initialEmail = '', onSignedIn }: AuthFlowOptions) {
+export function useAuthFlow({ mode, initialStep, initialEmail = '', onSignedIn, welcome }: AuthFlowOptions) {
   const [step, setStep] = useState<AuthStep>(initialStep ?? { kind: 'form' });
   const [email, setEmail] = useState(initialEmail);
   const [emailIssue, setEmailIssue] = useState<EmailIssue>(null);
@@ -87,10 +89,10 @@ export function useAuthFlow({ mode, initialStep, initialEmail = '', onSignedIn }
   const finish = useCallback(
     (res: SignInResult) => {
       signedInSelf.current = true;
-      if (res.isNew) setStep({ kind: 'welcome', email: res.email });
+      if (res.isNew && (welcome?.() ?? true)) setStep({ kind: 'welcome', email: res.email });
       else onSignedIn(res);
     },
-    [onSignedIn],
+    [onSignedIn, welcome],
   );
 
   // Інша вкладка увійшла (код введено там) — і ця вже увійшла.

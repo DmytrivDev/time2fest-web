@@ -200,7 +200,7 @@ export function AuthorPanel({
           </div>
         </header>
 
-        {streamer?.channel ? <StreamerChannel channel={streamer.channel} /> : null}
+        {streamer?.channel ? <StreamerChannel nick={streamer.nick} channel={streamer.channel} /> : null}
 
         <section aria-labelledby="author-path-title" className="flex min-w-0 flex-col gap-2" data-row="path">
             <div>

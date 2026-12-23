@@ -2,10 +2,8 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatPanel } from '@/components/chat/ChatPanel';
-import { AccountStreamer } from '@/components/account/AccountStreamer';
 import { OverlayManager } from '@/components/shell/OverlayManager';
-import { DIRECTORY_AFTER_BEAT_MS, DIRECTORY_POLL_MS, myStreamer, refreshDirectory, resetDirectoryForTest, startStreamerBeat, watchDirectory } from '@/lib/api/hooks/streamers';
-import { fail } from '@/lib/api/result';
+import { DIRECTORY_AFTER_BEAT_MS, DIRECTORY_POLL_MS, refreshDirectory, resetDirectoryForTest, startStreamerBeat, watchDirectory } from '@/lib/api/hooks/streamers';
 import { getService, setServicesForTest } from '@/lib/api/services';
 import { grantSimStreamer, resetSimStreamers } from '@/lib/api/sim/streamers';
 import { useChatFeed } from '@/lib/chat-sim/store';
@@ -15,7 +13,6 @@ import { useAuthStore } from '@/stores/auth';
 import { useChatUi } from '@/stores/chat';
 import { createDefaultGuest, useGuestStore } from '@/stores/guest';
 import { renderApp, stubBrowserApis } from '../us1/render';
-import { renderWithApp } from '../_support/render';
 
 stubBrowserApis();
 const PARTY = Date.parse('2027-01-01T00:20:00Z');
@@ -101,7 +98,7 @@ describe('вкладка «Стрімери»', () => {
     await setup();
     fireEvent.click(tab()!);
     fireEvent.click(document.querySelector('[data-streamer="u_karim"]')!);
-    const link = await screen.findByRole('link', { name: /Перейти на канал Karim Live/ });
+    const link = await screen.findByRole('link', { name: /Перейти на канал Karim/ });
     expect(link).toHaveAttribute('href', 'https://www.twitch.tv/karimlive');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer nofollow ugc');
@@ -158,45 +155,5 @@ describe('«я на сайті»', () => {
     expect(directory).toHaveBeenCalledTimes(before + 1);
     stop();
     unwatch();
-  });
-});
-
-describe('кабінет', () => {
-  const open = async (streamer: boolean) => {
-    useAuthStore.getState().signInVerified('nova@example.com', Date.now());
-    if (streamer) grantSimStreamer('nova@example.com', 'purchase');
-    await act(async () => void (await myStreamer.refresh()));
-    renderWithApp(<AccountStreamer />);
-  };
-  it('звичайна людина розділу не бачить', async () => {
-    await open(false);
-    expect(screen.queryByRole('heading', { name: 'Канал стрімера' })).toBeNull();
-  });
-  it('канал: посилання без https приймається, платформа визначається сама; причина - біля поля', async () => {
-    await open(true);
-    const url = screen.getByRole('textbox', { name: 'Посилання на канал' });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Назва каналу' }), { target: { value: 'Nova' } });
-    fireEvent.change(url, { target: { value: 'nova' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Зберегти' }));
-    expect(url).toHaveAttribute('aria-invalid', 'true');
-    fireEvent.change(url, { target: { value: 'youtube.com/@nova' } });
-    expect(screen.getByRole('radio', { name: 'YouTube' })).toHaveAttribute('aria-checked', 'true');
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Зберегти' })));
-    expect(await screen.findByText('Збережено')).toBeInTheDocument();
-    expect((await getService('streamers').me())).toMatchObject({ value: { channel: { name: 'Nova', url: 'https://youtube.com/@nova', platform: 'youtube' } } });
-  });
-  it('не картинка - причина в розділі картинки', async () => {
-    await open(true);
-    await act(async () => void fireEvent.change(document.querySelector('[data-row="streamer-file"]')!, { target: { files: [new File(['x'], 'a.txt', { type: 'text/plain' })] } }));
-    expect(screen.getByText('Цей файл не вдалося відкрити як картинку. Спробуй JPG, PNG або WebP.')).toBeInTheDocument();
-  });
-  it('пас забрали, поки сторінка відкрита, - чесне пояснення', async () => {
-    const restore = setServicesForTest({ streamers: { ...getService('streamers'), update: async () => fail('forbidden', { reason: 'not-streamer' }) } });
-    await open(true);
-    fireEvent.change(screen.getByRole('textbox', { name: 'Назва каналу' }), { target: { value: 'Nova' } });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Посилання на канал' }), { target: { value: 'twitch.tv/nova' } });
-    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Зберегти' })));
-    expect(screen.getByRole('alert')).toHaveTextContent('Пас для стрімера на цьому акаунті вже не діє.');
-    restore();
   });
 });

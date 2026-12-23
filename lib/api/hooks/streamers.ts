@@ -147,11 +147,29 @@ interface Mine {
   streamer: MyStreamer | null;
 }
 
+/** Акаунт, про який уже відомо, що він стрімер (свій запис або прийняте «я на сайті»). */
+const useKnownStreamer = create<{ userId: string | null }>(() => ({ userId: null }));
+function noteStreamer(userId: string, streamer: boolean): void {
+  const known = useKnownStreamer.getState().userId;
+  if (streamer ? known !== userId : known === userId) useKnownStreamer.setState({ userId: streamer ? userId : null });
+}
+
+/**
+ * Чи має той, хто увійшов, чинний пас для стрімера - без власного запиту: шапка є на кожній сторінці, а «я на сайті» і так іде
+ * з кожної. Пас стрімера важить більше за сесію, яка про нього ще не знає.
+ */
+export function useIsStreamer(): boolean {
+  const userId = useSession().session?.user?.id ?? null;
+  const known = useKnownStreamer((st) => st.userId);
+  return userId !== null && known === userId;
+}
+
 export const myStreamer = createResource<Mine>(() => ({
   load: async () => {
     const userId = currentSession()?.user?.id ?? null;
     if (userId === null) return { ok: true, value: { userId, streamer: null } };
     const res = await getService('streamers').me();
+    if (res.ok) noteStreamer(userId, res.value !== null);
     return res.ok ? { ok: true, value: { userId, streamer: res.value } } : res;
   },
 }));
@@ -179,10 +197,10 @@ export function useMyStreamer(): MyStreamerView {
 }
 
 /** Акаунт щойно став стрімером (оплата, запрошення): свій запис, довідник і «я на сайті» - наново. */
-export function streamerActivated(): void {
-  void myStreamer.refresh();
+export function streamerActivated(): Promise<void> {
   void refreshDirectory();
   forgetNotStreamer();
+  return myStreamer.refresh();
 }
 
 function keep(res: ApiResult<MyStreamer>): ApiResult<MyStreamer> {
@@ -254,12 +272,14 @@ export function startStreamerBeat(userId: string): () => void {
     sending = false;
     if (stopped) return;
     if (res.ok) {
+      noteStreamer(userId, true);
       pause = Math.max(res.value.nextBeatMs, STREAMER_BEAT_MS / 2);
       // Стрімер має побачити себе у вкладці «Стрімери» без хвилини порожнього списку.
       if (first) refreshTimer = setTimeout(() => void (watchers > 0 && refreshDirectory()), DIRECTORY_AFTER_BEAT_MS);
       first = false;
     } else if (res.error.code === 'forbidden' || res.error.code === 'unauthorized') {
       rememberNotStreamer(userId);
+      noteStreamer(userId, false);
       return;
     }
     schedule(pause);

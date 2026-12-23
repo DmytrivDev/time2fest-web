@@ -3,7 +3,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PassBuy } from '@/components/pass/PassBuy';
 import { LEGAL_TEXT_VERSIONS } from '@/lib/api/contracts/checkout';
-import { myStreamer, resetDirectoryForTest } from '@/lib/api/hooks/streamers';
+import { myStreamer, resetDirectoryForTest, streamerActions } from '@/lib/api/hooks/streamers';
 import { fail } from '@/lib/api/result';
 import { getService, setServicesForTest } from '@/lib/api/services';
 import { grantSimStreamer, resetSimStreamers, setSimStreamerProduct, SIM_STREAMER_PRICE_VERSION } from '@/lib/api/sim/streamers';
@@ -111,8 +111,11 @@ describe('картка паса', () => {
     card();
     await settle();
     expect(screen.getByRole('heading', { name: 'Твій пас для стрімера вже діє' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Мій канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
+    expect(screen.getByRole('link', { name: 'Налаштувати інформацію про мій канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
     expect(screen.queryByRole('button', { name: 'Оформити пас для стрімера' })).toBeNull();
+    // Посилання з’явилось - кнопка каже коротше (власник 2026-12-23).
+    await act(async () => void (await streamerActions.update({ channel: { name: 'Nova', url: 'https://twitch.tv/nova', platform: 'twitch' } })));
+    expect(screen.getByRole('link', { name: 'Мій канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
   });
 
   it('успіх веде до полів каналу', async () => {
@@ -121,7 +124,7 @@ describe('картка паса', () => {
     card();
     await settle();
     expect(screen.getByRole('heading', { name: 'Пас для стрімера активний!' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Заповнити канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
+    expect(screen.getByRole('link', { name: 'Налаштувати інформацію про мій канал' })).toHaveAttribute('href', expect.stringMatching(/^\/account\/?#streamer$/));
     // Дві дії (власник 2026-12-23): канал і пас у подарунок; «Повернутися на головну» тут немає.
     expect(screen.queryByRole('link', { name: 'Повернутися на головну' })).toBeNull();
   });

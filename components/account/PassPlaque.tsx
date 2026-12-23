@@ -19,16 +19,18 @@ import { isCelebrating } from '@time2fest/rules/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import s from './account.module.css';
 
-export function PassPlaque({ hasPass }: { hasPass: boolean }) {
+export function PassPlaque({ hasPass: sessionPass }: { hasPass: boolean }) {
   const t = useTranslations('account.pass');
   const ts = useTranslations('streamer.account');
-  const streamer = useMyStreamer().streamer !== null;
+  const mine = useMyStreamer();
+  const streamer = mine.streamer !== null;
+  const hasPass = sessionPass || streamer;
   const openPass = useOpenPassWindow();
   const path = useSitePath();
   const celebrating = isCelebrating(useNow({ granularity: 'minute' }), getData());
   const session = useSession().session;
-  // SPEC-17 AC-52: пас повернено (стан №9) — лише коли активного паса немає.
-  const refunded = !hasPass && session?.passRefund?.status === 'refunded';
+  // SPEC-17 AC-52: пас повернено (стан №9) — лише коли активного паса немає, зокрема паса для стрімера (власник 2026-12-23).
+  const refunded = !hasPass && mine.ready && session?.passRefund?.status === 'refunded';
   const device = hasPass && session?.passOn === 'device' ? session.devicePass : null;
   // П-ДЗ 1: «Пас діє на Новий рік 2026/27» — з `passNight` сервера.
   const night = usePassNight();

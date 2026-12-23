@@ -13,6 +13,7 @@ import { TimeProvider } from '@/lib/time/TimeProvider';
 import { PaymentWatcher } from '@/components/checkout/PaymentWatcher';
 import { ReturnNotice, type ProfileStepPlace } from '@/components/checkout/ReturnNotice';
 import nf from '@/components/checkout/noticeFrame.module.css';
+import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { ApiRuntime } from '@/lib/api/ApiRuntime';
 
 /**
@@ -26,7 +27,7 @@ export const PassSideContext = createContext<{ panel: PassSidePanel; setPanel: (
 /**
  * `sidePanel` - на сторінці є закріплена картка оформлення (`PassSideContext`), і на десктопі меню й сповіщення стають на її місце.
  * Без неї (подарунок, запрошення стрімера) вони відкриваються бічним вікном поверх, як на службових сторінках.
- * `profileStep` - де новий акаунт Google проходить крок ніка; `none` - сторінка веде його сама (запрошення стрімера).
+ * `profileStep` - де новий акаунт Google проходить крок ніка; `none` - новий акаунт лишається на сторінці (оформлення, запрошення стрімера, подарунок).
  */
 export function PassShell({
   children,
@@ -60,7 +61,7 @@ export function PassShell({
         <PaymentWatcher />
         <div className="flex min-h-dvh flex-col bg-background text-text">
           <SkipLinks targets={['content']} />
-          <Header user={user} hasPass={hasPass} passCurrent={passCurrent} onMenuClick={onMenu} menuOpen={menuOpen || panel === 'menu'} onNotificationsClick={onNotif} />
+          <Header user={user} hasPass={hasPass} passCurrent={passCurrent} onSignInClick={notice === 'pass' ? undefined : () => rememberReturn(currentPath())} onMenuClick={onMenu} menuOpen={menuOpen || panel === 'menu'} onNotificationsClick={onNotif} />
           <Menu open={menuOpen} onOpenChange={setMenuOpen} signedIn={Boolean(user)} hasPass={hasPass} />
           <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
           {/* Повернення з Creem (`?order=`) і з Google — смуга під шапкою. */}

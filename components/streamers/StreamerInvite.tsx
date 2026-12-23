@@ -3,11 +3,11 @@
 /**
  * Запрошення стрімера `/streamer/<код>` (SPEC-27): «Привіт, <нік>», сертифікат пасу для стрімера, подарунок від Time2Fest, що він
  * дає, вхід тут же (Google або пошта з кодом) - і пас активується сам. Хто прийшов уже з входом, натискає «Отримати пас»:
- * так видно, на який акаунт він ляже. Далі - поля каналу; нік зайнятий - спершу звичайний крок ніка.
+ * так видно, на який акаунт він ляже. Після активації - «Твій пас для стрімера вже діє» з кнопкою до «Профілю» (назва каналу -
+ * це нік, посилання, картинка, прапор); на сторінку реєстрації звідси ніхто не потрапляє (власник 2026-12-23).
  */
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Bold, BusyButton, authStyles as a } from '@/components/auth/AuthParts';
 import { useHydrated } from '@/components/auth/session';
@@ -19,17 +19,17 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import type { StreamerInvitePublic } from '@/lib/api/contracts/streamers';
 import { authActions, authSession, useProfile, useSession, profileResource } from '@/lib/api/hooks/auth';
-import { streamerActions, streamerActivated } from '@/lib/api/hooks/streamers';
+import { streamerActions, streamerActivated, useMyStreamer } from '@/lib/api/hooks/streamers';
 import type { ApiError } from '@/lib/api/result';
-import { sitePath, useSitePath } from '@/lib/auth/paths';
-import { currentPath, rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
+import { useSitePath } from '@/lib/auth/paths';
+import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { withBasePath } from '@/lib/i18n/basePath';
 import { inviteCodeFrom } from '@/lib/streamers/inviteCode';
 import type { InviteMedia } from '@/lib/scene/inviteMedia';
 import { InviteHero, InviteTiles } from './InviteAbout';
 import s from './invite.module.css';
 import { StreamerPerks } from './StreamerPerks';
-import { useStreamerSection } from './useStreamerSection';
+import { useChannelLink } from './useStreamerSection';
 import { validateNick } from '@time2fest/rules/text';
 
 type State =
@@ -66,8 +66,8 @@ async function lookup(code: string | null): Promise<State> {
   return res.value.status === 'ready' ? { kind: 'ready', invite: res.value } : { kind: res.value.status };
 }
 
-/** Повернулись із Google на цю ж адресу: людина щойно ввійшла саме заради паса. */
-const backFromGoogle = () => typeof window !== 'undefined' && new URL(window.location.href).searchParams.get('signin') === 'google';
+/** Повернулись на цю ж адресу після входу (Google чи `/login/`, `claimReturn`): людина щойно ввійшла саме заради паса. */
+const backFromSignIn = () => typeof window !== 'undefined' && new URL(window.location.href).searchParams.has('signin');
 
 function LinkButton({ href, tone, action, onClick, children }: { href: string; tone: 'coral' | 'ghost'; action: string; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -85,14 +85,14 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
   const { ready: sessionReady, session } = useSession();
   const user = session?.user ?? null;
   const myNick = useProfile()?.nick ?? null;
-  const router = useRouter();
+  const { streamer } = useMyStreamer();
   const path = useSitePath();
-  const section = useStreamerSection();
   const [state, setState] = useState<State>({ kind: 'loading' });
+  const channel = useChannelLink(state.kind === 'done');
   const [busy, setBusy] = useState(false);
   const code = useRef<string | null>(null);
   /** Активувати щойно з’явиться сесія: вхід у цій картці чи повернення з Google. */
-  const [auto, setAuto] = useState(backFromGoogle);
+  const [auto, setAuto] = useState(backFromSignIn);
 
   const load = useCallback(() => {
     void lookup(code.current).then(setState);
@@ -113,11 +113,12 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
     claiming.current = true;
     setBusy(true);
     const res = await streamerActions.inviteClaim(code.current);
+    // Спершу свій запис: від нього залежить напис кнопки в наступному вікні.
+    if (res.ok) await streamerActivated();
     claiming.current = false;
     setBusy(false);
     setAuto(false);
     if (res.ok) {
-      streamerActivated();
       void authSession.refresh();
       void profileResource.refresh(); // нік і прапор щойно поставив сервер - шапка й чат мають їх показати
       return setState({ kind: 'done', nick, nickApplied: res.value.nickApplied });
@@ -142,8 +143,8 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
     </LinkButton>
   );
   const toChannel = (
-    <LinkButton href={section} tone="coral" action="to-channel">
-      {t('toChannel')}
+    <LinkButton href={channel.href} tone="coral" action="to-channel">
+      {channel.label}
     </LinkButton>
   );
 
@@ -158,7 +159,7 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
       </div>
     );
   } else if (state.kind === 'ready') {
-    const { nick, channelName } = state.invite;
+    const { nick } = state.invite;
     body = (
       <div className={cn(g.claimCard, g.claimFest)} style={{ '--gift-bg': `url(${withBasePath('/gift/card-bg.webp')})` } as CSSProperties} data-invite-state="ready">
         <span className={g.claimEyebrow}>
@@ -168,7 +169,7 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
         <p className={g.claimHello}>{nick ? t('hello', { nick }) : t('helloNoNick')}</p>
         <h1 className={g.claimTitle}>{t('title')}</h1>
         <p className={g.claimFrom}>
-          {channelName && channelName !== nick ? t.rich('fromFor', { name: channelName, b: Bold }) : t.rich('from', { b: Bold })}
+          {t.rich('from', { b: Bold })}
         </p>
         <div role="img" aria-label={`${tb('ticketName')} 2026/27`} className={g.claimTicket}>
           <TicketArt brand={p('ticketBrand')} title={tb('ticketName')} season={p('ticketSeason')} streamer />
@@ -192,28 +193,13 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
       </div>
     );
   } else if (state.kind === 'done') {
-    // Нік із запрошення зайняв хтось інший, а свого ще немає - спершу звичайний крок ніка, потім канал.
+    // Нік із запрошення не ліг, а свого ще немає - кажемо чому; обрати свій можна там само, де канал.
     const needNick = !state.nickApplied && !myNick;
     const email = user?.email ?? '';
+    const filled = streamer?.channel ? 'doneText' : 'doneSetupText';
     body = (
-      <StateCard icon="tick" title={t('doneTitle')} text={t.rich(needNick ? (validateNick(state.nick) === null ? 'nickText' : 'nickRefusedText') : 'doneText', { email, nick: state.nick, b: Bold })} data="done">
-        {needNick ? (
-          <button
-            type="button"
-            className={cn('t2f-focus', a.btn, a.coral)}
-            style={{ marginTop: '1.25rem' }}
-            onClick={() => {
-              rememberReturn(withBasePath(section));
-              rememberWelcome();
-              router.push(sitePath('signup'));
-            }}
-            data-action="to-nick"
-          >
-            {t('toNick')}
-          </button>
-        ) : (
-          toChannel
-        )}
+      <StateCard icon="tick" title={t('doneTitle')} text={t.rich(needNick ? (validateNick(state.nick) === null ? 'nickText' : 'nickRefusedText') : filled, { email, nick: state.nick, b: Bold })} data="done">
+        {toChannel}
         {home('ghost')}
       </StateCard>
     );
