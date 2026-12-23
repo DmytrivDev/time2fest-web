@@ -21,6 +21,7 @@ import { windowOf } from '../../src/domain/presence/window';
 import { presenceOf } from '../../src/endpoints/deps';
 import { presenceFaults } from '../../src/presence/faults';
 import { buildAuthHarness, CookieJar, freshIp, writeProbe, type AuthHarness } from '../support/authClient';
+import { longRunningFastStore } from '../support/longRunningFastStore';
 import { ownRedis } from './helpers';
 
 const redis = ownRedis();
@@ -138,6 +139,7 @@ async function expectOnly(k: CaseKey, signs: string[]): Promise<HealthView> {
 beforeAll(async () => {
   pool = new pg.Pool({ connectionString: process.env.DATABASE_URI, max: 2 });
   h = await buildAuthHarness(redis, (deps) => {
+    longRunningFastStore(deps);
     deps.catalogStore = { read: async () => stored };
     deps.live = { ...deps.live!, events: { events: async () => live } };
   });
