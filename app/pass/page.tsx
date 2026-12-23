@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Pass() {
   return (
-    <PassShell>
+    <PassShell sidePanel>
       <SiteJsonLd page="pass" />
       <PassPage />
     </PassShell>

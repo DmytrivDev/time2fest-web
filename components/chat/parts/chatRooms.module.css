@@ -1,0 +1,18 @@
+/* Вкладки чату зі «Стрімерами»: вільне місце до кнопок ділиться між ними порівну, щоб підписи не злипались (власник 2026-12-23).
+   Окремий модуль, а не primitives.css: глобальні правила демо не змінюються (`demo-unchanged`). */
+.rooms {
+  flex: 999 0 auto;
+  gap: 2px;
+  max-width: 190px;
+  margin-inline-end: 6px;
+}
+.rooms:has(> :nth-child(3)) {
+  max-width: 244px;
+}
+.rooms > * {
+  flex: 1 0 auto;
+}
+.rooms > * > * {
+  width: 100%;
+  justify-content: center;
+}

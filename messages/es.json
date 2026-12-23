@@ -3747,7 +3747,7 @@
       "listLabel": "Streamers que están ahora en el sitio",
       "loading": "Cargando streamers…",
       "emptyTitle": "Ahora mismo hay calma",
-      "emptyText": "En cuanto un streamer entre en el sitio, aparecerá en esta lista.",
+      "emptyText": "En cuanto un streamer empiece a transmitir desde nuestro sitio, aparecerá aquí.",
       "failed": "No se pudo cargar la lista. Lo intentaremos otra vez pronto.",
       "composerNote": "Puedes escribir en las salas del chat de al lado",
       "channel": "Canal",

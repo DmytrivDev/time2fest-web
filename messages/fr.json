@@ -3747,7 +3747,7 @@
       "listLabel": "Streamers sur le site en ce moment",
       "loading": "Chargement des streamers…",
       "emptyTitle": "C’est calme pour l’instant",
-      "emptyText": "Dès qu’un streamer ouvrira le site, il apparaîtra dans cette liste.",
+      "emptyText": "Dès qu’un streamer lancera son live depuis notre site, il apparaîtra ici.",
       "failed": "Impossible de charger la liste. Nous réessaierons bientôt.",
       "composerNote": "Tu peux écrire dans les salons du chat à côté",
       "channel": "Chaîne",

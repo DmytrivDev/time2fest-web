@@ -3744,7 +3744,7 @@
       "listLabel": "Streamers on the site now",
       "loading": "Loading streamers…",
       "emptyTitle": "It is quiet here right now",
-      "emptyText": "As soon as a streamer opens the site, they will appear in this list.",
+      "emptyText": "As soon as a streamer starts streaming from our site, they will show up here.",
       "failed": "Could not load the list. We will try again soon.",
       "composerNote": "You can write in the chat rooms next door",
       "channel": "Channel",
