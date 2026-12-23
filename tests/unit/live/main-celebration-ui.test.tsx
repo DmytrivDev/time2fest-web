@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { Caption, type CaptionPlace } from '@/components/live/Caption';
 import { EventCard } from '@/components/live/EventCard';
@@ -117,14 +117,14 @@ describe('«Зараз і далі»: картка головного святк
     main: true,
   };
 
-  it('картка ефіру на головній: «В ефірі · очікується», без «Наживо» і без підпису сусідів «Головне святкування»', () => {
+  it('картка ефіру на головній без трансляції: «Очікується», без «Наживо» й «В ефірі», але виділена (2026-12-23)', () => {
     renderWithApp(<EventCard {...card} status="soon" onAir />, PARIS_MIDNIGHT - 10 * MIN);
     const article = screen.getByRole('article');
-    expect(article).toHaveTextContent('В ефірі · очікується');
+    expect(article).toHaveTextContent('Очікується');
     expect(article.querySelector('[data-variant="live"]')).toBeNull();
     expect(screen.queryByText('Головне святкування')).toBeNull();
-    // «В ефірі» — один раз (окремого прихованого для зчитувача немає).
-    expect(article.textContent?.match(/В ефірі/g)).toHaveLength(1);
+    expect(article.textContent).not.toMatch(/В ефірі/);
+    expect(within(article).getByRole('link')).toHaveAttribute('aria-current', 'true');
   });
 
   it('поза ефіром (сторінка країни): просто «Очікується»', () => {
