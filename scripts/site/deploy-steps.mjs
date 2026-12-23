@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { assetHash, forgetPlaceholder, hashesOf, registerPlaceholder } from './hash-store.mjs';
+import { assetHash, forgetPlaceholder, hashesOf, isPlaceholder, registerPlaceholder } from './hash-store.mjs';
 import { META_FILES, PACKAGE_ID_FILE, cmp, fileSha256, packageHash, walk } from './package-id.mjs';
 
 /** Тека стану викладання (під `out-*`, тож поза git). */
@@ -35,6 +35,57 @@ export const SAMPLE_SIZE = 40;
 export const HISTORY = 20;
 
 const STATIC_RE = /(^|\/)_next\/static\//;
+
+/**
+ * Файли теки ассетів, які wrangler 4.149 читає САМ, повз `hashFile` (і повз `wrangler-hash-hook.cjs`), ще до хешування,
+ * і в `wrangler deploy --dry-run` теж (`_redirects`, `_headers`): node_modules/wrangler/wrangler-dist/cli.js —
+ * `resolveAssetOptions` (рядки 167426–167427, `maybeGetFile(<тека>/_redirects | _headers)`: вміст іде в метадані
+ * версії Worker-а, а не як ассет) і `createAssetsIgnoreFunction` (рядки 167160–167170, `.assetsignore`; лише в
+ * `buildAssetManifest`, тобто не в --dry-run). `maybeGetFile` мовчить лише про відсутній файл; заглушка з правами 000
+ * дає EACCES (run 51443869889), а на Windows — нулі замість правил. Тож ці файли в теці кроку — завжди справжні байти.
+ */
+export const WRANGLER_READS = ['_redirects', '_headers', '.assetsignore'];
+
+/**
+ * Чи wrangler зможе прочитати свої файли теки (`WRANGLER_READS`): кожен наявний — справжні байти, що читаються.
+ * @param {string} dir тека ассетів кроку
+ * @returns {string[]} проблеми (порожньо — гаразд)
+ */
+export function wranglerReadsProblems(dir) {
+  const out = [];
+  for (const name of WRANGLER_READS) {
+    const f = join(dir, name);
+    if (!existsSync(f)) continue;
+    if (isPlaceholder(f)) {
+      out.push(`${f}: wrangler reads ${name} itself, but here it is a placeholder of the live build (no bytes: the record has no copy and the new build's ${name} differs)`);
+      continue;
+    }
+    try {
+      readFileSync(f);
+    } catch (e) {
+      out.push(`${f}: wrangler reads ${name} itself and cannot: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  if (existsSync(join(dir, '_worker.js')) && !existsSync(join(dir, '.assetsignore'))) out.push(`${dir}: _worker.js without .assetsignore (wrangler refuses it)`);
+  return out;
+}
+
+/**
+ * Справжні байти файлів `WRANGLER_READS` теки (для запису), без заглушок.
+ * @param {string} dir @param {Iterable<string>} paths шляхи, що віддає хост
+ * @returns {Record<string, string>} шлях → base64
+ */
+export function wranglerReadsOf(dir, paths) {
+  /** @type {Record<string, string>} */
+  const out = {};
+  const want = new Set(paths);
+  for (const name of WRANGLER_READS) {
+    const f = join(dir, name);
+    if (!want.has(name) || !existsSync(f) || isPlaceholder(f)) continue;
+    out[name] = readFileSync(f).toString('base64');
+  }
+  return out;
+}
 /** @param {string} rel posix-шлях у пакеті */
 export const isStatic = (rel) => STATIC_RE.test(rel);
 
@@ -54,9 +105,12 @@ export const isStatic = (rel) => STATIC_RE.test(rel);
  *   workerCommit: string,
  *   history?: StepLog[],
  *   assets?: Record<string, [string, number]>,
+ *   wranglerReads?: Record<string, string>,
  * }} LiveRecord
  *   `workerCommit` — коміт коду Worker-а, що зараз живий на хості (для `prelaunch` — коміт викладення t2f-prelaunch);
- *   `history` — останні кроки: який код Worker-а й якого коміту їх викладав.
+ *   `history` — останні кроки: який код Worker-а й якого коміту їх викладав;
+ *   `wranglerReads` — справжні байти (base64) файлів, які wrangler читає сам (`WRANGLER_READS`): у теці з запису вони не
+ *   можуть бути заглушками.
  * @typedef {{ at: string, step: 0 | 1 | 2, worker: WorkerKind, workerCommit: string, workerSource: 'checkout' | 'archive' | 'previous',
  *   packageId: string, carried: number }} StepLog
  *   `files` — власні файли збірки (шлях → sha256, без службових); `carried` — перенесені з інших збірок;
@@ -292,6 +346,7 @@ export function recordLive(stateDir, o) {
     carried: [],
     workerCommit: o.workerCommit,
     assets: assetsOf(target, o.files.keys()),
+    wranglerReads: wranglerReadsOf(target, o.files.keys()),
     history: [
       ...prev,
       { at, step: o.step, worker: o.worker, workerCommit: o.workerCommit, workerSource: o.workerSource ?? 'previous', packageId: o.packageId.sha256, carried: 0 },
@@ -313,7 +368,11 @@ export function promote(stateDir, stepDir, rec, entry) {
   rmSync(target, { recursive: true, force: true });
   renameSync(stepDir, target);
   const log = { at: rec.deployedAt, ...entry, packageId: rec.packageId.sha256, carried: rec.carried.length };
-  writeRecord(stateDir, { ...rec, assets: assetsOf(target, servedFiles(rec).keys()), history: [...(rec.history ?? []), log].slice(-HISTORY) });
+  writeRecord(stateDir, {
+    ...rec,
+    assets: assetsOf(target, servedFiles(rec).keys()),
+    wranglerReads: wranglerReadsOf(target, servedFiles(rec).keys()),
+    history: [...(rec.history ?? []), log].slice(-HISTORY) });
 }
 
 /**
@@ -334,11 +393,13 @@ export function assetsOf(dir, paths) {
 
 /**
  * Жива тека хоста з запису, без байтів: кожен файл — заглушка справжнього розміру з хешами запису (`registerPlaceholder`),
- * `package-id.json` — справжні байти з хоста. Перевірки: запис повний (`assets` на кожен файл), хеш пакета з `files`
+ * `package-id.json` — справжні байти з хоста, а файли, які wrangler читає сам (`WRANGLER_READS`), — справжні байти з
+ * `wranglerReads` запису (розмір, sha256 і хеш ассета — як у записі; розбіжність — відмова; копії немає — заглушка, і
+ * теку кроку тоді рятує лише такий самий файл нової збірки, `relinkIdentical`, інакше відмова до wrangler). Перевірки: запис повний (`assets` на кожен файл), хеш пакета з `files`
  * збігається з `packageId`, хост віддає цей `package-id.json` (якщо коміт відомий), а його шматки `/_next/static` зі
  * сторінок — ті самі sha256 і хеш ассета, що в записі. Будь-яка розбіжність — відмова.
  * @param {{ stateDir: string, rec: LiveRecord, fetch: typeof globalThis.fetch, origin: string }} o
- * @returns {Promise<{ ok: true, checked: number } | { ok: false, reason: string }>}
+ * @returns {Promise<{ ok: true, checked: number, real: string[] } | { ok: false, reason: string }>}
  */
 export async function restoreFromRecord(o) {
   const rec = o.rec;
@@ -370,9 +431,27 @@ export async function restoreFromRecord(o) {
     })();
     if (sha !== rec.packageId.sha256) return { ok: false, reason: `${o.origin} serves package ${String(sha).slice(0, 12)}, the record is ${rec.packageId.sha256.slice(0, 12)}` };
   }
+  /** @type {Map<string, Buffer>} */
+  const real = new Map();
+  for (const [rel, b64] of Object.entries(rec.wranglerReads ?? {})) {
+    const sha256 = served.get(rel);
+    const a = rec.assets[rel];
+    if (!WRANGLER_READS.includes(rel) || sha256 === undefined || !a) return { ok: false, reason: `the record carries bytes of ${rel}, which it does not serve` };
+    const buf = Buffer.from(String(b64), 'base64');
+    if (buf.length !== a[1]) return { ok: false, reason: `${rel}: the record's bytes are ${buf.length} bytes, its size is ${a[1]}` };
+    if (createHash('sha256').update(buf).digest('hex') !== sha256) return { ok: false, reason: `${rel}: the record's bytes do not match its sha256` };
+    if (assetHash(buf, rel) !== a[0]) return { ok: false, reason: `${rel}: the record's bytes do not match its asset hash` };
+    real.set(rel, buf);
+  }
   const dir = liveDir(o.stateDir, rec.env);
   rmSync(dir, { recursive: true, force: true });
   for (const [rel, sha256] of served) {
+    const bytes = real.get(rel);
+    if (bytes) {
+      mkdirSync(dirname(join(dir, rel)), { recursive: true });
+      writeFileSync(join(dir, rel), bytes);
+      continue;
+    }
     const [asset, size] = /** @type {[string, number]} */ (rec.assets[rel]);
     registerPlaceholder(join(dir, rel), { size, sha256, asset });
   }
@@ -380,7 +459,7 @@ export async function restoreFromRecord(o) {
   const proof = await verifyAgainstLive({ fetch: o.fetch, origin: o.origin, dir });
   if (!proof.ok) return proof;
   writeRecord(o.stateDir, rec);
-  return proof;
+  return { ...proof, real: [...real.keys()] };
 }
 
 /** Розміри файлів теки (для лімітів). @param {string} dir @returns {{ path: string, size: number }[]} */
