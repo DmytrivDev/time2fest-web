@@ -32,8 +32,23 @@ const track = <T,>(p: Promise<T>) => {
   return r;
 };
 
+/**
+ * Вставлені скрипти «завантажились» (подія `load` одразу після вставки), як у браузері на звичайній мережі. Тести
+ * повільної мережі вимикають це (`autoLoad = false`): скрипт тоді «ще в дорозі».
+ */
+let autoLoad = true;
+const loadScript = (src: string) => scripts(src)[0]!.dispatchEvent(new Event('load'));
+let observer: MutationObserver | null = null;
+
 beforeEach(async () => {
   vi.useFakeTimers();
+  autoLoad = true;
+  observer?.disconnect();
+  observer = new MutationObserver((ms) => {
+    if (!autoLoad) return;
+    for (const m of ms) for (const n of m.addedNodes) if (n instanceof HTMLScriptElement) n.dispatchEvent(new Event('load'));
+  });
+  observer.observe(document.head, { childList: true });
   vi.resetModules();
   document.head.innerHTML = '';
   delete (window as { YT?: unknown }).YT;
@@ -46,6 +61,44 @@ afterEach(() => {
 });
 
 describe('loadYouTubeIframeApi', () => {
+  it('повільна мережа: копія ще вантажиться — таймер подовжується, свіжої копії немає; догрузилась — готово', async () => {
+    autoLoad = false;
+    const r = track(mod.loadYouTubeIframeApi());
+    await vi.advanceTimersByTimeAsync(mod.IFRAME_API_TIMEOUT_MS * 3);
+    expect(scripts(mod.LIVE_IFRAME_API_SRC)).toHaveLength(0);
+    expect(r.state).toBe('pending');
+    loadScript(mod.IFRAME_API_SRC);
+    fireReady();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(r.state).toBe('resolved');
+    expect(scripts(mod.LIVE_IFRAME_API_SRC)).toHaveLength(0);
+  });
+
+  it('повільна мережа: www-widgetapi.js ще вантажиться — таймер подовжується', async () => {
+    autoLoad = false;
+    const r = track(mod.loadYouTubeIframeApi());
+    // Копія завантажилась і вставила www-widgetapi.js, який ще в дорозі.
+    const widget = document.createElement('script');
+    widget.src = 'https://www.youtube.com/s/player/x/www-widgetapi.vflset/www-widgetapi.js';
+    document.head.appendChild(widget);
+    loadScript(mod.IFRAME_API_SRC);
+    await vi.advanceTimersByTimeAsync(mod.IFRAME_API_TIMEOUT_MS * 2);
+    expect(scripts(mod.LIVE_IFRAME_API_SRC)).toHaveLength(0);
+    widget.dispatchEvent(new Event('load'));
+    fireReady();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(r.state).toBe('resolved');
+  });
+
+  it('повільна мережа: не довше стелі — потім свіжа копія', async () => {
+    autoLoad = false;
+    track(mod.loadYouTubeIframeApi());
+    await vi.advanceTimersByTimeAsync(mod.IFRAME_API_SLOW_CAP_MS - mod.IFRAME_API_TIMEOUT_MS);
+    expect(scripts(mod.LIVE_IFRAME_API_SRC)).toHaveLength(0);
+    await vi.advanceTimersByTimeAsync(mod.IFRAME_API_TIMEOUT_MS * 2);
+    expect(scripts(mod.LIVE_IFRAME_API_SRC)).toHaveLength(1);
+  });
+
   it('копія спрацювала — готово, запасний не потрібен', async () => {
     const r = track(mod.loadYouTubeIframeApi());
     expect(scripts(mod.IFRAME_API_SRC)).toHaveLength(1);

@@ -4,15 +4,7 @@
  * Спільне для блоків головної «до свята»: модель даних (`lib/prefest/model`), «сторінка вже в браузері» (час
  * відвідувача відомий лише після гідратації — статичний експорт збирається в UTC) і тост для заглушок.
  */
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { Dataset } from '@/lib/data/types';
 import { getData } from '@/lib/data/load';
 import type { PrefestModel } from '@/lib/prefest/model';
@@ -135,8 +127,11 @@ export function PrefestProvider({
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setOn(false), 2600);
   }, []);
+  // Те саме значення, поки не змінились дані (2026-12-23): новий об'єкт на кожен рендер — це зміна контексту, і React
+  // доносив її в ще не гідратовані межі `Suspense` сторінки (повільна мережа), викидаючи їхній серверний HTML.
+  const value = useMemo(() => ({ model, toast, data: data ?? getData(), site }), [model, toast, data, site]);
   return (
-    <Ctx.Provider value={{ model, toast, data: data ?? getData(), site }}>
+    <Ctx.Provider value={value}>
       {children}
       <CalendarMenuHost />
       <div className={cn(s.toast, on && s.toastOn)} role="status" aria-live="polite">
