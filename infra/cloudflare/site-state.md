@@ -137,9 +137,24 @@ pnpm deploy:site
 Режиму «лише production» немає. Стан сайту (KV) команда **не чіпає**. Аварійний відкат — `wrangler rollback`
 (розділ «Відкат»).
 
-**Лише з ноутбука** (рішення оркестратора 2026-12-23): запис живої збірки кожного хоста (`out-deploy/`) живе тут.
-У CI (`GITHUB_ACTIONS`/`CI`) `deploy:site` відмовляє, `.github/workflows/deploy-site.yml` лише зупиняється з поясненням;
-обходу (`--single-step`) у CI немає.
+**З GitHub Actions** (рішення власника 2026-12-23; «лише з ноутбука» скасовано): `.github/workflows/deploy-site.yml`,
+поки лише дзеркало (production — відмова). Запуск з гілки, чию версію інструментів треба виконати:
+
+```
+gh workflow run deploy-site.yml --ref <гілка> -f new_run_id=<прогін verify.yml нової збірки> -f previous_run_id=<прогін живої збірки> -f target=rehearsal -f dry_run=true
+```
+
+Умови: prod-seo `new_run_id` зелений; жива збірка — артефакти `previous_run_id` (колір прогону не важить), її
+package-id має збігтися з `/package-id.json` хоста — інакше відмова. Обидві збірки качаються повністю (≈ 11 ГБ, з раннера
+прибираються dotnet/android/ghc): крок 1 — це жива збірка байт у байт, без її HTML/RSC wrangler склав би інший маніфест.
+Код Worker-а кожного кроку — з коміту його збірки (git archive, якщо відрізняється від гілки), `--tooling-ahead` у CI не
+потрібен. `dry_run=true` перевіряє ключ (`tokens/verify`, лише читання) і друкує план обох кроків. Сторож `deploy-watch`
+працює під час обох кроків; будь-яка відповідь не-200 — job червоний; його журнал і `record.json` — артефакт
+`deploy-watch`. Ключ — `CLOUDFLARE_API_TOKEN` у середовищі `site-deploy`; ще потрібен `CLOUDFLARE_ACCOUNT_ID`
+(змінна чи секрет того ж середовища). KV не читається й не пишеться.
+
+Ноутбук і далі може викладати: перед кроками він звіряє `/package-id.json` хоста із записом `out-deploy/<env>/`; якщо хост
+отримав іншу збірку (з GitHub), відмова з підказкою `--previous-<env> <тека збірки, яку віддає хост>`.
 
 Пакет з артефактів CI, коли місця мало (`scripts/site/fetch-package.mjs`): чотири артефакти verify.yml (`site-shared`,
 `site-en`, `site-uk`, `site-es-fr`) по одному — zip → розпакування в нову теку → файли, однакові (sha256) з тим самим

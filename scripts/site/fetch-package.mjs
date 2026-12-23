@@ -143,7 +143,7 @@ const GiB = (/** @type {number} */ b) => `${(b / 2 ** 30).toFixed(2)} GiB`;
 
 /**
  * @param {string[]} argv
- * @param {{ run?: Runner, fetch?: typeof globalThis.fetch, log?: (s: string) => void, root?: string, free?: (p: string) => number,
+ * @param {{ run?: Runner, fetch?: typeof globalThis.fetch, log?: (s: string) => void, root?: string, env?: Record<string, string | undefined>, free?: (p: string) => number,
  *   tar?: string, margin?: number }} [deps]
  */
 export async function fetchPackage(argv, deps = {}) {
@@ -155,7 +155,7 @@ export async function fetchPackage(argv, deps = {}) {
   const root = deps.root ?? resolve(dirname(fileURLToPath(import.meta.url)), '../..').split(/[\\/]\.claude[\\/]worktrees[\\/]/)[0];
   const free = deps.free ?? freeBytes;
   const margin = deps.margin ?? MARGIN_BYTES;
-  const tar = deps.tar ?? (process.platform === 'win32' ? 'C:\\Windows\\System32\\tar.exe' : 'tar');
+  const tar = deps.tar ?? (process.platform === 'win32' ? 'C:\\Windows\\System32\\tar.exe' : 'bsdtar'); // bsdtar читає zip (GNU tar — ні); у workflow — libarchive-tools
   /** @type {FetchArgs} */
   let args;
   try {
@@ -183,7 +183,9 @@ export async function fetchPackage(argv, deps = {}) {
     return 2;
   }
 
-  const tok = await run('gh', ['auth', 'token']);
+  // На раннері GitHub Actions — GH_TOKEN з workflow; на ноутбуці — `gh auth token`.
+  const envToken = deps.env?.GH_TOKEN ?? (deps.run ? undefined : process.env.GH_TOKEN);
+  const tok = envToken ? { code: 0, stdout: envToken } : await run('gh', ['auth', 'token']);
   const token = tok.stdout.trim();
   if (tok.code !== 0 || !token) {
     log('fetch-package — refused: `gh auth token` gave no token (gh auth login)');

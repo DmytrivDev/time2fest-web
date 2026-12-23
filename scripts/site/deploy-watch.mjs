@@ -3,10 +3,11 @@
 // Сторож викладання (2026-12-23): поки йде `deploy:site`, по колу запитує сторінки хоста й УСІ їхні `/_next/static`
 // (скрипти, стилі, шрифти зі стилів) і рахує відповіді не-200. Доказ, що двокрокове викладання не дає 404 на шматках.
 //   node scripts/site/deploy-watch.mjs [--origin https://rehearsal.time2fest.com] [--pages /,/uk/]
-//                                      [--duration 900] [--interval 2] [--log <file.jsonl>]
+//                                      [--duration 900] [--interval 2] [--log <file.jsonl>] [--until-file <path>]
+// --until-file: зупинитися, щойно файл з'явиться (кінець викладання в workflow), і підбити підсумок.
 // Код виходу: 0 — жодного не-200 на шматках і сторінках; 1 — були; 2 — помилка аргументів.
 // Нічого не змінює: лише GET.
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { staticRefs } from './deploy-steps.mjs';
@@ -14,13 +15,13 @@ import { staticRefs } from './deploy-steps.mjs';
 export const DEFAULT_ORIGIN = 'https://rehearsal.time2fest.com';
 
 /**
- * @typedef {{ origin: string, pages: string[], durationS: number, intervalS: number, logFile: string | null }} WatchArgs
+ * @typedef {{ origin: string, pages: string[], durationS: number, intervalS: number, logFile: string | null, untilFile: string | null }} WatchArgs
  * @typedef {{ t: string, page: string, build: string | null, url: string, status: number }} Miss
  */
 
 /** @param {string[]} argv @returns {WatchArgs} */
 export function parseArgs(argv) {
-  const valued = ['--origin', '--pages', '--duration', '--interval', '--log'];
+  const valued = ['--origin', '--pages', '--duration', '--interval', '--log', '--until-file'];
   for (let i = 0; i < argv.length; i += 1) {
     const a = String(argv[i]);
     if (!valued.includes(a)) throw new Error(`unknown argument: ${a}`);
@@ -39,7 +40,7 @@ export function parseArgs(argv) {
     if (!Number.isFinite(x) || x <= 0) throw new Error(`${n} must be a positive number`);
     return x;
   };
-  return { origin, pages, durationS: num('--duration', 900), intervalS: num('--interval', 2), logFile: val('--log') ?? null };
+  return { origin, pages, durationS: num('--duration', 900), intervalS: num('--interval', 2), logFile: val('--log') ?? null, untilFile: val('--until-file') ?? null };
 }
 
 /**
@@ -166,7 +167,7 @@ export async function runWatch(argv, deps = {}) {
   const rounds = [];
   /** @type {Record<string, string | null>} */
   let lastBuilds = {};
-  while (now() - start < args.durationS * 1000) {
+  while (now() - start < args.durationS * 1000 && !(args.untilFile && existsSync(args.untilFile))) {
     const t0 = now();
     const r = await watchRound({ fetch, origin: args.origin, pages: args.pages, now: () => new Date(now()) });
     rounds.push(r);

@@ -1,4 +1,7 @@
 // Сторож викладання (deploy-watch.mjs): аргументи, мітка збірки сторінки, обхід сторінок і шматків, підсумок 404.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildIdOf, DEFAULT_ORIGIN, parseArgs, runWatch, summarize, watchRound } from '../../../scripts/site/deploy-watch.mjs';
 
@@ -22,13 +25,14 @@ const site = (over: Record<string, Response | string> = {}) =>
 
 describe('deploy-watch', () => {
   it('parseArgs: типові значення й перевірка', () => {
-    expect(parseArgs([])).toEqual({ origin: DEFAULT_ORIGIN, pages: ['/', '/uk/'], durationS: 900, intervalS: 2, logFile: null });
+    expect(parseArgs([])).toEqual({ origin: DEFAULT_ORIGIN, pages: ['/', '/uk/'], durationS: 900, intervalS: 2, logFile: null, untilFile: null });
     expect(parseArgs(['--origin', 'https://time2fest.com/', '--pages', '/,/uk/,/pass/', '--duration', '60', '--interval', '1', '--log', 'w.jsonl'])).toEqual({
       origin: 'https://time2fest.com',
       pages: ['/', '/uk/', '/pass/'],
       durationS: 60,
       intervalS: 1,
       logFile: 'w.jsonl',
+      untilFile: null,
     });
     expect(() => parseArgs(['--pages', 'uk'])).toThrow(/starting with \//);
     expect(() => parseArgs(['--duration', '0'])).toThrow(/positive/);
@@ -82,5 +86,19 @@ describe('deploy-watch', () => {
     const fetch = site({ '/uk/_next/static/chunks/u.css': new Response('', { status: 404 }) });
     expect(await runWatch(['--origin', 'https://h', '--duration', '2'], { fetch, log: (s) => bad.push(s), ...clock() })).toBe(1);
     expect(bad.join('\n')).toMatch(/404 ×1 \/uk\/_next\/static\/chunks\/u\.css/);
+  });
+
+  it('runWatch --until-file: зупиняється, щойно файл з\'явився (кінець викладання у workflow)', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 't2f-watch-'));
+    const flag = path.join(dir, 'done');
+    let t = 0;
+    const logs: string[] = [];
+    const sleep = async (ms: number) => {
+      t += ms;
+      if (t >= 4000) fs.writeFileSync(flag, '');
+    };
+    expect(await runWatch(['--origin', 'https://h', '--duration', '600', '--interval', '2', '--until-file', flag], { fetch: site(), log: (s) => logs.push(s), now: () => t, sleep })).toBe(0);
+    expect(logs.join('\n')).toMatch(/2 rounds, 16 requests, 0 not 200/);
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 });

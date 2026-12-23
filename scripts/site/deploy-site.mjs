@@ -247,9 +247,15 @@ export async function deploySite(argv, deps = {}) {
     err(`deploy:site — ${e instanceof Error ? e.message : e}`);
     return 2;
   }
-  // Рішення оркестратора 2026-12-23: викладання лише з ноутбука — там запис живої збірки; у CI обходу немає.
-  if (env.GITHUB_ACTIONS === 'true' || env.CI === 'true') {
-    err('deploy:site — refused: deploy-site runs from the laptop: the live record (out-deploy/<env>/record.json and live/) lives there, not on a CI runner (infra/cloudflare/site-state.md)');
+  // GitHub Actions (рішення власника 2026-12-23, .github/workflows/deploy-site.yml): запису на раннері немає, тож жива
+  // збірка дається явно (--previous-rehearsal з артефактів її прогону CI) і звіряється з хостом; лише дзеркало.
+  const inCi = env.GITHUB_ACTIONS === 'true' || env.CI === 'true';
+  if (inCi && !args.rehearsalOnly) {
+    err('deploy:site — refused: production from GitHub Actions is not enabled in this version (--rehearsal-only)');
+    return 2;
+  }
+  if (inCi && (args.singleStep || !args.previous.rehearsal)) {
+    err('deploy:site — refused: on a CI runner there is no record; give the live build with --previous-rehearsal <dir> (its CI artifacts). No blind deploy, no --single-step');
     return 2;
   }
   const git = async (/** @type {string[]} */ a) => run('git', a, { cwd: root, env, capture: true });
@@ -325,7 +331,9 @@ export async function deploySite(argv, deps = {}) {
   // Коміт коду Worker-а кроку 2 = коміт пакета. `--tooling-ahead`: HEAD може бути нащадком коміту пакета, якщо між ними
   // змінено лише інструменти викладання (scripts/site, tests, .github, docs, *.md) — код Worker-а тоді той самий.
   const codeCommit = id.commit;
-  if (id.commit !== head) {
+  if (id.commit !== head && inCi) {
+    log(`deploy:site — package commit ${id.commit.slice(0, 12)}, checkout ${head.slice(0, 12)}: each step's Worker code comes from its build's own commit (git archive when it differs from the checkout)`);
+  } else if (id.commit !== head) {
     if (!args.toolingAhead) {
       if (refuse(`the package is from ${id.commit.slice(0, 12)}, the checkout is ${head.slice(0, 12)} (Worker and package must be one commit; --tooling-ahead if HEAD only adds deploy tooling)`)) return 2;
     } else {
@@ -361,7 +369,8 @@ export async function deploySite(argv, deps = {}) {
    * @typedef {{ mode: 'single' }
    *   | { mode: 'two', live: LiveRecord, bootstrap: { dir: string, files: Map<string, string> } | null,
    *       add: Carried[], step1Carried: Carried[], step2Carried: Carried[], step1Dir: string, step2Dir: string,
-   *       code: { source: 'checkout' | 'archive', commit: string, changed?: string[] }, codeRoot: string }} Prep
+   *       code: { source: 'checkout' | 'archive', commit: string, changed?: string[] }, codeRoot: string,
+   *       code2: { source: 'checkout' | 'archive', commit: string, changed?: string[] }, codeRoot2: string }} Prep
    */
   /** @type {Record<string, Prep>} */
   const prep = {};
@@ -438,6 +447,20 @@ export async function deploySite(argv, deps = {}) {
         );
         return 2;
       }
+      // Хост міг отримати іншу збірку не з цього ноутбука (GitHub Actions deploy-site.yml): тоді запис застарів.
+      if (live.packageId.commit !== 'unknown') {
+        const r = await fetch(`${origin}/${PACKAGE_ID_FILE}`, { headers: { 'cache-control': 'no-cache' } }).catch(() => null);
+        const served = r && r.status === 200 ? await r.json().catch(() => null) : null;
+        if (
+          served?.sha256 !== live.packageId.sha256 &&
+          refuse(
+            `${origin} serves package ${String(served?.sha256 ?? '?').slice(0, 12)}, the record says ${live.packageId.sha256.slice(0, 12)} ` +
+              `(deployed elsewhere, e.g. GitHub Actions). Re-sync: --previous-${target} <folder of the served build>`,
+          )
+        ) {
+          return 2;
+        }
+      }
       const v = verifyComposite(liveDir(stateDir, target), live);
       if (!v.ok) {
         err(`deploy:site — refused: ${target} live folder does not match its record: ${v.reason}`);
@@ -464,6 +487,11 @@ export async function deploySite(argv, deps = {}) {
     if (code.source === 'error') {
       if (refuse(`${target} step 1: ${code.reason}`)) return 2;
     }
+    // Код Worker-а кроку 2 — коміту пакета.
+    const code2 = codeCommit === head ? { source: /** @type {const} */ ('checkout'), commit: head } : await planWorkerCode({ git, kind: 'edge', liveCommit: codeCommit, head });
+    if (code2.source === 'error') {
+      if (refuse(`${target} step 2: ${code2.reason}`)) return 2;
+    }
     const served = servedFiles(live).size;
     const step1Count = served + s1.add.length + 2;
     const step2Count = nextFiles.size + s2.carried.length + 2;
@@ -475,7 +503,9 @@ export async function deploySite(argv, deps = {}) {
               code.source === 'checkout' ? 'same as HEAD → from this checkout' : code.source === 'archive' ? `${code.changed.length} files differ from HEAD → git archive ${code.commit.slice(0, 12)} into ${STATE_DIR}/worker-code/` : 'UNKNOWN'
             }\n`
           : '') +
-        `  step 2 Worker: edge (--env ${target}, --tag ${FULL_SITE_TAG}) code @ ${codeCommit.slice(0, 12)}${codeCommit === head ? ' (HEAD)' : args.toolingAhead ? ' (package commit; HEAD adds only deploy tooling)' : ' (package commit ≠ HEAD: refused without --tooling-ahead)'} → from this checkout\n` +
+        `  step 2 Worker: edge (--env ${target}, --tag ${FULL_SITE_TAG}) code @ ${codeCommit.slice(0, 12)}${codeCommit === head ? ' (HEAD)' : ' (package commit)'}: ${
+          code2.source === 'checkout' ? 'same as HEAD → from this checkout' : code2.source === 'archive' ? `${code2.changed.length} files differ from HEAD → git archive ${code2.commit.slice(0, 12)} into ${STATE_DIR}/worker-code/` : 'UNKNOWN'
+        }\n` +
         `  step 2: ${nextFiles.size} package + ${s2.carried.length} carried /_next/static of ${live.packageId.sha256.slice(0, 12)} = ${step2Count} files (limit ${ASSET_LIMITS.files})`,
     );
     if (Math.max(step1Count, step2Count) > ASSET_LIMITS.files) {
@@ -493,6 +523,8 @@ export async function deploySite(argv, deps = {}) {
       step2Dir: join(envDir(stateDir, target), 'step2'),
       code: code.source === 'error' ? { source: 'checkout', commit: head } : code,
       codeRoot: root,
+      code2: code2.source === 'error' ? { source: 'checkout', commit: head } : code2,
+      codeRoot2: root,
     };
   }
   if (args.dryRun) {
@@ -506,7 +538,21 @@ export async function deploySite(argv, deps = {}) {
   const archives = new Map();
   for (const target of targets) {
     const p = prep[target];
-    if (p.mode !== 'two' || !p.add.length || p.code.source !== 'archive') continue;
+    if (p.mode !== 'two') continue;
+    if (p.code2.source === 'archive') {
+      const k2 = `edge@${p.code2.commit}`;
+      if (!archives.has(k2)) {
+        const a = await prepareWorkerArchive({ run, env, root, stateDir, kind: 'edge', commit: p.code2.commit });
+        if (!a.ok) {
+          err(`deploy:site — refused: ${a.reason}`);
+          return 2;
+        }
+        log(`deploy:site — edge Worker code @ ${p.code2.commit.slice(0, 12)} → ${a.codeRoot} (deps copied: ${a.deps.join(', ') || 'none'})`);
+        archives.set(k2, a.codeRoot);
+      }
+      p.codeRoot2 = /** @type {string} */ (archives.get(k2));
+    }
+    if (!p.add.length || p.code.source !== 'archive') continue;
     const key = `${p.live.worker}@${p.code.commit}`;
     if (!archives.has(key)) {
       const a = await prepareWorkerArchive({ run, env, root, stateDir, kind: p.live.worker, commit: p.code.commit });
@@ -647,7 +693,7 @@ export async function deploySite(argv, deps = {}) {
       }
       // ---- крок 2: нова збірка + /_next/static попередньої ----
       const msg2 = `${label} + ${p.step2Carried.length} carried static of ${p.live.packageId.sha256.slice(0, 16)}`;
-      if ((await deployEnv(target, p.step2Dir, 'edge', msg2)) !== 0) {
+      if ((await deployEnv(target, p.step2Dir, 'edge', msg2, p.codeRoot2)) !== 0) {
         err(`deploy:site — ${target} step 2 failed; the host serves the live build${p.add.length ? ' + the new chunks (step 1)' : ''}`);
         return { code: 1, servedHash: null };
       }
@@ -666,7 +712,7 @@ export async function deploySite(argv, deps = {}) {
           workerCommit: codeCommit,
           history: readLiveRecord(stateDir, target)?.history ?? [],
         },
-        { step: 2, worker: 'edge', workerCommit: codeCommit, workerSource: 'checkout' },
+        { step: 2, worker: 'edge', workerCommit: codeCommit, workerSource: p.code2.source },
       );
     }
     const s = await smoke(origin, target, target === 'rehearsal');

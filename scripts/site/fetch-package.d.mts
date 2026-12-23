@@ -17,5 +17,5 @@ export declare function dedupeAgainst(outDir: string, rels: string[], oldDir: st
 export declare function freeBytes(p: string): number;
 export declare function fetchPackage(
   argv: string[],
-  deps?: { run?: Runner; fetch?: typeof globalThis.fetch; log?: (s: string) => void; root?: string; free?: (p: string) => number; tar?: string; margin?: number },
+  deps?: { run?: Runner; fetch?: typeof globalThis.fetch; log?: (s: string) => void; root?: string; env?: Record<string, string | undefined>; free?: (p: string) => number; tar?: string; margin?: number },
 ): Promise<number>;

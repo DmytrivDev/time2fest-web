@@ -1,4 +1,4 @@
-export type WatchArgs = { origin: string; pages: string[]; durationS: number; intervalS: number; logFile: string | null };
+export type WatchArgs = { origin: string; pages: string[]; durationS: number; intervalS: number; logFile: string | null; untilFile: string | null };
 export type Miss = { t: string; page: string; build: string | null; url: string; status: number };
 export declare const DEFAULT_ORIGIN: string;
 export declare function parseArgs(argv: string[]): WatchArgs;

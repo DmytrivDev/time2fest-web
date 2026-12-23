@@ -55,8 +55,11 @@ function makeRoot(commit = HEAD, o: { seed?: boolean; files?: Record<string, str
       recordLive(path.join(root, 'out-deploy'), { env, worker: 'edge', workerCommit: OLD_COMMIT, step: 2, dir: prev, packageId: oldId, files });
     }
   }
+  lastOldHash = oldId.sha256;
   return { root, hash, oldHash: oldId.sha256 };
 }
+/** Що віддає хост у /package-id.json до викладання: жива збірка останнього makeRoot. */
+let lastOldHash = '';
 afterEach(() => {
   for (const r of roots.splice(0)) fs.rmSync(r, { recursive: true, force: true });
 });
@@ -70,6 +73,8 @@ interface Opts {
   holders?: { ok: true; taken: string[] } | { ok: false; message: string };
   /** Що `git diff --name-only <живий коміт> HEAD -- <код Worker-а>` повертає (порожньо — код той самий). */
   workerDiff?: string;
+  /** Що хост віддає в /package-id.json до викладання (типово — жива збірка останнього makeRoot). */
+  liveHash?: string;
   /** `git merge-base --is-ancestor <коміт пакета> HEAD`. */
   ancestor?: boolean;
   /** `git diff --name-only <коміт пакета> HEAD`. */
@@ -80,6 +85,8 @@ interface Opts {
 
 function harness(hash: string, o: Opts = {}) {
   const events: string[] = [];
+  /** Хости, куди вже викладено нову збірку (крок 2 чи одним кроком). */
+  const deployedTo = new Set<string>();
   let t = 0;
   const run = async (cmd: string, args: string[], opts?: { cwd: string; env?: Record<string, string | undefined> }) => {
     if (cmd === 'git') {
@@ -97,7 +104,8 @@ function harness(hash: string, o: Opts = {}) {
     if (args.some((a) => a.endsWith('wrangler.js'))) {
       const target = args.includes('--env') ? args[args.indexOf('--env') + 1] : 'prelaunch';
       const assets = path.basename(args[args.indexOf('--assets') + 1] ?? '');
-      events.push(`deploy ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
+      if (assets === 'step2' || !assets.startsWith('step')) deployedTo.add(target ?? '');
+    events.push(`deploy ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
       // wrangler отримує готові хеші кожного файлу теки (і хук), а не рахує їх сам
       const assetsDir = args[args.indexOf('--assets') + 1] ?? '';
       const mapFile = opts?.env?.T2F_ASSET_HASHES;
@@ -125,7 +133,10 @@ function harness(hash: string, o: Opts = {}) {
     const over = o.serve?.(origin, u.pathname, events);
     if (over) return over;
     const cls = origin === REHEARSAL_ORIGIN ? 'rehearsal' : 'production';
-    if (u.pathname === '/package-id.json') return Response.json({ commit: HEAD, sha256: o.servedHash ? o.servedHash(origin) : hash });
+    if (u.pathname === '/package-id.json') {
+      const after = deployedTo.has(cls);
+      return Response.json({ commit: HEAD, sha256: after ? (o.servedHash ? o.servedHash(origin) : hash) : (o.liveHash ?? lastOldHash) });
+    }
     if (u.pathname === '/api/state') return Response.json({ state: 'prefest' });
     if (u.pathname.includes('/_next/static/')) return new Response('js');
     return new Response(`<html><head><script>window.__T2F_HOST__={"class":"${cls}","realtimeUrl":null,"indexable":false}</script></head></html>`, {
@@ -164,6 +175,8 @@ describe('deploy:site', () => {
     const code = await deploySite(['--package', 'pkg'], { ...h.deps, root, moratorium: path.join(root, 'none') });
     expect(code).toBe(0);
     expect(noStatic(h.events)).toEqual([
+      'GET rehearsal/package-id.json',
+      'GET production/package-id.json',
       'deploy rehearsal step1',
       'deploy rehearsal step2',
       'GET rehearsal/',
@@ -307,14 +320,51 @@ describe('deploy:site', () => {
     ]);
   });
 
-  it('у CI — відмова з поясненням, і з --single-step теж', async () => {
+  it('у CI: production — відмова; без --previous-rehearsal чи з --single-step — відмова (запису на раннері немає)', async () => {
     const { root, hash } = makeRoot();
-    for (const argv of [['--package', 'pkg'], ['--package', 'pkg', '--rehearsal-only', '--single-step']]) {
+    const cases: Array<[string[], RegExp]> = [
+      [['--package', 'pkg'], /production from GitHub Actions is not enabled/],
+      [['--package', 'pkg', '--rehearsal-only'], /give the live build with --previous-rehearsal/],
+      [['--package', 'pkg', '--rehearsal-only', '--single-step', '--previous-rehearsal', 'prev'], /No blind deploy, no --single-step/],
+    ];
+    for (const [argv, msg] of cases) {
       const h = harness(hash);
       expect(await deploySite(argv, { ...h.deps, env: { ...ENV, GITHUB_ACTIONS: 'true' }, root })).toBe(2);
       expect(h.events).toEqual([]);
-      expect(h.logs.join('\n')).toMatch(/deploy-site runs from the laptop: the live record/);
+      expect(h.logs.join('\n')).toMatch(msg);
     }
+  });
+
+  it('у CI: пакет з іншого коміту — код Worker-а кожного кроку з коміту його збірки, без --tooling-ahead; запис оновлено', async () => {
+    const PKG = 'e'.repeat(40);
+    const { root, hash, oldHash } = makeRoot(PKG, { seed: false });
+    const serve = (o: string, p: string, events: string[]) => {
+      if (o !== REHEARSAL_ORIGIN || events.includes('deploy rehearsal step2 @archive')) return undefined;
+      if (p === '/' || p === '/uk/') return new Response('<script src="/_next/static/chunks/old.js"></script>');
+      if (p === '/_next/static/chunks/old.js') return new Response(OLD_FILES['_next/static/chunks/old.js']);
+      return undefined;
+    };
+    const h = harness(hash, { serve, toolingDiff: 'server/data/creem.json\n', workerDiff: 'workers/edge/src/handler.ts\n' });
+    const ci = { ...h.deps, env: { ...ENV, GITHUB_ACTIONS: 'true' }, root };
+    expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal', 'prev'], ci)).toBe(0);
+    expect(deploys(h.events)).toEqual(['deploy rehearsal step1 @archive', 'deploy rehearsal step2 @archive']);
+    expect(h.events.filter((e) => e.startsWith('archive '))).toEqual([`archive ${PKG}`, `archive ${OLD_COMMIT}`]);
+    const rec = readRecord(path.join(root, 'out-deploy'), 'rehearsal');
+    expect(rec?.packageId.sha256).toBe(hash);
+    expect(rec?.history?.map((x) => [x.step, x.workerCommit, x.workerSource])).toEqual([
+      [0, OLD_COMMIT, 'previous'],
+      [1, OLD_COMMIT, 'archive'],
+      [2, PKG, 'archive'],
+    ]);
+    expect(oldHash).not.toBe(hash);
+  });
+
+  it('ноутбук: хост віддає іншу збірку, ніж у записі (викладено з GitHub) — відмова з підказкою, як синхронізувати', async () => {
+    const { root, hash } = makeRoot();
+    const h = harness(hash, { liveHash: 'b'.repeat(64) });
+    expect(await deploySite(['--package', 'pkg', '--rehearsal-only'], { ...h.deps, root })).toBe(2);
+    expect(deploys(h.events)).toEqual([]);
+    expect(h.logs.join('\n')).toMatch(/serves package bbbbbbbbbbbb, the record says .*Re-sync: --previous-rehearsal/);
   });
 
   it('--dry-run плану production з передстартовою збіркою: друкує план, лише GET, жодного wrangler і жодного файлу', async () => {
@@ -404,7 +454,7 @@ describe('deploy:site', () => {
     const { root, hash } = makeRoot();
     const h = harness(hash);
     expect(await deploySite(['--package', 'pkg', '--rehearsal-only'], { ...h.deps, root })).toBe(0);
-    const again = harness(hash);
+    const again = harness(hash, { liveHash: hash });
     expect(await deploySite(['--package', 'pkg', '--rehearsal-only'], { ...again.deps, root })).toBe(0);
     expect(deploys(again.events)).toEqual(['deploy rehearsal step2']);
     // переносити більше нічого: старі файли жили рівно одне викладання
@@ -442,9 +492,9 @@ describe('deploy:site', () => {
     const builds = h.events.filter((e) => e.startsWith('node') && e.includes('build-package'));
     expect(builds).toHaveLength(1);
     expect(h.events.indexOf(builds[0]!)).toBeLessThan(h.events.indexOf('deploy rehearsal step2'));
-    const d = harness(hash);
-    expect(await deploySite(['--dry-run'], { ...d.deps, root })).toBe(0);
-    expect(d.events.filter((e) => !e.startsWith('git'))).toEqual([]);
+    const d = harness(hash, { liveHash: hash });
+    expect(await deploySite(['--dry-run', '--rehearsal-only'], { ...d.deps, root })).toBe(0);
+    expect(d.events.filter((e) => !e.startsWith('git') && !e.startsWith('GET'))).toEqual([]);
     expect(d.logs.join('\n')).toContain('KV SITE_STATE: not touched');
     expect(d.logs.join('\n')).toMatch(/step 2: \d+ package \+ \d+ carried/);
   });

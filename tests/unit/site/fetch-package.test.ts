@@ -164,4 +164,14 @@ describe('fetch-package', () => {
     expect(await fetchPackage(['--run', '77', '--out', 'out-new'], { ...s.deps, log: () => {}, free: () => 1e12 })).toBe(2);
     expect(read(path.join(s.root, 'out-new'))).toEqual({ 'keep.txt': 'mine' });
   });
+
+  it('на раннері: токен з GH_TOKEN, без `gh auth token`', async () => {
+    const s = setup();
+    const run = async (cmd: string, args: string[]) => {
+      if (cmd === 'gh') throw new Error('gh called');
+      return s.deps.run(cmd, args);
+    };
+    const code = await fetchPackage(['--run', '77', '--out', 'out-ci'], { ...s.deps, run, env: { GH_TOKEN: 'SECRET_TOKEN' }, log: () => {}, free: () => 1e12 });
+    expect(code).toBe(0);
+  });
 });
