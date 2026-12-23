@@ -18,7 +18,7 @@ import ps from '@/components/pass/pass.module.css';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import type { StreamerInvitePublic } from '@/lib/api/contracts/streamers';
-import { authActions, authSession, useProfile, useSession } from '@/lib/api/hooks/auth';
+import { authActions, authSession, useProfile, useSession, profileResource } from '@/lib/api/hooks/auth';
 import { streamerActions, streamerActivated } from '@/lib/api/hooks/streamers';
 import type { ApiError } from '@/lib/api/result';
 import { sitePath, useSitePath } from '@/lib/auth/paths';
@@ -115,6 +115,7 @@ export function StreamerInvite() {
     if (res.ok) {
       streamerActivated();
       void authSession.refresh();
+      void profileResource.refresh(); // нік і прапор щойно поставив сервер - шапка й чат мають їх показати
       return setState({ kind: 'done', nick, nickApplied: res.value.nickApplied });
     }
     // Сесія скінчилась, поки сторінка була відкрита: знову кроки входу.
