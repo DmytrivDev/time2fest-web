@@ -5,7 +5,7 @@
  * `(live)`-макета, поточне джерело ланцюжка, `muted` і «людина вмикала звук у цьому сеансі».
  * Сторінки не рендерять плеєр: вони ставлять `PlayerSlot`, а `PlayerHost` сідає над ним.
  */
-import { createContext, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { emit } from '@/lib/events/bus';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import type { SourceErrorCode } from '@time2fest/contracts';
@@ -17,6 +17,7 @@ import { sceneAheadOfEvent } from './sceneAhead';
 import { createStallWatch, type StallWatch } from './stall';
 import { shouldReport } from './sourceErrors';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from './youtubeApi';
+import { useStoreValue, useValueStore, type ValueStore } from './valueStore';
 
 const SOUND_KEY = 't2f:session:soundEnabled';
 
@@ -74,9 +75,13 @@ interface PlayerInternals {
   attachHost(host: HTMLElement): () => void;
 }
 
-const StateContext = createContext<PlayerState | null>(null);
+// Стан і внутрішнє плеєра — сховищами (`valueStore`, 2026-12-23): ланцюжок і слот ставляться одразу після гідратації, і
+// нове значення контексту змусило б React викинути серверний HTML ще не гідратованих меж `Suspense` нижче (сторінка країни,
+// блоки time2fest.com — CLS 0.4–0.8 на повільній мережі). Зі сховищем оновлення термінові (відео не чекає гідратації
+// решти сторінки), а межі не чіпаються. Історії й тести можуть класти в контекст і просте значення.
+const StateContext = createContext<ValueStore<PlayerState> | PlayerState | null>(null);
 const ActionsContext = createContext<PlayerActions | null>(null);
-const InternalsContext = createContext<PlayerInternals | null>(null);
+const InternalsContext = createContext<ValueStore<PlayerInternals> | PlayerInternals | null>(null);
 
 /** Людина вмикала звук у цьому сеансі (sessionStorage); спільне з звуком сцени відліку. */
 export function readSoundFlag(): boolean {
@@ -389,11 +394,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const actions = useMemo<PlayerActions>(
     () => ({
-      // Переходом (2026-12-23), як і слот: перший ланцюжок ставиться одразу після гідратації, і звичайне оновлення
-      // контексту відкинуло б серверний HTML ще не гідратованих меж `Suspense` (див. `registerSlot`). Усі стани вибору
-      // (ланцюжок, відмови, повідомлення про перемикання) — в одному переході, тож проміжного стану немає.
       setChain(input) {
-        startTransition(() => setChainNow(input));
+        setChainNow(input);
       },
       setFacebookConsent(granted) {
         setFacebookConsentState(granted);
@@ -427,17 +429,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [setChainNow],
   );
 
-  // Слот — переходом (2026-12-23): слот реєструється під час гідратації, і звичайне оновлення контексту змусило б React
-  // відкинути серверний HTML ще не гідратованих меж `Suspense` нижче (блоки сторінки країни, чий шматок JS ще в дорозі) і
-  // показати їхні заповнювачі — сторінка «стрибала» (CLS 0.4–0.8 на телефоні). Перехід React відкладає, доки межі не
-  // гідратуються; хост плеєра однаково чекає часу й ланцюжка.
   const registerSlot = useCallback((id: PlayerSlotId, el: HTMLElement) => {
     slotsRef.current.set(id, el);
     // Хост сидить над слотом `main` (кімната — та сама позиція іншим місцем, US3).
-    startTransition(() => setSlotElement(slotsRef.current.get('main') ?? null));
+    setSlotElement(slotsRef.current.get('main') ?? null);
     return () => {
       if (slotsRef.current.get(id) === el) slotsRef.current.delete(id);
-      startTransition(() => setSlotElement(slotsRef.current.get('main') ?? null));
+      setSlotElement(slotsRef.current.get('main') ?? null);
     };
   }, []);
 
@@ -468,10 +466,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [chain, selection, videoId, status, muted, soundEnabledInSession, lastSwitch],
   );
 
+  const stateStore = useValueStore(state);
+  const internalsStore = useValueStore(internals);
+
   return (
     <ActionsContext.Provider value={actions}>
-      <InternalsContext.Provider value={internals}>
-        <StateContext.Provider value={state}>{children}</StateContext.Provider>
+      <InternalsContext.Provider value={internalsStore}>
+        <StateContext.Provider value={stateStore}>{children}</StateContext.Provider>
       </InternalsContext.Provider>
     </ActionsContext.Provider>
   );
@@ -483,7 +484,7 @@ function need<T>(v: T | null, name: string): T {
 }
 
 export function usePlayer(): PlayerState {
-  return need(useContext(StateContext), 'usePlayer');
+  return need(useStoreValue(useContext(StateContext)), 'usePlayer');
 }
 
 export function usePlayerActions(): PlayerActions {
@@ -492,16 +493,16 @@ export function usePlayerActions(): PlayerActions {
 
 /** Лише для PlayerSlot і PlayerHost. */
 export function usePlayerInternals(): PlayerInternals {
-  return need(useContext(InternalsContext), 'usePlayerInternals');
+  return need(useStoreValue(useContext(InternalsContext)), 'usePlayerInternals');
 }
 
 /** Без провайдера — `null` (історії Storybook, сторінки поза `(live)`): слот показує лише fallback. */
 export function useOptionalPlayer(): PlayerState | null {
-  return useContext(StateContext);
+  return useStoreValue(useContext(StateContext));
 }
 
 export function useOptionalPlayerInternals(): PlayerInternals | null {
-  return useContext(InternalsContext);
+  return useStoreValue(useContext(InternalsContext));
 }
 
 /** Без провайдера — `null` (історії Storybook): кнопки плеєра нічого не роблять. */

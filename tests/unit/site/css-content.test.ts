@@ -26,7 +26,8 @@ function build(b: Build): string {
 const check = (a: string, b: string) => compareCssContent(a, b, fingerprintDir(a), fingerprintDir(b)) as { ok: boolean; lines: string[] };
 
 const SHARED = '.aaaaaa_x{color:red}@media (max-width:10px){.aaaaaa_x{color:blue}}';
-const HOME = '.bbbbbb_hero{padding:1px}';
+// HOME and SHARED both set color at equal specificity: an element with both classes depends on their order.
+const HOME = '.bbbbbb_hero{padding:1px;color:green}';
 const base = () =>
   build({
     files: { 's1.css': SHARED + HOME, 'g.css': '.flex{display:flex}' },

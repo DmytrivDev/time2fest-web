@@ -89,6 +89,30 @@ export const LIVE_IFRAME_API_SRC = '/yt/iframe_api.live.js';
  * скрипт — ні, і без цього таймера обіцянка висіла б вічно.
  */
 export const IFRAME_API_TIMEOUT_MS = 8_000;
+/**
+ * Повільна мережа (2026-12-23): поки сам завантажувач або його `www-widgetapi.js` ще вантажаться (ні `load`, ні `error`),
+ * таймер `IFRAME_API_TIMEOUT_MS` подовжується — на Fast 3G у черзі з шматками JS сторінки вони йдуть довше за 8 с, і
+ * відмова (вона запам'ятовується до перезавантаження) лишала сторінку без відео. Але не довше за цю стелю від вставки.
+ */
+export const IFRAME_API_SLOW_CAP_MS = 45_000;
+
+/** Скрипт ще вантажиться: вставлений, але ні `load`, ні `error` ще не було. */
+const loading = new WeakSet<HTMLScriptElement>();
+function track(script: HTMLScriptElement) {
+  loading.add(script);
+  const done = () => loading.delete(script);
+  script.addEventListener('load', done, { once: true });
+  script.addEventListener('error', done, { once: true });
+}
+/** `www-widgetapi.js`, який вставляє завантажувач, — щоб бачити, чи він ще в дорозі. */
+function trackWidgetApi() {
+  for (const el of document.querySelectorAll<HTMLScriptElement>('script[src*="www-widgetapi"]')) {
+    if (!el.dataset.t2fTracked) {
+      el.dataset.t2fTracked = '1';
+      track(el);
+    }
+  }
+}
 
 let apiPromise: Promise<YTNamespace> | null = null;
 /** Простір імен, яким обіцянка вже виконалась: пізня друга копія API (`window.YT` замінили) його не підмінить. */
@@ -129,9 +153,25 @@ export function loadYouTubeIframeApi(): Promise<YTNamespace> {
       script.src = src;
       script.async = true;
       script.onerror = onFail;
+      track(script);
+      // Завантажувач вставляє `www-widgetapi.js` під час виконання — одразу після `load` він уже в DOM.
+      script.addEventListener('load', trackWidgetApi, { once: true });
       document.head.appendChild(script);
+      const injectedAt = Date.now();
+      const stillLoading = () => {
+        trackWidgetApi();
+        if (loading.has(script)) return true;
+        return [...document.querySelectorAll<HTMLScriptElement>('script[src*="www-widgetapi"]')].some((el) => loading.has(el));
+      };
+      const arm = () => {
+        timer = setTimeout(() => {
+          if (settled) return;
+          if (stillLoading() && Date.now() - injectedAt + IFRAME_API_TIMEOUT_MS <= IFRAME_API_SLOW_CAP_MS) arm();
+          else onFail();
+        }, IFRAME_API_TIMEOUT_MS);
+      };
       if (timer) clearTimeout(timer);
-      timer = setTimeout(onFail, IFRAME_API_TIMEOUT_MS);
+      arm();
     };
     const fail = () => finish(new Error('YouTube IFrame API: не завантажився (копія й свіжа копія)'));
     const fallback = () => {
