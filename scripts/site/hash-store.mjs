@@ -52,9 +52,17 @@ export const assetHash = (buf, file) => blake3().hash(buf.toString('base64') + e
 const mem = new Map();
 /**
  * Файли-заглушки живої збірки (`registerPlaceholder`): розмір справжній, байтів немає, хеші — з запису. Лише в пам'яті
- * процесу; у сховище не пишуться. @type {Set<string>}
+ * процесу; у сховище не пишуться. Ключ — dev:ino, значення — час створення файлу (`birthtimeNs`).
+ *
+ * Самого dev:ino замало (2026-12-23, run 51386388922): ext4 одразу віддає звільнений номер inode новому файлу. Заглушки
+ * живої теки, перев'язані на файли пакета (`relinkIdentical`), звільнили свої inode, а 19 файлів, щойно завантажених
+ * з хоста для кроку 2, отримали ті самі номери — і вважалися заглушками. Тому заглушка — це ключ **і** ознака, якої
+ * справжній файл випадково не має (`placeholderStat`): поза Windows — права 000 (їх ставить лише `registerPlaceholder`;
+ * запис у заглушку їх не знімає), на Windows — той самий час створення (NTFS не віддає ідентифікатор файлу повторно
+ * одразу, а час створення не змінюється від запису й спільний для жорстких посилань).
+ * @type {Map<string, { birthtimeNs: bigint, size: bigint, mtimeNs: bigint }>}
  */
-const placeholders = new Set();
+const placeholders = new Map();
 /** @type {string | null} */
 let storePath = null;
 let dirty = false;
@@ -65,6 +73,38 @@ let hits = 0;
 
 /** @param {import('node:fs').BigIntStats} st */
 const keyOf = (st) => (st.ino ? `${st.dev}:${st.ino}` : null);
+
+/**
+ * Чи цей stat — заглушка (або жорстке посилання на неї). Єдина ознака для `isPlaceholder`, `hashesOf`, мапи wrangler
+ * (`p: 1`) і через неї `wrangler-hash-hook.cjs`.
+ * @param {import('node:fs').BigIntStats} st
+ */
+function placeholderStat(st) {
+  const k = keyOf(st);
+  const rec = k ? placeholders.get(k) : undefined;
+  if (!rec) return false;
+  if (process.platform !== 'win32') return (st.mode & 0o777n) === 0n;
+  // без часу створення (файлова система його не дає) — ще й той самий розмір і mtime
+  return st.birthtimeNs === rec.birthtimeNs && (rec.birthtimeNs !== 0n || (st.size === rec.size && st.mtimeNs === rec.mtimeNs));
+}
+
+/**
+ * Файл зникає (його місце займе інший): заглушка забувається, якщо це було останнє посилання на неї — щоб звільнений
+ * номер inode не лишався в списку. Викликати перед видаленням. @param {string} file
+ */
+export function forgetPlaceholder(file) {
+  let st;
+  try {
+    st = lstatSync(file, { bigint: true });
+  } catch {
+    return;
+  }
+  const k = keyOf(st);
+  if (k && Number(st.nlink) <= 1 && placeholders.has(k)) {
+    placeholders.delete(k);
+    mem.delete(k);
+  }
+}
 
 /**
  * Підключає сховище на диску (і записує його при виході процесу).
@@ -108,6 +148,8 @@ export const hashStats = () => ({ reads, readBytes, hits, entries: mem.size, sto
 function lookup(st) {
   const k = keyOf(st);
   const e = k ? mem.get(k) : undefined;
+  // запис заглушки, чий номер inode вже в іншого (справжнього) файлу, — не його хеші
+  if (k && placeholders.has(k) && !placeholderStat(st)) return null;
   if (!e || e.size !== String(st.size) || e.mtimeNs !== String(st.mtimeNs)) return null;
   e.used = Date.now();
   hits += 1;
@@ -132,8 +174,7 @@ export function hashesOf(file) {
   const st = statSync(file, { bigint: true });
   const hit = lookup(st);
   if (hit) return hit;
-  const k = keyOf(st);
-  if (k && placeholders.has(k)) throw new Error(`${file}: a placeholder of the live build changed; its bytes are not here`);
+  if (placeholderStat(st)) throw new Error(`${file}: a placeholder of the live build changed; its bytes are not here`);
   return remember(file, st, readFileSync(file));
 }
 
@@ -157,11 +198,9 @@ export function registerPlaceholder(file, h) {
     }
   })();
   if (old) {
+    forgetPlaceholder(file);
     const k0 = keyOf(old);
-    if (k0 && Number(old.nlink) <= 1) {
-      placeholders.delete(k0);
-      mem.delete(k0);
-    }
+    if (k0 && Number(old.nlink) <= 1) mem.delete(k0);
     rmSync(file, { force: true });
   }
   writeFileSync(file, '', { flag: 'wx' });
@@ -171,13 +210,12 @@ export function registerPlaceholder(file, h) {
   const k = keyOf(st);
   if (!k) throw new Error(`${file}: no file id on this filesystem; placeholders need one`);
   mem.set(k, { size: String(st.size), mtimeNs: String(st.mtimeNs), sha256: h.sha256, asset: h.asset, used: Date.now() });
-  placeholders.add(k);
+  placeholders.set(k, { birthtimeNs: st.birthtimeNs, size: st.size, mtimeNs: st.mtimeNs });
 }
 
-/** Чи це заглушка (або жорстке посилання на неї). @param {string} file */
+/** Чи це заглушка (або жорстке посилання на неї); ознака — `placeholderStat`. @param {string} file */
 export function isPlaceholder(file) {
-  const k = keyOf(statSync(file, { bigint: true }));
-  return Boolean(k && placeholders.has(k));
+  return placeholderStat(statSync(file, { bigint: true }));
 }
 
 /**

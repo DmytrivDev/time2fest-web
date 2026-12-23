@@ -15,7 +15,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { assetHash, hashesOf, registerPlaceholder } from './hash-store.mjs';
+import { assetHash, forgetPlaceholder, hashesOf, registerPlaceholder } from './hash-store.mjs';
 import { META_FILES, PACKAGE_ID_FILE, cmp, fileSha256, packageHash, walk } from './package-id.mjs';
 
 /** Тека стану викладання (під `out-*`, тож поза git). */
@@ -246,6 +246,8 @@ export function relinkIdentical(live, liveFiles, next, nextFiles) {
     const sa = statSync(a, { bigint: true });
     const sb = statSync(b, { bigint: true });
     if (sa.ino === sb.ino && sa.dev === sb.dev) continue;
+    // заглушка, що зникає, — геть зі списку: ext4 одразу віддасть її номер inode новому файлу
+    forgetPlaceholder(a);
     unlinkSync(a);
     try {
       linkSync(b, a);

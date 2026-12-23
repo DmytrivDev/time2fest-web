@@ -5,11 +5,26 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { deploySite, parseArgs, PRODUCTION_ORIGIN, REHEARSAL_ORIGIN } from '../../../scripts/site/deploy-site.mjs';
 import { readRecord, recordLive } from '../../../scripts/site/deploy-steps.mjs';
 import { packageHash, writePackageId } from '../../../scripts/site/package-id.mjs';
 import { assetHash, filesOf, isPlaceholder } from '../../../scripts/site/hash-store.mjs';
+
+// stat крізь підміну: повторний номер inode (ext4 одразу віддає звільнений номер новому файлу) — відтворюється і на Windows.
+const statHook = vi.hoisted(() => ({ fn: null as null | ((file: string, st: fs.Stats | fs.BigIntStats) => fs.Stats | fs.BigIntStats) }));
+vi.mock('node:fs', async (orig) => {
+  const real = await orig<typeof import('node:fs')>();
+  const wrap =
+    <F extends (...a: never[]) => unknown>(f: F) =>
+    (...a: Parameters<F>) => {
+      const st = f(...a) as fs.Stats | fs.BigIntStats | undefined;
+      return statHook.fn && st ? statHook.fn(String(a[0]), st) : st;
+    };
+  const statSync = wrap(real.statSync);
+  const lstatSync = wrap(real.lstatSync);
+  return { ...real, default: { ...real, statSync, lstatSync }, statSync, lstatSync };
+});
 
 const HEAD = 'a'.repeat(40);
 const OLD_COMMIT = 'c'.repeat(40);
@@ -171,6 +186,9 @@ function harness(hash: string, o: Opts = {}) {
     },
   };
 }
+
+/** Той самий stat з іншими полями. */
+const withFields = <T extends object>(st: T, over: Record<string, unknown>): T => Object.assign(Object.create(Object.getPrototypeOf(st)), st, over);
 
 const deploys = (events: string[]) => events.filter((e) => e.startsWith('deploy') || e.startsWith('holders'));
 const noStatic = (events: string[]) => events.filter((e) => !e.startsWith('git') && !e.includes('/_next/static/'));
@@ -602,6 +620,62 @@ describe('deploy:site', () => {
       expect(gone.logs.join('\n')).toMatch(/old\.js → 404/);
       expect(deploys([...tampered.events, ...longer.events, ...gone.events])).toEqual([]);
       expect(fs.existsSync(path.join(a.root, 'out-deploy', 'rehearsal', 'carried-bytes'))).toBe(false);
+    });
+
+    // run 51386388922: 4001 заглушку живої теки перев'язано на файли пакета (їхні inode звільнились), а 19 файлів, щойно
+    // завантажених з хоста для кроку 2, дістали на ext4 ті самі номери inode — і крок 2 відмовив: «19 placeholders».
+    // Тут: сухий прогін, потім справжній у тій самій теці стану; підміна stat дає завантаженому old.js номер inode
+    // заглушки shared.js, яку справжній прогін перев'язав (звільнив). Він — справжні байти, крок 2 іде.
+    // Другий випадок: завантажений файл — той самий файл, що жива заглушка (як жорстке посилання на неї) — відмова.
+    describe('номер inode заглушки в іншого файлу (ext4)', () => {
+      const N = (p: string) => p.replace(/\\/g, '/');
+      /** Підміна: завантажений old.js отримує номер inode (і, якщо `whole`, решту ознак) заглушки `target` живої теки. */
+      const reuse = async (root: string, target: string, whole: boolean) => {
+        const real = await vi.importActual<typeof import('node:fs')>('node:fs');
+        let captured: fs.BigIntStats | null = null;
+        const pkgIno = real.statSync(path.join(root, 'pkg', target), { bigint: true }).ino;
+        const fetched = path.join(root, 'out-deploy', 'rehearsal', 'carried-bytes', '_next', 'static', 'chunks', 'old.js');
+        statHook.fn = (file, st) => {
+          const big = typeof st.ino === 'bigint';
+          // заглушка цілі в живій теці (до перев'язування) — її ознаки
+          if (big && N(file).endsWith(`/rehearsal/live/${target}`) && st.ino !== pkgIno) captured = st as fs.BigIntStats;
+          if (!captured || !real.existsSync(fetched) || BigInt(st.ino) !== real.statSync(fetched, { bigint: true }).ino) return st;
+          const c = captured;
+          return withFields(st, {
+            dev: big ? c.dev : Number(c.dev),
+            ino: big ? c.ino : Number(c.ino),
+            ...(whole ? { mode: big ? c.mode : Number(c.mode), ...(big ? { birthtimeNs: c.birthtimeNs } : {}) } : {}),
+          });
+        };
+      };
+      afterEach(() => {
+        statHook.fn = null;
+      });
+      const argv = ['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'];
+      const env = { ...ENV, GITHUB_ACTIONS: 'true' };
+
+      it('сухий прогін, потім справжній: завантажений файл із номером звільненої заглушки — справжні байти, крок 2 іде', async () => {
+        const a = withRecord();
+        await reuse(a.root, '_next/static/chunks/shared.js', false);
+        const dry = harness(a.hash, { serve: a.serve });
+        expect(await deploySite([...argv, '--dry-run'], { ...dry.deps, env, root: a.root })).toBe(0);
+        const h = harness(a.hash, { serve: a.serve });
+        expect(await deploySite(argv, { ...h.deps, env, root: a.root })).toBe(0);
+        expect(h.logs.join('\n')).toMatch(/rehearsal: \d+ files of the live folder now share the package's copy/);
+        expect(h.logs.join('\n')).toMatch(/1 carried files of the live build fetched/);
+        expect(h.logs.join('\n')).not.toMatch(/placeholders in the step 2 folder/);
+        expect(deploys(h.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2']);
+        expect(h.placeholders).toEqual([expect.stringMatching(/^step1 [1-9]\d*$/), 'step2 0']);
+      });
+
+      it('у кроці 2 — той самий файл, що жива заглушка (жорстке посилання на неї), — відмова до кроку 2', async () => {
+        const a = withRecord();
+        await reuse(a.root, 'index.html', true);
+        const h = harness(a.hash, { serve: a.serve });
+        expect(await deploySite(argv, { ...h.deps, env, root: a.root })).toBe(2);
+        expect(h.logs.join('\n')).toMatch(/refused \(rehearsal\): 1 placeholders in the step 2 folder \(e\.g\. .*old\.js\); step 2 takes only real bytes/);
+        expect(deploys(h.events)).toEqual([]);
+      });
     });
 
     it('запис не збігається з хостом (інший пакет, інші байти шматка) чи без assets — відмова до викладання', async () => {
