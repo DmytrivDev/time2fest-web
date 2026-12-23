@@ -17,15 +17,70 @@ import { useSitePrices } from '@/lib/api/hooks/site';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import s from './pass.module.css';
 
+const FIREWORKS: Record<'pass' | 'streamer', [at: string, scale: number, color: string][]> = {
+  pass: [
+    ['60 52', 0.8, '#E8C872'],
+    ['150 40', 0.65, '#E8837F'],
+    ['194 84', 0.5, '#8CC7C2'],
+    ['108 22', 0.35, '#F2EBDD'],
+  ],
+  streamer: [
+    ['56 74', 0.72, '#FCE286'],
+    ['114 68', 0.55, '#F2A69B'],
+    ['140 46', 0.32, '#F2EBDD'],
+  ],
+};
+
+const PASS_STARS = [
+  [30, 24, 1],
+  [120, 18, 1.1],
+  [196, 40, 0.9],
+  [60, 70, 0.8],
+];
+/** Осторонь напису: на ньому зірка читається як пляма. */
+const STREAMER_STARS = [
+  [24, 66, 1],
+  [92, 60, 1.1],
+  [202, 22, 0.9],
+  [148, 82, 0.8],
+];
+
+/** Мікрофон на даху - прикмета квитка стрімера. */
+function Microphone() {
+  return (
+    <g transform="translate(184 76.5)">
+      <path d="M-18 -4v4a18 18 0 0 0 36 0v-4M0 18V32M-11 32H11" fill="none" stroke="#F2EBDD" strokeWidth="3.2" strokeLinecap="round" />
+      <rect x="-11" y="-39" width="22" height="46" rx="11" fill="#FCE286" />
+      <path d="M-11 -25h8M-11 -17h8M-11 -9h8M11 -25h-8M11 -17h-8M11 -9h-8" stroke="#6A2C5C" strokeWidth="2.2" />
+    </g>
+  );
+}
+
+/** Знак ефіру на корінці замість зірки. */
+function OnAir() {
+  return (
+    <g transform="translate(275 60)">
+      <circle r="6.5" fill="#D93A41" />
+      <path
+        d="M-9.9 -9.9A14 14 0 0 0 -9.9 9.9M9.9 -9.9A14 14 0 0 1 9.9 9.9M-16.3 -16.3A23 23 0 0 0 -16.3 16.3M16.3 -16.3A23 23 0 0 1 16.3 16.3"
+        fill="none"
+        stroke="#D93A41"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
 /** Квиток пасу (той самий малюнок, що на дошках): небо з феєрверками, місто, корінець «СЕЗОН 2026/27». */
 export function TicketArt({
   brand = 'TIME2FEST · 2026/27',
   title = inSiteLocale({ uk: 'НОВОРІЧНИЙ ПАС', en: 'NEW YEAR PASS', es: 'PASE DE AÑO NUEVO', fr: 'PASS NOUVEL AN' }),
   season = inSiteLocale({ uk: 'СЕЗОН', en: 'SEASON', es: 'TEMPORADA', fr: 'SAISON' }),
   seasonValue = '2026/27',
-  clearBrand = false,
-}: { brand?: string; title?: string; season?: string; seasonValue?: string; /** Салюти нижче рядка бренду: на малому квитку вони не перекривають напис. */ clearBrand?: boolean }) {
-  const [gold, coral, teal, white] = clearBrand ? ['58 74', '148 73', '194 42', '104 62'] : ['60 52', '150 40', '194 84', '108 22'];
+  streamer = false,
+}: { brand?: string; title?: string; season?: string; seasonValue?: string; /** Квиток «Пас для стрімера»: інше небо, мікрофон, знак ефіру на корінці. */ streamer?: boolean }) {
+  const sky = streamer ? 'streamer-sky' : 'pass-sky';
   return (
     <svg viewBox="0 0 320 150" className={s.heroArt} aria-hidden="true" focusable="false">
       <defs>
@@ -34,9 +89,10 @@ export function TicketArt({
           <circle r="26" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="0.1 6.7" />
           <circle r="2.6" fill="currentColor" />
         </g>
-        <linearGradient id="pass-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1B2142" />
-          <stop offset="1" stopColor="#5A3F5E" />
+        <linearGradient id={sky} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={streamer ? '#2A1743' : '#1B2142'} />
+          {streamer ? <stop offset="0.55" stopColor="#6A2C5C" /> : null}
+          <stop offset="1" stopColor={streamer ? '#C4574F' : '#5A3F5E'} />
         </linearGradient>
         <clipPath id="pass-art">
           <rect x="10" y="10" width="208" height="130" rx="8" />
@@ -47,18 +103,16 @@ export function TicketArt({
         fill="#EFE7D6"
       />
       <g clipPath="url(#pass-art)">
-        <rect x="10" y="10" width="208" height="130" fill="url(#pass-sky)" />
+        <rect x="10" y="10" width="208" height="130" fill={`url(#${sky})`} />
         <g fill="#F2EBDD" opacity="0.7">
-          <circle cx="30" cy="24" r="1" />
-          <circle cx="120" cy="18" r="1.1" />
-          <circle cx="196" cy="40" r="0.9" />
-          <circle cx="60" cy="70" r="0.8" />
+          {(streamer ? STREAMER_STARS : PASS_STARS).map(([cx, cy, r]) => (
+            <circle key={cx} cx={cx} cy={cy} r={r} />
+          ))}
         </g>
-        <use href="#pass-fw" transform={`translate(${gold}) scale(0.8)`} style={{ color: '#E8C872' }} />
-        <use href="#pass-fw" transform={`translate(${coral}) scale(0.65)`} style={{ color: '#E8837F' }} />
-        <use href="#pass-fw" transform={`translate(${teal}) scale(0.5)`} style={{ color: '#8CC7C2' }} />
-        <use href="#pass-fw" transform={`translate(${white}) scale(0.35)`} style={{ color: '#F2EBDD' }} />
-        <g fill="#2C3454">
+        {FIREWORKS[streamer ? 'streamer' : 'pass'].map(([at, scale, color]) => (
+          <use key={at} href="#pass-fw" transform={`translate(${at}) scale(${scale})`} style={{ color }} />
+        ))}
+        <g fill={streamer ? '#2A1E45' : '#2C3454'}>
           {[
             [10, 118, 18, 22],
             [30, 110, 12, 30],
@@ -76,15 +130,20 @@ export function TicketArt({
             <rect key={x} x={x} y={y} width={w} height={h} />
           ))}
         </g>
+        {streamer ? <Microphone /> : null}
       </g>
-      <text x="24" y="40" fontFamily="Manrope, sans-serif" fontSize="9" fontWeight="700" letterSpacing="1.6" fill="#F2EBDD" opacity="0.85">
+      <text x="24" y={streamer ? 30 : 40} fontFamily="Manrope, sans-serif" fontSize="9" fontWeight="700" letterSpacing="1.6" fill="#F2EBDD" opacity="0.85">
         {brand}
       </text>
       <text x="24" y="132" fontFamily="Manrope, sans-serif" fontSize="17" fontWeight="700" fill="#FCE286">
         {title}
       </text>
       <path d="M230 18 V132" stroke="#B9AE9C" strokeWidth="1.6" strokeDasharray="3 4" />
-      <path d="M275 44 l5.5 12 l13 1.5 l-9.8 8.8 l2.8 12.8 l-11.5 -6.6 l-11.5 6.6 l2.8 -12.8 l-9.8 -8.8 l13 -1.5 Z" fill="#D93A41" />
+      {streamer ? (
+        <OnAir />
+      ) : (
+        <path d="M275 44 l5.5 12 l13 1.5 l-9.8 8.8 l2.8 12.8 l-11.5 -6.6 l-11.5 6.6 l2.8 -12.8 l-9.8 -8.8 l13 -1.5 Z" fill="#D93A41" />
+      )}
       <text x="275" y="102" textAnchor="middle" fontFamily="Manrope, sans-serif" fontSize="11" fontWeight="700" letterSpacing="1" fill="#2A2620">
         {season}
       </text>

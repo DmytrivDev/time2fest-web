@@ -56,10 +56,10 @@ export interface AuthInput {
 /**
  * Better Auth's built-in limiter stays only as a safety net under our code limits ([А4], W22/W23): its defaults
  * (`/sign-in/*` 3 per 10 s, email-otp 3 per 60 s per address) would refuse before ours on a shared address, so the two
- * code paths get 20 per 60 s. The Google start (`/sign-in/social`, W33) gets the same: it only writes a state row, and
+ * code paths get 60 per 60 s, above our 30 codes per address. The Google start (`/sign-in/social`, W33) gets the same: it only writes a state row, and
  * 3 per 10 s per address would refuse people behind one address.
  */
-const CODE_PATH_SAFETY_NET = { window: 60, max: 20 };
+const CODE_PATH_SAFETY_NET = { window: 60, max: 60 };
 /**
  * Connections of the auth pool. It also carries the rights, presence and stamp queries (`auth/pool.ts`), so it is
  * sized for SPEC-14 NFR-1/NFR-2 load (claims hold a client for their transaction); connections open on demand.

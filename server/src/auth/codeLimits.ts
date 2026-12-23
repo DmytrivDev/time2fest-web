@@ -1,6 +1,6 @@
 /**
  * Limits of the sign-in code request (SPEC-10 W23, [П-8], [А4], AC-8 … AC-10, AC-40, NFR-4, NFR-7, EC-1, EC-7).
- * - `admitCode` RESERVES one hit in every 5-per-10-min window (email key, device, `ipDay`, IPv6 /48) atomically
+ * - `admitCode` RESERVES one hit in every 10-min window (5 per email key and per device, 30 per `ipDay`, 150 per IPv6 /48) atomically
  *   (Redis INCR) before the send, so parallel requests from one client for different addresses cannot pass together
  *   (S10-01); a refused request gives its hits back. Then it reads the 10-per-UTC-day email counter and CLAIMS the
  *   30 s gap atomically (`setIfAbsent`, EC-1: of two parallel requests one gets `wait`).

@@ -37,6 +37,7 @@ import { StreamerPerks } from '@/components/streamers/StreamerPerks';
 import { usePassOffer } from '@/components/streamers/usePassOffer';
 import { useStreamerSection } from '@/components/streamers/useStreamerSection';
 import s from './pass.module.css';
+import st from './streamerTicket.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
 
 export type PassBuyVariant = 'page' | 'stream';
@@ -659,7 +660,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
         </h3>
       </div>
       <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={s.ticket}>
-        <div className={s.ticketMain}>
+        <div className={cn(s.ticketMain, streamer && st.main)}>
           <span className={s.ticketBrand}>{t('ticketBrand')}</span>
           <span className={s.ticketName}>{streamer ? ts('ticketName') : t('ticketName')}</span>
           {name && (
@@ -670,7 +671,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           )}
         </div>
         <div aria-hidden="true" className={s.ticketStub}>
-          <span className={s.ticketStar}>★</span>
+          <span className={s.ticketStar}>{streamer ? <Icon name="broadcast" size={32} /> : '★'}</span>
           <span className={s.ticketSeason}>{t('ticketSeason')}</span>
           <span className={s.ticketYear}>2026/27</span>
         </div>
