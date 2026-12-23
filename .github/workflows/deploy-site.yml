@@ -1,65 +1,156 @@
 name: deploy-site
 
-# Викладання сайту (2026-12-22): `pnpm deploy:site` — ОДИН пакет (обидва стани) спершу на дзеркало
-# rehearsal.time2fest.com, перевірка, далі ті самі байти на time2fest.com (infra/cloudflare/site-state.md, «Викладання»).
-# Стан сайту (KV SITE_STATE) не чіпає. Лише з master. Секрет — лише за іменем у `env:`; жодного `${{ }}` у `run:`.
-# Секрет `CLOUDFLARE_API_TOKEN` (права: Workers Scripts Edit, Workers Routes Read, DNS Read, Workers Custom Domains Read)
-# заводить власник; рахунок і зона — не секрети.
+# Двокрокове викладання на дзеркало з GitHub Actions (рішення власника 2026-12-23). Запуск:
+#   gh workflow run deploy-site.yml --ref <branch> -f new_run_id=<run> -f previous_run_id=<run> -f target=rehearsal -f dry_run=true
+# Нова збірка — артефакти прогону verify.yml `new_run_id` (його prod-seo має бути зеленим); жива збірка хоста — артефакти
+# `previous_run_id` (колір прогону не важить: її package-id має збігтися з /package-id.json хоста, інакше відмова).
+# Код Worker-а кожного кроку — з коміту його збірки (git archive), інструменти — з цієї гілки. Production тут — відмова.
+# Сторож (deploy-watch) працює весь час викладання; будь-яка відповідь не-200 — job червоний. Докладно — infra/cloudflare/site-state.md.
 on:
   workflow_dispatch:
     inputs:
-      rehearsal_only:
-        description: Лише дзеркало (пробний запуск), без time2fest.com
-        type: boolean
-        required: false
-        default: true
-      catalog_url:
-        description: T2F_CATALOG_URL для збірки (порожньо — каталог з data/)
+      new_run_id:
+        description: verify.yml run of the new build (artifacts site-shared, site-en, site-uk, site-es-fr)
+        required: true
         type: string
-        required: false
-        default: ''
-
-run-name: deploy-site ${{ inputs.rehearsal_only && 'rehearsal only' || 'rehearsal + production' }}
+      previous_run_id:
+        description: verify.yml run of the build the host serves now (its package-id must match the host)
+        required: true
+        type: string
+      target:
+        description: host
+        required: true
+        type: choice
+        options: [rehearsal, production]
+        default: rehearsal
+      dry_run:
+        description: check the token and print both steps' plans; deploy nothing
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-site
   cancel-in-progress: false
 
 jobs:
-  deploy-site:
-    if: github.ref == 'refs/heads/master'
+  deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    environment: site-deploy
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NEW_RUN: ${{ inputs.new_run_id }}
+      PREV_RUN: ${{ inputs.previous_run_id }}
+      DRY_RUN: ${{ inputs.dry_run }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Inputs and the new run's prod-seo
+        run: |
+          echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+          if [ "${{ inputs.target }}" != rehearsal ]; then echo "::error::production from GitHub Actions is not enabled in this version (rehearsal only)"; exit 1; fi
+          [[ "$NEW_RUN" =~ ^[0-9]+$ && "$PREV_RUN" =~ ^[0-9]+$ ]] || { echo "::error::run ids must be numbers"; exit 1; }
+          c=$(gh api "repos/${{ github.repository }}/actions/runs/$NEW_RUN/jobs" --paginate --jq '.jobs[] | select(.name=="prod-seo") | .conclusion')
+          echo "prod-seo of run $NEW_RUN: ${c:-missing}"
+          [ "$c" = success ] || { echo "::error::prod-seo of run $NEW_RUN is not green"; exit 1; }
+
+      - uses: actions/checkout@v6
         with:
+          fetch-depth: 0 # git archive of each build's own commit
           persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version: 22
-      - name: Install pnpm
-        run: npm install -g pnpm@12.4.2
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Plan
-        run: pnpm deploy:site --dry-run
-      - name: Deploy (build once, rehearsal, smoke, production)
+
+      - name: Cloudflare token (read-only check)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: e39d1720eb4bf4e31999f4fa85b45fe9
-          CLOUDFLARE_ZONE_ID: 06347d1502c0fdad39baa61582234a8a
-          T2F_CATALOG_URL: ${{ inputs.catalog_url }}
-          T2F_REHEARSAL_ONLY: ${{ inputs.rehearsal_only }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }} # not a secret (infra/cloudflare/site-state.md)
         run: |
-          if [ "$T2F_REHEARSAL_ONLY" = "true" ]; then
-            pnpm deploy:site --rehearsal-only
-          else
-            pnpm deploy:site
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::secret CLOUDFLARE_API_TOKEN is missing in environment site-deploy"; exit 1; }
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID (variable or secret) is missing in environment site-deploy"; exit 1; }
+          s=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" | jq -r '.result.status // empty')
+          [ -n "$s" ] || s=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -r '.result.status // empty')
+          echo "Cloudflare token: ${s:-not verified}"
+          [ "$s" = active ] || { echo "::error::the Cloudflare token is not active"; exit 1; }
+          echo "T_TOKEN=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Disk, bsdtar, dependencies
+        run: |
+          df -h /
+          # Дві повні збірки ≈ 11 GB: прибираємо непотрібні раннеру набори паралельно з установкою.
+          ( sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift ) &
+          command -v bsdtar >/dev/null || sudo apt-get install -y -qq libarchive-tools >/dev/null
+          npm install -g pnpm@12.4.2
+          pnpm install --frozen-lockfile
+          wait
+          df -h /
+          echo "T_SETUP=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: New build (artifacts of the new run)
+        run: |
+          node scripts/site/fetch-package.mjs --run "$NEW_RUN" --out out-new
+          echo "T_NEW=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Live build (artifacts of the previous run)
+        run: |
+          node scripts/site/fetch-package.mjs --run "$PREV_RUN" --out out-live
+          df -h /
+          echo "T_LIVE=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Deploy (two steps) with the watcher
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }} # not a secret (infra/cloudflare/site-state.md)
+        run: |
+          mkdir -p watch
+          args=(--rehearsal-only --allow-branch --package out-new --previous-rehearsal out-live)
+          if [ "$DRY_RUN" = true ]; then
+            node scripts/site/deploy-site.mjs "${args[@]}" --dry-run
+            code=$?
+            echo "T_DEPLOY=$(date +%s)" >> "$GITHUB_ENV"
+            exit $code
           fi
-      - name: Package id
+          node scripts/site/deploy-watch.mjs --origin https://rehearsal.time2fest.com --pages /,/uk/ --duration 2400 --interval 2 \
+            --log watch/deploy-watch.jsonl --until-file watch/done > watch/deploy-watch.txt 2>&1 &
+          wpid=$!
+          set +e
+          node scripts/site/deploy-site.mjs "${args[@]}"
+          code=$?
+          sleep 20 # сторож ще кілька кіл після перевірки
+          touch watch/done
+          wait $wpid
+          wcode=$?
+          echo "::group::deploy-watch"; cat watch/deploy-watch.txt; echo "::endgroup::"
+          echo "T_DEPLOY=$(date +%s)" >> "$GITHUB_ENV"
+          [ $code -eq 0 ] || { echo "::error::deploy-site exited $code"; exit $code; }
+          [ $wcode -eq 0 ] || { echo "::error::deploy-watch saw responses other than 200 (artifact deploy-watch)"; exit 1; }
+
+      - name: Watcher log and deploy record
         if: always()
-        run: cat out-package/package-id.json || true
+        uses: actions/upload-artifact@v6
+        with:
+          name: deploy-watch
+          path: |
+            watch/
+            out-deploy/rehearsal/record.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Timings
+        if: always()
+        run: |
+          d() { [ -n "$2" ] && [ -n "$1" ] && echo $(( $2 - $1 )) || echo "-"; }
+          {
+            echo "| phase | s |"; echo "|---|---|"
+            echo "| inputs, prod-seo, checkout, token | $(d "$T0" "$T_TOKEN") |"
+            echo "| disk, dependencies | $(d "$T_TOKEN" "$T_SETUP") |"
+            echo "| new build artifacts | $(d "$T_SETUP" "$T_NEW") |"
+            echo "| live build artifacts | $(d "$T_NEW" "$T_LIVE") |"
+            echo "| deploy (both steps, smoke, watcher) | $(d "$T_LIVE" "$T_DEPLOY") |"
+            echo "| total | $(d "$T0" "$(date +%s)") |"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

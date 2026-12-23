@@ -10,11 +10,16 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hashesOf } from './hash-store.mjs';
 
 export const PACKAGE_ID_FILE = 'package-id.json';
+/** Список файлів, перенесених з іншої збірки на час двокрокового викладання (`deploy-steps.mjs`); у хеш не входить. */
+export const CARRIED_FILE = 'package-carried.json';
+/** Службові файли кореня пакета, що не входять у хеш. */
+export const META_FILES = [PACKAGE_ID_FILE, CARRIED_FILE];
 
 /** @param {string} dir @param {string} [prefix] @returns {string[]} posix-шляхи всіх файлів */
-function walk(dir, prefix = '') {
+export function walk(dir, prefix = '') {
   /** @type {string[]} */
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -26,18 +31,30 @@ function walk(dir, prefix = '') {
 }
 
 /** Порівняння за кодовими одиницями (не за локаллю): той самий порядок на будь-якій машині. @param {string} a @param {string} b */
-const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
- * Хеш пакета: sha256 над рядками `<шлях>\t<sha256 файлу>\n` у порядку шляхів. `package-id.json` пропускається.
+ * sha256 файлу через сховище хешів (`hash-store.mjs`): файл з тим самим (том, file id, розмір, mtime) читається один раз —
+ * жорсткі посилання (жива тека, теки кроків, пакет з `fetch-package.mjs`) теж.
+ * @param {string} file
+ */
+export const fileSha256 = (file) => hashesOf(file).sha256;
+
+/**
+ * Хеш пакета: sha256 над рядками `<шлях>\t<sha256 файлу>\n` у порядку шляхів. Службові файли (`META_FILES`)
+ * пропускаються; `o.skip` — ще шляхи поза збіркою (перенесені файли іншої збірки, `deploy-steps.mjs`).
  * @param {string} dir
+ * @param {{ skip?: Set<string>, fileHashes?: Map<string, string> }} [o] `fileHashes` — куди скласти sha256 кожного файлу
  * @returns {{ hash: string, files: number }}
  */
-export function packageHash(dir) {
-  const files = walk(dir).filter((f) => f !== PACKAGE_ID_FILE).sort(cmp);
+export function packageHash(dir, o = {}) {
+  const files = walk(dir)
+    .filter((f) => !META_FILES.includes(f) && !o.skip?.has(f))
+    .sort(cmp);
   const h = createHash('sha256');
   for (const rel of files) {
-    const fileHash = createHash('sha256').update(readFileSync(join(dir, rel))).digest('hex');
+    const fileHash = fileSha256(join(dir, rel));
+    o.fileHashes?.set(rel, fileHash);
     h.update(`${rel}\t${fileHash}\n`);
   }
   return { hash: h.digest('hex'), files: files.length };
@@ -76,12 +93,13 @@ export function readPackageId(dir) {
 /**
  * Перевірка: записане посвідчення відповідає байтам теки.
  * @param {string} dir
+ * @param {{ skip?: Set<string>, fileHashes?: Map<string, string> }} [o] як у `packageHash`
  * @returns {{ ok: true, id: PackageId } | { ok: false, reason: string }}
  */
-export function verifyPackageId(dir) {
+export function verifyPackageId(dir, o = {}) {
   const id = readPackageId(dir);
   if (!id) return { ok: false, reason: `${PACKAGE_ID_FILE} is missing or unreadable` };
-  const { hash, files } = packageHash(dir);
+  const { hash, files } = packageHash(dir, o);
   if (hash !== id.sha256) return { ok: false, reason: `files changed since packaging: recorded ${id.sha256.slice(0, 12)}, now ${hash.slice(0, 12)}` };
   if (files !== id.files) return { ok: false, reason: `file count changed: recorded ${id.files}, now ${files}` };
   return { ok: true, id };
