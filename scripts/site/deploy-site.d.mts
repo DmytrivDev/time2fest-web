@@ -13,6 +13,8 @@ export declare function parseArgs(argv: string[]): {
   takeFrom: string | undefined;
   previous: { rehearsal?: string; production?: string };
   singleStep: boolean;
+  previousWorkerCommit: string | undefined;
+  toolingAhead: boolean;
 };
 export declare function countryPathOf(dir: string): string;
 export declare function smokeOnce(

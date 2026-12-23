@@ -10,7 +10,19 @@ export type LiveRecord = {
   packageId: PackageId;
   files: Record<string, string>;
   carried: Carried[];
+  workerCommit: string;
+  history?: StepLog[];
 };
+export type StepLog = {
+  at: string;
+  step: 0 | 1 | 2;
+  worker: WorkerKind;
+  workerCommit: string;
+  workerSource: 'checkout' | 'archive' | 'previous';
+  packageId: string;
+  carried: number;
+};
+export type WorkerCodePlan = { source: 'checkout'; commit: string } | { source: 'archive'; commit: string; changed: string[] } | { source: 'error'; reason: string };
 type Next = { id: PackageId; files: Map<string, string> };
 export declare const STATE_DIR: string;
 export declare const RECORD_VERSION: number;
@@ -20,6 +32,20 @@ export declare const WAIT_INTERVAL_MS: number;
 export declare const WAIT_TIMEOUT_MS: number;
 export declare const SETTLE_MS: number;
 export declare const SAMPLE_SIZE: number;
+export declare const HISTORY: number;
+export declare const WORKER_CODE_PATHS: Record<WorkerKind, string[]>;
+export declare function planWorkerCode(o: { git: (args: string[]) => Promise<{ code: number; stdout: string }>; kind: WorkerKind; liveCommit: string; head: string }): Promise<WorkerCodePlan>;
+export declare function isToolingPath(rel: string): boolean;
+export declare function bareImports(text: string): string[];
+export declare function prepareWorkerArchive(o: {
+  run: (cmd: string, args: string[], opts: { cwd: string; env: NodeJS.ProcessEnv; capture?: boolean }) => Promise<{ code: number; stdout: string }>;
+  env: NodeJS.ProcessEnv;
+  root: string;
+  stateDir: string;
+  kind: WorkerKind;
+  commit: string;
+  tar?: string;
+}): Promise<{ ok: true; codeRoot: string; deps: string[] } | { ok: false; reason: string }>;
 export declare function isStatic(rel: string): boolean;
 export declare function envDir(stateDir: string, env: string): string;
 export declare function liveDir(stateDir: string, env: string): string;
@@ -35,9 +61,19 @@ export declare function verifyComposite(dir: string, o: { packageId: PackageId; 
 export declare function relinkIdentical(live: string, liveFiles: Map<string, string>, next: string, nextFiles: Map<string, string>): { relinked: number; bytes: number };
 export declare function recordLive(
   stateDir: string,
-  o: { env: string; worker: WorkerKind; step: 0 | 2; dir: string; packageId: PackageId; files: Map<string, string>; now?: () => Date },
+  o: {
+    env: string;
+    worker: WorkerKind;
+    workerCommit: string;
+    workerSource?: StepLog['workerSource'];
+    step: 0 | 2;
+    dir: string;
+    packageId: PackageId;
+    files: Map<string, string>;
+    now?: () => Date;
+  },
 ): LiveRecord;
-export declare function promote(stateDir: string, stepDir: string, rec: LiveRecord): void;
+export declare function promote(stateDir: string, stepDir: string, rec: LiveRecord, entry: Omit<StepLog, 'at' | 'packageId' | 'carried'>): void;
 export declare function sizesOf(dir: string): { path: string; size: number }[];
 export declare function ownFilesOf(dir: string): string[];
 export declare function staticRefs(text: string): string[];

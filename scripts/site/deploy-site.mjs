@@ -6,7 +6,10 @@
 // Access). Стан сайту (KV `SITE_STATE`) команда НЕ чіпає. Документація — infra/cloudflare/site-state.md, «Викладання».
 //
 //   pnpm deploy:site [--package <dir>] [--rehearsal-only] [--allow-branch] [--dry-run] [--take-domain-from <holder>]
-//                    [--previous-rehearsal <dir>] [--previous-production <dir>] [--single-step]
+//                    [--previous-rehearsal <dir>] [--previous-production <dir> [--previous-worker-commit <sha>]] [--single-step]
+//                    [--tooling-ahead]   (пакет з коміту-предка HEAD; між ними — лише інструменти викладання)
+// Лише з ноутбука: запис живої збірки (`out-deploy/`) живе тут; у CI (GITHUB_ACTIONS/CI) — відмова.
+// Крок 1 іде на ЖИВОМУ коді Worker-а (`workerCommit` запису): однаковий з HEAD — з робочої копії, інакше — `git archive`.
 //
 // Кожен хост — ДВОМА версіями (2026-12-23, `deploy-steps.mjs`): крок 1 — жива збірка + нові файли `/_next/static`,
 // очікування 200 на нових шматках; крок 2 — нова збірка + `/_next/static` попередньої. Жива збірка хоста —
@@ -36,7 +39,11 @@ import {
   composeStep1,
   composeStep2,
   envDir,
+  planWorkerCode,
+  prepareWorkerArchive,
+  readRecord as readLiveRecord,
   isStatic,
+  isToolingPath,
   liveDir,
   materialize,
   pickSample,
@@ -83,6 +90,8 @@ export const DEPLOY_RETRY_MS = 20_000;
  *   takeFrom: string | undefined,
  *   previous: { rehearsal?: string, production?: string },
  *   singleStep: boolean,
+ *   previousWorkerCommit: string | undefined,
+ *   toolingAhead: boolean,
  * }} Args
  * @typedef {import('./deploy-steps.mjs').LiveRecord} LiveRecord
  * @typedef {import('./deploy-steps.mjs').Carried} Carried
@@ -91,8 +100,8 @@ export const DEPLOY_RETRY_MS = 20_000;
 
 /** @param {string[]} argv @returns {Args} */
 export function parseArgs(argv) {
-  const valued = ['--package', '--take-domain-from', '--previous-rehearsal', '--previous-production'];
-  const known = [...valued, '--rehearsal-only', '--allow-branch', '--dry-run', '--single-step'];
+  const valued = ['--package', '--take-domain-from', '--previous-rehearsal', '--previous-production', '--previous-worker-commit'];
+  const known = [...valued, '--rehearsal-only', '--allow-branch', '--dry-run', '--single-step', '--tooling-ahead'];
   for (let i = 0; i < argv.length; i += 1) {
     const a = String(argv[i]);
     if (!known.includes(a)) throw new Error(`unknown argument: ${a}`);
@@ -110,6 +119,8 @@ export function parseArgs(argv) {
     takeFrom: val('--take-domain-from'),
     previous: { rehearsal: val('--previous-rehearsal'), production: val('--previous-production') },
     singleStep: argv.includes('--single-step'),
+    previousWorkerCommit: val('--previous-worker-commit'),
+    toolingAhead: argv.includes('--tooling-ahead'),
   };
   if (args.allowBranch && !args.rehearsalOnly) throw new Error('--allow-branch only with --rehearsal-only: a branch commit never goes to time2fest.com');
   if (args.rehearsalOnly && args.previous.production) throw new Error('--previous-production with --rehearsal-only: production is not deployed');
@@ -235,7 +246,20 @@ export async function deploySite(argv, deps = {}) {
     err(`deploy:site — ${e instanceof Error ? e.message : e}`);
     return 2;
   }
+  // Рішення оркестратора 2026-12-23: викладання лише з ноутбука — там запис живої збірки; у CI обходу немає.
+  if (env.GITHUB_ACTIONS === 'true' || env.CI === 'true') {
+    err('deploy:site — refused: deploy-site runs from the laptop: the live record (out-deploy/<env>/record.json and live/) lives there, not on a CI runner (infra/cloudflare/site-state.md)');
+    return 2;
+  }
   const git = async (/** @type {string[]} */ a) => run('git', a, { cwd: root, env, capture: true });
+  /** У --dry-run відмови збираються й друкуються в кінці плану (код 2), щоб план був повним. */
+  /** @type {string[]} */
+  const refusals = [];
+  const refuse = (/** @type {string} */ m) => {
+    if (args.dryRun) refusals.push(m);
+    else err(`deploy:site — refused: ${m}`);
+    return !args.dryRun;
+  };
   const node = (/** @type {string[]} */ a, /** @type {string} */ cwd) => run(process.execPath, a, { cwd, env });
 
   // ---- 1. коміт ----
@@ -263,14 +287,8 @@ export async function deploySite(argv, deps = {}) {
     log('deploy:site — --dry-run, plan:');
     for (const l of plan) log(`  - ${l}`);
   }
-  if (!onMaster && !args.allowBranch) {
-    err(`deploy:site — refused: ${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`);
-    return 2;
-  }
-  if (!args.rehearsalOnly && dirty) {
-    err('deploy:site — refused: tracked files have uncommitted changes; the Worker code would not match the commit');
-    return 2;
-  }
+  if (!onMaster && !args.allowBranch && refuse(`${head.slice(0, 12)} is not on origin/master (--allow-branch only for --rehearsal-only trials)`)) return 2;
+  if (!args.rehearsalOnly && dirty && refuse('tracked files have uncommitted changes; the Worker code would not match the commit')) return 2;
   if (!args.dryRun) {
     const missing = ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', ...(args.rehearsalOnly ? [] : ['CLOUDFLARE_ZONE_ID'])].filter((n) => !env[n]);
     if (missing.length) {
@@ -301,9 +319,26 @@ export async function deploySite(argv, deps = {}) {
     return 2;
   }
   const id = verified.id;
+  // Коміт коду Worker-а кроку 2 = коміт пакета. `--tooling-ahead`: HEAD може бути нащадком коміту пакета, якщо між ними
+  // змінено лише інструменти викладання (scripts/site, tests, .github, docs, *.md) — код Worker-а тоді той самий.
+  const codeCommit = id.commit;
   if (id.commit !== head) {
-    err(`deploy:site — refused: the package is from ${id.commit.slice(0, 12)}, the checkout is ${head.slice(0, 12)} (Worker and package must be one commit)`);
-    return 2;
+    if (!args.toolingAhead) {
+      if (refuse(`the package is from ${id.commit.slice(0, 12)}, the checkout is ${head.slice(0, 12)} (Worker and package must be one commit; --tooling-ahead if HEAD only adds deploy tooling)`)) return 2;
+    } else {
+      const anc = await git(['merge-base', '--is-ancestor', id.commit, head]);
+      const d = await git(['diff', '--name-only', id.commit, head]);
+      const changed = d.stdout.split(/\r?\n/).filter(Boolean);
+      const foreign = changed.filter((f) => !isToolingPath(f));
+      log(`deploy:site — --tooling-ahead: package commit ${id.commit.slice(0, 12)} → HEAD ${head.slice(0, 12)}, ${changed.length} files differ:`);
+      for (const f of changed) log(`  ${isToolingPath(f) ? '    ' : 'NOT '}${f}`);
+      if (anc.code !== 0 && refuse(`--tooling-ahead: package commit ${id.commit.slice(0, 12)} is not an ancestor of HEAD ${head.slice(0, 12)}`)) return 2;
+      if (d.code !== 0 && refuse(`--tooling-ahead: git diff ${id.commit.slice(0, 12)} ${head.slice(0, 12)} failed`)) return 2;
+      if (foreign.length && refuse(`--tooling-ahead: HEAD changes more than deploy tooling (${foreign.length} files, e.g. ${foreign.slice(0, 5).join(', ')})`)) return 2;
+      if (dirty && refuse('--tooling-ahead: tracked files have uncommitted changes')) return 2;
+    }
+  } else if (args.toolingAhead) {
+    log('deploy:site — --tooling-ahead: the package is from HEAD; nothing to check');
   }
   if (!existsSync(join(dir, '__fest', 'index.html')) || !existsSync(join(dir, 'index.html'))) {
     err('deploy:site — refused: not a two-state package (no index.html or __fest/index.html)');
@@ -322,7 +357,8 @@ export async function deploySite(argv, deps = {}) {
   /**
    * @typedef {{ mode: 'single' }
    *   | { mode: 'two', live: LiveRecord, bootstrap: { dir: string, files: Map<string, string> } | null,
-   *       add: Carried[], step1Carried: Carried[], step2Carried: Carried[], step1Dir: string, step2Dir: string }} Prep
+   *       add: Carried[], step1Carried: Carried[], step2Carried: Carried[], step1Dir: string, step2Dir: string,
+   *       code: { source: 'checkout' | 'archive', commit: string, changed?: string[] }, codeRoot: string }} Prep
    */
   /** @type {Record<string, Prep>} */
   const prep = {};
@@ -372,7 +408,8 @@ export async function deploySite(argv, deps = {}) {
           log(`deploy:site — note: ${pdir}/_headers has no workers.dev noindex rule (workers/prelaunch/scripts/deploy.mjs adds it); step 1 uploads it as is`);
         }
       }
-      if (!args.dryRun) {
+      {
+        // Лише GET; і в --dry-run (план має показати, чи тека справді жива).
         const proof = await verifyAgainstLive({ fetch, origin, dir: pdir });
         if (!proof.ok) {
           err(`deploy:site — refused: --previous-${target} is not what ${origin} serves now: ${proof.reason}`);
@@ -380,7 +417,8 @@ export async function deploySite(argv, deps = {}) {
         }
         log(`deploy:site — ${target}: ${pdir} matches ${origin} (${proof.checked} /_next/static files compared by sha256)`);
       }
-      live = { version: 1, env: target, worker, step: 0, deployedAt: '', packageId: pid, files: Object.fromEntries(files), carried: [] };
+      const workerCommit = pid.commit !== 'unknown' ? pid.commit : (args.previousWorkerCommit ?? 'unknown');
+      live = { version: 1, env: target, worker, step: 0, deployedAt: '', packageId: pid, files: Object.fromEntries(files), carried: [], workerCommit };
       bootstrap = { dir: pdir, files };
     } else {
       try {
@@ -417,12 +455,23 @@ export async function deploySite(argv, deps = {}) {
       for (const e of errors) err(`deploy:site — refused (${target}): ${e}`);
       return 2;
     }
+    // Код Worker-а кроку 1 — той, що живий зараз.
+    const code = s1.add.length ? await planWorkerCode({ git, kind: live.worker, liveCommit: live.workerCommit, head: codeCommit }) : { source: /** @type {const} */ ('checkout'), commit: codeCommit };
+    if (code.source === 'error') {
+      if (refuse(`${target} step 1: ${code.reason}`)) return 2;
+    }
     const served = servedFiles(live).size;
     const step1Count = served + s1.add.length + 2;
     const step2Count = nextFiles.size + s2.carried.length + 2;
     log(
       `deploy:site — ${target}: live ${live.packageId.sha256.slice(0, 12)} (${live.worker} Worker, ${served} files)\n` +
         `  step 1: ${served} live + ${s1.add.length} new /_next/static = ${step1Count} files${s1.add.length ? '' : ' (nothing new: step 1 skipped)'}\n` +
+        (s1.add.length
+          ? `  step 1 Worker: ${live.worker === 'edge' ? `edge (--env ${target}, --tag ${FULL_SITE_TAG})` : `t2f-prelaunch (workers/prelaunch/wrangler.json, its own bindings and routes)`} code @ ${live.workerCommit.slice(0, 12)}: ${
+              code.source === 'checkout' ? 'same as HEAD → from this checkout' : code.source === 'archive' ? `${code.changed.length} files differ from HEAD → git archive ${code.commit.slice(0, 12)} into ${STATE_DIR}/worker-code/` : 'UNKNOWN'
+            }\n`
+          : '') +
+        `  step 2 Worker: edge (--env ${target}, --tag ${FULL_SITE_TAG}) code @ ${codeCommit.slice(0, 12)}${codeCommit === head ? ' (HEAD)' : ' (package commit; same Worker code as HEAD)'} → from this checkout\n` +
         `  step 2: ${nextFiles.size} package + ${s2.carried.length} carried /_next/static of ${live.packageId.sha256.slice(0, 12)} = ${step2Count} files (limit ${ASSET_LIMITS.files})`,
     );
     if (Math.max(step1Count, step2Count) > ASSET_LIMITS.files) {
@@ -438,16 +487,41 @@ export async function deploySite(argv, deps = {}) {
       step2Carried: s2.carried,
       step1Dir: join(envDir(stateDir, target), 'step1'),
       step2Dir: join(envDir(stateDir, target), 'step2'),
+      code: code.source === 'error' ? { source: 'checkout', commit: head } : code,
+      codeRoot: root,
     };
   }
-  if (args.dryRun) return 0;
+  if (args.dryRun) {
+    log(`deploy:site — --dry-run: nothing deployed, no files written${refusals.length ? '; the real run would refuse:' : ''}`);
+    for (const m of refusals) log(`  - ${m}`);
+    return refusals.length ? 2 : 0;
+  }
+
+  // Код Worker-а кроку 1 з живого коміту, якщо він відрізняється від HEAD (одна тека на вид і коміт).
+  /** @type {Map<string, string>} */
+  const archives = new Map();
+  for (const target of targets) {
+    const p = prep[target];
+    if (p.mode !== 'two' || !p.add.length || p.code.source !== 'archive') continue;
+    const key = `${p.live.worker}@${p.code.commit}`;
+    if (!archives.has(key)) {
+      const a = await prepareWorkerArchive({ run, env, root, stateDir, kind: p.live.worker, commit: p.code.commit });
+      if (!a.ok) {
+        err(`deploy:site — refused (${target}): ${a.reason}`);
+        return 2;
+      }
+      log(`deploy:site — ${p.live.worker} Worker code @ ${p.code.commit.slice(0, 12)} → ${a.codeRoot} (deps copied: ${a.deps.join(', ') || 'none'})`);
+      archives.set(key, a.codeRoot);
+    }
+    p.codeRoot = /** @type {string} */ (archives.get(key));
+  }
 
   // Теки кроків — жорсткі посилання на файли живої теки й пакета (місця майже не займають).
   for (const target of targets) {
     const p = prep[target];
     if (p.mode !== 'two') continue;
     if (p.bootstrap) {
-      recordLive(stateDir, { env: target, worker: p.live.worker, step: 0, dir: p.bootstrap.dir, packageId: p.live.packageId, files: p.bootstrap.files });
+      recordLive(stateDir, { env: target, worker: p.live.worker, workerCommit: p.live.workerCommit, step: 0, dir: p.bootstrap.dir, packageId: p.live.packageId, files: p.bootstrap.files });
     }
     const ld = liveDir(stateDir, target);
     const served = servedFiles(p.live);
@@ -474,16 +548,26 @@ export async function deploySite(argv, deps = {}) {
 
   // Повтор (2026-12-22): wrangler інколи падає на «fetch failed» одразу після хешування файлів, а повтор проходить.
   // Невдале `wrangler deploy` нічого не змінює на краю (версія стає живою лише в кінці), тож повтор безпечний.
-  const deployEnv = async (/** @type {'rehearsal' | 'production'} */ target, /** @type {string} */ assets, /** @type {'edge' | 'prelaunch'} */ worker, /** @type {string} */ message) => {
-    const prelaunchConfig = join(root, 'workers', 'prelaunch', 'wrangler.json');
+  const deployEnv = async (
+    /** @type {'rehearsal' | 'production'} */ target,
+    /** @type {string} */ assets,
+    /** @type {'edge' | 'prelaunch'} */ worker,
+    /** @type {string} */ message,
+    /** @type {string} */ codeRoot = root,
+  ) => {
+    if (args.dryRun) throw new Error('deploy:site — internal: --dry-run reached wrangler deploy');
+    const prelaunchConfig = join(codeRoot, 'workers', 'prelaunch', 'wrangler.json');
     const wranglerArgs =
       worker === 'edge'
         ? [WRANGLER_JS, 'deploy', '--env', target, '--assets', assets, '--tag', FULL_SITE_TAG, '--message', message]
         : [WRANGLER_JS, 'deploy', '-c', prelaunchConfig, '--assets', assets, '--message', message];
     let code = 1;
     for (let i = 1; i <= DEPLOY_ATTEMPTS; i += 1) {
-      log(`\ndeploy:site — wrangler deploy ${worker === 'edge' ? `--env ${target}` : '(prelaunch Worker t2f-prelaunch)'} --assets ${assets}${i > 1 ? ` (attempt ${i}/${DEPLOY_ATTEMPTS})` : ''}`);
-      const r = await node(wranglerArgs, worker === 'edge' ? EDGE_DIR : PRELAUNCH_DIR);
+      log(
+        `\ndeploy:site — wrangler deploy ${worker === 'edge' ? `--env ${target}` : '(prelaunch Worker t2f-prelaunch)'} --assets ${assets}${codeRoot === root ? '' : ` (code from ${codeRoot})`}${i > 1 ? ` (attempt ${i}/${DEPLOY_ATTEMPTS})` : ''}`,
+      );
+      const cwd = codeRoot === root ? (worker === 'edge' ? EDGE_DIR : PRELAUNCH_DIR) : join(codeRoot, 'workers', worker);
+      const r = await node(wranglerArgs, cwd);
       code = r.code;
       if (code === 0) break;
       if (i < DEPLOY_ATTEMPTS) {
@@ -524,16 +608,21 @@ export async function deploySite(argv, deps = {}) {
     const label = `site package ${id.sha256.slice(0, 16)} @ ${id.commit.slice(0, 12)}`;
     if (p.mode === 'single') {
       if ((await deployEnv(target, dir, 'edge', label)) !== 0) return { code: 1, servedHash: null };
-      recordLive(stateDir, { env: target, worker: 'edge', step: 2, dir, packageId: id, files: nextFiles });
+      recordLive(stateDir, { env: target, worker: 'edge', workerCommit: codeCommit, workerSource: 'checkout', step: 2, dir, packageId: id, files: nextFiles });
     } else {
       // ---- крок 1: жива збірка + нові /_next/static ----
       if (p.add.length) {
         const msg = `step 1/2: live ${p.live.packageId.sha256.slice(0, 16)} + ${p.add.length} new static of ${id.sha256.slice(0, 16)}`;
-        if ((await deployEnv(target, p.step1Dir, p.live.worker, msg)) !== 0) {
+        if ((await deployEnv(target, p.step1Dir, p.live.worker, msg, p.codeRoot)) !== 0) {
           err(`deploy:site — ${target} step 1 failed; the host still serves the live build`);
           return { code: 1, servedHash: null };
         }
-        promote(stateDir, p.step1Dir, { ...p.live, step: 1, deployedAt: new Date().toISOString(), carried: p.step1Carried });
+        promote(
+          stateDir,
+          p.step1Dir,
+          { ...p.live, step: 1, deployedAt: new Date().toISOString(), carried: p.step1Carried, history: readLiveRecord(stateDir, target)?.history ?? [] },
+          { step: 1, worker: p.live.worker, workerCommit: p.code.commit, workerSource: p.code.source },
+        );
         const added = p.add.map((c) => `/${c.path}`);
         const sample = [...new Set([...added.filter((u) => keyRefs.has(u)), ...pickSample(added)])];
         log(`deploy:site — ${target}: waiting for ${sample.length} of ${added.length} new /_next/static files to answer 200`);
@@ -554,16 +643,23 @@ export async function deploySite(argv, deps = {}) {
         err(`deploy:site — ${target} step 2 failed; the host serves the live build${p.add.length ? ' + the new chunks (step 1)' : ''}`);
         return { code: 1, servedHash: null };
       }
-      promote(stateDir, p.step2Dir, {
-        version: 1,
-        env: target,
-        worker: 'edge',
-        step: 2,
-        deployedAt: new Date().toISOString(),
-        packageId: id,
-        files: Object.fromEntries(nextFiles),
-        carried: p.step2Carried,
-      });
+      promote(
+        stateDir,
+        p.step2Dir,
+        {
+          version: 1,
+          env: target,
+          worker: 'edge',
+          step: 2,
+          deployedAt: new Date().toISOString(),
+          packageId: id,
+          files: Object.fromEntries(nextFiles),
+          carried: p.step2Carried,
+          workerCommit: codeCommit,
+          history: readLiveRecord(stateDir, target)?.history ?? [],
+        },
+        { step: 2, worker: 'edge', workerCommit: codeCommit, workerSource: 'checkout' },
+      );
     }
     const s = await smoke(origin, target, target === 'rehearsal');
     if (!s.ok) return { code: 1, servedHash: s.servedHash };

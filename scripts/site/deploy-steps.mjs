@@ -13,7 +13,7 @@
 // використанням тека перераховується й звіряється із записом. Першого разу (записів ще немає) живу збірку дає
 // `--previous-<env> <тека>`: вона має збігтися з тим, що хост віддає зараз (`verifyAgainstLive`).
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { META_FILES, PACKAGE_ID_FILE, cmp, packageHash, walk } from './package-id.mjs';
 
@@ -27,9 +27,11 @@ export const WAIT_ROUNDS = 3;
 export const WAIT_INTERVAL_MS = 5_000;
 export const WAIT_TIMEOUT_MS = 180_000;
 /** Після успіху — ще пауза: ми бачимо лише свій вузол краю, інші можуть відставати на секунди. */
-export const SETTLE_MS = 30_000;
+export const SETTLE_MS = 60_000;
 /** Скільки файлів кроку 1 перевіряти (усі `.css` + рівномірна вибірка решти). */
 export const SAMPLE_SIZE = 40;
+/** Скільки кроків тримати в `history` запису. */
+export const HISTORY = 20;
 
 const STATIC_RE = /(^|\/)_next\/static\//;
 /** @param {string} rel posix-шлях у пакеті */
@@ -48,7 +50,13 @@ export const isStatic = (rel) => STATIC_RE.test(rel);
  *   packageId: PackageId,
  *   files: Record<string, string>,
  *   carried: Carried[],
+ *   workerCommit: string,
+ *   history?: StepLog[],
  * }} LiveRecord
+ *   `workerCommit` — коміт коду Worker-а, що зараз живий на хості (для `prelaunch` — коміт викладення t2f-prelaunch);
+ *   `history` — останні кроки: який код Worker-а й якого коміту їх викладав.
+ * @typedef {{ at: string, step: 0 | 1 | 2, worker: WorkerKind, workerCommit: string, workerSource: 'checkout' | 'archive' | 'previous',
+ *   packageId: string, carried: number }} StepLog
  *   `files` — власні файли збірки (шлях → sha256, без службових); `carried` — перенесені з інших збірок;
  *   `step` — 0: запис з `--previous-*`, 1: після кроку 1, 2: після кроку 2 (чи `--single-step`).
  * @typedef {{ id: PackageId, files: Map<string, string>, dir: string }} Build
@@ -68,7 +76,7 @@ export function readRecord(stateDir, env) {
   const p = recordPath(stateDir, env);
   if (!existsSync(p)) return null;
   const r = JSON.parse(readFileSync(p, 'utf8'));
-  if (r?.version !== RECORD_VERSION || typeof r.packageId?.sha256 !== 'string' || !r.files || !Array.isArray(r.carried)) {
+  if (r?.version !== RECORD_VERSION || typeof r.packageId?.sha256 !== 'string' || !r.files || !Array.isArray(r.carried) || typeof r.workerCommit !== 'string') {
     throw new Error(`${p}: not a deploy record v${RECORD_VERSION}`);
   }
   return r;
@@ -251,7 +259,8 @@ export function relinkIdentical(live, liveFiles, next, nextFiles) {
 /**
  * Записує живу теку хоста з готової теки (жорсткими посиланнями) — для `--previous-<env>` і `--single-step`.
  * @param {string} stateDir
- * @param {{ env: string, worker: WorkerKind, step: 0 | 2, dir: string, packageId: PackageId, files: Map<string, string>, now?: () => Date }} o
+ * @param {{ env: string, worker: WorkerKind, workerCommit: string, workerSource?: StepLog['workerSource'], step: 0 | 2, dir: string,
+ *   packageId: PackageId, files: Map<string, string>, now?: () => Date }} o
  * @returns {LiveRecord}
  */
 export function recordLive(stateDir, o) {
@@ -259,32 +268,47 @@ export function recordLive(stateDir, o) {
   const sources = /** @type {Array<[string, string]>} */ ([...o.files.keys()].map((rel) => [rel, join(o.dir, rel)]));
   if (existsSync(join(o.dir, PACKAGE_ID_FILE))) sources.push([PACKAGE_ID_FILE, join(o.dir, PACKAGE_ID_FILE)]);
   materialize(target, sources);
+  const at = (o.now ?? (() => new Date()))().toISOString();
+  const prev = (() => {
+    try {
+      return readRecord(stateDir, o.env)?.history ?? [];
+    } catch {
+      return [];
+    }
+  })();
   /** @type {LiveRecord} */
   const rec = {
     version: RECORD_VERSION,
     env: o.env,
     worker: o.worker,
     step: o.step,
-    deployedAt: (o.now ?? (() => new Date()))().toISOString(),
+    deployedAt: at,
     packageId: o.packageId,
     files: Object.fromEntries([...o.files].sort((a, b) => cmp(a[0], b[0]))),
     carried: [],
+    workerCommit: o.workerCommit,
+    history: [
+      ...prev,
+      { at, step: o.step, worker: o.worker, workerCommit: o.workerCommit, workerSource: o.workerSource ?? 'previous', packageId: o.packageId.sha256, carried: 0 },
+    ].slice(-HISTORY),
   };
   writeRecord(stateDir, rec);
   return rec;
 }
 
 /**
- * Тека кроку стає живою текою хоста, запис оновлюється.
+ * Тека кроку стає живою текою хоста, запис оновлюється (з рядком історії: який код Worker-а викладав цей крок).
  * @param {string} stateDir
  * @param {string} stepDir
  * @param {LiveRecord} rec
+ * @param {Omit<StepLog, 'at' | 'packageId' | 'carried'>} entry
  */
-export function promote(stateDir, stepDir, rec) {
+export function promote(stateDir, stepDir, rec, entry) {
   const target = liveDir(stateDir, rec.env);
   rmSync(target, { recursive: true, force: true });
   renameSync(stepDir, target);
-  writeRecord(stateDir, rec);
+  const log = { at: rec.deployedAt, ...entry, packageId: rec.packageId.sha256, carried: rec.carried.length };
+  writeRecord(stateDir, { ...rec, history: [...(rec.history ?? []), log].slice(-HISTORY) });
 }
 
 /** Розміри файлів теки (для лімітів). @param {string} dir @returns {{ path: string, size: number }[]} */
@@ -428,4 +452,168 @@ export async function verifyAgainstLive(o) {
     if (got !== sha256Of(file)) return { ok: false, reason: `${u}: live bytes differ from ${o.dir}` };
   }
   return { ok: true, checked: refs.size };
+}
+
+// ---------------- код Worker-а кроку 1 ----------------
+// Крок 1 іде на коді Worker-а, який зараз живий (запис `workerCommit`), а не на новому: якщо код між живим комітом і HEAD
+// однаковий — з робочої копії; якщо ні — `git archive <живий коміт>` у `out-deploy/worker-code/<коміт>/` і wrangler звідти.
+
+/**
+ * Шлях — лише інструмент викладання (не сайт, не Worker, не сервер): `scripts/site/`, `tests/`, `.github/`, `docs/`, `*.md`.
+ * @param {string} rel posix-шлях від кореня репозиторію
+ */
+export function isToolingPath(rel) {
+  return /^(scripts\/site\/|tests\/|\.github\/|docs\/)/.test(rel) || /\.md$/i.test(rel);
+}
+
+/** Шляхи, з яких складається (і бандлиться) код Worker-а кожного виду. */
+export const WORKER_CODE_PATHS = {
+  edge: ['workers/edge/src', 'workers/edge/wrangler.json', 'workers/edge/tsconfig.json', 'packages/contracts/src', 'lib'],
+  prelaunch: ['workers/prelaunch/src', 'workers/prelaunch/wrangler.json', 'workers/edge/src', 'packages/contracts/src', 'lib'],
+};
+
+/**
+ * @typedef {{ cmd: string, args: string[] }} Cmd
+ * @typedef {(args: string[]) => Promise<{ code: number, stdout: string }>} Git
+ * @typedef {{ source: 'checkout', commit: string } | { source: 'archive', commit: string, changed: string[] } | { source: 'error', reason: string }} WorkerCodePlan
+ */
+
+/**
+ * Звідки брати код Worker-а виду `kind`, щоб він був таким, як на коміті `liveCommit`.
+ * @param {{ git: Git, kind: WorkerKind, liveCommit: string, head: string }} o
+ * @returns {Promise<WorkerCodePlan>}
+ */
+export async function planWorkerCode(o) {
+  if (!/^[0-9a-f]{7,40}$/.test(o.liveCommit)) {
+    return { source: 'error', reason: `the live ${o.kind} Worker's commit is unknown (${o.liveCommit}); give it with --previous-worker-commit <sha>` };
+  }
+  if (o.head.startsWith(o.liveCommit) || o.liveCommit.startsWith(o.head)) return { source: 'checkout', commit: o.head };
+  const exists = await o.git(['cat-file', '-e', `${o.liveCommit}^{commit}`]);
+  if (exists.code !== 0) return { source: 'error', reason: `commit ${o.liveCommit} is not in this repository (git fetch?)` };
+  const d = await o.git(['diff', '--name-only', o.liveCommit, o.head, '--', ...WORKER_CODE_PATHS[o.kind]]);
+  if (d.code !== 0) return { source: 'error', reason: `git diff ${o.liveCommit} ${o.head} failed` };
+  const changed = d.stdout.split(/\r?\n/).filter(Boolean);
+  return changed.length ? { source: 'archive', commit: o.liveCommit, changed } : { source: 'checkout', commit: o.liveCommit };
+}
+
+/**
+ * Специфікатори імпортів модуля (`import … from 'x'`, `export … from 'x'`, `import 'x'`, `import('x')`).
+ * @param {string} text
+ */
+export function importSpecifiers(text) {
+  const out = new Set();
+  const re = /^\s*(?:import|export)\b[^'";]*?\bfrom\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/gm;
+  for (const m of text.matchAll(re)) out.add(m[1] ?? m[2] ?? m[3]);
+  return [...out];
+}
+
+/** Голий пакет специфікатора (`zod`, `@scope/pkg`) або null (відносний, `node:`, `cloudflare:`). @param {string} s */
+export function bareName(s) {
+  if (s.startsWith('.') || s.startsWith('/') || /^[a-z]+:/.test(s)) return null;
+  const m = /^((?:@[a-z0-9~][\w.-]*\/)?[a-z0-9~][\w.-]*)(?:\/.*)?$/i.exec(s);
+  return m ? m[1] : null;
+}
+
+/**
+ * Голі імпорти (`zod`, `@scope/pkg`) у тексті модуля; відносні, `node:` і `cloudflare:` — ні.
+ * @param {string} text
+ */
+export function bareImports(text) {
+  const out = new Set();
+  for (const s of importSpecifiers(text)) {
+    const n = bareName(s);
+    if (n) out.add(n);
+  }
+  return [...out].sort(cmp);
+}
+
+/**
+ * Голі залежності того, що бандлиться від точки входу (обхід відносних імпортів, як у бандлера).
+ * @param {string} entry абсолютний шлях
+ */
+export function bundledBareImports(entry) {
+  const exts = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '/index.ts', '/index.tsx', '/index.js', '/index.mjs'];
+  const seen = new Set();
+  const bare = new Set();
+  const stack = [entry];
+  while (stack.length) {
+    const f = /** @type {string} */ (stack.pop());
+    if (seen.has(f)) continue;
+    seen.add(f);
+    for (const spec of importSpecifiers(readFileSync(f, 'utf8'))) {
+      const n = bareName(spec);
+      if (n) bare.add(n);
+      else if (spec.startsWith('.')) {
+        const base = join(dirname(f), spec);
+        const hit = exts.map((e) => base + e).find((p) => existsSync(p) && statSync(p).isFile());
+        if (hit) stack.push(hit);
+      }
+    }
+  }
+  return [...bare].sort(cmp);
+}
+
+/** @param {string} start @param {string} name */
+function packageDirOf(start, name) {
+  let d = dirname(start);
+  for (;;) {
+    const pj = join(d, 'package.json');
+    if (existsSync(pj)) {
+      try {
+        if (JSON.parse(readFileSync(pj, 'utf8')).name === name) return d;
+      } catch {
+        /* далі вгору */
+      }
+    }
+    const up = dirname(d);
+    if (up === d) return null;
+    d = up;
+  }
+}
+
+/**
+ * Код Worker-а з коміту в окрему теку (без посилань на node_modules): `git archive` + розпакування; голі залежності
+ * копіюються (без посилань) з node_modules робочої копії у `<тека>/node_modules`.
+ * @param {{ run: (cmd: string, args: string[], opts: { cwd: string, env: NodeJS.ProcessEnv, capture?: boolean }) => Promise<{ code: number, stdout: string }>,
+ *   env: NodeJS.ProcessEnv, root: string, stateDir: string, kind: WorkerKind, commit: string, tar?: string }} o
+ * @returns {Promise<{ ok: true, codeRoot: string, deps: string[] } | { ok: false, reason: string }>}
+ */
+export async function prepareWorkerArchive(o) {
+  const codeRoot = join(o.stateDir, 'worker-code', `${o.kind}-${o.commit.slice(0, 12)}`);
+  const tarFile = `${codeRoot}.tar`;
+  rmSync(codeRoot, { recursive: true, force: true });
+  mkdirSync(codeRoot, { recursive: true });
+  const a = await o.run('git', ['archive', '--format=tar', '-o', tarFile, o.commit, '--', ...WORKER_CODE_PATHS[o.kind]], { cwd: o.root, env: o.env, capture: true });
+  if (a.code !== 0) return { ok: false, reason: `git archive ${o.commit} failed (exit ${a.code})` };
+  const tar = o.tar ?? (process.platform === 'win32' ? 'C:\\Windows\\System32\\tar.exe' : 'tar');
+  const x = await o.run(tar, ['-xf', tarFile, '-C', codeRoot], { cwd: o.root, env: o.env, capture: true });
+  rmSync(tarFile, { force: true });
+  if (x.code !== 0) return { ok: false, reason: `unpacking the Worker code of ${o.commit} failed (exit ${x.code})` };
+  let main = 'src/index.ts';
+  try {
+    main = JSON.parse(readFileSync(join(codeRoot, 'workers', o.kind, 'wrangler.json'), 'utf8')).main ?? main;
+  } catch {
+    return { ok: false, reason: `no workers/${o.kind}/wrangler.json at ${o.commit}` };
+  }
+  const entry = join(codeRoot, 'workers', o.kind, main);
+  if (!existsSync(entry)) return { ok: false, reason: `entry ${main} of the ${o.kind} Worker is missing at ${o.commit}` };
+  const names = bundledBareImports(entry);
+  const { createRequire } = await import('node:module');
+  const deps = [];
+  for (const name of names) {
+    let dir = null;
+    for (const base of ['packages/contracts', `workers/${o.kind}`, 'workers/edge', '.']) {
+      try {
+        const req = createRequire(join(o.root, base, 'package.json'));
+        dir = packageDirOf((await import('node:fs')).realpathSync(req.resolve(name)), name);
+        if (dir) break;
+      } catch {
+        /* наступна база */
+      }
+    }
+    if (!dir) return { ok: false, reason: `cannot resolve ${name} for the archived Worker code` };
+    cpSync(dir, join(codeRoot, 'node_modules', name), { recursive: true, dereference: true });
+    deps.push(name);
+  }
+  return { ok: true, codeRoot, deps };
 }

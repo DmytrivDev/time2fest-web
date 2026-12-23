@@ -11,6 +11,7 @@ import { readRecord, recordLive } from '../../../scripts/site/deploy-steps.mjs';
 import { packageHash, writePackageId } from '../../../scripts/site/package-id.mjs';
 
 const HEAD = 'a'.repeat(40);
+const OLD_COMMIT = 'c'.repeat(40);
 const ENV = { CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ACCOUNT_ID: 'acc', CLOUDFLARE_ZONE_ID: 'zone' } as unknown as NodeJS.ProcessEnv;
 const roots: string[] = [];
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
@@ -45,12 +46,12 @@ function makeRoot(commit = HEAD, o: { seed?: boolean; files?: Record<string, str
   const hash = writePackageId(pkg, { commit }).sha256;
   const prev = path.join(root, 'prev');
   writeTree(prev, o.old ?? OLD_FILES);
-  const oldId = writePackageId(prev, { commit: 'c'.repeat(40) });
+  const oldId = writePackageId(prev, { commit: OLD_COMMIT });
   if (o.seed !== false) {
     const files = new Map<string, string>();
     packageHash(prev, { fileHashes: files });
     for (const env of ['rehearsal', 'production']) {
-      recordLive(path.join(root, 'out-deploy'), { env, worker: 'edge', step: 2, dir: prev, packageId: oldId, files });
+      recordLive(path.join(root, 'out-deploy'), { env, worker: 'edge', workerCommit: OLD_COMMIT, step: 2, dir: prev, packageId: oldId, files });
     }
   }
   return { root, hash, oldHash: oldId.sha256 };
@@ -66,6 +67,12 @@ interface Opts {
   productionDeploy?: number;
   servedHash?: (origin: string) => string;
   holders?: { ok: true; taken: string[] } | { ok: false; message: string };
+  /** Що `git diff --name-only <живий коміт> HEAD -- <код Worker-а>` повертає (порожньо — код той самий). */
+  workerDiff?: string;
+  /** `git merge-base --is-ancestor <коміт пакета> HEAD`. */
+  ancestor?: boolean;
+  /** `git diff --name-only <коміт пакета> HEAD`. */
+  toolingDiff?: string;
   /** Відповідь на адресу (перекриває типові). */
   serve?: (origin: string, pathname: string, events: string[]) => Response | undefined;
 }
@@ -73,20 +80,31 @@ interface Opts {
 function harness(hash: string, o: Opts = {}) {
   const events: string[] = [];
   let t = 0;
-  const run = async (cmd: string, args: string[]) => {
+  const run = async (cmd: string, args: string[], opts?: { cwd: string }) => {
     if (cmd === 'git') {
       events.push(`git ${args[0]}`);
       if (args[0] === 'rev-parse') return { code: 0, stdout: `${HEAD}\n` };
+      if (args[0] === 'diff') return { code: 0, stdout: args.includes('--') ? (o.workerDiff ?? '') : (o.toolingDiff ?? '') };
+      if (args[0] === 'archive') {
+        events.push(`archive ${args[args.indexOf('--') - 1]}`);
+        return { code: 0, stdout: '' };
+      }
       if (args[0] === 'status') return { code: 0, stdout: o.dirty ? ' M x.ts\n' : '' };
-      if (args[0] === 'merge-base') return { code: o.onMaster === false ? 1 : 0, stdout: '' };
+      if (args[0] === 'merge-base') return { code: (args[3] === 'origin/master' ? o.onMaster : o.ancestor) === false ? 1 : 0, stdout: '' };
       return { code: 0, stdout: '' };
     }
     if (args.some((a) => a.endsWith('wrangler.js'))) {
       const target = args.includes('--env') ? args[args.indexOf('--env') + 1] : 'prelaunch';
       const assets = path.basename(args[args.indexOf('--assets') + 1] ?? '');
-      events.push(`deploy ${target} ${assets}${args.includes('kv') ? ' KV!' : ''}`);
+      events.push(`deploy ${target} ${assets}${opts?.cwd.includes('worker-code') ? ' @archive' : ''}${args.includes('kv') ? ' KV!' : ''}`);
       const code = target === 'rehearsal' ? (typeof o.rehearsalDeploy === 'function' ? o.rehearsalDeploy() : (o.rehearsalDeploy ?? 0)) : (o.productionDeploy ?? 0);
       return { code, stdout: '' };
+    }
+    if (/tar(\.exe)?$/.test(cmd)) {
+      // «розпакування» коду Worker-а: мінімальний вхід обох видів
+      const dir = args[args.indexOf('-C') + 1]!;
+      for (const kind of ['edge', 'prelaunch']) writeTree(path.join(dir, 'workers', kind), { 'wrangler.json': '{"main":"src/index.ts"}', 'src/index.ts': 'export default {};' });
+      return { code: 0, stdout: '' };
     }
     events.push(`node ${args.join(' ')}`);
     return { code: 0, stdout: '' };
@@ -215,25 +233,107 @@ describe('deploy:site', () => {
     expect(deploys(h.events)).toEqual([]);
   });
 
-  it('перший реліз на time2fest.com: --previous-production з передстартовою збіркою — крок 1 Worker-ом передстарту', async () => {
-    const { root, hash } = makeRoot();
-    fs.rmSync(path.join(root, 'out-deploy', 'production'), { recursive: true });
-    const pre = path.join(root, 'out-prelaunch');
-    writeTree(pre, { 'index.html': '<script src="/_next/static/chunks/pre.js"></script>', '_next/static/chunks/pre.js': 'PRE' });
-    const h = harness(hash, {
-      // до кроку 2 time2fest.com віддає передстартову збірку
-      serve: (o, p, events) => {
-        if (o !== PRODUCTION_ORIGIN || events.includes('deploy production step2')) return undefined;
-        if (p === '/' || p === '/uk/') return new Response('<script src="/_next/static/chunks/pre.js"></script>');
-        if (p === '/_next/static/chunks/pre.js') return new Response('PRE');
-        return undefined;
-      },
-    });
-    expect(await deploySite(['--package', 'pkg', '--previous-production', 'out-prelaunch'], { ...h.deps, root, moratorium: path.join(root, 'none') })).toBe(0);
-    expect(deploys(h.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2', 'holders t2f-prelaunch time2fest.com', 'deploy prelaunch step1', 'deploy production step2']);
+  /** time2fest.com до кроку 2 віддає передстартову збірку `out-prelaunch` кореня. */
+  const prelaunchRoot = () => {
+    const made = makeRoot();
+    fs.rmSync(path.join(made.root, 'out-deploy', 'production'), { recursive: true });
+    writeTree(path.join(made.root, 'out-prelaunch'), { 'index.html': '<script src="/_next/static/chunks/pre.js"></script>', '_next/static/chunks/pre.js': 'PRE' });
+    const serve = (o: string, p: string, events: string[]) => {
+      if (o !== PRODUCTION_ORIGIN || events.includes('deploy production step2')) return undefined;
+      if (p === '/' || p === '/uk/') return new Response('<script src="/_next/static/chunks/pre.js"></script>');
+      if (p === '/_next/static/chunks/pre.js') return new Response('PRE');
+      return undefined;
+    };
+    return { ...made, serve };
+  };
+  const PRE_COMMIT = 'd'.repeat(40);
+
+  it('перший реліз на time2fest.com: крок 1 — Worker t2f-prelaunch на коді живого коміту (git archive), крок 2 — край на HEAD', async () => {
+    const { root, hash, serve } = prelaunchRoot();
+    const h = harness(hash, { serve, workerDiff: 'workers/prelaunch/wrangler.json\n' });
+    const argv = ['--package', 'pkg', '--previous-production', 'out-prelaunch', '--previous-worker-commit', PRE_COMMIT];
+    expect(await deploySite(argv, { ...h.deps, root, moratorium: path.join(root, 'none') })).toBe(0);
+    expect(deploys(h.events)).toEqual([
+      'deploy rehearsal step1 @archive',
+      'deploy rehearsal step2',
+      'holders t2f-prelaunch time2fest.com',
+      'deploy prelaunch step1 @archive',
+      'deploy production step2',
+    ]);
+    // код кроку 1 кожного хоста — з його живого коміту (тут diff непорожній для обох)
+    expect(h.events.filter((e) => e.startsWith('archive'))).toEqual([`archive ${OLD_COMMIT}`, `archive ${PRE_COMMIT}`]);
     const rec = readRecord(path.join(root, 'out-deploy'), 'production');
     expect(rec?.carried).toEqual([{ path: '_next/static/chunks/pre.js', sha256: sha('PRE'), fromPackageId: rec?.carried[0]?.fromPackageId }]);
     expect(rec?.packageId.sha256).toBe(hash);
+    expect(rec?.workerCommit).toBe(HEAD);
+    expect(rec?.history?.map((x) => [x.step, x.worker, x.workerCommit, x.workerSource])).toEqual([
+      [0, 'prelaunch', PRE_COMMIT, 'previous'],
+      [1, 'prelaunch', PRE_COMMIT, 'archive'],
+      [2, 'edge', HEAD, 'checkout'],
+    ]);
+  });
+
+  it('передстартова збірка без --previous-worker-commit — відмова: невідомо, який код живий', async () => {
+    const { root, hash, serve } = prelaunchRoot();
+    const h = harness(hash, { serve });
+    expect(await deploySite(['--package', 'pkg', '--previous-production', 'out-prelaunch'], { ...h.deps, root })).toBe(2);
+    expect(deploys(h.events)).toEqual([]);
+    expect(h.logs.join('\n')).toMatch(/--previous-worker-commit/);
+  });
+
+  it('код Worker-а між живим комітом і HEAD однаковий — крок 1 з робочої копії; інакше — з архіву живого коміту', async () => {
+    const same = makeRoot();
+    const a = harness(same.hash);
+    expect(await deploySite(['--package', 'pkg', '--rehearsal-only'], { ...a.deps, root: same.root })).toBe(0);
+    expect(deploys(a.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2']);
+    expect(a.events.some((e) => e.startsWith('archive'))).toBe(false);
+    const diff = makeRoot();
+    const b = harness(diff.hash, { workerDiff: 'workers/edge/src/handler.ts\n' });
+    expect(await deploySite(['--package', 'pkg', '--rehearsal-only'], { ...b.deps, root: diff.root })).toBe(0);
+    expect(deploys(b.events)).toEqual(['deploy rehearsal step1 @archive', 'deploy rehearsal step2']);
+    const rec = readRecord(path.join(diff.root, 'out-deploy'), 'rehearsal');
+    expect(rec?.history?.slice(-2).map((x) => [x.step, x.workerCommit, x.workerSource])).toEqual([
+      [1, OLD_COMMIT, 'archive'],
+      [2, HEAD, 'checkout'],
+    ]);
+  });
+
+  it('у CI — відмова з поясненням, і з --single-step теж', async () => {
+    const { root, hash } = makeRoot();
+    for (const argv of [['--package', 'pkg'], ['--package', 'pkg', '--rehearsal-only', '--single-step']]) {
+      const h = harness(hash);
+      expect(await deploySite(argv, { ...h.deps, env: { ...ENV, GITHUB_ACTIONS: 'true' }, root })).toBe(2);
+      expect(h.events).toEqual([]);
+      expect(h.logs.join('\n')).toMatch(/deploy-site runs from the laptop: the live record/);
+    }
+  });
+
+  it('--dry-run плану production з передстартовою збіркою: друкує план, лише GET, жодного wrangler і жодного файлу', async () => {
+    const { root, hash, serve } = prelaunchRoot();
+    const h = harness(hash, { serve, workerDiff: 'workers/prelaunch/wrangler.json\n' });
+    const methods: string[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      methods.push(init?.method ?? 'GET');
+      return h.deps.fetch(url);
+    }) as unknown as typeof globalThis.fetch;
+    const run = async (cmd: string, args: string[], opts?: { cwd: string }) => {
+      if (args.some((x) => x.endsWith('wrangler.js'))) throw new Error('wrangler called in --dry-run');
+      if (cmd === 'git' && !['rev-parse', 'status', 'merge-base', 'cat-file', 'diff'].includes(args[0]!)) throw new Error(`git ${args[0]} in --dry-run`);
+      if (cmd !== 'git') throw new Error(`${cmd} in --dry-run`);
+      return h.deps.run(cmd, args, opts);
+    };
+    const listing = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).map(String).sort() : []);
+    const before = listing(root);
+    const argv = ['--dry-run', '--package', 'pkg', '--previous-production', 'out-prelaunch', '--previous-worker-commit', PRE_COMMIT];
+    expect(await deploySite(argv, { ...h.deps, run, fetch, root })).toBe(0);
+    expect(listing(root)).toEqual(before);
+    expect(new Set(methods)).toEqual(new Set(['GET']));
+    expect(deploys(h.events)).toEqual([]);
+    const plan = h.logs.join('\n');
+    expect(plan).toMatch(/production: .*matches https:\/\/time2fest\.com/);
+    expect(plan).toMatch(/step 1 Worker: t2f-prelaunch .* code @ dddddddddddd: 1 files differ from HEAD → git archive/);
+    expect(plan).toMatch(/step 2 Worker: edge \(--env production/);
+    expect(plan).toMatch(/--dry-run: nothing deployed, no files written/);
   });
 
   it('--previous-production, якого хост не віддає, — відмова до будь-якого викладання', async () => {
@@ -338,5 +438,41 @@ describe('deploy:site', () => {
     expect(d.events.filter((e) => !e.startsWith('git'))).toEqual([]);
     expect(d.logs.join('\n')).toContain('KV SITE_STATE: not touched');
     expect(d.logs.join('\n')).toMatch(/step 2: \d+ package \+ \d+ carried/);
+  });
+
+  describe('--tooling-ahead: пакет з коміту-предка HEAD', () => {
+    const PKG = 'e'.repeat(40);
+    const TOOLING = 'scripts/site/deploy-site.mjs\ntests/unit/site/deploy-site.test.ts\n.github/workflows/deploy-site.yml\ninfra/cloudflare/site-state.md\n';
+
+    it('між пакетом і HEAD — лише інструменти викладання: план друкує список, крок 2 — на коді коміту пакета', async () => {
+      const { root, hash } = makeRoot(PKG);
+      const h = harness(hash, { toolingDiff: TOOLING });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--tooling-ahead'], { ...h.deps, root })).toBe(0);
+      expect(deploys(h.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2']);
+      const out = h.logs.join('\n');
+      expect(out).toMatch(/--tooling-ahead: package commit eeeeeeeeeeee → HEAD aaaaaaaaaaaa, 4 files differ/);
+      expect(out).toContain('    scripts/site/deploy-site.mjs');
+      const rec = readRecord(path.join(root, 'out-deploy'), 'rehearsal');
+      expect(rec?.workerCommit).toBe(PKG);
+      expect(rec?.history?.at(-1)).toMatchObject({ step: 2, workerCommit: PKG, workerSource: 'checkout' });
+    });
+
+    it('HEAD змінює код сайту чи Worker-а — відмова до будь-якого викладання', async () => {
+      const { root, hash } = makeRoot(PKG);
+      const h = harness(hash, { toolingDiff: `${TOOLING}workers/edge/src/handler.ts\n` });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--tooling-ahead'], { ...h.deps, root })).toBe(2);
+      expect(deploys(h.events)).toEqual([]);
+      expect(h.logs.join('\n')).toMatch(/NOT workers\/edge\/src\/handler\.ts[\s\S]*more than deploy tooling \(1 files/);
+    });
+
+    it('пакет не предок HEAD, чи без прапорця — відмова', async () => {
+      const { root, hash } = makeRoot(PKG);
+      const a = harness(hash, { toolingDiff: TOOLING, ancestor: false });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--tooling-ahead'], { ...a.deps, root })).toBe(2);
+      expect(a.logs.join('\n')).toMatch(/not an ancestor of HEAD/);
+      const b = harness(hash, { toolingDiff: TOOLING });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch'], { ...b.deps, root })).toBe(2);
+      expect(deploys([...a.events, ...b.events])).toEqual([]);
+    });
   });
 });

@@ -137,9 +137,20 @@ pnpm deploy:site
 Режиму «лише production» немає. Стан сайту (KV) команда **не чіпає**. Аварійний відкат — `wrangler rollback`
 (розділ «Відкат»).
 
-Те саме в GitHub Actions: `.github/workflows/deploy-site.yml` (ручний запуск із master; типово — лише дзеркало). Потрібен
-секрет репозиторію `CLOUDFLARE_API_TOKEN` (Workers Scripts Edit, Workers Routes Read, DNS Read, Workers Custom Domains
-Read); рахунок і зона вписані у файл.
+**Лише з ноутбука** (рішення оркестратора 2026-12-23): запис живої збірки кожного хоста (`out-deploy/`) живе тут.
+У CI (`GITHUB_ACTIONS`/`CI`) `deploy:site` відмовляє, `.github/workflows/deploy-site.yml` лише зупиняється з поясненням;
+обходу (`--single-step`) у CI немає.
+
+Пакет з артефактів CI, коли місця мало (`scripts/site/fetch-package.mjs`): чотири артефакти verify.yml (`site-shared`,
+`site-en`, `site-uk`, `site-es-fr`) по одному — zip → розпакування в нову теку → файли, однакові (sha256) з тим самим
+шляхом старої збірки, стають жорсткими посиланнями НА стару збірку → zip видаляється. Перед стартом і перед кожною
+частиною — вільне ≥ розпакована частина (за старою збіркою) + zip + 2 ГБ, інакше зупинка й прибирання створеного.
+
+```
+cd D:\Work\Pets\Time2Fest\web
+node scripts/site/fetch-package.mjs --run <id запуску verify> --out out-package-<коміт> --dedupe-against <стара збірка> --dry-run
+node scripts/site/fetch-package.mjs --run <id запуску verify> --out out-package-<коміт> --dedupe-against <стара збірка>
+```
 
 ### Два кроки на кожен хост (2026-12-23)
 
@@ -149,7 +160,7 @@ Read); рахунок і зона вписані у файл.
 
 1. **Крок 1** — жива збірка хоста + нові файли `/_next/static` нової збірки (лише імена, яких ще немає). HTML старий.
    Далі вибірку нових шматків (усі `.css`, шматки `/` і `/uk/`, до 40 файлів) запитуємо, доки всі 200 тричі поспіль
-   (кожні 5 с, не довше 180 с) і ще 30 с на інші вузли. Тайм-аут — помилка, кроку 2 немає.
+   (кожні 5 с, не довше 180 с) і ще 60 с на інші вузли. Тайм-аут — помилка, кроку 2 немає.
 2. **Крок 2** — нова збірка + власні `/_next/static` попередньої збірки (не ті, що вона сама переносила). Далі — перевірка
    як раніше і вибірка старих шматків (200).
 
@@ -163,8 +174,19 @@ sha256, fromPackageId}]}`), обидва файли в хеш не входят�
 ```
 cd D:\Work\Pets\Time2Fest\web
 pnpm deploy:site --package <новий пакет> --rehearsal-only --previous-rehearsal <тека, яку віддає дзеркало>
-pnpm deploy:site --package <новий пакет> --previous-production <out-prelaunch, який віддає time2fest.com>
+pnpm deploy:site --package <новий пакет> --previous-production <out-prelaunch, який віддає time2fest.com> --previous-worker-commit <коміт t2f-prelaunch>
 ```
+
+Крок 1 іде на ЖИВОМУ коді Worker-а (`workerCommit` у записі): якщо код (`workers/edge`, `workers/prelaunch`,
+`packages/contracts/src`, `lib`) між живим комітом і HEAD однаковий — з робочої копії, інакше — `git archive <живий
+коміт>` у `out-deploy/worker-code/` (голі залежності бандла копіюються, без посилань на node_modules), wrangler звідти.
+Передстартова збірка коміту не має — його дає `--previous-worker-commit` (останнє викладання t2f-prelaunch — у
+`docs/services/cloudflare.md`). Кожен крок пишеться в `history` запису: вид Worker-а, коміт коду, звідки код.
+`--dry-run` друкує план обох хостів (лише GET і читання git), нічого не викладає й не пише.
+
+`--tooling-ahead` — пакет із коміту-предка HEAD, коли між ними змінено ЛИШЕ інструменти викладання (`scripts/site/`,
+`tests/`, `.github/`, `docs/`, `*.md`); список файлів друкується в плані, будь-що інше (сайт, Worker, сервер,
+`package.json`) — відмова. Код Worker-а кроку 2 — коміту пакета (він тоді той самий, що в HEAD), кроку 1 — живого коміту.
 
 `--previous-<env>` звіряється з хостом (усі `/_next/static` сторінок `/` і `/uk/` — за sha256; для пакета ще й
 `/package-id.json`). Передстартова збірка (без `__fest/`) у кроці 1 викладається Worker-ом передстарту

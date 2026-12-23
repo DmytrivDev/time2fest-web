@@ -4,15 +4,20 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ASSET_LIMITS,
+  bareImports,
   carriedFileBody,
+  isToolingPath,
   checkLimits,
   composeStep1,
   composeStep2,
   materialize,
   pickSample,
+  planWorkerCode,
+  prepareWorkerArchive,
   readRecord,
   recordLive,
   relinkIdentical,
@@ -35,6 +40,7 @@ const live = (files: Record<string, string>, carried: LiveRecord['carried'] = []
   packageId: id('a'),
   files: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, sha(v)])),
   carried,
+  workerCommit: 'a'.repeat(40),
 });
 const next = (files: Record<string, string>) => ({ id: id('b'), files: new Map(Object.entries(files).map(([k, v]) => [k, sha(v)])) });
 
@@ -150,7 +156,7 @@ describe('посвідчення збірки й перенесені файли
     const files = new Map<string, string>();
     packageHash(pkg, { fileHashes: files });
     const state = path.join(root, 'out-deploy');
-    recordLive(state, { env: 'rehearsal', worker: 'edge', step: 0, dir: pkg, packageId: pid, files });
+    recordLive(state, { env: 'rehearsal', worker: 'edge', workerCommit: 'a'.repeat(40), step: 0, dir: pkg, packageId: pid, files });
     const rec = readRecord(state, 'rehearsal');
     expect(rec?.packageId.sha256).toBe(pid.sha256);
     expect(rec?.files).toEqual(Object.fromEntries(files));
@@ -240,5 +246,63 @@ describe('мережа', () => {
     expect(changed.ok).toBe(false);
     const missing = await verifyAgainstLive({ fetch: make({ '/': '<script src="/_next/static/chunks/zz.js"></script>' }), origin: 'https://h', dir });
     expect(missing.ok).toBe(false);
+  });
+});
+
+describe('код Worker-а кроку 1', () => {
+  const git = (diff: string, exists = true) => async (args: string[]) => {
+    if (args[0] === 'cat-file') return { code: exists ? 0 : 1, stdout: '' };
+    if (args[0] === 'diff') return { code: 0, stdout: diff };
+    return { code: 1, stdout: '' };
+  };
+  const head = 'b'.repeat(40);
+
+  it('planWorkerCode: той самий коміт чи той самий код — робоча копія; різниця — архів живого коміту; невідомий — помилка', async () => {
+    expect(await planWorkerCode({ git: git(''), kind: 'edge', liveCommit: head, head })).toEqual({ source: 'checkout', commit: head });
+    expect(await planWorkerCode({ git: git(''), kind: 'edge', liveCommit: 'c'.repeat(40), head })).toEqual({ source: 'checkout', commit: 'c'.repeat(40) });
+    expect(await planWorkerCode({ git: git('workers/edge/src/a.ts\nlib/x.ts\n'), kind: 'prelaunch', liveCommit: 'c'.repeat(40), head })).toEqual({
+      source: 'archive',
+      commit: 'c'.repeat(40),
+      changed: ['workers/edge/src/a.ts', 'lib/x.ts'],
+    });
+    expect((await planWorkerCode({ git: git(''), kind: 'prelaunch', liveCommit: 'unknown', head })).source).toBe('error');
+    expect((await planWorkerCode({ git: git('', false), kind: 'edge', liveCommit: 'c'.repeat(40), head })).source).toBe('error');
+  });
+
+  it('bareImports: лише голі пакети з інструкцій import/export, не з рядків коду', () => {
+    const src = "const t = copy('from ');\nimport { z } from 'zod';\nimport x from './x';\nimport y from '../../lib/y';\nimport { a } from '@scope/pkg/sub';\nimport 'node:fs';\nconst m = await import('cloudflare:workers');\nimport t from 'zod/v4';";
+    expect(bareImports(src)).toEqual(['@scope/pkg', 'zod']);
+  });
+
+  it('prepareWorkerArchive: код коміту в окрему теку без посилань; голі залежності скопійовано', async () => {
+    const root = path.resolve(__dirname, '../../..');
+    const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    const stateDir = tmp();
+    const run = async (cmd: string, args: string[], opts: { cwd: string }) => {
+      try {
+        execFileSync(cmd, args, { cwd: opts.cwd, stdio: 'ignore' });
+        return { code: 0, stdout: '' };
+      } catch {
+        return { code: 1, stdout: '' };
+      }
+    };
+    const r = await prepareWorkerArchive({ run, env: process.env, root, stateDir, kind: 'edge', commit });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(fs.existsSync(path.join(r.codeRoot, 'workers/edge/wrangler.json'))).toBe(true);
+    expect(fs.existsSync(path.join(r.codeRoot, 'workers/prelaunch'))).toBe(false);
+    // залежності — копії (жодного посилання в теці коду)
+    for (const d of r.deps) expect(fs.existsSync(path.join(r.codeRoot, 'node_modules', d, 'package.json'))).toBe(true);
+    const links = fs.readdirSync(r.codeRoot, { recursive: true }).map(String).filter((f) => fs.lstatSync(path.join(r.codeRoot, f)).isSymbolicLink());
+    expect(links).toEqual([]);
+    expect(fs.existsSync(`${r.codeRoot}.tar`)).toBe(false);
+  }, 60_000);
+});
+
+describe('isToolingPath', () => {
+  it('інструменти викладання — так; сайт, Worker, сервер, залежності — ні', () => {
+    for (const f of ['scripts/site/deploy-site.mjs', 'tests/unit/site/x.ts', '.github/workflows/deploy-site.yml', 'docs/a.md', 'infra/cloudflare/site-state.md']) expect(isToolingPath(f)).toBe(true);
+    for (const f of ['workers/edge/src/handler.ts', 'workers/edge/wrangler.json', 'lib/site/chunkReload.ts', 'app/page.tsx', 'server/src/x.ts', 'package.json', 'pnpm-lock.yaml', 'scripts/prelaunch/build.mjs', 'packages/contracts/src/site.ts'])
+      expect(isToolingPath(f)).toBe(false);
   });
 });
