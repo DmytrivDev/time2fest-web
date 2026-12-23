@@ -1,8 +1,8 @@
 /**
  * Pass records (SPEC-11 W12, W13; FR-ID-07 … FR-ID-11, FR-ID-14, FR-ID-15). Application ring: SQL through the
  * `RightsDb` port, the season clock and the event port are injected.
- * - `view` — the session's pass fields: ONE query (the account's active pass ∪ the device's active unattached pass,
- *   both by index; NFR-1), mapped by the pure FR-ID-14 view.
+ * - `view` — the session's pass fields: ONE query (the account's active pass ∪ the device's active unattached pass ∪ the
+ *   latest refund ∪ the account's active streamer tier, all by index; NFR-1), mapped by the pure FR-ID-14 view.
  * - `grantPass` — idempotent by `grantRef` (`ON CONFLICT DO NOTHING` + re-read); `pass-owned` for a holder that
  *   already has an active pass for the holiday (account: also guarded by `passes_one_active_per_account`; device
  *   holder: check + insert under advisory locks on the device and the payment email, S11-02).
@@ -124,9 +124,14 @@ export function createPassService(deps: PassServiceDeps): PassService {
   async function view({ accountId, device }: { accountId: string | null; device: string }): Promise<PassView> {
     const db = await deps.db();
     const account = accountId !== null && UUID.test(accountId) ? accountId : null;
-    // SPEC-17 AC-33: the third branch is the latest revoked purchase pass of the account or the device whose order
-    // (`grant_ref` = `creem:<orderId>`) is `refunded`; it only counts when no active pass exists.
-    const res = await db.query<{ k: 'a' | 'd' | 'r'; season: string; payment_email: string | null; issued_at: Date | string; refunded_at: string | number | null }>(
+    // SPEC-17 AC-33: branch `r` is the latest revoked purchase pass whose order (`grant_ref` = `creem:<orderId>`) is
+    // `refunded`; it only counts when no active pass exists. Only the signed-in owner sees it: a refund
+    // kept on the device (orders of the time when a pass was sold without an account) is shown neither to a signed-out
+    // visitor nor to another account of this browser, and an order erased with its account says nothing to anybody (owner
+    // 2026-12-23).
+    // SPEC-27 [С3]: branch `s` - an active streamer always has a pass, also when the row of its grant is dead (the grant ref
+    // of an invitation given out again is taken by the erased pass of the previous account, and `grantPass` keeps that row).
+    const res = await db.query<{ k: 'a' | 'd' | 'r' | 's'; season: string; payment_email: string | null; issued_at: Date | string; refunded_at: string | number | null }>(
       `(SELECT 'a' AS k, season, payment_email, issued_at, NULL::bigint AS refunded_at FROM passes
          WHERE attached_user_id = $2::uuid AND ${ACTIVE} AND season >= $1 ORDER BY season, issued_at LIMIT 1)
        UNION ALL
@@ -135,12 +140,15 @@ export function createPassService(deps: PassServiceDeps): PassService {
        UNION ALL
        (SELECT 'r' AS k, p.season, NULL AS payment_email, p.issued_at, COALESCE(o.refunded_at, (extract(epoch FROM p.revoked_at) * 1000)::bigint) AS refunded_at
           FROM passes p JOIN orders o ON p.grant_ref = ${grantRefSql('o')}
-         WHERE p.source = 'purchase' AND p.revoked_at IS NOT NULL AND p.erased_at IS NULL AND p.season >= $1 AND o.status = 'refunded'
-           AND ((p.attached_user_id = $2::uuid) OR (p.device_id = $3 AND p.attached_user_id IS NULL))
-         ORDER BY p.revoked_at DESC LIMIT 1)`,
+         WHERE p.source = 'purchase' AND p.revoked_at IS NOT NULL AND p.erased_at IS NULL AND p.season >= $1 AND o.status = 'refunded' AND o.erased_at IS NULL
+           AND p.attached_user_id = $2::uuid
+         ORDER BY p.revoked_at DESC LIMIT 1)
+       UNION ALL
+       (SELECT 's' AS k, season, NULL AS payment_email, to_timestamp(created_at / 1000.0) AS issued_at, NULL::bigint AS refunded_at FROM streamers
+         WHERE account_id = $2::uuid AND revoked_at IS NULL AND season >= $1)`,
       [openSeason(), account, device],
     );
-    const a = res.rows.find((r) => r.k === 'a');
+    const a = res.rows.find((r) => r.k === 'a') ?? res.rows.find((r) => r.k === 's');
     const d = res.rows.find((r) => r.k === 'd');
     const r = res.rows.find((x) => x.k === 'r');
     return passView({

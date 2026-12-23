@@ -320,6 +320,26 @@ describe('invitations', { timeout: 120_000 }, () => {
     expect((await json(await lookup(i.code))).value).toMatchObject({ status: 'used', mine: false });
   });
 
+  it('an active streamer always has a pass, and it wins over an old refund, also when the invitation was given out again', async () => {
+    const i = await invite();
+    const first = await person('st-again-1');
+    expect((await claim(i.code, first.jar)).status).toBe(200);
+    expect((await p.h.call('/api/me/delete', { body: {}, jar: first.jar })).status).toBe(200);
+    // The operator opens the same invitation again: its grant ref is still taken by the erased pass of the first account.
+    await p.pool.query('UPDATE streamer_invites SET used_at = NULL, used_by = NULL, erased_at = NULL, nick = $2 WHERE code = $1', [i.code, nickOf('Again')]);
+    const second = await person('st-again-2');
+    const plain = await buyPlain(second.jar);
+    await postWebhook(p.h, refundEvent({ transactionId: plain.tx, orderId: plain.orderId }));
+    expect(await until(async () => ((await hasPass(second.jar)) ? undefined : true), 5_000)).toBe(true);
+    const session = async () => (await json(await p.h.call('/api/auth/get-session', { jar: second.jar }))).value as { passRefund?: unknown; passOn: unknown };
+    expect((await session()).passRefund).toMatchObject({ status: 'refunded' });
+    expect((await claim(i.code, second.jar)).status).toBe(200);
+    expect(await activePasses(second.id)).toEqual([]);
+    expect(await hasPass(second.jar)).toBe(true);
+    expect(await session()).toMatchObject({ passOn: 'account' });
+    expect((await session()).passRefund).toBeUndefined();
+  });
+
   it('an own nick is never overwritten; another account gets invite-used; a guest is sent to sign in', async () => {
     const i = await invite();
     const a = await person('st-nick');

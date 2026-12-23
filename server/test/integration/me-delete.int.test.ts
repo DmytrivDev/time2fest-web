@@ -20,8 +20,11 @@ import { testEmail } from '../support/testEmail';
 import {
   fakeKnobs,
   fakeRequests,
+  legacyGuestOrder,
   orderRows,
   payCheckout,
+  postWebhook,
+  refundEvent,
   paymentsHarness,
   resetCardTesting,
   resetFake,
@@ -129,6 +132,44 @@ describe('POST /api/me/delete', { timeout: 120_000 }, () => {
     await buyPass(again.email, again.jar);
     // The nick of the deleted account is free.
     expect((await call(again.jar, '/api/me/profile', 'PATCH', { nick: `Del${RUN}` })).status).toBe(200);
+  });
+
+  it('an old refund never reaches the new account of the same email and browser (owner 2026-12-23)', async () => {
+    type View = { hasPass: boolean; passRefund?: unknown };
+    const view = async (jar: CookieJar) => ((await (await p.h.call('/api/auth/get-session', { jar })).json()) as { value: View }).value;
+    const refund = async (orderId: string) => {
+      const row = (await orderRows(p.pool, { id: orderId }))[0]!;
+      await postWebhook(p.h, refundEvent({ transactionId: String(row.creem_transaction_id), orderId, checkoutId: String(row.creem_checkout_id) }));
+      const done = await until(async () => {
+        const pass = (await p.pool.query('SELECT revoked_at FROM passes WHERE grant_ref = $1', [`creem:${orderId}`])).rows[0] as { revoked_at: unknown } | undefined;
+        return pass?.revoked_at != null ? true : undefined;
+      }, 10_000);
+      expect(done, 'pass not revoked').toBe(true);
+    };
+    // A pass once bought in this browser without an account and refunded: a fact of the device, not of an account.
+    const email = testEmail('md-refund');
+    const guest = await legacyGuestOrder(p, version, testEmail('md-refund-guest'));
+    orderIds.push(guest.orderId);
+    expect((await payCheckout(p.fake, guest.checkoutId)).ok).toBe(true);
+    expect(await until(async () => ((await view(guest.jar)).hasPass ? true : undefined), 15_000)).toBe(true);
+    await refund(guest.orderId);
+    // A signed-out visitor is told nothing about it...
+    expect(await view(guest.jar)).toMatchObject({ hasPass: false });
+    expect((await view(guest.jar)).passRefund).toBeUndefined();
+
+    // ...and neither is the account that signs in here.
+    expect((await signIn(p.h, p.redis, guest.jar, email)).status).toBe(200);
+    expect((await view(guest.jar)).passRefund).toBeUndefined();
+    // The account's own refund is shown to it...
+    const bought = await buyPass(email, guest.jar);
+    await refund(bought.orderId);
+    expect(await view(guest.jar)).toMatchObject({ hasPass: false, passRefund: { status: 'refunded' } });
+    // ...and is gone with it: the same browser and email sign up again.
+    expect((await del(guest.jar)).status).toBe(200);
+    expect((await signIn(p.h, p.redis, guest.jar, email)).status).toBe(200);
+    const s = await view(guest.jar);
+    expect(s.hasPass).toBe(false);
+    expect(s.passRefund).toBeUndefined();
   });
 
   it('with Google linked: the Google row goes; that Google then signs in to a new account', async () => {
