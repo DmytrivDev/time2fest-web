@@ -131,6 +131,24 @@ function pageRules(outDir, fp, cache, parts) {
 const SPEC27_ADDED =
   /^(?:@media [^)]*\) )?(?:\.t2f-seg-count\b|\.[\w-]+_streamer[A-Z]\w*|\.[\w-]+_choice\[data-options="3"\]|\.t2f-chat-head:has\(\.t2f-seg-item:nth-child\(3\)\))|^@layer utilities \.opacity-0\{opacity:0\}$/;
 
+/** Which of the CSS module prefixes no html, js or txt file of the build folders names. */
+function deadModules(prefixes, dirs) {
+  const left = new Set(prefixes);
+  const scan = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (!left.size) return;
+      const p = join(dir, e.name);
+      if (e.isDirectory()) scan(p);
+      else if (/\.(html|js|txt)$/.test(e.name)) {
+        const text = readFileSync(p, 'utf8');
+        for (const m of left) if (text.includes(m + '_')) left.delete(m);
+      }
+    }
+  };
+  if (left.size) dirs.forEach(scan);
+  return left;
+}
+
 /**
  * Compare two builds by CSS content when the link fingerprints differ. Passes when only the chunk grouping changed:
  *  1. every rule of the base build is in the head build, unchanged (with its @media context), and the head build adds
@@ -139,6 +157,8 @@ const SPEC27_ADDED =
  *     a rule of each module may apply to the element and both declare a conflicting property with equal importance and
  *     equal specificity (or sit in different @layer contexts), and the two rules swapped places. Anything that can't be
  *     parsed counts as a conflict (`css-order-conflict.mjs`).
+ * A rule may also go when its whole CSS module is dead (2026-12-24): the module has no rule left in the head build, and no
+ * html, js or txt file of either build names its classes, so nothing could ever wear them (`deadModules`).
  * A page may lose rules of a module it does not import (Next loads CSS by import graph; a looser chunk merged it in).
  * Returns `{ ok, lines }` for the report.
  */
@@ -155,7 +175,14 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
     return p.length > 0 && p.every((x) => !basePrefixes.has(x));
   };
   const lines = [];
-  const removed = [...ra].filter((r) => !rb.has(r));
+  const gone = [...ra].filter((r) => !rb.has(r));
+  const headPrefixes = new Set([...rb].flatMap(modulePrefixes));
+  const dead = deadModules(new Set(gone.flatMap(modulePrefixes).filter((m) => !headPrefixes.has(m))), [baseDir, headDir]);
+  const isDead = (r) => {
+    const p = modulePrefixes(r);
+    return p.length > 0 && p.every((m) => dead.has(m));
+  };
+  const removed = gone.filter((r) => !isDead(r));
   const added = [...rb].filter((r) => !ra.has(r));
   const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
@@ -212,6 +239,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
       if (orderPages <= 10) lines.push(`order of CSS modules changed on one element: ${page} ${clash.join(', ')}`);
     }
   }
+  if (dead.size) lines.push(`unused CSS modules gone (no page or script names them): ${[...dead].join(', ')}, ${gone.length - removed.length} rules`);
   const newPrefixes = [...new Set(added.filter(isNew).flatMap(modulePrefixes))];
   lines.push(
     `css content: ${ra.size} base rules, ${removed.length} gone/changed, ${addedOther.length} added outside new modules, ` +
