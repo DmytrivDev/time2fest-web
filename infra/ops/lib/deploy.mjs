@@ -43,7 +43,10 @@ export async function runDeploy(ctx) {
   if (commit.code !== 0) return refuse(commit.message);
   const sha = commit.sha;
 
-  const worker = cfg.worker === false ? undefined : ctx.deps.worker(env);
+  // `--server-only`: the site ships apart (`deploy-site.mjs`, one package for the mirror and the domain).
+  const serverOnly = args.flags['server-only'] === true;
+  if (serverOnly && !cfg.serverSteps) return refuse(`--server-only: ${env} has no server steps`);
+  const worker = serverOnly || cfg.worker === false ? undefined : ctx.deps.worker(env);
   if (worker) {
     const missing = worker.missingCredentials();
     if (missing.length) return refuse(`бракує змінних: ${missing.join(', ')} (середовище або --secrets-file)`);

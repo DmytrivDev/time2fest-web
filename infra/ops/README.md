@@ -11,7 +11,7 @@
 
 | Скрипт `pnpm` | Що робить | Аргументи |
 |---|---|---|
-| `pnpm deploy:env -- --env <rehearsal\|prelaunch\|production>` | збірка образу → доставка на вузол → міграції → заміна контейнера → перевірка здоров’я → Worker (`production` — без Worker’а) | `[--target local\|<IPv4\|ім’я>] [--commit <sha>] [--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--probe] [--secrets-file <шлях>]` |
+| `pnpm deploy:env -- --env <rehearsal\|prelaunch\|production>` | збірка образу → доставка на вузол → міграції → заміна контейнера → перевірка здоров’я → Worker (`production` — без Worker’а) | `[--target local\|<IPv4\|ім’я>] [--commit <sha>] [--confirm <env>] [--allow-main-domain] [--take-domain-from <worker\|dns>] [--emergency] [--probe] [--server-only] [--secrets-file <шлях>]` |
 | `pnpm rollback:env -- --env <…>` | повернути Worker, потім контейнер сервера на попередній образ (`production` — лише сервер) | `[--target …] [--to <sha, 40 hex>] [--confirm <env>] [--allow-main-domain] [--emergency] [--probe] [--secrets-file <шлях>]` |
 | `pnpm node:bootstrap -- --host <IPv4\|ім’я>` | підготувати новий вузол (лише `rehearsal`) | `[--secrets-file <шлях>]` |
 | `pnpm edge:secret -- --env <rehearsal\|production>` | згенерувати секрети вузла або замінити секрет краю (`production` — лише `--generate`) | рівно один із `--generate`, `--rotate`; `[--target local\|<хост>] [--confirm <env>] [--allow-main-domain] [--probe] [--secrets-file <шлях>]` |
@@ -84,6 +84,8 @@
 заморозка, замок, журнал, диск, `migrate`/`swap`/`health`; `--probe` питає `https://time2fest.com/api/health`.
 
 На вузлі лишаються три останні образи сервера; поточний і попередній не видаляються ніколи.
+
+`--server-only` - лише кроки сервера, без збірки й викладення сайту: сайт дзеркала й домену викладає `scripts/site/deploy-site.mjs`.
 
 `--probe` щосекунди питає `GET /api/health` через край і записує простій (від першої невдалої проби до першої успішної
 після неї) у запис журналу.

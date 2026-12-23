@@ -375,6 +375,28 @@ describe('--secrets-file', () => {
   });
 });
 
+describe('rehearsal --server-only: the site ships apart (deploy-site.mjs)', () => {
+  it('runs the server steps and never touches the Worker', async () => {
+    const sc = world({ env: 'rehearsal', target: HOST, running: SHA_A, nodeImages: [SHA_A] });
+    const deps = sc.deps({
+      env: {},
+      worker: () => {
+        throw new Error('Worker не має викликатися');
+      },
+    });
+    const code = await main(['deploy', '--env', 'rehearsal', '--target', HOST, '--confirm', 'rehearsal', '--server-only'], deps);
+    expect(sc.err.join('\n')).toBe('');
+    expect(code).toBe(0);
+  });
+
+  it('is refused where there are no server steps', async () => {
+    const sc = world({ env: 'prelaunch' });
+    const code = await main(['deploy', '--env', 'prelaunch', '--confirm', 'prelaunch', '--allow-main-domain', '--server-only'], sc.deps({}));
+    expect(code).toBe(2);
+    expect(sc.err.join('\n')).toContain('--server-only');
+  });
+});
+
 describe('production: server only (worker: false — the site is served by t2f-prelaunch)', () => {
   const PROD = ['deploy', '--env', 'production', '--target', HOST, '--confirm', 'production', '--allow-main-domain'];
   const SERVER_ONLY = ['build', 'deliver', 'migrate', 'swap', 'health'];

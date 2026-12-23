@@ -83,7 +83,7 @@ export const SUBCOMMAND_SPECS = {
     envs: ALL_ENVS,
     // `--take-domain-from` — лише для робочого домену: хто зараз тримає ім’я (Worker чи `dns`), F1.
     values: { '--target': V.target, '--commit': V.commit, '--confirm': V.confirm, '--secrets-file': V.path, '--take-domain-from': V.holder },
-    bools: ['--allow-main-domain', '--emergency', '--probe'],
+    bools: ['--allow-main-domain', '--emergency', '--probe', '--server-only'],
     required: ['--env'],
   },
   rollback: {
