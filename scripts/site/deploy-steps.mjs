@@ -15,6 +15,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, cpSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { assetHash, hashesOf, registerPlaceholder } from './hash-store.mjs';
 import { META_FILES, PACKAGE_ID_FILE, cmp, fileSha256, packageHash, walk } from './package-id.mjs';
 
 /** Тека стану викладання (під `out-*`, тож поза git). */
@@ -52,6 +53,7 @@ export const isStatic = (rel) => STATIC_RE.test(rel);
  *   carried: Carried[],
  *   workerCommit: string,
  *   history?: StepLog[],
+ *   assets?: Record<string, [string, number]>,
  * }} LiveRecord
  *   `workerCommit` — коміт коду Worker-а, що зараз живий на хості (для `prelaunch` — коміт викладення t2f-prelaunch);
  *   `history` — останні кроки: який код Worker-а й якого коміту їх викладав.
@@ -287,6 +289,7 @@ export function recordLive(stateDir, o) {
     files: Object.fromEntries([...o.files].sort((a, b) => cmp(a[0], b[0]))),
     carried: [],
     workerCommit: o.workerCommit,
+    assets: assetsOf(target, o.files.keys()),
     history: [
       ...prev,
       { at, step: o.step, worker: o.worker, workerCommit: o.workerCommit, workerSource: o.workerSource ?? 'previous', packageId: o.packageId.sha256, carried: 0 },
@@ -308,7 +311,74 @@ export function promote(stateDir, stepDir, rec, entry) {
   rmSync(target, { recursive: true, force: true });
   renameSync(stepDir, target);
   const log = { at: rec.deployedAt, ...entry, packageId: rec.packageId.sha256, carried: rec.carried.length };
-  writeRecord(stateDir, { ...rec, history: [...(rec.history ?? []), log].slice(-HISTORY) });
+  writeRecord(stateDir, { ...rec, assets: assetsOf(target, servedFiles(rec).keys()), history: [...(rec.history ?? []), log].slice(-HISTORY) });
+}
+
+/**
+ * Хеш ассета wrangler і розмір кожного файлу, що віддає хост (зі сховища хешів: без читання байтів). Разом із `files`
+ * це дозволяє наступному викладанню з GitHub Actions відтворити живу теку без її байтів (`restoreFromRecord`).
+ * @param {string} dir @param {Iterable<string>} paths
+ * @returns {Record<string, [string, number]>}
+ */
+export function assetsOf(dir, paths) {
+  /** @type {Record<string, [string, number]>} */
+  const out = {};
+  for (const rel of [...paths].sort(cmp)) {
+    const f = join(dir, rel);
+    out[rel] = [hashesOf(f).asset, statSync(f).size];
+  }
+  return out;
+}
+
+/**
+ * Жива тека хоста з запису, без байтів: кожен файл — заглушка справжнього розміру з хешами запису (`registerPlaceholder`),
+ * `package-id.json` — справжні байти з хоста. Перевірки: запис повний (`assets` на кожен файл), хеш пакета з `files`
+ * збігається з `packageId`, хост віддає цей `package-id.json` (якщо коміт відомий), а його шматки `/_next/static` зі
+ * сторінок — ті самі sha256 і хеш ассета, що в записі. Будь-яка розбіжність — відмова.
+ * @param {{ stateDir: string, rec: LiveRecord, fetch: typeof globalThis.fetch, origin: string }} o
+ * @returns {Promise<{ ok: true, checked: number } | { ok: false, reason: string }>}
+ */
+export async function restoreFromRecord(o) {
+  const rec = o.rec;
+  if (rec?.version !== RECORD_VERSION || typeof rec.packageId?.sha256 !== 'string' || !rec.files || !Array.isArray(rec.carried) || typeof rec.workerCommit !== 'string') {
+    return { ok: false, reason: `not a deploy record v${RECORD_VERSION}` };
+  }
+  if (!rec.assets) return { ok: false, reason: 'the record has no asset hashes (written before 2026-12-23); give the live build folder instead' };
+  const served = servedFiles(rec);
+  const missing = [...served.keys()].filter((p) => !rec.assets?.[p]);
+  if (missing.length) return { ok: false, reason: `the record has no asset hash for ${missing.length} files, e.g. ${missing[0]}` };
+  const h = createHash('sha256');
+  const own = Object.keys(rec.files).sort(cmp);
+  for (const rel of own) h.update(`${rel}\t${rec.files[rel]}\n`);
+  if (h.digest('hex') !== rec.packageId.sha256 || own.length !== rec.packageId.files) {
+    return { ok: false, reason: `the record's file list does not hash to its package ${rec.packageId.sha256.slice(0, 12)}` };
+  }
+  const headers = { 'user-agent': 't2f-deploy-site', 'cache-control': 'no-cache' };
+  /** @type {Buffer | null} */
+  let pidBytes = null;
+  if (rec.packageId.commit !== 'unknown') {
+    const r = await o.fetch(`${o.origin}/${PACKAGE_ID_FILE}`, { headers });
+    pidBytes = r.status === 200 ? Buffer.from(await r.arrayBuffer()) : null;
+    const sha = (() => {
+      try {
+        return pidBytes ? JSON.parse(pidBytes.toString('utf8')).sha256 : null;
+      } catch {
+        return null;
+      }
+    })();
+    if (sha !== rec.packageId.sha256) return { ok: false, reason: `${o.origin} serves package ${String(sha).slice(0, 12)}, the record is ${rec.packageId.sha256.slice(0, 12)}` };
+  }
+  const dir = liveDir(o.stateDir, rec.env);
+  rmSync(dir, { recursive: true, force: true });
+  for (const [rel, sha256] of served) {
+    const [asset, size] = /** @type {[string, number]} */ (rec.assets[rel]);
+    registerPlaceholder(join(dir, rel), { size, sha256, asset });
+  }
+  if (pidBytes) writeFileSync(join(dir, PACKAGE_ID_FILE), pidBytes);
+  const proof = await verifyAgainstLive({ fetch: o.fetch, origin: o.origin, dir });
+  if (!proof.ok) return proof;
+  writeRecord(o.stateDir, rec);
+  return proof;
 }
 
 /** Розміри файлів теки (для лімітів). @param {string} dir @returns {{ path: string, size: number }[]} */
@@ -448,8 +518,12 @@ export async function verifyAgainstLive(o) {
     if (!existsSync(file)) return { ok: false, reason: `${u} is live but missing in ${o.dir}` };
     const r = await o.fetch(`${o.origin}${u}`, { headers });
     if (r.status !== 200) return { ok: false, reason: `${o.origin}${u} → ${r.status}` };
-    const got = createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex');
-    if (got !== sha256Of(file)) return { ok: false, reason: `${u}: live bytes differ from ${o.dir}` };
+    const bytes = Buffer.from(await r.arrayBuffer());
+    const got = createHash('sha256').update(bytes).digest('hex');
+    const mine = hashesOf(file);
+    if (got !== mine.sha256) return { ok: false, reason: `${u}: live bytes differ from ${o.dir}` };
+    // для заглушки запису — і хеш ассета, який отримає wrangler
+    if (assetHash(bytes, file) !== mine.asset) return { ok: false, reason: `${u}: asset hash differs from ${o.dir}` };
   }
   return { ok: true, checked: refs.size };
 }

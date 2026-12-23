@@ -9,7 +9,7 @@
 // (`openHashStore`). Без `openHashStore` (бібліотека, тести) — лише пам'ять процесу. Wrangler отримує готові хеші через
 // `wrangler-hash-hook.cjs` (`wranglerEnv`).
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, truncateSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
@@ -50,6 +50,11 @@ export const assetHash = (buf, file) => blake3().hash(buf.toString('base64') + e
 
 /** @type {Map<string, Entry>} */
 const mem = new Map();
+/**
+ * Файли-заглушки живої збірки (`registerPlaceholder`): розмір справжній, байтів немає, хеші — з запису. Лише в пам'яті
+ * процесу; у сховище не пишуться. @type {Set<string>}
+ */
+const placeholders = new Set();
 /** @type {string | null} */
 let storePath = null;
 let dirty = false;
@@ -87,7 +92,7 @@ export function openHashStore(p = process.env[STORE_ENV] ?? join(homedir(), '.t2
 /** Записує сховище (атомарно, через тимчасовий файл). */
 export function saveStore() {
   if (!storePath || !dirty || readOnly) return;
-  let entries = [...mem];
+  let entries = [...mem].filter(([k]) => !placeholders.has(k));
   if (entries.length > MAX_ENTRIES) entries = entries.sort((a, b) => b[1].used - a[1].used).slice(0, MAX_ENTRIES);
   mkdirSync(dirname(storePath), { recursive: true });
   const tmp = `${storePath}.tmp`;
@@ -125,7 +130,37 @@ function remember(file, st, buf) {
 /** Хеші файлу: зі сховища, інакше одне читання. @param {string} file @returns {Hashes} */
 export function hashesOf(file) {
   const st = statSync(file, { bigint: true });
-  return lookup(st) ?? remember(file, st, readFileSync(file));
+  const hit = lookup(st);
+  if (hit) return hit;
+  const k = keyOf(st);
+  if (k && placeholders.has(k)) throw new Error(`${file}: a placeholder of the live build changed; its bytes are not here`);
+  return remember(file, st, readFileSync(file));
+}
+
+/**
+ * Створює файл-заглушку живої збірки: справжній розмір (розріджений файл, без даних), хеші — з запису. Для wrangler
+ * заглушка — звичайний файл зі своїм хешем (`wranglerMap` позначає її `p: 1`), а `wrangler-hash-hook.cjs` зупиняє
+ * викладання, якщо Cloudflare попросить її байти. Поза Windows файл ще й без прав читання: wrangler без хука впав би на
+ * читанні, а не надіслав нулі.
+ * @param {string} file
+ * @param {{ size: number, sha256: string, asset: string }} h
+ */
+export function registerPlaceholder(file, h) {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, '');
+  truncateSync(file, h.size);
+  if (process.platform !== 'win32') chmodSync(file, 0o000);
+  const st = statSync(file, { bigint: true });
+  const k = keyOf(st);
+  if (!k) throw new Error(`${file}: no file id on this filesystem; placeholders need one`);
+  mem.set(k, { size: String(st.size), mtimeNs: String(st.mtimeNs), sha256: h.sha256, asset: h.asset, used: Date.now() });
+  placeholders.add(k);
+}
+
+/** Чи це заглушка (або жорстке посилання на неї). @param {string} file */
+export function isPlaceholder(file) {
+  const k = keyOf(statSync(file, { bigint: true }));
+  return Boolean(k && placeholders.has(k));
 }
 
 /**
@@ -176,17 +211,17 @@ export const hashDir = (dir) => hashFiles(filesOf(dir));
  * Мапа для `wrangler-hash-hook.cjs`: абсолютний шлях → { h: хеш ассета, s: розмір, m: mtimeMs } для кожного файлу теки.
  * Файли поза сховищем спершу хешуються (паралельно).
  * @param {string} dir
- * @returns {Promise<Record<string, { h: string, s: number, m: number }>>}
+ * @returns {Promise<Record<string, { h: string, s: number, m: number, p?: 1 }>>}
  */
 export async function wranglerMap(dir) {
   const files = filesOf(dir);
   await hashFiles(files);
-  /** @type {Record<string, { h: string, s: number, m: number }>} */
+  /** @type {Record<string, { h: string, s: number, m: number, p?: 1 }>} */
   const map = {};
   for (const f of files) {
     // mtimeMs — з числового stat (дробовий), як його бачить хук; bigint-stat дає ціле й ніколи б не збігся
     const st = statSync(f);
-    map[resolve(f)] = { h: hashesOf(f).asset, s: st.size, m: st.mtimeMs };
+    map[resolve(f)] = isPlaceholder(f) ? { h: hashesOf(f).asset, s: st.size, m: st.mtimeMs, p: 1 } : { h: hashesOf(f).asset, s: st.size, m: st.mtimeMs };
   }
   return map;
 }
@@ -210,6 +245,7 @@ export async function wranglerEnv(dir, mapFile, env) {
 /** Лише для тестів: забути все в пам'яті. */
 export function resetStoreForTests() {
   mem.clear();
+  placeholders.clear();
   storePath = null;
   dirty = false;
   reads = 0;

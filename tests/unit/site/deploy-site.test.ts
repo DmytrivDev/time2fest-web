@@ -112,7 +112,9 @@ function harness(hash: string, o: Opts = {}) {
       if (!mapFile || !String(opts?.env?.NODE_OPTIONS).includes('wrangler-hash-hook.cjs')) throw new Error('wrangler without prepared hashes');
       const map = JSON.parse(fs.readFileSync(mapFile, 'utf8'));
       for (const f of filesOf(assetsDir)) {
-        if (map[path.resolve(f)]?.h !== assetHash(fs.readFileSync(f), f)) throw new Error(`no prepared hash for ${f}`);
+        const e = map[path.resolve(f)];
+        // заглушки живої збірки (запис): хеш з запису, байтів немає — їх і не читаємо
+        if (!e || (!e.p && e.h !== assetHash(fs.readFileSync(f), f))) throw new Error(`no prepared hash for ${f}`);
       }
       const code = target === 'rehearsal' ? (typeof o.rehearsalDeploy === 'function' ? o.rehearsalDeploy() : (o.rehearsalDeploy ?? 0)) : (o.productionDeploy ?? 0);
       return { code, stdout: '' };
@@ -323,8 +325,9 @@ describe('deploy:site', () => {
   it('у CI: production — відмова; без --previous-rehearsal чи з --single-step — відмова (запису на раннері немає)', async () => {
     const { root, hash } = makeRoot();
     const cases: Array<[string[], RegExp]> = [
-      [['--package', 'pkg'], /production from GitHub Actions is not enabled/],
-      [['--package', 'pkg', '--rehearsal-only'], /give the live build with --previous-rehearsal/],
+      [['--package', 'pkg'], /one host per run: --rehearsal-only or --production-only/],
+      [['--package', 'pkg', '--rehearsal-only'], /give the live build with --previous-rehearsal <dir> or --previous-rehearsal-record/],
+      [['--package', 'pkg', '--production-only'], /give the live build with --previous-production <dir> or --previous-production-record/],
       [['--package', 'pkg', '--rehearsal-only', '--single-step', '--previous-rehearsal', 'prev'], /No blind deploy, no --single-step/],
     ];
     for (const [argv, msg] of cases) {
@@ -532,6 +535,70 @@ describe('deploy:site', () => {
       const b = harness(hash, { toolingDiff: TOOLING });
       expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch'], { ...b.deps, root })).toBe(2);
       expect(deploys([...a.events, ...b.events])).toEqual([]);
+    });
+  });
+
+  describe('жива збірка з запису (GitHub Actions)', () => {
+    /** Запис дзеркала з assets, як його лишає викладання; хост віддає стару збірку. */
+    const withRecord = () => {
+      const made = makeRoot(HEAD, { seed: false });
+      const rec = (() => {
+        const tmpState = path.join(made.root, 'tmp-state');
+        const files = new Map<string, string>();
+        packageHash(path.join(made.root, 'prev'), { fileHashes: files });
+        const oldId = JSON.parse(fs.readFileSync(path.join(made.root, 'prev', 'package-id.json'), 'utf8'));
+        return recordLive(tmpState, { env: 'rehearsal', worker: 'edge', workerCommit: OLD_COMMIT, step: 2, dir: path.join(made.root, 'prev'), packageId: oldId, files });
+      })();
+      fs.writeFileSync(path.join(made.root, 'rec.json'), JSON.stringify(rec));
+      fs.rmSync(path.join(made.root, 'prev'), { recursive: true });
+      const pidBytes = JSON.stringify({ ...rec.packageId });
+      const serve = (o: string, p: string, events: string[]) => {
+        if (o !== REHEARSAL_ORIGIN || events.includes('deploy rehearsal step2')) return undefined;
+        if (p === '/package-id.json') return new Response(pidBytes);
+        if (p === '/' || p === '/uk/') return new Response('<script src="/_next/static/chunks/old.js"></script>');
+        if (p === '/_next/static/chunks/old.js') return new Response(OLD_FILES['_next/static/chunks/old.js']);
+        return undefined;
+      };
+      return { ...made, rec, serve };
+    };
+
+    it('у CI: запис замість теки — кроки йдуть, байтів живої збірки на раннері немає, новий запис має assets', async () => {
+      const { root, hash, serve } = withRecord();
+      const h = harness(hash, { serve });
+      const ci = { ...h.deps, env: { ...ENV, GITHUB_ACTIONS: 'true' }, root };
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'], ci)).toBe(0);
+      expect(deploys(h.events)).toEqual(['deploy rehearsal step1', 'deploy rehearsal step2']);
+      const rec = readRecord(path.join(root, 'out-deploy'), 'rehearsal');
+      expect(rec?.packageId.sha256).toBe(hash);
+      expect(Object.keys(rec?.assets ?? {}).sort()).toEqual([...Object.keys(rec?.files ?? {}), ...(rec?.carried ?? []).map((c) => c.path)].sort());
+      expect(h.logs.join('\n')).toMatch(/live build from its record \(package [0-9a-f]{12}, \d+ files as hash-only placeholders; 1 \/_next\/static files checked/);
+    });
+
+    it('запис не збігається з хостом (інший пакет, інші байти шматка) чи без assets — відмова до викладання', async () => {
+      const a = withRecord();
+      const other = harness(a.hash, { serve: (o, p, e) => (p === '/package-id.json' ? Response.json({ sha256: 'c'.repeat(64) }) : a.serve(o, p, e)) });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'], { ...other.deps, root: a.root })).toBe(2);
+      expect(other.logs.join('\n')).toMatch(/serves package cccccccccccc, the record is/);
+      const chunk = harness(a.hash, { serve: (o, p, e) => (p === '/_next/static/chunks/old.js' ? new Response('TAMPERED') : a.serve(o, p, e)) });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'], { ...chunk.deps, root: a.root })).toBe(2);
+      expect(chunk.logs.join('\n')).toMatch(/old\.js: live bytes differ/);
+      fs.writeFileSync(path.join(a.root, 'rec.json'), JSON.stringify({ ...a.rec, assets: undefined }));
+      const bare = harness(a.hash, { serve: a.serve });
+      expect(await deploySite(['--package', 'pkg', '--rehearsal-only', '--allow-branch', '--previous-rehearsal-record', 'rec.json'], { ...bare.deps, root: a.root })).toBe(2);
+      expect(bare.logs.join('\n')).toMatch(/no asset hashes/);
+      expect(deploys([...other.events, ...chunk.events, ...bare.events])).toEqual([]);
+    });
+
+    it('--production-only: дзеркало має віддавати цей пакет, інакше відмова; --dry-run плану production з запису', async () => {
+      const { root, hash } = makeRoot();
+      const wrong = harness(hash, { servedHash: () => 'd'.repeat(64) });
+      expect(await deploySite(['--package', 'pkg', '--production-only', '--dry-run'], { ...wrong.deps, root })).toBe(2);
+      expect(wrong.logs.join('\n')).toMatch(/--production-only: https:\/\/rehearsal\.time2fest\.com serves [0-9a-f]{12}, not this package/);
+      const ok = harness(hash, { serve: (o, p) => (o === REHEARSAL_ORIGIN && p === '/package-id.json' ? Response.json({ sha256: hash }) : undefined) });
+      expect(await deploySite(['--package', 'pkg', '--production-only', '--dry-run'], { ...ok.deps, root })).toBe(0);
+      expect(ok.logs.join('\n')).toMatch(/production: live/);
+      expect(ok.logs.join('\n')).not.toMatch(/rehearsal: live/);
+      expect(deploys([...wrong.events, ...ok.events])).toEqual([]);
     });
   });
 });

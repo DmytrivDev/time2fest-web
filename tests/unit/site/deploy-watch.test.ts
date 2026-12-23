@@ -25,7 +25,7 @@ const site = (over: Record<string, Response | string> = {}) =>
 
 describe('deploy-watch', () => {
   it('parseArgs: типові значення й перевірка', () => {
-    expect(parseArgs([])).toEqual({ origin: DEFAULT_ORIGIN, pages: ['/', '/uk/'], durationS: 900, intervalS: 2, logFile: null, untilFile: null });
+    expect(parseArgs([])).toEqual({ origin: DEFAULT_ORIGIN, pages: ['/', '/uk/'], durationS: 900, intervalS: 2, logFile: null, untilFile: null, builds: [] });
     expect(parseArgs(['--origin', 'https://time2fest.com/', '--pages', '/,/uk/,/pass/', '--duration', '60', '--interval', '1', '--log', 'w.jsonl'])).toEqual({
       origin: 'https://time2fest.com',
       pages: ['/', '/uk/', '/pass/'],
@@ -33,6 +33,7 @@ describe('deploy-watch', () => {
       intervalS: 1,
       logFile: 'w.jsonl',
       untilFile: null,
+      builds: [],
     });
     expect(() => parseArgs(['--pages', 'uk'])).toThrow(/starting with \//);
     expect(() => parseArgs(['--duration', '0'])).toThrow(/positive/);
@@ -41,9 +42,21 @@ describe('deploy-watch', () => {
     expect(() => parseArgs(['--duration'])).toThrow(/needs a value/);
   });
 
-  it('buildIdOf: id збірки Next, інакше перший .css', () => {
-    expect(buildIdOf(['/_next/static/chunks/a.js', '/uk/_next/static/Abc_1/_ssgManifest.js'])).toBe('Abc_1');
-    expect(buildIdOf(['/_next/static/chunks/z.css', '/_next/static/chunks/b.css'])).toBe('css:b.css');
+  it('buildIdOf: мітка за повним набором шматків, не за одним CSS; з відомими збірками — їхній package-id', () => {
+    // той самий CSS (однаковий вміст) в обох збірках; відрізняються скрипти
+    const oldPage = ['/_next/static/css/same.css', '/_next/static/chunks/old.js'];
+    const newPage = ['/_next/static/chunks/new.js', '/_next/static/css/same.css'];
+    expect(buildIdOf(oldPage)).toMatch(/^set:[0-9a-f]{8}$/);
+    expect(buildIdOf(oldPage)).not.toBe(buildIdOf(newPage));
+    expect(buildIdOf([...oldPage].reverse())).toBe(buildIdOf(oldPage));
+    const builds = [
+      { id: 'a'.repeat(64), files: new Set(['_next/static/css/same.css', '_next/static/chunks/old.js', 'index.html']) },
+      { id: 'b'.repeat(64), files: new Set(['_next/static/css/same.css', '_next/static/chunks/new.js', 'index.html']) },
+    ];
+    expect(buildIdOf(oldPage, builds)).toBe('pkg:aaaaaaaaaaaa');
+    expect(buildIdOf(newPage, builds)).toBe('pkg:bbbbbbbbbbbb');
+    expect(buildIdOf(['/_next/static/css/same.css'], builds)).toBe('pkg:aaaaaaaaaaaa+bbbbbbbbbbbb');
+    expect(buildIdOf(['/_next/static/chunks/other.js'], builds)).toMatch(/^set:[0-9a-f]{8}\?$/);
     expect(buildIdOf([])).toBeNull();
   });
 
@@ -52,11 +65,13 @@ describe('deploy-watch', () => {
     // / + a.css + manifest + x.js + f.woff2 (зі стилю) ; /uk/ + u.css + x.js
     expect(ok.requests).toBe(8);
     expect(ok.misses).toEqual([]);
-    expect(ok.builds).toEqual({ '/': 'B1', '/uk/': 'css:u.css' });
+    expect(ok.builds['/']).toMatch(/^set:[0-9a-f]{8}$/);
+    expect(ok.builds['/uk/']).toMatch(/^set:[0-9a-f]{8}$/);
+    expect(ok.builds['/']).not.toBe(ok.builds['/uk/']);
     const bad = await watchRound({ fetch: site({ '/_next/static/chunks/x.js': new Response('', { status: 404 }) }), origin: 'https://h', pages: ['/', '/uk/'] });
     expect(bad.misses.map((m) => [m.page, m.url, m.status, m.build])).toEqual([
-      ['/', '/_next/static/chunks/x.js', 404, 'B1'],
-      ['/uk/', '/_next/static/chunks/x.js', 404, 'css:u.css'],
+      ['/', '/_next/static/chunks/x.js', 404, ok.builds['/']],
+      ['/uk/', '/_next/static/chunks/x.js', 404, ok.builds['/uk/']],
     ]);
   });
 

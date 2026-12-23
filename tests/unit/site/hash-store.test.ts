@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +13,9 @@ import {
   hashesOf,
   hashFiles,
   hashStats,
+  isPlaceholder,
   openHashStore,
+  registerPlaceholder,
   resetStoreForTests,
   saveStore,
   wranglerEnv,
@@ -22,9 +25,12 @@ import { packageHash } from '../../../scripts/site/package-id.mjs';
 const require = createRequire(import.meta.url);
 const hook = require('../../../scripts/site/wrangler-hash-hook.cjs') as {
   patchSource: (src: string) => string | null;
+  patchUpload: (src: string) => string | null;
+  makeUploadCheck: (map: Record<string, { h: string; s: number; m: number; p?: 1 }>) => (dir: string, rel: string) => void;
   makeLookup: (map: Record<string, { h: string; s: number; m: number }>, compute: (p: string) => string) => { lookup: (p: string) => string | null; state: { hit: number; miss: number; verified: number } };
   VERIFY: number;
 };
+const HOOK = path.resolve('scripts/site/wrangler-hash-hook.cjs');
 const WRANGLER_CLI = path.join(path.dirname(require.resolve('wrangler/package.json')), 'wrangler-dist', 'cli.js');
 
 let tmp: string;
@@ -125,5 +131,94 @@ describe('хеш ассета і хук wrangler', () => {
     expect(lookup(path.join(tmp, 'other.js'))).toBeNull();
     expect(hook.makeLookup({ [path.resolve(f)]: { h: 'H', s: st.size + 1, m: st.mtimeMs } }, () => 'H').lookup(f)).toBeNull();
     expect(() => hook.makeLookup(good, () => 'REAL').lookup(f)).toThrow(/wrangler computes REAL/);
+  });
+
+  it('заглушка живої збірки: хеші з запису без читання; у мапі wrangler — p: 1; у сховище не пишеться', async () => {
+    const f = path.join(tmp, 'live', 'uk', 'index.html');
+    registerPlaceholder(f, { size: 12345, sha256: 'a'.repeat(64), asset: 'b'.repeat(32) });
+    expect(fs.statSync(f).size).toBe(12345);
+    expect(hashesOf(f)).toEqual({ sha256: 'a'.repeat(64), asset: 'b'.repeat(32) });
+    const link = path.join(tmp, 'step1-index.html');
+    fs.linkSync(f, link);
+    expect(isPlaceholder(link)).toBe(true);
+    expect(hashStats().reads).toBe(0);
+    put('live/real.js', 'x');
+    const env = await wranglerEnv(path.join(tmp, 'live'), path.join(tmp, 'map.json'), {});
+    const map = JSON.parse(fs.readFileSync(env.T2F_ASSET_HASHES!, 'utf8'));
+    expect(map[path.resolve(f)]).toMatchObject({ h: 'b'.repeat(32), s: 12345, p: 1 });
+    expect(map[path.resolve(tmp, 'live', 'real.js')].p).toBeUndefined();
+    const store = path.join(tmp, 'store.json');
+    openHashStore(store);
+    saveStore();
+    expect(Object.values(JSON.parse(fs.readFileSync(store, 'utf8')).entries).map((e) => (e as { sha256: string }).sha256)).not.toContain('a'.repeat(64));
+  });
+
+  it('перевірка завантаження стоїть у wrangler до черги завантаження; заглушку — зупинка, справжній файл — так', () => {
+    const src = fs.readFileSync(WRANGLER_CLI, 'utf8');
+    const patched = hook.patchUpload(hook.patchSource(src)!)!;
+    expect(patched).not.toBeNull();
+    const at = patched.indexOf('globalThis.__t2fUploadCheck(assetDirectory');
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(patched.indexOf('const uploadBuckets = useSingleAssetUpload', at));
+    const dir = path.join(tmp, 'a');
+    const check = hook.makeUploadCheck({ [path.resolve(dir, 'index.html')]: { h: 'h', s: 1, m: 1, p: 1 }, [path.resolve(dir, 'x.js')]: { h: 'h', s: 1, m: 1 } });
+    expect(() => check(dir, '/index.html')).toThrow(/known only by its hash .* Nothing was uploaded/);
+    expect(() => check(dir, '/x.js')).not.toThrow();
+  });
+
+  /** «wrangler» з тими самими місцями, що справжній: хешує файли, потім просить завантажити запитане Cloudflare. */
+  const fakeWrangler = (body: 'full' | 'no-anchors') => {
+    const cli = path.join(tmp, 'fake', 'wrangler-dist', 'cli.js');
+    fs.mkdirSync(path.dirname(cli), { recursive: true });
+    // blake3 тієї самої копії, що в справжньому wrangler (хук перевіряє перші готові хеші обчисленням)
+    const blakeDir = path.join(tmp, 'fake', 'node_modules', 'blake3-wasm');
+    fs.mkdirSync(blakeDir, { recursive: true });
+    fs.writeFileSync(path.join(blakeDir, 'index.js'), `module.exports = require(${JSON.stringify(createRequire(WRANGLER_CLI).resolve('blake3-wasm'))});`);
+    const hashFile =
+      body === 'full'
+        ? `function hashFile(filepath) {\n      const contents = fs14.readFileSync(filepath);\n      const base64Contents = contents.toString("base64");\n      return "computed-" + base64Contents.length;\n}`
+        : 'function hashFile(filepath) { return "computed-" + fs14.readFileSync(filepath).length; }';
+    fs.writeFileSync(
+      cli,
+      `const fs14 = require("fs"); const path = require("path");
+${hashFile}
+const assetDirectory = process.argv[2];
+const requested = JSON.parse(process.argv[3]);
+let assetLogCount = 0; const logAssetUpload = (m, c) => c + 1;
+console.log("HASHES " + requested.map((r) => hashFile(path.join(assetDirectory, r))).join(","));
+const buckets = requested.map((r) => { const manifestEntry = ["/" + r]; assetLogCount = logAssetUpload(\`+ \${manifestEntry[0]}\`, assetLogCount); return manifestEntry; });
+for (const b of buckets) console.log("UPLOADED " + b[0]);
+`,
+    );
+    return cli;
+  };
+  const runFake = async (cli: string, requested: string[]) => {
+    const dir = path.join(tmp, 'step1');
+    registerPlaceholder(path.join(dir, 'index.html'), { size: 10, sha256: 's'.repeat(64), asset: 'PREPARED' });
+    put('step1/new.js', 'new');
+    const env = await wranglerEnv(dir, path.join(tmp, 'map.json'), { ...process.env, NODE_OPTIONS: '' });
+    const childEnv = { ...env, NODE_OPTIONS: `--require ${JSON.stringify(HOOK)}` } as unknown as NodeJS.ProcessEnv;
+    return spawnSync(process.execPath, [cli, dir, JSON.stringify(requested)], { env: childEnv, encoding: 'utf8' });
+  };
+
+  it('доказ: Cloudflare просить заглушку — wrangler зупиняється до першого завантаження; просить лише нове — завантажує', async () => {
+    const cli = fakeWrangler('full');
+    const bad = await runFake(cli, ['index.html', 'new.js']);
+    expect(bad.status).not.toBe(0);
+    expect(bad.stdout).toMatch(/^HASHES PREPARED,/m);
+    expect(bad.stdout).not.toMatch(/UPLOADED/);
+    expect(bad.stderr).toMatch(/Cloudflare asks to upload \/index\.html.*Nothing was uploaded/);
+    resetStoreForTests();
+    const good = await runFake(cli, ['new.js']);
+    expect(good.status).toBe(0);
+    expect(good.stdout).toMatch(/UPLOADED \/new\.js/);
+    expect(good.stdout).toMatch(/1 prepared hashes used \(1 verified by reading\)/);
+  });
+
+  it('доказ: wrangler без відомих місць вставки і є заглушки — зупинка ще до хешування', async () => {
+    const r = await runFake(fakeWrangler('no-anchors'), ['new.js']);
+    expect(r.status).not.toBe(0);
+    expect(r.stdout).not.toMatch(/HASHES|UPLOADED/);
+    expect(r.stderr).toMatch(/placeholders cannot be deployed safely/);
   });
 });

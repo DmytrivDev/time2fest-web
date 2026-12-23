@@ -137,21 +137,28 @@ pnpm deploy:site
 Режиму «лише production» немає. Стан сайту (KV) команда **не чіпає**. Аварійний відкат — `wrangler rollback`
 (розділ «Відкат»).
 
-**З GitHub Actions** (рішення власника 2026-12-23; «лише з ноутбука» скасовано): `.github/workflows/deploy-site.yml`,
-поки лише дзеркало (production — відмова). Запуск з гілки, чию версію інструментів треба виконати:
+**З GitHub Actions** (рішення власника 2026-12-23; «лише з ноутбука» скасовано): `.github/workflows/deploy-site.yml`.
 
 ```
-gh workflow run deploy-site.yml --ref <гілка> -f new_run_id=<прогін verify.yml нової збірки> -f previous_run_id=<прогін живої збірки> -f target=rehearsal -f dry_run=true
+gh workflow run deploy-site.yml --ref <гілка> -f new_run_id=<прогін verify.yml> -f target=rehearsal -f dry_run=true
+gh workflow run deploy-site.yml --ref master -f new_run_id=<прогін> -f target=production -f dry_run=true -f confirm="deploy time2fest.com <прогін>"
 ```
 
-Умови: prod-seo `new_run_id` зелений; жива збірка — артефакти `previous_run_id` (колір прогону не важить), її
-package-id має збігтися з `/package-id.json` хоста — інакше відмова. Обидві збірки качаються повністю (≈ 11 ГБ, з раннера
-прибираються dotnet/android/ghc): крок 1 — це жива збірка байт у байт, без її HTML/RSC wrangler склав би інший маніфест.
-Код Worker-а кожного кроку — з коміту його збірки (git archive, якщо відрізняється від гілки), `--tooling-ahead` у CI не
-потрібен. `dry_run=true` перевіряє ключ (`tokens/verify`, лише читання) і друкує план обох кроків. Сторож `deploy-watch`
-працює під час обох кроків; будь-яка відповідь не-200 — job червоний; його журнал і `record.json` — артефакт
-`deploy-watch`. Ключ — `CLOUDFLARE_API_TOKEN` у середовищі `site-deploy`; ще потрібен `CLOUDFLARE_ACCOUNT_ID`
-(змінна чи секрет того ж середовища). KV не читається й не пишеться.
+- Нова збірка — артефакти `new_run_id` (дзеркало: зелений prod-seo; production: зелені всі jobs і підтвердження
+  `deploy time2fest.com <new_run_id>`; дзеркало вже має віддавати цей пакет — `--production-only`).
+- Жива збірка — її **запис** (`record.json` з `files`, `carried` і `assets`: хеш ассета wrangler і розмір кожного файлу),
+  не байти: з артефакту `deploy-watch` останнього успішного викладання того хоста; для time2fest.com, поки там передстартова
+  збірка, — `infra/cloudflare/live/production-prelaunch.json` (зроблено з `funnel-counter/out-prelaunch` командою
+  `node scripts/site/live-record.mjs --make <тека> --env production --worker-commit c80e3959…`; код Worker-а кроку 1 —
+  t2f-prelaunch @ c80e3959). Запис звіряється: хеш пакета з `files`, `/package-id.json` хоста, кожен `/_next/static` зі
+  сторінок `/` і `/uk/` — sha256 і хеш ассета. Файли живої збірки на раннері — заглушки справжнього розміру без байтів
+  (без прав читання); wrangler отримує їхні хеші з запису й завантажує лише те, чого Cloudflare не має. Якщо Cloudflare
+  попросить заглушку, `wrangler-hash-hook.cjs` зупиняє крок до першого завантаження. Немає придатного запису — для дзеркала
+  повна жива збірка з `previous_run_id`, для production — відмова.
+- Ставиться лише wrangler (скрипти викладання — на вбудованих модулях Node; Worker-и не мають npm-залежностей у бандлі).
+- Сторож `deploy-watch` позначає сторінку package-id збірки, де є всі її шматки (`--builds <запис живої>,out-new`).
+- Ключ — `CLOUDFLARE_API_TOKEN` (середовище `site-deploy`); ще потрібні `CLOUDFLARE_ACCOUNT_ID`, для production —
+  `CLOUDFLARE_ZONE_ID` (змінні чи секрети того ж середовища). KV не читається й не пишеться: стан prefest не змінюється.
 
 Ноутбук і далі може викладати: перед кроками він звіряє `/package-id.json` хоста із записом `out-deploy/<env>/`; якщо хост
 отримав іншу збірку (з GitHub), відмова з підказкою `--previous-<env> <тека збірки, яку віддає хост>`.

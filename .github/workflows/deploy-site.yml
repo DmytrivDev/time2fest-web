@@ -1,20 +1,21 @@
 name: deploy-site
 
-# Двокрокове викладання на дзеркало з GitHub Actions (рішення власника 2026-12-23). Запуск:
-#   gh workflow run deploy-site.yml --ref <branch> -f new_run_id=<run> -f previous_run_id=<run> -f target=rehearsal -f dry_run=true
-# Нова збірка — артефакти прогону verify.yml `new_run_id` (його prod-seo має бути зеленим); жива збірка хоста — артефакти
-# `previous_run_id` (колір прогону не важить: її package-id має збігтися з /package-id.json хоста, інакше відмова).
-# Код Worker-а кожного кроку — з коміту його збірки (git archive), інструменти — з цієї гілки. Production тут — відмова.
-# Сторож (deploy-watch) працює весь час викладання; будь-яка відповідь не-200 — job червоний. Докладно — infra/cloudflare/site-state.md.
+# Двокрокове викладання з GitHub Actions (рішення власника 2026-12-23). Запуск:
+#   gh workflow run deploy-site.yml --ref <branch> -f new_run_id=<run> -f target=rehearsal -f dry_run=true
+#   gh workflow run deploy-site.yml --ref master -f new_run_id=<run> -f target=production -f dry_run=true -f confirm="deploy time2fest.com <run>"
+# Нова збірка — артефакти прогону verify.yml `new_run_id`. Жива збірка хоста — її запис (record.json з хешами кожного
+# файлу): з артефакту `deploy-watch` останнього успішного викладання цього хоста, а для time2fest.com, поки там
+# передстартова збірка, — infra/cloudflare/live/production-prelaunch.json; запис звіряється з хостом, файли без байтів
+# (заглушки) wrangler не завантажує ніколи (scripts/site/wrangler-hash-hook.cjs). Немає придатного запису — для дзеркала
+# повна жива збірка з `previous_run_id`, інакше відмова. Код Worker-а кожного кроку — з коміту його збірки, інструменти —
+# з цієї гілки. Production: лише з підтвердженням `deploy time2fest.com <new_run_id>`, повністю зелений прогін, дзеркало
+# вже з цим пакетом; KV не чіпається. Сторож (deploy-watch) працює весь час; не-200 — job червоний.
+# Докладно — infra/cloudflare/site-state.md.
 on:
   workflow_dispatch:
     inputs:
       new_run_id:
         description: verify.yml run of the new build (artifacts site-shared, site-en, site-uk, site-es-fr)
-        required: true
-        type: string
-      previous_run_id:
-        description: verify.yml run of the build the host serves now (its package-id must match the host)
         required: true
         type: string
       target:
@@ -28,6 +29,16 @@ on:
         required: true
         type: boolean
         default: true
+      confirm:
+        description: production only - type exactly "deploy time2fest.com <new_run_id>"
+        required: false
+        type: string
+        default: ''
+      previous_run_id:
+        description: mirror only, if no usable record of the live build exists - verify.yml run of the live build (downloaded in full)
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -44,18 +55,27 @@ jobs:
     timeout-minutes: 40
     env:
       GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
       NEW_RUN: ${{ inputs.new_run_id }}
       PREV_RUN: ${{ inputs.previous_run_id }}
+      TARGET: ${{ inputs.target }}
       DRY_RUN: ${{ inputs.dry_run }}
+      CONFIRM: ${{ inputs.confirm }}
     steps:
-      - name: Inputs and the new run's prod-seo
+      - name: Inputs and the new run
         run: |
           echo "T0=$(date +%s)" >> "$GITHUB_ENV"
-          if [ "${{ inputs.target }}" != rehearsal ]; then echo "::error::production from GitHub Actions is not enabled in this version (rehearsal only)"; exit 1; fi
-          [[ "$NEW_RUN" =~ ^[0-9]+$ && "$PREV_RUN" =~ ^[0-9]+$ ]] || { echo "::error::run ids must be numbers"; exit 1; }
-          c=$(gh api "repos/${{ github.repository }}/actions/runs/$NEW_RUN/jobs" --paginate --jq '.jobs[] | select(.name=="prod-seo") | .conclusion')
-          echo "prod-seo of run $NEW_RUN: ${c:-missing}"
-          [ "$c" = success ] || { echo "::error::prod-seo of run $NEW_RUN is not green"; exit 1; }
+          [[ "$NEW_RUN" =~ ^[0-9]+$ ]] || { echo "::error::new_run_id must be a number"; exit 1; }
+          [[ -z "$PREV_RUN" || "$PREV_RUN" =~ ^[0-9]+$ ]] || { echo "::error::previous_run_id must be a number"; exit 1; }
+          if [ "$TARGET" = production ]; then
+            [ "$CONFIRM" = "deploy time2fest.com $NEW_RUN" ] || { echo "::error::production needs confirm = \"deploy time2fest.com $NEW_RUN\""; exit 1; }
+            gh api "repos/$REPO/actions/runs/$NEW_RUN/jobs" --paginate --jq '.jobs[] | "\(.name)\t\(.conclusion)"' | tee jobs.tsv
+            [ -s jobs.tsv ] && ! grep -qv $'\tsuccess$' jobs.tsv || { echo "::error::production needs every job of run $NEW_RUN green"; exit 1; }
+          else
+            c=$(gh api "repos/$REPO/actions/runs/$NEW_RUN/jobs" --paginate --jq '.jobs[] | select(.name=="prod-seo") | .conclusion')
+            echo "prod-seo of run $NEW_RUN: ${c:-missing}"
+            [ "$c" = success ] || { echo "::error::prod-seo of run $NEW_RUN is not green"; exit 1; }
+          fi
 
       - uses: actions/checkout@v6
         with:
@@ -65,7 +85,7 @@ jobs:
       - name: Cloudflare token (read-only check)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }} # not a secret (infra/cloudflare/site-state.md)
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           [ -n "$CLOUDFLARE_API_TOKEN" ] || { echo "::error::secret CLOUDFLARE_API_TOKEN is missing in environment site-deploy"; exit 1; }
           [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_ACCOUNT_ID (variable or secret) is missing in environment site-deploy"; exit 1; }
@@ -79,43 +99,73 @@ jobs:
         with:
           node-version: 22
 
-      - name: Disk, bsdtar, dependencies
+      - name: Deploy tools only (wrangler; deploy scripts use node built-ins)
         run: |
-          df -h /
-          # Дві повні збірки ≈ 11 GB: прибираємо непотрібні раннеру набори паралельно з установкою.
-          ( sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift ) &
+          ver=$(node -p "require('./package.json').devDependencies.wrangler")
+          npm install --prefix "$RUNNER_TEMP/deploy-deps" --no-save --no-audit --no-fund "wrangler@$ver" > /dev/null
+          ln -s "$RUNNER_TEMP/deploy-deps/node_modules" node_modules
+          node node_modules/wrangler/bin/wrangler.js --version
           command -v bsdtar >/dev/null || sudo apt-get install -y -qq libarchive-tools >/dev/null
-          npm install -g pnpm@12.4.2
-          pnpm install --frozen-lockfile
-          wait
           df -h /
           echo "T_SETUP=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Live build record
+        run: |
+          mkdir -p live
+          found=
+          for id in $(gh run list -R "$REPO" -w deploy-site.yml --status success -L 20 --json databaseId -q '.[].databaseId'); do
+            rm -rf live/rec
+            gh run download "$id" -R "$REPO" -n deploy-watch -D live/rec > /dev/null 2>&1 || continue
+            f="live/rec/out-deploy/$TARGET/record.json"
+            [ -f "$f" ] || continue
+            if node scripts/site/live-record.mjs --check "$f" --env "$TARGET"; then cp "$f" live/record.json; found="deploy-site run $id"; break; fi
+          done
+          if [ -z "$found" ] && [ "$TARGET" = production ] && node scripts/site/live-record.mjs --check infra/cloudflare/live/production-prelaunch.json --env production; then
+            cp infra/cloudflare/live/production-prelaunch.json live/record.json; found="infra/cloudflare/live/production-prelaunch.json"
+          fi
+          if [ -n "$found" ]; then
+            echo "live build: record from $found"
+            echo "LIVE_ARGS=--previous-$TARGET-record live/record.json" >> "$GITHUB_ENV"
+          elif [ "$TARGET" = rehearsal ] && [ -n "$PREV_RUN" ]; then
+            echo "live build: no usable record; downloading run $PREV_RUN in full"
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+            df -h /
+            node scripts/site/fetch-package.mjs --run "$PREV_RUN" --out out-live
+            echo "LIVE_ARGS=--previous-rehearsal out-live" >> "$GITHUB_ENV"
+          else
+            echo "::error::no record of what the $TARGET host serves (and no previous_run_id for the mirror); nothing is deployed blind"
+            exit 1
+          fi
+          echo "T_LIVE=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: New build (artifacts of the new run)
         run: |
           node scripts/site/fetch-package.mjs --run "$NEW_RUN" --out out-new
-          echo "T_NEW=$(date +%s)" >> "$GITHUB_ENV"
-
-      - name: Live build (artifacts of the previous run)
-        run: |
-          node scripts/site/fetch-package.mjs --run "$PREV_RUN" --out out-live
           df -h /
-          echo "T_LIVE=$(date +%s)" >> "$GITHUB_ENV"
+          echo "T_NEW=$(date +%s)" >> "$GITHUB_ENV"
 
       - name: Deploy (two steps) with the watcher
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || 'e39d1720eb4bf4e31999f4fa85b45fe9' }} # not a secret (infra/cloudflare/site-state.md)
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID || secrets.CLOUDFLARE_ZONE_ID }}
         run: |
           mkdir -p watch
-          args=(--rehearsal-only --allow-branch --package out-new --previous-rehearsal out-live)
+          if [ "$TARGET" = production ]; then
+            origin=https://time2fest.com
+            args=(--production-only --package out-new $LIVE_ARGS)
+          else
+            origin=https://rehearsal.time2fest.com
+            args=(--rehearsal-only --allow-branch --package out-new $LIVE_ARGS)
+          fi
           if [ "$DRY_RUN" = true ]; then
             node scripts/site/deploy-site.mjs "${args[@]}" --dry-run
             code=$?
             echo "T_DEPLOY=$(date +%s)" >> "$GITHUB_ENV"
             exit $code
           fi
-          node scripts/site/deploy-watch.mjs --origin https://rehearsal.time2fest.com --pages /,/uk/ --duration 2400 --interval 2 \
+          # мітка сторінки — package-id збірки, де є всі її шматки (жива збірка й нова)
+          node scripts/site/deploy-watch.mjs --origin "$origin" --pages /,/uk/ --duration 2400 --interval 2 --builds "${LIVE_ARGS##* },out-new" \
             --log watch/deploy-watch.jsonl --until-file watch/done > watch/deploy-watch.txt 2>&1 &
           wpid=$!
           set +e
@@ -137,9 +187,9 @@ jobs:
           name: deploy-watch
           path: |
             watch/
-            out-deploy/rehearsal/record.json
+            out-deploy/*/record.json
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 90
 
       - name: Timings
         if: always()
@@ -147,10 +197,10 @@ jobs:
           d() { [ -n "$2" ] && [ -n "$1" ] && echo $(( $2 - $1 )) || echo "-"; }
           {
             echo "| phase | s |"; echo "|---|---|"
-            echo "| inputs, prod-seo, checkout, token | $(d "$T0" "$T_TOKEN") |"
-            echo "| disk, dependencies | $(d "$T_TOKEN" "$T_SETUP") |"
-            echo "| new build artifacts | $(d "$T_SETUP" "$T_NEW") |"
-            echo "| live build artifacts | $(d "$T_NEW" "$T_LIVE") |"
-            echo "| deploy (both steps, smoke, watcher) | $(d "$T_LIVE" "$T_DEPLOY") |"
+            echo "| inputs, run check, checkout, token | $(d "$T0" "$T_TOKEN") |"
+            echo "| deploy tools | $(d "$T_TOKEN" "$T_SETUP") |"
+            echo "| live build record | $(d "$T_SETUP" "$T_LIVE") |"
+            echo "| new build artifacts | $(d "$T_LIVE" "$T_NEW") |"
+            echo "| deploy (both steps, smoke, watcher) | $(d "$T_NEW" "$T_DEPLOY") |"
             echo "| total | $(d "$T0" "$(date +%s)") |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
