@@ -3,7 +3,7 @@
 /** Підписи статусу трансляції з одного джерела (`lib/prelaunch/broadcastStatus.ts`, пакет 6.7). */
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import { broadcastInfo, type BroadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
+import { broadcastInfo, type BroadcastInfo, type BroadcastStatus, type QuietLabel } from '@/lib/prelaunch/broadcastStatus';
 
 export interface BroadcastLabel extends BroadcastInfo {
   /** «Трансляція очікується · Телетрансляція», «Трансляція уточнюється», «Лише відлік». */
@@ -16,7 +16,7 @@ export interface BroadcastLabel extends BroadcastInfo {
 
 export function useBroadcastLabel(): {
   of: (iso: string, zoneId: string) => BroadcastLabel;
-  status: (s: BroadcastStatus) => string;
+  status: (s: BroadcastStatus | QuietLabel) => string;
 } {
   const t = useTranslations('prelaunch.broadcast');
   const tk = useTranslations('prefest.map.expected.kind');
@@ -30,6 +30,6 @@ export function useBroadcastLabel(): {
     },
     [t, tk],
   );
-  const status = useCallback((s: BroadcastStatus) => t(s), [t]);
+  const status = useCallback((s: BroadcastStatus | QuietLabel) => t(s), [t]);
   return { of, status };
 }

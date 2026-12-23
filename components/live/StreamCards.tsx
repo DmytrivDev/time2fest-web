@@ -44,6 +44,8 @@ import { canAddToRoom, RoomPageContext, useRoomToggle } from '@/components/room/
 import type { RoomTarget } from '@/stores/room';
 import { RoomAddConfirm } from './RoomAddConfirm';
 import { usePhone } from '@/lib/hooks/useMedia';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
+import { useNow } from '@/lib/time/TimeProvider';
 import s from './streamCards.module.css';
 
 const SLIDE = ':scope > li';
@@ -58,6 +60,8 @@ export interface CountdownCountry {
   city: string;
   href: string;
   midnightMs: number;
+  /** Пояс події - для статусу трансляції місця («уточнюється» замість «Лише відлік», рішення 2026-12-22). */
+  zoneId?: string;
 }
 
 export interface StreamCardsFilter {
@@ -306,6 +310,9 @@ function PhoneRow({ row, current, currentRow, showCountry, onSelect, onAddToRoom
 /** Країна без трансляції: обкладинка країни з «Відлік»; натиск — сторінка країни. */
 function CoverCard({ c, phone }: { c: CountdownCountry; phone: boolean }) {
   const t = useTranslations('liveCards.eventCard');
+  const tBroadcast = useTranslations('prelaunch.broadcast');
+  const now = useNow({ granularity: 'minute' });
+  const label = c.zoneId ? quietLabel(c.iso, c.zoneId, c.midnightMs, now) : 'countdown';
   const cover = (
     <span className={s.thumb} aria-hidden="true">
       <PostcardArt illustrationId={c.illustrationId} fill className={s.coverArt} />
@@ -330,7 +337,7 @@ function CoverCard({ c, phone }: { c: CountdownCountry; phone: boolean }) {
             <span className={s.title}>{c.city}</span>
             {country}
             <span className={s.meta}>
-              {t('type.countdownOnly')} · {formatClock(c.midnightMs)}
+              {label === 'countdown' ? t('type.countdownOnly') : tBroadcast(`chip.${label}`)} · {formatClock(c.midnightMs)}
             </span>
           </span>
         </NextLink>

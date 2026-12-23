@@ -3,16 +3,22 @@
 // Read at most once per 10 s per isolate; the memo keeps "absent" too, and concurrent requests share one read.
 import { parseSiteState, type SiteStateLike } from '../../../packages/contracts/src/siteGuard';
 import { siteBucketOf, type EdgeDeps, type EdgeEnv } from './env';
+import { shareOnce, type Slots } from './shareOnce';
 
 /** One bucket read per isolate per this window (NFR-4). */
 export const RED_BUTTON_MEMO_MS = 10_000;
 
-type Memo = { at: number; state: Promise<SiteStateLike | null> };
+/** The finished read only (never a promise of another request, see `shareOnce`). */
+type Memo = { at: number; state: SiteStateLike | null };
 let memo: Memo | undefined;
+const reading: Slots<SiteStateLike | null> = new Map();
+/** Past this a read of another request counts as lost. */
+const READ_BUDGET_MS = 1_000;
 
 /** Forgets the isolate memo (tests only: every test is a "fresh isolate"). */
 export function resetRedButtonMemo(): void {
   memo = undefined;
+  reading.clear();
 }
 
 function log(event: 'site/red-button-read-failed' | 'site/red-button-invalid'): void {
@@ -20,18 +26,20 @@ function log(event: 'site/red-button-read-failed' | 'site/red-button-invalid'): 
 }
 
 /** The valid red-button snapshot (with `outage: 'technical'`), or null when absent, unreadable or invalid. */
-export function redButtonState(
+export async function redButtonState(
   env: Pick<EdgeEnv, 'SITE_BUCKET' | 'R2_PREFIX'>,
   key: string,
   deps: Pick<EdgeDeps, 'now'>,
 ): Promise<SiteStateLike | null> {
   const site = siteBucketOf(env); // no bucket, or a missing/malformed prefix → never read (fail closed)
-  if (!site) return Promise.resolve(null);
+  if (!site) return null;
   const now = deps.now();
   if (memo && now >= memo.at && now - memo.at < RED_BUTTON_MEMO_MS) return memo.state;
-  const state = read(site.bucket, `${site.prefix}${key}`);
-  memo = { at: now, state };
-  return state;
+  return shareOnce(reading, key, READ_BUDGET_MS, async () => {
+    const state = await read(site.bucket, `${site.prefix}${key}`);
+    memo = { at: now, state };
+    return state;
+  });
 }
 
 async function read(bucket: NonNullable<EdgeEnv['SITE_BUCKET']>, key: string): Promise<SiteStateLike | null> {

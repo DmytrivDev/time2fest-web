@@ -19,7 +19,17 @@ export interface PassRefundAutoInput {
   readonly reason: RefundReason | null;
   /** The order's site language (default en). */
   readonly locale?: string | null | undefined;
+  /** SPEC-27: the letter names the Streamer Pass. */
+  readonly tier?: 'streamer' | null;
 }
+
+/** The plain product name of each language and the Streamer Pass one that replaces it. */
+const STREAMER_NAME: Readonly<Record<MailLocale, readonly [string, string]>> = {
+  uk: ['Новорічний пас', 'Пас для стрімера'],
+  en: ['New Year Pass', 'Streamer Pass'],
+  es: ['Pase de Año Nuevo', 'Pase de streamer'],
+  fr: ['Pass Nouvel An', 'Pass Streamer'],
+};
 
 const DOMAIN = 'mail.time2fest.com';
 const SUPPORT = 'support@time2fest.com';
@@ -107,12 +117,18 @@ const WORDS: Record<MailLocale, Words> = {
   },
 };
 
+function wordsOf(locale: MailLocale, reason: RefundReason, tier: PassRefundAutoInput['tier']) {
+  const w = WORDS[locale];
+  const named = (text: string) => (tier === 'streamer' ? text.replaceAll(...STREAMER_NAME[locale]) : text);
+  return { ...w, subject: named(w.subject), lead: named(w.lead), reasonText: named(w.reasons[reason]) };
+}
+
 export function passRefundAutoMail(input: PassRefundAutoInput): MailMessage {
   const id = passRefundAutoMailId(input.orderId);
   const locale = mailLocaleOf(input.locale);
-  const w = WORDS[locale];
+  const w = wordsOf(locale, input.reason ?? 'merchant', input.tier);
   const amount = moneyOf(input.priceCents, input.currency);
-  const reason = w.reasons[input.reason ?? 'merchant'];
+  const reason = w.reasonText;
   const text = [`${w.lead} ${w.amount}: ${amount}, ${w.order.toLowerCase()} ${input.orderId}.`, `${w.reason}: ${reason}`, w.how, '', `${w.support} ${SUPPORT}`].join('\n');
   const html = mailFrame({
     locale,

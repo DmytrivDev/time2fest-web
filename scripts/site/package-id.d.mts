@@ -1,0 +1,12 @@
+export declare const PACKAGE_ID_FILE: string;
+export declare const CARRIED_FILE: string;
+export declare const META_FILES: string[];
+export declare function walk(dir: string, prefix?: string): string[];
+export declare function cmp(a: string, b: string): number;
+export type PackageId = { commit: string; dirty: boolean; builtAt: string; files: number; sha256: string };
+export declare function fileSha256(file: string): string;
+export declare function packageHash(dir: string, o?: { skip?: Set<string>; fileHashes?: Map<string, string> }): { hash: string; files: number };
+export declare function writePackageId(dir: string, o: { commit: string; dirty?: boolean; builtAt?: string }): PackageId;
+export declare function readPackageId(dir: string): PackageId | null;
+export declare function verifyPackageId(dir: string, o?: { skip?: Set<string>; fileHashes?: Map<string, string> }): { ok: true; id: PackageId } | { ok: false; reason: string };
+export declare function gitState(cwd: string): { commit: string; dirty: boolean };

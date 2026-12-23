@@ -20,9 +20,11 @@ import { Flag } from '@/components/primitives/Flag';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { Tooltip } from '@/components/primitives/Tooltip';
 import type { PathPoint } from '@/lib/chat/authorPath';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { formatClock } from '@/lib/i18n/time';
 import { pointToPercent, type ZoneMapGeometry } from '@/lib/map/model';
 import './PathMap.css';
+import tone from './PathMapTone.module.css';
 
 export interface PathMapProps {
   points: readonly PathPoint[];
@@ -184,9 +186,10 @@ export function PathMap({ points: pointsProp, authorName, summary, geometry: geo
   return (
     <div
       ref={measure}
-      className={cn('t2f-pathmap relative w-full overflow-hidden rounded-md bg-surface', className)}
+      className={cn('t2f-pathmap relative w-full overflow-hidden rounded-md bg-surface', FULL_SITE_BUILD && tone.site, className)}
       style={{ aspectRatio: meta.width / meta.height, '--pm-k': k } as CSSProperties}
       data-locked={locked || undefined}
+      // Сайт свята — тон мапи як на time2fest.com (`PathMapTone.module.css`); демо — як було.
     >
       <svg viewBox={`0 0 ${meta.width} ${meta.height}`} aria-hidden="true" className={cn('absolute inset-0 block size-full', locked && 't2f-pathmap-locked')}>
         {geometry.zones.map((g) => (

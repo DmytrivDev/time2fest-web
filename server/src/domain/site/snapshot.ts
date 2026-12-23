@@ -37,7 +37,7 @@ export interface SnapshotInput {
   channels: SiteChannels;
 }
 
-/** The products of the snapshot, in key order. */
+/** The products of the snapshot, in key order: only the public keys (`pass:streamer` never, SPEC-27 [С2]). */
 export function productsOf(selections: ProductSelections): SiteProduct[] {
   return PRODUCT_KEYS.flatMap((key) => {
     const s = selections[key];

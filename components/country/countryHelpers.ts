@@ -46,13 +46,22 @@ export function scrollToPlayer() {
 export function nextAfter(data: Dataset, event: ScheduledEvent, now: Ms): ScheduledEvent | null {
   const slot = airSlots(data).find((s) => s.midnightMs > event.midnightMs);
   return slot
-    ? (pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId)?.event ?? null)
+    ? (pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId)?.event ?? null)
     : null;
 }
 
 /** Події сторінки (пояс, у США — регіон): події країни в поясі лише з міст сторінки; головна — перша. */
 export function pageEvents(data: Dataset, iso: string, page: Pick<CountryPageModel, 'zoneId' | 'cityIds'>): ScheduledEvent[] {
   return countryEventsInZone(data, iso, page.zoneId).filter((e) => page.cityIds.includes(e.cityId));
+}
+
+/**
+ * «Коли північ за моїм часом?» у питаннях сторінки країни (рішення 2026-12-22): до півночі поясу сторінки — `a`
+ * («настане»), від неї — `aPast` («настала»). Північ — події сторінки (сторінка поясу чи головний пояс основи), не першого
+ * поясу країни; невідомий час (`0`) — `a`.
+ */
+export function faqWhenKey(midnightMs: Ms | undefined, now: Ms): 'a' | 'aPast' {
+  return midnightMs !== undefined && now > 0 && now >= midnightMs ? 'aPast' : 'a';
 }
 
 /** `data-zone-option` вкладки: пояс; регіон США, що не головний у поясі, — `<пояс>@<регіон>`. */

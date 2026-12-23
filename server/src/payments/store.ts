@@ -16,6 +16,8 @@ export interface OrderRow {
   deviceId: string | null;
   email: string | null;
   productKey: 'pass';
+  /** SPEC-27: a Streamer Pass order; `null` = the plain pass. */
+  tier: 'streamer' | null;
   creemProductId: string;
   priceCents: number;
   currency: 'USD';
@@ -65,6 +67,7 @@ const COLUMNS: Record<keyof OrderRow, string> = {
   deviceId: 'device_id',
   email: 'email',
   productKey: 'product_key',
+  tier: 'tier',
   creemProductId: 'creem_product_id',
   priceCents: 'price_cents',
   currency: 'currency',
@@ -122,6 +125,7 @@ export type NewOrder = Pick<
   | 'accountId'
   | 'deviceId'
   | 'email'
+  | 'tier'
   | 'creemProductId'
   | 'priceCents'
   | 'priceVersion'
@@ -177,11 +181,11 @@ export const ordersStore: OrdersStore = {
     const res = await q.query(
       `INSERT INTO orders (id, client_id, subject, account_id, device_id, email, product_key, creem_product_id, price_cents,
          currency, price_version, status, consent_age18_at, consent_supply_at, consent_text_version, locale, return_path,
-         created_at, updated_at)
-       VALUES ($1, $2, $3, $4::uuid, $5, $6, 'pass', $7, $8, 'USD', $9, 'open', $10, $11, $12, $13, $14, $15, $15)
+         created_at, updated_at, tier)
+       VALUES ($1, $2, $3, $4::uuid, $5, $6, 'pass', $7, $8, 'USD', $9, 'open', $10, $11, $12, $13, $14, $15, $15, $16)
        ON CONFLICT (subject, client_id) DO NOTHING
        RETURNING ${SELECT}`,
-      [o.id, o.clientId, o.subject, o.accountId, o.deviceId, o.email, o.creemProductId, o.priceCents, o.priceVersion, o.consentAge18At, o.consentSupplyAt, o.consentTextVersion, o.locale, o.returnPath, o.createdAt],
+      [o.id, o.clientId, o.subject, o.accountId, o.deviceId, o.email, o.creemProductId, o.priceCents, o.priceVersion, o.consentAge18At, o.consentSupplyAt, o.consentTextVersion, o.locale, o.returnPath, o.createdAt, o.tier],
     );
     const raw = res.rows[0];
     return raw === undefined ? null : rowOf(raw);

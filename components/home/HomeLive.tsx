@@ -29,6 +29,8 @@ import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { localeTag } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { firstFrame } from '@/lib/scene/firstFace';
 import { createPortal } from 'react-dom';
 import { useChatLookup } from '@/components/chat/hooks/useChatLookup';
 import { useLiveChat } from '@/components/chat/hooks/useLiveChat';
@@ -48,12 +50,13 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { WIDE_SLOT_ID } from '@/components/primitives/Panel';
 import { useStreamPicker } from '@/components/live/ActionRow';
-import { useChatColumn, useTabletPortrait } from '@/components/shell/OverlayManager';
+import { useChatColumn } from '@/components/shell/OverlayManager';
+import { NowNextByScreen } from '@/components/live/NowNextByScreen';
 import { useLiveData, usePeopleNow } from '@/lib/api/hooks/live';
 import { useChatRooms } from '@/lib/api/hooks/chat';
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, RoomId } from '@/lib/data/types';
-import { formatClock, viewerTimeZone } from '@/lib/i18n/time';
+import { formatClock, formatViewerDate } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { festProgress, nowNextItems, scheduleNow } from '@/lib/live/homeData';
 import { mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
@@ -64,6 +67,10 @@ import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
 import home from '@/components/live/home.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
+import { FESTIVE_HERO_ON, homeAirStarted, useHeroAtMount } from '@/lib/live/festiveHome';
+import type { SiteData } from '@/lib/prelaunch/site';
+import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
+import { FestiveHeroLazy, FestiveSectionsLazy } from './FestiveHomeLazy';
 
 const CHAT_ROOMS = ['world'] as const;
 const PLAYER_TITLE_ID = 'player-title';
@@ -77,11 +84,13 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
   const first = data.zones[0];
   const last = data.zones[data.zones.length - 1];
   if (!first || !last) return {};
-  const firstCity = data.citiesById.get(first.representativeCityId);
-  const firstCountry = firstCity ? data.countriesByIso.get(firstCity.countryIso) : undefined;
+  // Обличчя першого поясу — одне джерело (`zoneRepresentative`).
+  const firstFace = zoneRepresentative(data, first.id);
+  const firstCountry = firstFace ? data.countriesByIso.get(firstFace.countryIso) : undefined;
   let date = '';
   try {
-    date = new Intl.DateTimeFormat(localeTag(SITE_LOCALE), { day: 'numeric', month: 'long', timeZone: viewerTimeZone() }).format(last.midnightMs);
+    // Пояс глядача ще невідомий (сайт свята, гідратація) — порожнє місце тієї ж ширини, не дата за UTC.
+    date = formatViewerDate(last.midnightMs, { locale: localeTag(SITE_LOCALE) });
   } catch {
     date = '';
   }
@@ -91,6 +100,9 @@ function progressEdges(data: Dataset): { startLabel?: string; endLabel?: string 
   };
 }
 
+/** Краї «Прогресу свята», поки пояс глядача невідомий: нерозривні пробіли — рядок тієї ж висоти без тексту. */
+const EDGES_PENDING = { startLabel: '\u00a0', endLabel: '\u00a0' } as const;
+
 function useNowNextData(now: Ms) {
   const schedule = useSchedule();
   const minute = Math.floor(now / 60_000) * 60_000;
@@ -99,7 +111,12 @@ function useNowNextData(now: Ms) {
   // Пояс глядача відомий лише в браузері: статичний HTML збирається в UTC, і «(UTC)» замість «(Kyiv)» давало помилку гідратації #418
   // (2026-12-07). До гідратації — без підпису поясу й країв прогресу.
   const hydrated = useHydrated();
-  const progress = useMemo(() => ({ ...festProgress(data, minute), ...(hydrated ? progressEdges(data) : {}) }), [data, minute, hydrated]);
+  // Краї — за часом глядача, тож лише після гідратації; до неї (повний сайт) — порожні підписи: рядок країв уже є і має
+  // ту саму висоту, тож «Прогрес свята» й усе під ним не з'їжджають на 21 px (2026-12-23). Демо — як було.
+  const progress = useMemo(
+    () => ({ ...festProgress(data, minute), ...(hydrated ? progressEdges(data) : FULL_SITE_BUILD ? EDGES_PENDING : {}) }),
+    [data, minute, hydrated],
+  );
   const zoneLabel = hydrated ? viewerCityLabel() : '';
   return { items, progress, zoneLabel };
 }
@@ -110,7 +127,11 @@ function useMapData() {
   return { mapModel, people };
 }
 
-export function HomeLive() {
+/**
+ * `festive` — мовні дані time2fest.com (`siteData`): святкова головна повного сайту — під живою частиною блоки головної
+ * time2fest.com (`FestiveHome`), жива мапа поясів — на місці їхньої мапи. Демо — без нього, як і було.
+ */
+export function HomeLive({ festive = null }: { festive?: SiteData | null } = {}) {
   const t = useTranslations('a11y');
   const tPlayer = useTranslations('player');
   const broadcast = useBroadcast();
@@ -118,7 +139,6 @@ export function HomeLive() {
   const now = useNow();
   const chatColumn = useChatColumn();
   // Планшет-портрет (`Tab-P-New`, 2026-11-10): структура телефона, «Зараз і далі» — сіткою карток.
-  const tabletPortrait = useTabletPortrait();
   const schedule = useSchedule();
   const eventId = current?.event.id ?? null;
 
@@ -178,13 +198,24 @@ export function HomeLive() {
     roomLabel: tChat('roomWorld'),
     panel: { country: airCountry ? { iso: airCountry.iso, name: airCountry.name.uk } : undefined, startInWorld: true },
   });
-  const map = (
+  const zoneMap = (
     // `id` — ціль «Перейти до мапи» і посилання-пропуску.
     <div id="zone-map">
       <ZoneMap {...mapModel} onToggleSchedule={passWindows.requestSchedule} />
     </div>
   );
-  const nowNext = (layout: 'carousel' | 'stack' | 'grid') => (
+  // Святкова головна (повний сайт): під живою частиною — блоки time2fest.com, мапа поясів — серед них, на своєму місці.
+  const Sections = festive ? FestiveSectionsLazy : null;
+  const map = Sections && festive ? <Sections site={festive} map={zoneMap} /> : zoneMap;
+  // Заголовок над плеєром (рішення 2026-12-22): лише до першої трансляції ефіру; вирішується раз на монтуванні (без
+  // стрибка під час перегляду). Рядок над заголовком з червоною крапкою - поки ефір справді показує трансляцію.
+  const airStarted = ready && homeAirStarted(air, data);
+  const heroAtMount = useHeroAtMount(ready, airStarted);
+  const FestiveHero = festive && FESTIVE_HERO_ON && heroAtMount ? FestiveHeroLazy : null;
+  const airOn = ready && air?.view === 'stream';
+  // Рамка плеєра в статичному HTML (2026-12-23): поки час невідомий — сцена обличчя першого поясу (до першої півночі).
+  const frameFirst = useMemo(() => (FULL_SITE_BUILD ? firstFrame(data) : null), [data]);
+  const nowNext = (layout: 'carousel' | 'stack' | 'grid', primary = true) => (
     <NowNext
       items={items}
       zoneLabel={zoneLabel}
@@ -196,7 +227,7 @@ export function HomeLive() {
       onScheduleLocked={passWindows.openPassInfoBoard}
       onGetPass={() => getPass()}
       airEventId={eventId}
-      id={NOW_NEXT_ID}
+      id={primary ? NOW_NEXT_ID : undefined}
       onSelectAir={() => {
         // Картка головного святкування: плеєр — знову ефір (заглушка чи відео), сторінка — вгору до плеєра.
         watch(null);
@@ -210,6 +241,8 @@ export function HomeLive() {
   return (
     <>
       <h1 className="sr-only">{city ? t('pageHeadingLive', { place: city }) : t('pageHeadingLive', { place: 'Time2Fest' })}</h1>
+      {/* Заголовок і пас time2fest.com — над блоком плеєра, не поверх нього (перемикач `FESTIVE_HERO_ON`). */}
+      {FestiveHero ? <FestiveHero live={airOn} /> : null}
       <PlayerBlock
         mode="broadcast"
         ready={ready}
@@ -229,6 +262,7 @@ export function HomeLive() {
         belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive && city ? { place: city, onSwitch: backToAir } : null}
+        frameFirst={frameFirst}
       />
 
       {chatColumn ? (
@@ -252,9 +286,10 @@ export function HomeLive() {
                 {tPlayer('peopleNowShort', { count: people })}
               </p>
             ) : null}
-            {nowNext(tabletPortrait ? 'grid' : 'stack')}
-            {map}
+            <NowNextByScreen render={nowNext} />
+            {Sections ? null : map}
           </div>
+          {Sections ? map : null}
           {chat.dock}
         </>
       )}

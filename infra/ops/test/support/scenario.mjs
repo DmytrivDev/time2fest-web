@@ -42,6 +42,7 @@ const dfOut = (kb) => `Filesystem 1024-blocks Used Available Capacity Mounted on
  *   running?: string | null,
  *   images?: string[],
  *   nodeImages?: string[],
+ *   origins?: boolean,
  * }} [o] `running` — образ, що зараз працює (і записаний у `current.env`); `env` — середовище вузла (типово `rehearsal`)
  */
 export function scenario(o = {}) {
@@ -66,6 +67,7 @@ export function scenario(o = {}) {
     /** Код `scripts/check-bundle.mjs` (S07-03). */ bundleScan: 0,
     /** @type {string | null} */ version: V_OLD,
     /** @type {string | null} */ saved: null,
+    /** Чи є в `centrifugo.env` вузла походження Centrifugo (SPEC-22b; без них deploy відмовляє). */ origins: o.origins ?? true,
   };
 
   const nodeDir = local ? path.join(stateRoot, `node-local-${env}`) : `/srv/t2f/${env}`;
@@ -81,6 +83,7 @@ export function scenario(o = {}) {
     } else remoteFiles.set(p, content);
   };
   if (st.running) writeAt(nodeFile('current.env'), `T2F_ENV=${env}\nT2F_SERVER_SHA=${st.running}\n`);
+  if (local && st.origins) writeAt(nodeFile('centrifugo.env'), 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=https://rehearsal.time2fest.com\n');
 
   /** @param {{ transport: string }} c */
   const imagesOf = (c) => (c.transport === 'local' ? st.localImages : st.nodeImages);
@@ -167,6 +170,7 @@ export function scenario(o = {}) {
       },
     },
     { match: ['sh', '-c', 'test ! -e "$1" || cat -- "$1"'], result: (c) => ({ stdout: readAt(c.argv[4]) }) },
+    { match: ['grep', '-q', '^CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=.'], result: () => ({ code: st.origins ? 0 : 1 }) },
     { match: ['grep', '-q'], result: { code: 1 } },
   ]);
 

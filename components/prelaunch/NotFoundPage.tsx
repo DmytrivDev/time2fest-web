@@ -11,7 +11,8 @@ import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteShell } from './SiteShell';
 import s from './site.module.css';
 
-function Body() {
+/** Вміст сторінки без оболонки: передстарт — у `SiteShell`, повний сайт — у `FestiveSitePage` (SPEC-22b). */
+export function NotFoundBody() {
   const t = useTranslations('prelaunch.notFound');
   const { site } = usePrefest();
   if (!site) return null;
@@ -37,7 +38,7 @@ function Body() {
 export function NotFoundPage({ site }: { site: SiteData }) {
   return (
     <SiteShell site={site} page="S-PL-404" langPath="/">
-      <Body />
+      <NotFoundBody />
     </SiteShell>
   );
 }

@@ -48,27 +48,41 @@ export function localizeSchedule(file: ScheduleFile, src: LocaleSources): Schedu
   };
 }
 
+type CatalogCountry = CountriesFile['countries'][number];
+
+/** «Як святкують» з розповіді набору (як `localizeDataset` передстарту); розповіді немає — без тексту й карток. */
+function storyHowTo(c: CatalogCountry, story: Story | undefined): CatalogCountry['howTo'] {
+  return story
+    ? {
+        ...c.howTo,
+        text: story.text,
+        traditions: story.traditions.map((t) => ({
+          ...t,
+          iconId: t.iconId ?? c.howTo.traditions.find((x) => x.id === t.id)?.iconId ?? 'fireworks',
+        })),
+      }
+    : { ...c.howTo, text: '', traditions: [] };
+}
+
 export function localizeCountries(file: CountriesFile, src: LocaleSources): CountriesFile {
   return {
     ...file,
-    countries: file.countries.map((c) => {
-      const story = src.stories[c.iso];
-      return {
-        ...c,
-        name: { uk: src.names.countries[c.iso] ?? c.name.uk },
-        howTo: story
-          ? {
-              ...c.howTo,
-              text: story.text,
-              traditions: story.traditions.map((t) => ({
-                ...t,
-                iconId:
-                  t.iconId ?? c.howTo.traditions.find((x) => x.id === t.id)?.iconId ?? 'fireworks',
-              })),
-            }
-          : { ...c.howTo, text: '', traditions: [] },
-      };
-    }),
+    countries: file.countries.map((c) => ({
+      ...c,
+      name: { uk: src.names.countries[c.iso] ?? c.name.uk },
+      howTo: storyHowTo(c, src.stories[c.iso]),
+    })),
+  };
+}
+
+/**
+ * Лише «Як святкують» з розповідей набору, назви — як у каталозі: українська повна збірка (SPEC-22b паритет) бере ті самі
+ * тексти, що time2fest.com (`data/prelaunch/content/uk.json`), а не старі з `data/countries.json`.
+ */
+export function localizeHowTo(file: CountriesFile, stories: Record<string, Story>): CountriesFile {
+  return {
+    ...file,
+    countries: file.countries.map((c) => ({ ...c, howTo: storyHowTo(c, stories[c.iso]) })),
   };
 }
 

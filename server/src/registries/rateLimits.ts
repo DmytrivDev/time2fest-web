@@ -10,14 +10,14 @@ export const GUEST_CREATE_ROW = 'auth-guest-create';
 export const GUEST_CREATE_IP48_ROW = 'auth-guest-create-ip48';
 
 export const rateLimitRegistry: readonly RateLimitRow[] = [
-  // Sign-in codes (SPEC-10 AC-9, [А4], [П-8], EC-7): 5 codes per 10 min per email key / device / client (ipDay) /
-  // IPv6 /48. Keyed rows (`checkKeyedLimit` in `auth/codeLimits.ts`, no route names them): `keys: []` because the
+  // Sign-in codes (SPEC-10 AC-9, [А4], [П-8], EC-7): 5 codes per 10 min per email key and per device,
+  // 30 per client (ipDay) and 150 per IPv6 /48 (owner 2026-12-23: a family, cafe or mobile carrier shares one address). Keyed rows (`checkKeyedLimit` in `auth/codeLimits.ts`, no route names them): `keys: []` because the
   // caller passes the key value. Reserved atomically before the send, given back only when nothing was sent (S10-01).
   // Refused if Redis is down (NFR-4).
   { key: 'auth-code-device', limit: 5, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },
   { key: 'auth-code-email', limit: 5, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },
-  { key: 'auth-code-ip', limit: 5, windowMs: 600_000, keys: ['ipDay'], onStoreDown: 'fail-closed' },
-  { key: 'auth-code-ip48', limit: 5, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },
+  { key: 'auth-code-ip', limit: 30, windowMs: 600_000, keys: ['ipDay'], onStoreDown: 'fail-closed' },
+  { key: 'auth-code-ip48', limit: 150, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },
   // Guests created on the first write (SPEC-10 AC-4, [Q2], [П-6]): 60 per 10 min per client; refused if Redis is down.
   { key: GUEST_CREATE_ROW, limit: 60, windowMs: 600_000, keys: ['ipDay'], onStoreDown: 'fail-closed' },
   // The same guests counted per IPv6 /48 (IPv4: /24) too, so rotating /64s inside one /48 does not multiply them
@@ -154,6 +154,16 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'stream-agent-propose', limit: 30, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
   // The stream agent's reads (SPEC-21a AC-37): 60 a minute per agent record, counted in this process if Redis is down.
   { key: 'stream-agent-read', limit: 60, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Streamer Pass (SPEC-27). Pictures: 10 uploads per 10 min per subject. Beats: one a minute per open page, a few tabs.
+  { key: 'streamer-avatar', limit: 10, windowMs: 600_000, keys: ['subject'], onStoreDown: 'memory' },
+  { key: 'streamer-beat', limit: 12, windowMs: 60_000, keys: ['subject'], onStoreDown: 'memory' },
+  // Invitation codes (31^8): the same limits as the gift link; the claim is refused if Redis is down.
+  { key: 'streamer-claim', limit: 10, windowMs: 60_000, keys: ['subject'], onStoreDown: 'fail-closed' },
+  { key: 'streamer-claim-ip-day', limit: 30, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
+  { key: 'streamer-lookup', limit: 20, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  { key: 'streamer-lookup-day', limit: 200, windowMs: 86_400_000, keys: [], onStoreDown: 'memory' },
+  // The own card, per subject AND per device (a read without a session never falls into one shared bucket).
+  { key: 'streamer-me', limit: 60, windowMs: 60_000, keys: ['subject', 'device'], onStoreDown: 'memory' },
   // The support contact form (`POST /api/support/contact`): 3 per 10 min and 10 per UTC day per client (ipDay) and per
   // email key (HMAC, never the address). Keyed rows (counted by the handler); refused if Redis is down (each pass sends a
   // mail to support). The address rows run before the bot checks, the email rows after them.

@@ -32,7 +32,8 @@ describe('Форма «Допомоги» (пакет 4.21)', () => {
     const { container } = renderForm(locale);
     expect(container.querySelector('[data-help-form]')).not.toBeNull();
     expect(container.querySelectorAll('[data-help-form] button[aria-pressed]')).toHaveLength(HELP_TOPICS.length);
-    expect(container.querySelector('a[href="/privacy/"]')).not.toBeNull();
+    // `next/link` у тестах без `trailingSlash` знімає кінцеву скісну — збірка її лишає (SPEC-22b).
+    expect(container.querySelector('a[href^="/privacy"]')).not.toBeNull();
     expect(errors.filter((e) => e.includes('MISSING_MESSAGE'))).toEqual([]);
   });
 

@@ -23,6 +23,7 @@ import { GROUP_ORDER, scheduleCountry, type CountryGroup, type ScheduleCountry }
 import { useNow } from '@/lib/time/TimeProvider';
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { ScheduleCountryCard } from './ScheduleCountryCard';
 import s from './schedule.module.css';
 import { useSchedule } from '@/lib/api/hooks/auth';
@@ -78,7 +79,16 @@ export function ZoneCountriesPanel({ zoneId, onToggle }: { zoneId: string; onTog
   // Передстарт (6.7): заголовки груп — статуси одного джерела («Трансляція очікується / уточнюється», «Лише відлік»).
   const label: Record<CountryGroup, string> = IS_PRELAUNCH_BUILD
     ? { live: t('live'), main: broadcast.status('expected'), webcam: t('webcam'), tbc: broadcast.status('tbc'), countdown: broadcast.status('countdown') }
-    : { live: t('live'), main: t('main'), webcam: t('webcam'), tbc: t('countdown'), countdown: t('countdown') };
+    : FULL_SITE_BUILD
+      ? // Повний сайт: країни без джерела — статуси одного джерела, як на time2fest.com; «Головне святкування» — коли джерело є.
+        {
+          live: t('live'),
+          main: countries.some((c) => c.group === 'main' && !c.byStatus) ? t('main') : broadcast.status('expected'),
+          webcam: t('webcam'),
+          tbc: broadcast.status('tbc'),
+          countdown: broadcast.status('countdown'),
+        }
+      : { live: t('live'), main: t('main'), webcam: t('webcam'), tbc: t('countdown'), countdown: t('countdown') };
   return (
     <div className={s.panel} data-schedule-zone={zoneId}>
       {countries.length >= SEARCH_FROM ? (
@@ -146,7 +156,7 @@ export function ScheduleReplaceContent({
     .filter((c): c is ScheduleCountry => !!c);
   const broadcast = useBroadcastLabel();
   const stateOf = (c: ScheduleCountry) =>
-    IS_PRELAUNCH_BUILD
+    IS_PRELAUNCH_BUILD || c.byStatus
       ? broadcast.of(c.iso, c.zoneId).text
       : c.group === 'live' ? tZone('live') : c.group === 'main' ? tType('main') : c.group === 'webcam' ? tType('webcam') : tType('countdownOnly');
   return (

@@ -92,3 +92,11 @@ export function useTimeReady(): boolean {
     () => false,
   );
 }
+
+/**
+ * Як `useViewerZoneKnown` сайту свята (`lib/time/TimeProvider.tsx`): передстартовий сайт пише «за UTC», доки пояс
+ * невідомий, і заглушки часу не має, тож пояс для нього «відомий» завжди.
+ */
+export function useViewerZoneKnown(): boolean {
+  return true;
+}

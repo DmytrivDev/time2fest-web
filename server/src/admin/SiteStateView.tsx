@@ -6,12 +6,13 @@
  * pause, price); without it both parts render. Toast switches and toast products stay in the data but are not
  * shown: there are no toasts this season (owner decision 2026-11-26).
  */
-import type { ProductKey, SiteState } from '@time2fest/contracts';
+import type { SiteState } from '@time2fest/contracts';
+import type { SaleKey } from '../domain/site/products';
 import { SITE_PRODUCT_LABELS, SITE_SWITCH_HINTS, SITE_SWITCH_LABELS, SITE_TEXT } from './messages';
 
 export interface SiteProductOption {
   id: string;
-  key: ProductKey;
+  key: SaleKey;
   price: { amount: number; currency: string };
 }
 
@@ -24,7 +25,7 @@ export interface SiteStateViewProps {
   paymentsPause: 'manual' | 'auto' | null;
   products: readonly SiteProductOption[];
   /** The chosen product id by key. */
-  selections: Readonly<Partial<Record<ProductKey, { productId: string }>>>;
+  selections: Readonly<Partial<Record<SaleKey, { productId: string }>>>;
   part?: SitePart;
   reason?: string;
   room?: string;
@@ -32,13 +33,13 @@ export interface SiteStateViewProps {
   onReason?: (v: string) => void;
   onRoom?: (v: string) => void;
   onSwitch?: (key: string, value: boolean, extra?: Extra) => void;
-  onProduct?: (key: ProductKey, productId: string) => void;
+  onProduct?: (key: SaleKey, productId: string) => void;
 }
 
 type BooleanKey = 'chat' | 'pass' | 'passGift' | 'payments' | 'viewersMap' | 'viewersCount' | 'passOffer';
 const SITE_KEYS: readonly BooleanKey[] = ['chat', 'viewersMap', 'viewersCount'];
 const PAYMENT_KEYS: readonly BooleanKey[] = ['pass', 'passGift', 'passOffer', 'payments'];
-const PRODUCT_KEYS: readonly ProductKey[] = ['pass'];
+const PRODUCT_KEYS: readonly SaleKey[] = ['pass', 'pass:streamer'];
 const PAUSE: Record<string, string> = { manual: SITE_TEXT.pauseManual, auto: SITE_TEXT.pauseAuto };
 
 const money = (m: { amount: number; currency: string }) => `${m.currency === 'USD' ? '$' : `${m.currency} `}${(m.amount / 100).toFixed(2)}`;

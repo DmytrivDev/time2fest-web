@@ -6,12 +6,13 @@ import type { CelebrationType, Dataset, Ms, ScheduledEvent } from '@/lib/data/ty
 import { countryEventsInZone, countryStreamRows, type StreamRowData } from '@/lib/live/countryData';
 // Чистий модуль (той самий `countryHref`, що перевидає BroadcastController): без плеєра й шва в графі імпортів.
 import { countryHref } from '@/lib/live/countryHref';
-import { broadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
+import { broadcastInfo, quietLabel, type BroadcastStatus, type QuietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 
 const PRELAUNCH_GROUP: Record<BroadcastStatus, CountryGroup> = { expected: 'main', tbc: 'tbc', countdown: 'countdown' };
 
-/** `tbc` — «Трансляція уточнюється»: лише на передстарті (6.7), де групу дає `broadcastInfo`. */
+/** `tbc` — «Трансляція уточнюється»: там, де групу дає `broadcastInfo` (передстарт 6.7; повний сайт — поки немає джерела). */
 export type CountryGroup = 'live' | 'main' | 'webcam' | 'tbc' | 'countdown';
 export const GROUP_ORDER: readonly CountryGroup[] = ['live', 'main', 'webcam', 'tbc', 'countdown'];
 
@@ -27,6 +28,13 @@ export interface ScheduleCountry {
   /** Головне місто (чи «місто · місце» трансляції). */
   place: string;
   group: CountryGroup;
+  /** Група й підпис — зі статусу трансляції одного джерела (`lib/prelaunch/broadcastStatus`): «Очікується / Уточнюється / Лише відлік». */
+  byStatus?: boolean;
+  /**
+   * Північ минула, а трансляції в даних немає (рішення 2026-12-22, `quietLabel`): «Лише відлік» (`countdown`: Росія,
+   * Білорусь) чи «Без трансляції» (`none`, решта). Підпис - `prelaunch.broadcast.<quiet>`.
+   */
+  quiet?: Extract<QuietLabel, 'none' | 'countdown'> | null;
   /** Рядок трансляції для мініатюри й підпису; `null` — лише відлік. */
   row: StreamRowData | null;
   midnightMs: Ms;
@@ -53,9 +61,17 @@ export function scheduleCountry(data: Dataset, iso: string, zoneId: string, now:
   // 2026-11-06: Аргентина не «Лише відлік»); подія-вебкамера — «Вебкамера»; лише відлік — тільки для `countdown-only`.
   const byType: CountryGroup = main.type === 'main' || main.type === 'tv' ? 'main' : main.type === 'webcam' ? 'webcam' : 'countdown';
   // Передстарт (6.7): група — зі статусу трансляції одного джерела (очікується → `main`, уточнюється → `tbc`, лише відлік).
-  const group: CountryGroup = IS_PRELAUNCH_BUILD
+  // Повний сайт (SPEC-22b паритет D): так само, поки в даних немає жодного джерела й північ ще попереду; є джерело — його стан.
+  // Після півночі без трансляції в даних - `quietLabel`: «Лише відлік» лише для Росії й Білорусі, решта «Без трансляції».
+  const label = quietLabel(iso, zoneId, main.midnightMs, now);
+  const ahead = !(now > 0 && now >= main.midnightMs);
+  const byStatus = (IS_PRELAUNCH_BUILD || (FULL_SITE_BUILD && rows.length === 0)) && ahead;
+  const quiet = (IS_PRELAUNCH_BUILD || FULL_SITE_BUILD) && rows.length === 0 && !ahead ? (label === 'countdown' ? 'countdown' : 'none') : null;
+  const group: CountryGroup = byStatus
     ? PRELAUNCH_GROUP[broadcastInfo(iso, zoneId).status]
-    : live ? 'live' : mainRow ? 'main' : rows.length ? 'webcam' : byType;
+    : quiet
+      ? 'countdown'
+      : live ? 'live' : mainRow ? 'main' : rows.length ? 'webcam' : byType;
   const city = data.citiesById.get((row ? data.eventsById.get(row.eventId) : main)?.cityId ?? main.cityId);
   return {
     iso,
@@ -66,6 +82,8 @@ export function scheduleCountry(data: Dataset, iso: string, zoneId: string, now:
     eventId: row?.eventId ?? main.id,
     place: row?.title ?? city?.name.uk ?? '',
     group,
+    byStatus,
+    quiet,
     row,
     midnightMs: main.midnightMs,
     popularity: country.popularity,

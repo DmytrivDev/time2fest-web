@@ -12,7 +12,7 @@
  * `status` / `cancel` / `openList` — only the order's subject, its account, its device; anything else is the one
  * `notFound()` body (AC-26). Emails are never logged.
  */
-import type { CheckoutSession, Order } from '@time2fest/contracts';
+import type { CheckoutSession, Money, Order, Product } from '@time2fest/contracts';
 import type { ApiFailure, ApiSuccess } from '../endpoints/types';
 import { consentRecord, orderLocale } from '../domain/payments/consent';
 import { giftTextsOf } from '../domain/gifts/text';
@@ -55,6 +55,8 @@ export interface PaymentsServiceDeps {
    * Absent → a start with `gift` is `validation/invalid-input`.
    */
   gifts?: Pick<GiftsService, 'create' | 'byOrder'>;
+  /** SPEC-27: absent → a start with `tier: 'streamer'` is `validation/invalid-input`. */
+  streamers?: { isStreamer(accountId: string): Promise<boolean> };
   newId(): string;
   store?: OrdersStore;
   log: { warn(fields: Record<string, unknown>): void };
@@ -69,6 +71,7 @@ export interface StartInput {
   /** The client's daily fingerprint (the card-testing tightening counts it too). */
   ipDay?: string | undefined;
   body: {
+    product?: Product | undefined;
     returnPath: string;
     clientId: string;
     priceVersion: number;
@@ -97,7 +100,7 @@ export function toWire(row: OrderRow): Order {
   return {
     id: row.id,
     clientId: row.clientId,
-    product: { kind: 'pass' },
+    product: row.tier === 'streamer' ? { kind: 'pass', tier: 'streamer' } : { kind: 'pass' },
     status: wireStatus(row),
     price: { amount: row.priceCents, currency: row.currency },
     priceVersion: row.priceVersion,
@@ -129,6 +132,8 @@ export interface PaymentsService {
    */
   signInGate(input: Pick<StartInput, 'subject' | 'subjectKind'>): Promise<Result<string>>;
   start(input: StartInput): Promise<Result<CheckoutSession>>;
+  /** SPEC-27 [С2]: the Streamer Pass price while it is really on sale (the conditions of `start`), else `null`. */
+  streamerSale(): Promise<{ price: Money; priceVersion: number } | null>;
   status(id: string, viewer: OrderViewer): Promise<Result<Order>>;
   cancel(id: string, viewer: OrderViewer): Promise<Result<Order>>;
   openList(viewer: OrderViewer): Promise<Result<Order[]>>;
@@ -213,10 +218,10 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
   }
 
   /** The sale is open: before the sale end, both switches on, a pass selected, a Creem client (AC-10, AC-11). */
-  async function saleOpen(now: number): Promise<{ selection: NonNullable<SiteRecord['productSelections']['pass']>; creem: CreemPort } | null> {
+  async function saleOpen(now: number, tier: OrderRow['tier']): Promise<{ selection: NonNullable<SiteRecord['productSelections']['pass']>; creem: CreemPort } | null> {
     if (now >= deps.saleEnd()) return null;
     const record = await deps.site();
-    const selection = record.productSelections.pass;
+    const selection = record.productSelections[tier === 'streamer' ? 'pass:streamer' : 'pass'];
     const creem = deps.creem();
     if (!record.switches.payments || !record.switches.pass || selection === undefined || creem === undefined) return null;
     return { selection, creem };
@@ -226,7 +231,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     if (wireStatus(row) === 'paid' || row.status === 'refunded') return fail('conflict', 'pass-owned');
     if (row.status !== 'open' && row.status !== 'pending') return fail('conflict');
     // A repeat never bypasses a pause or the sale end (S17-09): no payable URL, no new session while off.
-    const open = await saleOpen(deps.now());
+    const open = await saleOpen(deps.now(), row.tier ?? null);
     if (open === null) return PAYMENTS_OFF;
     return row.status === 'pending' ? resume(row, open.creem) : createSession(row, origin, open.creem);
   }
@@ -253,6 +258,11 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
     flagRefund,
     signInGate,
 
+    async streamerSale() {
+      const open = await saleOpen(deps.now(), 'streamer');
+      return open === null ? null : { price: { amount: open.selection.price.amount, currency: open.selection.price.currency }, priceVersion: open.selection.priceVersion };
+    },
+
     async start({ subject, subjectKind, device, origin, ipDay, body, userAgent }) {
       const db = await deps.db();
       // SPEC-19 AC-22: first, before any insert or Creem call; AC-23: the order email is the account's own.
@@ -265,11 +275,14 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
       // SPEC-26 [Г3]: a gift needs the gifts port; its name and signature are optional (owner 2026-12-19).
       const texts = body.gift === undefined ? null : giftTextsOf(body.gift);
       if (body.gift !== undefined && deps.gifts === undefined) return fail('validation', 'invalid-input');
+      // SPEC-27 [С4]: the Streamer Pass is never a gift.
+      const tier: OrderRow['tier'] = body.product?.tier === 'streamer' ? 'streamer' : null;
+      if (tier !== null && (body.gift !== undefined || deps.streamers === undefined)) return fail('validation', 'invalid-input');
 
       const prior = await store.byClient(db, subject, body.clientId);
       if (prior !== null) return existing(prior, origin);
 
-      const open = await saleOpen(now);
+      const open = await saleOpen(now, tier);
       if (open === null) return PAYMENTS_OFF;
       const { selection, creem } = open;
       if (body.priceVersion !== selection.priceVersion) return fail('conflict', 'price-changed');
@@ -281,7 +294,10 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
 
       // S17-02: only the caller's own holdings answer `pass-owned` (the device's, the account's, the account's own email).
       // SPEC-26 [Г2]: a gift is bought for somebody else — the buyer's own pass does not matter.
-      if (texts === null) {
+      // SPEC-27 [С4]: the owner of a plain pass may buy the Streamer Pass; only an active streamer already has it.
+      if (tier !== null) {
+        if (await deps.streamers!.isStreamer(accountId)) return fail('conflict', 'pass-owned');
+      } else if (texts === null) {
         if ((await deps.passes.view({ accountId, device })).hasPass) return fail('conflict', 'pass-owned');
         if (await deps.passes.passOwnedByEmail(email)) return fail('conflict', 'pass-owned');
       }
@@ -293,6 +309,7 @@ export function createPaymentsService(deps: PaymentsServiceDeps): PaymentsServic
         accountId,
         deviceId: device,
         email,
+        tier,
         creemProductId: selection.productId,
         priceCents: selection.price.amount,
         priceVersion: selection.priceVersion,

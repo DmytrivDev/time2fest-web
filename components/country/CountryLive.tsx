@@ -55,6 +55,7 @@ import { countryZoneEvents } from '@/lib/schedule/countryZone';
 import { useRatingBoard } from '@/lib/api/hooks/rating';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
+import { quietLabel, type QuietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { eventTitle } from '@/components/live/Caption';
 import home from '@/components/live/home.module.css';
 import styles from '@/components/live/live.module.css';
@@ -68,6 +69,22 @@ import { FocusFromUrl } from './FocusFromUrl';
 import { useCountryPlayer } from './useCountryPlayer';
 import { useCountryStreams } from './useCountryStreams';
 import { streamTitleOf } from '@/lib/live/streamTitle';
+import { countryHeading, prefestCountryState, type CountryKit } from '@/lib/data/countryKit';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { mainPage } from '@/lib/pages/countryPages';
+import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
+import { sceneFile } from '@/lib/prelaunch/kits';
+import { eventKitScene, preloadKitScene } from '@/components/player/KitArt';
+import { KitScheduleArt } from '@/components/schedule/KitScheduleArt';
+import { CountryActionsLazy, CountryNeighboursLazy, CountryPrefestCrumbsLazy, ExpectedCardsLazy } from './CountryPrefestLazy';
+
+const QUIET_HEAD: Record<QuietLabel, 'streamExpected' | 'streamTbc' | 'streamNone' | 'countdownOnly'> = {
+  expected: 'streamExpected',
+  tbc: 'streamTbc',
+  none: 'streamNone',
+  countdown: 'countdownOnly',
+};
 
 const PLAYER_TITLE_ID = 'player-title';
 
@@ -75,11 +92,21 @@ const PLAYER_TITLE_ID = 'player-title';
  * `pageSlug` — сторінка поясу/регіону з адреси (SPEC-24, `/country/<країна>/<пояс>/`); без нього — сторінка країни з одним
  * поясом. Вкладки — посилання на сторінки країни (`aria-current` на цій).
  */
-export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: string | null }) {
+export function CountryLive({
+  iso,
+  pageSlug = null,
+  kit,
+}: {
+  iso: string;
+  pageSlug?: string | null;
+  /** Набір сторінки (повний сайт, SPEC-22b паритет): розповідь поясу й фото «Як святкувати»; демо — немає. */
+  kit?: CountryKit;
+}) {
   const tc = useTranslations('country');
   const tHead = useTranslations('country.header');
   const tChat = useTranslations('chat');
   const tPlayer = useTranslations('player');
+  const tPl = useTranslations('prelaunch.country');
   const data = useLiveData();
   const country = data.countriesByIso.get(iso)!;
   const chatColumn = useChatColumn();
@@ -92,6 +119,9 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
     pages, page, zoneId, mainEvent, playing, playingOurs, countdown, shownEvent, current, currentSource, currentStreamId,
     next, phase, expected, select, setMode, addToRoom, watchAgain, switchToMain, mainLive, mainCity, onUrlFocus,
   } = useCountryPlayer({ data, iso, country, now, known, minute, pageSlug });
+  // Сцена сторінки (сцена відліку чи сцена під відео, поки воно вантажиться) — `<link rel="preload">` уже в статичному
+  // HTML: на холодному відкритті картинка не чекає всього JS (2026-12-22). Демо й передстарт — нічого.
+  preloadKitScene(eventKitScene(mainEvent?.id, data), '100vw');
 
   // Присутність для штампа: подія, яку сторінка показує зараз (FR-060, `presenceSource: 'country'`): трансляція, що грає
   // (своя країна чи обрана вручну), інакше головна подія вибраного поясу. Штамп іде країні того, що дивляться (2026-11-16).
@@ -108,6 +138,12 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
     useCountryStreams({ data, iso, zoneId, cityIds: page?.cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows });
   const recording = !!shownEvent && known && eventStatus(now, shownEvent) === 'recording';
   const after = !!mainEvent && known && now >= stampGrantedAt(mainEvent.midnightMs);
+  // Повний сайт (SPEC-22b паритет): до свята чи поки в країни немає трансляцій — сторінка як на time2fest.com (крихти, ряд
+  // дій `CountryActions`, «Трансляції - очікуються»); з трансляціями — живі блоки. Демо (без набору) — як було.
+  const firstMidnightMs = useMemo(() => Math.min(...data.zones.map((z) => z.midnightMs)), [data]);
+  const prefest = FULL_SITE_BUILD && kit
+    ? prefestCountryState({ minute: known ? minute : 0, firstMidnightMs, after, streams: countryRows.length })
+    : { on: false, beforeFest: false };
 
   // Графік: запис «країна + пояс» (той самий, що в календариків головної); без пасу — вікно пасу.
   const scheduleIds = useMemo(
@@ -131,15 +167,35 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
     // США (регіони, рішення власника В13): усі регіони в одному ряду, групи за поясом з розділювачем «UTC−5».
     const grouped = pages.some((p) => p.regionId);
     return pages.flatMap((p) => {
-      const o = pageOption(data, iso, p, titleOf(p), minute, (n) => (n ? tHead('streamsCount', { count: n }) : tHead('countdownOnly')), grouped);
-      return o ? [o] : [];
+      // Без трансляцій у даних: «лише відлік» - лише де її точно не буде; інакше «трансляція очікується / уточнюється»,
+      // після півночі - «без трансляції» (`quietLabel`).
+      const empty = () => {
+        const label = quietLabel(iso, p.zoneId, data.zonesById.get(p.zoneId)?.midnightMs ?? 0, minute);
+        return tHead(QUIET_HEAD[label]);
+      };
+      const o = pageOption(data, iso, p, titleOf(p), minute, (n) => (n ? tHead('streamsCount', { count: n }) : empty()), grouped);
+      if (!o) return [];
+      // До свята — без «N трансляцій / лише відлік» у вкладці (як на time2fest.com): трансляцій ще немає ніде.
+      if (prefest.beforeFest) delete o.note;
+      return [o];
     });
-  }, [pages, data, iso, minute, tHead, titleOf]);
+  }, [pages, data, iso, minute, tHead, titleOf, prefest.beforeFest]);
   const selectedOption = zoneOptions?.find((o) => o.href === page?.path)?.id;
   // Сторінка неосновного поясу/регіону: у заголовку — «Сідней · Австралія» (той самий вигляд, що в назві дій сторінки).
   const headingName = page && !page.main ? `${titleOf(page)} · ${country.name.uk}` : country.name.uk;
   const region = regionOf(page?.regionId);
   const zone = zoneId ? data.zonesById.get(zoneId) : undefined;
+  // Заголовок, як на time2fest.com: «Новий рік у Японії» (рядок країни й H1); демо — назва країни й `pageHeading`.
+  const pageTitle = page && !page.main ? titleOf(page) : undefined;
+  const title2fest =
+    kit && page
+      ? countryHeading((k, v) => tPl(k, v), kit, {
+          main: page.main,
+          countryName: country.name.uk,
+          pageTitle: pageTitle ?? country.name.uk,
+          season: SEASON_VALUES,
+        })
+      : null;
   // Чіп рейтингу біля назви — після півночі, якщо головне святкування вже в «Рейтингу святкувань».
   const { state: ratingBoardState } = useRatingBoard(minute);
   const ratingRow = useMemo(
@@ -153,6 +209,7 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
       after={after}
       zones={zoneOptions}
       selectedZoneId={selectedOption}
+      {...(title2fest ? { displayName: title2fest.heading } : {})}
       inSchedule={inSchedule}
       onToggleSchedule={toggleSchedule}
       rating={ratingRow ? { score: ratingRow.score, place: ratingRow.place } : undefined}
@@ -209,8 +266,51 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
       hasPass={hasPass}
       passWindows={passWindows}
       getPass={getPass}
+      kit={kit}
+      {...(prefest.on && ExpectedCardsLazy && kit && zone && page
+        ? {
+            expected: (
+              <ExpectedCardsLazy
+                country={country.name.uk}
+                kinds={kit.expectedKinds}
+                city={data.citiesById.get(page.cityIds[0] ?? '')?.name.uk ?? country.name.uk}
+                photo={kit.photo}
+                illustrationId={country.illustrationId}
+                midnightMs={zone.midnightMs}
+              />
+            ),
+          }
+        : {})}
+      hideNowNext={prefest.on && prefest.beforeFest}
+      {...(kit && CountryNeighboursLazy && zoneId
+        ? { neighbours: <CountryNeighboursLazy data={data} iso={iso} zoneId={zoneId} className={styles.pad} /> }
+        : {})}
     />
   );
+  // Крихти — поки на місці відео не трансляція (правило власника 2026-11-18, `showCountryCrumbs`), як на time2fest.com.
+  const player = useOptionalPlayer();
+  const videoOn = player?.selection?.kind === 'source' && !!player.videoId;
+  const crumbs =
+    kit && CountryPrefestCrumbsLazy && !videoOn ? (
+      <CountryPrefestCrumbsLazy
+        countryName={country.name.uk}
+        pageTitle={pageTitle}
+        mainPath={mainPage(pages)?.path}
+        className={cn(styles.pad, 'pb-3')}
+      />
+    ) : null;
+  // Ряд дій time2fest.com під сценою (графік, інші країни поясу, кімната, поділитись) — до трансляцій країни.
+  const countryActions =
+    prefest.on && CountryActionsLazy && zone ? (
+      <CountryActionsLazy
+        iso={iso}
+        zoneId={zone.id}
+        midnightMs={zone.midnightMs}
+        title={pageTitle ? `${pageTitle} · ${country.name.uk}` : country.name.uk}
+        sceneSrc={page ? sceneFile(iso, page.zoneId, page.main, page.main || page.zoneMain ? undefined : (page.regionId ?? undefined))?.src : undefined}
+        className={styles.pad}
+      />
+    ) : null;
 
   const chat = useLiveChat({
     chatColumn,
@@ -229,8 +329,10 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
         <FocusFromUrl onFocus={onUrlFocus} />
       </Suspense>
       {/* `data-skeleton` — поки час не відомий (статичний HTML до гідратації): той самий маркер, що в `loading.tsx` (2026-11-10). */}
+      {FULL_SITE_BUILD && kit ? <KitScheduleArt /> : null}
+      {crumbs}
       <h1 className="sr-only" data-skeleton={known ? undefined : 'country'}>
-        {tc('pageHeading', { country: headingName })}
+        {title2fest ? title2fest.h1 : tc('pageHeading', { country: headingName })}
       </h1>
       {header}
       {/* Регіон США з частиною штату в сусідньому поясі (AC-14): примітка — у сцені під назвою місця (висота як на master). */}
@@ -240,6 +342,7 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
           return tc('zone.splitState', { state: x.names[SITE_LOCALE], zone: z ? utcLabel(z.offsetMinutes) : x.zoneId });
         })}
         mode="remote"
+        hideActions={prefest.on}
         ready={known && (!playing || playingOurs)}
         phase={phase}
         current={current}
@@ -260,6 +363,7 @@ export function CountryLive({ iso, pageSlug = null }: { iso: string; pageSlug?: 
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive ? { place: mainCity, onSwitch: switchToMain } : null}
       />
+      {countryActions}
 
       {chatColumn ? (
         <>

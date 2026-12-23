@@ -40,6 +40,7 @@ import { useNow } from '@/lib/time/TimeProvider';
 import pg from './site.module.css';
 import r from './roomInfo.module.css';
 import { kitSceneFor } from './KitScene';
+import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
 import { SiteShell } from './SiteShell';
 
@@ -232,6 +233,9 @@ function Body() {
                       artWide={w.scene?.wide}
                       artNode={isRasterScene(w.scene) ? <RasterSceneArt scene={w.scene} sizes="(max-width: 768px) 100vw, 40vw" /> : undefined}
                       traditions={false}
+                      // Підпис сцени - за статусом місця (рішення 2026-12-22): не обіцяємо трансляції там, де вона уточнюється.
+                      streamStatus={broadcastInfo(w.iso, w.zone.id).status}
+                      statusNote={false}
                       className="aspect-video"
                     />
                   }

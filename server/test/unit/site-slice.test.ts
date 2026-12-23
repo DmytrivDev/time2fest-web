@@ -33,11 +33,12 @@ describe('SiteStateView', () => {
     expect(out).not.toContain('<select');
   });
 
-  it('shows only the pass select with its options when the port lists products (no toasts this season)', () => {
+  it('shows the pass and Streamer Pass selects with their options when the port lists products (no toasts this season)', () => {
     const out = html({ ...base, products: fake, selections: { pass: { productId: 'pass-b' } } });
     expect(out).not.toContain('Товарів ще немає');
-    expect(out.match(/<select/g)).toHaveLength(1);
+    expect(out.match(/<select/g)).toHaveLength(2);
     expect(out).toContain('data-testid="product-pass"');
+    expect(out).toContain('data-testid="product-pass:streamer"');
     for (const key of ['toast:2', 'toast:5', 'toast:10']) expect(out).not.toContain(`data-testid="product-${key}"`);
     expect(out).toContain('pass-a — $5.00');
     expect(out).toContain('pass-b — $6.00');

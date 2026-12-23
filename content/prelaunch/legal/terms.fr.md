@@ -4,7 +4,7 @@
 - **onglet :** Conditions d’utilisation · **en bref :** comment utiliser le site et le Pass
 - **mis à jour :** 3 décembre 2026
 
-**En bref.** Time2Fest est un site gratuit pour fêter le Nouvel An dans le monde entier, au rythme de minuit qui traverse les fuseaux horaires. Le visionnage est gratuit pour tous. Le seul produit payant est le Pass Nouvel An : $7, en paiement unique, valable uniquement pour le Nouvel An 2026/27, sans abonnement. La connexion et la vente du Pass sont déjà ouvertes (le Pass est vendu par Creem, notre vendeur, merchant of record) ; le chat et les diffusions en direct ouvrent le 31 décembre 2026. Soyez bienveillant dans le chat : il est modéré, en partie avec l’aide de l’IA.
+**En bref.** Time2Fest est un site gratuit pour fêter le Nouvel An dans le monde entier, au rythme de minuit qui traverse les fuseaux horaires. Le visionnage est gratuit pour tous. Il y a deux produits payants : le Pass Nouvel An ($7) et le Pass Streamer ($19), des paiements uniques, valables uniquement pour le Nouvel An 2026/27, sans abonnement. La connexion et la vente du Pass sont déjà ouvertes (le Pass est vendu par Creem, notre vendeur, merchant of record) ; le chat et les diffusions en direct ouvrent le 31 décembre 2026. Soyez bienveillant dans le chat : il est modéré, en partie avec l’aide de l’IA.
 
 ## À propos de ces conditions {#about}
 
@@ -30,7 +30,7 @@ Gratuitement, sans compte :
 - le chat : un salon « Monde » et un salon pour chaque pays ;
 - des tampons de passeport pour votre présence dans le salon d’un pays à son minuit, et des notes en étoiles des spectacles.
 
-Il n’y a ni abonnement, ni publicité, ni accès payant aux diffusions : chaque diffusion peut être regardée gratuitement par tous. Le seul produit payant facultatif est le Pass Nouvel An. Nous pouvons modifier, ajouter ou supprimer des fonctionnalités gratuites.
+Il n’y a ni abonnement, ni publicité, ni accès payant aux diffusions : chaque diffusion peut être regardée gratuitement par tous. Il y a deux produits payants facultatifs : le Pass Nouvel An et le Pass Streamer. Nous pouvons modifier, ajouter ou supprimer des fonctionnalités gratuites.
 
 ## Âge et comptes {#accounts}
 
@@ -75,7 +75,13 @@ La durée de validité ne change pas (ci-dessus) ; les fonctionnalités du 31.12
 
 La traduction est effectuée automatiquement par l’IA et peut être inexacte. La traduction est disponible à partir du 31 décembre 2026. Elle peut être temporairement indisponible si le fournisseur d’IA est en panne ou si notre budget d’IA pour la nuit est atteint ; les autres fonctionnalités du Pass continuent de fonctionner.
 
-Le Pass s’achète uniquement avec un compte. Si vous n’êtes pas connecté, vous vous connectez ou vous inscrivez au moment de prendre le Pass — avec Google ou avec un code que nous envoyons à votre adresse e-mail ; s’il n’existe pas encore de compte avec cette adresse, il est créé à ce moment-là. Un Pass acheté auparavant sans compte sur cet appareil est rattaché à votre compte dès que vous vous y connectez. Un seul Pass par personne et par célébration : un second Pass pour le même compte ou la même adresse e-mail est remboursé automatiquement. Le Pass est personnel : il ne peut être ni offert, ni revendu, ni transféré.
+Le Pass s’achète uniquement avec un compte. Si vous n’êtes pas connecté, vous vous connectez ou vous inscrivez au moment de prendre le Pass — avec Google ou avec un code que nous envoyons à votre adresse e-mail ; s’il n’existe pas encore de compte avec cette adresse, il est créé à ce moment-là. Un Pass acheté auparavant sans compte sur cet appareil est rattaché à votre compte dès que vous vous y connectez. Un seul Pass par personne et par célébration : un second Pass pour le même compte ou la même adresse e-mail est remboursé automatiquement. Une exception : vous pouvez ajouter le Pass Streamer à un Pass Nouvel An que vous avez déjà. Le Pass Nouvel An peut être acheté en cadeau : la personne l’active dans son propre compte avec un lien à usage unique. Une fois activé, le Pass est personnel : il ne peut être ni revendu, ni transféré.
+
+## Pass Streamer {#streamer-pass}
+
+Le Pass Streamer est un achat unique de **$19** (taxes comprises) ou un cadeau de Time2Fest sur invitation personnelle. Il comprend tout le Pass Nouvel An et ajoute une chaîne sur votre profil (nom et lien), votre propre image et une coche près de votre pseudo dans le chat, et une place dans l’onglet « Streamers » quand vous êtes sur le site. Sa durée de validité et ses règles de paiement et de remboursement sont celles du Pass Nouvel An. Vous pouvez aussi l’acheter si vous avez déjà le Pass Nouvel An.
+
+Ce Pass ne lance pas votre diffusion, ne la vérifie pas et ne l’affiche pas sur le site. Vous êtes responsable du contenu de votre chaîne. Le lien, le nom et l’image doivent être les vôtres et respecter les règles du site ; sinon, nous pouvons les masquer. Une invitation fonctionne une seule fois, pour un seul compte, et n’a aucune valeur en argent.
 
 ## Achats et paiement {#purchases}
 

@@ -317,7 +317,7 @@ describe('cookies', () => {
     expect(document.querySelector('[data-cookie-banner="bar"]')).not.toBeNull();
   });
 
-  it('«Налаштувати» → 2 категорії (без аналітики й маркетингу); Facebook-згода з налаштувань повертає плеєр (FacebookConsentCard)', () => {
+  it('«Налаштувати» → 4 перемикачі (необхідні, аналітика, реклама, Facebook; редакція 2026-12-21); Facebook-згода з налаштувань повертає плеєр (FacebookConsentCard)', () => {
     renderPage(
       <>
         <CookieLayer />
@@ -329,7 +329,7 @@ describe('cookies', () => {
     expect(screen.getByRole('dialog', { name: 'Налаштування cookies' })).toBeInTheDocument();
     // Плашка зникає, поки відкриті налаштування.
     expect(screen.queryByRole('region', { name: 'Cookies на Time2Fest' })).toBeNull();
-    expect(screen.getAllByRole('switch')).toHaveLength(2);
+    expect(screen.getAllByRole('switch')).toHaveLength(4);
     expect(screen.getByTestId('sound')).toHaveTextContent('neutral');
     fireEvent.click(screen.getByRole('switch', { name: 'Відео з Facebook' }));
     fireEvent.click(screen.getByRole('button', { name: 'Зберегти вибір' }));

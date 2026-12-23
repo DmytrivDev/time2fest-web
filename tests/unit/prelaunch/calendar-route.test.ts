@@ -1,6 +1,6 @@
 // Передстарт 1.8: маршрут Worker-а `/calendar/<uid>.ics` — подія `text/calendar` для iPhone; вузький вхід.
 import { describe, expect, it } from 'vitest';
-import { calendar, calendarEventFromUrl } from '../../../workers/prelaunch/src/calendar';
+import { calendar, calendarEventFromUrl } from '../../../workers/edge/src/calendar';
 
 const NOW = Date.parse('2026-12-02T12:00:00Z');
 const START = Date.parse('2026-12-31T18:30:00Z');

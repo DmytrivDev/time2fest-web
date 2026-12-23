@@ -109,9 +109,8 @@ export function createAutopause(deps: AutopauseDeps): Autopause {
       const n = await limited.hit(now);
       if (n < RATE_LIMITED_THRESHOLD) return;
       const fast = deps.fast();
-      const last = num(await fast.get(HEALTH_KEYS.rateLimitedAt));
-      if (last !== null && now - last < RATE_LIMITED_ALARM_EVERY_MS) return;
-      await fast.set(HEALTH_KEYS.rateLimitedAt, String(now), MARK_TTL_MS);
+      // Claimed atomically: calls recorded at the same moment raise one alarm.
+      if (!(await fast.setIfAbsent(HEALTH_KEYS.rateLimitedAt, String(now), RATE_LIMITED_ALARM_EVERY_MS))) return;
       deps.alarm.raise({ level: 'log', source: 'payments', code: 'payments/creem-rate-limited', details: { count: n } });
       return;
     }

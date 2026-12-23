@@ -62,17 +62,17 @@ describe('PlayerBlock (broadcast): фази підпису', () => {
     expect(container.querySelector('[data-caption-year="2027"]')).not.toBeNull();
   });
 
-  it('+14 хв: «далі через 0:59», «Далі: Азорські острови», «Лишитися тут ›»', () => {
+  it('+14 хв: «далі через 0:59», «Далі: Прая» (обличчя поясу — список власника), «Лишитися тут ›»', () => {
     const { container } = renderAt(14 * MIN + 1_000);
     expect(timer(container)?.textContent).toMatch(/далі через\s*0:59/);
-    expect(row3(container)).toBe('Далі: Азорські острови');
+    expect(row3(container)).toBe('Далі: Прая');
     expect(screen.getByRole('link', { name: /Лишитися тут/ })).toHaveAttribute('href', expect.stringMatching(/^\/country\/united-kingdom\/?\?e=evt_london_2027$/));
     expect(screen.queryByRole('button', { name: /Обрати трансляцію/ })).toBeNull();
   });
 
-  it('+15 хв: ефір на Азорських островах, сцена відліку на місці плеєра; звук — для курантів і салюту сцени (2026-11-11)', () => {
+  it('+15 хв: ефір у Праї (Кабо-Верде), сцена відліку на місці плеєра; звук — для курантів і салюту сцени (2026-11-11)', () => {
     const { container } = renderAt(15 * MIN + 5_000);
-    expect(row3(container)).toBe('Португалія · північ о 03:00 за вашим часом');
+    expect(row3(container)).toBe('Кабо-Верде · північ о 03:00 за вашим часом');
     expect(container.querySelector('[data-video-area="countdown-scene"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: /Увімкнути звук/ })).toBeEnabled();
   });

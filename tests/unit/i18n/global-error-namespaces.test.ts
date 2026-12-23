@@ -42,10 +42,12 @@ describe('GLOBAL_ERROR_NAMESPACES covers the components of app/global-error.tsx 
     for (const f of files) {
       const src = fs.readFileSync(f, 'utf8');
       for (const m of src.matchAll(/(?:useTranslations|getTranslations)\(\s*(?:\{\s*namespace:\s*)?['"]([\w.-]+)['"]/g)) {
-        used.set(String(m[1]).split('.')[0] ?? '', path.relative(ROOT, f));
+        used.set(String(m[1]), path.relative(ROOT, f));
       }
     }
-    const missing = [...used].filter(([ns]) => !(GLOBAL_ERROR_NAMESPACES as readonly string[]).includes(ns));
+    // Простір або його гілка (`prelaunch.header`) — у списку.
+    const covered = (ns: string) => (GLOBAL_ERROR_NAMESPACES as readonly string[]).some((n) => ns === n || ns.startsWith(`${n}.`));
+    const missing = [...used].filter(([ns]) => !covered(ns));
     expect(missing).toEqual([]);
     expect(used.size).toBeGreaterThan(3);
   });

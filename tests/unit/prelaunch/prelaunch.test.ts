@@ -264,16 +264,16 @@ describe('документи', () => {
 });
 
 describe('список дозволених сторінок', () => {
-  it('22 види сторінок: 13 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога»), 8 закритих (вхід, реєстрація, кабінет, графік, чужий графік, паспорт, режим вечірки, сторінка подарунка) і сторінка кожної країни', () => {
+  it('23 види сторінок: 13 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога»), 9 закритих (вхід, реєстрація, кабінет, графік, чужий графік, паспорт, режим вечірки, сторінка подарунка, запрошення стрімера) і сторінка кожної країни', () => {
     const allowed = routes.allowedRoutes();
     // SPEC-24: країна з одним поясом — одна сторінка; з кількома — сторінка кожного поясу/регіону, основи (301) у збірці немає.
     const models = countryPageModels();
     const pageCount = models.reduce((n, m) => n + m.pages.length, 0) + Object.keys(COUNTRY_EXTRAS).length - models.length;
-    expect(allowed).toHaveLength(22 + pageCount);
+    expect(allowed).toHaveLength(23 + pageCount);
     expect(allowed).toContain('/country/japan/');
     expect(allowed).not.toContain('/country/australia/');
     expect(allowed).toContain('/country/australia/sydney/');
-    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/']);
+    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/', '/streamer/']);
     // Відкриті сторінки — без входу, кабінету, оплати й ефіру; «/room/» — сторінка-пояснення з макетом кімнати (2.6), не ефір;
     // «/tv-info/» — «Про режим» (пакет 3.4), сам режим вечірки «/tv/» закритий.
     expect(
@@ -343,12 +343,13 @@ describe('відлік сцени понад добу', () => {
     expect(sceneCountdownParts(2 * day, false).text).toBe('48:00:00');
   });
 
-  it('усі відліки — один формат: мапа й список країн з днями у збірці передстартового сайту', async () => {
+  it('усі відліки — один формат: з днями в усіх збірках (SPEC-22b, 2026-12-22)', async () => {
     const { formatCountdown, COUNTDOWN_DAYS } = await import('@/lib/i18n/time');
     const day = 86_400_000;
-    // Збірка сайту свята (тести) — години, як і досі.
-    expect(COUNTDOWN_DAYS).toBe(false);
-    expect(formatCountdown(43 * day + 2 * 3_600_000 + 35 * 60_000 + 36_000)).toBe('1034:35:36');
+    // Повний сайт теж з днями: «227:49:41» → «9:11:49:41».
+    expect(COUNTDOWN_DAYS).toBe(true);
+    expect(formatCountdown(43 * day + 2 * 3_600_000 + 35 * 60_000 + 36_000)).toBe('43:02:35:36');
+    expect(formatCountdown(43 * day + 2 * 3_600_000 + 35 * 60_000 + 36_000, false)).toBe('1034:35:36');
     expect(formatCountdown(43 * day + 2 * 3_600_000 + 35 * 60_000 + 36_000, true)).toBe(
       '43:02:35:36',
     );

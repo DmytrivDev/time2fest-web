@@ -30,6 +30,8 @@ for (const l of LOCALES) {
           await page.goto(at(l, p));
           await expect(page.locator('main').first()).toBeVisible();
           await page.waitForTimeout(1200);
+          // The page itself is never wider than the screen: a phone then zooms out and the fixed cookie banner slides off it (2026-12-23).
+          expect(await page.evaluate(() => document.documentElement.scrollWidth), `page width on ${at(l, p)} at ${w}px`).toBeLessThanOrEqual(w + 1);
           const findings = await page.evaluate(
             ({ controls, leaves }) => {
               const out: Finding[] = [];

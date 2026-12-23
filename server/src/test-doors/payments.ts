@@ -90,4 +90,5 @@ export async function clearPaymentsTables(served: Deps, root: Deps): Promise<voi
   const db = await rightsDbOf(served);
   await db.query('DELETE FROM payment_events', []);
   await db.query('DELETE FROM orders', []);
+  for (const t of ['streamer_avatars', 'streamers', 'streamer_invites']) await db.query(`DELETE FROM ${t}`, []);
 }

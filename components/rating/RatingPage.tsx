@@ -27,7 +27,7 @@ import { StampArt } from '@/components/stamp/StampArt';
 import { StampRate } from '@/components/stamp/StampRate';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { getData } from '@/lib/data/load';
-import { formatClock, formatCountdown, formatDurationShort, viewerTimeZone } from '@/lib/i18n/time';
+import { formatClock, formatCountdown, formatDurationShort, formatViewerDate } from '@/lib/i18n/time';
 import { localeTag, upperInSite } from '@/lib/i18n/localeTag';
 import { ratingActions, useMyVotes, useRatingBoard } from '@/lib/api/hooks/rating';
 import { isRatingOpenFor } from '@time2fest/rules/time';
@@ -96,15 +96,15 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
     : [];
   const waiting = toRate.filter((id) => myVotes[id] === undefined).length;
   const rows = filter === 'mine' ? state.rows.filter((r) => stampedIds.has(r.eventId)) : state.rows;
-  const tz = viewerTimeZone();
-  const closeDate = new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', timeZone: tz }).format(state.closeAt);
+  // Пояс глядача ще невідомий (сайт свята, гідратація) — порожнє місце тієї ж ширини, не дата за UTC.
+  const closeDate = formatViewerDate(state.closeAt, { locale: localeTag(locale) });
   const closeTime = formatClock(state.closeAt, { locale });
   // Скільки святкувань з трансляцією за свято (смужки — ті, що вже в рейтингу) і скільки часу оцінювання минуло (кільце).
   const firstMidnight = Math.min(...data.zones.map((z) => z.midnightMs));
   const ahead = aheadProp ? aheadProp.filter((a) => !isRatingOpenFor(minute, a.midnightMs)) : state.ahead;
   const total = aheadProp ? aheadProp.length : state.rows.length + state.ahead.length;
   const preStart = preStartProp && minute < firstMidnight;
-  const startDate = new Intl.DateTimeFormat(localeTag(locale), { day: 'numeric', month: 'long', timeZone: tz }).format(firstMidnight);
+  const startDate = formatViewerDate(firstMidnight, { locale: localeTag(locale) });
   const startTime = formatClock(firstMidnight, { locale });
   const closeProgress = Math.min(1, Math.max(0, (minute - firstMidnight) / (state.closeAt - firstMidnight)));
 

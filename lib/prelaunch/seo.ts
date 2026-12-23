@@ -15,8 +15,17 @@ import seoMeta from '@/content/prelaunch/seo-meta.json';
 
 /** Адреса домену (повні `canonical`, `hreflang`, `og:url`, `sitemap`). */
 export const SITE_ORIGIN = 'https://time2fest.com';
-/** Збірка для домену: відкриті сторінки без `noindex`. Решта збірок (перегляд, демо) — закриті. */
-export const INDEX_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH_INDEX === '1';
+/**
+ * Повний сайт для домену (SPEC-22b M2): збірка `prod` (`scripts/site/build.mjs`, `NEXT_PUBLIC_SITE_INDEX=1`). Лише робоча
+ * збірка повного сайту: тестова, інтеграційна, репетиційна (`NEXT_PUBLIC_ENV=test`), демо й передстартова — ні. Хост не
+ * перевіряємо: `noindex` для не-головних хостів ставить Worker.
+ */
+export const SITE_INDEX_BUILD =
+  process.env.NEXT_PUBLIC_SITE_INDEX === '1' &&
+  process.env.NEXT_PUBLIC_ENV !== 'test' &&
+  process.env.NEXT_PUBLIC_PRELAUNCH !== '1';
+/** Збірка для домену: відкриті сторінки без `noindex`. Решта збірок (перегляд, демо, тестові) — закриті. */
+export const INDEX_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH_INDEX === '1' || SITE_INDEX_BUILD;
 /** Картинка для соцмереж — кадр банера без тексту (одна на всі мови). */
 export const OG_IMAGE = { path: '/media/og-1200x630.jpg', width: 1200, height: 630 } as const;
 
@@ -44,10 +53,11 @@ export type MetaPage =
   | 'schedule'
   | 'scheduleShare'
   | 'gift'
+  | 'streamer'
   | 'notFound';
 
 /** Закриті сторінки (вхід, кабінет, «Мій графік»): `noindex`, без `hreflang`, поза `sitemap` (`PRIVATE_ROUTES`). */
-const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule', 'scheduleShare', 'passport', 'tv', 'gift'];
+const PRIVATE_PAGES: readonly MetaPage[] = ['login', 'signup', 'account', 'schedule', 'scheduleShare', 'passport', 'tv', 'gift', 'streamer'];
 
 /** Шлях сторінки без мови (сторінка країни — свій, `/country/<slug>/`). */
 export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound'>, string>> = {
@@ -73,6 +83,7 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   schedule: '/schedule/',
   scheduleShare: '/s/',
   gift: '/gift/',
+  streamer: '/streamer/',
 };
 
 export interface PageMetaOptions {

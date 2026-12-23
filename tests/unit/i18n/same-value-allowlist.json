@@ -122,7 +122,9 @@
     "prelaunch.footer.cookies": "«Cookies» is not translated (glossary: \"Не перекладаємо\")",
     "prelaunch.countries.midnightDate": "no translatable text: placeholders, numbers, symbols or format only",
     "prelaunch.country.midnightValue": "no translatable text: placeholders, numbers, symbols or format only",
-    "prelaunch.helpPage.more.chat.title": "same word in Spanish («Chat»): cognate or established loanword, translating would be wrong"
+    "prelaunch.helpPage.more.chat.title": "same word in Spanish («Chat»): cognate or established loanword, translating would be wrong",
+    "streamer.chat.tab": "«Streamer» is the established loanword in Spanish",
+    "streamer.chat.tick": "«Streamer» is the established loanword in Spanish"
   },
   "fr": {
     "primitives.badge.countMax": "no translatable text: placeholders, numbers, symbols or format only",
@@ -232,6 +234,9 @@
     "prelaunch.pricing.payTaxesL": "same word in French («Taxes»): cognate or established loanword, translating would be wrong",
     "prelaunch.helpForm.message": "same word in French («Message»): cognate or established loanword, translating would be wrong",
     "prelaunch.helpPage.more.chat.title": "same word in French («Chat»): cognate or established loanword, translating would be wrong",
-    "prelaunch.helpPage.more.docs.title": "same word in French («Documents»): cognate or established loanword, translating would be wrong"
+    "prelaunch.helpPage.more.docs.title": "same word in French («Documents»): cognate or established loanword, translating would be wrong",
+    "streamer.chat.tab": "«Streamer» is the established loanword in French",
+    "streamer.chat.tick": "«Streamer» is the established loanword in French",
+    "streamer.invite.eyebrow": "same word in French («Invitation»): cognate, translating would be wrong"
   }
 }

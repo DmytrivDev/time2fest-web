@@ -143,23 +143,29 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
     expect(hit(run(good), /Japon/)).toBe(false);
   });
 
-  it('AC-3/13/30 against prelaunch: missing page, differing hreflang, differing story; /pricing/ ignored', () => {
+  it('AC-3/13/30 against prelaunch: missing page, differing hreflang, differing story; /pricing/ is a page like any other', () => {
     const story = (t: string) => `<div data-country-story=""><div><h3>H</h3><p class="a">${t}</p><p class="a">Dos</p></div><ul></ul></div>`;
     const pl = fs.mkdtempSync(path.join(os.tmpdir(), 'check-site-pl-'));
     tmp.push(pl);
     for (const l of LOCALES) for (const p of PAGES) put(pl, `${prefix(l)}${p.slice(1)}index.html`, page(l, { links: p === '/login/' ? '' : links(p) }));
-    put(pl, 'pricing/index.html', page('en'));
     put(pl, 'es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Uno') }));
     const out = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Uno') })));
-    expect(run(out, { prelaunchDir: pl })).toEqual([]);
+    expect(run(out, { prelaunchDir: pl, storyCheck: false })).toEqual([]);
+
+    const pricingPl = fs.mkdtempSync(path.join(os.tmpdir(), 'check-site-pl-'));
+    tmp.push(pricingPl);
+    fs.cpSync(pl, pricingPl, { recursive: true });
+    put(pricingPl, 'pricing/index.html', page('en'));
+    expect(hit(run(out, { prelaunchDir: pricingPl, storyCheck: false }), /prelaunch page missing from the output \(AC-3\): \/pricing\//)).toBe(true);
 
     const noPage = tree((_, r) => fs.rmSync(path.join(r, 'uk/pass'), { recursive: true }));
-    expect(hit(run(noPage, { prelaunchDir: pl }), /prelaunch page missing from the output \(AC-3\): \/uk\/pass\//)).toBe(true);
+    expect(hit(run(noPage, { prelaunchDir: pl, storyCheck: false }), /prelaunch page missing from the output \(AC-3\): \/uk\/pass\//)).toBe(true);
 
     const hl = tree((w) => w('pass/index.html', page('en', { links: links('/pass/').replace('hreflang="es" href="https://time2fest.com/es/pass/"', 'hreflang="es" href="https://time2fest.com/es/x/"') })));
-    expect(hit(run(hl, { prelaunchDir: pl }), /canonical\/hreflang differ from prelaunch \(AC-13\): \/pass\//)).toBe(true);
+    expect(hit(run(hl, { prelaunchDir: pl, storyCheck: false }), /canonical\/hreflang differ from prelaunch \(AC-13\): \/pass\//)).toBe(true);
 
     const st = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: story('Otro') })));
+    // Порівняння історії (AC-30) — лише в збірці int (типово увімкнене).
     expect(hit(run(st, { prelaunchDir: pl }), /story text of \/es\/country\/japan\/index\.html differs/)).toBe(true);
     // AC-30 is for the int build only: the prod flavor exports the country page as a client shell without the story.
     const shell = tree((w) => w('es/country/japan/index.html', page('es', { links: links('/country/japan/'), body: 'Mostramos el programa' })));
@@ -238,5 +244,60 @@ describe('NFR-1 chunk leaks (A2)', () => {
     expect(cs.uk).toEqual(['Довге українське речення для перевірки тут']);
     expect(cs.es).toEqual(['Una frase española bastante larga para comprobar']);
     expect(cs.en).toBeUndefined();
+  });
+});
+
+describe('scripts/site/check.mjs — the build for the domain (SPEC-22b M2, `--flavor prod`)', { timeout: 60_000 }, () => {
+  const OPEN = ['/', '/pass/', '/country/japan/', '/country/united-arab-emirates/'];
+  const DOMAIN_HEADERS =
+    "/*\n  Referrer-Policy: x\n/media/*\n  Cache-Control: public, max-age=86400\n/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  Content-Security-Policy: frame-ancestors 'self'\n";
+  /** The mini tree as the domain build: open pages indexable, domain files. */
+  const domainTree = (mutate?: (w: (rel: string, text: string) => void, root: string) => void) =>
+    tree((w, root) => {
+      w('_headers', DOMAIN_HEADERS);
+      w('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: https://time2fest.com/sitemap.xml\n');
+      w('sitemap.xml', '<urlset/>');
+      w('_redirects', '/old/ /pass/ 301\n');
+      for (const l of LOCALES)
+        for (const p of OPEN)
+          w(`${prefix(l)}${p.slice(1)}index.html`, page(l, { robots: 'index, follow', links: links(p), title: l === 'fr' && p === '/country/japan/' ? 'Japon' : undefined }));
+      mutate?.(w, root);
+    });
+  const runIndex = (root: string) => run(root, { index: true, openPaths: OPEN });
+
+  it('a valid domain tree passes', () => {
+    expect(runIndex(domainTree())).toEqual([]);
+  });
+
+  it('an open page with noindex and a closed page without it are reported', () => {
+    const open = domainTree((w) => w('es/pass/index.html', page('es', { links: links('/pass/') })));
+    expect(hit(runIndex(open), /open page has noindex \(SPEC-22b M2\): \/es\/pass\//)).toBe(true);
+    const closed = domainTree((w) => w('uk/login/index.html', page('uk', { robots: 'index, follow' })));
+    expect(hit(runIndex(closed), /closed page without noindex \(SPEC-22b M2\): \/uk\/login\//)).toBe(true);
+  });
+
+  it('missing domain files and a leftover X-Robots-Tag are reported', () => {
+    const r = domainTree((w, root) => {
+      w('_headers', '/*\n  X-Robots-Tag: noindex\n');
+      fs.rmSync(path.join(root, 'sitemap.xml'));
+      w('robots.txt', 'User-agent: *\nDisallow: /\n');
+      w('_redirects', '/uk/pricing/ /uk/pass/ 301\n');
+    });
+    const errors = runIndex(r);
+    for (const re of [/still sets X-Robots-Tag/, /lacks Strict-Transport-Security/, /lacks \/media\/\*/, /robots\.txt must allow/, /no sitemap\.xml/, /_redirects redirects \/pricing/])
+      expect(hit(errors, re), String(re)).toBe(true);
+  });
+
+  it('with --prelaunch: title, robots, Open Graph and JSON-LD must equal the prelaunch page', () => {
+    const og = '<meta property="og:title" content="Pass">';
+    const ld = '<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>';
+    const pl = domainTree((w) => w('pass/index.html', page('en', { robots: 'index, follow', links: links('/pass/') + og + ld })));
+    const same = domainTree((w) => w('pass/index.html', page('en', { robots: 'index, follow', links: links('/pass/') + og + ld })));
+    expect(run(same, { index: true, openPaths: OPEN, prelaunchDir: pl, storyCheck: false })).toEqual([]);
+    const differ = domainTree((w) => w('pass/index.html', page('en', { title: 'Other', robots: 'index, follow', links: links('/pass/') })));
+    const errors = run(differ, { index: true, openPaths: OPEN, prelaunchDir: pl, storyCheck: false });
+    expect(hit(errors, /title differs from prelaunch \(SPEC-22b M2\): \/pass\//)).toBe(true);
+    expect(hit(errors, /Open Graph\/Twitter differ from prelaunch/)).toBe(true);
+    expect(hit(errors, /JSON-LD differs from prelaunch/)).toBe(true);
   });
 });

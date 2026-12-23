@@ -24,9 +24,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { useHydrated } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
-import { formatUsd } from '@/lib/offers/format';
-import { useSitePrices, useSiteState } from '@/lib/api/hooks/site';
-import { passPriceVersion } from '@/lib/offers/prices';
+import { useMyStreamer, useStreamerProduct } from '@/lib/api/hooks/streamers';
 import { authCodeError } from '@/lib/api/contracts/auth';
 import { authActions, useHasPass, usePassNight, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { formatClock } from '@/lib/i18n/time';
@@ -35,7 +33,12 @@ import { usePassStore } from '@/stores/pass';
 import { GiftChoice, GiftFields } from '@/components/gift/GiftChoice';
 import { GiftReady } from '@/components/gift/GiftReady';
 import { usePassColumn } from '@/components/gift/GiftNotice';
+import { StreamerPerks } from '@/components/streamers/StreamerPerks';
+import { usePassOffer } from '@/components/streamers/usePassOffer';
+import { useStreamerSection } from '@/components/streamers/useStreamerSection';
 import s from './pass.module.css';
+import pc from './passCard.module.css';
+import st from './streamerTicket.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
 
 export type PassBuyVariant = 'page' | 'stream';
@@ -46,14 +49,16 @@ export type PassView = 'guest' | 'signed' | 'opening' | 'pending' | 'failed' | '
 export function usePassView(): PassView {
   const hydrated = useHydrated();
   const phase = usePassStore((st) => st.phase);
-  const gift = usePassStore((st) => st.mode === 'gift');
+  const mode = usePassStore((st) => st.mode);
   const hasPass = useHasPass();
+  const { streamer } = useMyStreamer();
   const user = (useSession().session?.user ?? null);
   if (!hydrated) return 'guest';
   if (phase === 'success') return 'success';
   // Подарунок (SPEC-26): оплачено — посилання й сертифікат; з власним пасом можна купити пас другові.
   if (phase === 'giftReady') return 'giftReady';
-  if (hasPass && !gift) return 'active';
+  // Пас для стрімера (SPEC-27) купує й той, хто вже має Новорічний; «уже діє» - лише в того, хто вже стрімер.
+  if (mode === 'streamer' ? !!streamer : mode === 'self' && (hasPass || !!streamer)) return 'active';
   if (phase === 'opening' || phase === 'pending' || phase === 'failed' || phase === 'startFailed' || phase === 'expired') return phase;
   return user ? 'signed' : 'guest';
 }
@@ -68,8 +73,10 @@ export interface PassBuyProps {
 const col = (variant: PassBuyVariant) => cn(s.body, variant === 'page' ? 'flex flex-col gap-1.5' : 'flex flex-col');
 
 function Head({ signed }: { signed: boolean }) {
-  const price = formatUsd(useSitePrices().pass);
+  const { price } = usePassOffer();
   const t = useTranslations('pass.buy');
+  const ts = useTranslations('streamer.buy');
+  const streamer = usePassStore((st) => st.mode === 'streamer');
   const tg = useTranslations('gift.form');
   const gift = usePassStore((st) => st.mode === 'gift');
   // Покупець повернувся з листа (`/pass/?gift=<id>`) без входу: підтвердити пошту, щоб відкрити свій подарунок.
@@ -83,7 +90,7 @@ function Head({ signed }: { signed: boolean }) {
         </span>
         <span className={s.headPrice}>{price}</span>
       </div>
-      <h3 className={s.h3}>{gift ? (signed ? tg('giftMore') : opening ? tg('openTitle') : tg('guestTitle')) : signed ? t('titleSigned') : t('titleGuest')}</h3>
+      <h3 className={s.h3}>{streamer ? (signed ? ts('titleSigned') : ts('titleGuest')) : gift ? (signed ? tg('giftMore') : opening ? tg('openTitle') : tg('guestTitle')) : signed ? t('titleSigned') : t('titleGuest')}</h3>
     </>
   );
 }
@@ -220,8 +227,8 @@ function AccountRow({ email, note, label, mt = 16, notYou }: { email: string; no
 function PriceChangedNote() {
   const t = useTranslations('pass.buy');
   const changed = usePassStore((st) => st.priceChanged);
-  const price = formatUsd(useSitePrices().pass);
-  if (!changed) return null;
+  const { price } = usePassOffer();
+  if (!changed || !price) return null;
   return (
     <p role="status" className={a.hint} style={{ marginTop: '0.5rem' }} data-row="price-changed">
       {t('priceChanged', { price })}
@@ -231,7 +238,7 @@ function PriceChangedNote() {
 
 /** Форма бачить версію ціни зі знімка `site` і кладе її в оформлення (без неї «Оплатити» не активна, AC-51). */
 function useSyncPriceVersion(): void {
-  const version = passPriceVersion(useSiteState().state);
+  const { version } = usePassOffer();
   const stored = usePassStore((st) => st.priceVersion);
   useEffect(() => {
     if (version !== stored) usePassStore.getState().setPriceVersion(version);
@@ -283,15 +290,26 @@ function ConsentChecks({ onlyIfNeeded, mt = 14 }: { onlyIfNeeded?: boolean; mt?:
   );
 }
 
+/** Напис кнопки оплати: «Оформити пас - $7», для стрімера - його назва й ціна (без ціни, поки вона в дорозі). */
+function usePayLabel(retry = false): string {
+  const t = useTranslations('pass.buy');
+  const ts = useTranslations('streamer.buy');
+  const streamer = usePassStore((st) => st.mode === 'streamer');
+  const { price } = usePassOffer();
+  if (price === undefined) return ts('priceWait');
+  const key = retry ? 'retry' : 'pay';
+  return streamer ? ts(key, { price }) : t(key, { price });
+}
+
 function PayButton({ busy, disabled, mt = 16, label }: { busy: boolean; disabled?: boolean; mt?: number; label?: string }) {
-  const price = formatUsd(useSitePrices().pass);
+  const pay = usePayLabel();
   const t = useTranslations('pass.buy');
   const ready = usePayReady();
   useSyncPriceVersion();
   if (disabled || (!ready && !busy)) {
     return (
       <button type="button" aria-disabled="true" className={cn('t2f-focus', a.btn, a.disabled)} style={{ marginTop: `${mt / 16}rem` }} onClick={(e) => e.preventDefault()}>
-        {label ?? t('pay', { price })}
+        {label ?? pay}
       </button>
     );
   }
@@ -305,7 +323,7 @@ function PayButton({ busy, disabled, mt = 16, label }: { busy: boolean; disabled
       data-action="pay"
     >
       {busy ? <Spinner /> : null}
-      {busy ? t('opening') : (label ?? t('pay', { price }))}
+      {busy ? t('opening') : (label ?? pay)}
     </button>
   );
 }
@@ -346,7 +364,7 @@ function SignInCard({ variant, initialStep, initialEmail }: { variant: PassBuyVa
   if (flow.step.kind === 'welcome') return null;
   if (flow.step.kind !== 'form') {
     return (
-      <div className={col(variant)} data-row="card-sign-in" data-step={flow.step.kind}>
+      <div className={cn(col(variant), pc.steps)} data-row="card-sign-in" data-step={flow.step.kind}>
         <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} confirmEmail={giftMode || opening} />
       </div>
     );
@@ -404,10 +422,12 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
   const stream = variant === 'stream';
   const email = (useSession().session?.user?.email ?? '');
   const tg = useTranslations('gift.form');
-  const price = formatUsd(useSitePrices().pass);
+  const ts = useTranslations('streamer.buy');
+  const { price } = usePassOffer();
   const flow = usePassStore();
   const busy = flow.phase === 'opening' || flow.starting;
   const giftMode = flow.mode === 'gift';
+  const streamerMode = flow.mode === 'streamer';
   return (
     <form
       noValidate
@@ -423,7 +443,7 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       {giftMode ? <GiftFields /> : null}
       <AccountRow
         email={email}
-        note={giftMode ? tg('accountNote') : t('accountNote')}
+        note={giftMode ? tg('accountNote') : streamerMode ? ts('accountNote') : t('accountNote')}
         label={giftMode ? tg('emailFor') : undefined}
         mt={stream ? 14 : 20}
         notYou={() => {
@@ -433,7 +453,7 @@ function SignedForm({ variant }: { variant: PassBuyVariant }) {
       />
       <ConsentChecks mt={stream ? 14 : 16} />
       <PriceChangedNote />
-      <PayButton busy={busy} mt={stream ? 14 : 16} label={giftMode ? tg('pay', { price }) : undefined} />
+      <PayButton busy={busy} mt={stream ? 14 : 16} label={giftMode && price ? tg('pay', { price }) : undefined} />
       {busy ? (
         <p role="status" className={cn(a.hint, a.center)} style={{ marginTop: '0.5rem' }}>
           {t('openingNote')}
@@ -485,7 +505,7 @@ function Pending({ variant, onDone }: { variant: PassBuyVariant; onDone?: () => 
 }
 
 function Failed() {
-  const price = formatUsd(useSitePrices().pass);
+  const retry = usePayLabel(true);
   const t = useTranslations('pass.buy');
   const user = (useSession().session?.user ?? null);
   const flow = usePassStore();
@@ -509,7 +529,7 @@ function Failed() {
       <p className={s.text}>{t('failedText')}</p>
       <AccountRow email={email} note={t('failedAccount')} />
       <ConsentChecks onlyIfNeeded />
-      <PayButton busy={false} label={t('retry', { price })} />
+      <PayButton busy={false} label={retry} />
       <LinkRow items={[{ label: t('payHelp'), to: 'help' }, { label: t('refunds'), to: 'refunds' }]} mt={4} />
     </form>
   );
@@ -517,7 +537,7 @@ function Failed() {
 
 /** Старт оплати не вдався (мережа, оплату вимкнено): гроші не списано, «Спробувати ще». */
 function StartFailed() {
-  const price = formatUsd(useSitePrices().pass);
+  const retry = usePayLabel(true);
   const t = useTranslations('pass.buy');
   const flow = usePassStore();
   return (
@@ -538,7 +558,7 @@ function StartFailed() {
       </h3>
       <p className={s.text}>{flow.startError === 'unavailable' ? t('startUnavailableText') : t('startFailedText')}</p>
       <ConsentChecks onlyIfNeeded />
-      <PayButton busy={flow.starting || flow.phase === 'opening'} label={t('retry', { price })} />
+      <PayButton busy={flow.starting || flow.phase === 'opening'} label={retry} />
       <LinkRow items={[{ label: t('payHelp'), to: 'help' }]} mt={4} />
     </form>
   );
@@ -606,6 +626,9 @@ const CONFETTI = (
 
 function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDone?: () => void; onCodeSent: () => void }) {
   const t = useTranslations('pass.buy');
+  const ts = useTranslations('streamer.buy');
+  const streamer = usePassStore((st) => st.mode === 'streamer');
+  const section = useStreamerSection();
   const session = useSession().session;
   // Пас лише на цьому пристрої (гість) — пояснення й «Увійти кодом» замість «Ти вже увійшов».
   const devicePass = session?.passOn === 'device' ? session.devicePass : null;
@@ -631,13 +654,13 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           {t('successStatus')}
         </span>
         <h3 ref={ref} tabIndex={-1} className={cn(s.successTitle, 'focus:outline-none')}>
-          {t('successTitle')}
+          {streamer ? ts('successTitle') : t('successTitle')}
         </h3>
       </div>
-      <div role="img" aria-label={name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={s.ticket}>
-        <div className={s.ticketMain}>
+      <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={s.ticket}>
+        <div className={cn(s.ticketMain, streamer && st.main)}>
           <span className={s.ticketBrand}>{t('ticketBrand')}</span>
-          <span className={s.ticketName}>{t('ticketName')}</span>
+          <span className={s.ticketName}>{streamer ? ts('ticketName') : t('ticketName')}</span>
           {name && (
             <span className={s.ticketWho}>
               <Flag code={flagCode} size="xs" decorative />
@@ -646,12 +669,13 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           )}
         </div>
         <div aria-hidden="true" className={s.ticketStub}>
-          <span className={s.ticketStar}>★</span>
+          <span className={s.ticketStar}>{streamer ? <Icon name="broadcast" size={32} /> : '★'}</span>
           <span className={s.ticketSeason}>{t('ticketSeason')}</span>
           <span className={s.ticketYear}>2026/27</span>
         </div>
       </div>
-      <ul className={s.works}>
+      {streamer ? <StreamerPerks /> : null}
+      <ul className={s.works} hidden={streamer}>
         {works.map((w) => (
           <li key={w.key}>
             <span aria-hidden="true" className={cn(s.dot, s.dot28)}>
@@ -661,8 +685,21 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           </li>
         ))}
       </ul>
-      <DoneButton variant={variant} onDone={onDone} mt={18} />
-      {variant === 'stream' ? <MoreButton onDone={onDone} /> : null}
+      {streamer ? (
+        <>
+          <p className={s.text} style={{ marginTop: '1rem' }} data-row="streamer-next">
+            {ts('nextStep')}
+          </p>
+          <NextLink href={section} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1rem' }} onClick={() => onDone?.()} data-action="to-channel">
+            {ts('toChannel')}
+          </NextLink>
+          {/* Дві дії (власник 2026-12-23): канал і пас у подарунок; «на головну» - у шапці. */}
+          <GiftMore />
+        </>
+      ) : (
+        <DoneButton variant={variant} onDone={onDone} mt={18} />
+      )}
+      {variant === 'stream' && !streamer ? <MoreButton onDone={onDone} /> : null}
       {devicePass ? (
         <DeviceSignIn email={devicePass.email} onCodeSent={onCodeSent} />
       ) : (
@@ -679,6 +716,9 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
 function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDone?: () => void; onCodeSent: () => void }) {
   const t = useTranslations('pass.buy');
   const p = useTranslations('pass.page');
+  const ts = useTranslations('streamer.buy');
+  const { streamer } = useMyStreamer();
+  const section = useStreamerSection();
   const session = useSession().session;
   const user = session?.user ?? null;
   // Пас живе лише на цьому пристрої (гість): до першого акаунта, в який ввійдуть тут (рішення 2026-11-15).
@@ -699,10 +739,12 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
         </span>
       </div>
       <h3 className={s.failTitle} style={{ marginTop: '0.875rem' }}>
-        {t('activeTitle')}
+        {streamer ? ts('activeTitle') : t('activeTitle')}
       </h3>
       <p className={s.text}>
-        {devicePass && date
+        {streamer && user
+          ? ts.rich('activeText', { email: user.email, b: Bold })
+          : devicePass && date
           ? t.rich(night ? 'activeTextGuestDeviceNight' : 'activeTextGuestDevice', { date, email: devicePass.email, b: Bold })
           : user && date
             ? t.rich(night ? 'activeTextNight' : 'activeText', { date, email: user.email, b: Bold })
@@ -710,7 +752,13 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
               ? t('activeTextDeviceNight', { night })
               : t('activeTextDevice')}
       </p>
-      <DoneButton variant={variant} onDone={onDone} mt={20} homeLabel={t('toHome')} />
+      {streamer ? (
+        <NextLink href={section} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1.25rem' }} onClick={() => onDone?.()} data-action="to-channel">
+          {ts('myChannel')}
+        </NextLink>
+      ) : null}
+      <DoneButton variant={variant} onDone={onDone} ghost={!!streamer} mt={streamer ? 8 : 20} homeLabel={t('toHome')} />
+      {streamer ? null : <StreamerMore />}
       <GiftMore />
       {variant === 'page' ? (
         links.passport !== null ? (
@@ -727,6 +775,27 @@ function Active({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onDo
   );
 }
 
+/** З Новорічним пасом: «Оформити пас для стрімера» - та сама картка в режимі стрімера (SPEC-27); не в продажу - нічого. */
+function StreamerMore() {
+  const ts = useTranslations('streamer.buy');
+  const { ready } = useMyStreamer();
+  const { product } = useStreamerProduct();
+  if (!ready || !product) return null;
+  return (
+    <button
+      type="button"
+      className={cn('t2f-focus', a.btn, a.ghost)}
+      style={{ marginTop: '0.5rem' }}
+      onClick={() => usePassStore.getState().setMode('streamer')}
+      data-action="streamer-more"
+      title={ts('moreNote')}
+    >
+      <Icon name="broadcast" size={18} />
+      {ts('more')}
+    </button>
+  );
+}
+
 /** З пасом: «Купити пас у подарунок» — та сама картка в режимі подарунка (SPEC-26). */
 function GiftMore() {
   const tg = useTranslations('gift.form');
@@ -735,7 +804,12 @@ function GiftMore() {
       type="button"
       className={cn('t2f-focus', a.btn, a.ghost)}
       style={{ marginTop: '0.5rem' }}
-      onClick={() => usePassStore.getState().setMode('gift')}
+      onClick={() => {
+        const flow = usePassStore.getState();
+        // Щойно оплачений пас показує успіх, поки етап не скинуто - без цього форма подарунка не відкрилась би.
+        if (flow.phase === 'success') flow.reset();
+        flow.setMode('gift');
+      }}
       data-action="gift-more"
       title={tg('giftMoreNote')}
     >

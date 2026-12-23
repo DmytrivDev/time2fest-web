@@ -26,6 +26,7 @@ export function SideDialog({
   title,
   onBack,
   logo = false,
+  bodyClass,
   children,
 }: {
   open: boolean;
@@ -35,6 +36,8 @@ export function SideDialog({
   onBack?: () => void;
   /** Лого замість назви на планшеті (меню). */
   logo?: boolean;
+  /** Клас тіла: вікно зі своїми полями. */
+  bodyClass?: string;
   children: ReactNode;
 }) {
   const t = useTranslations('menu');
@@ -91,7 +94,7 @@ export function SideDialog({
               <IconButton icon="close" iconSize={20} aria-label={t('closeWindow')} className={ms.close} />
             </Dialog.Close>
           </header>
-          <div className={ms.body}>{children}</div>
+          <div className={cn(ms.body, bodyClass)}>{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

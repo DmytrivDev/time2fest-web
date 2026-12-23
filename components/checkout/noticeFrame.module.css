@@ -1,0 +1,50 @@
+/* Смуга повернення (Google, оплата): краї - як у вмісту сторінки, а не на всю ширину вікна (власник 2026-12-23).
+   Окремий модуль: наявні стилі демо не змінюються (`demo-unchanged`). */
+.pass,
+.home,
+.streamer,
+.gift {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px var(--spacing-margin-mobile) 0;
+}
+.pass,
+.home {
+  max-width: 1440px;
+}
+@media (min-width: 1024px) {
+  .pass {
+    padding: var(--spacing-6) var(--spacing-margin-desktop) 0;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) and (orientation: portrait) {
+  .pass {
+    padding: var(--spacing-6) var(--spacing-8) 0;
+  }
+}
+@media (min-width: 1200px) {
+  .home {
+    padding: 12px var(--spacing-margin-desktop) 0;
+  }
+}
+/* Запрошення стрімера і подарунок: та сама ширина, що в їхніх сторінок. */
+.streamer {
+  max-width: 560px;
+  padding: 12px 16px 0;
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .streamer {
+    max-width: 720px;
+  }
+}
+@media (min-width: 1024px) {
+  .streamer {
+    max-width: 1240px;
+    padding: 12px 32px 0;
+  }
+}
+.gift {
+  max-width: 520px;
+  padding: 12px 16px 0;
+}

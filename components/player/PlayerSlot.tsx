@@ -14,10 +14,15 @@ export interface PlayerSlotProps {
   id?: PlayerSlotId;
   /** Вміст на місці плеєра, поки хост не показує відео. */
   fallback?: ReactNode;
+  /**
+   * Під хостом, коли він показує відео (святковий стан): сцена набору країни — видна, поки відео вантажиться чи хост
+   * порожній, замість чорного прямокутника. Не поверх відео: хост стоїть вище (z-index).
+   */
+  under?: ReactNode;
   className?: string;
 }
 
-export function PlayerSlot({ id = 'main', fallback, className }: PlayerSlotProps) {
+export function PlayerSlot({ id = 'main', fallback, under, className }: PlayerSlotProps) {
   const internals = useOptionalPlayerInternals();
   const registerSlot = internals?.registerSlot;
   const videoId = useOptionalPlayer()?.videoId ?? null;
@@ -34,7 +39,7 @@ export function PlayerSlot({ id = 'main', fallback, className }: PlayerSlotProps
         className ?? '',
       ].join(' ')}
     >
-      {showsVideo ? null : fallback}
+      {showsVideo ? (under ?? null) : fallback}
     </div>
   );
 }

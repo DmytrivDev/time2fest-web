@@ -12,8 +12,12 @@ import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
 import { advanceChain, consentEventFor, selectSource, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { sceneAheadOfEvent } from './sceneAhead';
+import { createStallWatch, type StallWatch } from './stall';
 import { shouldReport } from './sourceErrors';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from './youtubeApi';
+import { useStoreValue, useValueStore, type ValueStore } from './valueStore';
 
 const SOUND_KEY = 't2f:session:soundEnabled';
 
@@ -71,9 +75,13 @@ interface PlayerInternals {
   attachHost(host: HTMLElement): () => void;
 }
 
-const StateContext = createContext<PlayerState | null>(null);
+// Стан і внутрішнє плеєра — сховищами (`valueStore`, 2026-12-23): ланцюжок і слот ставляться одразу після гідратації, і
+// нове значення контексту змусило б React викинути серверний HTML ще не гідратованих меж `Suspense` нижче (сторінка країни,
+// блоки time2fest.com — CLS 0.4–0.8 на повільній мережі). Зі сховищем оновлення термінові (відео не чекає гідратації
+// решти сторінки), а межі не чіпаються. Історії й тести можуть класти в контекст і просте значення.
+const StateContext = createContext<ValueStore<PlayerState> | PlayerState | null>(null);
 const ActionsContext = createContext<PlayerActions | null>(null);
-const InternalsContext = createContext<PlayerInternals | null>(null);
+const InternalsContext = createContext<ValueStore<PlayerInternals> | PlayerInternals | null>(null);
 
 /** Людина вмикала звук у цьому сеансі (sessionStorage); спільне з звуком сцени відліку. */
 export function readSoundFlag(): boolean {
@@ -144,10 +152,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .join('|');
   }, [chain, clockNow]);
 
+  // Святковий стан (SPEC-22b): до півночі місця доба й більше — сцена відліку, як на time2fest.com, навіть коли є вебкамера
+  // чи інша жива трансляція; відео не вантажимо. Під час гідратації (годинник ще 0) — за часом джерела.
+  const sceneAhead = sceneAheadOfEvent(chain?.eventId, clockNow > 0 ? clockNow : time.now());
+
   // Вибір джерела: зміна ланцюжка, згоди, списку недоступних чи початок очікуваного джерела.
   const selection = useMemo<ChainSelection | null>(() => {
     void startedKey;
     if (!chain) return null;
+    if (sceneAhead) return { kind: 'countdown-scene' };
     const ctx = { slot: 'main' as const, eventId: chain.eventId, sources: chain.sources, failed, facebookConsent, now: time.now() };
     const preferred = chain.preferredSourceId ? chain.sources.find((s) => s.id === chain.preferredSourceId) : undefined;
     if (preferred && !failed.includes(preferred.id)) {
@@ -159,7 +172,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
     }
     return selectSource(ctx);
-  }, [chain, failed, facebookConsent, time, startedKey]);
+  }, [chain, failed, facebookConsent, time, startedKey, sceneAhead]);
 
   // Стан для обробників IFrame API (вони створюються один раз).
   const live = useRef({ chain, failed, facebookConsent, selection });
@@ -215,6 +228,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const videoId = selection?.kind === 'source' && selection.source.platform === 'youtube' ? (selection.source.videoId ?? null) : null;
+
+  // Святковий стан: відео задано, а за 12 с ні PLAYING, ні BUFFERING і без помилки — джерело недоступне (`lib/player/stall`).
+  // Сторож живе в ref і створюється в ефекті (до ефекту плеєра нижче); обробники IFrame API беруть його звідти.
+  const stallRef = useRef<StallWatch | null>(null);
+  useEffect(() => {
+    const w = createStallWatch(() => handleBreak({ type: 'not-live' }), { canFail: () => slotsRef.current.has('main') });
+    stallRef.current = w;
+    return () => {
+      w.clear();
+      if (stallRef.current === w) stallRef.current = null;
+    };
+  }, [handleBreak]);
+  const stall = useMemo<StallWatch>(
+    () => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear() }),
+    [],
+  );
   // TODO(US1 T069): джерело Facebook зі згодою — власне вбудовування; зараз хост лишається схованим.
 
   // Створення одного плеєра й зміна відео через loadVideoById.
@@ -222,6 +251,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!hostElement) return;
     const handle = handleRef.current;
     if (!videoId) {
+      stall.clear();
       handle?.pause();
       if (handle) setStatus('paused');
       return;
@@ -229,6 +259,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (handle) {
       handle.load(videoId);
       handle.play();
+      if (FULL_SITE_BUILD) stall.arm();
       return;
     }
     if (creatingRef.current) return;
@@ -255,11 +286,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             pausedForNoSlot.current = true;
             return;
           }
+          if (state === YTState.PLAYING || state === YTState.BUFFERING || state === YTState.PAUSED || state === YTState.ENDED) stall.clear();
           if (state === YTState.PLAYING) setStatus('playing');
           else if (state === YTState.PAUSED) setStatus('paused');
           else if (state === YTState.ENDED) handleBreak({ type: 'ended' });
         },
         onError: (code) => {
+          stall.clear();
           reportError(code);
           handleBreak({ type: 'error', code });
         },
@@ -271,6 +304,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             h.play();
             return;
           }
+          // Не провал: людина натисне «грати» сама (кнопка YouTube у видимому плеєрі).
+          stall.clear();
           setStatus('autoplay-blocked');
         },
       },
@@ -281,15 +316,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const sel = live.current.selection;
         const wanted = sel?.kind === 'source' ? sel.source.videoId : undefined;
         if (wanted) h.load(wanted);
+        if (FULL_SITE_BUILD && wanted) stall.arm();
       })
       .catch((err: unknown) => {
         console.error('[player]', err);
         setStatus('idle');
+        // API YouTube не завантажився (ні копія, ні оригінал) — як сторож зависання: наступне джерело або сцена.
+        // Відмова API запам’ятована, тож решта YouTube-джерел ланцюжка відпадає одразу, без нового очікування.
+        creatingRef.current = false;
+        if (FULL_SITE_BUILD) handleBreak({ type: 'not-live' });
       })
       .finally(() => {
         creatingRef.current = false;
       });
-  }, [hostElement, videoId, handleBreak, reportError]);
+  }, [hostElement, videoId, handleBreak, reportError, stall]);
 
   // Сторінка без плеєра (графік, паспорт, рейтинг, кабінет, «Підтримати», «Країни й міста»): слоту `main` немає, хост
   // схований — але iframe жив і грав зі звуком (правка власника 2026-11-10). Без слоту — пауза; слот повернувся
@@ -322,36 +362,40 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const setChainNow = useCallback((input: PlayerChainInput | null) => {
+      const prev = chainRef.current;
+      if (!input) {
+        if (prev) {
+          chainRef.current = null;
+          setChainState(null);
+        }
+        return;
+      }
+      if (
+        prev &&
+        prev.eventId === input.eventId &&
+        prev.preferredSourceId === input.preferredSourceId &&
+        !!prev.waitForPreferred === !!input.waitForPreferred &&
+        sameSources(prev.sources, input.sources)
+      )
+        return;
+      if (!prev || prev.eventId !== input.eventId) {
+        setFailed([]);
+        setLastSwitch(null);
+      } else if (input.preferredSourceId && input.preferredSourceId !== prev.preferredSourceId) {
+        // Людина сама обрала джерело: даємо йому ще одну спробу й прибираємо повідомлення про автоперемикання.
+        const id = input.preferredSourceId;
+        setFailed((f) => (f.includes(id) ? f.filter((x) => x !== id) : f));
+        setLastSwitch(null);
+      }
+      chainRef.current = input;
+      setChainState(input);
+  }, []);
+
   const actions = useMemo<PlayerActions>(
     () => ({
       setChain(input) {
-        const prev = chainRef.current;
-        if (!input) {
-          if (prev) {
-            chainRef.current = null;
-            setChainState(null);
-          }
-          return;
-        }
-        if (
-          prev &&
-          prev.eventId === input.eventId &&
-          prev.preferredSourceId === input.preferredSourceId &&
-          !!prev.waitForPreferred === !!input.waitForPreferred &&
-          sameSources(prev.sources, input.sources)
-        )
-          return;
-        if (!prev || prev.eventId !== input.eventId) {
-          setFailed([]);
-          setLastSwitch(null);
-        } else if (input.preferredSourceId && input.preferredSourceId !== prev.preferredSourceId) {
-          // Людина сама обрала джерело: даємо йому ще одну спробу й прибираємо повідомлення про автоперемикання.
-          const id = input.preferredSourceId;
-          setFailed((f) => (f.includes(id) ? f.filter((x) => x !== id) : f));
-          setLastSwitch(null);
-        }
-        chainRef.current = input;
-        setChainState(input);
+        setChainNow(input);
       },
       setFacebookConsent(granted) {
         setFacebookConsentState(granted);
@@ -382,7 +426,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return handleRef.current?.isAudible() ?? false;
       },
     }),
-    [],
+    [setChainNow],
   );
 
   const registerSlot = useCallback((id: PlayerSlotId, el: HTMLElement) => {
@@ -422,10 +466,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [chain, selection, videoId, status, muted, soundEnabledInSession, lastSwitch],
   );
 
+  const stateStore = useValueStore(state);
+  const internalsStore = useValueStore(internals);
+
   return (
     <ActionsContext.Provider value={actions}>
-      <InternalsContext.Provider value={internals}>
-        <StateContext.Provider value={state}>{children}</StateContext.Provider>
+      <InternalsContext.Provider value={internalsStore}>
+        <StateContext.Provider value={stateStore}>{children}</StateContext.Provider>
       </InternalsContext.Provider>
     </ActionsContext.Provider>
   );
@@ -437,7 +484,7 @@ function need<T>(v: T | null, name: string): T {
 }
 
 export function usePlayer(): PlayerState {
-  return need(useContext(StateContext), 'usePlayer');
+  return need(useStoreValue(useContext(StateContext)), 'usePlayer');
 }
 
 export function usePlayerActions(): PlayerActions {
@@ -446,16 +493,16 @@ export function usePlayerActions(): PlayerActions {
 
 /** Лише для PlayerSlot і PlayerHost. */
 export function usePlayerInternals(): PlayerInternals {
-  return need(useContext(InternalsContext), 'usePlayerInternals');
+  return need(useStoreValue(useContext(InternalsContext)), 'usePlayerInternals');
 }
 
 /** Без провайдера — `null` (історії Storybook, сторінки поза `(live)`): слот показує лише fallback. */
 export function useOptionalPlayer(): PlayerState | null {
-  return useContext(StateContext);
+  return useStoreValue(useContext(StateContext));
 }
 
 export function useOptionalPlayerInternals(): PlayerInternals | null {
-  return useContext(InternalsContext);
+  return useStoreValue(useContext(InternalsContext));
 }
 
 /** Без провайдера — `null` (історії Storybook): кнопки плеєра нічого не роблять. */

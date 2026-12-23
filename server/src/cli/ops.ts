@@ -18,6 +18,17 @@
  *                                           сухий прогін — звіт без змін; відмова (2), поки не минуло вікно свята
  *                                           поточного сезону; повтор нічого не дублює.
  *
+ *   streamers:invites import --file <csv|json|-> [--apply] [--origin <https://…>]
+ *                                           запрошення стрімерів (SPEC-27 AC-10): заголовок CSV
+ *                                           `nick,platform,channel_name,channel_url,locale`; без `--apply` — сухий прогін;
+ *                                           ключ — адреса каналу, повтор не створює нових кодів. stdout — CSV з `code,link`
+ *                                           (у сухому прогоні нові рядки без коду), stderr — підсумок і рядки з
+ *                                           помилками (їх пропущено, вихід 1). `--file -` читає stdin.
+ *   streamers:invites log                   CSV: код, нік, стан, коли активовано (AC-13); без пошти.
+ *   streamers:hide | streamers:unhide | streamers:clear-avatar | streamers:revoke --nick <нік>
+ *                                           дії над стрімером (AC-14). `revoke` знімає рівень, код і пас із запрошення;
+ *                                           куплений пас лишається (його забирає повернення коштів у Creem).
+ *
  * Вихід: 0 — зроблено; 2 — відмова (аргументи, середовище, ціль не порожня, оренда зайнята, копія не налаштована);
  * 3 — перевірка копії не пройшла (`sha256|key-id|auth|size`, тимчасові файли прибрано); 1 — збій. Жодне значення
  * середовища, рядок підключення чи текст помилки (може містити хост або користувача) не друкується; пароль бази
@@ -29,9 +40,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Readable } from 'node:stream';
 import pg from 'pg';
+import { PUBLIC_ROUTES, streamerInviteLink } from '@time2fest/contracts';
 import { childEnvOf, pgEnvOf, type DumpCommand } from '../adapters/pgDump';
 import { createS3ObjectStore } from '../adapters/s3';
 import type { ObjectStore } from '../catalog/ports';
+import { csvLine } from '../domain/streamers/csv';
+import { INVITE_COLUMNS, parseInviteFile, type InviteFile } from '../domain/streamers/invites';
+import type { StreamersService } from '../streamers/service';
 import { monthPeriod } from '../domain/ops/spend';
 import type { Deps } from '../endpoints/types';
 import { PRODUCTION_DENYLIST, envClass, type RawEnv } from '../platform/env';
@@ -46,7 +61,9 @@ const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 export const OPS_USAGE =
   'usage: ops status | backup-now | restore-record --at <ISO> --key <k> --duration-ms <n> [--loss-ms <n>] --result ok|failed --target <t> | ' +
   'spend-record server --hours <n> --usd-per-hour <r> --reason <text> | restore-pull [--key <k|latest>] [--manifest-only] | ' +
-  'season:new --key <year> [--dry-run] [--source-dir <dir>]';
+  'season:new --key <year> [--dry-run] [--source-dir <dir>] | ' +
+  'streamers:invites import --file <csv|json|-> [--apply] [--origin <https url>] | streamers:invites log | ' +
+  'streamers:hide|streamers:unhide|streamers:clear-avatar|streamers:revoke --nick <nick>';
 
 export const RESTORE_RECORD_ACTION = 'ops.restore-record';
 export const SPEND_RECORD_ACTION = 'ops.spend-record';
@@ -66,7 +83,14 @@ export type OpsCommand =
   | { cmd: 'restore-record'; run: RestoreRun }
   | { cmd: 'spend-record'; hours: number; usdPerHour: number; reason: string }
   | { cmd: 'restore-pull'; ref: string; manifestOnly: boolean }
-  | { cmd: 'season:new'; year: string; apply: boolean; sourceDir: string };
+  | { cmd: 'season:new'; year: string; apply: boolean; sourceDir: string }
+  | { cmd: 'streamers:invites-import'; file: string; apply: boolean; origin: string | null }
+  | { cmd: 'streamers:invites-log' }
+  | { cmd: StreamerAction; nick: string };
+
+export type StreamerAction = 'streamers:hide' | 'streamers:unhide' | 'streamers:clear-avatar' | 'streamers:revoke';
+/** The link host when neither `--origin` nor `T2F_SITE_URL` gives one. */
+const DEFAULT_SITE_ORIGIN = 'https://time2fest.com';
 
 type Parsed = { ok: true; command: OpsCommand } | { ok: false; message: string };
 
@@ -96,6 +120,15 @@ const nonNegNumber = (v: string | undefined, max: number): number | null => {
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 && n <= max ? n : null;
 };
+
+function isSiteOrigin(v: string): boolean {
+  try {
+    const u = new URL(v);
+    return (u.protocol === 'https:' || u.hostname === 'localhost' || u.hostname === '127.0.0.1') && u.origin === v.replace(/\/$/, '');
+  } catch {
+    return false;
+  }
+}
 
 export function parseOpsArgs(argv: readonly string[]): Parsed {
   const bad = (why: string): Parsed => ({ ok: false, message: `ops: ${why}; ${OPS_USAGE}` });
@@ -150,6 +183,28 @@ export function parseOpsArgs(argv: readonly string[]): Parsed {
       const sourceDir = path.resolve(f.get('source-dir') ?? path.join(serverDir, '../data'));
       return { ok: true, command: { cmd: 'season:new', year, apply: !f.has('dry-run'), sourceDir } };
     }
+    case 'streamers:invites': {
+      const [action, ...flags] = rest;
+      if (action === 'log') return flags.length === 0 ? { ok: true, command: { cmd: 'streamers:invites-log' } } : bad('streamers:invites log takes no arguments');
+      if (action !== 'import') return bad('streamers:invites needs import or log');
+      const f = flagsOf(flags, ['file', 'origin'], ['apply']);
+      if (typeof f === 'string') return bad(f);
+      const file = f.get('file');
+      if (file === undefined || file === '') return bad('--file must be a path or -');
+      const origin = f.get('origin') ?? null;
+      if (origin !== null && !isSiteOrigin(origin)) return bad('--origin must be an https origin without a path');
+      return { ok: true, command: { cmd: 'streamers:invites-import', file, apply: f.has('apply'), origin } };
+    }
+    case 'streamers:hide':
+    case 'streamers:unhide':
+    case 'streamers:clear-avatar':
+    case 'streamers:revoke': {
+      const f = flagsOf(rest, ['nick']);
+      if (typeof f === 'string') return bad(f);
+      const nick = (f.get('nick') ?? '').trim();
+      if (nick === '' || nick.length > 64 || hasControl(nick)) return bad('--nick must be a nick');
+      return { ok: true, command: { cmd: verb, nick } };
+    }
     default:
       return bad('unknown command');
   }
@@ -163,6 +218,12 @@ export interface OpsCliPorts {
   recordSpend(hours: number, usdPerHour: number, reason: string, now: number): Promise<void>;
   /** SPEC-22a AC-30: `season:new` over the catalog import ports. */
   seasonNew(year: string, apply: boolean, sourceDir: string): Promise<{ code: 0 | 1 | 2; lines: string[] }>;
+  /** SPEC-27: the streamers service, the site origin of the links and the edge purge of the directory (`false` = not configured or failed). */
+  streamers: {
+    service: Pick<StreamersService, 'importInvites' | 'inviteLog' | 'setHidden' | 'clearAvatar' | 'revoke'>;
+    siteUrl: string | null;
+    purge(): Promise<boolean>;
+  };
   close(): Promise<void>;
 }
 
@@ -179,6 +240,8 @@ export interface OpsCliDeps {
   /** Builds the restore ports from the environment; a string = the refusal (names of variables only). */
   openRestore(manifestOnly: boolean): RestorePullPorts | string;
   now(): number;
+  /** Reads the import file, `-` = stdin; absent → the real file system. */
+  readInput?(file: string): string;
   /** The temp dir of a running pull (for the signal cleanup of `main`). */
   onTemp?(dir: string | null): void;
 }
@@ -234,6 +297,21 @@ async function runRestorePull(command: Extract<OpsCommand, { cmd: 'restore-pull'
   }
 }
 
+const readInputFile = (file: string): string => fs.readFileSync(file === '-' ? 0 : path.resolve(file), 'utf8');
+
+async function importInvites(file: InviteFile, apply: boolean, originFlag: string | null, io: OpsCliIo, ports: OpsCliPorts['streamers']): Promise<number> {
+  const origin = originFlag ?? ports.siteUrl ?? DEFAULT_SITE_ORIGIN;
+  const done = await ports.service.importInvites(file.rows, apply);
+  io.out(csvLine([...INVITE_COLUMNS, 'code', 'link']));
+  for (const { input: i, code } of done) {
+    io.out(csvLine([i.nick, i.platform, i.channelName, i.channelUrl, i.locale, code ?? '', code === null ? '' : streamerInviteLink(origin, i.locale, code)]));
+  }
+  for (const line of [...file.errors.map((e) => `rejected ${e}`), ...file.warnings.map((w) => `warning ${w}`)]) io.err(`ops: ${line}`);
+  const created = done.filter((d) => d.created).length;
+  io.err(`ops: ${apply ? 'created' : 'dry run, would create'} ${created}, already there ${done.length - created}, rejected ${file.errors.length}`);
+  return file.errors.length === 0 ? 0 : 1;
+}
+
 export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCliDeps): Promise<number> {
   const parsed = parseOpsArgs(argv);
   if (!parsed.ok) {
@@ -242,6 +320,21 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
   }
   const command = parsed.command;
   if (command.cmd === 'restore-pull') return runRestorePull(command, io, deps);
+
+  // The file is read and checked before the process deps are built: a bad file never opens a connection.
+  let invites: InviteFile | null = null;
+  if (command.cmd === 'streamers:invites-import') {
+    try {
+      invites = parseInviteFile((deps.readInput ?? readInputFile)(command.file));
+    } catch {
+      io.err('ops: cannot read the invitations file');
+      return 2;
+    }
+    if (invites === null) {
+      io.err('ops: the invitations file is not a CSV with the columns nick,platform,channel_name,channel_url,locale or a JSON array');
+      return 2;
+    }
+  }
 
   const ports = await deps.open();
   try {
@@ -282,6 +375,32 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
         for (const line of out.lines) (out.code === 0 ? io.out : io.err)(line);
         return out.code;
       }
+      case 'streamers:invites-import':
+        return importInvites(invites!, command.apply, command.origin, io, ports.streamers);
+      case 'streamers:invites-log': {
+        io.out(csvLine(['code', 'nick', 'status', 'created_at', 'activated_at']));
+        for (const r of await ports.streamers.service.inviteLog()) {
+          io.out(csvLine([r.code, r.nick, r.status, new Date(r.createdAt).toISOString(), r.activatedAt === null ? '' : new Date(r.activatedAt).toISOString()]));
+        }
+        return 0;
+      }
+      case 'streamers:hide':
+      case 'streamers:unhide':
+      case 'streamers:clear-avatar':
+      case 'streamers:revoke': {
+        const { service } = ports.streamers;
+        const { cmd, nick } = command;
+        const outcome =
+          cmd === 'streamers:clear-avatar' ? await service.clearAvatar(nick) : cmd === 'streamers:revoke' ? await service.revoke(nick) : await service.setHidden(nick, cmd === 'streamers:hide');
+        if (outcome === 'not-found') {
+          io.err('ops: no streamer with this nick');
+          return 2;
+        }
+        const purged = await ports.streamers.purge();
+        io.out(JSON.stringify({ ok: true, done: cmd, purged }));
+        if (!purged) io.err('ops: the edge copy was not purged, it refreshes itself on the next reads (15 s fresh, then in the background)');
+        return 0;
+      }
     }
   } finally {
     await ports.close();
@@ -290,7 +409,7 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
 
 /** The ports of the commands over the process deps (the same stores the runner and the overview use). */
 export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
-  const [container, payloadOps, journalMod, revert, backupMod, spendMod, overviewMod, sourcesMod] = await Promise.all([
+  const [container, payloadOps, journalMod, revert, backupMod, spendMod, overviewMod, sourcesMod, wiring, purgeMod] = await Promise.all([
     import('../container'),
     import('../adapters/payloadOps'),
     import('../adapters/payloadJournal'),
@@ -299,7 +418,10 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
     import('../ops/spend'),
     import('../ops/overview'),
     import('../adapters/overviewSources'),
+    import('../endpoints/paymentsWiring'),
+    import('../adapters/cfPurge'),
   ]);
+  const tag = PUBLIC_ROUTES.find((r) => r.key === 'streamers')?.cacheTag;
   const payload = container.payloadOf(deps);
   const journalOf = (collection: string) =>
     payloadOps.createPayloadOpsJournal({ payload, journal: journalMod.createPayloadJournal(revert.isRevertible), collection });
@@ -341,6 +463,20 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
       const [{ catalogImportPortsOf }, { newSeason }] = await Promise.all([import('../registries/imports'), import('../catalog/seasonNew')]);
       const readSource = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(sourceDir, file), 'utf8'));
       return newSeason(await catalogImportPortsOf(deps), { apply, year, readSource });
+    },
+    streamers: {
+      service: wiring.streamersOf(deps),
+      siteUrl: typeof deps.env.vars.T2F_SITE_URL === 'string' ? deps.env.vars.T2F_SITE_URL : null,
+      async purge() {
+        const { T2F_CF_PURGE_TOKEN: token, T2F_CF_ZONE_ID: zoneId } = deps.env.vars;
+        if (!token || !zoneId || tag === undefined) return false;
+        try {
+          await purgeMod.createCfPurge({ zoneId: String(zoneId), token: String(token), tag }).purge();
+          return true;
+        } catch {
+          return false;
+        }
+      },
     },
     close: () =>
       payload()

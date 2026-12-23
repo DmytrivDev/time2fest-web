@@ -15,6 +15,11 @@ import s from './prefest.module.css';
 const KEYS = ['1', '2', '3', '4'] as const;
 /** Мовне дерево (рішення власника 2026-11-18): ще «хто першим» і «хто останнім». */
 const SITE_KEYS = ['1', '2', '3', '4', '5', '6'] as const;
+/**
+ * Святкова головна (ніч свята): без питань 3 і 4 — їхні відповіді кажуть «31 грудня трансляції будуть…», а в ніч свята це
+ * вже не майбутнє (рішення: сховати, а не переписувати — тексти time2fest.com лишаються одні).
+ */
+const FESTIVE_KEYS = ['1', '2', '5', '6'] as const;
 /** Відповіді з часом першої півночі за часом відвідувача. */
 const WITH_WHEN = new Set(['2', '5']);
 
@@ -132,7 +137,7 @@ export function PrefestFaq() {
       stacks={site !== null}
       headingId="faq-h"
       title={q('title')}
-      items={(site ? SITE_KEYS : KEYS).map((k) => ({
+      items={(site?.festive ? FESTIVE_KEYS : site ? SITE_KEYS : KEYS).map((k) => ({
         id: k,
         question: q(`q${k}`),
         answer: WITH_WHEN.has(k) ? answerWithWhen(k) : q(`a${k}`),

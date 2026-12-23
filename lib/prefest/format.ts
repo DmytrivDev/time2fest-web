@@ -3,7 +3,7 @@
  * Обгортки над `lib/i18n/time`, щоб блоки сторінки писали час однаково.
  */
 import type { Ms } from '@/lib/data/types';
-import { defaultTimeLocale, formatClock, utcLabel, viewerTimeZone, zoneOffsetMinutes } from '@/lib/i18n/time';
+import { defaultTimeLocale, formatClock, formatViewerDate, utcLabel, viewerTimeZone, zoneOffsetMinutes } from '@/lib/i18n/time';
 import { localeTag } from '@/lib/i18n/localeTag';
 
 export { utcLabel };
@@ -15,11 +15,8 @@ export function clock(ms: Ms, timeZone?: string): string {
 
 /** «31 грудня» за часом відвідувача. */
 export function dayMonth(ms: Ms, timeZone?: string): string {
-  return new Intl.DateTimeFormat(localeTag(defaultTimeLocale()), {
-    day: 'numeric',
-    month: 'long',
-    timeZone: timeZone ?? viewerTimeZone(),
-  }).format(ms);
+  // Пояс глядача ще невідомий (сайт свята, гідратація) — порожнє місце тієї ж ширини, не дата за UTC.
+  return formatViewerDate(ms, { locale: localeTag(defaultTimeLocale()), ...(timeZone ? { timeZone } : {}) });
 }
 
 /** Зсув пояса відвідувача (хв) у мить `ms` — щоб знайти «свій» пояс у ніч свята (обраний у кабінеті — над браузерним). */

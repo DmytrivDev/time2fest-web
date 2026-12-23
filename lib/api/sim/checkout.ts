@@ -10,9 +10,11 @@
  * Події замовлень ідуть підписникам СИНХРОННО (як вебхук → канал): вікна оновлюються в тому ж такті таймера.
  */
 import { fail, ok } from '../result';
+import { grantSimStreamer, simIsStreamer, SIM_STREAMER_PRICE_CENTS, SIM_STREAMER_PRICE_VERSION } from './streamers';
 import { isFinalOrder, LEGAL_TEXT_VERSIONS, type CheckoutService, type Gift, type GiftPublic, type Order } from '../contracts/checkout';
 import { giftLinkOf, GIFT_NAME_MAX, GIFT_SIGNATURE_MAX, type GiftLocale } from '@time2fest/contracts';
 import type { Ms } from '@/lib/data/types';
+import { isStreamerProduct } from '@/lib/streamers/product';
 import { normalizeEmail } from '@/lib/auth/email';
 import { PAY_ROUNDTRIP_MS, PENDING_CONFIRM_MS, SIM_PASS_PRICE_CENTS, SIM_PASS_PRICE_VERSION } from '@/lib/offers/paySim';
 import { safeGet, safeRemove, safeSet } from '@/lib/storage/safe';
@@ -139,8 +141,10 @@ function complete(id: string): void {
     return;
   }
   const auth = useAuthStore.getState();
-  if (auth.user) auth.grantPass(auth.user.email, now);
-  else auth.grantDevicePass(normalizeEmail(o.email ?? ''), now);
+  if (auth.user) {
+    auth.grantPass(auth.user.email, now);
+    if (isStreamerProduct(o.product)) grantSimStreamer(auth.user.email, 'purchase');
+  } else auth.grantDevicePass(normalizeEmail(o.email ?? ''), now);
   put({ ...o, status: 'paid', pendingSince: undefined, updatedAt: now });
 }
 
@@ -213,12 +217,16 @@ export function createSimCheckout(): CheckoutService {
       }
       const same = [...orders.values()].find((o) => o.clientId === req.clientId && !isFinalOrder(o.status));
       if (same) return ok({ order: same, checkoutUrl: '#sim-checkout' });
-      if (req.priceVersion !== priceVersion) return fail('conflict', { reason: 'price-changed' });
+      // Пас стрімера (SPEC-27): своя ціна, звичайний пас не заважає, подарувати його не можна.
+      const streamer = isStreamerProduct(req.product);
+      if (streamer && req.gift) return fail('validation');
+      if (req.priceVersion !== (streamer ? SIM_STREAMER_PRICE_VERSION : priceVersion)) return fail('conflict', { reason: 'price-changed' });
       const email = user.email;
       // Подарунок (SPEC-26 [Г2]): пас покупця не перевіряємо — купити другові можна й маючи свій.
       const giftReq = req.gift;
       const signature = giftReq ? cleanText(giftReq.signature, GIFT_SIGNATURE_MAX) : '';
-      if (!giftReq && emailHasPass(useAuthStore.getState(), email)) return fail('conflict', { reason: 'pass-owned' });
+      const owned = streamer ? simIsStreamer(email) : emailHasPass(useAuthStore.getState(), email);
+      if (!giftReq && owned) return fail('conflict', { reason: 'pass-owned' });
       const now = Date.now();
       let gift: { id: string } | undefined;
       if (giftReq) {
@@ -245,8 +253,8 @@ export function createSimCheckout(): CheckoutService {
         clientId: req.clientId,
         product: req.product,
         status: 'open',
-        price: { amount: SIM_PASS_PRICE_CENTS, currency: 'USD' },
-        priceVersion,
+        price: { amount: streamer ? SIM_STREAMER_PRICE_CENTS : SIM_PASS_PRICE_CENTS, currency: 'USD' },
+        priceVersion: req.priceVersion,
         createdAt: now,
         updatedAt: now,
         email: normalizeEmail(email),

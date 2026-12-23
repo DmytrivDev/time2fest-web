@@ -20,6 +20,8 @@ const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 export const FAKE_API_KEY = 'creem_test_fake_api_key';
 export const FAKE_WEBHOOK_SECRET = 'whsec_fake_webhook_secret';
 export const FAKE_PRODUCT_ID = 'prod_fake_pass';
+/** SPEC-27: the Streamer Pass product. */
+export const FAKE_STREAMER_PRODUCT_ID = 'prod_fake_streamer';
 /** Test cards (docs, Test Mode): the first succeeds, the others decline and send no event. */
 const CARDS = {
   '4111111111111111': { ok: true },
@@ -157,7 +159,10 @@ export async function startFakeCreem(options = {}) {
   let closed = false;
 
   function seed() {
-    products = new Map([[FAKE_PRODUCT_ID, { id: FAKE_PRODUCT_ID, name: 'New Year Pass', description: 'New Year Pass 2027', price: 700, currency: 'USD', status: 'active', created: Date.now() }]]);
+    products = new Map([
+      [FAKE_PRODUCT_ID, { id: FAKE_PRODUCT_ID, name: 'New Year Pass', description: 'New Year Pass 2027', price: 700, currency: 'USD', status: 'active', created: Date.now() }],
+      [FAKE_STREAMER_PRODUCT_ID, { id: FAKE_STREAMER_PRODUCT_ID, name: 'Streamer Pass', description: 'Streamer Pass 2027', price: 1900, currency: 'USD', status: 'active', created: Date.now() }],
+    ]);
     checkouts = new Map();
     orders = new Map();
     customers = new Map();

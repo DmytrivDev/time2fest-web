@@ -54,6 +54,8 @@ export const CONSENT_TEXTS: Readonly<Record<string, Readonly<Record<ConsentMailL
   '2026-12-08': TEXTS_2026_12_03,
   // 2026-12-21: у документах додано Meta Pixel і Conversions API; рядки галочок не змінились.
   '2026-12-21': TEXTS_2026_12_03,
+  // 2026-12-24: умови дозволяють подарунок і пас для стрімера (SPEC-27); рядки галочок не змінились.
+  '2026-12-24': TEXTS_2026_12_03,
 };
 
 /** Мова листа: мова замовлення, якщо вона з чотирьох, інакше `en`. */
@@ -71,6 +73,8 @@ export const passPurchaseConsentMailId = (orderId: string): string => orderMailI
 
 export interface PassPurchaseConsentInput {
   readonly orderId: string;
+  /** SPEC-27: лист називає Пас для стрімера; без нього - Новорічний пас. */
+  readonly tier?: 'streamer' | null;
   readonly from: string;
   readonly to: string;
   readonly locale: string | null | undefined;
@@ -178,6 +182,14 @@ const WORDS: Readonly<Record<ConsentMailLocale, Words>> = {
   },
 };
 
+/** SPEC-27: ті самі рядки, інша назва товару. */
+const STREAMER_WORDS: Readonly<Record<ConsentMailLocale, Pick<Words, 'subject' | 'h1' | 'productName'>>> = {
+  uk: { subject: 'Time2Fest: твій Пас для стрімера і прийняті умови', h1: 'Твій Пас для стрімера діє', productName: 'Пас для стрімера' },
+  en: { subject: 'Time2Fest: your Streamer Pass and the terms you accepted', h1: 'Your Streamer Pass is active', productName: 'Streamer Pass' },
+  es: { subject: 'Time2Fest: tu Pase de streamer y las condiciones que aceptaste', h1: 'Tu Pase de streamer está activo', productName: 'Pase de streamer' },
+  fr: { subject: 'Time2Fest : ton Pass Streamer et les conditions acceptées', h1: 'Ton Pass Streamer est actif', productName: 'Pass Streamer' },
+};
+
 /** `2026-12-31 22:00 UTC` — однаково для всіх мов, без залежності від локалі процесу. */
 export function utcStamp(ms: number): string {
   return `${new Date(ms).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
@@ -195,7 +207,7 @@ export function sitePage(siteUrl: string, locale: ConsentMailLocale, path: strin
 
 export function passPurchaseConsentMail(input: PassPurchaseConsentInput): MailMessage {
   const locale = consentMailLocale(input.locale);
-  const w = WORDS[locale];
+  const w = input.tier === 'streamer' ? { ...WORDS[locale], ...STREAMER_WORDS[locale] } : WORDS[locale];
   const texts = (CONSENT_TEXTS[input.textVersion] ?? CONSENT_TEXTS['2026-12-03']!)[locale];
   const site = input.siteUrl ?? SITE;
   const terms = sitePage(site, locale, '/terms/');

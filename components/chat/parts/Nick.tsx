@@ -27,6 +27,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { FlagField, useFlagName, type FlagOption } from '@/components/chat/FlagField';
 import { validateNick, type NickIssue } from '@/lib/chat/nick';
 import { NICK_MAX } from '@/lib/chat/send';
+import { withBasePath } from '@/lib/i18n/basePath';
 
 export type { FlagOption } from '@/components/chat/FlagField';
 export { SPECIAL_ALL } from '@/components/chat/FlagField';
@@ -233,7 +234,7 @@ export function Nick({
           <p className="text-center text-caption text-text-muted">
             {t('age')} ·{' '}
             <a
-              href="/rules/"
+              href={withBasePath('/rules/')}
               target="_blank"
               rel="noopener"
               className="t2f-focus -my-3 inline-flex min-h-touch-min items-center rounded-sm text-text-secondary underline underline-offset-2"

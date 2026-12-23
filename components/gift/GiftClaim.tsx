@@ -32,6 +32,7 @@ import { authActions, authSession, useSession } from '@/lib/api/hooks/auth';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
 import { forgetGiftToken, takeGiftToken } from '@/lib/gift/storage';
 import ps from '@/components/pass/pass.module.css';
+import pc from '@/components/pass/passCard.module.css';
 import { TicketArt } from '@/components/pass/PassPageParts';
 import { GiftPerksLink } from './GiftPerks';
 import g from './gift.module.css';
@@ -45,9 +46,9 @@ type ClaimState =
 const noop = () => undefined;
 
 /** Вхід у самій картці: Google (повернення на цю ж сторінку) або пошта → код із 6 цифр. */
-function ClaimSignIn() {
+/** `googleFirst` - головна (коралова) кнопка Google, «Отримати код» - другорядна (запрошення стрімера, 2026-12-23). */
+export function ClaimSignIn({ title, googleFirst = false }: { title: string; googleFirst?: boolean }) {
   const au = useTranslations('auth');
-  const t = useTranslations('gift.claim');
   const flow = useAuthFlow({ mode: 'signin', onSignedIn: noop });
   const [google, setGoogle] = useState(false);
   const [googleFailed, setGoogleFailed] = useState(false);
@@ -71,8 +72,8 @@ function ClaimSignIn() {
   };
   if (flow.step.kind === 'welcome') return null;
   return (
-    <div className={g.claimSignIn} data-row="gift-sign-in" data-step={flow.step.kind}>
-      <h2 className={g.claimSignInTitle}>{t('signInTitle')}</h2>
+    <div className={cn(g.claimSignIn, pc.steps, pc.claimSteps)} data-row="gift-sign-in" data-step={flow.step.kind}>
+      <h2 className={g.claimSignInTitle}>{title}</h2>
       {flow.step.kind !== 'form' ? (
         <AuthSteps flow={flow} variant="stream" onExit={() => flow.setStep({ kind: 'form' })} />
       ) : (
@@ -87,6 +88,7 @@ function ClaimSignIn() {
           <GoogleButton
             label={google ? au('google.title') : au('signin.google')}
             onClick={startGoogle}
+            primary={googleFirst}
             className={a.mt16}
           />
           {googleFailed ? <ErrorLine mt={8}>{au('google.failed')}</ErrorLine> : null}
@@ -101,8 +103,8 @@ function ClaimSignIn() {
           <BusyButton
             busy={flow.sending}
             busyLabel={au('sending')}
-            tone="coral"
-            className={a.mt16}
+            tone={googleFirst ? 'second' : 'coral'}
+            className={googleFirst ? a.mt12 : a.mt16}
             action="send-code"
           >
             {au('email.submit')}
@@ -125,7 +127,7 @@ function Ticket() {
   );
 }
 
-function StateCard({
+export function StateCard({
   icon,
   title,
   text,
@@ -305,7 +307,7 @@ export function GiftClaim() {
             </BusyButton>
           </div>
         ) : (
-          <ClaimSignIn />
+          <ClaimSignIn title={t('signInTitle')} />
         )}
       </div>
     );

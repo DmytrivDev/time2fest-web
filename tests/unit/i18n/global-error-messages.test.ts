@@ -13,7 +13,8 @@ describe('SPEC-25 global-error messages (NFR-1)', () => {
       const m = globalErrorMessages(l, files) as Record<string, Record<string, string>> & { states: Record<string, string> };
       expect(JSON.stringify(m)).not.toMatch(CYR);
       expect(m.states.errorTitle).toBeTruthy();
-      expect(Object.keys(m).sort()).toEqual([...GLOBAL_ERROR_NAMESPACES].filter((n) => n in en).sort());
+      const top = [...new Set(GLOBAL_ERROR_NAMESPACES.map((n) => n.split('.')[0]!))];
+      expect(Object.keys(m).sort()).toEqual(top.filter((n) => n in en).sort());
     }
   });
 
@@ -22,8 +23,9 @@ describe('SPEC-25 global-error messages (NFR-1)', () => {
       Object.entries((o ?? {}) as Record<string, unknown>).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
     for (const own of [es, fr]) {
       for (const n of GLOBAL_ERROR_NAMESPACES) {
-        const have = new Set(keys((own as Record<string, unknown>)[n]));
-        expect(keys((en as Record<string, unknown>)[n]).filter((k) => !have.has(k))).toEqual([]);
+        const at = (o: unknown) => n.split('.').reduce<unknown>((v, p) => (v as Record<string, unknown> | undefined)?.[p], o);
+        const have = new Set(keys(at(own)));
+        expect(keys(at(en)).filter((k) => !have.has(k))).toEqual([]);
       }
     }
   });

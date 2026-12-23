@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { main } from '../cf.mjs';
 import { ENVS, MAIN_HOSTS, PHASE_CONFIG, PHASE_CUSTOM, envNamesFor } from '../lib/config.mjs';
-import { desiredState, TUNNEL_PATH } from '../lib/desired.mjs';
+import { desiredState, REALTIME_PATH, TUNNEL_PATH } from '../lib/desired.mjs';
 import { createFakeApi } from './support/fakeApi.mjs';
 
 const ENV = { CLOUDFLARE_API_TOKEN_INFRA: `tok-${'9a'.repeat(8)}`, CLOUDFLARE_ACCOUNT_ID: 'acct-test', CLOUDFLARE_ZONE_ID: 'zone-test' };
@@ -35,8 +35,17 @@ describe('production', () => {
   it('бажаний стан: лише /api/* до джерела; o.time2fest.com у блок-правилі; time2fest.com у винятку вебхука один раз; адмінки без Access немає', () => {
     const d = desiredState(envNamesFor(true), { mainDomain: true });
     const t = d.tunnels.find((x) => x.env === 'production');
-    expect(t?.ingress).toEqual([{ hostname: 'o.time2fest.com', path: TUNNEL_PATH, service: 'http://server:3000' }, { service: 'http_status:404' }]);
-    expect(d.dns.filter((x) => x.env === 'production')).toEqual([{ env: 'production', name: 'o.time2fest.com', type: 'CNAME', tunnelName: 't2f-production', proxied: true }]);
+    // SPEC-22b: realtime робочого середовища — rt.time2fest.com → Centrifugo вузла (лише /connection/).
+    expect(t?.ingress).toEqual([
+      { hostname: 'o.time2fest.com', path: TUNNEL_PATH, service: 'http://server:3000' },
+      { hostname: 'rt.time2fest.com', path: REALTIME_PATH, service: 'http://centrifugo:8000' },
+      { service: 'http_status:404' },
+    ]);
+    expect(d.dns.filter((x) => x.env === 'production')).toEqual([
+      { env: 'production', name: 'o.time2fest.com', type: 'CNAME', tunnelName: 't2f-production', proxied: true },
+      { env: 'production', name: 'rt.time2fest.com', type: 'CNAME', tunnelName: 't2f-production', proxied: true },
+    ]);
+    expect((d.rulesets[PHASE_CONFIG] ?? []).find((r) => r.ref === 't2f-realtime-production')).toMatchObject({ enabled: true });
     const custom = d.rulesets[PHASE_CUSTOM] ?? [];
     expect(custom.find((r) => r.ref === 't2f-block-tunnel-hosts')?.expression).toContain('"o.time2fest.com"');
     const skip = String(custom.find((r) => r.ref === 't2f-skip-exempt')?.expression);

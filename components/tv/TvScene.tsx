@@ -21,6 +21,14 @@ import { arrivedYear } from '@time2fest/rules/time';
 import type { Country, Ms } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
+import { quietLabel, type QuietLabel } from '@/lib/prelaunch/broadcastStatus';
+
+const SCENE_CHIP: Record<QuietLabel, 'sceneChip' | 'sceneChipTbc' | 'sceneChipExpected' | 'sceneChipNone'> = {
+  expected: 'sceneChipExpected',
+  tbc: 'sceneChipTbc',
+  none: 'sceneChipNone',
+  countdown: 'sceneChip',
+};
 import styles from './tv.module.css';
 
 export interface TvSceneProps {
@@ -39,9 +47,14 @@ export interface TvSceneProps {
    * без листівки в куті. Без пропа — як було (градієнт і листівка).
    */
   art?: ReactNode;
+  /**
+   * Місце для підпису `quietLabel` (рішення 2026-12-22): «Трансляція очікується / уточнюється · сцена Time2Fest», після
+   * півночі - «Без трансляції · сцена Time2Fest»; Росія, Білорусь чи без пропа - «Лише відлік · сцена Time2Fest».
+   */
+  broadcastOf?: { iso: string; zoneId: string };
 }
 
-export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art }: TvSceneProps) {
+export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, broadcastOf }: TvSceneProps) {
   const t = useTranslations('player.scene');
   const tTv = useTranslations('tv');
   const locale = useLocale();
@@ -75,7 +88,9 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
       <div className={styles.sceneTop}>
         <span className={styles.sceneChip}>
           <Icon name="clock" size={16} />
-          {variant === 'expected' ? t('expected') : tTv('sceneChip')}
+          {variant === 'expected'
+            ? t('expected')
+            : tTv(SCENE_CHIP[broadcastOf ? quietLabel(broadcastOf.iso, broadcastOf.zoneId, midnightMs, now) : 'countdown'])}
         </span>
         <div className="flex items-center gap-3.5">
           <Flag code={country.flagCode} size="lg" decorative />

@@ -25,11 +25,13 @@ describe('стан поясу в графіку до ночі свята', () =>
   it('межа — початок свята (за CELEBRATION_LEAD до першої півночі)', () => {
     expect(isBeforeNight(first - CELEBRATION_LEAD - 1, data.zones)).toBe(true);
     expect(isBeforeNight(first - CELEBRATION_LEAD, data.zones)).toBe(false);
-    expect(scheduleZoneState(first - CELEBRATION_LEAD, kiribati, data.zones)).toBe('live');
+    // «Зараз» - лише з першої півночі (рішення 2026-12-22): до неї Кірітіматі - «Далі».
+    expect(scheduleZoneState(first - CELEBRATION_LEAD, kiribati, data.zones)).toBe('next');
+    expect(scheduleZoneState(first, kiribati, data.zones)).toBe('live');
   });
 
-  it('у ніч свята — як zoneState: стани й точка «Зараз» не змінились', () => {
-    for (const iso of ['2026-12-31T08:00:00Z', '2026-12-31T23:38:00Z', '2027-01-01T05:10:00Z']) {
+  it('у ніч свята (з першої півночі) — як zoneState: стани й точка «Зараз» не змінились', () => {
+    for (const iso of ['2026-12-31T10:00:00Z', '2026-12-31T23:38:00Z', '2027-01-01T05:10:00Z']) {
       const now = Date.parse(iso);
       for (const z of data.zones) expect(scheduleZoneState(now, z, data.zones)).toBe(zoneState(now, z, data.zones));
     }

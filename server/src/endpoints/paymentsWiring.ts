@@ -27,10 +27,13 @@ import { createRefunds, refundRetryJob, type PaymentsMailPort, type Refunds } fr
 import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../payments/runner';
 import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps } from '../payments/service';
 import { createGiftsService, type GiftsService } from '../gifts/service';
+import { createStreamersOnline } from '../streamers/online';
+import { createStreamersService, type StreamersService } from '../streamers/service';
+import { newAuthorId } from '../presence/authorIds';
 import { processSingleton } from '../platform/singleton';
 import { DEFAULT_MAIL_FROM } from '../registries/env';
 import { toggle as toggleSite } from '../site/service';
-import { eventsOf, mailOf, rightsOf, rootDepsOf, seasonCtxOf, siteOf } from './deps';
+import { eventsOf, mailOf, moderationOf, rightsOf, rootDepsOf, seasonCtxOf, siteOf } from './deps';
 import type { Deps } from './types';
 
 export interface PaymentsBundle {
@@ -48,6 +51,8 @@ export interface PaymentsBundle {
   runner: PaymentsRunner;
   /** SPEC-26: gift orders, the link and its activation. */
   gifts: GiftsService;
+  /** SPEC-27: the streamer tier, the public directory, pictures and invitations. */
+  streamers: StreamersService;
 }
 
 const bundles = processSingleton('deps.paymentsBundle', () => new WeakMap<Deps, PaymentsBundle>());
@@ -122,6 +127,24 @@ function build(deps: Deps): PaymentsBundle {
     newId: () => randomUUID(),
     log,
   });
+  // SPEC-27: shares the pool, the clock and the passes; the gate and the sale are the payments ones (late-bound).
+  const streamers = createStreamersService({
+    db,
+    now,
+    season: () => seasonCtxOf(deps),
+    signInGate: (input) => service.signInGate(input),
+    sale: () => service.streamerSale(),
+    passes: { grantPass: (input) => passes().grantPass(input), revokePass: (grantRef) => passes().revokePass(grantRef) },
+    profiles: {
+      get: (subject, country) => rightsOf(deps).profiles.get(subject, country),
+      patch: (subject, patch, country) => rightsOf(deps).profiles.patch(subject, patch, country),
+    },
+    verdict: () => moderationOf(deps).verdict,
+    newAuthorId,
+    online: createStreamersOnline(fast),
+    newId: () => randomUUID(),
+    log,
+  });
   const serviceDeps = (): PaymentsServiceDeps => ({
     db,
     now,
@@ -134,6 +157,7 @@ function build(deps: Deps): PaymentsBundle {
     publish: (accountId, order) => publishOrder({ publisher: () => deps.realtime?.publisher, log: deps.log }, accountId, order),
     accounts: { hasNick: (subject) => rightsOf(deps).profiles.hasNick(subject) },
     gifts,
+    streamers,
     newId: () => randomUUID(),
     log: { warn: log.warn },
   });
@@ -176,6 +200,7 @@ function build(deps: Deps): PaymentsBundle {
     alarm,
     log,
     gifts,
+    streamers,
     marketing,
   });
   const runner = createPaymentsRunner({
@@ -191,7 +216,7 @@ function build(deps: Deps): PaymentsBundle {
     log: { warn: log.warn },
     holderId: `${hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`,
   });
-  return { creem, serviceDeps, autopause, cardTesting, reconcile, service, refunds, consentMail, processor, runner, gifts };
+  return { creem, serviceDeps, autopause, cardTesting, reconcile, service, refunds, consentMail, processor, runner, gifts, streamers };
 }
 
 /** The payments bundle of the process root of `served` (built once). */
@@ -230,3 +255,5 @@ export const paymentsProcessorOf = (deps: Deps): Processor => paymentsBundleOf(d
 export const paymentsRunnerOf = (deps: Deps): PaymentsRunner => paymentsBundleOf(deps).runner;
 /** The gift pass service (SPEC-26). */
 export const giftsOf = (deps: Deps): GiftsService => paymentsBundleOf(deps).gifts;
+/** The Streamer Pass service (SPEC-27). */
+export const streamersOf = (deps: Deps): StreamersService => paymentsBundleOf(deps).streamers;

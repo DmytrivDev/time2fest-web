@@ -111,7 +111,8 @@ describe('passPurchaseConsent mail (AC-63)', { timeout: 120_000 }, () => {
   it('delivery + 2 redeliveries → one pass, one mail with the stored consent and version', async () => {
     const o = await start('cm-dup', 'uk');
     await paid(o);
-    const first = (await fakeDeliveries(p.fake)).find((d) => d.eventType === 'checkout.completed')!;
+    // The fake logs a delivery only after our response; the order can already be paid by then: wait for the log entry.
+    const first = (await until(async () => (await fakeDeliveries(p.fake)).find((d) => d.eventType === 'checkout.completed'), 10_000))!;
     const redeliver = () => fetch(`${p.fake.url}/_control/creem/redeliver`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ eventId: first.eventId }) });
     await redeliver();
     await redeliver();

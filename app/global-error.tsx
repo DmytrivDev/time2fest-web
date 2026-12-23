@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+import { reloadForChunkError } from '@/lib/site/chunkReload';
 import { Manrope } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { ErrorContent } from '@/components/shell/ErrorContent';
@@ -10,7 +12,11 @@ import './globals.css';
 const manrope = Manrope({ subsets: ['cyrillic', 'latin'], variable: '--font-manrope', display: 'swap' });
 
 /** Помилка самого кореневого макета: замінює його, тож сама дає `<html>`, шрифт, стилі й i18n. */
-export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
+  // Файл коду старої збірки зник після викладення: одне перезавантаження (lib/site/chunkReload.ts).
+  useEffect(() => {
+    reloadForChunkError(error);
+  }, [error]);
   return (
     <html lang={GLOBAL_ERROR.locale} className={`${manrope.variable} dark`} style={{ colorScheme: 'dark' }}>
       <body>

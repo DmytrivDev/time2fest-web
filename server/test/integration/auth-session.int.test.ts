@@ -248,16 +248,16 @@ describe('edge, origin and mounted paths (AC-32 … AC-34)', () => {
       { 'x-t2f-ip': 'fd00::1', forwarded: 'for=4.4.4.4' },
       { 'x-forwarded-for': '5.5.5.5', 'x-t2f-ip': 'fd00::2' },
     ];
-    // `/sign-in/anonymous` is not mounted (S10-08): Better Auth's limiter is probed on the verify path (20 per 60 s
-    // per address). Wrong codes for one address with rotating forged headers: all 21 count against the one edge address.
+    // `/sign-in/anonymous` is not mounted (S10-08): Better Auth's limiter is probed on the verify path (60 per 60 s
+    // per address). Wrong codes for one address with rotating forged headers: all 61 count against the one edge address.
     const addr = email('ac32');
     const verifyWith = (h: Record<string, string>, from = ip) =>
       main.call('/api/auth/sign-in/email-otp', { method: 'POST', body: { email: addr, otp: '000000' }, ip: from, headers: h });
     const statuses: number[] = [];
-    for (let i = 0; i < 21; i += 1) statuses.push((await verifyWith(forged[i % forged.length]!)).status);
-    expect(statuses.slice(0, 20).every((s) => s !== 429)).toBe(true);
+    for (let i = 0; i < 61; i += 1) statuses.push((await verifyWith(forged[i % forged.length]!)).status);
+    expect(statuses.slice(0, 60).every((s) => s !== 429)).toBe(true);
     const last = await verifyWith(forged[0]!);
-    expect(statuses[20]).toBe(429);
+    expect(statuses[60]).toBe(429);
     expect(last.status).toBe(429);
     const body = (await last.json()) as { error: { code: string; retryAfterMs?: number } };
     expect(body.error.code).toBe('rate_limited');

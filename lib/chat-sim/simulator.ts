@@ -94,7 +94,7 @@ export interface MomentData {
  */
 export function buildMomentContexts(data: MomentData): MomentContext[] {
   return airSlots(data).map((slot) => {
-    const pick = pickSlotEvent(stampGrantedAt(slot.midnightMs), slot.events, data.countriesByIso, data.chainsByEventId);
+    const pick = pickSlotEvent(stampGrantedAt(slot.midnightMs), slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId);
     const event: Pick<Event, 'id' | 'cityId' | 'countryIso'> = pick?.event ?? slot.events[0]!;
     return {
       t0: slot.midnightMs,

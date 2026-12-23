@@ -15,7 +15,7 @@
  *   «Змінити трансляцію» / «Перемкнути» (`watch`) — обрана трансляція грає до наступної передачі ефіру, далі знову автопілот.
  */
 import { usePathname } from 'next/navigation';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { getStreamChains, useStreamChains, withChains } from '@/lib/api/hooks/live';
 import { patchedData, usePatchedData } from '@/lib/api/hooks/site';
 import type { City, Country, Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
@@ -83,7 +83,46 @@ export interface WatchingPlace extends AirPlace {
   sourceId: string | null;
 }
 
-const BroadcastContext = createContext<BroadcastState | null>(null);
+/**
+ * Ефір у контексті — сховищем, а не значенням (2026-12-23). Значення ефіру міняється щосекунди й тоді, коли час стає
+ * відомим; зміну значення контексту React доносить і в ще не гідратовані межі `Suspense` нижче (сторінка, чий шматок JS
+ * ще вантажиться) — і викидає їхній серверний HTML: на Fast 3G рамка плеєра, сцена й назва змінювались скелетоном
+ * `loading.tsx` на ~20 с, а потім сторінка «стрибала» (CLS). Сховище в контексті — той самий об'єкт увесь час; читачі
+ * підписуються на нього самі (`useSyncExternalStore`), гідратовані — одразу, ще не гідратовані — коли гідратуються.
+ * Історії й тести можуть класти в контекст і просте значення `BroadcastState`.
+ */
+export interface BroadcastStore {
+  readonly kind: 'broadcast-store';
+  get(): BroadcastState;
+  /** Значення першого рендеру (як у статичному HTML: час ще невідомий) — для гідратації читачів. */
+  getInitial(): BroadcastState;
+  set(next: BroadcastState): void;
+  subscribe(listener: () => void): () => void;
+}
+
+export function createBroadcastStore(initial: BroadcastState): BroadcastStore {
+  let cur = initial;
+  const listeners = new Set<() => void>();
+  return {
+    kind: 'broadcast-store',
+    get: () => cur,
+    getInitial: () => initial,
+    set(next) {
+      if (next === cur) return;
+      cur = next;
+      listeners.forEach((l) => l());
+    },
+    subscribe(l) {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+  };
+}
+
+const isStore = (v: BroadcastState | BroadcastStore | null): v is BroadcastStore =>
+  v !== null && (v as Partial<BroadcastStore>).kind === 'broadcast-store';
+
+const BroadcastContext = createContext<BroadcastState | BroadcastStore | null>(null);
 
 /** Закриття оцінки за часом відкладається, поки людина працює з карткою (WCAG 2.2.1). */
 const RATE_DEPS = { isInteracting: () => isRateInteracting() };
@@ -255,23 +294,41 @@ export function BroadcastController({ children }: { children?: ReactNode }) {
     [known, now, computed, chain, controlling, stayHere, watching, watch, setPrefer],
   );
 
+  // Одне сховище на весь час життя контролера; нове значення — після коміту (до відмальовки), читачі оновлюються самі.
+  // Перше значення — знімок гідратації. `value` несе колбеки з рефами (`stayHere`), але рефів тут ніхто не читає: значення
+  // лише зберігається.
+  // eslint-disable-next-line react-hooks/refs
+  const [store] = useState(() => createBroadcastStore(value));
+  useLayoutEffect(() => store.set(value), [store, value]);
+
   return (
-    <BroadcastContext.Provider value={value}>
+    <BroadcastContext.Provider value={store}>
       <EngineScheduler data={schedulerData} getPresence={surfacePresence} stayedHere={stayedHere} rate={RATE_DEPS} getOfferContext={buildOfferContext} />
       {children}
     </BroadcastContext.Provider>
   );
 }
 
+const noSubscribe = () => () => undefined;
+const noValue = () => null;
+
+/** Значення ефіру з контексту: зі сховища (підписка) чи просте значення (історії, тести). */
+function useBroadcastValue(): BroadcastState | null {
+  const ctx = useContext(BroadcastContext);
+  const store = isStore(ctx) ? ctx : null;
+  const fromStore = useSyncExternalStore(store ? store.subscribe : noSubscribe, store ? store.get : noValue, store ? store.getInitial : noValue);
+  return store ? fromStore : (ctx as BroadcastState | null);
+}
+
 export function useBroadcast(): BroadcastState {
-  const v = useContext(BroadcastContext);
+  const v = useBroadcastValue();
   if (!v) throw new Error('useBroadcast: потрібен <BroadcastController> (app/(live)/layout.tsx)');
   return v;
 }
 
 /** Без контролера — `null` (історії, юніт-тести компонентів). */
 export function useOptionalBroadcast(): BroadcastState | null {
-  return useContext(BroadcastContext);
+  return useBroadcastValue();
 }
 
 export { BroadcastContext };

@@ -3,7 +3,7 @@
  * рядка тосту в пасі, а `useOpenToastWindow().open()` нічого не робить (застаріле посилання не відкриє оплату).
  */
 import { fireEvent, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Header } from '@/components/shell/Header';
 import { ToastStrip } from '@/components/toast/ToastStrip';
 import { useOpenToastWindow } from '@/components/toast/ToastWindow';
@@ -11,6 +11,9 @@ import { useGuestStore } from '@/stores/guest';
 import { useToastStore } from '@/stores/toast';
 import { renderPage } from './render';
 import { TOASTS_ON } from '@/lib/toast/enabled';
+
+// «Сказати тост» у шапці — лише демо: повний сайт кнопки не має (SPEC-22b, `full-site-shell.test.tsx`).
+vi.mock('@/lib/i18n/basePath', async (orig) => ({ ...(await orig<typeof import('@/lib/i18n/basePath')>()), FULL_SITE_BUILD: false }));
 
 const BEFORE = '2026-12-28T12:00:00Z';
 const DURING = '2026-12-31T22:40:00Z';

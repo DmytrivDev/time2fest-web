@@ -52,4 +52,14 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     r2Copy: 'rating/latest.json',
     cacheTag: 't2f-rating',
   },
+  {
+    // Public directory of active streamers (SPEC-27): public author ids, no email and no account id.
+    key: 'streamers',
+    path: '/api/streamers',
+    allowedParams: [],
+    freshMs: 15_000,
+    staleMs: 120_000,
+    r2Copy: 'streamers/latest.json',
+    cacheTag: 't2f-streamers',
+  },
 ];

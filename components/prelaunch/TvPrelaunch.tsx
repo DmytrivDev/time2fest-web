@@ -43,6 +43,7 @@ import type { AirPlace } from '@/lib/player/BroadcastController';
 import type { Locale } from '@/i18n/locales';
 import { localeHref } from '@/lib/prelaunch/href';
 import { useNow } from '@/lib/time/TimeProvider';
+import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
 import { withoutRuByRepresentatives } from '@/lib/prelaunch/zoneRepresentative';
@@ -94,6 +95,7 @@ export function TvPrelaunch() {
 
 function TvParty() {
   const t = useTranslations('tv');
+  const tBroadcast = useTranslations('prelaunch.broadcast');
   const th = useTranslations('header');
   const tFlash = useTranslations('states');
   const locale = useLocale() as Locale;
@@ -165,6 +167,8 @@ function TvParty() {
   }, [focusItem, data]);
   const onAirId = place?.event.id ?? null;
   const city = place?.city?.name.uk ?? place?.country?.name.uk ?? '';
+  // «Лише відлік» у заголовку - лише там, де трансляції точно не буде (рішення 2026-12-22).
+  const headLabel = place ? quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now) : 'countdown';
   const mineReady = hasPass && schedule.length > 0;
 
   const tabs = (
@@ -209,7 +213,13 @@ function TvParty() {
         data-tv-prelaunch=""
       >
         <main id="main" tabIndex={-1} className={cn(styles.left, 'outline-none')}>
-          <h1 className="sr-only">{city ? t('pageHeadingScene', { place: city }) : t('pageHeadingNone')}</h1>
+          <h1 className="sr-only">
+            {!city
+              ? t('pageHeadingNone')
+              : headLabel !== 'countdown'
+                ? t('pageHeadingSceneStatus', { place: city, status: tBroadcast(headLabel) })
+                : t('pageHeadingScene', { place: city })}
+          </h1>
           <div className={styles.playerArea}>
             <div className={styles.playerSlot}>
               {place?.country ? (
@@ -218,6 +228,7 @@ function TvParty() {
                   cityName={city}
                   midnightMs={place.event.midnightMs}
                   offsetMinutes={data.zonesById.get(place.event.zoneId)?.offsetMinutes ?? 0}
+                  broadcastOf={{ iso: place.event.countryIso, zoneId: place.event.zoneId }}
                   className="size-full"
                   art={<KitScene scene={kitSceneFor(model, place.event.countryIso, place.event.zoneId)} sizes="(max-width: 768px) 100vw, 70vw" />}
                 />

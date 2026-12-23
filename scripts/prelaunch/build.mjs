@@ -23,7 +23,15 @@ import {
   publicPath,
   root,
 } from './routes.mjs';
-import { headersForIndex, redirectsFile, robotsTxt, sitemapXml } from './seo-files.mjs';
+import {
+  headersForIndex,
+  MEDIA_CACHE_HEADERS,
+  SCENE_CACHE_HEADERS,
+  redirectsFile,
+  robotsTxt,
+  SECURITY_HEADERS,
+  sitemapXml,
+} from './seo-files.mjs';
 
 const BUILD_DIR = '.next-prelaunch';
 const OUT_DIR = 'out-prelaunch';
@@ -32,11 +40,15 @@ const skipNext = process.argv.includes('--skip-next'); // лише переск�
 const index = process.argv.includes('--index');
 
 const node = (args, env = {}) => {
+  // `next build` дописує свою теку збірки в `include` tsconfig.json; повертаємо файл як був (чисте дерево, SPEC-22b).
+  const tsconfig = path.resolve(root, 'tsconfig.json');
+  const tsconfigBefore = fs.readFileSync(tsconfig);
   const r = spawnSync(process.execPath, args, {
     cwd: root,
     stdio: 'inherit',
     env: { ...process.env, ...env },
   });
+  fs.writeFileSync(tsconfig, tsconfigBefore);
   return r.status ?? 1;
 };
 const fail = (message) => {
@@ -93,17 +105,18 @@ for (const entry of OPTIONAL_PUBLIC_ENTRIES) {
 }
 // Сцени наборів країн: `content/prelaunch/scenes/` → `/scenes/` (webp растру; SVG — лише для ключів без растру).
 const prelaunchScenes = path.join(root, 'content', 'prelaunch', 'scenes');
-if (fs.existsSync(prelaunchScenes)) copyScenes(prelaunchScenes, out);
+if (fs.existsSync(prelaunchScenes)) {
+  copyScenes(prelaunchScenes, out);
+  // Адреси сцен мають версію (`?v=`) — кеш назавжди (2026-12-22).
+  fs.appendFileSync(path.join(out, '_headers'), SCENE_CACHE_HEADERS);
+}
 // Відео й фото лише для домену (банер тощо) лежать поза `public/`, щоб не потрапити в демо.
 const prelaunchMedia = path.join(root, 'content', 'prelaunch', 'media');
 if (fs.existsSync(prelaunchMedia)) {
   fs.cpSync(prelaunchMedia, path.join(out, 'media'), { recursive: true });
   // Ролик банера йде по колу: без кешу браузер на кожному колі качав би файл наново (ривок на стику).
   // Правило — лише в `_headers` збірки для домену; `public/_headers` демо не змінюється.
-  fs.appendFileSync(
-    path.join(out, '_headers'),
-    '\n# Відео й фото передстартового сайту не змінюються між збірками.\n/media/*\n  Cache-Control: public, max-age=86400\n',
-  );
+  fs.appendFileSync(path.join(out, '_headers'), MEDIA_CACHE_HEADERS);
 }
 
 function flattenSegments(fromDir, toPrefix) {
@@ -164,12 +177,8 @@ fs.writeFileSync(path.join(out, '_redirects'), redirects.text);
 if (index) {
   const headers = path.join(out, '_headers');
   fs.writeFileSync(headers, headersForIndex(fs.readFileSync(headers, 'utf8')));
-  // Захисні заголовки для домену (рішення власника 2026-12-14): лише https, без вгадування типу файлів,
-  // сайт не вбудовується в чужі сторінки. Повного CSP немає навмисно (YouTube, аналітика).
-  fs.appendFileSync(
-    headers,
-    "\n# Захист: HSTS, nosniff, заборона вбудовування в чужі сторінки.\n/*\n  Strict-Transport-Security: max-age=31536000\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Content-Security-Policy: frame-ancestors 'self'\n",
-  );
+  // Захисні заголовки для домену (рішення власника 2026-12-14; текст — `SECURITY_HEADERS`, спільний із повним сайтом).
+  fs.appendFileSync(headers, SECURITY_HEADERS);
 }
 console.log(
   `build:prelaunch: ${pages} сторінок, ${locales.length} мов → ${OUT_DIR}; ${index ? 'для домену (відкриті сторінки індексуються)' : 'перегляд (noindex)'}; sitemap — ${sitemap.count} адрес; _redirects — ${redirects.count} правил (${redirects.dynamic} з *)`,

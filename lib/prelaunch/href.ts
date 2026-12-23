@@ -29,6 +29,8 @@ export const PAGES = {
   tv: '/tv/',
   // Пас у подарунок (SPEC-26): сторінка друга, закрита.
   gift: '/gift/',
+  // Запрошення стрімера (SPEC-27): закрита.
+  streamer: '/streamer/',
 } as const;
 export type PageKey = keyof typeof PAGES;
 

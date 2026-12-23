@@ -1,0 +1,57 @@
+/* Правки сторінки паса (власник 2026-12-23): більший сертифікат першого екрана подарунка, плашка «пас вимкнено», поля вікон
+   «Як подарувати пас» і «Що дає пас для стрімера». Окремий модуль: наявні стилі демо не змінюються (`demo-unchanged`). */
+@media (min-width: 1200px) {
+  .hero.hero {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .hero.hero .cert {
+    margin-right: 12px;
+  }
+}
+
+/* «Оплату повернено, пас вимкнено»: квиток угорі, назва з позначкою в рядок, відступ від «Оформлення пасу». */
+.refunded.refunded.refunded {
+  flex-flow: column nowrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+.refunded.refunded.refunded .refundedText {
+  flex: none;
+  width: 100%;
+}
+.refunded.refunded.refunded .refundedTitle {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.refunded.refunded.refunded .refundedHint {
+  text-wrap-style: balance;
+}
+
+/* Вікно: вміст на одній лінії з заголовком і хрестиком (поля вікна й вмісту більше не додаються). */
+.flush.flush {
+  padding: 0;
+  scrollbar-gutter: auto;
+}
+.howto.howto {
+  padding: 20px 16px;
+}
+@media (max-width: 767.98px), (min-width: 768px) and (max-width: 1199.98px) and (orientation: portrait) {
+  .howto.howto {
+    padding-top: 8px;
+  }
+}
+
+/* Кроки входу в картці (код, «Вхід тимчасово недоступний»…): поля дає сама картка, крок своїх бічних не додає. */
+.steps.steps [data-auth-step] {
+  padding: 0;
+}
+.claimSteps.claimSteps [data-auth-step] {
+  padding-top: 12px;
+}
+@media (min-width: 1024px) {
+  .claimSteps.claimSteps [data-auth-step] {
+    padding-top: 20px;
+  }
+}

@@ -11,6 +11,7 @@ import { useSyncExternalStore } from 'react';
 import type { AuthIntent, DevCode, Session } from '../contracts/auth';
 import type { Profile, ProfilePatch } from '../contracts/profile';
 import { createResource, useResource } from '../resource';
+import { mirrorProfile } from './profileMirror';
 import { getService } from '../services';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 
@@ -76,7 +77,23 @@ export function useDevCode(): { code: DevCode | null; expire: () => void } | nul
 
 export const profileResource = createResource<Profile, Profile>(() => {
   const svc = getService('profile');
-  return { load: () => svc.get(), subscribe: svc.subscribe ? (cb) => svc.subscribe!(cb) : undefined, reduce: (_, p) => p, peek: () => svc.peek?.() };
+  const seen = (p: Profile) => mirrorProfile(p, !!currentSession()?.user);
+  return {
+    load: async () => {
+      const r = await svc.get();
+      if (r.ok) seen(svc.peek?.() ?? r.value); // a slow answer must not undo a nick saved meanwhile
+      return r;
+    },
+    subscribe: svc.subscribe
+      ? (cb) =>
+          svc.subscribe!((p) => {
+            seen(p);
+            cb(p);
+          })
+      : undefined,
+    reduce: (_, p) => p,
+    peek: () => svc.peek?.(),
+  };
 });
 
 /** Профіль (нік, прапор, графік, налаштування кабінету). На сервері й під час гідратації — `null`. */

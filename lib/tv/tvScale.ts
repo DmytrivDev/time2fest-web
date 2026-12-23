@@ -3,6 +3,9 @@
  * Чисті функції без React і плеєра — їх бере й екран вечірки передстартового сайту (`components/prelaunch/TvPrelaunch`).
  */
 
+/** Де екран вечірки справді видно (телефон, до 767.98 px, — `/tv-info/` без сцени): `media` preload сцени й рамки. */
+export const TV_MEDIA = '(min-width: 768px)';
+
 /** Розмір макета дошки, під який зверстано екран. */
 export const TV_DESIGN_W = 1920;
 export const TV_DESIGN_H = 1080;
@@ -31,4 +34,19 @@ export function tvLeftWidth(height: number): number {
 export function tvScale(viewW: number, viewH: number): { scale: number; width: number; height: number } {
   const scale = Math.min(viewW / TV_DESIGN_W, viewH / TV_DESIGN_H);
   return { scale, width: viewW / scale, height: viewH / scale };
+}
+
+/**
+ * Той самий масштаб (`tvScale`, `tvRoomy`, `tvLeftWidth`) скриптом у статичному HTML, одразу після кореня екрана (2026-12-23):
+ * екран вечірки видно до JS уже в масштабі вікна, а не 1920 × 1080 без масштабу. Далі — `useTvScale` у `TvScreen`.
+ */
+export function tvScaleScript(): string {
+  return (
+    '(function(){var s=document.currentScript,el=s&&s.previousElementSibling;if(!el)return;' +
+    'var W=window.innerWidth,H=window.innerHeight,k=Math.min(W/' + TV_DESIGN_W + ',H/' + TV_DESIGN_H + '),w=W/k,h=H/k;' +
+    'var roomy=((w*0.65-' + LEFT_PAD_H + ')*9)/16>h-' + LEFT_PAD_V + '-' + TIMELINE_FULL_H + '+' + ROOMY_TOLERANCE + ';' +
+    "el.style.setProperty('--tv-s',String(k));el.style.setProperty('--tv-w',w+'px');el.style.setProperty('--tv-h',h+'px');" +
+    "if(roomy)el.setAttribute('data-roomy','');" +
+    "el.style.setProperty('--tv-cols',roomy?(((h-" + LEFT_PAD_V + '-' + TIMELINE_COMPACT_H + ")*16)/9+" + LEFT_PAD_H + ")+'px minmax(0, 1fr)':'65fr 35fr')})()"
+  );
 }

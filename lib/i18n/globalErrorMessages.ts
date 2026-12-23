@@ -23,13 +23,23 @@ export const GLOBAL_ERROR_NAMESPACES = [
   'demoTime',
   'offers',
   'nav',
+  // SPEC-22b: шапка, меню й підвал повного сайту — тексти time2fest.com (лише ці дві гілки `prelaunch`), з підвалом —
+  // плашка cookies. Крапка — гілка простору.
+  'prelaunch.header',
+  'prelaunch.footer',
+  'cookies',
 ] as const;
 
 export function pickNamespaces(tree: MessageTree, names: readonly string[] = GLOBAL_ERROR_NAMESPACES): MessageTree {
   const out: MessageTree = {};
   for (const n of names) {
-    const v = tree[n];
-    if (v !== undefined) out[n] = v;
+    const parts = n.split('.');
+    let v: unknown = tree;
+    for (const p of parts) v = v && typeof v === 'object' ? (v as MessageTree)[p] : undefined;
+    if (v === undefined) continue;
+    let o = out;
+    for (const p of parts.slice(0, -1)) o = (o[p] ??= {}) as MessageTree;
+    o[parts.at(-1)!] = v as MessageTree[string];
   }
   return out;
 }

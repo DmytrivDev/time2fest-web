@@ -21,6 +21,10 @@ try {
   const prev = existsSync(out) ? readFileSync(out, 'utf8') : '';
   if (prev === text) {
     console.log('yt loader: без змін');
+  } else if (process.env.CI) {
+    // CI (рішення 2026-12-22, варіант Б): збірка бере закомічену копію — пакет точно відповідає коміту, а зміна на
+    // youtube.com лише попереджає. Оновлення — `pnpm sync:yt` окремим комітом (перед пакетом на time2fest.com і 29.12).
+    console.log('::warning title=YouTube loader::копія в public/yt/iframe_api.js відрізняється від youtube.com — `pnpm sync:yt` і коміт');
   } else {
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, text);

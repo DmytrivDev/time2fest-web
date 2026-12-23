@@ -5,25 +5,37 @@
  * подарунок» (вікно `O-GIFT-HOWTO`) і поля подарунка (ім’я друга - за бажанням, підпис - обов’язково). Стан — `stores/pass`.
  */
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useHasOverlayManager } from '@/components/shell/OverlayManager';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { TextField } from '@/components/primitives/TextField';
 import { Icon } from '@/components/primitives/Icon';
 import { GIFT_NAME_MAX, GIFT_SIGNATURE_MAX } from '@/lib/api/contracts/checkout';
+import { useMyStreamer, useStreamerProduct } from '@/lib/api/hooks/streamers';
 import { usePassStore, type PassMode } from '@/stores/pass';
-import { GiftHowToSheet, useOpenGiftHowTo } from './GiftHowTo';
+import { HowToSheet, useOpenHowTo } from './GiftHowTo';
 import g from './gift.module.css';
 
 export function GiftChoice() {
   const t = useTranslations('gift.choice');
+  const ts = useTranslations('streamer.buy');
+  const tw = useTranslations('streamer.howto');
   const mode = usePassStore((st) => st.mode);
-  const openWindow = useOpenGiftHowTo();
+  // «Для стрімера» (SPEC-27) - лише поки пас для стрімера в продажу; зник з продажу - знову «Собі».
+  const { product, loading } = useStreamerProduct();
+  // Хто вже має пас для стрімера, другого не купує: лишаються «Собі» і «У подарунок».
+  const owned = useMyStreamer().streamer !== null;
+  const streamer = !owned && (!!product || (mode === 'streamer' && loading));
+  useEffect(() => {
+    if (mode === 'streamer' && !streamer) usePassStore.getState().setMode('self');
+  }, [mode, streamer]);
+  const howto = mode === 'streamer' ? 'streamer' : 'gift';
+  const openWindow = useOpenHowTo(howto);
   const managed = useHasOverlayManager();
   const [sheet, setSheet] = useState(false);
   const openHowTo = managed ? openWindow : () => setSheet(true);
   return (
-    <div className={g.choice} data-row="gift-choice">
+    <div className={g.choice} data-row="gift-choice" data-options={streamer ? 3 : 2}>
       <SegmentedControl
         label={t('label')}
         value={mode}
@@ -31,18 +43,14 @@ export function GiftChoice() {
         options={[
           { value: 'self', label: t('self') },
           { value: 'gift', label: t('gift') },
+          ...(streamer ? [{ value: 'streamer', label: ts('option') }] : []),
         ]}
       />
-      <button
-        type="button"
-        className={`t2f-focus ${g.howtoLink}`}
-        onClick={openHowTo}
-        data-action="gift-howto"
-      >
+      <button type="button" className={`t2f-focus ${g.howtoLink}`} onClick={openHowTo} data-action={`${howto}-howto`}>
         <Icon name="help" size={16} />
-        {t('howto')}
+        {howto === 'streamer' ? tw('title') : t('howto')}
       </button>
-      {managed ? null : <GiftHowToSheet open={sheet} onOpenChange={setSheet} />}
+      {managed ? null : <HowToSheet kind={howto} open={sheet} onOpenChange={setSheet} />}
     </div>
   );
 }

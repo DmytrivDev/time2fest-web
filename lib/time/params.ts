@@ -4,6 +4,7 @@
  * відсікає її константами збірки (SPEC-07, AC-58), а `createAppTimeSource` повертає серверний `TimeSource`.
  */
 import { IS_TEST_BUILD } from '@/lib/env';
+import { isRehearsalHost } from '@/lib/site/hostConfig';
 import { machineKit } from './machineLoader';
 import { startRehearsalClock } from './rehearsalClock';
 import { TimeSource } from './TimeSource';
@@ -43,9 +44,10 @@ export function createAppTimeSource(): AppTimeSource {
     start: null,
     activate: () => {
       source.start();
-      // Репетиція: подія `clock` каналу `site:state` → негайна пересинхронізація (SPEC-07, AC-57); у інших збірках гілку відсікає збирач.
+      // Репетиція: подія `clock` каналу `site:state` → негайна пересинхронізація (SPEC-07, AC-57). Один пакет на обидва хости
+      // (2026-12-22): дзеркало впізнається в рантаймі за класом хоста від Worker-а; стара збірка класу `rehearsal` — як була.
       const stopClock =
-        process.env.NEXT_PUBLIC_SITE_CLASS === 'rehearsal' ? startRehearsalClock(source) : null;
+        process.env.NEXT_PUBLIC_SITE_CLASS === 'rehearsal' || isRehearsalHost() ? startRehearsalClock(source) : null;
       return () => {
         stopClock?.();
         source.stop();

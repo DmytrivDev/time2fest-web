@@ -244,7 +244,17 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
 
     const resync = async () => {
       const res = await loadHistory(room);
-      if (stopped || !res.ok) return;
+      if (stopped) return;
+      if (!res.ok) {
+        // Історія не перечиталась на живому з’єднанні: без повтору чат лишався б недоступним до перезавантаження сторінки.
+        if (r.historyBad && !r.retry) {
+          r.retry = setTimeout(() => {
+            r.retry = undefined;
+            if (!stopped) void resync();
+          }, HISTORY_RETRY_MS);
+        }
+        return;
+      }
       emit(r, { type: 'snapshot', messages: res.value });
     };
     r.resync = resync;

@@ -69,6 +69,48 @@
   height: 72px;
   font-size: 30px;
 }
+/* Картинка стрімера (SPEC-27): те саме місце, що в аватара профілю. */
+.streamerPicture {
+  position: relative;
+  display: flex;
+  flex: none;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-surface-raised);
+  transition: opacity 160ms ease-out;
+}
+.streamerPicture[aria-busy] {
+  opacity: 0.5;
+}
+.streamerPicture img,
+.streamerPicture .streamerFlag {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+}
+.streamerPictureText {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+}
+.streamerActs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.streamerPlatform {
+  align-items: flex-start;
+}
+@media (min-width: 768px) {
+  .streamerPlatform {
+    margin-top: 14px;
+  }
+}
 .whoText {
   display: flex;
   min-width: 0;

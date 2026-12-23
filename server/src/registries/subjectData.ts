@@ -13,6 +13,7 @@
  * SPEC-19: handler `notifications` (`notifications/subjectData.ts`; items and settings, erase deletes both).
  * SPEC-17: handler `orders` (`payments/subjectData.ts`; export, erase = anonymise — rows kept 3 years for accounting, К5).
  * SPEC-26: handler `gifts` (`gifts/subjectData.ts`; buyer and recipient sides, the token is never exported).
+ * SPEC-27: handler `streamers` (`streamers/subjectData.ts`; tier, channel, picture, used invitations; no code in the export).
  * SPEC-20: handler `events` (`privacy/eventsSubjectData.ts`; the subject id leaves the payloads of the event outbox).
  */
 import { rightsDbOf } from '../auth/pool';
@@ -28,6 +29,7 @@ import { createNotificationsSubjectData } from '../notifications/subjectData';
 import { createRatingSubjectData } from '../rating/subjectData';
 import { createOrdersSubjectData } from '../payments/subjectData';
 import { createGiftsSubjectData } from '../gifts/subjectData';
+import { createStreamersSubjectData } from '../streamers/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { createEventsSubjectData } from '../privacy/eventsSubjectData';
 import { assertRegistry } from '../platform/registry';
@@ -107,6 +109,10 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     () => requireSubjectDataDeps().clock,
   ),
   createPresenceSubjectData(() => rightsDbOf(requireSubjectDataDeps())),
+  createStreamersSubjectData(
+    () => rightsDbOf(requireSubjectDataDeps()),
+    () => requireSubjectDataDeps().clock.now(),
+  ),
 ];
 
 assertRegistry('subject-data', subjectDataRegistry, (h) => h.capability);

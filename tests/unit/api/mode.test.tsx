@@ -1,10 +1,11 @@
 /** Запобіжник шва: перемикач `NEXT_PUBLIC_API_MODE`, реєстр у режимі `http` без бекенду, стан «сервер недоступний». */
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { ApiGuard } from '@/lib/api/ApiGuard';
 import { API_MODE, parseApiMode, resolveApiMode } from '@/lib/api/mode';
-import { MIGRATED_DOMAINS, missingDomains } from '@/lib/api/services';
+import { httpFactories } from '@/lib/api/http';
+import { missingDomains } from '@/lib/api/services';
 import messages from '@/messages/uk.json';
 
 afterEach(() => vi.restoreAllMocks());
@@ -36,9 +37,9 @@ describe('resolveApiMode — правило збирання', () => {
 });
 
 describe('реєстр і «сервер недоступний»', () => {
-  it('у sim є адаптери всіх перенесених доменів; у http — лише `catalog` (SPEC-04), `site` (SPEC-08) і `live` (SPEC-12), `auth` і `profile` (SPEC-11), `passport` (SPEC-14), `chat` (SPEC-15), `checkout` (SPEC-17), решти ще немає', () => {
+  it('у sim є адаптери всіх перенесених доменів; у http теж усі (SPEC-22b: `toasts` — порожній адаптер), нічого не бракує', () => {
     expect(missingDomains('sim')).toEqual([]);
-    expect(missingDomains('http')).toEqual(MIGRATED_DOMAINS.filter((d) => d !== 'catalog' && d !== 'site' && d !== 'live' && d !== 'auth' && d !== 'profile' && d !== 'passport' && d !== 'chat' && d !== 'checkout' && d !== 'notifications' && d !== 'rating'));
+    expect(missingDomains('http')).toEqual([]);
   });
 
   const wrap = (ui: React.ReactNode) =>
@@ -48,7 +49,22 @@ describe('реєстр і «сервер недоступний»', () => {
       </NextIntlClientProvider>,
     );
 
-  it('http без адаптерів: замість сайту — BackendDown у main, помилка в консолі', () => {
+  it('http: усі домени мають адаптер — сайт рендериться без BackendDown', () => {
+    wrap(
+      <ApiGuard mode="http">
+        <p>сайт</p>
+      </ApiGuard>,
+    );
+    expect(screen.getByText('сайт')).toBeTruthy();
+    expect(document.querySelector('[data-api-unavailable]')).toBeNull();
+  });
+
+  it('http, адаптера одного домену немає: замість сайту — BackendDown у main, помилка в консолі', () => {
+    const saved = httpFactories.toasts;
+    delete httpFactories.toasts;
+    onTestFinished(() => {
+      httpFactories.toasts = saved;
+    });
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     wrap(
       <ApiGuard mode="http">

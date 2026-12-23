@@ -104,13 +104,22 @@ describe('S10-01 — code windows are reserved before the send', () => {
     ...over,
   });
 
-  it('12 parallel requests from one client for 12 addresses: exactly 5 admitted, the rest too-many', async () => {
+  it('12 parallel requests from one device for 12 addresses: exactly 5 admitted, the rest too-many', async () => {
     const s = stores();
     const results = await Promise.all(Array.from({ length: 12 }, (_, i) => admitCode(s, keys(`e${i}`), now)));
     expect(results.filter((r) => r.ok)).toHaveLength(5);
     for (const r of results.filter((x) => !x.ok)) expect(r).toMatchObject({ ok: false, error: { code: 'rate_limited', reason: 'too-many' } });
     // A refused request gave its hits back: a new address from another client is not charged for them.
     expect((await admitCode(s, keys('e0b', { device: 'dev-2', ipDay: 'fp:other', ip48Day: 'fp48:other' }), now)).ok).toBe(true);
+  });
+
+  it.each([
+    ['client address', 30, (i: number) => ({ device: `d${i}`, ip48Day: `fp48:${i}` })],
+    ['IPv6 /48', 150, (i: number) => ({ device: `d${i}`, ipDay: `fp:${i}` })],
+  ])('AC-9: one %s gets exactly %i codes across devices and emails', async (_name, limit, over) => {
+    const s = stores();
+    const results = await Promise.all(Array.from({ length: limit + 10 }, (_, i) => admitCode(s, keys(`m${i}`, over(i)), now)));
+    expect(results.filter((r) => r.ok)).toHaveLength(limit);
   });
 
   it('EC-7: without an address the device window still applies', async () => {

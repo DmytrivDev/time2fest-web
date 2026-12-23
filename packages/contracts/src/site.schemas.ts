@@ -5,6 +5,13 @@ const isoAt = z.string().refine((v) => v.length > 0 && !Number.isNaN(Date.parse(
 
 export const SiteProductKeySchema = z.enum(['pass', 'toast:2', 'toast:5', 'toast:10']);
 
+/**
+ * Keys the owner can choose a product for (SPEC-27). `pass:streamer` is never in the public snapshot (`SiteProductKeySchema`):
+ * a site bundle that does not know the key would refuse the whole snapshot. Its price travels in `GET /api/streamers`.
+ */
+export const SiteSaleKeySchema = z.enum([...SiteProductKeySchema.options, 'pass:streamer']);
+export type SiteSaleKey = z.infer<typeof SiteSaleKeySchema>;
+
 export const SiteSwitchesSchema = z
   .object({
     chat: z.boolean(),
@@ -87,7 +94,7 @@ export type SiteSwitchBody = z.infer<typeof SiteSwitchBodySchema>;
 
 /** `POST /cms-api/site/product` body. */
 export const SiteProductBodySchema = z
-  .object({ key: SiteProductKeySchema, productId: z.string().min(1), reason: z.string().min(1).max(200) })
+  .object({ key: SiteSaleKeySchema, productId: z.string().min(1), reason: z.string().min(1).max(200) })
   .strict();
 export type SiteProductBody = z.infer<typeof SiteProductBodySchema>;
 
@@ -107,10 +114,10 @@ export const SiteDoorBodySchema = z.discriminatedUnion('action', [
   z
     .object({
       action: z.literal('products'),
-      list: z.array(z.object({ key: SiteProductKeySchema, productId: z.string().min(1), price: MoneySchema }).strict()),
+      list: z.array(z.object({ key: SiteSaleKeySchema, productId: z.string().min(1), price: MoneySchema }).strict()),
     })
     .strict(),
-  z.object({ action: z.literal('select'), key: SiteProductKeySchema, productId: z.string().min(1) }).strict(),
+  z.object({ action: z.literal('select'), key: SiteSaleKeySchema, productId: z.string().min(1) }).strict(),
   z.object({ action: z.literal('redButton'), op: z.enum(['put', 'delete']) }).strict(),
   z.object({ action: z.literal('reset') }).strict(),
 ]);

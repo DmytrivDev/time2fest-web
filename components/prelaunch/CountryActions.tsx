@@ -10,12 +10,14 @@
  * - «Кімната перегляду» — сторінка кімнати;
  * - «Поділитись» — картинка зі сценою країни (`countryShareSvg`) і запрошення «будь тут за 15 хвилин до опівночі».
  * Без назви й часу (вони вже на сцені), відліку, звуку, вибору трансляції, «Відео / Відлік» і «Режиму вечірки».
+ * Сцени країн у вікні «Інші країни поясу» ставить сторінка (`useKitScheduleArt` передстарту, `KitScheduleArt` повного сайту).
+ * Повний сайт (SPEC-22b) показує цей самий ряд на сторінці країни до трансляцій (`components/country/CountryPrefest`).
  */
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useOfferWindows } from '@/components/offers/useOfferWindows';
-import { usePrefest } from '@/components/prefest/PrefestContext';
+import { usePrefestSite } from '@/components/prefest/PrefestContext';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
@@ -36,10 +38,33 @@ import { scheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { useNow } from '@/lib/time/TimeProvider';
 import { streamStartAt } from '@time2fest/rules/time';
 import home from '@/components/live/home.module.css';
-import { useKitScheduleArt } from './SchedulePrelaunch';
 import x from './countryActions.module.css';
 
 const SHARE_ID = 'O-COUNTRY-SHARE';
+
+/** `true` — після події `load` сторінки й першої вільної миті браузера (`requestIdleCallback`; без нього — 1 с). */
+function useAfterLoadIdle(): boolean {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    let cancel = () => {};
+    const later = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        const id = window.requestIdleCallback(() => setIdle(true), { timeout: 3_000 });
+        cancel = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(() => setIdle(true), 1_000);
+        cancel = () => window.clearTimeout(id);
+      }
+    };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return () => {
+      window.removeEventListener('load', later);
+      cancel();
+    };
+  }, []);
+  return idle;
+}
 
 export function CountryActions({
   iso,
@@ -60,15 +85,17 @@ export function CountryActions({
   const t = useTranslations('prelaunch.country.actions');
   const tz = useTranslations('schedulePage');
   const locale = useLocale();
-  const { site } = usePrefest();
+  // Повний сайт (сторінка країни до трансляцій) — без `PrefestProvider`: адреси без мовного префікса, `basePath` додає Next.
+  const site = usePrefestSite();
   const overlay = useOverlay();
   const { requestSchedule } = useOfferWindows();
   const mySchedule = useSchedule();
   const now = useNow({ granularity: 'minute' });
-  const images = useInlineImages([sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin]);
+  // Картинка поширення (повна сцена й шрифти) — лише коли сторінка вже завантажилась і браузер вільний (2026-12-23): на
+  // телефоні сцена на сторінці — мала копія (`-sm`), і повний файл для картки забирав мережу в неї на холодному відкритті.
+  const idle = useAfterLoadIdle();
+  const images = useInlineImages(idle ? [sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin] : []);
   const sceneUri = (sceneSrc && images.get(sceneSrc)) || null;
-  useKitScheduleArt();
-
   const eventId = scheduleCountry(getData(), iso, zoneId, now)?.eventId;
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
 
@@ -147,6 +174,7 @@ export function CountryActions({
       </div>
       <span className="flex-1" />
       <div className={x.pair}>
+      {/* Передстарт — сторінка «Як працює кімната»; повний сайт — справжня кімната перегляду (живе: вікна з трансляціями). */}
       <Button asChild variant="tonal" className={home.tonal}>
         <NextLink href={site ? site.href(PAGES.room) : PAGES.room} data-country-action="room">
           <Icon name="grid4" size={18} className={home.accentIcon} />

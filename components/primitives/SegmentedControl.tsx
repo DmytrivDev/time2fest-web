@@ -14,6 +14,8 @@ export interface SegmentOption {
   disabled?: boolean;
   /** Круглий прапор перед підписом (чип «Країна»). */
   flag?: string;
+  /** Число біля підпису (скільки стрімерів на сайті); 0 не показуємо. */
+  count?: number;
   /** Доступна назва, якщо підпис скорочено («Країна: Україна»). */
   ariaLabel?: string;
   /** Чип відкриває список (кілька країн у кімнаті перегляду): вибір пункту обирає цю кімнату. */
@@ -46,6 +48,11 @@ export function SegmentedControl({ label, options, value, onValueChange, semanti
     <span className="t2f-seg-pill">
       {o.flag ? <Flag code={o.flag} size="xs" decorative /> : null}
       {o.label}
+      {o.count ? (
+        <span aria-hidden="true" className="t2f-seg-count">
+          {o.count > 99 ? '99+' : o.count}
+        </span>
+      ) : null}
       {o.menu ? <Icon name="chevron-down" size={12} strokeWidth={2.2} className="-me-0.5" /> : null}
       {o.dot && <span className="size-2 rounded-full bg-highlight" aria-hidden="true" />}
     </span>

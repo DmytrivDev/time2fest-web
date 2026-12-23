@@ -19,14 +19,19 @@ import { useCanToast } from '@/components/toast/useToastSeason';
 import { StatusMessage } from '@/components/primitives/StatusMessage';
 import { useChatColumn } from '@/components/shell/OverlayManager';
 import { useGetPass } from '@/components/pass/PassWindow';
-import { useHasPass } from '@/lib/api/hooks/auth';
+import { useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { getData } from '@/lib/data/load';
+import type { StreamerPublic } from '@/lib/api/contracts/streamers';
+import { useOnScreen, usePollStreamers, useStreamerDirectory } from '@/lib/api/hooks/streamers';
+import { streamersTabOpen } from '@/lib/streamers/season';
+import { StreamersTab } from '@/components/streamers/StreamersTab';
+import streamersCss from '@/components/streamers/streamers.module.css';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import { useChatUi } from '@/stores/chat';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
 import { Chat } from './Chat';
-import { ChatEmptyCountrySub, ChatRoomSwitcher } from './parts/ChatRoomSwitcher';
+import { ChatEmptyCountrySub, ChatRoomSwitcher, type ChatTab } from './parts/ChatRoomSwitcher';
 import { ChatSettings } from './parts/ChatSettings';
 import { Composer, type ComposerError } from './parts/Composer';
 import { useChatLookup } from './hooks/useChatLookup';
@@ -122,13 +127,36 @@ export function ChatPanel({
     setReported,
   });
 
-  const switcher = country ? (
+  // «Стрімери» (SPEC-27): вкладка поруч із кімнатами, поки триває свято; стрічка кімнати лишається під нею як була.
+  const ts = useTranslations('streamer.chat');
+  const [streamersPicked, setStreamersPicked] = useState(false);
+  const streamersOpen = streamersTabOpen(now, getData().zones);
+  const streamersOn = streamersPicked && streamersOpen && available;
+  const { ref: screenRef, visible: onScreen } = useOnScreen();
+  usePollStreamers(onScreen);
+  const { online } = useStreamerDirectory();
+  const { session } = useSession();
+  const pickTab = (key: ChatTab) => {
+    setStreamersPicked(key === 'streamers');
+    if (key !== 'streamers') setRoomKey(key);
+  };
+  const openStreamer = (p: StreamerPublic) =>
+    openAuthor({
+      id: p.authorId,
+      nick: p.nick,
+      flagCode: p.flagCode,
+      badges: ['pass'],
+      ...(p.authorId === (session?.user?.id ?? null) || p.authorId === guest.id ? { isMine: true } : {}),
+    });
+
+  const switcher = country || streamersOpen ? (
     <ChatRoomSwitcher
       country={country}
       countries={countries}
       onCountryChange={onCountryChange}
-      activeKey={activeKey}
-      onRoomChange={setRoomKey}
+      activeKey={streamersOn ? 'streamers' : activeKey}
+      onRoomChange={pickTab}
+      streamers={streamersOpen ? online.length : undefined}
     />
   ) : undefined;
 
@@ -168,6 +196,7 @@ export function ChatPanel({
       state={!available ? 'unavailable' : loading ? 'l' : 'live'}
       lookup={lookup}
       roomSwitcher={switcher}
+      cover={streamersOn ? <StreamersTab countryName={lookup.countryName} onOpen={openStreamer} /> : undefined}
       emptyInfo={emptyInfo}
       banner={banner}
       onAuthorOpen={openAuthor}
@@ -192,27 +221,36 @@ export function ChatPanel({
       announceNew
       messageActions={{ menuAlways: !column, onReact, onReply, onMention, onReport, onDelete, onTranslateLocked: viewerPass ? undefined : openTranslateGate }}
       composer={
-        <Composer
-          room={{ id: roomId, label: roomLabel }}
-          value={draft}
-          onValueChange={(v) => {
-            setDraft(v);
-            if (error) setError(null);
-          }}
-          onSubmit={() => submit(draft)}
-          error={error}
-          slowRemaining={slowRemaining}
-          slowTotal={slowTotal}
-          offline={offline}
-          reply={
-            replyTo && replyTo.room === roomId
-              ? { nick: replyTo.nick, excerpt: replyTo.excerpt }
-              : null
-          }
-          onCancelReply={() => setReplyTo(null)}
-          textareaRef={textareaRef}
-          onToast={canToast ? () => openToast() : undefined}
-        />
+        <div ref={screenRef} className={streamersCss.composer}>
+          <div inert={streamersOn} className={streamersOn ? 'invisible' : undefined}>
+            <Composer
+              room={{ id: roomId, label: roomLabel }}
+              value={draft}
+              onValueChange={(v) => {
+                setDraft(v);
+                if (error) setError(null);
+              }}
+              onSubmit={() => submit(draft)}
+              error={error}
+              slowRemaining={slowRemaining}
+              slowTotal={slowTotal}
+              offline={offline}
+              reply={
+                replyTo && replyTo.room === roomId
+                  ? { nick: replyTo.nick, excerpt: replyTo.excerpt }
+                  : null
+              }
+              onCancelReply={() => setReplyTo(null)}
+              textareaRef={textareaRef}
+              onToast={canToast ? () => openToast() : undefined}
+            />
+          </div>
+          {streamersOn ? (
+            <p className={streamersCss.composerNote} data-row="streamers-note">
+              {ts('composerNote')}
+            </p>
+          ) : null}
+        </div>
       }
       className={className}
     />

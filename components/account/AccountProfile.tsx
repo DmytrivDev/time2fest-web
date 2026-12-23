@@ -17,6 +17,7 @@ import { getData } from '@/lib/data/load';
 import { detectFlag } from '@/lib/geo/detectFlag';
 import { useGuestStore } from '@/stores/guest';
 import { AccountLogin } from './AccountLogin';
+import { AccountStreamer } from './AccountStreamer';
 import { PassPlaque } from './PassPlaque';
 import { useSave } from './useSave';
 import s from './account.module.css';
@@ -35,8 +36,11 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
   const storedNick = profile?.nick ?? undefined;
   const storedFlag = profile?.flagCode ?? profile?.detectedFlag ?? undefined;
   const detected = useMemo(() => useGuestStore.getState().detectedFlag ?? detectFlag(), []);
-  const [nick, setNick] = useState(storedNick ?? user.name);
-  const [flag, setFlag] = useState(storedFlag ?? detected ?? 'earth');
+  // Чернетка - лише те, що людина змінила сама: профіль із сервера може прийти після першого кадру.
+  const [nickDraft, setNick] = useState<string | null>(null);
+  const [flagDraft, setFlag] = useState<string | null>(null);
+  const nick = nickDraft ?? storedNick ?? user.name;
+  const flag = flagDraft ?? storedFlag ?? detected ?? 'earth';
   const [touched, setTouched] = useState(false);
   const save = useSave();
   const sv = useTranslations('account.save');
@@ -148,6 +152,8 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
       </form>
 
       <PassPlaque hasPass={hasPass} />
+      {/* Стрімер: канал - частина профілю, одразу під пасом (власник 2026-12-23). */}
+      <AccountStreamer />
       <AccountLogin />
     </section>
   );

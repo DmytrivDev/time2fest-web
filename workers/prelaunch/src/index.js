@@ -14,66 +14,19 @@
 //      `/api/time` — годинник краю, публічні адреси (`PUBLIC_ROUTES`) — кеш краю, лише потім проксі (S17-10).
 //   4) /calendar/<uid>.ics?… — подія для «Календаря» на iPhone (передстарт 1.8, `calendar.ts`).
 //   5) /<мова?>/s/<id> — чужий графік за коротким посиланням (2026-12-18, `shareRoute.js`): HTML сторінки /<мова?>/s/.
-//   6) POST /api/step — знеособлений лічильник воронки реклами (`funnel.ts`, 2026-12-22): лише тут, на сервер не йде.
+//   6) POST /api/step — знеособлений лічильник воронки реклами (`workers/edge/src/funnel.ts`, 2026-12-22): лише тут, на сервер не йде.
 //   7) /<мова?>/pass/ — вимикач першого екрана подарунка (KV `gift-hero`, `workers/edge/src/giftHero.ts`, 2026-12-22).
 // На будь-якому хості, крім time2fest.com, додає X-Robots-Tag: noindex (технічна адреса *.workers.dev).
 import { handle } from '../../edge/src/handler';
 import { defaultCache } from '../../edge/src/publicCache';
 import { isPassPage, passPage } from '../../edge/src/giftHero';
+import { prelaunchRoutes } from '../../edge/src/prelaunchRoutes';
 import { notFound, unavailable } from '../../edge/src/responses';
-import { calendar } from './calendar';
-import { shareRoute } from './shareRoute';
-import { FUNNEL_PATH, funnel } from './funnel';
+import { applyRobots } from '../../edge/src/robots';
+import { FUNNEL_PATH, funnel } from '../../edge/src/funnel';
 
-const MAIN_HOST = 'time2fest.com';
-const LOCALES = ['uk', 'es', 'fr'];
-const MEDIA_CACHE = 'public, max-age=86400';
-
-/** @param {URL} url @param {Headers} headers */
-function robots(url, headers) {
-  if (url.hostname !== MAIN_HOST) headers.set('X-Robots-Tag', 'noindex');
-  return headers;
-}
-
-/**
- * @param {Request} request
- * @param {{ ASSETS: { fetch(req: Request): Promise<Response> } }} env
- * @param {URL} url
- */
-async function media(request, env, url) {
-  const asset = await env.ASSETS.fetch(new Request(url.toString(), { method: 'GET' }));
-  if (asset.status !== 200) return asset;
-  const headers = robots(url, new Headers(asset.headers));
-  headers.set('Cache-Control', MEDIA_CACHE);
-  headers.set('Accept-Ranges', 'bytes');
-  headers.delete('Content-Encoding');
-  const range = request.headers.get('Range');
-  const m = range && range.trim().match(/^bytes=(\d*)-(\d*)$/);
-  if (!m || (m[1] === '' && m[2] === '')) {
-    if (request.method === 'HEAD') return new Response(null, { status: 200, headers });
-    return new Response(asset.body, { status: 200, headers });
-  }
-  const buf = await asset.arrayBuffer();
-  const size = buf.byteLength;
-  let start;
-  let end;
-  if (m[1] === '') {
-    start = Math.max(0, size - Number(m[2]));
-    end = size - 1;
-  } else {
-    start = Number(m[1]);
-    end = m[2] === '' ? size - 1 : Math.min(Number(m[2]), size - 1);
-  }
-  if (start >= size || start > end) {
-    headers.set('Content-Range', `bytes */${size}`);
-    headers.set('Content-Length', '0');
-    return new Response(null, { status: 416, headers });
-  }
-  headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
-  headers.set('Content-Length', String(end - start + 1));
-  const body = request.method === 'HEAD' ? null : buf.slice(start, end + 1);
-  return new Response(body, { status: 206, headers });
-}
+// Уся логіка пунктів 1, 2, 4, 5 живе в `workers/edge/src` (SPEC-22b M1): один код для обох Worker-ів.
+// Тут лишається лише `/api` (власна обгортка з ORIGIN_URL) і noindex поза головним хостом.
 
 /**
  * `/api` і `/api/*`: лише сервер, ніколи статика.
@@ -102,7 +55,7 @@ async function api(request, env, pathname, ctx) {
 export default {
   /**
    * @param {Request} request
-   * @param {{ ASSETS: { fetch(req: Request): Promise<Response> }, ORIGIN_URL?: string, T2F_EDGE_SECRET?: string, FUNNEL?: import('./funnel').FunnelDataset, SITE_STATE?: import('../../edge/src/giftHero').FlagKv }} env
+   * @param {{ ASSETS: { fetch(req: Request): Promise<Response> }, ORIGIN_URL?: string, T2F_EDGE_SECRET?: string, FUNNEL?: import('../../edge/src/funnel').FunnelDataset, SITE_STATE?: import('../../edge/src/giftHero').FlagKv }} env
    * @param {{ waitUntil(work: Promise<unknown>): void }} [ctx]
    * @returns {Promise<Response>}
    */
@@ -111,24 +64,8 @@ export default {
     if (url.pathname === FUNNEL_PATH) return funnel(request, env, url);
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) return api(request, env, url.pathname, ctx);
     if (isPassPage(request, url)) return passPage(request, env.SITE_STATE, (r) => env.ASSETS.fetch(r));
-    if (url.pathname.startsWith('/media/hero/')) return media(request, env, url);
-    if (url.pathname.startsWith('/calendar/')) return calendar(request, url);
-    const shared = shareRoute(request, env, url);
-    if (shared) return shared;
-    const m = url.pathname.match(/^\/(?:(uk|es|fr|en)\/)?ambassadors\/list\/(.*)$/);
-    if (!m) return env.ASSETS.fetch(request);
-    const lang = m[1] && LOCALES.includes(m[1]) ? m[1] : '';
-    const home = lang ? `/${lang}/` : '/';
-    const headers = robots(url, new Headers({ 'Cache-Control': 'public, max-age=3600' }));
-    if (m[2] === '') {
-      headers.set('Location', home);
-      return new Response(null, { status: 301, headers });
-    }
-    headers.set('Content-Type', 'text/html; charset=utf-8');
-    const body =
-      '<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex">' +
-      '<title>410 — Time2Fest</title></head><body><p>This page has been removed. ' +
-      `<a href="${home}">Time2Fest</a></p></body></html>`;
-    return new Response(request.method === 'HEAD' ? null : body, { status: 410, headers });
+    const routed = prelaunchRoutes(request, env, url);
+    if (routed) return applyRobots(await routed, url, undefined);
+    return env.ASSETS.fetch(request);
   },
 };

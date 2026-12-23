@@ -67,8 +67,15 @@ describe('ZoneMap: стани поясів', () => {
     expect(path('utc-0200')).toHaveClass('is-next');
   });
 
-  it('до півночі Кірібаті «наживо» — UTC+14, далі UTC+13:45', () => {
+  it('до першої півночі «наживо» немає: Кірібаті - «далі», решта попереду (рішення 2026-12-22)', () => {
     const { path } = setup({}, Date.parse('2026-12-31T09:00:00Z'));
+    expect(path('utc+1400')).toHaveClass('is-next');
+    expect(path('utc+1345')).toHaveClass('is-ahead');
+    expect(path('utc+1300')).toHaveClass('is-ahead');
+  });
+
+  it('з першої півночі Кірібаті «наживо» — UTC+14, далі UTC+13:45', () => {
+    const { path } = setup({}, Date.parse('2026-12-31T10:05:00Z'));
     expect(path('utc+1400')).toHaveClass('is-live');
     expect(path('utc+1345')).toHaveClass('is-next');
     expect(path('utc+1300')).toHaveClass('is-ahead');

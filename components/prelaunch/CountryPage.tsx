@@ -29,7 +29,8 @@ import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
 import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
 import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
-import { pageOptionId } from '@/components/country/countryHelpers';
+import { faqWhenKey, pageOptionId } from '@/components/country/countryHelpers';
+import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import type { Locale } from '@/i18n/locales';
 import { countryPagesOf, mainPage, pageBySlug, pageInOf, pageTitleOf, regionOf } from '@/lib/pages/countryPages';
 import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
@@ -43,6 +44,7 @@ import { PAGES } from '@/lib/prelaunch/href';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { useNow } from '@/lib/time/TimeProvider';
+import { useKitScheduleArt } from './SchedulePrelaunch';
 import { SiteShell } from './SiteShell';
 import s from './site.module.css';
 
@@ -55,6 +57,8 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const tNav = useTranslations('nav');
   const { model, data, site } = usePrefest();
   const now = useNow({ granularity: 'minute' });
+  // Сцени країн у вікні «Інші країни поясу» (ряд дій, 6.4).
+  useKitScheduleArt();
   const country = data.countriesByIso.get(iso);
   const pc = model.countriesByIso.get(iso);
   const locale = (site?.locale ?? 'uk') as Locale;
@@ -143,7 +147,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const faq = (['when', 'stamp'] as const).map((id) => ({
     id,
     question: tc(`faq.items.${id}.q`),
-    answer: tc(`faq.items.${id}.a`, { time: formatClock(zone.midnightMs) }),
+    answer: tc(`faq.items.${id}.${id === 'when' ? faqWhenKey(zone.midnightMs, now) : 'a'}`, { time: formatClock(zone.midnightMs) }),
   }));
   const neighbors = model.zonesById
     .get(zone.id)
@@ -199,7 +203,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 artWide={sceneSrc?.wide}
                 artNode={isRasterScene(sceneSrc) ? <RasterSceneArt scene={sceneSrc} /> : undefined}
                 traditions={false}
-                note={t('streamSoon')}
+                streamStatus={broadcastInfo(iso, zone.id).status}
                 placeNotes={splitNotes}
               />
             }

@@ -189,12 +189,15 @@ describe('CookieBanner', () => {
     const onRetry = vi.fn();
     const { unmount } = renderPlain(<CookieBanner variant="card" />);
     expect(screen.getByRole('region', { name: 'Cookies на Time2Fest' })).toHaveAttribute('data-cookie-banner', 'card');
+    // Поява без переходу прозорості (2026-12-22): видима плашка одразу непрозора; анімується лише виїзд униз.
+    expect((document.querySelector('[data-cookie-banner="card"]') as HTMLElement).style.transition).toBe('none');
     unmount();
     const r2 = renderPlain(<CookieBanner variant="bar" compact hidden />);
     const hidden = document.querySelector('[data-cookie-banner="bar"]')!;
-    expect(hidden).toHaveTextContent('Відео з Facebook — лише з твоєї згоди.');
+    expect(hidden).toHaveTextContent('Необхідні — завжди; аналітика, реклама й відео з Facebook — лише з твоєї згоди.');
     expect(hidden).toHaveAttribute('data-hidden', 'true');
     expect(hidden).toHaveAttribute('aria-hidden', 'true');
+    expect((hidden as HTMLElement).style.transition).toBe('');
     r2.unmount();
     renderPlain(<CookieBanner variant="bar" saveFailed onRetry={onRetry} />);
     expect(screen.getByRole('alert')).toHaveTextContent('Не вдалося зберегти вибір');

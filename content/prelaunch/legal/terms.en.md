@@ -4,7 +4,7 @@
 - **tab:** Terms of Use · **about:** how to use the site and the Pass
 - **updated:** 3 December 2026
 
-**In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. The only paid product is the New Year Pass: $7, a one-time payment, valid for New Year 2026/27 only, no subscription. Sign-in and Pass sales are already open (the Pass is sold by Creem, our merchant of record); chat and live streams open on 31 December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
+**In short.** Time2Fest is a free website for welcoming the New Year around the world as midnight moves across time zones. Watching is free for everyone. There are two paid products: the New Year Pass ($7) and the Streamer Pass ($19) - one-time payments, valid for New Year 2026/27 only, no subscription. Sign-in and Pass sales are already open (the Pass is sold by Creem, our merchant of record); chat and live streams open on 31 December 2026. Be kind in the chat: it is moderated, partly with the help of AI.
 
 ## About these terms {#about}
 
@@ -30,7 +30,7 @@ Free of charge, without an account:
 - the chat: a “World” room and a room for each country;
 - passport stamps for being in a country’s room at its midnight, and star ratings of the shows.
 
-There are no subscriptions, no advertising and no paid access to the streams: every stream is free to watch for everyone. The one optional paid product is the New Year Pass. We may change, add or remove free features.
+There are no subscriptions, no advertising and no paid access to the streams: every stream is free to watch for everyone. There are two optional paid products: the New Year Pass and the Streamer Pass. We may change, add or remove free features.
 
 ## Age and accounts {#accounts}
 
@@ -75,7 +75,13 @@ The validity of the Pass is not changed (above); the features from 31.12 cost no
 
 Translation is done automatically by AI and may be inaccurate. Translation is available from 31 December 2026. It may be temporarily unavailable if the AI provider is down or our AI budget for the night is reached; the other Pass features keep working.
 
-The Pass is bought only with an account. If you are not signed in, you sign in or register while getting the Pass — with Google or with a code we send to your email; if there is no account with that email yet, it is created at that moment. A Pass bought earlier without an account on this device is attached to your account as soon as you sign in on it. One Pass per person per celebration: a second Pass for the same account or email is refunded automatically. The Pass is personal: it cannot be given as a gift, resold or transferred.
+The Pass is bought only with an account. If you are not signed in, you sign in or register while getting the Pass — with Google or with a code we send to your email; if there is no account with that email yet, it is created at that moment. A Pass bought earlier without an account on this device is attached to your account as soon as you sign in on it. One Pass per person per celebration: a second Pass for the same account or email is refunded automatically. One exception: you can add the Streamer Pass to a New Year Pass you already have. The New Year Pass can be bought as a gift: your friend activates it in their own account with a one-time link. An activated Pass is personal: it cannot be resold or transferred.
+
+## Streamer Pass {#streamer-pass}
+
+The Streamer Pass is a one-time purchase of **$19** (taxes included) or a gift from Time2Fest with a personal invitation. It includes everything in the New Year Pass and adds a channel on your profile (name and link), your own picture and a tick next to your nickname in the chat, and a place in the “Streamers” tab while you are on the site. Its validity, payment and refund rules are the same as for the New Year Pass. You can also buy it if you already have the New Year Pass.
+
+This Pass does not start your broadcast, check it or show it on the site. You are responsible for the content of your channel. The link, name and picture must be yours and follow the site rules; otherwise we may hide them. An invitation works once, for one account, and has no cash value.
 
 ## Purchases and payment {#purchases}
 

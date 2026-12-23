@@ -109,6 +109,15 @@ describe('http passport', () => {
     off();
   });
 
+  it('openedAt goes out as whole ms (server schema is int; fractional site clock gave 400 on the mirror, 2026-12-22)', async () => {
+    const f = fakeFetch(() => ({ body: { ok: true, value: { nextBeatMs: null } } }));
+    const svc = createHttpPassport({ fetch: f });
+    const off = svc.trackPresence({ source: 'air', eventIds: ['x'], openedAt: new Map([['x', 1_797_959_892_328.3]]) }, fakeClock(1_797_959_892_400.55).clock);
+    await flush();
+    expect(JSON.parse((f.mock.calls[0]![1] as { body: string }).body).openedAt).toBe(1_797_959_892_328);
+    off();
+  });
+
   it('null surface: no beats', async () => {
     const f = fakeFetch(() => ({ body: {} }));
     const svc = createHttpPassport({ fetch: f });

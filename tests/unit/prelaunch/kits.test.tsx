@@ -22,22 +22,23 @@ describe('набори країн', () => {
   });
 
   it('сцена з файла: пояс, для головного — країна; чужий пояс і країна без файла — нічого', () => {
+    // Адреси з версією `?v=<sha джерела>` (кеш сцен назавжди, 2026-12-22).
     // Усі одиниці — растр (scene2 з панелі, рішення власника 2026-12-18): webp 1920 і 800, кольори тла з растру.
     expect(sceneFile('BR', 'utc-0400', false)).toMatchObject({
-      src: '/scenes/BR-utc-0400-wide.webp',
+      src: expect.stringMatching(/^\/scenes\/BR-utc-0400-wide\.webp\?v=[0-9a-f]{12}$/),
       position: 'right center',
       wide: {
         sky: expect.stringMatching(/^#[0-9a-f]{6}$/),
         water: expect.stringMatching(/^#[0-9a-f]{6}$/),
-        raster: { small: '/scenes/BR-utc-0400-wide-sm.webp', width: 1920, height: 823 },
+        raster: { small: expect.stringMatching(/^\/scenes\/BR-utc-0400-wide-sm\.webp\?v=[0-9a-f]{12}$/), width: 1920, height: 823 },
       },
     });
-    expect(sceneFile('JP', 'utc+0900', true)).toMatchObject({ src: '/scenes/JP-wide.webp', position: 'right center' });
+    expect(sceneFile('JP', 'utc+0900', true)).toMatchObject({ src: expect.stringMatching(/^\/scenes\/JP-wide\.webp\?v=[0-9a-f]{12}$/), position: 'right center' });
     expect(sceneFile('JP', 'utc+0900', false)).toBeUndefined();
-    expect(sceneFile('BR', 'utc-0300', true)).toMatchObject({ src: '/scenes/BR-wide.webp' });
+    expect(sceneFile('BR', 'utc-0300', true)).toMatchObject({ src: expect.stringMatching(/^\/scenes\/BR-wide\.webp\?v=[0-9a-f]{12}$/) });
     expect(sceneFile('BR', 'utc-0300', false)).toBeUndefined();
-    expect(sceneFile('US', 'utc-0500', false, 'new-england')).toMatchObject({ src: '/scenes/US-utc-0500-new-england-wide.webp' });
-    expect(sceneFile('UM', 'utc-1100', true)).toMatchObject({ src: '/scenes/UM-wide.webp' });
+    expect(sceneFile('US', 'utc-0500', false, 'new-england')).toMatchObject({ src: expect.stringMatching(/^\/scenes\/US-utc-0500-new-england-wide\.webp\?v=[0-9a-f]{12}$/) });
+    expect(sceneFile('UM', 'utc-1100', true)).toMatchObject({ src: expect.stringMatching(/^\/scenes\/UM-wide\.webp\?v=[0-9a-f]{12}$/) });
     expect(sceneFile('ZZ', 'utc+0000', true)).toBeUndefined(); // країна без файла
   });
 

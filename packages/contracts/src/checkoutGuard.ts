@@ -16,7 +16,7 @@ const ORDER_KEYS = ['id', 'clientId', 'product', 'status', 'price', 'priceVersio
 export function isOrder(x: unknown): boolean {
   if (!isRec(x) || !onlyKeys(x, ORDER_KEYS)) return false;
   if (!isStr(x.id, 1, 64) || !isStr(x.clientId, 1, 64)) return false;
-  if (!(isRec(x.product) && onlyKeys(x.product, ['kind']) && x.product.kind === 'pass')) return false;
+  if (!(isRec(x.product) && onlyKeys(x.product, ['kind', 'tier']) && x.product.kind === 'pass' && (x.product.tier === undefined || x.product.tier === 'streamer'))) return false;
   if (typeof x.status !== 'string' || !STATUSES.includes(x.status)) return false;
   const p = x.price;
   if (p !== undefined && !(isRec(p) && onlyKeys(p, ['amount', 'currency']) && isMs(p.amount) && p.currency === 'USD')) return false;

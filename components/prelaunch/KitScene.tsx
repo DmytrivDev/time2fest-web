@@ -10,6 +10,7 @@ import { WideSceneArt } from '@/components/player/WideSceneArt';
 import { cn } from '@/components/primitives/cn';
 import type { PrefestModel } from '@/lib/prefest/model';
 import { sceneFile, type SceneFile } from '@/lib/prelaunch/kits';
+import { sceneUrl } from '@/lib/scene/sceneImage';
 import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
 import s from './kitScene.module.css';
 
@@ -35,14 +36,14 @@ export function KitSceneArt({ scene, className, sizes = SLOT_SIZES }: { scene: S
   if (scene.wide) {
     return (
       <span className={cn(s.fill, className)} data-kit-scene="wide">
-        <WideSceneArt src={scene.src} sky={scene.wide.sky} water={scene.wide.water} />
+        <WideSceneArt src={sceneUrl(scene.src)} sky={scene.wide.sky} water={scene.wide.water} />
       </span>
     );
   }
   return (
     <span className={cn(s.fill, className)} data-kit-scene="">
       {/* eslint-disable-next-line @next/next/no-img-element -- статичний SVG сцени */}
-      <img src={scene.src} alt="" aria-hidden="true" className={s.img} style={{ objectPosition: scene.position }} />
+      <img src={sceneUrl(scene.src)} alt="" aria-hidden="true" className={s.img} style={{ objectPosition: scene.position }} />
     </span>
   );
 }

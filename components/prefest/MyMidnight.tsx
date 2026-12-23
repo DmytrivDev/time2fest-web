@@ -28,6 +28,7 @@ import { Bar } from '@/components/skeleton/parts';
 import s from './prefest.module.css';
 import m from './MyMidnight.module.css';
 import { trackEvent } from '@/lib/analytics/track';
+import { isFestRunning } from '@/lib/live/festOver';
 
 function cssVar(name: string, fallback: string): string {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -173,7 +174,9 @@ export function MyMidnight() {
       });
       if (!blob) return;
       const file = new File([blob], 'time2fest-moya-pivnich.png', { type: 'image/png' });
-      const text = t('shareText', { n });
+      // Ніч свята (повний сайт): без «31 грудня» - 1 січня в Америці й Океанії це вже неправда (рішення 2026-12-22).
+      // «Дивлюся… наживо» - лише коли свято вже йде (з першої півночі), до неї - звичайний текст.
+      const text = t(site?.festive && isFestRunning(now, model) ? 'shareTextLive' : 'shareText', { n });
       if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ files: [file], text });

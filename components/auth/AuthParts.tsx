@@ -23,6 +23,7 @@ import { useSitePrices } from '@/lib/api/hooks/site';
 import { Icon, GoogleMark, type IconName } from '@/components/primitives/Icon';
 import s from './auth.module.css';
 import { withBasePath } from '@/lib/i18n/basePath';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 
 export { s as authStyles };
 
@@ -523,7 +524,7 @@ export function PassHint({ className, toPage }: { className?: string; toPage?: b
       </Reveal>
       <div className={s.priceRow}>
         <span className={s.priceSm}>{formatUsd(passPrice)}</span>
-        <span className={s.priceNote}>{o('priceNote')}</span>
+        <span className={s.priceNote}>{o('priceNote', SEASON_VALUES)}</span>
       </div>
       <div className={s.pair}>
         <GetPassButton toPage={toPage} className={cn('t2f-focus', s.btn, s.passBtn)}>
@@ -570,7 +571,7 @@ export function PassOfferCard({ welcome, className, toPage }: { welcome?: boolea
       </Reveal>
       <div className={s.priceRow} style={mtStyle(18)}>
         <span className={s.priceLg}>{formatUsd(passPrice)}</span>
-        <span className={s.priceLgNote}>{o('priceNote')}</span>
+        <span className={s.priceLgNote}>{o('priceNote', SEASON_VALUES)}</span>
       </div>
       <GetPassButton toPage={toPage} className={cn('t2f-focus', s.btn, s.passBtn, s.mt16)}>
         {t('get', { price: formatUsd(passPrice) })}
@@ -609,7 +610,7 @@ export function PassRow({ mt }: { mt?: number }) {
             <Icon name="ticket" size={16} />
           </span>
         </span>
-        <span>{t.rich('passRow', { price: formatUsd(passPrice), b: Bold })}</span>
+        <span>{t.rich('passRow', { price: formatUsd(passPrice), b: Bold, ...SEASON_VALUES })}</span>
       </span>
       <Reveal open={open} className={s.colReveal}>
         <PassPerks id={`${uid}-more`} dense />

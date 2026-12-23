@@ -5,7 +5,7 @@
  * pass and payments part (tab «Оплати»); both read and write the same state.
  */
 import { useCallback, useEffect, useState } from 'react';
-import type { ProductKey } from '@time2fest/contracts';
+import type { SaleKey } from '../domain/site/products';
 import { callApi } from './api';
 import { SITE_TEXT, reasonOf, reasonText } from './messages';
 import { SiteStateView, type SitePart, type SiteStateViewProps } from './SiteStateView';
@@ -60,7 +60,7 @@ function SiteStatePart({ part }: { part: SitePart }) {
       onReason={setReason}
       onRoom={setRoom}
       onSwitch={(key, value, extra) => void send('/site/switch', { key, value, ...extra })}
-      onProduct={(key: ProductKey, productId: string) => void send('/site/product', { key, productId })}
+      onProduct={(key: SaleKey, productId: string) => void send('/site/product', { key, productId })}
     />
   );
 }

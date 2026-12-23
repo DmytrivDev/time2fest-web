@@ -7,11 +7,13 @@
  * (`data/prelaunch/media.json`: `city:<id>`, потім `country:<ISO>`); поки фото немає — наявна листівка країни. Країни, де
  * трансляцій не показуємо (Росія, Білорусь), — наявна картка «Лише відлік». Без кнопок і посилань: до запуску дивитися ще
  * нічого; мовника як плеєр не обіцяємо.
+ * Повний сайт (SPEC-22b) ставить цей самий блок на сторінку країни до свята й поки в країни немає трансляцій
+ * (`components/country/CountryPrefest`).
  */
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
-import { mediaAlt, usePrefest, type MediaItem } from '@/components/prefest/PrefestContext';
+import { mediaAlt, usePrefestSite, type MediaItem } from '@/components/prefest/PrefestContext';
 import type { ExpectedKind } from '@/components/map/mapPrefest';
 import { PostcardArt } from '@/components/stamp/StampArt';
 import { formatClock } from '@/lib/i18n/time';
@@ -44,7 +46,8 @@ export function ExpectedCards({
   const t = useTranslations('country.streams');
   const te = useTranslations('prefest.map.expected');
   const tb = useTranslations('prelaunch.broadcast');
-  const { site } = usePrefest();
+  // Повний сайт (сторінка країни до трансляцій) — без `PrefestProvider`: фото й підпис — пропом `photo`.
+  const site = usePrefestSite();
   const phone = usePhone();
   const photo = photoProp ?? (mediaSlot ? site?.media[mediaSlot] : undefined);
   const countdown = kinds.includes('countdown');

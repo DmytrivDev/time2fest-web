@@ -3,6 +3,7 @@
  * Creem mode, written by `import products`. Used by the `rehearsal` and `production` classes; `test` keeps the
  * settable fake. Amounts are integer cents like the rest of the site state.
  */
+import { isSaleKey } from '../domain/site/products';
 import type { CatalogProduct, ProductCatalog } from '../site/ports';
 
 export type CreemMode = 'test' | 'live';
@@ -17,14 +18,12 @@ export function createCreemProductCatalog(pool: () => Promise<PgQueryable>, mode
     async list(): Promise<readonly CatalogProduct[]> {
       const db = await pool();
       const r = await db.query(
-        `SELECT creem_product_id, price_cents, currency FROM payment_products WHERE mode = $1 AND active = true ORDER BY creem_product_id`,
+        `SELECT creem_product_id, key, price_cents, currency FROM payment_products WHERE mode = $1 AND active = true ORDER BY creem_product_id`,
         [mode],
       );
-      return r.rows.map((row) => ({
-        id: String(row.creem_product_id),
-        key: 'pass' as const,
-        price: { amount: Number(row.price_cents), currency: 'USD' as const },
-      }));
+      return r.rows.flatMap((row) =>
+        isSaleKey(row.key) ? [{ id: String(row.creem_product_id), key: row.key, price: { amount: Number(row.price_cents), currency: 'USD' as const } }] : [],
+      );
     },
   };
 }

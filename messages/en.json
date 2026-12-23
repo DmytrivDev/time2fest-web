@@ -130,7 +130,7 @@
     "reduceMotion": "Reduce motion",
     "privacyShort": "Privacy",
     "logoLabel": "Time2Fest — home",
-    "about": "New Year around the world, midnight by midnight. Live streams from every time zone, chat and a passport of stamps.",
+    "about": "New Year around the world, midnight by midnight. Live streams from big cities and many other places, chat and a passport of stamps.",
     "emailLabel": "Contact support",
     "socialLabel": "Find us on social media",
     "groupFest": "Celebration",
@@ -543,11 +543,17 @@
     "howToCelebrate": "How they celebrate",
     "scene": {
       "caption": "Time2Fest countdown scene · no stream here",
+      "captionSoon": "Time2Fest countdown scene · live streams from December 31",
+      "captionTbc": "Time2Fest countdown scene · stream to be confirmed",
+      "captionNone": "Time2Fest countdown scene · no stream here",
       "expected": "The stream will start on its own as soon as it appears",
       "expectedNote": "countdown scene · local time {time}",
       "midnightAt": "Midnight at <time>{value}</time> your time",
       "localTime": "Local time · {time}",
       "noStreamNote": "countdown scene · no stream here",
+      "noStreamNoteSoon": "countdown scene · live streams from December 31",
+      "noStreamNoteTbc": "countdown scene · stream to be confirmed",
+      "noStreamNoteNone": "countdown scene · no stream here",
       "modeCaption": "“Countdown” mode · exact midnight with no video delay",
       "modeNote": "“Countdown” mode · no video delay",
       "howTo": "How they celebrate",
@@ -804,7 +810,7 @@
       "noPassMine": "Your journey around the world shows with the New Year Pass",
       "promoTextMine": "The Pass shows your journey to you and to others in the chat, and lets you share it.",
       "promoText": "Want others to see your journey? Get the New Year Pass.",
-      "passMore": "What else does the Pass give you?",
+      "passMore": "What's in the Pass?",
       "report": "Report",
       "editProfile": "Change nick and flag",
       "routeHidden": "<b>{nick}</b> has hidden their journey"
@@ -1022,6 +1028,7 @@
     "watchAgain": "Watch midnight again",
     "pageHeading": "Party mode — {place} live",
     "pageHeadingScene": "Party mode — {place}, countdown only",
+    "pageHeadingSceneStatus": "Party mode - {place} · {status}",
     "pageHeadingNone": "Party mode — Time2Fest",
     "sidebarLabel": "Countdown, what’s on screen now, traditions and rating",
     "momentLabel": "Stamp",
@@ -1063,6 +1070,9 @@
     "fullscreen": "Full screen",
     "scanPhone": "Scan with your phone",
     "sceneChip": "Countdown only · Time2Fest scene",
+    "sceneChipTbc": "Stream to be confirmed · Time2Fest scene",
+    "sceneChipExpected": "Stream expected · Time2Fest scene",
+    "sceneChipNone": "No stream · Time2Fest scene",
     "sceneWhen": "until midnight · <b>{time}</b> your time",
     "sceneYearWhen": "midnight has come · <b>{time}</b> your time",
     "changeStream": "Change stream",
@@ -1134,7 +1144,7 @@
     "errorRetry": "Try again",
     "toHome": "Back to home",
     "notFound": "This page doesn’t exist",
-    "notFoundHint": "The link may be outdated or contain a typo. The celebration is still going on the home page.",
+    "notFoundHint": "The link may be outdated or contain a typo. Start from the home page.",
     "errorHint": "The page didn’t load. Try again — that usually helps.",
     "toCountries": "Country list",
     "loadingStream": "Loading the stream",
@@ -1272,7 +1282,7 @@
       "countdownOnly": "Countdown only",
       "countdownText": "No stream",
       "scheduleAdd": "Add to schedule",
-      "scheduleOn": "In your schedule · we’ll remind you 10 min before",
+      "scheduleOn": "In your schedule · we’ll remind you 15 min before",
       "scheduleAddAria": "Add to schedule: {city}",
       "scheduleOnAria": "In your schedule: {city}. Remove from schedule",
       "openStream": "Open the stream",
@@ -1387,6 +1397,8 @@
       "cityPast": "Celebrated {dur} ago",
       "cityReplay": "Replay available",
       "cityQuiet": "Countdown only · midnight in {dur}",
+      "cityPending": "{status} · midnight in {dur}",
+      "cityPendingAfter": "{status} · midnight just arrived",
       "cityQuietAfter": "Countdown only · midnight just arrived"
     }
   },
@@ -1466,6 +1478,9 @@
       "zonesPick": "Time zone: {zone}. Change",
       "streamsCount": "{count, plural, one {# stream} other {# streams}}",
       "countdownOnly": "countdown only",
+      "streamTbc": "stream to be confirmed",
+      "streamExpected": "stream expected",
+      "streamNone": "no stream",
       "ratingChip": "{score} · #{place}",
       "ratingAria": "Celebration ranking: {score} out of 5, ranked #{place}"
     },
@@ -1479,7 +1494,8 @@
       "items": {
         "when": {
           "q": "When is midnight in my time?",
-          "a": "Midnight in this country arrives at {time} in your time. The countdown runs right on the page, so there’s no need to work it out yourself."
+          "a": "Midnight in this country arrives at {time} in your time. The countdown runs right on the page, so there’s no need to work it out yourself.",
+          "aPast": "Midnight in this country arrived at {time} in your time."
         },
         "stamp": {
           "q": "Will I get a stamp if there’s no stream?",
@@ -1967,7 +1983,7 @@
       "listTitle": "Your chosen cities in one list",
       "listText": "Add from “Now and next”, the map and country pages — and see when each midnight comes.",
       "remindTitle": "A reminder before every midnight",
-      "remindText": "10 minutes before — a notification with a link to the stream.",
+      "remindText": "15 minutes before — a notification with a link to the stream.",
       "filterTitle": "“My Schedule” filter",
       "filterText": "In “Now and next”, see only your cities, with no digging through all the time zones.",
       "more": "Plus, in the Pass: a chat badge and journey, quiet mode, and the “My New Years” card.",
@@ -2001,8 +2017,8 @@
   },
   "cookies": {
     "title": "Cookies on Time2Fest",
-    "text": "Necessary cookies are always on. We turn on Facebook video only with your consent.",
-    "textShort": "Facebook video — only with your consent.",
+    "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on analytics (Plerdy, Google Analytics), advertising cookies (Google Ads, Meta Pixel) and Facebook video only with your consent. The site shows no ads from others.",
+    "textShort": "Necessary ones always on; analytics, advertising and Facebook video only with your consent.",
     "close": "Close — necessary only",
     "closeShort": "Close",
     "accept": "Accept",
@@ -2213,6 +2229,10 @@
     "subtitle": "Stamps are for being there at midnight · times in your local time ({zone})",
     "seasonLine": "{country} · Season 2026/27 · the celebration is on",
     "seasonLineNoFlag": "Season 2026/27 · the celebration is on",
+    "seasonLineOver": "{country} · Season {season} · the celebration is over",
+    "seasonLineOverNoFlag": "Season {season} · the celebration is over",
+    "seasonLineAhead": "{country} · Season {season} · the celebration is ahead",
+    "seasonLineAheadNoFlag": "Season {season} · the celebration is ahead",
     "passBadge": "Pass",
     "tiles": {
       "stamps": "{count, plural, one {stamp} other {stamps}}",
@@ -2518,7 +2538,7 @@
   },
   "aboutPage": {
     "title": "About us",
-    "lead": "New Year around the world, midnight by midnight. Live streams from every time zone, chat and a passport of stamps.",
+    "lead": "New Year around the world, midnight by midnight. Live streams from big cities and many other places, chat and a passport of stamps.",
     "soon": "The story of the team and the project is coming soon.",
     "write": "Write to us"
   },
@@ -2709,9 +2729,11 @@
       "aria": "New Year around the world",
       "stock": "stock video · static frame first",
       "eyebrow": "December 31, 2026 — January 1, 2027 · live",
+      "eyebrowLive": "Live - New Year is travelling the world",
+      "eyebrowSoon": "December 31 - live",
       "titleStart": "Welcome the New Year",
       "titleEm": "38 times",
-      "lead": "Midnight travels the world for 26 hours — from Kiribati through Sydney, Dubai and Kyiv to New York. Watch live streams of the celebrations from every time zone.",
+      "lead": "Midnight travels the world for 26 hours — from Kiribati through Sydney, Dubai and Kyiv to New York. Watch live streams of the celebrations from big cities and many other places around the world.",
       "leadFree": "Free.",
       "addCalendar": "Add to calendar",
       "seeSchedule": "View schedule",
@@ -2719,6 +2741,7 @@
       "passBuy": "Get the pass",
       "passWhat": "What the pass gives you",
       "countdownLabel": "Until midnight",
+      "countdownLabelLive": "Until the next midnight",
       "countdownWhere": "Kiritimati — the world’s first midnight · <b>{when}</b> in your time",
       "days": "{count, plural, one {day} other {days}}",
       "hours": "{count, plural, one {hour} other {hours}}",
@@ -2790,7 +2813,8 @@
       "storyInvite": "Join me for midnight —",
       "storySite": "time2fest.com",
       "storyCaption": "Story card, 1080 × 1920",
-      "shareText": "I’m #{n} of the world’s 38 time zones to welcome the New Year. Join me for midnight — time2fest.com"
+      "shareText": "I’m #{n} of the world’s 38 time zones to welcome the New Year. Join me for midnight — time2fest.com",
+      "shareTextLive": "I’m watching midnight travel the world for 26 hours - live, with a shared chat. Join me, it’s free: time2fest.com"
     },
     "map": {
       "calendarTitle": "Midnight · {country} — Time2Fest",
@@ -2844,7 +2868,7 @@
       "videoLength": "1:20",
       "videoSoon": "The video about the platform is coming soon",
       "f1Title": "Live streams",
-      "f1Text": "Celebrations from cities in every time zone, one after another.",
+      "f1Text": "Celebrations from big cities and many other places, one after another.",
       "f2Title": "Country rooms with chat",
       "f2Text": "Welcome midnight together — with your name and flag.",
       "f3Title": "Passport stamps",
@@ -2915,7 +2939,7 @@
         "eyebrow": "New Year {year} around the world · live on December 31",
         "countdownLabel": "Until the world’s first midnight",
         "countdownWhere": "Kiritimati — the world’s first midnight · <b>{when}</b> your time",
-        "lead": "Midnight travels the world for 26 hours — from Kiritimati through Sydney, Dubai and Kyiv to New York. On 31 December you’ll watch live streams of celebrations from every time zone here."
+        "lead": "Midnight travels the world for 26 hours — from Kiritimati through Sydney, Dubai and Kyiv to New York. On 31 December you’ll watch live streams of celebrations from big cities and many other places around the world here."
       },
       "schedule": {
         "tz": "your time",
@@ -2973,7 +2997,7 @@
         "f4Title": "New Year Pass — $7",
         "f4Text": "Your own schedule, reminders and a chat badge. One-time, no subscription.",
         "f1Title": "Countdown and midnight streams",
-        "f1Text": "Midnight travels the world for 26 hours — watch every time zone welcome it, free.",
+        "f1Text": "Midnight travels the world for 26 hours — watch big cities and many other places welcome it, free.",
         "f2Title": "Country rooms and chat",
         "f2Text": "Welcome the New Year together — chat with your name and flag.",
         "f3Title": "Passport stamps",
@@ -3075,6 +3099,10 @@
       "gift": {
         "title": "A New Year pass as a gift",
         "description": "Someone gifted you a Time2Fest New Year pass. Sign in - and the pass is on your account."
+      },
+      "streamer": {
+        "title": "Invitation for a streamer",
+        "description": "A Time2Fest Streamer Pass as a gift. Sign in and the pass goes to your account."
       }
     },
     "header": {
@@ -3183,6 +3211,7 @@
       "photoAlt": "{country}: New Year celebration",
       "titleIn": "New Year {inCountry}",
       "streamSoon": "A stream will appear here closer to the celebration.",
+      "streamMaybe": "If there is a stream, it will appear here.",
       "actions": {
         "schedule": "Add to schedule",
         "scheduled": "In my schedule",
@@ -3262,6 +3291,12 @@
       "cookies": {
         "text": "Necessary ones are always on: sign-in (including with Google), your device, language and settings. We turn on analytics (Plerdy, Google Analytics) and advertising cookies (Google Ads, Meta Pixel) only with your consent. The site shows no ads from others.",
         "textShort": "Necessary ones always on; analytics and advertising only with your consent."
+      },
+      "offers": {
+        "priceNote": "one-time, for New Year {season} · no subscription"
+      },
+      "auth": {
+        "passRow": "<b>No Pass yet?</b> {price} once, for New Year {season}"
       }
     },
     "legal": {
@@ -3349,7 +3384,8 @@
       "euQ": "I’m in the EU or UK — what about the 14 days?",
       "euA": "Your 14-day right of withdrawal stays if you did not tick the box for immediate delivery before payment. The 30-day refund applies to everyone. Details are in the <terms>Terms</terms>.",
       "whenQ": "When can I buy it?",
-      "whenA": "You can get the Pass in advance or during the celebration. It is sold only for the current New Year: it is not sold after the {season} celebration ends."
+      "whenA": "You can get the Pass in advance or during the celebration. It is sold only for the current New Year: it is not sold after the {season} celebration ends.",
+      "streamerNote": "For streamers there is a separate Streamer Pass - $19 one-time: everything in the New Year Pass, plus a channel on your profile, your own picture and a tick in chat, and a place in the \"Streamers\" tab. The refund rules are the same."
     },
     "helpForm": {
       "formLabel": "Contact form",
@@ -3404,7 +3440,7 @@
         },
         "start": {
           "q": "When do the streams start?",
-          "a": "On December 31, with the first midnight in Kiritimati. Until then the site has countdowns, the schedule of midnights and country pages with traditions; a stream appears on a country’s page closer to its celebration."
+          "a": "On December 31, as midnight sets off around the world from Kiritimati. Until then the site has countdowns, the schedule of midnights and country pages with traditions; if a country has a stream, it appears on its page closer to the celebration."
         },
         "account": {
           "q": "How do I sign in, and how do I delete my account?",
@@ -3449,9 +3485,12 @@
       "expected": "Stream expected",
       "tbc": "Stream to be confirmed",
       "countdown": "Countdown only",
+      "none": "No stream",
       "chip": {
         "expected": "Expected",
-        "tbc": "To be confirmed"
+        "tbc": "To be confirmed",
+        "none": "No stream",
+        "countdown": "Countdown only"
       }
     }
   },
@@ -3461,7 +3500,7 @@
     },
     "about": {
       "title": "About us — Time2Fest",
-      "description": "Time2Fest — New Year around the world: midnight after midnight, live streams from every time zone."
+      "description": "Time2Fest — New Year around the world: midnight after midnight, live streams from big cities and many other places."
     },
     "login": {
       "title": "Sign in — Time2Fest"
@@ -3561,6 +3600,8 @@
       "lead": "A New Year Pass 2026/27 with a certificate",
       "once": "one-time",
       "gets": "Your friend gets:",
+      "p0": "Live streams, countdowns and a stamp passport",
+      "freeNow": "Already free for everyone",
       "p1": "Their own New Year schedule with reminders",
       "p2": "Quiet chat and message translation",
       "p3": "\"My New Years\" card with stamps to keep",
@@ -3568,7 +3609,6 @@
       "later": "From December 31",
       "cert": "PDF certificate - send it or print it",
       "certAlt": "Example of the gift certificate",
-      "free": "Streams and chat are free for everyone - the pass adds the extras above.",
       "howTitle": "How the gift works",
       "s1t": "Add the names",
       "s1": "Your friend's name and your signature - both optional. They go on the certificate."
@@ -3636,6 +3676,149 @@
       "how": "Open the link or point your camera at the QR code and sign in - with Google or a code from an email. The pass goes straight to your account.",
       "once": "The link works once.",
       "file": "time2fest-gift"
+    }
+  },
+  "streamer": {
+    "buy": {
+      "option": "For streamers",
+      "titleSigned": "Streamer Pass for your account",
+      "titleGuest": "Sign in to get the Streamer Pass",
+      "pay": "Get the Streamer Pass - {price}",
+      "retry": "Try again - {price}",
+      "priceWait": "Get the Streamer Pass",
+      "accountNote": "The pass will be linked to this account. Your receipt will be sent here too.",
+      "perksLabel": "What the Streamer Pass gives you",
+      "perkPass": "Everything in the New Year Pass",
+      "perkChannel": "Your channel on your profile: name and link",
+      "perkBadge": "Your own picture and a tick by your nickname in chat",
+      "perkTab": "A place in the \"Streamers\" tab while you are on the site",
+      "note": "The pass does not start or check your broadcast.",
+      "more": "Get the Streamer Pass",
+      "moreNote": "You already have the New Year Pass - the Streamer Pass adds your channel, picture and tick.",
+      "successTitle": "Streamer Pass active!",
+      "ticketName": "STREAMER PASS",
+      "ticketLabel": "Streamer Pass 2026/27 for {name}, active",
+      "ticketLabelNoName": "Streamer Pass 2026/27, active",
+      "nextStep": "One thing left - tell people about your channel: name, link and picture.",
+      "toChannel": "Add my channel",
+      "activeTitle": "Your Streamer Pass is already active",
+      "activeText": "It is on <b>{email}</b> for the whole 2026/27 celebration - no need to buy it again.",
+      "myChannel": "My channel"
+    },
+    "account": {
+      "title": "Streamer channel",
+      "lead": "People see this in chat, on your card and in the \"Streamers\" tab.",
+      "loading": "Loading your channel…",
+      "loadError": "Could not load your channel. Check your connection.",
+      "retry": "Try again",
+      "hidden": "Your picture, tick and channel are not visible to others right now: we hid them during a review. Questions? Write to us via Help.",
+      "picture": "Picture",
+      "pictureHint": "JPG, PNG or WebP. We crop it to a centred square.",
+      "pictureAlt": "Your picture",
+      "upload": "Upload",
+      "replace": "Replace",
+      "remove": "Remove",
+      "uploading": "Saving…",
+      "removing": "Removing…",
+      "errType": "This file could not be opened as a picture. Try JPG, PNG or WebP.",
+      "errSize": "The picture is too large even after compression. Try another one.",
+      "errPicture": "Could not save the picture. Check your connection and try again.",
+      "name": "Channel name",
+      "nameHint": "The way you sign your channel.",
+      "errName": "Enter a channel name - up to {max} characters.",
+      "url": "Channel link",
+      "urlHint": "For example, twitch.tv/nick",
+      "errUrl": "A channel link is needed, for example twitch.tv/nick",
+      "platform": "Platform",
+      "other": "Other",
+      "save": "Save",
+      "saved": "Saved",
+      "clear": "Remove channel",
+      "passTitle": "Streamer Pass",
+      "passText": "Everything in the New Year Pass, plus your channel, picture and tick in chat",
+      "errNotStreamer": "The Streamer Pass is no longer active on this account."
+    },
+    "chat": {
+      "passLabel": "Streamer Pass",
+      "tab": "Streamers",
+      "tabAria": "Streamers, on the site now: {count}",
+      "tick": "Streamer",
+      "listLabel": "Streamers on the site now",
+      "loading": "Loading streamers…",
+      "emptyTitle": "It is quiet here right now",
+      "emptyText": "As soon as a streamer starts streaming from our site, they will show up here.",
+      "failed": "Could not load the list. We will try again soon.",
+      "composerNote": "You can write in the chat rooms next door",
+      "channel": "Channel",
+      "openChannel": "Go to channel",
+      "openChannelAria": "Go to the channel {name}, opens in a new tab"
+    },
+    "invite": {
+      "metaTitle": "Invitation for a streamer - Time2Fest",
+      "eyebrow": "Invitation",
+      "loading": "Opening your invitation…",
+      "hello": "Hello, {nick}",
+      "helloNoNick": "Hello!",
+      "title": "The Streamer Pass is yours",
+      "from": "A gift from <b>Time2Fest</b> for your channel",
+      "fromFor": "A gift from <b>Time2Fest</b> for {name}",
+      "signInTitle": "Sign in to get your pass",
+      "activateAs": "The pass will be on <b>{email}</b>.",
+      "notYou": "Not you?",
+      "activate": "Get the pass",
+      "activating": "Activating…",
+      "doneTitle": "The Streamer Pass is yours!",
+      "doneText": "It is on <b>{email}</b> for the whole 2026/27 celebration. Now add your channel: name, link and picture.",
+      "nickText": "It is on <b>{email}</b>. The nickname \"{nick}\" is already taken - choose one so people recognise you in chat. Your channel comes next.",
+      "nickRefusedText": "It is on <b>{email}</b>. The nickname \"{nick}\" cannot be used here - choose one so people recognise you in chat. Your channel comes next.",
+      "toNick": "Choose a nickname",
+      "toChannel": "Add my channel",
+      "toHome": "Go to the home page",
+      "mineTitle": "This pass is already yours",
+      "mineText": "The invitation was activated on this account. You can change your channel and picture any time.",
+      "usedTitle": "This invitation has been used",
+      "usedText": "It works once. If you activated it, sign in to the same account.",
+      "signIn": "Sign in",
+      "ownedTitle": "You already have a Streamer Pass",
+      "ownedText": "It is active on this account, so the invitation was not used.",
+      "revokedTitle": "This invitation was cancelled",
+      "revokedText": "The link no longer works. If this is a mistake, write to us.",
+      "expiredTitle": "This invitation has expired",
+      "expiredText": "The pass can no longer be activated with this link.",
+      "missingTitle": "Invitation not found",
+      "missingText": "Check that the whole link opened: it ends with a code of 8 letters and digits.",
+      "errorTitle": "Could not open the invitation",
+      "claimErrorTitle": "Could not activate the pass",
+      "errorText": "Check your connection and try again.",
+      "limitedText": "Too many attempts. Try again a little later.",
+      "retry": "Try again"
+    },
+    "about": {
+      "eyebrow": "December 31 - January 1 · live",
+      "title": "Time2Fest - New Year <em>around the world</em>",
+      "lead": "Midnight travels the world for 26 hours - from Kiribati to New York and beyond. Watch it arrive and celebrate 38 times instead of once.",
+      "what": "What happens here",
+      "liveTitle": "Live streams",
+      "liveText": "Celebrations from big cities and faraway islands, one after another. Free.",
+      "countTitle": "Countdown to every midnight",
+      "countText": "See where the New Year arrives next and how long is left.",
+      "countWhere": "Until midnight in Tokyo",
+      "chatTitle": "Country rooms with chat",
+      "chatText": "Viewers from different countries write side by side - with a name and a flag.",
+      "stampsTitle": "Passport stamps",
+      "stampsText": "Be in a country room at midnight and its stamp lands in your passport."
+    },
+    "howto": {
+      "title": "What the Streamer Pass gives",
+      "p1t": "Everything in the New Year Pass",
+      "p1": "Your own schedule with reminders, quiet chat, message translation and the \"My New Years\" card.",
+      "p2t": "Your channel on your profile",
+      "p2": "Its name and a link, so viewers can open it in one click.",
+      "p3t": "Your picture and a tick in chat",
+      "p3": "They stand by your nickname - people spot you right away.",
+      "p4t": "A place in the \"Streamers\" tab",
+      "p4": "While you are on the site, everyone in the chat can find you there.",
+      "note": "You stream on your own channel as usual - the pass does not start or check your broadcast."
     }
   }
 }

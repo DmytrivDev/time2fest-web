@@ -43,7 +43,10 @@ export async function runDeploy(ctx) {
   if (commit.code !== 0) return refuse(commit.message);
   const sha = commit.sha;
 
-  const worker = cfg.worker === false ? undefined : ctx.deps.worker(env);
+  // `--server-only`: the site ships apart (`deploy-site.mjs`, one package for the mirror and the domain).
+  const serverOnly = args.flags['server-only'] === true;
+  if (serverOnly && !cfg.serverSteps) return refuse(`--server-only: ${env} has no server steps`);
+  const worker = serverOnly || cfg.worker === false ? undefined : ctx.deps.worker(env);
   if (worker) {
     const missing = worker.missingCredentials();
     if (missing.length) return refuse(`бракує змінних: ${missing.join(', ')} (середовище або --secrets-file)`);
@@ -126,6 +129,12 @@ async function deployLocked(ctx, { site, sha, worker, composeText }) {
     if (site.server) {
       node = createNode({ transport: site.transport, env, project: /** @type {string} */ (site.project), nodeDir: /** @type {string} */ (site.nodeDir), clock });
       previous = await node.readCurrent();
+      // SPEC-22b: compose.yml спільний для середовищ, походження Centrifugo — лише в centrifugo.env вузла; без них
+      // Centrifugo відхиляв би клієнтів сайту — відмова до будь-якої зміни (fail closed).
+      if (!(await node.hasCentrifugoOrigins())) {
+        err(`deploy: у centrifugo.env вузла немає CENTRIFUGO_CLIENT_ALLOWED_ORIGINS; спершу edge-secret --env ${env} --generate --target …`);
+        return 2;
+      }
       const free = await node.freeBytes(composeText);
       if (free.code !== 0) {
         err(`deploy: ${free.message}`);

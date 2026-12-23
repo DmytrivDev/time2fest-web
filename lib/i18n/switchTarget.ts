@@ -6,6 +6,7 @@
  */
 import type { Locale } from '@/i18n/locales';
 import { localeHref } from '@/lib/prelaunch/href';
+import { zoneBaseMain } from '@/lib/pages/zoneBaseMain';
 
 const ORIGIN = 'https://time2fest.com';
 // eslint-disable-next-line no-control-regex
@@ -39,7 +40,8 @@ function part(raw: string, mark: '?' | '#'): string {
 
 /** Адреса тієї самої сторінки мовою `target` (`pathname` — без `basePath`, як дає `usePathname()`). */
 export function switchTarget(target: Locale, pathname: string, search = '', hash = ''): string {
-  const path = normalizePath(pathname);
+  // Запасна основа країни з поясами — на основну сторінку поясу (AC-18).
+  const path = zoneBaseMain(normalizePath(pathname));
   const href = localeHref(target, path, true) + part(search, '?') + part(hash, '#');
   try {
     const url = new URL(href, ORIGIN);

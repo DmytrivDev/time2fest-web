@@ -70,9 +70,9 @@ describe('CountryList: довідник країн за поясами', () => {
     expect(gb).toHaveAttribute('data-status', 'live');
     expect(gb).toHaveTextContent('Трансляція');
     expect(within(gb).getByRole('link')).toHaveAttribute('href', expect.stringMatching(/^\/country\//));
-    // Без трансляції — «лише відлік».
+    // Без джерела трансляції (повний сайт, як time2fest.com) — статус одного джерела: очікується / уточнюється / лише відлік.
     const quiet = [...dir.querySelectorAll<HTMLElement>('[data-country-card][data-status="none"]')][0]!;
-    expect(quiet).toHaveTextContent('лише відлік');
+    expect(quiet).toHaveTextContent(/Трансляція очікується|Трансляція уточнюється|Лише відлік/);
   });
 
   it('трансляція ще попереду — «трансляція о …» і календарик поза посиланням', () => {

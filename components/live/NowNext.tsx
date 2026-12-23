@@ -1,5 +1,6 @@
 'use client';
 
+import NextLink from 'next/link';
 import { useId, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { EventFilter } from './EventFilter';
@@ -174,7 +175,7 @@ export function NowNext({
           ))}
         </ol>
         {hidden > 0 || expanded || mapHref ? (
-          <div className={s.stackFoot}>
+          <div className={cn('flex-wrap', s.stackFoot)}>
             {hidden > 0 || expanded ? (
               <button type="button" aria-expanded={expanded} onClick={() => setExpanded((v) => !v)} className={cn('t2f-focus t2f-press t2f-transition', s.moreBtn)}>
                 {expanded ? t('showLess') : t('showMore', { count: hidden })}
@@ -184,10 +185,10 @@ export function NowNext({
               <span />
             )}
             {mapHref ? (
-              <a href={mapHref} className={cn('t2f-focus rounded-sm', s.toMap)}>
+              <NextLink href={mapHref} className={cn('t2f-focus rounded-sm', s.toMap)}>
                 {t('toMap')}
                 <Icon name="chevron-right" size={16} strokeWidth={2} />
-              </a>
+              </NextLink>
             ) : null}
           </div>
         ) : null}

@@ -9,6 +9,8 @@ import { resolveSite } from '../common.mjs';
 import { acquireNodeLock } from '../lock.mjs';
 import {
   CENTRIFUGO_API_URL,
+  CENTRIFUGO_ORIGINS,
+  CENTRIFUGO_ORIGINS_VAR,
   CENTRIFUGO_REDIS_BASE,
   databaseUri,
   getVar,
@@ -76,6 +78,9 @@ function productionNameConflict(text) {
   if (prefix && prefix !== 't2f:production:') return 'T2F_REDIS_PREFIX';
   const bucket = getVar(text['server.env'], 'T2F_R2_BUCKET');
   if (bucket && bucket !== REHEARSAL_BUCKET && !bucket.includes(PRODUCTION_BUCKET)) return 'T2F_R2_BUCKET';
+  // Походження репетиції в production — WebSocket із time2fest.com відхилявся б перевіркою походження.
+  const origins = getVar(text['centrifugo.env'], CENTRIFUGO_ORIGINS_VAR);
+  if (origins && origins.includes('rehearsal.')) return CENTRIFUGO_ORIGINS_VAR;
   return undefined;
 }
 
@@ -245,6 +250,8 @@ export async function generate(ctx) {
       fill('centrifugo.env', rtName, () => getVar(text['server.env'], srvName), 'скопійовано з server.env');
     }
     fill('centrifugo.env', 'CENTRIFUGO_ENGINE_REDIS_ADDRESS', () => redisUrl(CENTRIFUGO_REDIS_BASE, redisPassword), 'задано');
+    // SPEC-22b: походження сайту середовища (compose.yml спільний для rehearsal і production); наявне не змінюється.
+    fill('centrifugo.env', CENTRIFUGO_ORIGINS_VAR, () => CENTRIFUGO_ORIGINS[env], 'задано');
     fill('cloudflared.env', 'TUNNEL_TOKEN', () => tunnelTokenOf(tunnelFile), 'скопійовано з infra/cloudflare/.local');
 
     // Новий секрет краю: позначка «ще не в Worker’і» — до запису файлу, щоб збій не загубив його.

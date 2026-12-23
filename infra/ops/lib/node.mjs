@@ -2,7 +2,8 @@
 // Вузол (AC-9, AC-12, AC-13, AC-18): вільне місце, `compose.yml` з дерева коміту, файли інтерполяції Compose,
 // міграції одноразовим контейнером, заміна контейнера сервера, очікування здоров’я, тунель.
 // Ніколи `docker compose down` і нічого з томами (A02). Файли змінних вузла (`server.env`, `postgres.env`,
-// `redis.env`, `cloudflared.env`) тут лише читаються на наявність `TUNNEL_TOKEN` — ніколи не пишуться (AC-25).
+// `redis.env`, `cloudflared.env`, `centrifugo.env`) тут лише перевіряються на наявність `TUNNEL_TOKEN` і походжень
+// Centrifugo — ніколи не пишуться й не виводяться (AC-25).
 import fs from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, SHA40 } from './exec.mjs';
@@ -15,6 +16,7 @@ export const CURRENT_ENV = 'current.env';
 /** Той самий формат для образу, що лише розгортається (міграції, заміна, перевірка здоров’я). */
 export const NEXT_ENV = 'next.env';
 export const TUNNEL_ENV = 'cloudflared.env';
+export const CENTRIFUGO_ENV = 'centrifugo.env';
 /** Служби, що мають бути здоровими до міграцій і заміни сервера (W10 + Centrifugo SPEC-06). */
 export const BACKING_SERVICES = /** @type {const} */ (['postgres', 'redis', 'centrifugo']);
 /** Менше — відмова до доставки образу (AC-18). */
@@ -32,6 +34,8 @@ const RE_PINNED = /^[a-z0-9][a-z0-9./_-]*(?::[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{6
 const WRITE_SCRIPT = 'cat > "$1.tmp" && mv "$1.tmp" "$1"';
 const READ_SCRIPT = 'test ! -e "$1" || cat -- "$1"';
 const TUNNEL_TOKEN_RE = '^TUNNEL_TOKEN=.';
+/** Непорожні походження Centrifugo (SPEC-22b): без них клієнт сайту середовища не під’єднається. */
+const CENTRIFUGO_ORIGINS_RE = '^CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=.';
 
 /**
  * @typedef {import('./exec.mjs').Transport} Transport
@@ -232,6 +236,20 @@ export function createNode(o) {
         return { code: 2, message: `на вузлі вільно ${gb} ГБ, потрібно щонайменше 5 ГБ` };
       }
       return { code: 0, bytes };
+    },
+
+    /**
+     * Чи задано в `centrifugo.env` вузла непорожнє `CENTRIFUGO_CLIENT_ALLOWED_ORIGINS` (SPEC-22b). Значення не читається
+     * у вивід: локально — регулярний вираз над файлом, на вузлі — `grep -q`.
+     * @returns {Promise<boolean>}
+     */
+    async hasCentrifugoOrigins() {
+      if (local) {
+        const file = fileOf(CENTRIFUGO_ENV);
+        return fs.existsSync(file) && /^CENTRIFUGO_CLIENT_ALLOWED_ORIGINS=\S/m.test(fs.readFileSync(file, 'utf8'));
+      }
+      const argv = ['grep', '-q', CENTRIFUGO_ORIGINS_RE, fileOf(CENTRIFUGO_ENV)];
+      return (await t.exec(argv, { allow: [...argv], timeoutMs: READ_TIMEOUT_MS })).code === 0;
     },
 
     /** Compose-файл коміту на вузол. @param {string} composeText */

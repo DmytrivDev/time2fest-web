@@ -16,8 +16,10 @@ import { useContext } from 'react';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { useHasPass, useSession } from '@/lib/api/hooks/auth';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { PassBuy, usePassView } from './PassBuy';
 import { GiftNotices } from '@/components/gift/GiftNotice';
+import { GiftHero, useGiftEntry } from '@/components/gift/GiftHero';
 import { GiftSection } from '@/components/gift/GiftSection';
 import { Faq, Hero } from './PassPageParts';
 import { PassPerksShowcase } from './PassPerks';
@@ -56,6 +58,7 @@ export function PassPage() {
   useSession();
   const t = useTranslations('pass.page');
   const view = usePassView();
+  const gift = useGiftEntry();
   const { panel } = useContext(PassSideContext);
   // Після оплати змінюється лише картка оформлення (v102): герой — «✓ Активний», плитки й питання лишаються.
   const hasPass = useHasPass();
@@ -63,8 +66,17 @@ export function PassPage() {
   return (
     <main id="content" tabIndex={-1} className={cn(s.main, 'focus:outline-none')} data-page="S-PASS" data-view={view}>
       <GiftNotices />
+      {/* `/pass/#gift` (реклама, власник 22.12): перший екран подарунка замість героя — як до свята. */}
+      <GiftHero />
       <Hero active={done} />
-      <section aria-label={t('buyTitle')} className={cn('t2f-chat-log t2f-slot-body', s.card)} data-block="pass-buy">
+      {/* `#buy` — як на time2fest.com: «Отримати пас» з головної, реклами й посилань гортає до оформлення (повний сайт). */}
+      <section
+        id={FULL_SITE_BUILD ? 'buy' : undefined}
+        aria-label={t('buyTitle')}
+        className={cn('t2f-chat-log t2f-slot-body', s.card)}
+        data-block="pass-buy"
+        style={FULL_SITE_BUILD ? { scrollMarginTop: '5rem' } : undefined}
+      >
         {/* Десктоп: меню й сповіщення — на місці оформлення, як вікна на місці чату (власник 2026-11-09); закрити —
             оформлення повертається з усім уже введеним (воно лише сховане). */}
         {panel ? <SidePanel /> : null}
@@ -74,7 +86,7 @@ export function PassPage() {
       </section>
       <PassPerksShowcase />
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
-      <GiftSection />
+      <GiftSection hero gift={gift} />
       <Faq />
     </main>
   );

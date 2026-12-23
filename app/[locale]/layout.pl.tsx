@@ -9,6 +9,8 @@ import { ReducedMotionSync } from '@/lib/a11y/ReducedMotionSync';
 import { IS_PRELAUNCH_BUILD, SITE_LOCALES } from '@/lib/prelaunch/env';
 import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { clientMessages } from '@/lib/prelaunch/messages';
+import { stateWatcherScript } from '@/lib/site/stateWatcher';
+import { chunkReloadScript } from '@/lib/site/chunkReload';
 import { localeOf, type LocaleParams } from '@/lib/prelaunch/params';
 import '@/app/globals.css';
 
@@ -81,6 +83,10 @@ export default async function LocaleLayout({
         {/* Meta domain verification (Business Manager, 2026-12-21): static, not a tracker, present regardless of consent. */}
         <meta name="facebook-domain-verification" content="t2s6aeo8vmj33m66yru8maebfe0gj9" />
         <ReducedMotionScript />
+        {/* Стан сайту (2026-12-22): після перемикання на `festive` відкрита вкладка перезавантажиться сама. */}
+        <script dangerouslySetInnerHTML={{ __html: stateWatcherScript('prefest') }} />
+        {/* Застарілий чанк після нового викладення (2026-12-23): одне перезавантаження, без петлі. */}
+        <script dangerouslySetInnerHTML={{ __html: chunkReloadScript() }} />
       </head>
       <body>
         <ReducedMotionSync />

@@ -34,7 +34,8 @@ const freshIp = () => `198.18.${randomBytes(1)[0]}.${randomBytes(1)[0]}`;
 const clock = { now: Date.now() };
 
 async function build(overrides: Parameters<typeof testDeps>[0] = {}): Promise<Dispatch> {
-  const deps = testDeps({ redis, ...overrides }, { T2F_EDGE_SECRET: SECRET });
+  // The address limits (30, 150) need more mails than the default daily ceiling of 100.
+  const deps = testDeps({ redis, ...overrides }, { T2F_EDGE_SECRET: SECRET, T2F_MAIL_DAILY_CEILING: '100000' });
   deps.auth = createAuthWiring({ env: deps.env, getDeps: () => deps, redis: deps.redis, now: () => clock.now });
   return buildDispatcher(deps);
 }
@@ -160,6 +161,14 @@ describe('code request (AC-6 … AC-10, EC-1, EC-8)', () => {
     expect(errorOf((await request(email)).body)).toMatchObject({ code: 'rate_limited', reason: 'wait' });
   });
 
+  /** `count` accepted code requests, ten at a time. */
+  const fill = async (count: number, one: (i: number) => ReturnType<typeof request>) => {
+    for (let from = 0; from < count; from += 10) {
+      const part = await Promise.all(Array.from({ length: Math.min(10, count - from) }, (_, k) => one(from + k)));
+      for (const r of part) expect(r.res.status).toBe(200);
+    }
+  };
+
   it('AC-9: 5 codes per 10 min per email → the 6th is rate_limited/too-many', async () => {
     clock.now = aligned();
     const email = testEmail('email5');
@@ -171,39 +180,35 @@ describe('code request (AC-6 … AC-10, EC-1, EC-8)', () => {
     expect(errorOf((await request(email)).body)).toEqual({ code: 'rate_limited', reason: 'too-many', retryAfterMs: TEN_MIN - 1000 });
   });
 
-  it('AC-9: 5 codes per 10 min per client (ipDay) → the 6th is rate_limited/too-many', async () => {
+  it('AC-9: 30 codes per 10 min per client (ipDay) → the 31st is rate_limited/too-many', async () => {
     clock.now = aligned();
     const ip = freshIp();
-    for (let i = 0; i < 5; i += 1) expect((await request(testEmail('ip'), ip)).res.status).toBe(200);
+    await fill(30, () => request(testEmail('ip'), ip));
     expect(errorOf((await request(testEmail('ip'), ip)).body)).toMatchObject({ code: 'rate_limited', reason: 'too-many' });
     expect((await request(testEmail('ip'))).res.status).toBe(200);
   });
 
-  it('AC-9 / EC-6: 5 codes per 10 min per IPv6 /48 even when every request comes from another /64', async () => {
+  it('AC-9 / EC-6: 150 codes per 10 min per IPv6 /48 even when every request comes from another /64', { timeout: 60_000 }, async () => {
     clock.now = aligned();
     const net = `2001:db8:${randomBytes(2).toString('hex')}`;
-    for (let i = 1; i <= 5; i += 1) expect((await request(testEmail('v6'), `${net}:${i}::7`)).res.status).toBe(200);
-    expect(errorOf((await request(testEmail('v6'), `${net}:6::7`)).body)).toMatchObject({ code: 'rate_limited', reason: 'too-many' });
+    await fill(150, (i) => request(testEmail('v6'), `${net}:${(i + 1).toString(16)}::7`));
+    expect(errorOf((await request(testEmail('v6'), `${net}:ffff::7`)).body)).toMatchObject({ code: 'rate_limited', reason: 'too-many' });
   });
 
-  it('S10-01: 12 parallel requests from one client for 12 addresses → exactly 5 × 200, 7 × too-many; same for one /48', async () => {
+  it('S10-01: 36 parallel requests from one client for 36 addresses → exactly 30 × 200, 6 × too-many', async () => {
     clock.now = aligned();
     const ip = freshIp();
-    const one = await Promise.all(Array.from({ length: 12 }, () => request(testEmail('par'), ip)));
-    expect(one.filter((r) => r.res.status === 200)).toHaveLength(5);
+    const one = await Promise.all(Array.from({ length: 36 }, () => request(testEmail('par'), ip)));
+    expect(one.filter((r) => r.res.status === 200)).toHaveLength(30);
     for (const r of one.filter((x) => x.res.status !== 200)) expect(errorOf(r.body)).toMatchObject({ code: 'rate_limited', reason: 'too-many' });
-    const net = `2001:db8:${randomBytes(2).toString('hex')}`;
-    const wide = await Promise.all(Array.from({ length: 12 }, (_, i) => request(testEmail('par48'), `${net}:${i + 1}::7`)));
-    expect(wide.filter((r) => r.res.status === 200)).toHaveLength(5);
-    expect(wide.filter((r) => r.res.status === 429)).toHaveLength(7);
   });
 
-  it('S10-01: both providers down gives the reserved hits back — the client still has its 5 codes', async () => {
+  it('S10-01: both providers down gives the reserved hits back — the client still has its 30 codes', async () => {
     clock.now = aligned();
     const down = await build({ mail: { send: async () => ({ ok: false, reason: 'unavailable' }) } });
     const ip = freshIp();
     for (let i = 0; i < 6; i += 1) expect(errorOf((await request(testEmail('dn'), ip, down)).body)).toEqual({ code: 'unavailable' });
-    for (let i = 0; i < 5; i += 1) expect((await request(testEmail('dn'), ip)).res.status).toBe(200);
+    await fill(30, () => request(testEmail('dn'), ip));
     expect(errorOf((await request(testEmail('dn'), ip)).body)).toMatchObject({ code: 'rate_limited', reason: 'too-many' });
   });
 

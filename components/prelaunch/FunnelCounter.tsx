@@ -3,13 +3,17 @@
 /**
  * Знеособлений лічильник воронки реклами (`lib/analytics/funnel`): на кожній сторінці читає мітку з адреси, після 2 с
  * видимої вкладки рахує вхід з оголошення, а блок «Що дає пас» на екрані — крок `perks`. Нічого не пише на пристрій.
+ * Передстарт — у `SiteShell`; повний сайт — у кореневій розкладці (2026-12-22). Переходи в межах сайту без
+ * перезавантаження (повний сайт) перезапускають перевірку на новій сторінці; кожен крок однаково рахується раз.
  */
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { ENTRY_VISIBLE_MS, funnelEntryVisible, funnelReadUrl, funnelStep } from '@/lib/analytics/funnel';
 
 const PERKS = '[data-block="pass-perks"]';
 
 export function FunnelCounter() {
+  const pathname = usePathname();
   useEffect(() => {
     funnelReadUrl(window.location.search);
     // Видимий час вкладки: таймер іде, лише поки сторінку видно.
@@ -53,6 +57,6 @@ export function FunnelCounter() {
       document.removeEventListener('visibilitychange', onVisibility);
       observer?.disconnect();
     };
-  }, []);
+  }, [pathname]);
   return null;
 }

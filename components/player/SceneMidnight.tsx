@@ -14,7 +14,7 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import type { Ms } from '@/lib/data/types';
-import { formatCountdown } from '@/lib/i18n/time';
+import { COUNTDOWN_DAYS, formatCountdown } from '@/lib/i18n/time';
 import { playChime, preloadSceneSounds, startFireworksSound, stopFireworksSound, useSceneSound } from '@/lib/scene/sceneAudio';
 import { FIREWORKS_MS } from './Fireworks';
 import fx from './scene.module.css';
@@ -96,11 +96,11 @@ export function SceneYear({ year }: { year: number }) {
 }
 
 /**
- * Рядок цифр відліку сцени — один формат для всіх місць: «23:59:59»; з `days` (передстартовий сайт, до свята місяць)
+ * Рядок цифр відліку сцени — один формат для всіх місць: «23:59:59»; з `days` (типово — усі збірки, SPEC-22b 2026-12-22)
  * понад добу — «29:23:59:59» (дні без провідного нуля; рішення власника 2026-11-18: без літери «д»). Частини — для
  * тексту читачам екрана.
  */
-export function sceneCountdownParts(left: number, days = false): { text: string; d: number; h: number; m: number; s: number } {
+export function sceneCountdownParts(left: number, days = COUNTDOWN_DAYS): { text: string; d: number; h: number; m: number; s: number } {
   const total = Math.max(0, Math.ceil(left / 1_000));
   const d = days ? Math.floor(total / 86_400) : 0;
   const rest = total - d * 86_400;
@@ -111,7 +111,7 @@ export function sceneCountdownParts(left: number, days = false): { text: string;
 }
 
 /** Великий відлік до півночі на сцені. */
-export function SceneCountdown({ left, days = false }: { left: number; days?: boolean }) {
+export function SceneCountdown({ left, days = COUNTDOWN_DAYS }: { left: number; days?: boolean }) {
   const t = useTranslations('player.scene');
   const parts = sceneCountdownParts(left, days);
   // Понад добу (лише з `days`) — читачам екрана словами: «29 днів 23 години 59 хвилин 59 секунд».
@@ -121,6 +121,23 @@ export function SceneCountdown({ left, days = false }: { left: number; days?: bo
       <span className="text-label-sm uppercase tracking-wide text-text-secondary">{t('countdownLabel')}</span>
       <span className={cn('font-extrabold leading-none tabular-nums text-highlight', fx.glow)} style={{ fontSize: 'max(1.75rem, 7.5cqw)' }} {...(spoken ? { 'aria-label': spoken } : {})}>
         {parts.text}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Заповнювач відліку в статичному HTML (рамка плеєра, 2026-12-23): той самий підпис і той самий рядок, але без цифр — час
+ * сторінка знає лише після JS, а застарілий відлік у кешованому HTML був би неправдою. Рамка сцени — фіксованого розміру,
+ * тож поява цифр нічого не зсуває.
+ */
+export function SceneCountdownPending({ days = COUNTDOWN_DAYS }: { days?: boolean }) {
+  const t = useTranslations('player.scene');
+  return (
+    <div className="flex flex-col" data-scene-countdown="pending" aria-hidden="true">
+      <span className="text-label-sm uppercase tracking-wide text-text-secondary">{t('countdownLabel')}</span>
+      <span className={cn('font-extrabold leading-none tabular-nums text-highlight', fx.glow)} style={{ fontSize: 'max(1.75rem, 7.5cqw)' }}>
+        {days ? '–:––:––:––' : '––:––:––'}
       </span>
     </div>
   );

@@ -31,3 +31,5 @@ export * from './support';
 export * from './scheduleShare';
 export * from './gift';
 export * from './giftGuard';
+export * from './streamer';
+export * from './streamerGuard';

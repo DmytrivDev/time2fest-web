@@ -5,6 +5,7 @@
  */
 import type { ISO, Ms } from '@/lib/data/types';
 import { IS_DEMO_BUILD } from '@/lib/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { SITE_LOCALE } from './siteLocale';
 
 export type Locale = 'uk' | (string & {});
@@ -55,10 +56,20 @@ let holdUtc = false;
 export function holdViewerTimeZoneUtc(on: boolean): void {
   holdUtc = on;
 }
+
+/**
+ * Сайт свята: поки пояс глядача невідомий (статичний HTML і гідратація — `holdUtc`), час «за твоїм часом» не показуємо
+ * взагалі — замість нього заповнювач тієї ж ширини, без стрибка (дефект 2026-12-22: Японія на телефоні — «північ о 15:00
+ * за твоїм часом» за UTC замість 17:00). Передстартовий сайт пише в ці миті «за UTC» (`lib/prelaunch/utcWording`), демо — як було.
+ */
+export const VIEWER_TIME_PLACEHOLDER = '––:––';
+export function viewerTimePending(): boolean {
+  return FULL_SITE_BUILD && holdUtc;
+}
 /**
  * Пояс, обраний людиною (кабінет → «Налаштування» → «Країна й часовий пояс»): над поясом пристрою, з назвою міста для
  * підпису «за твоїм часом (Варшава)». Ставить його провайдер сторінки (передстартовий сайт —
- * `components/prelaunch/SiteProvider`), як і формат годин; сайт свята його не ставить — там пояс пристрою, як і був.
+ * `components/prelaunch/SiteProvider`), як і формат годин; повний сайт — `lib/time/deviceSettings` у `TimeProvider`.
  */
 export interface ViewerZoneChoice {
   /** Назва IANA (`Etc/GMT-1`, `Asia/Kathmandu`). */
@@ -132,28 +143,36 @@ function dayKey(ms: Ms, timeZone: string): string {
 /**
  * Формат годин, обраний людиною (кабінет → «Налаштування» → «Формат часу»): `true` — 12 год, `false` — 24 год, `null` —
  * за мовою. Ставить його один раз на рендер провайдер сторінки (передстартовий сайт — `components/prelaunch/SiteProvider`),
- * як і мову; сайт свята його не ставить — там формат за мовою, як і був.
+ * як і мову; повний сайт — `lib/time/deviceSettings` у `TimeProvider`; демо — не ставить.
  */
 // Демо англійською — 24 год, як і досі: ширина часу в картках і мапі не змінюється. Повний сайт іншими мовами (SPEC-25) —
 // так само 24 год за замовчуванням, як і передстартовий сайт (`stores/account.ts`: `hour12: false`); українська — за мовою (24 год).
-let hour12Pref: boolean | null = IS_DEMO_BUILD || SITE_LOCALE !== 'uk' ? false : null;
+const HOUR12_DEFAULT: boolean | null = IS_DEMO_BUILD || SITE_LOCALE !== 'uk' ? false : null;
+let hour12Pref: boolean | null = HOUR12_DEFAULT;
 export function setTimeHour12(on: boolean | null): void {
   hour12Pref = on;
 }
+/**
+ * Чинний формат годин. Повний сайт ставить формат з кабінету (`lib/time/deviceSettings`), а сегменти сторінки гідратуються
+ * окремо: поки компонент гідратується (`holdUtc`, як і пояс), — типовий формат, як у статичному HTML.
+ */
 export function timeHour12(): boolean | null {
-  return hour12Pref;
+  return holdUtc && FULL_SITE_BUILD ? HOUR12_DEFAULT : hour12Pref;
 }
 
 /** Годину й хвилини у форматі мови: «03:00» (uk, 24 год) або «3:00 AM» (en-US, 12 год); обраний формат — над мовою. */
 export function formatClock(utc: ISO | Ms, opts: { locale?: Locale; timeZone?: string } = {}): string {
+  // Час глядача (пояс не передано), а пояс ще невідомий — заповнювач; явний пояс (місцевий час, UTC) — як завжди.
+  if (opts.timeZone === undefined && viewerTimePending()) return VIEWER_TIME_PLACEHOLDER;
   const locale = opts.locale ?? defaultLocale;
   const timeZone = opts.timeZone ?? viewerTimeZone();
-  if (hour12Pref !== null) {
+  const pref = timeHour12();
+  if (pref !== null) {
     // «22:00» навіть англійською; «10:00 PM» навіть українською.
     return dtf(locale, {
-      hour: hour12Pref ? 'numeric' : '2-digit',
+      hour: pref ? 'numeric' : '2-digit',
       minute: '2-digit',
-      hourCycle: hour12Pref ? 'h12' : 'h23',
+      hourCycle: pref ? 'h12' : 'h23',
       timeZone,
     }).format(toMs(utc));
   }
@@ -183,8 +202,13 @@ export function formatTimeForViewer(
   opts: { now: Ms; locale?: Locale; timeZone?: string },
 ): ViewerTime {
   const locale = opts.locale ?? defaultLocale;
-  const timeZone = opts.timeZone ?? viewerTimeZone();
   const ms = toMs(utc);
+  if (opts.timeZone === undefined && viewerTimePending()) {
+    // День теж за поясом глядача — поки він невідомий, без дати.
+    const time = VIEWER_TIME_PLACEHOLDER;
+    return { time, date: null, sameDay: true, text: `${time} ${phrase(locale).yourTime}`, utcHint: formatUtcHint(ms) };
+  }
+  const timeZone = opts.timeZone ?? viewerTimeZone();
   const time = formatClock(ms, { locale, timeZone });
   const sameDay = dayKey(ms, timeZone) === dayKey(opts.now, timeZone);
   const date = sameDay
@@ -199,6 +223,26 @@ export function formatTimeForViewer(
     utcHint: formatUtcHint(ms),
   };
 }
+
+/**
+ * «31 грудня» за поясом глядача (дата півночі, кінець оцінювання). Сайт свята, поки пояс невідомий (`viewerTimePending`) і
+ * пояс не передано, — не дата за UTC, а порожнє місце тієї самої ширини (цифрові пропуски на місці знаків), щоб нічого не
+ * стрибало, коли з’явиться справжня дата.
+ */
+export function formatViewerDate(
+  utc: ISO | Ms,
+  opts: { locale?: string; timeZone?: string; format?: Intl.DateTimeFormatOptions } = {},
+): string {
+  const locale = opts.locale ?? defaultLocale;
+  const format = opts.format ?? { day: 'numeric', month: 'long' };
+  const ms = toMs(utc);
+  if (opts.timeZone === undefined && viewerTimePending()) {
+    return dtf(locale, { ...format, timeZone: 'UTC' }).format(ms).replace(/\S/g, VIEWER_DATE_BLANK);
+  }
+  return dtf(locale, { ...format, timeZone: opts.timeZone ?? viewerTimeZone() }).format(ms);
+}
+/** Знак-заповнювач дати (U+2007, цифровий пропуск): місце зарезервоване, нічого не видно. */
+export const VIEWER_DATE_BLANK = '\u2007';
 
 /** «00:00 UTC» — лише для підказки (картка поясу). */
 export function formatUtcHint(utc: ISO | Ms): string {
@@ -229,10 +273,11 @@ function ceilSec(ms: Ms): number {
 }
 
 /**
- * Відлік понад добу з днями — «29:23:59:59» (дні без нуля попереду, без літери; рішення власника 2026-11-18). Увімкнено
- * у збірці передстартового сайту, де до півночі — тижні: замість «1034:35:36». Сайт свята (демо) лишає години.
+ * Відлік понад добу з днями — «29:23:59:59» (дні без нуля попереду, без літери; рішення власника 2026-11-18) замість
+ * «1034:35:36». З 2026-12-22 (SPEC-22b) — в усіх збірках: повний сайт стає головним до свята, коли до півночі ще дні.
+ * Менше доби — як і досі: «23:59:59».
  */
-export const COUNTDOWN_DAYS = process.env.NEXT_PUBLIC_PRELAUNCH === '1';
+export const COUNTDOWN_DAYS = true;
 
 /** Відлік до півночі «00:22:15» (години, хвилини, секунди); з `days` і понад добу — «29:23:59:59». */
 export function formatCountdown(ms: Ms, days: boolean = COUNTDOWN_DAYS): string {

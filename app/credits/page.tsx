@@ -1,8 +1,9 @@
-import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
-import { legalMetadata, SiteLegalPage } from '@/lib/legal/sitePages';
+import { siteLegalMetadata, SiteLegalPage } from '@/lib/legal/sitePages';
 
 /** Службова сторінка (S-LEGAL): текст — той самий, що на time2fest.com (`content/prelaunch/legal/credits.uk.md`). */
-export const metadata = legalMetadata('credits', SITE_LOCALE);
+export function generateMetadata() {
+  return siteLegalMetadata('credits');
+}
 
 export default function Page() {
   return <SiteLegalPage id="credits" />;

@@ -12,6 +12,7 @@ import { useOpenPassWindow } from '@/components/pass/PassWindow';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { usePassNight, useSession } from '@/lib/api/hooks/auth';
+import { useMyStreamer } from '@/lib/api/hooks/streamers';
 import { hasSitePage, useSitePath } from '@/lib/auth/paths';
 import { getData } from '@/lib/data/load';
 import { isCelebrating } from '@time2fest/rules/time';
@@ -20,6 +21,8 @@ import s from './account.module.css';
 
 export function PassPlaque({ hasPass }: { hasPass: boolean }) {
   const t = useTranslations('account.pass');
+  const ts = useTranslations('streamer.account');
+  const streamer = useMyStreamer().streamer !== null;
   const openPass = useOpenPassWindow();
   const path = useSitePath();
   const celebrating = isCelebrating(useNow({ granularity: 'minute' }), getData());
@@ -36,11 +39,13 @@ export function PassPlaque({ hasPass }: { hasPass: boolean }) {
       </span>
       <div className={s.plaqueText}>
         <div className={s.plaqueTitle}>
-          {t('title')}
+          {streamer && hasPass ? ts('passTitle') : t('title')}
           <span className={cn(s.status, hasPass ? s.statusOn : s.statusOff)}>{device ? t('device') : hasPass ? t('active') : refunded ? t('off') : t('inactive')}</span>
         </div>
         <p className={s.plaqueHint}>
-          {device
+          {streamer && hasPass
+            ? ts('passText')
+            : device
             ? t('deviceText')
             : hasPass
               ? night

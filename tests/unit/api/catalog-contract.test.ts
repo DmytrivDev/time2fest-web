@@ -1,4 +1,4 @@
 import { getService } from '@/lib/api/services';
-import { describeDomain } from '../../contract/catalog.suite';
+import { describeDomain, expectedCatalog } from '../../contract/catalog.suite';
 
-describeDomain('catalog (sim)', () => getService('catalog'));
+describeDomain('catalog (sim)', () => getService('catalog'), expectedCatalog(true));

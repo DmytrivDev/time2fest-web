@@ -9,6 +9,9 @@ import { Footer } from '@/components/shell/Footer';
 import messages from '@/messages/uk.json';
 import { useAuthStore } from '@/stores/auth';
 
+// Тут — підвал демо (варіант B); повний сайт показує підвал time2fest.com (`full-site-shell.test.tsx`).
+vi.mock('@/lib/i18n/basePath', async (orig) => ({ ...(await orig<typeof import('@/lib/i18n/basePath')>()), FULL_SITE_BUILD: false }));
+
 function wrap(ui: React.ReactNode) {
   return render(
     <NextIntlClientProvider locale="uk" messages={messages}>

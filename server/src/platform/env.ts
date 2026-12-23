@@ -194,6 +194,8 @@ export function authMailFailures(env: Readonly<Record<string, unknown>>, cls: En
     for (const name of ['SMTP_HOST', 'SMTP_FALLBACK_HOST']) {
       if (env[name] !== undefined && !isLoopbackHost(env[name])) failing.push(name);
     }
+    // SPEC-22b: the Cloudflare mail API is a real channel; tests use a loopback fake through the adapter options.
+    if (env.T2F_CF_EMAIL_TOKEN !== undefined) failing.push('T2F_CF_EMAIL_TOKEN');
   }
   const discovery = env.T2F_GOOGLE_DISCOVERY_URL;
   if (discovery !== undefined && !aiUrlAllowed(discovery, cls)) failing.push('T2F_GOOGLE_DISCOVERY_URL');

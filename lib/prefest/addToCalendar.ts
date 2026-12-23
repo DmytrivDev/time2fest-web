@@ -94,3 +94,26 @@ export function downloadIcs(event: CalendarEvent, fileName = 'time2fest.ics'): v
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/**
+ * «Додати в календар» країни в поясі (вікно країни на мапі): північ поясу, назва й опис — мовою сторінки (`prefest.map`:
+ * `calendarTitle`, `calendarText`). Одна дія для мапи «до свята» (`PrefestMap`) і мапи повного сайту (`CountryPanel`).
+ */
+export function addCountryToCalendar(
+  zone: { id: string; midnightMs: number },
+  country: { iso: string; name: string },
+  text: { title: string; description: string },
+  anchor: HTMLElement | null,
+): void {
+  addToCalendar(
+    {
+      uid: `time2fest-${zone.id}-${country.iso.toLowerCase()}`,
+      title: text.title,
+      description: text.description,
+      startMs: zone.midnightMs,
+    },
+    `time2fest-${country.iso.toLowerCase()}.ics`,
+    anchor,
+    { country: country.iso, zone: zone.id, location: 'map' },
+  );
+}

@@ -119,7 +119,10 @@ export function CookieBanner({
       data-cookie-banner={variant}
       data-hidden={hidden ? 'true' : 'false'}
       data-compact={compact ? 'true' : undefined}
-      style={style}
+      // Поява — одразу й непрозорою (2026-12-22): на десктопі плашка рендериться схованою, поки не виміряно колонку, і
+      // перехід 0 → 1 з `.t2f-cookie` у фоновій чи завантаженій вкладці тягнувся секундами — крізь неї просвічував
+      // текст. Анімується лише виїзд униз: у схованому стані діє перехід із CSS, у видимому — `transition: none`.
+      style={hidden ? style : { ...style, transition: 'none' }}
       className={cn('t2f-cookie fixed box-border rounded-lg border border-border-strong bg-surface-raised text-text', className)}
     >
       {variant === 'bar' ? (

@@ -12,18 +12,25 @@ import { authStyles as a } from '@/components/auth/AuthParts';
 import { SideDialog } from '@/components/shell/SideDialog';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import ps from '@/components/pass/pass.module.css';
+import c from '@/components/pass/passCard.module.css';
+import { StreamerHowToSteps } from '@/components/streamers/StreamerHowToSteps';
 import g from './gift.module.css';
 import { GiftSteps } from './GiftSection';
 
 export const GIFT_HOWTO_ID = 'O-GIFT-HOWTO';
+/** «Що дає пас для стрімера» (власник 2026-12-23): те саме вікно з переліком паса для стрімера. */
+export const STREAMER_HOWTO_ID = 'O-STREAMER-HOWTO';
+export type HowToKind = 'gift' | 'streamer';
 
-function GiftHowToBody({ onClose }: { onClose: () => void }) {
+function HowToBody({ kind, onClose }: { kind: HowToKind; onClose: () => void }) {
   const t = useTranslations('gift.howto');
+  const ts = useTranslations('streamer.howto');
+  const streamer = kind === 'streamer';
   return (
-    <div className={g.howto} data-window={GIFT_HOWTO_ID}>
+    <div className={cn(g.howto, c.howto)} data-window={streamer ? STREAMER_HOWTO_ID : GIFT_HOWTO_ID}>
       {/* Ті самі кроки, що в секції «Пас у подарунок» сторінки паса - одна версія тексту. */}
-      <GiftSteps compact />
-      <p className={g.howtoNote}>{t('note')}</p>
+      {streamer ? <StreamerHowToSteps /> : <GiftSteps compact />}
+      <p className={g.howtoNote}>{streamer ? ts('note') : t('note')}</p>
       <button
         type="button"
         className={cn('t2f-focus', a.btn, a.ghost)}
@@ -38,38 +45,44 @@ function GiftHowToBody({ onClose }: { onClose: () => void }) {
 }
 
 /** Бічне вікно сайту (як меню: десктоп — панель праворуч, телефон — шторка) без OverlayManager на сторінці (повний сайт `/pass/`). */
-export function GiftHowToSheet({
+export function HowToSheet({
+  kind,
   open,
   onOpenChange,
 }: {
+  kind: HowToKind;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('gift.howto');
+  const ts = useTranslations('streamer.howto');
   return (
-    <SideDialog open={open} onOpenChange={onOpenChange} title={t('title')}>
-      <GiftHowToBody onClose={() => onOpenChange(false)} />
+    <SideDialog open={open} onOpenChange={onOpenChange} title={kind === 'streamer' ? ts('title') : t('title')} bodyClass={cn('t2f-chat-log', c.flush)}>
+      <HowToBody kind={kind} onClose={() => onOpenChange(false)} />
     </SideDialog>
   );
 }
 
-/** Відкрити `O-GIFT-HOWTO` через OverlayManager (десктоп — на місці картки, телефон — шторка). */
-export function useOpenGiftHowTo(): () => void {
+/** Відкрити вікно через OverlayManager (десктоп — на місці картки, телефон — шторка). */
+export function useOpenHowTo(kind: HowToKind): () => void {
   const t = useTranslations('gift.howto');
+  const ts = useTranslations('streamer.howto');
   const overlay = useOverlay();
   return useCallback(() => {
-    const close = () => overlay.close(GIFT_HOWTO_ID);
+    const streamer = kind === 'streamer';
+    const id = streamer ? STREAMER_HOWTO_ID : GIFT_HOWTO_ID;
+    const close = () => overlay.close(id);
     overlay.open({
-      id: GIFT_HOWTO_ID,
+      id,
       kind: 'form',
       chrome: 'board',
       title: (
         <span className={ps.windowTitle}>
-          <Icon name="party" size={20} />
-          {t('title')}
+          <Icon name={streamer ? 'broadcast' : 'party'} size={20} />
+          {streamer ? ts('title') : t('title')}
         </span>
       ),
-      content: <GiftHowToBody onClose={close} />,
+      content: <HowToBody kind={kind} onClose={close} />,
     });
-  }, [overlay, t]);
+  }, [kind, overlay, t, ts]);
 }

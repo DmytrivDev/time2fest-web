@@ -21,6 +21,7 @@ import { PRESENCE_DOWNTIME_TOPIC } from '../../src/presence/downtime';
 import type { AlarmInput } from '../../src/ports';
 import type { MomentSource } from '../../src/scheduler/ports';
 import { bootHarness, MIN, privateLeaseName, SEC, testScheduler, until, type Harness, type TestScheduler } from './scheduler-support';
+import { longRunningFastStore } from '../support/longRunningFastStore';
 
 const run = randomBytes(3).toString('hex');
 const SEASON = `t14h-${run}`;
@@ -104,6 +105,7 @@ function start(eventId: string): TestScheduler {
 
 beforeAll(async () => {
   h = await bootHarness();
+  longRunningFastStore(h.deps);
   h.deps.catalogStore = { read: async () => stored };
   h.deps.live = { ...h.deps.live!, events: { events: async () => live } };
   const raise = h.deps.alarm.raise.bind(h.deps.alarm);

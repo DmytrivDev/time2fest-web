@@ -77,6 +77,17 @@ export const REDIS_URL_BASE = 'redis://redis:6379/0';
 export const CENTRIFUGO_REDIS_BASE = 'redis://redis:6379/1';
 /** Внутрішній порт HTTP API Centrifugo (лише мережа `backend`; `server/realtime/centrifugo.rehearsal.json`). */
 export const CENTRIFUGO_API_URL = 'http://centrifugo:9000';
+/** Змінна походжень Centrifugo: різна для середовищ спільного `compose.yml`, тож живе в `centrifugo.env` (SPEC-22b). */
+export const CENTRIFUGO_ORIGINS_VAR = 'CENTRIFUGO_CLIENT_ALLOWED_ORIGINS';
+/**
+ * Походження сайту середовища — `client.allowed_origins` з `server/realtime/centrifugo.<env>.json`
+ * (`realtime:config`; збіг звіряє `test/compose.test.mjs`). www веде на апекс, тож лише апекс.
+ * @type {Readonly<Record<string, string>>}
+ */
+export const CENTRIFUGO_ORIGINS = Object.freeze({
+  rehearsal: 'https://rehearsal.time2fest.com',
+  production: 'https://time2fest.com',
+});
 
 /**
  * `REDIS_URL` з паролем Redis: через `URL`, без рядкового літерала з паролем. Хост, порт і база — з `base`.

@@ -134,8 +134,8 @@ export function isDescribed(howTo: { text?: string } | undefined): boolean {
 }
 
 /** Порядок «спершу відомі країни»: за `PREFERRED_ISO`, далі за популярністю; Росія й Білорусь — у кінці. */
-export function byPreference(a: PrefestCountry, b: PrefestCountry): number {
-  const rank = (c: PrefestCountry) => {
+export function byPreference(a: Pick<PrefestCountry, 'iso' | 'popularity'>, b: Pick<PrefestCountry, 'iso' | 'popularity'>): number {
+  const rank = (c: Pick<PrefestCountry, 'iso'>) => {
     if (LAST_ISO.has(c.iso)) return 1000;
     const i = PREFERRED_ISO.indexOf(c.iso);
     return i < 0 ? 100 : i;

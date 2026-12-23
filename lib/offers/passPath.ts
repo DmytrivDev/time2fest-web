@@ -4,6 +4,7 @@
  * по одній події на момент (найпопулярніша), з часом за поясом глядача.
  */
 import { getData } from '@/lib/data/load';
+import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import type { Ms, Stamp } from '@/lib/data/types';
 
 export interface PathPoint {
@@ -26,16 +27,13 @@ export function metPoints(stamps: readonly Stamp[]): PathPoint[] {
   return out.sort((a, b) => a.midnightMs - b.midnightMs);
 }
 
-/** Найближчі `limit` півночей після `now`: на кожен момент — найпопулярніша подія. */
+/** Найближчі `limit` півночей після `now`: на кожен пояс — його обличчя (`zoneRepresentative`). */
 export function nextPoints(now: Ms, limit = 3): PathPoint[] {
   const data = getData();
-  const bySlot = new Map<Ms, (typeof data.events)[number]>();
-  for (const e of data.events) {
-    if (e.midnightMs <= now) continue;
-    const cur = bySlot.get(e.midnightMs);
-    if (!cur || e.popularity > cur.popularity) bySlot.set(e.midnightMs, e);
-  }
-  return [...bySlot.values()]
+  return data.zones
+    .filter((z) => z.midnightMs > now)
+    .map((z) => zoneRepresentative(data, z.id))
+    .filter((e): e is NonNullable<typeof e> => !!e)
     .sort((a, b) => a.midnightMs - b.midnightMs)
     .slice(0, limit)
     .map((e) => ({

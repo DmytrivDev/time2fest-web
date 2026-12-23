@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Перший екран подарунка (`/pass/#gift`, макет власника 2026-12-22): хто прийшов по подарунок (реклама, посилання), одразу
+ * Перший екран подарунка (`/pass/#gift` і `/pass/?gift`, макет власника 2026-12-22, правки 2026-12-23): хто прийшов по подарунок (реклама, посилання), одразу
  * бачить, що отримає друг, сертифікат, ціну й «Купити в подарунок» — замість героя паса. Звичайна `/pass/` не змінюється.
  *
  * Без миготіння: мітку `data-pass-gift` на `<html>` ставить маленький скрипт у розмітці ще до першого малювання, вигляд
@@ -15,6 +15,7 @@ import { authStyles as a } from '@/components/auth/AuthParts';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import ps from '@/components/pass/pass.module.css';
+import c from '@/components/pass/passCard.module.css';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { formatUsd } from '@/lib/offers/format';
 import { usePassStore } from '@/stores/pass';
@@ -25,15 +26,18 @@ const HASH = '#gift';
 const ATTR = 'data-pass-gift';
 /** Вимикач власника без викладення (`workers/edge/src/giftHero.ts`): `<html data-gift-hero="off">` — звичайна сторінка паса. */
 const OFF = 'data-gift-hero';
-const MARK = `(function(r){if(location.hash==='${HASH}'&&r.getAttribute('${OFF}')!=='off')r.setAttribute('${ATTR}','')})(document.documentElement)`;
+const MARK = `(function(r){if((location.hash==='${HASH}'||new URLSearchParams(location.search).get('gift')==='')&&r.getAttribute('${OFF}')!=='off')r.setAttribute('${ATTR}','')})(document.documentElement)`;
 
-/** Сторінку відкрито по подарунок (`#gift`): після монтування — true; виставляє мітку й режим картки. */
+/** `/pass/#gift` або коротке `/pass/?gift`; `?gift=<id>` — інше: сертифікат з листа (`takeGiftParam`). */
+const isGiftAddress = () => window.location.hash === HASH || new URLSearchParams(window.location.search).get('gift') === '';
+
+/** Сторінку відкрито по подарунок (`#gift`, `?gift`): після монтування — true; виставляє мітку й режим картки. */
 export function useGiftEntry(): boolean {
   const [gift, setGift] = useState(false);
   useEffect(() => {
     const root = document.documentElement;
     const read = () => {
-      if (window.location.hash !== HASH) return;
+      if (!isGiftAddress()) return;
       // Картка — «У подарунок» і з вимкненим екраном: людина прийшла по подарунок.
       if (usePassStore.getState().phase === 'form') usePassStore.getState().setMode('gift');
       if (root.getAttribute(OFF) === 'off') return;
@@ -51,6 +55,7 @@ export function useGiftEntry(): boolean {
 }
 
 const PERKS = [
+  ['p0', 'freeNow'],
   ['p1', 'now'],
   ['p2', 'later'],
   ['p3', 'later'],
@@ -77,7 +82,7 @@ export function GiftHero() {
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: MARK }} />
-      <section id="gift" aria-labelledby="gift-hero-title" className={cn(ps.gold, h.hero)} data-block="gift-hero" style={{ scrollMarginTop: '5rem' }}>
+      <section id="gift" aria-labelledby="gift-hero-title" className={cn(ps.gold, h.hero, c.hero)} data-block="gift-hero" style={{ scrollMarginTop: '5rem' }}>
         <div className={h.head}>
           <span className={ps.eyebrow}>
             <Icon name="party" size={16} />
@@ -111,13 +116,12 @@ export function GiftHero() {
             ))}
           </ul>
         </div>
-        <figure className={h.cert}>
+        <figure className={cn(h.cert, c.cert)}>
           {/* Справжній сертифікат генератора сайту (`lib/gift/certificate`) з іменами для прикладу. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/gift/cert-example-${locale}.webp`} alt={t('certAlt')} width={480} height={696} decoding="async" />
           <figcaption>{t('cert')}</figcaption>
         </figure>
-        <p className={h.free}>{t('free')}</p>
       </section>
     </>
   );

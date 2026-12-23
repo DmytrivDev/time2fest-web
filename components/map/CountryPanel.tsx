@@ -1,6 +1,11 @@
 'use client';
 
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { expectedKinds, quietLabel } from '@/lib/prelaunch/broadcastStatus';
+import { getData } from '@/lib/data/load';
+import { addCountryToCalendar } from '@/lib/prefest/addToCalendar';
+import { CalendarMenuHost } from '@/components/prefest/CalendarMenuHost';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useContext, useEffect, useRef, type Ref } from 'react';
@@ -21,7 +26,7 @@ import zp from './zonePanel.module.css';
 import m from './countryPanel.module.css';
 import { useProfile, useSchedule } from '@/lib/api/hooks/auth';
 import { ExpectedWatch } from './ExpectedWatch';
-import { useMapPrefest } from './mapPrefest';
+import { useMapPrefest, type ExpectedKind } from './mapPrefest';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 
 /** Іконки традицій (`howTo.traditions[].iconId`) — з набору сайту; невідома — зірка. */
@@ -201,10 +206,19 @@ export function CountryPanel({
             // Та сама ширина, що в картки трансляції: контейнер стрічки (`cqw`) і та сама стрічка.
             <div className={zp.slider}>
               <ul className={cn(zp.track, m.track, phone && zp.trackPhone)}>
-                <CountdownCard
-                  city={country.city ?? country.name}
-                  eventId={before ? country.eventIds?.[0] : undefined}
-                />
+                {FULL_SITE_BUILD ? (
+                  // Повний сайт (SPEC-22b паритет D): джерела ще немає — статус і тип очікуваної трансляції, як на time2fest.com.
+                  <ExpectedCards
+                    kinds={expectedKinds(country.iso, zone.id)}
+                    city={country.city ?? country.name}
+                    eventId={before ? country.eventIds?.[0] : undefined}
+                  />
+                ) : (
+                  <CountdownCard
+                    city={country.city ?? country.name}
+                    eventId={before ? country.eventIds?.[0] : undefined}
+                  />
+                )}
               </ul>
             </div>
           )}
@@ -253,7 +267,35 @@ export function CountryPanel({
       ) : null}
     </div>
   ) : (
-    <Room country={country} after={after} before={before} phone={phone} />
+    <>
+      <Room country={country} after={after} before={before} phone={phone} />
+      {/* Повний сайт (SPEC-22b паритет D): «Додати в календар» телефона до півночі — та сама кнопка й дія, що на мапі
+          time2fest.com «до свята» (Google, Outlook, `.ics`). */}
+      {FULL_SITE_BUILD && before ? (
+        <div className={m.prefestActs} data-country-calendar-row="">
+          <button
+            type="button"
+            className={cn('t2f-focus', m.prefestBtn)}
+            data-country-calendar=""
+            onClick={(e) =>
+              addCountryToCalendar(
+                zone,
+                country,
+                {
+                  title: tPre('calendarTitle', { country: country.name }),
+                  description: tPre('calendarText', { country: country.name }),
+                },
+                e.currentTarget,
+              )
+            }
+          >
+            <Icon name="calendar-add" size={18} />
+            {tPre('addCalendar')}
+          </button>
+          <CalendarMenuHost />
+        </div>
+      ) : null}
+    </>
   );
   // «Наступна північ» — під трансляціями, над кімнатою країни (правка власника 2026-11-03).
   const next =
@@ -471,19 +513,55 @@ function CountryStreamCard({
 /** «Лише відлік» — картка того ж розміру, що й трансляція, щоб ряд не пустів. */
 function CountdownCard({ city, eventId }: { city: string; eventId?: string | undefined }) {
   const t = useTranslations('liveMap.country');
+  const tBroadcast = useTranslations('prelaunch.broadcast');
+  const now = useNow({ granularity: 'minute' });
+  // Каталог без трансляції: підпис - `quietLabel` (очікується / уточнюється / без трансляції / лише відлік), рішення 2026-12-22.
+  const ev = eventId ? getData().eventsById.get(eventId) : undefined;
+  const label = ev ? quietLabel(ev.countryIso, ev.zoneId, ev.midnightMs, now) : 'countdown';
+  const pending = label === 'expected' || label === 'tbc' ? label : null;
   return (
     <li className={cn(zp.card, m.countdownCard)} data-countdown-card="">
       <div className={zp.cardTop}>
-        <span className={zp.cardType}>{t('countdownOnly')}</span>
+        <span className={zp.cardType}>{label === 'countdown' ? t('countdownOnly') : tBroadcast(`chip.${label}`)}</span>
         <Icon name="clock" size={12} className={m.muted} />
       </div>
       <div className={cn(zp.cardCity, m.cardPlace)}>{city}</div>
       {/* Календарик і тут (графік — це країни, рішення 2026-11-04): той самий запис, що кнопка в кімнаті країни. */}
       <div className={m.countdownFoot}>
-        <p className={m.countdownText}>{t('countdownText')}</p>
+        {/* «Без трансляції» уже в мітці вище - другим рядком не повторюємо. */}
+        {label === 'none' ? null : <p className={m.countdownText}>{pending ? tBroadcast(pending) : t('countdownText')}</p>}
         <ScheduleButton eventId={eventId} city={city} />
       </div>
     </li>
+  );
+}
+
+/**
+ * Повний сайт: плашки «Де дивитися», поки в даних немає джерела, — ті самі, що на time2fest.com (`ExpectedWatch`: тип події
+ * чи «Трансляція уточнюється» / «Лише відлік»), з календариком графіка на першій.
+ */
+function ExpectedCards({ kinds, city, eventId }: { kinds: readonly ExpectedKind[]; city: string; eventId?: string | undefined }) {
+  const te = useTranslations('prefest.map.expected');
+  const tb = useTranslations('prelaunch.broadcast');
+  const cards: readonly (ExpectedKind | null)[] = kinds.includes('countdown') ? ['countdown'] : kinds.length ? kinds : [null];
+  return (
+    <>
+      {cards.map((kind, i) => (
+        <li key={kind ?? 'neutral'} className={cn(zp.card, m.countdownCard)} data-countdown-card="" data-expected-card={kind ?? 'neutral'}>
+          <div className={zp.cardTop}>
+            <span className={zp.cardType}>{kind ? te(`kind.${kind}`) : te('neutralType')}</span>
+            <Icon name="clock" size={12} className={m.muted} />
+          </div>
+          <div className={cn(zp.cardCity, m.cardPlace)}>{city}</div>
+          <div className={m.countdownFoot}>
+            <p className={m.countdownText}>
+              {kind === 'countdown' ? te('countdownText') : kind ? tb('chip.expected') : tb('tbc')}
+            </p>
+            {i === 0 ? <ScheduleButton eventId={eventId} city={city} /> : null}
+          </div>
+        </li>
+      ))}
+    </>
   );
 }
 

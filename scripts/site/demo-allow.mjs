@@ -37,6 +37,8 @@ export function isAllowed(path, slugs = multiZoneSlugs()) {
   // SPEC-26 (2026-12-19): пас у подарунок — нова закрита сторінка друга `/gift/` (на master її немає). Стилі подарунка —
   // окремий модуль `components/gift/gift.module.css`, тож решта сторінок відрізняється лише новим модулем CSS (`css`).
   if (/^\/gift(\/|$)/.test(p)) return true;
+  // SPEC-27 (2026-12-23): нова закрита сторінка запрошення стрімера `/streamer/`.
+  if (/^\/streamer(\/|$)/.test(p)) return true;
   const m = /^\/country\/([^/]+)(?:\/|$)/.exec(p);
   return !!m && slugs.includes(m[1]);
 }

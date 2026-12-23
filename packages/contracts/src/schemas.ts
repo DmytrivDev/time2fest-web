@@ -97,3 +97,4 @@ export * from './support.schemas';
 
 export * from './scheduleShare.schemas';
 export * from './gift.schemas';
+export * from './streamer.schemas';

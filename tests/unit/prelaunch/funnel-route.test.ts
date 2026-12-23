@@ -1,6 +1,6 @@
 // Лічильник воронки реклами (2026-12-22): `POST /api/step` у Worker'і передстарту пише лише кампанію, оголошення й крок.
 import { describe, expect, it } from 'vitest';
-import { funnel, parseFunnelBody, type FunnelDataset } from '../../../workers/prelaunch/src/funnel';
+import { funnel, parseFunnelBody, type FunnelDataset } from '../../../workers/edge/src/funnel';
 
 const worker = { fetch: (r: Request, e: { FUNNEL?: FunnelDataset }) => funnel(r, e, new URL(r.url)) };
 

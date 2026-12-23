@@ -17,6 +17,9 @@ import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
 import { RoomPageContext, usePlayingTarget, useRoomToggle } from '@/components/room/hooks/useRoomToggle';
 import type { RoomTarget } from '@/stores/room';
 import { Tooltip } from '@/components/primitives/Tooltip';
+import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
+import { getData } from '@/lib/data/load';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { RoomAddConfirm } from './RoomAddConfirm';
 
 import { isScheduleClosed } from '@time2fest/rules/time';
@@ -52,7 +55,7 @@ export interface EventCardData {
   liveTitle?: string;
   /**
    * Головне святкування північі (2026-11-13): перша картка «Зараз і далі», навіть коли трансляція ще не почалась —
-   * статус «Очікується» замість «Наживо»; на головній (картка ефіру) — «В ефірі · очікується».
+   * статус «Очікується» замість «Наживо» (і в плеєрі: «В ефірі» лише з трансляцією, 2026-12-23).
    */
   main?: boolean;
 }
@@ -155,13 +158,21 @@ export function EventCard({
   // Головне святкування, що ще не почалось (2026-11-13): без «Наживо» — «Очікується», а картка ефіру на головній —
   // «В ефірі · очікується» (та сама позначка «В ефірі», що й у зчитувача; підпис сусідів «Головне святкування» не повторюємо).
   const mainWaiting = main && stream !== 'live';
+  // «Наживо» і «В ефірі» — лише коли трансляція цієї події справді йде (2026-12-23): картка в плеєрі без трансляції
+  // (сцена відліку, «Трансляція уточнюється») лишається виділеною — червоний край, `aria-current` — але без «Наживо».
+  const liveNow = isOnAir && stream === 'live';
+  // Повний сайт (SPEC-22b паритет D): у даних ще немає джерела — статус одного джерела, як на time2fest.com
+  // («Трансляція очікується / уточнюється», «Лише відлік»); джерело є — його стан.
+  const broadcast = useBroadcastLabel();
+  const noSourceEvent = FULL_SITE_BUILD && stream === 'countdown-only' && !isPast ? getData().eventsById.get(id) : undefined;
+  const noSource = noSourceEvent ? broadcast.of(noSourceEvent.countryIso, noSourceEvent.zoneId) : null;
   const statusLabel =
     stream === 'live'
       ? typeLabel
-      : mainWaiting
-        ? isOnAir
-          ? t('mainExpectedOnAir', { onAir: tBadge('onAir') })
-          : t('mainExpected')
+      : noSource
+        ? noSource.statusText
+        : mainWaiting
+        ? t('mainExpected')
         : tBadge(`status.${STATUS_KEY[stream]}`);
   const scheduleLabel = isPast
     ? t('schedulePast', { city: title })
@@ -172,7 +183,8 @@ export function EventCard({
   // неактивний з підказкою; був у графіку — лишається жовтим, лише тьмянішим.
   const scheduleClosed = isPast || isScheduleClosed(now, midnightMs);
   const scheduleInert = scheduleClosed || !onToggleSchedule;
-  const icon: IconName = stream === 'live' && isOnAir ? 'broadcast-live' : STATUS_ICON[stream];
+  const icon: IconName =
+    stream === 'live' && isOnAir ? 'broadcast-live' : noSource && noSource.status !== 'countdown' ? 'broadcast' : STATUS_ICON[stream];
   const iconClass =
     stream === 'live'
       ? isOnAir || !isPast
@@ -250,7 +262,7 @@ export function EventCard({
             ) : null}
           </span>
           {/* «В ефірі» прибрано (правка власника 2026-11-05): є «Наживо» й червона смуга; для зчитувача — лишається. */}
-          {isOnAir && !mainWaiting ? <span className="sr-only">{tBadge('onAir')}</span> : null}
+          {liveNow ? <span className="sr-only">{tBadge('onAir')}</span> : null}
         </span>
 
         <span className={s.mid}>
@@ -259,7 +271,7 @@ export function EventCard({
             <time dateTime={new Date(midnightMs).toISOString()} className={s.time}>
               {formatClock(midnightMs, { locale })}
             </time>
-            {isOnAir && !mainWaiting ? <Badge variant="live" /> : null}
+            {liveNow ? <Badge variant="live" /> : null}
           </span>
           <span className={s.yours}>
             {isPast ? formatMidnightAgo(Math.max(0, now - midnightMs), locale) : tTime('yourTime')}

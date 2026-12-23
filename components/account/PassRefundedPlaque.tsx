@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { useSession } from '@/lib/api/hooks/auth';
+import c from '@/components/pass/passCard.module.css';
 import s from './account.module.css';
 
 export function PassRefundedPlaque() {
@@ -16,17 +17,17 @@ export function PassRefundedPlaque() {
   const refunded = useSession().session?.passRefund?.status === 'refunded';
   if (!refunded) return null;
   return (
-    <div className={cn(s.plaque, s.plaqueOff)} data-block="pass-plaque" data-pass="refunded">
+    <div className={cn(s.plaque, s.plaqueOff, c.refunded)} data-block="pass-plaque" data-pass="refunded">
       <span aria-hidden="true" className={s.plaqueIcon}>
         <Icon name="ticket" size={22} />
       </span>
-      <div className={s.plaqueText}>
-        {/* Вузька права колонка сторінки паса: як у кабінеті на телефоні (pdz-09-refunded.p390) — назва в один рядок, чип під нею. */}
-        <div className={cn(s.plaqueTitle, s.plaqueTitleStack)}>
+      <div className={cn(s.plaqueText, c.refundedText)}>
+        {/* Вузька права колонка сторінки паса: квиток угорі, під ним назва з позначкою (власник 2026-12-23). */}
+        <div className={cn(s.plaqueTitle, s.plaqueTitleStack, c.refundedTitle)}>
           {t('title')}
           <span className={cn(s.status, s.statusOff)}>{t('off')}</span>
         </div>
-        <p className={s.plaqueHint}>{t('refundedText')}</p>
+        <p className={cn(s.plaqueHint, c.refundedHint)}>{t('refundedText')}</p>
       </div>
     </div>
   );

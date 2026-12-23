@@ -1,11 +1,11 @@
 /**
  * Integration build = mixed (FR-MIG-01, orchestrator decision B3): in test + http a domain with an http adapter uses it,
- * any other keeps sim; production http has no sim and the guard still shows BackendDown. Time: the client time machine
+ * any other keeps sim; production http has no sim; since SPEC-22b every domain has an http adapter (toasts: empty), so nothing is missing; a really missing domain still gives BackendDown. Time: the client time machine
  * and `window.__t2f` work in test + http exactly as in the sim test build.
  */
 import { act, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { ApiGuard } from '@/lib/api/ApiGuard';
 import { describeIntegrationSplit, domainServer, splitDomains } from '@/lib/api/domains';
 import { HTTP_DOMAINS } from '@/lib/api/http/domains';
@@ -13,8 +13,8 @@ import { httpFactories } from '@/lib/api/http';
 import { apiDomains, domainSource, faultControls, MIGRATED_DOMAINS, missingDomains } from '@/lib/api/services';
 import messages from '@/messages/uk.json';
 
-/** In `MIGRATED_DOMAINS` order: `live` over http since SPEC-12 (W41). */
-const HTTP_NOW = ['notifications', 'rating', 'live', 'auth', 'profile', 'checkout', 'chat', 'passport', 'catalog', 'site'];
+/** In `MIGRATED_DOMAINS` order: every domain over http (toasts: empty adapter since SPEC-22b), so nothing is left on sim. */
+const HTTP_NOW = ['notifications', 'rating', 'live', 'auth', 'profile', 'checkout', 'toasts', 'chat', 'passport', 'catalog', 'site', 'streamers'];
 const SIM_REST = MIGRATED_DOMAINS.filter((d) => !HTTP_NOW.includes(d));
 
 describe('who serves a domain — three build kinds', () => {
@@ -23,7 +23,7 @@ describe('who serves a domain — three build kinds', () => {
     expect(faultControls('sim', true)).toBeDefined();
   });
 
-  it('test + http (integration): catalog over http, the rest derived to sim, nothing missing', () => {
+  it('test + http (integration): every domain over http, nothing on sim, nothing missing', () => {
     expect(apiDomains('http', true)).toEqual({ http: HTTP_NOW, sim: SIM_REST, missing: [] });
     expect(domainSource('catalog', 'http', true)).toBe('http');
     expect(domainSource('live', 'http', true)).toBe('http');
@@ -33,8 +33,9 @@ describe('who serves a domain — three build kinds', () => {
     expect(faultControls('http', true)).toBeDefined();
   });
 
-  it('production + http: no sim at all — the rest is missing, fault controls absent', () => {
-    expect(apiDomains('http', false)).toEqual({ http: HTTP_NOW, sim: [], missing: SIM_REST });
+  it('production + http: no sim at all, nothing missing (SPEC-22b), fault controls absent', () => {
+    expect(apiDomains('http', false)).toEqual({ http: HTTP_NOW, sim: [], missing: [] });
+    expect(missingDomains('http', false)).toEqual([]);
     expect(domainSource('chat', 'http', false)).toBe('http');
     expect(faultControls('http', false)).toBeUndefined();
   });
@@ -44,7 +45,7 @@ describe('who serves a domain — three build kinds', () => {
     const http: readonly string[] = HTTP_DOMAINS;
     const atBuild = splitDomains({ mode: 'http', testBuild: true, hasHttp: (d) => http.includes(d), hasSim: () => true });
     expect(atBuild).toEqual(apiDomains('http', true));
-    expect(describeIntegrationSplit(atBuild)).toBe(`[api] integration build: http = ${HTTP_NOW.join(', ')}; sim = ${SIM_REST.join(', ')}`);
+    expect(describeIntegrationSplit(atBuild)).toBe(`[api] integration build: http = ${HTTP_NOW.join(', ')}; sim = ${SIM_REST.length ? SIM_REST.join(', ') : '—'}`);
   });
 
   it('the rule itself: sim mode never uses http; a production build never falls back to sim', () => {
@@ -74,7 +75,22 @@ describe('ApiGuard in the three build kinds', () => {
     expect(document.querySelector('[data-api-unavailable]')).toBeNull();
   });
 
-  it('production + http: BackendDown, as before', () => {
+  it('production + http: all domains have an adapter — the site renders', () => {
+    wrap(
+      <ApiGuard mode="http" testBuild={false}>
+        <p>сайт</p>
+      </ApiGuard>,
+    );
+    expect(screen.getByText('сайт')).toBeTruthy();
+    expect(document.querySelector('[data-api-unavailable]')).toBeNull();
+  });
+
+  it('production + http, one domain without an adapter: BackendDown, as before', () => {
+    const saved = httpFactories.toasts;
+    delete httpFactories.toasts;
+    onTestFinished(() => {
+      httpFactories.toasts = saved;
+    });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     wrap(
       <ApiGuard mode="http" testBuild={false}>

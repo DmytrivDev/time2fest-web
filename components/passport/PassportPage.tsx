@@ -31,7 +31,10 @@ import { stampEntry } from '@/components/stamp/StampBlock';
 import { useStamps, useUnconfirmedStamps } from '@/lib/api/hooks/passport';
 import { routeCities } from '@/lib/chat/authorPath';
 import { getData } from '@/lib/data/load';
-import { zoneState } from '@time2fest/rules/time';
+import { eventKitScene, kitArt } from '@/components/player/KitArt';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { zoneFaceEvent } from '@/lib/scene/kitScene';
+import { siteZoneState } from '@/lib/schedule/zoneState';
 import { formatClock, formatDurationShort, utcLabel } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import {
@@ -45,6 +48,7 @@ import {
 } from '@/lib/passport/passport';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
+import { isFestOver, isFestRunning } from '@/lib/live/festOver';
 import { ratingActions, useMyVotes } from '@/lib/api/hooks/rating';
 import { BIG_POSTCARD_ID, BigPostcard } from './BigPostcard';
 import { FlagStrip } from './FlagStrip';
@@ -71,7 +75,21 @@ export interface PassportPageProps {
   zoneLabel?: () => string;
 }
 
-export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPageProps = {}) {
+/**
+ * Повний сайт (SPEC-22b, як time2fest.com): «Наступний штамп» поясу — місто й сцена набору країни обличчя поясу
+ * (`zoneFaceEvent`: головне святкування, без Росії й Білорусі); сцени немає — синій прямокутник. Демо — як було.
+ */
+const fullNextPlaceName = (zoneId: string): string | undefined => {
+  const e = zoneFaceEvent(getData(), zoneId);
+  return e ? getData().citiesById.get(e.cityId)?.name.uk : undefined;
+};
+const fullNextScene = (zoneId: string): ReactNode => kitArt(eventKitScene(zoneFaceEvent(getData(), zoneId)?.id));
+
+export function PassportPage({
+  nextPlaceName = FULL_SITE_BUILD ? fullNextPlaceName : undefined,
+  zoneLabel,
+  nextScene = FULL_SITE_BUILD ? fullNextScene : undefined,
+}: PassportPageProps = {}) {
   const t = useTranslations('passport');
   const tMap = useTranslations('passport.map');
   const tStamp = useTranslations('windows.achievement');
@@ -100,11 +118,15 @@ export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPa
   useEffect(() => setReady(true), []);
 
   const data = getData();
+  // Після кінця свята (`celebrationEndAt`, як у сторінки підтримки) - «свято завершено» замість «свято триває».
+  const over = isFestOver(now, data);
+  // До першої півночі сезону (святковий стан уже ввімкнено о 00:00 UTC) - «свято попереду», не «свято триває».
+  const season = over ? 'Over' : isFestRunning(now, data) ? '' : 'Ahead';
   const schedule = useMemo(() => (hasPass ? scheduleRaw : []), [hasPass, scheduleRaw]);
   const rows = useMemo(() => (ready ? passportStamps(stamps, data) : []), [ready, stamps, data]);
   const stats = passportStats(rows, data);
   const zoneStates = useMemo(
-    () => Object.fromEntries(data.zones.map((z) => [z.id, now > 0 ? zoneState(now, z, data.zones) : 'future'])),
+    () => Object.fromEntries(data.zones.map((z) => [z.id, now > 0 ? siteZoneState(now, z, data.zones) : 'future'])),
     [data, now],
   );
   // Шлях: зустрінуті й лише наступний вузол з графіка («Далі за графіком»).
@@ -308,7 +330,9 @@ export function PassportPage({ nextPlaceName, zoneLabel, nextScene }: PassportPa
             </p>
             <p className={s.from}>
               {flagCode ? <Flag code={flagCode} diameter={16} decorative /> : null}
-              {flagCode ? t('seasonLine', { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode }) : t('seasonLineNoFlag', SEASON_VALUES)}
+              {flagCode
+                ? t(`seasonLine${season}`, { ...SEASON_VALUES, country: data.countriesByIso.get(flagCode)?.name.uk ?? flagCode })
+                : t(`seasonLine${season}NoFlag`, SEASON_VALUES)}
             </p>
             {!user ? (
               <p className={s.saved}>

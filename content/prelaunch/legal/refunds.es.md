@@ -4,13 +4,14 @@
 - **pestaña:** Pagos y reembolsos · **sobre qué:** cómo funciona el pago y cuándo recupera su dinero
 - **actualizado:** 3 de diciembre de 2026
 
-**En resumen.** Un solo producto: el Pase de Año Nuevo, $7, pago único, impuestos incluidos, vendido por Creem. Si cambia de opinión o no le gusta, escriba en 30 días a support@time2fest.com y le reembolsamos. Da igual que haya usado el Pase o no; no hace falta dar motivo.
+**En resumen.** Dos productos: el Pase de Año Nuevo ($7) y el Pase de streamer ($19), ambos de pago único, impuestos incluidos, vendidos por Creem. Las reglas de reembolso son las mismas. Si cambia de opinión o no le gusta, escriba en 30 días a support@time2fest.com y le reembolsamos. Da igual que haya usado el Pase o no; no hace falta dar motivo.
 
 ## Precio {#price}
 
 | Producto | Precio | Qué obtiene |
 |---|---|---|
 | Pase de Año Nuevo | $7, pago único | funciones adicionales para el Año Nuevo 2026/27, desde la compra hasta el 1 de enero de 2027, 14:00 UTC |
+| Pase de streamer | $19, pago único | todo lo del Pase de Año Nuevo y, además, un canal en su perfil, su propia imagen y una marca en el chat, y un lugar en la pestaña «Streamers», durante el mismo periodo |
 
 Lo que incluye el Pase se describe en los [Términos de uso](/terms/) y en la [página de precios](/pricing/). Los precios incluyen los impuestos aplicables (como el IVA). No hay suscripciones ni renovaciones automáticas. El Pase no se vende después de que termine la celebración 2026/27. Debe tener 18 años o más para comprar.
 

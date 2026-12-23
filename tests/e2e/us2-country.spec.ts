@@ -120,7 +120,7 @@ test.describe('US2 · сторінка країни', () => {
     await expect(page.locator('[data-video-area="countdown-scene"]')).toBeVisible();
     expect((await ytStub.counters()).created).toBe(0);
     await expect(page.getByRole('heading', { name: /Як святкувати · Сенегал/ })).toBeVisible();
-    await expect(row3(page)).toHaveText('Сенегал · північ о 02:00 за вашим часом');
+    await expect(row3(page)).toHaveText('Сенегал · північ о 02:00 за твоїм часом');
     await expectAxeClean(page);
 
     // Штамп нараховується опівночі (+15 с), хоча трансляції немає.

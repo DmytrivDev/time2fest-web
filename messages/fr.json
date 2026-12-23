@@ -130,7 +130,7 @@
     "reduceMotion": "Réduire les animations",
     "privacyShort": "Confidentialité",
     "logoLabel": "Time2Fest — accueil",
-    "about": "Le Nouvel An partout dans le monde, minuit après minuit. Diffusions en direct de tous les fuseaux horaires, chat et passeport de tampons.",
+    "about": "Le Nouvel An partout dans le monde, minuit après minuit. Diffusions en direct depuis de grandes villes du monde et bien d’autres endroits, chat et passeport de tampons.",
     "emailLabel": "Écrire au support",
     "socialLabel": "Retrouve-nous sur les réseaux sociaux",
     "groupFest": "Fête",
@@ -542,12 +542,18 @@
     "muteHint": "Le son s’active d’un seul appui sur le bouton à côté de la vidéo",
     "howToCelebrate": "Comment on fête",
     "scene": {
-      "caption": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
+      "caption": "Scène de compte à rebours Time2Fest · pas de diffusion ici",
+      "captionSoon": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
+      "captionTbc": "Scène de compte à rebours Time2Fest · diffusion à confirmer",
+      "captionNone": "Scène de compte à rebours Time2Fest · pas de diffusion ici",
       "expected": "La diffusion démarrera d’elle-même dès qu’elle apparaîtra",
       "expectedNote": "scène de compte à rebours · heure locale {time}",
       "midnightAt": "Minuit à <time>{value}</time> à ton heure",
       "localTime": "Heure locale · {time}",
-      "noStreamNote": "scène de compte à rebours · diffusions en direct dès le 31 décembre",
+      "noStreamNote": "scène de compte à rebours · pas de diffusion ici",
+      "noStreamNoteSoon": "scène de compte à rebours · diffusions en direct dès le 31 décembre",
+      "noStreamNoteTbc": "scène de compte à rebours · diffusion à confirmer",
+      "noStreamNoteNone": "scène de compte à rebours · pas de diffusion ici",
       "modeCaption": "Mode « Compte à rebours » · minuit exact, sans retard vidéo",
       "modeNote": "Mode « Compte à rebours » · sans retard vidéo",
       "howTo": "Comment on fête",
@@ -804,7 +810,7 @@
       "noPassMine": "Ton parcours autour du monde s’affiche avec le Pass Nouvel An",
       "promoTextMine": "Le Pass montre ton parcours à toi et aux autres dans le chat, et te permet de le partager.",
       "promoText": "Tu veux que les autres voient ton parcours ? Prends le Pass Nouvel An.",
-      "passMore": "Que t’offre le Pass en plus ?",
+      "passMore": "Que contient-il ?",
       "report": "Signaler",
       "editProfile": "Modifier le pseudo et le drapeau",
       "routeHidden": "<b>{nick}</b> a masqué son parcours"
@@ -1022,6 +1028,7 @@
     "watchAgain": "Revoir minuit",
     "pageHeading": "Mode soirée — {place} en direct",
     "pageHeadingScene": "Mode soirée — {place}, compte à rebours seulement",
+    "pageHeadingSceneStatus": "Mode soirée - {place} · {status}",
     "pageHeadingNone": "Mode soirée — Time2Fest",
     "sidebarLabel": "Compte à rebours en cours, traditions et classement",
     "momentLabel": "Tampon",
@@ -1063,6 +1070,9 @@
     "fullscreen": "Plein écran",
     "scanPhone": "Scanne avec ton téléphone",
     "sceneChip": "Compte à rebours seulement · scène Time2Fest",
+    "sceneChipTbc": "Diffusion à confirmer · scène Time2Fest",
+    "sceneChipExpected": "Diffusion prévue · scène Time2Fest",
+    "sceneChipNone": "Pas de diffusion · scène Time2Fest",
     "sceneWhen": "avant minuit · <b>{time}</b> à ton heure",
     "sceneYearWhen": "minuit est arrivé · <b>{time}</b> à ton heure",
     "changeStream": "Changer de diffusion",
@@ -1134,7 +1144,7 @@
     "errorRetry": "Réessayer",
     "toHome": "Accueil",
     "notFound": "Cette page n’existe pas",
-    "notFoundHint": "Le lien est peut-être périmé ou contient une erreur. La fête continue sur la page d’accueil.",
+    "notFoundHint": "Le lien est peut-être périmé ou contient une erreur. Commence par la page d’accueil.",
     "errorHint": "La page ne s’est pas chargée. Réessaie, cela suffit souvent.",
     "toCountries": "Liste des pays",
     "loadingStream": "Chargement de la diffusion",
@@ -1272,7 +1282,7 @@
       "countdownOnly": "Compte à rebours seul",
       "countdownText": "Pas de diffusion",
       "scheduleAdd": "Ajouter au programme",
-      "scheduleOn": "Dans ton programme · rappel 10 min avant",
+      "scheduleOn": "Dans ton programme · rappel 15 min avant",
       "scheduleAddAria": "Ajouter au programme : {city}",
       "scheduleOnAria": "Dans ton programme : {city}. Retirer du programme",
       "openStream": "Ouvrir la diffusion",
@@ -1387,6 +1397,8 @@
       "cityPast": "Fêté il y a {dur}",
       "cityReplay": "Rediffusion disponible",
       "cityQuiet": "Compte à rebours seul · minuit dans {dur}",
+      "cityPending": "{status} · minuit dans {dur}",
+      "cityPendingAfter": "{status} · minuit vient de sonner",
       "cityQuietAfter": "Compte à rebours seul · minuit vient de sonner"
     }
   },
@@ -1466,6 +1478,9 @@
       "zonesPick": "Fuseau : {zone}. Changer",
       "streamsCount": "{count, plural, one {# diffusion} other {# diffusions}}",
       "countdownOnly": "compte à rebours seul",
+      "streamTbc": "diffusion à confirmer",
+      "streamExpected": "diffusion prévue",
+      "streamNone": "pas de diffusion",
       "ratingChip": "{score} · n° {place}",
       "ratingAria": "Classement des célébrations : {score} sur 5, n° {place}"
     },
@@ -1479,7 +1494,8 @@
       "items": {
         "when": {
           "q": "Quand est-il minuit à mon heure ?",
-          "a": "Il sera minuit dans ce pays à {time} à ton heure. Le compte à rebours défile directement sur la page, inutile de calculer."
+          "a": "Il sera minuit dans ce pays à {time} à ton heure. Le compte à rebours défile directement sur la page, inutile de calculer.",
+          "aPast": "Minuit a sonné dans ce pays à {time} à ton heure."
         },
         "stamp": {
           "q": "Aurai-je un tampon s’il n’y a pas de diffusion ?",
@@ -1967,7 +1983,7 @@
       "listTitle": "Tes villes choisies en une seule liste",
       "listText": "Ajoute-les depuis « Maintenant et après », la carte et les pages des pays, et vois quel minuit arrive quand.",
       "remindTitle": "Un rappel avant chaque minuit",
-      "remindText": "10 minutes avant : une notification avec le lien vers la diffusion.",
+      "remindText": "15 minutes avant : une notification avec le lien vers la diffusion.",
       "filterTitle": "Filtre « Mon programme »",
       "filterText": "Dans « Maintenant et après », seulement tes villes, sans chercher parmi tous les fuseaux.",
       "more": "Et aussi dans le Pass : badge et parcours dans le chat, mode discret, carte « Mes Nouvel An ».",
@@ -2001,8 +2017,8 @@
   },
   "cookies": {
     "title": "Cookies sur Time2Fest",
-    "text": "Les cookies nécessaires sont toujours actifs. Nous n’activons les vidéos Facebook qu’avec ton accord.",
-    "textShort": "Vidéos Facebook : uniquement avec ton accord.",
+    "text": "Les nécessaires sont toujours actifs : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. L’analytique (Plerdy, Google Analytics), les cookies publicitaires (Google Ads, Meta Pixel) et les vidéos Facebook ne s’activent qu’avec ton accord. Le site n’affiche aucune publicité de tiers.",
+    "textShort": "Les nécessaires toujours ; analytique, publicité et vidéos Facebook seulement avec ton accord.",
     "close": "Fermer — nécessaires uniquement",
     "closeShort": "Fermer",
     "accept": "Accepter",
@@ -2213,6 +2229,10 @@
     "subtitle": "Tampons pour ta présence à minuit · heures à ton heure ({zone})",
     "seasonLine": "{country} · Saison 2026/27 · la fête continue",
     "seasonLineNoFlag": "Saison 2026/27 · la fête continue",
+    "seasonLineOver": "{country} · Saison {season} · la fête est terminée",
+    "seasonLineOverNoFlag": "Saison {season} · la fête est terminée",
+    "seasonLineAhead": "{country} · Saison {season} · la fête approche",
+    "seasonLineAheadNoFlag": "Saison {season} · la fête approche",
     "passBadge": "Pass",
     "tiles": {
       "stamps": "{count, plural, one {tampon} other {tampons}}",
@@ -2518,7 +2538,7 @@
   },
   "aboutPage": {
     "title": "À propos",
-    "lead": "Le Nouvel An dans le monde entier, minuit après minuit. Diffusions en direct de tous les fuseaux horaires, chat et passeport de tampons.",
+    "lead": "Le Nouvel An dans le monde entier, minuit après minuit. Diffusions en direct depuis de grandes villes du monde et bien d’autres endroits, chat et passeport de tampons.",
     "soon": "L’histoire de l’équipe et du projet arrivera bientôt.",
     "write": "Nous écrire"
   },
@@ -2709,9 +2729,11 @@
       "aria": "Le Nouvel An dans le monde entier",
       "stock": "vidéo d’illustration · d’abord une image fixe",
       "eyebrow": "31 décembre 2026 — 1er janvier 2027 · en direct",
+      "eyebrowLive": "En direct - le Nouvel An fait le tour du monde",
+      "eyebrowSoon": "31 décembre - en direct",
       "titleStart": "Fête le Nouvel An",
       "titleEm": "38 fois",
-      "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York en passant par Sydney, Dubaï et Kyiv. Regarde les célébrations en direct de chaque fuseau horaire.",
+      "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York en passant par Sydney, Dubaï et Kyiv. Regarde les célébrations en direct depuis de grandes villes du monde et bien d’autres endroits.",
       "leadFree": "Gratuit.",
       "addCalendar": "Ajouter au calendrier",
       "seeSchedule": "Voir le programme",
@@ -2719,6 +2741,7 @@
       "passBuy": "Acheter le pass",
       "passWhat": "Ce que t’offre le pass",
       "countdownLabel": "Avant minuit",
+      "countdownLabelLive": "Jusqu’au prochain minuit",
       "countdownWhere": "Kiritimati — le premier minuit du monde · <b>{when}</b> à ton heure",
       "days": "{count, plural, one {jour} other {jours}}",
       "hours": "{count, plural, one {heure} other {heures}}",
@@ -2790,7 +2813,8 @@
       "storyInvite": "Fête minuit avec moi —",
       "storySite": "time2fest.com",
       "storyCaption": "Carte pour les stories, 1080 × 1920",
-      "shareText": "Pour moi, le Nouvel An arrive au fuseau n° {n} sur 38 dans le monde. Fête minuit avec moi — time2fest.com"
+      "shareText": "Pour moi, le Nouvel An arrive au fuseau n° {n} sur 38 dans le monde. Fête minuit avec moi — time2fest.com",
+      "shareTextLive": "Je regarde minuit faire le tour du monde pendant 26 heures, en direct et avec un chat commun. Rejoins-moi, c’est gratuit : time2fest.com"
     },
     "map": {
       "calendarTitle": "Minuit · {country} — Time2Fest",
@@ -2844,7 +2868,7 @@
       "videoLength": "1:20",
       "videoSoon": "La vidéo de présentation de la plateforme arrivera bientôt",
       "f1Title": "Diffusions en direct",
-      "f1Text": "Les célébrations des villes de chaque fuseau, l’une après l’autre.",
+      "f1Text": "Les célébrations de grandes villes du monde et de bien d’autres endroits, l’une après l’autre.",
       "f2Title": "Salons des pays avec chat",
       "f2Text": "Fête minuit ensemble, avec ton pseudo et ton drapeau.",
       "f3Title": "Tampons dans le passeport",
@@ -2919,7 +2943,7 @@
         "eyebrow": "Nouvel An {year} dans le monde entier · en direct le 31 décembre",
         "countdownLabel": "Avant le premier minuit du monde",
         "countdownWhere": "Kiritimati — le premier minuit du monde · <b>{when}</b> à ton heure",
-        "lead": "Minuit fait le tour du monde en 26 heures, de Kiritimati à New York en passant par Sydney, Dubaï et Kyiv. Le 31 décembre, tu regarderas ici en direct les célébrations de chaque fuseau horaire."
+        "lead": "Minuit fait le tour du monde en 26 heures, de Kiritimati à New York en passant par Sydney, Dubaï et Kyiv. Le 31 décembre, tu regarderas ici en direct les célébrations de grandes villes du monde et de bien d’autres endroits."
       },
       "schedule": {
         "tz": "à ton heure",
@@ -2977,7 +3001,7 @@
         "f4Title": "Pass Nouvel An — $7",
         "f4Text": "Ton propre programme, des rappels et un badge dans le chat. Paiement unique, sans abonnement.",
         "f1Title": "Compte à rebours et directs à minuit",
-        "f1Text": "Minuit fait le tour du monde en 26 heures : regarde gratuitement chaque fuseau le fêter.",
+        "f1Text": "Minuit fait le tour du monde en 26 heures : regarde gratuitement de grandes villes du monde et bien d’autres endroits le fêter.",
         "f2Title": "Salons des pays et chat",
         "f2Text": "Fête le Nouvel An ensemble : écris dans le chat avec ton pseudo et ton drapeau.",
         "f3Title": "Passeport à tampons",
@@ -3079,6 +3103,10 @@
       "gift": {
         "title": "Un pass du Nouvel An en cadeau",
         "description": "On t'a offert un pass du Nouvel An Time2Fest. Connecte-toi - et le pass sera sur ton compte."
+      },
+      "streamer": {
+        "title": "Invitation pour un streamer",
+        "description": "Un Pass Streamer Time2Fest en cadeau. Connecte-toi et le Pass sera sur ton compte."
       }
     },
     "header": {
@@ -3187,6 +3215,7 @@
       "photoAlt": "{country} : célébration du Nouvel An",
       "titleIn": "Le Nouvel An {inCountry}",
       "streamSoon": "Une diffusion apparaîtra ici à l’approche de la fête.",
+      "streamMaybe": "S’il y a une diffusion, elle apparaîtra ici.",
       "actions": {
         "schedule": "Ajouter au programme",
         "scheduled": "Dans mon programme",
@@ -3259,6 +3288,18 @@
       "cookies": {
         "text": "Les nécessaires sont toujours actifs : connexion (y compris avec Google), ton appareil, ta langue et tes réglages. L’analytique (Plerdy, Google Analytics) et les cookies publicitaires (Google Ads, Meta Pixel) ne s’activent qu’avec ton accord. Le site n’affiche aucune publicité de tiers.",
         "textShort": "Les nécessaires toujours ; analytique et publicité seulement avec ton accord."
+      },
+      "offers": {
+        "priceNote": "paiement unique, pour le Nouvel An {season} · sans abonnement"
+      },
+      "auth": {
+        "passRow": "<b>Pas encore de Pass ?</b> {price} une seule fois, pour le Nouvel An {season}"
+      },
+      "player": {
+        "scene": {
+          "caption": "Scène de compte à rebours Time2Fest · diffusions en direct dès le 31 décembre",
+          "noStreamNote": "scène de compte à rebours · diffusions en direct dès le 31 décembre"
+        }
       }
     },
     "legal": {
@@ -3346,7 +3387,8 @@
       "euQ": "Je suis dans l’UE ou au Royaume-Uni : et les 14 jours ?",
       "euA": "Tu conserves ton droit de rétractation de 14 jours si, avant le paiement, tu n’as pas coché la case de livraison immédiate. Le remboursement possible pendant 30 jours vaut pour tous. Détails dans les <terms>Conditions</terms>.",
       "whenQ": "Quand peut-on l’acheter ?",
-      "whenA": "Tu peux prendre le Pass à l’avance ou pendant la fête. Il n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}."
+      "whenA": "Tu peux prendre le Pass à l’avance ou pendant la fête. Il n’est vendu que pour le Nouvel An en cours : il n’est plus vendu après la fête {season}.",
+      "streamerNote": "Pour les streamers, il existe un Pass Streamer à part : $19, paiement unique. Il comprend tout le Pass Nouvel An, plus une chaîne sur ton profil, ta propre image et une coche dans le chat, et une place dans l’onglet « Streamers ». Les règles de remboursement sont les mêmes."
     },
     "helpForm": {
       "formLabel": "Formulaire de contact",
@@ -3401,7 +3443,7 @@
         },
         "start": {
           "q": "Quand commencent les diffusions ?",
-          "a": "Le 31 décembre, avec le premier minuit à Kiritimati. D’ici là, le site propose des comptes à rebours, l’horaire des minuits et des pages de pays avec leurs traditions ; la diffusion apparaîtra sur la page du pays à l’approche de sa fête."
+          "a": "Le 31 décembre, quand minuit commencera son tour du monde à Kiritimati. D’ici là, le site propose des comptes à rebours, l’horaire des minuits et des pages de pays avec leurs traditions ; si un pays a une diffusion, elle apparaîtra sur sa page à l’approche de la fête."
         },
         "account": {
           "q": "Comment me connecter et supprimer mon compte ?",
@@ -3446,9 +3488,12 @@
       "expected": "Diffusion prévue",
       "tbc": "Diffusion à confirmer",
       "countdown": "Compte à rebours seul",
+      "none": "Pas de diffusion",
       "chip": {
         "expected": "Prévu",
-        "tbc": "À confirmer"
+        "tbc": "À confirmer",
+        "none": "Pas de diffusion",
+        "countdown": "Compte à rebours seul"
       }
     }
   },
@@ -3458,7 +3503,7 @@
     },
     "about": {
       "title": "À propos de nous — Time2Fest",
-      "description": "Time2Fest : le Nouvel An dans le monde entier, minuit après minuit, avec des directs de chaque fuseau horaire."
+      "description": "Time2Fest : le Nouvel An dans le monde entier, minuit après minuit, avec des directs depuis de grandes villes du monde et bien d’autres endroits."
     },
     "login": {
       "title": "Se connecter — Time2Fest"
@@ -3558,6 +3603,8 @@
       "lead": "Un Pass Nouvel An 2026/27 avec certificat",
       "once": "paiement unique",
       "gets": "Ton ami reçoit :",
+      "p0": "Directs, compte à rebours et passeport à tampons",
+      "freeNow": "Déjà gratuit pour tous",
       "p1": "Son propre programme avec des rappels",
       "p2": "Chat discret et traduction des messages",
       "p3": "Carte « Mes Nouvel An » avec tampons en souvenir",
@@ -3565,7 +3612,6 @@
       "later": "À partir du 31 décembre",
       "cert": "Certificat PDF - à envoyer ou à imprimer",
       "certAlt": "Exemple du certificat cadeau",
-      "free": "Les diffusions et le chat sont gratuits pour tous - le pass ajoute ce qui est ci-dessus.",
       "howTitle": "Comment marche le cadeau",
       "s1t": "Ajoute les prénoms",
       "s1": "Le prénom de ton ami et ta signature - tous deux facultatifs. Ils figurent sur le certificat."
@@ -3633,6 +3679,149 @@
       "how": "Ouvre le lien ou vise le QR code avec ton appareil photo et connecte-toi - avec Google ou un code par e-mail. Le pass arrive directement sur ton compte.",
       "once": "Le lien ne fonctionne qu'une fois.",
       "file": "time2fest-cadeau"
+    }
+  },
+  "streamer": {
+    "buy": {
+      "option": "Pour streamers",
+      "titleSigned": "Le Pass Streamer sur ton compte",
+      "titleGuest": "Connecte-toi pour obtenir le Pass Streamer",
+      "pay": "Obtenir le Pass Streamer - {price}",
+      "retry": "Réessayer - {price}",
+      "priceWait": "Obtenir le Pass Streamer",
+      "accountNote": "Le Pass sera rattaché à ce compte. Le reçu arrivera à la même adresse.",
+      "perksLabel": "Ce que donne le Pass Streamer",
+      "perkPass": "Tout ce qu’il y a dans le Pass Nouvel An",
+      "perkChannel": "Ta chaîne sur ton profil : nom et lien",
+      "perkBadge": "Ta propre image et une coche près de ton pseudo dans le chat",
+      "perkTab": "Une place dans l’onglet « Streamers » quand tu es sur le site",
+      "note": "Le Pass ne lance pas et ne vérifie pas ta diffusion.",
+      "more": "Obtenir le Pass Streamer",
+      "moreNote": "Tu as déjà le Pass Nouvel An : le Pass Streamer ajoute ta chaîne, ton image et la coche.",
+      "successTitle": "Pass Streamer actif !",
+      "ticketName": "PASS STREAMER",
+      "ticketLabel": "Pass Streamer 2026/27 au nom de {name}, actif",
+      "ticketLabelNoName": "Pass Streamer 2026/27, actif",
+      "nextStep": "Il ne reste plus qu’à présenter ta chaîne : nom, lien et image.",
+      "toChannel": "Ajouter ma chaîne",
+      "activeTitle": "Ton Pass Streamer est déjà actif",
+      "activeText": "Il est sur <b>{email}</b> pour toute la fête 2026/27 : pas besoin de l’acheter une deuxième fois.",
+      "myChannel": "Ma chaîne"
+    },
+    "account": {
+      "title": "Chaîne de streamer",
+      "lead": "On la voit dans le chat, sur ta carte et dans l’onglet « Streamers ».",
+      "loading": "Chargement de ta chaîne…",
+      "loadError": "Impossible de charger ta chaîne. Vérifie ta connexion.",
+      "retry": "Réessayer",
+      "hidden": "Pour l’instant, les autres ne voient ni ton image, ni ta coche, ni ta chaîne : nous les avons masquées pendant une vérification. Une question ? Écris-nous depuis l’Aide.",
+      "picture": "Image",
+      "pictureHint": "JPG, PNG ou WebP. Nous la recadrons en carré, au centre.",
+      "pictureAlt": "Ton image",
+      "upload": "Importer",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "uploading": "Enregistrement…",
+      "removing": "Suppression…",
+      "errType": "Ce fichier ne s’ouvre pas comme une image. Essaie JPG, PNG ou WebP.",
+      "errSize": "L’image reste trop lourde même compressée. Essaie-en une autre.",
+      "errPicture": "Impossible d’enregistrer l’image. Vérifie ta connexion et réessaie.",
+      "name": "Nom de la chaîne",
+      "nameHint": "Tel que tu signes ta chaîne.",
+      "errName": "Écris le nom de la chaîne, {max} caractères au maximum.",
+      "url": "Lien de la chaîne",
+      "urlHint": "Par exemple, twitch.tv/nick",
+      "errUrl": "Il faut un lien vers la chaîne, par exemple twitch.tv/nick",
+      "platform": "Plateforme",
+      "other": "Autre",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "clear": "Retirer la chaîne",
+      "passTitle": "Pass streamer",
+      "passText": "Tout le Pass du Nouvel An, plus ta chaîne, ton image et ta coche dans le chat",
+      "errNotStreamer": "Le Pass Streamer n’est plus actif sur ce compte."
+    },
+    "chat": {
+      "passLabel": "Pass Streamer",
+      "tab": "Streamers",
+      "tabAria": "Streamers, sur le site en ce moment : {count}",
+      "tick": "Streamer",
+      "listLabel": "Streamers sur le site en ce moment",
+      "loading": "Chargement des streamers…",
+      "emptyTitle": "C’est calme pour l’instant",
+      "emptyText": "Dès qu’un streamer lancera son live depuis notre site, il apparaîtra ici.",
+      "failed": "Impossible de charger la liste. Nous réessaierons bientôt.",
+      "composerNote": "Tu peux écrire dans les salons du chat à côté",
+      "channel": "Chaîne",
+      "openChannel": "Voir la chaîne",
+      "openChannelAria": "Voir la chaîne {name}, s’ouvre dans un nouvel onglet"
+    },
+    "invite": {
+      "metaTitle": "Invitation pour un streamer - Time2Fest",
+      "eyebrow": "Invitation",
+      "loading": "Ouverture de l’invitation…",
+      "hello": "Bonjour, {nick}",
+      "helloNoNick": "Bonjour !",
+      "title": "Le Pass Streamer est à toi",
+      "from": "Un cadeau de <b>Time2Fest</b> pour ta chaîne",
+      "fromFor": "Un cadeau de <b>Time2Fest</b> pour la chaîne {name}",
+      "signInTitle": "Connecte-toi pour recevoir le Pass",
+      "activateAs": "Le Pass sera sur le compte <b>{email}</b>.",
+      "notYou": "Ce n’est pas toi ?",
+      "activate": "Recevoir le Pass",
+      "activating": "Activation…",
+      "doneTitle": "Le Pass Streamer est à toi !",
+      "doneText": "Il est sur le compte <b>{email}</b> pour toute la fête 2026/27. Ajoute maintenant ta chaîne : nom, lien et image.",
+      "nickText": "Il est sur le compte <b>{email}</b>. Le pseudo « {nick} » est déjà pris : choisis-en un pour qu’on te reconnaisse dans le chat. Ta chaîne vient ensuite.",
+      "nickRefusedText": "Il est sur le compte <b>{email}</b>. Le pseudo « {nick} » ne peut pas être utilisé : choisis-en un pour qu’on te reconnaisse dans le chat. Ta chaîne vient ensuite.",
+      "toNick": "Choisir un pseudo",
+      "toChannel": "Ajouter ma chaîne",
+      "toHome": "Aller à l’accueil",
+      "mineTitle": "Ce Pass est déjà à toi",
+      "mineText": "L’invitation a été activée sur ce compte. Tu peux changer ta chaîne et ton image à tout moment.",
+      "usedTitle": "Cette invitation a déjà servi",
+      "usedText": "Elle fonctionne une seule fois. Si c’est toi qui l’as activée, connecte-toi au même compte.",
+      "signIn": "Se connecter",
+      "ownedTitle": "Tu as déjà un Pass Streamer",
+      "ownedText": "Il est actif sur ce compte, donc l’invitation n’a pas été utilisée.",
+      "revokedTitle": "L’invitation a été annulée",
+      "revokedText": "Ce lien ne fonctionne plus. Si c’est une erreur, écris-nous.",
+      "expiredTitle": "L’invitation a expiré",
+      "expiredText": "Le Pass ne peut plus être activé avec ce lien.",
+      "missingTitle": "Invitation introuvable",
+      "missingText": "Vérifie que le lien s’est ouvert en entier : il se termine par un code de 8 lettres et chiffres.",
+      "errorTitle": "Impossible d’ouvrir l’invitation",
+      "claimErrorTitle": "Impossible d’activer le Pass",
+      "errorText": "Vérifie ta connexion et réessaie.",
+      "limitedText": "Trop de tentatives. Réessaie un peu plus tard.",
+      "retry": "Réessayer"
+    },
+    "about": {
+      "eyebrow": "31 décembre - 1er janvier · en direct",
+      "title": "Time2Fest : le Nouvel An <em>dans le monde entier</em>",
+      "lead": "Minuit fait le tour du monde en 26 heures, de Kiribati à New York et au-delà. Regarde-le arriver et fête-le 38 fois au lieu d’une.",
+      "what": "Ce qui se passe ici",
+      "liveTitle": "Directs",
+      "liveText": "Des fêtes de grandes villes et d’îles lointaines, l’une après l’autre. Gratuit.",
+      "countTitle": "Compte à rebours de chaque minuit",
+      "countText": "Vois où le Nouvel An arrive ensuite et combien de temps il reste.",
+      "countWhere": "Avant minuit à Tokyo",
+      "chatTitle": "Salons des pays avec chat",
+      "chatText": "Des spectateurs de différents pays écrivent côte à côte, avec leur pseudo et leur drapeau.",
+      "stampsTitle": "Passeport à tampons",
+      "stampsText": "Sois dans le salon d’un pays à minuit et son tampon arrive dans ton passeport."
+    },
+    "howto": {
+      "title": "Ce que donne le Pass Streamer",
+      "p1t": "Tout ce qu’il y a dans le Pass Nouvel An",
+      "p1": "Ton propre programme avec des rappels, le chat discret, la traduction des messages et la carte « Mes Nouvel An ».",
+      "p2t": "Ta chaîne sur ton profil",
+      "p2": "Son nom et un lien, pour l’ouvrir en un clic.",
+      "p3t": "Ton image et une coche dans le chat",
+      "p3": "Elles sont près de ton pseudo - on te repère tout de suite.",
+      "p4t": "Une place dans l’onglet « Streamers »",
+      "p4": "Quand tu es sur le site, tout le monde dans le chat peut t’y trouver.",
+      "note": "Tu diffuses sur ta chaîne comme d’habitude - le Pass ne lance pas et ne vérifie pas ta diffusion."
     }
   }
 }

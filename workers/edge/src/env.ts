@@ -1,3 +1,6 @@
+import type { FunnelDataset } from './funnel';
+import type { StateKv } from './siteState';
+
 // Bindings, vars and secrets of the edge Worker (wrangler.json; secret via `wrangler secret put`).
 export type EdgeEnvName = 'test' | 'rehearsal' | 'prelaunch' | 'production';
 
@@ -8,6 +11,10 @@ export interface EdgeEnv {
   /** Shared secret sent to the origin as `x-t2f-edge`; never logged. */
   T2F_EDGE_SECRET?: string;
   ASSETS: { fetch(req: Request): Promise<Response> };
+  /** Головний хост (за замовчуванням time2fest.com): на будь-якому іншому відповіді йдуть з `X-Robots-Tag: noindex`. */
+  MAIN_HOST?: string;
+  /** Analytics Engine, датасет `t2f_funnel` (лічильник воронки `POST /api/step`, 2026-12-22): лише production. Немає → 204 без запису. */
+  FUNNEL?: FunnelDataset;
   /** R2 bucket of the environment (SPEC-08): site copy and red button. Absent → neither is read. */
   SITE_BUCKET?: SiteBucket;
   /** Environment prefix of the bucket keys (same as the server's `T2F_R2_PREFIX`), e.g. `test/`. */
@@ -22,6 +29,14 @@ export interface EdgeEnv {
   /** Telegram bot of the alarms (same bot and chat as the server, SPEC-13b); secrets, never logged. */
   T2F_TELEGRAM_BOT_TOKEN?: string;
   T2F_TELEGRAM_CHAT_ID?: string;
+  /** Workers KV зі станом сайту (`prefest` | `festive`, ключ `state`): rehearsal і production. Немає → завжди `prefest`, `/api/state` — 404. */
+  SITE_STATE?: StateKv;
+  /** Клас хоста для сторінок пакета (`production` | `rehearsal`, `hostConfig.ts`); немає — сторінки без вставки. */
+  HOST_CLASS?: string;
+  /** Адреса Centrifugo для сторінок цього хоста (`wss://…`); немає — сайт без realtime. */
+  REALTIME_URL?: string;
+  /** `1` — хост відкритий пошуковикам (лише production); інакше noindex у заголовку й `<meta>`. */
+  SITE_INDEXABLE?: string;
 }
 
 /** The subset of an R2 binding the edge uses. */

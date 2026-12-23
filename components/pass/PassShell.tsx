@@ -11,7 +11,8 @@ import { Header } from '@/components/shell/Header';
 import { Menu } from '@/components/shell/Menu';
 import { TimeProvider } from '@/lib/time/TimeProvider';
 import { PaymentWatcher } from '@/components/checkout/PaymentWatcher';
-import { ReturnNotice } from '@/components/checkout/ReturnNotice';
+import { ReturnNotice, type ProfileStepPlace } from '@/components/checkout/ReturnNotice';
+import nf from '@/components/checkout/noticeFrame.module.css';
 import { ApiRuntime } from '@/lib/api/ApiRuntime';
 
 /**
@@ -22,12 +23,30 @@ export type PassSidePanel = null | 'menu' | 'notif' | 'notif-settings';
 /** Що стоїть на місці картки оформлення (десктоп, рішення власника 2026-11-09): меню, сповіщення чи саме оформлення (`null`). */
 export const PassSideContext = createContext<{ panel: PassSidePanel; setPanel: (p: PassSidePanel) => void }>({ panel: null, setPanel: () => undefined });
 
-export function PassShell({ children, passCurrent = true }: { children: ReactNode; passCurrent?: boolean }) {
+/**
+ * `sidePanel` - на сторінці є закріплена картка оформлення (`PassSideContext`), і на десктопі меню й сповіщення стають на її місце.
+ * Без неї (подарунок, запрошення стрімера) вони відкриваються бічним вікном поверх, як на службових сторінках.
+ * `profileStep` - де новий акаунт Google проходить крок ніка; `none` - сторінка веде його сама (запрошення стрімера).
+ */
+export function PassShell({
+  children,
+  passCurrent = true,
+  profileStep = 'page',
+  sidePanel = false,
+  notice = 'pass',
+}: {
+  children: ReactNode;
+  passCurrent?: boolean;
+  profileStep?: ProfileStepPlace;
+  sidePanel?: boolean;
+  /** Чиї поля бере смуга повернення: краї смуги = краї вмісту сторінки. */
+  notice?: 'pass' | 'streamer' | 'gift';
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [panel, setPanel] = useState<PassSidePanel>(null);
   // Десктоп: картка оформлення — закріплена колонка праворуч (як чат), тож меню й сповіщення стають на її місце.
-  const desktop = () => typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches;
+  const desktop = () => sidePanel && typeof window !== 'undefined' && !!window.matchMedia?.('(min-width: 1024px)').matches;
   const onMenu = () => (desktop() ? setPanel((p) => (p === 'menu' ? null : 'menu')) : setMenuOpen(true));
   const onNotif = () => (desktop() ? setPanel((p) => (p === 'notif' || p === 'notif-settings' ? null : 'notif')) : setNotifOpen((v) => !v));
   const user = useHeaderUser();
@@ -45,7 +64,7 @@ export function PassShell({ children, passCurrent = true }: { children: ReactNod
           <Menu open={menuOpen} onOpenChange={setMenuOpen} signedIn={Boolean(user)} hasPass={hasPass} />
           <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
           {/* Повернення з Creem (`?order=`) і з Google — смуга під шапкою. */}
-          <ReturnNotice profileStep="page" />
+          <ReturnNotice profileStep={profileStep} frame={nf[notice]} />
           <PassSideContext.Provider value={{ panel, setPanel }}>{children}</PassSideContext.Provider>
           <Footer />
         </div>

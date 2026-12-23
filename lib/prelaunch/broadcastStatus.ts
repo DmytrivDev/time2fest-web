@@ -37,6 +37,21 @@ export function expectedKinds(iso: string, zoneId: string): readonly ExpectedKin
   return COUNTDOWN_ONLY.has(iso) ? ONLY_COUNTDOWN : (EXPECTED[`${iso}:${zoneId}`] ?? NONE);
 }
 
+/** Підпис місця без трансляції в даних: ключ `prelaunch.broadcast.<label>` (і `chip.<label>`). */
+export type QuietLabel = 'expected' | 'tbc' | 'none' | 'countdown';
+
+/**
+ * Один підпис місця, у якого в даних немає трансляції (рішення 2026-12-22) - для графіка, ТБ і мапи. До півночі - статус:
+ * «Трансляція очікується / уточнюється» (і коли каталог каже `countdown-only`, а статус `tbc`, як у Кірітіматі) або «Лише
+ * відлік» (`countdown`: Росія, Білорусь). Після півночі - «Лише відлік» лише для `countdown`, решта - «Без трансляції»
+ * (`none`). Невідомий час (`0`) - північ попереду. Вибір відео автопілотом від цього не залежить.
+ */
+export function quietLabel(iso: string, zoneId: string, midnightMs: number, now: number): QuietLabel {
+  const { status } = broadcastInfo(iso, zoneId);
+  if (status === 'countdown') return 'countdown';
+  return now > 0 && now >= midnightMs ? 'none' : status;
+}
+
 export function broadcastInfo(iso: string, zoneId: string): BroadcastInfo {
   const kinds = expectedKinds(iso, zoneId);
   if (kinds.includes('countdown')) return { status: 'countdown', kinds: [] };

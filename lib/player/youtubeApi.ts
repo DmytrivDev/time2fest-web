@@ -77,29 +77,122 @@ declare global {
   }
 }
 
-let apiPromise: Promise<YTNamespace> | null = null;
+/**
+ * Запасний завантажувач — свіжа копія з нашого Worker-а (`workers/edge/src/ytLoader.ts`): Worker сам бере
+ * youtube.com/iframe_api без даних відвідувача й віддає лише тіло, тож браузер на youtube.com/iframe_api не ходить і
+ * cookies YouTube від завантажувача не отримує — для всіх, незалежно від згоди.
+ */
+export const LIVE_IFRAME_API_SRC = '/yt/iframe_api.live.js';
+/**
+ * Скільки чекати `onYouTubeIframeAPIReady` від кожного завантажувача. Наша копія має зашиту адресу
+ * `www-widgetapi.js` з хешем версії: коли YouTube її прибере, копія завантажиться (onerror не буде), а внутрішній
+ * скрипт — ні, і без цього таймера обіцянка висіла б вічно.
+ */
+export const IFRAME_API_TIMEOUT_MS = 8_000;
+/**
+ * Повільна мережа (2026-12-23): поки сам завантажувач або його `www-widgetapi.js` ще вантажаться (ні `load`, ні `error`),
+ * таймер `IFRAME_API_TIMEOUT_MS` подовжується — на Fast 3G у черзі з шматками JS сторінки вони йдуть довше за 8 с, і
+ * відмова (вона запам'ятовується до перезавантаження) лишала сторінку без відео. Але не довше за цю стелю від вставки.
+ */
+export const IFRAME_API_SLOW_CAP_MS = 45_000;
 
-/** Завантажує `iframe_api` один раз на сторінку. */
+/** Скрипт ще вантажиться: вставлений, але ні `load`, ні `error` ще не було. */
+const loading = new WeakSet<HTMLScriptElement>();
+function track(script: HTMLScriptElement) {
+  loading.add(script);
+  const done = () => loading.delete(script);
+  script.addEventListener('load', done, { once: true });
+  script.addEventListener('error', done, { once: true });
+}
+/** `www-widgetapi.js`, який вставляє завантажувач, — щоб бачити, чи він ще в дорозі. */
+function trackWidgetApi() {
+  for (const el of document.querySelectorAll<HTMLScriptElement>('script[src*="www-widgetapi"]')) {
+    if (!el.dataset.t2fTracked) {
+      el.dataset.t2fTracked = '1';
+      track(el);
+    }
+  }
+}
+
+let apiPromise: Promise<YTNamespace> | null = null;
+/** Простір імен, яким обіцянка вже виконалась: пізня друга копія API (`window.YT` замінили) його не підмінить. */
+let resolvedYT: YTNamespace | null = null;
+/** Запасний завантажувач вставляємо щонайбільше раз на сторінку. */
+let liveInjected = false;
+
+/**
+ * Завантажує `iframe_api` один раз на сторінку: спершу наша копія; якщо за `IFRAME_API_TIMEOUT_MS` API не готовий
+ * або копія не завантажилась — один раз свіжа копія з Worker-а. Не вийшло й так — відмова; вона запам’ятовується до
+ * перезавантаження сторінки, щоб наступні джерела ланцюжка не чекали знову по 16 с.
+ * Рівно одне виконання: другий `onYouTubeIframeAPIReady` (пізно прокинулась перша копія) нічого не робить.
+ */
 export function loadYouTubeIframeApi(): Promise<YTNamespace> {
   if (typeof window === 'undefined') return Promise.reject(new Error('YouTube IFrame API: лише в браузері'));
-  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (resolvedYT) return Promise.resolve(resolvedYT);
   if (apiPromise) return apiPromise;
+  if (window.YT?.Player) {
+    resolvedYT = window.YT;
+    return Promise.resolve(resolvedYT);
+  }
 
   apiPromise = new Promise<YTNamespace>((resolve, reject) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let stage: 'primary' | 'live' = 'primary';
+    const finish = (err: Error | null) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      timer = null;
+      if (err) return reject(err);
+      resolvedYT = window.YT as YTNamespace;
+      resolve(resolvedYT);
+    };
+    const inject = (src: string, onFail: () => void) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onerror = onFail;
+      track(script);
+      // Завантажувач вставляє `www-widgetapi.js` під час виконання — одразу після `load` він уже в DOM.
+      script.addEventListener('load', trackWidgetApi, { once: true });
+      document.head.appendChild(script);
+      const injectedAt = Date.now();
+      const stillLoading = () => {
+        trackWidgetApi();
+        if (loading.has(script)) return true;
+        return [...document.querySelectorAll<HTMLScriptElement>('script[src*="www-widgetapi"]')].some((el) => loading.has(el));
+      };
+      const arm = () => {
+        timer = setTimeout(() => {
+          if (settled) return;
+          if (stillLoading() && Date.now() - injectedAt + IFRAME_API_TIMEOUT_MS <= IFRAME_API_SLOW_CAP_MS) arm();
+          else onFail();
+        }, IFRAME_API_TIMEOUT_MS);
+      };
+      if (timer) clearTimeout(timer);
+      arm();
+    };
+    const fail = () => finish(new Error('YouTube IFrame API: не завантажився (копія й свіжа копія)'));
+    const fallback = () => {
+      if (settled || stage !== 'primary') return;
+      stage = 'live';
+      if (liveInjected) return fail();
+      liveInjected = true;
+      // Копія вже поставила `YT = { loading: 1 }` — свіжий завантажувач побачив би це й нічого не вантажив.
+      // `var YT` з класичного скрипта не видаляється, тож лише обнуляємо.
+      if (window.YT && !window.YT.Player) (window as { YT?: unknown }).YT = undefined;
+      inject(LIVE_IFRAME_API_SRC, fail);
+    };
+
     const previous = window.onYouTubeIframeAPIReady;
     window.onYouTubeIframeAPIReady = () => {
+      if (settled) return;
       previous?.();
-      if (window.YT?.Player) resolve(window.YT);
-      else reject(new Error('YouTube IFrame API: немає YT.Player'));
+      if (window.YT?.Player) finish(null);
+      else finish(new Error('YouTube IFrame API: немає YT.Player'));
     };
-    const script = document.createElement('script');
-    script.src = IFRAME_API_SRC;
-    script.async = true;
-    script.onerror = () => {
-      apiPromise = null;
-      reject(new Error('YouTube IFrame API: не завантажився'));
-    };
-    document.head.appendChild(script);
+    inject(IFRAME_API_SRC, fallback);
   });
   return apiPromise;
 }

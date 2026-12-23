@@ -8,6 +8,7 @@
  */
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -27,7 +28,8 @@ import { Icon } from '@/components/primitives/Icon';
 import { getData } from '@/lib/data/load';
 import { localeTag } from '@/lib/i18n/localeTag';
 import type { Dataset, Ms } from '@/lib/data/types';
-import { isZonePast, zoneState, type ZoneState } from '@time2fest/rules/time';
+import { isZonePast, type ZoneState } from '@time2fest/rules/time';
+import { siteZoneState } from '@/lib/schedule/zoneState';
 import { formatClock, formatCountdown, formatDurationShort, formatTimeForViewer } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import {
@@ -150,8 +152,8 @@ function CountryCard({
             </span>
           ) : (
             <span className={styles.none}>
-              {/* Передстарт (6.7): статус трансляції з одного джерела замість масового «лише відлік». */}
-              {IS_PRELAUNCH_BUILD ? broadcast.of(c.iso, zone.id).statusText : tp('streamNo')}
+              {/* Передстарт (6.7): статус трансляції з одного джерела замість масового «лише відлік»; повний сайт — поки північ попереду. */}
+              {IS_PRELAUNCH_BUILD || (FULL_SITE_BUILD && !after) ? broadcast.of(c.iso, zone.id).statusText : tp('streamNo')}
             </span>
           )}
         </span>
@@ -349,7 +351,7 @@ export function CountriesView({
   const states = useMemo(() => {
     const m = new Map<string, ZoneState>();
     for (const z of mapModel.zones)
-      m.set(z.id, now > 0 ? zoneState(now, z, mapModel.zones) : 'future');
+      m.set(z.id, now > 0 ? siteZoneState(now, z, mapModel.zones) : 'future');
     return m;
   }, [mapModel, now]);
   const stateOf = (id: string): ZoneState => states.get(id) ?? 'future';

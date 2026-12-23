@@ -70,6 +70,7 @@ export function useCountryStreams({ data, iso, zoneId, cityIds, minute, mainEven
           city: city?.name.uk ?? c.name.uk,
           href: countryHref(c, { zoneId }),
           midnightMs: ev?.midnightMs ?? 0,
+          zoneId,
         };
       });
   }, [data, iso, zoneId, minute]);

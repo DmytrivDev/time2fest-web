@@ -6,7 +6,8 @@ import { cn } from '@/components/primitives/cn';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { StatusMessage } from '@/components/primitives/StatusMessage';
-import { zoneState, type ZoneState } from '@time2fest/rules/time';
+import { type ZoneState } from '@time2fest/rules/time';
+import { siteZoneState } from '@/lib/schedule/zoneState';
 import { useNow } from '@/lib/time/TimeProvider';
 import { MapLegend } from './parts/MapLegend';
 import { MapGestureHint } from './parts/MapGestureHint';
@@ -120,7 +121,7 @@ export function ZoneMap({
   }, [zones]);
   const states = useMemo(() => {
     const m = new Map<string, ZoneState>();
-    for (const z of zones) m.set(z.id, now > 0 ? zoneState(now, z, zones) : 'future');
+    for (const z of zones) m.set(z.id, now > 0 ? siteZoneState(now, z, zones) : 'future');
     return m;
   }, [zones, now]);
   const stateOf = (id: string): ZoneState => states.get(id) ?? 'future';

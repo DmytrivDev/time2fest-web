@@ -4,14 +4,17 @@
  * React-контекст часу: одне джерело (`TimeSource` або «машина часу») і один спільний
  * секундний годинник на весь сайт. Компоненти читають час лише через `useNow()`.
  */
-import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { NextIntlClientProvider, useLocale, useMessages } from 'next-intl';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import type { ISO } from '@/lib/data/types';
 import { seedDemoOnce } from '@/lib/demo/seed';
 import { notifyRecordingResync, setRecordingClock } from '@/lib/player/recordingSync';
 import { IS_DEMO_BUILD, IS_TEST_BUILD } from '@/lib/env';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { holdViewerTimeZoneUtc } from '@/lib/i18n/time';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { createClock, type Clock } from './clock';
+import { useApplyDeviceSettings } from './deviceSettings';
 import { createAppTimeSource } from './params';
 import { machineKit } from './machineLoader';
 import { installTestApi } from './testApi';
@@ -36,6 +39,8 @@ interface TimeContextValue {
   source: TimeSourceLike;
   machine: MachineLike | null;
   clock: Clock;
+  /** Повний сайт: формат годин і обраний пояс з кабінету — нове значення перемальовує все, що показує час. */
+  settings?: string;
 }
 
 const TimeContext = createContext<TimeContextValue | null>(null);
@@ -94,11 +99,63 @@ export function TimeProvider({ children, override, source }: TimeProviderProps) 
     };
   }, [state]);
 
+  // Повний сайт (SPEC-22b паритет D): налаштування кабінету (12/24 год, «Країна й часовий пояс») — для всього часу сторінки,
+  // як на time2fest.com. Тести й Storybook з власним часом (`override`/`source`) — без них.
+  if (FULL_SITE_BUILD && !override && !source) return <DeviceSettingsScope state={state}>{children}</DeviceSettingsScope>;
+
   return (
     <TimeContext.Provider value={{ source: state.source, machine: state.machine, clock: state.clock }}>
       {children}
     </TimeContext.Provider>
   );
+}
+
+function DeviceSettingsScope({ state, children }: { state: TimeContextValue; children: ReactNode }) {
+  const settings = useApplyDeviceSettings();
+  // Як на time2fest.com (`SiteProvider`): новий формат чи пояс — нові тексти (той самий вміст, інший об’єкт), тож наново
+  // малюється все з `useTranslations`, а не лише те, що слухає годинник.
+  // Без текстів вище (окремі тести збірки) — лише контекст часу.
+  const intl = useIntlOrNull();
+  const messages = intl?.messages;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const live = useMemo(() => (messages ? { ...messages } : null), [messages, settings]);
+  // Значення контексту — те саме, поки не змінились налаштування (2026-12-23): новий об'єкт на кожен рендер (тут —
+  // одразу після гідратації, `useApplyDeviceSettings`) — це зміна контексту, а її React доносить і в ще не гідратовані межі
+  // `Suspense` (сторінка, чий шматок JS ще вантажиться): він викидав серверний HTML сторінки й показував скелетон
+  // `loading.tsx`, доки не прийде весь JS (Fast 3G: сцена й відлік зникали на ~20 с).
+  const value = useMemo(
+    () => ({ source: state.source, machine: state.machine, clock: state.clock, settings }),
+    [state, settings],
+  );
+  const time = (
+    <TimeContext.Provider value={value}>
+      {children}
+    </TimeContext.Provider>
+  );
+  return intl && live ? (
+    <NextIntlClientProvider locale={intl.locale} messages={live}>
+      {time}
+    </NextIntlClientProvider>
+  ) : (
+    time
+  );
+}
+
+/** Мова й тексти найближчого `NextIntlClientProvider`, або `null`, якщо його немає (хуки викликаються завжди). */
+function useIntlOrNull(): IntlNow | null {
+  // Обидва хуки лише читають контекст: є провайдер — є завжди (сторінка), немає — ніколи.
+  try {
+    return useIntlNow();
+  } catch {
+    return null;
+  }
+}
+
+type IntlNow = { locale: string; messages: ReturnType<typeof useMessages> };
+function useIntlNow(): IntlNow {
+  const locale = useLocale();
+  const messages = useMessages();
+  return { locale, messages };
 }
 
 function useTimeContext(): TimeContextValue {
@@ -133,6 +190,17 @@ export function useNow(opts?: UseNowOptions): number {
   const hydrating = useSyncExternalStore(noopSubscribe, notHydrating, isHydrating);
   if (!IS_PRELAUNCH_BUILD) holdViewerTimeZoneUtc(hydrating);
   return now;
+}
+
+/**
+ * Пояс глядача відомий (гідратацію компонента закінчено). Для компонентів, що пишуть час «за твоїм часом» без `useNow`:
+ * під час статичного рендеру й гідратації — заповнювач (сайт свята, `lib/i18n/time`), одразу після — перемальовування з
+ * часом глядача, навіть якщо батько не перемальовується. Працює й без `<TimeProvider>`.
+ */
+export function useViewerZoneKnown(): boolean {
+  const hydrating = useSyncExternalStore(noopSubscribe, notHydrating, isHydrating);
+  if (!IS_PRELAUNCH_BUILD) holdViewerTimeZoneUtc(hydrating);
+  return !hydrating;
 }
 
 /** Джерело часу (`now()`, `status`, `ready`, `speed`, `subscribe`). */

@@ -22,6 +22,7 @@ import { useOverlay } from '@/components/shell/OverlayManager';
 import type { Country } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
 import { ukOrdinal } from '@/lib/rating/rating';
+import { useViewerZoneKnown } from '@/lib/time/TimeProvider';
 import h from './countryHeader.module.css';
 import m from '@/components/map/countryPanel.module.css';
 import styles from '@/components/live/live.module.css';
@@ -200,6 +201,8 @@ export function CountryHeader({
   }, [selectedZoneId]);
 
   const name = country.name.uk;
+  // Час «за твоїм часом»: до гідратації — заповнювач, одразу після — час глядача (не лише коли батько перемалюється).
+  useViewerZoneKnown();
   const tz = timeZone ? { timeZone } : {};
   const time = formatClock(midnightMs, tz);
   const bold = (chunks: ReactNode) => <b className="font-semibold text-text">{chunks}</b>;

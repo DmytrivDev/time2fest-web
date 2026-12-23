@@ -13,6 +13,7 @@ import { NavProgress } from './NavProgress';
 import { GoogleConsentSync } from './GoogleConsentSync';
 import { GaClickEvents } from './GaClickEvents';
 import { FunnelCounter } from './FunnelCounter';
+import { StreamerBeat } from '@/components/streamers/StreamerBeat';
 import { PlerdyLoader } from './PlerdyLoader';
 import { MetaPixelLoader } from './MetaPixelLoader';
 import { LangPathContext } from './LangSwitch';
@@ -133,6 +134,8 @@ export function SiteShell({
             <GaClickEvents />
             {/* Знеособлений лічильник воронки реклами без cookies і сховища (2026-12-22). */}
             <FunnelCounter />
+            {/* SPEC-27: стрімер «на сайті», поки відкрита будь-яка сторінка; решті людей - нічого. */}
+            <StreamerBeat />
           </div>
         </LangPathContext.Provider>
       </OverlayManager>

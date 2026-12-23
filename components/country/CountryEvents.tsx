@@ -6,7 +6,7 @@
  */
 import { useHydrated } from '@/components/auth/session';
 import { useTranslations } from 'next-intl';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { EventFilterValue } from '@/components/live/EventFilter';
 import type { CountryZoneOption } from '@/components/country/CountryHeader';
 import { Faq, type FaqItem } from '@/components/live/Faq';
@@ -17,7 +17,8 @@ import type { useOfferWindows } from '@/components/offers/useOfferWindows';
 import { useGetPass } from '@/components/pass/PassWindow';
 import { cn } from '@/components/primitives/cn';
 import { Link } from '@/components/primitives/Link';
-import { useTabletPortrait } from '@/components/shell/OverlayManager';
+import { NowNextByScreen } from '@/components/live/NowNextByScreen';
+import { faqWhenKey } from '@/components/country/countryHelpers';
 import { useSchedule } from '@/lib/api/hooks/auth';
 import type { Country, Dataset, LoadedZone, Ms, ScheduledEvent } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
@@ -26,6 +27,9 @@ import { festProgress, nowNextItems } from '@/lib/live/homeData';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { utcLabel } from '@/lib/map/model';
 import styles from '@/components/live/live.module.css';
+import type { CountryKit } from '@/lib/data/countryKit';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { kitIcon } from '@/lib/prelaunch/kits';
 
 /** Якорі блоків «Трансляції · Країна» і «Зараз і далі» (ціль «Дивитися, що вже йде ↓» у `CountryLive`). */
 export const STREAMS_ID = 'country-streams';
@@ -57,23 +61,49 @@ interface Props {
   hasPass: boolean;
   passWindows: ReturnType<typeof useOfferWindows>;
   getPass: ReturnType<typeof useGetPass>;
+  /** Набір сторінки (повний сайт): розповідь поясу й фото. */
+  kit?: CountryKit;
+  /**
+   * Повний сайт до трансляцій (SPEC-22b, як time2fest.com): «Трансляції - очікуються» (`ExpectedCards`) замість карток
+   * трансляцій країни. Немає — живі картки, як було.
+   */
+  expected?: ReactNode;
+  /** Повний сайт до свята: без «Зараз і далі» (на time2fest.com його немає; у ніч свята — живий блок). */
+  hideNowNext?: boolean;
+  /** Повний сайт: «Того ж часу Новий рік зустрічають» (між «Як святкувати» і питаннями, як на time2fest.com). */
+  neighbours?: ReactNode;
+}
+
+/** Дані «Як святкувати» повного сайту: розповідь поясу (назва блоку — назва сторінки), інакше країни; фото набору. */
+export function countryHowTo(country: Pick<Country, 'name' | 'howTo'>, kit: CountryKit | undefined) {
+  const story = kit?.zoneStory;
+  return {
+    name: story?.title ?? country.name.uk,
+    traditions: story?.traditions ?? country.howTo.traditions,
+    text: story?.text ?? country.howTo.text,
+    gallery: kit?.photo ? [kit.photo] : [],
+  };
 }
 
 export function CountryEvents({
   data, country, minute, chatColumn, mainEvent, zoneId, zone, zoneOptions, recording, liveNow, countdown, countryRows,
   currentStreamId, currentRow, select, addToRoom, nbRows, nbCountdown, nbFilter, changeNbFilter, nbScheduleCount,
-  zoneCountries, hasPass, passWindows, getPass,
+  zoneCountries, hasPass, passWindows, getPass, kit, expected, hideNowNext = false, neighbours,
 }: Props) {
   const tc = useTranslations('country');
   const tStreams = useTranslations('country.streams');
-  // Планшет-портрет (`Tab-P-New`, 2026-11-10): «Зараз і далі» — сіткою карток, як на головній.
-  const tabletPortrait = useTabletPortrait();
   const time = mainEvent ? formatClock(mainEvent.midnightMs) : '';
   const faqItems: FaqItem[] = (['when', 'stamp', 'switch', 'room'] as const).map((id) => ({
     id,
     question: tc(`faq.items.${id}.q`),
-    answer: tc(`faq.items.${id}.a`, { time: mainEvent ? formatClock(mainEvent.midnightMs) : '' }),
+    answer: tc(`faq.items.${id}.${id === 'when' ? faqWhenKey(mainEvent?.midnightMs, minute) : 'a'}`, {
+      time: mainEvent ? formatClock(mainEvent.midnightMs) : '',
+    }),
   }));
+
+  // «Як святкувати» повного сайту (SPEC-22b паритет, як `CountryPage` передстарту): розповідь поясу замість тексту країни,
+  // фото й іконки набору; немає ні тексту, ні карток — блоку немає. Демо — як було.
+  const howTo = countryHowTo(country, kit);
 
   const schedule = useSchedule();
   // «Зараз і далі» — і до півночі, і після (правка власника 2026-11-05: на Азорських островах його не було).
@@ -82,9 +112,26 @@ export function CountryEvents({
   // Пояс глядача — лише після гідратації (статичний HTML збирається в UTC; #418, 2026-12-07).
   const zoneLabel = useHydrated() ? viewerCityLabel() : '';
 
+  const nowNextBlock = (layout: 'carousel' | 'stack' | 'grid', primary = true) => (
+    <NowNext
+      items={nowNext}
+      zoneLabel={zoneLabel}
+      layout={layout}
+      progress={progress}
+      mapHref={layout === 'grid' ? '/countries/' : undefined}
+      onToggleSchedule={passWindows.requestSchedule}
+      scheduleLocked={!hasPass}
+      onScheduleLocked={passWindows.openPassInfoBoard}
+      onGetPass={() => getPass()}
+      id={primary ? NOW_NEXT_ID : undefined}
+      className={styles.pad}
+    />
+  );
+
   return (
     <div className="flex flex-col gap-8 pb-8">
       <div className={cn(styles.pad, 'flex flex-col gap-9')}>
+        {expected ?? (
         <StreamCards
           id={STREAMS_ID}
           heading={
@@ -102,6 +149,7 @@ export function CountryEvents({
           onSelect={select}
           onAddToRoom={addToRoom}
         />
+        )}
         {liveNow ? (
           <StreamCards
             heading={tStreams('othersHeading', { time })}
@@ -127,30 +175,40 @@ export function CountryEvents({
           />
         ) : null}
       </div>
-      {!liveNow && nowNext.length ? (
-        <NowNext
-          items={nowNext}
-          zoneLabel={zoneLabel}
-          layout={chatColumn ? 'carousel' : tabletPortrait ? 'grid' : 'stack'}
-          progress={progress}
-          mapHref={tabletPortrait ? '/countries/' : undefined}
-          onToggleSchedule={passWindows.requestSchedule}
-          scheduleLocked={!hasPass}
-          onScheduleLocked={passWindows.openPassInfoBoard}
-          onGetPass={() => getPass()}
-          id={NOW_NEXT_ID}
+      {!liveNow && !hideNowNext && nowNext.length ? (
+        chatColumn ? (
+          nowNextBlock('carousel')
+        ) : (
+          // Телефон — список, планшет-портрет — сітка; до гідратації в HTML обидва, видно потрібний (`NowNextByScreen`).
+          <NowNextByScreen render={nowNextBlock} />
+        )
+      ) : null}
+      {FULL_SITE_BUILD ? (
+        howTo.text || howTo.traditions.length ? (
+          <HowToCard
+            country={howTo.name}
+            traditions={howTo.traditions}
+            gallery={howTo.gallery}
+            text={howTo.text}
+            variant="full"
+            iconFor={kitIcon}
+            className={styles.pad}
+          />
+        ) : null
+      ) : (
+        <HowToCard
+          country={country.name.uk}
+          traditions={country.howTo.traditions}
+          gallery={country.howTo.gallery}
+          text={country.howTo.text}
+          variant="full"
           className={styles.pad}
         />
-      ) : null}
-      <HowToCard
-        country={country.name.uk}
-        traditions={country.howTo.traditions}
-        gallery={country.howTo.gallery}
-        text={country.howTo.text}
-        variant="full"
-        className={styles.pad}
-      />
-      <Faq items={faqItems} columns={2} className={styles.pad} />
+      )}
+      {neighbours}
+      {/* Повний сайт — вигляд питань time2fest.com (дві незалежні колонки карток); питання про перемикання й кімнату —
+          живі функції, лишаються. Демо — як було. */}
+      <Faq items={faqItems} columns={2} cards={FULL_SITE_BUILD} className={styles.pad} />
     </div>
   );
 }

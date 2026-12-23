@@ -13,8 +13,9 @@ import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { usePrefest, type PrefestSite } from './PrefestContext';
-import p from './PassBlock.module.css';
+// Порядок важливий для перевірки demo-unchanged: спільний prefest.module.css — перед модулем блока, як на master.
 import s from './prefest.module.css';
+import p from './PassBlock.module.css';
 
 const ITEMS = ['i1', 'i2', 'i3', 'i4', 'i5'] as const;
 

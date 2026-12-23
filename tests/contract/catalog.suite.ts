@@ -6,12 +6,16 @@ import type { CountriesFile, ScheduleFile, StreamsFile } from '@/lib/data/types'
 import countriesJson from '@/data/countries.json';
 import scheduleJson from '@/data/schedule.json';
 import streamsJson from '@/data/streams.json';
+import { localizeHowTo } from '@/lib/data/demoLocale';
+import { SITE_UK_STORIES } from '@/lib/data/localeSources';
 
 /** The catalog `data/` yields: the reference the service must equal (AC-64). */
-export function expectedCatalog(): Catalog {
+export function expectedCatalog(siteView = false): Catalog {
+  const countries = countriesJson as unknown as CountriesFile;
   const { chainsByEventId: _chains, ...catalog } = buildDataset(
     scheduleJson as unknown as ScheduleFile,
-    countriesJson as unknown as CountriesFile,
+    // Імітатор читає дані сайту (`getData()`), де uk-розповіді наборів уже накладено (SPEC-22b); сервер — каталог як є.
+    siteView && SITE_UK_STORIES ? localizeHowTo(countries, SITE_UK_STORIES) : countries,
     streamsJson as unknown as StreamsFile,
   );
   void _chains;

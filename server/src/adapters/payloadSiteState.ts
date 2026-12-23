@@ -12,7 +12,7 @@ import { sql } from '@payloadcms/db-postgres';
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from 'payload';
 import type { Payload, PayloadRequest } from 'payload';
 import type { SiteSwitches } from '@time2fest/contracts';
-import { isProductKey, type ProductSelection, type ProductSelections } from '../domain/site/products';
+import { isSaleKey, type ProductSelection, type ProductSelections } from '../domain/site/products';
 import { DEFAULT_SITE_RECORD, type SiteRecord } from '../domain/site/snapshot';
 import { DEFAULT_SWITCHES, TOAST_TIER_KEYS, type PaymentsPause } from '../domain/site/switches';
 import type { Clock } from '../ports';
@@ -61,7 +61,7 @@ function toSelections(v: unknown): ProductSelections {
   if (!isRecord(v)) return {};
   const out: Partial<Record<string, ProductSelection>> = {};
   for (const [key, s] of Object.entries(v)) {
-    if (!isProductKey(key) || !isRecord(s) || !isRecord(s.price)) continue;
+    if (!isSaleKey(key) || !isRecord(s) || !isRecord(s.price)) continue;
     const amount = Number(s.price.amount);
     const priceVersion = Number(s.priceVersion);
     if (typeof s.productId !== 'string' || !Number.isInteger(amount) || s.price.currency !== 'USD' || !Number.isInteger(priceVersion)) continue;

@@ -77,9 +77,16 @@ export function SiteCookieLayer() {
 }
 
 /** «Налаштування cookies» у підвалі: відкриває те саме вікно будь-коли. */
-export function CookieSettingsLink({ className }: { className?: string }) {
+export function CookieSettingsLink({
+  className,
+  optional = PRELAUNCH_OPTIONAL_COOKIES,
+}: {
+  className?: string;
+  /** Необов’язкові категорії вікна; повний сайт передає свої (`SITE_OPTIONAL_COOKIES`, з «Відео з Facebook»). */
+  optional?: readonly (keyof CookieChoices)[];
+}) {
   const t = useTranslations('prelaunch.footer');
-  const openSettings = useCookieSettings(PRELAUNCH_OPTIONAL_COOKIES);
+  const openSettings = useCookieSettings(optional);
   return (
     <button type="button" className={className} onClick={openSettings} data-cookie-settings="">
       {t('cookieSettings')}

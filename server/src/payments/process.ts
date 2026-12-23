@@ -22,6 +22,9 @@
  * SPEC-26: a gift order (a `gifts` row) is never granted to the buyer and skips the buyer's `pass-owned` check; once
  * paid the gift becomes `ready` (the buyer's letter is the consent mail's gift variant). A refund or dispute marks the
  * gift refunded: revoked when not yet activated, else the recipient's pass goes with the existing revoke effect.
+ * SPEC-27: a `tier: 'streamer'` order is a duplicate only for an account that is a streamer by ANOTHER grant (a plain pass
+ * is no reason to refund it). Paid → the tier, then a pass when the account has none. A refund or dispute takes the tier
+ * and this order's pass; an active streamer whose other pass was just revoked gets one under its own grant ([С3]).
  * Emails are never logged.
  */
 import type { GiftsService } from '../gifts/service';
@@ -37,6 +40,7 @@ import { inboxStore, type EventProjection, type InboxRow, type InboxStore } from
 import type { MetaCapi } from './metaCapi';
 import type { Refunds } from './refunds';
 import { wipeEventSubjectData } from './subjectData';
+import type { StreamersService } from '../streamers/service';
 import type { PaymentsService } from './service';
 import { ordersStore, type OrderRow, type OrdersStore } from './store';
 
@@ -60,6 +64,8 @@ export interface ProcessorDeps {
   orders?: OrdersStore;
   /** SPEC-26 gift orders; absent → no order is a gift. */
   gifts?: Pick<GiftsService, 'byOrder' | 'markReady' | 'markRefunded'>;
+  /** SPEC-27; absent → a streamer order throws (stays `received`) and nothing is healed. */
+  streamers?: Pick<StreamersService, 'isStreamer' | 'activatePurchase' | 'refund' | 'ensurePass'>;
   /** Meta Conversions API `Purchase` (2026-12-21): fire-and-forget on a newly paid order; absent → nothing sent. */
   marketing?: Pick<MetaCapi, 'onPaid'>;
 }
@@ -99,11 +105,17 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     return res.rowCount > 0;
   }
 
+  /** Revokes the order's pass; the account that held it stays with a pass while it is an active streamer (SPEC-27 [С3]). */
+  async function revokeOrderPass(orderId: string): Promise<void> {
+    const { pass } = await deps.passes.revokePass(grantRefOf(orderId));
+    if (pass !== null && pass.attachedUserId !== null) await deps.streamers?.ensurePass(pass.attachedUserId);
+  }
+
   /** After commit: alarms, the revoke of the order's pass, the auto-refund call (+ its mail). */
   async function runEffects(order: OrderRow, effects: readonly OrderEffect[]): Promise<void> {
     for (const e of effects) {
       if (e.kind === 'alarm') deps.alarm.raise({ level: 'page', source: 'payments', code: e.code, details: { orderId: order.id } });
-      else if (e.kind === 'revoke') await deps.passes.revokePass(grantRefOf(order.id));
+      else if (e.kind === 'revoke') await revokeOrderPass(order.id);
       else if (e.kind === 'autoRefund') await deps.refunds.requestAutoRefund(order.id);
     }
   }
@@ -124,8 +136,12 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     const gift = deps.gifts === undefined ? null : await deps.gifts.byOrder(order.id);
     let passOwned = false;
     if (gift === null && rank(order.status) < 2 && match.ok && !accountDeleted && order.internal !== 'erased') {
-      const view = await deps.passes.view({ accountId: alive === true ? order.accountId : null, device: order.deviceId ?? '' });
-      passOwned = view.hasPass || (order.email !== null && (await deps.passes.passOwnedByEmail(order.email)));
+      if (order.tier === 'streamer') {
+        passOwned = order.accountId !== null && (await streamersPort().isStreamer(order.accountId, grantRefOf(order.id)));
+      } else {
+        const view = await deps.passes.view({ accountId: alive === true ? order.accountId : null, device: order.deviceId ?? '' });
+        passOwned = view.hasPass || (order.email !== null && (await deps.passes.passOwnedByEmail(order.email)));
+      }
     }
     const out = await deps.payments.transition(order.id, { type: 'checkout.completed', mismatch: !match.ok, passOwned, accountDeleted }, (row) => ({
       paidAt: p.createdAt,
@@ -152,8 +168,8 @@ export function createProcessor(deps: ProcessorDeps): Processor {
       if (out.changed) reportPurchase(row);
       await deps.consentMail.send(row.id);
     } else if (row.status === 'paid' && row.internal === null) {
-      const granted = await grant(row, alive === true);
-      if (out.changed) metric('payments.checkouts', 'paid');
+      const granted = row.tier === 'streamer' ? await grantStreamer(q, row, alive === true) : await grant(row, alive === true);
+      if (out.changed) metric('payments.checkouts', row.tier === 'streamer' ? 'paid-streamer' : 'paid');
       // SPEC-19 W11: once per order — on the committed transition, or on the grant that heals a crash after it.
       if (granted.ok && (out.changed || granted.created)) await publishOrderChanged(deps.events, deps.log, row, 'paid');
       if (granted.ok && out.changed) reportPurchase(row);
@@ -186,6 +202,32 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     return { ok: res.pass.revokedAt === null, created: res.created };
   }
 
+  const streamersPort = (): NonNullable<ProcessorDeps['streamers']> => {
+    if (deps.streamers === undefined) throw new Error('payments: a streamer order without the streamers port');
+    return deps.streamers;
+  };
+
+  /** SPEC-27 AC-1: the tier and (when the account has none) the pass, idempotent by `grantRef`; a second grant of a streamer is refunded. */
+  async function grantStreamer(q: RightsDb, row: OrderRow, accountAlive: boolean): Promise<{ ok: boolean; created: boolean }> {
+    if (row.accountId === null || !accountAlive) throw new Error('payments: paid streamer order without an account');
+    const grantRef = grantRefOf(row.id);
+    const outcome = await streamersPort().activatePurchase({ accountId: row.accountId, grantRef, at: row.paidAt ?? deps.now() });
+    if (outcome === 'owned') {
+      if (await deps.payments.flagRefund(row.id, 'pass-owned')) {
+        metric('payments.checkouts', 'refund-needed:pass-owned');
+        await deps.refunds.requestAutoRefund(row.id);
+      }
+      return { ok: false, created: false };
+    }
+    // A refund that raced the activation found no tier to take: it is taken here.
+    if ((await orders.byId(q, row.id))?.status === 'refunded') {
+      await streamersPort().refund(grantRef);
+      await revokeOrderPass(row.id);
+      return { ok: false, created: false };
+    }
+    return { ok: outcome !== 'revoked', created: outcome === 'activated' };
+  }
+
   /** `refund.created` / `dispute.created` (W20): `refunded` under the row lock, then revoke / alarm after commit. */
   async function refundedOrDisputed(order: OrderRow, p: EventProjection): Promise<OrderRow> {
     const type = p.eventType === 'dispute.created' ? 'dispute.created' : 'refund.created';
@@ -197,9 +239,11 @@ export function createProcessor(deps: ProcessorDeps): Processor {
     // SPEC-26 AC-11: before the revoke, so a claim racing it sees the refund after its grant and revokes its own pass;
     // the gift link stops, or (once activated) the revoke below takes the recipient's pass.
     if (out.row.status === 'refunded' && deps.gifts !== undefined) await deps.gifts.markRefunded(out.row.id, out.row.refundedAt ?? p.createdAt);
+    // SPEC-27: the tier first, so the revoke below does not give the refunded account a new pass.
+    if (out.row.status === 'refunded' && out.row.tier === 'streamer') await streamersPort().refund(grantRefOf(out.row.id));
     await runEffects(out.row, out.effects);
     // Healing a crash after the commit: the pass of a refunded order is revoked again (idempotent).
-    if (!out.changed && out.row.status === 'refunded') await deps.passes.revokePass(grantRefOf(out.row.id));
+    if (!out.changed && out.row.status === 'refunded') await revokeOrderPass(out.row.id);
     if (out.changed) metric('payments.refunds', type === 'dispute.created' ? 'disputed' : 'refunded');
     if (out.changed && out.row.status === 'refunded') await publishOrderChanged(deps.events, deps.log, out.row, 'refunded');
     return out.row;

@@ -2,7 +2,7 @@
 // Єдине місце конфігурації інфраструктури Cloudflare: середовища, захищені хости, винятки шляхів.
 
 /** Хости робочого домену: скрипт не змінює нічого, що їх стосується, без `--allow-main-domain`. */
-export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com', 'o.time2fest.com'];
+export const MAIN_HOSTS = ['time2fest.com', 'www.time2fest.com', 'admin.time2fest.com', 'o.time2fest.com', 'rt.time2fest.com'];
 
 /** Хост робочого сайту, на який рядок з `mainDomain: true` теж поширюється (Worker `t2f-prelaunch`, SPEC-17 AC-57). */
 export const MAIN_SITE_HOST = 'time2fest.com';
@@ -57,13 +57,15 @@ export const ENVS = {
   // `mainDomain: true` — середовище входить у бажаний стан лише з `--allow-main-domain` (`envNamesFor`); без прапорця
   // його тунель і DNS не чіпаються, а правила, що його називають, guard не дасть змінити (усі його хости — у MAIN_HOSTS).
   // `adminHost` з'являється в DNS/ingress лише разом із застосунком Access (`--with-access`, крок 6).
-  // Realtime робочого середовища — окремим кроком (ще не вирішено).
   production: {
     siteHost: 'time2fest.com',
     tunnelHost: 'o.time2fest.com',
     tunnelName: 't2f-production',
     originService: 'http://server:3000',
     adminHost: 'admin.time2fest.com',
+    // Realtime робочого середовища (SPEC-22b, згода власника 21.12): Centrifugo вузла production, клієнтський порт.
+    realtimeHost: 'rt.time2fest.com',
+    realtimeService: 'http://centrifugo:8000',
     underAttack: false,
     mainDomain: true,
   },
