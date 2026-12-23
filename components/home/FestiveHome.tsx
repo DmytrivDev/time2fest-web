@@ -31,6 +31,7 @@ import { buildSiteValue } from '@/lib/prelaunch/siteValue';
 import p from '@/components/prefest/prefest.module.css';
 import h from '@/components/prefest/PrefestHero.module.css';
 import f from './FestiveHome.module.css';
+import fs from './festiveSchedule.module.css';
 
 /** Адреси повного сайту — шлях без мови: `next/link` сам додає `basePath` збірки. */
 const ownPath = (path: string) => (path.startsWith('/') ? path : `/${path}`);
@@ -59,8 +60,11 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
     <PrefestProvider model={value.model} data={value.data} site={prefestSite}>
       {/* `data-locale` — як у мовному дереві time2fest.com: ширина, каруселі й стрічки блоків — його вигляду. */}
       <div className={cn(p.page, f.sections)} data-locale={site.locale} data-festive-sections="">
-        <div data-section="schedule">
-          <ScheduleRail />
+        {/* Без наїзду на «Зараз і далі» (на time2fest.com рейка заходить на героя): відступ — як між блоками (`.sec`). */}
+        <div data-section="schedule" className={p.sec}>
+          <div className={fs.flat}>
+            <ScheduleRail />
+          </div>
         </div>
         <div data-section="what">
           <WhatIs />
