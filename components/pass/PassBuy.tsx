@@ -658,7 +658,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           {streamer ? ts('successTitle') : t('successTitle')}
         </h3>
       </div>
-      <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={s.ticket}>
+      <div role="img" aria-label={streamer ? (name ? ts('ticketLabel', { name }) : ts('ticketLabelNoName')) : name ? t('ticketLabel', { name }) : t('ticketLabelNoName')} className={cn(s.ticket, streamer && s.ticketStreamer)}>
         <div className={s.ticketMain}>
           <span className={s.ticketBrand}>{t('ticketBrand')}</span>
           <span className={s.ticketName}>{streamer ? ts('ticketName') : t('ticketName')}</span>
@@ -670,7 +670,7 @@ function Success({ variant, onDone, onCodeSent }: { variant: PassBuyVariant; onD
           )}
         </div>
         <div aria-hidden="true" className={s.ticketStub}>
-          <span className={s.ticketStar}>★</span>
+          <span className={s.ticketStar}>{streamer ? <Icon name="broadcast" size={32} /> : '★'}</span>
           <span className={s.ticketSeason}>{t('ticketSeason')}</span>
           <span className={s.ticketYear}>2026/27</span>
         </div>
