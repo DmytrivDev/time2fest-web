@@ -97,7 +97,8 @@ describe('css module order on one element', () => {
     expect(parseSelector('div > .a:hover::before').spec).toEqual([0, 2, 2]);
     expect(parseSelector('.a:has(> img)').spec).toEqual([0, 1, 1]);
     expect(parseSelector('a[href^="x y"]').spec).toEqual([0, 1, 1]);
-    expect(parseSelector('.\\!block').subject.classes).toEqual(['!block']);
+    // Not a Tailwind utility name: Tailwind scans the repo, and a real one here would add a rule to the demo CSS.
+    expect(parseSelector('.\\!t2fzq').subject.classes).toEqual(['!t2fzq']);
     expect(parseSelector('.a &')).toBeNull();
     expect(parseSelector('svg|a')).toBeNull();
   });
