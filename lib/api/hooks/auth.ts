@@ -81,7 +81,7 @@ export const profileResource = createResource<Profile, Profile>(() => {
   return {
     load: async () => {
       const r = await svc.get();
-      if (r.ok) seen(r.value);
+      if (r.ok) seen(svc.peek?.() ?? r.value); // a slow answer must not undo a nick saved meanwhile
       return r;
     },
     subscribe: svc.subscribe
