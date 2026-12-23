@@ -5,7 +5,7 @@
  * `(live)`-макета, поточне джерело ланцюжка, `muted` і «людина вмикала звук у цьому сеансі».
  * Сторінки не рендерять плеєр: вони ставлять `PlayerSlot`, а `PlayerHost` сідає над ним.
  */
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { emit } from '@/lib/events/bus';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import type { SourceErrorCode } from '@time2fest/contracts';
@@ -357,36 +357,43 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const setChainNow = useCallback((input: PlayerChainInput | null) => {
+      const prev = chainRef.current;
+      if (!input) {
+        if (prev) {
+          chainRef.current = null;
+          setChainState(null);
+        }
+        return;
+      }
+      if (
+        prev &&
+        prev.eventId === input.eventId &&
+        prev.preferredSourceId === input.preferredSourceId &&
+        !!prev.waitForPreferred === !!input.waitForPreferred &&
+        sameSources(prev.sources, input.sources)
+      )
+        return;
+      if (!prev || prev.eventId !== input.eventId) {
+        setFailed([]);
+        setLastSwitch(null);
+      } else if (input.preferredSourceId && input.preferredSourceId !== prev.preferredSourceId) {
+        // Людина сама обрала джерело: даємо йому ще одну спробу й прибираємо повідомлення про автоперемикання.
+        const id = input.preferredSourceId;
+        setFailed((f) => (f.includes(id) ? f.filter((x) => x !== id) : f));
+        setLastSwitch(null);
+      }
+      chainRef.current = input;
+      setChainState(input);
+  }, []);
+
   const actions = useMemo<PlayerActions>(
     () => ({
+      // Переходом (2026-12-23), як і слот: перший ланцюжок ставиться одразу після гідратації, і звичайне оновлення
+      // контексту відкинуло б серверний HTML ще не гідратованих меж `Suspense` (див. `registerSlot`). Усі стани вибору
+      // (ланцюжок, відмови, повідомлення про перемикання) — в одному переході, тож проміжного стану немає.
       setChain(input) {
-        const prev = chainRef.current;
-        if (!input) {
-          if (prev) {
-            chainRef.current = null;
-            setChainState(null);
-          }
-          return;
-        }
-        if (
-          prev &&
-          prev.eventId === input.eventId &&
-          prev.preferredSourceId === input.preferredSourceId &&
-          !!prev.waitForPreferred === !!input.waitForPreferred &&
-          sameSources(prev.sources, input.sources)
-        )
-          return;
-        if (!prev || prev.eventId !== input.eventId) {
-          setFailed([]);
-          setLastSwitch(null);
-        } else if (input.preferredSourceId && input.preferredSourceId !== prev.preferredSourceId) {
-          // Людина сама обрала джерело: даємо йому ще одну спробу й прибираємо повідомлення про автоперемикання.
-          const id = input.preferredSourceId;
-          setFailed((f) => (f.includes(id) ? f.filter((x) => x !== id) : f));
-          setLastSwitch(null);
-        }
-        chainRef.current = input;
-        setChainState(input);
+        startTransition(() => setChainNow(input));
       },
       setFacebookConsent(granted) {
         setFacebookConsentState(granted);
@@ -417,16 +424,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return handleRef.current?.isAudible() ?? false;
       },
     }),
-    [],
+    [setChainNow],
   );
 
+  // Слот — переходом (2026-12-23): слот реєструється під час гідратації, і звичайне оновлення контексту змусило б React
+  // відкинути серверний HTML ще не гідратованих меж `Suspense` нижче (блоки сторінки країни, чий шматок JS ще в дорозі) і
+  // показати їхні заповнювачі — сторінка «стрибала» (CLS 0.4–0.8 на телефоні). Перехід React відкладає, доки межі не
+  // гідратуються; хост плеєра однаково чекає часу й ланцюжка.
   const registerSlot = useCallback((id: PlayerSlotId, el: HTMLElement) => {
     slotsRef.current.set(id, el);
     // Хост сидить над слотом `main` (кімната — та сама позиція іншим місцем, US3).
-    setSlotElement(slotsRef.current.get('main') ?? null);
+    startTransition(() => setSlotElement(slotsRef.current.get('main') ?? null));
     return () => {
       if (slotsRef.current.get(id) === el) slotsRef.current.delete(id);
-      setSlotElement(slotsRef.current.get('main') ?? null);
+      startTransition(() => setSlotElement(slotsRef.current.get('main') ?? null));
     };
   }, []);
 
