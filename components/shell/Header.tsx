@@ -63,8 +63,8 @@ export interface HeaderProps {
   /** До свята: закріплена шапка `SiteHeader` замість `HeaderDock` (плеєра, під яким вона ховається, ще немає). */
   ownDock?: boolean;
   /** Демо: годинник «Машини часу»; без обробника відкриває своє бічне вікно. */
-  onTimeMachineClick?: () => void;
-  timeMachineOpen?: boolean;
+  onDemoClockClick?: () => void;
+  demoClockOpen?: boolean;
   /**
    * Свято штампа (дошки `Desk-Stamp-Header` / `Phone-Stamp-Header`, 2026-11-12): шапка ≈ 10 с золота в межах своєї висоти;
    * лого, навігація, годинник, «Сказати тост», «Пас» і (телефон) меню гаснуть, капсула «моє» лишається — туди летить штамп.
@@ -105,8 +105,8 @@ export function Header({
   onNotificationsClick,
   notificationsOpen,
   ownDock = false,
-  onTimeMachineClick,
-  timeMachineOpen,
+  onDemoClockClick,
+  demoClockOpen,
   celebration = null,
   onCelebrationHold,
   avatarGlow = false,
@@ -214,7 +214,7 @@ export function Header({
 
         {/* Демо: «Машина часу» — перша дія праворуч (власник 2026-11-11). */}
         {IS_DEMO_BUILD && DemoClock ? (
-          <DemoClock onClick={onTimeMachineClick} open={timeMachineOpen} className={cn('t2f-focus', styles.icon, styles.clock)} />
+          <DemoClock onClick={onDemoClockClick} open={demoClockOpen} className={cn('t2f-focus', styles.icon, styles.clock)} />
         ) : null}
 
         {/* «Сказати тост» — лише поки свято йде (2026-11-13): вікно тосту на місці чату; без вікон — «Тости світу». */}

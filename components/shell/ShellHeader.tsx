@@ -109,8 +109,8 @@ export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: 
       onSignInClick={onSignInClick}
       onPassClick={onPassClick}
       onToastClick={() => openToast()}
-      onTimeMachineClick={IS_DEMO_BUILD ? toggleTimeMachine : undefined}
-      timeMachineOpen={timeOpen}
+      onDemoClockClick={IS_DEMO_BUILD ? toggleTimeMachine : undefined}
+      demoClockOpen={timeOpen}
       notifications={heldCount ?? undefined}
       celebration={
         cel.celebration

@@ -520,7 +520,7 @@
 }
 
 /* Мови в меню — посилання (на сайті свята — кнопки): підпис по центру клітинки, клітинки однакові. */
-.menuLang {
+.menuLang.menuLang {
   display: inline-flex;
   flex: 1 1 0;
   align-items: center;
