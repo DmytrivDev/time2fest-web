@@ -132,7 +132,7 @@ export async function refreshWeather(kv: WeatherKv, deps: WeatherDeps, all: Plac
   if (health.downSince === null) health = afterRun(health, await batch(due, met), now);
   else if (deps.backupKey) await batch(due, backup);
   if (refused) deps.log(`weather: refused ${refused}`);
-  if (deps.backupKey && health.downSince === null && now - health.backupAt >= BACKUP_CHECK_MS) {
+  if (deps.backupKey && before.downSince === null && health.downSince === null && now - health.backupAt >= BACKUP_CHECK_MS) {
     // Щоденна проба запасного на місці, яке зараз не оновлювали: у файл її дані не йдуть.
     refused = 0;
     const key = keys.find((k) => !got[k]);
