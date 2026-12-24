@@ -37,10 +37,11 @@
 .head:hover {
   background: var(--color-surface-raised);
 }
+/* Ті самі розміри, що в `.t2f-zm-sw` (`ZoneMap.css`): вигляд не залежить від порядку файлів стилів. */
 .sw {
-  width: 28px;
-  height: 18px;
-  border-radius: 6px;
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
 }
 .time {
   display: inline-grid;

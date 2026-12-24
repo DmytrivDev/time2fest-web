@@ -80,7 +80,7 @@
 }
 .facts ul {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 40px;
+  gap: 12px;
 }
 @media (max-width: 767.98px) {
   .facts.facts.facts {
@@ -88,6 +88,5 @@
   }
   .facts ul {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
   }
 }
