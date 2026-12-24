@@ -137,7 +137,7 @@ const SAME_LOOK = /^\.[\w-]+_sw\{border-radius:(?:\.375rem;width:1\.75rem;height
  * One header and one menu (2026-12-24): styles of the deleted second menu are gone, and the shared rules lost its selectors.
  * No element uses these classes.
  */
-const OLD_MENU = /_(?:langDesktop|menuWrap|menuPop|menuPopOpen|menuSheet|menuLangTitle)\b/;
+const OLD_MENU = /_(?:langDesktop|menuWrap|menuPop|menuPopOpen|menuSheet|menuLangTitle|menuContent|menuSocial)\b/;
 const WITHOUT_OLD_MENU =
   /^(?:\.[\w-]+_langWrap\{position:relative\}|@media \(prefers-reduced-motion:reduce\) \.[\w-]+_langPop,\.[\w-]+_langPopOpen,\.[\w-]+_langChevron,\.[\w-]+_hint\{transition:none\})$/;
 

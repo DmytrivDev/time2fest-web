@@ -519,28 +519,6 @@
   }
 }
 
-/* Мови в меню — посилання (на сайті свята — кнопки): підпис по центру клітинки, клітинки однакові. */
-.menuLang.menuLang {
-  display: inline-flex;
-  flex: 1 1 0;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  text-align: center;
-  text-decoration: none;
-}
-
-/* Меню — колонка на всю висоту панелі: пункти вгорі, ряд значків (пошта й соцмережі, як у підвалі) — притиснутий до
-   низу, по лівому краю, з тим самим відступом, що й пункти (12 px рядка). */
-.menuContent {
-  min-height: 100%;
-}
-.menuSocial.menuSocial {
-  justify-content: flex-start;
-  margin: auto 0 4px;
-  padding: 18px 12px 0;
-}
-
 /* Соцмережі в підвалі — значки (рішення власника 2026-11-19): кругла кнопка 36, підпис — aria-label. */
 .social.social {
   gap: 8px;
