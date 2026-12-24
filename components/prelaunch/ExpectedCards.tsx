@@ -5,7 +5,7 @@
  * сайту свята (`components/live/StreamCards`, стилі `streamCards.module.css`), — зображення згори, мітка «Очікується»
  * в куті, назва, «Головне святкування · 01:00». Замість мініатюри відео — фото місця чи країни з відкритою ліцензією
  * (`data/prelaunch/media.json`: `city:<id>`, потім `country:<ISO>`); поки фото немає — наявна листівка країни. Країни, де
- * трансляцій не показуємо (Росія, Білорусь), — наявна картка «Лише відлік». Без кнопок і посилань: до запуску дивитися ще
+ * трансляцій не показуємо (Росія, Білорусь), — картка «Лише відлік» з тим самим фото (рішення власника 2026-12-24). Без кнопок і посилань: до запуску дивитися ще
  * нічого; мовника як плеєр не обіцяємо.
  * Повний сайт (SPEC-22b) ставить цей самий блок на сторінку країни до свята й поки в країни немає трансляцій
  * (`components/country/CountryPrefest`).
@@ -61,8 +61,8 @@ export function ExpectedCards({
   const time = formatClock(streamStartAt(midnightMs));
 
   const thumb = (kind: ExpectedKind | null) => (
-    <span className={s.thumb} aria-hidden={photo && kind !== 'countdown' ? undefined : true}>
-      {photo && kind !== 'countdown' ? (
+    <span className={s.thumb} aria-hidden={photo ? undefined : true}>
+      {photo ? (
         // eslint-disable-next-line @next/next/no-img-element -- статичний експорт
         <img
           src={photo.src}

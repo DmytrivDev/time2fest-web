@@ -50,12 +50,20 @@ import s from './streamCards.module.css';
 
 const SLIDE = ':scope > li';
 
+/** Фото обкладинки й точка фокусу у %. */
+export interface CoverPhoto {
+  src: string;
+  position?: { x: number; y: number };
+}
+
 /** Країна поясу без трансляції: обкладинка з «Відлік», посилання на сторінку країни. */
 export interface CountdownCountry {
   iso: string;
   name: string;
   flagCode: string;
   illustrationId: string;
+  /** Фото місця (набір країни) - обкладинка картки; без нього (демо) - намальована листівка. */
+  photo?: CoverPhoto;
   /** Місто головної події («Мадрид»). */
   city: string;
   href: string;
@@ -315,7 +323,18 @@ function CoverCard({ c, phone }: { c: CountdownCountry; phone: boolean }) {
   const label = c.zoneId ? quietLabel(c.iso, c.zoneId, c.midnightMs, now) : 'countdown';
   const cover = (
     <span className={s.thumb} aria-hidden="true">
-      <PostcardArt illustrationId={c.illustrationId} fill className={s.coverArt} />
+      {c.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element -- статичний експорт
+        <img
+          src={c.photo.src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          style={c.photo.position ? { objectPosition: `${c.photo.position.x}% ${c.photo.position.y}%` } : undefined}
+        />
+      ) : (
+        <PostcardArt illustrationId={c.illustrationId} fill className={s.coverArt} />
+      )}
       <span className={s.coverTag}>
         <Icon name="clock" size={14} />
         {t('countdownTag')}

@@ -5,7 +5,7 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import type { EventFilterValue } from '@/components/live/EventFilter';
-import type { CountdownCountry } from '@/components/live/StreamCards';
+import type { CountdownCountry, CoverPhoto } from '@/components/live/StreamCards';
 import type { useOfferWindows } from '@/components/offers/useOfferWindows';
 import type { Dataset, Ms, ScheduledEvent } from '@/lib/data/types';
 import { countryMainEvent, countryStreamRows, zoneStreamRows, type StreamRowData } from '@/lib/live/countryData';
@@ -25,9 +25,11 @@ interface Args {
   addToRoom: (row: StreamRowData) => void;
   hasPass: boolean;
   passWindows: ReturnType<typeof useOfferWindows>;
+  /** Фото інших країн поясу за ISO (повний сайт, `CountryKit.zonePhotos`); демо - немає. */
+  photos?: Readonly<Record<string, CoverPhoto>>;
 }
 
-export function useCountryStreams({ data, iso, zoneId, cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows }: Args) {
+export function useCountryStreams({ data, iso, zoneId, cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows, photos }: Args) {
   const countryRows = useMemo(() => {
     const rows = zoneId ? countryStreamRows(data, iso, zoneId, minute) : [];
     return cityIds ? rows.filter((r) => cityIds.includes(data.eventsById.get(r.eventId)?.cityId ?? '')) : rows;
@@ -71,9 +73,10 @@ export function useCountryStreams({ data, iso, zoneId, cityIds, minute, mainEven
           href: countryHref(c, { zoneId }),
           midnightMs: ev?.midnightMs ?? 0,
           zoneId,
+          ...(photos?.[c.iso] ? { photo: photos[c.iso] } : {}),
         };
       });
-  }, [data, iso, zoneId, minute]);
+  }, [data, iso, zoneId, minute, photos]);
   const inSched = useCallback(
     (eventId: string | undefined) => !!eventId && countryZoneEvents(eventId).some((id) => schedule.includes(id)),
     [schedule],

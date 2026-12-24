@@ -135,7 +135,7 @@ export function CountryLive({
   const getPass = useGetPass();
 
   const { countryRows, streams, nbFilter, nbRows, nbCountdown, nbScheduleCount, changeNbFilter, pickerRows } =
-    useCountryStreams({ data, iso, zoneId, cityIds: page?.cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows });
+    useCountryStreams({ data, iso, zoneId, cityIds: page?.cityIds, minute, mainEvent, select, addToRoom, hasPass, passWindows, photos: kit?.zonePhotos });
   const recording = !!shownEvent && known && eventStatus(now, shownEvent) === 'recording';
   const after = !!mainEvent && known && now >= stampGrantedAt(mainEvent.midnightMs);
   // Повний сайт (SPEC-22b паритет): до свята чи поки в країни немає трансляцій — сторінка як на time2fest.com (крихти, ряд

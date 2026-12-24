@@ -7,7 +7,8 @@
 import mediaJson from '@/data/prelaunch/media.json';
 import type { Locale } from '@/i18n/locales';
 import type { ExpectedKind } from '@/components/map/mapPrefest';
-import { pageInOf, type CountryPageModel } from '@/lib/pages/countryPages';
+import { getData } from '@/lib/data/load';
+import { countryPagesOf, pageInOf, pageOfZone, type CountryPageModel } from '@/lib/pages/countryPages';
 import { expectedKinds } from '@/lib/prelaunch/broadcastStatus';
 import { unitKey } from '@/lib/prelaunch/kits';
 import { siteData } from '@/lib/prelaunch/siteData';
@@ -30,6 +31,8 @@ export interface CountryKit {
   zoneStory?: { title: string; text: string; traditions: HowTo['traditions'] };
   /** Фото одиниці (пояс; для основної сторінки — і країни); чужого міста не показуємо. */
   photo?: KitPhoto;
+  /** Фото інших країн того ж поясу за ISO - обкладинки «Ще о … · інші країни поясу» для країн без трансляції. */
+  zonePhotos: Readonly<Record<string, { src: string; position?: { x: number; y: number } }>>;
   /** Форма «у країні» мовою сторінки (`content/prelaunch/in-country.json`) — заголовок «Новий рік у Японії». */
   countryIn?: string;
   /** Неосновна сторінка: форма «у регіоні/місті» (`regions.json` / `zone-in.json`) — власний заголовок сторінки. */
@@ -65,6 +68,23 @@ function altOf(item: MediaItem, locale: Locale, fallback: string): string {
   return typeof alt === 'string' ? alt : (alt[locale] ?? alt.en ?? fallback);
 }
 
+/** Фото одиниці сторінки: пояс (регіон), для основної сторінки - і країни. */
+const unitPhoto = (iso: string, page: CountryPageModel): MediaItem | undefined =>
+  MEDIA[`country:${page.unitKey}`] ?? (page.main ? MEDIA[`country:${iso}`] : undefined);
+
+/** Фото інших країн поясу: фото їхньої сторінки в цьому поясі; одиниця без фото - фото країни. */
+function zonePhotos(zoneId: string, exceptIso: string): CountryKit['zonePhotos'] {
+  const data = getData();
+  const out: Record<string, { src: string; position?: { x: number; y: number } }> = {};
+  for (const c of data.countries) {
+    if (c.iso === exceptIso || !c.zoneIds.includes(zoneId)) continue;
+    const page = pageOfZone(countryPagesOf(data, c), zoneId);
+    const item = (page && unitPhoto(c.iso, page)) ?? MEDIA[`country:${c.iso}`];
+    if (item) out[c.iso] = { src: item.src, ...(item.position ? { position: item.position } : {}) };
+  }
+  return out;
+}
+
 /**
  * Набір сторінки `page` країни `iso` мовою `locale`. `pageTitle` — назва сторінки (місто поясу чи регіон), `countryName` —
  * назва країни (запасний `alt` фото).
@@ -83,8 +103,9 @@ export function countryKit(
   const story = mainZone ? undefined : site.stories[unitKey(iso, page.zoneId, unitRegion)];
   const countryIn = site.names?.countriesIn?.[iso] ?? site.inCountryUk?.[iso];
   const pageIn = mainZone ? undefined : pageInOf(page, locale);
-  const item = MEDIA[`country:${page.unitKey}`] ?? (mainZone ? MEDIA[`country:${iso}`] : undefined);
+  const item = unitPhoto(iso, page);
   return {
+    zonePhotos: zonePhotos(page.zoneId, iso),
     expectedKinds: page.zoneMain ? expectedKinds(iso, page.zoneId) : [],
     ...(countryIn ? { countryIn } : {}),
     ...(pageIn ? { pageIn } : {}),
