@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/components/primitives/cn';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { PREFEST } from '@/lib/site/status';
-import { weatherKey } from '@/lib/weather/kinds';
+import { weatherKey, type WeatherRow } from '@/lib/weather/kinds';
 import { formatTemp, usesFahrenheit, useWeather } from '@/lib/weather/useWeather';
 import { WeatherIcon } from './WeatherIcon';
 import s from './weather.module.css';
@@ -17,6 +17,11 @@ export interface WeatherPlace {
   cityId?: string;
 }
 
+/** Погода місця; демо - завжди `null`. */
+export function usePlaceWeather(place: WeatherPlace | undefined): WeatherRow | null {
+  return useWeather(SITE && place ? weatherKey(place.iso, place.zoneId, place.cityId) : undefined);
+}
+
 /**
  * Погода місця зараз - на сцені відліку, ніколи поверх відео (правила YouTube). `scene` - кут сцени поруч із «на весь екран»,
  * `corner` - той самий кут без цієї кнопки, `tv` - режим вечірки (лише значок і температура). На картках «Зараз і далі» погоди
@@ -24,7 +29,7 @@ export interface WeatherPlace {
  */
 export function SceneWeather({ place, look = 'scene' }: { place: WeatherPlace | undefined; look?: 'scene' | 'corner' | 'tv' }) {
   const t = useTranslations('weather');
-  const row = useWeather(SITE && place ? weatherKey(place.iso, place.zoneId, place.cityId) : undefined);
+  const row = usePlaceWeather(place);
   if (!row) return null;
   const [tempC, kind] = row;
   const temp = formatTemp(tempC, usesFahrenheit());

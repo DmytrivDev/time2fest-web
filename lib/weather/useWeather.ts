@@ -2,21 +2,31 @@
 
 import { useEffect, useState } from 'react';
 import { hostConfig } from '@/lib/site/hostConfig';
-import { WEATHER_MAX_AGE_S, type WeatherFile, type WeatherRow } from './kinds';
+import { WEATHER_KINDS, WEATHER_MAX_AGE_S, type WeatherFile, type WeatherKind, type WeatherRow } from './kinds';
 
 const URL_PATH = '/weather.json';
-const REFRESH_MS = 15 * 60_000;
+/** Збір закінчується близько :50, тож відкрита вкладка має нові дані до півночі. */
+const REFRESH_MS = 10 * 60_000;
 
 let file: WeatherFile | null = null;
 let loadedAt = 0;
 let pending: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
+/** Перегляд ефектів, лише на тестовому сайті: `?weather=heavy-snow`. */
+function trial(): WeatherKind | undefined {
+  if (hostConfig().hostClass !== 'rehearsal') return undefined;
+  const v = new URLSearchParams(window.location.search).get('weather');
+  return WEATHER_KINDS.find((k) => k === v);
+}
+
 function load(): Promise<void> {
   pending ??= fetch(URL_PATH)
     .then((r) => (r.ok ? (r.json() as Promise<WeatherFile>) : null))
     .then((f) => {
-      if (f?.v === 1 && f.places) file = f;
+      if (f?.v !== 1 || !f.places) return;
+      const kind = trial();
+      file = kind ? { v: 1, places: Object.fromEntries(Object.entries(f.places).map(([k, [temp, , at]]) => [k, [temp, kind, at]])) } : f;
     })
     .catch(() => undefined)
     .finally(() => {
@@ -27,7 +37,7 @@ function load(): Promise<void> {
   return pending;
 }
 
-/** Погода місця (`weatherKey`); `null` - ще немає, немає зовсім чи застаріла. Один запит на сторінку, далі раз на 15 хв. */
+/** Погода місця (`weatherKey`); `null` - ще немає, немає зовсім чи застаріла. Один запит на сторінку, далі раз на 10 хв. */
 export function useWeather(key: string | undefined): WeatherRow | null {
   // Коли востаннє звіряли з годинником: рендер часу не читає.
   const [checkedAt, setCheckedAt] = useState(0);

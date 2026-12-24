@@ -1,7 +1,7 @@
 // Погода на сценах (weather.ts): cron збирає MET Norway у KV, `/weather.json` віддає; збій сервісу не псує наявного.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BATCH, WEATHER_KEY, WEATHER_UA, parseNow, refreshWeather, serveWeather, type WeatherKv } from '../src/weather';
+import { BATCH, WEATHER_KEY, WEATHER_UA, forecastHour, keyOffsetMin, lastRefreshMs, parseNow, refreshWeather, serveWeather, type WeatherKv } from '../src/weather';
 
 const body = (t: number, symbol: string) =>
   `{"type":"Feature","geometry":{},"properties":{"meta":{"units":{"air_temperature":"celsius"}},"timeseries":[{"time":"2026-12-24T19:00:00Z","data":{"instant":{"details":{"air_pressure_at_sea_level":1010.1,"air_temperature":${t},"cloud_area_fraction":99.0}},"next_12_hours":{"summary":{"symbol_code":"fog"},"details":{}},"next_1_hours":{"summary":{"symbol_code":"${symbol}"},"details":{"precipitation_amount":0.0}}}}]}}`;
@@ -24,7 +24,24 @@ describe('погода: збір', () => {
     expect(parseNow('<html>')).toBeNull();
   });
 
-  it('перший раз - щохвилини партіями, далі - раз на 5 хв і лише давні місця', async () => {
+  it('рядок на задану годину, а немає такого - перший', () => {
+    const two = body(1, 'rain').replace(']}}', `,{"time":"2026-12-24T20:00:00Z","data":{"instant":{"details":{"air_temperature":-2.0}},"next_1_hours":{"summary":{"symbol_code":"snow"}}}}]}}`);
+    expect(parseNow(two, '2026-12-24T20:00:00Z')).toEqual([-2, 'snow']);
+    expect(parseNow(two, '2026-12-24T23:00:00Z')).toEqual([1, 'rain']);
+  });
+
+  it('оновлення - о :40 за місцевим часом, прогноз - на найближчу годину', () => {
+    expect([keyOffsetMin('NP@utc+0545'), keyOffsetMin('CA@utc-0330#x'), keyOffsetMin('GB@utc+0000')]).toEqual([345, -210, 0]);
+    const iso = (ms: number) => new Date(ms).toISOString().slice(11, 16);
+    const at = Date.UTC(2026, 11, 31, 18, 12);
+    expect(iso(lastRefreshMs(at, 0))).toBe('17:40');
+    expect(iso(lastRefreshMs(at, 330))).toBe('18:10'); // Індія: 23:40
+    expect(iso(lastRefreshMs(at, 345))).toBe('17:55'); // Непал: 23:40
+    expect(forecastHour(Date.UTC(2026, 11, 31, 21, 45))).toBe('2026-12-31T22:00:00Z');
+    expect(forecastHour(Date.UTC(2026, 11, 31, 18, 12))).toBe('2026-12-31T18:00:00Z');
+  });
+
+  it('перший раз - одразу партіями, далі - лише з :40, місце раз на годину', async () => {
     const kv = new Kv();
     const calls: RequestInit[] = [];
     let now = T0 + 60_000;
@@ -40,12 +57,10 @@ describe('погода: збір', () => {
     now += 60_000;
     expect(await refreshWeather(kv, deps, PLACES)).toBe(40 - BATCH);
     expect(new Headers(calls[0]!.headers).get('User-Agent')).toBe(WEATHER_UA);
-    now = T0 + 5 * 60_000;
-    expect(await refreshWeather(kv, deps, PLACES)).toBe(0);
-    now = T0 + 60 * 60_000;
-    expect(await refreshWeather(kv, deps, PLACES)).toBe(BATCH);
-    now += 60_000;
-    expect(await refreshWeather(kv, deps, PLACES)).toBe(0);
+    for (const [min, n] of [[3, 0], [39, 0], [40, BATCH], [41, 40 - BATCH], [42, 0], [60, 0], [99, 0], [100, BATCH]] as const) {
+      now = T0 + min * 60_000;
+      expect(await refreshWeather(kv, deps, PLACES), String(min)).toBe(n);
+    }
   });
 
   it('відмова сервісу: дані лишаються, запити припиняються', async () => {
@@ -60,6 +75,9 @@ describe('погода: збір', () => {
     };
     await refreshWeather(kv, { fetch: refuse, now: () => T0 + 7_200_000, log: () => undefined }, { ...PLACES, ...one });
     expect(n).toBeLessThanOrEqual(4);
+    const asked = n;
+    await refreshWeather(kv, { fetch: refuse, now: () => T0 + 7_260_000, log: () => undefined }, { ...PLACES, ...one });
+    expect(n).toBe(asked); // пауза, а не нова спроба щохвилини
     expect(read(kv)).toEqual(before);
   });
 

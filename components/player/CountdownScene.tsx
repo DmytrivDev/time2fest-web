@@ -30,6 +30,7 @@ import { COUNTDOWN_DAYS, formatClock, formatCountdown } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { SceneWeather, type WeatherPlace } from '@/components/weather/SceneWeather';
+import { WeatherFx } from '@/components/weather/WeatherFx';
 import { Fireworks } from './Fireworks';
 import { midnightPhase, SceneCountdown, SceneCountdownPending, SceneFullscreenButton, SceneMidnightCenter, SceneYear, useMidnightSound, useSceneFullscreen } from './SceneMidnight';
 import { arrivedYear } from '@time2fest/rules/time';
@@ -143,6 +144,7 @@ export function WaitingScene({
       className={cn('@container relative size-full min-h-player-min-height overflow-hidden bg-surface-raised', className)}
     >
       {artNode ?? <PostcardArt illustrationId={country.illustrationId} fill className="absolute inset-0 size-full" />}
+      <WeatherFx place={weather} />
       {/* Вузький кадр (телефон, вікно кімнати) — лише мітка, назва, початок і відлік; підзаголовок і примітка — від @lg. */}
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-background/70 p-3 text-center @lg:gap-3 @lg:p-8">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-highlight/60 bg-background/70 px-3 py-1 text-label-badge text-highlight">
@@ -251,6 +253,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
       ) : art ? (
         <PostcardArt illustrationId={country.illustrationId} fill className="absolute inset-0 size-full" />
       ) : null}
+      <WeatherFx place={weather} />
       {phase.kind === 'celebrate' && !reduced ? (
         <Fireworks elapsedMs={phase.since} className="pointer-events-none absolute inset-0 size-full" />
       ) : null}

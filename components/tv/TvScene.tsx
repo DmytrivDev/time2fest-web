@@ -30,6 +30,7 @@ const SCENE_CHIP: Record<QuietLabel, 'sceneChip' | 'sceneChipTbc' | 'sceneChipEx
   countdown: 'sceneChip',
 };
 import { SceneWeather } from '@/components/weather/SceneWeather';
+import { WeatherFx } from '@/components/weather/WeatherFx';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { PREFEST } from '@/lib/site/status';
 import styles from './tv.module.css';
@@ -86,6 +87,7 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
           <span aria-hidden="true" className={styles.sceneArt}>
             {art}
           </span>
+          <WeatherFx place={broadcastOf} />
           <span aria-hidden="true" className={styles.sceneShade} />
         </>
       ) : (
