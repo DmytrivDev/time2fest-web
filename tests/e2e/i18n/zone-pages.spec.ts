@@ -77,7 +77,7 @@ test.describe('language switch keeps the zone page', () => {
     await expect(page.getByRole('dialog').first()).toBeVisible();
     await Promise.all([
       page.waitForURL((u) => u.pathname === at(to!, path), { timeout: 30_000 }),
-      page.getByRole('radio', { name: PILL[to!] }).click(),
+      page.locator('[data-menu-body]').getByRole('link', { name: PILL[to!] }).click(),
     ]);
     await expect(page.locator('html')).toHaveAttribute('lang', to!);
     await expect(page.locator(`${TAB}[data-zone-option="utc+0800"]`)).toHaveAttribute('aria-current', 'page', { timeout: 20_000 });

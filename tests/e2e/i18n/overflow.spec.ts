@@ -8,7 +8,7 @@ import { LOCALES, PAGES, at } from './_lib';
 
 const WIDTHS = [375, 1440] as const;
 // Controls, plus short labels and badges (leaf elements only: a wrapper's own width is not a text problem).
-const CONTROLS = 'button, [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], [role="option"], a[class*="pill" i], a[class*="btn" i], a[class*="button" i], a[class*="tab" i], a[class*="chip" i], [class*="chip" i], [class*="pill" i], label';
+const CONTROLS = '[data-menu-body] a[hreflang], button, [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], [role="option"], a[class*="pill" i], a[class*="btn" i], a[class*="button" i], a[class*="tab" i], a[class*="chip" i], [class*="chip" i], [class*="pill" i], label';
 const LEAVES = '[class*="badge" i], [class*="label" i], [class*="tag" i]';
 
 interface Finding {

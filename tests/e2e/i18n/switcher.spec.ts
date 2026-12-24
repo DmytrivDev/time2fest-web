@@ -22,7 +22,7 @@ async function switchViaMenu(page: import('@playwright/test').Page, from: L, to:
   await openMenu(page);
   await Promise.all([
     page.waitForURL((u) => u.pathname + u.search + u.hash === at(to, path), { timeout: 30_000 }),
-    page.getByRole('radio', { name: PILL[to] }).click(),
+    page.locator('[data-menu-body]').getByRole('link', { name: PILL[to] }).click(),
   ]);
   await expect(page.locator('html')).toHaveAttribute('lang', to);
   expect(await page.evaluate(() => localStorage.getItem('t2f:lang'))).toBe(to);
