@@ -254,7 +254,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 <ul className={s.chips}>
                   {neighbors.map((c) => (
                     <li key={c.iso}>
-                      <NextLink className={s.chipLink} href={c.href}>
+                      <NextLink className={s.chipLink} href={site.countryAt?.(c, zone.id) ?? c.href}>
                         <Flag code={c.flagCode} diameter={24} decorative />
                         {c.name}
                       </NextLink>

@@ -40,4 +40,13 @@ describe('посилання країн у поясах (передсвятко�
     expect(of('utc-0900', 'US')).toBe('/uk/country/united-states/alaska/');
     expect(of('utc+0900', 'JP')).toBe('/uk/country/japan/');
   });
+
+  it('кнопки країн поясу («Північ іде світом», «тієї ж миті») - сторінка цього поясу', () => {
+    for (const z of value.model.zones)
+      for (const iso of z.countries) {
+        const c = value.data.countriesByIso.get(iso)!;
+        const pages = countryPagesOf(value.data, c);
+        expect(value.prefestSite.countryAt!(c, z.id), `${iso} ${z.id}`).toBe(`/uk${pageOfZone(pages, z.id)!.path}`);
+      }
+  });
 });

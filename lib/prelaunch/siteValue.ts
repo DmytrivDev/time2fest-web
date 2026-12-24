@@ -57,6 +57,7 @@ export function buildSiteValue(site: SiteData, href: (path: string) => string): 
     locale: site.locale,
     href,
     media: MEDIA,
+    countryAt: (c, zoneId) => href(countryPageHref(base, c, { zoneId }, COUNTRY_EXTRAS[c.iso]?.urlSlug ?? c.slug)),
     expectedKinds,
     zoneStory: (iso, zoneId, regionId) => site.stories[unitKey(iso, zoneId, regionId)],
     inCountry: (iso) => inCountryOf(site, iso),

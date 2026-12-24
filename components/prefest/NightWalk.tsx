@@ -161,7 +161,7 @@ export function NightWalk() {
                   {list.slice(0, SHOWN).map((c) =>
                     // Мовне дерево: плашка веде на сторінку країни (рішення власника 2026-11-19).
                     site ? (
-                      <NextLink key={c.iso} href={c.href} className={cn(n.pill, n.pillLink)}>
+                      <NextLink key={c.iso} href={site.countryAt?.(c, zone.id) ?? c.href} className={cn(n.pill, n.pillLink)}>
                         <Flag code={c.flagCode} diameter={24} decorative />
                         {c.name}
                       </NextLink>

@@ -53,6 +53,8 @@ export interface PrefestSite {
   locale: string;
   /** Адреса сторінки мовного дерева за шляхом без мови (`/countries/`). */
   href: (path: string) => string;
+  /** Сторінка країни саме в цьому поясі (Аляска, а не Нью-Йорк); є один пояс - основна сторінка. */
+  countryAt?: (country: { iso: string; slug: string }, zoneId: string) => string;
   media: Readonly<Record<string, MediaItem>>;
   /** Місто пояса відвідувача мовою сторінки («Київ») або порожньо. */
   zoneCity: (timeZone: string) => string;
