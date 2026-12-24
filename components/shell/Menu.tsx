@@ -207,7 +207,7 @@ export function MenuBody({
                 // Запит і якір - ті самі (`?zone=`, `#chat`): їх видно лише в браузері.
                 e.currentTarget.href = href + switchSuffix(window.location.search, window.location.hash);
               }}
-              className={cn('t2f-focus t2f-transition', ms.lang, site.menuLang)}
+              className={cn('t2f-focus t2f-transition', ms.lang, SITE && site.menuLang)}
             >
               {l.name}
             </a>
