@@ -127,6 +127,8 @@ describe('auto-refunds', { timeout: 120_000 }, () => {
     expect(Number(r.paid_amount_cents)).toBe(700);
     expect(await passOf(o.orderId)).toHaveLength(0);
     expect(await refundPosts(r.creem_transaction_id)).toHaveLength(1);
+    // The mail goes out after the refund call; `refund.created` may set `refunded` a moment earlier.
+    await until(async () => refundMails(o.orderId)[0], 5_000);
     expect(refundMails(o.orderId)).toHaveLength(1);
     expect(refundMails(o.orderId)[0]).toMatchObject({ to: o.email, class: 'other' });
     expect(refundMails(o.orderId)[0]!.text).toContain(o.orderId);
