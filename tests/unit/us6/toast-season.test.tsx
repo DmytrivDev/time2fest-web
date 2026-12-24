@@ -13,7 +13,7 @@ import { renderPage } from './render';
 import { TOASTS_ON } from '@/lib/toast/enabled';
 
 // «Сказати тост» у шапці — лише демо: повний сайт кнопки не має (SPEC-22b, `full-site-shell.test.tsx`).
-vi.mock('@/lib/i18n/basePath', async (orig) => ({ ...(await orig<typeof import('@/lib/i18n/basePath')>()), FULL_SITE_BUILD: false }));
+vi.mock('@/lib/env', async (orig) => ({ ...(await orig<typeof import('@/lib/env')>()), IS_DEMO_BUILD: true }));
 
 const BEFORE = '2026-12-28T12:00:00Z';
 const DURING = '2026-12-31T22:40:00Z';

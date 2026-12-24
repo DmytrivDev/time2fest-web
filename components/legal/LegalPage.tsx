@@ -12,14 +12,9 @@
  * адресою без префікса (`/privacy/`), інші мови — `/en/privacy/`, `/es/…`, `/fr/…`; під датою — посилання на інші мови.
  */
 import { IS_DEMO_BUILD } from '@/lib/env';
-import { NotifDialog } from '@/components/notifications/NotifDialog';
-import { useState } from 'react';
-import { SkipLinks } from '@/components/primitives/a11y/SkipLinks';
 import { cn } from '@/components/primitives/cn';
-import { useHeaderPass, useHeaderUser } from '@/components/auth/session';
 import { Footer } from '@/components/shell/Footer';
-import { Header } from '@/components/shell/Header';
-import { Menu } from '@/components/shell/Menu';
+import { PageFrame } from '@/components/shell/PageFrame';
 import type { LegalDoc } from '@/lib/legal/docs';
 import { LEGAL_LOCALES, legalHref, otherLangHref, type LegalLocale } from '@/lib/legal/siteLinks';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
@@ -35,11 +30,6 @@ const OTHER_LANGS: Record<LegalLocale, string> = {
 const LANG_NAMES: Record<LegalLocale, string> = { uk: 'Українська', en: 'English', es: 'Español', fr: 'Français' };
 
 export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const user = useHeaderUser();
-  const hasPass = useHeaderPass();
-
   const langs = (
     <p className={s.short} data-legal-langs="">
       {OTHER_LANGS[locale]}{' '}
@@ -56,17 +46,7 @@ export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCA
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-text" lang={locale}>
-      <SkipLinks targets={['content']} />
-      <Header
-        user={user}
-        hasPass={hasPass}
-        onMenuClick={() => setMenuOpen(true)}
-        menuOpen={menuOpen}
-        onNotificationsClick={() => setNotifOpen((v) => !v)}
-      />
-      <Menu open={menuOpen} onOpenChange={setMenuOpen} />
-      <NotifDialog open={notifOpen} onOpenChange={setNotifOpen} />
+    <PageFrame attrs={{ lang: locale }} footer={false}>
       <LegalDocView
         doc={doc}
         docs={docs}
@@ -88,6 +68,6 @@ export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCA
           </>
         )}
       />
-    </div>
+    </PageFrame>
   );
 }

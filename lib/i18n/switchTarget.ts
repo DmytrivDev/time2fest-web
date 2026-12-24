@@ -38,11 +38,14 @@ function part(raw: string, mark: '?' | '#'): string {
   return v.startsWith(mark) && v.length > 1 ? v : '';
 }
 
+/** Рядок запиту й якір для дописування до готової адреси. */
+export const switchSuffix = (search: string, hash: string): string => part(search, '?') + part(hash, '#');
+
 /** Адреса тієї самої сторінки мовою `target` (`pathname` — без `basePath`, як дає `usePathname()`). */
 export function switchTarget(target: Locale, pathname: string, search = '', hash = ''): string {
   // Запасна основа країни з поясами — на основну сторінку поясу (AC-18).
   const path = zoneBaseMain(normalizePath(pathname));
-  const href = localeHref(target, path, true) + part(search, '?') + part(hash, '#');
+  const href = localeHref(target, path, true) + switchSuffix(search, hash);
   try {
     const url = new URL(href, ORIGIN);
     if (url.origin === ORIGIN && href.startsWith('/') && !href.startsWith('//')) return href;

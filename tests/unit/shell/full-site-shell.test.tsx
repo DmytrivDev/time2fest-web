@@ -53,7 +53,7 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     wrap(<MenuBody onClose={() => undefined} />);
     const body = document.querySelector<HTMLElement>('[data-menu-body]')!;
     const first = body.firstElementChild as HTMLElement;
-    expect(first.getAttribute('role')).toBe('radiogroup');
+    expect(first.getAttribute('role')).toBe('group');
     const site = screen.getByRole('heading', { name: 'Сайт' }).closest('section')!;
     expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Новорічний пас', 'Ціни']);
     expect(screen.queryByText('Про нас')).toBeNull();
@@ -97,8 +97,8 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     const live = readFileSync('components/shell/LiveShell.tsx', 'utf8');
     expect(live).toMatch(/<CookieLayer \/>/);
     expect(live).toMatch(/<CookieFooter \/>/);
-    // Документи й «Допомога» (`SiteLegalPage` → `LegalPage`), «Про нас» — з `Footer`, який на повному сайті ставить плашку.
-    for (const f of ['components/legal/LegalPage.tsx', 'components/about/AboutPage.tsx']) expect(readFileSync(f, 'utf8')).toMatch(/<Footer \/>/);
+    // Документи (`SiteLegalPage` → `LegalPage`) ставлять підвал самі, решта - через `PageFrame`; підвал ставить плашку.
+    for (const f of ['components/legal/LegalPage.tsx', 'components/shell/PageFrame.tsx']) expect(readFileSync(f, 'utf8')).toMatch(/<Footer \/>/);
   });
 
   it('без менеджера вікон «Налаштувати» відкриває налаштування бічним вікном', () => {

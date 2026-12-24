@@ -3,18 +3,16 @@
 /** Розділ «Налаштування» кабінету: формат часу, «Мій пояс», мова, перемикачі паспорта, підказок, тиші, руху. */
 
 import { IS_DEMO_BUILD } from '@/lib/env';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { usePrefestData, usePrefestSite } from '@/components/prefest/PrefestContext';
-import { rememberLocale, useLocaleLinks } from '@/components/prelaunch/LangSwitch';
+import { usePrefestData } from '@/components/prefest/PrefestContext';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
 import { cn } from '@/components/primitives/cn';
 import { MENU_LANGUAGES } from '@/components/shell/Menu';
-import { isLocale, type Locale } from '@/i18n/locales';
+import { isLocale } from '@/i18n/locales';
 import { getData } from '@/lib/data/load';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { rememberLocale as rememberSiteLocale } from '@/lib/i18n/langMemory';
+import { rememberLocale } from '@/lib/i18n/langMemory';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { switchTarget } from '@/lib/i18n/switchTarget';
 import { saveDeviceSettings, type DeviceSettingsPatch } from '@/lib/prelaunch/accountSettings';
@@ -40,30 +38,17 @@ export function AccountSettings({ hasPass, chatPassport = !IS_PRELAUNCH_BUILD }:
   // на сервер; відмова — назад і «Не вдалося зберегти». У `http` адаптер профілю стор кабінету не чіпає: без цього
   // перемикачі лишались на місці (`lib/prelaunch/accountSettings`).
   const setting = (patch: DeviceSettingsPatch) => void saveDeviceSettings(patch, save.run);
-  // Мова: на сайті свята — стор гостя, як і була; у мовному дереві мова — це адреса сторінки, тож вибір веде на цей самий
-  // розділ кабінету іншою мовою і запам’ятовується так само, як у перемикачі шапки.
-  const site = usePrefestSite();
-  const pageLocale = useLocale() as Locale;
-  const links = useLocaleLinks({ tree: site !== null });
+  // Мова (SPEC-25) - це збірка: вибір веде на цей самий розділ кабінету іншою мовою й запам’ятовується, як у меню. Демо - лише стор.
   const guestLocale = useGuestStore((g) => g.locale);
   const pathname = usePathname() ?? '/';
-  // Повний сайт (SPEC-25): мова — це збірка; вибір веде на цей самий розділ кабінету іншою мовою.
-  const locale: string = site ? pageLocale : FULL_SITE_BUILD ? SITE_LOCALE : guestLocale;
-  const languages = site ? MENU_LANGUAGES.filter((l) => links.some((x) => x.locale === l.code)) : MENU_LANGUAGES;
+  const locale: string = IS_DEMO_BUILD ? guestLocale : SITE_LOCALE;
+  const languages = MENU_LANGUAGES;
   const setLanguage = (v: string) => {
-    if (!site) {
-      useGuestStore.setState({ locale: v as typeof guestLocale });
-      if (FULL_SITE_BUILD && isLocale(v) && v !== SITE_LOCALE) {
-        rememberSiteLocale(v);
-        window.location.assign(switchTarget(v, pathname, window.location.search, '#settings'));
-      }
-      return;
-    }
-    const href = links.find((x) => x.locale === v)?.href;
-    if (!href || v === pageLocale) return;
-    trackLanguageSwitch(v, 'account-settings', pageLocale);
-    rememberLocale(v as Locale);
-    window.location.assign(`${href}#settings`);
+    useGuestStore.setState({ locale: v as typeof guestLocale });
+    if (IS_DEMO_BUILD || !isLocale(v) || v === SITE_LOCALE) return;
+    trackLanguageSwitch(v, 'account-settings', SITE_LOCALE);
+    rememberLocale(v);
+    window.location.assign(switchTarget(v, pathname, window.location.search, '#settings'));
   };
   const motion = useGuestStore((g) => g.reducedMotion);
   const setMotion = useGuestStore((g) => g.setReducedMotion);

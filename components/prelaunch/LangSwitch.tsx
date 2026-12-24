@@ -5,43 +5,17 @@
  * іншою мовою (`hreflang`), тож працює й без JavaScript у списку підвалу. Вибір запам’ятовується в браузері
  * (`localStorage`, ключ `t2f:lang`) — щоб підказка мови більше не з’являлась.
  */
-import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales';
-import { SITE_LOCALES } from '@/lib/prelaunch/env';
-import { localeHref, splitLocalePath } from '@/lib/prelaunch/href';
-import { IS_DEMO_BUILD } from '@/lib/env';
-import { switchTarget } from '@/lib/i18n/switchTarget';
+import { LANG_KEY, rememberLocale } from '@/lib/i18n/langMemory';
+import { LangPathContext, useLocaleLinks } from '@/lib/i18n/localeLinks';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
 import s from './site.module.css';
 
-export const LANG_KEY = 't2f:lang';
-
-export function rememberLocale(locale: Locale): void {
-  try {
-    window.localStorage.setItem(LANG_KEY, locale);
-  } catch {
-    // приватний режим — вибір просто не запам’ятається
-  }
-}
-
-/** Та сама сторінка іншими мовами: шлях без мови + адреса кожної мови. */
-export const LangPathContext = createContext<string | null>(null);
-
-/** `tree` — виклик із мовного дерева (`app/[locale]`, напр. кабінет передстарту): адреси як на передстартовому сайті. */
-export function useLocaleLinks({ tree = false }: { tree?: boolean } = {}): { locale: Locale; href: string }[] {
-  const pathname = usePathname() ?? '/';
-  const fixed = useContext(LangPathContext);
-  // Повний сайт (SPEC-22b): кожна мова — окрема збірка (англійська в корені, решта під `/<мова>`), `usePathname` — без
-  // `basePath`; адреса — як у перемикача меню (`switchTarget`). Мовне дерево (`SiteShell`) — як і було.
-  if (!IS_DEMO_BUILD && !tree) return SITE_LOCALES.map((locale) => ({ locale, href: switchTarget(locale, fixed ?? pathname) }));
-  const raw = fixed ?? splitLocalePath(pathname).path;
-  const path = raw.endsWith('/') ? raw : `${raw}/`;
-  return SITE_LOCALES.map((locale) => ({ locale, href: localeHref(locale, path) }));
-}
+export { LANG_KEY, rememberLocale, LangPathContext, useLocaleLinks };
 
 export function LangSwitch({ locale, className }: { locale: Locale; className?: string }) {
   const t = useTranslations('prelaunch.header');

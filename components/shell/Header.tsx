@@ -6,13 +6,10 @@ import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
-import { DemoClock } from '@/components/dev/DemoClock';
-import { WhenCanToast } from '@/components/toast/useToastSeason';
 import { useUnreadNotifCount } from '@/lib/api/hooks/notifications';
 import { IS_DEMO_BUILD } from '@/lib/env';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { HeaderDock } from './HeaderDock';
-import { CelebrationBackdrop, CelebrationContent, type HeaderCelebrationProps } from './HeaderCelebration';
+import type { HeaderCelebrationProps } from './HeaderCelebration';
 import styles from './header.module.css';
 
 // Аватар шапки — окремим модулем (його бере й шапка передстартового сайту без решти шапки).
@@ -23,6 +20,15 @@ export { HeaderAvatar, type HeaderUser };
 import { PRICING_HREF } from './pricingHref';
 
 export { PRICING_HREF };
+
+/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
+const Celebration = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/HeaderCelebration') as typeof import('./HeaderCelebration'));
+const DemoClock = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/dev/DemoClock') as typeof import('@/components/dev/DemoClock')).DemoClock;
+const WhenCanToast = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/toast/useToastSeason') as typeof import('@/components/toast/useToastSeason')).WhenCanToast;
+/* eslint-enable @typescript-eslint/no-require-imports */
+
+/** Сайт на обох статусах; демо має власні тексти шапки. */
+const SITE = !IS_DEMO_BUILD;
 
 export interface HeaderProps {
   /** Є активний Новорічний пас: кнопки «Новорічний пас» немає, на аватарі — золоте кільце й ярлик «ПАС». */
@@ -53,6 +59,9 @@ export interface HeaderProps {
   /** Нових сповіщень; без значення — непрочитані зі стору сповіщень. */
   notifications?: number;
   onNotificationsClick?: () => void;
+  notificationsOpen?: boolean;
+  /** До свята: закріплена шапка `SiteHeader` замість `HeaderDock` (плеєра, під яким вона ховається, ще немає). */
+  ownDock?: boolean;
   /** Демо: годинник «Машини часу»; без обробника відкриває своє бічне вікно. */
   onTimeMachineClick?: () => void;
   timeMachineOpen?: boolean;
@@ -94,6 +103,8 @@ export function Header({
   passCurrent = false,
   notifications,
   onNotificationsClick,
+  notificationsOpen,
+  ownDock = false,
   onTimeMachineClick,
   timeMachineOpen,
   celebration = null,
@@ -102,9 +113,10 @@ export function Header({
   className,
 }: HeaderProps) {
   const t = useTranslations('header');
-  // Повний сайт (SPEC-22b): написи шапки — ті самі, що на time2fest.com (`prelaunch.header`); демо — як було.
+  // Написи шапки сайту - `prelaunch.header`; демо має свої (`header`).
   const tp = useTranslations('prelaunch.header');
   const pathname = usePathname();
+  const here = (href: string) => !!pathname?.startsWith(href.replace(/\/$/, ''));
   const unread = useUnreadNotifCount();
   const count = notifications ?? unread;
   const toastLink = (
@@ -142,8 +154,7 @@ export function Header({
     return () => window.removeEventListener('resize', measure);
   }, [celebrationId]);
 
-  return (
-    <HeaderDock>
+  const header = (
     <header
       className={cn(styles.header, className)}
       data-celebration={celebration ? celebration.phase : undefined}
@@ -159,16 +170,16 @@ export function Header({
           : undefined
       }
     >
-      {celebration ? <CelebrationBackdrop reduced={celebration.reduced} /> : null}
+      {celebration && Celebration ? <Celebration.CelebrationBackdrop reduced={celebration.reduced} /> : null}
       <div ref={bar} className={styles.bar} style={celebration && right !== null ? ({ '--celebration-right': `${right}px` } as CSSProperties) : undefined}>
-        <NextLink href="/" aria-label={FULL_SITE_BUILD ? tp('logoLabel') : t('logoLabel')} className={cn('t2f-focus rounded-sm', styles.logo)}>
+        <NextLink href="/" aria-label={SITE ? tp('logoLabel') : t('logoLabel')} className={cn('t2f-focus rounded-sm', styles.logo)}>
           {/* Логотип 2027 (SVG 688×200, великі літери): ширина 112 px телефон / 150 px ширше, ≈41 px заввишки на 1440 (власник 2026-12-10). */}
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт, зображення вже потрібного розміру */}
           <img src="/brand/logo-h.svg" alt="Time2Fest — New Year 2027" width={150} height={44} />
         </NextLink>
 
-        {FULL_SITE_BUILD ? (
-          // Повний сайт — як time2fest.com (SPEC-22b, 2026-12-22): «Головна · Країни · Ціни», без «Про нас».
+        {SITE ? (
+          // Сайт: «Головна · Країни · Ціни», без «Про нас» (SPEC-22b).
           <nav aria-label={tp('navLabel')} className={styles.nav}>
             <NextLink href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
               {tp('home')}
@@ -178,7 +189,7 @@ export function Header({
             </NextLink>
             <NextLink
               href={PRICING_HREF}
-              aria-current={pathname?.startsWith(PRICING_HREF.replace(/\/$/, '')) ? 'page' : undefined}
+              aria-current={here(PRICING_HREF) ? 'page' : undefined}
               className={cn('t2f-focus', styles.navLink)}
             >
               {tp('pricing')}
@@ -202,26 +213,26 @@ export function Header({
         <span className={styles.spacer} />
 
         {/* Демо: «Машина часу» — перша дія праворуч (власник 2026-11-11). */}
-        {IS_DEMO_BUILD ? (
+        {IS_DEMO_BUILD && DemoClock ? (
           <DemoClock onClick={onTimeMachineClick} open={timeMachineOpen} className={cn('t2f-focus', styles.icon, styles.clock)} />
         ) : null}
 
         {/* «Сказати тост» — лише поки свято йде (2026-11-13): вікно тосту на місці чату; без вікон — «Тости світу». */}
-        {/* Повний сайт — без «Сказати тост»: тостів цього сезону немає, на time2fest.com кнопки теж немає (SPEC-22b). */}
-        {FULL_SITE_BUILD ? null : toast === undefined ? <WhenCanToast>{toastLink}</WhenCanToast> : toast ? toastLink : null}
+        {/* На сайті «Сказати тост» немає: тостів цього сезону немає (SPEC-22b). */}
+        {SITE || !WhenCanToast ? null : toast === undefined ? <WhenCanToast>{toastLink}</WhenCanToast> : toast ? toastLink : null}
 
         {/* «Новорічний пас» — єдина яскрава кнопка (покупка); з пасом її немає — статус на аватарі. */}
         {hasPass ? null : (
           <NextLink
             href="/pass/"
             onClick={onPassClick}
-            aria-current={passCurrent ? 'page' : undefined}
-            aria-label={FULL_SITE_BUILD ? tp('pass') : t('passFull')}
+            aria-current={passCurrent || (SITE && here('/pass/')) ? 'page' : undefined}
+            aria-label={SITE ? tp('pass') : t('passFull')}
             className={cn('t2f-focus', styles.pass)}
           >
             <Icon name="ticket" size={18} />
-            <span className={styles.passShort}>{FULL_SITE_BUILD ? tp('passShort') : t('passShort')}</span>
-            <span className={styles.passFull}>{FULL_SITE_BUILD ? tp('pass') : t('passFull')}</span>
+            <span className={styles.passShort}>{SITE ? tp('passShort') : t('passShort')}</span>
+            <span className={styles.passFull}>{SITE ? tp('pass') : t('passFull')}</span>
           </NextLink>
         )}
 
@@ -231,6 +242,7 @@ export function Header({
             type="button"
             onClick={onNotificationsClick}
             aria-label={t('notifications', { count })}
+            aria-expanded={notificationsOpen}
             className={cn('t2f-focus', styles.icon, styles.bell, count > 0 && styles.bellOn)}
           >
             <Icon name="bell" size={20} />
@@ -244,6 +256,7 @@ export function Header({
           {user ? (
             <NextLink
               href="/account/"
+              aria-current={SITE && here('/account/') ? 'page' : undefined}
               aria-label={hasPass ? t('profilePass', { name: user.name }) : t('profile', { name: user.name })}
               data-header-account=""
               data-glow={avatarGlow || undefined}
@@ -255,7 +268,7 @@ export function Header({
             <NextLink
               href={signInHref}
               onClick={onSignInClick}
-              aria-current={signInCurrent ? 'page' : undefined}
+              aria-current={signInCurrent || (SITE && (here('/login/') || here('/signup/'))) ? 'page' : undefined}
               aria-label={t('signIn')}
               data-header-account=""
               data-glow={avatarGlow || undefined}
@@ -269,19 +282,19 @@ export function Header({
           <button
             ref={menu}
             type="button"
-            aria-label={FULL_SITE_BUILD ? (menuOpen ? tp('menuClose') : tp('menu')) : t('menu')}
+            aria-label={SITE ? (menuOpen ? tp('menuClose') : tp('menu')) : t('menu')}
             aria-expanded={menuOpen}
             aria-haspopup="dialog"
             onClick={onMenuClick}
             className={cn('t2f-focus', styles.text, styles.menu)}
           >
             <Icon name={menuOpen ? 'close' : 'menu'} size={20} />
-            <span className={styles.label}>{FULL_SITE_BUILD ? tp('menu') : t('menu')}</span>
+            <span className={styles.label}>{SITE ? tp('menu') : t('menu')}</span>
           </button>
         </div>
-        {celebration ? <CelebrationContent key={celebration.celebration.id} {...celebration} /> : null}
+        {celebration && Celebration ? <Celebration.CelebrationContent key={celebration.celebration.id} {...celebration} /> : null}
       </div>
     </header>
-    </HeaderDock>
   );
+  return ownDock ? header : <HeaderDock>{header}</HeaderDock>;
 }

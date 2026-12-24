@@ -14,20 +14,15 @@ import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { useNow } from '@/lib/time/TimeProvider';
 import { Header, type HeaderProps } from './Header';
 import { TimeMachineBody } from '@/components/dev/TimeMachineBody';
-import { NotificationsBody, NotifSettings } from '@/components/notifications/NotificationsBody';
 import { IS_DEMO_BUILD } from '@/lib/env';
-import { MenuBody } from './Menu';
+import { MENU_WINDOW_ID, NOTIF_WINDOW_ID, useHeaderWindows } from './useHeaderWindows';
 import { PASSPORT_HREF } from '@/components/stamp/StampBlock';
 import { scrollToStampCard, useStampCelebration } from './useStampCelebration';
-import ms from './menu.module.css';
 import { useOverlay } from './OverlayManager';
 
-/** Вікно меню (`OverlayManager`). */
-export const MENU_WINDOW_ID = 'O-MENU';
 /** Демо: вікно «Машини часу». */
 export const TIME_WINDOW_ID = 'O-TIME';
-/** Вікно сповіщень. */
-export const NOTIF_WINDOW_ID = 'O-NOTIF';
+export { MENU_WINDOW_ID, NOTIF_WINDOW_ID };
 
 export type ShellHeaderProps = Pick<HeaderProps, 'current' | 'hasPass' | 'user'>;
 
@@ -49,7 +44,6 @@ export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: 
   const outside =
     ['/tv-info', '/schedule', '/support', '/rating', '/passport', '/account'].some((p) => pathname?.startsWith(p)) || /^\/s(\/|$)/.test(pathname ?? '');
   const current = pathname?.startsWith('/countries') || pathname?.startsWith('/country/') ? 'countries' : outside ? undefined : currentProp;
-  const t = useTranslations('menu');
   const overlay = useOverlay();
   const sessionUser = useHeaderUser();
   const user = userProp ?? sessionUser;
@@ -60,8 +54,6 @@ export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: 
   // «Сказати тост» — лише під час свята, вікном (тост — головний платний продукт, рішення 2026-11-12 і 2026-11-13).
   const openToast = useOpenToastWindow();
   const celebrating = isCelebrating(useNow({ granularity: 'minute' }), getData());
-  const menuOpen = overlay.current?.id === MENU_WINDOW_ID;
-  const tn = useTranslations('notif');
   const td = useTranslations('demoTime');
   const router = useRouter();
 
@@ -90,69 +82,20 @@ export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: 
     }
   };
 
-  // Меню — вікно O-MENU, як «Сказати тост» чи вхід (власник 2026-11-08): десктоп — на місці чату, телефон — шторка до відео.
-  // Відео не перекривається, тож пауза не потрібна. «Увійти» й «Мій графік» без пасу під час свята — вікном на тому ж місці.
-  const toggleMenu = () => {
-    if (menuOpen) {
-      overlay.close(MENU_WINDOW_ID);
-      return;
-    }
-    openMenu();
-  };
-  const openMenu = () => {
-    const close = () => overlay.close(MENU_WINDOW_ID);
-    overlay.open({
-      id: MENU_WINDOW_ID,
-      kind: 'form',
-      chrome: 'board',
-      title: t('title'),
-      content: (
-        <div className={ms.window}>
-          <MenuBody
-            current={current}
-            hasPass={hasPass}
-            signedIn={Boolean(user)}
-            onSignIn={celebrating ? () => openAuthWindow() : undefined}
-            onPass={celebrating ? () => openPassWindow() : undefined}
-            onClose={close}
-            keepOpenOnNavigate
-          />
-        </div>
-      ),
-    });
-  };
+  // «Увійти» й «Мій графік» без пасу під час свята - вікном на тому ж місці, що й меню; меню між сторінками `(live)` лишається відкритим.
+  const { menuOpen, toggleMenu, toggleNotif } = useHeaderWindows({
+    current,
+    hasPass,
+    signedIn: Boolean(user),
+    onSignIn: celebrating ? () => openAuthWindow() : undefined,
+    onPass: celebrating ? () => openPassWindow() : undefined,
+    keepOpenOnNavigate: true,
+  });
   // Демо: «Машина часу» — годинник у шапці; вікно на місці чату (телефон — шторка), як меню.
   const timeOpen = overlay.current?.id === TIME_WINDOW_ID;
   const toggleTimeMachine = () => {
     if (timeOpen) overlay.close(TIME_WINDOW_ID);
     else overlay.open({ id: TIME_WINDOW_ID, kind: 'form', chrome: 'board', title: td('title'), content: <TimeMachineBody /> });
-  };
-
-  // Сповіщення — вікно O-NOTIF (рішення власника 2026-11-09): десктоп — на місці чату, телефон — шторка до відео;
-  // «Налаштувати» — другий рівень того ж вікна з «‹ Назад».
-  const openNotifList = () => {
-    const close = () => overlay.close(NOTIF_WINDOW_ID);
-    overlay.open({
-      id: NOTIF_WINDOW_ID,
-      kind: 'form',
-      chrome: 'board',
-      title: tn('title'),
-      content: <NotificationsBody onSettings={openNotifSettings} onGo={close} />,
-    });
-  };
-  const openNotifSettings = () => {
-    overlay.open({
-      id: NOTIF_WINDOW_ID,
-      kind: 'form',
-      chrome: 'board',
-      title: tn('settingsTitle'),
-      onBack: openNotifList,
-      content: <NotifSettings />,
-    });
-  };
-  const toggleNotif = () => {
-    if (overlay.current?.id === NOTIF_WINDOW_ID) overlay.close(NOTIF_WINDOW_ID);
-    else openNotifList();
   };
 
   return (

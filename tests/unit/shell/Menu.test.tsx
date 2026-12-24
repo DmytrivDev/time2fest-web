@@ -26,12 +26,10 @@ afterEach(() => {
 
 describe('Меню v2', () => {
   it('мова — угорі одним рядом у порядку English, Español, Français, Українська', () => {
-    const onLang = vi.fn();
-    wrap(<Menu open onOpenChange={() => undefined} language="uk" onLanguageChange={onLang} />);
-    const group = screen.getByRole('radiogroup', { name: 'Мова' });
-    expect(within(group).getAllByRole('radio').map((r) => r.textContent)).toEqual(['English', 'Español', 'Français', 'Українська']);
-    fireEvent.click(within(group).getByRole('radio', { name: 'English' }));
-    expect(onLang).toHaveBeenCalledWith('en');
+    wrap(<Menu open onOpenChange={() => undefined} />);
+    const links = within(screen.getByRole('group', { name: 'Мова' })).getAllByRole('link');
+    expect(links.map((r) => r.textContent)).toEqual(['English', 'Español', 'Français', 'Українська']);
+    expect(links.map((r) => r.getAttribute('aria-current'))).toEqual([null, null, null, 'true']);
   });
 
   it('гість: картка «Увійти», розділи, без «Вийти»; «Мій графік» з ярликом «Пас»', () => {

@@ -4,7 +4,6 @@ import { IS_DEMO_BUILD } from '@/lib/env';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { RadioGroup } from 'radix-ui';
 import { type MouseEvent, type ReactNode } from 'react';
 import { useHeaderUser } from '@/components/auth/session';
 import { cn } from '@/components/primitives/cn';
@@ -13,10 +12,11 @@ import { Switch } from '@/components/primitives/Switch';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { currentPath, rememberReturn } from '@/lib/auth/returnTo';
 import { isLocale } from '@/i18n/locales';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { useLocaleLinks } from '@/lib/i18n/localeLinks';
+import { PREFEST } from '@/lib/site/status';
 import { rememberLocale } from '@/lib/i18n/langMemory';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
-import { switchTarget } from '@/lib/i18n/switchTarget';
+import { switchSuffix } from '@/lib/i18n/switchTarget';
 import { usePartyHref } from './OverlayManager';
 import { authActions, useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { useGuestStore } from '@/stores/guest';
@@ -30,6 +30,9 @@ import { SideDialog } from './SideDialog';
 
 // Бічне вікно — окремий модуль (без хуків входу й API), щоб ним користувалося й меню передстартового сайту.
 export { SideDialog };
+
+/** Сайт на обох статусах; демо має свої тексти меню й без вибору мови. */
+const SITE = !IS_DEMO_BUILD;
 
 export interface MenuLanguage {
   code: string;
@@ -50,9 +53,6 @@ export interface MenuProps {
   onOpenChange: (open: boolean) => void;
   /** Поточна сторінка. */
   current?: 'home' | 'countries' | 'about';
-  language?: string;
-  languages?: MenuLanguage[];
-  onLanguageChange?: (code: string) => void;
   /** Назва місця, відео з якого стоїть на паузі («Лондон»); без неї рядок паузи не показується. */
   pausedPlace?: string;
   hasPass?: boolean;
@@ -91,7 +91,9 @@ function Row({
 }) {
   return (
     <li className={className}>
-      <NextLink href={href} aria-current={current ? 'page' : undefined} onClick={onNavigate} className={cn('t2f-focus t2f-transition', ms.row)}>
+      {/* Сайт - без попереднього завантаження: відкрите меню інакше разом тягне дані всіх ~12 сторінок, і сторінка, яку
+          натиснули, чекає в черзі (на телефоні - секунди, 2026-12-08). */}
+      <NextLink href={href} prefetch={SITE ? false : undefined} aria-current={current ? 'page' : undefined} onClick={onNavigate} className={cn('t2f-focus t2f-transition', ms.row)}>
         <span aria-hidden="true" className={cn(ms.tile, highlight && ms.tileGold)}>
           <Icon name={icon} size={18} />
         </span>
@@ -136,9 +138,6 @@ export interface MenuBodyProps extends Omit<MenuProps, 'open' | 'onOpenChange'> 
  */
 export function MenuBody({
   current,
-  language: languageProp,
-  languages = MENU_LANGUAGES,
-  onLanguageChange,
   pausedPlace,
   hasPass: hasPassProp,
   signedIn: signedInProp,
@@ -157,16 +156,14 @@ export function MenuBody({
   const setStored = useGuestStore((s) => s.setReducedMotion);
   const storedPass = useHasPass();
   const stamps = useStamps().length;
-  // Мова — у сторі гостя (запам’ятовується); перекладів ще немає.
-  const storedLocale = useGuestStore((s) => s.locale);
   const email = useSession().session?.user?.email ?? null;
   const signOut = () => void authActions.signOut();
   const user = useHeaderUser();
   const signedIn = signedInProp ?? Boolean(user);
   const hasPass = hasPassProp ?? (Boolean(user) && storedPass);
   const motion = reducedMotion ?? stored;
-  // Повний сайт: мова — це збірка (адреса сторінки); демо й передстарт — стор гостя, як і було.
-  const language = languageProp ?? (FULL_SITE_BUILD ? SITE_LOCALE : (storedLocale ?? 'uk'));
+  // Мова - це збірка: кожна мова в меню - посилання на ту саму сторінку іншою мовою.
+  const links = useLocaleLinks();
   const pathname = usePathname();
   const here = (href: string) => href !== '#' && !!pathname?.startsWith(href.replace(/\/$/, ''));
   // Поточна сторінка — з адреси (меню лишається відкритим між сторінками); `current` — для історій і тестів без роутера.
@@ -180,7 +177,7 @@ export function MenuBody({
   const partyHref = usePartyHref();
 
   return (
-    <div className={cn(ms.content, FULL_SITE_BUILD && site.menuContent)} data-menu-body="">
+    <div className={cn(ms.content, SITE && site.menuContent)} data-menu-body="">
       {pausedPlace ? (
         <div role="status" className={ms.paused}>
           <Icon name="pause" size={16} />
@@ -190,28 +187,33 @@ export function MenuBody({
 
       {/* Мова — угорі, одним рядом; окремої кнопки мови в шапці немає. Демо — лише англійською, без вибору мови (2026-12-07). */}
       {IS_DEMO_BUILD ? null : (
-      <RadioGroup.Root
-        aria-label={t('language')}
-        value={language}
-        onValueChange={(v) => {
-          useGuestStore.setState({ locale: v as typeof storedLocale });
-          onLanguageChange?.(v);
-          // Та сама сторінка іншою мовою (інша збірка — повний перехід), із запитом і якорем; вибір запам’ятовується.
-          if (FULL_SITE_BUILD && isLocale(v) && v !== SITE_LOCALE) {
-            trackLanguageSwitch(v, 'menu', SITE_LOCALE);
-            rememberLocale(v);
-            window.location.assign(switchTarget(v, pathname ?? '/', window.location.search, window.location.hash));
-          }
-        }}
-        orientation="horizontal"
-        className={ms.langs}
-      >
-        {languages.map((l) => (
-          <RadioGroup.Item key={l.code} value={l.code} lang={l.code} className={cn('t2f-focus t2f-transition', ms.lang, FULL_SITE_BUILD && site.menuLang)}>
-            {l.name}
-          </RadioGroup.Item>
-        ))}
-      </RadioGroup.Root>
+      <div role="group" aria-label={t('language')} className={ms.langs}>
+        {MENU_LANGUAGES.map((l) => {
+          const href = links.find((x) => x.locale === l.code)?.href;
+          if (!href || !isLocale(l.code)) return null;
+          const code = l.code;
+          const on = code === SITE_LOCALE;
+          return (
+            <a
+              key={code}
+              href={href}
+              hrefLang={code}
+              lang={code}
+              aria-current={on ? 'true' : undefined}
+              data-state={on ? 'checked' : 'unchecked'}
+              onClick={(e) => {
+                trackLanguageSwitch(code, 'menu', SITE_LOCALE);
+                rememberLocale(code);
+                // Запит і якір - ті самі (`?zone=`, `#chat`): їх видно лише в браузері.
+                e.currentTarget.href = href + switchSuffix(window.location.search, window.location.hash);
+              }}
+              className={cn('t2f-focus t2f-transition', ms.lang, site.menuLang)}
+            >
+              {l.name}
+            </a>
+          );
+        })}
+      </div>
       )}
 
       {user ? (
@@ -258,8 +260,8 @@ export function MenuBody({
       )}
 
       <nav aria-label={t('navLabel')}>
-        {FULL_SITE_BUILD ? (
-          // Повний сайт — рядки меню time2fest.com (SPEC-22b): Головна, Країни, Новорічний пас, Ціни — на всіх ширинах; без «Про нас».
+        {SITE ? (
+          // Сайт (SPEC-22b): Головна, Країни, Новорічний пас, Ціни — на всіх ширинах; без «Про нас».
           <Section title={t('sectionSite')}>
             <Row href="/" icon="home" title={tp('home')} current={page === 'home'} onNavigate={navigate} />
             <Row href="/countries/" icon="map" title={tp('countries')} current={page === 'countries'} onNavigate={navigate} />
@@ -319,8 +321,8 @@ export function MenuBody({
           />
         </Section>
         <Section title={t('sectionWatch')}>
-          <Row href="/room/" icon="grid4" title={t('room')} hint={t('roomHint')} current={here('/room/')} onNavigate={navigate} />
-          <Row href={partyHref} icon="tv" title={t('partyMode')} hint={t('partyHint')} current={here('/tv-info/')} onNavigate={navigate} />
+          <Row href="/room/" icon="grid4" title={PREFEST ? tp('room') : t('room')} hint={t('roomHint')} current={here('/room/')} onNavigate={navigate} />
+          <Row href={partyHref} icon="tv" title={t('partyMode')} hint={t('partyHint')} current={here('/tv-info/') || (SITE && here('/tv/'))} onNavigate={navigate} />
           <Row href="/rating/" icon="star" title={t('rating')} current={here('/rating/')} onNavigate={navigate} />
         </Section>
         <Section title={t('sectionMore')}>
@@ -346,8 +348,8 @@ export function MenuBody({
         </Section>
       </nav>
 
-      {/* Повний сайт: пошта й соцмережі одним рядом унизу, як у меню time2fest.com (SPEC-22b). */}
-      {FULL_SITE_BUILD && SocialLinksLazy ? <SocialLinksLazy className={site.menuSocial} /> : null}
+      {/* Пошта й соцмережі одним рядом унизу (документи - лише в підвалі). */}
+      {SITE && SocialLinksLazy ? <SocialLinksLazy className={site.menuSocial} /> : null}
 
       {/* «Вийти» — у кінці списку, до нього гортають (не закріплене; власник 2026-11-08). */}
       {signedIn ? (

@@ -96,7 +96,7 @@ export function SiteShell({
           <div ref={pageRef} className={cn(p.page, s.page)} data-page={page} data-locale={site.locale} data-side-pin={pinned ? '' : undefined}>
             <SkipLink to={skipTo} />
             <NavProgress />
-            <SiteHeader locale={site.locale} current={current} overlay={overlay} />
+            <SiteHeader current={current} overlay={overlay} />
             {/* Прикріплена бічна панель (пакет 3.1): місце колонки чату сайту свята, id — як у `(live)` (`#chat`,
                 `CHAT_SLOT_ID`); відкрита, поки відкрите вікно (`data-chat-forced` ставить менеджер вікон). */}
             {sideInPage ? null : (

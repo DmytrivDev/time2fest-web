@@ -127,6 +127,12 @@ function pageRules(outDir, fp, cache, parts) {
   return res;
 }
 
+/**
+ * One page, one file (2026-12-24): the zone list swatch repeats the size `.t2f-zm-sw` gives it anyway (22 x 14, radius 3), so the
+ * look no longer depends on the order of the two style files. The page looks the same; only the text of the rule changed.
+ */
+const SAME_LOOK = /^\.[\w-]+_sw\{border-radius:(?:\.375rem;width:1\.75rem;height:1\.125rem|\.1875rem;width:1\.375rem;height:\.875rem)\}$/;
+
 /** SPEC-27 (2026-12-23): new rules of the Streamer Pass inside existing style files; every other rule must stay as on master. */
 const SPEC27_ADDED =
   /^(?:@media [^)]*\) )?(?:\.t2f-seg-count\b|\.[\w-]+_streamer[A-Z]\w*|\.[\w-]+_choice\[data-options="3"\]|\.t2f-chat-head:has\(\.t2f-seg-item:nth-child\(3\)\))|^@layer utilities \.opacity-0\{opacity:0\}$/;
@@ -194,8 +200,8 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const bare = (r) => r.replace(/(\.|@keyframes\s+)_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/g, '$1*_');
   const addedBare = new Set(added.filter(isNew).map(bare));
   const isRenamed = (r) => modulePrefixes(r).length > 0 && modulePrefixes(r).every((m) => !headPrefixes.has(m)) && addedBare.has(bare(r));
-  const removed = gone.filter((r) => !isMoved(r) && !isRenamed(r));
-  const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r));
+  const removed = gone.filter((r) => !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r));
+  const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r) && !SAME_LOOK.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
   for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);
   // Order: the cascade between two CSS modules matters only for an element that carries classes of both. For each page,

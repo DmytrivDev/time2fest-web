@@ -14,13 +14,12 @@ type Story = StoryObj<typeof meta>;
 
 function Demo(props: MenuProps) {
   const [open, setOpen] = useState(props.open);
-  const [language, setLanguage] = useState(props.language ?? 'uk');
   return (
     <>
       <Button variant="secondary" onClick={() => setOpen(true)}>
         Меню
       </Button>
-      <Menu {...props} open={open} onOpenChange={setOpen} language={language} onLanguageChange={setLanguage} />
+      <Menu {...props} open={open} onOpenChange={setOpen} />
     </>
   );
 }
@@ -37,8 +36,8 @@ export const WithPass: Story = {
 };
 
 export const Countries: Story = {
-  name: 'Поточна сторінка «Країни», мова English, без паузи',
-  args: { current: 'countries', language: 'en', pausedPlace: undefined },
+  name: 'Поточна сторінка «Країни», без паузи',
+  args: { current: 'countries', pausedPlace: undefined },
   render: (args) => <Demo {...args} />,
 };
 

@@ -8,8 +8,9 @@
  */
 import dynamic from 'next/dynamic';
 
+const SITE = !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1');
 const FULL =
   !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') && process.env.NEXT_PUBLIC_PRELAUNCH !== '1';
 
 export const FullSiteFooterLazy = FULL ? dynamic(() => import('./FullSiteFooter').then((m) => m.FullSiteFooter), { loading: () => null }) : null;
-export const SocialLinksLazy = FULL ? dynamic(() => import('@/components/prelaunch/SocialIcon').then((m) => m.SocialLinks), { loading: () => null }) : null;
+export const SocialLinksLazy = SITE ? dynamic(() => import('@/components/prelaunch/SocialIcon').then((m) => m.SocialLinks), { loading: () => null }) : null;

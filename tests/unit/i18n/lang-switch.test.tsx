@@ -37,24 +37,28 @@ beforeEach(() => {
 });
 afterEach(() => spy?.mockRestore());
 
+/** Клік по мові: посилання саме переходить на свою адресу (jsdom не переходить - читаємо `href` після кліку). */
+function clickLang(name: string): string {
+  const link = within(screen.getByRole('group', { name: 'Мова' })).getByRole('link', { name });
+  link.addEventListener('click', (e) => e.preventDefault());
+  fireEvent.click(link);
+  return link.getAttribute('href')!;
+}
+
 describe('меню: пігулки мови', () => {
   it('обрана — мова збірки; ES → /es/ тієї самої сторінки з ?zone= і якорем, вибір запам’ятано', () => {
     mockLocation('?zone=utc%2B0900&e=tokyo', '#chat');
     wrap(<MenuBody onClose={() => undefined} />);
-    const group = screen.getByRole('radiogroup', { name: 'Мова' });
-    expect(within(group).getByRole('radio', { name: 'Українська' })).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(within(group).getByRole('radio', { name: 'Español' }));
-    expect(assign).toHaveBeenCalledWith('/es/country/japan/?zone=utc%2B0900&e=tokyo#chat');
+    expect(within(screen.getByRole('group', { name: 'Мова' })).getByRole('link', { name: 'Українська' })).toHaveAttribute('aria-current', 'true');
+    expect(clickLang('Español')).toBe('/es/country/japan/?zone=utc%2B0900&e=tokyo#chat');
     expect(window.localStorage.getItem('t2f:lang')).toBe('es');
   });
 
-  it('EN — без префікса; поточна мова — без переходу', () => {
+  it('EN — без префікса', () => {
     mockLocation('', '');
     nav.pathname = '/rating/';
     wrap(<MenuBody onClose={() => undefined} />);
-    const group = screen.getByRole('radiogroup', { name: 'Мова' });
-    fireEvent.click(within(group).getByRole('radio', { name: 'English' }));
-    expect(assign).toHaveBeenCalledWith('/rating/');
+    expect(clickLang('English')).toBe('/rating/');
     expect(window.localStorage.getItem('t2f:lang')).toBe('en');
   });
 
@@ -62,8 +66,7 @@ describe('меню: пігулки мови', () => {
     mockLocation('?next=https://evil.example', '');
     nav.pathname = '//evil.example';
     wrap(<MenuBody onClose={() => undefined} />);
-    fireEvent.click(within(screen.getByRole('radiogroup', { name: 'Мова' })).getByRole('radio', { name: 'Français' }));
-    const href = assign.mock.calls[0]![0] as string;
+    const href = clickLang('Français');
     expect(href).toBe('/fr/evil.example?next=https://evil.example');
     expect(new URL(href, 'https://time2fest.com').origin).toBe('https://time2fest.com');
   });
