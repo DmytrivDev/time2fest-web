@@ -31,6 +31,30 @@ export function regionCountry(country: MapCountry, region: MapRegion, name: stri
   };
 }
 
+/** Картка країни в розгорнутому поясі «Країн»: уся країна або один її регіон (кожен — зі своєю сторінкою). */
+export interface CountryCardItem {
+  /** Унікальний у поясі ключ: `CA` або `US@texas`. */
+  key: string;
+  iso: string;
+  /** Країна; для регіону — `regionCountry` (місце, місто, події, трансляції й адреса регіону). */
+  country: MapCountry;
+  regionId?: string;
+  /** Перша сторінка поясу: очікувана трансляція поясу — про неї, а не про сусідні регіони (як на сторінці країни). */
+  zoneMain: boolean;
+}
+
+/** Картки країни в поясі: країна з регіонами (дані каталогу) — картка на кожен регіон, решта — одна (власник 2026-12-24). */
+export function countryCardItems(country: MapCountry, locale: string): CountryCardItem[] {
+  if (!country.regions?.length) return [{ key: country.iso, iso: country.iso, country, zoneMain: true }];
+  return country.regions.map((r, i) => ({
+    key: `${country.iso}@${r.id}`,
+    iso: country.iso,
+    country: regionCountry(country, r, regionName(r.id, locale)),
+    regionId: r.id,
+    zoneMain: i === 0,
+  }));
+}
+
 /** Де на мапі регіон: його пояс і країна (`zoneId`, `iso`). */
 export function regionIndex(zones: readonly MapZone[]): Map<string, { zoneId: string; iso: string; region: MapRegion }> {
   const m = new Map<string, { zoneId: string; iso: string; region: MapRegion }>();

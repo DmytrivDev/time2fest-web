@@ -20,6 +20,7 @@ import {
   type MapZone,
   type ZoneMapGeometry,
 } from '@/lib/map/model';
+import { countryCardItems, type CountryCardItem } from '@/lib/map/regions';
 import { ZoneMap } from '@/components/map/ZoneMap';
 import type { MapPrefest } from '@/components/map/mapPrefest';
 import { cn } from '@/components/primitives/cn';
@@ -81,6 +82,18 @@ interface Hit {
   city?: string;
 }
 
+/** Картка країни чи регіону, що лишилась після пошуку й фільтра. */
+interface ShownCard {
+  item: CountryCardItem;
+  hit: Hit;
+}
+
+/** Картка підходить під пошук: регіон — ще й за своєю назвою («Техас»), решта — як `matchCountry`. */
+function matchCard(item: CountryCardItem, q: string, index: SearchIndex): Hit | null {
+  if (item.regionId && fold(item.country.place ?? '').includes(q)) return {};
+  return matchCountry(item.country, q, index);
+}
+
 /** Країна підходить під пошук: за назвою (будь-якою мовою сайту), головним містом чи містом трансляції. */
 export function matchCountry(c: MapCountry, q: string, index: SearchIndex): Hit | null {
   if (!q) return {};
@@ -96,18 +109,20 @@ export function matchCountry(c: MapCountry, q: string, index: SearchIndex): Hit 
  * Картка країни в розгорнутому поясі: прапор, назва, місто, статус — «▶ Трансляція» (йде; біла залита кнопка, як у «Країнах
  * поясу» на головній), «▶ трансляція о 02:00» з календариком (ще буде), «▶ повтор» (минула), «лише відлік». Клік — сторінка
  * країни. Календарик — поза посиланням (кнопка в посиланні неприпустима), у правому нижньому куті.
+ * Країна з регіонами (США) — по картці на регіон: під назвою «Глибокий Південь · Нашвілл», посилання — сторінка регіону.
  */
 function CountryCard({
-  c,
+  item,
   state,
   zone,
   hit,
 }: {
-  c: MapCountry;
+  item: CountryCardItem;
   state: ZoneState;
   zone: MapZone;
   hit: Hit;
 }) {
+  const c = item.country;
   const t = useTranslations('countries.card');
   const tp = useTranslations('liveMap.panel');
   const broadcast = useBroadcastLabel();
@@ -119,12 +134,18 @@ function CountryCard({
   // Подія країни в цьому поясі (головна — та, що з трансляцією; інакше перша — лише відлік).
   const eventId = stream?.eventId ?? c.eventIds?.[0];
   const upcoming = !after && now < zone.midnightMs;
+  // Перевірений тип трансляції поясу — про його першу сторінку; решта регіонів — «уточнюється» (як на їхніх сторінках).
+  const quietStatus = () => {
+    const b = broadcast.of(c.iso, zone.id);
+    return b.status === 'expected' && !item.zoneMain ? broadcast.status('tbc') : b.statusText;
+  };
+  const line = item.regionId ? [c.place, c.city].filter(Boolean).join(' · ') : c.city;
   return (
-    <li className={styles.card} data-country-card={c.iso} data-status={kind}>
+    <li className={styles.card} data-country-card={c.iso} data-region-card={item.regionId} data-status={kind}>
       <NextLink href={c.href} className={cn('t2f-focus', styles.cardLink)}>
         <Flag code={c.flagCode} diameter={36} decorative />
         <span className={styles.cardName}>{c.name}</span>
-        {c.city ? <span className={styles.cardCity}>{c.city}</span> : null}
+        {line ? <span className={styles.cardCity}>{line}</span> : null}
         {hit.city && hit.city !== c.city ? (
           <span className={styles.hit}>{t('cityHit', { city: hit.city })}</span>
         ) : null}
@@ -153,14 +174,14 @@ function CountryCard({
           ) : (
             <span className={styles.none}>
               {/* Передстарт (6.7): статус трансляції з одного джерела замість масового «лише відлік»; повний сайт — поки північ попереду. */}
-              {IS_PRELAUNCH_BUILD || (FULL_SITE_BUILD && !after) ? broadcast.of(c.iso, zone.id).statusText : tp('streamNo')}
+              {IS_PRELAUNCH_BUILD || (FULL_SITE_BUILD && !after) ? quietStatus() : tp('streamNo')}
             </span>
           )}
         </span>
       </NextLink>
       {upcoming && eventId ? (
         <span className={styles.cal}>
-          <ScheduleButton eventId={eventId} city={stream?.city ?? c.name} />
+          <ScheduleButton eventId={eventId} city={stream?.city ?? (item.regionId ? c.city : undefined) ?? c.name} />
         </span>
       ) : null}
     </li>
@@ -204,13 +225,14 @@ function ZoneDirectory({
   zone,
   state,
   total,
-  hits,
+  cards,
   searching,
 }: {
   zone: MapZone;
   state: ZoneState;
   total: MapZone;
-  hits: ReadonlyMap<string, Hit>;
+  /** Картки країни поясу (`<пояс>:<ISO>`): одна або по одній на регіон. */
+  cards: ReadonlyMap<string, readonly ShownCard[]>;
   searching: boolean;
 }) {
   const tR = useTranslations('liveMap.regions');
@@ -222,15 +244,11 @@ function ZoneDirectory({
     groups.set(r, [...(groups.get(r) ?? []), c]);
   }
   const ordered = [...REGION_ORDER, 'other' as const].filter((r) => groups.has(r));
-  const card = (c: MapCountry) => (
-    <CountryCard
-      key={c.iso}
-      c={c}
-      state={state}
-      zone={zone}
-      hit={hits.get(`${zone.id}:${c.iso}`) ?? {}}
-    />
-  );
+  // Лічильники лишаються про країни; карток у країни з регіонами — кілька.
+  const card = (c: MapCountry) =>
+    (cards.get(`${zone.id}:${c.iso}`) ?? []).map(({ item, hit }) => (
+      <CountryCard key={item.key} item={item} state={state} zone={zone} hit={hit} />
+    ));
   return (
     <div className={styles.dir} data-zone-directory={zone.id}>
       <ZoneSummary zone={zone} state={state} total={total} />
@@ -372,24 +390,28 @@ export function CountriesView({
   const searching = q !== '';
   const locked = filter === 'mine' && !hasPass;
   const narrowing = searching || filter !== 'all';
-  // Пояси з картками, що лишаються після пошуку й фільтра; збіги за містом — для позначки на картці.
-  const { zones, hits } = useMemo(() => {
-    const hitMap = new Map<string, Hit>();
+  // Пояси з картками, що лишаються після пошуку й фільтра; збіги за містом — для позначки на картці. Країна лишається, поки
+  // є хоч одна її картка (регіон).
+  const { zones, cards } = useMemo(() => {
+    const cardMap = new Map<string, ShownCard[]>();
     const out: MapZone[] = [];
     for (const z of mapModel.zones) {
-      const countries = z.countries.filter((c) => {
-        if (filter === 'live' && !(c.streams?.length ?? 0)) return false;
-        if (filter === 'mine' && hasPass && !(c.eventIds ?? []).some((id) => schedule.includes(id)))
-          return false;
-        const hit = matchCountry(c, q, searchIndex);
-        if (!hit) return false;
-        hitMap.set(`${z.id}:${c.iso}`, hit);
+      const countries = z.countries.filter((country) => {
+        const shown = countryCardItems(country, locale).flatMap<ShownCard>((item) => {
+          const c = item.country;
+          if (filter === 'live' && !(c.streams?.length ?? 0)) return [];
+          if (filter === 'mine' && hasPass && !(c.eventIds ?? []).some((id) => schedule.includes(id))) return [];
+          const hit = matchCard(item, q, searchIndex);
+          return hit ? [{ item, hit }] : [];
+        });
+        if (!shown.length) return false;
+        cardMap.set(`${z.id}:${country.iso}`, shown);
         return true;
       });
       if (countries.length || !narrowing) out.push({ ...z, countries });
     }
-    return { zones: out, hits: hitMap };
-  }, [mapModel, filter, hasPass, schedule, q, narrowing, searchIndex]);
+    return { zones: out, cards: cardMap };
+  }, [mapModel, filter, hasPass, schedule, q, narrowing, searchIndex, locale]);
 
   const subtitle = ready
     ? t('subtitle', {
@@ -541,7 +563,7 @@ export function CountriesView({
                     zone={z}
                     state={st}
                     total={byId.get(z.id) ?? z}
-                    hits={hits}
+                    cards={cards}
                     searching={narrowing}
                   />
                 )}

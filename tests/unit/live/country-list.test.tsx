@@ -7,6 +7,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { CountryList } from '@/components/countries/CountryList';
 import type { ZoneMapGeometry } from '@/lib/map/model';
+import { getData } from '@/lib/data/load';
+import { countryPagesOf } from '@/lib/pages/countryPages';
 import geometryJson from '@/data/zonemap.json';
 import uk from '@/messages/uk.json';
 import { TimeProvider } from '@/lib/time/TimeProvider';
@@ -131,5 +133,54 @@ describe('CountryList: довідник країн за поясами', () => {
     fireEvent.change(search(), { target: { value: 'Бразил' } });
     expect(container.querySelector('[data-zone-list]')).not.toBeNull();
     expect(container.querySelector('[data-zone-map]')).toBeNull();
+  });
+});
+
+describe('країна з кількома регіонами в поясі — картка на кожен регіон (власник 2026-12-24)', () => {
+  const data = getData();
+  const cardsIn = (c: HTMLElement, id: string) =>
+    [...c.querySelectorAll<HTMLElement>(`[data-zone-directory="${id}"] [data-country-card]`)];
+
+  it('кожна країна каталогу: стільки карток, скільки її сторінок-регіонів у поясі, і кожна — на свою', () => {
+    const { container } = setup();
+    let split = 0;
+    for (const z of data.zones) {
+      const cards = cardsIn(container, z.id);
+      for (const c of data.countries.filter((x) => x.zoneIds.includes(z.id))) {
+        const own = cards.filter((k) => k.dataset.countryCard === c.iso);
+        const pages = countryPagesOf(data, c).filter((p) => p.zoneId === z.id);
+        const hrefs = own.map((k) => k.querySelector('a')!.getAttribute('href')!.split('?')[0]!.replace(/\/?$/, '/'));
+        expect(hrefs, `${c.iso} ${z.id}`).toEqual(pages.map((p) => p.path));
+        if (own.length > 1) split++;
+      }
+    }
+    expect(split).toBeGreaterThan(0);
+  });
+
+  it('UTC−6: чотири картки США з назвою регіону; прапор у рядку — один; лічильники — про країни', () => {
+    const { container } = setup();
+    const us = cardsIn(container, 'utc-0600').filter((k) => k.dataset.countryCard === 'US');
+    expect(us.map((k) => k.dataset.regionCard)).toEqual(['chicago', 'texas', 'deep-south', 'great-plains']);
+    expect(us[2]).toHaveTextContent('Глибокий Південь · Нашвілл');
+    // Без власного джерела — «уточнюється»; перевірений тип поясу — лише про першу сторінку.
+    for (const k of us.slice(1)) expect(k).toHaveTextContent('Трансляція уточнюється');
+    const countries = data.countries.filter((c) => c.zoneIds.includes('utc-0600')).length;
+    const row = head(container, 'utc-0600');
+    expect(row).toHaveTextContent(new RegExp(`${countries} країн`));
+    expect(row.querySelectorAll('[class*="flags"] > span')).toHaveLength(Math.min(5, countries));
+    const counts = [...container.querySelectorAll('[data-zone-directory="utc-0600"] [data-region] h4')].map((h) => Number(h.textContent!.split('·')[1]));
+    expect(counts.reduce((a, b) => a + b, 0)).toBe(countries);
+  });
+
+  it('пошук: регіон чи його місто — лише ця картка; назва країни — усі', () => {
+    const { container } = setup();
+    fireEvent.change(search(), { target: { value: 'Техас' } });
+    expect([...container.querySelectorAll<HTMLElement>('[data-country-card]')].map((k) => k.dataset.regionCard)).toEqual(['texas']);
+    fireEvent.change(search(), { target: { value: 'Seattle' } });
+    expect([...container.querySelectorAll<HTMLElement>('[data-country-card]')].map((k) => k.dataset.regionCard)).toEqual(['pacific-northwest']);
+    fireEvent.change(search(), { target: { value: 'США' } });
+    expect(container.querySelectorAll('[data-country-card="US"]')).toHaveLength(
+      countryPagesOf(data, data.countriesByIso.get('US')!).length,
+    );
   });
 });
