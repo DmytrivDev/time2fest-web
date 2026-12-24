@@ -23,12 +23,12 @@ import { PassPerksShowcase } from './PassPerks';
 import s from './pass.module.css';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
-const before = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')) : null;
-const night = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassSide.festive') as typeof import('@/components/pass/PassSide.festive'));
+const SideBefore = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassSide : null;
+const SideNight = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassSide.festive') as typeof import('@/components/pass/PassSide.festive')).PassSide;
+const Top = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassTop : null;
+const buyCardClass = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).buyCardClass : undefined;
 const FaqCards = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prefest/PrefestFaq') as typeof import('@/components/prefest/PrefestFaq')).PrefestFaqList : null;
 /* eslint-enable @typescript-eslint/no-require-imports */
-const Side = (before ?? night)!.PassSide;
-const Top = before?.PassTop;
 const SITE = PREFEST || FULL_SITE_BUILD;
 
 export function PassPage() {
@@ -41,6 +41,7 @@ export function PassPage() {
   // З пасом герой лишається «Активний», навіть коли картка купує пас у подарунок (SPEC-26).
   const hasPass = useHasPass();
   const done = view === 'success' || view === 'active' || hasPass;
+  const buy = <PassBuy variant="page" />;
   const content = (
     <>
       {Top ? <Top /> : null}
@@ -52,13 +53,12 @@ export function PassPage() {
       <section
         id={SITE ? 'buy' : undefined}
         aria-label={t('buyTitle')}
-        className={cn('t2f-chat-log t2f-slot-body', s.card, before?.buyCardClass)}
+        className={cn('t2f-chat-log t2f-slot-body', s.card, buyCardClass)}
         data-block="pass-buy"
         style={SITE ? { scrollMarginTop: '5rem' } : undefined}
       >
-        <Side>
-          <PassBuy variant="page" />
-        </Side>
+        {SideBefore ? <SideBefore>{buy}</SideBefore> : null}
+        {SideNight ? <SideNight>{buy}</SideNight> : null}
       </section>
       <PassPerksShowcase />
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
