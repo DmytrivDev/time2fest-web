@@ -1,10 +1,26 @@
 /** Знайомство з Time2Fest на запрошенні стрімера (дизайн власника 2026-12-23): вступ, чотири картки, ролик 16:9. */
 import { existsSync, readFileSync } from 'node:fs';
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
 import { InviteHero, InviteTiles } from '@/components/streamers/InviteAbout';
 import { inviteMedia } from '@/lib/scene/inviteMedia';
-import { renderWithApp } from '../_support/render';
+import { fullSiteMessages } from '@/lib/i18n/messages';
+import { prelaunchMessages } from '@/lib/prelaunch/messages';
+import uk from '@/messages/uk.json';
+
+/** Тексти саме такі, як у збірці статусу: на сирому `uk.json` назви ключа на кнопці ролика не було видно (24.12). */
+const STATUSES = [
+  ['до свята', prelaunchMessages('uk')],
+  ['на свято', fullSiteMessages('uk', { uk })],
+] as const;
+const renderWith = (messages: object, ui: ReactElement) =>
+  render(
+    <NextIntlClientProvider locale="uk" timeZone="UTC" messages={messages as typeof uk}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
 
 const LOCALES = ['uk', 'en', 'es', 'fr'];
 
@@ -25,8 +41,9 @@ describe('знайомство з Time2Fest на запрошенні', () => {
     expect(readFileSync('app/streamer/page.tsx', 'utf8')).toContain('media={inviteMedia()}');
   });
 
-  it('вступ, чотири картки й кнопка ролика; без медіа сторінка теж ціла', () => {
-    const { unmount } = renderWithApp(
+  it.each(STATUSES)('вступ, чотири картки й кнопка ролика; без медіа сторінка теж ціла: %s', (_, messages) => {
+    const { unmount } = renderWith(
+      messages,
       <>
         <InviteHero media={inviteMedia(true, 'uk')} />
         <InviteTiles media={inviteMedia(true, 'uk')} />
@@ -36,7 +53,7 @@ describe('знайомство з Time2Fest на запрошенні', () => {
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
     expect(screen.getByRole('button', { name: /Переглянути відео про Time2Fest/ })).toBeInTheDocument();
     unmount();
-    renderWithApp(<InviteTiles />);
+    renderWith(messages, <InviteTiles />);
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
     expect(screen.queryByRole('button')).toBeNull();
   });

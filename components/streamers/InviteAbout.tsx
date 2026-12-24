@@ -43,7 +43,9 @@ const CHAT = [
 
 export function InviteTiles({ media }: { media?: InviteMedia }) {
   const t = useTranslations('streamer.about');
-  const w = useTranslations('prelaunch.prefest.what');
+  // `prefest`, а не `prelaunch.prefest`: збірки обох статусів уже вливають ці тексти в `prefest`, а збірка до свята
+  // вихідної гілки не має (на кнопці ролика стояла назва ключа, 2026-12-24).
+  const w = useTranslations('prefest.what');
   const tiles: { key: 'live' | 'count' | 'chat' | 'stamps'; art: ReactNode }[] = [
     {
       key: 'live',
