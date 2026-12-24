@@ -79,7 +79,7 @@ export function parseDeclarations(body) {
     const value = m[2].trim();
     const important = /!\s*important\s*$/i.test(value);
     if (!important && /!/.test(value.replace(/"[^"]*"|'[^']*'/g, ''))) return null;
-    out.push({ prop: m[1].startsWith('--') ? m[1] : m[1].toLowerCase(), important });
+    out.push({ prop: m[1].startsWith('--') ? m[1] : m[1].toLowerCase(), important, value });
   }
   return out;
 }
@@ -293,7 +293,11 @@ function expandProperty(p) {
 }
 
 const unvendor = (p) => p.replace(/^-(?:webkit|moz|ms|o)-/, '');
-const prefixed = (a, b) => a.startsWith(b + '-') || b.startsWith(a + '-');
+// `grid-column-gap` / `grid-row-gap` are gaps, not longhands of `grid-column` / `grid-row` (2026-12-24).
+const GRID_GAP = /^grid-(?:column|row)-gap$/;
+const GRID_LINE = /^grid-(?:column|row)(?:-start|-end)?$/;
+const prefixed = (a, b) =>
+  (a.startsWith(b + '-') || b.startsWith(a + '-')) && !(GRID_GAP.test(a) && GRID_LINE.test(b)) && !(GRID_GAP.test(b) && GRID_LINE.test(a));
 
 /** Do two declarations touch the same value? Shorthand vs longhand, overlapping shorthands, logical vs physical. */
 export function propertiesConflict(a, b) {
@@ -404,6 +408,7 @@ export function orderConflict(m, n, el, rules, posA, posB, prefixesOf) {
       for (const dx of x.decls) {
         for (const dy of y.decls) {
           if (!propertiesConflict(dx.prop, dy.prop)) continue;
+          if (dx.prop === dy.prop && dx.value === dy.value) continue; // the same value either way
           const prop = dx.prop === dy.prop ? dx.prop : `${dx.prop}/${dy.prop}`;
           // An unreadable selector: we can't tell whether it applies.
           if (x.sels === null || y.sels === null) return `${prop}: unreadable selector in ${short(x.sels === null ? x.text : y.text)}`;

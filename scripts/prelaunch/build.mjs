@@ -99,7 +99,6 @@ for (const l of locales) if (!fs.existsSync(srcOf(l))) fail(`немає ${buildD
 // Спільні файли `public/` однакові в кожній збірці.
 const src = srcOf(locales[0]);
 const out = path.join(root, OUT_DIR);
-if (!fs.existsSync(src)) fail(`немає ${BUILD_DIR} — запусти без --skip-next`);
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 

@@ -41,18 +41,19 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const country = getData().countriesBySlug.get(countryBySlugParam(slug) ?? '');
-  const t = await getTranslations('siteMeta.country');
   if (!country) return {};
   const pages = countryPagesOf(getData(), country);
   if (hasZonePages(pages)) {
     // Запасна сторінка основи: `noindex`, canonical — основна сторінка поясу, без hreflang.
     const main = mainPage(pages)!;
+    const t = await getTranslations('siteMeta.country');
     const meta = fullSiteMetadata(main.path, { title: t('title', { country: country.name.uk }) }, { alternates: false });
     return { ...meta, robots: { index: false, follow: false } };
   }
   // SPEC-22b M2: повний сайт — title, опис, canonical, hreflang, robots, OG — як на передстарті (`countryMetadata`).
   const seo = !IS_DEMO_BUILD ? countrySeo(slug) : null;
   if (seo) return seo.metadata();
+  const t = await getTranslations('siteMeta.country');
   // `country.name.uk` — назва в мові збірки: `getData()` підставляє словник мови (en/es/fr, демо — англійська), у uk — українська.
   // hreflang — як на передстарті: країна «лише факти» (не `countryIndexable`) — лише canonical (AC-13).
   return fullSiteMetadata(

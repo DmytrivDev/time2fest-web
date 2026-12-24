@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
-import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
-import { sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
+import { siteMeta } from '@/lib/i18n/fullSiteSeo';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { LiveFrame } from '@/components/site/LiveFrame';
 
@@ -10,12 +8,7 @@ const RatingPrefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/co
 const RatingLive = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? () => null : (require('@/components/rating/RatingPage') as typeof import('@/components/rating/RatingPage')).RatingPage;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('siteMeta.rating');
-  // SPEC-22b M2: повний сайт — теги передстарту для тієї самої адреси; демо — як було.
-  return sitePageMetadata('rating', fullSiteMetadata('/rating/', { title: t('title') }));
-}
+export const generateMetadata = (): Promise<Metadata> => siteMeta('rating', { text: 'siteMeta.rating' });
 
 /** «Рейтинг святкувань» — у макеті `(live)` з чатом праворуч (рішення власника 2026-11-07). */
 export default function Rating() {

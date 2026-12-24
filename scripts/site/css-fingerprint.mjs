@@ -188,8 +188,13 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
     const p = modulePrefixes(r);
     return p.length > 0 && p.every((m) => moved.has(m));
   };
-  const removed = gone.filter((r) => !isMoved(r));
   const added = [...rb].filter((r) => !ra.has(r));
+  // A module renamed by the bundler (2026-12-24: `next/font` hashes its options and the file it is called from): the same rules
+  // under one other prefix that the base build does not have.
+  const bare = (r) => r.replace(/(\.|@keyframes\s+)_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/g, '$1*_');
+  const addedBare = new Set(added.filter(isNew).map(bare));
+  const isRenamed = (r) => modulePrefixes(r).length > 0 && modulePrefixes(r).every((m) => !headPrefixes.has(m)) && addedBare.has(bare(r));
+  const removed = gone.filter((r) => !isMoved(r) && !isRenamed(r));
   const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
   for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);

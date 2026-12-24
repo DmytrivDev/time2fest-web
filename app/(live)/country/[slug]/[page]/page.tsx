@@ -49,11 +49,11 @@ function resolve(slug: string, pageSlug: string) {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug, page: pageSlug } = await params;
   const r = resolve(slug, pageSlug);
-  const t = await getTranslations('siteMeta.country');
   if (!r) return {};
   // SPEC-22b M2: повний сайт — теги передстарту (`countryMetadata` для основної сторінки, `zoneMetadata` для решти).
   const seo = !IS_DEMO_BUILD ? countrySeo(slug, pageSlug) : null;
   if (seo) return seo.metadata();
+  const t = await getTranslations('siteMeta.country');
   // hreflang — за правилом передстарту (AC-16, В14): основна сторінка — як країна, інші — лише з власним набором одиниці.
   return fullSiteMetadata(r.page.path, { title: t('title', { country: r.name }) }, {
     alternates: r.page.main ? countryIndexable(r.country.iso) : unitIndexable(r.page.unitKey),

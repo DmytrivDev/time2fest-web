@@ -5,7 +5,7 @@
  * в оболонці повного сайту. «Ціни» — лише повний сайт (`page.site.tsx`): демо сторінки не має; 301 `/pricing/` → `/pass/`
  * прибрано. У vitest `FULL_SITE_BUILD` = true.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';

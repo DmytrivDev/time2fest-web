@@ -13,7 +13,6 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import type { Gift } from '@/lib/api/contracts/checkout';
 import { useSession } from '@/lib/api/hooks/auth';
-import { withBasePath } from '@/lib/i18n/basePath';
 import { certificateTexts } from '@/lib/gift/certificateTexts';
 import { useGifts } from './useGifts';
 import g from './gift.module.css';
@@ -54,8 +53,8 @@ function usePdf(gift: Gift | undefined) {
       const { buildCertificate, loadCertificateBackground, loadCertificateFonts, savePdf } =
         await import('@/lib/gift/certificate');
       const [fonts, background] = await Promise.all([
-        loadCertificateFonts(withBasePath('')),
-        loadCertificateBackground(withBasePath('')),
+        loadCertificateFonts(''),
+        loadCertificateBackground(''),
       ]);
       const t = (key: string, values?: Record<string, string>) => root(key, values);
       const bytes = await buildCertificate({

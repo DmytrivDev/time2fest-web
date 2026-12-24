@@ -19,10 +19,13 @@ export const SITE_BASE_PATH = basePathFor(SITE_LOCALE, IS_DEMO_BUILD);
 /** Кореневі шляхи, що не належать мовному дереву. */
 const ROOT_PREFIXES = ['/api/', '/_next/', '/brand/', '/emoji/', '/flags/', '/mail/', '/sounds/', '/yt/', '/media/'];
 
+/** Файл `public/` поруч зі сторінкою (`/gift/card-bg.webp`): адреси сторінок закінчуються на `/` і розширення не мають. */
+const PUBLIC_FILE = /^[^?#]*\.[a-z0-9]{2,5}(?:[?#]|$)/i;
+
 /** Шлях сторінки цієї збірки (`/rating/` → `/uk/rating/`). Адреси не зі `/`, `//…`, `/api/…`, файли `public/` — як є. */
 export function withBasePath(path: string, base: string = SITE_BASE_PATH): string {
   if (!base || !path.startsWith('/') || path.startsWith('//')) return path;
-  if (ROOT_PREFIXES.some((p) => path.startsWith(p))) return path;
+  if (ROOT_PREFIXES.some((p) => path.startsWith(p)) || PUBLIC_FILE.test(path)) return path;
   if (path === base || path.startsWith(`${base}/`) || path.startsWith(`${base}?`) || path.startsWith(`${base}#`)) return path;
   return `${base}${path}`;
 }

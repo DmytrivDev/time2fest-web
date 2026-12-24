@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { getTranslations } from 'next-intl/server';
-import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
-import { roomCrumb, SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
+import { roomCrumb, SiteJsonLd, siteMeta } from '@/lib/i18n/fullSiteSeo';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { siteData } from '@/lib/prelaunch/siteData';
 
@@ -17,12 +15,7 @@ const Skeleton = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/
  * Перехід сюди зі сторінки країни («+») — клієнтський у межах `(live)`: плеєр макета не перемонтовується,
  * відео, що грало, стає першим вікном (FR-042).
  */
-/** Назва й опис — зі словника (`siteMeta`): мовою збірки (демо — англійською, 2026-12-07). */
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('siteMeta.room');
-  // SPEC-22b M2: повний сайт — теги передстарту для тієї самої адреси; демо — як було.
-  return sitePageMetadata('room', fullSiteMetadata('/room/', { title: t('title') }));
-}
+export const generateMetadata = (): Promise<Metadata> => siteMeta('room', { text: 'siteMeta.room' });
 
 export default function RoomPage() {
   // RoomLive читає useSearchParams — у статичному експорті це клієнтський рендер до найближчої межі Suspense.

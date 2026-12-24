@@ -38,6 +38,23 @@ export async function sitePageMetadata(
   return pageMetadata(opts.locale ?? SITE_LOCALE, page);
 }
 
+/**
+ * Метадані сторінки одним рядком: сайт (обидва статуси) - `pageMetadata` мовою збірки; демо - назва й опис зі словника `text`
+ * (`getTranslations` тут ледачий: до свята демо-текстів у наборі немає).
+ */
+export async function siteMeta(
+  page: SitePage,
+  demo: { text: string; title?: string; description?: boolean; closed?: boolean },
+): Promise<Metadata> {
+  if (!IS_DEMO_BUILD) return pageMetadata(SITE_LOCALE, page);
+  const t = await getTranslations(demo.text as 'siteMeta.pass');
+  return {
+    title: t((demo.title ?? 'title') as 'title'),
+    ...(demo.description ? { description: t('description' as 'title') } : {}),
+    ...(demo.closed ? { robots: { index: false, follow: false } } : {}),
+  };
+}
+
 /** Службовий документ (`/terms/` …): метадані й крихта — як на передстарті. */
 export function legalCrumb(id: LegalId, locale: Locale = SITE_LOCALE): Crumb {
   return { name: loadLegal(id, locale).title, path: `/${id}/` };
