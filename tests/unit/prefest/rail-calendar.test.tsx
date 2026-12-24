@@ -76,4 +76,21 @@ describe('календарик «Розкладу свята»', () => {
     setup('2026-12-31T20:37:00Z');
     expect(screen.getByRole('button', { name: /Додати в графік: Токіо\./ })).toHaveAttribute('aria-disabled', 'true');
   });
+
+  it('натиск мишею на картці з краю не зсуває рейку (інакше клік губиться); фокус із клавіатури — доводить картку в кадр', () => {
+    setup();
+    const button = screen.getByRole('button', { name: add });
+    const card = button.closest<HTMLElement>('[data-card]')!;
+    const track = card.parentElement!;
+    const slider = track.parentElement!;
+    Object.defineProperty(card, 'offsetLeft', { value: 900 });
+    Object.defineProperty(track, 'scrollWidth', { value: 5000 });
+    const still = track.style.transform;
+    fireEvent.pointerDown(button, { button: 0 });
+    fireEvent.focus(button);
+    expect(track.style.transform).toBe(still);
+    fireEvent.pointerUp(slider);
+    fireEvent.focus(button);
+    expect(track.style.transform).not.toBe(still);
+  });
 });

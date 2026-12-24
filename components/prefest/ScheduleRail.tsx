@@ -157,7 +157,8 @@ class SnapController {
   /** Фокус із клавіатури на картці поза кадром: браузер не прокручує — доводимо картку в кадр самі. */
   focus(e: FocusEvent<HTMLDivElement>): void {
     const sl = this.slider;
-    if (!sl) return;
+    // Фокус від натиску мишею: зсув картки між натиском і відпусканням з'їдав би клік по кнопці на картці з краю.
+    if (!sl || this.drag) return;
     sl.scrollLeft = 0;
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-card]');
     if (!card) return;
