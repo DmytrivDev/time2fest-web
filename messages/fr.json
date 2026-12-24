@@ -3815,5 +3815,22 @@
       "p4": "Quand tu es sur le site, tout le monde dans le chat peut t’y trouver.",
       "note": "Tu diffuses sur ta chaîne comme d’habitude - le Pass ne lance pas et ne vérifie pas ta diffusion."
     }
+  },
+  "weather": {
+    "label": "Météo actuelle : {kind}, {temp}",
+    "kind": {
+      "sun": "Ensoleillé",
+      "night": "Ciel dégagé",
+      "partly": "Partiellement nuageux",
+      "partly-night": "Partiellement nuageux",
+      "cloud": "Nuageux",
+      "fog": "Brouillard",
+      "rain": "Pluie",
+      "heavy-rain": "Forte pluie",
+      "thunder": "Orage",
+      "sleet": "Neige fondue",
+      "snow": "Neige",
+      "heavy-snow": "Fortes chutes de neige"
+    }
   }
 }

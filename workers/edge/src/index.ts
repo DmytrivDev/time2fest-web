@@ -9,6 +9,7 @@ import { optionalCache } from './publicCache';
 import { hostSettings } from './hostConfig';
 import { applyRobots, withNoindex } from './robots';
 import { YT_LIVE_PATH, serveYtLoader } from './ytLoader';
+import { WEATHER_PATH, refreshWeather, serveWeather, type WeatherKv } from './weather';
 import { STATE_PATH, festNotFound, isFestPath, isStatefulPath, readSiteState, stateAssets, stateResponse } from './siteState';
 
 /** The subset of the runtime's `ExecutionContext` the edge uses. */
@@ -31,6 +32,7 @@ export default {
       if (url.pathname === STATE_PATH && (req.method === 'GET' || req.method === 'HEAD')) {
         return stateResponse(await readSiteState(env.SITE_STATE, Date.now()));
       }
+      if (url.pathname === WEATHER_PATH) return serveWeather(req, env.SITE_STATE);
       if (isFestPath(url.pathname)) return applyRobots(festNotFound(), url, env.MAIN_HOST);
       if (!isApi(url.pathname)) {
         const { state } = isStatefulPath(url.pathname) ? await readSiteState(env.SITE_STATE, Date.now()) : { state: 'prefest' as const };
@@ -70,5 +72,13 @@ export default {
         console.log('origin-check: failed');
       }),
     );
+    // Погода на сценах: лише там, де є KV сайту (дзеркало й домен).
+    if (env.SITE_STATE) {
+      ctx.waitUntil(
+        refreshWeather(env.SITE_STATE as WeatherKv, { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) }).catch(() => {
+          console.log('weather: failed');
+        }),
+      );
+    }
   },
 };

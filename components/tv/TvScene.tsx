@@ -29,6 +29,7 @@ const SCENE_CHIP: Record<QuietLabel, 'sceneChip' | 'sceneChipTbc' | 'sceneChipEx
   none: 'sceneChipNone',
   countdown: 'sceneChip',
 };
+import { SceneWeather } from '@/components/weather/SceneWeather';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { PREFEST } from '@/lib/site/status';
 import styles from './tv.module.css';
@@ -57,7 +58,7 @@ export interface TvSceneProps {
    * Місце для підпису `quietLabel` (рішення 2026-12-22): «Трансляція очікується / уточнюється · сцена Time2Fest», після
    * півночі - «Без трансляції · сцена Time2Fest»; Росія, Білорусь чи без пропа - «Лише відлік · сцена Time2Fest».
    */
-  broadcastOf?: { iso: string; zoneId: string };
+  broadcastOf?: { iso: string; zoneId: string; cityId?: string };
 }
 
 export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, broadcastOf }: TvSceneProps) {
@@ -93,6 +94,7 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
         </span>
       )}
       {celebrate && !reduced ? <Fireworks elapsedMs={phase.since} className="pointer-events-none absolute inset-0 size-full" /> : null}
+      <SceneWeather place={broadcastOf} look="tv" />
       <div className={styles.sceneTop}>
         <span className={styles.sceneChip}>
           <Icon name="clock" size={16} />

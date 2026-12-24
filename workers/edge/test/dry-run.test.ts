@@ -13,7 +13,8 @@ const cfg = writeTempConfig('https://origin.invalid', 'dry');
 afterAll(() => cfg.cleanup());
 
 describe('wrangler dry-run', () => {
-  it.each(ENVS)('bundles %s within 64 KiB', (env) => {
+  // Було 64 KiB; 2026-12-24 додано список 305 місць погоди (~13 KiB). Межа - наша, від випадкового роздування (у Cloudflare - мегабайти).
+  it.each(ENVS)('bundles %s within 96 KiB', (env) => {
     const outdir = join(cfg.dir, env);
     execFileSync(
       process.execPath,
@@ -22,7 +23,7 @@ describe('wrangler dry-run', () => {
     );
     const js = readdirSync(outdir).filter((f) => f.endsWith('.js'));
     expect(js.length).toBeGreaterThan(0);
-    for (const f of js) expect(statSync(join(outdir, f)).size).toBeLessThanOrEqual(65_536);
+    for (const f of js) expect(statSync(join(outdir, f)).size).toBeLessThanOrEqual(98_304);
   });
 
   it('has no runtime dependencies', () => {

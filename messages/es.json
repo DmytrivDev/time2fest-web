@@ -3815,5 +3815,22 @@
       "p4": "Mientras estás en el sitio, cualquiera en el chat puede encontrarte ahí.",
       "note": "Transmites en tu canal como siempre - el pase no inicia ni comprueba tu emisión."
     }
+  },
+  "weather": {
+    "label": "El tiempo ahora: {kind}, {temp}",
+    "kind": {
+      "sun": "Soleado",
+      "night": "Despejado",
+      "partly": "Parcialmente nublado",
+      "partly-night": "Parcialmente nublado",
+      "cloud": "Nublado",
+      "fog": "Niebla",
+      "rain": "Lluvia",
+      "heavy-rain": "Lluvia intensa",
+      "thunder": "Tormenta",
+      "sleet": "Aguanieve",
+      "snow": "Nieve",
+      "heavy-snow": "Nieve intensa"
+    }
   }
 }

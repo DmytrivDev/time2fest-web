@@ -4,13 +4,17 @@
 
 - **id :** `credits` · **adresse :** `/credits/`
 - **onglet :** Crédits photos et vidéos · **à propos :** à qui sont les images du site et sous quelles licences
-- **mis à jour :** 1er décembre 2026
+- **mis à jour :** 24 décembre 2026
 
 **En bref.** Les photos et les vidéos du site sont des images d’auteurs qui les partagent sous licences libres. Merci à eux. Ci-dessous, tu trouveras qui a réalisé chaque image, d’où elle vient, sous quelle licence et ce que nous avons modifié.
 
 ## Vidéo de la page d’accueil {#video}
 
 La vidéo de la page d’accueil est un montage Time2Fest réalisé à partir des images des auteurs listés ci-dessous. Le montage lui-même est partagé sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## La météo sur les scènes {#weather}
+
+La température et le type de temps sur les scènes des pays reposent sur les données de [MET Norway](https://api.met.no/), l’Institut météorologique de Norvège, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nous arrondissons la température et regroupons les types de temps dans une liste plus courte. Les données sont mises à jour environ une fois par heure.
 
 ## Liste {#list}
 

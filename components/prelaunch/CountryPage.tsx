@@ -187,6 +187,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 traditions={false}
                 streamStatus={broadcastInfo(iso, zone.id).status}
                 placeNotes={splitNotes}
+                weather={{ iso, zoneId: zone.id }}
               />
             }
           />

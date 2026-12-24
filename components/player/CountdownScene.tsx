@@ -29,6 +29,7 @@ import type { Country, Ms } from '@/lib/data/types';
 import { COUNTDOWN_DAYS, formatClock, formatCountdown } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
+import { SceneWeather, type WeatherPlace } from '@/components/weather/SceneWeather';
 import { Fireworks } from './Fireworks';
 import { midnightPhase, SceneCountdown, SceneCountdownPending, SceneFullscreenButton, SceneMidnightCenter, SceneYear, useMidnightSound, useSceneFullscreen } from './SceneMidnight';
 import { arrivedYear } from '@time2fest/rules/time';
@@ -88,11 +89,13 @@ export interface CountdownSceneProps {
    * (`SceneCountdownPending`), а підпис і рядок статусу порожні (статус залежить від часу). Після гідратації — як завжди.
    */
   pending?: boolean;
+  /** Погода зараз у куті сцени (власник 2026-12-24); без пропа - немає. */
+  weather?: WeatherPlace;
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending }: CountdownSceneProps) {
-  if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} {...(pending ? { pending } : {})} />;
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather }: CountdownSceneProps) {
+  if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} weather={weather} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} />;
 }
 
 /**
@@ -109,6 +112,7 @@ export function WaitingScene({
   onWatchLive,
   className,
   artNode,
+  weather,
 }: {
   country: Pick<Country, 'name' | 'flagCode' | 'illustrationId'>;
   /** `startsAt`: мс epoch UTC; `null` чи 0 — початок невідомий. */
@@ -119,6 +123,7 @@ export function WaitingScene({
   className?: string;
   /** Сцена набору країни замість листівки (повний сайт, `components/player/KitArt`). */
   artNode?: ReactNode;
+  weather?: WeatherPlace;
 }) {
   const t = useTranslations('player.scene');
   const titleId = useId();
@@ -187,11 +192,12 @@ export function WaitingScene({
           </Button>
         ) : null}
       </div>
+      <SceneWeather place={weather} look="corner" />
     </section>
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const tCountry = useTranslations('prelaunch.country');
   const note =
@@ -333,6 +339,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
           ) : null}
         </div>
       )}
+      {center ? null : <SceneWeather place={weather} />}
       <SceneFullscreenButton full={fs.full} onToggle={fs.toggle} />
     </section>
   );

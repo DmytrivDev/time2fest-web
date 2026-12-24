@@ -99,7 +99,7 @@ export function PlayerFallback({
         midnightMs={first.place.event.midnightMs}
         offsetMinutes={fz?.offsetMinutes ?? 0}
         variant="no-stream"
-        broadcastOf={{ iso: first.place.event.countryIso, zoneId: first.place.event.zoneId }}
+        broadcastOf={{ iso: first.place.event.countryIso, zoneId: first.place.event.zoneId, cityId: first.place.event.cityId }}
         art={kitSceneProps(eventKitScene(first.place.event.id), TV_SCENE_SIZES, { framed: true, first: { before: first.before, media: TV_MEDIA } }).artNode}
       />
     );
@@ -117,7 +117,7 @@ export function PlayerFallback({
       offsetMinutes={zone?.offsetMinutes ?? 0}
       // До першої півночі «почнеться сама» - неправда за дні до свята (Токіо, 2026-12-22): як сцена без джерела.
       variant={view === 'expected-scene' && !preStartSceneStatus('expected-scene', current.event, minute) ? 'expected' : 'no-stream'}
-      broadcastOf={{ iso: current.event.countryIso, zoneId: current.event.zoneId }}
+      broadcastOf={{ iso: current.event.countryIso, zoneId: current.event.zoneId, cityId: current.event.cityId }}
       art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES, { framed: true }).artNode}
     />
   );

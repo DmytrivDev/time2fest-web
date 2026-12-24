@@ -210,7 +210,7 @@ function TvParty() {
                   cityName={city}
                   midnightMs={place.event.midnightMs}
                   offsetMinutes={data.zonesById.get(place.event.zoneId)?.offsetMinutes ?? 0}
-                  broadcastOf={{ iso: place.event.countryIso, zoneId: place.event.zoneId }}
+                  broadcastOf={{ iso: place.event.countryIso, zoneId: place.event.zoneId, cityId: place.event.cityId }}
                   className="size-full"
                   art={<KitScene scene={kitSceneFor(model, place.event.countryIso, place.event.zoneId)} sizes="(max-width: 768px) 100vw, 70vw" />}
                 />

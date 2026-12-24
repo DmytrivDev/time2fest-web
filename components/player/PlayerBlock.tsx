@@ -211,6 +211,7 @@ function VideoFallback({
           offsetMinutes={fz?.offsetMinutes ?? 0}
           variant="no-stream"
           placeNotes={placeNotes}
+          weather={{ iso: frame.event.countryIso, zoneId: frame.event.zoneId, cityId: frame.event.cityId }}
           pending
         />
       </div>
@@ -252,6 +253,7 @@ function VideoFallback({
         variant={kind === 'waiting' ? 'waiting' : countdownMode ? 'mode' : kind === 'expected-scene' && !preStatus ? 'expected' : 'no-stream'}
         {...(kind === 'waiting' && waiting ? { waitingFor: waiting, onWatchLive } : {})}
         placeNotes={placeNotes}
+        weather={{ iso: current.event.countryIso, zoneId: current.event.zoneId, cityId: current.event.cityId }}
         pending
       />
     </div>

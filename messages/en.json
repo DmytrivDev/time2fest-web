@@ -3812,5 +3812,22 @@
       "p4": "While you are on the site, everyone in the chat can find you there.",
       "note": "You stream on your own channel as usual - the pass does not start or check your broadcast."
     }
+  },
+  "weather": {
+    "label": "Weather now: {kind}, {temp}",
+    "kind": {
+      "sun": "Sunny",
+      "night": "Clear",
+      "partly": "Partly cloudy",
+      "partly-night": "Partly cloudy",
+      "cloud": "Cloudy",
+      "fog": "Fog",
+      "rain": "Rain",
+      "heavy-rain": "Heavy rain",
+      "thunder": "Thunderstorm",
+      "sleet": "Sleet",
+      "snow": "Snow",
+      "heavy-snow": "Heavy snow"
+    }
   }
 }
