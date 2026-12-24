@@ -36,6 +36,10 @@
   gap: var(--block-gap);
   padding-block: var(--block-gap) var(--spacing-8);
 }
+/* Після місця для штампа й пропозицій: його поле 16 px не додається до проміжку. */
+.afterSlot {
+  margin-top: calc(var(--spacing-4) * -1);
+}
 /* Картки трансляцій: свої й «Ще о … · інші країни поясу» - теж окремі блоки. */
 .group {
   display: flex;

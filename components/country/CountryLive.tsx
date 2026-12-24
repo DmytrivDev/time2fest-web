@@ -58,6 +58,7 @@ import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import { quietLabel, type QuietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { eventTitle } from '@/components/live/Caption';
 import home from '@/components/live/home.module.css';
+import gap from '@/components/site/blockGap.module.css';
 import styles from '@/components/live/live.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
 import { CountryEvents, NOW_NEXT_ID, STREAMS_ID } from './CountryEvents';
@@ -369,7 +370,7 @@ export function CountryLive({
             {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
             {inflow}
           </div>
-          <div className={FULL_SITE_BUILD ? '-mt-4' : home.sectionTop}>{events}</div>
+          <div className={FULL_SITE_BUILD ? gap.afterSlot : home.sectionTop}>{events}</div>
           {chat.column}
           <RoomTray />
         </>
