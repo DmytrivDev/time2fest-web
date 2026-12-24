@@ -139,9 +139,7 @@ describe('/tv/: на телефоні сцени немає', () => {
     const js = firstSceneScript('(max-width: 768px) 100vw, 70vw', data, TV_MEDIA)!;
     expect(TV_MEDIA).toBe('(min-width: 768px)');
     expect(js).toContain(`l.setAttribute("media",${JSON.stringify(TV_MEDIA)})`);
-    for (const page of ['app/tv/page.tsx', 'app/[locale]/tv/page.pl.tsx']) {
-      expect(readFileSync(page, 'utf8')).toMatch(/<FirstSceneEarly[^>]*media=\{TV_MEDIA\}/);
-    }
+    expect(readFileSync('app/tv/page.tsx', 'utf8')).toMatch(/<FirstSceneEarly[^>]*media=\{TV_MEDIA\}/);
     // Головна — без media: сцену там видно на будь-якому екрані.
     expect(firstSceneScript('100vw', data)).not.toContain('"media"');
   });

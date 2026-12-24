@@ -62,16 +62,16 @@ describe('next.config dev rewrite (AC-44)', () => {
     expect(set.env).toHaveProperty('NEXT_PUBLIC_REALTIME_URL', 'wss://rt.test/connection/websocket');
   });
 
-  it('SPEC-22b: *.full.tsx pages (festive /pricing/) only in the full site — not in the demo, not in prelaunch', async () => {
+  it('one page = one file (2026-12-24): both statuses build the same `tsx` tree; `*.site.tsx` is not in the demo, `*.festive.tsx` is not in prelaunch', async () => {
     vi.stubEnv('NEXT_PUBLIC_DEMO', '');
     vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', '');
-    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).pageExtensions).toContain('full.tsx');
-    expect((await load({ nodeEnv: 'production', flavour: 'test', mode: '' })).pageExtensions).toContain('full.tsx');
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).pageExtensions).toEqual(['festive.tsx', 'site.tsx', 'tsx']);
+    expect((await load({ nodeEnv: 'production', flavour: 'test', mode: '' })).pageExtensions).toEqual(['festive.tsx', 'site.tsx', 'tsx']);
     vi.stubEnv('NEXT_PUBLIC_DEMO', '1');
-    expect((await load({ nodeEnv: 'production', flavour: 'test', mode: '' })).pageExtensions).toEqual(['tsx', 'ts', 'jsx', 'js']);
+    expect((await load({ nodeEnv: 'production', flavour: 'test', mode: '' })).pageExtensions).toEqual(['festive.tsx', 'tsx']);
     vi.stubEnv('NEXT_PUBLIC_DEMO', '');
     vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', '1');
-    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).pageExtensions).toEqual(['pl.tsx']);
+    expect((await load({ nodeEnv: 'production', flavour: '', mode: '' })).pageExtensions).toEqual(['site.tsx', 'tsx']);
   });
 
   it('one package (2026-12-22): NEXT_PUBLIC_REALTIME is the build flag — on with =1 or an inlined address, never in prelaunch', async () => {

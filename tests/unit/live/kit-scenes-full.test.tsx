@@ -108,7 +108,7 @@ describe('«Мій графік» і «Наступний штамп»', () => {
 describe('рейтинг повного сайту до першої півночі', () => {
   it('сторінка передає preStart (FULL_SITE_BUILD)', async () => {
     const page = (await import('@/app/(live)/rating/page')).default;
-    expect((page() as { props: { preStart?: boolean } }).props.preStart).toBe(true);
+    expect((page() as { props: { children: { props: { preStart?: boolean } } } }).props.children.props.preStart).toBe(true);
   });
 
   it('preStart до першої півночі — «Оцінювання ще не почалось», не «триває»', () => {
@@ -141,7 +141,7 @@ describe('демо — як було', () => {
     expect(kit.kitSceneProps(sceneFile('GB', london.zoneId, true))).toEqual({});
     expect(kit.kitArt(undefined)).toBeUndefined();
     const page = (await import('@/app/(live)/rating/page')).default;
-    expect((page() as { props: { preStart?: boolean } }).props.preStart).toBe(false);
+    expect((page() as { props: { children: { props: { preStart?: boolean } } } }).props.children.props.preStart).toBe(false);
   });
 });
 
