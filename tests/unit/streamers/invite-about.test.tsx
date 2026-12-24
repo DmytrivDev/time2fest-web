@@ -1,5 +1,5 @@
 /** Знайомство з Time2Fest на запрошенні стрімера (дизайн власника 2026-12-23): вступ, чотири картки, ролик 16:9. */
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { InviteHero, InviteTiles } from '@/components/streamers/InviteAbout';
@@ -18,6 +18,10 @@ describe('знайомство з Time2Fest на запрошенні', () => {
       for (const x of [m.hero, m.count, ...m.live]) expect(existsSync(`content/prelaunch${decodeURIComponent(x.src.split('?')[0]!)}`)).toBe(true);
       for (const c of ['au', 'jp', 'fr']) expect(existsSync(`public/gift/stamp-${c}-${l}.webp`)).toBe(true);
     }
+  });
+
+  it('передсвятковий вид того самого сайту теж отримує картинки (24.12 на time2fest.com були порожні рамки)', () => {
+    expect(readFileSync('app/[locale]/streamer/page.pl.tsx', 'utf8')).toContain('media={inviteMedia(true, locale)}');
   });
 
   it('вступ, чотири картки й кнопка ролика; без медіа сторінка теж ціла', () => {
