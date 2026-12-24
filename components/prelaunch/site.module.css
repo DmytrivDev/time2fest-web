@@ -1,5 +1,5 @@
 /*
- * Мовне дерево (`app/[locale]`): оболонка й внутрішні сторінки в мові дизайну головної «до свята»
+ * Сайт до свята (і спільні з ним сторінки): оболонка й внутрішні сторінки в мові дизайну головної «до свята»
  * (`components/prefest/*.module.css`). Кольори — лише токени; px стають rem під час збірки.
  */
 
@@ -42,12 +42,6 @@
 [data-header-clear] .hd {
   background: transparent;
   border-bottom-color: transparent;
-}
-.langDesktop.langDesktop {
-  margin-right: 12px;
-}
-.menuWrap {
-  position: relative;
 }
 .langWrap {
   position: relative;
@@ -132,53 +126,9 @@
   color: var(--color-highlight);
 }
 
-/* Шторка «Меню» (телефон і планшет): плавно. */
-.menuPop {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 10;
-  opacity: 0;
-  transform: translateY(-6px);
-  visibility: hidden;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease,
-    visibility 0s linear 0.18s;
-}
-.menuPopOpen {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
-}
-.menuPop .menuSheet {
-  position: static;
-}
-.menuLangTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px 4px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-/* Планшет і телефон: мова — у «Меню» (як на сайті). */
-@media (max-width: 1023.98px) {
-  .langDesktop.langDesktop {
-    display: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .langPop,
   .langPopOpen,
-  .menuPop,
-  .menuPopOpen,
   .langChevron,
   .hint {
     transition: none;

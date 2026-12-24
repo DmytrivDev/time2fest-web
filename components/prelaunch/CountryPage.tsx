@@ -13,10 +13,10 @@
  * Вміст — одиниці сторінки (`unitKey`: тексти, сцена, фото); немає — наявний запасний стан неголовного поясу (листівка
  * країни, без фото, розповідь країни під назвою країни).
  */
-import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
-import { CountryCrumbs, showCountryCrumbs } from '@/components/country/CountryCrumbs';
+import { showCountryCrumbs } from '@/components/country/CountryCrumbs';
+import { CountryNeighbours, CountryPrefestCrumbs } from '@/components/country/CountryPrefest';
 import { CountryHeader, type CountryZoneOption } from '@/components/country/CountryHeader';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { HowToCard } from '@/components/live/HowToCard';
@@ -25,7 +25,6 @@ import { ExpectedCards } from './ExpectedCards';
 import { CountdownScene } from '@/components/player/CountdownScene';
 import { PlayerSlot } from '@/components/player/PlayerSlot';
 import { mediaAlt, usePrefest } from '@/components/prefest/PrefestContext';
-import { Flag } from '@/components/primitives/Flag';
 import { hasPostcardScene } from '@/components/stamp/StampArt';
 import { kitIcon, sceneFile } from '@/lib/prelaunch/kits';
 import { isRasterScene, RasterSceneArt } from './RasterSceneArt';
@@ -39,17 +38,12 @@ import shell from '@/app/(live)/live-shell.module.css';
 import live from '@/components/live/live.module.css';
 import { formatClock } from '@/lib/i18n/time';
 import { utcLabel } from '@/lib/map/model';
-import { byPreference } from '@/lib/prefest/model';
-import { PAGES } from '@/lib/prelaunch/href';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { useNow } from '@/lib/time/TimeProvider';
 import { useKitScheduleArt } from './SchedulePrelaunch';
 import { SiteShell } from './SiteShell';
 import s from './site.module.css';
-
-/** Скільки країн того ж поясу показати посиланнями. */
-const NEIGHBORS = 12;
 
 function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
   const t = useTranslations('prelaunch.country');
@@ -149,30 +143,17 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
     question: tc(`faq.items.${id}.q`),
     answer: tc(`faq.items.${id}.${id === 'when' ? faqWhenKey(zone.midnightMs, now) : 'a'}`, { time: formatClock(zone.midnightMs) }),
   }));
-  const neighbors = model.zonesById
-    .get(zone.id)
-    ?.countries.filter((x) => x !== iso)
-    .map((x) => model.countriesByIso.get(x))
-    .filter((x) => x !== undefined)
-    .sort(byPreference)
-    .slice(0, NEIGHBORS);
-
   return (
     <div className={cn(shell.shell, s.solo)}>
       <div className={shell.top}>
         <article className={shell.main} data-state={pc.described ? 'story' : 'facts'}>
           {/* Трансляції на передстартовому сайті немає ніколи — на місці відео сцена відліку, крихти є. */}
           {showCountryCrumbs('countdown-scene') ? (
-            <CountryCrumbs
+            <CountryPrefestCrumbs
               className={cn(live.pad, 'pb-3')}
-              label={t('breadcrumbLabel')}
-              links={[
-                { label: t('breadcrumbHome'), href: site.href(PAGES.home) },
-                { label: t('breadcrumbCountries'), href: site.href(PAGES.countries) },
-                // Неосновна сторінка поясу/регіону: країна — посиланням на основну сторінку.
-                ...(!mainZone && main ? [{ label: country.name.uk, href: site.href(main.path) }] : []),
-              ]}
-              current={mainZone ? country.name.uk : pageTitle}
+              countryName={country.name.uk}
+              pageTitle={mainZone ? undefined : pageTitle}
+              mainPath={main?.path}
             />
           ) : null}
           {/* Як на наявній сторінці країни: H1 для читачів екрана й пошуку, видимий заголовок — рядок країни. */}
@@ -246,23 +227,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
                 className={live.pad}
               />
             ) : null}
-            {neighbors?.length ? (
-              <section className={live.pad} aria-labelledby="near-h">
-                <h2 id="near-h" className="text-headline-sm text-text">
-                  {t('neighborsTitle')}
-                </h2>
-                <ul className={s.chips}>
-                  {neighbors.map((c) => (
-                    <li key={c.iso}>
-                      <NextLink className={s.chipLink} href={site.countryAt?.(c, zone.id) ?? c.href}>
-                        <Flag code={c.flagCode} diameter={24} decorative />
-                        {c.name}
-                      </NextLink>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
+            <CountryNeighbours data={data} iso={iso} zoneId={zone.id} className={live.pad} />
             {/* Питання — у самому низу (рішення власника 2026-11-19). */}
             <PrefestFaqList stacks title={tNav('faq')} items={faq} className={live.pad} />
           </div>

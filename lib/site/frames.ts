@@ -14,6 +14,7 @@ export interface PrefestFrame {
   solo?: boolean;
   pinned?: boolean;
   langPath?: string;
+  sideInPage?: boolean;
 }
 
 export const PREFEST_FRAMES = {
@@ -23,6 +24,8 @@ export const PREFEST_FRAMES = {
   schedule: { current: 'schedule', page: 'S-SCHEDULE', solo: true, pinned: true },
   scheduleShare: { current: 'schedule', page: 'S-SCHEDULE-SHARE', solo: true, pinned: true },
   tvInfo: { current: 'tvInfo', page: 'S-PL-TV-INFO', pinned: true, mainId: null },
+  pass: { current: 'pass', page: 'S-PL-PASS', sideInPage: true },
+  countries: { current: 'countries', page: 'S-PL-COUNTRIES', pinned: true },
   gift: { current: 'gift', page: 'S-GIFT', ownMain: true, skipTo: 'content' },
   streamer: { current: 'streamer', page: 'S-STREAMER', ownMain: true, skipTo: 'content' },
   login: { current: 'login', page: 'S-AUTH', ownMain: true, skipTo: 'main' },

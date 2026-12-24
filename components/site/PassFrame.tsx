@@ -1,5 +1,5 @@
 /**
- * Запрошення стрімера й подарунок: новий акаунт Google лишається на сторінці (власник 2026-12-23). Вміст сторінки один; до свята навколо нього `SiteShell`, на свято - каркас нижче.
+ * Пас, запрошення стрімера й подарунок: новий акаунт Google лишається на сторінці (власник 2026-12-23). Вміст сторінки один; до свята навколо нього `SiteShell`, на свято - каркас нижче.
  */
 import type { ReactNode } from 'react';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
@@ -11,7 +11,7 @@ const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/componen
 const Festive = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassShell') as typeof import('@/components/pass/PassShell')).PassShell;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-export function InviteFrame({ page, children }: { page: 'streamer' | 'gift'; children: ReactNode }) {
+export function PassFrame({ page, children }: { page: 'pass' | 'streamer' | 'gift'; children: ReactNode }) {
   if (Prefest)
     return (
       <Prefest site={siteData(SITE_LOCALE)} {...PREFEST_FRAMES[page]}>
@@ -19,7 +19,7 @@ export function InviteFrame({ page, children }: { page: 'streamer' | 'gift'; chi
       </Prefest>
     );
   return Festive ? (
-    <Festive passCurrent={false} profileStep="none" notice={page}>
+    <Festive passCurrent={page === 'pass'} sidePanel={page === 'pass'} profileStep="none" notice={page}>
       {children}
     </Festive>
   ) : null;

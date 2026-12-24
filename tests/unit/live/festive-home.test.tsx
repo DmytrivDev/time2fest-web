@@ -10,7 +10,8 @@ import { render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { FESTIVE_SECTIONS, FestiveHero, FestiveSections } from '@/components/home/FestiveHome';
+import { FestiveHero, FestiveSections } from '@/components/home/FestiveHome';
+import { HOME_SECTIONS } from '@/components/home/HomeSections';
 import { FESTIVE_HERO_ON } from '@/lib/live/festiveHome';
 import { fullSiteMessages } from '@/lib/i18n/messages';
 import { siteData } from '@/lib/prelaunch/siteData';
@@ -40,29 +41,13 @@ function renderUi(ui: ReactElement) {
   );
 }
 
-/** Порядок блоків головної time2fest.com — з самого `HomePage` (без героя: його місце — жива частина). */
-function prelaunchOrder(): string[] {
-  const src = readFileSync('components/prelaunch/HomePage.tsx', 'utf8');
-  const body = src.slice(src.indexOf('export function HomePage'));
-  const tags: Record<string, string> = {
-    SiteSchedule: 'schedule',
-    WhatIs: 'what',
-    MyMidnight: 'mine',
-    SiteMap: 'map',
-    NightWalk: 'night',
-    PassBlock: 'pass',
-    CountryCards: 'countries',
-    PrefestFaq: 'faq',
-  };
-  return [...body.matchAll(/<([A-Z]\w+)/g)].map((m) => tags[m[1]!]).filter((x): x is string => Boolean(x));
-}
-
 describe('святкова головна: блоки time2fest.com під живою частиною', () => {
   it('порядок блоків — як на time2fest.com; жива мапа — на місці мапи', () => {
     const { container } = renderUi(<FestiveSections site={siteData('uk')} map={<div data-testid="live-map" />} />);
     const order = [...container.querySelectorAll('[data-section]')].map((n) => n.getAttribute('data-section'));
-    expect(order).toEqual(prelaunchOrder());
-    expect(order).toEqual([...FESTIVE_SECTIONS]);
+    expect(order).toEqual([...HOME_SECTIONS]);
+    // Перелік блоків один на обидва статуси: головна до свята бере його ж, а не свою копію.
+    expect(readFileSync('components/prelaunch/HomePage.tsx', 'utf8')).toMatch(/<HomeSections map=/);
     expect(container.querySelector('[data-section="map"]')).toContainElement(screen.getByTestId('live-map'));
     // Тексти time2fest.com.
     expect(screen.getByRole('heading', { name: /Розклад свята/ })).toBeInTheDocument();

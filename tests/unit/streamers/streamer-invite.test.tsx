@@ -89,12 +89,12 @@ describe('запрошення', () => {
   });
 
   it.each([
-    ['app/streamer/page.tsx', 'components/site/InviteFrame.tsx'],
-    ['app/gift/page.tsx', 'components/site/InviteFrame.tsx'],
-    ['app/pass/page.tsx', 'app/pass/page.tsx'],
-  ])('%s не веде новий акаунт на реєстрацію', (page, frame) => {
-    if (page !== frame) expect(readFileSync(page, 'utf8')).toContain('<InviteFrame ');
-    expect(readFileSync(frame, 'utf8')).toContain('profileStep="none"');
+    ['app/streamer/page.tsx'],
+    ['app/gift/page.tsx'],
+    ['app/pass/page.tsx'],
+  ])('%s не веде новий акаунт на реєстрацію', (page) => {
+    expect(readFileSync(page, 'utf8')).toContain('<PassFrame ');
+    expect(readFileSync('components/site/PassFrame.tsx', 'utf8')).toContain('profileStep="none"');
   });
 
   it('посилання на канал уже є - «Мій канал»', async () => {

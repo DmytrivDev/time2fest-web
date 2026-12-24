@@ -2,7 +2,7 @@
  * Рішення власника 2026-12-24: «одна сторінка, один файл, де if else різні». Сторож проти другої копії: на кожну адресу -
  * рівно один файл сторінки, той самий для статусу «до свята» і для свята, і жодного другого дерева сторінок.
  */
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const files = (readdirSync('app', { recursive: true }) as string[]).map((f) => f.replaceAll('\\', '/'));
@@ -28,5 +28,16 @@ describe('одна сторінка - один файл', () => {
 
   it('кореневий макет один', () => {
     expect(files.filter((f) => /^([^/]+\/)?layout(\.\w+)?\.tsx$/.test(f)).sort()).toEqual(['(live)/layout.tsx', 'layout.tsx', 'tv/layout.tsx']);
+  });
+
+  it('різний вміст до свята й на свято - лише там, де відлік і пояснення проти ефіру; решта сторінок має один вміст', () => {
+    const two = pages.filter((p) => /const (Live|Festive) = process\.env\.NEXT_PUBLIC_PRELAUNCH/.test(readFileSync(`app/${p}`, 'utf8')));
+    // Нову адресу сюди - лише за рішенням власника.
+    expect(two.map(route).sort()).toEqual(['/', '/country/[slug]', '/country/[slug]/[page]', '/room', '/tv']);
+  });
+
+  it('других шапки, меню, сторінок паса, документів і «Країн» немає', () => {
+    for (const f of ['SiteMenu', 'PassPage', 'LegalPage', 'CountriesPage']) expect(existsSync(`components/prelaunch/${f}.tsx`), f).toBe(false);
+    expect(readFileSync('components/prelaunch/SiteHeader.tsx', 'utf8')).toContain("from '@/components/shell/Header'");
   });
 });

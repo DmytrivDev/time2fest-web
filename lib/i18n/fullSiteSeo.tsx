@@ -18,7 +18,7 @@ import { inCountryOf, isoByUrlSlug } from '@/lib/prelaunch/site';
 import { countryIndexable, describedIsos, siteData, unitIndexable } from '@/lib/prelaunch/siteData';
 import type { Locale } from '@/i18n/locales';
 
-/** Сторінки повного сайту з відповідником на передстарті (`/pricing/` — окремо: `app/pricing/page.full.tsx` бере `pageMetadata` сам). */
+/** Сторінки повного сайту з відповідником на передстарті. */
 export type SitePage = Exclude<MetaPage, 'country' | 'notFound' | 'pricing'>;
 
 /** Ланки хлібних крихт (`jsonLdFor`). */
@@ -62,7 +62,7 @@ export function legalCrumb(id: LegalId, locale: Locale = SITE_LOCALE): Crumb {
 
 /**
  * Сторінка країни з одним поясом `/country/<urlSlug>/` або сторінка поясу `/country/<urlSlug>/<слаг>/` — те саме, що
- * `resolve` + `generateMetadata` сторінок `app/[locale]/country/**` (`page.pl.tsx`). `null` — адреси немає.
+ * Метадані сторінок `app/(live)/country/**`. `null` — адреси немає.
  */
 export function countrySeo(
   slug: string,

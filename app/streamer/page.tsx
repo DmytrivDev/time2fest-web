@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { siteMeta } from '@/lib/i18n/fullSiteSeo';
-import { InviteFrame } from '@/components/site/InviteFrame';
+import { PassFrame } from '@/components/site/PassFrame';
 import { StreamerInvite } from '@/components/streamers/StreamerInvite';
 import { inviteMedia } from '@/lib/scene/inviteMedia';
 
@@ -9,8 +9,8 @@ export const generateMetadata = (): Promise<Metadata> => siteMeta('streamer', { 
 
 export default function Streamer() {
   return (
-    <InviteFrame page="streamer">
+    <PassFrame page="streamer">
       <StreamerInvite media={inviteMedia()} />
-    </InviteFrame>
+    </PassFrame>
   );
 }

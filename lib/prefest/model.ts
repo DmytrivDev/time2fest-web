@@ -81,7 +81,7 @@ export interface PrefestModel {
   label: (uk: string) => string;
 }
 
-/** Налаштування мовного дерева (`app/[locale]`); `/before` будує модель без них. */
+/** Налаштування сайту (мова сторінки); `/before` будує модель без них. */
 export interface PrefestModelOptions {
   /** Мова сортування назв країн. */
   locale?: string;

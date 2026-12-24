@@ -11,14 +11,12 @@
 import { usePrefest } from '@/components/prefest/PrefestContext';
 import { usePrefestMap } from '@/components/prefest/PrefestMap';
 import { CountriesView } from '@/components/countries/CountriesView';
-import type { SiteData } from '@/lib/prelaunch/site';
 import shell from '@/app/(live)/live-shell.module.css';
 import { cn } from '@/components/primitives/cn';
-import site from './site.module.css';
-import { SiteShell } from './SiteShell';
-import { useSiteMapPrefest } from './useSiteMapPrefest';
+import site from '@/components/prelaunch/site.module.css';
+import { useSiteMapPrefest } from '@/components/prelaunch/useSiteMapPrefest';
 
-function Body() {
+export function CountriesPrefest() {
   const { data } = usePrefest();
   const { mapModel, prefest } = usePrefestMap(useSiteMapPrefest());
   // Та сама сітка колонки, що на сайті свята (місце чату праворуч лишається порожнім).
@@ -37,13 +35,5 @@ function Body() {
         </div>
       </div>
     </div>
-  );
-}
-
-export function CountriesPage({ site }: { site: SiteData }) {
-  return (
-    <SiteShell site={site} current="countries" page="S-PL-COUNTRIES" pinned>
-      <Body />
-    </SiteShell>
   );
 }

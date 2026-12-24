@@ -27,7 +27,7 @@
  */
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { eventTitle } from '@/components/live/Caption';
 import { PHONE_QUERY, useMedia } from '@/lib/hooks/useMedia';
 import { FacebookConsentCard } from '@/components/player/FacebookConsentCard';
@@ -46,7 +46,8 @@ import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { preStartSceneStatus } from '@/lib/player/sceneAhead';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
-import { TV_MEDIA, tvLeftWidth, tvRoomy, tvScale, tvScaleScript } from '@/lib/tv/tvScale';
+import { useTvScale } from '@/lib/tv/useTvScale';
+import { TV_MEDIA, tvScaleScript } from '@/lib/tv/tvScale';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { firstFrame, type FirstFrame } from '@/lib/scene/firstFace';
 import { useGuestStore } from '@/stores/guest';
@@ -66,29 +67,6 @@ function useIsPhone(): boolean | null {
 }
 
 export { TV_DESIGN_H, TV_DESIGN_W, tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
-
-/**
- * Ставить масштаб прямо на елемент (CSS-змінні) у тому самому обробнику `resize`, без рендеру React: хост плеєра
- * міряє слот у `ResizeObserver` документа вже з новим масштабом, тож відео не відстає від слоту.
- */
-function useTvScale(ref: RefObject<HTMLDivElement | null>) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const apply = () => {
-      const { scale, width, height } = tvScale(window.innerWidth, window.innerHeight);
-      el.style.setProperty('--tv-s', String(scale));
-      el.style.setProperty('--tv-w', `${width}px`);
-      el.style.setProperty('--tv-h', `${height}px`);
-      const roomy = tvRoomy(width, height);
-      el.toggleAttribute('data-roomy', roomy);
-      el.style.setProperty('--tv-cols', roomy ? `${tvLeftWidth(height)}px minmax(0, 1fr)` : '65fr 35fr');
-    };
-    apply();
-    window.addEventListener('resize', apply);
-    return () => window.removeEventListener('resize', apply);
-  }, [ref]);
-}
 
 /** `sizes` сцени набору (повний сайт; як у режимі вечірки передстарту). */
 const TV_SCENE_SIZES = '(max-width: 768px) 100vw, 70vw';

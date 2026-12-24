@@ -18,7 +18,7 @@
 import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { HowToCard } from '@/components/live/HowToCard';
 import type { EventCardStream } from '@/components/live/EventCard';
 import { usePrefest, usePrefestSite } from '@/components/prefest/PrefestContext';
@@ -45,7 +45,7 @@ import { localeHref } from '@/lib/prelaunch/href';
 import { useNow } from '@/lib/time/TimeProvider';
 import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
-import { tvLeftWidth, tvRoomy, tvScale } from '@/lib/tv/tvScale';
+import { useTvScale } from '@/lib/tv/useTvScale';
 import { withoutRuByRepresentatives } from '@/lib/prelaunch/zoneRepresentative';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { useOnline } from '@/lib/tv/useTvEnv';
@@ -53,26 +53,6 @@ import { useTvPrefs } from '@/stores/tv';
 import '@/app/tv/tv-focus.css';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteProvider } from './SiteProvider';
-
-/** Масштаб макета 1920 × 1080 під вікно — та сама логіка, що `useTvScale` у `TvScreen`. */
-function useTvScale(ref: RefObject<HTMLDivElement | null>) {
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const apply = () => {
-      const { scale, width, height } = tvScale(window.innerWidth, window.innerHeight);
-      el.style.setProperty('--tv-s', String(scale));
-      el.style.setProperty('--tv-w', `${width}px`);
-      el.style.setProperty('--tv-h', `${height}px`);
-      const roomy = tvRoomy(width, height);
-      el.toggleAttribute('data-roomy', roomy);
-      el.style.setProperty('--tv-cols', roomy ? `${tvLeftWidth(height)}px minmax(0, 1fr)` : '65fr 35fr');
-    };
-    apply();
-    window.addEventListener('resize', apply);
-    return () => window.removeEventListener('resize', apply);
-  }, [ref]);
-}
 
 /** Стан картки до свята: очікувана трансляція за дослідженням, інакше — як порахував каталог (без джерел — «Лише відлік»). */
 function expectedStream(kinds: readonly string[] | undefined, fallback: EventCardStream): EventCardStream {

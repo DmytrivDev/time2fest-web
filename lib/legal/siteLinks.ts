@@ -7,7 +7,7 @@ import { localeHref } from '@/lib/prelaunch/href';
  * шлях без мови (`next/link` додає `basePath` сам), а посилання «іншими мовами» — адреса іншої збірки (`otherLangHref`).
  * Посилання з текстів time2fest.com (`content/prelaunch/legal`) на сторінки, яких сайт свята не має, ведуть на найближчу:
  * `/payments/` → `/refunds/`; у демо ще «Ціни» (`/pricing/`) → сторінка паса (`/pass/`). Повний сайт «Ціни» має
- * (`app/pricing/page.full.tsx`, SPEC-22b) — посилання лишається, як на time2fest.com.
+ * (`app/pricing/page.site.tsx`, SPEC-22b) — посилання лишається, як на time2fest.com.
  */
 export const LEGAL_LOCALES = ['uk', 'en', 'es', 'fr'] as const;
 export type LegalLocale = (typeof LEGAL_LOCALES)[number];

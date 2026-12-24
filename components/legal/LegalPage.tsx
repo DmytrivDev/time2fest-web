@@ -12,14 +12,19 @@
  * адресою без префікса (`/privacy/`), інші мови — `/en/privacy/`, `/es/…`, `/fr/…`; під датою — посилання на інші мови.
  */
 import { IS_DEMO_BUILD } from '@/lib/env';
+import { useTranslations } from 'next-intl';
+import { usePrefestSite } from '@/components/prefest/PrefestContext';
 import { cn } from '@/components/primitives/cn';
-import { Footer } from '@/components/shell/Footer';
-import { PageFrame } from '@/components/shell/PageFrame';
-import type { LegalDoc } from '@/lib/legal/docs';
+import type { LegalDoc } from '@/lib/prelaunch/legal';
 import { LEGAL_LOCALES, legalHref, otherLangHref, type LegalLocale } from '@/lib/legal/siteLinks';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { LegalDocView } from './LegalDocView';
 import s from './legal.module.css';
+
+/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
+const PageFrame = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/PageFrame') as typeof import('@/components/shell/PageFrame')).PageFrame;
+const Footer = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/Footer') as typeof import('@/components/shell/Footer')).Footer;
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 const OTHER_LANGS: Record<LegalLocale, string> = {
   uk: 'Цей документ іншими мовами:',
@@ -29,14 +34,24 @@ const OTHER_LANGS: Record<LegalLocale, string> = {
 };
 const LANG_NAMES: Record<LegalLocale, string> = { uk: 'Українська', en: 'English', es: 'Español', fr: 'Français' };
 
-export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
-  const langs = (
+/** Тексту мовою сторінки немає (іспанська, французька) - показуємо англійський і кажемо мовою сторінки, що діє він. */
+function EnglishNote({ lang }: { lang: string }) {
+  const t = useTranslations('prelaunch.legal');
+  return (
+    <p className={s.short} lang={lang} data-legal-notice="">
+      {t('englishNote')}
+    </p>
+  );
+}
+
+function OtherLangs({ doc, locale }: { doc: LegalDoc; locale: LegalLocale }) {
+  return (
     <p className={s.short} data-legal-langs="">
       {OTHER_LANGS[locale]}{' '}
       {LEGAL_LOCALES.filter((l) => l !== locale).map((l, i) => (
         <span key={l}>
           {i ? ' · ' : null}
-          {/* Інша мова — інша збірка з власним basePath: next/link додав би префікс поточної мови (блок є лише на повному сайті). */}
+          {/* Інша мова - інша збірка з власним basePath: next/link додав би префікс поточної мови. */}
           <a href={otherLangHref(doc.href, l)} hrefLang={l} lang={l} className={cn('t2f-focus', s.link)}>
             {LANG_NAMES[l]}
           </a>
@@ -44,30 +59,48 @@ export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCA
       ))}
     </p>
   );
+}
 
-  return (
-    <PageFrame attrs={{ lang: locale }} footer={false}>
-      <LegalDocView
-        doc={doc}
-        docs={docs}
-        notice={IS_DEMO_BUILD ? undefined : langs}
-        hrefFor={(href) => legalHref(href, locale)}
-        wrap={(content, toTop) => (
+/** Один документ на обидва статуси: до свята `<main>` і підвал ставить каркас (`SiteShell`), на свято - `PageFrame` і сама сторінка. */
+export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
+  const site = usePrefestSite();
+  const docLocale = doc.locale ?? locale;
+  const notice = IS_DEMO_BUILD ? undefined : !PageFrame ? (
+    docLocale !== locale ? <EnglishNote lang={locale} /> : undefined
+  ) : (
+    <OtherLangs doc={doc} locale={locale} />
+  );
+  const view = (
+    <LegalDocView
+      doc={doc}
+      docs={docs}
+      notice={notice}
+      hrefFor={(href) => (PageFrame ? legalHref(href, locale) : site && href.startsWith('/') ? site.href(href) : href)}
+      wrap={(content, toTop) =>
+        Footer ? (
           <>
-            <main
-              id="content"
-              tabIndex={-1}
-              className={cn(s.main, 'focus:outline-none')}
-              data-page="S-LEGAL"
-              data-legal={doc.id}
-            >
+            <main id="content" tabIndex={-1} className={cn(s.main, 'focus:outline-none')} data-page="S-LEGAL" data-legal={doc.id}>
               {content}
             </main>
             <Footer />
             {toTop}
           </>
-        )}
-      />
+        ) : (
+          <>
+            <div className={s.main} data-legal={doc.id} lang={docLocale === locale ? undefined : docLocale}>
+              {content}
+            </div>
+            {toTop}
+          </>
+        )
+      }
+    />
+  );
+  return PageFrame ? (
+    <PageFrame attrs={{ lang: locale }} footer={false}>
+      {view}
     </PageFrame>
+  ) : (
+    view
   );
 }

@@ -20,7 +20,7 @@ const phrase = (locale: Locale) => PHRASES[locale] ?? PHRASES.uk!;
 
 /**
  * Мова, якою форматується час, коли її не передано аргументом. Сайт ефіру — українською; мовне дерево
- * (`app/[locale]`) ставить мову сторінки один раз, у своєму провайдері (у браузері сторінка має одну мову).
+ * (до свята) ставить мову сторінки один раз, у своєму провайдері (у браузері сторінка має одну мову).
  */
 let defaultLocale: Locale = SITE_LOCALE;
 export function setDefaultTimeLocale(locale: Locale): void {

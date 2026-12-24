@@ -34,7 +34,7 @@ vi.mock('@/components/prefest/PrefestContext', async (orig) => ({
 }));
 vi.mock('next/navigation', async (orig) => ({
   ...(await orig<typeof import('next/navigation')>()),
-  usePathname: () => '/uk/account/',
+  usePathname: () => '/account/',
 }));
 
 /** 22:00 UTC 31 грудня. */

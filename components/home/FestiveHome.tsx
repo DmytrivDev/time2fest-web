@@ -13,14 +13,8 @@
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo, type ReactNode } from 'react';
-import { CountryCards } from '@/components/prefest/CountryCards';
-import { MyMidnight } from '@/components/prefest/MyMidnight';
-import { NightWalk } from '@/components/prefest/NightWalk';
-import { PassBlock } from '@/components/prefest/PassBlock';
-import { PrefestFaq } from '@/components/prefest/PrefestFaq';
+import { HomeSections, type HomeSection } from './HomeSections';
 import { PrefestProvider, useClientReady, type PrefestSite } from '@/components/prefest/PrefestContext';
-import { ScheduleRail } from '@/components/prefest/ScheduleRail';
-import { WhatIs } from '@/components/prefest/WhatIs';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { FESTIVE_HERO_ON } from '@/lib/live/festiveHome';
@@ -32,19 +26,16 @@ import p from '@/components/prefest/prefest.module.css';
 import h from '@/components/prefest/PrefestHero.module.css';
 import f from './FestiveHome.module.css';
 import fs from './festiveSchedule.module.css';
-// Після решти блоків, щоб порядок стилів не змінився.
-import { useRailCalendar } from '@/components/prefest/useRailCalendar';
 
 /** Адреси повного сайту — шлях без мови: `next/link` сам додає `basePath` збірки. */
 const ownPath = (path: string) => (path.startsWith('/') ? path : `/${path}`);
 
-/** «Розклад свята»: календарик картки — «Додати в графік», як на сторінці країни (2026-12-24). */
-function FestiveSchedule() {
-  return <ScheduleRail calendar={useRailCalendar()} />;
-}
-
-/** Порядок блоків головної time2fest.com (`HomePage`) — для перевірок. */
-export const FESTIVE_SECTIONS = ['schedule', 'what', 'mine', 'map', 'night', 'pass', 'countries', 'faq'] as const;
+/** Обгортка блока на свято: розклад - з відступом (до свята він заходить на героя); `#map` - ціль «Усі 38 поясів і країни ›». */
+const section = (name: HomeSection, block: ReactNode) => (
+  <div data-section={name} id={name === 'map' ? 'map' : undefined} className={name === 'schedule' ? p.sec : name === 'map' ? f.map : undefined}>
+    {name === 'schedule' ? <div className={fs.flat}>{block}</div> : block}
+  </div>
+);
 
 /**
  * Блоки time2fest.com під живою частиною. `map` — жива мапа поясів головної (стоїть там, де на time2fest.com мапа поясів).
@@ -67,35 +58,7 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
     <PrefestProvider model={value.model} data={value.data} site={prefestSite}>
       {/* `data-locale` — як у мовному дереві time2fest.com: ширина, каруселі й стрічки блоків — його вигляду. */}
       <div className={cn(p.page, f.sections)} data-locale={site.locale} data-festive-sections="">
-        {/* Без наїзду на «Зараз і далі» (на time2fest.com рейка заходить на героя): відступ — як між блоками (`.sec`). */}
-        <div data-section="schedule" className={p.sec}>
-          <div className={fs.flat}>
-            <FestiveSchedule />
-          </div>
-        </div>
-        <div data-section="what">
-          <WhatIs />
-        </div>
-        <div data-section="mine">
-          <MyMidnight />
-        </div>
-        {/* `#map` — ціль «Усі 38 поясів і країни ›» розкладу, як на time2fest.com. */}
-        <div data-section="map" id="map" className={f.map}>
-          {map}
-        </div>
-        <div data-section="night">
-          <NightWalk />
-        </div>
-        {/* Пас — над «Як зустрічають Новий рік у світі» (рішення власника 2026-11-18). */}
-        <div data-section="pass">
-          <PassBlock />
-        </div>
-        <div data-section="countries">
-          <CountryCards />
-        </div>
-        <div data-section="faq">
-          <PrefestFaq />
-        </div>
+        <HomeSections map={map} frame={section} />
       </div>
     </PrefestProvider>
   );

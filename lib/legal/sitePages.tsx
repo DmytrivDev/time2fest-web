@@ -3,6 +3,7 @@
  * (`content/prelaunch/legal/<документ>.<мова>.md`), читаються під час збирання. Мови, крім української, отримують свій
  * набір текстів інтерфейсу (шапка, меню, підвал) — `clientMessages` мовного дерева.
  */
+import { LegalPage } from '@/components/legal/LegalPage';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { legalCrumb, SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
@@ -15,8 +16,7 @@ import { withoutToastTexts } from '@/lib/toast/messages';
 import { SITE_LEGAL_IDS, type LegalLocale, type SiteLegalId } from './siteLinks';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
-const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/LegalPage') as typeof import('@/components/prelaunch/LegalPage')).LegalPage : null;
-const Festive = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/legal/LegalPage') as typeof import('@/components/legal/LegalPage')).LegalPage;
+const PrefestShell = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/SiteShell') as typeof import('@/components/prelaunch/SiteShell')).SiteShell : null;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 export function siteLegalDoc(id: SiteLegalId, locale: LegalLocale) {
@@ -40,12 +40,13 @@ export function siteLegalMetadata(id: SiteLegalId): Promise<Metadata> {
 
 export function SiteLegalPage({ id, locale = SITE_LOCALE }: { id: SiteLegalId; locale?: LegalLocale }) {
   const doc = loadLegal(id, locale);
-  const docs = SITE_LEGAL_IDS.map((d) => loadLegal(d, locale));
-  const page = Prefest ? (
-    <Prefest site={siteData(SITE_LOCALE)} doc={doc} docs={legalNavDocs(locale)} />
-  ) : Festive ? (
-    <Festive doc={doc} docs={docs} locale={locale} />
-  ) : null;
+  const page = PrefestShell ? (
+    <PrefestShell site={siteData(SITE_LOCALE)} current={id} page={`S-PL-LEGAL-${id}`}>
+      <LegalPage doc={doc} docs={legalNavDocs(locale)} locale={locale} />
+    </PrefestShell>
+  ) : (
+    <LegalPage doc={doc} docs={SITE_LEGAL_IDS.map((d) => loadLegal(d, locale))} locale={locale} />
+  );
   return locale === SITE_LOCALE ? (
     <>
       {/* Хлібні крихти JSON-LD — як на передстарті; лише повний сайт (демо — без них). */}

@@ -196,7 +196,7 @@ export function Hero({ active, ticket, priceLabel = false }: { active: boolean; 
 }
 
 // Питання 2 («А якщо я займу місце в «Першому ряду»?») прибрано разом із рядом (рішення 2026-11-12).
-const FAQ = [1, 3, 4] as const;
+export const PASS_FAQ = [1, 3, 4] as const;
 
 export function Faq() {
   const t = useTranslations('pass.faq');
@@ -208,7 +208,7 @@ export function Faq() {
         {t('title')}
       </h2>
       <div className={s.faqGrid}>
-        {FAQ.map((n) => {
+        {PASS_FAQ.map((n) => {
           const expanded = open === n;
           return (
             <div key={n} className={s.faqItem}>

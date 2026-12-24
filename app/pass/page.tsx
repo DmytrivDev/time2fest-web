@@ -1,13 +1,7 @@
 import type { Metadata } from 'next';
+import { PassPage } from '@/components/pass/PassPage';
+import { PassFrame } from '@/components/site/PassFrame';
 import { SiteJsonLd, siteMeta } from '@/lib/i18n/fullSiteSeo';
-import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
-import { siteData } from '@/lib/prelaunch/siteData';
-
-/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
-const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/PassPage') as typeof import('@/components/prelaunch/PassPage')).PassPage : null;
-const Festive = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassPage') as typeof import('@/components/pass/PassPage')).PassPage;
-const FestiveShell = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassShell') as typeof import('@/components/pass/PassShell')).PassShell;
-/* eslint-enable @typescript-eslint/no-require-imports */
 
 export const generateMetadata = (): Promise<Metadata> => siteMeta('pass', { text: 'siteMeta.pass' });
 
@@ -15,13 +9,9 @@ export default function Pass() {
   return (
     <>
       <SiteJsonLd page="pass" />
-      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} /> : null}
-      {/* Новий акаунт Google лишається на оформленні (власник 2026-12-23): нік і прапор - смугою «Налаштуй акаунт» після оплати. */}
-      {FestiveShell && Festive ? (
-        <FestiveShell sidePanel profileStep="none">
-          <Festive />
-        </FestiveShell>
-      ) : null}
+      <PassFrame page="pass">
+        <PassPage />
+      </PassFrame>
     </>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Блоки сторінки країни time2fest.com у повному сайті (SPEC-22b паритет; еталон — `components/prelaunch/CountryPage.tsx`):
+ * Спільні блоки сторінки країни - одні на обидва статуси (`components/prelaunch/CountryPage.tsx` і `CountryLive.tsx`):
  * крихти, ряд дій до трансляцій (`CountryActions`), «Трансляції - очікуються» (`ExpectedCards`), «Того ж часу Новий рік
  * зустрічають». Ті самі компоненти й тексти (`prelaunch.country.*`), що й на time2fest.com, тож щоденні правки наборів
  * лягають на обидва сайти. Адреси — без мовного префікса: `basePath` мовної збірки (`/uk`, `/es`, `/fr`) додає `next/link`.
@@ -13,6 +13,7 @@ import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { CountryCrumbs } from '@/components/country/CountryCrumbs';
+import { usePrefestSite } from '@/components/prefest/PrefestContext';
 import { Flag } from '@/components/primitives/Flag';
 import type { Dataset } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
@@ -41,14 +42,16 @@ export function CountryPrefestCrumbs({
   className?: string;
 }) {
   const t = useTranslations('prelaunch.country');
+  const site = usePrefestSite();
+  const to = (path: string) => site?.href(path) ?? path;
   return (
     <CountryCrumbs
       {...(className ? { className } : {})}
       label={t('breadcrumbLabel')}
       links={[
-        { label: t('breadcrumbHome'), href: PAGES.home },
-        { label: t('breadcrumbCountries'), href: PAGES.countries },
-        ...(pageTitle && mainPath ? [{ label: countryName, href: mainPath }] : []),
+        { label: t('breadcrumbHome'), href: to(PAGES.home) },
+        { label: t('breadcrumbCountries'), href: to(PAGES.countries) },
+        ...(pageTitle && mainPath ? [{ label: countryName, href: to(mainPath) }] : []),
       ]}
       current={pageTitle ?? countryName}
     />
@@ -77,6 +80,7 @@ export function CountryNeighbours({
   className?: string;
 }) {
   const t = useTranslations('prelaunch.country');
+  const site = usePrefestSite();
   const list = useMemo(() => zoneNeighbours(data, iso, zoneId), [data, iso, zoneId]);
   if (!list.length) return null;
   return (
@@ -87,7 +91,7 @@ export function CountryNeighbours({
       <ul className={s.chips}>
         {list.map((c) => (
           <li key={c.iso}>
-            <NextLink className={s.chipLink} href={countryHref(c, { zoneId })}>
+            <NextLink className={s.chipLink} href={site?.countryAt?.(c, zoneId) ?? countryHref(c, { zoneId })}>
               <Flag code={c.flagCode} diameter={24} decorative />
               {c.name.uk}
             </NextLink>

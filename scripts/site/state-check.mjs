@@ -5,7 +5,7 @@
 // Приклад: node scripts/site/state-check.mjs https://rehearsal.time2fest.com festive
 //
 // Ознаки стану — у розмітці сторінки без <script> (дані RSC у скриптах не рахуються):
-// - prefest: `<html … data-locale-status=…>` (layout передстарту, app/[locale]/layout.pl.tsx) — є на кожній його сторінці;
+// - prefest: `<html … data-locale-status=…>` (app/layout.tsx до свята) — є на кожній його сторінці;
 // - festive: `data-header-dock`, `data-footer-live` чи `data-live-announcer` (оболонка святкового сайту) і без ознаки prefest.
 // Адреса з sitemap мусить дати 200; батьківська може дати 3xx (переадресація, як `/country/` → `/countries/`) — її пропускаємо.
 // Вихід: 0 — усе збігається; 1 — є розбіжності; 2 — помилка запуску.
