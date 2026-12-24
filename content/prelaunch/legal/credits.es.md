@@ -4,7 +4,7 @@
 
 - **id:** `credits` · **ruta:** `/credits/`
 - **pestaña:** Créditos de fotos y vídeos · **sobre:** de quién son las imágenes del sitio y bajo qué licencias
-- **actualizado:** 24 de diciembre de 2026
+- **actualizado:** 25 de diciembre de 2026
 
 **En resumen.** Las fotos y los vídeos del sitio son obra de autores que los comparten con licencias libres. Gracias a ellos. Más abajo verás quién es el autor de cada imagen, de dónde la tomamos, con qué licencia y qué hemos cambiado.
 
@@ -14,7 +14,7 @@ El vídeo de la página principal es un montaje de Time2Fest con imágenes de lo
 
 ## El tiempo en las escenas {#weather}
 
-La temperatura y el tipo de tiempo en las escenas de los países se basan en datos de [MET Norway](https://api.met.no/), el Instituto Meteorológico de Noruega, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Redondeamos la temperatura y agrupamos los tipos de tiempo en una lista más corta. Los datos se actualizan aproximadamente una vez por hora.
+La temperatura y el tipo de tiempo en las escenas de los países se basan en datos de [MET Norway](https://api.met.no/), el Instituto Meteorológico de Noruega, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Redondeamos la temperatura y agrupamos los tipos de tiempo en una lista más corta. Los datos se actualizan aproximadamente una vez por hora. Cuando MET Norway no está disponible, los datos provienen temporalmente de [WeatherAPI.com](https://www.weatherapi.com/).
 
 ## Listado {#list}
 

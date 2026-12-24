@@ -106,7 +106,7 @@ export async function checkOrigin(originUrl: string, secret: string, deps: Pick<
 
 // ---- Message text: mirrors `server/src/domain/ops/alarmText.ts` (`buildAlarmText`) and the `edge` registry row.
 
-const ENV_TITLE: Readonly<Record<EdgeEnvName, string>> = {
+export const ENV_TITLE: Readonly<Record<EdgeEnvName, string>> = {
   test: 'тест (test)',
   rehearsal: 'репетиція (rehearsal)',
   prelaunch: 'передстарт (prelaunch)',

@@ -4,7 +4,7 @@
 
 - **id:** `credits` · **path:** `/credits/`
 - **tab:** Photo and video credits · **about:** whose shots are on the site and under which licences
-- **updated:** December 24, 2026
+- **updated:** December 25, 2026
 
 **In short.** The photos and videos on the site are shots by authors who share them under free licences. Thank you to them. Below you will find who made each shot, where it comes from, under which licence, and what we changed.
 
@@ -14,7 +14,7 @@ The video on the home page is a Time2Fest edit of the shots by the authors liste
 
 ## Weather on the scenes {#weather}
 
-The temperature and weather type on the country scenes are based on data from [MET Norway](https://api.met.no/), the Norwegian Meteorological Institute, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We round the temperature and group the weather types into a shorter list. The data is updated about once an hour.
+The temperature and weather type on the country scenes are based on data from [MET Norway](https://api.met.no/), the Norwegian Meteorological Institute, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We round the temperature and group the weather types into a shorter list. The data is updated about once an hour. When MET Norway is unavailable, the data temporarily comes from [WeatherAPI.com](https://www.weatherapi.com/).
 
 ## List {#list}
 

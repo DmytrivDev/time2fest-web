@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BATCH, WEATHER_KEY, WEATHER_UA, forecastHour, keyOffsetMin, lastRefreshMs, parseNow, refreshWeather, serveWeather, type WeatherKv } from '../src/weather';
+import { backupKind, backupUrl, parseBackup } from '../src/weatherBackup';
+import { alertText } from '../src/weatherHealth';
 
 const body = (t: number, symbol: string) =>
   `{"type":"Feature","geometry":{},"properties":{"meta":{"units":{"air_temperature":"celsius"}},"timeseries":[{"time":"2026-12-24T19:00:00Z","data":{"instant":{"details":{"air_pressure_at_sea_level":1010.1,"air_temperature":${t},"cloud_area_fraction":99.0}},"next_12_hours":{"summary":{"symbol_code":"fog"},"details":{}},"next_1_hours":{"summary":{"symbol_code":"${symbol}"},"details":{"precipitation_amount":0.0}}}}]}}`;
@@ -63,22 +65,123 @@ describe('погода: збір', () => {
     }
   });
 
-  it('відмова сервісу: дані лишаються, запити припиняються', async () => {
+  it('збій MET Norway: дані лишаються, запити припиняються, запасний підхоплює, тривоги - по одній, далі повернення', async () => {
     const kv = new Kv();
-    const one = { 'A@utc+0000': [1, 1] };
-    await refreshWeather(kv, { fetch: async () => new Response(body(5, 'rain')), now: () => T0, log: () => undefined }, one);
-    const before = read(kv);
-    let n = 0;
-    const refuse = async () => {
-      n += 1;
-      return new Response('', { status: 429 });
+    let now = T0 + 41 * 60_000;
+    let metUp = true;
+    let calls = { met: 0, backup: 0 };
+    const alerts: string[] = [];
+    const deps = (backupKey?: string) => ({
+      fetch: async (url: string) => {
+        if (url.startsWith('https://api.met.no/')) {
+          calls.met += 1;
+          return metUp ? new Response(body(5, 'rain')) : new Response('', { status: 503 });
+        }
+        calls.backup += 1;
+        expect(url).toContain('key=K');
+        return new Response(JSON.stringify({ forecast: { forecastday: [{ hour: [{ temp_c: -4.2, is_day: 0, condition: { code: 1225 } }] }] } }));
+      },
+      now: () => now,
+      log: (l: string) => expect(l).not.toContain('key='),
+      backupKey,
+      alert: async (kind: string) => alerts.push(kind) > 0,
+    });
+    const run = async (minutes: number, key?: string) => {
+      for (let i = 0; i < minutes; i++) {
+        await refreshWeather(kv, deps(key), PLACES);
+        now += 60_000;
+      }
     };
-    await refreshWeather(kv, { fetch: refuse, now: () => T0 + 7_200_000, log: () => undefined }, { ...PLACES, ...one });
-    expect(n).toBeLessThanOrEqual(4);
-    const asked = n;
-    await refreshWeather(kv, { fetch: refuse, now: () => T0 + 7_260_000, log: () => undefined }, { ...PLACES, ...one });
-    expect(n).toBe(asked); // пауза, а не нова спроба щохвилини
+    await run(3);
+    const before = read(kv);
+    metUp = false;
+    now = T0 + 100 * 60_000;
+    calls = { met: 0, backup: 0 };
+    await run(3);
+    expect(calls.met).toBe(3 * BATCH);
     expect(read(kv)).toEqual(before);
+    await run(9);
+    expect(calls.met).toBe(3 * BATCH); // пауза, а не нова спроба щохвилини
+    expect(alerts).toEqual([]);
+    await run(10);
+    expect(calls.met).toBeLessThanOrEqual(3 * BATCH + 2);
+    expect(alerts).toEqual(['down']);
+    await run(130);
+    expect(alerts).toEqual(['down', 'stale']);
+    await run(3, 'K');
+    expect(read(kv)['P7@utc+0000']!.slice(0, 2)).toEqual([-4.2, 'heavy-snow']);
+    metUp = true;
+    await run(15, 'K');
+    expect(alerts.slice(0, 3)).toEqual(['down', 'stale', 'recovered']);
+    await run(60);
+    expect(read(kv)['P7@utc+0000']!.slice(0, 2)).toEqual([5, 'rain']);
+    expect(alerts.slice(3)).toEqual(['backup-ok']);
+  });
+
+  it('запасний пробуємо раз на добу одним запитом: у файл не йде, пишемо лише про зміну', async () => {
+    const kv = new Kv();
+    let now = T0;
+    let up = true;
+    let asked = 0;
+    const alerts: string[] = [];
+    const deps = {
+      fetch: async (url: string) => {
+        if (url.startsWith('https://api.met.no/')) return new Response(body(5, 'rain'));
+        asked += 1;
+        return up ? new Response('{"forecast":{"forecastday":[{"hour":[{"temp_c":-4,"is_day":1,"condition":{"code":1000}}]}]}}') : new Response('', { status: 401 });
+      },
+      now: () => now,
+      log: () => undefined,
+      backupKey: 'K',
+      alert: async (kind: string) => alerts.push(kind) > 0,
+    };
+    for (; now < T0 + 49 * 3_600_000; now += 60_000) {
+      if (now > T0 + 30 * 3_600_000) up = false;
+      await refreshWeather(kv, deps, PLACES);
+    }
+    expect(asked).toBe(3);
+    expect(alerts).toEqual(['backup-ok', 'backup-bad']);
+    expect(Object.values(read(kv)).every((r) => r[1] === 'rain')).toBe(true);
+  });
+
+  it('403/429 - одразу зупинка; тривога, що не дійшла, повторюється', async () => {
+    const kv = new Kv();
+    let now = T0;
+    let n = 0;
+    let delivered = false;
+    const alerts: string[] = [];
+    const deps = {
+      fetch: async () => ((n += 1), new Response('', { status: 429 })),
+      now: () => now,
+      log: () => undefined,
+      alert: async (kind: string) => (alerts.push(kind), delivered),
+    };
+    await refreshWeather(kv, deps, PLACES);
+    expect(n).toBeLessThanOrEqual(4);
+    now += 11 * 60_000;
+    await refreshWeather(kv, deps, PLACES);
+    delivered = true;
+    now += 60_000;
+    await refreshWeather(kv, deps, PLACES);
+    now += 60_000;
+    expect(alerts).toEqual(['down', 'down']);
+  });
+
+  it('запасний: адреса на місцеву годину, коди, кожен код із документації відомий', () => {
+    const at = Date.parse('2026-12-31T18:00:00Z');
+    expect(backupUrl([28.6, 77.2], at, 330, 'K')).toContain('q=28.6,77.2&days=1&dt=2027-01-01&hour=0&');
+    expect(backupUrl([40.7, -74], at, -300, 'K')).toContain('dt=2026-12-31&hour=13&');
+    expect([backupKind(1000, true), backupKind(1000, false), backupKind(1003, false), backupKind(1135, false), backupKind(9999, true)]).toEqual(['sun', 'night', 'partly-night', 'fog', null]);
+    const codes = '1000 1003 1006 1009 1012 1015 1018 1021 1024 1027 1030 1033 1036 1039 1042 1045 1048 1063 1066 1069 1072 1087 1114 1117 1135 1147 1150 1153 1168 1171 1180 1183 1186 1189 1192 1195 1198 1201 1204 1207 1210 1213 1216 1219 1222 1225 1237 1240 1243 1246 1249 1252 1255 1258 1261 1264 1273 1276 1279 1282';
+    for (const c of codes.split(' ')) expect(backupKind(Number(c), true), c).not.toBeNull();
+    expect(parseBackup('<html>')).toBeNull();
+  });
+
+  it('текст тривоги: що сталося й що робити', () => {
+    const x = { env: 'робоче (production)', since: T0, now: T0 + 660_000, fresh: 300, total: 305 };
+    expect(alertText('down', { ...x, backup: true })).toContain('Працює запасний сервіс');
+    expect(alertText('down', { ...x, backup: false })).toContain('Запасного сервісу немає');
+    expect(alertText('recovered', { ...x, backup: false })).toContain('ВІДНОВЛЕНО');
   });
 
   it('віддача: файл або порожньо, інші методи - 405', async () => {

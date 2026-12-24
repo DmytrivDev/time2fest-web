@@ -3,13 +3,14 @@ import { isPassPage, passPage } from './giftHero';
 import type { EdgeEnv } from './env';
 import { FUNNEL_PATH, funnel } from './funnel';
 import { handle } from './handler';
-import { runOriginCheck } from './originCheck';
+import { ENV_TITLE, runOriginCheck, sendTelegram } from './originCheck';
 import { prelaunchRoutes } from './prelaunchRoutes';
 import { optionalCache } from './publicCache';
 import { hostSettings } from './hostConfig';
 import { applyRobots, withNoindex } from './robots';
 import { YT_LIVE_PATH, serveYtLoader } from './ytLoader';
 import { WEATHER_PATH, refreshWeather, serveWeather, type WeatherKv } from './weather';
+import { alertText } from './weatherHealth';
 import { STATE_PATH, festNotFound, isFestPath, isStatefulPath, readSiteState, stateAssets, stateResponse } from './siteState';
 
 /** The subset of the runtime's `ExecutionContext` the edge uses. */
@@ -74,8 +75,15 @@ export default {
     );
     // Погода на сценах: лише там, де є KV сайту (дзеркало й домен).
     if (env.SITE_STATE) {
+      const deps = { fetch: (input: string, init: RequestInit) => fetch(input, init), now: Date.now, log: (line: string) => console.log(line) };
+      const { T2F_TELEGRAM_BOT_TOKEN: token, T2F_TELEGRAM_CHAT_ID: chat } = env;
       ctx.waitUntil(
-        refreshWeather(env.SITE_STATE as WeatherKv, { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) }).catch(() => {
+        refreshWeather(env.SITE_STATE as WeatherKv, {
+          ...deps,
+          backupKey: env.T2F_WEATHER_BACKUP_KEY,
+          // Без Telegram (тестовий сайт) тривогу вважаємо доставленою: повторювати нікому.
+          alert: async (kind, x) => !token || !chat || sendTelegram(token, chat, alertText(kind, { ...x, env: ENV_TITLE[env.EDGE_ENV] }), deps),
+        }).catch(() => {
           console.log('weather: failed');
         }),
       );

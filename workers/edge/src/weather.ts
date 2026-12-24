@@ -2,10 +2,12 @@
 // Cron Worker-а оновлює кожне місце раз на годину, починаючи о :40 за його місцевим часом (власник 2026-12-25): до півночі дані
 // свіжі, а сама північ - без збору. Береться прогноз на найближчу годину, тобто на північ. Один файл - у KV `SITE_STATE` (ключ
 // `weather`); сайт читає його як `/weather.json`. Відвідувач до MET Norway не звертається. Правила сервісу: назва сайту й
-// контакт у User-Agent, не частіше потрібного, координати до 4 знаків. Відмова сервісу - лишаються попередні дані, а старші за
-// 3 год сайт не показує. Джерело - на сторінці авторів (`content/prelaunch/legal/credits.*.md`).
+// контакт у User-Agent, не частіше потрібного, координати до 4 знаків. Відмова сервісу - запасний (`weatherBackup.ts`) і
+// тривога (`weatherHealth.ts`); без запасного лишаються попередні дані, а старші за 3 год сайт не показує. Джерело - на сторінці авторів (`content/prelaunch/legal/credits.*.md`).
 import { weatherKind, type WeatherFile, type WeatherKind, type WeatherRow } from '../../../lib/weather/kinds';
 import type { StateKv } from './siteState';
+import { backupUrl, parseBackup } from './weatherBackup';
+import { BACKUP_CHECK_MS, HEALTH_KEY, PAGE_AFTER_MS, STALE_MS, afterProbe, afterRun, readHealth, type WeatherAlert, type WeatherHealth } from './weatherHealth';
 import places from './weatherPlaces.json';
 
 export const WEATHER_PATH = '/weather.json';
@@ -15,8 +17,6 @@ export const WEATHER_UA = 'time2fest.com support@time2fest.com';
 export const BATCH = 28;
 /** Хвилина місцевої години, з якої місце оновлюється. */
 export const REFRESH_MINUTE = 40;
-/** MET Norway просить зупинитись (403/429) - стільки не питаємо. */
-const PAUSE_MS = 10 * 60_000;
 /** Скільки мілісекунд ізолят не перечитує KV для `/weather.json`. */
 const MEMO_MS = 60_000;
 const PARALLEL = 4;
@@ -29,6 +29,10 @@ export interface WeatherDeps {
   fetch: (input: string, init: RequestInit) => Promise<Response>;
   now: () => number;
   log: (line: string) => void;
+  /** Ключ запасного сервісу; немає - запасного немає. У журнал не писати. */
+  backupKey?: string | undefined;
+  /** Тривога власнику; `true` - дійшла. */
+  alert?: ((kind: WeatherAlert, x: { since: number; now: number; backup: boolean; fresh: number; total: number }) => Promise<boolean>) | undefined;
 }
 type Places = Record<string, readonly number[]>;
 
@@ -75,54 +79,104 @@ function parseFile(raw: string | null): WeatherFile {
   return { v: 1, places: {} };
 }
 
-const pausedUntil = new WeakMap<object, number>();
-
 /** Один запуск cron-а. Повертає, скільки місць оновлено. */
 export async function refreshWeather(kv: WeatherKv, deps: WeatherDeps, all: Places = places): Promise<number> {
   const now = deps.now();
-  if (now < (pausedUntil.get(kv) ?? 0)) return 0;
-  const file = parseFile(await kv.get(WEATHER_KEY));
-  const keys = Object.keys(all);
   const nowS = Math.floor(now / 1000);
   const hour = forecastHour(now);
+  const file = parseFile(await kv.get(WEATHER_KEY));
+  const before = await readHealth(kv);
+  let health = before;
+  const keys = Object.keys(all);
+  const got: Record<string, WeatherRow> = {};
+  let refused = 0;
+
+  const ask = async (key: string, url: string, init: RequestInit, parse: (text: string) => [number, WeatherKind] | null): Promise<boolean> => {
+    try {
+      const res = await deps.fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (res.status === 403 || res.status === 429) refused = res.status; // сервіс просить зупинитись
+      const row = res.ok ? parse(await res.text()) : null;
+      if (row) got[key] = [row[0], row[1], nowS];
+      return row !== null;
+    } catch {
+      return false; // це місце - наступного разу
+    }
+  };
+  const met = (key: string) => ask(key, upstream(all[key]!), { headers: { 'User-Agent': WEATHER_UA, Accept: 'application/json' } }, (t) => parseNow(t, hour));
+  const backup = (key: string) => ask(key, backupUrl(all[key]!, Date.parse(hour), keyOffsetMin(key), deps.backupKey!), {}, parseBackup);
+  const batch = async (list: string[], one: (key: string) => Promise<boolean>) => {
+    let asked = 0;
+    let ok = 0;
+    await Promise.all(
+      Array.from({ length: PARALLEL }, async () => {
+        for (let next = list.shift(); next && !refused; next = list.shift()) {
+          asked += 1;
+          if (await one(next)) ok += 1;
+        }
+      }),
+    );
+    return { asked, ok, refused: refused !== 0 };
+  };
+
+  if (health.downSince !== null && now >= health.probeAt) {
+    health = afterProbe(health, await met(keys[Math.floor(now / 60_000) % keys.length]!), now);
+    refused = 0;
+  }
   const due = keys
+    .filter((k) => !got[k])
     .map((k) => ({ k, at: file.places[k]?.[2] ?? 0 }))
     .filter((x) => x.at * 1000 < lastRefreshMs(now, keyOffsetMin(x.k)))
     .sort((a, b) => a.at - b.at)
-    .slice(0, BATCH);
-  const got: Record<string, WeatherRow> = {};
-  let stop = 0;
-  await Promise.all(
-    Array.from({ length: PARALLEL }, async () => {
-      for (let next = due.shift(); next && !stop; next = due.shift()) {
-        try {
-          const res = await deps.fetch(upstream(all[next.k]!), {
-            headers: { 'User-Agent': WEATHER_UA, Accept: 'application/json' },
-            signal: AbortSignal.timeout(TIMEOUT_MS),
-          });
-          if (res.status === 403 || res.status === 429) stop = res.status; // сервіс просить зупинитись
-          const row = res.ok ? parseNow(await res.text(), hour) : null;
-          if (row) got[next.k] = [row[0], row[1], nowS];
-        } catch {
-          // це місце - наступного разу
-        }
-      }
-    }),
-  );
-  if (stop) {
-    pausedUntil.set(kv, now + PAUSE_MS);
-    deps.log(`weather: MET Norway ${stop}`);
+    .slice(0, BATCH)
+    .map((x) => x.k);
+  if (health.downSince === null) health = afterRun(health, await batch(due, met), now);
+  else if (deps.backupKey) await batch(due, backup);
+  if (refused) deps.log(`weather: refused ${refused}`);
+  if (deps.backupKey && health.downSince === null && now - health.backupAt >= BACKUP_CHECK_MS) {
+    // Щоденна проба запасного на місці, яке зараз не оновлювали: у файл її дані не йдуть.
+    refused = 0;
+    const key = keys.find((k) => !got[k]);
+    if (key) {
+      const ok = await backup(key);
+      delete got[key];
+      health = { ...health, backupAt: now, backupOk: ok };
+    }
   }
+
   const n = Object.keys(got).length;
-  if (n === 0) return 0;
   // Лише відомі місця: прибрані з розкладу зникають самі.
   const merged: WeatherFile = { v: 1, places: {} };
   for (const k of keys) {
     const row = got[k] ?? file.places[k];
     if (row) merged.places[k] = row;
   }
-  await kv.put(WEATHER_KEY, JSON.stringify(merged));
+  if (n > 0) await kv.put(WEATHER_KEY, JSON.stringify(merged));
+  await report(kv, deps, before, health, merged, keys.length);
   return n;
+}
+
+/** Зберігає стан джерела й шле тривогу. Стан із позначкою пишемо до надсилання: збій KV не дає повторів щохвилини. */
+async function report(kv: WeatherKv, deps: WeatherDeps, before: WeatherHealth, health: WeatherHealth, file: WeatherFile, total: number): Promise<void> {
+  const now = deps.now();
+  const fresh = Object.values(file.places).filter((r) => now - r[2] * 1000 < STALE_MS).length;
+  let alert: WeatherAlert | null = null;
+  let next = health;
+  if (health.downSince === null) {
+    if (before.downSince !== null && before.paged) alert = 'recovered';
+    else if (health.backupOk !== before.backupOk) alert = health.backupOk ? 'backup-ok' : 'backup-bad';
+  } else if (!health.paged && now - health.downSince >= PAGE_AFTER_MS) {
+    alert = 'down';
+    next = { ...health, paged: true };
+  } else if (health.paged && !health.stalePaged && fresh * 2 < total) {
+    alert = 'stale';
+    next = { ...health, stalePaged: true };
+  }
+  if (JSON.stringify(next) !== JSON.stringify(before)) await kv.put(HEALTH_KEY, JSON.stringify(next));
+  if (!alert) return;
+  const since = health.downSince ?? before.downSince ?? now;
+  const sent = await deps.alert?.(alert, { since, now, backup: Boolean(deps.backupKey), fresh, total });
+  deps.log(`weather: alert ${alert} ${sent ? 'delivered' : 'not delivered'}`);
+  if (!sent && (alert === 'down' || alert === 'stale')) await kv.put(HEALTH_KEY, JSON.stringify(health)); // ще раз наступного запуску
 }
 
 const memo = new WeakMap<object, { raw: string; at: number }>();

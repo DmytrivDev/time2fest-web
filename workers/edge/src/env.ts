@@ -29,6 +29,8 @@ export interface EdgeEnv {
   /** Telegram bot of the alarms (same bot and chat as the server, SPEC-13b); secrets, never logged. */
   T2F_TELEGRAM_BOT_TOKEN?: string;
   T2F_TELEGRAM_CHAT_ID?: string;
+  /** Ключ запасного сервісу погоди WeatherAPI.com (`weatherBackup.ts`); секрет, у журнал не йде. Немає - без запасного. */
+  T2F_WEATHER_BACKUP_KEY?: string;
   /** Workers KV зі станом сайту (`prefest` | `festive`, ключ `state`): rehearsal і production. Немає → завжди `prefest`, `/api/state` — 404. */
   SITE_STATE?: StateKv;
   /** Клас хоста для сторінок пакета (`production` | `rehearsal`, `hostConfig.ts`); немає — сторінки без вставки. */
