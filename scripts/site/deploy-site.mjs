@@ -34,7 +34,7 @@
 // ключа Cloudflare. Усе це — у тимчасовій теці `out-dry-run-*` у корені (той самий диск: посилання, а не копії), яка
 // прибирається наприкінці.
 import { spawn as nodeSpawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -744,7 +744,10 @@ async function deploySiteIn(argv, deps, scratch) {
       ...(dry ? ['--dry-run'] : []),
     ];
     // Хеші ассетів — зі сховища: wrangler їх не рахує вдруге (`wrangler-hash-hook.cjs`).
-    const wenv = await wranglerEnv(assets, join(workDir, target, 'asset-hashes.json'), env);
+    const mapFile = join(workDir, target, 'asset-hashes.json');
+    let wenv = await wranglerEnv(assets, mapFile, env);
+    const askedFile = /** @type {string} */ (wenv.T2F_ASKED_FILE);
+    rmSync(askedFile, { force: true });
     // --dry-run: wrangler без ключа й облікового запису — нічого не може завантажити навіть помилково.
     if (dry) for (const k of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_API_KEY', 'CLOUDFLARE_EMAIL', 'CLOUDFLARE_ACCOUNT_ID']) delete wenv[k];
     const st = hashStats();
@@ -759,6 +762,38 @@ async function deploySiteIn(argv, deps, scratch) {
       const r = await node(wranglerArgs, cwd, wenv);
       code = r.code;
       if (code === 0) break;
+      // Cloudflare просить байти файлів живої збірки, відомих лише з запису (2026-12-24: шматки, перенесені з позаминулої
+      // збірки): беремо їх з хоста, звіряємо з записом (розмір, sha256, хеш ассета), кладемо замість заглушок і повторюємо.
+      if (existsSync(askedFile)) {
+        if (i === attempts) break;
+        const p = prep[target];
+        if (p.mode !== 'two') break;
+        const served = servedFiles(p.live);
+        const want = [];
+        for (const path of /** @type {string[]} */ (JSON.parse(readFileSync(askedFile, 'utf8')))) {
+          const a = p.live.assets?.[path];
+          const sha256 = served.get(path);
+          if (!a || !sha256) {
+            err(`deploy:site — ${target}: Cloudflare asks for ${path}, which the live record does not describe; stopping`);
+            return code;
+          }
+          want.push({ path, sha256, asset: a[0], size: a[1] });
+        }
+        const origin = target === 'rehearsal' ? REHEARSAL_ORIGIN : PRODUCTION_ORIGIN;
+        const got = await fetchLiveBytes({ fetch, origin, dir: join(envDir(workDir, target), 'asked-bytes'), files: want });
+        if (!got.ok) {
+          err(`deploy:site — ${target}: Cloudflare asks for files of the live build, and their bytes can't be taken from ${origin}: ${got.reason}`);
+          return code;
+        }
+        for (const [path, from] of got.files) {
+          rmSync(join(assets, path), { force: true });
+          copyFileSync(from, join(assets, path));
+        }
+        rmSync(askedFile, { force: true });
+        wenv = await wranglerEnv(assets, mapFile, env);
+        log(`deploy:site — ${target}: ${want.length} files Cloudflare asked for fetched from ${origin} and checked against the record; trying again`);
+        continue;
+      }
       if (i < attempts) {
         err(`deploy:site — wrangler deploy (${target}) failed (exit ${code}); retrying in ${DEPLOY_RETRY_MS / 1000} s`);
         await wait(DEPLOY_RETRY_MS);

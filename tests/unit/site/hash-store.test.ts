@@ -43,7 +43,7 @@ const require = createRequire(import.meta.url);
 const hook = require('../../../scripts/site/wrangler-hash-hook.cjs') as {
   patchSource: (src: string) => string | null;
   patchUpload: (src: string) => string | null;
-  makeUploadCheck: (map: Record<string, { h: string; s: number; m: number; p?: 1 }>) => (dir: string, rel: string) => void;
+  makeUploadCheck: (map: Record<string, { h: string; s: number; m: number; p?: 1 }>, askedFile?: string) => ((dir: string, rel: string) => void) & { done: () => void };
   makeLookup: (map: Record<string, { h: string; s: number; m: number }>, compute: (p: string) => string) => { lookup: (p: string) => string | null; state: { hit: number; miss: number; verified: number } };
   VERIFY: number;
 };
@@ -246,9 +246,16 @@ describe('хеш ассета і хук wrangler', () => {
     expect(at).toBeGreaterThan(0);
     expect(at).toBeLessThan(patched.indexOf('const uploadBuckets = useSingleAssetUpload', at));
     const dir = path.join(tmp, 'a');
-    const check = hook.makeUploadCheck({ [path.resolve(dir, 'index.html')]: { h: 'h', s: 1, m: 1, p: 1 }, [path.resolve(dir, 'x.js')]: { h: 'h', s: 1, m: 1 } });
-    expect(() => check(dir, '/index.html')).toThrow(/known only by its hash .* Nothing was uploaded/);
-    expect(() => check(dir, '/x.js')).not.toThrow();
+    expect(patched.indexOf('globalThis.__t2fUploadCheck.done(); const uploadBuckets')).toBeGreaterThan(at);
+    const asked = path.join(tmp, 'asked.json');
+    const check = hook.makeUploadCheck({ [path.resolve(dir, 'index.html')]: { h: 'h', s: 1, m: 1, p: 1 }, [path.resolve(dir, 'x.js')]: { h: 'h', s: 1, m: 1 } }, asked);
+    check(dir, '/x.js');
+    expect(() => check.done()).not.toThrow();
+    expect(fs.existsSync(asked)).toBe(false);
+    check(dir, '/index.html');
+    expect(() => check.done()).toThrow(/known only by their hash .* Nothing was uploaded/);
+    // Перелік запитаного - для `deploy-site.mjs`: він бере байти з хоста й повторює.
+    expect(JSON.parse(fs.readFileSync(asked, 'utf8'))).toEqual(['index.html']);
   });
 
   /** «wrangler» з тими самими місцями, що справжній: хешує файли, потім просить завантажити запитане Cloudflare. */
@@ -272,6 +279,8 @@ const requested = JSON.parse(process.argv[3]);
 let assetLogCount = 0; const logAssetUpload = (m, c) => c + 1;
 console.log("HASHES " + requested.map((r) => hashFile(path.join(assetDirectory, r))).join(","));
 const buckets = requested.map((r) => { const manifestEntry = ["/" + r]; assetLogCount = logAssetUpload(\`+ \${manifestEntry[0]}\`, assetLogCount); return manifestEntry; });
+const useSingleAssetUpload = false;
+const uploadBuckets = useSingleAssetUpload ? buckets : [buckets];
 for (const b of buckets) console.log("UPLOADED " + b[0]);
 `,
     );
@@ -292,7 +301,7 @@ for (const b of buckets) console.log("UPLOADED " + b[0]);
     expect(bad.status).not.toBe(0);
     expect(bad.stdout).toMatch(/^HASHES PREPARED,/m);
     expect(bad.stdout).not.toMatch(/UPLOADED/);
-    expect(bad.stderr).toMatch(/Cloudflare asks to upload \/index\.html.*Nothing was uploaded/);
+    expect(bad.stderr).toMatch(/Cloudflare asks to upload 1 file\(s\).*e\.g\. \/index\.html.*Nothing was uploaded/);
     resetStoreForTests();
     const good = await runFake(cli, ['new.js']);
     expect(good.status).toBe(0);

@@ -294,7 +294,7 @@ export async function wranglerEnv(dir, mapFile, env) {
   writeFileSync(mapFile, JSON.stringify(map));
   saveStore();
   const opts = `${env.NODE_OPTIONS ?? ''} --require ${JSON.stringify(WRANGLER_HOOK)}`.trim();
-  return { ...env, T2F_ASSET_HASHES: mapFile, NODE_OPTIONS: opts };
+  return { ...env, T2F_ASSET_HASHES: mapFile, T2F_ASKED_FILE: `${mapFile}.asked`, NODE_OPTIONS: opts };
 }
 
 /** Лише для тестів: забути все в пам'яті. */

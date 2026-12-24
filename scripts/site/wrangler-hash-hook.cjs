@@ -5,13 +5,16 @@
 // Перші VERIFY відповідей перевіряються справжнім обчисленням: розбіжність формули — помилка, а не тихо хибний маніфест.
 // Якщо місце вставки не знайдене (інша версія wrangler) — попередження, і wrangler хешує сам (повільно, але правильно).
 // Заглушки живої збірки (`p: 1` у мапі, `hash-store.mjs registerPlaceholder`) байтів не мають: якщо Cloudflare попросить
-// завантажити хоч одну, хук зупиняє викладання ДО першого завантаження (усі запитані файли відомі до черги завантаження).
+// завантажити хоч одну, хук зупиняє викладання ДО першого завантаження (усі запитані файли відомі до черги завантаження) і
+// пише їх перелік у `T2F_ASKED_FILE`: `deploy-site.mjs` бере справжні байти з хоста, звіряє із записом і повторює (2026-12-24).
 // Без обох місць вставки заглушки не можна — тоді хук зупиняє wrangler одразу.
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
 
 const VERIFY = 3;
+// Після переліку всіх запитаних файлів, до черги завантаження.
+const ASKED_ANCHOR = /const uploadBuckets = useSingleAssetUpload \?/g;
 const UPLOAD_ANCHOR = /assetLogCount = logAssetUpload\(`\+ \$\{manifestEntry\[0\]\}`, assetLogCount\);/g;
 const ANCHOR = /const contents = (fs\d*)\.readFileSync\(filepath\);\s*const base64Contents = contents\.toString\("base64"\);/g;
 
@@ -33,23 +36,33 @@ function patchSource(src) {
  */
 function patchUpload(src) {
   const found = src.match(UPLOAD_ANCHOR);
-  if (!found || found.length !== 1) return null;
-  return src.replace(UPLOAD_ANCHOR, (m) => `globalThis.__t2fUploadCheck(assetDirectory, manifestEntry[0]); ${m}`);
+  const asked = src.match(ASKED_ANCHOR);
+  if (!found || found.length !== 1 || !asked || asked.length !== 1) return null;
+  return src
+    .replace(UPLOAD_ANCHOR, (m) => `globalThis.__t2fUploadCheck(assetDirectory, manifestEntry[0]); ${m}`)
+    .replace(ASKED_ANCHOR, (m) => `globalThis.__t2fUploadCheck.done(); ${m}`);
 }
 
 /**
- * Перевірка запиту на завантаження: заглушка — помилка (байтів немає), інакше нічого.
+ * Перевірка запиту на завантаження: заглушки (байтів немає) збираються, `done()` після переліку — помилка, якщо є хоч одна.
  * @param {Record<string, { h: string, s: number, m: number, p?: 1 }>} map
+ * @param {string} [askedFile] куди записати перелік запитаних заглушок (JSON, шляхи від кореня теки)
  */
-function makeUploadCheck(map) {
-  return (/** @type {string} */ dir, /** @type {string} */ rel) => {
-    const e = map[path.resolve(path.join(dir, rel.replace(/^\//, '')))];
-    if (e?.p) {
-      throw new Error(
-        `t2f hash hook: Cloudflare asks to upload ${rel}, a file of the live build known only by its hash (no bytes here). Nothing was uploaded; the step stops.`,
-      );
-    }
+function makeUploadCheck(map, askedFile) {
+  /** @type {string[]} */
+  const asked = [];
+  const check = (/** @type {string} */ dir, /** @type {string} */ rel) => {
+    const clean = rel.replace(/^\//, '');
+    if (map[path.resolve(path.join(dir, clean))]?.p) asked.push(clean);
   };
+  check.done = () => {
+    if (!asked.length) return;
+    if (askedFile) fs.writeFileSync(askedFile, JSON.stringify(asked));
+    throw new Error(
+      `t2f hash hook: Cloudflare asks to upload ${asked.length} file(s) of the live build known only by their hash (no bytes here), e.g. /${asked[0]}. Nothing was uploaded; the step stops.`,
+    );
+  };
+  return check;
 }
 
 /**
@@ -92,7 +105,7 @@ if (process.env.T2F_ASSET_HASHES) {
     return compute(p);
   });
   /** @type {any} */ (globalThis).__t2fHash = lookup;
-  /** @type {any} */ (globalThis).__t2fUploadCheck = makeUploadCheck(map);
+  /** @type {any} */ (globalThis).__t2fUploadCheck = makeUploadCheck(map, process.env.T2F_ASKED_FILE);
   const hasPlaceholders = Object.values(map).some((e) => e.p);
   let patched = false;
   const proto = /** @type {any} */ (Module.prototype);
