@@ -68,7 +68,7 @@
 
 /* «Що буде в кімнаті» (пакет 4.16) — рамка «Коротко» «Цін» (`legal.short` + `pricingRefund`) на всю ширину колонки:
    «Відкривається 31 грудня» — рядком угорі, факти — сіткою у дві колонки (на телефоні — одна), рядки однієї висоти. */
-.facts.facts {
+.facts.facts.facts {
   max-width: none;
   margin-top: 20px !important;
   padding: 24px 28px;
@@ -83,7 +83,7 @@
   gap: 16px 40px;
 }
 @media (max-width: 767.98px) {
-  .facts.facts {
+  .facts.facts.facts {
     padding: 20px 18px;
   }
   .facts ul {

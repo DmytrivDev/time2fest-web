@@ -11,7 +11,7 @@
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
-.faqSec {
+.faqSec.faqSec {
   margin-top: 56px;
 }
 .faq {
@@ -52,7 +52,7 @@
 }
 
 /* Форма: на десктопі заголовок і пояснення — ліворуч, картка форми — праворуч (ті самі колонки, що в питань). */
-.formSec {
+.formSec.formSec {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px 24px;
@@ -74,7 +74,7 @@
   max-width: none;
 }
 
-.moreSec {
+.moreSec.moreSec {
   margin-top: 64px;
   padding-bottom: 96px;
 }
@@ -115,7 +115,7 @@
   .h2 {
     font-size: 23px;
   }
-  .faqSec {
+  .faqSec.faqSec {
     margin-top: 40px;
   }
   .faq {
@@ -128,14 +128,14 @@
   .q.q {
     font-size: 16px;
   }
-  .formSec {
+  .formSec.formSec {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 28px;
   }
   .formLead.formLead {
     font-size: 15px;
   }
-  .moreSec {
+  .moreSec.moreSec {
     margin-top: 48px;
     padding-bottom: 64px;
   }
