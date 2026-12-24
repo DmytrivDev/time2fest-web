@@ -4,7 +4,7 @@
  * `/media/` лежать у корені домену лише в повному сайті - у демо `undefined` (сторінка без картинок).
  */
 import mediaJson from '@/data/prelaunch/media.json';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { IS_DEMO_BUILD } from '@/lib/env';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { sceneImage } from './sceneImage';
@@ -30,7 +30,7 @@ const scene = (iso: string, zone: string): InviteScene | undefined => {
   return { src, ...(srcSet ? { srcSet } : {}) };
 };
 
-export function inviteMedia(full: boolean = FULL_SITE_BUILD, locale: string = SITE_LOCALE): InviteMedia | undefined {
+export function inviteMedia(full: boolean = !IS_DEMO_BUILD, locale: string = SITE_LOCALE): InviteMedia | undefined {
   if (!full) return undefined;
   const hero = scene('AU', 'utc+1100');
   const count = scene('JP', 'utc+0900');

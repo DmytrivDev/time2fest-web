@@ -4,7 +4,8 @@
  */
 import { useLocale } from 'next-intl';
 import type { Locale } from '@/i18n/locales';
-import { localeHref, splitLocalePath } from '@/lib/prelaunch/href';
+import { withBasePath } from '@/lib/i18n/basePath';
+import { localeHref } from '@/lib/prelaunch/href';
 import type { PassBuyLinks } from '@/lib/pass/buyLinks';
 
 export type { PassBuyLinks };
@@ -16,8 +17,7 @@ export const PASS_SIGN_IN = true;
  * відкрито в блоці паса на головній: стан оплати («Чекаємо підтвердження», «Пас активний») показує сторінка пасу.
  */
 export function passReturnPath(): string {
-  if (typeof window === 'undefined') return '/pass/';
-  return localeHref(splitLocalePath(window.location.pathname).locale, '/pass/');
+  return withBasePath('/pass/');
 }
 
 export function usePassBuyLinks(): PassBuyLinks {

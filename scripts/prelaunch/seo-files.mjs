@@ -49,7 +49,7 @@ export function openRoutes(locales, countriesIndexed = COUNTRY_PAGES_INDEXED, st
 /**
  * Повний сайт (SPEC-22b M2, `scripts/site/build.mjs --flavor prod`): відкриті сторінки ті самі, що на передстарті, крім
  * тих, яких у повному сайті немає (`FULL_SITE_DROPPED` — на них веде 301 з `_redirects`). Зараз таких немає: «Ціни»
- * (`/pricing/`) у повному сайті — та сама сторінка, що на time2fest.com (`app/pricing/page.full.tsx`, 2026-12-22).
+ * (`/pricing/`) у повному сайті — та сама сторінка, що на time2fest.com (`app/pricing/page.site.tsx`, 2026-12-22).
  */
 /** @type {Record<string, string>} */
 export const FULL_SITE_DROPPED = {};

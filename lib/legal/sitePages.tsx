@@ -8,11 +8,16 @@ import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { legalCrumb, SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { LegalPage } from '@/components/legal/LegalPage';
 import { clientMessages } from '@/lib/prelaunch/messages';
-import { loadLegal } from '@/lib/prelaunch/legal';
+import { legalNavDocs, loadLegal } from '@/lib/prelaunch/legal';
+import { siteData } from '@/lib/prelaunch/siteData';
 import { withoutToastTexts } from '@/lib/toast/messages';
 import { SITE_LEGAL_IDS, type LegalLocale, type SiteLegalId } from './siteLinks';
+
+/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
+const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/LegalPage') as typeof import('@/components/prelaunch/LegalPage')).LegalPage : null;
+const Festive = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/legal/LegalPage') as typeof import('@/components/legal/LegalPage')).LegalPage;
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 export function siteLegalDoc(id: SiteLegalId, locale: LegalLocale) {
   return loadLegal(id, locale);
@@ -36,7 +41,11 @@ export function siteLegalMetadata(id: SiteLegalId): Promise<Metadata> {
 export function SiteLegalPage({ id, locale = SITE_LOCALE }: { id: SiteLegalId; locale?: LegalLocale }) {
   const doc = loadLegal(id, locale);
   const docs = SITE_LEGAL_IDS.map((d) => loadLegal(d, locale));
-  const page = <LegalPage doc={doc} docs={docs} locale={locale} />;
+  const page = Prefest ? (
+    <Prefest site={siteData(SITE_LOCALE)} doc={doc} docs={legalNavDocs(locale)} />
+  ) : Festive ? (
+    <Festive doc={doc} docs={docs} locale={locale} />
+  ) : null;
   return locale === SITE_LOCALE ? (
     <>
       {/* Хлібні крихти JSON-LD — як на передстарті; лише повний сайт (демо — без них). */}

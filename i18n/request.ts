@@ -1,18 +1,20 @@
 import { getRequestConfig } from 'next-intl/server';
 import { IS_DEMO_BUILD } from '../lib/env';
 import { SITE_LOCALE } from '../lib/i18n/siteLocale';
+import { IS_PRELAUNCH_BUILD } from '../lib/prelaunch/env';
 import { isLocale } from './locales';
 
 /**
  * Без i18n-маршрутизації next-intl: сайт — статичний експорт. Повний сайт (SPEC-25) збирається окремо для кожної мови:
  * мова збірки — `SITE_LOCALE` (`NEXT_PUBLIC_SITE_LOCALE`; без неї — українська, увесь `uk.json`, як і раніше), у пакет
- * потрапляє лише набір цієї мови (`lib/i18n/messages.ts`). Мовне дерево `app/[locale]` передає мову явно
- * (`getTranslations({ locale })`, `NextIntlClientProvider`) і отримує свій набір текстів (`lib/prelaunch/messages`).
+ * потрапляє лише набір цієї мови (`lib/i18n/messages.ts`). До свята — набір передсвяткових текстів тієї самої мови
+ * (`lib/prelaunch/messages`).
  */
 export default getRequestConfig(async ({ locale }) => {
-  if (isLocale(locale)) {
+  if (isLocale(locale) || IS_PRELAUNCH_BUILD) {
     const { prelaunchMessages } = await import('../lib/prelaunch/messages');
-    return { locale, messages: prelaunchMessages(locale) };
+    const own = isLocale(locale) ? locale : SITE_LOCALE;
+    return { locale: own, messages: prelaunchMessages(own) };
   }
   if (IS_DEMO_BUILD) {
     // Демо — англійською (2026-12-07): `en.json` поверх `uk.json` (ключа без перекладу немає — лишається український).

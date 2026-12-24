@@ -51,6 +51,8 @@ import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { useOnline } from '@/lib/tv/useTvEnv';
 import { useTvPrefs } from '@/stores/tv';
 import '@/app/tv/tv-focus.css';
+import type { SiteData } from '@/lib/prelaunch/site';
+import { SiteProvider } from './SiteProvider';
 
 /** Масштаб макета 1920 × 1080 під вікно — та сама логіка, що `useTvScale` у `TvScreen`. */
 function useTvScale(ref: RefObject<HTMLDivElement | null>) {
@@ -285,5 +287,16 @@ function TvParty() {
         </aside>
       </div>
     </div>
+  );
+}
+
+/** Екран вечірки до свята з даними сторінки; без шапки й підвалу. */
+export function TvPrefest({ site }: { site: SiteData }) {
+  return (
+    <SiteProvider site={site}>
+      <div className="bg-background text-text" data-page="S-PL-TV" data-locale={site.locale}>
+        <TvPrelaunch />
+      </div>
+    </SiteProvider>
   );
 }

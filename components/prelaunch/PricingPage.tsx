@@ -17,10 +17,8 @@ import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { usePrefest } from '@/components/prefest/PrefestContext';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import p from '@/components/prefest/prefest.module.css';
-import type { SiteData } from '@/lib/prelaunch/site';
 import pg from './site.module.css';
 import { SITE } from './SiteFooter';
-import { SiteShell } from './SiteShell';
 
 /** Рядки порівняння: `f*` — безплатно й з пасом, `p*` — лише з пасом; `later` — запрацює з 31.12 (`pass.laterTag`). */
 const FEATURES = [
@@ -40,7 +38,7 @@ const PAY_ROWS = ['Price', 'Currency', 'Taxes', 'Sub', 'Seller', 'Valid', 'Age']
 const REFUND_FACTS = ['refundReply', 'refundWay', 'refundOff'] as const;
 const QUESTIONS = ['once', 'seller', 'refund', 'back', 'eu', 'when'] as const;
 
-/** Вміст сторінки без оболонки: передстарт — у `SiteShell`, повний сайт — у `FestiveSitePage` (SPEC-22b). */
+/** Вміст сторінки без оболонки: каркас статусу ставить `components/site/SiteFrame`. */
 export function PricingBody() {
   const t = useTranslations('prelaunch.pricing');
   const { site } = usePrefest();
@@ -211,13 +209,5 @@ export function PricingBody() {
         }))}
       />
     </>
-  );
-}
-
-export function PricingPage({ site }: { site: SiteData }) {
-  return (
-    <SiteShell site={site} current="pricing" page="S-PL-PRICING">
-      <PricingBody />
-    </SiteShell>
   );
 }

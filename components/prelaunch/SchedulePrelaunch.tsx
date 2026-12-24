@@ -7,8 +7,6 @@
  */
 import { useCallback, useEffect } from 'react';
 import { usePrefest } from '@/components/prefest/PrefestContext';
-import { SchedulePage } from '@/components/schedule/SchedulePage';
-import { SharedSchedulePage } from '@/components/schedule/SharedSchedulePage';
 import { setScheduleArt } from '@/components/schedule/scheduleArt';
 import type { ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { KitScene, kitSceneFor } from './KitScene';
@@ -27,12 +25,7 @@ export function useKitScheduleArt(): void {
   useEffect(() => setScheduleArt(art), [art]);
 }
 
-export function SchedulePrelaunch() {
+export function PrefestScheduleArt(): null {
   useKitScheduleArt();
-  return <SchedulePage />;
-}
-
-/** Чужий графік за посиланням (2026-12-18) — та сама мапа шляху, без складання графіка. */
-export function SharedSchedulePrelaunch() {
-  return <SharedSchedulePage />;
+  return null;
 }

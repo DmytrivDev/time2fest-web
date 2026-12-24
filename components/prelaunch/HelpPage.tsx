@@ -13,10 +13,8 @@ import type { ReactNode } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { usePrefest } from '@/components/prefest/PrefestContext';
 import p from '@/components/prefest/prefest.module.css';
-import type { SiteData } from '@/lib/prelaunch/site';
 import { HelpContactForm } from './HelpContactForm';
 import { SITE } from './SiteFooter';
-import { SiteShell } from './SiteShell';
 import h from './helpPage.module.css';
 
 /** Часті питання — парна кількість (дві колонки рівними парами). */
@@ -40,7 +38,7 @@ const LINKS: Record<string, string> = {
   cookies: '/cookies/',
 };
 
-/** Вміст сторінки без оболонки: передстарт — у `SiteShell`, повний сайт — у `FestiveSitePage` (SPEC-22b). */
+/** Вміст сторінки без оболонки: каркас статусу ставить `components/site/SiteFrame`. */
 export function HelpBody() {
   const t = useTranslations('prelaunch.helpPage');
   const { site } = usePrefest();
@@ -102,13 +100,5 @@ export function HelpBody() {
         </ul>
       </section>
     </>
-  );
-}
-
-export function HelpPage({ site }: { site: SiteData }) {
-  return (
-    <SiteShell site={site} current="help" page="S-PL-HELP">
-      <HelpBody />
-    </SiteShell>
   );
 }

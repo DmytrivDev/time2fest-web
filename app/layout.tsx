@@ -15,6 +15,11 @@ import { SITE_INDEX_BUILD, SITE_ORIGIN } from '@/lib/prelaunch/seo';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
 import { stateWatcherScript } from '@/lib/site/stateWatcher';
 import { chunkReloadScript } from '@/lib/site/chunkReload';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { LOCALE_STATUS } from '@/i18n/locales';
+import { HydratedMark } from '@/lib/hooks/useClientNav';
+import { clientMessages } from '@/lib/prelaunch/messages';
+import { PREFEST, SITE_STATUS } from '@/lib/site/status';
 import { withoutToastTexts } from '@/lib/toast/messages';
 import './globals.css';
 
@@ -24,12 +29,15 @@ const manrope = Manrope({
   display: 'swap',
 });
 
+/** Meta domain verification (Business Manager, 2026-12-21): не трекер, однаково без згоди. */
+const FACEBOOK_DOMAIN = { 'facebook-domain-verification': 't2s6aeo8vmj33m66yru8maebfe0gj9' };
+
 export const metadata: Metadata = {
   title: 'Time2Fest',
   // Типово — закрито; відкриті сторінки збірки `prod` ставлять свій `robots` (SPEC-22b M2, `lib/i18n/fullSiteSeo.tsx`).
   robots: { index: false, follow: false },
   // Іконка сайту в демо — та сама, що на домені (`public/`); збірки з basePath без неї, як і раніше.
-  ...(IS_DEMO_BUILD
+  ...(IS_DEMO_BUILD || PREFEST
     ? {
         icons: {
           icon: [
@@ -40,6 +48,7 @@ export const metadata: Metadata = {
         },
       }
     : {}),
+  ...(PREFEST ? { other: FACEBOOK_DOMAIN } : {}),
   // Збірка для домену (SPEC-22b M2): іконка — як на передстарті, повними адресами (файли `public/` лежать у корені домену,
   // а збірки uk/es/fr мають `basePath`).
   ...(SITE_INDEX_BUILD
@@ -51,38 +60,49 @@ export const metadata: Metadata = {
           ],
           apple: [{ url: `${SITE_ORIGIN}/apple-touch-icon.png`, sizes: '180x180' }],
         },
-        // Meta domain verification (Business Manager, 2026-12-21) — як у `app/[locale]/layout.pl.tsx`; не трекер.
-        other: { 'facebook-domain-verification': 't2s6aeo8vmj33m66yru8maebfe0gj9' },
+        other: FACEBOOK_DOMAIN,
       }
     : {}),
 };
 
+/**
+ * До свята. `data-scroll-behavior`: плавна прокрутка якорів (site.module.css) - не для переходів між сторінками, інакше нова
+ * сторінка показувалась з місця прокрутки старої (2026-12-08); Next.js вимикає її на час переходу за цією позначкою.
+ */
+const PREFEST_HTML = PREFEST ? { 'data-locale-status': LOCALE_STATUS[SITE_LOCALE], 'data-scroll-behavior': 'smooth' } : {};
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
-  const messages = await getMessages();
+  const messages = PREFEST ? clientMessages(SITE_LOCALE) : withoutToastTexts(await getMessages());
   return (
-    <html lang={locale} className={`${manrope.variable} dark`} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
+    <html lang={locale} className={`${manrope.variable} dark`} style={{ colorScheme: 'dark' }} {...PREFEST_HTML} suppressHydrationWarning>
       <head>
         {/* Тег Google (Ads) першим у head; лише на time2fest.com, згода — Consent Mode v2 (2026-12-11). */}
         {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />}
         <ReducedMotionScript />
         {/* Ранній /api/time (SC-001): ефір не чекає гідратації, щоб дізнатися серверний час. */}
         {/* Демо живе на «машині часу» без сервера: ранній запит `/api/time` там лише давав 404 у консолі (2026-12-07). */}
-        {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: TIME_PREFETCH_SCRIPT }} />}
-        {/* Стан сайту (2026-12-22): після перемикання на `prefest` відкрита вкладка перезавантажиться сама; демо — без нього. */}
-        {FULL_SITE_BUILD ? <script dangerouslySetInnerHTML={{ __html: stateWatcherScript('festive') }} /> : null}
+        {/* До свята час - за годинником пристрою. */}
+        {IS_DEMO_BUILD || PREFEST ? null : <script dangerouslySetInnerHTML={{ __html: TIME_PREFETCH_SCRIPT }} />}
+        {/* Стан сайту (2026-12-22): після перемикання статусу відкрита вкладка перезавантажиться сама; демо — без нього. */}
+        {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: stateWatcherScript(SITE_STATUS) }} />}
         {/* Застарілий чанк після нового викладення (2026-12-23): одне перезавантаження, без петлі; демо — без нього. */}
-        {FULL_SITE_BUILD ? <script dangerouslySetInnerHTML={{ __html: chunkReloadScript() }} /> : null}
+        {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: chunkReloadScript() }} />}
       </head>
       <body>
         <ReducedMotionSync />
-        <NextIntlClientProvider locale={locale} messages={withoutToastTexts(messages)}>
-          {/* Запобіжник шва: у збірці `http` без бекенду — «сервер недоступний», а не імітація. */}
-          <ApiGuard>
-            {children}
-            {/* SPEC-27: стрімер «на сайті», поки відкрита будь-яка сторінка; решті людей - нічого. */}
-            <StreamerBeat />
-          </ApiGuard>
+        {PREFEST ? <HydratedMark /> : null}
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {/* До свята лічильники й «стрімер на сайті» ставить каркас (`SiteShell`), живої частини сервера ще немає. */}
+          {PREFEST ? (
+            children
+          ) : (
+            <ApiGuard>
+              {children}
+              {/* SPEC-27: стрімер «на сайті», поки відкрита будь-яка сторінка; решті людей - нічого. */}
+              <StreamerBeat />
+            </ApiGuard>
+          )}
           {/* Plerdy, Meta Pixel, згода для тегу Google — лише збірка для домену, лише зі згодою (SPEC-22b M2). */}
           {SITE_INDEX_BUILD ? <MarketingTags /> : null}
           {/* Знеособлений лічильник воронки (без cookies і сховища): у передстарті — у SiteShell, тут — повний сайт. */}

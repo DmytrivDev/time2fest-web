@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
 import { GiftClaim } from '@/components/gift/GiftClaim';
-import { PassShell } from '@/components/pass/PassShell';
+import { InviteFrame } from '@/components/site/InviteFrame';
 
 /** Пас у подарунок (SPEC-26): сторінка друга `/gift/#<токен>`; закрита (`PRIVATE_ROUTES`). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Gift() {
   return (
     // Новий акаунт Google лишається тут і забирає подарунок (власник 2026-12-23).
-    <PassShell passCurrent={false} profileStep="none" notice="gift">
+    <InviteFrame page="gift">
       <GiftClaim />
-    </PassShell>
+    </InviteFrame>
   );
 }

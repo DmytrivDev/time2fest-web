@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { JsonLd } from '@/components/prelaunch/JsonLd';
 import { getData } from '@/lib/data/load';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { IS_DEMO_BUILD } from '@/lib/env';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { countryPagesOf, mainPage, pageBySlug, pageTitleOf } from '@/lib/pages/countryPages';
 import { loadLegal, type LegalId } from '@/lib/prelaunch/legal';
@@ -34,7 +34,7 @@ export async function sitePageMetadata(
   fallback: Metadata | Promise<Metadata>,
   opts: { full?: boolean; locale?: Locale } = {},
 ): Promise<Metadata> {
-  if (!(opts.full ?? FULL_SITE_BUILD)) return fallback;
+  if (!(opts.full ?? !IS_DEMO_BUILD)) return fallback;
   return pageMetadata(opts.locale ?? SITE_LOCALE, page);
 }
 
@@ -104,7 +104,7 @@ export async function roomCrumb(locale: Locale = SITE_LOCALE): Promise<Crumb> {
 export async function SiteJsonLd({
   page,
   crumb,
-  full = FULL_SITE_BUILD,
+  full = !IS_DEMO_BUILD,
 }: {
   page: MetaPage;
   crumb?: Crumb | Promise<Crumb>;

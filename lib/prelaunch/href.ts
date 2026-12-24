@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, LOCALES, type Locale } from '@/i18n/locales';
 import { IS_PRELAUNCH_BUILD } from './env';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { isRouteEnabled } from './pages.mjs';
 
 /** Сторінки мовного дерева (шлях без мови, зі скісними рисками). */
@@ -39,16 +40,18 @@ export function countryPath(urlSlug: string): string {
 }
 
 /**
- * Адреса сторінки мовою `locale`. На домені головна мова живе без префікса (`/countries/`), решта — з ним
+ * Адреса сторінки мовою `locale` для `next/link` і роутера: сторінка мовою збірки - шлях без мови, `basePath` (`/uk`) додає сам
+ * Next. Повна адреса документа (перемикач мов, `canonical`) - з третім аргументом `true`. На домені головна мова живе без префікса (`/countries/`), решта — з ним
  * (`/uk/countries/`). У демо й тестовій збірці префікс має кожна мова: адреси без нього зайняті сторінками ефіру.
  */
 export function localeHref(
   locale: Locale,
   path: string,
-  prelaunch: boolean = IS_PRELAUNCH_BUILD,
+  prelaunch?: boolean,
 ): string {
   const p = path.startsWith('/') ? path : `/${path}`;
-  return prelaunch && locale === DEFAULT_LOCALE ? p : `/${locale}${p}`;
+  if (prelaunch === undefined && IS_PRELAUNCH_BUILD && locale === SITE_LOCALE) return p;
+  return (prelaunch ?? IS_PRELAUNCH_BUILD) && locale === DEFAULT_LOCALE ? p : `/${locale}${p}`;
 }
 
 /** Зворотне до `localeHref`: мова й шлях без мови з адреси сторінки. */
@@ -59,7 +62,8 @@ export function splitLocalePath(
   const m = /^\/([a-z]{2})(\/.*)?$/.exec(pathname);
   const found = m && (LOCALES as readonly string[]).includes(m[1]!) ? (m[1] as Locale) : null;
   if (found) return { locale: found, path: m![2] ?? '/' };
-  return { locale: prelaunch ? DEFAULT_LOCALE : 'uk', path: pathname || '/' };
+  // Без префікса - шлях роутера (мова збірки) або англійська сторінка в корені домену, що те саме для її збірки.
+  return { locale: prelaunch ? (IS_PRELAUNCH_BUILD ? SITE_LOCALE : DEFAULT_LOCALE) : 'uk', path: pathname || '/' };
 }
 
 /** Сторінка увімкнена в передстартовому сайті (список дозволених — `lib/prelaunch/pages.mjs`). */

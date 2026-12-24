@@ -4,7 +4,7 @@ import { countryPages } from '@time2fest/rules/pages';
 import { getData } from '@/lib/data/load';
 import { countryPagesOf } from '@/lib/pages/countryPages';
 import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
-import { generateStaticParams } from '@/app/[locale]/country/[slug]/[page]/page.pl';
+import { generateStaticParams } from '@/app/(live)/country/[slug]/[page]/page';
 import * as files from '../../../scripts/prelaunch/seo-files.mjs';
 import * as routes from '../../../scripts/prelaunch/routes.mjs';
 import { countryPageModels } from '../../../scripts/prelaunch/zone-pages.mjs';

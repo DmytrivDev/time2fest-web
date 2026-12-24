@@ -94,7 +94,7 @@ describe('повний сайт: оболонка як time2fest.com', () => {
   });
 
   it('документи, допомога, «(live)»: плашку ставить макет або підвал', () => {
-    const live = readFileSync('app/(live)/layout.tsx', 'utf8');
+    const live = readFileSync('components/shell/LiveShell.tsx', 'utf8');
     expect(live).toMatch(/<CookieLayer \/>/);
     expect(live).toMatch(/<CookieFooter \/>/);
     // Документи й «Допомога» (`SiteLegalPage` → `LegalPage`), «Про нас» — з `Footer`, який на повному сайті ставить плашку.

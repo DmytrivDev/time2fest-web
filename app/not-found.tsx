@@ -1,31 +1,28 @@
 import type { Metadata } from 'next';
-import { NotFoundContent } from '@/components/shell/NotFoundContent';
-import { FestiveNotFoundLazy } from '@/components/shell/FestivePagesLazy';
-import { StaticShell } from '@/components/shell/StaticShell';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { SiteFrame } from '@/components/site/SiteFrame';
+import { IS_DEMO_BUILD } from '@/lib/env';
 import { SiteJsonLd } from '@/lib/i18n/fullSiteSeo';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { pageMetadata } from '@/lib/prelaunch/seo';
-import { siteData } from '@/lib/prelaunch/siteData';
 
-/** Метадані 404 повного сайту — ті самі, що на time2fest.com (`app/[locale]/404/page.pl.tsx`); демо — як було. */
+/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
+const Body = process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1' ? null : (require('@/components/prelaunch/NotFoundPage') as typeof import('@/components/prelaunch/NotFoundPage')).NotFoundBody;
+const Demo = process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1' ? (require('@/components/shell/DemoNotFound') as typeof import('@/components/shell/DemoNotFound')).DemoNotFound : null;
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 export async function generateMetadata(): Promise<Metadata> {
-  if (!FULL_SITE_BUILD) return {};
-  return pageMetadata(SITE_LOCALE, 'notFound');
+  return IS_DEMO_BUILD ? {} : pageMetadata(SITE_LOCALE, 'notFound');
 }
 
-/** Повний сайт — 404 time2fest.com (`NotFoundBody`: тексти й вигляд) в оболонці повного сайту (SPEC-22b); демо — як було. */
+/** Сторінки немає (404). */
 export default function NotFound() {
-  if (FULL_SITE_BUILD && FestiveNotFoundLazy)
-    return (
-      <>
-        <SiteJsonLd page="notFound" />
-        <FestiveNotFoundLazy data={siteData(SITE_LOCALE)} />
-      </>
-    );
-  return (
-    <StaticShell>
-      <NotFoundContent />
-    </StaticShell>
-  );
+  if (Demo) return <Demo />;
+  return Body ? (
+    <>
+      <SiteJsonLd page="notFound" />
+      <SiteFrame page="notFound">
+        <Body />
+      </SiteFrame>
+    </>
+  ) : null;
 }

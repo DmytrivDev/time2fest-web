@@ -7,7 +7,7 @@
  * `.page` блоків time2fest.com з `data-locale` (ширина, поля, скидання відступів заголовків), `<main id="content">`.
  * Дані блоків — `buildSiteValue`, адреси без мови: `basePath` збірки додає `next/link` (як `FestiveHome`).
  *
- * Модуль вантажить лише повний сайт (`app/pricing/page.full.tsx`, `FestivePagesLazy`): стилі time2fest.com не потрапляють
+ * Модуль вантажить лише `components/site/SiteFrame` на свято: стилі time2fest.com не потрапляють
  * у CSS демо.
  */
 import { useMemo, useState, type ReactNode } from 'react';

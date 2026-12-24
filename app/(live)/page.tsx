@@ -1,4 +1,3 @@
-import { HomeLive } from '@/components/home/HomeLive';
 import type { Metadata } from 'next';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
@@ -6,23 +5,22 @@ import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { siteData } from '@/lib/prelaunch/siteData';
 
-/**
- * SEO-теги головної повного сайту — ті самі, що на передстарті (SPEC-22b M2; JSON-LD `WebSite` + `Organization` англійською);
- * демо — як було (заголовок з кореневого макета).
- */
+/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
+const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/HomePage') as typeof import('@/components/prelaunch/HomePage')).HomePage : null;
+const Live = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/home/HomeLive') as typeof import('@/components/home/HomeLive')).HomeLive;
+/* eslint-enable @typescript-eslint/no-require-imports */
+
 export function generateMetadata(): Promise<Metadata> {
   return sitePageMetadata('home', fullSiteMetadata('/'));
 }
 
-/**
- * Головна, ефір (S-HOME-LIVE): склад сторінки — `components/home/HomeLive.tsx` (ІНВ 4.3). Повний сайт — святкова головна:
- * під живою частиною блоки time2fest.com мовою збірки (SPEC-22b, `components/home/FestiveHome.tsx`); демо — як було.
- */
-export default function LivePage() {
+/** Головна: до свята - відлік і карта, на свято - ефір і ті самі блоки під ним. */
+export default function HomePage() {
   return (
     <>
       <SiteJsonLd page="home" />
-      <HomeLive festive={FULL_SITE_BUILD ? siteData(SITE_LOCALE) : null} />
+      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} /> : null}
+      {Live ? <Live festive={FULL_SITE_BUILD ? siteData(SITE_LOCALE) : null} /> : null}
     </>
   );
 }

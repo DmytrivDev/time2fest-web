@@ -7,11 +7,9 @@ import { usePrefest } from '@/components/prefest/PrefestContext';
 import { cn } from '@/components/primitives/cn';
 import p from '@/components/prefest/prefest.module.css';
 import { PAGES } from '@/lib/prelaunch/href';
-import type { SiteData } from '@/lib/prelaunch/site';
-import { SiteShell } from './SiteShell';
 import s from './site.module.css';
 
-/** Вміст сторінки без оболонки: передстарт — у `SiteShell`, повний сайт — у `FestiveSitePage` (SPEC-22b). */
+/** Вміст сторінки без оболонки: каркас статусу ставить `components/site/SiteFrame`. */
 export function NotFoundBody() {
   const t = useTranslations('prelaunch.notFound');
   const { site } = usePrefest();
@@ -32,13 +30,5 @@ export function NotFoundBody() {
         </NextLink>
       </div>
     </div>
-  );
-}
-
-export function NotFoundPage({ site }: { site: SiteData }) {
-  return (
-    <SiteShell site={site} page="S-PL-404" langPath="/">
-      <NotFoundBody />
-    </SiteShell>
   );
 }

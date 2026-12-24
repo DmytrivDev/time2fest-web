@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { basePathFor, withBasePath } from '@/lib/i18n/basePath';
 
 describe('basePath (SPEC-25 AC-7)', () => {
-  it('префікс збірки: en, демо й передстарт — порожній', () => {
-    expect(basePathFor('en', false, false)).toBe('');
-    expect(basePathFor('uk', false, false)).toBe('/uk');
-    expect(basePathFor('es', false, false)).toBe('/es');
-    expect(basePathFor('fr', false, false)).toBe('/fr');
-    expect(basePathFor('uk', true, false)).toBe('');
-    expect(basePathFor('fr', false, true)).toBe('');
+  it('префікс збірки: en і демо — порожній; однаково для обох статусів', () => {
+    expect(basePathFor('en', false)).toBe('');
+    expect(basePathFor('uk', false)).toBe('/uk');
+    expect(basePathFor('es', false)).toBe('/es');
+    expect(basePathFor('fr', false)).toBe('/fr');
+    expect(basePathFor('uk', true)).toBe('');
   });
 
   it('додає префікс сторінкам, зберігає запит і якір', () => {

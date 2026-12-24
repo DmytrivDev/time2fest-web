@@ -3,8 +3,14 @@ import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { roomCrumb, SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
-import { RoomLive } from '@/components/room/RoomLive';
-import { RoomSkeleton } from '@/components/skeleton/LiveSkeletons';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { siteData } from '@/lib/prelaunch/siteData';
+
+/* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
+const Prefest = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/RoomInfoPage') as typeof import('@/components/prelaunch/RoomInfoPage')).RoomInfoPage : null;
+const Live = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/room/RoomLive') as typeof import('@/components/room/RoomLive')).RoomLive;
+const Skeleton = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/skeleton/LiveSkeletons') as typeof import('@/components/skeleton/LiveSkeletons')).RoomSkeleton;
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 /**
  * Кімната перегляду (S-ROOM, US3): склад — `components/room/RoomLive.tsx`.
@@ -24,9 +30,12 @@ export default function RoomPage() {
   return (
     <>
       <SiteJsonLd page="room" crumb={roomCrumb()} />
-      <Suspense fallback={<RoomSkeleton />}>
-        <RoomLive />
-      </Suspense>
+      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} /> : null}
+      {Live && Skeleton ? (
+        <Suspense fallback={<Skeleton />}>
+          <Live />
+        </Suspense>
+      ) : null}
     </>
   );
 }

@@ -20,8 +20,9 @@ describe('знайомство з Time2Fest на запрошенні', () => {
     }
   });
 
-  it('передсвятковий вид того самого сайту теж отримує картинки (24.12 на time2fest.com були порожні рамки)', () => {
-    expect(readFileSync('app/[locale]/streamer/page.pl.tsx', 'utf8')).toContain('media={inviteMedia(true, locale)}');
+  it('сайт в обох статусах отримує картинки без окремого прапорця (24.12 до свята були порожні рамки)', () => {
+    expect(inviteMedia()).toBeDefined();
+    expect(readFileSync('app/streamer/page.tsx', 'utf8')).toContain('media={inviteMedia()}');
   });
 
   it('вступ, чотири картки й кнопка ролика; без медіа сторінка теж ціла', () => {

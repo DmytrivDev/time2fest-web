@@ -42,25 +42,22 @@ const CATALOG_DIR = `.t2f-catalog/${process.env.NEXT_DIST_DIR ?? 'default'}`;
 const PRELAUNCH_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH === '1';
 
 // SPEC-25 (D1): the full site is built once per locale (scripts/site/build.mjs). `en` lives at the root, uk/es/fr under
-// `/<locale>`; without the env the build is Ukrainian, as before. Demo and prelaunch builds never get a basePath.
-// The prelaunch build is always 'uk' here (it has its own locale tree), so locale-gated `require`s fold to the uk branch.
-const SITE_LOCALE_BUILD = !PRELAUNCH_BUILD && ['en', 'uk', 'es', 'fr'].includes(process.env.NEXT_PUBLIC_SITE_LOCALE ?? '')
+// `/<locale>`; without the env the build is Ukrainian, as before. Both statuses are built the same way; the demo has no basePath.
+const SITE_LOCALE_BUILD = ['en', 'uk', 'es', 'fr'].includes(process.env.NEXT_PUBLIC_SITE_LOCALE ?? '')
   ? (process.env.NEXT_PUBLIC_SITE_LOCALE as string)
   : 'uk';
 // Same predicate as IS_DEMO_BUILD in lib/env.ts (test build AND NEXT_PUBLIC_DEMO=1).
 const DEMO_BUILD = TEST_BUILD && process.env.NEXT_PUBLIC_DEMO === '1';
-const BASE_PATH = !PRELAUNCH_BUILD && !DEMO_BUILD && SITE_LOCALE_BUILD !== 'en' ? `/${SITE_LOCALE_BUILD}` : '';
+const BASE_PATH = !DEMO_BUILD && SITE_LOCALE_BUILD !== 'en' ? `/${SITE_LOCALE_BUILD}` : '';
 
 const nextConfig: NextConfig = {
   ...(BASE_PATH ? { basePath: BASE_PATH } : {}),
   // Workspace package ships TS source, so Next must transpile it.
   transpilePackages: ['@time2fest/contracts', '@time2fest/rules'],
-  // Мовне дерево (app/[locale]) — файли *.pl.tsx — збирається ЛИШЕ в збірці для домену (pnpm build:prelaunch), і в
-  // ній немає нічого іншого: ні ефіру, ні входу, ні оплати, ні кабінету. Демо, тестова й робоча збірки мовного дерева
-  // не бачать: Turbopack групує CSS усіх сторінок разом, і нові сторінки переставляли б чанки наявних (перевірено
-  // 2026-11-18: зсув заголовка /before і кнопки «Тости»), а демо має лишатись точно таким, як є.
-  // `*.full.tsx` — сторінки лише повного сайту (святкове `/pricing/`, SPEC-22b): демо їх не бачить, передстарт — теж.
-  pageExtensions: PRELAUNCH_BUILD ? ['pl.tsx'] : DEMO_BUILD ? ['tsx', 'ts', 'jsx', 'js'] : ['full.tsx', 'tsx', 'ts', 'jsx', 'js'],
+  // Одна сторінка - один файл `page.tsx` на обидва статуси сайту (`lib/site/status.ts`; другу копію забороняє
+  // `tests/unit/site/one-page-one-file.test.ts`). Винятки за розширенням:
+  // `*.festive.tsx` - скелетони й запасні сторінки, яких до свята немає; `*.site.tsx` - сторінки, яких немає в демо.
+  pageExtensions: PRELAUNCH_BUILD ? ['site.tsx', 'tsx'] : DEMO_BUILD ? ['festive.tsx', 'tsx'] : ['festive.tsx', 'site.tsx', 'tsx'],
   // Типи перевіряє окремий крок (tsc --noEmit); у збірці для домену не дублюємо.
   ...(PRELAUNCH_BUILD ? { typescript: { ignoreBuildErrors: true } } : {}),
   output: 'export',

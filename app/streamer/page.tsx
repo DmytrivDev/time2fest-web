@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
-import { PassShell } from '@/components/pass/PassShell';
+import { InviteFrame } from '@/components/site/InviteFrame';
 import { StreamerInvite } from '@/components/streamers/StreamerInvite';
 import { inviteMedia } from '@/lib/scene/inviteMedia';
 
@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Streamer() {
   return (
-    <PassShell passCurrent={false} profileStep="none" notice="streamer">
+    <InviteFrame page="streamer">
       <StreamerInvite media={inviteMedia()} />
-    </PassShell>
+    </InviteFrame>
   );
 }

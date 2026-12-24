@@ -1,9 +1,9 @@
 // Збірка передстартового сайту для домену: `pnpm build:prelaunch` → тека `out-prelaunch`.
 //   1. перевіряє дані (`gen-data --check`) і звітує про відсутні переклади (збірку це не зупиняє);
-//   2. збирає Next у `.next-prelaunch` з `NEXT_PUBLIC_PRELAUNCH=1` — у такій збірці є лише мовне дерево `app/[locale]`
-//      (файли `*.pl.tsx`); входу, оплати, ефіру, кабінету, тестових дверцят і машини часу в ній немає взагалі;
+//   2. збирає Next у `.next-prelaunch-<мова>` з `NEXT_PUBLIC_PRELAUNCH=1` — ті самі сторінки `app/`, що й на свято, у статусі
+//      «до свята» (`lib/site/status.ts`), кожна мова окремо, як святкова збірка (`scripts/site/build.mjs`);
 //   3. кладе в `out-prelaunch` лише дозволені сторінки (`routes.mjs`): головна мова — в корінь без префікса,
-//      решта — під `/<мова>/`; сторінка `/404/` кожної мови стає `404.html`;
+//      решта — під `/<мова>/`, разом зі своїм `_next/`;
 //   4. кладе `robots.txt`, `sitemap.xml`, `_redirects` (`seo-files.mjs`);
 //   5. запускає перевірку (`check.mjs`). Ключ `--strict` (для розгортання) — заглушки й відсутні переклади стають помилкою.
 //   Ключ `--index` — збірка для домену: відкриті сторінки без `noindex`, `robots.txt` з адресою sitemap, без
@@ -33,7 +33,7 @@ import {
   sitemapXml,
 } from './seo-files.mjs';
 
-const BUILD_DIR = '.next-prelaunch';
+const buildDir = (locale) => `.next-prelaunch-${locale}`;
 const OUT_DIR = 'out-prelaunch';
 const strict = process.argv.includes('--strict');
 const skipNext = process.argv.includes('--skip-next'); // лише перескласти out-prelaunch з готової збірки
@@ -74,27 +74,37 @@ if (
 
 if (!skipNext) {
   for (const pre of ['scripts/sync_tokens.mjs']) if (node([pre, '--check'])) fail(`${pre} --check`);
-  fs.rmSync(path.join(root, BUILD_DIR), { recursive: true, force: true });
-  const status = node(['node_modules/next/dist/bin/next', 'build'], {
-    NEXT_PUBLIC_PRELAUNCH: '1',
-    NEXT_PUBLIC_PRELAUNCH_INDEX: index ? '1' : '',
-    NEXT_PUBLIC_PRELAUNCH_LOCALES: locales.join(','),
-    NEXT_DIST_DIR: BUILD_DIR,
-    // Робоча збірка: без тестового коду. Режим даних — `http`; мовне дерево до `lib/api` не звертається.
-    NEXT_PUBLIC_ENV: 'production',
-    NEXT_PUBLIC_DEMO: '',
-    NEXT_PUBLIC_API_MODE: 'http',
-  });
-  if (status) fail('next build завершився з помилкою');
+  for (const locale of locales) {
+    const t0 = Date.now();
+    console.log(`\nbuild:prelaunch: ${locale} → ${buildDir(locale)}`);
+    fs.rmSync(path.join(root, buildDir(locale)), { recursive: true, force: true });
+    const status = node(['node_modules/next/dist/bin/next', 'build'], {
+      NEXT_PUBLIC_PRELAUNCH: '1',
+      NEXT_PUBLIC_PRELAUNCH_INDEX: index ? '1' : '',
+      NEXT_PUBLIC_PRELAUNCH_LOCALES: locales.join(','),
+      NEXT_PUBLIC_SITE_LOCALE: locale,
+      NEXT_DIST_DIR: buildDir(locale),
+      // Робоча збірка: без тестового коду. Режим даних — `http`.
+      NEXT_PUBLIC_ENV: 'production',
+      NEXT_PUBLIC_DEMO: '',
+      NEXT_PUBLIC_API_MODE: 'http',
+    });
+    if (status) fail(`next build (${locale}) завершився з помилкою`);
+    console.log(`build:prelaunch: ${locale} — ${Math.round((Date.now() - t0) / 1000)} с`);
+  }
 }
 
-const src = path.join(root, BUILD_DIR);
+const srcOf = (locale) => path.join(root, buildDir(locale));
+for (const l of locales) if (!fs.existsSync(srcOf(l))) fail(`немає ${buildDir(l)} — запусти без --skip-next`);
+// Спільні файли `public/` однакові в кожній збірці.
+const src = srcOf(locales[0]);
 const out = path.join(root, OUT_DIR);
 if (!fs.existsSync(src)) fail(`немає ${BUILD_DIR} — запусти без --skip-next`);
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 for (const entry of PUBLIC_ENTRIES) {
+  if (entry === '_next') continue;
   const from = path.join(src, entry);
   if (fs.existsSync(from)) fs.cpSync(from, path.join(out, entry), { recursive: true });
   else console.warn(`build:prelaunch: у збірці немає ${entry}`);
@@ -145,8 +155,10 @@ const routes = allowedRoutes();
 let pages = 0;
 const missing = [];
 for (const locale of locales) {
+  const own = srcOf(locale);
+  fs.cpSync(path.join(own, '_next'), path.join(out, publicPath(locale, '/'), '_next'), { recursive: true });
   for (const route of routes) {
-    const from = path.join(src, locale, route);
+    const from = path.join(own, route);
     if (!fs.existsSync(path.join(from, 'index.html'))) {
       missing.push(`/${locale}${route}`);
       continue;
@@ -154,7 +166,7 @@ for (const locale of locales) {
     copyPage(from, path.join(out, publicPath(locale, route)));
     pages += 1;
   }
-  const notFound = path.join(src, locale, '404', 'index.html');
+  const notFound = path.join(own, '404.html');
   if (fs.existsSync(notFound))
     fs.copyFileSync(notFound, path.join(out, publicPath(locale, '/'), '404.html'));
   else missing.push(`/${locale}/404/`);
