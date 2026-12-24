@@ -22,6 +22,7 @@ import type { RoomId } from '@/lib/data/types';
 import { ANNOUNCE_AT, COUNTER_FROM, MAX_TEXT } from '@/lib/chat/send';
 import { EmojiPicker } from '@/components/chat/EmojiPicker';
 import ts from './composerToast.module.css';
+import hint from './composerHint.module.css';
 
 /** `not-sent` — сервер не прийняв повідомлення після локальної перевірки (мережа, недоступно): текст повернуто в поле. */
 export type ComposerError = 'link' | 'too-long' | 'not-sent' | null;
@@ -107,7 +108,7 @@ export function Composer({
       // телефоні (власник 2026-12-24). Поки праворуч видно лічильник символів - лише ширина поля.
       <span
         data-row="slow-hint"
-        className={cn('inline-flex items-center gap-1.5 text-text-secondary', value.length < COUNTER_FROM && '-me-[calc(var(--spacing-touch-min)+8px)]')}
+        className={cn('inline-flex items-center gap-1.5 text-text-secondary', value.length < COUNTER_FROM && hint.wide)}
       >
         <Icon name="clock" size={14} strokeWidth={2} className="shrink-0" />
         <span>
