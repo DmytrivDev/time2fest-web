@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * «Питання й відповіді» (C19, C20): секція з `h2` і Accordion (один відкритий пункт).
- * Сторінка країни — одна колонка; список країн на десктопі — дві колонки на всю ширину.
+ * «Питання й відповіді» (C19, C20). Сайт (обидва статуси) — картки «Коротко про головне» з головної, однакові на всіх
+ * сторінках (рішення власника 2026-11-19 і 2026-12-24). Демо — секція з `h2` і склеєний Accordion.
  * Тексти питань — без відмінювання назв (шаблони «<Країна> · …»).
  */
 import { useId } from 'react';
@@ -10,6 +10,8 @@ import { useTranslations } from 'next-intl';
 import { Accordion } from '@/components/primitives/Accordion';
 import { cn } from '@/components/primitives/cn';
 import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { PREFEST } from '@/lib/site/status';
 import live from './live.module.css';
 
 export interface FaqItem {
@@ -23,18 +25,13 @@ export interface FaqProps {
   /** `2` — дві колонки від десктопа (список країн). */
   columns?: 1 | 2;
   className?: string;
-  /**
-   * Передстартовий вигляд (рішення власника 2026-12-02): окремі картки з проміжком 12 px у двох незалежних колонках —
-   * той самий `PrefestFaqList`, що на головній, паcі, цінах і сторінці країни. Без прапора — склеєний акордеон сайту свята.
-   */
-  cards?: boolean;
 }
 
-export function Faq({ items, columns = 1, className, cards = false }: FaqProps) {
+export function Faq({ items, columns = 1, className }: FaqProps) {
   const tNav = useTranslations('nav');
   const headingId = useId();
   if (!items.length) return null;
-  if (cards) {
+  if (PREFEST || FULL_SITE_BUILD) {
     return (
       <PrefestFaqList
         stacks

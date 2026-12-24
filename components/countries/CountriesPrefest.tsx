@@ -30,7 +30,6 @@ export function CountriesPrefest() {
             mapPrefest={prefest}
             filter={false}
             staticList
-            faqCards
           />
         </div>
       </div>

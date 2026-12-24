@@ -45,15 +45,37 @@ describe('святкова головна: блоки time2fest.com під жи�
   it('порядок блоків — як на time2fest.com; жива мапа — на місці мапи', () => {
     const { container } = renderUi(<FestiveSections site={siteData('uk')} map={<div data-testid="live-map" />} />);
     const order = [...container.querySelectorAll('[data-section]')].map((n) => n.getAttribute('data-section'));
+    // Власник 2026-12-24: на свято без розкладу, «Що таке Time2Fest», «Коли Новий рік прийде до тебе» й традицій країн.
+    expect(order).toEqual(['map', 'night', 'pass', 'faq']);
     expect(order).toEqual([...HOME_SECTIONS]);
     // Перелік блоків один на обидва статуси: головна до свята бере його ж, а не свою копію.
     expect(readFileSync('components/prelaunch/HomePage.tsx', 'utf8')).toMatch(/<HomeSections map=/);
     expect(container.querySelector('[data-section="map"]')).toContainElement(screen.getByTestId('live-map'));
     // Тексти time2fest.com.
-    expect(screen.getByRole('heading', { name: /Розклад свята/ })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /Розклад свята/ })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Коротко про головне' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Більше від свята — за $7' })).toBeInTheDocument();
   }, 30_000);
+
+  it('«Пройдися святом» іде разом зі святом: найближча північ, далі наступна сама (власник 2026-12-24)', () => {
+    const at = (iso: string) => {
+      const { container, unmount } = render(
+        <NextIntlClientProvider locale="uk" messages={messages as never}>
+          <TimeProvider override={{ at: iso, frozen: true }}>
+            <FestiveSections site={siteData('uk')} map={null} />
+          </TimeProvider>
+        </NextIntlClientProvider>,
+      );
+      const v = Number(container.querySelector<HTMLInputElement>('[data-section="night"] input[type="range"]')!.value);
+      unmount();
+      return v;
+    };
+    // До першої півночі - Кірибаті; після неї - друга; після останньої - остання.
+    expect(at('2026-12-31T09:59:30Z')).toBe(0);
+    expect(at('2026-12-31T10:00:30Z')).toBe(1);
+    expect(at('2026-12-31T21:59:30Z')).toBeGreaterThan(at('2026-12-31T20:37:00Z'));
+    expect(at('2027-01-01T13:00:00Z')).toBe(37);
+  }, 60_000);
 
   it('рядки «до свята» сховані: без «31 грудня трансляції будуть…» у «Коротко про головне»', () => {
     renderUi(<FestiveSections site={siteData('uk')} map={null} />);

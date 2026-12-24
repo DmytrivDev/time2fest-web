@@ -29,7 +29,13 @@ const SCENE_CHIP: Record<QuietLabel, 'sceneChip' | 'sceneChipTbc' | 'sceneChipEx
   none: 'sceneChipNone',
   countdown: 'sceneChip',
 };
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { PREFEST } from '@/lib/site/status';
 import styles from './tv.module.css';
+import fit from './tvSceneFull.module.css';
+
+const SITE = PREFEST || FULL_SITE_BUILD;
+const DAY_MS = 86_400_000;
 
 export interface TvSceneProps {
   country: Pick<Country, 'name' | 'flagCode' | 'illustrationId' | 'howTo'>;
@@ -68,10 +74,12 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
   const phase = midnightPhase(midnightMs, now);
   const celebrate = phase.kind === 'celebrate';
   const past = celebrate || phase.kind === 'after';
+  // «6 д 19:37:41» удвічі довший за «19:37:41»: на весь екран — менший кегль, один рядок.
+  const days = !past && midnightMs - now >= DAY_MS;
   const year = arrivedYear(midnightMs, offsetMinutes);
 
   return (
-    <section aria-labelledby={titleId} data-scene={variant} data-tv-scene="" data-tv-scene-art={art ? '' : undefined} className={cn(styles.scene, className)}>
+    <section aria-labelledby={titleId} data-scene={variant} data-tv-scene="" data-tv-scene-art={art ? '' : undefined} data-days={days ? '' : undefined} className={cn(styles.scene, SITE && fit.fit, className)}>
       {art ? (
         <>
           <span aria-hidden="true" className={styles.sceneArt}>

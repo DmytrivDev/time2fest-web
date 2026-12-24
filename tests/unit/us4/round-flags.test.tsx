@@ -3,7 +3,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Flag } from '@/components/primitives/Flag';
+import { HeaderAvatar } from '@/components/shell/HeaderAvatar';
 import countries from '@/data/countries.json';
+import { SPECIAL_FLAG_CODES } from '@time2fest/contracts';
 import { renderApp, stubBrowserApis } from '../us1/render';
 
 stubBrowserApis();
@@ -13,12 +15,12 @@ describe('круглі прапори чату', () => {
   it('кожна країна з даних має самохостний круглий SVG у public/flags/round', () => {
     const missing = countries.countries.filter((c) => !existsSync(join(process.cwd(), 'public', 'flags', 'round', `${c.iso.toLowerCase()}.svg`)));
     expect(missing.map((c) => c.iso)).toEqual([]);
-    for (const f of ['gb-eng', 'gb-sct', 'gb-wls', 'un', 'eu']) {
+    for (const f of ['gb-eng', 'gb-sct', 'gb-wls', 'eu', ...SPECIAL_FLAG_CODES]) {
       expect(existsSync(join(process.cwd(), 'public', 'flags', 'round', `${f}.svg`))).toBe(true);
     }
   });
 
-  it('коло 16 px з локальним <img>; особливі прапори без файла малюються власним SVG; прямокутного варіанта немає (2026-11-13)', () => {
+  it('коло 16 px з локальним <img>; особливі прапори - теж файли, і в аватарі шапки (2026-12-24); прямокутного варіанта немає (2026-11-13)', () => {
     const { container } = renderApp(
       <>
         <Flag code="UA" size="xs" decorative />
@@ -36,8 +38,11 @@ describe('круглі прапори чату', () => {
     expect(ua!.querySelector('img')!.getAttribute('src')).toBe('/flags/round/ua.svg');
     expect(eng!.querySelector('img')!.getAttribute('src')).toBe('/flags/round/gb-eng.svg');
     expect(un!.querySelector('img')!.getAttribute('src')).toBe('/flags/round/un.svg');
-    expect(pride!.querySelector('img')).toBeNull();
-    expect(pride!.querySelector('svg')).not.toBeNull();
+    expect(pride!.querySelector('img')!.getAttribute('src')).toBe('/flags/round/pride.svg');
+    for (const code of SPECIAL_FLAG_CODES) {
+      const { container: header } = renderApp(<HeaderAvatar user={{ name: 'Nova', flag: code }} pass={false} label="" />);
+      expect(header.querySelector<HTMLElement>('[data-header-avatar]')!.style.backgroundImage).toContain(`/flags/round/${code.toLowerCase()}.svg`);
+    }
     // Усі прапори — кола: розмір — діаметр, ширина дорівнює висоті.
     expect(md!.dataset.round).toBe('true');
     expect([md!.style.width, md!.style.height]).toEqual(['26px', '26px']);

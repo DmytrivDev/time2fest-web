@@ -29,8 +29,16 @@ export function NightWalk() {
   const { model, site } = usePrefest();
   const ready = useClientReady();
   const reduced = useReducedMotion();
-  const [index, setIndex] = useState(0);
+  // На свято блок іде разом зі святом: стоїть на найближчій півночі й сам переходить до наступної (власник 2026-12-24).
+  // Людина потягнула повзунок - лишається її пояс до наступної півночі; «Програти свято» не перебиваємо.
+  const follow = site?.nightIndex ?? 0;
+  const [index, setIndex] = useState(follow);
+  const [followed, setFollowed] = useState(follow);
   const [playing, setPlaying] = useState(false);
+  if (followed !== follow) {
+    setFollowed(follow);
+    if (!playing) setIndex(follow);
+  }
   const indexRef = useRef(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -64,7 +72,7 @@ export function NightWalk() {
       return;
     }
     setPlaying(true);
-    go(indexRef.current >= LAST ? 0 : indexRef.current);
+    go(index >= LAST ? 0 : index);
     timer.current = setInterval(
       () => {
         const next = indexRef.current + 1;

@@ -1152,22 +1152,6 @@
 .root[data-full] .sceneHow li p {
   font-size: var(--text-tv-text);
 }
-/* Передстартовий сайт (пакет 4.20, як на Vercel): до свята відлік із днями («26д 17:01:14») — на весь екран менший, щоб
-   влазив одним рядком; «Як святкувати» — унизу; усе вміщається на 1366…2560 (макет 1920 × 1080 масштабується цілим). */
-.root[data-tv-prelaunch][data-full] .scene {
-  justify-content: space-between;
-  gap: 32px;
-  padding: 56px 96px 64px;
-}
-.root[data-tv-prelaunch][data-full] .sceneTimer [role='timer'],
-.root[data-tv-prelaunch][data-full] .sceneYear {
-  font-size: 190px;
-  white-space: nowrap;
-}
-.root[data-tv-prelaunch] .sceneTimer [role='timer'] {
-  white-space: nowrap;
-}
-
 :global([data-reduce-motion='true']) .card,
 :global([data-reduce-motion='true']) .cardMore {
   transition: none;

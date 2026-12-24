@@ -2,8 +2,9 @@
  * SPEC-27, власник 2026-12-23: у стрімера профіль і канал - одна форма «Профіль» (картинка, назва каналу = нік, посилання,
  * прапор) з однією кнопкою «Зберегти»; частковий збій каже правду. Чинний пас стрімера важить більше за давнє повернення.
  */
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useHeaderUser } from '@/components/auth/session';
 import { AccountProfile } from '@/components/account/AccountProfile';
 import { PassPlaque } from '@/components/account/PassPlaque';
 import { PassRefundedPlaque } from '@/components/account/PassRefundedPlaque';
@@ -20,6 +21,11 @@ import { renderWithApp } from '../_support/render';
 
 stubBrowserApis();
 vi.mock('next/navigation', async (orig) => ({ ...(await orig<typeof import('next/navigation')>()), useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }) }));
+// jsdom не малює: справжній файл картинки вважаємо вже обрізаним.
+vi.mock('@/lib/streamers/avatar', async (orig) => {
+  const real = await orig<typeof import('@/lib/streamers/avatar')>();
+  return { ...real, cropAvatar: async (f: Blob) => (f.type === 'image/png' ? { ok: true, image: f } : real.cropAvatar(f)) };
+});
 const refund = vi.hoisted(() => ({ on: false }));
 vi.mock('@/lib/api/hooks/auth', async (orig) => {
   const real = await orig<typeof import('@/lib/api/hooks/auth')>();
@@ -159,6 +165,33 @@ describe('одна форма', () => {
     await open(true);
     await act(async () => void fireEvent.change(document.querySelector('[data-row="streamer-file"]')!, { target: { files: [new File(['x'], 'a.txt', { type: 'text/plain' })] } }));
     expect(screen.getByText('Цей файл не вдалося відкрити як картинку. Спробуй JPG, PNG або WebP.')).toBeInTheDocument();
+  });
+
+  it('лише картинка: «Зберегти» засвічується, після запису вона в шапці й меню; прибрати - так само', async () => {
+    const create = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:new');
+    const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    await open(true);
+    fireEvent.change(nick(), { target: { value: 'Nova' } });
+    await save();
+    const button = () => screen.getByRole('button', { name: 'Зберегти' });
+    const shows = () => document.querySelector('[data-block="streamer-picture"]')!.getAttribute('data-shows');
+    const { result } = renderHook(() => useHeaderUser());
+    expect(button()).toBeDisabled();
+    await act(async () => void fireEvent.change(document.querySelector('[data-row="streamer-file"]')!, { target: { files: [new File(['x'], 'a.png', { type: 'image/png' })] } }));
+    expect(shows()).toBe('picture');
+    expect(result.current?.picture).toBeNull();
+    expect(button()).toBeEnabled();
+    await save();
+    await vi.waitFor(() => expect(result.current?.picture).toMatch(/^data:image/));
+    expect(button()).toBeDisabled();
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Прибрати' })));
+    expect(shows()).toBe('flag');
+    expect(button()).toBeEnabled();
+    await save();
+    expect(result.current?.picture).toBeNull();
+    expect(button()).toBeDisabled();
+    create.mockRestore();
+    revoke.mockRestore();
   });
 
   it('перехід `#streamer` прокручує до форми', async () => {

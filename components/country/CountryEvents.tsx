@@ -208,7 +208,7 @@ export function CountryEvents({
       {neighbours}
       {/* Повний сайт — вигляд питань time2fest.com (дві незалежні колонки карток); питання про перемикання й кімнату —
           живі функції, лишаються. Демо — як було. */}
-      <Faq items={faqItems} columns={2} cards={FULL_SITE_BUILD} className={styles.pad} />
+      <Faq items={faqItems} columns={2} className={styles.pad} />
     </div>
   );
 }

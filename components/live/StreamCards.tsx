@@ -36,6 +36,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { IconButton } from '@/components/primitives/IconButton';
 import { formatClock } from '@/lib/i18n/time';
 import { PostcardArt } from '@/components/stamp/StampArt';
+import { kitThumb, zoneKitScene } from '@/components/player/KitArt';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
 import { thumbOf } from '@/lib/live/thumb';
 import { EventFilter, type EventFilterValue } from './EventFilter';
@@ -321,6 +322,7 @@ function CoverCard({ c, phone }: { c: CountdownCountry; phone: boolean }) {
   const tBroadcast = useTranslations('prelaunch.broadcast');
   const now = useNow({ granularity: 'minute' });
   const label = c.zoneId ? quietLabel(c.iso, c.zoneId, c.midnightMs, now) : 'countdown';
+  const scene = c.photo || !c.zoneId ? null : kitThumb(zoneKitScene(c.iso, c.zoneId), '320px');
   const cover = (
     <span className={s.thumb} aria-hidden="true">
       {c.photo ? (
@@ -332,6 +334,9 @@ function CoverCard({ c, phone }: { c: CountdownCountry; phone: boolean }) {
           decoding="async"
           style={c.photo.position ? { objectPosition: `${c.photo.position.x}% ${c.photo.position.y}%` } : undefined}
         />
+      ) : scene ? (
+        // eslint-disable-next-line @next/next/no-img-element -- статичний експорт
+        <img {...scene} alt="" loading="lazy" decoding="async" data-card-scene="" style={{ objectPosition: 'right center' }} />
       ) : (
         <PostcardArt illustrationId={c.illustrationId} fill className={s.coverArt} />
       )}

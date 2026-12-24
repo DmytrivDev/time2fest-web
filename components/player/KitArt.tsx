@@ -17,7 +17,7 @@ import type { Dataset } from '@/lib/data/types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import type { SceneFile } from '@/lib/prelaunch/kits';
 import { kitSceneOfEvent, kitSceneOfZone } from '@/lib/scene/kitScene';
-import { sceneImage } from '@/lib/scene/sceneImage';
+import { sceneImage, type SceneImage } from '@/lib/scene/sceneImage';
 
 // Умова — та сама, що `FULL_SITE_BUILD`, але прямо зі змінних збірки: пакувальник обчислює її під час збирання й не
 // бере шматок сцени (і його стилі) у демо й передстартову збірку.
@@ -130,6 +130,14 @@ export function kitArt(scene: SceneFile | undefined, sizes?: string): ReactNode 
 /** Сцена події (сторінки її міста); не повний сайт — `undefined`. */
 export function eventKitScene(eventId: string | undefined, data: Dataset = getData()): SceneFile | undefined {
   return FULL_SITE_BUILD && eventId ? kitSceneOfEvent(data, eventId) : undefined;
+}
+
+/**
+ * Сцена набору мініатюрою картки («Зараз і далі», країни поясу; власник 2026-12-24: замість старої намальованої листівки) -
+ * атрибути звичайного `<img>`. Сцени немає чи не повний сайт — `null`: лишається листівка.
+ */
+export function kitThumb(scene: SceneFile | undefined, sizes: string): SceneImage | null {
+  return FULL_SITE_BUILD && scene ? sceneImage(scene, sizes) : null;
 }
 
 /** Сцена «країна + пояс»; не повний сайт — `undefined`. */

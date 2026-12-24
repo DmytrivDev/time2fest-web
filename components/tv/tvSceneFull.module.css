@@ -1,0 +1,19 @@
+/*
+ * Сцена відліку режиму вечірки на сайті, обидва статуси (власник 2026-12-24): відлік завжди в один рядок, на весь екран нічого
+ * не обрізається - ні «6 д 19:37:41», ні «00:00:20». Макет 1920 x 1080 масштабується цілим. Демо цього не має.
+ */
+.fit.fit [role='timer'] {
+  white-space: nowrap;
+}
+:global([data-surface='tv'][data-full]) .fit.fit.fit {
+  justify-content: space-between;
+  gap: 32px;
+  padding: 56px 96px 64px;
+}
+:global([data-surface='tv'][data-full]) .fit.fit.fit [role='timer'],
+:global([data-surface='tv'][data-full]) .fit.fit.fit [data-tv-scene-year] {
+  font-size: 260px;
+}
+:global([data-surface='tv'][data-full]) .fit.fit.fit[data-days] [role='timer'] {
+  font-size: 220px;
+}

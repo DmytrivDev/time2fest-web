@@ -17,6 +17,7 @@ import { cn } from '@/components/primitives/cn';
 import { useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { SEASON_LABEL, SEASON_VALUES } from '@/lib/prelaunch/season';
+import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { PREFEST } from '@/lib/site/status';
 import { usePassView } from './PassBuy';
 import { Faq, Hero, PASS_FAQ } from './PassPageParts';
@@ -26,7 +27,6 @@ import s from './pass.module.css';
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
 const Top = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassTop : null;
 const buyCardClass = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).buyCardClass : undefined;
-const FaqCards = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prefest/PrefestFaq') as typeof import('@/components/prefest/PrefestFaq')).PrefestFaqList : null;
 /* eslint-enable @typescript-eslint/no-require-imports */
 const SITE = PREFEST || FULL_SITE_BUILD;
 
@@ -61,8 +61,8 @@ export function PassPage({ children }: { children: ReactNode }) {
       <PassPerksShowcase />
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
       <GiftSection hero gift={gift} />
-      {FaqCards ? (
-        <FaqCards
+      {SITE ? (
+        <PrefestFaqList
           stacks
           className={s.faq}
           title={tf('title')}

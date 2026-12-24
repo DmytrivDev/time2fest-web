@@ -12,6 +12,7 @@ import { formatClock, formatMidnightAgo } from '@/lib/i18n/time';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
 import { useNow } from '@/lib/time/TimeProvider';
 import { PostcardArt } from '@/components/stamp/StampArt';
+import { eventKitScene, kitThumb } from '@/components/player/KitArt';
 import { useContext, useState } from 'react';
 import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
 import { RoomPageContext, usePlayingTarget, useRoomToggle } from '@/components/room/hooks/useRoomToggle';
@@ -152,6 +153,9 @@ export function EventCard({
   const locale = useLocale();
   const now = useNow({ granularity: 'minute' });
 
+  // Без трансляції - сцена відліку цього місця, та сама, що в плеєрі (власник 2026-12-24).
+  const scene = thumb ? null : kitThumb(eventKitScene(id), '320px');
+
   const isPast = (status === 'ended' || status === 'recording') && !onAir;
   const isOnAir = status === 'live' || onAir;
   const typeLabel = t(`type.${STREAM_TYPE_KEY[celebrationType]}`);
@@ -240,7 +244,12 @@ export function EventCard({
             <img src={thumb} alt="" loading="lazy" decoding="async" />
           ) : (
             <>
-              <PostcardArt illustrationId={illustrationId ?? 'generic'} fill className={s.cover} />
+              {scene ? (
+                // eslint-disable-next-line @next/next/no-img-element -- статичний експорт
+                <img {...scene} alt="" loading="lazy" decoding="async" data-card-scene="" style={{ objectPosition: 'right center' }} />
+              ) : (
+                <PostcardArt illustrationId={illustrationId ?? 'generic'} fill className={s.cover} />
+              )}
               <span className={s.mediaTag}>
                 <Icon name="clock" size={14} />
                 {t('countdownTag')}

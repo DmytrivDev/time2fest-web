@@ -17,7 +17,7 @@ import {
   type StreamerPublic,
 } from '../contracts/streamers';
 import type { ApiResult } from '../result';
-import { createResource, useResource } from '../resource';
+import { createResource, useResource, type ResourceState } from '../resource';
 import { getService } from '../services';
 import { currentSession, useSession } from './auth';
 
@@ -194,6 +194,24 @@ export function useMyStreamer(): MyStreamerView {
   if (userId === null) return { ready: true, failed: false, streamer: null };
   if (st.data?.userId === userId) return { ready: true, failed: false, streamer: st.data.streamer };
   return { ready: st.status === 'error', failed: st.status === 'error', streamer: null };
+}
+
+const never = () => () => undefined;
+const NO_MINE: ResourceState<Mine> = { status: 'idle', data: undefined, error: null };
+
+/**
+ * Картинка того, хто увійшов, для аватара в шапці, меню й кабінеті. Шапка є на кожній сторінці, тож свій запис читаємо лише
+ * тоді, коли вже відомо, що це стрімер; решта людей зайвого запиту не робить.
+ */
+export function useStreamerPicture(): string | null {
+  const streamer = useIsStreamer();
+  const userId = useSession().session?.user?.id ?? null;
+  const st = useSyncExternalStore(streamer ? myStreamer.subscribe : never, myStreamer.getSnapshot, () => NO_MINE);
+  const stale = streamer && st.status !== 'loading' && st.data !== undefined && st.data.userId !== userId;
+  useEffect(() => {
+    if (stale) void myStreamer.refresh();
+  }, [stale]);
+  return streamer && st.data?.userId === userId ? (st.data.streamer?.avatar ?? null) : null;
 }
 
 /** Акаунт щойно став стрімером (оплата, запрошення): свій запис, довідник і «я на сайті» - наново. */

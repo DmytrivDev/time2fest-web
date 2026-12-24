@@ -3717,7 +3717,6 @@
       "replace": "Replace",
       "remove": "Remove",
       "uploading": "Saving…",
-      "removing": "Removing…",
       "errType": "This file could not be opened as a picture. Try JPG, PNG or WebP.",
       "errSize": "The picture is too large even after compression. Try another one.",
       "errPicture": "Could not save the picture. Check your connection and try again.",

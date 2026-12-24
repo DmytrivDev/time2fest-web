@@ -71,6 +71,8 @@ export interface PrefestSite {
    * будуть…»). Передстартовий сайт — без нього.
    */
   festive?: boolean;
+  /** Святкова головна: номер найближчої півночі (0…37) - на ній стоїть «Пройдися святом». До свята - без нього, з першої. */
+  nightIndex?: number;
 }
 
 interface PrefestContextValue {

@@ -16,6 +16,7 @@ import p from '@/components/prefest/prefest.module.css';
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales';
 import { localeHref, PAGES, type PageKey } from '@/lib/prelaunch/href';
 import { isRouteEnabled } from '@/lib/prelaunch/pages.mjs';
+import { PREFEST } from '@/lib/site/status';
 import { rememberLocale, useLocaleLinks } from './LangSwitch';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
 import { CookieSettingsLink } from './SiteCookies';
@@ -33,7 +34,8 @@ const GROUPS: {
     title: 'groupFest',
     links: [
       { key: 'countries', path: PAGES.countries },
-      { key: 'schedule', path: '/#schedule' },
+      // На свято розклад головної - «Зараз і далі».
+      { key: 'schedule', path: PREFEST ? '/#schedule' : '/#now-next' },
       { key: 'map', path: '/#map' },
       { key: 'room', path: PAGES.room },
     ],

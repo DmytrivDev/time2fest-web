@@ -3720,7 +3720,6 @@
       "replace": "Remplacer",
       "remove": "Retirer",
       "uploading": "Enregistrement…",
-      "removing": "Suppression…",
       "errType": "Ce fichier ne s’ouvre pas comme une image. Essaie JPG, PNG ou WebP.",
       "errSize": "L’image reste trop lourde même compressée. Essaie-en une autre.",
       "errPicture": "Impossible d’enregistrer l’image. Vérifie ta connexion et réessaie.",

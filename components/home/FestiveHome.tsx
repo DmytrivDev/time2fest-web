@@ -2,10 +2,9 @@
 
 /**
  * Святкова головна повного сайту (SPEC-22b, рішення власника 2026-12-22: festive = time2fest.com + живі функції).
- * Під живою частиною (сцена з відліком або плеєр, чат, «Зараз і далі») — блоки головної time2fest.com у тому самому порядку,
- * з тим самим виглядом і текстами (`components/prelaunch/HomePage.tsx`): розклад, «Що таке Time2Fest», «Коли Новий рік
- * прийде до тебе?», мапа (тут — жива мапа поясів), «Пройдися святом», пас, «Як зустрічають Новий рік у світі», «Коротко про
- * головне». Ті самі компоненти (`components/prefest`), не копії; дані — те саме `buildSiteValue`, що й у `SiteProvider`,
+ * Під живою частиною (сцена з відліком або плеєр, чат, «Зараз і далі») — блоки головної з `HomeSections`: мапа (тут — жива
+ * мапа поясів), «Пройдися святом» (іде разом зі святом), пас, «Коротко про головне».
+ * Ті самі компоненти (`components/prefest`), не копії; дані — те саме `buildSiteValue`, що й у `SiteProvider`,
  * але адреси без мовного префікса: `basePath` мовної збірки (`/uk`, `/es`, `/fr`) додає `next/link`.
  *
  * Модуль вантажить лише повний сайт (`FestiveHomeLazy`): стилі time2fest.com не потрапляють у CSS демо.
@@ -22,18 +21,18 @@ import { homeZoneChoice, useDeviceSettings } from '@/lib/prelaunch/accountSettin
 import { PAGES } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { buildSiteValue } from '@/lib/prelaunch/siteValue';
+import { useNow } from '@/lib/time/TimeProvider';
 import p from '@/components/prefest/prefest.module.css';
 import h from '@/components/prefest/PrefestHero.module.css';
 import f from './FestiveHome.module.css';
-import fs from './festiveSchedule.module.css';
 
 /** Адреси повного сайту — шлях без мови: `next/link` сам додає `basePath` збірки. */
 const ownPath = (path: string) => (path.startsWith('/') ? path : `/${path}`);
 
-/** Обгортка блока на свято: розклад - з відступом (до свята він заходить на героя); `#map` - ціль «Усі 38 поясів і країни ›». */
+/** Обгортка блока на свято; `#map` - ціль посилання «Мапа поясів» у підвалі. */
 const section = (name: HomeSection, block: ReactNode) => (
-  <div data-section={name} id={name === 'map' ? 'map' : undefined} className={name === 'schedule' ? p.sec : name === 'map' ? f.map : undefined}>
-    {name === 'schedule' ? <div className={fs.flat}>{block}</div> : block}
+  <div data-section={name} id={name === 'map' ? 'map' : undefined} className={name === 'map' ? f.map : undefined}>
+    {block}
   </div>
 );
 
@@ -50,9 +49,13 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
     () => homeZoneChoice(value.data, device.homeCountry, device.homeZoneId),
     [value.data, device.homeCountry, device.homeZoneId],
   );
+  // «Пройдися святом» стоїть на найближчій півночі: 12:00, 12:15, 13:00… - і сама переходить далі (власник 2026-12-24).
+  const now = useNow({ granularity: 'minute' });
+  const upcoming = value.model.zones.findIndex((z) => z.midnightMs > now);
+  const nightIndex = upcoming < 0 ? value.model.zones.length - 1 : upcoming;
   const prefestSite = useMemo<PrefestSite>(
-    () => ({ ...value.prefestSite, festive: true, home: choice ? { iso: choice.iso, zoneId: choice.zoneId } : null }),
-    [value.prefestSite, choice],
+    () => ({ ...value.prefestSite, festive: true, nightIndex, home: choice ? { iso: choice.iso, zoneId: choice.zoneId } : null }),
+    [value.prefestSite, choice, nightIndex],
   );
   return (
     <PrefestProvider model={value.model} data={value.data} site={prefestSite}>

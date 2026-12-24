@@ -27,7 +27,7 @@ import { getData } from '@/lib/data/load';
 import { detectFlag } from '@/lib/geo/detectFlag';
 import { useGuestStore } from '@/stores/guest';
 import { AccountLogin } from './AccountLogin';
-import { ChannelLinkField, notStreamer, PictureActions, StreamerPicture, StreamerWait } from './AccountStreamer';
+import { ChannelLinkField, notStreamer, PictureActions, pictureProblem, StreamerPicture, StreamerWait, type PictureDraft } from './AccountStreamer';
 import { PassPlaque } from './PassPlaque';
 import { useSave } from './useSave';
 import s from './account.module.css';
@@ -78,9 +78,15 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
   const [urlDraft, setUrlDraft] = useState<string | null>(null);
   const [urlTouched, setUrlTouched] = useState(false);
   /** Що не прийняв сервер і біля якого поля це сказати. */
-  const [refused, setRefused] = useState<{ at: 'nick' | 'url' | 'form'; text: string } | null>(null);
+  const [refused, setRefused] = useState<{ at: 'nick' | 'url' | 'picture' | 'form'; text: string } | null>(null);
   /** Профіль записано, а канал - ні: «Зберегти» лишається активною. */
   const [channelBehind, setChannelBehind] = useState(false);
+  // Картинка - така сама чернетка: видно одразу, на сервер іде з «Зберегти».
+  const [picture, setPicture] = useState<PictureDraft>(undefined);
+  useEffect(() => (picture ? () => URL.revokeObjectURL(picture.url) : undefined), [picture]);
+  const savedPicture = streamer?.avatar ?? null;
+  const shownPicture = picture === undefined ? savedPicture : (picture?.url ?? null);
+  const pictureDirty = picture === null ? savedPicture !== null : picture !== undefined;
   const url = urlDraft ?? channel?.url ?? '';
   const link = normalizeChannelUrl(url);
   const urlBad = url.trim() !== '' && link === null;
@@ -90,7 +96,7 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
   // Стрімеру нік потрібен і каналу, тож запропонований (ще не записаний) теж можна зберегти.
   const savedNick = storedNick ?? (streamer && profile ? '' : user.name);
   const profileDirty = nick.trim() !== savedNick || flag !== (storedFlag ?? detected ?? 'earth');
-  const dirty = profileDirty || (streamer !== null && (channelBehind || (link ?? url.trim()) !== (channel?.url ?? '')));
+  const dirty = profileDirty || (streamer !== null && (pictureDirty || channelBehind || (link ?? url.trim()) !== (channel?.url ?? '')));
 
   // Прийшли кнопкою «Мій канал» (`#streamer`): поля з’являються після читання свого запису - тоді й прокручуємо.
   const [wanted] = useState(() => typeof window !== 'undefined' && window.location.hash === `#${STREAMER_SECTION_ID}`);
@@ -128,6 +134,14 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
       }
     }
     setChannelBehind(false);
+    if (pictureDirty) {
+      const res = picture ? await streamerActions.putAvatar(picture.image) : await streamerActions.removeAvatar();
+      if (!res.ok) {
+        setRefused(notStreamer(res.error) ? { at: 'form', text: ts('errNotStreamer') } : { at: 'picture', text: pictureProblem(res.error, ts) });
+        return res;
+      }
+    }
+    setPicture(undefined);
     setUrlDraft(null);
     setUrlTouched(false);
     return ok(undefined);
@@ -144,7 +158,7 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
       {!streamer && wanted && (!mine.ready || mine.failed) ? <StreamerWait failed={mine.failed} /> : null}
       <div id={streamer ? STREAMER_SECTION_ID : undefined} className={cn(s.who, streamer && p.anchor)}>
         {streamer ? (
-          <StreamerPicture avatar={streamer.avatar} flag={flag} />
+          <StreamerPicture avatar={shownPicture} flag={flag} />
         ) : (
           <span className={s.bigAvatar}>
             <HeaderAvatar user={{ name: nick.trim() || user.name, flag }} pass={hasPass} label={th('passLabel')} />
@@ -167,7 +181,17 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
           {ts('hidden')}
         </p>
       ) : null}
-      {streamer ? <PictureActions avatar={streamer.avatar} /> : null}
+      {streamer ? (
+        <PictureActions
+          avatar={shownPicture}
+          busy={save.state === 'saving'}
+          refused={refused?.at === 'picture' ? refused.text : null}
+          onChange={(draft) => {
+            setPicture(draft);
+            setSaved(false);
+          }}
+        />
+      ) : null}
 
       <form
         noValidate

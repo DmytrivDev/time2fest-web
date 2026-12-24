@@ -319,8 +319,6 @@ export interface CountriesViewProps extends CountryListProps {
    * до гідратації — скелет, як і раніше.
    */
   staticList?: boolean;
-  /** «Питання й відповіді» окремими картками (передстартовий вигляд, як на головній); без прапора — склеєний акордеон. */
-  faqCards?: boolean;
   /** Після сторінки (сайт свята — колонка й док чату). */
   children?: ReactNode;
 }
@@ -340,7 +338,6 @@ export function CountriesView({
   onToggleSchedule,
   mapPrefest,
   staticList = false,
-  faqCards = false,
   children,
 }: CountriesViewProps) {
   const t = useTranslations('countries');
@@ -572,7 +569,7 @@ export function CountriesView({
           </div>
         )}
 
-        <Faq items={faqItems} columns={phone ? 1 : 2} className={styles.faq} cards={faqCards} />
+        <Faq items={faqItems} columns={phone ? 1 : 2} className={styles.faq} />
 
         {children}
       </div>

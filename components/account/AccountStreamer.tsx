@@ -10,7 +10,7 @@ import { useId, useRef, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { CHANNEL_URL_MAX } from '@/lib/api/contracts/streamers';
-import { myStreamer, streamerActions } from '@/lib/api/hooks/streamers';
+import { myStreamer } from '@/lib/api/hooks/streamers';
 import type { ApiError } from '@/lib/api/result';
 import { cropAvatar } from '@/lib/streamers/avatar';
 import s from './account.module.css';
@@ -57,41 +57,32 @@ export function StreamerPicture({ avatar, flag }: { avatar: string | null; flag:
   );
 }
 
-type PictureState = 'idle' | 'uploading' | 'removing';
+/** Незбережена зміна картинки: нова (вже обрізана) або `null` - прибрати; `undefined` - не чіпали. */
+export type PictureDraft = { image: Blob; url: string } | null | undefined;
 
-/** Завантажити, замінити чи прибрати картинку - діє одразу, без «Зберегти». */
-export function PictureActions({ avatar }: { avatar: string | null }) {
+export function pictureProblem(e: ApiError, t: ReturnType<typeof useTranslations<'streamer.account'>>): string {
+  if (notStreamer(e)) return t('errNotStreamer');
+  if (e.reason === 'avatar-type') return t('errType');
+  if (e.reason === 'avatar-size') return t('errSize');
+  return t('errPicture');
+}
+
+/** Вибрати, замінити чи прибрати картинку. Записує її «Зберегти» форми - як нік і прапор (власник 2026-12-24). */
+export function PictureActions({ avatar, busy, refused, onChange }: { avatar: string | null; busy: boolean; refused: string | null; onChange: (draft: PictureDraft) => void }) {
   const t = useTranslations('streamer.account');
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [state, setState] = useState<PictureState>('idle');
-  const [error, setError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
+  const [unread, setUnread] = useState<string | null>(null);
+  const error = unread ?? refused;
 
-  const problem = (e: ApiError) => {
-    if (notStreamer(e)) return t('errNotStreamer');
-    if (e.reason === 'avatar-type') return t('errType');
-    if (e.reason === 'avatar-size') return t('errSize');
-    return t('errPicture');
-  };
-  const upload = async (file: File) => {
-    setError(null);
-    setState('uploading');
+  const pick = async (file: File) => {
+    setUnread(null);
+    setReading(true);
     const cut = await cropAvatar(file);
-    if (!cut.ok) {
-      setState('idle');
-      setError(cut.issue === 'type' ? t('errType') : t('errSize'));
-      return;
-    }
-    const res = await streamerActions.putAvatar(cut.image);
-    setState('idle');
-    if (!res.ok) setError(problem(res.error));
-  };
-  const remove = async () => {
-    setError(null);
-    setState('removing');
-    const res = await streamerActions.removeAvatar();
-    setState('idle');
-    if (!res.ok) setError(problem(res.error));
+    setReading(false);
+    if (cut.ok) onChange({ image: cut.image, url: URL.createObjectURL(cut.image) });
+    else setUnread(cut.issue === 'type' ? t('errType') : t('errSize'));
   };
 
   return (
@@ -110,24 +101,33 @@ export function PictureActions({ avatar }: { avatar: string | null }) {
               const file = e.target.files?.[0];
               // Той самий файл можна вибрати ще раз.
               e.target.value = '';
-              if (file) void upload(file);
+              if (file) void pick(file);
             }}
           />
           <button
             type="button"
             aria-describedby={`${id}-hint`}
-            aria-busy={state === 'uploading' || undefined}
-            disabled={state !== 'idle'}
+            aria-busy={reading || undefined}
+            disabled={reading || busy}
             onClick={() => input.current?.click()}
             className={cn('t2f-focus t2f-transition', s.btn, s.line)}
             data-action="picture-upload"
           >
-            {state === 'uploading' ? <span className={s.spin} aria-hidden="true" /> : null}
-            {state === 'uploading' ? t('uploading') : avatar ? t('replace') : t('upload')}
+            {reading ? <span className={s.spin} aria-hidden="true" /> : null}
+            {reading ? t('uploading') : avatar ? t('replace') : t('upload')}
           </button>
           {avatar ? (
-            <button type="button" disabled={state !== 'idle'} onClick={() => void remove()} className={cn('t2f-focus t2f-transition', s.link)} data-action="picture-remove">
-              {state === 'removing' ? t('removing') : t('remove')}
+            <button
+              type="button"
+              disabled={reading || busy}
+              onClick={() => {
+                setUnread(null);
+                onChange(null);
+              }}
+              className={cn('t2f-focus t2f-transition', s.link)}
+              data-action="picture-remove"
+            >
+              {t('remove')}
             </button>
           ) : null}
         </div>

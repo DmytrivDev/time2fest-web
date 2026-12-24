@@ -103,7 +103,12 @@ export function Composer({
   // Макет `Phone-Chat-Slow`: годинник, секунди жирним світлим.
   const slowHint =
     slow || slowTotal > 0 ? (
-      <span data-row="slow-hint" className="inline-flex items-center gap-1.5 text-text-secondary">
+      // Рядок під полем - на всю ширину, з місцем під «Надіслати» (там порожньо): «кожні 10 с» влазить в один рядок і на
+      // телефоні (власник 2026-12-24). Поки праворуч видно лічильник символів - лише ширина поля.
+      <span
+        data-row="slow-hint"
+        className={cn('inline-flex items-center gap-1.5 text-text-secondary', value.length < COUNTER_FROM && '-me-[calc(var(--spacing-touch-min)+8px)]')}
+      >
         <Icon name="clock" size={14} strokeWidth={2} className="shrink-0" />
         <span>
           {t.rich(slow ? 'slowNote' : 'slowActive', {
