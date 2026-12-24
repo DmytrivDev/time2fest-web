@@ -133,6 +133,14 @@ function pageRules(outDir, fp, cache, parts) {
  */
 const SAME_LOOK = /^\.[\w-]+_sw\{border-radius:(?:\.375rem;width:1\.75rem;height:1\.125rem|\.1875rem;width:1\.375rem;height:\.875rem)\}$/;
 
+/**
+ * One header and one menu (2026-12-24): styles of the deleted second menu are gone, and the shared rules lost its selectors.
+ * No element uses these classes.
+ */
+const OLD_MENU = /_(?:langDesktop|menuWrap|menuPop|menuPopOpen|menuSheet|menuLangTitle)\b/;
+const WITHOUT_OLD_MENU =
+  /^(?:\.[\w-]+_langWrap\{position:relative\}|@media \(prefers-reduced-motion:reduce\) \.[\w-]+_langPop,\.[\w-]+_langPopOpen,\.[\w-]+_langChevron,\.[\w-]+_hint\{transition:none\})$/;
+
 /** SPEC-27 (2026-12-23): new rules of the Streamer Pass inside existing style files; every other rule must stay as on master. */
 const SPEC27_ADDED =
   /^(?:@media [^)]*\) )?(?:\.t2f-seg-count\b|\.[\w-]+_streamer[A-Z]\w*|\.[\w-]+_choice\[data-options="3"\]|\.t2f-chat-head:has\(\.t2f-seg-item:nth-child\(3\)\))|^@layer utilities \.opacity-0\{opacity:0\}$/;
@@ -200,8 +208,8 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const bare = (r) => r.replace(/(\.|@keyframes\s+)_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/g, '$1*_');
   const addedBare = new Set(added.filter(isNew).map(bare));
   const isRenamed = (r) => modulePrefixes(r).length > 0 && modulePrefixes(r).every((m) => !headPrefixes.has(m)) && addedBare.has(bare(r));
-  const removed = gone.filter((r) => !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r));
-  const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r) && !SAME_LOOK.test(r));
+  const removed = gone.filter((r) => !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r) && !OLD_MENU.test(r));
+  const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r) && !SAME_LOOK.test(r) && !WITHOUT_OLD_MENU.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
   for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);
   // Order: the cascade between two CSS modules matters only for an element that carries classes of both. For each page,
