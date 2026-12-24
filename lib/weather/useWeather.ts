@@ -13,10 +13,13 @@ let loadedAt = 0;
 let pending: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
-/** Перегляд ефектів, лише на тестовому сайті: `?weather=heavy-snow`. */
+/** Адреса, з якою відкрили сайт: країна з кількома поясами одразу переходить на сторінку міста, уже без параметра. */
+const OPENED_WITH = typeof window === 'undefined' ? '' : window.location.search;
+
+/** Перегляд ефектів, лише на тестовому сайті: `?weather=heavy-snow`. Тримається до перезавантаження сторінки. */
 function trial(): WeatherKind | undefined {
   if (hostConfig().hostClass !== 'rehearsal') return undefined;
-  const v = new URLSearchParams(window.location.search).get('weather');
+  const v = new URLSearchParams(OPENED_WITH).get('weather');
   return WEATHER_KINDS.find((k) => k === v);
 }
 
