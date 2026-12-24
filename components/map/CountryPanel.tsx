@@ -234,7 +234,8 @@ export function CountryPanel({
             <CountryStreamCard
               key={s.cityId}
               stream={s}
-              href={country.href}
+              // Трансляція іншого регіону того ж поясу (США без вибраного регіону) — на сторінку свого регіону.
+              href={country.regions?.find((r) => r.cityIds.includes(s.cityId))?.href ?? country.href}
               mode={after ? 'replay' : state === 'live' ? 'live' : 'upcoming'}
               midnightMs={zone.midnightMs}
             />
