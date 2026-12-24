@@ -9,6 +9,7 @@
  * місці оформлення (`PassSide`); чий `<main>` (до свята його ставить каркас `SiteShell`).
  */
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { GiftHero, useGiftEntry } from '@/components/gift/GiftHero';
 import { GiftNotices } from '@/components/gift/GiftNotice';
 import { GiftSection } from '@/components/gift/GiftSection';
@@ -17,21 +18,20 @@ import { useHasPass, useSession } from '@/lib/api/hooks/auth';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { SEASON_LABEL, SEASON_VALUES } from '@/lib/prelaunch/season';
 import { PREFEST } from '@/lib/site/status';
-import { PassBuy, usePassView } from './PassBuy';
+import { usePassView } from './PassBuy';
 import { Faq, Hero, PASS_FAQ } from './PassPageParts';
 import { PassPerksShowcase } from './PassPerks';
 import s from './pass.module.css';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
-const SideBefore = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassSide : null;
-const SideNight = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/pass/PassSide.festive') as typeof import('@/components/pass/PassSide.festive')).PassSide;
 const Top = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassTop : null;
 const buyCardClass = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).buyCardClass : undefined;
 const FaqCards = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prefest/PrefestFaq') as typeof import('@/components/prefest/PrefestFaq')).PrefestFaqList : null;
 /* eslint-enable @typescript-eslint/no-require-imports */
 const SITE = PREFEST || FULL_SITE_BUILD;
 
-export function PassPage() {
+/** `children` - картка оформлення (`PassSide` з `PassBuy`): її ставить `app/pass/page.tsx`, бо вона залежить від статусу. */
+export function PassPage({ children }: { children: ReactNode }) {
   // Підписка на сесію (і синхронізація вкладок у `sim`) - поки сторінка відкрита.
   useSession();
   const t = useTranslations('pass.page');
@@ -41,7 +41,6 @@ export function PassPage() {
   // З пасом герой лишається «Активний», навіть коли картка купує пас у подарунок (SPEC-26).
   const hasPass = useHasPass();
   const done = view === 'success' || view === 'active' || hasPass;
-  const buy = <PassBuy variant="page" />;
   const content = (
     <>
       {Top ? <Top /> : null}
@@ -57,8 +56,7 @@ export function PassPage() {
         data-block="pass-buy"
         style={SITE ? { scrollMarginTop: '5rem' } : undefined}
       >
-        {SideBefore ? <SideBefore>{buy}</SideBefore> : null}
-        {SideNight ? <SideNight>{buy}</SideNight> : null}
+        {children}
       </section>
       <PassPerksShowcase />
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}

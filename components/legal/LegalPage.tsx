@@ -18,11 +18,11 @@ import { cn } from '@/components/primitives/cn';
 import type { LegalDoc } from '@/lib/prelaunch/legal';
 import { LEGAL_LOCALES, legalHref, otherLangHref, type LegalLocale } from '@/lib/legal/siteLinks';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { PREFEST } from '@/lib/site/status';
 import { LegalDocView } from './LegalDocView';
 import s from './legal.module.css';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
-const PageFrame = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/PageFrame') as typeof import('@/components/shell/PageFrame')).PageFrame;
 const Footer = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/Footer') as typeof import('@/components/shell/Footer')).Footer;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -61,21 +61,21 @@ function OtherLangs({ doc, locale }: { doc: LegalDoc; locale: LegalLocale }) {
   );
 }
 
-/** Один документ на обидва статуси: до свята `<main>` і підвал ставить каркас (`SiteShell`), на свято - `PageFrame` і сама сторінка. */
+/** Один документ на обидва статуси: каркас ставить `SiteLegalPage`; до свята він має свої `<main>` і підвал, на свято їх малює сторінка. */
 export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCALE }: { doc: LegalDoc; docs: readonly LegalDoc[]; locale?: LegalLocale }) {
   const site = usePrefestSite();
   const docLocale = doc.locale ?? locale;
-  const notice = IS_DEMO_BUILD ? undefined : !PageFrame ? (
+  const notice = IS_DEMO_BUILD ? undefined : PREFEST ? (
     docLocale !== locale ? <EnglishNote lang={locale} /> : undefined
   ) : (
     <OtherLangs doc={doc} locale={locale} />
   );
-  const view = (
+  return (
     <LegalDocView
       doc={doc}
       docs={docs}
       notice={notice}
-      hrefFor={(href) => (PageFrame ? legalHref(href, locale) : site && href.startsWith('/') ? site.href(href) : href)}
+      hrefFor={(href) => (!PREFEST ? legalHref(href, locale) : site && href.startsWith('/') ? site.href(href) : href)}
       wrap={(content, toTop) =>
         Footer ? (
           <>
@@ -95,12 +95,5 @@ export function LegalPage({ doc, docs, locale = IS_DEMO_BUILD ? 'uk' : SITE_LOCA
         )
       }
     />
-  );
-  return PageFrame ? (
-    <PageFrame attrs={{ lang: locale }} footer={false}>
-      {view}
-    </PageFrame>
-  ) : (
-    view
   );
 }

@@ -30,6 +30,12 @@ for (const l of LOCALES) {
           await page.goto(at(l, p));
           await expect(page.locator('main').first()).toBeVisible();
           await page.waitForTimeout(1200);
+          // The frame is still there after the page came alive (2026-12-24: the header was in the file and vanished in the browser).
+          if (!p.startsWith('/tv/')) {
+            await expect(page.locator('header').first(), `header on ${at(l, p)}`).toBeVisible();
+            await expect(page.locator('footer').first(), `footer on ${at(l, p)}`).toBeAttached();
+          }
+          if (p === '/pass/') await expect(page.locator('[data-block="pass-buy"]').getByRole('button').first(), 'pass form').toBeVisible();
           // The page itself is never wider than the screen: a phone then zooms out and the fixed cookie banner slides off it (2026-12-23).
           expect(await page.evaluate(() => document.documentElement.scrollWidth), `page width on ${at(l, p)} at ${w}px`).toBeLessThanOrEqual(w + 1);
           const findings = await page.evaluate(

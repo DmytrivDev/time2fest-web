@@ -17,6 +17,7 @@ import { SITE_LEGAL_IDS, type LegalLocale, type SiteLegalId } from './siteLinks'
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
 const PrefestShell = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/prelaunch/SiteShell') as typeof import('@/components/prelaunch/SiteShell')).SiteShell : null;
+const FestiveFrame = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/PageFrame') as typeof import('@/components/shell/PageFrame')).PageFrame;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 export function siteLegalDoc(id: SiteLegalId, locale: LegalLocale) {
@@ -40,13 +41,17 @@ export function siteLegalMetadata(id: SiteLegalId): Promise<Metadata> {
 
 export function SiteLegalPage({ id, locale = SITE_LOCALE }: { id: SiteLegalId; locale?: LegalLocale }) {
   const doc = loadLegal(id, locale);
+  const docs = PrefestShell ? legalNavDocs(locale) : SITE_LEGAL_IDS.map((d) => loadLegal(d, locale));
+  const body = <LegalPage doc={doc} docs={docs} locale={locale} />;
   const page = PrefestShell ? (
     <PrefestShell site={siteData(SITE_LOCALE)} current={id} page={`S-PL-LEGAL-${id}`}>
-      <LegalPage doc={doc} docs={legalNavDocs(locale)} locale={locale} />
+      {body}
     </PrefestShell>
-  ) : (
-    <LegalPage doc={doc} docs={SITE_LEGAL_IDS.map((d) => loadLegal(d, locale))} locale={locale} />
-  );
+  ) : FestiveFrame ? (
+    <FestiveFrame attrs={{ lang: locale }} footer={false}>
+      {body}
+    </FestiveFrame>
+  ) : null;
   return locale === SITE_LOCALE ? (
     <>
       {/* Хлібні крихти JSON-LD — як на передстарті; лише повний сайт (демо — без них). */}

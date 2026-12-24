@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
@@ -23,9 +24,10 @@ export { PRICING_HREF };
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
 const Celebration = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/shell/HeaderCelebration') as typeof import('./HeaderCelebration'));
-const DemoClock = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/dev/DemoClock') as typeof import('@/components/dev/DemoClock')).DemoClock;
-const WhenCanToast = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : (require('@/components/toast/useToastSeason') as typeof import('@/components/toast/useToastSeason')).WhenCanToast;
 /* eslint-enable @typescript-eslint/no-require-imports */
+// Лише демо. `dynamic`, а не `require`: обидва тягнуть годинник сайту (асинхронний модуль), і `require` мовчки дав би `undefined`.
+const DemoClock = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : dynamic(() => import('@/components/dev/DemoClock').then((m) => m.DemoClock));
+const WhenCanToast = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? null : dynamic(() => import('@/components/toast/useToastSeason').then((m) => m.WhenCanToast));
 
 /** Сайт на обох статусах; демо має власні тексти шапки. */
 const SITE = !IS_DEMO_BUILD;
