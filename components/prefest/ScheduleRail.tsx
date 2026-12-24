@@ -277,7 +277,11 @@ function withNode(text: string, node: ReactNode): ReactNode {
   );
 }
 
-export function ScheduleRail() {
+/**
+ * `calendar` — кнопка на фото картки: «Додати в графік» (`useRailCalendar`, обидва стани сайту). Без нього (демо `/before`) —
+ * календар телефона.
+ */
+export function ScheduleRail({ calendar: scheduleButton }: { calendar?: (c: MainCelebration) => ReactNode } = {}) {
   const t = useTranslations('prefest.schedule');
   const broadcast = useBroadcastLabel();
   const { model, site, data } = usePrefest();
@@ -381,14 +385,18 @@ export function ScheduleRail() {
                     <div className={r.ph}>
                       <MediaSlot slot={c.mediaSlot} item={site?.media[c.mediaSlot]} mark={Boolean(site)} seed={i} bursts={3} />
                       {site ? null : <span className={cn(s.chip, r.chipPos)}>{t('stockChip')}</span>}
-                      <button
-                        type="button"
-                        className={r.cal}
-                        aria-label={t('calAria', { city: c.city })}
-                        onClick={(e) => calendar(c, e.currentTarget)}
-                      >
-                        <Icon name="calendar" size={16} />
-                      </button>
+                      {scheduleButton ? (
+                        scheduleButton(c)
+                      ) : (
+                        <button
+                          type="button"
+                          className={r.cal}
+                          aria-label={t('calAria', { city: c.city })}
+                          onClick={(e) => calendar(c, e.currentTarget)}
+                        >
+                          <Icon name="calendar" size={16} />
+                        </button>
+                      )}
                     </div>
                     <div className={r.body}>
                       <span className={r.who}>

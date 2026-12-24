@@ -17,11 +17,18 @@ import { localeHref, PAGES } from '@/lib/prelaunch/href';
 import type { SiteData } from '@/lib/prelaunch/site';
 import { SiteShell } from './SiteShell';
 import { useSiteMapPrefest } from './useSiteMapPrefest';
+// Після решти блоків: його стилі вже є на сторінці (мапа), порядок CSS не змінюється.
+import { useRailCalendar } from '@/components/prefest/useRailCalendar';
 import s from './site.module.css';
 
 /** Мапа головної з плашкою «Кімната країни» (5.9); хук вікон — усередині оболонки (менеджер вікон). */
 function SiteMap() {
   return <PrefestMap extra={useSiteMapPrefest()} />;
+}
+
+/** «Розклад свята»: календарик картки — «Додати в графік», як на сторінці країни (2026-12-24). */
+function SiteSchedule() {
+  return <ScheduleRail calendar={useRailCalendar()} />;
 }
 
 export function HomePage({ site }: { site: SiteData }) {
@@ -30,7 +37,7 @@ export function HomePage({ site }: { site: SiteData }) {
     <SiteShell site={site} current="home" page="S-PL-HOME" overlay>
       {/* Перший екран: питання й кнопки пасу замість календаря й розкладу (рішення власника 2026-12-09). */}
       <PrefestHero className={s.heroFit} passCta={{ buyHref: `${pass}#buy`, perksHref: `${pass}#perks` }} />
-      <ScheduleRail />
+      <SiteSchedule />
       {/* Ролик «Що таке Time2Fest» — одразу під розкладом, якомога вище (рішення власника 2026-12-07). */}
       <WhatIs />
       <MyMidnight />

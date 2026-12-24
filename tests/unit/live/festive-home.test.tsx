@@ -45,7 +45,7 @@ function prelaunchOrder(): string[] {
   const src = readFileSync('components/prelaunch/HomePage.tsx', 'utf8');
   const body = src.slice(src.indexOf('export function HomePage'));
   const tags: Record<string, string> = {
-    ScheduleRail: 'schedule',
+    SiteSchedule: 'schedule',
     WhatIs: 'what',
     MyMidnight: 'mine',
     SiteMap: 'map',

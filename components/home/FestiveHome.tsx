@@ -32,9 +32,16 @@ import p from '@/components/prefest/prefest.module.css';
 import h from '@/components/prefest/PrefestHero.module.css';
 import f from './FestiveHome.module.css';
 import fs from './festiveSchedule.module.css';
+// Після решти блоків, щоб порядок стилів не змінився.
+import { useRailCalendar } from '@/components/prefest/useRailCalendar';
 
 /** Адреси повного сайту — шлях без мови: `next/link` сам додає `basePath` збірки. */
 const ownPath = (path: string) => (path.startsWith('/') ? path : `/${path}`);
+
+/** «Розклад свята»: календарик картки — «Додати в графік», як на сторінці країни (2026-12-24). */
+function FestiveSchedule() {
+  return <ScheduleRail calendar={useRailCalendar()} />;
+}
 
 /** Порядок блоків головної time2fest.com (`HomePage`) — для перевірок. */
 export const FESTIVE_SECTIONS = ['schedule', 'what', 'mine', 'map', 'night', 'pass', 'countries', 'faq'] as const;
@@ -63,7 +70,7 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
         {/* Без наїзду на «Зараз і далі» (на time2fest.com рейка заходить на героя): відступ — як між блоками (`.sec`). */}
         <div data-section="schedule" className={p.sec}>
           <div className={fs.flat}>
-            <ScheduleRail />
+            <FestiveSchedule />
           </div>
         </div>
         <div data-section="what">
