@@ -4,6 +4,7 @@ import en from '@/messages/en.json';
 import es from '@/messages/es.json';
 import fr from '@/messages/fr.json';
 import { WEATHER_KINDS, weatherKind } from '@/lib/weather/kinds';
+import { rawMessages } from '@/lib/prelaunch/messageSet.mjs';
 import { formatTemp } from '@/lib/weather/useWeather';
 
 /** Усі основи `symbol_code` MET Norway (api.met.no, Locationforecast). */
@@ -20,6 +21,13 @@ describe('погода на сценах', () => {
   });
   it('назви типів є чотирма мовами', () => {
     for (const m of [uk, en, es, fr]) expect(Object.keys(m.weather.kind).sort()).toEqual([...WEATHER_KINDS].sort());
+  });
+  it('сайт до свята має назву кожного типу й підпис чотирма мовами (не код `weather.kind.rain`)', () => {
+    for (const m of [uk, en, es, fr]) {
+      const set = rawMessages(m) as { weather?: { label: string; kind: Record<string, string> } };
+      expect(set.weather?.label).toContain('{kind}');
+      for (const k of WEATHER_KINDS) expect(set.weather?.kind[k], k).toBeTruthy();
+    }
   });
   it('градуси: без «−0», °F для США', () => {
     expect(formatTemp(-0.4, false)).toBe('0°C');
