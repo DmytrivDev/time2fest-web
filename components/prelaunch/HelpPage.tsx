@@ -16,6 +16,7 @@ import p from '@/components/prefest/prefest.module.css';
 import { HelpContactForm } from './HelpContactForm';
 import { SITE } from './SiteFooter';
 import h from './helpPage.module.css';
+import gap from '@/components/site/blockGap.module.css';
 
 /** Часті питання — парна кількість (дві колонки рівними парами). */
 export const HELP_FAQ = ['refund', 'video', 'answer', 'topics', 'price', 'start', 'account', 'code'] as const;
@@ -72,7 +73,7 @@ export function HelpBody() {
         <HelpContactForm supportEmail={SITE.email} privacyHref={href('/privacy/')} />
       </section>
 
-      <section className={cn(p.wrap, h.faqSec)} aria-labelledby="help-faq-h" data-block="help-faq">
+      <section className={cn(p.wrap, h.faqSec, gap.block)} aria-labelledby="help-faq-h" data-block="help-faq">
         <h2 className={h.h2} id="help-faq-h">
           {t('faqTitle')}
         </h2>
@@ -86,7 +87,7 @@ export function HelpBody() {
         </ul>
       </section>
 
-      <section className={cn(p.wrap, h.moreSec)} aria-labelledby="help-more-h" data-block="help-more">
+      <section className={cn(p.wrap, h.moreSec, gap.block)} aria-labelledby="help-more-h" data-block="help-more">
         <h2 className={h.h2} id="help-more-h">
           {t('moreTitle')}
         </h2>

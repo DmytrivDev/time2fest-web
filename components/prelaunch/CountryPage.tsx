@@ -36,6 +36,7 @@ import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
 import { cn } from '@/components/primitives/cn';
 import shell from '@/app/(live)/live-shell.module.css';
 import live from '@/components/live/live.module.css';
+import blocks from '@/components/site/blockGap.module.css';
 import { formatClock } from '@/lib/i18n/time';
 import { utcLabel } from '@/lib/map/model';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
@@ -199,7 +200,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
               className={live.pad}
             />
           ) : null}
-          <div className="flex flex-col gap-8 pb-8 pt-8">
+          <div className={blocks.blocks}>
             {/* Що саме тут очікується (рішення власника 2026-11-18): тип події й головне місто, без посилань. */}
             {!after ? (
               <ExpectedCards

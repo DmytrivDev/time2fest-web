@@ -27,6 +27,7 @@ import { festProgress, nowNextItems } from '@/lib/live/homeData';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { utcLabel } from '@/lib/map/model';
 import styles from '@/components/live/live.module.css';
+import blocks from '@/components/site/blockGap.module.css';
 import type { CountryKit } from '@/lib/data/countryKit';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { kitIcon } from '@/lib/prelaunch/kits';
@@ -70,8 +71,6 @@ interface Props {
   expected?: ReactNode;
   /** Повний сайт до свята: без «Зараз і далі» (на time2fest.com його немає; у ніч свята — живий блок). */
   hideNowNext?: boolean;
-  /** Повний сайт: «Того ж часу Новий рік зустрічають» (між «Як святкувати» і питаннями, як на time2fest.com). */
-  neighbours?: ReactNode;
 }
 
 /** Дані «Як святкувати» повного сайту: розповідь поясу (назва блоку — назва сторінки), інакше країни; фото набору. */
@@ -88,7 +87,7 @@ export function countryHowTo(country: Pick<Country, 'name' | 'howTo'>, kit: Coun
 export function CountryEvents({
   data, country, minute, chatColumn, mainEvent, zoneId, zone, zoneOptions, recording, liveNow, countdown, countryRows,
   currentStreamId, currentRow, select, addToRoom, nbRows, nbCountdown, nbFilter, changeNbFilter, nbScheduleCount,
-  zoneCountries, hasPass, passWindows, getPass, kit, expected, hideNowNext = false, neighbours,
+  zoneCountries, hasPass, passWindows, getPass, kit, expected, hideNowNext = false,
 }: Props) {
   const tc = useTranslations('country');
   const tStreams = useTranslations('country.streams');
@@ -129,8 +128,8 @@ export function CountryEvents({
   );
 
   return (
-    <div className="flex flex-col gap-8 pb-8">
-      <div className={cn(styles.pad, 'flex flex-col gap-9')}>
+    <div className={FULL_SITE_BUILD ? blocks.blocks : 'flex flex-col gap-8 pb-8'}>
+      <div className={cn(styles.pad, FULL_SITE_BUILD ? blocks.group : 'flex flex-col gap-9')}>
         {expected ?? (
         <StreamCards
           id={STREAMS_ID}
@@ -205,7 +204,6 @@ export function CountryEvents({
           className={styles.pad}
         />
       )}
-      {neighbours}
       {/* Повний сайт — вигляд питань time2fest.com (дві незалежні колонки карток); питання про перемикання й кімнату —
           живі функції, лишаються. Демо — як було. */}
       <Faq items={faqItems} columns={2} className={styles.pad} />

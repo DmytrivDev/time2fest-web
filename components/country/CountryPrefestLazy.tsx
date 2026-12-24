@@ -2,7 +2,7 @@
 
 /**
  * Блоки time2fest.com для сторінки країни повного сайту (`CountryPrefest`) — окремим шматком `next/dynamic` (з SSR: крихти
- * й посилання на сусідів є в статичному HTML). Умова — та сама, що `FULL_SITE_BUILD`, але прямо зі змінних збірки:
+ * є в статичному HTML). Умова — та сама, що `FULL_SITE_BUILD`, але прямо зі змінних збірки:
  * пакувальник обчислює її під час збирання, тож демо й передстартова збірка шматка (і його стилів) не беруть — `null`.
  *
  * Кожен блок — у власній межі `Suspense` (`loading`): без неї `next/dynamic` з SSR не ставить межі, і шматок, що ще
@@ -14,8 +14,8 @@
 import dynamic from 'next/dynamic';
 import { memo } from 'react';
 
-// Власна межа `Suspense` для блоку (див. вище; `next/dynamic` вимагає опції літералом); заповнювач порожній: крихти й
-// сусіди вже є в HTML збірки, ряд дій і «Трансляції - очікуються» з’являються після гідратації.
+// Власна межа `Suspense` для блоку (див. вище; `next/dynamic` вимагає опції літералом); заповнювач порожній: крихти
+// вже є в HTML збірки, ряд дій і «Трансляції - очікуються» з’являються після гідратації.
 
 const FULL =
   !(process.env.NEXT_PUBLIC_ENV === 'test' && process.env.NEXT_PUBLIC_DEMO === '1') && process.env.NEXT_PUBLIC_PRELAUNCH !== '1';
@@ -36,7 +36,4 @@ export const CountryActionsLazy = FULL
   : null;
 export const ExpectedCardsLazy = FULL
   ? memo(dynamic(() => import('./CountryPrefest').then((m) => m.ExpectedCards), { loading: () => null }))
-  : null;
-export const CountryNeighboursLazy = FULL
-  ? memo(dynamic(() => import('./CountryPrefest').then((m) => m.CountryNeighbours), { loading: () => null }))
   : null;

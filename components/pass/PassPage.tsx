@@ -22,6 +22,7 @@ import { PREFEST } from '@/lib/site/status';
 import { usePassView } from './PassBuy';
 import { Faq, Hero, PASS_FAQ } from './PassPageParts';
 import { PassPerksShowcase } from './PassPerks';
+import gap from '@/components/site/blockGap.module.css';
 import s from './pass.module.css';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
@@ -60,11 +61,11 @@ export function PassPage({ children }: { children: ReactNode }) {
       </section>
       <PassPerksShowcase />
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
-      <GiftSection hero gift={gift} />
+      <GiftSection hero gift={gift} className={SITE ? gap.block : undefined} />
       {SITE ? (
         <PrefestFaqList
           stacks
-          className={s.faq}
+          className={cn(s.faq, gap.block)}
           title={tf('title')}
           items={PASS_FAQ.map((n) => ({ id: String(n), question: tf(`q${n}`), answer: tf(`a${n}`, SEASON_VALUES) }))}
         />

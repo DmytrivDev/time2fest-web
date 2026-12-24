@@ -1,6 +1,6 @@
 /**
  * Заповнювач часу й дати глядача (`––:––`, порожня дата з U+2007) не застрягає: у статичному HTML пояс глядача невідомий —
- * заповнювач; після гідратації (пояс відомий) у сторінці країни, вікні кімнати, «Розкладі свята» й блоках головної його
+ * заповнювач; після гідратації (пояс відомий) у сторінці країни, вікні кімнати й блоках головної його
  * немає (дефект 2026-12-22, другий круг). У vitest `FULL_SITE_BUILD` = true.
  */
 import { act } from '@testing-library/react';
@@ -121,10 +121,10 @@ describe('заповнювач лише до гідратації', () => {
     expect(el.textContent).toContain('17:00');
   });
 
-  it('головна: «Розклад свята», «Моя північ», країни, FAQ — без заповнювача часу й дати після гідратації', async () => {
+  it('святкова головна: «Пройдися святом», пас, FAQ — без заповнювача часу й дати після гідратації', async () => {
     setViewerZoneChoice({ timeZone: 'Europe/Kyiv', label: 'Київ' });
     const { el } = await hydrate(<FestiveSections site={siteData('uk')} map={<div />} />);
-    expect(el.querySelector('[data-section="schedule"]')).not.toBeNull();
+    expect(el.querySelector('[data-section="night"]')).not.toBeNull();
     expect(stuck(el.textContent ?? '')).toBe(false); // інакше — текст із заповнювачем
   }, 30_000);
 });

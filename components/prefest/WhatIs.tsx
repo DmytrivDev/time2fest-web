@@ -13,6 +13,7 @@ import { PromoVideo } from './PromoVideo';
 import { SceneCanvas } from './SceneCanvas';
 import w from './WhatIs.module.css';
 import s from './prefest.module.css';
+import tiles from './whatIsTiles.module.css';
 
 /** Іконка «Живі трансляції» з дизайну: екран із трикутником відтворення. */
 function ScreenPlay() {
@@ -87,7 +88,7 @@ export function WhatIs() {
             </span>
           </button>
         )}
-        <div className={w.feats}>
+        <div className={cn(w.feats, video && tiles.tiles)}>
           {FEATURES.map((f) => (
             <div className={w.feat} key={f.key}>
               <span className={w.ic}>

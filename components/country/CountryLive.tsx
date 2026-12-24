@@ -77,7 +77,7 @@ import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { eventKitScene, preloadKitScene } from '@/components/player/KitArt';
 import { KitScheduleArt } from '@/components/schedule/KitScheduleArt';
-import { CountryActionsLazy, CountryNeighboursLazy, CountryPrefestCrumbsLazy, ExpectedCardsLazy } from './CountryPrefestLazy';
+import { CountryActionsLazy, CountryPrefestCrumbsLazy, ExpectedCardsLazy } from './CountryPrefestLazy';
 
 const QUIET_HEAD: Record<QuietLabel, 'streamExpected' | 'streamTbc' | 'streamNone' | 'countdownOnly'> = {
   expected: 'streamExpected',
@@ -282,9 +282,6 @@ export function CountryLive({
           }
         : {})}
       hideNowNext={prefest.on && prefest.beforeFest}
-      {...(kit && CountryNeighboursLazy && zoneId
-        ? { neighbours: <CountryNeighboursLazy data={data} iso={iso} zoneId={zoneId} className={styles.pad} /> }
-        : {})}
     />
   );
   // Крихти — поки на місці відео не трансляція (правило власника 2026-11-18, `showCountryCrumbs`), як на time2fest.com.
@@ -372,14 +369,14 @@ export function CountryLive({
             {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
             {inflow}
           </div>
-          <div className={home.sectionTop}>{events}</div>
+          <div className={FULL_SITE_BUILD ? '-mt-4' : home.sectionTop}>{events}</div>
           {chat.column}
           <RoomTray />
         </>
       ) : (
         <>
           <div className={cn('px-4', home.phoneInflow)}>{inflow}</div>
-          <div className={cn(styles.pad, 'flex flex-col gap-1.5')}>
+          <div className={cn(styles.pad, 'flex flex-col gap-1.5', countryActions && 'pt-4')}>
             {after ? null : (
               <p className={home.watchers}>
                 <Icon name="passport" size={14} strokeWidth={2} />
@@ -394,7 +391,7 @@ export function CountryLive({
               </p>
             ) : null}
           </div>
-          <div className={home.sectionTop}>{events}</div>
+          <div className={FULL_SITE_BUILD ? undefined : home.sectionTop}>{events}</div>
           {chat.dock}
         </>
       )}

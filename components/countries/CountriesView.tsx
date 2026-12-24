@@ -9,6 +9,7 @@
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { PREFEST } from '@/lib/site/status';
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -51,6 +52,7 @@ import { usePhone } from '@/lib/hooks/useMedia';
 import { useDeferAfterClientNav } from '@/lib/hooks/useClientNav';
 import { REGION_ORDER, regionOf, type RegionKey } from '@/lib/geo/regions';
 import nn from '@/components/live/nowNext.module.css';
+import gap from '@/components/site/blockGap.module.css';
 import styles from './countryList.module.css';
 
 type Filter = 'all' | 'live' | 'mine';
@@ -569,7 +571,7 @@ export function CountriesView({
           </div>
         )}
 
-        <Faq items={faqItems} columns={phone ? 1 : 2} className={styles.faq} />
+        <Faq items={faqItems} columns={phone ? 1 : 2} className={cn(styles.faq, (PREFEST || FULL_SITE_BUILD) && gap.blockInGap)} />
 
         {children}
       </div>

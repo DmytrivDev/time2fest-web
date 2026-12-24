@@ -65,14 +65,14 @@ export function openGiftCard() {
 }
 
 /** `hero` — на сторінці є перший екран подарунка (`GiftHero`, `#gift` — його); `gift` — сторінку відкрито по подарунок. */
-export function GiftSection({ hero = false, gift = false }: { hero?: boolean; gift?: boolean }) {
+export function GiftSection({ hero = false, gift = false, className }: { hero?: boolean; gift?: boolean; className?: string | undefined }) {
   const th = useTranslations('gift.hero');
   const t = useTranslations('gift.section');
   return (
     <section
       id={hero ? 'gift-how' : 'gift'}
       aria-labelledby="pass-gift-title"
-      className={g.giftSection}
+      className={cn(g.giftSection, className)}
       data-block="pass-gift"
       style={{ scrollMarginTop: '5rem' }}
     >

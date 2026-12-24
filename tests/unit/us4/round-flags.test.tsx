@@ -16,7 +16,7 @@ describe('круглі прапори чату', () => {
     const missing = countries.countries.filter((c) => !existsSync(join(process.cwd(), 'public', 'flags', 'round', `${c.iso.toLowerCase()}.svg`)));
     expect(missing.map((c) => c.iso)).toEqual([]);
     for (const f of ['gb-eng', 'gb-sct', 'gb-wls', 'eu', ...SPECIAL_FLAG_CODES]) {
-      expect(existsSync(join(process.cwd(), 'public', 'flags', 'round', `${f}.svg`))).toBe(true);
+      expect(existsSync(join(process.cwd(), 'public', 'flags', 'round', `${f.toLowerCase()}.svg`))).toBe(true);
     }
   });
 
