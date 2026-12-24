@@ -91,6 +91,8 @@ export interface InviteLogRow {
   status: string;
   createdAt: number;
   activatedAt: number | null;
+  openedAt: number | null;
+  opens: number;
 }
 
 export interface StreamersService {
@@ -321,8 +323,11 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
     async lookup(raw, viewer) {
       const code = normalizeStreamerCode(raw);
       if (code === null) return NOT_FOUND();
-      const invite = await store.inviteByCode(await deps.db(), code);
+      const db = await deps.db();
+      const invite = await store.inviteByCode(db, code);
       if (invite === null) return NOT_FOUND();
+      // The opens counter is for the owner's statistics only: its failure never keeps the invitation from opening.
+      await store.markInviteOpened(db, invite.id, deps.now()).catch(() => undefined);
       return {
         ok: true,
         value: {
@@ -409,7 +414,7 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
 
     async inviteLog() {
       const season = openSeason();
-      return (await store.invites(await deps.db())).map((i) => ({ code: i.code, nick: i.nick, status: inviteStatus(i, season), createdAt: i.createdAt, activatedAt: i.usedAt }));
+      return (await store.invites(await deps.db())).map((i) => ({ code: i.code, nick: i.nick, status: inviteStatus(i, season), createdAt: i.createdAt, activatedAt: i.usedAt, openedAt: i.openedAt, opens: i.opens }));
     },
   };
 }

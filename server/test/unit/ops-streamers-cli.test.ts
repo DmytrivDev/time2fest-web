@@ -12,8 +12,8 @@ function setup(over: { file?: string; siteUrl?: string | null; purged?: boolean;
   const service = {
     importInvites: vi.fn(async (rows: readonly InviteInput[], apply: boolean) => rows.map((input, i) => ({ input, code: i === 0 ? 'ABCD2345' : apply ? 'WXYZ6789' : null, created: i !== 0 }))),
     inviteLog: async () => [
-      { code: 'ABCD2345', nick: 'Alex', status: 'used', createdAt: Date.UTC(2026, 11, 23), activatedAt: Date.UTC(2026, 11, 24) },
-      { code: 'WXYZ6789', nick: 'Mia', status: 'ready', createdAt: Date.UTC(2026, 11, 23), activatedAt: null },
+      { code: 'ABCD2345', nick: 'Alex', status: 'used', createdAt: Date.UTC(2026, 11, 23), activatedAt: Date.UTC(2026, 11, 24), openedAt: Date.UTC(2026, 11, 24), opens: 3 },
+      { code: 'WXYZ6789', nick: 'Mia', status: 'ready', createdAt: Date.UTC(2026, 11, 23), activatedAt: null, openedAt: null, opens: 0 },
     ],
     setHidden: vi.fn(async () => outcome()),
     clearAvatar: vi.fn(async () => outcome()),
@@ -97,7 +97,7 @@ describe('ops streamers: runs', () => {
   it('log: code, nick, status and dates only (AC-13)', async () => {
     const t = setup();
     expect(await t.run('streamers:invites', 'log')).toBe(0);
-    expect(t.out).toEqual(['code,nick,status,created_at,activated_at', 'ABCD2345,Alex,used,2026-12-23T00:00:00.000Z,2026-12-24T00:00:00.000Z', 'WXYZ6789,Mia,ready,2026-12-23T00:00:00.000Z,']);
+    expect(t.out).toEqual(['code,nick,status,created_at,activated_at,opened_at,opens', 'ABCD2345,Alex,used,2026-12-23T00:00:00.000Z,2026-12-24T00:00:00.000Z,2026-12-24T00:00:00.000Z,3', 'WXYZ6789,Mia,ready,2026-12-23T00:00:00.000Z,,,0']);
   });
 
   it('hide / unhide / clear-avatar / revoke act and purge the edge copy; an unknown nick is exit 2 without a purge', async () => {

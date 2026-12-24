@@ -21,6 +21,7 @@ import * as migration_20261218_210000_schedule_shares from './20261218_210000_sc
 import * as migration_20261219_010000_gift_pass from './20261219_010000_gift_pass';
 import * as migration_20261221_120000_order_marketing from './20261221_120000_order_marketing';
 import * as migration_20261223_010000_streamer_pass from './20261223_010000_streamer_pass';
+import * as migration_20261224_120000_streamer_invite_opens from './20261224_120000_streamer_invite_opens';
 
 export const migrations = [
   {
@@ -137,5 +138,10 @@ export const migrations = [
     up: migration_20261223_010000_streamer_pass.up,
     down: migration_20261223_010000_streamer_pass.down,
     name: '20261223_010000_streamer_pass',
+  },
+  {
+    up: migration_20261224_120000_streamer_invite_opens.up,
+    down: migration_20261224_120000_streamer_invite_opens.down,
+    name: '20261224_120000_streamer_invite_opens',
   },
 ];

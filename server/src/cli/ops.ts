@@ -24,7 +24,7 @@
  *                                           ключ — адреса каналу, повтор не створює нових кодів. stdout — CSV з `code,link`
  *                                           (у сухому прогоні нові рядки без коду), stderr — підсумок і рядки з
  *                                           помилками (їх пропущено, вихід 1). `--file -` читає stdin.
- *   streamers:invites log                   CSV: код, нік, стан, коли активовано (AC-13); без пошти.
+ *   streamers:invites log                   CSV: код, нік, стан, коли активовано, коли вперше відкрито й скільки разів (AC-13); без пошти.
  *   streamers:hide | streamers:unhide | streamers:clear-avatar | streamers:revoke --nick <нік>
  *                                           дії над стрімером (AC-14). `revoke` знімає рівень, код і пас із запрошення;
  *                                           куплений пас лишається (його забирає повернення коштів у Creem).
@@ -378,9 +378,9 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
       case 'streamers:invites-import':
         return importInvites(invites!, command.apply, command.origin, io, ports.streamers);
       case 'streamers:invites-log': {
-        io.out(csvLine(['code', 'nick', 'status', 'created_at', 'activated_at']));
+        io.out(csvLine(['code', 'nick', 'status', 'created_at', 'activated_at', 'opened_at', 'opens']));
         for (const r of await ports.streamers.service.inviteLog()) {
-          io.out(csvLine([r.code, r.nick, r.status, new Date(r.createdAt).toISOString(), r.activatedAt === null ? '' : new Date(r.activatedAt).toISOString()]));
+          io.out(csvLine([r.code, r.nick, r.status, new Date(r.createdAt).toISOString(), r.activatedAt === null ? '' : new Date(r.activatedAt).toISOString(), r.openedAt === null ? '' : new Date(r.openedAt).toISOString(), String(r.opens)]));
         }
         return 0;
       }

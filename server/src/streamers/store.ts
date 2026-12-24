@@ -52,6 +52,9 @@ export interface InviteRow {
   usedBy: string | null;
   revokedAt: number | null;
   erasedAt: number | null;
+  /** The first time the invitation page asked for the code, and how many times it did. */
+  openedAt: number | null;
+  opens: number;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,11 +92,13 @@ const inviteOf = (r: Raw): InviteRow => ({
   usedBy: str(r.used_by),
   revokedAt: num(r.revoked_at),
   erasedAt: num(r.erased_at),
+  openedAt: num(r.opened_at),
+  opens: Number(r.opens ?? 0),
 });
 
 const S = `s.account_id::text AS account_id, s.season, s.source, s.grant_ref, s.channel_name, s.channel_url, s.channel_platform, s.hidden, s.created_at, s.revoked_at,
   (SELECT a.id FROM streamer_avatars a WHERE a.account_id = s.account_id) AS avatar_id`;
-const I = `id::text AS id, code, season, nick, channel_name, channel_url, channel_platform, locale, created_at, used_at, used_by::text AS used_by, revoked_at, erased_at`;
+const I = `id::text AS id, code, season, nick, channel_name, channel_url, channel_platform, locale, created_at, used_at, used_by::text AS used_by, revoked_at, erased_at, opened_at, opens`;
 
 export interface ActivateInput {
   accountId: string;
@@ -245,6 +250,10 @@ export const streamersStore = {
   /** Gives a claimed code back (the account became a streamer another way meanwhile). */
   async releaseInvite(q: RightsQuery, id: string, accountId: string): Promise<void> {
     await q.query(`UPDATE streamer_invites SET used_at = NULL, used_by = NULL WHERE id = $1::uuid AND used_by = $2::uuid`, [id, accountId]);
+  },
+
+  async markInviteOpened(q: RightsQuery, id: string, at: number): Promise<void> {
+    await q.query(`UPDATE streamer_invites SET opened_at = COALESCE(opened_at, $2), opens = opens + 1 WHERE id = $1::uuid`, [id, at]);
   },
 
   async revokeInvite(q: RightsQuery, id: string, at: number): Promise<void> {

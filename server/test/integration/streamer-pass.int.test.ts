@@ -318,6 +318,10 @@ describe('invitations', { timeout: 120_000 }, () => {
     expect((await activePasses(a.id)).length).toBe(1);
     expect((await json(await lookup(i.code, a.jar))).value).toMatchObject({ status: 'used', mine: true });
     expect((await json(await lookup(i.code))).value).toMatchObject({ status: 'used', mine: false });
+    // The owner's counter: every opened invitation page counts, the first time is kept.
+    const seen = (await p.pool.query('SELECT opened_at::float8 AS at, opens FROM streamer_invites WHERE code = $1', [i.code])).rows[0];
+    expect(seen.opens).toBe(3);
+    expect(seen.at).toBeGreaterThan(0);
   });
 
   it('an active streamer always has a pass, and it wins over an old refund, also when the invitation was given out again', async () => {
