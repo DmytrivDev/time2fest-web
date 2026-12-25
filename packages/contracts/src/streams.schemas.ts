@@ -8,6 +8,7 @@ import {
   CHANNEL_KINDS,
   CHANNEL_STATES,
   FOUND_BY,
+  STREAMS_CITY_MAX,
   STREAMS_EVIDENCE_URL_MAX,
   STREAMS_MODES,
   STREAMS_NAME_MAX,
@@ -23,9 +24,12 @@ import {
   type StreamsActionBody,
   type StreamsViewQuery,
 } from './streams';
+import { CANDIDATE_ID_PATTERN, FACEBOOK_URL_MAX } from './facebook';
 
 /** AC-14. */
 export const VideoIdSchema = z.string().regex(VIDEO_ID_PATTERN);
+/** A row of the queue: a YouTube video or a Facebook one (`fb:<number>`). */
+export const CandidateIdSchema = z.string().regex(CANDIDATE_ID_PATTERN);
 export const ChannelIdSchema = z.string().regex(CHANNEL_ID_PATTERN);
 
 /** A catalog event id in a request (same alphabet as the live wire). */
@@ -88,7 +92,7 @@ export const AgentCandidatesResponseSchema = z
       .array(
         z
           .object({
-            videoId: VideoIdSchema,
+            videoId: CandidateIdSchema,
             channelId: ChannelIdSchema.optional(),
             foundBy: z.array(FoundBySchema),
             state: candidateState,
@@ -121,15 +125,28 @@ const proposeExtras = {
   note: note.refine(noSecret, 'secret-shaped').optional(),
 };
 
-/** Exactly one of `videoId` / `channelId` (both at once fail `.strict()` on each side). */
+/** Read by `parseFacebookUrl` in the service, so a refusal can say why; only the number and the page name are kept of it. */
+const facebookUrl = z.string().min(1).max(FACEBOOK_URL_MAX);
+
+/** Exactly one of `videoId` / `channelId` / `facebookUrl` (two at once fail `.strict()` on each side). */
 export const AgentProposeBodySchema = z.union([
   z.object({ videoId: VideoIdSchema, ...proposeExtras }).strict(),
   z.object({ channelId: ChannelIdSchema, ...proposeExtras }).strict(),
+  z
+    .object({
+      facebookUrl,
+      eventId,
+      evidenceUrl: evidenceUrl.refine(noSecret, 'secret-shaped'),
+      city: z.string().trim().min(1).max(STREAMS_CITY_MAX).refine(noSecret, 'secret-shaped').optional(),
+      startsAt: z.string().datetime().optional(),
+      note: proposeExtras.note,
+    })
+    .strict(),
 ]) satisfies z.ZodType<AgentProposeBody>;
 
 export const AgentProposeResultSchema = z
   .object({
-    videoId: VideoIdSchema.optional(),
+    videoId: CandidateIdSchema.optional(),
     channelId: ChannelIdSchema.optional(),
     state: z.union([candidateState, ChannelStateSchema]),
     reason: candidateReason.optional(),
@@ -161,11 +178,12 @@ export const StreamsActionBodySchema = z.union([
   z.object({ action: z.literal('channel-approve'), channelId: ChannelIdSchema }).strict(),
   z.object({ action: z.literal('candidate-add'), videoId: VideoIdSchema, eventId: eventId.optional() }).strict(),
   z.object({ action: z.literal('candidate-add'), channelId: ChannelIdSchema, eventId: eventId.optional() }).strict(),
-  z.object({ action: z.literal('approve'), videoId: VideoIdSchema, eventId, reason: reason.optional() }).strict(),
-  z.object({ action: z.literal('reject'), videoId: VideoIdSchema, reason }).strict(),
-  z.object({ action: z.literal('requeue'), videoId: VideoIdSchema }).strict(),
+  z.object({ action: z.literal('candidate-add'), facebookUrl, eventId }).strict(),
+  z.object({ action: z.literal('approve'), videoId: CandidateIdSchema, eventId, reason: reason.optional() }).strict(),
+  z.object({ action: z.literal('reject'), videoId: CandidateIdSchema, reason }).strict(),
+  z.object({ action: z.literal('requeue'), videoId: CandidateIdSchema }).strict(),
   z.object({ action: z.literal('mode'), mode: z.enum(STREAMS_MODES) }).strict(),
-  z.object({ action: z.literal('undo'), videoId: VideoIdSchema }).strict(),
+  z.object({ action: z.literal('undo'), videoId: CandidateIdSchema }).strict(),
 ]) satisfies z.ZodType<StreamsActionBody>;
 
 export const StreamsViewQuerySchema = z

@@ -1,11 +1,11 @@
 /** Zod schemas of the stream review wire (SPEC-21b). Server and tests only (via `schemas.ts`). */
 import { z } from 'zod';
 import { REVIEW_CHOICES, REVIEW_PICTURES, REVIEW_SHOWS_MAX, REVIEW_VERDICTS, STREAMS_DECIDERS, VERDICT_CITY_MAX, type AgentVerdictBody, type ReviewDecideBody, type ReviewDeciderBody, type ReviewOpinion } from './streamReview';
-import { looksLikeSecret, VideoIdSchema } from './streams.schemas';
+import { CandidateIdSchema, looksLikeSecret, VideoIdSchema } from './streams.schemas';
 
 const eventId = z.string().regex(/^[A-Za-z0-9_.:-]{1,128}$/);
 
-export const ReviewDecideBodySchema: z.ZodType<ReviewDecideBody> = z.object({ videoId: VideoIdSchema, choice: z.enum(REVIEW_CHOICES), eventId }).strict();
+export const ReviewDecideBodySchema: z.ZodType<ReviewDecideBody> = z.object({ videoId: CandidateIdSchema, choice: z.enum(REVIEW_CHOICES), eventId }).strict();
 export const ReviewDeciderBodySchema: z.ZodType<ReviewDeciderBody> = z.object({ decider: z.enum(STREAMS_DECIDERS) }).strict();
 
 const opinion = {

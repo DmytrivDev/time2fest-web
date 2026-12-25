@@ -68,6 +68,12 @@ export interface ReviewCard {
   opinion: ReviewOpinion | null;
   /** Decided by the judge, not by the owner. */
   byJudge: boolean;
+  /** A Facebook live: the address to open. No picture and no check: the server cannot see whether it is on. */
+  facebookUrl?: string;
+  /** The event rests on a guess of the city's clock: a country of several clocks, a city outside the catalog. */
+  clockGuess?: true;
+  /** It is on the site and the judge says it is wrong: `no` takes it off, `yes` leaves it. */
+  doubt?: true;
 }
 
 /** `GET /cms-api/streams/queue`. */

@@ -42,6 +42,7 @@ export const STREAMS_EVIDENCE_URL_MAX = 500;
 export const STREAMS_NOTE_MAX = 300;
 export const STREAMS_REASON_MAX = 200;
 export const STREAMS_NAME_MAX = 120;
+export const STREAMS_CITY_MAX = 80;
 /** Every owner and agent body of this wave (AC-21, AC-33). */
 export const STREAMS_BODY_MAX_BYTES = 1024;
 /** Agent candidate list page size (contract `GET /cms-api/stream-agent/candidates`). */
@@ -106,7 +107,19 @@ interface ProposeExtras {
   note?: string;
 }
 
-export type AgentProposeBody = ({ videoId: string } | { channelId: string }) & ProposeExtras;
+/** A Facebook live (`parseFacebookUrl`): the event and the page that names it are required, the owner decides always. */
+export interface AgentProposeFacebook {
+  facebookUrl: string;
+  eventId: string;
+  evidenceUrl: string;
+  /** The city, in any of our languages or English. */
+  city?: string;
+  /** The announced start, UTC ISO; absent = it is on as soon as the owner says yes. */
+  startsAt?: string;
+  note?: string;
+}
+
+export type AgentProposeBody = (({ videoId: string } | { channelId: string }) & ProposeExtras) | AgentProposeFacebook;
 
 export interface AgentProposeResult {
   videoId?: string;
@@ -149,6 +162,7 @@ export type StreamsActionBody =
   | { action: 'blacklist' | 'unblacklist'; channelId: string; reason: string }
   | { action: 'channel-approve'; channelId: string }
   | ({ action: 'candidate-add'; eventId?: string } & ({ videoId: string } | { channelId: string }))
+  | { action: 'candidate-add'; facebookUrl: string; eventId: string }
   | { action: 'approve'; videoId: string; eventId: string; reason?: string }
   | { action: 'reject'; videoId: string; reason: string }
   | { action: 'requeue'; videoId: string }
