@@ -64,10 +64,10 @@ describe('http notifications', () => {
 
   it('list, markRead (ids / all, 204), getSettings, updateSettings: routes, cookies, bodies', async () => {
     const f = fakeFetch((url, init) => {
-      if (url === '/api/me/notifications') return { body: { ok: true, value: { items: [PAY, STAMP] } } };
+      if (url === '/api/me/notifications?v=2') return { body: { ok: true, value: { items: [PAY, STAMP] } } };
       if (url === '/api/me/notifications/read') return { status: 204 };
-      if (url === '/api/me/notification-settings' && init.method === 'GET') return { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } };
-      if (url === '/api/me/notification-settings' && init.method === 'PATCH') return { body: { ok: true, value: { ...DEFAULT_NOTIF_SETTINGS, enabled: false } } };
+      if (url === '/api/me/notification-settings?v=2' && init.method === 'GET') return { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } };
+      if (url === '/api/me/notification-settings?v=2' && init.method === 'PATCH') return { body: { ok: true, value: { ...DEFAULT_NOTIF_SETTINGS, enabled: false } } };
       return { status: 404, body: {} };
     });
     const svc = createHttpNotifications({ fetch: f });
@@ -80,13 +80,19 @@ describe('http notifications', () => {
 
     const calls = f.mock.calls.map(([u, i]) => [u, i.method, i.body]);
     expect(calls).toEqual([
-      ['/api/me/notifications', 'GET', undefined],
+      ['/api/me/notifications?v=2', 'GET', undefined],
       ['/api/me/notifications/read', 'POST', JSON.stringify({ ids: ['a', 'b'] })],
       ['/api/me/notifications/read', 'POST', JSON.stringify({ all: true })],
-      ['/api/me/notification-settings', 'GET', undefined],
-      ['/api/me/notification-settings', 'PATCH', JSON.stringify({ enabled: false })],
+      ['/api/me/notification-settings?v=2', 'GET', undefined],
+      ['/api/me/notification-settings?v=2', 'PATCH', JSON.stringify({ enabled: false })],
     ]);
     expect(f.mock.calls.every(([, i]) => i.credentials === 'include')).toBe(true);
+  });
+
+  it('SPEC-21b: an older server answers without the stream switches: they take their defaults', async () => {
+    const kinds = { live: true, stamp: false, reply: true, goal: true, streak: true };
+    const svc = createHttpNotifications({ fetch: fakeFetch(() => ({ body: { ok: true, value: { enabled: true, kinds } } })) });
+    expect(await svc.getSettings()).toEqual({ ok: true, value: { enabled: true, kinds: { ...kinds, streamMain: true, streamTv: true, streamWebcam: false } } });
   });
 
   it('error mapping: 429, 400, network, malformed body', async () => {
@@ -104,7 +110,7 @@ describe('http notifications', () => {
     const names = createChannelNames();
     const f = fakeFetch((url) => {
       if (url === '/api/auth/get-session') return { body: { ok: true, value: USER } };
-      if (url === '/api/me/notifications') return { body: { ok: true, value: { items: [STAMP] } } };
+      if (url === '/api/me/notifications?v=2') return { body: { ok: true, value: { items: [STAMP] } } };
       return { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } };
     });
     const svc = createHttpNotifications({ fetch: f, transport: t.transport, channels: names });
@@ -149,11 +155,11 @@ describe('http notifications', () => {
 
   it('no transport: re-reads on subscribe, on focus and every 60 s while subscribed; stops after unsubscribe', async () => {
     vi.useFakeTimers();
-    const f = fakeFetch((url) => (url === '/api/me/notifications' ? { body: { ok: true, value: { items: [STAMP] } } } : { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } }));
+    const f = fakeFetch((url) => (url === '/api/me/notifications?v=2' ? { body: { ok: true, value: { items: [STAMP] } } } : { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } }));
     const svc = createHttpNotifications({ fetch: f, transport: null });
     const seen: NotifEvent[] = [];
     const off = svc.subscribe((e) => seen.push(e));
-    const lists = () => f.mock.calls.filter(([u]) => u === '/api/me/notifications').length;
+    const lists = () => f.mock.calls.filter(([u]) => u === '/api/me/notifications?v=2').length;
     await vi.advanceTimersByTimeAsync(0);
     expect(lists()).toBe(1);
     expect(seen.map((e) => e.type).sort()).toEqual(['settings', 'snapshot']);
@@ -175,15 +181,15 @@ describe('http notifications', () => {
 
   it('two listeners share one live loop', async () => {
     vi.useFakeTimers();
-    const f = fakeFetch((url) => (url === '/api/me/notifications' ? { body: { ok: true, value: { items: [] } } } : { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } }));
+    const f = fakeFetch((url) => (url === '/api/me/notifications?v=2' ? { body: { ok: true, value: { items: [] } } } : { body: { ok: true, value: DEFAULT_NOTIF_SETTINGS } }));
     const svc = createHttpNotifications({ fetch: f, transport: null });
     const a = svc.subscribe(() => {});
     const b = svc.subscribe(() => {});
     await vi.advanceTimersByTimeAsync(0);
-    expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications')).toHaveLength(1);
+    expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications?v=2')).toHaveLength(1);
     a();
     await vi.advanceTimersByTimeAsync(60_000);
-    expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications')).toHaveLength(2);
+    expect(f.mock.calls.filter(([u]) => u === '/api/me/notifications?v=2')).toHaveLength(2);
     b();
   });
 

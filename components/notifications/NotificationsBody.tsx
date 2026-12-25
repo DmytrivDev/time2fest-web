@@ -19,12 +19,14 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Switch } from '@/components/primitives/Switch';
 import { NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind } from '@/lib/api/contracts/notifications';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { notifItemText } from '@/lib/notifications/itemText';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
 import { notifActions, useNotifications, useNotifSettings } from '@/lib/api/hooks/notifications';
 import { profileActions, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { useNow } from '@/lib/time/TimeProvider';
 import s from './notifications.module.css';
+import { StreamSwitches } from './StreamSwitches';
 
 export const KIND_ICON: Record<NotifKind, IconName> = {
   live: 'play',
@@ -282,6 +284,7 @@ export function NotifSettings({
               <span className={s.setText}>
                 <Switch label={<span className={s.setTitle}>{t(`${k}.title`)}</span>} checked={enabled && kinds[k]} disabled={!enabled} onCheckedChange={(v) => void setKind(k, v)} className={s.switch} />
                 <span className={s.setHint}>{t(`${k}.hint`)}</span>
+                {k === 'live' && FULL_SITE_BUILD ? <StreamSwitches /> : null}
               </span>
             </li>
             {k === 'live' && !IS_PRELAUNCH_BUILD ? <ReminderEmailsRow /> : null}

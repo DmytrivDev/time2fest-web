@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Notif, NotificationsService, NotifKind, NotifParams } from '@/lib/api/contracts/notifications';
+import { DEFAULT_NOTIF_SETTINGS, type Notif, type NotificationsService, type NotifKind, type NotifParams } from '@/lib/api/contracts/notifications';
 
 /** What a notification created "from the outside" looks like (the server's job: sim: the store; http: door `notif-create`). */
 export interface SuiteNotifInput {
@@ -48,8 +48,7 @@ export function describeDomain(name: string, ctx: NotificationsSuiteCtx): void {
       expect(await unwrap(svc.list())).toEqual([]);
       const s = await unwrap(svc.getSettings());
       expect(s.enabled).toBe(true);
-      expect(Object.values(s.kinds).every((v) => v === true)).toBe(true);
-      expect(Object.keys(s.kinds).sort()).toEqual(['goal', 'live', 'reply', 'stamp', 'streak']);
+      expect(s.kinds).toEqual(DEFAULT_NOTIF_SETTINGS.kinds);
     });
 
     it('a created item appears: unread, with its key as id, params and href', async () => {

@@ -12,10 +12,10 @@ import {
   applyNotifSettingsPatch,
   DEFAULT_NOTIF_SETTINGS,
   type Notif,
-  type NotifToggleKind,
   type NotifReadTarget,
   type NotifSettings,
   type NotifSettingsPatch,
+  type NotifSwitch,
 } from '../contracts/notifications';
 import type { ApiError } from '../result';
 import { createResource, useResource, type ResourceStatus } from '../resource';
@@ -85,5 +85,5 @@ export const notifActions = {
   markRead: (id: string) => markRead({ ids: [id] }),
   markAllRead: () => markRead('all'),
   setEnabled: (enabled: boolean) => updateSettings({ enabled }),
-  setKind: (kind: NotifToggleKind, on: boolean) => updateSettings({ kinds: { [kind]: on } }),
+  setKind: (kind: NotifSwitch, on: boolean) => updateSettings({ kinds: { [kind]: on } }),
 } as const;

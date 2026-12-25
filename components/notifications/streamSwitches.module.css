@@ -1,0 +1,29 @@
+/* Перемикачі трансляцій під «Трансляція з мого графіка»: плавне згортання, як у списках сайту. */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.25s ease,
+    opacity 0.2s ease;
+}
+.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.list {
+  min-height: 0;
+  /* Відступ — місце для рамки фокуса: список обрізає все, що виходить за край. */
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow: hidden;
+  list-style: none;
+}
+.row {
+  display: flex;
+  flex-direction: column;
+  padding-top: 6px;
+}
+[data-reduce-motion='true'] .fold {
+  transition: none;
+}

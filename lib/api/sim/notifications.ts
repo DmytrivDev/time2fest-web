@@ -5,7 +5,8 @@
 import { isNotifReadBody, isNotifSettingsPatch } from '@time2fest/contracts';
 import { fail, ok } from '../result';
 import type { NotifEvent, NotificationsService, NotifSettings } from '../contracts/notifications';
-import { NOTIF_TOGGLE_KINDS, useNotifStore } from '@/stores/notifications';
+import { NOTIF_SWITCHES } from '../contracts/notifications';
+import { useNotifStore } from '@/stores/notifications';
 
 type StoreState = ReturnType<typeof useNotifStore.getState>;
 
@@ -37,7 +38,7 @@ export function createSimNotifications(): NotificationsService {
       if (!isNotifSettingsPatch(patch)) return fail('validation', { reason: 'invalid-input' });
       const st = useNotifStore.getState();
       if (patch.enabled !== undefined) st.setEnabled(patch.enabled);
-      for (const k of NOTIF_TOGGLE_KINDS) {
+      for (const k of NOTIF_SWITCHES) {
         const v = patch.kinds?.[k];
         if (v !== undefined) st.setKind(k, v);
       }

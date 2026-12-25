@@ -6,7 +6,7 @@
  */
 import { getData } from '@/lib/data/load';
 import { formatClock } from '@/lib/i18n/time';
-import type { Notif } from '@/lib/api/contracts/notifications';
+import type { Notif, NotifParamsByKind, NotifStream } from '@/lib/api/contracts/notifications';
 
 export interface NotifItemText {
   /** Key prefix of the item under `notif.items`; `title`, `text` and `action` follow. */
@@ -32,9 +32,21 @@ function keys(prefix: string, titleText = prefix): Pick<NotifItemText, 'title' |
   return { title: `${titleText}.title`, text: `${titleText}.text`, action: `${prefix}.action` };
 }
 
+/** «Сантьяго: головна трансляція вже йде»: місто поза каталогом сервер називає сам, решту назв знає сайт. */
+function streamText(p: NotifParamsByKind['live'], stream: NotifStream, locale: string): NotifItemText {
+  const data = getData();
+  const country = countryName(p.flagCode, locale);
+  const event = data.eventsById.get(p.eventId);
+  const place = stream.city?.[locale as keyof NonNullable<NotifStream['city']>] || (locale === 'uk' && event && data.citiesById.get(event.cityId)?.name.uk) || country;
+  if (!place || !country) return { ...keys('live', 'live.generic'), params: {} };
+  return { ...keys('live', `live.${stream.class}`), params: { place, country, time: formatClock(p.midnight, { locale }) } };
+}
+
 export function notifItemText(n: Notif, locale: string): NotifItemText {
   switch (n.kind) {
     case 'live':
+      if (n.params.stream) return streamText(n.params, n.params.stream, locale);
+    // falls through
     case 'stamp': {
       const data = getData();
       const event = data.eventsById.get(n.params.eventId);

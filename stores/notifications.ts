@@ -9,7 +9,17 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { NOTIF_KINDS, NOTIF_TOGGLE_KINDS, type Notif, type NotifKind, type NotifToggleKind, type NotifWithout } from '@/lib/api/contracts/notifications';
+import {
+  DEFAULT_NOTIF_SETTINGS,
+  NOTIF_KINDS,
+  NOTIF_SWITCHES,
+  NOTIF_TOGGLE_KINDS,
+  type Notif,
+  type NotifKind,
+  type NotifSwitch,
+  type NotifToggleKind,
+  type NotifWithout,
+} from '@/lib/api/contracts/notifications';
 import { safeJsonStorage } from '@/lib/storage/safe';
 
 export const NOTIF_STORAGE_KEY = 't2f:notif:v1';
@@ -21,17 +31,16 @@ interface NotifState {
   /** Усі ключі, що колись були створені (сезон): запис, обрізаний за межею 60, не воскресає (AC-9). */
   seen: string[];
   enabled: boolean;
-  kinds: Record<NotifToggleKind, boolean>;
+  kinds: Record<NotifSwitch, boolean>;
   push(n: NotifWithout<'read' | 'createdAt'> & { createdAt?: number }): void;
   markRead(id: string): void;
   markAllRead(): void;
   clear(): void;
   setEnabled(v: boolean): void;
-  setKind(kind: NotifToggleKind, v: boolean): void;
+  setKind(kind: NotifSwitch, v: boolean): void;
 }
 const isToggleKind = (k: NotifKind): k is NotifToggleKind => (NOTIF_TOGGLE_KINDS as readonly string[]).includes(k);
 
-const ALL_ON = Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, true])) as Record<NotifToggleKind, boolean>;
 /** Скільки пам’ятати. */
 const MAX_ITEMS = 60;
 
@@ -41,7 +50,7 @@ export const useNotifStore = create<NotifState>()(
       items: [],
       seen: [],
       enabled: true,
-      kinds: { ...ALL_ON },
+      kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds },
       push: (n) => {
         const s = get();
         if ((isToggleKind(n.kind) && (!s.enabled || !s.kinds[n.kind])) || s.seen.includes(n.id) || s.items.some((x) => x.id === n.id)) return;
@@ -61,8 +70,8 @@ export const useNotifStore = create<NotifState>()(
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<NotifState>;
         const known = (k: unknown): k is NotifKind => (NOTIF_KINDS as readonly unknown[]).includes(k);
-        const toggle = (k: unknown): k is NotifToggleKind => (NOTIF_TOGGLE_KINDS as readonly unknown[]).includes(k);
-        const kinds = { ...ALL_ON };
+        const toggle = (k: unknown): k is NotifSwitch => (NOTIF_SWITCHES as readonly unknown[]).includes(k);
+        const kinds = { ...DEFAULT_NOTIF_SETTINGS.kinds };
         for (const [k, v] of Object.entries(p.kinds ?? {})) if (toggle(k)) kinds[k] = v;
         const items = Array.isArray(p.items) ? p.items.filter((x) => known(x?.kind)) : [];
         const seen = [...new Set([...(Array.isArray(p.seen) ? p.seen.filter((k) => typeof k === 'string') : []), ...items.map((x) => x.id)])];

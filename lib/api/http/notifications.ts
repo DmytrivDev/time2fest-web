@@ -9,11 +9,13 @@
  *   `{type, id, data}`, де `data` = `NotifEvent`. Відновлення з’єднання — перечитування списку й налаштувань (`snapshot` + `settings`).
  * - Без транспорту (передстартова збірка забороняє `centrifug`, Spec clarification 2) — перечитування при підписці, при поверненні
  *   на вкладку (focus / visibility) і щохвилини, поки є слухач; цього досить для видимості, ≤3 с лише на повній збірці.
+ * - `?v=` (`NOTIF_WIRE_VERSION`, SPEC-21b) просить у сервера сповіщення й перемикачі трансляцій; старіший сервер його не помічає,
+ *   а перемикачі, яких він не знає, дістають типове значення (`notifSettingsFrom`).
  * - Остання дія людини перемагає: записи налаштувань ідуть по черзі (сервер бачить їх у тому ж порядку), а читання
  *   налаштувань (`getSettings`, перечитування) чекає, поки записи завершаться, і повторюється, якщо під час нього почався
  *   запис — інакше відповідь, запитана до перемикання, приходила пізніше й повертала перемикач назад.
  */
-import { isNotifEvent, isNotifList, isNotifSettings, parseSession, type NotifReadBody } from '@time2fest/contracts';
+import { isNotifEvent, isNotifList, isNotifSettings, NOTIF_WIRE_VERSION, notifSettingsFrom, parseSession, type NotifReadBody } from '@time2fest/contracts';
 import type { Notif, NotificationsService, NotifEvent, NotifSettings } from '../contracts/notifications';
 import { fail, ok, type ApiResult } from '../result';
 import { errorOf } from './errors';
@@ -22,9 +24,9 @@ import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
 
 export const NOTIFICATIONS_URLS = {
-  list: '/api/me/notifications',
+  list: `/api/me/notifications?v=${NOTIF_WIRE_VERSION}`,
   read: '/api/me/notifications/read',
-  settings: '/api/me/notification-settings',
+  settings: `/api/me/notification-settings?v=${NOTIF_WIRE_VERSION}`,
 } as const;
 
 /** Адреса читання сесії (суб’єкт для особистого каналу); та сама, що в адаптері входу, але без його модуля — див. `./errors`. */
@@ -117,7 +119,7 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
     const items = (v as { items?: unknown } | null | undefined)?.items;
     return isNotifList(items) ? (items as Notif[]) : null;
   };
-  const parseSettings = (v: unknown): NotifSettings | null => (isNotifSettings(v) ? (v as NotifSettings) : null);
+  const parseSettings = (v: unknown): NotifSettings | null => (isNotifSettings(v) ? notifSettingsFrom(v as NotifSettings) : null);
 
   /** Черга записів налаштувань і їхній лічильник: читання, що перетнулося із записом, — застаріле. */
   let writeChain: Promise<unknown> = Promise.resolve();
@@ -188,7 +190,9 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
         onEvent: (envelope) => {
           const env = envelope as { data?: unknown } | null;
           const data = env && 'data' in env ? env.data : envelope;
-          if (isNotifEvent(data)) emit(data as NotifEvent);
+          if (!isNotifEvent(data)) return;
+          const e = data as NotifEvent;
+          emit(e.type === 'settings' ? { ...e, settings: notifSettingsFrom(e.settings) } : e);
         },
         onResync: () => void refetch(),
       });

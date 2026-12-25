@@ -7,6 +7,11 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationsBody, NotifSettings } from '@/components/notifications/NotificationsBody';
+import { DEFAULT_NOTIF_SETTINGS } from '@/lib/api/contracts/notifications';
+import { notifItemText } from '@/lib/notifications/itemText';
+import en from '@/messages/en.json';
+import es from '@/messages/es.json';
+import fr from '@/messages/fr.json';
 import messages from '@/messages/uk.json';
 import { TimeProvider } from '@/lib/time/TimeProvider';
 import { TimeMachine } from '@/lib/time/timeMachine';
@@ -24,7 +29,7 @@ function wrap(ui: React.ReactNode) {
 }
 
 beforeEach(() => {
-  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: { live: true, stamp: true, reply: true, goal: true, streak: true } });
+  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds } });
 });
 
 describe('стор сповіщень', () => {
@@ -100,6 +105,34 @@ describe('вікно сповіщень', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Усі сповіщення' }));
     expect(useNotifStore.getState().enabled).toBe(false);
     expect(screen.getByRole('switch', { name: 'Фінансові' }).getAttribute('aria-checked')).toBe('true');
+  });
+});
+
+describe('трансляції з графіка (SPEC-21b)', () => {
+  it('три перемикачі: вебкамери спочатку вимкнені; без «Трансляція з мого графіка» вимкнено всі, вибір лишається', async () => {
+    wrap(<NotifSettings />);
+    await act(async () => undefined);
+    const state = () => ['Головні трансляції', 'Місцеві телеканали', 'Вебкамери'].map((name) => screen.getByRole('switch', { name, hidden: true }).getAttribute('aria-checked'));
+    expect(state()).toEqual(['true', 'true', 'false']);
+    fireEvent.click(screen.getByRole('switch', { name: 'Місцеві телеканали' }));
+    expect(useNotifStore.getState().kinds).toMatchObject({ streamMain: true, streamTv: false, live: true });
+    fireEvent.click(screen.getByRole('switch', { name: 'Трансляція з мого графіка' }));
+    expect(state()).toEqual(['false', 'false', 'false']);
+    expect(screen.getByRole('switch', { name: 'Головні трансляції', hidden: true })).toBeDisabled();
+    fireEvent.click(screen.getByRole('switch', { name: 'Трансляція з мого графіка' }));
+    expect(state()).toEqual(['true', 'false', 'false']);
+  });
+
+  it('текст називає місто, якщо воно відоме, інакше країну - усіма мовами', () => {
+    const e = getData().eventsById.get(JP_EVENT)!;
+    const item = (cls: 'main' | 'tv' | 'webcam', city?: Record<'uk' | 'en' | 'es' | 'fr', string>) =>
+      ({ id: 'x', kind: 'live', createdAt: 0, read: false, href: '/', params: { eventId: JP_EVENT, flagCode: 'JP', midnight: e.midnightMs, stream: { class: cls, ...(city ? { city } : {}) } } }) as const;
+    const osaka = { uk: 'Осака', en: 'Osaka', es: 'Osaka', fr: 'Osaka' };
+    expect(notifItemText(item('tv', osaka), 'uk')).toMatchObject({ title: 'live.tv.title', action: 'live.action', params: { place: 'Осака', country: 'Японія' } });
+    expect(notifItemText(item('main'), 'uk').params.place).toBe(getData().citiesById.get(e.cityId)!.name.uk);
+    expect(notifItemText(item('main'), 'en').params.place).toBe('Japan');
+    expect(notifItemText(item('webcam', osaka), 'fr').params).toMatchObject({ place: 'Osaka', country: 'Japon' });
+    for (const m of [messages, en, es, fr]) expect(JSON.stringify([m.notif.items.live, m.notif.settings.streams])).not.toContain('—');
   });
 });
 

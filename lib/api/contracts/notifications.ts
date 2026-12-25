@@ -16,11 +16,15 @@ export {
   GOAL_WHATS,
   NOTIF_KINDS,
   NOTIF_LIST_MAX,
+  NOTIF_STREAM_CLASSES,
+  NOTIF_STREAM_SWITCH,
+  NOTIF_SWITCHES,
   NOTIF_TOGGLE_KINDS,
   PAY_CHANGES,
   PAY_REASONS,
   applyNotifEvent,
   applyNotifSettingsPatch,
+  notifSettingsFrom,
 } from '@time2fest/contracts';
 export type {
   Notif,
@@ -32,6 +36,9 @@ export type {
   NotifReadTarget,
   NotifSettings,
   NotifSettingsPatch,
+  NotifStream,
+  NotifStreamClass,
+  NotifSwitch,
   NotifToggleKind,
 } from '@time2fest/contracts';
 

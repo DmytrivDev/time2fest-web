@@ -9,7 +9,8 @@
 import { resetGuest } from '@/stores/guest';
 import { useAccountStore } from '@/stores/account';
 import { useChatPrefs } from '@/stores/chatPrefs';
-import { NOTIF_TOGGLE_KINDS, useNotifStore } from '@/stores/notifications';
+import { DEFAULT_NOTIF_SETTINGS } from '@/lib/api/contracts/notifications';
+import { useNotifStore } from '@/stores/notifications';
 import { usePassStore } from '@/stores/pass';
 import { useToastStore } from '@/stores/toast';
 import { useTvPrefs } from '@/stores/tv';
@@ -31,7 +32,7 @@ export function resetDeviceState(): void {
   useToastStore.setState({ said: [] });
   useAccountStore.getState().reset();
   useChatPrefs.getState().reset();
-  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, true])) as Record<(typeof NOTIF_TOGGLE_KINDS)[number], boolean> });
+  useNotifStore.setState({ items: [], seen: [], enabled: true, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds } });
   useTvPrefs.setState({ show: 'all', welcomed: false });
   resetGuest();
   // Штампи, що чекали підтвердження сервера, належали попередньому гостю.
