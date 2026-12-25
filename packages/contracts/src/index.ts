@@ -12,6 +12,7 @@ export * from './live';
 export * from './liveRules';
 export * from './liveGuard';
 export * from './streams';
+export * from './streamReview';
 export * from './auth';
 export * from './profile';
 export * from './authGuard';

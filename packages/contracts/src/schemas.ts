@@ -79,6 +79,8 @@ export * from './live.schemas';
 
 export * from './streams.schemas';
 
+export * from './streamReview.schemas';
+
 export * from './auth.schemas';
 
 export * from './profile.schemas';

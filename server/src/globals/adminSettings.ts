@@ -15,5 +15,6 @@ export const adminSettings: GlobalConfig = {
     { name: 'agentPublish', type: 'checkbox', defaultValue: true },
     // SPEC-21b: written by `live/sources.ts` (`setStreamsMode`), checked in the domain, not in the database.
     { name: 'streamsMode', type: 'text', defaultValue: 'review', admin: { hidden: true } },
+    { name: 'streamsDecider', type: 'text', defaultValue: 'self', admin: { hidden: true } },
   ],
 };

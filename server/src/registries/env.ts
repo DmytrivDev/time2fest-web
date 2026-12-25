@@ -147,6 +147,13 @@ export const envRegistry: readonly EnvBlock[] = [
     key: 'live',
     vars: [
       { name: 'T2F_LIVE_CONFIG', schema: z.string().min(1).optional() },
+      // SPEC-21b: the review of found streams. The cloud agent's start (first choice) and the Claude API reserve; without
+      // both the owner decides alone. The token starts that one cloud task and nothing else.
+      { name: 'T2F_ANTHROPIC_API_KEY', schema: z.string().min(1).optional(), secret: true },
+      { name: 'T2F_CLAUDE_REVIEW_DAILY', schema: intIn(0, 100_000).default(1_500) },
+      { name: 'T2F_CLAUDE_REVIEW_MODEL', schema: z.string().min(1).default('claude-opus-5-6') },
+      { name: 'T2F_STREAM_REVIEW_FIRE_TOKEN', schema: z.string().min(1).optional(), secret: true },
+      { name: 'T2F_STREAM_REVIEW_FIRE_URL', schema: z.string().regex(/^https:\/\/api\.anthropic\.com\/v1\/claude_code\/routines\/[A-Za-z0-9_-]{1,128}\/fire$/).optional() },
       { name: 'T2F_YOUTUBE_API_KEY', schema: z.string().min(1).optional(), secret: true },
       { name: 'T2F_YOUTUBE_BASE_URL', schema: z.url().optional() },
     ],

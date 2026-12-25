@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * Fake Telegram Bot API for tests (SPEC-13b AC-16). `node:http` only, no dependencies, loopback only.
- * Speaks `POST /bot<token>/sendMessage` (JSON body). The answer depends on the mode set through
+ * Speaks `POST /bot<token>/sendMessage` (JSON body); for SPEC-21b also `editMessageText`, `answerCallbackQuery` and
+ * `getUpdates` (the updates put in by `POST /_control/updates`; answers at once, `offset` drops the confirmed ones). The answer depends on the mode set through
  * `POST /_control/mode`; every request is recorded for `GET /_control/calls` with the token cut out
  * of the path. The token is never logged or returned. Not declared in `docker-compose.yml`: tests
  * start it with `startFakeTelegram({ port: 0 })` and pass the URL as `T2F_TELEGRAM_API_BASE`.
@@ -13,7 +14,7 @@ import { pathToFileURL } from 'node:url';
 
 /** @type {readonly FakeTelegramMode[]} */
 const MODES = ['ok', 'chat-not-found', 'forbidden', 'rate-limit', 'error', 'down'];
-const SEND_PATH = /^\/bot([^/]+)\/sendMessage$/;
+const SEND_PATH = /^\/bot([^/]+)\/(sendMessage|editMessageText|answerCallbackQuery|getUpdates)$/;
 const DEFAULT_RETRY_AFTER = 5;
 
 /**
@@ -23,6 +24,7 @@ const DEFAULT_RETRY_AFTER = 5;
  *   text: unknown,
  *   disable_web_page_preview: unknown,
  *   parse_mode?: unknown,
+ *   body?: Record<string, unknown>,
  *   tokenMatches: boolean,
  *   at: string,
  * }} FakeTelegramCall
@@ -70,6 +72,9 @@ export async function startFakeTelegram({ port = 0, token } = {}) {
   let messageId = 0;
   /** @type {FakeTelegramCall[]} */
   let calls = [];
+  /** @type {Record<string, unknown>[]} */
+  let updates = [];
+  let updateId = 100;
 
   /** The mode for this request; counts down `times`. */
   const takeMode = () => {
@@ -95,6 +100,12 @@ export async function startFakeTelegram({ port = 0, token } = {}) {
         retryAfter = DEFAULT_RETRY_AFTER;
         messageId = 0;
         calls = [];
+        updates = [];
+        return send(res, 200, { ok: true });
+      }
+      if (path === '/_control/updates' && req.method === 'POST') {
+        const b = /** @type {{ updates?: Record<string, unknown>[] } | null} */ (await readBody(req));
+        for (const u of b?.updates ?? []) updates.push({ update_id: (updateId += 1), ...u });
         return send(res, 200, { ok: true });
       }
       if (path === '/_control/down' && req.method === 'POST') {
@@ -118,9 +129,15 @@ export async function startFakeTelegram({ port = 0, token } = {}) {
       const m = SEND_PATH.exec(path);
       if (m && req.method === 'POST') {
         const b = /** @type {Record<string, unknown> | null} */ (await readBody(req));
+        const method = m[2];
+        if (method === 'getUpdates') {
+          if (token !== undefined && m[1] !== token) return send(res, 401, apiError(401, 'Unauthorized'));
+          updates = updates.filter((u) => Number(u.update_id) >= Number(b?.offset ?? 0));
+          return send(res, 200, { ok: true, result: updates });
+        }
         /** @type {FakeTelegramCall} */
         const call = {
-          path: '/bot<token>/sendMessage',
+          path: `/bot<token>/${method}`,
           chat_id: b?.chat_id,
           text: b?.text,
           disable_web_page_preview: b?.disable_web_page_preview,
@@ -128,6 +145,7 @@ export async function startFakeTelegram({ port = 0, token } = {}) {
           at: new Date().toISOString(),
         };
         if (b && 'parse_mode' in b) call.parse_mode = b.parse_mode;
+        if (b && (method !== 'sendMessage' || 'reply_markup' in b)) call.body = b;
         calls.push(call);
 
         const current = takeMode();
@@ -136,6 +154,7 @@ export async function startFakeTelegram({ port = 0, token } = {}) {
           return;
         }
         if (!call.tokenMatches) return send(res, 401, apiError(401, 'Unauthorized'));
+        if (method === 'answerCallbackQuery' && current === 'ok') return send(res, 200, { ok: true, result: true });
         if (!b || typeof b.text !== 'string' || (typeof b.chat_id !== 'string' && typeof b.chat_id !== 'number')) {
           return send(res, 400, apiError(400, 'Bad Request: message text is empty'));
         }

@@ -11,7 +11,7 @@ const base = {
   T2F_REDIS_PREFIX: 't2f:spec_12_live:',
   PAYLOAD_SECRET: 'payload-secret-value-that-is-32-chars-long', // check-secrets: allow fake payload secret for the env loader unit test
 };
-const LIVE = ['T2F_LIVE_CONFIG', 'T2F_YOUTUBE_API_KEY', 'T2F_YOUTUBE_BASE_URL'];
+const LIVE = ['T2F_ANTHROPIC_API_KEY', 'T2F_CLAUDE_REVIEW_DAILY', 'T2F_CLAUDE_REVIEW_MODEL', 'T2F_LIVE_CONFIG', 'T2F_STREAM_REVIEW_FIRE_TOKEN', 'T2F_STREAM_REVIEW_FIRE_URL', 'T2F_YOUTUBE_API_KEY', 'T2F_YOUTUBE_BASE_URL'];
 
 describe('live env', () => {
   it('parses in test without any live variable', () => {
