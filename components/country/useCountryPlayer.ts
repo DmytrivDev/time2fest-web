@@ -5,17 +5,23 @@
  */
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePlayingTarget } from '@/components/room/hooks/useRoomToggle';
 import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { isSceneId, sceneIdOf } from '@/lib/live/sceneId';
+import { leadingSource } from '@/lib/live/sourceRank';
+import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import type { Country, Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
 import { captionPhase, handoverMoment } from '@time2fest/rules/time';
-import { mainLiveLine, mainSourceOf } from '@/lib/engine/mainCelebration';
+import { isMainLive, mainLiveLine, mainSourceOf } from '@/lib/engine/mainCelebration';
 import { sourceStatus } from '@/lib/engine/sourceStatus';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { countryPagesOf, mainPage, pageBySlug, pageOfCity, pageOfZone } from '@/lib/pages/countryPages';
 import { countryHref } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
+import { useTimeSource } from '@/lib/time/TimeProvider';
 import type { PlayerSource } from '@/lib/player/types';
-import { countryChainInput, countryFocusFrom, nextAfter, pageEvents, placeOf, scrollToPlayer, type CountryFocus } from './countryHelpers';
+import { countryChainInput, countryFocusFrom, isScene, nextAfter, pageEvents, placeOf, scrollToPlayer, type CountryFocus } from './countryHelpers';
 
 interface Args {
   data: Dataset;
@@ -42,6 +48,9 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
   // Людина сама обрала трансляцію (дотик до трансляції, `?s=` в адресі) — для «Головне святкування почалось · Перемкнути».
   const [manual, setManual] = useState(false);
   const playing = player?.eventId ? data.eventsById.get(player.eventId) : undefined;
+  // Режим «Відлік» (рішення 2026-11-05): сцена Time2Fest на місці відео — точна північ без затримки.
+  const [countdown, setCountdown] = useState(false);
+
   // «Наше» — подія міст цієї сторінки (у США — свого регіону) або обрана людиною на сторінці.
   const playingOurs = !!playing && (!!page?.cityIds.includes(playing.cityId) || playing.id === pickedEventId);
 
@@ -72,7 +81,7 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       if (!target || target === page) return false;
       const q = new URLSearchParams();
       if (ev) q.set('e', ev.id);
-      if (ev && s && data.chainsByEventId.get(ev.id)?.sources.some((x) => x.id === s)) q.set('s', s);
+      if (ev && s && (isScene(s, ev.id) || data.chainsByEventId.get(ev.id)?.sources.some((x) => x.id === s))) q.set('s', s);
       const qs = q.toString();
       router.replace(qs ? `${target.path}?${qs}` : target.path);
       return true;
@@ -90,15 +99,16 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
   const appliedFocus = useRef<string | null>(null);
 
   /** Що плеєр отримав від цієї сторінки: подія, вибір людини й список джерел на ту мить. */
+  const time = useTimeSource();
   const sentRef = useRef<{ eventId: string; sourceId?: string; chain: StreamChain | undefined } | null>(null);
   const send = useCallback(
     (eventId: string, sourceId?: string) => {
       const chain = data.chainsByEventId.get(eventId);
-      const picked = sourceId && chain?.sources.some((x) => x.id === sourceId) ? sourceId : undefined;
+      const picked = sourceId && (isScene(sourceId, eventId) || chain?.sources.some((x) => x.id === sourceId)) ? sourceId : undefined;
       sentRef.current = { eventId, ...(picked ? { sourceId: picked } : {}), chain };
-      actions?.setChain(countryChainInput(data, eventId, picked));
+      actions?.setChain(countryChainInput(data, eventId, picked, time.now()));
     },
-    [actions, data],
+    [actions, data, time],
   );
   // Сервер змінив джерела події (свіжий список після відкриття, знайдена чи зупинена трансляція) — плеєр бере новий список;
   // вибір людини лишається, те саме відео не перезапускається (2026-12-25: сторінка лишалася зі списком зі збірки).
@@ -122,17 +132,19 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
     if (playing && page?.cityIds.includes(playing.cityId) && player?.selection) {
       // Прийшли з ефіру: відео грає далі; обране замість головного святкування — вибір людини.
       const main = countryChainInput(data, playing.id).preferredSourceId;
-      const now = player.selection.kind === 'countdown-scene' ? undefined : player.selection.source.id;
-      sentRef.current = { eventId: playing.id, ...(main && now && now !== main ? { sourceId: now } : {}), chain: data.chainsByEventId.get(playing.id) };
+      const now = player.scene ? sceneIdOf(playing.id) : player.selection.kind === 'countdown-scene' ? undefined : player.selection.source.id;
+      if (player.scene) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразово: стан сторінки з плеєра, що прийшов із ефіру
+        setCountdown(true);
+        setManual(true);
+      } else if (player.explicit && now) setManual(true);
+      sentRef.current = { eventId: playing.id, ...(now && (player.scene || player.explicit || (main && now !== main)) ? { sourceId: now } : {}), chain: data.chainsByEventId.get(playing.id) };
       return;
     }
     if (mainEvent) send(mainEvent.id);
     // Лише перший раз, коли час відомий.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [known, actions]);
-
-  // Режим «Відлік» (рішення 2026-11-05): сцена Time2Fest на місці відео — точна північ без затримки.
-  const [countdown, setCountdown] = useState(false);
 
   // Адреса з поясом / подією: відкрити саме їх (і при першому показі, і коли адреса змінилася на цій же сторінці).
   useEffect(() => {
@@ -149,7 +161,7 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
     const main = mainEvent;
     const target = focus.eventId ?? main?.id ?? null;
     // Подія з адреси відома лише після монтування.
-    setCountdown(false);
+    setCountdown(isSceneId(focus.sourceId));
     setPickedEventId(focus.eventId && focus.eventId !== main?.id ? focus.eventId : null);
     setManual(!!focus.sourceId);
     if (target && (player?.eventId !== target || focus.sourceId)) send(target, focus.sourceId ?? undefined);
@@ -197,13 +209,13 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
         if (other) router.push(countryHref(other, { eventId: row.eventId, sourceId: row.id }));
         return;
       }
-      setCountdown(false);
+      setCountdown(isSceneId(row.id)); // сцена — той самий режим «Відлік», лише для обраного місця
       setPickedEventId(row.eventId);
       setManual(true);
       send(row.eventId, row.id);
       scrollToPlayer();
     },
-    [send, data, iso, router],
+    [send, data, iso, router, setCountdown],
   );
   // «Відео | Відлік»: «Відлік» — ланцюжок без джерел (плеєр показує сцену); «Відео» — знову головна подія поясу.
   const setMode = useCallback(
@@ -213,19 +225,20 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       if (!mainEvent) return;
       if (!on) return send(mainEvent.id);
       sentRef.current = null;
-      actions?.setChain({ eventId: mainEvent.id, sources: [] });
+      actions?.setChain({ eventId: mainEvent.id, sources: [], ...(FULL_SITE_BUILD ? { scene: true } : {}) });
     },
-    [actions, send, mainEvent],
+    [actions, send, mainEvent, setCountdown],
   );
   const addRoom = useAddToRoom();
+  const onScreen = usePlayingTarget();
   // «+»: трансляція йде в кімнату (`stores/room`), головне вікно — те, що грає зараз; далі відкривається кімната (US3).
   const addToRoom = useCallback(
     (row: StreamRowData) =>
       addRoom(
         { sourceId: row.id, eventId: row.eventId },
-        currentSource && shownEvent ? { sourceId: currentSource.id, eventId: shownEvent.id } : null,
+        (FULL_SITE_BUILD ? onScreen : null) ?? (currentSource && shownEvent ? { sourceId: currentSource.id, eventId: shownEvent.id } : null),
       ),
-    [addRoom, currentSource, shownEvent],
+    [addRoom, currentSource, shownEvent, onScreen],
   );
 
   const watchAgain = useCallback(() => {
@@ -252,8 +265,16 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
 
   const mainSource = mainEvent ? mainSourceOf(data.chainsByEventId.get(mainEvent.id)) : null;
   const playingSel = player?.selection;
+  // Людина обрала сцену відліку місця, а його трансляція пішла: той самий рядок «почалось · Перемкнути» (2026-12-25).
+  // До півночі понад 30 хв сторінка сама ще показує сцену — перемикати нема на що.
+  const pinnedScene = manual && countdown && !!player?.scene && !!shownEvent;
+  const sceneMain = pinnedScene ? leadingSource(data.chainsByEventId.get(shownEvent.id), now) : null;
+  const sceneMainLive = !!sceneMain && isMainLive(sceneMain, now) && now < handoverMoment(shownEvent!.midnightMs);
+  const held = sceneAheadOfEvent(mainEvent?.id, now);
   const mainLive =
-    known && mainEvent && mainSource && playing && playingSel && playingSel.kind !== 'countdown-scene'
+    known && sceneMainLive && !held
+      ? true
+      : known && !held && mainEvent && mainSource && playing && playingSel && playingSel.kind !== 'countdown-scene'
       ? mainLiveLine({
           now,
           main: { eventId: mainEvent.id, source: mainSource },
@@ -264,13 +285,21 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
           handoverAt: handoverMoment(mainEvent.midnightMs),
         })
       : false;
+  const sceneMainId = sceneMainLive ? sceneMain!.id : null;
+  const shownId = shownEvent?.id;
   const switchToMain = useCallback(() => {
+    if (sceneMainId && shownId) {
+      setCountdown(false);
+      send(shownId, sceneMainId);
+      return;
+    }
     if (!mainEvent) return;
     setManual(false);
     setPickedEventId(null);
     send(mainEvent.id);
-  }, [send, mainEvent]);
-  const mainCity = mainEvent ? (data.citiesById.get(mainEvent.cityId)?.name.uk ?? country.name.uk) : '';
+  }, [send, mainEvent, sceneMainId, shownId, setCountdown]);
+  const mainPlace = sceneMainId ? shownEvent : mainEvent;
+  const mainCity = mainPlace ? (data.citiesById.get(mainPlace.cityId)?.name.uk ?? country.name.uk) : '';
 
   return {
     player,

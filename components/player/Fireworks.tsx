@@ -47,9 +47,10 @@ interface Confetti {
 
 const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)]!;
 
-export function Fireworks({ elapsedMs = 0, className }: { /** Скільки вже минуло від півночі (сцена відкрилась пізніше). */ elapsedMs?: number; className?: string }) {
+export function Fireworks({ elapsedMs = 0, silent = false, className }: { /** Скільки вже минуло від півночі (сцена відкрилась пізніше). */ elapsedMs?: number; /** Лише картинка (вікно кімнати). */ silent?: boolean; className?: string }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
   const startOffset = useRef(elapsedMs);
+  const quiet = useRef(silent);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -105,7 +106,7 @@ export function Fireworks({ elapsedMs = 0, className }: { /** Скільки в�
           heavy: willow ? 1.6 : 1,
         });
       }
-      if (!recorded) playBurst(willow ? 0.8 : 0.9 + Math.random() * 0.35, r.x / W);
+      if (!recorded && !quiet.current) playBurst(willow ? 0.8 : 0.9 + Math.random() * 0.35, r.x / W);
     };
 
     const rain = (count: number) => {
@@ -128,7 +129,8 @@ export function Fireworks({ elapsedMs = 0, className }: { /** Скільки в�
 
     // Розклад: перша секунда — залп із п'яти ракет і конфеті; далі ракета кожні 0,35–0,9 с; останні 8 с — рідше.
     let elapsed = startOffset.current / 1000;
-    const recorded = startFireworksSound(elapsed) || hasRecordedFireworks();
+    const mute = quiet.current;
+    const recorded = mute ? false : startFireworksSound(elapsed) || hasRecordedFireworks();
     let nextLaunch = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
     if (elapsed < 1) {
@@ -223,7 +225,7 @@ export function Fireworks({ elapsedMs = 0, className }: { /** Скільки в�
     return () => {
       cancelAnimationFrame(raf);
       timers.forEach(clearTimeout);
-      stopFireworksSound();
+      if (!mute) stopFireworksSound();
       ro.disconnect();
     };
   }, []);

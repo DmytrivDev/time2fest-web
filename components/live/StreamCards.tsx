@@ -23,7 +23,9 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { Collapsible } from 'radix-ui';
 import { Badge } from '@/components/primitives/Badge';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import {
   CarouselArrow,
   glideTo,
@@ -103,6 +105,8 @@ export interface StreamCardsProps {
   lockedNotice?: ReactNode;
   /** Телефон: скільки рядків до «Ще N країн». */
   phoneLimit?: number;
+  /** Приховані рядки — трансляції цієї країни, а не країни: «ще 7» замість «Ще 7 країн». */
+  moreStreams?: boolean;
   className?: string;
 }
 
@@ -395,10 +399,12 @@ export function StreamCards({
   filter,
   lockedNotice,
   phoneLimit,
+  moreStreams = false,
   className,
 }: StreamCardsProps) {
   const t = useTranslations('liveMap.panel');
   const tc = useTranslations('country.streams');
+  const tBadge = useTranslations('primitives');
   const [expanded, setExpanded] = useState(false);
   const phone = usePhone();
   const headingId = useId();
@@ -438,10 +444,23 @@ export function StreamCards({
   const arrows = !phone && !(edge.start && edge.end);
   const Card = phone ? PhoneRow : DeskCard;
   const total = rows.length + countdown.length;
-  const limit = phone && phoneLimit && !expanded ? phoneLimit : Infinity;
+  // Повний сайт: решта рядків розгортається плавно окремим списком (`rest`), решта збірок — як було.
+  const smooth = FULL_SITE_BUILD && phone && !!phoneLimit;
+  const limit = phone && phoneLimit && (smooth || !expanded) ? phoneLimit : Infinity;
   const shownRows = rows.slice(0, limit);
   const shownCountdown = countdown.slice(0, Math.max(0, limit - shownRows.length));
   const hidden = total - shownRows.length - shownCountdown.length;
+  const card = (row: StreamRowData) => (
+    <Card
+      key={row.id}
+      row={row}
+      current={row.id === currentStreamId}
+      currentRow={currentRow}
+      showCountry={showCountry}
+      onSelect={onSelect}
+      onAddToRoom={onAddToRoom}
+    />
+  );
 
   return (
     <section
@@ -500,21 +519,23 @@ export function StreamCards({
       {lockedNotice}
       {total === 0 && !lockedNotice ? <p className={s.empty}>{tc('othersEmpty')}</p> : null}
       <ul ref={ref} className={phone ? s.list : s.track} {...(lockedNotice ? { inert: true, 'aria-hidden': true, style: { opacity: 0.4, pointerEvents: 'none' as const } } : {})}>
-        {shownRows.map((row) => (
-          <Card
-            key={row.id}
-            row={row}
-            current={row.id === currentStreamId}
-            currentRow={currentRow}
-            showCountry={showCountry}
-            onSelect={onSelect}
-            onAddToRoom={onAddToRoom}
-          />
-        ))}
+        {shownRows.map(card)}
         {shownCountdown.map((c) => (
           <CoverCard key={c.iso} c={c} phone={phone} />
         ))}
       </ul>
+      {smooth && hidden > 0 ? (
+        <Collapsible.Root open={expanded}>
+          <Collapsible.Content className="t2f-acc-content" {...(lockedNotice ? { inert: true } : {})}>
+            <ul className={s.list}>
+              {rows.slice(shownRows.length).map(card)}
+              {countdown.slice(shownCountdown.length).map((c) => (
+                <CoverCard key={c.iso} c={c} phone={phone} />
+              ))}
+            </ul>
+          </Collapsible.Content>
+        </Collapsible.Root>
+      ) : null}
       {hidden > 0 || (expanded && phoneLimit && total > phoneLimit) ? (
         <button
           type="button"
@@ -522,7 +543,7 @@ export function StreamCards({
           onClick={() => setExpanded((v) => !v)}
           className={cn('t2f-focus t2f-press t2f-transition', s.moreBtn)}
         >
-          {expanded ? tc('othersLess') : tc('othersMore', { count: hidden })}
+          {expanded ? tc('othersLess') : moreStreams ? tBadge('chip.more', { count: hidden }) : tc('othersMore', { count: hidden })}
           <Icon name={expanded ? 'chevron-up' : 'chevron-down'} size={18} strokeWidth={2} />
         </button>
       ) : null}

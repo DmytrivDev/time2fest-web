@@ -12,6 +12,9 @@ import type { CountryPageModel } from '@/lib/pages/countryPages';
 import { countryHref, type AirPlace } from '@/lib/player/BroadcastController';
 import type { PlayerChainInput } from '@/lib/player/PlayerProvider';
 import { utcLabel } from '@/lib/map/model';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { headlineSource } from '@/lib/live/headline';
+import { isSceneId, sceneEventId } from '@/lib/live/sceneId';
 
 export function placeOf(data: Dataset, event: ScheduledEvent | undefined | null): AirPlace | null {
   if (!event) return null;
@@ -29,12 +32,16 @@ export function placeOf(data: Dataset, event: ScheduledEvent | undefined | null)
  * почалось — на місці відео заглушка «Очікуйте трансляцію» (правка власника 2026-11-11), а не перша-ліпша вебкамера; і коли
  * час початку невідомий чи вже минув (2026-11-13). Обрана людиною трансляція, що «очікується» без часу початку, — теж заглушка.
  */
-export function countryChainInput(data: Dataset, eventId: string, preferredSourceId?: string): PlayerChainInput {
+export function countryChainInput(data: Dataset, eventId: string, preferredSourceId?: string, now: Ms = 0): PlayerChainInput {
+  if (isSceneId(preferredSourceId)) return { eventId, sources: [], scene: true };
   const sources = data.chainsByEventId.get(eventId)?.sources ?? [];
-  const preferred = preferredSourceId ?? sources.find((s) => s.kind === 'main')?.id;
+  // Обране людиною грає одразу, а не за 30 хв до півночі (`lib/player/sceneAhead`).
+  const explicit = preferredSourceId && FULL_SITE_BUILD ? { explicit: true } : {};
+  const live = headlineSource(eventId, data.chainsByEventId.get(eventId), now)?.id;
+  const preferred = preferredSourceId ?? live ?? sources.find((s) => s.kind === 'main')?.id;
   if (!preferred) return { eventId, sources };
   const wait = !preferredSourceId || sources.find((s) => s.id === preferred)?.status === 'expected';
-  return wait ? { eventId, sources, preferredSourceId: preferred, waitForPreferred: true } : { eventId, sources, preferredSourceId: preferred };
+  return { eventId, sources, preferredSourceId: preferred, ...(wait ? { waitForPreferred: true } : {}), ...explicit };
 }
 
 /** Угору до плеєра (вибір трансляції в списку під ним). */
@@ -97,6 +104,11 @@ export function pageOption(
   };
 }
 
+/** `?s=scene:<eventId>` — сцена відліку саме цієї події (повний сайт). */
+export function isScene(s: string | null | undefined, eventId: string): boolean {
+  return FULL_SITE_BUILD && sceneEventId(s) === eventId;
+}
+
 /** Що відкрити на сторінці країни з адреси (`?e=` подія / `?zone=` пояс, `countryHref`): пояс і, можливо, подія. */
 export interface CountryFocus {
   zoneId: string;
@@ -116,7 +128,8 @@ export function countryFocusFrom(
   const ev = e ? data.eventsById.get(e) : undefined;
   if (ev && ev.countryIso === iso && zoneIds.includes(ev.zoneId)) {
     const src = s ? data.chainsByEventId.get(ev.id)?.sources.find((x) => x.id === s) : undefined;
-    return { zoneId: ev.zoneId, eventId: ev.id, ...(src ? { sourceId: src.id } : {}) };
+    const sourceId = isScene(s, ev.id) ? s! : src?.id;
+    return { zoneId: ev.zoneId, eventId: ev.id, ...(sourceId ? { sourceId } : {}) };
   }
   if (zone && zoneIds.includes(zone)) return { zoneId: zone, eventId: null };
   return null;

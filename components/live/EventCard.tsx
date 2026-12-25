@@ -207,12 +207,15 @@ export function EventCard({
   const [confirming, setConfirming] = useState(false);
   const canPlus = !!liveSourceId && !isOnAir && !isPast;
   const inRoom = !!liveSourceId && room.has(liveSourceId);
+  // Картка — місце, а не трансляція: у кімнаті до півночі понад 30 хв буде сцена, далі трансляція сама (2026-12-25).
+  const place: RoomTarget = { sourceId: liveSourceId ?? '', eventId: id, ...(FULL_SITE_BUILD ? { auto: true as const } : {}) };
   const stack = layout === 'stack';
   // На сторінці кімнати «+» додає одразу й на телефоні (без підтвердження).
   const confirmFirst = stack && !roomPage;
   const plusLabel = inRoom ? t('roomIn', { city: title }) : t('roomAdd', { city: title });
   const playingSource = playing ? chains.get(playing.eventId)?.sources.find((x) => x.id === playing.sourceId) : undefined;
-  const playingTitle = playingSource ? streamTitleOf(playingSource) : '';
+  const playingCity = playing ? getData().citiesById.get(getData().eventsById.get(playing.eventId)?.cityId ?? '')?.name.uk : undefined;
+  const playingTitle = playingSource ? streamTitleOf(playingSource) : (playingCity ?? '');
 
   return (
     <article
@@ -306,10 +309,10 @@ export function EventCard({
             disabled={!roomPage && !stack && !inRoom && room.full}
             onClick={() =>
               roomPage
-                ? roomPage.toggle({ sourceId: liveSourceId!, eventId: id })
+                ? roomPage.toggle(place)
                 : stack
                   ? setConfirming((v) => !v)
-                  : room.toggle({ sourceId: liveSourceId!, eventId: id })
+                  : room.toggle(place)
             }
             className={cn('t2f-focus t2f-press rounded-full', s.cal, s.plusBtn)}
           >
@@ -366,7 +369,7 @@ export function EventCard({
       {stack && confirming && liveSourceId ? (
         <div className={s.confirm}>
           <CardRoomConfirm
-            target={{ sourceId: liveSourceId, eventId: id }}
+            target={place}
             row={{ id: liveSourceId, eventId: id, title: liveTitle ?? title }}
             current={
               playing

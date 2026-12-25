@@ -60,7 +60,10 @@ import type { Dataset, Ms, RoomId } from '@/lib/data/types';
 import { formatClock, formatViewerDate } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { festProgress, nowNextItems, scheduleNow } from '@/lib/live/homeData';
-import { mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
+import { isMainLive, mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
+import { isSceneId } from '@/lib/live/sceneId';
+import { leadingSource } from '@/lib/live/sourceRank';
+import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { useBroadcast } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
@@ -179,19 +182,35 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   const mainSource = eventId ? mainSourceOf(data.chainsByEventId.get(eventId)) : null;
   const sel = player?.selection;
   const playingEvent = player?.eventId ? data.eventsById.get(player.eventId) : undefined;
+  // Обрана сцена відліку (2026-12-25): блок плеєра показує те місце; головна трансляція саме того місця пішла — той самий
+  // рядок «почалось · Перемкнути» пропонує її, інакше — головне святкування ефіру.
+  const scene = watching && isSceneId(watching.sourceId) ? watching : null;
+  const sceneMain = scene ? leadingSource(data.chainsByEventId.get(scene.event.id), now) : null;
+  const ownMain = scene && sceneMain && isMainLive(sceneMain, now) ? sceneMain : null;
+  // До півночі понад 30 хв ефір сам ще показує сцену — перемикати нема на що.
+  const airHeld = sceneAheadOfEvent(eventId, now);
   const mainLive =
-    current && mainSource && air?.handoverAt != null
+    ownMain && !airHeld
+      ? true
+      : current && mainSource && air?.handoverAt != null && !airHeld
       ? mainLiveLine({
           now,
           main: { eventId: current.event.id, source: mainSource },
           midnightMs: current.event.midnightMs,
-          playing: playingEvent && sel && sel.kind !== 'countdown-scene' ? { eventId: playingEvent.id, sourceId: sel.source.id, midnightMs: playingEvent.midnightMs } : null,
+          playing: playingEvent && sel && sel.kind !== 'countdown-scene' ? { eventId: playingEvent.id, sourceId: sel.source.id, midnightMs: playingEvent.midnightMs }
+            : scene ? { eventId: scene.event.id, sourceId: scene.sourceId!, midnightMs: scene.event.midnightMs } : null,
           manual: !!watching,
           stampHint: false, // рядок підказки про штамп віддає `PlayerBlock` (останні 60 с до півночі)
           handoverAt: air.handoverAt,
         })
       : false;
-  const backToAir = useCallback(() => watch(null), [watch]);
+  const sceneEvent = scene?.event.id;
+  const ownMainId = ownMain?.id;
+  const backToAir = useCallback(
+    () => watch(sceneEvent && ownMainId ? { eventId: sceneEvent, sourceId: ownMainId } : null),
+    [watch, sceneEvent, ownMainId],
+  );
+  const mainPlace = ownMain ? scene?.city?.name.uk : current?.city?.name.uk;
   const city = current?.city?.name.uk;
   const { items, progress, zoneLabel } = useNowNextData(now);
   const { mapModel, people } = useMapData();
@@ -252,9 +271,9 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
         mode="broadcast"
         ready={ready}
         phase={phase}
-        current={current}
+        current={scene ?? current}
         next={next}
-        airView={air?.view}
+        airView={scene ? 'countdown-scene' : air?.view}
         onStayHere={stayHere}
         onToggleSchedule={passWindows.requestSchedule}
         scheduleHint={hint}
@@ -266,7 +285,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
         // Смуга тостів (телефон) — під липким рядком часу (дошка `Phone-Toast-New`, 2026-11-12).
         belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
-        mainLive={mainLive && city ? { place: city, onSwitch: backToAir } : null}
+        mainLive={mainLive && mainPlace ? { place: mainPlace, onSwitch: backToAir } : null}
         frameFirst={frameFirst}
       />
 

@@ -38,7 +38,8 @@ import type { StreamRowData } from '@/lib/live/countryData';
 import home from './home.module.css';
 import nn from './nowNext.module.css';
 import styles from './live.module.css';
-import { withBasePath } from '@/lib/i18n/basePath';
+import { FULL_SITE_BUILD, withBasePath } from '@/lib/i18n/basePath';
+import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 
 export { MORE_ACTIONS_ID };
 
@@ -138,7 +139,9 @@ export function useStreamPicker({ mode = 'broadcast', streams, onToggleSchedule 
     if (!b) return;
     const air = b.current?.event.id;
     const main = air ? chains.get(air)?.sources.find((x) => x.kind === 'main') : undefined;
-    b.watch(row.eventId === air && row.id === main?.id ? null : { eventId: row.eventId, sourceId: row.id });
+    // До півночі понад 30 хв ефір сам ще показує сцену: обрана головна трансляція — вибір людини, грає одразу.
+    const auto = row.eventId === air && row.id === main?.id && !sceneAheadOfEvent(air, b.now);
+    b.watch(auto ? null : { eventId: row.eventId, sourceId: row.id });
   }, [chains]);
   const open = () => {
     if (midnightMs === null) return;
@@ -241,13 +244,13 @@ export function ActionRow({
       {hideSound ? null : <SoundToggle {...sound} />}
       {remote ? (
         <>
-          {streams && streams.rows.length > 0 ? (
+          {streams && (streams.rows.length > 0 || (FULL_SITE_BUILD && streams.midnightMs > 0)) ? (
             <Button
               variant="secondary"
               aria-haspopup="dialog"
               aria-expanded={overlay.current?.id === STREAM_PICKER_ID}
               data-action="choose-stream"
-              disabled={!!countdownMode?.countdown}
+              disabled={!FULL_SITE_BUILD && !!countdownMode?.countdown}
               onClick={openPicker}
               className={cn('min-w-0', home.choose)}
             >

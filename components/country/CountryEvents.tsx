@@ -147,6 +147,7 @@ export function CountryEvents({
           currentRow={currentRow}
           onSelect={select}
           onAddToRoom={addToRoom}
+          {...(FULL_SITE_BUILD ? { phoneLimit: 5, moreStreams: true } : {})}
         />
         )}
         {liveNow ? (

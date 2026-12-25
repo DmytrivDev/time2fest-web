@@ -13,7 +13,7 @@
  * весь екран (`SceneMidnight`).
  */
 import { useTranslations } from 'next-intl';
-import type { BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
+import { STREAM_LEAD_MS, type SceneStatus } from '@/lib/player/sceneAhead';
 import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/components/primitives/cn';
@@ -77,9 +77,9 @@ export interface CountdownSceneProps {
    * Статус трансляції місця (`lib/prelaunch/broadcastStatus`, рішення 2026-12-22), поки її ще немає: підпис сцени й рядок під
    * відліком - `expected`: «трансляції - з 31 грудня» · «Ближче до святкування тут з’явиться трансляція»; `tbc`: «трансляція
    * уточнюється» · «Якщо трансляція буде, вона з’явиться тут»; `countdown`: «трансляції тут немає», без рядка. Без пропа -
-   * як було (`caption`, рядок - лише `note`).
+   * як було (`caption`, рядок - лише `note`). `held` - трансляція вже є, але з'явиться за 30 хв до півночі.
    */
-  streamStatus?: BroadcastStatus;
+  streamStatus?: SceneStatus;
   /** `false` - підпис за статусом без рядка під відліком (малі вікна-приклади кімнати). */
   statusNote?: boolean;
   /**
@@ -94,11 +94,13 @@ export interface CountdownSceneProps {
   pending?: boolean;
   /** Погода зараз у куті сцени (власник 2026-12-24); без пропа - немає. */
   weather?: WeatherPlace;
+  /** Сцена у вікні кімнати: без курантів і салюту звуком, щоб не перебивати вікно зі звуком. */
+  silent?: boolean;
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather, silent }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} weather={weather} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} {...(silent ? { silent } : {})} />;
 }
 
 /**
@@ -201,15 +203,16 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather, silent = false }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const tCountry = useTranslations('prelaunch.country');
+  const lead = { min: STREAM_LEAD_MS / 60_000 };
   const note =
     noteProp ??
-    (!statusNote ? undefined : streamStatus === 'expected' ? tCountry('streamSoon') : streamStatus === 'tbc' ? tCountry('streamMaybe') : undefined);
-  const captionKey = streamStatus === 'expected' ? 'captionSoon' : streamStatus === 'tbc' ? 'captionTbc' : streamStatus === 'countdown' ? 'captionNone' : 'caption';
+    (!statusNote ? undefined : streamStatus === 'expected' ? tCountry('streamSoon') : streamStatus === 'tbc' ? tCountry('streamMaybe') : streamStatus === 'held' ? t('heldNote', lead) : undefined);
+  const captionKey = streamStatus === 'expected' ? 'captionSoon' : streamStatus === 'tbc' ? 'captionTbc' : streamStatus === 'countdown' ? 'captionNone' : streamStatus === 'held' ? 'captionHeld' : 'caption';
   const noteKey =
-    streamStatus === 'expected' ? 'noStreamNoteSoon' : streamStatus === 'tbc' ? 'noStreamNoteTbc' : streamStatus === 'countdown' ? 'noStreamNoteNone' : 'noStreamNote';
+    streamStatus === 'expected' ? 'noStreamNoteSoon' : streamStatus === 'tbc' ? 'noStreamNoteTbc' : streamStatus === 'countdown' ? 'noStreamNoteNone' : streamStatus === 'held' ? 'noStreamNoteHeld' : 'noStreamNote';
   const titleId = useId();
   // Планшет: назва міста — цілим словом (на 1024 рвалась «Фернанду-ді- / Норонья», 2026-11-10). Поза планшетом —
   // один текстовий вузол, як і досі (телефон і десктоп піксель у піксель).
@@ -224,7 +227,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
   const phase = midnightPhase(midnightMs, now);
   // Рамка зі статичного HTML: час ще невідомий (`idle`) — без тексту, що залежить від часу.
   const framing = pending && phase.kind === 'idle';
-  useMidnightSound(midnightMs, phase);
+  useMidnightSound(midnightMs, phase, silent);
   const center = phase.kind === 'final' || phase.kind === 'celebrate';
   const year = arrivedYear(midnightMs, offsetMinutes);
   // До гідратації «зараз» невідоме (0): місцевий час не показуємо як справжній.
@@ -257,7 +260,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
       ) : null}
       <WeatherFx place={weather} />
       {phase.kind === 'celebrate' && !reduced ? (
-        <Fireworks elapsedMs={phase.since} className="pointer-events-none absolute inset-0 size-full" />
+        <Fireworks elapsedMs={phase.since} silent={silent} className="pointer-events-none absolute inset-0 size-full" />
       ) : null}
       {center ? (
         <div className="absolute inset-0 flex items-center justify-center bg-background/45">
@@ -268,7 +271,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/50 to-transparent p-4 @lg:bg-linear-to-r @lg:from-background/80 @lg:via-background/30 @lg:to-transparent @lg:p-8">
-          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && captionCss.clear)}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : variant === 'expected' && !IS_DEMO_BUILD ? t('waitingBadge') : t(captionKey)}</p>
+          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && captionCss.clear)}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : variant === 'expected' && !IS_DEMO_BUILD ? t('waitingBadge') : t(captionKey, lead)}</p>
           {/* Примітка (передстартовий сайт) — одразу під відліком, не внизу над країною. */}
           {/* Широка сцена: пам'ятка праворуч — на вузькій рамці відлік і примітка в лівих 60 %, текст переноситься. */}
           <div className={cn('flex min-h-0 flex-1 flex-col justify-center gap-1 @lg:gap-2', artWide && wideCss.textCol)} data-scene-count-col="">
@@ -317,7 +320,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
               ) : (
                 <>
                   <p className="hidden text-caption text-text-secondary @lg:block">{t('localTime', { time: local })}</p>
-                  <p className="text-caption text-text-secondary @lg:hidden">{framing ? '\u00a0' : variant === 'mode' ? t('modeNote') : t(noteKey)}</p>
+                  <p className="text-caption text-text-secondary @lg:hidden">{framing ? '\u00a0' : variant === 'mode' ? t('modeNote') : t(noteKey, lead)}</p>
                 </>
               )}
               {placeNotes?.map((n) => (

@@ -57,7 +57,7 @@ import type { FirstFrame } from '@/lib/scene/firstFace';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useNow } from '@/lib/time/TimeProvider';
-import { farAhead, preStartSceneStatus, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
+import { farAhead, sceneStatusOf, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { PlayerSlot } from './PlayerSlot';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
@@ -193,6 +193,7 @@ function VideoFallback({
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const minute = useNow({ granularity: 'minute' });
+  const chains = useStreamChains();
   if (kind === 'video') return null;
   // Святковий стан (2026-12-23): поки час невідомий (статичний HTML, гідратація) — рамка плеєра: сцена, назва з прапором і
   // заповнювач відліку, а не сірий скелетон; та сама `CountdownScene`, що й після гідратації, тож нічого не перемонтовується.
@@ -239,7 +240,8 @@ function VideoFallback({
   const kit = kitSceneProps(eventKitScene(current.event.id), '100vw', { framed: true });
   // Токіо (джерело в даних «очікується», `expected-scene`) - так само, як Бразилія: до першої півночі сезону сцена без
   // джерела й «очікується» однакові - підпис за статусом, а не «трансляції тут немає» + «почнеться сама» (2026-12-22).
-  const preStatus = preStartSceneStatus(kind, current.event, minute, { countdownMode });
+  // Трансляція вже йде, а до півночі понад 30 хв - `held`: «трансляція - за 30 хв до півночі» (2026-12-25).
+  const preStatus = sceneStatusOf(kind, current.event, chains.get(current.event.id), minute, { countdownMode });
   return (
     <div data-video-area={kind} className="size-full">
       <CountdownScene
@@ -348,7 +350,10 @@ export function PlayerBlock({
   const actions = useOptionalPlayerActions();
   const area = useVideoArea({ ready, videoArea, airView });
   // «Наживо» — лише коли відео справді грає (святковий стан): не поки вантажиться, не на паузі, не на «грати».
-  const playerStatus = useOptionalPlayer()?.status;
+  const playerState = useOptionalPlayer();
+  const playerStatus = playerState?.status;
+  // Людина обрала сцену відліку в списку — підпис сцени той самий, що в режимі «Відлік».
+  const pinnedScene = !!playerState?.scene;
   const liveNow = area.kind === 'video' && (!FULL_SITE_BUILD || playerStatus === undefined || playerStatus === 'playing');
   const switched = switchedProp ?? area.switched;
   const chain = useStreamChain(current?.event.id);
@@ -405,7 +410,7 @@ export function PlayerBlock({
       <PlayerSlot
         id="main"
         under={FULL_SITE_BUILD ? <SceneUnder eventId={current?.event.id} /> : undefined}
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} frameFirst={frameFirst} />}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} frameFirst={frameFirst} />}
       />
       {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
           повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}

@@ -46,9 +46,9 @@ export function hms(ms: number): string {
 }
 
 /** Куранти щосекунди в останні 12 с; у «зменшеному русі» без салюту на екрані — записаний салют лише звуком. */
-export function useMidnightSound(midnightMs: Ms, phase: MidnightPhase) {
+export function useMidnightSound(midnightMs: Ms, phase: MidnightPhase, silent = false) {
   const reduced = useReducedMotion();
-  const soundOn = useSceneSound();
+  const soundOn = useSceneSound() && !silent;
   const last = useRef('');
   const near = phase.kind === 'final' || (phase.kind === 'count' && phase.left < 60_000);
   // Записи — заздалегідь, за хвилину до півночі (удари мають іти рівно щосекунди).
@@ -63,23 +63,23 @@ export function useMidnightSound(midnightMs: Ms, phase: MidnightPhase) {
     sinceRef.current = since;
   });
   useEffect(() => {
-    if (!sec) return;
+    if (!sec || silent) return;
     const key = `${midnightMs}:${sec}`;
     if (last.current === key) return;
     last.current = key;
     playChime(sec === 1);
-  }, [midnightMs, sec]);
+  }, [midnightMs, sec, silent]);
   // Салют звуком (без картинки) триває весь салют — до `FIREWORKS_MS`. Раніше звук гасло, щойно спливали перші 2 с
   // (`celebrating` ставало false): на телефоні зі «зменшеним рухом» (iPhone) салют звучав ≈3 с, а не 40 (2026-11-16).
   useEffect(() => {
-    if (!celebrate || !reduced) return;
+    if (!celebrate || !reduced || silent) return;
     const key = `${midnightMs}:boom`;
     if (last.current !== key) {
       last.current = key;
       startFireworksSound(sinceRef.current / 1_000);
     }
     return () => stopFireworksSound();
-  }, [midnightMs, celebrate, reduced]);
+  }, [midnightMs, celebrate, reduced, silent]);
 }
 
 /** Після півночі на місці великого відліку — рік, що настав (рішення власника 2026-11-14): той самий підпис і кегль. */
