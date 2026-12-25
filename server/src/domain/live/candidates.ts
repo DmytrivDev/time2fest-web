@@ -4,8 +4,7 @@
  */
 import type { CandidateReason, CandidateState, FoundBy } from '@time2fest/contracts';
 import { FOUND_BY } from '@time2fest/contracts';
-import { RESERVE_ORDER } from './autopilot';
-import type { LiveConfig } from './config';
+import { PUSH_ONLY_ORDER, RESERVE_ORDER, TV_ORDER, UNKNOWN_ORDER, type LiveConfig } from './config';
 import type { LiveEvent } from './moment';
 
 /** Who asks for a state change: the autopilot (`auto`, SPEC-21b: approve only), the owner, the agent, the server (check, blacklist, source status, retention) or a journal revert. */
@@ -18,10 +17,12 @@ type Rule = readonly [from: readonly (CandidateState | null)[], to: readonly Can
 /** The AC-8 table, row by row (the revert row is handled apart: it needs the previous state). */
 const TABLE: readonly Rule[] = [
   [[null], ['new', 'proposed', 'rejected'], ['server']],
-  [['new'], ['proposed'], ['agent', 'owner']],
+  [['new'], ['proposed'], ['agent', 'owner', 'server']],
   [['new', 'proposed'], ['approved', 'rejected'], ['owner']],
   [['new', 'proposed'], ['approved'], ['auto']],
   [['new', 'proposed'], ['rejected'], ['server']],
+  // SPEC-21b: a better video of a stranger takes the place in the queue of verdicts.
+  [['proposed'], ['new'], ['server']],
   [['approved'], ['active', 'dead'], ['server']],
   [['active'], ['dead'], ['server']],
   [['rejected'], ['new'], ['owner']],
@@ -166,10 +167,25 @@ export function activeSourceCount(sources: readonly CeilingSource[]): number {
 /** A reserve source (a webcam, SPEC-21b): it stands behind the chain and never takes a place in it. */
 export const isReserve = (s: Pick<CeilingSource, 'order'>): boolean => (s.order ?? 0) >= RESERVE_ORDER;
 
-/** The event already has its one reserve source; one the owner hid still holds the place. */
-export function reserveTaken(sources: readonly CeilingSource[]): boolean {
-  return sources.some((s) => isReserve(s) && !!s.videoId && s.dead !== true);
+/** Who shows an approved video: it decides the tier of its source (SPEC-21b). */
+export type SourceTier = 'known' | 'push-only' | 'unknown' | 'webcam';
+const TIER_RANGE: Readonly<Record<SourceTier, readonly [from: number, to: number]>> = {
+  known: [0, PUSH_ONLY_ORDER],
+  'push-only': [PUSH_ONLY_ORDER, UNKNOWN_ORDER],
+  unknown: [UNKNOWN_ORDER, TV_ORDER],
+  webcam: [RESERVE_ORDER, Number.MAX_SAFE_INTEGER],
+};
+
+/** The order of a new source: last in its tier, so an official celebration found late still goes before a passer-by. */
+export function orderIn(tier: SourceTier, sources: readonly Pick<CeilingSource, 'order'>[]): number {
+  const [from, to] = TIER_RANGE[tier];
+  const peers = sources.map((s) => s.order ?? 0).filter((o) => o >= from && o < to);
+  return peers.length ? Math.min(Math.max(...peers) + 1, to - 1) : from;
 }
+
+/** The event has a celebration on air or announced: ordinary TV and webcams do not count. */
+export const isCelebration = (s: CeilingSource & { kind?: string | null; status?: string | null }): boolean =>
+  !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden' && s.kind !== 'webcam' && (s.order ?? 0) < TV_ORDER && (s.status === 'live' || s.status === 'upcoming');
 
 /** Adding one more source would exceed `maxSourcesPerEvent` (AC-23 `chain-full`). */
 export function chainFull(sources: readonly CeilingSource[], cfg: LiveConfig): boolean {

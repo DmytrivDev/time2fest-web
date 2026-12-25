@@ -14,6 +14,8 @@ describe('streams cli', () => {
     };
     expect(ok('status')).toEqual({ cmd: 'status' });
     expect(ok('mode', 'off')).toEqual({ cmd: 'mode', mode: 'off' });
+    expect(ok('decider', 'night')).toEqual({ cmd: 'decider', decider: 'night' });
+    expect(parseStreamsArgs(['decider', 'claude']).ok).toBe(false);
     expect(ok('queue', '--all')).toEqual({ cmd: 'queue', all: true });
     expect(ok('approve', V, 'evt_new-york_2027')).toEqual({ cmd: 'approve', videoId: V, eventId: 'evt_new-york_2027' });
     expect(ok('reject', V, '--reason', 'not', 'ours')).toEqual({ cmd: 'reject', videoId: V, reason: 'not ours' });

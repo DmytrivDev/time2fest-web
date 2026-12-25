@@ -3,20 +3,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { autoEvent, autopilotMayTouch, autoProposal, isNewYearTitle, isOfficialEvidence, RESERVE_ORDER, webcamTitleFits, type AutoChannel, type AutoVideo } from '../../src/domain/live/autopilot';
-import { activeSourceCount, chainFull, defaultEvent, reserveTaken, transition } from '../../src/domain/live/candidates';
+import { autoEvent, autopilotMayTouch, isNewYearTitle, isOfficialEvidence, isTrusted, RESERVE_ORDER, suggestEvent, webcamTitleFits, type AutoChannel, type AutoVideo } from '../../src/domain/live/autopilot';
+import { activeSourceCount, chainFull, defaultEvent, orderIn, transition } from '../../src/domain/live/candidates';
 import { liveSearchDue, playlistDue, searchDue } from '../../src/domain/live/channels';
 import { LIVE_DEFAULTS as cfg } from '../../src/domain/live/config';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { channelsFromData } from '../../src/live/importChannels';
+import { scheduleEvents } from '../helpers/scheduleEvents';
 
 const HOUR = 3_600_000;
 const MIN = 60_000;
+const events: LiveEvent[] = scheduleEvents();
 const data = (f: string) => JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data', f), 'utf8')) as unknown;
-type Schedule = { zones: { id: string; countries: { cities: { events: { id: string; midnightUtc: string }[] }[] }[] }[] };
-const events: LiveEvent[] = (data('schedule.json') as Schedule).zones.flatMap((z) =>
-  z.countries.flatMap((c) => c.cities.flatMap((ci) => ci.events.map((e) => ({ eventId: e.id, zoneId: z.id, moment: Date.parse(e.midnightUtc), nonMidnight: false, hidden: false })))),
-);
 const ev = (slug: string) => `evt_${slug}_2027`;
 const midnight = (slug: string) => events.find((e) => e.eventId === ev(slug))!.moment;
 const own = (slug?: string, extra: Partial<AutoChannel> = {}): AutoChannel => ({ kind: 'tv', state: 'watched', blacklisted: false, eventIds: slug ? [ev(slug)] : [], ...extra });
@@ -88,14 +86,38 @@ describe('the autopilot', () => {
     expect(webcamTitleFits('台北 象山看台北', '象山|other')).toBe(true);
   });
 
-  it('an unknown channel: only with evidence on an official site and the event the agent named', () => {
-    const v = { ...video('Reykjavik New Year 2027 LIVE', '2026-12-31T23:00:00Z'), eventId: ev('reykjavik') };
-    const at = (evidenceUrl: string | null, extra = {}) => autoProposal({ ...v, evidenceUrl, ...extra }, events, DAY25, cfg);
-    expect(at('https://www.visitreykjavik.is/new-year')).toBe(ev('reykjavik'));
-    expect(at('https://visitreykjavik.is.evil.com/x')).toBeNull();
-    expect(at('http://visitreykjavik.is/')).toBeNull();
-    expect(at(null)).toBeNull();
-    expect(at('https://visitreykjavik.is/', { eventId: ev('london') })).toBeNull();
+  it('a small local channel of the push-only list waits like an unknown one; TV of the list does not', () => {
+    const v = video('New Year 2027 LIVE from Kyiv', '2026-12-31T21:00:00Z');
+    expect(pick(v, own('kyiv', { priority: 4 }))).toBe(ev('kyiv'));
+    expect(pick(v, own('kyiv', { priority: 4, kind: 'irl' }))).toBeNull();
+    expect(pick(v, own('kyiv', { priority: 3, kind: 'irl' }))).toBe(ev('kyiv'));
+    expect(isTrusted(own('kyiv', { kind: 'irl', priority: 4 }))).toBe(false);
+    expect(suggestEvent(v, own('kyiv', { priority: 4, kind: 'irl' }), events, DAY25, cfg)).toBe(ev('kyiv'));
+  });
+
+  it('suggests the likeliest event of one country and none for several', () => {
+    const at = midnight('dakar') - 20 * MIN;
+    const live = (title: string, extra: Partial<AutoVideo> = {}) => video(title, null, { liveBroadcastContent: 'live', ...extra });
+    const s = (v: AutoVideo, now = at, c: AutoChannel | null = null) => suggestEvent(v, c, events, now, cfg);
+    expect(s(live('Nouvel An Sénégal EN DIRECT 2027'))).toBe(ev('dakar'));
+    expect(s(live('Bonne année 2027 🇸🇳 place de l’Indépendance'))).toBe(ev('dakar'));
+    expect(s(live('Compte à rebours 2027 EN DIRECT', { channelTitle: 'Sénégal TV' }))).toBe(ev('dakar'));
+    expect(s(live('Nouvel An 2027 EN DIRECT'))).toBeNull();
+    expect(s(live('Nouvel An Sénégal et Mali EN DIRECT'))).toBeNull();
+    expect(s(live('Nouvel An Sénégal EN DIRECT'), at - 5 * HOUR)).toBeNull();
+    expect(s(live('Nouvel An Sénégal EN DIRECT', { embeddable: false }))).toBeNull();
+    // Several midnights of one country: the nearest one, never by itself.
+    const brazil = live('Réveillon 2027 Brasil AO VIVO');
+    expect(s(brazil, midnight('rio-de-janeiro') - 20 * MIN)).toBe(ev('rio-de-janeiro'));
+    const tv = own('rio-de-janeiro', { eventIds: events.filter((e) => e.country === 'BR').map((e) => e.eventId) });
+    expect(pick(brazil, tv, midnight('rio-de-janeiro') - 20 * MIN)).toBeNull();
+    expect(s(brazil, midnight('rio-de-janeiro') - 20 * MIN, tv)).toBe(ev('rio-de-janeiro'));
+  });
+
+  it('evidence counts only on an official site', () => {
+    expect(isOfficialEvidence('https://www.visitreykjavik.is/new-year')).toBe(true);
+    expect(isOfficialEvidence('https://visitreykjavik.is.evil.com/x')).toBe(false);
+    expect(isOfficialEvidence('http://visitreykjavik.is/')).toBe(false);
     expect(isOfficialEvidence('not a url')).toBe(false);
   });
 
@@ -115,13 +137,17 @@ describe('the autopilot', () => {
 
 describe('the reserve', () => {
   const src = (order: number, x = {}) => ({ videoId: 'v', order, ...x });
-  it('a webcam takes no place in the chain and is one per event, even when the owner hid it', () => {
-    const chain = [src(0), src(1), src(2), src(RESERVE_ORDER)];
-    expect(activeSourceCount(chain)).toBe(3);
+  it('webcams take no place in the chain', () => {
+    const chain = [...Array.from({ length: cfg.maxSourcesPerEvent }, (_, i) => src(i)), src(RESERVE_ORDER)];
+    expect(activeSourceCount(chain)).toBe(cfg.maxSourcesPerEvent);
+    expect(chainFull(chain, cfg)).toBe(true);
     expect(chainFull(chain.slice(1), cfg)).toBe(false);
-    expect(reserveTaken(chain)).toBe(true);
-    expect(reserveTaken([src(RESERVE_ORDER, { hidden: true })])).toBe(true);
-    expect(reserveTaken([src(RESERVE_ORDER, { dead: true }), src(0)])).toBe(false);
+  });
+  it('an official celebration found late goes before people, people before TV, TV before webcams', () => {
+    const chain = [src(100), src(101), src(500), src(1_000)];
+    const at = (['known', 'push-only', 'unknown', 'webcam'] as const).map((t) => orderIn(t, chain));
+    expect(at).toEqual([0, 50, 102, 1_001]);
+    expect(orderIn('known', [src(0), src(1), src(1_000)])).toBe(2);
   });
   it('the owner is offered the channel place first', () => {
     expect(defaultEvent(null, ['utc+0100'], events, cfg, [ev('paris')])).toBe(ev('paris'));

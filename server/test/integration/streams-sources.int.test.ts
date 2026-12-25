@@ -370,33 +370,36 @@ describe('stream sources services', { timeout: 120_000 }, () => {
     expect(await rowsAfter(mark, LIVE_APPROVE_ACTION)).toHaveLength(2);
   });
 
-  it('AC-23: 3 active sources → approve, replace and import chains refuse chain-full; after hiding one the approve passes', async () => {
+  it('AC-23: a full chain → approve, replace and import chains refuse chain-full; after hiding one the approve passes', async () => {
     await reset();
+    // A chain of three is full here (twelve on the air); the limits of a city do not bind the owner.
+    const cfg = { ...live.cfg, maxSourcesPerEvent: 3 };
+    const small = { ...sources, cfg };
     // FULL_EVENT has one approved source (AC-17); two more.
     const ids = [vid(70), vid(71), vid(72)];
     await videos(ids.map((id) => ({ id, state: 'upcoming' })));
     await addCandidates(sources, { videoIds: ids, origin: 'owner', actor: OWNER });
-    for (const id of [vid(70), vid(71)]) expect((await approveCandidate(sources, { videoId: id, eventId: FULL_EVENT, actor: OWNER })).ok).toBe(true);
+    for (const id of [vid(70), vid(71)]) expect((await approveCandidate(small, { videoId: id, eventId: FULL_EVENT, actor: OWNER })).ok).toBe(true);
     const own = await live.store.sources({ eventIds: [FULL_EVENT] });
     expect(own).toHaveLength(3);
     const v0 = (await live.store.state()).version;
-    expect(await approveCandidate(sources, { videoId: vid(72), eventId: FULL_EVENT, actor: OWNER })).toMatchObject({ ok: false, code: 'chain-full' });
-    const actions = { ...liveActionsOf(deps), events: { events: async () => events } };
+    expect(await approveCandidate(small, { videoId: vid(72), eventId: FULL_EVENT, actor: OWNER })).toMatchObject({ ok: false, code: 'chain-full' });
+    const actions = { ...liveActionsOf(deps), cfg, events: { events: async () => events } };
     const replaced = await applyLiveAction(actions, null, OWNER, { action: 'replace', eventId: FULL_EVENT, sourceId: `src_${run}_new`, videoId: vid(72), reason: 'test' });
     expect(replaced).toMatchObject({ ok: false, reason: 'invalid', detail: 'chain-full' });
     expect((await live.store.state()).version).toBe(v0);
     expect(await live.store.sources({ eventIds: [FULL_EVENT] })).toHaveLength(3);
 
-    const chain = (n: number) => ({
-      eventId: `${FULL_EVENT}_imp`,
+    const chain = (n: number, eventId: string) => ({
+      eventId,
       sources: Array.from({ length: n }, (_, i) => ({
         id: `src_${run}_imp_${i}`,
         platform: 'youtube',
         videoId: vid(80 + i),
         url: `https://www.youtube.com/watch?v=${vid(80 + i)}`,
-        kind: 'webcam',
+        kind: 'tv',
         title: { uk: `Тест ${i}` },
-        order: i,
+        order: 500 + i,
         status: 'possible',
         embeddable: true,
         isLive: false,
@@ -404,15 +407,15 @@ describe('stream sources services', { timeout: 120_000 }, () => {
         verified: false,
       })),
     });
-    const ports = { live: live.store, sources: { read: async () => [], add: async () => {}, change: async () => {} }, publisher: eventsOf(deps).publisher, journal: sources.journal, clock: sources.clock, cfg: live.cfg };
-    const imported = await importChains(ports, { apply: false, readSource: () => ({ chains: [chain(4)] }) });
+    const ports = { live: live.store, sources: { read: async () => [], add: async () => {}, change: async () => {} }, publisher: eventsOf(deps).publisher, journal: sources.journal, clock: sources.clock, cfg };
+    const imported = await importChains(ports, { apply: false, readSource: () => ({ chains: [chain(1, FULL_EVENT)] }) });
     expect(imported.code).toBe(1);
-    expect(imported.lines).toEqual([`chain-full: ${FULL_EVENT}_imp`]);
-    expect((await importChains(ports, { apply: false, readSource: () => ({ chains: [chain(3)] }) })).code).toBe(0);
+    expect(imported.lines).toEqual([`chain-full: ${FULL_EVENT}`]);
+    expect((await importChains(ports, { apply: false, readSource: () => ({ chains: [chain(3, `${FULL_EVENT}_imp`)] }) })).code).toBe(0);
 
     const hideOne = own[0] as { sourceId: string };
     await live.store.inTransaction(null, (tx) => live.store.editSource(tx, hideOne.sourceId, { hidden: true, hiddenReason: 'test' }));
-    expect((await approveCandidate(sources, { videoId: vid(72), eventId: FULL_EVENT, actor: OWNER })).ok).toBe(true);
+    expect((await approveCandidate(small, { videoId: vid(72), eventId: FULL_EVENT, actor: OWNER })).ok).toBe(true);
   });
 
   it('NFR-2: 50 adds by videoId, p95 ≤ 2 000 ms; NFR-6: no id in any alarm', async () => {

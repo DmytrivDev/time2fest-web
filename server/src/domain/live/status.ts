@@ -22,12 +22,16 @@ export interface YoutubeVideoState {
   channelId?: string;
   /** SPEC-21b: read by the candidate rules, never stored on a source. */
   title?: string | null;
+  /** The channel's name, shown to the owner with the question (as `title`). */
+  channelTitle?: string | null;
   liveBroadcastContent?: string | null;
   privacyStatus?: string | null;
   embeddable?: boolean | null;
   scheduledStartTime?: string | null;
   actualStartTime?: string | null;
   actualEndTime?: string | null;
+  /** SPEC-21b: people watching now; ranks the waiting candidates, never stored on a source. */
+  viewers?: number | null;
 }
 
 export const DEAD_REASONS = ['missing', 'private', 'not-embeddable', 'ended', 'not-live'] as const;

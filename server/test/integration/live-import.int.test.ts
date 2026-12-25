@@ -15,7 +15,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { payloadOf, seedStoreOf } from '../../src/container';
 import type { Deps } from '../../src/endpoints/types';
 import { liveOf } from '../../src/endpoints/deps';
-import { chainsFromData } from '../../src/live/import';
+import { LIVE_DEFAULTS, RESERVE_ORDER, TV_ORDER } from '../../src/domain/live/config';
+import { chainsFromData, fitPlaces } from '../../src/live/import';
 import { importRegistry } from '../../src/registries/imports';
 import { runSeed } from '../../src/seed/index';
 import { seedRegistry } from '../../src/seed/registry';
@@ -24,7 +25,10 @@ import { testDeps } from './helpers';
 
 const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data');
 const raw = JSON.parse(fs.readFileSync(path.join(dataDir, 'streams.json'), 'utf8')) as unknown;
-const FILE = chainsFromData(raw);
+// What an empty database takes: two cameras a city at most (SPEC-21b).
+const FILE = fitPlaces(chainsFromData(raw));
+const WORLD = 'streams-world.json';
+const WORLD_IDS = chainsFromData(JSON.parse(fs.readFileSync(path.join(dataDir, WORLD), 'utf8'))).map((s) => s.sourceId);
 const IDS = FILE.map((s) => s.sourceId);
 const row = importRegistry.find((r) => r.key === 'chains');
 const seedRow = seedRegistry.filter((r) => r.key === 'live-1-stream-sources');
@@ -36,14 +40,22 @@ describe('import chains', { timeout: 300_000 }, () => {
   let payload: Payload;
 
   const readSource = (file: string): unknown => JSON.parse(fs.readFileSync(path.join(dataDir, file), 'utf8'));
-  const run = (apply: boolean) => {
+  /** The first file alone; the world file has its own test. */
+  const run = (apply: boolean, world = false) => {
     if (!row) throw new Error('registry: no chains row');
-    return row.run({ apply, deps, readSource });
+    return row.run({
+      apply,
+      deps,
+      readSource: (file: string) => {
+        if (file === WORLD && !world) throw new Error('left out');
+        return readSource(file);
+      },
+    });
   };
   const wipe = async () => {
     await payload.delete({
       collection: 'stream-sources',
-      where: { sourceId: { in: IDS } },
+      where: { sourceId: { in: [...IDS, ...WORLD_IDS] } },
       overrideAccess: true,
       context: { ...IMPORT_CONTEXT, t2fInternal: true },
     });
@@ -141,6 +153,24 @@ describe('import chains', { timeout: 300_000 }, () => {
 
     const again = await run(true);
     expect(again.lines).toEqual(expect.arrayContaining(['add: 0', 'change: 0', 'skipped (changed in the admin): 2']));
+  });
+
+  it('SPEC-21b: the reserve of the world goes in behind the celebrations, one TV and two cameras a city at most; a second apply changes nothing', async () => {
+    await wipe();
+    const first = await run(true, true);
+    expect(first.code).toBe(0);
+    const rows = (await payload.find({ collection: 'stream-sources', where: { sourceId: { in: [...IDS, ...WORLD_IDS] } }, pagination: false, overrideAccess: true, depth: 0 })).docs as unknown as { sourceId: string; order: number; kind: string; event?: unknown; eventId?: string }[];
+    expect(rows.length).toBeGreaterThan(IDS.length + 90);
+    const all = await liveOf(deps).store.sources();
+    const cams = new Map<string, number>();
+    for (const s of all.filter((x) => x.order >= RESERVE_ORDER)) cams.set(s.eventId, (cams.get(s.eventId) ?? 0) + 1);
+    expect(Math.max(...cams.values())).toBe(LIVE_DEFAULTS.webcamsPerCity);
+    const tv = all.filter((x) => WORLD_IDS.includes(x.sourceId) && x.order >= TV_ORDER && x.order < RESERVE_ORDER).map((x) => x.eventId);
+    expect(tv.length).toBeGreaterThan(20);
+    expect(new Set(tv).size).toBe(tv.length);
+    const again = await run(true, true);
+    expect(again.lines).toEqual(expect.arrayContaining(['add: 0', 'change: 0']));
+    await wipe();
   });
 
   it('AC-70: the seed row gives the rows of an import on an empty database; a second seed keeps the counts', async () => {

@@ -11,6 +11,8 @@
  * - AC-13 fake down → unchecked candidate checked on the next pass once it is back;
  * - AC-3 blacklisted channel via playlist and search → `rejected/blacklisted`;
  * - AC-46 +31 d: no YouTube field older than 30 d, a rejected candidate archived with our fields only;
+ * - SPEC-21b: the world-wide search (a stranger's and a small local's stream wait, TV of the list goes on air, a restart asks
+ *   no slot twice) and the stored push subscriptions; the searches of single channels run here with `channelSearches`;
  * - NFR-6: no videoId or channelId in any alarm or log line.
  */
 import type { StreamsMode } from '@time2fest/contracts';
@@ -19,13 +21,13 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { startFakeYoutube } from '../../../fakes/youtube/server.mjs';
 import { createPayloadStreamsStore } from '../../src/adapters/payloadStreams';
 import { payloadOf, sourcesDepsOf, streamsWatchOf } from '../../src/container';
-import { RESERVE_ORDER } from '../../src/domain/live/config';
+import { PUSH_ONLY_ORDER, RESERVE_ORDER, type LiveConfig } from '../../src/domain/live/config';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { liveOf } from '../../src/endpoints/deps';
 import type { Deps, LiveWiring } from '../../src/endpoints/types';
 import type { StoredCandidate, StoredStreamChannel, StreamsStore } from '../../src/live/ports';
-import { undoApproval } from '../../src/live/sources';
-import type { StreamsWatch } from '../../src/live/watch';
+import { approveCandidate, undoApproval } from '../../src/live/sources';
+import type { StreamsWatch, WatchDeps } from '../../src/live/watch';
 import type { AlarmInput } from '../../src/ports';
 import { testDeps } from './helpers';
 
@@ -97,7 +99,7 @@ describe('streams watch', { timeout: 120_000 }, () => {
     };
     await live.store.inTransaction(null, (tx) => streams.saveChannel(tx, row));
   }
-  async function seedCandidate(c: Partial<StoredCandidate> & Pick<StoredCandidate, 'videoId' | 'state'>, at = now) {
+  async function seedCandidate(c: Partial<StoredCandidate> & Pick<StoredCandidate, 'videoId' | 'state'>, at = now, by = 'owner:owner-1') {
     useVideos(c.videoId);
     const row: StoredCandidate = {
       channelId: null,
@@ -117,23 +119,27 @@ describe('streams watch', { timeout: 120_000 }, () => {
       note: null,
       ...c,
     };
-    await live.store.inTransaction(null, (tx) => streams.saveCandidate(tx, row, 'owner:owner-1', at));
+    await live.store.inTransaction(null, (tx) => streams.saveCandidate(tx, row, by, at));
   }
   const candidate = async (videoId: string) => (await streams.candidates({ videoIds: [videoId] }))[0];
   const channel = async (channelId: string) => (await streams.channels({ channelIds: [channelId] }))[0];
 
-  function watch(): StreamsWatch {
+  /** The searches of single channels are on and the world-wide ones off, unless a test says otherwise. */
+  function watch(cfg: Partial<LiveConfig> = {}, extra: Partial<WatchDeps> = {}): StreamsWatch {
     const scoped: StreamsStore = {
       ...streams,
       mode: async () => mode,
       candidates: async (filter, tx) => (await streams.candidates(filter, tx)).filter((c) => scope.videos.has(c.videoId)),
       channels: async (filter, tx) => (await streams.channels(filter, tx)).filter((c) => scope.channels.has(c.channelId)),
+      pushDue: async (query) => (await streams.pushDue(query)).filter((id) => scope.channels.has(id)),
     };
     const w = streamsWatchOf(deps, {
       streams: scoped,
+      cfg: { ...sourcesDepsOf(deps).cfg, channelSearches: true, wideSearchesPerDay: 0, ...cfg },
       events: { events: async () => events },
       clock: { now: () => now },
       alarm: { raise: (a) => void alarms.push(a) },
+      ...extra,
     });
     if (!w) throw new Error('no watch');
     watches.push(w);
@@ -384,6 +390,146 @@ describe('streams watch', { timeout: 120_000 }, () => {
     now += MIN;
     expect(await tick(w)).toMatchObject({ searches: 0, published: 0 });
     expect((await candidate(V))?.foundBy).toEqual(['search']);
+  });
+
+  it('SPEC-21b: the world-wide search — TV of the list goes on air, a stranger and a small local wait and are offered when it is gone, a slot is never asked twice', async () => {
+    const moment = dayStart(8) + 6 * HOUR;
+    now = moment - 21 * MIN;
+    const eventId = `evt_${R}_sn`;
+    events.push({ eventId, zoneId: `Z${R}sn`, moment, nonMidnight: false, hidden: false, country: 'SN', main: true });
+    const year = new Date(moment).getUTCFullYear();
+    const [STRANGER, LOCAL, TV] = [chid(20), chid(21), chid(22)];
+    const [S, L, T, OLD, NEWS, ELSE] = [vid(20), vid(21), vid(22), vid(23), vid(24), vid(25)];
+    useVideos(S, L, T, OLD, NEWS, ELSE);
+    useChannels(STRANGER);
+    const title = `Nouvel An ${year} EN DIRECT Sénégal`;
+    const from = (h: number) => new Date(moment - h * HOUR).toISOString();
+    await control('videos', {
+      videos: [
+        { id: S, state: 'live', title: `${title} & place de l'Indépendance`, actualStartTime: from(1) },
+        { id: L, state: 'live', title, actualStartTime: from(1) },
+        { id: T, state: 'live', title, actualStartTime: from(1) },
+        { id: OLD, state: 'live', title, actualStartTime: from(30) },
+        { id: NEWS, state: 'live', title: 'Journal télévisé Sénégal', actualStartTime: from(1) },
+        { id: ELSE, state: 'live', title: `New Year ${year} LIVE Japan`, actualStartTime: from(1) },
+      ],
+    });
+    await control('channels', { channels: [{ id: STRANGER, videos: [S, OLD, NEWS, ELSE] }, { id: LOCAL, videos: [L] }, { id: TV, videos: [T] }] });
+    await control('search', { free: true, ids: [S, L, T, OLD, NEWS, ELSE] });
+    await seedChannel(LOCAL, `Z${R}sn`, { kind: 'irl', priority: 4, eventIds: [eventId] });
+    await seedChannel(TV, `Z${R}sn`, { kind: 'tv', priority: 4, eventIds: [eventId] });
+    mode = 'auto';
+    const on = { channelSearches: false, wideSearchesPerDay: 95, wideMaxPerMidnight: 1 };
+    const w = watch(on);
+    expect(await tick(w)).toMatchObject({ searches: 0 });
+    now = moment - 20 * MIN;
+    expect(await tick(w)).toMatchObject({ searches: 1, published: 1 });
+    const call = ((await (await fetch(`${fake.url}/_control/calls`)).json()) as { calls: { path: string; params: Record<string, string> }[] }).calls.filter((c) => c.path === PATH.search);
+    expect(call).toHaveLength(1);
+    expect(call[0]?.params).toMatchObject({ q: `nouvel an ${year} en direct Sénégal`, eventType: 'live', type: 'video', regionCode: 'SN', relevanceLanguage: 'fr' });
+    // The city has its main stream: nobody is asked about the other two, and they are not lost.
+    for (const id of [S, L]) expect(await candidate(id)).toMatchObject({ state: 'new', foundBy: ['search'], sourceId: null });
+    expect(await candidate(T)).toMatchObject({ state: 'approved', autoPublished: true, eventId });
+    for (const id of [OLD, NEWS, ELSE]) expect(await candidate(id)).toBeUndefined();
+    const chain = () => live.store.sources({ eventIds: [eventId] });
+    expect((await chain()).map((s) => [s.videoId, s.order])).toEqual([[T, PUSH_ONLY_ORDER]]);
+
+    // A restart asks the slot no more, and no later pass of the autopilot publishes what waits.
+    await w.release();
+    const again = watch(on);
+    for (let i = 0; i < 4; i++) {
+      now += MIN;
+      expect(await tick(again)).toMatchObject({ searches: 0, published: 0 });
+    }
+    expect(await count(PATH.search)).toBe(1);
+    for (const id of [S, L]) expect((await candidate(id))?.state).toBe('new');
+    // Even asked directly, the autopilot's approval refuses both.
+    for (const videoId of [S, L]) {
+      expect(await approveCandidate({ ...sourcesDepsOf(deps), clock: { now: () => now }, streams: { ...streams, mode: async () => mode } }, { videoId, eventId, actor: { kind: 'system', id: 'live-sources', label: 'live-sources' }, auto: true })).toMatchObject({ ok: false });
+    }
+    expect(await chain()).toHaveLength(1);
+    // The stream dies: both are offered.
+    const [first] = await chain();
+    await live.store.inTransaction(null, (tx) => live.store.editSource(tx, first!.sourceId, { dead: true, deadReason: 'ended' }));
+    now += MIN;
+    await tick(again);
+    for (const id of [S, L]) expect(await candidate(id)).toMatchObject({ state: 'proposed', eventId });
+  });
+
+  it('SPEC-21b: cities of one country — the city is stored and shown, a listed celebration takes the place of a stranger, who waits again', async () => {
+    const moment = dayStart(10) + 6 * HOUR;
+    now = moment - 30 * MIN;
+    const eventId = `evt_${R}_es`;
+    events.push({ eventId, zoneId: `Z${R}es`, moment, nonMidnight: false, hidden: false, country: 'ES', main: true });
+    const year = new Date(moment).getUTCFullYear();
+    const [BCN, SAME, OFFICIAL] = [vid(40), vid(41), vid(42)];
+    useVideos(BCN, SAME, OFFICIAL);
+    useChannels(chid(40), chid(41));
+    const title = `Año Nuevo ${year} Barcelona España EN VIVO`;
+    const actualStartTime = new Date(moment - HOUR).toISOString();
+    await control('videos', { videos: [BCN, SAME, OFFICIAL].map((id, i) => ({ id, state: 'live', title, actualStartTime, viewers: 10 - i })) });
+    await control('channels', { channels: [{ id: chid(40), videos: [BCN] }, { id: chid(41), videos: [SAME] }, { id: chid(42), videos: [OFFICIAL] }] });
+    await seedChannel(chid(42), `Z${R}es`, { kind: 'official', priority: 4, name: 'betevé', eventIds: [eventId], lastPlaylistAt: now });
+    const facts = { liveBroadcastContent: 'live' as const, embeddable: true, privacyStatus: 'public', ytFetchedAt: now, checkedAt: now, foundBy: ['search' as const], stateChangedBy: 'system:live-sources', title, startedAt: moment - HOUR };
+    const city = { key: 'es:barcelona', name: { uk: 'Барселона', en: 'Barcelona', es: 'Barcelona', fr: 'Barcelone' } };
+    const auto = (c: Parameters<typeof seedCandidate>[0]) => seedCandidate(c, now, 'system:live-sources');
+    await auto({ videoId: BCN, state: 'new', channelId: chid(40), ...facts, viewers: 10 });
+    await auto({ videoId: SAME, state: 'new', channelId: chid(41), ...facts, viewers: 9 });
+    mode = 'auto';
+    const w = watch({ channelSearches: false });
+    await tick(w);
+    for (const id of [BCN, SAME]) expect(await candidate(id)).toMatchObject({ state: 'proposed', eventId, city });
+    // The owner's one tap puts a stranger on air under the name of the city.
+    const at = { ...sourcesDepsOf(deps), clock: { now: () => now }, events: { events: async () => events }, streams: { ...streams, mode: async () => mode } };
+    expect((await approveCandidate(at, { videoId: BCN, eventId, actor: { kind: 'owner', id: 'owner-1', label: 'owner' } })).ok).toBe(true);
+    const shown = async () => (await live.store.sources({ eventIds: [eventId] })).map((s) => [s.videoId, s.city?.key, s.name]);
+    expect(await shown()).toEqual([[BCN, 'es:barcelona', 'Барселона']]);
+    now += MIN;
+    await tick(w);
+    expect((await candidate(SAME))?.state).toBe('new');
+    // The city channel starts its own show.
+    await auto({ videoId: OFFICIAL, state: 'new', channelId: chid(42), ...facts, viewers: 1 });
+    now += MIN;
+    expect(await tick(w)).toMatchObject({ published: 1 });
+    expect(await shown()).toEqual([[OFFICIAL, 'es:barcelona', 'Барселона · betevé']]);
+    expect(await candidate(BCN)).toMatchObject({ sourceId: null });
+    expect(['new', 'proposed']).toContain((await candidate(BCN))?.state);
+  });
+
+  it('SPEC-21b: push subscriptions — the soonest place first, stored over a restart, renewed inside the lease, a refusal retried', async () => {
+    now = dayStart(9);
+    const [SOON, LATER] = [`Z${R}s`, `Z${R}l`];
+    events.push(
+      { eventId: `evt_${R}_l`, zoneId: LATER, moment: now + 40 * HOUR, nonMidnight: false, hidden: false },
+      { eventId: `evt_${R}_s`, zoneId: SOON, moment: now + 20 * HOUR, nonMidnight: false, hidden: false },
+    );
+    const soon = Array.from({ length: 6 }, (_, i) => chid(100 + i));
+    const later = Array.from({ length: 6 }, (_, i) => chid(50 + i));
+    for (const id of later) await seedChannel(id, LATER, { priority: 4 });
+    for (const id of soon) await seedChannel(id, SOON, { priority: 4 });
+    // The channels of the other tests stand aside.
+    await streams.markPushAsked(Array.from({ length: 50 }, (_, i) => chid(i)), now + 100 * DAY);
+    const asked: string[] = [];
+    let refuse = '';
+    const push = { subscribe: async (id: string) => (id === refuse ? false : (asked.push(id), true)) };
+    const cfg = { pushPerPass: 8, pushAtOnce: 4 };
+    refuse = soon[0]!;
+    let w = watch(cfg, push);
+    expect(await tick(w)).toMatchObject({ subscribed: 7, playlists: 0, refreshed: 0 });
+    expect(asked.slice(0, 5).sort()).toEqual(soon.slice(1));
+    await w.release();
+    w = watch(cfg, push);
+    now += MIN;
+    expect((await tick(w)).subscribed).toBe(4);
+    expect(new Set(asked).size).toBe(11);
+    now += MIN;
+    expect((await tick(w)).subscribed).toBe(0);
+    refuse = '';
+    now += sourcesDepsOf(deps).cfg.pushRetryMs;
+    expect((await tick(w)).subscribed).toBe(1);
+    expect(asked[11]).toBe(soon[0]);
+    now = dayStart(9) + sourcesDepsOf(deps).cfg.pushRenewMs + MIN;
+    expect((await tick(w)).subscribed).toBe(8);
   });
 
   it('AC-3: a video of a blacklisted channel via playlist and via search → rejected / blacklisted', async () => {

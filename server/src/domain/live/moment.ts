@@ -13,6 +13,10 @@ const MIDNIGHT_SLOT = 'midnight';
 export interface LiveEventInput {
   eventId: string;
   zoneId: string;
+  /** ISO code of the event's country (SPEC-21b: the place a title names). */
+  country?: string;
+  /** The main celebration of its country and zone. */
+  main?: boolean;
   /** Catalog slot; absent = `midnight`. */
   slot?: string | null;
   midnightUtc: string;
@@ -30,6 +34,10 @@ export interface LiveEvent {
   /** A non-midnight event (AC-58): its sources carry its own moment as `startsAt`. */
   nonMidnight: boolean;
   hidden: boolean;
+  /** ISO code of the country; absent = not known. */
+  country?: string;
+  /** The main celebration of its country and zone. */
+  main?: boolean;
 }
 
 /** The effective moment of one event; `null` when the catalog gives no valid time. */
@@ -39,7 +47,7 @@ export function liveEventOf(e: LiveEventInput): LiveEvent | null {
   const patched = e.patch?.moment;
   const moment = typeof patched === 'number' && Number.isFinite(patched) ? patched : base;
   if (!Number.isFinite(moment)) return null;
-  return { eventId: e.eventId, zoneId: e.zoneId, moment, nonMidnight, hidden: e.patch?.hidden === true };
+  return { eventId: e.eventId, zoneId: e.zoneId, moment, nonMidnight, hidden: e.patch?.hidden === true, ...(e.country ? { country: e.country } : {}), ...(e.main !== undefined ? { main: e.main } : {}) };
 }
 
 /** Poll window of a moment: from `before` ahead (inclusive) to `after` past it (exclusive). */

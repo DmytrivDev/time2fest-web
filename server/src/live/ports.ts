@@ -2,11 +2,12 @@
  * Ports of the live-air capability (SPEC-12), ring 2. They name the conversation, never a vendor type.
  * `PresenceSource` is the realtime presence read (S9): only each entry's `chan_info`, never a client id.
  */
-import type { CandidateReason, CandidateState, ChannelState, FoundBy, StreamStatus, StreamsMode } from '@time2fest/contracts';
+import type { CandidateReason, CandidateState, ChannelState, FoundBy, StreamCity, StreamStatus, StreamsDecider, StreamsMode } from '@time2fest/contracts';
 import type { SourceOverride, ZoneLive, StoredSource } from '../domain/live/chain';
 import type { QuotaBucket } from '../domain/live/config';
 import type { LiveEvent } from '../domain/live/moment';
-import type { AgentCounterKey, QuotaCounterKey, QuotaState } from '../domain/live/quota';
+import type { ReviewRecord } from '../domain/live/review';
+import type { AgentCounterKey, QuotaCounterKey, QuotaState, WideSlotKey } from '../domain/live/quota';
 import type { YoutubeVideoState } from '../domain/live/status';
 import type { Tx } from '../events/ports';
 import type { CentrifugoPresenceApi } from '../realtime/ports';
@@ -22,12 +23,21 @@ export interface VideoStatusSource {
   list(ids: readonly string[]): Promise<VideoStatusResult>;
 }
 
-/** `search.list` of one channel's upcoming broadcasts (SPEC-21a): `eventType=upcoming`, `type=video`, ids only. */
-export type SearchResult = { ids: string[] } | { error: VideoStatusError };
+/** One found video as `search.list` describes it (the snippet costs nothing more). */
+export interface SearchItem {
+  videoId: string;
+  channelId: string;
+  title: string;
+  channelTitle: string;
+}
+/** `items` = the snippets of a free search; a search of one channel gives ids only. */
+export type SearchResult = { ids: string[]; items?: SearchItem[] } | { error: VideoStatusError };
+/** One channel's broadcasts (SPEC-21a), or a phrase over all of YouTube (SPEC-21b). */
+export type SearchQuery = { channelId: string; eventType?: 'upcoming' | 'live' } | { q: string; relevanceLanguage?: string; regionCode?: string; eventType: 'live' };
 
 export interface SearchSource {
   /** `eventType` absent = `upcoming`; `live` finds a running stream nobody announced (SPEC-21b). */
-  search(query: { channelId: string; eventType?: 'upcoming' | 'live' }): Promise<SearchResult>;
+  search(query: SearchQuery): Promise<SearchResult>;
 }
 
 /** `channels.list` of one batch of channel ids; a channel that is gone or unknown is absent from `channels`. */
@@ -52,9 +62,9 @@ export interface QuotaStore {
   /** The counters of one quota day (an absent counter = nothing used yet). */
   read(day: string): Promise<QuotaState>;
   /** Adds `units` (≥1) to the counter and returns its new `used`. */
-  charge(day: string, key: QuotaCounterKey | AgentCounterKey, units: number): Promise<number>;
+  charge(day: string, key: QuotaCounterKey | AgentCounterKey | WideSlotKey, units: number): Promise<number>;
   /** The `used` of each of `keys` on `day` (0 for an absent counter), in the order of `keys`. */
-  usedOf(day: string, keys: readonly AgentCounterKey[]): Promise<number[]>;
+  usedOf(day: string, keys: readonly (AgentCounterKey | WideSlotKey)[]): Promise<number[]>;
   /** Stops the bucket until `until`; true only for the call that set (or extended) the stop. */
   markExceeded(day: string, bucket: QuotaBucket, until: number): Promise<boolean>;
   /** Records the day's 80 % alarm; true only for the first call of the day. */
@@ -63,12 +73,14 @@ export interface QuotaStore {
 
 /** A `stream-sources` row as the live services read it (times as epoch ms). */
 export interface LiveSource extends StoredSource {
+  /** The owner added or edited it. */
+  adminEdited?: boolean;
   nextOffWindowCheckAt?: number | null;
   deadReason?: string | null;
 }
 
 /** The YouTube fields of one source as fetched (AC-73: each carries `ytFetchedAt`). */
-export type YoutubeFields = Omit<YoutubeVideoState, 'videoId' | 'channelId' | 'title'>;
+export type YoutubeFields = Omit<YoutubeVideoState, 'videoId' | 'channelId' | 'title' | 'viewers'>;
 
 /** The result of one check (or of the retention clearing) written onto one source. */
 export interface SourceCheck {
@@ -117,6 +129,8 @@ export interface NewSource {
   /** Name and kind of the new source (an approved candidate takes them from its channel). */
   name?: string;
   kind?: string;
+  /** A city outside the catalog. */
+  city?: StreamCity | null;
 }
 
 export interface LiveStateRecord {
@@ -198,7 +212,7 @@ export interface LiveEventSource {
 /** The presence of one channel (SPEC-12 AC-61): `unavailable` when the transport cannot answer now. */
 export type PresenceSource = CentrifugoPresenceApi;
 
-export type LiveLeaseName = 'live-poller' | 'live-viewers' | 'live-sources';
+export type LiveLeaseName = 'live-poller' | 'live-viewers' | 'live-sources' | 'live-review';
 
 /** One holder per lease name across every instance (Postgres lease rows, [П-5]). */
 export interface LiveLease {
@@ -232,6 +246,15 @@ export interface StoredCandidate {
   autoPublished?: boolean;
   /** The owner was asked about it on the phone; absent = not yet. */
   askedAt?: number | null;
+  /** YouTube fields shown with the question, cleared with the title. */
+  channelTitle?: string | null;
+  startedAt?: number | null;
+  /** People watching at the last check: ranks the waiting ones (`domain/live/rank.ts`), cleared with the title. */
+  viewers?: number | null;
+  /** A city outside the catalog the video is from (`placeLimits.ts`); `null` = the event's own. */
+  city?: StreamCity | null;
+  /** The judge's verdict, its claim and the phone message (`domain/live/review.ts`). */
+  review?: ReviewRecord | null;
 }
 
 /** A `stream-channels` row as the sources services read it (times as epoch ms). */
@@ -266,8 +289,19 @@ export interface CandidateFilter {
   eventId?: string;
   channelId?: string;
   sourceIds?: readonly string[];
+  /** Only rows the review has touched. */
+  reviewed?: true;
   /** One page, newest decision first (`stateChangedAt` desc, absent last, then videoId); ordered and cut by the store. */
   page?: { offset: number; limit: number };
+}
+
+export interface ChannelFilter {
+  channelIds?: readonly string[];
+  state?: ChannelState;
+  blacklisted?: boolean;
+  kind?: string;
+  /** Leaves out the thousands of push-only channels (SPEC-21b). */
+  maxPriority?: number;
 }
 
 /**
@@ -276,7 +310,7 @@ export interface CandidateFilter {
  */
 export interface StreamsStore {
   candidates(filter?: CandidateFilter, tx?: Tx): Promise<StoredCandidate[]>;
-  channels(filter?: { channelIds?: readonly string[]; state?: ChannelState; blacklisted?: boolean }, tx?: Tx): Promise<StoredStreamChannel[]>;
+  channels(filter?: ChannelFilter, tx?: Tx): Promise<StoredStreamChannel[]>;
   /**
    * Inserts or updates one candidate in `tx`: absent fields keep their stored value (or the default on insert);
    * `stateChangedAt/By` are stamped (`at`, `by`) when the state changes or the row is new.
@@ -284,11 +318,21 @@ export interface StreamsStore {
   saveCandidate(tx: Tx, candidate: Partial<StoredCandidate> & Pick<StoredCandidate, 'videoId'>, by: string, at: number): Promise<void>;
   /** Inserts or updates one channel in `tx`; absent fields keep their stored value (or the default on insert). */
   saveChannel(tx: Tx, channel: Partial<StoredStreamChannel> & Pick<StoredStreamChannel, 'channelId'>): Promise<void>;
-  /** The number of channels in state `watched` off the blacklist. */
+  /**
+   * The next channels to ask a push subscription for: watched, never asked or asked before `before`. Never asked first
+   * (the closely watched, then by `zoneRank`, the soonest midnight first), then the longest ago.
+   */
+  pushDue(query: { before: number; limit: number; zoneRank: Readonly<Record<string, number>> }): Promise<string[]>;
+  /** Stores when the subscriptions were asked (its own transaction). */
+  markPushAsked(channelIds: readonly string[], at: number): Promise<void>;
+  /** The number of channels in state `watched` off the blacklist, without the push-only ones. */
   watchedCount(tx?: Tx): Promise<number>;
   /** Removes one `stream-sources` row in `tx` (the revert of `live.approve`, AC-19). */
   deleteSource(tx: Tx, sourceId: string): Promise<void>;
   /** The mode of the search (SPEC-21b); never set = `review`. */
   mode(tx?: Tx): Promise<StreamsMode>;
   setMode(tx: Tx, mode: StreamsMode): Promise<void>;
+  /** Who decides about waiting videos (SPEC-21b); never set = `self`. */
+  decider(tx?: Tx): Promise<StreamsDecider>;
+  setDecider(tx: Tx, decider: StreamsDecider): Promise<void>;
 }

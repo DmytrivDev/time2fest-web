@@ -173,8 +173,9 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'support-contact-ip-day', limit: 10, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
   // The reminder-mail unsubscribe link (SPEC-19 AC-62): 20 a minute per client; no sign-in, so the key is the client.
   { key: 'unsubscribe', limit: 20, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
-  // YouTube push hub (SPEC-21b): signed, few senders; counted in this process if Redis is down.
-  { key: 'youtube-push', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
+  // YouTube push hub (SPEC-21b): every notification of ~5 000 channels comes from a few Google addresses, several a second;
+  // a body is taken only with our signature. Counted in this process if Redis is down.
+  { key: 'youtube-push', limit: 6_000, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
 ];
 
 assertRegistry('rate-limits', rateLimitRegistry, (r) => r.key);

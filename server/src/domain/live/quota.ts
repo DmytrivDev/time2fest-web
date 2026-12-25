@@ -11,7 +11,7 @@
  * - A search over its daily ceiling is refused `quota-exhausted` before any request (AC-33).
  * - The first crossing of `alarmRatio` of a bucket in a day raises one `live/quota-80` `page` (AC-34).
  * - After `quotaExceeded` a bucket is stopped until the next day boundary.
- * - `rehearsal` with the real adapter: `rehearsalDailyUnits` per day and no call on the blackout days (AC-40).
+ * - `rehearsal` with the real adapter: `rehearsalDailyUnits` and `rehearsalDailySearches` per day and no call on the blackout days (AC-40).
  * - Stale statuses: `page` in an open window, `log` outside, after `staleMs` without a fresh check (AC-36).
  */
 import type { LiveConfig, QuotaBucket } from './config';
@@ -34,6 +34,8 @@ export const QUOTA_COUNTER_KEYS: readonly QuotaCounterKey[] = ['queries', 'searc
  * `QuotaState` skip them; they are read with `QuotaStore.usedOf`.
  */
 export type AgentCounterKey = `agent:${string}`;
+/** One world-wide search slot (SPEC-21b): counted once in its quota day, so a restart does not ask it again. */
+export type WideSlotKey = `wide:${string}`;
 export const agentCounterKeys = (agentId: string) =>
   ({
     proposals: `agent:${agentId}`,
@@ -172,6 +174,7 @@ export function allow(state: QuotaState, cls: QuotaClass, now: number, cfg: Live
   if (caller.envClass === 'rehearsal' && caller.adapter === 'real') {
     if (inBlackout(now, cfg)) return { ok: false, reason: 'blackout' };
     if (bucket === 'queries' && queries.used + units > cfg.rehearsalDailyUnits) return { ok: false, reason: 'rehearsal-budget' };
+    if (bucket === 'search' && counter.used + units > cfg.rehearsalDailySearches) return { ok: false, reason: 'rehearsal-budget' };
   }
   if (counter.used + units > cfg.buckets[bucket].perDay) return { ok: false, reason: 'quota-exhausted' };
   if (cls !== 'statuses' && cfg.buckets.queries.perDay - queries.used < cfg.reserve) return { ok: false, reason: 'reserve' };

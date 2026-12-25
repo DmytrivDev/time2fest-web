@@ -5,6 +5,7 @@
  *
  *   status                               the mode, today's quota, how many wait, are published and by whom
  *   mode auto | review | off             авто · ручний · стоп
+ *   decider self | night                 who says yes to unknown channels: the owner alone · Claude too, at night
  *   queue [--all]                        what waits for a yes: New Year titles first; `--all` = every waiting video
  *   live                                 what is published now, event by event
  *   approve <videoId> <eventId>          the owner's yes
@@ -17,15 +18,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREAMS_MODES, VIDEO_ID_PATTERN, type StreamsMode } from '@time2fest/contracts';
+import { STREAMS_DECIDERS, STREAMS_MODES, VIDEO_ID_PATTERN, type StreamsDecider, type StreamsMode } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
 import { isNewYearTitle, seasonYearsOf } from '../domain/live/autopilot';
-import { addCandidates, approveCandidate, rejectCandidate, setStreamsMode, undoApproval, type SourcesDeps, type SourcesResult } from '../live/sources';
+import { addCandidates, approveCandidate, rejectCandidate, setStreamsDecider, setStreamsMode, undoApproval, type SourcesDeps, type SourcesResult } from '../live/sources';
 import { streamsView } from '../live/streamsView';
 
 const serverDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const STREAMS_USAGE =
-  'usage: streams status | mode <auto|review|off> | queue [--all] | live | approve <videoId> <eventId> | reject <videoId> --reason <text> | undo <videoId> | add <videoId> [<eventId>]';
+  'usage: streams status | mode <auto|review|off> | decider <self|night> | queue [--all] | live | approve <videoId> <eventId> | reject <videoId> --reason <text> | undo <videoId> | add <videoId> [<eventId>]';
 /** The owner's word carried out by the session; honest about not being a click in the admin. */
 export const OWNER_WORD_ACTOR: Actor = Object.freeze({ kind: 'owner', id: 'owner-word', label: 'слово власника (сесія)' });
 const EVENT_ID = /^[A-Za-z0-9_.:-]{1,128}$/;
@@ -34,6 +35,7 @@ export type StreamsCommand =
   | { cmd: 'status' }
   | { cmd: 'live' }
   | { cmd: 'mode'; mode: StreamsMode }
+  | { cmd: 'decider'; decider: StreamsDecider }
   | { cmd: 'queue'; all: boolean }
   | { cmd: 'approve'; videoId: string; eventId: string }
   | { cmd: 'reject'; videoId: string; reason: string }
@@ -47,6 +49,10 @@ export function parseStreamsArgs(argv: readonly string[]): { ok: true; command: 
   if (cmd === 'mode') {
     const mode = STREAMS_MODES.find((m) => m === a);
     return mode && argv.length === 2 ? { ok: true, command: { cmd, mode } } : bad('unknown mode');
+  }
+  if (cmd === 'decider') {
+    const decider = STREAMS_DECIDERS.find((d) => d === a);
+    return decider && argv.length === 2 ? { ok: true, command: { cmd, decider } } : bad('unknown decider');
   }
   if (cmd === 'queue') return argv.length === 1 || (a === '--all' && argv.length === 2) ? { ok: true, command: { cmd, all: a === '--all' } } : bad('unknown argument');
   if (cmd !== 'approve' && cmd !== 'reject' && cmd !== 'undo' && cmd !== 'add') return bad('unknown command');
@@ -80,6 +86,7 @@ async function report(d: SourcesDeps, command: Extract<StreamsCommand, { cmd: 's
     return [
       {
         mode: view.mode,
+        decider: await d.streams.decider(),
         youtube: d.youtube ? 'connected' : 'not-connected',
         channels: view.channels.filter((c) => c.state === 'watched' && !c.blacklisted).length,
         waiting: waiting.length,
@@ -90,7 +97,8 @@ async function report(d: SourcesDeps, command: Extract<StreamsCommand, { cmd: 's
       },
     ];
   }
-  const names = new Map((await d.streams.channels()).map((c) => [c.channelId, c]));
+  const ids = [...new Set([...waiting, ...published].map((c) => c.channelId).filter((id): id is string => id !== null))];
+  const names = new Map((await d.streams.channels({ channelIds: ids })).map((c) => [c.channelId, c]));
   const row = (c: (typeof all)[number]) => ({
     videoId: c.videoId,
     title: c.title ?? null,
@@ -112,6 +120,8 @@ function change(d: SourcesDeps, c: Exclude<StreamsCommand, { cmd: 'status' | 'li
   switch (c.cmd) {
     case 'mode':
       return setStreamsMode(d, { mode: c.mode, actor });
+    case 'decider':
+      return setStreamsDecider(d, { decider: c.decider, actor });
     case 'approve':
       return approveCandidate(d, { videoId: c.videoId, eventId: c.eventId, actor });
     case 'reject':

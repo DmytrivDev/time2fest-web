@@ -36,7 +36,7 @@ describe('youtube push', () => {
     expect(await createPushSubscribe({ siteUrl: 'https://time2fest.com', secret: 's', fetchImpl: (async () => Promise.reject(new Error('x'))) as unknown as typeof fetch })(CH)).toBe(false);
   });
 
-  it('only a fitting title of a watched channel costs a check', async () => {
+  it('only a fitting title of a watched channel is taken, and no call is made for it', async () => {
     const run = async (title: string, o: { mode?: string; channel?: object; known?: boolean } = {}) => {
       const channel = { channelId: CH, state: 'watched', blacklisted: false, kind: 'tv', ...o.channel };
       const list = vi.fn(async () => ({ error: 'unavailable' }));
@@ -46,14 +46,16 @@ describe('youtube push', () => {
           mode: async () => o.mode ?? 'auto',
           candidates: async () => (o.known ? [{ videoId: V }] : []),
         },
-        events: { events: async () => [{ eventId: 'e', zoneId: 'z', moment: Date.UTC(2026, 11, 31, 23), nonMidnight: false, hidden: false }] },
         live: { inTransaction: async () => [] },
         youtube: { list },
-        clock: { now: () => 1 },
+        clock: { now: () => Date.UTC(2026, 11, 31, 20) },
       } as unknown as SourcesDeps;
-      return takePush(deps, feed(title)).catch(() => 'reached the check');
+      const result = await takePush(deps, feed(title)).catch(() => 'reached the check');
+      expect(list).not.toHaveBeenCalled();
+      return result;
     };
     expect(await run('Evening news')).toBe('other');
+    expect(await run('New Year 2025 LIVE')).toBe('other');
     expect(await run('New Year 2027', { mode: 'off' })).toBe('off');
     expect(await run('New Year 2027', { known: true })).toBe('known');
     expect(await run('New Year 2027', { channel: { blacklisted: true } })).toBe('other');

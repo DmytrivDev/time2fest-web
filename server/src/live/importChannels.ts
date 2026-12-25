@@ -1,5 +1,6 @@
 /**
- * `import channels` (SPEC-21a AC-40 ... AC-42), ring 3: `data/stream-channels.json` to the `stream-channels` rows. No
+ * `import channels` (SPEC-21a AC-40 ... AC-42), ring 3: `data/stream-channels.json` and the world list
+ * `data/stream-channels-world.json` (SPEC-21b) to the `stream-channels` rows; a channel of both is taken from the first. No
  * Payload import: it works through ports, like `live/import.ts`.
  *
  * Order: validate the file, read the stored rows, plan, print the report. Only with `apply` anything is written, in one
@@ -11,10 +12,14 @@ import { StreamChannelsFileSchema } from '@time2fest/contracts/schemas';
 import { z } from 'zod';
 import type { Journal } from '../audit/ports';
 import type { Clock } from '../ports';
-import type { LiveStore, Tx } from './ports';
+import type { LiveEventSource, LiveStore, Tx } from './ports';
 
 export const CHANNELS_IMPORT_ACTION = 'streams.channels-import';
 export const CHANNELS_FILE = 'stream-channels.json';
+/** The push-only channels of the whole world; may be absent. */
+export const WORLD_CHANNELS_FILE = 'stream-channels-world.json';
+/** A report names this many keys of a group at most. */
+const LISTED = 40;
 const IMPORT_SOURCE = 'import';
 
 export interface ImportedChannel {
@@ -22,7 +27,7 @@ export interface ImportedChannel {
   name: string;
   kind: string;
   zones: string[];
-  /** The events of the channel's own place and the camera's title (SPEC-21b). */
+  /** The events of the channel's own place, its main one first, and the camera's title (SPEC-21b). */
   eventIds: string[];
   titleMatch: string | null;
   seasons: string[];
@@ -38,8 +43,8 @@ export interface StoredChannel extends ImportedChannel {
 
 export interface ChannelImportStore {
   readChannels(): Promise<StoredChannel[]>;
-  addChannel(tx: Tx, channel: ImportedChannel): Promise<void>;
-  changeChannel(tx: Tx, channel: ImportedChannel): Promise<void>;
+  addChannels(tx: Tx, channels: readonly ImportedChannel[]): Promise<void>;
+  changeChannels(tx: Tx, channels: readonly ImportedChannel[]): Promise<void>;
   /** A blacklist entry of a channel that has no row yet. */
   addBlacklisted(tx: Tx, channelId: string, reason: string, source: string): Promise<void>;
   /** A blacklist entry of a stored, not yet blacklisted channel. */
@@ -66,6 +71,8 @@ export interface ChannelsImportResult {
 
 export interface ChannelsImportPorts {
   live: LiveStore;
+  /** The zones of a channel that names only its events. */
+  events: LiveEventSource;
   channels: ChannelImportStore;
   journal: Journal;
   clock: Clock;
@@ -78,12 +85,13 @@ export interface ChannelsFileRows {
 
 const byId = <T extends { channelId: string }>(a: T, b: T) => (a.channelId < b.channelId ? -1 : a.channelId > b.channelId ? 1 : 0);
 
-/** The rows of the file; throws on an invalid file. */
-export function channelsFromData(raw: unknown): ChannelsFileRows {
+/** The rows of the file; throws on an invalid file. A channel without zones gets those of its events (`zoneOf`). */
+export function channelsFromData(raw: unknown, zoneOf: (eventId: string) => string | undefined = () => undefined): ChannelsFileRows {
   const file = StreamChannelsFileSchema.parse(raw);
   const channels = new Map<string, ImportedChannel>();
   for (const c of file.channels) {
-    channels.set(c.channelId, { channelId: c.channelId, name: c.name, kind: c.kind, zones: [...new Set(c.zones)].sort(), eventIds: [...new Set(c.eventIds ?? [])].sort(), titleMatch: c.titleMatch ?? null, seasons: [file.season], priority: c.priority });
+    const zones = c.zones ?? (c.eventIds ?? []).map(zoneOf).filter((z): z is string => z !== undefined);
+    channels.set(c.channelId, { channelId: c.channelId, name: c.name, kind: c.kind, zones: [...new Set(zones)].sort(), eventIds: [...new Set(c.eventIds ?? [])], titleMatch: c.titleMatch ?? null, seasons: [file.season], priority: c.priority });
   }
   const blacklist = new Map(file.blacklist.map((b) => [b.channelId, b.reason]));
   return {
@@ -92,12 +100,19 @@ export function channelsFromData(raw: unknown): ChannelsFileRows {
   };
 }
 
+/** Both lists as one: the first wins for a channel of both, and nothing on a blacklist is followed. */
+export function mergeChannels(first: ChannelsFileRows, second: ChannelsFileRows): ChannelsFileRows {
+  const blacklist = new Map([...second.blacklist, ...first.blacklist].map((b) => [b.channelId, b]));
+  const taken = new Set(first.channels.map((c) => c.channelId));
+  return { channels: [...first.channels, ...second.channels.filter((c) => !taken.has(c.channelId) && !blacklist.has(c.channelId))].sort(byId), blacklist: [...blacklist.values()].sort(byId) };
+}
+
 const sameFields = (have: StoredChannel, want: ImportedChannel): boolean =>
   have.name === want.name &&
   have.kind === want.kind &&
   have.priority === want.priority &&
   JSON.stringify([...have.zones].sort()) === JSON.stringify(want.zones) &&
-  JSON.stringify([...have.eventIds].sort()) === JSON.stringify(want.eventIds) &&
+  JSON.stringify(have.eventIds) === JSON.stringify(want.eventIds) &&
   have.titleMatch === want.titleMatch &&
   want.seasons.every((s) => have.seasons.includes(s));
 
@@ -122,48 +137,66 @@ export function planChannels(file: ChannelsFileRows, stored: readonly StoredChan
   return { channels, blacklist, counts, blacklistCounts };
 }
 
+/** The keys of one group, cut to a readable length. */
+export function listed(keys: readonly string[]): string[] {
+  const lines = keys.slice(0, LISTED).map((key) => `  ${key}`);
+  return keys.length > LISTED ? [...lines, `  … ${keys.length - LISTED} more`] : lines;
+}
+
 export function channelsReportLines(plan: ChannelsPlan): string[] {
   const titles: Record<ChannelGroup, string> = { add: 'add', change: 'change', same: 'same', 'skipped-admin-edited': 'skipped (changed in the admin)' };
   const lines: string[] = [];
   for (const group of GROUPS) {
     const keys = plan.channels.filter((e) => e.group === group).map((e) => `stream-channels/${e.channel.channelId}`);
     lines.push(`${titles[group]}: ${keys.length}`);
-    for (const key of keys) lines.push(`  ${key}`);
+    lines.push(...listed(keys));
   }
   for (const group of BL_GROUPS) {
     const keys = plan.blacklist.filter((e) => e.group === group).map((e) => `blacklist/${e.channelId}`);
     lines.push(`blacklist ${group}: ${keys.length}`);
-    for (const key of keys) lines.push(`  ${key}`);
+    lines.push(...listed(keys));
   }
   return lines;
 }
 
 export async function importChannels(ports: ChannelsImportPorts, run: { apply: boolean; readSource(file: string): unknown }): Promise<ChannelsImportResult> {
-  let raw: unknown;
-  try {
-    raw = run.readSource(CHANNELS_FILE);
-  } catch {
-    return { code: 1, lines: [`${CHANNELS_FILE}: cannot be read`] };
+  const zones = new Map((await ports.events.events()).map((e) => [e.eventId, e.zoneId]));
+  const notes: string[] = [];
+  let file: ChannelsFileRows | undefined;
+  for (const name of [CHANNELS_FILE, WORLD_CHANNELS_FILE]) {
+    let raw: unknown;
+    try {
+      raw = run.readSource(name);
+    } catch {
+      if (name === CHANNELS_FILE) return { code: 1, lines: [`${name}: cannot be read`] };
+      notes.push(`${name}: not read`);
+      continue;
+    }
+    try {
+      const unknown = new Set<string>();
+      const rows = channelsFromData(raw, (eventId) => {
+        if (!zones.has(eventId)) unknown.add(eventId);
+        return zones.get(eventId);
+      });
+      if (unknown.size) notes.push(`${name}: events not in the catalog: ${unknown.size}`, ...listed([...unknown].sort()));
+      file = file ? mergeChannels(file, rows) : rows;
+    } catch (err) {
+      const issues = err instanceof z.ZodError ? err.issues.slice(0, 20).map((i) => `${name}: ${i.path.map(String).join('.') || '(root)'}: ${i.message}`) : [];
+      return { code: 1, lines: issues.length ? issues : [`${name}: invalid`] };
+    }
   }
-  let file: ChannelsFileRows;
-  try {
-    file = channelsFromData(raw);
-  } catch (err) {
-    const issues = err instanceof z.ZodError ? err.issues.slice(0, 20).map((i) => `${CHANNELS_FILE}: ${i.path.map(String).join('.') || '(root)'}: ${i.message}`) : [];
-    return { code: 1, lines: issues.length ? issues : [`${CHANNELS_FILE}: invalid`] };
-  }
+  if (!file) return { code: 1, lines: [`${CHANNELS_FILE}: cannot be read`] };
   const plan = planChannels(file, await ports.channels.readChannels());
-  const lines = channelsReportLines(plan);
+  const lines = [...notes, ...channelsReportLines(plan)];
   if (!run.apply) return { code: 0, lines: ['dry run: nothing is written', ...lines], plan };
 
   const changed = plan.counts.add + plan.counts.change + plan.blacklistCounts.add;
   if (changed === 0) return { code: 0, lines: ['applied', ...lines], plan };
   try {
     await ports.live.inTransaction(null, async (tx) => {
-      for (const e of plan.channels) {
-        if (e.group === 'add') await ports.channels.addChannel(tx, e.channel);
-        else if (e.group === 'change') await ports.channels.changeChannel(tx, e.channel);
-      }
+      const of = (group: ChannelGroup) => plan.channels.filter((e) => e.group === group).map((e) => e.channel);
+      await ports.channels.addChannels(tx, of('add'));
+      await ports.channels.changeChannels(tx, of('change'));
       for (const b of plan.blacklist) {
         if (b.group !== 'add') continue;
         if (b.stored) await ports.channels.blacklistExisting(tx, b.channelId, b.reason, IMPORT_SOURCE);

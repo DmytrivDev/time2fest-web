@@ -90,6 +90,9 @@ export const CLEARED_CANDIDATE_FIELDS = Object.freeze({
   scheduledStartTime: null,
   embeddable: null,
   privacyStatus: null,
+  channelTitle: null,
+  startedAt: null,
+  viewers: null,
   ytFetchedAt: null,
 });
 

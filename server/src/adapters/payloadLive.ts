@@ -13,6 +13,8 @@
 import { sql } from '@payloadcms/db-postgres';
 import { commitTransaction, createLocalReq, initTransaction, killTransaction } from 'payload';
 import type { Payload, PayloadRequest } from 'payload';
+import type { StreamCity } from '@time2fest/contracts';
+import { StreamCitySchema } from '@time2fest/contracts/schemas';
 import type { Journal } from '../audit/ports';
 import { SOURCE_OVERRIDES, SOURCE_PLATFORMS, type SourceOverride, type SourcePlatform, type ZoneLive } from '../domain/live/chain';
 import type { QuotaBucket } from '../domain/live/config';
@@ -115,10 +117,16 @@ function toState(row: Record<string, unknown> | undefined): LiveStateRecord {
 
 const SOURCE_COLUMNS = sql`"source_id", "event_id", "platform", "video_id", "kind", "label", "name", "order"::text AS "order", "starts_at",
   "status", "embeddable", "privacy_status", "yt_fetched_at", "last_checked", "next_off_window_check_at", "override", "hidden",
-  "dead", "dead_reason", "long_news"`;
+  "dead", "dead_reason", "long_news", "city", "admin_edited_at"`;
 
 const PLATFORMS: ReadonlySet<string> = new Set(SOURCE_PLATFORMS);
 const OVERRIDES: ReadonlySet<string> = new Set(SOURCE_OVERRIDES);
+
+/** The stored `city` value; anything else is no city. */
+export function streamCityOf(v: unknown): StreamCity | null {
+  const r = StreamCitySchema.safeParse(typeof v === 'string' ? JSON.parse(v) : v);
+  return r.success ? r.data : null;
+}
 
 function toSource(row: Record<string, unknown>): LiveSource {
   const platform = String(row.platform);
@@ -144,6 +152,8 @@ function toSource(row: Record<string, unknown>): LiveSource {
     dead: row.dead === true,
     deadReason: str(row.dead_reason),
     longNews: row.long_news === true,
+    city: streamCityOf(row.city),
+    adminEdited: row.admin_edited_at != null,
   };
 }
 
@@ -275,6 +285,7 @@ export function createPayloadLiveStore(deps: PayloadLiveDeps): LiveStore {
         VALUES (${source.sourceId}, ${source.eventId}, 'youtube', ${source.videoId}, ${source.kind ?? 'main'}, ${source.order}::numeric, ${source.status}, false, false, false,
           ${iso(source.adminEditedAt)}::timestamptz, ${at}::timestamptz, ${at}::timestamptz)`);
       if (source.name !== undefined) await conn.execute(sql`UPDATE "stream_sources" SET "name" = ${source.name} WHERE "source_id" = ${source.sourceId}`);
+      if (source.city) await conn.execute(sql`UPDATE "stream_sources" SET "city" = ${JSON.stringify(source.city)}::jsonb WHERE "source_id" = ${source.sourceId}`);
       // SPEC-21a [П-5]: an approved candidate's fields, with their fetch time (served without waiting for the poller).
       if (source.youtube) await conn.execute(sql`UPDATE "stream_sources" SET ${setsOf({ sourceId: source.sourceId, youtube: source.youtube }, at)} WHERE "source_id" = ${source.sourceId}`);
     },

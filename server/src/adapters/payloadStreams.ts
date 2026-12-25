@@ -4,12 +4,14 @@
  * journal row). This phase holds the channel reads and writes of `import channels`; later phases extend it.
  */
 import { sql } from '@payloadcms/db-postgres';
-import { STREAMS_MODES } from '@time2fest/contracts';
+import { PUSH_ONLY_PRIORITY, STREAMS_DECIDERS, STREAMS_MODES } from '@time2fest/contracts';
 import { DEFAULT_STREAMS_MODE } from '../domain/live/autopilot';
+import { reviewRecordOf } from '../domain/live/review';
 import type { Payload, PayloadRequest } from 'payload';
 import type { ChannelImportStore, ImportedChannel, StoredChannel } from '../live/importChannels';
-import type { CandidateFilter, StoredCandidate, StoredStreamChannel, StreamsStore, Tx } from '../live/ports';
+import type { CandidateFilter, ChannelFilter, StoredCandidate, StoredStreamChannel, StreamsStore, Tx } from '../live/ports';
 import type { Clock } from '../ports';
+import { streamCityOf } from './payloadLive';
 
 type SqlQuery = ReturnType<typeof sql>;
 interface Exec {
@@ -68,18 +70,22 @@ export function createPayloadStreamsStore(deps: PayloadStreamsDeps): PayloadStre
         protected: r.admin_edited_at !== null && r.admin_edited_at !== undefined,
       }));
     },
-    async addChannel(tx, c: ImportedChannel) {
+    async addChannels(tx, list: readonly ImportedChannel[]) {
       const at = nowIso();
-      await (await sessionOf(tx)).execute(sql`
-        INSERT INTO "stream_channels" ("channel_id", "name", "kind", "zones", "event_ids", "title_match", "seasons", "priority", "state", "blacklisted", "updated_at", "created_at")
-        VALUES (${c.channelId}, ${c.name}, ${c.kind}, ${JSON.stringify(c.zones)}::jsonb, ${JSON.stringify(c.eventIds)}::jsonb, ${c.titleMatch}, ${JSON.stringify(c.seasons)}::jsonb, ${c.priority}::numeric,
-          'watched', false, ${at}::timestamptz, ${at}::timestamptz)`);
+      for (const rows of importPages(list)) {
+        await (await sessionOf(tx)).execute(sql`
+          INSERT INTO "stream_channels" ("channel_id", "name", "kind", "zones", "event_ids", "title_match", "seasons", "priority", "state", "blacklisted", "updated_at", "created_at")
+          SELECT x."channel_id", x."name", x."kind", x."zones", x."event_ids", x."title_match", x."seasons", x."priority", 'watched', false, ${at}::timestamptz, ${at}::timestamptz
+          FROM ${rows}`);
+      }
     },
-    async changeChannel(tx, c: ImportedChannel) {
-      await (await sessionOf(tx)).execute(sql`
-        UPDATE "stream_channels" SET "name" = ${c.name}, "kind" = ${c.kind}, "zones" = ${JSON.stringify(c.zones)}::jsonb,
-          "event_ids" = ${JSON.stringify(c.eventIds)}::jsonb, "title_match" = ${c.titleMatch}, "seasons" = ${JSON.stringify(c.seasons)}::jsonb, "priority" = ${c.priority}::numeric, "updated_at" = ${nowIso()}::timestamptz
-        WHERE "channel_id" = ${c.channelId}`);
+    async changeChannels(tx, list: readonly ImportedChannel[]) {
+      for (const rows of importPages(list)) {
+        await (await sessionOf(tx)).execute(sql`
+          UPDATE "stream_channels" c SET "name" = x."name", "kind" = x."kind", "zones" = x."zones", "event_ids" = x."event_ids", "title_match" = x."title_match",
+            "seasons" = x."seasons", "priority" = x."priority", "updated_at" = ${nowIso()}::timestamptz
+          FROM ${rows} WHERE c."channel_id" = x."channel_id"`);
+      }
     },
     async addBlacklisted(tx, channelId, reason, source) {
       const at = nowIso();
@@ -105,6 +111,7 @@ export function createPayloadStreamsStore(deps: PayloadStreamsDeps): PayloadStre
       if (filter.states) where.push(inList('state', filter.states));
       if (filter.eventId !== undefined) where.push(sql`"event_id" = ${filter.eventId}`);
       if (filter.channelId !== undefined) where.push(sql`"channel_id" = ${filter.channelId}`);
+      if (filter.reviewed) where.push(sql`"review" IS NOT NULL`);
       const lock = tx ? sql` FOR UPDATE` : sql``;
       const page = filter.page;
       const order = page
@@ -112,15 +119,17 @@ export function createPayloadStreamsStore(deps: PayloadStreamsDeps): PayloadStre
         : sql`ORDER BY "video_id"`;
       const { rows } = await (await execOf(tx)).execute(sql`
         SELECT "video_id", "channel_id", "found_by", "state", "reason", "event_id", "source_id", "title", "live_broadcast_content", "scheduled_start_time",
-          "embeddable", "privacy_status", "yt_fetched_at", "checked_at", "state_changed_at", "state_changed_by", "evidence_url", "note", "auto_published", "asked_at"
+          "embeddable", "privacy_status", "yt_fetched_at", "checked_at", "state_changed_at", "state_changed_by", "evidence_url", "note", "auto_published", "asked_at", "channel_title", "started_at", "viewers", "city", "review"
         FROM "stream_candidates" WHERE ${sql.join(where, sql` AND `)} ${order}${lock}`);
       return rows.map(candidateOf);
     },
-    async channels(filter = {}, tx?: Tx): Promise<StoredStreamChannel[]> {
+    async channels(filter: ChannelFilter = {}, tx?: Tx): Promise<StoredStreamChannel[]> {
       const where: SqlQuery[] = [sql`TRUE`];
       if (filter.channelIds) where.push(inList('channel_id', filter.channelIds));
       if (filter.state !== undefined) where.push(sql`"state" = ${filter.state}`);
       if (filter.blacklisted !== undefined) where.push(sql`COALESCE("blacklisted", false) = ${filter.blacklisted}::boolean`);
+      if (filter.kind !== undefined) where.push(sql`"kind" = ${filter.kind}`);
+      if (filter.maxPriority !== undefined) where.push(sql`COALESCE("priority", 3) <= ${filter.maxPriority}::numeric`);
       const lock = tx ? sql` FOR UPDATE` : sql``;
       const { rows } = await (await execOf(tx)).execute(sql`
         SELECT "channel_id", "uploads_playlist_id", "uploads_fetched_at", "name", "kind", "zones", "event_ids", "title_match", "seasons", "priority"::text AS "priority", "state",
@@ -158,18 +167,20 @@ export function createPayloadStreamsStore(deps: PayloadStreamsDeps): PayloadStre
       const now = nowIso();
       await (await sessionOf(tx)).execute(sql`
         INSERT INTO "stream_candidates" ("video_id", "channel_id", "found_by", "state", "reason", "event_id", "source_id", "title", "live_broadcast_content",
-          "scheduled_start_time", "embeddable", "privacy_status", "yt_fetched_at", "checked_at", "state_changed_at", "state_changed_by", "evidence_url", "note", "auto_published", "asked_at",
+          "scheduled_start_time", "embeddable", "privacy_status", "yt_fetched_at", "checked_at", "state_changed_at", "state_changed_by", "evidence_url", "note", "auto_published", "asked_at", "channel_title", "started_at", "viewers", "city", "review",
           "updated_at", "created_at")
         VALUES (${next.videoId}, ${next.channelId}, ${JSON.stringify(next.foundBy)}::jsonb, ${next.state}, ${next.reason}, ${next.eventId}, ${next.sourceId},
           ${next.title ?? null}, ${next.liveBroadcastContent}, ${iso(next.scheduledStartTime)}::timestamptz, ${next.embeddable}::boolean, ${next.privacyStatus},
           ${iso(next.ytFetchedAt)}::timestamptz, ${iso(next.checkedAt)}::timestamptz, ${iso(next.stateChangedAt)}::timestamptz, ${next.stateChangedBy},
-          ${next.evidenceUrl}, ${next.note}, ${next.autoPublished ?? false}::boolean, ${iso(next.askedAt ?? null)}::timestamptz, ${now}::timestamptz, ${now}::timestamptz)
+          ${next.evidenceUrl}, ${next.note}, ${next.autoPublished ?? false}::boolean, ${iso(next.askedAt ?? null)}::timestamptz,
+          ${next.channelTitle ?? null}, ${iso(next.startedAt ?? null)}::timestamptz, ${next.viewers ?? null}::numeric, ${next.city ? JSON.stringify(next.city) : null}::jsonb, ${next.review ? JSON.stringify(next.review) : null}::jsonb, ${now}::timestamptz, ${now}::timestamptz)
         ON CONFLICT ("video_id") DO UPDATE SET "channel_id" = EXCLUDED."channel_id", "found_by" = EXCLUDED."found_by", "state" = EXCLUDED."state",
           "reason" = EXCLUDED."reason", "event_id" = EXCLUDED."event_id", "source_id" = EXCLUDED."source_id",
           "title" = EXCLUDED."title", "live_broadcast_content" = EXCLUDED."live_broadcast_content", "scheduled_start_time" = EXCLUDED."scheduled_start_time",
           "embeddable" = EXCLUDED."embeddable", "privacy_status" = EXCLUDED."privacy_status", "yt_fetched_at" = EXCLUDED."yt_fetched_at",
           "checked_at" = EXCLUDED."checked_at", "state_changed_at" = EXCLUDED."state_changed_at", "state_changed_by" = EXCLUDED."state_changed_by",
-          "evidence_url" = EXCLUDED."evidence_url", "note" = EXCLUDED."note", "auto_published" = EXCLUDED."auto_published", "asked_at" = EXCLUDED."asked_at", "updated_at" = EXCLUDED."updated_at"`);
+          "evidence_url" = EXCLUDED."evidence_url", "note" = EXCLUDED."note", "auto_published" = EXCLUDED."auto_published", "asked_at" = EXCLUDED."asked_at",
+          "channel_title" = EXCLUDED."channel_title", "started_at" = EXCLUDED."started_at", "viewers" = EXCLUDED."viewers", "city" = EXCLUDED."city", "review" = EXCLUDED."review", "updated_at" = EXCLUDED."updated_at"`);
     },
     async saveChannel(tx, c) {
       const [have] = await store.channels({ channelIds: [c.channelId] }, tx);
@@ -209,9 +220,23 @@ export function createPayloadStreamsStore(deps: PayloadStreamsDeps): PayloadStre
           "blacklist_source" = EXCLUDED."blacklist_source", "proposed_by" = EXCLUDED."proposed_by", "admin_edited_at" = EXCLUDED."admin_edited_at",
           "last_playlist_at" = EXCLUDED."last_playlist_at", "last_search_at" = EXCLUDED."last_search_at", "push_asked_at" = EXCLUDED."push_asked_at", "updated_at" = EXCLUDED."updated_at"`);
     },
+    async pushDue({ before, limit, zoneRank }) {
+      const { rows } = await (await execOf()).execute(sql`
+        SELECT "channel_id" FROM "stream_channels" c
+        WHERE "state" = 'watched' AND COALESCE("blacklisted", false) = false AND ("push_asked_at" IS NULL OR "push_asked_at" <= ${iso(before)}::timestamptz)
+        ORDER BY "push_asked_at" NULLS FIRST, (COALESCE("priority", 3) >= ${PUSH_ONLY_PRIORITY}::numeric),
+          (SELECT min((${JSON.stringify(zoneRank)}::jsonb ->> z)::int) FROM jsonb_array_elements_text(CASE WHEN jsonb_typeof(c."zones") = 'array' THEN c."zones" ELSE '[]'::jsonb END) AS z) NULLS LAST, "channel_id"
+        LIMIT ${limit}`);
+      return rows.map((r) => String(r.channel_id));
+    },
+    async markPushAsked(channelIds, at) {
+      if (channelIds.length === 0) return;
+      await (await execOf()).execute(sql`UPDATE "stream_channels" SET "push_asked_at" = ${iso(at)}::timestamptz WHERE ${inList('channel_id', channelIds)}`);
+    },
     async watchedCount(tx) {
       const { rows } = await (await execOf(tx)).execute(sql`
-        SELECT count(*)::int AS "n" FROM "stream_channels" WHERE "state" = 'watched' AND COALESCE("blacklisted", false) = false`);
+        SELECT count(*)::int AS "n" FROM "stream_channels"
+        WHERE "state" = 'watched' AND COALESCE("blacklisted", false) = false AND COALESCE("priority", 3) < ${PUSH_ONLY_PRIORITY}::numeric`);
       return Number(rows[0]?.n ?? 0);
     },
     async mode(tx) {
@@ -225,11 +250,33 @@ export function createPayloadStreamsStore(deps: PayloadStreamsDeps): PayloadStre
       const { rows } = await db.execute(sql`UPDATE "admin_settings" SET "streams_mode" = ${mode}, "updated_at" = ${at}::timestamptz RETURNING "id"`);
       if (rows.length === 0) await db.execute(sql`INSERT INTO "admin_settings" ("streams_mode", "updated_at", "created_at") VALUES (${mode}, ${at}::timestamptz, ${at}::timestamptz)`);
     },
+    async decider(tx) {
+      const { rows } = await (await execOf(tx)).execute(sql`SELECT "streams_decider" FROM "admin_settings" ORDER BY "id" LIMIT 1`);
+      const decider = str(rows[0]?.streams_decider);
+      return STREAMS_DECIDERS.find((d) => d === decider) ?? 'self';
+    },
+    async setDecider(tx, decider) {
+      const db = await sessionOf(tx);
+      const at = nowIso();
+      const { rows } = await db.execute(sql`UPDATE "admin_settings" SET "streams_decider" = ${decider}, "updated_at" = ${at}::timestamptz RETURNING "id"`);
+      if (rows.length === 0) await db.execute(sql`INSERT INTO "admin_settings" ("streams_decider", "updated_at", "created_at") VALUES (${decider}, ${at}::timestamptz, ${at}::timestamptz)`);
+    },
     async deleteSource(tx, sourceId) {
       await (await sessionOf(tx)).execute(sql`DELETE FROM "stream_sources" WHERE "source_id" = ${sourceId}`);
     },
   };
   return store;
+}
+
+/** Many channels in a few statements: each page is one JSON parameter read as rows `x`. */
+const IMPORT_PAGE = 1_000;
+function importPages(list: readonly ImportedChannel[]): SqlQuery[] {
+  const pages: SqlQuery[] = [];
+  for (let i = 0; i < list.length; i += IMPORT_PAGE) {
+    const rows = list.slice(i, i + IMPORT_PAGE).map((c) => ({ channel_id: c.channelId, name: c.name, kind: c.kind, zones: c.zones, event_ids: c.eventIds, title_match: c.titleMatch, seasons: c.seasons, priority: c.priority }));
+    pages.push(sql`jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS x("channel_id" text, "name" text, "kind" text, "zones" jsonb, "event_ids" jsonb, "title_match" text, "seasons" jsonb, "priority" numeric)`);
+  }
+  return pages;
 }
 
 const inList = (column: string, values: readonly string[]): SqlQuery =>
@@ -269,6 +316,11 @@ function candidateOf(r: Record<string, unknown>): StoredCandidate {
     note: str(r.note),
     autoPublished: r.auto_published === true,
     askedAt: ms(r.asked_at),
+    channelTitle: str(r.channel_title),
+    startedAt: ms(r.started_at),
+    viewers: r.viewers === null || r.viewers === undefined ? null : Number(r.viewers),
+    city: streamCityOf(r.city),
+    review: reviewRecordOf(r.review),
   };
 }
 

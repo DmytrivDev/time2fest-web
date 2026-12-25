@@ -12,6 +12,9 @@ export function videoFields(v: YoutubeVideoState, at: number): Partial<StoredCan
     scheduledStartTime: v.scheduledStartTime ? Date.parse(v.scheduledStartTime) || null : null,
     embeddable: v.embeddable ?? null,
     privacyStatus: v.privacyStatus ?? null,
+    channelTitle: v.channelTitle ?? null,
+    startedAt: v.actualStartTime ? Date.parse(v.actualStartTime) || null : null,
+    viewers: v.viewers ?? null,
     ytFetchedAt: at,
   };
 }

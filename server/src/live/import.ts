@@ -1,5 +1,6 @@
 /**
- * `import chains` (SPEC-12 AC-9, AC-68, AC-69), ring 3: `data/streams.json` to the `stream-sources` rows. No Payload
+ * `import chains` (SPEC-12 AC-9, AC-68, AC-69), ring 3: `data/streams.json` and the reserve TV and cameras of the world
+ * `data/streams-world.json` (SPEC-21b) to the `stream-sources` rows; the first file wins for a video of both. No Payload
  * import: it works through ports, like `catalog/import.ts`.
  *
  * Order: validate the file, read the stored rows, plan (add / change / same / skipped-admin-edited), print the report.
@@ -12,13 +13,18 @@ import { z } from 'zod';
 import type { Journal } from '../audit/ports';
 import type { EventPublisher } from '../events/ports';
 import { activeSourceCount } from '../domain/live/candidates';
-import type { LiveConfig } from '../domain/live/config';
+import { classOf, shareOf, type PlacedSource, type PlaceShares } from '../domain/live/placeLimits';
+import { WEBCAM_KIND } from '../domain/live/autopilot';
+import { LIVE_DEFAULTS, RESERVE_ORDER, type LiveConfig } from '../domain/live/config';
 import type { Clock } from '../ports';
 import { LIVE_CHANGED_TOPIC, type LiveChangedPayload } from './poller';
+import { listed } from './importChannels';
 import type { ImportedSource, LiveImportStore, LiveStore, StoredImportSource } from './ports';
 
 export const CHAINS_IMPORT_ACTION = 'live.import';
 export const STREAMS_FILE = 'streams.json';
+/** Ordinary 24/7 TV and cameras of the world, with the orders of their tiers; may be absent. */
+export const WORLD_STREAMS_FILE = 'streams-world.json';
 
 const StreamsFileSchema = z.object({ chains: z.array(StreamChainSchema) });
 
@@ -58,7 +64,10 @@ const ms = (v: string | undefined): number | null => {
   return Number.isFinite(t) ? t : null;
 };
 
-/** The rows of the file: the one mapping the import and the seed share (AC-70). Throws on an invalid file. */
+/**
+ * The rows of the file: the one mapping the import and the seed share (AC-70). Throws on an invalid file. A camera always
+ * stands in the last tier (SPEC-21b), whatever order the file gives it.
+ */
 export function chainsFromData(raw: unknown): ImportedSource[] {
   const file = StreamsFileSchema.parse(raw);
   const out = new Map<string, ImportedSource>();
@@ -71,7 +80,7 @@ export function chainsFromData(raw: unknown): ImportedSource[] {
         videoId: s.videoId ?? null,
         kind: s.kind,
         name: s.title.uk,
-        order: s.order,
+        order: s.kind === WEBCAM_KIND && s.order < RESERVE_ORDER ? RESERVE_ORDER + s.order : s.order,
         status: s.status,
         startsAt: ms(s.startsAt),
         embeddable: s.embeddable,
@@ -82,16 +91,34 @@ export function chainsFromData(raw: unknown): ImportedSource[] {
   return [...out.values()].sort((a, b) => (a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0));
 }
 
+/** The rows that find a place in the city of their event (`placeLimits.ts`), the first of each class: what an empty database takes. */
+export function fitPlaces(rows: readonly ImportedSource[], cfg: PlaceShares = LIVE_DEFAULTS): ImportedSource[] {
+  const taken = new Map<string, number>();
+  const fits = new Set<string>();
+  for (const r of [...rows].sort((a, b) => a.order - b.order)) {
+    const key = `${r.eventId} ${classOf(r.order)}`;
+    const n = taken.get(key) ?? 0;
+    if (r.videoId && n >= shareOf(r.order, cfg)) continue;
+    if (r.videoId) taken.set(key, n + 1);
+    fits.add(r.sourceId);
+  }
+  return rows.filter((r) => fits.has(r.sourceId));
+}
+
 const staticKey = (s: Pick<StoredImportSource, 'eventId' | 'platform' | 'videoId' | 'kind' | 'name' | 'order'>): string =>
   JSON.stringify([s.eventId, s.platform, s.videoId, s.kind, s.name, s.order]);
+
+const videoKey = (s: Pick<ImportedSource, 'eventId' | 'videoId'>): string => `${s.eventId} ${s.videoId}`;
 
 /** Pure plan: what an import would do with the stored rows. */
 export function planChains(rows: readonly ImportedSource[], stored: readonly StoredImportSource[]): ChainsPlan {
   const byId = new Map(stored.map((s) => [s.sourceId, s]));
+  // The same video of the event is already there under another id (an approved one): nothing to add.
+  const videos = new Set(stored.filter((s) => s.videoId).map(videoKey));
   const counts: Record<ChainsGroup, number> = { add: 0, change: 0, same: 0, 'skipped-admin-edited': 0 };
   const entries = rows.map((source): ChainsPlanEntry => {
     const have = byId.get(source.sourceId);
-    const group: ChainsGroup = !have ? 'add' : have.protected ? 'skipped-admin-edited' : staticKey(have) === staticKey(source) ? 'same' : 'change';
+    const group: ChainsGroup = !have ? (source.videoId && videos.has(videoKey(source)) ? 'same' : 'add') : have.protected ? 'skipped-admin-edited' : staticKey(have) === staticKey(source) ? 'same' : 'change';
     counts[group] += 1;
     return { group, source };
   });
@@ -104,47 +131,79 @@ export function chainsReportLines(plan: ChainsPlan): string[] {
   for (const group of GROUPS) {
     const keys = plan.entries.filter((e) => e.group === group).map((e) => `stream-sources/${e.source.sourceId}`);
     lines.push(`${titles[group]}: ${keys.length}`);
-    for (const key of keys) lines.push(`  ${key}`);
+    lines.push(...listed(keys));
   }
   return lines;
 }
 
+/** Both files as one: a video of an event in both is the first file's. */
+export function mergeChains(first: readonly ImportedSource[], second: readonly ImportedSource[]): ImportedSource[] {
+  const ids = new Set(first.map((s) => s.sourceId));
+  const videos = new Set(first.map(videoKey));
+  return [...first, ...second.filter((s) => !ids.has(s.sourceId) && !videos.has(videoKey(s)))];
+}
+
 /**
- * The events the plan would take beyond the ceiling (AC-23): the stored sources with the added and changed rows in
- * place (an added row is active when it has a video; a changed one keeps its stored dead / hidden flags). Only events
- * the import writes are checked.
+ * The ceilings against the stored sources with the added and changed rows in place (an added row is active when it has a
+ * video; a changed one keeps its stored dead / hidden flags); only events the import writes are checked. `full` = the
+ * events beyond `maxSourcesPerEvent` (AC-23): the import is refused. An added row without a free place in its
+ * city (`placeLimits.ts`: one main stream, one TV, two cameras) is only left out (`leftOut`): the next import takes it when
+ * one before it is gone. The rows of the first file, checked by hand, take their places first.
  */
-async function fullEvents(live: LiveStore, plan: ChainsPlan, cfg: LiveConfig): Promise<string[]> {
+async function ceilings(live: LiveStore, plan: ChainsPlan, cfg: LiveConfig, first: ReadonlySet<string>): Promise<{ full: string[]; leftOut: Set<string> }> {
   const written = plan.entries.filter((e) => e.group === 'add' || e.group === 'change');
-  if (written.length === 0) return [];
+  const leftOut = new Set<string>();
+  if (written.length === 0) return { full: [], leftOut };
   const eventIds = [...new Set(written.map((e) => e.source.eventId))].sort();
   const stored = await live.sources({ eventIds });
-  const bySource = new Map(stored.map((s) => [s.sourceId, { eventId: s.eventId, videoId: s.videoId ?? null, dead: s.dead, hidden: s.hidden, override: s.override ?? null }]));
-  for (const { source } of written) {
-    const have = bySource.get(source.sourceId);
-    bySource.set(source.sourceId, { eventId: source.eventId, videoId: source.videoId, dead: have?.dead ?? false, hidden: have?.hidden ?? false, override: have?.override ?? null });
+  const bySource = new Map<string, PlacedSource>(stored.map((s) => [s.sourceId, s]));
+  // Changed rows first: a new one sees them all.
+  const rank = (e: ChainsPlanEntry) => (e.group === 'add' ? (first.has(e.source.sourceId) ? 1 : 2) : 0);
+  for (const { group, source } of [...written].sort((a, b) => rank(a) - rank(b) || a.source.order - b.source.order)) {
+    const own = [...bySource.values()].filter((s) => s.eventId === source.eventId && !s.city);
+    const peers = own.filter((s) => classOf(s.order) === classOf(source.order) && !!s.videoId && !s.dead);
+    if (group === 'add' && !!source.videoId && peers.length >= shareOf(source.order, cfg)) {
+      leftOut.add(source.sourceId);
+      continue;
+    }
+    const { sourceId, eventId, videoId, order } = source;
+    bySource.set(sourceId, { ...bySource.get(sourceId), sourceId, eventId, videoId, order });
   }
-  return eventIds.filter((eventId) => activeSourceCount([...bySource.values()].filter((s) => s.eventId === eventId)) > cfg.maxSourcesPerEvent);
+  return { full: eventIds.filter((eventId) => activeSourceCount([...bySource.values()].filter((s) => s.eventId === eventId)) > cfg.maxSourcesPerEvent), leftOut };
 }
 
 export async function importChains(ports: ChainsImportPorts, run: { apply: boolean; readSource(file: string): unknown }): Promise<ChainsImportResult> {
-  let raw: unknown;
-  try {
-    raw = run.readSource(STREAMS_FILE);
-  } catch {
-    return { code: 1, lines: [`${STREAMS_FILE}: cannot be read`] };
+  const notes: string[] = [];
+  let rows: ImportedSource[] = [];
+  let first = new Set<string>();
+  for (const name of [STREAMS_FILE, WORLD_STREAMS_FILE]) {
+    let raw: unknown;
+    try {
+      raw = run.readSource(name);
+    } catch {
+      if (name === STREAMS_FILE) return { code: 1, lines: [`${name}: cannot be read`] };
+      notes.push(`${name}: not read`);
+      continue;
+    }
+    try {
+      rows = mergeChains(rows, chainsFromData(raw));
+      if (name === STREAMS_FILE) first = new Set(rows.map((r) => r.sourceId));
+    } catch (err) {
+      const issues = err instanceof z.ZodError ? err.issues.slice(0, 20).map((i) => `${name}: ${i.path.map(String).join('.') || '(root)'}: ${i.message}`) : [];
+      return { code: 1, lines: issues.length ? issues : [`${name}: invalid`] };
+    }
   }
-  let rows: ImportedSource[];
-  try {
-    rows = chainsFromData(raw);
-  } catch (err) {
-    const issues = err instanceof z.ZodError ? err.issues.slice(0, 20).map((i) => `${STREAMS_FILE}: ${i.path.map(String).join('.') || '(root)'}: ${i.message}`) : [];
-    return { code: 1, lines: issues.length ? issues : [`${STREAMS_FILE}: invalid`] };
+  const stored = await ports.sources.read();
+  let plan = planChains(rows, stored);
+  if (ports.cfg) {
+    const { full, leftOut } = await ceilings(ports.live, plan, ports.cfg, first);
+    if (full.length) return { code: 1, lines: full.map((eventId) => `chain-full: ${eventId}`), plan };
+    if (leftOut.size) {
+      plan = planChains(rows.filter((r) => !leftOut.has(r.sourceId)), stored);
+      notes.push(`left out, the place has enough TV or cameras: ${leftOut.size}`);
+    }
   }
-  const plan = planChains(rows, await ports.sources.read());
-  const full = ports.cfg ? await fullEvents(ports.live, plan, ports.cfg) : [];
-  if (full.length) return { code: 1, lines: full.map((eventId) => `chain-full: ${eventId}`), plan };
-  const lines = chainsReportLines(plan);
+  const lines = [...notes, ...chainsReportLines(plan)];
   if (!run.apply) return { code: 0, lines: ['dry run: nothing is written', ...lines], plan };
 
   const changed = plan.counts.add + plan.counts.change;

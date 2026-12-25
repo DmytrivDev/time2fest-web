@@ -9,6 +9,7 @@ import type {
   ChannelsResult,
   PlaylistPageResult,
   PlaylistSource,
+  SearchItem,
   SearchResult,
   SearchSource,
   VideoStatusError,
@@ -18,13 +19,16 @@ import type {
 
 export const VIDEO_PARTS = 'snippet,status,liveStreamingDetails';
 export const VIDEO_FIELDS =
-  'items(id,snippet(channelId,title,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(scheduledStartTime,actualStartTime,actualEndTime))';
+  'items(id,snippet(channelId,channelTitle,title,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(scheduledStartTime,actualStartTime,actualEndTime,concurrentViewers))';
 export const CHANNEL_PARTS = 'contentDetails';
 export const CHANNEL_FIELDS = 'items(id,contentDetails/relatedPlaylists/uploads)';
 export const PLAYLIST_PARTS = 'contentDetails';
 export const PLAYLIST_FIELDS = 'items/contentDetails/videoId';
 export const SEARCH_PARTS = 'id';
 export const SEARCH_FIELDS = 'items/id/videoId';
+/** A free search reads the snippet too: titles come without a second call. */
+export const FREE_SEARCH_PARTS = 'snippet';
+export const FREE_SEARCH_FIELDS = 'items(id/videoId,snippet(channelId,channelTitle,title))';
 export const DEFAULT_YOUTUBE_BASE_URL = 'https://www.googleapis.com';
 const TIMEOUT_MS = 8_000;
 const MAX_IDS = 50;
@@ -37,14 +41,23 @@ export interface YoutubeAdapterOptions {
 
 interface RawItem {
   id?: unknown;
-  snippet?: { channelId?: unknown; title?: unknown; liveBroadcastContent?: unknown };
+  snippet?: { channelId?: unknown; channelTitle?: unknown; title?: unknown; liveBroadcastContent?: unknown };
   status?: { privacyStatus?: unknown; embeddable?: unknown };
-  liveStreamingDetails?: { scheduledStartTime?: unknown; actualStartTime?: unknown; actualEndTime?: unknown };
+  liveStreamingDetails?: { scheduledStartTime?: unknown; actualStartTime?: unknown; actualEndTime?: unknown; concurrentViewers?: unknown };
+}
+
+interface RawSearchItem {
+  id?: { videoId?: unknown };
+  snippet?: { channelId?: unknown; title?: unknown; channelTitle?: unknown };
 }
 
 const str = (v: unknown): string | null => (typeof v === 'string' ? v : null);
 
-/** Maps one `videos.list` item to the domain shape; statistics are not carried. */
+const ENTITIES: Readonly<Record<string, string>> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" };
+/** The search answers titles with HTML entities (the video list does not). */
+const decoded = (v: unknown): string => (str(v) ?? '').replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ENTITIES[e] ?? '');
+
+/** Maps one `videos.list` item to the domain shape; of the numbers only the people watching now. */
 export function mapItem(raw: RawItem): YoutubeVideoState | null {
   const videoId = str(raw.id);
   if (!videoId) return null;
@@ -52,12 +65,14 @@ export function mapItem(raw: RawItem): YoutubeVideoState | null {
     videoId,
     channelId: str(raw.snippet?.channelId) ?? undefined,
     ...(typeof raw.snippet?.title === 'string' ? { title: raw.snippet.title } : {}),
+    ...(typeof raw.snippet?.channelTitle === 'string' ? { channelTitle: raw.snippet.channelTitle } : {}),
     liveBroadcastContent: str(raw.snippet?.liveBroadcastContent),
     privacyStatus: str(raw.status?.privacyStatus),
     embeddable: typeof raw.status?.embeddable === 'boolean' ? raw.status.embeddable : null,
     scheduledStartTime: str(raw.liveStreamingDetails?.scheduledStartTime),
     actualStartTime: str(raw.liveStreamingDetails?.actualStartTime),
     actualEndTime: str(raw.liveStreamingDetails?.actualEndTime),
+    ...(/^\d{1,9}$/.test(String(raw.liveStreamingDetails?.concurrentViewers ?? '')) ? { viewers: Number(raw.liveStreamingDetails?.concurrentViewers) } : {}),
   };
 }
 
@@ -104,16 +119,34 @@ export function createYoutubeDataSource(options: YoutubeAdapterOptions = {}): Yo
         return { error: 'unavailable' };
       }
     },
-    async search({ channelId, eventType = 'upcoming' }): Promise<SearchResult> {
+    async search(query): Promise<SearchResult> {
+      const free = 'q' in query;
+      const common = { type: 'video', eventType: query.eventType ?? 'upcoming', maxResults: String(MAX_IDS) };
       const res = await get(
         '/youtube/v3/search',
-        new URLSearchParams({ part: SEARCH_PARTS, type: 'video', eventType, channelId, maxResults: String(MAX_IDS), fields: SEARCH_FIELDS }),
+        new URLSearchParams(
+          free
+            ? {
+                ...common,
+                part: FREE_SEARCH_PARTS,
+                fields: FREE_SEARCH_FIELDS,
+                q: query.q,
+                videoEmbeddable: 'true',
+                ...(query.relevanceLanguage ? { relevanceLanguage: query.relevanceLanguage } : {}),
+                ...(query.regionCode ? { regionCode: query.regionCode } : {}),
+              }
+            : { ...common, part: SEARCH_PARTS, channelId: query.channelId, fields: SEARCH_FIELDS },
+        ),
       );
       if (!res) return { error: 'unavailable' };
       if (!res.ok) return { error: await reason(res) };
       try {
-        const body = (await res.json()) as { items?: { id?: { videoId?: unknown } }[] };
-        return { ids: (body.items ?? []).map((i) => str(i.id?.videoId)).filter((v): v is string => v !== null) };
+        const body = (await res.json()) as { items?: RawSearchItem[] };
+        const items = (body.items ?? []).flatMap((i): SearchItem[] => {
+          const videoId = str(i.id?.videoId);
+          return videoId ? [{ videoId, channelId: str(i.snippet?.channelId) ?? '', title: decoded(i.snippet?.title), channelTitle: decoded(i.snippet?.channelTitle) }] : [];
+        });
+        return { ids: items.map((i) => i.videoId), ...(free ? { items } : {}) };
       } catch {
         return { error: 'unavailable' };
       }

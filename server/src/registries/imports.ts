@@ -76,6 +76,7 @@ export const importRegistry: readonly ImportRow[] = [
       const { code, lines } = await importChannels(
         {
           live: liveOf(ctx.deps).store,
+          events: liveOf(ctx.deps).events,
           channels: createPayloadStreamsStore({ payload: payloadOf(ctx.deps), clock: ctx.deps.clock }),
           journal: createPayloadJournal(() => false),
           clock: ctx.deps.clock,

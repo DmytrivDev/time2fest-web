@@ -15,7 +15,6 @@ import { readHolders, resolveLockDir } from '../scripts/lib/lock.mjs';
 import { createAccessGate, createDenyLog, type AccessGate } from './access/gate';
 import type { IdentityMarker } from './access/ports';
 import { createAccessVerifier, localKeys, remoteKeys } from './adapters/accessJwt';
-import { createEvidenceCheck } from './adapters/evidencePage';
 import { createPushSubscribe, pushSecretOf } from './adapters/youtubePush';
 import { createCentrifugoApi } from './adapters/centrifugoApi';
 import { createHs256Signer } from './adapters/centrifugoToken';
@@ -80,6 +79,7 @@ import { createGithubDispatch } from './adapters/githubDispatch';
 import { REBUILD_TICK_MS } from './domain/site/rebuild';
 import { parseLiveConfig } from './domain/live/config';
 import { createPayloadLiveFanOutClaim, createPayloadLiveStore, createPayloadQuotaStore, createPgLiveLease } from './adapters/payloadLive';
+import { worldCities } from './adapters/worldCities';
 import { youtubeAdapterFor, youtubeWiringFor } from './adapters/youtubeWiring';
 import { createLivePoller, LIVE_PASS_MS, liveEventsFrom } from './live/poller';
 import type { SourcesDeps } from './live/sources';
@@ -94,7 +94,7 @@ import { lazySiteChannels } from './domain/site/channels';
 import { payloadUnattendedDeps } from './adapters/payloadUnattended';
 import { createAlarmService } from './alarms/service';
 import { createPgEventLog, createPgEventPublisher, createPgEventSource, eventsChannel } from './adapters/pgEvents';
-import { loadEnv, type RawEnv } from './platform/env';
+import { isLoopbackUrl, loadEnv, type RawEnv } from './platform/env';
 import { daySalts } from './platform/fingerprint';
 import { createLogger } from './platform/logger';
 import { createDeliveringAlarm } from './alarms/delivery';
@@ -117,6 +117,12 @@ import { momentActionsFor } from './registries/moments';
 import { routeRegistry } from './registries/routes';
 import { subscriberRegistry } from './registries/subscribers';
 import { createScheduler, type SchedulerHandle } from './scheduler/service';
+import { CLAUDE_REVIEW_MODEL, createApiJudge, createPictureSource } from './adapters/claudeReview';
+import { createCloudFire } from './adapters/cloudJudge';
+import { createReviewTelegram } from './adapters/telegramReview';
+import { telegramRoute } from './domain/ops/route';
+import { createReviewWorker, REVIEW_PASS_MS, type ReviewWorker, type ReviewWorkerDeps } from './live/review';
+import { reviewPlacesFrom, type ReviewDeps, type ReviewPlace } from './live/reviewDecide';
 import { evaluate } from './unattended/service';
 import { startTicker, type Ticker } from './unattended/ticker';
 
@@ -132,6 +138,7 @@ const REBUILD_TICKER_KEY = Symbol.for('t2f.rebuildTicker');
 const LIVE_POLLER_KEY = Symbol.for('t2f.livePoller');
 const LIVE_VIEWERS_KEY = Symbol.for('t2f.liveViewers');
 const STREAMS_WATCH_KEY = Symbol.for('t2f.streamsWatch');
+const STREAMS_REVIEW_KEY = Symbol.for('t2f.streamsReview');
 const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
 const PAYMENTS_TICKER_KEY = Symbol.for('t2f.paymentsTicker');
@@ -746,13 +753,13 @@ export function rebuildDepsOf(deps: Deps, opts: { dispatchBaseUrl?: string } = {
   };
 }
 
-/** Which YouTube adapter a class uses (SPEC-12 AC-39, SPEC-22b): fake in test and rehearsal, real in production. */
+/** Which YouTube adapter a class uses (SPEC-12 AC-39, SPEC-22b, SPEC-21b): fake in test, real in production, real in rehearsal with a key. */
 export { youtubeAdapterFor };
 
 /**
  * The live wiring (SPEC-12): Postgres stores and leases, the configuration of `T2F_LIVE_CONFIG`, and the YouTube
- * source of `youtubeWiringFor` — the fake with `T2F_YOUTUBE_BASE_URL` in test and rehearsal, the real API with
- * `T2F_YOUTUBE_API_KEY` in production (SPEC-22b). No source = no poller and no sources watch; a production process
+ * source of `youtubeWiringFor` — the fake with `T2F_YOUTUBE_BASE_URL` in test, the real API with
+ * `T2F_YOUTUBE_API_KEY` in production (SPEC-22b) and in a rehearsal that has the key (SPEC-21b). No source = no poller and no sources watch; a production process
  * without the key logs one line with the code only.
  */
 function createLiveWiring(deps: Deps, payload: () => Promise<Payload>): LiveWiring {
@@ -822,6 +829,7 @@ export function sourcesDepsOf(deps: Deps): SourcesDeps {
     quota: live.quota,
     ...(live.statuses ? { youtube: live.statuses } : {}),
     events: live.events,
+    cities: worldCities(deps.alarm),
     journal: createPayloadJournal(isRevertible),
     publisher: eventsOf(deps).publisher,
     alarm: deps.alarm,
@@ -841,8 +849,8 @@ export function streamsWatchOf(deps: Deps, overrides: Partial<WatchDeps> = {}): 
   const secret = pushSecretOf(deps.env.vars);
   const siteUrl = String(deps.env.vars.T2F_SITE_URL ?? 'https://time2fest.com');
   // The hub calls the public site back, so only the real YouTube subscribes.
-  const push = secret !== undefined && youtubeAdapterFor(deps.env.class) === 'real' ? { subscribe: createPushSubscribe({ siteUrl, secret }) } : {};
-  return createStreamsWatch({ ...sourcesDepsOf(deps), lease: live.lease, youtube: live.statuses, evidence: createEvidenceCheck(), ...push, ...overrides });
+  const push = secret !== undefined && youtubeAdapterFor(deps.env.class, deps.env.vars) === 'real' ? { subscribe: createPushSubscribe({ siteUrl, secret }) } : {};
+  return createStreamsWatch({ ...sourcesDepsOf(deps), lease: live.lease, youtube: live.statuses, ...push, ...overrides });
 }
 
 /**
@@ -866,6 +874,77 @@ export function startStreamsWatch(deps: Deps, intervalMs?: number): Ticker | und
     async stop() {
       await ticker.stop();
       await watch.release().catch(() => {});
+    },
+  };
+}
+
+/** The review tab of the admin; `null` without an admin host. */
+const reviewAdminUrl = (deps: Deps): string | null => (deps.env.vars.T2F_ADMIN_HOST ? `https://${String(deps.env.vars.T2F_ADMIN_HOST)}/admin?tab=live` : null);
+
+const PLACES_TTL_MS = 5 * 60_000;
+/** City, country and midnight of every event, read from the catalog at most every `PLACES_TTL_MS` per process deps. */
+const placesCache = new WeakMap<Deps, { at: number; places: Promise<ReadonlyMap<string, ReviewPlace>> }>();
+function reviewPlaces(deps: Deps): Promise<ReadonlyMap<string, ReviewPlace>> {
+  const have = placesCache.get(deps);
+  const at = performance.now();
+  if (have && at - have.at < PLACES_TTL_MS) return have.places;
+  const places = catalogStoreOf(deps).read().then(reviewPlacesFrom);
+  placesCache.set(deps, { at, places });
+  places.catch(() => placesCache.delete(deps));
+  return places;
+}
+
+/** The deps of the stream review's decisions (SPEC-21b): the admin block, the agent API and the worker share them. */
+export function reviewDepsOf(deps: Deps): ReviewDeps {
+  return { ...sourcesDepsOf(deps), places: () => reviewPlaces(deps) };
+}
+
+/**
+ * The judges of this environment (SPEC-21b): the cloud agent (`T2F_STREAM_REVIEW_FIRE_URL` + `_TOKEN`) and the API
+ * reserve (`T2F_ANTHROPIC_API_KEY`). The `test` class never builds a real one; without either the owner decides alone.
+ */
+export function reviewJudgesOf(deps: Deps): Pick<ReviewWorkerDeps, 'cloud' | 'api'> {
+  const v = deps.env.vars;
+  if (deps.env.class === 'test') return {};
+  const [url, token, apiKey] = [v.T2F_STREAM_REVIEW_FIRE_URL, v.T2F_STREAM_REVIEW_FIRE_TOKEN, v.T2F_ANTHROPIC_API_KEY];
+  return {
+    ...(url && token ? { cloud: createCloudFire({ url: String(url), token: String(token) }) } : {}),
+    ...(apiKey
+      ? {
+          api: {
+            judge: createApiJudge({ apiKey: String(apiKey), model: String(v.T2F_CLAUDE_REVIEW_MODEL ?? CLAUDE_REVIEW_MODEL) }),
+            picture: createPictureSource(),
+            dailyCalls: Number(v.T2F_CLAUDE_REVIEW_DAILY ?? 1_500),
+          },
+        }
+      : {}),
+  };
+}
+
+/** The review worker of the process deps; the chat is the one of the alarms (`telegramRoute`). `overrides` is for tests. */
+export function streamsReviewOf(deps: Deps, overrides: Partial<ReviewWorkerDeps> = {}): ReviewWorker | undefined {
+  const live = deps.live;
+  if (!live?.statuses) return undefined;
+  const route = telegramRoute(deps.env.class, deps.env.vars, isLoopbackUrl);
+  const telegram =
+    'disabled' in route ? {} : { telegram: { api: createReviewTelegram({ apiBase: route.apiBase, token: String(deps.env.vars.T2F_TELEGRAM_BOT_TOKEN).trim(), log: deps.log }), chatId: route.chatId } };
+  return createReviewWorker({ ...reviewDepsOf(deps), lease: live.lease, adminUrl: reviewAdminUrl(deps), ...telegram, ...reviewJudgesOf(deps), ...overrides });
+}
+
+/** The review tickers of one process (SPEC-21b): the pass and the long poll of the owner's taps. Failures: code only. */
+export function startStreamsReview(deps: Deps): Ticker | undefined {
+  const worker = streamsReviewOf(deps);
+  if (!worker) return undefined;
+  const onError = (err: unknown) => {
+    const code = typeof err === 'object' && err !== null ? (err as { code?: unknown }).code : undefined;
+    deps.alarm.raise({ level: 'log', source: 'live', code: 'review_tick_failed', details: { pgCode: typeof code === 'string' ? code : 'unknown' } });
+  };
+  const pass = startTicker({ tick: () => worker.tick(), onError, intervalMs: REVIEW_PASS_MS });
+  const poll = startTicker({ tick: () => worker.poll(), onError, intervalMs: 1_000 });
+  return {
+    async stop() {
+      await worker.release().catch(() => {});
+      await Promise.all([pass.stop(), poll.stop()]);
     },
   };
 }
@@ -1120,6 +1199,7 @@ export function startProcessBackground(): void {
     g[LIVE_POLLER_KEY] ??= startLivePoller(getDeps());
     g[LIVE_VIEWERS_KEY] ??= startViewersTicker(getDeps());
     g[STREAMS_WATCH_KEY] ??= startStreamsWatch(getDeps());
+    g[STREAMS_REVIEW_KEY] ??= startStreamsReview(getDeps());
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
     g[PAYMENTS_TICKER_KEY] ??= startPaymentsTicker(getDeps());

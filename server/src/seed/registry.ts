@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CountriesFileSchema, ScheduleFileSchema } from '@time2fest/contracts/schemas';
 import { fromData, prelaunchOf, URL_SLUGS_FILE, type CatalogCollection } from '../domain/catalog/fromData';
-import { chainsFromData } from '../live/import';
+import { chainsFromData, fitPlaces } from '../live/import';
 import { assertRegistry } from '../platform/registry';
 
 /** A source the seed may read (AC-45). */
@@ -103,7 +103,7 @@ const streamSourcesRow: SeedRow = {
   naturalKey: 'sourceId',
   source: 'data/streams.json',
   async rows() {
-    return chainsFromData(readData('streams.json')).map((s) => ({
+    return fitPlaces(chainsFromData(readData('streams.json'))).map((s) => ({
       ...s,
       startsAt: isoOf(s.startsAt),
       lastChecked: isoOf(s.lastChecked),

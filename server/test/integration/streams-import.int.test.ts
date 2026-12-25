@@ -35,9 +35,18 @@ describe('import channels', { timeout: 300_000 }, () => {
     const base = JSON.parse(fs.readFileSync(path.join(dataDir, name), 'utf8')) as Record<string, unknown>;
     return { ...base, blacklist };
   };
-  const run = (apply: boolean, blacklist: { channelId: string; reason: string }[] = []) => {
+  /** The first list alone; the world list has its own test. */
+  const run = (apply: boolean, blacklist: { channelId: string; reason: string }[] = [], world = false) => {
     if (!row) throw new Error('registry: no channels row');
-    return row.run({ apply, deps, readSource: fileWith(blacklist) });
+    const read = fileWith(blacklist);
+    return row.run({
+      apply,
+      deps,
+      readSource: (name: string) => {
+        if (name === 'stream-channels-world.json' && !world) throw new Error('left out');
+        return read(name);
+      },
+    });
   };
   const wipe = async () => {
     for (const collection of ['stream-channels', 'stream-candidates'] as const) {
@@ -122,6 +131,27 @@ describe('import channels', { timeout: 300_000 }, () => {
     // An import without that entry never unsets it.
     await run(true);
     expect((await one(BL_ID)).blacklisted).toBe(true);
+  });
+
+  it('SPEC-21b: the world list of thousands goes in fast with a short report; a second apply changes nothing', async () => {
+    const total = real.channels.length + (JSON.parse(fs.readFileSync(path.join(dataDir, 'stream-channels-world.json'), 'utf8')) as { channels: unknown[] }).channels.length;
+    const journal = await journalRows();
+    const from = performance.now();
+    const first = await run(true, [], true);
+    const took = performance.now() - from;
+    expect(first.code).toBe(0);
+    expect(first.lines).toContain(`add: ${total}`);
+    expect(first.lines.length).toBeLessThan(150);
+    expect(await count('stream-channels')).toBe(total);
+    expect(await count('stream-channels', { priority: { equals: 4 } })).toBe(total - real.channels.length);
+    expect(await journalRows()).toBe(journal + 1);
+    expect(took).toBeLessThan(60_000);
+    const again = await run(true, [], true);
+    expect(again.lines).toEqual(expect.arrayContaining(['add: 0', 'change: 0', `same: ${total}`]));
+    // The minute pass reads the first list only, and the push asks a bounded number, the soonest place first.
+    const store = createPayloadStreamsStore({ payload: payloadOf(deps), clock: deps.clock });
+    expect(await store.watchedCount()).toBeLessThanOrEqual(real.channels.length);
+    expect((await store.channels({ state: 'watched', maxPriority: 3 })).length).toBeLessThanOrEqual(real.channels.length);
   });
 
   it('a blacklist entry of the file is added once', async () => {

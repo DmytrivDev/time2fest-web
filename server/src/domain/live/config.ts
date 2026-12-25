@@ -7,7 +7,13 @@
 import { POLL_WINDOW_AFTER, POLL_WINDOW_BEFORE } from '@time2fest/rules/time';
 import { z } from 'zod';
 
-/** A webcam stands behind every other source of its event: its order starts here (SPEC-21b). */
+/**
+ * The tiers of a chain by `order` (SPEC-21b), so an event always has one sensible main source: a celebration shown by a
+ * channel of our list, then one of the push-only list, then one of an unknown person, then ordinary TV, then webcams.
+ */
+export const PUSH_ONLY_ORDER = 50;
+export const UNKNOWN_ORDER = 100;
+export const TV_ORDER = 500;
 export const RESERVE_ORDER = 1_000;
 
 const SEC = 1_000;
@@ -64,6 +70,8 @@ export interface LiveConfig {
   retentionMs: number;
   /** Daily units of the real adapter in `rehearsal` (AC-40). */
   rehearsalDailyUnits: number;
+  /** Daily searches of the real adapter in `rehearsal` (SPEC-21b). */
+  rehearsalDailySearches: number;
   /** UTC days (`MM-DD`, inclusive, may wrap the year) when the real adapter refuses every call in `rehearsal` (AC-40). */
   blackout: { from: string; to: string };
   /** Countries are listed from this many people (В2). */
@@ -71,7 +79,17 @@ export interface LiveConfig {
   // ---- Stream sources (SPEC-21a) ----
   /** Chain ceiling: active sources (videoId, not dead, not hidden) per event ([А1], AC-23). */
   maxSourcesPerEvent: number;
-  /** Channels in the `watched` state at most (AC-6). */
+  /** The places of a country within one midnight (`placeLimits.ts`): cities, and streams of each class in a city. */
+  citiesPerCountry: number;
+  mainPerCity: number;
+  tvPerCity: number;
+  webcamsPerCity: number;
+  /** The stream a country watches is not replaced this long before and after its midnight. */
+  mainFreezeMs: number;
+  /** The first sources of an event are checked every `tickMs`, the rest of an open window this often (SPEC-21b). */
+  fastSourcesPerEvent: number;
+  slowEveryMs: number;
+  /** Channels in the `watched` state at most, without the push-only ones (AC-6). */
   maxWatchedChannels: number;
   /** Daily ceilings of the SPEC-21a request classes, in units, also charged to `queries` ([П-3], AC-24, AC-25). */
   classCeilings: { candidates: number; playlists: number };
@@ -91,6 +109,19 @@ export interface LiveConfig {
   playlistPageSize: number;
   /** The uploads playlist id is refreshed through `channels.list` after this (AC-27). */
   channelRefreshMs: number;
+  /** The searches per channel of SPEC-21a/21b; off since the push says the same at no cost. */
+  channelSearches: boolean;
+  /** The world-wide searches (SPEC-21b, `wideSearch.ts`): per quota day (0 = none), per midnight, and their window. */
+  wideSearchesPerDay: number;
+  wideMaxPerMidnight: number;
+  wideBeforeMs: number;
+  wideUntilMs: number;
+  /** A found stream may be for a midnight this far ahead. */
+  wideAheadMs: number;
+  /** An unknown channel's stream that started earlier than this is no celebration. */
+  wideStartedWithinMs: number;
+  /** Unknown videos asked about per event at most: the best by `rank.ts`, the rest waits. */
+  wideWaitingPerEvent: number;
   /** One lawful search per channel and zone moment in `[moment − searchFromMs; moment − searchToMs]` ([А5]). */
   searchFromMs: number;
   searchToMs: number;
@@ -105,8 +136,13 @@ export interface LiveConfig {
   autoPerChannel: number;
   /** A waiting New Year candidate is looked at again this often close to midnight. */
   recheckEveryMs: number;
-  /** YouTube push subscriptions (SPEC-21b): asked per pass, renewed and repeated after a failure this often. */
+  /** The fresh looks at waiting videos: one call this often at most. */
+  recheckPassMs: number;
+  /** Found videos not checked yet: this many per pass at most (one unit per `batchSize`). */
+  uncheckedPerPass: number;
+  /** YouTube push subscriptions (SPEC-21b): asked per pass, so many at once, renewed and repeated after a failure this often. */
   pushPerPass: number;
+  pushAtOnce: number;
   pushRenewMs: number;
   pushRetryMs: number;
   /** Approve writes the candidate's YouTube fields when its check is not older than this ([А9]). */
@@ -149,11 +185,19 @@ export const LIVE_DEFAULTS: LiveConfig = Object.freeze({
   staleMs: 2 * MIN,
   retentionMs: MAX_RETENTION_MS,
   rehearsalDailyUnits: 1_000,
+  rehearsalDailySearches: 20,
   blackout: Object.freeze({ from: '12-29', to: '01-01' }),
   viewersMinPerCountry: 3,
-  maxSourcesPerEvent: 3,
+  maxSourcesPerEvent: 12,
+  citiesPerCountry: 3,
+  mainPerCity: 1,
+  tvPerCity: 1,
+  webcamsPerCity: 2,
+  mainFreezeMs: 10 * MIN,
+  fastSourcesPerEvent: 2,
+  slowEveryMs: 4 * MIN,
   maxWatchedChannels: 120,
-  classCeilings: Object.freeze({ candidates: 500, playlists: 1_300 }),
+  classCeilings: Object.freeze({ candidates: 2_500, playlists: 1_300 }),
   playlistEveryMs: 6 * HOUR,
   playlistNearEveryMs: 60 * MIN,
   playlistNearBeforeMs: 6 * HOUR,
@@ -164,6 +208,14 @@ export const LIVE_DEFAULTS: LiveConfig = Object.freeze({
   playlistWebcamEveryMs: 4 * HOUR,
   playlistPageSize: 50,
   channelRefreshMs: 30 * DAY,
+  channelSearches: false,
+  wideSearchesPerDay: 95,
+  wideMaxPerMidnight: 12,
+  wideBeforeMs: 45 * MIN,
+  wideUntilMs: 3 * MIN,
+  wideAheadMs: 6 * HOUR,
+  wideStartedWithinMs: 6 * HOUR,
+  wideWaitingPerEvent: 10,
   searchFromMs: 12 * HOUR,
   searchToMs: 2 * HOUR,
   liveSearchFromMs: 40 * MIN,
@@ -173,7 +225,10 @@ export const LIVE_DEFAULTS: LiveConfig = Object.freeze({
   autoLiveBeforeMs: 3 * HOUR,
   autoPerChannel: 2,
   recheckEveryMs: 10 * MIN,
-  pushPerPass: 10,
+  recheckPassMs: 3 * MIN,
+  uncheckedPerPass: 150,
+  pushPerPass: 40,
+  pushAtOnce: 10,
   pushRenewMs: 2 * DAY,
   pushRetryMs: 10 * MIN,
   candidateFreshMs: 5 * MIN,
@@ -217,9 +272,17 @@ const OverrideSchema = z
     /** YouTube API Services policy: never above 30 days (security S12-03). */
     retentionMs: posInt.max(MAX_RETENTION_MS),
     rehearsalDailyUnits: nonNegInt,
+    rehearsalDailySearches: nonNegInt,
     blackout: z.object({ from: monthDay, to: monthDay }).strict(),
     viewersMinPerCountry: posInt,
     maxSourcesPerEvent: posInt,
+    citiesPerCountry: posInt,
+    mainPerCity: posInt,
+    tvPerCity: nonNegInt,
+    webcamsPerCity: nonNegInt,
+    mainFreezeMs: nonNegInt,
+    fastSourcesPerEvent: posInt,
+    slowEveryMs: posInt,
     maxWatchedChannels: nonNegInt,
     classCeilings: z.object({ candidates: nonNegInt, playlists: nonNegInt }).partial().strict(),
     playlistEveryMs: posInt,
@@ -233,6 +296,14 @@ const OverrideSchema = z
     /** YouTube `playlistItems.list` maxResults is at most 50. */
     playlistPageSize: posInt.max(50),
     channelRefreshMs: posInt,
+    channelSearches: z.boolean(),
+    wideSearchesPerDay: nonNegInt,
+    wideMaxPerMidnight: posInt,
+    wideBeforeMs: posInt,
+    wideUntilMs: nonNegInt,
+    wideAheadMs: posInt,
+    wideStartedWithinMs: posInt,
+    wideWaitingPerEvent: nonNegInt,
     searchFromMs: posInt,
     searchToMs: nonNegInt,
     liveSearchFromMs: nonNegInt,
@@ -242,7 +313,10 @@ const OverrideSchema = z
     autoLiveBeforeMs: nonNegInt,
     autoPerChannel: posInt,
     recheckEveryMs: posInt,
+    recheckPassMs: posInt,
+    uncheckedPerPass: posInt,
     pushPerPass: posInt,
+    pushAtOnce: posInt,
     pushRenewMs: posInt,
     pushRetryMs: posInt,
     candidateFreshMs: nonNegInt,

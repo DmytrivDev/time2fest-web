@@ -14,18 +14,22 @@
  * - Approve ([П-5], AC-16 … AC-19, AC-23): the SPEC-12 replace write path with the candidate's YouTube fields.
  * Logs and alarms carry codes and counts only — never a videoId, a channelId or an agent note.
  */
-import { CHANNEL_ID_PATTERN, CHANNEL_PRIORITIES, FOUND_BY, STREAMS_REASON_MAX, VIDEO_ID_PATTERN, type CandidateReason, type CandidateState, type ChannelKind, STREAMS_MODES, type StreamsMode, type ChannelState, type FoundBy } from '@time2fest/contracts';
+import { CHANNEL_ID_PATTERN, FOUND_BY, PUSH_ONLY_PRIORITY, STREAMS_REASON_MAX, VIDEO_ID_PATTERN, type CandidateReason, type CandidateState, type ChannelKind, STREAMS_DECIDERS, STREAMS_MODES, type StreamsDecider, type StreamsMode, type ChannelState, type FoundBy } from '@time2fest/contracts';
 import type { Actor, Journal, RevertHandler, StoredJournalEntry } from '../audit/ports';
-import { RESERVE_ORDER, WEBCAM_KIND } from '../domain/live/autopilot';
-import { agentWithinCeilings, capForAgent, chainFull, isReserve, reserveTaken, checkIsFresh, cheapVerdict, mergeOrigin, transition, type CandidateActor } from '../domain/live/candidates';
-import { canWatchMore } from '../domain/live/channels';
-import type { LiveConfig } from '../domain/live/config';
+import { isTrusted, WEBCAM_KIND } from '../domain/live/autopilot';
+import { agentWithinCeilings, capForAgent, chainFull, checkIsFresh, cheapVerdict, mergeOrigin, orderIn, transition, type CandidateActor, type SourceTier } from '../domain/live/candidates';
+import { canWatchMore, isPushOnly } from '../domain/live/channels';
+import { cityMissing, cityOfVideo, type Cities, type City } from '../domain/live/cities';
+import { UNKNOWN_ORDER, type LiveConfig } from '../domain/live/config';
+import type { LiveEvent } from '../domain/live/moment';
+import { type PlaceContext, type PlaceRequest, type Placement, currentMain, groupOf, placeFor } from '../domain/live/placeLimits';
 import { agentCounterKeys, CEILED_CLASSES, nextDayBoundary, quotaDay, type CallerContext, type CeiledClass } from '../domain/live/quota';
 import type { YoutubeVideoState } from '../domain/live/status';
 import type { EventPublisher } from '../events/ports';
 import type { Alarm, Clock } from '../ports';
 import { candidateView, journalCandidate as appendCandidateRow, STREAMS_CANDIDATE_ACTION } from './candidateJournal';
 import { videoFields } from './candidateFields';
+import { applyLiveAction } from './actions';
 import { checkOf, LIVE_CHANGED_TOPIC, type LiveChangedPayload } from './poller';
 import { countedCall } from './quotaCall';
 import type {
@@ -48,11 +52,12 @@ export const LIVE_APPROVE_ACTION = 'live.approve';
 export const STREAMS_CHANNEL_ACTION = 'streams.channel';
 export const STREAMS_BLACKLIST_ACTION = 'streams.blacklist';
 export const STREAMS_MODE_ACTION = 'streams.mode';
+export const STREAMS_DECIDER_ACTION = 'streams.decider';
 
 const CHANNELS = 'stream-channels';
 const SOURCES = 'stream-sources';
-/** The lowest priority: a channel added without one. */
-const DEFAULT_PRIORITY: number = CHANNEL_PRIORITIES[CHANNEL_PRIORITIES.length - 1] as number;
+/** A channel added without a priority: the last one that is still read. */
+const DEFAULT_PRIORITY: number = PUSH_ONLY_PRIORITY - 1;
 const SYSTEM: Actor = Object.freeze({ kind: 'system', id: 'live-sources', label: 'live-sources' });
 
 export interface SourcesDeps {
@@ -62,6 +67,8 @@ export interface SourcesDeps {
   /** Absent = no YouTube source wired: every check is "not possible" (AC-13), a channel cannot be added. */
   youtube?: VideoStatusSource & ChannelSource & PlaylistSource;
   events: LiveEventSource;
+  /** The cities outside the catalog (`data/cities-world.json`); absent = every stream is the event's own city's. */
+  cities?: Cities;
   journal: Journal;
   publisher: EventPublisher;
   alarm: Alarm;
@@ -144,6 +151,12 @@ export interface AddCandidatesInput {
   eventId?: string;
   evidenceUrl?: string;
   note?: string;
+  /**
+   * SPEC-21b, videos of unknown people: the event of a checked video, or `null` = not worth a row. A video that passes
+   * waits (`new`) with that event until the watch offers the best of the place for a verdict; one that does not (or
+   * could not be checked) is not stored.
+   */
+  decide?: (video: YoutubeVideoState) => string | null;
 }
 
 /** The checks of the new ids of `input` (network, outside any transaction). */
@@ -176,7 +189,9 @@ async function writeAdd(deps: SourcesDeps, tx: Tx, input: AddCandidatesInput, id
     }
     const check = checks.get(videoId) ?? { checked: false };
     const verdict = check.checked ? cheapVerdict(check.video, blacklisted, input.eventId !== undefined) : ({ state: 'new' } as const);
-    const state = input.actor.kind === 'agent' ? capForAgent(verdict.state) : verdict.state;
+    const decided = input.decide && check.checked && check.video && verdict.state !== 'rejected' ? input.decide(check.video) : null;
+    if (input.decide && decided === null) continue;
+    const state = decided !== null ? 'new' : input.actor.kind === 'agent' ? capForAgent(verdict.state) : verdict.state;
     const reason = verdict.state === 'rejected' ? verdict.reason : null;
     const row: StoredCandidate = {
       videoId,
@@ -184,7 +199,7 @@ async function writeAdd(deps: SourcesDeps, tx: Tx, input: AddCandidatesInput, id
       foundBy: [input.origin],
       state,
       reason,
-      eventId: input.eventId ?? null,
+      eventId: decided ?? input.eventId ?? null,
       sourceId: null,
       liveBroadcastContent: null,
       scheduledStartTime: null,
@@ -221,10 +236,23 @@ export async function addCandidates(deps: SourcesDeps, input: AddCandidatesInput
 }
 
 /**
+ * A video a notification named (SPEC-21b): stored unchecked, so the next pass checks many of them in one call. The channel
+ * is known from the notification; every other field comes with the check.
+ */
+export async function addUnchecked(deps: SourcesDeps, videoId: string, channelId: string): Promise<void> {
+  if (!VIDEO_ID_PATTERN.test(videoId) || !CHANNEL_ID_PATTERN.test(channelId)) return;
+  const input: AddCandidatesInput = { videoIds: [videoId], origin: 'playlist', actor: SYSTEM };
+  await deps.live.inTransaction(null, async (tx) => {
+    const [added] = await writeAdd(deps, tx, input, input.videoIds, new Map());
+    if (added?.created) await deps.streams.saveCandidate(tx, { videoId, channelId }, byOf(SYSTEM), deps.clock.now());
+  });
+}
+
+/**
  * Checks the candidates left unchecked (AC-13: `new` / `proposed` with an empty `checkedAt`) when the class allows
  * it; a check that fails keeps them as they are. Returns how many were checked.
  */
-export async function retryUnchecked(deps: SourcesDeps, limit = deps.cfg.batchSize): Promise<number> {
+export async function retryUnchecked(deps: SourcesDeps, limit = deps.cfg.uncheckedPerPass): Promise<number> {
   const waiting = (await deps.streams.candidates({ states: ['new', 'proposed'] })).filter((c) => c.checkedAt === null).slice(0, limit);
   if (waiting.length === 0) return 0;
   const checks = await checkIds(
@@ -283,6 +311,42 @@ export async function recheckCandidates(deps: SourcesDeps, videoIds: readonly st
   });
 }
 
+/**
+ * The server puts a found video into the queue of verdicts with its likeliest event (SPEC-21b): `new` → `proposed`, or an
+ * event for one proposed without it. Only what the owner has not touched since the caller looked.
+ */
+export async function suggestCandidates(deps: SourcesDeps, picks: readonly { candidate: StoredCandidate; eventId: string; city?: City | null }[]): Promise<number> {
+  if (picks.length === 0) return 0;
+  return deps.live.inTransaction(null, async (tx) => {
+    const now = deps.clock.now();
+    let moved = 0;
+    for (const { candidate, eventId, city } of picks) {
+      const [have] = await deps.streams.candidates({ videoIds: [candidate.videoId] }, tx);
+      if (!have || have.state !== candidate.state || have.stateChangedBy !== candidate.stateChangedBy || have.eventId !== candidate.eventId) continue;
+      if (have.state !== 'proposed' && !transition(have.state, 'proposed', 'server').ok) continue;
+      const next: StoredCandidate = { ...have, state: 'proposed', eventId };
+      await deps.streams.saveCandidate(tx, { videoId: have.videoId, state: 'proposed', eventId, city: city ? { key: city.key, name: city.name } : null }, byOf(SYSTEM), now);
+      await journalCandidate(deps, tx, SYSTEM, have, next, null);
+      moved += 1;
+    }
+    return moved;
+  });
+}
+
+/** A better video took their place in the queue of verdicts (SPEC-21b): they wait again. Nobody has looked at them yet. */
+export async function stepBackCandidates(deps: SourcesDeps, candidates: readonly StoredCandidate[]): Promise<void> {
+  if (candidates.length === 0) return;
+  await deps.live.inTransaction(null, async (tx) => {
+    const now = deps.clock.now();
+    for (const c of candidates) {
+      const [have] = await deps.streams.candidates({ videoIds: [c.videoId] }, tx);
+      if (!have || have.state !== 'proposed' || have.askedAt || have.review || have.stateChangedBy !== c.stateChangedBy || !transition('proposed', 'new', 'server').ok) continue;
+      await deps.streams.saveCandidate(tx, { videoId: have.videoId, state: 'new' }, byOf(SYSTEM), now);
+      await journalCandidate(deps, tx, SYSTEM, have, { ...have, state: 'new' }, null);
+    }
+  });
+}
+
 // ---- the mode (SPEC-21b) ----
 
 /** The owner sets the mode of the search; one journal row, nothing already published changes. */
@@ -315,6 +379,31 @@ export interface ChannelFieldsInput {
   zones?: string[];
   priority?: number;
 }
+
+/** Who decides about waiting videos (owner only): one journal row when it changes. */
+export async function setStreamsDecider(deps: SourcesDeps, input: { decider: StreamsDecider; actor: Actor }): Promise<SourcesResult<{ decider: StreamsDecider; before: StreamsDecider }>> {
+  if (input.actor.kind !== 'owner') return no('forbidden');
+  if (!STREAMS_DECIDERS.includes(input.decider)) return no('invalid', 'decider');
+  return deps.live.inTransaction(null, async (tx) => {
+    const before = await deps.streams.decider(tx);
+    if (before !== input.decider) {
+      await deps.streams.setDecider(tx, input.decider);
+      await deps.journal.append(tx, {
+        actor: input.actor,
+        action: STREAMS_DECIDER_ACTION,
+        target: { collection: 'admin-settings', id: 'streams-decider' },
+        at: deps.clock.now(),
+        before: { decider: before },
+        after: { decider: input.decider },
+        revertOf: null,
+      });
+    }
+    return ok({ decider: input.decider, before });
+  });
+}
+
+/** Takes one of the `maxWatchedChannels` places (the push-only channels cost no quota and take none). */
+const holdsPlace = (c: Pick<StoredStreamChannel, 'state' | 'priority'>): boolean => c.state === 'watched' && !isPushOnly(c);
 
 const channelView = (c: Pick<StoredStreamChannel, 'channelId' | 'name' | 'kind' | 'zones' | 'priority' | 'state'>) => ({
   channelId: c.channelId,
@@ -350,7 +439,8 @@ export async function addChannel(deps: SourcesDeps, input: { channelId: string; 
   const [have] = await deps.streams.channels({ channelIds: [channelId] });
   if (have) return ok({ channelId, state: have.state, created: false, added: 0 });
   const watched = actor.kind === 'owner';
-  if (watched && !canWatchMore(await deps.streams.watchedCount(), deps.cfg)) return no('limit');
+  const limited = watched && !isPushOnly({ priority: input.fields?.priority ?? DEFAULT_PRIORITY });
+  if (limited && !canWatchMore(await deps.streams.watchedCount(), deps.cfg)) return no('limit');
   const youtube = deps.youtube;
   if (!youtube) return no('unavailable');
   const listed = await countedCall(deps, 'playlists', () => youtube.channels([channelId]));
@@ -367,7 +457,7 @@ export async function addChannel(deps: SourcesDeps, input: { channelId: string; 
   return deps.live.inTransaction(null, async (tx) => {
     const [raced] = await deps.streams.channels({ channelIds: [channelId] }, tx);
     if (raced) return ok({ channelId, state: raced.state, created: false, added: 0 });
-    if (watched && !canWatchMore(await deps.streams.watchedCount(tx), deps.cfg)) return no<ChannelOutcome>('limit');
+    if (limited && !canWatchMore(await deps.streams.watchedCount(tx), deps.cfg)) return no<ChannelOutcome>('limit');
     const f = input.fields ?? {};
     const row: StoredStreamChannel = {
       channelId,
@@ -482,7 +572,7 @@ async function setChannel(deps: SourcesDeps, channelId: string, actor: Actor, ch
     const next = change(have);
     if (next === null) return no<ChannelOutcome>('invalid-state');
     if (JSON.stringify(channelView(next)) === JSON.stringify(channelView(have))) return ok({ channelId, state: have.state, created: false, added: 0 });
-    if (next.state === 'watched' && have.state !== 'watched' && !canWatchMore(await deps.streams.watchedCount(tx), deps.cfg)) return no<ChannelOutcome>('limit');
+    if (holdsPlace(next) && !holdsPlace(have) && !canWatchMore(await deps.streams.watchedCount(tx), deps.cfg)) return no<ChannelOutcome>('limit');
     const row = { ...next, adminEditedAt: deps.clock.now() };
     await deps.streams.saveChannel(tx, row);
     await journalChannel(deps, tx, actor, have, row);
@@ -601,11 +691,20 @@ export interface ApproveOutcome {
   version: number;
   /** A `videos.list` was made because the candidate's check was older than `candidateFreshMs` (AC-17). */
   rechecked: boolean;
+  /** The title of what was taken off to make room (`makeRoom`). */
+  replaced?: string;
 }
 
 /** The source id of an approved candidate: one per event and video (`src_<event>_<videoId>`, like `data/streams.json`). */
 export function approvedSourceId(eventId: string, videoId: string): string {
   return `src_${eventId.replace(/^evt_/, '')}_${videoId}`;
+}
+
+/** The tier of a channel's video in the chain. */
+export function tierOf(channel: StoredStreamChannel | undefined): SourceTier {
+  if (channel?.kind === WEBCAM_KIND) return 'webcam';
+  if (!channel || !isTrusted(channel)) return 'unknown';
+  return isPushOnly(channel) ? 'push-only' : 'known';
 }
 
 const SOURCE_KINDS: ReadonlySet<string> = new Set(['webcam', 'tv']);
@@ -621,17 +720,70 @@ function videoOf(c: StoredCandidate): YoutubeVideoState {
   };
 }
 
+/** A source leaves its place for a better one (`placeLimits.ts`): its video waits again, one without a candidate is hidden. */
+async function takeOut(deps: SourcesDeps, tx: Tx, source: LiveSource): Promise<void> {
+  const { sourceId, eventId } = source;
+  const [candidate] = await deps.streams.candidates({ sourceIds: [sourceId], states: ['approved', 'active'] }, tx);
+  if (candidate) return revertApproval(deps, tx, SYSTEM, candidate, { videoId: candidate.videoId, sourceId, eventId, state: 'proposed', previousEventId: eventId }, null);
+  const result = await applyLiveAction({ ...deps, store: deps.live }, tx, SYSTEM, { action: 'hide', eventId, sourceId, reason: 'place-taken' });
+  if (!result.ok) throw new Error(`streams: no place, ${result.reason}`);
+}
+
+/** The order a new video of this tier begins with: enough to know its class and whose it is. */
+export const firstOrder = (tier: SourceTier): number => orderIn(tier, []);
+
+/**
+ * The sources of the country's events at one midnight, and which of them the owner added by hand: his own link, or a source
+ * without a candidate he added or edited. His yes to a video the server found does not make it his.
+ */
+export async function placesAt(deps: SourcesDeps, eventIds: readonly string[], tx?: Tx): Promise<{ sources: LiveSource[]; shown: StoredCandidate[]; byHand: Set<string> }> {
+  const sources = await deps.live.sources({ eventIds }, tx);
+  const shown = sources.length ? await deps.streams.candidates({ sourceIds: sources.map((s) => s.sourceId), states: ['approved', 'active'] }, tx) : [];
+  return { sources, shown, byHand: new Set(sources.filter((s) => { const c = shown.find((x) => x.sourceId === s.sourceId); return c ? c.foundBy.includes('owner') : s.adminEdited === true; }).map((s) => s.sourceId)) };
+}
+
+/** The context of `placeFor` for these sources. */
+export const placeContext = (deps: SourcesDeps, events: readonly LiveEvent[], byHand: ReadonlySet<string>): PlaceContext => ({
+  events,
+  byHand,
+  population: (key) => deps.cities?.byKey(key)?.pop ?? 0,
+  now: deps.clock.now(),
+  cfg: deps.cfg,
+});
+
+/** The city of a candidate at its event: its title's, else its channel's own, else the one the judge saw (`city`). */
+export const cityOf = (deps: SourcesDeps, c: Pick<StoredCandidate, 'title' | 'channelTitle' | 'eventId' | 'city'>, channel: Pick<StoredStreamChannel, 'name'> | null | undefined, events: readonly LiveEvent[]): City | null => {
+  const event = events.find((e) => e.eventId === c.eventId);
+  if (!event) return null;
+  const texts = [c.title, channel?.name ?? c.channelTitle];
+  const seen = c.city ? (deps.cities?.byKey(c.city.key) ?? null) : null;
+  return cityOfVideo(deps.cities, texts, event, events) ?? (seen && seen.iso === event.country && cityMissing(deps.cities, texts, event, events) ? seen : null);
+};
+
+/** The place of a candidate under the owner's limits; one stranger's channel shows one stream of an event. */
+async function placeOfCandidate(deps: SourcesDeps, c: StoredCandidate, channel: StoredStreamChannel | undefined, events: readonly LiveEvent[], tx?: Tx): Promise<Placement<LiveSource> & { city: City | null }> {
+  const eventId = c.eventId as string;
+  const city = cityOf(deps, c, channel, events);
+  const { sources, shown, byHand } = await placesAt(deps, groupOf(events, eventId).map((e) => e.eventId), tx);
+  const tier = tierOf(channel);
+  if (tier === 'unknown' && c.channelId !== null && shown.some((x) => x.channelId === c.channelId && x.eventId === eventId)) return { ok: false, city };
+  return { ...placeFor({ eventId, city, order: firstOrder(tier) }, sources, placeContext(deps, events, byHand)), city };
+}
+
 /**
  * The owner approves a candidate for an event ([П-5]): a fresh check (≤ `candidateFreshMs`) is written into the new
  * source with its fetch time, else exactly one `videos.list` of the id runs first (a refused or failed call queues the
  * usual ad-hoc check instead). In ONE transaction: the source after the event's last one, version + 1, one
  * `live.approve` row, one `live.changed`, the candidate `approved` with its event and source. A second approve is
  * `invalid-state`; a chain with `maxSourcesPerEvent` active sources is `chain-full` with nothing written.
- * A video of a webcam channel is the event's reserve (SPEC-21b): it goes behind every other source, one per event.
+ * Its place in the chain is by who shows it (SPEC-21b, `orderIn`): a channel of our list, the push-only list, an unknown
+ * person, a webcam; so an official celebration found late still becomes the main one.
+ * The owner's own yes passes the limits of a place; only the whole chain can be full for it. With `makeRoom` the weakest
+ * source of a stranger leaves in the same transaction when the place or the chain is full (`replaced`, `leavesFor`).
  * `auto` = the autopilot approves (actor system): only a fresh check that still fits is published, and only while the
  * mode is `auto` — read again inside the transaction, so «стоп» wins over a pass already running.
  */
-export async function approveCandidate(deps: SourcesDeps, input: { videoId: string; eventId: string; actor: Actor; reason?: string; auto?: boolean }): Promise<SourcesResult<ApproveOutcome>> {
+export async function approveCandidate(deps: SourcesDeps, input: { videoId: string; eventId: string; actor: Actor; reason?: string; auto?: boolean; judge?: boolean; makeRoom?: boolean }): Promise<SourcesResult<ApproveOutcome>> {
   const auto = input.auto === true;
   if (input.actor.kind !== (auto ? 'system' : 'owner')) return no('forbidden');
   const mover: CandidateActor = auto ? 'auto' : 'owner';
@@ -642,9 +794,16 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
   if (!first) return no('not-found');
   if (!transition(first.state, 'approved', mover).ok) return no('invalid-state');
   if (!(await deps.events.events()).some((e) => e.eventId === input.eventId)) return no('not-found', 'event');
-  const isWebcam = async (channelId: string | null, tx?: Tx) => channelId !== null && (await deps.streams.channels({ channelIds: [channelId] }, tx))[0]?.kind === WEBCAM_KIND;
-  const full = (own: readonly LiveSource[], webcam: boolean) => (webcam ? reserveTaken(own) : chainFull(own, deps.cfg));
-  if (full(await deps.live.sources({ eventIds: [input.eventId] }), await isWebcam(first.channelId))) return no('chain-full');
+  const channelOf = async (channelId: string | null, tx?: Tx): Promise<StoredStreamChannel | undefined> => (channelId ? (await deps.streams.channels({ channelIds: [channelId] }, tx))[0] : undefined);
+  /** The limits of a place bind the server only; the owner's own yes is stopped by the whole chain alone. */
+  const full = (own: readonly LiveSource[], tier: SourceTier) => tier !== 'webcam' && chainFull(own, deps.cfg);
+  const events = await deps.events.events();
+  const place = (c: StoredCandidate, channel: StoredStreamChannel | undefined, tx?: Tx) => placeOfCandidate(deps, { ...c, eventId: input.eventId }, channel, events, tx);
+  const firstChannel = await channelOf(first.channelId);
+  const firstTier = tierOf(firstChannel);
+  // The autopilot never publishes an unknown person's video by itself; the judge may (`judge`).
+  if (auto && !input.judge && firstTier === 'unknown') return no('forbidden', 'unknown-channel');
+  if (auto ? !(await place(first, firstChannel)).ok : !input.makeRoom && full(await deps.live.sources({ eventIds: [input.eventId] }), firstTier)) return no('chain-full');
 
   let fresh: { video: YoutubeVideoState | null; at: number } | null = null;
   let rechecked = false;
@@ -665,16 +824,34 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
     const [have] = await deps.streams.candidates({ videoIds: [input.videoId] }, tx);
     if (!have) return no<ApproveOutcome>('not-found');
     if (!transition(have.state, 'approved', mover).ok) return no<ApproveOutcome>('invalid-state');
-    if (auto && (await deps.streams.mode(tx)) !== 'auto') return no<ApproveOutcome>('forbidden', 'mode');
-    const own = await deps.live.sources({ eventIds: [input.eventId] }, tx);
-    const webcam = await isWebcam(have.channelId, tx);
-    if (full(own, webcam)) return no<ApproveOutcome>('chain-full');
+    // The judge's yes (`judge`) acts in the setting `night` and in every mode but `off`; the autopilot in `auto` only.
+    if (auto) {
+      const mode = await deps.streams.mode(tx);
+      if (input.judge ? mode === 'off' || (await deps.streams.decider(tx)) !== 'night' : mode !== 'auto') return no<ApproveOutcome>('forbidden', 'mode');
+    }
+    let own = await deps.live.sources({ eventIds: [input.eventId] }, tx);
+    const channel = await channelOf(have.channelId, tx);
+    const tier = tierOf(channel);
+    const spot = await place(have, channel, tx);
+    let replaced: string | undefined;
+    if (auto) {
+      if (!spot.ok) return no<ApproveOutcome>('chain-full');
+      for (const s of spot.out) await takeOut(deps, tx, s);
+      own = own.filter((s) => !spot.out.some((o) => o.sourceId === s.sourceId));
+    }
+    if (!auto && input.makeRoom) {
+      const there = await placesAt(deps, groupOf(events, input.eventId).map((e) => e.eventId), tx);
+      const out = leavesFor(deps, { eventId: input.eventId, city: spot.city, order: firstOrder(tier) }, there, events, (rest) => full(rest.filter((s) => s.eventId === input.eventId), tier));
+      for (const s of out) await takeOut(deps, tx, s);
+      own = own.filter((s) => !out.some((o) => o.sourceId === s.sourceId));
+      const [gone] = out;
+      if (gone) replaced = there.shown.find((c) => c.sourceId === gone.sourceId)?.title ?? gone.name ?? gone.videoId ?? gone.sourceId;
+    }
+    if (full(own, tier)) return no<ApproveOutcome>('chain-full');
     const sourceId = approvedSourceId(input.eventId, input.videoId);
     const [taken] = await deps.live.sources({ sourceIds: [sourceId] }, tx);
     if (taken) return no<ApproveOutcome>('invalid', 'source-exists');
-    const [channel] = have.channelId ? await deps.streams.channels({ channelIds: [have.channelId] }, tx) : [];
-    const peers = own.filter((s) => isReserve(s) === webcam);
-    const order = peers.length ? Math.max(...peers.map((s) => s.order)) + 1 : webcam ? RESERVE_ORDER : 0;
+    const order = orderIn(tier, own);
     await deps.live.insertSource(tx, {
       sourceId,
       eventId: input.eventId,
@@ -683,6 +860,8 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
       status: 'possible',
       adminEditedAt: now,
       ...(channel ? { name: channel.name, kind: SOURCE_KINDS.has(channel.kind) ? channel.kind : 'main' } : {}),
+      // «Барселона · betevé»: the event is Madrid's, the stream is not.
+      ...(spot.city ? { city: { key: spot.city.key, name: spot.city.name }, name: [spot.city.name.uk, channel?.name].filter(Boolean).join(' · ') } : {}),
     });
     if (fresh) {
       const [inserted] = await deps.live.sources({ sourceIds: [sourceId] }, tx);
@@ -703,8 +882,36 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
     });
     const payload: LiveChangedPayload = { version, eventIds: [input.eventId] };
     await deps.publisher.publish(tx, LIVE_CHANGED_TOPIC, payload);
-    return ok({ videoId: input.videoId, eventId: input.eventId, sourceId, version, rechecked });
+    return ok({ videoId: input.videoId, eventId: input.eventId, sourceId, version, rechecked, ...(replaced !== undefined ? { replaced } : {}) });
   });
+}
+
+/**
+ * What leaves for a video the owner said yes to: what `placeFor` would take off, else the weakest stranger's source whose
+ * leaving frees the place, and one of the same event more while the chain is full. Never what the owner added or what the
+ * country watches now; when nobody fits, nothing leaves and the video stands beside the others.
+ */
+function leavesFor(
+  deps: SourcesDeps,
+  ask: PlaceRequest,
+  there: { sources: readonly LiveSource[]; byHand: ReadonlySet<string> },
+  events: readonly LiveEvent[],
+  chainIsFull: (rest: readonly LiveSource[]) => boolean,
+): LiveSource[] {
+  const ctx = placeContext(deps, events, there.byHand);
+  const group = groupOf(events, ask.eventId);
+  const near = group.some((e) => Math.abs(ctx.now - e.moment) <= deps.cfg.mainFreezeMs);
+  const watched = near ? currentMain(there.sources, group) : undefined;
+  const weak = there.sources.filter((s) => !!s.videoId && (s.order ?? 0) >= UNKNOWN_ORDER && s !== watched && !there.byHand.has(s.sourceId)).sort((a, b) => (b.order ?? 0) - (a.order ?? 0));
+  const place = placeFor(ask, there.sources, ctx);
+  const one = place.ok ? undefined : weak.find((s) => placeFor(ask, there.sources.filter((x) => x !== s), ctx).ok);
+  const out = place.ok ? [...place.out] : one ? [one] : [];
+  const rest = there.sources.filter((s) => !out.includes(s));
+  if (chainIsFull(rest)) {
+    const last = weak.find((s) => s.eventId === ask.eventId && !out.includes(s) && !chainIsFull(rest.filter((x) => x !== s)));
+    if (last) out.push(last);
+  }
+  return out;
 }
 
 // ---- revert (AC-2, AC-8, AC-19) ----
@@ -777,7 +984,7 @@ async function revertOne(deps: SourcesDeps, tx: Tx, entry: StoredJournalEntry, a
 }
 
 /** The source leaves the chain, version + 1, one `live.changed`, the candidate's previous state, one journal row. */
-async function revertApproval(
+export async function revertApproval(
   deps: SourcesDeps,
   tx: Tx,
   actor: Actor,

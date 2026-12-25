@@ -29,5 +29,10 @@ export const streamCandidates: CollectionConfig = {
     { name: 'note', type: 'text' },
     { name: 'autoPublished', type: 'checkbox', defaultValue: false },
     { name: 'askedAt', type: 'date' },
+    { name: 'channelTitle', type: 'text' },
+    { name: 'startedAt', type: 'date' },
+    { name: 'viewers', type: 'number' },
+    { name: 'city', type: 'json' },
+    { name: 'review', type: 'json' },
   ],
 };

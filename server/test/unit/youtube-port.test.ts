@@ -108,7 +108,7 @@ describe.each(adapters)('video status port: %s', (_name, make) => {
     const c = (await (await fetch(`${fake.url}/_control/calls`)).json()) as { calls: { path: string; part: string | null; fields: string | null; params: Record<string, string> }[] };
     const by = (p: string) => c.calls.find((x) => x.path === p);
     expect(by('/youtube/v3/videos')).toMatchObject({ part: VIDEO_PARTS, fields: VIDEO_FIELDS });
-    expect(by('/youtube/v3/videos')?.fields).toContain('snippet(channelId,title,liveBroadcastContent)');
+    expect(by('/youtube/v3/videos')?.fields).toContain('snippet(channelId,channelTitle,title,liveBroadcastContent)');
     expect(by('/youtube/v3/channels')).toMatchObject({ part: 'contentDetails', fields: 'items(id,contentDetails/relatedPlaylists/uploads)' });
     expect(by('/youtube/v3/playlistItems')).toMatchObject({ part: 'contentDetails', fields: 'items/contentDetails/videoId', params: { playlistId: 'UUplaylist1', maxResults: '50' } });
     expect(by('/youtube/v3/search')).toMatchObject({

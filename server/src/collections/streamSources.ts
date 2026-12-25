@@ -43,6 +43,7 @@ export const streamSources: CollectionConfig = {
     { name: 'rights', type: 'textarea' },
     { name: 'evidence', type: 'textarea' },
     { name: 'geo', type: 'json' },
+    { name: 'city', type: 'json' },
     { name: 'adminEditedAt', type: 'date' },
   ],
 };

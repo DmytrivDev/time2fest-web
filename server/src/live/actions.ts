@@ -15,7 +15,8 @@
  */
 import { LIVE_REASON_MAX, type LiveActionBody } from '@time2fest/contracts';
 import type { Actor, Journal, RevertHandler, StoredJournalEntry } from '../audit/ports';
-import { chainFull } from '../domain/live/candidates';
+import { chainFull, orderIn } from '../domain/live/candidates';
+import { PUSH_ONLY_ORDER } from '../domain/live/config';
 import { servedStatus, SOURCE_OVERRIDES, type SourceOverride, type ZoneLive } from '../domain/live/chain';
 import { QUOTA_BUCKETS, type LiveConfig, type QuotaBucket } from '../domain/live/config';
 import { isWindowOpen, windowOf, type LiveEvent } from '../domain/live/moment';
@@ -130,7 +131,7 @@ async function setHidden(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId: st
   return { ok: true, version, changed: true };
 }
 
-/** Writes the orders of an event's sources (main: AC-53, and its revert). */
+/** Writes the orders of an event's sources (main: AC-53, and its revert); a moved source is the owner's, no import moves it back. */
 async function setOrders(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId: string, sourceId: string, next: (sources: LiveSource[]) => Record<string, number>, reason: string, revertOf: string | null): Promise<LiveActionResult> {
   const state = await deps.store.state(t);
   const sources = await deps.store.sources({ eventIds: [eventId] }, t);
@@ -139,7 +140,7 @@ async function setOrders(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId: st
   const orders = next(sources);
   const changed = sources.filter((s) => orders[s.sourceId] !== undefined && orders[s.sourceId] !== s.order);
   if (changed.length === 0) return { ok: true, version: state.version, changed: false };
-  for (const s of changed) await deps.store.editSource(t, s.sourceId, { order: orders[s.sourceId] });
+  for (const s of changed) await deps.store.editSource(t, s.sourceId, { order: orders[s.sourceId], adminEditedAt: deps.clock.now() });
   const after = ordersOf(sources.map((s) => (orders[s.sourceId] !== undefined ? { ...s, order: orders[s.sourceId] as number } : s)));
   const version = await commit(
     deps,
@@ -151,10 +152,10 @@ async function setOrders(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId: st
   return { ok: true, version, changed: true };
 }
 
-/** The chosen source first, the others after it in their order, renumbered 0 … n−1. */
+/** The chosen source first, the others of the first tier after it in their order; the tiers behind stay (SPEC-21b). */
 function mainFirst(sourceId: string) {
   return (sources: LiveSource[]): Record<string, number> => {
-    const rest = [...sources].sort(byOrder).filter((s) => s.sourceId !== sourceId);
+    const rest = [...sources].sort(byOrder).filter((s) => s.sourceId !== sourceId && s.order < PUSH_ONLY_ORDER);
     return Object.fromEntries([sourceId, ...rest.map((s) => s.sourceId)].map((id, i) => [id, i]));
   };
 }
@@ -205,7 +206,7 @@ async function setZone(deps: LiveActionsDeps, t: Tx, actor: Actor, zoneId: strin
 
 /**
  * Replace by videoId (AC-55): an existing source of the event takes the new video in place, otherwise a new source is
- * added after the event's last one; either way `possible`, unverified (YouTube fields cleared, so it is served only
+ * added after the event's last celebration, before TV and webcams; either way `possible`, unverified (YouTube fields cleared, so it is served only
  * after its check), `adminEditedAt` set, and ONE ad-hoc check queued in the same transaction.
  */
 async function replaceSource(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId: string, sourceId: string, videoId: string, reason: string, revertOf: string | null): Promise<LiveActionResult> {
@@ -224,7 +225,7 @@ async function replaceSource(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId
   } else {
     // SPEC-21a AC-23: a new source beyond `maxSourcesPerEvent` active ones is refused, nothing written.
     if (chainFull(own, deps.cfg)) return refuse('invalid', 'chain-full');
-    const order = own.length ? Math.max(...own.map((s) => s.order)) + 1 : 0;
+    const order = orderIn('known', own);
     await deps.store.insertSource(t, { sourceId, eventId, videoId, order, status: 'possible', adminEditedAt: now });
   }
   await deps.store.addPendingCheck({ sourceId, at: now }, t);

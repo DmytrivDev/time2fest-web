@@ -27,10 +27,11 @@ function stubFetch(status: number, body: unknown) {
 }
 
 describe('YouTube adapter per class', () => {
-  it('test and rehearsal stay fake (AC-39), production is real', () => {
-    expect(youtubeAdapterFor('test')).toBe('fake');
-    expect(youtubeAdapterFor('rehearsal')).toBe('fake');
-    expect(youtubeAdapterFor('production')).toBe('real');
+  it('test is always fake (AC-39), rehearsal is real only with the key (SPEC-21b), production is real', () => {
+    expect(youtubeAdapterFor('test', { T2F_YOUTUBE_API_KEY: KEY })).toBe('fake');
+    expect(youtubeAdapterFor('rehearsal', {})).toBe('fake');
+    expect(youtubeAdapterFor('rehearsal', { T2F_YOUTUBE_API_KEY: KEY })).toBe('real');
+    expect(youtubeAdapterFor('production', {})).toBe('real');
   });
 
   it('production with the key: the real source, the key in the header, the default base URL', async () => {

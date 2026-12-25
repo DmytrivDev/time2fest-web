@@ -2,7 +2,7 @@
  * Channel watch rules of the stream sources (SPEC-21a [А4], [А5], AC-6, AC-26 … AC-28), ring 1 — pure: time and
  * configuration are parameters, no I/O, no clock. Only `watched` channels off the blacklist are read or searched.
  */
-import type { ChannelState } from '@time2fest/contracts';
+import { PUSH_ONLY_PRIORITY, type ChannelState } from '@time2fest/contracts';
 import type { LiveConfig } from './config';
 
 /** A channel as the watch pass reads it (times as epoch ms, absent = `null`). */
@@ -22,7 +22,9 @@ export interface ZoneMoment {
   moment: number;
 }
 
-const watchable = (c: WatchChannel): boolean => c.state === 'watched' && c.blacklisted !== true;
+/** A push-only channel (SPEC-21b) is never read, refreshed or searched: its notifications are all we take. */
+export const isPushOnly = (c: Pick<WatchChannel, 'priority'>): boolean => (c.priority ?? 0) >= PUSH_ONLY_PRIORITY;
+const watchable = (c: WatchChannel): boolean => c.state === 'watched' && c.blacklisted !== true && !isPushOnly(c);
 
 /** `now` is inside `[moment − playlistNearBefore; moment + playlistNearAfter)` of one of the channel's zone moments. */
 export function nearMidnight(moments: readonly number[], now: number, cfg: LiveConfig): boolean {

@@ -6,7 +6,8 @@
  * overlaps itself.
  * - Every pass: the queued ad-hoc checks (AC-43): an id already asked in the current status cycle or checked less
  *   than one cycle ago is not asked again; the ad-hoc ceiling refuses the rest without a call (AC-44).
- * - Every `tickMs`: one merged cycle over the open windows (hidden events excluded, AC-10, AC-25), then the due
+ * - Every `tickMs`: one merged cycle over the open windows (hidden events excluded, AC-10, AC-25; the sources behind the
+ *   first ones less often, `schedule.ts`), then the due
  *   off-window checks when the quota allows them (AC-26, AC-32), then once a day the retention pass (AC-73).
  * - Each call is charged before its answer is read, so a failed call counts too (AC-31); the first crossing of the
  *   alarm ratio raises one `live/quota-80` `page` (AC-34); `quotaExceeded` stops the bucket until the quota day ends
@@ -24,7 +25,7 @@ import { publicChain, type StoredSource } from '../domain/live/chain';
 import type { LiveConfig } from '../domain/live/config';
 import { liveEventOf, openWindowEvents, windowOf, type LiveEvent } from '../domain/live/moment';
 import { allow, chargeCalls, markExceeded as markExceededState, quotaDay, staleLevel, type CallerContext, type QuotaClass, type QuotaState } from '../domain/live/quota';
-import { batchesOf, nextOffWindowCheckAt, planTick, type ScheduledSource } from '../domain/live/schedule';
+import { batchesOf, fastSources, nextOffWindowCheckAt, planTick, type ScheduledSource } from '../domain/live/schedule';
 import { asStreamStatus, statusFromCheck, type YoutubeVideoState } from '../domain/live/status';
 import type { EventPublisher } from '../events/ports';
 import type { Alarm } from '../ports';
@@ -95,7 +96,9 @@ export function liveEventsFrom(reader: CorrectionReader): LiveEventSource {
       const out: LiveEvent[] = [];
       for (const b of bases) {
         const at = new Date(b.moment).toISOString();
-        const e = liveEventOf({ eventId: b.eventId, zoneId: b.zoneId, slot: b.slot, midnightUtc: at, startsAt: at, patch: byId.get(b.eventId) ?? null });
+        const patch = byId.get(b.eventId) ?? null;
+        const main = patch?.isMainCelebration ?? b.isMainCelebration;
+        const e = liveEventOf({ eventId: b.eventId, zoneId: b.zoneId, country: b.countryIso, main, slot: b.slot, midnightUtc: at, startsAt: at, patch });
         if (e) out.push(e);
       }
       return out;
@@ -166,6 +169,16 @@ function changedEvents(before: ReadonlyMap<string, string>, after: ReadonlyMap<s
   return [...ids].sort();
 }
 
+/** A source as the tick planner reads it. */
+const scheduledOf = (s: LiveSource & { videoId: string }): ScheduledSource => ({
+  eventId: s.eventId,
+  videoId: s.videoId,
+  nextOffWindowCheckAt: s.nextOffWindowCheckAt ?? null,
+  order: s.order,
+  out: (s.dead === true && s.override !== 'live') || s.hidden === true || s.override === 'hidden' || s.override === 'ended',
+  live: s.status === 'live',
+  lastChecked: s.lastChecked ?? null,
+});
 const pollable = (s: LiveSource): s is LiveSource & { videoId: string } => s.platform === 'youtube' && !!s.videoId;
 
 export function createLivePoller(deps: LivePollerDeps): LivePoller {
@@ -277,7 +290,8 @@ export function createLivePoller(deps: LivePollerDeps): LivePoller {
     let stale = false;
     for (const e of openWindowEvents(evts, now, cfg)) {
       const from = windowOf(e.moment, cfg).from;
-      const own = sources.filter((s) => s.eventId === e.eventId && pollable(s));
+      // Only the first sources are asked every tick; the others are allowed to be older.
+      const own = [...fastSources(sources.filter((s): s is LiveSource & { videoId: string } => s.eventId === e.eventId && pollable(s)).map(scheduledOf), cfg)];
       if (own.length === 0) continue;
       const oldest = Math.min(...own.map((s) => s.lastChecked ?? from));
       if (staleLevel({ inOpenWindow: true, since: Math.max(from, oldest) }, now, cfg) === 'page') stale = true;
@@ -303,7 +317,7 @@ export function createLivePoller(deps: LivePollerDeps): LivePoller {
 
     let offDue: string[] = [];
     if (cycle) {
-      const scheduled: ScheduledSource[] = sources.filter(pollable).map((s) => ({ eventId: s.eventId, videoId: s.videoId, nextOffWindowCheckAt: s.nextOffWindowCheckAt ?? null }));
+      const scheduled: ScheduledSource[] = sources.filter(pollable).map(scheduledOf);
       const plan = planTick(evts, scheduled, now, cfg);
       merge(await callBatches('statuses', batchesOf(plan.windowIds, cfg.batchSize), now, q));
       cycleIds = new Set(plan.windowIds);

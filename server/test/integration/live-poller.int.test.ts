@@ -122,13 +122,13 @@ afterAll(async () => {
 
 describe('live poller (fake YouTube, test clock)', () => {
   it('AC-39: test and rehearsal select the fake (production the real API, SPEC-22b); the fake source exists only with T2F_YOUTUBE_BASE_URL', () => {
-    for (const cls of ['test', 'rehearsal'] as const) expect(youtubeAdapterFor(cls)).toBe('fake');
-    expect(youtubeAdapterFor('production')).toBe('real');
+    for (const cls of ['test', 'rehearsal'] as const) expect(youtubeAdapterFor(cls, {})).toBe('fake');
+    expect(youtubeAdapterFor('production', {})).toBe('real');
     expect(live.statuses).toBeDefined();
     expect(liveOf(testDeps({ log: silent }, { T2F_YOUTUBE_BASE_URL: undefined })).statuses).toBeUndefined();
   });
 
-  it('AC-24: 10 min of an open window — no source lastChecked older than 30 s', { timeout: 120_000 }, async () => {
+  it('AC-24: 10 min of an open window — the first two sources are never older than 30 s, the rest than about 4 min', { timeout: 120_000 }, async () => {
     await addSource({ sourceId: 'src_london_1', eventId: LONDON.eventId, videoId: V.london1, order: 0 });
     await addSource({ sourceId: 'src_london_2', eventId: LONDON.eventId, videoId: V.london2, order: 1 });
     await addSource({ sourceId: 'src_london_3', eventId: LONDON.eventId, videoId: V.london3, order: 2 });
@@ -139,9 +139,11 @@ describe('live poller (fake YouTube, test clock)', () => {
     for (let now = start; now <= start + 10 * 60 * SEC; now += 5 * SEC) {
       expect((await p.tick(now)).ran).toBe(true);
       const rows = await live.store.sources({ eventIds: [LONDON.eventId] });
-      for (const r of rows) worst = Math.max(worst, now - (r.lastChecked ?? 0));
+      const [fast, slow] = [rows.filter((r) => r.order < 2), rows.filter((r) => r.order >= 2)];
+      for (const r of fast) worst = Math.max(worst, now - (r.lastChecked ?? 0));
       // The next pass comes 5 s later: the age then is at most 30 s.
-      for (const r of rows) expect(now + 5 * SEC - (r.lastChecked ?? 0)).toBeLessThanOrEqual(30 * SEC);
+      for (const r of fast) expect(now + 5 * SEC - (r.lastChecked ?? 0)).toBeLessThanOrEqual(30 * SEC);
+      for (const r of slow) expect(now + 5 * SEC - (r.lastChecked ?? 0)).toBeLessThanOrEqual(270 * SEC);
     }
     expect(worst).toBeLessThanOrEqual(30 * SEC);
     // One merged cycle per 30 s: one call per cycle for three ids.

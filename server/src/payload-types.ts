@@ -719,6 +719,27 @@ export interface StreamCandidate {
   note?: string | null;
   autoPublished?: boolean | null;
   askedAt?: string | null;
+  channelTitle?: string | null;
+  startedAt?: string | null;
+  viewers?: number | null;
+  city?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  review?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -808,6 +829,15 @@ export interface StreamSource {
   rights?: string | null;
   evidence?: string | null;
   geo?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  city?:
     | {
         [k: string]: unknown;
       }
@@ -1480,6 +1510,11 @@ export interface StreamCandidatesSelect<T extends boolean = true> {
   note?: T;
   autoPublished?: T;
   askedAt?: T;
+  channelTitle?: T;
+  startedAt?: T;
+  viewers?: T;
+  city?: T;
+  review?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1543,6 +1578,7 @@ export interface StreamSourcesSelect<T extends boolean = true> {
   rights?: T;
   evidence?: T;
   geo?: T;
+  city?: T;
   adminEditedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1651,6 +1687,7 @@ export interface AdminSetting {
   id: number;
   agentPublish?: boolean | null;
   streamsMode?: string | null;
+  streamsDecider?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1820,6 +1857,7 @@ export interface UnattendedState {
 export interface AdminSettingsSelect<T extends boolean = true> {
   agentPublish?: T;
   streamsMode?: T;
+  streamsDecider?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

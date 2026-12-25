@@ -15,11 +15,12 @@ import {
   type StreamsViewQuota,
   type StreamsViewQuery,
   type StreamsViewValue,
+  PUSH_ONLY_PRIORITY,
 } from '@time2fest/contracts';
-import { isNewYearTitle, seasonYearsOf } from '../domain/live/autopilot';
+import { isNewYearTitle, seasonYearsOf, suggestEvent } from '../domain/live/autopilot';
 import { defaultEvent } from '../domain/live/candidates';
 import { counterOf, nextDayBoundary, quotaDay } from '../domain/live/quota';
-import type { StoredCandidate } from './ports';
+import type { StoredCandidate, StoredStreamChannel } from './ports';
 import type { SourcesDeps } from './sources';
 
 /** Percent scale (written as 1e2: the quota literal scan of `live-quota.test.ts` reads this folder). */
@@ -48,14 +49,21 @@ export function pageOf<T>(rows: readonly T[], offset: number, size = AGENT_CANDI
 /** Without a chosen state the queue hides the thousands of videos the check already rejected. */
 const SHOWN_BY_DEFAULT: readonly CandidateState[] = ['new', 'proposed', 'approved', 'active', 'dead'];
 
-export type StreamsViewDeps = Pick<SourcesDeps, 'streams' | 'events' | 'quota' | 'clock' | 'cfg'>;
+export type StreamsViewDeps = Pick<SourcesDeps, 'streams' | 'events' | 'quota' | 'clock' | 'cfg' | 'cities'>;
 export type StreamsViewParams = StreamsViewQuery & { cursor?: string };
+
+/** The channels people look at: the thousands of push-only ones (SPEC-21b) are left out, but never a blacklisted one. */
+async function closeChannels(deps: Pick<SourcesDeps, 'streams'>): Promise<StoredStreamChannel[]> {
+  const close = await deps.streams.channels({ maxPriority: PUSH_ONLY_PRIORITY - 1 });
+  const ids = new Set(close.map((c) => c.channelId));
+  return [...close, ...(await deps.streams.channels({ blacklisted: true })).filter((c) => !ids.has(c.channelId))];
+}
 
 /** What the slice «Джерела» shows (AC-20); `agentKeys` comes from the admins records (ring 4 reads them). */
 export async function streamsView(deps: StreamsViewDeps, params: StreamsViewParams, agentKeys: StreamsAgentKey[] = []): Promise<StreamsViewValue> {
   const { cfg } = deps;
   const now = deps.clock.now();
-  const channels = await deps.streams.channels();
+  const channels = await closeChannels(deps);
   const all = await deps.streams.candidates({ states: params.state ? [params.state] : SHOWN_BY_DEFAULT, ...(params.eventId ? { eventId: params.eventId } : {}) });
   const events = (await deps.events.events()).filter((e) => !e.hidden);
   const counters = await deps.quota.read(quotaDay(now, cfg.dayTimeZone));
@@ -64,6 +72,8 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
   const years = seasonYearsOf(events);
   const first = (c: StoredCandidate) => ((c.state === 'new' || c.state === 'proposed') && isNewYearTitle(c.title, years) ? 0 : 1);
   const page = pageOf([...all].sort((a, b) => first(a) - first(b) || byRecent(a, b)), offsetOf(params.cursor));
+  const missing = [...new Set(page.items.map((c) => c.channelId).filter((id): id is string => id !== null && !byId.has(id)))];
+  if (missing.length) for (const c of await deps.streams.channels({ channelIds: missing })) byId.set(c.channelId, c);
   const resetAt = new Date(nextDayBoundary(now, cfg.dayTimeZone)).toISOString();
   const spend = (cls: StreamsViewQuota['cls'], used: number, limit: number): StreamsViewQuota => ({
     cls,
@@ -112,7 +122,7 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
         stateChangedAt: iso(c.stateChangedAt),
         evidenceUrl: c.evidenceUrl,
         note: c.note,
-        defaultEventId: defaultEvent(c.scheduledStartTime, channel?.zones ?? [], events, cfg, channel?.eventIds ?? []),
+        defaultEventId: suggestEvent(c, channel ?? null, events, now, cfg, deps.cities) ?? defaultEvent(c.scheduledStartTime, channel?.zones ?? [], events, cfg, channel?.eventIds ?? []),
         fromBlacklisted: channel?.blacklisted === true && BLACKLIST_KEPT.includes(c.state),
       };
     }),
@@ -131,7 +141,7 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
 
 /** The agent's channel list (AC-32): channels not blacklisted by priority, and the blacklisted channelIds. */
 export async function agentChannels(deps: Pick<SourcesDeps, 'streams'>): Promise<AgentChannelsResponse> {
-  const channels = await deps.streams.channels();
+  const channels = await closeChannels(deps);
   return {
     channels: channels
       .filter((c) => !c.blacklisted)

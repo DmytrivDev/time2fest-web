@@ -48,6 +48,8 @@ describe('candidate transitions (AC-8)', () => {
     ...['new', 'proposed'].flatMap((f) => ['approved', 'rejected'].map((to) => `${f}>${to}:owner`)),
     'new>rejected:server',
     'proposed>rejected:server',
+    'new>proposed:server',
+    'proposed>new:server',
     'approved>active:server',
     'approved>dead:server',
     'active>dead:server',
@@ -178,9 +180,10 @@ describe('chain ceiling, freshness and source status (AC-10, AC-17, AC-23)', () 
   it('counts sources with a videoId, not dead, not hidden', () => {
     expect(activeSourceCount([s(), s({ dead: true }), s({ hidden: true }), s({ override: 'hidden' }), s({ videoId: null }), s()])).toBe(2);
   });
-  it('three active → full; hiding one frees a place', () => {
-    expect(chainFull([s(), s(), s()], cfg)).toBe(true);
-    expect(chainFull([s(), s(), s({ hidden: true })], cfg)).toBe(false);
+  it('twelve active → full; hiding one frees a place', () => {
+    const twelve = Array.from({ length: 12 }, () => s());
+    expect(chainFull(twelve, cfg)).toBe(true);
+    expect(chainFull([...twelve.slice(1), s({ hidden: true })], cfg)).toBe(false);
   });
   it('a check of 5 min is fresh, 6 min is not', () => {
     expect(checkIsFresh(NOW - 5 * MIN, NOW, cfg)).toBe(true);
@@ -295,7 +298,7 @@ describe('every SPEC-21a number comes from the configuration (AC-24)', () => {
   const zm = [{ eventId: 'e', moment }];
   // Each case: the outcome under the defaults, and under the changed parameter (must differ).
   const cases: Array<[string, (c: LiveConfig) => unknown, LiveConfig]> = [
-    ['maxSourcesPerEvent', (c) => chainFull(three, c), withCfg({ maxSourcesPerEvent: 4 })],
+    ['maxSourcesPerEvent', (c) => chainFull(three, c), withCfg({ maxSourcesPerEvent: 3 })],
     ['maxWatchedChannels', (c) => canWatchMore(5, c), withCfg({ maxWatchedChannels: 5 })],
     ['classCeilings.candidates', (c) => allow(usedOf('candidates', 10), 'candidates', NOW, c, fake).ok, withCfg({ classCeilings: { ...cfg.classCeilings, candidates: 10 } })],
     ['classCeilings.playlists', (c) => allow(usedOf('playlists', 10), 'playlists', NOW, c, fake).ok, withCfg({ classCeilings: { ...cfg.classCeilings, playlists: 10 } })],

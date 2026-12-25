@@ -13,7 +13,7 @@
  * An event with the `hidden` correction has no chain at all (AC-10); an event whose sources all fail has
  * `sources: []`.
  */
-import type { StreamChain, StreamKind, StreamSource, StreamStatus } from '@time2fest/contracts';
+import type { StreamChain, StreamCity, StreamKind, StreamSource, StreamStatus } from '@time2fest/contracts';
 import type { LiveConfig } from './config';
 import { isLongNewsOpen, type LiveEvent } from './moment';
 import { asStreamStatus, publishedStatus } from './status';
@@ -45,6 +45,8 @@ export interface StoredSource {
   hidden?: boolean | null;
   dead?: boolean | null;
   longNews?: boolean | null;
+  /** A city outside the catalog; `null` = the event's own. */
+  city?: StreamCity | null;
 }
 
 /** `live-state.zoneLive`: zones marked live by the owner, each until a moment (AC-54). */
@@ -92,6 +94,7 @@ function toWire(source: StoredSource & { videoId: string }, status: StreamStatus
     url: youtubeUrl(source.videoId),
     kind: source.kind && KINDS.has(source.kind) ? (source.kind as StreamKind) : DEFAULT_KIND,
     title: { uk: source.name ?? source.label ?? '' },
+    ...(source.city ? { city: { key: source.city.key, name: source.city.name } } : {}),
     order: source.order,
     status,
     ...(startsAtMs != null && (status === 'expected' || event.nonMidnight) ? { startsAt: iso(startsAtMs) } : {}),
