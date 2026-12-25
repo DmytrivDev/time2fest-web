@@ -5,7 +5,7 @@
  *                                        | propose (--video id | --channel id) [--event e] [--evidence url] [--note text]
  *                                        | gaps [--hours N] | review-queue | picture --video id
  *                                        | verdict --video id --verdict fit|not|unsure --picture frame|cover|unclear
- *                                          --confidence 0..1 --shows text
+ *                                          --confidence 0..1 --shows text [--city name]
  *                                        | run>
  * Reads ONLY T2F_STREAM_AGENT_BASE_URL, T2F_STREAM_AGENT_KEY, T2F_STREAM_AGENT_ACCESS_CLIENT_ID and
  * T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET from the environment. The values are never printed: a failure names the
@@ -207,7 +207,7 @@ export function buildRequest(argv) {
   }
   if (cmd === 'verdict') {
     const names = ['video', 'verdict', 'picture', 'confidence', 'shows'];
-    const { f, error } = parseFlags(rest, names);
+    const { f, error } = parseFlags(rest, [...names, 'city']);
     if (error) return { error };
     const absent = names.filter((n) => !f[n]);
     if (absent.length) return { error: `verdict needs ${absent.map((n) => `--${n}`).join(', ')}` };
@@ -216,7 +216,7 @@ export function buildRequest(argv) {
     return {
       method: 'POST',
       path: '/cms-api/stream-agent/verdict',
-      body: { videoId: f.video ?? '', verdict: f.verdict ?? '', picture: f.picture ?? '', confidence, shows: f.shows ?? '' },
+      body: { videoId: f.video ?? '', verdict: f.verdict ?? '', picture: f.picture ?? '', confidence, shows: f.shows ?? '', ...(f.city ? { city: f.city } : {}) },
     };
   }
   return { error: 'usage: channels | candidates | propose | gaps | review-queue | picture | verdict | run' };

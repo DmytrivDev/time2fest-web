@@ -3300,6 +3300,24 @@
           "primaryKey": false,
           "notNull": false
         },
+        "channel_title": {
+          "name": "channel_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "review": {
+          "name": "review",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -5798,6 +5816,13 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'review'"
+        },
+        "streams_decider": {
+          "name": "streams_decider",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'self'"
         },
         "updated_at": {
           "name": "updated_at",

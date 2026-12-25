@@ -108,8 +108,12 @@ export interface AgentReviewQueueResponse {
   claimedUntil: string;
 }
 
+export const VERDICT_CITY_MAX = 80;
+
 export interface AgentVerdictBody extends ReviewOpinion {
   videoId: string;
+  /** The city seen or read, in English. Fills a missing one only; an unknown name is ignored. */
+  city?: string;
 }
 
 // ---- Agent: `GET /cms-api/stream-agent/gaps?hours=` ----

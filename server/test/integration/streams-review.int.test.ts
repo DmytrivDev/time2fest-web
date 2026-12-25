@@ -10,6 +10,7 @@ import { startFakeTelegram } from '../../../fakes/telegram/server.mjs';
 import { startFakeYoutube } from '../../../fakes/youtube/server.mjs';
 import { createPayloadStreamsStore } from '../../src/adapters/payloadStreams';
 import { createReviewTelegram } from '../../src/adapters/telegramReview';
+import { worldCities } from '../../src/adapters/worldCities';
 import { payloadOf, reviewDepsOf, streamsReviewOf } from '../../src/container';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { liveOf } from '../../src/endpoints/deps';
@@ -399,21 +400,39 @@ describe('stream review', { timeout: 120_000 }, () => {
     expect((await calls('sendMessage')).some((c) => c.text?.includes(b))).toBe(true);
   });
 
-  it('a full chain: the owner’s yes takes the place of the last unknown one and says so; Claude’s yes is refused', async () => {
+  it('a taken place: not asked about, Claude’s yes waits, the owner’s yes goes in for the stranger there and says so', async () => {
     decider = 'night';
     const first = await seed(30);
     const eventId = eventOf(first);
     const more: string[] = [];
     for (let i = 0; i < 2; i++) more.push(await seed(30, { eventId }));
     await onAir();
-    const small = { ...review, cfg: { ...review.cfg, maxSourcesPerEvent: 1 } };
     const owner = { kind: 'owner', id: '1', label: 'owner' } as const;
-    expect(await decideByOwner(small, { videoId: first, eventId, choice: 'yes', actor: owner })).toEqual({ ok: true, state: 'approved' });
-    await claimQueue(small, 'agent:1');
-    expect(await applyVerdict(small, { videoId: more[1] as string, opinion: FIT, holder: 'agent:1' })).toBe('recorded');
-    expect(await decideByOwner(small, { videoId: more[0] as string, eventId, choice: 'yes', actor: owner })).toEqual({ ok: true, state: 'approved', replaced: 'New Year ' + (n - 2) });
-    expect((await candidate(first)).state).toBe('proposed');
-    expect((await reviewQueue(small, 'none')).decided[0]).toMatchObject({ videoId: more[0], replaced: 'New Year ' + (n - 2) });
+    await claimQueue(review, 'agent:1');
+    expect(await decideByOwner(review, { videoId: first, eventId, choice: 'yes', actor: owner })).toEqual({ ok: true, state: 'approved' });
+    expect(await applyVerdict(review, { videoId: more[1] as string, opinion: FIT, holder: 'agent:1' })).toBe('recorded');
+    now += 5 * MIN;
+    await worker().tick();
+    expect(await calls('sendMessage')).toHaveLength(0);
+    const title = `New Year ${n - 2}`;
+    expect(await decideByOwner(review, { videoId: more[0] as string, eventId, choice: 'yes', actor: owner })).toEqual({ ok: true, state: 'approved', replaced: title });
+    expect(await candidate(first)).toMatchObject({ state: 'proposed', sourceId: null });
+    expect((await reviewQueue(review, 'none')).decided[0]).toMatchObject({ videoId: more[0], replaced: title });
+  });
+
+  it('the city Claude saw fills a missing one of the same country only', async () => {
+    const cities = worldCities();
+    const review2 = { ...review, cities };
+    const [seville, wrong, named] = [await seed(30), await seed(31), await seed(32, { title: 'Nochevieja Barcelona' })];
+    for (const e of events) e.country = 'ES';
+    await claimQueue(review2, 'agent:1');
+    for (const [videoId, city] of [[seville, 'Seville'], [wrong, 'Lyon'], [named, 'Seville']] as const) await applyVerdict(review2, { videoId, city, opinion: { ...FIT, verdict: 'unsure' }, holder: 'agent:1' });
+    expect((await candidate(seville)).city?.key).toBe('es:seville');
+    expect((await candidate(wrong)).city ?? null).toBeNull();
+    expect((await candidate(named)).city ?? null).toBeNull();
+    const card = (await reviewQueue(review2, 'none')).waiting.find((c) => c.videoId === seville);
+    expect(card?.place).toBe(`${cities?.byKey('es:seville')?.name.uk}, Сенегал`);
+    expect(card?.eventId).toBe(eventOf(seville));
   });
 
   it('gaps: an event without a celebration is listed with its waiting videos, a published one is not', async () => {

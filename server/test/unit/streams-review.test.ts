@@ -83,14 +83,15 @@ describe('the order and the limits of the questions', () => {
   const ev = (eventId: string, inMin = 30): LiveEvent => ({ eventId, zoneId: 'z', moment: now + inMin * 60_000, nonMidnight: false, hidden: false }) as LiveEvent;
   const video = (videoId: string, eventId: string, extra: Partial<ReviewVideo> = {}): ReviewVideo =>
     ({ videoId, channelId: `c-${videoId}`, eventId, state: 'proposed', stateChangedBy: 'system:streams', title: `Party ${videoId}`, liveBroadcastContent: 'live', scheduledStartTime: null, embeddable: true, privacyStatus: 'public', ytFetchedAt: now, ...extra }) as ReviewVideo;
-  const source = (i: number) => ({ videoId: `s${i}`, order: 100 + i, status: 'live' });
-  const input = (candidates: ReviewVideo[], events: LiveEvent[], sources: Record<string, ReturnType<typeof source>[]> = {}, listed: string[] = []) => ({
+  const source = (i: number, eventId = 'a') => ({ videoId: `s${i}`, eventId, order: 100 + i, status: 'live' });
+  const input = (candidates: ReviewVideo[], events: LiveEvent[], sources: Record<string, ReturnType<typeof source>[]> = {}, listed: string[] = [], without: string[] = []) => ({
     candidates,
     events: new Map(events.map((e) => [e.eventId, e])),
     sourcesOf: (id: string) => sources[id] ?? [],
+    fits: (c: ReviewVideo) => !without.includes(c.videoId),
     listed: (c: ReviewVideo) => listed.includes(c.videoId),
     now,
-    cfg: { ...LIVE_DEFAULTS, maxUnknownPerEvent: 4 },
+    cfg: LIVE_DEFAULTS,
   });
   const ids = (list: ReviewVideo[]) => list.map((c) => c.videoId);
 
@@ -99,16 +100,16 @@ describe('the order and the limits of the questions', () => {
       input(
         [video('has', 'b', { viewers: 900 }), video('few', 'a', { viewers: 2 }), video('many', 'a', { viewers: 50 }), video('title', 'a', { viewers: 2, title: 'Happy New Year 2027 few' }), video('soon', 'near')],
         [ev('a'), ev('b'), ev('near', 10)],
-        { b: [source(1)] },
+        { b: [source(1, 'b')] },
       ),
     );
     expect(ids(plan)).toEqual(['soon', 'many', 'title', 'few', 'has']);
   });
 
-  it('a place with its four unknown ones is not asked about, a listed channel still is', () => {
-    const four = { a: [1, 2, 3, 4].map(source) };
-    expect(ids(reviewPlan(input([video('x', 'a'), video('l', 'a')], [ev('a')], four, ['l'])))).toEqual(['l']);
-    expect(ids(reviewPlan(input([video('x', 'a')], [ev('a')], { a: four.a.slice(1) })))).toEqual(['x']);
+  it('a video without a place under the limits is left out; a city without a source goes before the others of its country', () => {
+    expect(ids(reviewPlan(input([video('x', 'a'), video('l', 'a')], [ev('a')], {}, [], ['x'])))).toEqual(['l']);
+    const country = [source(1, 'a')];
+    expect(ids(reviewPlan(input([video('more', 'a', { viewers: 99 }), video('other', 'b')], [ev('a'), ev('b')], { a: country, b: country })))).toEqual(['other', 'more']);
   });
 
   it('the same title from two channels → once: the listed one, else more viewers; none after a decision', () => {
@@ -120,14 +121,14 @@ describe('the order and the limits of the questions', () => {
     expect(ids(reviewPlan(input([a, { ...b, state: 'rejected', reason: 'not-live' }], [ev('e')])))).toEqual(['a']);
   });
 
-  it('6 open questions per place, 15 per midnight; a place with nothing is never cut', () => {
+  it('6 open questions per country, 15 per midnight; a country with nothing is never cut', () => {
     const events = ['a', 'b', 'c', 'bare'].map((id) => ev(id));
     const many = events.slice(0, 3).flatMap((e) => Array.from({ length: 9 }, (_, i) => video(`${e.eventId}${i}`, e.eventId, { viewers: 10 })));
-    const i = input([...many, video('last', 'bare')], events, { a: [source(1)], b: [source(1)], c: [source(1)] });
+    const i = input([...many, video('last', 'bare')], events, { a: [source(1)], b: [source(1, 'b')], c: [source(1, 'c')] });
     const asked = withinAskLimits(reviewPlan(i), () => true, i);
     expect(asked[0]?.videoId).toBe('last');
     expect(['a', 'b', 'c'].map((p) => asked.filter((c) => c.eventId === p).length)).toEqual([6, 6, 2]);
-    const open = input([...many.map((c, n) => (n < 18 ? { ...c, askedAt: now } : c)), video('last', 'bare')], events, i.sourcesOf('a') ? { a: [source(1)], b: [source(1)], c: [source(1)] } : {});
+    const open = input([...many.map((c, n) => (n < 18 ? { ...c, askedAt: now } : c)), video('last', 'bare')], events, i.sourcesOf('a') ? { a: [source(1)], b: [source(1, 'b')], c: [source(1, 'c')] } : {});
     expect(ids(withinAskLimits(reviewPlan(open), () => true, open))).toEqual(['last']);
   });
 });

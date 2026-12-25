@@ -106,7 +106,7 @@ export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
   const refusal = c.review?.refusal;
   const lines = [
     stateLine(c),
-    `${flagOf(ctx.place?.iso ?? '')} ${placeName(ctx.place, eventId)}`.trim(),
+    `${flagOf(ctx.place?.iso ?? '')} ${placeName(ctx.place, c)}`.trim(),
     midnightLine(ctx.moment, ctx.at),
     '',
     c.title ? plainLine(c.title, TITLE_MAX) : null,
@@ -134,7 +134,7 @@ export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
 /** Many at once: one message with the link to the queue. */
 export function groupMessage(rows: readonly { c: StoredCandidate; place: ReviewPlace | undefined; moment: number }[], at: number, adminUrl: string | null): OutMessage {
   const line = ({ c, place, moment }: (typeof rows)[number]) =>
-    `${stateLine(c) ?? '❔'} ${flagOf(place?.iso ?? '')} ${placeName(place, c.eventId)} - ${midnightLine(moment, at).toLowerCase()}`;
+    `${stateLine(c) ?? '❔'} ${flagOf(place?.iso ?? '')} ${placeName(place, c)} - ${midnightLine(moment, at).toLowerCase()}`;
   const more = rows.length - GROUP_LINES;
   const waiting = rows.filter((r) => r.c.state === 'proposed').length;
   const head = waiting ? `Чекають твого рішення: ${waiting}` : `Claude вирішив сам: ${rows.length}`;

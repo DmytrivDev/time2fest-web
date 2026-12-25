@@ -37,8 +37,8 @@ export function reviewAgentEndpoints(resolve: () => Promise<Deps>, reviewFor: Re
     endpoint('verdict', 'post', PROPOSE_ROW, async (req, review) => {
       const body = await jsonBodyOf(req, AgentVerdictBodySchema);
       if (!body) return streamsFail('invalid');
-      const { videoId, ...opinion } = body;
-      const outcome = await applyVerdict(review, { videoId, opinion, holder: holderOf(req) });
+      const { videoId, city, ...opinion } = body;
+      const outcome = await applyVerdict(review, { videoId, opinion, holder: holderOf(req), ...(city ? { city } : {}) });
       return outcome === 'not-claimed' ? streamsFail('invalid-state', 'not-claimed') : good({ videoId });
     }),
     endpoint('gaps', 'get', READ_ROW, async (req, review) => {

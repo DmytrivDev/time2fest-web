@@ -5,7 +5,7 @@
 import type { CandidateState, ReviewOpinion, ReviewRefusal, StreamsDecider, StreamsMode } from '@time2fest/contracts';
 import { REVIEW_PICTURES, REVIEW_VERDICTS } from '@time2fest/contracts';
 import { autopilotMayTouch, isNewYearTitle, seasonYearsOf, timeFits, type AutoVideo } from './autopilot';
-import { isCelebration, unknownFull, type CeilingSource } from './candidates';
+import { isCelebration, type CeilingSource } from './candidates';
 import type { LiveConfig } from './config';
 import type { LiveEvent } from './moment';
 
@@ -19,7 +19,7 @@ export const REVIEW_DEFAULTS = Object.freeze({
   /** Pause between two new Telegram messages; more waiting ones than `groupOver` go as one message. */
   messagePaceMs: 3 * SEC,
   groupOver: 8,
-  /** Open questions at a time: of one place, and of all places of one midnight (a place with nothing yet is always asked). */
+  /** Open questions at a time: of one country at one midnight, and of all of them (a country with nothing is always asked). */
   askPerPlace: 6,
   askPerMidnight: 15,
   /** A verdict acts by itself from this confidence. */
@@ -164,8 +164,10 @@ export interface ReviewPlanInput<C extends ReviewVideo> {
   /** Every candidate that waits, is published or was refused. */
   candidates: readonly C[];
   events: ReadonlyMap<string, LiveEvent>;
-  /** The sources of an event. */
-  sourcesOf(eventId: string): readonly (CeilingSource & { kind?: string | null; status?: string | null })[];
+  /** The sources of the country of an event at that midnight. */
+  sourcesOf(eventId: string): readonly (CeilingSource & { eventId?: string })[];
+  /** Could it take a free place, or the place of a weaker one (`placeFor`)? */
+  fits(c: C): boolean;
   /** Is the video's channel on our list? */
   listed(c: C): boolean;
   now: number;
@@ -174,16 +176,19 @@ export interface ReviewPlanInput<C extends ReviewVideo> {
 }
 
 /**
- * The waiting videos worth a look now, in the order of asking: the nearest midnight; there a place without a celebration
- * first, then more viewers, then a title that says New Year. Left waiting, not lost: a video of an unknown person while
- * its place has all its unknown ones, and the twin of a broadcast (the same title, another channel) that is shown, was
+ * The waiting videos worth a look now, in the order of asking: the nearest midnight; there a country without a celebration
+ * first, then a city of the catalog without one, more viewers, a title that says New Year. Left waiting, not lost: a video
+ * without a place under the limits (it is asked about when one frees), and the twin of a broadcast (the same title, another channel) that is shown, was
  * asked about or ranks higher (the listed channel, then more viewers).
  */
 export function reviewPlan<C extends ReviewVideo>(input: ReviewPlanInput<C>): C[] {
   const { candidates, events, now, cfg, r = REVIEW_DEFAULTS } = input;
   const eventOf = (c: C) => events.get(c.eventId ?? '');
   const years = seasonYearsOf([...events.values()]);
-  const bare = (c: C) => !input.sourcesOf(c.eventId ?? '').some(isCelebration);
+  const bare = (c: C) => {
+    const shownThere = input.sourcesOf(c.eventId ?? '').filter(isCelebration);
+    return shownThere.length === 0 ? 2 : Number(shownThere.every((s) => s.eventId !== c.eventId));
+  };
   const wins = (a: C, b: C): boolean => {
     const d = Number(input.listed(a)) - Number(input.listed(b)) || (a.viewers ?? 0) - (b.viewers ?? 0);
     return d > 0 || (d === 0 && a.videoId < b.videoId);
@@ -205,15 +210,14 @@ export function reviewPlan<C extends ReviewVideo>(input: ReviewPlanInput<C>): C[
     if (!key || c.askedAt != null) return false;
     return (twins.get(key) ?? []).some((t) => t.videoId !== c.videoId && t.channelId !== c.channelId && (shown(t) || refused(t) || t.askedAt != null || wins(t, c)));
   };
-  const full = (c: C) => !input.listed(c) && unknownFull(input.sourcesOf(c.eventId ?? ''), cfg);
   const momentOf = (c: C) => eventOf(c)?.moment ?? 0;
   return candidates
-    .filter((c) => due(c) && !full(c) && !second(c))
+    .filter((c) => due(c) && input.fits(c) && !second(c))
     .sort(
       (a, b) =>
         Math.abs(momentOf(a) - now) - Math.abs(momentOf(b) - now) ||
         momentOf(a) - momentOf(b) ||
-        Number(bare(b)) - Number(bare(a)) ||
+        bare(b) - bare(a) ||
         (b.viewers ?? 0) - (a.viewers ?? 0) ||
         Number(isNewYearTitle(b.title, years)) - Number(isNewYearTitle(a.title, years)) ||
         (a.videoId < b.videoId ? -1 : 1),
@@ -225,15 +229,19 @@ export function withinAskLimits<C extends ReviewVideo>(plan: readonly C[], ready
   const place = new Map<string, number>();
   const midnight = new Map<number, number>();
   const momentOf = (c: C) => input.events.get(c.eventId ?? '')?.moment ?? 0;
+  const placeOf = (c: C) => {
+    const e = input.events.get(c.eventId ?? '');
+    return `${e?.country ?? c.eventId} ${e?.moment ?? 0}`;
+  };
   const count = (c: C) => {
-    place.set(c.eventId ?? '', (place.get(c.eventId ?? '') ?? 0) + 1);
+    place.set(placeOf(c), (place.get(placeOf(c)) ?? 0) + 1);
     midnight.set(momentOf(c), (midnight.get(momentOf(c)) ?? 0) + 1);
   };
   plan.filter((c) => c.askedAt != null).forEach(count);
   return plan.filter((c) => {
-    if (c.askedAt != null || !ready(c) || (place.get(c.eventId ?? '') ?? 0) >= r.askPerPlace) return false;
-    // A place with nothing yet and no open question is never cut by the ceiling of the midnight.
-    const first = !place.has(c.eventId ?? '') && !input.sourcesOf(c.eventId ?? '').some(isCelebration);
+    if (c.askedAt != null || !ready(c) || (place.get(placeOf(c)) ?? 0) >= r.askPerPlace) return false;
+    // A country with nothing yet and no open question is never cut by the ceiling of the midnight.
+    const first = !place.has(placeOf(c)) && !input.sourcesOf(c.eventId ?? '').some(isCelebration);
     if (!first && (midnight.get(momentOf(c)) ?? 0) >= r.askPerMidnight) return false;
     count(c);
     return true;

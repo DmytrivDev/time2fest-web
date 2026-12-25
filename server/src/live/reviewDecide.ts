@@ -11,13 +11,14 @@
 import type { AgentGap, AgentGapsResponse, AgentReviewItem, CandidateState, ReviewCard, ReviewChoice, ReviewOpinion, ReviewQueueValue, ReviewRefusal } from '@time2fest/contracts';
 import { AGENT_GAPS_MAX, VIDEO_ID_PATTERN } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
-import { isTrusted } from '../domain/live/autopilot';
 import { isCelebration, transition } from '../domain/live/candidates';
+import { cityByName, cityMissing } from '../domain/live/cities';
 import type { LiveEvent } from '../domain/live/moment';
+import { groupOf, placeFor } from '../domain/live/placeLimits';
 import { clearlyWrong, judgeAction, localTimeAt, relookMarks, REVIEW_DEFAULTS, reviewPlan, wantsLook, type ReviewPlanInput, type ReviewConfig, type ReviewRecord } from '../domain/live/review';
 import { journalCandidate } from './candidateJournal';
 import type { StoredCandidate, Tx } from './ports';
-import { approveCandidate, proposeCandidate, recheckCandidates, rejectCandidate, requeueCandidate, revertApproval, undoApproval, type SourcesDeps, type SourcesRefusal } from './sources';
+import { approveCandidate, cityOf, firstOrder, placeContext, placesAt, proposeCandidate, recheckCandidates, rejectCandidate, requeueCandidate, revertApproval, tierOf, undoApproval, type SourcesDeps, type SourcesRefusal } from './sources';
 
 /** The judge in the journal and in `stateChangedBy`. */
 export const CLAUDE_ACTOR: Actor = Object.freeze({ kind: 'system', id: 'claude', label: 'Claude' });
@@ -139,7 +140,7 @@ export async function decideByOwner(deps: ReviewDeps, input: { videoId: string; 
   const approved = await approveCandidate(deps, { videoId, eventId, actor, makeRoom: true });
   if (!approved.ok) return refuse(refusalOf(approved.code));
   const { replaced } = approved.value;
-  return settled(deps, videoId, { ok: true, state: 'approved', ...(replaced ? { replaced: replaced.title ?? replaced.videoId } : {}) });
+  return settled(deps, videoId, { ok: true, state: 'approved', ...(replaced !== undefined ? { replaced } : {}) });
 }
 
 // ---- the judge ----
@@ -169,7 +170,7 @@ export async function claimForJudge(deps: ReviewDeps, holder: string, max: numbe
 }
 
 export interface LoadedPlan {
-  /** Waiting videos worth a question or a look, in that order (`reviewPlan`). */
+  /** Waiting videos that have a place, worth a question or a look, in that order (`reviewPlan`). */
   plan: StoredCandidate[];
   /** The judge's own published videos and everything else that is on the site. */
   published: StoredCandidate[];
@@ -184,12 +185,17 @@ export async function loadPlan(deps: ReviewDeps, events: ReadonlyMap<string, Liv
     const e = events.get(c.eventId ?? '');
     return e && now >= e.moment - r.askBeforeMs && now <= e.moment + r.askAfterMs;
   });
-  const eventIds = [...new Set(candidates.map((c) => c.eventId as string))];
+  const known = [...events.values()];
+  const groups = new Map([...new Set(candidates.map((c) => c.eventId as string))].map((id) => [id, new Set(groupOf(known, id).map((e) => e.eventId))]));
+  const eventIds = [...new Set([...groups.values()].flatMap((g) => [...g]))];
   const channelIds = [...new Set(candidates.flatMap((c) => (c.channelId ? [c.channelId] : [])))];
-  const sources = eventIds.length ? await deps.live.sources({ eventIds }) : [];
-  const ours = new Set((channelIds.length ? await deps.streams.channels({ channelIds }) : []).filter(isTrusted).map((c) => c.channelId));
-  const sourcesOf = (eventId: string) => sources.filter((s) => s.eventId === eventId);
-  const plan = reviewPlan({ candidates, events, sourcesOf, listed: (c) => c.channelId !== null && ours.has(c.channelId), now, cfg: deps.cfg, r });
+  const { sources, byHand } = eventIds.length ? await placesAt(deps, eventIds) : { sources: [], byHand: new Set<string>() };
+  const channels = new Map((channelIds.length ? await deps.streams.channels({ channelIds }) : []).map((c) => [c.channelId, c]));
+  const channelOf = (c: StoredCandidate) => channels.get(c.channelId ?? '');
+  const sourcesOf = (eventId: string) => sources.filter((s) => groups.get(eventId)?.has(s.eventId));
+  const ctx = placeContext(deps, known, byHand);
+  const fits = (c: StoredCandidate) => placeFor({ eventId: c.eventId as string, city: cityOf(deps, c, channelOf(c), known), order: firstOrder(tierOf(channelOf(c))) }, sourcesOf(c.eventId as string), ctx).ok;
+  const plan = reviewPlan({ candidates, events, sourcesOf, fits, listed: (c) => tierOf(channelOf(c)) !== 'unknown', now, cfg: deps.cfg, r });
   return { plan, published: all.filter((c) => c.state === 'approved' || c.state === 'active'), sourcesOf };
 }
 
@@ -219,7 +225,7 @@ export async function releaseClaim(deps: SourcesDeps, videoId: string, holder: s
 export type VerdictOutcome = 'recorded' | 'published' | 'rejected' | 'removed' | 'not-claimed';
 
 /** Writes one verdict of the claim holder and does what the owner's setting allows. */
-export async function applyVerdict(deps: ReviewDeps, input: { videoId: string; opinion: ReviewOpinion; holder: string }): Promise<VerdictOutcome> {
+export async function applyVerdict(deps: ReviewDeps, input: { videoId: string; opinion: ReviewOpinion; holder: string; city?: string }): Promise<VerdictOutcome> {
   const { videoId, opinion, holder } = input;
   const r = cfgOf(deps);
   const events = await eventsById(deps);
@@ -233,6 +239,7 @@ export async function applyVerdict(deps: ReviewDeps, input: { videoId: string; o
     return { ...without(have, 'claim'), opinion, at: now, looks: (have.looks ?? 0) + 1, ...(marks.length ? { relooks: [...(have.relooks ?? []), ...marks] } : {}) };
   });
   if (!accepted || !c || !c.eventId) return 'not-claimed';
+  if (input.city) await fillCity(deps, c, input.city, [...events.values()]);
   const by = { decider: await deps.streams.decider(), mode: await deps.streams.mode() };
   if (c.state === 'approved' || c.state === 'active') {
     if (!marks.length || by.decider !== 'night' || !clearlyWrong(opinion, r)) return 'recorded';
@@ -245,6 +252,16 @@ export async function applyVerdict(deps: ReviewDeps, input: { videoId: string; o
   if (!published.ok) return 'recorded';
   await saveReview(deps, videoId, (have) => ({ ...have, acted: 'published', actedAt: deps.clock.now() }));
   return 'published';
+}
+
+/** The city the judge saw fills a missing one: of the event's own country, by its whole name. It never moves the video. */
+async function fillCity(deps: SourcesDeps, c: StoredCandidate, name: string, events: readonly LiveEvent[]): Promise<void> {
+  const event = events.find((e) => e.eventId === c.eventId);
+  if (!event || c.city || c.state !== 'proposed') return;
+  const channel = c.channelId ? (await deps.streams.channels({ channelIds: [c.channelId] }))[0] : undefined;
+  if (!cityMissing(deps.cities, [c.title, channel?.name ?? c.channelTitle], event, events)) return;
+  const city = cityByName(deps.cities, name, event, events);
+  if (city) await saveReview(deps, c.videoId, (have) => have, { city: { key: city.key, name: city.name } });
 }
 
 /** The judge's no: a waiting video is rejected, a video it published goes off the site. Setting and state are read again. */
@@ -271,7 +288,8 @@ function judgeMoves(deps: SourcesDeps, videoId: string, acted: 'rejected' | 'rem
 
 // ---- reads ----
 
-export const placeName = (p: ReviewPlace | undefined, eventId: string | null): string => (p ? `${p.city}, ${p.country}` : (eventId ?? ''));
+/** `Дакар, Сенегал`; a video of a city outside the catalog names that city. */
+export const placeName = (p: ReviewPlace | undefined, c: Pick<StoredCandidate, 'eventId' | 'city'>): string => (p ? `${c.city?.name.uk ?? p.city}, ${p.country}` : (c.eventId ?? ''));
 const iso = (t: number | null | undefined) => (t == null ? null : new Date(t).toISOString());
 
 /** One item as the judge reads it. Title and channel are what strangers wrote. */
@@ -280,7 +298,7 @@ export function agentItem(c: StoredCandidate, place: ReviewPlace | undefined, ev
     videoId: c.videoId,
     title: c.title ?? null,
     channel: c.channelTitle ?? null,
-    place: place?.city ?? '',
+    place: c.city?.name.uk ?? place?.city ?? '',
     country: place?.country ?? '',
     localTime: localTimeAt(place?.midnightUtc ?? event.moment, now),
     minutesToMidnight: Math.round((event.moment - now) / MIN),
@@ -316,7 +334,7 @@ export async function reviewQueue(deps: ReviewDeps, judge: ReviewQueueValue['jud
     eventId: e.eventId,
     state: c.state,
     reason: c.reason,
-    place: placeName(places.get(e.eventId), e.eventId),
+    place: placeName(places.get(e.eventId), c),
     countryIso: places.get(e.eventId)?.iso ?? '',
     midnight: new Date(e.moment).toISOString(),
     title: c.title ?? null,
