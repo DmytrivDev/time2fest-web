@@ -2,6 +2,7 @@
  * Ланцюжок запасних джерел (data-model.md 1.5, research.md 3, contracts/ui-events.md).
  * Чисті функції: нічого не емітують і не читають годинник — `now` приходить в аргументі.
  */
+import { isFacebookVideoUrl } from './facebook';
 import type {
   ChainSelection,
   Ms,
@@ -55,6 +56,7 @@ export function isPlayable(source: PlayerSource, now: Ms): boolean {
   // Twitch у цій області не вбудовується.
   if (source.platform === 'twitch') return false;
   if (source.platform === 'youtube' && !source.videoId) return false;
+  if (source.platform === 'facebook' && !isFacebookVideoUrl(source.url)) return false;
   if (source.startsAt !== undefined) {
     const startsAt = Date.parse(source.startsAt);
     if (Number.isFinite(startsAt) && startsAt > now) return false;
@@ -84,6 +86,10 @@ export function selectSource(ctx: ChainContext): ChainSelection {
   if (facebook) return { kind: 'facebook-consent', source: facebook, index: facebook.order };
   return { kind: 'countdown-scene' };
 }
+
+/** На місці відео Facebook або запит згоди на нього: нашого плеєра там немає. */
+export const facebookSelected = (sel: ChainSelection | null | undefined) =>
+  sel?.kind === 'facebook-consent' || (sel?.kind === 'source' && sel.source.platform === 'facebook');
 
 export function consentEventFor(
   ctx: Pick<ChainContext, 'slot' | 'eventId' | 'now'>,

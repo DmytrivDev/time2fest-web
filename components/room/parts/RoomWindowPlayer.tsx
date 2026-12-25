@@ -21,7 +21,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { emit } from '@/lib/events/bus';
-import { advanceChain, retryStarted, selectSource, type ChainCause } from '@/lib/player/chain';
+import { advanceChain, facebookSelected, retryStarted, selectSource, type ChainCause } from '@/lib/player/chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource } from '@/lib/player/types';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from '@/lib/player/youtubeApi';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
@@ -32,6 +32,9 @@ import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { farAhead, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { createStallWatch, type StallWatch } from '@/lib/player/stall';
 import { useGuestStore } from '@/stores/guest';
+import { FacebookConsentCard } from '@/components/player/FacebookConsentCard';
+import { FacebookPlayer } from '@/components/player/FacebookPlayer';
+import { useFacebookSlots } from '@/components/room/hooks/useFacebookSlots';
 import { ResumeCard } from './RoomGrid';
 import { ROOM_SCENE_SIZES, RoomScene } from './RoomScene';
 
@@ -66,6 +69,8 @@ export interface RoomWindowPlayerProps {
   /** Це вікно зі звуком: після готовності вмикаємо звук, якщо людина вже вмикала його в сеансі. */
   hasSound: boolean;
   soundAllowed: boolean;
+  /** Вікно згорнуте (телефон, розгорнутий чат): Facebook не має паузи, тож його iframe знімаємо. */
+  folded?: boolean;
   onStart(slot: number): void;
 }
 
@@ -79,6 +84,7 @@ export function RoomWindowPlayer({
   started,
   hasSound,
   soundAllowed,
+  folded = false,
   onStart,
 }: RoomWindowPlayerProps) {
   const t = useTranslations('room.page');
@@ -116,18 +122,23 @@ export function RoomWindowPlayer({
     const preferred = sources.find((s) => s.id === preferredSourceId);
     if (preferred && !failed.includes(preferred.id)) {
       const picked = selectSource({ ...ctx, sources: [preferred] });
-      if (picked.kind === 'source') return picked;
+      // Обрана людиною трансляція з Facebook без згоди — картка згоди, а не інша трансляція (як у головному плеєрі).
+      if (picked.kind === 'source' || (FULL_SITE_BUILD && !auto && picked.kind === 'facebook-consent')) return picked;
     }
     return selectSource(ctx);
-  }, [slotId, eventId, sources, failed, facebookConsent, time, preferredSourceId, waiting]);
+  }, [slotId, eventId, sources, failed, facebookConsent, time, preferredSourceId, waiting, auto]);
   const selectedId = selection.kind === 'source' ? selection.source.id : undefined;
   const sceneAhead = (auto && sceneAheadOfEvent(eventId, at, FULL_SITE_BUILD, selectedId)) || (waiting && farAhead(startsAt, at));
 
   const videoId = selection.kind === 'source' && selection.source.platform === 'youtube' ? (selection.source.videoId ?? null) : null;
 
-  const live = useRef({ selection, failed, sources, eventId, facebookConsent, hasSound, soundAllowed, started, videoId });
+  const run = started && videoId !== null && !waiting && !sceneAhead;
+  const ready = videoId !== null && !waiting && !sceneAhead;
+  // Facebook: картка згоди або його власний iframe; нашого плеєра у вікні тоді немає.
+  const facebook = FULL_SITE_BUILD && !waiting && !sceneAhead && facebookSelected(selection);
+  const live = useRef({ selection, failed, sources, eventId, facebookConsent, hasSound, soundAllowed, started, videoId, ready });
   useLayoutEffect(() => {
-    live.current = { selection, failed, sources, eventId, facebookConsent, hasSound, soundAllowed, started, videoId };
+    live.current = { selection, failed, sources, eventId, facebookConsent, hasSound, soundAllowed, started, videoId, ready };
   });
   /** Відео, що справді заграло (чи чекає на «грати» людини) — iframe видно; інакше прозорий над сценою. */
   const [shownId, setShownId] = useState<string | null>(null);
@@ -151,8 +162,8 @@ export function RoomWindowPlayer({
   const handleRef = useRef<YouTubePlayerHandle | null>(null);
   const creating = useRef(false);
   const unmounted = useRef(false);
-  const run = started && videoId !== null && !waiting && !sceneAhead;
-  const ready = videoId !== null && !waiting && !sceneAhead;
+  /** На місце відео стала сцена чи Facebook: плеєр YouTube на паузі, без звуку й поза реєстром кімнати. */
+  const parked = useRef(false);
   const veiled = FULL_SITE_BUILD && run && shownId !== videoId;
 
   // Запущене вікно: не заграло за 12 с і без помилки — наступне джерело (`lib/player/stall`).
@@ -170,6 +181,7 @@ export function RoomWindowPlayer({
   /** Старт відтворення — лише після дії людини (`started`): грає без звуку, звук — якщо це вікно зі звуком. */
   const startPlayback = useCallback(
     (handle: YouTubePlayerHandle) => {
+      if (FULL_SITE_BUILD && !live.current.ready) return;
       handle.play();
       if (live.current.hasSound && live.current.soundAllowed) handle.unMute();
       if (FULL_SITE_BUILD) stall.arm();
@@ -180,9 +192,23 @@ export function RoomWindowPlayer({
   // Створення плеєра (один раз на вікно) — БЕЗ автозапуску, з кадром наготові (cue). Зміна відео: людина вже
   // запустила вікно → loadVideoById, ні → cueVideoById (кадр змінюється, але не грає).
   useEffect(() => {
-    if (!ready || !videoId) return;
     const h = handleRef.current;
+    if (!ready || !videoId) {
+      if (FULL_SITE_BUILD && h) {
+        stall.clear();
+        h.mute();
+        h.pause();
+        parked.current = true;
+        if (players.get(slot) === h) players.delete(slot);
+      }
+      return;
+    }
     if (h) {
+      if (parked.current) {
+        parked.current = false;
+        players.set(slot, h);
+        if (live.current.started && live.current.hasSound && live.current.soundAllowed) h.unMute();
+      }
       if (live.current.started) {
         h.load(videoId);
         h.play();
@@ -231,6 +257,12 @@ export function RoomWindowPlayer({
           return;
         }
         handleRef.current = handle;
+        if (FULL_SITE_BUILD && !live.current.ready) {
+          // Поки створювався, на місце відео стала сцена чи Facebook.
+          handle.pause();
+          parked.current = true;
+          return;
+        }
         players.set(slot, handle);
         const sel = live.current.selection;
         const wanted = sel.kind === 'source' ? sel.source.videoId : undefined;
@@ -271,6 +303,12 @@ export function RoomWindowPlayer({
     };
   }, [slot]);
 
+  const markFacebook = useFacebookSlots((s) => s.mark);
+  useEffect(() => {
+    markFacebook(slot, facebook);
+    return () => markFacebook(slot, false);
+  }, [markFacebook, slot, facebook]);
+
   let fallback = null;
   const event = getData().eventsById.get(eventId);
   const country = getData().countriesByIso.get(event?.countryIso ?? '');
@@ -289,6 +327,15 @@ export function RoomWindowPlayer({
         <WaitingScene compact country={country} waitingFor={{ title, startsAt }} className="absolute inset-0" artNode={kitSceneProps(eventKitScene(eventId), ROOM_SCENE_SIZES).artNode} />
       </div>
     );
+  } else if (facebook && selection.kind === 'facebook-consent') {
+    // «Дозволити» — жест людини саме в цьому вікні: воно одразу й запускається.
+    fallback = (
+      <div className={FRAME} data-video-area="facebook-consent">
+        <FacebookConsentCard onAllow={() => onStart(slot)} className="absolute inset-0" />
+      </div>
+    );
+  } else if (facebook && started && selection.kind === 'source') {
+    fallback = <div className={FRAME}>{folded ? null : <FacebookPlayer url={selection.source.url} />}</div>;
   } else if (!started) {
     const thumb = selection.kind === 'source' ? selection.source.videoId : undefined;
     fallback = <ResumeCard title={title} videoId={thumb} onActivate={() => onStart(slot)} />;
@@ -303,7 +350,7 @@ export function RoomWindowPlayer({
   }
 
   return (
-    <div data-player-slot={slotId} data-player-state={run ? 'video' : 'fallback'} className={FULL_SITE_BUILD ? 'relative w-full' : 'w-full'}>
+    <div data-player-slot={slotId} data-player-state={run || (facebook && started && selection.kind === 'source') ? 'video' : 'fallback'} className={FULL_SITE_BUILD ? 'relative w-full' : 'w-full'}>
       {fallback}
       {/* Святковий стан: сцена набору під iframe — видно, поки відео вантажиться; нічого поверх плеєра. */}
       {FULL_SITE_BUILD && run ? (

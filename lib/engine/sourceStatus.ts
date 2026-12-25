@@ -1,13 +1,15 @@
 import type { Ms, StreamChain, StreamSource } from '@/lib/data/types';
+import { isFacebookVideoUrl } from '@/lib/player/facebook';
 
 export type SourceStatus = 'live' | 'expected' | 'possible' | 'none';
 
 /**
  * Похідний статус джерела (`data-model.md` 1.5):
  * `startsAt > now` → `expected`; `expected` після `startsAt` → `live` (з’являється сама);
- * `embeddable = false`, або `live` без `isLive` → `none` (пропускається).
+ * `embeddable = false`, `live` без `isLive` або Facebook з чужою адресою → `none` (пропускається).
  */
 export function sourceStatus(src: StreamSource, now: Ms): SourceStatus {
+  if (src.platform === 'facebook' && !isFacebookVideoUrl(src.url)) return 'none';
   if (src.startsAt !== undefined) {
     const starts = Date.parse(src.startsAt);
     if (!Number.isNaN(starts) && starts > now) return 'expected';

@@ -287,7 +287,7 @@ export function CountryLive({
   );
   // Крихти — поки на місці відео не трансляція (правило власника 2026-11-18, `showCountryCrumbs`), як на time2fest.com.
   const player = useOptionalPlayer();
-  const videoOn = player?.selection?.kind === 'source' && !!player.videoId;
+  const videoOn = player?.selection?.kind === 'source' && !!(player.videoId || player.facebookUrl);
   const crumbs =
     kit && CountryPrefestCrumbsLazy && !videoOn ? (
       <CountryPrefestCrumbsLazy

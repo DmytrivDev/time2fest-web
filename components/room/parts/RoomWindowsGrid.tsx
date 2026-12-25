@@ -55,6 +55,7 @@ export function RoomWindowsGrid({
   started,
   soundSlot,
   soundLive,
+  ownSound,
   isHost,
   titleOf,
   undo,
@@ -86,6 +87,8 @@ export function RoomWindowsGrid({
   started: readonly number[];
   soundSlot: number | null;
   soundLive: boolean;
+  /** Вікно з Facebook: звук — у самому плеєрі, нашої кнопки немає. */
+  ownSound?: (w: GuestRoomWindow) => boolean;
   isHost: (w: GuestRoomWindow) => boolean;
   titleOf: (w: Pick<GuestRoomWindow, 'eventId' | 'sourceId'>) => string;
   undo: RoomUndo | null;
@@ -130,6 +133,7 @@ export function RoomWindowsGrid({
           isSceneId(w.sourceId) || (FULL_SITE_BUILD && !!w.auto && sceneAheadOfEvent(w.eventId, now)) ? 'scene' : row?.status === 'recording' ? 'recording' : 'live',
         hasSound: windows.length > 1 && w.slot === soundSlot,
         audible: soundLive,
+        ownSound: ownSound?.(w) ?? false,
         inSchedule: schedule.includes(w.eventId),
         stamp: stamps.some((st) => st.eventId === w.eventId) ? 'got' : 'todo',
         endedCard: endedSlots?.has(w.slot) ? <RoomEndedCard title={title} onAddOther={() => onAddOther?.(w.slot)} /> : undefined,
@@ -157,6 +161,7 @@ export function RoomWindowsGrid({
         started={started.includes(w.slot)}
         hasSound={w.slot === soundSlot}
         soundAllowed
+        folded={foldSlot === w.slot}
         onStart={onStart}
       />
     );

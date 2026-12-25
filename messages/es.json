@@ -561,6 +561,8 @@
     "scheduleNow": "Según tu programa, ahora toca {place} · ¿cambiar?",
     "facebookCard": "Esta transmisión es de Facebook. Para mostrarla, permite las cookies de Facebook",
     "facebookAllow": "Permitir",
+    "facebookTitle": "Vídeo de Facebook",
+    "soundFacebook": "El sonido se activa en el propio vídeo de Facebook",
     "noStreamYet": "La transmisión empezará en cuanto esté disponible",
     "midnightAt": "Medianoche · {place}",
     "f11Hint": "Pulsa F11 para ver en pantalla completa",

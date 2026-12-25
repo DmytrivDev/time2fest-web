@@ -30,6 +30,8 @@ export interface RoomWindowCardView {
    * у всіх вікнах «Звук сюди» (власник 2026-11-10: плашка має відповідати дійсності).
    */
   audible?: boolean;
+  /** Звуком керує сам плеєр у вікні (Facebook): кнопки звуку немає, як у сцени. */
+  ownSound?: boolean;
   inSchedule: boolean;
   /** Штамп події: `todo` — опівночі тут буде штамп, `got` — уже в паспорті. */
   stamp: 'todo' | 'got';
@@ -164,7 +166,7 @@ export function RoomWindowCard({
             <span className="sr-only">{t('inSchedule')}</span>
           </span>
         ) : null}
-        {only || view.status === 'scene' ? null : soundHere ? (
+        {only || view.status === 'scene' || view.ownSound ? null : soundHere ? (
           <button
             type="button"
             className={cn('t2f-focus', s.pill, s.pillOn, phone && s.pillIcon)}

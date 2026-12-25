@@ -561,6 +561,8 @@
     "scheduleNow": "Your schedule says {place} now · switch?",
     "facebookCard": "This stream is from Facebook. To show it, allow Facebook cookies",
     "facebookAllow": "Allow",
+    "facebookTitle": "Facebook video",
+    "soundFacebook": "Turn the sound on in the Facebook video itself",
     "noStreamYet": "The stream will start as soon as it appears",
     "midnightAt": "Midnight · {place}",
     "f11Hint": "Press F11 for full screen",

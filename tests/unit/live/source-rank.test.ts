@@ -15,7 +15,7 @@ const main = src('main', { kind: 'main', order: 0 });
 const second = src('second', { kind: 'tv', order: 3 });
 const tv = src('tv', { kind: 'tv', order: 500 });
 const cam = src('cam', { kind: 'webcam', order: 1000 });
-const fb = src('fb', { platform: 'facebook', order: 4 });
+const fb = src('fb', { platform: 'facebook', url: 'https://www.facebook.com/video.php?v=1', order: 4 });
 
 describe('групи списку', () => {
   it('основна — одна на місце, решта святкувань, ТБ і камери — додаткові', () => {

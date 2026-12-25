@@ -561,6 +561,8 @@
     "scheduleNow": "Dans ton programme en ce moment : {place} · basculer ?",
     "facebookCard": "Cette diffusion vient de Facebook. Pour l’afficher, autorise les cookies Facebook",
     "facebookAllow": "Autoriser",
+    "facebookTitle": "Vidéo Facebook",
+    "soundFacebook": "Le son s’active directement dans la vidéo Facebook",
     "noStreamYet": "La diffusion commencera dès qu’elle apparaîtra",
     "midnightAt": "Minuit · {place}",
     "f11Hint": "Appuie sur F11 pour passer en plein écran",

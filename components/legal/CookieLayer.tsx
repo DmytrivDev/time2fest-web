@@ -108,7 +108,7 @@ function videoRect(): DOMRect | null {
     const g = grid.getBoundingClientRect();
     if (g.width > 0 && g.height > 0) return g;
   }
-  const host = document.querySelector<HTMLElement>('[data-player-host]');
+  const host = document.querySelector<HTMLElement>('[data-facebook-player]') ?? document.querySelector<HTMLElement>('[data-player-host]');
   if (!host || getComputedStyle(host).visibility === 'hidden') return null;
   const r = host.getBoundingClientRect();
   return r.width > 0 && r.height > 0 ? r : null;

@@ -7,9 +7,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import type { GuestRoomWindow } from '@/lib/data/types';
 import { cityOf } from '@/lib/live/cityOf';
+import { facebookSelected } from '@/lib/player/chain';
 import type { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
 import { isSceneId } from '@/lib/live/sceneId';
 import { hostWindow, posOf, useRoomStore } from '@/stores/room';
+import { useFacebookSlots } from './useFacebookSlots';
 import { roomPlayers } from '@/components/room/parts/RoomWindowPlayer';
 
 const SOUND_POLL_MS = 1_000;
@@ -63,10 +65,15 @@ export function useRoomSound({
   const [soundLive, setSoundLive] = useState(false);
   const soundGrace = useRef(0);
 
+  // Звуком Facebook керує сам Facebook: «Звук сюди» й клавіші 1–4 на такі вікна не діють.
+  const hostFacebook = facebookSelected(player?.selection);
+  const facebookSlots = useFacebookSlots((s) => s.slots);
+  const ownSound = useCallback((w: GuestRoomWindow) => (isHost(w) ? hostFacebook : facebookSlots.includes(w.slot)), [isHost, hostFacebook, facebookSlots]);
+
   const moveSound = useCallback(
     (slot: number, opts: { apply: boolean }) => {
       const w = windows.find((x) => x.slot === slot);
-      if (!w || isSceneId(w.sourceId)) return;
+      if (!w || isSceneId(w.sourceId) || ownSound(w)) return;
       soundGrace.current = Date.now() + SOUND_GRACE_MS;
       setSoundLive(true);
       useRoomStore.getState().setSound(slot);
@@ -75,7 +82,7 @@ export function useRoomSound({
       applySound(windows, slot, !opts.apply);
       announce(t('soundMoved', { city: cityOf(titleOf(w)) }));
     },
-    [windows, applySound, announce, t, titleOf, isHost],
+    [windows, applySound, announce, t, titleOf, isHost, ownSound],
   );
 
   // Вікно-місце о T-20 вмикає відео саме: звук бере лише тоді, коли він за цим вікном.
@@ -145,5 +152,5 @@ export function useRoomSound({
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  return { isHost, applySound, soundLive, moveSound };
+  return { isHost, applySound, soundLive, moveSound, ownSound };
 }

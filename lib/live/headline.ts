@@ -15,7 +15,7 @@ export { HEADLINE_EVENTS };
 /** Від півночі попереднього поясу до виходу трансляції головного місця в ефір (головна, режим вечірки). */
 export const HEADLINE_AIR_AFTER = 10 * 60_000;
 
-/** Святкування, що йде зараз: не запас (`order` ≥ 500), не цілодобова пряма й не Facebook (його плеєр не показує). */
+/** Святкування, що йде зараз: не запас (`order` ≥ 500), не цілодобова пряма й не Facebook (він завжди останній, перед сценою). */
 function celebrates(s: StreamSource, now: Ms): boolean {
   return sourceTier(s) === 'celebration' && !s.alwaysOn && s.platform !== 'facebook' && sourceStatus(s, now) === 'live';
 }

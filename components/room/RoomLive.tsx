@@ -118,7 +118,7 @@ export function RoomLive() {
     (w: Pick<GuestRoomWindow, 'eventId' | 'sourceId'>) => sourceTitle(data, w),
     [data],
   );
-  const { isHost, applySound, soundLive, moveSound } = useRoomSound({
+  const { isHost, applySound, soundLive, moveSound, ownSound } = useRoomSound({
     windows,
     soundSlot,
     host,
@@ -262,6 +262,7 @@ export function RoomLive() {
           stamps={stamps}
           started={started}
           soundSlot={soundSlot}
+          ownSound={ownSound}
           soundLive={soundLive}
           isHost={isHost}
           titleOf={titleOf}

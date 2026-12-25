@@ -17,15 +17,17 @@ export interface SoundToggleProps {
   muted: boolean;
   /** Є відео, у якому можна ввімкнути звук. */
   available: boolean;
+  /** Чому кнопка неактивна (Facebook: звук у самому плеєрі); без цього — «трансляції зараз немає». */
+  reason?: string;
   onUnmute?: () => void;
   onMute?: () => void;
   className?: string;
 }
 
-export function SoundToggle({ muted, available, onUnmute, onMute, className }: SoundToggleProps) {
+export function SoundToggle({ muted, available, reason, onUnmute, onMute, className }: SoundToggleProps) {
   const t = useTranslations('player');
   const on = available && !muted;
-  const label = !available ? t('soundUnavailable') : on ? t('soundIsOn') : t('soundOn');
+  const label = !available ? (reason ?? t('soundUnavailable')) : on ? t('soundIsOn') : t('soundOn');
 
   return (
     <Button
@@ -33,6 +35,7 @@ export function SoundToggle({ muted, available, onUnmute, onMute, className }: S
       yieldToCoralWindow
       disabled={!available}
       aria-label={label}
+      title={available ? undefined : reason}
       data-sound={!available ? 'unavailable' : on ? 'on' : 'off'}
       onClick={() => (on ? onMute?.() : onUnmute?.())}
       className={cn('max-md:size-touch-min max-md:px-0', className)}

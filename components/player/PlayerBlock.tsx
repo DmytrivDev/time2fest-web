@@ -61,7 +61,7 @@ import { farAhead, sceneStatusOf, WAITING_SCREEN_MS } from '@/lib/player/sceneAh
 import { PlayerSlot } from './PlayerSlot';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
-export type VideoAreaKind = 'video' | 'loading' | 'countdown-scene' | 'expected-scene' | 'facebook-consent' | 'waiting';
+export type VideoAreaKind = 'video' | 'facebook' | 'loading' | 'countdown-scene' | 'expected-scene' | 'facebook-consent' | 'waiting';
 
 export interface ScheduleHintData {
   /** Місто з графіка гостя (називний відмінок). */
@@ -153,6 +153,7 @@ function useVideoArea(props: Pick<PlayerBlockProps, 'ready' | 'videoArea' | 'air
   const sel = player.selection;
   const switched = !!player.lastSwitch && player.lastSwitch.eventId === player.eventId && !player.lastSwitch.exhausted;
   if (sel.kind === 'source' && player.videoId) return { kind: 'video', muted: player.muted, switched };
+  if (sel.kind === 'source' && player.facebookUrl) return { kind: 'facebook', muted: true, switched };
   if (sel.kind === 'facebook-consent') return { kind: 'facebook-consent', muted: true, switched };
   if (sel.kind === 'waiting') {
     const src = chains.get(player.eventId ?? '')?.sources.find((s) => s.id === sel.source.id);
@@ -194,7 +195,7 @@ function VideoFallback({
   const setConsent = useGuestStore((s) => s.setConsent);
   const minute = useNow({ granularity: 'minute' });
   const chains = useStreamChains();
-  if (kind === 'video') return null;
+  if (kind === 'video' || kind === 'facebook') return null;
   // Святковий стан (2026-12-23): поки час невідомий (статичний HTML, гідратація) — рамка плеєра: сцена, назва з прапором і
   // заповнювач відліку, а не сірий скелетон; та сама `CountdownScene`, що й після гідратації, тож нічого не перемонтовується.
   const first = current ? null : frameFirst;
@@ -290,7 +291,7 @@ function usePlaying(): { event: ScheduledEvent; source: StreamSource } | null {
 }
 
 /** Звук у рядку `Phone-Chat`: ціль 44, видимий квадрат 36, коралова, поки звук вимкнено. */
-function BarSound({ muted, available, onUnmute, onMute }: { muted: boolean; available: boolean; onUnmute(): void; onMute(): void }) {
+function BarSound({ muted, available, reason, onUnmute, onMute }: { muted: boolean; available: boolean; reason?: string; onUnmute(): void; onMute(): void }) {
   const t = useTranslations('player');
   const foreignCoral = useCoralWindowOpen();
   const on = available && !muted;
@@ -300,7 +301,8 @@ function BarSound({ muted, available, onUnmute, onMute }: { muted: boolean; avai
       type="button"
       data-variant={variant}
       disabled={!available}
-      aria-label={!available ? t('soundUnavailable') : on ? t('soundIsOn') : t('soundOn')}
+      aria-label={!available ? (reason ?? t('soundUnavailable')) : on ? t('soundIsOn') : t('soundOn')}
+      title={available ? undefined : reason}
       data-sound={!available ? 'unavailable' : on ? 'on' : 'off'}
       onClick={() => (on ? onMute() : onUnmute())}
       className={cn('t2f-focus t2f-press rounded-md', home.barSound)}
@@ -354,10 +356,11 @@ export function PlayerBlock({
   const playerStatus = playerState?.status;
   // Людина обрала сцену відліку в списку — підпис сцени той самий, що в режимі «Відлік».
   const pinnedScene = !!playerState?.scene;
-  const liveNow = area.kind === 'video' && (!FULL_SITE_BUILD || playerStatus === undefined || playerStatus === 'playing');
+  // Facebook стану не віддає: там «Наживо» — за даними сервера (інакше джерела не було б у плеєрі).
+  const liveNow = area.kind === 'facebook' || (area.kind === 'video' && (!FULL_SITE_BUILD || playerStatus === undefined || playerStatus === 'playing'));
   const switched = switchedProp ?? area.switched;
   const chain = useStreamChain(current?.event.id);
-  const verified = area.kind === 'video' && !!chain?.sources.some((s) => s.verified);
+  const verified = (area.kind === 'video' || area.kind === 'facebook') && !!chain?.sources.some((s) => s.verified);
 
   // Ефір (головна): підпис — тієї трансляції, що грає (її місто, прапор і назва), якщо вона тієї самої півночі.
   const playing = usePlaying();
@@ -388,7 +391,7 @@ export function PlayerBlock({
   const sceneNoBar = FULL_SITE_BUILD && (scene || framed);
   const sound = scene
     ? { muted: !sceneSoundOn, available: true, onUnmute: enableSceneSound, onMute: disableSceneSound }
-    : { muted: area.muted, available: area.kind === 'video', onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
+    : { muted: area.muted, available: area.kind === 'video', ...(area.kind === 'facebook' ? { reason: t('soundFacebook') } : {}), onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
   const barSound = <BarSound {...sound} />;
   // «Поділитися» — іконка в підписі (п. 16): те саме вікно, що в «⋯»; адреса — сторінка країни поточної події.
   const share = useShareStream({ href: current?.href ?? null, place: mode === 'remote' ? (title ?? '') : (current?.city?.name.uk ?? '') });

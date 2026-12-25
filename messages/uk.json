@@ -561,6 +561,8 @@
     "scheduleNow": "За вашим графіком зараз — {place} · перемкнути?",
     "facebookCard": "Ця трансляція — з Facebook. Щоб її показати, дозволь cookies Facebook",
     "facebookAllow": "Дозволити",
+    "facebookTitle": "Відео з Facebook",
+    "soundFacebook": "Звук вмикається в самому відео Facebook",
     "noStreamYet": "Трансляція почнеться, щойно з’явиться",
     "midnightAt": "Північ · {place}",
     "f11Hint": "Натисни F11 для повного екрана",

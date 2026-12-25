@@ -10,7 +10,7 @@ import { emit } from '@/lib/events/bus';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
-import { advanceChain, consentEventFor, retryStarted, selectSource, type ChainCause } from './chain';
+import { advanceChain, consentEventFor, facebookSelected, retryStarted, selectSource, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from './sceneAhead';
@@ -48,6 +48,8 @@ export interface PlayerState {
   selection: ChainSelection | null;
   /** Відео, яке зараз має грати хост (YouTube); `null` — хост схований. */
   videoId: string | null;
+  /** Адреса відео Facebook, яке зараз стоїть у слоті (`FacebookPlayer`, згода є); стану, помилок і звуку воно не віддає. */
+  facebookUrl?: string | null;
   status: PlayerStatus;
   muted: boolean;
   soundEnabledInSession: boolean;
@@ -116,11 +118,13 @@ export function writeSoundFlag(): void {
 
 const SCENE: ChainSelection = { kind: 'countdown-scene' };
 
+const youtubeSelected = (sel: ChainSelection | null) => sel?.kind === 'source' && sel.source.platform === 'youtube';
+
 function sameSources(a: readonly PlayerSource[], b: readonly PlayerSource[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((s, i) => {
     const o = b[i];
-    return !!o && s.id === o.id && s.videoId === o.videoId && s.order === o.order && s.embeddable === o.embeddable && s.isLive === o.isLive && s.status === o.status && s.startsAt === o.startsAt;
+    return !!o && s.id === o.id && s.videoId === o.videoId && s.order === o.order && s.embeddable === o.embeddable && s.isLive === o.isLive && s.status === o.status && s.startsAt === o.startsAt && (s.platform !== 'facebook' || s.url === o.url);
   });
 }
 
@@ -144,6 +148,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [lastSwitch, setLastSwitch] = useState<PlayerSourceSwitched | null>(null);
   const [slotElement, setSlotElement] = useState<HTMLElement | null>(null);
   const [hostElement, setHostElement] = useState<HTMLElement | null>(null);
+  /** Пауза Facebook — лише зняти iframe (згорнуте вікно кімнати); інакше його не зупинити. */
+  const [facebookPaused, setFacebookPaused] = useState(false);
 
   const handleRef = useRef<YouTubePlayerHandle | null>(null);
   const creatingRef = useRef(false);
@@ -247,6 +253,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const videoId = selection?.kind === 'source' && selection.source.platform === 'youtube' ? (selection.source.videoId ?? null) : null;
+  // Facebook зі згодою — iframe у самому слоті (`PlayerSlot`), хост YouTube тоді схований і на паузі.
+  const facebookUrl =
+    FULL_SITE_BUILD && !facebookPaused && selection?.kind === 'source' && selection.source.platform === 'facebook' ? selection.source.url : null;
 
   // Святковий стан: відео задано, а за 12 с ні PLAYING, ні BUFFERING і без помилки — джерело недоступне (`lib/player/stall`).
   // Сторож живе в ref і створюється в ефекті (до ефекту плеєра нижче); обробники IFrame API беруть його звідти.
@@ -263,7 +272,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     () => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear() }),
     [],
   );
-  // TODO(US1 T069): джерело Facebook зі згодою — власне вбудовування; зараз хост лишається схованим.
 
   // Створення одного плеєра й зміна відео через loadVideoById.
   useEffect(() => {
@@ -303,6 +311,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           if (state === YTState.PLAYING && !slotsRef.current.has('main')) {
             handleRef.current?.pause();
             pausedForNoSlot.current = true;
+            return;
+          }
+          // Поки плеєр створювався, на місце відео стала сцена чи Facebook — схований YouTube не грає.
+          if (FULL_SITE_BUILD && state === YTState.PLAYING && !youtubeSelected(live.current.selection)) {
+            handleRef.current?.pause();
             return;
           }
           if (state === YTState.PLAYING || state === YTState.BUFFERING || state === YTState.PAUSED || state === YTState.ENDED) stall.clear();
@@ -414,8 +427,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setChainState(input);
   }, []);
 
-  // На місці відео сцена — схований плеєр не грає.
-  const onScreen = useCallback(() => live.current.selection?.kind !== 'countdown-scene', []);
+  // На місці відео сцена чи Facebook — схований плеєр не грає.
+  const onScreen = useCallback(() => live.current.selection?.kind !== 'countdown-scene' && !facebookSelected(live.current.selection), []);
 
   const actions = useMemo<PlayerActions>(
     () => ({
@@ -427,7 +440,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       },
       unmute() {
         const h = handleRef.current;
-        if (!h) return;
+        // Звуком Facebook керує сам Facebook: нічого не вмикаємо й не вдаємо, що ввімкнули.
+        if (!h || facebookSelected(live.current.selection)) return;
         h.unMute();
         if (onScreen()) h.play();
         setMuted(false);
@@ -442,16 +456,18 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         soundAllowed.current = allowed;
       },
       play() {
+        setFacebookPaused(false);
         if (onScreen()) handleRef.current?.play();
       },
       pause() {
+        setFacebookPaused(true);
         handleRef.current?.pause();
       },
       isMuted() {
-        return handleRef.current?.isMuted() ?? true;
+        return facebookSelected(live.current.selection) || (handleRef.current?.isMuted() ?? true);
       },
       isAudible() {
-        return handleRef.current?.isAudible() ?? false;
+        return !facebookSelected(live.current.selection) && (handleRef.current?.isAudible() ?? false);
       },
     }),
     [setChainNow, onScreen],
@@ -459,6 +475,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const registerSlot = useCallback((id: PlayerSlotId, el: HTMLElement) => {
     slotsRef.current.set(id, el);
+    if (id === 'main') setFacebookPaused(false); // нова сторінка: пауза згорнутого вікна кімнати її не стосується
     // Хост сидить над слотом `main` (кімната — та сама позиція іншим місцем, US3).
     setSlotElement(slotsRef.current.get('main') ?? null);
     return () => {
@@ -490,8 +507,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const state = useMemo<PlayerState>(
-    () => ({ eventId: chain?.eventId ?? null, selection, videoId, status, muted, soundEnabledInSession, lastSwitch, scene: !!chain?.scene, explicit: !!chain?.explicit, heldSourceId }),
-    [chain, selection, videoId, status, muted, soundEnabledInSession, lastSwitch, heldSourceId],
+    () => ({ eventId: chain?.eventId ?? null, selection, videoId, facebookUrl, status, muted, soundEnabledInSession, lastSwitch, scene: !!chain?.scene, explicit: !!chain?.explicit, heldSourceId }),
+    [chain, selection, videoId, facebookUrl, status, muted, soundEnabledInSession, lastSwitch, heldSourceId],
   );
 
   const stateStore = useValueStore(state);
