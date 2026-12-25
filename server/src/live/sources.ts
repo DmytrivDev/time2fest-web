@@ -983,7 +983,7 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
       await deps.live.applyChecks(tx, [{ ...check, ...(check.youtube ? { youtube: { ...check.youtube, fetchedAt: fresh.at } } : {}), lastChecked: fresh.at }]);
     } else await deps.live.addPendingCheck({ sourceId, at: now }, tx);
     // The judge looks afterwards at what the autopilot took from the push-only list by itself; any other yes ends that.
-    const { check: _check, doubt: _doubt, relooks: _relooks, ...review } = have.review ?? {};
+    const review = { ...have.review, check: undefined, doubt: undefined, relooks: undefined };
     const watched = auto && !input.judge && tier === 'push-only';
     const kept = watched ? { ...review, acted: undefined, actedAt: undefined, check: true as const } : have.review ? review : null;
     const next: StoredCandidate = { ...have, state: 'approved', eventId: input.eventId, sourceId, autoPublished: auto, review: kept, ...(rechecked && fresh ? checkedFields({ checked: true, video: fresh.video, at: fresh.at }) : {}) };

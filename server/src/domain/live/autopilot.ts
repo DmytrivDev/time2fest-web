@@ -16,7 +16,6 @@
  */
 import { PUSH_ONLY_PRIORITY, type StreamsMode } from '@time2fest/contracts';
 import type { LiveConfig } from './config';
-import type { LiveEvent } from './moment';
 import { cityOfVideo, isCatalogCity, type Cities, type City } from './cities';
 import { citySlugOf, nearNamed, pattern, placesNamed, plain, type PlaceEvent } from './places';
 

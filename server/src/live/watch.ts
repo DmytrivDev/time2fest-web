@@ -33,7 +33,7 @@ import type { LiveEvent } from '../domain/live/moment';
 import { groupOf, placeFor, type PlacedSource } from '../domain/live/placeLimits';
 import { bestWaiting, certaintyOf } from '../domain/live/rank';
 import type { YoutubeVideoState } from '../domain/live/status';
-import type { LiveLease, LiveSource, SearchSource, StoredCandidate, StoredStreamChannel } from './ports';
+import type { LiveLease, SearchSource, StoredCandidate, StoredStreamChannel } from './ports';
 import { CLEARED_CANDIDATE_FIELDS, RETENTION_RUN_MS, runCandidateRetention, type Refreshed } from './retention';
 import { journalCandidate } from './candidateJournal';
 import { videoFields } from './candidateFields';
