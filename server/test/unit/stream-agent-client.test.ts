@@ -103,6 +103,22 @@ describe('requests', () => {
     expect((await run(['nope'])).code).toBe(2);
   });
 
+  it('propose --facebook: event and evidence are required, a short link is refused here, the reason is shown', async () => {
+    seen = [];
+    const url = 'https://www.facebook.com/cityoflome/videos/1234567890123456/';
+    const base = ['propose', '--facebook', url, '--event', 'ev1', '--evidence', 'https://example.org/p'];
+    expect((await run([...base, '--city', 'Kara', '--start', '2026-12-31T23:30:00+01:00'])).code).toBe(0);
+    expect(JSON.parse(seen[0]!.body)).toEqual({ facebookUrl: url, eventId: 'ev1', evidenceUrl: 'https://example.org/p', city: 'Kara', startsAt: '2026-12-31T22:30:00.000Z' });
+    seen = [];
+    const short = await run(['propose', '--facebook', 'https://fb.watch/abc/', '--event', 'ev1', '--evidence', 'https://example.org/p']);
+    expect(short.code).toBe(2);
+    expect(short.err).toContain('fb.watch');
+    for (const bad of [base.slice(0, 5), [...base.slice(0, 3), ...base.slice(5)], [...base, '--video', 'abcdefghijk'], [...base, '--start', '23:30'], ['propose', '--video', 'abcdefghijk', '--city', 'Kara']]) {
+      expect((await run(bad)).code, bad.join(' ')).toBe(2);
+    }
+    expect(seen).toHaveLength(0);
+  });
+
   it('403 and 429 → exit 1 with the code (and retryAfterMs) only, never the key', async () => {
     mode = 'forbidden';
     const f = await run(['channels']);

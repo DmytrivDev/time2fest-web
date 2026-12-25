@@ -3,13 +3,14 @@
  * Client of the stream-search agent (SPEC-21a AC-34, NFR-5). Plain Node, no dependencies, same command on Windows and Linux:
  *   node server/scripts/stream-agent.mjs <channels | candidates [--state s] [--event e] [--cursor c]
  *                                        | propose (--video id | --channel id) [--event e] [--evidence url] [--note text]
+ *                                        | propose --facebook url --event e --evidence url [--city name] [--start ISO time] [--note text]
  *                                        | gaps [--hours N] | review-queue | picture --video id
  *                                        | verdict --video id --verdict fit|not|unsure --picture frame|cover|unclear
  *                                          --confidence 0..1 --shows text [--city name]
  *                                        | run>
  * Reads ONLY T2F_STREAM_AGENT_BASE_URL, T2F_STREAM_AGENT_KEY, T2F_STREAM_AGENT_ACCESS_CLIENT_ID and
  * T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET from the environment. The values are never printed: a failure names the
- * variable, or the server's error code (and retryAfterMs), nothing else. Prints the JSON `value` of a good answer.
+ * variable, or the server's error code (reason, retryAfterMs), nothing else. Prints the JSON `value` of a good answer.
  * `T2F_STREAM_AGENT_AUTH=proxy` (Anthropic's cloud): the three secrets are neither needed nor read; the proxy of
  * HTTPS_PROXY adds them to the request. Node's fetch ignores that variable by itself, so the command starts itself again
  * with NODE_USE_ENV_PROXY=1, or uses curl on an older Node.
@@ -168,6 +169,28 @@ function parseFlags(argv, flags) {
 }
 
 /**
+ * A Facebook live: the server reads the address, knows nothing else about it and asks the owner.
+ * @param {Record<string, string>} f
+ * @returns {{ method: 'POST', path: string, body: Record<string, string> } | { error: string }}
+ */
+function facebookRequest(f) {
+  if (/^(https?:\/\/)?(www\.)?fb\.watch\//i.test(f.facebook ?? '')) {
+    return { error: 'a short fb.watch link does not tell the video: give the full address, https://www.facebook.com/<page>/videos/<number>' };
+  }
+  if (!f.event || !f.evidence) return { error: '--facebook needs --event and --evidence' };
+  /** @type {Record<string, string>} */
+  const body = { facebookUrl: f.facebook ?? '', eventId: f.event, evidenceUrl: f.evidence };
+  if (f.city) body.city = f.city;
+  if (f.start) {
+    const at = Date.parse(f.start);
+    if (!Number.isFinite(at) || !/(Z|[+-]\d\d:\d\d)$/.test(f.start)) return { error: '--start is a time with its zone, like 2026-12-31T22:30:00Z' };
+    body.startsAt = new Date(at).toISOString();
+  }
+  if (f.note) body.note = f.note;
+  return { method: 'POST', path: '/cms-api/stream-agent/candidates', body };
+}
+
+/**
  * @param {string[]} argv
  * @returns {{ method: 'GET' | 'POST', path: string, query?: Record<string, string>, body?: Record<string, string | number> } | { error: string }}
  */
@@ -187,9 +210,11 @@ export function buildRequest(argv) {
     return { method: 'GET', path: '/cms-api/stream-agent/candidates', query };
   }
   if (cmd === 'propose') {
-    const { f, error } = parseFlags(rest, ['video', 'channel', 'event', 'evidence', 'note']);
+    const { f, error } = parseFlags(rest, ['video', 'channel', 'facebook', 'event', 'evidence', 'note', 'city', 'start']);
     if (error) return { error };
-    if (Boolean(f.video) === Boolean(f.channel)) return { error: 'propose needs exactly one of --video, --channel' };
+    if ([f.video, f.channel, f.facebook].filter(Boolean).length !== 1) return { error: 'propose needs exactly one of --video, --channel, --facebook' };
+    if (f.facebook) return facebookRequest(f);
+    if (f.city || f.start) return { error: '--city and --start go with --facebook only' };
     /** @type {Record<string, string>} */
     const body = f.video ? { videoId: f.video } : { channelId: f.channel ?? '' };
     if (f.event) body.eventId = f.event;
@@ -412,11 +437,12 @@ export async function main(argv, env, fetchImpl, io) {
       out(`${JSON.stringify(json.value)}\n`);
       return 0;
     }
-    // Only the code (and retryAfterMs): never the body, which a proxy could fill with anything.
+    // Only the code, the reason word and retryAfterMs: never the body, which a proxy could fill with anything.
     const e = json && typeof json === 'object' && json.error && typeof json.error === 'object' ? json.error : {};
     const code = typeof e.code === 'string' && /^[a-z-]{1,40}$/.test(e.code) ? e.code : `http-${res.status}`;
     const retry = typeof e.retryAfterMs === 'number' ? e.retryAfterMs : undefined;
-    err(`${JSON.stringify(retry === undefined ? { code } : { code, retryAfterMs: retry })}\n`);
+    const reason = typeof e.reason === 'string' && /^[a-z-]{1,40}$/.test(e.reason) ? e.reason : undefined;
+    err(`${JSON.stringify({ code, ...(reason ? { reason } : {}), ...(retry === undefined ? {} : { retryAfterMs: retry }) })}\n`);
     return 1;
   } catch {
     err(`${JSON.stringify({ code: 'unreachable' })}\n`);
