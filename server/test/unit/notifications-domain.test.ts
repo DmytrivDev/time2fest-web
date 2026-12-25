@@ -61,6 +61,20 @@ describe('shouldCreate (AC-10, AC-17)', () => {
   });
 });
 
+describe('streams on air (SPEC-21b)', () => {
+  it('one key per event and class', () => {
+    expect(notifKeys.stream(S, 'ev1', 'tv')).toBe('stream:2027:ev1:tv');
+  });
+  it('needs `live` and its own switch; the reminder itself does not', () => {
+    expect(shouldCreate(settings(), 'live', 'main')).toBe(true);
+    expect(shouldCreate(settings(), 'live', 'webcam')).toBe(false);
+    expect(shouldCreate(settings({}, { live: false }), 'live', 'main')).toBe(false);
+    expect(shouldCreate(settings({}, { streamMain: false }), 'live', 'main')).toBe(false);
+    expect(shouldCreate(settings({}, { streamMain: false }), 'live')).toBe(true);
+    expect(isDefaultSettings(settings({}, { streamWebcam: true }))).toBe(false);
+  });
+});
+
 describe('merge (AC-12, [А14])', () => {
   it('union by key, read in either, newest first', () => {
     const merged = mergeItems([item('a', 10, false), item('b', 30, true)], [item('a', 10, true), item('c', 20)]);

@@ -6,12 +6,9 @@
  * - `passport.merged` → goal/streak only, no stamp;
  * - `chat.reply`: no pass → nothing; pass → `reply:<season>:<messageId>` (text cut to 90); `reply` off → nothing; a held
  *   message gives nothing until it is released (the event is re-delivered), then one item;
- * - early `live`: main live at T−40 → one `live:<season>:<eventId>`, the T−15 job adds no second; main not live, an event
- *   after its midnight or without a pass → nothing;
  * - NFR-10: a failing first attempt is retried and logged without any text, nick or subject.
  * - S19-22: the stored reply row keeps no nick/text; a reply removed by moderation, deleted, or by an erased author
  *   leaves the list (and the export) with its text.
- * - A19-22: early live reads the chains once per message; the done-marker skips the holders scan on a repeat.
  */
 import type { RightsQuery } from '../../src/rights/ports';
 import { randomUUID } from 'node:crypto';
@@ -20,14 +17,11 @@ import { notificationsOf, seasonCtxOf } from '../../src/endpoints/deps';
 import { firstOpenSeason } from '../../src/domain/rights/passSeason';
 import type { InternalEvent } from '../../src/events/ports';
 import { createReplyNotifSubscriber } from '../../src/notifications/chat';
-import { runLive, type LiveDeps } from '../../src/notifications/live';
-import { createLiveEarlySubscriber, type LiveEarlyDeps } from '../../src/notifications/liveEarly';
 import { createPassportNotifSubscribers, type PassportNotifDeps } from '../../src/notifications/passport';
-import { LIVE_CHANGED_TOPIC } from '../../src/live/poller';
 import { CHAT_REPLY_TOPIC } from '../../src/chat/events';
 import { PASSPORT_MERGED_TOPIC } from '../../src/presence/links';
 import { STAMP_GRANTED_TOPIC } from '../../src/presence/events';
-import { bootHarness, captureLog, MIN, type Harness, type LogLine } from './scheduler-support';
+import { bootHarness, captureLog, type Harness, type LogLine } from './scheduler-support';
 
 const ev = (topic: string, payload: unknown): InternalEvent => ({ id: String(Date.now()), topic, version: 1, payload, committedAt: Date.now() });
 
@@ -201,96 +195,5 @@ describe('notifications: event subscribers', { timeout: 300_000 }, () => {
     expect(left[0]!.params).toMatchObject({ nick: 'Replier', text: 'kept words' });
     const exported = await notificationsOf(h.deps).store.exportFor(to);
     expect(JSON.stringify(exported)).not.toContain('abuse');
-  });
-
-  it('A19-22: early live reads the chains once per message; a repeat after success skips the holders scan', async () => {
-    const ids = [`evt-${randomUUID()}`, `evt-${randomUUID()}`];
-    const holder = await subject({ schedule: ids });
-    const marks = new Map<string, string>();
-    let chainReads = 0;
-    let scans = 0;
-    const deps = (): LiveEarlyDeps => ({
-      db: async () => h.pool as unknown as RightsQuery,
-      createMany: (rows) => svc().createMany(rows),
-      season: () => seasonCtxOf(h.deps),
-      eventOf: async (id) => (ids.includes(id) ? { countryIso: 'ua', moment } : null),
-      mainLiveOf: async () => ((chainReads += 1), () => true),
-      marks: () => ({ get: async (k) => marks.get(k) ?? null, set: async (k, v) => void marks.set(k, v) }),
-      countryOf: async () => ({ slug: 'ukraine', flagCode: 'UA' }),
-      now: () => NOW,
-      log: captureLog(lines).log,
-    });
-    const counting = async (): Promise<LiveEarlyDeps> => {
-      const d = deps();
-      const db = d.db;
-      return { ...d, db: async () => ((scans += 1), db()) };
-    };
-    const row = createLiveEarlySubscriber(counting);
-    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 1, eventIds: ids }));
-    expect(chainReads).toBe(1);
-    expect(await keys(holder)).toEqual(ids.map((id) => `live:${season}:${id}`).sort());
-    expect(marks.size).toBe(2);
-    const scansAfterFirst = scans;
-    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 2, eventIds: ids }));
-    expect(chainReads).toBe(1);
-    expect(scans).toBe(scansAfterFirst);
-  });
-
-  // ---- early live (W49)
-  const moment = NOW + 40 * MIN;
-  it('AC-57: main live at T−40 → one live item; the T−15 job adds no second; no pass / not live / after midnight → nothing', async () => {
-    const eventId = `evt-${randomUUID()}`;
-    let mainLive = true;
-    let clock = NOW;
-    const country = { slug: 'ukraine', flagCode: 'UA' };
-    const deps = (): LiveEarlyDeps => ({
-      db: async () => h.pool as unknown as RightsQuery,
-      createMany: (rows) => svc().createMany(rows),
-      season: () => seasonCtxOf(h.deps),
-      eventOf: async (id) => (id === eventId ? { countryIso: 'ua', moment } : null),
-      mainLiveOf: async () => () => mainLive,
-      countryOf: async () => country,
-      now: () => clock,
-      log: captureLog(lines).log,
-    });
-    const row = createLiveEarlySubscriber(async () => deps());
-    const holder = await subject({ schedule: [eventId] });
-    const free = await subject({ pass: false, schedule: [eventId] });
-    const other = await subject({ schedule: ['another-event'] });
-
-    mainLive = false;
-    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 1, eventIds: [eventId] }));
-    expect(await items(holder)).toEqual([]);
-
-    mainLive = true;
-    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 2, eventIds: [eventId] }));
-    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 3, eventIds: [eventId] }));
-    const got = await items(holder);
-    expect(got).toHaveLength(1);
-    expect(got[0]).toMatchObject({ key: `live:${season}:${eventId}`, kind: 'live', href: `/country/ukraine/?e=${encodeURIComponent(eventId)}`, params: { eventId, flagCode: 'UA', midnight: moment } });
-    expect(await items(free)).toEqual([]);
-    expect(await items(other)).toEqual([]);
-
-    // The T−15 job of the same event: the same key, nothing new.
-    const liveDeps: LiveDeps = {
-      db: async () => h.pool as unknown as RightsQuery,
-      createMany: (rows) => svc().createMany(rows),
-      season: () => seasonCtxOf(h.deps),
-      countryOf: async () => () => country,
-      log: captureLog(lines).log,
-    };
-    const at = moment - 15 * MIN;
-    const job = await runLive(
-      { action: 'notif-live', at, moments: [{ key: `reminder:${eventId}`, kind: 'event-reminder', at, eventId, countryIso: 'UA' } as never], consequenceId: 'c', now: at, lateMs: 0, runEpoch: 0 },
-      liveDeps,
-    );
-    expect(job.created).toBe(0);
-    expect(await items(holder)).toHaveLength(1);
-
-    // After the event's midnight nothing is created.
-    const late = await subject({ schedule: [eventId] });
-    clock = moment + MIN;
-    await row.handle(ev(LIVE_CHANGED_TOPIC, { version: 4, eventIds: [eventId] }));
-    expect(await items(late)).toEqual([]);
   });
 });

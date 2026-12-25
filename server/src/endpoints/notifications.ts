@@ -6,17 +6,22 @@
  *   foreign and unknown ids are skipped silently; answers 204.
  * - `GET /api/me/notification-settings` (no `subject` field, `notif-list`): the stored settings, the defaults without a session.
  * - `PATCH /api/me/notification-settings` (`subject: 'required'`, 4 KiB, `notif-settings`): a partial body over the
- *   five toggle kinds (`pay`/`account` are refused by the strict schema), merged by `applyNotifSettingsPatch`.
+ *   switches (`pay`/`account` are refused by the strict schema), merged by `applyNotifSettingsPatch`.
+ * - SPEC-21b: `?v=2` (`NOTIF_WIRE_VERSION`) on the list and settings routes asks for the stream items and switches; without
+ *   it the answer is what a site built before them accepts.
  * The subject is only ever the session's. Sorted by key.
  */
-import { DEFAULT_NOTIF_SETTINGS, NOTIF_LIST_MAX } from '@time2fest/contracts';
+import { DEFAULT_NOTIF_SETTINGS, NOTIF_LIST_MAX, NOTIF_WIRE_VERSION, notifSettingsForOldSite, notifsForOldSite, type NotifSettings } from '@time2fest/contracts';
 import type { NotifSettingsPatchBody } from '@time2fest/contracts/schemas';
 import { notifReadBody, notifSettingsPatchBody } from '@time2fest/contracts/schemas';
 import { notificationsOf } from './deps';
 import { failure } from './pipeline';
-import type { RouteRow } from './types';
+import type { Ctx, RouteRow } from './types';
 
 export const NOTIF_BODY_MAX_BYTES = 4_096;
+
+const isNewSite = (ctx: Ctx): boolean => ctx.url.searchParams.get('v') === NOTIF_WIRE_VERSION;
+const settingsFor = (ctx: Ctx, s: NotifSettings) => (isNewSite(ctx) ? s : notifSettingsForOldSite(s));
 
 export const notificationRoutes: readonly RouteRow[] = [
   {
@@ -28,7 +33,7 @@ export const notificationRoutes: readonly RouteRow[] = [
     async handler(ctx) {
       if (ctx.subject === undefined) return { ok: true, value: { items: [] } };
       const items = await notificationsOf(ctx.deps).service.list(ctx.subject);
-      return { ok: true, value: { items: items.slice(0, NOTIF_LIST_MAX) } };
+      return { ok: true, value: { items: (isNewSite(ctx) ? items : notifsForOldSite(items)).slice(0, NOTIF_LIST_MAX) } };
     },
   },
   {
@@ -54,8 +59,8 @@ export const notificationRoutes: readonly RouteRow[] = [
     needs: ['db'],
     rateLimit: 'notif-list',
     async handler(ctx) {
-      if (ctx.subject === undefined) return { ok: true, value: DEFAULT_NOTIF_SETTINGS };
-      return { ok: true, value: await notificationsOf(ctx.deps).service.getSettings(ctx.subject) };
+      if (ctx.subject === undefined) return { ok: true, value: settingsFor(ctx, DEFAULT_NOTIF_SETTINGS) };
+      return { ok: true, value: settingsFor(ctx, await notificationsOf(ctx.deps).service.getSettings(ctx.subject)) };
     },
   },
   {
@@ -69,7 +74,7 @@ export const notificationRoutes: readonly RouteRow[] = [
     rateLimit: 'notif-settings',
     async handler(ctx) {
       if (ctx.subject === undefined) return failure('unauthorized');
-      return { ok: true, value: await notificationsOf(ctx.deps).service.patchSettings(ctx.subject, ctx.body as NotifSettingsPatchBody) };
+      return { ok: true, value: settingsFor(ctx, await notificationsOf(ctx.deps).service.patchSettings(ctx.subject, ctx.body as NotifSettingsPatchBody)) };
     },
   },
 ];

@@ -125,6 +125,7 @@ import { createReviewWorker, REVIEW_PASS_MS, type ReviewWorker, type ReviewWorke
 import { reviewPlacesFrom, type ReviewDeps, type ReviewPlace } from './live/reviewDecide';
 import { evaluate } from './unattended/service';
 import { startTicker, type Ticker } from './unattended/ticker';
+import { startStreamNotifTicker } from './endpoints/streamNotifier';
 
 const DEPS_KEY = Symbol.for('t2f.deps');
 const DISPATCHER_KEY = Symbol.for('t2f.dispatcher');
@@ -143,6 +144,7 @@ const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
 const PAYMENTS_TICKER_KEY = Symbol.for('t2f.paymentsTicker');
 const RATING_TICKER_KEY = Symbol.for('t2f.ratingTicker');
+const STREAM_NOTIF_TICKER_KEY = Symbol.for('t2f.streamNotifTicker');
 const CHAT_TICKER_KEY = Symbol.for('t2f.chatTicker');
 const CHAT_HOLD_TICKER_KEY = Symbol.for('t2f.chatHoldTicker');
 const CHAT_SLOW_TICKER_KEY = Symbol.for('t2f.chatSlowTicker');
@@ -1204,6 +1206,7 @@ export function startProcessBackground(): void {
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
     g[PAYMENTS_TICKER_KEY] ??= startPaymentsTicker(getDeps());
     g[RATING_TICKER_KEY] ??= startRatingTicker(getDeps());
+    g[STREAM_NOTIF_TICKER_KEY] ??= startStreamNotifTicker(getDeps());
     // `test` drives the tick through the `chat-flush` door, unless `T2F_CHAT_TICKER=1` (P4b stack proof).
     if (getDeps().env.class !== 'test' || getDeps().env.vars.T2F_CHAT_TICKER === '1') {
       g[CHAT_TICKER_KEY] ??= startChatTicker(getDeps());

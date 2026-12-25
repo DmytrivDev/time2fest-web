@@ -8,7 +8,7 @@
  * written by an erased account leaves no text in anyone's list or database; such rows are left out of the list. The
  * `added` event at creation still carries the item as created (the message was visible then).
  */
-import { DEFAULT_NOTIF_SETTINGS } from '@time2fest/contracts';
+import { DEFAULT_NOTIF_SETTINGS, notifSettingsFrom } from '@time2fest/contracts';
 import type { Notif, NotifKind, NotifParams, NotifSettings } from '@time2fest/contracts';
 import { mergeSettings } from '../domain/notifications/merge';
 import type { RightsDb, RightsQuery } from '../rights/ports';
@@ -69,14 +69,10 @@ function toResolved(r: Row): Notif {
   return toNotif({ ...r, params: { ...p, text: cutReply(p.text) } as NotifParams });
 }
 
-function settingsOf(raw: { enabled: boolean; kinds: Record<string, boolean> }): NotifSettings {
-  return { enabled: raw.enabled, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds, ...raw.kinds } } as NotifSettings;
-}
-
 async function settingsRow(q: RightsQuery, subject: string): Promise<NotifSettings | null> {
   const res = await q.query<{ enabled: boolean; kinds: Record<string, boolean> }>('SELECT enabled, kinds FROM notif_settings WHERE subject = $1', [subject]);
   const row = res.rows[0];
-  return row ? settingsOf(row) : null;
+  return row ? notifSettingsFrom(row) : null;
 }
 
 async function upsertSettings(q: RightsQuery, subject: string, s: NotifSettings, now: number): Promise<void> {

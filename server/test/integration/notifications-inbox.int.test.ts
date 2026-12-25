@@ -104,6 +104,33 @@ describe('settings (AC-5, AC-7, AC-10, AC-17)', () => {
   });
 });
 
+describe('streams on air (SPEC-21b): old and new sites', () => {
+  it('`?v=2` gets the stream items and switches; without it the answer keeps the old shape; an old row takes the defaults', async () => {
+    const w = await guest(h, made);
+    const stream = (cls: 'main' | 'tv', at: number) => {
+      const item = liveItem('st', at);
+      return { ...item, id: `stream:${SEASON}:est:${cls}`, params: { ...item.params, stream: { class: cls } } } as ReturnType<typeof liveItem>;
+    };
+    expect((await svc().create(w.subject, stream('main', T0))).created).toBe(true);
+    expect((await svc().create(w.subject, stream('tv', T0 + 1))).created).toBe(true);
+    const list = async (q: string) => (await getJson<{ items: Record<string, unknown>[] }>(h, `/api/me/notifications${q}`, w.jar)).body.value?.items ?? [];
+    expect((await list('?v=2')).map((x) => (x.params as { stream: { class: string } }).stream.class)).toEqual(['tv', 'main']);
+    expect((await list('')).map((x) => Object.keys(x.params as object).sort())).toEqual([['eventId', 'flagCode', 'midnight']]);
+
+    await pool.query(`INSERT INTO notif_settings (subject, enabled, kinds, updated_at) VALUES ($1, true, $2::jsonb, 0)`, [w.subject, JSON.stringify({ live: true, stamp: false, reply: true, goal: true, streak: true })]);
+    const read = async (q: string) => (await getJson<{ kinds: object }>(h, `/api/me/notification-settings${q}`, w.jar)).body.value?.kinds;
+    const old = { live: true, stamp: false, reply: true, goal: true, streak: true };
+    expect(await read('?v=2')).toEqual({ ...old, streamMain: true, streamTv: true, streamWebcam: false });
+    expect(await read('')).toEqual(old);
+    const patched = await h.call('/api/me/notification-settings?v=2', { method: 'PATCH', body: { kinds: { streamTv: false } }, jar: w.jar, ip: freshIp() });
+    expect(((await patched.json()) as { value: { kinds: object } }).value.kinds).toEqual({ ...old, streamMain: true, streamTv: false, streamWebcam: false });
+    // An old site changes its own switch: the answer keeps its shape and the choice of the new one stays.
+    const byOld = await patch(w, { kinds: { stamp: true } });
+    expect(((await byOld.json()) as { value: { kinds: object } }).value.kinds).toEqual({ ...old, stamp: true });
+    expect(await read('?v=2')).toMatchObject({ stamp: true, streamTv: false });
+  });
+});
+
 describe('limits (AC-11)', () => {
   it('61 ids -> 400; an oversize body -> 400/413; the 31st read in a minute -> rate_limited', async () => {
     const w = await guest(h, made);

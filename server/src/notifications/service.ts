@@ -56,7 +56,7 @@ export function createNotificationsService(deps: NotificationsServiceDeps): Noti
 
   return {
     async create(subject, item) {
-      if (!shouldCreate(await settingsOf(subject), item.kind)) {
+      if (!shouldCreate(await settingsOf(subject), item.kind, item.kind === 'live' ? item.params.stream?.class : undefined)) {
         metric('notif.suppressed', { kind: item.kind, reason: 'setting' });
         return { created: false, reason: 'suppressed' };
       }

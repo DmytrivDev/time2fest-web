@@ -2,6 +2,7 @@
  * The `live` reminder job (SPEC-19 [П-9], [А13]; AC-35, AC-36, AC-38, AC-10, NFR-4). One moments-registry row
  * `notif-live` on `event-reminder` (event moment − 15 min), late rule `{until: 'event-moment'}`: a run after the event's
  * midnight is skipped by the scheduler (AC-36); the run re-checks the window itself from `group.now` as well.
+ * Who already has the `stream` item of the event's main celebration (`streams.ts`) gets no `live` item: the news is the same.
  *
  * Per event of the group: the subjects whose `profiles.schedule` holds the event, with an active pass of the current
  * season (attached to the account, or an unattached pass of the subject's device; revoked/erased excluded → AC-38) and
@@ -9,6 +10,7 @@
  * in pages of 1 000 by subject id → one keyed bulk insert per page (`live:<season>:<eventId>`, a repeat adds nothing).
  * Server sends data only: `params {eventId, flagCode, midnight}`, `href` = the event on its zone page (SPEC-24 AC-20).
  */
+import { DEFAULT_NOTIF_SETTINGS, NOTIF_STREAM_SWITCH, type NotifStreamClass } from '@time2fest/contracts';
 import { isInReminderWindow, HOWTO_BEFORE } from '@time2fest/rules/time';
 import { notifKeys } from '../domain/notifications/keys';
 import { firstOpenSeason, type SeasonCtx } from '../domain/rights/passSeason';
@@ -59,20 +61,31 @@ SELECT p.subject_id FROM profiles p
   JOIN holders h ON h.subject = p.subject_id
   LEFT JOIN notif_settings s ON s.subject = p.subject_id
  WHERE p.schedule @> ARRAY[$1]::text[] AND p.subject_id > $3
-   AND (s.subject IS NULL OR (s.enabled AND COALESCE((s.kinds->>'live')::boolean, true)))
+   AND COALESCE(s.enabled, true) AND COALESCE((s.kinds->>'live')::boolean, true)
+   AND ($5::text IS NULL OR COALESCE((s.kinds->>$5)::boolean, $6::boolean))
+   AND ($7::text IS NULL OR NOT EXISTS (SELECT 1 FROM notifications n WHERE n.subject = p.subject_id AND n.key = $7))
  ORDER BY p.subject_id
  LIMIT $4`;
 
 /**
  * One keyed bulk insert per page of the subjects whose schedule holds `eventId`, with an active pass of `season` and
- * `live` allowed (also the early `live` of `liveEarly.ts`: the same key, so a second path adds nothing). Returns the rows inserted.
+ * `live` allowed. `stream` = the class whose own switch must be on too; `unlessHas` = who has this item is left out.
+ * Returns the rows inserted.
  */
-export async function notifyScheduled(deps: Pick<LiveDeps, 'db' | 'createMany'>, item: NewNotif, eventId: string, season: string): Promise<number> {
+export async function notifyScheduled(
+  deps: Pick<LiveDeps, 'db' | 'createMany'>,
+  item: NewNotif,
+  eventId: string,
+  season: string,
+  opts: { stream?: NotifStreamClass; unlessHas?: string } = {},
+): Promise<number> {
   const q = await deps.db();
+  const toggle = opts.stream ? NOTIF_STREAM_SWITCH[opts.stream] : null;
+  const byDefault = toggle ? DEFAULT_NOTIF_SETTINGS.kinds[toggle] : true;
   let created = 0;
   let after = '';
   for (;;) {
-    const res = await q.query<{ subject_id: string }>(PAGE_SQL, [eventId, season, after, LIVE_PAGE]);
+    const res = await q.query<{ subject_id: string }>(PAGE_SQL, [eventId, season, after, LIVE_PAGE, toggle, byDefault, opts.unlessHas ?? null]);
     const subjects = res.rows.map((r) => r.subject_id);
     if (subjects.length === 0) break;
     created += await deps.createMany(subjects.map((subject) => ({ subject, item })));
@@ -112,7 +125,7 @@ export async function runLive(group: MomentActionGroup, deps: LiveDeps): Promise
       ...(flagCode ? { flag: flagCode } : {}),
     };
     events += 1;
-    created += await notifyScheduled(deps, base, eventId, season);
+    created += await notifyScheduled(deps, base, eventId, season, { unlessHas: notifKeys.stream(season, eventId, 'main') });
   }
   deps.log.info({ event: 'notif_live', events, created, lateMs: group.lateMs });
   return { events, created };
