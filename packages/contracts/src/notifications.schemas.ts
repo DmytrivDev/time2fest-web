@@ -1,6 +1,6 @@
 /** Zod wire schemas of the notifications contract (SPEC-19). Server and tests only. */
 import { z } from 'zod';
-import { ACCOUNT_ACTIONS, GOAL_WHATS, NOTIF_LIST_MAX, NOTIF_TOGGLE_KINDS, PAY_CHANGES, PAY_REASONS } from './notifications';
+import { ACCOUNT_ACTIONS, GOAL_WHATS, NOTIF_LIST_MAX, NOTIF_STREAM_CLASSES, NOTIF_STREAM_SWITCH, NOTIF_TOGGLE_KINDS, PAY_CHANGES, PAY_REASONS, type NotifStreamSwitch } from './notifications';
 
 const ms = z.number().int().nonnegative();
 const id = z.string().min(1).max(128);
@@ -9,8 +9,11 @@ const str = (max: number) => z.string().min(1).max(max);
 const base = { id, createdAt: ms, read: z.boolean(), href: str(512), flag: str(16).optional() };
 const item = <K extends string, P extends z.ZodTypeAny>(kind: K, params: P) => z.object({ ...base, kind: z.literal(kind), params }).strict();
 
+const cityName = z.object({ uk: str(120), en: str(120), es: str(120), fr: str(120) }).strict();
+const stream = z.object({ class: z.enum(NOTIF_STREAM_CLASSES), city: cityName.optional() }).strict();
+
 export const notifParamsSchemas = {
-  live: z.object({ eventId: id, flagCode: str(16), midnight: ms }).strict(),
+  live: z.object({ eventId: id, flagCode: str(16), midnight: ms, stream: stream.optional() }).strict(),
   stamp: z.object({ eventId: id, flagCode: str(16) }).strict(),
   reply: z.object({ messageId: id, nick: str(64), text: z.string().max(90) }).strict(),
   goal: z.object({ count: z.number().int().positive(), what: z.enum(GOAL_WHATS) }).strict(),
@@ -31,9 +34,11 @@ export const notifSchema = z.discriminatedUnion('kind', [
 export const notifListSchema = z.array(notifSchema).max(NOTIF_LIST_MAX);
 
 const toggles = Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, z.boolean()])) as Record<(typeof NOTIF_TOGGLE_KINDS)[number], z.ZodBoolean>;
-export const notifSettingsSchema = z.object({ enabled: z.boolean(), kinds: z.object(toggles).strict() }).strict();
+/** The switches of SPEC-21b: absent in the answer of an older server (`notifSettingsFrom` puts the defaults). */
+const streamSwitches = Object.fromEntries(Object.values(NOTIF_STREAM_SWITCH).map((k) => [k, z.boolean().optional()])) as Record<NotifStreamSwitch, z.ZodOptional<z.ZodBoolean>>;
+export const notifSettingsSchema = z.object({ enabled: z.boolean(), kinds: z.object({ ...toggles, ...streamSwitches }).strict() }).strict();
 /** `PATCH /api/me/notification-settings`: a service kind (`pay`, `account`) or an unknown one is rejected. */
-export const notifSettingsPatchBody = z.object({ enabled: z.boolean().optional(), kinds: z.object(toggles).partial().strict().optional() }).strict();
+export const notifSettingsPatchBody = z.object({ enabled: z.boolean().optional(), kinds: z.object({ ...toggles, ...streamSwitches }).partial().strict().optional() }).strict();
 export type NotifSettingsPatchBody = z.infer<typeof notifSettingsPatchBody>;
 
 /** `POST /api/me/notifications/read`: up to 60 ids, or all. */

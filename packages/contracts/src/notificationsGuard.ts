@@ -11,15 +11,25 @@ const isStr = (x: unknown, min: number, max: number) => typeof x === 'string' &&
 const onlyKeys = (o: Rec, keys: readonly string[]) => Object.keys(o).every((k) => keys.includes(k));
 const hasAll = (o: Rec, keys: readonly string[]) => keys.every((k) => k in o);
 const TOGGLES = ['live', 'stamp', 'reply', 'goal', 'streak'];
+const STREAM_SWITCHES = ['streamMain', 'streamTv', 'streamWebcam'];
+const SWITCHES = [...TOGGLES, ...STREAM_SWITCHES];
+const STREAM_CLASSES = ['main', 'tv', 'webcam'];
+const LANGS = ['uk', 'en', 'es', 'fr'];
 const CHANGES = ['paid', 'refund-started', 'refunded'];
 const REASONS = ['pass-owned', 'mismatch', 'merchant', 'dispute'];
 const BASE_KEYS = ['id', 'kind', 'createdAt', 'read', 'params', 'href', 'flag'];
+
+function streamOk(x: unknown): boolean {
+  if (!isRec(x) || !onlyKeys(x, ['class', 'city']) || typeof x.class !== 'string' || !STREAM_CLASSES.includes(x.class)) return false;
+  const city = x.city;
+  return city === undefined || (isRec(city) && onlyKeys(city, LANGS) && LANGS.every((l) => isStr(city[l], 1, 120)));
+}
 
 function paramsOk(kind: unknown, p: unknown): boolean {
   if (!isRec(p)) return false;
   switch (kind) {
     case 'live':
-      return onlyKeys(p, ['eventId', 'flagCode', 'midnight']) && hasAll(p, ['eventId', 'flagCode', 'midnight']) && isStr(p.eventId, 1, 128) && isStr(p.flagCode, 1, 16) && isMs(p.midnight);
+      return onlyKeys(p, ['eventId', 'flagCode', 'midnight', 'stream']) && hasAll(p, ['eventId', 'flagCode', 'midnight']) && isStr(p.eventId, 1, 128) && isStr(p.flagCode, 1, 16) && isMs(p.midnight) && (p.stream === undefined || streamOk(p.stream));
     case 'stamp':
       return onlyKeys(p, ['eventId', 'flagCode']) && hasAll(p, ['eventId', 'flagCode']) && isStr(p.eventId, 1, 128) && isStr(p.flagCode, 1, 16);
     case 'reply':
@@ -55,14 +65,15 @@ export function isNotifList(x: unknown): boolean {
 
 export function isNotifSettings(x: unknown): boolean {
   if (!isRec(x) || !onlyKeys(x, ['enabled', 'kinds']) || !hasAll(x, ['enabled', 'kinds']) || typeof x.enabled !== 'boolean' || !isRec(x.kinds)) return false;
-  return onlyKeys(x.kinds, TOGGLES) && hasAll(x.kinds, TOGGLES) && TOGGLES.every((k) => typeof (x.kinds as Rec)[k] === 'boolean');
+  const kinds = x.kinds;
+  return onlyKeys(kinds, SWITCHES) && TOGGLES.every((k) => typeof kinds[k] === 'boolean') && STREAM_SWITCHES.every((k) => kinds[k] === undefined || typeof kinds[k] === 'boolean');
 }
 
 export function isNotifSettingsPatch(x: unknown): boolean {
   if (!isRec(x) || !onlyKeys(x, ['enabled', 'kinds'])) return false;
   if (x.enabled !== undefined && typeof x.enabled !== 'boolean') return false;
   if (x.kinds === undefined) return true;
-  return isRec(x.kinds) && onlyKeys(x.kinds, TOGGLES) && Object.values(x.kinds).every((v) => typeof v === 'boolean');
+  return isRec(x.kinds) && onlyKeys(x.kinds, SWITCHES) && Object.values(x.kinds).every((v) => typeof v === 'boolean');
 }
 
 export function isNotifReadBody(x: unknown): boolean {

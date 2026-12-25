@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_NOTIF_SETTINGS,
   NOTIF_KINDS,
+  NOTIF_SWITCHES,
   NOTIF_TOGGLE_KINDS,
   applyNotifEvent,
   applyNotifSettingsPatch,
+  notifSettingsForOldSite,
+  notifSettingsFrom,
+  notifsForOldSite,
   type Notif,
 } from '../src/notifications';
 import { isNotif, isNotifEvent, isNotifList, isNotifReadBody, isNotifSettings, isNotifSettingsPatch } from '../src/notificationsGuard';
@@ -24,10 +28,11 @@ const items: Record<string, unknown> = {
 };
 
 describe('kinds', () => {
-  it('seven kinds, five toggles, defaults cover toggles only', () => {
+  it('seven kinds, five toggles, three stream switches; webcams wait for a yes', () => {
     expect(NOTIF_KINDS).toHaveLength(7);
     expect(NOTIF_TOGGLE_KINDS).toEqual(['live', 'stamp', 'reply', 'goal', 'streak']);
-    expect(Object.keys(DEFAULT_NOTIF_SETTINGS.kinds)).toEqual([...NOTIF_TOGGLE_KINDS]);
+    expect(Object.keys(DEFAULT_NOTIF_SETTINGS.kinds)).toEqual([...NOTIF_SWITCHES]);
+    expect(DEFAULT_NOTIF_SETTINGS.kinds).toMatchObject({ streamMain: true, streamTv: true, streamWebcam: false });
   });
 });
 
@@ -64,7 +69,7 @@ describe('notif wire: schema and guard agree', () => {
 });
 
 describe('settings and patch', () => {
-  it('settings carry the five toggles only', () => {
+  it('settings carry the toggles and the stream switches only', () => {
     expect(notifSettingsSchema.safeParse(DEFAULT_NOTIF_SETTINGS).success && isNotifSettings(DEFAULT_NOTIF_SETTINGS)).toBe(true);
     const withPay = { enabled: true, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds, pay: true } };
     expect(notifSettingsSchema.safeParse(withPay).success || isNotifSettings(withPay)).toBe(false);
@@ -80,6 +85,36 @@ describe('settings and patch', () => {
     expect(s.kinds.live).toBe(false);
     expect(s.kinds.stamp).toBe(true);
     expect(s.enabled).toBe(true);
+  });
+});
+
+describe('streams on air (SPEC-21b)', () => {
+  const names = { uk: 'Вальпараїсо', en: 'Valparaíso', es: 'Valparaíso', fr: 'Valparaíso' };
+  const stream = (cls: string, extra: object = {}) => ({ ...base, id: `stream:2026-27:e1:${cls}`, kind: 'live', params: { eventId: 'e1', flagCode: 'CL', midnight: 5000, stream: { class: cls, ...extra } } });
+  /** What the guards of a site built before SPEC-21b accept. */
+  const oldLive = ['eventId', 'flagCode', 'midnight'];
+  const oldToggles = ['live', 'stamp', 'reply', 'goal', 'streak'];
+
+  it('schema and guard agree on the class and the city', () => {
+    for (const good of [stream('main'), stream('tv', { city: names }), stream('webcam')]) expect(notifSchema.safeParse(good).success && isNotif(good)).toBe(true);
+    for (const bad of [stream('radio'), stream('tv', { city: 'Valparaíso' }), stream('tv', { city: { uk: 'x' } }), stream('main', { videoId: 'x' })])
+      expect(notifSchema.safeParse(bad).success || isNotif(bad)).toBe(false);
+  });
+  it('the patch takes the stream switches', () => {
+    const p = { kinds: { streamWebcam: true, streamTv: false } };
+    expect(notifSettingsPatchBody.safeParse(p).success && isNotifSettingsPatch(p)).toBe(true);
+  });
+  it('an older server: settings without the switches pass and get the defaults; unknown switches are dropped', () => {
+    const old = { enabled: false, kinds: { live: true, stamp: false, reply: true, goal: true, streak: true } };
+    expect(notifSettingsSchema.safeParse(old).success && isNotifSettings(old)).toBe(true);
+    expect(notifSettingsFrom(old)).toEqual({ enabled: false, kinds: { ...DEFAULT_NOTIF_SETTINGS.kinds, stamp: false } });
+    expect(notifSettingsFrom({ enabled: true, kinds: { seat: true } })).toEqual(DEFAULT_NOTIF_SETTINGS);
+  });
+  it('an older site: only fields it knows; a main stream reads as `live`, TV and webcams stay out', () => {
+    const list = notifsForOldSite([stream('main'), stream('tv'), stream('webcam'), items.live, items.stamp] as Notif[]);
+    expect(list.map((n) => n.id)).toEqual(['stream:2026-27:e1:main', 'live:2026-27:e1', 'stamp:2026-27:e1']);
+    for (const n of list.filter((x) => x.kind === 'live')) expect(Object.keys(n.params)).toEqual(oldLive);
+    expect(Object.keys(notifSettingsForOldSite(DEFAULT_NOTIF_SETTINGS).kinds)).toEqual(oldToggles);
   });
 });
 
