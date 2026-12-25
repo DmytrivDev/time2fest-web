@@ -272,13 +272,17 @@ export async function createYouTubePlayer(mount: HTMLElement, opts: CreatePlayer
   let ready = false;
   let pending: { id: string; mode: 'load' | 'cue' } | null = null;
   let destroyed = false;
+  /** Відео щойно замінили, і плеєр ще не підтвердив, що події вже про нове. */
+  let unconfirmed = false;
 
   /** Запис — завантажити з позиції годинника; звичайне відео — як є. */
   const loadAt = (videoId: string) => {
+    unconfirmed = true;
     const pos = recordingPosition(videoId);
     player.loadVideoById(pos ? { videoId, startSeconds: Math.floor(pos.seconds) } : videoId);
   };
   const cueAt = (videoId: string) => {
+    unconfirmed = true;
     const pos = recordingPosition(videoId);
     player.cueVideoById(pos ? { videoId, startSeconds: Math.floor(pos.seconds) } : videoId);
   };
@@ -329,7 +333,8 @@ export async function createYouTubePlayer(mount: HTMLElement, opts: CreatePlayer
       },
       onStateChange: (e) => {
         if (e.data === YTState.PLAYING) resync(false);
-        if (e.data === YTState.ENDED && stale()) return;
+        const old = stale();
+        if (e.data === YTState.ENDED && old) return;
         handlers.onStateChange?.(e.data);
       },
       onError: (e) => {
@@ -342,14 +347,17 @@ export async function createYouTubePlayer(mount: HTMLElement, opts: CreatePlayer
   /**
    * Помилка чи кінець ПОПЕРЕДНЬОГО відео, що прийшли вже після вибору нового (2026-12-25: сервер замінив джерело, поки плеєр
    * вантажився, — помилка 150 старого викреслювала нове, справне, і ефір зникав). Відео, до якого належить подія, каже
-   * сам плеєр (`getVideoData`); не каже — подію передаємо як є. Справжню помилку нового тут не згубити: сторож зависання.
+   * сам плеєр (`getVideoData`). Одразу після заміни він мовчить, а черга ще віддає помилку старого: доки нове не підтверджене,
+   * безіменна подія — теж про старе; відео не міняли — передаємо як є. Справжню помилку нового тут не згубити: сторож зависання.
    */
   const stale = (): boolean => {
     // Нове ще чекає готовності плеєра: усе, що прийшло дотепер, — про старе.
     if (pending && pending.id !== currentId) return true;
     const wanted = currentId;
     const actual = typeof player.getVideoData === 'function' ? player.getVideoData()?.video_id : undefined;
-    return !!actual && !!wanted && actual !== wanted;
+    if (!actual) return unconfirmed;
+    if (actual === wanted) unconfirmed = false;
+    return !!wanted && actual !== wanted;
   };
 
   const offResync = onRecordingResync(() => resync(true));

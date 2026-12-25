@@ -111,6 +111,19 @@ describe('createYouTubePlayer: запізнілі події попереднь�
     expect(got).toEqual(['error:150', 'state:0']);
   });
 
+  it('одразу після заміни плеєр мовчить, про яке відео помилка: нове не чіпаємо, а після підтвердження — чуємо', async () => {
+    const { h, got, ev } = await make();
+    h.load('new');
+    ev.onReady();
+    ev.onError({ data: 150 });
+    expect(got).toEqual([]);
+    actual = 'new';
+    ev.onStateChange({ data: 3 });
+    actual = undefined;
+    ev.onError({ data: 150 });
+    expect(got).toEqual(['state:3', 'error:150']);
+  });
+
   it('плеєр не каже, яке відео грає, — помилка доходить', async () => {
     const { got, ev } = await make();
     ev.onError({ data: 100 });
