@@ -25,6 +25,8 @@ import { Icon } from '@/components/primitives/Icon';
 import { PostcardArt } from '@/components/stamp/StampArt';
 import { WideSceneArt } from './WideSceneArt';
 import wideCss from './WideSceneArt.module.css';
+import captionCss from './sceneCaption.module.css';
+import { IS_DEMO_BUILD } from '@/lib/env';
 import type { Country, Ms } from '@/lib/data/types';
 import { COUNTDOWN_DAYS, formatClock, formatCountdown } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
@@ -266,7 +268,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/50 to-transparent p-4 @lg:bg-linear-to-r @lg:from-background/80 @lg:via-background/30 @lg:to-transparent @lg:p-8">
-          <p className="hidden max-w-1/2 text-label-sm text-text-secondary @lg:block @4xl:max-w-none">{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : t(captionKey)}</p>
+          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && captionCss.clear)}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : t(captionKey)}</p>
           {/* Примітка (передстартовий сайт) — одразу під відліком, не внизу над країною. */}
           {/* Широка сцена: пам'ятка праворуч — на вузькій рамці відлік і примітка в лівих 60 %, текст переноситься. */}
           <div className={cn('flex min-h-0 flex-1 flex-col justify-center gap-1 @lg:gap-2', artWide && wideCss.textCol)} data-scene-count-col="">
