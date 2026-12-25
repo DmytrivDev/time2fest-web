@@ -600,6 +600,7 @@
       "fullscreen": "Full-screen scene",
       "exitFullscreen": "Exit full screen",
       "countdownSpokenDays": "{d, plural, one {# day} other {# days}} {h, plural, one {# hour} other {# hours}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# second} other {# seconds}}",
+      "captionHeldShort": "Time2Fest countdown scene",
       "captionHeld": "Time2Fest countdown scene · the stream starts here {min} min before midnight",
       "noStreamNoteHeld": "countdown scene · stream {min} min before midnight",
       "heldNote": "The stream will start here {min} minutes before midnight"

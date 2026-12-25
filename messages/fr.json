@@ -600,6 +600,7 @@
       "fullscreen": "Scène en plein écran",
       "exitFullscreen": "Quitter le plein écran",
       "countdownSpokenDays": "{d, plural, one {# jour} other {# jours}} {h, plural, one {# heure} other {# heures}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# seconde} other {# secondes}}",
+      "captionHeldShort": "Scène de compte à rebours Time2Fest",
       "captionHeld": "Scène de compte à rebours Time2Fest · le direct démarre ici {min} min avant minuit",
       "noStreamNoteHeld": "scène de compte à rebours · direct {min} min avant minuit",
       "heldNote": "Le direct démarrera ici {min} minutes avant minuit"

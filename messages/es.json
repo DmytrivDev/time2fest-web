@@ -600,6 +600,7 @@
       "fullscreen": "Escena a pantalla completa",
       "exitFullscreen": "Salir de pantalla completa",
       "countdownSpokenDays": "{d, plural, one {# día} other {# días}} {h, plural, one {# hora} other {# horas}} {m, plural, one {# minuto} other {# minutos}} {s, plural, one {# segundo} other {# segundos}}",
+      "captionHeldShort": "Escena de cuenta regresiva de Time2Fest",
       "captionHeld": "Escena de cuenta regresiva de Time2Fest · la transmisión empieza aquí {min} min antes de la medianoche",
       "noStreamNoteHeld": "escena de cuenta regresiva · transmisión {min} min antes de la medianoche",
       "heldNote": "La transmisión empezará aquí {min} minutos antes de la medianoche"

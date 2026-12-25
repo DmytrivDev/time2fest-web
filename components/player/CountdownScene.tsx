@@ -210,7 +210,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
   const note =
     noteProp ??
     (!statusNote ? undefined : streamStatus === 'expected' ? tCountry('streamSoon') : streamStatus === 'tbc' ? tCountry('streamMaybe') : streamStatus === 'held' ? t('heldNote', lead) : undefined);
-  const captionKey = streamStatus === 'expected' ? 'captionSoon' : streamStatus === 'tbc' ? 'captionTbc' : streamStatus === 'countdown' ? 'captionNone' : streamStatus === 'held' ? 'captionHeld' : 'caption';
+  const captionKey = streamStatus === 'expected' ? 'captionSoon' : streamStatus === 'tbc' ? 'captionTbc' : streamStatus === 'countdown' ? 'captionNone' : streamStatus === 'held' ? (note ? 'captionHeldShort' : 'captionHeld') : 'caption';
   const noteKey =
     streamStatus === 'expected' ? 'noStreamNoteSoon' : streamStatus === 'tbc' ? 'noStreamNoteTbc' : streamStatus === 'countdown' ? 'noStreamNoteNone' : streamStatus === 'held' ? 'noStreamNoteHeld' : 'noStreamNote';
   const titleId = useId();

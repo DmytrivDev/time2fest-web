@@ -600,6 +600,7 @@
       "fullscreen": "Сцена на весь екран",
       "exitFullscreen": "Вийти з повного екрана",
       "countdownSpokenDays": "{d, plural, one {# день} few {# дні} many {# днів} other {# дня}} {h, plural, one {# година} few {# години} many {# годин} other {# години}} {m, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}} {s, plural, one {# секунда} few {# секунди} many {# секунд} other {# секунди}}",
+      "captionHeldShort": "Сцена відліку Time2Fest",
       "captionHeld": "Сцена відліку Time2Fest · трансляція - за {min} хв до півночі",
       "noStreamNoteHeld": "сцена відліку · трансляція - за {min} хв до півночі",
       "heldNote": "Трансляція увімкнеться тут за {min} хв до півночі"
