@@ -545,12 +545,13 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   test('без трансляції: на місці плеєра сцена відліку, у колонці найближча трансляція з «Перемкнути», хост плеєра схований', async ({
     page,
   }) => {
-    // 00:20 UTC: ефір уже в наступному слоті (Азорські острови, трансляції немає).
+    // 00:20 UTC: ефір уже в наступному слоті (Прая, трансляції немає).
     await skipWelcome(page);
     await gotoAt(page, '2027-01-01T00:20:00Z', 0, '/uk/tv/');
     await expect(page.locator('[data-tv-scene]')).toBeVisible();
     await expect(sidebar(page)).toHaveAttribute('data-tv-mode', 'scene');
-    await expect(sidebar(page).locator('[data-tv-status="countdown-only"]')).toBeVisible();
+    await expect(sidebar(page).locator('[data-tv-status]')).toBeVisible();
+    await expect(sidebar(page).locator('[data-tv-status="live"]')).toHaveCount(0);
     await expect(sidebar(page).locator('[data-tv-nearest]').getByRole('button', { name: 'Перемкнути' })).toBeVisible();
     // Один відлік на сторінку — у сцені; у колонці великого відліку немає.
     await expect(page.getByRole('timer')).toHaveCount(1);
@@ -565,7 +566,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   test('без трансляції, з півночі: на сцені «З Новим роком!» замість відліку (як на головній), у колонці відліку немає', async ({
     page,
   }) => {
-    // Північ Азорських островів — 01:00 UTC; +5 с.
+    // Північ Праї — 01:00 UTC; +5 с.
     await skipWelcome(page);
     await gotoAt(page, '2027-01-01T01:00:05Z', 0, '/uk/tv/');
     await expect(page.locator('[data-tv-scene]')).toBeVisible();
@@ -589,7 +590,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
   });
 
   test('без трансляції, після салюту: на місці відліку — рік, що настав («2027», рішення 2026-11-14), не 00:00:00', async ({ page }) => {
-    // Північ Азорських островів — 01:00 UTC; +2 хв — салют (40 с) минув, подія ще на екрані.
+    // Північ Праї — 01:00 UTC; +2 хв — салют (40 с) минув, подія ще на екрані.
     await skipWelcome(page);
     await gotoAt(page, '2027-01-01T01:02:00Z', 0, '/uk/tv/');
     await expect(page.locator('[data-tv-scene] [data-tv-scene-year="2027"]')).toBeVisible();

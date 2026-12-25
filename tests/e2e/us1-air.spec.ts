@@ -169,7 +169,8 @@ test.describe('US1 · ефір на головній', () => {
       await gotoAt(page, at, 0);
       await expect(row3(page)).toContainText(/зустріл[аи] Новий рік/);
       await expect(timer(page)).toHaveCount(0);
-      await expect(page.locator('[data-caption]:visible').first()).toContainText('2027');
+      // Телефон: під сценою смужки немає (рішення 2026-12-22) — рік показує сама сцена.
+      await expect(isPhone(page) ? page.locator('[data-player-slot="main"] [data-scene]') : page.locator('[data-caption]:visible').first()).toContainText('2027');
     }
   });
 
@@ -240,7 +241,7 @@ test.describe('US1 · ефір на головній', () => {
   test('сценарій 4: «+14 хв» — «далі через 0:59», «Далі: …», «Лишитися тут ›»', async ({ page, ytStub }) => {
     await startAt(page, ytStub, '2027-01-01T02:14:01+02:00', 0);
     await expect(timer(page)).toContainText(/далі через\s*0:59/);
-    await expect(row3(page)).toHaveText('Далі: Азорські острови');
+    await expect(row3(page)).toHaveText('Далі: Прая');
     await expect(page.getByRole('link', { name: /Лишитися тут/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Обрати трансляцію/ })).toHaveCount(0);
     await expectAxeClean(page);
@@ -273,11 +274,12 @@ test.describe('US1 · ефір на головній', () => {
 
   test('сценарій 6: «+15 хв» — ефір на наступній події, навіть якщо до неї година', async ({ page, ytStub }) => {
     await startAt(page, ytStub, '2027-01-01T02:14:55+02:00', 1);
-    await expect(row3(page)).toHaveText('Португалія · північ о 03:00 за твоїм часом', { timeout: 15_000 });
-    await expect(caption(page).getByRole('link', { name: /Азорські острови/ })).toBeVisible();
-    // Трансляції в Азорських островів немає — на місці плеєра сцена відліку, не плеєр.
+    await expect(row3(page)).toHaveText('Кабо-Верде · північ о 03:00 за твоїм часом', { timeout: 15_000 });
+    await expect(caption(page).getByRole('link', { name: /Прая/ })).toBeVisible();
+    // Обличчя поясу UTC−1 — Прая (список святкувань власника, 2026-12-22). Трансляції в неї немає — на місці плеєра сцена відліку, не плеєр.
     await expect(page.locator('[data-player-slot="main"]')).toHaveAttribute('data-player-state', 'fallback');
-    await expect(timer(page)).toContainText(/до півночі\s*00:4[45]:\d\d/);
+    // Телефон: під сценою смужки немає (рішення 2026-12-22) — відлік у самій сцені.
+    await expect(isPhone(page) ? page.locator('[data-player-slot="main"] [data-scene-countdown]') : timer(page)).toContainText(/до півночі\s*00:4[45]:\d\d/i);
     expect((await ytStub.counters()).created).toBe(1);
     await expectAxeClean(page);
   });
@@ -333,13 +335,13 @@ test.describe('US1 · головне святкування ефіру', () => {
     await setTime(page, { at: '2026-12-31T16:51:45+02:00', speed: 1 });
     await expect(page.locator('[data-main-live]').filter({ visible: true })).toContainText(/Головне святкування\s*почалось/);
     await page.locator('#now-next').scrollIntoViewIfNeeded();
-    // Перша картка — головне святкування ефіру: «В ефірі · очікується» (без «Наживо»); лишається й під «З трансляціями».
+    // Перша картка — головне святкування ефіру: «Очікується» (без «Наживо» й «В ефірі»: трансляція ще не йде); лишається й під «З трансляціями».
     const first = page.locator('#now-next [data-event-card]').first();
     await expect(first).toContainText('Токіо');
-    await expect(first).toContainText('В ефірі · очікується');
+    await expect(first).toContainText('Очікується');
     await expect(first.locator('[data-variant="live"]')).toHaveCount(0);
     await page.locator('#now-next').getByText('З трансляціями', { exact: true }).click();
-    await expect(page.locator('#now-next [data-event-card]').first()).toContainText('В ефірі · очікується');
+    await expect(page.locator('#now-next [data-event-card]').first()).toContainText('Очікується');
     await expectAxeClean(page);
   });
 

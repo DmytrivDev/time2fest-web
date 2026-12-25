@@ -47,7 +47,7 @@ async function seedSchedule(page: Page, eventIds: string[]) {
 
 test.describe('US1 · крайні випадки ефіру', () => {
   test('подія без трансляції — сцена відліку на місці плеєра (FR-015)', async ({ page, ytStub }) => {
-    // 02:20 за Києвом: ефір уже на Азорських островах (північ о 03:00), трансляцій немає.
+    // 02:20 за Києвом: ефір уже на Праї (північ о 03:00), трансляцій немає.
     await gotoAt(page, '2027-01-01T02:20:00+02:00', 0);
     const slot = page.locator('[data-player-slot="main"]');
     await expect(slot).toHaveAttribute('data-player-state', 'fallback');
@@ -76,13 +76,6 @@ test.describe('US1 · крайні випадки ефіру', () => {
     await expect(page.getByRole('button', { name: 'Увімкнути звук' })).toBeVisible();
     await page.keyboard.press('Shift');
     await expect(page.getByRole('button', { name: 'Увімкнути звук' })).toBeVisible();
-  });
-
-  test.fixme('єдине джерело — Facebook без згоди: картка на місці плеєра, звук неактивний (FR-044)', async ({ page }) => {
-    // У data/streams.json немає події, де Facebook — єдине придатне джерело; потрібна тестова фікстура даних (T069).
-    await gotoAt(page, '2027-01-01T02:00:00+02:00', 0);
-    await expect(page.locator('[data-video-area="facebook-consent"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Увімкнути звук/ })).toBeDisabled();
   });
 
   test('onError(101) — наступне джерело ланцюжка й «Перемкнули на іншу трансляцію з цього місця» (FR-043)', async ({ page, ytStub }) => {

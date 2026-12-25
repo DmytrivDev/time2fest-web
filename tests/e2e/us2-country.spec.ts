@@ -104,8 +104,13 @@ test.describe('US2 · сторінка країни', () => {
     await expect.poll(() => videoId(ytStub)).not.toBe(PARIS_2);
     await ytStub.fireError(150);
     await expect(page.locator('[data-video-area="expected-scene"]')).toBeVisible();
-    await expect(page.locator('[data-caption-timer="countdown"]')).toBeVisible();
-    await expect(caption(page).first()).toContainText('до півночі');
+    if (test.info().project.name === 'phone') {
+      // Телефон: під сценою смужки немає (рішення 2026-12-22) — відлік у самій сцені.
+      await expect(page.locator('[data-player-slot="main"] [data-scene-countdown]')).toHaveText(/до півночі\s*00:1\d:\d\d/i);
+    } else {
+      await expect(page.locator('[data-caption-timer="countdown"]')).toBeVisible();
+      await expect(caption(page).first()).toContainText('до півночі');
+    }
 
     // Настає startsAt — без перезавантаження, у тому самому iframe.
     await setTime(page, { at: '2026-12-31T22:50:05Z', speed: 1 });
@@ -288,10 +293,11 @@ test.describe('сторінка країни відкриває пояс і мі
     await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/australia/perth/?e=evt_perth_2027');
     await expect(selectedZone(page)).toContainText('UTC+8');
     await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/united-states/california-nevada/');
-    await expect(selectedZone(page)).toContainText('UTC−8');
+    // США: пояс — підпис групи вкладок, у вкладці — регіон (SPEC-24); на телефоні в рядку вибору.
+    await expect(selectedZone(page)).toContainText('Каліфорнія й Невада');
     // Подія з іншої країни чи невідомий пояс на основі — ігноруються (основна сторінка: Нью-Йорк, UTC−5).
     await gotoAt(page, '2026-12-31T12:00:00+02:00', 0, '/uk/country/united-states/?e=evt_perth_2027');
-    await expect(selectedZone(page)).toContainText('UTC−5');
+    await expect(selectedZone(page)).toContainText('Нью-Йорк');
   });
 
   test('та сама сторінка, інше місто в «Зараз і далі» — пояс перемикається', async ({ page }) => {
