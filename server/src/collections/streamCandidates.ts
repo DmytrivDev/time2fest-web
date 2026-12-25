@@ -12,6 +12,7 @@ export const streamCandidates: CollectionConfig = {
     { name: 'videoId', type: 'text', required: true, unique: true, index: true },
     { name: 'channelId', type: 'text', index: true },
     { name: 'foundBy', type: 'json' },
+    { name: 'title', type: 'text' },
     { name: 'liveBroadcastContent', type: 'text' },
     { name: 'scheduledStartTime', type: 'date' },
     { name: 'embeddable', type: 'checkbox' },
@@ -26,5 +27,6 @@ export const streamCandidates: CollectionConfig = {
     { name: 'stateChangedBy', type: 'text' },
     { name: 'evidenceUrl', type: 'text' },
     { name: 'note', type: 'text' },
+    { name: 'autoPublished', type: 'checkbox', defaultValue: false },
   ],
 };

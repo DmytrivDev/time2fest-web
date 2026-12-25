@@ -7,6 +7,7 @@ import type { StoredCandidate } from './ports';
 
 export function videoFields(v: YoutubeVideoState, at: number): Partial<StoredCandidate> {
   return {
+    title: v.title ?? null,
     liveBroadcastContent: v.liveBroadcastContent ?? null,
     scheduledStartTime: v.scheduledStartTime ? Date.parse(v.scheduledStartTime) || null : null,
     embeddable: v.embeddable ?? null,

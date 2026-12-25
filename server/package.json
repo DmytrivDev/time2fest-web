@@ -31,6 +31,7 @@
     "clock": "tsx src/cli/clock.ts",
     "live": "tsx src/cli/live.ts",
     "ops": "tsx src/cli/ops.ts",
+    "streams": "tsx src/cli/streams.ts",
     "payments": "tsx src/cli/payments.ts",
     "telegram-test": "tsx src/cli/telegramTest.ts",
     "youtube:smoke": "tsx src/cli/youtubeSmoke.ts",

@@ -14,9 +14,10 @@
  * - Approve ([П-5], AC-16 … AC-19, AC-23): the SPEC-12 replace write path with the candidate's YouTube fields.
  * Logs and alarms carry codes and counts only — never a videoId, a channelId or an agent note.
  */
-import { CHANNEL_ID_PATTERN, CHANNEL_PRIORITIES, FOUND_BY, STREAMS_REASON_MAX, VIDEO_ID_PATTERN, type CandidateReason, type CandidateState, type ChannelKind, type ChannelState, type FoundBy } from '@time2fest/contracts';
+import { CHANNEL_ID_PATTERN, CHANNEL_PRIORITIES, FOUND_BY, STREAMS_REASON_MAX, VIDEO_ID_PATTERN, type CandidateReason, type CandidateState, type ChannelKind, STREAMS_MODES, type StreamsMode, type ChannelState, type FoundBy } from '@time2fest/contracts';
 import type { Actor, Journal, RevertHandler, StoredJournalEntry } from '../audit/ports';
-import { agentWithinCeilings, capForAgent, chainFull, checkIsFresh, cheapVerdict, mergeOrigin, transition, type CandidateActor } from '../domain/live/candidates';
+import { RESERVE_ORDER, WEBCAM_KIND } from '../domain/live/autopilot';
+import { agentWithinCeilings, capForAgent, chainFull, isReserve, reserveTaken, checkIsFresh, cheapVerdict, mergeOrigin, transition, type CandidateActor } from '../domain/live/candidates';
 import { canWatchMore } from '../domain/live/channels';
 import type { LiveConfig } from '../domain/live/config';
 import { agentCounterKeys, CEILED_CLASSES, nextDayBoundary, quotaDay, type CallerContext, type CeiledClass } from '../domain/live/quota';
@@ -46,6 +47,7 @@ export { countedCall, type CountedResult } from './quotaCall';
 export const LIVE_APPROVE_ACTION = 'live.approve';
 export const STREAMS_CHANNEL_ACTION = 'streams.channel';
 export const STREAMS_BLACKLIST_ACTION = 'streams.blacklist';
+export const STREAMS_MODE_ACTION = 'streams.mode';
 
 const CHANNELS = 'stream-channels';
 const SOURCES = 'stream-sources';
@@ -249,6 +251,59 @@ export async function retryUnchecked(deps: SourcesDeps, limit = deps.cfg.batchSi
       checked += 1;
     }
     return checked;
+  });
+}
+
+/**
+ * Looks again at waiting candidates that were already checked (SPEC-21b): fresh fields, and what stopped fitting (ended,
+ * private, gone) leaves the queue with the server's reason. Returns the rows as they are now.
+ */
+export async function recheckCandidates(deps: SourcesDeps, videoIds: readonly string[]): Promise<StoredCandidate[]> {
+  if (videoIds.length === 0) return [];
+  const checks = await checkIds(deps, uniqueIds(videoIds));
+  return deps.live.inTransaction(null, async (tx) => {
+    const blacklisted = await blacklistedIds(deps, tx);
+    const now = deps.clock.now();
+    const out: StoredCandidate[] = [];
+    for (const [id, check] of checks) {
+      if (!check.checked) continue;
+      const [have] = await deps.streams.candidates({ videoIds: [id] }, tx);
+      if (!have || (have.state !== 'new' && have.state !== 'proposed')) continue;
+      const verdict = cheapVerdict(check.video, blacklisted, have.state === 'proposed');
+      const next: StoredCandidate = { ...have, ...checkedFields(check) };
+      if (verdict.state === 'rejected') {
+        next.state = 'rejected';
+        next.reason = verdict.reason;
+      }
+      await deps.streams.saveCandidate(tx, next, byOf(SYSTEM), now);
+      if (next.state !== have.state) await journalCandidate(deps, tx, SYSTEM, have, next, null);
+      out.push(next);
+    }
+    return out;
+  });
+}
+
+// ---- the mode (SPEC-21b) ----
+
+/** The owner sets the mode of the search; one journal row, nothing already published changes. */
+export async function setStreamsMode(deps: SourcesDeps, input: { mode: StreamsMode; actor: Actor }): Promise<SourcesResult<{ mode: StreamsMode; before: StreamsMode }>> {
+  if (input.actor.kind !== 'owner') return no('forbidden');
+  if (!STREAMS_MODES.includes(input.mode)) return no('invalid', 'mode');
+  return deps.live.inTransaction(null, async (tx) => {
+    const before = await deps.streams.mode(tx);
+    if (before !== input.mode) {
+      await deps.streams.setMode(tx, input.mode);
+      await deps.journal.append(tx, {
+        actor: input.actor,
+        action: STREAMS_MODE_ACTION,
+        target: { collection: 'admin-settings', id: 'streams-mode' },
+        at: deps.clock.now(),
+        before: { mode: before },
+        after: { mode: input.mode },
+        revertOf: null,
+      });
+    }
+    return ok({ mode: input.mode, before });
   });
 }
 
@@ -572,17 +627,24 @@ function videoOf(c: StoredCandidate): YoutubeVideoState {
  * usual ad-hoc check instead). In ONE transaction: the source after the event's last one, version + 1, one
  * `live.approve` row, one `live.changed`, the candidate `approved` with its event and source. A second approve is
  * `invalid-state`; a chain with `maxSourcesPerEvent` active sources is `chain-full` with nothing written.
+ * A video of a webcam channel is the event's reserve (SPEC-21b): it goes behind every other source, one per event.
+ * `auto` = the autopilot approves (actor system): only a fresh check that still fits is published, and only while the
+ * mode is `auto` — read again inside the transaction, so «стоп» wins over a pass already running.
  */
-export async function approveCandidate(deps: SourcesDeps, input: { videoId: string; eventId: string; actor: Actor; reason?: string }): Promise<SourcesResult<ApproveOutcome>> {
-  if (input.actor.kind !== 'owner') return no('forbidden');
+export async function approveCandidate(deps: SourcesDeps, input: { videoId: string; eventId: string; actor: Actor; reason?: string; auto?: boolean }): Promise<SourcesResult<ApproveOutcome>> {
+  const auto = input.auto === true;
+  if (input.actor.kind !== (auto ? 'system' : 'owner')) return no('forbidden');
+  const mover: CandidateActor = auto ? 'auto' : 'owner';
   if (!VIDEO_ID_PATTERN.test(input.videoId)) return no('invalid', 'video-id');
   const reason = input.reason?.trim();
   if (reason !== undefined && reason.length > BLACKLIST_REASON_MAX) return no('invalid', 'reason');
   const [first] = await deps.streams.candidates({ videoIds: [input.videoId] });
   if (!first) return no('not-found');
-  if (!transition(first.state, 'approved', 'owner').ok) return no('invalid-state');
+  if (!transition(first.state, 'approved', mover).ok) return no('invalid-state');
   if (!(await deps.events.events()).some((e) => e.eventId === input.eventId)) return no('not-found', 'event');
-  if (chainFull(await deps.live.sources({ eventIds: [input.eventId] }), deps.cfg)) return no('chain-full');
+  const isWebcam = async (channelId: string | null, tx?: Tx) => channelId !== null && (await deps.streams.channels({ channelIds: [channelId] }, tx))[0]?.kind === WEBCAM_KIND;
+  const full = (own: readonly LiveSource[], webcam: boolean) => (webcam ? reserveTaken(own) : chainFull(own, deps.cfg));
+  if (full(await deps.live.sources({ eventIds: [input.eventId] }), await isWebcam(first.channelId))) return no('chain-full');
 
   let fresh: { video: YoutubeVideoState | null; at: number } | null = null;
   let rechecked = false;
@@ -592,20 +654,27 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
     rechecked = deps.youtube !== undefined;
     if (check?.checked) fresh = { video: check.video, at: check.at };
   }
+  if (auto) {
+    const v = fresh?.video;
+    if (!v || v.privacyStatus !== 'public' || v.embeddable !== true || (v.liveBroadcastContent !== 'live' && v.liveBroadcastContent !== 'upcoming')) return no('unavailable', 'check');
+  }
 
   return deps.live.inTransaction(null, async (tx) => {
     const now = deps.clock.now();
     await deps.live.state(tx);
     const [have] = await deps.streams.candidates({ videoIds: [input.videoId] }, tx);
     if (!have) return no<ApproveOutcome>('not-found');
-    if (!transition(have.state, 'approved', 'owner').ok) return no<ApproveOutcome>('invalid-state');
+    if (!transition(have.state, 'approved', mover).ok) return no<ApproveOutcome>('invalid-state');
+    if (auto && (await deps.streams.mode(tx)) !== 'auto') return no<ApproveOutcome>('forbidden', 'mode');
     const own = await deps.live.sources({ eventIds: [input.eventId] }, tx);
-    if (chainFull(own, deps.cfg)) return no<ApproveOutcome>('chain-full');
+    const webcam = await isWebcam(have.channelId, tx);
+    if (full(own, webcam)) return no<ApproveOutcome>('chain-full');
     const sourceId = approvedSourceId(input.eventId, input.videoId);
     const [taken] = await deps.live.sources({ sourceIds: [sourceId] }, tx);
     if (taken) return no<ApproveOutcome>('invalid', 'source-exists');
     const [channel] = have.channelId ? await deps.streams.channels({ channelIds: [have.channelId] }, tx) : [];
-    const order = own.length ? Math.max(...own.map((s) => s.order)) + 1 : 0;
+    const peers = own.filter((s) => isReserve(s) === webcam);
+    const order = peers.length ? Math.max(...peers.map((s) => s.order)) + 1 : webcam ? RESERVE_ORDER : 0;
     await deps.live.insertSource(tx, {
       sourceId,
       eventId: input.eventId,
@@ -620,7 +689,7 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
       const check = checkOf(inserted as LiveSource, fresh.video ?? undefined, now, deps.cfg);
       await deps.live.applyChecks(tx, [{ ...check, ...(check.youtube ? { youtube: { ...check.youtube, fetchedAt: fresh.at } } : {}), lastChecked: fresh.at }]);
     } else await deps.live.addPendingCheck({ sourceId, at: now }, tx);
-    const next: StoredCandidate = { ...have, state: 'approved', eventId: input.eventId, sourceId, ...(rechecked && fresh ? checkedFields({ checked: true, video: fresh.video, at: fresh.at }) : {}) };
+    const next: StoredCandidate = { ...have, state: 'approved', eventId: input.eventId, sourceId, autoPublished: auto, ...(rechecked && fresh ? checkedFields({ checked: true, video: fresh.video, at: fresh.at }) : {}) };
     await deps.streams.saveCandidate(tx, next, byOf(input.actor), now);
     const version = await deps.live.bumpVersion(tx);
     await deps.journal.append(tx, {
@@ -629,7 +698,7 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
       target: { collection: SOURCES, id: sourceId },
       at: now,
       before: { videoId: input.videoId, state: have.state, eventId: have.eventId ?? null },
-      after: { videoId: input.videoId, eventId: input.eventId, sourceId, state: 'approved', ...(reason ? { reason } : {}) },
+      after: { videoId: input.videoId, eventId: input.eventId, sourceId, state: 'approved', ...(auto ? { auto: true } : {}), ...(reason ? { reason } : {}) },
       revertOf: null,
     });
     const payload: LiveChangedPayload = { version, eventIds: [input.eventId] };
@@ -666,7 +735,7 @@ async function currentOf(deps: SourcesDeps, tx: Tx, entry: StoredJournalEntry): 
   if (!sourceId || c.sourceId !== sourceId) return null;
   const [source] = await deps.live.sources({ sourceIds: [sourceId] }, tx);
   if (!source) return null;
-  return { videoId, eventId: source.eventId, sourceId, state: c.state, ...(after.reason !== undefined ? { reason: after.reason } : {}) };
+  return { videoId, eventId: source.eventId, sourceId, state: c.state, ...(after.auto !== undefined ? { auto: after.auto } : {}), ...(after.reason !== undefined ? { reason: after.reason } : {}) };
 }
 
 async function revertOne(deps: SourcesDeps, tx: Tx, entry: StoredJournalEntry, actor: Actor): Promise<void> {
@@ -701,12 +770,26 @@ async function revertOne(deps: SourcesDeps, tx: Tx, entry: StoredJournalEntry, a
     await journalCandidate(deps, tx, actor, have, next, entry.id);
     return;
   }
-  // live.approve (AC-19): the source leaves the chain, version + 1, one `live.changed`, the candidate's previous state.
+  // live.approve (AC-19)
   const sourceId = text(after.sourceId) ?? unreadable();
   const eventId = text(after.eventId) ?? unreadable();
+  await revertApproval(deps, tx, actor, have, { videoId, sourceId, eventId, state, previousEventId: text(before.eventId) }, entry.id);
+}
+
+/** The source leaves the chain, version + 1, one `live.changed`, the candidate's previous state, one journal row. */
+async function revertApproval(
+  deps: SourcesDeps,
+  tx: Tx,
+  actor: Actor,
+  have: StoredCandidate,
+  to: { videoId: string; sourceId: string; eventId: string; state: CandidateState; previousEventId: string | null },
+  revertOf: string | null,
+): Promise<void> {
+  const { videoId, sourceId, eventId, state, previousEventId } = to;
+  const now = deps.clock.now();
   await deps.live.state(tx);
   await deps.streams.deleteSource(tx, sourceId);
-  await deps.streams.saveCandidate(tx, { videoId, state, eventId: text(before.eventId), sourceId: null }, byOf(actor), now);
+  await deps.streams.saveCandidate(tx, { videoId, state, eventId: previousEventId, sourceId: null, autoPublished: false }, byOf(actor), now);
   const version = await deps.live.bumpVersion(tx);
   await deps.journal.append(tx, {
     actor,
@@ -714,11 +797,27 @@ async function revertOne(deps: SourcesDeps, tx: Tx, entry: StoredJournalEntry, a
     target: { collection: SOURCES, id: sourceId },
     at: now,
     before: { videoId, eventId, sourceId, state: have.state },
-    after: { videoId, state, eventId: text(before.eventId), sourceId: null },
-    revertOf: entry.id,
+    after: { videoId, state, eventId: previousEventId, sourceId: null },
+    revertOf,
   });
   const payload: LiveChangedPayload = { version, eventIds: [eventId], hidden: [{ eventId, sourceId }] };
   await deps.publisher.publish(tx, LIVE_CHANGED_TOPIC, payload);
+}
+
+/**
+ * Takes one published video off by its id (SPEC-21b): the same one-step undo as the journal's button, for the session
+ * and the admin. The candidate goes back to the queue as the owner's, so the autopilot never publishes it again.
+ */
+export async function undoApproval(deps: SourcesDeps, input: { videoId: string; actor: Actor }): Promise<SourcesResult<CandidateOutcome>> {
+  if (input.actor.kind !== 'owner') return no('forbidden');
+  if (!VIDEO_ID_PATTERN.test(input.videoId)) return no('invalid', 'video-id');
+  return deps.live.inTransaction(null, async (tx) => {
+    const [c] = await deps.streams.candidates({ videoIds: [input.videoId] }, tx);
+    if (!c) return no<CandidateOutcome>('not-found');
+    if (!c.sourceId || !c.eventId || (c.state !== 'approved' && c.state !== 'active' && c.state !== 'dead')) return no<CandidateOutcome>('invalid-state');
+    await revertApproval(deps, tx, input.actor, c, { videoId: c.videoId, sourceId: c.sourceId, eventId: c.eventId, state: 'proposed', previousEventId: c.eventId }, null);
+    return ok({ videoId: c.videoId, state: 'proposed', created: false });
+  });
 }
 
 /**

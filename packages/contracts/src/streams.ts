@@ -14,6 +14,13 @@ export type CandidateReason = (typeof CANDIDATE_REASONS)[number];
 export const FOUND_BY = ['owner', 'agent', 'playlist', 'search', 'import'] as const;
 export type FoundBy = (typeof FOUND_BY)[number];
 
+/**
+ * The mode of the stream search (SPEC-21b): `auto` publishes what passes every rule, `review` keeps everything for the
+ * owner's yes, `off` searches and publishes nothing (what is already in the chains goes on).
+ */
+export const STREAMS_MODES = ['auto', 'review', 'off'] as const;
+export type StreamsMode = (typeof STREAMS_MODES)[number];
+
 /** `watched` = «стежимо», `proposed` = «запропоновано» (by the agent, not watched until the owner approves), `off`. */
 export const CHANNEL_STATES = ['watched', 'proposed', 'off'] as const;
 export type ChannelState = (typeof CHANNEL_STATES)[number];
@@ -77,6 +84,7 @@ export interface AgentCandidate {
   state: CandidateState;
   eventId?: string;
   reason?: CandidateReason;
+  title?: string;
   scheduledStartTime?: string;
   checkedAt?: string;
 }
@@ -122,6 +130,8 @@ export const STREAMS_ACTIONS = [
   'approve',
   'reject',
   'requeue',
+  'mode',
+  'undo',
 ] as const;
 export type StreamsAction = (typeof STREAMS_ACTIONS)[number];
 
@@ -140,7 +150,9 @@ export type StreamsActionBody =
   | ({ action: 'candidate-add'; eventId?: string } & ({ videoId: string } | { channelId: string }))
   | { action: 'approve'; videoId: string; eventId: string; reason?: string }
   | { action: 'reject'; videoId: string; reason: string }
-  | { action: 'requeue'; videoId: string };
+  | { action: 'requeue'; videoId: string }
+  | { action: 'mode'; mode: StreamsMode }
+  | { action: 'undo'; videoId: string };
 
 /** `GET /cms-api/streams/view` filters (AC-20). */
 export interface StreamsViewQuery {
@@ -177,6 +189,9 @@ export interface StreamsViewCandidate {
   reason: CandidateReason | null;
   eventId: string | null;
   sourceId: string | null;
+  title: string | null;
+  /** Published by the autopilot, not by the owner (SPEC-21b). */
+  auto: boolean;
   scheduledStartTime: string | null;
   checkedAt: string | null;
   stateChangedAt: string | null;
@@ -211,6 +226,7 @@ export interface StreamsAgentKey {
 
 export interface StreamsViewValue {
   now: string;
+  mode: StreamsMode;
   channels: StreamsViewChannel[];
   candidates: StreamsViewCandidate[];
   /** The cursor of the next page of candidates (same filters), when there is one. */
@@ -229,6 +245,10 @@ export interface StreamChannelsFileChannel {
   name: string;
   kind: ChannelKind;
   zones: string[];
+  /** The events of the channel's own place; absent = many places or unknown. */
+  eventIds?: string[];
+  /** Webcams: the title of the right camera, variants separated by `|`. */
+  titleMatch?: string;
   priority: ChannelPriority;
 }
 

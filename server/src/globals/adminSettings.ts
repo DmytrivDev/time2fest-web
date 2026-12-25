@@ -11,5 +11,9 @@ export const adminSettings: GlobalConfig = {
   slug: ADMIN_SETTINGS,
   label: 'Налаштування адмінки',
   access: { read: ownerOnly, update: ownerOnly, readVersions: ownerOnly },
-  fields: [{ name: 'agentPublish', type: 'checkbox', defaultValue: true }],
+  fields: [
+    { name: 'agentPublish', type: 'checkbox', defaultValue: true },
+    // SPEC-21b: written by `live/sources.ts` (`setStreamsMode`), checked in the domain, not in the database.
+    { name: 'streamsMode', type: 'text', defaultValue: 'review', admin: { hidden: true } },
+  ],
 };

@@ -13,15 +13,18 @@
  * - AC-46 +31 d: no YouTube field older than 30 d, a rejected candidate archived with our fields only;
  * - NFR-6: no videoId or channelId in any alarm or log line.
  */
+import type { StreamsMode } from '@time2fest/contracts';
 import type { Payload } from 'payload';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startFakeYoutube } from '../../../fakes/youtube/server.mjs';
 import { createPayloadStreamsStore } from '../../src/adapters/payloadStreams';
-import { payloadOf, streamsWatchOf } from '../../src/container';
+import { payloadOf, sourcesDepsOf, streamsWatchOf } from '../../src/container';
+import { RESERVE_ORDER } from '../../src/domain/live/config';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { liveOf } from '../../src/endpoints/deps';
 import type { Deps, LiveWiring } from '../../src/endpoints/types';
 import type { StoredCandidate, StoredStreamChannel, StreamsStore } from '../../src/live/ports';
+import { undoApproval } from '../../src/live/sources';
 import type { StreamsWatch } from '../../src/live/watch';
 import type { AlarmInput } from '../../src/ports';
 import { testDeps } from './helpers';
@@ -55,6 +58,8 @@ describe('streams watch', { timeout: 120_000 }, () => {
   const allVideos = new Set<string>();
   const days = new Set<string>();
   const watches: StreamsWatch[] = [];
+  /** The mode of this run only: the shared settings row is never written. */
+  let mode: StreamsMode = 'review';
 
   const control = async (path: string, body: unknown) => {
     const res = await fetch(`${fake.url}/_control/${path}`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json' } });
@@ -120,6 +125,7 @@ describe('streams watch', { timeout: 120_000 }, () => {
   function watch(): StreamsWatch {
     const scoped: StreamsStore = {
       ...streams,
+      mode: async () => mode,
       candidates: async (filter, tx) => (await streams.candidates(filter, tx)).filter((c) => scope.videos.has(c.videoId)),
       channels: async (filter, tx) => (await streams.channels(filter, tx)).filter((c) => scope.channels.has(c.channelId)),
     };
@@ -141,6 +147,7 @@ describe('streams watch', { timeout: 120_000 }, () => {
 
   async function clean(): Promise<void> {
     const ids = [...allVideos];
+    if (ids.length) await payload.delete({ collection: 'stream-sources' as never, where: { videoId: { in: ids } }, overrideAccess: true });
     if (ids.length) await payload.delete({ collection: 'stream-candidates' as never, where: { videoId: { in: ids } }, overrideAccess: true });
     await payload.delete({ collection: 'stream-channels' as never, where: { channelId: { like: `UC${R}` } }, overrideAccess: true });
     const quotaDays = [...days];
@@ -159,6 +166,7 @@ describe('streams watch', { timeout: 120_000 }, () => {
   beforeEach(async () => {
     scope.channels.clear();
     scope.videos.clear();
+    mode = 'review';
     await control('reset', {});
   });
 
@@ -253,8 +261,8 @@ describe('streams watch', { timeout: 120_000 }, () => {
     await control('channels', { channels: [{ id: W, videos: [] }, { id: W2, videos: [] }] });
     await control('search', { channelId: W, ids: [A, B] });
     await control('search', { channelId: W2, ids: [A] });
-    await seedChannel(W, `Z${R}3`, { lastPlaylistAt: now });
-    await seedChannel(W2, `Z${R}4`, { lastPlaylistAt: now });
+    await seedChannel(W, `Z${R}3`, { lastPlaylistAt: now, priority: 1 });
+    await seedChannel(W2, `Z${R}4`, { lastPlaylistAt: now, priority: 1 });
     await seedCandidate({ videoId: P, state: 'proposed', eventId: `evt_${R}_4`, checkedAt: now });
     const w = watch();
     await tick(w);
@@ -308,6 +316,76 @@ describe('streams watch', { timeout: 120_000 }, () => {
     expect((await candidate(V))?.state).toBe('new');
   });
 
+  it('SPEC-21b: «стоп» reads nothing, «ручний» only finds, «авто» publishes the New Year stream first and the webcam behind it; undo stays undone', async () => {
+    now = dayStart(6);
+    const [TV, CAM] = [chid(8), chid(9)];
+    const [NY, NEWS, WEB] = [vid(10), vid(11), vid(12)];
+    useVideos(NY, NEWS, WEB);
+    const eventId = `evt_${R}_8`;
+    const moment = now + 2 * HOUR;
+    events.push({ eventId, zoneId: `Z${R}8`, moment, nonMidnight: false, hidden: false });
+    const year = new Date(moment).getUTCFullYear();
+    await control('videos', {
+      videos: [
+        { id: NY, state: 'upcoming', title: `New Year ${year} fireworks LIVE`, scheduledStartTime: new Date(moment - HOUR).toISOString() },
+        { id: NEWS, state: 'upcoming', title: 'Evening news', scheduledStartTime: new Date(moment - HOUR).toISOString() },
+        { id: WEB, state: 'live', title: 'Harbour camera 24/7' },
+      ],
+    });
+    await control('channels', { channels: [{ id: TV, videos: [NY, NEWS] }, { id: CAM, videos: [WEB] }] });
+    await seedChannel(CAM, `Z${R}8`, { kind: 'webcam', priority: 2, eventIds: [eventId], titleMatch: 'Harbour' });
+    await seedChannel(TV, `Z${R}8`, { priority: 1, eventIds: [eventId] });
+    const w = watch();
+
+    mode = 'off';
+    await tick(w);
+    expect([await count(PATH.playlist), await count(PATH.search)]).toEqual([0, 0]);
+
+    mode = 'review';
+    await tick(w);
+    for (const id of [NY, NEWS, WEB]) expect((await candidate(id))?.state).toBe('new');
+
+    mode = 'auto';
+    now += MIN;
+    expect((await tick(w)).published).toBe(2);
+    const orders = async () => new Map((await live.store.sources({ eventIds: [eventId] })).map((x) => [x.videoId, x.order]));
+    expect(await orders()).toEqual(new Map([[NY, 0], [WEB, RESERVE_ORDER]]));
+    expect(await candidate(NY)).toMatchObject({ state: 'approved', autoPublished: true, eventId });
+    expect((await candidate(NEWS))?.state).toBe('new');
+
+    const owner = { kind: 'owner' as const, id: 'owner-1', label: 'owner' };
+    expect((await undoApproval({ ...sourcesDepsOf(deps), clock: { now: () => now } }, { videoId: NY, actor: owner })).ok).toBe(true);
+    expect([...(await orders()).keys()]).toEqual([WEB]);
+    now += MIN;
+    expect((await tick(w)).published).toBe(0);
+    expect(await candidate(NY)).toMatchObject({ state: 'proposed', autoPublished: false, sourceId: null });
+  });
+
+  it('SPEC-21b: a running stream nobody announced is found by one search right before midnight and published', async () => {
+    now = dayStart(7);
+    const TV = chid(10);
+    const V = vid(13);
+    useVideos(V);
+    const eventId = `evt_${R}_9`;
+    const moment = now + 30 * MIN;
+    events.push({ eventId, zoneId: `Z${R}9`, moment, nonMidnight: false, hidden: false });
+    await control('videos', { videos: [{ id: V, state: 'live', title: `New Year ${new Date(moment).getUTCFullYear()}` }] });
+    await control('channels', { channels: [{ id: TV, videos: [] }] });
+    await control('search', { channelId: TV, ids: [V], live: true });
+    await seedChannel(TV, `Z${R}9`, { priority: 2, eventIds: [eventId] });
+    mode = 'auto';
+    const w = watch();
+    // The uploads page has not shown it yet: the first read is empty, the search finds it, the video names its channel.
+    now -= MIN;
+    await seedChannel(TV, `Z${R}9`, { priority: 2, eventIds: [eventId], lastPlaylistAt: now });
+    now += MIN;
+    await control('channels', { channels: [{ id: TV, videos: [V] }] });
+    expect(await tick(w)).toMatchObject({ searches: 1, published: 1 });
+    now += MIN;
+    expect(await tick(w)).toMatchObject({ searches: 0, published: 0 });
+    expect((await candidate(V))?.foundBy).toEqual(['search']);
+  });
+
   it('AC-3: a video of a blacklisted channel via playlist and via search → rejected / blacklisted', async () => {
     now = dayStart(5);
     const BL = chid(6);
@@ -319,7 +397,7 @@ describe('streams watch', { timeout: 120_000 }, () => {
     await control('channels', { channels: [{ id: BL, videos: [X, Y] }, { id: W, videos: [X] }] });
     await control('search', { channelId: W, ids: [Y] });
     await seedChannel(BL, `Z${R}7`, { state: 'off', blacklisted: true, blacklistReason: 'spam', blacklistSource: 'admin' });
-    await seedChannel(W, `Z${R}7`);
+    await seedChannel(W, `Z${R}7`, { priority: 1 });
     const w = watch();
     await tick(w);
     expect(await count(PATH.search)).toBe(1);

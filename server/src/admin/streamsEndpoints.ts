@@ -31,6 +31,8 @@ import {
   rejectCandidate,
   requeueCandidate,
   setBlacklist,
+  setStreamsMode,
+  undoApproval,
   type SourcesDeps,
   type SourcesResult,
 } from '../live/sources';
@@ -118,6 +120,10 @@ export async function applyStreamsAction(deps: SourcesDeps, req: PayloadRequest,
       return rejectCandidate(deps, { videoId: body.videoId, actor, reason: body.reason });
     case 'requeue':
       return requeueCandidate(deps, { videoId: body.videoId, actor });
+    case 'mode':
+      return setStreamsMode(deps, { mode: body.mode, actor });
+    case 'undo':
+      return undoApproval(deps, { videoId: body.videoId, actor });
   }
 }
 

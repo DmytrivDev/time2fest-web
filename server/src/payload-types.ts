@@ -702,6 +702,7 @@ export interface StreamCandidate {
     | number
     | boolean
     | null;
+  title?: string | null;
   liveBroadcastContent?: string | null;
   scheduledStartTime?: string | null;
   embeddable?: boolean | null;
@@ -716,6 +717,7 @@ export interface StreamCandidate {
   stateChangedBy?: string | null;
   evidenceUrl?: string | null;
   note?: string | null;
+  autoPublished?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -739,6 +741,16 @@ export interface StreamChannel {
     | number
     | boolean
     | null;
+  eventIds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  titleMatch?: string | null;
   seasons?:
     | {
         [k: string]: unknown;
@@ -1449,6 +1461,7 @@ export interface StreamCandidatesSelect<T extends boolean = true> {
   videoId?: T;
   channelId?: T;
   foundBy?: T;
+  title?: T;
   liveBroadcastContent?: T;
   scheduledStartTime?: T;
   embeddable?: T;
@@ -1463,6 +1476,7 @@ export interface StreamCandidatesSelect<T extends boolean = true> {
   stateChangedBy?: T;
   evidenceUrl?: T;
   note?: T;
+  autoPublished?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1477,6 +1491,8 @@ export interface StreamChannelsSelect<T extends boolean = true> {
   name?: T;
   kind?: T;
   zones?: T;
+  eventIds?: T;
+  titleMatch?: T;
   seasons?: T;
   priority?: T;
   state?: T;
@@ -1630,6 +1646,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface AdminSetting {
   id: number;
   agentPublish?: boolean | null;
+  streamsMode?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1798,6 +1815,7 @@ export interface UnattendedState {
  */
 export interface AdminSettingsSelect<T extends boolean = true> {
   agentPublish?: T;
+  streamsMode?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

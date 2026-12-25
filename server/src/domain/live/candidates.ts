@@ -4,11 +4,12 @@
  */
 import type { CandidateReason, CandidateState, FoundBy } from '@time2fest/contracts';
 import { FOUND_BY } from '@time2fest/contracts';
+import { RESERVE_ORDER } from './autopilot';
 import type { LiveConfig } from './config';
 import type { LiveEvent } from './moment';
 
-/** Who asks for a state change: the owner, the agent, the server (check, blacklist, source status, retention) or a journal revert. */
-export type CandidateActor = 'owner' | 'agent' | 'server' | 'revert';
+/** Who asks for a state change: the autopilot (`auto`, SPEC-21b: approve only), the owner, the agent, the server (check, blacklist, source status, retention) or a journal revert. */
+export type CandidateActor = 'owner' | 'agent' | 'server' | 'auto' | 'revert';
 
 export type TransitionResult = { ok: true } | { ok: false; code: 'invalid-state' };
 
@@ -19,6 +20,7 @@ const TABLE: readonly Rule[] = [
   [[null], ['new', 'proposed', 'rejected'], ['server']],
   [['new'], ['proposed'], ['agent', 'owner']],
   [['new', 'proposed'], ['approved', 'rejected'], ['owner']],
+  [['new', 'proposed'], ['approved'], ['auto']],
   [['new', 'proposed'], ['rejected'], ['server']],
   [['approved'], ['active', 'dead'], ['server']],
   [['active'], ['dead'], ['server']],
@@ -127,7 +129,14 @@ export function defaultEvent(
   channelZones: readonly string[],
   events: readonly Pick<LiveEvent, 'eventId' | 'zoneId' | 'moment' | 'hidden'>[],
   cfg: LiveConfig,
+  channelEvents: readonly string[] = [],
 ): string | null {
+  // SPEC-21b: a channel that belongs to places is matched to them only, not to the first city of its zone.
+  if (channelEvents.length) {
+    const own = events.filter((e) => channelEvents.includes(e.eventId));
+    if (own.length === 1 && own[0] && !own[0].hidden) return own[0].eventId;
+    return defaultEvent(scheduledStart, own.map((e) => e.zoneId), own, cfg);
+  }
   if (scheduledStart == null || !Number.isFinite(scheduledStart)) return null;
   const zones = new Set(channelZones);
   let best: { eventId: string; d: number } | null = null;
@@ -146,11 +155,20 @@ export interface CeilingSource {
   dead?: boolean | null;
   hidden?: boolean | null;
   override?: string | null;
+  order?: number;
 }
 
-/** Active sources of a chain ([А1]): with a videoId, not dead, not hidden (flag or `override: hidden`). */
+/** Active sources of a chain ([А1]): with a videoId, not dead, not hidden (flag or `override: hidden`), without the reserve. */
 export function activeSourceCount(sources: readonly CeilingSource[]): number {
-  return sources.filter((s) => !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden').length;
+  return sources.filter((s) => !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden' && !isReserve(s)).length;
+}
+
+/** A reserve source (a webcam, SPEC-21b): it stands behind the chain and never takes a place in it. */
+export const isReserve = (s: Pick<CeilingSource, 'order'>): boolean => (s.order ?? 0) >= RESERVE_ORDER;
+
+/** The event already has its one reserve source; one the owner hid still holds the place. */
+export function reserveTaken(sources: readonly CeilingSource[]): boolean {
+  return sources.some((s) => isReserve(s) && !!s.videoId && s.dead !== true);
 }
 
 /** Adding one more source would exceed `maxSourcesPerEvent` (AC-23 `chain-full`). */

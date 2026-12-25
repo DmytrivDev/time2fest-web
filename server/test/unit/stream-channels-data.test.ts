@@ -12,12 +12,12 @@ const text = fs.readFileSync(file, 'utf8');
 const raw = JSON.parse(text) as unknown;
 
 describe('data/stream-channels.json', () => {
-  it('passes the schema and holds 65 distinct channels and a blacklist section', () => {
+  it('passes the schema and holds 99 distinct channels and a blacklist section', () => {
     const parsed = StreamChannelsFileSchema.parse(raw);
-    expect(parsed.channels).toHaveLength(65);
-    expect(new Set(parsed.channels.map((c) => c.channelId)).size).toBe(65);
+    expect(parsed.channels).toHaveLength(99);
+    expect(new Set(parsed.channels.map((c) => c.channelId)).size).toBe(99);
     expect(Array.isArray(parsed.blacklist)).toBe(true);
-    expect(channelsFromData(raw).channels).toHaveLength(65);
+    expect(channelsFromData(raw).channels).toHaveLength(99);
   });
 
   it('holds no evidence links, summaries or watch urls', () => {

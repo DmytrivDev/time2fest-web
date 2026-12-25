@@ -9,7 +9,10 @@
       "zones": [
         "utc+0500"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_almaty_2027"
+      ]
     },
     {
       "channelId": "UC52X5wxOL_s5yw0dQk7NtgA",
@@ -29,7 +32,10 @@
       "zones": [
         "utc+0700"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_jakarta_2027"
+      ]
     },
     {
       "channelId": "UC5IF8NlxMW1GkEUUqWJJBIw",
@@ -38,7 +44,10 @@
       "zones": [
         "utc+0800"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_manila_2027"
+      ]
     },
     {
       "channelId": "UC7cv4INhQQwfJqiU-mel0QQ",
@@ -47,7 +56,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_kyiv_2027"
+      ]
     },
     {
       "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww",
@@ -56,7 +68,10 @@
       "zones": [
         "utc+0800"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_taipei_2027"
+      ]
     },
     {
       "channelId": "UC9mdw2mmn49ZuqGOpSri7Fw",
@@ -74,7 +89,10 @@
       "zones": [
         "utc+0500"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_karachi_2027"
+      ]
     },
     {
       "channelId": "UCCj956IF62FbT7Gouszaj9w",
@@ -92,7 +110,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_vilnius_2027"
+      ]
     },
     {
       "channelId": "UCEL9_gFV9YRasbbsu5v8Ynw",
@@ -101,7 +122,10 @@
       "zones": [
         "utc-0500"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_kingston_2027"
+      ]
     },
     {
       "channelId": "UCEpId-jtRABuZyX6D2z6FZQ",
@@ -110,7 +134,10 @@
       "zones": [
         "utc-0300"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_santiago_2027"
+      ]
     },
     {
       "channelId": "UCFqGa9uitcB-fWyNZK2xImw",
@@ -119,7 +146,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_paris_2027"
+      ]
     },
     {
       "channelId": "UCHd0ByCTMXuTHvJb7XEidbw",
@@ -128,7 +158,10 @@
       "zones": [
         "utc-0600"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_mexico-city_2027"
+      ]
     },
     {
       "channelId": "UCIzXayRP7-P0ANpq-nD-h5g",
@@ -155,7 +188,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_tirane_2027"
+      ]
     },
     {
       "channelId": "UCKcDyXwWIlVRa_7XNWXyYFQ",
@@ -164,7 +200,10 @@
       "zones": [
         "utc-1000"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_honolulu_2027"
+      ]
     },
     {
       "channelId": "UCNZyLULUQBp5e9Q1cKtvk6Q",
@@ -173,7 +212,10 @@
       "zones": [
         "utc-0500"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_new-york_2027"
+      ]
     },
     {
       "channelId": "UCPCeBf3Uyx_uSaBZehylzPg",
@@ -182,7 +224,10 @@
       "zones": [
         "utc-0500"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_nassau_2027"
+      ]
     },
     {
       "channelId": "UCPFSLlkwCqpy23jwYDwAPrg",
@@ -200,7 +245,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_chisinau_2027"
+      ]
     },
     {
       "channelId": "UCQmiDkfy5A-9gIeoKAe8ppA",
@@ -209,7 +257,10 @@
       "zones": [
         "utc+0700"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_bangkok_2027"
+      ]
     },
     {
       "channelId": "UCRjMuOBDCfSsCNIe2p0_tdg",
@@ -218,7 +269,11 @@
       "zones": [
         "utc-0400"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_willemstad_2027"
+      ],
+      "titleMatch": "Willemstad"
     },
     {
       "channelId": "UCSS7tKTxrtZp35DaoCIe0rQ",
@@ -227,7 +282,10 @@
       "zones": [
         "utc+1100"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_sydney_2027"
+      ]
     },
     {
       "channelId": "UCSSO4aKAvEQXYbfzLoY1GMw",
@@ -245,7 +303,10 @@
       "zones": [
         "utc+0400"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_yerevan_2027"
+      ]
     },
     {
       "channelId": "UCTDrjPTc-Q5zDbG86R2TmSA",
@@ -254,7 +315,10 @@
       "zones": [
         "utc+0800"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_hong-kong_2027"
+      ]
     },
     {
       "channelId": "UCU06y1lD2_Qhae5hXzYTlrg",
@@ -263,7 +327,10 @@
       "zones": [
         "utc-0500"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_lima_2027"
+      ]
     },
     {
       "channelId": "UCW-h5p0xdpOPp1HKit94i6A",
@@ -272,7 +339,10 @@
       "zones": [
         "utc-0400"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_santo-domingo_2027"
+      ]
     },
     {
       "channelId": "UCWJ61FteZON0FV2k93-1JTQ",
@@ -281,7 +351,10 @@
       "zones": [
         "utc+0000"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_lisbon_2027"
+      ]
     },
     {
       "channelId": "UCWVTngiI0h4XpCB_nKtdY7g",
@@ -290,7 +363,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_rome_2027"
+      ]
     },
     {
       "channelId": "UCWgNxEKv9P7WI97UQS3bUFA",
@@ -299,7 +375,10 @@
       "zones": [
         "utc+1000"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_brisbane_2027"
+      ]
     },
     {
       "channelId": "UCX5CxaBSCrAJxQawnE1sKHw",
@@ -308,7 +387,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_athens_2027"
+      ]
     },
     {
       "channelId": "UCXBnEKuWjWib_rF4gZg6KjA",
@@ -317,7 +399,10 @@
       "zones": [
         "utc-0400"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_caracas_2027"
+      ]
     },
     {
       "channelId": "UCZUPZW5idAxYp-Asj__lVAA",
@@ -326,7 +411,10 @@
       "zones": [
         "utc+0900"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_seoul_2027"
+      ]
     },
     {
       "channelId": "UCaTXcCfYQd_G5VZeNwsYzPg",
@@ -335,7 +423,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_warsaw_2027"
+      ]
     },
     {
       "channelId": "UCaVwOq2dw-_pghudWqMdalA",
@@ -344,7 +435,10 @@
       "zones": [
         "utc+0500"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_almaty_2027"
+      ]
     },
     {
       "channelId": "UCavEG1EhkrJpEzyxH-3nbiw",
@@ -353,7 +447,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 3
+      "priority": 3,
+      "eventIds": [
+        "evt_kigali_2027"
+      ]
     },
     {
       "channelId": "UCcnFmkINMo4Jmkx5mvlCh6g",
@@ -362,7 +459,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_berlin_2027"
+      ]
     },
     {
       "channelId": "UCcweJsCV2TUP_kzMX25U-oQ",
@@ -371,7 +471,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_berlin_2027"
+      ]
     },
     {
       "channelId": "UCdGvhFfmqL64cGQ45yMdVJw",
@@ -380,7 +483,10 @@
       "zones": [
         "utc+0400"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_baku_2027"
+      ]
     },
     {
       "channelId": "UCdZJa6uuDYys8GcC-PEvs8A",
@@ -389,7 +495,10 @@
       "zones": [
         "utc+1300"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_auckland_2027"
+      ]
     },
     {
       "channelId": "UCfHvTms86Y-w63XIR3JYn6A",
@@ -398,7 +507,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_chisinau_2027"
+      ]
     },
     {
       "channelId": "UCgrNz-aDmcr2uuto8_DL2jg",
@@ -416,7 +528,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_riga_2027"
+      ]
     },
     {
       "channelId": "UCjn_H4RpjGwVn7G6xZgB0nw",
@@ -425,7 +540,10 @@
       "zones": [
         "utc+0800"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_kuala-lumpur_2027"
+      ]
     },
     {
       "channelId": "UCkG71vWzNWVt7RTXTYy-oow",
@@ -434,7 +552,10 @@
       "zones": [
         "utc+0400"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_tbilisi_2027"
+      ]
     },
     {
       "channelId": "UCmLHH1rBEEGNhvR8iFZhBgw",
@@ -443,7 +564,10 @@
       "zones": [
         "utc+0400"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_dubai_2027"
+      ]
     },
     {
       "channelId": "UCmRbHAgG2k2vDUvb3xsEunQ",
@@ -461,7 +585,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_cairo_2027"
+      ]
     },
     {
       "channelId": "UCncq73xfx9sVA3Ht2uVRrCw",
@@ -470,7 +597,10 @@
       "zones": [
         "utc+0200"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_kyiv_2027"
+      ]
     },
     {
       "channelId": "UCop57Z1sYHrtCyxCpE2z2Bg",
@@ -479,7 +609,10 @@
       "zones": [
         "utc+0100"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_madrid_2027"
+      ]
     },
     {
       "channelId": "UCp6PchFsCg582xw6gEjpzVA",
@@ -488,7 +621,10 @@
       "zones": [
         "utc+0700"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_ho-chi-minh_2027"
+      ]
     },
     {
       "channelId": "UCrpMfcQNog595v5gAS-oUsQ",
@@ -497,7 +633,10 @@
       "zones": [
         "utc-0300"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_buenos-aires_2027"
+      ]
     },
     {
       "channelId": "UCruQg25yVBppUWjza8AlyZA",
@@ -506,7 +645,10 @@
       "zones": [
         "utc-0600"
       ],
-      "priority": 2
+      "priority": 2,
+      "eventIds": [
+        "evt_dallas_2027"
+      ]
     },
     {
       "channelId": "UCrvG04V6wbOau6fVJI01OlQ",
@@ -525,7 +667,10 @@
       "zones": [
         "utc-0300"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_asuncion_2027"
+      ]
     },
     {
       "channelId": "UCttK1zpjrSFu29rmcut2eAA",
@@ -543,7 +688,10 @@
       "zones": [
         "utc+0530"
       ],
-      "priority": 1
+      "priority": 1,
+      "eventIds": [
+        "evt_colombo_2027"
+      ]
     },
     {
       "channelId": "UCuFFtHWoLl5fauMMD5Ww2jA",
@@ -590,6 +738,439 @@
       "kind": "celebration",
       "zones": [
         "utc+0800"
+      ],
+      "priority": 2,
+      "eventIds": [
+        "evt_singapore_2027"
+      ]
+    },
+    {
+      "channelId": "UCvnyVYdbg7BXNyx1RrLpaOg",
+      "name": "Times Square NYC",
+      "kind": "celebration",
+      "zones": [
+        "utc-0500"
+      ],
+      "eventIds": [
+        "evt_new-york_2027"
+      ],
+      "priority": 1
+    },
+    {
+      "channelId": "UCEaVIq7qEyo2tZEhpHnKH3A",
+      "name": "Marina Bay Singapore",
+      "kind": "celebration",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_singapore_2027"
+      ],
+      "priority": 1
+    },
+    {
+      "channelId": "UCdXe3J_zZGBF-ZHnck1sggw",
+      "name": "臺北市政府 Taipei City Government",
+      "kind": "celebration",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_taipei_2027"
+      ],
+      "priority": 1
+    },
+    {
+      "channelId": "UCZLPzYM93qbbmZvwXtT5rkw",
+      "name": "TAIPEI 101 Official",
+      "kind": "celebration",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_taipei_2027"
+      ],
+      "priority": 2
+    },
+    {
+      "channelId": "UCO3bfz4KY6zGT5IOaFJuxpA",
+      "name": "中視新聞",
+      "kind": "tv",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_taipei_2027"
+      ],
+      "priority": 2
+    },
+    {
+      "channelId": "UCTHCOPwqNfZ0uiKOvFyhGwg",
+      "name": "연합뉴스TV",
+      "kind": "tv",
+      "zones": [
+        "utc+0900"
+      ],
+      "eventIds": [
+        "evt_seoul_2027"
+      ],
+      "priority": 2
+    },
+    {
+      "channelId": "UCYBV-FzXPsLHz6MZwrNCLGw",
+      "name": "НОМАД",
+      "kind": "tv",
+      "zones": [
+        "utc+0600"
+      ],
+      "eventIds": [
+        "evt_bishkek_2027"
+      ],
+      "priority": 3
+    },
+    {
+      "channelId": "UCpR_4YnLJAphcr0VI5yR5SA",
+      "name": "FOX5 Las Vegas",
+      "kind": "tv",
+      "zones": [
+        "utc-0800"
+      ],
+      "eventIds": [
+        "evt_las-vegas_2027"
+      ],
+      "priority": 2
+    },
+    {
+      "channelId": "UCfNoVlW5-BHsoCKTGs_F0WQ",
+      "name": "Auckland Viaduct View",
+      "kind": "webcam",
+      "zones": [
+        "utc+1300"
+      ],
+      "eventIds": [
+        "evt_auckland_2027"
+      ],
+      "titleMatch": "Auckland Live Camera",
+      "priority": 2
+    },
+    {
+      "channelId": "UCSsQ9sUrJxJTZgsBVevamJQ",
+      "name": "Sydney Live Camera",
+      "kind": "webcam",
+      "zones": [
+        "utc+1100"
+      ],
+      "eventIds": [
+        "evt_sydney_2027"
+      ],
+      "titleMatch": "Sydney Harbour",
+      "priority": 2
+    },
+    {
+      "channelId": "UCLav_kTu9PmAEChvGyrPbhQ",
+      "name": "WebcamSydney",
+      "kind": "webcam",
+      "zones": [
+        "utc+1100"
+      ],
+      "eventIds": [
+        "evt_sydney_2027"
+      ],
+      "titleMatch": "Sydney",
+      "priority": 2
+    },
+    {
+      "channelId": "UCKyXyJMijwyBebgI9wmzFcw",
+      "name": "東京タワー公式チャンネル",
+      "kind": "webcam",
+      "zones": [
+        "utc+0900"
+      ],
+      "eventIds": [
+        "evt_tokyo_2027"
+      ],
+      "titleMatch": "ライブカメラ",
+      "priority": 2
+    },
+    {
+      "channelId": "UCuv7xqb-jo3HEFMIVLTY_CA",
+      "name": "テイケイ公式チャンネル",
+      "kind": "webcam",
+      "zones": [
+        "utc+0900"
+      ],
+      "eventIds": [
+        "evt_tokyo_2027"
+      ],
+      "titleMatch": "歌舞伎町 上空",
+      "priority": 1
+    },
+    {
+      "channelId": "UCdBZr3OUnD6Cix_PY0Xxe2Q",
+      "name": "서울 한강 라이브",
+      "kind": "webcam",
+      "zones": [
+        "utc+0900"
+      ],
+      "eventIds": [
+        "evt_seoul_2027"
+      ],
+      "titleMatch": "한강 라이브",
+      "priority": 2
+    },
+    {
+      "channelId": "UCNcY1o1xGgTX_19w0cXes9g",
+      "name": "HK360VR",
+      "kind": "webcam",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_hong-kong_2027"
+      ],
+      "titleMatch": "The Peak",
+      "priority": 2
+    },
+    {
+      "channelId": "UCAyQys2w6IkGrqkJyHe-4sQ",
+      "name": "劉博 Eric Lau",
+      "kind": "webcam",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_hong-kong_2027"
+      ],
+      "titleMatch": "維多利亞港",
+      "priority": 2
+    },
+    {
+      "channelId": "UCRoe77UVQ9FHHCS9IlX2WxQ",
+      "name": "DIKIPIDIA",
+      "kind": "webcam",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_singapore_2027"
+      ],
+      "titleMatch": "SINGAPORE LIVE",
+      "priority": 2
+    },
+    {
+      "channelId": "UCJLjpq7pTJRbP3vtx0LxB9Q",
+      "name": "Taipei Travel Live Cam",
+      "kind": "webcam",
+      "zones": [
+        "utc+0800"
+      ],
+      "eventIds": [
+        "evt_taipei_2027"
+      ],
+      "titleMatch": "象山",
+      "priority": 2
+    },
+    {
+      "channelId": "UCbXiHnFTVZmnp2IspH2OPTw",
+      "name": "Randomly Entertained",
+      "kind": "webcam",
+      "zones": [
+        "utc+0700"
+      ],
+      "eventIds": [
+        "evt_bangkok_2027"
+      ],
+      "titleMatch": "Chao Phraya",
+      "priority": 2
+    },
+    {
+      "channelId": "UCXBOD07bL65DJCwOmBIbZcQ",
+      "name": "Bangkok 360",
+      "kind": "webcam",
+      "zones": [
+        "utc+0700"
+      ],
+      "eventIds": [
+        "evt_bangkok_2027"
+      ],
+      "titleMatch": "Sukhumvit Skyline",
+      "priority": 2
+    },
+    {
+      "channelId": "UCrRYP4a33Fvvd9j6TLtzj_Q",
+      "name": "Istanbul Golden Horn Live",
+      "kind": "webcam",
+      "zones": [
+        "utc+0300"
+      ],
+      "eventIds": [
+        "evt_istanbul_2027"
+      ],
+      "titleMatch": "Galata",
+      "priority": 2
+    },
+    {
+      "channelId": "UCLaxio5CTbT1gl5i8FB2-yw",
+      "name": "Table Mountain Live Stream",
+      "kind": "webcam",
+      "zones": [
+        "utc+0200"
+      ],
+      "titleMatch": "Table Mountain",
+      "priority": 2
+    },
+    {
+      "channelId": "UCDL2IVxAgPI7wybiUlQKrWg",
+      "name": "Roma Five Suites",
+      "kind": "webcam",
+      "zones": [
+        "utc+0100"
+      ],
+      "eventIds": [
+        "evt_rome_2027"
+      ],
+      "titleMatch": "Piazza Venezia",
+      "priority": 2
+    },
+    {
+      "channelId": "UCG-Icsd_kbKnt9QraydFQPQ",
+      "name": "Beach Life Cams",
+      "kind": "webcam",
+      "zones": [
+        "utc+0000"
+      ],
+      "eventIds": [
+        "evt_london_2027"
+      ],
+      "titleMatch": "London Bridge",
+      "priority": 2
+    },
+    {
+      "channelId": "UC6UNAtHxhjnYlV_1FF-l4zA",
+      "name": "Buenos Aires Panorama",
+      "kind": "webcam",
+      "zones": [
+        "utc-0300"
+      ],
+      "eventIds": [
+        "evt_buenos-aires_2027"
+      ],
+      "titleMatch": "Obelisco",
+      "priority": 2
+    },
+    {
+      "channelId": "UCAphsmhYyvZDI7s67XM5l0A",
+      "name": "Rio World Live Cam",
+      "kind": "webcam",
+      "zones": [
+        "utc-0300"
+      ],
+      "eventIds": [
+        "evt_rio-de-janeiro_2027"
+      ],
+      "titleMatch": "Copacabana|Rio de Janeiro",
+      "priority": 2
+    },
+    {
+      "channelId": "UC6qrG3W8SMK0jior2olka3g",
+      "name": "EarthCam",
+      "kind": "webcam",
+      "zones": [
+        "utc-0500"
+      ],
+      "eventIds": [
+        "evt_new-york_2027"
+      ],
+      "titleMatch": "Times Square",
+      "priority": 2
+    },
+    {
+      "channelId": "UCuUtTm7v20_S-qIx5G8P_gg",
+      "name": "TorontoCNTowerLive",
+      "kind": "webcam",
+      "zones": [
+        "utc-0500"
+      ],
+      "eventIds": [
+        "evt_toronto_2027"
+      ],
+      "titleMatch": "CN Tower",
+      "priority": 2
+    },
+    {
+      "channelId": "UCKrTulUx22nWscKWpQarAOQ",
+      "name": "Lakefront Live",
+      "kind": "webcam",
+      "zones": [
+        "utc-0600"
+      ],
+      "eventIds": [
+        "evt_chicago_2027"
+      ],
+      "titleMatch": "Chicago Lakefront",
+      "priority": 2
+    },
+    {
+      "channelId": "UCegzBUd6-PYoO_v7gjJgufg",
+      "name": "Teleport.camera",
+      "kind": "webcam",
+      "zones": [
+        "utc-0800"
+      ],
+      "eventIds": [
+        "evt_los-angeles_2027"
+      ],
+      "titleMatch": "Los Angeles",
+      "priority": 2
+    },
+    {
+      "channelId": "UCUH9BP0Ne9ZnO4phn3vLvkA",
+      "name": "Port of Cams",
+      "kind": "webcam",
+      "zones": [
+        "utc-1000"
+      ],
+      "eventIds": [
+        "evt_honolulu_2027"
+      ],
+      "titleMatch": "Waikiki",
+      "priority": 2
+    },
+    {
+      "channelId": "UCCGO5Ox7t3Rnk1FfXghso-Q",
+      "name": "Wolkenwacht",
+      "kind": "webcam",
+      "zones": [
+        "utc+0100"
+      ],
+      "eventIds": [
+        "evt_berlin_2027"
+      ],
+      "titleMatch": "Frankfurter Tor",
+      "priority": 2
+    },
+    {
+      "channelId": "UCNOXlPIEg4nNvCqlInpKcXw",
+      "name": "Vancouver Port Live",
+      "kind": "webcam",
+      "zones": [
+        "utc-0700"
+      ],
+      "eventIds": [
+        "evt_vancouver_2027"
+      ],
+      "titleMatch": "Vancouver LIVE Cam",
+      "priority": 2
+    },
+    {
+      "channelId": "UCnXyG5rjZKG1XwmJMuXjHAQ",
+      "name": "SPOTAZORES",
+      "kind": "webcam",
+      "zones": [
+        "utc-0100"
+      ],
+      "eventIds": [
+        "evt_azores_2027"
       ],
       "priority": 2
     }

@@ -9,6 +9,7 @@ import {
   CHANNEL_STATES,
   FOUND_BY,
   STREAMS_EVIDENCE_URL_MAX,
+  STREAMS_MODES,
   STREAMS_NAME_MAX,
   STREAMS_NOTE_MAX,
   STREAMS_REASON_MAX,
@@ -93,6 +94,7 @@ export const AgentCandidatesResponseSchema = z
             state: candidateState,
             eventId: z.string().optional(),
             reason: candidateReason.optional(),
+            title: z.string().optional(),
             scheduledStartTime: iso.optional(),
             checkedAt: iso.optional(),
           })
@@ -163,6 +165,8 @@ export const StreamsActionBodySchema = z.union([
   z.object({ action: z.literal('approve'), videoId: VideoIdSchema, eventId, reason: reason.optional() }).strict(),
   z.object({ action: z.literal('reject'), videoId: VideoIdSchema, reason }).strict(),
   z.object({ action: z.literal('requeue'), videoId: VideoIdSchema }).strict(),
+  z.object({ action: z.literal('mode'), mode: z.enum(STREAMS_MODES) }).strict(),
+  z.object({ action: z.literal('undo'), videoId: VideoIdSchema }).strict(),
 ]) satisfies z.ZodType<StreamsActionBody>;
 
 export const StreamsViewQuerySchema = z
@@ -175,7 +179,9 @@ export const StreamChannelsFileSchema = z
   .object({
     version: z.literal(1),
     season: z.string().regex(/^\d{4}-\d{2}$/),
-    channels: z.array(z.object({ channelId: ChannelIdSchema, ...channelFields }).strict()),
+    channels: z.array(
+      z.object({ channelId: ChannelIdSchema, ...channelFields, eventIds: z.array(eventId).max(8).optional(), titleMatch: z.string().min(1).max(200).optional() }).strict(),
+    ),
     blacklist: z.array(z.object({ channelId: ChannelIdSchema, reason }).strict()),
   })
   .strict() satisfies z.ZodType<StreamChannelsFile>;

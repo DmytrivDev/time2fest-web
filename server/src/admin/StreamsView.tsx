@@ -14,6 +14,7 @@ import {
   CHANNEL_ID_PATTERN,
   CHANNEL_KINDS,
   CHANNEL_PRIORITIES,
+  STREAMS_MODES,
   STREAMS_NAME_MAX,
   STREAMS_REASON_MAX,
   VIDEO_ID_PATTERN,
@@ -133,6 +134,7 @@ const httpsOnly = (u: string | null): string | null => {
 };
 const DECIDABLE = new Set(['new', 'proposed']);
 const REQUEUEABLE = new Set(['rejected']);
+const UNDOABLE = new Set(['approved', 'active']);
 
 /** The field `name` of a submitted form, trimmed. */
 const field = (e: FormEvent<HTMLFormElement>, name: string): string => String(new FormData(e.currentTarget).get(name) ?? '').trim();
@@ -264,8 +266,9 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
       <tr key={c.videoId} data-testid={`streams-candidate-${c.videoId}`}>
         <td>
           <a href={videoUrl(c.videoId)} target="_blank" rel={REL}>
-            {c.videoId}
+            {c.title ?? c.videoId}
           </a>
+          {c.auto ? <em data-testid={`streams-auto-${c.videoId}`}>{` · ${T.auto}`}</em> : null}
         </td>
         <td>{c.channelName ?? c.channelId ?? T.noValue}</td>
         <td>{c.foundBy.map((f) => T.foundBy[f] ?? f).join(', ')}</td>
@@ -312,6 +315,11 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
               </form>
             </>
           ) : null}
+          {UNDOABLE.has(c.state) && c.sourceId ? (
+            <button type="button" data-testid={`streams-undo-${c.videoId}`} onClick={() => onAction?.({ action: 'undo', videoId: c.videoId })}>
+              {T.undo}
+            </button>
+          ) : null}
           {REQUEUEABLE.has(c.state) ? (
             <button type="button" data-testid={`streams-requeue-${c.videoId}`} onClick={() => onAction?.({ action: 'requeue', videoId: c.videoId })}>
               {T.requeue}
@@ -325,6 +333,17 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
   return (
     <div data-testid="streams-slice">
       <AgentKeySection agents={view.agentKeys ?? []} confirming={confirming ?? null} issuedKey={issuedKey ?? null} onKey={onKey} />
+      <section data-testid="streams-mode">
+        <h3>{T.mode}</h3>
+        <p>
+          {STREAMS_MODES.map((m) => (
+            <button key={m} type="button" data-testid={`streams-mode-${m}`} aria-pressed={view.mode === m} disabled={view.mode === m} onClick={() => onAction?.({ action: 'mode', mode: m })}>
+              {T.modes[m]}
+            </button>
+          ))}
+        </p>
+        <p>{T.modeHint[view.mode]}</p>
+      </section>
       <section data-testid="streams-quota">
         <h3>{T.quota}</h3>
         <ul>

@@ -61,12 +61,12 @@ describe.each(adapters)('video status port: %s', (_name, make) => {
     expect(await make().list([A])).toEqual({ error: 'unavailable' });
   });
 
-  it('never asks for statistics or titles and never maps a title', async () => {
+  it('never asks for statistics; the title is read for the owner queue only when the video has one', async () => {
     await control('/_control/videos', { videos: [{ id: A, state: 'live' }] });
     const r = await make().list([A]);
-    expect(JSON.stringify(r)).not.toMatch(/title|statistics/i);
+    expect(JSON.stringify(r)).not.toMatch(/statistics/i);
     const c = (await (await fetch(`${fake.url}/_control/calls`)).json()) as { calls: { part: string | null; fields: string | null }[] };
-    for (const call of c.calls) expect(`${call.part}${call.fields}`).not.toMatch(/statistics|title/i);
+    for (const call of c.calls) expect(`${call.part}${call.fields}`).not.toMatch(/statistics|description|thumbnails/i);
   });
 
   it('channels: maps the uploads playlist, an unknown channel is absent, 51 ids refused without a call', async () => {
@@ -97,7 +97,7 @@ describe.each(adapters)('video status port: %s', (_name, make) => {
     expect(r.items[0]?.channelId).toBe(CH);
   });
 
-  it('sends exactly the minimal part and fields of every method, and never a title, description, thumbnail or statistic', async () => {
+  it('sends exactly the minimal part and fields of every method, and never a description, thumbnail or statistic', async () => {
     await control('/_control/channels', { channels: [{ id: CH, uploads: 'UUplaylist1', videos: [A] }] });
     await control('/_control/videos', { videos: [{ id: A, state: 'live' }] });
     const s = make();
@@ -108,7 +108,7 @@ describe.each(adapters)('video status port: %s', (_name, make) => {
     const c = (await (await fetch(`${fake.url}/_control/calls`)).json()) as { calls: { path: string; part: string | null; fields: string | null; params: Record<string, string> }[] };
     const by = (p: string) => c.calls.find((x) => x.path === p);
     expect(by('/youtube/v3/videos')).toMatchObject({ part: VIDEO_PARTS, fields: VIDEO_FIELDS });
-    expect(by('/youtube/v3/videos')?.fields).toContain('snippet(channelId,liveBroadcastContent)');
+    expect(by('/youtube/v3/videos')?.fields).toContain('snippet(channelId,title,liveBroadcastContent)');
     expect(by('/youtube/v3/channels')).toMatchObject({ part: 'contentDetails', fields: 'items(id,contentDetails/relatedPlaylists/uploads)' });
     expect(by('/youtube/v3/playlistItems')).toMatchObject({ part: 'contentDetails', fields: 'items/contentDetails/videoId', params: { playlistId: 'UUplaylist1', maxResults: '50' } });
     expect(by('/youtube/v3/search')).toMatchObject({
@@ -116,6 +116,6 @@ describe.each(adapters)('video status port: %s', (_name, make) => {
       fields: 'items/id/videoId',
       params: { channelId: CH, eventType: 'upcoming', type: 'video' },
     });
-    for (const call of c.calls) expect(`${call.part} ${call.fields}`).not.toMatch(/title|description|thumbnails|statistics/i);
+    for (const call of c.calls) expect(`${call.part} ${call.fields}`).not.toMatch(/description|thumbnails|statistics/i);
   });
 });

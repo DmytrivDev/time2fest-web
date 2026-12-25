@@ -1,6 +1,7 @@
 /**
  * YouTube Data API adapter (ring 4, SPEC-12 [П-4]). The base URL is injectable, the key travels in a header and comes from
- * env only; no URL, key or body is ever logged or put into an error. No title and no statistics are requested (AC-75).
+ * env only; no URL, key or body is ever logged or put into an error. No statistics are requested (AC-75); the title is
+ * read for the candidate queue only (SPEC-21b).
  */
 import type { YoutubeVideoState } from '../domain/live/status';
 import type {
@@ -17,7 +18,7 @@ import type {
 
 export const VIDEO_PARTS = 'snippet,status,liveStreamingDetails';
 export const VIDEO_FIELDS =
-  'items(id,snippet(channelId,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(scheduledStartTime,actualStartTime,actualEndTime))';
+  'items(id,snippet(channelId,title,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(scheduledStartTime,actualStartTime,actualEndTime))';
 export const CHANNEL_PARTS = 'contentDetails';
 export const CHANNEL_FIELDS = 'items(id,contentDetails/relatedPlaylists/uploads)';
 export const PLAYLIST_PARTS = 'contentDetails';
@@ -36,20 +37,21 @@ export interface YoutubeAdapterOptions {
 
 interface RawItem {
   id?: unknown;
-  snippet?: { channelId?: unknown; liveBroadcastContent?: unknown };
+  snippet?: { channelId?: unknown; title?: unknown; liveBroadcastContent?: unknown };
   status?: { privacyStatus?: unknown; embeddable?: unknown };
   liveStreamingDetails?: { scheduledStartTime?: unknown; actualStartTime?: unknown; actualEndTime?: unknown };
 }
 
 const str = (v: unknown): string | null => (typeof v === 'string' ? v : null);
 
-/** Maps one `videos.list` item to the domain shape; titles and statistics are not carried. */
+/** Maps one `videos.list` item to the domain shape; statistics are not carried. */
 export function mapItem(raw: RawItem): YoutubeVideoState | null {
   const videoId = str(raw.id);
   if (!videoId) return null;
   return {
     videoId,
     channelId: str(raw.snippet?.channelId) ?? undefined,
+    ...(typeof raw.snippet?.title === 'string' ? { title: raw.snippet.title } : {}),
     liveBroadcastContent: str(raw.snippet?.liveBroadcastContent),
     privacyStatus: str(raw.status?.privacyStatus),
     embeddable: typeof raw.status?.embeddable === 'boolean' ? raw.status.embeddable : null,
@@ -102,10 +104,10 @@ export function createYoutubeDataSource(options: YoutubeAdapterOptions = {}): Yo
         return { error: 'unavailable' };
       }
     },
-    async search({ channelId }): Promise<SearchResult> {
+    async search({ channelId, eventType = 'upcoming' }): Promise<SearchResult> {
       const res = await get(
         '/youtube/v3/search',
-        new URLSearchParams({ part: SEARCH_PARTS, type: 'video', eventType: 'upcoming', channelId, maxResults: String(MAX_IDS), fields: SEARCH_FIELDS }),
+        new URLSearchParams({ part: SEARCH_PARTS, type: 'video', eventType, channelId, maxResults: String(MAX_IDS), fields: SEARCH_FIELDS }),
       );
       if (!res) return { error: 'unavailable' };
       if (!res.ok) return { error: await reason(res) };

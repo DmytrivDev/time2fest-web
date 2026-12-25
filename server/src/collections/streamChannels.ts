@@ -15,6 +15,8 @@ export const streamChannels: CollectionConfig = {
     { name: 'name', type: 'text', required: true },
     { name: 'kind', type: 'text', required: true },
     { name: 'zones', type: 'json' },
+    { name: 'eventIds', type: 'json' },
+    { name: 'titleMatch', type: 'text' },
     { name: 'seasons', type: 'json' },
     { name: 'priority', type: 'number', required: true, defaultValue: 3 },
     { name: 'state', type: 'text', required: true, defaultValue: 'watched', index: true },

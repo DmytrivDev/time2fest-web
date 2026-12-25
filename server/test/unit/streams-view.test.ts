@@ -53,6 +53,7 @@ const candidate = (videoId: string, changedAt: number | null, extra: Partial<Sto
 function depsOf(channels: StoredStreamChannel[], candidates: StoredCandidate[]) {
   const filters: unknown[] = [];
   const streams = {
+    mode: async () => 'review',
     channels: async () => channels,
     candidates: async (filter: Parameters<StreamsStore['candidates']>[0] = {}) => {
       filters.push(filter);

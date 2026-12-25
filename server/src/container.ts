@@ -15,6 +15,7 @@ import { readHolders, resolveLockDir } from '../scripts/lib/lock.mjs';
 import { createAccessGate, createDenyLog, type AccessGate } from './access/gate';
 import type { IdentityMarker } from './access/ports';
 import { createAccessVerifier, localKeys, remoteKeys } from './adapters/accessJwt';
+import { createEvidenceCheck } from './adapters/evidencePage';
 import { createCentrifugoApi } from './adapters/centrifugoApi';
 import { createHs256Signer } from './adapters/centrifugoToken';
 import { createSessionSubjects } from './adapters/sessionSubjects';
@@ -836,7 +837,7 @@ export function sourcesDepsOf(deps: Deps): SourcesDeps {
 export function streamsWatchOf(deps: Deps, overrides: Partial<WatchDeps> = {}): StreamsWatch | undefined {
   const live = deps.live;
   if (!live?.statuses) return undefined;
-  return createStreamsWatch({ ...sourcesDepsOf(deps), lease: live.lease, youtube: live.statuses, ...overrides });
+  return createStreamsWatch({ ...sourcesDepsOf(deps), lease: live.lease, youtube: live.statuses, evidence: createEvidenceCheck(), ...overrides });
 }
 
 /**

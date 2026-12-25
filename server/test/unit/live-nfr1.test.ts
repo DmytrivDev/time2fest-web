@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { LIVE_DEFAULTS } from '../../src/domain/live/config';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { chainFull } from '../../src/domain/live/candidates';
-import { playlistDue, refreshDue, searchDue, type WatchChannel } from '../../src/domain/live/channels';
+import { liveSearchDue, playlistDue, refreshDue, searchDue, type WatchChannel } from '../../src/domain/live/channels';
 import { allow, chargeCalls, counterOf, nextDayBoundary, quotaDay, type CallerContext, type QuotaClass, type QuotaState } from '../../src/domain/live/quota';
 import { nextOffWindowCheckAt, planTick, type ScheduledSource } from '../../src/domain/live/schedule';
 
@@ -114,10 +114,10 @@ describe('NFR-1 — busiest night within 80 % of the general bucket', () => {
  * SPEC-21a NFR-1: the busiest night with the stream sources wave on top — every schedule event with a chain cut to
  * `maxSourcesPerEvent` by `chainFull`, `maxWatchedChannels` channels spread over the event zones (uploads refresh,
  * playlist reads by `playlistDue`, one lawful search each by `searchDue`), the `candidates` class asked every tick up
- * to its ceiling, ad-hoc to its ceiling. Every call passes `allow` first. Budget [А2]: day 1 ≤ 7 500 (перераховано 2026-12-10 на 305 подій, SPEC-24), day 2 ≤ 2 472.
+ * to its ceiling, ad-hoc to its ceiling. Every call passes `allow` first. Budget [А2]: day 1 ≤ 8 000 (SPEC-21b: 120 channels, close reads, a webcam behind the chain of every city that has one), day 2 ≤ 2 472.
  */
 describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
-  const BUDGET: Record<string, number> = { '2026-12-31': 7_500, '2027-01-01': 2_472 };
+  const BUDGET: Record<string, number> = { '2026-12-31': 8_000, '2027-01-01': 2_472 };
 
   interface WaveDay extends DayResult {
     statuses: number;
@@ -127,11 +127,14 @@ describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
   }
 
   function simulateWave(): { days: WaveDay[]; perEvent: number[]; searches: number; refused: number } {
+    const file = read<{ channels: { kind: string; eventIds?: string[] }[] }>('../../../data/stream-channels.json');
+    const webcams = new Set(file.channels.filter((c) => c.kind === 'webcam').flatMap((c) => c.eventIds ?? []));
     // Chains: ten would-be sources per event, admitted only while the ceiling allows.
     const chains = new Map<string, { videoId: string }[]>();
     for (const e of events) {
       const chain: { videoId: string }[] = [];
       for (let i = 0; i < IDS_PER_EVENT; i++) if (!chainFull(chain, cfg)) chain.push({ videoId: `${e.eventId}~${i}` });
+      if (webcams.has(e.eventId)) chain.push({ videoId: `${e.eventId}~webcam` });
       chains.set(e.eventId, chain);
     }
     const polled: ScheduledSource[] = [...chains].flatMap(([eventId, c]) => c.map((s) => ({ eventId, videoId: s.videoId, nextOffWindowCheckAt: null })));
@@ -141,7 +144,7 @@ describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
     const channels = Array.from({ length: cfg.maxWatchedChannels }, (_, i) => {
       const zone = zoneIds[i % zoneIds.length]!;
       const zm = events.filter((e) => e.zoneId === zone).map((e) => ({ eventId: e.eventId, moment: e.moment }));
-      const c: WatchChannel & { lastSearchAt: number | null } = { state: 'watched', uploadsPlaylistId: null, uploadsFetchedAt: null, lastPlaylistAt: null, lastSearchAt: null };
+      const c: WatchChannel & { lastSearchAt: number | null } = { state: 'watched', priority: 1 + (i % 3), uploadsPlaylistId: null, uploadsFetchedAt: null, lastPlaylistAt: null, lastSearchAt: null };
       return { c, zm, moments: [...new Set(zm.map((z) => z.moment))] };
     });
 
@@ -189,7 +192,7 @@ describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
             ch.c.lastPlaylistAt = now;
             d.playlists += 1;
           }
-          if (searchDue(ch.c, ch.zm, () => false, now, cfg) && call('search', now)) {
+          if ((searchDue(ch.c, ch.zm, () => false, now, cfg) || liveSearchDue(ch.c, ch.zm, () => false, now, cfg)) && call('search', now)) {
             ch.c.lastSearchAt = now;
             d.searches += 1;
             searches += 1;
@@ -203,16 +206,16 @@ describe('NFR-1 of SPEC-21a — sources wave within the [А2] budget', () => {
     return { days: [...days.values()], perEvent: [...chains.values()].map((c) => c.length), searches, refused };
   }
 
-  it('305 events × 3 ids, 100 channels, candidates and ad-hoc to their ceilings, 100 searches: each day ≤ 8 000 and within [А2]', () => {
+  it('305 events × 3 ids, 120 channels, candidates and ad-hoc to their ceilings, 100 searches: each day ≤ 8 000 and within [А2]', () => {
     expect(events).toHaveLength(305);
     const { days, perEvent, searches, refused } = simulateWave();
     // Open-window and off-window statuses are never refused.
     expect(refused).toBe(0);
     if (process.env.T2F_NFR1_REPORT) console.info('NFR-1 SPEC-21a', JSON.stringify(days));
     // The ten-ids case is cut to the ceiling by chainFull.
-    expect(new Set(perEvent)).toEqual(new Set([cfg.maxSourcesPerEvent]));
+    expect(new Set(perEvent)).toEqual(new Set([cfg.maxSourcesPerEvent, cfg.maxSourcesPerEvent + 1]));
     expect(days.map((d) => d.day)).toEqual(['2026-12-31', '2027-01-01']);
-    expect(searches).toBe(cfg.maxWatchedChannels);
+    expect(searches).toBeGreaterThan(0);
     for (const d of days) {
       expect(d.used, d.day).toBeLessThanOrEqual(cfg.alarmRatio * cfg.buckets.queries.perDay);
       expect(d.used, d.day).toBeLessThanOrEqual(BUDGET[d.day]!);

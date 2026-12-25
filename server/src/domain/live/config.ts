@@ -7,6 +7,9 @@
 import { POLL_WINDOW_AFTER, POLL_WINDOW_BEFORE } from '@time2fest/rules/time';
 import { z } from 'zod';
 
+/** A webcam stands behind every other source of its event: its order starts here (SPEC-21b). */
+export const RESERVE_ORDER = 1_000;
+
 const SEC = 1_000;
 const MIN = 60 * SEC;
 const HOUR = 60 * MIN;
@@ -78,6 +81,12 @@ export interface LiveConfig {
   playlistNearEveryMs: number;
   playlistNearBeforeMs: number;
   playlistNearAfterMs: number;
+  /** Close to midnight a channel of priority 1 or 2 is read every `playlistFinalEveryMs` (SPEC-21b: streams that start unannounced). */
+  playlistFinalEveryMs: number;
+  playlistFinalBeforeMs: number;
+  playlistFinalAfterMs: number;
+  /** A webcam channel (the reserve) is read this often, at any hour. */
+  playlistWebcamEveryMs: number;
   /** Entries of the uploads playlist's first page read per call. */
   playlistPageSize: number;
   /** The uploads playlist id is refreshed through `channels.list` after this (AC-27). */
@@ -85,6 +94,17 @@ export interface LiveConfig {
   /** One lawful search per channel and zone moment in `[moment − searchFromMs; moment − searchToMs]` ([А5]). */
   searchFromMs: number;
   searchToMs: number;
+  /** One search for a running stream per channel in `[moment − liveSearchFromMs; moment + liveSearchToMs]` (SPEC-21b). */
+  liveSearchFromMs: number;
+  liveSearchToMs: number;
+  /** The autopilot (SPEC-21b): how far from the moment a start or a running stream may be. */
+  autoStartBeforeMs: number;
+  autoStartAfterMs: number;
+  autoLiveBeforeMs: number;
+  /** Sources of one channel in one event at most, published without the owner. */
+  autoPerChannel: number;
+  /** A waiting New Year candidate is looked at again this often close to midnight. */
+  recheckEveryMs: number;
   /** Approve writes the candidate's YouTube fields when its check is not older than this ([А9]). */
   candidateFreshMs: number;
   /** Default event of an approval: the channel zone's moment nearest to `scheduledStartTime` within ± this ([А8]). */
@@ -128,16 +148,27 @@ export const LIVE_DEFAULTS: LiveConfig = Object.freeze({
   blackout: Object.freeze({ from: '12-29', to: '01-01' }),
   viewersMinPerCountry: 3,
   maxSourcesPerEvent: 3,
-  maxWatchedChannels: 100,
-  classCeilings: Object.freeze({ candidates: 300, playlists: 1_000 }),
+  maxWatchedChannels: 120,
+  classCeilings: Object.freeze({ candidates: 500, playlists: 1_300 }),
   playlistEveryMs: 6 * HOUR,
   playlistNearEveryMs: 60 * MIN,
   playlistNearBeforeMs: 6 * HOUR,
   playlistNearAfterMs: 1 * HOUR,
+  playlistFinalEveryMs: 15 * MIN,
+  playlistFinalBeforeMs: 90 * MIN,
+  playlistFinalAfterMs: 15 * MIN,
+  playlistWebcamEveryMs: 4 * HOUR,
   playlistPageSize: 50,
   channelRefreshMs: 30 * DAY,
   searchFromMs: 12 * HOUR,
   searchToMs: 2 * HOUR,
+  liveSearchFromMs: 40 * MIN,
+  liveSearchToMs: 5 * MIN,
+  autoStartBeforeMs: 8 * HOUR,
+  autoStartAfterMs: 15 * MIN,
+  autoLiveBeforeMs: 3 * HOUR,
+  autoPerChannel: 2,
+  recheckEveryMs: 10 * MIN,
   candidateFreshMs: 5 * MIN,
   defaultEventToleranceMs: 3 * HOUR,
   candidateRefreshMs: MAX_RETENTION_MS,
@@ -188,11 +219,22 @@ const OverrideSchema = z
     playlistNearEveryMs: posInt,
     playlistNearBeforeMs: nonNegInt,
     playlistNearAfterMs: nonNegInt,
+    playlistFinalEveryMs: posInt,
+    playlistFinalBeforeMs: nonNegInt,
+    playlistFinalAfterMs: nonNegInt,
+    playlistWebcamEveryMs: posInt,
     /** YouTube `playlistItems.list` maxResults is at most 50. */
     playlistPageSize: posInt.max(50),
     channelRefreshMs: posInt,
     searchFromMs: posInt,
     searchToMs: nonNegInt,
+    liveSearchFromMs: nonNegInt,
+    liveSearchToMs: nonNegInt,
+    autoStartBeforeMs: nonNegInt,
+    autoStartAfterMs: nonNegInt,
+    autoLiveBeforeMs: nonNegInt,
+    autoPerChannel: posInt,
+    recheckEveryMs: posInt,
     candidateFreshMs: nonNegInt,
     defaultEventToleranceMs: nonNegInt,
     /** YouTube API Services policy: never above 30 days. */
@@ -244,6 +286,7 @@ export function parseLiveConfig(json: string | undefined): LiveConfigResult {
     agent: { ...d.agent, ...o.agent },
   };
   if (config.offWindowMinMs > config.offWindowMaxMs) return { ok: false, failing: ['T2F_LIVE_CONFIG.offWindowMinMs'] };
+  if (config.autoLiveBeforeMs > config.autoStartBeforeMs) return { ok: false, failing: ['T2F_LIVE_CONFIG.autoLiveBeforeMs'] };
   if (config.searchToMs >= config.searchFromMs) return { ok: false, failing: ['T2F_LIVE_CONFIG.searchToMs'] };
   return { ok: true, config };
 }

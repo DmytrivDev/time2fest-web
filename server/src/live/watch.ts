@@ -10,7 +10,12 @@
  *    ids become candidates of origin `playlist` (AC-11, AC-3); a playlist `not-found` → one `channels.list` (AC-27);
  * 4. one lawful `search.list` per channel and open search window without a live candidate of that event (AC-28,
  *    bucket `search`); a refused search is skipped without a request (AC-29), the playlist watch goes on;
- * 5. every `RETENTION_RUN_MS` the candidate retention (AC-46): refresh, strip, archive (journal actor system).
+ * 5. close to midnight one search for a RUNNING stream per likely channel whose event has nothing published, and a fresh
+ *    look at the waiting New Year candidates (SPEC-21b);
+ * 6. in the mode `auto` the autopilot publishes what passes every rule of `domain/live/autopilot.ts` (SPEC-21b);
+ * 7. every `RETENTION_RUN_MS` the candidate retention (AC-46): refresh, strip, archive (journal actor system).
+ *
+ * In the mode `off` steps 3 … 6 do not run: nothing is searched, read or published.
  *
  * Every call goes through `countedCall`: allowed and charged before the request (AC-25); `quotaExceeded` stops that
  * bucket until the quota-day boundary (AC-30) — the queue is never touched by it. Logs and alarms carry codes and
@@ -18,8 +23,9 @@
  */
 import { VIDEO_ID_PATTERN } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
-import { transition } from '../domain/live/candidates';
-import { playlistDue, refreshDue, searchDue, type ZoneMoment } from '../domain/live/channels';
+import { isReserve, transition } from '../domain/live/candidates';
+import { autoEvent, autopilotMayTouch, autoProposal, isNewYearTitle, seasonYearsOf, WEBCAM_KIND, worthRecheck } from '../domain/live/autopilot';
+import { liveSearchDue, playlistDue, refreshDue, searchDue, type ZoneMoment } from '../domain/live/channels';
 import type { LiveEvent } from '../domain/live/moment';
 import type { YoutubeVideoState } from '../domain/live/status';
 import type { LiveLease, SearchSource, StoredCandidate, StoredStreamChannel } from './ports';
@@ -27,7 +33,7 @@ import { CLEARED_CANDIDATE_FIELDS, RETENTION_RUN_MS, runCandidateRetention, type
 import { journalCandidate } from './candidateJournal';
 import { videoFields } from './candidateFields';
 import { countedCall } from './quotaCall';
-import { addCandidates, journalChannel, retryUnchecked, type SourcesDeps } from './sources';
+import { addCandidates, approveCandidate, journalChannel, recheckCandidates, retryUnchecked, type SourcesDeps } from './sources';
 
 export const LIVE_SOURCES_LEASE = 'live-sources';
 /** The watch actor of journal rows and `stateChangedBy` (as the sources services' own server actor). */
@@ -38,6 +44,8 @@ const LIVE_QUEUE = ['proposed', 'approved', 'active'] as const;
 export interface WatchDeps extends SourcesDeps {
   lease: LiveLease;
   youtube?: SourcesDeps['youtube'] & SearchSource;
+  /** Does this official page name this video (SPEC-21b)? Absent = an unknown channel always waits for the owner. */
+  evidence?: (url: string, videoId: string) => Promise<boolean>;
 }
 
 export interface WatchReport {
@@ -49,6 +57,9 @@ export interface WatchReport {
   playlists: number;
   searches: number;
   added: number;
+  /** Candidates looked at again and videos published by the autopilot (SPEC-21b). */
+  rechecked: number;
+  published: number;
   retention?: { refreshed: number; stripped: number; archived: number };
 }
 
@@ -58,7 +69,7 @@ export interface StreamsWatch {
   release(): Promise<void>;
 }
 
-const idle = (): WatchReport => ({ ran: false, retried: 0, refreshed: 0, off: 0, playlists: 0, searches: 0, added: 0 });
+const idle = (): WatchReport => ({ ran: false, retried: 0, refreshed: 0, off: 0, playlists: 0, searches: 0, added: 0, rechecked: 0, published: 0 });
 
 /** The candidate fields of a fresh `videos.list` answer (as the cheap check writes them). */
 function youtubeFields(v: YoutubeVideoState, at: number): Partial<StoredCandidate> {
@@ -148,13 +159,88 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     return { refreshed: plan.refreshed.size, stripped: plan.strip.filter((id) => !archive.has(id)).length, archived: plan.archive.length };
   }
 
+  /** SPEC-21b: fresh fields for the waiting New Year videos whose midnight is close. */
+  async function recheck(channels: readonly StoredStreamChannel[], events: readonly LiveEvent[]): Promise<number> {
+    const now = deps.clock.now();
+    const years = seasonYearsOf(events);
+    const byId = new Map(channels.map((c) => [c.channelId, c]));
+    const waiting = await deps.streams.candidates({ states: ['new', 'proposed'] });
+    const due = waiting.filter((c) => {
+      const channel = c.channelId ? byId.get(c.channelId) : undefined;
+      const moments = events.filter((e) => e.eventId === c.eventId || channel?.zones.includes(e.zoneId) || channel?.eventIds?.includes(e.eventId)).map((e) => e.moment);
+      return worthRecheck(c, moments, now, cfg, years);
+    });
+    return (await recheckCandidates(deps, due.slice(0, cfg.batchSize).map((c) => c.videoId))).length;
+  }
+
+  /** The official page of an unknown channel is asked once per `recheckEveryMs` and video. */
+  const evidenceSeen = new Map<string, { at: number; yes: boolean }>();
+  async function confirmed(c: StoredCandidate): Promise<boolean> {
+    if (!deps.evidence || !c.evidenceUrl) return false;
+    const now = deps.clock.now();
+    const seen = evidenceSeen.get(c.videoId);
+    if (seen && now - seen.at < cfg.recheckEveryMs) return seen.yes;
+    const yes = await deps.evidence(c.evidenceUrl, c.videoId);
+    evidenceSeen.set(c.videoId, { at: now, yes });
+    return yes;
+  }
+
+  /**
+   * SPEC-21b, mode `auto`: the likeliest first (channel priority, then the earlier start). One approval per
+   * transaction; a refusal (chain full, the check changed, the mode was switched) leaves the candidate waiting.
+   */
+  async function autopilot(channels: readonly StoredStreamChannel[], events: readonly LiveEvent[]): Promise<number> {
+    const now = deps.clock.now();
+    const byId = new Map(channels.map((c) => [c.channelId, c]));
+    const years = seasonYearsOf(events);
+    const waiting = (await deps.streams.candidates({ states: ['new', 'proposed'] })).filter((c) => autopilotMayTouch(c.stateChangedBy));
+    const picks = waiting
+      .map((c) => {
+        const channel = c.channelId ? byId.get(c.channelId) : undefined;
+        return { c, channel, eventId: channel ? autoEvent(c, channel, events, now, cfg) : autoProposal(c, events, now, cfg) };
+      })
+      .filter((p): p is typeof p & { eventId: string } => p.eventId !== null)
+      .sort((a, b) => (a.channel?.priority ?? 9) - (b.channel?.priority ?? 9) || (a.c.scheduledStartTime ?? now) - (b.c.scheduledStartTime ?? now) || (a.c.videoId < b.c.videoId ? -1 : 1));
+    if (picks.length === 0) return 0;
+    const live = await deps.streams.candidates({ states: ['approved', 'active'] });
+    const perChannel = new Map<string, number>();
+    const key = (channelId: string | null, eventId: string | null) => `${channelId} ${eventId}`;
+    for (const c of live) perChannel.set(key(c.channelId, c.eventId), (perChannel.get(key(c.channelId, c.eventId)) ?? 0) + 1);
+    const blacklisted = new Set((await deps.streams.channels({ blacklisted: true })).map((c) => c.channelId));
+    let published = 0;
+    for (const { c, channel, eventId } of picks) {
+      const k = key(c.channelId, eventId);
+      if ((perChannel.get(k) ?? 0) >= cfg.autoPerChannel || (c.channelId && blacklisted.has(c.channelId))) continue;
+      // The title may have changed since it was found: an older look is renewed first and judged again.
+      let judged = c;
+      if (c.ytFetchedAt === null || now - c.ytFetchedAt > cfg.candidateFreshMs) {
+        const webcamWaits = channel?.kind === WEBCAM_KIND || isNewYearTitle(c.title, years);
+        const [again] = webcamWaits ? await recheckCandidates(deps, [c.videoId]) : [];
+        if (!again || again.state === 'rejected') continue;
+        judged = again;
+        const verdict = channel ? autoEvent(judged, channel, events, now, cfg) : autoProposal(judged, events, now, cfg);
+        if (verdict !== eventId) continue;
+      }
+      if (!channel && !(await confirmed(judged))) continue;
+      const result = await approveCandidate(deps, { videoId: judged.videoId, eventId, actor: SYSTEM, auto: true });
+      if (!result.ok) {
+        if (result.detail === 'mode') return published;
+        continue;
+      }
+      perChannel.set(k, (perChannel.get(k) ?? 0) + 1);
+      published += 1;
+    }
+    return published;
+  }
+
   async function pass(yt: NonNullable<WatchDeps['youtube']>): Promise<WatchReport> {
     const report: WatchReport = { ...idle(), ran: true };
     report.retried = await retryUnchecked(deps);
+    const mode = await deps.streams.mode();
 
     const events = (await deps.events.events()).filter((e) => !e.hidden);
     const momentsOf = (c: StoredStreamChannel): ZoneMoment[] =>
-      events.filter((e: LiveEvent) => c.zones.includes(e.zoneId)).map((e) => ({ eventId: e.eventId, moment: e.moment }));
+      events.filter((e: LiveEvent) => c.zones.includes(e.zoneId) && (!c.eventIds?.length || c.eventIds.includes(e.eventId))).map((e) => ({ eventId: e.eventId, moment: e.moment }));
     const channels = await deps.streams.channels({ state: 'watched', blacklisted: false });
 
     let now = deps.clock.now();
@@ -162,6 +248,8 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     const due = channels.filter((c) => refreshDue(c, now, cfg));
     for (const c of due) refreshedIds.add(c.channelId);
     [report.refreshed, report.off] = await refreshChannels(yt, due);
+
+    if (mode === 'off') return finish(yt, report);
 
     // Playlists (AC-26); a `not-found` playlist → one `channels.list` refresh (AC-27).
     const notFound: StoredStreamChannel[] = [];
@@ -213,7 +301,28 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
       report.added += await addFound(found.value.ids, 'search');
     }
 
-    now = deps.clock.now();
+    // A running stream nobody announced (SPEC-21b).
+    const published = new Set((await deps.live.sources()).filter((s) => !!s.videoId && !s.dead && !s.hidden && !isReserve(s)).map((s) => s.eventId));
+    for (const c of [...channels].sort((a, b) => a.priority - b.priority)) {
+      if (c.state !== 'watched') continue;
+      now = deps.clock.now();
+      if (!liveSearchDue(c, momentsOf(c), (eventId) => published.has(eventId), now, cfg)) continue;
+      const found = await countedCall(deps, 'search', () => yt.search({ channelId: c.channelId, eventType: 'live' }));
+      if (!found.ok && !(found.refusal === 'unavailable' || found.refusal === 'invalid')) continue;
+      await deps.live.inTransaction(null, (tx) => deps.streams.saveChannel(tx, { channelId: c.channelId, lastSearchAt: now }));
+      c.lastSearchAt = now;
+      if (!found.ok) continue;
+      report.searches += 1;
+      report.added += await addFound(found.value.ids, 'search');
+    }
+    report.rechecked = await recheck(channels, events);
+    if (mode === 'auto') report.published = await autopilot(channels, events);
+    return finish(yt, report);
+  }
+
+  /** The daily retention closes every pass, in every mode. */
+  async function finish(yt: NonNullable<WatchDeps['youtube']>, report: WatchReport): Promise<WatchReport> {
+    const now = deps.clock.now();
     if (lastRetentionAt === null || now < lastRetentionAt || now - lastRetentionAt >= RETENTION_RUN_MS) {
       lastRetentionAt = now;
       report.retention = await retention(yt, now);

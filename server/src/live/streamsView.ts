@@ -67,6 +67,7 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
   });
   return {
     now: new Date(now).toISOString(),
+    mode: await deps.streams.mode(),
     channels: channels
       .map((c) => ({
         channelId: c.channelId,
@@ -97,12 +98,14 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
         reason: c.reason,
         eventId: c.eventId,
         sourceId: c.sourceId,
+        title: c.title ?? null,
+        auto: BLACKLIST_KEPT.includes(c.state) && c.autoPublished === true,
         scheduledStartTime: iso(c.scheduledStartTime),
         checkedAt: iso(c.checkedAt),
         stateChangedAt: iso(c.stateChangedAt),
         evidenceUrl: c.evidenceUrl,
         note: c.note,
-        defaultEventId: defaultEvent(c.scheduledStartTime, channel?.zones ?? [], events, cfg),
+        defaultEventId: defaultEvent(c.scheduledStartTime, channel?.zones ?? [], events, cfg, channel?.eventIds ?? []),
         fromBlacklisted: channel?.blacklisted === true && BLACKLIST_KEPT.includes(c.state),
       };
     }),
@@ -149,6 +152,7 @@ function agentCandidate(c: StoredCandidate): AgentCandidate {
     state: c.state,
     ...(c.eventId ? { eventId: c.eventId } : {}),
     ...(c.reason ? { reason: c.reason } : {}),
+    ...(c.title ? { title: c.title } : {}),
     ...(scheduled ? { scheduledStartTime: scheduled } : {}),
     ...(checked ? { checkedAt: checked } : {}),
   };

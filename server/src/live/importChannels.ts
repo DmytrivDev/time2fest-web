@@ -22,6 +22,9 @@ export interface ImportedChannel {
   name: string;
   kind: string;
   zones: string[];
+  /** The events of the channel's own place and the camera's title (SPEC-21b). */
+  eventIds: string[];
+  titleMatch: string | null;
   seasons: string[];
   priority: number;
 }
@@ -80,7 +83,7 @@ export function channelsFromData(raw: unknown): ChannelsFileRows {
   const file = StreamChannelsFileSchema.parse(raw);
   const channels = new Map<string, ImportedChannel>();
   for (const c of file.channels) {
-    channels.set(c.channelId, { channelId: c.channelId, name: c.name, kind: c.kind, zones: [...new Set(c.zones)].sort(), seasons: [file.season], priority: c.priority });
+    channels.set(c.channelId, { channelId: c.channelId, name: c.name, kind: c.kind, zones: [...new Set(c.zones)].sort(), eventIds: [...new Set(c.eventIds ?? [])].sort(), titleMatch: c.titleMatch ?? null, seasons: [file.season], priority: c.priority });
   }
   const blacklist = new Map(file.blacklist.map((b) => [b.channelId, b.reason]));
   return {
@@ -94,6 +97,8 @@ const sameFields = (have: StoredChannel, want: ImportedChannel): boolean =>
   have.kind === want.kind &&
   have.priority === want.priority &&
   JSON.stringify([...have.zones].sort()) === JSON.stringify(want.zones) &&
+  JSON.stringify([...have.eventIds].sort()) === JSON.stringify(want.eventIds) &&
+  have.titleMatch === want.titleMatch &&
   want.seasons.every((s) => have.seasons.includes(s));
 
 /** Pure plan: what an import would do with the stored rows. A changed channel keeps the seasons it already has. */

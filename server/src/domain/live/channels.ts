@@ -12,6 +12,8 @@ export interface WatchChannel {
   uploadsPlaylistId?: string | null;
   uploadsFetchedAt?: number | null;
   lastPlaylistAt?: number | null;
+  kind?: string;
+  priority?: number;
 }
 
 /** One event of the channel's zones and its moment. */
@@ -27,8 +29,14 @@ export function nearMidnight(moments: readonly number[], now: number, cfg: LiveC
   return moments.some((m) => now >= m - cfg.playlistNearBeforeMs && now < m + cfg.playlistNearAfterMs);
 }
 
-/** The period of the uploads playlist read now ([А4]). */
-export function playlistIntervalMs(moments: readonly number[], now: number, cfg: LiveConfig): number {
+/** The last priority that gets the close reads and the search for running streams (SPEC-21b): the quota goes to the likely ones. */
+const CLOSE_PRIORITY = 2;
+const close = (c: Pick<WatchChannel, 'kind' | 'priority'>): boolean => c.kind !== 'webcam' && (c.priority ?? CLOSE_PRIORITY + 1) <= CLOSE_PRIORITY;
+
+/** The period of the uploads playlist read now ([А4]; SPEC-21b: webcams evenly, likely channels often just before midnight). */
+export function playlistIntervalMs(moments: readonly number[], now: number, cfg: LiveConfig, channel: Pick<WatchChannel, 'kind' | 'priority'> = {}): number {
+  if (channel.kind === 'webcam') return cfg.playlistWebcamEveryMs;
+  if (close(channel) && moments.some((m) => now >= m - cfg.playlistFinalBeforeMs && now < m + cfg.playlistFinalAfterMs)) return cfg.playlistFinalEveryMs;
   return nearMidnight(moments, now, cfg) ? cfg.playlistNearEveryMs : cfg.playlistEveryMs;
 }
 
@@ -36,7 +44,7 @@ export function playlistIntervalMs(moments: readonly number[], now: number, cfg:
 export function playlistDue(channel: WatchChannel, moments: readonly number[], now: number, cfg: LiveConfig): boolean {
   if (!watchable(channel) || !channel.uploadsPlaylistId) return false;
   if (channel.lastPlaylistAt == null) return true;
-  return now - channel.lastPlaylistAt >= playlistIntervalMs(moments, now, cfg);
+  return now - channel.lastPlaylistAt >= playlistIntervalMs(moments, now, cfg, channel);
 }
 
 /** Is a `channels.list` refresh of the uploads playlist due (AC-27: unknown or older than `channelRefreshMs`)? */
@@ -63,12 +71,36 @@ export function searchDue(
   now: number,
   cfg: LiveConfig,
 ): ZoneMoment | null {
-  if (!watchable(channel)) return null;
+  // SPEC-21b: the few searches of a day are kept for the surest channels of one place; the uploads page shows the
+  // announced streams of all (checked on the real API, 2026-12-25).
+  if (new Set(moments.map((z) => z.moment)).size > 1) return null;
+  if (!watchable(channel) || channel.kind === 'webcam' || (channel.priority ?? 1) > 1) return null;
   const open = moments.filter((z) => inSearchWindow(z.moment, now, cfg)).sort((a, b) => a.moment - b.moment || (a.eventId < b.eventId ? -1 : 1));
   for (const z of open) {
     if (channel.lastSearchAt != null && channel.lastSearchAt >= z.moment - cfg.searchFromMs) continue;
     if (hasLiveCandidate(z.eventId)) continue;
     return z;
+  }
+  return null;
+}
+
+/**
+ * The event a search for a RUNNING stream of this channel is due for (SPEC-21b), or `null`: once per moment, right
+ * before midnight, only for the likely channels and only while the event has nothing published (`hasSource`).
+ */
+export function liveSearchDue(
+  channel: WatchChannel & { lastSearchAt?: number | null },
+  moments: readonly ZoneMoment[],
+  hasSource: (eventId: string) => boolean,
+  now: number,
+  cfg: LiveConfig,
+): ZoneMoment | null {
+  if (!watchable(channel) || !close(channel)) return null;
+  for (const z of moments) {
+    const from = z.moment - cfg.liveSearchFromMs;
+    if (now < from || now > z.moment + cfg.liveSearchToMs) continue;
+    if (channel.lastSearchAt != null && channel.lastSearchAt >= from) continue;
+    if (!hasSource(z.eventId)) return z;
   }
   return null;
 }

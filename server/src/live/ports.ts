@@ -2,7 +2,7 @@
  * Ports of the live-air capability (SPEC-12), ring 2. They name the conversation, never a vendor type.
  * `PresenceSource` is the realtime presence read (S9): only each entry's `chan_info`, never a client id.
  */
-import type { CandidateReason, CandidateState, ChannelState, FoundBy, StreamStatus } from '@time2fest/contracts';
+import type { CandidateReason, CandidateState, ChannelState, FoundBy, StreamStatus, StreamsMode } from '@time2fest/contracts';
 import type { SourceOverride, ZoneLive, StoredSource } from '../domain/live/chain';
 import type { QuotaBucket } from '../domain/live/config';
 import type { LiveEvent } from '../domain/live/moment';
@@ -26,7 +26,8 @@ export interface VideoStatusSource {
 export type SearchResult = { ids: string[] } | { error: VideoStatusError };
 
 export interface SearchSource {
-  search(query: { channelId: string }): Promise<SearchResult>;
+  /** `eventType` absent = `upcoming`; `live` finds a running stream nobody announced (SPEC-21b). */
+  search(query: { channelId: string; eventType?: 'upcoming' | 'live' }): Promise<SearchResult>;
 }
 
 /** `channels.list` of one batch of channel ids; a channel that is gone or unknown is absent from `channels`. */
@@ -67,7 +68,7 @@ export interface LiveSource extends StoredSource {
 }
 
 /** The YouTube fields of one source as fetched (AC-73: each carries `ytFetchedAt`). */
-export type YoutubeFields = Omit<YoutubeVideoState, 'videoId' | 'channelId'>;
+export type YoutubeFields = Omit<YoutubeVideoState, 'videoId' | 'channelId' | 'title'>;
 
 /** The result of one check (or of the retention clearing) written onto one source. */
 export interface SourceCheck {
@@ -215,6 +216,8 @@ export interface StoredCandidate {
   reason: CandidateReason | null;
   eventId: string | null;
   sourceId: string | null;
+  /** YouTube's title: a YouTube field, cleared with the others (SPEC-21b). */
+  title?: string | null;
   liveBroadcastContent: string | null;
   scheduledStartTime: number | null;
   embeddable: boolean | null;
@@ -225,6 +228,8 @@ export interface StoredCandidate {
   stateChangedBy: string | null;
   evidenceUrl: string | null;
   note: string | null;
+  /** Published by the autopilot (SPEC-21b). */
+  autoPublished?: boolean;
 }
 
 /** A `stream-channels` row as the sources services read it (times as epoch ms). */
@@ -235,6 +240,10 @@ export interface StoredStreamChannel {
   name: string;
   kind: string;
   zones: string[];
+  /** The events of the channel's own place (SPEC-21b); empty = it shows many places or the place is unknown. */
+  eventIds?: string[];
+  /** Webcam channels: the title of the right camera, variants separated by `|`. */
+  titleMatch?: string | null;
   seasons: string[];
   priority: number;
   state: ChannelState;
@@ -275,4 +284,7 @@ export interface StreamsStore {
   watchedCount(tx?: Tx): Promise<number>;
   /** Removes one `stream-sources` row in `tx` (the revert of `live.approve`, AC-19). */
   deleteSource(tx: Tx, sourceId: string): Promise<void>;
+  /** The mode of the search (SPEC-21b); never set = `review`. */
+  mode(tx?: Tx): Promise<StreamsMode>;
+  setMode(tx: Tx, mode: StreamsMode): Promise<void>;
 }

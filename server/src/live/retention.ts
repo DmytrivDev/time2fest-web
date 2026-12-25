@@ -85,6 +85,7 @@ export function candidateRetentionPlan(candidates: readonly RetentionCandidate[]
 
 /** The YouTube fields of a candidate, cleared (our fields — videoId, channelId, origin, state, reason, decision — stay). */
 export const CLEARED_CANDIDATE_FIELDS = Object.freeze({
+  title: null,
   liveBroadcastContent: null,
   scheduledStartTime: null,
   embeddable: null,

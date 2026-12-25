@@ -15,11 +15,13 @@
 import type { StreamStatus } from '@time2fest/contracts';
 import type { LiveConfig } from './config';
 
-/** The fields of `videos.list` the poller asks for (no titles, no statistics: AC-75). */
+/** The fields of `videos.list` asked for (no statistics: AC-75). `title` is for the candidate queue only (SPEC-21b), kept ≤ 30 days. */
 export interface YoutubeVideoState {
   videoId: string;
   /** SPEC-21a: the channel of the video (candidate rules); never stored on a source. */
   channelId?: string;
+  /** SPEC-21b: read by the candidate rules, never stored on a source. */
+  title?: string | null;
   liveBroadcastContent?: string | null;
   privacyStatus?: string | null;
   embeddable?: boolean | null;
