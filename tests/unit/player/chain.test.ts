@@ -3,6 +3,7 @@ import {
   advanceChain,
   classifyPlayerError,
   consentEventFor,
+  retryStarted,
   selectSource,
   type ChainContext,
 } from '@/lib/player/chain';
@@ -192,5 +193,29 @@ describe('advanceChain', () => {
     const t = advanceChain(ctx(sources, { slot: 'room:2' }), { currentSourceId: 'a', cause: { type: 'not-live' } });
     if (t.type !== 'switched') throw new Error('очікувалось перемикання');
     expect(t.switched).toMatchObject({ reason: 'not-live', slot: 'room:2', eventKey: 'switched:room:2:b' });
+  });
+});
+
+describe('вебкамера-резерв і трансляція, що запізнилась (SPEC-21b)', () => {
+  const at = '2026-12-31T23:58:00Z';
+  const late = yt('main', 0, { status: 'expected', isLive: false, startsAt: at });
+  const cam = yt('cam', 1000);
+
+  it('до початку головної грає камера, з початку - головна', () => {
+    expect(selectSource(ctx([cam, late], { now: Date.parse(at) - 1 }))).toMatchObject({ kind: 'source', source: { id: 'cam' } });
+    expect(selectSource(ctx([cam, late], { now: Date.parse(at) }))).toMatchObject({ kind: 'source', source: { id: 'main' } });
+  });
+
+  it('головна не почалась вчасно → камера; щойно сервер каже «наживо» → знову головна', () => {
+    const t = advanceChain(ctx([late, cam]), { currentSourceId: 'main', cause: { type: 'not-live' } });
+    if (t.type !== 'switched') throw new Error('очікувалось перемикання');
+    expect(t.selection).toMatchObject({ source: { id: 'cam' } });
+    expect(retryStarted(t.failed, [late, cam], [late, cam])).toBe(t.failed);
+    const started = yt('main', 0);
+    const failed = retryStarted(t.failed, [late, cam], [started, cam]);
+    expect(failed).toEqual([]);
+    expect(selectSource(ctx([started, cam], { failed }))).toMatchObject({ source: { id: 'main' } });
+    // Уже була наживо й зламалась - не смикаємо.
+    expect(retryStarted(['main'], [started, cam], [started, cam])).toEqual(['main']);
   });
 });

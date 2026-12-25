@@ -21,7 +21,7 @@
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { emit } from '@/lib/events/bus';
-import { advanceChain, selectSource, type ChainCause } from '@/lib/player/chain';
+import { advanceChain, retryStarted, selectSource, type ChainCause } from '@/lib/player/chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource } from '@/lib/player/types';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from '@/lib/player/youtubeApi';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
@@ -94,6 +94,13 @@ export function RoomWindowPlayer({
   if (key !== chainKey) {
     setChainKey(key);
     setFailed([]);
+  }
+
+  // Трансляція, що запізнилась і щойно почалась, повертається на місце запасної (SPEC-21b).
+  const [seenSources, setSeenSources] = useState(sources);
+  if (sources !== seenSources) {
+    setSeenSources(sources);
+    setFailed((f) => retryStarted(f, seenSources, sources));
   }
 
   // Очікувана трансляція: заглушка до `startsAt`, далі вибір перераховується (ключ змінюється раз — о початку).

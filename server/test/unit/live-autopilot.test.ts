@@ -169,9 +169,18 @@ describe('the real channel list on the real night', () => {
     let searches = 0;
     for (let now = start; now < start + 24 * HOUR; now += MIN) {
       for (const { c, zm } of channels) {
-        if (playlistDue(c, zm.map((z) => z.moment), now, cfg)) ((c.lastPlaylistAt = now), (reads += 1));
-        if (searchDue(c, zm, () => false, now, cfg)) ((c.lastSearchAt = now), (searches += 1));
-        if (liveSearchDue(c, zm, () => false, now, cfg)) ((c.lastSearchAt = now), (searches += 1));
+        if (playlistDue(c, zm.map((z) => z.moment), now, cfg)) {
+          c.lastPlaylistAt = now;
+          reads += 1;
+        }
+        if (searchDue(c, zm, () => false, now, cfg)) {
+          c.lastSearchAt = now;
+          searches += 1;
+        }
+        if (liveSearchDue(c, zm, () => false, now, cfg)) {
+          c.lastSearchAt = now;
+          searches += 1;
+        }
       }
     }
     if (process.env.T2F_NFR1_REPORT) console.info('SPEC-21b day', JSON.stringify({ reads, searches }));

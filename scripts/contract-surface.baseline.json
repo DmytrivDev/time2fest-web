@@ -8080,7 +8080,7 @@
       "text": "ZodObject<{ cursor: ZodOptional<ZodString>; eventId: ZodOptional<ZodString>; state: ZodOptional<ZodEnum<{ active: \"active\"; approved: \"approved\"; archive: \"archive\"; dead: \"dead\"; new: \"new\"; proposed: \"proposed\"; rejected: \"rejected\"; }>>; }, $strict>"
     },
     "packages/contracts/src/streams.schemas.ts#AgentCandidatesResponseSchema": {
-      "text": "ZodObject<{ items: ZodArray<ZodObject<{ channelId: ZodOptional<ZodString>; checkedAt: ZodOptional<ZodString>; eventId: ZodOptional<ZodString>; foundBy: ZodArray<ZodEnum<{ agent: \"agent\"; import: \"import\"; owner: \"owner\"; playlist: \"playlist\"; search: \"search\"; }>>; reason: ZodOptional<ZodEnum<{ \"not-embeddable\": \"not-embeddable\"; \"not-found\": \"not-found\"; \"not-live\": \"not-live\"; blacklisted: \"blacklisted\"; owner: \"owner\"; private: \"private\"; }>>; scheduledStartTime: ZodOptional<ZodString>; state: ZodEnum<{ active: \"active\"; approved: \"approved\"; archive: \"archive\"; dead: \"dead\"; new: \"new\"; proposed: \"proposed\"; rejected: \"rejected\"; }>; videoId: ZodString; }, $strict>>; next: ZodOptional<ZodString>; }, $strict>"
+      "text": "ZodObject<{ items: ZodArray<ZodObject<{ channelId: ZodOptional<ZodString>; checkedAt: ZodOptional<ZodString>; eventId: ZodOptional<ZodString>; foundBy: ZodArray<ZodEnum<{ agent: \"agent\"; import: \"import\"; owner: \"owner\"; playlist: \"playlist\"; search: \"search\"; }>>; reason: ZodOptional<ZodEnum<{ \"not-embeddable\": \"not-embeddable\"; \"not-found\": \"not-found\"; \"not-live\": \"not-live\"; blacklisted: \"blacklisted\"; owner: \"owner\"; private: \"private\"; }>>; scheduledStartTime: ZodOptional<ZodString>; state: ZodEnum<{ active: \"active\"; approved: \"approved\"; archive: \"archive\"; dead: \"dead\"; new: \"new\"; proposed: \"proposed\"; rejected: \"rejected\"; }>; title: ZodOptional<ZodString>; videoId: ZodString; }, $strict>>; next: ZodOptional<ZodString>; }, $strict>"
     },
     "packages/contracts/src/streams.schemas.ts#AgentChannelsResponseSchema": {
       "text": "ZodObject<{ blacklist: ZodArray<ZodString>; channels: ZodArray<ZodObject<{ channelId: ZodString; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; seasons: ZodArray<ZodString>; state: ZodEnum<{ off: \"off\"; proposed: \"proposed\"; watched: \"watched\"; }>; type: ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>; zones: ZodArray<ZodString>; }, $strict>>; }, $strict>"
@@ -8104,10 +8104,10 @@
       "text": "ZodEnum<{ agent: \"agent\"; import: \"import\"; owner: \"owner\"; playlist: \"playlist\"; search: \"search\"; }>"
     },
     "packages/contracts/src/streams.schemas.ts#StreamChannelsFileSchema": {
-      "text": "ZodObject<{ blacklist: ZodArray<ZodObject<{ channelId: ZodString; reason: ZodString; }, $strict>>; channels: ZodArray<ZodObject<{ channelId: ZodString; kind: ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; zones: ZodArray<ZodString>; }, $strict>>; season: ZodString; version: ZodLiteral<1>; }, $strict>"
+      "text": "ZodObject<{ blacklist: ZodArray<ZodObject<{ channelId: ZodString; reason: ZodString; }, $strict>>; channels: ZodArray<ZodObject<{ channelId: ZodString; eventIds: ZodOptional<ZodArray<ZodString>>; kind: ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; titleMatch: ZodOptional<ZodString>; zones: ZodArray<ZodString>; }, $strict>>; season: ZodString; version: ZodLiteral<1>; }, $strict>"
     },
     "packages/contracts/src/streams.schemas.ts#StreamsActionBodySchema": {
-      "text": "ZodUnion<readonly [ZodObject<{ action: ZodLiteral<\"channel-add\">; channelId: ZodString; kind: ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; zones: ZodArray<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\"channel-edit\">; channelId: ZodString; kind: ZodOptional<ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>>; name: ZodOptional<ZodString>; priority: ZodOptional<ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>>; state: ZodOptional<ZodEnum<{ off: \"off\"; watched: \"watched\"; }>>; zones: ZodOptional<ZodArray<ZodString>>; }, $strict>, ZodObject<{ action: ZodLiteral<\"blacklist\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"unblacklist\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"channel-approve\">; channelId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"candidate-add\">; eventId: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"candidate-add\">; channelId: ZodString; eventId: ZodOptional<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\"approve\">; eventId: ZodString; reason: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"reject\">; reason: ZodString; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"requeue\">; videoId: ZodString; }, $strict>]>"
+      "text": "ZodUnion<readonly [ZodObject<{ action: ZodLiteral<\"channel-add\">; channelId: ZodString; kind: ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; zones: ZodArray<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\"channel-edit\">; channelId: ZodString; kind: ZodOptional<ZodEnum<{ address: \"address\"; celebration: \"celebration\"; irl: \"irl\"; tv: \"tv\"; webcam: \"webcam\"; }>>; name: ZodOptional<ZodString>; priority: ZodOptional<ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>>; state: ZodOptional<ZodEnum<{ off: \"off\"; watched: \"watched\"; }>>; zones: ZodOptional<ZodArray<ZodString>>; }, $strict>, ZodObject<{ action: ZodLiteral<\"blacklist\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"unblacklist\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"channel-approve\">; channelId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"candidate-add\">; eventId: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"candidate-add\">; channelId: ZodString; eventId: ZodOptional<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\"approve\">; eventId: ZodString; reason: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"reject\">; reason: ZodString; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"requeue\">; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\"mode\">; mode: ZodEnum<{ auto: \"auto\"; off: \"off\"; review: \"review\"; }>; }, $strict>, ZodObject<{ action: ZodLiteral<\"undo\">; videoId: ZodString; }, $strict>]>"
     },
     "packages/contracts/src/streams.schemas.ts#StreamsViewQuerySchema": {
       "text": "ZodObject<{ eventId: ZodOptional<ZodString>; state: ZodOptional<ZodEnum<{ active: \"active\"; approved: \"approved\"; archive: \"archive\"; dead: \"dead\"; new: \"new\"; proposed: \"proposed\"; rejected: \"rejected\"; }>>; }, $strict>"
@@ -8163,6 +8163,12 @@
           "optional": false,
           "type": {
             "ref": "packages/contracts/src/streams.ts#CandidateState"
+          }
+        },
+        "title": {
+          "optional": true,
+          "type": {
+            "text": "string"
           }
         },
         "videoId": {
@@ -8359,13 +8365,16 @@
       "text": "(typeof FOUND_BY)[number]"
     },
     "packages/contracts/src/streams.ts#STREAMS_ACTIONS": {
-      "text": "readonly [\"channel-add\", \"channel-edit\", \"blacklist\", \"unblacklist\", \"channel-approve\", \"candidate-add\", \"approve\", \"reject\", \"requeue\"]"
+      "text": "readonly [\"channel-add\", \"channel-edit\", \"blacklist\", \"unblacklist\", \"channel-approve\", \"candidate-add\", \"approve\", \"reject\", \"requeue\", \"mode\", \"undo\"]"
     },
     "packages/contracts/src/streams.ts#STREAMS_BODY_MAX_BYTES": {
       "text": "1024"
     },
     "packages/contracts/src/streams.ts#STREAMS_EVIDENCE_URL_MAX": {
       "text": "500"
+    },
+    "packages/contracts/src/streams.ts#STREAMS_MODES": {
+      "text": "readonly [\"auto\", \"review\", \"off\"]"
     },
     "packages/contracts/src/streams.ts#STREAMS_NAME_MAX": {
       "text": "120"
@@ -8414,6 +8423,12 @@
             "text": "string"
           }
         },
+        "eventIds": {
+          "optional": true,
+          "type": {
+            "text": "string[]"
+          }
+        },
         "kind": {
           "optional": false,
           "type": {
@@ -8432,6 +8447,12 @@
             "ref": "packages/contracts/src/streams.ts#ChannelPriority"
           }
         },
+        "titleMatch": {
+          "optional": true,
+          "type": {
+            "text": "string"
+          }
+        },
         "zones": {
           "optional": false,
           "type": {
@@ -8448,8 +8469,10 @@
         "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'approve'\"]}},\"eventId\":{\"optional\":false,\"type\":{\"text\":\"string\"}},\"reason\":{\"optional\":true,\"type\":{\"text\":\"string\"}},\"videoId\":{\"optional\":false,\"type\":{\"text\":\"string\"}}}}",
         "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'blacklist'\",\"'unblacklist'\"]}},\"channelId\":{\"optional\":false,\"type\":{\"text\":\"string\"}},\"reason\":{\"optional\":false,\"type\":{\"text\":\"string\"}}}}",
         "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'channel-approve'\"]}},\"channelId\":{\"optional\":false,\"type\":{\"text\":\"string\"}}}}",
+        "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'mode'\"]}},\"mode\":{\"optional\":false,\"type\":{\"ref\":\"packages/contracts/src/streams.ts#StreamsMode\"}}}}",
         "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'reject'\"]}},\"reason\":{\"optional\":false,\"type\":{\"text\":\"string\"}},\"videoId\":{\"optional\":false,\"type\":{\"text\":\"string\"}}}}",
         "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'requeue'\"]}},\"videoId\":{\"optional\":false,\"type\":{\"text\":\"string\"}}}}",
+        "{\"props\":{\"action\":{\"optional\":false,\"type\":{\"union\":[\"'undo'\"]}},\"videoId\":{\"optional\":false,\"type\":{\"text\":\"string\"}}}}",
         "{\"text\":\"{ action: 'candidate-add'; eventId?: string } & ({ videoId: string } | { channelId: string })\"}",
         "{\"text\":\"{ action: 'channel-add'; channelId: string } & ChannelFields\"}",
         "{\"text\":\"{ action: 'channel-edit'; channelId: string } & Partial<ChannelFields> & { state?: 'watched' | 'off' }\"}"
@@ -8486,8 +8509,17 @@
         }
       }
     },
+    "packages/contracts/src/streams.ts#StreamsMode": {
+      "text": "(typeof STREAMS_MODES)[number]"
+    },
     "packages/contracts/src/streams.ts#StreamsViewCandidate": {
       "props": {
+        "auto": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
         "channelId": {
           "optional": false,
           "type": {
@@ -8597,6 +8629,15 @@
           }
         },
         "stateChangedAt": {
+          "optional": false,
+          "type": {
+            "union": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "title": {
           "optional": false,
           "type": {
             "union": [
@@ -8806,6 +8847,12 @@
           "optional": false,
           "type": {
             "text": "{ eventId: string; zoneId: string; moment: string }[]"
+          }
+        },
+        "mode": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/streams.ts#StreamsMode"
           }
         },
         "next": {
@@ -9112,6 +9159,15 @@
         "packages/contracts/src/checkout.schemas.ts#productSchema: text changed (\"ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; }, $strict>\" -> \"ZodObject<{ kind: ZodLiteral<\\\"pass\\\">; tier: ZodOptional<ZodLiteral<\\\"streamer\\\">>; }, $strict>\")",
         "packages/contracts/src/site.schemas.ts#SiteDoorBodySchema: text changed (\"ZodDiscriminatedUnion<[ZodObject<{ action: ZodLiteral<\\\"switch\\\">; key: ZodEnum<{ chat: \\\"chat\\\"; chatRooms: \\\"chatRooms\\\"; pass: \\\"pass\\\"; passGift: \\\"passGift\\\"; passOffer: \\\"passOffer\\\"; payments: \\\"payments\\\"; toastTiers: \\\"toastTiers\\\"; toasts: \\\"toasts\\\"; viewersCount: \\\"viewersCount\\\"; viewersMap: \\\"viewersMap\\\"; }>; mode: ZodEnum<{ auto: \\\"auto\\\"; manual: \\\"manual\\\"; }>; reason: ZodOptional<ZodString>; room: ZodOptional<ZodString>; tier: ZodOptional<ZodEnum<{ 10: \\\"10\\\"; 2: \\\"2\\\"; 5: \\\"5\\\"; }>>; value: ZodBoolean; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"products\\\">; list: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; productId: ZodString; }, $strict>>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"select\\\">; key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; productId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"redButton\\\">; op: ZodEnum<{ delete: \\\"delete\\\"; put: \\\"put\\\"; }>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"reset\\\">; }, $strict>], \\\"action\\\">\" -> \"ZodDiscriminatedUnion<[ZodObject<{ action: ZodLiteral<\\\"switch\\\">; key: ZodEnum<{ chat: \\\"chat\\\"; chatRooms: \\\"chatRooms\\\"; pass: \\\"pass\\\"; passGift: \\\"passGift\\\"; passOffer: \\\"passOffer\\\"; payments: \\\"payments\\\"; toastTiers: \\\"toastTiers\\\"; toasts: \\\"toasts\\\"; viewersCount: \\\"viewersCount\\\"; viewersMap: \\\"viewersMap\\\"; }>; mode: ZodEnum<{ auto: \\\"auto\\\"; manual: \\\"manual\\\"; }>; reason: ZodOptional<ZodString>; room: ZodOptional<ZodString>; tier: ZodOptional<ZodEnum<{ 10: \\\"10\\\"; 2: \\\"2\\\"; 5: \\\"5\\\"; }>>; value: ZodBoolean; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"products\\\">; list: ZodArray<ZodObject<{ key: ZodEnum<{ \\\"pass: streamer\\\": \\\"pass:streamer\\\"; \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; productId: ZodString; }, $strict>>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"select\\\">; key: ZodEnum<{ \\\"pass: streamer\\\": \\\"pass:streamer\\\"; \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; productId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"redButton\\\">; op: ZodEnum<{ delete: \\\"delete\\\"; put: \\\"put\\\"; }>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"reset\\\">; }, $strict>], \\\"action\\\">\")",
         "packages/contracts/src/site.schemas.ts#SiteProductBodySchema: text changed (\"ZodObject<{ key: ZodEnum<{ \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; productId: ZodString; reason: ZodString; }, $strict>\" -> \"ZodObject<{ key: ZodEnum<{ \\\"pass: streamer\\\": \\\"pass:streamer\\\"; \\\"toast: 10\\\": \\\"toast:10\\\"; \\\"toast: 2\\\": \\\"toast:2\\\"; \\\"toast: 5\\\": \\\"toast:5\\\"; pass: \\\"pass\\\"; }>; productId: ZodString; reason: ZodString; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-25T13:25:27.951Z",
+      "changes": [
+        "packages/contracts/src/streams.schemas.ts#AgentCandidatesResponseSchema: text changed (\"ZodObject<{ items: ZodArray<ZodObject<{ channelId: ZodOptional<ZodString>; checkedAt: ZodOptional<ZodString>; eventId: ZodOptional<ZodString>; foundBy: ZodArray<ZodEnum<{ agent: \\\"agent\\\"; import: \\\"import\\\"; owner: \\\"owner\\\"; playlist: \\\"playlist\\\"; search: \\\"search\\\"; }>>; reason: ZodOptional<ZodEnum<{ \\\"not-embeddable\\\": \\\"not-embeddable\\\"; \\\"not-found\\\": \\\"not-found\\\"; \\\"not-live\\\": \\\"not-live\\\"; blacklisted: \\\"blacklisted\\\"; owner: \\\"owner\\\"; private: \\\"private\\\"; }>>; scheduledStartTime: ZodOptional<ZodString>; state: ZodEnum<{ active: \\\"active\\\"; approved: \\\"approved\\\"; archive: \\\"archive\\\"; dead: \\\"dead\\\"; new: \\\"new\\\"; proposed: \\\"proposed\\\"; rejected: \\\"rejected\\\"; }>; videoId: ZodString; }, $strict>>; next: ZodOptional<ZodString>; }, $strict>\" -> \"ZodObject<{ items: ZodArray<ZodObject<{ channelId: ZodOptional<ZodString>; checkedAt: ZodOptional<ZodString>; eventId: ZodOptional<ZodString>; foundBy: ZodArray<ZodEnum<{ agent: \\\"agent\\\"; import: \\\"import\\\"; owner: \\\"owner\\\"; playlist: \\\"playlist\\\"; search: \\\"search\\\"; }>>; reason: ZodOptional<ZodEnum<{ \\\"not-embeddable\\\": \\\"not-embeddable\\\"; \\\"not-found\\\": \\\"not-found\\\"; \\\"not-live\\\": \\\"not-live\\\"; blacklisted: \\\"blacklisted\\\"; owner: \\\"owner\\\"; private: \\\"private\\\"; }>>; scheduledStartTime: ZodOptional<ZodString>; state: ZodEnum<{ active: \\\"active\\\"; approved: \\\"approved\\\"; archive: \\\"archive\\\"; dead: \\\"dead\\\"; new: \\\"new\\\"; proposed: \\\"proposed\\\"; rejected: \\\"rejected\\\"; }>; title: ZodOptional<ZodString>; videoId: ZodString; }, $strict>>; next: ZodOptional<ZodString>; }, $strict>\")",
+        "packages/contracts/src/streams.schemas.ts#StreamChannelsFileSchema: text changed (\"ZodObject<{ blacklist: ZodArray<ZodObject<{ channelId: ZodString; reason: ZodString; }, $strict>>; channels: ZodArray<ZodObject<{ channelId: ZodString; kind: ZodEnum<{ address: \\\"address\\\"; celebration: \\\"celebration\\\"; irl: \\\"irl\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; zones: ZodArray<ZodString>; }, $strict>>; season: ZodString; version: ZodLiteral<1>; }, $strict>\" -> \"ZodObject<{ blacklist: ZodArray<ZodObject<{ channelId: ZodString; reason: ZodString; }, $strict>>; channels: ZodArray<ZodObject<{ channelId: ZodString; eventIds: ZodOptional<ZodArray<ZodString>>; kind: ZodEnum<{ address: \\\"address\\\"; celebration: \\\"celebration\\\"; irl: \\\"irl\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; titleMatch: ZodOptional<ZodString>; zones: ZodArray<ZodString>; }, $strict>>; season: ZodString; version: ZodLiteral<1>; }, $strict>\")",
+        "packages/contracts/src/streams.schemas.ts#StreamsActionBodySchema: text changed (\"ZodUnion<readonly [ZodObject<{ action: ZodLiteral<\\\"channel-add\\\">; channelId: ZodString; kind: ZodEnum<{ address: \\\"address\\\"; celebration: \\\"celebration\\\"; irl: \\\"irl\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; zones: ZodArray<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"channel-edit\\\">; channelId: ZodString; kind: ZodOptional<ZodEnum<{ address: \\\"address\\\"; celebration: \\\"celebration\\\"; irl: \\\"irl\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>>; name: ZodOptional<ZodString>; priority: ZodOptional<ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>>; state: ZodOptional<ZodEnum<{ off: \\\"off\\\"; watched: \\\"watched\\\"; }>>; zones: ZodOptional<ZodArray<ZodString>>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"blacklist\\\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"unblacklist\\\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"channel-approve\\\">; channelId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"candidate-add\\\">; eventId: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"candidate-add\\\">; channelId: ZodString; eventId: ZodOptional<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"approve\\\">; eventId: ZodString; reason: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"reject\\\">; reason: ZodString; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"requeue\\\">; videoId: ZodString; }, $strict>]>\" -> \"ZodUnion<readonly [ZodObject<{ action: ZodLiteral<\\\"channel-add\\\">; channelId: ZodString; kind: ZodEnum<{ address: \\\"address\\\"; celebration: \\\"celebration\\\"; irl: \\\"irl\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>; name: ZodString; priority: ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>; zones: ZodArray<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"channel-edit\\\">; channelId: ZodString; kind: ZodOptional<ZodEnum<{ address: \\\"address\\\"; celebration: \\\"celebration\\\"; irl: \\\"irl\\\"; tv: \\\"tv\\\"; webcam: \\\"webcam\\\"; }>>; name: ZodOptional<ZodString>; priority: ZodOptional<ZodUnion<readonly [ZodLiteral<1>, ZodLiteral<2>, ZodLiteral<3>]>>; state: ZodOptional<ZodEnum<{ off: \\\"off\\\"; watched: \\\"watched\\\"; }>>; zones: ZodOptional<ZodArray<ZodString>>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"blacklist\\\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"unblacklist\\\">; channelId: ZodString; reason: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"channel-approve\\\">; channelId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"candidate-add\\\">; eventId: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"candidate-add\\\">; channelId: ZodString; eventId: ZodOptional<ZodString>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"approve\\\">; eventId: ZodString; reason: ZodOptional<ZodString>; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"reject\\\">; reason: ZodString; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"requeue\\\">; videoId: ZodString; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"mode\\\">; mode: ZodEnum<{ auto: \\\"auto\\\"; off: \\\"off\\\"; review: \\\"review\\\"; }>; }, $strict>, ZodObject<{ action: ZodLiteral<\\\"undo\\\">; videoId: ZodString; }, $strict>]>\")",
+        "packages/contracts/src/streams.ts#STREAMS_ACTIONS: text changed (\"readonly [\\\"channel-add\\\", \\\"channel-edit\\\", \\\"blacklist\\\", \\\"unblacklist\\\", \\\"channel-approve\\\", \\\"candidate-add\\\", \\\"approve\\\", \\\"reject\\\", \\\"requeue\\\"]\" -> \"readonly [\\\"channel-add\\\", \\\"channel-edit\\\", \\\"blacklist\\\", \\\"unblacklist\\\", \\\"channel-approve\\\", \\\"candidate-add\\\", \\\"approve\\\", \\\"reject\\\", \\\"requeue\\\", \\\"mode\\\", \\\"undo\\\"]\")"
       ]
     }
   ]

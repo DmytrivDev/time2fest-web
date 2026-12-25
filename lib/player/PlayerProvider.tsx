@@ -10,7 +10,7 @@ import { emit } from '@/lib/events/bus';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
-import { advanceChain, consentEventFor, selectSource, type ChainCause } from './chain';
+import { advanceChain, consentEventFor, retryStarted, selectSource, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from './sceneAhead';
@@ -388,6 +388,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setFailed((f) => (f.includes(id) ? f.filter((x) => x !== id) : f));
         setLastSwitch(null);
       }
+      if (prev && prev.eventId === input.eventId) setFailed((f) => retryStarted(f, prev.sources, input.sources));
       chainRef.current = input;
       setChainState(input);
   }, []);

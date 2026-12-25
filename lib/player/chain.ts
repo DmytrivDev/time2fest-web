@@ -105,6 +105,18 @@ function reasonOf(cause: ChainCause): PlayerSourceSwitched['reason'] {
   return cause.code === 101 || cause.code === 150 ? 'not-embeddable' : 'error';
 }
 
+/**
+ * Трансляції, що щойно почались за даними сервера, отримують ще одну спробу (SPEC-21b): головний ефір, який запізнився,
+ * повертається на місце вебкамери. Повертає той самий список, якщо нічого не змінилось.
+ */
+export function retryStarted(failed: string[], prev: readonly PlayerSource[], next: readonly PlayerSource[]): string[] {
+  if (failed.length === 0) return failed;
+  const wasLive = new Set(prev.filter((s) => s.status === 'live' && s.isLive).map((s) => s.id));
+  const started = new Set(next.filter((s) => s.status === 'live' && s.isLive && !wasLive.has(s.id)).map((s) => s.id));
+  const left = failed.filter((id) => !started.has(id));
+  return left.length === failed.length ? failed : left;
+}
+
 /** Поточне джерело зламалось / завершилось → наступне придатне в ланцюжку. */
 export function advanceChain(
   ctx: ChainContext,
