@@ -67,7 +67,8 @@ describe('owner stream sources endpoints', { timeout: 120_000 }, () => {
     const res = await rest('GET', `/streams/view${query}`, { headers: owner });
     expect(res.status, await res.clone().text()).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
-    return (await json(res)).value as { channels: ViewChannel[]; candidates: ViewCandidate[]; quota: { cls: string }[]; events: unknown[] };
+    return (await json(res)).value as { channels: ViewChannel[]; candidates: ViewCandidate[]; quota: { cls: string }[]; mode: string;
+  events: unknown[] };
   };
   const channelOf = async (channelId: string) => (await view()).channels.find((c) => c.channelId === channelId);
   const maxJournalId = async () =>
