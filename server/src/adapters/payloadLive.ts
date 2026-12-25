@@ -282,7 +282,7 @@ export function createPayloadLiveStore(deps: PayloadLiveDeps): LiveStore {
       await conn.execute(sql`
         INSERT INTO "stream_sources" ("source_id", "event_id", "platform", "video_id", "kind", "order", "status", "hidden", "dead", "long_news",
           "admin_edited_at", "updated_at", "created_at")
-        VALUES (${source.sourceId}, ${source.eventId}, 'youtube', ${source.videoId}, ${source.kind ?? 'main'}, ${source.order}::numeric, ${source.status}, false, false, false,
+        VALUES (${source.sourceId}, ${source.eventId}, ${source.platform ?? 'youtube'}::"enum_stream_sources_platform", ${source.videoId}, ${source.kind ?? 'main'}, ${source.order}::numeric, ${source.status}, false, false, false,
           ${iso(source.adminEditedAt)}::timestamptz, ${at}::timestamptz, ${at}::timestamptz)`);
       if (source.name !== undefined) await conn.execute(sql`UPDATE "stream_sources" SET "name" = ${source.name} WHERE "source_id" = ${source.sourceId}`);
       if (source.city) await conn.execute(sql`UPDATE "stream_sources" SET "city" = ${JSON.stringify(source.city)}::jsonb WHERE "source_id" = ${source.sourceId}`);

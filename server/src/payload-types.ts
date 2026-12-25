@@ -803,7 +803,7 @@ export interface StreamSource {
   id: number;
   sourceId: string;
   eventId: string;
-  platform: 'youtube' | 'iframe-official' | 'hls' | 'none';
+  platform: 'youtube' | 'iframe-official' | 'hls' | 'none' | 'facebook';
   videoId?: string | null;
   kind?: string | null;
   label?: string | null;

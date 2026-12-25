@@ -3,6 +3,7 @@
  * cloud and API judges and the setting «сам»/«ніч». Fake YouTube and fake Telegram on port 0, a fake judge, a test clock,
  * events of this run; the store is scoped to the ids of the run and never writes the shared settings row.
  */
+import { facebookUrl } from '@time2fest/contracts';
 import type { ReviewOpinion, StreamsDecider, StreamsMode } from '@time2fest/contracts';
 import type { Payload } from 'payload';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -15,10 +16,13 @@ import { payloadOf, reviewDepsOf, streamsReviewOf } from '../../src/container';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { liveOf } from '../../src/endpoints/deps';
 import type { Deps, LiveWiring } from '../../src/endpoints/types';
+import { createLivePoller } from '../../src/live/poller';
 import type { StoredCandidate, StreamsStore } from '../../src/live/ports';
 import type { ReviewWorker, ReviewWorkerDeps } from '../../src/live/review';
 import { applyVerdict, claimQueue, decideByOwner, reviewQueue, streamGaps, type ReviewDeps } from '../../src/live/reviewDecide';
 import { callbackData } from '../../src/live/reviewMessages';
+import { applyLiveAction } from '../../src/live/actions';
+import { addFacebook, approveCandidate, proposeAsAgent } from '../../src/live/sources';
 import type { AlarmInput } from '../../src/ports';
 import { testDeps } from './helpers';
 import { apiKeyHeader, makeAdmin, personMark, removeAdmins, rest, serviceMark, sessionCookie } from './payload-rest';
@@ -54,6 +58,7 @@ describe('stream review', { timeout: 120_000 }, () => {
   let events: LiveEvent[] = [];
   let scope = new Set<string>();
   const all = new Set<string>();
+  const channels = new Set<string>();
   const alarms: AlarmInput[] = [];
   const logs: unknown[] = [];
 
@@ -97,7 +102,7 @@ describe('stream review', { timeout: 120_000 }, () => {
     await live.store.inTransaction(null, (tx) => streams.saveCandidate(tx, row, 'system:streams', now));
     return videoId;
   }
-  const onAir = () => control(youtube, 'videos', { videos: [...scope].map((id) => ({ id, state: 'live', embeddable: true, title: `New Year ${Number(id.slice(5))}` })) });
+  const onAir = () => control(youtube, 'videos', { videos: [...scope].filter((id) => !id.startsWith('fb:')).map((id) => ({ id, state: 'live', embeddable: true, title: `New Year ${Number(id.slice(5))}` })) });
 
   function worker(extra: Partial<ReviewWorkerDeps> = {}): ReviewWorker {
     const made = streamsReviewOf(deps, {
@@ -112,7 +117,7 @@ describe('stream review', { timeout: 120_000 }, () => {
     if (!made) throw new Error('no worker');
     return made;
   }
-  const tap = (videoId: string, choice: 'yes' | 'no' | 'undo', who: { from?: string; chat?: string; type?: string; message?: number } = {}) =>
+  const tap = (videoId: string, choice: 'yes' | 'no' | 'undo', who: { from?: string; chat?: string; type?: string; message?: number; event?: string } = {}) =>
     control(telegram, 'updates', {
       updates: [
         {
@@ -120,7 +125,7 @@ describe('stream review', { timeout: 120_000 }, () => {
             id: `cb${Math.random()}`,
             from: { id: Number(who.from ?? CHAT) },
             message: { message_id: who.message ?? 1, chat: { id: Number(who.chat ?? CHAT), type: who.type ?? 'private' } },
-            data: callbackData(choice, videoId, eventOf(videoId)),
+            data: callbackData(choice, videoId, who.event ?? eventOf(videoId)),
           },
         },
       ],
@@ -172,6 +177,7 @@ describe('stream review', { timeout: 120_000 }, () => {
       await payload.delete({ collection: 'stream-sources' as never, where: { videoId: { in: ids } }, overrideAccess: true });
       await payload.delete({ collection: 'stream-candidates' as never, where: { videoId: { in: ids } }, overrideAccess: true });
     }
+    if (payload && channels.size) await payload.delete({ collection: 'stream-channels' as never, where: { channelId: { in: [...channels] } }, overrideAccess: true });
     if (payload) await payload.delete({ collection: 'live-quota', where: { day: { like: `${new Date(START).getUTCFullYear()}-` } }, overrideAccess: true });
     await youtube?.close();
     await telegram?.close();
@@ -433,6 +439,160 @@ describe('stream review', { timeout: 120_000 }, () => {
     const card = (await reviewQueue(review2, 'none')).waiting.find((c) => c.videoId === seville);
     expect(card?.place).toBe(`${cities?.byKey('es:seville')?.name.uk}, Сенегал`);
     expect(card?.eventId).toBe(eventOf(seville));
+  });
+
+  const OWNER = { kind: 'owner', id: '1', label: 'owner' } as const;
+  const AGENT = { kind: 'agent', id: `${R}-fb`, label: 'agent' } as const;
+  /** A Facebook address of this run, known to the scope of the store. */
+  function facebook(): { id: string; url: string } {
+    const id = `fb:${String(Math.floor(Math.random() * 1e15) + 1e15)}`;
+    scope.add(id);
+    all.add(id);
+    return { id, url: facebookUrl(id) };
+  }
+
+  it('Facebook: only the owner’s yes, in every mode; no judge, no YouTube call; one per country', async () => {
+    decider = 'night';
+    mode = 'auto';
+    const near = await seed(30);
+    scope.delete(near);
+    const eventId = eventOf(near);
+    const { id, url } = facebook();
+    const evidenceUrl = 'https://example.org/live';
+    expect(await proposeAsAgent(review, { facebookUrl: `${url}&fbclid=x`, eventId, actor: AGENT, city: 'Каолак', evidenceUrl })).toMatchObject({ ok: true, value: [{ videoId: id, state: 'proposed', created: true }] });
+    expect(await proposeAsAgent(review, { facebookUrl: 'https://fb.watch/x/', eventId, actor: AGENT, evidenceUrl })).toMatchObject({ ok: false, code: 'invalid', detail: 'facebook-short-link' });
+    expect(await approveCandidate(review, { videoId: id, eventId, actor: { kind: 'system', id: 'claude', label: 'Claude' }, auto: true, judge: true })).toMatchObject({ ok: false, code: 'forbidden' });
+
+    const fires: number[] = [];
+    const w = worker({ cloud: async (count) => (fires.push(count), { ok: true }) });
+    expect((await w.tick()).sent).toBe(1);
+    expect(fires).toEqual([]);
+    expect((await claimQueue(review, 'agent:1')).items).toEqual([]);
+    const [asked] = await calls('sendMessage');
+    expect(asked?.text).toContain('Каолак');
+    expect(asked?.text).toContain(url);
+    expect(asked?.text).toContain('сервер не бачить');
+    expect((await reviewQueue(review, 'cloud')).waiting[0]).toMatchObject({ videoId: id, facebookUrl: url, live: false });
+
+    await tap(id, 'yes', { event: eventId });
+    expect(await w.poll()).toBe(1);
+    const row = await candidate(id);
+    expect(row.state).toBe('approved');
+    const [source] = await live.store.sources({ sourceIds: [row.sourceId as string] });
+    expect(source).toMatchObject({ platform: 'facebook', videoId: id, order: 2_000, status: 'expected', name: 'Каолак' });
+
+    // The clock alone moves it: live on the next pass, over when the window ends.
+    const poller = createLivePoller({ ...review, store: live.store, lease: { acquire: async () => true, release: async () => {} }, statuses: { list: async () => ({ error: 'unavailable' }) } as never, follow: { streams, journal: review.journal } });
+    await poller.tick(now);
+    expect((await candidate(id)).state).toBe('active');
+    const other = facebook();
+    expect(await addFacebook(review, { url: other.url, eventId, actor: OWNER })).toMatchObject({ ok: true });
+    expect(await decideByOwner(review, { videoId: other.id, eventId, choice: 'yes', actor: OWNER })).toEqual({ ok: false, refusal: 'full' });
+    expect((await applyLiveAction({ ...review, store: live.store }, null, OWNER, { action: 'replace', eventId, sourceId: row.sourceId as string, videoId: 'abcdefghijk', reason: 'x' })).ok).toBe(false);
+
+    expect(await decideByOwner(review, { videoId: id, eventId, choice: 'undo', actor: OWNER })).toEqual({ ok: true, state: 'proposed' });
+    expect(await decideByOwner(review, { videoId: other.id, eventId, choice: 'yes', actor: OWNER })).toEqual({ ok: true, state: 'approved' });
+    now += 30 * MIN + review.cfg.windowAfterMs + MIN;
+    await poller.tick(now);
+    expect((await candidate(other.id)).state).toBe('dead');
+    expect(JSON.stringify(await (await fetch(`${youtube.url}/_control/calls`)).json())).not.toMatch(/fb(:|%3A)/i);
+  });
+
+  /** A video the autopilot published by itself from a push-only channel, live since `minutes`. */
+  async function published(inMin: number, priority: 3 | 4 = 4, minutes = 3): Promise<string> {
+    const channelId = `UC${R}${String(n).padStart(6, '0')}`.padEnd(24, 'x');
+    channels.add(channelId);
+    await live.store.inTransaction(null, (tx) => streams.saveChannel(tx, { channelId, name: 'Local TV', kind: 'tv', priority, state: 'watched', zones: [], blacklisted: false }));
+    const id = await seed(inMin, { channelId });
+    await onAir();
+    mode = 'auto';
+    expect((await approveCandidate(review, { videoId: id, eventId: eventOf(id), actor: { kind: 'system', id: 'live-sources', label: 'live-sources' }, auto: true })).ok).toBe(true);
+    await live.store.inTransaction(null, (tx) => streams.saveCandidate(tx, { videoId: id, state: 'active' }, 'system:live-poller', now - minutes * MIN));
+    return id;
+  }
+
+  it('«ніч»: what the autopilot published from the push-only list is looked at once and leaves on a sure «no»', async () => {
+    decider = 'night';
+    const [good, bad, listed] = [await published(40), await published(41), await published(42, 3)];
+    expect((await candidate(listed)).review?.check).toBeUndefined();
+    const waiting = await seed(45);
+    // The waiting video of a country with nothing goes first; the list channel is not looked at.
+    const { items } = await claimQueue(review, 'agent:1');
+    expect(items.map((i) => i.videoId)).toEqual([waiting, good, bad]);
+    expect(await applyVerdict(review, { videoId: good, opinion: FIT, holder: 'agent:1' })).toBe('recorded');
+    expect(await applyVerdict(review, { videoId: bad, opinion: { ...NOT, picture: 'cover' }, holder: 'agent:1' })).toBe('recorded');
+    expect((await candidate(bad)).state).toBe('active');
+    now += 38 * MIN;
+    const again = await claimQueue(review, 'agent:1');
+    expect(again.items.map((i) => i.videoId)).toEqual(expect.arrayContaining([good, bad]));
+    expect(await applyVerdict(review, { videoId: bad, opinion: NOT, holder: 'agent:1' })).toBe('removed');
+    expect(await candidate(bad)).toMatchObject({ state: 'rejected', reason: 'claude', sourceId: null });
+    await worker().tick();
+    expect((await calls('sendMessage')).filter((c) => c.text?.includes('Claude зняв із сайту'))).toHaveLength(1);
+    // Back with one tap, and never looked at again.
+    expect(await decideByOwner(review, { videoId: bad, eventId: eventOf(bad), choice: 'yes', actor: OWNER })).toMatchObject({ ok: true, state: 'approved' });
+    expect((await candidate(bad)).review?.check).toBeUndefined();
+  });
+
+  it('«сам»: the owner is asked «Зняти / Лишити» and nothing leaves by itself', async () => {
+    const [off, stays, moved] = [await published(30), await published(31), await published(32)];
+    // The owner has made this one the main source: it is theirs.
+    const source = (await candidate(moved)).sourceId as string;
+    expect((await applyLiveAction({ ...review, store: live.store }, null, OWNER, { action: 'main', eventId: eventOf(moved), sourceId: source, reason: 'x' })).ok).toBe(true);
+    const { items } = await claimQueue(review, 'agent:1');
+    expect(items.map((i) => i.videoId)).toEqual([off, stays]);
+    for (const id of [off, stays]) expect(await applyVerdict(review, { videoId: id, opinion: NOT, holder: 'agent:1' })).toBe('recorded');
+    expect((await candidate(off)).state).toBe('active');
+    const queue = await reviewQueue(review, 'cloud');
+    expect(queue.waiting.map((c) => [c.videoId, c.doubt])).toEqual([[off, true], [stays, true]]);
+    expect(queue.decided).toEqual([]);
+    const w = worker();
+    expect((await w.tick()).sent).toBe(2);
+    expect((await w.tick()).sent).toBe(0);
+    const [asked] = await calls('sendMessage');
+    expect(asked?.text).toContain('Claude проти');
+    expect(asked?.body?.reply_markup?.inline_keyboard[0]?.map((b) => b.text)).toEqual(['✖️ Зняти', 'Лишити']);
+    await tap(off, 'no');
+    await tap(stays, 'yes');
+    expect(await w.poll()).toBe(2);
+    expect(await candidate(off)).toMatchObject({ state: 'rejected', reason: 'owner', sourceId: null });
+    expect(await candidate(stays)).toMatchObject({ state: 'active' });
+    expect((await candidate(stays)).review?.doubt).toBeUndefined();
+    now += 29 * MIN;
+    expect((await claimQueue(review, 'agent:1')).items).toEqual([]);
+  });
+
+  it('checks alone wake the cloud at most every 5 minutes; a waiting video does not wait for that', async () => {
+    let fires = 0;
+    const w = worker({ cloud: async () => (fires += 1, { ok: true }) });
+    await published(40);
+    await w.tick();
+    expect(fires).toBe(1);
+    now += 3 * MIN;
+    await published(37);
+    await w.tick();
+    expect(fires).toBe(1);
+    await seed(15);
+    await w.tick();
+    expect(fires).toBe(2);
+  });
+
+  it('a guessed clock: said in the question and the card, and a sure verdict does not publish it', async () => {
+    decider = 'night';
+    const review2 = { ...review, cities: worldCities() };
+    const id = await seed(30, { title: 'New Year 2041 Boston' });
+    const far = await seed(210);
+    scope.delete(far);
+    for (const e of events) e.country = 'US';
+    await onAir();
+    await control(youtube, 'videos', { videos: [{ id, state: 'live', embeddable: true, title: 'New Year 2041 Boston' }] });
+    await claimQueue(review2, 'agent:1');
+    expect(await applyVerdict(review2, { videoId: id, opinion: FIT, holder: 'agent:1' })).toBe('recorded');
+    expect((await candidate(id)).state).toBe('proposed');
+    expect((await reviewQueue(review2, 'none')).waiting.find((c) => c.videoId === id)?.clockGuess).toBe(true);
+    await worker({ cities: review2.cities }).tick();
+    expect((await calls('sendMessage')).at(-1)?.text).toContain('Перевір пояс: місто не з нашого списку');
+    expect(await decideByOwner(review2, { videoId: id, eventId: eventOf(id), choice: 'yes', actor: OWNER })).toMatchObject({ ok: true, state: 'approved' });
   });
 
   it('gaps: an event without a celebration is listed with its waiting videos, a published one is not', async () => {

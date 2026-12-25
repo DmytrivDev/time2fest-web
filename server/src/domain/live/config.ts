@@ -15,6 +15,8 @@ export const PUSH_ONLY_ORDER = 50;
 export const UNKNOWN_ORDER = 100;
 export const TV_ORDER = 500;
 export const RESERVE_ORDER = 1_000;
+/** Facebook lives stand after the webcams: the player asks for a consent before it shows them. */
+export const FACEBOOK_ORDER = 2_000;
 
 const SEC = 1_000;
 const MIN = 60 * SEC;

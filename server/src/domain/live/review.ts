@@ -2,6 +2,7 @@
  * The review of found streams (SPEC-21b), ring 1 — pure: which waiting videos are shown to the owner and the judge, when
  * a verdict acts by itself, and when a published one is looked at again. Time is a parameter.
  */
+import { isFacebookId } from '@time2fest/contracts';
 import type { CandidateState, ReviewOpinion, ReviewRefusal, StreamsDecider, StreamsMode } from '@time2fest/contracts';
 import { REVIEW_PICTURES, REVIEW_VERDICTS } from '@time2fest/contracts';
 import { autopilotMayTouch, isNewYearTitle, seasonYearsOf, timeFits, type AutoVideo } from './autopilot';
@@ -40,6 +41,14 @@ export const REVIEW_DEFAULTS = Object.freeze({
   relookAfterMs: 10 * MIN,
   relookMidnightBeforeMs: 3 * MIN,
   relookMidnightAfterMs: 20 * MIN,
+  /**
+   * What the autopilot published by itself from a push-only channel: its first look this long after it went live, but not
+   * earlier than this before midnight (an ordinary programme hours before is no mistake). Runs with nothing else to do
+   * are started this seldom.
+   */
+  checkAfterMs: 2 * MIN,
+  checkBeforeMs: 60 * MIN,
+  checkFireEveryMs: 5 * MIN,
   /** Decided videos stay on the admin card list this long. */
   decidedShownMs: 60 * MIN,
 });
@@ -58,6 +67,10 @@ export interface ReviewRecord {
   acted?: 'published' | 'rejected' | 'removed';
   actedAt?: number;
   relooks?: RelookMark[];
+  /** The autopilot published it from a push-only channel: the judge looks at it afterwards. Dropped when the owner decides. */
+  check?: true;
+  /** The judge surely refused a published video while the owner decides alone: since when he is asked «Зняти / Лишити». */
+  doubt?: number;
   /** The title of the source the owner's yes took the place of. */
   replaced?: string;
   /** The owner's last tap changed nothing because of this. */
@@ -86,6 +99,7 @@ export interface ReviewVideo extends AutoVideo {
   reason?: string | null;
   eventId: string | null;
   stateChangedBy: string | null;
+  stateChangedAt?: number | null;
   review?: ReviewRecord | null;
   askedAt?: number | null;
   /** People watching at the last check, when known. */
@@ -98,19 +112,26 @@ type Moment = Pick<LiveEvent, 'moment' | 'hidden'>;
 export function dueForReview(c: ReviewVideo, event: Moment | undefined, now: number, cfg: LiveConfig, r: ReviewConfig = REVIEW_DEFAULTS): boolean {
   if (c.state !== 'proposed' || !event || event.hidden) return false;
   if (now < event.moment - r.askBeforeMs || now > event.moment + r.askAfterMs) return false;
+  // Nobody can check a Facebook live: its stated start, if any, is all there is.
+  if (isFacebookId(c.videoId)) return c.scheduledStartTime === null || c.scheduledStartTime <= event.moment + cfg.autoStartAfterMs;
   return timeFits(c, event.moment, now, cfg);
 }
 
-/** The looks a published-by-the-judge video still needs now. */
+/** Published by the autopilot from a push-only channel, untouched by the owner and not refused yet. */
+export const isCheck = (c: Pick<ReviewVideo, 'review' | 'stateChangedBy' | 'state'>): boolean =>
+  c.review?.check === true && c.review.acted === undefined && c.review.doubt === undefined && (c.state === 'approved' || c.state === 'active') && autopilotMayTouch(c.stateChangedBy);
+
+/** The looks a published video still needs now: one the judge published, or one to check after the autopilot (`isCheck`). */
 export function relookMarks(c: ReviewVideo, event: Moment | undefined, now: number, r: ReviewConfig = REVIEW_DEFAULTS): RelookMark[] {
   const rv = c.review;
-  if ((c.state !== 'approved' && c.state !== 'active') || rv?.acted !== 'published' || !event) return [];
+  const check = isCheck(c) && c.state === 'active';
+  if ((c.state !== 'approved' && c.state !== 'active') || (rv?.acted !== 'published' && !check) || !event) return [];
   const until = event.moment + r.relookMidnightAfterMs;
   if (now > until) return [];
   const due: RelookMark[] = [];
-  if (now >= (rv.actedAt ?? 0) + r.relookAfterMs) due.push('later');
+  if (now >= (check ? Math.max((c.stateChangedAt ?? 0) + r.checkAfterMs, event.moment - r.checkBeforeMs) : (rv?.actedAt ?? 0) + r.relookAfterMs)) due.push('later');
   if (now >= event.moment - r.relookMidnightBeforeMs) due.push('midnight');
-  return due.filter((m) => !rv.relooks?.includes(m));
+  return due.filter((m) => !rv?.relooks?.includes(m));
 }
 
 export const claimed = (c: Pick<ReviewVideo, 'review'>, now: number): boolean => (c.review?.claim?.until ?? 0) > now;
@@ -119,7 +140,8 @@ const sure = (o: ReviewOpinion, r: ReviewConfig) => o.confidence >= r.sureFrom;
 
 /** Should the judge look at this video now? What the owner touched is never judged again. */
 export function wantsLook(c: ReviewVideo, event: Moment | undefined, now: number, cfg: LiveConfig, r: ReviewConfig = REVIEW_DEFAULTS): boolean {
-  if (claimed(c, now)) return false;
+  // No picture of a Facebook live exists: only the owner looks at it.
+  if (claimed(c, now) || isFacebookId(c.videoId)) return false;
   if (relookMarks(c, event, now, r).length) return true;
   if (!dueForReview(c, event, now, cfg, r) || !autopilotMayTouch(c.stateChangedBy)) return false;
   const rv = c.review;
@@ -135,6 +157,7 @@ export type JudgeAction = 'publish' | 'reject' | 'ask';
  * the owner touched. `publish` needs a sure `fit` on a real frame of a stream that is on now.
  */
 export function judgeAction(c: ReviewVideo, opinion: ReviewOpinion, event: Moment | undefined, now: number, cfg: LiveConfig, by: { decider: StreamsDecider; mode: StreamsMode }, r: ReviewConfig = REVIEW_DEFAULTS): JudgeAction {
+  if (isFacebookId(c.videoId)) return 'ask';
   if (by.decider !== 'night' || by.mode === 'off' || !autopilotMayTouch(c.stateChangedBy) || !dueForReview(c, event, now, cfg, r) || !sure(opinion, r)) return 'ask';
   if (opinion.verdict === 'not') return 'reject';
   return opinion.verdict === 'fit' && opinion.picture === 'frame' && c.liveBroadcastContent === 'live' ? 'publish' : 'ask';
@@ -198,6 +221,7 @@ export function reviewPlan<C extends ReviewVideo>(input: ReviewPlanInput<C>): C[
   const twins = new Map<string, C[]>();
   const keyOf = (c: C) => {
     const title = sameTitleKey(c.title);
+    if (isFacebookId(c.videoId)) return null;
     return title.length >= SAME_TITLE_MIN && c.eventId ? `${c.eventId} ${title}` : null;
   };
   const due = (c: C) => dueForReview(c, eventOf(c), now, cfg, r);

@@ -4,7 +4,7 @@
  */
 import type { CandidateReason, CandidateState, FoundBy } from '@time2fest/contracts';
 import { FOUND_BY } from '@time2fest/contracts';
-import { PUSH_ONLY_ORDER, RESERVE_ORDER, TV_ORDER, UNKNOWN_ORDER, type LiveConfig } from './config';
+import { FACEBOOK_ORDER, PUSH_ONLY_ORDER, RESERVE_ORDER, TV_ORDER, UNKNOWN_ORDER, type LiveConfig } from './config';
 import type { LiveEvent } from './moment';
 
 /** Who asks for a state change: the autopilot (`auto`, SPEC-21b: approve only), the owner, the agent, the server (check, blacklist, source status, retention) or a journal revert. */
@@ -97,10 +97,13 @@ export function agentClassCeiling(cls: 'candidates' | 'playlists', cfg: LiveConf
   return Math.floor(cfg.classCeilings[cls] * AGENT_CLASS_SHARE);
 }
 
+export type AgentProposalKind = 'video' | 'channel' | 'facebook';
+
 /** What one agent proposal is expected to cost before it runs: a video is one `videos.list` (`candidates`); a channel
- * is `channels.list` + the first uploads page (`playlists`) and one check batch of that page (`candidates`). */
-export function agentProposalNeeds(kind: 'video' | 'channel', cfg: LiveConfig): { candidates: number; playlists: number } {
+ * is `channels.list` + the first uploads page (`playlists`) and one check batch of that page (`candidates`); a Facebook address costs nothing. */
+export function agentProposalNeeds(kind: AgentProposalKind, cfg: LiveConfig): { candidates: number; playlists: number } {
   const u = cfg.unitsPerListCall;
+  if (kind === 'facebook') return { candidates: 0, playlists: 0 };
   return kind === 'video' ? { candidates: u, playlists: 0 } : { candidates: u, playlists: 2 * u };
 }
 
@@ -112,12 +115,12 @@ export interface AgentDayUse {
 }
 
 /** May the agent make one more proposal of `kind` today: under the proposal cap and inside both class shares. */
-export function agentWithinCeilings(used: AgentDayUse, kind: 'video' | 'channel', cfg: LiveConfig): boolean {
+export function agentWithinCeilings(used: AgentDayUse, kind: AgentProposalKind, cfg: LiveConfig): boolean {
   const needs = agentProposalNeeds(kind, cfg);
   return (
     agentProposalAllowed(used.proposals, cfg) &&
-    used.candidates + needs.candidates <= agentClassCeiling('candidates', cfg) &&
-    used.playlists + needs.playlists <= agentClassCeiling('playlists', cfg)
+    (needs.candidates === 0 || used.candidates + needs.candidates <= agentClassCeiling('candidates', cfg)) &&
+    (needs.playlists === 0 || used.playlists + needs.playlists <= agentClassCeiling('playlists', cfg))
   );
 }
 
@@ -164,16 +167,17 @@ export function activeSourceCount(sources: readonly CeilingSource[]): number {
   return sources.filter((s) => !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden' && !isReserve(s)).length;
 }
 
-/** A reserve source (a webcam, SPEC-21b): it stands behind the chain and never takes a place in it. */
+/** A reserve source (a webcam or a Facebook live, SPEC-21b): it stands behind the chain and never takes a place in it. */
 export const isReserve = (s: Pick<CeilingSource, 'order'>): boolean => (s.order ?? 0) >= RESERVE_ORDER;
 
 /** Who shows an approved video: it decides the tier of its source (SPEC-21b). */
-export type SourceTier = 'known' | 'push-only' | 'unknown' | 'webcam';
+export type SourceTier = 'known' | 'push-only' | 'unknown' | 'webcam' | 'facebook';
 const TIER_RANGE: Readonly<Record<SourceTier, readonly [from: number, to: number]>> = {
   known: [0, PUSH_ONLY_ORDER],
   'push-only': [PUSH_ONLY_ORDER, UNKNOWN_ORDER],
   unknown: [UNKNOWN_ORDER, TV_ORDER],
-  webcam: [RESERVE_ORDER, Number.MAX_SAFE_INTEGER],
+  webcam: [RESERVE_ORDER, FACEBOOK_ORDER],
+  facebook: [FACEBOOK_ORDER, Number.MAX_SAFE_INTEGER],
 };
 
 /** The order of a new source: last in its tier, so an official celebration found late still goes before a passer-by. */

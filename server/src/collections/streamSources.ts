@@ -16,7 +16,7 @@ export const streamSources: CollectionConfig = {
       type: 'select',
       required: true,
       defaultValue: 'youtube',
-      options: ['youtube', 'iframe-official', 'hls', 'none'],
+      options: ['youtube', 'iframe-official', 'hls', 'none', 'facebook'],
     },
     { name: 'videoId', type: 'text', index: true },
     { name: 'kind', type: 'text' },

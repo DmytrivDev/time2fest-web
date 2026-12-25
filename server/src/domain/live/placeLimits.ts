@@ -7,17 +7,19 @@
  * - In a city's main place a channel of our lists goes before a stranger. A new city takes the place of a weaker one: by
  *   what it shows, then whose it is, then (nothing on air there yet) by its population.
  * - The stream the country watches right now is not touched around midnight, unless it is dead.
+ * - A Facebook live is the last resort: one per country and midnight, only while the city has no main stream, behind the
+ *   webcams. A YouTube celebration found later takes the main place, the Facebook one stays as the reserve.
  * - What the owner added is outside the limits: it is never taken off, and a listed celebration may stand beside it.
  */
-import { UNKNOWN_ORDER, RESERVE_ORDER, TV_ORDER, type LiveConfig } from './config';
+import { FACEBOOK_ORDER, UNKNOWN_ORDER, RESERVE_ORDER, TV_ORDER, type LiveConfig } from './config';
 import type { LiveEvent } from './moment';
 
-export type PlaceClass = 'main' | 'tv' | 'webcam';
-export const classOf = (order: number): PlaceClass => (order >= RESERVE_ORDER ? 'webcam' : order >= TV_ORDER ? 'tv' : 'main');
+export type PlaceClass = 'main' | 'tv' | 'webcam' | 'facebook';
+export const classOf = (order: number): PlaceClass => (order >= FACEBOOK_ORDER ? 'facebook' : order >= RESERVE_ORDER ? 'webcam' : order >= TV_ORDER ? 'tv' : 'main');
 
 export type PlaceShares = Pick<LiveConfig, 'mainPerCity' | 'tvPerCity' | 'webcamsPerCity'>;
 /** How many streams of the class of `order` a city shows. */
-export const shareOf = (order: number, cfg: PlaceShares): number => ({ main: cfg.mainPerCity, tv: cfg.tvPerCity, webcam: cfg.webcamsPerCity })[classOf(order)];
+export const shareOf = (order: number, cfg: PlaceShares): number => ({ main: cfg.mainPerCity, tv: cfg.tvPerCity, webcam: cfg.webcamsPerCity, facebook: 1 })[classOf(order)];
 
 export interface PlacedSource {
   sourceId: string;
@@ -64,10 +66,10 @@ export function groupOf(events: readonly LiveEvent[], eventId: string): LiveEven
 
 const shown = (s: PlacedSource): boolean => !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden';
 /** A camera or a TV the owner hid still holds its place: another one does not come instead. */
-const holds = (s: PlacedSource): boolean => (classOf(s.order) === 'main' ? shown(s) : !!s.videoId && s.dead !== true);
+const holds = (s: PlacedSource): boolean => (classOf(s.order) === 'main' || s.platform === 'facebook' ? shown(s) : !!s.videoId && s.dead !== true);
 /** 1 = a channel of our lists, 2 = a stranger. */
 const standing = (order: number): number => (order >= UNKNOWN_ORDER ? 2 : 1);
-const CLASS_RANK: Readonly<Record<PlaceClass, number>> = { main: 0, tv: 1, webcam: 2 };
+const CLASS_RANK: Readonly<Record<PlaceClass, number>> = { main: 0, tv: 1, webcam: 2, facebook: 3 };
 
 /** What the country watches now: the first live source of its main event. */
 export function currentMain<S extends PlacedSource>(sources: readonly S[], group: readonly LiveEvent[]): S | undefined {
@@ -83,7 +85,6 @@ export function placeFor<S extends PlacedSource>(ask: PlaceRequest, sources: rea
   if (!event) return NO;
   const cls = classOf(ask.order);
   const active = sources.filter(holds);
-  if (ask.platform === 'facebook' && active.some((s) => s.platform === 'facebook')) return NO;
   const frozen = Math.abs(now - event.moment) <= cfg.mainFreezeMs ? currentMain(sources, group) : undefined;
   const mayGo = (s: S) => s !== frozen && !ctx.byHand.has(s.sourceId);
   const out: S[] = [];
@@ -91,9 +92,11 @@ export function placeFor<S extends PlacedSource>(ask: PlaceRequest, sources: rea
   // The city's own places.
   const key = ask.city?.key ?? null;
   const there = active.filter((s) => (s.city?.key ?? null) === key && (key !== null || s.eventId === ask.eventId));
+  const facebook = ask.platform === 'facebook' || cls === 'facebook';
+  if (facebook && (active.some((s) => s.platform === 'facebook') || there.some((s) => classOf(s.order) === 'main'))) return NO;
   const peers = there.filter((s) => classOf(s.order) === cls);
   if (peers.length >= shareOf(ask.order, cfg)) {
-    if (cls !== 'main' || ask.platform === 'facebook') return NO;
+    if (cls !== 'main') return NO;
     const mine = standing(ask.order);
     if (peers.some((s) => standing(s.order) <= mine && !ctx.byHand.has(s.sourceId))) return NO;
     // Only the owner's own stand there: a listed celebration comes beside them, a stranger's does not.

@@ -217,6 +217,8 @@ async function replaceSource(deps: LiveActionsDeps, t: Tx, actor: Actor, eventId
   const own = await deps.store.sources({ eventIds: [eventId] }, t);
   if (own.length === 0 && !(await deps.events.events()).some((e) => e.eventId === eventId)) return refuse('not-found');
   const source = any ?? null;
+  // A YouTube id in a Facebook source would never be checked: the video gets a source of its own.
+  if (source?.platform === 'facebook') return refuse('invalid', 'facebook-source');
   if (source && source.videoId === videoId && source.status === 'possible' && !source.override && !source.dead) return { ok: true, version: state.version, changed: false };
   if (source) {
     // The edited source becomes active (dead cleared): the other active ones must leave room for it (AC-23).

@@ -17,11 +17,12 @@
  *   at the previous pass's time, so time alone also counts as a change (−5 min rule AC-28, long news, retention); any
  *   change bumps `live-state.version` in the same transaction and publishes ONE `live.changed` (AC-5).
  * - No fresh check for longer than `staleMs`: `live/statuses-stale` `page` for an open window, `log` outside (AC-36).
+ * A Facebook source (SPEC-21b) is never asked about: every cycle writes what the clock says of it (`facebookCheck`).
  * Logs and alarms carry codes and counts only: never an id list or a key.
  */
 import type { StreamChain } from '@time2fest/contracts';
 import type { CorrectionReader } from '../corrections/ports';
-import { publicChain, type StoredSource } from '../domain/live/chain';
+import { facebookStatus, publicChain, type StoredSource } from '../domain/live/chain';
 import type { LiveConfig } from '../domain/live/config';
 import { liveEventOf, openWindowEvents, windowOf, type LiveEvent } from '../domain/live/moment';
 import { allow, chargeCalls, markExceeded as markExceededState, quotaDay, staleLevel, type CallerContext, type QuotaClass, type QuotaState } from '../domain/live/quota';
@@ -131,6 +132,17 @@ export function checkOf(source: LiveSource, item: YoutubeVideoState | undefined,
       ? { status: outcome.status, ...(outcome.startsAt ? { startsAt: Date.parse(outcome.startsAt) } : {}), dead: false, deadReason: null }
       : { status: asStreamStatus(source.status), dead: true, deadReason: outcome.reason };
   return check;
+}
+
+/**
+ * What the clock says of a Facebook source, or `null` = nothing new. It dies at the end of the event's window and never
+ * before: a broken Facebook live stays on the site until the owner takes it off.
+ */
+export function facebookCheck(source: LiveSource, event: LiveEvent | undefined, now: number, cfg: LiveConfig): SourceCheck | null {
+  if (source.platform !== 'facebook' || !event) return null;
+  const status = facebookStatus(source, event, now, cfg);
+  if (status ? source.status === status && source.dead !== true : source.dead === true) return null;
+  return { sourceId: source.sourceId, youtube: null, verdict: { status: status ?? asStreamStatus(source.status), dead: status === null, deadReason: status === null ? 'ended' : null } };
 }
 
 /** Does the answer disagree with the override (AC-9: one line)? */
@@ -356,6 +368,11 @@ export function createLivePoller(deps: LivePollerDeps): LivePoller {
         checksFor([s], new Map([[s.videoId ?? '', item]]), now)[0] ?? checkOf(s, item, now, cfg),
       );
       checks.push(...retention.checks);
+    }
+
+    if (cycle) {
+      const byId = new Map(evts.map((e) => [e.eventId, e]));
+      checks.push(...sources.flatMap((s) => facebookCheck(s, byId.get(s.eventId), now, cfg) ?? []));
     }
 
     const result = await commit(evts, sources, checks, now);

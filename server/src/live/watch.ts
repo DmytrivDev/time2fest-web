@@ -22,7 +22,7 @@
  * bucket until the quota-day boundary (AC-30) — the queue is never touched by it. Logs and alarms carry codes and
  * counts only.
  */
-import { PUSH_ONLY_PRIORITY, VIDEO_ID_PATTERN } from '@time2fest/contracts';
+import { isFacebookId, PUSH_ONLY_PRIORITY, VIDEO_ID_PATTERN } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
 import { isCelebration, isReserve, orderIn, transition } from '../domain/live/candidates';
 import { autoEvent, autopilotMayTouch, isNewYearTitle, isTrusted, seasonYearsOf, suggestEvent, WEBCAM_KIND, worthRecheck } from '../domain/live/autopilot';
@@ -173,7 +173,8 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
 
   /** The waiting candidates and the channels that show them (a few of the thousands we follow). */
   async function waitingNow(): Promise<{ waiting: StoredCandidate[]; byId: Map<string, StoredStreamChannel> }> {
-    const waiting = await deps.streams.candidates({ states: ['new', 'proposed'] });
+    // A Facebook live is the owner's alone: no check, no rank, no autopilot.
+    const waiting = (await deps.streams.candidates({ states: ['new', 'proposed'] })).filter((c) => !isFacebookId(c.videoId));
     const ids = [...new Set(waiting.map((c) => c.channelId).filter((id): id is string => id !== null))];
     const rows = ids.length ? await deps.streams.channels({ channelIds: ids }) : [];
     return { waiting, byId: new Map(rows.map((c) => [c.channelId, c])) };
@@ -351,7 +352,7 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     let now: number;
     // Lawful search (AC-28, AC-29).
     const live = await deps.streams.candidates({ states: [...LIVE_QUEUE] });
-    const liveEvents = new Set(live.map((c) => c.eventId).filter((e): e is string => !!e));
+    const liveEvents = new Set(live.filter((c) => !isFacebookId(c.videoId)).map((c) => c.eventId).filter((e): e is string => !!e));
     for (const c of channels) {
       if (c.state !== 'watched') continue;
       now = deps.clock.now();

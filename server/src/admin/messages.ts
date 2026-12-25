@@ -281,9 +281,9 @@ export const STREAMS_TEXT = {
   nextPage: 'Далі',
   firstPage: 'На початок',
   addChannel: 'Додати канал',
-  addCandidate: 'Додати за videoId чи channelId',
-  idLabel: 'videoId або channelId',
-  eventOptional: 'Подія (необов’язково)',
+  addCandidate: 'Додати за videoId, channelId чи адресою Facebook',
+  idLabel: 'videoId, channelId або адреса ефіру Facebook',
+  eventOptional: 'Подія (для Facebook обов’язкова)',
   noEvent: 'без події',
   zonesHint: 'Пояси через кому',
   add: 'Додати',
@@ -294,7 +294,9 @@ export const STREAMS_TEXT = {
   reasonLabel: 'Причина (обов’язкова, до 200 символів)',
   reasonOptional: 'Причина (необов’язково)',
   reasonRequired: 'Вкажіть причину.',
-  idRequired: 'Вкажіть videoId (11 символів) або channelId (UC…, 24 символи).',
+  idRequired: 'Вкажіть videoId (11 символів), channelId (UC…, 24 символи) або адресу ефіру Facebook.',
+  facebook: 'Facebook',
+  facebookNote: 'Facebook: чи йде ефір, сервер не бачить і обриву не помітить. На сайті він стоїть до кінця вікна події, поки його не знімуть.',
   approveChannel: 'Погодити канал',
   approveFor: 'Погодити для події',
   pickEvent: 'Оберіть подію.',
@@ -337,6 +339,12 @@ export const STREAMS_TEXT = {
     limit: 'Досягнуто ліміту (каналів під наглядом чи квоти).',
     unavailable: 'Сервіс зараз недоступний, спробуйте пізніше.',
   } as Record<string, string>,
+  /** By `error.reason`, more exact than the code. */
+  reasons: {
+    'facebook-short-link': 'Коротке посилання fb.watch не показує, яке це відео. Відкрийте його й скопіюйте повну адресу facebook.com/…/videos/….',
+    'facebook-not-video': 'Це не адреса відео чи ефіру Facebook. Потрібна facebook.com/<сторінка>/videos/<номер> або facebook.com/watch/?v=<номер>.',
+    facebook: 'На цю північ у країні вже є ефір з Facebook. Спершу зніміть його.',
+  } as Record<string, string>,
   agentKey: {
     title: 'Ключ агента пошуку',
     none: 'Запису агента пошуку ще немає. Створіть його в «Адміністратори»: «Створити», роль «stream-agent» (без входу паролем), потім поверніться сюди й видайте ключ.',
@@ -360,7 +368,8 @@ export const STREAMS_TEXT = {
 
 /** The Ukrainian text of a refusal of `/cms-api/streams/*` (by `error.code`; never the raw payload). */
 export function streamsReasonText(body: unknown): string {
-  const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
+  const { code, reason } = (body as { error?: { code?: unknown; reason?: unknown } } | null)?.error ?? {};
+  if (typeof reason === 'string' && STREAMS_TEXT.reasons[reason]) return STREAMS_TEXT.reasons[reason] as string;
   return typeof code === 'string' && STREAMS_TEXT.codes[code] ? (STREAMS_TEXT.codes[code] as string) : STREAMS_TEXT.failed;
 }
 
@@ -384,6 +393,12 @@ export const REVIEW_TEXT = {
   verdict: { fit: 'підходить', not: 'не підходить', unsure: 'не певен' } as Record<string, string>,
   picture: { frame: '', cover: 'це обкладинка, не кадр', unclear: 'не ясно, чи це кадр' } as Record<string, string>,
   state: { approved: 'На сайті', active: 'На сайті', rejected: 'Не беремо' } as Record<string, string>,
+  facebook: 'Facebook: чи йде ефір, сервер не бачить і обриву не помітить. Відкрий і подивись.',
+  openFacebook: 'Відкрити Facebook',
+  clockGuess: 'Перевір пояс: місто не з нашого списку.',
+  doubt: 'Зараз на сайті, але Claude проти.',
+  takeOff: 'Зняти',
+  leave: 'Лишити',
   byJudge: { approved: 'На сайт поставив Claude', active: 'На сайт поставив Claude', rejected: 'Claude відхилив' } as Record<string, string>,
   decided: 'Щойно вирішено',
   decider: 'Хто вирішує',

@@ -24,6 +24,7 @@ import { resolveActor } from '../audit/journal';
 import type { Deps } from '../endpoints/types';
 import {
   addCandidates,
+  addFacebook,
   addChannel,
   approveCandidate,
   approveChannel,
@@ -110,6 +111,10 @@ export async function applyStreamsAction(deps: SourcesDeps, req: PayloadRequest,
       return approveChannel(deps, { channelId: body.channelId, actor });
     case 'candidate-add': {
       const eventId = body.eventId !== undefined ? { eventId: body.eventId } : {};
+      if ('facebookUrl' in body) {
+        const facebook = await addFacebook(deps, { url: body.facebookUrl, eventId: body.eventId, actor });
+        return facebook.ok ? { ok: true, value: facebook.value[0] ?? null } : facebook;
+      }
       if ('channelId' in body) return addChannel(deps, { channelId: body.channelId, actor, ...eventId });
       const added = await addCandidates(deps, { videoIds: [body.videoId], origin: 'owner', actor, ...eventId });
       return added.ok ? { ok: true, value: added.value[0] ?? null } : added;

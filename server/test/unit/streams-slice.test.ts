@@ -141,7 +141,7 @@ describe('StreamsView', () => {
     const out = html();
     expect(out).toContain('data-testid="streams-channel-add"');
     expect(out).toContain('data-testid="streams-candidate-add"');
-    expect(out).toContain('Додати за videoId чи channelId');
+    expect(out).toContain('Додати за videoId, channelId чи адресою Facebook');
     expect(out.match(/data-testid="streams-quota-/g)).toHaveLength(3);
     expect(out).toContain('Перевірка кандидатів: 30 / 300 (10%)');
     expect(out).toContain('Пошук: 2 / 100 (2%)');

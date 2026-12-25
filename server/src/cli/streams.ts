@@ -12,13 +12,14 @@
  *   reject <videoId> --reason <text>
  *   undo <videoId>                       takes a published video off; the autopilot never puts it back
  *   add <videoId> [<eventId>]            a link the owner gave
+ * A Facebook live has the id `fb:<number>` here; it is added in the admin or by the search agent.
  *
  * Output: JSON lines. Exit codes: 0 done, 2 refused, 1 failed. No environment value and no error message is printed.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREAMS_DECIDERS, STREAMS_MODES, VIDEO_ID_PATTERN, type StreamsDecider, type StreamsMode } from '@time2fest/contracts';
+import { STREAMS_DECIDERS, STREAMS_MODES, CANDIDATE_ID_PATTERN, VIDEO_ID_PATTERN, type StreamsDecider, type StreamsMode } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
 import { isNewYearTitle, seasonYearsOf } from '../domain/live/autopilot';
 import { addCandidates, approveCandidate, rejectCandidate, setStreamsDecider, setStreamsMode, undoApproval, type SourcesDeps, type SourcesResult } from '../live/sources';
@@ -56,7 +57,7 @@ export function parseStreamsArgs(argv: readonly string[]): { ok: true; command: 
   }
   if (cmd === 'queue') return argv.length === 1 || (a === '--all' && argv.length === 2) ? { ok: true, command: { cmd, all: a === '--all' } } : bad('unknown argument');
   if (cmd !== 'approve' && cmd !== 'reject' && cmd !== 'undo' && cmd !== 'add') return bad('unknown command');
-  if (a === undefined || !VIDEO_ID_PATTERN.test(a)) return bad('a videoId is 11 characters');
+  if (a === undefined || !(cmd === 'add' ? VIDEO_ID_PATTERN : CANDIDATE_ID_PATTERN).test(a)) return bad('a videoId is 11 characters');
   if (cmd === 'undo') return argv.length === 2 ? { ok: true, command: { cmd, videoId: a } } : bad('unknown argument');
   if (cmd === 'reject') {
     const reason = rest.join(' ').trim();

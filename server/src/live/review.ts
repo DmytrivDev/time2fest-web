@@ -11,17 +11,18 @@
  * The mode `off`: nothing is judged or asked. Without Telegram or a judge the rest goes on (the admin queue too).
  * Logs and alarms carry codes and counts only.
  */
+import { isFacebookId } from '@time2fest/contracts';
 import type { ReviewOpinion, ReviewQueueValue } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
 import { autopilotMayTouch } from '../domain/live/autopilot';
 import type { LiveEvent } from '../domain/live/moment';
 import { quotaDay } from '../domain/live/quota';
-import { claimed, judgeWaitMs, REVIEW_DEFAULTS, withinAskLimits } from '../domain/live/review';
-import { agentItem, applyVerdict, claimForJudge, decideByOwner, itemsForJudge, loadPlan, nearestFirst, releaseClaim, saveReview, type LoadedPlan, type ReviewDeps, type ReviewPlace } from './reviewDecide';
+import { claimed, isCheck, judgeWaitMs, REVIEW_DEFAULTS, withinAskLimits } from '../domain/live/review';
+import { agentItem, applyVerdict, claimForJudge, decideByOwner, doubted, itemsForJudge, loadPlan, nearestFirst, releaseClaim, saveReview, type LoadedPlan, type ReviewDeps, type ReviewPlace } from './reviewDecide';
 import { cardMessage, digestOf, groupMessage, parseCallback, plainLine, REFUSAL_TEXT, sameEvent, type CardContext } from './reviewMessages';
 import type { LiveLease, StoredCandidate } from './ports';
 import type { ApiJudge, FireJudge, PictureSource, ReviewPicture, ReviewTelegram, TelegramTap } from './reviewPorts';
-import { recheckCandidates } from './sources';
+import { clockGuesses, recheckCandidates } from './sources';
 
 export const LIVE_REVIEW_LEASE = 'live-review';
 export const REVIEW_PASS_MS = 10_000;
@@ -109,6 +110,8 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
     const at = wall();
     const wanted = (await itemsForJudge(deps, events, loaded)).filter((c) => (firedFor.get(c.videoId) ?? 0) <= at);
     if (!wanted.length || at < fireNotBefore || at - lastFireAt < r.fireEveryMs) return 0;
+    // Only checks after the autopilot: no waiting video needs them, so they do not spend the starts of an hour.
+    if (wanted.every(isCheck) && wanted.length < r.claimMax && at - lastFireAt < r.checkFireEveryMs) return 0;
     const urgent = wanted.some((c) => (events.get(c.eventId ?? '')?.moment ?? Infinity) - now < r.urgentMs);
     const waited = Math.max(...wanted.map((c) => now - (seen.get(c.videoId) ?? now)));
     // A re-look has no question behind it, so it never waits for a batch.
@@ -167,7 +170,7 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
 
   // ---- Telegram ----
 
-  const contextOf = (places: ReadonlyMap<string, ReviewPlace>, event: LiveEvent, at: number): CardContext => ({ place: places.get(event.eventId), moment: event.moment, at, taps, adminUrl: deps.adminUrl });
+  const contextOf = (places: ReadonlyMap<string, ReviewPlace>, event: LiveEvent, at: number, clockGuess: boolean): CardContext => ({ clockGuess, place: places.get(event.eventId), moment: event.moment, at, taps, adminUrl: deps.adminUrl });
 
   /** Sends with the pace; `null` = not sent, the pass stops sending. */
   async function paced(m: Parameters<ReviewTelegram['send']>[1], silent: boolean): Promise<number | null> {
@@ -183,11 +186,11 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
     return null;
   }
 
-  async function show(c: StoredCandidate, event: LiveEvent, places: ReadonlyMap<string, ReviewPlace>): Promise<boolean> {
+  async function show(c: StoredCandidate, event: LiveEvent, places: ReadonlyMap<string, ReviewPlace>, clockGuess: boolean): Promise<boolean> {
     const t = deps.telegram;
     const msg = c.review?.msg;
     if (!t || !msg) return false;
-    const m = cardMessage(c, contextOf(places, event, c.askedAt ?? deps.clock.now()));
+    const m = cardMessage(c, contextOf(places, event, c.askedAt ?? deps.clock.now(), clockGuess));
     const shown = digestOf(m);
     if (shown === msg.shown) return false;
     const edited = await t.api.edit(t.chatId, msg.id, m);
@@ -206,10 +209,12 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
     const now = deps.clock.now();
     const eventOf = (c: StoredCandidate) => events.get(c.eventId ?? '');
     const touched = await deps.streams.candidates({ reviewed: true });
+    const known = [...events.values()];
+    const shownGuesses = await clockGuesses(deps, touched.filter((c) => c.review?.msg), known);
     for (const c of touched) {
       const event = eventOf(c);
       if (!c.review?.msg || !event || now > event.moment + EDIT_AFTER_MS || wall() < sendNotBefore) continue;
-      if (await show(c, event, places)) {
+      if (await show(c, event, places, shownGuesses.has(c.videoId))) {
         out.edited += 1;
         await sleep(EDIT_PACE_MS);
       }
@@ -222,16 +227,21 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
       const rv = c.review;
       return rv?.acted !== undefined && (!rv.msg || rv.acted === 'removed') && (rv.actedAt ?? 0) > (c.askedAt ?? -Infinity);
     };
+    /** What the owner is asked to take off or leave (setting «сам»). */
+    const unsettled = (c: StoredCandidate) => doubted(c) && (c.review?.doubt ?? 0) > (c.askedAt ?? -Infinity);
+    const doubts = touched.filter((c) => eventOf(c) && unsettled(c) && now <= (eventOf(c) as LiveEvent).moment + deps.cfg.windowAfterMs);
     const told = touched.filter((c) => eventOf(c) && untold(c) && now <= (eventOf(c) as LiveEvent).moment + EDIT_AFTER_MS);
     // The judge may have published or rejected some a moment ago: the plan is read again.
     const { plan, sourcesOf } = await loadPlan(deps, events);
     const ready = (c: StoredCandidate) => {
       if (!autopilotMayTouch(c.stateChangedBy)) return false;
-      const wait = c.review?.opinion || !judgeUp() ? 0 : judgeWaitMs((eventOf(c) as LiveEvent).moment - now, r);
+      const wait = c.review?.opinion || isFacebookId(c.videoId) || !judgeUp() ? 0 : judgeWaitMs((eventOf(c) as LiveEvent).moment - now, r);
       return now - (seen.get(c.videoId) ?? now) >= wait;
     };
     const asked = withinAskLimits(plan, ready, { events, sourcesOf }, r);
+    const guesses = await clockGuesses(deps, asked, known);
     for (const [rows, quiet] of [
+      [doubts.sort(nearestFirst(events, now)), silent],
       [asked, silent],
       [told.sort(nearestFirst(events, now)), true],
     ] as const) {
@@ -246,8 +256,8 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
       for (const { videoId } of sorted) {
         // Several seconds may have passed: the owner may have decided in the admin meanwhile.
         const [c] = await deps.streams.candidates({ videoIds: [videoId] });
-        if (!c || !(unasked(c) || untold(c))) continue;
-        const m = cardMessage(c, contextOf(places, eventOf(c) as LiveEvent, now));
+        if (!c || !(unasked(c) || untold(c) || unsettled(c))) continue;
+        const m = cardMessage(c, contextOf(places, eventOf(c) as LiveEvent, now, guesses.has(videoId)));
         const id = await paced(m, quiet);
         if (id === null) return out;
         out.sent += 1;
@@ -274,7 +284,7 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
     if (after && event) {
       // The tapped message shows the result, also when it is an older one than the stored.
       const own = after.review?.msg?.id === tap.messageId ? after : { ...after, review: { ...after.review, msg: { id: tap.messageId, shown: '' } } };
-      await show(own, event, await deps.places());
+      await show(own, event, await deps.places(), (await clockGuesses(deps, [after], await deps.events.events())).has(after.videoId));
     }
     return result.ok;
   }
@@ -298,7 +308,7 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
           for (const c of due) if (!seen.has(c.videoId)) seen.set(c.videoId, now);
           for (const id of pictures.keys()) if (!seen.has(id) && now - (pictures.get(id)?.at ?? 0) > EDIT_AFTER_MS) pictures.delete(id);
           for (const [id, until] of firedFor) if (until <= wall()) firedFor.delete(id);
-          const stale = due.filter((c) => c.askedAt == null && !claimed(c, now) && now - (c.ytFetchedAt ?? 0) > deps.cfg.candidateFreshMs);
+          const stale = due.filter((c) => !isFacebookId(c.videoId) && c.askedAt == null && !claimed(c, now) && now - (c.ytFetchedAt ?? 0) > deps.cfg.candidateFreshMs);
           const check = stale
             .filter((c) => wall() - (checkedAt.get(c.videoId) ?? -Infinity) >= RECHECK_PACE_MS)
             .slice(0, deps.cfg.batchSize)

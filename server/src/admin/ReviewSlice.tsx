@@ -30,26 +30,46 @@ function Card({ card, now, busy, error, marked, onTap }: { card: ReviewCard; now
   const o = card.opinion;
   return (
     <article ref={ref} className={`t2f-review__card${marked ? ' is-marked' : ''}`} data-testid={`review-${card.videoId}`} data-state={card.state}>
-      <a className="t2f-review__pic" href={`https://www.youtube.com/watch?v=${card.videoId}`} target="_blank" rel="noreferrer">
-        <img src={`https://i.ytimg.com/vi/${card.videoId}/hqdefault${card.live ? '_live' : ''}.jpg`} alt="" loading="lazy" referrerPolicy="no-referrer" />
-      </a>
+      {card.facebookUrl ? null : (
+        <a className="t2f-review__pic" href={`https://www.youtube.com/watch?v=${card.videoId}`} target="_blank" rel="noreferrer">
+          <img src={`https://i.ytimg.com/vi/${card.videoId}/hqdefault${card.live ? '_live' : ''}.jpg`} alt="" loading="lazy" referrerPolicy="no-referrer" />
+        </a>
+      )}
       <div className="t2f-review__body">
         <p className="t2f-review__place">
           {flag(card.countryIso)} {card.place}
         </p>
         <p className="t2f-review__time">{left > 0 ? T.toMidnight(span(left)) : T.afterMidnight(span(-left))}</p>
         <p className="t2f-review__title">{card.title ?? T.noTitle}</p>
-        <p className="t2f-review__meta">{[card.channel, air, card.viewers ? T.viewers(card.viewers) : ''].filter(Boolean).join(' · ')}</p>
+        <p className="t2f-review__meta">{[card.channel, card.facebookUrl ? '' : air, card.viewers ? T.viewers(card.viewers) : ''].filter(Boolean).join(' · ')}</p>
+        {card.facebookUrl ? (
+          <p>
+            {T.facebook}{' '}
+            <a href={card.facebookUrl} target="_blank" rel="noreferrer">
+              {T.openFacebook}
+            </a>
+          </p>
+        ) : null}
+        {waiting && card.clockGuess ? <p className="t2f-review__opinion">{T.clockGuess}</p> : null}
         {o ? (
           <p className="t2f-review__opinion" data-verdict={o.verdict}>
             {`Claude: ${[`${T.verdict[o.verdict]}, ${Math.round(o.confidence * 100)} %`, o.shows, T.picture[o.picture]].filter(Boolean).join(' - ')}`}
           </p>
         ) : null}
-        {waiting ? null : <p className="t2f-review__result">{(card.byJudge ? T.byJudge : T.state)[card.state]}</p>}
+        {waiting ? null : <p className="t2f-review__result">{card.doubt ? T.doubt : (card.byJudge ? T.byJudge : T.state)[card.state]}</p>}
         {card.replaced ? <p>{T.replaced(card.replaced)}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         <div className="t2f-review__acts">
-          {waiting ? (
+          {card.doubt ? (
+            <>
+              <button type="button" className="t2f-btn--primary" disabled={busy} onClick={() => onTap('no')}>
+                {T.takeOff}
+              </button>
+              <button type="button" disabled={busy} onClick={() => onTap('yes')}>
+                {T.leave}
+              </button>
+            </>
+          ) : waiting ? (
             <>
               <button type="button" className="t2f-btn--primary" disabled={busy} onClick={() => onTap('yes')}>
                 {T.yes}

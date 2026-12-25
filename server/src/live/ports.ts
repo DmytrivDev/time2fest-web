@@ -116,10 +116,12 @@ export interface SourceEdit {
   adminEditedAt?: number;
 }
 
-/** A source added by the owner (replace by videoId, AC-55): a `youtube` source, unverified. */
+/** A source added by the owner (replace by videoId, AC-55): unverified. */
 export interface NewSource {
   sourceId: string;
   eventId: string;
+  /** Absent = `youtube`. */
+  platform?: 'youtube' | 'facebook';
   videoId: string;
   order: number;
   status: string;
@@ -223,6 +225,7 @@ export interface LiveLease {
 
 /** A `stream-candidates` row as the sources services read it (times as epoch ms). */
 export interface StoredCandidate {
+  /** The YouTube id, or `fb:<number>` of a Facebook live (`isFacebookId`): that one never goes into a YouTube call. */
   videoId: string;
   channelId: string | null;
   foundBy: FoundBy[];

@@ -3,10 +3,11 @@
  * title, a channel name) goes as plain text without control characters, cut short. Short dashes only.
  */
 import { createHash } from 'node:crypto';
+import { isFacebookId, streamPageUrl } from '@time2fest/contracts';
 import type { ReviewChoice, ReviewRefusal } from '@time2fest/contracts';
 import type { ReviewRecord } from '../domain/live/review';
 import type { StoredCandidate } from './ports';
-import { placeName, type ReviewPlace } from './reviewDecide';
+import { doubted, placeName, type ReviewPlace } from './reviewDecide';
 
 export interface Button {
   text: string;
@@ -37,7 +38,7 @@ export const flagOf = (iso: string): string => (/^[A-Z]{2}$/.test(iso) ? String.
 
 const eventTag = (eventId: string) => createHash('sha256').update(eventId).digest('hex').slice(0, 10);
 const LETTER: Record<ReviewChoice, string> = { yes: 'y', no: 'n', undo: 'u' };
-const DATA = /^sr1:([ynu]):([A-Za-z0-9_-]{11}):([0-9a-f]{10})$/;
+const DATA = /^sr1:([ynu]):([A-Za-z0-9_-]{11}|fb:\d{6,20}):([0-9a-f]{10})$/;
 
 export const callbackData = (choice: ReviewChoice, videoId: string, eventId: string): string => `sr1:${LETTER[choice]}:${videoId}:${eventTag(eventId)}`;
 export function parseCallback(data: unknown): { choice: ReviewChoice; videoId: string; tag: string } | null {
@@ -76,6 +77,7 @@ export function opinionLine(review: ReviewRecord | null | undefined): string | n
 
 function stateLine(c: StoredCandidate): string | null {
   const acted = c.review?.acted;
+  if (doubted(c)) return '❓ Зараз на сайті, але Claude проти';
   if (c.state === 'approved' || c.state === 'active') return acted === 'published' ? '✅ На сайті - поставив Claude' : '✅ На сайті';
   if (c.state === 'rejected') {
     if (acted === 'removed') return '✖️ Claude зняв із сайту';
@@ -93,16 +95,26 @@ export interface CardContext {
   /** Buttons work in a private chat with the owner only. */
   taps: boolean;
   adminUrl: string | null;
+  /** The event is a guess of the city's clock. */
+  clockGuess?: boolean;
 }
 
-const adminButton = (adminUrl: string | null, videoId?: string): Button[] => (adminUrl ? [{ text: 'Відкрити в адмінці', url: videoId ? `${adminUrl}&video=${videoId}` : adminUrl }] : []);
+/** Said wherever the owner decides about such a video (Telegram; the admin has its own copy). */
+export const FACEBOOK_LINE = 'Facebook: чи йде ефір, сервер не бачить і обриву не помітить. Відкрий і подивись.';
+export const CLOCK_LINE = '⚠️ Перевір пояс: місто не з нашого списку.';
+
+const adminButton = (adminUrl: string | null, videoId?: string): Button[] => (adminUrl ? [{ text: 'Відкрити в адмінці', url: videoId ? `${adminUrl}&video=${encodeURIComponent(videoId)}` : adminUrl }] : []);
 
 /** The message of one video in its present state. */
 export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
   const eventId = c.eventId ?? '';
-  const url = `https://www.youtube.com/watch?v=${c.videoId}`;
+  const url = streamPageUrl(c.videoId);
+  const facebook = isFacebookId(c.videoId);
+  const waiting = c.state === 'proposed';
   const onAir = c.startedAt && c.startedAt <= ctx.at ? `в ефірі ${duration(ctx.at - c.startedAt)}` : c.liveBroadcastContent === 'live' ? 'в ефірі' : 'ще не почалась';
-  const channel = c.channelTitle ? `Канал: ${plainLine(c.channelTitle, CHANNEL_MAX)} · ` : '';
+  const name = c.channelTitle ? plainLine(c.channelTitle, CHANNEL_MAX) : '';
+  const channel = name ? `Канал: ${name} · ` : '';
+  const starts = c.scheduledStartTime && c.scheduledStartTime > ctx.at ? `Початок за ${duration(c.scheduledStartTime - ctx.at)}` : null;
   const refusal = c.review?.refusal;
   const lines = [
     stateLine(c),
@@ -110,7 +122,9 @@ export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
     midnightLine(ctx.moment, ctx.at),
     '',
     c.title ? plainLine(c.title, TITLE_MAX) : null,
-    `${channel}${onAir}${c.viewers ? ` · дивляться ${c.viewers}` : ''}`,
+    facebook ? [name ? `Сторінка: ${name}` : null, starts].filter(Boolean).join(' · ') || null : `${channel}${onAir}${c.viewers ? ` · дивляться ${c.viewers}` : ''}`,
+    facebook ? FACEBOOK_LINE : null,
+    waiting && ctx.clockGuess ? CLOCK_LINE : null,
     opinionLine(c.review),
     c.review?.replaced ? `Замість «${plainLine(c.review.replaced, TITLE_MAX)}» - місць більше не було.` : null,
     refusal ? `⚠️ ${REFUSAL_TEXT[refusal]}` : null,
@@ -119,6 +133,8 @@ export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
   const tap = (choice: ReviewChoice, text: string): Button => ({ text, data: callbackData(choice, c.videoId, eventId) });
   const row: Button[] = !ctx.taps
     ? []
+    : doubted(c)
+      ? [tap('no', '✖️ Зняти'), tap('yes', 'Лишити')]
     : c.state === 'proposed'
       ? [tap('yes', '✅ На сайт'), tap('no', '✖️ Ні')]
       : c.state === 'approved' || c.state === 'active'
@@ -128,7 +144,7 @@ export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
           : c.state === 'rejected' && c.reason === 'claude'
             ? [tap('yes', 'Все одно на сайт')]
             : [];
-  return { text: lines.filter((l) => l !== null).join('\n'), buttons: [row, adminButton(ctx.adminUrl, c.videoId)].filter((r) => r.length), preview: url };
+  return { text: lines.filter((l) => l !== null).join('\n'), buttons: [row, adminButton(ctx.adminUrl, c.videoId)].filter((r) => r.length), ...(facebook ? {} : { preview: url }) };
 }
 
 /** Many at once: one message with the link to the queue. */
@@ -136,7 +152,7 @@ export function groupMessage(rows: readonly { c: StoredCandidate; place: ReviewP
   const line = ({ c, place, moment }: (typeof rows)[number]) =>
     `${stateLine(c) ?? '❔'} ${flagOf(place?.iso ?? '')} ${placeName(place, c)} - ${midnightLine(moment, at).toLowerCase()}`;
   const more = rows.length - GROUP_LINES;
-  const waiting = rows.filter((r) => r.c.state === 'proposed').length;
+  const waiting = rows.filter((r) => r.c.state === 'proposed' || doubted(r.c)).length;
   const head = waiting ? `Чекають твого рішення: ${waiting}` : `Claude вирішив сам: ${rows.length}`;
   return { text: [head, '', ...rows.slice(0, GROUP_LINES).map(line), ...(more > 0 ? [`і ще ${more}`] : [])].join('\n'), buttons: [adminButton(adminUrl)].filter((r) => r.length) };
 }

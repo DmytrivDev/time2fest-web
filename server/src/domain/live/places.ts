@@ -170,6 +170,9 @@ export function eventsNamed<E extends PlaceEvent>(title: string, events: readonl
   return events.filter((e) => cityPattern(citySlugOf(e.eventId))?.test(t));
 }
 
+/** Is the text one of the big cities we know to keep the clock of this event? */
+export const nearNamed = (text: string, event: Pick<PlaceEvent, 'eventId'>): boolean => nearPattern(citySlugOf(event.eventId))?.test(cityText(text)) ?? false;
+
 // ---- countries ----
 
 const LANGUAGES = [

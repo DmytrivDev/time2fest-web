@@ -1,7 +1,7 @@
 /**
  * «Джерела» view (SPEC-21a AC-20): pure props → markup. Channels with blacklist toggle, approve and edit; the candidate
  * queue with state / event filters and per-candidate approve (default event preselected, any season event selectable),
- * reject with a reason, requeue; the quota line; the forms "додати канал" and "додати за videoId чи channelId".
+ * reject with a reason, requeue; the quota line; the forms "додати канал" and "додати за videoId, channelId чи адресою Facebook".
  * Forms are uncontrolled: a submit reads its fields and hands one `StreamsActionBody` to `onAction`. Agent `note` and
  * every name are rendered as text; the evidence link only when it is `https:`; YouTube links never pass a referrer.
  * Section «Ключ агента пошуку» (owner only, like the whole slice): per `stream-agent` record whether a key is active
@@ -17,6 +17,9 @@ import {
   STREAMS_MODES,
   STREAMS_NAME_MAX,
   STREAMS_REASON_MAX,
+  FACEBOOK_URL_MAX,
+  isFacebookId,
+  streamPageUrl,
   VIDEO_ID_PATTERN,
   type ChannelKind,
   type ChannelPriority,
@@ -122,7 +125,6 @@ export interface StreamsViewProps extends AgentKeyUi {
 }
 
 const REL = 'noopener noreferrer nofollow';
-const videoUrl = (id: string) => `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
 const channelUrl = (id: string) => `https://www.youtube.com/channel/${encodeURIComponent(id)}`;
 const httpsOnly = (u: string | null): string | null => {
   if (!u) return null;
@@ -265,12 +267,12 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
     return (
       <tr key={c.videoId} data-testid={`streams-candidate-${c.videoId}`}>
         <td>
-          <a href={videoUrl(c.videoId)} target="_blank" rel={REL}>
+          <a href={streamPageUrl(c.videoId)} target="_blank" rel={REL}>
             {c.title ?? c.videoId}
           </a>
           {c.auto ? <em data-testid={`streams-auto-${c.videoId}`}>{` · ${T.auto}`}</em> : null}
         </td>
-        <td>{c.channelName ?? c.channelId ?? T.noValue}</td>
+        <td title={isFacebookId(c.videoId) ? T.facebookNote : undefined}>{isFacebookId(c.videoId) ? T.facebook : (c.channelName ?? c.channelId ?? T.noValue)}</td>
         <td>{c.foundBy.map((f) => T.foundBy[f] ?? f).join(', ')}</td>
         <td>
           {T.state[c.state] ?? c.state}
@@ -396,13 +398,14 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
             const extra = eventId ? { eventId } : {};
             if (VIDEO_ID_PATTERN.test(id)) return { action: 'candidate-add', videoId: id, ...extra };
             if (CHANNEL_ID_PATTERN.test(id)) return { action: 'candidate-add', channelId: id, ...extra };
-            return T.idRequired;
+            if (!/^https?:\/\//i.test(id)) return T.idRequired;
+            return eventId ? { action: 'candidate-add', facebookUrl: id, eventId } : T.pickEvent;
           })}
         >
           <strong>{T.addCandidate}</strong>
           <label>
             {T.idLabel}
-            <input name="id" type="text" required maxLength={64} />
+            <input name="id" type="text" required maxLength={FACEBOOK_URL_MAX} />
           </label>
           <label>
             {T.eventOptional}
@@ -411,6 +414,7 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
             </select>
           </label>
           <button type="submit">{T.add}</button>
+          <p>{T.facebookNote}</p>
         </form>
         <div data-testid="streams-filters">
           <label>

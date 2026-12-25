@@ -41,9 +41,9 @@ describe('model (AC-8)', () => {
       expect(names.has(n), n).toBe(true);
     }
   });
-  it('accepts the four platforms in the model', () => {
+  it('accepts the platforms in the model', () => {
     const platform = streamSources.fields.find((f) => 'name' in f && f.name === 'platform');
-    expect(platform && 'options' in platform ? platform.options : []).toEqual(['youtube', 'iframe-official', 'hls', 'none']);
+    expect(platform && 'options' in platform ? platform.options : []).toEqual(['youtube', 'iframe-official', 'hls', 'none', 'facebook']);
   });
   it('serves only youtube: hls, iframe-official and none never reach the public chain', () => {
     for (const platform of ['hls', 'iframe-official', 'none'] as const) {

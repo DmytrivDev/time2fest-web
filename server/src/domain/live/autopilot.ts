@@ -9,6 +9,7 @@
  *   named and one event of the channel's own place (`eventIds`) does;
  * - the time fits that event: an announced start in `[moment − autoStartBefore; moment + autoStartAfter]`, or a stream
  *   that is live in `[moment − autoLiveBefore; moment + autoStartAfter]`.
+ * A city outside the catalog in a country of several clocks waits too: which midnight is its own is a guess (`clockGuess`).
  * A webcam channel (`kind: webcam`) is the reserve: a live video whose title fits `titleMatch`, always last in the chain.
  * A video of an unknown channel (or of a small local one, `isTrusted`) is never published here: it waits for a verdict
  * with the likeliest event (`suggestEvent`).
@@ -16,9 +17,8 @@
 import { PUSH_ONLY_PRIORITY, type StreamsMode } from '@time2fest/contracts';
 import type { LiveConfig } from './config';
 import type { LiveEvent } from './moment';
-import type { Cities } from './cities';
-import { isCatalogCity } from './cities';
-import { citySlugOf, pattern, placesNamed, plain, type PlaceEvent } from './places';
+import { cityOfVideo, isCatalogCity, type Cities, type City } from './cities';
+import { citySlugOf, nearNamed, pattern, placesNamed, plain, type PlaceEvent } from './places';
 
 /** The mode until the owner sets one: everything waits for a yes. */
 export const DEFAULT_STREAMS_MODE: StreamsMode = 'review';
@@ -158,6 +158,19 @@ function fitting<E extends PlaceEvent>(video: AutoVideo, channel: AutoChannel | 
   return { fit: list.filter((e) => timeFits(video, e.moment, now, cfg)), sure };
 }
 
+/**
+ * Is the event of a video a guess of its city's clock? The catalog's midnights of the country differ, and `city` is outside
+ * the catalog. Not a guess: a country whose other clocks are islands, a big city with a known clock, the channel's own place.
+ */
+export function clockGuess(city: City | null, eventId: string, events: readonly PlaceEvent[], ownEvents: readonly string[] = []): boolean {
+  const event = events.find((e) => e.eventId === eventId);
+  if (!city || !event?.country || MAINLAND[event.country]) return false;
+  const clocks = (list: readonly PlaceEvent[]) => new Set(list.map((e) => e.moment)).size;
+  if (clocks(events.filter((e) => !e.hidden && e.country === event.country)) < 2) return false;
+  if (ownEvents.includes(eventId) && clocks(events.filter((e) => ownEvents.includes(e.eventId))) === 1) return false;
+  return !nearNamed(Object.values(city.name).join(' | '), event);
+}
+
 /** The event a video of a watched channel is published for by itself, or `null` = it waits for the owner. */
 export function autoEvent(video: AutoVideo, channel: AutoChannel, events: readonly PlaceEvent[], now: number, cfg: LiveConfig, cities?: Cities): string | null {
   if (!isTrusted(channel) || !playable(video)) return null;
@@ -169,7 +182,9 @@ export function autoEvent(video: AutoVideo, channel: AutoChannel, events: readon
     return now <= event.moment + cfg.windowAfterMs ? event.eventId : null;
   }
   const { fit, sure } = fitting(video, channel, shown, now, cfg, cities);
-  return sure && fit.length === 1 && fit[0] ? fit[0].eventId : null;
+  const [event] = fit;
+  if (!sure || fit.length !== 1 || !event) return null;
+  return clockGuess(cityOfVideo(cities, [video.title, video.channelTitle], event, shown), event.eventId, shown, channel.eventIds) ? null : event.eventId;
 }
 
 /**

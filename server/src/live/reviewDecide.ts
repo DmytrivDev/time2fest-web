@@ -9,16 +9,18 @@
  *   owner's setting, and the publication passes the usual checks of `approveCandidate`.
  */
 import type { AgentGap, AgentGapsResponse, AgentReviewItem, CandidateState, ReviewCard, ReviewChoice, ReviewOpinion, ReviewQueueValue, ReviewRefusal } from '@time2fest/contracts';
-import { AGENT_GAPS_MAX, VIDEO_ID_PATTERN } from '@time2fest/contracts';
+import { AGENT_GAPS_MAX, CANDIDATE_ID_PATTERN, facebookUrl, isFacebookId } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
+import { autopilotMayTouch } from '../domain/live/autopilot';
 import { isCelebration, transition } from '../domain/live/candidates';
 import { cityByName, cityMissing } from '../domain/live/cities';
+import { PUSH_ONLY_ORDER, UNKNOWN_ORDER } from '../domain/live/config';
 import type { LiveEvent } from '../domain/live/moment';
 import { groupOf, placeFor } from '../domain/live/placeLimits';
-import { clearlyWrong, judgeAction, localTimeAt, relookMarks, REVIEW_DEFAULTS, reviewPlan, wantsLook, type ReviewPlanInput, type ReviewConfig, type ReviewRecord } from '../domain/live/review';
+import { clearlyWrong, isCheck, judgeAction, localTimeAt, relookMarks, REVIEW_DEFAULTS, reviewPlan, wantsLook, type ReviewPlanInput, type ReviewConfig, type ReviewRecord } from '../domain/live/review';
 import { journalCandidate } from './candidateJournal';
-import type { StoredCandidate, Tx } from './ports';
-import { approveCandidate, cityOf, firstOrder, placeContext, placesAt, proposeCandidate, recheckCandidates, rejectCandidate, requeueCandidate, revertApproval, tierOf, undoApproval, type SourcesDeps, type SourcesRefusal } from './sources';
+import type { LiveSource, StoredCandidate, Tx } from './ports';
+import { approveCandidate, clockGuesses, placeContext, placeRequestOf, placesAt, proposeCandidate, recheckCandidates, rejectCandidate, requeueCandidate, revertApproval, tierOf, undoApproval, type SourcesDeps, type SourcesRefusal } from './sources';
 
 /** The judge in the journal and in `stateChangedBy`. */
 export const CLAUDE_ACTOR: Actor = Object.freeze({ kind: 'system', id: 'claude', label: 'Claude' });
@@ -87,7 +89,7 @@ const refusalOf = (code: SourcesRefusal): ReviewRefusal => (code === 'chain-full
 
 /** The rest of a tap: the judge's mark goes, a refusal stays on the card. */
 async function settled(deps: SourcesDeps, videoId: string, result: DecideResult): Promise<DecideResult> {
-  await saveReview(deps, videoId, (have) => (result.ok ? { ...without(have, 'acted', 'actedAt', 'refusal', 'replaced'), ...(result.replaced !== undefined ? { replaced: result.replaced } : {}) } : { ...have, refusal: result.refusal }));
+  await saveReview(deps, videoId, (have) => (result.ok ? { ...without(have, 'acted', 'actedAt', 'refusal', 'replaced', 'check', 'doubt'), ...(result.replaced !== undefined ? { replaced: result.replaced } : {}) } : { ...have, refusal: result.refusal }));
   return result;
 }
 
@@ -101,7 +103,7 @@ async function backToWaiting(deps: SourcesDeps, c: StoredCandidate, eventId: str
 
 export async function decideByOwner(deps: ReviewDeps, input: { videoId: string; eventId: string; choice: ReviewChoice; actor: Actor }): Promise<DecideResult> {
   const { videoId, eventId, choice, actor } = input;
-  if (actor.kind !== 'owner' || !VIDEO_ID_PATTERN.test(videoId)) return { ok: false, refusal: 'failed' };
+  if (actor.kind !== 'owner' || !CANDIDATE_ID_PATTERN.test(videoId)) return { ok: false, refusal: 'failed' };
   const [c] = await deps.streams.candidates({ videoIds: [videoId] });
   if (!c) return { ok: false, refusal: 'not-found' };
   if (c.eventId !== eventId) return { ok: false, refusal: 'changed' };
@@ -110,6 +112,14 @@ export async function decideByOwner(deps: ReviewDeps, input: { videoId: string; 
   const refuse = (refusal: ReviewRefusal) => settled(deps, videoId, { ok: false, refusal });
   const onSite = c.state === 'approved' || c.state === 'active';
 
+  if (onSite && c.review?.doubt !== undefined && choice !== 'undo') {
+    // The judge doubts what the autopilot published: «Лишити» or «Зняти».
+    if (choice === 'yes') return done(c.state);
+    const off = await undoApproval(deps, { videoId, actor });
+    if (!off.ok) return refuse(refusalOf(off.code));
+    const rejected = await rejectCandidate(deps, { videoId, actor, reason: NO_NOTE });
+    return rejected.ok ? done('rejected') : refuse(refusalOf(rejected.code));
+  }
   if (choice === 'undo') {
     if (c.state === 'rejected') {
       const failed = await backToWaiting(deps, c, eventId, actor);
@@ -172,7 +182,7 @@ export async function claimForJudge(deps: ReviewDeps, holder: string, max: numbe
 export interface LoadedPlan {
   /** Waiting videos that have a place, worth a question or a look, in that order (`reviewPlan`). */
   plan: StoredCandidate[];
-  /** The judge's own published videos and everything else that is on the site. */
+  /** Everything that is on the site. */
   published: StoredCandidate[];
   sourcesOf: ReviewPlanInput<StoredCandidate>['sourcesOf'];
 }
@@ -194,19 +204,40 @@ export async function loadPlan(deps: ReviewDeps, events: ReadonlyMap<string, Liv
   const channelOf = (c: StoredCandidate) => channels.get(c.channelId ?? '');
   const sourcesOf = (eventId: string) => sources.filter((s) => groups.get(eventId)?.has(s.eventId));
   const ctx = placeContext(deps, known, byHand);
-  const fits = (c: StoredCandidate) => placeFor({ eventId: c.eventId as string, city: cityOf(deps, c, channelOf(c), known), order: firstOrder(tierOf(channelOf(c))) }, sourcesOf(c.eventId as string), ctx).ok;
+  const fits = (c: StoredCandidate) => placeFor(placeRequestOf(deps, c, channelOf(c), known), sourcesOf(c.eventId as string), ctx).ok;
   const plan = reviewPlan({ candidates, events, sourcesOf, fits, listed: (c) => tierOf(channelOf(c)) !== 'unknown', now, cfg: deps.cfg, r });
   return { plan, published: all.filter((c) => c.state === 'approved' || c.state === 'active'), sourcesOf };
 }
 
-/** What the judge should look at now: its published videos due for another look, then the plan. The mode `off` = nothing. */
+/** The owner changed the source of an autopilot's publication (hid it, forced it, moved it in the chain): it is theirs now. */
+const ownersNow = (s: LiveSource | undefined): boolean => !s || s.hidden === true || s.override != null || s.order < PUSH_ONLY_ORDER || s.order >= UNKNOWN_ORDER;
+
+/** Of the autopilot's publications to check, those the owner has not touched. */
+async function untouchedChecks(deps: ReviewDeps, rows: readonly StoredCandidate[], tx?: Tx): Promise<StoredCandidate[]> {
+  const ids = rows.flatMap((c) => c.sourceId ?? []);
+  const sources = new Map((ids.length ? await deps.live.sources({ sourceIds: ids }, tx) : []).map((s) => [s.sourceId, s]));
+  return rows.filter((c) => !c.foundBy.includes('owner') && !ownersNow(sources.get(c.sourceId ?? '')));
+}
+
+/**
+ * What the judge should look at now, in this order: waiting videos of a country with nothing, its own published videos,
+ * the first check of what the autopilot published by itself, the other waiting videos, the checks of that around midnight.
+ * The mode `off` = nothing.
+ */
 export async function itemsForJudge(deps: ReviewDeps, events?: ReadonlyMap<string, LiveEvent>, loaded?: LoadedPlan): Promise<StoredCandidate[]> {
   if ((await deps.streams.mode()) === 'off') return [];
   const byId = events ?? (await eventsById(deps));
   const now = deps.clock.now();
   const eventOf = (c: StoredCandidate) => (c.eventId ? byId.get(c.eventId) : undefined);
-  const { plan, published } = loaded ?? (await loadPlan(deps, byId));
-  return [...published, ...plan].filter((c) => wantsLook(c, eventOf(c), now, deps.cfg, cfgOf(deps)));
+  const r = cfgOf(deps);
+  const { plan, published, sourcesOf } = loaded ?? (await loadPlan(deps, byId));
+  const wanted = (rows: readonly StoredCandidate[]) => rows.filter((c) => wantsLook(c, eventOf(c), now, deps.cfg, r));
+  const waiting = wanted(plan);
+  const bare = waiting.filter((c) => !sourcesOf(c.eventId ?? '').some(isCelebration));
+  const again = wanted(published);
+  const checks = (await untouchedChecks(deps, again.filter(isCheck))).sort(nearestFirst(byId, now));
+  const first = (c: StoredCandidate) => relookMarks(c, eventOf(c), now, r).includes('later');
+  return [...bare, ...again.filter((c) => !isCheck(c)), ...checks.filter(first), ...waiting.filter((c) => !bare.includes(c)), ...checks.filter((c) => !first(c))];
 }
 
 export const nearestFirst = (events: ReadonlyMap<string, Pick<LiveEvent, 'moment'>>, now: number) => (a: StoredCandidate, b: StoredCandidate) => {
@@ -232,17 +263,24 @@ export async function applyVerdict(deps: ReviewDeps, input: { videoId: string; o
   const now = deps.clock.now();
   let accepted = false;
   let marks: ReturnType<typeof relookMarks> = [];
+  let check = false;
   const c = await saveReview(deps, videoId, (have, row) => {
     if (have.claim?.by !== holder || have.claim.until <= now) return null;
     accepted = true;
     marks = relookMarks(row, events.get(row.eventId ?? ''), now, r);
+    check = isCheck(row);
     return { ...without(have, 'claim'), opinion, at: now, looks: (have.looks ?? 0) + 1, ...(marks.length ? { relooks: [...(have.relooks ?? []), ...marks] } : {}) };
   });
   if (!accepted || !c || !c.eventId) return 'not-claimed';
   if (input.city) await fillCity(deps, c, input.city, [...events.values()]);
   const by = { decider: await deps.streams.decider(), mode: await deps.streams.mode() };
   if (c.state === 'approved' || c.state === 'active') {
-    if (!marks.length || by.decider !== 'night' || !clearlyWrong(opinion, r)) return 'recorded';
+    if (!marks.length || !clearlyWrong(opinion, r)) return 'recorded';
+    if (by.decider !== 'night') {
+      // The owner decides alone: what the autopilot published is asked about, nothing is taken off.
+      if (check && by.mode !== 'off') await saveReview(deps, videoId, (have, row) => (isCheck(row) ? { ...have, doubt: now } : null));
+      return 'recorded';
+    }
     return (await judgeMoves(deps, videoId, 'removed')) ? 'removed' : 'recorded';
   }
   const action = judgeAction(c, opinion, events.get(c.eventId), now, deps.cfg, by, r);
@@ -264,8 +302,8 @@ async function fillCity(deps: SourcesDeps, c: StoredCandidate, name: string, eve
   if (city) await saveReview(deps, c.videoId, (have) => have, { city: { key: city.key, name: city.name } });
 }
 
-/** The judge's no: a waiting video is rejected, a video it published goes off the site. Setting and state are read again. */
-function judgeMoves(deps: SourcesDeps, videoId: string, acted: 'rejected' | 'removed'): Promise<boolean> {
+/** The judge's no: a waiting video is rejected, a video it or the autopilot published goes off the site. Setting and state are read again. */
+function judgeMoves(deps: ReviewDeps, videoId: string, acted: 'rejected' | 'removed'): Promise<boolean> {
   return deps.live.inTransaction(null, async (tx: Tx) => {
     const now = deps.clock.now();
     if (acted === 'removed') await deps.live.state(tx);
@@ -273,7 +311,8 @@ function judgeMoves(deps: SourcesDeps, videoId: string, acted: 'rejected' | 'rem
     if (!have || (await deps.streams.decider(tx)) !== 'night') return false;
     const review: ReviewRecord = { ...have.review, acted, actedAt: now };
     if (acted === 'removed') {
-      if (!have.sourceId || !have.eventId || have.review?.acted !== 'published' || (have.state !== 'approved' && have.state !== 'active')) return false;
+      const its = have.review?.acted === 'published' || (isCheck(have) && (await untouchedChecks(deps, [have], tx)).length === 1);
+      if (!have.sourceId || !have.eventId || !its || !autopilotMayTouch(have.stateChangedBy) || (have.state !== 'approved' && have.state !== 'active')) return false;
       await revertApproval(deps, tx, CLAUDE_ACTOR, have, { videoId, sourceId: have.sourceId, eventId: have.eventId, state: 'rejected', previousEventId: have.eventId }, null);
       await deps.streams.saveCandidate(tx, { videoId, reason: 'claude', review }, BY_CLAUDE, now);
       return true;
@@ -287,6 +326,9 @@ function judgeMoves(deps: SourcesDeps, videoId: string, acted: 'rejected' | 'rem
 }
 
 // ---- reads ----
+
+/** On the site, and the judge asks the owner whether to take it off. */
+export const doubted = (c: Pick<StoredCandidate, 'state' | 'review'>): boolean => c.review?.doubt !== undefined && (c.state === 'approved' || c.state === 'active');
 
 /** `Дакар, Сенегал`; a video of a city outside the catalog names that city. */
 export const placeName = (p: ReviewPlace | undefined, c: Pick<StoredCandidate, 'eventId' | 'city'>): string => (p ? `${c.city?.name.uk ?? p.city}, ${p.country}` : (c.eventId ?? ''));
@@ -329,6 +371,7 @@ export async function reviewQueue(deps: ReviewDeps, judge: ReviewQueueValue['jud
   const r = cfgOf(deps);
   const now = deps.clock.now();
   const [places, events] = [await deps.places(), await eventsById(deps)];
+  let guesses = new Set<string>();
   const card = (c: StoredCandidate, e: LiveEvent): ReviewCard => ({
     videoId: c.videoId,
     eventId: e.eventId,
@@ -345,6 +388,9 @@ export async function reviewQueue(deps: ReviewDeps, judge: ReviewQueueValue['jud
     replaced: c.review?.replaced ?? null,
     opinion: c.review?.opinion ?? null,
     byJudge: c.review?.acted !== undefined,
+    ...(isFacebookId(c.videoId) ? { facebookUrl: facebookUrl(c.videoId) } : {}),
+    ...(guesses.has(c.videoId) ? { clockGuess: true as const } : {}),
+    ...(doubted(c) ? { doubt: true as const } : {}),
   });
   const cards = (rows: StoredCandidate[]) =>
     rows.flatMap((c) => {
@@ -355,7 +401,11 @@ export async function reviewQueue(deps: ReviewDeps, judge: ReviewQueueValue['jud
     const e = events.get(c.eventId ?? '');
     return !!e && !e.hidden && now <= e.moment + deps.cfg.windowAfterMs;
   });
-  const decided = (await deps.streams.candidates({ states: ['approved', 'active', 'rejected'], reviewed: true }))
+  const reviewed = await deps.streams.candidates({ states: ['approved', 'active', 'rejected'], reviewed: true });
+  const doubts = reviewed.filter(doubted).sort(nearestFirst(events, now));
+  const decided = reviewed
+    // What the autopilot published and the judge only checks was nobody's decision here.
+    .filter((c) => !c.review?.check)
     .filter((c) => now - (c.stateChangedAt ?? 0) <= r.decidedShownMs && (c.state !== 'rejected' || c.reason === 'owner' || c.reason === 'claude'))
     .sort((a, b) => (b.stateChangedAt ?? 0) - (a.stateChangedAt ?? 0));
   const SHOWN = 50;
@@ -363,11 +413,12 @@ export async function reviewQueue(deps: ReviewDeps, judge: ReviewQueueValue['jud
   const order = new Map((await loadPlan(deps, events)).plan.map((c, i) => [c.videoId, i]));
   const at = (c: StoredCandidate) => order.get(c.videoId) ?? SHOWN * 10;
   const nearest = nearestFirst(events, now);
+  guesses = await clockGuesses(deps, waiting, [...events.values()]);
   return {
     now: new Date(now).toISOString(),
     decider: await deps.streams.decider(),
     judge,
-    waiting: cards(waiting.sort((a, b) => at(a) - at(b) || nearest(a, b)).slice(0, SHOWN)),
+    waiting: cards([...doubts, ...waiting.sort((a, b) => at(a) - at(b) || nearest(a, b))].slice(0, SHOWN)),
     decided: cards(decided.slice(0, SHOWN)),
   };
 }
