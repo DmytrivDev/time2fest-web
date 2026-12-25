@@ -1,0 +1,3868 @@
+{
+ "version": 1,
+ "season": "2026-27",
+ "generatedAt": "2026-12-25T17:34:09Z",
+ "lastCheckedAt": "2026-12-25T17:34:09Z",
+ "chains": [
+  {
+   "eventId": "evt_accra_2027",
+   "sources": [
+    {
+     "id": "src_world_BaMqn-JRUCw",
+     "platform": "youtube",
+     "videoId": "BaMqn-JRUCw",
+     "url": "https://www.youtube.com/watch?v=BaMqn-JRUCw",
+     "kind": "tv",
+     "title": {
+      "uk": "Аккра · Adom TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_4FHXS9q6ZBA",
+     "platform": "youtube",
+     "videoId": "4FHXS9q6ZBA",
+     "url": "https://www.youtube.com/watch?v=4FHXS9q6ZBA",
+     "kind": "tv",
+     "title": {
+      "uk": "Аккра · Joy Prime TV"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_amman_2027",
+   "sources": [
+    {
+     "id": "src_world_A1cZxijueg4",
+     "platform": "youtube",
+     "videoId": "A1cZxijueg4",
+     "url": "https://www.youtube.com/watch?v=A1cZxijueg4",
+     "kind": "tv",
+     "title": {
+      "uk": "Амман · Roya News"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_amsterdam_2027",
+   "sources": [
+    {
+     "id": "src_world_Gd9d4q6WvUY",
+     "platform": "youtube",
+     "videoId": "Gd9d4q6WvUY",
+     "url": "https://www.youtube.com/watch?v=Gd9d4q6WvUY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Амстердам · Dam Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_9Pm6Ji6tm7s",
+     "platform": "youtube",
+     "videoId": "9Pm6Ji6tm7s",
+     "url": "https://www.youtube.com/watch?v=9Pm6Ji6tm7s",
+     "kind": "webcam",
+     "title": {
+      "uk": "Амстердам · Amsterdam City Centre"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_2tgHBRFHMm8",
+     "platform": "youtube",
+     "videoId": "2tgHBRFHMm8",
+     "url": "https://www.youtube.com/watch?v=2tgHBRFHMm8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Амстердам · De Vijf Bruggen Railway Crossing"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_asuncion_2027",
+   "sources": [
+    {
+     "id": "src_world_Tldo8RNCT-0",
+     "platform": "youtube",
+     "videoId": "Tldo8RNCT-0",
+     "url": "https://www.youtube.com/watch?v=Tldo8RNCT-0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Асунсьйон · Friendship Bridge"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_auckland_2027",
+   "sources": [
+    {
+     "id": "src_world_Ql7graq0I9M",
+     "platform": "youtube",
+     "videoId": "Ql7graq0I9M",
+     "url": "https://www.youtube.com/watch?v=Ql7graq0I9M",
+     "kind": "webcam",
+     "title": {
+      "uk": "Окленд · Auckland Sky Tower & Harbour"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_baghdad_2027",
+   "sources": [
+    {
+     "id": "src_world_6QGoX8rVsVY",
+     "platform": "youtube",
+     "videoId": "6QGoX8rVsVY",
+     "url": "https://www.youtube.com/watch?v=6QGoX8rVsVY",
+     "kind": "tv",
+     "title": {
+      "uk": "Багдад · Channel8"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_baku_2027",
+   "sources": [
+    {
+     "id": "src_world_8YaJcaMqRwA",
+     "platform": "youtube",
+     "videoId": "8YaJcaMqRwA",
+     "url": "https://www.youtube.com/watch?v=8YaJcaMqRwA",
+     "kind": "tv",
+     "title": {
+      "uk": "Баку · AnewZ TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_bangkok_2027",
+   "sources": [
+    {
+     "id": "src_world_Q71sLS8h9a4",
+     "platform": "youtube",
+     "videoId": "Q71sLS8h9a4",
+     "url": "https://www.youtube.com/watch?v=Q71sLS8h9a4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бангкок · Sukhumvit Road Intersection at Soi 19"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_UemFRPrl1hk",
+     "platform": "youtube",
+     "videoId": "UemFRPrl1hk",
+     "url": "https://www.youtube.com/watch?v=UemFRPrl1hk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бангкок · Sukhumvit Soi 11 Street View"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_a_bUVExv_Cg",
+     "platform": "youtube",
+     "videoId": "a_bUVExv_Cg",
+     "url": "https://www.youtube.com/watch?v=a_bUVExv_Cg",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бангкок · Petchaburi Road"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_beijing_2027",
+   "sources": [
+    {
+     "id": "src_world_fMbq8IaIDxk",
+     "platform": "youtube",
+     "videoId": "fMbq8IaIDxk",
+     "url": "https://www.youtube.com/watch?v=fMbq8IaIDxk",
+     "kind": "tv",
+     "title": {
+      "uk": "Пекін · CCTV-4中文国际"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_LJgXwC-AKu8",
+     "platform": "youtube",
+     "videoId": "LJgXwC-AKu8",
+     "url": "https://www.youtube.com/watch?v=LJgXwC-AKu8",
+     "kind": "tv",
+     "title": {
+      "uk": "Пекін · CGTN"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_belgrade_2027",
+   "sources": [
+    {
+     "id": "src_world_NfQ0aDgnqIE",
+     "platform": "youtube",
+     "videoId": "NfQ0aDgnqIE",
+     "url": "https://www.youtube.com/watch?v=NfQ0aDgnqIE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Белград · Belgrade Terazije Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_berlin_2027",
+   "sources": [
+    {
+     "id": "src_world_LuKwFajn37U",
+     "platform": "youtube",
+     "videoId": "LuKwFajn37U",
+     "url": "https://www.youtube.com/watch?v=LuKwFajn37U",
+     "kind": "tv",
+     "title": {
+      "uk": "Берлін · DW English"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_tw9PIVnDbbA",
+     "platform": "youtube",
+     "videoId": "tw9PIVnDbbA",
+     "url": "https://www.youtube.com/watch?v=tw9PIVnDbbA",
+     "kind": "webcam",
+     "title": {
+      "uk": "Берлін · Corbusierhaus Berlin Rooftop Panorama"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_I2Z2AJrR1xo",
+     "platform": "youtube",
+     "videoId": "I2Z2AJrR1xo",
+     "url": "https://www.youtube.com/watch?v=I2Z2AJrR1xo",
+     "kind": "webcam",
+     "title": {
+      "uk": "Берлін · Neustadt West Side Harbour"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_bishkek_2027",
+   "sources": [
+    {
+     "id": "src_world_GQRnp3GLx1U",
+     "platform": "youtube",
+     "videoId": "GQRnp3GLx1U",
+     "url": "https://www.youtube.com/watch?v=GQRnp3GLx1U",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бішкек · Ala-Too Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_bogota_2027",
+   "sources": [
+    {
+     "id": "src_world_HyuGqSkoeJg",
+     "platform": "youtube",
+     "videoId": "HyuGqSkoeJg",
+     "url": "https://www.youtube.com/watch?v=HyuGqSkoeJg",
+     "kind": "tv",
+     "title": {
+      "uk": "Богота · Caracol Televisión"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_4goyIJW3Yb0",
+     "platform": "youtube",
+     "videoId": "4goyIJW3Yb0",
+     "url": "https://www.youtube.com/watch?v=4goyIJW3Yb0",
+     "kind": "tv",
+     "title": {
+      "uk": "Богота · CityTv"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_boston_2027",
+   "sources": [
+    {
+     "id": "src_world_3I_cIS24AfY",
+     "platform": "youtube",
+     "videoId": "3I_cIS24AfY",
+     "url": "https://www.youtube.com/watch?v=3I_cIS24AfY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бостон · Boston Harbor & Downtown Skyline"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_BBlaNNmUJy8",
+     "platform": "youtube",
+     "videoId": "BBlaNNmUJy8",
+     "url": "https://www.youtube.com/watch?v=BBlaNNmUJy8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бостон · Boston Skyline over the Charles River"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_brussels_2027",
+   "sources": [
+    {
+     "id": "src_world_TTrzSdVej30",
+     "platform": "youtube",
+     "videoId": "TTrzSdVej30",
+     "url": "https://www.youtube.com/watch?v=TTrzSdVej30",
+     "kind": "webcam",
+     "title": {
+      "uk": "Брюссель · Oudenaarde Markt Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_RldtQqPdRDw",
+     "platform": "youtube",
+     "videoId": "RldtQqPdRDw",
+     "url": "https://www.youtube.com/watch?v=RldtQqPdRDw",
+     "kind": "webcam",
+     "title": {
+      "uk": "Брюссель · Bruul Street, Mechelen"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_bucharest_2027",
+   "sources": [
+    {
+     "id": "src_world_IW7WOYL9zm8",
+     "platform": "youtube",
+     "videoId": "IW7WOYL9zm8",
+     "url": "https://www.youtube.com/watch?v=IW7WOYL9zm8",
+     "kind": "tv",
+     "title": {
+      "uk": "Бухарест · Euronews Romania"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_HmBsPGMdxwY",
+     "platform": "youtube",
+     "videoId": "HmBsPGMdxwY",
+     "url": "https://www.youtube.com/watch?v=HmBsPGMdxwY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бухарест · Town Square Brasov"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_WC3CkcTYCYY",
+     "platform": "youtube",
+     "videoId": "WC3CkcTYCYY",
+     "url": "https://www.youtube.com/watch?v=WC3CkcTYCYY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бухарест · Unirii Square, Cluj-Napoca"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_jJ9QfuZRhIk",
+     "platform": "youtube",
+     "videoId": "jJ9QfuZRhIk",
+     "url": "https://www.youtube.com/watch?v=jJ9QfuZRhIk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Бухарест · City Hall View, Bârlad"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_budapest_2027",
+   "sources": [
+    {
+     "id": "src_world_jAn7L2Kt32U",
+     "platform": "youtube",
+     "videoId": "jAn7L2Kt32U",
+     "url": "https://www.youtube.com/watch?v=jAn7L2Kt32U",
+     "kind": "tv",
+     "title": {
+      "uk": "Будапешт · Euronews Hungarian"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_HKVZx5EdnIs",
+     "platform": "youtube",
+     "videoId": "HKVZx5EdnIs",
+     "url": "https://www.youtube.com/watch?v=HKVZx5EdnIs",
+     "kind": "webcam",
+     "title": {
+      "uk": "Будапешт · Dobó Square, Eger"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_buenos-aires_2027",
+   "sources": [
+    {
+     "id": "src_world_rZtTUCxpPuI",
+     "platform": "youtube",
+     "videoId": "rZtTUCxpPuI",
+     "url": "https://www.youtube.com/watch?v=rZtTUCxpPuI",
+     "kind": "tv",
+     "title": {
+      "uk": "Буенос-Айрес · C5N"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_hw4uHyct4vg",
+     "platform": "youtube",
+     "videoId": "hw4uHyct4vg",
+     "url": "https://www.youtube.com/watch?v=hw4uHyct4vg",
+     "kind": "tv",
+     "title": {
+      "uk": "Буенос-Айрес · Cronica TV"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ArKbAx1K-2U",
+     "platform": "youtube",
+     "videoId": "ArKbAx1K-2U",
+     "url": "https://www.youtube.com/watch?v=ArKbAx1K-2U",
+     "kind": "tv",
+     "title": {
+      "uk": "Буенос-Айрес · A24"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_FKu3uOfk3qY",
+     "platform": "youtube",
+     "videoId": "FKu3uOfk3qY",
+     "url": "https://www.youtube.com/watch?v=FKu3uOfk3qY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Буенос-Айрес · Ushuaia City Center"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_FqgTC1hW2TE",
+     "platform": "youtube",
+     "videoId": "FqgTC1hW2TE",
+     "url": "https://www.youtube.com/watch?v=FqgTC1hW2TE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Буенос-Айрес · Necochea Beach"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_cairo_2027",
+   "sources": [
+    {
+     "id": "src_world_wswJ_DpeKQ4",
+     "platform": "youtube",
+     "videoId": "wswJ_DpeKQ4",
+     "url": "https://www.youtube.com/watch?v=wswJ_DpeKQ4",
+     "kind": "tv",
+     "title": {
+      "uk": "Каїр · Alghad TV: قناة الغد"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_canary_2027",
+   "sources": [
+    {
+     "id": "src_world_EUkmKa47U7I",
+     "platform": "youtube",
+     "videoId": "EUkmKa47U7I",
+     "url": "https://www.youtube.com/watch?v=EUkmKa47U7I",
+     "kind": "webcam",
+     "title": {
+      "uk": "Канарські острови · Puerto del Carmen Beach"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_HYAfFvdRvdA",
+     "platform": "youtube",
+     "videoId": "HYAfFvdRvdA",
+     "url": "https://www.youtube.com/watch?v=HYAfFvdRvdA",
+     "kind": "webcam",
+     "title": {
+      "uk": "Канарські острови · Port of Las Palmas Atlantic View"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_cancun_2027",
+   "sources": [
+    {
+     "id": "src_world_oPy8a-TCjzA",
+     "platform": "youtube",
+     "videoId": "oPy8a-TCjzA",
+     "url": "https://www.youtube.com/watch?v=oPy8a-TCjzA",
+     "kind": "tv",
+     "title": {
+      "uk": "Канкун · Milenio Television"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_p2AzyIEuFak",
+     "platform": "youtube",
+     "videoId": "p2AzyIEuFak",
+     "url": "https://www.youtube.com/watch?v=p2AzyIEuFak",
+     "kind": "tv",
+     "title": {
+      "uk": "Канкун · NMás"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_PC8nOb8cTNg",
+     "platform": "youtube",
+     "videoId": "PC8nOb8cTNg",
+     "url": "https://www.youtube.com/watch?v=PC8nOb8cTNg",
+     "kind": "tv",
+     "title": {
+      "uk": "Канкун · adn40Mx"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_w9at4FtWOjQ",
+     "platform": "youtube",
+     "videoId": "w9at4FtWOjQ",
+     "url": "https://www.youtube.com/watch?v=w9at4FtWOjQ",
+     "kind": "webcam",
+     "title": {
+      "uk": "Канкун · Playa del Carmen Fifth Avenue"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_72Cy1h3u7qU",
+     "platform": "youtube",
+     "videoId": "72Cy1h3u7qU",
+     "url": "https://www.youtube.com/watch?v=72Cy1h3u7qU",
+     "kind": "webcam",
+     "title": {
+      "uk": "Канкун · Cancún Bay View from Fiesta Americana"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_CTivhpHqQ0o",
+     "platform": "youtube",
+     "videoId": "CTivhpHqQ0o",
+     "url": "https://www.youtube.com/watch?v=CTivhpHqQ0o",
+     "kind": "webcam",
+     "title": {
+      "uk": "Канкун · Grand Park Royal Cozumel Panorama"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_charlotte-amalie_2027",
+   "sources": [
+    {
+     "id": "src_world_2wqpy036z24",
+     "platform": "youtube",
+     "videoId": "2wqpy036z24",
+     "url": "https://www.youtube.com/watch?v=2wqpy036z24",
+     "kind": "webcam",
+     "title": {
+      "uk": "Шарлотта-Амалі · The Beach Bar, Cruz Bay"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_QuowSqkjImk",
+     "platform": "youtube",
+     "videoId": "QuowSqkjImk",
+     "url": "https://www.youtube.com/watch?v=QuowSqkjImk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Шарлотта-Амалі · Sapphire Beach, St Thomas"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_chicago_2027",
+   "sources": [
+    {
+     "id": "src_world_W9ghgZD6Ugw",
+     "platform": "youtube",
+     "videoId": "W9ghgZD6Ugw",
+     "url": "https://www.youtube.com/watch?v=W9ghgZD6Ugw",
+     "kind": "webcam",
+     "title": {
+      "uk": "Чикаго · Skydeck Chicago Skyline View"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_dallas_2027",
+   "sources": [
+    {
+     "id": "src_world_SDK_m1_BVJ4",
+     "platform": "youtube",
+     "videoId": "SDK_m1_BVJ4",
+     "url": "https://www.youtube.com/watch?v=SDK_m1_BVJ4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Даллас · Houston Skyline from Upper Kirby"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_wUQc3RoLAPs",
+     "platform": "youtube",
+     "videoId": "wUQc3RoLAPs",
+     "url": "https://www.youtube.com/watch?v=wUQc3RoLAPs",
+     "kind": "webcam",
+     "title": {
+      "uk": "Даллас · Downtown Houston Skyline over Buffalo Bayou"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_damascus_2027",
+   "sources": [
+    {
+     "id": "src_world_COJXl4UYr8k",
+     "platform": "youtube",
+     "videoId": "COJXl4UYr8k",
+     "url": "https://www.youtube.com/watch?v=COJXl4UYr8k",
+     "kind": "tv",
+     "title": {
+      "uk": "Дамаск · Alikhbaria Syria"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_dhaka_2027",
+   "sources": [
+    {
+     "id": "src_world_Gd66yq0Qy8Q",
+     "platform": "youtube",
+     "videoId": "Gd66yq0Qy8Q",
+     "url": "https://www.youtube.com/watch?v=Gd66yq0Qy8Q",
+     "kind": "tv",
+     "title": {
+      "uk": "Дакка · Somoy News TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_znGdUH6djtI",
+     "platform": "youtube",
+     "videoId": "znGdUH6djtI",
+     "url": "https://www.youtube.com/watch?v=znGdUH6djtI",
+     "kind": "tv",
+     "title": {
+      "uk": "Дакка · Ekattor TV"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_doha_2027",
+   "sources": [
+    {
+     "id": "src_world_bNyUyrR0PHo",
+     "platform": "youtube",
+     "videoId": "bNyUyrR0PHo",
+     "url": "https://www.youtube.com/watch?v=bNyUyrR0PHo",
+     "kind": "tv",
+     "title": {
+      "uk": "Доха · Al Jazeera Arabic"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_dubai_2027",
+   "sources": [
+    {
+     "id": "src_world_n7eQejkXbnM",
+     "platform": "youtube",
+     "videoId": "n7eQejkXbnM",
+     "url": "https://www.youtube.com/watch?v=n7eQejkXbnM",
+     "kind": "tv",
+     "title": {
+      "uk": "Дубай · Alarabiya"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ppgTP8xQQsM",
+     "platform": "youtube",
+     "videoId": "ppgTP8xQQsM",
+     "url": "https://www.youtube.com/watch?v=ppgTP8xQQsM",
+     "kind": "tv",
+     "title": {
+      "uk": "Дубай · Sky News Arabia"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_dublin_2027",
+   "sources": [
+    {
+     "id": "src_world_K_ye7QHXosQ",
+     "platform": "youtube",
+     "videoId": "K_ye7QHXosQ",
+     "url": "https://www.youtube.com/watch?v=K_ye7QHXosQ",
+     "kind": "webcam",
+     "title": {
+      "uk": "Дублін · Dublin Port & River Liffey"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_h5rt6oSZOak",
+     "platform": "youtube",
+     "videoId": "h5rt6oSZOak",
+     "url": "https://www.youtube.com/watch?v=h5rt6oSZOak",
+     "kind": "webcam",
+     "title": {
+      "uk": "Дублін · Mountjoy Street"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_helsinki_2027",
+   "sources": [
+    {
+     "id": "src_world_CvOB-Is_yYU",
+     "platform": "youtube",
+     "videoId": "CvOB-Is_yYU",
+     "url": "https://www.youtube.com/watch?v=CvOB-Is_yYU",
+     "kind": "webcam",
+     "title": {
+      "uk": "Гельсінкі · Port of Helsinki"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_KLQLeZ9vjt4",
+     "platform": "youtube",
+     "videoId": "KLQLeZ9vjt4",
+     "url": "https://www.youtube.com/watch?v=KLQLeZ9vjt4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Гельсінкі · Turku Market Square"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_LQ4q17ieAj4",
+     "platform": "youtube",
+     "videoId": "LQ4q17ieAj4",
+     "url": "https://www.youtube.com/watch?v=LQ4q17ieAj4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Гельсінкі · Pieksämäki Market Square"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_hong-kong_2027",
+   "sources": [
+    {
+     "id": "src_world_Ry--eMIjYLQ",
+     "platform": "youtube",
+     "videoId": "Ry--eMIjYLQ",
+     "url": "https://www.youtube.com/watch?v=Ry--eMIjYLQ",
+     "kind": "tv",
+     "title": {
+      "uk": "Гонконг · 鳳凰資訊 PhoenixTVNews"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_honolulu_2027",
+   "sources": [
+    {
+     "id": "src_world_kCPppYpcY_s",
+     "platform": "youtube",
+     "videoId": "kCPppYpcY_s",
+     "url": "https://www.youtube.com/watch?v=kCPppYpcY_s",
+     "kind": "webcam",
+     "title": {
+      "uk": "Гонолулу · Park Shore Waikiki Hotel"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_WIUg8wzhq1g",
+     "platform": "youtube",
+     "videoId": "WIUg8wzhq1g",
+     "url": "https://www.youtube.com/watch?v=WIUg8wzhq1g",
+     "kind": "webcam",
+     "title": {
+      "uk": "Гонолулу · Waikiki Beach Surf Cam"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_istanbul_2027",
+   "sources": [
+    {
+     "id": "src_world_pqq5c6k70kk",
+     "platform": "youtube",
+     "videoId": "pqq5c6k70kk",
+     "url": "https://www.youtube.com/watch?v=pqq5c6k70kk",
+     "kind": "tv",
+     "title": {
+      "uk": "Стамбул · NTV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_6N8_r2uwLEc",
+     "platform": "youtube",
+     "videoId": "6N8_r2uwLEc",
+     "url": "https://www.youtube.com/watch?v=6N8_r2uwLEc",
+     "kind": "tv",
+     "title": {
+      "uk": "Стамбул · CNN TÜRK"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_EqoCJ8BPxtE",
+     "platform": "youtube",
+     "videoId": "EqoCJ8BPxtE",
+     "url": "https://www.youtube.com/watch?v=EqoCJ8BPxtE",
+     "kind": "tv",
+     "title": {
+      "uk": "Стамбул · Haber Global"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_HAgaEC2CMyM",
+     "platform": "youtube",
+     "videoId": "HAgaEC2CMyM",
+     "url": "https://www.youtube.com/watch?v=HAgaEC2CMyM",
+     "kind": "tv",
+     "title": {
+      "uk": "Стамбул · ATV"
+     },
+     "order": 503,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_jayapura_2027",
+   "sources": [
+    {
+     "id": "src_world_DOOrIxw5xOw",
+     "platform": "youtube",
+     "videoId": "DOOrIxw5xOw",
+     "url": "https://www.youtube.com/watch?v=DOOrIxw5xOw",
+     "kind": "tv",
+     "title": {
+      "uk": "Джаяпура · Kompas TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_tiIOHgDI3Ow",
+     "platform": "youtube",
+     "videoId": "tiIOHgDI3Ow",
+     "url": "https://www.youtube.com/watch?v=tiIOHgDI3Ow",
+     "kind": "tv",
+     "title": {
+      "uk": "Джаяпура · Metro TV"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_dzolfwJqS-E",
+     "platform": "youtube",
+     "videoId": "dzolfwJqS-E",
+     "url": "https://www.youtube.com/watch?v=dzolfwJqS-E",
+     "kind": "tv",
+     "title": {
+      "uk": "Джаяпура · tvOneNews"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_jerusalem_2027",
+   "sources": [
+    {
+     "id": "src_world_AKGqd20ik_A",
+     "platform": "youtube",
+     "videoId": "AKGqd20ik_A",
+     "url": "https://www.youtube.com/watch?v=AKGqd20ik_A",
+     "kind": "webcam",
+     "title": {
+      "uk": "Єрусалим · Western Wall & Temple Mount"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_LAo1ww3zkkQ",
+     "platform": "youtube",
+     "videoId": "LAo1ww3zkkQ",
+     "url": "https://www.youtube.com/watch?v=LAo1ww3zkkQ",
+     "kind": "webcam",
+     "title": {
+      "uk": "Єрусалим · Western Wall Panorama"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_zp6LNSoq000",
+     "platform": "youtube",
+     "videoId": "zp6LNSoq000",
+     "url": "https://www.youtube.com/watch?v=zp6LNSoq000",
+     "kind": "webcam",
+     "title": {
+      "uk": "Єрусалим · Western Wall Prayer Plaza"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_johannesburg_2027",
+   "sources": [
+    {
+     "id": "src_world_-Qi7IXhSScA",
+     "platform": "youtube",
+     "videoId": "-Qi7IXhSScA",
+     "url": "https://www.youtube.com/watch?v=-Qi7IXhSScA",
+     "kind": "webcam",
+     "title": {
+      "uk": "Йоганнесбург · Signal Hill, Cape Town"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_karachi_2027",
+   "sources": [
+    {
+     "id": "src_world_t3fvgmDDmdc",
+     "platform": "youtube",
+     "videoId": "t3fvgmDDmdc",
+     "url": "https://www.youtube.com/watch?v=t3fvgmDDmdc",
+     "kind": "tv",
+     "title": {
+      "uk": "Карачі · Geo News"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_5FW9ZVMR_7M",
+     "platform": "youtube",
+     "videoId": "5FW9ZVMR_7M",
+     "url": "https://www.youtube.com/watch?v=5FW9ZVMR_7M",
+     "kind": "tv",
+     "title": {
+      "uk": "Карачі · ARY News"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_kathmandu_2027",
+   "sources": [
+    {
+     "id": "src_world_PVvIVCkmQDY",
+     "platform": "youtube",
+     "videoId": "PVvIVCkmQDY",
+     "url": "https://www.youtube.com/watch?v=PVvIVCkmQDY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Катманду · Kathmandu"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_kingston_2027",
+   "sources": [
+    {
+     "id": "src_world_C71bNZ1coG4",
+     "platform": "youtube",
+     "videoId": "C71bNZ1coG4",
+     "url": "https://www.youtube.com/watch?v=C71bNZ1coG4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Кінгстон · Half Way Tree"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_b4tTdOLl8b0",
+     "platform": "youtube",
+     "videoId": "b4tTdOLl8b0",
+     "url": "https://www.youtube.com/watch?v=b4tTdOLl8b0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Кінгстон · Half Way Tree Transport Centre"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_dbCVL1ul1QQ",
+     "platform": "youtube",
+     "videoId": "dbCVL1ul1QQ",
+     "url": "https://www.youtube.com/watch?v=dbCVL1ul1QQ",
+     "kind": "webcam",
+     "title": {
+      "uk": "Кінгстон · Downtown Kingston West Parade"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_kuala-lumpur_2027",
+   "sources": [
+    {
+     "id": "src_world_mVboHERRZRQ",
+     "platform": "youtube",
+     "videoId": "mVboHERRZRQ",
+     "url": "https://www.youtube.com/watch?v=mVboHERRZRQ",
+     "kind": "tv",
+     "title": {
+      "uk": "Куала-Лумпур · Berita RTM"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_kyiv_2027",
+   "sources": [
+    {
+     "id": "src_world_6W2wymEbpf4",
+     "platform": "youtube",
+     "videoId": "6W2wymEbpf4",
+     "url": "https://www.youtube.com/watch?v=6W2wymEbpf4",
+     "kind": "tv",
+     "title": {
+      "uk": "Київ · Суспільне Новини"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_mWkb-BLcGAY",
+     "platform": "youtube",
+     "videoId": "mWkb-BLcGAY",
+     "url": "https://www.youtube.com/watch?v=mWkb-BLcGAY",
+     "kind": "tv",
+     "title": {
+      "uk": "Київ · 24 Канал онлайн"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ScdUZNkwcYc",
+     "platform": "youtube",
+     "videoId": "ScdUZNkwcYc",
+     "url": "https://www.youtube.com/watch?v=ScdUZNkwcYc",
+     "kind": "tv",
+     "title": {
+      "uk": "Київ · Espreso"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_lagos_2027",
+   "sources": [
+    {
+     "id": "src_world_W8nThq62Vb4",
+     "platform": "youtube",
+     "videoId": "W8nThq62Vb4",
+     "url": "https://www.youtube.com/watch?v=W8nThq62Vb4",
+     "kind": "tv",
+     "title": {
+      "uk": "Лагос · Channels Television"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_3Yt__A3PDi8",
+     "platform": "youtube",
+     "videoId": "3Yt__A3PDi8",
+     "url": "https://www.youtube.com/watch?v=3Yt__A3PDi8",
+     "kind": "tv",
+     "title": {
+      "uk": "Лагос · Arise News"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_5qZKM7m1Moc",
+     "platform": "youtube",
+     "videoId": "5qZKM7m1Moc",
+     "url": "https://www.youtube.com/watch?v=5qZKM7m1Moc",
+     "kind": "tv",
+     "title": {
+      "uk": "Лагос · TVC News"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_las-vegas_2027",
+   "sources": [
+    {
+     "id": "src_world_i_zHnBgVPeQ",
+     "platform": "youtube",
+     "videoId": "i_zHnBgVPeQ",
+     "url": "https://www.youtube.com/watch?v=i_zHnBgVPeQ",
+     "kind": "webcam",
+     "title": {
+      "uk": "Лас-Вегас · Las Vegas Sphere"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_lisbon_2027",
+   "sources": [
+    {
+     "id": "src_world_tKIgNtEgLN0",
+     "platform": "youtube",
+     "videoId": "tKIgNtEgLN0",
+     "url": "https://www.youtube.com/watch?v=tKIgNtEgLN0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Лісабон · Lisbon Old Town"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_FE-JfjvXFEU",
+     "platform": "youtube",
+     "videoId": "FE-JfjvXFEU",
+     "url": "https://www.youtube.com/watch?v=FE-JfjvXFEU",
+     "kind": "webcam",
+     "title": {
+      "uk": "Лісабон · Porto de Lisboa Tejo"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_ljubljana_2027",
+   "sources": [
+    {
+     "id": "src_world_-Huu1iNTpfk",
+     "platform": "youtube",
+     "videoId": "-Huu1iNTpfk",
+     "url": "https://www.youtube.com/watch?v=-Huu1iNTpfk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Любляна · Kranjska Gora Town Center"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_london_2027",
+   "sources": [
+    {
+     "id": "src_world_53SxFKpbKDE",
+     "platform": "youtube",
+     "videoId": "53SxFKpbKDE",
+     "url": "https://www.youtube.com/watch?v=53SxFKpbKDE",
+     "kind": "tv",
+     "title": {
+      "uk": "Лондон · Sky News"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_EDbWwVR7i9Q",
+     "platform": "youtube",
+     "videoId": "EDbWwVR7i9Q",
+     "url": "https://www.youtube.com/watch?v=EDbWwVR7i9Q",
+     "kind": "tv",
+     "title": {
+      "uk": "Лондон · GB News"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_los-angeles_2027",
+   "sources": [
+    {
+     "id": "src_world_EO_1LWqsCNE",
+     "platform": "youtube",
+     "videoId": "EO_1LWqsCNE",
+     "url": "https://www.youtube.com/watch?v=EO_1LWqsCNE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Лос-Анджелес · Venice Beach Boardwalk"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_madrid_2027",
+   "sources": [
+    {
+     "id": "src_world_b4tE5aKhtlg",
+     "platform": "youtube",
+     "videoId": "b4tE5aKhtlg",
+     "url": "https://www.youtube.com/watch?v=b4tE5aKhtlg",
+     "kind": "tv",
+     "title": {
+      "uk": "Мадрид · RTVE Noticias 24H"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ErraEILevPE",
+     "platform": "youtube",
+     "videoId": "ErraEILevPE",
+     "url": "https://www.youtube.com/watch?v=ErraEILevPE",
+     "kind": "tv",
+     "title": {
+      "uk": "Мадрид · La Septima"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_KmcLujr7PU0",
+     "platform": "youtube",
+     "videoId": "KmcLujr7PU0",
+     "url": "https://www.youtube.com/watch?v=KmcLujr7PU0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Мадрид · Gran Vía Madrid"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_manaus_2027",
+   "sources": [
+    {
+     "id": "src_world_xt5k4nWXOEc",
+     "platform": "youtube",
+     "videoId": "xt5k4nWXOEc",
+     "url": "https://www.youtube.com/watch?v=xt5k4nWXOEc",
+     "kind": "webcam",
+     "title": {
+      "uk": "Манаус · Ponta Negra Beach, Manaus"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_RzuMa_pzqkk",
+     "platform": "youtube",
+     "videoId": "RzuMa_pzqkk",
+     "url": "https://www.youtube.com/watch?v=RzuMa_pzqkk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Манаус · Vieiralves, Manaus"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_manila_2027",
+   "sources": [
+    {
+     "id": "src_world_VzS75VuvLxs",
+     "platform": "youtube",
+     "videoId": "VzS75VuvLxs",
+     "url": "https://www.youtube.com/watch?v=VzS75VuvLxs",
+     "kind": "tv",
+     "title": {
+      "uk": "Маніла · DZRH News TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_UxQZ1yOqbQE",
+     "platform": "youtube",
+     "videoId": "UxQZ1yOqbQE",
+     "url": "https://www.youtube.com/watch?v=UxQZ1yOqbQE",
+     "kind": "tv",
+     "title": {
+      "uk": "Маніла · UNTV News and Rescue"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_melbourne_2027",
+   "sources": [
+    {
+     "id": "src_world_l_8DrACHpwY",
+     "platform": "youtube",
+     "videoId": "l_8DrACHpwY",
+     "url": "https://www.youtube.com/watch?v=l_8DrACHpwY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Мельбурн · Melbourne Skyline"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_mexico-city_2027",
+   "sources": [
+    {
+     "id": "src_world_5eOLF4-HZqE",
+     "platform": "youtube",
+     "videoId": "5eOLF4-HZqE",
+     "url": "https://www.youtube.com/watch?v=5eOLF4-HZqE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Мехіко · Zócalo Mexico City"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_pEz6clyIjGk",
+     "platform": "youtube",
+     "videoId": "pEz6clyIjGk",
+     "url": "https://www.youtube.com/watch?v=pEz6clyIjGk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Мехіко · Monument to the Revolution"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_flzcFlg9RIE",
+     "platform": "youtube",
+     "videoId": "flzcFlg9RIE",
+     "url": "https://www.youtube.com/watch?v=flzcFlg9RIE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Мехіко · Paseo de la Reforma"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_miami_2027",
+   "sources": [
+    {
+     "id": "src_world_NGkc-2iuhCw",
+     "platform": "youtube",
+     "videoId": "NGkc-2iuhCw",
+     "url": "https://www.youtube.com/watch?v=NGkc-2iuhCw",
+     "kind": "webcam",
+     "title": {
+      "uk": "Маямі · Miami Biscayne Bay"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_iRiUgpPb1p0",
+     "platform": "youtube",
+     "videoId": "iRiUgpPb1p0",
+     "url": "https://www.youtube.com/watch?v=iRiUgpPb1p0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Маямі · Collins Avenue Street Cam"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_FHzIIYECzmM",
+     "platform": "youtube",
+     "videoId": "FHzIIYECzmM",
+     "url": "https://www.youtube.com/watch?v=FHzIIYECzmM",
+     "kind": "webcam",
+     "title": {
+      "uk": "Маямі · Miami River Mouth"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_minsk_2027",
+   "sources": [
+    {
+     "id": "src_world_LDfXdGxM_h8",
+     "platform": "youtube",
+     "videoId": "LDfXdGxM_h8",
+     "url": "https://www.youtube.com/watch?v=LDfXdGxM_h8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Мінськ · Mogilev City"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_moscow_2027",
+   "sources": [
+    {
+     "id": "src_world_VhGdKCs5KIA",
+     "platform": "youtube",
+     "videoId": "VhGdKCs5KIA",
+     "url": "https://www.youtube.com/watch?v=VhGdKCs5KIA",
+     "kind": "webcam",
+     "title": {
+      "uk": "Москва · Fontanka Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_nairobi_2027",
+   "sources": [
+    {
+     "id": "src_world_EEaLEQkPYAk",
+     "platform": "youtube",
+     "videoId": "EEaLEQkPYAk",
+     "url": "https://www.youtube.com/watch?v=EEaLEQkPYAk",
+     "kind": "tv",
+     "title": {
+      "uk": "Найробі · K24TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_7e7oWCy-U8U",
+     "platform": "youtube",
+     "videoId": "7e7oWCy-U8U",
+     "url": "https://www.youtube.com/watch?v=7e7oWCy-U8U",
+     "kind": "tv",
+     "title": {
+      "uk": "Найробі · NTV Kenya"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_8ptxgAEhUFM",
+     "platform": "youtube",
+     "videoId": "8ptxgAEhUFM",
+     "url": "https://www.youtube.com/watch?v=8ptxgAEhUFM",
+     "kind": "tv",
+     "title": {
+      "uk": "Найробі · KTN News Kenya"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_nashville_2027",
+   "sources": [
+    {
+     "id": "src_world_ATbtGvbExP4",
+     "platform": "youtube",
+     "videoId": "ATbtGvbExP4",
+     "url": "https://www.youtube.com/watch?v=ATbtGvbExP4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Нашвілл · Nashville Skyline from Nissan Stadium"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_new-delhi_2027",
+   "sources": [
+    {
+     "id": "src_world_qD6GkaU2lD0",
+     "platform": "youtube",
+     "videoId": "qD6GkaU2lD0",
+     "url": "https://www.youtube.com/watch?v=qD6GkaU2lD0",
+     "kind": "tv",
+     "title": {
+      "uk": "Нью-Делі · DD News"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_nyd-xznCpJc",
+     "platform": "youtube",
+     "videoId": "nyd-xznCpJc",
+     "url": "https://www.youtube.com/watch?v=nyd-xznCpJc",
+     "kind": "tv",
+     "title": {
+      "uk": "Нью-Делі · ABP News"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_9X37FfIrKio",
+     "platform": "youtube",
+     "videoId": "9X37FfIrKio",
+     "url": "https://www.youtube.com/watch?v=9X37FfIrKio",
+     "kind": "tv",
+     "title": {
+      "uk": "Нью-Делі · DD India"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_new-york_2027",
+   "sources": [
+    {
+     "id": "src_world_KQhNZQ_Uag8",
+     "platform": "youtube",
+     "videoId": "KQhNZQ_Uag8",
+     "url": "https://www.youtube.com/watch?v=KQhNZQ_Uag8",
+     "kind": "tv",
+     "title": {
+      "uk": "Нью-Йорк · ABC News Live"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_VrhYz4CL70I",
+     "platform": "youtube",
+     "videoId": "VrhYz4CL70I",
+     "url": "https://www.youtube.com/watch?v=VrhYz4CL70I",
+     "kind": "tv",
+     "title": {
+      "uk": "Нью-Йорк · ABC 7 New York (ABC7NY)"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_VXo0VqVcbK4",
+     "platform": "youtube",
+     "videoId": "VXo0VqVcbK4",
+     "url": "https://www.youtube.com/watch?v=VXo0VqVcbK4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Нью-Йорк · Times Square 1560 Broadway"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_1kvGNR_A3DY",
+     "platform": "youtube",
+     "videoId": "1kvGNR_A3DY",
+     "url": "https://www.youtube.com/watch?v=1kvGNR_A3DY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Нью-Йорк · Brooklyn Bridge & Manhattan Skyline"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_oslo_2027",
+   "sources": [
+    {
+     "id": "src_world_3y7_fkAzzps",
+     "platform": "youtube",
+     "videoId": "3y7_fkAzzps",
+     "url": "https://www.youtube.com/watch?v=3y7_fkAzzps",
+     "kind": "webcam",
+     "title": {
+      "uk": "Осло · Vervet Harbour Marina Panorama"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_OEHJwXVAAoY",
+     "platform": "youtube",
+     "videoId": "OEHJwXVAAoY",
+     "url": "https://www.youtube.com/watch?v=OEHJwXVAAoY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Осло · Kristiansund Town Centre"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_paris_2027",
+   "sources": [
+    {
+     "id": "src_world_NG7ZX42nZKc",
+     "platform": "youtube",
+     "videoId": "NG7ZX42nZKc",
+     "url": "https://www.youtube.com/watch?v=NG7ZX42nZKc",
+     "kind": "tv",
+     "title": {
+      "uk": "Париж · Franceinfo"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_a47ckXKZjxI",
+     "platform": "youtube",
+     "videoId": "a47ckXKZjxI",
+     "url": "https://www.youtube.com/watch?v=a47ckXKZjxI",
+     "kind": "tv",
+     "title": {
+      "uk": "Париж · France 24 French"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_7fLVWiTkCbk",
+     "platform": "youtube",
+     "videoId": "7fLVWiTkCbk",
+     "url": "https://www.youtube.com/watch?v=7fLVWiTkCbk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Париж · Notre-Dame & Seine River"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_philipsburg_2027",
+   "sources": [
+    {
+     "id": "src_world_N5Mb2bjYwZo",
+     "platform": "youtube",
+     "videoId": "N5Mb2bjYwZo",
+     "url": "https://www.youtube.com/watch?v=N5Mb2bjYwZo",
+     "kind": "webcam",
+     "title": {
+      "uk": "Філіпсбург · Great Bay Beach Boardwalk"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_s_UpggS3J9Y",
+     "platform": "youtube",
+     "videoId": "s_UpggS3J9Y",
+     "url": "https://www.youtube.com/watch?v=s_UpggS3J9Y",
+     "kind": "webcam",
+     "title": {
+      "uk": "Філіпсбург · Great Bay Beach Seaview Hotel"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_prague_2027",
+   "sources": [
+    {
+     "id": "src_world_kvYMIaXclIE",
+     "platform": "youtube",
+     "videoId": "kvYMIaXclIE",
+     "url": "https://www.youtube.com/watch?v=kvYMIaXclIE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Прага · Prague City Views"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_7AjCwy00mJY",
+     "platform": "youtube",
+     "videoId": "7AjCwy00mJY",
+     "url": "https://www.youtube.com/watch?v=7AjCwy00mJY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Прага · Dvorecký Bridge over the Vltava"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_6ZfVT7mE1kQ",
+     "platform": "youtube",
+     "videoId": "6ZfVT7mE1kQ",
+     "url": "https://www.youtube.com/watch?v=6ZfVT7mE1kQ",
+     "kind": "webcam",
+     "title": {
+      "uk": "Прага · Turnov Square"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_reykjavik_2027",
+   "sources": [
+    {
+     "id": "src_world_6U3WSsDAtEY",
+     "platform": "youtube",
+     "videoId": "6U3WSsDAtEY",
+     "url": "https://www.youtube.com/watch?v=6U3WSsDAtEY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Рейк’явік · Akureyri from Rósenborg"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_riyadh_2027",
+   "sources": [
+    {
+     "id": "src_world_QrCKDSutllU",
+     "platform": "youtube",
+     "videoId": "QrCKDSutllU",
+     "url": "https://www.youtube.com/watch?v=QrCKDSutllU",
+     "kind": "tv",
+     "title": {
+      "uk": "Ер-Ріяд · Al Ekhbariya"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_rome_2027",
+   "sources": [
+    {
+     "id": "src_world_-R7pw-KKg1Y",
+     "platform": "youtube",
+     "videoId": "-R7pw-KKg1Y",
+     "url": "https://www.youtube.com/watch?v=-R7pw-KKg1Y",
+     "kind": "webcam",
+     "title": {
+      "uk": "Рим · Piazza Venezia & Vittoriano"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_gXm3PGF4z0s",
+     "platform": "youtube",
+     "videoId": "gXm3PGF4z0s",
+     "url": "https://www.youtube.com/watch?v=gXm3PGF4z0s",
+     "kind": "webcam",
+     "title": {
+      "uk": "Рим · St. Peter's Dome & Prati"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_san-jose-cr_2027",
+   "sources": [
+    {
+     "id": "src_world_m7iZfhD4iKY",
+     "platform": "youtube",
+     "videoId": "m7iZfhD4iKY",
+     "url": "https://www.youtube.com/watch?v=m7iZfhD4iKY",
+     "kind": "tv",
+     "title": {
+      "uk": "Сан-Хосе · Multimedios Costa Rica"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_irZN3wtk2tY",
+     "platform": "youtube",
+     "videoId": "irZN3wtk2tY",
+     "url": "https://www.youtube.com/watch?v=irZN3wtk2tY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сан-Хосе · Central Valley Skyline Panorama"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_santiago_2027",
+   "sources": [
+    {
+     "id": "src_world_oT6vN91Pf5w",
+     "platform": "youtube",
+     "videoId": "oT6vN91Pf5w",
+     "url": "https://www.youtube.com/watch?v=oT6vN91Pf5w",
+     "kind": "tv",
+     "title": {
+      "uk": "Сантьяго · 24 Horas"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_h5efji0_wtQ",
+     "platform": "youtube",
+     "videoId": "h5efji0_wtQ",
+     "url": "https://www.youtube.com/watch?v=h5efji0_wtQ",
+     "kind": "tv",
+     "title": {
+      "uk": "Сантьяго · T13"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_GKZcU2yo1TE",
+     "platform": "youtube",
+     "videoId": "GKZcU2yo1TE",
+     "url": "https://www.youtube.com/watch?v=GKZcU2yo1TE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сантьяго · Costanera Center & Sanhattan Skyline"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ZO2eb-uc9Yc",
+     "platform": "youtube",
+     "videoId": "ZO2eb-uc9Yc",
+     "url": "https://www.youtube.com/watch?v=ZO2eb-uc9Yc",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сантьяго · Providencia Cityscape at Luis Thayer Ojeda"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_sarajevo_2027",
+   "sources": [
+    {
+     "id": "src_world_8F_Q634VyXY",
+     "platform": "youtube",
+     "videoId": "8F_Q634VyXY",
+     "url": "https://www.youtube.com/watch?v=8F_Q634VyXY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сараєво · Sarajevo City Centre"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_seoul_2027",
+   "sources": [
+    {
+     "id": "src_world_OxQQsIvJTTU",
+     "platform": "youtube",
+     "videoId": "OxQQsIvJTTU",
+     "url": "https://www.youtube.com/watch?v=OxQQsIvJTTU",
+     "kind": "tv",
+     "title": {
+      "uk": "Сеул · KBS WORLD TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_aZyD6EPl6KU",
+     "platform": "youtube",
+     "videoId": "aZyD6EPl6KU",
+     "url": "https://www.youtube.com/watch?v=aZyD6EPl6KU",
+     "kind": "tv",
+     "title": {
+      "uk": "Сеул · YTN"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_hvVlyZ5GiE8",
+     "platform": "youtube",
+     "videoId": "hvVlyZ5GiE8",
+     "url": "https://www.youtube.com/watch?v=hvVlyZ5GiE8",
+     "kind": "tv",
+     "title": {
+      "uk": "Сеул · Arirang TV"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_C3hW1VrwmNc",
+     "platform": "youtube",
+     "videoId": "C3hW1VrwmNc",
+     "url": "https://www.youtube.com/watch?v=C3hW1VrwmNc",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сеул · Seoul Station Plaza"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_XoSWz6DyN-8",
+     "platform": "youtube",
+     "videoId": "XoSWz6DyN-8",
+     "url": "https://www.youtube.com/watch?v=XoSWz6DyN-8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сеул · Hongdae Seoul"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_1GBt_oCDqko",
+     "platform": "youtube",
+     "videoId": "1GBt_oCDqko",
+     "url": "https://www.youtube.com/watch?v=1GBt_oCDqko",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сеул · DDP Seoul"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_singapore_2027",
+   "sources": [
+    {
+     "id": "src_world_-PWMxjBgr0k",
+     "platform": "youtube",
+     "videoId": "-PWMxjBgr0k",
+     "url": "https://www.youtube.com/watch?v=-PWMxjBgr0k",
+     "kind": "tv",
+     "title": {
+      "uk": "Сінгапур · CNA International"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_rQ3VvxadJeo",
+     "platform": "youtube",
+     "videoId": "rQ3VvxadJeo",
+     "url": "https://www.youtube.com/watch?v=rQ3VvxadJeo",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сінгапур · Singapore Downtown"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_uDdGLd5ML8s",
+     "platform": "youtube",
+     "videoId": "uDdGLd5ML8s",
+     "url": "https://www.youtube.com/watch?v=uDdGLd5ML8s",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сінгапур · Singapore Seaside"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_jGK19cpq4M0",
+     "platform": "youtube",
+     "videoId": "jGK19cpq4M0",
+     "url": "https://www.youtube.com/watch?v=jGK19cpq4M0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сінгапур · Singapore CBD & Shipping"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_sofia_2027",
+   "sources": [
+    {
+     "id": "src_world_levAJIKGZ6Y",
+     "platform": "youtube",
+     "videoId": "levAJIKGZ6Y",
+     "url": "https://www.youtube.com/watch?v=levAJIKGZ6Y",
+     "kind": "webcam",
+     "title": {
+      "uk": "Софія · Veliko Tarnovo Center"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ihmPoMOqFXg",
+     "platform": "youtube",
+     "videoId": "ihmPoMOqFXg",
+     "url": "https://www.youtube.com/watch?v=ihmPoMOqFXg",
+     "kind": "webcam",
+     "title": {
+      "uk": "Софія · Stara Zagora"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_st-barthelemy_2027",
+   "sources": [
+    {
+     "id": "src_world_zaXzE6ZJAE8",
+     "platform": "youtube",
+     "videoId": "zaXzE6ZJAE8",
+     "url": "https://www.youtube.com/watch?v=zaXzE6ZJAE8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сен-Бартелемі · Port de Gustavia"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_hb_nPVSnNqw",
+     "platform": "youtube",
+     "videoId": "hb_nPVSnNqw",
+     "url": "https://www.youtube.com/watch?v=hb_nPVSnNqw",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сен-Бартелемі · St. Jean Bay, St. Barts"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_st-johns_2027",
+   "sources": [
+    {
+     "id": "src_world_GTaENpC2aF0",
+     "platform": "youtube",
+     "videoId": "GTaENpC2aF0",
+     "url": "https://www.youtube.com/watch?v=GTaENpC2aF0",
+     "kind": "tv",
+     "title": {
+      "uk": "Сент-Джонс · CBC News Network"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_XnKMRk7RLz8",
+     "platform": "youtube",
+     "videoId": "XnKMRk7RLz8",
+     "url": "https://www.youtube.com/watch?v=XnKMRk7RLz8",
+     "kind": "tv",
+     "title": {
+      "uk": "Сент-Джонс · CBC News Toronto"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_stockholm_2027",
+   "sources": [
+    {
+     "id": "src_world_agY6ZaM1G_o",
+     "platform": "youtube",
+     "videoId": "agY6ZaM1G_o",
+     "url": "https://www.youtube.com/watch?v=agY6ZaM1G_o",
+     "kind": "webcam",
+     "title": {
+      "uk": "Стокгольм · Stockholm Riddarfjärden"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_v7wWIO7brSM",
+     "platform": "youtube",
+     "videoId": "v7wWIO7brSM",
+     "url": "https://www.youtube.com/watch?v=v7wWIO7brSM",
+     "kind": "webcam",
+     "title": {
+      "uk": "Стокгольм · Stora Torg Square, Kristianstad"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_sydney_2027",
+   "sources": [
+    {
+     "id": "src_world_vOTiJkg1voo",
+     "platform": "youtube",
+     "videoId": "vOTiJkg1voo",
+     "url": "https://www.youtube.com/watch?v=vOTiJkg1voo",
+     "kind": "tv",
+     "title": {
+      "uk": "Сідней · ABC News Australia"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_5uZa3-RMFos",
+     "platform": "youtube",
+     "videoId": "5uZa3-RMFos",
+     "url": "https://www.youtube.com/watch?v=5uZa3-RMFos",
+     "kind": "webcam",
+     "title": {
+      "uk": "Сідней · Sydney Harbour Panorama"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_taipei_2027",
+   "sources": [
+    {
+     "id": "src_world_2mCSYvcfhtc",
+     "platform": "youtube",
+     "videoId": "2mCSYvcfhtc",
+     "url": "https://www.youtube.com/watch?v=2mCSYvcfhtc",
+     "kind": "tv",
+     "title": {
+      "uk": "Тайбей · TVBS News"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_yeYC0mbSIOo",
+     "platform": "youtube",
+     "videoId": "yeYC0mbSIOo",
+     "url": "https://www.youtube.com/watch?v=yeYC0mbSIOo",
+     "kind": "tv",
+     "title": {
+      "uk": "Тайбей · 三立LIVE新聞 (SET Live NEWS)"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_hg4nYb3jE9A",
+     "platform": "youtube",
+     "videoId": "hg4nYb3jE9A",
+     "url": "https://www.youtube.com/watch?v=hg4nYb3jE9A",
+     "kind": "tv",
+     "title": {
+      "uk": "Тайбей · PTS News 公視新聞網"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_z_fY1pj1VBw",
+     "platform": "youtube",
+     "videoId": "z_fY1pj1VBw",
+     "url": "https://www.youtube.com/watch?v=z_fY1pj1VBw",
+     "kind": "webcam",
+     "title": {
+      "uk": "Тайбей · Taipei 101 Skyline from Xiangshan"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_34h_Cy_n0Ok",
+     "platform": "youtube",
+     "videoId": "34h_Cy_n0Ok",
+     "url": "https://www.youtube.com/watch?v=34h_Cy_n0Ok",
+     "kind": "webcam",
+     "title": {
+      "uk": "Тайбей · Taipei Performing Arts Center"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_c-fsELxk5aw",
+     "platform": "youtube",
+     "videoId": "c-fsELxk5aw",
+     "url": "https://www.youtube.com/watch?v=c-fsELxk5aw",
+     "kind": "webcam",
+     "title": {
+      "uk": "Тайбей · Taipei City Riverside"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_tallinn_2027",
+   "sources": [
+    {
+     "id": "src_world_VhVgZi2lGv0",
+     "platform": "youtube",
+     "videoId": "VhVgZi2lGv0",
+     "url": "https://www.youtube.com/watch?v=VhVgZi2lGv0",
+     "kind": "webcam",
+     "title": {
+      "uk": "Таллінн · Tallinn Old Town Skyline"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_tbilisi_2027",
+   "sources": [
+    {
+     "id": "src_world_-0zttkXFWvE",
+     "platform": "youtube",
+     "videoId": "-0zttkXFWvE",
+     "url": "https://www.youtube.com/watch?v=-0zttkXFWvE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Тбілісі · Rustavi Shota Rustaveli Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_the-valley_2027",
+   "sources": [
+    {
+     "id": "src_world_SPj4hMttgJM",
+     "platform": "youtube",
+     "videoId": "SPj4hMttgJM",
+     "url": "https://www.youtube.com/watch?v=SPj4hMttgJM",
+     "kind": "webcam",
+     "title": {
+      "uk": "Веллі · Elvis’ Beach Bar"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_tijuana_2027",
+   "sources": [
+    {
+     "id": "src_world_C27MRwcP-RU",
+     "platform": "youtube",
+     "videoId": "C27MRwcP-RU",
+     "url": "https://www.youtube.com/watch?v=C27MRwcP-RU",
+     "kind": "webcam",
+     "title": {
+      "uk": "Тіхуана · Tijuana Skyline"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_tirane_2027",
+   "sources": [
+    {
+     "id": "src_world_2OYg4CHOKJQ",
+     "platform": "youtube",
+     "videoId": "2OYg4CHOKJQ",
+     "url": "https://www.youtube.com/watch?v=2OYg4CHOKJQ",
+     "kind": "tv",
+     "title": {
+      "uk": "Тирана · Euronews Albania"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_tokyo_2027",
+   "sources": [
+    {
+     "id": "src_world_t9kwjZBLI-A",
+     "platform": "youtube",
+     "videoId": "t9kwjZBLI-A",
+     "url": "https://www.youtube.com/watch?v=t9kwjZBLI-A",
+     "kind": "tv",
+     "title": {
+      "uk": "Токіо · NTV News"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_coYw-eVU0Ks",
+     "platform": "youtube",
+     "videoId": "coYw-eVU0Ks",
+     "url": "https://www.youtube.com/watch?v=coYw-eVU0Ks",
+     "kind": "tv",
+     "title": {
+      "uk": "Токіо · ANN News"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_Anr15FA9OCI",
+     "platform": "youtube",
+     "videoId": "Anr15FA9OCI",
+     "url": "https://www.youtube.com/watch?v=Anr15FA9OCI",
+     "kind": "tv",
+     "title": {
+      "uk": "Токіо · TBS NEWS DIG"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_6dp-bvQ7RWo",
+     "platform": "youtube",
+     "videoId": "6dp-bvQ7RWo",
+     "url": "https://www.youtube.com/watch?v=6dp-bvQ7RWo",
+     "kind": "webcam",
+     "title": {
+      "uk": "Токіо · Shinjuku Ōgādo Intersection"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_1-BvymAcuMM",
+     "platform": "youtube",
+     "videoId": "1-BvymAcuMM",
+     "url": "https://www.youtube.com/watch?v=1-BvymAcuMM",
+     "kind": "webcam",
+     "title": {
+      "uk": "Токіо · Odaiba Beach"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_7XzfKy8CzdY",
+     "platform": "youtube",
+     "videoId": "7XzfKy8CzdY",
+     "url": "https://www.youtube.com/watch?v=7XzfKy8CzdY",
+     "kind": "webcam",
+     "title": {
+      "uk": "Токіо · The Big Egg Stadium & City Plaza"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_toronto_2027",
+   "sources": [
+    {
+     "id": "src_world_0r5sNl5MTj8",
+     "platform": "youtube",
+     "videoId": "0r5sNl5MTj8",
+     "url": "https://www.youtube.com/watch?v=0r5sNl5MTj8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Торонто · Toronto CN Tower & Gardiner Expressway"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_bbjwotvAvDM",
+     "platform": "youtube",
+     "videoId": "bbjwotvAvDM",
+     "url": "https://www.youtube.com/watch?v=bbjwotvAvDM",
+     "kind": "webcam",
+     "title": {
+      "uk": "Торонто · Toronto Skyline & Lake Ontario"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_vancouver_2027",
+   "sources": [
+    {
+     "id": "src_world_GHEmhcWjiTE",
+     "platform": "youtube",
+     "videoId": "GHEmhcWjiTE",
+     "url": "https://www.youtube.com/watch?v=GHEmhcWjiTE",
+     "kind": "webcam",
+     "title": {
+      "uk": "Ванкувер · Vancouver Cruise Terminal & Skyline"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_EGL7lTaxNcA",
+     "platform": "youtube",
+     "videoId": "EGL7lTaxNcA",
+     "url": "https://www.youtube.com/watch?v=EGL7lTaxNcA",
+     "kind": "webcam",
+     "title": {
+      "uk": "Ванкувер · Central Park Street View"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_r7Oj3n9ORPM",
+     "platform": "youtube",
+     "videoId": "r7Oj3n9ORPM",
+     "url": "https://www.youtube.com/watch?v=r7Oj3n9ORPM",
+     "kind": "webcam",
+     "title": {
+      "uk": "Ванкувер · BC Place"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_vatican_2027",
+   "sources": [
+    {
+     "id": "src_world_EEM7a3mHMR4",
+     "platform": "youtube",
+     "videoId": "EEM7a3mHMR4",
+     "url": "https://www.youtube.com/watch?v=EEM7a3mHMR4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Ватикан · St. Peter's Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_vienna_2027",
+   "sources": [
+    {
+     "id": "src_world_ypkZ882E1xg",
+     "platform": "youtube",
+     "videoId": "ypkZ882E1xg",
+     "url": "https://www.youtube.com/watch?v=ypkZ882E1xg",
+     "kind": "tv",
+     "title": {
+      "uk": "Відень · oe24 TV"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_warsaw_2027",
+   "sources": [
+    {
+     "id": "src_world_dzntyCTgJMQ",
+     "platform": "youtube",
+     "videoId": "dzntyCTgJMQ",
+     "url": "https://www.youtube.com/watch?v=dzntyCTgJMQ",
+     "kind": "tv",
+     "title": {
+      "uk": "Варшава · Telewizja Republika"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_gGx8duUytTE",
+     "platform": "youtube",
+     "videoId": "gGx8duUytTE",
+     "url": "https://www.youtube.com/watch?v=gGx8duUytTE",
+     "kind": "tv",
+     "title": {
+      "uk": "Варшава · Telewizja wPolsce"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_f4aZa8CTOnA",
+     "platform": "youtube",
+     "videoId": "f4aZa8CTOnA",
+     "url": "https://www.youtube.com/watch?v=f4aZa8CTOnA",
+     "kind": "webcam",
+     "title": {
+      "uk": "Варшава · Krotoszyn Town Square"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_ZYLNKmWaZLo",
+     "platform": "youtube",
+     "videoId": "ZYLNKmWaZLo",
+     "url": "https://www.youtube.com/watch?v=ZYLNKmWaZLo",
+     "kind": "webcam",
+     "title": {
+      "uk": "Варшава · Fountain, Wolsztyn"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_-PZUAz6XGAk",
+     "platform": "youtube",
+     "videoId": "-PZUAz6XGAk",
+     "url": "https://www.youtube.com/watch?v=-PZUAz6XGAk",
+     "kind": "webcam",
+     "title": {
+      "uk": "Варшава · Stary Sącz Market Cam 2"
+     },
+     "order": 1002,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_willemstad_2027",
+   "sources": [
+    {
+     "id": "src_world_28U-t3fA9ks",
+     "platform": "youtube",
+     "videoId": "28U-t3fA9ks",
+     "url": "https://www.youtube.com/watch?v=28U-t3fA9ks",
+     "kind": "webcam",
+     "title": {
+      "uk": "Віллемстад · Handelskade Swinging Bridge View"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_loHbMM9JfCs",
+     "platform": "youtube",
+     "videoId": "loHbMM9JfCs",
+     "url": "https://www.youtube.com/watch?v=loHbMM9JfCs",
+     "kind": "webcam",
+     "title": {
+      "uk": "Віллемстад · Mambo Beach"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_windhoek_2027",
+   "sources": [
+    {
+     "id": "src_world_utXiwng9eWU",
+     "platform": "youtube",
+     "videoId": "utXiwng9eWU",
+     "url": "https://www.youtube.com/watch?v=utXiwng9eWU",
+     "kind": "webcam",
+     "title": {
+      "uk": "Віндгук · Snyman Circle, Windhoek"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_oxqGeUz-o-A",
+     "platform": "youtube",
+     "videoId": "oxqGeUz-o-A",
+     "url": "https://www.youtube.com/watch?v=oxqGeUz-o-A",
+     "kind": "webcam",
+     "title": {
+      "uk": "Віндгук · Swakopmund Jetty"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_zagreb_2027",
+   "sources": [
+    {
+     "id": "src_world_60KEvEm2WE8",
+     "platform": "youtube",
+     "videoId": "60KEvEm2WE8",
+     "url": "https://www.youtube.com/watch?v=60KEvEm2WE8",
+     "kind": "webcam",
+     "title": {
+      "uk": "Загреб · Punat Harbor"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_JQaUSSs1Vx4",
+     "platform": "youtube",
+     "videoId": "JQaUSSs1Vx4",
+     "url": "https://www.youtube.com/watch?v=JQaUSSs1Vx4",
+     "kind": "webcam",
+     "title": {
+      "uk": "Загреб · Pirovac Marina"
+     },
+     "order": 1001,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  },
+  {
+   "eventId": "evt_zurich_2027",
+   "sources": [
+    {
+     "id": "src_world_QIt1FaDMnQc",
+     "platform": "youtube",
+     "videoId": "QIt1FaDMnQc",
+     "url": "https://www.youtube.com/watch?v=QIt1FaDMnQc",
+     "kind": "webcam",
+     "title": {
+      "uk": "Цюріх · Lucerne City Center"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    }
+   ]
+  }
+ ]
+}
