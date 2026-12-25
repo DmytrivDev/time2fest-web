@@ -47,7 +47,7 @@ test.describe('Facebook · телефон і десктоп', () => {
       await expect(frame(page)).toHaveCount(1);
       await expect(page.frameLocator(FACEBOOK_IFRAME).getByText('Facebook (заглушка)')).toBeVisible();
       expect(fb.requests).toHaveLength(1);
-      await expect(page.locator('[data-sound="unavailable"]:visible').first()).toBeDisabled();
+      await expect(page.locator('[data-sound="unavailable"]').filter({ visible: true }).first()).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Звук вмикається в самому відео Facebook' }).first()).toBeVisible();
       await expectPlayerMinSize(page, FACEBOOK_IFRAME);
       await page.waitForTimeout(500);
