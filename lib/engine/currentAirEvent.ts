@@ -9,6 +9,7 @@ import type {
   StreamSource,
 } from '@/lib/data/types';
 import { currentSlotIndex, handoverMoment, toRuntime } from '@time2fest/rules/time';
+import { HEADLINE_AIR_AFTER, headlineSource } from '@/lib/live/headline';
 import { chainStatus, firstPlayableSource } from './sourceStatus';
 import { representativeAmong, representativePool } from '@/lib/prelaunch/zoneRepresentative';
 
@@ -76,25 +77,27 @@ export function pickSlotEvent(
   /** Обличчя поясу (`AirSlot.faceId`): обирається перед іншими, якщо в інших немає придатного джерела, а в нього — є чи нема. */
   faceId?: string | null,
 ): Pick_ | null {
-  let best: (Pick_ & { rank: number }) | null = null;
+  let best: (Pick_ & { rank: number; lead: boolean }) | null = null;
   for (const event of events) {
     const chain = chains.get(event.id);
     const source = firstPlayableSource(chain, now);
     const status = chainStatus(chain, now);
     const rank = source ? 2 : status === 'expected' ? 1 : 0;
     const view: Pick_['view'] = source ? 'stream' : rank === 1 ? 'expected-scene' : 'countdown-scene';
-    const cand = { event, source, view, rank };
+    const cand = { event, source, view, rank, lead: !!headlineSource(event.id, chain, now) };
     if (!best || better(cand, best, countriesByIso, faceId ?? null)) best = cand;
   }
   return best ? { event: best.event, source: best.source, view: best.view } : null;
 }
 
 function better(
-  a: { event: ScheduledEvent; rank: number },
-  b: { event: ScheduledEvent; rank: number },
+  a: { event: ScheduledEvent; rank: number; lead: boolean },
+  b: { event: ScheduledEvent; rank: number; lead: boolean },
   countries: AirSchedule['countriesByIso'],
   faceId: string | null,
 ): boolean {
+  // Святкування одного з шести головних місць уже йде — воно (`lib/live/headline`).
+  if (a.lead !== b.lead) return a.lead;
   // Придатне джерело — перше; далі обличчя поясу (назва й сцена поясу, `zoneRepresentative`); далі очікуване джерело.
   if ((a.rank === 2) !== (b.rank === 2)) return a.rank === 2;
   if (faceId && (a.event.id === faceId) !== (b.event.id === faceId)) return a.event.id === faceId;
@@ -106,10 +109,20 @@ function better(
   return a.event.id < b.event.id;
 }
 
-/** `data-model.md` 3.1. */
-export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIndex): AirState {
+/** Чи йде в слоті святкування головного місця (`lib/live/headline`); `ids` — лише серед цих подій. */
+function headlineLive(slot: AirSlot | undefined, streams: ChainIndex, now: Ms, ids: readonly string[] | null): boolean {
+  return !!slot?.events.some((e) => (!ids || ids.includes(e.id)) && headlineSource(e.id, streams.get(e.id), now));
+}
+
+/**
+ * `data-model.md` 3.1. Передача ефіру — через 15 хв після півночі (`HANDOVER_AFTER`), а коли в наступному поясі вже йде
+ * святкування одного з шести головних місць — через 10 (`HEADLINE_AIR_AFTER`, рішення власника 2026-12-25); пішло пізніше —
+ * одразу. `only` — «Мій графік»: раніше переходимо лише заради місця з нього.
+ */
+export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIndex, only: readonly string[] | null = null): AirState {
   const slots = airSlots(schedule);
-  const i = currentSlotIndex(now, slots);
+  let i = currentSlotIndex(now, slots);
+  if (i !== -1 && now >= slots[i]!.midnightMs + HEADLINE_AIR_AFTER && headlineLive(slots[i + 1], streams, now, only)) i++;
   if (i === -1) {
     return { event: null, slotMidnightUtc: null, nextEvent: null, source: null, view: 'festival-over', handoverAt: null };
   }
@@ -123,6 +136,6 @@ export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIn
     nextEvent: next ? toRuntime(now, next.event) : null,
     source: cur.source,
     view: cur.view,
-    handoverAt: handoverMoment(slot.midnightMs),
+    handoverAt: headlineLive(nextSlot, streams, now, only) ? slot.midnightMs + HEADLINE_AIR_AFTER : handoverMoment(slot.midnightMs),
   };
 }

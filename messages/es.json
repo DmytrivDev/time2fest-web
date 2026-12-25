@@ -333,6 +333,18 @@
         "generic": {
           "title": "Aviso de tu programa",
           "text": "Ya es medianoche en un lugar de tu programa."
+        },
+        "main": {
+          "title": "{place}: ya empezó la transmisión principal",
+          "text": "De tu programa: {country}, medianoche a las {time} en tu hora."
+        },
+        "tv": {
+          "title": "{place}: un canal local está en directo",
+          "text": "De tu programa: {country}, medianoche a las {time} en tu hora."
+        },
+        "webcam": {
+          "title": "{place}: una webcam está en directo",
+          "text": "De tu programa: {country}, medianoche a las {time} en tu hora."
         }
       },
       "stamp": {
@@ -409,6 +421,20 @@
       "live": {
         "title": "Transmisión de mi programa",
         "hint": "Cuando empieza la medianoche de un lugar que añadiste a tu programa"
+      },
+      "streams": {
+        "main": {
+          "title": "Transmisiones principales",
+          "hint": "Cuando aparece la transmisión de la celebración, normalmente media hora antes de medianoche"
+        },
+        "tv": {
+          "title": "Canales de TV locales",
+          "hint": "Cuando un canal de un país de tu programa está en directo"
+        },
+        "webcam": {
+          "title": "Webcams",
+          "hint": "Cámaras en directo de las ciudades. Funcionan las 24 horas, por eso vienen desactivadas"
+        }
       },
       "reminders": {
         "title": "Correos de recordatorio",
@@ -571,7 +597,10 @@
       "celebrateLine": "{place} recibe {year}",
       "fullscreen": "Escena a pantalla completa",
       "exitFullscreen": "Salir de pantalla completa",
-      "countdownSpokenDays": "{d, plural, one {# día} other {# días}} {h, plural, one {# hora} other {# horas}} {m, plural, one {# minuto} other {# minutos}} {s, plural, one {# segundo} other {# segundos}}"
+      "countdownSpokenDays": "{d, plural, one {# día} other {# días}} {h, plural, one {# hora} other {# horas}} {m, plural, one {# minuto} other {# minutos}} {s, plural, one {# segundo} other {# segundos}}",
+      "captionHeld": "Escena de cuenta regresiva de Time2Fest · la transmisión empieza aquí {min} min antes de la medianoche",
+      "noStreamNoteHeld": "escena de cuenta regresiva · transmisión {min} min antes de la medianoche",
+      "heldNote": "La transmisión empezará aquí {min} minutos antes de la medianoche"
     },
     "timerUntil": "hasta la medianoche",
     "timerYear": "Año Nuevo",
@@ -594,7 +623,11 @@
       "playing": "En reproducción",
       "empty": "Ahora no hay otras transmisiones de esta medianoche.",
       "restOfZone": "Otros países de la zona horaria",
-      "liveKind": "En vivo · {kind}"
+      "liveKind": "En vivo · {kind}",
+      "groupMain": "Transmisiones principales",
+      "groupExtra": "Más transmisiones",
+      "groupScenes": "Escenas de cuenta regresiva",
+      "sceneTitle": "{place} · escena de cuenta regresiva"
     },
     "more": {
       "shareText": "{place} — en vivo en Time2Fest",
@@ -1630,7 +1663,8 @@
       "dropHere": "Suelta para intercambiar",
       "replaced": "Reemplazada: {from} → {to}",
       "folded": "en pausa · despliega para verla",
-      "unfold": "Desplegar la ventana: {title}"
+      "unfold": "Desplegar la ventana: {title}",
+      "scene": "Escena de cuenta regresiva"
     },
     "status": {
       "live": "En vivo",
@@ -1714,7 +1748,8 @@
       "nextAt": "Próximas transmisiones a las <b>{time}</b>",
       "none": "Ahora no hay nadie en vivo",
       "nearest": "La más próxima: {title} a las <b>{time}</b>",
-      "schedule": "Añadir a mi programa"
+      "schedule": "Añadir a mi programa",
+      "scenes": "Puedes añadir una escena de cuenta regresiva"
     },
     "undo": {
       "removed": "Ventana quitada",

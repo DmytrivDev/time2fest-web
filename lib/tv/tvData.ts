@@ -20,9 +20,9 @@ export interface TvTimelineItem extends EventCardItem {
 /** Фільтр таймлайну: «Усі · З трансляціями · Мій графік». */
 export type TvTimelineFilter = 'all' | 'live' | 'mine';
 
-/** Програма свята й події графіка за часом півночі; у межах однієї півночі програма — першою. */
-export function tvTimeline(data: Dataset, now: Ms, schedule: readonly string[]): TvTimelineItem[] {
-  const program = nowNextItems(data, now, schedule);
+/** Програма свята й події графіка за часом півночі; у межах однієї півночі програма — першою. `party` — вибір режиму вечірки. */
+export function tvTimeline(data: Dataset, now: Ms, schedule: readonly string[], party: { facebookConsent: boolean } | null = null): TvTimelineItem[] {
+  const program = nowNextItems(data, now, schedule, party ? { party } : {});
   const ids = new Set(program.map((p) => p.id));
   const extra = schedule
     .filter((id) => !ids.has(id))

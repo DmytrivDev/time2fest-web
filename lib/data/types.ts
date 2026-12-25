@@ -117,6 +117,13 @@ export interface StreamSource {
   sync?: { midnightSec: number; durationSec?: number };
   /** Джерело виставлено вручну в адмінці й не підміняється автоматикою. */
   override?: boolean;
+  /** Місто поза розкладом на події своєї країни (SPEC-21b); немає — місто самої події. `key` збирає трансляції міста: `es:barcelona`. */
+  city?: StreamCity;
+}
+
+export interface StreamCity {
+  key: string;
+  name: { uk: string; en: string; es: string; fr: string };
 }
 
 export interface TestStreamExtra {
@@ -289,8 +296,11 @@ export interface GuestRoomWindow {
   slot: number;
   /** Місце в сітці кімнати (0 — верхнє ліве … 3 — нижнє праве); стале — прибране вікно лишає порожнє місце. */
   pos?: number;
+  /** id джерела або сцени відліку (`scene:<eventId>`, `lib/live/sceneId`). */
   sourceId: string;
   eventId: string;
+  /** Вікно додали як місце, а не як трансляцію: до півночі понад 30 хв — сцена, далі трансляція сама (2026-12-25). */
+  auto?: true;
 }
 
 export type Stars = 1 | 2 | 3 | 4 | 5;

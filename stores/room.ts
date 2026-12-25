@@ -12,10 +12,14 @@
  *   1–4 (усе це кліки людини). Повернені (undo) і відновлені зі збереження / `?w=` вікна не стартують самі (автозапуск —
  *   лише в головного плеєра): `ResumeCard` до натискання.
  *
+ * Вікно-сцена (`sourceId` = `scene:<eventId>`, рішення власника 2026-12-25) — вікно як усі, але без плеєра: звук і
+ * `PlayerHost` йому не дістаються (`hostWindow`, `soundOf`).
+ *
  * Чисті функції (`addWindow`, `removeWindow`, …) не читають сховищ — їх перевіряють юніт-тести.
  */
 import { create } from 'zustand';
 import type { GuestRoomWindow } from '@/lib/data/types';
+import { isSceneId } from '@/lib/live/sceneId';
 import { useGuestStore } from '@/stores/guest';
 
 export type RoomViewport = 'desktop' | 'phone';
@@ -31,7 +35,33 @@ export function roomLimit(viewport: RoomViewport): number {
 export interface RoomTarget {
   sourceId: string;
   eventId: string;
+  /** Додають місце (картка події, те, що показував сайт), а не обрану трансляцію (`GuestRoomWindow.auto`). */
+  auto?: true;
 }
+
+/** Вікно зі звуком: закріплене, якщо воно не сцена; інакше — перше з трансляцією (самі сцени — `null`). */
+export function soundOf(windows: readonly GuestRoomWindow[], soundSlot: number | null): number | null {
+  const able = windows.filter((w) => !isSceneId(w.sourceId));
+  return able.some((w) => w.slot === soundSlot) ? soundSlot : (able[0]?.slot ?? null);
+}
+
+/**
+ * Вікно, у якому сидить спільний `PlayerHost`: `hostSlot`, а без нього — перше з трансляцією. У вікні `hostSlot` тепер
+ * сцена — господаря немає: перехід плеєра в інше вікно перезапустив би там відео.
+ */
+export function hostWindow<W extends GuestRoomWindow>(windows: readonly W[], hostSlot: number | null): W | null {
+  const own = windows.find((w) => w.slot === hostSlot);
+  if (own) return isSceneId(own.sourceId) ? null : own;
+  return windows.find((w) => !isSceneId(w.sourceId)) ?? null;
+}
+
+const windowOf = (slot: number, pos: number | undefined, t: RoomTarget): GuestRoomWindow => ({
+  slot,
+  ...(pos === undefined ? {} : { pos }),
+  sourceId: t.sourceId,
+  eventId: t.eventId,
+  ...(t.auto ? { auto: true as const } : {}),
+});
 
 export interface RoomState {
   windows: readonly GuestRoomWindow[];
@@ -78,21 +108,22 @@ export function normalizeRoom(state: RoomState): RoomState {
     return w.pos === pos ? w : { ...w, pos };
   });
   const windows = [...placed].sort((a, b) => a.pos! - b.pos!);
-  const sound = windows.some((w) => w.slot === state.soundSlot)
-    ? state.soundSlot
-    : (windows[0]?.slot ?? null);
-  return { windows, soundSlot: sound };
+  return { windows, soundSlot: soundOf(windows, state.soundSlot) };
 }
 
 export function addWindow(state: RoomState, target: RoomTarget, limit: number): AddResult {
   const existing = state.windows.find((w) => w.sourceId === target.sourceId);
-  if (existing) return { kind: 'duplicate', state, slot: existing.slot };
+  if (existing) {
+    // Місце вже в кімнаті (показує сцену), а людина обрала саме цю трансляцію — далі це вибір людини.
+    const next = existing.auto && !target.auto ? replaceWindow(state, existing.slot, target) : state;
+    return { kind: 'duplicate', state: next, slot: existing.slot };
+  }
   if (state.windows.length >= limit) return { kind: 'full', state };
   const slot = nextSlot(state.windows);
   const pos = freePos(state.windows);
   const windows = [
     ...state.windows,
-    { slot, pos, sourceId: target.sourceId, eventId: target.eventId },
+    windowOf(slot, pos, target),
   ];
   return { kind: 'added', slot, state: normalizeRoom({ windows, soundSlot: state.soundSlot }) };
 }
@@ -103,7 +134,7 @@ export function removeWindow(state: RoomState, slot: number): RoomState {
   const fixed = normalizeRoom(state).windows;
   const windows = fixed.filter((w) => w.slot !== slot);
   if (windows.length === fixed.length) return state;
-  const soundSlot = state.soundSlot === slot ? (windows[0]?.slot ?? null) : state.soundSlot;
+  const soundSlot = state.soundSlot === slot ? null : state.soundSlot;
   return normalizeRoom({ windows, soundSlot });
 }
 
@@ -112,13 +143,13 @@ export function replaceWindow(state: RoomState, slot: number, target: RoomTarget
   const dup = state.windows.find((w) => w.sourceId === target.sourceId);
   if (dup && dup.slot !== slot) return state;
   const windows = normalizeRoom(state).windows.map((w) =>
-    w.slot === slot ? { slot, pos: w.pos, sourceId: target.sourceId, eventId: target.eventId } : w,
+    w.slot === slot ? windowOf(slot, w.pos, target) : w,
   );
   return normalizeRoom({ windows, soundSlot: state.soundSlot });
 }
 
 export function setSound(state: RoomState, slot: number): RoomState {
-  if (!state.windows.some((w) => w.slot === slot)) return state;
+  if (soundOf(state.windows, slot) !== slot) return state;
   return { ...state, soundSlot: slot };
 }
 
@@ -178,7 +209,7 @@ export function moveToFront(state: RoomState, slot: number): RoomState {
  */
 export function adoptMain(state: RoomState, main: RoomTarget, limit: number): RoomState {
   const found = state.windows.find((w) => w.sourceId === main.sourceId);
-  if (found) return moveToFront(state, found.slot);
+  if (found) return moveToFront(found.auto && !main.auto ? replaceWindow(state, found.slot, main) : state, found.slot);
   let fixed = normalizeRoom(state).windows;
   // Номер — вільний серед усіх вікон, навіть тих, що зараз обріжемо (слот плеєра прибраного вікна не перевикористовуємо).
   const slot = nextSlot(fixed);
@@ -188,8 +219,7 @@ export function adoptMain(state: RoomState, main: RoomTarget, limit: number): Ro
   const moved = occupant
     ? fixed.map((w) => (w.slot === occupant.slot ? { ...w, pos: freePos(fixed) } : w))
     : fixed;
-  const windows = [{ slot, pos: 0, sourceId: main.sourceId, eventId: main.eventId }, ...moved];
-  return normalizeRoom({ windows, soundSlot: state.soundSlot ?? slot });
+  return normalizeRoom({ windows: [windowOf(slot, 0, main), ...moved], soundSlot: state.soundSlot ?? slot });
 }
 
 // ── Сховище ────────────────────────────────────────────────────────────────
@@ -244,6 +274,14 @@ function writeRoom(next: RoomState): void {
   if (prev.soundSlot !== next.soundSlot) g.setSoundSlot(next.soundSlot);
 }
 
+/**
+ * Перед додаванням чи заміною закріплюємо, у якому вікні сидить `PlayerHost`: інакше сцена на місці трансляції (чи
+ * трансляція на вільному місці перед нею) переносила б плеєр у інше вікно й перезапускала відео.
+ */
+function pinnedHost(windows: readonly GuestRoomWindow[], hostSlot: number | null): number | null {
+  return hostSlot ?? (windows.length > 1 ? (hostWindow(windows, null)?.slot ?? null) : null);
+}
+
 export const useRoomStore = create<RoomStore>()((set, get) => ({
   pickTarget: null,
   started: [],
@@ -264,9 +302,10 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
     }
     writeRoom(res.state);
     // «+» — клік людини, тобто запит на відтворення: нове вікно (не головне) стартує одразу, без звуку (не автозапуск).
-    if (res.kind === 'added' && res.state.windows[0]?.slot !== res.slot)
+    const hostSlot = pinnedHost(state.windows, get().hostSlot);
+    if (res.kind === 'added' && hostWindow(res.state.windows, hostSlot)?.slot !== res.slot && !isSceneId(target.sourceId))
       get().markStarted(res.slot);
-    set({ pickTarget: null });
+    set({ pickTarget: null, hostSlot });
     return res.kind;
   },
 
@@ -295,6 +334,7 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
     const before = readRoom();
     const next = replaceWindow(before, slot, t);
     if (next !== before) {
+      set({ hostSlot: pinnedHost(before.windows, get().hostSlot) });
       writeRoom(next);
       // Вибір трансляції для заміни — клік людини: вікно стартує одразу (не автозапуск).
       get().markStarted(slot);
@@ -352,6 +392,5 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
 export function useRoom(): RoomState {
   const windows = useGuestStore((s) => s.room.windows);
   const soundSlot = useGuestStore((s) => s.room.soundSlot);
-  const sound = windows.some((w) => w.slot === soundSlot) ? soundSlot : (windows[0]?.slot ?? null);
-  return { windows, soundSlot: sound };
+  return { windows, soundSlot: soundOf(windows, soundSlot) };
 }

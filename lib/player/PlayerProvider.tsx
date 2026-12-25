@@ -36,6 +36,10 @@ export interface PlayerChainInput {
    * час початку невідомий чи вже минув, — на місці відео заглушка «Трансляція очікується», а не інша трансляція.
    */
   waitForPreferred?: boolean;
+  /** Трансляцію обрала людина: грає одразу, а не за 30 хв до півночі місця (`lib/player/sceneAhead`). */
+  explicit?: boolean;
+  /** Людина обрала сцену відліку місця: сцена лишається, хоч би яка трансляція з'явилась. */
+  scene?: boolean;
 }
 
 export interface PlayerState {
@@ -48,6 +52,12 @@ export interface PlayerState {
   muted: boolean;
   soundEnabledInSession: boolean;
   lastSwitch: PlayerSourceSwitched | null;
+  /** На місці відео — сцена, яку обрала людина (`PlayerChainInput.scene`). */
+  scene?: boolean;
+  /** Ланцюжок обрала людина (`PlayerChainInput.explicit`). */
+  explicit?: boolean;
+  /** Трансляція, що стане на місце сцени за 30 хв до півночі (зараз на екрані сцена). */
+  heldSourceId?: string | null;
 }
 
 export interface PlayerActions {
@@ -58,6 +68,8 @@ export interface PlayerActions {
   /** Лише в обробнику жесту користувача. */
   unmute(): void;
   mute(): void;
+  /** Кімната: чи звук належить вікну цього плеєра. `false` — новий плеєр стартує без звуку, навіть коли звук уже вмикали. */
+  allowSound(allowed: boolean): void;
   /** Кнопка «Грати» після `onAutoplayBlocked`. */
   play(): void;
   pause(): void;
@@ -102,6 +114,8 @@ export function writeSoundFlag(): void {
   }
 }
 
+const SCENE: ChainSelection = { kind: 'countdown-scene' };
+
 function sameSources(a: readonly PlayerSource[], b: readonly PlayerSource[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((s, i) => {
@@ -139,6 +153,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pausedForNoSlot = useRef(false);
 
   const chainRef = useRef<PlayerChainInput | null>(null);
+  const soundAllowed = useRef(true);
 
   // Очікувані джерела (`startsAt`) стають придатними самі: ключ змінюється, щойно настає `startsAt` котрогось із них,
   // і вибір перераховується без перезавантаження (US2 acc.2). Провайдер перерендерюється щосекунди, але значення
@@ -152,27 +167,31 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .join('|');
   }, [chain, clockNow]);
 
-  // Святковий стан (SPEC-22b): до півночі місця доба й більше — сцена відліку, як на time2fest.com, навіть коли є вебкамера
-  // чи інша жива трансляція; відео не вантажимо. Під час гідратації (годинник ще 0) — за часом джерела.
-  const sceneAhead = sceneAheadOfEvent(chain?.eventId, clockNow > 0 ? clockNow : time.now());
 
   // Вибір джерела: зміна ланцюжка, згоди, списку недоступних чи початок очікуваного джерела.
-  const selection = useMemo<ChainSelection | null>(() => {
+  const picked = useMemo<ChainSelection | null>(() => {
     void startedKey;
     if (!chain) return null;
-    if (sceneAhead) return { kind: 'countdown-scene' };
+    if (chain.scene) return SCENE;
     const ctx = { slot: 'main' as const, eventId: chain.eventId, sources: chain.sources, failed, facebookConsent, now: time.now() };
     const preferred = chain.preferredSourceId ? chain.sources.find((s) => s.id === chain.preferredSourceId) : undefined;
     if (preferred && !failed.includes(preferred.id)) {
-      const picked = selectSource({ ...ctx, sources: [preferred] });
-      if (picked.kind !== 'countdown-scene') return picked;
+      const own = selectSource({ ...ctx, sources: [preferred] });
+      if (own.kind !== 'countdown-scene') return own;
       // Обрана трансляція ще не почалась — чекаємо саме на неї (заглушка), а не підміняємо іншою.
       if (chain.waitForPreferred || (preferred.startsAt !== undefined && Date.parse(preferred.startsAt) > ctx.now)) {
         return { kind: 'waiting', source: preferred, index: preferred.order };
       }
     }
     return selectSource(ctx);
-  }, [chain, failed, facebookConsent, time, startedKey, sceneAhead]);
+  }, [chain, failed, facebookConsent, time, startedKey]);
+  // Святковий стан: до півночі місця понад 30 хв — сцена відліку, навіть коли трансляція вже йде (крім святкувань шести
+  // головних місць); відео не вантажимо. Обране людиною показуємо одразу (і трансляцію, і сцену). Під час гідратації
+  // (годинник ще 0) — за часом джерела.
+  const pickedId = picked && picked.kind !== 'countdown-scene' ? picked.source.id : undefined;
+  const sceneAhead = !!chain?.scene || (!chain?.explicit && sceneAheadOfEvent(chain?.eventId, clockNow > 0 ? clockNow : time.now(), FULL_SITE_BUILD, pickedId));
+  const selection = picked && sceneAhead ? SCENE : picked;
+  const heldSourceId = sceneAhead && picked?.kind === 'source' ? picked.source.id : null;
 
   // Стан для обробників IFrame API (вони створюються один раз).
   const live = useRef({ chain, failed, facebookConsent, selection });
@@ -274,7 +293,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           const h = handleRef.current;
           if (!h) return;
           // Новий плеєр зі звуком лише якщо людина вже вмикала звук у цьому сеансі; блокування → без звуку.
-          if (readSoundFlag()) {
+          if (readSoundFlag() && soundAllowed.current) {
             h.unMute();
             setMuted(h.isMuted());
           }
@@ -376,6 +395,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         prev.eventId === input.eventId &&
         prev.preferredSourceId === input.preferredSourceId &&
         !!prev.waitForPreferred === !!input.waitForPreferred &&
+        !!prev.explicit === !!input.explicit &&
+        !!prev.scene === !!input.scene &&
         sameSources(prev.sources, input.sources)
       )
         return;
@@ -393,6 +414,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setChainState(input);
   }, []);
 
+  // На місці відео сцена — схований плеєр не грає.
+  const onScreen = useCallback(() => live.current.selection?.kind !== 'countdown-scene', []);
+
   const actions = useMemo<PlayerActions>(
     () => ({
       setChain(input) {
@@ -405,7 +429,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const h = handleRef.current;
         if (!h) return;
         h.unMute();
-        h.play();
+        if (onScreen()) h.play();
         setMuted(false);
         setUnmutedHere(true);
         writeSoundFlag();
@@ -414,8 +438,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         handleRef.current?.mute();
         setMuted(true);
       },
+      allowSound(allowed) {
+        soundAllowed.current = allowed;
+      },
       play() {
-        handleRef.current?.play();
+        if (onScreen()) handleRef.current?.play();
       },
       pause() {
         handleRef.current?.pause();
@@ -427,7 +454,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return handleRef.current?.isAudible() ?? false;
       },
     }),
-    [setChainNow],
+    [setChainNow, onScreen],
   );
 
   const registerSlot = useCallback((id: PlayerSlotId, el: HTMLElement) => {
@@ -463,8 +490,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const state = useMemo<PlayerState>(
-    () => ({ eventId: chain?.eventId ?? null, selection, videoId, status, muted, soundEnabledInSession, lastSwitch }),
-    [chain, selection, videoId, status, muted, soundEnabledInSession, lastSwitch],
+    () => ({ eventId: chain?.eventId ?? null, selection, videoId, status, muted, soundEnabledInSession, lastSwitch, scene: !!chain?.scene, explicit: !!chain?.explicit, heldSourceId }),
+    [chain, selection, videoId, status, muted, soundEnabledInSession, lastSwitch, heldSourceId],
   );
 
   const stateStore = useValueStore(state);

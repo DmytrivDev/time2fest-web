@@ -333,6 +333,18 @@
         "generic": {
           "title": "Rappel de ton programme",
           "text": "Il est minuit quelque part dans ton programme."
+        },
+        "main": {
+          "title": "{place} : la diffusion principale a commencé",
+          "text": "Dans ton programme : {country}, minuit à {time} à ton heure."
+        },
+        "tv": {
+          "title": "{place} : une chaîne locale est en direct",
+          "text": "Dans ton programme : {country}, minuit à {time} à ton heure."
+        },
+        "webcam": {
+          "title": "{place} : une webcam est en direct",
+          "text": "Dans ton programme : {country}, minuit à {time} à ton heure."
         }
       },
       "stamp": {
@@ -409,6 +421,20 @@
       "live": {
         "title": "Diffusion de mon programme",
         "hint": "Quand minuit commence dans un lieu que tu as ajouté à ton programme"
+      },
+      "streams": {
+        "main": {
+          "title": "Diffusions principales",
+          "hint": "Quand la diffusion de la fête apparaît, en général une demi-heure avant minuit"
+        },
+        "tv": {
+          "title": "Chaînes de télé locales",
+          "hint": "Quand une chaîne d’un pays de ton programme est en direct"
+        },
+        "webcam": {
+          "title": "Webcams",
+          "hint": "Des caméras en direct dans les villes. Elles tournent jour et nuit, donc elles sont désactivées au départ"
+        }
       },
       "reminders": {
         "title": "E-mails de rappel",
@@ -571,7 +597,10 @@
       "celebrateLine": "{place} fête {year}",
       "fullscreen": "Scène en plein écran",
       "exitFullscreen": "Quitter le plein écran",
-      "countdownSpokenDays": "{d, plural, one {# jour} other {# jours}} {h, plural, one {# heure} other {# heures}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# seconde} other {# secondes}}"
+      "countdownSpokenDays": "{d, plural, one {# jour} other {# jours}} {h, plural, one {# heure} other {# heures}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# seconde} other {# secondes}}",
+      "captionHeld": "Scène de compte à rebours Time2Fest · le direct démarre ici {min} min avant minuit",
+      "noStreamNoteHeld": "scène de compte à rebours · direct {min} min avant minuit",
+      "heldNote": "Le direct démarrera ici {min} minutes avant minuit"
     },
     "timerUntil": "avant minuit",
     "timerYear": "Nouvel An",
@@ -594,7 +623,11 @@
       "playing": "En cours de lecture",
       "empty": "Aucune autre diffusion pour ce minuit pour le moment.",
       "restOfZone": "Autres pays du fuseau",
-      "liveKind": "En direct · {kind}"
+      "liveKind": "En direct · {kind}",
+      "groupMain": "Directs principaux",
+      "groupExtra": "Autres directs",
+      "groupScenes": "Scènes de compte à rebours",
+      "sceneTitle": "{place} · scène de compte à rebours"
     },
     "more": {
       "shareText": "{place} — en direct sur Time2Fest",
@@ -1630,7 +1663,8 @@
       "dropHere": "Lâche pour échanger",
       "replaced": "Remplacée : {from} → {to}",
       "folded": "en pause · déplie pour regarder",
-      "unfold": "Déplier la fenêtre : {title}"
+      "unfold": "Déplier la fenêtre : {title}",
+      "scene": "Compte à rebours"
     },
     "status": {
       "live": "En direct",
@@ -1714,7 +1748,8 @@
       "nextAt": "Prochains directs à <b>{time}</b>",
       "none": "Personne n’est en direct pour le moment",
       "nearest": "Le plus proche : {title} à <b>{time}</b>",
-      "schedule": "Ajouter à mon programme"
+      "schedule": "Ajouter à mon programme",
+      "scenes": "Tu peux ajouter une scène de compte à rebours"
     },
     "undo": {
       "removed": "Fenêtre retirée",

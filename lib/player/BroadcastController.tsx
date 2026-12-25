@@ -23,12 +23,17 @@ import { captionPhase, type CaptionPhase, toRuntime } from '@time2fest/rules/tim
 import { currentAirEvent, pickSlotEvent, type AirState } from '@/lib/engine/currentAirEvent';
 import { EngineScheduler } from '@/lib/events/EngineSchedulerMount';
 import { countryHref } from '@/lib/live/countryHref';
+import { headlineSource } from '@/lib/live/headline';
+import { sceneEventId } from '@/lib/live/sceneId';
+import { partyChain } from '@/lib/live/sourceRank';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { partyAir } from '@/lib/tv/partyAir';
 import { isRateInteracting } from '@/lib/live/rateInteraction';
 import { buildOfferContext } from '@/lib/offers/context';
 import { surfacePresence } from '@/lib/presence/surfaces';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import { useGuestStore } from '@/stores/guest';
-import { usePlayerActions } from './PlayerProvider';
+import { usePlayerActions, type PlayerChainInput } from './PlayerProvider';
 
 /** Маршрути, де ефір сам веде плеєр (головна й ТВ). */
 export const BROADCAST_PATHS: readonly string[] = ['/', '/tv'];
@@ -75,7 +80,7 @@ export interface BroadcastState {
 
 export interface WatchPick {
   eventId: string;
-  /** Джерело, з якого почати (решта ланцюжка — запасні). */
+  /** Джерело, з якого почати (решта ланцюжка — запасні), або сцена відліку місця (`scene:<eventId>`, `lib/live/sceneId`). */
   sourceId?: string;
 }
 
@@ -157,11 +162,21 @@ export function preferAir(
   return { ...air, event: toRuntime(now, pick.event), source: pick.source, view: pick.view };
 }
 
-/** Ланцюжок обраної трансляції: обране джерело — бажане (`preferredSourceId`), решта — запасні. */
-export function watchChain(pick: WatchPick, chains: ReadonlyMap<string, StreamChain> = getStreamChains()): (StreamChain & { preferredSourceId?: string }) | null {
+/**
+ * Ланцюжок обраної трансляції: обране джерело — бажане (`preferredSourceId`), решта — запасні; грає одразу (`explicit`), а
+ * не за 30 хв до півночі. Обрана сцена (`scene:<eventId>`) — ланцюжок без джерел, трансляція її не замінить.
+ */
+export function watchChain(pick: WatchPick, chains: ReadonlyMap<string, StreamChain> = getStreamChains()): PlayerChainInput | null {
+  const scene = sceneEventId(pick.sourceId);
+  if (scene) return { eventId: scene, sources: [], scene: true };
   const chain = chains.get(pick.eventId);
   if (!chain?.sources.length) return null;
-  return { eventId: pick.eventId, sources: chain.sources, ...(pick.sourceId ? { preferredSourceId: pick.sourceId } : {}) };
+  return { eventId: pick.eventId, sources: chain.sources, ...(pick.sourceId ? { preferredSourceId: pick.sourceId } : {}), explicit: true };
+}
+
+/** Режим вечірки: вибір за пріоритетом «головна трансляція → телеканали → вебкамери → Facebook → сцена» (`lib/live/sourceRank`). */
+export interface PartyOptions {
+  facebookConsent: boolean;
 }
 
 /**
@@ -173,16 +188,22 @@ export function computeBroadcast(
   prefer?: readonly string[] | null,
   chains: ReadonlyMap<string, StreamChain> = getStreamChains(),
   data: Dataset = patchedData(),
+  party: PartyOptions | null = null,
 ): Pick<BroadcastState, 'air' | 'phase' | 'current' | 'next' | 'chain'> {
-  const base = currentAirEvent(now, data, chains);
-  const air = prefer?.length ? preferAir(now, base, prefer, chains, data) : base;
+  const base = currentAirEvent(now, data, chains, prefer?.length ? prefer : null);
+  const air = party
+    ? partyAir(now, base, chains, data, { ...party, ids: prefer ?? null })
+    : prefer?.length
+      ? preferAir(now, base, prefer, chains, data)
+      : base;
+  const chain = air.event ? (chains.get(air.event.id) ?? { eventId: air.event.id, sources: [] }) : null;
   const phase = air.event ? captionPhase(now, air.event, 'broadcast', air.nextEvent) : null;
   return {
     air,
     phase,
     current: placeOf(air.event, data),
     next: placeOf(air.nextEvent, data),
-    chain: air.event ? (chains.get(air.event.id) ?? { eventId: air.event.id, sources: [] }) : null,
+    chain: chain && party ? partyChain(chain, now, party.facebookConsent) : chain,
   };
 }
 
@@ -207,9 +228,12 @@ export function BroadcastController({ children }: { children?: ReactNode }) {
   }, []);
 
   // Ефір змінюється раз на слот, а не щосекунди: розрахунок дешевий, але ланцюжок порівнюємо за id події.
-  const computed = useMemo(() => (known ? computeBroadcast(now, prefer, chains, data) : null), [known, now, prefer, chains, data]);
+  const onTv = pathname?.replace(/\/+$/, '') === '/tv';
+  const party = useMemo<PartyOptions | null>(() => (FULL_SITE_BUILD && onTv ? { facebookConsent } : null), [onTv, facebookConsent]);
+  const computed = useMemo(() => (known ? computeBroadcast(now, prefer, chains, data, party) : null), [known, now, prefer, chains, data, party]);
   const eventId = computed?.air?.event?.id ?? null;
   const chain = computed?.chain ?? null;
+  const headlineId = eventId ? (headlineSource(eventId, chains.get(eventId), now)?.id ?? null) : null;
 
   // Обрана трансляція діє до передачі ефіру, під час якої її обрали.
   const [pick, setPick] = useState<(WatchPick & { until: Ms }) | null>(null);
@@ -251,11 +275,17 @@ export function BroadcastController({ children }: { children?: ReactNode }) {
       setChain(null);
       return;
     }
+    // Режим вечірки не чекає на головне святкування: грає найкраще з того, що вже йде (порядок — у самому ланцюжку).
+    if (party) {
+      setChain({ eventId, sources: chain.sources });
+      return;
+    }
     // Головне святкування (`kind: 'main'`), якщо є: ще не почалось — заглушка «Очікуйте трансляцію» (2026-11-11), і коли
     // час початку невідомий чи вже минув (2026-11-13), а не інша трансляція.
-    const main = chain.sources.find((x) => x.kind === 'main');
+    // Одне з шести головних місць: святкування, що вже йде, не чекає на головне джерело (`lib/live/headline`).
+    const main = chain.sources.find((x) => x.id === headlineId) ?? chain.sources.find((x) => x.kind === 'main');
     setChain(main ? { eventId, sources: chain.sources, preferredSourceId: main.id, waitForPreferred: true } : { eventId, sources: chain.sources });
-  }, [controlling, known, suspended, eventId, chain, chains, watchKey, setChain]);
+  }, [controlling, known, suspended, eventId, chain, chains, watchKey, setChain, party, headlineId]);
 
   const stayed = useRef<string | null>(null);
   const controllingRef = useRef(controlling);

@@ -333,6 +333,18 @@
         "generic": {
           "title": "Reminder from your schedule",
           "text": "Midnight has arrived for a place on your schedule."
+        },
+        "main": {
+          "title": "{place}: the main stream is on",
+          "text": "From your schedule: {country}, midnight at {time} your time."
+        },
+        "tv": {
+          "title": "{place}: local TV is on air",
+          "text": "From your schedule: {country}, midnight at {time} your time."
+        },
+        "webcam": {
+          "title": "{place}: a webcam is live",
+          "text": "From your schedule: {country}, midnight at {time} your time."
         }
       },
       "stamp": {
@@ -409,6 +421,20 @@
       "live": {
         "title": "Stream from my schedule",
         "hint": "When midnight starts for a place you added to your schedule"
+      },
+      "streams": {
+        "main": {
+          "title": "Main streams",
+          "hint": "When the celebration stream appears, usually half an hour before midnight"
+        },
+        "tv": {
+          "title": "Local TV channels",
+          "hint": "When a TV channel from a country on your schedule is on air"
+        },
+        "webcam": {
+          "title": "Webcams",
+          "hint": "Live city cameras. They run around the clock, so they start switched off"
+        }
       },
       "reminders": {
         "title": "Reminder emails",
@@ -571,7 +597,10 @@
       "celebrateLine": "{place} welcomes {year}",
       "fullscreen": "Full-screen scene",
       "exitFullscreen": "Exit full screen",
-      "countdownSpokenDays": "{d, plural, one {# day} other {# days}} {h, plural, one {# hour} other {# hours}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# second} other {# seconds}}"
+      "countdownSpokenDays": "{d, plural, one {# day} other {# days}} {h, plural, one {# hour} other {# hours}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# second} other {# seconds}}",
+      "captionHeld": "Time2Fest countdown scene · the stream starts here {min} min before midnight",
+      "noStreamNoteHeld": "countdown scene · stream {min} min before midnight",
+      "heldNote": "The stream will start here {min} minutes before midnight"
     },
     "timerUntil": "until midnight",
     "timerYear": "New Year",
@@ -594,7 +623,11 @@
       "playing": "Now playing",
       "empty": "No other streams for this midnight right now.",
       "restOfZone": "Other countries in the zone",
-      "liveKind": "Live · {kind}"
+      "liveKind": "Live · {kind}",
+      "groupMain": "Main streams",
+      "groupExtra": "More streams",
+      "groupScenes": "Countdown scenes",
+      "sceneTitle": "{place} · countdown scene"
     },
     "more": {
       "shareText": "{place} — live on Time2Fest",
@@ -1630,7 +1663,8 @@
       "dropHere": "Drop to swap places",
       "replaced": "Replaced: {from} → {to}",
       "folded": "paused · expand to watch",
-      "unfold": "Expand window: {title}"
+      "unfold": "Expand window: {title}",
+      "scene": "Countdown scene"
     },
     "status": {
       "live": "Live",
@@ -1714,7 +1748,8 @@
       "nextAt": "Next streams — at <b>{time}</b>",
       "none": "Nobody is live right now",
       "nearest": "Nearest — {title} at <b>{time}</b>",
-      "schedule": "Add to schedule"
+      "schedule": "Add to schedule",
+      "scenes": "You can add a countdown scene"
     },
     "undo": {
       "removed": "Window removed",

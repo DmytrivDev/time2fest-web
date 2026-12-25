@@ -14,6 +14,9 @@ import type { Locale } from '@/i18n/locales';
 
 export type StreamKind = StreamSource['kind'];
 
+/** `city` — місто поза розкладом (сервер, SPEC-21b): назву чотирма мовами віддає сервер. */
+type TitledSource = Pick<StreamSource, 'title' | 'kind' | 'city'>;
+
 export type StreamTitleDict = {
   /** Українська назва міста → назва мовою сторінки. */
   cities: Record<string, string>;
@@ -55,10 +58,10 @@ export function buildStreamTitleDict(schedule: ScheduleFile, src: LocaleSources,
 }
 
 /** Чиста: `<місто> · <пам’ятка>`; пам’ятки або її перекладу немає — `<місто> · <вид>`; міста немає — лише вид. */
-export function localStreamTitle(source: Pick<StreamSource, 'title' | 'kind'>, locale: Locale, dict: StreamTitleDict): string {
+export function localStreamTitle(source: TitledSource, locale: Locale, dict: StreamTitleDict): string {
   if (locale === 'uk') return source.title.uk;
   const [cityUk, ...rest] = source.title.uk.split(SEPARATOR);
-  const city = dict.cities[cityUk ?? ''];
+  const city = source.city?.name[locale] ?? dict.cities[cityUk ?? ''];
   const landmark = rest.length ? dict.landmarks[rest.join(SEPARATOR)] : undefined;
   const tail = landmark ?? dict.kinds[source.kind];
   return city ? `${city}${SEPARATOR}${tail}` : tail;
@@ -67,7 +70,7 @@ export function localStreamTitle(source: Pick<StreamSource, 'title' | 'kind'>, l
 let siteDict: StreamTitleDict | null = null;
 
 /** Назва трансляції мовою збірки (для коду поза React і для компонентів). */
-export function streamTitleOf(source: Pick<StreamSource, 'title' | 'kind'>): string {
+export function streamTitleOf(source: TitledSource): string {
   if (!SITE_SOURCES || IS_DEMO_BUILD || SITE_LOCALE === 'uk') return source.title.uk;
   siteDict ??= buildStreamTitleDict(scheduleJson as unknown as ScheduleFile, SITE_SOURCES, STREAM_KIND_LABELS[SITE_LOCALE]);
   return localStreamTitle(source, SITE_LOCALE, siteDict);
