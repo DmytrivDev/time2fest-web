@@ -16,6 +16,7 @@ import {
   type StreamsViewQuery,
   type StreamsViewValue,
 } from '@time2fest/contracts';
+import { isNewYearTitle, seasonYearsOf } from '../domain/live/autopilot';
 import { defaultEvent } from '../domain/live/candidates';
 import { counterOf, nextDayBoundary, quotaDay } from '../domain/live/quota';
 import type { StoredCandidate } from './ports';
@@ -44,6 +45,9 @@ export function pageOf<T>(rows: readonly T[], offset: number, size = AGENT_CANDI
   return rows.length > from + size ? { items, next: String(offset + size) } : { items };
 }
 
+/** Without a chosen state the queue hides the thousands of videos the check already rejected. */
+const SHOWN_BY_DEFAULT: readonly CandidateState[] = ['new', 'proposed', 'approved', 'active', 'dead'];
+
 export type StreamsViewDeps = Pick<SourcesDeps, 'streams' | 'events' | 'quota' | 'clock' | 'cfg'>;
 export type StreamsViewParams = StreamsViewQuery & { cursor?: string };
 
@@ -52,11 +56,14 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
   const { cfg } = deps;
   const now = deps.clock.now();
   const channels = await deps.streams.channels();
-  const all = await deps.streams.candidates({ ...(params.state ? { states: [params.state] } : {}), ...(params.eventId ? { eventId: params.eventId } : {}) });
+  const all = await deps.streams.candidates({ states: params.state ? [params.state] : SHOWN_BY_DEFAULT, ...(params.eventId ? { eventId: params.eventId } : {}) });
   const events = (await deps.events.events()).filter((e) => !e.hidden);
   const counters = await deps.quota.read(quotaDay(now, cfg.dayTimeZone));
   const byId = new Map(channels.map((c) => [c.channelId, c]));
-  const page = pageOf([...all].sort(byRecent), offsetOf(params.cursor));
+  // What waits for the owner and is about the New Year goes first (SPEC-21b).
+  const years = seasonYearsOf(events);
+  const first = (c: StoredCandidate) => ((c.state === 'new' || c.state === 'proposed') && isNewYearTitle(c.title, years) ? 0 : 1);
+  const page = pageOf([...all].sort((a, b) => first(a) - first(b) || byRecent(a, b)), offsetOf(params.cursor));
   const resetAt = new Date(nextDayBoundary(now, cfg.dayTimeZone)).toISOString();
   const spend = (cls: StreamsViewQuota['cls'], used: number, limit: number): StreamsViewQuota => ({
     cls,

@@ -416,7 +416,7 @@ export function StreamsView({ view, filter = {}, message, onFilter, onAction, on
           <label>
             {T.filterState}
             <select data-testid="streams-filter-state" value={filter.state ?? ''} onChange={(e) => onFilter?.({ ...filter, state: e.target.value || undefined, cursor: undefined })}>
-              <option value="">{T.any}</option>
+              <option value="">{T.anyState}</option>
               {CANDIDATE_STATES.map((s) => (
                 <option key={s} value={s}>
                   {T.state[s] ?? s}

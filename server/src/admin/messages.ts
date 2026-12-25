@@ -277,6 +277,7 @@ export const STREAMS_TEXT = {
   filterState: 'Стан',
   filterEvent: 'Подія',
   any: 'усі',
+  anyState: 'усі, крім відхилених',
   nextPage: 'Далі',
   firstPage: 'На початок',
   addChannel: 'Додати канал',
