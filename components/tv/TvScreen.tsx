@@ -43,7 +43,7 @@ import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
 import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
-import { preStartSceneStatus } from '@/lib/player/sceneAhead';
+import { preStartSceneStatus, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { useTvScale } from '@/lib/tv/useTvScale';
@@ -153,6 +153,11 @@ export function TvScreen(props: TvScreenProps = {}) {
   );
 }
 
+/** OK на картці таймлайну: дивитися наживо. До півночі місця доба й більше — плеєр показує сцену, вмикати нічого (2026-12-25). */
+export function tvCardAction(it: Pick<TvTimelineItem, 'id' | 'stream' | 'status'>, onAirId: string | null, now: number): TvCardAction {
+  return it.stream === 'live' && it.id !== onAirId && !isPastStatus(it.status) && !sceneAheadOfEvent(it.id, now) ? 'watch' : 'none';
+}
+
 function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   const t = useTranslations('tv');
   const tBroadcast = useTranslations('prelaunch.broadcast');
@@ -224,8 +229,8 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   // Графік у режимі вечірки лише показується: додають і прибирають на телефоні чи комп’ютері (рішення власника
   // 2026-11-06). OK на картці наживо — дивитися; на решті — нічого.
   const actionFor = useCallback(
-    (it: TvTimelineItem): TvCardAction => (it.stream === 'live' && it.id !== onAirId && !isPastStatus(it.status) ? 'watch' : 'none'),
-    [onAirId],
+    (it: TvTimelineItem): TvCardAction => tvCardAction(it, onAirId, minute),
+    [onAirId, minute],
   );
   const onActivate = useCallback(
     (it: TvTimelineItem) => {
@@ -236,8 +241,8 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   );
 
   const city = (watching ?? current)?.city?.name.uk;
-  const stream = !!watching || air?.view === 'stream';
   const headPlace = watching ?? current;
+  const stream = (!!watching || air?.view === 'stream') && !sceneAheadOfEvent(headPlace?.event.id, now);
   const headLabel = !stream && headPlace ? quietLabel(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : 'countdown';
   const heading = !city
     ? t('pageHeadingNone')
@@ -253,7 +258,7 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
         <main id="main" tabIndex={-1} className={cn(styles.left, 'outline-none')}>
           <h1 className="sr-only">{heading}</h1>
           <div className={styles.playerArea}>
-            <PlayerSlot id="main" className={styles.playerSlot} fallback={<PlayerFallback ready={ready} current={current} view={air?.view} frameFirst={frameFirst} />} />
+            <PlayerSlot id="main" className={styles.playerSlot} fallback={<PlayerFallback ready={ready} current={headPlace} view={watching ? undefined : air?.view} frameFirst={frameFirst} />} />
           </div>
           <TvTimeline
             items={items}

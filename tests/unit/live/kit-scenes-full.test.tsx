@@ -12,7 +12,7 @@ import { PassportPage } from '@/components/passport/PassportPage';
 import { PlayerBlock } from '@/components/player/PlayerBlock';
 import { RatingPage } from '@/components/rating/RatingPage';
 import { kitScheduleArt } from '@/components/schedule/KitScheduleArt';
-import { PlayerFallback } from '@/components/tv/TvScreen';
+import { PlayerFallback, tvCardAction } from '@/components/tv/TvScreen';
 import { getData } from '@/lib/data/load';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { computeBroadcast } from '@/lib/player/BroadcastController';
@@ -146,6 +146,13 @@ describe('демо — як було', () => {
 });
 
 describe('режим вечірки й паспорт (повний сайт)', () => {
+  it('ТВ: вебкамера наживо — дивитися лише за добу до півночі місця; раніше на екрані сцена', () => {
+    const card = { id: london.id, stream: 'live', status: 'soon' } as const;
+    expect(tvCardAction(card, null, london.midnightMs - 25 * 3_600_000)).toBe('none');
+    expect(tvCardAction(card, null, london.midnightMs - 23 * 3_600_000)).toBe('watch');
+    expect(tvCardAction(card, london.id, london.midnightMs - 23 * 3_600_000)).toBe('none');
+  });
+
   it('ТВ без трансляції: TvScene зі сценою набору замість намальованої листівки', async () => {
     const b = computeBroadcast(PRE);
     const { container } = renderApp(<PlayerFallback ready current={b.current} view="countdown-scene" />, PRE);
