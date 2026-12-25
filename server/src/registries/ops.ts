@@ -191,6 +191,14 @@ export const opsRegistry: readonly OpsDomainRow[] = [
     alarms: [
       {
         source: 'live',
+        code: 'cities_missing',
+        level: 'log',
+        meaning: 'Сервер не знайшов файлу з містами світу - трансляції інших міст країни не розрізняються.',
+        action: 'Перевірити, що data/cities-world.json є в образі сервера, і викласти його знову.',
+        detailKeys: [],
+      },
+      {
+        source: 'live',
         code: 'live/override-kept',
         level: 'log',
         meaning: 'Ручне перемикання джерела збережено, хоча опитування бачить інший стан.',
