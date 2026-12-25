@@ -62,20 +62,27 @@ export const CATALOG_SLUGS = ['cities', 'countries', 'events', 'seasons', 'tradi
 const READ_METHODS = new Set(['GET', 'HEAD']);
 const STREAM_AGENT_CHANNELS = '/cms-api/stream-agent/channels';
 const STREAM_AGENT_CANDIDATES = '/cms-api/stream-agent/candidates';
+/** SPEC-21b: the cloud judge and the searcher; one method each. */
+const REVIEW_AGENT_PATHS: Readonly<Record<string, string>> = {
+  '/cms-api/stream-agent/review-queue': 'GET',
+  '/cms-api/stream-agent/verdict': 'POST',
+  '/cms-api/stream-agent/gaps': 'GET',
+};
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * The only paths a service identity (agent) may reach (S4-02): reads of the catalog collections
  * and of `/cms-api/admins/me`, and in the `test` class the `agent-test-posts` collection (AC-19).
  * Payload's built-in collections, the admins records and their auth operations, and globals are not
- * on the list. The stream agent (SPEC-21a AC-32, AC-33) gets exactly three addresses: `GET …/channels`,
- * `GET …/candidates` (the query is not part of the path) and `POST …/candidates`.
+ * on the list. The stream agent (SPEC-21a AC-32, AC-33) gets `GET …/channels`,
+ * `GET …/candidates` (the query is not part of the path), `POST …/candidates` and the three of `REVIEW_AGENT_PATHS`.
  */
 export function servicePathAllowed(path: string, method: string, testClass: boolean): boolean {
   const m = method.toUpperCase();
   if (testClass && under(path, '/cms-api/agent-test-posts')) return true;
   if (path === STREAM_AGENT_CANDIDATES) return m === 'GET' || m === 'POST';
   if (path === STREAM_AGENT_CHANNELS) return m === 'GET';
+  if (Object.hasOwn(REVIEW_AGENT_PATHS, path)) return m === REVIEW_AGENT_PATHS[path];
   if (!READ_METHODS.has(m)) return false;
   return path === '/cms-api/admins/me' || CATALOG_SLUGS.some((slug) => under(path, `/cms-api/${slug}`));
 }

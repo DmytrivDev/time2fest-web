@@ -519,3 +519,82 @@
     flex-direction: column;
   }
 }
+
+/* «Чекають твого рішення» (SPEC-21b): one card per found stream, large buttons for a thumb. */
+.t2f-review__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.t2f-review__card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--t2f-line);
+  border-radius: var(--t2f-radius);
+}
+.t2f-review__card.is-marked {
+  border-color: var(--t2f-accent);
+}
+.t2f-review__pic img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--t2f-line);
+}
+.t2f-review__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+}
+.t2f-review__body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.t2f-review__place {
+  font-size: 17px;
+  font-weight: 700;
+}
+.t2f-review__time {
+  color: var(--t2f-accent);
+  font-weight: 600;
+}
+.t2f-review__meta {
+  color: var(--t2f-muted);
+}
+.t2f-review__opinion {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--t2f-line);
+}
+.t2f-review__opinion[data-verdict='fit'] {
+  background: var(--t2f-ok-soft);
+}
+.t2f-review__opinion[data-verdict='not'] {
+  background: var(--t2f-accent-soft);
+}
+.t2f-review__result {
+  font-weight: 700;
+}
+.t2f-review__acts {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.t2f-dash .t2f-review__acts button {
+  flex: 1;
+  min-height: 52px;
+  margin: 0;
+  font-size: 16px;
+}
+.t2f-dash .t2f-review__acts button:not(.t2f-btn--primary) {
+  background: var(--t2f-line);
+}
+.t2f-review__decider p {
+  color: var(--t2f-muted);
+}

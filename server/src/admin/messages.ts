@@ -324,6 +324,7 @@ export const STREAMS_TEXT = {
     'not-live': 'не трансляція',
     'not-found': 'не знайдено',
     owner: 'власник',
+    claude: 'Claude',
   } as Record<string, string>,
   foundBy: { owner: 'власник', agent: 'агент', playlist: 'плейлист', search: 'пошук', import: 'імпорт' } as Record<string, string>,
   cls: { candidates: 'Перевірка кандидатів', playlists: 'Канали й плейлисти', search: 'Пошук' } as Record<string, string>,
@@ -362,6 +363,53 @@ export function streamsReasonText(body: unknown): string {
   const code = (body as { error?: { code?: unknown } } | null)?.error?.code;
   return typeof code === 'string' && STREAMS_TEXT.codes[code] ? (STREAMS_TEXT.codes[code] as string) : STREAMS_TEXT.failed;
 }
+
+/** «Чекають твого рішення» slice (SPEC-21b): one tap per video, on the phone. */
+export const REVIEW_TEXT = {
+  loading: 'Завантаження…',
+  unavailable: 'Черга недоступна.',
+  empty: 'Зараз нічого не чекає.',
+  yes: 'На сайт',
+  no: 'Ні',
+  undo: 'Скасувати',
+  anyway: 'Все одно на сайт',
+  noTitle: 'Без назви',
+  live: 'в ефірі',
+  notLive: 'ще не почалась',
+  toMidnight: (left: string) => `до півночі ${left}`,
+  afterMidnight: (passed: string) => `північ була ${passed} тому`,
+  onAirFor: (t: string) => `в ефірі ${t}`,
+  viewers: (n: number) => `дивляться ${n}`,
+  replaced: (title: string) => `Замість «${title}» - місць більше не було.`,
+  verdict: { fit: 'підходить', not: 'не підходить', unsure: 'не певен' } as Record<string, string>,
+  picture: { frame: '', cover: 'це обкладинка, не кадр', unclear: 'не ясно, чи це кадр' } as Record<string, string>,
+  state: { approved: 'На сайті', active: 'На сайті', rejected: 'Не беремо' } as Record<string, string>,
+  byJudge: { approved: 'На сайт поставив Claude', active: 'На сайт поставив Claude', rejected: 'Claude відхилив' } as Record<string, string>,
+  decided: 'Щойно вирішено',
+  decider: 'Хто вирішує',
+  deciders: { self: 'Сам', night: 'Ніч' } as Record<string, string>,
+  deciderHint: {
+    self: 'Вирішуєш лише ти. Claude тільки підказує.',
+    night: 'Claude сам ставить те, у чому певен, і сам відхиляє зайве. Решта чекає тебе. Скасувати можна одним дотиком.',
+  } as Record<string, string>,
+  judge: {
+    cloud: 'Відео дивиться хмарний агент Claude.',
+    api: 'Відео дивиться Claude через API.',
+    none: 'Claude не підключено - усе чекає тебе, також у режимі «Ніч».',
+  } as Record<string, string>,
+  refusals: {
+    'not-found': 'Цього відео вже немає в черзі.',
+    changed: 'Це відео тепер стосується іншого міста - онови сторінку.',
+    ended: 'Трансляція вже завершилась або стала закритою.',
+    late: 'Північ там давно минула.',
+    full: 'Для цього міста вже досить трансляцій. Спершу зніми якусь.',
+    archived: 'Це відео вже в архіві.',
+  } as Record<string, string>,
+  failed: 'Не вдалося. Спробуй ще раз.',
+  gone: 'Відео з посилання вже не чекає рішення.',
+} as const;
+
+export const reviewReasonText = (reason: unknown): string => (typeof reason === 'string' && REVIEW_TEXT.refusals[reason]) || REVIEW_TEXT.failed;
 
 /** «Чат» slice (SPEC-15 W29, AC-35, AC-36): owner announcements in the World room. */
 export const CHAT_TEXT = {

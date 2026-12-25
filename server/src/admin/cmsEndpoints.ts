@@ -52,6 +52,8 @@ import { chatEndpoints } from './chatEndpoints';
 import { presenceEndpoints } from './presenceEndpoints';
 import { streamsEndpoints } from './streamsEndpoints';
 import { streamAgentEndpoints } from '../agent-api/streamAgentEndpoints';
+import { reviewAgentEndpoints } from '../agent-api/reviewAgentEndpoints';
+import { reviewEndpoints } from './reviewEndpoints';
 
 function festivalStateEndpoint(resolve: () => Promise<Deps>): Endpoint {
   return {
@@ -176,6 +178,8 @@ export function cmsEndpointsFor(cls: EnvClass, resolve: () => Promise<Deps> = pr
   endpoints.push(...streamsEndpoints(resolve));
   // SPEC-21a: the stream agent's three addresses (`agent-api/streamAgentEndpoints.ts`), propose only, every class.
   endpoints.push(...streamAgentEndpoints(resolve));
+  // SPEC-21b: the review of found streams - the owner's one-tap queue and the cloud judge's addresses.
+  endpoints.push(...reviewEndpoints(resolve), ...reviewAgentEndpoints(resolve));
   // SPEC-13b: the owner's monitoring overview and `ops-settings` change exist in every class (`admin/opsEndpoints.ts`).
   endpoints.push(...opsEndpoints(resolve));
   // SPEC-11: the owner's ban slice endpoints (ban, unban, list; `admin/bansEndpoints.ts`) exist in every class.

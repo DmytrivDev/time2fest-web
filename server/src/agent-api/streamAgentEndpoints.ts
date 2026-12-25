@@ -1,7 +1,7 @@
 /**
  * The stream agent's endpoints (SPEC-21a AC-3, AC-31 … AC-33, AC-37, NFR-6), Payload glue (ring 4), thin: the actions
  * are `live/sources.ts`. Served under `/cms-api/stream-agent/*` in every class; the service-token allow-list of the
- * gate (`domain/access/classify.ts`) lets exactly these three through.
+ * gate (`domain/access/classify.ts`) lets exactly these three and the review's (`reviewAgentEndpoints.ts`) through.
  *
  * - `GET /cms-api/stream-agent/channels` → `{ ok, value: AgentChannelsResponse }`: the channels (not blacklisted) and
  *   the blacklisted channelIds.
@@ -34,8 +34,8 @@ import { sourcesOf } from '../registries/revertHandlers';
 
 type SourcesFor = (deps: Deps) => Promise<SourcesDeps>;
 
-const PROPOSE_ROW = 'stream-agent-propose';
-const READ_ROW = 'stream-agent-read';
+export const PROPOSE_ROW = 'stream-agent-propose';
+export const READ_ROW = 'stream-agent-read';
 
 function rowOf(key: string): RateLimitRow {
   const row = rateLimitRegistry.find((r) => r.key === key);
@@ -48,10 +48,10 @@ const rateLimited = (retryAfterMs: number) =>
 
 /** The agent from the request, as the journal names it (always `agent`). */
 const agentActor = (req: PayloadRequest) => ({ ...resolveActor(req.user, req.context), kind: 'agent' as const });
-const agentId = (req: PayloadRequest) => String((req.user as { id?: unknown } | null)?.id ?? '');
+export const agentId = (req: PayloadRequest) => String((req.user as { id?: unknown } | null)?.id ?? '');
 
 /** The per-minute limit of `rowKey` for this agent; a refusal response, or `null` to go on. */
-async function minuteLimit(deps: Deps, rowKey: string, req: PayloadRequest): Promise<Response | null> {
+export async function minuteLimit(deps: Deps, rowKey: string, req: PayloadRequest): Promise<Response | null> {
   const verdict = await checkLimit(rowOf(rowKey), { subject: agentId(req) }, { fast: deps.redis, memory: deps.memory });
   if (verdict.ok) return null;
   if (verdict.error.code === 'rate_limited') return rateLimited(verdict.error.retryAfterMs ?? rowOf(rowKey).windowMs);

@@ -85,6 +85,13 @@ describe('servicePathAllowed (S4-02)', () => {
     expect(servicePathAllowed('/cms-api/admins/me', 'POST', true)).toBe(false);
   });
 
+  it('SPEC-21b: the review addresses of the stream agent, one method each', () => {
+    const rows = { 'review-queue': 'GET', gaps: 'GET', verdict: 'POST' };
+    for (const [name, allowed] of Object.entries(rows))
+      for (const m of ['GET', 'POST', 'PATCH', 'DELETE']) expect(servicePathAllowed(`/cms-api/stream-agent/${name}`, m, false), `${m} ${name}`).toBe(m === allowed);
+    expect(servicePathAllowed('/cms-api/streams/decide', 'POST', false)).toBe(false);
+  });
+
   it('SPEC-21a AC-32, AC-33: exactly the three stream-agent addresses', () => {
     expect(servicePathAllowed('/cms-api/stream-agent/channels', 'GET', false)).toBe(true);
     expect(servicePathAllowed('/cms-api/stream-agent/candidates', 'GET', false)).toBe(true);

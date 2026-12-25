@@ -45,6 +45,7 @@ export interface AdminSlotRow {
 }
 
 export const adminSlotRegistry: readonly AdminSlotRow[] = [
+  { key: '03-review', tab: 'live', order: 3, label: 'Чекають твого рішення', load: () => import('../admin/ReviewSlice').then((m) => m.ReviewSlice) },
   { key: '05-festival', tab: 'site', order: 5, label: 'Стан свята', load: () => import('../admin/FestivalSlice').then((m) => m.FestivalSlice) },
   { key: '10-corrections', tab: 'site', order: 10, label: 'Поправки подій', load: () => import('../admin/CorrectionsSlice').then((m) => m.CorrectionsSlice) },
   { key: '15-live', tab: 'live', order: 15, label: 'Ефір', load: () => import('../admin/LiveSlice').then((m) => m.LiveSlice) },

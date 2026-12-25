@@ -3,14 +3,20 @@
  * Client of the stream-search agent (SPEC-21a AC-34, NFR-5). Plain Node, no dependencies, same command on Windows and Linux:
  *   node server/scripts/stream-agent.mjs <channels | candidates [--state s] [--event e] [--cursor c]
  *                                        | propose (--video id | --channel id) [--event e] [--evidence url] [--note text]
+ *                                        | gaps [--hours N] | review-queue | picture --video id
+ *                                        | verdict --video id --verdict fit|not|unsure --picture frame|cover|unclear
+ *                                          --confidence 0..1 --shows text
  *                                        | run>
  * Reads ONLY T2F_STREAM_AGENT_BASE_URL, T2F_STREAM_AGENT_KEY, T2F_STREAM_AGENT_ACCESS_CLIENT_ID and
  * T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET from the environment. The values are never printed: a failure names the
  * variable, or the server's error code (and retryAfterMs), nothing else. Prints the JSON `value` of a good answer.
+ * `T2F_STREAM_AGENT_AUTH=proxy` (Anthropic's cloud): the three secrets are neither needed nor read; the proxy of
+ * HTTPS_PROXY adds them to the request. Node's fetch ignores that variable by itself, so the command starts itself again
+ * with NODE_USE_ENV_PROXY=1, or uses curl on an older Node.
  * Exit codes: 0 ok, 1 refused or unreachable, 2 usage error or a missing variable.
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -163,7 +169,7 @@ function parseFlags(argv, flags) {
 
 /**
  * @param {string[]} argv
- * @returns {{ method: 'GET' | 'POST', path: string, query?: Record<string, string>, body?: Record<string, string> } | { error: string }}
+ * @returns {{ method: 'GET' | 'POST', path: string, query?: Record<string, string>, body?: Record<string, string | number> } | { error: string }}
  */
 export function buildRequest(argv) {
   const [cmd, ...rest] = argv;
@@ -191,7 +197,105 @@ export function buildRequest(argv) {
     if (f.note) body.note = f.note;
     return { method: 'POST', path: '/cms-api/stream-agent/candidates', body };
   }
-  return { error: 'usage: channels | candidates | propose | run' };
+  if (cmd === 'gaps') {
+    const { f, error } = parseFlags(rest, ['hours']);
+    if (error) return { error };
+    return { method: 'GET', path: '/cms-api/stream-agent/gaps', ...(f.hours ? { query: { hours: f.hours } } : {}) };
+  }
+  if (cmd === 'review-queue') {
+    return rest.length ? { error: 'review-queue takes no arguments' } : { method: 'GET', path: '/cms-api/stream-agent/review-queue' };
+  }
+  if (cmd === 'verdict') {
+    const names = ['video', 'verdict', 'picture', 'confidence', 'shows'];
+    const { f, error } = parseFlags(rest, names);
+    if (error) return { error };
+    const absent = names.filter((n) => !f[n]);
+    if (absent.length) return { error: `verdict needs ${absent.map((n) => `--${n}`).join(', ')}` };
+    const confidence = Number(f.confidence);
+    if (!(confidence >= 0 && confidence <= 1)) return { error: '--confidence is a number from 0 to 1' };
+    return {
+      method: 'POST',
+      path: '/cms-api/stream-agent/verdict',
+      body: { videoId: f.video ?? '', verdict: f.verdict ?? '', picture: f.picture ?? '', confidence, shows: f.shows ?? '' },
+    };
+  }
+  return { error: 'usage: channels | candidates | propose | gaps | review-queue | picture | verdict | run' };
+}
+
+const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+const PICTURE_HOST = 'https://i.ytimg.com';
+const PICTURE_MAX_BYTES = 1_500_000;
+
+/**
+ * `picture --video <id>`: the current picture of a stream, large or else small, into a new file of the temp folder. One
+ * host, no request header of ours. Prints `{ videoId, path, size }`.
+ * @param {string[]} argv
+ * @param {typeof fetch} fetchImpl
+ * @param {{ out: (s: string) => void, err: (s: string) => void }} io
+ */
+async function picture(argv, fetchImpl, io) {
+  const { f, error } = parseFlags(argv, ['video']);
+  const id = f.video ?? '';
+  if (error || !VIDEO_ID.test(id)) {
+    io.err(`${error ?? 'picture needs --video <11 characters>'}\n`);
+    return 2;
+  }
+  for (const size of ['hq720_live', 'hqdefault_live']) {
+    try {
+      const res = await fetchImpl(`${PICTURE_HOST}/vi/${id}/${size}.jpg`, { redirect: 'error', signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+      const bytes = Buffer.from(await res.arrayBuffer());
+      if (!res.ok || bytes.length > PICTURE_MAX_BYTES || bytes[0] !== 0xff || bytes[1] !== 0xd8) continue;
+      const file = path.join(tmpdir(), `t2f-${id}-${Date.now()}.jpg`);
+      writeFileSync(file, bytes, { flag: 'wx' });
+      io.out(`${JSON.stringify({ videoId: id, path: file, size: size === 'hq720_live' ? 'large' : 'small' })}\n`);
+      return 0;
+    } catch {
+      /* the next size */
+    }
+  }
+  io.err(`${JSON.stringify({ code: 'no-picture' })}\n`);
+  return 1;
+}
+
+/** The secrets are added by the proxy (Anthropic's cloud), this process never has them. */
+export const isProxyAuth = (/** @type {Record<string, string | undefined>} */ env) => env.T2F_STREAM_AGENT_AUTH === 'proxy';
+
+/**
+ * How requests go through HTTPS_PROXY in the proxy mode: `direct` (nothing to do), `restart` with NODE_USE_ENV_PROXY=1,
+ * or `curl` on a Node without that switch (before 22.21 and 24.0).
+ * @param {Record<string, string | undefined>} env
+ * @param {string} version `process.versions.node`
+ * @returns {'direct' | 'restart' | 'curl'}
+ */
+export function proxyWay(env, version) {
+  if (!isProxyAuth(env)) return 'direct';
+  const [major = 0, minor = 0] = version.split('.').map(Number);
+  if (major < 22 || major === 23 || (major === 22 && minor < 21)) return 'curl';
+  return env.NODE_USE_ENV_PROXY === '1' ? 'direct' : 'restart';
+}
+
+/**
+ * The part of `fetch` this client uses, through curl (it honours HTTPS_PROXY). The body goes by stdin.
+ * @param {string | URL} url
+ * @param {{ method?: string, headers?: Record<string, string>, body?: string }} [init]
+ */
+async function curlFetch(url, init = {}) {
+  const args = ['--silent', '--max-time', String(REQUEST_TIMEOUT_MS / 1000), '--proto', '=https,http', '--request', init.method ?? 'GET', '--write-out', '\n%{http_code}'];
+  for (const [k, v] of Object.entries(init.headers ?? {})) args.push('--header', `${k}: ${v}`);
+  if (init.body !== undefined) args.push('--data-binary', '@-');
+  const child = spawn('curl', [...args, '--', String(url)], { stdio: ['pipe', 'pipe', 'ignore'], shell: false });
+  child.stdin.on('error', () => {});
+  child.stdin.end(init.body ?? '');
+  /** @type {Buffer[]} */
+  const chunks = [];
+  child.stdout.on('data', (c) => chunks.push(c));
+  const code = await new Promise((resolve, reject) => child.on('error', reject).on('close', resolve));
+  if (code !== 0) throw new Error('curl');
+  const all = Buffer.concat(chunks);
+  const cut = all.lastIndexOf(10);
+  const status = Number(all.subarray(cut + 1).toString());
+  const body = all.subarray(0, cut);
+  return { ok: status >= 200 && status < 300, status, json: async () => JSON.parse(body.toString('utf8')), arrayBuffer: async () => body };
 }
 
 /**
@@ -265,11 +369,13 @@ export async function main(argv, env, fetchImpl, io) {
     err(`${message}\n`);
     return 2;
   };
-  const missing = ENV_NAMES.filter((n) => !env[n]);
+  const proxy = isProxyAuth(env);
+  const missing = (proxy ? ['T2F_STREAM_AGENT_BASE_URL'] : ENV_NAMES).filter((n) => !env[n]);
   if (missing.length) return usage(`missing environment: ${missing.join(', ')}`);
   if (argv[0] === 'run') return argv.length === 1 ? runClaude(env, err, io.spawnImpl) : usage('run takes no arguments');
   // Never send a secret's value to the server, never echo it (S21-02).
   if (holdsSecret(argv, env)) return usage('refused: an argument holds the value of a secret variable');
+  if (argv[0] === 'picture') return picture(argv.slice(1), fetchImpl, io);
   const req = buildRequest(argv);
   if ('error' in req) return usage(req.error);
 
@@ -281,12 +387,12 @@ export async function main(argv, env, fetchImpl, io) {
   }
   for (const [k, v] of Object.entries(req.query ?? {})) url.searchParams.set(k, v);
   /** @type {Record<string, string>} */
-  const headers = {
-    Authorization: `admins API-Key ${env.T2F_STREAM_AGENT_KEY}`,
-    'CF-Access-Client-Id': /** @type {string} */ (env.T2F_STREAM_AGENT_ACCESS_CLIENT_ID),
-    'CF-Access-Client-Secret': /** @type {string} */ (env.T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET),
-    Accept: 'application/json',
-  };
+  const headers = { Accept: 'application/json' };
+  if (!proxy) {
+    headers.Authorization = `admins API-Key ${env.T2F_STREAM_AGENT_KEY}`;
+    headers['CF-Access-Client-Id'] = env.T2F_STREAM_AGENT_ACCESS_CLIENT_ID ?? '';
+    headers['CF-Access-Client-Secret'] = env.T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET ?? '';
+  }
   if (req.body) headers['Content-Type'] = 'application/json';
   try {
     const res = await fetchImpl(url, {
@@ -319,8 +425,15 @@ export async function main(argv, env, fetchImpl, io) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exitCode = await main(process.argv.slice(2), process.env, fetch, {
-    out: (s) => process.stdout.write(s),
-    err: (s) => process.stderr.write(s),
-  });
+  const argv = process.argv.slice(2);
+  const way = proxyWay(process.env, process.versions.node);
+  if (way === 'restart') {
+    const child = spawn(process.execPath, [SCRIPT_PATH, ...argv], { stdio: 'inherit', env: { ...process.env, NODE_USE_ENV_PROXY: '1' }, shell: false });
+    process.exitCode = await new Promise((resolve) => child.on('error', () => resolve(1)).on('close', (code) => resolve(code ?? 1)));
+  } else {
+    process.exitCode = await main(argv, process.env, way === 'curl' ? /** @type {any} */ (curlFetch) : fetch, {
+      out: (s) => process.stdout.write(s),
+      err: (s) => process.stderr.write(s),
+    });
+  }
 }
