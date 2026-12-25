@@ -20,6 +20,8 @@ import s from '@/components/room/room.module.css';
 export type SlotState =
   | { kind: 'live'; count: number; flags: readonly string[] }
   | { kind: 'one'; title: string }
+  /** Наживо додати нічого, але є сцени відліку (святковий стан, 2026-12-25). */
+  | { kind: 'scenes' }
   | { kind: 'all-in'; next: string | null }
   | { kind: 'none'; next: { title: string; time: string } | null };
 
@@ -67,6 +69,8 @@ export function SlotTile({
             <span>{t.rich('liveOne', { title: state.title, b: (c) => <b>{c}</b> })}</span>
           </>
         );
+      case 'scenes':
+        return <span>{t('scenes')}</span>;
       case 'all-in':
         return state.next ? (
           <span>{t.rich('nextAt', { time: state.next, b: (c) => <b>{c}</b> })}</span>

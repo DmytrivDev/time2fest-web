@@ -22,7 +22,7 @@ import { ROOM_LIMIT, useRoomStore } from '@/stores/room';
 import { create } from 'zustand';
 import { ROOM_HREF } from './hooks/useRoomViewport';
 import s from './roomTray.module.css';
-import { streamTitleOf } from '@/lib/live/streamTitle';
+import { sourceTitle } from './roomShare';
 
 /**
  * Панель з’являється лише після «+» у цьому сеансі (правка власника 2026-11-05: кімната пам’ятає вікна з минулого разу —
@@ -114,8 +114,7 @@ export function RoomTray() {
               </li>
             );
           }
-          const titleSource = data.chainsByEventId.get(w.eventId)?.sources.find((x) => x.id === w.sourceId);
-          const title = titleSource ? streamTitleOf(titleSource) : '';
+          const title = sourceTitle(data, w);
           const src = thumbOf({ id: w.sourceId, eventId: w.eventId });
           return (
             <li key={w.slot} className={s.slot} title={title}>

@@ -24,7 +24,7 @@ export function showRoomPreview({
   slotState: SlotState;
   undo: boolean;
 }): boolean {
-  return full && windows === 0 && !undo && slotState.kind === 'none';
+  return full && windows === 0 && !undo && (slotState.kind === 'none' || slotState.kind === 'scenes');
 }
 
 /** Обличчя (`zoneRepresentative`) `count` найближчих поясів, чия північ ще попереду, — за часом півночі. */

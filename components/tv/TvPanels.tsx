@@ -33,6 +33,8 @@ export interface TvNowProps {
   place: AirPlace;
   /** Йде відео (інакше — «Лише відлік»). */
   stream: boolean;
+  /** Трансляція вже є, але до півночі понад 30 хв — на екрані ще сцена. */
+  held?: boolean;
   /** Назва трансляції, що грає («Лондон · Еббі-Роуд»), якщо гість обрав іншу. */
   title?: string;
   /** Є інші трансляції поясу наживо — показати «Змінити трансляцію». */
@@ -41,14 +43,14 @@ export interface TvNowProps {
   changeRef?: Ref<HTMLButtonElement>;
 }
 
-export function TvNow({ place, stream, title, canChange, onChange, changeRef }: TvNowProps) {
+export function TvNow({ place, stream, held = false, title, canChange, onChange, changeRef }: TvNowProps) {
   const t = useTranslations('tv');
   const tType = useTranslations('liveCards.eventCard.type');
   const tBadge = useTranslations('primitives.badge');
   const tBroadcast = useTranslations('prelaunch.broadcast');
   const now = useNow({ granularity: 'minute' });
   // Без відео: «Лише відлік» лише там, де трансляції точно не буде; інакше - очікується / уточнюється / без трансляції.
-  const label = quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now);
+  const label = held ? 'expected' : quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now);
   const chain = useStreamChain(place.event.id);
   const city = place.city?.name.uk ?? place.country?.name.uk ?? '';
   const where = title ?? (stream ? `${city} · ${tType(STREAM_TYPE_KEY[liveTypeOf(chain, now, place.event.type)])}` : place.country?.name.uk ?? city);
@@ -69,7 +71,7 @@ export function TvNow({ place, stream, title, canChange, onChange, changeRef }: 
           </span>
         )}
       </div>
-      {stream && canChange ? (
+      {(stream || held) && canChange ? (
         <button ref={changeRef} type="button" onClick={onChange} data-action="change-stream" className={cn('t2f-focus t2f-transition', styles.chip)}>
           <Icon name="swap" size={18} />
           {t('changeStream')}

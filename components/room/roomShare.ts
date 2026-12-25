@@ -6,13 +6,19 @@ import { SITE_HOST } from '@/lib/config/site';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
 import type { PlayerChainInput } from '@/lib/player/PlayerProvider';
 import { posOf } from '@/stores/room';
-import { withBasePath } from '@/lib/i18n/basePath';
+import { FULL_SITE_BUILD, withBasePath } from '@/lib/i18n/basePath';
+import { isSceneId, sceneEventId } from '@/lib/live/sceneId';
 import { streamTitleOf } from '@/lib/live/streamTitle';
 
-/** Ланцюжок події для вікна кімнати: обрана трансляція як є (без заглушки головного святкування, як у `countryChainInput`). */
-export function roomChainInput(data: Dataset, eventId: string, preferredSourceId?: string): PlayerChainInput {
+/**
+ * Ланцюжок події для вікна кімнати: обрана трансляція як є (без заглушки головного святкування, як у `countryChainInput`).
+ * Вікно-місце (`auto`) до півночі понад 30 хв показує сцену, обрана людиною трансляція грає одразу.
+ */
+export function roomChainInput(data: Dataset, eventId: string, preferredSourceId?: string, auto = false): PlayerChainInput {
+  if (isSceneId(preferredSourceId)) return { eventId, sources: [], scene: true };
   const sources = data.chainsByEventId.get(eventId)?.sources ?? [];
-  return preferredSourceId ? { eventId, sources, preferredSourceId } : { eventId, sources };
+  if (!preferredSourceId) return { eventId, sources };
+  return { eventId, sources, preferredSourceId, ...(FULL_SITE_BUILD && !auto ? { explicit: true } : {}) };
 }
 
 export function sourceTitle(data: Dataset, w: Pick<GuestRoomWindow, 'eventId' | 'sourceId'>): string {
@@ -31,25 +37,34 @@ export function flagOf(data: Dataset, eventId: string): string {
 /**
  * Посилання «Поділитися кімнатою»: `?w=` — джерела за місцями сітки (0 — верхнє ліве … 3 — нижнє праве), порожнє місце —
  * порожній елемент: `?w=a,,,b` — вікна на місцях 1 і 4. Друг бачить трансляції на тих самих місцях.
+ * Сцена — її id (`scene:<eventId>`), вікно-місце — `~` після id (`GuestRoomWindow.auto`).
  */
+const AUTO = '~';
+
 export function roomShareUrl(windows: readonly GuestRoomWindow[], origin = typeof window !== 'undefined' ? window.location.origin : `https://${SITE_HOST}`): string {
   const byPos: string[] = [];
   windows.forEach((w, i) => {
-    byPos[posOf(w, i)] = encodeURIComponent(w.sourceId);
+    byPos[posOf(w, i)] = encodeURIComponent(w.sourceId) + (w.auto ? AUTO : '');
   });
   return `${origin}${withBasePath('/room/')}?w=${Array.from(byPos, (x) => x ?? '').join(',')}`;
 }
 
 /** `?w=` → вікна з місцями сітки; невідомі джерела й повтори пропускаємо, місця інших вікон не зсуваються. */
-export function parseRoomShare(raw: string, data: Pick<Dataset, 'chainsByEventId'>): GuestRoomWindow[] {
+export function parseRoomShare(raw: string, data: Pick<Dataset, 'chainsByEventId'> & Partial<Pick<Dataset, 'eventsById'>>): GuestRoomWindow[] {
   const list: GuestRoomWindow[] = [];
   raw.split(',').forEach((part, pos) => {
     if (!part || pos > 3) return;
-    const id = decodeURIComponent(part);
+    const auto = part.endsWith(AUTO);
+    const id = decodeURIComponent(auto ? part.slice(0, -AUTO.length) : part);
     if (list.some((w) => w.sourceId === id)) return;
+    const scene = sceneEventId(id);
+    if (scene) {
+      if (data.eventsById?.has(scene)) list.push({ slot: list.length, sourceId: id, eventId: scene, pos });
+      return;
+    }
     for (const [eventId, chain] of data.chainsByEventId) {
       if (chain.sources.some((x) => x.id === id)) {
-        list.push({ slot: list.length, sourceId: id, eventId, pos });
+        list.push({ slot: list.length, sourceId: id, eventId, pos, ...(auto ? { auto: true as const } : {}) });
         return;
       }
     }

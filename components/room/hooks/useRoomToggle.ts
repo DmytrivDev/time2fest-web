@@ -6,7 +6,9 @@
  * «+» — лише на трансляціях наживо (кімната показує тільки відео), і не на тій, що вже грає.
  */
 import { createContext, useCallback } from 'react';
-import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { sceneIdOf } from '@/lib/live/sceneId';
+import { useOptionalPlayer, type PlayerState } from '@/lib/player/PlayerProvider';
 import { useGuestStore } from '@/stores/guest';
 import { ROOM_LIMIT, useRoomStore, type RoomTarget } from '@/stores/room';
 import { openRoomTray } from '@/components/room/RoomTray';
@@ -17,10 +19,24 @@ import { openRoomTray } from '@/components/room/RoomTray';
  */
 export const RoomPageContext = createContext<{ toggle(target: RoomTarget): void } | null>(null);
 
+/**
+ * Що показує плеєр, як вікно кімнати (святковий стан): обрана сцена — сцена; обрана трансляція — вона; те, що вибрав
+ * сайт, — місце (`auto`), навіть поки на екрані сцена й трансляція ще чекає своїх 30 хвилин. Місце без трансляцій — нічого.
+ */
+export function playerTarget(player: PlayerState | null | undefined): RoomTarget | null {
+  const sel = player?.selection;
+  if (!player?.eventId || !sel) return null;
+  if (player.scene) return { sourceId: sceneIdOf(player.eventId), eventId: player.eventId };
+  const sourceId = sel.kind === 'countdown-scene' ? player.heldSourceId : sel.source.id;
+  if (!sourceId) return null;
+  return { sourceId, eventId: player.eventId, ...(player.explicit ? {} : { auto: true as const }) };
+}
+
 /** Що зараз грає головний плеєр сторінки (перше вікно порожньої кімнати). */
 export function usePlayingTarget(): RoomTarget | null {
   const player = useOptionalPlayer();
   const sel = player?.selection;
+  if (FULL_SITE_BUILD) return playerTarget(player);
   return player?.eventId && sel?.kind === 'source'
     ? { sourceId: sel.source.id, eventId: player.eventId }
     : null;

@@ -21,7 +21,8 @@ export interface RoomWindowCardView {
   slot: number;
   title: string;
   flagCode: string;
-  status: 'live' | 'expected' | 'possible' | 'recording';
+  /** `scene` — на екрані сцена відліку: звуку в неї немає, тож і кнопки звуку теж. */
+  status: 'live' | 'expected' | 'possible' | 'recording' | 'scene';
   /** Вікно, за яким закріплено звук (стан кімнати). */
   hasSound: boolean;
   /**
@@ -55,6 +56,8 @@ export interface RoomWindowCardProps {
   onBarPointerDown?(e: PointerEvent<HTMLDivElement>, slot: number): void;
   onRemove(slot: number): void;
   onSound(slot: number): void;
+  /** «Замінити це вікно» — вибір трансляції чи сцени для нього (святковий стан). */
+  onReplace?(slot: number): void;
 }
 
 export function RoomWindowCard({
@@ -73,6 +76,7 @@ export function RoomWindowCard({
   onBarPointerDown,
   onRemove,
   onSound,
+  onReplace,
 }: RoomWindowCardProps) {
   const t = useTranslations('room.window');
   const headingId = `${id}-h`;
@@ -127,7 +131,12 @@ export function RoomWindowCard({
           draggable && onBarPointerDown ? (e) => onBarPointerDown(e, view.slot) : undefined
         }
       >
-        {view.status === 'recording' ? (
+        {view.status === 'scene' ? (
+          <span className={s.mark} title={t('scene')}>
+            <Icon name="clock" size={18} />
+            <span className="sr-only">{t('scene')}</span>
+          </span>
+        ) : view.status === 'recording' ? (
           <span className={s.rec} title={t('rec')}>
             <Icon name="play" size={18} />
             <span className="sr-only">{t('rec')}</span>
@@ -155,7 +164,7 @@ export function RoomWindowCard({
             <span className="sr-only">{t('inSchedule')}</span>
           </span>
         ) : null}
-        {only ? null : soundHere ? (
+        {only || view.status === 'scene' ? null : soundHere ? (
           <button
             type="button"
             className={cn('t2f-focus', s.pill, s.pillOn, phone && s.pillIcon)}
@@ -177,6 +186,18 @@ export function RoomWindowCard({
             {phone ? null : <span className={s.pillText}>{t('soundTo')}</span>}
           </button>
         )}
+        {onReplace ? (
+          <button
+            type="button"
+            className={cn('t2f-focus', s.close)}
+            aria-label={t('replaceLabel', { title: view.title })}
+            title={t('replace')}
+            data-action="room-window-replace"
+            onClick={() => onReplace(view.slot)}
+          >
+            <Icon name="swap" size={18} />
+          </button>
+        ) : null}
         <button
           type="button"
           className={cn('t2f-focus', s.close, only && s.closeOff)}

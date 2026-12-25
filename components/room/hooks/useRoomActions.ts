@@ -8,6 +8,7 @@ import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import type { GuestRoomWindow } from '@/lib/data/types';
 import { cityOf } from '@/lib/live/cityOf';
+import { isSceneId } from '@/lib/live/sceneId';
 import { useGuestStore } from '@/stores/guest';
 import { useRoomStore, type RoomTarget, type RoomViewport } from '@/stores/room';
 import { useRoomDrag } from './useRoomDrag';
@@ -21,7 +22,7 @@ export function useRoomActions({
   soundLive,
   limit,
   viewport,
-  main,
+  host,
   applySound,
   titleOf,
 }: {
@@ -30,12 +31,13 @@ export function useRoomActions({
   soundLive: boolean;
   limit: number;
   viewport: RoomViewport;
-  main: GuestRoomWindow | null;
+  host: GuestRoomWindow | null;
   applySound: (list: readonly GuestRoomWindow[], target: number | null, skipTarget?: boolean) => void;
   titleOf: (w: Pick<GuestRoomWindow, 'eventId' | 'sourceId'>) => string;
 }) {
   const t = useTranslations('room.page');
   const tWin = useTranslations('room.window');
+  const tPicker = useTranslations('player.picker');
   const announce = useAnnounce();
   const overlay = useOverlay();
 
@@ -95,22 +97,23 @@ export function useRoomActions({
   }, [undo, viewport]);
 
   const replaceInto = useCallback(
-    (slot: number) => {
-      const target = useRoomStore.getState().pickTarget;
+    (slot: number, picked?: RoomTarget) => {
+      const target = picked ?? useRoomStore.getState().pickTarget;
       const old = windows.find((w) => w.slot === slot);
       if (!target || !old) return;
       useRoomStore.getState().replace(slot, target);
       overlay.close(REPLACE_ID);
-      const text = tWin('replaced', { from: cityOf(titleOf(old)), to: cityOf(titleOf(target)) });
+      const name = (w: RoomTarget) => (isSceneId(w.sourceId) ? tPicker('sceneTitle', { place: titleOf(w) }) : cityOf(titleOf(w)));
+      const text = tWin('replaced', { from: name(old), to: name(target) });
       setBarNotice({
         slot,
-        prev: { sourceId: old.sourceId, eventId: old.eventId },
+        prev: { sourceId: old.sourceId, eventId: old.eventId, ...(old.auto ? { auto: true as const } : {}) },
         text,
         until: Date.now() + NOTICE_MS,
       });
       announce(text);
     },
-    [windows, overlay, tWin, titleOf, announce],
+    [windows, overlay, tWin, tPicker, titleOf, announce],
   );
 
   const undoReplace = useCallback(() => {
@@ -123,8 +126,8 @@ export function useRoomActions({
   const moveTo = useCallback(
     (slot: number, pos: number) => {
       // Господар PlayerHost не змінюється: позиція — лише порядок показу.
-      if (useRoomStore.getState().hostSlot === null && main)
-        useRoomStore.getState().setHostSlot(main.slot);
+      if (useRoomStore.getState().hostSlot === null && host)
+        useRoomStore.getState().setHostSlot(host.slot);
       useRoomStore.getState().move(slot, pos);
       // Перестановка не змінює, у якому вікні звук: підтверджуємо його у вікні зі звуком (і тиша в решті).
       if (soundLive && soundSlot !== null) {
@@ -134,7 +137,7 @@ export function useRoomActions({
       // PlayerHost стежить за слотом через ResizeObserver; перестановка без зміни розміру — перемір вручну.
       requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     },
-    [main, soundLive, soundSlot, limit, applySound],
+    [host, soundLive, soundSlot, limit, applySound],
   );
   const drag = useRoomDrag(moveTo);
 

@@ -14,7 +14,7 @@
  * - iframe живе у вузлі, яким не керує React (API замінює його); поверх відео нічого немає.
  * - Додана трансляція ще не почалась (`startsAt` попереду; 2026-11-11) — у вікні заглушка «Трансляція очікується» з
  *   відліком (без iframe — отже й без «на весь екран»); о `startsAt` вікно переходить у «готове» (фасад), само не грає.
- * - Святковий стан (SPEC-22b, як сторінка країни): до півночі країни доба й більше — сцена відліку набору замість відео;
+ * - Святковий стан (SPEC-22b, як сторінка країни): вікно-місце (`auto`) до півночі понад 30 хв — сцена відліку замість відео;
  *   поки відео вантажиться — сцена ПІД плеєром (iframe прозорий, нічого поверх нього); не заграло за 12 с без помилки
  *   (`lib/player/stall`) — наступне джерело; усі відмовили — сцена на місці плеєра.
  */
@@ -27,15 +27,13 @@ import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from '@/lib/pl
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import { getData } from '@/lib/data/load';
 import { WaitingScene } from '@/components/player/CountdownScene';
-import { CountdownScene } from '@/components/player/CountdownScene';
 import { eventKitScene, kitArt, kitSceneProps } from '@/components/player/KitArt';
-import { eventTitle } from '@/components/live/Caption';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { preStartSceneStatus, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
-import type { BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
+import { farAhead, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { createStallWatch, type StallWatch } from '@/lib/player/stall';
 import { useGuestStore } from '@/stores/guest';
 import { ResumeCard } from './RoomGrid';
+import { ROOM_SCENE_SIZES, RoomScene } from './RoomScene';
 
 // ── Реєстр плеєрів вікон 2–4 (для перемикання звуку з кімнати) ─────────────
 
@@ -50,8 +48,6 @@ export const roomPlayers = {
   },
 };
 
-/** `sizes` сцени набору у вікні кімнати (повний сайт): вікно — частина сітки, як макет передстарту. */
-const ROOM_SCENE_SIZES = '(max-width: 768px) 100vw, 40vw';
 const FRAME = 'relative aspect-video w-full min-h-player-min-height min-w-player-min-height overflow-hidden bg-surface';
 /** Святковий стан: вузол iframe без тла — під ним сцена набору. */
 const HOST_FRAME = FULL_SITE_BUILD ? 'relative aspect-video w-full min-h-player-min-height min-w-player-min-height overflow-hidden' : FRAME;
@@ -62,6 +58,8 @@ export interface RoomWindowPlayerProps {
   sources: readonly PlayerSource[];
   /** Джерело, яке людина додала в кімнату. */
   preferredSourceId: string;
+  /** Вікно додали як місце: до півночі понад 30 хв — сцена, далі трансляція сама. */
+  auto?: boolean;
   title: string;
   /** Людина запустила вікно в цьому сеансі. */
   started: boolean;
@@ -76,6 +74,7 @@ export function RoomWindowPlayer({
   eventId,
   sources,
   preferredSourceId,
+  auto = false,
   title,
   started,
   hasSound,
@@ -108,8 +107,9 @@ export function RoomWindowPlayer({
   const preferredSrc = sources.find((s) => s.id === preferredSourceId);
   const startsAt = preferredSrc?.startsAt ? Date.parse(preferredSrc.startsAt) : NaN;
   const waiting = Number.isFinite(startsAt) && startsAt > now;
-  // Святковий стан: до півночі країни доба й більше — сцена відліку, відео не вантажимо (як сторінка країни).
-  const sceneAhead = sceneAheadOfEvent(eventId, now > 0 ? now : time.now());
+  // Святковий стан: вікно-місце до півночі понад 30 хв — сцена відліку, відео не вантажимо (як сторінка країни); обрана
+  // людиною трансляція грає одразу, а коли до її початку доба й більше — теж сцена.
+  const at = now > 0 ? now : time.now();
   const selection = useMemo<ChainSelection>(() => {
     void waiting;
     const ctx = { slot: slotId, eventId, sources, failed, facebookConsent, now: time.now() };
@@ -120,6 +120,8 @@ export function RoomWindowPlayer({
     }
     return selectSource(ctx);
   }, [slotId, eventId, sources, failed, facebookConsent, time, preferredSourceId, waiting]);
+  const selectedId = selection.kind === 'source' ? selection.source.id : undefined;
+  const sceneAhead = (auto && sceneAheadOfEvent(eventId, at, FULL_SITE_BUILD, selectedId)) || (waiting && farAhead(startsAt, at));
 
   const videoId = selection.kind === 'source' && selection.source.platform === 'youtube' ? (selection.source.videoId ?? null) : null;
 
@@ -273,28 +275,14 @@ export function RoomWindowPlayer({
   const event = getData().eventsById.get(eventId);
   const country = getData().countriesByIso.get(event?.countryIso ?? '');
   /** Сцена відліку набору на місці плеєра (святковий стан). */
-  const scene = (note: string | undefined, status?: BroadcastStatus) =>
-    event && country ? (
-      <div className={FRAME} data-room-scene="">
-        <CountdownScene
-          {...kitSceneProps(eventKitScene(eventId), ROOM_SCENE_SIZES)}
-          traditions={false}
-          {...(note ? { note } : {})}
-          {...(status ? { streamStatus: status } : {})}
-          country={country}
-          cityName={eventTitle(getData().citiesById.get(event.cityId)) || title}
-          midnightMs={event.midnightMs}
-          offsetMinutes={getData().zonesById.get(event.zoneId)?.offsetMinutes ?? 0}
-          variant="no-stream"
-          className="absolute inset-0"
-        />
-      </div>
-    ) : null;
+  const scene = (note?: string) => (
+    <div className={FRAME} data-room-scene="">
+      <RoomScene eventId={eventId} kind={waiting ? 'expected-scene' : 'countdown-scene'} className="absolute inset-0" {...(note ? { note } : {})} />
+    </div>
+  );
   if (FULL_SITE_BUILD && sceneAhead) {
-    // Рішення 2026-12-22: підпис і рядок сцени - за статусом місця (очікується / уточнюється / лише відлік), як у сцени
-    // плеєра, де джерело в даних є, але відео ще не вантажимо (`expected-scene`): та сама `preStartSceneStatus`.
-    const status = event ? preStartSceneStatus('expected-scene', event, now > 0 ? now : time.now()) : null;
-    fallback = scene(undefined, status ?? undefined);
+    // Підпис і рядок сцени - за статусом місця чи «трансляція - за 30 хв до півночі» (`sceneStatusOf`).
+    fallback = scene();
   } else if (waiting && country) {
     fallback = (
       <div className={FRAME}>

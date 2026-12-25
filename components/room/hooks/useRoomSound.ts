@@ -8,7 +8,8 @@ import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import type { GuestRoomWindow } from '@/lib/data/types';
 import { cityOf } from '@/lib/live/cityOf';
 import type { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
-import { posOf, useRoomStore } from '@/stores/room';
+import { isSceneId } from '@/lib/live/sceneId';
+import { hostWindow, posOf, useRoomStore } from '@/stores/room';
 import { roomPlayers } from '@/components/room/parts/RoomWindowPlayer';
 
 const SOUND_POLL_MS = 1_000;
@@ -37,7 +38,7 @@ export function useRoomSound({
   const applySound = useCallback(
     (list: readonly GuestRoomWindow[], target: number | null, skipTarget = false) => {
       const hs = useRoomStore.getState().hostSlot;
-      const hostOf = list.find((w) => w.slot === hs) ?? list[0];
+      const hostOf = hostWindow(list, hs);
       list.forEach((w) => {
         const on = w.slot === target;
         if (on && skipTarget) return;
@@ -65,7 +66,7 @@ export function useRoomSound({
   const moveSound = useCallback(
     (slot: number, opts: { apply: boolean }) => {
       const w = windows.find((x) => x.slot === slot);
-      if (!w) return;
+      if (!w || isSceneId(w.sourceId)) return;
       soundGrace.current = Date.now() + SOUND_GRACE_MS;
       setSoundLive(true);
       useRoomStore.getState().setSound(slot);
@@ -76,6 +77,13 @@ export function useRoomSound({
     },
     [windows, applySound, announce, t, titleOf, isHost],
   );
+
+  // Вікно-місце о T-20 вмикає відео саме: звук бере лише тоді, коли він за цим вікном.
+  const hostHasSound = !host || soundSlot === host.slot;
+  useEffect(() => {
+    actions?.allowSound(hostHasSound);
+    return () => actions?.allowSound(true);
+  }, [actions, hostHasSound]);
 
   const mainMuted = player?.muted ?? true;
   useEffect(() => {

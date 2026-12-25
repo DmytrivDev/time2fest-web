@@ -46,9 +46,11 @@ import { IconButton } from '@/components/primitives/IconButton';
 import { useChatColumn } from '@/components/shell/OverlayManager';
 import type { GuestRoomWindow } from '@/lib/data/types';
 import { cityOf } from '@/lib/live/cityOf';
+import { placeSourceId } from '@/lib/live/headline';
+import { isSceneId } from '@/lib/live/sceneId';
 import { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
-import { roomLimit, useRoom, useRoomStore } from '@/stores/room';
+import { hostWindow, roomLimit, soundOf, useRoom, useRoomStore } from '@/stores/room';
 import { RoomCurrentStreams } from './parts/RoomCurrentStreams';
 import { RoomHowTo } from './parts/RoomHowTo';
 import { RoomInfoBar } from './parts/RoomInfoBar';
@@ -95,12 +97,18 @@ export function RoomLive() {
   const getPass = useGetPass();
 
   // На телефоні видно до 2 вікон (збережені з десктопа 3–4 лишаються в `guest.room`).
-  const windows = useMemo(() => room.windows.slice(0, limit), [room.windows, limit]);
-  const soundSlot = windows.some((w) => w.slot === room.soundSlot)
-    ? room.soundSlot
-    : (windows[0]?.slot ?? null);
+  // Вікно-місце (`auto`) показує головну трансляцію місця, щойно вона йде, а доти — ту, з якою його додали.
+  const windows = useMemo(
+    () =>
+      room.windows.slice(0, limit).map((w) => {
+        const id = w.auto ? placeSourceId(data.chainsByEventId.get(w.eventId), minute, w.sourceId) : w.sourceId;
+        return id === w.sourceId ? w : { ...w, sourceId: id };
+      }),
+    [room.windows, limit, data, minute],
+  );
+  const soundSlot = soundOf(windows, room.soundSlot);
   const main = windows[0] ?? null;
-  const host = windows.find((w) => w.slot === hostSlot) ?? main;
+  const host = hostWindow(windows, hostSlot);
   const soundWindow = windows.find((w) => w.slot === soundSlot) ?? main;
 
   const { sharedMore, setSharedMore } = useSharedRoomLink({ known, data, limit });
@@ -124,11 +132,11 @@ export function RoomLive() {
     soundLive,
     limit,
     viewport,
-    main,
+    host,
     applySound,
     titleOf,
   });
-  const { roomZoneId, liveRows, slotState } = useRoomLiveStreams({
+  const { roomZoneId, liveRows, slotState, pickerMidnight } = useRoomLiveStreams({
     data,
     known,
     now,
@@ -136,17 +144,17 @@ export function RoomLive() {
     main,
     roomWindows: room.windows,
   });
-  const { add, toggleFromCard, openPicker } = useRoomPicker({
+  const { add, toggleFromCard, openPicker, openWindowPicker } = useRoomPicker({
     windows,
     soundSlot,
     soundLive,
     viewport,
     phone,
     limit,
-    main,
     data,
     now,
     liveRows,
+    pickerMidnight,
     passWindows,
     titleOf,
     remove,
@@ -181,6 +189,7 @@ export function RoomLive() {
     const out = new Set<number>();
     if (!known) return out;
     for (const w of windows) {
+      if (isSceneId(w.sourceId)) continue; // сцена після півночі святкує далі, трансляції в ній не було
       const src = data.chainsByEventId.get(w.eventId)?.sources.find((x) => x.id === w.sourceId);
       if (windowEndedAt(now, data.eventsById.get(w.eventId), src) !== null) out.add(w.slot);
     }
@@ -269,6 +278,7 @@ export function RoomLive() {
           onRemove={remove}
           onSound={(slot) => moveSound(slot, { apply: true })}
           onAdd={openPicker}
+          onReplace={openWindowPicker}
           endedSlots={endedSlots}
           onAddOther={addOther}
         />

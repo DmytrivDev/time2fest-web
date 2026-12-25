@@ -34,7 +34,7 @@ import { FacebookConsentCard } from '@/components/player/FacebookConsentCard';
 import { PlayerSlot } from '@/components/player/PlayerSlot';
 import { cn } from '@/components/primitives/cn';
 import { Skeleton } from '@/components/primitives/Skeleton';
-import { useLiveData } from '@/lib/api/hooks/live';
+import { useLiveData, useStreamChains } from '@/lib/api/hooks/live';
 import { getData } from '@/lib/data/load';
 import { isPastStatus } from '@/lib/live/eventCards';
 import { festProgress } from '@/lib/live/homeData';
@@ -43,7 +43,7 @@ import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
 import { usePresence } from '@/lib/api/hooks/passport';
 import { useNow } from '@/lib/time/TimeProvider';
 import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
-import { preStartSceneStatus, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
+import { farAheadOfEvent, preStartSceneStatus, sceneAheadOfEvent, sceneStatusOf } from '@/lib/player/sceneAhead';
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { useTvScale } from '@/lib/tv/useTvScale';
@@ -88,6 +88,7 @@ export function PlayerFallback({
   const setConsent = useGuestStore((s) => s.setConsent);
   const player = useOptionalPlayer();
   const minute = useNow({ granularity: 'minute' });
+  const chains = useStreamChains();
   // Рамка (2026-12-23): сцена першого поясу з назвою, прапором і відліком без цифр — та сама `TvScene`, що й після часу.
   const first = !ready && FULL_SITE_BUILD && frameFirst?.place.country ? frameFirst : null;
   if (first?.place.country) {
@@ -117,6 +118,7 @@ export function PlayerFallback({
       offsetMinutes={zone?.offsetMinutes ?? 0}
       // До першої півночі «почнеться сама» - неправда за дні до свята (Токіо, 2026-12-22): як сцена без джерела.
       variant={view === 'expected-scene' && !preStartSceneStatus('expected-scene', current.event, minute) ? 'expected' : 'no-stream'}
+      held={sceneStatusOf('countdown-scene', current.event, chains.get(current.event.id), minute) === 'held'}
       broadcastOf={{ iso: current.event.countryIso, zoneId: current.event.zoneId, cityId: current.event.cityId }}
       art={kitSceneProps(eventKitScene(current.event.id), TV_SCENE_SIZES, { framed: true }).artNode}
     />
@@ -155,7 +157,7 @@ export function TvScreen(props: TvScreenProps = {}) {
 
 /** OK на картці таймлайну: дивитися наживо. До півночі місця доба й більше — плеєр показує сцену, вмикати нічого (2026-12-25). */
 export function tvCardAction(it: Pick<TvTimelineItem, 'id' | 'stream' | 'status'>, onAirId: string | null, now: number): TvCardAction {
-  return it.stream === 'live' && it.id !== onAirId && !isPastStatus(it.status) && !sceneAheadOfEvent(it.id, now) ? 'watch' : 'none';
+  return it.stream === 'live' && it.id !== onAirId && !isPastStatus(it.status) && !farAheadOfEvent(it.id, now) ? 'watch' : 'none';
 }
 
 function TvParty({ online, full: fullProp = false }: TvScreenProps) {
@@ -222,7 +224,9 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   const data = useLiveData();
   const frameFirst = useMemo(() => (FULL_SITE_BUILD ? firstFrame(data) : null), [data]);
   const minute = Math.floor(now / 60_000) * 60_000;
-  const items = useMemo(() => tvTimeline(data, minute, schedule), [data, minute, schedule]);
+  // Програма — за тим самим вибором, що й автопілот режиму вечірки (`lib/tv/partyAir`).
+  const facebookConsent = useGuestStore((s) => s.consent.facebookVideo);
+  const items = useMemo(() => tvTimeline(data, minute, schedule, FULL_SITE_BUILD ? { facebookConsent } : null), [data, minute, schedule, facebookConsent]);
   const fest = useMemo(() => festProgress(data, minute), [data, minute]);
   const onAirId = watching?.event.id ?? eventId;
 
@@ -242,7 +246,8 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
 
   const city = (watching ?? current)?.city?.name.uk;
   const headPlace = watching ?? current;
-  const stream = (!!watching || air?.view === 'stream') && !sceneAheadOfEvent(headPlace?.event.id, now);
+  // Обране людиною грає одразу; автопілот вмикає трансляцію за 30 хв до півночі місця.
+  const stream = !!watching || (air?.view === 'stream' && !sceneAheadOfEvent(headPlace?.event.id, now));
   const headLabel = !stream && headPlace ? quietLabel(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : 'countdown';
   const heading = !city
     ? t('pageHeadingNone')

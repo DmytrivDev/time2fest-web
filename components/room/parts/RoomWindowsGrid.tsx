@@ -16,7 +16,10 @@ import { MainWaiting } from './MainWaiting';
 import { SlotTile, UndoTile, type SlotState } from './RoomSlots';
 import { RoomEndedCard } from './RoomEndedCard';
 import { RoomWindowCard, type RoomWindowCardView } from './RoomWindowCard';
+import { RoomScene } from './RoomScene';
 import { RoomWindowPlayer } from './RoomWindowPlayer';
+import { isSceneId } from '@/lib/live/sceneId';
+import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { RoomPreviewWindows } from './RoomPreviewWindows';
 import { showRoomPreview } from '@/components/room/roomPreview';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
@@ -67,6 +70,7 @@ export function RoomWindowsGrid({
   onRemove,
   onSound,
   onAdd,
+  onReplace,
   endedSlots,
   onAddOther,
 }: {
@@ -97,6 +101,7 @@ export function RoomWindowsGrid({
   onRemove: (slot: number) => void;
   onSound: (slot: number) => void;
   onAdd: () => void;
+  onReplace: (slot: number) => void;
   /** Вікна, чия трансляція завершилась (слот → кнопка «Додати іншу»). */
   endedSlots?: ReadonlySet<number>;
   onAddOther?: (slot: number) => void;
@@ -121,7 +126,8 @@ export function RoomWindowsGrid({
         slot: w.slot,
         title,
         flagCode: flagOf(data, w.eventId),
-        status: row?.status === 'recording' ? 'recording' : 'live',
+        status:
+          isSceneId(w.sourceId) || (FULL_SITE_BUILD && !!w.auto && sceneAheadOfEvent(w.eventId, now)) ? 'scene' : row?.status === 'recording' ? 'recording' : 'live',
         hasSound: windows.length > 1 && w.slot === soundSlot,
         audible: soundLive,
         inSchedule: schedule.includes(w.eventId),
@@ -134,7 +140,11 @@ export function RoomWindowsGrid({
   const domOrder = [...views].sort((a, b) => a.slot - b.slot);
 
   const media = (w: GuestRoomWindow) =>
-    isHost(w) ? (
+    isSceneId(w.sourceId) ? (
+      <div data-room-scene="picked">
+        <RoomScene eventId={w.eventId} picked />
+      </div>
+    ) : isHost(w) ? (
       <PlayerSlot id="main" fallback={<MainWaiting />} />
     ) : (
       <RoomWindowPlayer
@@ -142,6 +152,7 @@ export function RoomWindowsGrid({
         eventId={w.eventId}
         sources={data.chainsByEventId.get(w.eventId)?.sources ?? []}
         preferredSourceId={w.sourceId}
+        auto={!!w.auto}
         title={titleOf(w)}
         started={started.includes(w.slot)}
         hasSound={w.slot === soundSlot}
@@ -199,6 +210,7 @@ export function RoomWindowsGrid({
           onBarPointerDown={drag.onBarPointerDown}
           onRemove={onRemove}
           onSound={onSound}
+          {...(FULL_SITE_BUILD ? { onReplace } : {})}
         />
       ))}
       {showUndoTile && undo ? (

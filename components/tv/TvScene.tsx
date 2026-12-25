@@ -60,9 +60,11 @@ export interface TvSceneProps {
    * півночі - «Без трансляції · сцена Time2Fest»; Росія, Білорусь чи без пропа - «Лише відлік · сцена Time2Fest».
    */
   broadcastOf?: { iso: string; zoneId: string; cityId?: string };
+  /** Трансляція вже є, але з'явиться за 30 хв до півночі: підпис «Трансляція очікується». */
+  held?: boolean;
 }
 
-export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, broadcastOf }: TvSceneProps) {
+export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, broadcastOf, held = false }: TvSceneProps) {
   const t = useTranslations('player.scene');
   const tTv = useTranslations('tv');
   const locale = useLocale();
@@ -102,7 +104,7 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
           <Icon name="clock" size={16} />
           {variant === 'expected'
             ? t('expected')
-            : tTv(SCENE_CHIP[broadcastOf ? quietLabel(broadcastOf.iso, broadcastOf.zoneId, midnightMs, now) : 'countdown'])}
+            : tTv(SCENE_CHIP[held ? 'expected' : broadcastOf ? quietLabel(broadcastOf.iso, broadcastOf.zoneId, midnightMs, now) : 'countdown'])}
         </span>
         <div className="flex items-center gap-3.5">
           <Flag code={country.flagCode} size="lg" decorative />

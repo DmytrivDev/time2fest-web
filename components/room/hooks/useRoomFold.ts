@@ -48,20 +48,17 @@ export function useRoomFold({
   useEffect(() => {
     const prev = prevFold.current;
     prevFold.current = foldSlot;
-    const handle = (slot: number) =>
-      windows.find((w) => w.slot === slot && isHost(w)) ? null : roomPlayers.get(slot);
+    // Вікно-сцена чи ще не створений плеєр — згортати нічого, головний плеєр не чіпаємо.
+    const isMain = (slot: number) => windows.some((w) => w.slot === slot && isHost(w));
     if (foldSlot !== null && prev !== foldSlot) {
       window.scrollTo({ top: 0 });
-      const h = handle(foldSlot);
-      if (h) h.pause();
-      else actions?.pause();
+      if (isMain(foldSlot)) actions?.pause();
+      else roomPlayers.get(foldSlot)?.pause();
     }
     if (prev !== null && foldSlot === null) {
-      const h = handle(prev);
       // Вікно, яке людина ще не запускала (готове, на фасаді), після згортання не стартує.
-      if (h) {
-        if (started.includes(prev)) h.play();
-      } else actions?.play();
+      if (isMain(prev)) actions?.play();
+      else if (started.includes(prev)) roomPlayers.get(prev)?.play();
     }
   }, [foldSlot, windows, actions, isHost, started]);
 

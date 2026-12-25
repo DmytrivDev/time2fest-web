@@ -34,7 +34,7 @@ import { formatClock, formatShortCountdown } from '@/lib/i18n/time';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { useBroadcast, type AirPlace } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/PlayerProvider';
-import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
+import { farAheadOfEvent, sceneAheadOfEvent, sceneStatusOf } from '@/lib/player/sceneAhead';
 import { useNow } from '@/lib/time/TimeProvider';
 import { nearestLive, zoneLiveRows } from '@/lib/tv/tvData';
 import { useOnline } from '@/lib/tv/useTvEnv';
@@ -171,8 +171,8 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   // Обрана вручну трансляція: момент «… зустріла Новий рік» — за її північчю, а не за північчю ефіру.
   const watchedSince = watching ? now - watching.event.midnightMs : null;
   const momentFired = watchedSince !== null ? watchedSince >= 0 && watchedSince < HANDOVER_AFTER : (phase?.flags.momentFired ?? false);
-  // До півночі місця доба й більше — на екрані сцена, не відео: колонка каже те саме (2026-12-25).
-  const ahead = sceneAheadOfEvent((watching ?? current)?.event.id, now);
+  // До півночі місця понад 30 хв — на екрані сцена, не відео: колонка каже те саме (2026-12-25). Обране людиною грає одразу.
+  const ahead = !watching && sceneAheadOfEvent(current?.event.id, now);
   const mode = sidebarMode({ ready, current, momentFired, view: ahead ? undefined : watching ? 'stream' : air?.view });
   const data = useLiveData();
   const minute = Math.floor(now / 60_000) * 60_000;
@@ -186,7 +186,9 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   const liveRows = useMemo(() => (zoneId && ready ? zoneLiveRows(data, zoneId, minute) : []), [data, zoneId, minute, ready]);
   const nearest = useMemo(() => (mode === 'scene' && current ? nearestLive(data, current.event.midnightMs, minute) : null), [data, mode, current, minute]);
   // «Перемкнути» — лише туди, де справді піде відео.
-  const nearestNow = nearest && !sceneAheadOfEvent(nearest.eventId, now) ? nearest : null;
+  const nearestNow = nearest && !farAheadOfEvent(nearest.eventId, now) ? nearest : null;
+  // Трансляція місця вже йде, але на екрані ще сцена: список лишається — людина може ввімкнути її раніше.
+  const held = mode === 'scene' && !!current && sceneStatusOf('countdown-scene', current.event, data.chainsByEventId.get(current.event.id), now) === 'held';
   const playingId = player?.selection && player.selection.kind !== 'countdown-scene' ? player.selection.source.id : null;
 
   const hasVideo = !!player?.videoId;
@@ -198,7 +200,7 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
 
   const watchRow = (row: StreamRowData) => {
     // Трансляція поточної події ефіру — це просто ефір: повертаємося до автопілота.
-    const onAir = current && row.eventId === current.event.id && air?.source?.id === row.id;
+    const onAir = !ahead && !!current && row.eventId === current.event.id && air?.source?.id === row.id;
     watch(onAir ? null : { eventId: row.eventId, sourceId: row.id });
     onPanelChange?.('tabs');
   };
@@ -231,7 +233,7 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   let content;
   // Список трансляцій — раніше за пояснення: «Змінити трансляцію» на першому відкритті (пояснення ще не закрито)
   // нічого не відкривало (2026-11-16).
-  if (panel === 'streams' && mode === 'live') {
+  if (panel === 'streams' && (mode === 'live' || held)) {
     content = <TvStreamsNow rows={liveRows} playingId={playingId} onWatch={watchRow} onClose={() => onPanelChange?.('tabs')} />;
   } else if (!welcomed) content = <TvWelcome onDone={() => setWelcomed(true)} />;
   else if (askPass || (show === 'mine' && !mineReady)) content = <TvNoPass hasPass={hasPass} />;
@@ -292,7 +294,8 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
           place={place}
           stream={mode === 'live'}
           title={watchingTitle}
-          canChange={liveRows.length > 1 || (!!watching && liveRows.length > 0)}
+          held={held}
+          canChange={liveRows.length > 1 || ((!!watching || held) && liveRows.length > 0)}
           onChange={() => onPanelChange?.('streams')}
           changeRef={changeRef}
         />

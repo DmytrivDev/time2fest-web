@@ -7,6 +7,7 @@
 import { useMemo } from 'react';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
 import { zonePassedHandover } from '@time2fest/rules/time';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { formatClock } from '@/lib/i18n/time';
 import { streamRows, type StreamRowData } from '@/lib/live/countryData';
 import type { SlotState } from '@/components/room/parts/RoomSlots';
@@ -38,6 +39,12 @@ export function useRoomLiveStreams({
   const inRoomIds = useMemo(() => new Set(roomWindows.map((w) => w.sourceId)), [roomWindows]);
   const freeLive = liveRows.filter((r) => !inRoomIds.has(r.id));
 
+  // «Додати»: північ пояса кімнати; пояс головного вікна вже відсвяткував — наступна (сцени минулої півночі нікому не потрібні).
+  const roomMidnight = roomZoneId ? data.zonesById.get(roomZoneId)?.midnightMs : undefined;
+  const nextZone = known ? data.zones.find((z) => !zonePassedHandover(now, z.midnightMs)) : undefined;
+  const passed = FULL_SITE_BUILD && roomMidnight !== undefined && zonePassedHandover(now, roomMidnight) && !liveRows.length;
+  const pickerMidnight = (passed ? nextZone?.midnightMs : undefined) ?? roomMidnight ?? now;
+
   const slotState: SlotState = useMemo(() => {
     if (freeLive.length > 1)
       return {
@@ -46,6 +53,8 @@ export function useRoomLiveStreams({
         flags: [...new Set(freeLive.map((r) => r.flagCode))],
       };
     if (freeLive.length === 1) return { kind: 'one', title: freeLive[0]!.title };
+    // Наживо додати нічого, але сцени відліку є завжди, поки попереду північ (2026-12-25).
+    if (FULL_SITE_BUILD && nextZone) return { kind: 'scenes' };
     const upcoming = known
       ? data.events
           .filter(
@@ -64,7 +73,7 @@ export function useRoomLiveStreams({
           }
         : null,
     };
-  }, [freeLive, liveRows, known, data, now]);
+  }, [freeLive, liveRows, known, data, now, nextZone]);
 
-  return { roomZoneId, liveRows, slotState };
+  return { roomZoneId, liveRows, slotState, pickerMidnight };
 }
