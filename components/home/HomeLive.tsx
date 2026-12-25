@@ -52,7 +52,8 @@ import { WIDE_SLOT_ID } from '@/components/primitives/Panel';
 import { useStreamPicker } from '@/components/live/ActionRow';
 import { useChatColumn } from '@/components/shell/OverlayManager';
 import { NowNextByScreen } from '@/components/live/NowNextByScreen';
-import { useLiveData, usePeopleNow } from '@/lib/api/hooks/live';
+import { useLiveData, usePeopleNow, useStreamChains } from '@/lib/api/hooks/live';
+import { chainTypesKey } from '@/lib/live/chainTypes';
 import { useChatRooms } from '@/lib/api/hooks/chat';
 import { getData } from '@/lib/data/load';
 import type { Dataset, Ms, RoomId } from '@/lib/data/types';
@@ -122,7 +123,11 @@ function useNowNextData(now: Ms) {
 }
 
 function useMapData() {
-  const mapModel = useMemo(() => buildMapModel(getData()), []);
+  // Повний сайт: трансляції на мапі - зі знайдених джерел (SPEC-21b); демо - з каталогу, як було.
+  const chains = useStreamChains();
+  const key = FULL_SITE_BUILD ? chainTypesKey(chains) : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- перебудова лише за зміною переліку джерел (`key`)
+  const mapModel = useMemo(() => buildMapModel(getData(), FULL_SITE_BUILD ? chains : undefined), [key]);
   const people = usePeopleNow();
   return { mapModel, people };
 }

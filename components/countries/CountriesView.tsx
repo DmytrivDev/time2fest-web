@@ -27,7 +27,9 @@ import type { MapPrefest } from '@/components/map/mapPrefest';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
+import { useStreamChains } from '@/lib/api/hooks/live';
 import { getData } from '@/lib/data/load';
+import { chainTypesKey } from '@/lib/live/chainTypes';
 import { localeTag } from '@/lib/i18n/localeTag';
 import type { Dataset, Ms } from '@/lib/data/types';
 import { isZonePast, type ZoneState } from '@time2fest/rules/time';
@@ -363,7 +365,11 @@ export function CountriesView({
   const [filter, setFilter] = useState<Filter>('all');
   const [view, setView] = useState<'list' | 'map'>('list');
 
-  const mapModel = useMemo(() => model ?? buildMapModel(data), [model, data]);
+  // Повний сайт: трансляції - зі знайдених джерел (SPEC-21b); «до свята» й демо - з каталогу, як було.
+  const chains = useStreamChains();
+  const key = FULL_SITE_BUILD ? chainTypesKey(chains) : '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- перебудова лише за зміною переліку джерел (`key`)
+  const mapModel = useMemo(() => model ?? buildMapModel(data, FULL_SITE_BUILD ? chains : undefined), [model, data, key]);
   const byId = useMemo(() => new Map(mapModel.zones.map((z) => [z.id, z])), [mapModel]);
   const states = useMemo(() => {
     const m = new Map<string, ZoneState>();

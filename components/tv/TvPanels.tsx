@@ -21,6 +21,8 @@ import { quietLabel } from '@/lib/prelaunch/broadcastStatus';
 import { useNow } from '@/lib/time/TimeProvider';
 import { formatClock } from '@/lib/i18n/time';
 import type { StreamRowData } from '@/lib/live/countryData';
+import { useStreamChain } from '@/lib/api/hooks/live';
+import { liveTypeOf } from '@/lib/live/chainTypes';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
 import { thumbOf } from '@/lib/live/thumb';
 import type { AirPlace } from '@/lib/player/BroadcastController';
@@ -47,8 +49,9 @@ export function TvNow({ place, stream, title, canChange, onChange, changeRef }: 
   const now = useNow({ granularity: 'minute' });
   // Без відео: «Лише відлік» лише там, де трансляції точно не буде; інакше - очікується / уточнюється / без трансляції.
   const label = quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now);
+  const chain = useStreamChain(place.event.id);
   const city = place.city?.name.uk ?? place.country?.name.uk ?? '';
-  const where = title ?? (stream ? `${city} · ${tType(STREAM_TYPE_KEY[place.event.type])}` : place.country?.name.uk ?? city);
+  const where = title ?? (stream ? `${city} · ${tType(STREAM_TYPE_KEY[liveTypeOf(chain, now, place.event.type)])}` : place.country?.name.uk ?? city);
   return (
     <div className="flex flex-col items-start gap-3">
       <div className="flex w-full items-center gap-2.5">

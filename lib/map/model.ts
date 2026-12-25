@@ -1,4 +1,5 @@
-import type { CelebrationType, Dataset, Gender, Ms } from '@/lib/data/types';
+import type { CelebrationType, Dataset, Gender, Ms, StreamChain } from '@/lib/data/types';
+import { chainTypeOf } from '@/lib/live/chainTypes';
 import { countryHref } from '@/lib/live/countryHref';
 import { countryPagesOf, pageOfZone } from '@/lib/pages/countryPages';
 
@@ -142,8 +143,20 @@ export const MAP_CITY_IDS = [
  */
 export const MAP_POINT_IDS = ['boston', 'washington', 'miami', 'detroit', 'dallas', 'nashville', 'st-louis', 'phoenix', 'seattle'] as const;
 
+/** Міста з типом за джерелами сервера (SPEC-21b): на мапі - ті трансляції, що справді є, а не перелік каталогу. */
+function withChainTypes(data: Dataset, chains: ReadonlyMap<string, StreamChain>): Dataset {
+  const typeByCity = new Map<string, CelebrationType>();
+  for (const e of data.events) {
+    const type = chainTypeOf(chains.get(e.id));
+    if (type !== 'countdown-only' || !typeByCity.has(e.cityId)) typeByCity.set(e.cityId, type);
+  }
+  const cities = data.cities.map((c) => ({ ...c, celebrationType: typeByCity.get(c.id) ?? 'countdown-only' }));
+  return { ...data, cities, citiesById: new Map(cities.map((c) => [c.id, c])) };
+}
+
 /** Дані мапи з набору даних області: пояси з країнами, міста з `MAP_CITY_IDS` (з підписом) і `MAP_POINT_IDS` (без). */
-export function buildMapModel(data: Dataset): MapModel {
+export function buildMapModel(source: Dataset, chains?: ReadonlyMap<string, StreamChain>): MapModel {
+  const data = chains ? withChainTypes(source, chains) : source;
   const zones: MapZone[] = [];
   const cities: MapCity[] = [];
   for (const z of data.zones) {

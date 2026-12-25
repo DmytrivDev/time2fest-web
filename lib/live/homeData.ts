@@ -56,7 +56,7 @@ export function eventCard(data: Dataset, event: ScheduledEvent, now: Ms, schedul
     countryName: country?.name.uk,
     flagCode: country?.flagCode ?? event.countryIso,
     midnightMs: event.midnightMs,
-    celebrationType: main ? 'main' : event.type,
+    celebrationType: main ? 'main' : FULL_SITE_BUILD ? (liveSource?.kind ?? event.type) : event.type,
     stream,
     ...(main ? { main: true } : {}),
     ...(thumb ? { thumb } : {}),
