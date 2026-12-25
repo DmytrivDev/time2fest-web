@@ -16,6 +16,20 @@ El vídeo de la página principal es un montaje de Time2Fest con imágenes de lo
 
 La temperatura y el tipo de tiempo en las escenas de los países se basan en datos de [MET Norway](https://api.met.no/), el Instituto Meteorológico de Noruega, con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Redondeamos la temperatura y agrupamos los tipos de tiempo en una lista más corta. Los datos se actualizan aproximadamente una vez por hora. Cuando MET Norway no está disponible, los datos provienen temporalmente de [WeatherAPI.com](https://www.weatherapi.com/).
 
+## Nuestros vídeos en redes sociales {#social}
+
+Los vídeos de Time2Fest en redes sociales usan clips, fotos y música de los autores de esta tabla. Los hemos recortado y montado. Nuestros vídeos con clips CC BY-SA se comparten con la licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+| Material | Autor | Fuente | Licencia | Cambios |
+|---|---|---|---|---|
+| Vídeo: fuegos artificiales de Año Nuevo en Sídney, 2018/19 | Long Vũ | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2018-2019_New_Year_Fireworks_in_Sydney_Australia_from_Milsons_Point.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | recortado, montado, sin sonido |
+| Vídeo: Columna de la Victoria de Berlín, Nochevieja 2024/25 | Roy Zuo | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%2820241231%29_New_Year%27s_Eve_at_Berlin_Victory_Column_1.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | recortado, montado, sin sonido |
+| Vídeo: la Torre Eiffel a medianoche en Nochevieja | Yann Forget | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eiffel_Tower_on_the_New_Year_Eve_at_midnight.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | recortado, montado, sin sonido |
+| Música: Funky Chunk | Kevin MacLeod | [incompetech.com](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | recortada |
+| Foto: habitación navideña en Suecia | Rose Abrams | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Christmas_room_in_Sweden.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | recortada, montada |
+| Foto: The Living Room | missbossy | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Living_Room_%283240528513%29.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | recortada, montada |
+| Foto: ensaladas del bufé navideño del restaurante Linnankellari | JIP | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Salads_at_Christmas_buffet_at_restaurant_Linnankellari.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | recortada, montada |
+
 ## Listado {#list}
 
 | Dónde en el sitio | Qué aparece en la imagen | Autor | Fuente | Licencia | Cambios |
