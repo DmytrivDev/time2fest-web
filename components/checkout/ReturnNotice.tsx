@@ -29,6 +29,7 @@ import { useSitePath } from '@/lib/auth/paths';
 import { useStreamerSection } from '@/components/streamers/useStreamerSection';
 import { rememberReturn, rememberWelcome } from '@/lib/auth/returnTo';
 import { usePassBuyLinks } from '@/lib/pass/buyLinks';
+import { RETURN_PARAMS, takeReturnOrder } from '@/lib/checkout/returnUrl';
 import { trackPassPurchase } from '@/lib/analytics/track';
 import { funnelPaid } from '@/lib/analytics/funnel';
 import { streamerActivated } from '@/lib/api/hooks/streamers';
@@ -338,8 +339,11 @@ export function ReturnNotice({
     // `error` без `signin` — не наше: так повертається прив’язка Google з кабінету (`?error=google-taken`, П-ДЗ 3), її
     // читає блок «Як ти входиш» (`AccountLogin`).
     const signin = new URL(window.location.href).searchParams.has('signin');
-    const p = takeParams(signin ? ['order', 'signin', 'error', 'new', 'unsubscribed'] : ['order', 'unsubscribed']);
-    if (!p) return;
+    // Номер замовлення зазвичай уже забрав з адреси скрипт у <head> (`lib/checkout/returnUrl`); у демо його немає - тоді з адреси.
+    const early = takeReturnOrder();
+    const url = takeParams([...RETURN_PARAMS, 'unsubscribed', ...(signin ? ['signin', 'error', 'new'] : [])]);
+    if (!early && !url) return;
+    const p: Record<string, string> = { ...(early ? { order: early } : {}), ...url };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразово після монтування: параметри адреси (статичний експорт)
     setRet({
       ...(p.order ? { order: p.order } : {}),

@@ -37,7 +37,7 @@ function s(v){try{w.sessionStorage.setItem(K,v)}catch(e){}}
 function busy(){
 var l=w.location,q=l.search||'';
 if(/^(\\/[a-z]{2})?\\/(login|signup)(\\/|$)/.test(l.pathname))return 1;
-if(/[?&](order|checkout|checkout_id|signin)=?/.test(q))return 1;
+if(window.__t2fReturnOrder||/[?&](order|checkout|checkout_id|signin)=?/.test(q))return 1;
 if(d.querySelector('[data-return-notice],[data-t2f-busy],[aria-modal="true"],dialog[open]'))return 1;
 var a=d.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return 1;
 var f=d.querySelectorAll('input,textarea');

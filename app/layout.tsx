@@ -10,6 +10,7 @@ import { StreamerBeat } from '@/components/streamers/StreamerBeat';
 import { MarketingTags } from '@/components/site/MarketingTags';
 import { FunnelCounter } from '@/components/prelaunch/FunnelCounter';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { RETURN_URL_SCRIPT } from '@/lib/checkout/returnUrl';
 import { GOOGLE_TAG_SCRIPT } from '@/lib/prelaunch/googleTag';
 import { SITE_INDEX_BUILD, SITE_ORIGIN } from '@/lib/prelaunch/seo';
 import { TIME_PREFETCH_SCRIPT } from '@/lib/time/timePrefetch';
@@ -77,7 +78,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className={`${manrope.variable} dark`} style={{ colorScheme: 'dark' }} {...PREFEST_HTML} suppressHydrationWarning>
       <head>
-        {/* Тег Google (Ads) першим у head; лише на time2fest.com, згода — Consent Mode v2 (2026-12-11). */}
+        {/* Перед усіма лічильниками: параметри повернення з оплати не мають потрапити в них (2026-12-25). */}
+        {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: RETURN_URL_SCRIPT }} />}
+        {/* Тег Google (Ads) одразу за ним у head; лише на time2fest.com, згода — Consent Mode v2 (2026-12-11). */}
         {IS_DEMO_BUILD ? null : <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_SCRIPT }} />}
         <ReducedMotionScript />
         {/* Ранній /api/time (SC-001): ефір не чекає гідратації, щоб дізнатися серверний час. */}
