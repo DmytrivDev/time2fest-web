@@ -5,7 +5,7 @@
  * its own batch bookkeeping on top), the sources services and the sources watch.
  */
 import type { LiveConfig, QuotaBucket } from '../domain/live/config';
-import { allow, nextDayBoundary, quotaDay, type CallerContext, type CeiledClass, type QuotaCounterKey, type QuotaRefusal } from '../domain/live/quota';
+import { allow, nextDayBoundary, quotaDay, quotaNow, type CallerContext, type CeiledClass, type QuotaCounterKey, type QuotaRefusal } from '../domain/live/quota';
 import type { Alarm, Clock } from '../ports';
 import type { QuotaStore, VideoStatusError } from './ports';
 
@@ -52,7 +52,7 @@ export type CountedResult<T> = { ok: true; value: T } | { ok: false; refusal: Qu
  */
 export async function countedCall<T>(deps: QuotaCallDeps, cls: CeiledClass | 'search', call: () => Promise<T | { error: VideoStatusError }>): Promise<CountedResult<T>> {
   const { cfg } = deps;
-  const now = deps.clock.now();
+  const now = quotaNow(deps.caller, deps.clock.now());
   const day = quotaDay(now, cfg.dayTimeZone);
   const decision = allow(await deps.quota.read(day), cls, now, cfg, deps.caller, 1);
   if (!decision.ok) return { ok: false, refusal: decision.reason };

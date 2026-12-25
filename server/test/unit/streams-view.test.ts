@@ -67,6 +67,7 @@ function depsOf(channels: StoredStreamChannel[], candidates: StoredCandidate[]) 
     quota: { read: async () => ({}) },
     clock: { now: () => NOW },
     cfg: LIVE_DEFAULTS,
+    caller: { envClass: 'test' as const, adapter: 'fake' as const },
   } as unknown as StreamsViewDeps;
   return { deps, filters };
 }

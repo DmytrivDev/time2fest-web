@@ -63,6 +63,10 @@ export function isNewYearTitle(title: string | null | undefined, seasonYears: re
   return years.length === 0 || years.some((y) => seasonYears.includes(y));
 }
 
+/** Announced for a time more than a day ago and never started: a page left from another year, not this New Year. */
+export const isAbandoned = (v: Pick<AutoVideo, 'liveBroadcastContent' | 'scheduledStartTime'>, now: number): boolean =>
+  v.liveBroadcastContent === 'upcoming' && v.scheduledStartTime !== null && v.scheduledStartTime < now - 86_400_000;
+
 export interface AutoVideo {
   title?: string | null;
   liveBroadcastContent: string | null;

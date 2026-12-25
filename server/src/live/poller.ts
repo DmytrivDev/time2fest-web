@@ -25,7 +25,7 @@ import type { CorrectionReader } from '../corrections/ports';
 import { facebookStatus, publicChain, type StoredSource } from '../domain/live/chain';
 import type { LiveConfig } from '../domain/live/config';
 import { liveEventOf, openWindowEvents, windowOf, type LiveEvent } from '../domain/live/moment';
-import { allow, chargeCalls, markExceeded as markExceededState, quotaDay, staleLevel, type CallerContext, type QuotaClass, type QuotaState } from '../domain/live/quota';
+import { allow, chargeCalls, markExceeded as markExceededState, quotaDay, quotaNow, staleLevel, type CallerContext, type QuotaClass, type QuotaState } from '../domain/live/quota';
 import { batchesOf, fastSources, nextOffWindowCheckAt, planTick, type ScheduledSource } from '../domain/live/schedule';
 import { asStreamStatus, statusFromCheck, type YoutubeVideoState } from '../domain/live/status';
 import type { EventPublisher } from '../events/ports';
@@ -213,25 +213,26 @@ export function createLivePoller(deps: LivePollerDeps): LivePoller {
   /** One counted call per batch; returns the answers of the batches that succeeded. */
   async function callBatches(cls: QuotaClass, batches: readonly string[][], now: number, q: { state: QuotaState; stopped: boolean; calls: number }): Promise<Refreshed> {
     const answers = new Map<string, YoutubeVideoState | undefined>();
-    const day = quotaDay(now, cfg.dayTimeZone);
+    const at = quotaNow(deps.caller, now);
+    const day = quotaDay(at, cfg.dayTimeZone);
     for (const batch of batches) {
       if (q.stopped) break;
-      const decision = allow(q.state, cls, now, cfg, deps.caller, 1);
+      const decision = allow(q.state, cls, at, cfg, deps.caller, 1);
       if (!decision.ok) {
         if (decision.reason === 'quota-exceeded') q.stopped = true;
         break;
       }
       // Charged before the answer is read (AC-31): a failed call counts too.
-      const used = await chargeCall(deps, day, 'queries', cls === 'ad-hoc' ? 'ad-hoc' : null, decision.units, now);
-      const mirrored = chargeCalls(q.state, cls, 1, now, cfg).state;
+      const used = await chargeCall(deps, day, 'queries', cls === 'ad-hoc' ? 'ad-hoc' : null, decision.units, at);
+      const mirrored = chargeCalls(q.state, cls, 1, at, cfg).state;
       const queries = mirrored.queries;
       q.state = queries ? { ...mirrored, queries: { ...queries, used } } : mirrored;
       q.calls += 1;
       const result = await deps.statuses.list(batch);
       if ('error' in result) {
         if (result.error === 'quota-exceeded') {
-          await stopBucket(deps, day, 'queries', now);
-          q.state = markExceededState(q.state, 'queries', now, cfg);
+          await stopBucket(deps, day, 'queries', at);
+          q.state = markExceededState(q.state, 'queries', at, cfg);
           q.stopped = true;
         }
         continue;
@@ -320,7 +321,7 @@ export function createLivePoller(deps: LivePollerDeps): LivePoller {
     if (cycle || events === null) events = await deps.events.events();
     const evts = events;
     const sources = await deps.store.sources();
-    const day = quotaDay(now, cfg.dayTimeZone);
+    const day = quotaDay(quotaNow(deps.caller, now), cfg.dayTimeZone);
     const q = { state: await deps.quota.read(day), stopped: false, calls: 0 };
     const answers = new Map<string, YoutubeVideoState | undefined>();
     const merge = (a: Refreshed) => {

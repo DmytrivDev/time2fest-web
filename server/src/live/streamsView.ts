@@ -17,9 +17,9 @@ import {
   type StreamsViewValue,
   PUSH_ONLY_PRIORITY,
 } from '@time2fest/contracts';
-import { isNewYearTitle, seasonYearsOf, suggestEvent } from '../domain/live/autopilot';
+import { isAbandoned, isNewYearTitle, seasonYearsOf, suggestEvent } from '../domain/live/autopilot';
 import { defaultEvent } from '../domain/live/candidates';
-import { counterOf, nextDayBoundary, quotaDay } from '../domain/live/quota';
+import { counterOf, nextDayBoundary, quotaDay, quotaNow } from '../domain/live/quota';
 import type { StoredCandidate, StoredStreamChannel } from './ports';
 import type { SourcesDeps } from './sources';
 
@@ -49,7 +49,7 @@ export function pageOf<T>(rows: readonly T[], offset: number, size = AGENT_CANDI
 /** Without a chosen state the queue hides the thousands of videos the check already rejected. */
 const SHOWN_BY_DEFAULT: readonly CandidateState[] = ['new', 'proposed', 'approved', 'active', 'dead'];
 
-export type StreamsViewDeps = Pick<SourcesDeps, 'streams' | 'events' | 'quota' | 'clock' | 'cfg' | 'cities'>;
+export type StreamsViewDeps = Pick<SourcesDeps, 'streams' | 'events' | 'quota' | 'clock' | 'cfg' | 'cities' | 'caller'>;
 export type StreamsViewParams = StreamsViewQuery & { cursor?: string };
 
 /** The channels people look at: the thousands of push-only ones (SPEC-21b) are left out, but never a blacklisted one. */
@@ -66,15 +66,16 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
   const channels = await closeChannels(deps);
   const all = await deps.streams.candidates({ states: params.state ? [params.state] : SHOWN_BY_DEFAULT, ...(params.eventId ? { eventId: params.eventId } : {}) });
   const events = (await deps.events.events()).filter((e) => !e.hidden);
-  const counters = await deps.quota.read(quotaDay(now, cfg.dayTimeZone));
+  const quotaAt = quotaNow(deps.caller, now);
+  const counters = await deps.quota.read(quotaDay(quotaAt, cfg.dayTimeZone));
   const byId = new Map(channels.map((c) => [c.channelId, c]));
   // What waits for the owner and is about the New Year goes first (SPEC-21b).
   const years = seasonYearsOf(events);
-  const first = (c: StoredCandidate) => ((c.state === 'new' || c.state === 'proposed') && isNewYearTitle(c.title, years) ? 0 : 1);
+  const first = (c: StoredCandidate) => ((c.state === 'new' || c.state === 'proposed') && isNewYearTitle(c.title, years) && !isAbandoned(c, now) ? 0 : 1);
   const page = pageOf([...all].sort((a, b) => first(a) - first(b) || byRecent(a, b)), offsetOf(params.cursor));
   const missing = [...new Set(page.items.map((c) => c.channelId).filter((id): id is string => id !== null && !byId.has(id)))];
   if (missing.length) for (const c of await deps.streams.channels({ channelIds: missing })) byId.set(c.channelId, c);
-  const resetAt = new Date(nextDayBoundary(now, cfg.dayTimeZone)).toISOString();
+  const resetAt = new Date(nextDayBoundary(quotaAt, cfg.dayTimeZone)).toISOString();
   const spend = (cls: StreamsViewQuota['cls'], used: number, limit: number): StreamsViewQuota => ({
     cls,
     used,
@@ -131,9 +132,9 @@ export async function streamsView(deps: StreamsViewDeps, params: StreamsViewPara
       .sort((a, b) => a.moment - b.moment || (a.eventId < b.eventId ? -1 : 1))
       .map((e) => ({ eventId: e.eventId, zoneId: e.zoneId, moment: new Date(e.moment).toISOString() })),
     quota: [
-      spend('candidates', counterOf(counters, 'candidates', now, cfg).used, cfg.classCeilings.candidates),
-      spend('playlists', counterOf(counters, 'playlists', now, cfg).used, cfg.classCeilings.playlists),
-      spend('search', counterOf(counters, 'search', now, cfg).used, cfg.buckets.search.perDay),
+      spend('candidates', counterOf(counters, 'candidates', quotaAt, cfg).used, cfg.classCeilings.candidates),
+      spend('playlists', counterOf(counters, 'playlists', quotaAt, cfg).used, cfg.classCeilings.playlists),
+      spend('search', counterOf(counters, 'search', quotaAt, cfg).used, cfg.buckets.search.perDay),
     ],
     agentKeys: agentKeys.map((k) => ({ ...k })),
   };

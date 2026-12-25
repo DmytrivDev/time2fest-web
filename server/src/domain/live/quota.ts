@@ -81,7 +81,15 @@ export interface QuotaAlarm {
 export interface CallerContext {
   envClass: 'test' | 'rehearsal' | 'production';
   adapter: 'fake' | 'real';
+  /**
+   * The wall clock, set only for the real adapter in `rehearsal`: YouTube counts its quota in real days, and the blackout
+   * protects the real night, whatever time the test site is moved to (a rehearsal of the night would get no answer else).
+   */
+  wallNow?: () => number;
 }
+
+/** The time the quota is counted at. */
+export const quotaNow = (caller: CallerContext, now: number): number => caller.wallNow?.() ?? now;
 
 const MINUTE_MS = 60_000;
 const formatters = new Map<string, Intl.DateTimeFormat>();

@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREAMS_DECIDERS, STREAMS_MODES, CANDIDATE_ID_PATTERN, VIDEO_ID_PATTERN, type StreamsDecider, type StreamsMode } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
-import { isNewYearTitle, seasonYearsOf } from '../domain/live/autopilot';
+import { isAbandoned, isNewYearTitle, seasonYearsOf } from '../domain/live/autopilot';
 import { addCandidates, approveCandidate, rejectCandidate, setStreamsDecider, setStreamsMode, undoApproval, type SourcesDeps, type SourcesResult } from '../live/sources';
 import { streamsView } from '../live/streamsView';
 
@@ -82,6 +82,8 @@ async function report(d: SourcesDeps, command: Extract<StreamsCommand, { cmd: 's
   const waiting = all.filter((c) => c.state === 'new' || c.state === 'proposed');
   const published = all.filter((c) => c.state === 'approved' || c.state === 'active');
   const years = seasonYearsOf(await d.events.events());
+  const now = d.clock.now();
+  const newYear = (c: (typeof all)[number]) => isNewYearTitle(c.title, years) && !isAbandoned(c, now);
   if (command.cmd === 'status') {
     const view = await streamsView(d, {});
     return [
@@ -91,7 +93,7 @@ async function report(d: SourcesDeps, command: Extract<StreamsCommand, { cmd: 's
         youtube: d.youtube ? 'connected' : 'not-connected',
         channels: view.channels.filter((c) => c.state === 'watched' && !c.blacklisted).length,
         waiting: waiting.length,
-        waitingNewYear: waiting.filter((c) => isNewYearTitle(c.title, years)).length,
+        waitingNewYear: waiting.filter(newYear).length,
         published: published.length,
         publishedAuto: published.filter((c) => c.autoPublished).length,
         quota: Object.fromEntries(view.quota.map((q) => [q.cls, `${q.used}/${q.limit}`])),
@@ -112,7 +114,7 @@ async function report(d: SourcesDeps, command: Extract<StreamsCommand, { cmd: 's
     ...(c.evidenceUrl ? { evidence: c.evidenceUrl } : {}),
   });
   if (command.cmd === 'live') return published.sort((a, b) => ((a.eventId ?? '') < (b.eventId ?? '') ? -1 : 1)).map(row);
-  const shown = command.all ? waiting : waiting.filter((c) => c.state === 'proposed' || isNewYearTitle(c.title, years));
+  const shown = command.all ? waiting : waiting.filter((c) => c.state === 'proposed' || newYear(c));
   return shown.sort((a, b) => (a.scheduledStartTime ?? Infinity) - (b.scheduledStartTime ?? Infinity)).map(row);
 }
 
