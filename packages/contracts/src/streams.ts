@@ -6,8 +6,8 @@
 export const CANDIDATE_STATES = ['new', 'proposed', 'approved', 'rejected', 'active', 'dead', 'archive'] as const;
 export type CandidateState = (typeof CANDIDATE_STATES)[number];
 
-/** Why a candidate is `rejected`: the cheap check (AC-11), the blacklist (AC-3) or the owner. */
-export const CANDIDATE_REASONS = ['blacklisted', 'private', 'not-embeddable', 'not-live', 'not-found', 'owner'] as const;
+/** Why a candidate is `rejected`: the cheap check (AC-11), the blacklist (AC-3), the owner or the judge (SPEC-21b). */
+export const CANDIDATE_REASONS = ['blacklisted', 'private', 'not-embeddable', 'not-live', 'not-found', 'owner', 'claude'] as const;
 export type CandidateReason = (typeof CANDIDATE_REASONS)[number];
 
 /** Where a candidate was found (AC-7); a candidate keeps every origin it was added from (AC-9). */
@@ -29,7 +29,9 @@ export type ChannelState = (typeof CHANNEL_STATES)[number];
 export const CHANNEL_KINDS = ['address', 'celebration', 'irl', 'tv', 'webcam'] as const;
 export type ChannelKind = (typeof CHANNEL_KINDS)[number];
 
-export const CHANNEL_PRIORITIES = [1, 2, 3] as const;
+/** 1 … 3 = watched closely; 4 = followed by push notifications only (SPEC-21b). */
+export const CHANNEL_PRIORITIES = [1, 2, 3, 4] as const;
+export const PUSH_ONLY_PRIORITY = 4;
 export type ChannelPriority = (typeof CHANNEL_PRIORITIES)[number];
 
 /** AC-14: anything else is `invalid` without a YouTube call. */
@@ -243,8 +245,9 @@ export interface StreamChannelsFileChannel {
   channelId: string;
   name: string;
   kind: ChannelKind;
-  zones: string[];
-  /** The events of the channel's own place; absent = many places or unknown. */
+  /** Absent = the zones of `eventIds`. */
+  zones?: string[];
+  /** The events of the channel's own place, its main one first; absent = many places or unknown. */
   eventIds?: string[];
   /** Webcams: the title of the right camera, variants separated by `|`. */
   titleMatch?: string;

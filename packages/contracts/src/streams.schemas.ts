@@ -33,7 +33,7 @@ const eventId = z.string().regex(/^[A-Za-z0-9_.:-]{1,128}$/);
 /** A zone id like `utc+0545`. */
 const zoneId = z.string().regex(/^[a-z0-9+:-]{1,32}$/);
 const iso = z.string().min(1);
-const priority = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const priority = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 const name = z.string().trim().min(1).max(STREAMS_NAME_MAX);
 const reason = z.string().trim().min(1).max(STREAMS_REASON_MAX);
 const kind = z.enum(CHANNEL_KINDS);
@@ -179,7 +179,10 @@ export const StreamChannelsFileSchema = z
     version: z.literal(1),
     season: z.string().regex(/^\d{4}-\d{2}$/),
     channels: z.array(
-      z.object({ channelId: ChannelIdSchema, ...channelFields, eventIds: z.array(eventId).max(8).optional(), titleMatch: z.string().min(1).max(200).optional() }).strict(),
+      z
+        .object({ channelId: ChannelIdSchema, ...channelFields, zones: zones.optional(), eventIds: z.array(eventId).max(16).optional(), titleMatch: z.string().min(1).max(200).optional() })
+        .strict()
+        .refine((c) => c.zones !== undefined || !!c.eventIds?.length, 'zones-or-events'),
     ),
     blacklist: z.array(z.object({ channelId: ChannelIdSchema, reason }).strict()),
   })

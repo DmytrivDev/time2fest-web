@@ -17,8 +17,15 @@ const int0 = (x: unknown) => isInt(x) && x >= 0;
 
 const SOURCE_KEYS = [
   'id', 'platform', 'videoId', 'url', 'kind', 'title', 'order', 'status', 'startsAt', 'embeddable', 'lastChecked',
-  'verified', 'isLive', 'replay', 'isRecording', 'test', 'testNote', 'alwaysOn', 'sync', 'override',
+  'verified', 'isLive', 'replay', 'isRecording', 'test', 'testNote', 'alwaysOn', 'sync', 'override', 'city',
 ];
+const CITY_LANGUAGES = ['uk', 'en', 'es', 'fr'];
+
+function cityOk(c: unknown): boolean {
+  if (!isRec(c) || !onlyKeys(c, ['key', 'name']) || !idOk(c.key)) return false;
+  const name = c.name;
+  return isRec(name) && onlyKeys(name, CITY_LANGUAGES) && CITY_LANGUAGES.every((l) => isStr(name[l]));
+}
 
 function sourceOk(s: unknown): boolean {
   if (!isRec(s) || !onlyKeys(s, SOURCE_KEYS)) return false;
@@ -43,7 +50,8 @@ function sourceOk(s: unknown): boolean {
     opt(s, 'testNote', isStr) &&
     opt(s, 'alwaysOn', isBool) &&
     opt(s, 'sync', (r) => isRec(r) && onlyKeys(r, ['midnightSec', 'durationSec']) && isNum(r.midnightSec) && opt(r, 'durationSec', isNum)) &&
-    opt(s, 'override', isBool)
+    opt(s, 'override', isBool) &&
+    opt(s, 'city', cityOk)
   );
 }
 

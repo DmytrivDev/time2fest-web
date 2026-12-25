@@ -5,6 +5,15 @@ export type StreamPlatform = 'youtube' | 'facebook' | 'twitch';
 export type StreamStatus = 'live' | 'expected' | 'possible';
 export type StreamKind = 'main' | 'webcam' | 'tv';
 
+/**
+ * A city outside the catalog whose stream stands at its country's main event (SPEC-21b); absent = the event's own city.
+ * `key` groups the streams of one city: `es:barcelona`.
+ */
+export interface StreamCity {
+  key: string;
+  name: { uk: string; en: string; es: string; fr: string };
+}
+
 export interface StreamSource {
   id: string;
   platform: StreamPlatform;
@@ -12,6 +21,7 @@ export interface StreamSource {
   url: string;
   kind: StreamKind;
   title: { uk: string };
+  city?: StreamCity;
   order: number;
   status: StreamStatus;
   startsAt?: LiveISO;

@@ -78,7 +78,7 @@ describe('agent reads (AC-33)', () => {
   it('channels and blacklist', () => {
     const value = { channels: [{ channelId: CH, name: 'TV', type: 'tv', zones: ['utc+0200'], seasons: ['2026-27'], priority: 1, state: 'watched' }], blacklist: [CH] };
     expect(ok(AgentChannelsResponseSchema, value)).toBe(true);
-    expect(ok(AgentChannelsResponseSchema, { ...value, channels: [{ ...value.channels[0], priority: 4 }] })).toBe(false);
+    expect(ok(AgentChannelsResponseSchema, { ...value, channels: [{ ...value.channels[0], priority: 5 }] })).toBe(false);
     expect(ok(AgentChannelsResponseSchema, { ...value, evidence: [] })).toBe(false);
   });
   it('candidates query and page of at most 100', () => {

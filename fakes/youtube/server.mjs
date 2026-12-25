@@ -2,8 +2,8 @@
 /**
  * Fake YouTube Data API for tests (SPEC-12 AC-71). `node:http` only, no dependencies, loopback only.
  * Speaks `GET /youtube/v3/videos?id=a,b&part=…&fields=…`, `channels` (uploads playlist), `playlistItems` (video ids) and
- * `search` (controlled ids per channel; SPEC-21a AC-43). State is set through `POST /_control/{videos,channels,search}`;
- * a title only when a test set one (SPEC-21b); it never serves descriptions, thumbnails or statistics (AC-75, AC-47).
+ * `search` (controlled ids per channel; SPEC-21a AC-43; for a free phrase the ids set with `free: true`, with snippets). State is set through `POST /_control/{videos,channels,search}`;
+ * a title only when a test set one (SPEC-21b); it never serves descriptions, thumbnails or statistics (AC-75, AC-47), the people watching only when a test set them.
  * Not declared in `docker-compose.yml`: tests start it with `startFakeYoutube({ port: 0 })`.
  */
 import { createServer } from 'node:http';
@@ -14,7 +14,7 @@ const STATES = ['live', 'upcoming', 'ended', 'none', 'private', 'deleted'];
 const BUCKETS = ['queries', 'search', 'candidates', 'playlists'];
 const ID_RE = /^[A-Za-z0-9_-]{2,64}$/;
 
-/** @typedef {{ state: string, scheduledStartTime?: string, embeddable?: boolean, title?: string }} VideoState */
+/** @typedef {{ state: string, scheduledStartTime?: string, actualStartTime?: string, embeddable?: boolean, title?: string, viewers?: number }} VideoState */
 
 /** @param {import('node:http').IncomingMessage} req */
 async function readBody(req) {
@@ -54,7 +54,8 @@ function itemOf(id, v, channelId = null) {
   /** @type {Record<string, string>} */
   const details = {};
   if (v.state === 'upcoming' && v.scheduledStartTime) details.scheduledStartTime = v.scheduledStartTime;
-  if (live) details.actualStartTime = '2026-12-31T20:00:00Z';
+  if (live) details.actualStartTime = v.actualStartTime ?? '2026-12-31T20:00:00Z';
+  if (live && v.viewers !== undefined) details.concurrentViewers = String(v.viewers);
   if (v.state === 'ended') {
     details.actualStartTime = '2026-12-31T20:00:00Z';
     details.actualEndTime = '2026-12-31T23:00:00Z';
@@ -76,7 +77,7 @@ export async function startFakeYoutube({ port = 0 } = {}) {
   let videos = new Map();
   /** @type {Map<string, ChannelState>} */
   let channels = new Map();
-  /** @type {Map<string, string[]>} (`live:<channel>` holds the running ones) */
+  /** @type {Map<string, string[]>} (`live:<channel>` holds the running ones, `free` the answer to any phrase) */
   let searchResults = new Map();
   /** @type {Record<string, boolean>} */
   let exceeded = { queries: false, search: false, candidates: false, playlists: false };
@@ -114,15 +115,17 @@ export async function startFakeYoutube({ port = 0 } = {}) {
         return send(res, 200, { ok: true });
       }
       if (path === '/_control/videos' && req.method === 'POST') {
-        const b = /** @type {{ videos?: { id?: unknown, state?: unknown, scheduledStartTime?: unknown, embeddable?: unknown, title?: unknown }[] } | null} */ (await readBody(req));
+        const b = /** @type {{ videos?: { id?: unknown, state?: unknown, scheduledStartTime?: unknown, actualStartTime?: unknown, embeddable?: unknown, title?: unknown, viewers?: unknown }[] } | null} */ (await readBody(req));
         if (!b || !Array.isArray(b.videos)) return send(res, 400, { error: 'videos' });
         for (const v of b.videos) {
           if (typeof v.id !== 'string' || typeof v.state !== 'string' || !STATES.includes(v.state)) return send(res, 400, { error: 'video' });
           /** @type {VideoState} */
           const s = { state: v.state };
           if (typeof v.scheduledStartTime === 'string') s.scheduledStartTime = v.scheduledStartTime;
+          if (typeof v.actualStartTime === 'string') s.actualStartTime = v.actualStartTime;
           if (typeof v.embeddable === 'boolean') s.embeddable = v.embeddable;
           if (typeof v.title === 'string') s.title = v.title;
+          if (typeof v.viewers === 'number') s.viewers = v.viewers;
           videos.set(v.id, s);
         }
         return send(res, 200, { ok: true });
@@ -144,9 +147,10 @@ export async function startFakeYoutube({ port = 0 } = {}) {
         return send(res, 200, { ok: true });
       }
       if (path === '/_control/search' && req.method === 'POST') {
-        const b = /** @type {{ channelId?: unknown, ids?: unknown, live?: unknown } | null} */ (await readBody(req));
-        if (!b || typeof b.channelId !== 'string' || !Array.isArray(b.ids) || b.ids.some((v) => typeof v !== 'string')) return send(res, 400, { error: 'search' });
-        searchResults.set(b.live === true ? `live:${b.channelId}` : b.channelId, /** @type {string[]} */ (b.ids));
+        const b = /** @type {{ channelId?: unknown, ids?: unknown, live?: unknown, free?: unknown } | null} */ (await readBody(req));
+        if (!b || (b.free !== true && typeof b.channelId !== 'string') || !Array.isArray(b.ids) || b.ids.some((v) => typeof v !== 'string')) return send(res, 400, { error: 'search' });
+        const key = String(b.channelId);
+        searchResults.set(b.free === true ? 'free' : b.live === true ? `live:${key}` : key, /** @type {string[]} */ (b.ids));
         return send(res, 200, { ok: true });
       }
 
@@ -169,6 +173,14 @@ export async function startFakeYoutube({ port = 0 } = {}) {
         const stopped = isSearch ? exceeded.search || exceeded.candidates : isPlaylist ? exceeded.playlists || exceeded.queries : exceeded.queries;
         if (stopped) return send(res, 403, apiError(403, 'quotaExceeded'));
         if (isSearch) {
+          if (u.searchParams.get('q')) {
+            const items = (searchResults.get('free') ?? []).map((videoId) => {
+              const owner = [...channels.entries()].find(([, c]) => c.videos.includes(videoId));
+              const title = (videos.get(videoId)?.title ?? '').replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+              return { id: { videoId }, snippet: { channelId: owner?.[0] ?? '', channelTitle: '', title } };
+            });
+            return send(res, 200, { items });
+          }
           const channelId = u.searchParams.get('channelId');
           const kind = u.searchParams.get('type') === 'video' ? u.searchParams.get('eventType') : null;
           const found = channelId && kind === 'upcoming' ? searchResults.get(channelId) : channelId && kind === 'live' ? searchResults.get(`live:${channelId}`) : undefined;

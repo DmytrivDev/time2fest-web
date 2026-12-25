@@ -26,6 +26,14 @@ describe('live schemas and guard agree', () => {
     expect(parseChainsResponse(body)).not.toBeNull();
   });
 
+  it('SPEC-21b: a source of a city outside the catalog', () => {
+    const body = (city: unknown) => ({ version: 1, at, chains: [{ ...data.chains[0]!, sources: [{ ...src, city }] }] });
+    const name = { uk: 'Барселона', en: 'Barcelona', es: 'Barcelona', fr: 'Barcelone' };
+    const both = (city: unknown) => [ChainsResponseSchema.safeParse(body(city)).success, parseChainsResponse(body(city)) !== null];
+    expect(both({ key: 'es:barcelona', name })).toEqual([true, true]);
+    for (const wrong of [null, 'Barcelona', { key: '', name }, { key: 'es:barcelona' }, { key: 'es:barcelona', name: { uk: 'Барселона' } }, { key: 'es:barcelona', name, pop: 1 }]) expect(both(wrong), JSON.stringify(wrong)).toEqual([false, false]);
+  });
+
   const bad = (s: unknown): Json => ({ type: 'source', eventId: 'e1', source: s, version: 1 });
   const cases: Array<[string, unknown]> = [
     ['not an object', 'x'],

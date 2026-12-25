@@ -12,6 +12,7 @@ import {
   type LiveDoorBody,
   type SourceErrorReport,
   type StreamChain,
+  type StreamCity,
   type StreamEvent,
   type StreamSource,
   type ViewerSummary,
@@ -27,6 +28,10 @@ const videoId = z.string().regex(/^[A-Za-z0-9_-]{11}$/);
 const catalogId = z.string().regex(/^[A-Za-z0-9_.:-]{1,128}$/);
 const StatusSchema = z.enum(['live', 'expected', 'possible']);
 
+export const StreamCitySchema = z
+  .object({ key: id, name: z.object({ uk: str, en: str, es: str, fr: str }).strict() })
+  .strict() satisfies z.ZodType<StreamCity>;
+
 export const StreamSourceSchema = z
   .object({
     id,
@@ -35,6 +40,7 @@ export const StreamSourceSchema = z
     url: str,
     kind: z.enum(['main', 'webcam', 'tv']),
     title: z.object({ uk: str }).strict(),
+    city: StreamCitySchema.optional(),
     order: int0,
     status: StatusSchema,
     startsAt: str.optional(),
