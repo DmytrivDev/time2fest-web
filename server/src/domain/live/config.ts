@@ -105,6 +105,10 @@ export interface LiveConfig {
   autoPerChannel: number;
   /** A waiting New Year candidate is looked at again this often close to midnight. */
   recheckEveryMs: number;
+  /** YouTube push subscriptions (SPEC-21b): asked per pass, renewed and repeated after a failure this often. */
+  pushPerPass: number;
+  pushRenewMs: number;
+  pushRetryMs: number;
   /** Approve writes the candidate's YouTube fields when its check is not older than this ([А9]). */
   candidateFreshMs: number;
   /** Default event of an approval: the channel zone's moment nearest to `scheduledStartTime` within ± this ([А8]). */
@@ -169,6 +173,9 @@ export const LIVE_DEFAULTS: LiveConfig = Object.freeze({
   autoLiveBeforeMs: 3 * HOUR,
   autoPerChannel: 2,
   recheckEveryMs: 10 * MIN,
+  pushPerPass: 10,
+  pushRenewMs: 2 * DAY,
+  pushRetryMs: 10 * MIN,
   candidateFreshMs: 5 * MIN,
   defaultEventToleranceMs: 3 * HOUR,
   candidateRefreshMs: MAX_RETENTION_MS,
@@ -235,6 +242,9 @@ const OverrideSchema = z
     autoLiveBeforeMs: nonNegInt,
     autoPerChannel: posInt,
     recheckEveryMs: posInt,
+    pushPerPass: posInt,
+    pushRenewMs: posInt,
+    pushRetryMs: posInt,
     candidateFreshMs: nonNegInt,
     defaultEventToleranceMs: nonNegInt,
     /** YouTube API Services policy: never above 30 days. */

@@ -36,6 +36,7 @@ import { supportContactRoute } from '../endpoints/supportContact';
 import { timeRoute } from '../endpoints/time';
 import { unsubscribeRoutes } from '../endpoints/unsubscribe';
 import type { RouteRow } from '../endpoints/types';
+import { youtubePushRoutes } from '../endpoints/youtubePush';
 import { assertRegistry } from '../platform/registry';
 
 export const routeRegistry: readonly RouteRow[] = [
@@ -71,6 +72,7 @@ export const routeRegistry: readonly RouteRow[] = [
   supportContactRoute,
   timeRoute,
   ...unsubscribeRoutes,
+  ...youtubePushRoutes,
 ];
 
 assertRegistry('routes', routeRegistry, (r) => r.key);

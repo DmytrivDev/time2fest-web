@@ -44,6 +44,8 @@ const LIVE_QUEUE = ['proposed', 'approved', 'active'] as const;
 export interface WatchDeps extends SourcesDeps {
   lease: LiveLease;
   youtube?: SourcesDeps['youtube'] & SearchSource;
+  /** Asks YouTube to notify us about a channel (SPEC-21b); absent outside the real YouTube. */
+  subscribe?: (channelId: string) => Promise<boolean>;
   /** Does this official page name this video (SPEC-21b)? Absent = an unknown channel always waits for the owner. */
   evidence?: (url: string, videoId: string) => Promise<boolean>;
 }
@@ -173,6 +175,24 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     return (await recheckCandidates(deps, due.slice(0, cfg.batchSize).map((c) => c.videoId))).length;
   }
 
+  /**
+   * YouTube push subscriptions: every watched channel, renewed long before its lease ends, a few per pass. Kept in
+   * memory — a restart simply subscribes again. A failure is repeated later and stops nothing: the reads go on.
+   */
+  const pushAskAt = new Map<string, number>();
+  async function renewPush(channels: readonly StoredStreamChannel[]): Promise<void> {
+    const { subscribe } = deps;
+    if (!subscribe) return;
+    const now = deps.clock.now();
+    const due = channels.filter((c) => c.state === 'watched' && now >= (pushAskAt.get(c.channelId) ?? 0)).slice(0, cfg.pushPerPass);
+    await Promise.all(
+      due.map(async (c) => {
+        const ok = await subscribe(c.channelId);
+        pushAskAt.set(c.channelId, now + (ok ? cfg.pushRenewMs : cfg.pushRetryMs));
+      }),
+    );
+  }
+
   /** The official page of an unknown channel is asked once per `recheckEveryMs` and video. */
   const evidenceSeen = new Map<string, { at: number; yes: boolean }>();
   async function confirmed(c: StoredCandidate): Promise<boolean> {
@@ -250,6 +270,7 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     [report.refreshed, report.off] = await refreshChannels(yt, due);
 
     if (mode === 'off') return finish(yt, report);
+    await renewPush(channels);
 
     // Playlists (AC-26); a `not-found` playlist → one `channels.list` refresh (AC-27).
     const notFound: StoredStreamChannel[] = [];

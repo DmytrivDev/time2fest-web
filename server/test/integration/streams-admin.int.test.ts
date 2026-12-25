@@ -35,7 +35,7 @@ const vid = (n: number) => `${R}v${String(n).padStart(6, '0')}`;
 const chid = (n: number) => `UC${R}${String(n).padStart(18, '0')}`;
 const CH = chid(1);
 const CH_PROPOSED = chid(2);
-const ACTIONS = ['channel-add', 'channel-edit', 'blacklist', 'unblacklist', 'channel-approve', 'candidate-add', 'approve', 'reject', 'requeue'] as const;
+const ACTIONS = ['channel-add', 'channel-edit', 'blacklist', 'unblacklist', 'channel-approve', 'candidate-add', 'approve', 'reject', 'requeue', 'mode', 'undo'] as const;
 
 type Row = Record<string, unknown> & { id: number };
 type Json = { ok: boolean; value?: Record<string, unknown>; error?: { code: string; reason?: string } };
@@ -206,6 +206,21 @@ describe('owner stream sources endpoints', { timeout: 120_000 }, () => {
     await once('blacklist', { channelId: CH, reason: `Знову ${R}` }, STREAMS_BLACKLIST_ACTION);
     expect(await channelOf(CH)).toMatchObject({ blacklisted: true, blacklistReason: `Знову ${R}` });
     expect(await rowsAfter(mark, STREAMS_BLACKLIST_ACTION)).toHaveLength(3);
+  });
+
+  it('SPEC-21b: the owner switches the mode with one journal row and the view shows it; an unknown mode is refused', async () => {
+    const before = (await view()).mode;
+    const other = before === 'off' ? 'review' : 'off';
+    const mark = await maxJournalId();
+    try {
+      expect((await call('mode', { action: 'mode', mode: other })).status).toBe(200);
+      expect((await view()).mode).toBe(other);
+      expect(await rowsAfter(mark, 'streams.mode')).toHaveLength(1);
+      expect((await call('mode', { action: 'mode', mode: 'full' })).status).toBe(400);
+    } finally {
+      await call('mode', { action: 'mode', mode: before });
+    }
+    expect((await view()).mode).toBe(before);
   });
 
   it('AC-4: an approved candidate of the now blacklisted channel carries the marker in the view', async () => {

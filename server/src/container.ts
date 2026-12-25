@@ -16,6 +16,7 @@ import { createAccessGate, createDenyLog, type AccessGate } from './access/gate'
 import type { IdentityMarker } from './access/ports';
 import { createAccessVerifier, localKeys, remoteKeys } from './adapters/accessJwt';
 import { createEvidenceCheck } from './adapters/evidencePage';
+import { createPushSubscribe, pushSecretOf } from './adapters/youtubePush';
 import { createCentrifugoApi } from './adapters/centrifugoApi';
 import { createHs256Signer } from './adapters/centrifugoToken';
 import { createSessionSubjects } from './adapters/sessionSubjects';
@@ -837,7 +838,11 @@ export function sourcesDepsOf(deps: Deps): SourcesDeps {
 export function streamsWatchOf(deps: Deps, overrides: Partial<WatchDeps> = {}): StreamsWatch | undefined {
   const live = deps.live;
   if (!live?.statuses) return undefined;
-  return createStreamsWatch({ ...sourcesDepsOf(deps), lease: live.lease, youtube: live.statuses, evidence: createEvidenceCheck(), ...overrides });
+  const secret = pushSecretOf(deps.env.vars);
+  const siteUrl = String(deps.env.vars.T2F_SITE_URL ?? 'https://time2fest.com');
+  // The hub calls the public site back, so only the real YouTube subscribes.
+  const push = secret !== undefined && youtubeAdapterFor(deps.env.class) === 'real' ? { subscribe: createPushSubscribe({ siteUrl, secret }) } : {};
+  return createStreamsWatch({ ...sourcesDepsOf(deps), lease: live.lease, youtube: live.statuses, evidence: createEvidenceCheck(), ...push, ...overrides });
 }
 
 /**

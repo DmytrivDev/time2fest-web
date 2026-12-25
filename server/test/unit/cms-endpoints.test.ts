@@ -61,7 +61,7 @@ describe('root cms endpoints per class', () => {
   // SPEC-12 W30 appends the owner's live-air endpoints in every class (view + six actions).
   const liveRows = ['get /live/view', ...['hide', 'unhide', 'main', 'override', 'zone-live', 'replace'].map((a) => `post /live/${a}`)];
   // SPEC-21a W26 appends the owner's stream sources endpoints in every class (view + nine actions).
-  const streamsRows = ['get /streams/view', ...['channel-add', 'channel-edit', 'blacklist', 'unblacklist', 'channel-approve', 'candidate-add', 'approve', 'reject', 'requeue'].map((a) => `post /streams/${a}`)];
+  const streamsRows = ['get /streams/view', ...['channel-add', 'channel-edit', 'blacklist', 'unblacklist', 'channel-approve', 'candidate-add', 'approve', 'reject', 'requeue', 'mode', 'undo'].map((a) => `post /streams/${a}`)];
   // SPEC-13b S10 appends the owner-only ops overview and settings routes in every class.
   // SPEC-21a W30: the stream agent's three addresses.
   const agentRows = ['get /stream-agent/channels', 'get /stream-agent/candidates', 'post /stream-agent/candidates'];
