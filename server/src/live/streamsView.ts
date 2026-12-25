@@ -159,7 +159,6 @@ function agentCandidate(c: StoredCandidate): AgentCandidate {
     state: c.state,
     ...(c.eventId ? { eventId: c.eventId } : {}),
     ...(c.reason ? { reason: c.reason } : {}),
-    ...(c.title ? { title: c.title } : {}),
     ...(scheduled ? { scheduledStartTime: scheduled } : {}),
     ...(checked ? { checkedAt: checked } : {}),
   };

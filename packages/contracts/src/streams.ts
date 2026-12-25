@@ -84,7 +84,6 @@ export interface AgentCandidate {
   state: CandidateState;
   eventId?: string;
   reason?: CandidateReason;
-  title?: string;
   scheduledStartTime?: string;
   checkedAt?: string;
 }

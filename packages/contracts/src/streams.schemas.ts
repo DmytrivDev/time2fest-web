@@ -94,7 +94,6 @@ export const AgentCandidatesResponseSchema = z
             state: candidateState,
             eventId: z.string().optional(),
             reason: candidateReason.optional(),
-            title: z.string().optional(),
             scheduledStartTime: iso.optional(),
             checkedAt: iso.optional(),
           })
