@@ -1,12 +1,12 @@
 /**
  * Пульт сторінки країни (сторінки поясу/регіону, SPEC-24): пояс — з адреси сторінки (`/country/<країна>/<пояс>/`), фокус з адреси, ланцюжок плеєра, режим «Відлік», ручний вибір трансляції,
  * «Подивитися північ ще раз», «Головне святкування почалось · Перемкнути». Виокремлено з `CountryLive.tsx` (WP-F);
- * сторінка сама НЕ переходить за ефіром (FR-024) — ланцюжок задається лише двічі (див. шапку `CountryLive.tsx`).
+ * сторінка сама НЕ переходить за ефіром (FR-024) — подія задається лише двічі (див. шапку `CountryLive.tsx`), список її джерел іде за сервером.
  */
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
-import type { Country, Dataset, Ms, ScheduledEvent } from '@/lib/data/types';
+import type { Country, Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
 import { captionPhase, handoverMoment } from '@time2fest/rules/time';
 import { mainLiveLine, mainSourceOf } from '@/lib/engine/mainCelebration';
 import { sourceStatus } from '@/lib/engine/sourceStatus';
@@ -89,6 +89,26 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
   );
   const appliedFocus = useRef<string | null>(null);
 
+  /** Що плеєр отримав від цієї сторінки: подія, вибір людини й список джерел на ту мить. */
+  const sentRef = useRef<{ eventId: string; sourceId?: string; chain: StreamChain | undefined } | null>(null);
+  const send = useCallback(
+    (eventId: string, sourceId?: string) => {
+      const chain = data.chainsByEventId.get(eventId);
+      const picked = sourceId && chain?.sources.some((x) => x.id === sourceId) ? sourceId : undefined;
+      sentRef.current = { eventId, ...(picked ? { sourceId: picked } : {}), chain };
+      actions?.setChain(countryChainInput(data, eventId, picked));
+    },
+    [actions, data],
+  );
+  // Сервер змінив джерела події (свіжий список після відкриття, знайдена чи зупинена трансляція) — плеєр бере новий список;
+  // вибір людини лишається, те саме відео не перезапускається (2026-12-25: сторінка лишалася зі списком зі збірки).
+  const playerEventId = player?.eventId ?? null;
+  useEffect(() => {
+    const sent = sentRef.current;
+    if (!sent || playerEventId !== sent.eventId || data.chainsByEventId.get(sent.eventId) === sent.chain) return;
+    send(sent.eventId, sent.sourceId);
+  }, [data, playerEventId, send]);
+
   // Один раз після того, як час відомий: ланцюжок головної події сторінки, якщо плеєр не грає подію цієї сторінки
   // (прийшли з ефіру — «Лишитися тут ›» — відео не перезапускається). Далі — лише дії людини.
   // Є подія в адресі — її відкриває ефект нижче (адресу читаємо й тут: `FocusFromUrl` може змонтуватися пізніше).
@@ -99,8 +119,14 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
     const sp = new URLSearchParams(window.location.search);
     if (redirectElsewhere(sp.get('e'), sp.get('zone'), sp.get('s'))) return;
     if (readFocus(sp.get('e'), sp.get('zone'))) return;
-    if (playing && page?.cityIds.includes(playing.cityId) && player?.selection) return;
-    if (mainEvent) actions.setChain(countryChainInput(data, mainEvent.id));
+    if (playing && page?.cityIds.includes(playing.cityId) && player?.selection) {
+      // Прийшли з ефіру: відео грає далі; обране замість головного святкування — вибір людини.
+      const main = countryChainInput(data, playing.id).preferredSourceId;
+      const now = player.selection.kind === 'countdown-scene' ? undefined : player.selection.source.id;
+      sentRef.current = { eventId: playing.id, ...(main && now && now !== main ? { sourceId: now } : {}), chain: data.chainsByEventId.get(playing.id) };
+      return;
+    }
+    if (mainEvent) send(mainEvent.id);
     // Лише перший раз, коли час відомий.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [known, actions]);
@@ -126,7 +152,7 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
     setCountdown(false);
     setPickedEventId(focus.eventId && focus.eventId !== main?.id ? focus.eventId : null);
     setManual(!!focus.sourceId);
-    if (target && (player?.eventId !== target || focus.sourceId)) actions.setChain(countryChainInput(data, target, focus.sourceId ?? undefined));
+    if (target && (player?.eventId !== target || focus.sourceId)) send(target, focus.sourceId ?? undefined);
     // Лише на зміну адреси (і перший раз, коли час відомий).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlFocus, known, actions]);
@@ -174,10 +200,10 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       setCountdown(false);
       setPickedEventId(row.eventId);
       setManual(true);
-      actions?.setChain(countryChainInput(data, row.eventId, row.id));
+      send(row.eventId, row.id);
       scrollToPlayer();
     },
-    [actions, data, iso, router],
+    [send, data, iso, router],
   );
   // «Відео | Відлік»: «Відлік» — ланцюжок без джерел (плеєр показує сцену); «Відео» — знову головна подія поясу.
   const setMode = useCallback(
@@ -185,11 +211,11 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       setCountdown(on);
       setManual(false);
       if (!mainEvent) return;
-      actions?.setChain(
-        on ? { eventId: mainEvent.id, sources: [] } : countryChainInput(data, mainEvent.id),
-      );
+      if (!on) return send(mainEvent.id);
+      sentRef.current = null;
+      actions?.setChain({ eventId: mainEvent.id, sources: [] });
     },
-    [actions, data, mainEvent],
+    [actions, send, mainEvent],
   );
   const addRoom = useAddToRoom();
   // «+»: трансляція йде в кімнату (`stores/room`), головне вікно — те, що грає зараз; далі відкривається кімната (US3).
@@ -220,6 +246,7 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       isLive: true,
       alwaysOn: true,
     };
+    sentRef.current = null;
     actions?.setChain({ eventId: shownEvent.id, sources: [src] });
   }, [actions, currentSource, shownEvent]);
 
@@ -241,8 +268,8 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
     if (!mainEvent) return;
     setManual(false);
     setPickedEventId(null);
-    actions?.setChain(countryChainInput(data, mainEvent.id));
-  }, [actions, data, mainEvent]);
+    send(mainEvent.id);
+  }, [send, mainEvent]);
   const mainCity = mainEvent ? (data.citiesById.get(mainEvent.cityId)?.name.uk ?? country.name.uk) : '';
 
   return {
