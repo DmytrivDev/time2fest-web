@@ -47,6 +47,7 @@ export interface YTPlayer {
   unMute(): void;
   isMuted(): boolean;
   getVolume?(): number;
+  getVideoData?(): { video_id?: string } | undefined;
   getPlayerState(): number;
   getIframe(): HTMLIFrameElement;
   destroy(): void;
@@ -328,12 +329,28 @@ export async function createYouTubePlayer(mount: HTMLElement, opts: CreatePlayer
       },
       onStateChange: (e) => {
         if (e.data === YTState.PLAYING) resync(false);
+        if (e.data === YTState.ENDED && stale()) return;
         handlers.onStateChange?.(e.data);
       },
-      onError: (e) => handlers.onError?.(e.data),
+      onError: (e) => {
+        if (!stale()) handlers.onError?.(e.data);
+      },
       onAutoplayBlocked: () => handlers.onAutoplayBlocked?.(),
     },
   });
+
+  /**
+   * Помилка чи кінець ПОПЕРЕДНЬОГО відео, що прийшли вже після вибору нового (2026-12-25: сервер замінив джерело, поки плеєр
+   * вантажився, — помилка 150 старого викреслювала нове, справне, і ефір зникав). Відео, до якого належить подія, каже
+   * сам плеєр (`getVideoData`); не каже — подію передаємо як є. Справжню помилку нового тут не згубити: сторож зависання.
+   */
+  const stale = (): boolean => {
+    // Нове ще чекає готовності плеєра: усе, що прийшло дотепер, — про старе.
+    if (pending && pending.id !== currentId) return true;
+    const wanted = currentId;
+    const actual = typeof player.getVideoData === 'function' ? player.getVideoData()?.video_id : undefined;
+    return !!actual && !!wanted && actual !== wanted;
+  };
 
   const offResync = onRecordingResync(() => resync(true));
 

@@ -8,13 +8,16 @@ import { createYouTubePlayer } from '@/lib/player/youtubeApi';
 
 interface Opts {
   playerVars: Record<string, number | string>;
-  events: { onReady(): void };
+  events: { onReady(): void; onError(e: { data: number }): void; onStateChange(e: { data: number }): void };
 }
 
 let created: { opts: Opts; calls: string[] }[] = [];
+/** Відео, про яке зараз звітує плеєр YouTube (`getVideoData`). */
+let actual: string | undefined;
 
 beforeEach(() => {
   created = [];
+  actual = undefined;
   class FakePlayer {
     calls: string[] = [];
     constructor(_el: unknown, opts: Opts) {
@@ -28,6 +31,7 @@ beforeEach(() => {
     unMute = () => {};
     isMuted = () => true;
     getPlayerState = () => -1;
+    getVideoData = () => ({ video_id: actual });
     getIframe = () => document.createElement('iframe');
     destroy = () => {};
   }
@@ -71,6 +75,46 @@ describe('createYouTubePlayer: автозапуск', () => {
     const h = await createYouTubePlayer(document.createElement('div'), { videoId: 'a', autoplay: false });
     h.play();
     expect(created[0]!.calls).toEqual([]);
+  });
+});
+
+describe('createYouTubePlayer: запізнілі події попереднього відео (2026-12-25)', () => {
+  const make = async () => {
+    const got: string[] = [];
+    const h = await createYouTubePlayer(document.createElement('div'), {
+      videoId: 'old',
+      handlers: { onError: (c) => got.push(`error:${c}`), onStateChange: (s) => got.push(`state:${s}`) },
+    });
+    return { h, got, ev: created[0]!.opts.events };
+  };
+
+  it('сервер замінив джерело, поки плеєр вантажився: помилка старого не чіпає нове', async () => {
+    const { h, got, ev } = await make();
+    h.load('new');
+    actual = 'old';
+    ev.onError({ data: 150 });
+    expect(got).toEqual([]);
+    ev.onReady();
+    expect(created[0]!.calls).toEqual(['load:new']);
+    ev.onError({ data: 150 });
+    ev.onStateChange({ data: 0 });
+    expect(got).toEqual([]);
+  });
+
+  it('помилка й кінець самого нового відео доходять', async () => {
+    const { h, got, ev } = await make();
+    ev.onReady();
+    h.load('new');
+    actual = 'new';
+    ev.onError({ data: 150 });
+    ev.onStateChange({ data: 0 });
+    expect(got).toEqual(['error:150', 'state:0']);
+  });
+
+  it('плеєр не каже, яке відео грає, — помилка доходить', async () => {
+    const { got, ev } = await make();
+    ev.onError({ data: 100 });
+    expect(got).toEqual(['error:100']);
   });
 });
 
