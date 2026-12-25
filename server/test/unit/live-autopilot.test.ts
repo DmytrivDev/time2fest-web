@@ -137,7 +137,9 @@ describe('the watch near midnight', () => {
     expect(due({}, m - HOUR, 15 * MIN)).toBe(true);
     expect(due({}, m - 3 * HOUR, 15 * MIN)).toBe(false);
     expect(due({ priority: 3 }, m - HOUR, 15 * MIN)).toBe(false);
-    expect(due({ kind: 'webcam' }, m - HOUR, HOUR)).toBe(false);
+    expect(due({ kind: 'webcam' }, m - HOUR, HOUR)).toBe(true);
+    expect(due({ kind: 'webcam' }, m - 3 * HOUR, HOUR)).toBe(false);
+    expect(due({ kind: 'webcam' }, m - HOUR, 30 * MIN)).toBe(false);
     expect(due({ kind: 'webcam' }, m - HOUR, 4 * HOUR)).toBe(true);
   });
   it('one search for a running stream per moment, only while the event has nothing', () => {

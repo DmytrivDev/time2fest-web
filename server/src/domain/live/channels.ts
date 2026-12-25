@@ -35,8 +35,10 @@ const close = (c: Pick<WatchChannel, 'kind' | 'priority'>): boolean => c.kind !=
 
 /** The period of the uploads playlist read now ([А4]; SPEC-21b: webcams evenly, likely channels often just before midnight). */
 export function playlistIntervalMs(moments: readonly number[], now: number, cfg: LiveConfig, channel: Pick<WatchChannel, 'kind' | 'priority'> = {}): number {
-  if (channel.kind === 'webcam') return cfg.playlistWebcamEveryMs;
-  if (close(channel) && moments.some((m) => now >= m - cfg.playlistFinalBeforeMs && now < m + cfg.playlistFinalAfterMs)) return cfg.playlistFinalEveryMs;
+  const final = moments.some((m) => now >= m - cfg.playlistFinalBeforeMs && now < m + cfg.playlistFinalAfterMs);
+  // Many cameras restart as a new video every day: right before midnight a dead reserve is replaced within the hour.
+  if (channel.kind === 'webcam') return final ? cfg.playlistNearEveryMs : cfg.playlistWebcamEveryMs;
+  if (final && close(channel)) return cfg.playlistFinalEveryMs;
   return nearMidnight(moments, now, cfg) ? cfg.playlistNearEveryMs : cfg.playlistEveryMs;
 }
 
