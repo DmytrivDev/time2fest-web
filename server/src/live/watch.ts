@@ -22,7 +22,7 @@
  * bucket until the quota-day boundary (AC-30) — the queue is never touched by it. Logs and alarms carry codes and
  * counts only.
  */
-import { isFacebookId, PUSH_ONLY_PRIORITY, VIDEO_ID_PATTERN } from '@time2fest/contracts';
+import { isFacebookId, PUSH_ONLY_PRIORITY, VIDEO_ID_PATTERN, type StreamsMode } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
 import { isCelebration, isReserve, orderIn, transition } from '../domain/live/candidates';
 import { autoEvent, autopilotMayTouch, isNewYearTitle, isTrusted, seasonYearsOf, suggestEvent, WEBCAM_KIND, worthRecheck } from '../domain/live/autopilot';
@@ -201,7 +201,7 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
    * of a place only the best few (`rank.ts`) are offered, and only while the place may take one more; the rest stays `new`
    * and is offered when a source dies or is taken off.
    */
-  async function propose(events: readonly LiveEvent[]): Promise<number> {
+  async function propose(events: readonly LiveEvent[], mode: StreamsMode): Promise<number> {
     const now = deps.clock.now();
     const { waiting, byId } = await waitingNow();
     const picks: { candidate: StoredCandidate; eventId: string; city?: City | null }[] = [];
@@ -215,7 +215,8 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
         continue;
       }
       if (!autopilotMayTouch(c.stateChangedBy) || c.checkedAt === null || (c.state === 'proposed' && c.eventId !== null)) continue;
-      if (channel && autoEvent(c, channel, events, now, cfg, deps.cities)) continue;
+      // The autopilot publishes these itself; where it does not work (mode `review`), the owner is asked like about the rest.
+      if (mode === 'auto' && channel && autoEvent(c, channel, events, now, cfg, deps.cities)) continue;
       const eventId = suggestEvent(c, channel, events, now, known ? cfg : ahead, deps.cities);
       if (!eventId) continue;
       if (known) picks.push({ candidate: c, eventId, city: cityOf(deps, { ...c, eventId }, channel, events) });
@@ -442,7 +443,7 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     report.rechecked = await recheck(events);
     // First what the rules publish: nobody is asked about a place that has just been taken.
     if (mode === 'auto') report.published = await autopilot(events);
-    report.proposed = await propose(events);
+    report.proposed = await propose(events, mode);
     report.subscribed = await renewPush(events);
     return finish(yt, report);
   }

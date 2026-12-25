@@ -322,7 +322,7 @@ describe('streams watch', { timeout: 120_000 }, () => {
     expect((await candidate(V))?.state).toBe('new');
   });
 
-  it('SPEC-21b: «стоп» reads nothing, «ручний» only finds, «авто» publishes the New Year stream first and the webcam behind it; undo stays undone', async () => {
+  it('SPEC-21b: «стоп» reads nothing, «ручний» finds and offers, «авто» publishes the New Year stream first and the webcam behind it; undo stays undone', async () => {
     now = dayStart(6);
     const [TV, CAM] = [chid(8), chid(9)];
     const [NY, NEWS, WEB] = [vid(10), vid(11), vid(12)];
@@ -349,7 +349,9 @@ describe('streams watch', { timeout: 120_000 }, () => {
 
     mode = 'review';
     await tick(w);
-    for (const id of [NY, NEWS, WEB]) expect((await candidate(id))?.state).toBe('new');
+    // Nobody publishes here by itself: the New Year stream of a channel of ours is offered to the owner, the rest only waits.
+    expect(await candidate(NY)).toMatchObject({ state: 'proposed', eventId, autoPublished: false, sourceId: null });
+    for (const id of [NEWS, WEB]) expect((await candidate(id))?.state).toBe('new');
 
     mode = 'auto';
     now += MIN;
