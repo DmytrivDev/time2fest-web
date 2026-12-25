@@ -23,6 +23,7 @@ import * as migration_20261221_120000_order_marketing from './20261221_120000_or
 import * as migration_20261223_010000_streamer_pass from './20261223_010000_streamer_pass';
 import * as migration_20261224_120000_streamer_invite_opens from './20261224_120000_streamer_invite_opens';
 import * as migration_20261225_170000_streams_modes from './20261225_170000_streams_modes';
+import * as migration_20261225_210000_streams_world from './20261225_210000_streams_world';
 
 export const migrations = [
   {
@@ -149,5 +150,10 @@ export const migrations = [
     up: migration_20261225_170000_streams_modes.up,
     down: migration_20261225_170000_streams_modes.down,
     name: '20261225_170000_streams_modes',
+  },
+  {
+    up: migration_20261225_210000_streams_world.up,
+    down: migration_20261225_210000_streams_world.down,
+    name: '20261225_210000_streams_world',
   },
 ];

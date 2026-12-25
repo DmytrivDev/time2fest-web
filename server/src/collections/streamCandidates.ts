@@ -28,5 +28,6 @@ export const streamCandidates: CollectionConfig = {
     { name: 'evidenceUrl', type: 'text' },
     { name: 'note', type: 'text' },
     { name: 'autoPublished', type: 'checkbox', defaultValue: false },
+    { name: 'askedAt', type: 'date' },
   ],
 };

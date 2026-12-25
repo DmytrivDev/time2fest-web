@@ -27,5 +27,6 @@ export const streamChannels: CollectionConfig = {
     { name: 'adminEditedAt', type: 'date' },
     { name: 'lastPlaylistAt', type: 'date' },
     { name: 'lastSearchAt', type: 'date' },
+    { name: 'pushAskedAt', type: 'date' },
   ],
 };

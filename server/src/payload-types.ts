@@ -718,6 +718,7 @@ export interface StreamCandidate {
   evidenceUrl?: string | null;
   note?: string | null;
   autoPublished?: boolean | null;
+  askedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -769,6 +770,7 @@ export interface StreamChannel {
   adminEditedAt?: string | null;
   lastPlaylistAt?: string | null;
   lastSearchAt?: string | null;
+  pushAskedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1477,6 +1479,7 @@ export interface StreamCandidatesSelect<T extends boolean = true> {
   evidenceUrl?: T;
   note?: T;
   autoPublished?: T;
+  askedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1503,6 +1506,7 @@ export interface StreamChannelsSelect<T extends boolean = true> {
   adminEditedAt?: T;
   lastPlaylistAt?: T;
   lastSearchAt?: T;
+  pushAskedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

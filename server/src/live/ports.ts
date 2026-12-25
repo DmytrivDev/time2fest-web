@@ -230,6 +230,8 @@ export interface StoredCandidate {
   note: string | null;
   /** Published by the autopilot (SPEC-21b). */
   autoPublished?: boolean;
+  /** The owner was asked about it on the phone; absent = not yet. */
+  askedAt?: number | null;
 }
 
 /** A `stream-channels` row as the sources services read it (times as epoch ms). */
@@ -254,6 +256,8 @@ export interface StoredStreamChannel {
   adminEditedAt: number | null;
   lastPlaylistAt: number | null;
   lastSearchAt: number | null;
+  /** The last request of the YouTube push subscription; absent = never. */
+  pushAskedAt?: number | null;
 }
 
 export interface CandidateFilter {
