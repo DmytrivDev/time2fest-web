@@ -16,6 +16,20 @@
 
 Температура й тип погоди на сценах країн - за даними [MET Norway](https://api.met.no/), Норвезького метеорологічного інституту, ліцензія [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ми округлюємо температуру й об’єднуємо типи погоди в коротший список. Дані оновлюємо приблизно раз на годину. Коли MET Norway недоступний, дані тимчасово надає [WeatherAPI.com](https://www.weatherapi.com/).
 
+## Наші відео в соцмережах {#social}
+
+У роликах Time2Fest у соцмережах є кадри, фото й музика авторів із цієї таблиці. Ми їх обрізали й змонтували. Ролики з відеокліпами за ліцензією CC BY-SA поширюємо за ліцензією [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+| Матеріал | Автор | Джерело | Ліцензія | Зміни |
+|---|---|---|---|---|
+| Відео: новорічний салют у Сіднеї, 2018/19 | Long Vũ | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2018-2019_New_Year_Fireworks_in_Sydney_Australia_from_Milsons_Point.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | обрізано, змонтовано, без звуку |
+| Відео: Колона Перемоги в Берліні, новорічна ніч 2024/25 | Roy Zuo | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%2820241231%29_New_Year%27s_Eve_at_Berlin_Victory_Column_1.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | обрізано, змонтовано, без звуку |
+| Відео: Ейфелева вежа опівночі на Новий рік | Yann Forget | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eiffel_Tower_on_the_New_Year_Eve_at_midnight.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | обрізано, змонтовано, без звуку |
+| Музика: Funky Chunk | Kevin MacLeod | [incompetech.com](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | обрізано |
+| Фото: різдвяна кімната у Швеції | Rose Abrams | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Christmas_room_in_Sweden.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | обрізано, змонтовано |
+| Фото: The Living Room | missbossy | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Living_Room_%283240528513%29.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | обрізано, змонтовано |
+| Фото: салати на різдвяному столі в ресторані Linnankellari | JIP | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Salads_at_Christmas_buffet_at_restaurant_Linnankellari.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | обрізано, змонтовано |
+
 ## Перелік {#list}
 
 | Де на сайті | Що на кадрі | Автор | Джерело | Ліцензія | Зміни |

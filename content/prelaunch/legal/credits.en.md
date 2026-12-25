@@ -16,6 +16,20 @@ The video on the home page is a Time2Fest edit of the shots by the authors liste
 
 The temperature and weather type on the country scenes are based on data from [MET Norway](https://api.met.no/), the Norwegian Meteorological Institute, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We round the temperature and group the weather types into a shorter list. The data is updated about once an hour. When MET Norway is unavailable, the data temporarily comes from [WeatherAPI.com](https://www.weatherapi.com/).
 
+## Our videos on social media {#social}
+
+Time2Fest videos on social media use clips, photos and music by the authors in this table. We trimmed and edited them. Our videos that include CC BY-SA video clips are shared under the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) licence.
+
+| Material | Author | Source | Licence | Changes |
+|---|---|---|---|---|
+| Video: New Year fireworks in Sydney, 2018/19 | Long Vũ | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2018-2019_New_Year_Fireworks_in_Sydney_Australia_from_Milsons_Point.webm) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | trimmed, edited, no sound |
+| Video: Berlin Victory Column, New Year’s Eve 2024/25 | Roy Zuo | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%2820241231%29_New_Year%27s_Eve_at_Berlin_Victory_Column_1.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | trimmed, edited, no sound |
+| Video: Eiffel Tower at midnight on New Year’s Eve | Yann Forget | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Eiffel_Tower_on_the_New_Year_Eve_at_midnight.webm) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | trimmed, edited, no sound |
+| Music: Funky Chunk | Kevin MacLeod | [incompetech.com](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500054) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | trimmed |
+| Photo: Christmas room in Sweden | Rose Abrams | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Christmas_room_in_Sweden.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | cropped, edited |
+| Photo: The Living Room | missbossy | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Living_Room_%283240528513%29.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | cropped, edited |
+| Photo: Salads at Christmas buffet at restaurant Linnankellari | JIP | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Salads_at_Christmas_buffet_at_restaurant_Linnankellari.jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | cropped, edited |
+
 ## List {#list}
 
 | Where on the site | In the shot | Author | Source | Licence | Changes |
