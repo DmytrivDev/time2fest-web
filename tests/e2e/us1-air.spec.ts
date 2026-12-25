@@ -286,6 +286,9 @@ test.describe('US1 · ефір на головній', () => {
     // Париж (північ 01:00 за Києвом) → Лондон о 01:15.
     await startAt(page, ytStub, '2027-01-01T01:14:56+02:00', 1);
     await expect(row3(page)).toHaveText('Велика Британія · північ о 02:00 за твоїм часом', { timeout: 15_000 });
+    // До півночі Лондона ще 45 хв — сцена відліку (рішення 2026-12-25); за 30 хв на її місце стає трансляція.
+    await expect(page.locator('[data-player-slot="main"]')).toHaveAttribute('data-player-state', 'fallback');
+    await setTime(page, { at: '2027-01-01T01:30:02+02:00', speed: 1 });
     await expect.poll(async () => (await ytStub.players())[0]?.videoId).toBe(LONDON_VIDEO);
     const c = await ytStub.counters();
     expect(c.created).toBe(1);

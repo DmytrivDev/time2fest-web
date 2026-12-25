@@ -8,19 +8,28 @@ import { country, event, LONDON_MIDNIGHT, MIN, miniSchedule, PARIS_MIDNIGHT, RIO
 const HOUR = 60 * MIN;
 const { schedule, countries, streams } = miniSchedule();
 const data = buildDataset(schedule, countries, streams);
+/** Лондон без живого святкування — звичайна передача ефіру. */
+const noLondon = new Map([...data.chainsByEventId].filter(([id]) => id !== 'evt_london_2027'));
 
 describe('currentAirEvent: слоти', () => {
   it('до першого слота — перший слот', () => {
     const air = currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, data.chainsByEventId);
     expect(air.slotMidnightUtc).toBe(new Date(PARIS_MIDNIGHT).toISOString().replace('.000Z', 'Z'));
     expect(air.event!.zoneId).toBe('utc+0100');
-    expect(air.handoverAt).toBe(PARIS_MIDNIGHT + 15 * MIN);
+    // далі Лондон, його святкування вже наживо: головне місце виходить через 10 хв (рішення 2026-12-25), інакше — через 15
+    expect(air.handoverAt).toBe(PARIS_MIDNIGHT + 10 * MIN);
+    expect(currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, noLondon).handoverAt).toBe(PARIS_MIDNIGHT + 15 * MIN);
+  });
+
+  it('головне місце наживо (Лондон): Париж до +10 хв, далі одразу Лондон', () => {
+    expect(currentAirEvent(PARIS_MIDNIGHT + 10 * MIN - 1, data, data.chainsByEventId).event!.zoneId).toBe('utc+0100');
+    expect(currentAirEvent(PARIS_MIDNIGHT + 10 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_london_2027');
   });
 
   it('слот живе до midnight + 15 хв і далі одразу переходить до наступного, навіть якщо до нього година', () => {
-    const last = currentAirEvent(PARIS_MIDNIGHT + 15 * MIN - 1, data, data.chainsByEventId);
+    const last = currentAirEvent(PARIS_MIDNIGHT + 15 * MIN - 1, data, noLondon);
     expect(last.event!.zoneId).toBe('utc+0100');
-    const next = currentAirEvent(PARIS_MIDNIGHT + 15 * MIN, data, data.chainsByEventId);
+    const next = currentAirEvent(PARIS_MIDNIGHT + 15 * MIN, data, noLondon);
     expect(next.event!.id).toBe('evt_london_2027');
     expect(next.event!.status).toBe('soon'); // до півночі Лондона ще 45 хв
     expect(next.event!.t).toBe(-45 * 60);

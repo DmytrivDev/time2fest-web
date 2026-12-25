@@ -7,6 +7,8 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getData } from '@/lib/data/load';
 import type { Dataset, StreamChain, StreamSource } from '@/lib/data/types';
+import type { ReactNode } from 'react';
+import { TimeProvider } from '@/lib/time/TimeProvider';
 import type { PlayerChainInput } from '@/lib/player/PlayerProvider';
 
 const h = vi.hoisted(() => ({ chain: null as unknown, calls: [] as unknown[] }));
@@ -34,7 +36,7 @@ const withSources = (...sources: StreamSource[]): Dataset => ({ ...base, chainsB
 const last = () => h.calls.at(-1) as PlayerChainInput;
 
 const mount = (data: Dataset) =>
-  renderHook((p: { data: Dataset }) => useCountryPlayer({ data: p.data, iso: 'JP', country: base.countriesByIso.get('JP')!, now, known: true, minute: now }), { initialProps: { data } });
+  renderHook((p: { data: Dataset }) => useCountryPlayer({ data: p.data, iso: 'JP', country: base.countriesByIso.get('JP')!, now, known: true, minute: now }), { initialProps: { data }, wrapper: ({ children }: { children: ReactNode }) => <TimeProvider override={{ at: now, frozen: true }}>{children}</TimeProvider> });
 
 beforeEach(() => {
   h.chain = null;

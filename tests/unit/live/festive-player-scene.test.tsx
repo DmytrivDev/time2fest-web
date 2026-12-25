@@ -18,7 +18,7 @@ import { getData } from '@/lib/data/load';
 import { countryHref } from '@/lib/live/countryHref';
 import type { AirPlace } from '@/lib/player/BroadcastController';
 import { PlayerProvider, usePlayerActions } from '@/lib/player/PlayerProvider';
-import { farAhead, sceneAheadOfEvent, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
+import { farAhead, sceneAheadOfEvent, STREAM_LEAD_MS, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { STALL_TIMEOUT_MS } from '@/lib/player/stall';
 import {
   formatClock,
@@ -121,10 +121,11 @@ describe('країна з вебкамерою за добу й більше д�
     );
   });
 
-  it('поріг — північ місця: за добу — сцена, за 23 год — ні; час невідомий — ні', () => {
+  it('поріг — північ місця: понад 30 хв — сцена (і коли вебкамера вже йде), за 30 хв — ні; час невідомий — ні', () => {
     const m = data.eventsById.get('evt_sydney_2027')!.midnightMs;
     expect(sceneAheadOfEvent('evt_sydney_2027', m - DAY)).toBe(true);
-    expect(sceneAheadOfEvent('evt_sydney_2027', m - DAY + 3_600_000)).toBe(false);
+    expect(sceneAheadOfEvent('evt_sydney_2027', m - STREAM_LEAD_MS - 1_000)).toBe(true);
+    expect(sceneAheadOfEvent('evt_sydney_2027', m - STREAM_LEAD_MS)).toBe(false);
     expect(sceneAheadOfEvent('evt_sydney_2027', 0)).toBe(false);
     expect(farAhead(m, m - 9 * DAY, false)).toBe(false); // демо й передстарт — як було
     expect(WAITING_SCREEN_MS).toBe(DAY);
@@ -146,9 +147,9 @@ describe('відео вантажиться чи не вдалося — сце�
     yt.handlers = null;
   });
 
-  it('за 2 год до півночі Ріо: під хостом — сцена набору; хост прозорий, поки відео не заграло', async () => {
+  it('за 20 хв до півночі Ріо: під хостом — сцена набору; хост прозорий, поки відео не заграло', async () => {
     const eventId = 'evt_rio-de-janeiro_2027';
-    const now = data.eventsById.get(eventId)!.midnightMs - 2 * 3_600_000;
+    const now = data.eventsById.get(eventId)!.midnightMs - 20 * 60_000;
     const { container } = renderCountry(eventId, now);
     const slot = container.querySelector('[data-player-slot]')!;
     await waitFor(() => expect(slot.getAttribute('data-player-state')).toBe('video'));
@@ -165,7 +166,7 @@ describe('відео вантажиться чи не вдалося — сце�
 
   it('усі джерела відмовили (вбудовування заборонено) — сцена відліку на місці плеєра', async () => {
     const eventId = 'evt_rio-de-janeiro_2027';
-    const now = data.eventsById.get(eventId)!.midnightMs - 2 * 3_600_000;
+    const now = data.eventsById.get(eventId)!.midnightMs - 20 * 60_000;
     const { container } = renderCountry(eventId, now);
     await waitFor(() => expect(yt.handlers).not.toBeNull());
     for (let i = 0; i < chains.get(eventId)!.sources.length; i++) act(() => yt.handlers!.onError?.(150));
@@ -210,7 +211,7 @@ describe('«за твоїм часом»: поки пояс невідомий �
 
 describe('трансляція не заграла за 12 с — недоступна', () => {
   const eventId = 'evt_rio-de-janeiro_2027';
-  const near = () => data.eventsById.get(eventId)!.midnightMs - 2 * 3_600_000;
+  const near = () => data.eventsById.get(eventId)!.midnightMs - 20 * 60_000;
   beforeEach(() => {
     yt.stallMs = 150;
   });
@@ -301,6 +302,7 @@ describe('вікна кімнати (мультиперегляд) — те са
           eventId={eventId}
           sources={chain().sources}
           preferredSourceId={chain().sources[0]!.id}
+          auto
           title="Ріо-де-Жанейро"
           started
           hasSound={false}
@@ -320,7 +322,7 @@ describe('вікна кімнати (мультиперегляд) — те са
 
   it('вантажиться — сцена під прозорим плеєром; не заграло й без помилки — далі сцена на місці плеєра', async () => {
     yt.stallMs = 150;
-    const { container } = renderRoom(data.eventsById.get(eventId)!.midnightMs - 2 * 3_600_000);
+    const { container } = renderRoom(data.eventsById.get(eventId)!.midnightMs - 20 * 60_000);
     const slot = container.querySelector('[data-player-slot]')!;
     await waitFor(() => expect(slot.querySelector('[data-video-under] [data-kit-scene]')).not.toBeNull());
     expect(slot.querySelector('[data-veiled]')).not.toBeNull();

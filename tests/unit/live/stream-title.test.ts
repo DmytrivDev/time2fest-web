@@ -45,6 +45,12 @@ describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
     expect(localStreamTitle(src('Невідоме · Щось', 'main'), 'en', dictOf('en'))).toBe(STREAM_KIND_LABELS.en.main);
   });
 
+  it('місто поза розкладом (`city` від сервера) — назва мовою сторінки, а не лише вид', () => {
+    const s = { ...src('Вальпараїсо · Порт', 'main'), city: { key: 'cl:valparaiso', name: { uk: 'Вальпараїсо', en: 'Valparaiso', es: 'Valparaíso', fr: 'Valparaiso' } } };
+    expect(localStreamTitle(s, 'es', dictOf('es'))).toBe(`Valparaíso · ${STREAM_KIND_LABELS.es.main}`);
+    expect(localStreamTitle(s, 'uk', dictOf('en'))).toBe('Вальпараїсо · Порт');
+  });
+
   it('результат — текст (розмітка не інтерпретується)', () => {
     const dict = dictOf('en');
     dict.landmarks['<img onerror=x>'] = '<b>x</b>';

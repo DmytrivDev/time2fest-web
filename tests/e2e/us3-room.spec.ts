@@ -528,7 +528,8 @@ test.describe('US3 · кімната перегляду', () => {
     await pickerPlus(page, 'src_london_3').click();
     await expect(replace).toBeVisible();
     await expect(replace.locator('[data-replace-slot]')).toHaveCount(4);
-    await expect(page.getByRole('button', { name: /^Замінити це вікно/ })).toHaveCount(0);
+    // «Замінити це вікно» — на смузі кожного вікна (2026-12-25).
+    await expect(page.getByRole('button', { name: /^Замінити це вікно/ })).toHaveCount(4);
     await replace.getByRole('button', { name: 'Скасувати' }).click();
     await expect(replace).toHaveCount(0);
     expect((await savedRoom(page)).windows.map((w) => w.sourceId)).toEqual([

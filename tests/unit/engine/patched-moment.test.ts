@@ -34,7 +34,7 @@ describe('виправлений момент у рушії ефіру й шта
     const a = currentAirEvent(PARIS_MIDNIGHT + MIN, same, same.chainsByEventId);
     const b = currentAirEvent(PARIS_MIDNIGHT + MIN, data, data.chainsByEventId);
     expect(a).toEqual(b);
-    expect(a.handoverAt).toBe(PARIS_MIDNIGHT + 15 * MIN);
+    expect(a.handoverAt).toBe(PARIS_MIDNIGHT + 10 * MIN); // далі Лондон, головне місце, вже наживо
     const ev = data.eventsById.get('evt_paris_2027')!;
     expect(buildStamp({ event: ev, country: undefined, city: undefined, presenceSource: 'air' }).grantedAt).toBe(PARIS_MIDNIGHT + 15 * SEC);
   });

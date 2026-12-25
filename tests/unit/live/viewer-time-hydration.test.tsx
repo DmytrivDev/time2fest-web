@@ -111,6 +111,7 @@ describe('заповнювач лише до гідратації', () => {
         preferredSourceId={chain.sources[1]!.id}
         title="Токіо"
         started
+        auto
         hasSound={false}
         soundAllowed={false}
         onStart={() => undefined}
