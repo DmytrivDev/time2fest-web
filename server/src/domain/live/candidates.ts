@@ -189,7 +189,7 @@ export function orderIn(tier: SourceTier, sources: readonly Pick<CeilingSource, 
 
 /** The event has a celebration on air or announced: ordinary TV and webcams do not count. */
 export const isCelebration = (s: CeilingSource & { kind?: string | null; status?: string | null }): boolean =>
-  !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden' && s.kind !== 'webcam' && (s.order ?? 0) < TV_ORDER && (s.status === 'live' || s.status === 'upcoming');
+  !!s.videoId && s.dead !== true && s.hidden !== true && s.override !== 'hidden' && s.kind !== 'webcam' && (s.order ?? 0) < TV_ORDER && (s.status === 'live' || s.status === 'expected');
 
 /** Adding one more source would exceed `maxSourcesPerEvent` (AC-23 `chain-full`). */
 export function chainFull(sources: readonly CeilingSource[], cfg: LiveConfig): boolean {

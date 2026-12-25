@@ -93,7 +93,10 @@ export function createWideSearch(deps: SourcesDeps & { youtube?: SourcesDeps['yo
       if (!yt || cfg.wideSearchesPerDay === 0) return report;
       const due = dueSlots(wideSlots(events, cfg), deps.clock.now()).filter((s) => !done.has(s.key));
       if (due.length === 0) return report;
-      const covered = new Set((await deps.live.sources()).filter(isCelebration).map((s) => s.eventId));
+      const at = deps.clock.now();
+      // An announced stream that is late does not cover its place any more: somebody else may be on air there.
+      const late = (s: { status?: string | null; startsAt?: number | null }) => s.status === 'expected' && s.startsAt != null && s.startsAt < at;
+      const covered = new Set((await deps.live.sources()).filter((s) => isCelebration(s) && !late(s)).map((s) => s.eventId));
       for (const slot of due) {
         const query = wideQuery(slot, events, (eventId) => covered.has(eventId));
         // A place may lose its source before midnight: the slot stays free until its window ends.
