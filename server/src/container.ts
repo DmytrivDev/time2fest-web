@@ -775,7 +775,7 @@ function createLiveWiring(deps: Deps, payload: () => Promise<Payload>): LiveWiri
     lease: createPgLiveLease({ payload, journal: createPayloadJournal(isRevertible), holderId: `${hostname()}:${process.pid}:${randomBytes(4).toString('hex')}` }),
     events: liveEventsFrom(createPayloadCorrectionReader(payload)),
     cfg: parsed.config,
-    caller: { envClass: deps.env.class, adapter: youtube.adapter, ...(deps.env.class === 'rehearsal' && youtube.adapter === 'real' ? { wallNow: () => Date.now() } : {}) },
+    caller: { envClass: deps.env.class, adapter: youtube.adapter, ...(deps.env.class === 'rehearsal' && youtube.adapter === 'real' ? { wallNow: realClock.now } : {}) },
     ...(youtube.source ? { statuses: youtube.source } : {}),
   };
 }
