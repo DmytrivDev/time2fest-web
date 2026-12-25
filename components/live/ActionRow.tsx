@@ -38,6 +38,7 @@ import type { StreamRowData } from '@/lib/live/countryData';
 import home from './home.module.css';
 import nn from './nowNext.module.css';
 import styles from './live.module.css';
+import phoneRow from './actionRowPhone.module.css';
 import { FULL_SITE_BUILD, withBasePath } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 
@@ -195,6 +196,7 @@ export function ActionRow({
   // «Режим вечірки»: телефон і планшет-портрет — `/tv-info/` (2026-11-10).
   const partyHref = usePartyHref();
   const remote = mode === 'remote';
+  const oneRow = FULL_SITE_BUILD && remote;
   const stay = button === 'stay-here';
   const label = stay ? t('stayHere') : t('chooseStream');
 
@@ -240,7 +242,7 @@ export function ActionRow({
   const toggleMore = () => (moreOpen ? overlay.close(overlay.current!.id) : openMore());
 
   return (
-    <div data-action-row="" className={cn(home.actions, remote && home.actionsRemote, className)}>
+    <div data-action-row="" className={cn(home.actions, remote && home.actionsRemote, oneRow && phoneRow.oneRow, className)}>
       {hideSound ? null : <SoundToggle {...sound} />}
       {remote ? (
         <>
@@ -252,7 +254,7 @@ export function ActionRow({
               data-action="choose-stream"
               disabled={!FULL_SITE_BUILD && !!countdownMode?.countdown}
               onClick={openPicker}
-              className={cn('min-w-0', home.choose)}
+              className={cn('min-w-0', home.choose, oneRow && phoneRow.choose)}
             >
               {t('chooseStream')}
               <Icon name="chevron-right" size={16} strokeWidth={2} />
@@ -285,7 +287,7 @@ export function ActionRow({
           <Icon name="chevron-right" size={16} strokeWidth={2} />
         </Button>
       ) : null}
-      <span className="flex-1" />
+      <span className={cn('flex-1', oneRow && phoneRow.spacer)} />
       <span className={cn(styles.deskOnly, 'flex-wrap gap-2')}>
         <Button asChild variant="tonal" className={home.tonal}>
           <NextLink href="/room/" data-action="room">

@@ -1,0 +1,20 @@
+/* Сторінка країни, телефон: звук, «Обрати трансляцію», «Відео | Відлік» і «⋯» — одним рядком і на 375 px (2026-12-25).
+   Місце віддає кнопка вибору; кнопки лишаються 44 px. «Подивитися північ ще раз» довга — тоді рядок переноситься, як і був. */
+@media (max-width: 767.98px) {
+  .oneRow.oneRow:not(:has([data-action='watch-again'])) {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .oneRow.oneRow > * {
+    flex-shrink: 0;
+  }
+  .oneRow.oneRow > .choose.choose {
+    flex: 0 1 auto;
+    gap: 2px;
+    padding: 0 6px 0 10px;
+  }
+  .oneRow.oneRow > .spacer {
+    flex: 1 1 0;
+    margin-inline-end: -6px;
+  }
+}

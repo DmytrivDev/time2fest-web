@@ -320,7 +320,10 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
               ) : (
                 <>
                   <p className="hidden text-caption text-text-secondary @lg:block">{t('localTime', { time: local })}</p>
+                  {/* `held` уже сказано під відліком («Трансляція увімкнеться тут за 30 хв до півночі») — двічі не повторюємо. */}
+                  {note && streamStatus === 'held' && phase.kind === 'count' ? null : (
                   <p className="text-caption text-text-secondary @lg:hidden">{framing ? '\u00a0' : variant === 'mode' ? t('modeNote') : t(noteKey, lead)}</p>
+                  )}
                 </>
               )}
               {placeNotes?.map((n) => (
