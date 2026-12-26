@@ -1290,7 +1290,7 @@
         "apply": {
           "optional": false,
           "type": {
-            "fn": "apply(input: ApplyInput & { locale: ApplyLocale; trap: string }): Promise<ApiResult<{ status: 'received' }>>;"
+            "fn": "apply(input: ApplyInput & { locale: ApplyLocale; trap: string; utm?: ApplyUtm }): Promise<ApiResult<{ status: 'received' }>>;"
           }
         },
         "beat": {
@@ -8784,6 +8784,9 @@
     "packages/contracts/src/streamerApply.ts#APPLY_TRAP": {
       "text": "\"t2f_topic\""
     },
+    "packages/contracts/src/streamerApply.ts#APPLY_UTM": {
+      "text": "readonly [\"source\", \"medium\", \"campaign\", \"content\"]"
+    },
     "packages/contracts/src/streamerApply.ts#ApplyCheck": {
       "union": [
         "{\"props\":{\"errors\":{\"optional\":false,\"type\":{\"text\":\"Partial<Record<ApplyField, ApplyFieldError>>\"}},\"ok\":{\"optional\":false,\"type\":{\"union\":[\"false\"]}}}}",
@@ -8843,6 +8846,9 @@
     "packages/contracts/src/streamerApply.ts#ApplyPlatform": {
       "text": "(typeof APPLY_PLATFORMS)[number]"
     },
+    "packages/contracts/src/streamerApply.ts#ApplyUtm": {
+      "text": "Partial<Record<(typeof APPLY_UTM)[number], string>>"
+    },
     "packages/contracts/src/streamerApply.ts#StoredApplication": {
       "extends": [
         "ApplyClean"
@@ -8851,7 +8857,7 @@
         "also": {
           "optional": true,
           "type": {
-            "text": "({ at: number } & ApplyClean)[]"
+            "text": "({ at: number; utm?: ApplyUtm } & ApplyClean)[]"
           }
         },
         "at": {
@@ -8871,6 +8877,12 @@
           "type": {
             "ref": "packages/contracts/src/streamerApply.ts#ApplyLocale"
           }
+        },
+        "utm": {
+          "optional": true,
+          "type": {
+            "ref": "packages/contracts/src/streamerApply.ts#ApplyUtm"
+          }
         }
       }
     },
@@ -8880,11 +8892,17 @@
     "packages/contracts/src/streamerApply.ts#applyPlatformOf": {
       "fn": "export function applyPlatformOf(url: string): ApplyPlatform"
     },
+    "packages/contracts/src/streamerApply.ts#applyUtmOf": {
+      "fn": "export function applyUtmOf(search: string): ApplyUtm | undefined"
+    },
     "packages/contracts/src/streamerApply.ts#checkApply": {
       "fn": "export function checkApply(input: Partial<Record<ApplyField, unknown>>): ApplyCheck"
     },
     "packages/contracts/src/streamerApply.ts#cleanApplyChannel": {
       "fn": "export function cleanApplyChannel(x: string): string | null"
+    },
+    "packages/contracts/src/streamerApply.ts#cleanApplyUtm": {
+      "fn": "export function cleanApplyUtm(x: unknown): ApplyUtm | undefined"
     },
     "packages/contracts/src/streamerGuard.ts#STREAMER_DIRECTORY_MAX": {
       "text": "2000"
@@ -10065,6 +10083,13 @@
         "packages/contracts/src/streams.ts#AgentProposeBody: union appeared in a different shape",
         "packages/contracts/src/streams.ts#CANDIDATE_REASONS: text changed (\"readonly [\\\"blacklisted\\\", \\\"private\\\", \\\"not-embeddable\\\", \\\"not-live\\\", \\\"not-found\\\", \\\"owner\\\"]\" -> \"readonly [\\\"blacklisted\\\", \\\"private\\\", \\\"not-embeddable\\\", \\\"not-live\\\", \\\"not-found\\\", \\\"owner\\\", \\\"claude\\\"]\")",
         "packages/contracts/src/streams.ts#CHANNEL_PRIORITIES: text changed (\"readonly [1, 2, 3]\" -> \"readonly [1, 2, 3, 4]\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-26T12:12:38.196Z",
+      "changes": [
+        "lib/api/contracts/streamers.ts#StreamersService.apply: fn changed (\"apply(input: ApplyInput & { locale: ApplyLocale; trap: string }): Promise<ApiResult<{ status: 'received' }>>;\" -> \"apply(input: ApplyInput & { locale: ApplyLocale; trap: string; utm?: ApplyUtm }): Promise<ApiResult<{ status: 'received' }>>;\")",
+        "packages/contracts/src/streamerApply.ts#StoredApplication.also: text changed (\"({ at: number } & ApplyClean)[]\" -> \"({ at: number; utm?: ApplyUtm } & ApplyClean)[]\")"
       ]
     }
   ]

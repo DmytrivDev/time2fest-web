@@ -1,9 +1,11 @@
 /** Заявка на пас для стрімера `/apply/` (2026-12-26): поля й помилки, відправлення, відмови; посилань на сторінку на сайті немає. */
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LangSwitch } from '@/components/prelaunch/LangSwitch';
 import { StreamerApply } from '@/components/streamers/StreamerApply';
+import { resetStreamerLead } from '@/lib/analytics/metaPixel';
 import { createHttpStreamers } from '@/lib/api/http/streamers';
 import { fail, ok, type ApiResult } from '@/lib/api/result';
 import { getService, setServicesForTest } from '@/lib/api/services';
@@ -62,6 +64,61 @@ describe('заявка стрімера', () => {
     await send();
     expect(screen.getByText(/Не схоже на посилання на канал/)).toBeInTheDocument();
     expect(field('Посилання на канал')).toHaveValue('twitch.tv/nova');
+  });
+});
+
+describe('реклама: мітки й подія Lead', () => {
+  const SEARCH = '?utm_source=meta&utm_medium=paid&utm_campaign=streamers_nye27&utm_content=streamer-reel';
+  const fbq = vi.fn();
+  beforeEach(() => {
+    resetStreamerLead();
+    fbq.mockReset();
+    (window as unknown as { fbq?: unknown }).fbq = fbq;
+    window.history.replaceState(null, '', `/uk/apply/${SEARCH}`);
+  });
+  afterEach(() => {
+    delete (window as unknown as { fbq?: unknown }).fbq;
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('мітки з адреси йдуть із заявкою; хибна зникає, а заявка йде', async () => {
+    fill();
+    apply.mockResolvedValueOnce(fail('unavailable'));
+    await send();
+    expect(apply.mock.calls[0]![0]).toMatchObject({ utm: { source: 'meta', medium: 'paid', campaign: 'streamers_nye27', content: 'streamer-reel' } });
+    window.history.replaceState(null, '', '/uk/apply/?utm_source=%3Cb%3E');
+    await send();
+    expect(apply.mock.calls[1]![0]).not.toHaveProperty('utm');
+  });
+
+  it('Lead: не за клік і не за помилку, один раз після прийнятої заявки, без даних людини', async () => {
+    fill();
+    apply.mockResolvedValueOnce(fail('unavailable'));
+    await send();
+    expect(fbq).not.toHaveBeenCalled();
+    await send();
+    expect(fbq.mock.calls).toEqual([['track', 'Lead', { content_name: 'Streamer Pass application' }, { eventID: expect.stringMatching(/^[\w-]{8,}$/) }]]);
+    expect(JSON.stringify(fbq.mock.calls)).not.toMatch(/nova|twitch|example/i);
+    // Друга заявка з тієї самої вкладки.
+    cleanup();
+    renderWithApp(<StreamerApply />);
+    fill();
+    await send();
+    expect(apply).toHaveBeenCalledTimes(3);
+    expect(fbq).toHaveBeenCalledTimes(1);
+  });
+
+  it('перемикач мови на /apply/ зберігає мітки, на інших сторінках посилання без змін', () => {
+    renderWithApp(<LangSwitch locale="uk" />);
+    const link = document.querySelector<HTMLAnchorElement>('a[hreflang="es"]')!;
+    link.addEventListener('click', (e) => e.preventDefault());
+    const before = link.getAttribute('href')!;
+    window.history.replaceState(null, '', `/uk/pass/${SEARCH}`);
+    fireEvent.click(link);
+    expect(link.getAttribute('href')).toBe(before);
+    window.history.replaceState(null, '', `/uk/apply/${SEARCH}`);
+    fireEvent.click(link);
+    expect(link.getAttribute('href')).toBe(before + SEARCH);
   });
 });
 

@@ -11,7 +11,7 @@ import { cn } from '@/components/primitives/cn';
 import { isLocale, type Locale } from '@/i18n/locales';
 import { SITE_LOCALES } from '@/lib/prelaunch/env';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
-import { LANG_KEY, rememberLocale, useLocaleLinks } from './LangSwitch';
+import { keepApplyQuery, LANG_KEY, rememberLocale, useLocaleLinks } from './LangSwitch';
 import { useCookieBannerVisible } from './SiteCookies';
 import d from './langHintDock.module.css';
 import s from './site.module.css';
@@ -68,7 +68,8 @@ export function LangHint({ locale }: { locale: Locale }) {
     <aside className={cn(s.hint, d.dock, shown && s.hintOn)} lang={target} data-lang-hint={target}>
       <Icon name="globe" size={18} />
       <span className={s.hintText}>{copy.text}</span>
-      <a className={s.hintYes} href={href} hrefLang={target} onClick={() => {
+      <a className={s.hintYes} href={href} hrefLang={target} onClick={(e) => {
+          keepApplyQuery(e.currentTarget, href);
           trackLanguageSwitch(target, 'lang-hint', locale);
           rememberLocale(target);
         }}>

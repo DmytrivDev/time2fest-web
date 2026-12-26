@@ -41,7 +41,7 @@ The rest of this policy describes all the data the site processes: what already 
 | Chat messages, reactions and replies | when you write | yes, in the room |
 | Streamer channel: name, link and picture; a sign that you are on the site now | if you have the Streamer Pass and filled in these fields | yes; your browser makes the picture smaller, we do not receive the original |
 | Streamer invitation: public nickname and channel link from open sources | when we prepare a gift for you | the nickname and channel name are visible to anyone with the invitation link |
-| Streamer Pass application: your name, email address, channel name and link, the time and the language | when you apply for a Streamer Pass | no |
+| Streamer Pass application: your name, email address, channel name and link, the time, the language and which ad brought you | when you apply for a Streamer Pass | no |
 | Reports you send, and bans | when you report or are banned | no |
 | Passport stamps, “path”, ratings, schedule, notifications, settings | when you use these features | the “path” of Pass holders is public; the rest is private |
 | Presence signals | while a country’s room is open around its midnight, to give a stamp | no, temporary |

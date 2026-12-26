@@ -109,6 +109,18 @@ describe('заявка: запис і повтори', () => {
     ]);
   });
 
+  it('мітки реклами: лише чотири чисті значення, хибні не заважають заявці, у повторі - свої', async () => {
+    const m = memory();
+    const utm = { source: 'meta', medium: 'paid', campaign: 'streamers_nye27', content: 'streamer-reel' };
+    expect((await m.send(form({ utm: { ...utm, term: 'x' } }))).status).toBe(200);
+    expect((await m.send(form({ email: 'other@example.com', utm: { source: '<b>', content: 'reel-2' } }))).status).toBe(200);
+    expect((await m.send(form({ channel: 'kick.com/a', email: 'a@example.com', utm: 'meta' }))).status).toBe(200);
+    const nova = m.apps().find((a) => a.email === 'nova@example.com')!;
+    expect(nova.utm).toEqual(utm);
+    expect(nova.also![0]!.utm).toEqual({ content: 'reel-2' });
+    expect(m.apps().find((a) => a.email === 'a@example.com')).not.toHaveProperty('utm');
+  });
+
   it('той самий канал чи та сама пошта: відповідь однакова, заявка одна, інше видно в also', async () => {
     const m = memory();
     const first = await (await m.send(form())).text();

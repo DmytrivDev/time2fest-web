@@ -15,8 +15,9 @@ import g from '@/components/gift/gift.module.css';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { TextField, type TextFieldProps } from '@/components/primitives/TextField';
-import { APPLY_FIELDS, checkApply, type ApplyField, type ApplyFieldError, type ApplyInput } from '@/lib/api/contracts/streamers';
+import { APPLY_FIELDS, applyUtmOf, checkApply, type ApplyField, type ApplyFieldError, type ApplyInput } from '@/lib/api/contracts/streamers';
 import { streamerActions } from '@/lib/api/hooks/streamers';
+import { trackMetaStreamerLead } from '@/lib/analytics/metaPixel';
 import { useSitePath } from '@/lib/auth/paths';
 import type { Locale } from '@/i18n/locales';
 import { withBasePath } from '@/lib/i18n/basePath';
@@ -72,9 +73,14 @@ export function StreamerApply({ media }: { media?: InviteMedia }) {
     if (!checked.ok) return show(checked.errors);
     setErrors({});
     setBusy(true);
-    const res = await streamerActions.apply({ ...values, locale, trap });
+    // Мітки реклами - лише з адреси сторінки: у браузері нічого не зберігаємо.
+    const utm = applyUtmOf(window.location.search);
+    const res = await streamerActions.apply({ ...values, locale, trap, ...(utm ? { utm } : {}) });
     setBusy(false);
-    if (res.ok) return setSentTo(checked.value.email);
+    if (res.ok) {
+      trackMetaStreamerLead();
+      return setSentTo(checked.value.email);
+    }
     const field = APPLY_FIELDS.find((k) => k === res.error.reason);
     if (field) return show({ [field]: 'invalid' });
     setFailure(res.error.code === 'rate_limited' ? 'errLimited' : 'errFailed');
