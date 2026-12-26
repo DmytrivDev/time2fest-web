@@ -96,6 +96,7 @@ const DEMO: readonly StreamerPublic[] = [
 
 const INVITES: Record<string, Omit<StreamerInvitePublic, 'mine'>> = {
   [SIM_INVITE_READY]: { status: 'ready', nick: 'NovaPlays', channelName: 'Nova Plays' },
+  APPRQVED: { status: 'ready', nick: 'NovaPlays', channelName: 'Nova Plays', origin: 'application' },
   USEDCASE: { status: 'used', nick: 'NovaPlays', channelName: 'Nova Plays' },
   REVXKEDX: { status: 'revoked', nick: 'NovaPlays', channelName: 'Nova Plays' },
   EXPREDXX: { status: 'expired', nick: 'NovaPlays', channelName: 'Nova Plays' },

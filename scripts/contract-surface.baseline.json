@@ -8685,6 +8685,14 @@
             "text": "string"
           }
         },
+        "origin": {
+          "optional": true,
+          "type": {
+            "union": [
+              "'application'"
+            ]
+          }
+        },
         "status": {
           "optional": false,
           "type": {

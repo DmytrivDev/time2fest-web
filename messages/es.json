@@ -3795,11 +3795,13 @@
     "invite": {
       "metaTitle": "Invitación para un streamer - Time2Fest",
       "eyebrow": "Invitación",
+      "approvedEyebrow": "Solicitud aprobada",
       "loading": "Abriendo la invitación…",
       "hello": "Hola, {nick}",
       "helloNoNick": "¡Hola!",
       "title": "El pase de streamer es tuyo",
       "from": "Un regalo de <b>Time2Fest</b> para tu canal",
+      "approvedFrom": "Hemos revisado tu canal. El pase es <b>gratis</b> para ti.",
       "signInTitle": "Inicia sesión para recibir el pase",
       "activateAs": "El pase estará en la cuenta <b>{email}</b>.",
       "notYou": "¿No eres tú?",

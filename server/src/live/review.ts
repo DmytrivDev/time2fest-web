@@ -21,12 +21,13 @@ import { claimed, isCheck, judgeWaitMs, REVIEW_DEFAULTS, withinAskLimits } from 
 import { agentItem, applyVerdict, claimForJudge, decideByOwner, doubted, itemsForJudge, loadPlan, nearestFirst, releaseClaim, saveReview, type LoadedPlan, type ReviewDeps, type ReviewPlace } from './reviewDecide';
 import { cardMessage, digestOf, groupMessage, parseCallback, plainLine, REFUSAL_TEXT, sameEvent, type CardContext } from './reviewMessages';
 import type { LiveLease, StoredCandidate } from './ports';
+import { createTapPoller, isPrivateChat, POLL_BACKOFF_MS, TELEGRAM_LEASE, TELEGRAM_LEASE_MS, type TapHandler } from './taps';
 import type { ApiJudge, FireJudge, PictureSource, ReviewPicture, ReviewTelegram, TelegramTap } from './reviewPorts';
 import { clockGuesses, recheckCandidates } from './sources';
 
-export const LIVE_REVIEW_LEASE = 'live-review';
+export const LIVE_REVIEW_LEASE = TELEGRAM_LEASE;
 export const REVIEW_PASS_MS = 10_000;
-const LEASE_TTL_MS = 60_000;
+const LEASE_TTL_MS = TELEGRAM_LEASE_MS;
 /** The counter row of the API judge's calls in `live_quota`. */
 export const CLAUDE_COUNTER = 'agent:claude-review' as const;
 const API_HOLDER = 'api';
@@ -37,7 +38,6 @@ const RECHECK_PACE_MS = 2 * 60_000;
 const FIRE_FAILS_ALARM = 3;
 const FIRE_BACKOFF_MS = 5 * 60_000;
 const FIRE_BACKOFF_MAX_MS = 20 * 60_000;
-const POLL_BACKOFF_MS = 30_000;
 /** Messages are kept up to date this long after midnight. */
 const EDIT_AFTER_MS = 3 * 3_600_000;
 const ALARM_SOURCE = 'live';
@@ -47,6 +47,8 @@ export const TELEGRAM_OWNER: Actor = Object.freeze({ kind: 'owner', id: 'telegra
 export interface ReviewWorkerDeps extends ReviewDeps {
   lease: LiveLease;
   telegram?: { api: ReviewTelegram; chatId: string };
+  /** Other senders of buttons to the same chat (`taps.ts`): one bot has one reader. */
+  taps?: readonly TapHandler[];
   /** The review tab of the admin, `https://…/admin?tab=live`. */
   adminUrl: string | null;
   /** The cloud agent (first choice) and the API judge (reserve). */
@@ -73,8 +75,7 @@ export interface ReviewWorker {
   release(): Promise<void>;
 }
 
-/** A private chat: its id is the owner's own id. */
-export const isPrivateChat = (chatId: string): boolean => /^[1-9]\d{0,18}$/.test(chatId);
+export { isPrivateChat };
 
 export const judgeKind = (d: Pick<ReviewWorkerDeps, 'cloud' | 'api'>): ReviewQueueValue['judge'] => (d.cloud ? 'cloud' : d.api ? 'api' : 'none');
 
@@ -97,9 +98,7 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
   let apiFullDay = '';
   let sendNotBefore = -Infinity;
   let lastSentAt = -Infinity;
-  let offset: number | undefined;
   let running = false;
-  let conflictTold = false;
 
   const hold = async () => !abort.signal.aborted && (await deps.lease.acquire(LIVE_REVIEW_LEASE, LEASE_TTL_MS));
 
@@ -268,8 +267,6 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
   }
 
   async function onTap(t: NonNullable<ReviewWorkerDeps['telegram']>, tap: TelegramTap): Promise<boolean> {
-    // Only the owner in the private chat with the bot. A stranger gets no answer and leaves no trace but a count.
-    if (!taps || tap.chatType !== 'private' || tap.fromId !== t.chatId || tap.chatId !== t.chatId) return false;
     const data = parseCallback(tap.data);
     const [c] = data ? await deps.streams.candidates({ videoIds: [data.videoId] }) : [];
     if (!data || !c || !sameEvent(data.tag, c.eventId)) {
@@ -289,7 +286,13 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
     return result.ok;
   }
 
+  const t = deps.telegram;
+  // The review answers for every button nobody else owns (an unknown one: «not in the queue any more»).
+  const own: TapHandler = { owns: () => true, handle: async (tap) => (t ? onTap(t, tap) : false) };
+  const poll = t ? createTapPoller({ telegram: t, lease: deps.lease, alarm: deps.alarm, handlers: [...(deps.taps ?? []), own], signal: abort.signal, sleep }) : async () => 0;
+
   return {
+    poll,
     async tick() {
       const report: ReviewReport = { ran: false, fired: 0, judged: 0, sent: 0, edited: 0 };
       if (running) return report;
@@ -323,26 +326,6 @@ export function createReviewWorker(deps: ReviewWorkerDeps): ReviewWorker {
       } finally {
         running = false;
       }
-    },
-    async poll() {
-      const t = deps.telegram;
-      if (!t || !taps || abort.signal.aborted || !(await hold())) return 0;
-      const got = await t.api.taps(offset, abort.signal);
-      if (!got.ok) {
-        if (abort.signal.aborted) return 0;
-        // 409: another program reads the same bot, so taps are lost.
-        if (got.status === 409 && !conflictTold) {
-          conflictTold = true;
-          deps.alarm.raise({ level: 'page', source: ALARM_SOURCE, code: 'live/review-taps-conflict' });
-        }
-        await sleep(got.retryAfterMs ?? POLL_BACKOFF_MS);
-        return 0;
-      }
-      conflictTold = false;
-      offset = got.value.next;
-      let done = 0;
-      for (const tap of got.value.taps) if (await onTap(t, tap)) done += 1;
-      return done;
     },
     async release() {
       abort.abort();

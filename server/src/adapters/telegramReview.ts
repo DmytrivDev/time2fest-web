@@ -14,6 +14,9 @@ export const POLL_SECONDS = 25;
 const ANSWER_MAX = 190;
 
 type Json = Record<string, unknown>;
+/** The connection was never made: Telegram has not seen the request. */
+const NOT_CONNECTED = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'ENETUNREACH', 'EHOSTUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
+
 const rec = (v: unknown): Json => (typeof v === 'object' && v !== null ? (v as Json) : {});
 const idOf = (v: unknown): string => (typeof v === 'number' || typeof v === 'string' ? String(v) : '');
 
@@ -40,6 +43,7 @@ export function createReviewTelegram(o: { apiBase: string; token: string; log: L
   async function call(method: string, body: Json, signal: AbortSignal): Promise<TelegramAnswer<unknown>> {
     let status: number | undefined;
     let cause: string | undefined;
+    let notSent = false;
     let answer: Json = {};
     try {
       const res = await doFetch(`${base}/bot${o.token}/${method}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal, redirect: 'error' });
@@ -49,12 +53,13 @@ export function createReviewTelegram(o: { apiBase: string; token: string; log: L
     } catch (err) {
       if (signal.aborted && method === 'getUpdates') return { ok: false };
       cause = err instanceof Error && /^[A-Za-z]+$/.test(err.name) ? err.name : 'Error';
+      notSent = NOT_CONNECTED.has(String(rec(rec(err).cause).code));
     }
     // The same text again: nothing to change, not a failure.
     if (method === 'editMessageText' && status === 400 && String(answer.description).includes('not modified')) return { ok: true, value: true };
     o.log.warn({ event: 'review/telegram-failed', method, ...(status !== undefined ? { status } : {}), ...(cause ? { cause } : {}) });
     const retry = rec(answer.parameters).retry_after;
-    return { ok: false, ...(status !== undefined ? { status } : {}), ...(typeof retry === 'number' && retry > 0 ? { retryAfterMs: Math.min(retry, 300) * 1_000 } : {}) };
+    return { ok: false, ...(status !== undefined ? { status } : {}), ...(notSent ? { notSent } : {}), ...(typeof retry === 'number' && retry > 0 ? { retryAfterMs: Math.min(retry, 300) * 1_000 } : {}) };
   }
 
   const content = (m: OutMessage): Json => ({

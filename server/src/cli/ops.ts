@@ -25,6 +25,9 @@
  *                                           (у сухому прогоні нові рядки без коду), stderr — підсумок і рядки з
  *                                           помилками (їх пропущено, вихід 1). `--file -` читає stdin.
  *   streamers:invites log                   CSV: код, нік, стан, коли активовано, коли вперше відкрито й скільки разів (AC-13); без пошти.
+ *   streamers:applications approve|reject|reopen|resend|delete --id <32 hex>
+ *                                           рішення власника щодо заявки з /apply/ (панель; той самий шлях, що й кнопки в Telegram):
+ *                                           один рядок JSON; лист із посиланням надсилає сервер, не ця команда.
  *   streamers:hide | streamers:unhide | streamers:clear-avatar | streamers:revoke --nick <нік>
  *                                           дії над стрімером (AC-14). `revoke` знімає рівень, код і пас із запрошення;
  *                                           куплений пас лишається (його забирає повернення коштів у Creem).
@@ -47,6 +50,7 @@ import type { ObjectStore } from '../catalog/ports';
 import { csvLine } from '../domain/streamers/csv';
 import { INVITE_COLUMNS, parseInviteFile, type InviteFile } from '../domain/streamers/invites';
 import type { StreamersService } from '../streamers/service';
+import type { ApplicationAction, ApplicationWork } from '../streamers/applicationWork';
 import { monthPeriod } from '../domain/ops/spend';
 import type { Deps } from '../endpoints/types';
 import { PRODUCTION_DENYLIST, envClass, type RawEnv } from '../platform/env';
@@ -63,6 +67,7 @@ export const OPS_USAGE =
   'spend-record server --hours <n> --usd-per-hour <r> --reason <text> | restore-pull [--key <k|latest>] [--manifest-only] | ' +
   'season:new --key <year> [--dry-run] [--source-dir <dir>] | ' +
   'streamers:invites import --file <csv|json|-> [--apply] [--origin <https url>] | streamers:invites log | ' +
+  'streamers:applications approve|reject|reopen|resend|delete --id <32 hex> | ' +
   'streamers:hide|streamers:unhide|streamers:clear-avatar|streamers:revoke --nick <nick>';
 
 export const RESTORE_RECORD_ACTION = 'ops.restore-record';
@@ -86,8 +91,10 @@ export type OpsCommand =
   | { cmd: 'season:new'; year: string; apply: boolean; sourceDir: string }
   | { cmd: 'streamers:invites-import'; file: string; apply: boolean; origin: string | null }
   | { cmd: 'streamers:invites-log' }
+  | { cmd: 'streamers:applications'; action: ApplicationAction | 'delete'; id: string }
   | { cmd: StreamerAction; nick: string };
 
+const APPLICATION_ACTIONS = ['approve', 'reject', 'reopen', 'resend', 'delete'] as const;
 export type StreamerAction = 'streamers:hide' | 'streamers:unhide' | 'streamers:clear-avatar' | 'streamers:revoke';
 /** The link host when neither `--origin` nor `T2F_SITE_URL` gives one. */
 const DEFAULT_SITE_ORIGIN = 'https://time2fest.com';
@@ -195,6 +202,16 @@ export function parseOpsArgs(argv: readonly string[]): Parsed {
       if (origin !== null && !isSiteOrigin(origin)) return bad('--origin must be an https origin without a path');
       return { ok: true, command: { cmd: 'streamers:invites-import', file, apply: f.has('apply'), origin } };
     }
+    case 'streamers:applications': {
+      const [name, ...flags] = rest;
+      const action = APPLICATION_ACTIONS.find((a) => a === name);
+      if (!action) return bad('streamers:applications needs approve, reject, reopen, resend or delete');
+      const f = flagsOf(flags, ['id']);
+      if (typeof f === 'string') return bad(f);
+      const id = f.get('id') ?? '';
+      if (!/^[0-9a-f]{32}$/.test(id)) return bad('--id must be an application id');
+      return { ok: true, command: { cmd: 'streamers:applications', action, id } };
+    }
     case 'streamers:hide':
     case 'streamers:unhide':
     case 'streamers:clear-avatar':
@@ -221,6 +238,8 @@ export interface OpsCliPorts {
   /** SPEC-27: the streamers service, the site origin of the links and the edge purge of the directory (`false` = not configured or failed). */
   streamers: {
     service: Pick<StreamersService, 'importInvites' | 'inviteLog' | 'setHidden' | 'clearAvatar' | 'revoke'>;
+    /** Applications of `/apply/`; `undefined` - this server has no bucket with them. */
+    applications?: Pick<ApplicationWork, 'decide' | 'erase'>;
     siteUrl: string | null;
     purge(): Promise<boolean>;
   };
@@ -384,6 +403,17 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
         }
         return 0;
       }
+      case 'streamers:applications': {
+        const { applications } = ports.streamers;
+        if (!applications) {
+          io.err('ops: no bucket with applications');
+          return 1;
+        }
+        const { action, id } = command;
+        // A refusal is an answer, not a failure: the dashboard shows its reason.
+        io.out(JSON.stringify(action === 'delete' ? { ok: true, erased: await applications.erase(id) } : await applications.decide({ id, action, by: 'dashboard' })));
+        return 0;
+      }
       case 'streamers:hide':
       case 'streamers:unhide':
       case 'streamers:clear-avatar':
@@ -423,6 +453,7 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
   ]);
   const tag = PUBLIC_ROUTES.find((r) => r.key === 'streamers')?.cacheTag;
   const payload = container.payloadOf(deps);
+  const applications = container.applicationWorkOf(deps);
   const journalOf = (collection: string) =>
     payloadOps.createPayloadOpsJournal({ payload, journal: journalMod.createPayloadJournal(revert.isRevertible), collection });
   return {
@@ -466,6 +497,7 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
     },
     streamers: {
       service: wiring.streamersOf(deps),
+      ...(applications ? { applications } : {}),
       siteUrl: typeof deps.env.vars.T2F_SITE_URL === 'string' ? deps.env.vars.T2F_SITE_URL : null,
       async purge() {
         const { T2F_CF_PURGE_TOKEN: token, T2F_CF_ZONE_ID: zoneId } = deps.env.vars;

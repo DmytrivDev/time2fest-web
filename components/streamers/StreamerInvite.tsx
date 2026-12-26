@@ -160,16 +160,18 @@ export function StreamerInvite({ media }: { media?: InviteMedia }) {
     );
   } else if (state.kind === 'ready') {
     const { nick } = state.invite;
+    // Схвалена заявка з `/apply/`: той самий вигляд, інші слова (власник 2026-12-26).
+    const approved = state.invite.origin === 'application';
     body = (
       <div className={cn(g.claimCard, g.claimFest)} style={{ '--gift-bg': `url(${withBasePath('/gift/card-bg.webp')})` } as CSSProperties} data-invite-state="ready">
         <span className={g.claimEyebrow}>
           <Icon name="party" size={16} />
-          {t('eyebrow')}
+          {t(approved ? 'approvedEyebrow' : 'eyebrow')}
         </span>
         <p className={g.claimHello}>{nick ? t('hello', { nick }) : t('helloNoNick')}</p>
         <h1 className={g.claimTitle}>{t('title')}</h1>
         <p className={g.claimFrom}>
-          {t.rich('from', { b: Bold })}
+          {t.rich(approved ? 'approvedFrom' : 'from', { b: Bold })}
         </p>
         <div role="img" aria-label={`${tb('ticketName')} 2026/27`} className={g.claimTicket}>
           <TicketArt brand={p('ticketBrand')} title={tb('ticketName')} season={p('ticketSeason')} streamer />

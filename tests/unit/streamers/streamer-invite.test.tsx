@@ -1,5 +1,5 @@
 /** SPEC-27: сторінка запрошення - стани, активація після входу, напис кнопки до каналу, новий акаунт без сторінки реєстрації, повтор після збою. */
-import { act, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PassShell } from '@/components/pass/PassShell';
@@ -48,6 +48,18 @@ describe('запрошення', () => {
     expect(simIsStreamer(EMAIL)).toBe(true);
     expect(screen.getByRole('link', { name: 'Налаштувати інформацію про мій канал' })).toHaveAttribute('href', toAccount);
   }, 20_000);
+
+  it('схвалена заявка: той самий сертифікат, інші слова; звичайне запрошення лишається подарунком', async () => {
+    await open('APPRQVED');
+    expect(screen.getByText('Заявку схвалено')).toBeInTheDocument();
+    expect(document.body.textContent).toContain('Ми перевірили твій канал. Пас для тебе безплатний.');
+    expect(document.body.textContent).not.toContain('Подарунок від');
+    expect(screen.getByRole('heading', { level: 1, name: 'Пас для стрімера - твій' })).toBeInTheDocument();
+    cleanup();
+    await open('STREAMER');
+    expect(document.body.textContent).toContain('Подарунок від Time2Fest для твого каналу');
+    expect(screen.queryByText('Заявку схвалено')).toBeNull();
+  });
 
   it('прийшли вже з входом: пас чекає на кнопку й показує пошту', async () => {
     signIn();

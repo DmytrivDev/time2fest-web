@@ -28,7 +28,9 @@ function setup(app: StoredApplication | null, user: { email: string; is_anonymou
     put: async (k: string, v: string) => void rows.set(k, v),
     delete: async (k: string) => void rows.delete(k),
   } as ObjectStore;
-  const db = { query: async () => ({ rows: user ? [user] : [], rowCount: user ? 1 : 0 }) } as unknown as RightsDb;
+  // No row of the owner's decision here (`streamer-applications.int.test.ts` has them).
+  const query = async (sql: string) => (sql.includes('FROM users') && user ? { rows: [user], rowCount: 1 } : { rows: [], rowCount: 0 });
+  const db = { query, tx: async (run: (q: unknown) => unknown) => run({ query }) } as unknown as RightsDb;
   return { rows, reads: () => reads, h: createStreamerApplicationsSubjectData(async () => db, () => ({ objects, prefix: 'production/' })) };
 }
 const app = (more: object = {}): StoredApplication => ({ id: ID, locale: 'en', ...entry(mine), ...more });
@@ -40,7 +42,7 @@ describe('streamer-applications subject data', () => {
 
   it('export: own entries only', async () => {
     const s = setup(app({ also: [entry(other), entry(mine, 'https://kick.com/n')] }));
-    expect(await s.h.export('u')).toEqual([entry(mine), entry(mine, 'https://kick.com/n')]);
+    expect(await s.h.export('u')).toEqual([{ ...entry(mine), decision: {} }, entry(mine, 'https://kick.com/n')]);
   });
 
   it('erase: nothing is left, a second call is fine', async () => {

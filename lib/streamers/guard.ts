@@ -42,7 +42,7 @@ export function parseInvite(x: unknown): StreamerInvitePublic | null {
   const i = obj(x);
   const status = STREAMER_INVITE_STATUSES.find((s) => s === i?.status);
   if (!i || !status || typeof i.nick !== 'string') return null;
-  return { status, nick: i.nick, ...(text(i.channelName) ? { channelName: i.channelName } : {}), mine: i.mine === true };
+  return { status, nick: i.nick, ...(text(i.channelName) ? { channelName: i.channelName } : {}), mine: i.mine === true, ...(i.origin === 'application' ? { origin: 'application' } : {}) };
 }
 
 export function parseInviteClaim(x: unknown): StreamerClaimResult | null {

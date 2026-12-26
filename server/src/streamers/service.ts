@@ -35,7 +35,7 @@ import type { GrantResult, PassHolder, PassSource, RevokeResult } from '../right
 import type { ProfileService } from '../rights/profiles';
 import type { RightsDb, RightsQuery } from '../rights/ports';
 import type { StreamersOnline } from './online';
-import { streamersStore, type InviteRow, type StreamerRow, type StreamersStore } from './store';
+import { streamersStore, type InviteOrigin, type InviteRow, type StreamerRow, type StreamersStore } from './store';
 
 type Result<T> = ApiSuccess<T> | ApiFailure;
 const fail = (code: ApiFailure['error']['code'], reason?: string): ApiFailure => ({ ok: false, error: reason === undefined ? { code } : { code, reason } });
@@ -120,6 +120,8 @@ export interface StreamersService {
   revoke(nick: string): Promise<OperatorOutcome>;
   importInvites(rows: readonly InviteInput[], apply: boolean): Promise<ImportedInvite[]>;
   inviteLog(): Promise<InviteLogRow[]>;
+  /** The invitation of an approved application, inside the caller's transaction: the channel's own one when it already exists. */
+  issueForApplication(q: RightsQuery, input: InviteInput): Promise<InviteRow>;
 }
 
 export function createStreamersService(deps: StreamersDeps): StreamersService {
@@ -248,6 +250,20 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
     return 'done';
   }
 
+  /** The channel's invitation of this season, or a new one: one code per channel, whoever asks and how many times. */
+  async function issue(q: RightsQuery, input: InviteInput, origin: InviteOrigin): Promise<{ row: InviteRow; created: boolean }> {
+    const season = openSeason();
+    let row = await store.inviteOfChannel(q, season, input.channelUrl);
+    for (let i = 0; row === null && i < CODE_TRIES; i += 1) {
+      row = await store.insertInvite(q, { ...input, id: deps.newId(), code: newCode(), season, at: deps.now(), origin });
+      if (row !== null) return { row, created: true };
+      // A parallel import of the same channel, or a code collision (then the next try).
+      row = await store.inviteOfChannel(q, season, input.channelUrl);
+    }
+    if (row === null) throw new Error('streamers: no free invitation code');
+    return { row, created: false };
+  }
+
   return {
     async directory() {
       const now = deps.now();
@@ -335,6 +351,7 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
           nick: invite.nick,
           ...(invite.channel !== null ? { channelName: invite.channel.name } : {}),
           mine: viewer !== null && invite.usedBy === viewer,
+          ...(invite.origin === 'application' ? { origin: 'application' as const } : {}),
         },
       };
     },
@@ -398,19 +415,18 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
       const season = openSeason();
       const out: ImportedInvite[] = [];
       for (const input of rows) {
-        let row = await store.inviteOfChannel(db, season, input.channelUrl);
-        let created = false;
-        for (let i = 0; row === null && apply && i < CODE_TRIES; i += 1) {
-          row = await store.insertInvite(db, { ...input, id: deps.newId(), code: newCode(), season, at: deps.now() });
-          created = row !== null;
-          // A parallel import of the same channel, or a code collision (then the next try).
-          row ??= await store.inviteOfChannel(db, season, input.channelUrl);
+        if (apply) {
+          const { row, created } = await issue(db, input, 'gift');
+          out.push({ input, code: row.code, created });
+        } else {
+          const row = await store.inviteOfChannel(db, season, input.channelUrl);
+          out.push({ input, code: row?.code ?? null, created: row === null });
         }
-        if (row === null && apply) throw new Error('streamers: no free invitation code');
-        out.push({ input, code: row?.code ?? null, created: apply ? created : row === null });
       }
       return out;
     },
+
+    issueForApplication: async (q, input) => (await issue(q, input, 'application')).row,
 
     async inviteLog() {
       const season = openSeason();

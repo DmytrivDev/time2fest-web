@@ -1045,6 +1045,38 @@ export const opsRegistry: readonly OpsDomainRow[] = [
     metrics: [{ key: 'spend.rows', title: 'Витрати платних служб' }],
   },
   {
+    domain: 'streamers',
+    title: 'Стримери',
+    ownerWave: 'SPEC-27',
+    alarms: [
+      {
+        source: 'streamers',
+        code: 'streamers/application-mail-failed',
+        level: 'page',
+        meaning: 'Лист із пасом стримера не надіслано.',
+        action: 'Відкрити заявку на панелі: там причина, готовий текст для ручного надсилання й кнопка повтору.',
+        detailKeys: ['reason'],
+      },
+      {
+        source: 'streamers',
+        code: 'streamers/application-notice-lost',
+        level: 'page',
+        meaning: 'Telegram не відповів на повідомлення про заявку стримера - воно могло не дійти.',
+        action: 'Переглянути нові заявки на панелі, вкладка «Стримери».',
+        detailKeys: [],
+      },
+      {
+        source: 'streamers',
+        code: 'streamers/applications-tick-failed',
+        level: 'log',
+        meaning: 'Обробка заявок стримерів впала; сервер повторить її сам.',
+        action: CHECK_LOG,
+        detailKeys: ['pgCode'],
+      },
+    ],
+    metrics: [],
+  },
+  {
     domain: 'telegram',
     title: 'Telegram',
     ownerWave: 'SPEC-13b',

@@ -2,7 +2,7 @@
 import type { AgentReviewItem, ReviewOpinion } from '@time2fest/contracts';
 import type { OutMessage } from './reviewMessages';
 
-export type TelegramAnswer<T> = { ok: true; value: T } | { ok: false; status?: number; retryAfterMs?: number };
+export type TelegramAnswer<T> = { ok: true; value: T } | { ok: false; status?: number; retryAfterMs?: number; /** The request certainly never left this machine. */ notSent?: true };
 
 export interface TelegramTap {
   updateId: number;

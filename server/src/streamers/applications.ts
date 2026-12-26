@@ -11,10 +11,12 @@
 import { createHash } from 'node:crypto';
 import { APPLY_KEYS, type StoredApplication } from '@time2fest/contracts';
 import { createS3ObjectStore } from '../adapters/s3';
+import { realClock } from '../clock';
 import type { ObjectStore } from '../catalog/ports';
 import type { Deps } from '../endpoints/types';
 import type { SubjectDataHandler } from '../platform/subjectData';
-import type { RightsDb } from '../rights/ports';
+import type { RightsDb, RightsQuery } from '../rights/ports';
+import { streamersStore } from './store';
 
 export const APPLICATIONS_CAPABILITY = 'streamer-applications';
 
@@ -41,7 +43,7 @@ export function applicationsBucketOf(deps: Deps): ApplicationsBucket | null {
   return { objects, prefix: r2.prefix };
 }
 
-async function readText(objects: ObjectStore, key: string): Promise<string | null> {
+export async function readText(objects: ObjectStore, key: string): Promise<string | null> {
   const body = await objects.get?.(key);
   if (!body) return null;
   const parts: Buffer[] = [];
@@ -69,13 +71,30 @@ async function find(db: RightsDb, bucketOf: () => ApplicationsBucket | null, sub
   return { bucket, email, mailKey, app: raw === null ? null : (JSON.parse(raw) as StoredApplication) };
 }
 
+/**
+ * Inside the caller's transaction, when a person's data are erased: `whole` - nothing of the application is left (the row waits
+ * for its Telegram message to be cleaned), otherwise another applicant took the application over and is judged anew.
+ */
+export async function forgetApplicant(q: RightsQuery, id: string, whole: boolean, at: number): Promise<void> {
+  const row = (await q.query<{ invite_id: string | null }>('SELECT invite_id::text AS invite_id FROM streamer_application_work WHERE id = $1 FOR UPDATE', [id])).rows[0];
+  if (!row) return;
+  if (row.invite_id !== null) await streamersStore.dropUnusedApplicationInvite(q, row.invite_id);
+  await q.query(
+    `UPDATE streamer_application_work SET state = 'new', rev = rev + 1, decided_at = NULL, decided_by = NULL, invite_id = NULL,
+       mail_state = NULL, mail_reason = NULL, mail_attempts = 0, mail_since = NULL, mail_next_at = NULL, mail_at = NULL, erased_at = $2,
+       notify_at = CASE WHEN message_id IS NULL THEN NULL ELSE notify_at END WHERE id = $1`,
+    [id, whole ? at : null],
+  );
+}
+
 type Entry = Omit<StoredApplication, 'id' | 'locale' | 'also'>;
 const entriesOf = (app: StoredApplication): Entry[] => {
   const { at, channelUrl, platform, name, channelName, email } = app;
   return [{ at, channelUrl, platform, name, channelName, email }, ...(app.also ?? [])];
 };
 
-async function eraseOf({ bucket: { objects, prefix }, email, mailKey, app }: Found) {
+/** `q` - inside a transaction: the row of the owner's decision is locked first, so a decision made now waits or is refused. */
+async function eraseOf(q: RightsQuery, { bucket: { objects, prefix }, email, mailKey, app }: Found, at: number) {
   if (!objects.delete) throw new Error('applications: the store cannot delete');
   let applications = 0;
   if (app) {
@@ -83,8 +102,12 @@ async function eraseOf({ bucket: { objects, prefix }, email, mailKey, app }: Fou
     const [first, ...also] = entries.filter((e) => e.email !== email);
     applications = entries.length - (first ? also.length + 1 : 0);
     const key = `${prefix}${APPLY_KEYS.app}${app.id}.json`;
-    if (first === undefined) {
+    // The decision was about the first applicant: with that person it goes, and whoever is next is judged anew.
+    if (app.email === email) {
+      await forgetApplicant(q, app.id, first === undefined, at);
       await objects.delete(`${prefix}${APPLY_KEYS.decision}${app.id}.json`);
+    }
+    if (first === undefined) {
       await objects.delete(key);
     } else if (applications > 0) {
       const next: StoredApplication = { id: app.id, locale: app.locale, ...first, ...(also.length > 0 ? { also } : {}) };
@@ -98,14 +121,19 @@ async function eraseOf({ bucket: { objects, prefix }, email, mailKey, app }: Fou
 
 export function createStreamerApplicationsSubjectData(db: () => Promise<RightsDb>, bucketOf: () => ApplicationsBucket | null): SubjectDataHandler {
   const erase = async (subjectId: string) => {
-    const found = await find(await db(), bucketOf, subjectId);
-    return found ? eraseOf(found) : { applications: 0 };
+    const rights = await db();
+    const found = await find(rights, bucketOf, subjectId);
+    return found ? rights.tx((q) => eraseOf(q, found, realClock.now())) : { applications: 0 };
   };
   return {
     capability: APPLICATIONS_CAPABILITY,
     async export(subjectId) {
       const found = await find(await db(), bucketOf, subjectId);
-      return found?.app ? entriesOf(found.app).filter((e) => e.email === found.email) : [];
+      if (!found?.app) return [];
+      const own: (Entry & { decision?: unknown })[] = entriesOf(found.app).filter((e) => e.email === found.email);
+      // The owner's decision is about the first applicant only.
+      const raw = found.app.email === found.email ? await readText(found.bucket.objects, `${found.bucket.prefix}${APPLY_KEYS.decision}${found.app.id}.json`) : null;
+      return raw === null || own[0] === undefined ? own : [{ ...own[0], decision: JSON.parse(raw) as unknown }, ...own.slice(1)];
     },
     erase,
     anonymise: erase,

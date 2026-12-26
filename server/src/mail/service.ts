@@ -24,7 +24,7 @@ import { admit } from '../domain/mail/ceiling';
 import { classifyMailError } from '../domain/mail/classify';
 import { msToUtcMidnight, utcDayKey } from '../domain/mail/day';
 import type { Alarm, Clock, FastStore, Logger } from '../ports';
-import { MAIL_QUEUE_OVERFLOW, type MailMessage, type MailSendResult, type MailService, type MailTransport } from './ports';
+import { MAIL_QUEUE_OVERFLOW, type InfoMailResult, type MailMessage, type MailSendError, type MailSendResult, type MailService, type MailTransport } from './ports';
 
 export const MAIL_PRIMARY = 'primary';
 export const MAIL_FALLBACK = 'fallback';
@@ -35,6 +35,9 @@ export const MAIL_DAILY_ALARM_AT = 70;
 export const ALL_DOWN_ALARM_MS = 5 * 60 * 1000;
 /** [А14] Перетікання: черга основного ≥ темп (8/с, NFR-3) × 2 с. */
 export const MAIL_SPILL_BACKLOG = 16;
+
+/** Letters from `info@` stop at this share of the fallback's daily ceiling (every letter of the channel counts). */
+export const INFO_MAIL_SHARE = 0.5;
 
 export const mailSentKey = (provider: MailProvider, day: string): string => `mail:sent:${provider}:${day}`;
 export const mailBrokenKey = (provider: MailProvider): string => `mail:broken:${provider}`;
@@ -142,7 +145,26 @@ export function createMailService(o: MailServiceOptions): MailService {
     return allDown();
   }
 
+  /** What a failed `info@` letter means: only a clear answer that it was not taken may be tried again. */
+  function infoFailure(err: MailSendError): InfoMailResult {
+    if (classifyMailError(err).kind === 'recipient') return { ok: false, reason: 'recipient' };
+    if (err.code === MAIL_QUEUE_OVERFLOW) return { ok: false, reason: 'refused' };
+    // The Cloudflare API sets `fault`; there a 5xx says nothing about the letter, in SMTP it is a refusal.
+    const answered = typeof err.responseCode === 'number' && !(err.fault !== undefined && err.responseCode >= 500);
+    return { ok: false, reason: answered ? 'refused' : 'unknown' };
+  }
+
   return {
+    async sendInfo(msg) {
+      if (!o.fallback) return { ok: false, reason: 'no-channel' };
+      const now = new Date(o.clock.now());
+      const day = utcDayKey(now);
+      if ((await count(MAIL_FALLBACK, day)) >= o.ceilings.fallback * INFO_MAIL_SHARE) return { ok: false, reason: 'no-room' };
+      const res = await o.fallback.send(msg);
+      if (!res.ok) return infoFailure(res.err);
+      await counted(MAIL_FALLBACK, now, day);
+      return { ok: true };
+    },
     async countsToday() {
       const day = utcDayKey(new Date(o.clock.now()));
       const [primary, fallback] = await Promise.all([count(MAIL_PRIMARY, day), count(MAIL_FALLBACK, day)]);

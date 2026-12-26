@@ -1,6 +1,6 @@
 /**
- * SPEC-25 W33m — renders the five user letters x uk/en/es/fr with synthetic data into `--out` (HTML + text + index) and
- * self-checks them (20 files, `lang` equals the locale, no Cyrillic outside uk). Writes only under `--out`; no real data.
+ * SPEC-25 W33m — renders the six user letters x uk/en/es/fr with synthetic data into `--out` (HTML + text + index) and
+ * self-checks them (24 files, `lang` equals the locale, no Cyrillic outside uk). Writes only under `--out`; no real data.
  * Run: `cd server && npx tsx scripts/mail-samples.ts --out <dir>`.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -10,6 +10,8 @@ import { passPurchaseConsentMail } from '../src/mail/templates/passPurchaseConse
 import { passRefundAutoMail } from '../src/mail/templates/passRefundAuto';
 import { reminderMail } from '../src/mail/templates/reminder';
 import { signInCodeMail } from '../src/mail/templates/signInCode';
+import { streamerApprovedMail } from '../src/mail/templates/streamerApproved';
+import { streamerInviteLink } from '@time2fest/contracts';
 import type { MailMessage } from '../src/mail/ports';
 
 const LOCALES = ['uk', 'en', 'es', 'fr'] as const;
@@ -38,6 +40,11 @@ const LETTERS: Record<string, Maker> = {
     }),
   'pass-refund-auto': (locale) =>
     passRefundAutoMail({ orderId: `sample-refund-${locale}`, from: FROM, to: TO, priceCents: 700, currency: 'USD', reason: 'pass-owned', locale }),
+  'streamer-approved': (locale) =>
+    streamerApprovedMail({
+      app: { id: `sample-${locale}`, name: 'Alex', channelName: 'Nova Plays', email: TO, locale },
+      link: streamerInviteLink(SITE, locale, 'ABCD2345'), siteUrl: SITE,
+    }),
   reminder: (locale) =>
     reminderMail({
       id: `sample-reminder-${locale}`, from: FROM, to: TO, locale, siteUrl: SITE, midnightMs: MIDNIGHT,
@@ -64,10 +71,10 @@ for (const [letter, make] of Object.entries(LETTERS)) {
   }
 }
 writeFileSync(resolve(out, 'index.txt'), `${index.join('\n')}\n`, 'utf8');
-if (files !== 20) errors.push(`expected 20 letters, rendered ${files}`);
+if (files !== 24) errors.push(`expected 24 letters, rendered ${files}`);
 console.log(`rendered ${files} letters into ${out}`);
 if (errors.length) {
   for (const e of errors) console.error(`FAIL ${e}`);
   process.exit(1);
 }
-console.log('self-check OK: 20 files, lang = locale, no Cyrillic in en/es/fr');
+console.log('self-check OK: 24 files, lang = locale, no Cyrillic in en/es/fr');

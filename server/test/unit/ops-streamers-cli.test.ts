@@ -5,7 +5,7 @@ import type { InviteInput } from '../../src/domain/streamers/invites';
 
 const FILE = 'nick,platform,channel_name,channel_url,locale\nAlex,twitch,,https://twitch.tv/alex,\nMia,youtube,"Mia, live",https://youtube.com/@mia,uk\n';
 
-function setup(over: { file?: string; siteUrl?: string | null; purged?: boolean; found?: boolean } = {}) {
+function setup(over: { file?: string; siteUrl?: string | null; purged?: boolean; found?: boolean; bucket?: boolean } = {}) {
   const out: string[] = [];
   const err: string[] = [];
   const outcome = () => (over.found === false ? ('not-found' as const) : ('done' as const));
@@ -19,15 +19,19 @@ function setup(over: { file?: string; siteUrl?: string | null; purged?: boolean;
     clearAvatar: vi.fn(async () => outcome()),
     revoke: vi.fn(async () => outcome()),
   };
+  const applications = {
+    decide: vi.fn(async (i: { action: string }) => (i.action === 'approve' ? { ok: true, state: 'approved', repeated: false } : { ok: false, refusal: 'approved' })),
+    erase: vi.fn(async () => true),
+  };
   const purge = vi.fn(async () => over.purged ?? true);
   const close = vi.fn(async () => undefined);
-  const open = vi.fn(async () => ({ streamers: { service, siteUrl: over.siteUrl ?? null, purge }, close }) as unknown as OpsCliPorts);
+  const open = vi.fn(async () => ({ streamers: { service, ...(over.bucket === false ? {} : { applications }), siteUrl: over.siteUrl ?? null, purge }, close }) as unknown as OpsCliPorts);
   const readInput = vi.fn((file: string) => {
     if (over.file === 'missing') throw new Error(`ENOENT secret/path/${file}`);
     return over.file ?? FILE;
   });
   const run = (...argv: string[]) => runOps(argv, { out: (l) => out.push(l), err: (l) => err.push(l) }, { open, openRestore: () => 'unused', now: () => 0, readInput });
-  return { run, out, err, service, purge, open, close, readInput };
+  return { run, out, err, service, applications, purge, open, close, readInput };
 }
 
 describe('ops streamers: arguments', () => {
@@ -45,6 +49,10 @@ describe('ops streamers: arguments', () => {
     [['streamers:invites', 'import', '--file', 'a', '--origin', 'https://time2fest.com/uk']],
     [['streamers:invites', 'log', '--all']],
     [['streamers:hide']],
+    [['streamers:applications']],
+    [['streamers:applications', 'publish', '--id', 'a'.repeat(32)]],
+    [['streamers:applications', 'approve', '--id', '../x']],
+    [['streamers:applications', 'approve']],
     [['streamers:revoke', '--nick', ' ']],
     [['streamers:drop', '--nick', 'x']],
   ])('refuses %j before any connection', async (argv) => {
@@ -111,6 +119,17 @@ describe('ops streamers: runs', () => {
     expect(await n.run('streamers:hide', '--nick', 'Nobody')).toBe(2);
     expect(n.purge).not.toHaveBeenCalled();
     expect(n.err.join()).not.toContain('Nobody');
+  });
+
+  it('applications: one JSON line, a refusal is an answer; the letter is not the command\'s work', async () => {
+    const t = setup();
+    const id = 'a'.repeat(32);
+    expect(await t.run('streamers:applications', 'approve', '--id', id)).toBe(0);
+    expect(await t.run('streamers:applications', 'reject', '--id', id)).toBe(0);
+    expect(await t.run('streamers:applications', 'delete', '--id', id)).toBe(0);
+    expect(t.out.map((l) => JSON.parse(l) as unknown)).toEqual([{ ok: true, state: 'approved', repeated: false }, { ok: false, refusal: 'approved' }, { ok: true, erased: true }]);
+    expect(t.applications.decide.mock.calls[0]).toEqual([{ id, action: 'approve', by: 'dashboard' }]);
+    expect(await setup({ bucket: false }).run('streamers:applications', 'approve', '--id', id)).toBe(1);
   });
 
   it('a failed purge does not fail the action', async () => {

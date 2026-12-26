@@ -173,7 +173,7 @@ const CODE = 'ABCD2345';
 const CHANNEL = { name: 'Alex', url: 'https://twitch.tv/alex', platform: 'twitch' as const };
 
 function world(opts: { nick?: string | null; verdict?: 'allow' | 'deny'; grantFailsOnce?: boolean; nickFails?: boolean } = {}) {
-  const invite: InviteRow = { id: 'i1', code: CODE, season: '2026-27', nick: 'Alex', channel: CHANNEL, locale: 'en', createdAt: 1, usedAt: null, usedBy: null, revokedAt: null, erasedAt: null, openedAt: null, opens: 0 };
+  const invite: InviteRow = { id: 'i1', code: CODE, season: '2026-27', nick: 'Alex', channel: CHANNEL, locale: 'en', createdAt: 1, usedAt: null, usedBy: null, revokedAt: null, erasedAt: null, origin: 'gift', openedAt: null, opens: 0 };
   const rows = new Map<string, StreamerRow>();
   const passes = new Map<string, string>();
   let nick = opts.nick ?? null;

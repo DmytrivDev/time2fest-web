@@ -80,6 +80,8 @@ export interface StreamerInvitePublic {
   channelName?: string;
   /** The signed-in account is the one that used it. */
   mine: boolean;
+  /** Approved after an application from `/apply/`: the page says so. Absent - a gift from us. */
+  origin?: 'application';
 }
 
 /** `POST /api/streamers/invite/claim {code}`. */

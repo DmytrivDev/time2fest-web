@@ -40,6 +40,8 @@ export interface AvatarRow {
   visible: boolean;
 }
 
+export type InviteOrigin = 'gift' | 'application';
+
 export interface InviteRow {
   id: string;
   code: string;
@@ -52,6 +54,8 @@ export interface InviteRow {
   usedBy: string | null;
   revokedAt: number | null;
   erasedAt: number | null;
+  /** 'application' - approved after an application from `/apply/`; 'gift' - every other invitation. */
+  origin: InviteOrigin;
   /** The first time the invitation page asked for the code, and how many times it did. */
   openedAt: number | null;
   opens: number;
@@ -92,13 +96,14 @@ const inviteOf = (r: Raw): InviteRow => ({
   usedBy: str(r.used_by),
   revokedAt: num(r.revoked_at),
   erasedAt: num(r.erased_at),
+  origin: r.origin === 'application' ? 'application' : 'gift',
   openedAt: num(r.opened_at),
   opens: Number(r.opens ?? 0),
 });
 
 const S = `s.account_id::text AS account_id, s.season, s.source, s.grant_ref, s.channel_name, s.channel_url, s.channel_platform, s.hidden, s.created_at, s.revoked_at,
   (SELECT a.id FROM streamer_avatars a WHERE a.account_id = s.account_id) AS avatar_id`;
-const I = `id::text AS id, code, season, nick, channel_name, channel_url, channel_platform, locale, created_at, used_at, used_by::text AS used_by, revoked_at, erased_at, opened_at, opens`;
+const I = `id::text AS id, code, season, nick, channel_name, channel_url, channel_platform, locale, created_at, used_at, used_by::text AS used_by, revoked_at, erased_at, origin, opened_at, opens`;
 
 export interface ActivateInput {
   accountId: string;
@@ -267,13 +272,18 @@ export const streamersStore = {
   },
 
   /** `null` - the channel (or, extremely rarely, the code) already exists. */
-  async insertInvite(q: RightsQuery, i: InviteInput & { id: string; code: string; season: string; at: number }): Promise<InviteRow | null> {
+  async insertInvite(q: RightsQuery, i: InviteInput & { id: string; code: string; season: string; at: number; origin?: InviteOrigin }): Promise<InviteRow | null> {
     const r = await q.query(
-      `INSERT INTO streamer_invites (id, code, season, channel_key, nick, channel_name, channel_url, channel_platform, locale, created_at)
-       VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT DO NOTHING RETURNING ${I}`,
-      [i.id, i.code, i.season, channelKeyHash(i.channelUrl), i.nick, i.channelName, i.channelUrl, i.platform, i.locale, i.at],
+      `INSERT INTO streamer_invites (id, code, season, channel_key, nick, channel_name, channel_url, channel_platform, locale, created_at, origin)
+       VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) ON CONFLICT DO NOTHING RETURNING ${I}`,
+      [i.id, i.code, i.season, channelKeyHash(i.channelUrl), i.nick, i.channelName, i.channelUrl, i.platform, i.locale, i.at, i.origin ?? 'gift'],
     );
     return r.rows[0] === undefined ? null : inviteOf(r.rows[0]);
+  },
+
+  /** An application's data are erased: its unused code goes too (a used one belongs to the account that used it). */
+  async dropUnusedApplicationInvite(q: RightsQuery, id: string): Promise<void> {
+    if (isUuid(id)) await q.query(`DELETE FROM streamer_invites WHERE id = $1::uuid AND origin = 'application' AND used_at IS NULL`, [id]);
   },
 
   async invites(q: RightsQuery): Promise<InviteRow[]> {

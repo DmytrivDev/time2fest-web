@@ -54,6 +54,8 @@ import { clockFor, monotonicClock, processClockCache, realClock } from './clock'
 import { createDivergenceMeter } from './timekeeping/divergence';
 import { createSharedClock, startClockRefresh, type ClockRefresh, type SharedClock } from './timekeeping/shared';
 import { createDispatcher } from './endpoints/pipeline';
+import { rightsDbOf } from './auth/pool';
+import { streamersOf } from './endpoints/paymentsWiring';
 import { alarmStoreOf, catalogStoreOf, chatOf, eventsOf, liveOf, paymentsRunnerOf, presenceOf, publisherOf, unattendedDepsOf } from './endpoints/deps';
 import { PAYMENTS_TICK_MS } from './payments/runner';
 import { RATING_TICK_MS } from './rating/runner';
@@ -121,6 +123,10 @@ import { CLAUDE_REVIEW_MODEL, createApiJudge, createPictureSource } from './adap
 import { createCloudFire } from './adapters/cloudJudge';
 import { createReviewTelegram } from './adapters/telegramReview';
 import { telegramRoute } from './domain/ops/route';
+import { createTapPoller, TELEGRAM_LEASE, type TapHandler } from './live/taps';
+import { APPLICATIONS_TICK_MS, createApplicationBot, type ApplicationBot, type ApplicationBotDeps } from './streamers/applicationBot';
+import { createApplicationWork, type ApplicationWork, type ApplicationWorkDeps } from './streamers/applicationWork';
+import { applicationsBucketOf } from './streamers/applications';
 import { createReviewWorker, REVIEW_PASS_MS, type ReviewWorker, type ReviewWorkerDeps } from './live/review';
 import { reviewPlacesFrom, type ReviewDeps, type ReviewPlace } from './live/reviewDecide';
 import { evaluate } from './unattended/service';
@@ -923,30 +929,88 @@ export function reviewJudgesOf(deps: Deps): Pick<ReviewWorkerDeps, 'cloud' | 'ap
   };
 }
 
+/** The owner's chat with buttons: the one of the alarms (`telegramRoute`); `undefined` without a bot or a chat. */
+function ownerTelegramOf(deps: Deps): ReviewWorkerDeps['telegram'] {
+  const route = telegramRoute(deps.env.class, deps.env.vars, isLoopbackUrl);
+  if ('disabled' in route) return undefined;
+  return { api: createReviewTelegram({ apiBase: route.apiBase, token: String(deps.env.vars.T2F_TELEGRAM_BOT_TOKEN).trim(), log: deps.log }), chatId: route.chatId };
+}
+
+/** Streamer Pass applications (2026-12-26): the owner's decisions and the letters; `undefined` without the bucket. */
+export function applicationWorkOf(deps: Deps, overrides: Partial<ApplicationWorkDeps> = {}): ApplicationWork | undefined {
+  const bucket = applicationsBucketOf(deps);
+  if (!bucket) return undefined;
+  return createApplicationWork({
+    db: () => rightsDbOf(deps),
+    bucket: () => bucket,
+    streamers: streamersOf(deps),
+    mail: () => deps.mail,
+    siteUrl: () => String(deps.env.vars.T2F_SITE_URL ?? 'https://time2fest.com'),
+    alarm: deps.alarm,
+    log: deps.log,
+    ...overrides,
+  });
+}
+export function applicationBotOf(deps: Deps, overrides: Partial<ApplicationBotDeps> = {}): ApplicationBot | undefined {
+  const [work, live] = [overrides.work ?? applicationWorkOf(deps), deps.live];
+  if (!work || !live) return undefined;
+  const telegram = ownerTelegramOf(deps);
+  return createApplicationBot({ lease: live.lease, alarm: deps.alarm, ...(telegram ? { telegram } : {}), ...overrides, work });
+}
+
 /** The review worker of the process deps; the chat is the one of the alarms (`telegramRoute`). `overrides` is for tests. */
 export function streamsReviewOf(deps: Deps, overrides: Partial<ReviewWorkerDeps> = {}): ReviewWorker | undefined {
   const live = deps.live;
   if (!live?.statuses) return undefined;
-  const route = telegramRoute(deps.env.class, deps.env.vars, isLoopbackUrl);
-  const telegram =
-    'disabled' in route ? {} : { telegram: { api: createReviewTelegram({ apiBase: route.apiBase, token: String(deps.env.vars.T2F_TELEGRAM_BOT_TOKEN).trim(), log: deps.log }), chatId: route.chatId } };
-  return createReviewWorker({ ...reviewDepsOf(deps), lease: live.lease, adminUrl: reviewAdminUrl(deps), ...telegram, ...reviewJudgesOf(deps), ...overrides });
+  const telegram = ownerTelegramOf(deps);
+  return createReviewWorker({ ...reviewDepsOf(deps), lease: live.lease, adminUrl: reviewAdminUrl(deps), ...(telegram ? { telegram } : {}), ...reviewJudgesOf(deps), ...overrides });
 }
 
-/** The review tickers of one process (SPEC-21b): the pass and the long poll of the owner's taps. Failures: code only. */
+/**
+ * The owner's Telegram with buttons in one process: the stream review (SPEC-21b), the Streamer Pass applications
+ * (2026-12-26) and the ONE long poll of the taps of both. Each works without the other: the poll belongs to the review when
+ * there is one, else it is a poller of its own (a site without the stream search). Failures: code only.
+ */
 export function startStreamsReview(deps: Deps): Ticker | undefined {
-  const worker = streamsReviewOf(deps);
-  if (!worker) return undefined;
+  const bot = applicationBotOf(deps);
+  const handlers: TapHandler[] = bot ? [bot] : [];
+  const worker = streamsReviewOf(deps, { taps: handlers });
+  if (!worker) return bot ? startApplicationsAlone(deps, bot) : undefined;
   const onError = (err: unknown) => {
     const code = typeof err === 'object' && err !== null ? (err as { code?: unknown }).code : undefined;
     deps.alarm.raise({ level: 'log', source: 'live', code: 'review_tick_failed', details: { pgCode: typeof code === 'string' ? code : 'unknown' } });
   };
   const pass = startTicker({ tick: () => worker.tick(), onError, intervalMs: REVIEW_PASS_MS });
   const poll = startTicker({ tick: () => worker.poll(), onError, intervalMs: 1_000 });
+  const applications = bot ? startApplicationsTicker(deps, bot) : undefined;
   return {
     async stop() {
+      bot?.stop();
       await worker.release().catch(() => {});
-      await Promise.all([pass.stop(), poll.stop()]);
+      await Promise.all([pass.stop(), poll.stop(), applications?.stop()]);
+    },
+  };
+}
+
+const applicationsFailed = (deps: Deps) => (err: unknown) => {
+  const code = typeof err === 'object' && err !== null ? (err as { code?: unknown }).code : undefined;
+  deps.alarm.raise({ level: 'log', source: 'streamers', code: 'streamers/applications-tick-failed', details: { pgCode: typeof code === 'string' ? code : 'unknown' } });
+};
+const startApplicationsTicker = (deps: Deps, bot: ApplicationBot): Ticker => startTicker({ tick: () => bot.tick(), onError: applicationsFailed(deps), intervalMs: APPLICATIONS_TICK_MS });
+
+function startApplicationsAlone(deps: Deps, bot: ApplicationBot): Ticker {
+  const lease = (deps.live as NonNullable<Deps['live']>).lease;
+  const telegram = ownerTelegramOf(deps);
+  const abort = new AbortController();
+  const sleep = (ms: number) => new Promise<void>((res) => void setTimeout(res, ms).unref?.());
+  const applications = startApplicationsTicker(deps, bot);
+  const poll = telegram && startTicker({ tick: createTapPoller({ telegram, lease, alarm: deps.alarm, handlers: [bot], signal: abort.signal, sleep }), onError: applicationsFailed(deps), intervalMs: 1_000 });
+  return {
+    async stop() {
+      bot.stop();
+      abort.abort();
+      await Promise.all([applications.stop(), poll?.stop()]);
+      await lease.release(TELEGRAM_LEASE).catch(() => {});
     },
   };
 }
