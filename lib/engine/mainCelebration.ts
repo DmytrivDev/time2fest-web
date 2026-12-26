@@ -11,6 +11,7 @@
  */
 import type { Dataset, Ms, StreamChain, StreamSource } from '@/lib/data/types';
 import { sourceStatus } from './sourceStatus';
+import { awaitsStart } from './startedFirst';
 
 /** Головне святкування в ланцюжку події (`kind: 'main'`); немає — `null`. */
 export function mainSourceOf(chain: StreamChain | undefined | null): StreamSource | null {
@@ -25,10 +26,10 @@ export function knownStart(src: Pick<StreamSource, 'startsAt'> | { startsAt?: st
   return Number.isFinite(at) && at > now ? at : null;
 }
 
-/** Головне джерело йде (за даними): «наживо» чи «можливо», як у вибору джерела плеєра. */
+/** Головне джерело йде (за даними); таке, що лише мало початись (`awaitsStart`), — ні. */
 export function isMainLive(src: StreamSource, now: Ms): boolean {
   const st = sourceStatus(src, now);
-  return st === 'live' || st === 'possible';
+  return (st === 'live' || st === 'possible') && !awaitsStart(src, now);
 }
 
 /** Чи йде зараз наживо хоч одна трансляція поясу (подій з тією самою північчю). */

@@ -3,6 +3,7 @@ import { hasStreamNow, sortForStrip, withStatus } from '@/lib/live/eventCards';
 import { buildDataset } from '@/lib/data/build';
 import type { StreamsFile } from '@/lib/data/types';
 import { isMainLive, knownStart, mainCardStream, mainLiveLine, mainSourceOf, zoneHasLive, type MainLiveLineInput } from '@/lib/engine/mainCelebration';
+import { START_CHECK_MS } from '@/lib/engine/startedFirst';
 import { nowNextItems } from '@/lib/live/homeData';
 import { selectSource } from '@/lib/player/chain';
 import { MIN, miniSchedule, PARIS_MIDNIGHT, SEC, source } from '../fixtures/data';
@@ -41,9 +42,11 @@ describe('головне святкування: час початку (2026-11-
     expect(selectSource({ ...ctx, sources: [mainUnknown] })).toEqual({ kind: 'countdown-scene' });
   });
 
-  it('відомий початок настав — наживо сам (відео вмикається саме)', () => {
+  it('відомий початок настав — чекаємо підтвердження сервера, далі віримо розкладу (2026-12-26)', () => {
     expect(isMainLive(mainKnown, MAIN_AT - SEC)).toBe(false);
-    expect(isMainLive(mainKnown, MAIN_AT)).toBe(true);
+    expect(isMainLive(mainKnown, MAIN_AT)).toBe(false);
+    expect(isMainLive({ ...mainKnown, status: 'live', isLive: true }, MAIN_AT)).toBe(true);
+    expect(isMainLive(mainKnown, MAIN_AT + START_CHECK_MS)).toBe(true);
   });
 });
 
@@ -107,7 +110,7 @@ describe('«Зараз і далі»: картка головного святк
 describe('рядок «Головне святкування почалось · Перемкнути»', () => {
   const live = { ...mainKnown, startsAt: iso(MAIN_AT) };
   const base: MainLiveLineInput = {
-    now: MAIN_AT + MIN,
+    now: MAIN_AT + START_CHECK_MS,
     main: { eventId: 'evt_paris_2027', source: live },
     midnightMs: PARIS_MIDNIGHT,
     playing: { eventId: 'evt_berlin_2027', sourceId: 'src_berlin_cam', midnightMs: PARIS_MIDNIGHT },

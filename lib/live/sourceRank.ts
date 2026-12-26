@@ -6,6 +6,7 @@
  */
 import type { Ms, StreamChain, StreamSource } from '@/lib/data/types';
 import { isPlayable, sourceStatus } from '@/lib/engine/sourceStatus';
+import { awaitsStart, firstStarted } from '@/lib/engine/startedFirst';
 
 export const RESERVE_TV_ORDER = 500;
 export const WEBCAM_ORDER = 1_000;
@@ -26,7 +27,7 @@ const byOrder = (a: StreamSource, b: StreamSource) => a.order - b.order;
  */
 export function leadingSource(chain: StreamChain | undefined | null, now: Ms): StreamSource | null {
   const all = (chain?.sources ?? []).filter((s) => sourceTier(s) === 'celebration').sort(byOrder);
-  return all.find((s) => isPlayable(s, now)) ?? all.find((s) => sourceStatus(s, now) === 'expected') ?? all[0] ?? null;
+  return firstStarted(all.filter((s) => isPlayable(s, now)), now) ?? all.find((s) => sourceStatus(s, now) === 'expected') ?? all[0] ?? null;
 }
 
 /** Місто трансляції поза розкладом: у країні їх до трьох (рішення власника 2026-12-25); `null` — місто самої події. */
@@ -87,9 +88,9 @@ export function partyChain(chain: StreamChain, now: Ms, facebookConsent: boolean
 /** Найкраще, що подія може показати в режимі вечірки зараз. */
 export function partyRankOfChain(chain: StreamChain | undefined, now: Ms, facebookConsent: boolean): PartyRank {
   let best: PartyRank = PARTY_SCENE;
-  for (const s of chain?.sources ?? []) {
-    if (s.platform === 'facebook' && !facebookConsent) continue;
-    if (!isPlayable(s, now)) continue;
+  const playable = (chain?.sources ?? []).filter((s) => (facebookConsent || s.platform !== 'facebook') && isPlayable(s, now));
+  const started = playable.filter((s) => !awaitsStart(s, now));
+  for (const s of started.length ? started : playable) {
     const r = partyRank(s, chain, now);
     if (r < best) best = r;
   }

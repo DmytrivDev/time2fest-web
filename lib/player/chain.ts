@@ -2,6 +2,7 @@
  * Ланцюжок запасних джерел (data-model.md 1.5, research.md 3, contracts/ui-events.md).
  * Чисті функції: нічого не емітують і не читають годинник — `now` приходить в аргументі.
  */
+import { firstStarted } from '@/lib/engine/startedFirst';
 import { isFacebookVideoUrl } from './facebook';
 import type {
   ChainSelection,
@@ -74,13 +75,13 @@ function sorted(sources: readonly PlayerSource[]): PlayerSource[] {
 }
 
 /**
- * Вибір джерела: перше придатне за `order`; Facebook без згоди пропускається,
+ * Вибір джерела: перше придатне за `order`, що справді йде (`startedFirst`), інакше перше придатне; Facebook без згоди пропускається,
  * якщо є інше придатне джерело; якщо воно єдине — `facebook-consent`; нічого — `countdown-scene`.
  */
 export function selectSource(ctx: ChainContext): ChainSelection {
   const failed = new Set(ctx.failed);
   const candidates = sorted(ctx.sources).filter((s) => !failed.has(s.id) && isPlayable(s, ctx.now));
-  const usable = candidates.find((s) => s.platform !== 'facebook' || ctx.facebookConsent);
+  const usable = firstStarted(candidates.filter((s) => s.platform !== 'facebook' || ctx.facebookConsent), ctx.now);
   if (usable) return { kind: 'source', source: usable, index: usable.order };
   const facebook = candidates.find((s) => s.platform === 'facebook');
   if (facebook) return { kind: 'facebook-consent', source: facebook, index: facebook.order };

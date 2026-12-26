@@ -201,9 +201,10 @@ describe('вебкамера-резерв і трансляція, що запі
   const late = yt('main', 0, { status: 'expected', isLive: false, startsAt: at });
   const cam = yt('cam', 1000);
 
-  it('до початку головної грає камера, з початку - головна', () => {
+  it('до початку головної грає камера, з підтвердженого початку - головна', () => {
     expect(selectSource(ctx([cam, late], { now: Date.parse(at) - 1 }))).toMatchObject({ kind: 'source', source: { id: 'cam' } });
-    expect(selectSource(ctx([cam, late], { now: Date.parse(at) }))).toMatchObject({ kind: 'source', source: { id: 'main' } });
+    expect(selectSource(ctx([cam, late], { now: Date.parse(at) }))).toMatchObject({ kind: 'source', source: { id: 'cam' } });
+    expect(selectSource(ctx([cam, yt('main', 0, { startsAt: at })], { now: Date.parse(at) }))).toMatchObject({ kind: 'source', source: { id: 'main' } });
   });
 
   it('головна не почалась вчасно → камера; щойно сервер каже «наживо» → знову головна', () => {

@@ -176,7 +176,7 @@ export function RoomWindowPlayer({
       if (stallRef.current === w) stallRef.current = null;
     };
   }, [handleBreak]);
-  const stall = useMemo<StallWatch>(() => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear() }), []);
+  const stall = useMemo<StallWatch>(() => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear(), buffering: () => stallRef.current?.buffering(), paused: () => stallRef.current?.paused() }), []);
 
   /** Старт відтворення — лише після дії людини (`started`): грає без звуку, звук — якщо це вікно зі звуком. */
   const startPlayback = useCallback(
@@ -230,7 +230,9 @@ export function RoomWindowPlayer({
           if (handle && live.current.started) startPlayback(handle);
         },
         onStateChange: (state) => {
-          if (state === YTState.PLAYING || state === YTState.BUFFERING || state === YTState.PAUSED || state === YTState.ENDED) stall.clear();
+          if (state === YTState.PLAYING || state === YTState.ENDED) stall.clear();
+          else if (state === YTState.BUFFERING) stall.buffering();
+          else if (state === YTState.PAUSED) stall.paused();
           if (state === YTState.PLAYING) setShownId(live.current.videoId);
           if (state === YTState.ENDED) handleBreak({ type: 'ended' });
         },

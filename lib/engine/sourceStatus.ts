@@ -1,5 +1,6 @@
 import type { Ms, StreamChain, StreamSource } from '@/lib/data/types';
 import { isFacebookVideoUrl } from '@/lib/player/facebook';
+import { firstStarted } from './startedFirst';
 
 export type SourceStatus = 'live' | 'expected' | 'possible' | 'none';
 
@@ -26,11 +27,11 @@ export function isPlayable(src: StreamSource, now: Ms): boolean {
   return s === 'live' || s === 'possible';
 }
 
-/** Перше придатне джерело за `order` (основне → запасні). */
+/** Перше придатне джерело за `order` (основне → запасні); те, що справді йде, — перед тим, що лише мало початись. */
 export function firstPlayableSource(chain: StreamChain | undefined, now: Ms): StreamSource | null {
   if (!chain) return null;
   const sorted = [...chain.sources].sort((a, b) => a.order - b.order);
-  return sorted.find((s) => isPlayable(s, now)) ?? null;
+  return firstStarted(sorted.filter((s) => isPlayable(s, now)), now) ?? null;
 }
 
 const RANK: Record<SourceStatus, number> = { live: 3, possible: 2, expected: 1, none: 0 };

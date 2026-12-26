@@ -14,6 +14,7 @@ import { advanceChain, consentEventFor, facebookSelected, retryStarted, selectSo
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from './sceneAhead';
+import { awaitsStart } from '@/lib/engine/startedFirst';
 import { createStallWatch, type StallWatch } from './stall';
 import { shouldReport } from './sourceErrors';
 import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from './youtubeApi';
@@ -169,7 +170,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!chain) return '';
     return chain.sources
       .filter((s) => s.startsAt !== undefined && Date.parse(s.startsAt) <= clockNow)
-      .map((s) => s.id)
+      .map((s) => (awaitsStart(s, clockNow) ? `${s.id}?` : s.id))
       .join('|');
   }, [chain, clockNow]);
 
@@ -269,7 +270,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     };
   }, [handleBreak]);
   const stall = useMemo<StallWatch>(
-    () => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear() }),
+    () => ({ arm: () => stallRef.current?.arm(), clear: () => stallRef.current?.clear(), buffering: () => stallRef.current?.buffering(), paused: () => stallRef.current?.paused() }),
     [],
   );
 
@@ -318,7 +319,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             handleRef.current?.pause();
             return;
           }
-          if (state === YTState.PLAYING || state === YTState.BUFFERING || state === YTState.PAUSED || state === YTState.ENDED) stall.clear();
+          if (state === YTState.PLAYING || state === YTState.ENDED) stall.clear();
+          else if (state === YTState.BUFFERING) stall.buffering();
+          else if (state === YTState.PAUSED) stall.paused();
           if (state === YTState.PLAYING) setStatus('playing');
           else if (state === YTState.PAUSED) setStatus('paused');
           else if (state === YTState.ENDED) handleBreak({ type: 'ended' });

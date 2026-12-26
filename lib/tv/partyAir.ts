@@ -5,7 +5,7 @@
  */
 import type { Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
 import { airSlots, pickSlotEvent, type AirSchedule, type AirState } from '@/lib/engine/currentAirEvent';
-import { isPlayable } from '@/lib/engine/sourceStatus';
+import { firstPlayableSource } from '@/lib/engine/sourceStatus';
 import { partyChain, partyRankOfChain } from '@/lib/live/sourceRank';
 import { toRuntime } from '@time2fest/rules/time';
 
@@ -26,7 +26,7 @@ export function pickPartyEvent(
   const ranked: Chains = new Map(pool.flatMap((e) => (chains.has(e.id) ? [[e.id, partyChain(chains.get(e.id)!, now, facebookConsent)] as const] : [])));
   const pick = pickSlotEvent(now, pool, countriesByIso, ranked, faceId);
   if (!pick) return null;
-  const top = ranked.get(pick.event.id)?.sources.find((s) => isPlayable(s, now));
+  const top = firstPlayableSource(ranked.get(pick.event.id), now);
   return { ...pick, source: top ? (chains.get(pick.event.id)?.sources.find((s) => s.id === top.id) ?? null) : null };
 }
 
