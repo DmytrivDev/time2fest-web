@@ -4,7 +4,7 @@
 // - Повтор (той самий канал чи пошта) дає ту саму відповідь, нового запису немає: дописуємо в `also` наявної заявки.
 // - Проти сміття: лише зі своєї сторінки, приховане поле, 20 спроб на адресу за добу UTC, не більше 1000 заявок разом.
 // - IP не зберігаємо: лише добовий відбиток (HMAC із датою), який крон прибирає після півночі UTC. У журнали нічого не йде.
-import { APPLY_ALSO_MAX, APPLY_KEEP_DAYS, APPLY_KEYS, APPLY_LOCALES, APPLY_TRAP, applyChannelKey, checkApply, type StoredApplication } from '../../../packages/contracts/src/streamerApply';
+import { APPLY_ALSO_MAX, APPLY_KEEP_DAYS, APPLY_KEYS, APPLY_LOCALES, APPLY_TRAP, applyChannelKey, checkApply, cleanApplyUtm, type StoredApplication } from '../../../packages/contracts/src/streamerApply';
 import { opsBucketOf, type EdgeEnv } from './env';
 import { unavailable } from './responses';
 
@@ -85,10 +85,10 @@ async function remember({ bucket, prefix }: Store, id: string, next: StoredAppli
     const cur = await bucket.get(key);
     if (!cur) return false;
     const app = JSON.parse(await cur.text()) as StoredApplication;
-    const { channelUrl, platform, name, channelName, email, at } = next;
+    const { channelUrl, platform, name, channelName, email, at, utm } = next;
     const known = [app, ...(app.also ?? [])].some((a) => a.channelUrl === channelUrl && a.email === email);
     if (known || (app.also?.length ?? 0) >= APPLY_ALSO_MAX) return true;
-    const value = JSON.stringify({ ...app, also: [...(app.also ?? []), { at, channelUrl, platform, name, channelName, email }] });
+    const value = JSON.stringify({ ...app, also: [...(app.also ?? []), { at, channelUrl, platform, name, channelName, email, ...(utm ? { utm } : {}) }] });
     if ((await bucket.put(key, value, { ...optionsOf(app.at), onlyIf: { etagMatches: cur.etag } })) !== null) return true;
   }
   return true;
@@ -132,7 +132,8 @@ export async function streamerApply(req: Request, env: EdgeEnv, url: URL, now: n
     if (!(await admit(store, day, who))) return refuse(429, 'rate_limited');
     const id = (await sha256(applyChannelKey(checked.value.channelUrl))).slice(0, 32);
     const locale = APPLY_LOCALES.find((l) => l === body.locale) ?? 'en';
-    return (await save(store, { id, at: now, locale, ...checked.value })) ? accepted() : refuse(429, 'rate_limited');
+    const utm = cleanApplyUtm(body.utm);
+    return (await save(store, { id, at: now, locale, ...(utm ? { utm } : {}), ...checked.value })) ? accepted() : refuse(429, 'rate_limited');
   } catch {
     return unavailable();
   }

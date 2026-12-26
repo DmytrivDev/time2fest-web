@@ -163,13 +163,20 @@ describe('import chains', { timeout: 300_000 }, () => {
     expect(rows.length).toBeGreaterThan(IDS.length + 90);
     const all = await liveOf(deps).store.sources();
     const cams = new Map<string, number>();
-    for (const s of all.filter((x) => x.order >= RESERVE_ORDER)) cams.set(s.eventId, (cams.get(s.eventId) ?? 0) + 1);
+    for (const s of all.filter((x) => x.order >= RESERVE_ORDER)) cams.set(`${s.eventId} ${s.city?.key ?? ''}`, (cams.get(`${s.eventId} ${s.city?.key ?? ''}`) ?? 0) + 1);
     expect(Math.max(...cams.values())).toBe(LIVE_DEFAULTS.webcamsPerCity);
     const tv = all.filter((x) => WORLD_IDS.includes(x.sourceId) && x.order >= TV_ORDER && x.order < RESERVE_ORDER).map((x) => x.eventId);
     expect(tv.length).toBeGreaterThan(20);
     expect(new Set(tv).size).toBe(tv.length);
     const again = await run(true, true);
     expect(again.lines).toEqual(expect.arrayContaining(['add: 0', 'change: 0']));
+
+    // A row stored before the file knew the camera's own city gets it with the next import.
+    const cape = all.find((s) => s.city?.key === 'za:cape-town');
+    expect(cape?.name).toMatch(/^Кейптаун · /);
+    await payload.update({ collection: 'stream-sources', where: { sourceId: { equals: cape!.sourceId } }, data: { city: null }, overrideAccess: true, context: { ...IMPORT_CONTEXT, t2fInternal: true } });
+    expect((await run(true, true)).lines).toEqual(expect.arrayContaining(['add: 0', 'change: 1']));
+    expect((await one(cape!.sourceId)).city).toEqual(cape!.city);
     await wipe();
   });
 

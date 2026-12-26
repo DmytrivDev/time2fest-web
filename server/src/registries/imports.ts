@@ -58,6 +58,7 @@ export const importRegistry: readonly ImportRow[] = [
       const { code, lines } = await importChains(
         {
           live: liveOf(ctx.deps).store,
+          events: liveOf(ctx.deps).events,
           sources: createPayloadLiveImportStore({ payload: payloadOf(ctx.deps), clock: ctx.deps.clock }),
           publisher: eventsOf(ctx.deps).publisher,
           journal: createPayloadJournal(() => false),

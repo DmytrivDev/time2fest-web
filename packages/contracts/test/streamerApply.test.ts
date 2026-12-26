@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyChannelKey, applyPlatformOf, checkApply, cleanApplyChannel } from '../src/index';
+import { applyChannelKey, applyPlatformOf, applyUtmOf, checkApply, cleanApplyChannel, cleanApplyUtm } from '../src/index';
 
 describe('Streamer Pass application', () => {
   it.each([
@@ -32,6 +32,14 @@ describe('Streamer Pass application', () => {
     expect(key('facebook.com/profile.php?id=1')).not.toBe(key('facebook.com/profile.php?id=2'));
     expect(key('youtube.com/channel/UCa')).not.toBe(key('youtube.com/channel/UCb'));
     expect(key('youtube.com/channel/UCa')).not.toBe(key('youtube.com/channel/UCA'));
+  });
+
+  it('keeps the four valid utm values and drops the rest without a refusal', () => {
+    expect(applyUtmOf('?utm_source=meta&utm_medium=paid&utm_campaign=streamers_nye27&utm_content=streamer-reel&utm_term=x&fbclid=y')).toEqual({ source: 'meta', medium: 'paid', campaign: 'streamers_nye27', content: 'streamer-reel' });
+    expect(applyUtmOf('?utm_source=a%20b&utm_medium=&utm_campaign=ok.1&utm_content=%3Cb%3E')).toEqual({ campaign: 'ok.1' });
+    expect(applyUtmOf('')).toBeUndefined();
+    expect(cleanApplyUtm({ source: 'x'.repeat(65), medium: 'x'.repeat(64), campaign: 5, term: 'x' })).toEqual({ medium: 'x'.repeat(64) });
+    for (const bad of [undefined, null, 'meta', 7, [], {}]) expect(cleanApplyUtm(bad)).toBeUndefined();
   });
 
   it('names what is wrong in every field and cleans the rest', () => {

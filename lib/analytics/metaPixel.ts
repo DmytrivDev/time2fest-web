@@ -3,7 +3,7 @@
  * - Loaded only on the production host (time2fest.com), only after the "marketing" cookie category is granted, and never
  *   while the browser sends a privacy signal (Global Privacy Control or Do Not Track). `MetaPixelLoader` drives it.
  * - Browser events: PageView (every page, client-side navigations included), ViewContent (pass page), InitiateCheckout
- *   (the click that starts a pass checkout, buy or gift). The purchase itself happens on Creem's hosted page, so the
+ *   (the click that starts a pass checkout, buy or gift), Lead (an accepted application on `/apply/`). The purchase itself happens on Creem's hosted page, so the
  *   server sends `Purchase` through the Conversions API from the Creem webhook (`server/src/payments/metaCapi.ts`) —
  *   only for buyers who granted "marketing" when they started the checkout (`marketingStartFields`).
  * - Automatic configuration (button-click and page-metadata scraping) and automatic history PageViews are off: we send
@@ -182,6 +182,21 @@ export function isPassPath(pathname: string): boolean {
 /** InitiateCheckout on the click that starts the pass checkout; `eventId` = the checkout's client id. */
 export function trackMetaInitiateCheckout(eventId: string, value: number, currency: string, gift: boolean): void {
   metaTrack('InitiateCheckout', { ...META_PASS, value, currency, num_items: 1, ...(gift ? { content_category: 'gift' } : {}) }, eventId);
+}
+
+let streamerLeadDone = false;
+
+/** Lead: the first accepted Streamer Pass application of this page load. Nothing about the person or the channel. */
+export function trackMetaStreamerLead(): void {
+  if (streamerLeadDone) return;
+  streamerLeadDone = true;
+  const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  metaTrack('Lead', { content_name: 'Streamer Pass application' }, id);
+}
+
+/** Test hook. */
+export function resetStreamerLead(): void {
+  streamerLeadDone = false;
 }
 
 /** What `POST /api/checkout` carries for the Conversions API (field present = marketing consent at checkout start). */

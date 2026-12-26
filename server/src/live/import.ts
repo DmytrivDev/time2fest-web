@@ -13,18 +13,21 @@ import { z } from 'zod';
 import type { Journal } from '../audit/ports';
 import type { EventPublisher } from '../events/ports';
 import { activeSourceCount } from '../domain/live/candidates';
-import { classOf, shareOf, type PlacedSource, type PlaceShares } from '../domain/live/placeLimits';
+import { groupOf, placeFor, type PlacedSource } from '../domain/live/placeLimits';
 import { WEBCAM_KIND } from '../domain/live/autopilot';
 import { LIVE_DEFAULTS, RESERVE_ORDER, type LiveConfig } from '../domain/live/config';
+import type { LiveEvent } from '../domain/live/moment';
 import type { Clock } from '../ports';
 import { LIVE_CHANGED_TOPIC, type LiveChangedPayload } from './poller';
 import { listed } from './importChannels';
-import type { ImportedSource, LiveImportStore, LiveStore, StoredImportSource } from './ports';
+import type { ImportedSource, LiveEventSource, LiveImportStore, LiveStore, StoredImportSource } from './ports';
 
 export const CHAINS_IMPORT_ACTION = 'live.import';
 export const STREAMS_FILE = 'streams.json';
 /** Ordinary 24/7 TV and cameras of the world, with the orders of their tiers; may be absent. */
 export const WORLD_STREAMS_FILE = 'streams-world.json';
+/** `hiddenReason` of a stored source whose real city has no place in its country. */
+export const NO_PLACE_REASON = 'no-place: its city is beyond the limit of the country';
 
 const StreamsFileSchema = z.object({ chains: z.array(StreamChainSchema) });
 
@@ -50,6 +53,8 @@ export interface ChainsImportResult {
 
 export interface ChainsImportPorts {
   live: LiveStore;
+  /** The catalog: which events are one country at one midnight. Absent = every event stands alone. */
+  events?: LiveEventSource;
   sources: LiveImportStore;
   publisher: EventPublisher;
   journal: Journal;
@@ -81,6 +86,7 @@ export function chainsFromData(raw: unknown): ImportedSource[] {
         kind: s.kind,
         name: s.title.uk,
         order: s.kind === WEBCAM_KIND && s.order < RESERVE_ORDER ? RESERVE_ORDER + s.order : s.order,
+        city: s.city ?? null,
         status: s.status,
         startsAt: ms(s.startsAt),
         embeddable: s.embeddable,
@@ -91,22 +97,45 @@ export function chainsFromData(raw: unknown): ImportedSource[] {
   return [...out.values()].sort((a, b) => (a.sourceId < b.sourceId ? -1 : a.sourceId > b.sourceId ? 1 : 0));
 }
 
-/** The rows that find a place in the city of their event (`placeLimits.ts`), the first of each class: what an empty database takes. */
-export function fitPlaces(rows: readonly ImportedSource[], cfg: PlaceShares = LIVE_DEFAULTS): ImportedSource[] {
-  const taken = new Map<string, number>();
+type ShareConfig = Pick<LiveConfig, 'citiesPerCountry' | 'mainPerCity' | 'tvPerCity' | 'webcamsPerCity'>;
+
+/**
+ * Has the country of `r` a free place for it beside `there` (`placeLimits.ts`: three cities, and in each one main stream,
+ * one TV and two cameras)? An import only fills what is free: nothing leaves for it.
+ */
+function hasPlace(r: ImportedSource, there: readonly PlacedSource[], events: readonly LiveEvent[], cfg: ShareConfig): boolean {
+  // An event the catalog does not know, or hides, stands alone.
+  const known = events.some((e) => e.eventId === r.eventId && !e.hidden);
+  const all: readonly LiveEvent[] = known ? events : [{ eventId: r.eventId, zoneId: '', moment: 0, nonMidnight: false, hidden: false }];
+  const group = new Set(groupOf(all, r.eventId).map((e) => e.eventId));
+  const near = there.filter((s) => group.has(s.eventId));
+  // A city the import has hidden still holds its place for `placeFor`: more of its streams must not come in through it.
+  const others = new Set(near.flatMap((s) => (s.city && s.city.key !== r.city?.key && !s.dead && !s.hidden ? [s.city.key] : [])));
+  if (r.city && group.size + others.size >= cfg.citiesPerCountry) return false;
+  const place = placeFor(
+    { eventId: r.eventId, city: r.city ? { key: r.city.key, pop: 0 } : null, order: r.order },
+    near,
+    { events: all, byHand: new Set(), population: () => 0, now: 0, cfg: { ...cfg, mainFreezeMs: 0 } },
+  );
+  return place.ok && place.out.length === 0;
+}
+
+const placed = ({ sourceId, eventId, videoId, order, city }: ImportedSource): PlacedSource => ({ sourceId, eventId, videoId, order, city });
+
+/** The rows that find a place in their city (`hasPlace`), the first of each class: what an empty database takes. */
+export function fitPlaces(rows: readonly ImportedSource[], events: readonly LiveEvent[] = [], cfg: ShareConfig = LIVE_DEFAULTS): ImportedSource[] {
+  const there: PlacedSource[] = [];
   const fits = new Set<string>();
   for (const r of [...rows].sort((a, b) => a.order - b.order)) {
-    const key = `${r.eventId} ${classOf(r.order)}`;
-    const n = taken.get(key) ?? 0;
-    if (r.videoId && n >= shareOf(r.order, cfg)) continue;
-    if (r.videoId) taken.set(key, n + 1);
+    if (r.videoId && !hasPlace(r, there, events, cfg)) continue;
+    there.push(placed(r));
     fits.add(r.sourceId);
   }
   return rows.filter((r) => fits.has(r.sourceId));
 }
 
-const staticKey = (s: Pick<StoredImportSource, 'eventId' | 'platform' | 'videoId' | 'kind' | 'name' | 'order'>): string =>
-  JSON.stringify([s.eventId, s.platform, s.videoId, s.kind, s.name, s.order]);
+const staticKey = (s: Pick<StoredImportSource, 'eventId' | 'platform' | 'videoId' | 'kind' | 'name' | 'order' | 'city'>): string =>
+  JSON.stringify([s.eventId, s.platform, s.videoId, s.kind, s.name, s.order, s.city ? [s.city.key, s.city.name.uk, s.city.name.en, s.city.name.es, s.city.name.fr] : null]);
 
 const videoKey = (s: Pick<ImportedSource, 'eventId' | 'videoId'>): string => `${s.eventId} ${s.videoId}`;
 
@@ -147,29 +176,39 @@ export function mergeChains(first: readonly ImportedSource[], second: readonly I
  * The ceilings against the stored sources with the added and changed rows in place (an added row is active when it has a
  * video; a changed one keeps its stored dead / hidden flags); only events the import writes are checked. `full` = the
  * events beyond `maxSourcesPerEvent` (AC-23): the import is refused. An added row without a free place in its
- * city (`placeLimits.ts`: one main stream, one TV, two cameras) is only left out (`leftOut`): the next import takes it when
- * one before it is gone. The rows of the first file, checked by hand, take their places first.
+ * city or country (`hasPlace`) is only left out (`leftOut`): the next import takes it when one before it is gone. A stored
+ * row that moves to another city or event asks for its place anew; without one it is hidden (`takenOff`), not shown under
+ * a wrong name. The rows of the first file, checked by hand, take their places first.
  */
-async function ceilings(live: LiveStore, plan: ChainsPlan, cfg: LiveConfig, first: ReadonlySet<string>): Promise<{ full: string[]; leftOut: Set<string> }> {
+async function ceilings(ports: ChainsImportPorts, plan: ChainsPlan, cfg: LiveConfig, first: ReadonlySet<string>): Promise<{ full: string[]; leftOut: Set<string>; takenOff: Set<string> }> {
   const written = plan.entries.filter((e) => e.group === 'add' || e.group === 'change');
   const leftOut = new Set<string>();
-  if (written.length === 0) return { full: [], leftOut };
+  const takenOff = new Set<string>();
+  if (written.length === 0) return { full: [], leftOut, takenOff };
+  const events = ports.events ? await ports.events.events() : [];
   const eventIds = [...new Set(written.map((e) => e.source.eventId))].sort();
-  const stored = await live.sources({ eventIds });
-  const bySource = new Map<string, PlacedSource>(stored.map((s) => [s.sourceId, s]));
-  // Changed rows first: a new one sees them all.
-  const rank = (e: ChainsPlanEntry) => (e.group === 'add' ? (first.has(e.source.sourceId) ? 1 : 2) : 0);
-  for (const { group, source } of [...written].sort((a, b) => rank(a) - rank(b) || a.source.order - b.source.order)) {
-    const own = [...bySource.values()].filter((s) => s.eventId === source.eventId && !s.city);
-    const peers = own.filter((s) => classOf(s.order) === classOf(source.order) && !!s.videoId && !s.dead);
-    if (group === 'add' && !!source.videoId && peers.length >= shareOf(source.order, cfg)) {
-      leftOut.add(source.sourceId);
+  const near = [...new Set(eventIds.flatMap((id) => [id, ...groupOf(events, id).map((e) => e.eventId)]))];
+  const bySource = new Map<string, PlacedSource>();
+  const before = new Map((await ports.live.sources({ sourceIds: written.map((e) => e.source.sourceId) })).map((s) => [s.sourceId, s]));
+  for (const s of await ports.live.sources({ eventIds: near })) bySource.set(s.sourceId, s);
+  const moves = (e: ChainsPlanEntry): boolean => {
+    const have = before.get(e.source.sourceId);
+    return e.group === 'change' && !!have && (have.eventId !== e.source.eventId || (have.city?.key ?? null) !== (e.source.city?.key ?? null));
+  };
+  // A moving row leaves its old place first; then the unmoved ones, the moving ones and the new ones, which see them all.
+  const rank = (e: ChainsPlanEntry) => (e.group === 'add' ? (first.has(e.source.sourceId) ? 2 : 3) : moves(e) ? 1 : 0);
+  for (const e of written) if (moves(e)) bySource.delete(e.source.sourceId);
+  for (const e of [...written].sort((a, b) => rank(a) - rank(b) || a.source.order - b.source.order)) {
+    const { source } = e;
+    const have = before.get(source.sourceId);
+    const row: PlacedSource = { ...have, ...placed(source) };
+    if (rank(e) > 0 && source.videoId && !have?.dead && !have?.hidden && !hasPlace(source, [...bySource.values()], events, cfg)) {
+      (e.group === 'add' ? leftOut : takenOff).add(source.sourceId);
       continue;
     }
-    const { sourceId, eventId, videoId, order } = source;
-    bySource.set(sourceId, { ...bySource.get(sourceId), sourceId, eventId, videoId, order });
+    bySource.set(source.sourceId, row);
   }
-  return { full: eventIds.filter((eventId) => activeSourceCount([...bySource.values()].filter((s) => s.eventId === eventId)) > cfg.maxSourcesPerEvent), leftOut };
+  return { full: eventIds.filter((eventId) => activeSourceCount([...bySource.values()].filter((s) => s.eventId === eventId)) > cfg.maxSourcesPerEvent), leftOut, takenOff };
 }
 
 export async function importChains(ports: ChainsImportPorts, run: { apply: boolean; readSource(file: string): unknown }): Promise<ChainsImportResult> {
@@ -195,13 +234,16 @@ export async function importChains(ports: ChainsImportPorts, run: { apply: boole
   }
   const stored = await ports.sources.read();
   let plan = planChains(rows, stored);
+  let off = new Set<string>();
   if (ports.cfg) {
-    const { full, leftOut } = await ceilings(ports.live, plan, ports.cfg, first);
+    const { full, leftOut, takenOff } = await ceilings(ports, plan, ports.cfg, first);
+    off = takenOff;
     if (full.length) return { code: 1, lines: full.map((eventId) => `chain-full: ${eventId}`), plan };
     if (leftOut.size) {
       plan = planChains(rows.filter((r) => !leftOut.has(r.sourceId)), stored);
       notes.push(`left out, the place has enough TV or cameras: ${leftOut.size}`);
     }
+    if (off.size) notes.push(`hidden, no place for their real city: ${off.size}`, ...listed([...off].map((id) => `stream-sources/${id}`)));
   }
   const lines = [...notes, ...chainsReportLines(plan)];
   if (!run.apply) return { code: 0, lines: ['dry run: nothing is written', ...lines], plan };
@@ -213,6 +255,7 @@ export async function importChains(ports: ChainsImportPorts, run: { apply: boole
       for (const e of plan.entries) {
         if (e.group === 'add') await ports.sources.add(tx, e.source);
         else if (e.group === 'change') await ports.sources.change(tx, e.source);
+        if (off.has(e.source.sourceId)) await ports.live.editSource(tx, e.source.sourceId, { hidden: true, hiddenReason: NO_PLACE_REASON });
       }
       const next = await ports.live.bumpVersion(tx);
       await ports.journal.append(tx, {
@@ -224,7 +267,10 @@ export async function importChains(ports: ChainsImportPorts, run: { apply: boole
         after: { ...plan.counts },
         revertOf: null,
       });
-      const eventIds = [...new Set(plan.entries.filter((e) => e.group === 'add' || e.group === 'change').map((e) => e.source.eventId))].sort();
+      const written = plan.entries.filter((e) => e.group === 'add' || e.group === 'change').map((e) => e.source);
+      const ids = new Set(written.map((x) => x.sourceId));
+      // A moved source leaves its old event: both have changed.
+      const eventIds = [...new Set([...written, ...stored.filter((x) => ids.has(x.sourceId))].map((x) => x.eventId))].sort();
       const payload: LiveChangedPayload = { version: next, eventIds };
       await ports.publisher.publish(tx, LIVE_CHANGED_TOPIC, payload);
       return next;

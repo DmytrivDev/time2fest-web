@@ -128,6 +128,8 @@ export function streamCityOf(v: unknown): StreamCity | null {
   return r.success ? r.data : null;
 }
 
+const cityJson = (city: StreamCity | null): string | null => (city ? JSON.stringify(city) : null);
+
 function toSource(row: Record<string, unknown>): LiveSource {
   const platform = String(row.platform);
   const override = str(row.override);
@@ -327,7 +329,7 @@ export function createPayloadLiveImportStore(deps: PayloadLiveDeps): LiveImportS
   return {
     async read() {
       const { rows } = await (await drizzleOf(deps.payload)).execute(sql`
-        SELECT "source_id", "event_id", "platform", "video_id", "kind", "name", "order"::text AS "order", "override", "admin_edited_at"
+        SELECT "source_id", "event_id", "platform", "video_id", "kind", "name", "order"::text AS "order", "city", "override", "admin_edited_at"
         FROM "stream_sources" ORDER BY "source_id"`);
       return rows.map((r) => ({
         sourceId: String(r.source_id),
@@ -337,22 +339,24 @@ export function createPayloadLiveImportStore(deps: PayloadLiveDeps): LiveImportS
         kind: str(r.kind) ?? '',
         name: str(r.name) ?? '',
         order: Number(r.order) || 0,
+        city: streamCityOf(r.city),
         protected: r.admin_edited_at !== null && r.admin_edited_at !== undefined ? true : r.override !== null && r.override !== undefined,
       }));
     },
     async add(tx, s: ImportedSource) {
       const at = nowIso();
       await (await sessionOf(tx)).execute(sql`
-        INSERT INTO "stream_sources" ("source_id", "event_id", "platform", "video_id", "kind", "name", "order", "starts_at", "status", "embeddable",
+        INSERT INTO "stream_sources" ("source_id", "event_id", "platform", "video_id", "kind", "name", "order", "city", "starts_at", "status", "embeddable",
           "last_checked", "hidden", "dead", "long_news", "updated_at", "created_at")
-        VALUES (${s.sourceId}, ${s.eventId}, ${s.platform}::"enum_stream_sources_platform", ${s.videoId}, ${s.kind}, ${s.name}, ${s.order}::numeric,
+        VALUES (${s.sourceId}, ${s.eventId}, ${s.platform}::"enum_stream_sources_platform", ${s.videoId}, ${s.kind}, ${s.name}, ${s.order}::numeric, ${cityJson(s.city)}::jsonb,
           ${iso(s.startsAt)}::timestamptz, ${s.status}, ${s.embeddable}::boolean, ${iso(s.lastChecked)}::timestamptz, false, false, false,
           ${at}::timestamptz, ${at}::timestamptz)`);
     },
     async change(tx, s: ImportedSource) {
       await (await sessionOf(tx)).execute(sql`
         UPDATE "stream_sources" SET "event_id" = ${s.eventId}, "platform" = ${s.platform}::"enum_stream_sources_platform", "video_id" = ${s.videoId},
-          "kind" = ${s.kind}, "name" = ${s.name}, "order" = ${s.order}::numeric, "updated_at" = ${nowIso()}::timestamptz
+          "kind" = ${s.kind}, "name" = ${s.name}, "order" = ${s.order}::numeric, "city" = ${cityJson(s.city)}::jsonb,
+          "updated_at" = ${nowIso()}::timestamptz
         WHERE "source_id" = ${s.sourceId}`);
     },
   };

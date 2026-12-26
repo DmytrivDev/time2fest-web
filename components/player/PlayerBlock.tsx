@@ -59,7 +59,7 @@ import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useNow } from '@/lib/time/TimeProvider';
 import { farAhead, sceneStatusOf, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { PlayerSlot } from './PlayerSlot';
-import { streamTitleOf } from '@/lib/live/streamTitle';
+import { ownCityOf, streamTitleOf } from '@/lib/live/streamTitle';
 
 export type VideoAreaKind = 'video' | 'facebook' | 'loading' | 'countdown-scene' | 'expected-scene' | 'facebook-consent' | 'waiting';
 
@@ -394,7 +394,7 @@ export function PlayerBlock({
     : { muted: area.muted, available: area.kind === 'video', ...(area.kind === 'facebook' ? { reason: t('soundFacebook') } : {}), onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
   const barSound = <BarSound {...sound} />;
   // «Поділитися» — іконка в підписі (п. 16): те саме вікно, що в «⋯»; адреса — сторінка країни поточної події.
-  const share = useShareStream({ href: current?.href ?? null, place: mode === 'remote' ? (title ?? '') : (current?.city?.name.uk ?? '') });
+  const share = useShareStream({ href: current?.href ?? null, place: mode === 'remote' ? (title ?? '') : ((playingHere ? ownCityOf(playing.source) : undefined) ?? current?.city?.name.uk ?? '') });
   // Підказка про штамп — остання хвилина відліку до півночі події плеєра, поки штампа за неї немає.
   const stamped = useHasStamp(current?.event.id);
   const r1 = phase?.row1Right;

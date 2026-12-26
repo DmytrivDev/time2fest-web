@@ -41,7 +41,7 @@ La suite de cette politique décrit toutes les données traitées par le site : 
 | Messages du chat, réactions et réponses | lorsque vous écrivez | oui, dans le salon |
 | Chaîne de streamer : nom, lien et image ; indication que vous êtes sur le site | si vous avez le Pass Streamer et avez rempli ces champs | oui ; votre navigateur réduit l’image, nous ne recevons pas l’original |
 | Invitation de streamer : pseudo public et lien de la chaîne, issus de sources ouvertes | lorsque nous préparons un cadeau pour vous | le pseudo et le nom de la chaîne sont visibles par toute personne ayant le lien d’invitation |
-| Demande de Pass Streamer : votre nom, adresse e-mail, nom et lien de la chaîne, l’heure et la langue | lorsque vous demandez un Pass Streamer | non |
+| Demande de Pass Streamer : votre nom, adresse e-mail, nom et lien de la chaîne, l’heure, la langue et la publicité qui vous a amené | lorsque vous demandez un Pass Streamer | non |
 | Signalements que vous envoyez, et interdictions | lorsque vous signalez ou faites l’objet d’une interdiction | non |
 | Tampons de passeport, « parcours », notes, programme, notifications, réglages | lorsque vous utilisez ces fonctionnalités | le « parcours » des détenteurs du Pass est public ; le reste est privé |
 | Signaux de présence | tant que le salon d’un pays est ouvert autour de son minuit, pour attribuer un tampon | non, temporaires |

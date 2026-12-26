@@ -41,7 +41,7 @@ El resto de esta política describe todos los datos que trata el sitio: los que 
 | Mensajes del chat, reacciones y respuestas | cuando escribe | sí, en la sala |
 | Canal de streamer: nombre, enlace e imagen; señal de que está ahora en el sitio | si tiene el Pase de streamer y ha rellenado estos campos | sí; su navegador reduce la imagen y no recibimos el original |
 | Invitación de streamer: apodo público y enlace al canal, de fuentes abiertas | cuando preparamos un regalo para usted | el apodo y el nombre del canal los ve quien tenga el enlace de la invitación |
-| Solicitud del Pase de streamer: su nombre, correo electrónico, nombre y enlace del canal, la hora y el idioma | cuando solicita un Pase de streamer | no |
+| Solicitud del Pase de streamer: su nombre, correo electrónico, nombre y enlace del canal, la hora, el idioma y el anuncio desde el que llegó | cuando solicita un Pase de streamer | no |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
 | Sellos de pasaporte, «ruta», valoraciones, calendario, notificaciones, ajustes | cuando usa estas funciones | la «ruta» de los titulares del Pase es pública; el resto es privado |
 | Señales de presencia | mientras la sala de un país está abierta en torno a su medianoche, para otorgar un sello | no, temporal |

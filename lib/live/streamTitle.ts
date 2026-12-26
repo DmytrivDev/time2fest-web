@@ -67,6 +67,11 @@ export function localStreamTitle(source: TitledSource, locale: Locale, dict: Str
   return city ? `${city}${SEPARATOR}${tail}` : tail;
 }
 
+/** Власне місто трансляції (поза розкладом) мовою збірки; `undefined` — місто самої події. */
+export function ownCityOf(source: Pick<StreamSource, 'city'> | null | undefined): string | undefined {
+  return source?.city?.name[SITE_LOCALE];
+}
+
 let siteDict: StreamTitleDict | null = null;
 
 /** Назва трансляції мовою збірки (для коду поза React і для компонентів). */

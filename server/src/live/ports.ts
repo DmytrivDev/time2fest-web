@@ -175,6 +175,8 @@ export interface ImportedSource {
   kind: string;
   name: string;
   order: number;
+  /** A city outside the catalog the source films (`placeLimits.ts`); `null` = the event's own. */
+  city: StreamCity | null;
   /** Initial poller fields: written on add only, never on change. */
   status: string | null;
   startsAt: number | null;
@@ -194,7 +196,7 @@ export interface StoredImportSource extends Omit<ImportedSource, 'status' | 'sta
 export interface LiveImportStore {
   read(): Promise<StoredImportSource[]>;
   add(tx: Tx, source: ImportedSource): Promise<void>;
-  /** Writes only the static fields (event, platform, video, kind, name, order). */
+  /** Writes only the static fields (event, platform, video, kind, name, order, city). */
   change(tx: Tx, source: ImportedSource): Promise<void>;
 }
 

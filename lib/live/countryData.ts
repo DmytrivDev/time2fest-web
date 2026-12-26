@@ -11,7 +11,7 @@ import { defaultCountryZone, eventStatus } from '@time2fest/rules/time';
 import { sourceStatus } from '@/lib/engine/sourceStatus';
 // Чистий модуль (той самий `countryHref`, що перевидає BroadcastController): без плеєра й шва в графі імпортів.
 import { countryHref } from '@/lib/live/countryHref';
-import { streamTitleOf } from '@/lib/live/streamTitle';
+import { ownCityOf, streamTitleOf } from '@/lib/live/streamTitle';
 
 /** Місто-столиця для країн з кількома поясами (у даних столиці немає; решта країн має один пояс). */
 export const CAPITAL_CITY: Readonly<Record<string, string>> = {
@@ -86,6 +86,8 @@ export interface StreamRowData {
   countryName: string;
   /** «Париж · Ейфелева вежа» (`StreamSource.title.uk`). */
   title: string;
+  /** Місто трансляції, коли воно не місто події (Кейптаун у події Йоганнесбурга). */
+  ownCity?: string;
   /** Тип джерела: основне святкування / вебкамера / ТБ. */
   kind: StreamSource['kind'];
   celebrationType: CelebrationType;
@@ -116,6 +118,7 @@ export function streamRows(data: Dataset, events: readonly ScheduledEvent[], now
         flagCode: country?.flagCode ?? event.countryIso,
         countryName: country?.name.uk ?? event.countryIso,
         title: streamTitleOf(src),
+        ...(src.city ? { ownCity: ownCityOf(src) } : {}),
         kind: src.kind,
         celebrationType: event.type,
         status: recording ? 'recording' : st,

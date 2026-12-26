@@ -26,6 +26,27 @@ export const APPLY_FIELDS = ['channel', 'name', 'channelName', 'email'] as const
 export type ApplyField = (typeof APPLY_FIELDS)[number];
 export type ApplyInput = Record<ApplyField, string>;
 
+/** Which ad brought the person: `utm_*` of the page address, only these four. Optional and never a reason to refuse. */
+export const APPLY_UTM = ['source', 'medium', 'campaign', 'content'] as const;
+export type ApplyUtm = Partial<Record<(typeof APPLY_UTM)[number], string>>;
+
+/** Keeps the valid values and silently drops the rest; `undefined` - nothing is left. */
+export function cleanApplyUtm(x: unknown): ApplyUtm | undefined {
+  if (typeof x !== 'object' || x === null) return undefined;
+  const out: ApplyUtm = {};
+  for (const k of APPLY_UTM) {
+    const v = (x as Record<string, unknown>)[k];
+    if (typeof v === 'string' && /^[A-Za-z0-9._-]{1,64}$/.test(v)) out[k] = v;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+/** The same from the query string of the page (`?utm_source=...`). */
+export function applyUtmOf(search: string): ApplyUtm | undefined {
+  const q = new URLSearchParams(search);
+  return cleanApplyUtm(Object.fromEntries(APPLY_UTM.map((k) => [k, q.get(`utm_${k}`)])));
+}
+
 export interface ApplyClean {
   channelUrl: string;
   platform: ApplyPlatform;
@@ -129,8 +150,9 @@ export interface StoredApplication extends ApplyClean {
   /** Epoch ms. */
   at: number;
   locale: ApplyLocale;
+  utm?: ApplyUtm;
   /** Later applications for the same channel or from the same address (at most `APPLY_ALSO_MAX`): the owner sees them, the sender does not. */
-  also?: ({ at: number } & ApplyClean)[];
+  also?: ({ at: number; utm?: ApplyUtm } & ApplyClean)[];
 }
 export const APPLY_ALSO_MAX = 3;
 /** Under the environment prefix of the bucket. */

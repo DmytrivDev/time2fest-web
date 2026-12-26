@@ -37,6 +37,7 @@ import { Skeleton } from '@/components/primitives/Skeleton';
 import { useLiveData, useStreamChains } from '@/lib/api/hooks/live';
 import { getData } from '@/lib/data/load';
 import { isPastStatus } from '@/lib/live/eventCards';
+import { ownCityOf } from '@/lib/live/streamTitle';
 import { festProgress } from '@/lib/live/homeData';
 import { useBroadcast, type AirPlace } from '@/lib/player/BroadcastController';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
@@ -244,8 +245,10 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
     [actionFor, watch, eventId],
   );
 
-  const city = (watching ?? current)?.city?.name.uk;
   const headPlace = watching ?? current;
+  const selection = useOptionalPlayer()?.selection;
+  const playingId = selection && selection.kind !== 'countdown-scene' ? selection.source.id : watching?.sourceId;
+  const city = ownCityOf(data.chainsByEventId.get(headPlace?.event.id ?? '')?.sources.find((x) => x.id === playingId)) ?? headPlace?.city?.name.uk;
   // Обране людиною грає одразу; автопілот вмикає трансляцію за 30 хв до півночі місця.
   const stream = !!watching || (air?.view === 'stream' && !sceneAheadOfEvent(headPlace?.event.id, now));
   const headLabel = !stream && headPlace ? quietLabel(headPlace.event.countryIso, headPlace.event.zoneId, headPlace.event.midnightMs, now) : 'countdown';

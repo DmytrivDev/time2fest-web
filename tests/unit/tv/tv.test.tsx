@@ -7,6 +7,8 @@ import { sidebarMode } from '@/components/tv/TvSidebar';
 import { TvStampCard } from '@/components/tv/TvStampCard';
 import { placeholderShortCode, shareShortUrl, shareUrl } from '@/lib/config/site';
 import { getData } from '@/lib/data/load';
+import { TvNearest } from '@/components/tv/TvPanels';
+import type { StreamRowData } from '@/lib/live/countryData';
 import { filterTimeline, nearestLive, remainingFest, tvTimeline, zoneLiveRows } from '@/lib/tv/tvData';
 import { pickNext } from '@/lib/tv/useRemoteKeys';
 import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
@@ -189,6 +191,15 @@ describe('компоненти ТВ', () => {
     renderWithApp(<TvStampCard eventId="evt_london_2027" city="Лондон" countryName="Велика Британія" flagCode="GB" illustrationId="gb-postcard" />);
     expect(document.querySelector('[data-stamp="tv"]')).not.toBeNull();
     expect(document.querySelector('[data-first-row], [data-row="first-row"]')).toBeNull();
+  });
+
+  it('TvNearest: камера іншого міста — під своєю назвою, інакше місто події', () => {
+    const row = { id: 's', eventId: 'evt_johannesburg_2027', countryIso: 'ZA', flagCode: 'ZA', countryName: 'ПАР', title: 'Кейптаун · Signal Hill', kind: 'webcam', celebrationType: 'countdown-only', status: 'live', midnightMs: LONDON, href: '/', hasReplay: false } as StreamRowData;
+    const { unmount } = renderWithApp(<TvNearest row={{ ...row, ownCity: 'Кейптаун' }} onWatch={() => {}} />);
+    expect(screen.getByText(/^Кейптаун · /)).toBeInTheDocument();
+    unmount();
+    renderWithApp(<TvNearest row={row} onWatch={() => {}} />);
+    expect(screen.getByText(/^Йоганнесбург · /)).toBeInTheDocument();
   });
 
   it('TvKeyHints: підказка клавіш', () => {

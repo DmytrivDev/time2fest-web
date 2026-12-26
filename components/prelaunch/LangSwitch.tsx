@@ -11,11 +11,11 @@ import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
 import { LOCALE_NAMES, type Locale } from '@/i18n/locales';
 import { LANG_KEY, rememberLocale } from '@/lib/i18n/langMemory';
-import { LangPathContext, useLocaleLinks } from '@/lib/i18n/localeLinks';
+import { keepApplyQuery, LangPathContext, useLocaleLinks } from '@/lib/i18n/localeLinks';
 import { trackLanguageSwitch } from '@/lib/analytics/track';
 import s from './site.module.css';
 
-export { LANG_KEY, rememberLocale, LangPathContext, useLocaleLinks };
+export { keepApplyQuery, LANG_KEY, rememberLocale, LangPathContext, useLocaleLinks };
 
 export function LangSwitch({ locale, className }: { locale: Locale; className?: string }) {
   const t = useTranslations('prelaunch.header');
@@ -74,7 +74,8 @@ export function LangSwitch({ locale, className }: { locale: Locale; className?: 
                 lang={l.locale}
                 aria-current={l.locale === locale ? 'true' : undefined}
                 className={s.langItem}
-                onClick={() => {
+                onClick={(e) => {
+                  keepApplyQuery(e.currentTarget, l.href);
                   trackLanguageSwitch(l.locale, 'header-switch', locale);
                   rememberLocale(l.locale);
                 }}
