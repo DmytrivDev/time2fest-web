@@ -1738,7 +1738,7 @@
       "replaceSubPhone": "Elige una ventana",
       "promise": "Estate aquí a medianoche y llévate un sello en el pasaporte: {cities}",
       "currentTitle": "Transmisiones actuales",
-      "currentEmpty": "Ahora no hay transmisiones en este huso horario.",
+      "currentEmpty": "Ahora no hay transmisiones en esta zona horaria.",
       "added": "Añadida a la sala: {city}",
       "sharedPhone": "Se ha abierto una sala con {count} ventanas: el móvil muestra 2, el ordenador todas",
       "currentSub": "{zone} · medianoche a las {time} en tu hora local",
