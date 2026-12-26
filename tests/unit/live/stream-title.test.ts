@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import type { LocaleSources } from '@/lib/data/demoLocale';
 import type { ScheduleFile } from '@/lib/data/types';
 import { buildStreamTitleDict, localStreamTitle, STREAM_KIND_LABELS, streamTitleOf } from '@/lib/live/streamTitle';
+import { getData } from '@/lib/data/load';
+import { withCity } from '@/lib/live/withCity';
+import type { StreamChain } from '@/lib/data/types';
 import type { Locale } from '@/i18n/locales';
 
 const read = <T>(rel: string): T => JSON.parse(readFileSync(resolve(process.cwd(), rel), 'utf8')) as T;
@@ -89,4 +92,18 @@ describe('STREAM_KIND_LABELS = liveCards.eventCard.type у словниках', 
       expect(STREAM_KIND_LABELS[l]).toEqual({ main: type.main, webcam: type.webcam, tv: type.tv });
     });
   }
+});
+
+describe('withCity: трансляції, які сервер додав сам (SPEC-21b)', () => {
+  const chainOf = (uk: string, city?: unknown) => ({ eventId: 'evt_new-york_2027', sources: [{ ...src(uk), city }] }) as unknown as StreamChain;
+
+  it('назва каналу отримує місто події, і воно перекладається', () => {
+    const [source] = withCity(chainOf('EarthCam'), getData()).sources;
+    expect(source!.title.uk).toBe('Нью-Йорк · EarthCam');
+    expect(localStreamTitle(source!, 'es', dictOf('es'))).toBe('Nueva York · EarthCam');
+  });
+
+  it('назва з містом, власне місто й невідома подія - без змін, той самий об’єкт', () => {
+    for (const chain of [chainOf('Нью-Йорк · Таймс-сквер'), chainOf('betevé', { key: 'x', name: {} }), { ...chainOf('EarthCam'), eventId: 'evt_none' }]) expect(withCity(chain, getData())).toBe(chain);
+  });
 });

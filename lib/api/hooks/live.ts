@@ -19,6 +19,7 @@ import { buildSnapshot } from '../site/buildSnapshot';
 import { usePatchedData, useSiteState } from './site';
 import { getData } from '@/lib/data/load';
 import type { Dataset, StreamChain } from '@/lib/data/types';
+import { withCity } from '@/lib/live/withCity';
 
 type Chains = ReadonlyMap<string, StreamChain>;
 
@@ -30,6 +31,16 @@ function settle(next: Chains, current: Chains): Chains {
   if (next.size !== current.size) return next;
   for (const [id, chain] of next) if (current.get(id) !== chain) return next;
   return current;
+}
+
+/** Подія над ланцюжками; змінений ланцюжок отримує місто в назвах, як і відповідь сервера. */
+function applyEvent(chains: Chains, event: StreamEvent, version: number): ReturnType<typeof applyStreamEvent> {
+  const next = applyStreamEvent(chains, event, version);
+  const id = 'chain' in event ? event.chain.eventId : event.eventId;
+  const changed = next.chains.get(id);
+  if (!changed || changed === chains.get(id)) return next;
+  const named = withCity(changed, getData());
+  return named === changed ? next : { ...next, chains: new Map(next.chains).set(id, named) };
 }
 
 /**
@@ -53,10 +64,10 @@ export const streamChains: Resource<Chains> = createResource<Chains, StreamEvent
       let version = currentVersion();
       let chains = current;
       if (res.ok && res.value.version >= version) {
-        chains = settle(new Map<string, StreamChain>(res.value.chains.map((c) => [c.eventId, c])), current);
+        chains = settle(new Map<string, StreamChain>(res.value.chains.map((c) => [c.eventId, withCity(c, getData())])), current);
         version = res.value.version;
       }
-      for (const event of mine) ({ chains, version } = applyStreamEvent(chains, event, version));
+      for (const event of mine) ({ chains, version } = applyEvent(chains, event, version));
       // Відмова без подій — ресурс лишає останні дані, а без них хуки беруть ланцюжки збірки (AC-20).
       if (!res.ok && mine.length === 0) return res;
       appliedVersion = version;
@@ -68,7 +79,7 @@ export const streamChains: Resource<Chains> = createResource<Chains, StreamEvent
         else cb(event);
       }),
     reduce(data, event) {
-      const next = applyStreamEvent(data, event, appliedVersion);
+      const next = applyEvent(data, event, appliedVersion);
       appliedVersion = next.version;
       return next.chains;
     },
