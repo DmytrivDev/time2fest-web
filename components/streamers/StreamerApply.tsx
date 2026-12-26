@@ -92,6 +92,7 @@ export function StreamerApply({ media }: { media?: InviteMedia }) {
       <div className={s.side}>
         {sentTo !== null ? (
           <StateCard icon="tick" title={t('sentTitle')} text={t.rich('sentText', { email: sentTo, b: Bold })} data="apply-sent">
+            <p className={g.claimText} style={{ textWrap: 'pretty' }}>{t('sentHint')}</p>
             <NextLink href={path('home')} className={cn('t2f-focus', a.btn, a.coral)} style={{ marginTop: '1.25rem' }} data-action="home">
               {t('toHome')}
             </NextLink>

@@ -3884,6 +3884,7 @@
       "errLimited": "Demasiados intentos por hoy. Prueba mañana.",
       "sentTitle": "Solicitud recibida",
       "sentText": "Revisaremos tu canal. Si encaja, enviaremos un enlace personal a tu pase a <b>{email}</b>.",
+      "sentHint": "El correo llegará de info@time2fest.com. Si no lo ves, revisa Promociones y Spam.",
       "toHome": "Ver qué es Time2Fest",
       "metaTitle": "Solicita un pase de streamer gratis - Time2Fest"
     }

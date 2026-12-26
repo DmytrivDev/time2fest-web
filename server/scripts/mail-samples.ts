@@ -43,7 +43,7 @@ const LETTERS: Record<string, Maker> = {
   'streamer-approved': (locale) =>
     streamerApprovedMail({
       app: { id: `sample-${locale}`, name: 'Alex', channelName: 'Nova Plays', email: TO, locale },
-      link: streamerInviteLink(SITE, locale, 'ABCD2345'), siteUrl: SITE,
+      link: streamerInviteLink(SITE, locale, 'ABCD2345'),
     }),
   reminder: (locale) =>
     reminderMail({

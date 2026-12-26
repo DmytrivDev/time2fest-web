@@ -68,7 +68,10 @@ describe('streamerApproved mail', () => {
     expect(m.text).toContain(LINK);
     expect(m.html).toContain(`<html lang="${locale}"`);
     expect(m.html).toContain('Олена &lt;b&gt;$&amp;');
-    expect(m.html).toContain('<b>Nova &amp; Co</b>');
+    expect(m.html).toContain('Nova &amp; Co');
+    // Plain on purpose: a designed letter with a button and «free» goes to Gmail's Promotions.
+    expect(m.html).not.toMatch(/style=|<img|<table/);
+    expect(m.text).not.toMatch(/free|безплатн|gratis|gratuit/i);
     expect(m.html).toContain(`href="${LINK}"`);
     expect(`${m.subject}${m.text}${m.html}`).not.toMatch(/[—–]/);
     expect(`${m.text}${m.html}`).not.toMatch(/\{\w+\}/);

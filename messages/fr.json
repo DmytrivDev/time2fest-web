@@ -3884,6 +3884,7 @@
       "errLimited": "Trop de tentatives aujourd’hui. Réessaie demain.",
       "sentTitle": "Demande reçue",
       "sentText": "On va vérifier ta chaîne. Si elle convient, on enverra un lien personnel vers ton Pass à <b>{email}</b>.",
+      "sentHint": "L’e-mail viendra de info@time2fest.com. Si tu ne le vois pas, regarde dans Promotions et Spam.",
       "toHome": "Découvrir Time2Fest",
       "metaTitle": "Demande un Pass Streamer gratuit - Time2Fest"
     }

@@ -296,7 +296,7 @@ export function createApplicationWork(deps: ApplicationWorkDeps) {
         await db.query(`UPDATE streamer_application_work SET mail_state = NULL, mail_next_at = NULL, rev = rev + 1 WHERE id = $1`, [id]);
         return;
       }
-      message = streamerApprovedMail({ app, link: streamerInviteLink(deps.siteUrl(), app.locale, code), siteUrl: deps.siteUrl() });
+      message = streamerApprovedMail({ app, link: streamerInviteLink(deps.siteUrl(), app.locale, code) });
     } catch (err) {
       // Nothing was sent yet: the letter simply waits for the next pass.
       await db.query(`UPDATE streamer_application_work SET mail_state = 'due', mail_attempts = mail_attempts - 1, mail_next_at = $2 WHERE id = $1 AND mail_state = 'sending'`, [id, at + MIN]);

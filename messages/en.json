@@ -3881,6 +3881,7 @@
       "errLimited": "Too many attempts today. Try again tomorrow.",
       "sentTitle": "Application received",
       "sentText": "We will check your channel. If it fits, we will send a personal link to your pass to <b>{email}</b>.",
+      "sentHint": "The email comes from info@time2fest.com. If you do not see it, check Promotions and Spam.",
       "toHome": "See what Time2Fest is",
       "metaTitle": "Apply for a free Streamer Pass - Time2Fest"
     }
