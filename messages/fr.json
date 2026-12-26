@@ -1738,6 +1738,7 @@
       "replaceSubPhone": "Choisis une fenêtre",
       "promise": "Sois là à minuit : un tampon pour ton passeport : {cities}",
       "currentTitle": "Directs en cours",
+      "currentEmpty": "Aucun direct dans ce fuseau pour le moment.",
       "added": "Ajouté au salon : {city}",
       "sharedPhone": "Salon ouvert avec {count} fenêtres : un téléphone en affiche 2, un ordinateur toutes",
       "currentSub": "{zone} · minuit à {time} à ton heure",

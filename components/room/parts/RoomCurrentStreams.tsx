@@ -69,6 +69,7 @@ export function RoomCurrentStreams({
       onAddToRoom={(row) => onAdd({ sourceId: row.id, eventId: row.eventId })}
       showCountry
       phoneLimit={5}
+      emptyText={t('currentEmpty')}
       filter={{
         value: filter,
         onChange: onFilterChange,

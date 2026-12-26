@@ -1738,6 +1738,7 @@
       "replaceSubPhone": "Pick a window",
       "promise": "Be here at midnight — a stamp for your passport: {cities}",
       "currentTitle": "Current streams",
+      "currentEmpty": "No streams in this time zone right now.",
       "added": "Added to the room — {city}",
       "sharedPhone": "Opened a room with {count} windows — a phone shows 2, a computer shows all",
       "currentSub": "{zone} · midnight at {time} your time",

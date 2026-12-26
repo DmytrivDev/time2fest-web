@@ -34,7 +34,7 @@ export function RoomPreviewWindows({ data, now, phone }: { data: Dataset; now: n
                 slot,
                 title: `${country.name.uk} · ${city}`,
                 flagCode: country.flagCode,
-                status: 'live',
+                status: 'scene',
                 hasSound: false,
                 audible: false,
                 inSchedule: false,

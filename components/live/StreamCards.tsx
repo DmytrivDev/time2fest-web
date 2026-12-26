@@ -107,6 +107,8 @@ export interface StreamCardsProps {
   phoneLimit?: number;
   /** Приховані рядки — трансляції цієї країни, а не країни: «ще 7» замість «Ще 7 країн». */
   moreStreams?: boolean;
+  /** Порожній список без вибраного фільтра: порада «спробуй „Усі“» тут ні до чого. */
+  emptyText?: string;
   className?: string;
 }
 
@@ -400,6 +402,7 @@ export function StreamCards({
   lockedNotice,
   phoneLimit,
   moreStreams = false,
+  emptyText,
   className,
 }: StreamCardsProps) {
   const t = useTranslations('liveMap.panel');
@@ -517,7 +520,7 @@ export function StreamCards({
         />
       ) : null}
       {lockedNotice}
-      {total === 0 && !lockedNotice ? <p className={s.empty}>{tc('othersEmpty')}</p> : null}
+      {total === 0 && !lockedNotice ? <p className={s.empty}>{(filter?.value === 'all' && emptyText) || tc('othersEmpty')}</p> : null}
       <ul ref={ref} className={phone ? s.list : s.track} {...(lockedNotice ? { inert: true, 'aria-hidden': true, style: { opacity: 0.4, pointerEvents: 'none' as const } } : {})}>
         {shownRows.map(card)}
         {shownCountdown.map((c) => (

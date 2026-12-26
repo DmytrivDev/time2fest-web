@@ -30,6 +30,8 @@ describe('RoomPreviewWindows', () => {
     expect(container.querySelectorAll('[data-room-window]')).toHaveLength(4);
     expect(container.querySelector('iframe')).toBeNull();
     expect(container.textContent).toContain('Окленд');
+    // Сцена - не ефір: значка «Наживо» на вікні немає.
+    expect(container.textContent).not.toContain('Наживо');
   });
   it('телефон: 2 вікна', () => {
     const { container } = renderIt(true);
