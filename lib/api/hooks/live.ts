@@ -80,6 +80,12 @@ export function useStreamChains(): Chains {
   return useResource(streamChains).data ?? buildChains();
 }
 
+/** `true` — сервер уже відповів (або відмовив): джерел, яких немає в ланцюжках, чекати більше нема чого. */
+export function useStreamChainsSettled(): boolean {
+  const { status } = useResource(streamChains);
+  return status === 'ready' || status === 'error';
+}
+
 /** Ланцюжок однієї події; немає джерел — `undefined`. */
 export function useStreamChain(eventId: string | null | undefined): StreamChain | undefined {
   return useStreamChains().get(eventId ?? '');

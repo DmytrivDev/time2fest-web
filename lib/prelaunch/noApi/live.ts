@@ -15,6 +15,10 @@ export function useStreamChains(): Chains {
   return NO_CHAINS;
 }
 
+export function useStreamChainsSettled(): boolean {
+  return true;
+}
+
 export function useStreamChain(_eventId: string | null | undefined): StreamChain | undefined {
   return undefined;
 }

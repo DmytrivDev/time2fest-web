@@ -45,6 +45,13 @@ describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
     expect(localStreamTitle(src('Невідоме · Щось', 'main'), 'en', dictOf('en'))).toBe(STREAM_KIND_LABELS.en.main);
   });
 
+  it('власна назва латинкою лишається, тож дві камери міста не звуться однаково', () => {
+    for (const l of ['en', 'es', 'fr'] as const) {
+      expect(localStreamTitle(src('Нью-Йорк · ABC News Live', 'tv'), l, dictOf(l))).toMatch(/ · ABC News Live$/);
+      expect(localStreamTitle(src('EarthCam'), l, dictOf(l))).toBe('EarthCam');
+    }
+  });
+
   it('місто поза розкладом (`city` від сервера) — назва мовою сторінки, а не лише вид', () => {
     const s = { ...src('Вальпараїсо · Порт', 'main'), city: { key: 'cl:valparaiso', name: { uk: 'Вальпараїсо', en: 'Valparaiso', es: 'Valparaíso', fr: 'Valparaiso' } } };
     expect(localStreamTitle(s, 'es', dictOf('es'))).toBe(`Valparaíso · ${STREAM_KIND_LABELS.es.main}`);
@@ -55,7 +62,7 @@ describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
     type Row = { title: { uk: string }; kind: 'webcam' | 'tv'; city?: { key: string; name: Record<Locale, string> } };
     const world = read<{ chains: { eventId: string; sources: Row[] }[] }>('data/streams-world.json');
     const dallas = world.chains.find((c) => c.eventId === 'evt_dallas_2027')!.sources;
-    expect(dallas.map((s) => localStreamTitle(s, 'en', dictOf('en')))).toEqual(['Houston · Webcam', 'Houston · Webcam']);
+    expect(dallas.map((s) => localStreamTitle(s, 'en', dictOf('en')))).toEqual(['Houston · Houston Skyline from Upper Kirby', 'Houston · Downtown Houston Skyline over Buffalo Bayou']);
     const foreign = world.chains.flatMap((c) => c.sources).filter((s) => s.city);
     expect(foreign.length).toBeGreaterThan(30);
     for (const s of foreign) {

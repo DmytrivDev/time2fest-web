@@ -9,6 +9,7 @@ import type { EventFilterValue } from '@/components/live/EventFilter';
 import { ScheduleLockedBar } from '@/components/live/ScheduleLockedBar';
 import { StreamCards } from '@/components/live/StreamCards';
 import type { Dataset } from '@/lib/data/types';
+import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { formatClock, utcLabel } from '@/lib/i18n/time';
 import type { StreamRowData } from '@/lib/live/countryData';
 import { countryZoneEvents } from '@/lib/schedule/countryZone';
@@ -70,6 +71,7 @@ export function RoomCurrentStreams({
       showCountry
       phoneLimit={5}
       emptyText={t('currentEmpty')}
+      moreStreams={FULL_SITE_BUILD}
       filter={{
         value: filter,
         onChange: onFilterChange,

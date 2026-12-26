@@ -57,12 +57,19 @@ export function buildStreamTitleDict(schedule: ScheduleFile, src: LocaleSources,
   return { cities, landmarks, kinds };
 }
 
-/** Чиста: `<місто> · <пам’ятка>`; пам’ятки або її перекладу немає — `<місто> · <вид>`; міста немає — лише вид. */
+const CYRILLIC = /\p{Script=Cyrillic}/u;
+
+/**
+ * Чиста: `<місто> · <пам’ятка>`; власна назва латинкою (канал, камера: «Boston Harbor») — як є, без перекладу; української
+ * пам’ятки без перекладу не показуємо — `<місто> · <вид>`; міста немає — лише вид.
+ */
 export function localStreamTitle(source: TitledSource, locale: Locale, dict: StreamTitleDict): string {
   if (locale === 'uk') return source.title.uk;
   const [cityUk, ...rest] = source.title.uk.split(SEPARATOR);
   const city = source.city?.name[locale] ?? dict.cities[cityUk ?? ''];
-  const landmark = rest.length ? dict.landmarks[rest.join(SEPARATOR)] : undefined;
+  const own = rest.join(SEPARATOR);
+  if (!city && !CYRILLIC.test(source.title.uk)) return source.title.uk || dict.kinds[source.kind];
+  const landmark = own ? (dict.landmarks[own] ?? (CYRILLIC.test(own) ? undefined : own)) : undefined;
   const tail = landmark ?? dict.kinds[source.kind];
   return city ? `${city}${SEPARATOR}${tail}` : tail;
 }
