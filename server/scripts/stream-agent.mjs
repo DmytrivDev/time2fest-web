@@ -11,8 +11,9 @@
  * Reads ONLY T2F_STREAM_AGENT_BASE_URL, T2F_STREAM_AGENT_KEY, T2F_STREAM_AGENT_ACCESS_CLIENT_ID and
  * T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET from the environment. The values are never printed: a failure names the
  * variable, or the server's error code (reason, retryAfterMs), nothing else. Prints the JSON `value` of a good answer.
- * `T2F_STREAM_AGENT_AUTH=proxy` (Anthropic's cloud): the three secrets are neither needed nor read; the proxy of
- * HTTPS_PROXY adds them to the request. Node's fetch ignores that variable by itself, so the command starts itself again
+ * `T2F_STREAM_AGENT_AUTH=proxy` (Anthropic's cloud): the agent key is neither needed nor read; the proxy of
+ * HTTPS_PROXY adds it to the request (one secret per host). The two ACCESS values are sent when they are set: alone they
+ * open nothing. Node's fetch ignores that variable by itself, so the command starts itself again
  * with NODE_USE_ENV_PROXY=1, or uses curl on an older Node.
  * Exit codes: 0 ok, 1 refused or unreachable, 2 usage error or a missing variable.
  */
@@ -282,7 +283,7 @@ async function picture(argv, fetchImpl, io) {
   return 1;
 }
 
-/** The secrets are added by the proxy (Anthropic's cloud), this process never has them. */
+/** The agent key is added by the proxy (Anthropic's cloud), this process never has it. */
 export const isProxyAuth = (/** @type {Record<string, string | undefined>} */ env) => env.T2F_STREAM_AGENT_AUTH === 'proxy';
 
 /**
@@ -413,11 +414,9 @@ export async function main(argv, env, fetchImpl, io) {
   for (const [k, v] of Object.entries(req.query ?? {})) url.searchParams.set(k, v);
   /** @type {Record<string, string>} */
   const headers = { Accept: 'application/json' };
-  if (!proxy) {
-    headers.Authorization = `admins API-Key ${env.T2F_STREAM_AGENT_KEY}`;
-    headers['CF-Access-Client-Id'] = env.T2F_STREAM_AGENT_ACCESS_CLIENT_ID ?? '';
-    headers['CF-Access-Client-Secret'] = env.T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET ?? '';
-  }
+  if (!proxy) headers.Authorization = `admins API-Key ${env.T2F_STREAM_AGENT_KEY}`;
+  if (env.T2F_STREAM_AGENT_ACCESS_CLIENT_ID) headers['CF-Access-Client-Id'] = env.T2F_STREAM_AGENT_ACCESS_CLIENT_ID;
+  if (env.T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET) headers['CF-Access-Client-Secret'] = env.T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET;
   if (req.body) headers['Content-Type'] = 'application/json';
   try {
     const res = await fetchImpl(url, {

@@ -159,6 +159,9 @@ describe('agent client', () => {
     expect(q).toMatchObject({ code: 0, out: '{"items":[]}\n' });
     expect(q.calls[0]?.url).toBe('https://cms.example.test/cms-api/stream-agent/review-queue');
     expect(Object.keys(q.calls[0]?.init.headers ?? {})).toEqual(['Accept']);
+    // The gate pass of Cloudflare may be given as plain variables; the agent key never is.
+    const gate = await run(['review-queue'], { ...proxy, T2F_STREAM_AGENT_ACCESS_CLIENT_ID: 'id.access', T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET: 'pass' });
+    expect(gate.calls[0]?.init.headers).toEqual({ Accept: 'application/json', 'CF-Access-Client-Id': 'id.access', 'CF-Access-Client-Secret': 'pass' });
     expect((await run(['gaps', '--hours', '3'], proxy)).calls[0]?.url).toContain('/gaps?hours=3');
     const v = await run(['verdict', '--video', ID, '--verdict', 'fit', '--picture', 'frame', '--confidence', '0.9', '--shows', 'Площа'], proxy);
     expect(JSON.parse(String(v.calls[0]?.init.body))).toEqual({ videoId: ID, ...ANSWER });

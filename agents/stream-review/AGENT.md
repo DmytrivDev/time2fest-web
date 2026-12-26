@@ -6,7 +6,7 @@
 
 **Команди** - лише клієнт `node server/scripts/stream-agent.mjs`: `review-queue`, `picture`, `verdict`.
 
-**Змінні середовища** (лише назви): `T2F_STREAM_AGENT_BASE_URL` і ключі, як у `../stream-search/AGENT.md`. На сервері: `T2F_STREAM_REVIEW_FIRE_URL`, `T2F_STREAM_REVIEW_FIRE_TOKEN`.
+**Змінні середовища** (лише назви): `T2F_STREAM_AGENT_BASE_URL`, `T2F_STREAM_AGENT_AUTH=proxy`, `T2F_STREAM_AGENT_ACCESS_CLIENT_ID`, `T2F_STREAM_AGENT_ACCESS_CLIENT_SECRET`. Ключ агента - не змінна, а секрет мережі середовища (заголовок `Authorization`, префікс `admins API-Key`, лише для хоста адмінки): сесія його не бачить. На сервері: `T2F_STREAM_REVIEW_FIRE_URL`, `T2F_STREAM_REVIEW_FIRE_TOKEN`.
 
 **Мережа середовища:** наш сервер і `i.ytimg.com`, більше нічого. Підключення (пошта, диск, чат) від завдання від'єднати.
 
