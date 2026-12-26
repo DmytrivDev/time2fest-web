@@ -158,6 +158,8 @@ export function CountryEvents({
             countdown={nbCountdown}
             filter={{ value: nbFilter, onChange: changeNbFilter, scheduleLocked: !hasPass, scheduleCount: nbScheduleCount }}
             phoneLimit={5}
+            // У списку трансляції, а не країни (у Франції їх кілька): «Ще 54 країни» для поясу з 44 - неправда.
+            moreStreams={FULL_SITE_BUILD}
             currentStreamId={countdown ? null : currentStreamId}
             currentRow={currentRow}
             onSelect={select}
