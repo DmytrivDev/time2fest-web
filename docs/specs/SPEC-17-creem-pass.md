@@ -52,7 +52,7 @@ Supersedes: none
 - **[А15] Пошта:** пошта паса — з нашої форми (FR-PAY-03); пошту з події Creem (`customer.email`) записуємо окремо як `providerEmail`; квитанцію (чек) надсилає Creem; наші власні листи — про автоповернення (FR-PAY-19, AC-48) і лист-підтвердження згод після покупки (В16, AC-63), шаблони в `server/src/mail/templates/`, клас `other`, id листа детермінований з id замовлення. → AC-7, AC-48, AC-63
 - **[А16] Тримач паса:** увійшов — `{account}`; гість — `{device, paymentEmail}` (FR-ID-08); приєднання — наявний `attachOnSignIn` (SPEC-11). → AC-17
 - **[А17] Сигнал збою Creem:** тайм-аут, мережа, 5xx, `429`, `401/403` (ключ), нерозбірна відповідь наших викликів і провал перевірки справності — `GET /v1/products/<pass product>` кожні 60 с; `400/404` на дані з запиту не рахуються. → AC-34
-- **[А18] Перебір карток:** Creem не повідомляє про відмови карток, тож сигнал FR-PAY-20 — сплеск стартів від нових суб'єктів (типово 20 за 10 хв) або сплеск замовлень, що спливли без оплати (типово 10 за 10 хв). → AC-39
+- **[А18] Перебір карток:** Creem не повідомляє про відмови карток, тож сигнал FR-PAY-20 — сплеск стартів від нових суб'єктів (типово 200 за 10 хв; до 2026-12-26 - 20) або сплеск замовлень, що спливли без оплати (типово 10 за 10 хв). → AC-39
 - **[А19] Статус для акаунта — через особистий канал** з префіксом від сервера (SPEC-16 [А15]), подія `order`; гість і передстартовий сайт — лише опитування 1 → 2 → 5 с до 2 хв (`useOrderReturn`). → AC-27
 - **[А20] Контракт `checkout` переїжджає в `packages/contracts`** (`checkout.ts`, `checkout.schemas.ts`, `checkoutGuard.ts`) без гілки тосту: `Product = {kind:'pass'}`, без `Order.gift`, `Order.toast`, причин `banned`, `toasts-closed`, `tier-off`, `countries`; додано `consent` у старт. Це навмисна недодавальна зміна (В1). → AC-1
 - **[А21] Товари:** `import products` читає файл відповідності `ключ → id товару Creem` (лише ключ `pass` і запасні під ним), перевіряє кожен товар `GET /v1/products/{id}` (USD, `onetime`, `tax_mode: inclusive`, `active`) і пише в каталог; справжній адаптер `ProductCatalog` читає каталог, а не Creem на кожен запит. → AC-41, AC-42
@@ -228,8 +228,8 @@ Verify: integration — test clock: healthy 5 min → `payments:true`, one `auto
 **AC-37 [server]** WHILE пауза `manual`, the server shall не знімати її автоматикою.
 Verify: integration — owner pause, then 10 min healthy → still `payments:false`.
 
-**AC-38 [server]** WHEN сигнал перебору карток [А18] перевищено (новий суб'єкт — за [А25]), the server shall підняти тривогу `payments/card-testing` (`page`) і на 1 год посилити `checkout-start` для нових суб'єктів і за добовим відбитком IP (типово 1 за 10 хв).
-Verify: integration — 20 starts from new subjects in 10 min → alarm, the 21st new subject's second start → 429; after 1 h of test clock the normal limit returns; an existing buyer is not throttled.
+**AC-38 [server]** WHEN сигнал перебору карток [А18] перевищено (новий суб'єкт — за [А25]), the server shall підняти тривогу `payments/card-testing` (`page`) і на 1 год посилити `checkout-start` для нових суб'єктів і за добовим відбитком IP (типово 5 за 10 хв; до 2026-12-26 - 1).
+Verify: integration — 200 starts from new subjects in 10 min → alarm, the next new subject's sixth start in 10 min → 429; after 1 h of test clock the normal limit returns; an existing buyer is not throttled.
 
 ### Звірка (FR-PAY-16)
 

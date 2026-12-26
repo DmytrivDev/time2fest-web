@@ -10,7 +10,7 @@ describe('payments rate limits', () => {
     ['checkout-start-day', 20, 86_400_000, ['subject'], 'fail-closed'],
     ['checkout-start-ip', 10, 60_000, [], 'fail-closed'],
     ['checkout-start-ip-day', 50, 86_400_000, [], 'fail-closed'],
-    ['checkout-start-tight', 1, 600_000, ['subject', 'ipDay'], 'fail-closed'],
+    ['checkout-start-tight', 5, 600_000, ['subject', 'ipDay'], 'fail-closed'],
     ['creem-webhook', 600, 60_000, ['ipDay'], 'memory'],
     ['orders-read', 60, 60_000, ['subject'], 'memory'],
     ['notif-list', 120, 60_000, ['subject', 'device'], 'memory'],

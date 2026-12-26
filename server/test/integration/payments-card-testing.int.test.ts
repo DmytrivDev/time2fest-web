@@ -1,17 +1,18 @@
 /**
  * SPEC-17 W27 — the card-testing guard over the fake Creem (AC-38, [А18], [А25], [П-9]):
- * - 20 starts by new subjects in 10 min → one `payments/card-testing` (`page`) and the guard up for 1 h;
- * - while up, a new subject gets 1 start per 10 min (by subject and by `ipDay`): the 21st subject's second start and
+ * - 200 starts by new subjects in 10 min → one `payments/card-testing` (`page`) and the guard up for 1 h;
+ * - while up, a new subject gets 5 starts per 10 min (by subject and by `ipDay`): the next subject's sixth start and
  *   another new subject on the same `ipDay` → `rate_limited`; more starts raise no second alarm;
  * - an existing buyer (an order older than 10 min) is never throttled;
  * - +1 h on the server clock → normal again; 10 orders expired unpaid also raise the guard;
- * - through `POST /api/checkout`: the second start of a new account while up → 429.
+ * - through `POST /api/checkout`: a new account that used its five starts while up → 429.
  * The service is driven with its server clock set by the test (`now`). Since SPEC-19 AC-22 every buyer is an account
  * with a verified email: each test subject is a `users` row inserted on its first start.
  */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cardTestingOf, paymentsDepsOf } from '../../src/endpoints/deps';
+import { STARTS_THRESHOLD } from '../../src/payments/cardTesting';
 import { createPaymentsService } from '../../src/payments/service';
 import type { AlarmInput } from '../../src/ports';
 import { testEmail } from '../support/testEmail';
@@ -84,36 +85,40 @@ afterAll(async () => {
 });
 
 describe('card testing (AC-38)', () => {
-  it('20 new-subject starts → one alarm + 1 h tightening of new subjects; an existing buyer is not throttled; +1 h → normal', async () => {
+  it('200 new-subject starts → one alarm + 1 h tightening of new subjects; an existing buyer is not throttled; +1 h → normal', async () => {
     const t0 = Date.now();
     // An existing buyer: an order created 11 min before the burst.
     const buyer = newWho();
     expect((await start(buyer, t0 - 11 * MIN)).ok).toBe(true);
 
-    for (let i = 0; i < 19; i++) expect((await start(newWho(), t0 + i)).ok).toBe(true);
+    expect(STARTS_THRESHOLD).toBe(200);
+    // The burst itself goes straight to the guard: 198 whole starts would only make the test slow.
+    expect((await start(newWho(), t0)).ok).toBe(true);
+    for (let i = 0; i < 198; i++) {
+      const w = newWho();
+      expect((await guard().admit({ ...w, accountId: w.subject }, t0 + 1)).ok).toBe(true);
+    }
     expect(cardAlarms()).toHaveLength(0);
     expect(await guard().tightUntil()).toBeNull();
-    expect((await start(newWho(), t0 + 19)).ok).toBe(true); // the 20th: raises the guard, claims its one start
+    expect((await start(newWho(), t0 + 19)).ok).toBe(true); // the 200th: raises the guard, claims its first start
     expect(cardAlarms()).toHaveLength(1);
-    expect(cardAlarms()[0]).toMatchObject({ level: 'page', source: 'payments', details: { starts: 20, expired: 0 } });
+    expect(cardAlarms()[0]).toMatchObject({ level: 'page', source: 'payments', details: { starts: 200, expired: 0 } });
     expect(await guard().tightUntil()).toBe(t0 + 19 + 60 * MIN);
 
-    const s21 = newWho();
-    expect((await start(s21, t0 + 30)).ok).toBe(true);
-    expect(await start(s21, t0 + 31)).toEqual({ ok: false, error: expect.objectContaining({ code: 'rate_limited' }) });
+    const next = newWho();
+    for (let i = 0; i < 5; i++) expect((await start(next, t0 + 25 + i)).ok).toBe(true);
+    expect(await start(next, t0 + 31)).toEqual({ ok: false, error: expect.objectContaining({ code: 'rate_limited' }) });
     // Another new subject from the same client (ipDay) is throttled too.
-    expect(await start(newWho(s21.ipDay), t0 + 32)).toEqual({ ok: false, error: expect.objectContaining({ code: 'rate_limited' }) });
+    expect(await start(newWho(next.ipDay), t0 + 32)).toEqual({ ok: false, error: expect.objectContaining({ code: 'rate_limited' }) });
     expect(cardAlarms()).toHaveLength(1);
 
-    // The existing buyer starts twice more, unthrottled.
-    expect((await start(buyer, t0 + 40)).ok).toBe(true);
-    expect((await start(buyer, t0 + 41)).ok).toBe(true);
-    expect(await orderRows(p.pool, { subject: buyer.subject })).toHaveLength(3);
+    // The existing buyer starts six times more, unthrottled.
+    for (let i = 0; i < 6; i++) expect((await start(buyer, t0 + 40 + i)).ok).toBe(true);
+    expect(await orderRows(p.pool, { subject: buyer.subject })).toHaveLength(7);
 
-    // +1 h: a new subject starts twice again.
+    // +1 h: a new subject starts six times again.
     const later = newWho();
-    expect((await start(later, t0 + 61 * MIN)).ok).toBe(true);
-    expect((await start(later, t0 + 61 * MIN + 1)).ok).toBe(true);
+    for (let i = 0; i < 6; i++) expect((await start(later, t0 + 61 * MIN + i)).ok).toBe(true);
     expect(cardAlarms()).toHaveLength(1);
   });
 
@@ -128,14 +133,17 @@ describe('card testing (AC-38)', () => {
     expect(await guard().tightUntil()).toBe(t0 + 9_000 + 60 * MIN);
   });
 
-  it('through POST /api/checkout: while up, the second start of a new account → 429', async () => {
+  it('through POST /api/checkout: while up, a new account that used its five starts → 429', async () => {
     await guard().expiredUnpaid(Date.now());
     for (let i = 0; i < 9; i++) await guard().expiredUnpaid(Date.now());
     expect(await guard().tightUntil()).not.toBeNull();
     const jar = await signedInJar(p, testEmail('ct-http'), newJar());
     const first = await p.h.call('/api/checkout', { body: startBody(version), jar });
     expect(first.status).toBe(200);
-    subjects.push(await subjectOf(p.h, jar));
+    const subject = await subjectOf(p.h, jar);
+    subjects.push(subject);
+    // Four more by the same account (the ordinary limit, 5 a minute, would answer first through the route).
+    for (let i = 0; i < 4; i++) expect((await guard().admit({ subject, accountId: subject, device: 'ct-http' }, Date.now())).ok).toBe(true);
     const second = await p.h.call('/api/checkout', { body: startBody(version), jar });
     expect(second.status).toBe(429);
     expect(((await second.json()) as { error: { code: string } }).error.code).toBe('rate_limited');

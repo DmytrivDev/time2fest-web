@@ -1,8 +1,8 @@
 /**
  * Card-testing guard (SPEC-17 [П-9], [А18], [А25]; AC-38), ring 3. Creem does not report declined cards, so the
- * signal is a burst of starts by NEW subjects (20 in 10 min) or of orders expired unpaid (10 in 10 min; the expiry
+ * signal is a burst of starts by NEW subjects (200 in 10 min: New Year night has real bursts of buyers, 2026-12-26) or of orders expired unpaid (10 in 10 min; the expiry
  * job of P8 calls `expiredUnpaid`). On the signal: `payments/card-testing` (`page`, once an hour) and `tightUntil =
- * now + 1 h`; while tight, a new subject's start also claims the rate row `checkout-start-tight` (1 per 10 min, by
+ * now + 1 h`; while tight, a new subject's start also claims the rate row `checkout-start-tight` (5 per 10 min, by
  * subject and by `ipDay`). A "new subject" has no order created more than 10 min ago and no active pass — existing
  * buyers are never tightened. Windows and `tightUntil` live in the fast store on the SERVER clock (NFR-6).
  */
@@ -14,7 +14,7 @@ import type { RightsDb } from '../rights/ports';
 import { slidingWindow } from './window';
 
 export const STARTS_WINDOW_MS = 10 * 60_000;
-export const STARTS_THRESHOLD = 20;
+export const STARTS_THRESHOLD = 200;
 export const EXPIRED_WINDOW_MS = 10 * 60_000;
 export const EXPIRED_THRESHOLD = 10;
 export const TIGHT_MS = 3_600_000;

@@ -78,9 +78,9 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   // Keyed rows (`ipDay` value, counted by the handler).
   { key: 'checkout-start-ip', limit: 10, windowMs: 60_000, keys: [], onStoreDown: 'fail-closed' },
   { key: 'checkout-start-ip-day', limit: 50, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
-  // Card-testing tightening (SPEC-17 AC-38, [П-9]): while the guard is raised a new subject also claims 1 per 10 min
-  // per subject and per client (ipDay).
-  { key: 'checkout-start-tight', limit: 1, windowMs: 600_000, keys: ['subject', 'ipDay'], onStoreDown: 'fail-closed' },
+  // Card-testing tightening (SPEC-17 AC-38, [П-9]): while the guard is raised a new subject also claims 5 per 10 min
+  // per subject and per client (ipDay); softened from 1 for New Year night (2026-12-26).
+  { key: 'checkout-start-tight', limit: 5, windowMs: 600_000, keys: ['subject', 'ipDay'], onStoreDown: 'fail-closed' },
   // Creem webhook (SPEC-17 AC-14): 600 a minute per client; counted in this process if Redis is down (the signature,
   // not the limit, is the boundary; a refused webhook would only be retried by the provider).
   { key: 'creem-webhook', limit: 600, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
