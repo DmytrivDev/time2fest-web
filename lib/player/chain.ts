@@ -2,7 +2,7 @@
  * Ланцюжок запасних джерел (data-model.md 1.5, research.md 3, contracts/ui-events.md).
  * Чисті функції: нічого не емітують і не читають годинник — `now` приходить в аргументі.
  */
-import { firstStarted } from '@/lib/engine/startedFirst';
+import { firstStarted } from '../engine/startedFirst';
 import { isFacebookVideoUrl } from './facebook';
 import type {
   ChainSelection,
