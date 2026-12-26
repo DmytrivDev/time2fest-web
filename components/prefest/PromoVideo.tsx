@@ -17,6 +17,8 @@
  * Телефон: ролик одразу на весь екран. Android — `requestFullscreen` у тому ж жесті й поворот горизонтально
  * (`screen.orientation.lock`); iPhone — без `playsinline` Safari сам відкриває повноекранний плеєр, який повертається
  * разом із телефоном.
+ *
+ * `cover` - кадр самого ролика замість мапи із салютом (ролик для стримерів, 2026-12-26); кнопка й поведінка ті самі.
  */
 import { useEffect, useRef, useState } from 'react';
 import { startFireworks } from './coverFireworks';
@@ -51,15 +53,27 @@ function enterFullscreen(v: HTMLVideoElement) {
     .catch(() => {});
 }
 
+export interface PromoCover {
+  src: string;
+  srcSet?: string;
+}
+
+const MAP: PromoCover = {
+  src: '/media/what/cover/map.webp',
+  srcSet: '/media/what/cover/map-960.webp 960w, /media/what/cover/map.webp 1920w',
+};
+
 function Cover({
   long,
   short,
   duration,
+  image,
   onStart,
 }: {
   long: string;
   short: string;
   duration?: number;
+  image?: PromoCover;
   onStart: () => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -81,15 +95,19 @@ function Cover({
       {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт, свій srcset */}
       <img
         className={c.map}
-        src="/media/what/cover/map.webp"
-        srcSet="/media/what/cover/map-960.webp 960w, /media/what/cover/map.webp 1920w"
+        src={(image ?? MAP).src}
+        srcSet={(image ?? MAP).srcSet}
         sizes="(max-width: 1199.98px) 100vw, 60vw"
         alt=""
         decoding="async"
         loading="lazy"
       />
-      <span className={c.band} aria-hidden="true" />
-      <canvas ref={canvas} className={c.canvas} aria-hidden="true" />
+      {image ? null : (
+        <>
+          <span className={c.band} aria-hidden="true" />
+          <canvas ref={canvas} className={c.canvas} aria-hidden="true" />
+        </>
+      )}
       <span className={c.shade} aria-hidden="true" />
       <span className={c.pill} aria-hidden="true">
         <span className={c.ico}>
@@ -117,6 +135,7 @@ function Cover({
 export function PromoVideo({
   src,
   poster,
+  cover,
   duration,
   className,
   title,
@@ -126,6 +145,8 @@ export function PromoVideo({
   src: string;
   /** Кадр, поки ролик вантажиться після натискання (до натискання не вантажиться). */
   poster?: string;
+  /** Кадр ролика на обкладинці; без нього - мапа із салютом. */
+  cover?: PromoCover;
   /** Тривалість у секундах — у куточку обкладинки. */
   duration?: number;
   className?: string;
@@ -180,7 +201,7 @@ export function PromoVideo({
         aria-label={title}
       />
       {started ? null : (
-        <Cover long={playLabel} short={playLabelShort} duration={duration} onStart={start} />
+        <Cover long={playLabel} short={playLabelShort} duration={duration} image={cover} onStart={start} />
       )}
     </div>
   );

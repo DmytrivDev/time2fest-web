@@ -25,12 +25,17 @@ const renderWith = (messages: object, ui: ReactElement) =>
 const LOCALES = ['uk', 'en', 'es', 'fr'];
 
 describe('знайомство з Time2Fest на запрошенні', () => {
-  it('повний сайт: сцени й ролик мовою сайту, файли існують; демо - без картинок', () => {
+  it('повний сайт: сцени й ролик для стримерів, файли існують; демо - без картинок', () => {
     expect(inviteMedia(false)).toBeUndefined();
     for (const l of LOCALES) {
       const m = inviteMedia(true, l)!;
       expect(m.live).toHaveLength(4);
-      expect(m.video?.src).toContain(`/what-${l}-`);
+      expect(m.video?.src).toBe('/media/what/streamer-en-v1/index.m3u8');
+      const list = readFileSync(`content/prelaunch${m.video!.src}`, 'utf8');
+      const files = [...list.matchAll(/^seg-\d+\.m4s$/gm)].map((x) => x[0]);
+      expect(files.length).toBeGreaterThan(1);
+      for (const f of ['init.mp4', ...files]) expect(existsSync(`content/prelaunch/media/what/streamer-en-v1/${f}`)).toBe(true);
+      for (const x of m.video!.cover!.srcSet!.split(', ')) expect(existsSync(`content/prelaunch${x.split(' ')[0]}`)).toBe(true);
       for (const x of [m.hero, m.count, ...m.live]) expect(existsSync(`content/prelaunch${decodeURIComponent(x.src.split('?')[0]!)}`)).toBe(true);
       for (const c of ['au', 'jp', 'fr']) expect(existsSync(`public/gift/stamp-${c}-${l}.webp`)).toBe(true);
     }
@@ -52,6 +57,10 @@ describe('знайомство з Time2Fest на запрошенні', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Time2Fest - Новий рік по всьому світу' })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);
     expect(screen.getByRole('button', { name: /Переглянути відео про Time2Fest/ })).toBeInTheDocument();
+    // До натискання - лише кадр обкладинки: у відео немає джерела.
+    expect(document.querySelector('video')).not.toHaveAttribute('src');
+    expect(document.querySelector('video')).toHaveAttribute('preload', 'none');
+    expect(document.querySelector('button img')).toHaveAttribute('src', '/media/what/streamer-en-v1-poster.webp');
     unmount();
     renderWith(messages, <InviteTiles />);
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(4);

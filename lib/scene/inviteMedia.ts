@@ -20,14 +20,14 @@ export interface InviteMedia {
   count: InviteScene;
   /** Чотири міста - картка «Живі трансляції». */
   live: InviteScene[];
-  video?: { src: string; poster?: string; duration?: number };
+  video?: { src: string; poster?: string; cover?: InviteScene; duration?: number };
 }
 
 /**
  * Ролик на запрошенні стримера `/streamer/<код>` і на заявці `/apply/` - запис у `data/prelaunch/media.json` (спершу
- * `<ключ>:<мова>`, далі без мови). Замінити ролик лише на цих двох сторінках - змінити цей один рядок.
+ * `<ключ>:<мова>`, далі без мови: ролик-пояснення для стримерів один на всі мови, англійською). Замінити ролик лише на цих двох сторінках - змінити цей один рядок.
  */
-const INVITE_VIDEO = 'video:what';
+const INVITE_VIDEO = 'video:streamer';
 
 const scene = (iso: string, zone: string): InviteScene | undefined => {
   const file = sceneFile(iso, zone, true);
@@ -42,12 +42,12 @@ export function inviteMedia(full: boolean = !IS_DEMO_BUILD, locale: string = SIT
   const count = scene('JP', 'utc+0900');
   const live = [scene('FR', 'utc+0100'), scene('US', 'utc-0500'), scene('AE', 'utc+0400'), scene('BR', 'utc-0300')].filter((x) => x !== undefined);
   if (!hero || !count || live.length !== 4) return undefined;
-  const items = (mediaJson as { items: Record<string, { src: string; poster?: string; duration?: number }> }).items;
+  const items = (mediaJson as { items: Record<string, { src: string; poster?: string; cover?: InviteScene; duration?: number }> }).items;
   const v = items[`${INVITE_VIDEO}:${locale}`] ?? items[INVITE_VIDEO];
   return {
     hero,
     count,
     live,
-    ...(v ? { video: { src: v.src, ...(v.poster ? { poster: v.poster } : {}), ...(v.duration ? { duration: v.duration } : {}) } } : {}),
+    ...(v ? { video: { src: v.src, ...(v.poster ? { poster: v.poster } : {}), ...(v.cover ? { cover: v.cover } : {}), ...(v.duration ? { duration: v.duration } : {}) } } : {}),
   };
 }

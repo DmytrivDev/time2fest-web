@@ -4498,6 +4498,17 @@
         "y": 45
       }
     },
+    "video:streamer": {
+      "kind": "video",
+      "src": "/media/what/streamer-en-v1/index.m3u8",
+      "poster": "/media/what/streamer-en-v1-poster.webp",
+      "cover": {
+        "src": "/media/what/streamer-en-v1-poster.webp",
+        "srcSet": "/media/what/streamer-en-v1-poster-800.webp 800w, /media/what/streamer-en-v1-poster.webp 1280w"
+      },
+      "source": "streamer-explainer-v1.mp4",
+      "duration": 56
+    },
     "video:what:uk": {
       "kind": "video",
       "src": "/media/what/what-uk-v8/index.m3u8",

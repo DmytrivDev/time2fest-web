@@ -1,6 +1,6 @@
 /**
  * Знайомство з Time2Fest на запрошенні стрімера (дизайн затверджено власником 2026-12-23: для декого це перша сторінка
- * сайту): вступ на сцені Сіднея, чотири картки й ролик «Що таке Time2Fest». Малюнки карток декоративні.
+ * сайту): вступ на сцені Сіднея, чотири картки й ролик. Малюнки карток декоративні.
  */
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -109,6 +109,7 @@ export function InviteTiles({ media }: { media?: InviteMedia }) {
           className={s.video}
           src={media.video.src}
           poster={media.video.poster}
+          cover={media.video.cover}
           duration={media.video.duration}
           title={w('coverLong')}
           playLabel={w('coverLong')}
