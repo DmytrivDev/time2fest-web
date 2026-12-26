@@ -14,6 +14,7 @@
  * SPEC-17: handler `orders` (`payments/subjectData.ts`; export, erase = anonymise — rows kept 3 years for accounting, К5).
  * SPEC-26: handler `gifts` (`gifts/subjectData.ts`; buyer and recipient sides, the token is never exported).
  * SPEC-27: handler `streamers` (`streamers/subjectData.ts`; tier, channel, picture, used invitations; no code in the export).
+ *   2026-12-26: handler `streamer-applications` (`streamers/applications.ts`; the application from `/apply/` in the edge's R2 bucket, by email).
  * SPEC-20: handler `events` (`privacy/eventsSubjectData.ts`; the subject id leaves the payloads of the event outbox).
  */
 import { rightsDbOf } from '../auth/pool';
@@ -29,6 +30,7 @@ import { createNotificationsSubjectData } from '../notifications/subjectData';
 import { createRatingSubjectData } from '../rating/subjectData';
 import { createOrdersSubjectData } from '../payments/subjectData';
 import { createGiftsSubjectData } from '../gifts/subjectData';
+import { applicationsBucketOf, createStreamerApplicationsSubjectData } from '../streamers/applications';
 import { createStreamersSubjectData } from '../streamers/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { createEventsSubjectData } from '../privacy/eventsSubjectData';
@@ -109,6 +111,10 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     () => requireSubjectDataDeps().clock,
   ),
   createPresenceSubjectData(() => rightsDbOf(requireSubjectDataDeps())),
+  createStreamerApplicationsSubjectData(
+    () => rightsDbOf(requireSubjectDataDeps()),
+    () => applicationsBucketOf(requireSubjectDataDeps()),
+  ),
   createStreamersSubjectData(
     () => rightsDbOf(requireSubjectDataDeps()),
     () => requireSubjectDataDeps().clock.now(),
