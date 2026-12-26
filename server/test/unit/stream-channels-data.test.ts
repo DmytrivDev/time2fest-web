@@ -6,7 +6,8 @@ import { StreamChannelsFileSchema } from '@time2fest/contracts/schemas';
 import { describe, expect, it } from 'vitest';
 import { activeSourceCount } from '../../src/domain/live/candidates';
 import { LIVE_DEFAULTS, RESERVE_ORDER, TV_ORDER } from '../../src/domain/live/config';
-import { chainsFromData, mergeChains } from '../../src/live/import';
+import { createCities, isCatalogCity } from '../../src/domain/live/cities';
+import { chainsFromData, fitPlaces, mergeChains } from '../../src/live/import';
 import { channelsFromData, mergeChannels } from '../../src/live/importChannels';
 import { importRegistry } from '../../src/registries/imports';
 import { scheduleEvents } from '../helpers/scheduleEvents';
@@ -48,6 +49,56 @@ describe('the world lists (SPEC-21b)', () => {
     }
     const all = mergeChains(chainsFromData(data('streams.json')), world);
     for (const id of zoneOf.keys()) expect(activeSourceCount(all.filter((s) => s.eventId === id)), id).toBeLessThanOrEqual(LIVE_DEFAULTS.maxSourcesPerEvent);
+  });
+
+  it('a camera of another city says so: a city its title names is its `city`, with the names of the city list', () => {
+    const cities = createCities(data('cities-world.json'));
+    const country = new Map(events.map((e) => [e.eventId, e.country as string]));
+    // A district, a street or another name of the event's own city.
+    const NOT_THE_PLACE = new Set(['cl:providencia', 'it:venice', 'mx:mexico', 'us:brooklyn', 'us:manhattan']);
+    const world = chainsFromData(data('streams-world.json'));
+    for (const s of world) {
+      const [head, ...rest] = s.name.split(' · ');
+      const iso = country.get(s.eventId) as string;
+      if (s.city) {
+        expect(head, s.name).toBe(s.city.name.uk);
+        expect(s.city.key.slice(0, 3), s.name).toBe(`${iso.toLowerCase()}:`);
+        const known = cities.byKey(s.city.key);
+        if (known) expect(s.city.name).toEqual(known.name);
+      }
+      if (s.kind !== 'webcam') continue;
+      const named = cities.named(rest.join(' '), iso);
+      if (!named || NOT_THE_PLACE.has(named.key)) continue;
+      if (s.city) expect(s.city.key, s.name).toBe(named.key);
+      else expect(isCatalogCity(named, events.filter((e) => e.eventId === s.eventId)), `${s.name}: films ${named.key}`).toBe(true);
+    }
+    expect(world.filter((s) => s.city).length).toBeGreaterThan(30);
+  });
+
+  it('the TV of a country with several midnights stands at the midnight of its own city', () => {
+    const at = (name: string) => chainsFromData(data('streams-world.json')).find((s) => s.name.endsWith(name))?.eventId;
+    expect([at('Kompas TV'), at('Milenio Television'), at('CBC News Toronto')]).toEqual(['evt_jakarta_2027', 'evt_mexico-city_2027', 'evt_toronto_2027']);
+  });
+
+  it('an empty database takes three cities a country, and in each one TV and two cameras', () => {
+    const rows = fitPlaces(mergeChains(chainsFromData(data('streams.json')), chainsFromData(data('streams-world.json'))), events);
+    const of = (id: string) => rows.filter((r) => r.eventId === `evt_${id}_2027`).map((r) => r.city?.key ?? 'own');
+    // Four catalog cities of the USA at that midnight: no room for Houston.
+    expect(of('dallas')).toEqual([]);
+    expect(of('johannesburg')).toEqual(['za:cape-town']);
+    expect(new Set(of('warsaw'))).toEqual(new Set(['own', 'pl:krotoszyn', 'pl:wolsztyn']));
+    const own = (e: (typeof events)[number]) => events.filter((x) => x.country === e.country && x.moment === e.moment).map((x) => x.eventId);
+    for (const e of events) {
+      const ids = own(e);
+      const other = new Set(rows.filter((r) => ids.includes(r.eventId) && r.city).map((r) => r.city?.key));
+      if (other.size) expect(ids.length + other.size, e.eventId).toBeLessThanOrEqual(LIVE_DEFAULTS.citiesPerCountry);
+    }
+    const classes = new Map<string, number>();
+    for (const r of rows.filter((x) => x.order >= TV_ORDER)) {
+      const key = `${r.eventId} ${r.city?.key ?? ''} ${r.order >= RESERVE_ORDER ? 'cam' : 'tv'}`;
+      classes.set(key, (classes.get(key) ?? 0) + 1);
+    }
+    for (const [key, n] of classes) expect(n, key).toBeLessThanOrEqual(key.endsWith('cam') ? LIVE_DEFAULTS.webcamsPerCity : LIVE_DEFAULTS.tvPerCity);
   });
 });
 

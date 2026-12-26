@@ -151,7 +151,7 @@ export function TvNearest({ row, onWatch }: { row: StreamRowData; onWatch: (row:
   const tType = useTranslations('liveCards.eventCard.type');
   const tBadge = useTranslations('primitives.badge');
   const locale = useLocale();
-  const city = getData().citiesById.get(getData().eventsById.get(row.eventId)?.cityId ?? '')?.name.uk ?? row.countryName;
+  const city = row.ownCity ?? getData().citiesById.get(getData().eventsById.get(row.eventId)?.cityId ?? '')?.name.uk ?? row.countryName;
   return (
     <div className={styles.nearest} data-tv-nearest="">
       <Flag code={row.flagCode} size="md" decorative />

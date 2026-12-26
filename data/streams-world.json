@@ -131,7 +131,16 @@
      "url": "https://www.youtube.com/watch?v=Tldo8RNCT-0",
      "kind": "webcam",
      "title": {
-      "uk": "Асунсьйон · Friendship Bridge"
+      "uk": "Сьюдад-дель-Есте · Friendship Bridge"
+     },
+     "city": {
+      "key": "py:ciudad-del-este",
+      "name": {
+       "uk": "Сьюдад-дель-Есте",
+       "en": "Ciudad del Este",
+       "es": "Ciudad del Este",
+       "fr": "Ciudad del Este"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -370,7 +379,16 @@
      "url": "https://www.youtube.com/watch?v=I2Z2AJrR1xo",
      "kind": "webcam",
      "title": {
-      "uk": "Берлін · Neustadt West Side Harbour"
+      "uk": "Нойштадт-ін-Гольштайн · Neustadt West Side Harbour"
+     },
+     "city": {
+      "key": "de:neustadt-in-holstein",
+      "name": {
+       "uk": "Нойштадт-ін-Гольштайн",
+       "en": "Neustadt in Holstein",
+       "es": "Neustadt in Holstein",
+       "fr": "Neustadt in Holstein"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -492,7 +510,16 @@
      "url": "https://www.youtube.com/watch?v=TTrzSdVej30",
      "kind": "webcam",
      "title": {
-      "uk": "Брюссель · Oudenaarde Markt Square"
+      "uk": "Ауденарде · Oudenaarde Markt Square"
+     },
+     "city": {
+      "key": "be:oudenaarde",
+      "name": {
+       "uk": "Ауденарде",
+       "en": "Oudenaarde",
+       "es": "Oudenaarde",
+       "fr": "Audenarde"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -509,7 +536,16 @@
      "url": "https://www.youtube.com/watch?v=RldtQqPdRDw",
      "kind": "webcam",
      "title": {
-      "uk": "Брюссель · Bruul Street, Mechelen"
+      "uk": "Мехелен · Bruul Street, Mechelen"
+     },
+     "city": {
+      "key": "be:mechelen",
+      "name": {
+       "uk": "Мехелен",
+       "en": "Mechelen",
+       "es": "Malinas",
+       "fr": "Malines"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -548,7 +584,16 @@
      "url": "https://www.youtube.com/watch?v=HmBsPGMdxwY",
      "kind": "webcam",
      "title": {
-      "uk": "Бухарест · Town Square Brasov"
+      "uk": "Брашов · Town Square Brasov"
+     },
+     "city": {
+      "key": "ro:brasov",
+      "name": {
+       "uk": "Брашов",
+       "en": "Brașov",
+       "es": "Brașov",
+       "fr": "Brașov"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -565,7 +610,16 @@
      "url": "https://www.youtube.com/watch?v=WC3CkcTYCYY",
      "kind": "webcam",
      "title": {
-      "uk": "Бухарест · Unirii Square, Cluj-Napoca"
+      "uk": "Клуж-Напока · Unirii Square, Cluj-Napoca"
+     },
+     "city": {
+      "key": "ro:cluj-napoca",
+      "name": {
+       "uk": "Клуж-Напока",
+       "en": "Cluj-Napoca",
+       "es": "Cluj-Napoca",
+       "fr": "Cluj-Napoca"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -582,7 +636,16 @@
      "url": "https://www.youtube.com/watch?v=jJ9QfuZRhIk",
      "kind": "webcam",
      "title": {
-      "uk": "Бухарест · City Hall View, Bârlad"
+      "uk": "Бирлад · City Hall View, Bârlad"
+     },
+     "city": {
+      "key": "ro:barlad",
+      "name": {
+       "uk": "Бирлад",
+       "en": "Bârlad",
+       "es": "Bârlad",
+       "fr": "Bârlad"
+      }
      },
      "order": 1002,
      "status": "live",
@@ -621,7 +684,16 @@
      "url": "https://www.youtube.com/watch?v=HKVZx5EdnIs",
      "kind": "webcam",
      "title": {
-      "uk": "Будапешт · Dobó Square, Eger"
+      "uk": "Егер · Dobó Square, Eger"
+     },
+     "city": {
+      "key": "hu:eger",
+      "name": {
+       "uk": "Егер",
+       "en": "Eger",
+       "es": "Eger",
+       "fr": "Eger"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -694,7 +766,16 @@
      "url": "https://www.youtube.com/watch?v=FKu3uOfk3qY",
      "kind": "webcam",
      "title": {
-      "uk": "Буенос-Айрес · Ushuaia City Center"
+      "uk": "Ушуая · Ushuaia City Center"
+     },
+     "city": {
+      "key": "ar:ushuaia",
+      "name": {
+       "uk": "Ушуая",
+       "en": "Ushuaia",
+       "es": "Ushuaia",
+       "fr": "Ushuaia"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -711,7 +792,16 @@
      "url": "https://www.youtube.com/watch?v=FqgTC1hW2TE",
      "kind": "webcam",
      "title": {
-      "uk": "Буенос-Айрес · Necochea Beach"
+      "uk": "Некочеа · Necochea Beach"
+     },
+     "city": {
+      "key": "ar:necochea",
+      "name": {
+       "uk": "Некочеа",
+       "en": "Necochea",
+       "es": "Necochea",
+       "fr": "Necochea"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -788,49 +878,15 @@
    "eventId": "evt_cancun_2027",
    "sources": [
     {
-     "id": "src_world_oPy8a-TCjzA",
+     "id": "src_world_72Cy1h3u7qU",
      "platform": "youtube",
-     "videoId": "oPy8a-TCjzA",
-     "url": "https://www.youtube.com/watch?v=oPy8a-TCjzA",
-     "kind": "tv",
+     "videoId": "72Cy1h3u7qU",
+     "url": "https://www.youtube.com/watch?v=72Cy1h3u7qU",
+     "kind": "webcam",
      "title": {
-      "uk": "Канкун · Milenio Television"
+      "uk": "Канкун · Cancún Bay View from Fiesta Americana"
      },
-     "order": 500,
-     "status": "live",
-     "embeddable": true,
-     "isLive": true,
-     "lastChecked": "2026-12-25T17:34:09Z",
-     "verified": false,
-     "alwaysOn": true
-    },
-    {
-     "id": "src_world_p2AzyIEuFak",
-     "platform": "youtube",
-     "videoId": "p2AzyIEuFak",
-     "url": "https://www.youtube.com/watch?v=p2AzyIEuFak",
-     "kind": "tv",
-     "title": {
-      "uk": "Канкун · NMás"
-     },
-     "order": 501,
-     "status": "live",
-     "embeddable": true,
-     "isLive": true,
-     "lastChecked": "2026-12-25T17:34:09Z",
-     "verified": false,
-     "alwaysOn": true
-    },
-    {
-     "id": "src_world_PC8nOb8cTNg",
-     "platform": "youtube",
-     "videoId": "PC8nOb8cTNg",
-     "url": "https://www.youtube.com/watch?v=PC8nOb8cTNg",
-     "kind": "tv",
-     "title": {
-      "uk": "Канкун · adn40Mx"
-     },
-     "order": 502,
+     "order": 1000,
      "status": "live",
      "embeddable": true,
      "isLive": true,
@@ -845,24 +901,16 @@
      "url": "https://www.youtube.com/watch?v=w9at4FtWOjQ",
      "kind": "webcam",
      "title": {
-      "uk": "Канкун · Playa del Carmen Fifth Avenue"
+      "uk": "Плая-дель-Кармен · Playa del Carmen Fifth Avenue"
      },
-     "order": 1000,
-     "status": "live",
-     "embeddable": true,
-     "isLive": true,
-     "lastChecked": "2026-12-25T17:34:09Z",
-     "verified": false,
-     "alwaysOn": true
-    },
-    {
-     "id": "src_world_72Cy1h3u7qU",
-     "platform": "youtube",
-     "videoId": "72Cy1h3u7qU",
-     "url": "https://www.youtube.com/watch?v=72Cy1h3u7qU",
-     "kind": "webcam",
-     "title": {
-      "uk": "Канкун · Cancún Bay View from Fiesta Americana"
+     "city": {
+      "key": "mx:playa-del-carmen",
+      "name": {
+       "uk": "Плая-дель-Кармен",
+       "en": "Playa del Carmen",
+       "es": "Playa del Carmen",
+       "fr": "Playa del Carmen"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -879,7 +927,16 @@
      "url": "https://www.youtube.com/watch?v=CTivhpHqQ0o",
      "kind": "webcam",
      "title": {
-      "uk": "Канкун · Grand Park Royal Cozumel Panorama"
+      "uk": "Косумель · Grand Park Royal Cozumel Panorama"
+     },
+     "city": {
+      "key": "mx:cozumel",
+      "name": {
+       "uk": "Косумель",
+       "en": "Cozumel",
+       "es": "Cozumel",
+       "fr": "Cozumel"
+      }
      },
      "order": 1002,
      "status": "live",
@@ -901,7 +958,16 @@
      "url": "https://www.youtube.com/watch?v=2wqpy036z24",
      "kind": "webcam",
      "title": {
-      "uk": "Шарлотта-Амалі · The Beach Bar, Cruz Bay"
+      "uk": "Круз-Бей · The Beach Bar, Cruz Bay"
+     },
+     "city": {
+      "key": "vi:cruz-bay",
+      "name": {
+       "uk": "Круз-Бей",
+       "en": "Cruz Bay",
+       "es": "Cruz Bay",
+       "fr": "Cruz Bay"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -918,7 +984,16 @@
      "url": "https://www.youtube.com/watch?v=QuowSqkjImk",
      "kind": "webcam",
      "title": {
-      "uk": "Шарлотта-Амалі · Sapphire Beach, St Thomas"
+      "uk": "Сміт-Бей · Sapphire Beach, St Thomas"
+     },
+     "city": {
+      "key": "vi:smith-bay",
+      "name": {
+       "uk": "Сміт-Бей",
+       "en": "Smith Bay",
+       "es": "Smith Bay",
+       "fr": "Smith Bay"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -962,7 +1037,16 @@
      "url": "https://www.youtube.com/watch?v=SDK_m1_BVJ4",
      "kind": "webcam",
      "title": {
-      "uk": "Даллас · Houston Skyline from Upper Kirby"
+      "uk": "Х’юстон · Houston Skyline from Upper Kirby"
+     },
+     "city": {
+      "key": "us:houston",
+      "name": {
+       "uk": "Х’юстон",
+       "en": "Houston",
+       "es": "Houston",
+       "fr": "Houston"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -979,7 +1063,16 @@
      "url": "https://www.youtube.com/watch?v=wUQc3RoLAPs",
      "kind": "webcam",
      "title": {
-      "uk": "Даллас · Downtown Houston Skyline over Buffalo Bayou"
+      "uk": "Х’юстон · Downtown Houston Skyline over Buffalo Bayou"
+     },
+     "city": {
+      "key": "us:houston",
+      "name": {
+       "uk": "Х’юстон",
+       "en": "Houston",
+       "es": "Houston",
+       "fr": "Houston"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -1179,7 +1272,16 @@
      "url": "https://www.youtube.com/watch?v=KLQLeZ9vjt4",
      "kind": "webcam",
      "title": {
-      "uk": "Гельсінкі · Turku Market Square"
+      "uk": "Турку · Turku Market Square"
+     },
+     "city": {
+      "key": "fi:turku",
+      "name": {
+       "uk": "Турку",
+       "en": "Turku",
+       "es": "Turku",
+       "fr": "Turku"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -1196,7 +1298,16 @@
      "url": "https://www.youtube.com/watch?v=LQ4q17ieAj4",
      "kind": "webcam",
      "title": {
-      "uk": "Гельсінкі · Pieksämäki Market Square"
+      "uk": "Пієксямякі · Pieksämäki Market Square"
+     },
+     "city": {
+      "key": "fi:pieksamaki",
+      "name": {
+       "uk": "Пієксямякі",
+       "en": "Pieksämäki",
+       "es": "Pieksämäki",
+       "fr": "Pieksämäki"
+      }
      },
      "order": 1002,
      "status": "live",
@@ -1343,7 +1454,7 @@
    ]
   },
   {
-   "eventId": "evt_jayapura_2027",
+   "eventId": "evt_jakarta_2027",
    "sources": [
     {
      "id": "src_world_DOOrIxw5xOw",
@@ -1352,7 +1463,7 @@
      "url": "https://www.youtube.com/watch?v=DOOrIxw5xOw",
      "kind": "tv",
      "title": {
-      "uk": "Джаяпура · Kompas TV"
+      "uk": "Джакарта · Kompas TV"
      },
      "order": 500,
      "status": "live",
@@ -1369,7 +1480,7 @@
      "url": "https://www.youtube.com/watch?v=tiIOHgDI3Ow",
      "kind": "tv",
      "title": {
-      "uk": "Джаяпура · Metro TV"
+      "uk": "Джакарта · Metro TV"
      },
      "order": 501,
      "status": "live",
@@ -1386,7 +1497,7 @@
      "url": "https://www.youtube.com/watch?v=dzolfwJqS-E",
      "kind": "tv",
      "title": {
-      "uk": "Джаяпура · tvOneNews"
+      "uk": "Джакарта · tvOneNews"
      },
      "order": 502,
      "status": "live",
@@ -1464,7 +1575,16 @@
      "url": "https://www.youtube.com/watch?v=-Qi7IXhSScA",
      "kind": "webcam",
      "title": {
-      "uk": "Йоганнесбург · Signal Hill, Cape Town"
+      "uk": "Кейптаун · Signal Hill, Cape Town"
+     },
+     "city": {
+      "key": "za:cape-town",
+      "name": {
+       "uk": "Кейптаун",
+       "en": "Cape Town",
+       "es": "Ciudad del Cabo",
+       "fr": "Le Cap"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -1798,7 +1918,16 @@
      "url": "https://www.youtube.com/watch?v=-Huu1iNTpfk",
      "kind": "webcam",
      "title": {
-      "uk": "Любляна · Kranjska Gora Town Center"
+      "uk": "Краньска-Гора · Kranjska Gora Town Center"
+     },
+     "city": {
+      "key": "si:kranjska-gora",
+      "name": {
+       "uk": "Краньска-Гора",
+       "en": "Kranjska Gora",
+       "es": "Kranjska Gora",
+       "fr": "Kranjska Gora"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -2031,6 +2160,57 @@
    "eventId": "evt_mexico-city_2027",
    "sources": [
     {
+     "id": "src_world_oPy8a-TCjzA",
+     "platform": "youtube",
+     "videoId": "oPy8a-TCjzA",
+     "url": "https://www.youtube.com/watch?v=oPy8a-TCjzA",
+     "kind": "tv",
+     "title": {
+      "uk": "Мехіко · Milenio Television"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_p2AzyIEuFak",
+     "platform": "youtube",
+     "videoId": "p2AzyIEuFak",
+     "url": "https://www.youtube.com/watch?v=p2AzyIEuFak",
+     "kind": "tv",
+     "title": {
+      "uk": "Мехіко · NMás"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_PC8nOb8cTNg",
+     "platform": "youtube",
+     "videoId": "PC8nOb8cTNg",
+     "url": "https://www.youtube.com/watch?v=PC8nOb8cTNg",
+     "kind": "tv",
+     "title": {
+      "uk": "Мехіко · adn40Mx"
+     },
+     "order": 502,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
      "id": "src_world_5eOLF4-HZqE",
      "platform": "youtube",
      "videoId": "5eOLF4-HZqE",
@@ -2104,13 +2284,13 @@
      "alwaysOn": true
     },
     {
-     "id": "src_world_iRiUgpPb1p0",
+     "id": "src_world_FHzIIYECzmM",
      "platform": "youtube",
-     "videoId": "iRiUgpPb1p0",
-     "url": "https://www.youtube.com/watch?v=iRiUgpPb1p0",
+     "videoId": "FHzIIYECzmM",
+     "url": "https://www.youtube.com/watch?v=FHzIIYECzmM",
      "kind": "webcam",
      "title": {
-      "uk": "Маямі · Collins Avenue Street Cam"
+      "uk": "Маямі · Miami River Mouth"
      },
      "order": 1001,
      "status": "live",
@@ -2121,13 +2301,22 @@
      "alwaysOn": true
     },
     {
-     "id": "src_world_FHzIIYECzmM",
+     "id": "src_world_iRiUgpPb1p0",
      "platform": "youtube",
-     "videoId": "FHzIIYECzmM",
-     "url": "https://www.youtube.com/watch?v=FHzIIYECzmM",
+     "videoId": "iRiUgpPb1p0",
+     "url": "https://www.youtube.com/watch?v=iRiUgpPb1p0",
      "kind": "webcam",
      "title": {
-      "uk": "Маямі · Miami River Mouth"
+      "uk": "Маямі-Біч · Collins Avenue Street Cam"
+     },
+     "city": {
+      "key": "us:miami-beach",
+      "name": {
+       "uk": "Маямі-Біч",
+       "en": "Miami Beach",
+       "es": "Miami Beach",
+       "fr": "Miami Beach"
+      }
      },
      "order": 1002,
      "status": "live",
@@ -2149,7 +2338,16 @@
      "url": "https://www.youtube.com/watch?v=LDfXdGxM_h8",
      "kind": "webcam",
      "title": {
-      "uk": "Мінськ · Mogilev City"
+      "uk": "Могильов · Mogilev City"
+     },
+     "city": {
+      "key": "by:mahilyow",
+      "name": {
+       "uk": "Могильов",
+       "en": "Mahilyow",
+       "es": "Mahilióu",
+       "fr": "Mahiliow"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -2171,7 +2369,16 @@
      "url": "https://www.youtube.com/watch?v=VhGdKCs5KIA",
      "kind": "webcam",
      "title": {
-      "uk": "Москва · Fontanka Square"
+      "uk": "Санкт-Петербург · Fontanka Square"
+     },
+     "city": {
+      "key": "ru:saint-petersburg",
+      "name": {
+       "uk": "Санкт-Петербург",
+       "en": "Saint Petersburg",
+       "es": "San Petersburgo",
+       "fr": "Saint-Pétersbourg"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -2400,7 +2607,16 @@
      "url": "https://www.youtube.com/watch?v=3y7_fkAzzps",
      "kind": "webcam",
      "title": {
-      "uk": "Осло · Vervet Harbour Marina Panorama"
+      "uk": "Тромсе · Vervet Harbour Marina Panorama"
+     },
+     "city": {
+      "key": "no:tromsø",
+      "name": {
+       "uk": "Тромсе",
+       "en": "Tromsø",
+       "es": "Tromsø",
+       "fr": "Tromsø"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -2417,7 +2633,16 @@
      "url": "https://www.youtube.com/watch?v=OEHJwXVAAoY",
      "kind": "webcam",
      "title": {
-      "uk": "Осло · Kristiansund Town Centre"
+      "uk": "Крістіансунн · Kristiansund Town Centre"
+     },
+     "city": {
+      "key": "no:kristiansund",
+      "name": {
+       "uk": "Крістіансунн",
+       "en": "Kristiansund",
+       "es": "Kristiansund",
+       "fr": "Kristiansund"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -2568,7 +2793,16 @@
      "url": "https://www.youtube.com/watch?v=6ZfVT7mE1kQ",
      "kind": "webcam",
      "title": {
-      "uk": "Прага · Turnov Square"
+      "uk": "Турнов · Turnov Square"
+     },
+     "city": {
+      "key": "cz:turnov",
+      "name": {
+       "uk": "Турнов",
+       "en": "Turnov",
+       "es": "Turnov",
+       "fr": "Turnov"
+      }
      },
      "order": 1002,
      "status": "live",
@@ -2590,7 +2824,16 @@
      "url": "https://www.youtube.com/watch?v=6U3WSsDAtEY",
      "kind": "webcam",
      "title": {
-      "uk": "Рейк’явік · Akureyri from Rósenborg"
+      "uk": "Акурейрі · Akureyri from Rósenborg"
+     },
+     "city": {
+      "key": "is:akureyri",
+      "name": {
+       "uk": "Акурейрі",
+       "en": "Akureyri",
+       "es": "Akureyri",
+       "fr": "Akureyri"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -2987,7 +3230,16 @@
      "url": "https://www.youtube.com/watch?v=levAJIKGZ6Y",
      "kind": "webcam",
      "title": {
-      "uk": "Софія · Veliko Tarnovo Center"
+      "uk": "Велико-Тирново · Veliko Tarnovo Center"
+     },
+     "city": {
+      "key": "bg:veliko-tarnovo",
+      "name": {
+       "uk": "Велико-Тирново",
+       "en": "Veliko Tarnovo",
+       "es": "Veliko Tarnovo",
+       "fr": "Veliko Tarnovo"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -3004,7 +3256,16 @@
      "url": "https://www.youtube.com/watch?v=ihmPoMOqFXg",
      "kind": "webcam",
      "title": {
-      "uk": "Софія · Stara Zagora"
+      "uk": "Стара Загора · Stara Zagora"
+     },
+     "city": {
+      "key": "bg:stara-zagora",
+      "name": {
+       "uk": "Стара Загора",
+       "en": "Stara Zagora",
+       "es": "Stara Zagora",
+       "fr": "Stara Zagora"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -3056,45 +3317,6 @@
    ]
   },
   {
-   "eventId": "evt_st-johns_2027",
-   "sources": [
-    {
-     "id": "src_world_GTaENpC2aF0",
-     "platform": "youtube",
-     "videoId": "GTaENpC2aF0",
-     "url": "https://www.youtube.com/watch?v=GTaENpC2aF0",
-     "kind": "tv",
-     "title": {
-      "uk": "Сент-Джонс · CBC News Network"
-     },
-     "order": 500,
-     "status": "live",
-     "embeddable": true,
-     "isLive": true,
-     "lastChecked": "2026-12-25T17:34:09Z",
-     "verified": false,
-     "alwaysOn": true
-    },
-    {
-     "id": "src_world_XnKMRk7RLz8",
-     "platform": "youtube",
-     "videoId": "XnKMRk7RLz8",
-     "url": "https://www.youtube.com/watch?v=XnKMRk7RLz8",
-     "kind": "tv",
-     "title": {
-      "uk": "Сент-Джонс · CBC News Toronto"
-     },
-     "order": 501,
-     "status": "live",
-     "embeddable": true,
-     "isLive": true,
-     "lastChecked": "2026-12-25T17:34:09Z",
-     "verified": false,
-     "alwaysOn": true
-    }
-   ]
-  },
-  {
    "eventId": "evt_stockholm_2027",
    "sources": [
     {
@@ -3121,7 +3343,16 @@
      "url": "https://www.youtube.com/watch?v=v7wWIO7brSM",
      "kind": "webcam",
      "title": {
-      "uk": "Стокгольм · Stora Torg Square, Kristianstad"
+      "uk": "Крістіанстад · Stora Torg Square, Kristianstad"
+     },
+     "city": {
+      "key": "se:kristianstad",
+      "name": {
+       "uk": "Крістіанстад",
+       "en": "Kristianstad",
+       "es": "Kristianstad",
+       "fr": "Kristianstad"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -3311,7 +3542,16 @@
      "url": "https://www.youtube.com/watch?v=-0zttkXFWvE",
      "kind": "webcam",
      "title": {
-      "uk": "Тбілісі · Rustavi Shota Rustaveli Square"
+      "uk": "Руставі · Rustavi Shota Rustaveli Square"
+     },
+     "city": {
+      "key": "ge:rustavi",
+      "name": {
+       "uk": "Руставі",
+       "en": "Rustavi",
+       "es": "Rustavi",
+       "fr": "Roustavi"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -3333,7 +3573,16 @@
      "url": "https://www.youtube.com/watch?v=SPj4hMttgJM",
      "kind": "webcam",
      "title": {
-      "uk": "Веллі · Elvis’ Beach Bar"
+      "uk": "Сенді-Граунд · Elvis’ Beach Bar"
+     },
+     "city": {
+      "key": "ai:sandy-ground",
+      "name": {
+       "uk": "Сенді-Граунд",
+       "en": "Sandy Ground",
+       "es": "Sandy Ground",
+       "fr": "Sandy Ground"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -3499,6 +3748,40 @@
   {
    "eventId": "evt_toronto_2027",
    "sources": [
+    {
+     "id": "src_world_GTaENpC2aF0",
+     "platform": "youtube",
+     "videoId": "GTaENpC2aF0",
+     "url": "https://www.youtube.com/watch?v=GTaENpC2aF0",
+     "kind": "tv",
+     "title": {
+      "uk": "Торонто · CBC News Network"
+     },
+     "order": 500,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
+    {
+     "id": "src_world_XnKMRk7RLz8",
+     "platform": "youtube",
+     "videoId": "XnKMRk7RLz8",
+     "url": "https://www.youtube.com/watch?v=XnKMRk7RLz8",
+     "kind": "tv",
+     "title": {
+      "uk": "Торонто · CBC News Toronto"
+     },
+     "order": 501,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-25T17:34:09Z",
+     "verified": false,
+     "alwaysOn": true
+    },
     {
      "id": "src_world_0r5sNl5MTj8",
      "platform": "youtube",
@@ -3679,7 +3962,16 @@
      "url": "https://www.youtube.com/watch?v=f4aZa8CTOnA",
      "kind": "webcam",
      "title": {
-      "uk": "Варшава · Krotoszyn Town Square"
+      "uk": "Кротошин · Krotoszyn Town Square"
+     },
+     "city": {
+      "key": "pl:krotoszyn",
+      "name": {
+       "uk": "Кротошин",
+       "en": "Krotoszyn",
+       "es": "Krotoszyn",
+       "fr": "Krotoszyn"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -3696,7 +3988,16 @@
      "url": "https://www.youtube.com/watch?v=ZYLNKmWaZLo",
      "kind": "webcam",
      "title": {
-      "uk": "Варшава · Fountain, Wolsztyn"
+      "uk": "Вольштин · Fountain, Wolsztyn"
+     },
+     "city": {
+      "key": "pl:wolsztyn",
+      "name": {
+       "uk": "Вольштин",
+       "en": "Wolsztyn",
+       "es": "Wolsztyn",
+       "fr": "Wolsztyn"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -3713,7 +4014,16 @@
      "url": "https://www.youtube.com/watch?v=-PZUAz6XGAk",
      "kind": "webcam",
      "title": {
-      "uk": "Варшава · Stary Sącz Market Cam 2"
+      "uk": "Старий Сонч · Stary Sącz Market Cam 2"
+     },
+     "city": {
+      "key": "pl:stary-sacz",
+      "name": {
+       "uk": "Старий Сонч",
+       "en": "Stary Sącz",
+       "es": "Stary Sącz",
+       "fr": "Stary Sącz"
+      }
      },
      "order": 1002,
      "status": "live",
@@ -3791,7 +4101,16 @@
      "url": "https://www.youtube.com/watch?v=oxqGeUz-o-A",
      "kind": "webcam",
      "title": {
-      "uk": "Віндгук · Swakopmund Jetty"
+      "uk": "Свакопмунд · Swakopmund Jetty"
+     },
+     "city": {
+      "key": "na:swakopmund",
+      "name": {
+       "uk": "Свакопмунд",
+       "en": "Swakopmund",
+       "es": "Swakopmund",
+       "fr": "Swakopmund"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -3813,7 +4132,16 @@
      "url": "https://www.youtube.com/watch?v=60KEvEm2WE8",
      "kind": "webcam",
      "title": {
-      "uk": "Загреб · Punat Harbor"
+      "uk": "Пунат · Punat Harbor"
+     },
+     "city": {
+      "key": "hr:punat",
+      "name": {
+       "uk": "Пунат",
+       "en": "Punat",
+       "es": "Punat",
+       "fr": "Punat"
+      }
      },
      "order": 1000,
      "status": "live",
@@ -3830,7 +4158,16 @@
      "url": "https://www.youtube.com/watch?v=JQaUSSs1Vx4",
      "kind": "webcam",
      "title": {
-      "uk": "Загреб · Pirovac Marina"
+      "uk": "Піровац · Pirovac Marina"
+     },
+     "city": {
+      "key": "hr:pirovac",
+      "name": {
+       "uk": "Піровац",
+       "en": "Pirovac",
+       "es": "Pirovac",
+       "fr": "Pirovac"
+      }
      },
      "order": 1001,
      "status": "live",
@@ -3852,7 +4189,16 @@
      "url": "https://www.youtube.com/watch?v=QIt1FaDMnQc",
      "kind": "webcam",
      "title": {
-      "uk": "Цюріх · Lucerne City Center"
+      "uk": "Люцерн · Lucerne City Center"
+     },
+     "city": {
+      "key": "ch:lucerne",
+      "name": {
+       "uk": "Люцерн",
+       "en": "Lucerne",
+       "es": "Lucerna",
+       "fr": "Lucerne"
+      }
      },
      "order": 1000,
      "status": "live",

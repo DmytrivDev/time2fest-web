@@ -268,7 +268,10 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   } else {
     const place = focus ?? current;
     const watchingSource = watching?.sourceId ? data.chainsByEventId.get(watching.event.id)?.sources.find((s) => s.id === watching.sourceId) : undefined;
-    const watchingTitle = watchingSource ? streamTitleOf(watchingSource) : undefined;
+    // Ефір сам узяв камеру іншого міста країни — її назва, а не місто події.
+    const airSource = !watching && playingId ? data.chainsByEventId.get(place.event.id)?.sources.find((s) => s.id === playingId && s.city) : undefined;
+    const titled = watchingSource ?? airSource;
+    const watchingTitle = titled ? streamTitleOf(titled) : undefined;
     const showCountdown = untilMs > COUNTDOWN_UNTIL_MS && mode === 'live';
     const showLine = !showCountdown && mode === 'live';
     body = (

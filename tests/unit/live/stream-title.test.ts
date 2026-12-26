@@ -51,6 +51,19 @@ describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
     expect(localStreamTitle(s, 'uk', dictOf('en'))).toBe('Вальпараїсо · Порт');
   });
 
+  it('камера іншого міста в даних запасу зветься своїм містом усіма чотирма мовами', () => {
+    type Row = { title: { uk: string }; kind: 'webcam' | 'tv'; city?: { key: string; name: Record<Locale, string> } };
+    const world = read<{ chains: { eventId: string; sources: Row[] }[] }>('data/streams-world.json');
+    const dallas = world.chains.find((c) => c.eventId === 'evt_dallas_2027')!.sources;
+    expect(dallas.map((s) => localStreamTitle(s, 'en', dictOf('en')))).toEqual(['Houston · Webcam', 'Houston · Webcam']);
+    const foreign = world.chains.flatMap((c) => c.sources).filter((s) => s.city);
+    expect(foreign.length).toBeGreaterThan(30);
+    for (const s of foreign) {
+      expect(localStreamTitle(s, 'uk', dictOf('en')).split(' · ')[0]).toBe(s.city!.name.uk);
+      for (const l of ['en', 'es', 'fr'] as const) expect(localStreamTitle(s, l, dictOf(l)).split(' · ')[0]).toBe(s.city!.name[l]);
+    }
+  });
+
   it('результат — текст (розмітка не інтерпретується)', () => {
     const dict = dictOf('en');
     dict.landmarks['<img onerror=x>'] = '<b>x</b>';
