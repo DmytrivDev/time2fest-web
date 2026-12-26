@@ -8,6 +8,7 @@ import { prelaunchRoutes } from './prelaunchRoutes';
 import { optionalCache } from './publicCache';
 import { hostSettings } from './hostConfig';
 import { applyRobots, withNoindex } from './robots';
+import { APPLY_PATH, isPurgeMinute, purgeApplications, streamerApply } from './streamerApply';
 import { YT_LIVE_PATH, serveYtLoader } from './ytLoader';
 import { WEATHER_PATH, refreshWeather, serveWeather, type WeatherKv } from './weather';
 import { alertText } from './weatherHealth';
@@ -25,6 +26,8 @@ export default {
     const url = new URL(req.url);
     // Лічильник воронки реклами (перенесено з передстарту, 2026-12-22): обробляється тут, на сервер не йде.
     if (url.pathname === FUNNEL_PATH) return funnel(req, env, url);
+    // Заявка стримера (2026-12-26): приймає й зберігає край, на сервер не йде.
+    if (url.pathname === APPLY_PATH) return streamerApply(req, env, url, Date.now());
     let pageEnv = env;
     // Налаштування хоста (один пакет на дзеркало й домен, 2026-12-22): vars env-а; `null` — env без `HOST_CLASS`.
     const host = hostSettings(env, url);
@@ -73,6 +76,15 @@ export default {
         console.log('origin-check: failed');
       }),
     );
+    const now = Date.now();
+    if (isPurgeMinute(now)) {
+      ctx.waitUntil(
+        purgeApplications(env, now).then(
+          (n) => (n > 0 ? console.log(`streamer-apply: purged ${n}`) : undefined),
+          () => console.log('streamer-apply: purge failed'),
+        ),
+      );
+    }
     // Погода на сценах: лише там, де є KV сайту (дзеркало й домен).
     if (env.SITE_STATE) {
       const deps = { fetch: (input: string, init: RequestInit) => fetch(input, init), now: Date.now, log: (line: string) => console.log(line) };

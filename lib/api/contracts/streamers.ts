@@ -3,10 +3,15 @@
  * стрімера (поля каналу й картинка в кабінеті), «я на сайті» та запрошення `/streamer/<код>`.
  * Типи й перелік причин відмов живуть у `@time2fest/contracts` (`streamer.ts`) - тут реекспорт і інтерфейс сервісу.
  */
-import type { MyStreamer, MyStreamerPatch, StreamerClaimResult, StreamerDirectory, StreamerInvitePublic } from '@time2fest/contracts';
+import type { ApplyInput, ApplyLocale, MyStreamer, MyStreamerPatch, StreamerClaimResult, StreamerDirectory, StreamerInvitePublic } from '@time2fest/contracts';
 import type { ApiResult } from '../result';
 
 export {
+  APPLY_CHANNEL_NAME_MAX,
+  APPLY_FIELDS,
+  APPLY_NAME_MAX,
+  APPLY_PATH,
+  APPLY_TRAP,
   AVATAR_MAX_BYTES,
   AVATAR_SIDE,
   AVATAR_TYPES,
@@ -14,11 +19,15 @@ export {
   CHANNEL_URL_MAX,
   STREAMER_BEAT_MS,
   STREAMER_PLATFORMS,
+  checkApply,
   normalizeChannelUrl,
   normalizeStreamerCode,
   platformOfUrl,
 } from '@time2fest/contracts';
 export type {
+  ApplyField,
+  ApplyFieldError,
+  ApplyInput,
   MyStreamer,
   MyStreamerPatch,
   StreamerChannel,
@@ -46,4 +55,6 @@ export interface StreamersService {
   inviteLookup(code: string): Promise<ApiResult<StreamerInvitePublic>>;
   /** `POST /api/streamers/invite/claim`. Відмови `conflict`: `invite-used` / `-revoked` / `-expired`, `streamer-owned`. */
   inviteClaim(code: string): Promise<ApiResult<StreamerClaimResult>>;
+  /** `POST /api/streamers/apply` (відповідає край): заявка зі сторінки `/apply/`. `trap` - приховане поле. Повтор - та сама відповідь. */
+  apply(input: ApplyInput & { locale: ApplyLocale; trap: string }): Promise<ApiResult<{ status: 'received' }>>;
 }

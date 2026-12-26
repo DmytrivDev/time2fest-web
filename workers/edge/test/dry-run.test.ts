@@ -1,4 +1,4 @@
-// Dry-run bundle of every environment (AC-13, NFR-2): wrangler deploy --dry-run, bundle <= 64 KiB.
+// Dry-run bundle of every environment (AC-13, NFR-2): wrangler deploy --dry-run, bundle <= 112 KiB.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,8 +13,8 @@ const cfg = writeTempConfig('https://origin.invalid', 'dry');
 afterAll(() => cfg.cleanup());
 
 describe('wrangler dry-run', () => {
-  // Було 64 KiB; 2026-12-24 додано список 305 місць погоди (~13 KiB). Межа - наша, від випадкового роздування (у Cloudflare - мегабайти).
-  it.each(ENVS)('bundles %s within 96 KiB', (env) => {
+  // Було 64 KiB; 2026-12-24 додано список 305 місць погоди (~13 KiB); 2026-12-26 - заявки стримерів (~8 KiB). Межа - наша, від випадкового роздування (у Cloudflare - мегабайти).
+  it.each(ENVS)('bundles %s within 112 KiB', (env) => {
     const outdir = join(cfg.dir, env);
     execFileSync(
       process.execPath,
@@ -23,7 +23,7 @@ describe('wrangler dry-run', () => {
     );
     const js = readdirSync(outdir).filter((f) => f.endsWith('.js'));
     expect(js.length).toBeGreaterThan(0);
-    for (const f of js) expect(statSync(join(outdir, f)).size).toBeLessThanOrEqual(98_304);
+    for (const f of js) expect(statSync(join(outdir, f)).size).toBeLessThanOrEqual(114_688);
   });
 
   it('has no runtime dependencies', () => {

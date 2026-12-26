@@ -2,7 +2,7 @@
  * Адаптер `http` домену «Стрімери» (SPEC-27): `credentials: 'include'`, конверт `{ok, value}`, помилки - `errorOf`,
  * відповіді перевіряють охоронці без zod (`lib/streamers/guard`).
  */
-import type { StreamersService } from '../contracts/streamers';
+import { APPLY_PATH, APPLY_TRAP, type StreamersService } from '../contracts/streamers';
 import { fail, ok, type ApiResult } from '../result';
 import { parseDirectory, parseInvite, parseInviteClaim, parseMyStreamer } from '@/lib/streamers/guard';
 import { errorOf } from './errors';
@@ -14,6 +14,7 @@ export const STREAMERS_URLS = {
   beat: '/api/me/streamer/beat',
   inviteLookup: '/api/streamers/invite/lookup',
   inviteClaim: '/api/streamers/invite/claim',
+  apply: APPLY_PATH,
 } as const;
 
 export function createHttpStreamers(options: { fetch?: typeof fetch } = {}): StreamersService {
@@ -54,5 +55,9 @@ export function createHttpStreamers(options: { fetch?: typeof fetch } = {}): Str
       }),
     inviteLookup: (code) => call(STREAMERS_URLS.inviteLookup, json('POST', { code }), (v) => parseInvite(v) ?? undefined),
     inviteClaim: (code) => call(STREAMERS_URLS.inviteClaim, json('POST', { code }), (v) => parseInviteClaim(v) ?? undefined),
+    apply: ({ trap, ...input }) =>
+      call(STREAMERS_URLS.apply, json('POST', { ...input, [APPLY_TRAP]: trap }), (v) =>
+        (v as { status?: unknown } | null)?.status === 'received' ? { status: 'received' as const } : undefined,
+      ),
   };
 }

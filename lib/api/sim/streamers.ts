@@ -11,6 +11,7 @@ import {
   AVATAR_MAX_BYTES,
   AVATAR_TYPES,
   CHANNEL_NAME_MAX,
+  checkApply,
   normalizeChannelUrl,
   STREAMER_BEAT_MS,
   type MyStreamer,
@@ -182,6 +183,11 @@ export function createSimStreamers(): StreamersService {
       const nickApplied = !g.nick;
       if (nickApplied) useGuestStore.setState({ nick: invite.nick });
       return ok({ status: 'activated' as const, nickApplied });
+    },
+    // Імітація заявку не зберігає: демо не має де її показати власнику.
+    async apply(input) {
+      const checked = checkApply(input);
+      return checked.ok ? ok({ status: 'received' as const }) : fail('validation', { reason: Object.keys(checked.errors)[0] });
     },
   };
 }

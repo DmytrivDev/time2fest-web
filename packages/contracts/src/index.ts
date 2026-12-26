@@ -35,3 +35,4 @@ export * from './gift';
 export * from './giftGuard';
 export * from './streamer';
 export * from './streamerGuard';
+export * from './streamerApply';

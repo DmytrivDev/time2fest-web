@@ -41,6 +41,7 @@ The rest of this policy describes all the data the site processes: what already 
 | Chat messages, reactions and replies | when you write | yes, in the room |
 | Streamer channel: name, link and picture; a sign that you are on the site now | if you have the Streamer Pass and filled in these fields | yes; your browser makes the picture smaller, we do not receive the original |
 | Streamer invitation: public nickname and channel link from open sources | when we prepare a gift for you | the nickname and channel name are visible to anyone with the invitation link |
+| Streamer Pass application: your name, email address, channel name and link, the time and the language | when you apply for a Streamer Pass | no |
 | Reports you send, and bans | when you report or are banned | no |
 | Passport stamps, “path”, ratings, schedule, notifications, settings | when you use these features | the “path” of Pass holders is public; the rest is private |
 | Presence signals | while a country’s room is open around its midnight, to give a stamp | no, temporary |
@@ -81,6 +82,7 @@ If you choose “Continue with Google”, we ask Google only for basic sign-in p
 | Selling and delivering the Pass, handling refunds | performance of a contract, Art. 6(1)(b) |
 | Reminder emails before midnight (off by default; you turn them on and can turn them off or unsubscribe with one click) | performance of a contract, Art. 6(1)(b) |
 | Translating chat messages (a Pass feature) | performance of a contract, Art. 6(1)(b) |
+| Checking a Streamer Pass application and replying to it by email | steps at your request before a contract, Art. 6(1)(b) |
 | Moderating the chat and nicknames (including with AI), reports, bans, rate limits, preventing fraud and abuse | legitimate interests, Art. 6(1)(f) |
 | Aggregated statistics (stamps per event, Pass sales, messages per room, viewers per country) | legitimate interests, Art. 6(1)(f); no personal data in the results |
 | Optional page behaviour analytics (Plerdy) | your consent, Art. 6(1)(a) |
@@ -100,7 +102,7 @@ We do not sell your data. Only with your consent (“Advertising” in the cooki
 |---|---|---|---|
 | Creem (Armitage Labs OÜ, Estonia), the seller of the Pass (merchant of record), which processes your payment and issues the receipt | sells the Pass on its secure checkout page, handles taxes, refunds and chargebacks; an independent controller for the payment; its name is shown on the checkout page and on your receipt | email, payment details, billing country and other data requested at checkout; order details | under its own privacy policy, shown at checkout |
 | Anthropic (Claude) | AI moderation of messages and nicknames; translation of messages | text only, with its language; no email, account ID or IP | USA |
-| Cloudflare | network, security and caching in front of the site; file storage; web analytics without cookies; incoming email | IP address and request data (processed by Cloudflare, not stored by us), stored files, emails you send us | global network |
+| Cloudflare | network, security and caching in front of the site; file storage; web analytics without cookies; incoming email | IP address and request data (processed by Cloudflare, not stored by us), stored files, Streamer Pass applications, emails you send us | global network |
 | DigitalOcean | server hosting: database and chat | the data stored by the site | Frankfurt, Germany |
 | Resend (backup: Cloudflare Email Service) | sending emails: sign-in codes, reminders, refund notices | email address and email content | EU region |
 | Google | optional “Sign in with Google” | your Google account email, name and picture link, provided with your permission | Google |
@@ -128,6 +130,7 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Guest session without activity | deleted no later than 13 months after the last activity |
 | Account data: email, nickname, stamps, schedule, settings, notifications | until you delete your account |
 | Streamer channel: name, link, picture | until you remove them or delete your account |
+| Streamer Pass application | 60 days after you send it, or until you ask us to delete it (support@time2fest.com) or delete your account with the same email |
 | Google sign-in data: Google account ID, tokens | until you disconnect Google in your account or delete your account |
 | A Pass bought earlier without an account and not yet attached to one | until the end of the Pass’s validity |
 | Orders and the admin log | 3 years; after account deletion, without your identity |

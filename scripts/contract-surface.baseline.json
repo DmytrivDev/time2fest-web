@@ -1287,6 +1287,12 @@
     },
     "lib/api/contracts/streamers.ts#StreamersService": {
       "props": {
+        "apply": {
+          "optional": false,
+          "type": {
+            "fn": "apply(input: ApplyInput & { locale: ApplyLocale; trap: string }): Promise<ApiResult<{ status: 'received' }>>;"
+          }
+        },
         "beat": {
           "optional": false,
           "type": {
@@ -8744,6 +8750,141 @@
     },
     "packages/contracts/src/streamer.ts#streamerInviteLink": {
       "fn": "export function streamerInviteLink(origin: string, locale: 'uk' | 'en' | 'es' | 'fr', code: string): string"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_ALSO_MAX": {
+      "text": "3"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_CHANNEL_NAME_MAX": {
+      "text": "100"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_EMAIL_MAX": {
+      "text": "254"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_FIELDS": {
+      "text": "readonly [\"channel\", \"name\", \"channelName\", \"email\"]"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_KEEP_DAYS": {
+      "text": "60"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_KEYS": {
+      "text": "{ readonly app: \"streamer-apply/app/\"; readonly decision: \"streamer-apply/decision/\"; readonly ip: \"streamer-apply/ip/\"; readonly mail: \"streamer-apply/mail/\"; }"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_LOCALES": {
+      "text": "readonly [\"en\", \"uk\", \"es\", \"fr\"]"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_NAME_MAX": {
+      "text": "60"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_PATH": {
+      "text": "\"/api/streamers/apply\""
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_PLATFORMS": {
+      "text": "readonly [\"youtube\", \"twitch\", \"tiktok\", \"kick\", \"instagram\", \"facebook\", \"other\"]"
+    },
+    "packages/contracts/src/streamerApply.ts#APPLY_TRAP": {
+      "text": "\"t2f_topic\""
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyCheck": {
+      "union": [
+        "{\"props\":{\"errors\":{\"optional\":false,\"type\":{\"text\":\"Partial<Record<ApplyField, ApplyFieldError>>\"}},\"ok\":{\"optional\":false,\"type\":{\"union\":[\"false\"]}}}}",
+        "{\"props\":{\"ok\":{\"optional\":false,\"type\":{\"union\":[\"true\"]}},\"value\":{\"optional\":false,\"type\":{\"ref\":\"packages/contracts/src/streamerApply.ts#ApplyClean\"}}}}"
+      ]
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyClean": {
+      "props": {
+        "channelName": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "channelUrl": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "email": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "name": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "platform": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/streamerApply.ts#ApplyPlatform"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyField": {
+      "text": "(typeof APPLY_FIELDS)[number]"
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyFieldError": {
+      "union": [
+        "'empty'",
+        "'invalid'",
+        "'long'"
+      ]
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyInput": {
+      "text": "Record<ApplyField, string>"
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyLocale": {
+      "text": "(typeof APPLY_LOCALES)[number]"
+    },
+    "packages/contracts/src/streamerApply.ts#ApplyPlatform": {
+      "text": "(typeof APPLY_PLATFORMS)[number]"
+    },
+    "packages/contracts/src/streamerApply.ts#StoredApplication": {
+      "extends": [
+        "ApplyClean"
+      ],
+      "props": {
+        "also": {
+          "optional": true,
+          "type": {
+            "text": "({ at: number } & ApplyClean)[]"
+          }
+        },
+        "at": {
+          "optional": false,
+          "type": {
+            "text": "number"
+          }
+        },
+        "id": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "locale": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/streamerApply.ts#ApplyLocale"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/streamerApply.ts#applyChannelKey": {
+      "fn": "export function applyChannelKey(url: string): string"
+    },
+    "packages/contracts/src/streamerApply.ts#applyPlatformOf": {
+      "fn": "export function applyPlatformOf(url: string): ApplyPlatform"
+    },
+    "packages/contracts/src/streamerApply.ts#checkApply": {
+      "fn": "export function checkApply(input: Partial<Record<ApplyField, unknown>>): ApplyCheck"
+    },
+    "packages/contracts/src/streamerApply.ts#cleanApplyChannel": {
+      "fn": "export function cleanApplyChannel(x: string): string | null"
     },
     "packages/contracts/src/streamerGuard.ts#STREAMER_DIRECTORY_MAX": {
       "text": "2000"

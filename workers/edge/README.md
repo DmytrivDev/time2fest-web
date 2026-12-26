@@ -25,6 +25,10 @@ pnpm --dir workers/edge deploy:rehearsal -- --confirm rehearsal
 
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and (envs with an origin) `T2F_EDGE_SECRET` (at least 32 characters) come from the environment or from a file passed with `--secrets-file`. The secret reaches wrangler on stdin only, never argv; the script prints only wrangler's output and `deployed <env>`; a missing variable is reported by name.
 
+## Streamer Pass applications (`src/streamerApply.ts`, 2026-12-26)
+
+`POST /api/streamers/apply` (the form of `/apply/`) is answered here and never reaches the origin. An application is one JSON object `<prefix>streamer-apply/app/<id>.json` in the private R2 bucket of the edge state (`opsBucketOf`), written conditionally, so a repeat (same channel or email) adds to the first one and gets the same answer. The cron removes applications after 60 days and the daily address fingerprints after midnight UTC. No pass is issued here: the owner does it on the dashboard. Needs the bucket binding and `T2F_EDGE_SECRET`; without them the answer is `503`.
+
 ## Prelaunch Worker `t2f-prelaunch`: `/api/*` and the Creem webhook (SPEC-17)
 
 `workers/prelaunch` (static `out-prelaunch`) runs its code first for `/api` and `/api/*` (`run_worker_first`) and forwards them with the same `proxy()` as this Worker (`src/proxy.ts`, imported by relative path; wrangler bundles the TS). Body and signature headers (`creem-signature`) are streamed untouched, the origin response is returned as is, and the edge headers `x-t2f-edge` / `x-t2f-client` / `x-t2f-edge-now` are set the same way. Without `ORIGIN_URL` or the `T2F_EDGE_SECRET` secret it answers `503` `{"ok":false,"error":{"code":"unavailable",...}}` (`private, no-store`); `/api` and WebSocket upgrades are `404`. Tests: `test/prelaunch-proxy.test.ts`. `ORIGIN_URL` (`https://o.time2fest.com`) and `wrangler secret put T2F_EDGE_SECRET` for `t2f-prelaunch` are set by the orchestrator in phase G only, after the owner's «так».

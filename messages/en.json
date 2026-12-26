@@ -3141,6 +3141,10 @@
       "streamer": {
         "title": "Invitation for a streamer",
         "description": "A Time2Fest Streamer Pass as a gift. Sign in and the pass goes to your account."
+      },
+      "apply": {
+        "title": "Apply for a free Streamer Pass",
+        "description": "Apply with your channel. We check every channel by hand and send a free Streamer Pass to the ones that fit."
       }
     },
     "header": {
@@ -3849,6 +3853,34 @@
       "p4t": "A place in the \"Streamers\" tab",
       "p4": "While you are on the site, everyone in the chat can find you there.",
       "note": "You stream on your own channel as usual - the pass does not start or check your broadcast."
+    },
+    "apply": {
+      "eyebrow": "For streamers",
+      "title": "Apply for a free Streamer Pass",
+      "lead": "It costs $19. Apply with your channel: we check every channel by hand and send the pass to the ones that fit.",
+      "formLabel": "Streamer Pass application",
+      "channel": "Channel link",
+      "channelPlaceholder": "youtube.com/@yourchannel",
+      "channelHint": "YouTube, Twitch, TikTok, Kick, Instagram, Facebook or your own site.",
+      "channelName": "Channel name",
+      "name": "Your name",
+      "submit": "Apply",
+      "sending": "Sending…",
+      "privacy": "We use this only to check your channel and reply by email, and delete it after 60 days. <link>Privacy Policy</link>",
+      "perksTitle": "What the pass gives you",
+      "errChannelEmpty": "Add a link to your channel.",
+      "errChannelInvalid": "This does not look like a channel link. Example: twitch.tv/nick",
+      "errChannelName": "Enter the name of your channel.",
+      "errName": "Enter your name.",
+      "errLong": "This is too long. Please shorten it.",
+      "errEmailEmpty": "Enter your email: we will reply there.",
+      "errEmailInvalid": "Check your email - it looks like there is a typo.",
+      "errFailed": "Could not send the application. Check your connection and try again.",
+      "errLimited": "Too many attempts today. Try again tomorrow.",
+      "sentTitle": "Application received",
+      "sentText": "We will check your channel. If it fits, we will send a personal link to your pass to <b>{email}</b>.",
+      "toHome": "See what Time2Fest is",
+      "metaTitle": "Apply for a free Streamer Pass - Time2Fest"
     }
   },
   "weather": {

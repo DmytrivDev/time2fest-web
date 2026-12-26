@@ -32,6 +32,8 @@ export const PAGES = {
   gift: '/gift/',
   // Запрошення стрімера (SPEC-27): закрита.
   streamer: '/streamer/',
+  // Заявка стримера (2026-12-26): закрита, посилань на неї немає.
+  apply: '/apply/',
 } as const;
 export type PageKey = keyof typeof PAGES;
 

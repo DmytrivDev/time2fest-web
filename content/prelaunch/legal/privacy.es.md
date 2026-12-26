@@ -41,6 +41,7 @@ El resto de esta política describe todos los datos que trata el sitio: los que 
 | Mensajes del chat, reacciones y respuestas | cuando escribe | sí, en la sala |
 | Canal de streamer: nombre, enlace e imagen; señal de que está ahora en el sitio | si tiene el Pase de streamer y ha rellenado estos campos | sí; su navegador reduce la imagen y no recibimos el original |
 | Invitación de streamer: apodo público y enlace al canal, de fuentes abiertas | cuando preparamos un regalo para usted | el apodo y el nombre del canal los ve quien tenga el enlace de la invitación |
+| Solicitud del Pase de streamer: su nombre, correo electrónico, nombre y enlace del canal, la hora y el idioma | cuando solicita un Pase de streamer | no |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
 | Sellos de pasaporte, «ruta», valoraciones, calendario, notificaciones, ajustes | cuando usa estas funciones | la «ruta» de los titulares del Pase es pública; el resto es privado |
 | Señales de presencia | mientras la sala de un país está abierta en torno a su medianoche, para otorgar un sello | no, temporal |
@@ -81,6 +82,7 @@ Si elige «Continuar con Google», solo pedimos a Google los permisos básicos d
 | Vender y entregar el Pase, gestionar los reembolsos | ejecución de un contrato, art. 6(1)(b) |
 | Correos de recordatorio antes de la medianoche (desactivados por defecto; usted los activa y puede desactivarlos o darse de baja con un clic) | ejecución de un contrato, art. 6(1)(b) |
 | Traducir los mensajes del chat (una función del Pase) | ejecución de un contrato, art. 6(1)(b) |
+| Comprobar una solicitud del Pase de streamer y responderla por correo electrónico | medidas a petición suya antes de un contrato, art. 6(1)(b) |
 | Moderar el chat y los apodos (también con IA), reportes, prohibiciones, límites de frecuencia, prevención del fraude y del abuso | intereses legítimos, art. 6(1)(f) |
 | Estadísticas agregadas (sellos por evento, ventas del Pase, mensajes por sala, espectadores por país) | intereses legítimos, art. 6(1)(f); sin datos personales en los resultados |
 | Analítica opcional del comportamiento en las páginas (Plerdy) | su consentimiento, art. 6(1)(a) |
@@ -100,7 +102,7 @@ No vendemos sus datos. Solo con su consentimiento («Publicidad» en el aviso de
 |---|---|---|---|
 | Creem (Armitage Labs OÜ, Estonia), vendedor del Pase (merchant of record), que procesa su pago y emite el recibo | vende el Pase en su página de pago segura, gestiona los impuestos, los reembolsos y las devoluciones de cargo; responsable independiente del tratamiento para el pago; su nombre se muestra en la página de pago y en su recibo | correo electrónico, datos de pago, país de facturación y otros datos solicitados en el pago; detalles del pedido | según su propia política de privacidad, mostrada en el pago |
 | Anthropic (Claude) | moderación con IA de mensajes y apodos; traducción de mensajes | solo el texto, con su idioma; sin correo electrónico, ID de cuenta ni IP | EE. UU. |
-| Cloudflare | red, seguridad y caché delante del sitio; almacenamiento de archivos; analítica web sin cookies; correo entrante | dirección IP y datos de la solicitud (tratados por Cloudflare, no almacenados por nosotros), archivos almacenados, correos que nos envía | red global |
+| Cloudflare | red, seguridad y caché delante del sitio; almacenamiento de archivos; analítica web sin cookies; correo entrante | dirección IP y datos de la solicitud (tratados por Cloudflare, no almacenados por nosotros), archivos almacenados, solicitudes del Pase de streamer, correos que nos envía | red global |
 | DigitalOcean | alojamiento del servidor: base de datos y chat | los datos almacenados por el sitio | Fráncfort, Alemania |
 | Resend (respaldo: Cloudflare Email Service) | envío de correos: códigos de inicio de sesión, recordatorios, avisos de reembolso | dirección de correo electrónico y contenido del correo | región de la UE |
 | Google | «Iniciar sesión con Google» opcional | el correo electrónico, el nombre y el enlace a la foto de su cuenta de Google, facilitados con su permiso | Google |
@@ -128,6 +130,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
 | Canal de streamer: nombre, enlace, imagen | hasta que los quite o elimine su cuenta |
+| Solicitud del Pase de streamer | 60 días desde el envío, o hasta que nos pida eliminarla (support@time2fest.com) o elimine su cuenta con el mismo correo |
 | Datos del inicio de sesión con Google: identificador de la cuenta de Google, tokens | hasta que desconecte Google en su cuenta o elimine su cuenta |
 | Un Pase comprado antes sin cuenta y aún no vinculado a una | hasta el final de la validez del Pase |
 | Pedidos y el registro de administración | 3 años; tras la eliminación de la cuenta, sin su identidad |

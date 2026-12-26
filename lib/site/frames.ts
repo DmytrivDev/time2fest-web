@@ -28,6 +28,7 @@ export const PREFEST_FRAMES = {
   countries: { current: 'countries', page: 'S-PL-COUNTRIES', pinned: true },
   gift: { current: 'gift', page: 'S-GIFT', ownMain: true, skipTo: 'content' },
   streamer: { current: 'streamer', page: 'S-STREAMER', ownMain: true, skipTo: 'content' },
+  apply: { current: 'apply', page: 'S-APPLY', ownMain: true, skipTo: 'content' },
   login: { current: 'login', page: 'S-AUTH', ownMain: true, skipTo: 'main' },
   signup: { current: 'signup', page: 'S-AUTH-signup', ownMain: true, skipTo: 'main' },
   pricing: { current: 'pricing', page: 'S-PL-PRICING' },

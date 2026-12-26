@@ -15,6 +15,7 @@ import {
   type MyStreamerPatch,
   type StreamerDirectory,
   type StreamerPublic,
+  type StreamersService,
 } from '../contracts/streamers';
 import type { ApiResult } from '../result';
 import { createResource, useResource, type ResourceState } from '../resource';
@@ -235,6 +236,7 @@ export const streamerActions = {
   removeAvatar: () => getService('streamers').removeAvatar().then(keep),
   inviteLookup: (code: string) => getService('streamers').inviteLookup(code),
   inviteClaim: (code: string) => getService('streamers').inviteClaim(code),
+  apply: (input: Parameters<StreamersService['apply']>[0]) => getService('streamers').apply(input),
 } as const;
 
 // ── «Я на сайті» ────────────────────────────────────────────────────────────

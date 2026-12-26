@@ -1,0 +1,49 @@
+/* Форма заявки стримера `/apply/` (2026-12-26). Решта вигляду - зі сторінки запрошення (`invite.module.css`, `gift.module.css`). */
+.title {
+  text-wrap: balance;
+}
+.lead {
+  line-height: 1.45;
+}
+.form {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.privacy {
+  margin: 0;
+}
+.perksTitle {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+  font-weight: 700;
+  font-size: 17px;
+}
+/* Телефон: форма з кнопкою має вміститись на перший екран. */
+@media (max-width: 639.98px) {
+  .title {
+    font-size: 24px;
+  }
+  .lead {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .form {
+    margin-top: 12px;
+    gap: 10px;
+  }
+}
+
+/* Помилка ставить курсор у поле: воно з підписом має лишитися видимим під липкою шапкою. */
+.form input {
+  scroll-margin-top: 8rem;
+}

@@ -23,6 +23,12 @@ export interface InviteMedia {
   video?: { src: string; poster?: string; duration?: number };
 }
 
+/**
+ * Ролик на запрошенні стримера `/streamer/<код>` і на заявці `/apply/` - запис у `data/prelaunch/media.json` (спершу
+ * `<ключ>:<мова>`, далі без мови). Замінити ролик лише на цих двох сторінках - змінити цей один рядок.
+ */
+const INVITE_VIDEO = 'video:what';
+
 const scene = (iso: string, zone: string): InviteScene | undefined => {
   const file = sceneFile(iso, zone, true);
   if (!file) return undefined;
@@ -37,7 +43,7 @@ export function inviteMedia(full: boolean = !IS_DEMO_BUILD, locale: string = SIT
   const live = [scene('FR', 'utc+0100'), scene('US', 'utc-0500'), scene('AE', 'utc+0400'), scene('BR', 'utc-0300')].filter((x) => x !== undefined);
   if (!hero || !count || live.length !== 4) return undefined;
   const items = (mediaJson as { items: Record<string, { src: string; poster?: string; duration?: number }> }).items;
-  const v = items[`video:what:${locale}`] ?? items['video:what'];
+  const v = items[`${INVITE_VIDEO}:${locale}`] ?? items[INVITE_VIDEO];
   return {
     hero,
     count,

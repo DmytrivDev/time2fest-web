@@ -41,6 +41,7 @@ La suite de cette politique décrit toutes les données traitées par le site : 
 | Messages du chat, réactions et réponses | lorsque vous écrivez | oui, dans le salon |
 | Chaîne de streamer : nom, lien et image ; indication que vous êtes sur le site | si vous avez le Pass Streamer et avez rempli ces champs | oui ; votre navigateur réduit l’image, nous ne recevons pas l’original |
 | Invitation de streamer : pseudo public et lien de la chaîne, issus de sources ouvertes | lorsque nous préparons un cadeau pour vous | le pseudo et le nom de la chaîne sont visibles par toute personne ayant le lien d’invitation |
+| Demande de Pass Streamer : votre nom, adresse e-mail, nom et lien de la chaîne, l’heure et la langue | lorsque vous demandez un Pass Streamer | non |
 | Signalements que vous envoyez, et interdictions | lorsque vous signalez ou faites l’objet d’une interdiction | non |
 | Tampons de passeport, « parcours », notes, programme, notifications, réglages | lorsque vous utilisez ces fonctionnalités | le « parcours » des détenteurs du Pass est public ; le reste est privé |
 | Signaux de présence | tant que le salon d’un pays est ouvert autour de son minuit, pour attribuer un tampon | non, temporaires |
@@ -81,6 +82,7 @@ Si vous choisissez « Continuer avec Google », nous ne demandons à Google que 
 | Vente et livraison du Pass, traitement des remboursements | exécution d’un contrat, art. 6(1)(b) |
 | E-mails de rappel avant minuit (désactivés par défaut ; vous les activez et pouvez les désactiver ou vous désabonner en un clic) | exécution d’un contrat, art. 6(1)(b) |
 | Traduction des messages du chat (une fonctionnalité du Pass) | exécution d’un contrat, art. 6(1)(b) |
+| Vérifier une demande de Pass Streamer et y répondre par e-mail | mesures prises à votre demande avant un contrat, art. 6(1)(b) |
 | Modération du chat et des pseudos (y compris par l’IA), signalements, interdictions, limites de fréquence, prévention de la fraude et des abus | intérêts légitimes, art. 6(1)(f) |
 | Statistiques agrégées (tampons par événement, ventes du Pass, messages par salon, spectateurs par pays) | intérêts légitimes, art. 6(1)(f) ; aucune donnée personnelle dans les résultats |
 | Analyse facultative du comportement sur les pages (Plerdy) | votre consentement, art. 6(1)(a) |
@@ -100,7 +102,7 @@ Nous ne vendons pas vos données. Uniquement avec votre consentement (« Publici
 |---|---|---|---|
 | Creem (Armitage Labs OÜ, Estonie), vendeur du Pass (merchant of record), qui traite votre paiement et émet le reçu | vend le Pass sur sa page de paiement sécurisée, gère les taxes, les remboursements et les rétrofacturations ; responsable de traitement indépendant pour le paiement ; son nom figure sur la page de paiement et sur votre reçu | adresse e-mail, données de paiement, pays de facturation et autres données demandées lors du paiement ; détails de la commande | selon sa propre politique de confidentialité, présentée lors du paiement |
 | Anthropic (Claude) | modération par IA des messages et des pseudos ; traduction des messages | texte uniquement, avec sa langue ; ni adresse e-mail, ni identifiant de compte, ni IP | États-Unis |
-| Cloudflare | réseau, sécurité et mise en cache devant le site ; stockage de fichiers ; statistiques web sans cookies ; réception des e-mails | adresse IP et données de requête (traitées par Cloudflare, non conservées par nous), fichiers stockés, e-mails que vous nous envoyez | réseau mondial |
+| Cloudflare | réseau, sécurité et mise en cache devant le site ; stockage de fichiers ; statistiques web sans cookies ; réception des e-mails | adresse IP et données de requête (traitées par Cloudflare, non conservées par nous), fichiers stockés, demandes de Pass Streamer, e-mails que vous nous envoyez | réseau mondial |
 | DigitalOcean | hébergement du serveur : base de données et chat | les données stockées par le site | Francfort, Allemagne |
 | Resend (secours : Cloudflare Email Service) | envoi des e-mails : codes de connexion, rappels, avis de remboursement | adresse e-mail et contenu de l’e-mail | région UE |
 | Google | « Se connecter avec Google », facultatif | l’adresse e-mail, le nom et le lien vers la photo de votre compte Google, fournis avec votre autorisation | Google |
@@ -128,6 +130,7 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Session invité sans activité | supprimée au plus tard 13 mois après la dernière activité |
 | Données du compte : adresse e-mail, pseudo, tampons, programme, réglages, notifications | jusqu’à la suppression de votre compte |
 | Chaîne de streamer : nom, lien, image | jusqu’à ce que vous les retiriez ou supprimiez votre compte |
+| Demande de Pass Streamer | 60 jours après l’envoi, ou jusqu’à ce que vous nous demandiez de la supprimer (support@time2fest.com) ou supprimiez votre compte avec la même adresse |
 | Données de connexion avec Google : identifiant du compte Google, jetons | jusqu’à ce que vous déconnectiez Google dans votre compte ou supprimiez votre compte |
 | Un Pass acheté auparavant sans compte et pas encore rattaché à un compte | jusqu’à la fin de la validité du Pass |
 | Commandes et journal d’administration | 3 ans ; après la suppression du compte, sans votre identité |

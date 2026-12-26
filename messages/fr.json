@@ -3145,6 +3145,10 @@
       "streamer": {
         "title": "Invitation pour un streamer",
         "description": "Un Pass Streamer Time2Fest en cadeau. Connecte-toi et le Pass sera sur ton compte."
+      },
+      "apply": {
+        "title": "Demande un Pass Streamer gratuit",
+        "description": "Envoie ta chaîne. On vérifie chaque chaîne à la main et on envoie un Pass gratuit à celles qui conviennent."
       }
     },
     "header": {
@@ -3852,6 +3856,34 @@
       "p4t": "Une place dans l’onglet « Streamers »",
       "p4": "Quand tu es sur le site, tout le monde dans le chat peut t’y trouver.",
       "note": "Tu diffuses sur ta chaîne comme d’habitude - le Pass ne lance pas et ne vérifie pas ta diffusion."
+    },
+    "apply": {
+      "eyebrow": "Pour les streamers",
+      "title": "Demande un Pass Streamer gratuit",
+      "lead": "Il coûte 19 $. Envoie ta chaîne : on vérifie chaque chaîne à la main et on envoie le Pass à celles qui conviennent.",
+      "formLabel": "Demande de Pass Streamer",
+      "channel": "Lien de la chaîne",
+      "channelPlaceholder": "youtube.com/@tachaine",
+      "channelHint": "YouTube, Twitch, TikTok, Kick, Instagram, Facebook ou ton propre site.",
+      "channelName": "Nom de la chaîne",
+      "name": "Ton nom",
+      "submit": "Envoyer la demande",
+      "sending": "Envoi…",
+      "privacy": "Ces données servent seulement à vérifier ta chaîne et à te répondre par e-mail ; on les supprime après 60 jours. <link>Politique de confidentialité</link>",
+      "perksTitle": "Ce que donne le Pass",
+      "errChannelEmpty": "Ajoute le lien de ta chaîne.",
+      "errChannelInvalid": "Cela ne ressemble pas au lien d’une chaîne. Exemple : twitch.tv/nick",
+      "errChannelName": "Saisis le nom de ta chaîne.",
+      "errName": "Saisis ton nom.",
+      "errLong": "C’est trop long. Raccourcis, s’il te plaît.",
+      "errEmailEmpty": "Saisis ton e-mail : on te répondra là.",
+      "errEmailInvalid": "Vérifie ton e-mail : il y a sans doute une faute.",
+      "errFailed": "Impossible d’envoyer la demande. Vérifie ta connexion et réessaie.",
+      "errLimited": "Trop de tentatives aujourd’hui. Réessaie demain.",
+      "sentTitle": "Demande reçue",
+      "sentText": "On va vérifier ta chaîne. Si elle convient, on enverra un lien personnel vers ton Pass à <b>{email}</b>.",
+      "toHome": "Découvrir Time2Fest",
+      "metaTitle": "Demande un Pass Streamer gratuit - Time2Fest"
     }
   },
   "weather": {

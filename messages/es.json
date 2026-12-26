@@ -3145,6 +3145,10 @@
       "streamer": {
         "title": "Invitación para un streamer",
         "description": "Un pase de streamer de Time2Fest de regalo. Inicia sesión y estará en tu cuenta."
+      },
+      "apply": {
+        "title": "Solicita un pase de streamer gratis",
+        "description": "Envía tu canal. Revisamos cada canal a mano y mandamos un pase gratis a los que encajan."
       }
     },
     "header": {
@@ -3852,6 +3856,34 @@
       "p4t": "Un lugar en la pestaña «Streamers»",
       "p4": "Mientras estás en el sitio, cualquiera en el chat puede encontrarte ahí.",
       "note": "Transmites en tu canal como siempre - el pase no inicia ni comprueba tu emisión."
+    },
+    "apply": {
+      "eyebrow": "Para streamers",
+      "title": "Solicita un pase de streamer gratis",
+      "lead": "Cuesta $19. Envía tu canal: revisamos cada canal a mano y mandamos el pase a los que encajan.",
+      "formLabel": "Solicitud del pase de streamer",
+      "channel": "Enlace del canal",
+      "channelPlaceholder": "youtube.com/@tucanal",
+      "channelHint": "YouTube, Twitch, TikTok, Kick, Instagram, Facebook o tu propio sitio.",
+      "channelName": "Nombre del canal",
+      "name": "Tu nombre",
+      "submit": "Enviar solicitud",
+      "sending": "Enviando…",
+      "privacy": "Usamos estos datos solo para revisar tu canal y responderte por correo, y los borramos a los 60 días. <link>Política de privacidad</link>",
+      "perksTitle": "Qué te da el pase",
+      "errChannelEmpty": "Añade el enlace de tu canal.",
+      "errChannelInvalid": "No parece el enlace de un canal. Ejemplo: twitch.tv/nick",
+      "errChannelName": "Escribe el nombre de tu canal.",
+      "errName": "Escribe tu nombre.",
+      "errLong": "Es demasiado largo. Acórtalo, por favor.",
+      "errEmailEmpty": "Escribe tu correo: ahí te responderemos.",
+      "errEmailInvalid": "Revisa tu correo: parece que hay un error.",
+      "errFailed": "No se pudo enviar la solicitud. Comprueba la conexión e inténtalo de nuevo.",
+      "errLimited": "Demasiados intentos por hoy. Prueba mañana.",
+      "sentTitle": "Solicitud recibida",
+      "sentText": "Revisaremos tu canal. Si encaja, enviaremos un enlace personal a tu pase a <b>{email}</b>.",
+      "toHome": "Ver qué es Time2Fest",
+      "metaTitle": "Solicita un pase de streamer gratis - Time2Fest"
     }
   },
   "weather": {
