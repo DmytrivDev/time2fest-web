@@ -333,6 +333,26 @@ describe('streamer applications', { timeout: 60_000 }, () => {
     expect(decision(app.id)).toMatchObject({ code: made?.code, link: 'x' });
   });
 
+  it('the first start: applications that waited before it are told once each, the ones decided on the dashboard are left alone', async () => {
+    const waiting = [apply({ utm: { source: 'meta', campaign: 'streamers_nye27' } }), apply(), apply()];
+    const approved = apply({ at: Date.now() - 1_000 });
+    const [made] = await streamersOf(deps).importInvites([{ nick: 'N', platform: 'twitch', channelName: 'N', channelUrl: approved.channelUrl, locale: 'uk' }], true);
+    const before = JSON.stringify({ state: 'approved', at: 5, code: made?.code, link: 'x' });
+    files.set(`${P}${APPLY_KEYS.decision}${approved.id}.json`, { body: before, at: now });
+    const rejected = apply();
+    files.set(`${P}${APPLY_KEYS.decision}${rejected.id}.json`, { body: JSON.stringify({ state: 'rejected', at: 5 }), at: now });
+    for (let i = 0; i < 3; i += 1) {
+      await server().bot.tick(); // every pass is a restarted process
+      now += 2 * MIN;
+    }
+    const sent = await calls('sendMessage');
+    expect(sent.map((c) => waiting.findIndex((w) => c.text?.includes(w.channelUrl))).sort()).toEqual([0, 1, 2]);
+    expect(letters).toHaveLength(0);
+    expect(files.get(`${P}${APPLY_KEYS.decision}${approved.id}.json`)?.body).toBe(before);
+    // The same code; issued for the application, so the page says «approved».
+    expect(await invitesOf(approved)).toEqual([{ code: made?.code, origin: 'application' }]);
+  });
+
   it('the channel already has a gift invitation: the same code, still a gift; a used or revoked one is refused', async () => {
     const app = apply();
     const issue = () => streamersOf(deps).importInvites([{ nick: 'N', platform: 'twitch', channelName: 'N', channelUrl: app.channelUrl, locale: 'uk' }], true);

@@ -148,6 +148,9 @@ export function createApplicationWork(deps: ApplicationWorkDeps) {
     const old = await read<StoredDecision>(key('decision', id));
     if (old?.state !== 'approved' && old?.state !== 'rejected') return have;
     const invite = old.code ? await streamersStore.inviteByCode(q, old.code) : null;
+    // The dashboard issued it for this very application (not an older gift of the channel): the page says so too.
+    const app = invite ? await application(id) : null;
+    if (invite && app && invite.createdAt >= app.at) await q.query(`UPDATE streamer_invites SET origin = 'application' WHERE id = $1::uuid`, [invite.id]);
     const r = await q.query(
       `UPDATE streamer_application_work SET state = $2, decided_at = $3, decided_by = 'dashboard', invite_id = $4::uuid, notify_at = COALESCE(notify_at, $5),
          rev = rev + 1, stored_rev = rev + 1 WHERE id = $1 RETURNING ${COLS}`,

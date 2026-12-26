@@ -45,6 +45,14 @@ describe('streamer-applications subject data', () => {
     expect(await s.h.export('u')).toEqual([{ ...entry(mine), decision: {} }, entry(mine, 'https://kick.com/n')]);
   });
 
+  it('the ad source is exported and survives the erasure of another applicant', async () => {
+    const utm = { source: 'meta', content: 'streamer-reel' };
+    expect(await setup(app({ utm })).h.export('u')).toMatchObject([{ ...entry(mine), utm }]);
+    const s = setup({ id: ID, locale: 'en', ...entry(other), utm, also: [entry(mine)] });
+    await s.h.erase('u');
+    expect(JSON.parse(s.rows.get(`${P}app/${ID}.json`)!)).toEqual({ id: ID, locale: 'en', ...entry(other), utm });
+  });
+
   it('erase: nothing is left, a second call is fine', async () => {
     const s = setup(app());
     expect(await s.h.erase('u')).toEqual({ applications: 1 });

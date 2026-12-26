@@ -89,8 +89,8 @@ export async function forgetApplicant(q: RightsQuery, id: string, whole: boolean
 
 type Entry = Omit<StoredApplication, 'id' | 'locale' | 'also'>;
 const entriesOf = (app: StoredApplication): Entry[] => {
-  const { at, channelUrl, platform, name, channelName, email } = app;
-  return [{ at, channelUrl, platform, name, channelName, email }, ...(app.also ?? [])];
+  const { at, utm, channelUrl, platform, name, channelName, email } = app;
+  return [{ at, ...(utm ? { utm } : {}), channelUrl, platform, name, channelName, email }, ...(app.also ?? [])];
 };
 
 /** `q` - inside a transaction: the row of the owner's decision is locked first, so a decision made now waits or is refused. */
