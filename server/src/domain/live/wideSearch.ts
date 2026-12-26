@@ -1,7 +1,7 @@
 /**
  * The plan of the world-wide YouTube searches of the night (SPEC-21b), ring 1 — pure. `search.list` gives few calls per
  * quota day, and one phrase in ONE language works best (checked on the real API, 2026-12-25), so every midnight gets a few
- * slots from −45 to −3 min (the stream replaces the scene at −30) and each slot asks one phrase in one language.
+ * slots from −30 to −3 min (owner, 2026-12-26: later searches find the late streams; the scene gives way at −30) and each slot asks one phrase in one language.
  *
  * - `wideSlots`: the slots of the season, from the events alone — the same after a restart. Every midnight gets at least
  *   one, places and languages decide who gets more; one quota day never holds more than `wideSearchesPerDay`.
@@ -108,9 +108,9 @@ export interface WideQuery {
   regionCode?: string;
 }
 
-/** Few searches have fixed times: a stream is found before −30 min or while people are already gathering. */
+/** Few searches have fixed times: when people are already gathering, with time left for the owner to answer. */
 const LONE_BEFORE_MS = 20 * MIN;
-const PAIR_BEFORE_MS = [35 * MIN, 10 * MIN] as const;
+const PAIR_BEFORE_MS = [25 * MIN, 10 * MIN] as const;
 /** Slot times: one alone and a pair as above, else spread evenly over the window. */
 function timeOf(moment: number, index: number, count: number, cfg: WideConfig): number {
   const inside = (before: number) => moment - Math.max(cfg.wideUntilMs, Math.min(before, cfg.wideBeforeMs));

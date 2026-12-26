@@ -36,6 +36,8 @@ describe('the plan of the night', () => {
   it('is the same after a restart, in time order, inside the window', () => {
     expect(wideSlots([...events].reverse(), cfg)).toEqual(slots);
     expect(new Set(slots.map((s) => s.key)).size).toBe(slots.length);
+    // Owner, 2026-12-26: not earlier than half an hour before midnight.
+    expect(cfg.wideBeforeMs).toBe(30 * MIN);
     for (const s of slots) {
       expect(s.at).toBeGreaterThanOrEqual(s.moment - cfg.wideBeforeMs);
       expect(s.at).toBeLessThanOrEqual(s.moment - cfg.wideUntilMs);

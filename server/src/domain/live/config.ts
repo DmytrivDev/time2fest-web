@@ -213,7 +213,7 @@ export const LIVE_DEFAULTS: LiveConfig = Object.freeze({
   channelSearches: false,
   wideSearchesPerDay: 95,
   wideMaxPerMidnight: 12,
-  wideBeforeMs: 45 * MIN,
+  wideBeforeMs: 30 * MIN,
   wideUntilMs: 3 * MIN,
   wideAheadMs: 6 * HOUR,
   wideStartedWithinMs: 6 * HOUR,
