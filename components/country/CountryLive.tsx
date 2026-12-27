@@ -378,8 +378,9 @@ export function CountryLive({
         <>
           <div className={cn('px-4', home.phoneInflow)}>{inflow}</div>
           <div className={cn(styles.pad, 'flex flex-col gap-1.5', countryActions && 'pt-4')}>
-            {after ? null : (
-              <p className={home.watchers}>
+            {/* «Будь тут опівночі» - лише поки північ попереду (не до штампа, +15 с): власник 2026-12-27. */}
+            {known && mainEvent && now >= mainEvent.midnightMs ? null : (
+              <p className={home.watchers} data-stamp-promise="">
                 <Icon name="passport" size={14} strokeWidth={2} />
                 {tHead('stamp')}
               </p>
