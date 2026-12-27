@@ -7,6 +7,7 @@
  * - its title says it is about the New Year (`isNewYearTitle`) and is not a repeat, a sign-language twin or a digest;
  * - its place is certain: exactly one event of the city or country named in the title fits the time, or no place is
  *   named and one event of the channel's own place (`eventIds`) does;
+ * - a TV channel (`kind: tv`) also names the celebration itself, not only the date (`needsLook`): «Gold price | New Year» is news;
  * - the time fits that event: an announced start in `[moment − autoStartBefore; moment + autoStartAfter]`, or a stream
  *   that is live in `[moment − autoLiveBefore; moment + autoStartAfter]`.
  * A city outside the catalog in a country of several clocks waits too: which midnight is its own is a guess (`clockGuess`).
@@ -53,6 +54,34 @@ const WHOLE_WORLD = pattern([
   'dunya geneli', 'tum ulkeler', 'dookola swiata', 'все страны', 'всех стран', 'по всему миру', 'вокруг света', 'усі країни', 'всіх країн', 'по всьому світу', 'навколо світу', 'حول العالم', 'دول العالم', '世界各地', '全球', '世界中', '전세계', '전 세계', 'ทั่วโลก',
   '24/7', '24x7', '24 7', '24h live', 'countdown clock', 'countdown timer', 'digital clock', 'live clock', 'timer', 'simulator', 'gameplay', 'animation', 'green screen', 'lofi', 'playlist', 'whatsapp status',
 ]);
+
+/** The celebration itself in a title: a countdown, fireworks, bells, a show or a party. */
+const CELEBRATION = pattern([
+  'countdown', 'count down', 'fireworks', 'firework', 'ball drop', 'hogmanay', 'celebration', 'celebrations', 'concert', 'party', 'gala', 'live show', 'light show', 'drone show', 'live from', 'welcomes', 'ring in', 'rings in', 'ringing in',
+  'crossover night', 'crossover service', 'cross over night', 'cross over service', 'watch night', 'watchnight',
+  'campanadas', 'nochevieja', 'fuegos artificiales', 'cuenta regresiva', 'conteo regresivo', 'cuenta atras', 'fiesta', 'concierto', 'celebracion', 'celebraciones', 'réveillon', 'queima de fogos', 'virada', 'contagem regressiva', 'festa',
+  'feuerwerk', 'silvesterparty', 'silvestershow', 'silvesterkonzert', 'konzert', 'feu dartifice', 'feux dartifice', 'compte à rebours', 'fête', 'capodanno in', 'concerto', 'fuochi dartificio', 'conto alla rovescia', 'festa di capodanno',
+  'sylwestrowa moc', 'sylwester z', 'sylwester marzeń', 'koncert', 'fajerwerki', 'revelionul', 'artificii', 'ohňostroj', 'tűzijáték', 'vatromet', 'doček', 'ватромет', 'дочек', 'vuurwerk', 'aftellen', 'fyrverkeri', 'fyrverkerier', 'fyrværkeri', 'ilotulitus', 'ilutulestik', 'fejerverkai', 'uguņošana',
+  'havai fişek', 'geri sayım', 'konser', 'kembang api', 'hitung mundur', 'pháo hoa', 'đếm ngược', 'giao thừa', 'salyut', 'konsert', 'fişəng',
+  'куранти', 'куранты', 'салют', 'феєрверк', 'фейерверк', 'концерт', 'голубой огонек', 'новорічне шоу', 'новогоднее шоу', 'привітання президента', 'звернення президента', 'обращение президента', 'поздравление президента', 'πυροτεχνήματα', 'αντίστροφη μέτρηση', 'συναυλία', 'სალუტი', 'კონცერტი', 'հրավառություն', 'համերգ',
+  '跨年晚會', '跨年晚会', '跨年演唱會', '跨年演唱会', '跨年倒數', '倒數', '倒数', '煙火', '煙花', '烟花', '敲鐘', 'カウントダウン', '花火', '除夜の鐘', '제야', '타종', '카운트다운', '불꽃', '해맞이',
+  'เคานต์ดาวน์', 'เคาท์ดาวน์', 'พลุ', 'คอนเสิร์ต', 'आतिशबाजी', 'जश्न', 'काउंटडाउन', 'আতশবাজি', 'උත්සවය', 'العد التنازلي', 'ألعاب نارية', 'الألعاب النارية', 'احتفالات', 'حفل', 'آتش بازی', 'جشن', 'זיקוקים', 'ספירה לאחור',
+]);
+/** News around the night: with such a word even «fireworks» may be a report about them. */
+const NEWS_TALK = pattern([
+  'preparation', 'preparations', 'prepares', 'preparing', 'ahead of', 'price', 'prices', 'weather', 'forecast', 'traffic', 'breaking', 'top news', 'news update', 'headlines', 'security', 'arrested', 'ban', 'banned', 'explained', 'press conference', 'interview', 'horoscope',
+  'preparativos', 'precio', 'precios', 'clima', 'noticias', 'noticiero', 'preparativi', 'meteo', 'météo', 'préparatifs', 'vorbereitungen', 'wetter', 'nachrichten', 'hazırlık', 'hava durumu', 'haberler', 'persiapan', 'harga', 'cuaca', 'tin tức', 'thời sự',
+  'подготовка', 'підготовка', 'новости', 'новини', 'погода', 'से पहले', 'तैयारी', '天氣', '低溫', 'ニュース', '뉴스', '날씨', 'ข่าว', 'أخبار', 'استعدادات',
+]);
+/** «New Year 2027 LIVE» and little more: the show itself, a report has more to say. */
+const SHORT_TITLE = { words: 6, letters: 45 };
+/** A TV channel shows news all night long: unless its title names the celebration, somebody looks at the video first. */
+export function needsLook(title: string | null | undefined, channel: Pick<AutoChannel, 'kind'>): boolean {
+  if (channel.kind !== 'tv') return false;
+  const t = plain(title ?? '').trim();
+  if (NEWS_TALK.test(t)) return true;
+  return !CELEBRATION.test(t) && (t.length > SHORT_TITLE.letters || t.split(/\s+/).length > SHORT_TITLE.words);
+}
 
 /** The seasons a title may name: a title with only other years is an old one. */
 export function isNewYearTitle(title: string | null | undefined, seasonYears: readonly number[]): boolean {
@@ -184,6 +213,7 @@ export function autoEvent(video: AutoVideo, channel: AutoChannel, events: readon
     if (!event || own.length !== 1 || video.liveBroadcastContent !== 'live' || !webcamTitleFits(video.title, channel.titleMatch)) return null;
     return now <= event.moment + cfg.windowAfterMs ? event.eventId : null;
   }
+  if (needsLook(video.title, channel)) return null;
   const { fit, sure } = fitting(video, channel, shown, now, cfg, cities);
   const [event] = fit;
   if (!sure || fit.length !== 1 || !event) return null;

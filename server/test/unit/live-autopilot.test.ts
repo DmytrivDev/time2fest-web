@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { autoEvent, autopilotMayTouch, isNewYearTitle, isOfficialEvidence, isTrusted, RESERVE_ORDER, suggestEvent, webcamTitleFits, type AutoChannel, type AutoVideo } from '../../src/domain/live/autopilot';
+import { autoEvent, autopilotMayTouch, isNewYearTitle, isOfficialEvidence, isTrusted, needsLook, RESERVE_ORDER, suggestEvent, webcamTitleFits, type AutoChannel, type AutoVideo } from '../../src/domain/live/autopilot';
 import { activeSourceCount, chainFull, defaultEvent, orderIn, transition } from '../../src/domain/live/candidates';
 import { liveSearchDue, playlistDue, searchDue } from '../../src/domain/live/channels';
 import { LIVE_DEFAULTS as cfg } from '../../src/domain/live/config';
@@ -61,6 +61,23 @@ describe('the autopilot', () => {
     ['no title read yet', video('', '2026-12-31T21:30:00Z', { title: null }), own('kyiv')],
   ])('leaves to the owner: %s', (_name, v, c) => {
     expect(pick(v, c)).toBeNull();
+  });
+
+  // Real titles of the queue, 2026-12-27: the first one was published for India by itself during the general test.
+  it.each([
+    ['🔴LIVE I Preparation For New Year In Bengaluru: ಹೊಸ ವರ್ಷ ವೆಲ್ ಕಮ್ ಗೆ ಬೆಂಗಳೂರಿನಲ್ಲಿ ಸಿದ್ಧತೆ | #TV9D', 'new-delhi'],
+    ['Gold/Silver Price 2027: Sona होगा महंगा या सस्ता? New Year | Syed Suhail', 'new-delhi'],
+    ['New Year 2027 से पहले PM Modi की इस नई भविष्यवाणी ने चौंकाया! | TOP NEWS | Gold Silver Price Today', 'new-delhi'],
+    ['Rs. 100 Petrol Subsidy for Citizens? | Ali Pervaiz Malik Shares Major Update | New Year Surprise', 'karachi'],
+    ['🔴Trực Tiếp: Tin tức an ninh trật tự, thời sự Việt Nam mới nhất 24h Tối ngày 27/12', 'ho-chi-minh'],
+    ["New Year's Eve fireworks: city prepares, traffic update", 'sydney'],
+  ])('news of a TV channel waits for a look: «%s»', (title, slug) => {
+    const live = video(title, null, { liveBroadcastContent: 'live' });
+    const now = midnight(slug) - 20 * MIN;
+    expect(pick(live, own(slug), now)).toBeNull();
+    // It is offered with its place, not lost; the official channel of a celebration is trusted as before.
+    expect(suggestEvent(live, own(slug), events, now, cfg)).toBe(ev(slug));
+    expect(needsLook(title, { kind: 'celebration' })).toBe(false);
   });
 
   it('a running stream nobody announced: only close to its midnight', () => {

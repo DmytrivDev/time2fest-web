@@ -25,7 +25,7 @@
 import { isFacebookId, PUSH_ONLY_PRIORITY, VIDEO_ID_PATTERN, type StreamsMode } from '@time2fest/contracts';
 import type { Actor } from '../audit/ports';
 import { isCelebration, isReserve, orderIn, transition } from '../domain/live/candidates';
-import { autoEvent, autopilotMayTouch, isNewYearTitle, isTrusted, seasonYearsOf, suggestEvent, WEBCAM_KIND, worthRecheck } from '../domain/live/autopilot';
+import { autoEvent, autopilotMayTouch, isNewYearTitle, isTrusted, needsLook, seasonYearsOf, suggestEvent, WEBCAM_KIND, worthRecheck } from '../domain/live/autopilot';
 import { liveSearchDue, playlistDue, refreshDue, searchDue, type ZoneMoment } from '../domain/live/channels';
 import type { City } from '../domain/live/cities';
 import { UNKNOWN_ORDER } from '../domain/live/config';
@@ -209,7 +209,8 @@ export function createStreamsWatch(deps: WatchDeps): StreamsWatch {
     const add = (eventId: string, c: StoredCandidate) => pools.set(eventId, [...(pools.get(eventId) ?? []), c]);
     for (const c of waiting) {
       const channel = (c.channelId ? byId.get(c.channelId) : undefined) ?? null;
-      const known = channel !== null && isTrusted(channel);
+      // News of a TV channel waits among the strangers: only the best few of a place are worth a look.
+      const known = channel !== null && isTrusted(channel) && !needsLook(c.title, channel);
       if (!known && c.state === 'proposed' && c.eventId !== null) {
         add(c.eventId, c);
         continue;
