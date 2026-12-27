@@ -14,6 +14,7 @@ import { regionOf, type RegionKey } from '@/lib/geo/regions';
 import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
 import { isRateableEvent } from '@time2fest/rules/rating';
+import { stampPlace } from '@/lib/stamp/stampPlace';
 import { scheduledCountries, zoneCountryIsos } from '@/lib/schedule/countryZone';
 import { GROUP_ORDER, scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 
@@ -52,6 +53,10 @@ export function isRateable(data: Dataset, eventId: string): boolean {
 
 export interface PassportStamp {
   eventId: string;
+  /** Підпис штампа (`stampPlace`): країна, а в країни з кількома поясами — місто чи регіон. */
+  place: string;
+  /** Підпис — сама країна: її не повторюємо. */
+  solo: boolean;
   city: string;
   countryIso: string;
   country: string;
@@ -72,8 +77,11 @@ export function passportStamps(stamps: readonly Stamp[], data: Dataset): Passpor
       const country = data.countriesByIso.get(st.countryIso);
       const zone = e ? data.zonesById.get(e.zoneId) : undefined;
       if (!e || !zone) return null;
+      const place = stampPlace(data, st.eventId);
       return {
         eventId: st.eventId,
+        place: place?.title ?? st.cityName,
+        solo: place?.solo ?? false,
         city: data.citiesById.get(e.cityId)?.name.uk ?? st.cityName,
         countryIso: st.countryIso,
         country: country?.name.uk ?? st.countryIso,

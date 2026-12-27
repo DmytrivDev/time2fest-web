@@ -8,7 +8,7 @@ import { upperInSite } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { FlagStrip } from '@/components/passport/FlagStrip';
 import { Flag } from '@/components/primitives/Flag';
-import { StampArt } from '@/components/stamp/StampArt';
+import { EventStamp } from '@/components/stamp/EventStamp';
 import { StampRate } from '@/components/stamp/StampRate';
 import { ratingActions, useMyVote } from '@/lib/api/hooks/rating';
 import { getData } from '@/lib/data/load';
@@ -29,7 +29,7 @@ export function RatePanel({ eventId }: { eventId: string }) {
     <div className={s.panel} data-rate-panel={eventId}>
       <div className={s.card}>
         <FlagStrip code={country?.flagCode ?? e.countryIso} />
-        <StampArt illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(city) })} />
+        <EventStamp eventId={eventId} illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(city) })} />
         <div className={s.cardBody}>
           <p className={s.cardCity}>
             <Flag code={country?.flagCode ?? e.countryIso} diameter={20} decorative />

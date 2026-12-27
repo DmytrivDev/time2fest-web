@@ -12,10 +12,12 @@ import type { CSSProperties } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { QRCode } from '@/components/primitives/QRCode';
-import { StampArt } from '@/components/stamp/StampArt';
+import { EventStamp } from '@/components/stamp/EventStamp';
 import st from '@/components/stamp/stamp.module.css';
 import { shareShortUrl, shareUrl } from '@/lib/config/site';
+import { getData } from '@/lib/data/load';
 import { flagGradient } from '@/lib/flags/colors';
+import { stampPlace } from '@/lib/stamp/stampPlace';
 import styles from './tv.module.css';
 
 /** Назва довша — меншим шрифтом (кадр «6б»). */
@@ -34,7 +36,9 @@ export interface TvStampCardProps {
 export function TvStampCard({ eventId, city, countryName, flagCode, illustrationId, className }: TvStampCardProps) {
   const t = useTranslations('windows.achievement');
   const tTv = useTranslations('tv');
-  const stampText = t('stamped', { city: upperInSite(city) });
+  // Підпис — за правилом штампа (`stampPlace`): країна з одним поясом — країна, з кількома — місто чи регіон.
+  const place = stampPlace(getData(), eventId) ?? { title: city, country: countryName, solo: false };
+  const stampText = t('stamped', { city: upperInSite(place.title) });
   const strip = flagGradient(flagCode);
 
   return (
@@ -52,14 +56,14 @@ export function TvStampCard({ eventId, city, countryName, flagCode, illustration
       <p className={styles.stampHead}>{t('heading')}</p>
       <div className={styles.stampRow}>
         <div className={styles.stampArt}>
-          <StampArt illustrationId={illustrationId} stampText={stampText} />
+          <EventStamp eventId={eventId} sizes="220px" illustrationId={illustrationId} stampText={stampText} />
         </div>
         <div className={styles.stampBody}>
           <div className="flex items-start gap-2.5">
             <Flag code={flagCode} size="md" decorative className="mt-1 shrink-0" />
-            <h2 className={cn(styles.stampCity, city.length > LONG_CITY && styles.stampCityLong)}>{city}</h2>
+            <h2 className={cn(styles.stampCity, place.title.length > LONG_CITY && styles.stampCityLong)}>{place.title}</h2>
           </div>
-          <p className={styles.stampSub}>{t('subline', { country: countryName })}</p>
+          <p className={styles.stampSub}>{place.solo ? t('sublineSolo') : t('subline', { country: place.country })}</p>
           <div className={styles.stampShare}>
             <QRCode value={shareUrl(eventId)} shortUrl={shareShortUrl(eventId)} alt={tTv('qrAltShare')} size={64} urlBeside />
             <p className={styles.stampShareText}>
