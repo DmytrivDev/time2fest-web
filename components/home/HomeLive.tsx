@@ -249,6 +249,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   const nowNext = (layout: 'carousel' | 'stack' | 'grid', primary = true) => (
     <NowNext
       items={items}
+      pending={FULL_SITE_BUILD && !ready}
       zoneLabel={zoneLabel}
       layout={layout}
       progress={progress}

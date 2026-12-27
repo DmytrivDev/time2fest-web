@@ -16,6 +16,7 @@ import { useNow } from '@/lib/time/TimeProvider';
 import { EventCard, type EventCardData } from './EventCard';
 import { hasStreamNow, isPastStatus, sortForStrip, withStatus } from '@/lib/live/eventCards';
 import { FestProgress, type FestProgressProps } from './Progress';
+import pend from './nowNextPending.module.css';
 import s from './nowNext.module.css';
 
 export interface NowNextProps {
@@ -48,6 +49,11 @@ export interface NowNextProps {
   /** «Країни й пояси ›» під списком (телефон) — сторінка країн. */
   mapHref?: string;
   loading?: boolean;
+  /**
+   * Час ще невідомий (перезавантаження святкової головної, власник 2026-12-27): картки вже стоять, але їхній вміст сховано -
+   * видно скелетони тієї ж висоти, а не «Кірітіматі --:--». Посилання лишаються в HTML.
+   */
+  pending?: boolean;
   onToggleSchedule?: (id: string, next: boolean) => void;
   /** Подія в плеєрі ефіру: її картка — «В ефірі» (і лишається в стрічці після півночі), перша серед подій тієї самої півночі. */
   airEventId?: string | null;
@@ -87,6 +93,7 @@ export function NowNext({
   progress,
   mapHref,
   loading = false,
+  pending = false,
   onToggleSchedule,
   airEventId,
   onSelectAir,
@@ -217,7 +224,7 @@ export function NowNext({
 
   return (
     // `tabIndex={-1}` — сюди веде фокус кнопка «Дивитися, що вже йде» на заглушці плеєра.
-    <section id={id} tabIndex={id ? -1 : undefined} aria-labelledby={titleId} data-now-next="" data-layout={layout} className={cn(s.section, 'focus:outline-none', className)}>
+    <section id={id} tabIndex={id ? -1 : undefined} aria-labelledby={titleId} data-now-next="" aria-busy={pending || undefined} data-layout={layout} className={cn(s.section, pending && pend.pending, 'focus:outline-none', className)}>
       <SectionHeader
         id={titleId}
         className={s.head}

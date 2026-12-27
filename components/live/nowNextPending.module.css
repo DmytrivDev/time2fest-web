@@ -1,0 +1,9 @@
+/* Час ще невідомий: замість карток першого поясу - скелетони тієї ж висоти (власник 2026-12-27). Лише святкова головна. */
+.pending article {
+  overflow: hidden;
+  border-radius: var(--timeline-item-radius);
+  background: var(--color-surface);
+}
+.pending article > * {
+  visibility: hidden;
+}
