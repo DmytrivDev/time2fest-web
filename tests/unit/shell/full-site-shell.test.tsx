@@ -59,13 +59,13 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     expect(screen.queryByRole('link', { name: 'Мій графік' })).toBeNull();
   });
 
-  it('меню: мови вгорі, «Сайт» = Головна, Країни, Новорічний пас, Ціни; соцмережі внизу; без «Про нас»', () => {
+  it('меню: мови вгорі, «Сайт» = Головна, Країни, Ігри, Новорічний пас, Ціни; соцмережі внизу; без «Про нас»', () => {
     wrap(<MenuBody onClose={() => undefined} />);
     const body = document.querySelector<HTMLElement>('[data-menu-body]')!;
     const first = body.firstElementChild as HTMLElement;
     expect(first.getAttribute('role')).toBe('group');
     const site = screen.getByRole('heading', { name: 'Сайт' }).closest('section')!;
-    expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Новорічний пас', 'Ціни']);
+    expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Новорічний пас', 'Ціни']);
     expect(screen.queryByText('Про нас')).toBeNull();
     const social = within(body).getByRole('list', { name: 'Ми в соцмережах' });
     const urls = within(social).getAllByRole('link').map((a) => a.getAttribute('href'));
