@@ -1,5 +1,7 @@
 /** SPEC-19 W50: the reminder letter speaks the account's locale only (no Ukrainian country names in a non-uk letter) and uses the shared frame. */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { siteCityName } from '../../src/adapters/cityNames';
 import { unsubscribeKeyOf } from '../../src/domain/notifications/unsubscribe';
 import { reminderMail, reminderMailId } from '../../src/mail/templates/reminder';
 import { reminderCountryName } from '../../src/notifications/reminderMail';
@@ -22,6 +24,17 @@ describe('reminder letter language', () => {
     expect(reminderCountryName('fr', 'PT', catalog)).toBe('Portugal');
     expect(reminderCountryName('en', 'XX', { slug: 'xx', name: { uk: 'Ікс' } })).toBe('xx');
     expect(reminderCountryName('en', 'XX', { slug: 'xx', name: { uk: 'Ікс', en: 'Ex' } })).toBe('Ex');
+  });
+
+  it('every city of the schedule has a name in en, es and fr, none of them Cyrillic', () => {
+    const { zones } = JSON.parse(readFileSync(new URL('../../../data/schedule.json', import.meta.url), 'utf8')) as { zones: { countries: { cities: { id: string }[] }[] }[] };
+    const cities = zones.flatMap((z) => z.countries.flatMap((c) => c.cities));
+    expect(cities.length).toBeGreaterThan(290);
+    for (const l of ['en', 'es', 'fr'] as const) {
+      expect(cities.filter((c) => !siteCityName(l, c.id) || CYR.test(siteCityName(l, c.id)!)).map((c) => c.id), l).toEqual([]);
+    }
+    expect(siteCityName('es', 'new-york')).toBe('Nueva York');
+    expect(siteCityName('en', 'nowhere')).toBeUndefined();
   });
 
   it('an en letter (html, text, subject) has no Cyrillic; the uk letter has it', () => {

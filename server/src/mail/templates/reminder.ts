@@ -14,7 +14,7 @@ export interface ReminderEvent {
   readonly url: string;
   /** ISO 3166-1 alpha-2 code (any case): the flag is `<site>/mail/flags/<iso>.png`. */
   readonly iso: string;
-  /** City of the event in the letter's language (the catalog has only Ukrainian names, so only uk letters get it): `Токіо · 00:00` under the name. */
+  /** City of the event in the letter's language: `Токіо · 00:00` under the name. */
   readonly city?: string | undefined;
 }
 

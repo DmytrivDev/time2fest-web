@@ -15,6 +15,7 @@
  * stream-start reminder letters (SPEC-19 [П-11], `notif-reminder-mail`, within 5 min late).
  */
 import { processDeps } from '../adapters/processDeps';
+import { siteCityName } from '../adapters/cityNames';
 import { createPayloadJournal } from '../adapters/payloadJournal';
 import { createPayloadRunRecordStore } from '../adapters/payloadRunRecords';
 import { createMetAction, type MetDeps } from '../chat/met';
@@ -154,9 +155,10 @@ function processReminderDeps(): Promise<ReminderDeps> {
       async cityOf(now) {
         const cat = await catalogViewOf(deps, now);
         const cityIdOf = new Map(cat.stored.events.map((e) => [String(e.eventId), String(e.cityId)]));
-        return (eventId) => {
+        return (eventId, locale) => {
           const id = cityIdOf.get(eventId);
-          return id === undefined ? undefined : cat.cityName(id) || undefined;
+          if (id === undefined) return undefined;
+          return locale === 'uk' ? cat.cityName(id) || undefined : siteCityName(locale, id);
         };
       },
       alarm: { raise: (a) => deps.alarm.raise(a) },

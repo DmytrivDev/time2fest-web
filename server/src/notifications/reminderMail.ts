@@ -60,8 +60,8 @@ export interface ReminderDeps {
   unsubscribeKey(): Buffer;
   season(): SeasonCtx;
   countryOf(now: number): Promise<(iso: string) => ReminderCountry | undefined>;
-  /** The Ukrainian city name of an event (catalog); optional — without it the letter shows no city line. */
-  cityOf?(now: number): Promise<(eventId: string) => string | undefined>;
+  /** The city of an event in the letter's language; optional — without it the letter shows no city line. */
+  cityOf?(now: number): Promise<(eventId: string, locale: 'uk' | 'en' | 'es' | 'fr') => string | undefined>;
   alarm: { raise(a: { level: 'page' | 'log'; source: string; code: string; details?: Record<string, unknown> }): void };
   log: Logger;
 }
@@ -154,8 +154,8 @@ export async function runReminderMail(group: MomentActionGroup, deps: ReminderDe
       const c = countryOf(events.get(eventId) ?? '');
       if (c === undefined) return [];
       const name = reminderCountryName(locale, events.get(eventId) ?? '', c);
-      // The catalog has city names only in Ukrainian: other letters show the country alone.
-      const city = locale === 'uk' ? cityOf(eventId) || undefined : undefined;
+      // Five places of the United States in one letter differ only by the city.
+      const city = cityOf(eventId, locale) || undefined;
       return [{ name, iso: events.get(eventId) ?? '', url: sitePage(site, locale, eventPagePath(c, eventId)), city }];
     });
     let outcome = 'sent';
