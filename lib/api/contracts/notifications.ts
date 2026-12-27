@@ -24,6 +24,7 @@ export {
   PAY_REASONS,
   applyNotifEvent,
   applyNotifSettingsPatch,
+  newestFirst,
   notifSettingsFrom,
 } from '@time2fest/contracts';
 export type {

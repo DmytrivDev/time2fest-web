@@ -6,7 +6,7 @@ import { HTTP_DOMAINS } from '@/lib/api/http/domains';
 import { createHttpNotifications, notifPrefixOf } from '@/lib/api/http/notifications';
 import type { ProfileFetch } from '@/lib/api/http/profile';
 import type { RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
-import { DEFAULT_NOTIF_SETTINGS, type Notif, type NotifEvent } from '@/lib/api/contracts/notifications';
+import { applyNotifEvent, DEFAULT_NOTIF_SETTINGS, type Notif, type NotifEvent } from '@/lib/api/contracts/notifications';
 import { TEST_CHANNELS } from './realtimeChannelsFixture';
 
 const STAMP: Notif = { id: 'stamp:2027:e1', kind: 'stamp', params: { eventId: 'e1', flagCode: 'JP' }, href: '/passport/', createdAt: 5, read: false };
@@ -141,6 +141,61 @@ describe('http notifications', () => {
 
     off();
     expect(t.listeners.size).toBe(0);
+  });
+
+  /** Two items of one midnight; the list the server gathers before the second one is stored answers late. */
+  function midnight() {
+    const FR: Notif = { id: 'stamp:2027:fr', kind: 'stamp', params: { eventId: 'fr', flagCode: 'FR' }, href: '/passport/', createdAt: 20, read: false };
+    const NE: Notif = { ...FR, id: 'stamp:2027:ne', params: { eventId: 'ne', flagCode: 'NE' }, createdAt: 21 };
+    const t = fakeTransport();
+    const names = createChannelNames();
+    names.offer(TEST_CHANNELS);
+    const server = { items: [FR] as unknown[], hold: null as Promise<void> | null };
+    const f = vi.fn(async (url: string) => {
+      const items = [...server.items];
+      if (url.startsWith('/api/me/notifications') && server.hold) await server.hold;
+      const value = url === '/api/auth/get-session' ? USER : url.startsWith('/api/me/notifications') ? { items } : DEFAULT_NOTIF_SETTINGS;
+      return { ok: true, status: 200, json: async () => ({ ok: true, value }) };
+    }) as unknown as ProfileFetch;
+    const svc = createHttpNotifications({ fetch: f, transport: t.transport, channels: names });
+    let list: readonly Notif[] = [];
+    const start = async () => {
+      svc.subscribe((e) => (list = applyNotifEvent(list, e)));
+      await flush();
+    };
+    return { FR, NE, server, svc, start, listener: () => t.listeners.get('notif:spec_16_user#u1')!, ids: () => list.map((x) => x.id) };
+  }
+
+  it('owner 2026-12-27: an item that arrives while the list is being read is not wiped by that older list', async () => {
+    const m = midnight();
+    await m.start();
+    let release = () => {};
+    m.server.hold = new Promise((r) => (release = r));
+    window.dispatchEvent(new Event('focus'));
+    const read = m.svc.list();
+    await flush();
+    m.listener().onEvent(env({ type: 'added', item: m.NE }));
+    release();
+    await flush();
+    expect(m.ids()).toEqual([m.NE.id, m.FR.id]);
+    const res = await read;
+    expect(res.ok && res.value.map((x) => x.id)).toEqual([m.NE.id, m.FR.id]);
+  });
+
+  it('owner 2026-12-27: what was created between the first read and the subscription is read once the channel is on', async () => {
+    const m = midnight();
+    await m.start();
+    m.server.items = [m.NE, m.FR];
+    m.listener().onSubscribed?.();
+    await flush();
+    expect(m.ids()).toEqual([m.NE.id, m.FR.id]);
+  });
+
+  it('one item the site does not understand does not hide the rest of the list', async () => {
+    const m = midnight();
+    m.server.items = [m.NE, { ...m.FR, id: 'odd', kind: 'live', params: { eventId: 'x', flagCode: 'IT', midnight: 1, stream: { class: 'tv', city: { uk: 'Рим', en: 'Rome', es: null, fr: null } } } }, m.FR];
+    const res = await m.svc.list();
+    expect(res.ok && res.value.map((x) => x.id)).toEqual([m.NE.id, m.FR.id]);
   });
 
   it('subscribe: a guest subject also gets its channel', async () => {
