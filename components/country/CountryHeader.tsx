@@ -12,7 +12,7 @@
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useDragScroll } from '@/components/primitives/Carousel';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
@@ -75,7 +75,12 @@ export interface CountryHeaderProps {
   className?: string;
 }
 
-function RatingChip({ rating }: { rating: { score: number; place: number } }) {
+/** Довга назва поруч із чипом рейтингу (телефон): дрібніша й не довша за два рядки — рядок має сталу висоту. */
+const LONG_NAME = 24;
+const longNameStyle: CSSProperties = { fontSize: '1rem', lineHeight: 1.1, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' };
+
+/** `short` — телефон: «★ 4,5 · №6», щоб назва країни лишалась в один рядок. */
+function RatingChip({ rating, short = false }: { rating: { score: number; place: number }; short?: boolean }) {
   const t = useTranslations('country.header');
   const score = rating.score.toFixed(1).replace('.', ',');
   const place = ukOrdinal(rating.place);
@@ -87,8 +92,8 @@ function RatingChip({ rating }: { rating: { score: number; place: number } }) {
       className={cn('t2f-focus', h.ratingChip)}
     >
       <Icon name="star" size={14} className={h.ratingStar} />
-      {t('ratingChip', { score, place })}
-      <Icon name="chevron-right" size={12} />
+      {short ? t('ratingChipShort', { score, place: rating.place }) : t('ratingChip', { score, place })}
+      {short ? null : <Icon name="chevron-right" size={12} />}
     </NextLink>
   );
 }
@@ -255,7 +260,9 @@ export function CountryHeader({
             <div data-country-row="" className={h.row}>
               <Flag code={country.flagCode} size="md" decorative />
               <div className={h.rowText}>
-                <p className={h.rowName}>{displayName ?? name}</p>
+                <p className={h.rowName} style={rating && (displayName ?? name).length > LONG_NAME ? longNameStyle : undefined}>
+                  {displayName ?? name}
+                </p>
                 {multi && selected ? (
                   <button
                     type="button"
@@ -263,6 +270,7 @@ export function CountryHeader({
                     aria-label={t('zonesPick', { zone: `${selected.city} · ${selected.utc}` })}
                     onClick={openZones}
                     className={cn('t2f-focus', h.zoneBtn)}
+                    style={rating ? { whiteSpace: 'nowrap' } : undefined}
                   >
                     {selected.city} · {selected.utc} · {time}
                     <Icon name="chevron-down" size={14} />
@@ -271,7 +279,7 @@ export function CountryHeader({
                   <p className={h.rowTime}>{timeLine}</p>
                 )}
               </div>
-              {rating ? <RatingChip rating={rating} /> : null}
+              {rating ? <RatingChip rating={rating} short /> : null}
               {schedule ? (
                 <IconButton
                   icon={inSchedule ? 'calendar-check' : 'calendar-add'}

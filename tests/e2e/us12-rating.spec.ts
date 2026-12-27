@@ -97,7 +97,8 @@ test.describe('сторінка рейтингу', () => {
     await seed(page);
     await gotoAt(page, AT, 1, '/uk/country/ukraine/');
     const chip = page.locator('[data-rating-chip]:visible');
-    await expect(chip).toHaveText(/\d,\d · \d+-(ше|ге|тє|те|ме|ве) місце/);
+    // Телефон: короткий чіп «★ 4,5 · №6».
+    await expect(chip).toHaveText(/\d,\d · (\d+-(ше|ге|тє|те|ме|ве) місце|№\d+)/);
     await chip.click();
     await expect(page).toHaveURL(/\/rating\/?/);
   });

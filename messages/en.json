@@ -1518,6 +1518,7 @@
       "streamExpected": "stream expected",
       "streamNone": "no stream",
       "ratingChip": "{score} · #{place}",
+      "ratingChipShort": "{score} · #{place}",
       "ratingAria": "Celebration ranking: {score} out of 5, ranked #{place}"
     },
     "howTo": {

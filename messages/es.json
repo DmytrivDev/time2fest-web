@@ -1518,6 +1518,7 @@
       "streamExpected": "transmisión prevista",
       "streamNone": "sin transmisión",
       "ratingChip": "{score} · puesto {place}",
+      "ratingChipShort": "{score} · n.º {place}",
       "ratingAria": "Ranking de celebraciones: {score} de 5, puesto {place}"
     },
     "howTo": {

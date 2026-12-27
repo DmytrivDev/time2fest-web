@@ -1518,6 +1518,7 @@
       "streamExpected": "diffusion prévue",
       "streamNone": "pas de diffusion",
       "ratingChip": "{score} · n° {place}",
+      "ratingChipShort": "{score} · n° {place}",
       "ratingAria": "Classement des célébrations : {score} sur 5, n° {place}"
     },
     "howTo": {

@@ -1518,6 +1518,7 @@
       "streamExpected": "трансляція очікується",
       "streamNone": "без трансляції",
       "ratingChip": "{score} · {place} місце",
+      "ratingChipShort": "{score} · №{place}",
       "ratingAria": "Рейтинг святкувань: {score} з 5, {place} місце"
     },
     "howTo": {
