@@ -225,7 +225,7 @@ const OWNER_2712_UTILITIES = new Set([
 ]);
 
 /** The schedule link of the header got a circle (the owner's second check, 2026-12-27): only its own rules may differ. */
-const HEADER_SCHEDULE = /^\.wjsZMa_schedule(?:[:[{]|::before)[^,]*(?:,\s*\.wjsZMa_schedule[^,{]*)?\{/;
+const HEADER_SCHEDULE = /^\.wjsZMa_schedule(?![\w-])[^,{]*(?:,\s*\.wjsZMa_schedule(?![\w-])[^,{]*)*\{/;
 
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const parts = new Map();
