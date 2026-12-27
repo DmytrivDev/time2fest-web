@@ -69,7 +69,6 @@ describe('the autopilot', () => {
     ['Gold/Silver Price 2027: Sona होगा महंगा या सस्ता? New Year | Syed Suhail', 'new-delhi'],
     ['New Year 2027 से पहले PM Modi की इस नई भविष्यवाणी ने चौंकाया! | TOP NEWS | Gold Silver Price Today', 'new-delhi'],
     ['Rs. 100 Petrol Subsidy for Citizens? | Ali Pervaiz Malik Shares Major Update | New Year Surprise', 'karachi'],
-    ['🔴Trực Tiếp: Tin tức an ninh trật tự, thời sự Việt Nam mới nhất 24h Tối ngày 27/12', 'ho-chi-minh'],
     ["New Year's Eve fireworks: city prepares, traffic update", 'sydney'],
   ])('news of a TV channel waits for a look: «%s»', (title, slug) => {
     const live = video(title, null, { liveBroadcastContent: 'live' });
@@ -78,6 +77,11 @@ describe('the autopilot', () => {
     // It is offered with its place, not lost; the official channel of a celebration is trusted as before.
     expect(suggestEvent(live, own(slug), events, now, cfg)).toBe(ev(slug));
     expect(needsLook(title, { kind: 'celebration' })).toBe(false);
+  });
+
+  it('«Việt Nam mới» is not «năm mới»', () => {
+    expect(isNewYearTitle('🔴Trực Tiếp: Tin tức an ninh trật tự, thời sự Việt Nam mới nhất 24h Tối ngày 27/12', [2026, 2027])).toBe(false);
+    expect(isNewYearTitle('Chào năm mới 2027 trực tiếp | Việt Nam', [2026, 2027])).toBe(true);
   });
 
   it('a running stream nobody announced: only close to its midnight', () => {

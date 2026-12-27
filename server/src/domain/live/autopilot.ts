@@ -86,7 +86,8 @@ export function needsLook(title: string | null | undefined, channel: Pick<AutoCh
 /** The seasons a title may name: a title with only other years is an old one. */
 export function isNewYearTitle(title: string | null | undefined, seasonYears: readonly number[]): boolean {
   if (!title) return false;
-  const t = plain(title);
+  // Without its marks «Việt Nam mới» (new in Vietnam) reads like «năm mới» (new year).
+  const t = plain(title).replaceAll('viet nam moi', 'viet nam');
   if (!NEW_YEAR.test(t) || NOT_ALONE.test(t) || WHOLE_WORLD.test(t)) return false;
   const years = [...t.matchAll(/(?<!\d)20\d\d(?!\d)/g)].map((m) => Number(m[0]));
   return years.length === 0 || years.some((y) => seasonYears.includes(y));
