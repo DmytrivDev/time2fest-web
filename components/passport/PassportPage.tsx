@@ -25,7 +25,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { shareWindowSpec } from '@/components/stamp/Share';
-import { StampArt } from '@/components/stamp/StampArt';
+import { EventStamp } from '@/components/stamp/EventStamp';
 import { StampRate } from '@/components/stamp/StampRate';
 import { stampEntry } from '@/components/stamp/StampBlock';
 import { useStamps, useUnconfirmedStamps } from '@/lib/api/hooks/passport';
@@ -47,6 +47,7 @@ import {
   type PassportStamp,
 } from '@/lib/passport/passport';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
+import { stampPlace } from '@/lib/stamp/stampPlace';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import { isFestOver, isFestRunning } from '@/lib/live/festOver';
 import { ratingActions, useMyVotes } from '@/lib/api/hooks/rating';
@@ -62,31 +63,18 @@ import { useSitePath } from '@/lib/auth/paths';
 
 export interface PassportPageProps {
   /**
-   * Назва місця для плитки «Наступний штамп» поясу (передстарт: місто графіка святкувань — «Кірітіматі» замість
-   * «Пояс UTC+14»). Без неї чи без назви — як було.
+   * Картинка «Наступного штампа» (обидва статуси сайту): справжня сцена місця події — країни з графіка чи обличчя поясу, відлік —
+   * зверху; підпис — за правилом штампа (`stampPlace`). Без пропа (демо) — порожня рамка з колом і «Пояс UTC+14».
    */
-  nextPlaceName?: (zoneId: string) => string | undefined;
-  /**
-   * Картинка «Наступного штампа» поясу (передстартовий сайт, пакет 4.10): справжня сцена країни з наборів, відлік —
-   * зверху. Без пропа — як було (порожня рамка з колом).
-   */
-  nextScene?: (zoneId: string) => ReactNode;
+  nextScene?: (eventId: string) => ReactNode;
   /** Місто поясу відвідувача в підзаголовку «час — за твоїм часом (…)» (передстарт: мовою сторінки). Без неї — як було. */
   zoneLabel?: () => string;
 }
 
-/**
- * Повний сайт (SPEC-22b, як time2fest.com): «Наступний штамп» поясу — місто й сцена набору країни обличчя поясу
- * (`zoneFaceEvent`: головне святкування, без Росії й Білорусі); сцени немає — синій прямокутник. Демо — як було.
- */
-const fullNextPlaceName = (zoneId: string): string | undefined => {
-  const e = zoneFaceEvent(getData(), zoneId);
-  return e ? getData().citiesById.get(e.cityId)?.name.uk : undefined;
-};
-const fullNextScene = (zoneId: string): ReactNode => kitArt(eventKitScene(zoneFaceEvent(getData(), zoneId)?.id));
+/** Повний сайт (SPEC-22b, як time2fest.com): сцена набору; сцени немає — синій прямокутник. Демо — як було. */
+const fullNextScene = (eventId: string): ReactNode => kitArt(eventKitScene(eventId));
 
 export function PassportPage({
-  nextPlaceName = FULL_SITE_BUILD ? fullNextPlaceName : undefined,
   zoneLabel,
   nextScene = FULL_SITE_BUILD ? fullNextScene : undefined,
 }: PassportPageProps = {}) {
@@ -166,13 +154,13 @@ export function PassportPage({
       <li key={r.eventId} className={s.card} data-stamp-card={r.eventId} data-rateable={r.rateable || undefined}>
         <FlagStrip code={r.flagCode} />
         <div className={s.cardArt}>
-          <button type="button" aria-label={t('open', { city: r.city })} onClick={() => openBig(index)} className={cn('t2f-focus', s.cardOpen)}>
-            <StampArt illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: upperInSite(r.city) })} />
+          <button type="button" aria-label={t('open', { city: r.place })} onClick={() => openBig(index)} className={cn('t2f-focus', s.cardOpen)}>
+            <EventStamp eventId={r.eventId} illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: upperInSite(r.place) })} />
           </button>
           {entry ? (
             <button
               type="button"
-              aria-label={t('share', { city: r.city })}
+              aria-label={t('share', { city: r.place })}
               onClick={() => overlay.open(shareWindowSpec([entry], tShare('title')))}
               className={cn('t2f-focus t2f-press', s.cardShare)}
             >
@@ -183,16 +171,16 @@ export function PassportPage({
         <div className={s.cardBody}>
           <p className={s.cardCity}>
             <Flag code={r.flagCode} diameter={20} decorative />
-            {r.city}
+            {r.place}
           </p>
           <p className={s.cardMeta}>
-            {`${r.country} · ${formatClock(r.midnightMs, { locale })}`}
+            {`${r.solo ? '' : `${r.country} · `}${formatClock(r.midnightMs, { locale })}`}
           </p>
           {/* Оцінка — лише головні святкування з трансляцією (рішення власника 2026-11-07); оцінити можна будь-коли. */}
           {r.rateable ? (
             <StampRate
               layout="compact"
-              rows={[{ eventId: r.eventId, city: r.city }]}
+              rows={[{ eventId: r.eventId, city: r.place }]}
               values={stars !== undefined ? { [r.eventId]: stars } : {}}
               onRate={(id, v) => void ratingActions.vote(id, v)}
               className={s.cardRate}
@@ -212,16 +200,23 @@ export function PassportPage({
     if (!next) return null;
     const sched = next.kind === 'schedule';
     const flags = sched ? [next.country] : next.countries.slice(0, 3);
+    // Подія плитки: країна з графіка або обличчя поясу — її сцена, підпис і кольори прапора на смужці.
+    const eventId = sched ? next.country.eventId : zoneFaceEvent(data, next.zoneId)?.id;
+    const place = nextScene && eventId ? stampPlace(data, eventId) : undefined;
+    const scene = nextScene && eventId ? nextScene(eventId) : undefined;
+    const faceIso = eventId ? data.eventsById.get(eventId)?.countryIso : undefined;
+    const stripCode = (faceIso && data.countriesByIso.get(faceIso)?.flagCode) || flags[0]?.flagCode || '';
+    const only = !sched && next.total === 1 ? next.countries[0] : undefined;
     return (
       <li className={cn(s.card, s.next)} data-next={next.kind}>
-        <span aria-hidden="true" className={s.nextStrip} />
-        <div className={s.nextArt} data-scene={!sched && nextScene ? '' : undefined}>
-          {next.kind === 'schedule' ? (
-            <StampArt illustrationId={data.countriesByIso.get(next.country.iso)?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(next.country.place.split(' · ')[0]!) })} />
-          ) : nextScene ? (
+        <FlagStrip code={stripCode} />
+        <div className={s.nextArt} data-scene={scene ? '' : undefined}>
+          {scene ? (
             <span aria-hidden="true" className={s.nextBlank}>
-              <span className={s.nextBlankIn}>{nextScene(next.zoneId)}</span>
+              <span className={s.nextBlankIn}>{scene}</span>
             </span>
+          ) : next.kind === 'schedule' ? (
+            <EventStamp eventId={next.country.eventId} illustrationId={data.countriesByIso.get(next.country.iso)?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(next.country.place.split(' · ')[0]!) })} />
           ) : (
             <span aria-hidden="true" className={s.nextBlank}>
               <span className={s.nextBlankIn}>
@@ -231,7 +226,7 @@ export function PassportPage({
           )}
           <span className={s.nextChip}>
             <Icon name="clock" size={16} />
-            {!sched && nextScene ? t('nextIn', { time: formatDurationShort(next.midnightMs - now) }) : nextChip}
+            {scene ? t('nextIn', { time: formatDurationShort(next.midnightMs - now) }) : nextChip}
           </span>
         </div>
         <div className={s.cardBody}>
@@ -240,15 +235,15 @@ export function PassportPage({
             {flags.map((c) => (
               <Flag key={c.iso} code={c.flagCode} diameter={20} decorative />
             ))}
-            {sched ? next.country.place.split(' · ')[0] : (nextPlaceName?.(next.zoneId) ?? t('next.tileZoneName', { utc: utcLabel(next.offsetMinutes) }))}
+            {place?.title ?? (sched ? next.country.place.split(' · ')[0] : t('next.tileZoneName', { utc: utcLabel(next.offsetMinutes) }))}
           </p>
           <div className={s.nextSlot}>
-            <span>{sched ? t('next.tileSchedule', { country: next.country.name }) : t('next.tileZone', { count: next.total })}</span>
+            <span>{sched ? (place?.solo ? t('next.tileScheduleSolo') : t('next.tileSchedule', { country: next.country.name })) : t('next.tileZone', { count: next.total })}</span>
             <NextLink
-              href={sched ? next.country.href : zoneHref(next.zoneId)}
+              href={sched ? next.country.href : (only?.href ?? zoneHref(next.zoneId))}
               className={cn('t2f-focus', s.nextLink)}
             >
-              {sched ? t('next.countryPage') : t('next.allCountries')}
+              {sched || only ? t('next.countryPage') : t('next.allCountries')}
               <Icon name="chevron-right" size={14} />
             </NextLink>
           </div>
@@ -270,8 +265,11 @@ export function PassportPage({
             <p className={s.nextBlockSub}>{t('next.blockSub', { count: next.total, utc: utcLabel(next.offsetMinutes) })}</p>
           </div>
           <div className={s.nextBtns}>
-            <NextLink href={zoneHref(next.zoneId)} className={cn('t2f-focus t2f-press', s.smallBtn)}>
-              {t('next.allCountries')}
+            <NextLink
+              href={(next.total === 1 && next.countries[0]?.href) || zoneHref(next.zoneId)}
+              className={cn('t2f-focus t2f-press', s.smallBtn)}
+            >
+              {next.total === 1 ? t('next.countryPage') : t('next.allCountries')}
             </NextLink>
             <NextLink href={sitePath('schedule')} className={cn('t2f-focus t2f-press', s.smallBtn)}>
               <Icon name="calendar" size={14} />

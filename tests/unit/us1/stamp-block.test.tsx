@@ -36,7 +36,7 @@ describe('StampBlock — окремий блок під плеєром (ріше
     );
     expect(stampBlock()).toBeNull();
     act(() => showStampMoment(['evt_london_2027'], false));
-    expect(screen.getByRole('heading', { level: 2, name: 'Лондон' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Велика Британія' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'side' }));
     expect(stampBlock()).not.toBeNull();
   });

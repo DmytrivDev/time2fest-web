@@ -121,13 +121,18 @@ export function rasterScene(r: RasterEntry): SceneFile {
   };
 }
 
+/** Ключ набору сторінки в `index.json`, `raster.json` і `stamps.json` (сцена й печатка — тієї самої одиниці). */
+export function sceneKey(iso: string, zoneId: string, mainZone: boolean, regionId?: string): string | undefined {
+  const unit = unitKey(iso, zoneId, regionId);
+  return SCENES[unit] ? unit : mainZone && SCENES[iso] ? iso : undefined;
+}
+
 /**
  * Сцена одиниці з файла: спершу поясу (`BR@utc-0400`; з `regionId` — регіону, `US@utc-0500@new-england`), для головного поясу — і країни (`JP`). Немає — `undefined`
  * (тоді вбудована сцена `PostcardArt`, якщо є, або сторінка без сцени).
  */
 export function sceneFile(iso: string, zoneId: string, mainZone: boolean, regionId?: string): SceneFile | undefined {
-  const unit = unitKey(iso, zoneId, regionId);
-  const key = SCENES[unit] ? unit : mainZone && SCENES[iso] ? iso : undefined;
+  const key = sceneKey(iso, zoneId, mainZone, regionId);
   if (!key) return undefined;
   const raster = SCENE_RASTER[key];
   return raster ? rasterScene(raster) : sceneOf(SCENES[key]!);

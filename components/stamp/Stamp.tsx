@@ -30,13 +30,15 @@ import { Reveal } from '@/components/primitives/Reveal';
 import { flagGradient } from '@/lib/flags/colors';
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import st from './stamp.module.css';
-import { StampArt } from './StampArt';
+import { EventStamp, hasKitStamp } from './EventStamp';
 import './StampMotion.css';
 
 export interface StampEntry {
   eventId?: string;
-  /** Назва міста в називному відмінку («Сідней»). */
+  /** Підпис штампа (`stampPlace`): країна з одним поясом — «Таїланд», з кількома — місто чи регіон («Сідней»). */
   city: string;
+  /** Підпис — сама країна: під ним її не повторюємо. */
+  solo?: boolean;
   /** Назва країни в називному відмінку («Австралія»). */
   countryName: string;
   flagCode: string;
@@ -122,7 +124,7 @@ export function Stamp({
   const cities = stamps.map((s) => s.city);
   const placesShort = cities.length === 2 ? t('multi', { first: cities[0]!, second: cities[1]! }) : cities.join(' · ');
   const zone = stamps.length === 1 ? first.zone : undefined;
-  const countries = [...new Set(stamps.map((s) => s.countryName))].join(' · ') + (zone ? ` · ${zone}` : '');
+  const countries = [...new Set(stamps.filter((s) => !s.solo).map((s) => s.countryName))].join(' · ') + (zone ? ` · ${zone}` : '');
   const stampText = t('stamped', { city: upperInSite(zone ? `${placesShort} · ${zone}` : placesShort) });
   const multi = stamps.length > 1;
   const unconfirmed = saveState === 'unconfirmed';
@@ -144,8 +146,8 @@ export function Stamp({
       </p>
       <div className={st.art}>
         <div data-stamping={playing ? 'true' : 'false'} className="relative overflow-hidden rounded-md">
-          <StampArt illustrationId={first.illustrationId} stampText={stampText} stamping={playing} />
-          <span aria-hidden="true" className="t2f-stamp-spark" />
+          <EventStamp eventId={first.eventId} illustrationId={first.illustrationId} stampText={stampText} stamping={playing} />
+          <span aria-hidden="true" className="t2f-stamp-spark" style={hasKitStamp(first.eventId) ? { right: 'auto', left: '3.5rem' } : undefined} />
           <span aria-hidden="true" className="pointer-events-none absolute inset-0">
             {CONFETTI.map((c, i) => (
               <span
@@ -175,7 +177,7 @@ export function Stamp({
               ))}
             </span>
           </h2>
-          <p className={st.sub}>{t('subline', { country: countries })}</p>
+          <p className={st.sub}>{countries ? t('subline', { country: countries }) : t('sublineSolo')}</p>
         </div>
         {unconfirmed ? (
           <p className={cn('flex items-center gap-1.5 text-text-secondary', st.saved, st.line)} data-row="stamp-unconfirmed" role="status">

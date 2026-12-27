@@ -129,6 +129,11 @@ export function CountryLive({
   // Присутність для штампа: подія, яку сторінка показує зараз (FR-060, `presenceSource: 'country'`): трансляція, що грає
   // (своя країна чи обрана вручну), інакше головна подія вибраного поясу. Штамп іде країні того, що дивляться (2026-11-16).
   const presenceIds = useMemo(() => (shownEvent?.id ? [shownEvent.id] : []), [shownEvent]);
+  // Штамп цієї сторінки: будь-яка подія її міст (плашка тут — лише за неї).
+  const pageEventIds = useMemo(
+    () => data.events.filter((e) => e.countryIso === iso && (page?.cityIds.includes(e.cityId) ?? e.zoneId === zoneId)).map((e) => e.id),
+    [data, iso, page, zoneId],
+  );
   usePresence(presenceIds.length ? { source: 'country', eventIds: presenceIds } : null);
   useChatRooms(useMemo(() => ['world', `country:${iso}`] as RoomId[], [iso]));
   useMomentWindows();
@@ -340,7 +345,7 @@ export function CountryLive({
   });
   // Штамп (окремий блок) і вікна моменту (оцінка, пропозиції) — одразу під рядком дій плеєра, як на головній.
   const inflow = (
-    <MomentInflow stamp={<StampBlock eventId={mainEvent?.id ?? null} permanent />} label={tPlayer('inFlowLabel')} />
+    <MomentInflow stamp={<StampBlock eventId={mainEvent?.id ?? null} pageEventIds={pageEventIds} />} label={tPlayer('inFlowLabel')} />
   );
 
   return (

@@ -988,6 +988,7 @@
       "inPassport": "Ya está en tu pasaporte",
       "savedLocal": "Guardado en este dispositivo · <signIn>Inicia sesión</signIn> para no perderlo",
       "subline": "{country} · Año Nuevo 2027",
+      "sublineSolo": "Año Nuevo 2027",
       "dismiss": "Quitar el sello",
       "moreCount": "+{count} más"
     },
@@ -2331,9 +2332,10 @@
       "tileKicker": "Próximo sello",
       "tileZoneName": "Zona horaria {utc}",
       "tileSchedule": "{country} · de tu programa",
-      "tileZone": "cualquiera de {count, plural, one {# país} other {# países}} de la zona horaria",
+      "tileScheduleSolo": "De tu programa",
+      "tileZone": "{count, plural, =1 {el único país de la zona horaria} other {cualquiera de los # países de la zona horaria}}",
       "blockTitle": "Próximo sello: {in}, a las {time}",
-      "blockSub": "en cualquiera de {count, plural, one {# país} other {# países}} de la zona horaria {utc} · a medianoche, entra en la página del país o en la principal",
+      "blockSub": "{count, plural, =1 {en el único país} other {en cualquiera de los # países}} de la zona horaria {utc} · a medianoche, entra en la página del país o en la principal",
       "passTag": "pase"
     },
     "series": {
@@ -2362,6 +2364,7 @@
       "prev": "Postal anterior",
       "next": "Postal siguiente",
       "midnight": "{country} · medianoche a las {time} en tu hora",
+      "midnightSolo": "medianoche a las {time} en tu hora",
       "rateHint": "Celebración principal · puedes valorarla en cualquier momento",
       "share": "Compartir el sello",
       "countryPage": "Página del país",

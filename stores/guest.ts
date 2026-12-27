@@ -263,6 +263,24 @@ export const useGuestStore = create<GuestStore>()(
 
 dropLegacyKeys();
 
+/**
+ * Прибрані плашки штампів спільні для відкритих вкладок (правка власника 2026-12-27: закрив на головній — у кімнаті, відкритій
+ * раніше, плашка лишалась, а її наступний запис ще й стирав позначку). Стор кожної вкладки живе окремо, тож зміну сховища з
+ * іншої вкладки доливаємо сюди — лише того самого гостя.
+ */
+export function mergeDismissedFromStorage(e: Pick<StorageEvent, 'key' | 'newValue'>): void {
+  if (e.key !== GUEST_STORAGE_KEY || !e.newValue) return;
+  try {
+    const other = (JSON.parse(e.newValue) as { state?: Partial<GuestState> }).state;
+    const mine = useGuestStore.getState();
+    if (other?.id !== mine.id || other.nightId !== mine.nightId || !Array.isArray(other.stampsDismissed)) return;
+    if (other.stampsDismissed.some((id) => !mine.stampsDismissed?.includes(id))) mine.dismissStamps(other.stampsDismissed);
+  } catch {
+    // чужий запис нечитний — лишаємо своє
+  }
+}
+if (typeof window !== 'undefined') window.addEventListener('storage', mergeDismissedFromStorage);
+
 export function resetGuest(): void {
   // Новий гість бачить мапу вперше — підказка жестів покажеться знову.
   clearMapHintSeen();
