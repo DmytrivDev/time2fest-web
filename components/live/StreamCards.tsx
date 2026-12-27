@@ -161,15 +161,14 @@ function Thumb({ row, current }: { row: StreamRowData; current: boolean }) {
 
 /**
  * «+» на десктопі (варіант C, рішення 2026-11-05): додає трансляцію у вікна кімнати без переходу — на картці ✓, повторний
- * натиск прибирає; зібране — у панелі кімнати знизу колонки (`RoomTray`). Кімната повна — «+» неактивний.
+ * натиск прибирає; зібране — у панелі кімнати знизу колонки (`RoomTray`). Кімната повна — «+» пропонує заміну вікна.
  */
 function PlusToggle({ row, main }: { row: StreamRowData; main: RoomTarget | null }) {
   const t = useTranslations('country.streams');
   const room = useRoomToggle(main);
-  // Сторінка кімнати: «+» не буває неактивним — повна кімната відкриває «Що замінити?».
+  // Сторінка кімнати: повна кімната відкриває «Що замінити?».
   const roomPage = useContext(RoomPageContext);
   const on = room.has(row.id);
-  const disabled = !roomPage && !on && room.full;
   return (
     <button
       type="button"
@@ -177,11 +176,8 @@ function PlusToggle({ row, main }: { row: StreamRowData; main: RoomTarget | null
       aria-label={
         on
           ? t('inRoom', { title: row.title })
-          : disabled
-            ? t('roomFull')
-            : t('add', { title: row.title })
+          : t('add', { title: row.title })
       }
-      disabled={disabled}
       onClick={() => (roomPage ?? room).toggle({ sourceId: row.id, eventId: row.eventId })}
       className={cn('t2f-focus', s.plus, on && s.plusOn)}
     >

@@ -136,7 +136,7 @@ export function RoomLive() {
     applySound,
     titleOf,
   });
-  const { roomZoneId, liveRows, slotState, pickerMidnight } = useRoomLiveStreams({
+  const { roomZoneId, liveRows, slotState } = useRoomLiveStreams({
     data,
     known,
     now,
@@ -152,9 +152,6 @@ export function RoomLive() {
     phone,
     limit,
     data,
-    now,
-    liveRows,
-    pickerMidnight,
     passWindows,
     titleOf,
     remove,
@@ -239,7 +236,7 @@ export function RoomLive() {
 
   // «Поточні трансляції» — картки подій із трансляцією зараз; «+» — одразу у вікно.
   const [currentFilter, setCurrentFilter] = useState<EventFilterValue>('all');
-  const zoneMidnight = liveRows[0]?.midnightMs ?? mainEvent?.midnightMs;
+  const zoneMidnight = data.zonesById.get(roomZoneId ?? '')?.midnightMs ?? mainEvent?.midnightMs;
   const roomCtx = useMemo(() => ({ toggle: toggleFromCard }), [toggleFromCard]);
 
   // До готовності часу (статичний HTML до гідратації) сервер не знає ні розміру екрана, ні вікон кімнати — показував

@@ -211,13 +211,14 @@ test.describe('US3 · кімната перегляду', () => {
     await gotoAt(page, NOW, 0, ROOM);
     await page.locator('[data-room-slot]').first().click();
     await expect(page.locator('[data-source="src_london_3"]')).toBeVisible();
-    await expect(pickerPlus(page, 'src_london_2')).toHaveAttribute('aria-pressed', 'true');
+    // Що вже у вікні — видно, але неактивне (власник 2026-12-27).
+    await expect(page.locator('[data-source="src_london_2"]')).toBeDisabled();
     await pickerPlus(page, 'src_london_3').click();
     await expect(grid(page)).toHaveAttribute('data-room-layout', '4');
     expect((await savedRoom(page)).windows.map((w) => w.sourceId)).toContain('src_london_3');
   });
 
-  test('acc.2: на телефоні третя трансляція — «Що замінити?» у шторці, нове вікно на місці вибраного', async ({
+  test('acc.2: на телефоні третя трансляція — підтвердження показує вікно, що замінюється, і кімната відкривається з ним', async ({
     page,
     ytStub,
   }) => {
@@ -226,25 +227,19 @@ test.describe('US3 · кімната перегляду', () => {
     await gotoAt(page, NOW, 0, GB);
     await ytStub.waitForPlayer();
 
-    await addFromCountryPage(page, 'src_london_3');
+    // Підтвердження показує, яке вікно поступається місцем, і заміна відбувається до переходу (власник 2026-12-27).
+    await streamRow(page, 'src_london_3').getByRole('button', { name: /^Додати в кімнату перегляду:/ }).click();
+    const confirm = page.locator('[data-room-confirm]');
+    await expect(confirm.locator('[data-room-replaces="1"]')).toBeVisible();
+    await expect(confirm.getByRole('radio')).toHaveCount(2);
+    await confirm.getByRole('button', { name: 'Відкрити кімнату' }).click();
+    await expect(page).toHaveURL(/\/room\/?(\?.*)?$/);
     await expect(grid(page)).toHaveAttribute('data-room-layout', '2');
-    const replace = page.locator('[data-room-replace]');
-    await expect(replace).toBeVisible();
-    await expect(replace).toContainText('На телефоні до 2 вікон');
-    expect((await savedRoom(page)).windows.map((w) => w.sourceId)).toEqual([
-      'src_london_1',
-      'src_london_2',
-    ]);
-
-    await replace.locator('[data-replace-slot="1"]').click();
-    await expect(replace).toHaveCount(0);
-    await expect(grid(page)).toHaveAttribute('data-room-layout', '2');
+    await expect(page.locator('[data-room-replace]')).toHaveCount(0);
     expect((await savedRoom(page)).windows.map((w) => w.sourceId)).toEqual([
       'src_london_1',
       'src_london_3',
     ]);
-    // Підсумок — у смузі заміненого вікна, з «Повернути».
-    await expect(win(page, 1).getByRole('button', { name: 'Повернути' })).toBeVisible();
   });
 
   test('додавання з країни: нове вікно стартує, головний iframe не перестворюється (FR-040/042)', async ({

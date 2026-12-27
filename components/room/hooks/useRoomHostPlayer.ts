@@ -54,10 +54,7 @@ export function useRoomHostPlayer({
         : p?.eventId && sel && sel.kind !== 'countdown-scene'
           ? { sourceId: sel.source.id, eventId: p.eventId }
           : null;
-      if (!searchParams?.get('w') && main) {
-        useRoomStore.getState().adoptMain(main, viewport);
-        useRoomStore.getState().setHostSlot(null);
-      }
+      if (!searchParams?.get('w')) useRoomStore.getState().enter(main, viewport);
     }
     const st = useGuestStore.getState().room.windows;
     const hs = useRoomStore.getState().hostSlot;

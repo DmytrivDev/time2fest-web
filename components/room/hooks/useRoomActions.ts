@@ -101,8 +101,11 @@ export function useRoomActions({
       const target = picked ?? useRoomStore.getState().pickTarget;
       const old = windows.find((w) => w.slot === slot);
       if (!target || !old) return;
+      const before = useGuestStore.getState().room.windows;
       useRoomStore.getState().replace(slot, target);
       overlay.close(REPLACE_ID);
+      // Нічого не змінилось (така трансляція вже в іншому вікні) — і сповіщати нічого.
+      if (useGuestStore.getState().room.windows === before) return;
       const name = (w: RoomTarget) => (isSceneId(w.sourceId) ? tPicker('sceneTitle', { place: titleOf(w) }) : cityOf(titleOf(w)));
       const text = tWin('replaced', { from: name(old), to: name(target) });
       setBarNotice({

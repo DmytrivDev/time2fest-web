@@ -1587,6 +1587,10 @@
         "title": "Viewing room",
         "meta": "2 windows · up to 2 on a phone",
         "now": "1 · sound",
+        "metaCount": "{count} of {limit} windows",
+        "sound": "{n} · sound",
+        "replaces": "Replaces: {title}. Choose another window to replace that one instead.",
+        "already": "This stream is already in the room.",
         "adding": "+ {n} · adding",
         "cancel": "Cancel"
       },

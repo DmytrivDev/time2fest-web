@@ -2,10 +2,14 @@
  * «+» у кімнату перегляду (дошка `Desk-Room-Plus-2`, рішення власника 2026-11-05).
  * Десктоп: «+» додає трансляцію у вікна кімнати без переходу (картка отримує ✓), повторний натиск — прибирає; що
  * зібрано — у панелі кімнати знизу колонки (`RoomTray`). Порожня кімната починається з того, що грає зараз.
+ * Кімната повна — «+» пропонує заміну (`RoomAddSheet` на місці чату; у списку — під рядком), рішення власника 2026-12-27.
  * Телефон: «+» відкриває підтвердження під рядком (`RoomAddConfirm`), «Відкрити кімнату» — додати й перейти.
  * «+» — лише на трансляціях наживо (кімната показує тільки відео), і не на тій, що вже грає.
  */
-import { createContext, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
+import { createContext, createElement, useCallback } from 'react';
+import { RoomAddSheet } from '@/components/live/RoomAddConfirm';
+import { useOverlay } from '@/components/shell/OverlayManager';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneIdOf } from '@/lib/live/sceneId';
 import { useOptionalPlayer, type PlayerState } from '@/lib/player/PlayerProvider';
@@ -42,10 +46,12 @@ export function usePlayingTarget(): RoomTarget | null {
     : null;
 }
 
+const SHEET_ID = 'O-ROOM-ADD-FULL';
+
 export interface RoomToggle {
   /** Ця трансляція вже у вікнах кімнати. */
   has(sourceId: string): boolean;
-  /** Кімната повна (4 вікна на десктопі): нові «+» неактивні. */
+  /** Кімната повна (4 вікна на десктопі): «+» пропонує заміну вікна. */
   full: boolean;
   toggle(target: RoomTarget): void;
 }
@@ -60,16 +66,27 @@ export function useRoomToggle(main?: RoomTarget | null): RoomToggle {
     (sourceId: string) => windows.some((w) => w.sourceId === sourceId),
     [windows],
   );
+  const overlay = useOverlay();
+  const t = useTranslations('country.streams.confirm');
   const toggle = useCallback(
     (target: RoomTarget) => {
       const w = windows.find((x) => x.sourceId === target.sourceId);
       if (w) remove(w.slot);
+      else if (windows.length >= ROOM_LIMIT.desktop)
+        overlay.open({
+          id: SHEET_ID,
+          kind: 'accent',
+          chrome: 'board',
+          title: t('title'),
+          description: t('metaCount', { count: windows.length, limit: ROOM_LIMIT.desktop }),
+          content: createElement(RoomAddSheet, { target, onClose: () => overlay.close(SHEET_ID) }),
+        });
       else {
         add(target, 'desktop', seed);
         openRoomTray();
       }
     },
-    [windows, add, remove, seed],
+    [windows, add, remove, seed, overlay, t],
   );
   return { has, full: windows.length >= ROOM_LIMIT.desktop, toggle };
 }

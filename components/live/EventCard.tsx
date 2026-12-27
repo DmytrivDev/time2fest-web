@@ -103,7 +103,7 @@ function CardRoomConfirm({
   onClose,
 }: {
   target: RoomTarget;
-  row: { id: string; eventId: string; title: string };
+  row: { id: string; eventId: string; title: string; auto?: true };
   current: { id: string; eventId: string; title: string } | null;
   main: RoomTarget | null;
   onClose(): void;
@@ -306,7 +306,6 @@ export function EventCard({
             aria-label={confirmFirst ? t('roomAdd', { city: title }) : plusLabel}
             aria-pressed={confirmFirst ? undefined : inRoom}
             aria-expanded={confirmFirst ? confirming : undefined}
-            disabled={!roomPage && !stack && !inRoom && room.full}
             onClick={() =>
               roomPage
                 ? roomPage.toggle(place)
@@ -370,7 +369,7 @@ export function EventCard({
         <div className={s.confirm}>
           <CardRoomConfirm
             target={place}
-            row={{ id: liveSourceId, eventId: id, title: liveTitle ?? title }}
+            row={{ id: liveSourceId, eventId: id, title: liveTitle ?? title, ...(place.auto ? { auto: true as const } : {}) }}
             current={
               playing
                 ? { id: playing.sourceId, eventId: playing.eventId, title: playingTitle }

@@ -15,8 +15,8 @@ export function useRoomViewport(): RoomViewport {
 
 /**
  * «+» / «Додати нове вікно трансляції» / «Відкрити кімнату» на сторінці країни.
- * `main` — те, що зараз грає головне вікно: порожня кімната починається з нього. Повна кімната → кімната
- * відкривається в режимі вибору вікна (десктоп) чи з поясненням «до 2 вікон» (телефон).
+ * `main` — те, що зараз грає головне вікно: порожня кімната починається з нього. У повній кімнаті вікно вже замінило
+ * підтвердження (`RoomAddConfirm`); кімната відкривається рівно з тими вікнами, які людина щойно бачила (`keepBuilt`).
  */
 export function useAddToRoom(): (target: RoomTarget, main: RoomTarget | null) => void {
   const router = useRouter();
@@ -25,6 +25,7 @@ export function useAddToRoom(): (target: RoomTarget, main: RoomTarget | null) =>
   return useCallback(
     (target, main) => {
       add(target, viewport, main);
+      useRoomStore.getState().keepBuilt();
       router.push(ROOM_HREF);
     },
     [add, router, viewport],

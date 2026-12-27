@@ -1587,6 +1587,10 @@
         "title": "Salon de visionnage",
         "meta": "2 fenêtres · jusqu’à 2 sur téléphone",
         "now": "1 · son",
+        "metaCount": "{count} sur {limit} fenêtres",
+        "sound": "{n} · son",
+        "replaces": "À la place de : {title}. Choisis une autre fenêtre pour remplacer celle-là.",
+        "already": "Ce direct est déjà dans le salon.",
         "adding": "+ {n} · tu ajoutes",
         "cancel": "Annuler"
       },

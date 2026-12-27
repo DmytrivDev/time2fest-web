@@ -1,12 +1,12 @@
 /**
  * Трансляції наживо для «Додати» й вільних місць кімнати.
- * Пояс кімнати — пояс головного вікна (порожня кімната — поточний пояс: найближча північ, що минула не більш як на
- * `HANDOVER_AFTER`). У списку «Додати» й у «Поточних трансляціях» — усі трансляції цього поясу, що йдуть зараз
- * (власник 2026-11-06). Виокремлено з `RoomLive.tsx` (WP-F).
+ * Пояс кімнати («Поточні трансляції») — пояс головного вікна, доки його північ не минула; далі й у порожній кімнаті —
+ * найближчий. Вільне місце каже про те саме, що пропонує «Додати»: найближчу північ (`nearestZone`, власник 2026-12-27). Виокремлено з `RoomLive.tsx` (WP-F).
  */
 import { useMemo } from 'react';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
 import { zonePassedHandover } from '@time2fest/rules/time';
+import { nearestZone } from '@/lib/room/nearestMidnight';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { formatClock } from '@/lib/i18n/time';
 import { streamRows, type StreamRowData } from '@/lib/live/countryData';
@@ -27,23 +27,26 @@ export function useRoomLiveStreams({
   main: GuestRoomWindow | null;
   roomWindows: readonly GuestRoomWindow[];
 }) {
-  const roomZoneId =
-    (main ? data.eventsById.get(main.eventId)?.zoneId : undefined) ??
-    (known ? data.zones.find((z) => !zonePassedHandover(now, z.midnightMs))?.id : undefined) ??
-    null;
+  const mainEventId = main?.eventId;
+  const { nearest, roomZoneId } = useMemo(() => {
+    const near = known ? nearestZone(data, minute) : undefined;
+    const own = data.zonesById.get(data.eventsById.get(mainEventId ?? '')?.zoneId ?? '');
+    const ownPassed = !!own && known && zonePassedHandover(minute, own.midnightMs);
+    return { nearest: near, roomZoneId: (own && !ownPassed ? own : near)?.id ?? null };
+  }, [data, known, minute, mainEventId]);
   const liveRows = useMemo(() => {
     if (!known || !roomZoneId) return [] as StreamRowData[];
     const evs = data.events.filter((e) => e.zoneId === roomZoneId);
     return streamRows(data, evs, minute).filter((r) => r.status === 'live');
   }, [data, known, minute, roomZoneId]);
   const inRoomIds = useMemo(() => new Set(roomWindows.map((w) => w.sourceId)), [roomWindows]);
-  const freeLive = liveRows.filter((r) => !inRoomIds.has(r.id));
+  const offered = useMemo(() => {
+    if (!nearest) return [] as StreamRowData[];
+    return streamRows(data, data.events.filter((e) => e.zoneId === nearest.id), minute).filter((r) => r.status === 'live');
+  }, [data, minute, nearest]);
+  const freeLive = offered.filter((r) => !inRoomIds.has(r.id));
 
-  // «Додати»: північ пояса кімнати; пояс головного вікна вже відсвяткував — наступна (сцени минулої півночі нікому не потрібні).
-  const roomMidnight = roomZoneId ? data.zonesById.get(roomZoneId)?.midnightMs : undefined;
-  const nextZone = known ? data.zones.find((z) => !zonePassedHandover(now, z.midnightMs)) : undefined;
-  const passed = FULL_SITE_BUILD && roomMidnight !== undefined && zonePassedHandover(now, roomMidnight) && !liveRows.length;
-  const pickerMidnight = (passed ? nextZone?.midnightMs : undefined) ?? roomMidnight ?? now;
+  const nextZone = nearest && !zonePassedHandover(now, nearest.midnightMs) ? nearest : undefined;
 
   const slotState: SlotState = useMemo(() => {
     if (freeLive.length > 1)
@@ -62,7 +65,7 @@ export function useRoomLiveStreams({
           )
           .sort((a, b) => a.midnightMs - b.midnightMs)[0]
       : undefined;
-    if (liveRows.length > 0)
+    if (offered.length > 0)
       return { kind: 'all-in', next: upcoming ? formatClock(upcoming.midnightMs) : null };
     return {
       kind: 'none',
@@ -73,7 +76,7 @@ export function useRoomLiveStreams({
           }
         : null,
     };
-  }, [freeLive, liveRows, known, data, now, nextZone]);
+  }, [freeLive, offered, known, data, now, nextZone]);
 
-  return { roomZoneId, liveRows, slotState, pickerMidnight };
+  return { roomZoneId, liveRows, slotState };
 }

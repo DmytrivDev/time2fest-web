@@ -4,22 +4,18 @@
  */
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef } from 'react';
-import { StreamPicker } from '@/components/live/StreamPicker';
 import type { useOfferWindows } from '@/components/offers/useOfferWindows';
 import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
 import { cityOf } from '@/lib/live/cityOf';
-import { streamRows, type StreamRowData } from '@/lib/live/countryData';
-import { sceneIdOf } from '@/lib/live/sceneId';
-import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
-import { thumbOf } from '@/lib/live/thumb';
+import { windowThumb } from '@/lib/live/thumb';
 import { currentSchedule } from '@/lib/api/hooks/auth';
 import { posOf, useRoomStore, type RoomTarget, type RoomViewport } from '@/stores/room';
+import { RoomStreamPicker } from '@/components/room/parts/RoomStreamPicker';
 import { RoomReplacePanel } from '@/components/room/parts/RoomReplacePanel';
 import { flagOf } from '@/components/room/roomShare';
 import { REPLACE_ID } from './useRoomActions';
-import { canAddToRoom, RoomPageContext } from './useRoomToggle';
 
 const PICKER_ID = 'O-ROOM-ADD';
 
@@ -31,9 +27,6 @@ export function useRoomPicker({
   phone,
   limit,
   data,
-  now,
-  liveRows,
-  pickerMidnight,
   passWindows,
   titleOf,
   remove,
@@ -46,10 +39,6 @@ export function useRoomPicker({
   phone: boolean;
   limit: number;
   data: Dataset;
-  now: number;
-  liveRows: readonly StreamRowData[];
-  /** Північ, чиї трансляції й сцени пропонує «Додати». */
-  pickerMidnight: number;
   passWindows: ReturnType<typeof useOfferWindows>;
   titleOf: (w: Pick<GuestRoomWindow, 'eventId' | 'sourceId'>) => string;
   remove: (slot: number) => void;
@@ -64,8 +53,9 @@ export function useRoomPicker({
   const add = useCallback(
     (target: RoomTarget) => {
       const res = useRoomStore.getState().add(target, viewport);
+      if (res === 'full') return;
+      overlay.close(PICKER_ID);
       if (res === 'added') {
-        overlay.close(PICKER_ID);
         announce(t('added', { city: cityOf(titleOf(target)) }));
       }
     },
@@ -82,6 +72,9 @@ export function useRoomPicker({
     [windows, remove, add],
   );
 
+  const { requestSchedule } = passWindows;
+  const toggleSchedule = useCallback((id: string) => void requestSchedule(id, !currentSchedule().includes(id)), [requestSchedule]);
+
   // ── Вибір трансляції (на місці чату / шторка) ──
   const openPicker = useCallback(() => {
     overlay.open({
@@ -90,31 +83,15 @@ export function useRoomPicker({
       chrome: 'board',
       title: t('addTitle'),
       description: t('addSub', { count: windows.length, limit }),
-      // Вікно рендериться поза сторінкою (колонка чату / шторка) — контекст кімнати передаємо явно.
-      content: (
-        <RoomPageContext.Provider value={{ toggle: (target: RoomTarget) => add(target) }}>
-          <StreamPicker
-            midnightMs={pickerMidnight}
-            currentId={null}
-            rows={liveRows}
-            onPick={(row) => add({ sourceId: row.id, eventId: row.eventId })}
-            onAddToRoom={(row: StreamRowData) => add({ sourceId: row.id, eventId: row.eventId })}
-            onToggleSchedule={(id) =>
-              passWindows.requestSchedule(id, !currentSchedule().includes(id))
-            }
-          />
-        </RoomPageContext.Provider>
-      ),
+      content: <RoomStreamPicker onPick={add} onToggleSchedule={toggleSchedule} />,
     });
-  }, [overlay, t, windows.length, limit, pickerMidnight, liveRows, add, passWindows]);
+  }, [overlay, t, windows.length, limit, add, toggleSchedule]);
 
-  // «Замінити це вікно» (рішення власника 2026-12-25): той самий вибір для одного вікна — трансляції й сцени його півночі,
-  // тож вікно перемикається між трансляцією й сценою, не чіпаючи решти.
+  // «Замінити це вікно» (рішення власника 2026-12-25): той самий вибір для одного вікна, не чіпаючи решти.
   const openWindowPicker = useCallback(
     (slot: number) => {
       const w = windows.find((x) => x.slot === slot);
-      const midnightMs = w && data.eventsById.get(w.eventId)?.midnightMs;
-      if (!w || !midnightMs) return;
+      if (!w) return;
       const pick = (target: RoomTarget) => {
         overlay.close(PICKER_ID);
         replaceInto(slot, target);
@@ -125,22 +102,10 @@ export function useRoomPicker({
         chrome: 'board',
         title: tWin('replace'),
         description: titleOf(w),
-        content: (
-          <RoomPageContext.Provider value={{ toggle: pick }}>
-            <StreamPicker
-              midnightMs={midnightMs}
-              countryIso={data.eventsById.get(w.eventId)?.countryIso}
-              currentId={w.auto && sceneAheadOfEvent(w.eventId, now) ? sceneIdOf(w.eventId) : w.sourceId}
-              rows={streamRows(data, data.events.filter((e) => e.midnightMs === midnightMs), now).filter((r) => canAddToRoom(r.status))}
-              onPick={(row) => pick({ sourceId: row.id, eventId: row.eventId })}
-              onToggleSchedule={(id) => passWindows.requestSchedule(id, !currentSchedule().includes(id))}
-              replacing
-            />
-          </RoomPageContext.Provider>
-        ),
+        content: <RoomStreamPicker replacing={slot} onPick={pick} onToggleSchedule={toggleSchedule} />,
       });
     },
-    [windows, data, now, overlay, replaceInto, tWin, titleOf, passWindows],
+    [windows, overlay, replaceInto, tWin, titleOf, toggleSchedule],
   );
 
   // Кімната повна → «Що замінити?» (одне місце для вибору).
@@ -161,14 +126,14 @@ export function useRoomPicker({
           adding={{
             title: titleOf(pickTarget),
             flagCode: flagOf(data, pickTarget.eventId),
-            thumb: thumbOf({ id: pickTarget.sourceId, eventId: pickTarget.eventId }),
+            thumb: windowThumb({ id: pickTarget.sourceId, eventId: pickTarget.eventId }),
           }}
           windows={windows.map((w, i) => ({
             slot: w.slot,
             position: posOf(w, i) + 1,
             title: titleOf(w),
             flagCode: flagOf(data, w.eventId),
-            thumb: thumbOf({ id: w.sourceId, eventId: w.eventId }),
+            thumb: windowThumb({ id: w.sourceId, eventId: w.eventId }),
             hasSound: w.slot === soundSlot && soundLive,
           }))}
           onPick={(slot) => replaceInto(slot)}
