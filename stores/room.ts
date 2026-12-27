@@ -55,6 +55,16 @@ export function hostWindow<W extends GuestRoomWindow>(windows: readonly W[], hos
   return windows.find((w) => !isSceneId(w.sourceId)) ?? null;
 }
 
+/**
+ * Яке вікно поступається місцем, коли кімната повна, а людина ще не вибрала інше (рішення власника 2026-12-27): останнє,
+ * але не те, у якому звук, — його без вибору людини не викидаємо.
+ */
+export function defaultReplaceSlot(state: RoomState): number | null {
+  const { windows } = normalizeRoom(state);
+  const sound = soundOf(windows, state.soundSlot);
+  return (windows.findLast((w) => w.slot !== sound) ?? windows.at(-1))?.slot ?? null;
+}
+
 const windowOf = (slot: number, pos: number | undefined, t: RoomTarget): GuestRoomWindow => ({
   slot,
   ...(pos === undefined ? {} : { pos }),
@@ -233,6 +243,11 @@ export interface RoomSessionState {
    * перетягування позиції змінюються, а плеєри — ні. `null` — перше вікно.
    */
   hostSlot: number | null;
+  /**
+   * «Відкрити кімнату» після «+»: людина щойно бачила, які вікна там будуть. Кімната відкривається саме з ними — те, що грає
+   * зараз, не займає чужого місця (`adoptMain` викидало останнє вікно, тобто щойно додане; власник 2026-12-27).
+   */
+  asBuilt: boolean;
 }
 
 export interface RoomActions {
@@ -256,6 +271,13 @@ export interface RoomActions {
   markStarted(slot: number): void;
   /** Див. `adoptMain`. */
   adoptMain(main: RoomTarget, viewport: RoomViewport): void;
+  /** Перед переходом у зібрану кімнату (див. `asBuilt`). */
+  keepBuilt(): void;
+  /**
+   * Вхід на сторінку кімнати з тим, що грає (`main`): зібрана кімната лишається як є, а плеєр сідає у вікно, де це вже
+   * стоїть; інакше — `adoptMain`.
+   */
+  enter(main: RoomTarget | null, viewport: RoomViewport): void;
   /** Тести. */
   resetSession(): void;
 }
@@ -286,6 +308,7 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
   pickTarget: null,
   started: [],
   hostSlot: null,
+  asBuilt: false,
 
   add(target, viewport, main) {
     let state = readRoom();
@@ -383,8 +406,25 @@ export const useRoomStore = create<RoomStore>()((set, get) => ({
     if (next !== before) writeRoom(next);
   },
 
+  keepBuilt() {
+    set({ asBuilt: true });
+  },
+
+  enter(main, viewport) {
+    const built = get().asBuilt;
+    set({ asBuilt: false });
+    if (built) {
+      const visible = readRoom().windows.slice(0, roomLimit(viewport));
+      const own = main && !isSceneId(main.sourceId) ? visible.find((w) => w.sourceId === main.sourceId) : undefined;
+      set({ hostSlot: own?.slot ?? null });
+    } else if (main) {
+      get().adoptMain(main, viewport);
+      set({ hostSlot: null });
+    }
+  },
+
   resetSession() {
-    set({ pickTarget: null, started: [], hostSlot: null });
+    set({ pickTarget: null, started: [], hostSlot: null, asBuilt: false });
   },
 }));
 

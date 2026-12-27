@@ -12,6 +12,14 @@ export function sceneThumb(eventId: string): string | undefined {
   return scene ? sceneUrl(scene.wide?.raster?.small ?? scene.src) : undefined;
 }
 
+/**
+ * Мініатюра вікна кімнати: трансляція без картинки (не YouTube, місце, чиєї трансляції ще немає) — сцена свого місця, а не
+ * порожня плитка (власник 2026-12-27).
+ */
+export function windowThumb(row: Pick<StreamRowData, 'id' | 'eventId'>): string | undefined {
+  return thumbOf(row) ?? sceneThumb(row.eventId);
+}
+
 /** Мініатюра YouTube джерела (mqdefault, 320 × 180) чи сцени відліку (`scene:<eventId>`); інші платформи — немає. */
 export function thumbOf(row: Pick<StreamRowData, 'id' | 'eventId'>): string | undefined {
   const scene = sceneEventId(row.id);

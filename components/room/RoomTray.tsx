@@ -16,7 +16,7 @@ import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { useChatColumn } from '@/components/shell/OverlayManager';
 import { useLiveData } from '@/lib/api/hooks/live';
-import { thumbOf } from '@/lib/live/thumb';
+import { windowThumb } from '@/lib/live/thumb';
 import { useGuestStore } from '@/stores/guest';
 import { ROOM_LIMIT, useRoomStore } from '@/stores/room';
 import { create } from 'zustand';
@@ -115,7 +115,7 @@ export function RoomTray() {
             );
           }
           const title = sourceTitle(data, w);
-          const src = thumbOf({ id: w.sourceId, eventId: w.eventId });
+          const src = windowThumb({ id: w.sourceId, eventId: w.eventId });
           return (
             <li key={w.slot} className={s.slot} title={title}>
               {src ? (
@@ -135,7 +135,10 @@ export function RoomTray() {
           );
         })}
       </ul>
-      <button type="button" data-action="open-room" onClick={() => router.push(ROOM_HREF)} className={cn('t2f-focus t2f-press', s.open)}>
+      <button type="button" data-action="open-room" onClick={() => {
+          useRoomStore.getState().keepBuilt();
+          router.push(ROOM_HREF);
+        }} className={cn('t2f-focus t2f-press', s.open)}>
         <Icon name="grid4" size={18} />
         {t('open')}
       </button>

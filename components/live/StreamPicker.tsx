@@ -8,6 +8,8 @@
  * прапор з країною (один рядок) і «Наживо · Вебкамера».
  * Повний сайт (рішення власника 2026-12-25): три групи — основні трансляції (одна на місто), додаткові (решта святкувань,
  * телеканали, вебкамери) і сцени відліку всіх місць цієї півночі; у кожній спершу країна поточної трансляції.
+ * Власник паса з країнами в найближчій півночі (2026-12-27): перша група — «У твоєму графіку» (`scheduleGroups`), підзаголовок
+ * на країну: її трансляції, під ними сцена; далі ті самі групи без цих країн.
  * Натиск перемикає відео тут же (`setChain` з `preferredSourceId`); на телефоні шторка після вибору закривається.
  */
 import { useTranslations } from 'next-intl';
@@ -35,7 +37,10 @@ import { countryZoneEvents } from '@/lib/schedule/countryZone';
 import { usePhone } from '@/lib/hooks/useMedia';
 import nn from './nowNext.module.css';
 import s from './streamPicker.module.css';
-import { useSchedule } from '@/lib/api/hooks/auth';
+import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
+import { scheduleGroups } from '@/lib/live/scheduleRows';
+import { nearestZone } from '@/lib/room/nearestMidnight';
+import { sourceTitle } from '@/components/room/roomShare';
 
 export const STREAM_PICKER_ID = 'O-STREAM-PICKER';
 
@@ -76,6 +81,8 @@ export interface StreamPickerProps {
   currentId?: string | null;
   /** Вибір заміняє вікно кімнати: рядок і є дія, «+» зайвий. */
   replacing?: boolean;
+  /** Що вже у вікнах кімнати (`takenIds`): рядки видно, але вони неактивні, з позначкою «У кімнаті». */
+  taken?: ReadonlySet<string>;
 }
 
 export function StreamPicker({
@@ -88,6 +95,7 @@ export function StreamPicker({
   onToggleSchedule,
   currentId: givenCurrent,
   replacing = false,
+  taken,
 }: StreamPickerProps) {
   const t = useTranslations('player.picker');
   const tType = useTranslations('liveCards.eventCard.type');
@@ -106,32 +114,48 @@ export function StreamPicker({
   const home = countryIso ? rows.filter((r) => r.countryIso === countryIso) : [];
   const rest = countryIso ? rows.filter((r) => r.countryIso !== countryIso) : rows;
 
+  const roomPage = useContext(RoomPageContext);
+  const schedule = useSchedule();
+  const hasPass = useHasPass();
+  // Графік — завжди найближча північ. Сторінка країни показує північ своєї сторінки, часто іншу: тоді беремо те, що йде.
+  const mine = useMemo(() => {
+    if (!FULL_SITE_BUILD || !hasPass || now <= 0) return [];
+    const nearest = givenRows && !roomPage ? (nearestZone(data, now)?.midnightMs ?? midnightMs) : midnightMs;
+    return scheduleGroups(data, schedule, nearest, nearest === midnightMs ? rows : liveRowsForMidnight(data, nearest, now), now);
+  }, [hasPass, now, givenRows, roomPage, data, midnightMs, schedule, rows]);
+
   const groups = useMemo(() => {
     if (!FULL_SITE_BUILD) return null;
+    const inMine = new Set(mine.flatMap((g) => [...g.streams, ...g.scenes]).map((r) => r.id));
     const own = (r: StreamRowData) => r.countryIso === countryIso;
-    const sorted = [...rows.filter(own), ...rows.filter((r) => !own(r))];
+    const sorted = [...rows.filter(own), ...rows.filter((r) => !own(r))].filter((r) => !inMine.has(r.id));
     const isMain = (r: StreamRowData) => sourceGroup({ id: r.id }, data.chainsByEventId.get(r.eventId), now) === 'main';
     return {
       main: sorted.filter(isMain),
       extra: sorted.filter((r) => !isMain(r)),
-      scenes: sceneRowsForMidnight(data, midnightMs, countryIso),
+      scenes: sceneRowsForMidnight(data, midnightMs, countryIso).filter((r) => !inMine.has(r.id)),
     };
-  }, [rows, data, now, midnightMs, countryIso]);
+  }, [rows, data, now, midnightMs, countryIso, mine]);
   const playing = usePlayingTarget();
 
   const tStreams = useTranslations('country.streams');
+  const tRoom = useTranslations('room.add');
+  const tWindow = useTranslations('room.window');
   const uid = useId();
   const [confirming, setConfirming] = useState<string | null>(null);
   const phone = usePhone();
   const room = useRoomToggle();
   // Сторінка кімнати: «+» додає одразу (і на телефоні), повна кімната відкриває «Що замінити?».
-  const roomPage = useContext(RoomPageContext);
   const confirm = phone && !roomPage;
+  /** Підтвердження під рядком: телефон — завжди, комп’ютер — коли кімната повна (вибір вікна для заміни, 2026-12-27). */
+  const asks = (row: StreamRowData) => !roomPage && (phone || (room.full && !room.has(row.id)));
   const addRoom = useAddToRoom();
   // Перше вікно порожньої кімнати — те, що зараз на екрані: трансляція, сцена чи місце, яке на неї чекає.
-  const seedId = FULL_SITE_BUILD ? (playing?.sourceId ?? null) : currentId;
-  const currentRow = seedId ? ([...rows, ...(groups?.scenes ?? [])].find((r) => r.id === seedId) ?? null) : null;
-  const schedule = useSchedule();
+  const currentRow = FULL_SITE_BUILD
+    ? playing
+      ? { id: playing.sourceId, eventId: playing.eventId, title: sourceTitle(data, playing) }
+      : null
+    : (rows.find((r) => r.id === currentId) ?? null);
   const nowSec = useNow();
   const inSched = (eventId: string) =>
     countryZoneEvents(eventId).some((id) => schedule.includes(id));
@@ -155,30 +179,29 @@ export function StreamPicker({
     onPicked?.();
   };
 
-  /** «+» у кімнату: телефон — підтвердження під рядком, десктоп — одразу (✓). */
+  /** «+» у кімнату: телефон і повна кімната — підтвердження під рядком, десктоп — одразу (✓). */
   const roomButton = (row: StreamRowData, title: string) => (
     <button
       type="button"
       aria-label={!confirm && room.has(row.id) ? tStreams('inRoom', { title }) : tStreams('add', { title })}
       aria-pressed={confirm ? undefined : room.has(row.id)}
-      aria-expanded={confirm ? confirming === row.id : undefined}
-      aria-controls={confirm && confirming === row.id ? `${uid}-${row.id}` : undefined}
-      disabled={!roomPage && !phone && !room.has(row.id) && room.full}
+      aria-expanded={asks(row) ? confirming === row.id : undefined}
+      aria-controls={asks(row) && confirming === row.id ? `${uid}-${row.id}` : undefined}
       onClick={() =>
-        confirm ? setConfirming(confirming === row.id ? null : row.id) : (roomPage ?? room).toggle({ sourceId: row.id, eventId: row.eventId })
+        asks(row) ? setConfirming(confirming === row.id ? null : row.id) : (roomPage ?? room).toggle({ sourceId: row.id, eventId: row.eventId })
       }
       className={cn('t2f-focus t2f-press rounded-full', nn.cal, s.pickCal)}
     >
       <span
         aria-hidden="true"
-        className={cn(nn.calCircle, !confirm && room.has(row.id) && nn.plusOn, confirm && confirming === row.id && nn.plusOpen)}
+        className={cn(nn.calCircle, !confirm && room.has(row.id) && nn.plusOn, asks(row) && confirming === row.id && nn.plusOpen)}
       >
         <Icon name={!confirm && room.has(row.id) ? 'check' : 'plus'} size={16} strokeWidth={2.4} />
       </span>
     </button>
   );
   const roomConfirm = (row: StreamRowData) =>
-    phone && confirming === row.id ? (
+    asks(row) && confirming === row.id ? (
       <RoomAddConfirm
         id={`${uid}-${row.id}`}
         row={row}
@@ -197,13 +220,15 @@ export function StreamPicker({
     <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={label}>
       {items.map((row) => {
         const on = row.id === currentId;
+        const off = !!taken?.has(row.id);
         const thumb = thumbOf(row);
         return (
-          <li key={row.id} className={cn(s.pickCard, on && s.pickCardOn, confirming === row.id && s.pickCardOpen)}>
+          <li key={row.id} className={cn(s.pickCard, on && s.pickCardOn, off && s.pickCardOff, confirming === row.id && s.pickCardOpen)}>
             <div style={SCENE_ROW}>
               <button
                 type="button"
                 aria-current={on ? 'true' : undefined}
+                disabled={off}
                 data-source={row.id}
                 onClick={() => pick(row)}
                 className={cn('t2f-focus t2f-transition', s.pickMain)}
@@ -225,7 +250,8 @@ export function StreamPicker({
                 </span>
               </button>
               <span className={s.pickBtns}>
-                {on || replacing ? null : roomButton(row, t('sceneTitle', { place: row.title }))}
+                {off ? <span className={s.takenText}>{on ? t('playing') : tRoom('inRoom')}</span> : null}
+                {on || off || replacing ? null : roomButton(row, t('sceneTitle', { place: row.title }))}
                 <CalendarButton
                   city={row.title}
                   inSchedule={inSched(row.eventId)}
@@ -246,17 +272,19 @@ export function StreamPicker({
     <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={label}>
       {items.map((row) => {
         const on = row.id === currentId;
+        const off = !!taken?.has(row.id);
         const thumb = thumbOf(row);
         return (
           <li
             key={row.id}
-            className={cn(s.pickCard, on && s.pickCardOn, confirming === row.id && s.pickCardOpen)}
+            className={cn(s.pickCard, on && s.pickCardOn, off && s.pickCardOff, confirming === row.id && s.pickCardOpen)}
           >
             {/* Варіант A (дошка `Desk-Picker-Row`, рішення власника 2026-11-05): мініатюра й назва на всю ширину; знизу —
                 рядок статусу й кнопки «+» і календарик, вирівняні по центру. */}
             <button
               type="button"
               aria-current={on ? 'true' : undefined}
+              disabled={off}
               data-source={row.id}
               onClick={() => pick(row)}
               className={cn('t2f-focus t2f-transition', s.pickMain)}
@@ -269,6 +297,8 @@ export function StreamPicker({
                 ) : null}
                 {on ? (
                   <span className={s.playingTag}>{t('playing')}</span>
+                ) : off ? (
+                  <span className={cn(s.playingTag, s.takenTag)}>{tRoom('inRoom')}</span>
                 ) : (
                   <span className={s.playBtn}>
                     <Icon name="play" size={16} />
@@ -300,7 +330,7 @@ export function StreamPicker({
                 {on ? <span className="sr-only">. {t('playing')}</span> : null}
               </span>
               <span className={s.pickBtns}>
-                {on || replacing || !canAddToRoom(row.status) ? null : roomButton(row, row.title)}
+                {on || off || replacing || !canAddToRoom(row.status) ? null : roomButton(row, row.title)}
                 <CalendarButton
                   city={cityOf(row.title)}
                   inSchedule={inSched(row.eventId)}
@@ -326,9 +356,21 @@ export function StreamPicker({
     ].filter((g) => g.items.length > 0);
     return (
       <section data-window={STREAM_PICKER_ID} className="flex flex-col gap-3 px-4 pb-4 pt-1">
-        {parts.length === 0 ? <p className={s.empty}>{t('empty')}</p> : null}
+        {parts.length === 0 && mine.length === 0 ? <p className={s.empty}>{t('empty')}</p> : null}
+        {mine.length > 0 ? (
+          <div className="flex flex-col gap-2" data-group="schedule">
+            <p className={s.lead}>{tWindow('inSchedule')}</p>
+            {mine.map((g) => (
+              <div key={g.iso} className="flex flex-col gap-2" data-schedule-country={g.iso}>
+                <p className={s.eyebrow}>{g.name}</p>
+                {g.streams.length > 0 ? list(g.streams, g.name) : null}
+                {g.scenes.length > 0 ? sceneList(g.scenes, `${g.name} · ${t('groupScenes')}`) : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
         {parts.map((g, i) => (
-          <div key={g.id} className={cn('flex flex-col gap-2', i > 0 && s.groupGap)} data-group={g.id}>
+          <div key={g.id} className={cn('flex flex-col gap-2', (i > 0 || mine.length > 0) && s.groupGap)} data-group={g.id}>
             <p className={s.lead}>{g.label}</p>
             {g.render(g.items, g.label)}
           </div>

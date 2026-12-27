@@ -282,6 +282,30 @@
   border-color: rgba(252, 226, 134, 0.6); /* дошка */
   background: var(--color-surface-raised);
 }
+/* Уже у вікні кімнати: видно, але неактивне (2026-12-27). */
+.pickCardOff,
+.pickCardOff:hover {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+.pickCardOff .pickMain {
+  cursor: default;
+}
+.pickCardOff .thumb img,
+.pickCardOff .text {
+  opacity: 0.5;
+}
+.takenTag {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+.takenText {
+  padding-inline-end: 4px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
 .pickCardOpen,
 .pickCardOpen:hover {
   border-color: var(--color-highlight);

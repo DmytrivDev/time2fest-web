@@ -44,6 +44,29 @@
   gap: 5px;
   min-width: 0;
 }
+.tilesGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tileBtn {
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tileBtn:hover .thumb {
+  border-color: var(--color-highlight);
+}
+.note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
 .thumb {
   position: relative;
   display: flex;

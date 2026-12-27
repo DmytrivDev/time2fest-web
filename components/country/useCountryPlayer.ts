@@ -204,7 +204,8 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
   // почалась — заглушка «Очікуйте трансляцію»); інша країна поясу — перехід на її сторінку з цією трансляцією.
   const select = useCallback(
     (row: StreamRowData) => {
-      if (row.countryIso !== iso) {
+      // Графік («У твоєму графіку») показує найближчу північ: та сама країна в іншому поясі — теж інша сторінка.
+      if (row.countryIso !== iso || (mainEvent && data.eventsById.get(row.eventId)?.zoneId !== mainEvent.zoneId)) {
         const other = data.countriesByIso.get(row.countryIso);
         if (other) router.push(countryHref(other, { eventId: row.eventId, sourceId: row.id }));
         return;
@@ -215,7 +216,7 @@ export function useCountryPlayer({ data, iso, country, now, known, minute, pageS
       send(row.eventId, row.id);
       scrollToPlayer();
     },
-    [send, data, iso, router, setCountdown],
+    [send, data, iso, mainEvent, router, setCountdown],
   );
   // «Відео | Відлік»: «Відлік» — ланцюжок без джерел (плеєр показує сцену); «Відео» — знову головна подія поясу.
   const setMode = useCallback(

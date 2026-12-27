@@ -1584,6 +1584,10 @@
         "title": "Sala de visionado",
         "meta": "2 ventanas · en el móvil, hasta 2",
         "now": "1 · sonido",
+        "metaCount": "{count} de {limit} ventanas",
+        "sound": "{n} · sonido",
+        "replaces": "En lugar de: {title}. Elige otra ventana para reemplazar esa.",
+        "already": "Esta transmisión ya está en la sala.",
         "adding": "+ {n} · añadiendo",
         "cancel": "Cancelar"
       },
