@@ -217,6 +217,13 @@ const OWNER_2712 = {
 };
 const OWNER_2712_BASE = /^\.vKGXzG_meta\{[^}]*white-space:nowrap/;
 
+/** The place of the sound button on the scene and the width of the postcard art: utilities the base build does not use at all. */
+const OWNER_2712_UTILITIES = new Set([
+  '@layer utilities .right-14{right:calc(var(--spacing) * 14)}',
+  '@layer utilities .w-27{width:calc(var(--spacing) * 27)}',
+  '@layer utilities @container (min-width:32rem) .\\@lg\\:right-17{right:calc(var(--spacing) * 17)}',
+]);
+
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const parts = new Map();
   const a = pageRules(baseDir, fpA, new Map(), parts);
@@ -231,6 +238,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   };
   const ownerOn = [...ra].some((r) => OWNER_2712_BASE.test(r));
   const byOwner = (r) => {
+    if (ownerOn && OWNER_2712_UTILITIES.has(r)) return true;
     const p = modulePrefixes(r);
     return ownerOn && p.length > 0 && p.every((m) => m in OWNER_2712 || !basePrefixes.has(m));
   };
