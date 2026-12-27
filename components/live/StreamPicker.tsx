@@ -18,6 +18,7 @@ import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
+import { useOverlay } from '@/components/shell/OverlayManager';
 import { useLiveData } from '@/lib/api/hooks/live';
 import type { Dataset, Ms } from '@/lib/data/types';
 import { streamRows, type StreamRowData } from '@/lib/live/countryData';
@@ -145,6 +146,7 @@ export function StreamPicker({
   const [confirming, setConfirming] = useState<string | null>(null);
   const phone = usePhone();
   const room = useRoomToggle();
+  const overlay = useOverlay();
   // Сторінка кімнати: «+» додає одразу (і на телефоні), повна кімната відкриває «Що замінити?».
   const confirm = phone && !roomPage;
   /** Підтвердження під рядком: телефон — завжди, комп’ютер — коли кімната повна (вибір вікна для заміни, 2026-12-27). */
@@ -167,6 +169,8 @@ export function StreamPicker({
         FULL_SITE_BUILD ? playing : currentId && player?.eventId ? { sourceId: currentId, eventId: player.eventId } : null,
       );
     onPicked?.();
+    // Далі — сторінка кімнати: список попередньої сторінки не лишається в колонці чату.
+    overlay.close(STREAM_PICKER_ID);
   };
 
   const pick = (row: StreamRowData) => {
