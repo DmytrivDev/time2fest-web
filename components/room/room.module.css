@@ -87,21 +87,23 @@
   padding: 0 6px 0 12px;
   box-sizing: border-box;
   user-select: none;
-  touch-action: none;
 }
 .barPhone {
   gap: 6px;
   padding: 0 10px 0 12px;
 }
 /* Смуга — ручка перетягування (десктоп, від 2 вікон): курсор «рука», світліше тло при наведенні, без підказок. */
+/* Палець на смузі гортає сторінку (телефон, одне вікно); `none` — лише там, де смугу справді перетягують (2026-12-27). */
 .barDrag {
   cursor: grab;
+  touch-action: none;
 }
 .barDrag:hover {
   background: var(--color-surface-raised);
 }
 .barDragging {
   cursor: grabbing;
+  touch-action: none;
   background: rgb(252 226 134 / 0.1);
 }
 .barTarget {
