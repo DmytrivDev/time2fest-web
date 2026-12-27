@@ -15,7 +15,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import { shareWindowSpec } from '@/components/stamp/Share';
-import { StampArt } from '@/components/stamp/StampArt';
+import { EventStamp } from '@/components/stamp/EventStamp';
 import { StampRate } from '@/components/stamp/StampRate';
 import { formatClock } from '@/lib/i18n/time';
 import type { PassportStamp } from '@/lib/passport/passport';
@@ -60,18 +60,18 @@ export function BigPostcard({ rows, start }: { rows: readonly PassportStamp[]; s
       </div>
       <div className={s.bigArt}>
         <FlagStrip code={r.flagCode} />
-        <StampArt illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: upperInSite(r.city) })} />
+        <EventStamp eventId={r.eventId} illustrationId={r.illustrationId} stampText={tStamp('stamped', { city: upperInSite(r.place) })} />
       </div>
       <p className={s.bigCity}>
         <Flag code={r.flagCode} diameter={24} decorative />
-        {r.city}
+        {r.place}
       </p>
-      <p className={s.bigMeta}>{t('midnight', { country: r.country, time: formatClock(r.midnightMs) })}</p>
+      <p className={s.bigMeta}>{r.solo ? t('midnightSolo', { time: formatClock(r.midnightMs) }) : t('midnight', { country: r.country, time: formatClock(r.midnightMs) })}</p>
       {r.rateable ? (
         <div className={s.bigRate}>
           <StampRate
             layout="compact"
-            rows={[{ eventId: r.eventId, city: r.city }]}
+            rows={[{ eventId: r.eventId, city: r.place }]}
             values={myVotes[r.eventId] !== undefined ? { [r.eventId]: myVotes[r.eventId] } : {}}
             onRate={(id, stars) => void ratingActions.vote(id, stars)}
           />

@@ -23,7 +23,7 @@ import { cn } from '@/components/primitives/cn';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
-import { StampArt } from '@/components/stamp/StampArt';
+import { EventStamp } from '@/components/stamp/EventStamp';
 import { StampRate } from '@/components/stamp/StampRate';
 import { useStamps } from '@/lib/api/hooks/passport';
 import { getData } from '@/lib/data/load';
@@ -181,7 +181,7 @@ export function RatingPage({ ahead: aheadProp, preStart: preStartProp = false }:
               return (
                 <li key={id} className={s.card} data-rate-card={id}>
                   <FlagStrip code={country?.flagCode ?? e.countryIso} />
-                  <StampArt illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(city) })} />
+                  <EventStamp eventId={id} illustrationId={country?.illustrationId ?? 'generic'} stampText={tStamp('stamped', { city: upperInSite(city) })} />
                   <div className={s.cardBody}>
                     <p className={s.cardCity}>
                       <Flag code={country?.flagCode ?? e.countryIso} diameter={20} decorative />

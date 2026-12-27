@@ -384,14 +384,44 @@
 .card {
   display: flex;
   flex-direction: column;
+  position: relative;
   overflow: hidden;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
   background: var(--color-surface);
 }
+/* Рамка — від низу смужки прапора: сама смужка лягає на зовнішній край картки. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 12px 0 0;
+  border: 1px solid var(--color-border);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  pointer-events: none;
+}
+/* Смужка прапора облягає заокруглений верх картки (власник 2026-12-27) — як вертикальна на плашці нового штампа: по боках
+   сходить нанівець. Заливка суцільна й заходить під листівку, а листівка лягає на неї своїм кутом 12/7px, тож щілини між
+   ними немає за будь-якого масштабу. Картка — `position: relative`, `overflow: hidden`, кут 12px. */
 .strip {
   display: block;
   height: 5px;
+}
+.strip::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  background: var(--flag);
+}
+.strip + * {
+  position: relative;
+  border-top-left-radius: 12px 7px;
+  border-top-right-radius: 12px 7px;
+}
+.strip ~ [data-stamp-art],
+.strip ~ * [data-stamp-art] {
+  border-top-left-radius: 12px 7px;
+  border-top-right-radius: 12px 7px;
 }
 .cardArt {
   position: relative;
@@ -453,11 +483,12 @@
 }
 
 /* Наступний штамп. */
-.next {
+.next::after {
   border-style: dashed;
   border-color: #5a5a64; /* дошка */
 }
 .nextArt {
+  background: var(--color-surface); /* поверх заливки смужки */
   position: relative;
   filter: grayscale(0.85) brightness(0.5);
 }
@@ -497,12 +528,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-/* Плитка: місце як у листівки — «Тут з’явиться …» ліворуч, посилання праворуч, висота рядка оцінки. */
-.nextStrip {
-  display: block;
-  height: 5px;
-  background: #2c2c32; /* дошка */
-}
 /* Розмір як у листівки (`StampArt`): рамка 6 px і картинка 3 : 2. */
 .nextBlank {
   display: block;
@@ -537,6 +562,7 @@
   padding-top: 6px;
   color: var(--color-text-muted);
   font-size: 13px;
+  text-wrap: balance; /* рівні рядки, без одного слова в кінці (власник 2026-12-27) */
 }
 .nextLink {
   display: inline-flex;
@@ -589,6 +615,7 @@
   margin: 2px 0 0;
   color: var(--color-text-secondary);
   font-size: 13px;
+  text-wrap: balance;
 }
 .nextChips {
   display: flex;
@@ -773,15 +800,9 @@
   font-weight: 700;
 }
 .bigArt {
+  position: relative;
   overflow: hidden;
-  border: 1px solid var(--color-border);
   border-radius: 12px;
-}
-/* Т10 (2026-11-16): смужка прапора й паперова рамка листівки стикаються без «прорізів» по кутах: верхні кути рамки прямі,
-   округлення дає лише зовнішня рамка `.bigArt` (її `overflow: hidden`). */
-.bigArt > [data-stamp-art] {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
 }
 .bigCity {
   display: flex;

@@ -13,7 +13,8 @@
  * - «Сказати тост» (дошки `Desk-Stamp-Header` / `Phone-Stamp-Header` v2, 2026-11-12) — вікно тосту (`useOpenToastWindow`);
  * - «Подивитися штамп» у святі шапки прокручує сюди й ставить фокус на картку (`[data-stamp-card]`);
  * - поява — одразу, без анімації блока (правка власника 2026-11-01); удар печатки й конфеті — як були;
- * - «×» прибирає саме цей штамп (запис у `guest.stampsDismissed`), у паспорті він лишається: картка гасне й трохи
+ * - «×» прибирає цей штамп усюди — головна, кімната, інші вкладки — і після перезавантаження (`guest.stampsDismissed`); у
+ *   паспорті й на сторінці його країни він лишається: картка гасне й трохи
  *   відпливає вгору, потім порожнє місце стягується.
  */
 import { useTranslations } from 'next-intl';
@@ -41,6 +42,7 @@ import { ratingActions, useMyVotes } from '@/lib/api/hooks/rating';
 import { useAccountStore } from '@/stores/account';
 import { useGuestStore } from '@/stores/guest';
 import { utcLabel } from '@/lib/map/model';
+import { stampPlace } from '@/lib/stamp/stampPlace';
 import { create } from 'zustand';
 import { useHasPass } from '@/lib/api/hooks/auth';
 
@@ -78,10 +80,11 @@ export function stampEntry(eventId: string): StampEntry | null {
   const event = data.eventsById.get(eventId);
   if (!event) return null;
   const country = data.countriesByIso.get(event.countryIso);
-  const city = data.citiesById.get(event.cityId);
+  const place = stampPlace(data, eventId);
   const entry: StampEntry = {
     eventId,
-    city: city?.name.uk ?? '',
+    city: place?.title ?? '',
+    ...(place?.solo ? { solo: true } : {}),
     countryName: country?.name.uk ?? '',
     flagCode: country?.flagCode ?? event.countryIso,
     illustrationId: country?.illustrationId ?? 'generic',
@@ -95,8 +98,11 @@ export function stampEntry(eventId: string): StampEntry | null {
 export interface StampBlockProps {
   /** Подія, яку зараз показує плеєр сторінки. */
   eventId: string | null;
-  /** Сторінка країни: штамп, отриманий тут, висить постійно — без «×» і попри прибраний на головній. */
-  permanent?: boolean;
+  /**
+   * Сторінка країни (власник 2026-12-27): події цієї сторінки. Штамп за них висить постійно, без «×» і попри прибраний деінде;
+   * штампи інших країн тут не показуємо.
+   */
+  pageEventIds?: readonly string[];
   /**
    * Кімната перегляду: події всіх вікон. Показуємо штамп головного вікна (або найсвіжіший із вікон), а решту отриманих —
    * рядком «Ще в кімнаті: прапори ✓ · Усі в паспорті ›» (власник 2026-11-05).
@@ -111,7 +117,7 @@ export function StampBlock(props: StampBlockProps) {
   return hints ? <StampBlockView {...props} /> : null;
 }
 
-function StampBlockView({ eventId, permanent = false, roomEventIds, className }: StampBlockProps) {
+function StampBlockView({ eventId, pageEventIds, roomEventIds, className }: StampBlockProps) {
   const tRoom = useTranslations('room.stamp');
   const ownStamps = useStamps();
   // Сервер не підтвердив штамп довше хвилини — тихий рядок у картці (стан №14); штамп лишається.
@@ -147,10 +153,18 @@ function StampBlockView({ eventId, permanent = false, roomEventIds, className }:
   }, [guestId]);
 
   const roomGot = roomEventIds ? roomEventIds.filter((id) => ownStamps.some((x) => x.eventId === id)) : [];
-  const roomPrimary = roomEventIds ? (eventId && roomGot.includes(eventId) ? eventId : roomGot[roomGot.length - 1]) : undefined;
-  const ids = (moment?.eventIds ?? (roomEventIds ? (roomPrimary ? [roomPrimary] : []) : eventId && hasStamp ? [eventId] : [])).filter(
-    (id) => permanent || !dismissed?.includes(id),
-  );
+  // Прибраний будь-де («×» на головній, у кімнаті) — прибраний усюди; у кімнаті тоді на черзі ще не прибраний штамп іншого вікна.
+  const roomLeft = roomGot.filter((id) => !dismissed?.includes(id));
+  const roomPrimary = roomEventIds ? (eventId && roomLeft.includes(eventId) ? eventId : roomLeft[roomLeft.length - 1]) : undefined;
+  const own = pageEventIds?.filter((id) => moment?.eventIds.includes(id) || ownStamps.some((x) => x.eventId === id));
+  const ownMain = own && (eventId && own.includes(eventId) ? eventId : own[0]);
+  const ids = own
+    ? ownMain
+      ? [ownMain]
+      : []
+    : (moment?.eventIds ?? (roomEventIds ? (roomPrimary ? [roomPrimary] : []) : eventId && hasStamp ? [eventId] : [])).filter(
+        (id) => !dismissed?.includes(id),
+      );
   const roomOthers = roomGot.filter((id) => !ids.includes(id)).map(stampEntry).filter((e): e is StampEntry => e !== null);
   const more = roomEventIds
     ? {
@@ -196,7 +210,8 @@ function StampBlockView({ eventId, permanent = false, roomEventIds, className }:
   const leaveTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
   const dismiss = (entries: StampEntry[], k: string) => {
-    const ids = entries.map((e) => e.eventId!).filter(Boolean);
+    // Разом із штампами, названими в тій самій плашці кімнати («Ще в кімнаті: …»): одне «×» — одна плашка.
+    const ids = [...entries.map((e) => e.eventId!), ...roomGot].filter(Boolean);
     if (reducedMotionOn()) return dismissStamps(ids);
     setLeaving(k);
     leaveTimer.current = window.setTimeout(() => {
@@ -230,7 +245,7 @@ function StampBlockView({ eventId, permanent = false, roomEventIds, className }:
             onSignIn={() => openAuth('signin')}
             onPassport={() => router.push(PASSPORT_HREF)}
             onToast={canToast ? () => openToast() : undefined}
-            onClose={permanent ? undefined : () => dismiss(current.list, current.key)}
+            onClose={pageEventIds ? undefined : () => dismiss(current.list, current.key)}
             more={more && more.count > 0 ? more : undefined}
             rate={
               rateRows.length ? <StampRate rows={rateRows} values={values} onRate={(id, stars) => void ratingActions.vote(id, stars)} /> : undefined

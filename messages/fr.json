@@ -985,6 +985,7 @@
       "inPassport": "Déjà dans ton passeport",
       "savedLocal": "Enregistré sur cet appareil · <signIn>Connecte-toi</signIn> pour ne rien perdre",
       "subline": "{country} · Nouvel An 2027",
+      "sublineSolo": "Nouvel An 2027",
       "dismiss": "Masquer le tampon",
       "moreCount": "+{count} de plus"
     },
@@ -2328,9 +2329,10 @@
       "tileKicker": "Prochain tampon",
       "tileZoneName": "Fuseau {utc}",
       "tileSchedule": "{country} · de ton programme",
-      "tileZone": "{count, plural, one {le pays} other {l’un des # pays}} du fuseau",
+      "tileScheduleSolo": "De ton programme",
+      "tileZone": "{count, plural, =1 {le seul pays du fuseau} other {l’un des # pays du fuseau}}",
       "blockTitle": "Prochain tampon : {in}, à {time}",
-      "blockSub": "{count, plural, one {dans le pays} other {dans l’un des # pays}} du fuseau {utc} · sois là à minuit sur la page d’un pays ou sur l’accueil",
+      "blockSub": "{count, plural, =1 {dans le seul pays} other {dans l’un des # pays}} du fuseau {utc} · sois là à minuit sur la page d’un pays ou sur l’accueil",
       "passTag": "pass"
     },
     "series": {
@@ -2359,6 +2361,7 @@
       "prev": "Carte postale précédente",
       "next": "Carte postale suivante",
       "midnight": "{country} · minuit à {time} à ton heure",
+      "midnightSolo": "minuit à {time} à ton heure",
       "rateHint": "Célébration principale · tu peux la noter à tout moment",
       "share": "Partager le tampon",
       "countryPage": "Page du pays",
