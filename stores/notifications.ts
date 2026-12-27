@@ -14,6 +14,7 @@ import {
   NOTIF_KINDS,
   NOTIF_SWITCHES,
   NOTIF_TOGGLE_KINDS,
+  newestFirst,
   type Notif,
   type NotifKind,
   type NotifSwitch,
@@ -54,7 +55,7 @@ export const useNotifStore = create<NotifState>()(
       push: (n) => {
         const s = get();
         if ((isToggleKind(n.kind) && (!s.enabled || !s.kinds[n.kind])) || s.seen.includes(n.id) || s.items.some((x) => x.id === n.id)) return;
-        set({ items: [{ ...n, createdAt: n.createdAt ?? Date.now(), read: false } as Notif, ...s.items].slice(0, MAX_ITEMS), seen: [...s.seen, n.id] });
+        set({ items: newestFirst([{ ...n, createdAt: n.createdAt ?? Date.now(), read: false } as Notif, ...s.items]).slice(0, MAX_ITEMS), seen: [...s.seen, n.id] });
       },
       markRead: (id) => set((s) => ({ items: s.items.map((x) => (x.id === id ? { ...x, read: true } : x)) })),
       markAllRead: () => set((s) => ({ items: s.items.map((x) => ({ ...x, read: true })) })),

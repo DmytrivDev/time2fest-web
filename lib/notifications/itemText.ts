@@ -1,11 +1,17 @@
 /**
  * Text of a bell item, built on the client from the data the wire carries (SPEC-19 [А2]): message keys under
  * `notif.items.<kind>…` plus ICU params. Names of countries come from the catalog (uk) or `Intl.DisplayNames` (other
- * languages); the catalog has Ukrainian city names only, so in other languages the place is the country.
+ * languages). A country of one page is named by itself (uk: by its city); of several pages - by the place and the country,
+ * «New York · United States»: several items of one country differ only by it (owner 2026-12-27).
  * An event missing from the catalog gets the generic text of the kind (no names). Pure: no hooks.
  */
 import { getData } from '@/lib/data/load';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { formatClock } from '@/lib/i18n/time';
+import { countryPagesOf, pageOfCity, regionOf } from '@/lib/pages/countryPages';
+import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import type { ScheduledEvent } from '@/lib/data/types';
+import type { Locale } from '@/i18n/locales';
 import type { Notif, NotifParamsByKind, NotifStream } from '@/lib/api/contracts/notifications';
 
 export interface NotifItemText {
@@ -28,6 +34,31 @@ function countryName(iso: string, locale: string): string {
   }
 }
 
+/** The city in `locale`: the catalog of a build (before the night - of a page) holds the names of its own language only. */
+function cityName(cityId: string, locale: string): string {
+  return IS_PRELAUNCH_BUILD || locale === SITE_LOCALE ? (getData().citiesById.get(cityId)?.name.uk ?? '') : '';
+}
+
+/** The place of an event in a country of several pages: the region of the United States or the city; else `''`. */
+function placeInCountry(event: ScheduledEvent | undefined, locale: string): string {
+  const data = getData();
+  const country = event && data.countriesByIso.get(event.countryIso);
+  const pages = country ? countryPagesOf(data, country) : [];
+  if (!event || pages.length < 2) return '';
+  const region = regionOf(pageOfCity(pages, event.cityId)?.regionId);
+  if (!region) return cityName(event.cityId, locale);
+  // «New York & New Jersey» → «New York»: a region called after its main city goes by the city.
+  const name = region.names[locale as Locale] ?? region.names.en;
+  const main = cityName(region.mainCityId, locale);
+  return main && name.startsWith(main) ? main : name;
+}
+
+const isWide = (iso: string): boolean => {
+  const country = getData().countriesByIso.get(iso);
+  return !!country && countryPagesOf(getData(), country).length > 1;
+};
+const withCountry = (place: string, country: string): string => (place && place !== country ? `${place} · ${country}` : country);
+
 function keys(prefix: string, titleText = prefix): Pick<NotifItemText, 'title' | 'text' | 'action'> {
   return { title: `${titleText}.title`, text: `${titleText}.text`, action: `${prefix}.action` };
 }
@@ -37,7 +68,10 @@ function streamText(p: NotifParamsByKind['live'], stream: NotifStream, locale: s
   const data = getData();
   const country = countryName(p.flagCode, locale);
   const event = data.eventsById.get(p.eventId);
-  const place = stream.city?.[locale as keyof NonNullable<NotifStream['city']>] || (locale === 'uk' && event && data.citiesById.get(event.cityId)?.name.uk) || country;
+  const own = stream.city?.[locale as keyof NonNullable<NotifStream['city']>];
+  const place = isWide(p.flagCode)
+    ? withCountry(own || placeInCountry(event, locale), country)
+    : own || (locale === 'uk' && event && data.citiesById.get(event.cityId)?.name.uk) || country;
   if (!place || !country) return { ...keys('live', 'live.generic'), params: {} };
   return { ...keys('live', `live.${stream.class}`), params: { place, country, time: formatClock(p.midnight, { locale }) } };
 }
@@ -52,6 +86,13 @@ export function notifItemText(n: Notif, locale: string): NotifItemText {
       const event = data.eventsById.get(n.params.eventId);
       const country = countryName(n.params.flagCode, locale);
       if (!event || !country) return { ...keys(n.kind, `${n.kind}.generic`), params: {} };
+      const place = placeInCountry(event, locale);
+      if (place) {
+        const label = withCountry(place, country);
+        return n.kind === 'live'
+          ? { ...keys('live'), text: 'live.main.text', params: { city: label, country, time: formatClock(n.params.midnight, { locale }) } }
+          : { ...keys('stamp'), params: { city: cityName(event.cityId, locale) || place, country: label } };
+      }
       const city = (locale === 'uk' && data.citiesById.get(event.cityId)?.name.uk) || country;
       const params: Record<string, string | number> = n.kind === 'live' ? { city, country, time: formatClock(n.params.midnight, { locale }) } : { city, country };
       return { ...keys(n.kind), params };

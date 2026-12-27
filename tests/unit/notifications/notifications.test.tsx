@@ -136,6 +136,57 @@ describe('трансляції з графіка (SPEC-21b)', () => {
   });
 });
 
+describe('порядок і повнота списку (власник 2026-12-27)', () => {
+  it('найновіші зверху за часом сервера, хоч би в якому порядку прийшли; на кожну країну - своє', async () => {
+    const st = useNotifStore.getState();
+    const at = Date.parse('2026-12-31T22:45:00Z');
+    const live = (iso: string, createdAt: number) => {
+      const e = getData().events.find((x) => x.countryIso === iso)!;
+      st.push({ id: `live:2027:${e.id}`, kind: 'live', params: { eventId: e.id, flagCode: iso, midnight: e.midnightMs }, href: '/', createdAt });
+    };
+    live('FR', at);
+    live('IT', at);
+    st.push({ id: 'pay:2027:o1:paid', kind: 'pay', params: { change: 'paid', orderId: 'o1' }, href: '/pass/', createdAt: at - 60_000 });
+    wrap(<NotificationsBody onSettings={() => undefined} />);
+    await screen.findByRole('heading', { name: 'Нові · 3' });
+    expect([...document.querySelectorAll('[data-notif]')].map((el) => el.getAttribute('data-notif'))).toEqual(['live', 'live', 'pay']);
+    expect(screen.getByText('Париж уже наживо')).toBeTruthy();
+    expect(screen.getByText('Рим уже наживо')).toBeTruthy();
+  });
+});
+
+describe('місце в країнах з кількома поясами чи сторінками (власник 2026-12-27)', () => {
+  const eventIn = (cityId: string) => getData().events.find((e) => e.cityId === cityId)!;
+  const live = (cityId: string, stream?: { class: 'main' | 'tv' | 'webcam'; city?: Record<'uk' | 'en' | 'es' | 'fr', string> }) => {
+    const e = eventIn(cityId);
+    return { id: cityId, kind: 'live', createdAt: 0, read: false, href: '/', params: { eventId: e.id, flagCode: e.countryIso, midnight: e.midnightMs, ...(stream ? { stream } : {}) } } as const;
+  };
+  const stamp = (cityId: string) => {
+    const e = eventIn(cityId);
+    return { id: cityId, kind: 'stamp', createdAt: 0, read: false, href: '/', params: { eventId: e.id, flagCode: e.countryIso } } as const;
+  };
+
+  it('США: регіон і країна чотирма мовами - нагадування, трансляція, штамп', () => {
+    expect(notifItemText(live('detroit'), 'en')).toMatchObject({ title: 'live.title', text: 'live.main.text', params: { city: 'Eastern Great Lakes · United States', country: 'United States' } });
+    expect(notifItemText(live('detroit'), 'es').params.city).toBe('Grandes Lagos (este) · Estados Unidos');
+    expect(notifItemText(live('detroit'), 'fr').params.city).toBe('Grands Lacs (est) · États-Unis');
+    const us = getData().countriesByIso.get('US')!.name.uk;
+    expect(notifItemText(live('detroit'), 'uk').params.city).toBe(`Великі озера-схід · ${us}`);
+    expect(notifItemText(live('new-york'), 'uk').params.city).toBe(`Нью-Йорк · ${us}`);
+    expect(notifItemText(live('detroit', { class: 'tv' }), 'en').params.place).toBe('Eastern Great Lakes · United States');
+    expect(notifItemText(stamp('detroit'), 'en').params.country).toBe('Eastern Great Lakes · United States');
+    expect(notifItemText(stamp('new-york'), 'uk').params).toEqual({ city: 'Нью-Йорк', country: `Нью-Йорк · ${us}` });
+  });
+
+  it('кілька поясів: місто трансляції й країна; один пояс - без змін', () => {
+    const concepcion = { uk: 'Консепсьйон', en: 'Concepción', es: 'Concepción', fr: 'Concepción' };
+    expect(notifItemText(live('santiago', { class: 'tv', city: concepcion }), 'en').params.place).toBe('Concepción · Chile');
+    expect(notifItemText(live('santiago'), 'uk').params.city).toBe('Сантьяго · Чилі');
+    expect(notifItemText(live('rome'), 'en').params.city).toBe('Italy');
+    expect(notifItemText(stamp('rome'), 'uk').params.country).toBe('Італія');
+  });
+});
+
 describe('тексти сповіщень з даних', () => {
   it('pay і account: тексти за зміною й причиною', async () => {
     const st = useNotifStore.getState();

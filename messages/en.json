@@ -349,11 +349,11 @@
       },
       "stamp": {
         "title": "“{country}” stamp in your passport",
-        "text": "You welcomed the New Year together with {city} — the stamp is already in your passport.",
+        "text": "You welcomed the New Year together with {city} - the stamp is already in your passport.",
         "action": "Open passport",
         "generic": {
           "title": "New stamp in your passport",
-          "text": "You welcomed the New Year — the stamp is already in your passport."
+          "text": "You welcomed the New Year - the stamp is already in your passport."
         }
       },
       "reply": {
@@ -498,7 +498,6 @@
     "passTag": "Pass",
     "sectionSite": "Site",
     "sectionMine": "My celebration",
-    "sectionWatch": "Watch",
     "sectionMore": "More",
     "passportHintAccount": "{count, plural, one {# stamp} other {# stamps}}",
     "room": "Viewing room",
@@ -2425,7 +2424,7 @@
     "missed": "missed",
     "zone": {
       "title": "at {time} · {utc}",
-      "sub": "{count} of {limit} in your schedule · tap a card for the country page",
+      "sub": "{count} of {limit} in your schedule · tap a country to add or remove it",
       "search": "Find a country in this zone",
       "live": "Live",
       "main": "Main celebration expected",

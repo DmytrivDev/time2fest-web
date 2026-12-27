@@ -52,6 +52,7 @@ export function useOpenPassWindow(): () => void {
   const overlay = useOverlay();
   const open = useCallback(
     function openWindow() {
+      usePassStore.getState().startSelf();
       const close = () => overlay.close(PASS_WINDOW_ID);
       overlay.open({
         id: PASS_WINDOW_ID,

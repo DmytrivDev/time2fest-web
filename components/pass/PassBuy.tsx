@@ -829,8 +829,26 @@ function WithRefund({ variant, children }: { variant: PassBuyVariant; children: 
   );
 }
 
+/** Скільки карток оформлення зараз на екрані (сторінка, вікно, блок головної). */
+let shownCards = 0;
+
+/** Картку закрили чи пішли зі сторінки: наступне відкриття — знову «Собі», а не вибраний раніше подарунок (власник 2026-12-27). */
+function useSelfNextTime() {
+  useEffect(() => {
+    shownCards += 1;
+    return () => {
+      shownCards -= 1;
+      // Не одразу: картку могли лише перемонтувати.
+      setTimeout(() => {
+        if (shownCards === 0) usePassStore.getState().startSelf();
+      }, 0);
+    };
+  }, []);
+}
+
 /** Тіло картки оформлення за поточним станом. */
 export function PassBuy(props: PassBuyProps) {
+  useSelfNextTime();
   const view = usePassView();
   const signedIn = (useSession().session?.user ?? null) !== null;
   // «Увійти кодом» біля пасу пристрою: код уже надіслано — крок «Введи код» у цій же картці (без вікна й переходів).

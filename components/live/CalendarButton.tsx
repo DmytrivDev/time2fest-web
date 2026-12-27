@@ -27,6 +27,17 @@ export function scheduleClosed(midnightMs: number, now: number): 'past' | 'soon'
   return isScheduleClosed(now, midnightMs) ? 'soon' : null;
 }
 
+/** Лише знак календарика - коли додає вся картка (кнопкою є вона сама). */
+export function CalendarMark({ inSchedule, closed, className }: Pick<CalendarButtonProps, 'inSchedule' | 'closed' | 'className'>) {
+  return (
+    <span aria-hidden="true" data-on={inSchedule || undefined} className={cn(s.cal, closed && s.calClosed, className)}>
+      <span className={cn(s.calCircle, closed && inSchedule && s.calWasOn)}>
+        <Icon name={inSchedule ? 'calendar-check' : 'calendar-add'} size={16} strokeWidth={inSchedule ? 2.2 : 2} />
+      </span>
+    </span>
+  );
+}
+
 export function CalendarButton({ city, inSchedule, closed, onToggle, className }: CalendarButtonProps) {
   const t = useTranslations('liveCards.eventCard');
   const tNav = useTranslations('nav');

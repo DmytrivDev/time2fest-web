@@ -19,6 +19,7 @@ import c from '@/components/pass/passCard.module.css';
 import { useSitePrices } from '@/lib/api/hooks/site';
 import { formatUsd } from '@/lib/offers/format';
 import { usePassStore } from '@/stores/pass';
+import { passLinkCta } from '@/lib/analytics/passCta';
 import { openGiftCard } from './GiftSection';
 import h from './giftHero.module.css';
 
@@ -30,6 +31,14 @@ const MARK = `(function(r){if((location.hash==='${HASH}'||new URLSearchParams(lo
 
 /** `/pass/#gift` або коротке `/pass/?gift`; `?gift=<id>` — інше: сертифікат з листа (`takeGiftParam`). */
 const isGiftAddress = () => window.location.hash === HASH || new URLSearchParams(window.location.search).get('gift') === '';
+
+/** Звичайне посилання на сторінку паса («Новорічний пас» шапки, меню, підвалу), не подарунок і не вибір мови. */
+function isPlainPassLink(target: EventTarget | null): boolean {
+  const link = (target as Element | null)?.closest?.('a[href]');
+  if (!link || link.hasAttribute('hreflang') || !passLinkCta(link.getAttribute('href') ?? '', window.location.href)) return false;
+  const url = new URL(link.getAttribute('href') ?? '', window.location.href);
+  return url.hash !== HASH && !url.searchParams.has('gift');
+}
 
 /** Сторінку відкрито по подарунок (`#gift`, `?gift`): після монтування — true; виставляє мітку й режим картки. */
 export function useGiftEntry(): boolean {
@@ -45,9 +54,18 @@ export function useGiftEntry(): boolean {
       setGift(true);
     };
     read();
+    // Сторінка вже відкрита по подарунок, а натиснули звичайний «Новорічний пас»: вона не монтується знову, тож «Собі» - тут.
+    const onClick = (e: MouseEvent) => {
+      if (!isPlainPassLink(e.target)) return;
+      usePassStore.getState().startSelf();
+      root.removeAttribute(ATTR);
+      setGift(false);
+    };
     window.addEventListener('hashchange', read);
+    document.addEventListener('click', onClick, true);
     return () => {
       window.removeEventListener('hashchange', read);
+      document.removeEventListener('click', onClick, true);
       root.removeAttribute(ATTR);
     };
   }, []);

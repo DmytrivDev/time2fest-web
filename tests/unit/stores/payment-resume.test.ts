@@ -58,8 +58,8 @@ describe('незавершена оплата переживає перезав�
     act(() => vi.advanceTimersByTime(PAY_ROUNDTRIP_MS));
     expect(usePassStore.getState().phase).toBe('success');
     expect(testHasPass()).toBe(true);
-    // Після результату в сховищі — лише «форма» і режим «собі / у подарунок» (SPEC-26).
-    expect(stored(PASS_FLOW_STORAGE_KEY)).toEqual({ phase: 'form', mode: 'self' });
+    // Після результату в сховищі — лише «форма»: режим «у подарунок» не запам’ятовується (власник 2026-12-27).
+    expect(stored(PASS_FLOW_STORAGE_KEY)).toEqual({ phase: 'form' });
   });
 
   it('пас того, хто увійшов: «Чекаємо підтвердження» відновлюється й підтверджується на акаунт', async () => {

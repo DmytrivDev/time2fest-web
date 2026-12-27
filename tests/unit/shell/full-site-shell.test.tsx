@@ -49,6 +49,16 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     expect(screen.getByRole('link', { name: 'Time2Fest — на головну' })).toBeTruthy();
   });
 
+  it('шапка: з пасом - «Мій графік» ліворуч від аватара, без паса його немає (власник 2026-12-27)', () => {
+    const { unmount } = wrap(<Header user={{ name: 'Олена' }} hasPass />);
+    const icon = screen.getByRole('link', { name: 'Мій графік' });
+    expect(icon.getAttribute('href')).toMatch(/^\/schedule\/?$/);
+    expect(icon.nextElementSibling?.hasAttribute('data-header-account')).toBe(true);
+    unmount();
+    wrap(<Header user={{ name: 'Олена' }} />);
+    expect(screen.queryByRole('link', { name: 'Мій графік' })).toBeNull();
+  });
+
   it('меню: мови вгорі, «Сайт» = Головна, Країни, Новорічний пас, Ціни; соцмережі внизу; без «Про нас»', () => {
     wrap(<MenuBody onClose={() => undefined} />);
     const body = document.querySelector<HTMLElement>('[data-menu-body]')!;

@@ -498,7 +498,6 @@
     "passTag": "Pase",
     "sectionSite": "Sitio",
     "sectionMine": "Mi fiesta",
-    "sectionWatch": "Ver",
     "sectionMore": "Más",
     "passportHintAccount": "{count, plural, one {# sello} other {# sellos}}",
     "room": "Sala de visionado",
@@ -2425,7 +2424,7 @@
     "missed": "perdido",
     "zone": {
       "title": "a las {time} · {utc}",
-      "sub": "{count} de {limit} en tu programa · toca una tarjeta para ir a la página del país",
+      "sub": "{count} de {limit} en tu programa · toca un país para añadirlo o quitarlo",
       "search": "Buscar un país en esta zona horaria",
       "live": "En directo",
       "main": "Se espera la celebración principal",

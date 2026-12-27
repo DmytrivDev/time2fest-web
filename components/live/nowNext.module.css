@@ -232,10 +232,12 @@
   border-color: var(--color-text);
   background: var(--color-border);
 }
-.cal[aria-pressed='true'] {
+.cal[aria-pressed='true'],
+.cal[data-on] {
   color: var(--color-on-highlight);
 }
-.cal[aria-pressed='true'] .calCircle {
+.cal[aria-pressed='true'] .calCircle,
+.cal[data-on] .calCircle {
   border-color: var(--color-highlight);
   background: var(--color-highlight);
 }

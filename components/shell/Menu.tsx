@@ -129,8 +129,8 @@ export interface MenuBodyProps extends Omit<MenuProps, 'open' | 'onOpenChange'> 
 /**
  * Вміст меню за дошкою `Desk-Menu-New` v2 (рішення власника 2026-11-08): мова — угорі одним рядом (EN · ES · FR · УКР, ширина
  * за вмістом); картка людини (гість — «Увійти»; увійшла — аватар, ім’я · кабінет, пошта або «Новорічний пас активний»);
- * «Сайт» (телефон і планшет — на десктопі це в шапці); «Моє свято» (паспорт, графік — без пасу з ярликом «Пас»);
- * «Дивитися» (кімната перегляду, режим вечірки, рейтинг); «Ще» («Тости» — десктоп, допомога, «Зменшити рух»);
+ * «Моє свято» (паспорт, графік — без пасу з ярликом «Пас», кімната перегляду, режим вечірки, останнім — рейтинг), нижче
+ * «Сайт» (порядок — власник 2026-12-27); «Ще» («Тости» — десктоп, допомога, «Зменшити рух»);
  * Пункт «Тости» прибрано: тостів цього сезону немає (рішення власника 2026-11-26, `lib/toast/enabled`);
  * «Вийти» — у кінці списку (до нього гортають; власник 2026-11-08).
  * На сторінках `(live)` вміст відкривається вікном `O-MENU` через `OverlayManager` (десктоп — на місці чату, телефон — шторка
@@ -260,34 +260,6 @@ export function MenuBody({
       )}
 
       <nav aria-label={t('navLabel')}>
-        {SITE ? (
-          // Сайт (SPEC-22b): Головна, Країни, Новорічний пас, Ціни — на всіх ширинах; без «Про нас».
-          <Section title={t('sectionSite')}>
-            <Row href="/" icon="home" title={tp('home')} current={page === 'home'} onNavigate={navigate} />
-            <Row href="/countries/" icon="map" title={tp('countries')} current={page === 'countries'} onNavigate={navigate} />
-            <Row
-              href="/pass/"
-              icon="ticket"
-              title={tp('pass')}
-              highlight
-              current={here('/pass/')}
-              onNavigate={(e) => {
-                // Свято йде — оформлення вікном під трансляцією, як «Пас» у шапці.
-                if (onPass) {
-                  e.preventDefault();
-                  onPass();
-                } else navigate();
-              }}
-            />
-            <Row href={PRICING_HREF} icon="card" title={tp('pricing')} current={here(PRICING_HREF)} onNavigate={navigate} />
-          </Section>
-        ) : (
-          <Section title={t('sectionSite')} className={ms.notDesk}>
-            <Row href="/" icon="home" title={t('home')} current={page === 'home'} onNavigate={navigate} />
-            <Row href="/countries" icon="map" title={t('countries')} current={page === 'countries'} onNavigate={navigate} />
-            <Row href="/about/" icon="info" title={t('about')} current={page === 'about'} onNavigate={navigate} />
-          </Section>
-        )}
         <Section title={t('sectionMine')}>
           <Row
             href="/passport/"
@@ -319,12 +291,38 @@ export function MenuBody({
               } else navigate();
             }}
           />
-        </Section>
-        <Section title={t('sectionWatch')}>
           <Row href="/room/" icon="grid4" title={PREFEST ? tp('room') : t('room')} hint={t('roomHint')} current={here('/room/')} onNavigate={navigate} />
           <Row href={partyHref} icon="tv" title={t('partyMode')} hint={t('partyHint')} current={here('/tv-info/') || (SITE && here('/tv/'))} onNavigate={navigate} />
           <Row href="/rating/" icon="star" title={t('rating')} current={here('/rating/')} onNavigate={navigate} />
         </Section>
+        {SITE ? (
+          // Сайт (SPEC-22b): Головна, Країни, Новорічний пас, Ціни — на всіх ширинах; без «Про нас».
+          <Section title={t('sectionSite')}>
+            <Row href="/" icon="home" title={tp('home')} current={page === 'home'} onNavigate={navigate} />
+            <Row href="/countries/" icon="map" title={tp('countries')} current={page === 'countries'} onNavigate={navigate} />
+            <Row
+              href="/pass/"
+              icon="ticket"
+              title={tp('pass')}
+              highlight
+              current={here('/pass/')}
+              onNavigate={(e) => {
+                // Свято йде — оформлення вікном під трансляцією, як «Пас» у шапці.
+                if (onPass) {
+                  e.preventDefault();
+                  onPass();
+                } else navigate();
+              }}
+            />
+            <Row href={PRICING_HREF} icon="card" title={tp('pricing')} current={here(PRICING_HREF)} onNavigate={navigate} />
+          </Section>
+        ) : (
+          <Section title={t('sectionSite')} className={ms.notDesk}>
+            <Row href="/" icon="home" title={t('home')} current={page === 'home'} onNavigate={navigate} />
+            <Row href="/countries" icon="map" title={t('countries')} current={page === 'countries'} onNavigate={navigate} />
+            <Row href="/about/" icon="info" title={t('about')} current={page === 'about'} onNavigate={navigate} />
+          </Section>
+        )}
         <Section title={t('sectionMore')}>
           <Row href="/help/" icon="help" title={t('help')} current={here('/help/')} onNavigate={navigate} />
           <li>

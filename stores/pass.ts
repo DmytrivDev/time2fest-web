@@ -121,6 +121,8 @@ export interface PassFlowState {
   /** Оплачений подарунок цього вікна (`giftReady`): посилання й сертифікат — `GiftReady`. */
   giftId?: string;
   setMode(mode: PassMode): void;
+  /** Звичайний «Купити пас» (не подарунок): форма «Собі». Оплату чи вхід Google, що тривають, не чіпає. */
+  startSelf(): void;
   setGift(patch: Partial<GiftFields>): void;
   setConsent(patch: Partial<PassFlowState['consent']>): void;
   setPriceVersion(v: number | undefined): void;
@@ -187,6 +189,9 @@ function startInputs(st: PassFlowState, opts?: { consent?: CheckoutConsent; pric
  */
 export const PASS_WAIT_MAX_MS = 75 * 60_000;
 
+/** Скільки чекаємо повернення від Google з вибраним режимом картки. */
+const GOOGLE_RETURN_MAX_MS = 15 * 60_000;
+
 /** Скинути незавершену оплату: знову форма, режим і поля подарунка лишаються. */
 const CLEAR_ORDER = { phase: 'form' as PassPhase, pendingSince: undefined, clientId: undefined, orderId: undefined, checkoutUrl: undefined, startedAt: undefined, starting: false };
 
@@ -243,6 +248,12 @@ export const usePassStore = create<PassFlowState>()(
     ...INITIAL,
     // У паса для стрімера своя ціна: версію покладе форма нового режиму.
     setMode: (mode) => set((st) => ({ mode, ...(st.mode !== mode && (mode === 'streamer' || st.mode === 'streamer') ? { priceVersion: undefined, priceChanged: false } : {}) })),
+    startSelf: () => {
+      const { mode, phase } = get();
+      if (mode === 'self' || phase === 'google' || phase === 'opening' || phase === 'pending') return;
+      // Версію ціни паса кладе форма раз; у паса для стрімера вона своя.
+      set((st) => ({ ...INITIAL, priceVersion: mode === 'streamer' ? undefined : st.priceVersion }));
+    },
     setGift: (patch) => set((st) => ({ gift: { ...st.gift, ...patch } })),
     setConsent: (patch) => set((st) => ({ consent: { ...st.consent, ...patch } })),
     setPriceVersion: (v) => set({ priceVersion: v }),
@@ -375,11 +386,13 @@ export const usePassStore = create<PassFlowState>()(
     resume: () => {
       const { phase, clientId } = get();
       if (phase === 'google') set({ phase: 'form' });
+      // Режим, з яким повернулись від Google, уже в пам’яті: запис стираємо, щоб він не дістався наступному відкриттю.
+      else if (phase === 'form') set({});
       if ((phase !== 'opening' && phase !== 'pending') || !clientId) return;
       // Оплата, якої не завершили за `PASS_WAIT_MAX_MS` (пішли з Creem без оплати), — знову форма, а не вічне «чекаємо».
       const startedAt = get().startedAt;
       if (startedAt === undefined || Date.now() - startedAt > PASS_WAIT_MAX_MS) {
-        set(CLEAR_ORDER);
+        set({ ...CLEAR_ORDER, mode: 'self' });
         return;
       }
       listen();
@@ -397,13 +410,19 @@ export const usePassStore = create<PassFlowState>()(
     storage: safeJsonStorage<PassPersisted>('local'),
     skipHydration: true,
     partialize: (s): PassPersisted =>
-      // Режим «У подарунок» чи «Для стрімера» переживає вхід Google (повний перехід сторінки) — його зберігаємо завжди; поля подарунка — ні.
+      // Режим «У подарунок» чи «Для стрімера» переживає лише вхід Google (повний перехід сторінки); поля подарунка — ні. Збережений
+      // назавжди, він відкривав форму подарунка кожним наступним «Купити пас» (власник 2026-12-27).
       s.phase === 'opening' || s.phase === 'pending'
         ? { phase: s.phase, mode: s.mode, pendingSince: s.pendingSince, clientId: s.clientId, orderId: s.orderId, checkoutUrl: s.checkoutUrl, startedAt: s.startedAt }
-        : { phase: 'form', mode: s.mode },
+        : s.phase === 'google' && s.mode !== 'self'
+          ? { phase: 'form', mode: s.mode, startedAt: Date.now() }
+          : { phase: 'form' },
     merge: (persisted, current) => {
       const p = (persisted ?? {}) as Partial<PassPersisted>;
-      if (p.phase !== 'opening' && p.phase !== 'pending') return savedMode(p.mode) !== 'self' && current.phase === 'form' ? { ...current, mode: savedMode(p.mode) } : current;
+      if (p.phase !== 'opening' && p.phase !== 'pending') {
+        const fromGoogle = typeof p.startedAt === 'number' && Math.abs(Date.now() - p.startedAt) < GOOGLE_RETURN_MAX_MS;
+        return fromGoogle && current.phase === 'form' ? { ...current, mode: savedMode(p.mode) } : current;
+      }
       // Оплата вже йде в іншій вкладці чи до перезавантаження цієї — не перебиваємо поточне оформлення.
       if (current.phase !== 'form') return current;
       return {

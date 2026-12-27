@@ -121,13 +121,18 @@ export function notifSettingsForOldSite(s: NotifSettings): { enabled: boolean; k
   return { enabled: s.enabled, kinds: Object.fromEntries(NOTIF_TOGGLE_KINDS.map((k) => [k, s.kinds[k]])) as Record<NotifToggleKind, boolean> };
 }
 
+/** Newest first by the server's time; items of one moment keep the order they came in. */
+export function newestFirst(items: readonly Notif[]): readonly Notif[] {
+  return items.every((x, i) => i === 0 || items[i - 1]!.createdAt >= x.createdAt) ? items : [...items].sort((a, b) => b.createdAt - a.createdAt);
+}
+
 /** Apply an event to a list (pure: client cache and tests). */
 export function applyNotifEvent(items: readonly Notif[], event: NotifEvent): readonly Notif[] {
   switch (event.type) {
     case 'snapshot':
-      return event.items;
+      return newestFirst(event.items);
     case 'added':
-      return items.some((x) => x.id === event.item.id) ? items : [event.item, ...items];
+      return items.some((x) => x.id === event.item.id) ? items : newestFirst([event.item, ...items]);
     case 'read': {
       const target = event.target;
       if (target === 'all') return items.map((x) => (x.read ? x : { ...x, read: true }));

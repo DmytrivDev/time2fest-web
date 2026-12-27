@@ -11,7 +11,7 @@
  *   live version moved, an event's window opened, or `RECHECK_MS` went by.
  * - The main class goes first over all events: at one midnight there may be dozens of places.
  */
-import { NOTIF_STREAM_CLASSES, type NotifStreamClass, type StreamChain, type StreamSource } from '@time2fest/contracts';
+import { NOTIF_STREAM_CLASSES, type NotifStream, type NotifStreamClass, type StreamChain, type StreamSource } from '@time2fest/contracts';
 import { HEADLINE_EVENTS, STREAM_LEAD_MS } from '@time2fest/rules/schedule';
 import type { LiveEvent } from '../domain/live/moment';
 import { notifKeys } from '../domain/notifications/keys';
@@ -75,6 +75,12 @@ export function onAir(chain: StreamChain): Map<NotifStreamClass, StreamSource> {
   return out;
 }
 
+/** The city outside the catalog; one without a name in some language is left out: the site refuses such an item whole. */
+function cityName(s: StreamSource): NotifStream['city'] {
+  const n = s.city?.name;
+  return n && n.uk && n.en && n.es && n.fr ? { uk: n.uk, en: n.en, es: n.es, fr: n.fr } : undefined;
+}
+
 const doneKey = (key: string): string => `notif:streams:done:${key}`;
 
 export function createStreamNotifier(deps: StreamNotifDeps): StreamNotifier {
@@ -111,7 +117,7 @@ export function createStreamNotifier(deps: StreamNotifDeps): StreamNotifier {
         id: key,
         kind: 'live',
         season,
-        params: { eventId, flagCode, midnight: moment, stream: { class: cls, ...(source.city ? { city: source.city.name } : {}) } },
+        params: { eventId, flagCode, midnight: moment, stream: { class: cls, ...(cityName(source) ? { city: cityName(source) } : {}) } },
         href: liveHref(country, eventId),
         createdAt: now,
         flag: flagCode,

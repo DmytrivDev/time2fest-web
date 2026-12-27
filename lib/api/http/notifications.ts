@@ -11,11 +11,14 @@
  *   на вкладку (focus / visibility) і щохвилини, поки є слухач; цього досить для видимості, ≤3 с лише на повній збірці.
  * - `?v=` (`NOTIF_WIRE_VERSION`, SPEC-21b) просить у сервера сповіщення й перемикачі трансляцій; старіший сервер його не помічає,
  *   а перемикачі, яких він не знає, дістають типове значення (`notifSettingsFrom`).
+ * - Подія, що прийшла, поки список читався, накладається на прочитане: відповідь могла бути зібрана до неї, і список без неї
+ *   стирав щойно показане сповіщення (власник 2026-12-27: два штампи, а сповіщення одне). Щойно канал підписано, список
+ *   читається ще раз: створене між першим читанням і підпискою не приходить подією. Один незрозумілий запис не відкидає всього списку.
  * - Остання дія людини перемагає: записи налаштувань ідуть по черзі (сервер бачить їх у тому ж порядку), а читання
  *   налаштувань (`getSettings`, перечитування) чекає, поки записи завершаться, і повторюється, якщо під час нього почався
  *   запис — інакше відповідь, запитана до перемикання, приходила пізніше й повертала перемикач назад.
  */
-import { isNotifEvent, isNotifList, isNotifSettings, NOTIF_WIRE_VERSION, notifSettingsFrom, parseSession, type NotifReadBody } from '@time2fest/contracts';
+import { applyNotifEvent, isNotif, isNotifEvent, NOTIF_LIST_MAX, isNotifSettings, NOTIF_WIRE_VERSION, notifSettingsFrom, parseSession, type NotifReadBody } from '@time2fest/contracts';
 import type { Notif, NotificationsService, NotifEvent, NotifSettings } from '../contracts/notifications';
 import { fail, ok, type ApiResult } from '../result';
 import { errorOf } from './errors';
@@ -117,7 +120,9 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
 
   const parseItems = (v: unknown): readonly Notif[] | null => {
     const items = (v as { items?: unknown } | null | undefined)?.items;
-    return isNotifList(items) ? (items as Notif[]) : null;
+    if (!Array.isArray(items)) return null;
+    const known = items.filter(isNotif) as Notif[];
+    return known.length > 0 || items.length === 0 ? known.slice(0, NOTIF_LIST_MAX) : null;
   };
   const parseSettings = (v: unknown): NotifSettings | null => (isNotifSettings(v) ? notifSettingsFrom(v as NotifSettings) : null);
 
@@ -153,7 +158,18 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
     for (const l of [...listeners]) l(e);
   };
 
-  const readList = () => call(NOTIFICATIONS_URLS.list, 'GET', undefined, parseItems);
+  /** Читання списку, що тривають: кожне збирає події, які прийшли тим часом. */
+  const reading = new Set<NotifEvent[]>();
+  async function readList(): Promise<ApiResult<readonly Notif[]>> {
+    const during: NotifEvent[] = [];
+    reading.add(during);
+    try {
+      const res = await call(NOTIFICATIONS_URLS.list, 'GET', undefined, parseItems);
+      return res.ok ? ok(during.reduce(applyNotifEvent, res.value)) : res;
+    } finally {
+      reading.delete(during);
+    }
+  }
 
   async function subjectId(): Promise<string | null> {
     const r = await call(sessionUrl, 'GET', undefined, parseSession as (v: unknown) => { user?: { id: string } | null; guestId: string } | null);
@@ -186,13 +202,22 @@ export function createHttpNotifications(options: HttpNotificationsOptions = {}):
       if (next === channel) return;
       off?.();
       channel = next;
+      let heard = false;
       off = transport.subscribe(next, {
         onEvent: (envelope) => {
           const env = envelope as { data?: unknown } | null;
           const data = env && 'data' in env ? env.data : envelope;
           if (!isNotifEvent(data)) return;
           const e = data as NotifEvent;
+          for (const during of reading) during.push(e);
           emit(e.type === 'settings' ? { ...e, settings: notifSettingsFrom(e.settings) } : e);
+        },
+        onSubscribed: () => {
+          if (heard) return;
+          heard = true;
+          void readList().then((items) => {
+            if (!stopped && channel === next && items.ok) emit({ type: 'snapshot', items: items.value });
+          });
         },
         onResync: () => void refetch(),
       });

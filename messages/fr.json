@@ -498,7 +498,6 @@
     "passTag": "Pass",
     "sectionSite": "Site",
     "sectionMine": "Ma fête",
-    "sectionWatch": "Regarder",
     "sectionMore": "Plus",
     "passportHintAccount": "{count, plural, one {# tampon} other {# tampons}}",
     "room": "Salon de visionnage",
@@ -2425,7 +2424,7 @@
     "missed": "raté",
     "zone": {
       "title": "à {time} · {utc}",
-      "sub": "{count} sur {limit} au programme · clique sur une carte pour la page du pays",
+      "sub": "{count} sur {limit} au programme · touche un pays pour l’ajouter ou le retirer",
       "search": "Trouver un pays dans ce fuseau",
       "live": "En direct",
       "main": "Célébration principale attendue",
