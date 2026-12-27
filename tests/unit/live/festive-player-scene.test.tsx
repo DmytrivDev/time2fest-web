@@ -320,11 +320,12 @@ describe('вікна кімнати (мультиперегляд) — те са
     expect(container.querySelector('[data-player-slot]')?.getAttribute('data-player-state')).toBe('fallback');
   });
 
-  it('вантажиться — сцена під прозорим плеєром; не заграло й без помилки — далі сцена на місці плеєра', async () => {
+  it('вантажиться — індикатор (не сцена) під прозорим плеєром; не заграло й без помилки — далі сцена на місці плеєра', async () => {
     yt.stallMs = 150;
     const { container } = renderRoom(data.eventsById.get(eventId)!.midnightMs - 20 * 60_000);
     const slot = container.querySelector('[data-player-slot]')!;
-    await waitFor(() => expect(slot.querySelector('[data-video-under] [data-kit-scene]')).not.toBeNull());
+    await waitFor(() => expect(slot.querySelector('[data-video-loading]')).not.toBeNull());
+    expect(slot.querySelector('[data-kit-scene]')).toBeNull();
     expect(slot.querySelector('[data-veiled]')).not.toBeNull();
     await waitFor(() => expect(container.querySelector('[data-room-scene]')).not.toBeNull(), { timeout: 3_000 });
     expect(slot.getAttribute('data-player-state')).toBe('fallback');

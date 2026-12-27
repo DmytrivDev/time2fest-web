@@ -125,9 +125,19 @@
 }
 .schedule {
   order: -2;
-}
-.schedule[aria-current='page'] {
   color: var(--color-text);
+}
+/* «Мій графік» - у кружечку (власник 2026-12-27); розмір - як аватар поруч, ціль дотику лишається 44. */
+.schedule::before {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  content: '';
+}
+.schedule:hover::before,
+.schedule[aria-current='page']::before {
+  border-color: var(--color-text);
 }
 .signIn {
   justify-content: center;

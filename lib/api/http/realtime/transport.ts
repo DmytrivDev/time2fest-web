@@ -34,6 +34,10 @@ const CLIENT_UNAUTHORIZED_CODE = 1;
 const SUBSCRIPTION_UNAUTHORIZED_CODE = 1;
 /** `connecting` code of the client's own `connect()`. */
 const CONNECT_CALLED_CODE = 0;
+/** Centrifugo disconnect code «invalid token»: also sent when a subscription token belongs to another subject. */
+const INVALID_TOKEN_CODE = 3500;
+/** Prompt reconnects with fresh tokens after 3500 before the 30–60 s refusal pause applies (2026-12-27). */
+export const TOKEN_MISMATCH_RETRIES = 2;
 /** Centrifugo disconnect codes of a refused connection: invalid token, permission denied. */
 const REFUSAL_DISCONNECT_CODES = new Set([3500, 3507]);
 
@@ -238,6 +242,8 @@ export function createRealtimeTransport(options: RealtimeTransportOptions): Real
   let renewal: Promise<void> | null = null;
   /** Number of the next reconnect attempt (AC-59); back to 0 once connected. */
   let attempt = 0;
+  /** Prompt reconnects made after 3500 since a tokened subscription last succeeded. */
+  let mismatches = 0;
   /** Own reconnect scheduled by the transport (drop, failed attempt or refusal). */
   let retry: { handle: unknown } | null = null;
   /** Set while the transport itself stops the client: that `disconnected` is not a refusal. */
@@ -367,6 +373,7 @@ export function createRealtimeTransport(options: RealtimeTransportOptions): Real
     });
     sub.on('subscribed', (ctx) => {
       if (!isCurrent()) return;
+      if (tokened) mismatches = 0;
       forEachListener(entry, (listener) => listener.onSubscribed?.());
       // Recovered publications arrive as ordinary ones (AC-41); a failed recovery is one resync per listener (AC-42).
       if (!ctx.wasRecovering || ctx.recovered) return;
@@ -470,6 +477,21 @@ export function createRealtimeTransport(options: RealtimeTransportOptions): Real
         });
         return;
       }
+      // A new guest gets the session cookie while the page is already asking for tokens: the connection token and the
+      // viewers' token may belong to different subjects, and Centrifugo drops the whole connection (chat included) with
+      // 3500. Fresh tokens agree, so ask for both again soon instead of waiting 30–60 s (found 2026-12-27).
+      if (ctx.code === INVALID_TOKEN_CODE && mismatches < TOKEN_MISMATCH_RETRIES && [...channels.values()].some((e) => e.tokened)) {
+        mismatches += 1;
+        setState('connecting');
+        const started = generation;
+        void pause(reconnectDelay(0, random)).then((goOn) => {
+          if (!goOn || started !== generation || client !== centrifuge || channels.size === 0) return;
+          anonymous = false;
+          subject = undefined;
+          reconnectWith(centrifuge, '');
+        });
+        return;
+      }
       setState('disconnected');
       // The server refused the handshake (AC-60): retry in 30–60 s. Any other final code stays final, as in SPEC-06.
       if (channels.size > 0 && isHandshakeRefusal(ctx.code)) scheduleConnect(refusalDelay(random));
@@ -511,6 +533,7 @@ export function createRealtimeTransport(options: RealtimeTransportOptions): Real
     anonymous = false;
     subject = undefined;
     attempt = 0;
+    mismatches = 0;
     cancelRetry();
     for (const pending of [...pauses]) {
       timers.clearTimeout(pending.handle);

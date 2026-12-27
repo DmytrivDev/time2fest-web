@@ -15,7 +15,7 @@
  * - Додана трансляція ще не почалась (`startsAt` попереду; 2026-11-11) — у вікні заглушка «Трансляція очікується» з
  *   відліком (без iframe — отже й без «на весь екран»); о `startsAt` вікно переходить у «готове» (фасад), само не грає.
  * - Святковий стан (SPEC-22b, як сторінка країни): вікно-місце (`auto`) до півночі понад 30 хв — сцена відліку замість відео;
- *   поки відео вантажиться — сцена ПІД плеєром (iframe прозорий, нічого поверх нього); не заграло за 12 с без помилки
+ *   поки відео вантажиться — індикатор ПІД плеєром (`VideoLoading`) (iframe прозорий, нічого поверх нього); не заграло за 12 с без помилки
  *   (`lib/player/stall`) — наступне джерело; усі відмовили — сцена на місці плеєра.
  */
 import { useTranslations } from 'next-intl';
@@ -27,7 +27,8 @@ import { createYouTubePlayer, YTState, type YouTubePlayerHandle } from '@/lib/pl
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import { getData } from '@/lib/data/load';
 import { WaitingScene } from '@/components/player/CountdownScene';
-import { eventKitScene, kitArt, kitSceneProps } from '@/components/player/KitArt';
+import { eventKitScene, kitSceneProps } from '@/components/player/KitArt';
+import { VideoLoading } from '@/components/player/VideoLoading';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { farAhead, sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { createStallWatch, type StallWatch } from '@/lib/player/stall';
@@ -354,12 +355,8 @@ export function RoomWindowPlayer({
   return (
     <div data-player-slot={slotId} data-player-state={run || (facebook && started && selection.kind === 'source') ? 'video' : 'fallback'} className={FULL_SITE_BUILD ? 'relative w-full' : 'w-full'}>
       {fallback}
-      {/* Святковий стан: сцена набору під iframe — видно, поки відео вантажиться; нічого поверх плеєра. */}
-      {FULL_SITE_BUILD && run ? (
-        <div data-video-under="" aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {kitArt(eventKitScene(eventId), ROOM_SCENE_SIZES)}
-        </div>
-      ) : null}
+      {/* Відео вантажиться під прозорим iframe — індикатор, а не сцена країни (власник 2026-12-27); нічого поверх плеєра. */}
+      {FULL_SITE_BUILD && run ? <VideoLoading /> : null}
       {/* Вузол для iframe: без React-дітей. Схований, поки вікно показує фасад. */}
       <div
         ref={hostRef}

@@ -32,6 +32,7 @@ import { eventTitle } from '@/components/live/Caption';
 import { PHONE_QUERY, useMedia } from '@/lib/hooks/useMedia';
 import { FacebookConsentCard } from '@/components/player/FacebookConsentCard';
 import { PlayerSlot } from '@/components/player/PlayerSlot';
+import { VideoLoading } from '@/components/player/VideoLoading';
 import { cn } from '@/components/primitives/cn';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import { useLiveData, useStreamChains } from '@/lib/api/hooks/live';
@@ -48,9 +49,8 @@ import { farAheadOfEvent, preStartSceneStatus, sceneAheadOfEvent, sceneStatusOf 
 import { tvTimeline, type TvTimelineItem } from '@/lib/tv/tvData';
 import { useRemoteKeys } from '@/lib/tv/useRemoteKeys';
 import { useTvScale } from '@/lib/tv/useTvScale';
-import { TV_MEDIA, tvScaleScript } from '@/lib/tv/tvScale';
+import { tvScaleScript } from '@/lib/tv/tvScale';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { firstFrame, type FirstFrame } from '@/lib/scene/firstFace';
 import { useGuestStore } from '@/stores/guest';
 import { useTvPrefs } from '@/stores/tv';
 import { TvKeyHints } from './TvKeyHints';
@@ -78,34 +78,16 @@ export function PlayerFallback({
   ready,
   current,
   view,
-  frameFirst = null,
 }: {
   ready: boolean;
   current: AirPlace | null;
   view: string | undefined;
-  /** Святковий стан: рамка в статичному HTML, поки час невідомий — обличчя першого поясу (`firstFrame`). */
-  frameFirst?: FirstFrame | null;
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const player = useOptionalPlayer();
   const minute = useNow({ granularity: 'minute' });
   const chains = useStreamChains();
-  // Рамка (2026-12-23): сцена першого поясу з назвою, прапором і відліком без цифр — та сама `TvScene`, що й після часу.
-  const first = !ready && FULL_SITE_BUILD && frameFirst?.place.country ? frameFirst : null;
-  if (first?.place.country) {
-    const fz = getData().zonesById.get(first.place.event.zoneId);
-    return (
-      <TvScene
-        country={first.place.country}
-        cityName={eventTitle(first.place.city)}
-        midnightMs={first.place.event.midnightMs}
-        offsetMinutes={fz?.offsetMinutes ?? 0}
-        variant="no-stream"
-        broadcastOf={{ iso: first.place.event.countryIso, zoneId: first.place.event.zoneId, cityId: first.place.event.cityId }}
-        art={kitSceneProps(eventKitScene(first.place.event.id), TV_SCENE_SIZES, { framed: true, first: { before: first.before, media: TV_MEDIA } }).artNode}
-      />
-    );
-  }
+  // Час невідомий — скелетон, а не сцена першого поясу (власник 2026-12-27).
   if (!ready || !current?.country) return <Skeleton variant="player" className="size-full" />;
   if (player?.selection?.kind === 'facebook-consent') {
     return <FacebookConsentCard onAllow={() => setConsent({ facebookVideo: true })} className="size-full" />;
@@ -145,7 +127,7 @@ export function TvScreen(props: TvScreenProps = {}) {
   }, [phone, suspend, router]);
   // Демо й передстартова збірка — як раніше: екран лише після JS, коли відомо, що це не телефон (HTML і стилі демо не міняються).
   if (!FULL_SITE_BUILD) return phone === false ? <TvParty {...props} /> : null;
-  // Святковий стан, статичний HTML (2026-12-23): екран вечірки вже в HTML (сцена першого поясу видно до JS); телефон його не
+  // Святковий стан, статичний HTML (2026-12-23): екран вечірки вже в HTML (скелетон плеєра до JS); телефон його не
   // бачить (правило нижче) і після JS іде на `/tv-info/`.
   if (phone === true) return null;
   return (
@@ -223,7 +205,6 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   useRemoteKeys({ rootRef, onExit: exit, onBack: back, ready });
 
   const data = useLiveData();
-  const frameFirst = useMemo(() => (FULL_SITE_BUILD ? firstFrame(data) : null), [data]);
   const minute = Math.floor(now / 60_000) * 60_000;
   // Програма — за тим самим вибором, що й автопілот режиму вечірки (`lib/tv/partyAir`).
   const facebookConsent = useGuestStore((s) => s.consent.facebookVideo);
@@ -266,7 +247,7 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
         <main id="main" tabIndex={-1} className={cn(styles.left, 'outline-none')}>
           <h1 className="sr-only">{heading}</h1>
           <div className={styles.playerArea}>
-            <PlayerSlot id="main" className={styles.playerSlot} fallback={<PlayerFallback ready={ready} current={headPlace} view={watching ? undefined : air?.view} frameFirst={frameFirst} />} />
+            <PlayerSlot id="main" className={styles.playerSlot} under={FULL_SITE_BUILD ? <VideoLoading /> : undefined} fallback={<PlayerFallback ready={ready} current={headPlace} view={watching ? undefined : air?.view} />} />
           </div>
           <TvTimeline
             items={items}

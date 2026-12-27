@@ -785,6 +785,42 @@ describe('SPEC-10 W45a — renewToken after a change of the session owner (AC-31
     expect(viewers.events.map((e) => e.id)).toEqual(['v1']);
   });
 
+  it('3500 with a tokened channel (tokens of different subjects) → fresh tokens and a prompt reconnect; the third in a row waits 30 s', async () => {
+    // 2026-12-27: a new guest saw «chat unavailable» for 30–60 s: the cookie arrived between the two token requests.
+    let body: unknown = ANONYMOUS;
+    const h = harness({ fetch: async () => response(200, body), random: () => 0 });
+    h.transport.subscribe('chat:world', listener());
+    h.transport.subscribe('live:viewers', listener(), { getToken: async () => 'sub-token' }); // check-secrets: allow test fake
+    await flush();
+    const c = h.client();
+    await c.connectWith();
+    const refuse = () => {
+      c.emit('state', { newState: 'disconnected', oldState: 'connected' });
+      c.emit('disconnected', { code: 3500, reason: 'invalid token' });
+    };
+    const first = c.sub('live:viewers');
+    body = subjectBody('u1');
+    const calls = c.connectCalls;
+    refuse();
+    expect(h.transport.state()).toBe('connecting');
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(c.connectCalls).toBe(calls + 1);
+    expect(c.sub('live:viewers')).not.toBe(first);
+    // The memoised anonymous answer is forgotten: the connection asks for the guest's token.
+    const asked = h.fetch.mock.calls.length;
+    await expect(c.connectWith()).resolves.not.toBe('');
+    expect(h.fetch.mock.calls.length).toBe(asked + 1);
+    refuse();
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(c.connectCalls).toBe(calls + 2);
+    refuse();
+    expect(h.transport.state()).toBe('disconnected');
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(c.connectCalls).toBe(calls + 2);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(c.connectCalls).toBe(calls + 3);
+  });
+
   it('onSubscribed on every subscribed event of the current subscription (P16b)', async () => {
     const h = harness();
     const l = { ...listener(), onSubscribed: vi.fn() };

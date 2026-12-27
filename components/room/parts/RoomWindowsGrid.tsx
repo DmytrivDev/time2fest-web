@@ -6,6 +6,7 @@
  */
 import { useTranslations } from 'next-intl';
 import { PlayerSlot } from '@/components/player/PlayerSlot';
+import { VideoLoading } from '@/components/player/VideoLoading';
 import { cn } from '@/components/primitives/cn';
 import type { useOfferWindows } from '@/components/offers/useOfferWindows';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
@@ -149,7 +150,7 @@ export function RoomWindowsGrid({
         <RoomScene eventId={w.eventId} picked />
       </div>
     ) : isHost(w) ? (
-      <PlayerSlot id="main" fallback={<MainWaiting />} />
+      <PlayerSlot id="main" under={FULL_SITE_BUILD ? <VideoLoading /> : undefined} fallback={<MainWaiting />} />
     ) : (
       <RoomWindowPlayer
         slot={w.slot}

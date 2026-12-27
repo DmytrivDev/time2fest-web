@@ -54,7 +54,7 @@ import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/
 import { CountdownScene } from './CountdownScene';
 import type { SceneSoundControl } from './SceneMidnight';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
-import type { FirstFrame } from '@/lib/scene/firstFace';
+import { VideoLoading } from './VideoLoading';
 import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useNow } from '@/lib/time/TimeProvider';
@@ -132,11 +132,6 @@ export interface PlayerBlockProps {
   mainLive?: { place: string; onSwitch(): void } | null;
   /** Рядки під назвою місця в сцені відліку (SPEC-24 AC-14, частина штату в сусідньому поясі). */
   placeNotes?: string[];
-  /**
-   * Святковий стан: рамка плеєра в статичному HTML, поки `current` ще невідоме (головна — ефір вирішує час): обличчя першого
-   * поясу, правильне до першої півночі (`firstFrame`). Сторінка країни не передає: її місце відоме й без часу.
-   */
-  frameFirst?: FirstFrame | null;
   className?: string;
 }
 
@@ -185,7 +180,6 @@ function VideoFallback({
   onWatchLive,
   placeNotes,
   remote = false,
-  frameFirst = null,
   sound,
   nextMidnightMs,
 }: {
@@ -197,7 +191,6 @@ function VideoFallback({
   placeNotes?: string[];
   /** Сторінка країни (пульт): традиції — карткою нижче, не на сцені (повний сайт, як time2fest.com). */
   remote?: boolean;
-  frameFirst?: FirstFrame | null;
   /** Кнопка звуку на сцені (сторінка країни). */
   sound?: SceneSoundControl;
   /** Ефір понад 5 хв після півночі: відлік сцени - до наступної півночі. */
@@ -207,17 +200,17 @@ function VideoFallback({
   const minute = useNow({ granularity: 'minute' });
   const chains = useStreamChains();
   if (kind === 'video' || kind === 'facebook') return null;
-  // Святковий стан (2026-12-23): поки час невідомий (статичний HTML, гідратація) — рамка плеєра: сцена, назва з прапором і
+  // Сторінка країни (2026-12-23): поки час невідомий (статичний HTML, гідратація) — рамка плеєра: сцена, назва з прапором і
   // заповнювач відліку, а не сірий скелетон; та сама `CountdownScene`, що й після гідратації, тож нічого не перемонтовується.
-  const first = current ? null : frameFirst;
-  const frame = FULL_SITE_BUILD && kind === 'loading' ? (current ?? first?.place) : null;
+  // Головна — скелетон: місце ефіру вирішує час, і сцена першого поясу (Кірітіматі) миготіла б щоразу (власник 2026-12-27).
+  const frame = FULL_SITE_BUILD && remote && kind === 'loading' ? current : null;
   if (frame?.country) {
     const fz = getData().zonesById.get(frame.event.zoneId);
     return (
       <div data-video-area="loading" className="size-full">
         <CountdownScene
-          {...kitSceneProps(eventKitScene(frame.event.id), '100vw', { framed: true, ...(first ? { first: { before: first.before } } : {}) })}
-          {...(remote ? { traditions: false } : {})}
+          {...kitSceneProps(eventKitScene(frame.event.id), '100vw', { framed: true })}
+          traditions={false}
           country={frame.country}
           cityName={eventTitle(frame.city)}
           midnightMs={frame.event.midnightMs}
@@ -278,7 +271,7 @@ function VideoFallback({
 }
 
 /**
- * Святковий стан (SPEC-22b): сцена набору країни ПІД хостом плеєра — поки відео вантажиться, коли вбудовування не
+ * Сторінка країни (SPEC-22b): сцена набору країни ПІД хостом плеєра (вона ж стоїть до старту) — поки відео вантажиться, коли вбудовування не
  * вдалося чи хост порожній, на місці плеєра сцена, а не чорний прямокутник (дефект 2026-12-22, Бразилія й Австралія).
  */
 function SceneUnder({ eventId }: { eventId: string | undefined }) {
@@ -358,7 +351,6 @@ export function PlayerBlock({
   onWatchLive,
   mainLive,
   placeNotes,
-  frameFirst = null,
   className,
 }: PlayerBlockProps) {
   const t = useTranslations('player');
@@ -403,7 +395,7 @@ export function PlayerBlock({
   const scene = area.kind === 'countdown-scene' || area.kind === 'expected-scene';
   // Повний сайт: на сцені смуги під плеєром немає (вона повторює місто й відлік сцени); демо - як було.
   // Рамка плеєра в статичному HTML (сцена до гідратації) — теж сцена: без смуги, тож після гідратації нічого не зсувається.
-  const framed = FULL_SITE_BUILD && area.kind === 'loading' && !!(current ?? frameFirst?.place)?.country;
+  const framed = FULL_SITE_BUILD && mode === 'remote' && area.kind === 'loading' && !!current?.country;
   // Сторінка країни з перемикачем «Відео | Відлік», телефон: смуга часу є в обох режимах - інакше перемикач зсувався б на її
   // висоту (власник 2026-12-27: «перемикання нічого не зсуває»).
   const remote = mode === 'remote';
@@ -433,8 +425,8 @@ export function PlayerBlock({
     <>
       <PlayerSlot
         id="main"
-        under={FULL_SITE_BUILD ? <SceneUnder eventId={current?.event.id} /> : undefined}
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} frameFirst={frameFirst} {...(remote ? { sound: sceneSound } : {})} {...(next && (r1?.kind === 'next-midnight' || r1?.kind === 'handover') ? { nextMidnightMs: next.event.midnightMs } : {})} />}
+        under={FULL_SITE_BUILD ? mode === 'remote' ? <SceneUnder eventId={current?.event.id} /> : <VideoLoading /> : undefined}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} {...(remote ? { sound: sceneSound } : {})} {...(next && (r1?.kind === 'next-midnight' || r1?.kind === 'handover') ? { nextMidnightMs: next.event.midnightMs } : {})} />}
       />
       {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
           повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}

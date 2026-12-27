@@ -14,11 +14,11 @@ export const generateMetadata = (): Promise<Metadata> => siteMeta('tv', { text: 
 
 /** Режим вечірки (S-TV): склад сторінки — `components/tv/TvScreen.tsx` (C22). */
 export default function TvPage() {
-  // Сцена в HTML з самого початку (холодне відкриття, 2026-12-22): `sizes` — як у сцени екрана.
+  // До свята сцена першого поясу - в HTML з самого початку (холодне відкриття, 2026-12-22): `sizes` — як у сцени екрана.
   return (
     <>
       {/* `media`: на телефоні `/tv/` — інформаційна сторінка без сцени (2026-12-23), картинка там не потрібна. */}
-      <FirstSceneEarly sizes="(max-width: 768px) 100vw, 70vw" media={TV_MEDIA} />
+      {Prefest ? <FirstSceneEarly sizes="(max-width: 768px) 100vw, 70vw" media={TV_MEDIA} /> : null}
       {Prefest ? <Prefest site={siteData(SITE_LOCALE)} /> : null}
       {Live ? <Live /> : null}
     </>

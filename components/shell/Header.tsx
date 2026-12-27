@@ -266,7 +266,7 @@ export function Header({
               className={cn('t2f-focus', styles.icon, styles.schedule)}
               data-action="header-schedule"
             >
-              <Icon name="calendar" size={20} />
+              <Icon name="calendar" size={18} />
             </NextLink>
           ) : null}
           {user ? (
