@@ -48,6 +48,7 @@ import { createDowntimeNotifier, createDowntimeService, createSqlDowntimeStore, 
 import { createFinaliser, createSqlHealthStore, type Finaliser } from '../presence/health';
 import { createSampler, createSqlSampleStore, type Sampler } from '../presence/samples';
 import { createSubjectAges, type SubjectAges } from '../presence/subjectAges';
+import { createLastPage } from '../presence/lastPage';
 import { createSqlStampStore, createStampService, type StampService } from '../presence/stamps';
 import { createAchievementService, createSqlAchievementStore, type AchievementLookups } from '../presence/achievements';
 import { createGrantEvents } from '../presence/events';
@@ -379,8 +380,9 @@ export function presenceOf(served: Deps): PresenceServices {
     const sampleStore = createSqlSampleStore();
     const healthStore = createSqlHealthStore();
     const subjectAges = createSubjectAges({ db });
+    const lastPage = createLastPage(fast);
     built = {
-      beats: createBeatService({ catalog, moments, proofs, windows, intake, subjectCreatedAt: (id) => subjectAges.createdAt(id) }),
+      beats: createBeatService({ catalog, moments, proofs, windows, intake, lastPage, subjectCreatedAt: (id) => subjectAges.createdAt(id) }),
       proofs,
       moments,
       intake,
@@ -400,6 +402,7 @@ export function presenceOf(served: Deps): PresenceServices {
         downtimes: downtimeStore,
         store: stampStore,
         evidence: windows,
+        lastPage,
         // Consequences of a fresh stamp (AC-39 .. AC-41): achievements first, then the events with the new keys.
         onGranted: async (granted) => {
           let newKeys: string[] = [];

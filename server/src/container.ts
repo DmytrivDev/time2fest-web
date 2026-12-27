@@ -148,6 +148,7 @@ const STREAMS_WATCH_KEY = Symbol.for('t2f.streamsWatch');
 const STREAMS_REVIEW_KEY = Symbol.for('t2f.streamsReview');
 const OPS_TICKER_KEY = Symbol.for('t2f.opsTicker');
 const PRESENCE_SAMPLER_KEY = Symbol.for('t2f.presenceSampler');
+const STAMP_SWEEPER_KEY = Symbol.for('t2f.stampSweeper');
 const PAYMENTS_TICKER_KEY = Symbol.for('t2f.paymentsTicker');
 const RATING_TICKER_KEY = Symbol.for('t2f.ratingTicker');
 const STREAM_NOTIF_TICKER_KEY = Symbol.for('t2f.streamNotifTicker');
@@ -1139,6 +1140,24 @@ export function startPresenceSampler(deps: Deps, intervalMs: number = SAMPLE_INT
   });
 }
 
+/** How often a server process gives the stamps no page asked for (`stamps.sweep`). */
+export const STAMP_SWEEP_MS = 5_000;
+
+/** The stamps of people who left the page before it asked for one; several nodes at once are safe (one row per stamp). */
+export function startStampSweeper(deps: Deps, intervalMs: number = STAMP_SWEEP_MS): Ticker {
+  const { stamps } = presenceOf(deps);
+  return startTicker({
+    tick: async () => {
+      const count = await stamps.sweep(deps.clock.now());
+      if (count > 0) deps.log.info({ event: 'metric', metric: 'stamps.swept', count });
+    },
+    onError: () => {
+      deps.log.warn({ event: 'stamp_sweep', result: 'failed' });
+    },
+    intervalMs,
+  });
+}
+
 /**
  * The chat ticker of one process (SPEC-15 W13, [П-3]): every 250 ms the aggregated reaction updates and the chat
  * observers' `tick`, at the server clock's `now`. Not started in `test`: there the `chat-flush` door drives the same
@@ -1268,6 +1287,7 @@ export function startProcessBackground(): void {
     g[STREAMS_REVIEW_KEY] ??= startStreamsReview(getDeps());
     g[OPS_TICKER_KEY] ??= startOpsTickerOf(getDeps());
     g[PRESENCE_SAMPLER_KEY] ??= startPresenceSampler(getDeps());
+    g[STAMP_SWEEPER_KEY] ??= startStampSweeper(getDeps());
     g[PAYMENTS_TICKER_KEY] ??= startPaymentsTicker(getDeps());
     g[RATING_TICKER_KEY] ??= startRatingTicker(getDeps());
     g[STREAM_NOTIF_TICKER_KEY] ??= startStreamNotifTicker(getDeps());

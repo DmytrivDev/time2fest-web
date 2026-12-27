@@ -19,6 +19,7 @@ import { validEvent, type PresenceCatalog, type PresenceEvent } from '../domain/
 import { phaseOf, windowsContaining, type SeasonZones } from '../domain/presence/window';
 import { beatFails, presenceFaults, type PresenceFaultSwitch } from './faults';
 import type { NodeIntake, WindowIntake } from './intake';
+import type { LastPage } from './lastPage';
 import type { MomentBook } from './moments';
 import { PROOF_RETRY_AFTER_MS, type ProofInput, type ProofWriter } from './proofs';
 
@@ -51,6 +52,8 @@ export interface BeatServiceDeps {
   windows: WindowIntake;
   intake: NodeIntake;
   faults?: PresenceFaultSwitch;
+  /** Remembers the page of the last beat before each midnight (`stamps.sweep`). */
+  lastPage?: Pick<LastPage, 'note'>;
   /**
    * The subject's creation time (ms) for the established-subject rule of `beat-rate-drop` (S14-01); read only when the
    * beat falls in some window's pre span. Absent or failing → `null` (not established, not counted).
@@ -106,7 +109,14 @@ export function createBeatService(deps: BeatServiceDeps): BeatService {
           }
         }
 
-        const [written] = await Promise.all([deps.proofs.recordBeat(proofs), Promise.all(counting)]);
+        const pages = new Map<number, string[]>();
+        for (const p of proofs) if (receivedAt <= p.momentMs) pages.set(p.momentMs, [...(pages.get(p.momentMs) ?? []), p.eventId]);
+
+        const [written] = await Promise.all([
+          deps.proofs.recordBeat(proofs),
+          Promise.all(counting),
+          Promise.all([...pages].map(([momentMs, ids]) => deps.lastPage?.note(season, momentMs, subjectId, ids))),
+        ]);
         if (!written.ok) return { ok: false, retryAfterMs: written.retryAfterMs };
         return { ok: true, nextBeatMs: nextBeatMs(receivedAt, valid.map((e) => e.momentMs)) };
       } catch {

@@ -363,6 +363,26 @@ describe('list (AC-36, AC-37)', () => {
   });
 });
 
+describe('a stamp no page asked for (test night 27.12)', () => {
+  it('left between midnight and +15 s → the server gives the stamp of the page open at midnight, not of the pages walked through', async () => {
+    const g = await guest();
+    await setClock(M - 30_000);
+    expect((await beat(g, [EP2], 'country')).status).toBe(200);
+    await setClock(M - 4_000);
+    expect((await beat(g, [EP], 'country')).status).toBe(200);
+    // Another country right after midnight does not take the stamp away.
+    await setClock(M + 3_000);
+    expect((await beat(g, [EH], 'country')).status).toBe(200);
+    const { stamps } = presenceOf(h.deps);
+    await stamps.sweep(M + 19_000);
+    expect(await stampRows(g.subject)).toEqual([]);
+    expect(await stamps.sweep(M + 21_000)).toBeGreaterThan(0);
+    expect((await stampRows(g.subject)).map((r) => [r.event_id, r.grant_kind, Number(r.granted_at)])).toEqual([[EP, 'presence', stampGrantedAt(M)]]);
+    await stamps.sweep(M + 26_000);
+    expect(await stampRows(g.subject)).toHaveLength(1);
+  });
+});
+
 describe('logs (NFR-5)', () => {
   it('the logs carry no subject id', async () => {
     const subjects = (await pool.query<{ subject_id: string }>('SELECT DISTINCT subject_id FROM stamps WHERE season = $1', [SEASON])).rows;

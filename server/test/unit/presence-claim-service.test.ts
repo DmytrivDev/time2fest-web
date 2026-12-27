@@ -33,6 +33,7 @@ function harness(opts: { current: number; seenMoments: number[]; proofs: ProofRo
     async listForSubject() {
       return [...stamps.values()];
     },
+    unclaimed: async () => [],
     async logOldMoment() {},
   };
   const momentRows: MomentRow[] = opts.seenMoments.map((m) => ({ season: SEASON, event_id: EVENT, moment_ms: String(m), first_seen_at: '0' }));
@@ -141,7 +142,7 @@ describe('presence pool timeout (S14-03)', () => {
       proofs: { listForSubject: async () => [] },
       health: { get: async () => null },
       downtimes: { list: async () => [] },
-      store: { insert: async () => false, get: async () => null, listForSubject: async () => [], logOldMoment: async () => {} },
+      store: { insert: async () => false, get: async () => null, listForSubject: async () => [], unclaimed: async () => [], logOldMoment: async () => {} },
       faults: createPresenceFaults(),
     });
     expect(await failing.claim({ subjectId: 's1', eventId: EVENT, source: 'tv', now: M1 + 20_000 })).toEqual({

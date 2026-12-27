@@ -9,7 +9,7 @@
  * (AC-26). Time is the server clock passed in (NFR-8); nothing here logs, so no subject id reaches a log (NFR-5).
  */
 import type { PassportStamp } from '@time2fest/contracts';
-import { ratingCloseAt, type PresenceSource } from '@time2fest/rules/time';
+import { ratingCloseAt, STAMP_DELAY, type PresenceSource } from '@time2fest/rules/time';
 import { stampViewOf, type StampCatalog } from '../domain/passport/stampView';
 import { CLAIM_DB_RETRY_MS, claimDecision, claimPrecheck, type ClaimGrant, type ClaimRefusal, type ClaimWindow } from '../domain/presence/claimDecision';
 import { validEvent } from '../domain/presence/eventValidity';
@@ -21,6 +21,7 @@ import type { PresenceCatalogView } from './beats';
 import { healthDowntimeOf } from './downtime';
 import { assertDbWritable, presenceFaults, type PresenceFaultSwitch } from './faults';
 import type { WindowIntake } from './intake';
+import type { LastPage } from './lastPage';
 import type { MomentBook } from './moments';
 import type { DowntimeStore, HealthStore, OldMomentLogRow, ProofStore, RightsDb, StampRow } from './ports';
 
@@ -45,10 +46,31 @@ export interface GrantedStamp {
   issuedAt: number;
 }
 
+/** The page asks for its stamp at midnight + `STAMP_DELAY`; what it has not asked for this long after is given by the server. */
+export const SWEEP_GRACE_MS = 5_000;
+/** How far back a pass looks for proofs without a stamp (a restart or a stop of the server in the night). */
+export const SWEEP_BACK_MS = 3_600_000;
+export const SWEEP_LIMIT = 500;
+const SWEEP_PARALLEL = 5;
+
 export interface StampService {
   claim(input: ClaimInput): Promise<ClaimOutcome>;
+  /**
+   * Stamps nobody asked for. The stamp is asked for by the page 15 s after midnight, so whoever left the page (or closed
+   * the site) in between had the proof and no stamp (test night 27.12). A stored proof without a stamp becomes one through
+   * the same `claim` when its page was the last one open before midnight: pages only walked through give nothing.
+   * Returns the number granted.
+   */
+  sweep(now: number): Promise<number>;
   /** The subject's stamps of the current season, ordered by `grantedAt` (events gone from the catalog are left out). */
   list(subjectId: string, now: number): Promise<PassportStamp[]>;
+}
+
+export interface UnclaimedProof extends Record<string, unknown> {
+  subject_id: string;
+  event_id: string;
+  moment_ms: string;
+  source: string;
 }
 
 /** `stamps` and `stamp_old_moment_log` over a query handle (inside the claim transaction). */
@@ -58,6 +80,8 @@ export interface StampSqlStore {
   get(db: RightsQuery, subjectId: string, season: string, eventId: string): Promise<StampRow | null>;
   listForSubject(db: RightsQuery, subjectId: string, season: string): Promise<StampRow[]>;
   logOldMoment(db: RightsQuery, row: Omit<OldMomentLogRow, 'id'>): Promise<void>;
+  /** Proofs of moments in `[from; to]` whose subject has no stamp for the event, oldest moment first. */
+  unclaimed(db: RightsQuery, season: string, from: number, to: number, limit: number): Promise<UnclaimedProof[]>;
 }
 
 export interface StampServiceDeps {
@@ -73,6 +97,8 @@ export interface StampServiceDeps {
   /** Pre-window evidence of a rate-drop-only window (S14-01); absent → unknown (`unavailable`, never `no-presence`). */
   evidence?: Pick<WindowIntake, 'evidence'>;
   faults?: PresenceFaultSwitch;
+  /** The page open at midnight; absent → `sweep` gives nothing. */
+  lastPage?: Pick<LastPage, 'had'>;
   /** Consequences of a fresh grant (P9); a failure never undoes the grant. */
   onGranted?(granted: GrantedStamp): Promise<void>;
 }
@@ -209,8 +235,44 @@ export function createStampService(deps: StampServiceDeps): StampService {
     return outcome;
   }
 
+  /** Proofs that give no stamp (a page only walked through, claims closed): not looked at again by this process. */
+  const refused = new Set<string>();
+  let sweeping = false;
+
+  async function sweep(now: number): Promise<number> {
+    const { lastPage } = deps;
+    if (sweeping || !lastPage) return 0;
+    sweeping = true;
+    try {
+      const { season } = (await deps.catalog(now)).catalog;
+      if (!season) return 0;
+      const to = now - STAMP_DELAY - SWEEP_GRACE_MS;
+      const rows = (await deps.store.unclaimed(await deps.db(), season, to - SWEEP_BACK_MS, to, SWEEP_LIMIT + refused.size)).filter(
+        (r) => !refused.has(`${r.subject_id}\n${r.event_id}`),
+      );
+      let granted = 0;
+      for (let i = 0; i < rows.length; i += SWEEP_PARALLEL) {
+        await Promise.all(
+          rows.slice(i, i + SWEEP_PARALLEL).map(async (r) => {
+            if (!(await lastPage.had(season, Number(r.moment_ms), r.subject_id, r.event_id))) {
+              refused.add(`${r.subject_id}\n${r.event_id}`);
+              return;
+            }
+            const res = await claim({ subjectId: r.subject_id, eventId: r.event_id, source: sourceOf(r.source, 'country'), now });
+            if (res.ok) granted += res.inserted ? 1 : 0;
+            else if (res.error.code !== 'unavailable') refused.add(`${r.subject_id}\n${r.event_id}`);
+          }),
+        );
+      }
+      return granted;
+    } finally {
+      sweeping = false;
+    }
+  }
+
   return {
     claim,
+    sweep,
     async list(subjectId, now) {
       const view = await deps.catalog(now);
       const season = view.catalog.season;
@@ -250,6 +312,16 @@ export function createSqlStampStore(): StampSqlStore {
       const res = await db.query<StampRow & Record<string, unknown>>(
         `SELECT ${STAMP_COLUMNS} FROM stamps WHERE subject_id = $1 AND season = $2 ORDER BY granted_at, event_id`,
         [subjectId, season],
+      );
+      return res.rows;
+    },
+    async unclaimed(db, season, from, to, limit) {
+      const res = await db.query<UnclaimedProof>(
+        `SELECT p.subject_id, p.event_id, p.moment_ms, p.source FROM presence_proofs p
+          WHERE p.season = $1 AND p.moment_ms >= $2 AND p.moment_ms <= $3
+            AND NOT EXISTS (SELECT 1 FROM stamps s WHERE s.subject_id = p.subject_id AND s.season = p.season AND s.event_id = p.event_id)
+          ORDER BY p.moment_ms LIMIT $4`,
+        [season, String(from), String(to), limit],
       );
       return res.rows;
     },
