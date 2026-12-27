@@ -52,6 +52,8 @@ export interface MailServiceOptions {
   clock: Clock;
   ceilings: { primary: number; fallback: number };
   log?: Logger;
+  /** Репетиція: основний канал там - заглушка, тож нагадування йдуть запасним (на робочому - ніколи, AC-61). */
+  reminderFallback?: boolean;
   /** Лише тести: довжина черги основного, від якої лист перетікає до запасного (типово `MAIL_SPILL_BACKLOG`). */
   spillAt?: number;
 }
@@ -183,7 +185,7 @@ export function createMailService(o: MailServiceOptions): MailService {
       });
       if (admission === 'refuse') return { ok: false, reason: 'unavailable' };
       // SPEC-19 AC-61: a reminder never goes to the fallback (not by ceiling, broken primary, spill-over or failure).
-      const noFallback = msg.class === 'reminder';
+      const noFallback = msg.class === 'reminder' && o.reminderFallback !== true;
       const fallbackRoom = !noFallback && fallbackCount < o.ceilings.fallback;
       if (noFallback && (await isBroken(MAIL_PRIMARY, now.getTime()))) return { ok: false, reason: 'unavailable' };
       if (admission === 'fallback' || (await isBroken(MAIL_PRIMARY, now.getTime()))) {

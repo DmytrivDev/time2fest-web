@@ -274,6 +274,7 @@ function mailServiceFor(env: AppEnv, store: FastStore, alarm: Alarm, log: Logger
     alarm,
     clock: realClock,
     ceilings: { primary: Number(v.T2F_MAIL_DAILY_CEILING ?? 100), fallback: fallbackDailyCeiling(fb?.kind, Number(v.SMTP_FALLBACK_DAILY_CEILING ?? 100)) },
+    reminderFallback: env.class === 'rehearsal',
     log,
   });
 }
