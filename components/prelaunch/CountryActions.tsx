@@ -128,7 +128,7 @@ export function CountryActions({
       description: t('shareSub'),
       content: (
         <ShareContent
-          data={{ place: title, time, url }}
+          url={url}
           svgFor={(ratio) =>
             countryShareSvg(ratio, sceneUri, {
               chip: t('cardChip', { date, time }),

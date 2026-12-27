@@ -49,10 +49,14 @@ async function load(src: string): Promise<InlineImage> {
   return { uri: await toDataUri(blob), aspect };
 }
 
+/** Ще вантажиться: стала порожня мапа до першого результату. */
+const PENDING: ReadonlyMap<string, InlineImage> = new Map();
+export const isInlinePending = (images: ReadonlyMap<string, InlineImage>): boolean => images === PENDING;
+
 /** Завантажує всі адреси (без дублів); те, що не вдалося, просто відсутнє в мапі. */
 export function useInlineImages(srcs: readonly (string | undefined)[]): ReadonlyMap<string, InlineImage> {
   const key = [...new Set(srcs.filter((s): s is string => Boolean(s)))].sort().join('\n');
-  const [map, setMap] = useState<ReadonlyMap<string, InlineImage>>(new Map());
+  const [map, setMap] = useState<ReadonlyMap<string, InlineImage>>(PENDING);
   useEffect(() => {
     if (!key) return;
     let alive = true;

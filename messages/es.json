@@ -1810,18 +1810,12 @@
       "all": "Todos en el pasaporte"
     },
     "postcard": {
-      "chipBefore": "Sala de visualización",
-      "chipLive": "En vivo ahora",
       "beforeTitle1": "Recibamos",
       "beforeTitle2": "el Año Nuevo juntos",
       "beforeSub": "31 de diciembre · el Año Nuevo 38 veces en vivo y un chat común",
-      "date": "31.12",
-      "firstLine": "primera medianoche: {time} en tu hora",
-      "liveTitle1": "Año Nuevo",
-      "liveTitle2": "{count, plural, one {en # ciudad} other {en # ciudades}}",
-      "liveSub": "Lo vemos juntos en la sala de visualización",
-      "liveTag": "EN VIVO",
-      "footLead": "Año Nuevo 38 veces, en vivo en"
+      "title": "Recibe el {year} conmigo",
+      "windows": "{count, plural, one {# ventana} other {# ventanas}} al mundo",
+      "first": "31.12 · primera medianoche a las {time} en tu hora"
     }
   },
   "offers": {
@@ -2051,7 +2045,6 @@
     "ratioSquare": "1:1",
     "previewAlt": "Vista previa de la tarjeta: {caption}",
     "caption": "{place} · Año Nuevo a las {time} en tu hora",
-    "stampLine": "AÑO NUEVO 2027",
     "generating": "Preparando la tarjeta",
     "system": "Compartir…",
     "whatsapp": "WhatsApp",
@@ -2060,7 +2053,16 @@
     "download": "Descargar la imagen",
     "downloadFailed": "No se pudo preparar la imagen",
     "shareText": "Mi Año Nuevo 2027: {place}",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "stamp": {
+      "kicker": "SELLO CONSEGUIDO",
+      "lead": "Año Nuevo {in}",
+      "traveller": "VIAJERO",
+      "place": "LUGAR",
+      "midnight": "MEDIANOCHE",
+      "date": "1 ene {year}",
+      "showNick": "Mostrar mi apodo ({nick}) en la tarjeta"
+    }
   },
   "cookies": {
     "title": "Cookies en Time2Fest",

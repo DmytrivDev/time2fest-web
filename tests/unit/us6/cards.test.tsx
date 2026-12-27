@@ -229,12 +229,18 @@ describe('CookieSettings', () => {
 });
 
 describe('ShareContent', () => {
-  const data = { place: 'Сідней', time: '12:00', url: 'https://time2fest.com/country/australia/' };
+  const url = 'https://time2fest.com/country/australia/';
+  const card = {
+    url,
+    svgFor: (ratio: string) => `<svg xmlns="http://www.w3.org/2000/svg" data-ratio="${ratio}"/>`,
+    previewAlt: 'Прев’ю картки: Сідней · Новий рік о 12:00 за твоїм часом',
+    shareText: 'Мій Новий рік 2027: Сідней',
+  };
 
   it('прев’ю 9:16 → 1:1, alt = підпис картки, «генерується» до завантаження', () => {
-    renderPage(<ShareContent data={data} />);
+    renderPage(<ShareContent {...card} />);
     const img = screen.getByRole('img');
-    expect(img).toHaveAttribute('alt', 'Прев’ю картки: Сідней · Новий рік о 12:00 за вашим часом');
+    expect(img).toHaveAttribute('alt', 'Прев’ю картки: Сідней · Новий рік о 12:00 за твоїм часом');
     expect(img).toHaveAttribute('width', '1080');
     expect(img).toHaveAttribute('height', '1920');
     expect(screen.getByText('Готуємо картку')).toBeInTheDocument();
@@ -244,41 +250,48 @@ describe('ShareContent', () => {
     expect(screen.getByRole('img')).toHaveAttribute('height', '1080');
   });
 
+  it('картинки ще вантажаться: скелетон лишається, недомальовану картку не зберегти', () => {
+    renderPage(<ShareContent {...card} ready={false} />);
+    fireEvent.load(screen.getByRole('img'));
+    expect(screen.getByText('Готуємо картку')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Завантажити зображення' })).toBeDisabled();
+  });
+
   it('системний шеринг — першим і єдиною кораловою; WhatsApp — посилання', () => {
-    renderPage(<ShareContent data={data} />);
+    renderPage(<ShareContent {...card} />);
     const actions = within(document.querySelector('[data-row="actions"]') as HTMLElement).getAllByRole('listitem');
     expect(within(actions[0]!).getByRole('button', { name: 'Поділитися…' })).toHaveAttribute('data-variant', 'coral');
     expect(coralButtons()).toHaveLength(1);
     const wa = screen.getByRole('link', { name: 'WhatsApp' });
-    expect(wa.getAttribute('href')).toContain('https://wa.me/?text=');
+    expect(wa.getAttribute('href')).toBe(`https://wa.me/?text=${encodeURIComponent(`Мій Новий рік 2027: Сідней ${url}`)}`);
     expect(wa).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('«Поділитися…» викликає системний шеринг з адресою', async () => {
     const onNativeShare = vi.fn();
-    renderPage(<ShareContent data={data} onNativeShare={onNativeShare} />);
+    renderPage(<ShareContent {...card} onNativeShare={onNativeShare} />);
     fireEvent.click(screen.getByRole('button', { name: 'Поділитися…' }));
     await vi.waitFor(() => expect(onNativeShare).toHaveBeenCalled());
-    expect(onNativeShare.mock.calls[0]![0].url).toBe(data.url);
+    expect(onNativeShare.mock.calls[0]![0].url).toBe(url);
   });
 
   it('«Копіювати посилання» → «Посилання скопійовано»', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    renderPage(<ShareContent data={data} />);
+    renderPage(<ShareContent {...card} />);
     fireEvent.click(screen.getByRole('button', { name: 'Копіювати посилання' }));
     await vi.waitFor(() => expect(screen.getAllByText('Посилання скопійовано').length).toBeGreaterThan(0));
-    expect(writeText).toHaveBeenCalledWith(data.url);
+    expect(writeText).toHaveBeenCalledWith(url);
   });
 
   it('«Завантажити зображення» віддає PNG, збій — повідомлення', async () => {
     const onDownload = vi.fn();
     const blob = new Blob(['x'], { type: 'image/png' });
-    const { unmount } = renderPage(<ShareContent data={data} renderPng={() => Promise.resolve(blob)} onDownload={onDownload} />);
+    const { unmount } = renderPage(<ShareContent {...card} renderPng={() => Promise.resolve(blob)} onDownload={onDownload} />);
     fireEvent.click(screen.getByRole('button', { name: 'Завантажити зображення' }));
     await vi.waitFor(() => expect(onDownload).toHaveBeenCalledWith(blob, 'time2fest-stamp-9x16.png'));
     unmount();
-    renderPage(<ShareContent data={data} renderPng={() => Promise.reject(new Error('x'))} onDownload={onDownload} />);
+    renderPage(<ShareContent {...card} renderPng={() => Promise.reject(new Error('x'))} onDownload={onDownload} />);
     fireEvent.click(screen.getByRole('button', { name: 'Завантажити зображення' }));
     await vi.waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Не вдалося підготувати зображення'));
   });

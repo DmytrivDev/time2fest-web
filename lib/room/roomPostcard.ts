@@ -1,181 +1,128 @@
 /**
- * Картка «Поділитися кімнатою», варіант A «Листівка» (пакет 6.8, вибір власника 2026-12-05): каркас листівки-ачівки —
- * чорне тло, салют-кола, чип, великий заголовок, сцени в білій рамці, рядок з адресою й логотип. 9:16 і 1:1.
- * - До свята (`cells` порожні): запрошення в кімнату 31 грудня, у рамці — сцена першої півночі з «31.12» і часом.
- * - Наживо: лише ті трансляції, що йдуть зараз (2–4 вікна кімнати) — сцена, прапор, місто, «НАЖИВО».
- * Усі картинки — `data:`-URI (`useInlineImages`); немає — синій прямокутник у кольорах сцен.
+ * Картка «Поділитися кімнатою» (рішення власника 2026-12-27, варіант A без підвіконня): феєрверки, заголовок, під гірляндою
+ * світла рама з горизонтальними екранами - поточна сцена, прапор і місто кожного вікна кімнати (1-4). 9:16 і 1:1.
+ * До свята (`windows` порожні) - запрошення в кімнату 31 грудня: та сама рама з однією сценою першої півночі й рядком
+ * «31.12 · перша північ о 12:00 за твоїм часом».
  */
-import { SHARE_SIZE, type ShareRatio } from '@/lib/offers/shareImage';
-import { SHARE_FONT_FAMILY } from '@/lib/share/shareFont';
+import type { ShareRatio } from '@/lib/offers/shareImage';
+import {
+  CARD,
+  cardSvg,
+  centered,
+  esc,
+  footer,
+  garland,
+  label,
+  n1,
+  placeName,
+  rectGlow,
+  sceneArt,
+  uidMaker,
+  type CardAssets,
+  type CardScene,
+} from '@/lib/share/cardArt';
+import { fitText } from '@/lib/share/textFit';
+import type { InlineImage } from '@/lib/share/useInlineImages';
 
-export interface PostcardImage {
-  uri: string;
-  /** Ширина / висота. */
-  aspect: number;
-}
-
-export interface PostcardCell {
+export interface PostcardWindow extends CardScene {
   city: string;
-  flag?: PostcardImage | undefined;
-  scene?: PostcardImage | undefined;
+  flag: InlineImage | undefined;
 }
 
 export interface PostcardText {
-  chip: string;
-  /** Два рядки заголовка: білий і жовтий. */
-  title: readonly [string, string];
-  sub: string;
-  /** «Новий рік 38 разів — наживо на» + жовта адреса. */
-  footLead: string;
-  host: string;
-  /** Лише до свята: «31.12» і «перша північ — 12:00 за твоїм часом». */
-  date?: string;
-  firstLine?: string;
-  /** Лише наживо: «НАЖИВО». */
-  liveTag?: string;
+  /** Білий і жовтий рядки заголовка. */
+  title: string;
+  line: string;
+  /** Лише до свята: рядок під заголовком і підпис під сценою. */
+  sub?: string;
+  caption?: string;
 }
 
-const Y = '#FCE286';
-const BG = '#121214';
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-function bursts(w: number, h: number, k: number): string {
-  const pts = [
-    [0.13, 0.035, '#E8837F', 2.2],
-    [0.37, 0.065, '#FFFFFF', 1.8],
-    [0.68, 0.07, '#E8837F', 1.5],
-    [0.11, 0.95, '#FFFFFF', 1.7],
-    [0.34, 0.97, '#E8837F', 2.5],
-    [0.6, 0.945, '#FFFFFF', 1.4],
-    [0.82, 0.975, '#E8837F', 2.1],
-  ] as const;
-  return `<g opacity="0.38">${pts
-    .map(([x, y, c, s]) => `<use href="#bf" transform="translate(${x * w} ${y * h}) scale(${s * k})" style="color:${c}"/>`)
-    .join('')}</g>`;
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
-function chip(cx: number, y: number, label: string, live: boolean): string {
-  const w = label.length * (live ? 21 : 19) + (live ? 120 : 60);
-  return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="68" rx="34" fill="${live ? 'rgba(232,72,75,.16)' : 'rgba(252,226,134,.12)'}" stroke="${live ? 'rgba(232,72,75,.6)' : 'rgba(252,226,134,.45)'}" stroke-width="2"/>
-${live ? `<circle cx="${cx - w / 2 + 42}" cy="${y + 34}" r="11" fill="#E8484B"/>` : ''}
-<text x="${cx + (live ? 20 : 0)}" y="${y + 46}" text-anchor="middle" font-size="34" font-weight="800" fill="${live ? '#FF8A8C' : Y}">${esc(label)}</text>`;
+/** Пропорції широкої сцени: екран на всю ширину з такими пропорціями показує її цілою. */
+const SCENE_ASPECT = 1920 / 823;
+
+export interface RoomCardLayout {
+  frame: Box;
+  /** Екрани без підписів; підпис - смуга `cap` під екраном. */
+  screens: Box[];
+  cap: number;
+  titleY: number;
+  lineY: number;
 }
 
-interface TileOpts {
-  r: number;
-  fs: number;
-  label: boolean;
-  liveTag?: string | undefined;
-}
-
-let clipN = 0;
-/** Плитка: сцена «як cover» + тінь знизу + прапор і місто + «НАЖИВО». */
-function tile(x: number, y: number, w: number, h: number, c: PostcardCell, o: TileOpts): string {
-  const id = `pc${clipN++}`;
-  const sc = c.scene;
-  let img = `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#272445"/>`;
-  if (sc) {
-    const iw = w / h > sc.aspect ? w : h * sc.aspect;
-    const ih = iw / sc.aspect;
-    // Широкі сцени — праворуч (пам'ятка), як `position: right center` на сайті.
-    const ix = sc.aspect > 2 ? x + w - iw : x + (w - iw) / 2;
-    img = `<image href="${sc.uri}" x="${ix}" y="${y + (h - ih) / 2}" width="${iw}" height="${ih}"/>`;
-  }
-  const fs = o.fs;
-  let out = `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r}"/></clipPath>
-<g clip-path="url(#${id})">${img}${o.label ? `<rect x="${x}" y="${y + h - fs * 2.6}" width="${w}" height="${fs * 2.6}" fill="url(#shade)"/>` : ''}</g>
-<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3"/>`;
-  if (o.label) {
-    const tx = c.flag ? x + fs * 2.3 : x + fs * 0.7;
-    if (c.flag) out += `<image href="${c.flag.uri}" x="${x + fs * 0.7}" y="${y + h - fs * 1.95}" width="${fs * 1.3}" height="${fs * 1.3}"/>`;
-    out += `<text x="${tx}" y="${y + h - fs * 0.88}" font-size="${fs}" font-weight="800" fill="#fff">${esc(c.city)}</text>`;
-  }
-  if (o.liveTag) {
-    const tw = Math.max(fs * 4.8, o.liveTag.length * fs * 0.62 + fs * 1.6);
-    out += `<rect x="${x + w - tw - fs * 0.6}" y="${y + fs * 0.6}" width="${tw}" height="${fs * 1.4}" rx="${fs * 0.7}" fill="#E8484B"/>
-<circle cx="${x + w - tw - fs * 0.15}" cy="${y + fs * 1.3}" r="${fs * 0.22}" fill="#fff"/>
-<text x="${x + w - fs * 0.6 - tw / 2 + fs * 0.3}" y="${y + fs * 1.62}" text-anchor="middle" font-size="${fs * 0.66}" font-weight="800" fill="#fff" letter-spacing="2">${esc(o.liveTag)}</text>`;
-  }
-  return out;
-}
-
-/** 2 — одна над одною (вузька рамка — поруч), 3 — одна широка зверху й дві під нею, 4 — 2×2. */
-function grid(x: number, y: number, w: number, h: number, cells: readonly PostcardCell[], gap: number, o: TileOpts): string {
-  const out: string[] = [];
-  const n = cells.length;
-  if (n === 1) out.push(tile(x, y, w, h, cells[0]!, o));
-  else if (n === 2) {
-    const vertical = h > w * 0.6;
-    for (let i = 0; i < 2; i++)
-      out.push(
-        vertical
-          ? tile(x, y + i * ((h - gap) / 2 + gap), w, (h - gap) / 2, cells[i]!, o)
-          : tile(x + i * ((w - gap) / 2 + gap), y, (w - gap) / 2, h, cells[i]!, o),
-      );
-  } else if (n === 3) {
-    const h1 = (h - gap) * 0.55;
-    out.push(tile(x, y, w, h1, cells[0]!, o));
-    for (let i = 0; i < 2; i++) out.push(tile(x + i * ((w - gap) / 2 + gap), y + h1 + gap, (w - gap) / 2, h - h1 - gap, cells[i + 1]!, o));
-  } else {
-    for (let i = 0; i < 4; i++)
-      out.push(
-        tile(x + (i % 2) * ((w - gap) / 2 + gap), y + Math.floor(i / 2) * ((h - gap) / 2 + gap), (w - gap) / 2, (h - gap) / 2, cells[i]!, o),
-      );
-  }
-  return out.join('');
-}
-
-/** Довгий рядок — менший кегль (ширина знака Manrope 800 ≈ 0.6 кегля). */
-const fit = (s: string, max: number, width: number) => Math.min(max, Math.floor(width / (Math.max(s.length, 1) * 0.6)));
-
-export function roomPostcardSvg(
-  ratio: ShareRatio,
-  live: readonly PostcardCell[],
-  first: PostcardCell | null,
-  text: PostcardText,
-  logo: PostcardImage | null,
-  /** `<style>` з вбудованим Manrope (`shareFontStyle`). */
-  fontStyle = '',
-): string {
-  clipN = 0;
-  const { w, h } = SHARE_SIZE[ratio];
+/** Рама й екрани. Екрани завжди горизонтальні: 2 - у сторіс один над одним, у квадраті поруч; 3 - широкий і два; 4 - 2×2. */
+export function roomCardLayout(ratio: ShareRatio, count: number): RoomCardLayout {
   const st = ratio === 'story';
-  const cx = w / 2;
-  const isLive = live.length > 0;
-  const t0 = st ? 250 : 70;
-  const fsT = Math.min(fit(text.title[0], st ? 110 : 84, w - 120), fit(text.title[1], st ? 110 : 84, w - 120));
-  let b = `<rect width="${w}" height="${h}" fill="${BG}"/>${bursts(w, h, st ? 1 : 0.7)}`;
-  b += chip(cx, t0, text.chip, isLive);
-  b += `<text x="${cx}" y="${t0 + 68 + fsT * 1.25}" text-anchor="middle" font-size="${fsT}" font-weight="800" fill="#ECECEF">${esc(text.title[0])}</text>
-<text x="${cx}" y="${t0 + 68 + fsT * 2.35}" text-anchor="middle" font-size="${fsT}" font-weight="800" fill="${Y}">${esc(text.title[1])}</text>`;
-  const subY = t0 + 68 + fsT * 2.35 + (st ? 90 : 62);
-  const subFs = fit(text.sub, st ? 40 : 32, w - 120);
-  b += `<text x="${cx}" y="${subY}" text-anchor="middle" font-size="${subFs}" font-weight="600" fill="#B4B4BC">${esc(text.sub)}</text>`;
-  const cardY = subY + (st ? 70 : 36);
-  const cardH = st ? 700 : 330;
-  const cardX = st ? 70 : 150;
-  const cardW = w - 2 * cardX;
-  b += `<g transform="rotate(${isLive ? 0 : -2} ${cx} ${cardY + cardH / 2})"><rect x="${cardX - 20}" y="${cardY - 20}" width="${cardW + 40}" height="${cardH + 40}" rx="34" fill="#ECECEF"/>`;
-  if (isLive) {
-    b += grid(cardX, cardY, cardW, cardH, live.slice(0, 4), 14, { fs: st ? 32 : 24, r: 14, label: true, liveTag: text.liveTag });
+  const n = Math.max(1, Math.min(4, count));
+  const cap = st ? 82 : 60;
+  const p = st ? 30 : 24;
+  const low = !st && n === 2;
+  const frame: Box = st
+    ? { x: 80, y: 668, w: 920, h: n === 1 ? 740 : n === 4 ? 800 : 880 }
+    : n === 2
+      ? { x: 60, y: 330, w: 960, h: 480 }
+      : n === 3
+        ? { x: 150, y: 240, w: 780, h: 680 }
+        : { x: 90, y: 240, w: 900, h: 680 };
+  const rows = n === 1 ? [1] : n === 2 ? (st ? [1, 1] : [2]) : n === 3 ? [1, 2] : [2, 2];
+  const inner = { x: frame.x + p, y: frame.y + p, w: frame.w - 2 * p, h: frame.h - p - 6 };
+  const free = inner.h - cap * rows.length;
+  const wide = Math.min(free, inner.w / SCENE_ASPECT);
+  const heights = n === 3 ? [wide, free - wide] : rows.map(() => free / rows.length);
+  const screens: Box[] = [];
+  let y = inner.y;
+  rows.forEach((cols, i) => {
+    const w = (inner.w - p * (cols - 1)) / cols;
+    for (let j = 0; j < cols; j++) screens.push({ x: inner.x + j * (w + p), y, w, h: heights[i]! });
+    y += heights[i]! + cap;
+  });
+  return { frame, screens, cap, titleY: st ? 470 : low ? 170 : 104, lineY: st ? 560 : low ? 240 : 170 };
+}
+
+export function roomPostcardSvg(ratio: ShareRatio, windows: readonly PostcardWindow[], first: CardScene | null, text: PostcardText, assets: CardAssets): string {
+  const st = ratio === 'story';
+  const uid = uidMaker();
+  const live = windows.length > 0;
+  const cells = live ? windows.slice(0, 4) : [{ city: '', flag: undefined, image: first?.image, unit: first?.unit }];
+  const L = roomCardLayout(ratio, cells.length);
+  const F = L.frame;
+  let g = '';
+  if (live) {
+    g += centered(L.titleY, text.title, st ? 920 : 690, st ? 88 : 68, 30) + centered(L.lineY, text.line, st ? 920 : 690, st ? 60 : 44, 24, CARD.yellow);
   } else {
-    b += tile(cardX, cardY, cardW, cardH, first ?? { city: '' }, { fs: 0, r: 16, label: false });
-    // Тінь під текстом зліва, щоб «31.12» читалося на будь-якій сцені.
-    b += `<rect x="${cardX}" y="${cardY}" width="${cardW * 0.75}" height="${cardH * 0.62}" fill="url(#shadeL)"/>`;
-    if (text.date)
-      b += `<text x="${cardX + 56}" y="${cardY + (st ? 150 : 110)}" font-size="${st ? 120 : 84}" font-weight="800" fill="${Y}">${esc(text.date)}</text>`;
-    if (text.firstLine)
-      b += `<text x="${cardX + 60}" y="${cardY + (st ? 210 : 156)}" font-size="${fit(text.firstLine, st ? 38 : 28, cardW - 120)}" font-weight="700" fill="#fff">${esc(text.firstLine)}</text>`;
+    // Запрошення: два рядки одного кегля й дрібний рядок під ними.
+    const size = Math.min(...[text.title, text.line].map((s) => fitText(s, st ? 920 : 690, st ? 84 : 56, 30).size));
+    const y = st ? 424 : 80;
+    g += centered(y, text.title, 1000, size, size) + centered(y + size * 1.12, text.line, 1000, size, size, CARD.yellow);
+    if (text.sub) {
+      const f = fitText(text.sub, st ? 920 : 860, st ? 34 : 26, 18, 700);
+      g += label(540, st ? 584 : 190, f.text, f.size, { weight: 700, fill: '#B4B4BC', anchor: 'middle' });
+    }
   }
-  b += `</g>`;
-  const footY = cardY + cardH + (st ? 140 : 70);
-  const foot = `${text.footLead} ${text.host}`;
-  b += `<text x="${cx}" y="${footY}" text-anchor="middle" font-size="${fit(foot, st ? 50 : 38, w - 120)}" font-weight="700" fill="#ECECEF">${esc(text.footLead)} <tspan fill="${Y}">${esc(text.host)}</tspan></text>`;
-  const ls = st ? 1 : 0.8;
-  if (logo) b += `<image href="${logo.uri}" x="${st ? 90 : 60}" y="${st ? footY + 90 : h - 130}" width="${330 * ls}" height="${95 * ls}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${SHARE_FONT_FAMILY}">
-${fontStyle}<defs><g id="bf"><circle r="15" fill="none" stroke="currentColor" stroke-width="13" stroke-dasharray="1.4 6.5"/><circle r="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 6.7"/><circle r="2.6" fill="currentColor"/></g>
-<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></linearGradient>
-<linearGradient id="shadeL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
-${b}</svg>`;
+  const fill = uid();
+  g += rectGlow(uid, F.x - 4, F.y + 4, F.w + 8, F.h + 8, '#5b57c8', 0.45, 26);
+  g += `<linearGradient id="${fill}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF6EA"/><stop offset="1" stop-color="#DDD3BD"/></linearGradient><rect x="${F.x}" y="${F.y}" width="${F.w}" height="${F.h}" rx="24" fill="url(#${fill})" data-room-frame=""/>`;
+  L.screens.forEach((b, i) => {
+    const c = cells[i]!;
+    g += `<rect x="${n1(b.x - 5)}" y="${n1(b.y - 5)}" width="${n1(b.w + 10)}" height="${n1(b.h + 10)}" rx="8" fill="#BDB196"/>${sceneArt(uid, c, b.x, b.y, b.w, b.h, 4)}`;
+    // Відблиск скла.
+    g += `<path d="M${n1(b.x)} ${n1(b.y + b.h * 0.5)}L${n1(b.x + b.w * 0.34)} ${n1(b.y)}h${n1(b.w * 0.1)}L${n1(b.x)} ${n1(b.y + b.h * 0.66)}Z" fill="#fff" opacity=".055"/>`;
+    const cx = b.x + b.w / 2;
+    const y = b.y + b.h + L.cap * 0.5 + (st ? 15 : 12);
+    const size = st ? 42 : 34;
+    if (live) g += `<g data-room-window="${esc(c.city)}">${placeName(cx, y, c.city, c.flag, b.w - 20, size, 20, CARD.dark, 'before')}</g>`;
+    else if (text.caption) {
+      const f = fitText(text.caption, b.w - 20, size, 20);
+      g += label(cx, y, f.text, f.size, { fill: CARD.dark, anchor: 'middle' });
+    }
+  });
+  g += garland(uid, F.x - 40, F.x + F.w + 40, F.y - (st ? 34 : 22), st);
+  return cardSvg(ratio, assets, g + footer(ratio, assets, 12));
 }

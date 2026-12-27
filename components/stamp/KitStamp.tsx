@@ -21,12 +21,17 @@ const TOP: Record<Locale, string> = { uk: 'НОВИЙ РІК 2027', en: 'NEW YEA
 
 export const kitStampIcon = (unit: string): string => sceneUrl(`/scenes/${unit.replace(/@/g, '-')}-stamp.svg?v=${KIT_STAMPS[unit]?.v ?? ''}`);
 
+/** Написи печатки мовою `locale`; одиниці немає - лише верхній. */
+export function kitStampCaptions(unit: string | undefined, locale: Locale): { top: string; bottom: string; bottomSize: number; bottomSpacing: number } {
+  const low = (unit ? KIT_STAMPS[unit]?.[locale] : undefined) ?? '';
+  const [bottom, bottomSize, bottomSpacing] = typeof low === 'string' ? ([low, 10, 1] as const) : low;
+  return { top: TOP[locale], bottom, bottomSize, bottomSpacing };
+}
+
 export function KitStamp({ unit, locale = SITE_LOCALE }: { unit: string; locale?: Locale }) {
   const id = `ks${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const entry = KIT_STAMPS[unit];
-  if (!entry) return null;
-  const low = entry[locale];
-  const [text, size, spacing] = typeof low === 'string' ? ([low, 10, 1] as const) : low;
+  if (!KIT_STAMPS[unit]) return null;
+  const { top, bottom, bottomSize, bottomSpacing } = kitStampCaptions(unit, locale);
   return (
     <svg viewBox="0 0 130 130" width="100%" height="100%" aria-hidden="true" focusable="false" data-kit-stamp={unit} className="text-highlight">
       <defs>
@@ -44,12 +49,12 @@ export function KitStamp({ unit, locale = SITE_LOCALE }: { unit: string; locale?
           <g fill="currentColor" stroke="none" fontWeight="700">
             <text fontSize="10" letterSpacing="1">
               <textPath href={`#${id}t`} startOffset="50%" textAnchor="middle">
-                {TOP[locale]}
+                {top}
               </textPath>
             </text>
-            <text fontSize={size} letterSpacing={spacing}>
+            <text fontSize={bottomSize} letterSpacing={bottomSpacing}>
               <textPath href={`#${id}b`} startOffset="50%" textAnchor="middle">
-                {text}
+                {bottom}
               </textPath>
             </text>
             <circle cx="14.5" cy="65" r="1.8" />

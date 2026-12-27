@@ -71,7 +71,7 @@ function RouteShare({ data }: { data: ShareSummary }) {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   return (
     <ShareContent
-      data={{ place: data.route, time: '', url: `${origin}${withBasePath('/')}` }}
+      url={`${origin}${withBasePath('/')}`}
       svgFor={svgFor}
       shareText={t('shareText', { countries: data.stats[1]?.value ?? '', continents: data.stats[2]?.value ?? '' })}
       previewAlt={t('previewAlt', { route: data.route })}
@@ -90,7 +90,7 @@ function PassportCardShare({ data }: { data: ShareSummary }) {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   return (
     <ShareContent
-      data={{ place: data.route, time: '', url: `${origin}${withBasePath('/')}` }}
+      url={`${origin}${withBasePath('/')}`}
       svgFor={svgFor}
       shareText={t('shareText', { countries: data.stats[1]?.value ?? '', continents: data.stats[2]?.value ?? '' })}
       previewAlt={t('previewAltPassport', { cities: data.rows.map((r) => r.city).join(', ') })}

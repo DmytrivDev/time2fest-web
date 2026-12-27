@@ -17,6 +17,9 @@ function graphemes(s: string): string[] {
   return Seg ? [...new Seg(undefined, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment) : [...s];
 }
 
+/** Чи є знак у шрифті картинок. */
+export const hasGlyph = (c: string): boolean => TABLE['800']?.[c] !== undefined;
+
 /** Ширина рядка в пікселях для кегля `size` (з трекінгом `spacing` px між знаками). */
 export function textWidth(s: string, size: number, weight: ShareWeight = 800, spacing = 0): number {
   const t = TABLE[String(weight)] ?? {};
