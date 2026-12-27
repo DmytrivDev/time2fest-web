@@ -8,7 +8,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { ProgressBar } from '@/components/primitives/ProgressBar';
 import type { Round } from '@/lib/games/pick';
 import { bestKey, defaults, readBest, readSettings, saveBest, verdict, writeSettings, type Choices, type Settings } from '@/lib/games/store';
-import { GAME_IDS, type GameId, type Level } from '@/lib/games/types';
+import { GAME_IDS, gamePath, type GameId, type Level } from '@/lib/games/types';
 import { useGameT } from './GameTexts';
 import s from './games.module.css';
 
@@ -324,7 +324,7 @@ function Result({ game, rounds, record, onAgain, onSettings }: { game: GameId; r
       <ul className={s.more}>
         {GAME_IDS.filter((id) => id !== game).map((id) => (
           <li key={id}>
-            <NextLink href={`/games/${id}/`} className="t2f-focus">
+            <NextLink href={gamePath(id)} className="t2f-focus">
               {names(id)}
             </NextLink>
           </li>

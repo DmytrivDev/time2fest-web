@@ -264,12 +264,12 @@ describe('документи', () => {
 });
 
 describe('список дозволених сторінок', () => {
-  it('24 види сторінок: 13 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога»), 10 закритих (вхід, реєстрація, кабінет, графік, чужий графік, паспорт, режим вечірки, сторінка подарунка, запрошення стрімера, заявка стримера) і сторінка кожної країни', () => {
+  it('29 видів сторінок: 18 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога», «Ігри» й чотири гри), 10 закритих (вхід, реєстрація, кабінет, графік, чужий графік, паспорт, режим вечірки, сторінка подарунка, запрошення стрімера, заявка стримера) і сторінка кожної країни', () => {
     const allowed = routes.allowedRoutes();
     // SPEC-24: країна з одним поясом — одна сторінка; з кількома — сторінка кожного поясу/регіону, основи (301) у збірці немає.
     const models = countryPageModels();
     const pageCount = models.reduce((n, m) => n + m.pages.length, 0) + Object.keys(COUNTRY_EXTRAS).length - models.length;
-    expect(allowed).toHaveLength(24 + pageCount);
+    expect(allowed).toHaveLength(29 + pageCount);
     expect(allowed).toContain('/country/japan/');
     expect(allowed).not.toContain('/country/australia/');
     expect(allowed).toContain('/country/australia/sydney/');

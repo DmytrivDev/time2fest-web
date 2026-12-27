@@ -6,6 +6,8 @@ export type Level = (typeof LEVELS)[number];
 
 export const GAME_IDS = ['scene', 'order', 'temperature', 'weather'] as const;
 export type GameId = (typeof GAME_IDS)[number];
+/** Адреса гри. Слово `order` окремим сегментом зайняте: так перевірка збірки ловить сторінки замовлень. */
+export const gamePath = (id: GameId): string => `/games/${id === 'order' ? 'new-year-order' : id}/`;
 
 export type Continent = 'AF' | 'AS' | 'EU' | 'NA' | 'SA' | 'OC' | 'AN';
 

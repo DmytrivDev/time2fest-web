@@ -4,7 +4,8 @@ import es from '@/content/games/texts/es.json';
 import fr from '@/content/games/texts/fr.json';
 import uk from '@/content/games/texts/uk.json';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
-import type { GameId } from './types';
+import { packUnits } from './pack';
+import { gamePath, type GameId } from './types';
 import { gameUnits } from './units';
 
 const TEXTS = { en, uk, es, fr } as const;
@@ -18,9 +19,11 @@ export function hubPage() {
 
 export function gamePage(game: GameId) {
   const all = TEXTS[SITE_LOCALE];
+  const units = gameUnits(SITE_LOCALE);
   return {
     texts: { common: all.common, names: all.names, about: { [game]: all.about[game] }, unavailable: all.unavailable, [game]: all[game] },
-    units: gameUnits(SITE_LOCALE),
-    crumb: { name: all.names[game], path: `/games/${game}/`, parent: hubCrumb },
+    units,
+    packed: packUnits(units),
+    crumb: { name: all.names[game], path: gamePath(game), parent: hubCrumb },
   };
 }

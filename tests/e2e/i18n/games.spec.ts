@@ -53,7 +53,7 @@ for (const l of LOCALES.filter((x) => x === 'en' || x === 'uk')) {
       await page.goto(at(l, '/games/'));
       const cards = page.locator('[data-game-card]');
       await expect(cards).toHaveCount(4);
-      expect(await cards.evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname))).toEqual(['scene', 'order', 'temperature', 'weather'].map((g) => at(l, `/games/${g}/`)));
+      expect(await cards.evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname))).toEqual(['scene', 'new-year-order', 'temperature', 'weather'].map((g) => at(l, `/games/${g}/`)));
     });
 
     test('«Вгадай сцену»: 4 варіанти', async ({ page }) => {
@@ -88,7 +88,7 @@ for (const l of LOCALES.filter((x) => x === 'en' || x === 'uk')) {
     });
 
     test('«Розстав за Новим роком»: обмін дотиком і перетягуванням, гра до кінця', async ({ page }) => {
-      await begin(page, at(l, '/games/order/'), [[1, 1]]);
+      await begin(page, at(l, '/games/new-year-order/'), [[1, 1]]);
       const cards = page.locator('[data-card]');
       const order = () => cards.evaluateAll((all) => all.map((c) => (c as HTMLElement).dataset.card));
       const [a, b, c, d] = await order();

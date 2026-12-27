@@ -7,6 +7,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { orderPoints, orderRounds, swap, type OrderQuestion } from '@/lib/games/order';
+import { unpackUnits } from '@/lib/games/pack';
 import { unitName, type GameUnit } from '@/lib/games/types';
 import { GameShell, type QuestionProps } from './GameShell';
 import { useGameT } from './GameTexts';
@@ -17,7 +18,8 @@ import s from './order.module.css';
 const CHOICES = { size: [4, 2, 8], level: ['all', 'easy', 'medium', 'hard'], count: [8, 16], direction: ['ltr', 'rtl'] } as const;
 
 /** «Розстав за Новим роком». */
-export function OrderGame({ units, art }: { units: GameUnit[]; art: ReactNode }) {
+export function OrderGame({ packed, art }: { packed: string; art: ReactNode }) {
+  const units = unpackUnits(packed);
   const c = useGameT('common');
   const t = useGameT('order');
   return (

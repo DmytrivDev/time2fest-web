@@ -7,6 +7,7 @@ import { Flag, roundFlagSrc } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { narrowed, sceneRounds, typingPoints, type SceneQuestion } from '@/lib/games/scene';
 import type { SearchRow } from '@/lib/games/search';
+import { unpackUnits } from '@/lib/games/pack';
 import { sceneName, type GameUnit } from '@/lib/games/types';
 import { utcLabel } from '@/lib/i18n/time';
 import { GameShell, type QuestionProps } from './GameShell';
@@ -20,7 +21,8 @@ const CHOICES = { mode: ['options', 'typing'], level: ['all', 'easy', 'medium', 
 type Props = QuestionProps<SceneQuestion, typeof CHOICES>;
 
 /** «Вгадай сцену». */
-export function SceneGame({ units, art }: { units: GameUnit[]; art: ReactNode }) {
+export function SceneGame({ packed, art }: { packed: string; art: ReactNode }) {
+  const units = unpackUnits(packed);
   const c = useGameT('common');
   const t = useGameT('scene');
   return (

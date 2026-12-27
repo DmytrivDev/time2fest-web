@@ -83,7 +83,7 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   help: '/help/',
   games: '/games/',
   gamesScene: '/games/scene/',
-  gamesOrder: '/games/order/',
+  gamesOrder: '/games/new-year-order/',
   gamesTemperature: '/games/temperature/',
   gamesWeather: '/games/weather/',
   passport: '/passport/',

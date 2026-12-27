@@ -13,13 +13,13 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 export default function Page() {
-  const { texts, units, crumb } = gamePage('temperature');
+  const { texts, units, packed, crumb } = gamePage('temperature');
   return (
     <>
       <SiteJsonLd page="gamesTemperature" crumb={crumb} />
       <SiteFrame page="gamesTemperature">
         <GameTexts messages={texts}>
-          <TemperatureGame units={units} art={<GameArt game="temperature" units={units} eager />} />
+          <TemperatureGame packed={packed} art={<GameArt game="temperature" units={units} eager />} />
         </GameTexts>
       </SiteFrame>
     </>

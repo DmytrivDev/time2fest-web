@@ -6,7 +6,8 @@ import { Button } from '@/components/primitives/Button';
 import { Icon } from '@/components/primitives/Icon';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { loadWeather } from '@/lib/games/liveWeather';
-import { unitName, type GameUnit } from '@/lib/games/types';
+import { unpackUnits } from '@/lib/games/pack';
+import { unitName } from '@/lib/games/types';
 import { shownTemp, TEMP_RANGE, temperaturePoints, temperatureRounds, withHints, withWeather, type WeatherQuestion } from '@/lib/games/weather';
 import { formatTemp, usesFahrenheit } from '@/lib/weather/useWeather';
 import { GameShell, type QuestionProps } from './GameShell';
@@ -20,7 +21,8 @@ import s from './weather.module.css';
 const CHOICES = { unit: ['c', 'f'], level: ['all', 'easy', 'medium', 'hard'], count: [16, 8, 'all'] } as const;
 
 /** «Вгадай температуру». */
-export function TemperatureGame({ units, art }: { units: GameUnit[]; art: ReactNode }) {
+export function TemperatureGame({ packed, art }: { packed: string; art: ReactNode }) {
+  const units = unpackUnits(packed);
   const c = useGameT('common');
   const t = useGameT('temperature');
   return (

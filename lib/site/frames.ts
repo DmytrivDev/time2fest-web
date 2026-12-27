@@ -35,7 +35,7 @@ export const PREFEST_FRAMES = {
   help: { current: 'help', page: 'S-PL-HELP' },
   games: { page: 'S-GAMES', langPath: '/games/' },
   gamesScene: { page: 'S-GAMES-SCENE', langPath: '/games/scene/' },
-  gamesOrder: { page: 'S-GAMES-ORDER', langPath: '/games/order/' },
+  gamesOrder: { page: 'S-GAMES-ORDER', langPath: '/games/new-year-order/' },
   gamesTemperature: { page: 'S-GAMES-TEMPERATURE', langPath: '/games/temperature/' },
   gamesWeather: { page: 'S-GAMES-WEATHER', langPath: '/games/weather/' },
   notFound: { page: 'S-PL-404', langPath: '/' },

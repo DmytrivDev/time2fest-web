@@ -1,6 +1,6 @@
 import NextLink from 'next/link';
 import { Icon } from '@/components/primitives/Icon';
-import { GAME_IDS, type GameUnit } from '@/lib/games/types';
+import { GAME_IDS, gamePath, type GameUnit } from '@/lib/games/types';
 import { GameArt } from './GameArt';
 import s from './hub.module.css';
 
@@ -19,7 +19,7 @@ export function GamesHub({ texts, units }: { texts: HubTexts; units: readonly Ga
       <ul className={s.cards}>
         {GAME_IDS.map((id, i) => (
           <li key={id}>
-            <NextLink href={`/games/${id}/`} className={`t2f-focus ${s.card}`} data-game-card={id}>
+            <NextLink href={gamePath(id)} className={`t2f-focus ${s.card}`} data-game-card={id}>
               <GameArt game={id} units={units} eager={i < 2} />
               <span className={s.text}>
                 <span className={s.name}>{texts.names[id]}</span>

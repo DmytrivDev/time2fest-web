@@ -7,7 +7,8 @@ import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { loadWeather } from '@/lib/games/liveWeather';
 import { readSettings } from '@/lib/games/store';
-import { unitName, type GameUnit } from '@/lib/games/types';
+import { unpackUnits } from '@/lib/games/pack';
+import { unitName } from '@/lib/games/types';
 import { SKIES, skyOf, weatherRounds, withHints, withWeather, type Sky, type WeatherQuestion } from '@/lib/games/weather';
 import { runWeatherFx } from '@/lib/weather/fx';
 import type { WeatherKind } from '@/lib/weather/kinds';
@@ -24,7 +25,8 @@ const CHOICES = { level: ['all', 'easy', 'medium', 'hard'], count: [8, 16] } as 
 const SKY_ICON: Record<Sky, WeatherKind> = { rain: 'rain', snow: 'snow', dry: 'partly' };
 
 /** «Вгадай погоду». */
-export function WeatherGame({ units, art }: { units: GameUnit[]; art: ReactNode }) {
+export function WeatherGame({ packed, art }: { packed: string; art: ReactNode }) {
+  const units = unpackUnits(packed);
   const c = useGameT('common');
   return (
     <GameShell
