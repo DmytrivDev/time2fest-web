@@ -88,7 +88,7 @@
     "sizeSummary": "{count, plural, one {# pays} many {# de pays} other {# pays}} à chaque fois",
     "direction": "Sens",
     "directions": { "ltr": "De gauche à droite", "rtl": "De droite à gauche" },
-    "question": "Où le Nouvel An arrive-t-il en premier ?",
+    "question": "Qui fête le Nouvel An en premier ?",
     "first": "Premier",
     "last": "Dernier",
     "help": "Fais glisser une carte ou touches-en deux pour les échanger",
