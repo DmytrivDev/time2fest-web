@@ -56,7 +56,7 @@ const WORDS: Record<ConsentMailLocale, Words> = {
     pre: 'Через 15 хвилин північ. Дивись святкування наживо.',
     kicker: 'Нагадування',
     h1: 'Новий рік уже на порозі',
-    lead: 'Через 15 хвилин північ у країнах із твого списку. Заходь на Time2Fest — дивись святкування наживо, пиши в чат і зустрічай Новий рік разом із ними.',
+    lead: 'Через 15 хвилин північ у країнах із твого списку. Заходь на Time2Fest - дивись святкування наживо, пиши в чат і зустрічай Новий рік разом із ними.',
     at: 'Північ о',
     plateTop: 'Північ через',
     plateBig: '15 хв',
@@ -108,7 +108,7 @@ const WORDS: Record<ConsentMailLocale, Words> = {
     inMin: 'dans 15 minutes',
     open: 'Ouvrir la salle du pays',
     why: 'Tu reçois ce message car tu as activé les rappels par e-mail dans ton compte Time2Fest.',
-    off: 'Se désabonner des rappels',
+    off: 'Se désabonner des rappels ',
     manage: 'Réglages des e-mails',
   },
 };
