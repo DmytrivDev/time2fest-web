@@ -74,8 +74,7 @@ describe('підпис (10)', () => {
   it('один пояс — країна; кілька — місто або регіон', () => {
     expect(stampPlace(data, ev('bangkok').id)).toEqual({ title: 'Таїланд', country: 'Таїланд', solo: true });
     expect(stampPlace(data, ev('kiritimati').id)).toMatchObject({ title: 'Кірітіматі', solo: false });
-    expect(stampPlace(data, ev('detroit').id)).toMatchObject({ country: 'США', solo: false });
-    expect(stampPlace(data, ev('detroit').id)!.title).not.toBe('США');
+    expect(stampPlace(data, ev('detroit').id)).toMatchObject({ title: 'Детройт', country: 'США', solo: false });
   });
 });
 
