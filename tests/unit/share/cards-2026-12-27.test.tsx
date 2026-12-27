@@ -2,7 +2,7 @@
  * Картки «Поділитися» штампом і кімнатою (рішення власника 2026-12-27, пункти 7 і 14): найдовші назви країн і міст 4 мовами
  * влазять цілими; екрани кімнати горизонтальні за 1-4 вікон; без ніка поля «Мандрівник» немає; заголовок - країна чи місто.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shareWindowSpec } from '@/components/stamp/Share';
@@ -13,6 +13,8 @@ import { roomCardLayout, roomPostcardSvg } from '@/lib/room/roomPostcard';
 import { kitUnitOfEvent } from '@/lib/scene/kitScene';
 import { kitStampCaptions, KIT_STAMPS } from '@/components/stamp/KitStamp';
 import { hasGlyph, textWidth } from '@/lib/share/textFit';
+import { PUBLIC_ENTRIES } from '@/scripts/prelaunch/routes.mjs';
+import { CARD_BG_SRC } from '@/lib/share/cardArt';
 import { alpha3 } from '@/lib/stamp/alpha3';
 import { stampCardSvg, type StampCardData } from '@/lib/stamp/stampCard';
 import { stampHeading } from '@/lib/stamp/stampHeading';
@@ -208,6 +210,13 @@ describe('картка кімнати', () => {
       for (const w of windows(n)) expect(ls.map((x) => x.text)).toContain(w.city);
       // Safari: розмиття у SVG-картинці ненадійне.
       expect(svg).not.toMatch(/feGaussianBlur|mix-blend-mode/);
+    }
+  });
+
+  it('тло картки їде й у передстартову збірку (вона копіює лише названі теки public/)', () => {
+    for (const src of Object.values(CARD_BG_SRC)) {
+      expect(existsSync(`public${src}`)).toBe(true);
+      expect(PUBLIC_ENTRIES).toContain(src.split('/')[1]);
     }
   });
 
