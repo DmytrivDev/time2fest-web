@@ -8094,7 +8094,22 @@
             ]
           }
         },
+        "channelFacts": {
+          "optional": false,
+          "type": {
+            "union": [
+              "null",
+              "{\"props\":{\"country\":{\"optional\":false,\"type\":{\"union\":[\"null\",\"string\"]}},\"since\":{\"optional\":false,\"type\":{\"union\":[\"null\",\"string\"]}},\"subscribers\":{\"optional\":false,\"type\":{\"union\":[\"null\",\"number\"]}}}}"
+            ]
+          }
+        },
         "country": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "countryIso": {
           "optional": false,
           "type": {
             "text": "string"
@@ -8158,6 +8173,15 @@
           "optional": false,
           "type": {
             "text": "string"
+          }
+        },
+        "viewers": {
+          "optional": false,
+          "type": {
+            "union": [
+              "null",
+              "number"
+            ]
           }
         }
       }
