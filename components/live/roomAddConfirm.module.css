@@ -30,8 +30,7 @@
   font-size: 12px;
   font-weight: 600;
   text-align: right;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  text-wrap: balance;
 }
 .tiles {
   display: flex;
