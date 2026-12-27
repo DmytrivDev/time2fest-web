@@ -1,0 +1,59 @@
+{
+  "_about": "Рівні ігор (одні на всі ігри). Ключ - одиниця «країна + пояс»: JP - країна, RU@utc+0700 - інший пояс країни, US@utc-0600@texas - регіон США. Щоб перенести одиницю, перестав ключ в інший список; назви - у docs/site/games.md. Кожна одиниця має бути рівно в одному списку (тест tests/unit/games).",
+  "easy": [
+    "FR", "GB", "IT", "VA", "US", "US@utc-0500@capital-region", "US@utc-0800", "US@utc-1000", "CA", "MX",
+    "CU", "BR", "AR", "PE", "CL@utc-0500", "AU", "NZ", "JP", "KR", "CN",
+    "HK", "SG", "MY", "TH", "KH", "IN", "AE", "JO", "TR", "IL",
+    "EG", "ZA", "RU", "UA", "GR", "ES", "PT", "DE", "NL", "BE",
+    "DK", "NO", "IS", "CZ", "PL", "HU"
+  ],
+  "medium": [
+    "SE", "FI", "CH", "AT", "IE", "RO", "BG", "RS", "HR", "SI",
+    "SK", "EE", "LV", "LT", "BY", "MD", "AL", "BA", "MK", "ME",
+    "LU", "MC", "MT", "CY", "AD", "LI", "SM", "GI", "GL", "GE",
+    "AM", "AZ", "KZ", "UZ", "KG", "TM", "MA", "TN", "DZ", "LY",
+    "SD", "SN", "GH", "NG", "KE", "ET", "TZ", "UG", "RW", "MG",
+    "NA", "ZM", "ZW", "BW", "MU", "SC", "SA", "QA", "KW", "BH",
+    "OM", "IR", "IQ", "SY", "LB", "AF", "PK", "NP", "LK", "BD",
+    "BT", "MM", "LA", "VN", "PH", "ID", "ID@utc+0800", "TW", "MO", "KP",
+    "MN", "MV", "CO", "VE", "EC", "EC@utc-0600", "BO", "CL", "PY", "UY",
+    "PA", "CR", "GT", "NI", "SV", "DO", "JM", "BS", "PR", "FJ",
+    "AU@utc+1000", "AU@utc+0800", "AU@utc+1030", "CA@utc-0700", "CA@utc-0600", "CA@utc-0400", "US@utc-0500@new-england", "US@utc-0500@southeast", "US@utc-0500@great-lakes", "US@utc-0600",
+    "US@utc-0600@texas", "US@utc-0600@deep-south", "US@utc-0600@great-plains", "US@utc-0700", "US@utc-0700@desert-southwest", "US@utc-0800@pacific-northwest", "US@utc-0900", "MX@utc-0500", "MX@utc-0800", "ES@utc+0000",
+    "PT@utc-0100", "RU@utc+0200", "RU@utc+1000"
+  ],
+  "hard": [
+    "AG", "AI", "AO", "AS", "AU@utc+0930", "AU@utc+0845", "AW", "AX", "BB", "BF",
+    "BI", "BJ", "BL", "BM", "BN", "BQ", "BR@utc-0200", "BR@utc-0400", "BR@utc-0500", "BZ",
+    "CA@utc-0330", "CC", "CD@utc+0200", "CD", "CF", "CG", "CI", "CK", "CM", "CV",
+    "CW", "CX", "DJ", "DM", "EH", "ER", "FK", "FM", "FM@utc+1000", "FO",
+    "GA", "GD", "GF", "GG", "GL@utc+0000", "GL@utc-0400", "GM", "GN", "GP", "GQ",
+    "GS", "GU", "GW", "GY", "HN", "HT", "ID@utc+0900", "IM", "IO", "JE",
+    "KI@utc+1400", "KI@utc+1300", "KI", "KM", "KN", "KY", "LC", "LR", "LS", "MF",
+    "MH", "ML", "MN@utc+0700", "MP", "MQ", "MR", "MS", "MW", "MX@utc-0700", "MZ",
+    "NC", "NE", "NF", "NR", "NU", "NZ@utc+1345", "PF@utc-0900", "PF@utc-0930", "PF", "PG@utc+1100",
+    "PG", "PM", "PN", "PS", "PW", "RE", "RU@utc+1200", "RU@utc+1100", "RU@utc+0900", "RU@utc+0800",
+    "RU@utc+0700", "RU@utc+0600", "RU@utc+0500", "RU@utc+0400", "SB", "SH", "SJ", "SL", "SO", "SR",
+    "SS", "ST", "SX", "SZ", "TC", "TD", "TF", "TG", "TJ", "TK",
+    "TL", "TO", "TT", "TV", "UM", "UM@utc-1200", "VC", "VG", "VI", "VU",
+    "WF", "WS", "YE", "YT"
+  ],
+  "_sceneSkip": "Одиниці, яких немає в грі «Вгадай сцену», і чому.",
+  "sceneSkip": {
+    "IL": "сцена з Куполом Скелі: спірна відповідь «Ізраїль чи Палестина»",
+    "AI": "просто тропічний пляж",
+    "CX": "просто тропічний берег",
+    "TK": "просто пальми на атолі",
+    "KI@utc+1300": "просто пляж з черепахою",
+    "KI@utc+1400": "просто пляж з пальмами",
+    "NZ@utc+1345": "просто узбережжя з хатинками",
+    "NF": "просто узбережжя з хатинками",
+    "PF@utc-0900": "острів і церква без виразної прикмети"
+  },
+  "_sceneCity": "На сцені намальовано інше місто, ніж головне місто поясу: назва для гри «Вгадай сцену».",
+  "sceneCity": {
+    "US@utc-0600@deep-south": {"uk": "Новий Орлеан", "en": "New Orleans", "es": "Nueva Orleans", "fr": "La Nouvelle-Orléans"},
+    "CA@utc-0600": {"uk": "Калгарі", "en": "Calgary", "es": "Calgary", "fr": "Calgary"},
+    "ID@utc+0800": {"uk": "Балі", "en": "Bali", "es": "Bali", "fr": "Bali"}
+  }
+}

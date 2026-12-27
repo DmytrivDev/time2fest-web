@@ -1,0 +1,130 @@
+{
+ "_about": "Інші назви країн для пошуку в «Вгадай сцену» (усі мови разом).",
+ "countries": {
+  "US": [
+   "USA",
+   "America",
+   "United States of America",
+   "США",
+   "Америка",
+   "Сполучені Штати",
+   "EE. UU.",
+   "EEUU",
+   "Estados Unidos",
+   "États-Unis",
+   "Etats Unis"
+  ],
+  "GB": [
+   "UK",
+   "England",
+   "Britain",
+   "Англія",
+   "Британія",
+   "Inglaterra",
+   "Gran Bretaña",
+   "Angleterre",
+   "Grande-Bretagne"
+  ],
+  "AE": [
+   "UAE",
+   "Emirates",
+   "ОАЕ",
+   "Емірати",
+   "EAU",
+   "Emiratos",
+   "Émirats"
+  ],
+  "NL": [
+   "Holland",
+   "Голландія",
+   "Holanda",
+   "Hollande"
+  ],
+  "CZ": [
+   "Czech Republic",
+   "Чеська Республіка",
+   "República Checa",
+   "République tchèque"
+  ],
+  "TR": [
+   "Turkey",
+   "Türkiye",
+   "Turquía",
+   "Turquie"
+  ],
+  "MM": [
+   "Burma",
+   "Бірма",
+   "Birmania",
+   "Birmanie"
+  ],
+  "CI": [
+   "Ivory Coast",
+   "Берег Слонової Кістки",
+   "Costa de Marfil"
+  ],
+  "KR": [
+   "Korea",
+   "Корея",
+   "Corea",
+   "Corée"
+  ],
+  "KP": [
+   "Korea",
+   "Корея",
+   "Corea",
+   "Corée"
+  ],
+  "CD": [
+   "Congo",
+   "DRC",
+   "Конго",
+   "ДРК"
+  ],
+  "ZA": [
+   "South Africa",
+   "ПАР",
+   "Південна Африка",
+   "Sudáfrica",
+   "Afrique du Sud"
+  ],
+  "CF": [
+   "CAR",
+   "ЦАР"
+  ],
+  "SZ": [
+   "Swaziland",
+   "Свазіленд",
+   "Suazilandia"
+  ],
+  "CV": [
+   "Cape Verde",
+   "Кабо-Верде",
+   "Cap-Vert"
+  ],
+  "MK": [
+   "Macedonia",
+   "Македонія",
+   "Macédoine"
+  ],
+  "CN": [
+   "PRC",
+   "КНР"
+  ],
+  "VA": [
+   "Vatican",
+   "Holy See",
+   "Ватикан",
+   "Vaticano"
+  ],
+  "TL": [
+   "Timor-Leste",
+   "Тимор-Лешті"
+  ],
+  "PS": [
+   "Palestine",
+   "Палестина",
+   "Palestina"
+  ]
+ }
+}
