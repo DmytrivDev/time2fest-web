@@ -39,18 +39,15 @@ function cityName(cityId: string, locale: string): string {
   return IS_PRELAUNCH_BUILD || locale === SITE_LOCALE ? (getData().citiesById.get(cityId)?.name.uk ?? '') : '';
 }
 
-/** The place of an event in a country of several pages: the region of the United States or the city; else `''`. */
+/** The place of an event in a country of several pages: its city, as on the stamp; its region when the
+ * catalog has no city name in `locale`; else `''`. */
 function placeInCountry(event: ScheduledEvent | undefined, locale: string): string {
   const data = getData();
   const country = event && data.countriesByIso.get(event.countryIso);
   const pages = country ? countryPagesOf(data, country) : [];
   if (!event || pages.length < 2) return '';
   const region = regionOf(pageOfCity(pages, event.cityId)?.regionId);
-  if (!region) return cityName(event.cityId, locale);
-  // «New York & New Jersey» → «New York»: a region called after its main city goes by the city.
-  const name = region.names[locale as Locale] ?? region.names.en;
-  const main = cityName(region.mainCityId, locale);
-  return main && name.startsWith(main) ? main : name;
+  return cityName(event.cityId, locale) || (region?.names[locale as Locale] ?? region?.names.en ?? '');
 }
 
 const isWide = (iso: string): boolean => {

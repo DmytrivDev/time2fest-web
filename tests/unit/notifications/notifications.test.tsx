@@ -171,7 +171,7 @@ describe('місце в країнах з кількома поясами чи �
     expect(notifItemText(live('detroit'), 'es').params.city).toBe('Grandes Lagos (este) · Estados Unidos');
     expect(notifItemText(live('detroit'), 'fr').params.city).toBe('Grands Lacs (est) · États-Unis');
     const us = getData().countriesByIso.get('US')!.name.uk;
-    expect(notifItemText(live('detroit'), 'uk').params.city).toBe(`Великі озера-схід · ${us}`);
+    expect(notifItemText(live('detroit'), 'uk').params.city).toBe(`Детройт · ${us}`);
     expect(notifItemText(live('new-york'), 'uk').params.city).toBe(`Нью-Йорк · ${us}`);
     expect(notifItemText(live('detroit', { class: 'tv' }), 'en').params.place).toBe('Eastern Great Lakes · United States');
     expect(notifItemText(stamp('detroit'), 'en').params.country).toBe('Eastern Great Lakes · United States');
