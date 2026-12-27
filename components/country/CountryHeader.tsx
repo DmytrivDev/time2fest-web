@@ -12,7 +12,7 @@
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { useDragScroll } from '@/components/primitives/Carousel';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
@@ -75,9 +75,22 @@ export interface CountryHeaderProps {
   className?: string;
 }
 
-/** Довга назва поруч із чипом рейтингу (телефон): дрібніша й не довша за два рядки — рядок має сталу висоту. */
+/** Назва, що не влазить в один рядок (телефон) чи тісниться з кнопкою графіка (десктоп): дрібніша, рядок росте, не обрізається. */
 const LONG_NAME = 24;
-const longNameStyle: CSSProperties = { fontSize: '1rem', lineHeight: 1.1, display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2, overflow: 'hidden' };
+const LONG_NAME_RATED = 18;
+
+/** «У графіку · нагадаємо за 15 хв»: частини окремо - за довгої назви нагадування стає другим рядком. */
+function ScheduledText({ text }: { text: string }) {
+  const [lead, ...rest] = text.split(' · ');
+  const note = rest.join(' · ');
+  return (
+    <span className={h.schedText}>
+      <span>{lead}</span>
+      {note ? <span className={h.schedDot}> · </span> : null}
+      {note ? <span className={h.schedNote}>{note}</span> : null}
+    </span>
+  );
+}
 
 /** `short` — телефон: «★ 4,5 · №6», щоб назва країни лишалась в один рядок. */
 function RatingChip({ rating, short = false }: { rating: { score: number; place: number }; short?: boolean }) {
@@ -206,6 +219,10 @@ export function CountryHeader({
   }, [selectedZoneId]);
 
   const name = country.name.uk;
+  const shownName = displayName ?? name;
+  const long = shownName.length > LONG_NAME;
+  // Телефон, після півночі: поруч ще чіп рейтингу - місця на назву менше.
+  const longRow = shownName.length > (rating ? LONG_NAME_RATED : LONG_NAME);
   // Час «за твоїм часом»: до гідратації — заповнювач, одразу після — час глядача (не лише коли батько перемалюється).
   useViewerZoneKnown();
   const tz = timeZone ? { timeZone } : {};
@@ -257,12 +274,10 @@ export function CountryHeader({
       <div className={styles.phoneOnly}>
         <div data-dock-above="" className={h.rowWrap}>
           <div className={h.rowClip}>
-            <div data-country-row="" className={h.row}>
+            <div data-country-row="" className={cn(h.row, longRow && h.rowLong)}>
               <Flag code={country.flagCode} size="md" decorative />
               <div className={h.rowText}>
-                <p className={h.rowName} style={rating && (displayName ?? name).length > LONG_NAME ? longNameStyle : undefined}>
-                  {displayName ?? name}
-                </p>
+                <p className={h.rowName}>{shownName}</p>
                 {multi && selected ? (
                   <button
                     type="button"
@@ -270,7 +285,6 @@ export function CountryHeader({
                     aria-label={t('zonesPick', { zone: `${selected.city} · ${selected.utc}` })}
                     onClick={openZones}
                     className={cn('t2f-focus', h.zoneBtn)}
-                    style={rating ? { whiteSpace: 'nowrap' } : undefined}
                   >
                     {selected.city} · {selected.utc} · {time}
                     <Icon name="chevron-down" size={14} />
@@ -298,12 +312,13 @@ export function CountryHeader({
 
       {/* Десктоп. */}
       <div className={cn(styles.deskOnly, h.desk)}>
-        <div className={h.deskRow}>
+        <div className={cn(h.deskRow, long && h.deskLong)}>
           <Flag code={country.flagCode} size="xl" decorative />
-          <p className={h.deskName}>{displayName ?? name}</p>
-          {multi ? null : <p className={h.deskTime}>{timeLine}</p>}
-          {rating ? <RatingChip rating={rating} /> : null}
-          <span className="flex-1" />
+          <div className={h.deskText}>
+            <p className={h.deskName}>{shownName}</p>
+            {multi ? null : <p className={h.deskTime}>{timeLine}</p>}
+            {rating ? <RatingChip rating={rating} /> : null}
+          </div>
           {schedule ? (
             <button
               type="button"
@@ -311,14 +326,14 @@ export function CountryHeader({
               aria-label={schedAria}
               data-schedule-header=""
               onClick={onToggleSchedule}
-              className={cn('t2f-focus', m.sched)}
+              className={cn('t2f-focus', m.sched, h.deskSched)}
             >
               <Icon
                 name={inSchedule ? 'calendar-check' : 'calendar-add'}
                 size={18}
                 strokeWidth={inSchedule ? 2.2 : 2}
               />
-              {inSchedule ? tSched('scheduleOn') : t('addToSchedule')}
+              {inSchedule ? <ScheduledText text={tSched('scheduleOn')} /> : t('addToSchedule')}
             </button>
           ) : null}
         </div>

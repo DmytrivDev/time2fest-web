@@ -36,6 +36,7 @@ import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
 import { cn } from '@/components/primitives/cn';
 import shell from '@/app/(live)/live-shell.module.css';
 import live from '@/components/live/live.module.css';
+import h from '@/components/country/countryHeader.module.css';
 import blocks from '@/components/site/blockGap.module.css';
 import { formatClock } from '@/lib/i18n/time';
 import { utcLabel } from '@/lib/map/model';
@@ -151,7 +152,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
           {/* Трансляції на передстартовому сайті немає ніколи — на місці відео сцена відліку, крихти є. */}
           {showCountryCrumbs('countdown-scene') ? (
             <CountryPrefestCrumbs
-              className={cn(live.pad, 'pb-3')}
+              className={cn(live.pad, h.crumbs)}
               countryName={country.name.uk}
               pageTitle={mainZone ? undefined : pageTitle}
               mainPath={main?.path}
