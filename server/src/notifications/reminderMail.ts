@@ -29,7 +29,7 @@ const SEND_CHUNK = 10;
 
 export interface ReminderCountry extends CountryPages {
   /** Names by locale (uk/en/es/fr), as in the catalog. */
-  name: Readonly<Record<string, string | undefined>>;
+  name: Readonly<Record<string, string | null | undefined>>;
 }
 
 /**
@@ -38,15 +38,16 @@ export interface ReminderCountry extends CountryPages {
  */
 export function reminderCountryName(locale: string, iso: string, c: ReminderCountry): string {
   const own = c.name[locale];
-  if (own !== undefined && own !== '') return own;
-  if (locale === 'uk') return c.name.en ?? c.slug;
+  // The stored catalog keeps a missing translation as `null`, not as an absent key.
+  if (own) return own;
+  if (locale === 'uk') return c.name.en || c.slug;
   try {
     const shown = new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' }).of(iso);
     if (shown !== undefined && shown !== '') return shown;
   } catch {
     // an unknown ISO code or no ICU data: fall through to the catalog `en`
   }
-  return c.name.en ?? c.slug;
+  return c.name.en || c.slug;
 }
 
 export interface ReminderDeps {

@@ -15,6 +15,9 @@ describe('reminder letter language', () => {
   it('country names come from the letter locale, never Ukrainian in a non-uk letter', () => {
     expect(reminderCountryName('uk', 'PT', catalog)).toBe('Португалія');
     expect(reminderCountryName('en', 'PT', catalog)).toBe('Portugal');
+    // The stored catalog has `null` for the languages nobody filled in (test night 27.12: no non-uk letter went out).
+    const stored = { slug: 'canada', name: { uk: 'Канада', en: null, es: null, fr: null } };
+    expect(['uk', 'en', 'es', 'fr'].map((l) => reminderCountryName(l, 'CA', stored))).toEqual(['Канада', 'Canada', 'Canadá', 'Canada']);
     expect(reminderCountryName('es', 'GB', { slug: 'uk', name: { uk: 'Велика Британія' } })).toBe('Reino Unido');
     expect(reminderCountryName('fr', 'PT', catalog)).toBe('Portugal');
     expect(reminderCountryName('en', 'XX', { slug: 'xx', name: { uk: 'Ікс' } })).toBe('xx');

@@ -25,7 +25,7 @@ export interface CatalogCountryView {
   /** Catalog flag code; empty when the row has none (callers pick their fallback). */
   flagCode: string;
   /** Names by locale (uk/en/es/fr), as in the catalog. */
-  name: Readonly<Record<string, string | undefined>>;
+  name: Readonly<Record<string, string | null | undefined>>;
 }
 
 export interface CatalogView {
@@ -64,7 +64,7 @@ export function catalogViewFrom(stored: StoredCatalog, at: number): CatalogView 
   for (const c of stored.countries) {
     const iso = str(c.iso).toUpperCase();
     if (iso === '') continue;
-    const name = typeof c.name === 'object' && c.name !== null ? (c.name as Record<string, string | undefined>) : {};
+    const name = typeof c.name === 'object' && c.name !== null ? (c.name as Record<string, string | null | undefined>) : {};
     // A stale `mainPageSlug` of a country that has one zone now is ignored, as its cities' `pageSlug`.
     const mainPageSlug = pages.multiZone.has(iso) ? str(c.mainPageSlug) : '';
     countries.set(iso, {
