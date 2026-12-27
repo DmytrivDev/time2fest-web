@@ -43,8 +43,20 @@ describe('captionPhase · broadcast', () => {
     }
   });
 
-  it('+15 с … +14 хв: none, met, momentFired', () => {
-    for (const t of [15 * SEC, 13 * MIN + 59 * SEC]) {
+  it('+5 хв … +14 хв: рік не висить - відлік до наступної півночі й «далі: …»; решта фази та сама (власник 2026-12-27)', () => {
+    for (const t of [5 * MIN, 8 * MIN, 14 * MIN - 1]) {
+      expect(ph(t)).toEqual({
+        ...ph(5 * MIN - 1),
+        row1Right: { kind: 'next-midnight', ms: RIO_MIDNIGHT - at(t) },
+        row3: { kind: 'met-and-next', eventId: london.id, nextEventId: rio.id },
+      });
+    }
+    // Останній пояс: далі півночі немає - лишається рік.
+    expect(captionPhase(at(10 * MIN), london, 'broadcast', null).row1Right).toEqual({ kind: 'year' });
+  });
+
+  it('+15 с … +5 хв: рік, met, momentFired', () => {
+    for (const t of [15 * SEC, 5 * MIN - 1]) {
       const p = ph(t);
       expect(p).toMatchObject({
         id: 'celebrating',

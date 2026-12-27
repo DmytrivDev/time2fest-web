@@ -72,7 +72,8 @@ import { useNow } from '@/lib/time/TimeProvider';
 import home from '@/components/live/home.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
 import { FESTIVE_HERO_ON, homeAirStarted, useHeroAtMount } from '@/lib/live/festiveHome';
-import type { SiteData } from '@/lib/prelaunch/site';
+import { inCountryOf, type SiteData } from '@/lib/prelaunch/site';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import { FestiveHeroLazy, FestiveSectionsLazy } from './FestiveHomeLazy';
 
@@ -146,6 +147,15 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   const { ready, phase, current, next, air, stayHere, watching, watch } = broadcast;
   const now = useNow();
   const chatColumn = useChatColumn();
+  // Десктоп після півночі: «Новий рік у Франції» - форма «у країні» з наявного словника, немає її - «Новий рік 2027».
+  const tCountry = useTranslations('prelaunch.country');
+  const yearIn = useCallback(
+    (iso: string) => {
+      const inCountry = festive ? inCountryOf(festive, iso) : undefined;
+      return inCountry ? tCountry('titleIn', { ...SEASON_VALUES, inCountry }) : undefined;
+    },
+    [festive, tCountry],
+  );
   // Планшет-портрет (`Tab-P-New`, 2026-11-10): структура телефона, «Зараз і далі» — сіткою карток.
   const schedule = useSchedule();
   const eventId = current?.event.id ?? null;
@@ -280,6 +290,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
         titleId={PLAYER_TITLE_ID}
         watchers={people}
         stampHint
+        yearIn={yearIn}
         captionAside={chat.showButton}
         dock={!chatColumn}
         // Смуга тостів (телефон) — під липким рядком часу (дошка `Phone-Toast-New`, 2026-11-12).

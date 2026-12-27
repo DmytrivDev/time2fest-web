@@ -34,7 +34,7 @@ import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { SceneWeather, type WeatherPlace } from '@/components/weather/SceneWeather';
 import { WeatherFx } from '@/components/weather/WeatherFx';
 import { Fireworks } from './Fireworks';
-import { midnightPhase, SceneCountdown, SceneCountdownPending, SceneFullscreenButton, SceneMidnightCenter, SceneYear, useMidnightSound, useSceneFullscreen } from './SceneMidnight';
+import { midnightPhase, SceneCountdown, SceneCountdownPending, SceneFullscreenButton, SceneMidnightCenter, SceneSoundButton, SceneYear, useMidnightSound, useSceneFullscreen, type SceneSoundControl } from './SceneMidnight';
 import { arrivedYear } from '@time2fest/rules/time';
 
 export type CountdownSceneVariant = 'no-stream' | 'expected' | 'mode' | 'waiting';
@@ -96,11 +96,15 @@ export interface CountdownSceneProps {
   weather?: WeatherPlace;
   /** Сцена у вікні кімнати: без курантів і салюту звуком, щоб не перебивати вікно зі звуком. */
   silent?: boolean;
+  /** Кнопка звуку на сцені (сторінка країни, власник 2026-12-27); без пропа - немає. */
+  sound?: SceneSoundControl;
+  /** Ефір, понад 5 хв після півночі місця: північ наступної події - на місці року знову відлік. */
+  nextMidnightMs?: Ms;
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather, silent }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather, silent, sound, nextMidnightMs }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} weather={weather} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} {...(silent ? { silent } : {})} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} {...(silent ? { silent } : {})} {...(sound ? { sound } : {})} {...(nextMidnightMs ? { nextMidnightMs } : {})} />;
 }
 
 /**
@@ -203,7 +207,7 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather, silent = false }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather, silent = false, sound, nextMidnightMs }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const tCountry = useTranslations('prelaunch.country');
   const lead = { min: STREAM_LEAD_MS / 60_000 };
@@ -271,12 +275,14 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/50 to-transparent p-4 @lg:bg-linear-to-r @lg:from-background/80 @lg:via-background/30 @lg:to-transparent @lg:p-8">
-          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && captionCss.clear)}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : variant === 'expected' && !IS_DEMO_BUILD ? t('waitingBadge') : t(captionKey, lead)}</p>
+          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && (sound ? captionCss.clearSound : captionCss.clear))}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : variant === 'expected' && !IS_DEMO_BUILD ? t('waitingBadge') : t(captionKey, lead)}</p>
           {/* Примітка (передстартовий сайт) — одразу під відліком, не внизу над країною. */}
           {/* Широка сцена: пам'ятка праворуч — на вузькій рамці відлік і примітка в лівих 60 %, текст переноситься. */}
           <div className={cn('flex min-h-0 flex-1 flex-col justify-center gap-1 @lg:gap-2', artWide && wideCss.textCol)} data-scene-count-col="">
             {phase.kind === 'count' ? (
               <SceneCountdown left={phase.left} days={longCountdown} />
+            ) : phase.kind === 'after' && nextMidnightMs && nextMidnightMs > now ? (
+              <SceneCountdown left={nextMidnightMs - now} days={longCountdown} next />
             ) : phase.kind === 'after' ? (
               <SceneYear year={year} />
             ) : framing ? (
@@ -350,7 +356,8 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
           ) : null}
         </div>
       )}
-      {center ? null : <SceneWeather place={weather} />}
+      {center ? null : <SceneWeather place={weather} besideSound={!!sound} />}
+      {sound ? <SceneSoundButton {...sound} /> : null}
       <SceneFullscreenButton full={fs.full} onToggle={fs.toggle} />
     </section>
   );

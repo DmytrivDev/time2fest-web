@@ -27,14 +27,14 @@ export function usePlaceWeather(place: WeatherPlace | undefined): WeatherRow | n
  * `corner` - той самий кут без цієї кнопки, `tv` - режим вечірки (лише значок і температура). На картках «Зараз і далі» погоди
  * немає (власник 2026-12-24). Демо цього не має.
  */
-export function SceneWeather({ place, look = 'scene' }: { place: WeatherPlace | undefined; look?: 'scene' | 'corner' | 'tv' }) {
+export function SceneWeather({ place, look = 'scene', besideSound = false }: { place: WeatherPlace | undefined; look?: 'scene' | 'corner' | 'tv'; /** Між погодою і «на весь екран» стоїть кнопка звуку сцени. */ besideSound?: boolean }) {
   const t = useTranslations('weather');
   const row = usePlaceWeather(place);
   if (!row) return null;
   const [tempC, kind] = row;
   const temp = formatTemp(tempC, usesFahrenheit());
   return (
-    <span className={cn(s.chip, s[look])} data-scene-weather={kind}>
+    <span className={cn(s.chip, s[look], besideSound && s.besideSound)} data-scene-weather={kind}>
       <span className="sr-only">{t('label', { kind: t(`kind.${kind}`), temp })}</span>
       <WeatherIcon kind={kind} className={s.icon} />
       <span aria-hidden="true" className={s.temp}>

@@ -593,6 +593,7 @@
       "watchLive": "Дивитися, що вже йде",
       "waitingNote": "Відео ввімкнеться саме, щойно трансляція почнеться",
       "countdownLabel": "До півночі",
+      "countdownLabelNext": "До наступної півночі",
       "yearLabel": "Новий рік",
       "finalLead": "Новий рік за",
       "happyNewYear": "З Новим роком!",
@@ -606,6 +607,8 @@
       "heldNote": "Трансляція увімкнеться тут за {min} хв до півночі"
     },
     "timerUntil": "до півночі",
+    "timerUntilNext": "до наступної півночі",
+    "timerUntilNextShort": "наступна північ",
     "timerYear": "Новий рік",
     "timerNext": "далі через",
     "soundUnavailable": "Увімкнути звук — трансляції зараз немає",

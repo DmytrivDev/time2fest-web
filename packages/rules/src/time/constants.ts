@@ -17,6 +17,8 @@ export const RATE_DURATION = 3 * MIN;
 export const OFFER_MIN_AFTER = 5 * MIN;
 /** …and not later than 10 min before the next one. */
 export const OFFER_MIN_BEFORE_NEXT = 10 * MIN;
+/** On the air the arrived year stays at most 5 min after midnight; then the countdown to the next midnight (owner 2026-12-27). */
+export const YEAR_SHOWN_AFTER = 5 * MIN;
 /** The air hands over to the next event 15 min after midnight. */
 export const HANDOVER_AFTER = 15 * MIN;
 /** «Last minute» starts at +14 min. */

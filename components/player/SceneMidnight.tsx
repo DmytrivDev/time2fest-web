@@ -111,14 +111,14 @@ export function sceneCountdownParts(left: number, days = COUNTDOWN_DAYS): { text
 }
 
 /** Великий відлік до півночі на сцені. */
-export function SceneCountdown({ left, days = COUNTDOWN_DAYS }: { left: number; days?: boolean }) {
+export function SceneCountdown({ left, days = COUNTDOWN_DAYS, next = false }: { left: number; days?: boolean; /** Ефір після півночі: «До наступної півночі». */ next?: boolean }) {
   const t = useTranslations('player.scene');
   const parts = sceneCountdownParts(left, days);
   // Понад добу (лише з `days`) — читачам екрана словами: «29 днів 23 години 59 хвилин 59 секунд».
   const spoken = parts.d > 0 ? t('countdownSpokenDays', { d: parts.d, h: parts.h, m: parts.m, s: parts.s }) : undefined;
   return (
-    <div className="flex flex-col" data-scene-countdown="">
-      <span className="text-label-sm uppercase tracking-wide text-text-secondary">{t('countdownLabel')}</span>
+    <div className="flex flex-col" data-scene-countdown={next ? 'next' : ''}>
+      <span className="text-label-sm uppercase tracking-wide text-text-secondary">{t(next ? 'countdownLabelNext' : 'countdownLabel')}</span>
       <span className={cn('font-extrabold leading-none tabular-nums text-highlight', fx.glow)} style={{ fontSize: 'max(1.75rem, 7.5cqw)' }} {...(spoken ? { 'aria-label': spoken } : {})}>
         {parts.text}
       </span>
@@ -224,6 +224,29 @@ export function SceneFullscreenButton({ full, onToggle }: { full: boolean; onTog
       className="t2f-focus t2f-transition absolute right-2 top-2 z-10 inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/70 text-text hover:bg-background @lg:right-4 @lg:top-4"
     >
       <Icon name={full ? 'close' : 'expand'} size={18} />
+    </button>
+  );
+}
+
+/** Звук сцени: стан той самий, що в кнопки звуку під плеєром (десктоп) чи в рядку часу (телефон). */
+export interface SceneSoundControl {
+  on: boolean;
+  onToggle: () => void;
+}
+
+/** Звук на сцені - між погодою і «на весь екран», і в розгорнутому вигляді (власник 2026-12-27). Лише на НАШІЙ сцені, не на відео. */
+export function SceneSoundButton({ on, onToggle }: SceneSoundControl) {
+  const t = useTranslations('player');
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={on ? t('soundIsOn') : t('soundOn')}
+      data-sound={on ? 'on' : 'off'}
+      data-scene-sound=""
+      className="t2f-focus t2f-transition absolute right-14 top-2 z-10 inline-flex size-10 items-center justify-center rounded-full border border-border bg-background/70 text-text hover:bg-background @lg:right-17 @lg:top-4"
+    >
+      <Icon name={on ? 'speaker' : 'speaker-off'} size={18} />
     </button>
   );
 }
