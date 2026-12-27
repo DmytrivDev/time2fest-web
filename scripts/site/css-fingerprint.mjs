@@ -224,6 +224,9 @@ const OWNER_2712_UTILITIES = new Set([
   '@layer utilities @container (min-width:32rem) .\\@lg\\:right-17{right:calc(var(--spacing) * 17)}',
 ]);
 
+/** The schedule link of the header got a circle (the owner's second check, 2026-12-27): only its own rules may differ. */
+const HEADER_SCHEDULE = /^\.wjsZMa_schedule(?:[:[{]|::before)[^,]*(?:,\s*\.wjsZMa_schedule[^,{]*)?\{/;
+
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const parts = new Map();
   const a = pageRules(baseDir, fpA, new Map(), parts);
@@ -239,6 +242,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const ownerOn = [...ra].some((r) => OWNER_2712_BASE.test(r));
   const byOwner = (r) => {
     if (ownerOn && OWNER_2712_UTILITIES.has(r)) return true;
+    if (HEADER_SCHEDULE.test(r)) return true;
     const p = modulePrefixes(r);
     return ownerOn && p.length > 0 && p.every((m) => m in OWNER_2712 || !basePrefixes.has(m));
   };
