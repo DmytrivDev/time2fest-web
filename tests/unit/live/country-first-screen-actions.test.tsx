@@ -46,6 +46,21 @@ describe('телефон, рядок країни: «Додати в графі�
   });
 });
 
+describe('довга назва (власник 2026-12-27): не обрізається, позначка графіка - два рядки', () => {
+  const render = (displayName: string) =>
+    renderWithApp(<CountryHeader country={GB} displayName={displayName} midnightMs={LONDON_MIDNIGHT} after={false} inSchedule onToggleSchedule={() => {}} timeZone="Europe/London" />);
+  const row = () => document.querySelector<HTMLElement>('[data-country-row]')!;
+
+  it('довга - дрібніший кегль рядка, без обмеження кількості рядків; коротка - звичайний', () => {
+    const { unmount } = render('Новий рік у Чикаго й на Верхньому Середньому Заході');
+    expect(row().className).toMatch(/rowLong/);
+    expect(row().innerHTML).not.toMatch(/line-clamp|truncate/);
+    unmount();
+    render('Новий рік у Франції');
+    expect(row().className).not.toMatch(/rowLong/);
+  });
+});
+
 describe('телефон, сторінка країни: «Поділитися» біля назви трансляції', () => {
   const place: CaptionPlace = {
     midnightMs: LONDON_MIDNIGHT,

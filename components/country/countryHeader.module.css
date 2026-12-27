@@ -1,5 +1,16 @@
 /* Рядок країни (S-COUNTRY, дошки `Desk-Country-Full`, `Phone-Country-Full`, 2026-11-05). */
 
+/* Крихти: телефон (одна колонка, угорі одразу шапка) - порівну зверху й знизу, та сама висота; де поле зверху дає сітка
+   сторінки (десктоп, планшет-альбом) - лише знизу. */
+.crumbs {
+  padding-block: 6px;
+}
+@media (min-width: 1200px), (min-width: 768px) and (orientation: landscape) and (not ((max-height: 500px) and (pointer: coarse))) {
+  .crumbs {
+    padding-block: 0 12px;
+  }
+}
+
 /* ── Телефон: рядок 60 px над відео ─────────────────────────────────────────────────────────────────────────── */
 .rowWrap {
   display: grid;
@@ -19,8 +30,9 @@
   align-items: center;
   gap: 12px;
   box-sizing: border-box;
-  height: 60px;
-  padding: 0 16px;
+  /* Коротка назва - ті самі 60 px; довга - стільки, скільки треба, щоб нічого не обрізалось (власник 2026-12-27). */
+  min-height: 60px;
+  padding: 5px 16px;
   border-bottom: 1px solid var(--color-border);
 }
 .rowText {
@@ -33,6 +45,19 @@
   font-size: 19px;
   font-weight: 800;
   line-height: 1.15;
+  text-wrap: balance;
+}
+/* Довга назва («Новий рік у районі Східних Великих озер»): трохи дрібніша й з повітрям навколо. */
+.rowLong {
+  padding-block: 7px;
+}
+.rowLong .rowName {
+  font-size: 17px;
+}
+.rowLong .rowText {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
 }
 .rowTime {
   margin: 0;
@@ -41,6 +66,11 @@
   font-size: 13px;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+/* Після півночі праворуч ще чіп рейтингу: довгий рядок («la medianoche fue a las …») переноситься, а не обрізається. */
+[data-after] .rowTime {
+  line-height: 1.2;
+  white-space: normal;
 }
 .zoneBtn {
   display: inline-flex;
@@ -55,6 +85,7 @@
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -140,12 +171,50 @@
   gap: 16px;
   min-height: 44px;
 }
+/* Назва й час: не влазять поруч - час стає під назвою. */
+.deskText {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  min-width: 0;
+}
+/* «У твоєму графіку · нагадаємо за 15 хв»: ніколи не стискається й не рветься посеред фрази. Довга назва чи вузька колонка -
+   нагадування другим рядком, та сама висота кнопки (власник 2026-12-27). */
+.deskSched {
+  flex: none;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.schedText {
+  display: flex;
+  text-align: start;
+}
+.schedDot {
+  white-space: pre;
+}
+.deskLong .schedText {
+  flex-direction: column;
+}
+.deskLong .schedDot {
+  display: none;
+}
+.deskLong .schedNote {
+  font-size: 12px;
+  font-weight: 600;
+}
+.deskLong .deskName {
+  font-size: 26px;
+  line-height: 1.12;
+}
 .deskName {
   margin: 0;
   color: var(--color-text);
   font-size: 30px;
   font-weight: 800;
   line-height: 1.15;
+  text-wrap: balance;
 }
 .deskTime {
   margin: 0;
@@ -238,7 +307,7 @@
 /* Планшет-портрет (`Tab-P-New`, кадр 2): рядок країни з полями 32 px, 64 px заввишки. */
 @media (min-width: 768px) and (max-width: 1199.98px) and (orientation: portrait) {
   .row {
-    height: 64px;
-    padding: 0 var(--spacing-8);
+    min-height: 64px;
+    padding-inline: var(--spacing-8);
   }
 }

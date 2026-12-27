@@ -23,6 +23,9 @@
 .scene {
   right: 3.5rem;
 }
+.scene.besideSound {
+  right: 6.5rem;
+}
 .corner {
   right: 0.5rem;
 }
@@ -43,6 +46,9 @@
   }
   .scene {
     right: 4.25rem;
+  }
+  .scene.besideSound {
+    right: 7.5rem;
   }
   .corner {
     right: 1rem;

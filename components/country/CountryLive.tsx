@@ -28,7 +28,7 @@
  * Перемкнути» в рядку під відео, без автоматичного перемикання.
  */
 import { useTranslations } from 'next-intl';
-import { Suspense, useCallback, useMemo } from 'react';
+import { Suspense, useCallback, useMemo, useState } from 'react';
 import { useLiveChat } from '@/components/chat/hooks/useLiveChat';
 import { CountryHeader } from '@/components/country/CountryHeader';
 import { MomentInflow } from '@/components/live/MomentInflow';
@@ -60,6 +60,7 @@ import { eventTitle } from '@/components/live/Caption';
 import home from '@/components/live/home.module.css';
 import gap from '@/components/site/blockGap.module.css';
 import styles from '@/components/live/live.module.css';
+import h from './countryHeader.module.css';
 import { useHasPass, useSchedule } from '@/lib/api/hooks/auth';
 import { CountryEvents, NOW_NEXT_ID, STREAMS_ID } from './CountryEvents';
 import { pageOption } from './countryHelpers';
@@ -70,6 +71,7 @@ import { FocusFromUrl } from './FocusFromUrl';
 import { useCountryPlayer } from './useCountryPlayer';
 import { useCountryStreams } from './useCountryStreams';
 import { streamTitleOf } from '@/lib/live/streamTitle';
+import { headlineSource } from '@/lib/live/headline';
 import { countryHeading, prefestCountryState, type CountryKit } from '@/lib/data/countryKit';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { mainPage } from '@/lib/pages/countryPages';
@@ -222,7 +224,6 @@ export function CountryLive({
   // сусіди по поясу (та сама північ); ні (лише відлік, ще не почалась чи вже закінчилась) — «Зараз і далі».
   const liveNow = !recording && countryRows.some((r) => r.status === 'live');
   const currentRow = countdown ? null : (pickerRows.find((r) => r.id === currentStreamId) ?? null);
-  const countdownMode = noStreams ? undefined : { countdown, onChange: setMode };
 
   // Головне святкування поясу (2026-11-13): кнопка «Дивитися, що вже йде ↓» на заглушці й рядок «почалось · Перемкнути».
   const reduced = useReducedMotion();
@@ -288,13 +289,34 @@ export function CountryLive({
   // Крихти — поки на місці відео не трансляція (правило власника 2026-11-18, `showCountryCrumbs`), як на time2fest.com.
   const player = useOptionalPlayer();
   const videoOn = player?.selection?.kind === 'source' && !!(player.videoId || player.facebookUrl);
+  // Людина перемкнула «Відео | Відлік»: крихти лишаються, як були до першого перемикання - з появою чи зникненням рядка
+  // крихт перемикач з'їжджав би (власник 2026-12-27: «перемикання між сценою і трансляцією нічого не зсуває»).
+  const [held, setHeld] = useState<{ crumbs: boolean; title: string } | null>(null);
+  const countdownMode = noStreams
+    ? undefined
+    : {
+        countdown,
+        onChange: (on: boolean) => {
+          setHeld((was) => was ?? { crumbs: !videoOn, title });
+          setMode(on);
+        },
+      };
+  // Назви обох режимів: сцена - місто події, відео - її головна трансляція; і та, з якої людина перемкнула вперше.
+  const mainStream = mainEvent ? headlineSource(mainEvent.id, data.chainsByEventId.get(mainEvent.id), minute) : null;
+  const titleReserve = countdownMode
+    ? [
+        mainEvent ? eventTitle(data.citiesById.get(mainEvent.cityId)) : '',
+        mainStream ? streamTitleOf(mainStream) : '',
+        held?.title ?? '',
+      ]
+    : undefined;
   const crumbs =
-    kit && CountryPrefestCrumbsLazy && !videoOn ? (
+    kit && CountryPrefestCrumbsLazy && (held?.crumbs ?? !videoOn) ? (
       <CountryPrefestCrumbsLazy
         countryName={country.name.uk}
         pageTitle={pageTitle}
         mainPath={mainPage(pages)?.path}
-        className={cn(styles.pad, 'pb-3')}
+        className={cn(styles.pad, h.crumbs)}
       />
     ) : null;
   // Ряд дій time2fest.com під сценою (графік, інші країни поясу, кімната, поділитись) — до трансляцій країни.
@@ -347,6 +369,7 @@ export function CountryLive({
         next={next}
         airView={expected ? 'expected-scene' : 'countdown-scene'}
         title={title}
+        titleReserve={titleReserve}
         streams={streams}
         countdownMode={countdownMode}
         onToggleSchedule={passWindows.requestSchedule}
@@ -378,8 +401,9 @@ export function CountryLive({
         <>
           <div className={cn('px-4', home.phoneInflow)}>{inflow}</div>
           <div className={cn(styles.pad, 'flex flex-col gap-1.5', countryActions && 'pt-4')}>
-            {after ? null : (
-              <p className={home.watchers}>
+            {/* «Будь тут опівночі» - лише поки північ попереду (не до штампа, +15 с): власник 2026-12-27. */}
+            {known && mainEvent && now >= mainEvent.midnightMs ? null : (
+              <p className={home.watchers} data-stamp-promise="">
                 <Icon name="passport" size={14} strokeWidth={2} />
                 {tHead('stamp')}
               </p>

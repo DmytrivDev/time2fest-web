@@ -52,6 +52,7 @@ import { useCoralWindowOpen } from '@/lib/overlay/coral';
 import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/sceneAudio';
 import { CountdownScene } from './CountdownScene';
+import type { SceneSoundControl } from './SceneMidnight';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
 import type { FirstFrame } from '@/lib/scene/firstFace';
 import { FacebookConsentCard } from './FacebookConsentCard';
@@ -92,6 +93,10 @@ export interface PlayerBlockProps {
   titleId?: string;
   /** Пульт: назва вибраної трансляції в рядку 2 («Париж · Ейфелева вежа»). */
   title?: string;
+  /** Пульт, телефон: назви обох режимів «Відео | Відлік» - рядок назви тримає місце під найдовшу (`Caption`). */
+  titleReserve?: readonly string[];
+  /** Головна, десктоп: «Новий рік у Франції» за країною трансляції; `undefined` - немає форми, лишається рік. */
+  yearIn?: (iso: string) => string | undefined;
   /** Пульт: трансляції країни й поясу для «Обрати трансляцію». */
   streams?: RemoteStreams;
   /** Календарик у «Обрати трансляцію» — «Додати в графік». */
@@ -181,6 +186,8 @@ function VideoFallback({
   placeNotes,
   remote = false,
   frameFirst = null,
+  sound,
+  nextMidnightMs,
 }: {
   kind: VideoAreaKind;
   current: AirPlace | null;
@@ -191,6 +198,10 @@ function VideoFallback({
   /** Сторінка країни (пульт): традиції — карткою нижче, не на сцені (повний сайт, як time2fest.com). */
   remote?: boolean;
   frameFirst?: FirstFrame | null;
+  /** Кнопка звуку на сцені (сторінка країни). */
+  sound?: SceneSoundControl;
+  /** Ефір понад 5 хв після півночі: відлік сцени - до наступної півночі. */
+  nextMidnightMs?: number;
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const minute = useNow({ granularity: 'minute' });
@@ -215,6 +226,7 @@ function VideoFallback({
           placeNotes={placeNotes}
           weather={{ iso: frame.event.countryIso, zoneId: frame.event.zoneId, cityId: frame.event.cityId }}
           pending
+          {...(sound ? { sound } : {})}
         />
       </div>
     );
@@ -258,6 +270,8 @@ function VideoFallback({
         placeNotes={placeNotes}
         weather={{ iso: current.event.countryIso, zoneId: current.event.zoneId, cityId: current.event.cityId }}
         pending
+        {...(sound ? { sound } : {})}
+        {...(nextMidnightMs ? { nextMidnightMs } : {})}
       />
     </div>
   );
@@ -329,6 +343,8 @@ export function PlayerBlock({
   timeZone,
   titleId: titleIdProp,
   title,
+  titleReserve,
+  yearIn,
   streams,
   countdownMode,
   onToggleSchedule,
@@ -388,7 +404,12 @@ export function PlayerBlock({
   // Повний сайт: на сцені смуги під плеєром немає (вона повторює місто й відлік сцени); демо - як було.
   // Рамка плеєра в статичному HTML (сцена до гідратації) — теж сцена: без смуги, тож після гідратації нічого не зсувається.
   const framed = FULL_SITE_BUILD && area.kind === 'loading' && !!(current ?? frameFirst?.place)?.country;
-  const sceneNoBar = FULL_SITE_BUILD && (scene || framed);
+  // Сторінка країни з перемикачем «Відео | Відлік», телефон: смуга часу є в обох режимах - інакше перемикач зсувався б на її
+  // висоту (власник 2026-12-27: «перемикання нічого не зсуває»).
+  const remote = mode === 'remote';
+  const steady = remote && !!countdownMode && !hideActions;
+  const sceneNoBar = FULL_SITE_BUILD && (scene || framed) && !steady;
+  const sceneSound = { on: sceneSoundOn, onToggle: sceneSoundOn ? disableSceneSound : enableSceneSound };
   const sound = scene
     ? { muted: !sceneSoundOn, available: true, onUnmute: enableSceneSound, onMute: disableSceneSound }
     : { muted: area.muted, available: area.kind === 'video', ...(area.kind === 'facebook' ? { reason: t('soundFacebook') } : {}), onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
@@ -413,7 +434,7 @@ export function PlayerBlock({
       <PlayerSlot
         id="main"
         under={FULL_SITE_BUILD ? <SceneUnder eventId={current?.event.id} /> : undefined}
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} frameFirst={frameFirst} />}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} frameFirst={frameFirst} {...(remote ? { sound: sceneSound } : {})} {...(next && (r1?.kind === 'next-midnight' || r1?.kind === 'handover') ? { nextMidnightMs: next.event.midnightMs } : {})} />}
       />
       {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
           повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}
@@ -468,6 +489,8 @@ export function PlayerBlock({
               aside={captionAside}
               onShare={bar ? undefined : share}
               shareInTitle={mode === 'remote'}
+              titleReserve={titleReserve}
+              yearIn={current && yearIn ? yearIn((shown ?? current.event).countryIso) : undefined}
               variant={dock ? 'title' : bar ? 'bar' : 'full'}
               lead={
                 bar ? <BarSound {...sound} /> : null
@@ -476,7 +499,9 @@ export function PlayerBlock({
             />
             {bar || hideActions ? null : (
             <ActionRow
-              hideSound={dock && !sceneNoBar}
+              // Телефон, сторінка країни: звук - на сцені (власник 2026-12-27), у трансляції - в рядку часу; тут він то з'являвся,
+              // то зникав, і перемикач стрибав. Головна - як була.
+              hideSound={dock && (remote || !sceneNoBar)}
               mode={mode}
               button={phase.button}
               streams={streams}

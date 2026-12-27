@@ -593,6 +593,7 @@
       "watchLive": "Ver lo que se emite ahora",
       "waitingNote": "El vídeo empezará solo en cuanto comience la transmisión",
       "countdownLabel": "Hasta la medianoche",
+      "countdownLabelNext": "Hasta la próxima medianoche",
       "yearLabel": "Año Nuevo",
       "finalLead": "El Año Nuevo llega en",
       "happyNewYear": "¡Feliz Año Nuevo!",
@@ -606,6 +607,8 @@
       "heldNote": "La transmisión empezará aquí {min} minutos antes de la medianoche"
     },
     "timerUntil": "hasta la medianoche",
+    "timerUntilNext": "hasta la próxima medianoche",
+    "timerUntilNextShort": "próxima medianoche",
     "timerYear": "Año Nuevo",
     "timerNext": "siguiente en",
     "soundUnavailable": "Activar el sonido: ahora no hay transmisión",

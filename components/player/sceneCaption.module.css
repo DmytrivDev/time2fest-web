@@ -3,8 +3,14 @@
   max-width: 50%;
 }
 
+/* Ще й кнопка звуку між погодою і «на весь екран». */
+.clearSound {
+  max-width: calc(50% - 3.25rem);
+}
+
 @container (min-width: 56rem) {
-  .clear {
+  .clear,
+  .clearSound {
     max-width: none;
   }
 }

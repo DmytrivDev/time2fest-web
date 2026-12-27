@@ -6,6 +6,7 @@ import {
   LAST_MINUTE_FROM,
   RECORDING_AFTER,
   STAMP_DELAY,
+  YEAR_SHOWN_AFTER,
 } from './constants';
 import { midnightOf } from './event';
 
@@ -16,6 +17,8 @@ export type CaptionRow1Right =
   | { kind: 'countdown'; ms: number }
   /** Після півночі на місці таймера — рік, що настав («Новий рік 2027»; рішення власника 2026-11-14). */
   | { kind: 'year' }
+  /** Ефір, від +5 хв: відлік до півночі наступної події — рік не висить до передачі ефіру (рішення власника 2026-12-27). */
+  | { kind: 'next-midnight'; ms: number }
   | { kind: 'none' }
   | { kind: 'handover'; ms: number }
   | { kind: 'ago'; ms: number };
@@ -96,7 +99,16 @@ export function captionPhase(
   }
 
   if (!next) return metPhase(event); // кінець свята: переходити нікуди
-  if (t < LAST_MINUTE_FROM) return metPhase(event);
+  if (t < LAST_MINUTE_FROM) {
+    const met = metPhase(event);
+    if (t < YEAR_SHOWN_AFTER) return met;
+    // Змінюються лише таймер і рядок 3 («… · далі: Велика Британія о 02:00»): оцінка, чат і штамп ідуть від часу події.
+    return {
+      ...met,
+      row1Right: { kind: 'next-midnight', ms: midnightOf(next) - now },
+      row3: { kind: 'met-and-next', eventId: event.id, nextEventId: next.id },
+    };
+  }
   if (t < HANDOVER_AFTER) {
     return {
       id: 'last-minute',

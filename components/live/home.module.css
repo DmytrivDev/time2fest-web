@@ -99,6 +99,18 @@
   color: var(--countdown-foreground);
   font-variant-numeric: tabular-nums;
 }
+/* Десктоп, головна після півночі: «Новий рік у Франції» на місці «Новий рік 2027» (власник 2026-12-27). Довга назва країни -
+   у два рядки, праворуч; назва трансляції лишається в один. */
+.yearIn {
+  max-width: 340px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--countdown-foreground);
+  text-align: end;
+  text-wrap: balance;
+  white-space: normal;
+}
 .ago {
   grid-area: timer;
   justify-self: end;
@@ -653,4 +665,19 @@
 }
 .titleShare {
   padding-right: 40px;
+}
+/* Назва й невидимі назви іншого режиму («Відео | Відлік») - в одній клітинці: висота рядка - за найдовшою, ряд дій під
+   ним не зсувається (власник 2026-12-27). */
+.titleStack {
+  display: grid;
+}
+.titleStack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.titleGhost {
+  visibility: hidden;
+}
+.titleGhost::after {
+  content: attr(data-title);
 }

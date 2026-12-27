@@ -3,7 +3,8 @@
 /**
  * Підпис під плеєром (C1: CaptionRow1–3) — три рядки за фазою з `lib/engine/captionPhase`:
  * 1) позначка «Наживо» + таймер («до півночі 00:22:15» / «далі через 0:59»); після півночі на місці таймера — рік, що
- *    настав («Новий рік 2027», рішення власника 2026-11-14), той самий рядок і той самий кегль — без стрибка;
+ *    настав («Новий рік 2027», рішення власника 2026-11-14), той самий рядок і той самий кегль — без стрибка; ефір — не довше
+ *    5 хв, далі «до наступної півночі 00:55:00»; десктоп, головна — «Новий рік у Франції» (рішення власника 2026-12-27);
  * 2) назва події-посилання «Лондон · Біг-Бен ›» (на сторінку країни);
  * 3) «Велика Британія · північ о 02:00 за вашим часом» → «Велика Британія зустріла Новий рік» (`metPhrase`, рід країни)
  *    → «Далі: Азорські острови».
@@ -59,6 +60,13 @@ export interface CaptionProps {
   mode?: CaptionMode;
   /** Назва рядка 2 замість «Місто · пам’ятка» (пульт: назва вибраної трансляції). */
   title?: string;
+  /** Десктоп, головна: «Новий рік у Франції» замість «Новий рік 2027»; без форми «у країні» — рік, як і був. */
+  yearIn?: string | undefined;
+  /**
+   * Назви, для яких тримати місце в рядку назви (сторінка країни, телефон): «Відео | Відлік» міняє назву, а рядок дій під нею
+   * не зсувається, хоч би одна з назв була на два рядки.
+   */
+  titleReserve?: readonly string[];
   /** «Зараз на Time2Fest N людей» (рядок 1, від 768 px); без числа рядка немає. */
   watchers?: number;
   /** Остання хвилина до півночі зі штампом: країна для підказки «Будь тут опівночі — отримаєш штамп: …». */
@@ -170,6 +178,8 @@ export function Caption({
   titleId,
   mode = 'broadcast',
   title: titleProp,
+  yearIn,
+  titleReserve,
   watchers,
   stampHint = null,
   notice = null,
@@ -189,10 +199,10 @@ export function Caption({
 
   const r1 = phase.row1Right;
   const timer =
-    r1.kind === 'countdown' || r1.kind === 'handover'
+    r1.kind === 'countdown' || r1.kind === 'handover' || r1.kind === 'next-midnight'
       ? {
-          label: r1.kind === 'countdown' ? t('timerUntil') : t('timerNext'),
-          digits: r1.kind === 'countdown' ? formatCountdown(r1.ms) : formatShortCountdown(r1.ms),
+          label: r1.kind === 'countdown' ? t('timerUntil') : r1.kind === 'next-midnight' ? t('timerUntilNext') : t('timerNext'),
+          digits: r1.kind === 'handover' ? formatShortCountdown(r1.ms) : formatCountdown(r1.ms),
           ms: r1.ms,
         }
       : null;
@@ -279,7 +289,7 @@ export function Caption({
             // таймером для тестів і зчитувача, а в рядку стоять окремими елементами.
             <span role="timer" aria-live="off" aria-label={`${timer.label}: ${veiled ? t('timerVeilSpoken') : spoken(timer.ms)}`} data-caption-timer={r1.kind} className={home.barTimerWrap}>
               <span aria-hidden="true" className={cn(home.barLabel, hinted && 'sr-only')}>
-                {timer.label}
+                {r1.kind === 'next-midnight' ? t('timerUntilNextShort') : timer.label}
               </span>
               <span className={home.barClock}>
                 <TimerDigits key={veilKey} digits={timer.digits} veiled={veiled} className={cn(home.barDigits, stampHint && home.barDigitsHint)} hint={false} />
@@ -323,6 +333,7 @@ export function Caption({
   }
 
   const titleOnly = variant === 'title';
+  const ghosts = titleOnly && titleReserve ? [...new Set(titleReserve)].filter((other) => other && other !== title) : [];
   return (
     <div data-caption={titleOnly ? 'title' : ''} data-phase={phase.id} className={cn(home.caption, titleOnly && home.captionTitleOnly, className)}>
       {titleOnly ? null : <div className={home.badges}>
@@ -367,7 +378,7 @@ export function Caption({
         {onShare ? <ShareIcon onShare={onShare} className={home.shareStatus ?? ''} /> : null}
       </div>}
       {titleOnly && onShare && shareInTitle ? <ShareIcon onShare={onShare} className={home.shareTitle ?? ''} /> : null}
-      <h2 id={titleId} tabIndex={-1} className={cn(home.title, titleOnly && onShare && shareInTitle && home.titleShare, 'focus:outline-none')}>
+      <h2 id={titleId} tabIndex={-1} className={cn(home.title, titleOnly && onShare && shareInTitle && home.titleShare, ghosts.length > 0 && home.titleStack, 'focus:outline-none')}>
         {href ? (
           <NextLink href={href} className="t2f-focus t2f-transition rounded-sm">
             {flag}
@@ -377,11 +388,17 @@ export function Caption({
             </span>
           </NextLink>
         ) : (
-          <>
+          <span>
             {flag}
             {title}
-          </>
+          </span>
         )}
+        {ghosts.map((other) => (
+          // Текст - у псевдоелементі: у розмітці (пошук, зчитувач, тести) назва лише одна, справжня.
+          <span key={other} aria-hidden="true" data-title={other} className={home.titleGhost}>
+            {flag}
+          </span>
+        ))}
       </h2>
       <p data-caption-row3={phase.row3.kind} role={phase.row3.kind === 'next' ? 'status' : undefined}
         className={cn(home.sub, (phase.row3.kind === 'met' || phase.row3.kind === 'met-and-next') && home.subMet)}
@@ -405,7 +422,13 @@ export function Caption({
       {year !== null && !titleOnly ? (
         // Після півночі — рік, що настав, у тому самому місці й кеглі, що й таймер (рішення 2026-11-14).
         <span data-caption-year={year} className={home.timer}>
-          <span className={home.timerLabel}>{t('timerYear')}</span> <span className={home.timerDigits}>{year}</span>
+          {yearIn ? (
+            <span className={home.yearIn}>{yearIn}</span>
+          ) : (
+            <>
+              <span className={home.timerLabel}>{t('timerYear')}</span> <span className={home.timerDigits}>{year}</span>
+            </>
+          )}
         </span>
       ) : null}
       {ago !== null && !titleOnly ? (

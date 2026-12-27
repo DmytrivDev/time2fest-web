@@ -15,7 +15,7 @@
   align-items: center;
   gap: 8px;
   min-height: var(--spacing-touch-min);
-  padding: 0 6px 0 14px;
+  padding: 0 14px;
   border-radius: var(--radius-md, 10px);
   background: rgba(252, 226, 134, 0.14);
   color: var(--color-highlight);
@@ -26,8 +26,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  /* Зона натискання - не менша за 40 справжніх пікселів (`PX`: не масштабується з кеглем), а видимий хрестик - на тій самій
+     відстані від напису, що й значок календаря (власник 2026-12-27): зайве поле кнопки ховають від'ємні відступи. */
+  --remove-size: max(2.5rem, 40PX);
+  flex: none;
+  width: var(--remove-size);
+  height: var(--remove-size);
+  margin-inline: calc((1rem - var(--remove-size)) / 2);
   border: 0;
   border-radius: 999px;
   background: transparent;

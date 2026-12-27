@@ -593,6 +593,7 @@
       "watchLive": "Watch what’s on now",
       "waitingNote": "The video will start on its own as soon as the stream begins",
       "countdownLabel": "Until midnight",
+      "countdownLabelNext": "Until the next midnight",
       "yearLabel": "New Year",
       "finalLead": "New Year in",
       "happyNewYear": "Happy New Year!",
@@ -606,6 +607,8 @@
       "heldNote": "The stream will start here {min} minutes before midnight"
     },
     "timerUntil": "until midnight",
+    "timerUntilNext": "until the next midnight",
+    "timerUntilNextShort": "next midnight",
     "timerYear": "New Year",
     "timerNext": "next in",
     "soundUnavailable": "Turn sound on — there’s no stream right now",
