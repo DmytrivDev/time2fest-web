@@ -10,7 +10,7 @@ import { emit } from '@/lib/events/bus';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
-import { advanceChain, consentEventFor, facebookSelected, retryStarted, selectSource, type ChainCause } from './chain';
+import { advanceChain, consentEventFor, facebookSelected, retryStarted, selectPreferred, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneAheadOfEvent } from './sceneAhead';
@@ -181,16 +181,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!chain) return null;
     if (chain.scene) return SCENE;
     const ctx = { slot: 'main' as const, eventId: chain.eventId, sources: chain.sources, failed, facebookConsent, now: time.now() };
-    const preferred = chain.preferredSourceId ? chain.sources.find((s) => s.id === chain.preferredSourceId) : undefined;
-    if (preferred && !failed.includes(preferred.id)) {
-      const own = selectSource({ ...ctx, sources: [preferred] });
-      if (own.kind !== 'countdown-scene') return own;
-      // Обрана трансляція ще не почалась — чекаємо саме на неї (заглушка), а не підміняємо іншою.
-      if (chain.waitForPreferred || (preferred.startsAt !== undefined && Date.parse(preferred.startsAt) > ctx.now)) {
-        return { kind: 'waiting', source: preferred, index: preferred.order };
-      }
-    }
-    return selectSource(ctx);
+    return selectPreferred(ctx, chain);
   }, [chain, failed, facebookConsent, time, startedKey]);
   // Святковий стан: до півночі місця понад 30 хв — сцена відліку, навіть коли трансляція вже йде (крім святкувань шести
   // головних місць); відео не вантажимо. Обране людиною показуємо одразу (і трансляцію, і сцену). Під час гідратації

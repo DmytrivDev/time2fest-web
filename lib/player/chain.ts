@@ -2,7 +2,7 @@
  * Ланцюжок запасних джерел (data-model.md 1.5, research.md 3, contracts/ui-events.md).
  * Чисті функції: нічого не емітують і не читають годинник — `now` приходить в аргументі.
  */
-import { firstStarted } from '../engine/startedFirst';
+import { awaitsStart, firstStarted } from '../engine/startedFirst';
 import { isFacebookVideoUrl } from './facebook';
 import type {
   ChainSelection,
@@ -86,6 +86,31 @@ export function selectSource(ctx: ChainContext): ChainSelection {
   const facebook = candidates.find((s) => s.platform === 'facebook');
   if (facebook) return { kind: 'facebook-consent', source: facebook, index: facebook.order };
   return { kind: 'countdown-scene' };
+}
+
+/** Бажане джерело ланцюжка: головна трансляція місця або вибір людини (`explicit`). */
+export interface PreferredSource {
+  preferredSourceId?: string;
+  /** Ще не почалась — заглушка «Очікуйте трансляцію», а не інша трансляція. */
+  waitForPreferred?: boolean;
+  explicit?: boolean;
+}
+
+/**
+ * Що грає головний плеєр: бажане джерело, інакше звичайний вибір. Головна трансляція, що запізнилась (`awaitsStart`), місця
+ * не тримає: грає те, що справді йде, а вона повертається, щойно почалась. Вибір людини — лишається.
+ */
+export function selectPreferred(ctx: ChainContext, chain: PreferredSource): ChainSelection {
+  const preferred = chain.preferredSourceId ? ctx.sources.find((s) => s.id === chain.preferredSourceId) : undefined;
+  if (!preferred || ctx.failed.includes(preferred.id)) return selectSource(ctx);
+  if (!chain.explicit && awaitsStart(preferred, ctx.now)) return selectSource(ctx);
+  const own = selectSource({ ...ctx, sources: [preferred] });
+  if (own.kind !== 'countdown-scene') return own;
+  // Обрана трансляція ще не почалась — чекаємо саме на неї (заглушка), а не підміняємо іншою.
+  if (chain.waitForPreferred || (preferred.startsAt !== undefined && Date.parse(preferred.startsAt) > ctx.now)) {
+    return { kind: 'waiting', source: preferred, index: preferred.order };
+  }
+  return selectSource(ctx);
 }
 
 /** На місці відео Facebook або запит згоди на нього: нашого плеєра там немає. */

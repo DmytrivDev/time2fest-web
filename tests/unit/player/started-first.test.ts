@@ -4,7 +4,7 @@ import { isMainLive } from '@/lib/engine/mainCelebration';
 import { firstPlayableSource } from '@/lib/engine/sourceStatus';
 import { awaitsStart, START_CHECK_MS } from '@/lib/engine/startedFirst';
 import { leadingSource, partyRankOfChain, PARTY_SCENE } from '@/lib/live/sourceRank';
-import { selectSource } from '@/lib/player/chain';
+import { selectPreferred, selectSource, type PreferredSource } from '@/lib/player/chain';
 import { createStallWatch, LEAVING_MS, STALL_BUFFERING_MS, STALL_TIMEOUT_MS } from '@/lib/player/stall';
 import type { PlayerSource } from '@/lib/player/types';
 
@@ -51,6 +51,27 @@ describe('трансляція, що запізнилась, не затуляє
     expect(partyRankOfChain(chain([late, cam]), NOW, false)).toBe(3);
     expect(partyRankOfChain(chain([]), NOW, false)).toBe(PARTY_SCENE);
     expect(isMainLive(late as unknown as StreamSource, NOW)).toBe(false);
+  });
+});
+
+describe('головна й сторінка країни: бажана головна трансляція, що запізнилась', () => {
+  const run = (sources: PlayerSource[], chain: PreferredSource, failed: string[] = []) => {
+    const s = selectPreferred({ slot: 'main', eventId: 'evt', sources, failed, facebookConsent: true, now: NOW }, chain);
+    return s.kind === 'source' ? s.source.id : s.kind;
+  };
+  const main = { preferredSourceId: 'main', waitForPreferred: true };
+  it('місця не тримає: одразу грає ТБ; почалась → головна; нічого іншого немає → вона сама', () => {
+    expect(run([late, tv, cam], main)).toBe('tv');
+    expect(run([src('main', 1), tv, cam], main)).toBe('main');
+    expect(run([late], main)).toBe('main');
+  });
+  it('ще не час → заглушка, як і раніше', () => {
+    expect(run([src('main', 1, { status: 'expected', isLive: false, startsAt: at(60_000) }), tv], main)).toBe('waiting');
+    expect(run([src('main', 1, { status: 'expected', isLive: false }), tv], main)).toBe('waiting');
+  });
+  it('вибір людини не підміняємо, поки не відмовив', () => {
+    expect(run([late, tv], { ...main, explicit: true })).toBe('main');
+    expect(run([late, tv], { ...main, explicit: true }, ['main'])).toBe('tv');
   });
 });
 
