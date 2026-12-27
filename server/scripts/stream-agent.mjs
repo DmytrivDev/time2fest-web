@@ -252,9 +252,15 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const PICTURE_HOST = 'https://i.ytimg.com';
 const PICTURE_MAX_BYTES = 1_500_000;
 
+/** YouTube marks a picture with the second it was made: earlier than the start of the broadcast = a cover. */
+export function madeAt(/** @type {string | null} */ etag) {
+  const s = Number(/^"?(\d{10})"?$/.exec(etag ?? '')?.[1] ?? NaN);
+  return Number.isFinite(s) ? new Date(s * 1000).toISOString() : null;
+}
+
 /**
- * `picture --video <id>`: the current picture of a stream, large or else small, into a new file of the temp folder. One
- * host, no request header of ours. Prints `{ videoId, path, size }`.
+ * `picture --video <id>`: the picture of a stream, large or else small, into a new file of the temp folder. One
+ * host, no request header of ours. Prints `{ videoId, path, size, madeAt }`.
  * @param {string[]} argv
  * @param {typeof fetch} fetchImpl
  * @param {{ out: (s: string) => void, err: (s: string) => void }} io
@@ -273,7 +279,7 @@ async function picture(argv, fetchImpl, io) {
       if (!res.ok || bytes.length > PICTURE_MAX_BYTES || bytes[0] !== 0xff || bytes[1] !== 0xd8) continue;
       const file = path.join(tmpdir(), `t2f-${id}-${Date.now()}.jpg`);
       writeFileSync(file, bytes, { flag: 'wx' });
-      io.out(`${JSON.stringify({ videoId: id, path: file, size: size === 'hq720_live' ? 'large' : 'small' })}\n`);
+      io.out(`${JSON.stringify({ videoId: id, path: file, size: size === 'hq720_live' ? 'large' : 'small', madeAt: madeAt(res.headers.get('etag')) })}\n`);
       return 0;
     } catch {
       /* the next size */

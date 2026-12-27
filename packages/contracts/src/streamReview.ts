@@ -100,11 +100,17 @@ export interface AgentReviewItem {
   /** Minutes to midnight there; negative = it has passed. */
   minutesToMidnight: number;
   startedAt: string | null;
+  /** People watching at the last check. */
+  viewers: number | null;
+  /** The channel by YouTube's own data; `null` = not known. `since` = `YYYY-MM-DD`, `country` = ISO code. */
+  channelFacts: { subscribers: number | null; since: string | null; country: string | null } | null;
+  /** The country of the place, ISO code. */
+  countryIso: string;
   /** The number of this look, from 1. */
   look: number;
   /** It is on the site now, published after an earlier verdict: is it still right? */
   published: boolean;
-  /** The current picture; the second is the fallback. */
+  /** The picture YouTube shows for the video, often its cover and not the present moment; the second is the fallback. */
   pictures: string[];
 }
 

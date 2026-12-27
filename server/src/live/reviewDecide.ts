@@ -20,7 +20,7 @@ import { groupOf, placeFor } from '../domain/live/placeLimits';
 import { clearlyWrong, isCheck, judgeAction, localTimeAt, relookMarks, REVIEW_DEFAULTS, reviewPlan, wantsLook, type ReviewPlanInput, type ReviewConfig, type ReviewRecord } from '../domain/live/review';
 import { journalCandidate } from './candidateJournal';
 import type { LiveSource, StoredCandidate, Tx } from './ports';
-import { approveCandidate, clockGuesses, placeContext, placeRequestOf, placesAt, proposeCandidate, recheckCandidates, rejectCandidate, requeueCandidate, revertApproval, tierOf, undoApproval, type SourcesDeps, type SourcesRefusal } from './sources';
+import { approveCandidate, clockGuesses, countedCall, placeContext, placeRequestOf, placesAt, proposeCandidate, recheckCandidates, rejectCandidate, requeueCandidate, revertApproval, tierOf, undoApproval, type SourcesDeps, type SourcesRefusal } from './sources';
 
 /** The judge in the journal and in `stateChangedBy`. */
 export const CLAUDE_ACTOR: Actor = Object.freeze({ kind: 'system', id: 'claude', label: 'Claude' });
@@ -155,6 +155,20 @@ export async function decideByOwner(deps: ReviewDeps, input: { videoId: string; 
 
 // ---- the judge ----
 
+/** Asks YouTube once about the channels of these videos; a failure leaves them without facts and nothing else changes. */
+async function learnChannels(deps: ReviewDeps, rows: readonly StoredCandidate[]): Promise<void> {
+  const facts = deps.youtube?.channelFacts;
+  const missing = rows.filter((c) => c.channelId && !isFacebookId(c.videoId) && !c.review?.channel);
+  const ids = [...new Set(missing.map((c) => c.channelId as string))].slice(0, 50);
+  if (!facts || !ids.length) return;
+  const got = await countedCall(deps, 'candidates', () => facts(ids));
+  if (!got.ok) return;
+  for (const c of missing) {
+    const channel = got.value.facts.get(c.channelId as string);
+    if (channel) await saveReview(deps, c.videoId, (have) => ({ ...have, channel }));
+  }
+}
+
 /** Takes up to `max` items that want a look for `holder`, in the order of the plan; nobody else gets them meanwhile. */
 export async function claimForJudge(deps: ReviewDeps, holder: string, max: number): Promise<{ items: StoredCandidate[]; until: number }> {
   const r = cfgOf(deps);
@@ -165,6 +179,7 @@ export async function claimForJudge(deps: ReviewDeps, holder: string, max: numbe
   const wanted = await itemsForJudge(deps, events);
   const ids = wanted.slice(0, max).map((c) => c.videoId);
   if (!ids.length) return { items: [], until };
+  await learnChannels(deps, wanted.slice(0, max));
   const items = await deps.live.inTransaction(null, async (tx) => {
     const out: StoredCandidate[] = [];
     for (const c of await deps.streams.candidates({ videoIds: ids }, tx)) {
@@ -345,13 +360,16 @@ export function agentItem(c: StoredCandidate, place: ReviewPlace | undefined, ev
     localTime: localTimeAt(place?.midnightUtc ?? event.moment, now),
     minutesToMidnight: Math.round((event.moment - now) / MIN),
     startedAt: iso(c.startedAt),
+    viewers: c.viewers ?? null,
+    channelFacts: c.review?.channel ? { ...c.review.channel, since: iso(c.review.channel.since)?.slice(0, 10) ?? null } : null,
+    countryIso: place?.iso ?? '',
     look: (c.review?.looks ?? 0) + 1,
     published: c.state === 'approved' || c.state === 'active',
     pictures: pictureUrls(c.videoId),
   };
 }
 
-/** The current picture of a stream: large, else small. */
+/** The picture of a stream, large, else small. YouTube gives the cover here, or a frame of the beginning when there is none. */
 export const pictureUrls = (videoId: string): string[] => ['hq720_live', 'hqdefault_live'].map((n) => `https://i.ytimg.com/vi/${videoId}/${n}.jpg`);
 
 export async function claimQueue(deps: ReviewDeps, holder: string): Promise<{ items: AgentReviewItem[]; claimedUntil: string }> {

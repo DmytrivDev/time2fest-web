@@ -136,7 +136,7 @@ export function timeFits(v: Pick<AutoVideo, 'liveBroadcastContent' | 'scheduledS
 }
 
 /** The years a title of this season may name: the year of the moment (UTC) and its neighbours across midnight. */
-const yearsOf = (events: readonly PlaceEvent[]): number[] => {
+const yearsOf = (events: readonly Pick<PlaceEvent, 'moment'>[]): number[] => {
   const out = new Set<number>();
   for (const e of events) {
     out.add(new Date(e.moment - 86_400_000).getUTCFullYear());

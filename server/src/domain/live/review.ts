@@ -25,6 +25,11 @@ export const REVIEW_DEFAULTS = Object.freeze({
   askPerMidnight: 15,
   /** A verdict acts by itself from this confidence. */
   sureFrom: 0.8,
+  /**
+   * A cover proves nothing by itself, so a sure `fit` on one publishes only for an organiser hard to fake: a big old
+   * channel of the same country whose title names the New Year. YouTube gives no picture of the present moment.
+   */
+  organiser: { subscribers: 100_000, ageMs: 2 * 365 * 86_400_000 },
   /** Looks at one video at most before it is published, and the pause between them. */
   looksPerVideo: 4,
   lookAgainMs: 4 * MIN,
@@ -54,6 +59,13 @@ export const REVIEW_DEFAULTS = Object.freeze({
 });
 export type ReviewConfig = typeof REVIEW_DEFAULTS;
 
+/** What YouTube says about the channel of a video that waits. */
+export interface JudgedChannel {
+  subscribers: number | null;
+  since: number | null;
+  country: string | null;
+}
+
 export type RelookMark = 'later' | 'midnight';
 
 /** `stream_candidates.review`. */
@@ -75,6 +87,8 @@ export interface ReviewRecord {
   replaced?: string;
   /** The owner's last tap changed nothing because of this. */
   refusal?: ReviewRefusal;
+  /** The channel's facts, asked once. */
+  channel?: JudgedChannel;
   /** The Telegram message and a digest of what it shows. */
   msg?: { id: number; shown: string };
 }
@@ -147,20 +161,30 @@ export function wantsLook(c: ReviewVideo, event: Moment | undefined, now: number
   const rv = c.review;
   if (!rv?.opinion) return (rv?.looks ?? 0) < r.looksPerVideo;
   if ((rv.looks ?? 0) >= r.looksPerVideo || now - (rv.at ?? 0) < r.lookAgainMs) return false;
-  return rv.opinion.picture !== 'frame' || rv.opinion.verdict === 'unsure' || !sure(rv.opinion, r);
+  // A sure word on a cover stays the same: the picture does not change with the broadcast.
+  return rv.opinion.picture === 'unclear' || rv.opinion.verdict === 'unsure' || !sure(rv.opinion, r);
+}
+
+/** A channel nobody makes for one night: big, old, of the country of the celebration, and it says it is the New Year. */
+export function isOrganiser(c: Pick<ReviewVideo, 'review' | 'title'>, event: Pick<LiveEvent, 'moment' | 'country'>, r: ReviewConfig = REVIEW_DEFAULTS): boolean {
+  const ch = c.review?.channel;
+  if (!ch || ch.subscribers === null || ch.since === null || !ch.country || ch.country !== event.country) return false;
+  return ch.subscribers >= r.organiser.subscribers && ch.since <= event.moment - r.organiser.ageMs && isNewYearTitle(c.title, seasonYearsOf([event]));
 }
 
 export type JudgeAction = 'publish' | 'reject' | 'ask';
 
 /**
  * What a verdict on a waiting video does by itself: only in the setting `night`, never in the mode `off`, never on what
- * the owner touched. `publish` needs a sure `fit` on a real frame of a stream that is on now.
+ * the owner touched. `publish` needs a sure `fit` of a stream that is on now, on a real frame or on the cover of an organiser
+ * (`isOrganiser`).
  */
-export function judgeAction(c: ReviewVideo, opinion: ReviewOpinion, event: Moment | undefined, now: number, cfg: LiveConfig, by: { decider: StreamsDecider; mode: StreamsMode }, r: ReviewConfig = REVIEW_DEFAULTS): JudgeAction {
+export function judgeAction(c: ReviewVideo, opinion: ReviewOpinion, event: (Moment & Pick<LiveEvent, 'country'>) | undefined, now: number, cfg: LiveConfig, by: { decider: StreamsDecider; mode: StreamsMode }, r: ReviewConfig = REVIEW_DEFAULTS): JudgeAction {
   if (isFacebookId(c.videoId)) return 'ask';
   if (by.decider !== 'night' || by.mode === 'off' || !autopilotMayTouch(c.stateChangedBy) || !dueForReview(c, event, now, cfg, r) || !sure(opinion, r)) return 'ask';
   if (opinion.verdict === 'not') return 'reject';
-  return opinion.verdict === 'fit' && opinion.picture === 'frame' && c.liveBroadcastContent === 'live' ? 'publish' : 'ask';
+  const seen = opinion.picture === 'frame' || (opinion.picture === 'cover' && event !== undefined && isOrganiser(c, event, r));
+  return opinion.verdict === 'fit' && seen && c.liveBroadcastContent === 'live' ? 'publish' : 'ask';
 }
 
 /** A published video that a later look clearly refuses: a sure `not` on a real frame. */

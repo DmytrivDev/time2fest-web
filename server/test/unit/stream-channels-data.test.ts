@@ -24,7 +24,7 @@ describe('the world lists (SPEC-21b)', () => {
 
   it('every channel is push-only, of a place we have, and is not on the first list', () => {
     const world = channelsFromData(data('stream-channels-world.json'), (id) => zoneOf.get(id)).channels;
-    expect(world.length).toBeGreaterThan(5_000);
+    expect(world.length).toBeGreaterThan(4_900);
     const first = channelsFromData(raw);
     expect(mergeChannels(first, { channels: world, blacklist: [] }).channels).toHaveLength(first.channels.length + world.length);
     for (const c of world) {
@@ -32,6 +32,14 @@ describe('the world lists (SPEC-21b)', () => {
       expect(c.eventIds.length, c.name).toBeGreaterThan(0);
       for (const e of c.eventIds) expect(c.zones, `${c.name} ${e}`).toContain(zoneOf.get(e));
     }
+  });
+
+  it('children, games, shops and film archives are never followed', () => {
+    const file = channelsFromData(data('stream-channels-world.json'), (id) => zoneOf.get(id));
+    expect(file.blacklist.length).toBeGreaterThan(170);
+    const blocked = new Set(file.blacklist.map((b) => b.channelId));
+    expect(file.channels.filter((c) => blocked.has(c.channelId))).toEqual([]);
+    expect(blocked.has('UC0pHdbHRCREJJQhGSUDH61g')).toBe(true); // Pocoyo, once shown as the New Year of Paris
   });
 
   it('the first list wins for a channel of both, and the main event stays first', () => {

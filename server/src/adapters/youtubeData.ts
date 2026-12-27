@@ -6,6 +6,8 @@
 import type { YoutubeVideoState } from '../domain/live/status';
 import type {
   ChannelSource,
+  ChannelFacts,
+  ChannelFactsResult,
   ChannelsResult,
   PlaylistPageResult,
   PlaylistSource,
@@ -22,6 +24,8 @@ export const VIDEO_FIELDS =
   'items(id,snippet(channelId,channelTitle,title,liveBroadcastContent),status(privacyStatus,embeddable),liveStreamingDetails(scheduledStartTime,actualStartTime,actualEndTime,concurrentViewers))';
 export const CHANNEL_PARTS = 'contentDetails';
 export const CHANNEL_FIELDS = 'items(id,contentDetails/relatedPlaylists/uploads)';
+export const CHANNEL_FACTS_PARTS = 'snippet,statistics';
+export const CHANNEL_FACTS_FIELDS = 'items(id,snippet(publishedAt,country),statistics(subscriberCount,hiddenSubscriberCount))';
 export const PLAYLIST_PARTS = 'contentDetails';
 export const PLAYLIST_FIELDS = 'items/contentDetails/videoId';
 export const SEARCH_PARTS = 'id';
@@ -165,6 +169,30 @@ export function createYoutubeDataSource(options: YoutubeAdapterOptions = {}): Yo
           if (id && uploadsPlaylistId) channels.push({ id, uploadsPlaylistId });
         }
         return { channels };
+      } catch {
+        return { error: 'unavailable' };
+      }
+    },
+    async channelFacts(ids): Promise<ChannelFactsResult> {
+      if (ids.length === 0 || ids.length > MAX_IDS) return { error: 'invalid' };
+      const res = await get('/youtube/v3/channels', new URLSearchParams({ id: ids.join(','), part: CHANNEL_FACTS_PARTS, fields: CHANNEL_FACTS_FIELDS }));
+      if (!res) return { error: 'unavailable' };
+      if (!res.ok) return { error: await reason(res) };
+      try {
+        const body = (await res.json()) as { items?: { id?: unknown; snippet?: { publishedAt?: unknown; country?: unknown }; statistics?: { subscriberCount?: unknown; hiddenSubscriberCount?: unknown } }[] };
+        const facts = new Map<string, ChannelFacts>();
+        for (const i of body.items ?? []) {
+          const id = str(i.id);
+          if (!id) continue;
+          const count = Number(str(i.statistics?.subscriberCount) ?? NaN);
+          const since = Date.parse(str(i.snippet?.publishedAt) ?? '');
+          facts.set(id, {
+            subscribers: Number.isFinite(count) && i.statistics?.hiddenSubscriberCount !== true ? count : null,
+            since: Number.isFinite(since) ? since : null,
+            country: str(i.snippet?.country)?.toUpperCase() ?? null,
+          });
+        }
+        return { facts };
       } catch {
         return { error: 'unavailable' };
       }

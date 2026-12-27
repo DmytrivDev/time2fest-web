@@ -43,8 +43,20 @@ export interface SearchSource {
 /** `channels.list` of one batch of channel ids; a channel that is gone or unknown is absent from `channels`. */
 export type ChannelsResult = { channels: { id: string; uploadsPlaylistId: string }[] } | { error: VideoStatusError };
 
+/** What tells a real organiser from a copy (SPEC-21b); `null` = the channel hides it. */
+export interface ChannelFacts {
+  subscribers: number | null;
+  /** Epoch ms the channel was made. */
+  since: number | null;
+  /** ISO code the channel states. */
+  country: string | null;
+}
+export type ChannelFactsResult = { facts: ReadonlyMap<string, ChannelFacts> } | { error: VideoStatusError };
+
 export interface ChannelSource {
   channels(ids: readonly string[]): Promise<ChannelsResult>;
+  /** Of unknown channels the judge looks at; absent = the source cannot tell. */
+  channelFacts?(ids: readonly string[]): Promise<ChannelFactsResult>;
 }
 
 /** `playlistItems.list` first page of an uploads playlist: video ids, newest first. */

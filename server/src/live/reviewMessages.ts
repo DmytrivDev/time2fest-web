@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { isFacebookId, streamPageUrl } from '@time2fest/contracts';
 import type { ReviewChoice, ReviewRefusal } from '@time2fest/contracts';
-import type { ReviewRecord } from '../domain/live/review';
+import type { JudgedChannel, ReviewRecord } from '../domain/live/review';
 import type { StoredCandidate } from './ports';
 import { doubted, placeName, type ReviewPlace } from './reviewDecide';
 
@@ -87,6 +87,15 @@ function stateLine(c: StoredCandidate): string | null {
   return c.state === 'dead' || c.state === 'archive' ? 'Трансляція завершилась' : null;
 }
 
+/** `320 тис. підписників, з 2016 року, TH`: a big old channel is hard to fake. */
+export function channelLine(ch: JudgedChannel | undefined): string | null {
+  if (!ch) return null;
+  const n = ch.subscribers;
+  const size = n === null ? null : `підписників: ${n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace('.', ',')} млн` : n >= 1_000 ? `${Math.round(n / 1_000)} тис.` : n}`;
+  const parts = [size, ch.since === null ? null : `на YouTube з ${new Date(ch.since).getUTCFullYear()} року`, ch.country ? `країна ${flagOf(ch.country)} ${ch.country}` : null].filter(Boolean);
+  return parts.length ? `Про канал: ${parts.join(' · ')}` : null;
+}
+
 export interface CardContext {
   place: ReviewPlace | undefined;
   moment: number;
@@ -123,6 +132,7 @@ export function cardMessage(c: StoredCandidate, ctx: CardContext): OutMessage {
     '',
     c.title ? plainLine(c.title, TITLE_MAX) : null,
     facebook ? [name ? `Сторінка: ${name}` : null, starts].filter(Boolean).join(' · ') || null : `${channel}${onAir}${c.viewers ? ` · дивляться ${c.viewers}` : ''}`,
+    channelLine(c.review?.channel),
     facebook ? FACEBOOK_LINE : null,
     waiting && ctx.clockGuess ? CLOCK_LINE : null,
     opinionLine(c.review),
