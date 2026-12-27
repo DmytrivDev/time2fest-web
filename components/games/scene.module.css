@@ -1,0 +1,286 @@
+/* «Вгадай сцену». */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 28px;
+}
+.picture {
+  height: 480px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.options {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: max(56PX, 60px);
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.option > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.option > svg {
+  flex: none;
+}
+.option:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+.option:disabled {
+  cursor: default;
+}
+.option[data-state='right'] {
+  border-color: var(--color-highlight);
+  background: var(--color-highlight-tint);
+  color: var(--color-highlight);
+}
+.option[data-state='wrong'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+.option[data-state='rest'] {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+/* ── Введення ── */
+.grid:has(.list) .side {
+  height: 480px;
+}
+.status:empty {
+  display: none;
+}
+.hint {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-highlight-tint);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.fieldRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.searchField {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.searchField svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  color: var(--color-text-muted);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+/* Не менше 16 справжніх пікселів: від дрібнішого поля iOS збільшує сторінку. */
+.searchField input {
+  box-sizing: border-box;
+  width: 100%;
+  height: max(48PX, 48px);
+  padding: 0 14px 0 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: max(16PX, 16px);
+}
+.searchField input::placeholder {
+  color: var(--color-text-muted);
+}
+.close {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: max(48PX, 48px);
+  height: max(48PX, 48px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 10px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: max(44PX, 44px);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.list li img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.list li:hover,
+.list li[aria-selected='true'] {
+  background: var(--color-surface-raised);
+}
+.list li[aria-selected='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+.list .nothing {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.list .nothing:hover {
+  background: none;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.dunno {
+  min-height: max(44PX, 44px);
+  padding-inline: 12px;
+  white-space: normal;
+  text-align: left;
+}
+.count {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tried {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tried li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 1023.98px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .picture {
+    height: 420px;
+  }
+  .grid:has(.list) .side {
+    height: 420px;
+  }
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Клавіатура відкрита: сцена, поле й список - рівно на видиму частину екрана (`useVisibleArea` дає top і height). */
+  .grid[data-layer] {
+    position: fixed;
+    z-index: 1100;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    background: var(--color-background);
+  }
+  .grid[data-layer] .picture {
+    flex: 0 1 36%;
+    height: auto;
+    min-height: 90px;
+  }
+  .grid[data-layer] .side {
+    flex: 1;
+    height: auto;
+  }
+  .grid[data-layer] h2,
+  .grid[data-layer] .foot {
+    display: none;
+  }
+  .grid[data-layer] .fieldRow,
+  .grid[data-layer] .hint {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+  .grid[data-layer] .list {
+    margin-top: 0;
+  }
+  .grid[data-layer] .close {
+    display: grid;
+  }
+}
+@media (max-width: 767.98px) {
+  .picture {
+    height: 290px;
+  }
+  .options {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .option {
+    gap: 8px;
+    height: 100%;
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+  .grid:has(.list) .side {
+    height: 380px;
+  }
+  .grid[data-layer] .side {
+    height: auto;
+  }
+}

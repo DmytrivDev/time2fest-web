@@ -1,0 +1,102 @@
+/* Хаб ігор: заголовок сторінки - як на «Країнах», картки 2 × 2 (телефон - одна колонка). */
+.hub {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--spacing-content-max);
+  margin: 0 auto;
+  padding: 40px max(32px, env(safe-area-inset-right, 0px)) 72px max(32px, env(safe-area-inset-left, 0px));
+}
+.title {
+  font-size: 40px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro {
+  margin-top: 12px;
+  max-width: 640px;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  grid-template-rows: 260px 1fr;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 160ms ease-out;
+}
+.card:hover {
+  border-color: var(--color-border-strong);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 22px;
+}
+.name {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.about {
+  flex: 1;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  color: var(--color-highlight);
+  font-size: 16px;
+  font-weight: 700;
+}
+.note {
+  margin-top: 28px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 767.98px) {
+  .hub {
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+  }
+  .title {
+    font-size: 30px;
+  }
+  .intro {
+    font-size: 16px;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .card {
+    grid-template-rows: 180px 1fr;
+  }
+  .text {
+    padding: 16px 16px 18px;
+  }
+  .name {
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,45 @@
+import { Flag } from '@/components/primitives/Flag';
+import { Icon } from '@/components/primitives/Icon';
+import { WeatherIcon } from '@/components/weather/WeatherIcon';
+import type { GameId, GameUnit } from '@/lib/games/types';
+import s from './art.module.css';
+
+/** Сцена, на якій намальовано картку гри, і чотири прапори для «Розстав». */
+const SCENE: Record<GameId, string> = { scene: 'JP', order: 'AU', temperature: 'NO', weather: 'GB' };
+const FLAGS = ['NZ', 'JP', 'FR', 'BR'];
+
+/** Картинка гри: сцена сайту й знак гри поверх неї. Прикраса: назва гри стоїть поруч текстом. */
+export function GameArt({ game, units, eager }: { game: GameId; units: readonly GameUnit[]; eager?: boolean }) {
+  const scene = units.find((u) => u.key === SCENE[game])!.scene;
+  return (
+    <div className={s.art} data-art={game} style={{ backgroundColor: scene.sky }} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element -- статичний webp набору, експорт без оптимізації */}
+      <img src={scene.small} srcSet={`${scene.small} 800w, ${scene.full} 1920w`} sizes="(max-width: 767px) 100vw, 640px" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      {game === 'scene' ? <span className={s.ask}>?</span> : null}
+      {game === 'order' ? (
+        <span className={s.flags}>
+          {FLAGS.map((iso, i) => (
+            <span key={iso}>
+              <Flag code={units.find((u) => u.iso === iso)!.flag} diameter={34} decorative />
+              <b>{i + 1}</b>
+              {i < FLAGS.length - 1 ? <Icon name="chevron-right" size={18} /> : null}
+            </span>
+          ))}
+        </span>
+      ) : null}
+      {game === 'temperature' ? (
+        <span className={s.heat}>
+          <b>?°</b>
+          <i />
+        </span>
+      ) : null}
+      {game === 'weather' ? (
+        <span className={s.kinds}>
+          {(['rain', 'snow', 'partly'] as const).map((k) => (
+            <WeatherIcon key={k} kind={k} />
+          ))}
+        </span>
+      ) : null}
+    </div>
+  );
+}

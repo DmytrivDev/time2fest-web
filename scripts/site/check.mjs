@@ -40,6 +40,7 @@ export const PAGE_PATHS = [
   '/', '/before/', '/countries/', '/room/', '/schedule/', '/s/', '/passport/', '/rating/', '/tv/', '/tv-info/',
   '/login/', '/signup/', '/account/', '/pass/', '/gift/', '/streamer/', '/apply/',
   '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/', '/pricing/',
+  '/games/', '/games/scene/', '/games/order/', '/games/temperature/', '/games/weather/',
 ];
 // `/apply/` - заявка стримера (2026-12-26): закрита, лише з реклами.
 // `/streamer/` - запрошення стрімера (SPEC-27): закрита, код у шляху.

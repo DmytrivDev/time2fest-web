@@ -45,6 +45,11 @@ export type MetaPage =
   | 'rating'
   | 'tvInfo'
   | 'help'
+  | 'games'
+  | 'gamesScene'
+  | 'gamesOrder'
+  | 'gamesTemperature'
+  | 'gamesWeather'
   | 'passport'
   | 'tv'
   | 'login'
@@ -76,6 +81,11 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   rating: '/rating/',
   tvInfo: '/tv-info/',
   help: '/help/',
+  games: '/games/',
+  gamesScene: '/games/scene/',
+  gamesOrder: '/games/order/',
+  gamesTemperature: '/games/temperature/',
+  gamesWeather: '/games/weather/',
   passport: '/passport/',
   tv: '/tv/',
   login: '/login/',
@@ -162,6 +172,11 @@ const FROM_SEO: readonly MetaPage[] = [
   'terms',
   'refunds',
   'rules',
+  'games',
+  'gamesScene',
+  'gamesOrder',
+  'gamesTemperature',
+  'gamesWeather',
 ];
 
 /** Рік сезону в текст: «{year}» → «2027». */

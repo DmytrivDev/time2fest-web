@@ -72,6 +72,96 @@
       "description": "Les diffusions et le chat Time2Fest sont gratuits. Le Pass Nouvel An coûte 7 USD, paiement unique, sans abonnement. Paiement et remboursement."
     }
   },
+  "games": {
+    "uk": {
+      "title": "Ігри про країни світу | Time2Fest",
+      "description": "Чотири безплатні гри про світ: вгадай країну за сценою, розстав країни за приходом Нового року, вгадай температуру й погоду просто зараз."
+    },
+    "en": {
+      "title": "Free Geography Games About the World | Time2Fest",
+      "description": "Four free games about the world: guess the country from a scene, put countries in New Year order, guess the temperature and the weather right now."
+    },
+    "es": {
+      "title": "Juegos gratis sobre países del mundo | Time2Fest",
+      "description": "Cuatro juegos gratis sobre el mundo: adivina el país por su escena, ordena países por Año Nuevo y adivina la temperatura y el tiempo de ahora mismo."
+    },
+    "fr": {
+      "title": "Jeux gratuits sur les pays du monde | Time2Fest",
+      "description": "Quatre jeux gratuits sur le monde : devine le pays d’une scène, range les pays selon le Nouvel An, devine la température et la météo du moment."
+    }
+  },
+  "gamesScene": {
+    "uk": {
+      "title": "Вгадай країну за сценою: гра | Time2Fest",
+      "description": "Мальовані сцени з усього світу: вгадай країну з чотирьох варіантів або введи назву. Три рівні, від легкого до важкого, безплатно й без входу."
+    },
+    "en": {
+      "title": "Guess the Country from a Scene: Game | Time2Fest",
+      "description": "Drawn scenes from all over the world: pick the country from four options or type its name. Three levels, easy to hard, free and with no sign-in."
+    },
+    "es": {
+      "title": "Adivina el país por la escena: juego | Time2Fest",
+      "description": "Escenas dibujadas de todo el mundo: elige el país entre cuatro opciones o escribe su nombre. Tres niveles, gratis y sin iniciar sesión."
+    },
+    "fr": {
+      "title": "Devine le pays de la scène : jeu | Time2Fest",
+      "description": "Des scènes dessinées du monde entier : choisis le pays parmi quatre réponses ou écris son nom. Trois niveaux, gratuit et sans connexion."
+    }
+  },
+  "gamesOrder": {
+    "uk": {
+      "title": "Де Новий рік настане раніше: гра | Time2Fest",
+      "description": "Хто зустріне Новий рік першим, а хто останнім? Розстав країни за часовими поясами. Від двох до восьми країн у питанні, три рівні, безплатно."
+    },
+    "en": {
+      "title": "Who Gets New Year First? Time Zone Game | Time2Fest",
+      "description": "Who welcomes New Year first and who comes last? Put the countries in order by time zone. Two to eight countries per question, three levels, free."
+    },
+    "es": {
+      "title": "¿Dónde llega antes el Año Nuevo? Juego | Time2Fest",
+      "description": "¿Quién recibe primero el Año Nuevo y quién es el último? Ordena los países por zona horaria. De dos a ocho países por pregunta, tres niveles, gratis."
+    },
+    "fr": {
+      "title": "Où le Nouvel An arrive-t-il d’abord ? Jeu | Time2Fest",
+      "description": "Qui fête le Nouvel An en premier, qui en dernier ? Range les pays par fuseau horaire. De deux à huit pays par question, trois niveaux, gratuit."
+    }
+  },
+  "gamesTemperature": {
+    "uk": {
+      "title": "Вгадай температуру у світі: гра | Time2Fest",
+      "description": "Скільки градусів зараз у Рейк’явіку чи Дубаї? Постав повзунок і порівняй зі справжньою погодою. Цельсій або Фаренгейт, підказки, безплатно."
+    },
+    "en": {
+      "title": "Guess the Temperature: World Weather Game | Time2Fest",
+      "description": "How warm is it right now in Reykjavik or Dubai? Move the slider and compare with the real weather. Celsius or Fahrenheit, with hints, free."
+    },
+    "es": {
+      "title": "Adivina la temperatura: juego del mundo | Time2Fest",
+      "description": "¿Cuántos grados hay ahora en Reikiavik o en Dubái? Mueve el control y compara con el tiempo real. Celsius o Fahrenheit, con pistas, gratis."
+    },
+    "fr": {
+      "title": "Devine la température : jeu du monde | Time2Fest",
+      "description": "Combien de degrés fait-il à Reykjavik ou à Dubaï ? Place le curseur et compare avec la météo réelle. Celsius ou Fahrenheit, avec indices, gratuit."
+    }
+  },
+  "gamesWeather": {
+    "uk": {
+      "title": "Вгадай погоду у світі: гра | Time2Fest",
+      "description": "Дощ, сніг чи без опадів? Вгадай, яка погода просто зараз у різних країнах світу. Справжні дані, підказки й три рівні, безплатно."
+    },
+    "en": {
+      "title": "Guess the Weather Around the World: Game | Time2Fest",
+      "description": "Rain, snow or neither? Guess the weather right now in countries around the world. Real data, hints and three levels, free and with no sign-in."
+    },
+    "es": {
+      "title": "Adivina el tiempo en el mundo: juego | Time2Fest",
+      "description": "¿Lluvia, nieve o nada? Adivina qué tiempo hace ahora mismo en países de todo el mundo. Datos reales, pistas y tres niveles, gratis."
+    },
+    "fr": {
+      "title": "Devine la météo dans le monde : jeu | Time2Fest",
+      "description": "Pluie, neige ou rien ? Devine le temps qu’il fait en ce moment dans des pays du monde entier. Données réelles, indices et trois niveaux, gratuit."
+    }
+  },
   "privacy": {
     "uk": {
       "title": "Політика конфіденційності | Time2Fest",

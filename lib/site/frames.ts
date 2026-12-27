@@ -33,6 +33,11 @@ export const PREFEST_FRAMES = {
   signup: { current: 'signup', page: 'S-AUTH-signup', ownMain: true, skipTo: 'main' },
   pricing: { current: 'pricing', page: 'S-PL-PRICING' },
   help: { current: 'help', page: 'S-PL-HELP' },
+  games: { page: 'S-GAMES', langPath: '/games/' },
+  gamesScene: { page: 'S-GAMES-SCENE', langPath: '/games/scene/' },
+  gamesOrder: { page: 'S-GAMES-ORDER', langPath: '/games/order/' },
+  gamesTemperature: { page: 'S-GAMES-TEMPERATURE', langPath: '/games/temperature/' },
+  gamesWeather: { page: 'S-GAMES-WEATHER', langPath: '/games/weather/' },
   notFound: { page: 'S-PL-404', langPath: '/' },
 } as const satisfies Record<string, PrefestFrame>;
 export type FramedPage = keyof typeof PREFEST_FRAMES;

@@ -1,0 +1,621 @@
+/*
+ * Каркас ігор: вітання, налаштування, смуга гри, підсумки, підказки. Кольори - токени сайту: правильно - жовтий, ні - кораловий.
+ * px стають rem під час збірки, а корінь на вузькому телефоні менший за 16 px: `PX` великими лишається справжнім, тож цілі
+ * дотику не менші за 44 px на будь-якому екрані.
+ */
+.shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px max(32px, env(safe-area-inset-right, 0px)) 64px max(32px, env(safe-area-inset-left, 0px));
+  outline: none;
+  scroll-margin-top: 72px;
+}
+
+/* ── Вітання ── */
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.welcomeArt {
+  min-height: 100%;
+}
+.welcomeText {
+  padding: 28px 36px 36px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: max(44PX, 44px);
+  margin-left: -6px;
+  padding-right: 8px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--color-text);
+}
+.title {
+  margin-top: 4px;
+  font-size: 36px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lead {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.rules {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rules li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.rules li + li {
+  margin-top: 8px;
+}
+.rules li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-highlight);
+}
+.summary {
+  margin-top: 22px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.best {
+  margin-top: 10px;
+  color: var(--color-highlight);
+  font-size: 15px;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.actions > * {
+  min-height: max(48PX, 48px);
+}
+
+/* Налаштування розгортаються плавно на всю ширину картки. */
+.fold {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 260ms ease, visibility 260ms;
+}
+.fold[data-open='true'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.foldInner {
+  min-height: 0;
+  overflow: hidden;
+}
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+  padding: 28px 36px 32px;
+  border-top: 1px solid var(--color-border);
+}
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field legend {
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: max(44PX, 44px);
+  padding: 0 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+.chip input:checked + span {
+  border-color: var(--color-highlight);
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+}
+.chip input:focus-visible + span {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Гра ── */
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px 20px;
+}
+.smallTitle {
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.barInfo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.levelChip {
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  font-size: 14px;
+}
+.barScore {
+  color: var(--color-highlight);
+}
+.finish {
+  min-height: max(44PX, 44px);
+}
+.barProgress {
+  grid-column: 1 / -1;
+}
+.question {
+  margin-top: 20px;
+}
+.ask {
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.scene > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+.placeName {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 24px);
+  padding: 8px 16px 8px 8px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--color-background) 86%, transparent);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.verdictLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.verdictLine svg {
+  flex: none;
+  color: var(--color-text-secondary);
+}
+.verdictLine[data-right='true'] svg {
+  color: var(--color-highlight);
+}
+
+/* Дія питання: на телефоні - внизу екрана під великим пальцем. */
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  margin-top: 24px;
+}
+.dock > button {
+  min-width: 200px;
+  min-height: max(48PX, 48px);
+}
+.gain {
+  color: var(--color-highlight);
+  font-size: 20px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.gain[data-zero] {
+  color: var(--color-text-secondary);
+}
+
+/* ── Підказки ── */
+.hints {
+  margin-top: 14px;
+}
+.hintRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hintButton,
+.hintShown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: max(44PX, 44px);
+  padding: 0 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hintButton:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+.hintButton:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+.hintButton small {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.hintShown {
+  border-color: var(--color-highlight);
+  background: var(--color-highlight-tint);
+  cursor: default;
+}
+.map {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1781 / 911;
+  margin-top: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mapNote {
+  margin-top: 10px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+.mapLand {
+  fill: #3a3a42;
+}
+.mapBorder {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 1.2;
+}
+.mapOwn {
+  fill: var(--color-highlight);
+}
+.mapEquator {
+  stroke: var(--color-border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 8;
+  opacity: 0.6;
+}
+.mapPin {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-text);
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 35%, transparent);
+  translate: -50% -50%;
+}
+
+/* ── Підсумки ── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 32px 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+.panel .actions {
+  justify-content: center;
+}
+.panelIcon {
+  margin-bottom: 12px;
+  color: var(--color-text-secondary);
+}
+.panelTitle,
+.verdict {
+  margin-top: 10px;
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.bigScore {
+  margin-top: 24px;
+  color: var(--color-highlight);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.ofMax {
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+.record {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  background: var(--color-highlight-tint);
+  color: var(--color-highlight);
+  font-size: 15px;
+  font-weight: 700;
+}
+.levels {
+  width: 100%;
+  max-width: 440px;
+  margin: 28px 0 4px;
+}
+.levels > div {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.levels > div + div {
+  margin-top: 10px;
+}
+.levels dt {
+  font-size: 15px;
+  font-weight: 600;
+}
+.levels dd {
+  display: grid;
+  grid-template-columns: 1fr 104px;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.meter {
+  overflow: hidden;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-border);
+}
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-highlight);
+}
+.moreTitle {
+  margin-top: 32px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(44PX, 44px);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 4px;
+}
+.more a:hover {
+  color: var(--color-highlight);
+}
+
+@media (max-width: 1023.98px) {
+  .welcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcomeArt {
+    height: 280px;
+    min-height: 0;
+  }
+}
+@media (max-width: 767.98px) {
+  .shell {
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  }
+  .welcomeArt {
+    height: 190px;
+  }
+  .welcomeText {
+    padding: 8px 16px 20px;
+  }
+  .title {
+    font-size: 28px;
+  }
+  .lead {
+    font-size: 16px;
+  }
+  .rules li {
+    font-size: 15px;
+  }
+  .actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .settings {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 20px 16px 24px;
+  }
+  .chip span {
+    padding: 0 14px;
+  }
+  .bar {
+    grid-template-columns: 1fr auto;
+    gap: 0 12px;
+  }
+  .barInfo {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 12px;
+    padding-bottom: 8px;
+  }
+  .barScore {
+    margin-left: auto;
+  }
+  .smallTitle {
+    font-size: 15px;
+  }
+  .question {
+    margin-top: 12px;
+  }
+  .ask {
+    font-size: 20px;
+  }
+  .placeName {
+    font-size: 16px;
+  }
+  .dock {
+    position: sticky;
+    z-index: 5;
+    bottom: 0;
+    gap: 14px;
+    margin: 12px -16px 0;
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--color-border);
+    background: var(--color-background);
+  }
+  .dock > button {
+    flex: 1;
+    min-width: 0;
+  }
+  .gain {
+    font-size: 18px;
+  }
+  .panel {
+    padding: 28px 16px 28px;
+  }
+  .panelTitle,
+  .verdict {
+    font-size: 26px;
+  }
+  .levels > div {
+    grid-template-columns: 84px 1fr;
+  }
+  .levels dd {
+    grid-template-columns: 1fr 92px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fold,
+  .chip span {
+    transition: none;
+  }
+}
+:global([data-reduce-motion='true']) .fold,
+:global([data-reduce-motion='true']) .chip span {
+  transition: none;
+}

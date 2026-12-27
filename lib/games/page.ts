@@ -1,0 +1,26 @@
+/** Дані сторінок ігор під час збирання: тексти мовою збірки (лише своєї гри) і одиниці. Лише для `app/games/**`. */
+import en from '@/content/games/texts/en.json';
+import es from '@/content/games/texts/es.json';
+import fr from '@/content/games/texts/fr.json';
+import uk from '@/content/games/texts/uk.json';
+import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import type { GameId } from './types';
+import { gameUnits } from './units';
+
+const TEXTS = { en, uk, es, fr } as const;
+const HUB_CRUMB: Record<keyof typeof TEXTS, string> = { en: 'Games', uk: 'Ігри', es: 'Juegos', fr: 'Jeux' };
+const hubCrumb = { name: HUB_CRUMB[SITE_LOCALE], path: '/games/' };
+
+export function hubPage() {
+  const { hub, names, about } = TEXTS[SITE_LOCALE];
+  return { texts: { hub, names, about }, units: gameUnits(SITE_LOCALE), crumb: hubCrumb };
+}
+
+export function gamePage(game: GameId) {
+  const all = TEXTS[SITE_LOCALE];
+  return {
+    texts: { common: all.common, names: all.names, about: { [game]: all.about[game] }, unavailable: all.unavailable, [game]: all[game] },
+    units: gameUnits(SITE_LOCALE),
+    crumb: { name: all.names[game], path: `/games/${game}/`, parent: hubCrumb },
+  };
+}

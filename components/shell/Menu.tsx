@@ -300,6 +300,7 @@ export function MenuBody({
           <Section title={t('sectionSite')}>
             <Row href="/" icon="home" title={tp('home')} current={page === 'home'} onNavigate={navigate} />
             <Row href="/countries/" icon="map" title={tp('countries')} current={page === 'countries'} onNavigate={navigate} />
+            <Row href="/games/" icon="party" title={t('games')} current={here('/games/')} onNavigate={navigate} />
             <Row
               href="/pass/"
               icon="ticket"
