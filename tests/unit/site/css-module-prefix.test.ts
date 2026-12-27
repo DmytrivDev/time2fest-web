@@ -26,6 +26,7 @@ describe('css module prefixes', () => {
     expect(modulePrefixes('.j2N0uG_hero{a:b}')).toEqual(['j2N0uG']);
     expect(modulePrefixes('._5GJmEG_choice .t2f-seg{a:b}')).toEqual(['_5GJmEG']);
     expect(modulePrefixes('.wb_WdG_notTablet .j2N0uG_hero_inner{a:b}')).toEqual(['wb_WdG', 'j2N0uG']);
+    expect(modulePrefixes('.-\\36 p07a_pending article>*{visibility:hidden}')).toEqual(['-6p07a']);
   });
 
   it("a new module's @keyframes count as that module's rules", () => {
