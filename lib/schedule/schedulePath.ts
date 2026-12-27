@@ -1,13 +1,14 @@
 /**
  * Мапа «Твій шлях» на сторінці «Мій графік» (рішення власника 2026-11-06, варіант B «вузол і промені»):
- * - зустрінуті — зі штампів (золото); у поясі з кількома штампами (кімната перегляду) вузол — основна трансляція: штамп не
- *   з кімнати, а якщо всі з кімнати — найперший; решта — промені;
+ * - зустрінуті — зі штампів (золото); у поясі з кількома штампами вузол — країна головної трансляції (`mainStampEventId`,
+ *   правка власника 2026-12-27), де б її не дивились; решта — промені;
  * - у графіку — країни поясів, що ще попереду (біло-сірі); вузол — перша додана країна поясу, решта — промені;
  * - пояс зараз в ефірі без штампа — червоне кільце «Зараз».
  * Лінія маршруту йде через вузли в порядку півночей.
  */
 import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import type { PathPoint } from '@/lib/chat/authorPath';
+import { mainStampEventId } from '@/lib/stamp/mainStamp';
 import { isZonePast } from '@time2fest/rules/time';
 import { scheduledCountries } from './countryZone';
 import { scheduleZoneState } from './zoneState';
@@ -42,10 +43,10 @@ export function buildSchedulePath(stamps: readonly Stamp[], schedule: readonly s
   }
   for (const [zoneId, list] of byZone) {
     const sorted = [...list].sort((a, b) => a.grantedAt - b.grantedAt);
-    const hub = sorted.find((s) => s.presenceSource !== 'room') ?? sorted[0]!;
-    hubByZone.set(zoneId, hub.eventId);
+    const hubId = mainStampEventId(data, sorted.map((s) => s.eventId))!;
+    hubByZone.set(zoneId, hubId);
     for (const st of sorted) {
-      const p = point(data, st.eventId, false, st.eventId !== hub.eventId ? { hubOf: hub.eventId } : {});
+      const p = point(data, st.eventId, false, st.eventId !== hubId ? { hubOf: hubId } : {});
       if (p) out.push(p);
     }
   }

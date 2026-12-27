@@ -3,6 +3,7 @@
  * Жодних відмінкових форм: міста й країни — у називному. Автор без пасу шляху не показує.
  */
 import type { Author, ChatScriptFile, Dataset, Ms, Stamp } from '@/lib/data/types';
+import { mainStampEventId } from '@/lib/stamp/mainStamp';
 
 export interface PathPoint {
   /** `eventId` події. */
@@ -102,10 +103,12 @@ export function pathFromSteps(steps: readonly { eventId: string; planned: boolea
  */
 export function buildOwnPath(stamps: readonly Stamp[], schedule: readonly string[], data: Dataset, now: Ms): PathPoint[] {
   const stamped = new Set(stamps.map((s) => s.eventId));
+  const zoneOf = (id: string) => data.eventsById.get(id)?.zoneId;
+  const isMain = (id: string) => mainStampEventId(data, [...stamped].filter((x) => zoneOf(x) === zoneOf(id))) === id;
   const steps = [
-    // Вузол поясу — основна трансляція (штамп не з кімнати), як на «Моєму графіку».
+    // Вузол поясу — країна головної трансляції (`mainStampEventId`), як на «Моєму графіку» й у паспорті.
     ...[...stamps]
-      .sort((a, b) => Number(a.presenceSource === 'room') - Number(b.presenceSource === 'room') || a.grantedAt - b.grantedAt)
+      .sort((a, b) => Number(isMain(b.eventId)) - Number(isMain(a.eventId)) || a.grantedAt - b.grantedAt)
       .map((s) => ({ eventId: s.eventId, planned: false })),
     ...schedule.filter((id) => !stamped.has(id)).map((eventId) => ({ eventId, planned: true })),
   ];
