@@ -34,7 +34,23 @@ export const STREAM_KIND_LABELS: Record<Locale, Record<StreamKind, string>> = {
   fr: { main: 'Célébration principale', webcam: 'Webcam', tv: 'Diffusion télé' },
 };
 
+/**
+ * Хвіст назви, коли місця не знаємо: не назва каналу, а що там (власник, 27.12.2026: «не канал, а що саме транслюється»).
+ * Українською їх ставить `withCity`, іншими мовами - за українським ключем, з номером, якщо таких у місті кілька.
+ */
+export const STREAM_TITLE_LABELS: Record<Locale, Record<StreamKind, string>> = {
+  uk: { ...STREAM_KIND_LABELS.uk, tv: 'Новорічний ефір' },
+  en: { ...STREAM_KIND_LABELS.en, tv: 'New Year broadcast' },
+  es: { ...STREAM_KIND_LABELS.es, tv: 'Emisión de Año Nuevo' },
+  fr: { ...STREAM_KIND_LABELS.fr, tv: 'Émission du Nouvel An' },
+};
+const NUMBERED = /^(.+?)(?: (\d+))?$/;
+const KIND_OF = new Map(Object.entries(STREAM_TITLE_LABELS.uk).map(([kind, label]) => [label, kind as StreamKind]));
+
 const SEPARATOR = ' · ';
+
+/** Після « · » назва стоїть без артикля й з великої: «les Champs-Élysées» зі словника речень → «Champs-Élysées». */
+const bare = (name: string): string => name.replace(/^(?:the|les|le|la|el|los|las) |^l['’]/, '').replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 
 /** Словник назв за українськими ключами: міста розкладу + пам’ятки (словники, назви демо-трансляцій). */
 export function buildStreamTitleDict(schedule: ScheduleFile, src: LocaleSources, kinds: StreamTitleDict['kinds']): StreamTitleDict {
@@ -48,6 +64,7 @@ export function buildStreamTitleDict(schedule: ScheduleFile, src: LocaleSources,
     landmarks[ukParts[1]!] = ownParts[1]!;
   }
   Object.assign(landmarks, src.names.places, src.demo.landmarks);
+  for (const [uk, own] of Object.entries(landmarks)) landmarks[uk] = bare(own);
   for (const z of schedule.zones)
     for (const c of z.countries)
       for (const ci of c.cities) {
@@ -69,6 +86,9 @@ export function localStreamTitle(source: TitledSource, locale: Locale, dict: Str
   const city = source.city?.name[locale] ?? dict.cities[cityUk ?? ''];
   const own = rest.join(SEPARATOR);
   if (!city && !CYRILLIC.test(source.title.uk)) return source.title.uk || dict.kinds[source.kind];
+  const [, label = '', number] = NUMBERED.exec(own) ?? [];
+  const kind = KIND_OF.get(label);
+  if (kind) return [city, `${dict.kinds[kind]}${number ? ` ${number}` : ''}`].filter(Boolean).join(SEPARATOR);
   const landmark = own ? (dict.landmarks[own] ?? (CYRILLIC.test(own) ? undefined : own)) : undefined;
   const tail = landmark ?? dict.kinds[source.kind];
   return city ? `${city}${SEPARATOR}${tail}` : tail;
@@ -84,6 +104,6 @@ let siteDict: StreamTitleDict | null = null;
 /** Назва трансляції мовою збірки (для коду поза React і для компонентів). */
 export function streamTitleOf(source: TitledSource): string {
   if (!SITE_SOURCES || IS_DEMO_BUILD || SITE_LOCALE === 'uk') return source.title.uk;
-  siteDict ??= buildStreamTitleDict(scheduleJson as unknown as ScheduleFile, SITE_SOURCES, STREAM_KIND_LABELS[SITE_LOCALE]);
+  siteDict ??= buildStreamTitleDict(scheduleJson as unknown as ScheduleFile, SITE_SOURCES, STREAM_TITLE_LABELS[SITE_LOCALE]);
   return localStreamTitle(source, SITE_LOCALE, siteDict);
 }

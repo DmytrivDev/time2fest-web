@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { LocaleSources } from '@/lib/data/demoLocale';
 import type { ScheduleFile } from '@/lib/data/types';
-import { buildStreamTitleDict, localStreamTitle, STREAM_KIND_LABELS, streamTitleOf } from '@/lib/live/streamTitle';
+import { CELEBRATION_PLACES } from '@time2fest/rules/pages';
+import { buildStreamTitleDict, localStreamTitle, STREAM_KIND_LABELS, STREAM_TITLE_LABELS, streamTitleOf } from '@/lib/live/streamTitle';
 import { getData } from '@/lib/data/load';
 import { withCity } from '@/lib/live/withCity';
 import type { StreamChain } from '@/lib/data/types';
@@ -33,7 +34,7 @@ describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
   });
 
   it('fr: пам’ятки без перекладу немає — місто й назва виду, ніколи українська', () => {
-    const t = localStreamTitle(src('Лондон · Еббі-Роуд'), 'fr', dictOf('fr'));
+    const t = localStreamTitle(src('Лондон · Невідома камера'), 'fr', dictOf('fr'));
     expect(t).toBe(`Londres · ${STREAM_KIND_LABELS.fr.webcam}`);
     expect(t).not.toMatch(/[\u0400-\u04FF]/);
   });
@@ -56,16 +57,16 @@ describe('localStreamTitle (SPEC-25 AC-31, EC-6)', () => {
   });
 
   it('місто поза розкладом (`city` від сервера) — назва мовою сторінки, а не лише вид', () => {
-    const s = { ...src('Вальпараїсо · Порт', 'main'), city: { key: 'cl:valparaiso', name: { uk: 'Вальпараїсо', en: 'Valparaiso', es: 'Valparaíso', fr: 'Valparaiso' } } };
+    const s = { ...src('Вальпараїсо · Невідома назва', 'main'), city: { key: 'cl:valparaiso', name: { uk: 'Вальпараїсо', en: 'Valparaiso', es: 'Valparaíso', fr: 'Valparaiso' } } };
     expect(localStreamTitle(s, 'es', dictOf('es'))).toBe(`Valparaíso · ${STREAM_KIND_LABELS.es.main}`);
-    expect(localStreamTitle(s, 'uk', dictOf('en'))).toBe('Вальпараїсо · Порт');
+    expect(localStreamTitle(s, 'uk', dictOf('en'))).toBe('Вальпараїсо · Невідома назва');
   });
 
   it('камера іншого міста в даних запасу зветься своїм містом усіма чотирма мовами', () => {
     type Row = { title: { uk: string }; kind: 'webcam' | 'tv'; city?: { key: string; name: Record<Locale, string> } };
     const world = read<{ chains: { eventId: string; sources: Row[] }[] }>('data/streams-world.json');
     const dallas = world.chains.find((c) => c.eventId === 'evt_dallas_2027')!.sources;
-    expect(dallas.map((s) => localStreamTitle(s, 'en', dictOf('en')))).toEqual(['Houston · Houston Skyline from Upper Kirby', 'Houston · Downtown Houston Skyline over Buffalo Bayou']);
+    expect(dallas.map((s) => localStreamTitle(s, 'en', dictOf('en')))).toEqual(['Houston · Skyline from Upper Kirby', 'Houston · Skyline over Buffalo Bayou']);
     const foreign = world.chains.flatMap((c) => c.sources).filter((s) => s.city);
     expect(foreign.length).toBeGreaterThan(30);
     for (const s of foreign) {
@@ -97,13 +98,29 @@ describe('STREAM_KIND_LABELS = liveCards.eventCard.type у словниках', 
 describe('withCity: трансляції, які сервер додав сам (SPEC-21b)', () => {
   const chainOf = (uk: string, city?: unknown) => ({ eventId: 'evt_new-york_2027', sources: [{ ...src(uk), city }] }) as unknown as StreamChain;
 
-  it('назва каналу отримує місто події, і воно перекладається', () => {
-    const [source] = withCity(chainOf('EarthCam'), getData()).sources;
-    expect(source!.title.uk).toBe('Нью-Йорк · EarthCam');
-    expect(localStreamTitle(source!, 'es', dictOf('es'))).toBe('Nueva York · EarthCam');
+  const named = (eventId: string, rows: [string, 'main' | 'webcam' | 'tv', unknown?][]) =>
+    withCity({ eventId, sources: rows.map(([uk, kind, city]) => ({ ...src(uk, kind), city })) } as unknown as StreamChain, getData()).sources;
+
+  it('замість назви каналу - місце або що там показують, усіма мовами; кілька таких у місті - з номером', () => {
+    const paris = named('evt_paris_2027', [['Париж · Franceinfo', 'tv'], ['BFMTV', 'tv'], ['Єлисейські Поля', 'tv'], ['Ville de Paris', 'main'], ['Париж · Нотр-Дам і Сена', 'webcam'], ['EarthCam', 'webcam']]);
+    expect(paris.map((s) => s.title.uk)).toEqual(['Париж · Новорічний ефір', 'Париж · Новорічний ефір 2', 'Париж · Єлисейські Поля', 'Париж · Єлисейські Поля', 'Париж · Нотр-Дам і Сена', 'Париж · Вебкамера']);
+    expect(paris.map((s) => localStreamTitle(s, 'fr', { ...dictOf('fr'), kinds: STREAM_TITLE_LABELS.fr }))).toEqual(['Paris · Émission du Nouvel An', 'Paris · Émission du Nouvel An 2', 'Paris · Champs-Élysées', 'Paris · Champs-Élysées', 'Paris · Notre-Dame et la Seine', 'Paris · Webcam']);
   });
 
-  it('назва з містом, власне місто й невідома подія - без змін, той самий об’єкт', () => {
-    for (const chain of [chainOf('Нью-Йорк · Таймс-сквер'), chainOf('betevé', { key: 'x', name: {} }), { ...chainOf('EarthCam'), eventId: 'evt_none' }]) expect(withCity(chain, getData())).toBe(chain);
+  it('місто поза розкладом лишається своїм містом', () => {
+    const city = { key: 'fr:marseille', name: { uk: 'Марсель', en: 'Marseille', es: 'Marsella', fr: 'Marseille' } };
+    const [s] = named('evt_paris_2027', [['Марсель · Maritima TV', 'tv', city]]);
+    expect(s!.title.uk).toBe('Марсель · Новорічний ефір');
+    expect(localStreamTitle(s!, 'es', { ...dictOf('es'), kinds: STREAM_TITLE_LABELS.es })).toBe('Marsella · Emisión de Año Nuevo');
+  });
+
+  it('кожне місце з даних має переклад трьома мовами', () => {
+    const files = ['data/streams.json', 'data/streams-world.json'].flatMap((f) => read<{ chains: { sources: { kind: string; title: { uk: string } }[] }[] }>(f).chains.flatMap((c) => c.sources));
+    const tails = [...files.filter((s) => s.kind !== 'tv').map((s) => s.title.uk.split(' · ')[1]!), ...Object.values(CELEBRATION_PLACES).map((p) => p.uk)];
+    for (const l of ['en', 'es', 'fr'] as const) expect(tails.filter((t) => !dictOf(l).landmarks[t] || /[\u0400-\u04FF]/.test(dictOf(l).landmarks[t]!)), l).toEqual([]);
+  });
+
+  it('назва з містом і невідома подія - без змін, той самий об’єкт', () => {
+    for (const chain of [chainOf('Нью-Йорк · Таймс-сквер'), { ...chainOf('EarthCam'), eventId: 'evt_none' }]) expect(withCity(chain, getData())).toBe(chain);
   });
 });

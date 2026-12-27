@@ -1,0 +1,632 @@
+{
+ "Еббі-Роуд": {
+  "en": "Abbey Road",
+  "es": "Abbey Road",
+  "fr": "Abbey Road"
+ },
+ "Темза й Лондонський міст": {
+  "en": "Thames and London Bridge",
+  "es": "El Támesis y el Puente de Londres",
+  "fr": "La Tamise et le pont de Londres"
+ },
+ "Ноттінг-Гілл": {
+  "en": "Notting Hill",
+  "es": "Notting Hill",
+  "fr": "Notting Hill"
+ },
+ "Темпл-Бар": {
+  "en": "Temple Bar",
+  "es": "Temple Bar",
+  "fr": "Temple Bar"
+ },
+ "Панорама міста": {
+  "en": "City panorama",
+  "es": "Panorámica de la ciudad",
+  "fr": "Panorama de la ville"
+ },
+ "Сакре-Кер": {
+  "en": "Sacré-Cœur",
+  "es": "Sacré-Cœur",
+  "fr": "Sacré-Cœur"
+ },
+ "Сена й Нотр-Дам": {
+  "en": "Seine and Notre-Dame",
+  "es": "El Sena y Notre-Dame",
+  "fr": "La Seine et Notre-Dame"
+ },
+ "Гавань": {
+  "en": "Harbour",
+  "es": "El puerto",
+  "fr": "Le port"
+ },
+ "Гавань (запасна)": {
+  "en": "Harbour, second view",
+  "es": "El puerto, segunda vista",
+  "fr": "Le port, deuxième vue"
+ },
+ "Скай-Тауер": {
+  "en": "Sky Tower",
+  "es": "Sky Tower",
+  "fr": "Sky Tower"
+ },
+ "відлік на Сібуї": {
+  "en": "Shibuya countdown",
+  "es": "Cuenta atrás en Shibuya",
+  "fr": "Compte à rebours à Shibuya"
+ },
+ "Перехрестя Сібуя (запасна)": {
+  "en": "Shibuya Crossing",
+  "es": "Cruce de Shibuya",
+  "fr": "Carrefour de Shibuya"
+ },
+ "Сіндзюку": {
+  "en": "Shinjuku",
+  "es": "Shinjuku",
+  "fr": "Shinjuku"
+ },
+ "Копакабана, пост 6": {
+  "en": "Copacabana, Posto 6",
+  "es": "Copacabana, Posto 6",
+  "fr": "Copacabana, Posto 6"
+ },
+ "Копакабана, панорама": {
+  "en": "Copacabana panorama",
+  "es": "Panorámica de Copacabana",
+  "fr": "Panorama de Copacabana"
+ },
+ "Таймс-сквер": {
+  "en": "Times Square",
+  "es": "Times Square",
+  "fr": "Times Square"
+ },
+ "камери міста": {
+  "en": "City cameras",
+  "es": "Cámaras de la ciudad",
+  "fr": "Caméras de la ville"
+ },
+ "Брайант-парк": {
+  "en": "Bryant Park",
+  "es": "Bryant Park",
+  "fr": "Bryant Park"
+ },
+ "Площа Дам": {
+  "en": "Dam Square",
+  "es": "Plaza Dam",
+  "fr": "Place du Dam"
+ },
+ "Центр міста": {
+  "en": "City centre",
+  "es": "Centro de la ciudad",
+  "fr": "Centre-ville"
+ },
+ "Переїзд «П’ять мостів»": {
+  "en": "Five Bridges rail crossing",
+  "es": "Paso a nivel de los Cinco Puentes",
+  "fr": "Passage à niveau des Cinq Ponts"
+ },
+ "Міст Дружби": {
+  "en": "Friendship Bridge",
+  "es": "Puente de la Amistad",
+  "fr": "Pont de l'Amitié"
+ },
+ "Скай-Тауер і гавань": {
+  "en": "Sky Tower and harbour",
+  "es": "Sky Tower y el puerto",
+  "fr": "Sky Tower et le port"
+ },
+ "Сукхумвіт, перехрестя Сой 19": {
+  "en": "Sukhumvit Road at Soi 19",
+  "es": "Sukhumvit con Soi 19",
+  "fr": "Sukhumvit, angle Soi 19"
+ },
+ "Сукхумвіт, Сой 11": {
+  "en": "Sukhumvit Soi 11",
+  "es": "Sukhumvit Soi 11",
+  "fr": "Sukhumvit Soi 11"
+ },
+ "Вулиця Петчабурі": {
+  "en": "Petchaburi Road",
+  "es": "Avenida Petchaburi",
+  "fr": "Avenue Petchaburi"
+ },
+ "Площа Теразіє": {
+  "en": "Terazije Square",
+  "es": "Plaza Terazije",
+  "fr": "Place Terazije"
+ },
+ "Панорама з Корбюзьєгауса": {
+  "en": "View from Corbusierhaus",
+  "es": "Vista desde la Corbusierhaus",
+  "fr": "Vue de la Corbusierhaus"
+ },
+ "Західна гавань": {
+  "en": "West harbour",
+  "es": "Puerto oeste",
+  "fr": "Port ouest"
+ },
+ "Площа Ала-Тоо": {
+  "en": "Ala-Too Square",
+  "es": "Plaza Ala-Too",
+  "fr": "Place Ala-Too"
+ },
+ "Гавань і хмарочоси": {
+  "en": "Harbor and skyline",
+  "es": "El puerto y los rascacielos",
+  "fr": "Le port et les gratte-ciel"
+ },
+ "Хмарочоси над річкою Чарльз": {
+  "en": "Skyline over the Charles River",
+  "es": "Rascacielos sobre el río Charles",
+  "fr": "Gratte-ciel sur la Charles River"
+ },
+ "Ринкова площа": {
+  "en": "Market Square",
+  "es": "Plaza del Mercado",
+  "fr": "Place du Marché"
+ },
+ "Вулиця Брюл": {
+  "en": "Bruul street",
+  "es": "Calle Bruul",
+  "fr": "Rue Bruul"
+ },
+ "Площа Ради": {
+  "en": "Council Square",
+  "es": "Plaza del Consejo",
+  "fr": "Place du Conseil"
+ },
+ "Площа Унірій": {
+  "en": "Unirii Square",
+  "es": "Plaza Unirii",
+  "fr": "Place Unirii"
+ },
+ "Вид на ратушу": {
+  "en": "City Hall view",
+  "es": "Vista del ayuntamiento",
+  "fr": "Vue sur l'hôtel de ville"
+ },
+ "Площа Добо": {
+  "en": "Dobó Square",
+  "es": "Plaza Dobó",
+  "fr": "Place Dobó"
+ },
+ "Пляж": {
+  "en": "Beach",
+  "es": "Playa",
+  "fr": "Plage"
+ },
+ "Пляж Пуерто-дель-Кармен": {
+  "en": "Puerto del Carmen beach",
+  "es": "Playa de Puerto del Carmen",
+  "fr": "Plage de Puerto del Carmen"
+ },
+ "Порт Лас-Пальмас": {
+  "en": "Port of Las Palmas",
+  "es": "Puerto de Las Palmas",
+  "fr": "Port de Las Palmas"
+ },
+ "Затока": {
+  "en": "Bay view",
+  "es": "Vista de la bahía",
+  "fr": "Vue sur la baie"
+ },
+ "П’ята авеню": {
+  "en": "Fifth Avenue",
+  "es": "Quinta Avenida",
+  "fr": "Cinquième Avenue"
+ },
+ "Панорама узбережжя": {
+  "en": "Coast panorama",
+  "es": "Panorámica de la costa",
+  "fr": "Panorama de la côte"
+ },
+ "Пляжний бар": {
+  "en": "The Beach Bar",
+  "es": "The Beach Bar",
+  "fr": "The Beach Bar"
+ },
+ "Пляж Сапфір": {
+  "en": "Sapphire Beach",
+  "es": "Playa Sapphire",
+  "fr": "Plage Sapphire"
+ },
+ "Хмарочоси зі Скайдеку": {
+  "en": "Skyline from Skydeck",
+  "es": "Rascacielos desde el Skydeck",
+  "fr": "Gratte-ciel depuis le Skydeck"
+ },
+ "Хмарочоси, вид з Аппер-Кірбі": {
+  "en": "Skyline from Upper Kirby",
+  "es": "Rascacielos desde Upper Kirby",
+  "fr": "Gratte-ciel depuis Upper Kirby"
+ },
+ "Хмарочоси над Баффало-Баю": {
+  "en": "Skyline over Buffalo Bayou",
+  "es": "Rascacielos sobre Buffalo Bayou",
+  "fr": "Gratte-ciel sur Buffalo Bayou"
+ },
+ "Порт і річка Ліффі": {
+  "en": "Port and River Liffey",
+  "es": "El puerto y el río Liffey",
+  "fr": "Le port et la Liffey"
+ },
+ "Вулиця Маунтджой": {
+  "en": "Mountjoy Street",
+  "es": "Mountjoy Street",
+  "fr": "Mountjoy Street"
+ },
+ "Порт": {
+  "en": "Port",
+  "es": "Puerto",
+  "fr": "Port"
+ },
+ "Вайкікі, готель Park Shore": {
+  "en": "Waikiki, Park Shore hotel",
+  "es": "Waikiki, hotel Park Shore",
+  "fr": "Waikiki, hôtel Park Shore"
+ },
+ "Пляж Вайкікі": {
+  "en": "Waikiki Beach",
+  "es": "Playa de Waikiki",
+  "fr": "Plage de Waikiki"
+ },
+ "Стіна Плачу й Храмова гора": {
+  "en": "Western Wall and Temple Mount",
+  "es": "Muro de las Lamentaciones y Monte del Templo",
+  "fr": "Mur des Lamentations et mont du Temple"
+ },
+ "Стіна Плачу, панорама": {
+  "en": "Western Wall panorama",
+  "es": "Panorámica del Muro de las Lamentaciones",
+  "fr": "Panorama du mur des Lamentations"
+ },
+ "Площа біля Стіни Плачу": {
+  "en": "Western Wall Plaza",
+  "es": "Plaza del Muro de las Lamentaciones",
+  "fr": "Esplanade du mur des Lamentations"
+ },
+ "Сигнальний пагорб": {
+  "en": "Signal Hill",
+  "es": "Signal Hill",
+  "fr": "Signal Hill"
+ },
+ "Вид на місто": {
+  "en": "City view",
+  "es": "Vista de la ciudad",
+  "fr": "Vue de la ville"
+ },
+ "Площа Гаф-Вей-Трі": {
+  "en": "Half Way Tree",
+  "es": "Half Way Tree",
+  "fr": "Half Way Tree"
+ },
+ "Гаф-Вей-Трі, автостанція": {
+  "en": "Half Way Tree bus station",
+  "es": "Estación de Half Way Tree",
+  "fr": "Gare routière de Half Way Tree"
+ },
+ "Вест-Парад у центрі": {
+  "en": "West Parade, downtown",
+  "es": "West Parade, centro",
+  "fr": "West Parade, centre-ville"
+ },
+ "«Сфера»": {
+  "en": "Sphere",
+  "es": "La Sphere",
+  "fr": "La Sphere"
+ },
+ "Старе місто": {
+  "en": "Old Town",
+  "es": "Casco antiguo",
+  "fr": "Vieille ville"
+ },
+ "Порт на Тежу": {
+  "en": "Port on the Tagus",
+  "es": "Puerto en el Tajo",
+  "fr": "Port sur le Tage"
+ },
+ "Набережна Веніс-Біч": {
+  "en": "Venice Beach Boardwalk",
+  "es": "Paseo de Venice Beach",
+  "fr": "Promenade de Venice Beach"
+ },
+ "Вулиця Гран-Віа": {
+  "en": "Gran Vía",
+  "es": "Gran Vía",
+  "fr": "Gran Vía"
+ },
+ "Пляж Понта-Негра": {
+  "en": "Ponta Negra beach",
+  "es": "Playa de Ponta Negra",
+  "fr": "Plage de Ponta Negra"
+ },
+ "Район Віейралвес": {
+  "en": "Vieiralves district",
+  "es": "Barrio de Vieiralves",
+  "fr": "Quartier de Vieiralves"
+ },
+ "Хмарочоси міста": {
+  "en": "City skyline",
+  "es": "Rascacielos de la ciudad",
+  "fr": "Les gratte-ciel de la ville"
+ },
+ "Площа Сокало": {
+  "en": "Zócalo",
+  "es": "Zócalo",
+  "fr": "Zócalo"
+ },
+ "Монумент Революції": {
+  "en": "Monument to the Revolution",
+  "es": "Monumento a la Revolución",
+  "fr": "Monument à la Révolution"
+ },
+ "Пасео-де-ла-Реформа": {
+  "en": "Paseo de la Reforma",
+  "es": "Paseo de la Reforma",
+  "fr": "Paseo de la Reforma"
+ },
+ "Затока Біскейн": {
+  "en": "Biscayne Bay",
+  "es": "Bahía Biscayne",
+  "fr": "Baie de Biscayne"
+ },
+ "Гирло річки Маямі": {
+  "en": "Mouth of the Miami River",
+  "es": "Desembocadura del río Miami",
+  "fr": "Embouchure de la rivière Miami"
+ },
+ "Коллінз-авеню": {
+  "en": "Collins Avenue",
+  "es": "Collins Avenue",
+  "fr": "Collins Avenue"
+ },
+ "Площа на Фонтанці": {
+  "en": "Fontanka Square",
+  "es": "Plaza Fontanka",
+  "fr": "Place Fontanka"
+ },
+ "Хмарочоси зі стадіону": {
+  "en": "Skyline from Nissan Stadium",
+  "es": "Rascacielos desde el Nissan Stadium",
+  "fr": "Gratte-ciel depuis le Nissan Stadium"
+ },
+ "Таймс-сквер, Бродвей 1560": {
+  "en": "Times Square, 1560 Broadway",
+  "es": "Times Square, 1560 Broadway",
+  "fr": "Times Square, 1560 Broadway"
+ },
+ "Бруклінський міст і Мангеттен": {
+  "en": "Brooklyn Bridge and Manhattan",
+  "es": "Puente de Brooklyn y Manhattan",
+  "fr": "Pont de Brooklyn et Manhattan"
+ },
+ "Гавань, панорама": {
+  "en": "Harbour panorama",
+  "es": "Panorámica del puerto",
+  "fr": "Panorama du port"
+ },
+ "Нотр-Дам і Сена": {
+  "en": "Notre-Dame and the Seine",
+  "es": "Notre-Dame y el Sena",
+  "fr": "Notre-Dame et la Seine"
+ },
+ "Набережна Грейт-Бей": {
+  "en": "Great Bay boardwalk",
+  "es": "Paseo de Great Bay",
+  "fr": "Promenade de Great Bay"
+ },
+ "Пляж Грейт-Бей": {
+  "en": "Great Bay Beach",
+  "es": "Playa de Great Bay",
+  "fr": "Plage de Great Bay"
+ },
+ "Дворецький міст над Влтавою": {
+  "en": "Dvorecký Bridge over the Vltava",
+  "es": "Puente Dvorecký sobre el Moldava",
+  "fr": "Pont Dvorecký sur la Vltava"
+ },
+ "Міська площа": {
+  "en": "Town square",
+  "es": "Plaza mayor",
+  "fr": "Grand-place"
+ },
+ "Вид на місто й фіорд": {
+  "en": "Town and fjord view",
+  "es": "Vista de la ciudad y el fiordo",
+  "fr": "Vue sur la ville et le fjord"
+ },
+ "П’яцца Венеція": {
+  "en": "Piazza Venezia",
+  "es": "Piazza Venezia",
+  "fr": "Piazza Venezia"
+ },
+ "Купол собору Святого Петра": {
+  "en": "St Peter's dome",
+  "es": "Cúpula de San Pedro",
+  "fr": "Dôme de Saint-Pierre"
+ },
+ "Центральна долина": {
+  "en": "Central Valley",
+  "es": "Valle Central",
+  "fr": "Vallée centrale"
+ },
+ "Костанера-Сентер": {
+  "en": "Costanera Center",
+  "es": "Costanera Center",
+  "fr": "Costanera Center"
+ },
+ "Район Провіденсія": {
+  "en": "Providencia district",
+  "es": "Providencia",
+  "fr": "Quartier de Providencia"
+ },
+ "Площа Сеульського вокзалу": {
+  "en": "Seoul Station Plaza",
+  "es": "Plaza de la Estación de Seúl",
+  "fr": "Place de la gare de Séoul"
+ },
+ "Район Хонде": {
+  "en": "Hongdae",
+  "es": "Hongdae",
+  "fr": "Hongdae"
+ },
+ "Дизайн-плаза Тондемун": {
+  "en": "Dongdaemun Design Plaza",
+  "es": "Dongdaemun Design Plaza",
+  "fr": "Dongdaemun Design Plaza"
+ },
+ "Узбережжя": {
+  "en": "Seaside",
+  "es": "Costa",
+  "fr": "Bord de mer"
+ },
+ "Діловий центр і порт": {
+  "en": "Business district and port",
+  "es": "Distrito financiero y puerto",
+  "fr": "Quartier d'affaires et port"
+ },
+ "Порт Густавії": {
+  "en": "Port of Gustavia",
+  "es": "Puerto de Gustavia",
+  "fr": "Port de Gustavia"
+ },
+ "Бухта Сен-Жан": {
+  "en": "St. Jean Bay",
+  "es": "Bahía de Saint-Jean",
+  "fr": "Baie de Saint-Jean"
+ },
+ "Затока Ріддарф’єрден": {
+  "en": "Riddarfjärden bay",
+  "es": "Bahía de Riddarfjärden",
+  "fr": "Baie de Riddarfjärden"
+ },
+ "Площа Стура-Торг": {
+  "en": "Stora Torg square",
+  "es": "Plaza Stora Torg",
+  "fr": "Place Stora Torg"
+ },
+ "Тайбей 101 з гори Сяншань": {
+  "en": "Taipei 101 from Xiangshan",
+  "es": "Taipei 101 desde Xiangshan",
+  "fr": "Taipei 101 depuis Xiangshan"
+ },
+ "Центр виконавських мистецтв": {
+  "en": "Performing Arts Center",
+  "es": "Centro de Artes Escénicas",
+  "fr": "Centre des arts du spectacle"
+ },
+ "Набережна": {
+  "en": "Riverside",
+  "es": "Ribera del río",
+  "fr": "Bord de la rivière"
+ },
+ "Площа Шота Руставелі": {
+  "en": "Shota Rustaveli Square",
+  "es": "Plaza Shota Rustaveli",
+  "fr": "Place Chota-Roustavéli"
+ },
+ "Бар Elvis на пляжі": {
+  "en": "Elvis' Beach Bar",
+  "es": "Elvis' Beach Bar",
+  "fr": "Elvis' Beach Bar"
+ },
+ "Сіндзюку, перехрестя": {
+  "en": "Shinjuku crossing",
+  "es": "Cruce de Shinjuku",
+  "fr": "Carrefour de Shinjuku"
+ },
+ "Пляж Одайба": {
+  "en": "Odaiba Beach",
+  "es": "Playa de Odaiba",
+  "fr": "Plage d'Odaiba"
+ },
+ "Стадіон «Токіо Доум»": {
+  "en": "Tokyo Dome",
+  "es": "Tokyo Dome",
+  "fr": "Tokyo Dome"
+ },
+ "Сі-Ен Тауер": {
+  "en": "CN Tower",
+  "es": "Torre CN",
+  "fr": "Tour CN"
+ },
+ "Хмарочоси й озеро Онтаріо": {
+  "en": "Skyline and Lake Ontario",
+  "es": "Rascacielos y lago Ontario",
+  "fr": "Gratte-ciel et lac Ontario"
+ },
+ "Круїзний термінал": {
+  "en": "Cruise terminal",
+  "es": "Terminal de cruceros",
+  "fr": "Terminal de croisières"
+ },
+ "Вулиця біля Центрального парку": {
+  "en": "Central Park street view",
+  "es": "Calle junto a Central Park",
+  "fr": "Rue près de Central Park"
+ },
+ "Стадіон «Бі-Сі Плейс»": {
+  "en": "BC Place",
+  "es": "BC Place",
+  "fr": "BC Place"
+ },
+ "Площа Святого Петра": {
+  "en": "St Peter's Square",
+  "es": "Plaza de San Pedro",
+  "fr": "Place Saint-Pierre"
+ },
+ "Фонтан на площі": {
+  "en": "Fountain on the square",
+  "es": "Fuente de la plaza",
+  "fr": "Fontaine de la place"
+ },
+ "Набережна Гандельскаде": {
+  "en": "Handelskade waterfront",
+  "es": "Paseo de Handelskade",
+  "fr": "Quai Handelskade"
+ },
+ "Пляж Мамбо": {
+  "en": "Mambo Beach",
+  "es": "Playa Mambo",
+  "fr": "Plage Mambo"
+ },
+ "Кільце Снімана": {
+  "en": "Snyman Circle",
+  "es": "Snyman Circle",
+  "fr": "Snyman Circle"
+ },
+ "Морський пірс": {
+  "en": "The jetty",
+  "es": "El muelle",
+  "fr": "La jetée"
+ },
+ "Марина": {
+  "en": "Marina",
+  "es": "Puerto deportivo",
+  "fr": "Marina"
+ },
+ "Марина-Бей": {
+  "en": "Marina Bay",
+  "es": "Marina Bay",
+  "fr": "Marina Bay"
+ },
+ "Тайбей 101": {
+  "en": "Taipei 101",
+  "es": "Taipei 101",
+  "fr": "Taipei 101"
+ },
+ "Пуерта-дель-Соль": {
+  "en": "Puerta del Sol",
+  "es": "Puerta del Sol",
+  "fr": "Puerta del Sol"
+ },
+ "вежі Петронас": {
+  "en": "Petronas Towers",
+  "es": "Torres Petronas",
+  "fr": "Tours Petronas"
+ },
+ "Единбурзький замок": {
+  "en": "Edinburgh Castle",
+  "es": "Castillo de Edimburgo",
+  "fr": "Château d’Édimbourg"
+ }
+}

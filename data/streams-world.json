@@ -75,7 +75,7 @@
      "url": "https://www.youtube.com/watch?v=Gd9d4q6WvUY",
      "kind": "webcam",
      "title": {
-      "uk": "Амстердам · Dam Square"
+      "uk": "Амстердам · Площа Дам"
      },
      "order": 1000,
      "status": "live",
@@ -92,7 +92,7 @@
      "url": "https://www.youtube.com/watch?v=9Pm6Ji6tm7s",
      "kind": "webcam",
      "title": {
-      "uk": "Амстердам · Amsterdam City Centre"
+      "uk": "Амстердам · Центр міста"
      },
      "order": 1001,
      "status": "live",
@@ -109,7 +109,7 @@
      "url": "https://www.youtube.com/watch?v=2tgHBRFHMm8",
      "kind": "webcam",
      "title": {
-      "uk": "Амстердам · De Vijf Bruggen Railway Crossing"
+      "uk": "Амстердам · Переїзд «П’ять мостів»"
      },
      "order": 1002,
      "status": "live",
@@ -131,7 +131,7 @@
      "url": "https://www.youtube.com/watch?v=Tldo8RNCT-0",
      "kind": "webcam",
      "title": {
-      "uk": "Сьюдад-дель-Есте · Friendship Bridge"
+      "uk": "Сьюдад-дель-Есте · Міст Дружби"
      },
      "city": {
       "key": "py:ciudad-del-este",
@@ -162,7 +162,7 @@
      "url": "https://www.youtube.com/watch?v=Ql7graq0I9M",
      "kind": "webcam",
      "title": {
-      "uk": "Окленд · Auckland Sky Tower & Harbour"
+      "uk": "Окленд · Скай-Тауер і гавань"
      },
      "order": 1000,
      "status": "live",
@@ -228,7 +228,7 @@
      "url": "https://www.youtube.com/watch?v=Q71sLS8h9a4",
      "kind": "webcam",
      "title": {
-      "uk": "Бангкок · Sukhumvit Road Intersection at Soi 19"
+      "uk": "Бангкок · Сукхумвіт, перехрестя Сой 19"
      },
      "order": 1000,
      "status": "live",
@@ -245,7 +245,7 @@
      "url": "https://www.youtube.com/watch?v=UemFRPrl1hk",
      "kind": "webcam",
      "title": {
-      "uk": "Бангкок · Sukhumvit Soi 11 Street View"
+      "uk": "Бангкок · Сукхумвіт, Сой 11"
      },
      "order": 1001,
      "status": "live",
@@ -262,7 +262,7 @@
      "url": "https://www.youtube.com/watch?v=a_bUVExv_Cg",
      "kind": "webcam",
      "title": {
-      "uk": "Бангкок · Petchaburi Road"
+      "uk": "Бангкок · Вулиця Петчабурі"
      },
      "order": 1002,
      "status": "live",
@@ -323,7 +323,7 @@
      "url": "https://www.youtube.com/watch?v=NfQ0aDgnqIE",
      "kind": "webcam",
      "title": {
-      "uk": "Белград · Belgrade Terazije Square"
+      "uk": "Белград · Площа Теразіє"
      },
      "order": 1000,
      "status": "live",
@@ -362,7 +362,7 @@
      "url": "https://www.youtube.com/watch?v=tw9PIVnDbbA",
      "kind": "webcam",
      "title": {
-      "uk": "Берлін · Corbusierhaus Berlin Rooftop Panorama"
+      "uk": "Берлін · Панорама з Корбюзьєгауса"
      },
      "order": 1000,
      "status": "live",
@@ -379,7 +379,7 @@
      "url": "https://www.youtube.com/watch?v=I2Z2AJrR1xo",
      "kind": "webcam",
      "title": {
-      "uk": "Нойштадт-ін-Гольштайн · Neustadt West Side Harbour"
+      "uk": "Нойштадт-ін-Гольштайн · Західна гавань"
      },
      "city": {
       "key": "de:neustadt-in-holstein",
@@ -410,7 +410,7 @@
      "url": "https://www.youtube.com/watch?v=GQRnp3GLx1U",
      "kind": "webcam",
      "title": {
-      "uk": "Бішкек · Ala-Too Square"
+      "uk": "Бішкек · Площа Ала-Тоо"
      },
      "order": 1000,
      "status": "live",
@@ -471,7 +471,7 @@
      "url": "https://www.youtube.com/watch?v=3I_cIS24AfY",
      "kind": "webcam",
      "title": {
-      "uk": "Бостон · Boston Harbor & Downtown Skyline"
+      "uk": "Бостон · Гавань і хмарочоси"
      },
      "order": 1000,
      "status": "live",
@@ -488,7 +488,7 @@
      "url": "https://www.youtube.com/watch?v=BBlaNNmUJy8",
      "kind": "webcam",
      "title": {
-      "uk": "Бостон · Boston Skyline over the Charles River"
+      "uk": "Бостон · Хмарочоси над річкою Чарльз"
      },
      "order": 1001,
      "status": "live",
@@ -510,7 +510,7 @@
      "url": "https://www.youtube.com/watch?v=TTrzSdVej30",
      "kind": "webcam",
      "title": {
-      "uk": "Ауденарде · Oudenaarde Markt Square"
+      "uk": "Ауденарде · Ринкова площа"
      },
      "city": {
       "key": "be:oudenaarde",
@@ -536,7 +536,7 @@
      "url": "https://www.youtube.com/watch?v=RldtQqPdRDw",
      "kind": "webcam",
      "title": {
-      "uk": "Мехелен · Bruul Street, Mechelen"
+      "uk": "Мехелен · Вулиця Брюл"
      },
      "city": {
       "key": "be:mechelen",
@@ -584,7 +584,7 @@
      "url": "https://www.youtube.com/watch?v=HmBsPGMdxwY",
      "kind": "webcam",
      "title": {
-      "uk": "Брашов · Town Square Brasov"
+      "uk": "Брашов · Площа Ради"
      },
      "city": {
       "key": "ro:brasov",
@@ -610,7 +610,7 @@
      "url": "https://www.youtube.com/watch?v=WC3CkcTYCYY",
      "kind": "webcam",
      "title": {
-      "uk": "Клуж-Напока · Unirii Square, Cluj-Napoca"
+      "uk": "Клуж-Напока · Площа Унірій"
      },
      "city": {
       "key": "ro:cluj-napoca",
@@ -636,7 +636,7 @@
      "url": "https://www.youtube.com/watch?v=jJ9QfuZRhIk",
      "kind": "webcam",
      "title": {
-      "uk": "Бирлад · City Hall View, Bârlad"
+      "uk": "Бирлад · Вид на ратушу"
      },
      "city": {
       "key": "ro:barlad",
@@ -684,7 +684,7 @@
      "url": "https://www.youtube.com/watch?v=HKVZx5EdnIs",
      "kind": "webcam",
      "title": {
-      "uk": "Егер · Dobó Square, Eger"
+      "uk": "Егер · Площа Добо"
      },
      "city": {
       "key": "hu:eger",
@@ -766,7 +766,7 @@
      "url": "https://www.youtube.com/watch?v=FKu3uOfk3qY",
      "kind": "webcam",
      "title": {
-      "uk": "Ушуая · Ushuaia City Center"
+      "uk": "Ушуая · Центр міста"
      },
      "city": {
       "key": "ar:ushuaia",
@@ -792,7 +792,7 @@
      "url": "https://www.youtube.com/watch?v=FqgTC1hW2TE",
      "kind": "webcam",
      "title": {
-      "uk": "Некочеа · Necochea Beach"
+      "uk": "Некочеа · Пляж"
      },
      "city": {
       "key": "ar:necochea",
@@ -845,7 +845,7 @@
      "url": "https://www.youtube.com/watch?v=EUkmKa47U7I",
      "kind": "webcam",
      "title": {
-      "uk": "Канарські острови · Puerto del Carmen Beach"
+      "uk": "Канарські острови · Пляж Пуерто-дель-Кармен"
      },
      "order": 1000,
      "status": "live",
@@ -862,7 +862,7 @@
      "url": "https://www.youtube.com/watch?v=HYAfFvdRvdA",
      "kind": "webcam",
      "title": {
-      "uk": "Канарські острови · Port of Las Palmas Atlantic View"
+      "uk": "Канарські острови · Порт Лас-Пальмас"
      },
      "order": 1001,
      "status": "live",
@@ -884,7 +884,7 @@
      "url": "https://www.youtube.com/watch?v=72Cy1h3u7qU",
      "kind": "webcam",
      "title": {
-      "uk": "Канкун · Cancún Bay View from Fiesta Americana"
+      "uk": "Канкун · Затока"
      },
      "order": 1000,
      "status": "live",
@@ -901,7 +901,7 @@
      "url": "https://www.youtube.com/watch?v=w9at4FtWOjQ",
      "kind": "webcam",
      "title": {
-      "uk": "Плая-дель-Кармен · Playa del Carmen Fifth Avenue"
+      "uk": "Плая-дель-Кармен · П’ята авеню"
      },
      "city": {
       "key": "mx:playa-del-carmen",
@@ -927,7 +927,7 @@
      "url": "https://www.youtube.com/watch?v=CTivhpHqQ0o",
      "kind": "webcam",
      "title": {
-      "uk": "Косумель · Grand Park Royal Cozumel Panorama"
+      "uk": "Косумель · Панорама узбережжя"
      },
      "city": {
       "key": "mx:cozumel",
@@ -958,7 +958,7 @@
      "url": "https://www.youtube.com/watch?v=2wqpy036z24",
      "kind": "webcam",
      "title": {
-      "uk": "Круз-Бей · The Beach Bar, Cruz Bay"
+      "uk": "Круз-Бей · Пляжний бар"
      },
      "city": {
       "key": "vi:cruz-bay",
@@ -984,7 +984,7 @@
      "url": "https://www.youtube.com/watch?v=QuowSqkjImk",
      "kind": "webcam",
      "title": {
-      "uk": "Сміт-Бей · Sapphire Beach, St Thomas"
+      "uk": "Сміт-Бей · Пляж Сапфір"
      },
      "city": {
       "key": "vi:smith-bay",
@@ -1015,7 +1015,7 @@
      "url": "https://www.youtube.com/watch?v=W9ghgZD6Ugw",
      "kind": "webcam",
      "title": {
-      "uk": "Чикаго · Skydeck Chicago Skyline View"
+      "uk": "Чикаго · Хмарочоси зі Скайдеку"
      },
      "order": 1000,
      "status": "live",
@@ -1037,7 +1037,7 @@
      "url": "https://www.youtube.com/watch?v=SDK_m1_BVJ4",
      "kind": "webcam",
      "title": {
-      "uk": "Х’юстон · Houston Skyline from Upper Kirby"
+      "uk": "Х’юстон · Хмарочоси, вид з Аппер-Кірбі"
      },
      "city": {
       "key": "us:houston",
@@ -1063,7 +1063,7 @@
      "url": "https://www.youtube.com/watch?v=wUQc3RoLAPs",
      "kind": "webcam",
      "title": {
-      "uk": "Х’юстон · Downtown Houston Skyline over Buffalo Bayou"
+      "uk": "Х’юстон · Хмарочоси над Баффало-Баю"
      },
      "city": {
       "key": "us:houston",
@@ -1216,7 +1216,7 @@
      "url": "https://www.youtube.com/watch?v=K_ye7QHXosQ",
      "kind": "webcam",
      "title": {
-      "uk": "Дублін · Dublin Port & River Liffey"
+      "uk": "Дублін · Порт і річка Ліффі"
      },
      "order": 1000,
      "status": "live",
@@ -1233,7 +1233,7 @@
      "url": "https://www.youtube.com/watch?v=h5rt6oSZOak",
      "kind": "webcam",
      "title": {
-      "uk": "Дублін · Mountjoy Street"
+      "uk": "Дублін · Вулиця Маунтджой"
      },
      "order": 1001,
      "status": "live",
@@ -1255,7 +1255,7 @@
      "url": "https://www.youtube.com/watch?v=CvOB-Is_yYU",
      "kind": "webcam",
      "title": {
-      "uk": "Гельсінкі · Port of Helsinki"
+      "uk": "Гельсінкі · Порт"
      },
      "order": 1000,
      "status": "live",
@@ -1272,7 +1272,7 @@
      "url": "https://www.youtube.com/watch?v=KLQLeZ9vjt4",
      "kind": "webcam",
      "title": {
-      "uk": "Турку · Turku Market Square"
+      "uk": "Турку · Ринкова площа"
      },
      "city": {
       "key": "fi:turku",
@@ -1298,7 +1298,7 @@
      "url": "https://www.youtube.com/watch?v=LQ4q17ieAj4",
      "kind": "webcam",
      "title": {
-      "uk": "Пієксямякі · Pieksämäki Market Square"
+      "uk": "Пієксямякі · Ринкова площа"
      },
      "city": {
       "key": "fi:pieksamaki",
@@ -1351,7 +1351,7 @@
      "url": "https://www.youtube.com/watch?v=kCPppYpcY_s",
      "kind": "webcam",
      "title": {
-      "uk": "Гонолулу · Park Shore Waikiki Hotel"
+      "uk": "Гонолулу · Вайкікі, готель Park Shore"
      },
      "order": 1000,
      "status": "live",
@@ -1368,7 +1368,7 @@
      "url": "https://www.youtube.com/watch?v=WIUg8wzhq1g",
      "kind": "webcam",
      "title": {
-      "uk": "Гонолулу · Waikiki Beach Surf Cam"
+      "uk": "Гонолулу · Пляж Вайкікі"
      },
      "order": 1001,
      "status": "live",
@@ -1519,7 +1519,7 @@
      "url": "https://www.youtube.com/watch?v=AKGqd20ik_A",
      "kind": "webcam",
      "title": {
-      "uk": "Єрусалим · Western Wall & Temple Mount"
+      "uk": "Єрусалим · Стіна Плачу й Храмова гора"
      },
      "order": 1000,
      "status": "live",
@@ -1536,7 +1536,7 @@
      "url": "https://www.youtube.com/watch?v=LAo1ww3zkkQ",
      "kind": "webcam",
      "title": {
-      "uk": "Єрусалим · Western Wall Panorama"
+      "uk": "Єрусалим · Стіна Плачу, панорама"
      },
      "order": 1001,
      "status": "live",
@@ -1553,7 +1553,7 @@
      "url": "https://www.youtube.com/watch?v=zp6LNSoq000",
      "kind": "webcam",
      "title": {
-      "uk": "Єрусалим · Western Wall Prayer Plaza"
+      "uk": "Єрусалим · Площа біля Стіни Плачу"
      },
      "order": 1002,
      "status": "live",
@@ -1575,7 +1575,7 @@
      "url": "https://www.youtube.com/watch?v=-Qi7IXhSScA",
      "kind": "webcam",
      "title": {
-      "uk": "Кейптаун · Signal Hill, Cape Town"
+      "uk": "Кейптаун · Сигнальний пагорб"
      },
      "city": {
       "key": "za:cape-town",
@@ -1645,7 +1645,7 @@
      "url": "https://www.youtube.com/watch?v=PVvIVCkmQDY",
      "kind": "webcam",
      "title": {
-      "uk": "Катманду · Kathmandu"
+      "uk": "Катманду · Вид на місто"
      },
      "order": 1000,
      "status": "live",
@@ -1667,7 +1667,7 @@
      "url": "https://www.youtube.com/watch?v=C71bNZ1coG4",
      "kind": "webcam",
      "title": {
-      "uk": "Кінгстон · Half Way Tree"
+      "uk": "Кінгстон · Площа Гаф-Вей-Трі"
      },
      "order": 1000,
      "status": "live",
@@ -1684,7 +1684,7 @@
      "url": "https://www.youtube.com/watch?v=b4tTdOLl8b0",
      "kind": "webcam",
      "title": {
-      "uk": "Кінгстон · Half Way Tree Transport Centre"
+      "uk": "Кінгстон · Гаф-Вей-Трі, автостанція"
      },
      "order": 1001,
      "status": "live",
@@ -1701,7 +1701,7 @@
      "url": "https://www.youtube.com/watch?v=dbCVL1ul1QQ",
      "kind": "webcam",
      "title": {
-      "uk": "Кінгстон · Downtown Kingston West Parade"
+      "uk": "Кінгстон · Вест-Парад у центрі"
      },
      "order": 1002,
      "status": "live",
@@ -1857,7 +1857,7 @@
      "url": "https://www.youtube.com/watch?v=i_zHnBgVPeQ",
      "kind": "webcam",
      "title": {
-      "uk": "Лас-Вегас · Las Vegas Sphere"
+      "uk": "Лас-Вегас · «Сфера»"
      },
      "order": 1000,
      "status": "live",
@@ -1879,7 +1879,7 @@
      "url": "https://www.youtube.com/watch?v=tKIgNtEgLN0",
      "kind": "webcam",
      "title": {
-      "uk": "Лісабон · Lisbon Old Town"
+      "uk": "Лісабон · Старе місто"
      },
      "order": 1000,
      "status": "live",
@@ -1896,7 +1896,7 @@
      "url": "https://www.youtube.com/watch?v=FE-JfjvXFEU",
      "kind": "webcam",
      "title": {
-      "uk": "Лісабон · Porto de Lisboa Tejo"
+      "uk": "Лісабон · Порт на Тежу"
      },
      "order": 1001,
      "status": "live",
@@ -1918,7 +1918,7 @@
      "url": "https://www.youtube.com/watch?v=-Huu1iNTpfk",
      "kind": "webcam",
      "title": {
-      "uk": "Краньска-Гора · Kranjska Gora Town Center"
+      "uk": "Краньска-Гора · Центр міста"
      },
      "city": {
       "key": "si:kranjska-gora",
@@ -1988,7 +1988,7 @@
      "url": "https://www.youtube.com/watch?v=EO_1LWqsCNE",
      "kind": "webcam",
      "title": {
-      "uk": "Лос-Анджелес · Venice Beach Boardwalk"
+      "uk": "Лос-Анджелес · Набережна Веніс-Біч"
      },
      "order": 1000,
      "status": "live",
@@ -2044,7 +2044,7 @@
      "url": "https://www.youtube.com/watch?v=KmcLujr7PU0",
      "kind": "webcam",
      "title": {
-      "uk": "Мадрид · Gran Vía Madrid"
+      "uk": "Мадрид · Вулиця Гран-Віа"
      },
      "order": 1000,
      "status": "live",
@@ -2066,7 +2066,7 @@
      "url": "https://www.youtube.com/watch?v=xt5k4nWXOEc",
      "kind": "webcam",
      "title": {
-      "uk": "Манаус · Ponta Negra Beach, Manaus"
+      "uk": "Манаус · Пляж Понта-Негра"
      },
      "order": 1000,
      "status": "live",
@@ -2083,7 +2083,7 @@
      "url": "https://www.youtube.com/watch?v=RzuMa_pzqkk",
      "kind": "webcam",
      "title": {
-      "uk": "Манаус · Vieiralves, Manaus"
+      "uk": "Манаус · Район Віейралвес"
      },
      "order": 1001,
      "status": "live",
@@ -2144,7 +2144,7 @@
      "url": "https://www.youtube.com/watch?v=l_8DrACHpwY",
      "kind": "webcam",
      "title": {
-      "uk": "Мельбурн · Melbourne Skyline"
+      "uk": "Мельбурн · Хмарочоси міста"
      },
      "order": 1000,
      "status": "live",
@@ -2217,7 +2217,7 @@
      "url": "https://www.youtube.com/watch?v=5eOLF4-HZqE",
      "kind": "webcam",
      "title": {
-      "uk": "Мехіко · Zócalo Mexico City"
+      "uk": "Мехіко · Площа Сокало"
      },
      "order": 1000,
      "status": "live",
@@ -2234,7 +2234,7 @@
      "url": "https://www.youtube.com/watch?v=pEz6clyIjGk",
      "kind": "webcam",
      "title": {
-      "uk": "Мехіко · Monument to the Revolution"
+      "uk": "Мехіко · Монумент Революції"
      },
      "order": 1001,
      "status": "live",
@@ -2251,7 +2251,7 @@
      "url": "https://www.youtube.com/watch?v=flzcFlg9RIE",
      "kind": "webcam",
      "title": {
-      "uk": "Мехіко · Paseo de la Reforma"
+      "uk": "Мехіко · Пасео-де-ла-Реформа"
      },
      "order": 1002,
      "status": "live",
@@ -2273,7 +2273,7 @@
      "url": "https://www.youtube.com/watch?v=NGkc-2iuhCw",
      "kind": "webcam",
      "title": {
-      "uk": "Маямі · Miami Biscayne Bay"
+      "uk": "Маямі · Затока Біскейн"
      },
      "order": 1000,
      "status": "live",
@@ -2290,7 +2290,7 @@
      "url": "https://www.youtube.com/watch?v=FHzIIYECzmM",
      "kind": "webcam",
      "title": {
-      "uk": "Маямі · Miami River Mouth"
+      "uk": "Маямі · Гирло річки Маямі"
      },
      "order": 1001,
      "status": "live",
@@ -2307,7 +2307,7 @@
      "url": "https://www.youtube.com/watch?v=iRiUgpPb1p0",
      "kind": "webcam",
      "title": {
-      "uk": "Маямі-Біч · Collins Avenue Street Cam"
+      "uk": "Маямі-Біч · Коллінз-авеню"
      },
      "city": {
       "key": "us:miami-beach",
@@ -2338,7 +2338,7 @@
      "url": "https://www.youtube.com/watch?v=LDfXdGxM_h8",
      "kind": "webcam",
      "title": {
-      "uk": "Могильов · Mogilev City"
+      "uk": "Могильов · Центр міста"
      },
      "city": {
       "key": "by:mahilyow",
@@ -2369,7 +2369,7 @@
      "url": "https://www.youtube.com/watch?v=VhGdKCs5KIA",
      "kind": "webcam",
      "title": {
-      "uk": "Санкт-Петербург · Fontanka Square"
+      "uk": "Санкт-Петербург · Площа на Фонтанці"
      },
      "city": {
       "key": "ru:saint-petersburg",
@@ -2456,7 +2456,7 @@
      "url": "https://www.youtube.com/watch?v=ATbtGvbExP4",
      "kind": "webcam",
      "title": {
-      "uk": "Нашвілл · Nashville Skyline from Nissan Stadium"
+      "uk": "Нашвілл · Хмарочоси зі стадіону"
      },
      "order": 1000,
      "status": "live",
@@ -2568,7 +2568,7 @@
      "url": "https://www.youtube.com/watch?v=VXo0VqVcbK4",
      "kind": "webcam",
      "title": {
-      "uk": "Нью-Йорк · Times Square 1560 Broadway"
+      "uk": "Нью-Йорк · Таймс-сквер, Бродвей 1560"
      },
      "order": 1000,
      "status": "live",
@@ -2585,7 +2585,7 @@
      "url": "https://www.youtube.com/watch?v=1kvGNR_A3DY",
      "kind": "webcam",
      "title": {
-      "uk": "Нью-Йорк · Brooklyn Bridge & Manhattan Skyline"
+      "uk": "Нью-Йорк · Бруклінський міст і Мангеттен"
      },
      "order": 1001,
      "status": "live",
@@ -2607,7 +2607,7 @@
      "url": "https://www.youtube.com/watch?v=3y7_fkAzzps",
      "kind": "webcam",
      "title": {
-      "uk": "Тромсе · Vervet Harbour Marina Panorama"
+      "uk": "Тромсе · Гавань, панорама"
      },
      "city": {
       "key": "no:tromsø",
@@ -2633,7 +2633,7 @@
      "url": "https://www.youtube.com/watch?v=OEHJwXVAAoY",
      "kind": "webcam",
      "title": {
-      "uk": "Крістіансунн · Kristiansund Town Centre"
+      "uk": "Крістіансунн · Центр міста"
      },
      "city": {
       "key": "no:kristiansund",
@@ -2698,7 +2698,7 @@
      "url": "https://www.youtube.com/watch?v=7fLVWiTkCbk",
      "kind": "webcam",
      "title": {
-      "uk": "Париж · Notre-Dame & Seine River"
+      "uk": "Париж · Нотр-Дам і Сена"
      },
      "order": 1000,
      "status": "live",
@@ -2720,7 +2720,7 @@
      "url": "https://www.youtube.com/watch?v=N5Mb2bjYwZo",
      "kind": "webcam",
      "title": {
-      "uk": "Філіпсбург · Great Bay Beach Boardwalk"
+      "uk": "Філіпсбург · Набережна Грейт-Бей"
      },
      "order": 1000,
      "status": "live",
@@ -2737,7 +2737,7 @@
      "url": "https://www.youtube.com/watch?v=s_UpggS3J9Y",
      "kind": "webcam",
      "title": {
-      "uk": "Філіпсбург · Great Bay Beach Seaview Hotel"
+      "uk": "Філіпсбург · Пляж Грейт-Бей"
      },
      "order": 1001,
      "status": "live",
@@ -2759,7 +2759,7 @@
      "url": "https://www.youtube.com/watch?v=kvYMIaXclIE",
      "kind": "webcam",
      "title": {
-      "uk": "Прага · Prague City Views"
+      "uk": "Прага · Вид на місто"
      },
      "order": 1000,
      "status": "live",
@@ -2776,7 +2776,7 @@
      "url": "https://www.youtube.com/watch?v=7AjCwy00mJY",
      "kind": "webcam",
      "title": {
-      "uk": "Прага · Dvorecký Bridge over the Vltava"
+      "uk": "Прага · Дворецький міст над Влтавою"
      },
      "order": 1001,
      "status": "live",
@@ -2793,7 +2793,7 @@
      "url": "https://www.youtube.com/watch?v=6ZfVT7mE1kQ",
      "kind": "webcam",
      "title": {
-      "uk": "Турнов · Turnov Square"
+      "uk": "Турнов · Міська площа"
      },
      "city": {
       "key": "cz:turnov",
@@ -2824,7 +2824,7 @@
      "url": "https://www.youtube.com/watch?v=6U3WSsDAtEY",
      "kind": "webcam",
      "title": {
-      "uk": "Акурейрі · Akureyri from Rósenborg"
+      "uk": "Акурейрі · Вид на місто й фіорд"
      },
      "city": {
       "key": "is:akureyri",
@@ -2877,7 +2877,7 @@
      "url": "https://www.youtube.com/watch?v=-R7pw-KKg1Y",
      "kind": "webcam",
      "title": {
-      "uk": "Рим · Piazza Venezia & Vittoriano"
+      "uk": "Рим · П’яцца Венеція"
      },
      "order": 1000,
      "status": "live",
@@ -2894,7 +2894,7 @@
      "url": "https://www.youtube.com/watch?v=gXm3PGF4z0s",
      "kind": "webcam",
      "title": {
-      "uk": "Рим · St. Peter's Dome & Prati"
+      "uk": "Рим · Купол собору Святого Петра"
      },
      "order": 1001,
      "status": "live",
@@ -2933,7 +2933,7 @@
      "url": "https://www.youtube.com/watch?v=irZN3wtk2tY",
      "kind": "webcam",
      "title": {
-      "uk": "Сан-Хосе · Central Valley Skyline Panorama"
+      "uk": "Сан-Хосе · Центральна долина"
      },
      "order": 1000,
      "status": "live",
@@ -2989,7 +2989,7 @@
      "url": "https://www.youtube.com/watch?v=GKZcU2yo1TE",
      "kind": "webcam",
      "title": {
-      "uk": "Сантьяго · Costanera Center & Sanhattan Skyline"
+      "uk": "Сантьяго · Костанера-Сентер"
      },
      "order": 1000,
      "status": "live",
@@ -3006,7 +3006,7 @@
      "url": "https://www.youtube.com/watch?v=ZO2eb-uc9Yc",
      "kind": "webcam",
      "title": {
-      "uk": "Сантьяго · Providencia Cityscape at Luis Thayer Ojeda"
+      "uk": "Сантьяго · Район Провіденсія"
      },
      "order": 1001,
      "status": "live",
@@ -3028,7 +3028,7 @@
      "url": "https://www.youtube.com/watch?v=8F_Q634VyXY",
      "kind": "webcam",
      "title": {
-      "uk": "Сараєво · Sarajevo City Centre"
+      "uk": "Сараєво · Центр міста"
      },
      "order": 1000,
      "status": "live",
@@ -3101,7 +3101,7 @@
      "url": "https://www.youtube.com/watch?v=C3hW1VrwmNc",
      "kind": "webcam",
      "title": {
-      "uk": "Сеул · Seoul Station Plaza"
+      "uk": "Сеул · Площа Сеульського вокзалу"
      },
      "order": 1000,
      "status": "live",
@@ -3118,7 +3118,7 @@
      "url": "https://www.youtube.com/watch?v=XoSWz6DyN-8",
      "kind": "webcam",
      "title": {
-      "uk": "Сеул · Hongdae Seoul"
+      "uk": "Сеул · Район Хонде"
      },
      "order": 1001,
      "status": "live",
@@ -3135,7 +3135,7 @@
      "url": "https://www.youtube.com/watch?v=1GBt_oCDqko",
      "kind": "webcam",
      "title": {
-      "uk": "Сеул · DDP Seoul"
+      "uk": "Сеул · Дизайн-плаза Тондемун"
      },
      "order": 1002,
      "status": "live",
@@ -3174,7 +3174,7 @@
      "url": "https://www.youtube.com/watch?v=rQ3VvxadJeo",
      "kind": "webcam",
      "title": {
-      "uk": "Сінгапур · Singapore Downtown"
+      "uk": "Сінгапур · Хмарочоси міста"
      },
      "order": 1000,
      "status": "live",
@@ -3191,7 +3191,7 @@
      "url": "https://www.youtube.com/watch?v=uDdGLd5ML8s",
      "kind": "webcam",
      "title": {
-      "uk": "Сінгапур · Singapore Seaside"
+      "uk": "Сінгапур · Узбережжя"
      },
      "order": 1001,
      "status": "live",
@@ -3208,7 +3208,7 @@
      "url": "https://www.youtube.com/watch?v=jGK19cpq4M0",
      "kind": "webcam",
      "title": {
-      "uk": "Сінгапур · Singapore CBD & Shipping"
+      "uk": "Сінгапур · Діловий центр і порт"
      },
      "order": 1002,
      "status": "live",
@@ -3230,7 +3230,7 @@
      "url": "https://www.youtube.com/watch?v=levAJIKGZ6Y",
      "kind": "webcam",
      "title": {
-      "uk": "Велико-Тирново · Veliko Tarnovo Center"
+      "uk": "Велико-Тирново · Центр міста"
      },
      "city": {
       "key": "bg:veliko-tarnovo",
@@ -3256,7 +3256,7 @@
      "url": "https://www.youtube.com/watch?v=ihmPoMOqFXg",
      "kind": "webcam",
      "title": {
-      "uk": "Стара Загора · Stara Zagora"
+      "uk": "Стара Загора · Центр міста"
      },
      "city": {
       "key": "bg:stara-zagora",
@@ -3287,7 +3287,7 @@
      "url": "https://www.youtube.com/watch?v=zaXzE6ZJAE8",
      "kind": "webcam",
      "title": {
-      "uk": "Сен-Бартелемі · Port de Gustavia"
+      "uk": "Сен-Бартелемі · Порт Густавії"
      },
      "order": 1000,
      "status": "live",
@@ -3304,7 +3304,7 @@
      "url": "https://www.youtube.com/watch?v=hb_nPVSnNqw",
      "kind": "webcam",
      "title": {
-      "uk": "Сен-Бартелемі · St. Jean Bay, St. Barts"
+      "uk": "Сен-Бартелемі · Бухта Сен-Жан"
      },
      "order": 1001,
      "status": "live",
@@ -3326,7 +3326,7 @@
      "url": "https://www.youtube.com/watch?v=agY6ZaM1G_o",
      "kind": "webcam",
      "title": {
-      "uk": "Стокгольм · Stockholm Riddarfjärden"
+      "uk": "Стокгольм · Затока Ріддарф’єрден"
      },
      "order": 1000,
      "status": "live",
@@ -3343,7 +3343,7 @@
      "url": "https://www.youtube.com/watch?v=v7wWIO7brSM",
      "kind": "webcam",
      "title": {
-      "uk": "Крістіанстад · Stora Torg Square, Kristianstad"
+      "uk": "Крістіанстад · Площа Стура-Торг"
      },
      "city": {
       "key": "se:kristianstad",
@@ -3391,7 +3391,7 @@
      "url": "https://www.youtube.com/watch?v=5uZa3-RMFos",
      "kind": "webcam",
      "title": {
-      "uk": "Сідней · Sydney Harbour Panorama"
+      "uk": "Сідней · Гавань, панорама"
      },
      "order": 1000,
      "status": "live",
@@ -3464,7 +3464,7 @@
      "url": "https://www.youtube.com/watch?v=z_fY1pj1VBw",
      "kind": "webcam",
      "title": {
-      "uk": "Тайбей · Taipei 101 Skyline from Xiangshan"
+      "uk": "Тайбей · Тайбей 101 з гори Сяншань"
      },
      "order": 1000,
      "status": "live",
@@ -3481,7 +3481,7 @@
      "url": "https://www.youtube.com/watch?v=34h_Cy_n0Ok",
      "kind": "webcam",
      "title": {
-      "uk": "Тайбей · Taipei Performing Arts Center"
+      "uk": "Тайбей · Центр виконавських мистецтв"
      },
      "order": 1001,
      "status": "live",
@@ -3498,7 +3498,7 @@
      "url": "https://www.youtube.com/watch?v=c-fsELxk5aw",
      "kind": "webcam",
      "title": {
-      "uk": "Тайбей · Taipei City Riverside"
+      "uk": "Тайбей · Набережна"
      },
      "order": 1002,
      "status": "live",
@@ -3520,7 +3520,7 @@
      "url": "https://www.youtube.com/watch?v=VhVgZi2lGv0",
      "kind": "webcam",
      "title": {
-      "uk": "Таллінн · Tallinn Old Town Skyline"
+      "uk": "Таллінн · Старе місто"
      },
      "order": 1000,
      "status": "live",
@@ -3542,7 +3542,7 @@
      "url": "https://www.youtube.com/watch?v=-0zttkXFWvE",
      "kind": "webcam",
      "title": {
-      "uk": "Руставі · Rustavi Shota Rustaveli Square"
+      "uk": "Руставі · Площа Шота Руставелі"
      },
      "city": {
       "key": "ge:rustavi",
@@ -3573,7 +3573,7 @@
      "url": "https://www.youtube.com/watch?v=SPj4hMttgJM",
      "kind": "webcam",
      "title": {
-      "uk": "Сенді-Граунд · Elvis’ Beach Bar"
+      "uk": "Сенді-Граунд · Бар Elvis на пляжі"
      },
      "city": {
       "key": "ai:sandy-ground",
@@ -3604,7 +3604,7 @@
      "url": "https://www.youtube.com/watch?v=C27MRwcP-RU",
      "kind": "webcam",
      "title": {
-      "uk": "Тіхуана · Tijuana Skyline"
+      "uk": "Тіхуана · Хмарочоси міста"
      },
      "order": 1000,
      "status": "live",
@@ -3699,7 +3699,7 @@
      "url": "https://www.youtube.com/watch?v=6dp-bvQ7RWo",
      "kind": "webcam",
      "title": {
-      "uk": "Токіо · Shinjuku Ōgādo Intersection"
+      "uk": "Токіо · Сіндзюку, перехрестя"
      },
      "order": 1000,
      "status": "live",
@@ -3716,7 +3716,7 @@
      "url": "https://www.youtube.com/watch?v=1-BvymAcuMM",
      "kind": "webcam",
      "title": {
-      "uk": "Токіо · Odaiba Beach"
+      "uk": "Токіо · Пляж Одайба"
      },
      "order": 1001,
      "status": "live",
@@ -3733,7 +3733,7 @@
      "url": "https://www.youtube.com/watch?v=7XzfKy8CzdY",
      "kind": "webcam",
      "title": {
-      "uk": "Токіо · The Big Egg Stadium & City Plaza"
+      "uk": "Токіо · Стадіон «Токіо Доум»"
      },
      "order": 1002,
      "status": "live",
@@ -3789,7 +3789,7 @@
      "url": "https://www.youtube.com/watch?v=0r5sNl5MTj8",
      "kind": "webcam",
      "title": {
-      "uk": "Торонто · Toronto CN Tower & Gardiner Expressway"
+      "uk": "Торонто · Сі-Ен Тауер"
      },
      "order": 1000,
      "status": "live",
@@ -3806,7 +3806,7 @@
      "url": "https://www.youtube.com/watch?v=bbjwotvAvDM",
      "kind": "webcam",
      "title": {
-      "uk": "Торонто · Toronto Skyline & Lake Ontario"
+      "uk": "Торонто · Хмарочоси й озеро Онтаріо"
      },
      "order": 1001,
      "status": "live",
@@ -3828,7 +3828,7 @@
      "url": "https://www.youtube.com/watch?v=GHEmhcWjiTE",
      "kind": "webcam",
      "title": {
-      "uk": "Ванкувер · Vancouver Cruise Terminal & Skyline"
+      "uk": "Ванкувер · Круїзний термінал"
      },
      "order": 1000,
      "status": "live",
@@ -3845,7 +3845,7 @@
      "url": "https://www.youtube.com/watch?v=EGL7lTaxNcA",
      "kind": "webcam",
      "title": {
-      "uk": "Ванкувер · Central Park Street View"
+      "uk": "Ванкувер · Вулиця біля Центрального парку"
      },
      "order": 1001,
      "status": "live",
@@ -3862,7 +3862,7 @@
      "url": "https://www.youtube.com/watch?v=r7Oj3n9ORPM",
      "kind": "webcam",
      "title": {
-      "uk": "Ванкувер · BC Place"
+      "uk": "Ванкувер · Стадіон «Бі-Сі Плейс»"
      },
      "order": 1002,
      "status": "live",
@@ -3884,7 +3884,7 @@
      "url": "https://www.youtube.com/watch?v=EEM7a3mHMR4",
      "kind": "webcam",
      "title": {
-      "uk": "Ватикан · St. Peter's Square"
+      "uk": "Ватикан · Площа Святого Петра"
      },
      "order": 1000,
      "status": "live",
@@ -3962,7 +3962,7 @@
      "url": "https://www.youtube.com/watch?v=f4aZa8CTOnA",
      "kind": "webcam",
      "title": {
-      "uk": "Кротошин · Krotoszyn Town Square"
+      "uk": "Кротошин · Ринкова площа"
      },
      "city": {
       "key": "pl:krotoszyn",
@@ -3988,7 +3988,7 @@
      "url": "https://www.youtube.com/watch?v=ZYLNKmWaZLo",
      "kind": "webcam",
      "title": {
-      "uk": "Вольштин · Fountain, Wolsztyn"
+      "uk": "Вольштин · Фонтан на площі"
      },
      "city": {
       "key": "pl:wolsztyn",
@@ -4014,7 +4014,7 @@
      "url": "https://www.youtube.com/watch?v=-PZUAz6XGAk",
      "kind": "webcam",
      "title": {
-      "uk": "Старий Сонч · Stary Sącz Market Cam 2"
+      "uk": "Старий Сонч · Ринкова площа"
      },
      "city": {
       "key": "pl:stary-sacz",
@@ -4045,7 +4045,7 @@
      "url": "https://www.youtube.com/watch?v=28U-t3fA9ks",
      "kind": "webcam",
      "title": {
-      "uk": "Віллемстад · Handelskade Swinging Bridge View"
+      "uk": "Віллемстад · Набережна Гандельскаде"
      },
      "order": 1000,
      "status": "live",
@@ -4062,7 +4062,7 @@
      "url": "https://www.youtube.com/watch?v=loHbMM9JfCs",
      "kind": "webcam",
      "title": {
-      "uk": "Віллемстад · Mambo Beach"
+      "uk": "Віллемстад · Пляж Мамбо"
      },
      "order": 1001,
      "status": "live",
@@ -4084,7 +4084,7 @@
      "url": "https://www.youtube.com/watch?v=utXiwng9eWU",
      "kind": "webcam",
      "title": {
-      "uk": "Віндгук · Snyman Circle, Windhoek"
+      "uk": "Віндгук · Кільце Снімана"
      },
      "order": 1000,
      "status": "live",
@@ -4101,7 +4101,7 @@
      "url": "https://www.youtube.com/watch?v=oxqGeUz-o-A",
      "kind": "webcam",
      "title": {
-      "uk": "Свакопмунд · Swakopmund Jetty"
+      "uk": "Свакопмунд · Морський пірс"
      },
      "city": {
       "key": "na:swakopmund",
@@ -4132,7 +4132,7 @@
      "url": "https://www.youtube.com/watch?v=60KEvEm2WE8",
      "kind": "webcam",
      "title": {
-      "uk": "Пунат · Punat Harbor"
+      "uk": "Пунат · Марина"
      },
      "city": {
       "key": "hr:punat",
@@ -4158,7 +4158,7 @@
      "url": "https://www.youtube.com/watch?v=JQaUSSs1Vx4",
      "kind": "webcam",
      "title": {
-      "uk": "Піровац · Pirovac Marina"
+      "uk": "Піровац · Марина"
      },
      "city": {
       "key": "hr:pirovac",
@@ -4189,7 +4189,7 @@
      "url": "https://www.youtube.com/watch?v=QIt1FaDMnQc",
      "kind": "webcam",
      "title": {
-      "uk": "Люцерн · Lucerne City Center"
+      "uk": "Люцерн · Центр міста"
      },
      "city": {
       "key": "ch:lucerne",

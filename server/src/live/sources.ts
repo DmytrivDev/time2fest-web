@@ -16,6 +16,7 @@
  *   without the owner's yes.
  * Logs and alarms carry codes and counts only — never a videoId, a channelId or an agent note.
  */
+import { celebrationPlaceIn } from '@time2fest/rules/pages';
 import { CANDIDATE_ID_PATTERN, CHANNEL_ID_PATTERN, FOUND_BY, isFacebookId, parseFacebookUrl, PUSH_ONLY_PRIORITY, STREAMS_REASON_MAX, VIDEO_ID_PATTERN, type CandidateReason, type CandidateState, type ChannelKind, STREAMS_DECIDERS, STREAMS_MODES, type StreamsDecider, type StreamsMode, type ChannelState, type FoundBy } from '@time2fest/contracts';
 import type { Actor, Journal, RevertHandler, StoredJournalEntry } from '../audit/ports';
 import { clockGuess, isTrusted, WEBCAM_KIND } from '../domain/live/autopilot';
@@ -25,6 +26,7 @@ import { cityByName, cityMissing, cityOfVideo, type Cities, type City } from '..
 import { UNKNOWN_ORDER, type LiveConfig } from '../domain/live/config';
 import type { LiveEvent } from '../domain/live/moment';
 import { type PlaceContext, type PlaceRequest, type Placement, currentMain, groupOf, placeFor } from '../domain/live/placeLimits';
+import { citySlugOf, plain } from '../domain/live/places';
 import { agentCounterKeys, CEILED_CLASSES, nextDayBoundary, quotaDay, type CallerContext, type CeiledClass } from '../domain/live/quota';
 import type { YoutubeVideoState } from '../domain/live/status';
 import type { EventPublisher } from '../events/ports';
@@ -961,6 +963,9 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
     const [taken] = await deps.live.sources({ sourceIds: [sourceId] }, tx);
     if (taken) return no<ApproveOutcome>('invalid', 'source-exists');
     const order = orderIn(tier, own);
+    // «Париж · Єлисейські Поля», not «Париж · Franceinfo»: the place the video names, when it is one of the known ones.
+    const placeCity = citySlugOf(input.eventId);
+    const celebrated = !facebook && !spot.city && have.title ? celebrationPlaceIn(plain(have.title), placeCity) : undefined;
     await deps.live.insertSource(tx, {
       sourceId,
       eventId: input.eventId,
@@ -969,7 +974,7 @@ export async function approveCandidate(deps: SourcesDeps, input: { videoId: stri
       order,
       status: facebook ? 'expected' : 'possible',
       adminEditedAt: now,
-      ...(channel ? { name: channel.name, kind: SOURCE_KINDS.has(channel.kind) ? channel.kind : 'main' } : {}),
+      ...(channel ? { name: celebrated ?? channel.name, kind: SOURCE_KINDS.has(channel.kind) ? channel.kind : 'main' } : {}),
       // «Барселона · betevé»: the event is Madrid's, the stream is not.
       ...(spot.city ? { city: { key: spot.city.key, name: spot.city.name }, name: [spot.city.name.uk, channel?.name].filter(Boolean).join(' · ') } : {}),
       ...(facebook ? { name: have.title ?? 'Facebook' } : {}),

@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url';
 /** Назви міст і місць іспанською й французькою, що відрізняються від англійських (Londres, Tokio, Pékin…). */
 const NAMES_ESFR = JSON.parse(fs.readFileSync(new URL('./names-esfr.json', import.meta.url), 'utf8'));
 
+/** Назви місць, які показують трансляції (камери, головні святкування), мовами сторінки; ключ - українська назва з `data/streams*.json`. */
+const STREAM_PLACES = JSON.parse(fs.readFileSync(new URL('./stream-places.json', import.meta.url), 'utf8'));
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), 'utf8'));
 const countries = read('data/countries.json').countries;
@@ -258,7 +261,7 @@ for (const locale of LOCALES) {
         .sort((a, b) => a[0].localeCompare(b[0])),
     ),
     places: Object.fromEntries(
-      Object.entries(PLACES).map(([uk, t]) => [uk, NAMES_ESFR.places[locale]?.[uk] ?? t[locale] ?? t.en]),
+      Object.entries({ ...STREAM_PLACES, ...PLACES }).map(([uk, t]) => [uk, NAMES_ESFR.places[locale]?.[uk] ?? t[locale] ?? t.en]),
     ),
   };
 }
