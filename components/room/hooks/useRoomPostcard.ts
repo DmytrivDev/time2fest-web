@@ -1,91 +1,65 @@
 'use client';
 
 /**
- * Картка «Поділитися кімнатою» варіанта A (пакет 6.8): готує картинки (`data:`-URI) і тексти й віддає `svgFor(ratio)`
- * для `ShareContent`. Картинки вантажаться, щойно відома сітка кімнати, — до кліку «Поділитися».
- * `live` порожній — картка «до свята» (сцена першої півночі); інакше — трансляції, що йдуть зараз (2–4).
+ * Картка «Поділитися кімнатою» (рішення власника 2026-12-27): готує картинки (`data:`-URI) і тексти й віддає `svgFor(ratio)`
+ * для `ShareContent`. Картинки вантажаться, коли вікно відкрите. `places` - вікна кімнати (1-4), сцена кожного - та сама, що
+ * у вікні (сторінка міста події: пояс чи регіон). Порожньо - картка «до свята»: сцена першої півночі.
  */
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useMemo } from 'react';
 import type { ShareRatio } from '@/lib/offers/shareImage';
 import type { Dataset } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
+import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
-import { sceneFile } from '@/lib/prelaunch/kits';
-import { roomPostcardSvg, type PostcardCell } from '@/lib/room/roomPostcard';
-import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
-import { useInlineImages } from '@/lib/share/useInlineImages';
+import { roomPostcardSvg } from '@/lib/room/roomPostcard';
+import { kitSceneOfEvent, kitUnitOfEvent } from '@/lib/scene/kitScene';
+import { sceneUrl } from '@/lib/scene/sceneImage';
+import { useCardAssets } from '@/lib/share/useCardAssets';
 
 export interface PostcardPlace {
   city: string;
-  iso: string;
-  zoneId: string;
+  eventId: string;
 }
 
-const LOGO = '/brand/logo.png';
-const flagSrc = (iso: string) => `/flags/round/${iso.toLowerCase()}.svg`;
-const sceneSrc = (iso: string, zoneId: string) => sceneFile(iso, zoneId, true)?.src;
-
-/** Перша північ сезону: пояс і країна, що її представляє (головне святкування; без Росії й Білорусі). */
-function firstMidnight(data: Dataset): { iso: string; zoneId: string; midnightMs: number } | null {
+/** Перша північ сезону й подія, що її представляє (головне святкування; без Росії й Білорусі). */
+function firstMidnight(data: Dataset): { eventId: string; midnightMs: number } | null {
   const zone = [...data.zones].sort((a, b) => a.midnightMs - b.midnightMs)[0];
-  if (!zone) return null;
-  const ev = zoneRepresentative(data, zone.id);
-  return ev ? { iso: ev.countryIso, zoneId: zone.id, midnightMs: zone.midnightMs } : null;
+  const ev = zone && zoneRepresentative(data, zone.id);
+  return ev ? { eventId: ev.id, midnightMs: zone.midnightMs } : null;
 }
 
-export function useRoomPostcard(data: Dataset, live: readonly PostcardPlace[], host: string) {
+export function useRoomPostcard(data: Dataset, places: readonly PostcardPlace[]): { ready: boolean; svgFor: (ratio: ShareRatio) => string } {
   const t = useTranslations('room.postcard');
   const locale = useLocale();
-  const first = useMemo(() => firstMidnight(data), [data]);
-  const srcs = useMemo(
-    () => [
-      LOGO,
-      SHARE_FONT_SRC.cyrillic,
-      SHARE_FONT_SRC.latin,
-      ...(first ? [sceneSrc(first.iso, first.zoneId)] : []),
-      ...live.flatMap((p) => [flagSrc(p.iso), sceneSrc(p.iso, p.zoneId)]),
-    ],
-    [first, live],
-  );
-  const imgs = useInlineImages(srcs);
+  const first = places.length ? null : firstMidnight(data);
+  const sceneOf = (eventId: string) => {
+    const scene = kitSceneOfEvent(data, eventId);
+    return scene ? { src: sceneUrl(scene.src), unit: kitUnitOfEvent(data, eventId) } : undefined;
+  };
+  const flagOf = (eventId: string) => {
+    const iso = data.eventsById.get(eventId)?.countryIso;
+    return iso ? `/flags/round/${(data.countriesByIso.get(iso)?.flagCode ?? iso).toLowerCase()}.svg` : undefined;
+  };
+  const firstScene = first ? sceneOf(first.eventId) : undefined;
+  const { ready, at, assets } = useCardAssets([firstScene?.src, ...places.flatMap((p) => [flagOf(p.eventId), sceneOf(p.eventId)?.src])]);
 
-  return useCallback(
-    (ratio: ShareRatio) => {
-      const at = (src: string | undefined) => (src ? imgs.get(src) : undefined);
-      const cells: PostcardCell[] = live.map((p) => ({
-        city: p.city,
-        flag: at(flagSrc(p.iso)),
-        scene: at(sceneSrc(p.iso, p.zoneId)),
-      }));
-      const isLive = cells.length > 0;
-      const firstCell: PostcardCell | null = first ? { city: '', scene: at(sceneSrc(first.iso, first.zoneId)) } : null;
-      return roomPostcardSvg(
-        ratio,
-        cells,
-        firstCell,
-        isLive
-          ? {
-              chip: t('chipLive'),
-              title: [t('liveTitle1'), t('liveTitle2', { count: cells.length })],
-              sub: t('liveSub'),
-              footLead: t('footLead'),
-              host,
-              liveTag: t('liveTag'),
-            }
-          : {
-              chip: t('chipBefore'),
-              title: [t('beforeTitle1'), t('beforeTitle2')],
-              sub: t('beforeSub'),
-              footLead: t('footLead'),
-              host,
-              date: t('date'),
-              ...(first ? { firstLine: t('firstLine', { time: formatClock(first.midnightMs, { locale }) }) } : {}),
-            },
-        at(LOGO) ?? null,
-        shareFontStyle(at(SHARE_FONT_SRC.cyrillic)?.uri, at(SHARE_FONT_SRC.latin)?.uri),
-      );
-    },
-    [imgs, live, first, t, host, locale],
-  );
+  const svgFor = (ratio: ShareRatio) =>
+    roomPostcardSvg(
+      ratio,
+      places.map((p) => {
+        const scene = sceneOf(p.eventId);
+        return { city: p.city, flag: at(flagOf(p.eventId)), image: at(scene?.src), unit: scene?.unit };
+      }),
+      firstScene ? { image: at(firstScene.src), unit: firstScene.unit } : null,
+      places.length
+        ? { title: t('title', SEASON_VALUES), line: t('windows', { count: Math.min(places.length, 4) }) }
+        : {
+            title: t('beforeTitle1'),
+            line: t('beforeTitle2'),
+            sub: t('beforeSub'),
+            ...(first ? { caption: t('first', { time: formatClock(first.midnightMs, { locale }) }) } : {}),
+          },
+      assets(ratio),
+    );
+  return { ready, svgFor };
 }

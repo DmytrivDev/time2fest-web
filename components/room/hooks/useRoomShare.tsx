@@ -1,6 +1,6 @@
 /**
  * «Поділитися кімнатою» (як «Поділитися штампом») і «⋯» (ще дії, скарга). Виокремлено з `RoomLive.tsx` (WP-F).
- * Картка — листівка A (пакет 6.8): відкриті вікна кімнати — сцена, прапор, місто, «наживо».
+ * Картка — вікна кімнати під гірляндою (`RoomShareContent`, рішення власника 2026-12-27).
  */
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo } from 'react';
@@ -13,12 +13,12 @@ import {
   type ShareTarget,
 } from '@/components/live/MoreActions';
 import { useChatColumn, useOverlay } from '@/components/shell/OverlayManager';
-import { ShareContent } from '@/components/stamp/Share';
 import { SITE_HOST } from '@/lib/config/site';
 import type { Dataset, GuestRoomWindow } from '@/lib/data/types';
 import { cityOf } from '@/lib/live/cityOf';
 import { roomShareUrl } from '@/components/room/roomShare';
-import { useRoomPostcard, type PostcardPlace } from './useRoomPostcard';
+import { RoomShareContent } from '@/components/room/RoomShareContent';
+import type { PostcardPlace } from './useRoomPostcard';
 
 const SHARE_ID = 'O-ROOM-SHARE';
 
@@ -41,30 +41,27 @@ export function useRoomShare({
     () =>
       windows.flatMap((w) => {
         const ev = data.eventsById.get(w.eventId);
-        return ev ? [{ city: cityOf(titleOf(w)), iso: ev.countryIso, zoneId: ev.zoneId }] : [];
+        return ev ? [{ city: cityOf(titleOf(w)), eventId: ev.id }] : [];
       }),
     [windows, data, titleOf],
   );
-  const postcard = useRoomPostcard(data, places, SITE_HOST);
   const openShare = useCallback(() => {
-    const cells = places;
-    const url = roomShareUrl(windows);
     overlay.open({
       id: SHARE_ID,
       kind: 'form',
       title: tShare('title'),
       description: tShare('sub'),
       content: (
-        <ShareContent
-          data={{ place: cells.map((c) => c.city).join(' · '), time: '', url }}
-          svgFor={postcard}
-          previewAlt={tShare('previewAlt', { places: cells.map((c) => c.city).join(', ') })}
-          shareText={tShare('text', { count: cells.length })}
-          fileStem="time2fest-room"
+        <RoomShareContent
+          data={data}
+          places={places}
+          url={roomShareUrl(windows)}
+          previewAlt={tShare('previewAlt', { places: places.map((c) => c.city).join(', ') })}
+          shareText={tShare('text', { count: places.length })}
         />
       ),
     });
-  }, [windows, places, postcard, overlay, tShare]);
+  }, [windows, places, data, overlay, tShare]);
 
   // ── ⋯ ──
   const shareTarget: ShareTarget = {

@@ -1804,18 +1804,12 @@
       "all": "Усі в паспорті"
     },
     "postcard": {
-      "chipBefore": "Кімната перегляду",
-      "chipLive": "Наживо зараз",
       "beforeTitle1": "Зустрінемо",
       "beforeTitle2": "Новий рік разом",
       "beforeSub": "31 грудня · Новий рік 38 разів наживо й спільний чат",
-      "date": "31.12",
-      "firstLine": "перша північ — {time} за твоїм часом",
-      "liveTitle1": "Новий рік",
-      "liveTitle2": "{count, plural, one {в # місті} few {у # містах} many {у # містах} other {у # міста}}",
-      "liveSub": "Дивимося разом у кімнаті перегляду",
-      "liveTag": "НАЖИВО",
-      "footLead": "Новий рік 38 разів — наживо на"
+      "title": "Зустрічай {year}-й зі мною",
+      "windows": "{count, plural, one {# вікно} few {# вікна} many {# вікон} other {# вікна}} у світ",
+      "first": "31.12 · перша північ о {time} за твоїм часом"
     }
   },
   "offers": {
@@ -2044,8 +2038,7 @@
     "ratioStory": "9:16",
     "ratioSquare": "1:1",
     "previewAlt": "Прев’ю картки: {caption}",
-    "caption": "{place} · Новий рік о {time} за вашим часом",
-    "stampLine": "НОВИЙ РІК 2027",
+    "caption": "{place} · Новий рік о {time} за твоїм часом",
     "generating": "Готуємо картку",
     "system": "Поділитися…",
     "whatsapp": "WhatsApp",
@@ -2053,8 +2046,17 @@
     "copied": "Посилання скопійовано",
     "download": "Завантажити зображення",
     "downloadFailed": "Не вдалося підготувати зображення",
-    "shareText": "Мій Новий рік 2027 — {place}",
-    "close": "Закрити"
+    "shareText": "Мій Новий рік 2027: {place}",
+    "close": "Закрити",
+    "stamp": {
+      "kicker": "ШТАМП ОТРИМАНО",
+      "lead": "Новий рік {in}",
+      "traveller": "МАНДРІВНИК",
+      "place": "МІСЦЕ",
+      "midnight": "ПІВНІЧ",
+      "date": "1 січня {year}",
+      "showNick": "Показувати мій нік ({nick}) на картинці"
+    }
   },
   "cookies": {
     "title": "Cookies на Time2Fest",

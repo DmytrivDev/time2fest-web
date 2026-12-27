@@ -8,7 +8,7 @@
  *
  * `ShareContent` — вигляд (історії, тести); `shareWindowSpec` — готове вікно для `OverlayManager` зі `Stamp`.
  */
-import { upperInSite } from '@/lib/i18n/localeTag';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/primitives/Button';
@@ -16,40 +16,30 @@ import { cn } from '@/components/primitives/cn';
 import { SegmentedControl } from '@/components/primitives/SegmentedControl';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import type { OverlaySpec } from '@/components/shell/OverlayManager';
-import { getData } from '@/lib/data/load';
-import { formatClock } from '@/lib/i18n/time';
-import { SHARE_SIZE, shareCardSvg, svgDataUrl, svgToPngBlob, type ShareRatio } from '@/lib/offers/shareImage';
+import { SHARE_SIZE, svgDataUrl, svgToPngBlob, type ShareRatio } from '@/lib/offers/shareImage';
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import type { StampEntry } from './Stamp';
-import { withBasePath } from '@/lib/i18n/basePath';
-import { countryPageHref } from '@/lib/pages/countryPages';
 import { trackEvent } from '@/lib/analytics/track';
 
 export const SHARE_WINDOW_ID = 'O-SHARE';
 
-export interface ShareData {
-  /** Місто (або «Сідней · Мельбурн») в називному відмінку. */
-  place: string;
-  /** Час півночі за часом гостя («12:00»). */
-  time: string;
+export interface ShareContentProps {
   /** Що відкриється за посиланням. */
   url: string;
-}
-
-export interface ShareContentProps {
-  data: ShareData;
   /** Системний шеринг (за замовчуванням `navigator.share`; без нього кнопка копіює посилання). */
   onNativeShare?: (payload: { title: string; text: string; url: string }) => Promise<void> | void;
   /** Растеризація картки для «Завантажити зображення» (за замовчуванням canvas). */
   renderPng?: (svg: string, width: number, height: number) => Promise<Blob>;
   /** Збереження PNG; за замовчуванням — завантаження через `<a download>`. */
   onDownload?: (blob: Blob, filename: string) => void;
-  /** Інша картинка замість штампа (картка шляху чи паспорта): SVG для формату. */
-  svgFor?: (ratio: ShareRatio) => string;
-  /** Опис прев’ю для зчитувача (за замовчуванням — штамп). */
-  previewAlt?: string;
-  /** Текст для системного шерингу й WhatsApp (за замовчуванням — штамп). */
-  shareText?: string;
+  /** Картка: SVG для формату. */
+  svgFor: (ratio: ShareRatio) => string;
+  /** Картинки картки завантажені; поки ні - скелетон, і зберегти недомальовану не можна. */
+  ready?: boolean;
+  /** Опис прев’ю для зчитувача. */
+  previewAlt: string;
+  /** Текст для системного шерингу й WhatsApp. */
+  shareText: string;
   /** Початок імені файлу PNG (`time2fest-stamp`). */
   fileStem?: string;
   /** GA4 `share`: що поширюють (`content_type`) і що саме (`item_id`, напр. ISO країни); без — `fileStem`. */
@@ -72,11 +62,12 @@ function saveBlob(blob: Blob, filename: string) {
 }
 
 export function ShareContent({
-  data,
+  url,
   onNativeShare,
   renderPng = svgToPngBlob,
   onDownload = saveBlob,
   svgFor,
+  ready = true,
   previewAlt,
   shareText,
   fileStem = 'time2fest-stamp',
@@ -91,24 +82,20 @@ export function ShareContent({
   const [failed, setFailed] = useState(false);
   useRegisterCoral();
 
-  const caption = t('caption', { place: data.place, time: data.time });
-  const svg = useMemo(
-    () => (svgFor ? svgFor(ratio) : shareCardSvg(ratio, { stampLine: t('stampLine'), place: upperInSite(data.place), caption, brand: 'Time2Fest' })),
-    [ratio, data.place, caption, t, svgFor],
-  );
+  const svg = useMemo(() => svgFor(ratio), [ratio, svgFor]);
   const src = useMemo(() => svgDataUrl(svg), [svg]);
   const size = SHARE_SIZE[ratio];
-  const generating = loaded !== ratio;
+  const generating = !ready || loaded !== ratio;
 
-  const text = shareText ?? t('shareText', { place: data.place });
-  const waHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${data.url}`)}`;
+  const text = shareText;
+  const waHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
 
   const shared = (method: string) =>
     trackEvent('share', { method, content_type: track?.contentType ?? fileStem, item_id: track?.itemId });
 
   const copy = async (fromNative = false) => {
     try {
-      await navigator.clipboard.writeText(data.url);
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       shared(fromNative ? 'copy_link_fallback' : 'copy_link');
     } catch {
@@ -117,7 +104,7 @@ export function ShareContent({
   };
 
   const nativeShare = async () => {
-    const payload = { title: text, text, url: data.url };
+    const payload = { title: text, text, url };
     try {
       if (onNativeShare) await onNativeShare(payload);
       else if (typeof navigator.share === 'function') await navigator.share(payload);
@@ -160,7 +147,7 @@ export function ShareContent({
         {/* eslint-disable-next-line @next/next/no-img-element -- data-URL картка, оптимізація зображень не потрібна */}
         <img
           src={src}
-          alt={previewAlt ?? t('previewAlt', { caption })}
+          alt={previewAlt}
           width={size.w}
           height={size.h}
           onLoad={() => setLoaded(ratio)}
@@ -197,7 +184,7 @@ export function ShareContent({
           </Button>
         </li>
         <li>
-          <Button variant="tonal" size="lg" iconLeft="arrow-down" className="w-full" onClick={download}>
+          <Button variant="tonal" size="lg" iconLeft="arrow-down" className="w-full" disabled={!ready} onClick={download}>
             {t('download')}
           </Button>
         </li>
@@ -206,26 +193,15 @@ export function ShareContent({
   );
 }
 
-/** Дані для шерингу зі штампів: місто (міста), час півночі, адреса сторінки країни. */
-export function shareDataFromStamps(stamps: readonly StampEntry[]): ShareData {
-  const data = getData();
-  const first = stamps[0];
-  const event = first?.eventId ? data.eventsById.get(first.eventId) : undefined;
-  const country = event ? data.countriesByIso.get(event.countryIso) : undefined;
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  return {
-    place: stamps.map((s) => s.city).join(' · '),
-    time: event ? formatClock(event.midnightMs) : '',
-    url: `${origin}${withBasePath(country ? countryPageHref(data, country) : '/')}`,
-  };
-}
+/** Картка штампа (сцена, печатка, форми «у країні») - окремим шматком, коли людина відкрила вікно. */
+const StampShare = dynamic(() => import('./StampShare').then((m) => m.StampShare), { ssr: false, loading: () => <Skeleton variant="block" className="h-48 w-27 rounded-md" /> });
 
-/** Вікно «Поділитися» для `OverlayManager.open()` (виклик зі `Stamp.onShare`). */
+/** Вікно «Поділитися штампом» для `OverlayManager.open()` - одне для сторінки країни, головної, кімнати й паспорта. */
 export function shareWindowSpec(stamps: readonly StampEntry[], title: string): OverlaySpec {
   return {
     id: SHARE_WINDOW_ID,
     kind: 'form',
     title,
-    content: <ShareContent data={shareDataFromStamps(stamps)} />,
+    content: <StampShare eventIds={stamps.flatMap((s) => s.eventId ?? [])} />,
   };
 }

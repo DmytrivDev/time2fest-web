@@ -1804,18 +1804,12 @@
       "all": "All in the passport"
     },
     "postcard": {
-      "chipBefore": "Watch room",
-      "chipLive": "Live now",
       "beforeTitle1": "Let’s ring in",
       "beforeTitle2": "the New Year together",
       "beforeSub": "31 December · New Year 38 times live, plus a shared chat",
-      "date": "Dec 31",
-      "firstLine": "first midnight — {time} your time",
-      "liveTitle1": "New Year",
-      "liveTitle2": "{count, plural, one {in # city} other {in # cities}}",
-      "liveSub": "Watching together in the watch room",
-      "liveTag": "LIVE",
-      "footLead": "New Year 38 times — live on"
+      "title": "Ring in {year} with me",
+      "windows": "{count, plural, one {# window} other {# windows}} on the world",
+      "first": "Dec 31 · first midnight at {time} your time"
     }
   },
   "offers": {
@@ -2045,7 +2039,6 @@
     "ratioSquare": "1:1",
     "previewAlt": "Card preview: {caption}",
     "caption": "{place} · New Year at {time} your time",
-    "stampLine": "NEW YEAR 2027",
     "generating": "Preparing the card",
     "system": "Share…",
     "whatsapp": "WhatsApp",
@@ -2053,8 +2046,17 @@
     "copied": "Link copied",
     "download": "Download image",
     "downloadFailed": "Couldn’t prepare the image",
-    "shareText": "My New Year 2027 — {place}",
-    "close": "Close"
+    "shareText": "My New Year 2027: {place}",
+    "close": "Close",
+    "stamp": {
+      "kicker": "STAMP COLLECTED",
+      "lead": "New Year {in}",
+      "traveller": "TRAVELLER",
+      "place": "PLACE",
+      "midnight": "MIDNIGHT",
+      "date": "1 Jan {year}",
+      "showNick": "Show my nickname ({nick}) on the card"
+    }
   },
   "cookies": {
     "title": "Cookies on Time2Fest",

@@ -9,7 +9,7 @@
  * й діє і на кнопку «Копіювати посилання». Там же — «Вимкнути посилання»: сторінка скаже «Посилання більше не діє».
  */
 import { useLocale, useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Switch } from '@/components/primitives/Switch';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
@@ -27,11 +27,10 @@ import { ROUTE_BG_SRC, routeSvg, type RouteSlot } from '@/lib/schedule/routeImag
 import { formatClock } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
+import { readNickPref, useNickPref } from '@/lib/share/nickPref';
 import { useInlineImages } from '@/lib/share/useInlineImages';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import sh from './share.module.css';
-
-const NICK_PREF = 't2f-route-share-nick';
 
 /** Пояси графіка за північчю: прапори країн у порядку додавання. */
 export function routeSlots(schedule: readonly string[], data: Dataset): RouteSlot[] {
@@ -59,30 +58,6 @@ async function ensureShare(showNick: boolean): Promise<string | null> {
   const r = await createScheduleShare(showNick);
   cachedId = r.ok ? r.value.id : null;
   return cachedId;
-}
-
-function readNickPref(): boolean {
-  try {
-    return window.localStorage.getItem(NICK_PREF) !== '0';
-  } catch {
-    return true;
-  }
-}
-
-/** Показувати нік у посиланні й на картинці (за замовчуванням так). */
-function useNickPref(): [boolean, (v: boolean) => void] {
-  const [on, setOn] = useState(true);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- значення з localStorage лише на клієнті
-  useEffect(() => setOn(readNickPref()), []);
-  const set = useCallback((v: boolean) => {
-    setOn(v);
-    try {
-      window.localStorage.setItem(NICK_PREF, v ? '1' : '0');
-    } catch {
-      // приватний режим — лише на цей перегляд
-    }
-  }, []);
-  return [on, set];
 }
 
 function useFlags(codes: readonly string[]): Record<string, string> {
@@ -175,7 +150,7 @@ function RouteShareWindow({ schedule, nick, flagCode, now, zoneStates }: RouteSh
   const url = link.id ? routeShareUrl(link.id) : '';
   return (
     <ShareContent
-      data={{ place: name, time: '', url }}
+      url={url}
       svgFor={svgFor}
       shareText={t('shareText', { zones: slots.length, countries })}
       previewAlt={t('previewAlt', { zones: slots.length, countries })}

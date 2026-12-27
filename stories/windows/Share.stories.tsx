@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs';
 import { expect, fireEvent, userEvent, within } from 'storybook/test';
 import { ShareContent } from '@/components/stamp/Share';
+import { roomPostcardSvg } from '@/lib/room/roomPostcard';
 import { CoralProvider } from '@/lib/overlay/coral';
 import { Stage } from '../_support/Stage';
 
@@ -8,7 +9,13 @@ const meta = {
   title: 'Вікна/Share',
   component: ShareContent,
   globals: { surface: 'phone' },
-  args: { data: { place: 'Сідней', time: '12:00', url: 'https://time2fest.com/country/australia/' } },
+  args: {
+    url: 'https://time2fest.com/country/australia/',
+    svgFor: (ratio) =>
+      roomPostcardSvg(ratio, [{ city: 'Сідней', flag: undefined, image: undefined }], null, { title: 'Зустрічай 2027-й зі мною', line: '1 вікно у світ' }, { fontStyle: '' }),
+    previewAlt: 'Картка кімнати перегляду: Сідней',
+    shareText: 'Дивлюся Новий рік в одному вікні - приєднуйся',
+  },
   decorators: [
     (Story) => (
       <CoralProvider>

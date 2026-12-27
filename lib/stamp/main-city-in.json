@@ -1,0 +1,131 @@
+{
+  "_about": "Форма «у місті» для міст країн з кількома поясами, яких немає в zone-in.json (там лише неосновні сторінки). Дослівно з затверджених наборів (data/country-kits/*/kit.json, names.*.cityIn); Мельбурн набору не має - форма з текстів сторінки Австралії. Звіряє tests/unit/share/cards-2026-12-27.test.tsx.",
+  "cities": {
+    "sydney": {
+      "uk": "у Сіднеї",
+      "en": "in Sydney",
+      "es": "en Sídney",
+      "fr": "à Sydney"
+    },
+    "rio-de-janeiro": {
+      "uk": "у Ріо-де-Жанейро",
+      "en": "in Rio de Janeiro",
+      "es": "en Río de Janeiro",
+      "fr": "à Rio de Janeiro"
+    },
+    "toronto": {
+      "uk": "у Торонто",
+      "en": "in Toronto",
+      "es": "en Toronto",
+      "fr": "à Toronto"
+    },
+    "kinshasa": {
+      "uk": "у Кіншасі",
+      "en": "in Kinshasa",
+      "es": "en Kinsasa",
+      "fr": "à Kinshasa"
+    },
+    "santiago": {
+      "uk": "у Сантьяго",
+      "en": "in Santiago",
+      "es": "en Santiago",
+      "fr": "à Santiago"
+    },
+    "beijing": {
+      "uk": "у Пекіні",
+      "en": "in Beijing",
+      "es": "en Pekín",
+      "fr": "à Pékin"
+    },
+    "guayaquil": {
+      "uk": "у Гуаякілі",
+      "en": "in Guayaquil",
+      "es": "en Guayaquil",
+      "fr": "à Guayaquil"
+    },
+    "madrid": {
+      "uk": "у Мадриді",
+      "en": "in Madrid",
+      "es": "en Madrid",
+      "fr": "à Madrid"
+    },
+    "pohnpei": {
+      "uk": "на Понпеї",
+      "en": "on Pohnpei",
+      "es": "en Pohnpei",
+      "fr": "à Pohnpei"
+    },
+    "nuuk": {
+      "uk": "у Нууку",
+      "en": "in Nuuk",
+      "es": "en Nuuk",
+      "fr": "à Nuuk"
+    },
+    "jakarta": {
+      "uk": "у Джакарті",
+      "en": "in Jakarta",
+      "es": "en Yakarta",
+      "fr": "à Jakarta"
+    },
+    "tarawa": {
+      "uk": "у Тараві",
+      "en": "in Tarawa",
+      "es": "en Tarawa",
+      "fr": "à Tarawa"
+    },
+    "ulaanbaatar": {
+      "uk": "в Улан-Баторі",
+      "en": "in Ulaanbaatar",
+      "es": "en Ulán Bator",
+      "fr": "à Oulan-Bator"
+    },
+    "mexico-city": {
+      "uk": "у Мехіко",
+      "en": "in Mexico City",
+      "es": "en Ciudad de México",
+      "fr": "à Mexico"
+    },
+    "auckland": {
+      "uk": "в Окленді",
+      "en": "in Auckland",
+      "es": "en Auckland",
+      "fr": "à Auckland"
+    },
+    "tahiti": {
+      "uk": "на Таїті",
+      "en": "in Tahiti",
+      "es": "en Tahití",
+      "fr": "à Tahiti"
+    },
+    "port-moresby": {
+      "uk": "у Порт-Морсбі",
+      "en": "in Port Moresby",
+      "es": "en Port Moresby",
+      "fr": "à Port Moresby"
+    },
+    "lisbon": {
+      "uk": "у Лісабоні",
+      "en": "in Lisbon",
+      "es": "en Lisboa",
+      "fr": "à Lisbonne"
+    },
+    "moscow": {
+      "uk": "у Москві",
+      "en": "in Moscow",
+      "es": "en Moscú",
+      "fr": "à Moscou"
+    },
+    "midway": {
+      "uk": "на Мідвеї",
+      "en": "on Midway",
+      "es": "en Midway",
+      "fr": "à Midway"
+    },
+    "melbourne": {
+      "uk": "у Мельбурні",
+      "en": "in Melbourne",
+      "es": "en Melbourne",
+      "fr": "à Melbourne"
+    }
+  }
+}
