@@ -1,6 +1,6 @@
 /**
  * Меню за дошкою `Desk-Menu-New` v2 (рішення власника 2026-11-08): мова угорі одним рядом (EN · ES · FR · УКР), картка людини,
- * розділи «Сайт» · «Моє свято» · «Дивитися» · «Ще», «Вийти» закріплене для того, хто увійшов.
+ * розділи «Моє свято» · «Сайт» · «Ще», «Вийти» закріплене для того, хто увійшов.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
@@ -35,7 +35,11 @@ describe('Меню v2', () => {
   it('гість: картка «Увійти», розділи, без «Вийти»; «Мій графік» з ярликом «Пас»', () => {
     wrap(<Menu open onOpenChange={() => undefined} />);
     expect(screen.getByText('Збережи свій Новий рік')).toBeTruthy();
-    for (const name of ['Сайт', 'Моє свято', 'Дивитися', 'Ще']) expect(screen.getByRole('heading', { name })).toBeTruthy();
+    for (const name of ['Моє свято', 'Сайт', 'Ще']) expect(screen.getByRole('heading', { name })).toBeTruthy();
+    // Порядок - власник 2026-12-27.
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Моє свято', 'Сайт', 'Ще']);
+    const mine = screen.getByRole('heading', { name: 'Моє свято' }).closest('section')!;
+    expect(within(mine).getAllByRole('link').map((a) => a.getAttribute('href')?.replace(/\/$/, ''))).toEqual(['/passport', '/schedule', '/room', '/tv', '/rating']);
     const href = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href')?.replace(/\/$/, '');
     expect(href(/Кімната перегляду/)).toBe('/room');
     expect(href(/Режим вечірки/)).toBe('/tv');

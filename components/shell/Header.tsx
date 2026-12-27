@@ -117,6 +117,7 @@ export function Header({
   const t = useTranslations('header');
   // Написи шапки сайту - `prelaunch.header`; демо має свої (`header`).
   const tp = useTranslations('prelaunch.header');
+  const tm = useTranslations('menu');
   const pathname = usePathname();
   const here = (href: string) => !!pathname?.startsWith(href.replace(/\/$/, ''));
   const unread = useUnreadNotifCount();
@@ -255,6 +256,19 @@ export function Header({
             ) : null}
           </button>
           <span aria-hidden="true" className={styles.sep} />
+          {/* З пасом - швидкий вхід у «Мій графік» ліворуч від аватара (власник 2026-12-27). */}
+          {hasPass ? (
+            <NextLink
+              href="/schedule/"
+              aria-current={here('/schedule/') ? 'page' : undefined}
+              aria-label={tm('schedule')}
+              title={tm('schedule')}
+              className={cn('t2f-focus', styles.icon, styles.schedule)}
+              data-action="header-schedule"
+            >
+              <Icon name="calendar" size={20} />
+            </NextLink>
+          ) : null}
           {user ? (
             <NextLink
               href="/account/"

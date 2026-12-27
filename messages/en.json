@@ -498,7 +498,6 @@
     "passTag": "Pass",
     "sectionSite": "Site",
     "sectionMine": "My celebration",
-    "sectionWatch": "Watch",
     "sectionMore": "More",
     "passportHintAccount": "{count, plural, one {# stamp} other {# stamps}}",
     "room": "Viewing room",

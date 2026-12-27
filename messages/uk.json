@@ -498,7 +498,6 @@
     "passTag": "Пас",
     "sectionSite": "Сайт",
     "sectionMine": "Моє свято",
-    "sectionWatch": "Дивитися",
     "sectionMore": "Ще",
     "passportHintAccount": "{count, plural, one {# штамп} few {# штампи} many {# штампів} other {# штампа}}",
     "room": "Кімната перегляду",

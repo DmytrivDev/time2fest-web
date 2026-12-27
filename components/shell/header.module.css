@@ -123,6 +123,12 @@
 .account {
   order: -1;
 }
+.schedule {
+  order: -2;
+}
+.schedule[aria-current='page'] {
+  color: var(--color-text);
+}
 .signIn {
   justify-content: center;
   width: var(--spacing-touch-min);
@@ -252,7 +258,8 @@
     height: 22px;
     background: var(--color-border);
   }
-  .account {
+  .account,
+  .schedule {
     order: 0;
   }
   .bell {
@@ -371,6 +378,10 @@
   .header[data-celebration='settle'] .mine {
     transform: none;
     transition: transform 700ms ease-in-out;
+  }
+  /* Місце - вмісту свята. */
+  .header[data-celebration] .schedule {
+    display: none;
   }
   .header[data-celebration] .menu {
     visibility: hidden;
