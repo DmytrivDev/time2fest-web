@@ -6224,6 +6224,9 @@
     "packages/contracts/src/notifications.ts#applyNotifSettingsPatch": {
       "fn": "export function applyNotifSettingsPatch(s: NotifSettings, patch: NotifSettingsPatch): NotifSettings"
     },
+    "packages/contracts/src/notifications.ts#newestFirst": {
+      "fn": "export function newestFirst(items: readonly Notif[]): readonly Notif[]"
+    },
     "packages/contracts/src/notifications.ts#notifSettingsForOldSite": {
       "fn": "export function notifSettingsForOldSite(s: NotifSettings): { enabled: boolean; kinds: Record<NotifToggleKind, boolean> }"
     },
