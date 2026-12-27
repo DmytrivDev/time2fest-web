@@ -5,8 +5,10 @@
  */
 import { HEADLINE_EVENTS } from '@time2fest/rules/schedule';
 import type { Ms, StreamChain, StreamSource } from '@/lib/data/types';
-import { isPlayable, sourceStatus } from '@/lib/engine/sourceStatus';
+import { firstPlayableSource, isPlayable, sourceStatus } from '@/lib/engine/sourceStatus';
+import { awaitsStart } from '@/lib/engine/startedFirst';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
+import { isSceneId } from './sceneId';
 import { leadingSource, sourceTier } from './sourceRank';
 
 // Список спільний із сервером: за ним він надсилає сповіщення про трансляцію.
@@ -27,8 +29,15 @@ export function headlineSource(eventId: string, chain: StreamChain | undefined, 
   return live.find((s) => s.kind === 'main') ?? live[0] ?? null;
 }
 
-/** Що грає вікно-місце кімнати (`GuestRoomWindow.auto`): головна трансляція місця, щойно вона йде; доти — та, з якою додали. */
+/**
+ * Що грає вікно-місце кімнати (`GuestRoomWindow.auto`): головна трансляція місця, щойно вона йде; доти — та, з якою додали.
+ * Головна, що так і не почалась (`possible`), місця не займає: інакше через 15 хвилин після півночі у вікні стояло б
+ * «Трансляція завершилась», хоча на сторінці країни грає запасна (перевірка 2026-12-27, Нью-Йорк).
+ */
 export function placeSourceId(chain: StreamChain | undefined, now: Ms, fallback: string): string {
+  const runs = (s: StreamSource | null | undefined): s is StreamSource => !!s && isPlayable(s, now) && !awaitsStart(s, now);
   const main = leadingSource(chain, now);
-  return main && isPlayable(main, now) ? main.id : fallback;
+  if (runs(main)) return main.id;
+  if (isSceneId(fallback) || runs(chain?.sources.find((s) => s.id === fallback))) return fallback;
+  return firstPlayableSource(chain, now)?.id ?? fallback;
 }
