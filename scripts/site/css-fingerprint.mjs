@@ -194,6 +194,29 @@ function movedToLazy(gone, headPrefixes, baseDir, headDir) {
  * A page may lose rules of a module it does not import (Next loads CSS by import graph; a looser chunk merged it in).
  * Returns `{ ok, lines }` for the report.
  */
+/**
+ * 2026-12-27: the owner's 42 remarks after the general test change the look of the site itself, the demo included
+ * (docs/site/remarks-2026-12-27.md). Only the style files edited for them may differ; every other rule is still compared.
+ * `OWNER_2712_BASE` is a rule only the site before the remarks has: once master carries them, the exception is off by itself.
+ */
+const OWNER_2712 = {
+  aWf7ka: 'components/country/countryHeader.module.css',
+  _7iDZSG: 'components/live/actionRowPhone.module.css',
+  GV1zDq: 'components/live/home.module.css',
+  Py5JDa: 'components/live/nowNext.module.css',
+  vKGXzG: 'components/live/roomAddConfirm.module.css',
+  RVtTSq: 'components/live/streamPicker.module.css',
+  _5l62ua: 'components/passport/passport.module.css',
+  pewxMa: 'components/player/sceneCaption.module.css',
+  JOaNuW: 'components/prelaunch/countryActions.module.css',
+  fDmtjq: 'components/rating/rating.module.css',
+  _afR4q: 'components/room/room.module.css',
+  Z3P5OW: 'components/schedule/schedule.module.css',
+  wjsZMa: 'components/shell/header.module.css',
+  prvr7q: 'components/weather/weather.module.css',
+};
+const OWNER_2712_BASE = /^\.vKGXzG_meta\{[^}]*white-space:nowrap/;
+
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const parts = new Map();
   const a = pageRules(baseDir, fpA, new Map(), parts);
@@ -205,6 +228,11 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const isNew = (r) => {
     const p = modulePrefixes(r);
     return p.length > 0 && p.every((x) => !basePrefixes.has(x));
+  };
+  const ownerOn = [...ra].some((r) => OWNER_2712_BASE.test(r));
+  const byOwner = (r) => {
+    const p = modulePrefixes(r);
+    return ownerOn && p.length > 0 && p.every((m) => m in OWNER_2712 || !basePrefixes.has(m));
   };
   const lines = [];
   const gone = [...ra].filter((r) => !rb.has(r));
@@ -220,8 +248,8 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const bare = (r) => r.replace(/(\.|@keyframes\s+)_?[A-Za-z0-9_-]{6}_(?=[A-Za-z])/g, '$1*_');
   const addedBare = new Set(added.filter(isNew).map(bare));
   const isRenamed = (r) => modulePrefixes(r).length > 0 && modulePrefixes(r).every((m) => !headPrefixes.has(m)) && addedBare.has(bare(r));
-  const removed = gone.filter((r) => !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r) && !OLD_MENU.test(r) && !OLD_TV.test(r) && !OLD_RESET.test(r) && !UNUSED_UTILITY.test(r) && !DOUBLED.test(r));
-  const addedOther = added.filter((r) => !isNew(r) && !SPEC27_ADDED.test(r) && !SAME_LOOK.test(r) && !WITHOUT_OLD_MENU.test(r) && !DOUBLED.test(r));
+  const removed = gone.filter((r) => !byOwner(r) && !isMoved(r) && !isRenamed(r) && !SAME_LOOK.test(r) && !OLD_MENU.test(r) && !OLD_TV.test(r) && !OLD_RESET.test(r) && !UNUSED_UTILITY.test(r) && !DOUBLED.test(r));
+  const addedOther = added.filter((r) => !byOwner(r) && !isNew(r) && !SPEC27_ADDED.test(r) && !SAME_LOOK.test(r) && !WITHOUT_OLD_MENU.test(r) && !DOUBLED.test(r));
   for (const r of removed.slice(0, 20)) lines.push(`rule gone or changed: ${r.slice(0, 200)}`);
   for (const r of addedOther.slice(0, 20)) lines.push(`rule added outside a new CSS module: ${r.slice(0, 200)}`);
   // Order: the cascade between two CSS modules matters only for an element that carries classes of both. For each page,
