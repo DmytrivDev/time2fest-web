@@ -644,6 +644,22 @@
 .cardLink {
   text-decoration: none;
 }
+.cardButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.cardButton[aria-disabled='true'],
+.cardButton[aria-disabled='true'] > * {
+  cursor: default;
+}
 .thumbIcon {
   display: flex;
   width: 100%;

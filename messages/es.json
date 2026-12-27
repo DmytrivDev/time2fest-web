@@ -2418,7 +2418,7 @@
     "missed": "perdido",
     "zone": {
       "title": "a las {time} · {utc}",
-      "sub": "{count} de {limit} en tu programa · toca una tarjeta para ir a la página del país",
+      "sub": "{count} de {limit} en tu programa · toca un país para añadirlo o quitarlo",
       "search": "Buscar un país en esta zona horaria",
       "live": "En directo",
       "main": "Se espera la celebración principal",

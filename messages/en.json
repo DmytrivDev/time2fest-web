@@ -2418,7 +2418,7 @@
     "missed": "missed",
     "zone": {
       "title": "at {time} · {utc}",
-      "sub": "{count} of {limit} in your schedule · tap a card for the country page",
+      "sub": "{count} of {limit} in your schedule · tap a country to add or remove it",
       "search": "Find a country in this zone",
       "live": "Live",
       "main": "Main celebration expected",

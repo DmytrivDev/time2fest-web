@@ -51,7 +51,7 @@ export function countryInSchedule(schedule: readonly string[], zoneId: string, i
   });
 }
 
-/** Підзаголовок вікна поясу: «У графіку 2 з 4 · клік по картці — сторінка країни» (оновлюється разом із графіком). */
+/** Підзаголовок вікна поясу: «У графіку 2 з 4 · натисни на країну, щоб додати чи прибрати» (оновлюється разом із графіком). */
 export function ZoneCountriesSub({ zoneId }: { zoneId: string }) {
   const t = useTranslations('schedulePage.zone');
   const schedule = useSchedule();
