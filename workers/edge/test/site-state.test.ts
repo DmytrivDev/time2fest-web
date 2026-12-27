@@ -108,6 +108,17 @@ describe('readSiteState', () => {
   it('помилка KV без останнього відомого — prefest, але «невідомо»', async () => {
     expect(await readSiteState(kvOf(new Error('kv down')), 0)).toEqual({ state: 'prefest', known: false });
   });
+  it('перша помилка KV у новому ізоляті - читає ще раз', async () => {
+    const kv = kvOf('festive');
+    const get = kv.get;
+    let failed = false;
+    kv.get = async (...a) => {
+      if (failed) return get(...a);
+      failed = true;
+      throw new Error('kv hiccup');
+    };
+    expect(await readSiteState(kv, 0)).toEqual({ state: 'festive', known: true });
+  });
   it('неправильне значення — як помилка', async () => {
     expect(await readSiteState(kvOf('party'), 0)).toEqual({ state: 'prefest', known: false });
   });

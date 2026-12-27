@@ -62,7 +62,12 @@ export async function readSiteState(
   if (!kv) return { state: 'prefest', known: true };
   if (memo && now - readAt < MEMO_MS) return { state: memo, known: true };
   try {
-    const raw = await kv.get(STATE_KEY, { cacheTtl: KV_CACHE_TTL });
+    // Новий ізолят ще нічого не пам'ятає: одна помилка KV показала б святковому гостю передсвяткову сторінку - читаємо ще раз.
+    const read = () => kv.get(STATE_KEY, { cacheTtl: KV_CACHE_TTL });
+    const raw = await read().catch((e: unknown) => {
+      if (lastKnown) throw e;
+      return read();
+    });
     if (raw === null) {
       memo = lastKnown ?? 'prefest';
       readAt = now;

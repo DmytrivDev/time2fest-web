@@ -378,9 +378,12 @@ export function Message({
       body = t('systemPoll');
     } else if (s?.kind === 'rating-leader') {
       // «Новий лідер рейтингу святкувань — Варшава · ★ 4,8 · Рейтинг ›» (рішення власника 2026-11-07).
+      // Місто - мовою сторінки, як у рядку «країни зустріли»: сервер надсилає одну назву для всіх мов.
+      const data = getData();
+      const city = data.citiesById.get(data.eventsById.get(s.eventId)?.cityId ?? '')?.name.uk ?? s.city;
       body = (
         <>
-          {t('systemRatingLeader', { city: s.city, score: s.score.toFixed(1).replace('.', ',') })}{' '}
+          {t('systemRatingLeader', { city, score: s.score.toFixed(1).replace('.', ',') })}{' '}
           <a href={withBasePath('/rating/')} className="t2f-focus font-semibold underline underline-offset-2">
             {t('systemRatingLink')}
           </a>
