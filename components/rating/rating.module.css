@@ -114,6 +114,7 @@
   list-style: none;
 }
 .card {
+  position: relative; /* смужка прапора облягає верх картки (`FlagStrip`) */
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 12px;
