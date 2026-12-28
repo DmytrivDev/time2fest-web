@@ -244,6 +244,8 @@ const OWNER_2812 = [
   // «Already live» (`LiveNow.module.css`): below 1280 px the cards go to a row under the scene.
   /^@media \(m(?:in|ax)-width:12(?:80|79\.98)px\) \.Lj096q_(?:narrow|scene)\{display:none\}$/,
   /^@media \(min-width:1280px\) section:has\(>\.Lj096q_scene\) \[data-scene-place\]\{max-width:calc\(100% - 19\.5rem\)\}$/,
+  // The four game cards of the home page (`HomeGames.module.css`) gave way to the playable demos (`GamesDemo.module.css`).
+  /^(?:@media [^{]*\) )?\.dbZlnG_[^{]*\{/,
 ];
 
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
