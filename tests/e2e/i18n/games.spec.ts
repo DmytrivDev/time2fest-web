@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '../fixtures/youtube-stub';
+import { cookiesAnswered } from '../fixtures/cookieConsent';
 import { LOCALES, at } from './_lib';
 
 const KEYS = [...new Set(readFileSync('workers/edge/src/weatherPlaces.json', 'utf8').match(/[A-Z]{2}@utc[^"]*/g))];
@@ -46,6 +47,7 @@ for (const l of LOCALES.filter((x) => x === 'en' || x === 'uk')) {
     test.describe.configure({ timeout: 90_000 });
     test.beforeEach(async ({ page, ytStub }) => {
       void ytStub;
+      await cookiesAnswered(page);
       await mockWeather(page);
     });
 

@@ -89,7 +89,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
     el.focus({ preventScroll: true });
     const y = el.getBoundingClientRect().top;
     // Вище 72 px - під шапкою сайту.
-    if (y < 72 || y > 160) el.scrollIntoView({ block: 'start' });
+    if (y < 72 || y > 160) el.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [screen]);
   const answered = run?.answered ?? false;
   useEffect(() => {
