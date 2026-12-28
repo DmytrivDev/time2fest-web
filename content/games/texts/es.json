@@ -5,8 +5,18 @@
     "note": "No hace falta iniciar sesión. Tus ajustes y mejores resultados se quedan en este navegador.",
     "play": "Jugar"
   },
-  "home": { "titleLive": "¿Esperas la próxima medianoche?", "titleBefore": "¿Esperas el Año Nuevo?", "intro": "Juega a uno de nuestros juegos sobre el mundo. No hace falta iniciar sesión.", "all": "Todos los juegos" },
-  "names": { "scene": "Adivina la escena", "order": "Ordena por Año Nuevo", "temperature": "Adivina la temperatura", "weather": "Adivina el tiempo" },
+  "home": {
+    "titleLive": "¿Esperas la próxima medianoche?",
+    "titleBefore": "¿Esperas el Año Nuevo?",
+    "intro": "Juega a uno de nuestros juegos sobre el mundo. No hace falta iniciar sesión.",
+    "all": "Todos los juegos"
+  },
+  "names": {
+    "scene": "Adivina la escena",
+    "order": "Ordena por Año Nuevo",
+    "temperature": "Adivina la temperatura",
+    "weather": "Adivina el tiempo"
+  },
   "about": {
     "scene": "Una escena dibujada de algún lugar del mundo. ¿Qué país es?",
     "order": "¿Quién abre primero el champán? Ordena los países según cuándo les llega el Año Nuevo.",
@@ -30,7 +40,12 @@
     "hide": "Ocultar ajustes",
     "settings": "Ajustes",
     "level": "Nivel",
-    "levels": { "all": "De fácil a difícil", "easy": "Fácil", "medium": "Medio", "hard": "Difícil" },
+    "levels": {
+      "all": "De fácil a difícil",
+      "easy": "Fácil",
+      "medium": "Medio",
+      "hard": "Difícil"
+    },
     "count": "Preguntas por nivel",
     "countAll": "Todas",
     "perLevel": "{count, plural, one {# pregunta} many {# de preguntas} other {# preguntas}} por nivel",
@@ -72,7 +87,10 @@
     "rule2": "Los países grandes tienen varias escenas, así que la respuesta incluye una ciudad.",
     "rule3": "Si escribes la respuesta, dos errores traen pistas: primero el continente y luego la zona horaria.",
     "mode": "Cómo responder",
-    "modes": { "options": "4 opciones", "typing": "Escribir" },
+    "modes": {
+      "options": "4 opciones",
+      "typing": "Escribir"
+    },
     "question": "¿Dónde es?",
     "alt": "Escena dibujada del lugar que tienes que adivinar",
     "field": "País o ciudad",
@@ -88,7 +106,15 @@
     "giveHint": "No lo sé, dame una pista",
     "giveUp": "Mostrar la respuesta",
     "close": "Cerrar la lista",
-    "continents": { "AF": "África", "AS": "Asia", "EU": "Europa", "NA": "América del Norte", "SA": "América del Sur", "OC": "Oceanía", "AN": "Antártida" }
+    "continents": {
+      "AF": "África",
+      "AS": "Asia",
+      "EU": "Europa",
+      "NA": "América del Norte",
+      "SA": "América del Sur",
+      "OC": "Oceanía",
+      "AN": "Antártida"
+    }
   },
   "order": {
     "rule1": "Pon los países en el orden en que les llega el Año Nuevo.",
@@ -97,7 +123,10 @@
     "size": "Países por pregunta",
     "sizeSummary": "de {count, plural, one {# país} many {# de países} other {# países}}",
     "direction": "Dirección",
-    "directions": { "ltr": "De izquierda a derecha", "rtl": "De derecha a izquierda" },
+    "directions": {
+      "ltr": "De izquierda a derecha",
+      "rtl": "De derecha a izquierda"
+    },
     "question": "¿Dónde llega antes el Año Nuevo?",
     "first": "Primero",
     "last": "Último",
@@ -133,7 +162,11 @@
     "rule2": "Una tormenta cuenta como lluvia. Sol, nubes y niebla son sin precipitaciones.",
     "rule3": "Hay dos pistas: la temperatura y el mapa. Cada una quita el 20% de los puntos.",
     "question": "¿Qué tiempo hace aquí ahora mismo?",
-    "sky": { "rain": "Lluvia", "snow": "Nieve", "dry": "Sin precipitaciones" },
+    "sky": {
+      "rain": "Lluvia",
+      "snow": "Nieve",
+      "dry": "Sin precipitaciones"
+    },
     "temperature": "Temperatura",
     "right": "¡Correcto!",
     "wrong": "Esta vez no",
@@ -143,5 +176,29 @@
     "title": "El tiempo se ha tomado un descanso",
     "text": "Ahora mismo no tenemos datos recientes del tiempo y este juego los necesita. Inténtalo de nuevo en unos minutos o prueba otro juego.",
     "retry": "Intentar de nuevo"
+  },
+  "demo": {
+    "tabs": {
+      "scene": "Escena",
+      "order": "Orden",
+      "temperature": "Grados",
+      "weather": "Tiempo"
+    },
+    "label": "Juegos",
+    "full": "Juego completo",
+    "play": "Jugar al juego completo",
+    "tap": "Toca los países por orden, del primero al último",
+    "taken": "{place}, puesto {n}",
+    "progress": "Pregunta {n} de {total}",
+    "great": "¡Gran resultado!",
+    "good": "¡Muy bien!",
+    "start": "¡Buen comienzo!",
+    "low": "¡Puedes mejorar!",
+    "more": {
+      "scene": "El juego completo tiene escenas de todo el mundo: desde ciudades famosas hasta verdaderos enigmas.",
+      "order": "El juego completo tiene más países y combinaciones más difíciles: a algunos el Año Nuevo les llega casi a la vez.",
+      "temperature": "El juego completo tiene temperaturas de todo el mundo ahora mismo y pistas para las más difíciles.",
+      "weather": "El juego completo tiene el tiempo de todo el mundo ahora mismo y pistas para los casos más difíciles."
+    }
   }
 }

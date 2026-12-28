@@ -1,45 +1,32 @@
 import NextLink from 'next/link';
-import { GameArt } from '@/components/games/GameArt';
 import p from '@/components/prefest/prefest.module.css';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { homeGames } from '@/lib/games/page';
-import { GAME_IDS, gamePath } from '@/lib/games/types';
 import { PREFEST } from '@/lib/site/status';
-import g from './HomeGames.module.css';
+import { GamesDemo } from './GamesDemo';
+import g from './GamesDemo.module.css';
+import { GAME_ART } from './gamesDemoArt';
 
-/** «Чекаєш на наступну північ?» - ігри на головній (власник 28.12.2026). Малюється на сервері: коду й стилів ігор тут немає. */
+/** «Чекаєш на наступну північ?» - чотири ігри на головній короткими демо (власник 28.12.2026). Повні ігри - на `/games/**`. */
 export function HomeGames() {
-  const { texts: t, units } = homeGames();
+  const { home, ...demo } = homeGames();
   return (
-    <section className={cn(p.sec, p.wrap, g.box)} id="games" aria-labelledby="home-games-h">
-      <div className={cn(p.secHead, g.head)}>
+    <section className={cn(p.sec, p.wrap)} id="games" aria-labelledby="home-games-h">
+      <div className={g.head}>
+        <span className={g.pad} aria-hidden="true">
+          {GAME_ART.pad}
+        </span>
         <h2 className={p.h2} id="home-games-h">
-          {PREFEST ? t.home.titleBefore : t.home.titleLive}
+          {PREFEST ? home.titleBefore : home.titleLive}
         </h2>
+        <p className={g.intro}>{home.intro}</p>
         <NextLink href="/games/" className={cn('t2f-focus', p.link, g.all)}>
-          {t.home.all}
+          {home.all}
           <Icon name="chevron-right" size={16} />
         </NextLink>
       </div>
-      <p className={p.intro}>{t.home.intro}</p>
-      <ul className={g.cards}>
-        {GAME_IDS.map((id) => (
-          <li key={id}>
-            <NextLink href={gamePath(id)} className={cn('t2f-focus', g.card)} data-home-game={id}>
-              <GameArt game={id} units={units} small cls={g as never} />
-              <span className={g.text}>
-                <span className={g.name}>{t.names[id]}</span>
-                <span className={g.about}>{t.about[id]}</span>
-                <span className={g.play}>
-                  {t.play}
-                  <Icon name="chevron-right" size={16} />
-                </span>
-              </span>
-            </NextLink>
-          </li>
-        ))}
-      </ul>
+      <GamesDemo {...demo} />
     </section>
   );
 }

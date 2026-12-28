@@ -5,8 +5,18 @@
     "note": "No sign-in needed. Your settings and best results stay in this browser.",
     "play": "Play"
   },
-  "home": { "titleLive": "Waiting for the next midnight?", "titleBefore": "Waiting for the New Year?", "intro": "Play one of our games about the world. No sign-in needed.", "all": "All games" },
-  "names": { "scene": "Guess the scene", "order": "Put in New Year order", "temperature": "Guess the temperature", "weather": "Guess the weather" },
+  "home": {
+    "titleLive": "Waiting for the next midnight?",
+    "titleBefore": "Waiting for the New Year?",
+    "intro": "Play one of our games about the world. No sign-in needed.",
+    "all": "All games"
+  },
+  "names": {
+    "scene": "Guess the scene",
+    "order": "Put in New Year order",
+    "temperature": "Guess the temperature",
+    "weather": "Guess the weather"
+  },
   "about": {
     "scene": "A drawn scene from somewhere in the world. Which country is it?",
     "order": "Who opens the champagne first? Arrange the countries by when New Year arrives.",
@@ -30,7 +40,12 @@
     "hide": "Hide settings",
     "settings": "Settings",
     "level": "Level",
-    "levels": { "all": "Easy to hard", "easy": "Easy", "medium": "Medium", "hard": "Hard" },
+    "levels": {
+      "all": "Easy to hard",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
     "count": "Questions per level",
     "countAll": "All",
     "perLevel": "{count, plural, one {# question} other {# questions}} per level",
@@ -72,7 +87,10 @@
     "rule2": "Large countries have several scenes, so the answer includes a city.",
     "rule3": "When you type, two mistakes bring hints: first the continent, then the time zone.",
     "mode": "How to answer",
-    "modes": { "options": "4 options", "typing": "Type it" },
+    "modes": {
+      "options": "4 options",
+      "typing": "Type it"
+    },
     "question": "Where is this?",
     "alt": "A drawn scene of the place you need to guess",
     "field": "Country or city",
@@ -88,7 +106,15 @@
     "giveHint": "I don’t know, give me a hint",
     "giveUp": "Show the answer",
     "close": "Close the list",
-    "continents": { "AF": "Africa", "AS": "Asia", "EU": "Europe", "NA": "North America", "SA": "South America", "OC": "Oceania", "AN": "Antarctica" }
+    "continents": {
+      "AF": "Africa",
+      "AS": "Asia",
+      "EU": "Europe",
+      "NA": "North America",
+      "SA": "South America",
+      "OC": "Oceania",
+      "AN": "Antarctica"
+    }
   },
   "order": {
     "rule1": "Put the countries in the order New Year reaches them.",
@@ -97,7 +123,10 @@
     "size": "Countries in a question",
     "sizeSummary": "{count, plural, one {# country} other {# countries}} each",
     "direction": "Direction",
-    "directions": { "ltr": "Left to right", "rtl": "Right to left" },
+    "directions": {
+      "ltr": "Left to right",
+      "rtl": "Right to left"
+    },
     "question": "Where does New Year come first?",
     "first": "First",
     "last": "Last",
@@ -133,7 +162,11 @@
     "rule2": "A thunderstorm counts as rain. Sun, clouds and fog are no precipitation.",
     "rule3": "There are two hints: the temperature and the map. Each takes 20% of the points.",
     "question": "What is the weather here right now?",
-    "sky": { "rain": "Rain", "snow": "Snow", "dry": "No precipitation" },
+    "sky": {
+      "rain": "Rain",
+      "snow": "Snow",
+      "dry": "No precipitation"
+    },
     "temperature": "Temperature",
     "right": "That’s right!",
     "wrong": "Not this time",
@@ -143,5 +176,29 @@
     "title": "The weather is taking a break",
     "text": "We cannot see fresh weather right now, and this game needs it. Try again in a few minutes or play another game.",
     "retry": "Try again"
+  },
+  "demo": {
+    "tabs": {
+      "scene": "Scene",
+      "order": "Order",
+      "temperature": "Degrees",
+      "weather": "Weather"
+    },
+    "label": "Games",
+    "full": "Full game",
+    "play": "Play the full game",
+    "tap": "Tap the countries in turn, from first to last",
+    "taken": "{place}, position {n}",
+    "progress": "Question {n} of {total}",
+    "great": "Great result!",
+    "good": "Very good!",
+    "start": "Good start!",
+    "low": "Room to grow!",
+    "more": {
+      "scene": "The full game has scenes from all over the world, from famous cities to real puzzles.",
+      "order": "The full game has more countries and trickier sets: some welcome the New Year at almost the same time.",
+      "temperature": "The full game has temperatures from all over the world right now, and hints for the hard ones.",
+      "weather": "The full game has weather from all over the world right now, and hints for the hard ones."
+    }
   }
 }

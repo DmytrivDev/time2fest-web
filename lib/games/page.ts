@@ -17,10 +17,52 @@ export function hubPage() {
   return { texts: { hub, names, about }, units: gameUnits(SITE_LOCALE), crumb: hubCrumb };
 }
 
-/** Блок ігор на головній: лише назви, тексти й одиниці чотирьох карток. */
+/** Місця демо на головній: прості й усім знайомі (Сідней, Дубай і Нью-Йорк назвав власник 28.12.2026). Ключі - `GameUnit.key`. */
+export const DEMO = {
+  scene: [
+    { answer: 'AU', options: ['BR', 'AU', 'GB', 'JP'] },
+    { answer: 'AE', options: ['EG', 'US', 'AE', 'JP'] },
+    { answer: 'US', options: ['US', 'GB', 'AU', 'FR'] },
+  ],
+  order: [
+    ['US', 'AU', 'FR'],
+    ['GB', 'BR', 'JP'],
+  ],
+  temperature: ['AE', 'NO', 'BR'],
+  /** Звідси беруться три з різною погодою: дощ, сніг, без опадів - якщо зараз такі є. */
+  weather: ['GB', 'FI', 'EG', 'NO', 'JP', 'FR', 'US', 'AU', 'CA', 'IS', 'SE', 'IE'],
+} as const;
+export type Demo = typeof DEMO;
+
+/** Блок ігор на головній: тексти демо і лише ті одиниці, що в ньому є. */
 export function homeGames() {
-  const { hub, home, names, about } = TEXTS[SITE_LOCALE];
-  return { texts: { play: hub.play, home, names, about }, units: gameUnits(SITE_LOCALE) };
+  const { home, names, demo, common, scene, order, temperature, weather, unavailable } = TEXTS[SITE_LOCALE];
+  const used = new Set<string>([...DEMO.scene.flatMap((q) => q.options), ...DEMO.order.flat(), ...DEMO.temperature, ...DEMO.weather]);
+  return {
+    home,
+    texts: {
+      names,
+      demo,
+      common: { points: common.points, levelScore: common.levelScore, next: common.next, toResult: common.toResult, again: common.again },
+      scene: { question: scene.question, right: scene.right, wrong: scene.wrong, alt: scene.alt },
+      order: { question: order.question, check: order.check, perfect: order.perfect, partly: order.partly, note: order.note },
+      temperature: {
+        question: temperature.question,
+        slider: temperature.slider,
+        less: temperature.less,
+        more: temperature.more,
+        answer: temperature.answer,
+        exact: temperature.exact,
+        close: temperature.close,
+        off: temperature.off,
+        actual: temperature.actual,
+      },
+      weather: { question: weather.question, sky: weather.sky, right: weather.right, wrong: weather.wrong },
+      unavailable: { title: unavailable.title, text: unavailable.text },
+    },
+    units: gameUnits(SITE_LOCALE).filter((u) => used.has(u.key)),
+    demo: DEMO,
+  };
 }
 
 export function gamePage(game: GameId) {

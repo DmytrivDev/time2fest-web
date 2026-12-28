@@ -5,8 +5,18 @@
     "note": "Pas besoin de te connecter. Tes réglages et tes meilleurs résultats restent dans ce navigateur.",
     "play": "Jouer"
   },
-  "home": { "titleLive": "Tu attends le prochain minuit ?", "titleBefore": "Tu attends le Nouvel An ?", "intro": "Joue à l’un de nos jeux sur le monde. Pas besoin de te connecter.", "all": "Tous les jeux" },
-  "names": { "scene": "Devine la scène", "order": "L’ordre du Nouvel An", "temperature": "Devine la température", "weather": "Devine la météo" },
+  "home": {
+    "titleLive": "Tu attends le prochain minuit ?",
+    "titleBefore": "Tu attends le Nouvel An ?",
+    "intro": "Joue à l’un de nos jeux sur le monde. Pas besoin de te connecter.",
+    "all": "Tous les jeux"
+  },
+  "names": {
+    "scene": "Devine la scène",
+    "order": "L’ordre du Nouvel An",
+    "temperature": "Devine la température",
+    "weather": "Devine la météo"
+  },
   "about": {
     "scene": "Une scène dessinée, quelque part dans le monde. Quel est ce pays ?",
     "order": "Qui ouvre le champagne en premier ? Range les pays selon l’arrivée du Nouvel An.",
@@ -30,7 +40,12 @@
     "hide": "Masquer les réglages",
     "settings": "Réglages",
     "level": "Niveau",
-    "levels": { "all": "Du facile au difficile", "easy": "Facile", "medium": "Moyen", "hard": "Difficile" },
+    "levels": {
+      "all": "Du facile au difficile",
+      "easy": "Facile",
+      "medium": "Moyen",
+      "hard": "Difficile"
+    },
     "count": "Questions par niveau",
     "countAll": "Toutes",
     "perLevel": "{count, plural, one {# question} many {# de questions} other {# questions}} par niveau",
@@ -72,7 +87,10 @@
     "rule2": "Les grands pays ont plusieurs scènes : la réponse comprend alors une ville.",
     "rule3": "Si tu écris la réponse, deux erreurs donnent des indices : d’abord le continent, puis le fuseau horaire.",
     "mode": "Façon de répondre",
-    "modes": { "options": "4 choix", "typing": "Écrire" },
+    "modes": {
+      "options": "4 choix",
+      "typing": "Écrire"
+    },
     "question": "Où est-ce ?",
     "alt": "Scène dessinée du lieu à deviner",
     "field": "Pays ou ville",
@@ -88,7 +106,15 @@
     "giveHint": "Je ne sais pas, un indice",
     "giveUp": "Montrer la réponse",
     "close": "Fermer la liste",
-    "continents": { "AF": "Afrique", "AS": "Asie", "EU": "Europe", "NA": "Amérique du Nord", "SA": "Amérique du Sud", "OC": "Océanie", "AN": "Antarctique" }
+    "continents": {
+      "AF": "Afrique",
+      "AS": "Asie",
+      "EU": "Europe",
+      "NA": "Amérique du Nord",
+      "SA": "Amérique du Sud",
+      "OC": "Océanie",
+      "AN": "Antarctique"
+    }
   },
   "order": {
     "rule1": "Range les pays dans l’ordre où le Nouvel An y arrive.",
@@ -97,7 +123,10 @@
     "size": "Pays par question",
     "sizeSummary": "{count, plural, one {# pays} many {# de pays} other {# pays}} à chaque fois",
     "direction": "Sens",
-    "directions": { "ltr": "De gauche à droite", "rtl": "De droite à gauche" },
+    "directions": {
+      "ltr": "De gauche à droite",
+      "rtl": "De droite à gauche"
+    },
     "question": "Qui fête le Nouvel An en premier ?",
     "first": "Premier",
     "last": "Dernier",
@@ -133,7 +162,11 @@
     "rule2": "Un orage compte comme de la pluie. Soleil, nuages et brouillard : pas de précipitations.",
     "rule3": "Il y a deux indices : la température et la carte. Chacun retire 20 % des points.",
     "question": "Quel temps fait-il ici en ce moment ?",
-    "sky": { "rain": "Pluie", "snow": "Neige", "dry": "Pas de précipitations" },
+    "sky": {
+      "rain": "Pluie",
+      "snow": "Neige",
+      "dry": "Pas de précipitations"
+    },
     "temperature": "Température",
     "right": "C’est ça !",
     "wrong": "Pas cette fois",
@@ -143,5 +176,29 @@
     "title": "La météo fait une pause",
     "text": "Nous n’avons pas de météo récente pour le moment, et ce jeu en a besoin. Réessaie dans quelques minutes ou choisis un autre jeu.",
     "retry": "Réessayer"
+  },
+  "demo": {
+    "tabs": {
+      "scene": "Scène",
+      "order": "Ordre",
+      "temperature": "Degrés",
+      "weather": "Météo"
+    },
+    "label": "Jeux",
+    "full": "Jeu complet",
+    "play": "Jouer au jeu complet",
+    "tap": "Touche les pays dans l’ordre, du premier au dernier",
+    "taken": "{place}, place {n}",
+    "progress": "Question {n} sur {total}",
+    "great": "Excellent résultat !",
+    "good": "Très bien !",
+    "start": "Bon début !",
+    "low": "Tu peux progresser !",
+    "more": {
+      "scene": "Le jeu complet propose des scènes du monde entier : des villes célèbres aux vraies énigmes.",
+      "order": "Le jeu complet propose plus de pays et des séries plus difficiles : certains fêtent le Nouvel An presque en même temps.",
+      "temperature": "Le jeu complet propose les températures du monde entier en ce moment, avec des indices pour les plus difficiles.",
+      "weather": "Le jeu complet propose la météo du monde entier en ce moment, avec des indices pour les cas les plus difficiles."
+    }
   }
 }
