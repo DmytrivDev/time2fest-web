@@ -15,7 +15,7 @@ import { useGameT } from './GameTexts';
 import { Hints, useHints } from './Hints';
 import { PlaceName, ScenePicture, preloadScene } from './Place';
 import { countRow, levelAndCount, levelRow } from './settings';
-import g from './games.module.css';
+import { styles as g } from './styles.gen';
 
 const CHOICES = { unit: ['c', 'f'], level: ['all', 'easy', 'medium', 'hard'], count: [16, 8, 'all'] } as const;
 

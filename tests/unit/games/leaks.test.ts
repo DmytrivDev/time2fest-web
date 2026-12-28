@@ -12,5 +12,5 @@ describe('перевірка збірки: ігри лише на своїх с�
   it('стилі ігор на головній - помилка', () => expect(run({ ...base, 'uk/index.html': '<link href="/uk/_next/static/chunks/g.css">' })).toHaveLength(1));
   it('скрипт ігор у даних сторінки країни - помилка', () => expect(run({ ...base, 'country/japan/index.html': '["/_next/static/chunks/x.js","/uk/_next/static/chunks/g.js"]' })).toHaveLength(1));
   it('міток немає - помилка', () => expect(run({ 'games/index.html': '<link href="/_next/static/a.css">', '_next/static/a.css': '.a{}' })).toHaveLength(1));
-  it('мітка стоїть у стилях ігор', () => expect(readFileSync('components/games/games.module.css', 'utf8')).toContain('--t2f-games: 1'));
+  it('мітка стоїть у стилях ігор', () => expect(readFileSync('components/games/styles.gen.ts', 'utf8')).toContain('--t2f-games:1'));
 });

@@ -6,7 +6,7 @@ import { HINT_COST } from '@/lib/games/weather';
 import type { GameUnit } from '@/lib/games/types';
 import { useGameT } from './GameTexts';
 import { HintMap } from './HintMap';
-import g from './games.module.css';
+import { styles as g } from './styles.gen';
 
 /** Дві підказки: перша - за грою (погода чи температура), друга - мапа. Кожна забирає частку балів. */
 export function useHints() {

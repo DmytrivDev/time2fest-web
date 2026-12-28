@@ -2,7 +2,8 @@ import NextLink from 'next/link';
 import { Icon } from '@/components/primitives/Icon';
 import { GAME_IDS, gamePath, type GameUnit } from '@/lib/games/types';
 import { GameArt } from './GameArt';
-import s from './games.module.css';
+import { GamesStyle } from './GamesStyle';
+import { styles as s } from './styles.gen';
 
 export interface HubTexts {
   hub: { title: string; intro: string; note: string; play: string };
@@ -14,6 +15,7 @@ export interface HubTexts {
 export function GamesHub({ texts, units }: { texts: HubTexts; units: readonly GameUnit[] }) {
   return (
     <div className={s.hubHub}>
+      <GamesStyle />
       <h1 className={s.hubTitle}>{texts.hub.title}</h1>
       <p className={s.hubIntro}>{texts.hub.intro}</p>
       <ul className={s.hubCards}>

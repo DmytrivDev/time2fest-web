@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { sceneName, unitName, type GameUnit } from '@/lib/games/types';
-import s from './games.module.css';
+import { styles as s } from './styles.gen';
 
 /** Сцена місця: пам'ятка - у правій третині, тож на вузькому екрані лишаємо правий край. `alt` відповіді не видає. */
 export function ScenePicture({ unit, alt, className, children }: { unit: GameUnit; alt: string; className?: string; children?: ReactNode }) {

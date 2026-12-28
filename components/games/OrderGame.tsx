@@ -12,7 +12,7 @@ import { unitName, type GameUnit } from '@/lib/games/types';
 import { GameShell, type QuestionProps } from './GameShell';
 import { useGameT } from './GameTexts';
 import { countRow, levelAndCount, levelRow } from './settings';
-import g from './games.module.css';
+import { styles as g } from './styles.gen';
 
 const CHOICES = { size: [4, 2, 8], level: ['all', 'easy', 'medium', 'hard'], count: [8, 16], direction: ['ltr', 'rtl'] } as const;
 

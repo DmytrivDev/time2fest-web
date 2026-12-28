@@ -3,7 +3,7 @@
  * малі файли стилів у спільні, тож видно це лише в готовій збірці (28.12.2026 так потрапили на всі сторінки стилі хаба).
  * Викликають `scripts/prelaunch/check.mjs` (стан «до свята») і `scripts/site/check.mjs` («свято»).
  */
-/** Мітки: `--t2f-games` стоїть у `components/games/games.module.css`, ключ сховища й testid - у скриптах ігор. */
+/** Мітки: `--t2f-games` стоїть у стилях ігор (`components/games/games.css` → рядок у їхньому скрипті), ключ сховища й testid - у скриптах ігор. */
 const MARK = /--t2f-games|t2f:games|games-(?:score|result|order|map|value|summary)\b/;
 const ASSET = /_next\/static\/[^"'\\\s)]+?\.(?:js|css)/g;
 const isGamePage = (rel) => /^(?:(?:uk|es|fr)\/)?games\//.test(rel);

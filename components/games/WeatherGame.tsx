@@ -18,7 +18,7 @@ import { useGameT } from './GameTexts';
 import { Hints, Thermometer, useHints } from './Hints';
 import { PlaceName, ScenePicture, preloadScene } from './Place';
 import { countRow, levelAndCount, levelRow } from './settings';
-import g from './games.module.css';
+import { styles as g } from './styles.gen';
 
 const CHOICES = { level: ['all', 'easy', 'medium', 'hard'], count: [8, 16] } as const;
 const SKY_ICON: Record<Sky, WeatherKind> = { rain: 'rain', snow: 'snow', dry: 'partly' };

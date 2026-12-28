@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { pointToPercent, type ZoneMapGeometry } from '@/lib/map/model';
 import { unitName, type GameUnit } from '@/lib/games/types';
 import { useGameT } from './GameTexts';
-import s from './games.module.css';
+import { styles as s } from './styles.gen';
 
 /** Підказка «Мапа»: увесь світ, країна (у великих - її частина в цьому поясі) підсвічена, місто - точка. */
 export function HintMap({ unit, onFail }: { unit: GameUnit; onFail: () => void }) {

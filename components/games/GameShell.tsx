@@ -10,7 +10,8 @@ import type { Round } from '@/lib/games/pick';
 import { bestKey, defaults, readBest, readSettings, saveBest, verdict, writeSettings, type Choices, type Settings } from '@/lib/games/store';
 import { GAME_IDS, gamePath, type GameId, type Level } from '@/lib/games/types';
 import { useGameT } from './GameTexts';
-import s from './games.module.css';
+import { GamesStyle } from './GamesStyle';
+import { styles as s } from './styles.gen';
 
 export interface SettingRow {
   key: string;
@@ -140,6 +141,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
 
   return (
     <div ref={top} tabIndex={-1} className={s.shell} data-game={game} data-phase={phase}>
+      <GamesStyle />
       {phase === 'welcome' || phase === 'loading' ? (
         <section className={s.welcome}>
           <div className={s.welcomeArt}>{art}</div>
@@ -208,7 +210,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
       ) : null}
 
       {phase === 'play' && run && round ? (
-        <section className={s.play}>
+        <section>
           <header className={s.bar}>
             {title(true)}
             <p className={s.barInfo}>

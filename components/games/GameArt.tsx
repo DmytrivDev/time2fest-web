@@ -2,7 +2,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import type { GameId, GameUnit } from '@/lib/games/types';
-import s from './games.module.css';
+import { styles as s } from './styles.gen';
 
 /** Сцена, на якій намальовано картку гри, і чотири прапори для «Розстав». */
 const SCENE: Record<GameId, string> = { scene: 'JP', order: 'AU', temperature: 'NO', weather: 'GB' };
