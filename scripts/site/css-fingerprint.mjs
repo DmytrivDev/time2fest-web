@@ -241,6 +241,8 @@ const OWNER_2812 = [
   // Phone header: one gap between all icons; the stamp celebration fades the schedule and passport circles.
   /^@media (?:\(min-width:\d+px\) and )?\(max-width:767\.98px\) [^{]*\.wjsZMa_(?:bar|pass|ring|account|bell|bellOn|signIn|menu|badge|mine)(?![\w-])[^{]*\{/,
   /^(?::is\()?\[data-reduce-motion=true\] \.wjsZMa_header\[data-celebration\][^{]*\.wjsZMa_(?:mine|menu|ring)[^{]*\{transition:none\}$/,
+  // After the celebration the avatar with a pass keeps its gold ring; only a soft glow is added.
+  /^(?:\.wjsZMa_account\[data-glow\] \.wjsZMa_avatarPass|@keyframes wjsZMa_avatarPassGlow)\s*\{/,
   // «Already live» (`LiveNow.module.css`): below 1280 px the cards go to a row under the scene.
   /^@media \(m(?:in|ax)-width:12(?:80|79\.98)px\) \.Lj096q_(?:narrow|scene)\{display:none\}$/,
   /^@media \(min-width:1280px\) section:has\(>\.Lj096q_scene\) \[data-scene-place\]\{max-width:calc\(100% - 19\.5rem\)\}$/,

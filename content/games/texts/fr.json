@@ -145,7 +145,7 @@
     "rule2": "Une réponse exacte vaut 100 points. Chaque degré Celsius d’écart en retire 5.",
     "rule3": "Il y a deux indices : la météo et la carte. Chacun retire 20 % des points.",
     "unit": "Degrés",
-    "question": "Quelle température fait-il ici en ce moment ?",
+    "question": "Quelle température fait-⁠il ici en ce moment ?",
     "slider": "Ta réponse",
     "less": "Un degré de moins",
     "more": "Un degré de plus",
@@ -161,7 +161,7 @@
     "rule1": "Choisis ce qui tombe du ciel là-bas en ce moment.",
     "rule2": "Un orage compte comme de la pluie. Soleil, nuages et brouillard : pas de précipitations.",
     "rule3": "Il y a deux indices : la température et la carte. Chacun retire 20 % des points.",
-    "question": "Quel temps fait-il ici en ce moment ?",
+    "question": "Quel temps fait-⁠il ici en ce moment ?",
     "sky": {
       "rain": "Pluie",
       "snow": "Neige",

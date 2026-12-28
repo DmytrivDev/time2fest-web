@@ -88,7 +88,7 @@ export interface HeaderProps {
  * Телефон 56 px: лого · «Пас» · кабінет · 🔔 · ☰ (без напису). Поверхня змінюється лише CSS — розмітка однакова.
  * Свято штампа (дошки `Desk-Stamp-Header` / `Phone-Stamp-Header` v2, 2026-11-12): `celebration` — шапка ≈ 10 с золота строго
  * у своїй висоті (`HeaderCelebration`); гаснуть лого, навігація, годинник демо, «Сказати тост», «Пас», на телефоні — меню;
- * лишається капсула «моє» (телефон — кабінет і дзвіночок, зсунуті на місце меню). Після свята аватар світиться (`avatarGlow`).
+ * лишається капсула «моє» (телефон — кабінет і дзвіночок, на своїх місцях). Після свята аватар світиться (`avatarGlow`).
  */
 export function Header({
   hasPass = false,
@@ -145,10 +145,9 @@ export function Header({
     </NextLink>
   );
 
-  // Свято: вміст займає місце від лівого поля до капсули «моє» (на телефоні капсула зсувається на місце меню).
+  // Свято: вміст займає місце від лівого поля до капсули «моє».
   const bar = useRef<HTMLDivElement>(null);
   const mine = useRef<HTMLDivElement>(null);
-  const menu = useRef<HTMLButtonElement>(null);
   const [right, setRight] = useState<number | null>(null);
   const celebrationId = celebration?.celebration.id;
   useLayoutEffect(() => {
@@ -156,12 +155,11 @@ export function Header({
     const measure = () => {
       if (!bar.current || !mine.current) return;
       const phone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767.98px)').matches;
-      const shift = phone && menu.current ? menu.current.offsetWidth : 0;
       // Телефон: графік і паспорт на час свята гаснуть, тож місце вмісту - до кабінету.
       const account = phone ? mine.current.querySelector<HTMLElement>('[data-header-account]') : null;
       const inMine = account?.offsetParent === mine.current;
       const left = account ? account.offsetLeft + (inMine ? mine.current.offsetLeft : 0) : mine.current.offsetLeft;
-      setRight(bar.current.clientWidth - left - shift + (phone ? 0 : 16));
+      setRight(bar.current.clientWidth - left + (phone ? 0 : 16));
     };
     measure();
     window.addEventListener('resize', measure);
@@ -328,7 +326,6 @@ export function Header({
           )}
           <span aria-hidden="true" className={styles.sep} />
           <button
-            ref={menu}
             type="button"
             aria-label={SITE ? (menuOpen ? tp('menuClose') : tp('menu')) : t('menu')}
             aria-expanded={menuOpen}

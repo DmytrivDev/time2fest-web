@@ -452,16 +452,18 @@
 .header[data-celebration]:not([data-celebration='settle']) .mine {
   border-color: #121214;
 }
-/* Телефон: меню гасне, кабінет і дзвіночок зсуваються на його місце; значки — чорнильні на золоті. */
+/* Телефон: меню гасне; кабінет і дзвіночок увесь час стоять на своїх місцях (власник 28.12.2026: нічого не стрибає);
+   значки — чорнильні на золоті, назад світлішають плавно, разом із золотом. */
 @media (max-width: 767.98px) {
   .header[data-celebration] .mine {
     pointer-events: none;
-    transform: translateX(calc(var(--head-menu) - 5px));
-    transition: transform 400ms cubic-bezier(0.3, 0.6, 0.4, 1);
   }
-  .header[data-celebration='settle'] .mine {
-    transform: none;
-    transition: transform 700ms ease-in-out;
+  .header[data-celebration='settle'] .bell,
+  .header[data-celebration='settle'] .signIn {
+    transition: color 700ms ease-in;
+  }
+  .header[data-celebration='settle'] .badge {
+    transition: box-shadow 700ms ease-in;
   }
   .header[data-celebration] .mine > * {
     pointer-events: auto;
@@ -505,6 +507,25 @@
 }
 .account[data-glow]:not(:has(.avatar)) {
   animation: accountGlow 1500ms ease-in-out both;
+}
+/* З пасом золоте кільце аватара лишається на місці - додається лише м'яке сяйво, розмір не змінюється. */
+.account[data-glow] .avatarPass {
+  animation-name: avatarPassGlow;
+}
+@keyframes avatarPassGlow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--header-background),
+      0 0 0 4px var(--color-highlight),
+      0 0 0 4px rgb(252 226 134 / 0);
+  }
+  35% {
+    box-shadow:
+      0 0 0 2px var(--header-background),
+      0 0 0 4px var(--color-highlight),
+      0 0 16px 6px rgb(252 226 134 / 0.45);
+  }
 }
 @keyframes avatarGlow {
   0%,
