@@ -13,6 +13,15 @@
     "weather": "Pluie, neige ou rien du tout ? Devine ce qui tombe du ciel en ce moment."
   },
   "common": {
+    "share": "Partager",
+    "shareTitle": "Partager ton résultat",
+    "shareGameTitle": "Partager ce jeu",
+    "shareText": "Mon résultat à « {game} » : {points} points sur {max}. Et toi, combien en feras-tu ?",
+    "shareGameText": "« {game} » est un jeu sur Time2Fest. Combien de points feras-tu ?",
+    "cardMine": "Mon résultat",
+    "cardAsk": "Et toi, combien en feras-tu ?",
+    "cardAskGame": "Combien de points feras-tu ?",
+    "shareAlt": "Image du jeu « {game} »",
     "eyebrow": "Jeu",
     "allGames": "Tous les jeux",
     "start": "Commencer",
@@ -82,7 +91,7 @@
   },
   "order": {
     "rule1": "Range les pays dans l’ordre où le Nouvel An y arrive.",
-    "rule2": "Fais glisser une carte sur une autre, ou touche deux cartes pour les échanger.",
+    "rule2": "Fais glisser une carte à sa place, ou touche-la puis touche la place. Les autres se décalent.",
     "rule3": "Chaque carte à sa place rapporte des points.",
     "size": "Pays par question",
     "sizeSummary": "{count, plural, one {# pays} many {# de pays} other {# pays}} à chaque fois",
@@ -91,7 +100,7 @@
     "question": "Qui fête le Nouvel An en premier ?",
     "first": "Premier",
     "last": "Dernier",
-    "help": "Fais glisser une carte ou touches-en deux pour les échanger",
+    "help": "Fais glisser une carte, ou touche-la puis sa nouvelle place",
     "keyboard": "Entrée prend une carte, les flèches la déplacent, Entrée la pose.",
     "picked": "{place} : choisis maintenant sa place",
     "place": "{place}, place {n} sur {total}",
@@ -99,7 +108,7 @@
     "perfect": "Ordre parfait !",
     "partly": "{right} sur {total} à la bonne place",
     "yours": "tu l’avais mis en {n}",
-    "midnight": "{time} à ton heure"
+    "note": "Sous chaque nom : quand il est minuit là-bas, à ton heure"
   },
   "temperature": {
     "rule1": "Place le curseur sur la température qu’il fait là-bas en ce moment, selon toi.",

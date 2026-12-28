@@ -29,6 +29,15 @@ export const INDEX_BUILD = process.env.NEXT_PUBLIC_PRELAUNCH_INDEX === '1' || SI
 /** Картинка для соцмереж — кадр банера без тексту (одна на всі мови). */
 export const OG_IMAGE = { path: '/media/og-1200x630.jpg', width: 1200, height: 630 } as const;
 
+/** Сторінки ігор показують у прев'ю свою картинку (`scripts/games/share-art.mjs`; рішення власника 2026-12-28). */
+const OG_GAMES: Partial<Record<MetaPage, string>> = {
+  games: '/share/games/scene.jpg',
+  gamesScene: '/share/games/scene.jpg',
+  gamesOrder: '/share/games/order.jpg',
+  gamesTemperature: '/share/games/temperature.jpg',
+  gamesWeather: '/share/games/weather.jpg',
+};
+
 export type MetaPage =
   | 'home'
   | 'countries'
@@ -125,11 +134,12 @@ function seoFields(
   title: string,
   description: string,
   open: boolean,
+  imagePath: string = OG_IMAGE.path,
 ): Metadata {
   const index = INDEX_BUILD && open && path !== null;
   const url = path === null ? undefined : absoluteUrl(locale, path);
   const image = {
-    url: `${SITE_ORIGIN}${OG_IMAGE.path}`,
+    url: `${SITE_ORIGIN}${imagePath}`,
     width: OG_IMAGE.width,
     height: OG_IMAGE.height,
     alt: title,
@@ -197,7 +207,7 @@ export async function pageMetadata(
   const path = page === 'notFound' ? null : PAGE_PATHS[page];
   const open = page !== 'notFound' && !PRIVATE_PAGES.includes(page);
   const seo = FROM_SEO.includes(page) ? (SEO[page]?.[locale] ?? SEO[page]?.[DEFAULT_LOCALE]) : undefined;
-  if (seo) return seoFields(locale, path, fitTitle(withYear(seo.title)), withYear(seo.description), open);
+  if (seo) return seoFields(locale, path, fitTitle(withYear(seo.title)), withYear(seo.description), open, OG_GAMES[page]);
   const t = await getTranslations({ locale, namespace: `prelaunch.meta.${page}` });
   const values = { ...SEASON_VALUES, ...options.values };
   return seoFields(locale, path, fitTitle(t('title', values)), t('description', values), open);

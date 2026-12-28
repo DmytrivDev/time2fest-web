@@ -49,9 +49,15 @@ export function orderPoints(placed: readonly GameUnit[], right: readonly GameUni
   return Math.round((100 * placed.filter((u, i) => u.key === right[i]?.key).length) / right.length);
 }
 
-/** Міняє місцями дві картки. */
-export function swap<T>(list: readonly T[], a: number, b: number): T[] {
+/** Переставляє картку з місця `from` на місце `to`: решта зсувається, звільняючи його (рішення власника 28.12.2026). */
+export function move<T>(list: readonly T[], from: number, to: number): T[] {
   const out = [...list];
-  [out[a], out[b]] = [out[b]!, out[a]!];
+  out.splice(to, 0, ...out.splice(from, 1));
   return out;
+}
+/** На якому місці опиниться картка `i` після `move(from, to)`. */
+export function movedIndex(i: number, from: number, to: number): number {
+  if (i === from) return to;
+  if (from < i && i <= to) return i - 1;
+  return to <= i && i < from ? i + 1 : i;
 }

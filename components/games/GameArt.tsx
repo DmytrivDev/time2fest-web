@@ -2,6 +2,7 @@ import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import type { GameId, GameUnit } from '@/lib/games/types';
+import { SCENE_SIZES } from './Place';
 import { styles as s } from './styles.gen';
 
 /** Сцена, на якій намальовано картку гри, і чотири прапори для «Розстав». */
@@ -14,7 +15,7 @@ export function GameArt({ game, units, eager }: { game: GameId; units: readonly 
   return (
     <div className={s.artArt} data-art={game} style={{ backgroundColor: scene.sky }} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- статичний webp набору, експорт без оптимізації */}
-      <img src={scene.small} srcSet={`${scene.small} 800w, ${scene.full} 1920w`} sizes="(max-width: 767px) 100vw, 640px" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img src={scene.small} srcSet={`${scene.small} 800w, ${scene.full} 1920w`} sizes={SCENE_SIZES} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
       {game === 'scene' ? <span className={s.artAsk}>?</span> : null}
       {game === 'order' ? (
         <span className={s.artFlags}>

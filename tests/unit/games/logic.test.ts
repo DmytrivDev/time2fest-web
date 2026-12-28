@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gameUnits } from '@/lib/games/units';
-import { orderPoints, orderRounds, swap } from '@/lib/games/order';
+import { move, movedIndex, orderPoints, orderRounds } from '@/lib/games/order';
 import { narrowed, sceneRounds, typingPoints } from '@/lib/games/scene';
 import { bestKey, readBest, readSettings, saveBest, verdict, writeSettings } from '@/lib/games/store';
 import { balanced, shownTemp, skyOf, temperaturePoints, temperatureRounds, weatherOf, withHints, withWeather, type WeatherQuestion } from '@/lib/games/weather';
@@ -24,7 +24,6 @@ describe('«Вгадай сцену»', () => {
       for (const { level, questions } of r) {
         expect(new Set(questions.map((q) => q.answer.key)).size).toBe(8);
         for (const q of questions) {
-          expect(q.answer.noScene).toBeUndefined();
           expect(new Set(q.options.map((o) => o.key)).size).toBe(4);
           expect(q.options).toContain(q.answer);
           expect(q.options.every((o) => o.level === level)).toBe(true);
@@ -65,10 +64,17 @@ describe('«Розстав за Новим роком»', () => {
           }
         }
   });
+  it('картка стає на нове місце, решта зсувається', () => {
+    expect(move(['a', 'b', 'c', 'd'], 3, 0)).toEqual(['d', 'a', 'b', 'c']);
+    expect(move(['a', 'b', 'c', 'd'], 3, 1)).toEqual(['a', 'd', 'b', 'c']);
+    expect(move(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd']);
+    const list = [0, 1, 2, 3, 4];
+    for (const from of list) for (const to of list) list.forEach((i) => expect(move(list, from, to)[movedIndex(i, from, to)]).toBe(i));
+  });
   it('бали - частка карток на своїх місцях', () => {
     const r = units.filter((u) => ['NZ', 'JP', 'FR', 'BR'].includes(u.key));
     expect(orderPoints(r, r)).toBe(100);
-    expect(orderPoints(swap(r, 0, 1), r)).toBe(50);
+    expect(orderPoints(move(r, 0, 1), r)).toBe(50);
     expect(orderPoints([...r.slice(1), r[0]!], r)).toBe(0);
   });
 });

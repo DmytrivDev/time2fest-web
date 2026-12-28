@@ -13,6 +13,15 @@
     "weather": "Rain, snow or neither? Guess what is falling from the sky right now."
   },
   "common": {
+    "share": "Share",
+    "shareTitle": "Share your result",
+    "shareGameTitle": "Share this game",
+    "shareText": "I scored {points} of {max} points in “{game}”. How many can you get?",
+    "shareGameText": "“{game}” is a game on Time2Fest. How many points can you get?",
+    "cardMine": "My result",
+    "cardAsk": "How many can you get?",
+    "cardAskGame": "How many points can you get?",
+    "shareAlt": "Picture of the game “{game}”",
     "eyebrow": "Game",
     "allGames": "All games",
     "start": "Start",
@@ -82,7 +91,7 @@
   },
   "order": {
     "rule1": "Put the countries in the order New Year reaches them.",
-    "rule2": "Drag a card onto another one, or tap two cards to swap them.",
+    "rule2": "Drag a card to its place, or tap it and then the place. The rest move aside.",
     "rule3": "Every card in its right place brings points.",
     "size": "Countries in a question",
     "sizeSummary": "{count, plural, one {# country} other {# countries}} each",
@@ -91,7 +100,7 @@
     "question": "Where does New Year come first?",
     "first": "First",
     "last": "Last",
-    "help": "Drag a card or tap two to swap",
+    "help": "Drag a card, or tap it and then its new place",
     "keyboard": "Enter picks up a card, arrows move it, Enter puts it down.",
     "picked": "{place}: now choose where to move it",
     "place": "{place}, position {n} of {total}",
@@ -99,7 +108,7 @@
     "perfect": "Perfect order!",
     "partly": "{right} of {total} in the right place",
     "yours": "you put it at {n}",
-    "midnight": "{time} your time"
+    "note": "Under each name: when midnight comes there, in your time"
   },
   "temperature": {
     "rule1": "Move the slider to the temperature you think it is there right now.",

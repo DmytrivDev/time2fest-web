@@ -47,7 +47,7 @@ function Verdict({ right, unit }: { right: boolean; unit: GameUnit }) {
   );
 }
 
-function Options({ q, next, onScore, answered }: Props) {
+function Options({ q, next, onScore, answered, dock }: Props) {
   const t = useGameT('scene');
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => preloadScene(next?.answer), [next]);
@@ -80,6 +80,7 @@ function Options({ q, next, onScore, answered }: Props) {
           ))}
         </ul>
         {answered ? <Verdict right={picked === q.answer.key} unit={q.answer} /> : null}
+        {dock}
       </div>
     </div>
   );
@@ -113,7 +114,7 @@ function useVisibleArea(on: boolean): CSSProperties | undefined {
 /** Пошук готують один раз на гру: у наступних питаннях список є одразу. */
 let loaded: { rows: SearchRow[]; search: (rows: readonly SearchRow[], q: string) => GameUnit[] } | null = null;
 
-function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit[] }) {
+function Typing({ q, next, onScore, answered, dock, units }: Props & { units: GameUnit[] }) {
   const t = useGameT('scene');
   const locale = useLocale();
   const [engine, setEngine] = useState(loaded);
@@ -192,6 +193,7 @@ function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit
         <div className={g.sceneSide}>
           <Verdict right={wrong < 3} unit={q.answer} />
           {tried.length > 0 ? <Tried units={tried} /> : null}
+          {dock}
         </div>
       </div>
     );

@@ -9,6 +9,7 @@ import { ProgressBar } from '@/components/primitives/ProgressBar';
 import type { Round } from '@/lib/games/pick';
 import { bestKey, defaults, readBest, readSettings, saveBest, verdict, writeSettings, type Choices, type Settings } from '@/lib/games/store';
 import { GAME_IDS, gamePath, type GameId, type Level } from '@/lib/games/types';
+import { GameShareButton } from './GameShare';
 import { useGameT } from './GameTexts';
 import { GamesStyle } from './GamesStyle';
 import { styles as s } from './styles.gen';
@@ -25,6 +26,8 @@ export interface QuestionProps<Q, C extends Choices> {
   /** Викликати один раз: питання завершено, бали 0…100. */
   onScore: (points: number) => void;
   answered: boolean;
+  /** Бали й «Далі» після відповіді: гра ставить їх одразу під нею. */
+  dock: ReactNode;
 }
 interface Run<Q, C extends Choices> {
   settings: Settings<C>;
@@ -144,6 +147,18 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
   const title = (small?: boolean) => <h1 className={small ? s.smallTitle : s.title}>{names(game)}</h1>;
   const round = run?.rounds[run.round];
   const total = sum(run?.scores.flat() ?? []);
+  const gained = run?.scores[run.round]?.at(-1) ?? 0;
+  const dock =
+    run && round && run.answered ? (
+      <div className={s.dock}>
+        <p className={s.gain} data-zero={gained === 0 || undefined}>
+          +{t('points', { points: gained })}
+        </p>
+        <Button ref={nextButton} variant="coral" size="lg" onClick={goNext} iconRight="arrow-right">
+          {t(run.index + 1 === round.questions.length && run.round + 1 === run.rounds.length ? 'toResult' : 'next')}
+        </Button>
+      </div>
+    ) : null;
 
   return (
     <div ref={top} tabIndex={-1} className={s.shell} data-game={game} data-phase={phase}>
@@ -174,6 +189,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
               <Button variant="secondary" size="lg" aria-expanded={open} aria-controls={settingsId} onClick={toggleSettings}>
                 {t(open ? 'hide' : 'change')}
               </Button>
+              <GameShareButton game={game} />
             </div>
           </div>
           <div id={settingsId} className={s.fold} data-open={open} inert={!open}>
@@ -238,18 +254,8 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
             />
           </header>
           <div key={screen} className={s.question}>
-            {question({ q: round.questions[run.index]!, next: round.questions[run.index + 1] ?? run.rounds[run.round + 1]?.questions[0], settings: run.settings, onScore, answered: run.answered })}
+            {question({ q: round.questions[run.index]!, next: round.questions[run.index + 1] ?? run.rounds[run.round + 1]?.questions[0], settings: run.settings, onScore, answered: run.answered, dock })}
           </div>
-          {run.answered ? (
-            <div className={s.dock}>
-              <p className={s.gain} data-zero={run.scores[run.round]!.at(-1) === 0 || undefined}>
-                +{t('points', { points: run.scores[run.round]!.at(-1) ?? 0 })}
-              </p>
-              <Button ref={nextButton} variant="coral" size="lg" onClick={goNext} iconRight="arrow-right">
-                {t(run.index + 1 === round.questions.length && run.round + 1 === run.rounds.length ? 'toResult' : 'next')}
-              </Button>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
@@ -324,6 +330,7 @@ function Result({ game, rounds, record, onAgain, onSettings }: { game: GameId; r
         <Button variant="coral" size="lg" onClick={onAgain}>
           {t('again')}
         </Button>
+        <GameShareButton game={game} result={{ points, max }} />
         <Button variant="secondary" size="lg" onClick={onSettings}>
           {t('change')}
         </Button>

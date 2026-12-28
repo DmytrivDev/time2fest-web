@@ -22,7 +22,7 @@ export function sceneOptions(answer: GameUnit, level: readonly GameUnit[], rnd?:
 
 export function sceneRounds(units: readonly GameUnit[], o: { level: LevelChoice; count: Count; mode: SceneMode }, rnd?: Rnd): Round<SceneQuestion>[] {
   return rounds(o.level, (level) => {
-    const pool = units.filter((u) => u.level === level && !u.noScene);
+    const pool = units.filter((u) => u.level === level);
     return take(shuffle(pool, rnd), o.count).map((answer) => ({ answer, options: o.mode === 'options' ? sceneOptions(answer, pool, rnd) : [] }));
   });
 }

@@ -38,8 +38,6 @@ export interface GameUnit {
   weather: string;
   /** Точка міста на мапі світу, 0…1 (`City.mapPoint`). */
   point: { x: number; y: number };
-  /** Немає в «Вгадай сцену» (`levels.json`, `sceneSkip`). */
-  noScene?: true;
   /** Місто, яке намальовано на сцені, якщо воно інше (`sceneCity`). */
   sceneCity?: string;
 }

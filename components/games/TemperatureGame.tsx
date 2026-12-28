@@ -44,7 +44,7 @@ export function TemperatureGame({ packed, art }: { packed: string; art: ReactNod
 /** «−3°» без літери: шкалу видно з повзунка. */
 const degrees = (n: number) => `${n < 0 ? '\u2212' : ''}${Math.abs(n)}°`;
 
-function Temperature({ q, next, settings, onScore, answered }: QuestionProps<WeatherQuestion, typeof CHOICES>) {
+function Temperature({ q, next, settings, onScore, answered, dock }: QuestionProps<WeatherQuestion, typeof CHOICES>) {
   const t = useGameT('temperature');
   const kinds = useTranslations('weather.kind');
   const f = settings.unit === 'f';
@@ -109,7 +109,7 @@ function Temperature({ q, next, settings, onScore, answered }: QuestionProps<Wea
           </p>
           {answered ? <p className={g.skyYours}>{t('yours', { temp: `${degrees(value)}${letter}` })}</p> : null}
         </div>
-        {answered ? null : (
+        {dock ?? (
           <div className={g.dock}>
             <Button variant="coral" size="lg" onClick={() => onScore(withHints(temperaturePoints(value, q.now.tempC, f), hints.count))}>
               {t('answer')}

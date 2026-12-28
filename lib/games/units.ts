@@ -22,7 +22,6 @@ interface Names {
   cities: Record<string, string>;
 }
 interface LevelsFile extends Record<Level, string[]> {
-  sceneSkip: Record<string, string>;
   sceneCity: Record<string, Record<Locale, string>>;
 }
 const LEVELS_FILE = levelsJson as unknown as LevelsFile;
@@ -80,7 +79,6 @@ export function gameUnits(locale: Locale): GameUnit[] {
         scene: { small: sceneUrl(raster.small) + v, full: sceneUrl(raster.src) + v, sky: raster.sky },
         weather: weatherKey(country.iso, zone.id, isZoneMain(country.iso, zone.id, city.id) ? undefined : city.id),
         point: city.mapPoint,
-        ...(LEVELS_FILE.sceneSkip[key] ? { noScene: true as const } : {}),
         ...(drawn ? { sceneCity: drawn } : {}),
       });
     }

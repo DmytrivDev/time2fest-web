@@ -21,7 +21,7 @@ describe('дані ігор', () => {
     const listed = [...levels.easy, ...levels.medium, ...levels.hard];
     expect(new Set(listed).size).toBe(listed.length);
     expect([...listed].sort()).toEqual([...keys].sort());
-    for (const k of [...Object.keys(levels.sceneSkip), ...Object.keys(levels.sceneCity)]) expect(listed).toContain(k);
+    for (const k of Object.keys(levels.sceneCity)) expect(listed).toContain(k);
   });
 
   it('кожна одиниця має сцену, континент і місце в погоді', () => {

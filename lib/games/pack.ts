@@ -38,7 +38,6 @@ export function packUnits(units: readonly GameUnit[]): string {
         u.scene.sky.slice(1),
         sha,
         u.multi ? 1 : '',
-        u.noScene ? 1 : '',
         art === artOf(u.iso, u.zoneId, u.regionId) ? '' : art,
         u.weather === `${u.iso}@${u.zoneId}` ? '' : u.weather,
         u.flag === u.iso ? '' : u.flag,
@@ -58,7 +57,7 @@ export function unpackUnits(packed: string): GameUnit[] {
   if (last?.packed === packed) return last.units;
   const countries = new Map<string, string>();
   const units = packed.split('\n').map((line): GameUnit => {
-    const [key = '', country, city = '', cityId = '', level, off, continent, x, y, sky, sha = '', multi, noScene, art, weather, flag, sceneCity, region] = line.split(SEP);
+    const [key = '', country, city = '', cityId = '', level, off, continent, x, y, sky, sha = '', multi, art, weather, flag, sceneCity, region] = line.split(SEP);
     const iso = key.slice(0, 2);
     const regionId = region || key.split('@')[2];
     const offset = Number(off);
@@ -81,7 +80,6 @@ export function unpackUnits(packed: string): GameUnit[] {
       scene: { ...artUrls(art || artOf(iso, zoneId, regionId), sha), sky: `#${sky}` },
       weather: weather || `${iso}@${zoneId}`,
       point: { x: Number(x), y: Number(y) },
-      ...(noScene ? { noScene: true as const } : {}),
       ...(sceneCity ? { sceneCity } : {}),
     };
   });

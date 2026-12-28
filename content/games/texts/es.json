@@ -13,6 +13,15 @@
     "weather": "¿Lluvia, nieve o ninguna de las dos? Adivina qué cae del cielo ahora mismo."
   },
   "common": {
+    "share": "Compartir",
+    "shareTitle": "Compartir tu resultado",
+    "shareGameTitle": "Compartir este juego",
+    "shareText": "Mi resultado en «{game}»: {points} de {max} puntos. ¿Y tú, cuántos sacarás?",
+    "shareGameText": "«{game}» es un juego de Time2Fest. ¿Cuántos puntos sacarás?",
+    "cardMine": "Mi resultado",
+    "cardAsk": "¿Y tú, cuántos sacarás?",
+    "cardAskGame": "¿Cuántos puntos sacarás?",
+    "shareAlt": "Imagen del juego «{game}»",
     "eyebrow": "Juego",
     "allGames": "Todos los juegos",
     "start": "Empezar",
@@ -82,7 +91,7 @@
   },
   "order": {
     "rule1": "Pon los países en el orden en que les llega el Año Nuevo.",
-    "rule2": "Arrastra una tarjeta sobre otra o toca dos para intercambiarlas.",
+    "rule2": "Arrastra una tarjeta a su sitio o tócala y luego toca el sitio. Las demás se apartan.",
     "rule3": "Cada tarjeta en su sitio suma puntos.",
     "size": "Países por pregunta",
     "sizeSummary": "de {count, plural, one {# país} many {# de países} other {# países}}",
@@ -91,7 +100,7 @@
     "question": "¿Dónde llega antes el Año Nuevo?",
     "first": "Primero",
     "last": "Último",
-    "help": "Arrastra una tarjeta o toca dos para intercambiarlas",
+    "help": "Arrastra una tarjeta, o tócala y luego toca su nuevo sitio",
     "keyboard": "Enter toma una tarjeta, las flechas la mueven y Enter la suelta.",
     "picked": "{place}: ahora elige dónde ponerlo",
     "place": "{place}, puesto {n} de {total}",
@@ -99,7 +108,7 @@
     "perfect": "¡Orden perfecto!",
     "partly": "{right} de {total} en su sitio",
     "yours": "lo pusiste en el {n}",
-    "midnight": "{time} en tu hora"
+    "note": "Bajo cada nombre: cuándo es medianoche allí, en tu hora"
   },
   "temperature": {
     "rule1": "Mueve el control hasta la temperatura que crees que hace allí ahora mismo.",

@@ -43,7 +43,7 @@ export function WeatherGame({ packed, art }: { packed: string; art: ReactNode })
   );
 }
 
-function Weather({ q, next, onScore, answered }: QuestionProps<WeatherQuestion, typeof CHOICES>) {
+function Weather({ q, next, onScore, answered, dock }: QuestionProps<WeatherQuestion, typeof CHOICES>) {
   const t = useGameT('weather');
   const kinds = useTranslations('weather.kind');
   const [picked, setPicked] = useState<Sky | null>(null);
@@ -95,6 +95,7 @@ function Weather({ q, next, onScore, answered }: QuestionProps<WeatherQuestion, 
             </p>
           </div>
         ) : null}
+        {dock}
       </div>
     </div>
   );
