@@ -155,3 +155,18 @@
     transition: none;
   }
 }
+/* Ð”Ð¾ 1280 px Ð½Ð°Ð·Ð²Ð° Ð¼Ñ–ÑÑ†Ñ Ð½Ð° ÑÑ†ÐµÐ½Ñ– Ð´Ð¾Ñ…Ð¾Ð´Ð¸Ñ‚ÑŒ Ð´Ð¾ ÐºÐ°Ñ€Ñ‚Ð¾Ðº: Ð·Ð°Ð¼Ñ–ÑÑ‚ÑŒ Ð½Ð¸Ñ… Ñ€ÑÐ´Ð¾Ðº Ð¿Ñ–Ð´ ÑÑ†ÐµÐ½Ð¾ÑŽ. */
+@media (min-width: 1280px) {
+  .narrow {
+    display: none;
+  }
+  /* Äîâãà íàçâà ì³ñöÿ ïåðåíîñèòüñÿ, à íå çàõîäèòü ï³ä êàðòêè. */
+  section:has(> .scene) [data-scene-place] {
+    max-width: calc(100% - 19.5rem);
+  }
+}
+@media (max-width: 1279.98px) {
+  .scene {
+    display: none;
+  }
+}

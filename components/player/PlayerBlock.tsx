@@ -444,8 +444,8 @@ export function PlayerBlock({
         under={FULL_SITE_BUILD ? mode === 'remote' ? <SceneUnder eventId={current?.event.id} /> : <VideoLoading /> : undefined}
         fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} {...(remote ? { sound: sceneSound } : {})} {...(liveNow && !dock ? { aside: <LiveNow {...liveNow} variant="scene" /> } : {})} {...(next && (r1?.kind === 'next-midnight' || r1?.kind === 'handover') ? { nextMidnightMs: next.event.midnightMs } : {})} />}
       />
-      {/* Телефон: «Уже наживо» — рядком під сценою. Стоїть, доки сайт тримає сцену, і в «Відео», і в «Відлік»: перемикач не стрибає. */}
-      {liveNow && dock ? <LiveNow {...liveNow} variant="row" /> : null}
+      {/* Телефон і вузький екран (до 1280 px, `LiveNow.module.css`): «Уже наживо» — рядком під сценою. Стоїть, доки сайт тримає сцену, і в «Відео», і в «Відлік»: перемикач не стрибає. */}
+      {liveNow ? <LiveNow {...liveNow} variant={dock ? 'row' : 'narrow'} /> : null}
       {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
           повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}
       {dock && !sceneNoBar ? (

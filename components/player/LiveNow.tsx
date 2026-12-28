@@ -3,7 +3,8 @@
 /**
  * «Уже наживо» сторінки країни (рішення власника 2026-12-28): трансляції країни вже йдуть, а на екрані ще сцена відліку. Дотик
  * вмикає трансляцію вгорі. Комп'ютер - картки поверх сцени (нашої, не плеєра YouTube) праворуч унизу, телефон - рядок під нею.
- * Згортається кнопкою з лічильником; згорнуте лишається згорнутим до кінця сеансу. Багато трансляцій - список прокручується.
+ * Згортається кнопкою з лічильником; згорнуте лишається згорнутим до кінця сеансу.
+ * До 1280 px сцена поруч із чатом завузька для карток - там теж рядок під нею (`narrow`). Багато трансляцій - список прокручується.
  */
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
@@ -33,7 +34,7 @@ const readClosed = () => {
 };
 
 /** Малюється лише коли час уже відомий (після гідратації), тож сховище можна читати одразу. */
-export function LiveNow({ rows, currentId = null, onPick, variant }: LiveNowProps & { variant: 'scene' | 'row' }) {
+export function LiveNow({ rows, currentId = null, onPick, variant }: LiveNowProps & { variant: 'scene' | 'row' | 'narrow' }) {
   const t = useTranslations('player');
   const tType = useTranslations('liveCards.eventCard.type');
   const id = useId();
@@ -47,7 +48,7 @@ export function LiveNow({ rows, currentId = null, onPick, variant }: LiveNowProp
     setClosed(!closed);
   };
   return (
-    <div data-live-now={variant} className={variant === 'scene' ? s.scene : s.row}>
+    <div data-live-now={variant} className={cn(variant === 'scene' ? s.scene : s.row, variant === 'narrow' && s.narrow)}>
       <button type="button" aria-expanded={!closed} aria-controls={id} onClick={toggle} className={cn('t2f-focus', s.toggle)}>
         <span aria-hidden="true" className={s.dot} />
         {t('liveNowTitle')}

@@ -291,7 +291,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
             ) : null}
             {note && phase.kind === 'count' ? <p className="text-caption text-text-secondary @lg:text-body">{note}</p> : null}
           </div>
-          <div className="flex items-center gap-3 @lg:gap-5">
+          <div data-scene-place="" className="flex items-center gap-3 @lg:gap-5">
             <span className="@lg:hidden">
               <Flag code={country.flagCode} size="md" decorative />
             </span>
