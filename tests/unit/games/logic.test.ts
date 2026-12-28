@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { gameUnits } from '@/lib/games/units';
 import { move, movedIndex, orderPoints, orderRounds } from '@/lib/games/order';
 import { narrowed, sceneRounds, typingPoints } from '@/lib/games/scene';
-import { bestKey, readBest, readSettings, saveBest, verdict, writeSettings } from '@/lib/games/store';
+import { bestKey, readBest, readSettings, saveBest, settingsFromSearch, settingsQuery, verdict, writeSettings } from '@/lib/games/store';
 import { balanced, shownTemp, skyOf, temperaturePoints, temperatureRounds, weatherOf, withHints, withWeather, type WeatherQuestion } from '@/lib/games/weather';
 import type { WeatherFile, WeatherKind } from '@/lib/weather/kinds';
 
@@ -138,5 +138,17 @@ describe('сховище', () => {
     expect(saveBest(k, { points: 40, max: 100 })).toBe(false);
     expect(readBest(k)).toEqual({ points: 50, max: 100 });
     expect([0, 40, 65, 85].map((p) => verdict(p, 100))).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('посилання з налаштуваннями', () => {
+  const choices = { unit: ['c', 'f'], level: ['all', 'hard'], count: [8, 16, 'all'] } as const;
+  it('друг отримує ту саму гру; °C/°F лишається його власним', () => {
+    const q = settingsQuery({ unit: 'f', level: 'hard', count: 16 }, ['unit']);
+    expect(q).toBe('level=hard&count=16');
+    expect(settingsFromSearch(`?${q}`, choices)).toEqual({ level: 'hard', count: 16 });
+  });
+  it('чуже й невідоме в адресі не діє', () => {
+    expect(settingsFromSearch('?level=x&count=9&fbclid=1', choices)).toEqual({});
   });
 });

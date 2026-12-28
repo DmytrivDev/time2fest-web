@@ -27,6 +27,20 @@ export function readSettings<C extends Choices>(game: GameId, choices: C, base: 
 }
 export const writeSettings = (game: GameId, settings: Record<string, string | number>): void => void safeSet('local', `t2f:games:${game}`, JSON.stringify(settings));
 
+/** Налаштування для посилання «Поділитися» (рішення власника 28.12.2026): друг відкриє таку саму гру. `own` - те, що залежить від людини (°C/°F). */
+export const settingsQuery = (settings: Record<string, string | number>, own: readonly string[] = []): string =>
+  new URLSearchParams(Object.entries(settings).flatMap(([k, v]) => (own.includes(k) ? [] : [[k, String(v)]]))).toString();
+/** Налаштування з адреси; невідоме - пропускаємо. */
+export function settingsFromSearch<C extends Choices>(search: string, choices: C): Partial<Settings<C>> {
+  const q = new URLSearchParams(search);
+  return Object.fromEntries(
+    Object.entries(choices).flatMap(([k, list]) => {
+      const v = list.find((x) => String(x) === q.get(k));
+      return v === undefined ? [] : [[k, v]];
+    }),
+  ) as Partial<Settings<C>>;
+}
+
 export interface Best {
   points: number;
   max: number;

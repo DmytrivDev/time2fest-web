@@ -6,8 +6,9 @@ import { Button } from '@/components/primitives/Button';
 import { Icon } from '@/components/primitives/Icon';
 import { ProgressBar } from '@/components/primitives/ProgressBar';
 import type { Round } from '@/lib/games/pick';
-import { bestKey, defaults, readBest, readSettings, saveBest, verdict, writeSettings, type Choices, type Settings } from '@/lib/games/store';
+import { bestKey, defaults, readBest, readSettings, saveBest, settingsFromSearch, settingsQuery, verdict, writeSettings, type Choices, type Settings } from '@/lib/games/store';
 import { type GameId, type Level } from '@/lib/games/types';
+import { funnelPlay } from '@/lib/analytics/funnel';
 import { GameShareButton } from './GameShare';
 import { useGameT } from './GameTexts';
 import { GamesStyle } from './GamesStyle';
@@ -71,7 +72,7 @@ export function GameShell<Q, C extends Choices>({ game, art, more, choices, base
   const inBrowser = useInBrowser();
   const [edited, setEdited] = useState<Settings<C> | null>(null);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `choices` і `base` сталі для гри
-  const saved = useMemo(() => (inBrowser ? readSettings(game, choices, { ...defaults(choices), ...base?.() }) : defaults(choices)), [inBrowser, game]);
+  const saved = useMemo(() => (inBrowser ? { ...readSettings(game, choices, { ...defaults(choices), ...base?.() }), ...settingsFromSearch(window.location.search, choices) } : defaults(choices)), [inBrowser, game]);
   const settings = edited ?? saved;
   const [phase, setPhase] = useState<Phase>('welcome');
   const [open, setOpen] = useState(false);
@@ -101,6 +102,8 @@ export function GameShell<Q, C extends Choices>({ game, art, more, choices, base
     if (answered) nextButton.current?.focus({ preventScroll: true });
   }, [answered]);
 
+  /** Посилання «Поділитися»: ті самі налаштування, крім тих, що від пристрою. */
+  const query = (of: Settings<C>) => settingsQuery(of, Object.keys(base?.() ?? {}));
   const change = (key: string, value: string | number) => {
     const nextSettings = { ...settings, [key]: value } as Settings<C>;
     setEdited(nextSettings);
@@ -114,6 +117,7 @@ export function GameShell<Q, C extends Choices>({ game, art, more, choices, base
     if (rounds.length === 0) return setPhase('unavailable');
     setRun({ settings, rounds, round: 0, index: 0, scores: rounds.map(() => []), answered: false });
     setPhase('play');
+    funnelPlay(game);
   };
   const onScore = (points: number) =>
     setRun((r) => (r && !r.answered ? { ...r, answered: true, scores: r.scores.map((list, i) => (i === r.round ? [...list, points] : list)) } : r));
@@ -198,7 +202,7 @@ export function GameShell<Q, C extends Choices>({ game, art, more, choices, base
               <Button variant="secondary" size="lg" aria-expanded={open} aria-controls={settingsId} onClick={toggleSettings}>
                 {t(open ? 'hide' : 'change')}
               </Button>
-              <GameShareButton game={game} />
+              <GameShareButton game={game} query={query(settings)} />
             </div>
           </div>
           <div id={settingsId} className={s.fold} data-open={open} inert={!open}>
@@ -288,6 +292,7 @@ export function GameShell<Q, C extends Choices>({ game, art, more, choices, base
       {phase === 'result' && run ? (
         <Result
           game={game}
+          query={query(run.settings)}
           rounds={run.rounds.map((r, i) => ({ level: r.level, points: sum(run.scores[i]!), max: run.scores[i]!.length * 100 })).filter((r) => r.max > 0)}
           record={record}
           more={more}
@@ -302,7 +307,7 @@ export function GameShell<Q, C extends Choices>({ game, art, more, choices, base
   );
 }
 
-function Result({ game, rounds, record, more, onAgain, onSettings }: { game: GameId; rounds: { level: Level; points: number; max: number }[]; record: boolean; more: ReactNode; onAgain: () => void; onSettings: () => void }) {
+function Result({ game, query, rounds, record, more, onAgain, onSettings }: { game: GameId; query: string; rounds: { level: Level; points: number; max: number }[]; record: boolean; more: ReactNode; onAgain: () => void; onSettings: () => void }) {
   const t = useGameT('common');
   const names = useGameT('names');
   const points = sum(rounds.map((r) => r.points));
@@ -341,7 +346,7 @@ function Result({ game, rounds, record, more, onAgain, onSettings }: { game: Gam
           <Button variant="coral" size="lg" onClick={onAgain}>
             {t('again')}
           </Button>
-          <GameShareButton game={game} result={{ points, max }} />
+          <GameShareButton game={game} query={query} result={{ points, max }} />
           <Button variant="secondary" size="lg" onClick={onSettings}>
             {t('change')}
           </Button>

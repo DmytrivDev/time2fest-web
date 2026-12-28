@@ -12,7 +12,7 @@ import { useGameT } from './GameTexts';
 const Content = dynamic(() => import('./GameShareContent').then((m) => m.GameShareContent), { ssr: false, loading: () => <Skeleton variant="block" className="h-48 w-27 rounded-md" /> });
 
 /** «Поділитися»: до гри - посилання на гру, після неї - ще й результат. */
-export function GameShareButton({ game, result }: { game: GameId; result?: { points: number; max: number } }) {
+export function GameShareButton({ game, query, result }: { game: GameId; /** Налаштування гри для посилання. */ query: string; result?: { points: number; max: number } }) {
   const t = useGameT('common');
   const name = useGameT('names')(game);
   const overlay = useOverlay();
@@ -23,6 +23,7 @@ export function GameShareButton({ game, result }: { game: GameId; result?: { poi
   const content = (
     <Content
       game={game}
+      query={query}
       card={{
         title: name,
         ask: t(result ? 'cardAsk' : 'cardAskGame'),

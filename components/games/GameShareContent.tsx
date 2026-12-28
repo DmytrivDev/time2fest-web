@@ -7,13 +7,13 @@ import { gamePath, type GameId } from '@/lib/games/types';
 import { withBasePath } from '@/lib/i18n/basePath';
 import { useCardAssets } from '@/lib/share/useCardAssets';
 
-export function GameShareContent({ game, card, shareText, previewAlt }: { game: GameId; card: GameCardText; shareText: string; previewAlt: string }) {
+export function GameShareContent({ game, query, card, shareText, previewAlt }: { game: GameId; query: string; card: GameCardText; shareText: string; previewAlt: string }) {
   const src = gameArtSrc(game);
   const { ready, at, assets } = useCardAssets([src]);
   const art = at(src);
   return (
     <ShareContent
-      url={`${window.location.origin}${withBasePath(gamePath(game))}`}
+      url={`${window.location.origin}${withBasePath(gamePath(game))}?${query}`}
       svgFor={(ratio) => gameCardSvg(ratio, card, art, assets(ratio))}
       ready={ready}
       previewAlt={previewAlt}

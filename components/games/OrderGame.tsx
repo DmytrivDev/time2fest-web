@@ -228,8 +228,10 @@ function Order({ q, settings, onScore, answered, dock }: QuestionProps<OrderQues
                 </span>
                 {answered ? null : <Grip />}
                 <Flag code={u.flag} diameter={40} decorative className={g.orderFlag} />
-                <span className={g.orderName}>{u.country}</span>
-                {u.multi ? <span className={g.orderCity}>{u.city}</span> : null}
+                <span className={g.orderText}>
+                  <span className={g.orderName}>{u.country}</span>
+                  {u.multi ? <span className={g.orderCity}>{u.city}</span> : null}
+                </span>
                 {answered ? (
                   <span className={g.orderAfter}>
                     <span>{time.format(u.midnight)}</span>
@@ -243,7 +245,7 @@ function Order({ q, settings, onScore, answered, dock }: QuestionProps<OrderQues
         })}
         {gap ? <li role="presentation" className={g.orderGap} style={{ left: gap.x, top: gap.y, width: gap.w, height: gap.h }} /> : null}
       </ol>
-      {cards.length === 8 ? <p className={g.orderTail} aria-hidden="true">{t('last')}</p> : null}
+      {cards.length > 2 ? <p className={g.orderTail} aria-hidden="true">{t('last')}</p> : null}
       {dock ?? (
         <div className={g.dock}>
           <Button variant="coral" size="lg" onClick={check}>

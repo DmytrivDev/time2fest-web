@@ -1,9 +1,11 @@
 // Знеособлений лічильник воронки реклами (2026-12-22): `POST /api/step` з тілом `c=<кампанія>&a=<оголошення>&s=<крок>`
 // (text/plain, `lib/analytics/funnel.ts`) → одна точка у Workers Analytics Engine (`env.FUNNEL`, датасет `t2f_funnel`):
 // blobs [кампанія, оголошення, крок], doubles [1], index — кампанія. Година — з часу точки (`toStartOfHour(timestamp)`).
-// Нічого іншого не пишемо: ні IP, ні user agent, ні країни, ні ідентифікаторів. Звіт — `dashboard/tools/funnel.mjs`.
+// Нічого іншого не пишемо: ні IP (для кроків ігор лише порівнюємо з адресами команди з KV), ні user agent, ні країни, ні ідентифікаторів. Звіт — `dashboard/tools/funnel.mjs`.
 // Відкидаємо (відповідь та сама — 204): не POST, чужий сайт, автоматичні клієнти й перевірки посилань (за user agent,
 // який лише читаємо), криві значення. Без прив'язки FUNNEL (локально, тести) — 204 без запису.
+
+import type { StateKv } from './siteState';
 
 export interface FunnelDataset {
   writeDataPoint(p: { blobs?: string[]; doubles?: number[]; indexes?: string[] }): void;
@@ -16,7 +18,11 @@ export interface FunnelHit {
 }
 
 export const FUNNEL_PATH = '/api/step';
-export const STEPS = ['entry', 'perks', 'cta', 'signin', 'checkout', 'paid'];
+/** Кроки ігор: `play` - перша гра у вкладці, `play-<гра>` - кожен початок. */
+export const PLAY_STEPS = ['play', 'play-scene', 'play-order', 'play-temperature', 'play-weather'];
+export const STEPS = ['entry', 'perks', 'cta', 'signin', 'checkout', 'paid', ...PLAY_STEPS];
+/** Ключ KV `SITE_STATE`: адреси команди через пробіл (IPv6 - перші 4 групи); їхні ігри не рахуємо. У коді й журналах їх немає. */
+export const OWN_NETS_KEY = 'own-nets';
 const VALUE = /^[A-Za-z0-9_-]{1,48}$/;
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-external|headless|lighthouse|preview|python|curl|wget|okhttp|axios|node-fetch|go-http|java\//i;
 const MAX_BODY = 256;
@@ -40,6 +46,28 @@ export function parseFunnelBody(text: unknown): FunnelHit | null {
   return { campaign: c, content: a, step: s };
 }
 
+/** IPv4 - як є; IPv6 - мережа /64 (перші 4 групи), бо кожен пристрій удома має свою адресу. */
+export function netOf(ip: string): string {
+  const s = ip.trim().toLowerCase();
+  if (!s.includes(':')) return s;
+  const [head = '', tail] = s.split('::');
+  const a = head ? head.split(':') : [];
+  const b = tail ? tail.split(':') : [];
+  const all = tail === undefined ? a : [...a, ...Array<string>(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
+}
+
+async function isOwn(request: Request, kv: StateKv | undefined): Promise<boolean> {
+  const ip = request.headers.get('cf-connecting-ip');
+  if (!ip || !kv) return false;
+  try {
+    const own = (await kv.get(OWN_NETS_KEY, { cacheTtl: 300 })) ?? '';
+    return own.split(/\s+/).includes(netOf(ip));
+  } catch {
+    return false;
+  }
+}
+
 /** Запит із нашої ж сторінки й від браузера людини (наскільки видно без збереження чого-небудь). */
 export function looksHuman(request: Request, url: URL): boolean {
   const ua = request.headers.get('user-agent') ?? '';
@@ -52,7 +80,7 @@ export function looksHuman(request: Request, url: URL): boolean {
   return true;
 }
 
-export async function funnel(request: Request, env: { FUNNEL?: FunnelDataset }, url: URL): Promise<Response> {
+export async function funnel(request: Request, env: { FUNNEL?: FunnelDataset; SITE_STATE?: StateKv }, url: URL): Promise<Response> {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
   if (!looksHuman(request, url)) return noContent();
   const len = Number(request.headers.get('content-length') ?? '0');
@@ -65,6 +93,7 @@ export async function funnel(request: Request, env: { FUNNEL?: FunnelDataset }, 
   }
   const hit = parseFunnelBody(text);
   if (!hit || !env.FUNNEL) return noContent();
+  if (PLAY_STEPS.includes(hit.step) && (await isOwn(request, env.SITE_STATE))) return noContent();
   try {
     env.FUNNEL.writeDataPoint({ blobs: [hit.campaign, hit.content, hit.step], doubles: [1], indexes: [hit.campaign] });
   } catch {

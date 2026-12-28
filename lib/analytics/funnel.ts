@@ -20,6 +20,9 @@ const FUNNEL_ENABLED = !IS_DEMO_BUILD;
 export type FunnelStep = 'entry' | 'perks' | 'cta' | 'signin' | 'checkout' | 'paid';
 export const FUNNEL_STEPS: readonly FunnelStep[] = ['entry', 'perks', 'cta', 'signin', 'checkout', 'paid'];
 
+/** Кроки ігор (рішення власника 28.12.2026): `play` - перша гра у вкладці, `play-<гра>` - кожен натиск «Почати». */
+export type PlayStep = 'play' | `play-${'scene' | 'order' | 'temperature' | 'weather'}`;
+
 export const FUNNEL_ENDPOINT = '/api/step';
 /** Параметр адреси, що несе мітку через Google і Creem. */
 export const FUNNEL_PARAM = 'fm';
@@ -59,7 +62,7 @@ export function markFromSearch(search: string): { mark: FunnelMark; fromAd: bool
 }
 
 /** Тіло запиту на край: `c=…&a=…&s=…` (text/plain, без префлайту). */
-export function funnelBody(mark: FunnelMark | null, step: FunnelStep): string {
+export function funnelBody(mark: FunnelMark | null, step: FunnelStep | PlayStep): string {
   const p = new URLSearchParams({ c: mark?.campaign ?? '-', a: mark?.content ?? '-', s: step });
   return p.toString();
 }
@@ -119,7 +122,7 @@ export function funnelMark(): FunnelMark | null {
   return state.mark;
 }
 
-function emit(step: FunnelStep): void {
+function emit(step: FunnelStep | PlayStep): void {
   if (!state.enabled || automated()) return;
   const key = `${state.mark?.campaign ?? '-'}.${state.mark?.content ?? '-'}.${step}`;
   if (state.sent.has(key)) return;
@@ -149,6 +152,14 @@ export function funnelEntryVisible(): void {
 export function funnelStep(step: Exclude<FunnelStep, 'entry' | 'paid'>): void {
   funnelEntryVisible();
   emit(step);
+}
+
+/** Гру почато: `play` - раз на вкладку, `play-<гра>` - щоразу. */
+export function funnelPlay(game: 'scene' | 'order' | 'temperature' | 'weather'): void {
+  funnelEntryVisible();
+  emit('play');
+  state.sent.delete(`${state.mark?.campaign ?? '-'}.${state.mark?.content ?? '-'}.play-${game}`);
+  emit(`play-${game}`);
 }
 
 /** Оплату замовлення підтверджено — раз на замовлення у вкладці. */

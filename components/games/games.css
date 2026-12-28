@@ -1066,6 +1066,9 @@
 .orderFlag {
   pointer-events: none;
 }
+.orderText {
+  display: contents;
+}
 .orderName {
   margin-top: 12px;
   font-size: 18px;
@@ -1157,59 +1160,73 @@
     gap: 10px;
   }
 
-  /* Вісім карток поруч на телефоні не прочитати: один ряд згори вниз. */
-  .orderEnds[data-size='8'] {
+  /* Чотири й вісім на телефоні - списком згори вниз (рішення власника 28.12.2026); дві лишаються поруч. */
+  .orderEnds:not([data-size='2']) {
     flex-direction: row;
   }
-  .orderEnds[data-size='8'] i,
-  .orderEnds[data-size='8'] span:last-child {
+  .orderEnds:not([data-size='2']) i,
+  .orderEnds:not([data-size='2']) span:last-child {
     display: none;
   }
-  .orderGrid[data-size='8'] {
+  .orderGrid:not([data-size='2']) {
     grid-template-columns: minmax(0, 1fr);
     margin-top: 6px;
   }
-  .orderGrid[data-size='8'] .orderCard {
+  .orderGrid:not([data-size='2']) .orderCard {
     flex-direction: row;
     justify-content: flex-start;
     gap: 10px;
     min-height: max(46PX, 46px);
-    padding: 6px 36px 6px 44px;
+    padding: 6px 34px 6px 44px;
     border-radius: var(--radius-md);
     text-align: left;
   }
-  .orderGrid[data-size='8'] .orderSlot {
+  .orderGrid:not([data-size='2']) .orderCard:disabled {
+    padding-right: 12px;
+  }
+  .orderGrid:not([data-size='2']) .orderText {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: min-content;
+  }
+  .orderGrid:not([data-size='2']) .orderSlot {
     top: 50%;
     left: 10px;
     translate: 0 -50%;
   }
-  .orderGrid[data-size='8'] .orderSlot i {
+  .orderGrid:not([data-size='2']) .orderSlot i {
     display: none;
   }
-  .orderGrid[data-size='8'] .orderGrip,
-  .orderGrid[data-size='8'] .orderMark {
+  .orderGrid:not([data-size='2']) .orderGrip {
     top: 50%;
     translate: 0 -50%;
   }
-  .orderGrid[data-size='8'] .orderFlag {
+  .orderGrid:not([data-size='2']) .orderMark {
+    position: static;
+    flex: none;
+    order: 1;
+  }
+  .orderGrid:not([data-size='2']) .orderFlag {
     flex: none;
     width: 28px !important;
     height: 28px !important;
   }
-  .orderGrid[data-size='8'] .orderName {
+  .orderGrid:not([data-size='2']) .orderName {
     margin-top: 0;
-    min-width: min-content;
     overflow-wrap: normal;
     hyphens: none;
     font-size: 15px;
   }
-  .orderGrid[data-size='8'] .orderCity {
+  .orderGrid:not([data-size='2']) .orderCity {
     margin-top: 0;
     font-size: 13px;
   }
-  .orderGrid[data-size='8'] .orderAfter {
-    flex: none;
-    margin: 0 0 0 auto;
+  .orderGrid:not([data-size='2']) .orderAfter {
+    flex: 0 1 auto;
+    order: 2;
+    min-width: min-content;
+    margin: 0;
     font-size: 12px;
     text-align: right;
   }
@@ -1305,6 +1322,9 @@
   background: var(--color-highlight-tint);
   font-size: 15px;
   line-height: 1.4;
+}
+.sceneHintShort {
+  display: none;
 }
 .sceneFieldRow {
   display: flex;
@@ -1462,26 +1482,51 @@
     height: 100dvh;
     padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
     background: var(--color-background);
+    /* Під шаром до самої клавіатури - теж тло, а не сторінка. */
+    box-shadow: 0 50vh 0 var(--color-background);
   }
   .sceneGrid[data-layer] .scenePicture {
-    flex: 0 1 36%;
+    flex: 0 1 34%;
     height: auto;
-    min-height: 90px;
+    min-height: 72px;
   }
   .sceneGrid[data-layer] .sceneSide {
-    flex: 1;
+    position: static;
+    flex: 1 0 auto;
     height: auto;
+  }
+  /* Підказка - на небі сцени: місце лишається списку. */
+  .sceneGrid[data-layer] .sceneStatus {
+    position: absolute;
+    z-index: 1;
+    left: 20px;
+    right: 20px;
+    top: 16px;
   }
   .sceneGrid[data-layer] h2,
   .sceneGrid[data-layer] .sceneFoot {
     display: none;
   }
-  .sceneGrid[data-layer] .sceneFieldRow,
-  .sceneGrid[data-layer] .sceneHint {
+  .sceneGrid[data-layer] .sceneFieldRow {
     margin-top: 0;
     margin-bottom: 8px;
   }
+  .sceneGrid[data-layer] .sceneHint {
+    width: fit-content;
+    margin-top: 0;
+    padding: 5px 10px;
+    background: rgba(15, 15, 17, 0.86);
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .sceneGrid[data-layer] .sceneHintFull {
+    display: none;
+  }
+  .sceneGrid[data-layer] .sceneHintShort {
+    display: inline;
+  }
   .sceneGrid[data-layer] .sceneList {
+    flex: 1 0 142px;
     margin-top: 0;
   }
   .sceneGrid[data-layer] .sceneClose {

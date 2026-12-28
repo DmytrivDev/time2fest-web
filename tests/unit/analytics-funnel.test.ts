@@ -4,6 +4,7 @@ import {
   cleanUtm,
   funnelEntryVisible,
   funnelPaid,
+  funnelPlay,
   funnelReadUrl,
   funnelStep,
   markFromSearch,
@@ -78,5 +79,14 @@ describe('funnel steps', () => {
     funnelStep('cta');
     expect(sent).toEqual([]);
     expect(withFunnelMark('/pass/')).toBe('/pass/');
+  });
+});
+
+describe('ігри', () => {
+  it('play - раз на вкладку, play-<гра> - кожен початок', () => {
+    funnelPlay('scene');
+    funnelPlay('scene');
+    funnelPlay('order');
+    expect(steps().map((x) => x.s)).toEqual(['play', 'play-scene', 'play-scene', 'play-order']);
   });
 });

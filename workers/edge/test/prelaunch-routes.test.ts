@@ -190,6 +190,26 @@ describe('edge Worker: лічильник воронки POST /api/step (пер�
     }
   });
 
+  it('гру рахує, а гру з адреси команди - ні (IPv6 - уся домашня мережа /64)', async () => {
+    const points: { blobs?: string[] }[] = [];
+    const kv = { get: async (k: string) => (k === 'own-nets' ? '203.0.113.7 2001:db8:1:2' : 'prefest') };
+    const play = (ip: string, s: string, state: EdgeEnv['SITE_STATE'] = kv) =>
+      go(
+        `${MAIN}/api/step`,
+        { method: 'POST', body: `c=-&a=-&s=${s}`, headers: { 'user-agent': UA, 'sec-fetch-site': 'same-origin', origin: MAIN, 'cf-connecting-ip': ip } },
+        env({ SITE_STATE: state, FUNNEL: { writeDataPoint: (p) => void points.push(p) } }),
+      );
+    for (const ip of ['203.0.113.7', '2001:db8:1:2:aaaa:bbbb:cccc:dddd', '2001:0db8:0001:0002::1']) expect((await play(ip, 'play-scene')).status).toBe(204);
+    expect(points).toEqual([]);
+    await play('203.0.113.8', 'play');
+    await play('2001:db8:1:3::1', 'play-scene');
+    // Реклама рахується, як і раніше; збій KV гру не губить.
+    await play('203.0.113.7', 'cta');
+    await play('203.0.113.7', 'play-order', { get: () => Promise.reject(new Error('kv')) });
+    expect(points.map((p) => p.blobs?.[2])).toEqual(['play', 'play-scene', 'cta', 'play-order']);
+    expect(JSON.stringify(points)).not.toContain('203.0.113');
+  });
+
   it('без прив’язки FUNNEL (дзеркало, тести) — 204 без запису', async () => {
     expect((await step(env())).status).toBe(204);
   });

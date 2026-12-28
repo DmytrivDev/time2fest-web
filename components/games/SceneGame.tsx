@@ -97,14 +97,21 @@ function useVisibleArea(on: boolean): CSSProperties | undefined {
     if (!on) return;
     const vv = window.visualViewport;
     const root = document.documentElement;
-    const update = () => setArea({ top: vv?.offsetTop ?? 0, height: vv?.height ?? window.innerHeight });
+    const update = () =>
+      setArea((was) => {
+        const now = { top: vv?.offsetTop ?? 0, height: vv?.height ?? window.innerHeight };
+        return was?.top === now.top && was.height === now.height ? was : now;
+      });
     const overflow = root.style.overflow;
     root.style.overflow = 'hidden';
     update();
+    // Android міняє висоту ще й після останньої події (панель автозаповнення, рядок адреси): міряємо, поки поле відкрите.
+    const again = window.setInterval(update, 400);
     vv?.addEventListener('resize', update);
     vv?.addEventListener('scroll', update);
     return () => {
       root.style.overflow = overflow;
+      window.clearInterval(again);
       vv?.removeEventListener('resize', update);
       vv?.removeEventListener('scroll', update);
     };
@@ -207,7 +214,11 @@ function Typing({ q, next, onScore, answered, dock, units }: Props & { units: Ga
           {hints > 0 ? (
             <p className={g.sceneHint}>
               {last && tried.length === wrong ? <strong>{t('notThis', { place: sceneName(last) })} </strong> : null}
-              {hints === 1 ? t('hintContinent', { continent: t(`continents.${q.answer.continent}`) }) : t('hintZone', { utc: utcLabel(q.answer.offset) })}
+              <span className={g.sceneHintFull}>
+                {hints === 1 ? t('hintContinent', { continent: t(`continents.${q.answer.continent}`) }) : t('hintZone', { utc: utcLabel(q.answer.offset) })}
+              </span>
+              {/* Над клавіатурою - коротко, на небі сцени. */}
+              <span className={g.sceneHintShort}>{hints === 1 ? t(`continents.${q.answer.continent}`) : utcLabel(q.answer.offset)}</span>
             </p>
           ) : null}
         </div>
