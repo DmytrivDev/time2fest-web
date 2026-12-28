@@ -152,7 +152,7 @@ const OLD_RESET = /_page :is\(h1,h2,h3,p\):where\(/;
 const UNUSED_UTILITY = /^@layer utilities \.pt-8\{/;
 
 /** Classes of the full site only: the same rule with its class doubled, so it wins whatever the order of the style files is (2026-12-24). */
-const DOUBLED = /^\.([\w-]+_(?:menuLang|site))(?:\.\1)?\{/;
+const DOUBLED = /^\.([\w-]+_(?:menuLang|site|deskSched))(?:\.\1)?\{/;
 
 /** SPEC-27 (2026-12-23): new rules of the Streamer Pass inside existing style files; every other rule must stay as on master. */
 const SPEC27_ADDED =
@@ -228,6 +228,18 @@ const OWNER_2712_UTILITIES = new Set([
 /** The schedule link of the header got a circle (the owner's second check, 2026-12-27): only its own rules may differ. */
 const HEADER_SCHEDULE = /^\.wjsZMa_schedule(?![\w-])[^,{]*(?:,\s*\.wjsZMa_schedule(?![\w-])[^,{]*)*\{/;
 
+/**
+ * The owner's changes of 2026-12-28: the passport circle of the header (and the logo that makes room for it below 375 px), a third
+ * less space between the blocks of the home page. Only these rules may differ.
+ */
+const OWNER_2812 = [
+  /^(?:@media [^{]*\) )?[^{]*\.wjsZMa_(?:ring|passport)(?![\w-])[^{]*\{/,
+  /^@media \(max-width:374\.98px\) \.wjsZMa_logo(?: img)?\{/,
+  /^@media \(min-width:768px\) \.wjsZMa_account,\s*\.wjsZMa_schedule\{order:0\}$/,
+  /^@media \(max-width:767\.98px\) \.wjsZMa_header\[data-celebration\] \.wjsZMa_schedule\{display:none\}$/,
+  /^(?:@media \(max-width:[\d.]+px\) )?\[data-page=S-PL-HOME\] \.GvlnBW_sec,\s*\[data-festive-sections\] \.GvlnBW_sec\{padding-top:[\d.]+rem\}$/,
+];
+
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const parts = new Map();
   const a = pageRules(baseDir, fpA, new Map(), parts);
@@ -243,7 +255,7 @@ export function compareCssContent(baseDir, headDir, fpA, fpB) {
   const ownerOn = [...ra].some((r) => OWNER_2712_BASE.test(r));
   const byOwner = (r) => {
     if (ownerOn && OWNER_2712_UTILITIES.has(r)) return true;
-    if (HEADER_SCHEDULE.test(r)) return true;
+    if (HEADER_SCHEDULE.test(r) || OWNER_2812.some((x) => x.test(r))) return true;
     const p = modulePrefixes(r);
     return ownerOn && p.length > 0 && p.every((m) => m in OWNER_2712 || !basePrefixes.has(m));
   };
