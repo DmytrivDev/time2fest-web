@@ -5,6 +5,7 @@
     "note": "No sign-in needed. Your settings and best results stay in this browser.",
     "play": "Play"
   },
+  "home": { "titleLive": "Waiting for the next midnight?", "titleBefore": "Waiting for the New Year?", "intro": "Play one of our games about the world. No sign-in needed.", "all": "All games" },
   "names": { "scene": "Guess the scene", "order": "Put in New Year order", "temperature": "Guess the temperature", "weather": "Guess the weather" },
   "about": {
     "scene": "A drawn scene from somewhere in the world. Which country is it?",

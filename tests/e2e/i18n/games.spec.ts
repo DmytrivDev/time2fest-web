@@ -104,7 +104,7 @@ for (const l of LOCALES.filter((x) => x === 'en' || x === 'uk')) {
       await expect(page.locator('[data-game] p[data-right="false"]')).toBeVisible();
     });
 
-    test('«Розстав за Новим роком»: картка стає на місце, решта розсувається; один ряд; гра до кінця', async ({ page }) => {
+    test('«Розстав за Новим роком»: картка стає на місце, решта розсувається; ряд або список; гра до кінця', async ({ page }) => {
       await begin(page, at(l, '/games/new-year-order/'), [[1, 1]]);
       const cards = page.locator('[data-card]');
       const order = () => cards.evaluateAll((all) => all.map((c) => (c as HTMLElement).dataset.card));
@@ -113,12 +113,14 @@ for (const l of LOCALES.filter((x) => x === 'en' || x === 'uk')) {
       await cards.nth(1).click();
       await expect.poll(order).toEqual([b, a, c, d]);
       await page.waitForTimeout(350);
-      expect(new Set(await cards.evaluateAll((all) => all.map((c) => Math.round(c.getBoundingClientRect().top)))).size, 'один ряд').toBe(1);
+      // Комп'ютер - один ряд, телефон - список згори вниз (власник 28.12.2026).
+      const phone = (page.viewportSize()?.width ?? 0) < 768;
+      expect(new Set(await cards.evaluateAll((all) => all.map((c) => Math.round(c.getBoundingClientRect().top)))).size, 'ряд або список').toBe(phone ? 4 : 1);
       const from = (await cards.nth(0).boundingBox())!;
       const to = (await cards.nth(3).boundingBox())!;
-      await page.mouse.move(from.x + 40, from.y + 50);
+      await page.mouse.move(from.x + 40, from.y + from.height / 2);
       await page.mouse.down();
-      await page.mouse.move(to.x + 40, to.y + 50, { steps: 5 });
+      await page.mouse.move(to.x + 40, to.y + to.height / 2, { steps: 5 });
       // Ще в повітрі: решта роз'їхалась і лишила вільне місце.
       await expect(cards.nth(3).locator('b')).toHaveText('3');
       await page.mouse.up();

@@ -3,7 +3,7 @@
 /**
  * Святкова головна повного сайту (SPEC-22b, рішення власника 2026-12-22: festive = time2fest.com + живі функції).
  * Під живою частиною (сцена з відліком або плеєр, чат, «Зараз і далі») — блоки головної з `HomeSections`: мапа (тут — жива
- * мапа поясів), «Пройдися святом» (іде разом зі святом), пас, «Коротко про головне».
+ * мапа поясів), пас, ігри, «Пройдися святом» (іде разом зі святом), «Коротко про головне».
  * Ті самі компоненти (`components/prefest`), не копії; дані — те саме `buildSiteValue`, що й у `SiteProvider`,
  * але адреси без мовного префікса: `basePath` мовної збірки (`/uk`, `/es`, `/fr`) додає `next/link`.
  *
@@ -39,7 +39,7 @@ const section = (name: HomeSection, block: ReactNode) => (
 /**
  * Блоки time2fest.com під живою частиною. `map` — жива мапа поясів головної (стоїть там, де на time2fest.com мапа поясів).
  */
-export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode }) {
+export function FestiveSections({ site, map, games = null }: { site: SiteData; map: ReactNode; games?: ReactNode }) {
   const ready = useClientReady();
   const value = useMemo(() => buildSiteValue(site, ownPath), [site]);
   // «Країна й часовий пояс» з кабінету: «Коли Новий рік прийде до тебе?» відкривається з цією країною (як на time2fest.com;
@@ -61,7 +61,7 @@ export function FestiveSections({ site, map }: { site: SiteData; map: ReactNode 
     <PrefestProvider model={value.model} data={value.data} site={prefestSite}>
       {/* `data-locale` — як у мовному дереві time2fest.com: ширина, каруселі й стрічки блоків — його вигляду. */}
       <div className={cn(p.page, f.sections)} data-locale={site.locale} data-festive-sections="">
-        <HomeSections map={map} frame={section} />
+        <HomeSections map={map} games={games} frame={section} />
       </div>
     </PrefestProvider>
   );

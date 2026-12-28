@@ -63,6 +63,23 @@
     padding-top: 64px;
   }
 }
+/* Головна (обидва статуси): відступи між блоками на третину менші (власник 28.12.2026). */
+[data-page='S-PL-HOME'] .sec,
+[data-festive-sections] .sec {
+  padding-top: 64px;
+}
+@media (max-width: 1199.98px) {
+  [data-page='S-PL-HOME'] .sec,
+  [data-festive-sections] .sec {
+    padding-top: 54px;
+  }
+}
+@media (max-width: 767.98px) {
+  [data-page='S-PL-HOME'] .sec,
+  [data-festive-sections] .sec {
+    padding-top: 43px;
+  }
+}
 .h2 {
   font-size: 34px;
   line-height: 1.15;

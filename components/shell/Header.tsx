@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import NextLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
-import { useUnreadNotifCount } from '@/lib/api/hooks/notifications';
+import { notifActions, useUnreadNotifCount, useUnreadPassportIds } from '@/lib/api/hooks/notifications';
 import { IS_DEMO_BUILD } from '@/lib/env';
 import { HeaderDock } from './HeaderDock';
 import type { HeaderCelebrationProps } from './HeaderCelebration';
@@ -121,7 +121,14 @@ export function Header({
   const pathname = usePathname();
   const here = (href: string) => !!pathname?.startsWith(href.replace(/\/$/, ''));
   const unread = useUnreadNotifCount();
-  const count = notifications ?? unread;
+  const passportIds = useUnreadPassportIds();
+  const stamps = passportIds.length;
+  const count = notifications ?? unread - stamps;
+  // Паспорт відкрито - нові штампи побачено.
+  const inPassport = here('/passport/');
+  useEffect(() => {
+    if (inPassport && passportIds.length) void notifActions.markManyRead([...passportIds]);
+  }, [inPassport, passportIds]);
   const toastLink = (
     <NextLink
       href="/support/"
@@ -182,13 +189,16 @@ export function Header({
         </NextLink>
 
         {SITE ? (
-          // Сайт: «Головна · Країни · Ціни», без «Про нас» (SPEC-22b).
+          // Сайт: «Головна · Країни · Ігри · Ціни», без «Про нас» (SPEC-22b).
           <nav aria-label={tp('navLabel')} className={styles.nav}>
             <NextLink href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
               {tp('home')}
             </NextLink>
             <NextLink href="/countries/" aria-current={current === 'countries' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
               {tp('countries')}
+            </NextLink>
+            <NextLink href="/games/" aria-current={here('/games/') ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {tm('games')}
             </NextLink>
             <NextLink
               href={PRICING_HREF}
@@ -263,10 +273,28 @@ export function Header({
               aria-current={here('/schedule/') ? 'page' : undefined}
               aria-label={tm('schedule')}
               title={tm('schedule')}
-              className={cn('t2f-focus', styles.icon, styles.schedule)}
+              className={cn('t2f-focus', styles.icon, styles.ring, styles.schedule)}
               data-action="header-schedule"
             >
               <Icon name="calendar" size={18} />
+            </NextLink>
+          ) : null}
+          {/* Паспорт - усім (він безплатний); нові штампи рахує він, а не дзвіночок (власник 28.12.2026). */}
+          {SITE ? (
+            <NextLink
+              href="/passport/"
+              aria-current={inPassport ? 'page' : undefined}
+              aria-label={stamps ? `${tm('passport')}: ${stamps}` : tm('passport')}
+              title={tm('passport')}
+              className={cn('t2f-focus', styles.icon, styles.ring, styles.passport)}
+              data-action="header-passport"
+            >
+              <Icon name="passport" size={18} />
+              {stamps > 0 ? (
+                <span aria-hidden="true" className={styles.badge} data-passport-badge="">
+                  {stamps > 99 ? '99+' : stamps}
+                </span>
+              ) : null}
             </NextLink>
           ) : null}
           {user ? (

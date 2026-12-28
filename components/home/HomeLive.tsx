@@ -28,7 +28,7 @@ import { useHydrated } from '@/components/auth/session';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { localeTag } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { createPortal } from 'react-dom';
 import { useChatLookup } from '@/components/chat/hooks/useChatLookup';
@@ -139,7 +139,7 @@ function useMapData() {
  * `festive` — мовні дані time2fest.com (`siteData`): святкова головна повного сайту — під живою частиною блоки головної
  * time2fest.com (`FestiveHome`), жива мапа поясів — на місці їхньої мапи. Демо — без нього, як і було.
  */
-export function HomeLive({ festive = null }: { festive?: SiteData | null } = {}) {
+export function HomeLive({ festive = null, games = null }: { festive?: SiteData | null; games?: ReactNode } = {}) {
   const t = useTranslations('a11y');
   const tPlayer = useTranslations('player');
   const broadcast = useBroadcast();
@@ -239,7 +239,7 @@ export function HomeLive({ festive = null }: { festive?: SiteData | null } = {})
   );
   // Святкова головна (повний сайт): під живою частиною — блоки time2fest.com, мапа поясів — серед них, на своєму місці.
   const Sections = festive ? FestiveSectionsLazy : null;
-  const map = Sections && festive ? <Sections site={festive} map={zoneMap} /> : zoneMap;
+  const map = Sections && festive ? <Sections site={festive} map={zoneMap} games={games} /> : zoneMap;
   // Заголовок над плеєром (рішення 2026-12-22): лише до першої трансляції ефіру; вирішується раз на монтуванні (без
   // стрибка під час перегляду). Рядок над заголовком з червоною крапкою - поки ефір справді показує трансляцію.
   const airStarted = ready && homeAirStarted(air, data);

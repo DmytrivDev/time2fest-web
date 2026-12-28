@@ -3,14 +3,17 @@ import { Icon } from '@/components/primitives/Icon';
 import { WeatherIcon } from '@/components/weather/WeatherIcon';
 import type { GameId, GameUnit } from '@/lib/games/types';
 import { SCENE_SIZES } from './Place';
-import { styles as s } from './styles.gen';
+import { styles as own } from './styles.gen';
 
 /** Сцена, на якій намальовано картку гри, і чотири прапори для «Розстав». */
 const SCENE: Record<GameId | 'countries', string> = { countries: 'FR', scene: 'JP', order: 'AU', temperature: 'NO', weather: 'GB' };
 const FLAGS = ['NZ', 'JP', 'FR', 'BR'];
 
 /** Картинка гри: сцена сайту й знак гри поверх неї. Прикраса: назва гри стоїть поруч текстом. */
-export function GameArt({ game, units, eager, small }: { game: GameId | 'countries'; units: readonly GameUnit[]; eager?: boolean; small?: boolean }) {
+type ArtClasses = Record<'artArt' | 'artAsk' | 'artFlags' | 'artHeat' | 'artKinds', string>;
+
+/** `cls` - свої класи блока поза іграми (головна): стилі ігор туди не вантажаться. */
+export function GameArt({ game, units, eager, small, cls: s = own }: { game: GameId | 'countries'; units: readonly GameUnit[]; eager?: boolean; small?: boolean; cls?: ArtClasses }) {
   const scene = units.find((u) => u.key === SCENE[game])!.scene;
   return (
     <div className={s.artArt} data-art={game} style={{ backgroundColor: scene.sky }} aria-hidden="true">

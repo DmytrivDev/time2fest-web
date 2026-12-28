@@ -5,6 +5,7 @@
     "note": "Pas besoin de te connecter. Tes réglages et tes meilleurs résultats restent dans ce navigateur.",
     "play": "Jouer"
   },
+  "home": { "titleLive": "Tu attends le prochain minuit ?", "titleBefore": "Tu attends le Nouvel An ?", "intro": "Joue à l’un de nos jeux sur le monde. Pas besoin de te connecter.", "all": "Tous les jeux" },
   "names": { "scene": "Devine la scène", "order": "L’ordre du Nouvel An", "temperature": "Devine la température", "weather": "Devine la météo" },
   "about": {
     "scene": "Une scène dessinée, quelque part dans le monde. Quel est ce pays ?",

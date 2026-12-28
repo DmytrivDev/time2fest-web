@@ -1,0 +1,211 @@
+/* Ігри на головній: 4 картки в ряд, телефон - 2 × 2. Стилі ігор на головну не вантажаться (`scripts/games/isolation.mjs`),
+   тож картинки карток описано й тут - ті самі, що в `components/games/games.css` (art). */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: grid;
+  grid-template-rows: 160px 1fr;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 160ms ease-out;
+}
+.card:hover {
+  border-color: var(--color-border-strong);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px 18px;
+}
+.name {
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.about {
+  flex: 1;
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  color: var(--color-highlight);
+  font-size: 15px;
+  font-weight: 700;
+}
+/* Картинки карток ігор: сцена сайту, затемнена знизу, і знак гри. */
+.artArt {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+.artArt > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+.artArt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-background) 55%, transparent), transparent 60%);
+}
+.artArt > span {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  color: var(--color-text);
+}
+.artAsk {
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  color: var(--color-highlight) !important;
+  font-size: 30px;
+  font-weight: 800;
+}
+.artFlags {
+  gap: 6px;
+  padding: 10px 14px;
+}
+.artFlags > span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.artFlags b {
+  position: absolute;
+  left: 22px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-size: 11px;
+  font-weight: 800;
+}
+.artFlags svg {
+  color: var(--color-text-muted);
+}
+.artHeat {
+  gap: 12px;
+  padding: 10px 18px;
+}
+.artHeat b {
+  font-size: 24px;
+  font-weight: 800;
+}
+.artHeat i {
+  position: relative;
+  width: 132px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6ea8ff, #cfe3ff 45%, var(--color-highlight) 62%, var(--color-primary));
+}
+.artHeat i::after {
+  content: '';
+  position: absolute;
+  left: 38%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-text);
+  translate: -50% -50%;
+}
+.artKinds {
+  gap: 14px;
+  padding: 10px 18px;
+}
+.artKinds svg {
+  width: 34px;
+  height: 34px;
+}
+.card .artArt > span {
+  left: 12px;
+  bottom: 12px;
+  width: max-content;
+  white-space: nowrap;
+  transform: scale(0.78);
+  transform-origin: left bottom;
+}
+.card .artArt > .artAsk {
+  width: 56px;
+}
+
+@media (max-width: 1023.98px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767.98px) {
+  /* Телефон: «Усі ігри» - під картками, а не між заголовком і підписом. */
+  .box.box {
+    display: flex;
+    flex-direction: column;
+  }
+  .head.head {
+    display: contents;
+  }
+  .all.all {
+    order: 1;
+    align-self: flex-start;
+    margin-top: 12px;
+  }
+  .cards {
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .card {
+    grid-template-rows: 104px 1fr;
+  }
+  .text {
+    padding: 10px 12px 12px;
+  }
+  .name {
+    flex: 1;
+    font-size: 15px;
+  }
+  .about {
+    display: none;
+  }
+  .play {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .card .artArt > span {
+    left: 8px;
+    bottom: 8px;
+    transform: scale(0.52);
+  }
+}

@@ -43,10 +43,12 @@ function renderUi(ui: ReactElement) {
 
 describe('святкова головна: блоки time2fest.com під живою частиною', () => {
   it('порядок блоків — як на time2fest.com; жива мапа — на місці мапи', () => {
-    const { container } = renderUi(<FestiveSections site={siteData('uk')} map={<div data-testid="live-map" />} />);
+    const { container } = renderUi(<FestiveSections site={siteData('uk')} map={<div data-testid="live-map" />} games={<div data-testid="games" />} />);
     const order = [...container.querySelectorAll('[data-section]')].map((n) => n.getAttribute('data-section'));
     // Власник 2026-12-24: на свято без розкладу, «Що таке Time2Fest», «Коли Новий рік прийде до тебе» й традицій країн.
-    expect(order).toEqual(['map', 'night', 'pass', 'faq']);
+    // Власник 28.12.2026: одразу під мапою пас, тоді ігри, «Пройдися святом» - нижче.
+    expect(order).toEqual(['map', 'pass', 'games', 'night', 'faq']);
+    expect(container.querySelector('[data-section="games"]')).toContainElement(screen.getByTestId('games'));
     expect(order).toEqual([...HOME_SECTIONS]);
     // Перелік блоків один на обидва статуси: головна до свята бере його ж, а не свою копію.
     expect(readFileSync('components/prelaunch/HomePage.tsx', 'utf8')).toMatch(/<HomeSections map=/);

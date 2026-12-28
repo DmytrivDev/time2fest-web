@@ -158,6 +158,11 @@ function useIntlNow(): IntlNow {
   return { locale, messages };
 }
 
+/** Час для вікна, яке стоїть і на сторінках без `TimeProvider` (сповіщення на іграх, документах, 404): є час вище - той самий. */
+export function EnsureTime({ children }: { children: ReactNode }) {
+  return useContext(TimeContext) ? children : <TimeProvider>{children}</TimeProvider>;
+}
+
 function useTimeContext(): TimeContextValue {
   const ctx = useContext(TimeContext);
   if (!ctx) throw new Error('useNow/useTimeSource: потрібен <TimeProvider>');

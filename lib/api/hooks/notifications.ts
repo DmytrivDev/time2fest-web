@@ -55,6 +55,12 @@ export function useUnreadNotifCount(): number {
   return useMemo(() => items.reduce((n, x) => n + (x.read ? 0 : 1), 0), [items]);
 }
 
+/** Непрочитані про паспорт (штампи): їхній лічильник - на кружечку паспорта, решта - на дзвіночку (власник 28.12.2026). */
+export function useUnreadPassportIds(): readonly string[] {
+  const { items } = useNotifications();
+  return useMemo(() => items.filter((x) => !x.read && x.kind === 'stamp').map((x) => x.id), [items]);
+}
+
 export interface NotifSettingsView {
   status: ResourceStatus;
   /** До завантаження — типові (усе ввімкнено), як і в новому сховищі. */
@@ -83,6 +89,7 @@ export const notifActions = {
   /** «Спробувати ще» після помилки завантаження. */
   reload: () => notifInbox.refresh(),
   markRead: (id: string) => markRead({ ids: [id] }),
+  markManyRead: (ids: string[]) => markRead({ ids }),
   markAllRead: () => markRead('all'),
   setEnabled: (enabled: boolean) => updateSettings({ enabled }),
   setKind: (kind: NotifSwitch, on: boolean) => updateSettings({ kinds: { [kind]: on } }),

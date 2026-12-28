@@ -4,6 +4,7 @@
  * Головна мовного дерева — головна «до свята» (`components/prefest`, затверджений дизайн `home-prefest`) з правками
  * плану передстартового сайту (розділ 9) і рішень власника 2026-11-18. Шапка й підвал — мовного дерева.
  */
+import type { ReactNode } from 'react';
 import { HomeSections } from '@/components/home/HomeSections';
 import { PrefestHero } from '@/components/prefest/PrefestHero';
 import { PrefestMap } from '@/components/prefest/PrefestMap';
@@ -18,13 +19,13 @@ function SiteMap() {
   return <PrefestMap extra={useSiteMapPrefest()} />;
 }
 
-export function HomePage({ site }: { site: SiteData }) {
+export function HomePage({ site, games }: { site: SiteData; games: ReactNode }) {
   const pass = localeHref(site.locale, PAGES.pass);
   return (
     <SiteShell site={site} current="home" page="S-PL-HOME" overlay>
       {/* Перший екран: питання й кнопки пасу замість календаря й розкладу (рішення власника 2026-12-09). */}
       <PrefestHero className={s.heroFit} passCta={{ buyHref: `${pass}#buy`, perksHref: `${pass}#perks` }} />
-      <HomeSections map={<SiteMap />} />
+      <HomeSections map={<SiteMap />} games={games} />
     </SiteShell>
   );
 }

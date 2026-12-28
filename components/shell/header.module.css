@@ -124,19 +124,31 @@
   order: -1;
 }
 .schedule {
+  order: -3;
+}
+.passport {
   order: -2;
+}
+/* «Мій графік» і паспорт - у кружечках (власник 27-28.12.2026); розмір - як аватар поруч. На телефоні кружечки щільніше:
+   ціль дотику 38 × 44, інакше п'ять кнопок не вміщаються на 360. */
+.ring {
+  width: 38px;
   color: var(--color-text);
 }
-/* «Мій графік» - у кружечку (власник 2026-12-27); розмір - як аватар поруч, ціль дотику лишається 44. */
-.schedule::before {
+.ring::before {
   position: absolute;
-  inset: 5px;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-full);
   content: '';
+  transform: translate(-50%, -50%);
 }
-.schedule:hover::before,
-.schedule[aria-current='page']::before {
+.ring:hover::before,
+.ring[aria-current='page']::before {
   border-color: var(--color-text);
 }
 .signIn {
@@ -156,6 +168,16 @@
   width: var(--spacing-touch-min);
   padding: 0;
   color: var(--color-text);
+}
+/* Вузькі телефони: логотип поступається місцем кнопкам. */
+@media (max-width: 374.98px) {
+  .logo {
+    min-width: 0;
+  }
+  .logo img {
+    width: 100%;
+    max-width: 112px;
+  }
 }
 /* Лічильник виступає праворуч — після дзвіночка з лічильником +10 px до наступного. */
 .bellOn {
@@ -269,8 +291,12 @@
     background: var(--color-border);
   }
   .account,
-  .schedule {
+  .schedule,
+  .passport {
     order: 0;
+  }
+  .ring {
+    width: var(--spacing-touch-min);
   }
   .bell {
     height: 40px;
@@ -390,7 +416,7 @@
     transition: transform 700ms ease-in-out;
   }
   /* Місце - вмісту свята. */
-  .header[data-celebration] .schedule {
+  .header[data-celebration] .ring {
     display: none;
   }
   .header[data-celebration] .menu {

@@ -2,9 +2,11 @@
 
 /**
  * Блоки головної - один порядок на обидва статуси (рішення власника 2026-12-24): розклад, «Що таке Time2Fest», «Коли Новий
- * рік прийде до тебе?», мапа, «Пройдися святом», пас, «Як зустрічають Новий рік у світі», «Коротко про головне».
- * До свята над ними перший екран з відліком, на свято - ефір. На свято лишаються мапа, «Пройдися святом», пас і питання:
- * розклад уже є в «Зараз і далі», решта - лише до свята. `map` - мапа статусу; `frame` - чим обгорнути блок (на свято).
+ * рік прийде до тебе?», мапа, одразу під нею пас, тоді ігри, «Пройдися святом» (власник 28.12.2026), «Як зустрічають
+ * Новий рік у світі», «Коротко про головне».
+ * До свята над ними перший екран з відліком, на свято - ефір. На свято лишаються мапа, пас, ігри, «Пройдися святом» і питання:
+ * розклад уже є в «Зараз і далі», решта - лише до свята. `map` - мапа статусу; `games` - блок ігор, намальований на сервері;
+ * `frame` - чим обгорнути блок (на свято).
  */
 import { Fragment, type ReactNode } from 'react';
 import { NightWalk } from '@/components/prefest/NightWalk';
@@ -16,23 +18,23 @@ import { PREFEST } from '@/lib/site/status';
 const Before = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('./HomeSections.prefest') as typeof import('./HomeSections.prefest')) : null;
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-const ORDER = ['schedule', 'what', 'mine', 'map', 'night', 'pass', 'countries', 'faq'] as const;
+const ORDER = ['schedule', 'what', 'mine', 'map', 'pass', 'games', 'night', 'countries', 'faq'] as const;
 export type HomeSection = (typeof ORDER)[number];
 const ONLY_BEFORE: ReadonlySet<HomeSection> = new Set(['schedule', 'what', 'mine', 'countries']);
 
 /** Блоки головної в цьому статусі. */
 export const HOME_SECTIONS: readonly HomeSection[] = ORDER.filter((name) => PREFEST || !ONLY_BEFORE.has(name));
 
-export function HomeSections({ map, frame = (_, block) => block }: { map: ReactNode; frame?: (name: HomeSection, block: ReactNode) => ReactNode }) {
+export function HomeSections({ map, games, frame = (_, block) => block }: { map: ReactNode; games: ReactNode; frame?: (name: HomeSection, block: ReactNode) => ReactNode }) {
   const blocks: Record<HomeSection, ReactNode> = {
     schedule: Before ? <Before.Schedule /> : null,
     // Ролик - одразу під розкладом, якомога вище (рішення власника 2026-12-07).
     what: Before ? <Before.WhatIs /> : null,
     mine: Before ? <Before.MyMidnight /> : null,
     map,
-    night: <NightWalk />,
-    // Пас - над «Як зустрічають Новий рік у світі» (рішення власника 2026-11-18).
     pass: <PassBlock />,
+    games,
+    night: <NightWalk />,
     countries: Before ? <Before.CountryCards /> : null,
     faq: <PrefestFaq />,
   };

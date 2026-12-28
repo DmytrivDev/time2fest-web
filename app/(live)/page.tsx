@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { HomeGames } from '@/components/home/HomeGames';
 import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
@@ -19,8 +20,8 @@ export default function HomePage() {
   return (
     <>
       <SiteJsonLd page="home" />
-      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} /> : null}
-      {Live ? <Live festive={FULL_SITE_BUILD ? siteData(SITE_LOCALE) : null} /> : null}
+      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} games={<HomeGames />} /> : null}
+      {Live ? <Live festive={FULL_SITE_BUILD ? siteData(SITE_LOCALE) : null} games={FULL_SITE_BUILD ? <HomeGames /> : null} /> : null}
     </>
   );
 }

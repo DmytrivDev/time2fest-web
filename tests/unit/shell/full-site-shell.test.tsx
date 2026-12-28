@@ -4,7 +4,7 @@
  * У vitest `FULL_SITE_BUILD` = true (ні демо, ні передстарт) — тут перевіряється саме повний сайт.
  */
 import { readFileSync } from 'node:fs';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it } from 'vitest';
 import siteJson from '@/data/prelaunch/site.json';
@@ -13,6 +13,10 @@ import { fullGeometry, MIN_BAR_COLUMN, SITE_BAR_STYLE } from '@/components/legal
 import { PassShell } from '@/components/pass/PassShell';
 import { Footer } from '@/components/shell/Footer';
 import { Header, PRICING_HREF } from '@/components/shell/Header';
+import { PageFrame } from '@/components/shell/PageFrame';
+import { DEFAULT_NOTIF_SETTINGS, type Notif } from '@/lib/api/contracts/notifications';
+import { ok } from '@/lib/api/result';
+import { setServicesForTest } from '@/lib/api/services';
 import { MenuBody } from '@/components/shell/Menu';
 import { StaticShell } from '@/components/shell/StaticShell';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
@@ -27,6 +31,17 @@ function wrap(ui: React.ReactNode) {
   );
 }
 
+/** Сповіщення «з сервера» на час тесту. */
+const inbox = (items: Notif[]) =>
+  setServicesForTest({
+    notifications: {
+      list: async () => ok(items),
+      subscribe: () => () => undefined,
+      markRead: async () => ok(undefined),
+      getSettings: async () => ok(DEFAULT_NOTIF_SETTINGS),
+      updateSettings: async () => ok(DEFAULT_NOTIF_SETTINGS),
+    },
+  });
 const banner = () => document.querySelector<HTMLElement>('[data-cookie-banner]');
 
 beforeEach(() => {
@@ -38,10 +53,10 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     expect(FULL_SITE_BUILD).toBe(true);
   });
 
-  it('шапка: «Головна · Країни · Ціни» текстами time2fest.com, без «Про нас» і «Сказати тост»', () => {
+  it('шапка: «Головна · Країни · Ігри · Ціни» текстами time2fest.com, без «Про нас» і «Сказати тост»', () => {
     wrap(<Header toast />);
     const nav = screen.getByRole('navigation', { name: 'Головне меню' });
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ціни']);
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Ціни']);
     expect(within(nav).getByRole('link', { name: 'Ціни' }).getAttribute('href')).toMatch(/^\/pricing\/?$/);
     expect(PRICING_HREF).toBe('/pricing/');
     expect(screen.queryByText('Про нас')).toBeNull();
@@ -53,10 +68,38 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     const { unmount } = wrap(<Header user={{ name: 'Олена' }} hasPass />);
     const icon = screen.getByRole('link', { name: 'Мій графік' });
     expect(icon.getAttribute('href')).toMatch(/^\/schedule\/?$/);
-    expect(icon.nextElementSibling?.hasAttribute('data-header-account')).toBe(true);
+    // Далі кружечок паспорта (власник 28.12.2026), тоді аватар.
+    const passport = icon.nextElementSibling!;
+    expect(passport.getAttribute('data-action')).toBe('header-passport');
+    expect(passport.nextElementSibling?.hasAttribute('data-header-account')).toBe(true);
     unmount();
     wrap(<Header user={{ name: 'Олена' }} />);
     expect(screen.queryByRole('link', { name: 'Мій графік' })).toBeNull();
+  });
+
+  it('шапка: паспорт є в усіх; нові штампи рахує він, а не дзвіночок (власник 28.12.2026)', async () => {
+    const one = (id: string, kind: 'stamp' | 'pay') => ({ id, kind, read: false, createdAt: 1, href: '/', season: '2026-27', params: {} }) as never;
+    const restore = inbox([one('a', 'stamp'), one('b', 'stamp'), one('c', 'pay')]);
+    wrap(<Header />);
+    expect((await screen.findByRole('link', { name: 'Мій паспорт: 2' })).getAttribute('href')).toMatch(/^\/passport\/?$/);
+    expect(screen.getByRole('button', { name: 'Сповіщення, 1 нове' })).toBeTruthy();
+    restore();
+  });
+
+  it('дзвіночок на сторінці без `TimeProvider` (документи, ігри, 404) відкриває список, а не валить сторінку (28.12.2026)', async () => {
+    const item = { id: 'p', kind: 'pay', read: false, createdAt: Date.now() - 120_000, href: '/account/', season: '2026-27', params: { change: 'paid', orderId: 'x' } } as never;
+    const restore = inbox([item]);
+    render(
+      <NextIntlClientProvider locale="uk" messages={messages as never}>
+        <PageFrame>
+          <main>правила</main>
+        </PageFrame>
+      </NextIntlClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Сповіщення/ }));
+    await waitFor(() => expect(document.querySelector('[role="dialog"] [data-notif="pay"]')).not.toBeNull());
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    restore();
   });
 
   it('меню: мови вгорі, «Сайт» = Головна, Країни, Ігри, Новорічний пас, Ціни; соцмережі внизу; без «Про нас»', () => {

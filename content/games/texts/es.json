@@ -5,6 +5,7 @@
     "note": "No hace falta iniciar sesión. Tus ajustes y mejores resultados se quedan en este navegador.",
     "play": "Jugar"
   },
+  "home": { "titleLive": "¿Esperas la próxima medianoche?", "titleBefore": "¿Esperas el Año Nuevo?", "intro": "Juega a uno de nuestros juegos sobre el mundo. No hace falta iniciar sesión.", "all": "Todos los juegos" },
   "names": { "scene": "Adivina la escena", "order": "Ordena por Año Nuevo", "temperature": "Adivina la temperatura", "weather": "Adivina el tiempo" },
   "about": {
     "scene": "Una escena dibujada de algún lugar del mundo. ¿Qué país es?",
