@@ -53,9 +53,10 @@ function rank(names: readonly string[], q: string): number | null {
 export function search(rows: readonly SearchRow[], query: string): GameUnit[] {
   const q = fold(query);
   if (!q) return rows.map((r) => r.unit);
-  return rows
-    .map((row, i) => ({ row, i, r: rank(row.names, q) }))
-    .filter((x): x is typeof x & { r: number } => x.r !== null)
+  const found = rows.map((row, i) => ({ row, i, r: rank(row.names, q) })).filter((x): x is typeof x & { r: number } => x.r !== null);
+  // Збіг усередині слова - лише коли кращого немає: «пол» - це Польща, а не Лівія (Триполі) чи США (Сполучені).
+  const whole = found.filter((x) => x.r < 2);
+  return (whole.length ? whole : found)
     .sort((a, b) => a.r - b.r || a.i - b.i)
     .map((x) => x.row.unit);
 }

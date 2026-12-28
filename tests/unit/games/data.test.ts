@@ -66,6 +66,8 @@ describe('пошук одиниці', () => {
   it('порожній запит - увесь список за абеткою; нісенітниця - нічого', () => {
     expect(search(rows, ' ')).toHaveLength(units.length);
     expect(search(rows, 'qqqq')).toEqual([]);
+    // Збіг усередині слова не засмічує список: «пол» - не Лівія (Триполі) й не США (Сполучені).
+    expect([...new Set(search(rows, 'пол').map((u) => u.iso))]).toEqual(['PL', 'PF']);
     expect(fold('Їжак')).toBe('їжак');
   });
 });

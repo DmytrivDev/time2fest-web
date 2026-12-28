@@ -134,6 +134,12 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
   };
 
   const levelName = (l: Level) => t(`levels.${l}`);
+  /** На телефоні налаштування відкриваються під краєм екрана: коли розгорнулись, підводимо їх у видиму частину. */
+  const toggleSettings = () => {
+    setOpen(!open);
+    if (!open) window.setTimeout(() => document.getElementById(settingsId)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 350);
+  };
+
   const best = inBrowser && phase === 'welcome' ? readBest(bestKey(game, settings)) : null;
   const title = (small?: boolean) => <h1 className={small ? s.smallTitle : s.title}>{names(game)}</h1>;
   const round = run?.rounds[run.round];
@@ -165,7 +171,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
               <Button variant="coral" size="lg" onClick={() => void start()} loading={phase === 'loading'}>
                 {t('start')}
               </Button>
-              <Button variant="secondary" size="lg" aria-expanded={open} aria-controls={settingsId} onClick={() => setOpen(!open)}>
+              <Button variant="secondary" size="lg" aria-expanded={open} aria-controls={settingsId} onClick={toggleSettings}>
                 {t(open ? 'hide' : 'change')}
               </Button>
             </div>
