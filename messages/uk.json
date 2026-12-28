@@ -555,6 +555,8 @@
     "mainLiveLead": "Головне святкування",
     "mainLiveTail": "почалось · Перемкнути",
     "mainLiveSwitch": "Перемкнути",
+    "airMeets": "{place} {many, select, yes {зустрічають} other {зустрічає}} Новий рік",
+    "liveNowTitle": "Уже наживо",
     "mainLiveAnnounce": "{place}: головне святкування почалось. Перемкнути можна в рядку під відео",
     "autoSwitchPrompt": "{place}: північ за 5 хв — перемкнути?",
     "switchNow": "Перемкнути",
@@ -602,9 +604,9 @@
       "exitFullscreen": "Вийти з повного екрана",
       "countdownSpokenDays": "{d, plural, one {# день} few {# дні} many {# днів} other {# дня}} {h, plural, one {# година} few {# години} many {# годин} other {# години}} {m, plural, one {# хвилина} few {# хвилини} many {# хвилин} other {# хвилини}} {s, plural, one {# секунда} few {# секунди} many {# секунд} other {# секунди}}",
       "captionHeldShort": "Сцена відліку Time2Fest",
-      "captionHeld": "Сцена відліку Time2Fest · трансляція - за {min} хв до півночі",
-      "noStreamNoteHeld": "сцена відліку · трансляція - за {min} хв до півночі",
-      "heldNote": "Трансляція увімкнеться тут за {min} хв до півночі"
+      "captionHeld": "Сцена відліку Time2Fest · трансляція - ближче до півночі",
+      "noStreamNoteHeld": "сцена відліку · трансляція - ближче до півночі",
+      "heldNote": "Трансляція увімкнеться тут сама ближче до півночі"
     },
     "timerUntil": "до півночі",
     "timerUntilNext": "до наступної півночі",
@@ -632,6 +634,7 @@
       "liveKind": "Наживо · {kind}",
       "groupMain": "Основні трансляції",
       "groupExtra": "Додаткові трансляції",
+      "groupAhead": "Ще чекають на північ",
       "groupScenes": "Сцени відліку",
       "sceneTitle": "{place} · сцена відліку"
     },

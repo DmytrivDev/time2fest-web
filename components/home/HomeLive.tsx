@@ -62,6 +62,8 @@ import { festProgress, nowNextItems, scheduleNow } from '@/lib/live/homeData';
 import { isMainLive, mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
 import { isSceneId } from '@/lib/live/sceneId';
 import { leadingSource } from '@/lib/live/sourceRank';
+import { airMeets, pluralPlace } from '@/lib/live/airHint';
+import { captionPhase } from '@time2fest/rules/time';
 import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { useBroadcast } from '@/lib/player/BroadcastController';
@@ -220,6 +222,13 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
     [watch, sceneEvent, ownMainId],
   );
   const mainPlace = ownMain ? scene?.city?.name.uk : current?.city?.name.uk;
+  // Людина чекає на свято, яке ще попереду (обрала Нью-Йорк, а ефір — у Лондоні): підпис, відлік і назва — обраного місця.
+  const away = watching && current && watching.event.midnightMs !== current.event.midnightMs ? watching : null;
+  const awayPhase = away ? captionPhase(now, away.event, 'broadcast', null) : null;
+  const airHint =
+    away && current && air?.handoverAt != null && airMeets(current.event.midnightMs, away.event.midnightMs, air.handoverAt, now)
+      ? { place: current.city?.name.uk ?? current.country?.name.uk ?? '', many: pluralPlace(current.event.cityId), onSwitch: () => watch(null) }
+      : null;
   const city = current?.city?.name.uk;
   const { items, progress, zoneLabel } = useNowNextData(now);
   const { mapModel, people } = useMapData();
@@ -278,9 +287,9 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
       <PlayerBlock
         mode="broadcast"
         ready={ready}
-        phase={phase}
-        current={scene ?? current}
-        next={next}
+        phase={awayPhase ?? phase}
+        current={scene ?? away ?? current}
+        next={away ? null : next}
         airView={scene ? 'countdown-scene' : air?.view}
         onStayHere={stayHere}
         onToggleSchedule={passWindows.requestSchedule}
@@ -295,6 +304,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
         belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive && mainPlace ? { place: mainPlace, onSwitch: backToAir } : null}
+        airHint={airHint}
       />
 
       {chatColumn ? (

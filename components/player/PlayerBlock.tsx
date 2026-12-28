@@ -59,7 +59,9 @@ import { FacebookConsentCard } from './FacebookConsentCard';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { useNow } from '@/lib/time/TimeProvider';
 import { farAhead, sceneStatusOf, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
+import { LiveNow, type LiveNowProps } from './LiveNow';
 import { PlayerSlot } from './PlayerSlot';
+import type { AirHint } from '@/components/live/Caption';
 import { ownCityOf, streamTitleOf } from '@/lib/live/streamTitle';
 
 export type VideoAreaKind = 'video' | 'facebook' | 'loading' | 'countdown-scene' | 'expected-scene' | 'facebook-consent' | 'waiting';
@@ -130,6 +132,10 @@ export interface PlayerBlockProps {
   onWatchLive?: () => void;
   /** «Головне святкування почалось · Перемкнути» (2026-11-13): місто головного святкування й перемикання на нього. */
   mainLive?: { place: string; onSwitch(): void } | null;
+  /** Головна: «Лондон зустрічає Новий рік · Перемкнути», поки людина дивиться обране нею місце (2026-12-28, `lib/live/airHint`). */
+  airHint?: AirHint | null;
+  /** Сторінка країни: «Уже наживо» — трансляції країни, що йдуть, поки на екрані сцена (2026-12-28). */
+  liveNow?: LiveNowProps | null;
   /** Рядки під назвою місця в сцені відліку (SPEC-24 AC-14, частина штату в сусідньому поясі). */
   placeNotes?: string[];
   className?: string;
@@ -182,6 +188,7 @@ function VideoFallback({
   remote = false,
   sound,
   nextMidnightMs,
+  aside,
 }: {
   kind: VideoAreaKind;
   current: AirPlace | null;
@@ -195,6 +202,8 @@ function VideoFallback({
   sound?: SceneSoundControl;
   /** Ефір понад 5 хв після півночі: відлік сцени - до наступної півночі. */
   nextMidnightMs?: number;
+  /** Поверх сцени праворуч унизу: «Уже наживо». */
+  aside?: ReactNode;
 }) {
   const setConsent = useGuestStore((s) => s.setConsent);
   const minute = useNow({ granularity: 'minute' });
@@ -246,7 +255,7 @@ function VideoFallback({
   const kit = kitSceneProps(eventKitScene(current.event.id), '100vw', { framed: true });
   // Токіо (джерело в даних «очікується», `expected-scene`) - так само, як Бразилія: до першої півночі сезону сцена без
   // джерела й «очікується» однакові - підпис за статусом, а не «трансляції тут немає» + «почнеться сама» (2026-12-22).
-  // Трансляція вже йде, а до півночі понад 30 хв - `held`: «трансляція - за 30 хв до півночі» (2026-12-25).
+  // Трансляція вже йде, а її час ще не настав - `held`: «трансляція - ближче до півночі» (`lib/player/sceneAhead`).
   const preStatus = sceneStatusOf(kind, current.event, chains.get(current.event.id), minute, { countdownMode });
   return (
     <div data-video-area={kind} className="size-full">
@@ -265,6 +274,7 @@ function VideoFallback({
         pending
         {...(sound ? { sound } : {})}
         {...(nextMidnightMs ? { nextMidnightMs } : {})}
+        {...(aside ? { aside } : {})}
       />
     </div>
   );
@@ -350,6 +360,8 @@ export function PlayerBlock({
   belowBar,
   onWatchLive,
   mainLive,
+  airHint = null,
+  liveNow = null,
   placeNotes,
   className,
 }: PlayerBlockProps) {
@@ -365,7 +377,7 @@ export function PlayerBlock({
   // Людина обрала сцену відліку в списку — підпис сцени той самий, що в режимі «Відлік».
   const pinnedScene = !!playerState?.scene;
   // Facebook стану не віддає: там «Наживо» — за даними сервера (інакше джерела не було б у плеєрі).
-  const liveNow = area.kind === 'facebook' || (area.kind === 'video' && (!FULL_SITE_BUILD || playerStatus === undefined || playerStatus === 'playing'));
+  const videoLive = area.kind === 'facebook' || (area.kind === 'video' && (!FULL_SITE_BUILD || playerStatus === undefined || playerStatus === 'playing'));
   const switched = switchedProp ?? area.switched;
   const chain = useStreamChain(current?.event.id);
   const verified = (area.kind === 'video' || area.kind === 'facebook') && !!chain?.sources.some((s) => s.verified);
@@ -416,6 +428,10 @@ export function PlayerBlock({
   // «Головне святкування почалось · Перемкнути»: в останні 60 с до півночі рядок належить підказці про штамп.
   const notice = mainLive && !hintCountry ? mainLive : null;
   const announce = useAnnounce();
+  const airText = airHint ? t('airMeets', { place: airHint.place, many: airHint.many ? 'yes' : 'no' }) : null;
+  useEffect(() => {
+    if (airText !== null) announce(airText);
+  }, [airText, announce]);
   const noticePlace = notice ? notice.place : null;
   useEffect(() => {
     if (noticePlace !== null) announce(t('mainLiveAnnounce', { place: noticePlace }));
@@ -426,8 +442,10 @@ export function PlayerBlock({
       <PlayerSlot
         id="main"
         under={FULL_SITE_BUILD ? mode === 'remote' ? <SceneUnder eventId={current?.event.id} /> : <VideoLoading /> : undefined}
-        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} {...(remote ? { sound: sceneSound } : {})} {...(next && (r1?.kind === 'next-midnight' || r1?.kind === 'handover') ? { nextMidnightMs: next.event.midnightMs } : {})} />}
+        fallback={<VideoFallback kind={area.kind} current={current} countdownMode={!!countdownMode?.countdown || pinnedScene} waiting={area.waiting} onWatchLive={onWatchLive} placeNotes={placeNotes} remote={mode === 'remote'} {...(remote ? { sound: sceneSound } : {})} {...(liveNow && !dock ? { aside: <LiveNow {...liveNow} variant="scene" /> } : {})} {...(next && (r1?.kind === 'next-midnight' || r1?.kind === 'handover') ? { nextMidnightMs: next.event.midnightMs } : {})} />}
       />
+      {/* Телефон: «Уже наживо» — рядком під сценою. Стоїть, доки сайт тримає сцену, і в «Відео», і в «Відлік»: перемикач не стрибає. */}
+      {liveNow && dock ? <LiveNow {...liveNow} variant="row" /> : null}
       {/* Сцена відліку сама показує місто й відлік: смуга під плеєром («Кірітіматі · до півночі 8:20:02») їх лише
           повторювала б (телефон, 2026-12-22; на time2fest.com її на сцені немає). Звук сцени тоді - у ряді дій. */}
       {dock && !sceneNoBar ? (
@@ -437,7 +455,7 @@ export function PlayerBlock({
               phase={phase}
               current={place}
               next={nextPlace}
-              live={liveNow}
+              live={videoLive}
               timeZone={timeZone}
               mode={mode}
               variant="bar"
@@ -470,7 +488,7 @@ export function PlayerBlock({
               phase={phase}
               current={place ?? { midnightMs: current.event.midnightMs, city: current.city, country: current.country, href: current.href }}
               next={next ? { midnightMs: next.event.midnightMs, city: next.city, country: next.country, href: next.href } : null}
-              live={liveNow}
+              live={videoLive}
               verified={verified}
               timeZone={timeZone}
               titleId={titleId}
@@ -479,6 +497,7 @@ export function PlayerBlock({
               stampHint={hintCountry}
               notice={notice}
               aside={captionAside}
+              airHint={airHint}
               onShare={bar ? undefined : share}
               shareInTitle={mode === 'remote'}
               titleReserve={titleReserve}

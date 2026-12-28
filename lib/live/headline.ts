@@ -1,6 +1,6 @@
 /**
  * Шість головних місць ночі (рішення власника 2026-12-25): їхня справжня трансляція святкування стає на місце сцени, щойно
- * пішла, а не за 30 хвилин до півночі (`lib/player/sceneAhead`), і в ефірі — не раніше ніж через 10 хвилин після півночі
+ * пішла, а не за годину до півночі (`lib/player/sceneAhead`), і в ефірі — не раніше ніж через 10 хвилин після півночі
  * попереднього поясу (`lib/engine/currentAirEvent`). Запас — цілодобове ТБ і вебкамери — чекає 30 хвилин і тут.
  */
 import { HEADLINE_EVENTS } from '@time2fest/rules/schedule';
@@ -18,7 +18,7 @@ export { HEADLINE_EVENTS };
 export const HEADLINE_AIR_AFTER = 10 * 60_000;
 
 /** Святкування, що йде зараз: не запас (`order` ≥ 500), не цілодобова пряма й не Facebook (він завжди останній, перед сценою). */
-function celebrates(s: StreamSource, now: Ms): boolean {
+export function celebrates(s: StreamSource, now: Ms): boolean {
   return sourceTier(s) === 'celebration' && !s.alwaysOn && s.platform !== 'facebook' && sourceStatus(s, now) === 'live';
 }
 
@@ -38,6 +38,10 @@ export function placeSourceId(chain: StreamChain | undefined, now: Ms, fallback:
   const runs = (s: StreamSource | null | undefined): s is StreamSource => !!s && isPlayable(s, now) && !awaitsStart(s, now);
   const main = leadingSource(chain, now);
   if (runs(main)) return main.id;
-  if (isSceneId(fallback) || runs(chain?.sources.find((s) => s.id === fallback))) return fallback;
-  return firstPlayableSource(chain, now)?.id ?? fallback;
+  if (isSceneId(fallback)) return fallback;
+  const own = chain?.sources.find((s) => s.id === fallback);
+  const best = firstPlayableSource(chain, now);
+  // Вебкамера — лише коли немає нічого кращого (власник 2026-12-28): телеефір того самого місця старший.
+  const better = !!own && !!best && sourceTier(own) === 'webcam' && sourceTier(best) !== 'webcam';
+  return runs(own) && !better ? fallback : (best?.id ?? fallback);
 }

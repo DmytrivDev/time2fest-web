@@ -26,6 +26,7 @@ import { cityOf } from '@/lib/live/cityOf';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneIdOf, isSceneId } from '@/lib/live/sceneId';
 import { sceneRowsForMidnight } from '@/lib/live/sceneRows';
+import { HEADLINE_EVENTS } from '@/lib/live/headline';
 import { sourceGroup } from '@/lib/live/sourceRank';
 import { STREAM_TYPE_KEY } from '@/lib/live/streamType';
 import { thumbOf } from '@/lib/live/thumb';
@@ -56,6 +57,22 @@ export function liveRowsForMidnight(data: Dataset, midnightMs: Ms, now: Ms): Str
   return streamRows(data, events, now).filter((r) => r.status === 'live');
 }
 
+/** Скільки місць наступних півночей показує список головної. */
+const AHEAD_MAX = 10;
+
+/**
+ * Головна (власник 2026-12-28): хто чекає на Нью-Йорк, вмикає його заздалегідь. Місця наступних півночей, де вже йде трансляція, —
+ * по одній на місто: спершу шість головних місць, далі за часом півночі.
+ */
+export function liveRowsAhead(data: Dataset, midnightMs: Ms, now: Ms): StreamRowData[] {
+  const events = data.events.filter((e) => e.midnightMs > midnightMs);
+  const seen = new Set<string>();
+  return streamRows(data, events, now)
+    .filter((r) => r.status === 'live' && sourceGroup({ id: r.id }, data.chainsByEventId.get(r.eventId), now) === 'main' && !seen.has(r.eventId) && !!seen.add(r.eventId))
+    .sort((a, b) => Number(HEADLINE_EVENTS.has(b.eventId)) - Number(HEADLINE_EVENTS.has(a.eventId)) || a.midnightMs - b.midnightMs)
+    .slice(0, AHEAD_MAX);
+}
+
 export { thumbOf };
 
 const SCENE_ROW: CSSProperties = { display: 'flex', alignItems: 'center', paddingInlineEnd: 4 };
@@ -84,6 +101,8 @@ export interface StreamPickerProps {
   replacing?: boolean;
   /** Що вже у вікнах кімнати (`takenIds`): рядки видно, але вони неактивні, з позначкою «У кімнаті». */
   taken?: ReadonlySet<string>;
+  /** Головна: ще й місця наступних півночей (`liveRowsAhead`). */
+  ahead?: boolean;
 }
 
 export function StreamPicker({
@@ -97,6 +116,7 @@ export function StreamPicker({
   currentId: givenCurrent,
   replacing = false,
   taken,
+  ahead = false,
 }: StreamPickerProps) {
   const t = useTranslations('player.picker');
   const tType = useTranslations('liveCards.eventCard.type');
@@ -137,6 +157,7 @@ export function StreamPicker({
       scenes: sceneRowsForMidnight(data, midnightMs, countryIso).filter((r) => !inMine.has(r.id)),
     };
   }, [rows, data, now, midnightMs, countryIso, mine]);
+  const aheadRows = useMemo(() => (ahead && FULL_SITE_BUILD && now > 0 ? liveRowsAhead(data, midnightMs, now) : []), [ahead, data, midnightMs, now]);
   const playing = usePlayingTarget();
 
   const tStreams = useTranslations('country.streams');
@@ -356,6 +377,7 @@ export function StreamPicker({
     const parts = [
       { id: 'main', label: t('groupMain'), items: groups.main, render: list },
       { id: 'extra', label: t('groupExtra'), items: groups.extra, render: list },
+      { id: 'ahead', label: t('groupAhead'), items: aheadRows, render: list },
       { id: 'scenes', label: t('groupScenes'), items: groups.scenes, render: sceneList },
     ].filter((g) => g.items.length > 0);
     return (

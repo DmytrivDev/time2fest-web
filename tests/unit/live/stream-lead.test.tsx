@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /**
- * Коли трансляція стає на місце сцени (рішення власника 2026-12-25): за 30 хв до півночі місця; святкування шести головних
+ * Коли трансляція стає на місце сцени (рішення власника 2026-12-28): святкування — за 60 хв до півночі місця, телеефір — за 30,
+ * вебкамера — за 10 і лише коли кращого немає; святкування шести головних
  * місць — щойно пішло (на головній і в режимі вечірки не раніше +10 хв після півночі попереднього поясу); вибір людини —
  * завжди як обрано. Чотири поверхні: головна, сторінка країни, кімната, режим вечірки.
  */
@@ -12,6 +13,7 @@ import type { StreamChain, StreamSource } from '@/lib/data/types';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 import { TimeProvider } from '@/lib/time/TimeProvider';
+import { airMeets } from '@/lib/live/airHint';
 import { TimeMachine } from '@/lib/time/timeMachine';
 import { messages, stubBrowserApis } from '../us1/render';
 
@@ -52,6 +54,7 @@ const ev = (id: string) => data.eventsById.get(id)!;
 const src = (id: string, p: Partial<StreamSource> = {}): StreamSource =>
   ({ id, platform: 'youtube', videoId: id, url: '', kind: 'main', title: { uk: id }, order: 0, status: 'live', embeddable: true, isLive: true, ...p }) as StreamSource;
 const CAM = { kind: 'webcam', order: 1000 } as const;
+const TV = { kind: 'tv', order: 500 } as const;
 const setChains = (map: Record<string, StreamSource[]>) => {
   h.chains = new Map(Object.entries(map).map(([eventId, sources]) => [eventId, { eventId, sources } as StreamChain]));
 };
@@ -131,21 +134,45 @@ describe.each([
 ])('%s: звичайне місце (Бангкок)', (_n, kind, path) => {
   beforeEach(() => {
     h.path = path;
-    setChains({ [BKK]: [src('main'), src('cam', CAM)] });
+    setChains({ [BKK]: [src('tv', TV), src('cam', CAM)] });
   });
 
-  it('T-31 — сцена, відео не вантажиться; T-30 і T-29 — трансляція', async () => {
+  it('телеефір: T-31 — сцена, відео не вантажиться; T-30 і T-29 — трансляція', async () => {
     const r = mount(kind, T - 31 * MIN);
     await waitFor(() => expect(shown()).toBe('scene'));
     expect(p.player.eventId).toBe(BKK);
-    expect(p.player.heldSourceId).toBe('main');
+    expect(p.player.heldSourceId).toBe('tv');
     expect(h.created).toBe(0);
     r.go(T - 30 * MIN);
-    await waitFor(() => expect(shown()).toBe('main'));
+    await waitFor(() => expect(shown()).toBe('tv'));
     r.go(T - 29 * MIN);
     await waitFor(() => expect(h.created).toBe(1));
-    expect(shown()).toBe('main');
+    expect(shown()).toBe('tv');
     expect(h.unmuted).toBe(0); // без звуку, поки людина не вмикала
+  });
+
+  it('вебкамера: T-11 — сцена, T-10 — вона; святкування з’явилось — воно замінює і камеру, і телеефір', async () => {
+    setChains({ [BKK]: [src('cam', CAM)] });
+    const r = mount(kind, T - 11 * MIN);
+    await waitFor(() => expect(shown()).toBe('scene'));
+    r.go(T - 10 * MIN);
+    await waitFor(() => expect(shown()).toBe('cam'));
+    setChains({ [BKK]: [src('tv', TV), src('cam', CAM)] });
+    r.go(T - 9 * MIN);
+    await waitFor(() => expect(shown()).toBe('tv'));
+    setChains({ [BKK]: [src('main'), src('tv', TV), src('cam', CAM)] });
+    r.go(T - 8 * MIN);
+    await waitFor(() => expect(shown()).toBe('main'));
+  });
+
+  it('святкування, що ще не почалось, телеефір не тримає: T-29 — телеефір, пішло — воно', async () => {
+    const late = src('main', { status: 'expected', isLive: false, startsAt: new Date(T - 20 * MIN).toISOString() });
+    setChains({ [BKK]: [late, src('tv', TV)] });
+    const r = mount(kind, T - 29 * MIN);
+    await waitFor(() => expect(shown()).toBe('tv'));
+    setChains({ [BKK]: [src('main'), src('tv', TV)] });
+    r.go(T - 19 * MIN);
+    await waitFor(() => expect(shown()).toBe('main'));
   });
 
   it('трансляція з’явилась о T-7 — одразу; відмовила о T-3 — наступна, далі сцена', async () => {
@@ -166,6 +193,7 @@ describe.each([
   it('обрана сцена лишається й після T-30; обрана раніше трансляція грає одразу', async () => {
     const pick = (sourceId: string) =>
       act(() => (kind === 'air' ? p.air!.watch({ eventId: BKK, sourceId }) : p.country!.select({ eventId: BKK, id: sourceId, countryIso: 'TH' } as never)));
+    setChains({ [BKK]: [src('main', TV), src('cam', CAM)] });
     const start = kind === 'air' ? T - 44 * MIN : T - 60 * MIN; // ефір веде місце з T-45
     const r = mount(kind, start);
     await waitFor(() => expect(shown()).toBe('scene'));
@@ -177,6 +205,49 @@ describe.each([
     await waitFor(() => expect(shown()).toBe('scene'));
     pick('main');
     await waitFor(() => expect(shown()).toBe('main'));
+  });
+});
+
+it('сторінка країни, звичайне місце: святкування — о T-60, а не раніше', async () => {
+  h.path = '/countries/thailand';
+  setChains({ [BKK]: [src('main'), src('tv', TV)] });
+  const r = mount('TH', T - 61 * MIN);
+  await waitFor(() => expect(shown()).toBe('scene'));
+  r.go(T - 60 * MIN);
+  await waitFor(() => expect(shown()).toBe('main'));
+});
+
+describe('вибір людини на головній (власник 2026-12-28)', () => {
+  const HK = ev('evt_hong-kong_2027').midnightMs;
+  beforeEach(() => setChains({ [BKK]: [src('bkk')], 'evt_hong-kong_2027': [src('hk')] }));
+  it('чекає на Бангкок — Бангкок грає й через передачу ефіру; його північ минула — знову ефір', async () => {
+    const r = mount('air', HK - 5 * MIN);
+    await waitFor(() => expect(shown()).toBe('hk'));
+    act(() => p.air!.watch({ eventId: BKK, sourceId: 'bkk' }));
+    await waitFor(() => expect(shown()).toBe('bkk'));
+    r.go(HK + 14 * MIN);
+    r.go(T + 14 * MIN);
+    await waitFor(() => expect(p.air!.watching?.event.id).toBe(BKK));
+    expect(shown()).toBe('bkk');
+    r.go(T + 15 * MIN + 1_000);
+    await waitFor(() => expect(p.air!.watching).toBeNull());
+    expect(p.player.eventId).not.toBe(BKK);
+  });
+  it('свято вже минуло — лише до найближчої передачі ефіру', async () => {
+    const r = mount('air', T - 20 * MIN);
+    await waitFor(() => expect(p.player.eventId).toBe(BKK));
+    act(() => p.air!.watch({ eventId: 'evt_hong-kong_2027', sourceId: 'hk' }));
+    await waitFor(() => expect(shown()).toBe('hk'));
+    r.go(T + 15 * MIN + 1_000);
+    await waitFor(() => expect(p.air!.watching).toBeNull());
+  });
+  it('підказка: за 10 хв до півночі ефіру й до передачі, лише для іншої півночі', () => {
+    const out = HK + 15 * MIN;
+    expect(airMeets(HK, T, out, HK - 11 * MIN)).toBe(false);
+    expect(airMeets(HK, T, out, HK - 10 * MIN)).toBe(true);
+    expect(airMeets(HK, T, out, HK + 14 * MIN)).toBe(true);
+    expect(airMeets(HK, T, out, out)).toBe(false);
+    expect(airMeets(HK, HK, out, HK)).toBe(false);
   });
 });
 
@@ -246,8 +317,8 @@ describe('вікно кімнати', () => {
   );
   const state = (c: HTMLElement) => c.querySelector('[data-player-slot]')!.getAttribute('data-player-state');
 
-  it('місце: T-31 — сцена, T-29 — трансляція без звуку; обрана трансляція о T-60 — одразу', async () => {
-    setChains({ [BKK]: [src('main')] });
+  it('місце: T-31 — сцена, T-29 — телеефір без звуку; обрана трансляція о T-60 — одразу', async () => {
+    setChains({ [BKK]: [src('main', TV)] });
     const r = clock(() => <Window auto />, T - 31 * MIN);
     expect(state(r.container)).toBe('fallback');
     await waitFor(() => expect(r.container.querySelector('[data-room-scene]')).not.toBeNull());

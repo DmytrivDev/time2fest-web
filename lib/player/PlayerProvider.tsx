@@ -10,10 +10,10 @@ import { emit } from '@/lib/events/bus';
 import { useNow, useTimeSource } from '@/lib/time/TimeProvider';
 import type { SourceErrorCode } from '@time2fest/contracts';
 import { getService } from '@/lib/api/services';
-import { advanceChain, consentEventFor, facebookSelected, retryStarted, selectPreferred, type ChainCause } from './chain';
+import { advanceChain, consentEventFor, facebookSelected, isPlayable, retryStarted, selectPreferred, type ChainCause } from './chain';
 import type { ChainSelection, PlayerSlotId, PlayerSource, PlayerSourceSwitched } from './types';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { sceneAheadOfEvent } from './sceneAhead';
+import { closedSourceIds, sceneAheadOfEvent } from './sceneAhead';
 import { awaitsStart } from '@/lib/engine/startedFirst';
 import { createStallWatch, type StallWatch } from './stall';
 import { shouldReport } from './sourceErrors';
@@ -173,7 +173,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       .map((s) => (awaitsStart(s, clockNow) ? `${s.id}?` : s.id))
       .join('|');
   }, [chain, clockNow]);
-
+  // Чий час ще не настав (60 / 30 / 10 хв до півночі): сайт сам цього не вмикає; обране людиною — поза межею.
+  const closedKey = chain && !chain.scene && !chain.explicit ? closedSourceIds(chain.eventId, clockNow > 0 ? clockNow : time.now()).join('|') : '';
 
   // Вибір джерела: зміна ланцюжка, згоди, списку недоступних чи початок очікуваного джерела.
   const picked = useMemo<ChainSelection | null>(() => {
@@ -181,10 +182,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!chain) return null;
     if (chain.scene) return SCENE;
     const ctx = { slot: 'main' as const, eventId: chain.eventId, sources: chain.sources, failed, facebookConsent, now: time.now() };
-    return selectPreferred(ctx, chain);
-  }, [chain, failed, facebookConsent, time, startedKey]);
-  // Святковий стан: до півночі місця понад 30 хв — сцена відліку, навіть коли трансляція вже йде (крім святкувань шести
-  // головних місць); відео не вантажимо. Обране людиною показуємо одразу (і трансляцію, і сцену). Під час гідратації
+    if (!FULL_SITE_BUILD || chain.explicit) return selectPreferred(ctx, chain);
+    // Грає найкраще з того, що вже йде й чий час настав; на святкування, що ще не почалось, телеефір не чекає — воно саме
+    // стане на його місце (власник 2026-12-28). Нічого такого — як раніше: заглушка головного чи сцена.
+    const closed = new Set(closedKey.split('|'));
+    const running = chain.sources.filter((s) => !closed.has(s.id) && isPlayable(s, ctx.now));
+    const now = running.length ? selectPreferred({ ...ctx, sources: running }, chain) : null;
+    return now && now.kind !== 'countdown-scene' ? now : selectPreferred(ctx, chain);
+  }, [chain, failed, facebookConsent, time, startedKey, closedKey]);
+  // Святковий стан: час трансляції ще не настав (`lib/player/sceneAhead`) — сцена відліку, навіть коли вона вже йде; відео не
+  // вантажимо. Обране людиною показуємо одразу (і трансляцію, і сцену). Під час гідратації
   // (годинник ще 0) — за часом джерела.
   const pickedId = picked && picked.kind !== 'countdown-scene' ? picked.source.id : undefined;
   const sceneAhead = !!chain?.scene || (!chain?.explicit && sceneAheadOfEvent(chain?.eventId, clockNow > 0 ? clockNow : time.now(), FULL_SITE_BUILD, pickedId));

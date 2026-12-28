@@ -1,27 +1,26 @@
 /**
  * Коли на місці відео — сцена відліку, а коли трансляція (святковий стан; демо й передстарт — як було).
  *
- * Рішення власника 2026-12-25: сам сайт показує сцену, доки до півночі місця понад 30 хвилин (`STREAM_LEAD_MS`), навіть коли
- * трансляція вже йде; за 30 хвилин трансляція стає на місце сцени сама. Шість головних місць (`lib/live/headline`) не чекають:
- * їхнє святкування показуємо, щойно воно пішло; їхній запас (ТБ, вебкамери) — за 30 хвилин, як усюди. Так у всіх місцях, де вибирає сайт: головна, сторінка
- * країни, режим вечірки, місце, додане в кімнату. Що людина обрала сама (трансляцію чи сцену), те й показуємо: таке
- * позначає ланцюжок (`PlayerChainInput.explicit` / `scene`), і ця межа його не стосується.
+ * Рішення власника 2026-12-28: сам сайт показує сцену, доки не настав час саме цієї трансляції (`STREAM_LEADS_MS`): справжнє
+ * святкування — за 60 хвилин до півночі місця, звичайний телеефір — за 30, вебкамера — за 10 і лише коли нічого кращого немає.
+ * Краща трансляція, що з'явилась пізніше, сама замінює гіршу. Шість головних місць (`lib/live/headline`) не чекають: їхнє
+ * святкування показуємо, щойно воно пішло. Так у всіх місцях, де вибирає сайт: головна, сторінка країни, режим вечірки, місце,
+ * додане в кімнату. Що людина обрала сама (трансляцію чи сцену), те й показуємо: таке позначає ланцюжок
+ * (`PlayerChainInput.explicit` / `scene`), і ця межа його не стосується.
  *
  * Доба (`WAITING_SCREEN_MS`) — інше: «Почнеться о 00:51» без дати однозначне лише в останню добу, і ТВ раніше не пропонує
  * перемкнути на вебкамеру.
  */
 import { getStreamChains } from '@/lib/api/hooks/live';
 import { patchedData } from '@/lib/api/hooks/site';
-import { STREAM_LEAD_MS } from '@time2fest/rules/schedule';
+import { STREAM_LEADS_MS } from '@time2fest/rules/schedule';
 import { getData } from '@/lib/data/load';
-import type { Ms, StreamChain } from '@/lib/data/types';
-import { firstPlayableSource } from '@/lib/engine/sourceStatus';
+import type { Ms, StreamChain, StreamSource } from '@/lib/data/types';
+import { firstPlayableSource, isPlayable } from '@/lib/engine/sourceStatus';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
-import { headlineSource } from '@/lib/live/headline';
+import { celebrates, HEADLINE_EVENTS } from '@/lib/live/headline';
+import { sourceTier } from '@/lib/live/sourceRank';
 import { broadcastInfo, type BroadcastStatus } from '@/lib/prelaunch/broadcastStatus';
-
-/** За скільки до півночі місця трансляція стає на місце сцени відліку. */
-export { STREAM_LEAD_MS };
 
 /** Від скількох мс до початку трансляції замість екрана «Почнеться о …» — сцена відліку. */
 export const WAITING_SCREEN_MS = 24 * 3_600_000;
@@ -31,17 +30,42 @@ export function farAhead(at: Ms | null | undefined, now: Ms, full: boolean = FUL
   return full && typeof at === 'number' && Number.isFinite(at) && now > 0 && at - now >= WAITING_SCREEN_MS;
 }
 
+/** Чи настав час цієї трансляції: `left` — скільки до півночі місця (після півночі — від'ємне). */
+function isOpen(eventId: string, s: StreamSource, left: Ms, now: Ms): boolean {
+  if (left <= STREAM_LEADS_MS.webcam) return true;
+  // Святкування справді йде: у головному місці — одразу, деінде — за 60 хв. Те, що лише мало початись, — як телеефір.
+  if (celebrates(s, now)) return HEADLINE_EVENTS.has(eventId) || left <= STREAM_LEADS_MS.celebration;
+  return sourceTier(s) !== 'webcam' && left <= STREAM_LEADS_MS.tv;
+}
+
+/** Скільки до півночі події; `null` — межа не діє (демо, час невідомий, події немає). */
+function leftTo(eventId: string | null | undefined, now: Ms, full: boolean): Ms | null {
+  const midnight = full && eventId && now > 0 ? patchedData().eventsById.get(eventId)?.midnightMs : undefined;
+  return midnight === undefined ? null : midnight - now;
+}
+
+/** Джерела події, чий час ще не настав: сайт сам їх не вмикає (людина може). Порядок і номери режиму вечірки не важать. */
+export function closedSourceIds(eventId: string | null | undefined, now: Ms, full: boolean = FULL_SITE_BUILD): string[] {
+  const left = leftTo(eventId, now, full);
+  if (left === null || left <= STREAM_LEADS_MS.webcam) return [];
+  return (getStreamChains().get(eventId!)?.sources ?? []).filter((s) => !isOpen(eventId!, s, left, now)).map((s) => s.id);
+}
+
 /**
- * До півночі події (місця) понад 30 хв — сайт сам відео не вмикає, на місці плеєра сцена відліку. `sourceId` — що саме грав
- * би плеєр: головне місце не чекає лише зі своїм святкуванням, а не із запасом, на який плеєр відступив.
+ * Сайт сам відео ще не вмикає, на місці плеєра сцена відліку. `sourceId` — питання про одну трансляцію: чи не зарано саме для
+ * неї. Без нього — про місце: зарано для всього, що там уже йде.
  */
 export function sceneAheadOfEvent(eventId: string | null | undefined, now: Ms, full: boolean = FULL_SITE_BUILD, sourceId?: string): boolean {
-  if (!full || !eventId || now <= 0) return false;
-  const midnight = patchedData().eventsById.get(eventId)?.midnightMs;
-  if (midnight === undefined || midnight - now <= STREAM_LEAD_MS) return false;
-  const chain = getStreamChains().get(eventId);
-  const played = sourceId ? chain?.sources.filter((s) => s.id === sourceId) : chain?.sources;
-  return !headlineSource(eventId, { eventId, sources: played ?? [] }, now, full);
+  const left = leftTo(eventId, now, full);
+  if (left === null || left <= STREAM_LEADS_MS.webcam) return false;
+  const sources = getStreamChains().get(eventId!)?.sources ?? [];
+  if (sourceId) {
+    const own = sources.find((s) => s.id === sourceId);
+    return own ? !isOpen(eventId!, own, left, now) : left > STREAM_LEADS_MS.tv;
+  }
+  const running = sources.filter((s) => isPlayable(s, now));
+  if (running.some((s) => isOpen(eventId!, s, left, now))) return false;
+  return left > STREAM_LEADS_MS.tv || running.length > 0;
 }
 
 /** До півночі події доба й більше: перемкнути на її вебкамеру ще не пропонуємо. */
@@ -72,7 +96,7 @@ export function preStartSceneStatus(
   return broadcastInfo(place.countryIso, place.zoneId).status;
 }
 
-/** Підпис сцени: статус місця до першої півночі або `held` — трансляція вже є, але з'явиться за 30 хв до півночі. */
+/** Підпис сцени: статус місця до першої півночі або `held` — трансляція вже є, але її час на екрані ще не настав. */
 export type SceneStatus = BroadcastStatus | 'held';
 
 export function sceneStatusOf(

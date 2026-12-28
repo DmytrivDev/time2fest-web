@@ -91,7 +91,7 @@ describe('notifications: streams on air', { timeout: 300_000 }, () => {
     await h?.close();
   }, 120_000);
 
-  it('an ordinary place: at T−30, by the switches; without a pass or a schedule nothing', async () => {
+  it('an ordinary place: the celebration at T−60, TV at T−30, a webcam at T−10, by the switches; without a pass or a schedule nothing', async () => {
     const holder = await subject([place.eventId]);
     const all = await subject([place.eventId], { kinds: { streamWebcam: true } });
     const mainOnly = await subject([place.eventId], { kinds: { streamTv: false } });
@@ -104,10 +104,14 @@ describe('notifications: streams on air', { timeout: 300_000 }, () => {
     put(place, 'tv');
     put(place, 'webcam');
     const n = notifier();
-    expect(await n.tick(place.moment - 31 * MIN)).toEqual({ result: 'ran', created: 0 });
+    expect(await n.tick(place.moment - 61 * MIN)).toEqual({ result: 'ran', created: 0 });
+    expect((await n.tick(place.moment - 60 * MIN)).result).toBe('ran');
+    expect(await keys(all)).toEqual([key(place, 'main')]);
     // The window opens without any change of the streams.
     expect((await n.tick(place.moment - 30 * MIN)).result).toBe('ran');
     expect(await keys(holder)).toEqual([key(place, 'main'), key(place, 'tv')]);
+    expect(await keys(all)).toEqual([key(place, 'main'), key(place, 'tv')]);
+    expect((await n.tick(place.moment - 10 * MIN)).result).toBe('ran');
     expect(await keys(all)).toEqual([key(place, 'main'), key(place, 'tv'), key(place, 'webcam')]);
     expect(await keys(mainOnly)).toEqual([key(place, 'main')]);
     for (const s of [off, free, other]) expect(await items(s)).toEqual([]);
@@ -117,7 +121,7 @@ describe('notifications: streams on air', { timeout: 300_000 }, () => {
     expect(tv?.params.stream).toEqual({ class: 'tv' });
   });
 
-  it('a headline place: the main celebration at once, its TV and webcams at T−30', async () => {
+  it('a headline place: the main celebration at once, its TV at T−30', async () => {
     const s = await subject([headline.eventId]);
     put(headline, 'tv');
     const n = notifier();

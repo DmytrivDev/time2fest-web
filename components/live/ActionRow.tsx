@@ -119,7 +119,7 @@ export interface StreamPickerOptions {
 
 /**
  * «Обрати трансляцію»: список трансляцій цієї півночі (`StreamPicker`) на місці чату (десктоп) чи шторкою (телефон).
- * Ефір: обрана в списку трансляція — вибір людини до наступної передачі ефіру (як на ТВ), щоб сторінка знала, що людина
+ * Ефір: обрана в списку трансляція — вибір людини, доки її свято попереду (`watchUntil`), щоб сторінка знала, що людина
  * дивиться не головне святкування («Головне святкування почалось · Перемкнути»). Пульт: вибір — через `streams.onPick`.
  */
 export function useStreamPicker({ mode = 'broadcast', streams, onToggleSchedule }: StreamPickerOptions): { open: () => void; isOpen: boolean } {
@@ -168,6 +168,7 @@ export function useStreamPicker({ mode = 'broadcast', streams, onToggleSchedule 
             midnightMs={midnightMs}
             countryIso={broadcast?.current?.event.countryIso}
             onPick={broadcast?.controlling ? pickOnAir : undefined}
+            ahead={!!broadcast?.controlling}
             onToggleSchedule={onToggleSchedule}
             onPicked={column ? undefined : () => overlay.close(STREAM_PICKER_ID)}
           />

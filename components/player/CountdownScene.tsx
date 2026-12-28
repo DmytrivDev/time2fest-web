@@ -13,7 +13,7 @@
  * весь екран (`SceneMidnight`).
  */
 import { useTranslations } from 'next-intl';
-import { STREAM_LEAD_MS, type SceneStatus } from '@/lib/player/sceneAhead';
+import { type SceneStatus } from '@/lib/player/sceneAhead';
 import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/components/primitives/cn';
@@ -77,7 +77,7 @@ export interface CountdownSceneProps {
    * Статус трансляції місця (`lib/prelaunch/broadcastStatus`, рішення 2026-12-22), поки її ще немає: підпис сцени й рядок під
    * відліком - `expected`: «трансляції - з 31 грудня» · «Ближче до святкування тут з’явиться трансляція»; `tbc`: «трансляція
    * уточнюється» · «Якщо трансляція буде, вона з’явиться тут»; `countdown`: «трансляції тут немає», без рядка. Без пропа -
-   * як було (`caption`, рядок - лише `note`). `held` - трансляція вже є, але з'явиться за 30 хв до півночі.
+   * як було (`caption`, рядок - лише `note`). `held` - трансляція вже є, але з'явиться ближче до півночі.
    */
   streamStatus?: SceneStatus;
   /** `false` - підпис за статусом без рядка під відліком (малі вікна-приклади кімнати). */
@@ -100,11 +100,13 @@ export interface CountdownSceneProps {
   sound?: SceneSoundControl;
   /** Ефір, понад 5 хв після півночі місця: північ наступної події - на місці року знову відлік. */
   nextMidnightMs?: Ms;
+  /** Поверх сцени праворуч унизу («Уже наживо», сторінка країни); опівночі ховається. */
+  aside?: ReactNode;
 }
 
-export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather, silent, sound, nextMidnightMs }: CountdownSceneProps) {
+export function CountdownScene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', waitingFor, onWatchLive, className, longCountdown, art, artSrc, artPosition, artWide, artNode, traditions, note, streamStatus, statusNote, placeNotes, pending, weather, silent, sound, nextMidnightMs, aside }: CountdownSceneProps) {
   if (variant === 'waiting' && waitingFor) return <WaitingScene country={country} waitingFor={waitingFor} onWatchLive={onWatchLive} className={className} artNode={artNode} weather={weather} />;
-  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} {...(silent ? { silent } : {})} {...(sound ? { sound } : {})} {...(nextMidnightMs ? { nextMidnightMs } : {})} />;
+  return <Scene country={country} cityName={cityName} midnightMs={midnightMs} offsetMinutes={offsetMinutes} variant={variant} className={className} longCountdown={longCountdown} art={art} artSrc={artSrc} artPosition={artPosition} artWide={artWide} artNode={artNode} traditions={traditions} note={note} {...(streamStatus ? { streamStatus } : {})} {...(statusNote === false ? { statusNote } : {})} placeNotes={placeNotes} weather={weather} {...(pending ? { pending } : {})} {...(silent ? { silent } : {})} {...(sound ? { sound } : {})} {...(nextMidnightMs ? { nextMidnightMs } : {})} {...(aside ? { aside } : {})} />;
 }
 
 /**
@@ -207,13 +209,12 @@ export function WaitingScene({
   );
 }
 
-function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather, silent = false, sound, nextMidnightMs }: CountdownSceneProps) {
+function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-stream', className, longCountdown = COUNTDOWN_DAYS, art = true, artSrc, artPosition, artWide, artNode, traditions: withTraditions = true, note: noteProp, streamStatus, statusNote = true, placeNotes, pending = false, weather, silent = false, sound, nextMidnightMs, aside }: CountdownSceneProps) {
   const t = useTranslations('player.scene');
   const tCountry = useTranslations('prelaunch.country');
-  const lead = { min: STREAM_LEAD_MS / 60_000 };
   const note =
     noteProp ??
-    (!statusNote ? undefined : streamStatus === 'expected' ? tCountry('streamSoon') : streamStatus === 'tbc' ? tCountry('streamMaybe') : streamStatus === 'held' ? t('heldNote', lead) : undefined);
+    (!statusNote ? undefined : streamStatus === 'expected' ? tCountry('streamSoon') : streamStatus === 'tbc' ? tCountry('streamMaybe') : streamStatus === 'held' ? t('heldNote') : undefined);
   const captionKey = streamStatus === 'expected' ? 'captionSoon' : streamStatus === 'tbc' ? 'captionTbc' : streamStatus === 'countdown' ? 'captionNone' : streamStatus === 'held' ? (note ? 'captionHeldShort' : 'captionHeld') : 'caption';
   const noteKey =
     streamStatus === 'expected' ? 'noStreamNoteSoon' : streamStatus === 'tbc' ? 'noStreamNoteTbc' : streamStatus === 'countdown' ? 'noStreamNoteNone' : streamStatus === 'held' ? 'noStreamNoteHeld' : 'noStreamNote';
@@ -275,7 +276,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col gap-2 bg-linear-to-t from-background/95 via-background/50 to-transparent p-4 @lg:bg-linear-to-r @lg:from-background/80 @lg:via-background/30 @lg:to-transparent @lg:p-8">
-          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && (sound ? captionCss.clearSound : captionCss.clear))}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : variant === 'expected' && !IS_DEMO_BUILD ? t('waitingBadge') : t(captionKey, lead)}</p>
+          <p className={cn('hidden text-label-sm text-text-secondary @lg:block', !IS_DEMO_BUILD && (sound ? captionCss.clearSound : captionCss.clear))}>{framing ? '\u00a0' : variant === 'mode' ? t('modeCaption') : variant === 'expected' && !IS_DEMO_BUILD ? t('waitingBadge') : t(captionKey)}</p>
           {/* Примітка (передстартовий сайт) — одразу під відліком, не внизу над країною. */}
           {/* Широка сцена: пам'ятка праворуч — на вузькій рамці відлік і примітка в лівих 60 %, текст переноситься. */}
           <div className={cn('flex min-h-0 flex-1 flex-col justify-center gap-1 @lg:gap-2', artWide && wideCss.textCol)} data-scene-count-col="">
@@ -326,9 +327,9 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
               ) : (
                 <>
                   <p className="hidden text-caption text-text-secondary @lg:block">{t('localTime', { time: local })}</p>
-                  {/* `held` уже сказано під відліком («Трансляція увімкнеться тут за 30 хв до півночі») — двічі не повторюємо. */}
+                  {/* `held` уже сказано під відліком («Трансляція увімкнеться тут сама ближче до півночі») — двічі не повторюємо. */}
                   {note && streamStatus === 'held' && phase.kind === 'count' ? null : (
-                  <p className="text-caption text-text-secondary @lg:hidden">{framing ? '\u00a0' : variant === 'mode' ? t('modeNote') : t(noteKey, lead)}</p>
+                  <p className="text-caption text-text-secondary @lg:hidden">{framing ? '\u00a0' : variant === 'mode' ? t('modeNote') : t(noteKey)}</p>
                   )}
                 </>
               )}
@@ -357,6 +358,7 @@ function Scene({ country, cityName, midnightMs, offsetMinutes, variant = 'no-str
         </div>
       )}
       {center ? null : <SceneWeather place={weather} besideSound={!!sound} />}
+      {center ? null : aside}
       {sound ? <SceneSoundButton {...sound} /> : null}
       <SceneFullscreenButton full={fs.full} onToggle={fs.toggle} />
     </section>

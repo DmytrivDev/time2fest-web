@@ -555,6 +555,8 @@
     "mainLiveLead": "Celebración principal",
     "mainLiveTail": "ha empezado · Cambiar",
     "mainLiveSwitch": "Cambiar",
+    "airMeets": "{place} {many, select, yes {reciben} other {recibe}} el Año Nuevo",
+    "liveNowTitle": "Ya en directo",
     "mainLiveAnnounce": "{place}: ha empezado la celebración principal. Puedes cambiar en la fila bajo el vídeo",
     "autoSwitchPrompt": "{place}: medianoche en 5 min. ¿Cambiar?",
     "switchNow": "Cambiar",
@@ -602,9 +604,9 @@
       "exitFullscreen": "Salir de pantalla completa",
       "countdownSpokenDays": "{d, plural, one {# día} other {# días}} {h, plural, one {# hora} other {# horas}} {m, plural, one {# minuto} other {# minutos}} {s, plural, one {# segundo} other {# segundos}}",
       "captionHeldShort": "Escena de cuenta regresiva de Time2Fest",
-      "captionHeld": "Escena de cuenta regresiva de Time2Fest · la transmisión empieza aquí {min} min antes de la medianoche",
-      "noStreamNoteHeld": "escena de cuenta regresiva · transmisión {min} min antes de la medianoche",
-      "heldNote": "La transmisión empezará aquí {min} minutos antes de la medianoche"
+      "captionHeld": "Escena de cuenta regresiva de Time2Fest · la transmisión empieza aquí cerca de la medianoche",
+      "noStreamNoteHeld": "escena de cuenta regresiva · la transmisión empieza cerca de la medianoche",
+      "heldNote": "La transmisión empezará aquí sola cerca de la medianoche"
     },
     "timerUntil": "hasta la medianoche",
     "timerUntilNext": "hasta la próxima medianoche",
@@ -632,6 +634,7 @@
       "liveKind": "En vivo · {kind}",
       "groupMain": "Transmisiones principales",
       "groupExtra": "Más transmisiones",
+      "groupAhead": "Aún esperan la medianoche",
       "groupScenes": "Escenas de cuenta regresiva",
       "sceneTitle": "{place} · escena de cuenta regresiva"
     },

@@ -1,0 +1,157 @@
+/* «Уже наживо» (власник 2026-12-28): поверх сцени праворуч унизу (комп'ютер) або рядком під сценою (телефон). */
+.scene {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: min(19.5rem, 44%);
+  /* Зверху - погода, звук і «на весь екран»: до них список не доходить, далі прокручується. */
+  max-height: calc(100% - 6rem);
+}
+.row {
+  padding: 10px 0 2px;
+}
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-background) 80%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.row .toggle {
+  height: 44px;
+  margin-left: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.count {
+  min-width: 22px;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.chevron {
+  display: inline-flex;
+  transition: transform 200ms ease;
+}
+.chevron[data-open='true'] {
+  transform: rotate(180deg);
+}
+.body {
+  width: 100%;
+  min-height: 0;
+}
+.list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: 8px;
+}
+.scene .list {
+  flex-direction: column;
+  max-height: min(24rem, calc(56.25cqw - 9.5rem));
+  margin-top: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.row .list {
+  padding: 0 16px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.item {
+  flex: none;
+  min-width: 0;
+}
+.row .item {
+  max-width: 80vw;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-background) 84%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.card:hover {
+  border-color: var(--color-text);
+}
+.card[aria-current='true'] {
+  border-color: var(--color-highlight);
+}
+.thumb {
+  flex: none;
+  width: 84px;
+  height: 47px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--color-surface-raised);
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.text {
+  min-width: 0;
+}
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.row .title {
+  -webkit-line-clamp: 1;
+}
+.kind {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

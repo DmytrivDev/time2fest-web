@@ -76,6 +76,7 @@ import { countryHeading, prefestCountryState, type CountryKit } from '@/lib/data
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { mainPage } from '@/lib/pages/countryPages';
 import { useOptionalPlayer } from '@/lib/player/PlayerProvider';
+import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { sceneFile } from '@/lib/prelaunch/kits';
 import { eventKitScene, preloadKitScene } from '@/components/player/KitArt';
@@ -240,6 +241,9 @@ export function CountryLive({
   // рішення власника 2026-11-13); списку немає — до трансляцій країни чи «Зараз і далі», як раніше.
   const picker = useStreamPicker({ mode: 'remote', streams, onToggleSchedule: passWindows.requestSchedule });
   const scrollToLive = useCallback(() => scrollToBlock(liveNow ? STREAMS_ID : NOW_NEXT_ID, reduced), [liveNow, reduced]);
+  // «Уже наживо» (2026-12-28): трансляції країни вже йдуть, а сайт ще тримає сцену, бо їхній час не настав.
+  const liveNowRows = useMemo(() => countryRows.filter((r) => r.status === 'live'), [countryRows]);
+  const liveNowCards = known && liveNowRows.length > 0 && sceneAheadOfEvent(mainEvent?.id, now) ? { rows: liveNowRows, currentId: countdown ? null : currentStreamId, onPick: select } : null;
   const watchLive = streams.rows.length > 0 ? picker.open : scrollToLive;
   const zoneCountries = useMemo(
     () => (zoneId ? data.countries.filter((c) => c.zoneIds.includes(zoneId)).length : 0),
@@ -388,6 +392,7 @@ export function CountryLive({
         belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
         mainLive={mainLive ? { place: mainCity, onSwitch: switchToMain } : null}
+        liveNow={liveNowCards}
       />
       {countryActions}
 

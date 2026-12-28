@@ -12,14 +12,15 @@
  *   перемонтовується, а поза поверхнею ефіру контролер ланцюжок не чіпає — відео не перезапускається (SC-003);
  * - монтує `EngineScheduler` (перепади → події шини) з присутністю зі сторінок (`surfacePresence`);
  * - режим вечірки (ТВ, рішення 2026-11-06): «Мій графік» (`setPrefer`) — у слоті ефіру подія з графіка гостя, якщо є;
- *   «Змінити трансляцію» / «Перемкнути» (`watch`) — обрана трансляція грає до наступної передачі ефіру, далі знову автопілот.
+ *   «Змінити трансляцію» / «Перемкнути» (`watch`) — обрана трансляція грає, доки її свято попереду (до +15 хв після її півночі);
+ *   свято вже минуло — до наступної передачі ефіру; далі знову автопілот (рішення власника 2026-12-28).
  */
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { getStreamChains, useStreamChains, withChains } from '@/lib/api/hooks/live';
 import { patchedData, usePatchedData } from '@/lib/api/hooks/site';
 import type { City, Country, Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
-import { captionPhase, type CaptionPhase, toRuntime } from '@time2fest/rules/time';
+import { captionPhase, type CaptionPhase, handoverMoment, toRuntime } from '@time2fest/rules/time';
 import { currentAirEvent, pickSlotEvent, type AirState } from '@/lib/engine/currentAirEvent';
 import { EngineScheduler } from '@/lib/events/EngineSchedulerMount';
 import { countryHref } from '@/lib/live/countryHref';
@@ -70,7 +71,7 @@ export interface BroadcastState {
   stayHere(): void;
   /** Обрана гостем трансляція (ТВ, «Змінити трансляцію»), поки вона діє; `null` — грає ефір. */
   watching: WatchingPlace | null;
-  /** Дивитися іншу трансляцію до наступної передачі ефіру; `null` — повернутися до ефіру. */
+  /** Дивитися іншу трансляцію, доки її свято не минуло (`watchUntil`); `null` — повернутися до ефіру. */
   watch(pick: WatchPick | null): void;
   /** «Мій графік» (ТВ): id подій графіка, з яких ефір бере подію слота; `null` — «Усе свято». */
   setPrefer(ids: readonly string[] | null): void;
@@ -174,6 +175,15 @@ export function watchChain(pick: WatchPick, chains: ReadonlyMap<string, StreamCh
   return { eventId: pick.eventId, sources: chain.sources, ...(pick.sourceId ? { preferredSourceId: pick.sourceId } : {}), explicit: true };
 }
 
+/**
+ * Доки діє вибір людини (рішення власника 2026-12-28): хто чекає на Нью-Йорк, у того Нью-Йорк — до передачі ефіру після
+ * ЙОГО півночі. Свято, що вже минуло, поступається найближчій передачі ефіру (`handoverAt`).
+ */
+export function watchUntil(pick: WatchPick, handoverAt: Ms, data: Dataset = patchedData()): Ms {
+  const midnight = data.eventsById.get(sceneEventId(pick.sourceId) ?? pick.eventId)?.midnightMs;
+  return midnight === undefined ? handoverAt : Math.max(handoverAt, handoverMoment(midnight));
+}
+
 /** Режим вечірки: вибір за пріоритетом «головна трансляція → телеканали → вебкамери → Facebook → сцена» (`lib/live/sourceRank`). */
 export interface PartyOptions {
   facebookConsent: boolean;
@@ -235,12 +245,12 @@ export function BroadcastController({ children }: { children?: ReactNode }) {
   const chain = computed?.chain ?? null;
   const headlineId = eventId ? (headlineSource(eventId, chains.get(eventId), now)?.id ?? null) : null;
 
-  // Обрана трансляція діє до передачі ефіру, під час якої її обрали.
+  // Обрана трансляція діє, доки її свято попереду (`watchUntil`).
   const [pick, setPick] = useState<(WatchPick & { until: Ms }) | null>(null);
   const handoverAt = computed?.air?.handoverAt ?? null;
   const watch = useCallback(
-    (p: WatchPick | null) => setPick(p && handoverAt !== null ? { ...p, until: handoverAt } : null),
-    [handoverAt],
+    (p: WatchPick | null) => setPick(p && handoverAt !== null ? { ...p, until: watchUntil(p, handoverAt, data) } : null),
+    [handoverAt, data],
   );
   const active = pick && known && now < pick.until ? pick : null;
   const watchKey = active ? `${active.eventId}|${active.sourceId ?? ''}` : null;

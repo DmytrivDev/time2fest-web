@@ -555,6 +555,8 @@
     "mainLiveLead": "The main celebration",
     "mainLiveTail": "has started · Switch",
     "mainLiveSwitch": "Switch",
+    "airMeets": "{place} {many, select, yes {are} other {is}} welcoming the New Year",
+    "liveNowTitle": "Already live",
     "mainLiveAnnounce": "{place}: the main celebration has started. You can switch in the row under the video",
     "autoSwitchPrompt": "{place}: midnight in 5 min — switch?",
     "switchNow": "Switch",
@@ -602,9 +604,9 @@
       "exitFullscreen": "Exit full screen",
       "countdownSpokenDays": "{d, plural, one {# day} other {# days}} {h, plural, one {# hour} other {# hours}} {m, plural, one {# minute} other {# minutes}} {s, plural, one {# second} other {# seconds}}",
       "captionHeldShort": "Time2Fest countdown scene",
-      "captionHeld": "Time2Fest countdown scene · the stream starts here {min} min before midnight",
-      "noStreamNoteHeld": "countdown scene · stream {min} min before midnight",
-      "heldNote": "The stream will start here {min} minutes before midnight"
+      "captionHeld": "Time2Fest countdown scene · the stream starts here closer to midnight",
+      "noStreamNoteHeld": "countdown scene · the stream starts closer to midnight",
+      "heldNote": "The stream will start here by itself closer to midnight"
     },
     "timerUntil": "until midnight",
     "timerUntilNext": "until the next midnight",
@@ -632,6 +634,7 @@
       "liveKind": "Live · {kind}",
       "groupMain": "Main streams",
       "groupExtra": "More streams",
+      "groupAhead": "Still waiting for midnight",
       "groupScenes": "Countdown scenes",
       "sceneTitle": "{place} · countdown scene"
     },

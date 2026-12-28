@@ -3,8 +3,8 @@
  * reads what is public now and creates one item per event and class (`stream:<season>:<eventId>:<class>`): the main
  * celebration, a local TV channel, a webcam, each behind its own switch.
  *
- * - When: a place shows its scene until `STREAM_LEAD_MS` before midnight, so a stream that is already on air is told then;
- *   the main celebration of a headline place is told at once. Nothing after midnight + `STREAM_NOTIF_UNTIL_MS`.
+ * - When: a stream takes the place of the scene `STREAM_LEADS_MS` before midnight (celebration, TV, webcam), so one that is
+ *   already on air is told then; the main celebration of a headline place is told at once. Nothing after midnight + `STREAM_NOTIF_UNTIL_MS`.
  * - The state is the stored sources, not an event in memory, so a restart loses nothing: the next pass finds the same
  *   streams, and the key keeps every person at one item. The done-mark in the fast store only saves the repeated scan.
  * - One process works at a time (a lease in the fast store). An idle pass costs one row: the sources are read only when the
@@ -12,7 +12,7 @@
  * - The main class goes first over all events: at one midnight there may be dozens of places.
  */
 import { NOTIF_STREAM_CLASSES, type NotifStream, type NotifStreamClass, type StreamChain, type StreamSource } from '@time2fest/contracts';
-import { HEADLINE_EVENTS, STREAM_LEAD_MS } from '@time2fest/rules/schedule';
+import { HEADLINE_EVENTS, STREAM_LEADS_MS } from '@time2fest/rules/schedule';
 import type { LiveEvent } from '../domain/live/moment';
 import { notifKeys } from '../domain/notifications/keys';
 import { firstOpenSeason, type SeasonCtx } from '../domain/rights/passSeason';
@@ -26,6 +26,7 @@ export const STREAM_NOTIF_TICK_MS = 10_000;
 export const STREAM_NOTIF_UNTIL_MS = 10 * 60_000;
 /** The events (moments, corrections) and the sources are read again at least this often. */
 const RECHECK_MS = 60_000;
+const LEAD: Record<NotifStreamClass, number> = { main: STREAM_LEADS_MS.celebration, tv: STREAM_LEADS_MS.tv, webcam: STREAM_LEADS_MS.webcam };
 const LEASE_KEY = 'notif:streams:lease';
 /** Longer than any pass: a second process in parallel would only scan in vain. */
 const LEASE_TTL_MS = 120_000;
@@ -61,8 +62,7 @@ export function streamClassOf(s: Pick<StreamSource, 'kind' | 'order'>): NotifStr
 /** The classes of an event that may be told at `now`. */
 export function openClasses(e: Pick<LiveEvent, 'eventId' | 'moment' | 'hidden'>, now: number): readonly NotifStreamClass[] {
   if (e.hidden || now > e.moment + STREAM_NOTIF_UNTIL_MS) return [];
-  if (now >= e.moment - STREAM_LEAD_MS) return NOTIF_STREAM_CLASSES;
-  return HEADLINE_EVENTS.has(e.eventId) ? ['main'] : [];
+  return NOTIF_STREAM_CLASSES.filter((cls) => now >= e.moment - LEAD[cls] || (cls === 'main' && HEADLINE_EVENTS.has(e.eventId)));
 }
 
 /** The first stream of each class on air now. */
@@ -128,7 +128,7 @@ export function createStreamNotifier(deps: StreamNotifDeps): StreamNotifier {
       await fast.set(doneKey(key), '1', moment + STREAM_NOTIF_UNTIL_MS - now + RECHECK_MS);
     }
     if (told > 0) deps.log.info({ event: 'notif_streams', told, created });
-    const openings = events.filter((e) => !e.hidden).map((e) => e.moment - STREAM_LEAD_MS).filter((at) => at > now);
+    const openings = events.filter((e) => !e.hidden).flatMap((e) => Object.values(LEAD).map((lead) => e.moment - lead)).filter((at) => at > now);
     seen = { version, at: now, nextOpening: Math.min(...openings, Number.POSITIVE_INFINITY) };
     return { result: 'ran', created };
   }
