@@ -1326,6 +1326,7 @@
       "countdownText": "Sin transmisión",
       "scheduleAdd": "Añadir a mi programa",
       "scheduleOn": "En tu programa · te avisaremos 15 min antes",
+      "scheduleOnSoon": "En tu programa · ya falta poco, quédate",
       "scheduleAddAria": "Añadir a mi programa: {city}",
       "scheduleOnAria": "En tu programa: {city}. Quitar del programa",
       "openStream": "Abrir la transmisión",

@@ -96,6 +96,17 @@ describe('Message', () => {
     expect(screen.getByText('Австралія зустріла Новий рік')).toBeInTheDocument();
   });
 
+  it('system country-midnight: країна з кількома поясами - з містом поясу, з одним - без нього', () => {
+    const text = (iso: string, gender: 'f' | 'm', eventIds: string[]) => {
+      const { container, unmount } = inList(<Message message={msg({ kind: 'system', system: { kind: 'country-midnight', countries: [{ iso, gender }], eventIds } })} lookup={{}} />);
+      const out = container.querySelector('li')?.textContent;
+      unmount();
+      return out;
+    };
+    expect(text('BR', 'f', ['evt_rio-de-janeiro_2027'])).toBe('BR (Ріо-де-Жанейро) зустріла Новий рік');
+    expect(text('FR', 'f', ['evt_paris_2027'])).toBe('FR зустріла Новий рік');
+  });
+
   it('system country-midnight: рід невідомий — «Країна · Новий рік настав»', () => {
     inList(
       <Message

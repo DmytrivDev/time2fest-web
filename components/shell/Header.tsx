@@ -157,7 +157,11 @@ export function Header({
       if (!bar.current || !mine.current) return;
       const phone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767.98px)').matches;
       const shift = phone && menu.current ? menu.current.offsetWidth : 0;
-      setRight(bar.current.clientWidth - mine.current.offsetLeft - shift + (phone ? 0 : 16));
+      // Телефон: графік і паспорт на час свята гаснуть, тож місце вмісту - до кабінету.
+      const account = phone ? mine.current.querySelector<HTMLElement>('[data-header-account]') : null;
+      const inMine = account?.offsetParent === mine.current;
+      const left = account ? account.offsetLeft + (inMine ? mine.current.offsetLeft : 0) : mine.current.offsetLeft;
+      setRight(bar.current.clientWidth - left - shift + (phone ? 0 : 16));
     };
     measure();
     window.addEventListener('resize', measure);

@@ -1326,6 +1326,7 @@
       "countdownText": "Без трансляції",
       "scheduleAdd": "Додати в графік",
       "scheduleOn": "У графіку · нагадаємо за 15 хв",
+      "scheduleOnSoon": "У графіку · вже скоро, лишайся",
       "scheduleAddAria": "Додати в графік: {city}",
       "scheduleOnAria": "У графіку: {city}. Прибрати з графіка",
       "openStream": "Відкрити ефір",

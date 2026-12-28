@@ -1326,6 +1326,7 @@
       "countdownText": "Pas de diffusion",
       "scheduleAdd": "Ajouter au programme",
       "scheduleOn": "Dans ton programme · rappel 15 min avant",
+      "scheduleOnSoon": "Dans ton programme · c’est bientôt, reste ici",
       "scheduleAddAria": "Ajouter au programme : {city}",
       "scheduleOnAria": "Dans ton programme : {city}. Retirer du programme",
       "openStream": "Ouvrir la diffusion",

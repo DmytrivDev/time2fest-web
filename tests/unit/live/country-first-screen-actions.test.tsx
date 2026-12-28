@@ -46,6 +46,19 @@ describe('телефон, рядок країни: «Додати в графі�
   });
 });
 
+describe('десктоп, позначка графіка: нагадування обіцяємо, лише поки воно ще піде', () => {
+  const at = (now: string) => {
+    renderWithApp(<CountryHeader country={GB} midnightMs={LONDON_MIDNIGHT} after={false} inSchedule onToggleSchedule={() => {}} timeZone="Europe/London" />, now);
+    return [...document.querySelectorAll('[data-schedule-header]')].map((el) => el.textContent).join('');
+  };
+  it('за 16 хв до півночі - «нагадаємо за 15 хв»', () => {
+    expect(at('2026-12-31T23:44:00Z')).toBe('У графіку · нагадаємо за 15 хв');
+  });
+  it.each(['2026-12-31T23:45:00Z', '2026-12-31T23:53:00Z'])('15 хв і менше (%s) - «вже скоро, лишайся»', (now) => {
+    expect(at(now)).toBe('У графіку · вже скоро, лишайся');
+  });
+});
+
 describe('довга назва (власник 2026-12-27): не обрізається, позначка графіка - два рядки', () => {
   const render = (displayName: string) =>
     renderWithApp(<CountryHeader country={GB} displayName={displayName} midnightMs={LONDON_MIDNIGHT} after={false} inSchedule onToggleSchedule={() => {}} timeZone="Europe/London" />);

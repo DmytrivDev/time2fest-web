@@ -18,6 +18,7 @@ import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { IconButton } from '@/components/primitives/IconButton';
+import { useScheduledLabel } from '@/components/schedule/useScheduledLabel';
 import { useOverlay } from '@/components/shell/OverlayManager';
 import type { Country } from '@/lib/data/types';
 import { formatClock } from '@/lib/i18n/time';
@@ -80,7 +81,8 @@ const LONG_NAME = 24;
 const LONG_NAME_RATED = 18;
 
 /** «У графіку · нагадаємо за 15 хв»: частини окремо - за довгої назви нагадування стає другим рядком. */
-function ScheduledText({ text }: { text: string }) {
+function ScheduledText({ midnightMs }: { midnightMs: number }) {
+  const text = useScheduledLabel(midnightMs);
   const [lead, ...rest] = text.split(' · ');
   const note = rest.join(' · ');
   return (
@@ -333,7 +335,7 @@ export function CountryHeader({
                 size={18}
                 strokeWidth={inSchedule ? 2.2 : 2}
               />
-              {inSchedule ? <ScheduledText text={tSched('scheduleOn')} /> : t('addToSchedule')}
+              {inSchedule ? <ScheduledText midnightMs={midnightMs} /> : t('addToSchedule')}
             </button>
           ) : null}
         </div>

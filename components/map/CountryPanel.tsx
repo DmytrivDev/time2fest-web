@@ -17,6 +17,7 @@ import { useStamps } from '@/lib/api/hooks/passport';
 import { isZonePast, type ZoneState } from '@time2fest/rules/time';
 import { formatClock, formatCountdown, formatDurationShort } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
+import { useScheduledLabel } from '@/components/schedule/useScheduledLabel';
 import { StateSwatch } from './MapSide';
 import { utcLabel, type MapCountry, type MapCountryStream, type MapRegion, type MapZone } from '@/lib/map/model';
 import { regionCountry, regionName } from '@/lib/map/regions';
@@ -246,7 +247,7 @@ export function CountryPanel({
   );
   // Передстартовий сайт (5.9): плашка «Кімната країни», як на Vercel; головна `/before` — кнопки сторінки й календаря.
   const room = prefest?.room ? (
-    <Room country={country} after={after} before={before} phone={phone} />
+    <Room country={country} midnightMs={zone.midnightMs} after={after} before={before} phone={phone} />
   ) : prefest ? (
     <div className={m.prefestActs} data-country-prefest="">
       {pageLinked ? (
@@ -269,7 +270,7 @@ export function CountryPanel({
     </div>
   ) : (
     <>
-      <Room country={country} after={after} before={before} phone={phone} />
+      <Room country={country} midnightMs={zone.midnightMs} after={after} before={before} phone={phone} />
       {/* Повний сайт (SPEC-22b паритет D): «Додати в календар» телефона до півночі — та сама кнопка й дія, що на мапі
           time2fest.com «до свята» (Google, Outlook, `.ics`). */}
       {FULL_SITE_BUILD && before ? (
@@ -567,13 +568,14 @@ function ExpectedCards({ kinds, city, eventId }: { kinds: readonly ExpectedKind[
 }
 
 /** «Додати в графік» під кнопкою кімнати (рішення 2026-11-04): додали — «У графіку · нагадаємо за 10 хв». */
-function ScheduleWide({ eventId, city }: { eventId?: string | undefined; city: string }) {
+function ScheduleWide({ eventId, city, midnightMs }: { eventId?: string | undefined; city: string; midnightMs: number }) {
   // Передстартовий сайт: графік — з режиму «до свята» (мапа без трансляцій свого контексту графіка не ставить).
   const prefestToggle = useMapPrefest()?.onToggleSchedule;
   const onToggle = useContext(MapScheduleContext) ?? prefestToggle ?? null;
   const mySchedule = useSchedule();
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
   const t = useTranslations('liveMap.country');
+  const scheduled = useScheduledLabel(midnightMs);
   if (!eventId || !onToggle) return null;
   // Передстарт (6.11): «У графіку» — плашка, а не кнопка; прибрати з графіка — лише окремим хрестиком (повторний клік по
   // плашці більше нічого не видаляє, щоб не прибрати країну випадково).
@@ -581,7 +583,7 @@ function ScheduleWide({ eventId, city }: { eventId?: string | undefined; city: s
     return (
       <div className={m.schedOn} data-schedule-wide="" data-schedule-on={eventId}>
         <Icon name="calendar-check" size={18} strokeWidth={2.2} className={m.schedOnIcon} />
-        <span className={m.schedOnText}>{t('scheduleOn')}</span>
+        <span className={m.schedOnText}>{scheduled}</span>
         <button
           type="button"
           data-schedule-toggle={eventId}
@@ -605,18 +607,20 @@ function ScheduleWide({ eventId, city }: { eventId?: string | undefined; city: s
       onClick={() => onToggle(eventId, !inSchedule)}
     >
       <Icon name={inSchedule ? 'calendar-check' : 'calendar-add'} size={18} strokeWidth={inSchedule ? 2.2 : 2} />
-      {inSchedule ? t('scheduleOn') : t('scheduleAdd')}
+      {inSchedule ? scheduled : t('scheduleAdd')}
     </button>
   );
 }
 
 function Room({
   country,
+  midnightMs,
   after,
   before,
   phone,
 }: {
   country: MapCountry;
+  midnightMs: number;
   after: boolean;
   /** До півночі — можна додати в графік. */
   before: boolean;
@@ -657,6 +661,7 @@ function Room({
       </NextLink>
       {before ? (
         <ScheduleWide
+          midnightMs={midnightMs}
           eventId={country.streams?.[0]?.eventId ?? country.eventIds?.[0]}
           city={country.city ?? country.name}
         />

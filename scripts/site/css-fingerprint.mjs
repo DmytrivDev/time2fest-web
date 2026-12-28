@@ -238,6 +238,9 @@ const OWNER_2812 = [
   /^@media \(min-width:768px\) \.wjsZMa_account,\s*\.wjsZMa_schedule\{order:0\}$/,
   /^@media \(max-width:767\.98px\) \.wjsZMa_header\[data-celebration\] \.wjsZMa_schedule\{display:none\}$/,
   /^(?:@media \(max-width:[\d.]+px\) )?\[data-page=S-PL-HOME\] \.GvlnBW_sec,\s*\[data-festive-sections\] \.GvlnBW_sec\{padding-top:[\d.]+rem\}$/,
+  // Phone header: one gap between all icons; the stamp celebration fades the schedule and passport circles.
+  /^@media (?:\(min-width:\d+px\) and )?\(max-width:767\.98px\) [^{]*\.wjsZMa_(?:bar|pass|ring|account|bell|bellOn|signIn|menu|badge|mine)(?![\w-])[^{]*\{/,
+  /^\[data-reduce-motion=true\] \.wjsZMa_header\[data-celebration\][^{]*\.wjsZMa_(?:mine|menu|ring)[^{]*\{transition:none\}$/,
   // «Already live» (`LiveNow.module.css`): below 1280 px the cards go to a row under the scene.
   /^@media \(m(?:in|ax)-width:12(?:80|79\.98)px\) \.Lj096q_(?:narrow|scene)\{display:none\}$/,
   /^@media \(min-width:1280px\) section:has\(>\.Lj096q_scene\) \[data-scene-place\]\{max-width:calc\(100% - 19\.5rem\)\}$/,

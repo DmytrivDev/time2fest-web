@@ -129,8 +129,7 @@
 .passport {
   order: -2;
 }
-/* «Мій графік» і паспорт - у кружечках (власник 27-28.12.2026); розмір - як аватар поруч. На телефоні кружечки щільніше:
-   ціль дотику 38 × 44, інакше п'ять кнопок не вміщаються на 360. */
+/* «Мій графік» і паспорт - у кружечках (власник 27-28.12.2026); розмір - як аватар поруч. */
 .ring {
   width: 38px;
   color: var(--color-text);
@@ -354,6 +353,54 @@
   }
 }
 
+/* Телефон: між видимими краями всіх значків - однакова відстань `--head-gap` (власник 28.12.2026). Ширина кнопки = малюнок +
+   відстань, тож зони дотику стоять упритул, висотою 44 px. */
+@media (max-width: 767.98px) {
+  .bar {
+    --head-gap: 12px;
+    --head-menu: calc(32px + var(--head-gap) / 2);
+  }
+  .pass {
+    margin-right: calc(var(--head-gap) / 2 - 2px);
+  }
+  .ring {
+    width: calc(34px + var(--head-gap));
+  }
+  .account {
+    width: calc(32px + var(--head-gap));
+  }
+  /* З пасом аватар має золоте кільце: 40 px. */
+  .account:has(.avatarPass) {
+    width: calc(40px + var(--head-gap));
+  }
+  .bell,
+  .signIn {
+    width: calc(20px + var(--head-gap));
+  }
+  .bellOn {
+    margin-right: 0;
+  }
+  .menu {
+    justify-content: flex-start;
+    width: var(--head-menu);
+    padding-left: calc(var(--head-gap) / 2);
+  }
+  /* Лічильник росте ліворуч: «99+» не наїжджає на сусіда. */
+  .badge {
+    right: calc(var(--head-gap) / 2 - 8px);
+    left: auto;
+  }
+  .ring .badge {
+    right: calc(var(--head-gap) / 2 - 3px);
+  }
+}
+/* З кнопкою «Пас» місця менше - лишається 12 px. */
+@media (min-width: 375px) and (max-width: 767.98px) {
+  .bar:not(:has(> .pass)) {
+    --head-gap: 14px;
+  }
+}
+
 /* Демо: годинник «Машини часу» — золотий значок, щоб тестувальник його помітив (2026-11-11). */
 .clock {
   color: var(--color-highlight);
@@ -408,16 +455,29 @@
 /* Телефон: меню гасне, кабінет і дзвіночок зсуваються на його місце; значки — чорнильні на золоті. */
 @media (max-width: 767.98px) {
   .header[data-celebration] .mine {
-    transform: translateX(var(--spacing-touch-min));
+    pointer-events: none;
+    transform: translateX(calc(var(--head-menu) - 5px));
     transition: transform 400ms cubic-bezier(0.3, 0.6, 0.4, 1);
   }
   .header[data-celebration='settle'] .mine {
     transform: none;
     transition: transform 700ms ease-in-out;
   }
-  /* Місце - вмісту свята. */
+  .header[data-celebration] .mine > * {
+    pointer-events: auto;
+  }
+  /* «Мій графік» і паспорт гаснуть і повертаються плавно; їхнє місце - вмісту свята, решта значків не стрибає. */
   .header[data-celebration] .ring {
-    display: none;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 300ms ease-out,
+      visibility 0s linear 300ms;
+  }
+  .header[data-celebration='settle'] .ring {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 700ms ease-in 100ms;
   }
   .header[data-celebration] .menu {
     visibility: hidden;
@@ -472,6 +532,7 @@
 /* «Зменшити рух»: золото одразу, без переходів; аватар не світиться (лічильник просто +1). */
 :global([data-reduce-motion='true']) .header[data-celebration] .bar > *,
 :global([data-reduce-motion='true']) .header[data-celebration] .mine,
+:global([data-reduce-motion='true']) .header[data-celebration] .ring,
 :global([data-reduce-motion='true']) .header[data-celebration] .menu {
   transition: none;
 }

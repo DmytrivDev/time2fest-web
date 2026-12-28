@@ -1326,6 +1326,7 @@
       "countdownText": "No stream",
       "scheduleAdd": "Add to schedule",
       "scheduleOn": "In your schedule · we’ll remind you 15 min before",
+      "scheduleOnSoon": "In your schedule · starting soon, stay here",
       "scheduleAddAria": "Add to schedule: {city}",
       "scheduleOnAria": "In your schedule: {city}. Remove from schedule",
       "openStream": "Open the stream",

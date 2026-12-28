@@ -32,6 +32,7 @@ import { useStreamer } from '@/lib/api/hooks/streamers';
 import { TierMeta } from '@/components/toast/ToastBubble';
 import type { Author, ChatMessage, Country, Gender, SystemPayload } from '@/lib/data/types';
 import { getData } from '@/lib/data/load';
+import { metCountryName } from '@/lib/chat/metCountry';
 import { joinNamesUk, metPhrase } from '@/lib/engine/metPhrase';
 import { formatClock, utcLabel } from '@/lib/i18n/time';
 import { useTranslateMessage } from '@/lib/chat/translate';
@@ -341,7 +342,7 @@ export function Message({
       const countries = s.countries.map((c) => {
         const found = lookup?.country?.(c.iso);
         return {
-          name: { uk: found?.name.uk ?? c.iso },
+          name: { uk: metCountryName(getData(), c.iso, found?.name.uk ?? c.iso, s.eventIds) },
           gender: (found?.gender ?? c.gender) as Gender,
         };
       });
