@@ -19,9 +19,18 @@ const main = (page: Page) => page.locator('[data-game] button[data-variant="cora
 /** Відкриває гру, ставить налаштування (рядок → значення за порядком) і починає. */
 async function begin(page: Page, url: string, settings: [row: number, option: number][]) {
   await page.goto(url);
-  await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
-  await page.locator('[data-game] button[aria-expanded]').click();
-  for (const [row, option] of settings) await page.locator('[data-game] fieldset').nth(row).locator('input').nth(option).check({ force: true });
+  // Сторінка оживає не одразу, а позначка `data-hydrated` є лише в передстартовій збірці: тиснемо, доки налаштування не відкриються.
+  const change = page.locator('[data-game] button[aria-expanded]');
+  await expect(async () => {
+    if ((await change.getAttribute('aria-expanded')) !== 'true') await change.click();
+    await expect(change).toHaveAttribute('aria-expanded', 'true', { timeout: 500 });
+  }).toPass();
+  // Тиснемо видимий підпис без `force`: панель відкривається плавно, і Playwright чекає, доки вона стане на місце.
+  for (const [row, option] of settings) {
+    const choice = page.locator('[data-game] fieldset').nth(row).locator('label').nth(option);
+    await choice.click();
+    await expect(choice.locator('input')).toBeChecked();
+  }
   await main(page).click();
   await expect(page.locator('[data-phase="play"]')).toBeVisible();
 }
@@ -133,7 +142,8 @@ test('погоди немає - добре слово, а не порожня г
   const l = LOCALES[0]!;
   await page.route('**/weather.json', (r) => r.fulfill({ status: 503, body: '' }));
   await page.goto(at(l, '/games/weather/'));
-  await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
-  await main(page).click();
-  await expect(page.locator('[data-phase="unavailable"] h2')).toBeVisible();
+  await expect(async () => {
+    if ((await phase(page)) === 'welcome') await main(page).click();
+    await expect(page.locator('[data-phase="unavailable"] h2')).toBeVisible({ timeout: 1000 });
+  }).toPass();
 });
