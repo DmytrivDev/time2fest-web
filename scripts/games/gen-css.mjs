@@ -11,8 +11,6 @@ import config from '../../postcss.config.mjs';
 export const CSS_FILE = 'components/games/games.css';
 export const GEN_FILE = 'components/games/styles.gen.ts';
 const PREFIX = 't2fg-';
-/** Властивості, яким Safari потребує префікса (у звичайній збірці їх додає збирач). */
-const WEBKIT = new Set(['user-select', 'backdrop-filter']);
 
 export function render(source = readFileSync(CSS_FILE, 'utf8')) {
   const names = new Set();
@@ -24,9 +22,6 @@ export function render(source = readFileSync(CSS_FILE, 'utf8')) {
         .replace(/:global\(([^)]*)\)/g, '$1')
         .replace(/\.([A-Za-z][\w-]*)/g, (_, n) => (names.add(n), `.${PREFIX}${n}`))
         .replace(/\s*\n\s*/g, '');
-    });
-    root.walkDecls((d) => {
-      if (WEBKIT.has(d.prop) && !d.parent.some((x) => x.prop === `-webkit-${d.prop}`)) d.cloneBefore({ prop: `-webkit-${d.prop}` });
     });
   };
   const tight = (root) => {
