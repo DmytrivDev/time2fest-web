@@ -20,7 +20,7 @@ import { styles as g } from './styles.gen';
 const CHOICES = { unit: ['c', 'f'], level: ['all', 'easy', 'medium', 'hard'], count: [16, 8, 'all'] } as const;
 
 /** «Вгадай температуру». */
-export function TemperatureGame({ packed, art }: { packed: string; art: ReactNode }) {
+export function TemperatureGame({ packed, art, more }: { packed: string; art: ReactNode; more: ReactNode }) {
   const units = unpackUnits(packed);
   const c = useGameT('common');
   const t = useGameT('temperature');
@@ -28,6 +28,7 @@ export function TemperatureGame({ packed, art }: { packed: string; art: ReactNod
     <GameShell
       game="temperature"
       art={art}
+      more={more}
       choices={CHOICES}
       base={() => ({ unit: usesFahrenheit() ? 'f' : 'c' })}
       rows={[{ key: 'unit', label: t('unit'), options: CHOICES.unit.map((value) => ({ value, label: value === 'c' ? '°C' : '°F' })) }, levelRow(c), countRow(c, CHOICES.count)]}

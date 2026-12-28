@@ -6,16 +6,21 @@ import { SCENE_SIZES } from './Place';
 import { styles as s } from './styles.gen';
 
 /** Сцена, на якій намальовано картку гри, і чотири прапори для «Розстав». */
-const SCENE: Record<GameId, string> = { scene: 'JP', order: 'AU', temperature: 'NO', weather: 'GB' };
+const SCENE: Record<GameId | 'countries', string> = { countries: 'FR', scene: 'JP', order: 'AU', temperature: 'NO', weather: 'GB' };
 const FLAGS = ['NZ', 'JP', 'FR', 'BR'];
 
 /** Картинка гри: сцена сайту й знак гри поверх неї. Прикраса: назва гри стоїть поруч текстом. */
-export function GameArt({ game, units, eager }: { game: GameId; units: readonly GameUnit[]; eager?: boolean }) {
+export function GameArt({ game, units, eager, small }: { game: GameId | 'countries'; units: readonly GameUnit[]; eager?: boolean; small?: boolean }) {
   const scene = units.find((u) => u.key === SCENE[game])!.scene;
   return (
     <div className={s.artArt} data-art={game} style={{ backgroundColor: scene.sky }} aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- статичний webp набору, експорт без оптимізації */}
-      <img src={scene.small} srcSet={`${scene.small} 800w, ${scene.full} 1920w`} sizes={SCENE_SIZES} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <img src={scene.small} srcSet={`${scene.small} 800w, ${scene.full} 1920w`} sizes={small ? '340px' : SCENE_SIZES} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      {game === 'countries' ? (
+        <span className={s.artAsk}>
+          <Icon name="globe" size={32} />
+        </span>
+      ) : null}
       {game === 'scene' ? <span className={s.artAsk}>?</span> : null}
       {game === 'order' ? (
         <span className={s.artFlags}>

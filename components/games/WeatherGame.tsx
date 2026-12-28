@@ -24,13 +24,14 @@ const CHOICES = { level: ['all', 'easy', 'medium', 'hard'], count: [8, 16] } as 
 const SKY_ICON: Record<Sky, WeatherKind> = { rain: 'rain', snow: 'snow', dry: 'partly' };
 
 /** «Вгадай погоду». */
-export function WeatherGame({ packed, art }: { packed: string; art: ReactNode }) {
+export function WeatherGame({ packed, art, more }: { packed: string; art: ReactNode; more: ReactNode }) {
   const units = unpackUnits(packed);
   const c = useGameT('common');
   return (
     <GameShell
       game="weather"
       art={art}
+      more={more}
       choices={CHOICES}
       rows={[levelRow(c), countRow(c, CHOICES.count)]}
       summary={(o) => levelAndCount(c, o)}

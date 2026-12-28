@@ -59,10 +59,16 @@ describe('«Розстав за Новим роком»', () => {
             expect(q.right).toHaveLength(size);
             expect(new Set(m).size).toBe(size);
             expect(m).toEqual([...m].sort((a, b) => a - b));
-            expect(q.start.map((u) => u.key)).not.toEqual(q.right.map((u) => u.key));
+            if (size > 2) expect(q.start.map((u) => u.key)).not.toEqual(q.right.map((u) => u.key));
             expect([...q.start].map((u) => u.key).sort()).toEqual(q.right.map((u) => u.key).sort());
           }
         }
+  });
+  it('дві картки: близько половини питань уже стоять правильно', () => {
+    let ready = 0;
+    for (let s = 1; s <= 20; s++) for (const { questions } of orderRounds(units, { level: 'easy', count: 16, size: 2 }, seeded(s))) ready += questions.filter((q) => q.start[0] === q.right[0]).length;
+    expect(ready).toBeGreaterThan(320 * 0.35);
+    expect(ready).toBeLessThan(320 * 0.65);
   });
   it('картка стає на нове місце, решта зсувається', () => {
     expect(move(['a', 'b', 'c', 'd'], 3, 0)).toEqual(['d', 'a', 'b', 'c']);

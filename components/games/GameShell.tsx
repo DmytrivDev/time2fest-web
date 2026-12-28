@@ -3,12 +3,11 @@
 import NextLink from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button } from '@/components/primitives/Button';
-import { cn } from '@/components/primitives/cn';
 import { Icon } from '@/components/primitives/Icon';
 import { ProgressBar } from '@/components/primitives/ProgressBar';
 import type { Round } from '@/lib/games/pick';
 import { bestKey, defaults, readBest, readSettings, saveBest, verdict, writeSettings, type Choices, type Settings } from '@/lib/games/store';
-import { GAME_IDS, gamePath, type GameId, type Level } from '@/lib/games/types';
+import { type GameId, type Level } from '@/lib/games/types';
 import { GameShareButton } from './GameShare';
 import { useGameT } from './GameTexts';
 import { GamesStyle } from './GamesStyle';
@@ -43,6 +42,8 @@ type Phase = 'welcome' | 'loading' | 'unavailable' | 'play' | 'level' | 'result'
 export interface GameShellProps<Q, C extends Choices> {
   game: GameId;
   art: ReactNode;
+  /** Картки решти ігор під результатом. */
+  more: ReactNode;
   /** Дозволені значення налаштувань, перше - типове. */
   choices: C;
   /** Типові значення, що залежать від пристрою (°F у США). */
@@ -61,7 +62,7 @@ const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0);
 const useInBrowser = () => useSyncExternalStore(never, () => true, () => false);
 
 /** Спільний каркас ігор: вітання й налаштування → питання за рівнями → підсумок рівня → результат. */
-export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows, summary, prepare, question }: GameShellProps<Q, C>) {
+export function GameShell<Q, C extends Choices>({ game, art, more, choices, base, rows, summary, prepare, question }: GameShellProps<Q, C>) {
   const t = useGameT('common');
   const names = useGameT('names');
   const about = useGameT('about');
@@ -145,6 +146,17 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
 
   const best = inBrowser && phase === 'welcome' ? readBest(bestKey(game, settings)) : null;
   const title = (small?: boolean) => <h1 className={small ? s.smallTitle : s.title}>{names(game)}</h1>;
+  /** Де я і як повернутись: «Усі ігри › Вгадай сцену» на кожному екрані гри (рішення власника 28.12.2026). */
+  const crumbs = (heading?: boolean) => (
+    <nav className={s.crumbs} aria-label={t('allGames')}>
+      <NextLink href="/games/" className="t2f-focus">
+        <Icon name="chevron-left" size={18} />
+        {t('allGames')}
+      </NextLink>
+      <span aria-hidden="true">›</span>
+      {heading ? title(true) : <span aria-current="page">{names(game)}</span>}
+    </nav>
+  );
   const round = run?.rounds[run.round];
   const total = sum(run?.scores.flat() ?? []);
   const gained = run?.scores[run.round]?.at(-1) ?? 0;
@@ -163,14 +175,11 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
   return (
     <div ref={top} tabIndex={-1} className={s.shell} data-game={game} data-phase={phase}>
       <GamesStyle />
+      {phase === 'play' ? null : crumbs()}
       {phase === 'welcome' || phase === 'loading' ? (
         <section className={s.welcome}>
           <div className={s.welcomeArt}>{art}</div>
           <div className={s.welcomeText}>
-            <NextLink href="/games/" className={cn('t2f-focus', s.back)}>
-              <Icon name="chevron-left" size={18} />
-              {t('allGames')}
-            </NextLink>
             {title()}
             <p className={s.lead}>{about(game)}</p>
             <ul className={s.rules}>
@@ -234,7 +243,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
       {phase === 'play' && run && round ? (
         <section>
           <header className={s.bar}>
-            {title(true)}
+            {crumbs(true)}
             <p className={s.barInfo}>
               <span className={s.levelChip}>{levelName(round.level)}</span>
               <span>{t('of', { n: run.index + 1, total: round.questions.length })}</span>
@@ -281,6 +290,7 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
           game={game}
           rounds={run.rounds.map((r, i) => ({ level: r.level, points: sum(run.scores[i]!), max: run.scores[i]!.length * 100 })).filter((r) => r.max > 0)}
           record={record}
+          more={more}
           onAgain={() => void start()}
           onSettings={() => {
             setPhase('welcome');
@@ -292,64 +302,53 @@ export function GameShell<Q, C extends Choices>({ game, art, choices, base, rows
   );
 }
 
-function Result({ game, rounds, record, onAgain, onSettings }: { game: GameId; rounds: { level: Level; points: number; max: number }[]; record: boolean; onAgain: () => void; onSettings: () => void }) {
+function Result({ game, rounds, record, more, onAgain, onSettings }: { game: GameId; rounds: { level: Level; points: number; max: number }[]; record: boolean; more: ReactNode; onAgain: () => void; onSettings: () => void }) {
   const t = useGameT('common');
   const names = useGameT('names');
   const points = sum(rounds.map((r) => r.points));
   const max = sum(rounds.map((r) => r.max));
   const v = verdict(points, max);
   return (
-    <section className={s.panel} data-testid="games-result" data-verdict={v}>
-      <h1 className={s.smallTitle}>{names(game)}</h1>
-      <h2 className={s.verdict}>{t(`verdict.v${v}`)}</h2>
-      <p className={s.lead}>{t(`verdict.v${v}Text`)}</p>
-      <p className={s.bigScore}>{points}</p>
-      <p className={s.ofMax}>{t('levelScore', { points, max })}</p>
-      {record ? (
-        <p className={s.record}>
-          <Icon name="star" size={18} />
-          {t('newBest')}
-        </p>
-      ) : null}
-      {rounds.length > 1 ? (
-        <dl className={s.levels}>
-          {rounds.map((r) => (
-            <div key={r.level}>
-              <dt>{t(`levels.${r.level}`)}</dt>
-              <dd>
-                <span className={s.meter} aria-hidden="true">
-                  <span style={{ width: `${(100 * r.points) / r.max}%` }} />
-                </span>
-                {t('of', { n: r.points, total: r.max })}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      <div className={s.actions}>
-        <Button variant="coral" size="lg" onClick={onAgain}>
-          {t('again')}
-        </Button>
-        <GameShareButton game={game} result={{ points, max }} />
-        <Button variant="secondary" size="lg" onClick={onSettings}>
-          {t('change')}
-        </Button>
-      </div>
-      <p className={s.moreTitle}>{t('more')}</p>
-      <ul className={s.more}>
-        {GAME_IDS.filter((id) => id !== game).map((id) => (
-          <li key={id}>
-            <NextLink href={gamePath(id)} className="t2f-focus">
-              {names(id)}
-            </NextLink>
-          </li>
-        ))}
-        <li>
-          <NextLink href="/countries/" className="t2f-focus">
-            {t('explore')}
-          </NextLink>
-        </li>
-      </ul>
-    </section>
+    <>
+      <section className={s.panel} data-testid="games-result" data-verdict={v}>
+        <h1 className={s.smallTitle}>{names(game)}</h1>
+        <h2 className={s.verdict}>{t(`verdict.v${v}`)}</h2>
+        <p className={s.lead}>{t(`verdict.v${v}Text`)}</p>
+        <p className={s.bigScore}>{points}</p>
+        <p className={s.ofMax}>{t('levelScore', { points, max })}</p>
+        {record ? (
+          <p className={s.record}>
+            <Icon name="star" size={18} />
+            {t('newBest')}
+          </p>
+        ) : null}
+        {rounds.length > 1 ? (
+          <dl className={s.levels}>
+            {rounds.map((r) => (
+              <div key={r.level}>
+                <dt>{t(`levels.${r.level}`)}</dt>
+                <dd>
+                  <span className={s.meter} aria-hidden="true">
+                    <span style={{ width: `${(100 * r.points) / r.max}%` }} />
+                  </span>
+                  {t('of', { n: r.points, total: r.max })}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+        <div className={s.actions}>
+          <Button variant="coral" size="lg" onClick={onAgain}>
+            {t('again')}
+          </Button>
+          <GameShareButton game={game} result={{ points, max }} />
+          <Button variant="secondary" size="lg" onClick={onSettings}>
+            {t('change')}
+          </Button>
+        </div>
+      </section>
+      <h2 className={s.moreTitle}>{t('more')}</h2>
+      {more}
+    </>
   );
 }

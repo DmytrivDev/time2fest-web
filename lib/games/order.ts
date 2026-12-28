@@ -6,7 +6,7 @@ export type OrderSize = 2 | 4 | 8;
 export interface OrderQuestion {
   /** Правильний порядок: перший зустрічає Новий рік раніше за всіх. */
   right: GameUnit[];
-  /** Як картки лежать на початку: ніколи не правильно. */
+  /** Як картки лежать на початку: дві - навмання (буває, що вже правильно), 4 і 8 - ніколи не правильно. */
   start: GameUnit[];
 }
 
@@ -28,7 +28,8 @@ export function orderSet(pool: readonly GameUnit[], size: number, rnd?: Rnd, avo
 export function orderQuestion(set: readonly GameUnit[], rnd?: Rnd): OrderQuestion {
   const right = [...set].sort((a, b) => a.midnight - b.midnight);
   let start = shuffle(right, rnd);
-  if (start.every((u, i) => u === right[i])) start = [...start.slice(1), start[0]!];
+  // З двома картками «ніколи не правильно» означало б «завжди поміняй місцями» (правка власника 28.12.2026).
+  if (right.length > 2 && start.every((u, i) => u === right[i])) start = [...start.slice(1), start[0]!];
   return { right, start };
 }
 

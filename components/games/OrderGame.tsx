@@ -17,7 +17,7 @@ import { styles as g } from './styles.gen';
 const CHOICES = { size: [4, 2, 8], level: ['all', 'easy', 'medium', 'hard'], count: [8, 16], direction: ['ltr', 'rtl'] } as const;
 
 /** «Розстав за Новим роком». */
-export function OrderGame({ packed, art }: { packed: string; art: ReactNode }) {
+export function OrderGame({ packed, art, more }: { packed: string; art: ReactNode; more: ReactNode }) {
   const units = unpackUnits(packed);
   const c = useGameT('common');
   const t = useGameT('order');
@@ -25,6 +25,7 @@ export function OrderGame({ packed, art }: { packed: string; art: ReactNode }) {
     <GameShell
       game="order"
       art={art}
+      more={more}
       choices={CHOICES}
       rows={[
         { key: 'size', label: t('size'), options: [2, 4, 8].map((value) => ({ value, label: String(value) })) },

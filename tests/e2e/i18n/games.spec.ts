@@ -73,6 +73,8 @@ for (const l of LOCALES.filter((x) => x === 'en' || x === 'uk')) {
         await expect(page.locator('button[data-unit]')).toHaveCount(4);
         await page.locator('button[data-unit]').first().click();
       })).toBe(8);
+      await expect(page.getByTestId('games-more').locator('a')).toHaveCount(4);
+      await expect(page.locator('[data-game] nav a')).toHaveAttribute('href', at(l, '/games/'));
       await page.locator('[data-action="game-share"]').click();
       const card = page.locator('[data-window="O-SHARE"]');
       await expect(card.locator('[data-row="preview"]')).toHaveAttribute('aria-busy', 'false');

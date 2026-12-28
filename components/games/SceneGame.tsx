@@ -20,7 +20,7 @@ const CHOICES = { mode: ['options', 'typing'], level: ['all', 'easy', 'medium', 
 type Props = QuestionProps<SceneQuestion, typeof CHOICES>;
 
 /** «Вгадай сцену». */
-export function SceneGame({ packed, art }: { packed: string; art: ReactNode }) {
+export function SceneGame({ packed, art, more }: { packed: string; art: ReactNode; more: ReactNode }) {
   const units = unpackUnits(packed);
   const c = useGameT('common');
   const t = useGameT('scene');
@@ -28,6 +28,7 @@ export function SceneGame({ packed, art }: { packed: string; art: ReactNode }) {
     <GameShell
       game="scene"
       art={art}
+      more={more}
       choices={CHOICES}
       rows={[{ key: 'mode', label: t('mode'), options: CHOICES.mode.map((value) => ({ value, label: t(`modes.${value}`) })) }, levelRow(c), countRow(c, CHOICES.count)]}
       summary={(o) => [t(`modes.${o.mode}`), ...levelAndCount(c, o)]}
