@@ -27,6 +27,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { gamesLeaks } from '../games/isolation.mjs';
 import { FULL_SITE_STATIC_ROUTES, openRoutes } from '../prelaunch/seo-files.mjs';
 import { countryPageModels } from '../prelaunch/zone-pages.mjs';
 
@@ -351,6 +352,8 @@ export function checkOutput(outDir, cfg) {
       }
     }
   }
+  // ── ігри не потрапляють на інші сторінки ──────────────────────────────────────────────────────────
+  for (const e of gamesLeaks(files, read)) err(e);
   return errors;
 }
 

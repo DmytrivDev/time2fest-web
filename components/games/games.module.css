@@ -4,6 +4,8 @@
  * дотику не менші за 44 px на будь-якому екрані.
  */
 .shell {
+  /* Мітка для перевірки збірки (`scripts/games/isolation.mjs`): цей файл - лише на сторінках ігор. */
+  --t2f-games: 1;
   box-sizing: border-box;
   width: 100%;
   max-width: 1200px;
@@ -618,4 +620,969 @@
 :global([data-reduce-motion='true']) .fold,
 :global([data-reduce-motion='true']) .chip span {
   transition: none;
+}
+
+/* ===== hub ===== */
+/* Хаб ігор: заголовок сторінки - як на «Країнах», картки 2 × 2 (телефон - одна колонка). */
+.hubHub {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--spacing-content-max);
+  margin: 0 auto;
+  padding: 40px max(32px, env(safe-area-inset-right, 0px)) 72px max(32px, env(safe-area-inset-left, 0px));
+}
+.hubTitle {
+  font-size: 40px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.hubIntro {
+  margin-top: 12px;
+  max-width: 640px;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.hubCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hubCard {
+  display: grid;
+  grid-template-rows: 260px 1fr;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 160ms ease-out;
+}
+.hubCard:hover {
+  border-color: var(--color-border-strong);
+}
+.hubText {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 22px;
+}
+.hubName {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.hubAbout {
+  flex: 1;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.hubPlay {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  color: var(--color-highlight);
+  font-size: 16px;
+  font-weight: 700;
+}
+.hubNote {
+  margin-top: 28px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+@media (max-width: 767.98px) {
+  .hubHub {
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px));
+  }
+  .hubTitle {
+    font-size: 30px;
+  }
+  .hubIntro {
+    font-size: 16px;
+  }
+  .hubCards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .hubCard {
+    grid-template-rows: 180px 1fr;
+  }
+  .hubText {
+    padding: 16px 16px 18px;
+  }
+  .hubName {
+    font-size: 20px;
+  }
+}
+
+/* ===== art ===== */
+/* Картинки карток ігор: сцена сайту, затемнена знизу, і знак гри. */
+.artArt {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+}
+.artArt > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+}
+.artArt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-background) 55%, transparent), transparent 60%);
+}
+.artArt > span {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-background) 82%, transparent);
+  color: var(--color-text);
+}
+.artAsk {
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  color: var(--color-highlight) !important;
+  font-size: 30px;
+  font-weight: 800;
+}
+.artFlags {
+  gap: 6px;
+  padding: 10px 14px;
+}
+.artFlags > span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.artFlags b {
+  position: absolute;
+  left: 22px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-highlight);
+  color: var(--color-on-highlight);
+  font-size: 11px;
+  font-weight: 800;
+}
+.artFlags svg {
+  color: var(--color-text-muted);
+}
+.artHeat {
+  gap: 12px;
+  padding: 10px 18px;
+}
+.artHeat b {
+  font-size: 24px;
+  font-weight: 800;
+}
+.artHeat i {
+  position: relative;
+  width: 132px;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #6ea8ff, #cfe3ff 45%, var(--color-highlight) 62%, var(--color-primary));
+}
+.artHeat i::after {
+  content: '';
+  position: absolute;
+  left: 38%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-text);
+  translate: -50% -50%;
+}
+.artKinds {
+  gap: 14px;
+  padding: 10px 18px;
+}
+.artKinds svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* ===== order ===== */
+/* «Розстав за Новим роком». */
+.orderHelp {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.orderEnds {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  color: var(--color-highlight);
+  font-size: 15px;
+  font-weight: 700;
+}
+.orderEnds[data-direction='rtl'] {
+  flex-direction: row-reverse;
+}
+.orderEnds i {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-highlight), var(--color-border-strong));
+}
+.orderEnds i::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: solid var(--color-border-strong);
+  border-width: 2px 2px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+}
+.orderEnds[data-direction='rtl'] i {
+  transform: scaleX(-1);
+}
+.orderGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.orderGrid[data-size='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.orderGrid[data-direction='rtl'] {
+  direction: rtl;
+}
+.orderCell {
+  direction: ltr;
+}
+.orderCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 188px;
+  padding: 40px 12px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: center;
+  cursor: grab;
+  /* Картку тягнуть пальцем у будь-який бік; сторінку гортають поза картками. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.orderCard:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+.orderCard[data-picked] {
+  border-color: var(--color-highlight);
+  box-shadow: inset 0 0 0 1px var(--color-highlight);
+}
+.orderCard[data-dragging] {
+  z-index: 6;
+  background: var(--color-surface-raised);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  cursor: grabbing;
+}
+.orderCard[data-over] {
+  border-style: dashed;
+  border-color: var(--color-highlight);
+  background: var(--color-highlight-tint);
+}
+.orderCard:disabled {
+  justify-content: flex-start;
+  cursor: default;
+  touch-action: auto;
+}
+.orderCard[data-state='right'] {
+  border-color: var(--color-highlight);
+}
+.orderCard[data-state='wrong'] {
+  border-color: var(--color-border);
+}
+.orderSlot {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.orderSlot b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-border);
+  color: var(--color-text);
+  font-size: 13px;
+}
+.orderFlag {
+  pointer-events: none;
+}
+.orderName {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.orderCity {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+.orderAfter {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.orderAfter em {
+  color: var(--color-primary);
+  font-style: normal;
+  font-weight: 600;
+}
+.orderMark {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  color: var(--color-highlight);
+}
+@media (max-width: 767.98px) {
+  .orderHelp {
+    font-size: 14px;
+  }
+  .orderEnds {
+    margin-top: 14px;
+  }
+  .orderGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .orderCard {
+    min-height: 150px;
+    padding: 36px 8px 12px;
+  }
+  .orderGrid[data-size='8'] .orderCard {
+    min-height: 112px;
+    padding-top: 34px;
+  }
+  .orderGrid[data-size='8'] .orderFlag {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .orderGrid[data-size='8'] .orderName {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .orderSlot {
+    left: 8px;
+    top: 8px;
+  }
+  .orderName {
+    font-size: 16px;
+  }
+  .orderCity,
+  .orderAfter {
+    font-size: 13px;
+  }
+}
+
+/* ===== scene ===== */
+/* «Вгадай сцену». */
+.sceneGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  gap: 28px;
+}
+.scenePicture {
+  height: 480px;
+}
+.sceneSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sceneOptions {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sceneOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: max(56PX, 60px);
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.sceneOption > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sceneOption > svg {
+  flex: none;
+}
+.sceneOption:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+.sceneOption:disabled {
+  cursor: default;
+}
+.sceneOption[data-state='right'] {
+  border-color: var(--color-highlight);
+  background: var(--color-highlight-tint);
+  color: var(--color-highlight);
+}
+.sceneOption[data-state='wrong'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+.sceneOption[data-state='rest'] {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+/* ── Введення ── */
+.sceneGrid:has(.sceneList) .sceneSide {
+  height: 480px;
+}
+.sceneStatus:empty {
+  display: none;
+}
+.sceneHint {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-highlight-tint);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.sceneFieldRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sceneSearchField {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.sceneSearchField svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  color: var(--color-text-muted);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+/* Не менше 16 справжніх пікселів: від дрібнішого поля iOS збільшує сторінку. */
+.sceneSearchField input {
+  box-sizing: border-box;
+  width: 100%;
+  height: max(48PX, 48px);
+  padding: 0 14px 0 44px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: max(16PX, 16px);
+}
+.sceneSearchField input::placeholder {
+  color: var(--color-text-muted);
+}
+.sceneClose {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: max(48PX, 48px);
+  height: max(48PX, 48px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.sceneList {
+  flex: 1;
+  min-height: 0;
+  margin: 10px 0 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+.sceneList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: max(44PX, 44px);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.sceneList li img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+}
+.sceneList li:hover,
+.sceneList li[aria-selected='true'] {
+  background: var(--color-surface-raised);
+}
+.sceneList li[aria-selected='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-focus-ring);
+}
+.sceneList .sceneNothing {
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+.sceneList .sceneNothing:hover {
+  background: none;
+}
+.sceneFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+.sceneDunno {
+  min-height: max(44PX, 44px);
+  padding-inline: 12px;
+  white-space: normal;
+  text-align: left;
+}
+.sceneCount {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.sceneTried {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sceneTried li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-raised);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+@media (max-width: 1023.98px) {
+  .sceneGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .scenePicture {
+    height: 420px;
+  }
+  .sceneGrid:has(.sceneList) .sceneSide {
+    height: 420px;
+  }
+  .sceneOptions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Клавіатура відкрита: сцена, поле й список - рівно на видиму частину екрана (`useVisibleArea` дає top і height). */
+  .sceneGrid[data-layer] {
+    position: fixed;
+    z-index: 1100;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 100dvh;
+    padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    background: var(--color-background);
+  }
+  .sceneGrid[data-layer] .scenePicture {
+    flex: 0 1 36%;
+    height: auto;
+    min-height: 90px;
+  }
+  .sceneGrid[data-layer] .sceneSide {
+    flex: 1;
+    height: auto;
+  }
+  .sceneGrid[data-layer] h2,
+  .sceneGrid[data-layer] .sceneFoot {
+    display: none;
+  }
+  .sceneGrid[data-layer] .sceneFieldRow,
+  .sceneGrid[data-layer] .sceneHint {
+    margin-top: 0;
+    margin-bottom: 8px;
+  }
+  .sceneGrid[data-layer] .sceneList {
+    margin-top: 0;
+  }
+  .sceneGrid[data-layer] .sceneClose {
+    display: grid;
+  }
+}
+@media (max-width: 767.98px) {
+  .scenePicture {
+    height: 290px;
+  }
+  .sceneOptions {
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sceneOption {
+    gap: 8px;
+    height: 100%;
+    padding: 8px 10px;
+    font-size: 15px;
+  }
+  .sceneGrid:has(.sceneList) .sceneSide {
+    height: 380px;
+  }
+  .sceneGrid[data-layer] .sceneSide {
+    height: auto;
+  }
+}
+
+/* ===== weather ===== */
+/* «Вгадай температуру» і «Вгадай погоду». */
+.skyGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.skyPicture {
+  height: 480px;
+}
+.skySide {
+  min-width: 0;
+}
+.skyFx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.skyIcon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+/* ── Повзунок ── */
+.skySlider {
+  margin-top: 24px;
+}
+.skyValue {
+  display: block;
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.skyValue:has(+ .skySliderRow input:disabled) {
+  color: var(--color-highlight);
+  font-size: 26px;
+  letter-spacing: -0.01em;
+}
+.skySliderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.skyStep {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: max(44PX, 44px);
+  height: max(44PX, 44px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.skyStep:disabled {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+/* Ручка 32: її центр ходить від краю + 16 до краю - 16, тож позначка відповіді рахує так само. */
+.skyTrack {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.skyTrack input {
+  display: block;
+  width: 100%;
+  height: max(44PX, 44px);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: pan-y;
+}
+.skyTrack input:disabled {
+  cursor: default;
+}
+.skyTrack input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #4f7fe0, #9cc3ff 32%, #e6eefc 50%, var(--color-highlight) 68%, var(--color-primary));
+}
+.skyTrack input::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #4f7fe0, #9cc3ff 32%, #e6eefc 50%, var(--color-highlight) 68%, var(--color-primary));
+}
+.skyTrack input::-webkit-slider-thumb {
+  width: 32px;
+  height: 32px;
+  margin-top: -11px;
+  border: 3px solid var(--color-background);
+  border-radius: 50%;
+  background: var(--color-text);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.skyTrack input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-background);
+  border-radius: 50%;
+  background: var(--color-text);
+}
+.skyTruth {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: calc(100% - 32px);
+  height: 0;
+  pointer-events: none;
+}
+.skyTruth::after {
+  content: '';
+  position: absolute;
+  left: var(--at);
+  width: 6px;
+  height: 36px;
+  border: 2px solid var(--color-background);
+  border-radius: 5px;
+  background: var(--color-highlight);
+  translate: -50% -50%;
+}
+.skyScale {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px calc(max(44PX, 44px) + 12px) 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.skyScale span {
+  width: 32px;
+  text-align: center;
+}
+.skyYours {
+  margin-top: 12px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+  text-align: center;
+}
+
+/* ── Три відповіді ── */
+.skySkies {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.skySky {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: max(56PX, 64px);
+  padding: 8px 18px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.skySky:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+.skySky:disabled {
+  cursor: default;
+}
+.skySky[data-state='right'] {
+  border-color: var(--color-highlight);
+  background: var(--color-highlight-tint);
+}
+.skySky[data-state='wrong'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+}
+.skySky[data-state='rest'] {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+.skySkyIcon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.skyNow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+
+@media (max-width: 1023.98px) {
+  .skyGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .skyPicture {
+    height: 400px;
+  }
+  .skySkies {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .skySky {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    height: 100%;
+    text-align: center;
+  }
+}
+@media (max-width: 767.98px) {
+  .skyPicture {
+    height: 240px;
+  }
+  /* Мапа відкрита: сцена нижча, щоб повзунок і відповіді лишались на екрані разом із мапою. */
+  .skyGrid:has([data-testid='games-map']) .skyPicture {
+    height: 120px;
+  }
+  .skyGrid:has(input:disabled) .skySide > h2 {
+    display: none;
+  }
+  .skySlider {
+    margin-top: 14px;
+  }
+  .skyValue {
+    font-size: 38px;
+  }
+  .skyValue:has(+ .skySliderRow input:disabled) {
+    font-size: 22px;
+  }
+  .skySkies {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .skySky {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
 }

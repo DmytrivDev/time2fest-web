@@ -16,7 +16,6 @@ import { Hints, useHints } from './Hints';
 import { PlaceName, ScenePicture, preloadScene } from './Place';
 import { countRow, levelAndCount, levelRow } from './settings';
 import g from './games.module.css';
-import s from './weather.module.css';
 
 const CHOICES = { unit: ['c', 'f'], level: ['all', 'easy', 'medium', 'hard'], count: [16, 8, 'all'] } as const;
 
@@ -62,28 +61,28 @@ function Temperature({ q, next, settings, onScore, answered }: QuestionProps<Wea
   const letter = f ? 'F' : 'C';
 
   return (
-    <div className={s.grid}>
-      <ScenePicture unit={q.unit} alt={unitName(q.unit)} className={s.picture}>
+    <div className={g.skyGrid}>
+      <ScenePicture unit={q.unit} alt={unitName(q.unit)} className={g.skyPicture}>
         <PlaceName unit={q.unit} />
       </ScenePicture>
-      <div className={s.side}>
+      <div className={g.skySide}>
         <h2 className={g.ask}>{t('question')}</h2>
-        <Hints unit={q.unit} hints={hints} icon={<WeatherIcon kind="cloud" className={s.icon} />} label={t('weather')} answered={answered} first={<><WeatherIcon kind={q.now.kind} className={s.icon} />{kinds(q.now.kind)}</>} />
+        <Hints unit={q.unit} hints={hints} icon={<WeatherIcon kind="cloud" className={g.skyIcon} />} label={t('weather')} answered={answered} first={<><WeatherIcon kind={q.now.kind} className={g.skyIcon} />{kinds(q.now.kind)}</>} />
         {answered ? (
           <p className={g.verdictLine} data-right={off <= (f ? 5 : 3)} role="status">
             <Icon name={off <= (f ? 5 : 3) ? 'check-circle' : 'info'} size={22} />
             {off === 0 ? t('exact') : off <= (f ? 5 : 3) ? t('close') : t('off', { n: off })}
           </p>
         ) : null}
-        <div className={s.slider}>
-          <output htmlFor={id} className={s.value} data-testid="games-value">
+        <div className={g.skySlider}>
+          <output htmlFor={id} className={g.skyValue} data-testid="games-value">
             {answered ? t('actual', { temp: formatTemp(q.now.tempC, f) }) : `${degrees(value)}${letter}`}
           </output>
-          <div className={s.sliderRow}>
-            <button type="button" className={`t2f-focus ${s.step}`} aria-label={t('less')} disabled={answered || value <= min} onClick={() => step(-1)}>
+          <div className={g.skySliderRow}>
+            <button type="button" className={`t2f-focus ${g.skyStep}`} aria-label={t('less')} disabled={answered || value <= min} onClick={() => step(-1)}>
               <Icon name="minus" size={20} />
             </button>
-            <div className={s.track} style={{ '--at': at(value) } as CSSProperties}>
+            <div className={g.skyTrack} style={{ '--at': at(value) } as CSSProperties}>
               <input
                 id={id}
                 type="range"
@@ -97,18 +96,18 @@ function Temperature({ q, next, settings, onScore, answered }: QuestionProps<Wea
                 disabled={answered}
                 onChange={(e) => setValue(Number(e.target.value))}
               />
-              {answered ? <span className={s.truth} style={{ '--at': at(actual) } as CSSProperties} aria-hidden="true" /> : null}
+              {answered ? <span className={g.skyTruth} style={{ '--at': at(actual) } as CSSProperties} aria-hidden="true" /> : null}
             </div>
-            <button type="button" className={`t2f-focus ${s.step}`} aria-label={t('more')} disabled={answered || value >= max} onClick={() => step(1)}>
+            <button type="button" className={`t2f-focus ${g.skyStep}`} aria-label={t('more')} disabled={answered || value >= max} onClick={() => step(1)}>
               <Icon name="plus" size={20} />
             </button>
           </div>
-          <p className={s.scale} aria-hidden="true">
+          <p className={g.skyScale} aria-hidden="true">
             {[0, 0.25, 0.5, 0.75, 1].map((k) => (
               <span key={k}>{degrees(Math.round(min + (max - min) * k))}</span>
             ))}
           </p>
-          {answered ? <p className={s.yours}>{t('yours', { temp: `${degrees(value)}${letter}` })}</p> : null}
+          {answered ? <p className={g.skyYours}>{t('yours', { temp: `${degrees(value)}${letter}` })}</p> : null}
         </div>
         {answered ? null : (
           <div className={g.dock}>

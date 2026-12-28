@@ -25,6 +25,7 @@ import {
   publicPath,
   root,
 } from './routes.mjs';
+import { gamesLeaks } from '../games/isolation.mjs';
 import { localePath, openRoutes, SITE_ORIGIN } from './seo-files.mjs';
 import { countryPageModels } from './zone-pages.mjs';
 
@@ -340,6 +341,9 @@ for (const f of files) {
 }
 if (heaviest.file) console.log(`check:prelaunch: найважчі дані сторінки — ${heaviest.file}, ${Math.round(heaviest.size / 1024)} КБ`);
 if (longTitles) console.log(`check:prelaunch: title понад 65 знаків — ${longTitles}`);
+
+// ── Ігри - лише на своїх сторінках ─────────────────────────────────────────────────────────────────────────────
+for (const e of gamesLeaks(files.map((f) => path.relative(out, f).replaceAll('\\', '/')), (f) => fs.readFileSync(path.join(out, f), 'utf8'))) err(e);
 
 // ── Підсумок ───────────────────────────────────────────────────────────────────────────────────────────────────
 const failures = strict ? [...errors, ...warnings] : errors;

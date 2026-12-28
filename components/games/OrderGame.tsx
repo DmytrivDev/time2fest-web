@@ -13,7 +13,6 @@ import { GameShell, type QuestionProps } from './GameShell';
 import { useGameT } from './GameTexts';
 import { countRow, levelAndCount, levelRow } from './settings';
 import g from './games.module.css';
-import s from './order.module.css';
 
 const CHOICES = { size: [4, 2, 8], level: ['all', 'easy', 'medium', 'hard'], count: [8, 16], direction: ['ltr', 'rtl'] } as const;
 
@@ -149,7 +148,7 @@ function Order({ q, settings, onScore, answered }: QuestionProps<OrderQuestion, 
   const time = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
   return (
-    <div className={s.root}>
+    <div>
       <h2 className={g.ask}>{t('question')}</h2>
       {answered ? (
         <p className={g.verdictLine} data-right={right === cards.length} role="status">
@@ -158,25 +157,25 @@ function Order({ q, settings, onScore, answered }: QuestionProps<OrderQuestion, 
         </p>
       ) : (
         <>
-          <p className={s.help}>{picked !== null ? t('picked', { place: unitName(cards[picked]!) }) : t('help')}</p>
+          <p className={g.orderHelp}>{picked !== null ? t('picked', { place: unitName(cards[picked]!) }) : t('help')}</p>
           <p className="sr-only">{t('keyboard')}</p>
         </>
       )}
-      <div className={s.ends} data-direction={settings.direction} aria-hidden="true">
+      <div className={g.orderEnds} data-direction={settings.direction} aria-hidden="true">
         <span>{t('first')}</span>
         <i />
         <span>{t('last')}</span>
       </div>
-      <ol ref={grid} className={s.grid} data-size={cards.length} data-direction={settings.direction} data-testid="games-order">
+      <ol ref={grid} className={g.orderGrid} data-size={cards.length} data-direction={settings.direction} data-testid="games-order">
         {cards.map((u, i) => {
           const place = mine.findIndex((m) => m.key === u.key);
           const ok = place === i;
           return (
-            <li key={u.key} className={s.cell}>
+            <li key={u.key} className={g.orderCell}>
               <button
                 type="button"
                 data-card={u.key}
-                className={`t2f-focus ${s.card}`}
+                className={`t2f-focus ${g.orderCard}`}
                 aria-label={t('place', { place: unitName(u), n: i + 1, total: cards.length })}
                 aria-pressed={answered ? undefined : picked === i}
                 data-picked={picked === i || undefined}
@@ -191,20 +190,20 @@ function Order({ q, settings, onScore, answered }: QuestionProps<OrderQuestion, 
                 onPointerUp={(e) => onUp(e)}
                 onPointerCancel={(e) => onUp(e, true)}
               >
-                <span className={s.slot}>
+                <span className={g.orderSlot}>
                   <b>{i + 1}</b>
                   {i === 0 ? t('first') : i === cards.length - 1 ? t('last') : null}
                 </span>
-                <Flag code={u.flag} diameter={40} decorative className={s.flag} />
-                <span className={s.name}>{u.country}</span>
-                {u.multi ? <span className={s.city}>{u.city}</span> : null}
+                <Flag code={u.flag} diameter={40} decorative className={g.orderFlag} />
+                <span className={g.orderName}>{u.country}</span>
+                {u.multi ? <span className={g.orderCity}>{u.city}</span> : null}
                 {answered ? (
-                  <span className={s.after}>
+                  <span className={g.orderAfter}>
                     <span>{t('midnight', { time: time.format(u.midnight) })}</span>
                     {ok ? null : <em>{t('yours', { n: place + 1 })}</em>}
                   </span>
                 ) : null}
-                {answered && ok ? <Icon name="check" size={20} className={s.mark} /> : null}
+                {answered && ok ? <Icon name="check" size={20} className={g.orderMark} /> : null}
               </button>
             </li>
           );

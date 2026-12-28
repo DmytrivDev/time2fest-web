@@ -19,7 +19,6 @@ import { Hints, Thermometer, useHints } from './Hints';
 import { PlaceName, ScenePicture, preloadScene } from './Place';
 import { countRow, levelAndCount, levelRow } from './settings';
 import g from './games.module.css';
-import s from './weather.module.css';
 
 const CHOICES = { level: ['all', 'easy', 'medium', 'hard'], count: [8, 16] } as const;
 const SKY_ICON: Record<Sky, WeatherKind> = { rain: 'rain', snow: 'snow', dry: 'partly' };
@@ -56,20 +55,20 @@ function Weather({ q, next, onScore, answered }: QuestionProps<WeatherQuestion, 
   const temp = formatTemp(q.now.tempC, f);
 
   return (
-    <div className={s.grid}>
-      <ScenePicture unit={q.unit} alt={unitName(q.unit)} className={s.picture}>
+    <div className={g.skyGrid}>
+      <ScenePicture unit={q.unit} alt={unitName(q.unit)} className={g.skyPicture}>
         {answered ? <Falling kind={q.now.kind} /> : null}
         <PlaceName unit={q.unit} />
       </ScenePicture>
-      <div className={s.side}>
+      <div className={g.skySide}>
         <h2 className={g.ask}>{t('question')}</h2>
-        <Hints unit={q.unit} hints={hints} icon={<Thermometer className={s.icon} />} label={t('temperature')} answered={answered} first={temp} />
-        <ul className={s.skies}>
+        <Hints unit={q.unit} hints={hints} icon={<Thermometer className={g.skyIcon} />} label={t('temperature')} answered={answered} first={temp} />
+        <ul className={g.skySkies}>
           {SKIES.map((k) => (
             <li key={k}>
               <button
                 type="button"
-                className={`t2f-focus ${s.sky}`}
+                className={`t2f-focus ${g.skySky}`}
                 disabled={answered}
                 data-sky={k}
                 data-state={!answered ? undefined : k === sky ? 'right' : k === picked ? 'wrong' : 'rest'}
@@ -78,7 +77,7 @@ function Weather({ q, next, onScore, answered }: QuestionProps<WeatherQuestion, 
                   onScore(k === sky ? withHints(100, hints.count) : 0);
                 }}
               >
-                <WeatherIcon kind={SKY_ICON[k]} className={s.skyIcon} />
+                <WeatherIcon kind={SKY_ICON[k]} className={g.skySkyIcon} />
                 {t(`sky.${k}`)}
               </button>
             </li>
@@ -90,8 +89,8 @@ function Weather({ q, next, onScore, answered }: QuestionProps<WeatherQuestion, 
               <Icon name={picked === sky ? 'check-circle' : 'info'} size={22} />
               {t(picked === sky ? 'right' : 'wrong')}
             </p>
-            <p className={s.now}>
-              <WeatherIcon kind={q.now.kind} className={s.icon} />
+            <p className={g.skyNow}>
+              <WeatherIcon kind={q.now.kind} className={g.skyIcon} />
               {t('actual', { kind: kinds(q.now.kind), temp })}
             </p>
           </div>
@@ -108,5 +107,5 @@ function Falling({ kind }: { kind: WeatherKind }) {
   useEffect(() => {
     if (!calm && ref.current) return runWeatherFx(ref.current, kind);
   }, [calm, kind]);
-  return calm ? null : <canvas ref={ref} aria-hidden="true" className={s.fx} />;
+  return calm ? null : <canvas ref={ref} aria-hidden="true" className={g.skyFx} />;
 }

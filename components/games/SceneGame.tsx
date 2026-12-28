@@ -15,7 +15,6 @@ import { useGameT } from './GameTexts';
 import { PlaceName, ScenePicture, preloadScene } from './Place';
 import { countRow, levelAndCount, levelRow } from './settings';
 import g from './games.module.css';
-import s from './scene.module.css';
 
 const CHOICES = { mode: ['options', 'typing'], level: ['all', 'easy', 'medium', 'hard'], count: [8, 16, 'all'] } as const;
 type Props = QuestionProps<SceneQuestion, typeof CHOICES>;
@@ -53,18 +52,18 @@ function Options({ q, next, onScore, answered }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
   useEffect(() => preloadScene(next?.answer), [next]);
   return (
-    <div className={s.grid}>
-      <ScenePicture unit={q.answer} alt={answered ? sceneName(q.answer) : t('alt')} className={s.picture}>
+    <div className={g.sceneGrid}>
+      <ScenePicture unit={q.answer} alt={answered ? sceneName(q.answer) : t('alt')} className={g.scenePicture}>
         {answered ? <PlaceName unit={q.answer} scene /> : null}
       </ScenePicture>
-      <div className={s.side}>
+      <div className={g.sceneSide}>
         <h2 className={g.ask}>{t('question')}</h2>
-        <ul className={s.options}>
+        <ul className={g.sceneOptions}>
           {q.options.map((u) => (
             <li key={u.key}>
               <button
                 type="button"
-                className={`t2f-focus ${s.option}`}
+                className={`t2f-focus ${g.sceneOption}`}
                 disabled={answered}
                 data-state={!answered ? undefined : u.key === q.answer.key ? 'right' : u.key === picked ? 'wrong' : 'rest'}
                 data-unit={u.key}
@@ -186,31 +185,31 @@ function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit
   const last = tried.at(-1);
   if (answered)
     return (
-      <div className={s.grid}>
-        <ScenePicture unit={q.answer} alt={sceneName(q.answer)} className={s.picture}>
+      <div className={g.sceneGrid}>
+        <ScenePicture unit={q.answer} alt={sceneName(q.answer)} className={g.scenePicture}>
           <PlaceName unit={q.answer} scene />
         </ScenePicture>
-        <div className={s.side}>
+        <div className={g.sceneSide}>
           <Verdict right={wrong < 3} unit={q.answer} />
           {tried.length > 0 ? <Tried units={tried} /> : null}
         </div>
       </div>
     );
   return (
-    <div className={s.grid} data-layer={layer || undefined} style={area}>
-      <ScenePicture unit={q.answer} alt={t('alt')} className={s.picture} />
-      <div className={s.side}>
+    <div className={g.sceneGrid} data-layer={layer || undefined} style={area}>
+      <ScenePicture unit={q.answer} alt={t('alt')} className={g.scenePicture} />
+      <div className={g.sceneSide}>
         <h2 className={g.ask}>{t('question')}</h2>
-        <div className={s.status} role="status">
+        <div className={g.sceneStatus} role="status">
           {hints > 0 ? (
-            <p className={s.hint}>
+            <p className={g.sceneHint}>
               {last && tried.length === wrong ? <strong>{t('notThis', { place: sceneName(last) })} </strong> : null}
               {hints === 1 ? t('hintContinent', { continent: t(`continents.${q.answer.continent}`) }) : t('hintZone', { utc: utcLabel(q.answer.offset) })}
             </p>
           ) : null}
         </div>
-        <div className={s.fieldRow}>
-          <label className={s.searchField}>
+        <div className={g.sceneFieldRow}>
+          <label className={g.sceneSearchField}>
             <span className="sr-only">{t('field')}</span>
             <Icon name="search" size={20} />
             <input
@@ -240,12 +239,12 @@ function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit
               onKeyDown={onKey}
             />
           </label>
-          <button type="button" className={`t2f-focus ${s.close}`} aria-label={t(wrong < 2 ? 'giveHint' : 'giveUp')} onMouseDown={(e) => e.preventDefault()} onClick={() => miss()}>
+          <button type="button" className={`t2f-focus ${g.sceneClose}`} aria-label={t(wrong < 2 ? 'giveHint' : 'giveUp')} onMouseDown={(e) => e.preventDefault()} onClick={() => miss()}>
             <Icon name="help" size={22} />
           </button>
           <button
             type="button"
-            className={`t2f-focus ${s.close}`}
+            className={`t2f-focus ${g.sceneClose}`}
             aria-label={t('close')}
             onClick={() => {
               setLayer(false);
@@ -255,7 +254,7 @@ function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit
             <Icon name="close" size={22} />
           </button>
         </div>
-        <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t('list')} className={s.list} data-testid="games-answers">
+        <ul ref={list} id={`${id}-list`} role="listbox" aria-label={t('list')} className={g.sceneList} data-testid="games-answers">
           {found.map((u, i) => (
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events -- клавіатура ходить списком із поля (aria-activedescendant)
             <li
@@ -274,13 +273,13 @@ function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit
               <span>{sceneName(u)}</span>
             </li>
           ))}
-          {engine && found.length === 0 ? <li className={s.nothing}>{t('nothing')}</li> : null}
+          {engine && found.length === 0 ? <li className={g.sceneNothing}>{t('nothing')}</li> : null}
         </ul>
-        <div className={s.foot}>
-          <Button variant="ghost" onClick={() => miss()} onMouseDown={(e) => e.preventDefault()} className={s.dunno}>
+        <div className={g.sceneFoot}>
+          <Button variant="ghost" onClick={() => miss()} onMouseDown={(e) => e.preventDefault()} className={g.sceneDunno}>
             {t(wrong < 2 ? 'giveHint' : 'giveUp')}
           </Button>
-          <span className={s.count}>{engine ? t('found', { count: found.length }) : null}</span>
+          <span className={g.sceneCount}>{engine ? t('found', { count: found.length }) : null}</span>
         </div>
       </div>
     </div>
@@ -290,7 +289,7 @@ function Typing({ q, next, onScore, answered, units }: Props & { units: GameUnit
 /** Що вже називали. */
 function Tried({ units }: { units: GameUnit[] }) {
   return (
-    <ul className={s.tried}>
+    <ul className={g.sceneTried}>
       {units.map((u) => (
         <li key={u.key}>
           <Flag code={u.flag} diameter={18} decorative />

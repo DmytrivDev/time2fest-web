@@ -2,7 +2,7 @@ import NextLink from 'next/link';
 import { Icon } from '@/components/primitives/Icon';
 import { GAME_IDS, gamePath, type GameUnit } from '@/lib/games/types';
 import { GameArt } from './GameArt';
-import s from './hub.module.css';
+import s from './games.module.css';
 
 export interface HubTexts {
   hub: { title: string; intro: string; note: string; play: string };
@@ -13,18 +13,18 @@ export interface HubTexts {
 /** «Ігри»: чотири картки. Сторінка без власного скрипта. */
 export function GamesHub({ texts, units }: { texts: HubTexts; units: readonly GameUnit[] }) {
   return (
-    <div className={s.hub}>
-      <h1 className={s.title}>{texts.hub.title}</h1>
-      <p className={s.intro}>{texts.hub.intro}</p>
-      <ul className={s.cards}>
+    <div className={s.hubHub}>
+      <h1 className={s.hubTitle}>{texts.hub.title}</h1>
+      <p className={s.hubIntro}>{texts.hub.intro}</p>
+      <ul className={s.hubCards}>
         {GAME_IDS.map((id, i) => (
           <li key={id}>
-            <NextLink href={gamePath(id)} className={`t2f-focus ${s.card}`} data-game-card={id}>
+            <NextLink href={gamePath(id)} className={`t2f-focus ${s.hubCard}`} data-game-card={id}>
               <GameArt game={id} units={units} eager={i < 2} />
-              <span className={s.text}>
-                <span className={s.name}>{texts.names[id]}</span>
-                <span className={s.about}>{texts.about[id]}</span>
-                <span className={s.play}>
+              <span className={s.hubText}>
+                <span className={s.hubName}>{texts.names[id]}</span>
+                <span className={s.hubAbout}>{texts.about[id]}</span>
+                <span className={s.hubPlay}>
                   {texts.hub.play}
                   <Icon name="chevron-right" size={18} />
                 </span>
@@ -33,7 +33,7 @@ export function GamesHub({ texts, units }: { texts: HubTexts; units: readonly Ga
           </li>
         ))}
       </ul>
-      <p className={s.note}>{texts.hub.note}</p>
+      <p className={s.hubNote}>{texts.hub.note}</p>
     </div>
   );
 }
