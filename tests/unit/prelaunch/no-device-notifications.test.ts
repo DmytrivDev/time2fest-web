@@ -37,11 +37,18 @@ describe('prelaunch has no device notifications or client reminders (AC-33, AC-3
     expect(bad).toEqual([]);
   });
 
+  // One reader only (owner, 2026-12-28): it picks the words «in your schedule» once the server's reminder can no longer come.
+  const LABEL = path.join(ROOT, 'components/schedule/useScheduledLabel.ts');
+
   it('no component calls isInReminderWindow (reminders come from the server)', () => {
     const bad = sources
-      .filter((f) => /[\\/]components[\\/]/.test(f))
+      .filter((f) => /[\\/]components[\\/]/.test(f) && f !== LABEL)
       .filter((f) => fs.readFileSync(f, 'utf8').includes('isInReminderWindow'))
       .map((f) => path.relative(ROOT, f));
     expect(bad).toEqual([]);
+  });
+
+  it('the label reader only returns text: no timers, no notifications', () => {
+    expect(fs.readFileSync(LABEL, 'utf8')).not.toMatch(/setTimeout|setInterval|Notification\b|useEffect|notify/);
   });
 });

@@ -291,6 +291,12 @@ describe('checkout start', { timeout: 120_000 }, () => {
     expect(after).toEqual({ ok: false, error: { code: 'unavailable', reason: 'payments-off' } });
   });
 
+  /** The per-client limit counts by clock minute (`checkKeyedLimit`): start a burst only when at least 15 s of the minute are left. */
+  const freshMinute = async () => {
+    const left = 60_000 - (Date.now() % 60_000);
+    if (left < 15_000) await new Promise((r) => setTimeout(r, left + 50));
+  };
+
   it('the 6th start of a subject in a minute → 429 with retryAfterMs (AC-12)', async () => {
     const jar = (await account('cs-rl')).jar;
     for (let i = 0; i < 5; i += 1) {
@@ -305,13 +311,14 @@ describe('checkout start', { timeout: 120_000 }, () => {
   });
 
   it('the 11th start of one client in a minute → 429, whatever the account (S17-01, checkout-start-ip)', async () => {
+    await freshMinute();
     const ip = `203.0.113.${Math.floor(Math.random() * 250) + 1}`;
     const call = (jar: ReturnType<typeof newJar>) => p.h.call('/api/checkout', { body: startBody(version), jar, ip });
     for (let i = 0; i < 10; i += 1) expect((await call((await account('cs-ip')).jar)).status).toBe(200);
     const eleventh = await call((await account('cs-ip')).jar);
     expect(eleventh.status).toBe(429);
     expect(((await eleventh.json()) as { error: { code: string } }).error.code).toBe('rate_limited');
-  });
+  }, 30_000);
 
   it('Creem down → 503, order stays open, one failure recorded; up → same clientId → pending (AC-13, EC-11)', async () => {
     // The failure window of the autopause (W25) is fed by the Creem client's `onOutcome`, after the call.
