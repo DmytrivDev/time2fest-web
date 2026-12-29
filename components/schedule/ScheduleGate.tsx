@@ -39,8 +39,8 @@ export function ScheduleGate({ city, flagCode, time, onGetPass, onPassInfo, onCl
   const t = useTranslations('pass.scheduleGate');
   return (
     <section data-window="O-SCHEDULE-GATE" className={cn('flex min-h-full flex-col', className)}>
-      <div className="flex flex-1 flex-col gap-4 px-4 pb-4 pt-3.5 max-md:pb-2 max-md:pt-2.5">
-        {/* Телефон (29.12.2026): шторка низька - лише переваги рядками, без прикладу графіка, описів і «Усе про пас» (це на сторінці пасу): усе видно без прокрутки. */}
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-4 pt-3.5 max-md:gap-2 max-md:pb-2 max-md:pt-2.5">
+        {/* Телефон (29.12.2026): шторка низька - приклад графіка (додане місто й наступне), під ним стільки переваг, скільки влазить цілими рядками; прокрутки немає. */}
         <div className={win.preview} data-row="preview">
           <p className={win.previewTitle}>{t('previewTitle')}</p>
           {city ? (
@@ -51,8 +51,8 @@ export function ScheduleGate({ city, flagCode, time, onGetPass, onPassInfo, onCl
               <Icon name="bell" size={14} className="text-highlight" />
             </div>
           ) : null}
-          {(city ? [t('nextCity'), t('oneMoreCity')] : [t('firstCity'), t('nextCity'), t('oneMoreCity')]).map((label) => (
-            <div key={label} aria-hidden="true" className={cn(win.row, win.rowEmpty)}>
+          {(city ? [t('nextCity'), t('oneMoreCity')] : [t('firstCity'), t('nextCity'), t('oneMoreCity')]).map((label, i) => (
+            <div key={label} aria-hidden="true" className={cn(win.row, win.rowEmpty, i === (city ? 1 : 2) && win.rowExtra)}>
               <span className={win.flagStub} />
               <span className={win.rowCity}>{label}</span>
               <span className={win.rowTime}>--:--</span>
@@ -61,7 +61,7 @@ export function ScheduleGate({ city, flagCode, time, onGetPass, onPassInfo, onCl
           ))}
           <p className={win.previewNote}>{city ? t('previewNote') : t('previewNoteEmpty')}</p>
         </div>
-        <ul aria-label={t('benefitsLabel')} className="m-0 flex list-none flex-col gap-3 p-0 max-md:max-h-44 max-md:flex-1 max-md:justify-evenly max-md:gap-1">
+        <ul aria-label={t('benefitsLabel')} className={cn('m-0 flex list-none flex-col gap-3 p-0', win.perks)}>
           {BENEFITS.map(({ key, icon }, i) => (
             <li key={key} className="flex items-start gap-3 max-md:items-center max-md:gap-2.5">
               <span aria-hidden="true" className={cn(win.tile, i === 0 && win.tileHot)}>

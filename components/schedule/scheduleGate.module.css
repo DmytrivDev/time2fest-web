@@ -102,12 +102,37 @@
   font-size: 12px;
   color: var(--color-text-muted);
 }
-/* Телефон (29.12.2026): шторка під плеєром низька - лише три переваги рядками. */
+/* Телефон (29.12.2026): шторка під плеєром низька - приклад графіка з двох рядків, під ним переваги; рядок, що не влазить
+   цілим, переходить у другу колонку за краєм і не видний. */
 @media (max-width: 767.98px) {
-  .preview,
+  .rowExtra,
+  .previewNote,
   .perkText,
   .more {
     display: none;
+  }
+  .preview {
+    gap: 5px;
+    padding: 8px;
+  }
+  .row {
+    height: 35px;
+  }
+  .perks {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  /* Порожній перший рядок: тоді й перша перевага, що не влазить, іде за край. */
+  .perks::before {
+    width: 100%;
+    height: 0;
+    content: '';
+  }
+  .perks > li {
+    width: 100%;
   }
   .tile {
     width: 28px;

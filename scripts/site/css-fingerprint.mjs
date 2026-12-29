@@ -247,7 +247,7 @@ const OWNER_2812 = [
   /^(?:@media [^{]*\) )?[^{]*\.wjsZMa_(?:header\[data-celebration|celebration(?![\w-]))[^{]*\{/,
   /^@media \(max-width:767\.98px\) \.wjsZMa_account\[data-glow\][^{]*\{animation:none\}$/,
   // 2026-12-29: the «schedule is in the Pass» sheet is short on a phone (`scheduleGate.module.css` and its `max-md:` utilities).
-  /^@media \(max-width:767\.98px\) (?:,?\s*\.[\w-]{6}_(?:preview|perkText|more|tile|perkTitle))+\{/,
+  /^@media \(max-width:767\.98px\) (?:,?\s*\.[\w-]{6}_(?:preview|previewNote|row|rowExtra|perks|perkText|more|tile|perkTitle)(?:::?before|>li)?)+\{/,
   /^@layer utilities @media not all and \(min-width:48rem\) \.max-md\\:(?:max-h-44|flex-1|justify-evenly|items-center|gap-[\d\\.]+|p[bt]-[\d\\.]+)\{/,
   // «Already live» (`LiveNow.module.css`): below 1280 px the cards go to a row under the scene.
   /^@media \(m(?:in|ax)-width:12(?:80|79\.98)px\) \.Lj096q_(?:narrow|scene)\{display:none\}$/,
