@@ -8,6 +8,7 @@ import type { RealtimeBatch, RealtimeEnvelope, Unsubscribe } from '@time2fest/co
 import { reconnectDelay, refusalDelay } from './backoff';
 import { createChannelFilter, type ChannelFilter } from './dedupe';
 import type { ConnectionState, RealtimeListener, RealtimeTransport } from './types';
+import { siteFetch } from '../siteFetch';
 
 /**
  * Reconnect bounds handed to the client (SPEC-06 AC-53). Since SPEC-08 (AC-59) the transport schedules reconnects
@@ -212,7 +213,7 @@ function notifyAll<T>(items: Iterable<T>, call: (item: T) => void): void {
 export function createRealtimeTransport(options: RealtimeTransportOptions): RealtimeTransport {
   const url = options.url ?? '';
   const { tokenUrl } = options;
-  const fetchToken: RealtimeFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const fetchToken: RealtimeFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
   const loadCentrifuge = options.loadCentrifuge ?? (() => import('centrifuge'));
   const random = options.random ?? Math.random;
   const timers = options.timers ?? defaultTimers;

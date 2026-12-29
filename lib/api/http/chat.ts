@@ -27,6 +27,7 @@ import { errorOf } from './errors';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
+import { siteFetch } from './siteFetch';
 
 export const CHAT_URLS = {
   send: '/api/chat/send',
@@ -91,7 +92,7 @@ type PathRaw = { steps: { eventId: string; planned: boolean }[]; hidden: boolean
 export const SHORT_WAIT_MS = 3_000;
 
 export function createHttpChat(options: HttpChatOptions = {}): ChatService {
-  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
   const transportOpt = options.transport ?? null;
   const rooms = new Map<RoomId, Room>();
   /** Автор цього пристрою (з історії чи власного відправлення). */

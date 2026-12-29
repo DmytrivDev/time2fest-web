@@ -98,6 +98,20 @@ export function useChatLogScroll(o: {
     pausedRef.current = paused;
   }, [paused]);
   const lastClientHeight = useRef(0);
+  // Налаштування чату стоять на місці стрічки, після них вона монтується наново з прокруткою 0: повертаємо її вниз
+  // (2026-12-29; раніше людина бачила найстаріші повідомлення).
+  const [logEl, setLogEl] = useState<HTMLElement | null>(null);
+  // Без списку залежностей навмисно: заміну вузла в `logRef` видно лише після рендера; повтор спиняє порівняння.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const el = logRef.current;
+    if (!el || el === logEl) return;
+    setLogEl(el);
+    if (logEl === null || staticFeed) return;
+    pinned.current = true;
+    setScrolledUp(false);
+    el.scrollTop = el.scrollHeight;
+  });
   useEffect(() => {
     const el = logRef.current;
     if (staticFeed || !el || typeof ResizeObserver !== 'function') return;
@@ -119,7 +133,7 @@ export function useChatLogScroll(o: {
       cancelAnimationFrame(frame);
       ro.disconnect();
     };
-  }, [logRef, state, noMessages, staticFeed]);
+  }, [logRef, logEl, state, noMessages, staticFeed]);
 
   const onScroll = useCallback(() => {
     const el = logRef.current;

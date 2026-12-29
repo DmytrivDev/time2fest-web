@@ -8,6 +8,7 @@
  * Centrifugo й ніде не логується. Без `navigator.locks` кожна вкладка йде лічуваним шляхом (переоблік, не збій).
  */
 import type { RealtimeEnvelope, Unsubscribe } from '@time2fest/contracts';
+import { siteFetch } from './siteFetch';
 
 export const VIEWER_TOKEN_URL = '/api/live/viewer-token';
 export const VIEWER_LOCK_NAME = 't2f-viewer';
@@ -97,7 +98,7 @@ export function subscribeCountedViewers(options: CountedViewersOptions): Unsubsc
   const { transport, channel, listener } = options;
   const locks = options.locks === undefined ? defaultLocks() : options.locks;
   const page = options.page === undefined ? defaultPage() : options.page;
-  const doFetch: ViewerTokenFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: ViewerTokenFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
 
   let stopped = false;
   let off: Unsubscribe = transport.subscribe(channel, listener);

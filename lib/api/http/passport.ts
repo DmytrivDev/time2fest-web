@@ -19,6 +19,7 @@ import { AUTH_URLS, errorOf } from './auth';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
+import { siteFetch } from './siteFetch';
 
 export const PASSPORT_URLS = {
   stamps: '/api/me/stamps',
@@ -41,7 +42,7 @@ export interface HttpPassportOptions {
 }
 
 export function createHttpPassport(options: HttpPassportOptions = {}): PassportService {
-  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
   const transportOpt = options.transport ?? null;
   const names = options.channels ?? sharedChannelNames();
 

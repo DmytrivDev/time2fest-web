@@ -37,6 +37,7 @@ import { fail, ok, type ApiResult } from '../result';
 import { AUTH_URLS, errorOf } from './auth';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
+import { siteFetch } from './siteFetch';
 
 export const PROFILE_URLS = {
   profile: '/api/me/profile',
@@ -94,7 +95,7 @@ export function googleRedirectAllowed(url: string, pageHost: string | undefined 
 }
 
 export function createHttpProfile(options: HttpProfileOptions = {}): ProfileService {
-  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
   const transportOpt = options.transport ?? null;
   const names = options.channels ?? sharedChannelNames();
   const navigate = options.navigate ?? ((url: string) => globalThis.location.assign(url));

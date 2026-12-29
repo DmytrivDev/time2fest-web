@@ -16,6 +16,7 @@ import { errorOf } from './errors';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { ProfileFetch, ProfileFetchResponse } from './profile';
 import type { RealtimeTransport } from './realtime/types';
+import { siteFetch } from './siteFetch';
 
 export const RATING_URLS = {
   board: '/api/rating',
@@ -44,7 +45,7 @@ export function ratingChannelOf(personalPrefix: string): string | null {
 }
 
 export function createHttpRating(options: HttpRatingOptions = {}): RatingService {
-  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: ProfileFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
   const base = options.baseUrl ?? '';
   const transportOpt = options.transport ?? null;
   const names = options.channels ?? sharedChannelNames();

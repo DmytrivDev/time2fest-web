@@ -6,6 +6,7 @@ import { APPLY_PATH, APPLY_TRAP, type StreamersService } from '../contracts/stre
 import { fail, ok, type ApiResult } from '../result';
 import { parseDirectory, parseInvite, parseInviteClaim, parseMyStreamer } from '@/lib/streamers/guard';
 import { errorOf } from './errors';
+import { siteFetch } from './siteFetch';
 
 export const STREAMERS_URLS = {
   directory: '/api/streamers',
@@ -18,7 +19,7 @@ export const STREAMERS_URLS = {
 } as const;
 
 export function createHttpStreamers(options: { fetch?: typeof fetch } = {}): StreamersService {
-  const doFetch: typeof fetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: typeof fetch = options.fetch ?? ((input, init) => siteFetch(input, init));
 
   async function call<T>(url: string, init: RequestInit, parse: (value: unknown) => T | undefined): Promise<ApiResult<T>> {
     let res: Response;

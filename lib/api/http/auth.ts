@@ -23,6 +23,7 @@ import { fail, ok, type ApiResult } from '../result';
 import { ERROR_CODES, errorOf } from './errors';
 import { sharedChannelNames, type ChannelNames } from './channelNames';
 import type { RealtimeTransport } from './realtime/types';
+import { siteFetch } from './siteFetch';
 
 export const AUTH_URLS = {
   session: '/api/auth/get-session',
@@ -59,7 +60,7 @@ export const SESSION_URL: string | undefined = AUTH_URLS.session;
 export { ERROR_CODES, errorOf };
 
 export function createHttpAuth(options: HttpAuthOptions = {}): AuthService {
-  const doFetch: AuthFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
+  const doFetch: AuthFetch = options.fetch ?? ((input, init) => siteFetch(input, init));
   const transportOpt = options.transport ?? null;
   const names = options.channels ?? sharedChannelNames();
 
