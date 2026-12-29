@@ -330,7 +330,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
           {/* Смуга тостів — одразу під рядком дій плеєра, над штампом і пропозиціями (дошка `Desk-Toast-New`). */}
           {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
           {inflow}
-          {onAirNow ? <div className="mb-8 mt-2">{onAirNow}</div> : null}
+          {onAirNow ? <div className="mt-2" style={{ marginBottom: 32 }}>{onAirNow}</div> : null}
           <div className="mt-2">{nowNext('carousel')}</div>
           {chat.column}
           {wideSlot ? createPortal(map, wideSlot) : null}
