@@ -133,7 +133,9 @@ jobs:
             [ "$TARGET" = rehearsal ] && [ -n "$PREV_RUN" ] || { echo "::error::full_live is for the mirror and needs previous_run_id"; exit 1; }
             echo "live build: full_live - records ignored"
           fi
-          for id in $( [ "$FULL_LIVE" = true ] || gh run list -R "$REPO" -w deploy-site.yml --status success -L 20 --json databaseId -q '.[].databaseId'); do
+          # Any finished run: a deploy marked failed only by the watcher still left a true record (2026-12-30).
+          # The --check below accepts a record only when the host serves exactly its package.
+          for id in $( [ "$FULL_LIVE" = true ] || gh run list -R "$REPO" -w deploy-site.yml --status completed -L 20 --json databaseId -q '.[].databaseId'); do
             rm -rf live/rec
             gh run download "$id" -R "$REPO" -n deploy-watch -D live/rec > /dev/null 2>&1 || continue
             f="live/rec/out-deploy/$TARGET/record.json"
