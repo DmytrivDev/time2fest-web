@@ -4,6 +4,8 @@ import { fullSiteMetadata } from '@/lib/i18n/fullSiteMeta';
 import { SiteJsonLd, sitePageMetadata } from '@/lib/i18n/fullSiteSeo';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
+import { getData } from '@/lib/data/load';
+import { railScenes } from '@/lib/scene/railScenes';
 import { siteData } from '@/lib/prelaunch/siteData';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
@@ -20,7 +22,7 @@ export default function HomePage() {
   return (
     <>
       <SiteJsonLd page="home" />
-      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} games={<HomeGames />} /> : null}
+      {Prefest ? <Prefest site={siteData(SITE_LOCALE)} games={<HomeGames />} railScenes={railScenes(getData())} /> : null}
       {Live ? <Live festive={FULL_SITE_BUILD ? siteData(SITE_LOCALE) : null} games={FULL_SITE_BUILD ? <HomeGames /> : null} /> : null}
     </>
   );

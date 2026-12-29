@@ -2817,7 +2817,7 @@
       "calendarText": "La primera medianoche del mundo es en la isla de Kiritimati. Después, la medianoche recorre el planeta durante 26 horas: time2fest.com"
     },
     "schedule": {
-      "title": "Programa de la fiesta",
+      "title": "Programa de la página principal",
       "tz": "en tu hora local",
       "tzNamed": "en tu hora local · {tz}",
       "allZones": "Las 38 zonas horarias y todos los países",

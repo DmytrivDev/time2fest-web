@@ -2817,7 +2817,7 @@
       "calendarText": "Le premier minuit du monde : l’île de Kiritimati. Ensuite, minuit fait le tour du monde en 26 heures : time2fest.com"
     },
     "schedule": {
-      "title": "Programme de la fête",
+      "title": "Programme de la page d’accueil",
       "tz": "à ton heure",
       "tzNamed": "à ton heure · {tz}",
       "allZones": "Les 38 fuseaux et tous les pays",

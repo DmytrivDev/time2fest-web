@@ -2817,7 +2817,7 @@
       "calendarText": "The world’s first midnight is on Kiritimati island. From there, midnight travels the world for 26 hours: time2fest.com"
     },
     "schedule": {
-      "title": "Celebration schedule",
+      "title": "Homepage schedule",
       "tz": "in your time",
       "tzNamed": "in your time · {tz}",
       "allZones": "All 38 time zones and countries",

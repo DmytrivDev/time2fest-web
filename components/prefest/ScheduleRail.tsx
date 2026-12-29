@@ -33,6 +33,9 @@ import { COUNTRY_EXTRAS } from '@/lib/prelaunch/site';
 import { viewerTimeZone } from '@/lib/i18n/time';
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
 import { IS_PRELAUNCH_BUILD } from '@/lib/prelaunch/env';
+import { railSceneKey, type RailScenes } from '@/lib/scene/railSceneKey';
+import { useImageLoaded } from '@/lib/scene/useImageLoaded';
+import type { SceneImage } from '@/lib/scene/sceneImage';
 import { MediaSlot } from './SceneCanvas';
 import { useClientReady, usePrefest } from './PrefestContext';
 import s from './prefest.module.css';
@@ -278,11 +281,34 @@ function withNode(text: string, node: ReactNode): ReactNode {
   );
 }
 
+/** Сцена місця на картці: пам'ятка - у правій третині, тож видно правий край. */
+function RailScene({ image }: { image: SceneImage }) {
+  const { loaded, ref, onLoad } = useImageLoaded(image.src);
+  return (
+    <>
+      {loaded ? null : <span aria-hidden="true" data-media-wait="" className="t2f-shine bg-surface" style={{ position: 'absolute', inset: 0 }} />}
+      {/* eslint-disable-next-line @next/next/no-img-element -- статичний webp набору, експорт без оптимізації */}
+      <img
+        ref={ref}
+        onLoad={onLoad}
+        {...image}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        data-card-scene=""
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center', display: 'block' }}
+      />
+    </>
+  );
+}
+
 /**
+ * `scenes` - сцени карток (головна до свята, власник 2026-12-29); без них - фото (`/before`).
  * `calendar` — кнопка на фото картки: «Додати в графік» (`useRailCalendar`, обидва стани сайту). Без нього (демо `/before`) —
  * календар телефона.
  */
-export function ScheduleRail({ calendar: scheduleButton }: { calendar?: (c: MainCelebration) => ReactNode } = {}) {
+export function ScheduleRail({ calendar: scheduleButton, scenes }: { calendar?: (c: MainCelebration) => ReactNode; scenes?: RailScenes | undefined } = {}) {
   const t = useTranslations('prefest.schedule');
   const broadcast = useBroadcastLabel();
   const { model, site, data } = usePrefest();
@@ -369,6 +395,7 @@ export function ScheduleRail({ calendar: scheduleButton }: { calendar?: (c: Main
           >
             <div ref={sl.mountTrack} className={r.track}>
               {model.celebrations.map((c, i) => {
+                const scene = scenes?.[railSceneKey(c)];
                 const country = model.countriesByIso.get(c.iso);
                 // Країна з кількома поясами (США, Кірибаті…): посилання на сторінку поясу/регіону міста, не на головний пояс.
                 const dc = data.countriesByIso.get(c.iso);
@@ -384,7 +411,11 @@ export function ScheduleRail({ calendar: scheduleButton }: { calendar?: (c: Main
                 return (
                   <div key={`${c.zoneId}-${c.city}`} className={r.ev} data-card>
                     <div className={r.ph}>
-                      <MediaSlot slot={c.mediaSlot} item={site?.media[c.mediaSlot]} mark={Boolean(site)} seed={i} bursts={3} />
+                      {scene ? (
+                        <RailScene image={scene} />
+                      ) : (
+                        <MediaSlot slot={c.mediaSlot} item={site?.media[c.mediaSlot]} mark={Boolean(site)} seed={i} bursts={3} />
+                      )}
                       {site ? null : <span className={cn(s.chip, r.chipPos)}>{t('stockChip')}</span>}
                       {scheduleButton ? (
                         scheduleButton(c)

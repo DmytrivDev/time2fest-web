@@ -12,6 +12,7 @@ import { Fragment, type ReactNode } from 'react';
 import { NightWalk } from '@/components/prefest/NightWalk';
 import { PassBlock } from '@/components/prefest/PassBlock';
 import { PrefestFaq } from '@/components/prefest/PrefestFaq';
+import type { RailScenes } from '@/lib/scene/railSceneKey';
 import { PREFEST } from '@/lib/site/status';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- блоки лише до свята: на свято їхній код не йде в пакет */
@@ -25,9 +26,9 @@ const ONLY_BEFORE: ReadonlySet<HomeSection> = new Set(['schedule', 'what', 'mine
 /** Блоки головної в цьому статусі. */
 export const HOME_SECTIONS: readonly HomeSection[] = ORDER.filter((name) => PREFEST || !ONLY_BEFORE.has(name));
 
-export function HomeSections({ map, games, frame = (_, block) => block }: { map: ReactNode; games: ReactNode; frame?: (name: HomeSection, block: ReactNode) => ReactNode }) {
+export function HomeSections({ map, games, railScenes, frame = (_, block) => block }: { map: ReactNode; games: ReactNode; railScenes?: RailScenes | undefined; frame?: (name: HomeSection, block: ReactNode) => ReactNode }) {
   const blocks: Record<HomeSection, ReactNode> = {
-    schedule: Before ? <Before.Schedule /> : null,
+    schedule: Before ? <Before.Schedule scenes={railScenes} /> : null,
     // Ролик - одразу під розкладом, якомога вище (рішення власника 2026-12-07).
     what: Before ? <Before.WhatIs /> : null,
     mine: Before ? <Before.MyMidnight /> : null,

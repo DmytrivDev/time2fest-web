@@ -54,7 +54,7 @@ describe('святкова головна: блоки time2fest.com під жи�
     expect(readFileSync('components/prelaunch/HomePage.tsx', 'utf8')).toMatch(/<HomeSections map=/);
     expect(container.querySelector('[data-section="map"]')).toContainElement(screen.getByTestId('live-map'));
     // Тексти time2fest.com.
-    expect(screen.queryByRole('heading', { name: /Розклад свята/ })).toBeNull();
+    expect(screen.queryByRole('heading', { name: /Розклад головної сторінки/ })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Коротко про головне' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Більше від свята — за $7' })).toBeInTheDocument();
   }, 30_000);
