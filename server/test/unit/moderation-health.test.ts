@@ -90,10 +90,10 @@ function setup(opts: { anthropicConfigured?: boolean } = {}) {
 const sample = (at: number, ms: number, ok: boolean): HealthSample => ({ at, ms, ok });
 
 describe('assess — the 60 s window (AC-17, AC-18)', () => {
-  it('≥20 calls: p95 > 1 s → slow; exactly 1 s is fine', () => {
-    const slow = Array.from({ length: 20 }, (_, i) => sample(T0 + i * S, 1_200, true));
+  it('≥20 calls: p95 > 3 s → slow; exactly 3 s is fine', () => {
+    const slow = Array.from({ length: 20 }, (_, i) => sample(T0 + i * S, 3_200, true));
     expect(assess(slow, T0 + 20 * S)).toEqual({ status: 'unavailable', reason: 'slow' });
-    const edge = Array.from({ length: 20 }, (_, i) => sample(T0 + i * S, 1_000, true));
+    const edge = Array.from({ length: 20 }, (_, i) => sample(T0 + i * S, 3_000, true));
     expect(assess(edge, T0 + 20 * S).status).toBe('available');
   });
 
@@ -112,7 +112,7 @@ describe('assess — the 60 s window (AC-17, AC-18)', () => {
   });
 
   it('19 slow calls are below the share rule', () => {
-    const slow = Array.from({ length: 19 }, (_, i) => sample(T0 + i * S, 1_200, true));
+    const slow = Array.from({ length: 19 }, (_, i) => sample(T0 + i * S, 3_200, true));
     expect(assess(slow, T0 + 20 * S).status).toBe('available');
   });
 
@@ -142,8 +142,8 @@ describe('probes (AC-19)', () => {
     expect(probeStreak(probes(10 * S, 220 * S, 100 * S), T0).recovered).toBe(true);
   });
 
-  it('a probe slower than 1 s counts as a failure', () => {
-    const run = probes(10 * S, 120 * S).map((p, i) => (i === 5 ? { ...p, ms: 1_001 } : p));
+  it('a probe slower than 3 s counts as a failure', () => {
+    const run = probes(10 * S, 120 * S).map((p, i) => (i === 5 ? { ...p, ms: 3_001 } : p));
     expect(probeStreak(run, T0).recovered).toBe(false);
   });
 
@@ -196,11 +196,12 @@ describe('checkTranslation (AC-24)', () => {
 });
 
 describe('provider layer (AC-17 … AC-21, AC-32, AC-46)', () => {
-  it('20 calls of 1.2 s → primary slow, moderation degraded, usable is the backup only', async () => {
+  it('20 calls, two of them 3.2 s → primary slow, moderation degraded, usable is the backup only', async () => {
     const { primary, backup, layer, run } = setup();
-    await run(primary, 1_200, true, 19);
+    await run(primary, 100, true, 18);
+    await run(primary, 3_200, true);
     expect(layer.state('moderation').state).toBe('available');
-    await run(primary, 1_200, true);
+    await run(primary, 3_200, true);
     expect(layer.state('moderation')).toEqual({ task: 'moderation', state: 'degraded', reason: 'slow' });
     expect(layer.usable('moderation')).toEqual([backup.provider]);
   });

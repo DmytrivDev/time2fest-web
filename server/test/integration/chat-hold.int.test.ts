@@ -7,6 +7,7 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fallbackVerdict } from '@time2fest/rules/text/fallback';
 import { createChatHold } from '../../src/chat/hold';
+import { createSqlMessageStore } from '../../src/chat/store';
 import { CHAT_REPLY_TOPIC } from '../../src/chat/events';
 import { HOLD_FALLBACK_MS } from '../../src/domain/chat/hold';
 import { chatOf } from '../../src/endpoints/deps';
@@ -251,6 +252,10 @@ describe('order and visibility (AC-12, AC-13, AC-15)', () => {
     await settle();
     const ids = (await history('world', null)).map((m) => m.id).filter((id) => id === ra.value!.id || id === rb.value!.id);
     expect(ids).toEqual([rb.value!.id, ra.value!.id]);
+    // The author's slow-mode pause runs from the send (`held_at`), not from the later release.
+    const released = await row(ra.value!.id);
+    expect(Number(released.created_at)).toBeGreaterThan(Number(released.held_at));
+    expect(await createSqlMessageStore().lastSentAt(c.pool, 'world', a.subject)).toBe(Number(released.held_at));
   });
 
   it('AC-12: held is in the author history only; no reply event or observers until release', { timeout: 30_000 }, async () => {

@@ -2,7 +2,7 @@
  * Verdict service (SPEC-09 AC-10 … AC-16), ring 3. Order of one verdict:
  *
  * 1. the shared rules of the text's kind: a violation is `block` / `rules`, no provider call (AC-10, С19);
- * 2. the providers the layer calls usable now, in order (primary, then backup), 1 s each and 2 s in
+ * 2. the providers the layer calls usable now, in order (primary, then backup), 3 s each and 4 s in
  *    total; an answer that is not the strict `{"score": 0..1}` is a provider error (AC-12, AC-14);
  * 3. no usable answer, or the task in `fallback`: the fallback filter, `source: 'fallback'` (AC-13).
  *
@@ -80,10 +80,14 @@ export interface VerdictDeps {
 /** A language tag the services accept (`uk`, `en-GB`); anything else is dropped (verdict) or refused (translation). */
 export const LANG = /^[a-z]{2,3}(-[A-Z]{2})?$/;
 
-/** One provider's wait (AC-12). */
-export const PER_CALL_MS = 1_000;
-/** All providers together; the fallback filter is synchronous, so the verdict stays ≤ 2.2 s (AC-13). */
-export const PROVIDER_BUDGET_MS = 2_000;
+/**
+ * One provider's wait (AC-12). Was 1 s: live answers take 0.5-1.05 s, and on 2026-12-29 an insult passed through the
+ * fallback filter because its verdict came 3 ms too late. The author already sees the message as «under review».
+ */
+export const PER_CALL_MS = 3_000;
+/** All providers together; the fallback filter is synchronous, so the verdict stays ≤ 4.2 s (AC-13), under the 5 s hold
+ * fallback of the chat (`HOLD_FALLBACK_MS`). */
+export const PROVIDER_BUDGET_MS = 4_000;
 
 const timedOut = <T>(): ProviderAnswer<T> => ({ ok: false, kind: 'timeout' });
 

@@ -77,18 +77,23 @@ describe('SPEC-09 verdict service', () => {
     expect(await m.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'allow', source: 'fallback' });
   });
 
-  it('AC-12: primary slower than 1 s → the fallback filter, within 2.2 s', async () => {
-    await control('anthropic', { delayMs: 2_000 });
+  it('AC-12: primary slower than 3 s → the fallback filter, within 4.2 s', async () => {
+    await control('anthropic', { delayMs: 3_500 });
     const { value, ms } = await timed(() => m.verdict.verdict({ kind: 'message', text: 'hello' }));
     expect(value).toEqual({ outcome: 'allow', source: 'fallback' });
-    expect(ms).toBeLessThan(2_200);
+    expect(ms).toBeLessThan(4_200);
   });
 
-  it('AC-13: the provider 5 s slow → the fallback filter within 2.2 s', async () => {
+  it('AC-13: the provider 5 s slow → the fallback filter within 4.2 s', async () => {
     await control('anthropic', { delayMs: 5_000 });
     const { value, ms } = await timed(() => m.verdict.verdict({ kind: 'message', text: 'hello' }));
     expect(value).toEqual({ outcome: 'allow', source: 'fallback' });
-    expect(ms).toBeLessThanOrEqual(2_200);
+    expect(ms).toBeLessThanOrEqual(4_200);
+  });
+
+  it('an answer after 1.5 s still decides: a block is not lost to the fallback filter (2026-12-29)', async () => {
+    await control('anthropic', { delayMs: 1_500, score: 0.95 });
+    expect(await m.verdict.verdict({ kind: 'message', text: 'hello' })).toEqual({ outcome: 'block', source: 'primary' });
   });
 
   it.each(['prose', 'empty', 'out-of-range'])('AC-14: primary output %s is a provider error, never allow', async (corrupt) => {

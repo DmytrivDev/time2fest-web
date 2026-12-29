@@ -89,7 +89,15 @@ export function useChatSend(o: {
         ...(reply ? { replyToId: reply.id } : {}),
         local: { author: ownAuthor(ctx), createdAt: nowMs, ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}) },
       }).then((res) => {
-        if (res.ok) return;
+        if (res.ok) {
+          // Паузу сервер рахує від свого часу прийому: відлік узгоджуємо з ним, щоб не скінчився на секунду раніше.
+          const at = res.value.createdAt;
+          if (at > nowMs && at < nowMs + 10_000) {
+            useGuestStore.getState().forgetSent(nowMs);
+            recordSent(at);
+          }
+          return;
+        }
         useGuestStore.getState().forgetSent(nowMs);
         // Людина вже пише далі — її нове не губимо: повернений текст стає перед ним.
         const typed = useChatUi.getState().draft;

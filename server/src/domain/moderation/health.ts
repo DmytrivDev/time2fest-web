@@ -8,8 +8,11 @@
 export const WINDOW_MS = 60_000;
 /** From this many calls in the window the share rules apply (AC-17); below it, the streak rule (AC-18). */
 export const MIN_SAMPLES = 20;
-/** Moderation: p95 above this is `slow`, and a probe must answer within it (AC-17, AC-19). */
-export const SLOW_MS = 1_000;
+/**
+ * Moderation: p95 above this is `slow`, and a probe must answer within it (AC-17, AC-19). Equal to the verdict's wait for
+ * one call: at 1 s an ordinary busy minute would have switched the AI check off for everybody.
+ */
+export const SLOW_MS = 3_000;
 /** Translation: its own slow threshold, the primary translation budget (2.5 s, AC-22). */
 export const TRANSLATION_SLOW_MS = 2_500;
 export const MAX_ERROR_SHARE = 0.05;

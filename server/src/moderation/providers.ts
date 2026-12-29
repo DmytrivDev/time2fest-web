@@ -32,7 +32,7 @@ import type { AiProvider, ProviderAnswer } from './ports';
 
 export const AI_TASKS: readonly AiTask[] = ['moderation', 'translation'];
 const NOT_CONFIGURED: Health = { status: 'unavailable', reason: 'not-configured' };
-/** Each task's slow threshold: moderation 1 s (AC-17), translation its 2.5 s primary budget. */
+/** Each task's slow threshold: moderation 3 s (AC-17), translation its 2.5 s primary budget. */
 const SLOW_MS_OF: Record<AiTask, number> = { moderation: SLOW_MS, translation: TRANSLATION_SLOW_MS };
 
 export type ProviderId = AiProvider['id'];

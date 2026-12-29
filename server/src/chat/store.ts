@@ -211,7 +211,8 @@ export function createSqlMessageStore(): ChatMessageStore {
 
     async lastSentAt(db, room, subjectId) {
       const res = await db.query<{ at: string | number | null }>(
-        `SELECT max(created_at) AS at FROM chat_messages WHERE room = $1 AND subject_id = $2 AND kind = 'regular'`,
+        // A released held message moves to its release time; the author's pause runs from the send itself (`held_at`).
+        `SELECT max(COALESCE(held_at, created_at)) AS at FROM chat_messages WHERE room = $1 AND subject_id = $2 AND kind = 'regular'`,
         [room, subjectId],
       );
       return numOrNull(res.rows[0]?.at);
