@@ -4,7 +4,7 @@ import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-postgres'
 // Expand-only (check 9): a column the previous image never reads. Check 8: the default fills the stored row.
 
 export const UP_SQL = `
-  ALTER TABLE "chat_moderation_settings" ADD COLUMN IF NOT EXISTS "comment_pass_percent" numeric DEFAULT 40;`
+  ALTER TABLE "chat_moderation_settings" ADD COLUMN IF NOT EXISTS "comment_pass_percent" numeric DEFAULT 50;`
 
 export const DOWN_SQL = `
   ALTER TABLE "chat_moderation_settings" DROP COLUMN IF EXISTS "comment_pass_percent";`

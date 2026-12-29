@@ -125,7 +125,7 @@ describe('boot (AC-45)', () => {
 });
 
 describe('on / off (AC-43, AC-44, EC-12)', () => {
-  it('on → world 15 s, new author held in country:UA, 0.4 passes the mark 40 and not 70; manual 30 s survives off', { timeout: 60_000 }, async () => {
+  it('on → world 15 s, new author held in country:UA, 0.4 passes the mark 50 and not 70; manual 30 s survives off', { timeout: 60_000 }, async () => {
     c.published.length = 0;
     await changed(true);
     expect(chat().mode.unattended()).toBe(true);
@@ -163,7 +163,7 @@ describe('on / off (AC-43, AC-44, EC-12)', () => {
     const strict = await send(c, t, { room: 'country:UA', text: `${run} night strict` });
     expect(strict.value?.moderation).toBe('hidden');
     expect(await queued(strict.value!.id)).toBeUndefined();
-    c.setChatModeration({ commentPassPercent: 40 });
+    c.setChatModeration({ commentPassPercent: 50 });
 
     // The owner sets 30 s in world during the mode.
     await chat().settings.setSlow(await chat().db(), 'world', 30, c.now());

@@ -187,5 +187,5 @@ export const CHAT_MODERATION_DEFAULTS = {
   nightReportHide: 3,
   unattendedWorldSlowSeconds: 15,
   /** The AI's mark of a comment, 0 (worst) … 100 (fine): below it the comment is rejected at once (owner, 2026-12-29). */
-  commentPassPercent: 40,
+  commentPassPercent: 50,
 } as const;

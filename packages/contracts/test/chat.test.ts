@@ -264,7 +264,7 @@ describe('chat moderation wire (SPEC-16)', () => {
       reportWindowMinutes: 10,
       nightReportHide: 3,
       unattendedWorldSlowSeconds: 15,
-      commentPassPercent: 40,
+      commentPassPercent: 50,
     });
   });
 });

@@ -5948,7 +5948,7 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false,
-          "default": 40
+          "default": 50
         },
         "version": {
           "name": "version",

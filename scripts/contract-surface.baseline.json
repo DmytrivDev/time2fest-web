@@ -3410,7 +3410,7 @@
       "text": "{ readonly historyLimit: 200; readonly historyPerMin: 120; readonly reactionsPerMin: 30; readonly roomWindowMs: 600000; readonly roomsPer10Min: 5; readonly sendIntervalMs: 2000; readonly slowModeSeconds: 0; }"
     },
     "packages/contracts/src/chat.ts#CHAT_MODERATION_DEFAULTS": {
-      "text": "{ readonly commentPassPercent: 40; readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }"
+      "text": "{ readonly commentPassPercent: 50; readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }"
     },
     "packages/contracts/src/chat.ts#CHAT_QUEUE_ACTIONS": {
       "text": "readonly [\"restore\", \"hide\", \"dismiss\"]"
@@ -10138,6 +10138,12 @@
       "changes": [
         "packages/contracts/src/chat.schemas.ts#chatModerationSettingsBody: text changed (\"ZodObject<{ fallbackSlowSeconds: ZodOptional<ZodNumber>; holdNewAuthorsRooms: ZodOptional<ZodArray<ZodString>>; newAuthorMessages: ZodOptional<ZodNumber>; nightReportHide: ZodOptional<ZodNumber>; reportLimit: ZodOptional<ZodNumber>; reportWindowMinutes: ZodOptional<ZodNumber>; reviewHoldMinutes: ZodOptional<ZodNumber>; spikePerMinute: ZodOptional<ZodNumber>; spikeSlowSeconds: ZodOptional<ZodNumber>; unattendedWorldSlowSeconds: ZodOptional<ZodNumber>; }, $strict>\" -> \"ZodObject<{ commentPassPercent: ZodOptional<ZodNumber>; fallbackSlowSeconds: ZodOptional<ZodNumber>; holdNewAuthorsRooms: ZodOptional<ZodArray<ZodString>>; newAuthorMessages: ZodOptional<ZodNumber>; nightReportHide: ZodOptional<ZodNumber>; reportLimit: ZodOptional<ZodNumber>; reportWindowMinutes: ZodOptional<ZodNumber>; reviewHoldMinutes: ZodOptional<ZodNumber>; spikePerMinute: ZodOptional<ZodNumber>; spikeSlowSeconds: ZodOptional<ZodNumber>; unattendedWorldSlowSeconds: ZodOptional<ZodNumber>; }, $strict>\")",
         "packages/contracts/src/chat.ts#CHAT_MODERATION_DEFAULTS: text changed (\"{ readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }\" -> \"{ readonly commentPassPercent: 40; readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }\")"
+      ]
+    },
+    {
+      "recordedAt": "2026-12-29T18:09:54.829Z",
+      "changes": [
+        "packages/contracts/src/chat.ts#CHAT_MODERATION_DEFAULTS: text changed (\"{ readonly commentPassPercent: 40; readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }\" -> \"{ readonly commentPassPercent: 50; readonly fallbackSlowSeconds: 10; readonly holdNewAuthorsRooms: readonly string[]; readonly newAuthorMessages: 3; readonly nightReportHide: 3; readonly reportLimit: 10; readonly reportWindowMinutes: 10; readonly reviewHoldMinutes: 10; readonly spikePerMinute: 600; readonly spikeSlowSeconds: 5; readonly unattendedWorldSlowSeconds: 15; }\")"
       ]
     }
   ]
