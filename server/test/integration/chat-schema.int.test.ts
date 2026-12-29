@@ -112,7 +112,7 @@ describe('chat tables', () => {
   it('SPEC-16: chat_moderation_settings has the AC-25 columns', async () => {
     const r = await pool.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_name = 'chat_moderation_settings'`);
     const names = r.rows.map((x) => x.column_name);
-    for (const c of ['new_author_messages', 'hold_new_authors_rooms', 'review_hold_minutes', 'fallback_slow_seconds', 'spike_per_minute', 'spike_slow_seconds', 'report_limit', 'report_window_minutes', 'night_report_hide', 'unattended_world_slow_seconds']) expect(names).toContain(c);
+    for (const c of ['new_author_messages', 'hold_new_authors_rooms', 'review_hold_minutes', 'fallback_slow_seconds', 'spike_per_minute', 'spike_slow_seconds', 'report_limit', 'report_window_minutes', 'night_report_hide', 'unattended_world_slow_seconds', 'comment_pass_percent']) expect(names).toContain(c);
     expect(names).not.toContain('translate_limit');
   });
 

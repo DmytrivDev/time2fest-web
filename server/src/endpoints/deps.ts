@@ -591,8 +591,8 @@ export function chatOf(served: Deps): ChatServices {
     // Reads `moderationOf(deps)` on every call: a test may swap the moderation deps after the build.
     async function verdict(text: string): Promise<Outcome> {
       const mod = moderationOf(deps);
-      const thresholds = chatThresholds(mode, mod.spend.settings());
-      return (await mod.verdict.verdict({ kind: 'message', text, ...(thresholds ? { thresholds } : {}) })).outcome;
+      const { commentPassPercent } = await services.moderationSettings.read();
+      return (await mod.verdict.verdict({ kind: 'message', text, thresholds: chatThresholds(commentPassPercent) })).outcome;
     }
     const settings = createSqlRoomSettingsStore();
     const moderationSettings = chatModerationSettingsOf(deps);

@@ -463,6 +463,7 @@ export const CHAT_TEXT = {
   settingsInvalid: 'Значення поза межами.',
   settingsRooms: 'Кімнати, де нові автори на перевірці (через кому)',
   settingsFields: {
+    commentPassPercent: 'Межа коментарів, % (0–100): нижча оцінка - відхилити, більше число - суворіше',
     newAuthorMessages: 'Скільки повідомлень робить автора «новим» (1–20)',
     reviewHoldMinutes: 'Хвилин до автоприховування з черги (1–120)',
     fallbackSlowSeconds: 'Повільний режим запасного фільтра, с (0–300)',

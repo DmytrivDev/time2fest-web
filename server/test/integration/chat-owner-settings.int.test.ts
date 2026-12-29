@@ -154,6 +154,7 @@ describe('owner chat moderation settings (AC-25)', { timeout: 120_000 }, () => {
       reportWindowMinutes: 15,
       nightReportHide: 4,
       unattendedWorldSlowSeconds: 20,
+      commentPassPercent: 50,
     };
     const base = await getSettings();
     const changedKeys = (Object.keys(next) as (keyof typeof next)[]).filter((k) => JSON.stringify(base.settings[k]) !== JSON.stringify(next[k]));
@@ -189,6 +190,7 @@ describe('owner chat moderation settings (AC-25)', { timeout: 120_000 }, () => {
       { reportWindowMinutes: 0 },
       { nightReportHide: 21 },
       { unattendedWorldSlowSeconds: 301 },
+      { commentPassPercent: 101 },
       { holdNewAuthorsRooms: ['moon'] },
       { holdNewAuthorsRooms: 'world' },
       { reviewHoldMinutes: 2.5 },

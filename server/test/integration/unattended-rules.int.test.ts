@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { chatThresholds, createChatMode } from '../../src/chat/mode';
-import { DEFAULT_SETTINGS } from '../../src/domain/moderation/settings';
+import { outcomeOf } from '../../src/domain/moderation/verdict';
 import { holdsNewAuthors } from '../../src/domain/chat/hold';
 import { nightHide } from '../../src/domain/chat/reports';
 import { effectiveSlow } from '../../src/domain/chat/slowMode';
@@ -22,9 +22,11 @@ describe('AC-16: the unattended mode rules, one assertion per rule', () => {
   const slow = { spikeSlowSeconds: 10, fallbackSlowSeconds: 10, unattendedWorldSlowSeconds: 15 };
   const src = (room: string, unattended: boolean) => ({ room, manual: 0, spikeOn: false, fallback: false, unattended });
 
-  it('moderation thresholds: the unattended pair while on, the day pair (none) otherwise', () => {
-    expect(chatThresholds(night, DEFAULT_SETTINGS)).toEqual({ review: DEFAULT_SETTINGS.unattendedReviewThreshold, block: DEFAULT_SETTINGS.unattendedBlockThreshold });
-    expect(chatThresholds(day, DEFAULT_SETTINGS)).toBeUndefined();
+  it('comment mark 40: a score of 0.6 passes, anything worse is rejected at once, by day and by night (2026-12-29)', () => {
+    const t = chatThresholds(40);
+    expect([0, 0.4, 0.6, 0.61, 0.65, 1].map((s) => outcomeOf(s, t))).toEqual(['allow', 'allow', 'allow', 'block', 'block', 'block']);
+    const strict = chatThresholds(50);
+    expect([0.5, 0.6].map((s) => outcomeOf(s, strict))).toEqual(['allow', 'block']);
   });
 
   it('new authors are held in every room while on, only in the listed rooms otherwise', () => {

@@ -37,6 +37,7 @@ export interface ChatSettingsValues {
   reportWindowMinutes: number;
   nightReportHide: number;
   unattendedWorldSlowSeconds: number;
+  commentPassPercent: number;
 }
 
 const MAX = 500;

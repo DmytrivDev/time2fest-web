@@ -12,6 +12,7 @@ export interface ChatModerationSettings {
   reportWindowMinutes: number;
   nightReportHide: number;
   unattendedWorldSlowSeconds: number;
+  commentPassPercent: number;
 }
 
 export type ChatModerationField = keyof ChatModerationSettings;
@@ -29,6 +30,7 @@ export const CHAT_MODERATION_BOUNDS: Record<Exclude<ChatModerationField, 'holdNe
   reportWindowMinutes: [1, 1440],
   nightReportHide: [1, 20],
   unattendedWorldSlowSeconds: [0, 300],
+  commentPassPercent: [0, 100],
 };
 
 export type ParsedChatModeration = { ok: true; value: ChatModerationSettings } | { ok: false; failing: ChatModerationField[] };

@@ -240,6 +240,7 @@ describe('chat moderation wire (SPEC-16)', () => {
       ['reportLimit', 1, 100],
       ['nightReportHide', 1, 20],
       ['unattendedWorldSlowSeconds', 0, 300],
+      ['commentPassPercent', 0, 100],
     ];
     for (const [k, lo, hi] of bounds) {
       expect(chatModerationSettingsBody.safeParse({ [k]: lo }).success).toBe(true);
@@ -263,6 +264,7 @@ describe('chat moderation wire (SPEC-16)', () => {
       reportWindowMinutes: 10,
       nightReportHide: 3,
       unattendedWorldSlowSeconds: 15,
+      commentPassPercent: 40,
     });
   });
 });

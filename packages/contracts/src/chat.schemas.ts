@@ -179,6 +179,7 @@ export const chatModerationSettingsBody = z
     reportWindowMinutes: z.number().int().min(1).max(1440),
     nightReportHide: z.number().int().min(1).max(20),
     unattendedWorldSlowSeconds: z.number().int().min(0).max(300),
+    commentPassPercent: z.number().int().min(0).max(100),
   })
   .partial()
   .strict();

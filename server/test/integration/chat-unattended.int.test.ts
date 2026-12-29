@@ -125,7 +125,7 @@ describe('boot (AC-45)', () => {
 });
 
 describe('on / off (AC-43, AC-44, EC-12)', () => {
-  it('on → world 15 s, new author held in country:UA, 0.4 → review; manual 30 s survives off; 0.4 → allow after off', { timeout: 60_000 }, async () => {
+  it('on → world 15 s, new author held in country:UA, 0.4 passes the mark 40 and not 70; manual 30 s survives off', { timeout: 60_000 }, async () => {
     c.published.length = 0;
     await changed(true);
     expect(chat().mode.unattended()).toBe(true);
@@ -137,27 +137,33 @@ describe('on / off (AC-43, AC-44, EC-12)', () => {
     // EC-12: manual 0 in world, the night 15 s holds (send refused 3 s after the last one).
     const t = await trusted('ua1');
     await c.advance(3_000);
-    expect((await send(c, t, { room: 'world', text: `${run} night 1` })).value?.moderation).toBe('held'); // 0.4 → review
+    expect((await send(c, t, { room: 'world', text: `${run} night 1` })).value?.moderation).toBe('ok'); // 0.4 passes the mark
     await c.advance(3_000);
     const refused = await send(c, t, { room: 'world', text: `${run} night 2` });
     expect(refused.error).toMatchObject({ code: 'rate_limited', reason: 'slow-mode' });
     expect(refused.error?.retryAfterMs).toBeGreaterThan(11_000);
 
-    // [А12]: a trusted author's 0.4 in a country room → review (held + queue item).
+    // A trusted author's 0.4 in a country room passes: the mark is the same by night (owner, 2026-12-29).
     await c.advance(3_000);
     const rv = await send(c, t, { room: 'country:UA', text: `${run} night review` });
-    expect(rv.value?.moderation).toBe('held');
-    expect((await queued(rv.value!.id))?.kind).toBe('held');
+    expect(rv.value?.moderation).toBe('ok');
 
     // [А2]: a new author is held in country:UA too while the mode is on.
     const n = await chatGuest(c, 'ua2', made);
     await c.advance(3_000);
     const held = await send(c, n, { room: 'country:UA', text: `${run} night new` });
     expect(held.value?.moderation).toBe('held');
-    // Its async verdict (0.4 with the unattended pair) is `review`: it stays held, now in the owner queue (AC-9).
+    // Its async verdict passes the mark: released without the owner.
     await chat().hold.settled();
-    expect((await row(held.value!.id)).moderation).toBe('held');
-    expect((await queued(held.value!.id))?.kind).toBe('held');
+    expect((await row(held.value!.id)).moderation).toBe('ok');
+
+    // The owner raises the mark to 70: the same 0.4 is rejected at once, nothing goes to the owner queue.
+    c.setChatModeration({ commentPassPercent: 70 });
+    await c.advance(3_000);
+    const strict = await send(c, t, { room: 'country:UA', text: `${run} night strict` });
+    expect(strict.value?.moderation).toBe('hidden');
+    expect(await queued(strict.value!.id)).toBeUndefined();
+    c.setChatModeration({ commentPassPercent: 40 });
 
     // The owner sets 30 s in world during the mode.
     await chat().settings.setSlow(await chat().db(), 'world', 30, c.now());
@@ -173,7 +179,7 @@ describe('on / off (AC-43, AC-44, EC-12)', () => {
     expect((await chat().settings.get(await chat().db(), 'world'))?.slowSeconds).toBe(30);
     expect(await chat().slowMode.effective(await chat().db(), 'world')).toBe(30);
 
-    // 0.4 → allow with the day pair; a new author in country:UA takes the verdict path again.
+    // By day the same; a new author in country:UA takes the verdict path again.
     await c.advance(3_000);
     const day = await send(c, t, { room: 'country:PL', text: `${run} day` });
     expect(day.value?.moderation).toBe('ok');

@@ -9,7 +9,6 @@
  * new authors held in every room (`holdsNewAuthors`), the night slow mode of `world` (`domain/chat/slowMode.ts`) and
  * the night report rule (reports). Owner manual values are never written.
  */
-import type { ModerationSettings } from '../domain/moderation/settings';
 import type { ModePort } from './ports';
 
 /** One known state of the mode. */
@@ -62,11 +61,12 @@ export function createChatMode(read: () => Promise<ModeState> = async () => ({ o
   };
 }
 
-/** The verdict thresholds of a chat message ([П-4], AC-43): the unattended pair while the mode is on, else none (day pair). */
-export function chatThresholds(
-  mode: ModePort,
-  settings: Pick<ModerationSettings, 'unattendedReviewThreshold' | 'unattendedBlockThreshold'>,
-): { review: number; block: number } | undefined {
-  if (!mode.unattended()) return undefined;
-  return { review: settings.unattendedReviewThreshold, block: settings.unattendedBlockThreshold };
+/**
+ * The verdict thresholds of a chat message, day and night the same (owner, 2026-12-29: no manual moderation). The owner's
+ * mark goes from 0 (worst) to 100 (fine), the AI's score the other way (0 … 1): a mark below `passPercent` is rejected at
+ * once, an equal one passes. `review` (the owner queue) is left only for a score no model gives, which the test door sets.
+ */
+export function chatThresholds(passPercent: number): { review: number; block: number } {
+  const worst = 1 - passPercent / 100;
+  return { review: worst + 1e-6, block: worst + 3e-6 };
 }

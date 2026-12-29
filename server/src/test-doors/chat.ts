@@ -358,8 +358,7 @@ export const chatAiDoorRow: DoorRow = {
     if (body.verdict !== undefined) {
       if (body.verdict === 'allow' && body.next === undefined) ai.setScore(null);
       else {
-        const s = m.spend.settings();
-        const t = chatThresholds(chat.mode, s) ?? { review: s.reviewThreshold, block: s.blockThreshold };
+        const t = chatThresholds((await chat.moderationSettings.read()).commentPassPercent);
         const score = body.verdict === 'allow' ? 0 : body.verdict === 'block' ? 1 : (t.review + t.block) / 2;
         ai.setScore(score, body.next);
       }

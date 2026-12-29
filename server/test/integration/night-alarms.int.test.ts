@@ -11,9 +11,7 @@ import { UnattendedChangedSchema } from '@time2fest/contracts/schemas';
 import type { Payload } from 'payload';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestClock } from '../../src/clock';
-import { chatThresholds } from '../../src/chat/mode';
 import { alarmStoreOf, buildDispatcher, payloadOf, startOpsTickerOf, unattendedDepsOf } from '../../src/container';
-import { DEFAULT_SETTINGS } from '../../src/domain/moderation/settings';
 import { chatOf } from '../../src/endpoints/deps';
 import type { Deps } from '../../src/endpoints/types';
 import { buildOverview } from '../../src/ops/overview';
@@ -160,16 +158,14 @@ describe('night alarms (SPEC-22a)', { timeout: 900_000 }, () => {
     await door('scheduler', 'lag')();
     await waitOpen('scheduler');
     expect((await evaluate(ud, null, T + 15 * MIN - 1_000)).state.on).toBe(false);
-    expect(chatThresholds(chatOf(deps).mode, DEFAULT_SETTINGS)).toBeUndefined();
 
     const base = await maxEvent();
     await testClock().set({ at: T + 15 * MIN, frozen: true });
     const on = await evaluate(ud, null, T + 15 * MIN);
     expect(on.state).toMatchObject({ on: true, cause: 'alarm' });
     expect(await deliver(base)).toMatchObject({ on: true, cause: 'alarm' });
-    // Strict chat: the unattended verdict pair replaces the day pair.
+    // The chat sees the mode.
     expect(chatOf(deps).mode.unattended()).toBe(true);
-    expect(chatThresholds(chatOf(deps).mode, DEFAULT_SETTINGS)).toEqual({ review: DEFAULT_SETTINGS.unattendedReviewThreshold, block: DEFAULT_SETTINGS.unattendedBlockThreshold });
 
     const base2 = await maxEvent();
     await ackAllOpen();
@@ -177,6 +173,5 @@ describe('night alarms (SPEC-22a)', { timeout: 900_000 }, () => {
     expect(off.state.on).toBe(false);
     expect(await deliver(base2)).toMatchObject({ on: false });
     expect(chatOf(deps).mode.unattended()).toBe(false);
-    expect(chatThresholds(chatOf(deps).mode, DEFAULT_SETTINGS)).toBeUndefined();
   }, 120_000);
 });
