@@ -502,6 +502,12 @@
             "text": "string"
           }
         },
+        "local": {
+          "optional": true,
+          "type": {
+            "text": "Pick<ChatMessage, 'author' | 'createdAt' | 'replyTo'>"
+          }
+        },
         "replyToId": {
           "optional": true,
           "type": {
