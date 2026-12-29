@@ -49,6 +49,8 @@ describe('decideSend', () => {
   it('slow mode passes after the interval or when off', () => {
     expect(decideSend({ ...ok, slowSeconds: 15, lastSentInRoomAt: 85_000 })).toBeNull();
     expect(decideSend({ ...ok, slowSeconds: 0, lastSentInRoomAt: 99_999 })).toBeNull();
+    // A send dated in the future (the test clock went back) does not block (2026-12-29).
+    expect(decideSend({ ...ok, slowSeconds: 15, lastSentInRoomAt: 200_000_000 })).toBeNull();
   });
 });
 

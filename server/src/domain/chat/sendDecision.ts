@@ -48,7 +48,8 @@ export function decideSend(i: SendDecisionInput): SendRefusal | null {
     return { code: 'validation', reason: bad.reason as 'empty' | 'too-long' | 'link-forbidden' };
   }
   if (!i.nick || i.nick.trim().length < NICK_MIN) return { code: 'validation', reason: 'nick-required' };
-  if (i.slowSeconds > 0 && i.lastSentInRoomAt != null) {
+  // A send dated after now (the test clock went back) never blocks: the pause would last for days.
+  if (i.slowSeconds > 0 && i.lastSentInRoomAt != null && i.lastSentInRoomAt <= i.now) {
     const wait = i.lastSentInRoomAt + i.slowSeconds * 1000 - i.now;
     if (wait > 0) return { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: wait };
   }

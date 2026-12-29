@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { HTTP_DOMAINS } from '@/lib/api/http/domains';
-import { AUTHOR_PATH_RETRY_MS, createHttpChat, DISCONNECT_GRACE_MS, HISTORY_RETRY_MS } from '@/lib/api/http/chat';
+import { AUTHOR_PATH_RETRY_MS, createHttpChat, SHORT_WAIT_MS, DISCONNECT_GRACE_MS, HISTORY_RETRY_MS } from '@/lib/api/http/chat';
 import { createChannelNames } from '@/lib/api/http/channelNames';
 import type { ChatMessage, Dataset } from '@/lib/data/types';
 import type { ProfileFetch } from '@/lib/api/http/profile';
@@ -231,11 +231,33 @@ describe('http chat', () => {
     expect(f).toHaveBeenCalledTimes(calls);
   });
 
+  it('send: a short server pause is waited out, the comment is sent by itself; a long one is returned', async () => {
+    vi.useFakeTimers();
+    try {
+      let n = 0;
+      const f = fakeFetch(() =>
+        ++n === 1
+          ? { status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 41 } } }
+          : { body: { ok: true, value: wireMsg('m9', 'me') } },
+      );
+      const p = createHttpChat({ fetch: f }).send({ clientId: 'c1', room: 'world', text: 'Hi' });
+      await vi.advanceTimersByTimeAsync(200);
+      expect((await p).ok).toBe(true);
+      expect(n).toBe(2);
+      const long = fakeFetch(() => ({ status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: SHORT_WAIT_MS + 1 } } }));
+      const r = await createHttpChat({ fetch: long }).send({ clientId: 'c2', room: 'world', text: 'Hi' });
+      expect(!r.ok && r.error.retryAfterMs).toBe(SHORT_WAIT_MS + 1);
+      expect(long).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('send: body, mapped message with isMine, reasons kept', async () => {
     const f = fakeFetch((_u, init) => {
       const b = JSON.parse(init.body!);
       return b.text === 'slow'
-        ? { status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 1500 } } }
+        ? { status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 15000 } } }
         : { body: { ok: true, value: wireMsg('m9', 'me', { text: b.text, author: { id: 'me', nick: 'Me', flagCode: 'UA', badges: [], isMine: true } }) } };
     });
     const svc = createHttpChat({ fetch: f });
@@ -243,7 +265,7 @@ describe('http chat', () => {
     expect(f.mock.calls[0]![0]).toBe('/api/chat/send');
     expect(JSON.parse(f.mock.calls[0]![1].body!)).toEqual({ clientId: 'c1', room: 'world', text: 'Hi', replyToId: 'm1' });
     expect(ok1.ok && ok1.value.author?.isMine).toBe(true);
-    expect(await svc.send({ clientId: 'c2', room: 'world', text: 'slow' })).toEqual({ ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 1500 } });
+    expect(await svc.send({ clientId: 'c2', room: 'world', text: 'slow' })).toEqual({ ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 15000 } });
   });
 
   it('send: an own held message is put into the room feed from the answer (no room push for held)', async () => {
@@ -297,7 +319,7 @@ describe('http chat', () => {
     });
 
     it('a refusal takes the waiting row away', async () => {
-      const { svc, release, rows } = await open(() => ({ status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 1500 } } }));
+      const { svc, release, rows } = await open(() => ({ status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 15000 } } }));
       const p = svc.send({ clientId: 'c1', room: 'world', text: 'Hi', local });
       release();
       await p;

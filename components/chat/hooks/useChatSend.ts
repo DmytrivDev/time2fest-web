@@ -103,10 +103,11 @@ export function useChatSend(o: {
         const typed = useChatUi.getState().draft;
         setDraft(typed ? `${text} ${typed}`.slice(0, MAX_TEXT) : text);
         const wait = res.error.code === 'rate_limited' ? (res.error.retryAfterMs ?? 0) : 0;
-        if (wait > 0) {
+        // Довша за годину пауза - не повільний режим: чесно кажемо «Не надіслано», а не мовчки повертаємо текст.
+        if (wait > 0 && wait <= 3_600_000) {
           onServerWait(roomId, source.now() + wait);
           setError(null);
-        } else if (notSent(res.error.code, res.error.reason)) setError('not-sent');
+        } else if (wait > 3_600_000 || notSent(res.error.code, res.error.reason)) setError('not-sent');
         else showError(res.error.reason);
       });
       recordSent(nowMs);

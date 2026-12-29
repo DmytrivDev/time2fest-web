@@ -87,6 +87,9 @@ interface Room {
 
 type PathRaw = { steps: { eventId: string; planned: boolean }[]; hidden: boolean };
 
+/** Повільний режим: стільки залишку паузи дочікуємось самі, замість повертати текст у поле. */
+export const SHORT_WAIT_MS = 3_000;
+
 export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   const doFetch: ProfileFetch = options.fetch ?? ((input, init) => globalThis.fetch(input, init));
   const transportOpt = options.transport ?? null;
@@ -524,12 +527,22 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     slowModeSeconds: (room) => rooms.get(room)?.slow ?? 0,
     async send(req) {
       showPending(req.room, req);
-      const res = await call(
-        CHAT_URLS.send,
-        'POST',
-        { clientId: req.clientId, room: req.room, text: req.text, ...(req.replyToId ? { replyToId: req.replyToId } : {}) },
-        parseMessage,
-      );
+      const post = () =>
+        call(
+          CHAT_URLS.send,
+          'POST',
+          { clientId: req.clientId, room: req.room, text: req.text, ...(req.replyToId ? { replyToId: req.replyToId } : {}) },
+          parseMessage,
+        );
+      let res = await post();
+      // Пауза на сервері скінчиться за мить (годинники розійшлися на частку секунди): рядок лишається в стрічці, дочікуємось
+      // і надсилаємо самі - інакше коментар з’являється й зникає (власник, 2026-12-29).
+      for (let i = 0; i < 2 && !res.ok && res.error.reason === 'slow-mode'; i++) {
+        const wait = res.error.retryAfterMs ?? 0;
+        if (wait <= 0 || wait > SHORT_WAIT_MS) break;
+        await new Promise((r) => setTimeout(r, wait + 50));
+        res = await post();
+      }
       if (res.ok && res.value.author?.isMine) viewerAuthorId = res.value.author.id;
       // Перше відправлення створює гостя: суб’єкт з’явився чи змінився → оновити токен і підписатися на особистий канал.
       if (res.ok && personal.active) queueSync();
