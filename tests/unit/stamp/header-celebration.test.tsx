@@ -195,4 +195,14 @@ describe('CelebrationContent', () => {
     expect(screen.getByRole('button', { name: /3 нові штампи — Франція, Німеччина, Італія.*Подивитися штампи/ })).toBeInTheDocument();
     expect(document.querySelectorAll('[data-celebration-seals]')[0]!.querySelectorAll('img')).toHaveLength(3);
   });
+
+  it('чотири штампи — чотири прапори (власник 29.12.2026)', () => {
+    const stamps = ['FR', 'DE', 'IT', 'ES'].map((code) => ({ eventId: code, country: code, gender: null, flagCode: code, grantedAt: STAMP_AT }));
+    render(
+      <NextIntlClientProvider locale="uk" messages={messages as never}>
+        <CelebrationContent celebration={{ id: 1, kind: 'now', stamps }} phase="show" reduced={false} paused={false} guest={false} />
+      </NextIntlClientProvider>,
+    );
+    expect(document.querySelectorAll('[data-celebration-seals]')[1]!.querySelectorAll('img')).toHaveLength(4);
+  });
 });

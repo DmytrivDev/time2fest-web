@@ -231,7 +231,7 @@ export function deskWords(c: Pick<Celebration, 'kind' | 'stamps'>, { guest, shor
   const see: Msg = { key: 'see', params: { count } };
   const names = countryNames(c.stamps);
   if (c.kind === 'now') {
-    if (count > 1) return { main: { key: 'helloShort' }, tail: { key: 'newStampsList', params: { count, names } }, check: false, see };
+    if (count > 1) return { main: { key: 'helloShort' }, tail: short ? { key: 'newStamps', params: { count } } : { key: 'newStampsList', params: { count, names } }, check: false, see };
     if (short) return { main: { key: 'helloShort' }, tail: { key: guest ? 'onDeviceOf' : 'inPassportOf', params: { country: first.country } }, check: true, see };
     return { main: { key: 'hello', params: { country: first.country } }, tail: { key: guest ? 'onDevice' : 'inPassport' }, check: true, see };
   }
@@ -245,7 +245,10 @@ export function phoneWords(c: Pick<Celebration, 'kind' | 'stamps'>, { guest, sho
   const count = c.stamps.length;
   const names = countryNames(c.stamps);
   if (c.kind === 'now') {
-    if (count > 1) return { line1: { key: 'helloShort' }, line2: { key: 'newStampsList', params: { count, names } } };
+    if (count > 1) {
+      const line2: Msg = short ? { key: guest ? 'newStampsOnDevice' : 'newStampsInPassport', params: { count } } : { key: 'newStampsList', params: { count, names } };
+      return { line1: { key: 'helloShort' }, line2 };
+    }
     if (short) return { line1: { key: 'helloShort' }, line2: { key: guest ? 'countryOnDevice' : 'countryInPassport', params: { country: first.country } } };
     return { line1: { key: 'hello', params: { country: first.country } }, line2: { key: guest ? 'onDevice' : 'inPassport' } };
   }

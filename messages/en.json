@@ -2019,7 +2019,7 @@
     "gateTitleRoute": "Your journey around the world comes with the New Year Pass",
     "gateTextRoute": "With the Pass you see the countries of your New Year on the map, share your journey (on social media too), and others see it in the chat. Without the Pass the journey stays hidden, even from you.",
     "scheduleGate": {
-      "title": "The schedule is part of the New Year Pass",
+      "title": "The schedule comes with the Pass",
       "adding": "You want to add {city} · {time}",
       "previewTitle": "This is how your schedule will look",
       "nextCity": "Next city",

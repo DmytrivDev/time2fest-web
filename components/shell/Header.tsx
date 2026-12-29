@@ -88,7 +88,8 @@ export interface HeaderProps {
  * Телефон 56 px: лого · «Пас» · кабінет · 🔔 · ☰ (без напису). Поверхня змінюється лише CSS — розмітка однакова.
  * Свято штампа (дошки `Desk-Stamp-Header` / `Phone-Stamp-Header` v2, 2026-11-12): `celebration` — шапка ≈ 10 с золота строго
  * у своїй висоті (`HeaderCelebration`); гаснуть лого, навігація, годинник демо, «Сказати тост», «Пас», на телефоні — меню;
- * лишається капсула «моє» (телефон — кабінет і дзвіночок, на своїх місцях). Після свята аватар світиться (`avatarGlow`).
+ * лишається капсула «моє». Телефон: золото накриває всю шапку, під ним нічого не змінюється. Після свята аватар світиться
+ * (`avatarGlow`, не на телефоні).
  */
 export function Header({
   hasPass = false,
@@ -145,7 +146,8 @@ export function Header({
     </NextLink>
   );
 
-  // Свято: вміст займає місце від лівого поля до капсули «моє».
+  // Свято, ширше за телефон: вміст займає місце від лівого поля до капсули «моє». Телефон: золото лежить поверх усієї шапки
+  // (рішення 29.12.2026) - вміст має всю ширину, а значки під ним не змінюються, тож нічого не стрибає.
   const bar = useRef<HTMLDivElement>(null);
   const mine = useRef<HTMLDivElement>(null);
   const [right, setRight] = useState<number | null>(null);
@@ -155,11 +157,7 @@ export function Header({
     const measure = () => {
       if (!bar.current || !mine.current) return;
       const phone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767.98px)').matches;
-      // Телефон: графік і паспорт на час свята гаснуть, тож місце вмісту - до кабінету.
-      const account = phone ? mine.current.querySelector<HTMLElement>('[data-header-account]') : null;
-      const inMine = account?.offsetParent === mine.current;
-      const left = account ? account.offsetLeft + (inMine ? mine.current.offsetLeft : 0) : mine.current.offsetLeft;
-      setRight(bar.current.clientWidth - left + (phone ? 0 : 16));
+      setRight(phone ? 0 : bar.current.clientWidth - mine.current.offsetLeft + 16);
     };
     measure();
     window.addEventListener('resize', measure);
@@ -183,7 +181,7 @@ export function Header({
       }
     >
       {celebration && Celebration ? <Celebration.CelebrationBackdrop reduced={celebration.reduced} /> : null}
-      <div ref={bar} className={styles.bar} style={celebration && right !== null ? ({ '--celebration-right': `${right}px` } as CSSProperties) : undefined}>
+      <div ref={bar} className={styles.bar}>
         <NextLink href="/" aria-label={SITE ? tp('logoLabel') : t('logoLabel')} className={cn('t2f-focus rounded-sm', styles.logo)}>
           {/* Логотип 2027 (SVG 688×200, великі літери): ширина 112 px телефон / 150 px ширше, ≈41 px заввишки на 1440 (власник 2026-12-10). */}
           {/* eslint-disable-next-line @next/next/no-img-element -- статичний експорт, зображення вже потрібного розміру */}
@@ -337,8 +335,12 @@ export function Header({
             <span className={styles.label}>{SITE ? tp('menu') : t('menu')}</span>
           </button>
         </div>
-        {celebration && Celebration ? <Celebration.CelebrationContent key={celebration.celebration.id} {...celebration} /> : null}
       </div>
+      {celebration && Celebration ? (
+        <div className={styles.celebration} style={right !== null ? ({ '--celebration-right': `${right}px` } as CSSProperties) : undefined}>
+          <Celebration.CelebrationContent key={celebration.celebration.id} {...celebration} />
+        </div>
+      ) : null}
     </header>
   );
   return ownDock ? header : <HeaderDock>{header}</HeaderDock>;

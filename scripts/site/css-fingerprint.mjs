@@ -243,6 +243,12 @@ const OWNER_2812 = [
   /^(?::is\()?\[data-reduce-motion=true\] \.wjsZMa_header\[data-celebration\][^{]*\.wjsZMa_(?:mine|menu|ring)[^{]*\{transition:none\}$/,
   // After the celebration the avatar with a pass keeps its gold ring; only a soft glow is added.
   /^(?:\.wjsZMa_account\[data-glow\] \.wjsZMa_avatarPass|@keyframes wjsZMa_avatarPassGlow(?: [\d.%,a-z]+)?)\s*\{/,
+  // 2026-12-29: on a phone the stamp celebration lies over the whole header and the row under it is not touched.
+  /^(?:@media [^{]*\) )?[^{]*\.wjsZMa_(?:header\[data-celebration|celebration(?![\w-]))[^{]*\{/,
+  /^@media \(max-width:767\.98px\) \.wjsZMa_account\[data-glow\][^{]*\{animation:none\}$/,
+  // 2026-12-29: the «schedule is in the Pass» sheet is short on a phone (`scheduleGate.module.css` and its `max-md:` utilities).
+  /^@media \(max-width:767\.98px\) (?:,?\s*\.[\w-]{6}_(?:preview|perkText|more|tile|perkTitle))+\{/,
+  /^@media [^{]*\) \.max-md\\:(?:max-h-44|flex-1|justify-evenly|items-center|gap-[\d\\.]+|p[bt]-[\d\\.]+)\{/,
   // «Already live» (`LiveNow.module.css`): below 1280 px the cards go to a row under the scene.
   /^@media \(m(?:in|ax)-width:12(?:80|79\.98)px\) \.Lj096q_(?:narrow|scene)\{display:none\}$/,
   /^@media \(min-width:1280px\) section:has\(>\.Lj096q_scene\) \[data-scene-place\]\{max-width:calc\(100% - 19\.5rem\)\}$/,

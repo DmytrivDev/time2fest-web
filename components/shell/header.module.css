@@ -413,7 +413,7 @@
 
 /* ── Свято штампа (дошки `Desk-Stamp-Header` / `Phone-Stamp-Header` v2, 2026-11-12) ─────────────────────────────
    Строго в межах шапки: висота та сама, нижче нічого не опускається (overflow: hidden лише на час свята).
-   fill · show · fly — лого, навігація, годинник, «Сказати тост», «Пас» (телефон — і меню) гаснуть; settle — повертаються. */
+   fill · show · fly — ширше за телефон лого, навігація, «Пас» гаснуть; settle — повертаються. */
 .header {
   position: relative;
 }
@@ -429,76 +429,51 @@
   border-bottom-color: var(--color-border);
   transition: border-color 800ms ease-in-out;
 }
-.header[data-celebration] .bar > :not(.mine):not([data-celebration-content]) {
-  visibility: hidden;
-  opacity: 0;
-  transition:
-    opacity 300ms ease-out,
-    visibility 0s linear 300ms;
+/* Вміст свята — над рядком шапки; натиски поза ним проходять до капсули «моє». */
+.celebration {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: var(--spacing-content-max);
+  margin: 0 auto;
+  pointer-events: none;
 }
-.header[data-celebration='settle'] .bar > :not(.mine):not([data-celebration-content]) {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 700ms ease-in 100ms;
+.celebration > * {
+  pointer-events: auto;
+}
+.header[data-celebration='settle'] .celebration > * {
+  pointer-events: none;
 }
 .header[data-celebration='settle'] [data-celebration-backdrop] {
   opacity: 0;
 }
-/* Капсула над золотом — темна, рамка чорнильна (дошка: cap(on_gold)). */
-.header[data-celebration] .mine {
-  position: relative;
-  z-index: 2;
-}
-.header[data-celebration]:not([data-celebration='settle']) .mine {
-  border-color: #121214;
-}
-/* Телефон: меню гасне; кабінет і дзвіночок увесь час стоять на своїх місцях (власник 28.12.2026: нічого не стрибає);
-   значки — чорнильні на золоті, назад світлішають плавно, разом із золотом. */
+/* Телефон: золото лежить поверх усієї шапки. Рядок під ним не чіпаємо зовсім - ні місця, ні кольорів, ні прозорості:
+   будь-яка їх зміна змушує телефон перемальовувати значки, і вони смикаються (власник 28-29.12.2026). */
 @media (max-width: 767.98px) {
-  .header[data-celebration] .mine {
-    pointer-events: none;
+  .header[data-celebration] [data-celebration-backdrop] {
+    z-index: 2;
   }
-  .header[data-celebration='settle'] .bell,
-  .header[data-celebration='settle'] .signIn {
-    transition: color 700ms ease-in;
+  .celebration {
+    z-index: 3;
   }
-  .header[data-celebration='settle'] .badge {
-    transition: box-shadow 700ms ease-in;
-  }
-  .header[data-celebration] .mine > * {
-    pointer-events: auto;
-  }
-  /* «Мій графік» і паспорт гаснуть і повертаються плавно; їхнє місце - вмісту свята, решта значків не стрибає. */
-  .header[data-celebration] .ring {
+}
+@media (min-width: 768px) {
+  .header[data-celebration] .bar > :not(.mine) {
     visibility: hidden;
     opacity: 0;
     transition:
       opacity 300ms ease-out,
       visibility 0s linear 300ms;
   }
-  .header[data-celebration='settle'] .ring {
+  .header[data-celebration='settle'] .bar > :not(.mine) {
     visibility: visible;
     opacity: 1;
     transition: opacity 700ms ease-in 100ms;
   }
-  .header[data-celebration] .menu {
-    visibility: hidden;
-    opacity: 0;
-    transition:
-      opacity 300ms ease-out,
-      visibility 0s linear 300ms;
-  }
-  .header[data-celebration='settle'] .menu {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity 700ms ease-in 100ms;
-  }
-  .header[data-celebration]:not([data-celebration='settle']) .icon,
-  .header[data-celebration]:not([data-celebration='settle']) .signIn {
-    color: #121214;
-  }
-  .header[data-celebration]:not([data-celebration='settle']) .badge {
-    box-shadow: 0 0 0 2px #fce286;
+  /* Капсула над золотом — темна, рамка чорнильна (дошка: cap(on_gold)). */
+  .header[data-celebration]:not([data-celebration='settle']) .mine {
+    border-color: #121214;
   }
 }
 /* Після свята аватар (гостю — значок кабінету) один раз світиться золотом ≈ 1,5 с. */
@@ -550,11 +525,15 @@
     color: var(--color-highlight);
   }
 }
+/* Телефон: без світіння - перемальований аватар смикається. */
+@media (max-width: 767.98px) {
+  .account[data-glow] .avatar,
+  .account[data-glow]:not(:has(.avatar)) {
+    animation: none;
+  }
+}
 /* «Зменшити рух»: золото одразу, без переходів; аватар не світиться (лічильник просто +1). */
-:global([data-reduce-motion='true']) .header[data-celebration] .bar > *,
-:global([data-reduce-motion='true']) .header[data-celebration] .mine,
-:global([data-reduce-motion='true']) .header[data-celebration] .ring,
-:global([data-reduce-motion='true']) .header[data-celebration] .menu {
+:global([data-reduce-motion='true']) .header[data-celebration] .bar > * {
   transition: none;
 }
 :global([data-reduce-motion='true']) .account[data-glow] .avatar,

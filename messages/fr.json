@@ -2019,7 +2019,7 @@
     "gateTitleRoute": "Ton parcours autour du monde vient avec le Pass Nouvel An",
     "gateTextRoute": "Avec le Pass, tu vois sur la carte les pays de ton Nouvel An, tu partages ton parcours (aussi sur les réseaux sociaux) et les autres le voient dans le chat. Sans le Pass, le parcours reste caché, même pour toi.",
     "scheduleGate": {
-      "title": "Le programme est dans le Pass Nouvel An",
+      "title": "Le programme est dans le Pass",
       "adding": "Tu veux ajouter {city} · {time}",
       "previewTitle": "Voici à quoi ressemblera ton programme",
       "nextCity": "Ville suivante",

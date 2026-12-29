@@ -10,6 +10,7 @@
  * - `CelebrationContent` — одна кнопка (клік по золотій шапці й «Подивитися штамп ↓» — те саме: прокрутити до картки
  *   під плеєром і поставити на неї фокус). Десктоп — один рядок: печатка · «З Новим роком, Франція!» · «✓ Штамп у
  *   паспорті» · «Подивитися штамп ↓»; телефон — печатка й два рядки. Довга назва, що не влазить, — коротка форма з дошки.
+ * - Телефон (29.12.2026): золото й вміст накривають усю шапку, прапорів — до 4; рядок шапки під ними не змінюється.
  * - 8–9,2 с печатка зменшується й летить до аватара (гостю — до значка кабінету); текст гасне.
  */
 import { useTranslations } from 'next-intl';
@@ -88,7 +89,7 @@ export function CelebrationBackdrop({ reduced }: Pick<HeaderCelebrationProps, 'r
 function Seals({ codes, size }: { codes: string[]; size: 'desk' | 'phone' | 'phoneMulti' }) {
   return (
     <span className={cn(s.seals, s[size])}>
-      {codes.slice(0, 3).map((code, i) => {
+      {codes.slice(0, 4).map((code, i) => {
         const src = roundFlagSrc(code);
         return (
           <span key={code + i} className={s.seal} style={{ '--rot': `${-10 + i * 14}deg`, '--i': i } as CSSProperties}>
@@ -111,17 +112,27 @@ export function CelebrationContent({ celebration, phase, guest, onActivate }: He
   const [shortDesk, setShortDesk] = useState(() => single && !!first && isLongName(first.country, 'desk'));
   const [shortPhone, setShortPhone] = useState(() => single && !!first && isLongName(first.country, 'phone'));
   const deskMain = useRef<HTMLSpanElement>(null);
+  const deskTail = useRef<HTMLSpanElement>(null);
   const phoneLine = useRef<HTMLSpanElement>(null);
+  const phoneNames = useRef<HTMLSpanElement>(null);
+  const many = celebration.kind === 'now' && celebration.stamps.length > 1;
   const root = useRef<HTMLButtonElement>(null);
   const [fly, setFly] = useState<{ x: number; y: number } | null>(null);
 
   // Вимір рядка: не влазить — коротка форма з дошки.
   useLayoutEffect(() => {
-    if (!single) return;
+    if (!single && !many) return;
     const over = (el: HTMLElement | null) => !!el && el.offsetParent !== null && el.scrollWidth > el.clientWidth + 1;
-    if (!shortDesk && over(deskMain.current)) setShortDesk(true);
-    if (!shortPhone && over(phoneLine.current)) setShortPhone(true);
-  }, [single, shortDesk, shortPhone, celebration.id]);
+    // Кілька штампів: перелік країн не влазить — лише їх кількість, країни показують прапори.
+    const check = () => {
+      if (!shortDesk && over(many ? deskTail.current : deskMain.current)) setShortDesk(true);
+      if (!shortPhone && over(many ? phoneNames.current : phoneLine.current)) setShortPhone(true);
+    };
+    check();
+    // Ще раз — коли шапка виміряла місце до капсули «моє» (її ефект іде після цього).
+    const id = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(id);
+  }, [single, many, shortDesk, shortPhone, celebration.id]);
 
   // Політ печатки: від її місця до аватара (гостю — до значка кабінету), у межах шапки.
   useLayoutEffect(() => {
@@ -163,7 +174,7 @@ export function CelebrationContent({ celebration, phase, guest, onActivate }: He
           <span aria-hidden="true" className={s.dotSep} />
           <span className={s.tail}>
             {desk.check ? <Icon name="check" size={18} strokeWidth={2.4} /> : null}
-            <span className={s.tailText}>{r(desk.tail)}</span>
+            <span ref={deskTail} className={s.tailText}>{r(desk.tail)}</span>
           </span>
         </span>
         <span className={s.see}>
@@ -180,7 +191,7 @@ export function CelebrationContent({ celebration, phase, guest, onActivate }: He
           <span ref={phoneLine} className={s.line1}>
             {r(phone.line1)}
           </span>
-          <span className={s.line2}>{r(phone.line2)}</span>
+          <span ref={phoneNames} className={s.line2}>{r(phone.line2)}</span>
         </span>
       </span>
     </button>

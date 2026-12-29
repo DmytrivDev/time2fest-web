@@ -59,7 +59,7 @@ export function ShellHeader({ current: currentProp, hasPass: hasPassProp, user: 
 
   const cel = useStampCelebration({ guest: !user });
   const { items: notifItems } = useNotifications();
-  const heldCount = cel.holdFrom === null ? null : notifItems.reduce((n, x) => n + (!x.read && x.createdAt < cel.holdFrom! ? 1 : 0), 0);
+  const heldCount = cel.holdFrom === null ? null : notifItems.reduce((n, x) => n + (!x.read && x.kind !== 'stamp' && x.createdAt < cel.holdFrom! ? 1 : 0), 0);
   const onActivateCelebration = () => {
     // Шапка відпливає вгору з-під миші — наведення більше не тримає паузу (pointerleave при прокрутці не приходить).
     cel.setHold('hover', false);
