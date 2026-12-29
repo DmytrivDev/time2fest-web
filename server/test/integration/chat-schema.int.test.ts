@@ -112,8 +112,16 @@ describe('chat tables', () => {
   it('SPEC-16: chat_moderation_settings has the AC-25 columns', async () => {
     const r = await pool.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_name = 'chat_moderation_settings'`);
     const names = r.rows.map((x) => x.column_name);
-    for (const c of ['new_author_messages', 'hold_new_authors_rooms', 'review_hold_minutes', 'fallback_slow_seconds', 'spike_per_minute', 'spike_slow_seconds', 'report_limit', 'report_window_minutes', 'night_report_hide', 'unattended_world_slow_seconds', 'comment_pass_percent']) expect(names).toContain(c);
+    for (const c of ['new_author_messages', 'hold_new_authors_rooms', 'review_hold_minutes', 'fallback_slow_seconds', 'spike_per_minute', 'spike_slow_seconds', 'report_limit', 'report_window_minutes', 'night_report_hide', 'unattended_world_slow_seconds', 'comment_pass_percent', 'quiet_pass_percent']) expect(names).toContain(c);
     expect(names).not.toContain('translate_limit');
+  });
+
+  it('quiet mode: `depth` is a nullable smallint; the stored settings row has the mark', async () => {
+    const col = await pool.query(`SELECT data_type, is_nullable FROM information_schema.columns WHERE table_name = 'chat_messages' AND column_name = 'depth'`);
+    expect(col.rows).toEqual([{ data_type: 'smallint', is_nullable: 'YES' }]);
+    const mark = await pool.query(`SELECT column_default FROM information_schema.columns WHERE table_name = 'chat_moderation_settings' AND column_name = 'quiet_pass_percent'`);
+    expect(mark.rows).toEqual([{ column_default: '30' }]);
+    expect((await pool.query(`SELECT 1 FROM chat_moderation_settings WHERE quiet_pass_percent IS NULL`)).rows).toEqual([]);
   });
 
   it('defaults: badges empty, author_deleted false, slow_seconds 0', async () => {

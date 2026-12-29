@@ -13,6 +13,7 @@
  * Натиск перемикає відео тут же (`setChain` з `preferredSourceId`); на телефоні шторка після вибору закривається.
  */
 import { useTranslations } from 'next-intl';
+import { ToggleGroup } from 'radix-ui';
 import { useContext, useId, useMemo, useState, type CSSProperties } from 'react';
 import { useAddToRoom } from '@/components/room/hooks/useRoomViewport';
 import { cn } from '@/components/primitives/cn';
@@ -25,6 +26,7 @@ import { streamRows, type StreamRowData } from '@/lib/live/countryData';
 import { cityOf } from '@/lib/live/cityOf';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { sceneIdOf, isSceneId } from '@/lib/live/sceneId';
+import { onAirRows, onAirScenes, type OnAirRow, type OnAirTab } from '@/lib/live/onAir';
 import { sceneRowsForMidnight } from '@/lib/live/sceneRows';
 import { HEADLINE_EVENTS } from '@/lib/live/headline';
 import { sourceGroup } from '@/lib/live/sourceRank';
@@ -78,6 +80,12 @@ export { thumbOf };
 const SCENE_ROW: CSSProperties = { display: 'flex', alignItems: 'center', paddingInlineEnd: 4 };
 const SCENE_MAIN: CSSProperties = { flex: 1, minWidth: 0, width: 'auto', alignItems: 'center', padding: 8 };
 const SCENE_THUMB: CSSProperties = { width: 80, height: 45 };
+/** Вкладки повного переліку: лишаються згори під час прокрутки. */
+const TABS: CSSProperties = { position: 'sticky', top: 0, zIndex: 3, display: 'flex', flex: 'none', overflowX: 'auto', background: 'var(--color-surface)' };
+const TAB: CSSProperties = { flex: '1 0 auto', justifyContent: 'center', paddingInline: 10 };
+/** Сотні рядків: браузер малює лише видимі. */
+const OFFSCREEN: CSSProperties = { contentVisibility: 'auto', containIntrinsicSize: 'auto 120px' };
+const OFFSCREEN_SCENE: CSSProperties = { contentVisibility: 'auto', containIntrinsicSize: 'auto 62px' };
 
 export interface StreamPickerProps {
   midnightMs: Ms;
@@ -103,6 +111,8 @@ export interface StreamPickerProps {
   taken?: ReadonlySet<string>;
   /** Головна: ще й місця наступних півночей (`liveRowsAhead`). */
   ahead?: boolean;
+  /** «Показати всі» блоку «Зараз в ефірі» (2026-12-29): усі трансляції світу й усі сцени, з вкладками; значення - перша вкладка. */
+  everything?: OnAirTab;
 }
 
 export function StreamPicker({
@@ -117,6 +127,7 @@ export function StreamPicker({
   replacing = false,
   taken,
   ahead = false,
+  everything,
 }: StreamPickerProps) {
   const t = useTranslations('player.picker');
   const tType = useTranslations('liveCards.eventCard.type');
@@ -128,8 +139,8 @@ export function StreamPicker({
   const playerCurrent = player?.scene && player.eventId ? sceneIdOf(player.eventId) : player?.selection?.kind === 'source' ? player.selection.source.id : null;
   const currentId = givenCurrent !== undefined && FULL_SITE_BUILD ? givenCurrent : playerCurrent;
   const liveRows = useMemo(
-    () => (givenRows ? [] : liveRowsForMidnight(data, midnightMs, now)),
-    [givenRows, data, midnightMs, now],
+    () => (givenRows ? [] : everything ? onAirRows(data, now) : liveRowsForMidnight(data, midnightMs, now)),
+    [givenRows, everything, data, midnightMs, now],
   );
   const rows = givenRows ?? liveRows;
   const home = countryIso ? rows.filter((r) => r.countryIso === countryIso) : [];
@@ -140,13 +151,13 @@ export function StreamPicker({
   const hasPass = useHasPass();
   // Графік — завжди найближча північ. Сторінка країни показує північ своєї сторінки, часто іншу: тоді беремо те, що йде.
   const mine = useMemo(() => {
-    if (!FULL_SITE_BUILD || !hasPass || now <= 0) return [];
+    if (!FULL_SITE_BUILD || !hasPass || now <= 0 || everything) return [];
     const nearest = givenRows && !roomPage ? (nearestZone(data, now)?.midnightMs ?? midnightMs) : midnightMs;
     return scheduleGroups(data, schedule, nearest, nearest === midnightMs ? rows : liveRowsForMidnight(data, nearest, now), now);
-  }, [hasPass, now, givenRows, roomPage, data, midnightMs, schedule, rows]);
+  }, [hasPass, now, givenRows, roomPage, data, midnightMs, schedule, rows, everything]);
 
   const groups = useMemo(() => {
-    if (!FULL_SITE_BUILD) return null;
+    if (!FULL_SITE_BUILD || everything) return null;
     const inMine = new Set(mine.flatMap((g) => [...g.streams, ...g.scenes]).map((r) => r.id));
     const own = (r: StreamRowData) => r.countryIso === countryIso;
     const sorted = [...rows.filter(own), ...rows.filter((r) => !own(r))].filter((r) => !inMine.has(r.id));
@@ -156,7 +167,10 @@ export function StreamPicker({
       extra: sorted.filter((r) => !isMain(r)),
       scenes: sceneRowsForMidnight(data, midnightMs, countryIso).filter((r) => !inMine.has(r.id)),
     };
-  }, [rows, data, now, midnightMs, countryIso, mine]);
+  }, [rows, data, now, midnightMs, countryIso, mine, everything]);
+  const allScenes = useMemo(() => (everything ? onAirScenes(data, now) : []), [everything, data, now]);
+  const [tab, setTab] = useState<OnAirTab>(everything ?? 'all');
+  const tAir = useTranslations('liveCards.onAir');
   const aheadRows = useMemo(() => (ahead && FULL_SITE_BUILD && now > 0 ? liveRowsAhead(data, midnightMs, now) : []), [ahead, data, midnightMs, now]);
   const playing = usePlayingTarget();
 
@@ -179,7 +193,8 @@ export function StreamPicker({
       ? { id: playing.sourceId, eventId: playing.eventId, title: sourceTitle(data, playing) }
       : null
     : (rows.find((r) => r.id === currentId) ?? null);
-  const nowSec = useNow();
+  // Повний перелік - сотні рядків: посекундно їх не перемальовуємо.
+  const nowSec = useNow(everything ? { granularity: 'minute' } : undefined);
   const inSched = (eventId: string) =>
     countryZoneEvents(eventId).some((id) => schedule.includes(id));
   const add = (row: StreamRowData) => {
@@ -248,7 +263,7 @@ export function StreamPicker({
         const off = !!taken?.has(row.id);
         const thumb = thumbOf(row);
         return (
-          <li key={row.id} className={cn(s.pickCard, on && s.pickCardOn, off && s.pickCardOff, confirming === row.id && s.pickCardOpen)}>
+          <li key={row.id} style={everything ? OFFSCREEN_SCENE : undefined} className={cn(s.pickCard, on && s.pickCardOn, off && s.pickCardOff, confirming === row.id && s.pickCardOpen)}>
             <div style={SCENE_ROW}>
               <button
                 type="button"
@@ -302,6 +317,7 @@ export function StreamPicker({
         return (
           <li
             key={row.id}
+            style={everything ? OFFSCREEN : undefined}
             className={cn(s.pickCard, on && s.pickCardOn, off && s.pickCardOff, confirming === row.id && s.pickCardOpen)}
           >
             {/* Варіант A (дошка `Desk-Picker-Row`, рішення власника 2026-11-05): мініатюра й назва на всю ширину; знизу —
@@ -371,6 +387,46 @@ export function StreamPicker({
       })}
     </ul>
   );
+
+  if (everything) {
+    const of = (kind: OnAirRow['onAirKind']) => (rows as readonly OnAirRow[]).filter((r) => r.onAirKind === kind);
+    const parts = [
+      { id: 'main' as const, items: of('main'), render: list },
+      { id: 'tv' as const, items: of('tv'), render: list },
+      { id: 'webcam' as const, items: of('webcam'), render: list },
+      { id: 'scenes' as const, items: allScenes, render: sceneList },
+    ];
+    const shown = parts.filter((g) => (tab === 'all' || tab === g.id) && g.items.length > 0);
+    return (
+      <section data-window={STREAM_PICKER_ID} data-everything="" className="flex flex-col gap-3 px-4 pb-4">
+        <ToggleGroup.Root
+          type="single"
+          aria-label={tAir('tabsLabel')}
+          value={tab}
+          onValueChange={(v) => {
+            if (v) setTab(v as OnAirTab);
+          }}
+          className={nn.filter}
+          style={TABS}
+        >
+          {(['all', ...parts.map((g) => g.id)] as const).map((k) => (
+            <ToggleGroup.Item key={k} value={k} className={cn('t2f-focus', nn.seg)} style={TAB}>
+              {tAir(`tab.${k}`)}
+            </ToggleGroup.Item>
+          ))}
+        </ToggleGroup.Root>
+        {shown.length === 0 ? <p className={s.empty}>{tAir('empty')}</p> : null}
+        {shown.map((g, i) => (
+          <div key={g.id} className={cn('flex flex-col gap-2', i > 0 && s.groupGap)} data-group={g.id}>
+            <p className={s.lead}>
+              {tAir(`group.${g.id}`)} <span className="font-normal text-text-muted">{g.items.length}</span>
+            </p>
+            {g.render(g.items, tAir(`group.${g.id}`))}
+          </div>
+        ))}
+      </section>
+    );
+  }
 
   const countryName = home[0]?.countryName;
   if (groups) {

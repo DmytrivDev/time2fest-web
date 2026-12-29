@@ -22,6 +22,7 @@ export const chatModerationSettings: GlobalConfig = {
     { name: 'nightReportHide', type: 'number', label: 'Скарг для автоприховування вночі', defaultValue: 3, min: 1, max: 20, admin: ro },
     { name: 'unattendedWorldSlowSeconds', type: 'number', label: 'Повільний режим «світу» без нагляду, с', defaultValue: 15, min: 0, max: 300, admin: ro },
     { name: 'commentPassPercent', type: 'number', label: 'Межа коментарів, %', defaultValue: 50, min: 0, max: 100, admin: ro },
+    { name: 'quietPassPercent', type: 'number', label: 'Межа тихого режиму, %', defaultValue: 30, min: 0, max: 100, admin: ro },
     { name: 'version', type: 'number', label: 'Версія', defaultValue: 0, admin: ro },
   ],
 };

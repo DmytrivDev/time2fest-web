@@ -2,7 +2,7 @@
  * The chat send service (SPEC-15 [П-4]; AC-1 … AC-14, AC-23, AC-26, AC-27, [А1], [А14], [А15]), application ring.
  * Order: room → normalise → `decideSend` (chat-closed, banned, room-forbidden, text, nick-required, slow-mode) →
  * per-subject interval → reply target → `verdict({kind:'message'})` → pass badge → `lang` → insert → publish (only
- * `moderation: 'ok'`) → observers → reply event. Every port is injected; time is `clock.now()` (NFR-8). Logs never
+ * `moderation: 'ok'`) → observers → reply event. The quiet-mode score is asked beside the verdict and waited for at most `DEPTH_GRACE_MS` more. Every port is injected; time is `clock.now()` (NFR-8). Logs never
  * carry the text, the nick or the subject id (NFR-7). There is no `toast` field (В1).
  */
 import { isEnabled, type ApiError, type ChatHistoryWire, type ChatMessageWire, type ChatReactionId, type SiteSwitches } from '@time2fest/contracts';
@@ -28,7 +28,8 @@ import type { ChatPublisher } from './publisher';
 import type { ChatSlowMode } from './slowMode';
 import type { ChatUpdates } from './updates';
 import type { ChatMessageStore } from './store';
-import { messageWireOf } from './wire';
+import { depthPercent } from '../domain/chat/quiet';
+import { messageWireOf, quietMarkFor } from './wire';
 
 /** `retryAfterMs` of a failed database write (AC-14). */
 export const DB_DOWN_RETRY_MS = 5_000;
@@ -62,6 +63,10 @@ export interface ChatSendDeps {
   hasPass(subject: string, device: string): Promise<boolean>;
   profile(subject: string, edgeCountry: string): Promise<{ nick: string | null; flagCode: string | null; detectedFlag: string | null }>;
   verdict(text: string): Promise<VerdictOutcome>;
+  /** Quiet mode: how much the text says, 0 … 1, or null. Absent → no scores. */
+  depth?(text: string): Promise<number | null>;
+  /** The quiet-mode mark of the moment, percent; absent → no `brief` on the wire. */
+  quietMark?(): Promise<number>;
   authorIdOf(subject: string, now: number): Promise<string>;
   events: ChatEventPorts;
   log: { warn(fields: Record<string, unknown>): void };
@@ -133,6 +138,30 @@ export function createChatSendService(deps: ChatSendDeps): ChatSendService {
   };
 }
 
+/** A quiet-mode score on its way: `known()` is what has come so far, in percent. */
+interface PendingDepth {
+  known(): number | null;
+  done: Promise<number | null>;
+}
+
+/** After the verdict the send waits this long for a score still on its way: the live event then carries `brief`. */
+export const DEPTH_GRACE_MS = 700;
+
+async function depthGrace(depth: PendingDepth): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([depth.done, new Promise<void>((done) => (timer = setTimeout(done, DEPTH_GRACE_MS)))]);
+  clearTimeout(timer);
+}
+
+function startDepth(deps: Pick<ChatSendDeps, 'depth'>, text: string): PendingDepth {
+  let value: number | null = null;
+  const run = async () => {
+    value = depthPercent((await deps.depth?.(text)) ?? null);
+    return value;
+  };
+  return { known: () => value, done: run().catch(() => null) };
+}
+
 async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatSendResult> {
   const isos = await deps.catalogIsos();
   const room = parseRoom(input.room, isos);
@@ -186,6 +215,8 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     const s = await deps.hold.settings();
     holdNew = holdsNewAuthors(room, deps.hold.mode.unattended(), s.holdNewAuthorsRooms) && (await deps.hold.isNewAuthor(input.subject, s.newAuthorMessages));
   }
+  // Quiet mode: asked beside the verdict; only a short wait after it (`depthGrace`), a score that comes later is written to the row below.
+  const depth = startDepth(deps, text);
   const [outcome, pass, authorId] = await Promise.all([
     holdNew ? Promise.resolve(null) : deps.verdict(text),
     deps.hasPass(input.subject, input.device),
@@ -193,6 +224,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
   ]);
   const moderation: ChatModeration =
     outcome === null ? 'held' : deps.hold !== undefined ? trustedModeration(outcome) : outcome === 'allow' ? 'ok' : 'hidden';
+  if (moderation === 'ok') await depthGrace(depth);
   const row: NewChatMessage = {
     id: newMessageId(now, deps.random),
     room,
@@ -210,6 +242,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     system: null,
     moderation,
     heldAt: moderation === 'held' ? now : null,
+    depth: depth.known(),
   };
 
   let stored: ChatMessageRow;
@@ -222,7 +255,18 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     return refuse({ code: 'unavailable', retryAfterMs: DB_DOWN_RETRY_MS });
   }
 
+  if (row.depth === null) {
+    void depth.done
+      .then(async (late) => {
+        if (late !== null) await deps.messages.setDepth(await deps.db(), stored.id, late);
+      })
+      .catch(() => deps.log.warn({ event: 'chat-depth-write-failed' }));
+  }
+
   await deps.limits.recordRoom(input.subject, room, now).catch(() => deps.log.warn({ event: 'chat-room-window-failed' }));
+
+  // The score may have come while the row was being written: the event below then carries it.
+  stored = { ...stored, depth: stored.depth ?? depth.known() };
 
   // Held: nothing is published, no observer, no reply event until the release (AC-12).
   if (stored.moderation === 'held' && deps.hold !== undefined) {
@@ -250,7 +294,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
       });
     }
   }
-  return { ok: true, value: messageWireOf(stored, {}, input.subject) };
+  return { ok: true, value: messageWireOf(stored, {}, input.subject, await quietMarkFor([stored], deps.quietMark)) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -305,6 +349,8 @@ export interface ChatActionsDeps {
   queue?: Pick<QueueStore, 'remove'>;
   /** SPEC-16 AC-23: the history carries the effective slow mode; absent → the room's own row (SPEC-15). */
   slowMode?: Pick<ChatSlowMode, 'effective'>;
+  /** The quiet-mode mark of the moment, percent; absent → no `brief` in the history. */
+  quietMark?(): Promise<number>;
 }
 
 export interface ChatActionsService {
@@ -332,7 +378,8 @@ export function createChatActionsService(deps: ChatActionsDeps): ChatActionsServ
       // Newest first from the store; the wire order is `compareMessages` (oldest first, AC-17).
       const rows = (await deps.messages.visibleHistory(db, room, limit, viewer)).reverse();
       const counts = await deps.reactions.counts(db, rows.map((r) => r.id), viewer ?? undefined);
-      const value: ChatHistoryWire = { messages: rows.map((r) => messageWireOf(r, counts.get(r.id), viewer)), channel };
+      const mark = await quietMarkFor(rows, deps.quietMark);
+      const value: ChatHistoryWire = { messages: rows.map((r) => messageWireOf(r, counts.get(r.id), viewer, mark)), channel };
       // Slow mode for a reader who opens the room while it is on (otherwise only a `slow-mode` push tells).
       const slow = deps.slowMode !== undefined ? await deps.slowMode.effective(db, room) : ((await deps.settings.get(db, room))?.slowSeconds ?? 0);
       if (slow > 0) value.slowModeSeconds = slow;

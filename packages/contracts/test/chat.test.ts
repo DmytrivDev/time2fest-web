@@ -93,6 +93,7 @@ describe('chat wire schemas', () => {
   it('message accepts lang and author.deleted, rejects unknown keys and toast', () => {
     expect(chatMessageSchema.safeParse({ ...msg, author: { ...author, deleted: true } }).success).toBe(true);
     expect(chatMessageSchema.safeParse(msgFull).success).toBe(true);
+    for (const brief of [true, false]) expect(chatMessageSchema.safeParse({ ...msg, brief }).success).toBe(true);
     expect(chatMessageSchema.safeParse({ ...msg, deleteAt: 5 }).success).toBe(false);
     expect(chatMessageSchema.safeParse({ ...msg, toast: { amount: 2 } }).success).toBe(false);
     expect(chatMessageSchema.safeParse({ ...msg, moderation: 'maybe' }).success).toBe(false);
@@ -140,6 +141,9 @@ describe('chat guards equal schemas', () => {
     { ...msg, toast: { amount: 2 } },
     { ...msg, moderation: 'maybe' },
     { ...msg, moderation: 'held' },
+    { ...msg, brief: true },
+    { ...msg, brief: false },
+    { ...msg, brief: 0.2 },
     { ...msg, id: '' },
     { ...msg, lang: 'x' },
     { ...msg, reactions: { poop: { count: 1 } } },
@@ -241,6 +245,7 @@ describe('chat moderation wire (SPEC-16)', () => {
       ['nightReportHide', 1, 20],
       ['unattendedWorldSlowSeconds', 0, 300],
       ['commentPassPercent', 0, 100],
+      ['quietPassPercent', 0, 100],
     ];
     for (const [k, lo, hi] of bounds) {
       expect(chatModerationSettingsBody.safeParse({ [k]: lo }).success).toBe(true);
@@ -265,6 +270,7 @@ describe('chat moderation wire (SPEC-16)', () => {
       nightReportHide: 3,
       unattendedWorldSlowSeconds: 15,
       commentPassPercent: 50,
+      quietPassPercent: 30,
     });
   });
 });

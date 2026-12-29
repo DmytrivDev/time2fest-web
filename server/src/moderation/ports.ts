@@ -57,6 +57,8 @@ export interface AiProvider {
   /** False when the key is absent: every call answers `not-configured` without a network request. */
   readonly configured: boolean;
   moderate(text: string, lang: string | undefined, signal: AbortSignal): Promise<ProviderAnswer<ModerationRaw>>;
+  /** Quiet mode: how much the text says; the raw answer is parsed by the domain (`parseDepth`). */
+  depth(text: string, signal: AbortSignal): Promise<ProviderAnswer<ModerationRaw>>;
   /**
    * `options.maxInputChars`: the caller's input cap for this call (SPEC-16 [А16]); the adapter scales its output budget
    * (`max_tokens`) with it, absent → the SPEC-09 default.

@@ -35,6 +35,7 @@ import { STREAM_PICKER_ID, StreamPicker } from './StreamPicker';
 import { useShareStream } from './useShareStream';
 import type { CaptionButton } from '@time2fest/rules/time';
 import type { StreamRowData } from '@/lib/live/countryData';
+import type { OnAirTab } from '@/lib/live/onAir';
 import home from './home.module.css';
 import nn from './nowNext.module.css';
 import styles from './live.module.css';
@@ -122,8 +123,9 @@ export interface StreamPickerOptions {
  * Ефір: обрана в списку трансляція — вибір людини, доки її свято попереду (`watchUntil`), щоб сторінка знала, що людина
  * дивиться не головне святкування («Головне святкування почалось · Перемкнути»). Пульт: вибір — через `streams.onPick`.
  */
-export function useStreamPicker({ mode = 'broadcast', streams, onToggleSchedule }: StreamPickerOptions): { open: () => void; isOpen: boolean } {
+export function useStreamPicker({ mode = 'broadcast', streams, onToggleSchedule }: StreamPickerOptions): { open: () => void; openAll: (tab: OnAirTab, onPicked?: () => void) => void; pick: (row: StreamRowData) => void; isOpen: boolean } {
   const t = useTranslations('player');
+  const tAir = useTranslations('liveCards.onAir');
   const overlay = useOverlay();
   const column = useChatColumn();
   const broadcast = useOptionalBroadcast();
@@ -175,7 +177,31 @@ export function useStreamPicker({ mode = 'broadcast', streams, onToggleSchedule 
         ),
     });
   };
-  return { open, isOpen: overlay.current?.id === STREAM_PICKER_ID };
+  /** «Зараз в ефірі» → «Показати всі»: те саме вікно з усіма трансляціями світу й сценами (2026-12-29). */
+  const openAll = (tab: OnAirTab, onPicked?: () => void) => {
+    if (midnightMs === null) return;
+    overlay.open({
+      id: STREAM_PICKER_ID,
+      kind: 'accent',
+      chrome: 'board',
+      title: tAir('title'),
+      description: t('picker.sub'),
+      content: (
+        <StreamPicker
+          key={`all-${tab}`}
+          midnightMs={midnightMs}
+          everything={tab}
+          onPick={(row) => {
+            pickOnAir(row);
+            onPicked?.();
+          }}
+          onToggleSchedule={onToggleSchedule}
+          onPicked={column ? undefined : () => overlay.close(STREAM_PICKER_ID)}
+        />
+      ),
+    });
+  };
+  return { open, openAll, pick: pickOnAir, isOpen: overlay.current?.id === STREAM_PICKER_ID };
 }
 
 export function ActionRow({

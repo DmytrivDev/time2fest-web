@@ -79,7 +79,7 @@ describe('admin first screen (AC-26 … AC-29)', () => {
       createElement(ChatView, {
         announcements: [],
         queue: [{ messageId: 'm-1', room: 'world', text: 'queued text', nick: 'Nick', flagCode: 'UA', kind: 'report', reporters: 3, firstAt: 1_000, lastAt: 2_000, state: 'open' }],
-        settings: { newAuthorMessages: 3, holdNewAuthorsRooms: ['world'], reviewHoldMinutes: 10, fallbackSlowSeconds: 10, spikePerMinute: 600, spikeSlowSeconds: 5, reportLimit: 10, reportWindowMinutes: 10, nightReportHide: 3, unattendedWorldSlowSeconds: 5, commentPassPercent: 40 },
+        settings: { newAuthorMessages: 3, holdNewAuthorsRooms: ['world'], reviewHoldMinutes: 10, fallbackSlowSeconds: 10, spikePerMinute: 600, spikeSlowSeconds: 5, reportLimit: 10, reportWindowMinutes: 10, nightReportHide: 3, unattendedWorldSlowSeconds: 5, commentPassPercent: 40, quietPassPercent: 25 },
         message: '',
         onPublish: noop,
         onRemove: noop,

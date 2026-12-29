@@ -1,5 +1,6 @@
 /**
  * Тихий режим чату (FR-38, функція пасу): ховає банальні привітання будь-якою мовою, лишає змістовні повідомлення.
+ * Вирішує оцінка ШІ з сервера (`brief`); якщо її немає - список привітань нижче.
  * Ніколи не ховає свої повідомлення, відповіді тобі й повідомлення власників пасу, «VIP» (FR-88), а також системні
  * повідомлення. Рядок лічильника привітань (`greetings-counter`, SPEC-15 [А9]) — навпаки, видно ЛИШЕ в тихому
  * режимі глядача з пасом (AC-31a): `isCounterRow` і фільтр у `useChatPanelRoom`.
@@ -55,7 +56,7 @@ export function isQuietHidden(m: ChatMessage, myNick?: string | null): boolean {
   if (m.kind !== 'regular' || !m.author || m.author.isMine) return false;
   if (m.author.badges.length > 0) return false;
   if (myNick && m.replyTo?.nick === myNick) return false;
-  return isBanalText(m.text);
+  return m.brief ?? isBanalText(m.text);
 }
 
 /** Скільки банальних привітань сховано (рядки лічильника не рахуються: вони самі показують решту). */

@@ -1,0 +1,47 @@
+/** «Зараз в ефірі» (рішення власника 2026-12-29): усе, що йде, за видом; сцени - лише місць, де північ попереду. */
+import { describe, expect, it } from 'vitest';
+import type { Dataset, StreamSource } from '@/lib/data/types';
+import { getData } from '@/lib/data/load';
+import { nowNextItems } from '@/lib/live/homeData';
+import { onAirRows, onAirScenes } from '@/lib/live/onAir';
+
+const data = getData();
+const now = data.zones[3]!.midnightMs + 1;
+const ahead = data.events.filter((e) => e.midnightMs > now);
+const src = (id: string, kind: StreamSource['kind'], order: number, videoId = id): StreamSource =>
+  ({ id, kind, order, platform: 'youtube', videoId, url: `https://www.youtube.com/watch?v=${videoId}`, status: 'live', isLive: true, embeddable: true, title: { uk: id } }) as unknown as StreamSource;
+const withChains = (chains: [string, StreamSource[]][]): Dataset => ({
+  ...data,
+  chainsByEventId: new Map(chains.map(([eventId, sources]) => [eventId, { eventId, sources }])) as Dataset['chainsByEventId'],
+});
+const [a, b] = [ahead[0]!, ahead.find((e) => e.midnightMs > ahead[0]!.midnightMs)!];
+
+describe('onAirRows', () => {
+  const live = withChains([
+    [a.id, [src('cam-a', 'webcam', 1000), src('tv-a', 'tv', 500)]],
+    [b.id, [src('main-b', 'main', 1), src('tv-b', 'tv', 501, 'tv-a'), { ...src('off-b', 'main', 2), isLive: false }]],
+  ]);
+  it('спершу святкування, далі телеканали, далі вебкамери; те саме відео - раз, вимкнене - ні', () => {
+    expect(onAirRows(live, now).map((r) => r.id)).toEqual(['main-b', 'tv-a', 'cam-a']);
+  });
+  it('головна трансляція ефіру стоїть першою', () => {
+    const two = withChains([[a.id, [src('main-a', 'main', 1)]], [b.id, [src('main-b', 'main', 1)]]]);
+    expect(onAirRows(two, now)[0]!.id).toBe('main-a');
+    expect(onAirRows(two, now, b.id)[0]!.id).toBe('main-b');
+  });
+});
+
+it('сцени - усі місця, де Новий рік попереду, найближчі першими', () => {
+  const scenes = onAirScenes(data, now);
+  expect(scenes).toHaveLength(ahead.length);
+  expect(scenes.every((r, i) => i === 0 || scenes[i - 1]!.midnightMs <= r.midnightMs)).toBe(true);
+});
+
+it('«Зараз і далі на головній»: одна картка на північ, решта графіка людини - лише для «Мій графік»', () => {
+  const plain = nowNextItems(data, now, [], { scheduled: true, mainCards: true });
+  expect(new Set(plain.map((i) => i.midnightMs)).size).toBe(plain.length);
+  const other = data.events.find((e) => !plain.some((i) => i.id === e.id))!;
+  const mine = nowNextItems(data, now, [other.id], { scheduled: true, mainCards: true });
+  expect(mine.filter((i) => i.mineOnly).map((i) => i.id)).toEqual([other.id]);
+  expect(mine).toHaveLength(plain.length + 1);
+});

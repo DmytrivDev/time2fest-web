@@ -28,6 +28,7 @@ import * as migration_20261225_220000_streams_cities from './20261225_220000_str
 import * as migration_20261225_230000_streams_facebook from './20261225_230000_streams_facebook';
 import * as migration_20261226_120000_streamer_applications from './20261226_120000_streamer_applications';
 import * as migration_20261229_190000_chat_pass_mark from './20261229_190000_chat_pass_mark';
+import * as migration_20261229_230000_chat_quiet_mark from './20261229_230000_chat_quiet_mark';
 
 export const migrations = [
   {
@@ -179,5 +180,10 @@ export const migrations = [
     up: migration_20261229_190000_chat_pass_mark.up,
     down: migration_20261229_190000_chat_pass_mark.down,
     name: '20261229_190000_chat_pass_mark',
+  },
+  {
+    up: migration_20261229_230000_chat_quiet_mark.up,
+    down: migration_20261229_230000_chat_quiet_mark.down,
+    name: '20261229_230000_chat_quiet_mark',
   },
 ];

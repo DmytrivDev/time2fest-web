@@ -13,7 +13,7 @@ import type { ChannelPublisher } from '../realtime/ports';
 import type { RightsQuery } from '../rights/ports';
 import type { ChatFaultSwitch } from './faults';
 import type { ChatMessageRow, MessageStore } from './ports';
-import { messageWireOf } from './wire';
+import { messageWireOf, quietMarkFor } from './wire';
 
 /** `chat/publish-failed` is raised at most this often per node (AC-21). */
 export const PUBLISH_ALARM_EVERY_MS = 60_000;
@@ -32,6 +32,8 @@ export interface ChatPublisherDeps {
   clock: Clock;
   log: Logger;
   faults: ChatFaultSwitch;
+  /** The quiet-mode mark of the moment, percent; absent → events carry no `brief`. */
+  quietMark?(): Promise<number>;
 }
 
 export interface ChatPublisher {
@@ -140,9 +142,10 @@ export function createChatPublisher(deps: ChatPublisherDeps): ChatPublisher {
   return {
     async publishMessages(room, rows) {
       let status: ChatPublishStatus = 'queued';
+      const mark = await quietMarkFor(rows, deps.quietMark);
       for (const row of rows) {
         if (row.moderation !== 'ok') continue;
-        const wire: ChatMessageWire = messageWireOf(row);
+        const wire: ChatMessageWire = messageWireOf(row, undefined, null, mark);
         const s = await send(room, 'messages', envelopeId('msg', row.id), { type: 'messages', messages: [wire] }, () => markSettled(row.id));
         if (s === 'failed') status = 'failed';
         else if (s === 'off' && status !== 'failed') status = 'off';
@@ -160,7 +163,8 @@ export function createChatPublisher(deps: ChatPublisherDeps): ChatPublisher {
     },
     async publishRestored(room, row) {
       if (row.moderation !== 'ok') return 'failed';
-      return send(room, 'messages', envelopeId('rst', row.id, deps.clock.now()), { type: 'messages', messages: [messageWireOf(row)] });
+      const mark = await quietMarkFor([row], deps.quietMark);
+      return send(room, 'messages', envelopeId('rst', row.id, deps.clock.now()), { type: 'messages', messages: [messageWireOf(row, undefined, null, mark)] });
     },
     publishSlowMode(room, seconds) {
       return send(room, 'slow-mode', envelopeId('slow', room, seconds, deps.clock.now()), { type: 'slow-mode', seconds });

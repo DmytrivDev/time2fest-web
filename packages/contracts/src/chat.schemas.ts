@@ -83,6 +83,7 @@ export const chatMessageSchema = z
     moderation,
     deleted: z.boolean().optional(),
     lang: z.string().min(2).max(35).optional(),
+    brief: z.boolean().optional(),
   })
   .strict();
 
@@ -180,6 +181,7 @@ export const chatModerationSettingsBody = z
     nightReportHide: z.number().int().min(1).max(20),
     unattendedWorldSlowSeconds: z.number().int().min(0).max(300),
     commentPassPercent: z.number().int().min(0).max(100),
+    quietPassPercent: z.number().int().min(0).max(100),
   })
   .partial()
   .strict();

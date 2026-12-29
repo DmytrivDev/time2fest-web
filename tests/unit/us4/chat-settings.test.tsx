@@ -86,6 +86,16 @@ describe('тихий режим і переклад — правила', () => {
     expect(isQuietHidden({ ...msg('y', EMMA, 'З Новим роком!'), replyTo: { id: 'z', nick: 'Олена', excerpt: '' } }, 'Олена')).toBe(false);
     expect(quietHiddenCount([msg('a', EMMA, 'Happy New Year!'), counter], 'Олена')).toBe(1);
   });
+  it('оцінка з сервера важливіша за список фраз; без неї - список; винятки лишаються', () => {
+    expect(isQuietHidden({ ...msg('a', EMMA, 'wow so beautiful'), brief: true }, 'Олена')).toBe(true);
+    expect(isQuietHidden({ ...msg('b', EMMA, 'Happy New Year!'), brief: false }, 'Олена')).toBe(false);
+    expect(isQuietHidden(msg('c', EMMA, 'wow so beautiful'), 'Олена')).toBe(false);
+    const brief = { ...msg('d', EMMA, 'wow'), brief: true };
+    expect(isQuietHidden({ ...brief, author: { ...EMMA, badges: ['pass'] } }, 'Олена')).toBe(false);
+    expect(isQuietHidden({ ...brief, author: { ...EMMA, isMine: true } }, 'Олена')).toBe(false);
+    expect(isQuietHidden({ ...brief, replyTo: { id: 'z', nick: 'Олена', excerpt: '' } }, 'Олена')).toBe(false);
+    expect(quietHiddenCount([brief, { ...counter, brief: true }], 'Олена')).toBe(1);
+  });
   it('мова: кирилицю не перекладаємо, інше — за прапором автора', () => {
     expect(messageLang(msg('a', TARAS, 'Привіт'))).toBeNull();
     expect(messageLang(msg('b', PIERRE, 'Bonne année'))).toBe('fr');

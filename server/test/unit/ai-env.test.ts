@@ -78,7 +78,7 @@ describe('AI env', () => {
     expect(rpm(two.env, 'T2F_AI_ANTHROPIC_RPM')).toBe(1_700);
     expect(perProcessRpm(1_000, 3)).toBe(333);
     // The bucket built from it: 1 700 a minute, 80 % for non-toast calls → 1 360 go out, the next is throttled.
-    const p: AiProvider = { id: 'anthropic', configured: true, moderate: vi.fn(), translate: vi.fn(), probe: vi.fn() };
+    const p: AiProvider = { id: 'anthropic', configured: true, moderate: vi.fn(), depth: vi.fn(), translate: vi.fn(), probe: vi.fn() };
     const d: AiProvider = { ...p, id: 'backup' };
     const layer = createProviderLayer({
       providers: { moderation: [p, d], translation: [p, d] },

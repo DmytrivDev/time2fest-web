@@ -15,7 +15,7 @@ const REACTIONS = [
   'starstruck', 'smile', 'sad', 'tree', 'thumbs', 'raised', 'dancer', 'dancing', 'gift', 'star', 'earth', 'yellowheart',
 ];
 const GENDERS = ['m', 'f', 'n', 'pl'];
-const MESSAGE_KEYS = ['id', 'room', 'kind', 'createdAt', 'author', 'text', 'replyTo', 'reactions', 'system', 'moderation', 'deleted', 'lang'];
+const MESSAGE_KEYS = ['id', 'room', 'kind', 'createdAt', 'author', 'text', 'replyTo', 'reactions', 'system', 'moderation', 'deleted', 'lang', 'brief'];
 const AUTHOR_KEYS = ['id', 'nick', 'flagCode', 'badges', 'isMine', 'deleted'];
 
 function isAuthor(x: unknown): boolean {
@@ -97,6 +97,7 @@ export interface ChatMessageLike {
   system?: unknown;
   deleted?: boolean;
   lang?: string;
+  brief?: boolean;
 }
 
 export function isChatMessage(x: unknown): x is ChatMessageLike {
@@ -112,7 +113,7 @@ export function isChatMessage(x: unknown): x is ChatMessageLike {
   }
   if (x.reactions !== undefined && !isReactions(x.reactions)) return false;
   if (x.system !== undefined && !isSystem(x.system)) return false;
-  if (!optBool(x.deleted)) return false;
+  if (!optBool(x.deleted) || !optBool(x.brief)) return false;
   if (x.lang !== undefined && !isStr(x.lang, 2, 35)) return false;
   return true;
 }

@@ -1716,6 +1716,7 @@ export interface ChatModerationSetting {
   nightReportHide?: number | null;
   unattendedWorldSlowSeconds?: number | null;
   commentPassPercent?: number | null;
+  quietPassPercent?: number | null;
   version?: number | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1879,6 +1880,7 @@ export interface ChatModerationSettingsSelect<T extends boolean = true> {
   nightReportHide?: T;
   unattendedWorldSlowSeconds?: T;
   commentPassPercent?: T;
+  quietPassPercent?: T;
   version?: T;
   updatedAt?: T;
   createdAt?: T;

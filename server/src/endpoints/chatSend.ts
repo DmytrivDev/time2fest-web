@@ -47,6 +47,8 @@ export function chatSendOf(deps: Deps): ChatSendService {
       profile: (subject, edgeCountry) => rightsOf(deps).profiles.get(subject, edgeCountry),
       // [П-4], AC-43: the shared chat verdict (unattended thresholds while that mode is on).
       verdict: (text) => chat.verdict(text),
+      depth: (text) => chat.depth(text),
+      quietMark: () => chat.quietMark(),
       authorIdOf: (subject, now) => authorIdsOf(deps).authorIdOf(subject, now),
       events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
       log: deps.log,

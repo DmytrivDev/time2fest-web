@@ -50,6 +50,7 @@ function stubProvider(id: AiProvider['id']) {
     id,
     configured: true,
     moderate: async () => (calls.moderate++, { ok: true, value: { raw: '{"score":0}' }, usage: usageOf(5_000), ms: 1 }),
+    depth: async () => ({ ok: true, value: { raw: '{"score":0}' }, usage: usageOf(5_000), ms: 1 }),
     translate: async () => ({ ok: true, value: { text: 'x' }, usage: usageOf(5_000), ms: 1 }),
     probe: async () => (calls.probe++, { ok: true, value: { raw: '{"score":0}' }, ms: 1 }),
   };

@@ -107,6 +107,11 @@ export interface ChatMessageWire {
   deleted?: boolean;
   /** BCP 47 tag of the original language or `und`. */
   lang?: string;
+  /**
+   * Quiet mode: the AI's score of how much the comment says is below the owner's mark (`quietPassPercent`) - `true`, or
+   * not below it - `false`. Absent when there is no score (the page then uses its own list of greetings).
+   */
+  brief?: boolean;
 }
 
 /** `POST /api/chat/send` body. */
@@ -188,4 +193,6 @@ export const CHAT_MODERATION_DEFAULTS = {
   unattendedWorldSlowSeconds: 15,
   /** The AI's mark of a comment, 0 (worst) … 100 (fine): below it the comment is rejected at once (owner, 2026-12-29). */
   commentPassPercent: 50,
+  /** Quiet mode: a comment whose "how much it says" score, 0 … 100, is below this is `brief` (owner, 2026-12-29). */
+  quietPassPercent: 30,
 } as const;

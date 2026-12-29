@@ -19,6 +19,7 @@ import type { CatalogStore } from '../catalog/ports';
 import type { CorrectionDeps } from '../corrections/service';
 import type { EventLog, EventPublisher } from '../events/ports';
 import type { ReadinessProbe } from '../health/ports';
+import type { DepthService } from '../moderation/depth';
 import type { ProviderLayer } from '../moderation/providers';
 import type { ModerationSettingsStore, SpendCounter } from '../moderation/spend';
 import type { TranslationService } from '../moderation/translate';
@@ -86,6 +87,8 @@ export interface RealtimePorts {
 /** Text moderation and AI (SPEC-09): the services and what the doors and the admin slice read. */
 export interface ModerationDeps {
   verdict: VerdictService;
+  /** Quiet mode: how much a comment says. */
+  depth: DepthService;
   translate: TranslationService;
   layer: ProviderLayer;
   spend: SpendCounter;

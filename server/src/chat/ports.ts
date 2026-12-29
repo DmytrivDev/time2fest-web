@@ -32,6 +32,8 @@ export interface ChatMessageRow {
   heldAt?: number | null;
   /** SPEC-16: set once by the single winner of a hold decision. */
   decidedAt?: number | null;
+  /** Quiet mode: how much the comment says, percent 0 … 100; null / absent = no score. */
+  depth?: number | null;
 }
 
 /** A row to insert: the store fills `deletedAt`, `authorDeleted` and `publishedAt` defaults. */

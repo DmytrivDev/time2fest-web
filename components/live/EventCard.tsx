@@ -59,6 +59,8 @@ export interface EventCardData {
    * статус «Очікується» замість «Наживо» (і в плеєрі: «В ефірі» лише з трансляцією, 2026-12-23).
    */
   main?: boolean;
+  /** Не в графіку головної: картку видно лише у фільтрі «Мій графік» (2026-12-29). */
+  mineOnly?: boolean;
 }
 
 export interface EventCardProps extends EventCardData {

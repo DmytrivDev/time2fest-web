@@ -40,6 +40,8 @@ export interface ChatMessageStore extends MessageStore {
    * they are the viewer's own (`viewerSubjectId`); deleted rows are included (the wire view drops their text).
    */
   visibleHistory(db: RightsQuery, room: string, limit: number, viewerSubjectId: string | null): Promise<ChatMessageRow[]>;
+  /** Quiet mode: writes a score that came after the insert; a stored score is never replaced. */
+  setDepth(db: RightsQuery, id: string, depth: number): Promise<void>;
   /** Ids of every message of the subjects (subject-data handler, W32). */
   idsOfSubjects(db: RightsQuery, subjectIds: readonly string[]): Promise<string[]>;
   /** The subject's last regular message time in the room (slow mode), null when none (A15-04). */
@@ -56,7 +58,7 @@ export interface ChatMessageStore extends MessageStore {
 }
 
 const COLUMNS =
-  'id, room, kind, created_at, subject_id, author_id, nick, flag_code, badges, lang, text, reply_to, reply_to_subject, system, moderation, deleted_at, author_deleted, published_at, held_at, decided_at';
+  'id, room, kind, created_at, subject_id, author_id, nick, flag_code, badges, lang, text, reply_to, reply_to_subject, system, moderation, deleted_at, author_deleted, published_at, held_at, decided_at, depth';
 
 const num = (v: unknown): number => (typeof v === 'number' ? v : Number(v));
 const numOrNull = (v: unknown): number | null => (v === null || v === undefined ? null : num(v));
@@ -86,6 +88,7 @@ function rowOf(r: Record<string, unknown>): ChatMessageRow {
     publishedAt: numOrNull(r.published_at),
     heldAt: numOrNull(r.held_at),
     decidedAt: numOrNull(r.decided_at),
+    depth: numOrNull(r.depth),
   };
 }
 
@@ -93,8 +96,8 @@ export function createSqlMessageStore(): ChatMessageStore {
   return {
     async insert(db, row: NewChatMessage) {
       const res = await db.query(
-        `INSERT INTO chat_messages (id, room, kind, created_at, subject_id, author_id, nick, flag_code, badges, lang, text, reply_to, reply_to_subject, system, moderation, held_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::text[], $10, $11, $12::jsonb, $13, $14::jsonb, $15, $16)
+        `INSERT INTO chat_messages (id, room, kind, created_at, subject_id, author_id, nick, flag_code, badges, lang, text, reply_to, reply_to_subject, system, moderation, held_at, depth)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::text[], $10, $11, $12::jsonb, $13, $14::jsonb, $15, $16, $17)
          ON CONFLICT (id) DO NOTHING
          RETURNING ${COLUMNS}`,
         [
@@ -114,6 +117,7 @@ export function createSqlMessageStore(): ChatMessageStore {
           row.system === null ? null : JSON.stringify(row.system),
           row.moderation,
           row.heldAt ?? null,
+          row.depth ?? null,
         ],
       );
       const inserted = res.rows[0];
@@ -201,6 +205,10 @@ export function createSqlMessageStore(): ChatMessageStore {
         });
       }
       return out;
+    },
+
+    async setDepth(db, id, depth) {
+      await db.query(`UPDATE chat_messages SET depth = $2 WHERE id = $1 AND depth IS NULL`, [id, depth]);
     },
 
     async idsOfSubjects(db, subjectIds) {

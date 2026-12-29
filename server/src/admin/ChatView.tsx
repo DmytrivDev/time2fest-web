@@ -38,6 +38,7 @@ export interface ChatSettingsValues {
   nightReportHide: number;
   unattendedWorldSlowSeconds: number;
   commentPassPercent: number;
+  quietPassPercent: number;
 }
 
 const MAX = 500;

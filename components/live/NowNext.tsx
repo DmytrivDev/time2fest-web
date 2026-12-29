@@ -68,6 +68,8 @@ export interface NowNextProps {
   currentOnly?: boolean;
   /** Заголовок замість «Зараз і далі». */
   title?: string;
+  /** Головна повного сайту (власник 2026-12-29): лише графік головної - своя назва, коротка мета, без «З трансляціями». */
+  homeSchedule?: boolean;
   className?: string;
 }
 
@@ -100,6 +102,7 @@ export function NowNext({
   id,
   currentOnly = false,
   title,
+  homeSchedule = false,
   className,
 }: NowNextProps) {
   const passPrice = useSitePrices().pass;
@@ -126,7 +129,7 @@ export function NowNext({
   const visible = useMemo(() => {
     const every = withStatus(now, items);
     const all = currentOnly ? every.filter((i) => hasStreamNow(i)) : every;
-    const filtered = liveOnly ? all.filter((i) => hasStreamNow(i)) : mineOnly ? all.filter((i) => i.inSchedule) : all;
+    const filtered = liveOnly ? all.filter((i) => hasStreamNow(i)) : mineOnly ? all.filter((i) => i.inSchedule) : all.filter((i) => !i.mineOnly);
     const sorted = sortForStrip(filtered, airEventId);
     const past = sorted.filter((i) => isPastStatus(i.status) && i.id !== airEventId);
     const rest = sorted.filter((i) => !isPastStatus(i.status) || i.id === airEventId);
@@ -217,7 +220,7 @@ export function NowNext({
       onValueChange={setFilter}
       scheduleLocked={scheduleLocked}
       scheduleCount={scheduleCount}
-      hideLive={currentOnly}
+      hideLive={currentOnly || homeSchedule}
       className={cn(stack && !grid && s.filterFull)}
     />
   );
@@ -228,8 +231,8 @@ export function NowNext({
       <SectionHeader
         id={titleId}
         className={s.head}
-        title={title ?? tNav('nowAndNext')}
-        meta={currentOnly || !zoneLabel ? undefined : t('meta', { zone: zoneLabel })}
+        title={title ?? (homeSchedule ? t('homeTitle') : tNav('nowAndNext'))}
+        meta={currentOnly || !zoneLabel ? undefined : t(homeSchedule ? 'homeMeta' : 'meta', { zone: zoneLabel })}
         action={
           <div className="flex items-center gap-4">
             {/* Обгортка без власного блока (`display: contents`); у планшеті-альбомі — окремий рядок під заголовком (T2). */}

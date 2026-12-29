@@ -35,6 +35,15 @@ export function parseScore(raw: string): number | null {
   return score;
 }
 
+/**
+ * The quiet-mode score of a comment, 0 … 1, or `null`. The same shape as `parseScore`; a Markdown code fence around the
+ * JSON is allowed, because this score decides nothing about safety.
+ */
+export function parseDepth(raw: string): number | null {
+  const fenced = /^\s*```(?:json)?\s*([\s\S]*?)\s*```\s*$/i.exec(raw);
+  return parseScore(fenced?.[1] ?? raw);
+}
+
 export type TranslationError = 'empty' | 'too-long' | 'link' | 'contact';
 
 /**

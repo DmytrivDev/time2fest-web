@@ -9,7 +9,8 @@
  * Knobs per task (`moderation`, `translation`): `ok` (answer), `down` (every call an HTTP 503 at once), `slow <ms>`
  * (answer after `ms`, or `timeout` when the caller's signal ends first). One moderation knob: the score of the next
  * `n` answers (or of every answer) — a synthetic score, also when the URL is set. Probes follow the task mode of
- * moderation and never consume a scored answer. The text is never logged or kept.
+ * moderation and never consume a scored answer. The quiet-mode score (`depth`) follows the moderation mode too; without
+ * the URL it has no answer, so the page keeps its own list of greetings. The text is never logged or kept.
  */
 import { processSingleton } from '../platform/singleton';
 import type { AiProvider, ModerationRaw, ProviderAnswer } from './ports';
@@ -99,6 +100,11 @@ export function createTestAiControl(base: AiProvider, synthetic: boolean): TestA
       const forced = takeScore();
       if (forced !== undefined) return scoreAnswer(forced);
       return synthetic ? scoreAnswer(0) : base.moderate(text, lang, signal);
+    },
+    async depth(text: string, signal: AbortSignal): Promise<ProviderAnswer<ModerationRaw>> {
+      const failed = await gate('moderation', signal);
+      if (failed !== undefined) return failed;
+      return synthetic ? { ok: false, kind: 'not-configured' } : base.depth(text, signal);
     },
     async translate(
       input: Parameters<AiProvider['translate']>[0],

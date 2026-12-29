@@ -502,6 +502,10 @@ export interface ChatServices {
    * day pair otherwise. The one rule for the hold pipeline, send and the translation output check (A16-05).
    */
   verdict(text: string): Promise<Outcome>;
+  /** Quiet mode: how much the text says, 0 … 1, or null (no score). */
+  depth(text: string): Promise<number | null>;
+  /** Quiet mode: the owner's mark of the moment, percent. */
+  quietMark(): Promise<number>;
 }
 
 /** The AI state port of the chat; a test may `override` it (the harness has no provider layer it controls). */
@@ -572,6 +576,7 @@ export function chatOf(served: Deps): ChatServices {
       clock: { now: () => deps.clock.now() },
       log: deps.log,
       faults,
+      quietMark: () => services.quietMark(),
     });
     const updates = createChatUpdates({
       db,
@@ -640,6 +645,8 @@ export function chatOf(served: Deps): ChatServices {
       moderationSettings,
       ai,
       verdict,
+      depth: async (text) => moderationOf(deps).depth.depth(text),
+      quietMark: async () => (await services.moderationSettings.read()).quietPassPercent,
       slowMode: createChatSlowMode({
         db,
         fast: () => deps.redis,

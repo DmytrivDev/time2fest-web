@@ -50,6 +50,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { WIDE_SLOT_ID } from '@/components/primitives/Panel';
 import { useStreamPicker } from '@/components/live/ActionRow';
 import { useChatColumn } from '@/components/shell/OverlayManager';
+import { OnAirNowLazy } from '@/components/live/OnAirNowLazy';
 import { NowNextByScreen } from '@/components/live/NowNextByScreen';
 import { useLiveData, usePeopleNow, useStreamChains } from '@/lib/api/hooks/live';
 import { chainTypesKey } from '@/lib/live/chainTypes';
@@ -113,7 +114,7 @@ function useNowNextData(now: Ms) {
   const schedule = useSchedule();
   const minute = Math.floor(now / 60_000) * 60_000;
   const data = useLiveData();
-  const items = useMemo(() => nowNextItems(data, minute, schedule, { liveOthers: true, mainCards: true }), [data, minute, schedule]);
+  const items = useMemo(() => nowNextItems(data, minute, schedule, FULL_SITE_BUILD ? { scheduled: true, mainCards: true } : { liveOthers: true, mainCards: true }), [data, minute, schedule]);
   // Пояс глядача відомий лише в браузері: статичний HTML збирається в UTC, і «(UTC)» замість «(Kyiv)» давало помилку гідратації #418
   // (2026-12-07). До гідратації — без підпису поясу й країв прогресу.
   const hydrated = useHydrated();
@@ -268,6 +269,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
       onScheduleLocked={passWindows.openPassInfoBoard}
       onGetPass={() => getPass()}
       airEventId={eventId}
+      homeSchedule={FULL_SITE_BUILD}
       id={primary ? NOW_NEXT_ID : undefined}
       onSelectAir={() => {
         // Картка головного святкування: плеєр — знову ефір (заглушка чи відео), сторінка — вгору до плеєра.
@@ -276,6 +278,22 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
       }}
     />
   );
+  // «Зараз в ефірі» (власник 2026-12-29): усе, що йде, - над графіком головної; вибір повертає сторінку до плеєра.
+  const toPlayer = () => window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  const onAirNow = OnAirNowLazy ? (
+    <OnAirNowLazy
+      pending={!ready}
+      airEventId={eventId}
+      scheduleLocked={!hasPass}
+      onScheduleLocked={passWindows.openPassInfoBoard}
+      onGetPass={() => getPass()}
+      onShowAll={(tab) => picker.openAll(tab, toPlayer)}
+      onPick={(row) => {
+        picker.pick(row);
+        toPlayer();
+      }}
+    />
+  ) : null;
   // Штамп (окремий блок) і вікна моменту (оцінка, пропозиції) — одразу під рядком дій плеєра.
   const inflow = <MomentInflow stamp={<StampBlock eventId={eventId} />} label={tPlayer('inFlowLabel')} />;
 
@@ -312,6 +330,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
           {/* Смуга тостів — одразу під рядком дій плеєра, над штампом і пропозиціями (дошка `Desk-Toast-New`). */}
           {TOASTS_ON ? <ToastStrip variant="desk" /> : null}
           {inflow}
+          {onAirNow ? <div className="mb-8 mt-2">{onAirNow}</div> : null}
           <div className="mt-2">{nowNext('carousel')}</div>
           {chat.column}
           {wideSlot ? createPortal(map, wideSlot) : null}
@@ -328,6 +347,7 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
                 {tPlayer('peopleNowShort', { count: people })}
               </p>
             ) : null}
+            {onAirNow}
             <NowNextByScreen render={nowNext} />
             {Sections ? null : map}
           </div>

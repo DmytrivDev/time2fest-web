@@ -8,6 +8,7 @@ import {
   asRecord,
   count,
   DEFAULT_TIMEOUT_MS,
+  depthInstruction,
   moderationInstruction,
   postJson,
   prompt,
@@ -24,6 +25,8 @@ export interface AnthropicConfig {
 }
 
 export const ANTHROPIC_MODERATION_MAX_TOKENS = 32;
+/** The quiet-mode score of a comment: the same one-number answer. */
+export const ANTHROPIC_DEPTH_MAX_TOKENS = 32;
 export const ANTHROPIC_TRANSLATION_MAX_TOKENS = 400;
 
 /** Translation `max_tokens` for a per-call input cap: 400 by default, scaled by `maxInputChars / 200` (SPEC-16 [А16]). */
@@ -95,6 +98,7 @@ export function createAnthropicProvider(config: AnthropicConfig): AiProvider {
     id: 'anthropic',
     configured: config.apiKey !== undefined,
     moderate,
+    depth: (text, signal) => call(prompt(depthInstruction, text), ANTHROPIC_DEPTH_MAX_TOKENS, signal),
     async translate({ text, to, from }, signal, options) {
       const langLine = `Translate ${from === undefined ? '' : `from ${from} `}to ${to}.`;
       const answer = await call(prompt(translationInstruction, text, langLine), anthropicTranslationMaxTokens(options?.maxInputChars), signal);

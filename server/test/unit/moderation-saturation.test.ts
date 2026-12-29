@@ -24,6 +24,7 @@ function setup(extra: Partial<ProviderLayerDeps> = {}) {
     id,
     configured: true,
     moderate: vi.fn(),
+    depth: vi.fn(),
     translate: vi.fn(),
     probe: vi.fn(async (): Promise<ProviderAnswer<{ raw: string }>> => ({ ok: true, value: { raw: '{"score":0}' }, ms: 0 })),
   });

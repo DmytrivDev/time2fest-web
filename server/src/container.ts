@@ -41,10 +41,11 @@ import { createPgScheduler } from './adapters/pgScheduler';
 import { seasonRunEpoch } from './domain/scheduler/consequence';
 import { textRulesFor } from '@time2fest/rules/text';
 import { fallbackVerdict } from '@time2fest/rules/text/fallback';
-import { ANTHROPIC_MODERATION_MAX_TOKENS, ANTHROPIC_TRANSLATION_MAX_TOKENS, createAnthropicProvider } from './adapters/aiAnthropic';
+import { ANTHROPIC_DEPTH_MAX_TOKENS, ANTHROPIC_MODERATION_MAX_TOKENS, ANTHROPIC_TRANSLATION_MAX_TOKENS, createAnthropicProvider } from './adapters/aiAnthropic';
 import { createPayloadModerationSettings } from './adapters/payloadModerationSettings';
 import { createPgAiSpend } from './adapters/pgAiSpend';
 import { aiPricesFrom } from './domain/moderation/spend';
+import { createDepthService } from './moderation/depth';
 import { createProviderLayer, perProcessRpm } from './moderation/providers';
 import { createSpendCounter, type SpendCounter } from './moderation/spend';
 import { createTestAiControl, registerTestAi } from './moderation/testAi';
@@ -553,6 +554,7 @@ function createModeration(
       primary: anthropic.id,
       maxTokens: ANTHROPIC_MODERATION_MAX_TOKENS,
     }),
+    depth: createDepthService({ layer, spend: counter, rules: textRulesFor, maxTokens: ANTHROPIC_DEPTH_MAX_TOKENS }),
     translate: createTranslationService({
       layer,
       spend: counter,

@@ -74,12 +74,14 @@ export function eventCard(data: Dataset, event: ScheduledEvent, now: Ms, schedul
  * подій поясу з трансляцією наживо (правка власника 2026-11-11: «зараз» — не лише Париж, а й Берлін, Мадрид, Рим…),
  * за популярністю (`liveOthers`; програма режиму вечірки — по одній події на слот). `mainCards` (головна й сторінка
  * країни, 2026-11-13): подія слота — картка головного святкування, навіть коли воно ще не почалось («Очікується»).
+ * `scheduled` (головна повного сайту, 2026-12-29): «Зараз і далі на головній» - лише графік головної, а решта подій графіка людини
+ * позначені `mineOnly` і видно їх тільки у «Мій графік».
  */
 export function nowNextItems(
   data: Dataset,
   now: Ms,
   schedule: readonly string[],
-  opts: { liveOthers?: boolean; mainCards?: boolean; party?: { facebookConsent: boolean } } = {},
+  opts: { liveOthers?: boolean; scheduled?: boolean; mainCards?: boolean; party?: { facebookConsent: boolean } } = {},
 ): EventCardData[] {
   const out: EventCardData[] = [];
   for (const slot of airSlots(data)) {
@@ -88,6 +90,9 @@ export function nowNextItems(
       : pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId);
     if (!pick) continue;
     out.push(eventCard(data, pick.event, now, schedule, { main: !!opts.mainCards }));
+    if (opts.scheduled) {
+      for (const e of slot.allEvents) if (e.id !== pick.event.id && schedule.includes(e.id)) out.push({ ...eventCard(data, e, now, schedule), mineOnly: true });
+    }
     if (!opts.liveOthers) continue;
     const liveOthers = slot.allEvents
       .filter((e) => e.id !== pick.event.id && chainStatus(data.chainsByEventId.get(e.id), now) === 'live')

@@ -1213,6 +1213,34 @@
     "fallback": "{name} · le Nouvel An est arrivé"
   },
   "liveCards": {
+    "onAir": {
+      "title": "En direct maintenant",
+      "filter": "Que montrer",
+      "tabsLabel": "Type de diffusion",
+      "showAll": "Tout voir ({count})",
+      "scenes": "Pas de diffusion ? Lance une scène",
+      "allScenes": "Toutes les scènes",
+      "empty": "Aucune diffusion pour le moment. Lance une scène de compte à rebours ci-dessous.",
+      "emptyMine": "Aucune diffusion pour le moment dans les pays de ton programme.",
+      "kind": {
+        "main": "Célébration principale",
+        "tv": "Chaîne de télé",
+        "webcam": "Webcam"
+      },
+      "tab": {
+        "all": "Tout",
+        "main": "Principales",
+        "tv": "Télé",
+        "webcam": "Webcams",
+        "scenes": "Scènes"
+      },
+      "group": {
+        "main": "Célébrations principales",
+        "tv": "Chaînes de télé",
+        "webcam": "Webcams",
+        "scenes": "Scènes de compte à rebours"
+      }
+    },
     "eventCard": {
       "midnight": "Minuit",
       "mainExpected": "Prévu",
@@ -1234,6 +1262,8 @@
       "countdownTag": "Compte à rebours"
     },
     "nowNext": {
+      "homeTitle": "Maintenant et après en page d’accueil",
+      "homeMeta": "heure : {zone}",
       "meta": "à ton heure ({zone})",
       "listLabel": "Événements : maintenant et après",
       "showMore": "{count, plural, one {# autre événement} other {# autres événements}}",

@@ -38,6 +38,7 @@ function fakeProvider(id: AiProvider['id'], clock: Clock, configured = true) {
     id,
     configured,
     moderate: vi.fn(),
+    depth: vi.fn(),
     translate: vi.fn(),
     probe,
   };

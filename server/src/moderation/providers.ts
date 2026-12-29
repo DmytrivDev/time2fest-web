@@ -8,6 +8,7 @@
  *
  * Every call goes through `call`, which measures it, records the sample and writes one log line
  * with provider, task, latency, outcome and token counts — never the text, a subject, device or IP.
+ * `side` runs an optional extra call (the quiet-mode score) that can never change a task's state.
  */
 import type { AiStatus, AiTask } from '@time2fest/contracts';
 import {
@@ -72,6 +73,8 @@ export interface ProviderLayerDeps {
 /** Whose share of the provider's bucket a call takes: `toasts` is the toast check's own (N1). */
 export type CallScope = 'toasts';
 type Lane = 'main' | 'toasts';
+/** Optional extra calls: they have a log name, but no task state, health window or alarm. */
+export type SideTask = 'depth';
 
 export type StateListener = (status: AiStatus) => void;
 
@@ -115,6 +118,12 @@ export interface ProviderLayer {
     accept?: (value: T) => boolean,
     scope?: CallScope,
   ): Promise<ProviderAnswer<T>>;
+  /**
+   * Runs one optional call beside the tasks: logged as `task`, and otherwise invisible to them. No health sample, no
+   * alarm; it takes a token only while more than half of the main share is left, so moderation never runs out because of
+   * it; a 429 pauses side calls only.
+   */
+  side<T>(task: SideTask, provider: AiProvider, run: () => Promise<ProviderAnswer<T>>, accept?: (value: T) => boolean): Promise<ProviderAnswer<T>>;
   /** Per provider (configured or not) and per task it serves: status, p95 and error share over the current window (AC-41). */
   stats(): ProviderStats[];
   /** Sends a probe to every configured provider that is down and due (every 10 s). */
@@ -154,6 +163,8 @@ interface ProviderHealth {
   saturatedUntil: number | null;
   /** Toast calls only are skipped until then after a 429 on a toast call; no page, other tasks untouched. */
   toastsPausedUntil: number | null;
+  /** Side calls only are skipped until then after a 429 on a side call. */
+  sidePausedUntil: number | null;
 }
 
 /** Above this share of `rejected-request` answers in a window of ≥ 20 calls, one `log` alarm (S6). */
@@ -162,6 +173,8 @@ export const REJECTED_ALARM_SHARE = 0.2;
 export const THROTTLED_ALARM_SHARE = 0.2;
 /** Default share of each provider's rate for the toast check (N1). */
 export const TOASTS_RPM_SHARE = 0.2;
+/** Side calls leave at least this share of the main bucket to the tasks. */
+export const SIDE_KEEP_SHARE = 0.5;
 export const SATURATION_BACKOFF_MS = 10_000;
 export const MAX_SATURATION_BACKOFF_MS = 60_000;
 
@@ -204,7 +217,7 @@ export function createProviderLayer({
     for (const p of providers[task]) {
       let h = byId.get(p.id);
       if (h === undefined) {
-        h = { provider: p, tasks: new Map(), lastProbeAt: null, tokens: fullTokens(p.id), refilledAt: clock.now(), saturatedUntil: null, toastsPausedUntil: null };
+        h = { provider: p, tasks: new Map(), lastProbeAt: null, tokens: fullTokens(p.id), refilledAt: clock.now(), saturatedUntil: null, toastsPausedUntil: null, sidePausedUntil: null };
         byId.set(p.id, h);
       }
       if (!h.tasks.has(task)) {
@@ -223,15 +236,15 @@ export function createProviderLayer({
     }
   }
 
-  /** Takes one token of the lane's bucket; false when it is empty (S7, N1). Both lanes refill together. */
-  function takeToken(h: ProviderHealth, lane: Lane, now: number): boolean {
+  /** Takes one token of the lane's bucket; false when no more than `keep` (a share of it) is left (S7, N1). Both lanes refill together. */
+  function takeToken(h: ProviderHealth, lane: Lane, now: number, keep = 0): boolean {
     for (const l of ['main', 'toasts'] as const) {
       const cap = capacity(h.provider.id, l);
       if (cap !== Infinity) h.tokens[l] = Math.min(cap, h.tokens[l] + ((now - h.refilledAt) * cap) / 60_000);
     }
     h.refilledAt = now;
     if (capacity(h.provider.id, lane) === Infinity) return true;
-    if (h.tokens[lane] < 1) return false;
+    if (h.tokens[lane] < 1 + capacity(h.provider.id, lane) * keep) return false;
     h.tokens[lane] -= 1;
     return true;
   }
@@ -368,7 +381,7 @@ export function createProviderLayer({
 
   function logCall(
     provider: ProviderId,
-    task: AiTask | 'probe',
+    task: AiTask | SideTask | 'probe',
     ms: number,
     answer: ProviderAnswer<unknown>,
     rejected = false,
@@ -496,6 +509,22 @@ export function createProviderLayer({
       if (t.health.status === 'available') trackRejects(h, t, at, rejectedRequest);
       return rejected ? { ok: false, kind: 'malformed' } : raw;
     },
+    async side(task, provider, run, accept) {
+      const h = healthOf(provider);
+      const now = clock.now();
+      const paused = h.sidePausedUntil !== null && now < h.sidePausedUntil;
+      if (paused || !takeToken(h, 'main', now, SIDE_KEEP_SHARE)) {
+        logCall(provider.id, task, 0, { ok: false, kind: 'throttled' });
+        return { ok: false, kind: 'throttled' };
+      }
+      const { answer, ms, at } = await measure(run);
+      const rejected = answer.ok && accept !== undefined && !accept(answer.value);
+      logCall(provider.id, task, ms, answer, rejected);
+      if (!answer.ok && answer.kind === 'saturated') {
+        h.sidePausedUntil = at + Math.min(maxSaturationBackoffMs, Math.max(0, answer.retryAfterMs ?? saturationBackoffMs));
+      }
+      return rejected ? { ok: false, kind: 'malformed' } : answer;
+    },
     stats() {
       const now = clock.now();
       return [...byId.values()].flatMap((h) =>
@@ -538,6 +567,7 @@ export function createProviderLayer({
         h.refilledAt = clock.now();
         h.saturatedUntil = null;
         h.toastsPausedUntil = null;
+        h.sidePausedUntil = null;
         for (const t of h.tasks.values()) {
           t.samples = [];
           t.rejects = [];

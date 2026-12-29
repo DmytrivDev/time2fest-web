@@ -1213,6 +1213,34 @@
     "fallback": "{name} · New Year has arrived"
   },
   "liveCards": {
+    "onAir": {
+      "title": "On air now",
+      "filter": "What to show",
+      "tabsLabel": "Kind of stream",
+      "showAll": "Show all ({count})",
+      "scenes": "No stream? Turn on a scene",
+      "allScenes": "All scenes",
+      "empty": "Nothing is on air right now. Turn on a countdown scene below.",
+      "emptyMine": "Nothing is on air right now in the countries of your schedule.",
+      "kind": {
+        "main": "Main celebration",
+        "tv": "TV channel",
+        "webcam": "Webcam"
+      },
+      "tab": {
+        "all": "All",
+        "main": "Main",
+        "tv": "TV",
+        "webcam": "Webcams",
+        "scenes": "Scenes"
+      },
+      "group": {
+        "main": "Main celebrations",
+        "tv": "TV channels",
+        "webcam": "Webcams",
+        "scenes": "Countdown scenes"
+      }
+    },
     "eventCard": {
       "midnight": "Midnight",
       "mainExpected": "Expected",
@@ -1234,6 +1262,8 @@
       "countdownTag": "Countdown"
     },
     "nowNext": {
+      "homeTitle": "Now and next on the homepage",
+      "homeMeta": "{zone} time",
       "meta": "in your time ({zone})",
       "listLabel": "Events: now and next",
       "showMore": "{count, plural, one {# more event} other {# more events}}",

@@ -1213,6 +1213,34 @@
     "fallback": "{name} · ya es Año Nuevo"
   },
   "liveCards": {
+    "onAir": {
+      "title": "En directo ahora",
+      "filter": "Qué mostrar",
+      "tabsLabel": "Tipo de transmisión",
+      "showAll": "Ver todas ({count})",
+      "scenes": "¿Sin transmisión? Activa una escena",
+      "allScenes": "Todas las escenas",
+      "empty": "Ahora no hay transmisiones. Activa una escena de cuenta regresiva abajo.",
+      "emptyMine": "Ahora no hay transmisiones en los países de tu agenda.",
+      "kind": {
+        "main": "Celebración principal",
+        "tv": "Canal de TV",
+        "webcam": "Webcam"
+      },
+      "tab": {
+        "all": "Todas",
+        "main": "Principales",
+        "tv": "TV",
+        "webcam": "Webcams",
+        "scenes": "Escenas"
+      },
+      "group": {
+        "main": "Celebraciones principales",
+        "tv": "Canales de TV",
+        "webcam": "Webcams",
+        "scenes": "Escenas de cuenta regresiva"
+      }
+    },
     "eventCard": {
       "midnight": "Medianoche",
       "mainExpected": "Previsto",
@@ -1234,6 +1262,8 @@
       "countdownTag": "Cuenta atrás"
     },
     "nowNext": {
+      "homeTitle": "Ahora y después en la portada",
+      "homeMeta": "hora: {zone}",
       "meta": "en tu hora local ({zone})",
       "listLabel": "Eventos: ahora y después",
       "showMore": "{count, plural, one {# evento más} other {# eventos más}}",

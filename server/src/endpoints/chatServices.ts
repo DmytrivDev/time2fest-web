@@ -68,6 +68,7 @@ export function chatActionsOf(deps: Deps): ChatActionsService {
       log: deps.log,
       queue: chat.queue,
       slowMode: chat.slowMode,
+      quietMark: () => chat.quietMark(),
     });
     actionsCache.set(chat, built);
   }

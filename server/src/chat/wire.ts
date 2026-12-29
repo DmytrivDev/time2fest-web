@@ -2,6 +2,7 @@
  * The wire view of stored chat rows (pure mapping, no I/O; SPEC-16 A16-02 moved it out of the SQL adapter file).
  */
 import type { ChatAuthorWire, ChatMessageWire, ChatReactionId, ChatReactionsWire } from '@time2fest/contracts';
+import { isBrief } from '../domain/chat/quiet';
 import type { ChatMessageRow, ChatReactionCounts } from './ports';
 
 /** The placeholder id / nick / flag of an erased author on the wire (no real value is kept). */
@@ -20,9 +21,10 @@ export function broadcastReactions(counts: ChatReactionCounts | undefined): Chat
 /**
  * The wire view of a stored row. Without `viewerSubjectId` it is the broadcast view (no `isMine`, no `mine`);
  * with it, the viewer's fields are added (history with a session, [П-6]). A deleted row keeps only its frame:
- * `deleted: true`, no text and no reply excerpt (AC-17).
+ * `deleted: true`, no text and no reply excerpt (AC-17). `quietMark`: the quiet-mode mark of the moment (percent); with
+ * it a scored row carries `brief`.
  */
-export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, viewerSubjectId?: string | null): ChatMessageWire {
+export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, viewerSubjectId?: string | null, quietMark?: number): ChatMessageWire {
   const viewer = viewerSubjectId ?? null;
   const out: ChatMessageWire = { id: row.id, room: row.room, kind: row.kind, createdAt: row.createdAt, moderation: row.moderation };
   if (row.authorId !== null && row.nick !== null) {
@@ -47,6 +49,8 @@ export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, 
     out.deleted = true;
     return out;
   }
+  const brief = isBrief(row.depth, quietMark);
+  if (brief !== undefined) out.brief = brief;
   if (row.text !== null) out.text = row.text;
   if (row.replyTo !== null) out.replyTo = row.replyTo;
   if (counts !== undefined) {
@@ -60,4 +64,10 @@ export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, 
     }
   }
   return out;
+}
+
+/** The quiet-mode mark for these rows; not read when no row has a score. A failed read = no `brief`, never an error. */
+export async function quietMarkFor(rows: readonly ChatMessageRow[], read: (() => Promise<number>) | undefined): Promise<number | undefined> {
+  if (read === undefined || !rows.some((r) => r.depth !== null && r.depth !== undefined)) return undefined;
+  return read().catch(() => undefined);
 }
