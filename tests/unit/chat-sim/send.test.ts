@@ -98,6 +98,8 @@ describe('slowRemainingSec', () => {
   it('рахує від останнього відправлення; «машина часу» назад не блокує', () => {
     expect(slowRemainingSec([T0 - 3 * SEC, T0 - 10 * SEC], T0, 15)).toBe(12);
     expect(slowRemainingSec([T0 + 3_600 * SEC], T0, 15)).toBe(0);
+    // Позначка з майбутнього (годинник відкотили) не ховає відлік від справжнього останнього.
+    expect(slowRemainingSec([T0 + 3_600 * SEC, T0 - 3 * SEC], T0, 15)).toBe(12);
     expect(slowRemainingSec([], T0, 15)).toBe(0);
     expect(slowRemainingSec([T0 - 1 * SEC], T0, 0)).toBe(0);
   });

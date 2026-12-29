@@ -5,10 +5,10 @@ import { resolve } from 'node:path';
 import { HTTP_DOMAINS } from '@/lib/api/http/domains';
 import { AUTHOR_PATH_RETRY_MS, createHttpChat, DISCONNECT_GRACE_MS, HISTORY_RETRY_MS } from '@/lib/api/http/chat';
 import { createChannelNames } from '@/lib/api/http/channelNames';
-import type { Dataset } from '@/lib/data/types';
+import type { ChatMessage, Dataset } from '@/lib/data/types';
 import type { ProfileFetch } from '@/lib/api/http/profile';
 import type { ConnectionState, RealtimeListener, RealtimeTransport } from '@/lib/api/http/realtime/types';
-import type { ChatConnection, ChatEvent } from '@/lib/api/contracts/chat';
+import { applyChatEvent, type ChatConnection, type ChatEvent } from '@/lib/api/contracts/chat';
 
 type Init = { method: string; body?: string };
 type Reply = { status?: number; body: unknown };
@@ -260,6 +260,61 @@ describe('http chat', () => {
     await svc.send({ clientId: 'c1', room: 'world', text: 'Held one' });
     expect(svc.peekRoom?.('world')?.map((m) => `${m.id}:${m.moderation}`)).toEqual(['m1:ok', 'h1:held']);
     expect(seen.some((e) => e.type === 'messages')).toBe(true);
+  });
+
+  describe('own message is shown at once (owner 2026-12-29)', () => {
+    const me = { id: 'me', nick: 'Me', flagCode: 'UA', badges: [], isMine: true };
+    const local = { author: me as never, createdAt: 5_000 };
+    async function open(answer: (text: string) => { status?: number; body: unknown }) {
+      const tr = fakeTransport();
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((r) => (release = r));
+      const base = fakeFetch((u, init) => (u === '/api/chat/send' ? answer(JSON.parse(init.body!).text) : history([wireMsg('m1')], { channel: 'chat:test:world' })) as never);
+      const f = (async (u: string, init: never) => {
+        if (u === '/api/chat/send') await gate;
+        return base(u, init);
+      }) as never;
+      const svc = createHttpChat({ fetch: f, transport: tr.t });
+      let feed: readonly ChatMessage[] = [];
+      svc.subscribeRoom('world', (e) => (feed = applyChatEvent(feed, e)));
+      await flush();
+      feed = svc.peekRoom!('world')!;
+      const rows = () => {
+        const a = svc.peekRoom!('world')!.map((m) => `${m.id}:${m.moderation}`);
+        expect(feed.map((m) => `${m.id}:${m.moderation}`)).toEqual(a);
+        return a;
+      };
+      return { svc, tr, release, rows };
+    }
+
+    it.each(['ok', 'held', 'hidden'] as const)('answer %s takes the place of the waiting row', async (moderation) => {
+      const { svc, release, rows } = await open((text) => ({ body: { ok: true, value: wireMsg('s1', 'me', { author: me, text, moderation, createdAt: 6_000 }) } }));
+      const p = svc.send({ clientId: 'c1', room: 'world', text: 'Hi', local });
+      expect(rows()).toEqual(['m1:ok', 'local:c1:held']);
+      release();
+      await p;
+      expect(rows()).toEqual(['m1:ok', `s1:${moderation}`]);
+    });
+
+    it('a refusal takes the waiting row away', async () => {
+      const { svc, release, rows } = await open(() => ({ status: 429, body: { ok: false, error: { code: 'rate_limited', reason: 'slow-mode', retryAfterMs: 1500 } } }));
+      const p = svc.send({ clientId: 'c1', room: 'world', text: 'Hi', local });
+      release();
+      await p;
+      expect(rows()).toEqual(['m1:ok']);
+    });
+
+    it('the room channel is faster than the answer: one row, marked as own', async () => {
+      const { svc, tr, release, rows } = await open((text) => ({ body: { ok: true, value: wireMsg('s1', 'me', { author: me, text, createdAt: 6_000 }) } }));
+      const p = svc.send({ clientId: 'c1', room: 'world', text: 'Hi', local });
+      const sub = tr.subs.find((s) => s.channel === 'chat:test:world')!;
+      sub.listener.onEvent({ data: { type: 'messages', messages: [wireMsg('s1', 'me', { author: { id: 'me', nick: 'Me', flagCode: 'UA', badges: [] }, text: 'Hi', createdAt: 6_000 })] } } as never);
+      expect(rows()).toEqual(['m1:ok', 's1:ok']);
+      release();
+      await p;
+      expect(rows()).toEqual(['m1:ok', 's1:ok']);
+      expect(svc.peekRoom!('world')!.at(-1)?.author?.isMine).toBe(true);
+    });
   });
 
   it('remove, checkNick, takenNickHints', async () => {

@@ -88,9 +88,9 @@ describe('applyChatEvent: утримане', () => {
     expect(out[1]!.moderation).toBe('ok');
   });
 
-  it('hidden прибирає утримане', () => {
+  it('hidden: своє утримане лишається відхиленим (власник 2026-12-29)', () => {
     const list = [msg({ id: 'h' }), ok('x', 200)];
     const out = applyChatEvent(list, { type: 'update', room: 'world', id: 'h', patch: { moderation: 'hidden' } } as never);
-    expect(out.map((m) => m.id)).toEqual(['x']);
+    expect(out.map((m) => `${m.id}:${m.moderation}`)).toEqual(['h:hidden', 'x:ok']);
   });
 });

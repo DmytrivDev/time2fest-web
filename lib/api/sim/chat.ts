@@ -54,7 +54,7 @@ export function applyHeldVerdict(room: RoomId, id: string, verdict: 'release' | 
     if (!list || !row || row.moderation !== 'held') return s;
     const next =
       verdict === 'hide'
-        ? list.filter((m) => m.id !== id)
+        ? list.map((m) => (m.id === id ? { ...m, moderation: 'hidden' as const } : m))
         : list.map((m) => (m.id === id ? { ...m, moderation: 'ok' as const, createdAt: siteNow() } : m)).sort((a, b) => a.createdAt - b.createdAt);
     return { rooms: { ...s.rooms, [room]: next } };
   });

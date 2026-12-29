@@ -19,7 +19,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { IconButton } from '@/components/primitives/IconButton';
 import { Textarea } from '@/components/primitives/Textarea';
 import type { RoomId } from '@/lib/data/types';
-import { ANNOUNCE_AT, COUNTER_FROM, MAX_TEXT } from '@/lib/chat/send';
+import { ANNOUNCE_AT, COUNTER_FROM, MAX_TEXT, SEND_INTERVAL_SEC } from '@/lib/chat/send';
 import { EmojiPicker } from '@/components/chat/EmojiPicker';
 import ts from './composerToast.module.css';
 import hint from './composerHint.module.css';
@@ -103,7 +103,7 @@ export function Composer({
   if (offline) hints.push(t('offlineInput'));
   // Макет `Phone-Chat-Slow`: годинник, секунди жирним світлим.
   const slowHint =
-    slow || slowTotal > 0 ? (
+    slowTotal > 0 || slowRemaining > SEND_INTERVAL_SEC ? (
       // Рядок під полем - на всю ширину, з місцем під «Надіслати» (там порожньо): «кожні 10 с» влазить в один рядок і на
       // телефоні (власник 2026-12-24). Поки праворуч видно лічильник символів - лише ширина поля.
       <span
@@ -112,7 +112,7 @@ export function Composer({
       >
         <Icon name="clock" size={14} strokeWidth={2} className="shrink-0" />
         <span>
-          {t.rich(slow ? 'slowNote' : 'slowActive', {
+          {t.rich(!slow ? 'slowActive' : slowTotal > 0 ? 'slowNote' : 'slowWait', {
             seconds: slow ? slowRemaining : slowTotal,
             b: (chunks) => <b className="font-bold text-text tabular-nums">{chunks}</b>,
           })}
@@ -250,7 +250,13 @@ export function Composer({
         }}
         className="t2f-focus t2f-press t2f-transition inline-flex size-touch-min shrink-0 items-center justify-center rounded-full bg-border text-text hover:bg-border-strong aria-disabled:text-text-muted"
       >
-        <Icon name="send" size={18} />
+        {slow ? (
+          <span aria-hidden="true" data-row="slow-count" className="text-chat font-bold tabular-nums">
+            {slowRemaining}
+          </span>
+        ) : (
+          <Icon name="send" size={18} />
+        )}
       </button>
       </div>
     </div>

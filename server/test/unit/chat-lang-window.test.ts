@@ -11,6 +11,7 @@ describe('detectLang', () => {
     expect(detectLang('Feliz año nuevo a todos')).toBe('es');
     expect(detectLang('Bonne année à tous')).toBe('fr');
     expect(detectLang('С Новым годом, друзья')).toBe('ru');
+    expect(detectLang("İstanbul'dan herkese mutlu yıllar! Boğaz bu gece çok güzel")).toBe('tr');
   });
   it('und for emoji, digits and RTL-only', () => {
     expect(detectLang('🎉🎉')).toBe('und');

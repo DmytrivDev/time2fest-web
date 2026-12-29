@@ -727,10 +727,11 @@
     "unavailable": "El chat no está disponible por ahora; volvemos en un minuto",
     "unavailableNote": "La transmisión en vivo y «Eventos» funcionan como siempre.",
     "slowMode": "Podrás escribir de nuevo en {seconds} s",
+    "slowWait": "Podrás escribir de nuevo en <b>{seconds} s</b>",
     "limitReached": "Límite alcanzado",
     "tooLong": "El mensaje es demasiado largo",
     "notSent": "No enviado: revisa tu conexión e inténtalo de nuevo",
-    "removed": "Mensaje oculto por las reglas del chat",
+    "removed": "Rechazado",
     "held": "En revisión",
     "banPermanent": "Ya no puedes escribir en el chat",
     "help": "Ayuda",
@@ -897,6 +898,7 @@
     },
     "translate": {
       "from": "Traducido del {lang}",
+      "fromUnknown": "Traducido",
       "original": "Texto original",
       "show": "Mostrar traducción",
       "action": "Traducir",
@@ -913,7 +915,13 @@
         "it": "italiano",
         "ja": "japonés",
         "ko": "coreano",
-        "ar": "árabe"
+        "ar": "árabe",
+        "uk": "ucraniano",
+        "ru": "ruso",
+        "zh": "chino",
+        "el": "griego",
+        "hi": "hindi",
+        "th": "tailandés"
       }
     },
     "translateGate": {

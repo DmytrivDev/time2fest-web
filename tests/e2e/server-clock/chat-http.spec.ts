@@ -239,6 +239,8 @@ async function sendHeld(page: Page, text: string, nick: string): Promise<void> {
   release();
   await expect(dialog).toBeHidden();
   await page.unroute('**/api/chat/send');
+  // The row is shown at once with a local id; the server's id comes with the answer.
+  await expect(row(page, text)).toHaveAttribute('data-msg-id', /^(?!local:)/, { timeout: 20_000 });
 }
 
 test('AC-16/AC-17: own held message is muted with the held label, controls disabled, delete stays; others never see it; release shows it once', async ({ page, browser }) => {
@@ -282,14 +284,17 @@ test('AC-16/AC-17: own held message is muted with the held label, controls disab
   await other.close();
 });
 
-test('AC-16/AC-17: a hide verdict removes the held row from the author feed', async ({ page }) => {
+test('AC-16/AC-17: a hide verdict marks the row as rejected for its author, also after a reload', async ({ page }) => {
   test.skip(!process.env.NEXT_PUBLIC_REALTIME_URL, NEEDS_RT);
   await openAt(page, '/uk/');
   await sendHeld(page, 'Це буде приховано', 'P16Hider');
   const mine = row(page, 'Це буде приховано');
   await expect(mine).toHaveAttribute('data-held', 'true', { timeout: 20_000 });
   await post(page, '/api/_test/chat/ai', { decide: { messageId: await mine.getAttribute('data-msg-id'), action: 'hide' } });
-  await expect(mine).toHaveCount(0, { timeout: 20_000 });
+  await expect(mine).toHaveAttribute('data-rejected', 'true', { timeout: 20_000 });
+  await expect(mine.locator('[data-held-label]')).toHaveText(/Відхилено/);
+  await page.reload();
+  await expect(row(page, 'Це буде приховано')).toHaveAttribute('data-rejected', 'true', { timeout: 20_000 });
 });
 
 async function seedForeign(page: Page, badges: ('pass' | 'vip')[] = []): Promise<void> {

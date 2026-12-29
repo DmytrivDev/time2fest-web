@@ -18,7 +18,8 @@
  *   Подія `update {room}` іде лише до кімнати `room`.
  */
 import { isChatEvent, isChatHistory, isChatMessage, parseSession, type ChatMessageLike } from '@time2fest/contracts';
-import { applyChatEvent, type AuthorPathInfo, type ChatConnection, type ChatEvent, type ChatService } from '../contracts/chat';
+import { applyChatEvent, type ChatSendRequest, type AuthorPathInfo, type ChatConnection, type ChatEvent, type ChatService } from '../contracts/chat';
+import { localMessageId } from '@/lib/chat/message';
 import { fail, ok, type ApiResult, type Unsubscribe } from '../result';
 import type { Author, ChatMessage, Dataset, Ms, ReactionId, RoomId } from '@/lib/data/types';
 import { pathFromSteps } from '@/lib/chat/authorPath';
@@ -67,6 +68,8 @@ export interface HttpChatOptions {
 interface Room {
   channel?: string;
   list: readonly ChatMessage[] | undefined;
+  /** Свої щойно надіслані, на які сервер ще не відповів (`clientId` → рядок): переживають перечитування історії. */
+  pending: Map<string, ChatMessage>;
   slow: number;
   historyBad: boolean;
   transportDown: boolean;
@@ -107,7 +110,7 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   function roomOf(id: RoomId): Room {
     let r = rooms.get(id);
     if (!r) {
-      r = { list: undefined, slow: 0, historyBad: false, transportDown: false, shown: 'ok', listeners: new Set(), connListeners: new Set(), count: 0 };
+      r = { list: undefined, pending: new Map(), slow: 0, historyBad: false, transportDown: false, shown: 'ok', listeners: new Set(), connListeners: new Set(), count: 0 };
       rooms.set(id, r);
     }
     return r;
@@ -212,7 +215,7 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       }
       if (res.value.viewerAuthorId) viewerAuthorId = res.value.viewerAuthorId;
       r.channel = res.value.channel;
-      r.list = res.value.messages.map(toMessage);
+      r.list = applyChatEvent(res.value.messages.map(toMessage), { type: 'messages', messages: [...r.pending.values()] });
       r.historyBad = false;
       const slow = res.value.slowModeSeconds ?? 0;
       if (slow !== r.slow) {
@@ -234,6 +237,45 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   const emit = (r: Room, e: ChatEvent) => {
     for (const l of [...r.listeners]) l(e);
   };
+
+  /** Рішення модерації з особистого каналу: воно може випередити відповідь на саме відправлення. */
+  const decided = new Map<string, Pick<Partial<ChatMessage>, 'moderation' | 'createdAt'>>();
+
+  // ── Своє щойно надіслане (власник 2026-12-29): автор бачить рядок одразу, з позначкою «На перевірці» ─────────────
+  function showPending(room: RoomId, req: ChatSendRequest): void {
+    const r = rooms.get(room);
+    if (!r?.list || !req.local) return;
+    const row: ChatMessage = { id: localMessageId(req.clientId), room, kind: 'regular', text: req.text.trim(), moderation: 'held', ...req.local };
+    r.pending.set(req.clientId, row);
+    const ev: ChatEvent = { type: 'messages', messages: [row] };
+    r.list = applyChatEvent(r.list, ev);
+    emit(r, ev);
+  }
+
+  /** Прибрати тимчасовий рядок; `next` — справжнє повідомлення з відповіді стає на його місце тим самим кадром. */
+  function settlePending(room: RoomId, clientId: string, next?: ChatMessage): void {
+    const r = rooms.get(room);
+    if (!r) return;
+    const had = r.pending.delete(clientId);
+    if (!r.list) return;
+    const rest = had ? r.list.filter((m) => m.id !== localMessageId(clientId)) : r.list;
+    // Уже в стрічці (канал кімнати встиг раніше) — рядок каналу новіший, лише позначаємо його своїм.
+    const known = next && rest.find((m) => m.id === next.id);
+    const row = known ? { ...known, author: next.author } : next;
+    r.list = row ? applyChatEvent(rest, { type: 'messages', messages: [row] }) : rest;
+    if (had || row) emit(r, had ? { type: 'snapshot', messages: r.list } : { type: 'messages', messages: row ? [row] : [] });
+  }
+
+  /** Канал кімнати приніс повідомлення раніше за відповідь на відправлення — без подвійного рядка. */
+  function dropArrived(r: Room, messages: readonly ChatMessage[]): void {
+    for (const [clientId, p] of [...r.pending]) {
+      if (!messages.some((m) => m.author?.nick === p.author?.nick && m.text === p.text)) continue;
+      r.pending.delete(clientId);
+      if (!r.list) continue;
+      r.list = r.list.filter((m) => m.id !== p.id);
+      emit(r, { type: 'snapshot', messages: r.list });
+    }
+  }
 
   function startRoom(room: RoomId, r: Room): void {
     let stopped = false;
@@ -268,6 +310,7 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
           const ev = toEvent(asEvent((envelope as { data?: unknown } | null)?.data));
           if (!ev) return;
           if (ev.type === 'slow-mode') r.slow = ev.seconds;
+          if (ev.type === 'messages') dropArrived(r, ev.messages);
           if (r.list) r.list = applyChatEvent(r.list, ev);
           emit(r, ev);
         },
@@ -348,6 +391,10 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
   function onPersonal(envelope: unknown): void {
     const ev = toEvent(asEvent((envelope as { data?: unknown } | null)?.data));
     if (!ev || ev.type !== 'update' || !ev.room) return;
+    if (ev.patch.moderation) {
+      decided.set(ev.id, { moderation: ev.patch.moderation, ...(ev.patch.createdAt !== undefined ? { createdAt: ev.patch.createdAt } : {}) });
+      if (decided.size > 50) decided.delete(decided.keys().next().value as string);
+    }
     const r = rooms.get(ev.room);
     if (!r) return;
     if (r.list) r.list = applyChatEvent(r.list, ev);
@@ -476,6 +523,7 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
     connection: (room) => rooms.get(room)?.shown ?? 'ok',
     slowModeSeconds: (room) => rooms.get(room)?.slow ?? 0,
     async send(req) {
+      showPending(req.room, req);
       const res = await call(
         CHAT_URLS.send,
         'POST',
@@ -485,15 +533,12 @@ export function createHttpChat(options: HttpChatOptions = {}): ChatService {
       if (res.ok && res.value.author?.isMine) viewerAuthorId = res.value.author.id;
       // Перше відправлення створює гостя: суб’єкт з’явився чи змінився → оновити токен і підписатися на особистий канал.
       if (res.ok && personal.active) queueSync();
-      // Утримане не йде в канал кімнати (його бачить лише автор): рядок з'являється з відповіді, а рішення прийде в особистий канал.
-      if (res.ok && res.value.moderation === 'held') {
-        const r = rooms.get(req.room);
-        if (r) {
-          const ev: ChatEvent = { type: 'messages', messages: [res.value] };
-          if (r.list) r.list = applyChatEvent(r.list, ev);
-          emit(r, ev);
-        }
-      }
+      // Рядок стає з відповіді одразу: утримане й відхилене в канал кімнати не йдуть (їх бачить лише автор), решта приходить
+      // і каналом - тим самим id. Рішення щодо утриманого прийде в особистий канал (чи вже прийшло).
+      if (res.ok) {
+        const early = res.value.moderation === 'held' ? decided.get(res.value.id) : undefined;
+        settlePending(req.room, req.clientId, early ? { ...res.value, ...early } : res.value);
+      } else settlePending(req.room, req.clientId);
       return res;
     },
     async react(room, messageId, reaction, on) {

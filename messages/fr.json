@@ -727,10 +727,11 @@
     "unavailable": "Le chat est momentanément indisponible, on revient dans une minute",
     "unavailableNote": "Le direct et « Événements » fonctionnent comme d’habitude.",
     "slowMode": "Tu pourras réécrire dans {seconds} s",
+    "slowWait": "Tu pourras réécrire dans <b>{seconds} s</b>",
     "limitReached": "Limite atteinte",
     "tooLong": "Le message est trop long",
     "notSent": "Non envoyé : vérifie ta connexion et réessaie",
-    "removed": "Message masqué par les règles du chat",
+    "removed": "Refusé",
     "held": "En cours de vérification",
     "banPermanent": "Tu ne peux plus écrire dans le chat",
     "help": "Aide",
@@ -897,6 +898,7 @@
     },
     "translate": {
       "from": "Traduit depuis {lang}",
+      "fromUnknown": "Traduit",
       "original": "Texte original",
       "show": "Afficher la traduction",
       "action": "Traduire",
@@ -913,7 +915,13 @@
         "it": "l’italien",
         "ja": "le japonais",
         "ko": "le coréen",
-        "ar": "l’arabe"
+        "ar": "l’arabe",
+        "uk": "l’ukrainien",
+        "ru": "le russe",
+        "zh": "le chinois",
+        "el": "le grec",
+        "hi": "le hindi",
+        "th": "le thaï"
       }
     },
     "translateGate": {

@@ -727,10 +727,11 @@
     "unavailable": "Chat is temporarily unavailable, back in a minute",
     "unavailableNote": "The stream and “Events” work as usual.",
     "slowMode": "You can write again in {seconds} s",
+    "slowWait": "You can write again in <b>{seconds} s</b>",
     "limitReached": "That’s enough",
     "tooLong": "Message is too long",
     "notSent": "Not sent — check your connection and try again",
-    "removed": "Message hidden by the chat rules",
+    "removed": "Rejected",
     "held": "Under review",
     "banPermanent": "You can no longer write in the chat",
     "help": "Help",
@@ -897,6 +898,7 @@
     },
     "translate": {
       "from": "Translated from {lang}",
+      "fromUnknown": "Translated",
       "original": "Original",
       "show": "Show translation",
       "action": "Translate",
@@ -913,7 +915,13 @@
         "it": "Italian",
         "ja": "Japanese",
         "ko": "Korean",
-        "ar": "Arabic"
+        "ar": "Arabic",
+        "uk": "Ukrainian",
+        "ru": "Russian",
+        "zh": "Chinese",
+        "el": "Greek",
+        "hi": "Hindi",
+        "th": "Thai"
       }
     },
     "translateGate": {

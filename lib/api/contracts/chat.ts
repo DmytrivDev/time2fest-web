@@ -28,6 +28,8 @@ export interface ChatSendRequest {
   room: RoomId;
   text: string;
   replyToId?: string;
+  /** Як показати повідомлення автору одразу, до відповіді сервера (на сервер не йде; власник 2026-12-29). */
+  local?: Pick<ChatMessage, 'author' | 'createdAt' | 'replyTo'>;
 }
 
 export type ChatEvent =
@@ -114,8 +116,8 @@ export function applyChatEvent(list: readonly ChatMessage[], event: ChatEvent): 
       const cur = list.find((m) => m.id === event.id);
       if (!cur) return list;
       const next = { ...cur, ...event.patch };
-      // Приховане: утримане (його бачить лише автор) і чуже зникають зі стрічки, як видалене.
-      if (event.patch.moderation === 'hidden' && (cur.moderation === 'held' || !cur.author?.isMine)) {
+      // Приховане: чуже зникає зі стрічки, як видалене; своє лишається автору з позначкою «Відхилено» (власник 2026-12-29).
+      if (event.patch.moderation === 'hidden' && !cur.author?.isMine) {
         return list.filter((m) => m.id !== event.id);
       }
       const rows = list.map((m) => (m.id === event.id ? next : m));

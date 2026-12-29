@@ -255,9 +255,9 @@ export function MessageMenu({
           data-menu-item=""
           data-menu-first=""
           className="t2f-mm-item t2f-mm-col"
-          aria-disabled={message.moderation === 'held' || undefined}
+          aria-disabled={message.moderation !== 'ok' || undefined}
           onClick={() => {
-            if (message.moderation === 'held') return;
+            if (message.moderation !== 'ok') return;
             done(() => onReply?.(message), false);
           }}
         >

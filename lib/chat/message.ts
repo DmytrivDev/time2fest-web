@@ -34,6 +34,11 @@ export function compareMessages(a: ChatMessage, b: ChatMessage): number {
   return a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
+/** Щойно надіслане своє повідомлення, на яке сервер ще не відповів: рядок живе лише на цьому пристрої. */
+const LOCAL_PREFIX = 'local:';
+export const localMessageId = (clientId: string): string => LOCAL_PREFIX + clientId;
+export const isLocalMessage = (m: Pick<ChatMessage, 'id'>): boolean => m.id.startsWith(LOCAL_PREFIX);
+
 /** Видалене повідомлення: лишаються автор і час (для рядка «видалено»), вміст — ні. */
 export function deletedCopy(m: ChatMessage): ChatMessage {
   return { id: m.id, room: m.room, kind: m.kind, createdAt: m.createdAt, author: m.author, moderation: m.moderation, deleted: true };

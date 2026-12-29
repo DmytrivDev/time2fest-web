@@ -125,7 +125,8 @@ describe('Message', () => {
   it('приховане модерацією бачить лише автор', () => {
     const hidden = regular(ME, 'x', { moderation: 'hidden' });
     const { container, unmount } = inList(<Message message={hidden} lookup={lookup} />);
-    expect(screen.getByText('Повідомлення приховано правилами чату')).toBeInTheDocument();
+    expect(screen.getByText('Відхилено')).toBeInTheDocument();
+    expect(screen.getByText('x')).toBeInTheDocument();
     unmount();
     const other = inList(<Message message={regular(LIAM, 'x', { moderation: 'hidden' })} lookup={lookup} />);
     expect(other.container.querySelector('li')).toBeNull();

@@ -23,6 +23,7 @@ import { useTranslations } from 'next-intl';
 import { EmojiText } from '@/components/primitives/Emoji';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Badge } from '@/components/primitives/Badge';
+import { isLocalMessage } from '@/lib/chat/message';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
@@ -152,7 +153,7 @@ function MessageText({ message }: { message: ChatMessage }) {
       </p>
       <p className="t2f-msg-tr" data-row="translated">
         <Icon name="translate" size={12} className="shrink-0" />
-        <span>{t('from', { lang: t(`langs.${tr.lang ?? 'en'}`) })}</span>
+        <span>{tr.lang && t.has(`langs.${tr.lang}` as never) ? t('from', { lang: t(`langs.${tr.lang}` as never) }) : t('fromUnknown')}</span>
         <span aria-hidden="true">·</span>
         <button type="button" onClick={tr.toggle} className="t2f-focus t2f-msg-tr-btn">
           {t('original')}
@@ -265,22 +266,10 @@ export function Message({
     );
   }
 
-  // Приховане модерацією бачить лише автор.
-  if (message.moderation === 'hidden') {
-    if (!message.author?.isMine) return null;
-    return (
-      <li
-        data-kind="moderated"
-        data-msg-id={message.id}
-        className={cn('px-2 py-1.5 text-caption italic text-text-muted', className)}
-      >
-        {t('removed')}
-      </li>
-    );
-  }
-
-  // Утримане модерацією (П-ДЗ №8): лише автор; інші люди повідомлення не бачать.
-  const held = message.moderation === 'held';
+  // Утримане («На перевірці», П-ДЗ №8) чи відхилене модерацією («Відхилено», власник 2026-12-29): лише автор, приглушеним
+  // текстом із позначкою замість часу; інші люди повідомлення не бачать.
+  const rejected = message.moderation === 'hidden';
+  const held = message.moderation === 'held' || rejected;
   if (held && !message.author?.isMine) return null;
 
   if (message.kind === 'system' && message.system?.kind === 'toast-midnight') {
@@ -429,8 +418,10 @@ export function Message({
   const country = a ? lookup?.countryName?.(a.flagCode) : undefined;
   const authorLabel = a ? (country ? t('authorLabel', { name: a.nick, country }) : a.nick) : '';
   const pass = !authorGone && (a?.badges.includes('pass') || a?.badges.includes('vip'));
-  const del = a?.isMine ? onDelete : undefined;
-  const more = del ? undefined : onOpenMenu;
+  // Рядок, на який сервер ще не відповів, видаляти нічого: дія з’явиться з відповіддю.
+  const local = isLocalMessage(message);
+  const del = a?.isMine && !local ? onDelete : undefined;
+  const more = del || local ? undefined : onOpenMenu;
   return (
     // Клік по рядку (крім ⋯ і чипів реакцій) відкриває панель автора — те саме, що клік по ніку (рішення власника 2026-10-27).
     // Enter на сфокусованому рядку — так само. Кнопка ⋯ відкриває меню дій окремо.
@@ -439,6 +430,7 @@ export function Message({
       data-kind="regular"
       data-own={a?.isMine ? 'true' : undefined}
       data-held={held ? 'true' : undefined}
+      data-rejected={rejected ? 'true' : undefined}
       data-toast={message.toast ? 'true' : undefined}
       data-toast-tier={message.toast ? message.toast.amount : undefined}
       data-msg-id={message.id}
@@ -502,8 +494,8 @@ export function Message({
         {a?.isMine ? <Badge variant="you" /> : null}
         {held ? (
           <span data-held-label="" className="ms-auto inline-flex items-center gap-1 text-caption text-text-secondary">
-            <Icon name="clock" size={12} strokeWidth={2} />
-            {t('held')}
+            <Icon name={rejected ? 'close' : 'clock'} size={12} strokeWidth={2} />
+            {t(rejected ? 'removed' : 'held')}
           </span>
         ) : (
           <time

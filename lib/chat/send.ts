@@ -61,13 +61,15 @@ export type SendResult =
   | { ok: true; message: ChatMessage }
   | { ok: false; error: SendError; /** Для `slow-mode`: скільки секунд лишилось. */ retryInSec?: number };
 
+/** Найменша пауза між своїми повідомленнями, с (та сама, що на сервері: `CHAT_DEFAULTS.sendIntervalMs`). */
+export const SEND_INTERVAL_SEC = 2;
+
 /** Скільки секунд лишилось до наступного відправлення (0 — можна). */
 export function slowRemainingSec(sentAt: readonly Ms[], now: Ms, seconds: number): number {
-  if (seconds <= 0 || sentAt.length === 0) return 0;
-  const last = Math.max(...sentAt);
-  const until = last + seconds * 1_000;
-  // Час відкотили назад («машина часу») — старе відправлення не блокує.
-  if (last > now + seconds * 1_000) return 0;
+  // Час відкотили назад («машина часу») — позначки з майбутнього не блокують і не ховають відлік від справжнього останнього.
+  const past = sentAt.filter((at) => at <= now + 1_000);
+  if (seconds <= 0 || past.length === 0) return 0;
+  const until = Math.max(...past) + seconds * 1_000;
   return until > now ? Math.ceil((until - now) / 1_000) : 0;
 }
 

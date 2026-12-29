@@ -81,6 +81,8 @@ export interface GuestActions {
   setZoneStreamsCollapsed(v: boolean): void;
   setLastRoom(room: RoomId): void;
   recordSent(at: number): void;
+  /** Сервер не прийняв повідомлення — воно не рахується для повільного режиму. */
+  forgetSent(at: number): void;
   setRoomWindows(windows: GuestRoomWindow[]): void;
   setSoundSlot(slot: number | null): void;
   /** `false`, якщо штамп на цю подію вже є (штамп один на подію). */
@@ -192,6 +194,7 @@ export const useGuestStore = create<GuestStore>()(
       setZoneStreamsCollapsed: (zoneStreamsCollapsed) => set({ zoneStreamsCollapsed }),
       setLastRoom: (lastRoom) => set((s) => ({ chat: { ...s.chat, lastRoom } })),
       recordSent: (at) => set((s) => ({ chat: { ...s.chat, sentAt: [...s.chat.sentAt, at].slice(-SENT_HISTORY) } })),
+      forgetSent: (at) => set((s) => ({ chat: { ...s.chat, sentAt: s.chat.sentAt.filter((x) => x !== at) } })),
       setRoomWindows: (windows) => set((s) => ({ room: { ...s.room, windows } })),
       setSoundSlot: (soundSlot) => set((s) => ({ room: { ...s.room, soundSlot } })),
       addStamp: (stamp) => {

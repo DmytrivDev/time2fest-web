@@ -1,10 +1,10 @@
 /**
  * Надсилання повідомлення з `ChatPanel` (`useChatSend`) і повільний режим кімнати (`useChatSlowMode`).
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatActions, chatDev, useSlowModeSeconds } from '@/lib/api/hooks/chat';
 import { hasPassNow } from '@/lib/api/hooks/auth';
-import { slowRemainingSec, validateSend, type SendContext, type SendError } from '@/lib/chat/send';
+import { MAX_TEXT, ownAuthor, SEND_INTERVAL_SEC, slowRemainingSec, validateSend, type SendContext, type SendError } from '@/lib/chat/send';
 import type { RoomId } from '@/lib/data/types';
 import type { TimeSourceLike } from '@/lib/time/types';
 import { useChatUi } from '@/stores/chat';
@@ -21,8 +21,12 @@ export function useChatSlowMode(o: { roomId: RoomId; now: number; source: TimeSo
     if (!slowForced) return;
     chatDev.forcedSlowNotice(roomId, source.now());
   }, [slowForced, roomId, source]);
-  const slowRemaining = slowRemainingSec(guest.chat.sentAt, now, slowTotal);
-  return { slowTotal, slowRemaining };
+  // Скільки чекати, сказав сервер (відмова на відправлення): відлік видно, навіть якщо пристрій про паузу не знав.
+  const [serverWait, setServerWait] = useState<{ room: RoomId; until: number } | null>(null);
+  const left = serverWait && serverWait.room === roomId ? Math.ceil((serverWait.until - now) / 1_000) : 0;
+  const slowRemaining = Math.max(slowRemainingSec(guest.chat.sentAt, now, Math.max(slowTotal, SEND_INTERVAL_SEC)), left > 3_600 ? 0 : left, 0);
+  const onServerWait = useCallback((room: RoomId, until: number) => setServerWait({ room, until }), []);
+  return { slowTotal, slowRemaining, onServerWait };
 }
 
 export function useChatSend(o: {
@@ -33,8 +37,9 @@ export function useChatSend(o: {
   setReplyTo: ReturnType<typeof useChatUi.getState>['setReplyTo'];
   setDraft: ReturnType<typeof useChatUi.getState>['setDraft'];
   setError: (e: ComposerError) => void;
+  onServerWait: (room: RoomId, until: number) => void;
 }) {
-  const { roomId, source, replyTo, recordSent, setReplyTo, setDraft, setError } = o;
+  const { roomId, source, replyTo, recordSent, setReplyTo, setDraft, setError, onServerWait } = o;
   const seq = useRef(0);
 
   /**
@@ -54,7 +59,7 @@ export function useChatSend(o: {
         flagCode: override?.flagCode ?? store.flagCode ?? store.detectedFlag,
         hasPass: hasPassNow(),
         canWrite: () => true,
-        slowSeconds: chatActions.slowSeconds(roomId, nowMs),
+        slowSeconds: Math.max(chatActions.slowSeconds(roomId, nowMs), SEND_INTERVAL_SEC),
         sentAt: store.chat.sentAt,
         available: chatActions.connection(roomId) !== 'unavailable' && !useTestControls.getState().offlineSimulated,
         ...(reply ? { replyTo: { id: reply.id, nick: reply.nick, excerpt: reply.excerpt } } : {}),
@@ -79,10 +84,21 @@ export function useChatSend(o: {
         return bad.error === 'nick-required' ? 'nick' : 'error';
       }
       // У `sim` повідомлення з’являється в стрічці ще до повернення з виклику (як раніше — одразу).
-      void chatActions.send({ ...req, ...(reply ? { replyToId: reply.id } : {}) }).then((res) => {
+      void chatActions.send({
+        ...req,
+        ...(reply ? { replyToId: reply.id } : {}),
+        local: { author: ownAuthor(ctx), createdAt: nowMs, ...(ctx.replyTo ? { replyTo: ctx.replyTo } : {}) },
+      }).then((res) => {
         if (res.ok) return;
-        setDraft(text);
-        if (notSent(res.error.code, res.error.reason)) setError('not-sent');
+        useGuestStore.getState().forgetSent(nowMs);
+        // Людина вже пише далі — її нове не губимо: повернений текст стає перед ним.
+        const typed = useChatUi.getState().draft;
+        setDraft(typed ? `${text} ${typed}`.slice(0, MAX_TEXT) : text);
+        const wait = res.error.code === 'rate_limited' ? (res.error.retryAfterMs ?? 0) : 0;
+        if (wait > 0) {
+          onServerWait(roomId, source.now() + wait);
+          setError(null);
+        } else if (notSent(res.error.code, res.error.reason)) setError('not-sent');
         else showError(res.error.reason);
       });
       recordSent(nowMs);
@@ -91,7 +107,7 @@ export function useChatSend(o: {
       setReplyTo(null);
       return 'sent';
     },
-    [source, roomId, replyTo, recordSent, setReplyTo, setDraft, setError],
+    [source, roomId, replyTo, recordSent, setReplyTo, setDraft, setError, onServerWait],
   );
 
   return trySend;

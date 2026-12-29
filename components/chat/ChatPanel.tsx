@@ -106,14 +106,14 @@ export function ChatPanel({
     return () => clearTimeout(id);
   }, [reported]);
 
-  const { slowTotal, slowRemaining } = useChatSlowMode({ roomId, now, source, slowForced, guest });
+  const { slowTotal, slowRemaining, onServerWait } = useChatSlowMode({ roomId, now, source, slowForced, guest });
 
   const focusField = useCallback(() => {
     // Після закриття вікна фокус повертається на тригер; поле беремо наступним кадром.
     requestAnimationFrame(() => textareaRef.current?.focus());
   }, []);
 
-  const trySend = useChatSend({ roomId, source, replyTo, recordSent, setReplyTo, setDraft, setError });
+  const trySend = useChatSend({ roomId, source, replyTo, recordSent, setReplyTo, setDraft, setError, onServerWait });
   const { openNick, submit, openAuthor, openPassGate, openTranslateGate } = useChatPanelWindows({
     lookup,
     focusField,

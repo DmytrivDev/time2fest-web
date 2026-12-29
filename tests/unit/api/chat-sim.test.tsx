@@ -93,7 +93,7 @@ describe('sim-адаптер чату', () => {
 });
 
 describe('стани SPEC-16 (ручки тестів; демо за замовчуванням без змін)', () => {
-  it('утримання: наступне відправлення held, відпуск дає ok з новим часом, ховання прибирає; ручка одноразова', async () => {
+  it('утримання: наступне відправлення held, відпуск дає ok з новим часом, відхилене лишається автору; ручка одноразова', async () => {
     const svc = createSimChat();
     let now = T0;
     setChatClock(() => now);
@@ -110,7 +110,7 @@ describe('стани SPEC-16 (ручки тестів; демо за замов�
     now += 3_000;
     const c = await svc.send({ clientId: 'h3', room: 'world', text: 'Три' });
     applyHeldVerdict('world', c.ok ? c.value.id : '', 'hide');
-    expect(useChatFeed.getState().rooms.world?.map((m) => m.text)).toEqual(['Один', 'Два']);
+    expect(useChatFeed.getState().rooms.world?.map((m) => `${m.text}:${m.moderation}`)).toEqual(['Один:ok', 'Два:ok', 'Три:hidden']);
   });
 
   it('переклад: вичерпана стеля ШІ дає rate_limited/translate-limit; без неї ліміту на пас немає', async () => {

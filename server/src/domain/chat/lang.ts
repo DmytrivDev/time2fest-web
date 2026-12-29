@@ -58,6 +58,8 @@ export function detectLang(text: string): string {
     if (/[ыэъёЫЭЪЁ]/.test(s)) return 'ru';
     return best(s, CYRILLIC) || 'und';
   }
+  // Letters only Turkish uses here (a Turkish greeting was taken for Polish, 29.12.2026).
+  if (/[ığşİ]/.test(s)) return 'tr';
   const w = best(s, LATIN);
   if (w) return w;
   if (/[ñ¿¡]/i.test(s)) return 'es';
