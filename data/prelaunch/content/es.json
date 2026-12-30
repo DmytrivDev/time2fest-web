@@ -196,25 +196,25 @@
     "kit": "us-5"
   },
   "UA": {
-    "text": "En Ucrania el Año Nuevo es una fiesta familiar alrededor de la mesa: ensalada olivier, arenque «bajo abrigo de piel», kholodets, mandarinas y champán, platos que arraigaron ya en la época soviética. En los últimos minutos del año el presidente se dirige al país por televisión (en 2025 el mensaje se emitió a las 23:40) y con las campanadas se alzan las copas y se piden deseos.\n\nBajo la ley marcial están prohibidos los fuegos artificiales y los petardos, y en Kiev rige el toque de queda de 00:00 a 05:00, así que se celebra en casa. El árbol principal del país está en la plaza de Santa Sofía. Desde que en 2023 la Navidad pasó al 25 de diciembre, las fiestas van de Nochebuena al 6 de enero, y en enero Chernivtsí celebra su desfile de Malanka.",
+    "text": "En Ucrania el Año Nuevo se recibe en casa, en familia. Antes el cielo de medianoche se llenaba de fuegos artificiales, pero por la guerra están prohibidos y ahora es una fiesta tranquila: cena familiar, cuenta regresiva de los últimos segundos y un deseo al brindar.\n\nLos árboles decoran las plazas centrales de las ciudades: en Ucrania el árbol es símbolo tanto de la Navidad como del Año Nuevo. El principal está en la plaza de Santa Sofía de Kiev. La mañana del 1 de enero los niños van a «sembrar»: esparcen grano por la casa y desean prosperidad. Las fiestas van de Nochebuena al 6 de enero, y en enero Chernivtsí celebra su desfile de Malanka. En Kiev rige el toque de queda de 00:00 a 05:00, así que la noche se pasa en casa.",
     "traditions": [
       {
         "id": "t1",
-        "iconId": "address",
-        "title": "El mensaje del presidente",
-        "text": "En los últimos minutos del año el presidente da su mensaje de Año Nuevo; en 2025 se emitió a las 23:40. Después llegan las campanadas y una copa de champán."
+        "iconId": "feast",
+        "title": "Una fiesta tranquila en familia",
+        "text": "Antes el Año Nuevo se recibía con fuegos artificiales, pero por la guerra están prohibidos. Ahora es una fiesta tranquila: la familia se reúne a la mesa, cuenta los últimos segundos y pide un deseo."
       },
       {
         "id": "t2",
-        "iconId": "feast",
-        "title": "La mesa de fiesta",
-        "text": "La familia se reúne ante una mesa con ensalada olivier, arenque «bajo abrigo de piel», kholodets y mandarinas, platos que arraigaron ya en la época soviética."
+        "iconId": "tree",
+        "title": "El árbol de la plaza de Santa Sofía",
+        "text": "El árbol principal del país está en la plaza de Santa Sofía de Kiev, y otros decoran las plazas centrales de las ciudades. En Ucrania el árbol es símbolo de la Navidad y del Año Nuevo."
       },
       {
         "id": "t3",
-        "iconId": "tree",
-        "title": "El árbol de la plaza de Santa Sofía",
-        "text": "El árbol principal del país está en la plaza de Santa Sofía de Kiev; en 2025 se decoró con motivos de los frescos de la catedral de Santa Sofía, sin eventos masivos. Fuegos artificiales y petardos están prohibidos; se permiten matasuegras y bengalas."
+        "iconId": "door",
+        "title": "La siembra del 1 de enero",
+        "text": "Por la mañana los niños van de casa en casa a «sembrar»: esparcen grano y recitan versos que desean una buena cosecha. A cambio reciben dulces y monedas."
       }
     ],
     "meta": {

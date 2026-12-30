@@ -196,25 +196,25 @@
     "kit": "us-5"
   },
   "UA": {
-    "text": "In Ukraine the New Year is a family holiday around the table: olivier salad, herring under a fur coat, kholodets, tangerines and champagne — dishes that took root back in Soviet times. In the last minutes of the year the president addresses the nation on TV (in 2025 the address aired at 23:40), and glasses are raised and wishes made as the clock strikes midnight.\n\nUnder martial law fireworks and firecrackers are banned and Kyiv has a curfew from 00:00 to 05:00, so people celebrate at home. The country’s main tree stands on Sofiivska Square. Since Christmas moved to 25 December in 2023, the holidays run from Christmas Eve to 6 January, and in January Chernivtsi holds its Malanka parade.",
+    "text": "In Ukraine people see in the New Year at home, with the family. Midnight skies used to light up with fireworks, but because of the war they are banned, and now it is a quiet holiday: a family dinner, the countdown of the last seconds and a wish over clinking glasses.\n\nFestive trees stand on the central squares of the cities: in Ukraine the tree is a symbol of both Christmas and New Year. The main one is on Sofiivska Square in Kyiv. On the morning of 1 January children go sowing: they scatter grain in the house and wish everyone prosperity. The holidays run from Christmas Eve to 6 January, and in January Chernivtsi holds its Malanka parade. Kyiv has a curfew from 00:00 to 05:00, so the night is spent at home.",
     "traditions": [
       {
         "id": "t1",
-        "iconId": "address",
-        "title": "The president’s address",
-        "text": "In the last minutes of the year the president gives a New Year address; in 2025 it aired at 23:40. Then come the midnight chimes and a glass of champagne."
+        "iconId": "feast",
+        "title": "A quiet family holiday",
+        "text": "New Year used to be met with fireworks, but because of the war they are banned. Now it is a quiet holiday: the family gathers at the table, counts down the last seconds and makes a wish."
       },
       {
         "id": "t2",
-        "iconId": "feast",
-        "title": "The festive table",
-        "text": "The family gathers round a table of olivier salad, herring under a fur coat, kholodets and tangerines — dishes that took root back in Soviet times."
+        "iconId": "tree",
+        "title": "The tree on Sofiivska Square",
+        "text": "The country’s main tree stands on Sofiivska Square in Kyiv, and others decorate the central squares of the cities. In Ukraine the tree is a symbol of both Christmas and New Year."
       },
       {
         "id": "t3",
-        "iconId": "tree",
-        "title": "The tree on Sofiivska Square",
-        "text": "The country’s main tree stands on Sofiivska Square in Kyiv; in 2025 it was decorated after the frescoes of St Sophia’s Cathedral, with no mass events. Fireworks and firecrackers are banned; party poppers and sparklers are allowed."
+        "iconId": "door",
+        "title": "Sowing on New Year’s morning",
+        "text": "On the morning of 1 January children go from home to home “sowing”: they scatter grain and recite a rhyme that wishes a rich harvest. In return they get sweets and coins."
       }
     ],
     "meta": {

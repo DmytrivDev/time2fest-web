@@ -196,25 +196,25 @@
     "kit": "us-5"
   },
   "UA": {
-    "text": "En Ukraine, le Nouvel An est une fête de famille autour de la table : salade olivier, hareng « sous manteau de fourrure », kholodets, mandarines et champagne — des plats installés dès l’époque soviétique. Dans les dernières minutes de l’année, le président s’adresse au pays à la télévision (en 2025, à 23 h 40), puis on lève son verre et on fait un vœu aux douze coups de minuit.\n\nSous la loi martiale, feux d’artifice et pétards sont interdits, et Kyiv vit sous couvre-feu de 00 h à 05 h : on fête donc à la maison. Le sapin principal du pays se dresse place Sainte-Sophie. Depuis que Noël a été déplacé au 25 décembre en 2023, les fêtes vont du réveillon de Noël au 6 janvier, et en janvier Tchernivtsi organise son défilé de la Malanka.",
+    "text": "En Ukraine, on accueille le Nouvel An chez soi, en famille. Autrefois, le ciel de minuit s’illuminait de feux d’artifice, mais ils sont interdits à cause de la guerre, et c’est désormais une fête calme : repas de famille, décompte des dernières secondes et vœu en trinquant.\n\nDes sapins décorent les places centrales des villes : en Ukraine, le sapin est un symbole de Noël comme du Nouvel An. Le principal se dresse place Sainte-Sophie, à Kyiv. Le matin du 1er janvier, les enfants viennent « semer » : ils répandent du grain dans la maison et souhaitent la prospérité. Les fêtes vont du réveillon de Noël au 6 janvier, et en janvier Tchernivtsi organise son défilé de la Malanka. Kyiv vit sous couvre-feu de 00 h à 05 h : on passe donc la nuit à la maison.",
     "traditions": [
       {
         "id": "t1",
-        "iconId": "address",
-        "title": "Le discours du président",
-        "text": "Dans les dernières minutes de l’année, le président prononce ses vœux ; en 2025, ils ont été diffusés à 23 h 40. Viennent ensuite les douze coups et une coupe de champagne."
+        "iconId": "feast",
+        "title": "Une fête calme en famille",
+        "text": "Autrefois, on accueillait le Nouvel An avec des feux d’artifice, mais ils sont interdits à cause de la guerre. C’est désormais une fête calme : la famille se réunit à table, compte les dernières secondes et fait un vœu."
       },
       {
         "id": "t2",
-        "iconId": "feast",
-        "title": "La table de fête",
-        "text": "La famille se retrouve autour de la salade olivier, du hareng « sous manteau de fourrure », du kholodets et des mandarines — des plats installés dès l’époque soviétique."
+        "iconId": "tree",
+        "title": "Le sapin de la place Sainte-Sophie",
+        "text": "Le sapin principal du pays se dresse place Sainte-Sophie à Kyiv, et d’autres décorent les places centrales des villes. En Ukraine, le sapin est un symbole de Noël comme du Nouvel An."
       },
       {
         "id": "t3",
-        "iconId": "tree",
-        "title": "Le sapin de la place Sainte-Sophie",
-        "text": "Le sapin principal du pays se dresse place Sainte-Sophie à Kyiv ; en 2025, il était décoré d’après les fresques de la cathédrale Sainte-Sophie, sans rassemblements. Feux d’artifice et pétards sont interdits ; cotillons et cierges magiques sont permis."
+        "iconId": "door",
+        "title": "Les semailles du 1er janvier",
+        "text": "Le matin, les enfants vont de maison en maison pour « semer » : ils répandent du grain en récitant des vers qui souhaitent une bonne récolte. En échange, ils reçoivent des friandises et des pièces."
       }
     ],
     "meta": {
