@@ -10,7 +10,7 @@ const PACKAGE_DIR = fileURLToPath(new URL('../../', import.meta.url));
 export const FIXTURE_SITE = fileURLToPath(new URL('../fixtures/site/', import.meta.url));
 
 type R2Binding = { binding: string; bucket_name: string };
-type EnvBlock = { assets?: Record<string, unknown>; vars?: Record<string, string>; r2_buckets?: R2Binding[] };
+type EnvBlock = { assets?: Record<string, unknown>; vars?: Record<string, string>; r2_buckets?: R2Binding[]; durable_objects?: unknown };
 type RawConfig = { main: string; env: Record<string, EnvBlock> } & Record<string, unknown>;
 
 export type TempConfig = { dir: string; configPath: string; cleanup: () => void };
@@ -23,10 +23,11 @@ export type SiteBucketOption = { env: string; prefix: string };
  * @param tag separates configs written by the same process (default: none).
  * @param siteBucket adds (or replaces) the `SITE_BUCKET` binding and `R2_PREFIX` of that env.
  */
-export function writeTempConfig(originUrl: string, tag = '', siteBucket?: SiteBucketOption): TempConfig {
+export function writeTempConfig(originUrl: string, tag = '', siteBucket?: SiteBucketOption, stats = false): TempConfig {
   const raw = JSON.parse(readFileSync(join(PACKAGE_DIR, 'wrangler.json'), 'utf8')) as RawConfig;
   raw.main = join(PACKAGE_DIR, raw.main);
   for (const env of Object.values(raw.env)) {
+    if (!stats) delete env.durable_objects;
     if (env.assets) env.assets.directory = FIXTURE_SITE;
     if (env.vars && 'ORIGIN_URL' in env.vars) env.vars.ORIGIN_URL = originUrl;
   }

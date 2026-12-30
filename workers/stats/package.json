@@ -1,0 +1,16 @@
+{
+  "name": "@time2fest/stats",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy:rehearsal": "node ../../node_modules/wrangler/bin/wrangler.js deploy --env rehearsal",
+    "deploy:production": "node ../../node_modules/wrangler/bin/wrangler.js deploy --env production"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

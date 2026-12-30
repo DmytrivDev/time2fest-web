@@ -83,6 +83,7 @@
       "triggers": { "crons": ["* * * * *"] },
       "r2_buckets": [{ "binding": "SITE_BUCKET", "bucket_name": "time2fest-rehearsal" }],
       "kv_namespaces": [{ "binding": "SITE_STATE", "id": "9640debafbba4f1299cd2bbdbb5c7f85" }],
+      "durable_objects": { "bindings": [{ "name": "STATS", "class_name": "SiteStats", "script_name": "t2f-stats-rehearsal" }] },
       "vars": {
         "EDGE_ENV": "rehearsal",
         "ORIGIN_URL": "https://o-rehearsal.time2fest.com",
@@ -166,6 +167,7 @@
       "triggers": { "crons": ["* * * * *"] },
       "r2_buckets": [{ "binding": "OPS_BUCKET", "bucket_name": "time2fest-prod-ops" }],
       "kv_namespaces": [{ "binding": "SITE_STATE", "id": "a0598afd8a5b47498ac84d7d8b333151" }],
+      "durable_objects": { "bindings": [{ "name": "STATS", "class_name": "SiteStats", "script_name": "t2f-stats-production" }] },
       "analytics_engine_datasets": [{ "binding": "FUNNEL", "dataset": "t2f_funnel" }],
       "vars": {
         "EDGE_ENV": "production",
