@@ -23,7 +23,8 @@ import { usePassDetails } from '@/components/pass/PassWindow';
 import { OFFER_WINDOW_ID, passGateSpec, passInfoBoardSpec, scheduleGateSpec, type OfferSpecDeps } from './OfferWindows';
 import { getData } from '@/lib/data/load';
 import { formatClock } from '@/lib/i18n/time';
-import { scheduledCountries, scheduleToggleResult } from '@/lib/schedule/countryZone';
+import { eventPlace, scheduledCountries, scheduleToggleResult } from '@/lib/schedule/countryZone';
+import { scheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { showScheduleToast } from '@/components/schedule/toastStore';
 import { SCHEDULE_REPLACE_ID, useScheduleReplace } from '@/components/schedule/scheduleReplace';
 import { ScheduleReplaceContent } from '@/components/schedule/ScheduleWindows';
@@ -43,7 +44,11 @@ export interface PassWindowsApi {
   replaceInSchedule(outIso: string, back?: () => void): void;
 }
 
-const countryName = (iso: string) => getData().countriesByIso.get(iso)?.name.uk ?? iso;
+/** Назва місця графіка для плашки: країна, а в регіону США - його місто. */
+const placeName = (place: string, zoneId: string | undefined) => {
+  const data = getData();
+  return (zoneId ? scheduleCountry(data, place, zoneId, 0)?.name : undefined) ?? data.countriesByIso.get(place)?.name.uk ?? place;
+};
 
 /**
  * Сервер не зберіг графік: `forbidden` — паса немає або його вимкнено (П-ДЗ 5, «Мій графік — функція Новорічного паса» і
@@ -107,7 +112,7 @@ export function useOfferWindows(): PassWindowsApi {
       void profileActions.replaceSchedule(outIso, eventId).then((res) => {
         if (!res.ok) showScheduleFailure(tS, res.error.code, prev);
       });
-      showScheduleToast(tS('toast.replaced', { from: countryName(outIso), to: countryName(event.countryIso) }), prev);
+      showScheduleToast(tS('toast.replaced', { from: placeName(outIso, event.zoneId), to: placeName(eventPlace(eventId) ?? event.countryIso, event.zoneId) }), prev);
       // Передстартовий сайт (пакет 4.15): заміна з вікна поясу не закриває панель — повертаємось до країн цього поясу.
       if (IS_PRELAUNCH_BUILD && back) back();
       else overlay.close(SCHEDULE_REPLACE_ID);
@@ -150,8 +155,7 @@ export function useOfferWindows(): PassWindowsApi {
         void profileActions.toggleSchedule(eventId).then((res) => {
           if (!res.ok) showScheduleFailure(tS, res.error.code, prev);
         });
-        const iso = getData().eventsById.get(eventId)?.countryIso ?? '';
-        showScheduleToast(tS(result === 'added' ? 'toast.added' : 'toast.removed', { country: countryName(iso) }), prev);
+        showScheduleToast(tS(result === 'added' ? 'toast.added' : 'toast.removed', { country: placeName(eventPlace(eventId) ?? '', getData().eventsById.get(eventId)?.zoneId) }), prev);
         return;
       }
       const event = getData().eventsById.get(eventId);

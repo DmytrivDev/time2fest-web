@@ -37,9 +37,9 @@ import { formatClock, utcLabel } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { formatUsd } from '@/lib/offers/format';
 import { useSitePrices } from '@/lib/api/hooks/site';
-import { scheduledCountries, zoneSlotCount } from '@/lib/schedule/countryZone';
+import { eventPlace, scheduledCountries, zoneSlotCount } from '@/lib/schedule/countryZone';
 import { scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
-import { buildSchedulePath } from '@/lib/schedule/schedulePath';
+import { buildSchedulePath, pathCountries } from '@/lib/schedule/schedulePath';
 import { isBeforeNight, scheduleZoneState } from '@/lib/schedule/zoneState';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
 import { RouteShareButtons } from './RouteShare';
@@ -75,9 +75,9 @@ const SLOT_ICON: Record<SlotState, 'broadcast-live' | 'broadcast' | 'clock' | 's
   missed: 'clock',
 };
 
-function stampOf(stamps: readonly Stamp[], zoneId: string, iso: string): Stamp | undefined {
+function stampOf(stamps: readonly Stamp[], zoneId: string, place: string): Stamp | undefined {
   const data = getData();
-  return stamps.find((st) => st.countryIso === iso && data.eventsById.get(st.eventId)?.zoneId === zoneId);
+  return stamps.find((st) => eventPlace(st.eventId, data) === place && data.eventsById.get(st.eventId)?.zoneId === zoneId);
 }
 
 export function SchedulePage() {
@@ -108,7 +108,7 @@ export function SchedulePage() {
       const state: ZoneState = scheduleZoneState(now, z, data.zones);
       const past = state === 'past';
       const inSched = scheduledCountries(schedule, z.id, data);
-      const stamped = past ? stamps.filter((st) => data.eventsById.get(st.eventId)?.zoneId === z.id).map((st) => st.countryIso) : [];
+      const stamped = past ? stamps.filter((st) => data.eventsById.get(st.eventId)?.zoneId === z.id).map((st) => eventPlace(st.eventId, data) ?? st.countryIso) : [];
       const isos = [...new Set([...inSched, ...stamped])];
       const items = isos
         .map((iso) => {
@@ -133,7 +133,7 @@ export function SchedulePage() {
   const pastWith = pastAll.filter((z) => z.items.length > 0);
   const pastRest = pastAll.filter((z) => z.items.length === 0);
 
-  const countryCount = zones.reduce((n, z) => n + (z.state === 'past' ? 0 : z.items.length), 0);
+  const countryCount = zones.reduce((n, z) => n + (z.state === 'past' ? 0 : new Set(z.items.map((x) => x.c.iso)).size), 0);
   const zoneCount = zones.filter((z) => z.state !== 'past' && z.items.length > 0).length;
 
   const path = useMemo(() => buildSchedulePath(stamps, schedule, data, now), [stamps, schedule, data, now]);
@@ -176,7 +176,7 @@ export function SchedulePage() {
 
   const slotLabel = (it: SlotItem) =>
     it.c.byStatus && it.state !== 'stamp' && it.state !== 'missed'
-      ? broadcast.of(it.c.iso, it.c.zoneId).text
+      ? it.c.unconfirmed ? broadcast.status('tbc') : broadcast.of(it.c.iso, it.c.zoneId).text
       : it.c.quiet && it.state !== 'stamp' && it.state !== 'missed'
       ? broadcast.status(it.c.quiet)
       : it.state === 'live'
@@ -208,7 +208,7 @@ export function SchedulePage() {
     const rings = (
       <span className={s.rings} aria-hidden="true">
         {z.items.map((it) => (
-          <span key={it.c.iso} className={s.ring} data-state={it.state}>
+          <span key={it.c.key} className={s.ring} data-state={it.state}>
             <Flag code={it.c.flagCode} diameter={22} decorative />
           </span>
         ))}
@@ -252,7 +252,7 @@ export function SchedulePage() {
             <div className={s.bodyInner} inert={!isOpen}>
           <ul id={panelId} className={s.slots} style={{ '--cols': cols } as CSSProperties}>
             {z.items.map((it) => (
-              <li key={it.c.iso} className={cn(s.slot, it.state === 'stamp' && s.slotGold, it.state === 'missed' && s.slotMissed)} data-slot={it.c.iso}>
+              <li key={it.c.key} className={cn(s.slot, it.state === 'stamp' && s.slotGold, it.state === 'missed' && s.slotMissed)} data-slot={it.c.key}>
                 <NextLink href={it.c.href} className={cn('t2f-focus', s.slotLink)}>
                   <span className={s.slotName}>
                     <Flag code={it.c.flagCode} diameter={22} decorative />
@@ -265,7 +265,7 @@ export function SchedulePage() {
                   </span>
                 </NextLink>
                 {!past && replacingZone === z.id ? (
-                  <button type="button" onClick={() => passWindows.replaceInSchedule(it.c.iso)} className={cn('t2f-focus t2f-press', s.slotReplace)}>
+                  <button type="button" onClick={() => passWindows.replaceInSchedule(it.c.key)} className={cn('t2f-focus t2f-press', s.slotReplace)}>
                     <Icon name="swap" size={14} />
                     {t('replace')}
                   </button>
@@ -333,7 +333,7 @@ export function SchedulePage() {
           <span className={s.pathCounts}>
             {met.length || planned.length
               ? hasPass
-                ? t('path.counts', { met: new Set(met.map((p) => p.flagCode)).size, planned: planned.length })
+                ? t('path.counts', { met: new Set(met.map((p) => p.flagCode)).size, planned: pathCountries(planned) })
                 : t('path.countsMet', { met: new Set(met.map((p) => p.flagCode)).size })
               : t('path.empty')}
           </span>

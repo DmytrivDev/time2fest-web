@@ -13,7 +13,7 @@ import zonemap from '@/data/zonemap.json';
 import { getData } from '@/lib/data/load';
 import type { ZoneMapGeometry } from '@/lib/map/model';
 import { summarySvg } from '@/lib/passport/summaryImage';
-import { scheduledCountries, zoneCountryIsos } from '@/lib/schedule/countryZone';
+import { placeIso, scheduledCountries, zoneCountryIsos as zonePlaces } from '@/lib/schedule/countryZone';
 import { ROUTE_BG_SRC, intersects, routeLayout, routeSvg, type Box, type RouteImageText, type RouteLayout, type RouteSlot } from '@/lib/schedule/routeImage';
 import { buildSchedulePath } from '@/lib/schedule/schedulePath';
 import { sharedRouteOf, shareIdFromPath } from '@/lib/schedule/sharedRoute';
@@ -26,6 +26,9 @@ const read = (p: string) => readFileSync(join(process.cwd(), p));
 const geometry = zonemap as unknown as ZoneMapGeometry;
 /** Для розкладу мапі потрібні лише пропорції; точки маршруту на розклад не впливають. */
 const MAP = { geometry, zoneStates: {}, visited: [], points: [] };
+
+/** Країни поясу (регіони США - одна країна, один прапор). */
+const zoneCountryIsos = (zoneId: string, d = data) => [...new Set(zonePlaces(zoneId, d).map(placeIso))];
 
 /** Пояси за північчю з кодами прапорів їхніх країн (до 4 — стільки вміщує слот). */
 const ZONES = [...data.zones]

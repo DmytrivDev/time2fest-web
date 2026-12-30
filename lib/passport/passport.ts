@@ -15,7 +15,7 @@ import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import { countryHref } from '@/lib/live/countryHref';
 import { isRateableEvent } from '@time2fest/rules/rating';
 import { stampPlace } from '@/lib/stamp/stampPlace';
-import { scheduledCountries, zoneCountryIsos } from '@/lib/schedule/countryZone';
+import { placeIso, scheduledCountries, zoneCountryIsos } from '@/lib/schedule/countryZone';
 import { GROUP_ORDER, scheduleCountry, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 
 export const CONTINENTS = ['europe', 'asia', 'africa', 'northAmerica', 'southAmerica', 'oceania'] as const;
@@ -130,7 +130,7 @@ export function nextStamp(data: Dataset, schedule: readonly string[], now: Ms): 
     const c = scheduleCountry(data, mine, zone.id, now);
     if (c) return { kind: 'schedule', country: c, midnightMs: zone.midnightMs };
   }
-  const all = zoneCountryIsos(zone.id, data)
+  const all = [...new Set(zoneCountryIsos(zone.id, data).map(placeIso))]
     .map((iso) => scheduleCountry(data, iso, zone.id, now))
     .filter((c): c is ScheduleCountry => c !== null)
     .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || b.popularity - a.popularity);
@@ -141,7 +141,7 @@ export function nextStamp(data: Dataset, schedule: readonly string[], now: Ms): 
 export function nextMidnightOfContinent(data: Dataset, continent: Continent, now: Ms): Ms | null {
   const zones = [...data.zones].filter((z) => z.midnightMs > now).sort((a, b) => a.midnightMs - b.midnightMs);
   for (const z of zones) {
-    if (zoneCountryIsos(z.id, data).some((iso) => continentOf(iso, z.offsetMinutes) === continent)) return z.midnightMs;
+    if (zoneCountryIsos(z.id, data).some((place) => continentOf(placeIso(place), z.offsetMinutes) === continent)) return z.midnightMs;
   }
   return null;
 }

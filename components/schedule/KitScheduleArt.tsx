@@ -6,13 +6,15 @@
  * трансляція — мініатюра, як і досі. Демо — як було (нічого не ставить).
  */
 import { useEffect } from 'react';
-import { kitArt, zoneKitScene } from '@/components/player/KitArt';
+import { eventKitScene, kitArt, zoneKitScene } from '@/components/player/KitArt';
 import { getData } from '@/lib/data/load';
 import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import type { ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { setScheduleArt } from './scheduleArt';
 
 export function kitScheduleArt(c: ScheduleCountry) {
+  // Регіон США - власна сцена регіону (Маямі, Сіетл), країна - сцена поясу.
+  if (c.key !== c.iso) return kitArt(eventKitScene(c.eventId));
   const zoneId = getData().eventsById.get(c.eventId)?.zoneId;
   return kitArt(zoneId ? zoneKitScene(c.iso, zoneId) : undefined);
 }

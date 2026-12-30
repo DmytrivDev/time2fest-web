@@ -1,13 +1,16 @@
 /**
  * SPEC-11 W23 — server wrapper over the shared schedule rule (`@time2fest/rules/schedule`, AC-37). Pure.
  * `scheduleCatalogFrom(stored)` turns the stored catalog into the rule's catalog: events (hidden ones flagged) and the
- * countries of a zone (from the cities of the zone). Memoized per stored object; the service caches the read itself.
+ * places of a zone (from its cities: a country, or a region of the USA; the region of an event is its city's). Memoized per stored object; the service caches the read itself.
  */
 import {
   countryZoneEvents,
+  isPlace,
   mergeSchedules,
+  placeKey,
   replaceCountryZone,
   scheduleToggleResult,
+  settleSchedule,
   toggleCountryZone,
   validateScheduleIds,
   ZONE_SLOT_LIMIT,
@@ -18,9 +21,12 @@ import {
 export type { ScheduleCatalog, ScheduleEvent, ScheduleToggle } from '@time2fest/rules/schedule';
 export {
   countryZoneEvents,
+  isPlace,
   mergeSchedules,
+  placeKey,
   replaceCountryZone,
   scheduleToggleResult,
+  settleSchedule,
   toggleCountryZone,
   validateScheduleIds,
   ZONE_SLOT_LIMIT,
@@ -53,17 +59,20 @@ const memo = new WeakMap<ScheduleCatalogSource, ScheduleCatalog>();
 export function scheduleCatalogFrom(stored: ScheduleCatalogSource): ScheduleCatalog {
   const hit = memo.get(stored);
   if (hit !== undefined) return hit;
+  const regions = new Map<unknown, string>();
+  for (const c of stored.cities) if (typeof c.regionId === 'string' && c.regionId !== '') regions.set(c.cityId, c.regionId);
   const events: ScheduleEvent[] = [];
   for (const e of stored.events) {
     if (typeof e.eventId !== 'string' || typeof e.zoneId !== 'string' || typeof e.countryIso !== 'string') continue;
-    events.push({ eventId: e.eventId, zoneId: e.zoneId, countryIso: e.countryIso, ...(e.hidden === true ? { hidden: true } : {}) });
+    const regionId = e.cityId === undefined ? undefined : regions.get(e.cityId);
+    events.push({ eventId: e.eventId, zoneId: e.zoneId, countryIso: e.countryIso, ...(regionId ? { regionId } : {}), ...(e.hidden === true ? { hidden: true } : {}) });
   }
   const zones = new Map<string, Set<string>>();
   for (const c of stored.cities) {
     if (typeof c.zoneId !== 'string' || typeof c.countryIso !== 'string') continue;
     let s = zones.get(c.zoneId);
     if (s === undefined) zones.set(c.zoneId, (s = new Set()));
-    s.add(c.countryIso);
+    s.add(placeKey({ countryIso: c.countryIso, regionId: regions.get(c.cityId) }));
   }
   const built: ScheduleCatalog = { events, zoneCountryIsos: (zoneId) => [...(zones.get(zoneId) ?? [])] };
   memo.set(stored, built);

@@ -45,7 +45,7 @@ export function ScheduleCountryCard({
   const art = useScheduleArt();
   const broadcast = useBroadcastLabel();
   const label = c.byStatus
-    ? broadcast.of(c.iso, c.zoneId).text
+    ? c.unconfirmed ? broadcast.status('tbc') : broadcast.of(c.iso, c.zoneId).text
     : c.quiet
     ? broadcast.status(c.quiet)
     : c.group === 'live' && c.row
@@ -96,7 +96,7 @@ export function ScheduleCountryCard({
   );
   if (adding) {
     return (
-      <li className={s.pickCard} data-schedule-country={c.iso} data-group={c.group}>
+      <li className={s.pickCard} data-schedule-country={c.key} data-group={c.group}>
         <NextLink href={c.href} className={cn('t2f-focus t2f-transition', s.pickMain, sc.cardLink)}>
           {main}
         </NextLink>
@@ -128,7 +128,7 @@ export function ScheduleCountryCard({
     </button>
   );
   return (
-    <li className={cn(s.pickCard, inSchedule && s.pickCardOn)} data-schedule-country={c.iso} data-group={c.group}>
+    <li className={cn(s.pickCard, inSchedule && s.pickCardOn)} data-schedule-country={c.key} data-group={c.group}>
       {why ? <Tooltip content={why}>{card}</Tooltip> : card}
     </li>
   );

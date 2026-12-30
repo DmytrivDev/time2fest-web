@@ -51,6 +51,8 @@ describe('profile wire schemas', () => {
     expect(scheduleToggleBody.safeParse({ eventId: 'e1' }).success).toBe(true);
     expect(scheduleToggleBody.safeParse({}).success).toBe(false);
     expect(scheduleReplaceBody.safeParse({ outIso: 'PL', eventId: 'e1' }).success).toBe(true);
+    expect(scheduleReplaceBody.safeParse({ outIso: 'US@southeast', eventId: 'e1' }).success).toBe(true);
+    expect(scheduleReplaceBody.safeParse({ outIso: 'US@', eventId: 'e1' }).success).toBe(false);
     expect(scheduleReplaceBody.safeParse({ outIso: 'PL' }).success).toBe(false);
   });
   it('email and nick bodies', () => {

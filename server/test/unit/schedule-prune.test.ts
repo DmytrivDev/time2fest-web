@@ -1,5 +1,5 @@
 // SPEC-24 W20 (AC-32, AC-35): a stored schedule drops ids of events the catalog no longer has, on read and before
-// the write; the ≤4-countries rule counts countries, so two US events of one zone count once.
+// the write; a US region is a place of its own (owner decision 2026-12-30).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,28 +63,33 @@ describe('stored schedule pruning (AC-35)', () => {
   });
 });
 
-describe('US events of one zone count one country (AC-32)', () => {
-  it('New York, Boston and Miami are one country of utc-0500; a fifth country is refused', () => {
-    const us = ['new-york', 'boston', 'miami'].map(eventOf);
-    expect(new Set(us.map((id) => cat.events.find((e) => e.eventId === id)?.zoneId))).toEqual(new Set(['utc-0500']));
-    // Three other countries of the zone plus the US = the limit of four.
-    const others = [...new Set(cat.zoneCountryIsos('utc-0500'))].filter((iso) => iso !== 'US').slice(0, ZONE_SLOT_LIMIT - 1);
-    const otherEvents = others.map((iso) => String(cat.events.find((e) => e.zoneId === 'utc-0500' && e.countryIso === iso && !e.hidden)?.eventId));
-    const list = [...us, ...otherEvents];
-    expect(new Set(list.map((id) => cat.events.find((e) => e.eventId === id)?.countryIso)).size).toBe(ZONE_SLOT_LIMIT);
-    // Another US event of the same zone is the same country: not "full".
-    expect(scheduleToggleResult(list, eventOf('detroit'), cat)).not.toBe('full');
-    const fifth = [...new Set(cat.zoneCountryIsos('utc-0500'))].find((iso) => iso !== 'US' && !others.includes(iso));
-    const fifthEvent = String(cat.events.find((e) => e.zoneId === 'utc-0500' && e.countryIso === fifth)?.eventId);
-    expect(scheduleToggleResult(list, fifthEvent, cat)).toBe('full');
+describe('US regions are separate places of the schedule (owner decision 2026-12-30)', () => {
+  const others = [...new Set(cat.zoneCountryIsos('utc-0500'))].filter((key) => !key.startsWith('US')).slice(0, ZONE_SLOT_LIMIT - 1);
+  const otherEvents = others.map((iso) => String(cat.events.find((e) => e.zoneId === 'utc-0500' && e.countryIso === iso && !e.hidden)?.eventId));
+
+  it('a region takes its own slot; the fifth place of the zone is refused', () => {
+    const list = [eventOf('miami'), ...otherEvents];
+    expect(scheduleToggleResult(list, eventOf('miami'), cat)).toBe('removed');
+    expect(scheduleToggleResult(list, eventOf('boston'), cat)).toBe('full');
+    expect(scheduleToggleResult(list.slice(0, 2), eventOf('boston'), cat)).toBe('added');
   });
 
-  it('PUT with all US events of a zone and three other countries is accepted', async () => {
+  it('an old list (all US regions at once with three countries) is accepted and keeps the first region', async () => {
     const us = cat.events.filter((e) => e.zoneId === 'utc-0500' && e.countryIso === 'US').map((e) => e.eventId);
     expect(us.length).toBeGreaterThanOrEqual(5);
-    const others = [...new Set(cat.zoneCountryIsos('utc-0500'))].filter((iso) => iso !== 'US').slice(0, ZONE_SLOT_LIMIT - 1);
-    const otherEvents = others.map((iso) => String(cat.events.find((e) => e.zoneId === 'utc-0500' && e.countryIso === iso && !e.hidden)?.eventId));
-    const { svc } = service([]);
+    const { svc, schedule } = service([]);
     expect(await svc.set('s1', 'd1', [...us, ...otherEvents])).toMatchObject({ ok: true });
+    expect(schedule()).toEqual([us[0], ...otherEvents]);
+  });
+
+  it('replace: a region by its key, the whole country by its ISO', async () => {
+    const list = [eventOf('new-york'), eventOf('miami')];
+    const a = service(list);
+    expect(await a.svc.replace('s1', 'd1', 'US@southeast', eventOf('boston'))).toMatchObject({ ok: true });
+    expect(a.schedule()).toEqual([eventOf('new-york'), eventOf('boston')]);
+    const b = service(list);
+    expect(await b.svc.replace('s1', 'd1', 'US', otherEvents[0]!)).toMatchObject({ ok: true });
+    expect(b.schedule()).toEqual([otherEvents[0]]);
+    expect(await service(list).svc.replace('s1', 'd1', 'US@great-lakes', eventOf('boston'))).toMatchObject({ ok: false });
   });
 });

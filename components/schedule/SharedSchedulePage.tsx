@@ -26,7 +26,7 @@ import { getData } from '@/lib/data/load';
 import { formatClock } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
 import { scheduleZoneState } from '@/lib/schedule/zoneState';
-import { buildSchedulePath } from '@/lib/schedule/schedulePath';
+import { buildSchedulePath, pathCountries } from '@/lib/schedule/schedulePath';
 import { fetchSharedSchedule } from '@/lib/api/hooks/scheduleShare';
 import { shareIdFromPath, sharedRouteOf, type SharedRoute } from '@/lib/schedule/sharedRoute';
 import { useNow, useTimeReady } from '@/lib/time/TimeProvider';
@@ -111,7 +111,7 @@ export function SharedSchedulePage() {
   const zoneStates = useMemo(() => Object.fromEntries(data.zones.map((z) => [z.id, scheduleZoneState(now, z, data.zones)])), [data, now]);
   // Шлях будується лише з поясів, що не минули (як «у графіку» на «Моєму графіку»): точка — країна в поясі.
   const planned = path;
-  const countries = path.length;
+  const countries = pathCountries(path);
   const hubs = planned.filter((p) => !p.hubOf);
   const routeLine = routeCities(hubs, 3).met.join(' → ');
   const nextHub = hubs.find((p) => p.midnightMs >= now);

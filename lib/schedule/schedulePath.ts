@@ -10,7 +10,7 @@ import type { Dataset, Ms, Stamp } from '@/lib/data/types';
 import type { PathPoint } from '@/lib/chat/authorPath';
 import { mainStampEventId } from '@/lib/stamp/mainStamp';
 import { isZonePast } from '@time2fest/rules/time';
-import { scheduledCountries } from './countryZone';
+import { eventPlace, scheduledCountries } from './countryZone';
 import { scheduleZoneState } from './zoneState';
 
 function point(data: Dataset, eventId: string, planned: boolean, extra: Partial<PathPoint> = {}): PathPoint | null {
@@ -29,6 +29,11 @@ function point(data: Dataset, eventId: string, planned: boolean, extra: Partial<
     planned,
     ...extra,
   };
+}
+
+/** Скільки країн на шляху: країна в кожній півночі - раз (кілька регіонів США - одна країна). */
+export function pathCountries(points: readonly PathPoint[]): number {
+  return new Set(points.map((p) => `${p.midnightMs}:${p.flagCode}`)).size;
 }
 
 export function buildSchedulePath(stamps: readonly Stamp[], schedule: readonly string[], data: Dataset, now: Ms): PathPoint[] {
@@ -51,7 +56,7 @@ export function buildSchedulePath(stamps: readonly Stamp[], schedule: readonly s
     }
   }
   // У графіку: пояси, що ще не минули.
-  const stampedCountry = new Set(stamps.map((s) => `${data.eventsById.get(s.eventId)?.zoneId}:${s.countryIso}`));
+  const stampedCountry = new Set(stamps.map((s) => `${data.eventsById.get(s.eventId)?.zoneId}:${eventPlace(s.eventId, data) ?? s.countryIso}`));
   for (const zone of data.zones) {
     if (isZonePast(now, zone.midnightMs)) continue;
     const isos = scheduledCountries(schedule, zone.id, data).filter((iso) => !stampedCountry.has(`${zone.id}:${iso}`));
@@ -61,7 +66,7 @@ export function buildSchedulePath(stamps: readonly Stamp[], schedule: readonly s
     for (const iso of isos) {
       const eventId = schedule.find((id) => {
         const e = data.eventsById.get(id);
-        return e?.zoneId === zone.id && e.countryIso === iso;
+        return e?.zoneId === zone.id && eventPlace(id, data) === iso;
       });
       if (!eventId) continue;
       const p = point(data, eventId, true, { ...(hub ? { hubOf: hub } : {}), ...(live && !hub ? { current: true } : {}) });

@@ -1,5 +1,7 @@
 /**
  * Графік — це країни (рішення власника 2026-11-04, дошка `Desk-Schedule-Countries`): один запис = країна в її поясі.
+ * Де країна поділена на регіони (США), запис - регіон у поясі: «Лос-Анджелес, Каліфорнія й Невада», «Маямі, Південний
+ * Схід» (рішення власника 2026-12-30). Ключ місця - `FR` або `US@southeast` (`placeKey`).
  * Кілька подій тієї самої країни в тому самому поясі (Сідней і Мельбурн, Лос-Анджелес і Лас-Вегас) додаються й прибираються
  * разом: додали одну — у графіку всі, тож календарик на будь-якій із них (і на картці країни) показує один стан.
  *
@@ -15,23 +17,36 @@ import * as rule from '@time2fest/rules/schedule';
 import type { ScheduleCatalog, ScheduleToggle } from '@time2fest/rules/schedule';
 
 export type { ScheduleToggle };
+export { placeIso, placeKey } from '@time2fest/rules/schedule';
 
 /** Скільки країн поясу можна мати в графіку щонайбільше. */
 export const ZONE_SLOT_LIMIT = rule.ZONE_SLOT_LIMIT;
 
 const catalogs = new WeakMap<Dataset, ScheduleCatalog>();
-/** Каталог правила з набору даних сайту (події; країни поясу — за містами поясу). Один на набір даних. */
+/** Ключ місця графіка для події (регіон - за її містом); невідома подія - `undefined`. */
+export function eventPlace(eventId: string, data: Dataset = getData()): string | undefined {
+  const e = data.eventsById.get(eventId);
+  return e ? rule.placeKey({ countryIso: e.countryIso, regionId: data.citiesById.get(e.cityId)?.regionId }) : undefined;
+}
+
+/** Каталог правила з набору даних сайту (події; місця поясу — за містами поясу). Один на набір даних. */
 function catalogOf(data: Dataset): ScheduleCatalog {
   let cat = catalogs.get(data);
   if (!cat) {
     const zoneCountries = new Map<string, string[]>();
+    const regions = new Map<string, string>();
     for (const c of data.cities) {
+      if (c.regionId) regions.set(c.id, c.regionId);
+      const key = rule.placeKey(c);
       const list = zoneCountries.get(c.zoneId);
-      if (!list) zoneCountries.set(c.zoneId, [c.countryIso]);
-      else if (!list.includes(c.countryIso)) list.push(c.countryIso);
+      if (!list) zoneCountries.set(c.zoneId, [key]);
+      else if (!list.includes(key)) list.push(key);
     }
     cat = {
-      events: data.events.map((e) => ({ eventId: e.id, zoneId: e.zoneId, countryIso: e.countryIso })),
+      events: data.events.map((e) => {
+        const regionId = regions.get(e.cityId);
+        return { eventId: e.id, zoneId: e.zoneId, countryIso: e.countryIso, ...(regionId ? { regionId } : {}) };
+      }),
       zoneCountryIsos: (zoneId) => zoneCountries.get(zoneId) ?? [],
     };
     catalogs.set(data, cat);
@@ -44,7 +59,7 @@ export function countryZoneEvents(eventId: string, data: Dataset = getData()): s
   return rule.countryZoneEvents(eventId, catalogOf(data));
 }
 
-/** Країни поясу (за містами поясу, як у списку «Країни й міста»). */
+/** Місця поясу: країни й регіони США (за містами поясу, як у списку «Країни й міста»). */
 export function zoneCountryIsos(zoneId: string, data: Dataset = getData()): string[] {
   return [...catalogOf(data).zoneCountryIsos(zoneId)];
 }
@@ -54,7 +69,7 @@ export function zoneSlotCount(zoneId: string, data: Dataset = getData()): number
   return rule.zoneSlotCount(zoneId, catalogOf(data));
 }
 
-/** Країни поясу в графіку — у порядку додавання (за першою подією країни в масиві графіка). */
+/** Місця поясу в графіку (`placeKey`) — у порядку додавання (за першою подією країни в масиві графіка). */
 export function scheduledCountries(schedule: readonly string[], zoneId: string, data: Dataset = getData()): string[] {
   return rule.scheduledCountries(schedule, zoneId, catalogOf(data));
 }

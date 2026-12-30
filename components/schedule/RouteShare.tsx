@@ -22,7 +22,7 @@ import type { Dataset } from '@/lib/data/types';
 import { loadRoundFlags } from '@/lib/flags/roundFlags';
 import type { ZoneMapGeometry } from '@/lib/map/model';
 import type { ShareRatio } from '@/lib/offers/shareImage';
-import { scheduledCountries } from '@/lib/schedule/countryZone';
+import { placeIso, scheduledCountries } from '@/lib/schedule/countryZone';
 import { ROUTE_BG_SRC, routeSvg, type RouteSlot } from '@/lib/schedule/routeImage';
 import { formatClock } from '@/lib/i18n/time';
 import { viewerCityLabel } from '@/lib/i18n/zoneCity';
@@ -38,7 +38,7 @@ export function routeSlots(schedule: readonly string[], data: Dataset): RouteSlo
     .sort((a, b) => a.midnightMs - b.midnightMs)
     .map((z) => ({
       zoneId: z.id,
-      flagCodes: scheduledCountries(schedule, z.id, data).map((iso) => data.countriesByIso.get(iso)?.flagCode ?? iso.toLowerCase()),
+      flagCodes: [...new Set(scheduledCountries(schedule, z.id, data).map(placeIso))].map((iso) => data.countriesByIso.get(iso)?.flagCode ?? iso.toLowerCase()),
     }))
     .filter((x) => x.flagCodes.length > 0);
 }

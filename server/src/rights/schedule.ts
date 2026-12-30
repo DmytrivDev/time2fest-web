@@ -7,8 +7,11 @@
  */
 import type { ApiError } from '@time2fest/contracts';
 import {
+  isPlace,
+  placeKey,
   replaceCountryZone,
   scheduleToggleResult,
+  settleSchedule,
   toggleCountryZone,
   validateScheduleIds,
   ZONE_SLOT_LIMIT,
@@ -40,7 +43,7 @@ const refuse = (code: ApiError['code'], reason?: string): { ok: false; error: Ap
 const INVALID = refuse('validation', 'invalid-input');
 const FULL = refuse('conflict', 'schedule-full');
 
-/** The countries a list holds in each zone are within the zone's slots (PUT, AC-39). */
+/** The places a list holds in each zone are within the zone's slots (PUT, AC-39). */
 function fits(ids: readonly string[], cat: ScheduleCatalog): boolean {
   const byId = new Map(cat.events.map((e) => [e.eventId, e]));
   const perZone = new Map<string, Set<string>>();
@@ -49,7 +52,7 @@ function fits(ids: readonly string[], cat: ScheduleCatalog): boolean {
     if (e === undefined) continue;
     let s = perZone.get(e.zoneId);
     if (s === undefined) perZone.set(e.zoneId, (s = new Set()));
-    s.add(e.countryIso);
+    s.add(placeKey(e));
   }
   for (const [zoneId, countries] of perZone) {
     if (countries.size > Math.min(ZONE_SLOT_LIMIT, new Set(cat.zoneCountryIsos(zoneId)).size)) return false;
@@ -92,7 +95,7 @@ export function createScheduleService(deps: ScheduleServiceDeps): ScheduleServic
       ids.length > SCHEDULE_MAX_IDS
         ? Promise.resolve(INVALID)
         : change(subject, device, (cat) => validateScheduleIds(ids, cat), (_cur, cat) => {
-            const list = [...new Set(ids)];
+            const list = settleSchedule([...new Set(ids)], cat);
             return fits(list, cat) ? list : FULL;
           }),
 
@@ -104,7 +107,7 @@ export function createScheduleService(deps: ScheduleServiceDeps): ScheduleServic
     replace: (subject, device, outIso, eventId) =>
       change(subject, device, (cat) => validateScheduleIds([eventId], cat), (cur, cat) => {
         const zone = cat.events.find((e) => e.eventId === eventId)?.zoneId;
-        const out = new Set(cat.events.filter((e) => e.zoneId === zone && e.countryIso === outIso).map((e) => e.eventId));
+        const out = new Set(cat.events.filter((e) => e.zoneId === zone && isPlace(e, outIso)).map((e) => e.eventId));
         if (!cur.some((id) => out.has(id))) return INVALID;
         return replaceCountryZone(cur, outIso, eventId, cat);
       }),

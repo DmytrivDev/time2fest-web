@@ -195,6 +195,7 @@ function Body({ iso, pageSlug }: { iso: string; pageSlug: string | null }) {
           {!after ? (
             <CountryActions
               iso={iso}
+              regionId={page.regionId}
               zoneId={zone.id}
               midnightMs={zone.midnightMs}
               title={zoneStory ? `${pageTitle} · ${country.name.uk}` : country.name.uk}

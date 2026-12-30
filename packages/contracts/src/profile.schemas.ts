@@ -54,7 +54,8 @@ export type ProfilePatchBody = z.infer<typeof profilePatchBody>;
 
 export const scheduleBody = z.object({ eventIds }).strict();
 export const scheduleToggleBody = z.object({ eventId }).strict();
-export const scheduleReplaceBody = z.object({ outIso: z.string().regex(/^[A-Z]{2}$/), eventId }).strict();
+/** `outIso` - місце графіка, яке поступається: країна (`PL`) чи її регіон (`US@southeast`). */
+export const scheduleReplaceBody = z.object({ outIso: z.string().regex(/^[A-Z]{2}(@[a-z0-9-]{1,40})?$/), eventId }).strict();
 export const emailChangeBody = z.object({ email }).strict();
 export const emailVerifyBody = z.object({ code: z.string().regex(/^\d{6}$/) }).strict();
 export const googleLinkBody = z.object({ returnPath: z.string().min(1).max(512) }).strict();

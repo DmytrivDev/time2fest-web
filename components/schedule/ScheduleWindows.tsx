@@ -18,7 +18,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { getData } from '@/lib/data/load';
 import { formatClock } from '@/lib/i18n/time';
 import { fold, getSearchIndex, matchesCityName, matchesCountryName } from '@/lib/search/countrySearch';
-import { scheduledCountries, zoneCountryIsos, zoneSlotCount } from '@/lib/schedule/countryZone';
+import { eventPlace, scheduledCountries, zoneCountryIsos, zoneSlotCount } from '@/lib/schedule/countryZone';
 import { GROUP_ORDER, scheduleCountry, type CountryGroup, type ScheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { useNow } from '@/lib/time/TimeProvider';
 import { useBroadcastLabel } from '@/components/prelaunch/useBroadcastLabel';
@@ -42,13 +42,9 @@ export function useZoneCountries(zoneId: string): ScheduleCountry[] {
   }, [zoneId, now]);
 }
 
-/** Чи країна поясу в графіку. */
-export function countryInSchedule(schedule: readonly string[], zoneId: string, iso: string): boolean {
-  const data = getData();
-  return schedule.some((id) => {
-    const e = data.eventsById.get(id);
-    return !!e && e.zoneId === zoneId && e.countryIso === iso;
-  });
+/** Чи місце поясу (країна, регіон США) в графіку. */
+export function countryInSchedule(schedule: readonly string[], zoneId: string, place: string): boolean {
+  return scheduledCountries(schedule, zoneId).includes(place);
 }
 
 /** Підзаголовок вікна поясу: «У графіку 2 з 4 · натисни на країну, щоб додати чи прибрати» (оновлюється разом із графіком). */
@@ -68,11 +64,11 @@ export function ZoneCountriesPanel({ zoneId, onToggle }: { zoneId: string; onTog
   // Пошук усіма мовами сайту (рішення 2026-11-09): назва країни uk/en/es/fr, місто чи пам’ятка — і латиницею.
   const q = fold(query);
   const shown = q
-    ? countries.filter((c) => matchesCountryName(c.iso, c.name, q) || matchesCityName(getSearchIndex(getData()), c.place, q))
+    ? countries.filter((c) => matchesCountryName(c.iso, c.countryName, q) || matchesCityName(getSearchIndex(getData()), c.city, q) || fold(c.place).includes(q))
     : countries;
   const groups = GROUP_ORDER.map((g) => ({
     g,
-    items: shown.filter((c) => c.group === g).sort((a, b) => a.name.localeCompare(b.name, SITE_LOCALE)),
+    items: shown.filter((c) => c.group === g).sort((a, b) => a.countryName.localeCompare(b.countryName, SITE_LOCALE)),
   })).filter((x) => x.items.length > 0);
   const closed = countries[0] ? scheduleClosed(countries[0].midnightMs, now) : null;
   const broadcast = useBroadcastLabel();
@@ -117,9 +113,9 @@ export function ZoneCountriesPanel({ zoneId, onToggle }: { zoneId: string; onTog
           <ul className={s.cards}>
             {items.map((c) => (
               <ScheduleCountryCard
-                key={c.iso}
+                key={c.key}
                 c={c}
-                inSchedule={countryInSchedule(schedule, zoneId, c.iso)}
+                inSchedule={countryInSchedule(schedule, zoneId, c.key)}
                 closed={closed}
                 onToggle={() => onToggle(c.eventId)}
               />
@@ -150,14 +146,14 @@ export function ScheduleReplaceContent({
   const zoneId = event?.zoneId ?? '';
   const schedule = useSchedule();
   const countries = useZoneCountries(zoneId);
-  const adding = countries.find((c) => c.iso === event?.countryIso);
+  const adding = countries.find((c) => c.key === eventPlace(eventId));
   const inZone = scheduledCountries(schedule, zoneId)
-    .map((iso) => countries.find((c) => c.iso === iso))
+    .map((iso) => countries.find((c) => c.key === iso))
     .filter((c): c is ScheduleCountry => !!c);
   const broadcast = useBroadcastLabel();
   const stateOf = (c: ScheduleCountry) =>
     IS_PRELAUNCH_BUILD || c.byStatus
-      ? broadcast.of(c.iso, c.zoneId).text
+      ? c.unconfirmed ? broadcast.status('tbc') : broadcast.of(c.iso, c.zoneId).text
       : c.group === 'live' ? tZone('live') : c.group === 'main' ? tType('main') : c.group === 'webcam' ? tType('webcam') : tType('countdownOnly');
   return (
     <div className={s.panel} data-schedule-replace={eventId}>
@@ -174,7 +170,7 @@ export function ScheduleReplaceContent({
       </p>
       <ul className={s.replaceList}>
         {inZone.map((c) => (
-          <li key={c.iso} className={s.replaceRow} data-replace-country={c.iso}>
+          <li key={c.key} className={s.replaceRow} data-replace-country={c.key}>
             <Flag code={c.flagCode} diameter={22} decorative />
             <span className={s.replaceText}>
               <b>{c.name}</b>
@@ -186,7 +182,7 @@ export function ScheduleReplaceContent({
             <button
               type="button"
               aria-label={t('replaceAria', { country: c.name })}
-              onClick={() => onReplace(c.iso)}
+              onClick={() => onReplace(c.key)}
               className={cn('t2f-focus t2f-press', s.replaceBtn)}
             >
               <Icon name="swap" size={16} />

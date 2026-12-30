@@ -333,6 +333,7 @@ export function CountryLive({
     prefest.on && CountryActionsLazy && zone ? (
       <CountryActionsLazy
         iso={iso}
+        regionId={page?.regionId}
         zoneId={zone.id}
         midnightMs={zone.midnightMs}
         title={pageTitle ? `${pageTitle} · ${country.name.uk}` : country.name.uk}

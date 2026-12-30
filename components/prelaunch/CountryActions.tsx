@@ -34,6 +34,7 @@ import { SHARE_FONT_SRC, shareFontStyle } from '@/lib/share/shareFont';
 import { useInlineImages } from '@/lib/share/useInlineImages';
 import { PAGES } from '@/lib/prelaunch/href';
 import { dayMonth } from '@/lib/prefest/format';
+import { placeKey } from '@/lib/schedule/countryZone';
 import { scheduleCountry } from '@/lib/schedule/scheduleCountry';
 import { useNow } from '@/lib/time/TimeProvider';
 import { streamStartAt } from '@time2fest/rules/time';
@@ -68,6 +69,7 @@ function useAfterLoadIdle(): boolean {
 
 export function CountryActions({
   iso,
+  regionId,
   zoneId,
   midnightMs,
   title,
@@ -75,6 +77,8 @@ export function CountryActions({
   className,
 }: {
   iso: string;
+  /** Регіон США сторінки: у графік іде саме він. */
+  regionId?: string | undefined;
   zoneId: string;
   midnightMs: number;
   /** Назва на картинці поширення (країна чи «місто · країна»). */
@@ -96,7 +100,7 @@ export function CountryActions({
   const idle = useAfterLoadIdle();
   const images = useInlineImages(idle ? [sceneSrc, SHARE_FONT_SRC.cyrillic, SHARE_FONT_SRC.latin] : []);
   const sceneUri = (sceneSrc && images.get(sceneSrc)) || null;
-  const eventId = scheduleCountry(getData(), iso, zoneId, now)?.eventId;
+  const eventId = scheduleCountry(getData(), placeKey({ countryIso: iso, regionId }), zoneId, now)?.eventId;
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
 
   const openZone = useCallback(() => {
