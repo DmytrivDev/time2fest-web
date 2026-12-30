@@ -69,21 +69,34 @@ describe('countVisit', { timeout: 10_000 }, () => {
     Object.defineProperty(req, 'cf', { value: { country } });
     return countVisit(req, env);
   };
-  /** The digest runs outside the fake clock: small steps, each followed by a few real turns of the event loop. */
+  /** The digest runs outside the fake clock: the clock moves only when every started digest is ready, however slow the machine. */
+  let digests = 0;
   const pass = async (ms: number) => {
     for (let left = ms; left > 0; left -= ms / 20) {
-      for (let i = 0; i < 5; i += 1) await new Promise((r) => setImmediate(r));
+      for (let quiet = 0; quiet < 5; quiet = digests > 0 ? 0 : quiet + 1) await new Promise((r) => setImmediate(r));
       await vi.advanceTimersByTimeAsync(ms / 20);
     }
   };
   beforeEach(() => {
     vi.useFakeTimers({ now: Date.UTC(2026, 11, 31, 10, 0), toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (...args) => {
+      digests += 1;
+      try {
+        return await digest(...args);
+      } finally {
+        digests -= 1;
+      }
+    });
     resetVisitsMemory();
     added = [];
     salts = 0;
     answers = { salt: () => Response.json({ salt: 'a'.repeat(64) }), add: () => Response.json({ delayMs: 10_000 }) };
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
   it('one delivery for many visits: counts and registers only, no address, user agent or salt', async () => {
     const all = [visit('198.51.100.1'), visit('198.51.100.1'), visit('198.51.100.2'), visit('2001:db8:9:9::1', {}, 'US'), visit('2001:db8:9:9:ffff::2', {}, 'US')];
