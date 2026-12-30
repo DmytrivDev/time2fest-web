@@ -39,12 +39,39 @@ export function onAirRows(data: Dataset, now: Ms, airEventId?: string | null): O
 export const WALL_CITIES: readonly string[] = ['new-york', 'london', 'paris', 'berlin', 'madrid'];
 
 /**
- * Порядок стіни на головній: справжні святкування першими, далі по черзі відоме місто й найближча північ - щоб перший екран
+ * Вебкамери стіни, які вибрав власник (2026-12-30), замість телеканалів з новинами: перші 12 - вікна головного екрана, далі
+ * запасні, якщо котрась не в ефірі чи її північ уже минула (пів години після неї місце виходить зі списку ефіру). id джерел - ті самі, що в базі.
+ */
+export const WALL_PICKS: readonly string[] = [
+  'src_sydney_1', // гавань - велике вікно
+  'src_auckland_2', // Скай-Тауер
+  'src_world_C3hW1VrwmNc', // Сеул, площа вокзалу
+  'src_hong-kong_2027_tn07-5zWlug',
+  'src_world_z_fY1pj1VBw', // Тайбей 101
+  'src_world_-Qi7IXhSScA', // Кейптаун
+  'src_paris_1',
+  'src_world_EEM7a3mHMR4', // Ватикан
+  'src_world_Gd9d4q6WvUY', // Амстердам
+  'src_dublin_1', // Темпл-Бар
+  'src_rio-de-janeiro_2', // Копакабана
+  'src_new-york_1', // Таймс-сквер
+  'src_world_i_zHnBgVPeQ', // Лас-Вегас
+  'src_world_HKVZx5EdnIs', // Егер
+  'src_world_WC3CkcTYCYY', // Клуж-Напока
+  'src_world_-Huu1iNTpfk', // Краньска-Гора
+  'src_world_QIt1FaDMnQc', // Люцерн
+  'src_world_gXm3PGF4z0s', // Рим
+  'src_world_FKu3uOfk3qY', // Ушуая
+];
+
+/**
+ * Порядок стіни на головній: справжні святкування першими, далі вибрані вебкамери (`WALL_PICKS`), далі по черзі відоме місто й найближча північ - щоб перший екран
  * не був однією частиною світу. Нічого не губить: решта рядків іде далі у своєму порядку.
  */
 export function wallOrder(data: Dataset, rows: readonly OnAirRow[], now: Ms): OnAirRow[] {
   const main = rows.filter((r) => r.onAirKind === 'main');
-  const others = rows.filter((r) => r.onAirKind !== 'main');
+  const picks = WALL_PICKS.flatMap((id) => rows.find((r) => r.id === id && r.onAirKind !== 'main') ?? []);
+  const others = rows.filter((r) => r.onAirKind !== 'main' && !picks.includes(r));
   const cityOf = (r: OnAirRow) => data.eventsById.get(r.eventId)?.cityId;
   const known = WALL_CITIES.flatMap((city) => {
     if (main.some((r) => cityOf(r) === city)) return [];
@@ -54,7 +81,7 @@ export function wallOrder(data: Dataset, rows: readonly OnAirRow[], now: Ms): On
   // Спершу місця, де північ попереду; де вона вже минула - у кінці, найсвіжіші першими.
   const near = [...rest.filter((r) => r.midnightMs > now), ...rest.filter((r) => r.midnightMs <= now).sort((a, b) => b.midnightMs - a.midnightMs)];
   // Без святкування велике вікно - найближча північ, далі чергування.
-  const out = main.length ? [...main] : near[0] && near[0].midnightMs > now ? near.splice(0, 1) : [];
+  const out = main.length || picks.length ? [...main, ...picks] : near[0] && near[0].midnightMs > now ? near.splice(0, 1) : [];
   while (known.length || near.length) out.push(...known.splice(0, 1), ...near.splice(0, 1));
   return out;
 }

@@ -138,10 +138,14 @@ function share(weights: readonly { weight: number; max: number }[], budget: numb
   return out;
 }
 
+/** Nobody searches for Russia and Belarus (owner, 2026-12-30): there only the channels he left on the list. */
+const NOT_SEARCHED = new Set(['RU', 'BY']);
+export const isSearched = (e: { country?: string | null }): boolean => !NOT_SEARCHED.has(e.country ?? '');
+
 /** Every search slot of the events' midnights, by time. */
 export function wideSlots(events: readonly WideEvent[], cfg: WideConfig): WideSlot[] {
   const byMoment = new Map<number, WideEvent[]>();
-  for (const e of events) if (!e.hidden) byMoment.set(e.moment, [...(byMoment.get(e.moment) ?? []), e]);
+  for (const e of events) if (!e.hidden && isSearched(e)) byMoment.set(e.moment, [...(byMoment.get(e.moment) ?? []), e]);
   const days = new Map<string, number[]>();
   for (const moment of [...byMoment.keys()].sort((a, b) => a - b)) {
     const day = quotaDay(moment - 1, cfg.dayTimeZone);
@@ -204,7 +208,7 @@ function byTurns(list: readonly WideEvent[]): { event: WideEvent; first: boolean
 
 /** What the slot asks; `null` = every place of this midnight has a source. */
 export function wideQuery(slot: Pick<WideSlot, 'moment' | 'index'>, events: readonly WideEvent[], hasSource: (eventId: string) => boolean): WideQuery | null {
-  const open = events.filter((e) => !e.hidden && e.moment === slot.moment && !hasSource(e.eventId));
+  const open = events.filter((e) => !e.hidden && isSearched(e) && e.moment === slot.moment && !hasSource(e.eventId));
   if (open.length === 0) return null;
   const places = new Map<string, WideEvent[]>();
   for (const e of [...open].sort((a, b) => Number(b.main ?? false) - Number(a.main ?? false) || (a.eventId < b.eventId ? -1 : 1))) {

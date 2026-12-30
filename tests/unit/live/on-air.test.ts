@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Dataset, StreamSource } from '@/lib/data/types';
 import { getData } from '@/lib/data/load';
 import { nowNextItems } from '@/lib/live/homeData';
-import { onAirRows, onAirScenes, wallOrder } from '@/lib/live/onAir';
+import { onAirRows, onAirScenes, WALL_PICKS, wallOrder } from '@/lib/live/onAir';
 
 const data = getData();
 const now = data.zones[3]!.midnightMs + 1;
@@ -50,6 +50,21 @@ describe('wallOrder', () => {
     expect(cities(set, start)[1]).toBe('new-york');
     const got = cities(set, of('paris').midnightMs + 60_000);
     expect(got.indexOf('new-york')).toBeLessThan(got.indexOf('paris'));
+  });
+  it('вебкамери, які вибрав власник, стоять перед телеканалами у його порядку, святкування - ще вище', () => {
+    const cam = (city: string, id: string): [string, StreamSource[]] => [of(city).id, [src(`tv-${city}`, 'tv', 500), src(id, 'webcam', 1000)]];
+    const set = withChains([cam('auckland', 'src_auckland_2'), cam('sydney', 'src_sydney_1'), cam('paris', 'src_paris_1'), [of('tokyo').id, [src('main-x', 'main', 1), src('tv-x', 'tv', 500)]]]);
+    const ids = (at: number) => wallOrder(set, onAirRows(set, at), at).map((r) => r.id);
+    expect(ids(start).slice(0, 4)).toEqual(['main-x', 'src_sydney_1', 'src_auckland_2', 'src_paris_1']);
+    expect(ids(start)).toHaveLength(8);
+    // Салют після півночі камера ще показує; коли місце вийшло з ефіру, його вікно бере наступна.
+    const auckland = of('auckland').midnightMs;
+    expect(ids(auckland + 60_000).slice(1, 4)).toEqual(['src_sydney_1', 'src_auckland_2', 'src_paris_1']);
+    expect(ids(auckland + 31 * 60_000).slice(1, 3)).toEqual(['src_sydney_1', 'src_paris_1']);
+  });
+  it('у списку вибраних немає повторів і вистачає на 12 вікон', () => {
+    expect(new Set(WALL_PICKS).size).toBe(WALL_PICKS.length);
+    expect(WALL_PICKS.length).toBeGreaterThanOrEqual(12);
   });
 });
 

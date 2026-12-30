@@ -15,7 +15,7 @@ import type { LiveConfig } from '../domain/live/config';
 import type { LiveEvent } from '../domain/live/moment';
 import { quotaDay } from '../domain/live/quota';
 import type { YoutubeVideoState } from '../domain/live/status';
-import { dueSlots, wideQuery, wideSlots, type WideSlot } from '../domain/live/wideSearch';
+import { dueSlots, isSearched, wideQuery, wideSlots, type WideSlot } from '../domain/live/wideSearch';
 import type { SearchItem, SearchSource, StoredStreamChannel } from './ports';
 import { countedCall } from './quotaCall';
 import { addCandidates, type SourcesDeps } from './sources';
@@ -52,6 +52,11 @@ export function createWideSearch(deps: SourcesDeps & { youtube?: SourcesDeps['yo
   async function take(items: readonly SearchItem[], events: readonly LiveEvent[]): Promise<number> {
     const now = deps.clock.now();
     const years = seasonYearsOf(events);
+    const closed = new Set(events.filter((e) => !isSearched(e)).map((e) => e.eventId));
+    const placeOf = (video: AutoVideo, channel: StoredStreamChannel | null): string | null => {
+      const eventId = suggestEvent(video, channel, events, now, ahead, deps.cities);
+      return eventId && !closed.has(eventId) ? eventId : null;
+    };
     const fresh = [...new Map(items.filter((i) => VIDEO_ID_PATTERN.test(i.videoId) && isNewYearTitle(i.title, years)).map((i) => [i.videoId, i])).values()];
     if (fresh.length === 0) return 0;
     const known = new Set((await deps.streams.candidates({ videoIds: fresh.map((i) => i.videoId) })).map((c) => c.videoId));
@@ -66,7 +71,7 @@ export function createWideSearch(deps: SourcesDeps & { youtube?: SourcesDeps['yo
         ours.push(i.videoId);
         continue;
       }
-      if (!suggestEvent(running(i.title, i.channelTitle), channel, events, now, ahead, deps.cities)) continue;
+      if (!placeOf(running(i.title, i.channelTitle), channel)) continue;
       strangers.set(i.videoId, channel);
     }
     /** The full check of a stranger's video: live now, begun recently, and its title (not cut by the search) still fits. */
@@ -74,7 +79,7 @@ export function createWideSearch(deps: SourcesDeps & { youtube?: SourcesDeps['yo
       const at = v.actualStartTime ? Date.parse(v.actualStartTime) : Number.NaN;
       if (v.liveBroadcastContent !== 'live' || !(now - at <= cfg.wideStartedWithinMs)) return null;
       const video: AutoVideo = { ...running(v.title ?? '', v.channelTitle ?? null), embeddable: v.embeddable ?? null, privacyStatus: v.privacyStatus ?? null };
-      return suggestEvent(video, strangers.get(v.videoId) ?? null, events, now, ahead, deps.cities);
+      return placeOf(video, strangers.get(v.videoId) ?? null);
     };
     let added = 0;
     for (const input of [{ videoIds: ours }, { videoIds: [...strangers.keys()], decide }]) {
