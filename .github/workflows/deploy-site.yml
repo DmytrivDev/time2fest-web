@@ -78,7 +78,9 @@ jobs:
           if [ "$TARGET" = production ]; then
             [ "$CONFIRM" = "deploy time2fest.com $NEW_RUN" ] || { echo "::error::production needs confirm = \"deploy time2fest.com $NEW_RUN\""; exit 1; }
             gh api "repos/$REPO/actions/runs/$NEW_RUN/jobs" --paginate --jq '.jobs[] | "\(.name)\t\(.conclusion)"' | tee jobs.tsv
-            [ -s jobs.tsv ] && ! grep -qv $'\tsuccess$' jobs.tsv || { echo "::error::production needs every job of run $NEW_RUN green"; exit 1; }
+            # `skipped` is only a job left out on purpose (`scope=quick`, demo-unchanged on master); verify and prod-seo must be green.
+            [ -s jobs.tsv ] && ! grep -qvE $'\t(success|skipped)$' jobs.tsv || { echo "::error::production needs every job of run $NEW_RUN green"; exit 1; }
+            for j in verify prod-seo; do grep -qxF "$j"$'\tsuccess' jobs.tsv || { echo "::error::$j of run $NEW_RUN is not green"; exit 1; }; done
           else
             c=$(gh api "repos/$REPO/actions/runs/$NEW_RUN/jobs" --paginate --jq '.jobs[] | select(.name=="prod-seo") | .conclusion')
             echo "prod-seo of run $NEW_RUN: ${c:-missing}"

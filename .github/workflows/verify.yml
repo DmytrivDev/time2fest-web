@@ -16,7 +16,15 @@ on:
       - 'tests/unit/prelaunch/**'
       - 'docs/**'
       - '**/*.md'
+  # Small fixes go straight to time2fest.com (owner, 2026-12-30): `-f scope=quick` runs only `verify` and `prod-seo` (types,
+  # lint, unit tests, the package of the site). Sign-in, payments and server changes keep the full check.
   workflow_dispatch:
+    inputs:
+      scope:
+        description: full - every job; quick - only verify and prod-seo (small fixes of pages)
+        type: choice
+        options: [full, quick]
+        default: full
 
 permissions:
   contents: read
@@ -81,6 +89,7 @@ jobs:
   # The server integration files share one database and run one by one, so the 22 minutes are split over five runners, each
   # with its own services (2026-12-23). Every file still runs once.
   server-int:
+    if: ${{ inputs.scope != 'quick' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -181,6 +190,7 @@ jobs:
   # static int 4001, fake Creem 4005).
   # Each suite has its own runner, build and server (2026-12-23); the build checks run once, beside `pass`.
   i18n-e2e:
+    if: ${{ inputs.scope != 'quick' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -336,7 +346,7 @@ jobs:
   # page list and the per-page CSS fingerprint (stylesheet hrefs = content hashes, inline styles). No secrets, no server.
   # Pixels are not compared here: live webcam thumbnails and fireworks make screenshots non-deterministic.
   demo-unchanged:
-    if: ${{ github.ref != 'refs/heads/master' }}
+    if: ${{ github.ref != 'refs/heads/master' && inputs.scope != 'quick' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -419,6 +429,7 @@ jobs:
             out-package/scenes/
             out-package/emoji/
           retention-days: 3
+          compression-level: 1
       - name: upload package — en (root locale, root files, package-id)
         uses: actions/upload-artifact@v4
         with:
@@ -435,6 +446,7 @@ jobs:
             !out-package/scenes/**
             !out-package/emoji/**
           retention-days: 3
+          compression-level: 1
       - name: upload package — uk
         uses: actions/upload-artifact@v4
         with:
@@ -443,6 +455,7 @@ jobs:
             out-package/uk/
             out-package/__fest/uk/
           retention-days: 3
+          compression-level: 1
       - name: upload package — es and fr
         uses: actions/upload-artifact@v4
         with:
@@ -453,3 +466,4 @@ jobs:
             out-package/__fest/es/
             out-package/__fest/fr/
           retention-days: 3
+          compression-level: 1
