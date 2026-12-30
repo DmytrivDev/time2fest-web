@@ -69,7 +69,7 @@ export const NAMED_SEARCHES: readonly NamedSearch[] = [
   { country: 'MD', beforeMin: 10, q: 'mesajul președintei Maia Sandu Anul Nou {y}', lang: 'ro' },
   // The shows of Qazaqstan and Khabar begin at 21:00, three hours before midnight.
   { country: 'KZ', beforeMin: 55, q: 'Жаңа жыл {y} Qazaqstan Хабар тікелей эфир', lang: 'kk' },
-  { country: 'KZ', beforeMin: 28, q: 'Казахстан новогодний голубой огонёк {y} прямой эфир', lang: 'ru' },
+  { country: 'KZ', beforeMin: 28, q: 'Казахстан новогодний концерт {y} прямой эфир', lang: 'ru' },
   { country: 'KZ', beforeMin: 10, q: 'новогоднее поздравление Токаева {y}', lang: 'ru' },
   { country: 'BG', beforeMin: 10, q: 'новогодишно обръщение на президента {y}', lang: 'bg' },
   { country: 'KG', beforeMin: 10, q: 'новогоднее поздравление Жапарова {y}', lang: 'ru' },
