@@ -27,6 +27,7 @@ import { ZoneStrip, type StripLandmark } from './ZoneStrip';
 import { Bar } from '@/components/skeleton/parts';
 import s from './prefest.module.css';
 import m from './MyMidnight.module.css';
+import { funnelShare } from '@/lib/analytics/funnel';
 import { trackEvent } from '@/lib/analytics/track';
 import { isFestRunning } from '@/lib/live/festOver';
 
@@ -181,6 +182,7 @@ export function MyMidnight() {
         try {
           await navigator.share({ files: [file], text });
           trackEvent('share', { method: 'native', content_type: 'my_midnight_card', item_id: country.iso });
+          funnelShare('my_midnight_card');
         } catch (e) {
           if (!(e instanceof DOMException && e.name === 'AbortError')) throw e;
         }
@@ -195,6 +197,7 @@ export function MyMidnight() {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       trackEvent('share', { method: 'download', content_type: 'my_midnight_card', item_id: country.iso });
+      funnelShare('my_midnight_card');
       toast(t('shareSaved'));
     } finally {
       setBusy(false);

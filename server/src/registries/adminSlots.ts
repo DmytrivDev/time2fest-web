@@ -16,6 +16,7 @@ export type SliceComponent = (props: SliceProps) => ReactNode | Promise<ReactNod
 /** The tabs of the first screen, in display order; the first is shown when `?tab=` is absent or unknown. */
 export const adminTabs = [
   { key: 'site', label: 'Стан сайту' },
+  { key: 'stats', label: 'Статистика' },
   { key: 'live', label: 'Ефір і джерела' },
   { key: 'payments', label: 'Оплати' },
   { key: 'chat', label: 'Чат і модерація' },
@@ -47,6 +48,7 @@ export interface AdminSlotRow {
 export const adminSlotRegistry: readonly AdminSlotRow[] = [
   { key: '03-review', tab: 'live', order: 3, label: 'Чекають твого рішення', load: () => import('../admin/ReviewSlice').then((m) => m.ReviewSlice) },
   { key: '05-festival', tab: 'site', order: 5, label: 'Стан свята', load: () => import('../admin/FestivalSlice').then((m) => m.FestivalSlice) },
+  { key: '07-stats', tab: 'stats', order: 7, label: 'Статистика', load: () => import('../admin/StatsSlice').then((m) => m.StatsSlice) },
   { key: '10-corrections', tab: 'site', order: 10, label: 'Поправки подій', load: () => import('../admin/CorrectionsSlice').then((m) => m.CorrectionsSlice) },
   { key: '15-live', tab: 'live', order: 15, label: 'Ефір', load: () => import('../admin/LiveSlice').then((m) => m.LiveSlice) },
   { key: '17-streams', tab: 'live', order: 17, label: 'Джерела', load: () => import('../admin/StreamsSlice').then((m) => m.StreamsSlice) },

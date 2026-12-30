@@ -24,6 +24,7 @@ import type { MailPlanJob, MailPlanOutcome } from './mailPlan';
 import type { RealtimeProbeJob, RealtimeProbeOutcome } from './realtimeProbe';
 import type { PresenceRetentionJob, PresenceRetentionOutcome } from '../presence/retention';
 import type { PrivacyRetentionJob, PrivacyRetentionOutcome } from '../privacy/retention';
+import type { SiteStatsJob, SiteStatsOutcome } from '../stats/job';
 import { createDigestJob, type SpendOver50 } from './digest';
 import { SPEND_EVERY_MS, type SpendJob, type SpendJobOutcome } from './spend';
 import { createHeartbeatJob, type OpsReads, type PlanJob, type PlanOutcome } from './heartbeat';
@@ -49,7 +50,7 @@ export interface OpsWiring {
 }
 
 /** Jobs of one tick, in run order. */
-export const OPS_JOBS = ['heartbeat', 'digest', 'log-prune', 'backup', 'backup-stale', 'spend', 'mail-plan', 'auth-link-retry', 'auth-guest-prune', 'presence-retention', 'privacy-retention', 'realtime', 'sender'] as const;
+export const OPS_JOBS = ['heartbeat', 'digest', 'log-prune', 'backup', 'backup-stale', 'spend', 'mail-plan', 'auth-link-retry', 'auth-guest-prune', 'presence-retention', 'privacy-retention', 'realtime', 'site-stats', 'sender'] as const;
 export type OpsJobName = (typeof OPS_JOBS)[number];
 
 export type OpsJobOutcome =
@@ -64,6 +65,7 @@ export type OpsJobOutcome =
   | PresenceRetentionOutcome
   | PrivacyRetentionOutcome
   | RealtimeProbeOutcome
+  | SiteStatsOutcome
   | { result: 'started' }
   | { result: 'off' | 'idle' }
   | { result: 'failed'; code: string };
@@ -110,6 +112,8 @@ export interface OpsRunnerDeps {
   privacyRetention?: PrivacyRetentionJob | null;
   /** The realtime probe (SPEC-22a AC-8); `null` / absent — none in this process. */
   realtimeProbe?: RealtimeProbeJob | null;
+  /** The owner's «Статистика» snapshot (2026-12-30), once a minute; `null` / absent — none in this process. */
+  siteStats?: SiteStatsJob | null;
 }
 
 function codeOf(err: unknown): string {
@@ -118,7 +122,7 @@ function codeOf(err: unknown): string {
 }
 
 /** The jobs of one process; no timer (the ticker, the door or a test drives `tick`). */
-export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend = null, mailPlan = null, guestPrune = null, linkRetry = null, presenceRetention = null, privacyRetention = null, realtimeProbe = null }: OpsRunnerDeps): OpsRunner {
+export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend = null, mailPlan = null, guestPrune = null, linkRetry = null, presenceRetention = null, privacyRetention = null, realtimeProbe = null, siteStats = null }: OpsRunnerDeps): OpsRunner {
   const sink = ops.telegram.sink;
   const chatId = ops.telegram.chatId ?? '';
   const sender: Sender | null = sink ? createSender({ lease: ops.lease, outbox: ops.outbox, sink, chatId, cls: ops.cls, alarm }) : null;
@@ -167,6 +171,13 @@ export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend
     'presence-retention': async (now) => (presenceRetention ? presenceRetention.run(now) : { result: 'off' }),
     'privacy-retention': async (now) => (privacyRetention ? privacyRetention.run(now) : { result: 'off' }),
     realtime: async (now) => (realtimeProbe ? realtimeProbe.run(now) : { result: 'off' }),
+    // Beside the tick like a copy (`wait: false`): counting must never hold the alarms back. It logs its own failed blocks.
+    'site-stats': async (now, wait) => {
+      if (!siteStats) return { result: 'off' };
+      if (wait) return siteStats.run(now);
+      void siteStats.run(now).catch((err: unknown) => log.warn({ event: 'ops/site-stats-tick-failed', pgCode: codeOf(err) }));
+      return { result: 'started' };
+    },
     sender: async (now) => {
       if (!sender) return { result: 'off' };
       const r = await sender.tick(now);
@@ -201,6 +212,7 @@ export function createOpsRunner({ ops, alarm, log, sources, backup = null, spend
       await linkRetry?.release();
       await privacyRetention?.release();
       await realtimeProbe?.release();
+      await siteStats?.release();
     },
   };
 }

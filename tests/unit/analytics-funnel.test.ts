@@ -6,6 +6,7 @@ import {
   funnelPaid,
   funnelPlay,
   funnelReadUrl,
+  funnelShare,
   funnelStep,
   markFromSearch,
   resetFunnelForTest,
@@ -88,5 +89,13 @@ describe('ігри', () => {
     funnelPlay('scene');
     funnelPlay('order');
     expect(steps().map((x) => x.s)).toEqual(['play', 'play-scene', 'play-scene', 'play-order']);
+  });
+});
+
+describe('«Поділитись» (статистика власника, 2026-12-30)', () => {
+  it('кожен раз, без мітки реклами: маршрут, паспорт, інше', () => {
+    funnelReadUrl('?utm_campaign=c1&utm_content=a1');
+    for (const x of ['route', 'route', 'time2fest-passport', 'time2fest-my-new-years', 'my_midnight_card', 'game']) funnelShare(x);
+    expect(sent).toEqual(['share-route', 'share-route', 'share-pass', 'share-pass', 'share-other', 'share-other'].map((x) => `c=-&a=-&s=${x}`));
   });
 });
