@@ -19,7 +19,8 @@ export type BadgeVariant =
   | 'vip'
   | 'count'
   | 'your-midnight'
-  | 'you';
+  | 'you'
+  | 'owner';
 
 export type StreamStatus = 'live' | 'expected' | 'possible' | 'countdown-only';
 
@@ -219,6 +220,16 @@ export function Badge({ variant, children, status = 'live', value = 0, season = 
           className={cn(BOX, 'h-5 rounded-full border border-text px-2 text-label-badge-chat text-text', className)}
         >
           {children ?? t('you')}
+        </span>
+      );
+    // Акаунт проєкту в чаті (вибір власника 2026-12-30: «Лого + Owner»).
+    case 'owner':
+      return (
+        <span
+          data-variant="owner"
+          className={cn(BOX, 'h-5 rounded-full bg-primary-fill px-2 text-label-badge-chat text-on-primary', className)}
+        >
+          {children ?? t('owner')}
         </span>
       );
   }

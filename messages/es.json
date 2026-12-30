@@ -24,6 +24,7 @@
       "label": "Bandera: {country}"
     },
     "badge": {
+      "owner": "Owner",
       "live": "En vivo",
       "onAir": "En el aire",
       "soon": "Próximamente",

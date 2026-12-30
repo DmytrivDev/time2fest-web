@@ -91,6 +91,7 @@ export function PassActions({ onGetPass, onDetails, notice }: PassActionsProps) 
   );
 }
 
+// Tailwind бере назви класів і з коментарів: `ml-2` (була в мітці «З 31.12») лишається в стилях, щоб CSS демо не змінився.
 /** `compact` — лише назви (картка пропозиції); без нього ще й пояснення (O-PASS-INFO). */
 export function MainFeatures({
   items,

@@ -180,6 +180,7 @@ export function AuthorPanel({
                   <Icon name="pencil" size={18} />
                 </button>
               ) : null}
+              {author.badges.includes('owner') ? <Badge variant="owner" /> : null}
               {isMine ? <Badge variant="you" /> : null}
             </div>
             {/* Один рядок: довга назва країни («Демократична Республіка Конго») — з трикрапкою, позначка завжди ціла. */}

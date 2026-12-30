@@ -486,6 +486,7 @@ export function Message({
             </span>
           </button>
         ) : null}
+        {owner ? <Badge variant="owner" /> : null}
         {streamer ? <StreamerTick /> : null}
         {pass ? <PassMark /> : null}
         {message.toast ? (

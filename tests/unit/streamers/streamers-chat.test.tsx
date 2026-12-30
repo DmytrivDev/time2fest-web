@@ -48,6 +48,15 @@ afterEach(() => {
 });
 
 describe('рядок чату', () => {
+  it('акаунт проєкту: логотип замість прапора й плашка «Owner»; решта - без них', async () => {
+    await setup();
+    act(() => useChatFeed.getState().append([msg('o1', { id: 'u_own', nick: 'Time2Fest', flagCode: 'UA', badges: ['owner', 'pass'] }), msg('o2', TARAS)]));
+    expect(row('o1').querySelector('img[src="/brand/owner-face.webp"]')).not.toBeNull();
+    expect(row('o1').querySelector('[data-variant="owner"]')).toHaveTextContent('Owner');
+    expect(row('o2').querySelector('[data-variant="owner"]')).toBeNull();
+    expect(row('o2').querySelector('img[src="/brand/owner-face.webp"]')).toBeNull();
+  });
+
   it('картинка й галочка в стрімера; без картинки - прапор; решта людей без змін', async () => {
     await setup();
     act(() => useChatFeed.getState().append([msg('m1', KARIM), msg('m2', ANA), msg('m3', TARAS)]));

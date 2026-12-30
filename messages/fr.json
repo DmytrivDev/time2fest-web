@@ -24,6 +24,7 @@
       "label": "Drapeau : {country}"
     },
     "badge": {
+      "owner": "Owner",
       "live": "En direct",
       "onAir": "À l’antenne",
       "soon": "Bientôt",

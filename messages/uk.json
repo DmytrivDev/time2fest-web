@@ -24,6 +24,7 @@
       "label": "Прапор: {country}"
     },
     "badge": {
+      "owner": "Owner",
       "live": "Наживо",
       "onAir": "В ефірі",
       "soon": "Скоро",
