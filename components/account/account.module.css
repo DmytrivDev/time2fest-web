@@ -855,9 +855,15 @@
     gap: 6px;
     white-space: nowrap;
   }
+  /* Власник 2026-12-30: «What the Pass gives you» вилазила за край картки. Що не вміщається в рядок - переходить: кнопка зверху, посилання під нею. */
   .plaqueActs {
+    flex-wrap: wrap-reverse;
+    gap: 10px 14px;
     width: 100%;
     justify-content: flex-end;
+  }
+  .plaqueActs > * {
+    max-width: 100%;
   }
   /* П-ДЗ 4 (pdz-04-last-method.p390): «Відключити» — під «Підключено». */
   .acts {
