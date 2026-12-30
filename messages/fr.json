@@ -1215,6 +1215,7 @@
   "liveCards": {
     "onAir": {
       "title": "En direct maintenant",
+      "later": "Les fêtes commencent vers minuit, pays par pays",
       "filter": "Que montrer",
       "tabsLabel": "Type de diffusion",
       "showAll": "Tout voir ({count})",

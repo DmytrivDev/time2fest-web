@@ -1215,6 +1215,7 @@
   "liveCards": {
     "onAir": {
       "title": "En directo ahora",
+      "later": "Las fiestas empiezan cerca de la medianoche de cada país",
       "filter": "Qué mostrar",
       "tabsLabel": "Tipo de transmisión",
       "showAll": "Ver todas ({count})",

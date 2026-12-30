@@ -4,6 +4,17 @@
   flex-direction: column;
   gap: 10px;
 }
+/* Підпис про святкування - під заголовком на кожній ширині: поруч із ним на 1024 px він ламався на три рядки. */
+.head > :first-child {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.head p {
+  padding-inline-start: 4px;
+  line-height: 1.35;
+  white-space: normal;
+}
 .title {
   display: inline-flex;
   align-items: center;

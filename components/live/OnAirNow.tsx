@@ -69,6 +69,8 @@ export function OnAirNow({ pending = false, airEventId, scheduleLocked = false, 
     return (r: StreamRowData) => keys.has(`${r.countryIso}|${r.midnightMs}`);
   }, [schedule, data]);
   const mineOnly = filter === 'mine' && !scheduleLocked;
+  // Поки попереду є хоч одна північ (власник 2026-12-30).
+  const ahead = useMemo(() => [...data.eventsById.values()].some((e) => e.midnightMs > now), [data, now]);
   const rows = wallOrder(data, mineOnly ? all.filter(mine) : all, now);
   const shownScenes = (mineOnly ? scenes.filter(mine) : scenes).slice(0, SCENES_MAX);
   const [big, ...rest] = rows;
@@ -204,6 +206,7 @@ export function OnAirNow({ pending = false, airEventId, scheduleLocked = false, 
             {t('title')}
           </span>
         }
+        meta={ahead ? <span data-on-air-later="">{t('later')}</span> : undefined}
         action={<EventFilter value={filter} onValueChange={setFilter} scheduleLocked={scheduleLocked} label={t('filter')} hideLive className={s.filter} />}
       />
       {locked ? (

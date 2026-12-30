@@ -1215,6 +1215,7 @@
   "liveCards": {
     "onAir": {
       "title": "On air now",
+      "later": "Main celebrations start closer to midnight in each country",
       "filter": "What to show",
       "tabsLabel": "Kind of stream",
       "showAll": "Show all ({count})",
