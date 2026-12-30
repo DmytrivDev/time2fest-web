@@ -428,6 +428,25 @@
   border-color: transparent;
   background: rgba(252, 226, 134, 0.14);
   color: var(--color-highlight);
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 9px;
+}
+.schedLead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.schedNote {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0.85;
+}
+.schedOnText .schedNote {
+  text-align: start;
 }
 /* Передстарт (6.11): «У графіку · нагадаємо за 15 хв» — плашка з повітрям зверху й знизу; прибрати — лише хрестиком. */
 .schedOn {

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import type { RefObject } from 'react';
 import { cn } from '@/components/primitives/cn';
 import type { ZoneState } from '@time2fest/rules/time';
-import { pointToPercent, type MapCity, type MapCountry, type ZoneMapGeometry } from '@/lib/map/model';
+import { MAP_NAME_LEFT, pointToPercent, type MapCity, type MapCountry, type ZoneMapGeometry } from '@/lib/map/model';
 import { MARKER_CLASS } from '@/components/map/zoneMapGeometry';
 import m from '@/components/map/zoneMap.module.css';
 
@@ -192,6 +192,7 @@ export function ZoneMapOverlay({
                 key={`name-${c.id}`}
                 aria-hidden="true"
                 data-city-name={c.id}
+                data-side={MAP_NAME_LEFT.has(c.id) ? 'left' : undefined}
                 className={m.cityName}
                 style={place(pos.left, pos.top)}
               >

@@ -53,13 +53,13 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     expect(FULL_SITE_BUILD).toBe(true);
   });
 
-  it('шапка: «Головна · Країни · Ігри · Ціни» текстами time2fest.com, без «Про нас» і «Сказати тост»', () => {
+  it('шапка: «Головна · Країни · Про нас · Ігри · Ціни» текстами time2fest.com, без «Сказати тост»', () => {
     wrap(<Header toast />);
     const nav = screen.getByRole('navigation', { name: 'Головне меню' });
-    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Ціни']);
+    expect(within(nav).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Про нас', 'Ігри', 'Ціни']);
     expect(within(nav).getByRole('link', { name: 'Ціни' }).getAttribute('href')).toMatch(/^\/pricing\/?$/);
     expect(PRICING_HREF).toBe('/pricing/');
-    expect(screen.queryByText('Про нас')).toBeNull();
+    expect(within(nav).getByRole('link', { name: 'Про нас' }).getAttribute('href')).toMatch(/^\/about\/?$/);
     expect(document.querySelector('[data-action="header-toast"]')).toBeNull();
     expect(screen.getByRole('link', { name: 'Time2Fest — на головну' })).toBeTruthy();
   });
@@ -102,13 +102,13 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     restore();
   });
 
-  it('меню: мови вгорі, «Сайт» = Головна, Країни, Ігри, Новорічний пас, Ціни, Про нас; соцмережі внизу', () => {
+  it('меню: мови вгорі, «Сайт» = Головна, Країни, Ігри, Новорічний пас, Про нас, Ціни; соцмережі внизу', () => {
     wrap(<MenuBody onClose={() => undefined} />);
     const body = document.querySelector<HTMLElement>('[data-menu-body]')!;
     const first = body.firstElementChild as HTMLElement;
     expect(first.getAttribute('role')).toBe('group');
     const site = screen.getByRole('heading', { name: 'Сайт' }).closest('section')!;
-    expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Новорічний пас', 'Ціни', 'Про нас']);
+    expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Новорічний пас', 'Про нас', 'Ціни']);
     const social = within(body).getByRole('list', { name: 'Ми в соцмережах' });
     const urls = within(social).getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(urls).toEqual([`mailto:${siteJson.email}`, ...siteJson.social.map((x) => x.url)]);

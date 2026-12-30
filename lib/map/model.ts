@@ -130,13 +130,17 @@ export const NO_CITY_IDS: ReadonlySet<string> = new Set([
 export const countryPath = (slug: string): string => `/country/${slug}/`;
 
 /**
- * Міста на мапі (рішення власника 2026-11-02): лише ці 20, у такому порядку; решта з’явиться пізніше.
+ * Міста на мапі (рішення власника 2026-11-02): перші 20, у такому порядку; ще сім, де було порожньо (власник 2026-12-30), - останній рядок.
  * Якщо міста немає в наборі даних, його просто немає на мапі.
  */
 export const MAP_CITY_IDS = [
   'auckland', 'sydney', 'tokyo', 'seoul', 'new-delhi', 'dubai', 'kyiv', 'johannesburg', 'cairo', 'rome',
   'berlin', 'paris', 'london', 'reykjavik', 'dakar', 'rio-de-janeiro', 'new-york', 'toronto', 'las-vegas', 'los-angeles',
+  'taipei', 'singapore', 'madrid', 'lagos', 'buenos-aires', 'bogota', 'santiago',
 ] as const;
+
+/** Підпис ліворуч від точки: праворуч він наїхав би на сусіднє місто (Сантьяго - Буенос-Айрес). */
+export const MAP_NAME_LEFT: ReadonlySet<string> = new Set(['santiago']);
 
 /**
  * Міста-регіони США (SPEC-24 В15, погоджено 2026-12-10: «нові точки на мапі — без підписів»): точка є, підпису немає.

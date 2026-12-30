@@ -296,7 +296,7 @@ export function MenuBody({
           <Row href="/rating/" icon="star" title={t('rating')} current={here('/rating/')} onNavigate={navigate} />
         </Section>
         {SITE ? (
-          // Сайт (SPEC-22b): Головна, Країни, Ігри, Новорічний пас, Ціни, «Про нас» (2026-12-30) — на всіх ширинах.
+          // Сайт (SPEC-22b): Головна, Країни, Ігри, Новорічний пас, «Про нас» (після паса - власник 2026-12-30), Ціни — на всіх ширинах.
           <Section title={t('sectionSite')}>
             <Row href="/" icon="home" title={tp('home')} current={page === 'home'} onNavigate={navigate} />
             <Row href="/countries/" icon="map" title={tp('countries')} current={page === 'countries'} onNavigate={navigate} />
@@ -315,8 +315,8 @@ export function MenuBody({
                 } else navigate();
               }}
             />
-            <Row href={PRICING_HREF} icon="card" title={tp('pricing')} current={here(PRICING_HREF)} onNavigate={navigate} />
             <Row href="/about/" icon="info" title={t('about')} current={here('/about/')} onNavigate={navigate} />
+            <Row href={PRICING_HREF} icon="card" title={tp('pricing')} current={here(PRICING_HREF)} onNavigate={navigate} />
           </Section>
         ) : (
           <Section title={t('sectionSite')} className={ms.notDesk}>

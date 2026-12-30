@@ -576,6 +576,9 @@ function ScheduleWide({ eventId, city, midnightMs }: { eventId?: string | undefi
   const inSchedule = eventId ? mySchedule.includes(eventId) : false;
   const t = useTranslations('liveMap.country');
   const scheduled = useScheduledLabel(midnightMs);
+  // Два рядки: стан і дрібніше нагадування - одним рядком текст не влазив і переносився посередині (власник 2026-12-30).
+  const [lead, ...rest] = scheduled.split(' · ');
+  const note = rest.join(' · ');
   if (!eventId || !onToggle) return null;
   // Передстарт (6.11): «У графіку» — плашка, а не кнопка; прибрати з графіка — лише окремим хрестиком (повторний клік по
   // плашці більше нічого не видаляє, щоб не прибрати країну випадково).
@@ -583,7 +586,10 @@ function ScheduleWide({ eventId, city, midnightMs }: { eventId?: string | undefi
     return (
       <div className={m.schedOn} data-schedule-wide="" data-schedule-on={eventId}>
         <Icon name="calendar-check" size={18} strokeWidth={2.2} className={m.schedOnIcon} />
-        <span className={m.schedOnText}>{scheduled}</span>
+        <span className={m.schedOnText}>
+          {lead}
+          {note ? <span className={m.schedNote}>{note}</span> : null}
+        </span>
         <button
           type="button"
           data-schedule-toggle={eventId}
@@ -606,8 +612,11 @@ function ScheduleWide({ eventId, city, midnightMs }: { eventId?: string | undefi
       className={cn('t2f-focus', m.sched)}
       onClick={() => onToggle(eventId, !inSchedule)}
     >
-      <Icon name={inSchedule ? 'calendar-check' : 'calendar-add'} size={18} strokeWidth={inSchedule ? 2.2 : 2} />
-      {inSchedule ? scheduled : t('scheduleAdd')}
+      <span className={m.schedLead}>
+        <Icon name={inSchedule ? 'calendar-check' : 'calendar-add'} size={18} strokeWidth={inSchedule ? 2.2 : 2} />
+        {inSchedule ? lead : t('scheduleAdd')}
+      </span>
+      {inSchedule && note ? <span className={m.schedNote}>{note}</span> : null}
     </button>
   );
 }

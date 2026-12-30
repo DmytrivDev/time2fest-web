@@ -74,6 +74,9 @@
   -webkit-text-stroke: 3px var(--color-background);
   transform-origin: 0 0;
 }
+.cityName[data-side='left'] {
+  transform: translate(calc(-100% - 7px), -110%);
+}
 /* Кнопки масштабу: десктоп — рядок угорі ліворуч, телефон — стовпчик унизу праворуч (дошка `Desk-Map-Base`). */
 .zoom {
   position: absolute;

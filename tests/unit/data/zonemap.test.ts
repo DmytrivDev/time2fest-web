@@ -81,7 +81,7 @@ describe('zonemap.json', () => {
     }
   });
 
-  it('усі 20 міст мапи є в розкладі (разом із Лас-Вегасом)', () => {
+  it('усі міста мапи є в розкладі (разом із Лас-Вегасом)', () => {
     const ids = new Set(allCities.map((c) => c.id));
     for (const id of MAP_CITY_IDS) expect(ids.has(id)).toBe(true);
   });

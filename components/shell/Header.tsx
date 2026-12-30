@@ -189,13 +189,16 @@ export function Header({
         </NextLink>
 
         {SITE ? (
-          // Сайт: «Головна · Країни · Ігри · Ціни», без «Про нас» (SPEC-22b).
+          // Сайт: «Головна · Країни · Про нас · Ігри · Ціни» («Про нас» - власник 2026-12-30).
           <nav aria-label={tp('navLabel')} className={styles.nav}>
             <NextLink href="/" aria-current={current === 'home' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
               {tp('home')}
             </NextLink>
             <NextLink href="/countries/" aria-current={current === 'countries' ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
               {tp('countries')}
+            </NextLink>
+            <NextLink href="/about/" aria-current={here('/about/') ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
+              {t('about')}
             </NextLink>
             <NextLink href="/games/" aria-current={here('/games/') ? 'page' : undefined} className={cn('t2f-focus', styles.navLink)}>
               {tm('games')}
