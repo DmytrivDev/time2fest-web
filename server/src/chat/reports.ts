@@ -74,7 +74,8 @@ export function createChatReports(deps: ChatReportsDeps): ChatReports {
       });
 
       if (outcome.kind === 'limited') return { ok: false, error: { code: 'rate_limited', retryAfterMs: outcome.retryAfterMs } };
-      if (outcome.kind === 'added' && nightHide(deps.mode.unattended(), outcome.sinceBase, settings.nightReportHide)) {
+      // Reports never hide the project's own message (owner decision 2026-12-30); the badge is set by the server only.
+      if (outcome.kind === 'added' && msg?.badges.includes('owner') !== true && nightHide(deps.mode.unattended(), outcome.sinceBase, settings.nightReportHide)) {
         await deps.ownerQueue.hideShown(messageId, 'auto-hidden').catch(() => deps.log.warn({ event: 'chat-report-hide-failed' }));
       }
       return OK;

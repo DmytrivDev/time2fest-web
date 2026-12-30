@@ -189,6 +189,15 @@ describe('targets (AC-29)', () => {
 });
 
 describe('night rule (AC-30, EC-6, EC-7)', () => {
+  it("reports never hide the project's own message (owner decision 2026-12-30)", { timeout: 30_000 }, async () => {
+    setMode(true);
+    const id = await seed();
+    await c.pool.query(`UPDATE chat_messages SET badges = '{owner}' WHERE id = $1`, [id]);
+    for (const p of people.slice(0, 4)) expect(await report(p, { room: 'world', messageId: id })).toMatchObject({ ok: true });
+    expect(await moderation(id)).toBe('ok');
+    expect(await item(id)).toMatchObject({ state: 'open', reporters: 4 });
+  });
+
   it('unattended on: the 3rd reporter hides the message (update hidden, auto-hidden)', { timeout: 30_000 }, async () => {
     setMode(true);
     const id = await seed();

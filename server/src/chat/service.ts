@@ -212,15 +212,17 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
 
   // SPEC-16 [А3]: a new author in a hold room is stored `held` without waiting for the AI (AC-6); everybody else
   // gets the verdict before the insert (AC-5). The spike count is recorded with the room window (`recordRoom`).
+  // The project's own account is never moderated (owner decision 2026-12-30): no hold, no AI verdict, no fallback filter.
+  const own = deps.ownerId !== undefined && input.subject === deps.ownerId;
   let holdNew = false;
-  if (deps.hold !== undefined) {
+  if (deps.hold !== undefined && !own) {
     const s = await deps.hold.settings();
     holdNew = holdsNewAuthors(room, deps.hold.mode.unattended(), s.holdNewAuthorsRooms) && (await deps.hold.isNewAuthor(input.subject, s.newAuthorMessages));
   }
   // Quiet mode: asked beside the verdict; only a short wait after it (`depthGrace`), a score that comes later is written to the row below.
   const depth = startDepth(deps, text);
   const [outcome, pass, authorId] = await Promise.all([
-    holdNew ? Promise.resolve(null) : deps.verdict(text),
+    own ? Promise.resolve('allow' as const) : holdNew ? Promise.resolve(null) : deps.verdict(text),
     deps.hasPass(input.subject, input.device),
     deps.authorIdOf(input.subject, now),
   ]);
@@ -236,7 +238,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     authorId,
     nick: profile.nick,
     flagCode: profile.flagCode ?? profile.detectedFlag ?? null,
-    badges: [...(deps.ownerId !== undefined && input.subject === deps.ownerId ? ['owner'] : []), ...(pass ? ['pass'] : [])],
+    badges: [...(own ? ['owner'] : []), ...(pass ? ['pass'] : [])],
     lang: detectLang(text),
     text,
     replyTo: target === null ? null : { id: target.id, nick: target.nick ?? '', excerpt: excerptOf(target.text ?? '') },
