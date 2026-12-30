@@ -555,6 +555,7 @@
     "mainLiveLead": "Головне святкування",
     "mainLiveTail": "почалось · Перемкнути",
     "mainLiveSwitch": "Перемкнути",
+    "nextMidnight": "Наступна північ",
     "airMeets": "{place} {many, select, yes {зустрічають} other {зустрічає}} Новий рік",
     "liveNowTitle": "Уже наживо",
     "mainLiveAnnounce": "{place}: головне святкування почалось. Перемкнути можна в рядку під відео",

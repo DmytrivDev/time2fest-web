@@ -63,7 +63,7 @@ import { festProgress, nowNextItems, scheduleNow } from '@/lib/live/homeData';
 import { isMainLive, mainLiveLine, mainSourceOf, zoneHasLive } from '@/lib/engine/mainCelebration';
 import { isSceneId } from '@/lib/live/sceneId';
 import { leadingSource } from '@/lib/live/sourceRank';
-import { airMeets, pluralPlace } from '@/lib/live/airHint';
+import { airAway, pluralPlace } from '@/lib/live/airHint';
 import { captionPhase } from '@time2fest/rules/time';
 import { sceneAheadOfEvent } from '@/lib/player/sceneAhead';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
@@ -227,8 +227,14 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
   const away = watching && current && watching.event.midnightMs !== current.event.midnightMs ? watching : null;
   const awayPhase = away ? captionPhase(now, away.event, 'broadcast', null) : null;
   const airHint =
-    away && current && air?.handoverAt != null && airMeets(current.event.midnightMs, away.event.midnightMs, air.handoverAt, now)
-      ? { place: current.city?.name.uk ?? current.country?.name.uk ?? '', many: pluralPlace(current.event.cityId), onSwitch: () => watch(null) }
+    watching && current && watching.event.id !== current.event.id && airAway(current.event.midnightMs, air?.handoverAt ?? null, now)
+      ? {
+          place: current.city?.name.uk ?? current.country?.name.uk ?? '',
+          many: pluralPlace(current.event.cityId),
+          flagCode: current.country?.flagCode,
+          midnightMs: current.event.midnightMs,
+          onSwitch: () => watch(null),
+        }
       : null;
   const city = current?.city?.name.uk;
   const { items, progress, zoneLabel } = useNowNextData(now);
@@ -321,7 +327,8 @@ export function HomeLive({ festive = null, games = null }: { festive?: SiteData 
         // Смуга тостів (телефон) — під липким рядком часу (дошка `Phone-Toast-New`, 2026-11-12).
         belowBar={TOASTS_ON ? <ToastStrip variant="phone" /> : null}
         onWatchLive={liveInZone ? watchLive : undefined}
-        mainLive={mainLive && mainPlace ? { place: mainPlace, onSwitch: backToAir } : null}
+        // Смуга вже веде до ефіру; рядок «почалось · Перемкнути» лишається для святкування обраного місця.
+        mainLive={mainLive && mainPlace && (ownMain || !airHint) ? { place: mainPlace, onSwitch: backToAir } : null}
         airHint={airHint}
       />
 

@@ -28,7 +28,6 @@ import { joinNamesUk, metPhrase } from '@/lib/engine/metPhrase';
 import { formatAgo, formatClock, formatCountdown, formatShortCountdown } from '@/lib/i18n/time';
 import { Icon } from '@/components/primitives/Icon';
 import { Tooltip } from '@/components/primitives/Tooltip';
-import air from './airHint.module.css';
 import home from './home.module.css';
 
 export interface CaptionPlace {
@@ -40,13 +39,6 @@ export interface CaptionPlace {
   href: string | null;
   /** Зсув пояса події від UTC, хв — рік, що настав опівночі («Новий рік 2027»). */
   offsetMinutes?: number;
-}
-
-/** «Лондон зустрічає Новий рік · Перемкнути»: `many` — назва місця в множині. */
-export interface AirHint {
-  place: string;
-  many: boolean;
-  onSwitch(): void;
 }
 
 export interface CaptionProps {
@@ -81,8 +73,6 @@ export interface CaptionProps {
   stampHint?: string | null;
   /** «Головне святкування почалось · Перемкнути» (2026-11-13); підказка про штамп старша — сторінка не передає обидва. */
   notice?: { place: string; onSwitch(): void } | null;
-  /** Підказка ефіру: комп'ютер — у рядку статусу біля «Поділитися», телефон — на місці рядка 3 (висота та сама). */
-  airHint?: AirHint | null;
   /** Від 768 px праворуч від таймера (`Desk-Cookies-Wide`: «Показати чат», коли чат сховано). */
   aside?: ReactNode;
   /** «Поділитися» — іконка в рядку статусу над назвою (десктоп) чи біля назви (телефон, сторінка країни). */
@@ -193,7 +183,6 @@ export function Caption({
   watchers,
   stampHint = null,
   notice = null,
-  airHint = null,
   aside,
   onShare,
   shareInTitle = false,
@@ -344,12 +333,6 @@ export function Caption({
   }
 
   const titleOnly = variant === 'title';
-  const airPill = airHint ? (
-    <button type="button" data-air-hint="" onClick={airHint.onSwitch} className={cn('t2f-focus t2f-press', air.pill)}>
-      <span className={air.text}>{t('airMeets', { place: airHint.place, many: airHint.many ? 'yes' : 'no' })}</span>
-      <span className={air.switch}>{t('mainLiveSwitch')}</span>
-    </button>
-  ) : null;
   const ghosts = titleOnly && titleReserve ? [...new Set(titleReserve)].filter((other) => other && other !== title) : [];
   return (
     <div data-caption={titleOnly ? 'title' : ''} data-phase={phase.id} className={cn(home.caption, titleOnly && home.captionTitleOnly, className)}>
@@ -392,7 +375,6 @@ export function Caption({
           </span>
         ) : null}
         {phase.flags.delayNotice ? <span>{t('delayNote')}</span> : null}
-        {airPill ? <span className={air.desk}>{airPill}</span> : null}
         {onShare ? <ShareIcon onShare={onShare} className={home.shareStatus ?? ''} /> : null}
       </div>}
       {titleOnly && onShare && shareInTitle ? <ShareIcon onShare={onShare} className={home.shareTitle ?? ''} /> : null}
@@ -419,7 +401,7 @@ export function Caption({
         ))}
       </h2>
       <p data-caption-row3={phase.row3.kind} role={phase.row3.kind === 'next' ? 'status' : undefined}
-        className={cn(home.sub, (phase.row3.kind === 'met' || phase.row3.kind === 'met-and-next') && home.subMet, titleOnly && airPill && 'sr-only')}
+        className={cn(home.sub, (phase.row3.kind === 'met' || phase.row3.kind === 'met-and-next') && home.subMet)}
       >
         {phase.row3.kind === 'next' ? (
           <>
@@ -429,7 +411,6 @@ export function Caption({
           row3
         )}
       </p>
-      {titleOnly && airPill ? <span className={home.sub}><span className={air.phone}>{airPill}</span></span> : null}
       {timer && !titleOnly ? (
         <span role="timer" aria-live="off" aria-label={`${timer.label}: ${veiled ? t('timerVeilSpoken') : spoken(timer.ms)}`} data-caption-timer={r1.kind} className={home.timer}>
           <span aria-hidden="true" className={home.timerLabel}>

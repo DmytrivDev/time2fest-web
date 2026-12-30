@@ -13,7 +13,7 @@ import type { StreamChain, StreamSource } from '@/lib/data/types';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactElement } from 'react';
 import { TimeProvider } from '@/lib/time/TimeProvider';
-import { airMeets } from '@/lib/live/airHint';
+import { airAway } from '@/lib/live/airHint';
 import { TimeMachine } from '@/lib/time/timeMachine';
 import { messages, stubBrowserApis } from '../us1/render';
 
@@ -241,13 +241,14 @@ describe('вибір людини на головній (власник 2026-12-
     r.go(T + 15 * MIN + 1_000);
     await waitFor(() => expect(p.air!.watching).toBeNull());
   });
-  it('підказка: за 10 хв до півночі ефіру й до передачі, лише для іншої півночі', () => {
+  it('смуга повернення: увесь час до півночі ефіру й до передачі; після останньої півночі - ні', () => {
     const out = HK + 15 * MIN;
-    expect(airMeets(HK, T, out, HK - 11 * MIN)).toBe(false);
-    expect(airMeets(HK, T, out, HK - 10 * MIN)).toBe(true);
-    expect(airMeets(HK, T, out, HK + 14 * MIN)).toBe(true);
-    expect(airMeets(HK, T, out, out)).toBe(false);
-    expect(airMeets(HK, HK, out, HK)).toBe(false);
+    expect(airAway(HK, out, 0)).toBe(false);
+    expect(airAway(HK, out, HK - 600 * MIN)).toBe(true);
+    expect(airAway(HK, out, HK + 14 * MIN)).toBe(true);
+    expect(airAway(HK, out, out)).toBe(false);
+    expect(airAway(HK, null, HK - MIN)).toBe(true);
+    expect(airAway(HK, null, HK)).toBe(false);
   });
 });
 

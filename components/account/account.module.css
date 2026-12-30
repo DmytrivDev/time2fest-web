@@ -872,12 +872,6 @@
     gap: 4px;
     margin-left: auto;
   }
-  /* Передстарт (5.19): кнопка — зліва, на рівні з текстом (після значка 48 px і проміжку 16 px). */
-  :global(html[data-locale-status]) .plaqueActs {
-    justify-content: flex-start;
-    width: calc(100% - 64px);
-    margin-left: 64px;
-  }
   .row {
     flex-wrap: wrap;
   }

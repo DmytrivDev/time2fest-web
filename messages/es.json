@@ -555,6 +555,7 @@
     "mainLiveLead": "Celebración principal",
     "mainLiveTail": "ha empezado · Cambiar",
     "mainLiveSwitch": "Cambiar",
+    "nextMidnight": "Próxima medianoche",
     "airMeets": "{place} {many, select, yes {reciben} other {recibe}} el Año Nuevo",
     "liveNowTitle": "Ya en directo",
     "mainLiveAnnounce": "{place}: ha empezado la celebración principal. Puedes cambiar en la fila bajo el vídeo",

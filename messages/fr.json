@@ -555,6 +555,7 @@
     "mainLiveLead": "La célébration principale",
     "mainLiveTail": "a commencé · Basculer",
     "mainLiveSwitch": "Basculer",
+    "nextMidnight": "Prochain minuit",
     "airMeets": "{place} {many, select, yes {fêtent} other {fête}} le Nouvel An",
     "liveNowTitle": "Déjà en direct",
     "mainLiveAnnounce": "{place} : la célébration principale a commencé. Tu peux basculer dans la ligne sous la vidéo",

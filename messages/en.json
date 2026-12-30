@@ -555,6 +555,7 @@
     "mainLiveLead": "The main celebration",
     "mainLiveTail": "has started · Switch",
     "mainLiveSwitch": "Switch",
+    "nextMidnight": "Next midnight",
     "airMeets": "{place} {many, select, yes {are} other {is}} welcoming the New Year",
     "liveNowTitle": "Already live",
     "mainLiveAnnounce": "{place}: the main celebration has started. You can switch in the row under the video",

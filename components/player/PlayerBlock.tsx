@@ -61,7 +61,8 @@ import { useNow } from '@/lib/time/TimeProvider';
 import { farAhead, sceneStatusOf, WAITING_SCREEN_MS } from '@/lib/player/sceneAhead';
 import { LiveNow, type LiveNowProps } from './LiveNow';
 import { PlayerSlot } from './PlayerSlot';
-import type { AirHint } from '@/components/live/Caption';
+import { AirStrip, type AirHint } from '@/components/live/AirStrip';
+import { AIR_HINT_FROM_MS } from '@/lib/live/airHint';
 import { ownCityOf, streamTitleOf } from '@/lib/live/streamTitle';
 
 export type VideoAreaKind = 'video' | 'facebook' | 'loading' | 'countdown-scene' | 'expected-scene' | 'facebook-consent' | 'waiting';
@@ -132,7 +133,7 @@ export interface PlayerBlockProps {
   onWatchLive?: () => void;
   /** «Головне святкування почалось · Перемкнути» (2026-11-13): місто головного святкування й перемикання на нього. */
   mainLive?: { place: string; onSwitch(): void } | null;
-  /** Головна: «Лондон зустрічає Новий рік · Перемкнути», поки людина дивиться обране нею місце (2026-12-28, `lib/live/airHint`). */
+  /** Головна: смуга «Наступна північ · Перейти», поки людина дивиться обране нею місце (2026-12-30, `components/live/AirStrip`). */
   airHint?: AirHint | null;
   /** Сторінка країни: «Уже наживо» — трансляції країни, що йдуть, поки на екрані сцена (2026-12-28). */
   liveNow?: LiveNowProps | null;
@@ -428,7 +429,9 @@ export function PlayerBlock({
   // «Головне святкування почалось · Перемкнути»: в останні 60 с до півночі рядок належить підказці про штамп.
   const notice = mainLive && !hintCountry ? mainLive : null;
   const announce = useAnnounce();
-  const airText = airHint ? t('airMeets', { place: airHint.place, many: airHint.many ? 'yes' : 'no' }) : null;
+  // Читачеві екрана - лише коли ефір ось-ось зустріне Новий рік, а не щойно людина сама щось обрала.
+  const airSoon = useNow({ granularity: 'minute' }) >= (airHint?.midnightMs ?? Infinity) - AIR_HINT_FROM_MS;
+  const airText = airHint && airSoon ? t('airMeets', { place: airHint.place, many: airHint.many ? 'yes' : 'no' }) : null;
   useEffect(() => {
     if (airText !== null) announce(airText);
   }, [airText, announce]);
@@ -484,6 +487,7 @@ export function PlayerBlock({
       >
         {current && phase ? (
           <>
+            {airHint ? <AirStrip hint={airHint} /> : null}
             <Caption
               phase={phase}
               current={place ?? { midnightMs: current.event.midnightMs, city: current.city, country: current.country, href: current.href }}
@@ -497,7 +501,6 @@ export function PlayerBlock({
               stampHint={hintCountry}
               notice={notice}
               aside={captionAside}
-              airHint={airHint}
               onShare={bar ? undefined : share}
               shareInTitle={mode === 'remote'}
               titleReserve={titleReserve}
