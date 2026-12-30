@@ -230,6 +230,16 @@ describe('origin check (SPEC-22a)', () => {
     expect(t.bucket.data.size).toBe(0);
   });
 
+  it('everyMs: a fresh check is not repeated, an old one is', async () => {
+    const t = setup();
+    await t.tick('throw');
+    const deps = { ...t.deps, everyMs: 50_000 };
+    expect((await runOriginCheck(t.env, deps))!.failStreak).toBe(1);
+    expect(t.calls).toHaveLength(1);
+    await runOriginCheck(t.env, { ...deps, now: () => t.now() + 50_000 });
+    expect(t.calls).toHaveLength(2);
+  });
+
   it('production path: OPS_BUCKET + OPS_R2_PREFIX are used when set', async () => {
     const t = setup();
     const ops = memoryBucket();

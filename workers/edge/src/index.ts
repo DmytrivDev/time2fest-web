@@ -74,11 +74,13 @@ export default {
   },
   /** Cron Trigger (SPEC-22a AC-1): the external origin check; request handling above is untouched (AC-5). */
   scheduled(_event: unknown, env: EdgeEnv, ctx: EdgeContext): void {
-    ctx.waitUntil(
-      runOriginCheck(env, { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) }).catch(() => {
-        console.log('origin-check: failed');
-      }),
-    );
+    // Там, де є лічильник відвідувань, перевірку сервера роблять фонові запити відвідувачів (`visits.ts`, `carry`).
+    if (!env.STATS)
+      ctx.waitUntil(
+        runOriginCheck(env, { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) }).catch(() => {
+          console.log('origin-check: failed');
+        }),
+      );
     const now = Date.now();
     if (isPurgeMinute(now)) {
       ctx.waitUntil(

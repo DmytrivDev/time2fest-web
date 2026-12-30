@@ -47,6 +47,8 @@ export interface OriginCheckDeps {
   now: () => number;
   /** One constant line per event; never receives the secret, the token or a URL. */
   log?: (line: string) => void;
+  /** Skip when the last check is fresher than this (visitors' requests come more often than once a minute). */
+  everyMs?: number;
 }
 
 /** The pure step: previous state + this check → next state and the message to send (if any). */
@@ -237,6 +239,7 @@ export async function runOriginCheck(env: EdgeEnv, deps: OriginCheckDeps): Promi
   }
   const key = ops.prefix + ORIGIN_CHECK_KEY;
   const prev = await readState(ops.bucket, key);
+  if (prev && deps.everyMs !== undefined && deps.now() - prev.checkedAt < deps.everyMs) return prev;
   const result = await checkOrigin(env.ORIGIN_URL, env.T2F_EDGE_SECRET, deps);
   const now = deps.now();
   const { state, send } = nextState(prev, result, now);

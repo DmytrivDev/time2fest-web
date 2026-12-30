@@ -220,6 +220,8 @@ describe('page → counter → server (workerd)', () => {
     const today = (await take()).days[1]!;
     expect(Object.fromEntries(today.rows.map(([c, v, p]) => [c, [v, p]]))).toEqual({ UA: [3, 2], US: [1, 1], '*': [4, 3] });
     expect(today.steps).toEqual({ 'share-route': 1 });
+    // The same background request asks whether the server is alive.
+    await vi.waitFor(() => expect(posts.some((p) => p.url === '/api/health')).toBe(true), 5_000);
     // The owner switches off: the answer to the next delivery tells the counter, the one after it says so itself.
     enabled = false;
     for (const want of [true, false]) {

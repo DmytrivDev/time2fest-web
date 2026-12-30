@@ -9,6 +9,7 @@
 // переносить підсумки на сервер. Будь-який збій тут тихий: сайт його не помічає.
 import type { EdgeEnv } from './env';
 import { BOT, netOf, readOwnNets } from './funnel';
+import { runOriginCheck } from './originCheck';
 import { EDGE_NOW_HEADER } from './proxy';
 import { shareOnce, type Slots } from './shareOnce';
 import { isStatefulPath } from './siteState';
@@ -113,7 +114,7 @@ async function saltOf(day: string, env: StatsEnv): Promise<string | null> {
       const got = (await (await call(env, '/salt')).json()) as SaltAnswer;
       if ('off' in got) {
         offUntil = Date.now() + OFF_MS;
-        if (got.pump) await pumpStats(env, PUMP_DEPS);
+        if (got.pump) await carry(env);
         return null;
       }
       salt = { day, value: got.salt };
@@ -187,7 +188,7 @@ async function deliver(env: StatsEnv, now: number): Promise<void> {
     if (answer.delayMs >= 1_000 && answer.delayMs <= 25_000) delayMs = answer.delayMs;
     pump ||= answer.pump === true;
   }
-  if (pump) await pumpStats(env, PUMP_DEPS);
+  if (pump) await carry(env);
 }
 
 // ---- Підсумки лічильника - на сервер. Несе їх фоновий запит відвідувача, коли лічильник скаже (`pump`), а не cron: запит cron-а до
@@ -208,6 +209,15 @@ export interface PumpDeps {
 }
 
 const PUMP_DEPS: PumpDeps = { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) };
+
+/** Що робить фоновий запит на прохання лічильника: несе суми й раз на хвилину питає сервер, чи він живий (та сама причина: з cron-а
+ * запит до `o.*` не проходить фаєрвол, і тривога «сервер упав» бачила б лише 403). */
+async function carry(env: StatsEnv): Promise<void> {
+  await Promise.all([
+    pumpStats(env, PUMP_DEPS),
+    runOriginCheck(env as EdgeEnv, { ...PUMP_DEPS, everyMs: 50_000 }).catch(() => console.log('origin-check: failed')),
+  ]);
+}
 
 /** Ніколи не кидає; недоставлене піде наступного разу, бо це підсумки доби, а не різниця. */
 export async function pumpStats(env: StatsEnv, deps: PumpDeps): Promise<void> {
