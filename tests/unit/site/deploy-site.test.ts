@@ -415,7 +415,7 @@ describe('deploy:site', () => {
     }) as unknown as typeof globalThis.fetch;
     const run = async (cmd: string, args: string[], opts?: { cwd: string; env?: Record<string, string | undefined> }) => {
       if (args.some((x) => x.endsWith('wrangler.js')) && !args.includes('--dry-run')) throw new Error('wrangler deploy in --dry-run');
-      if (cmd === 'git' && !['rev-parse', 'status', 'merge-base', 'cat-file', 'diff', 'archive'].includes(args[0]!)) throw new Error(`git ${args[0]} in --dry-run`);
+      if (cmd === 'git' && !['rev-parse', 'status', 'merge-base', 'cat-file', 'diff', 'archive', 'ls-tree'].includes(args[0]!)) throw new Error(`git ${args[0]} in --dry-run`);
       if (cmd !== 'git' && !/tar(\.exe)?$/.test(cmd) && !args.some((x) => x.endsWith('wrangler.js'))) throw new Error(`${cmd} in --dry-run`);
       return h.deps.run(cmd, args, opts);
     };
