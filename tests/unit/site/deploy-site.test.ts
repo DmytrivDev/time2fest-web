@@ -784,6 +784,16 @@ describe('deploy:site', () => {
       expect(deploys([...wrong.events, ...ok.events])).toEqual([]);
     });
 
+    it('--production-only --skip-mirror: інший пакет на дзеркалі не зупиняє; без --production-only прапорець не приймається', async () => {
+      const { root, hash } = makeRoot();
+      const h = harness(hash, { servedHash: () => 'd'.repeat(64) });
+      expect(await deploySite(['--package', 'pkg', '--production-only', '--skip-mirror', '--dry-run'], { ...h.deps, root })).toBe(0);
+      expect(h.logs.join('\n')).toMatch(/--skip-mirror: straight to production/);
+      expect(h.logs.join('\n')).not.toMatch(/rehearsal: live/);
+      expect(deploys(h.events)).toEqual([]);
+      expect(() => parseArgs(['--rehearsal-only', '--skip-mirror'])).toThrow(/only with --production-only/);
+    });
+
     it('сухий прогін production не вимагає master: NOT MET у плані, решта перевіряється, ясний підсумок; справжній — відмова', async () => {
       const { root, hash } = makeRoot();
       const serve = (o: string, p: string) => (o === REHEARSAL_ORIGIN && p === '/package-id.json' ? Response.json({ sha256: hash }) : undefined);

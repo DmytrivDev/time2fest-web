@@ -26,6 +26,10 @@ on:
         type: choice
         options: [rehearsal, production]
         default: rehearsal
+      skip_mirror:
+        description: production only - release without the mirror having this package (owner 2026-12-30)
+        type: boolean
+        default: false
       dry_run:
         description: check the token, print both steps' plans, build both step folders and run wrangler deploy --dry-run on each; deploy nothing
         required: true
@@ -67,6 +71,7 @@ jobs:
       PREV_RUN: ${{ inputs.previous_run_id }}
       FULL_LIVE: ${{ inputs.full_live }}
       TARGET: ${{ inputs.target }}
+      SKIP_MIRROR: ${{ inputs.skip_mirror }}
       DRY_RUN: ${{ inputs.dry_run }}
       CONFIRM: ${{ inputs.confirm }}
     steps:
@@ -178,6 +183,7 @@ jobs:
           if [ "$TARGET" = production ]; then
             origin=https://time2fest.com
             args=(--production-only --package out-new $LIVE_ARGS)
+            [ "$SKIP_MIRROR" = true ] && args+=(--skip-mirror)
           else
             origin=https://rehearsal.time2fest.com
             args=(--rehearsal-only --allow-branch --package out-new $LIVE_ARGS)

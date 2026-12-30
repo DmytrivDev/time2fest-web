@@ -102,6 +102,7 @@ export const DEPLOY_RETRY_MS = 20_000;
  *   previous: { rehearsal?: string, production?: string },
  *   previousRecord: { rehearsal?: string, production?: string },
  *   productionOnly: boolean,
+ *   skipMirror: boolean,
  *   singleStep: boolean,
  *   previousWorkerCommit: string | undefined,
  *   toolingAhead: boolean,
@@ -122,7 +123,7 @@ export function parseArgs(argv) {
     '--previous-production-record',
     '--previous-worker-commit',
   ];
-  const known = [...valued, '--rehearsal-only', '--production-only', '--allow-branch', '--dry-run', '--single-step', '--tooling-ahead'];
+  const known = [...valued, '--rehearsal-only', '--production-only', '--skip-mirror', '--allow-branch', '--dry-run', '--single-step', '--tooling-ahead'];
   for (let i = 0; i < argv.length; i += 1) {
     const a = String(argv[i]);
     if (!known.includes(a)) throw new Error(`unknown argument: ${a}`);
@@ -141,12 +142,14 @@ export function parseArgs(argv) {
     previous: { rehearsal: val('--previous-rehearsal'), production: val('--previous-production') },
     previousRecord: { rehearsal: val('--previous-rehearsal-record'), production: val('--previous-production-record') },
     productionOnly: argv.includes('--production-only'),
+    skipMirror: argv.includes('--skip-mirror'),
     singleStep: argv.includes('--single-step'),
     previousWorkerCommit: val('--previous-worker-commit'),
     toolingAhead: argv.includes('--tooling-ahead'),
   };
   if (args.allowBranch && !args.rehearsalOnly) throw new Error('--allow-branch only with --rehearsal-only: a branch commit never goes to time2fest.com');
   if (args.rehearsalOnly && (args.previous.production || args.previousRecord.production)) throw new Error('--previous-production with --rehearsal-only: production is not deployed');
+  if (args.skipMirror && !args.productionOnly) throw new Error('--skip-mirror only with --production-only');
   if (args.rehearsalOnly && args.productionOnly) throw new Error('--rehearsal-only and --production-only together');
   if (args.productionOnly && (args.previous.rehearsal || args.previousRecord.rehearsal)) throw new Error('--previous-rehearsal with --production-only: the mirror is not deployed');
   for (const t of /** @type {const} */ (['rehearsal', 'production'])) {
@@ -418,7 +421,9 @@ async function deploySiteIn(argv, deps, scratch) {
   /** @type {Array<'rehearsal' | 'production'>} */
   const targets = args.rehearsalOnly ? ['rehearsal'] : args.productionOnly ? ['production'] : ['rehearsal', 'production'];
   // --production-only: дзеркало вже віддає саме цей пакет (перевірене попереднім викладанням) — інакше відмова.
-  if (args.productionOnly) {
+  // --skip-mirror - правка одразу на time2fest.com (рішення власника 2026-12-30): дзеркало не питаємо, решта перевірок та сама.
+  if (args.skipMirror) log('deploy:site — --skip-mirror: straight to production, the mirror keeps its own package');
+  else if (args.productionOnly) {
     const r = await fetch(`${REHEARSAL_ORIGIN}/${PACKAGE_ID_FILE}`, { headers: { 'cache-control': 'no-cache' } }).catch(() => null);
     const sha = r && r.status === 200 ? (await r.json().catch(() => null))?.sha256 : null;
     if (sha !== id.sha256 && refuse(`--production-only: ${REHEARSAL_ORIGIN} serves ${String(sha).slice(0, 12)}, not this package ${id.sha256.slice(0, 12)}; deploy the mirror first`)) return 2;
@@ -970,7 +975,7 @@ async function deploySiteIn(argv, deps, scratch) {
   const p = await deployTarget('production');
 
   // ---- 6. підсумок ----
-  log(`\ndeploy:site — commit ${id.commit}\n  ${REHEARSAL_ORIGIN}: sha256 ${r.servedHash}\n  ${PRODUCTION_ORIGIN}: sha256 ${p.servedHash ?? '(none)'}`);
+  log(`\ndeploy:site — commit ${id.commit}\n  ${REHEARSAL_ORIGIN}: ${args.skipMirror ? 'not asked (--skip-mirror)' : `sha256 ${r.servedHash}`}\n  ${PRODUCTION_ORIGIN}: sha256 ${p.servedHash ?? '(none)'}`);
   if (p.code !== 0) {
     err('deploy:site — production deploy or check failed; look at the site, roll back with `npx wrangler rollback --env production` (workers/edge) if needed');
     return 1;
