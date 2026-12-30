@@ -4,7 +4,8 @@
  * theme is (`.t2f-stats` in `custom.css`). One series at a time, so the chart needs no legend: its tab names it.
  */
 import { useState, type ReactNode } from 'react';
-import { CHART_METRICS, CHART_STEPS, type ChartMetric, type ChartStep, type CountryRow, type Series, type StatsSnapshot } from '../stats/schema';
+import { levelOf } from '../domain/stats/series';
+import { CHART_METRICS, CHART_STEPS, type ChartMetric, type ChartStep, type CountryRow, type LoadLevel, type Series, type StatsSnapshot } from '../stats/schema';
 import { kyivTime } from './format';
 import { LEVEL_TEXT, METRIC_TEXT, STATS_TEXT as T, STEP_TEXT } from './statsText';
 
@@ -232,10 +233,12 @@ function Countries({ visits }: { visits: StatsSnapshot['visits'] }) {
   );
 }
 
-function Meter({ label, value, text }: { label: string; value: number | null; text: string }) {
+const mailLevel = (sent: number, ceiling: number): LoadLevel => (sent >= ceiling * 0.9 ? 'high' : sent >= ceiling * 0.75 ? 'busy' : 'calm');
+
+function Meter({ label, value, level, text }: { label: string; value: number | null; level: LoadLevel; text: string }) {
   const v = Math.min(100, Math.max(0, value ?? 0));
   return (
-    <div className="t2f-st-meter" data-level={v >= 90 ? 'high' : v >= 75 ? 'busy' : 'calm'}>
+    <div className="t2f-st-meter" data-level={level}>
       <span>{label}</span>
       <b>{text}</b>
       <i role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v)}>
@@ -382,9 +385,9 @@ export function StatsView({ snapshot: s, enabled, now, message, initialMetric = 
                 <i aria-hidden="true">{LEVEL_TEXT[s.server.level].mark}</i> {LEVEL_TEXT[s.server.level].word}
                 <span>{LEVEL_TEXT[s.server.level].note}</span>
               </p>
-              <Meter label={T.cpu} value={s.server.cpu} text={s.server.cpu === null ? T.measuring : `${Math.round(s.server.cpu)} %`} />
-              <Meter label={T.memory} value={s.server.memory} text={`${Math.round(s.server.memory)} %`} />
-              <Meter label={T.disk} value={s.server.disk} text={`${Math.round(s.server.disk)} %`} />
+              <Meter label={T.cpu} value={s.server.cpu} level={levelOf(s.server.cpu, 0, 0)} text={s.server.cpu === null ? T.measuring : `${Math.round(s.server.cpu)} %`} />
+              <Meter label={T.memory} value={s.server.memory} level={levelOf(null, s.server.memory, 0)} text={`${Math.round(s.server.memory)} %`} />
+              <Meter label={T.disk} value={s.server.disk} level={levelOf(null, 0, s.server.disk)} text={`${Math.round(s.server.disk)} %`} />
             </>
           ) : null}
         </Panel>
@@ -392,8 +395,8 @@ export function StatsView({ snapshot: s, enabled, now, message, initialMetric = 
           {s.mail ? (
             <>
               <p className="t2f-st-big">{num(s.mail.sent + s.mail.fallbackSent)}</p>
-              <Meter label={T.mailMain} value={s.mail.ceiling ? (s.mail.sent / s.mail.ceiling) * 100 : 0} text={`${num(s.mail.sent)} ${T.of} ${num(s.mail.ceiling)}`} />
-              <Meter label={T.mailSpare} value={s.mail.fallbackCeiling ? (s.mail.fallbackSent / s.mail.fallbackCeiling) * 100 : 0} text={`${num(s.mail.fallbackSent)} ${T.of} ${num(s.mail.fallbackCeiling)}`} />
+              <Meter label={T.mailMain} value={s.mail.ceiling ? (s.mail.sent / s.mail.ceiling) * 100 : 0} level={mailLevel(s.mail.sent, s.mail.ceiling)} text={`${num(s.mail.sent)} ${T.of} ${num(s.mail.ceiling)}`} />
+              <Meter label={T.mailSpare} value={s.mail.fallbackCeiling ? (s.mail.fallbackSent / s.mail.fallbackCeiling) * 100 : 0} level={mailLevel(s.mail.fallbackSent, s.mail.fallbackCeiling)} text={`${num(s.mail.fallbackSent)} ${T.of} ${num(s.mail.fallbackCeiling)}`} />
               <Rows rows={[{ label: s.mail.totalSince ? `${T.mailTotal} (з ${kyivTime(s.mail.totalSince)})` : T.mailTotal, value: num(s.mail.total), quiet: true }]} />
             </>
           ) : null}

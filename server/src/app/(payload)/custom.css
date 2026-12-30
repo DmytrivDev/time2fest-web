@@ -653,6 +653,15 @@
 .t2f-stats b.is-warn {
   color: var(--st-warn);
 }
+/* The page is dark in both themes of the admin, like the site: its card too. */
+.t2f-dash .t2f-card:has(.t2f-stats) {
+  border-color: #2b2b2f;
+  background: #101012;
+  color: #ececef;
+}
+.t2f-dash .t2f-card:has(.t2f-stats) > .t2f-card__title {
+  color: #ececef;
+}
 .t2f-dash .t2f-stats button {
   min-height: 36px;
   margin: 0;
