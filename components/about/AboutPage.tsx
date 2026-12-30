@@ -288,14 +288,14 @@ export function AboutPage({ media }: { media: AboutMedia }) {
             </div>
             <div className={s.game} aria-hidden="true">
               <div className={s.gameTabs}>
-                {media.game.names.map((name) => (
-                  <span key={name}>{name}</span>
+                {(['gameScene', 'gameOrder', 'gameTemperature', 'gameWeather'] as const).map((name) => (
+                  <span key={name}>{t(name)}</span>
                 ))}
               </div>
               <div className={s.gameBody}>
                 {scene('sydney', '(max-width: 767.98px) 45vw, 22vw')}
                 <div className={s.quiz}>
-                  <b>{media.game.question}</b>
+                  <b>{t('gameQuestion')}</b>
                   {media.countries.map((c) => (
                     <span key={c.iso}>
                       <Flag iso={c.iso} />
