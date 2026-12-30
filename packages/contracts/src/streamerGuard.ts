@@ -7,7 +7,7 @@ const isInt = (x: unknown, min: number): x is number => typeof x === 'number' &&
 const isStr = (x: unknown, min: number, max: number): x is string => typeof x === 'string' && x.length >= min && x.length <= max;
 const onlyKeys = (o: Rec, keys: readonly string[]) => Object.keys(o).every((k) => keys.includes(k));
 
-const STREAMER_KEYS = ['authorId', 'nick', 'flagCode', 'avatar', 'channel', 'online'];
+const STREAMER_KEYS = ['authorId', 'nick', 'flagCode', 'avatar', 'channel', 'owner', 'online'];
 const AVATAR_PATH = /^\/api\/streamers\/avatar\/[A-Za-z0-9_-]{16,40}$/;
 export const STREAMER_DIRECTORY_MAX = 2000;
 
@@ -27,6 +27,7 @@ function isStreamer(x: unknown): boolean {
   if (!isStr(x.authorId, 1, 64) || !isStr(x.nick, 1, 64) || !isStr(x.flagCode, 0, 16)) return false;
   if (x.avatar !== undefined && !(typeof x.avatar === 'string' && AVATAR_PATH.test(x.avatar))) return false;
   if (x.channel !== undefined && !isChannel(x.channel)) return false;
+  if (x.owner !== undefined && x.owner !== true) return false;
   return typeof x.online === 'boolean';
 }
 

@@ -27,6 +27,7 @@ import { createRefunds, refundRetryJob, type PaymentsMailPort, type Refunds } fr
 import { createPaymentsRunner, inboxRetryJob, type PaymentsRunner } from '../payments/runner';
 import { createPaymentsService, type PaymentsService, type PaymentsServiceDeps } from '../payments/service';
 import { createGiftsService, type GiftsService } from '../gifts/service';
+import { ownerIdOf } from '../auth/owner';
 import { createStreamersOnline } from '../streamers/online';
 import { createStreamersService, type StreamersService } from '../streamers/service';
 import { newAuthorId } from '../presence/authorIds';
@@ -142,6 +143,7 @@ function build(deps: Deps): PaymentsBundle {
     verdict: () => moderationOf(deps).verdict,
     newAuthorId,
     online: createStreamersOnline(fast),
+    ownerId: ownerIdOf(deps.env),
     newId: () => randomUUID(),
     log,
   });

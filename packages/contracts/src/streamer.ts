@@ -46,6 +46,8 @@ export interface StreamerPublic {
   /** Path of the picture (`/api/streamers/avatar/<id>`); absent - the flag is shown. */
   avatar?: string;
   channel?: StreamerChannel;
+  /** The project's own account: the site logo in place of the picture. */
+  owner?: true;
   online: boolean;
 }
 

@@ -6,6 +6,7 @@ import { Icon } from '@/components/primitives/Icon';
 import { Skeleton } from '@/components/primitives/Skeleton';
 import type { StreamerPublic } from '@/lib/api/contracts/streamers';
 import { useStreamerDirectory } from '@/lib/api/hooks/streamers';
+import { OWNER_FACE } from '@/lib/live/ownerFace';
 import { platformLabel } from '@/lib/streamers/channel';
 import { StreamerFace, StreamerTick } from './StreamerFace';
 import s from './streamers.module.css';
@@ -52,7 +53,7 @@ export function StreamersTab({ countryName, onOpen }: { countryName?: (flagCode:
         {online.map((p) => (
           <li key={p.authorId}>
             <button type="button" className={`t2f-focus t2f-transition ${s.row}`} onClick={() => onOpen(p)} data-streamer={p.authorId}>
-              <StreamerFace avatar={p.avatar} flagCode={p.flagCode} size="row" name={countryName?.(p.flagCode)} />
+              <StreamerFace avatar={p.owner ? OWNER_FACE : p.avatar} flagCode={p.flagCode} size="row" name={countryName?.(p.flagCode)} />
               <span className={s.who}>
                 <span className={s.nick}>
                   <span>{p.nick}</span>

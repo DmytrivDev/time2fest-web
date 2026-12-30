@@ -20,6 +20,7 @@ export const streamerPublicSchema = z
     flagCode: z.string().max(16),
     avatar: avatarPath.optional(),
     channel: streamerChannelSchema.optional(),
+    owner: z.literal(true).optional(),
     online: z.boolean(),
   })
   .strict();

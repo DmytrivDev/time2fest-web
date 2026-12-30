@@ -69,6 +69,8 @@ export interface StreamersDeps {
   verdict(): Pick<VerdictService, 'verdict'>;
   newAuthorId(): string;
   online: StreamersOnline;
+  /** The project's own account (`T2F_OWNER_USER_ID`). */
+  ownerId?: string;
   newId(): string;
   newCode?: () => string;
   store?: StreamersStore;
@@ -163,6 +165,7 @@ export function createStreamersService(deps: StreamersDeps): StreamersService {
           flagCode: r.flagCode ?? '',
           ...(r.avatarId !== null ? { avatar: avatarPath(r.avatarId) } : {}),
           ...(r.channel !== null ? { channel: r.channel } : {}),
+          ...(deps.ownerId !== undefined && r.accountId === deps.ownerId ? { owner: true as const } : {}),
           online: online.has(r.accountId),
         },
       ];

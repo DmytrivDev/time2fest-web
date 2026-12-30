@@ -145,7 +145,7 @@ export function ChatPanel({
       id: p.authorId,
       nick: p.nick,
       flagCode: p.flagCode,
-      badges: ['pass'],
+      badges: p.owner ? ['owner', 'pass'] : ['pass'],
       ...(p.authorId === (session?.user?.id ?? null) || p.authorId === guest.id ? { isMine: true } : {}),
     });
 

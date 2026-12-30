@@ -226,6 +226,8 @@ function keep(res: ApiResult<MyStreamer>): ApiResult<MyStreamer> {
   if (res.ok) {
     myStreamer.mutate((m) => ({ ...m, streamer: res.value }));
     void refreshDirectory();
+    // Край ще віддає стару копію списку: перечитати, коли вона мине, щоб своя картинка з'явилась у чаті без очікування.
+    setTimeout(() => void refreshDirectory(), DIRECTORY_AFTER_BEAT_MS);
   }
   return res;
 }

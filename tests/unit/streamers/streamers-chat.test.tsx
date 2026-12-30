@@ -51,10 +51,10 @@ describe('рядок чату', () => {
   it('акаунт проєкту: логотип замість прапора й плашка «Owner»; решта - без них', async () => {
     await setup();
     act(() => useChatFeed.getState().append([msg('o1', { id: 'u_own', nick: 'Time2Fest', flagCode: 'UA', badges: ['owner', 'pass'] }), msg('o2', TARAS)]));
-    expect(row('o1').querySelector('img[src="/brand/owner-face.webp"]')).not.toBeNull();
+    expect(row('o1').querySelector('img[src="/brand/owner-face-2.webp"]')).not.toBeNull();
     expect(row('o1').querySelector('[data-variant="owner"]')).toHaveTextContent('Owner');
     expect(row('o2').querySelector('[data-variant="owner"]')).toBeNull();
-    expect(row('o2').querySelector('img[src="/brand/owner-face.webp"]')).toBeNull();
+    expect(row('o2').querySelector('img[src="/brand/owner-face-2.webp"]')).toBeNull();
   });
 
   it('картинка й галочка в стрімера; без картинки - прапор; решта людей без змін', async () => {
@@ -101,6 +101,22 @@ describe('вкладка «Стрімери»', () => {
     await setup();
     fireEvent.click(tab()!);
     expect(screen.getByRole('heading', { name: 'Зараз тут тихо' })).toBeInTheDocument();
+    restore();
+  });
+  it('акаунт проєкту стоїть з логотипом, хоч яку картинку завантажив; стрімер - зі своєю', async () => {
+    const mine = '/api/streamers/avatar/aaaaaaaaaaaaaaaaaaaa';
+    const people = [
+      { authorId: 'own', nick: 'Time2Fest', flagCode: 'UA', avatar: mine, owner: true as const, online: true },
+      { authorId: 'str', nick: 'Streamer', flagCode: 'US', avatar: '/api/streamers/avatar/bbbbbbbbbbbbbbbbbbbb', online: true },
+    ];
+    const restore = setServicesForTest({ streamers: { ...getService('streamers'), directory: async () => ({ ok: true, value: { at: 1, streamers: people } }) } });
+    await setup();
+    fireEvent.click(tab()!);
+    const face = (id: string) => document.querySelector(`[data-streamer="${id}"] [data-streamer-face] img[src^="/"]:not([src*="flags"])`)?.getAttribute('src');
+    expect(face('own')).toBe('/brand/owner-face-2.webp');
+    expect(face('str')).toBe('/api/streamers/avatar/bbbbbbbbbbbbbbbbbbbb');
+    fireEvent.click(document.querySelector('[data-streamer="own"]')!);
+    expect(screen.getByRole('dialog').querySelector('[data-variant="owner"]')).toHaveTextContent('Owner');
     restore();
   });
   it('рядок відкриває картку: канал у новій вкладці без довіри до посилання', async () => {
