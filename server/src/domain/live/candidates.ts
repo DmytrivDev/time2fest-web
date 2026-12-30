@@ -171,11 +171,12 @@ export function activeSourceCount(sources: readonly CeilingSource[]): number {
 export const isReserve = (s: Pick<CeilingSource, 'order'>): boolean => (s.order ?? 0) >= RESERVE_ORDER;
 
 /** Who shows an approved video: it decides the tier of its source (SPEC-21b). */
-export type SourceTier = 'known' | 'push-only' | 'unknown' | 'webcam' | 'facebook';
+export type SourceTier = 'known' | 'push-only' | 'unknown' | 'speech' | 'webcam' | 'facebook';
 const TIER_RANGE: Readonly<Record<SourceTier, readonly [from: number, to: number]>> = {
   known: [0, PUSH_ONLY_ORDER],
   'push-only': [PUSH_ONLY_ORDER, UNKNOWN_ORDER],
   unknown: [UNKNOWN_ORDER, TV_ORDER],
+  speech: [TV_ORDER, RESERVE_ORDER],
   webcam: [RESERVE_ORDER, FACEBOOK_ORDER],
   facebook: [FACEBOOK_ORDER, Number.MAX_SAFE_INTEGER],
 };

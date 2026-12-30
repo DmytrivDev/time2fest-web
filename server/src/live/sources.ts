@@ -20,6 +20,7 @@ import { celebrationPlaceIn } from '@time2fest/rules/pages';
 import { CANDIDATE_ID_PATTERN, CHANNEL_ID_PATTERN, FOUND_BY, isFacebookId, parseFacebookUrl, PUSH_ONLY_PRIORITY, STREAMS_REASON_MAX, VIDEO_ID_PATTERN, type CandidateReason, type CandidateState, type ChannelKind, STREAMS_DECIDERS, STREAMS_MODES, type StreamsDecider, type StreamsMode, type ChannelState, type FoundBy } from '@time2fest/contracts';
 import type { Actor, Journal, RevertHandler, StoredJournalEntry } from '../audit/ports';
 import { clockGuess, isTrusted, WEBCAM_KIND } from '../domain/live/autopilot';
+import { isSpeech } from '../domain/live/speeches';
 import { agentWithinCeilings, capForAgent, chainFull, checkIsFresh, cheapVerdict, mergeOrigin, orderIn, transition, type CandidateActor, type SourceTier } from '../domain/live/candidates';
 import { canWatchMore, isPushOnly } from '../domain/live/channels';
 import { cityByName, cityMissing, cityOfVideo, type Cities, type City } from '../domain/live/cities';
@@ -837,7 +838,10 @@ export const cityOf = (deps: SourcesDeps, c: Pick<StoredCandidate, 'videoId' | '
 };
 
 /** The tier of a candidate's source: a Facebook live is always the last one. */
-export const tierOfCandidate = (c: Pick<StoredCandidate, 'videoId'>, channel: StoredStreamChannel | undefined): SourceTier => (isFacebookId(c.videoId) ? 'facebook' : tierOf(channel));
+export const tierOfCandidate = (c: Pick<StoredCandidate, 'videoId' | 'title'>, channel: StoredStreamChannel | undefined): SourceTier => {
+  if (isFacebookId(c.videoId)) return 'facebook';
+  return channel?.kind !== WEBCAM_KIND && isSpeech(c.title) ? 'speech' : tierOf(channel);
+};
 const platformOf = (videoId: string): 'youtube' | 'facebook' => (isFacebookId(videoId) ? 'facebook' : 'youtube');
 
 /** What `placeFor` is asked for a candidate at its event. */

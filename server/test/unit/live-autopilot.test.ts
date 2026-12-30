@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { autoEvent, autopilotMayTouch, isNewYearTitle, isOfficialEvidence, isTrusted, needsLook, RESERVE_ORDER, suggestEvent, webcamTitleFits, type AutoChannel, type AutoVideo } from '../../src/domain/live/autopilot';
 import { activeSourceCount, chainFull, defaultEvent, orderIn, transition } from '../../src/domain/live/candidates';
 import { liveSearchDue, playlistDue, searchDue } from '../../src/domain/live/channels';
+import { isSpeech } from '../../src/domain/live/speeches';
 import { LIVE_DEFAULTS as cfg } from '../../src/domain/live/config';
 import type { LiveEvent } from '../../src/domain/live/moment';
 import { channelsFromData } from '../../src/live/importChannels';
@@ -238,3 +239,35 @@ describe('the real channel list on the real night', () => {
   });
 });
 const c0 = { state: 'watched' as const, uploadsPlaylistId: 'UU', uploadsFetchedAt: 0 };
+
+describe('the New Year address of a head of state (owner, 2026-12-30)', () => {
+  const live = (title: string) => video(title, null, { liveBroadcastContent: 'live' });
+  const near = (slug: string) => midnight(slug) - 15 * MIN;
+
+  it('is taken from the channel of the place and found by the name of the leader', () => {
+    const kyiv = near('kyiv');
+    expect(pick(live('Новорічне привітання Президента України Володимира Зеленського'), own('kyiv', { kind: 'address' }), kyiv)).toBe(ev('kyiv'));
+    expect(pick(live('Новорічне звернення Зеленського. Пряма трансляція каналу 24'), own('kyiv'), kyiv)).toBe(ev('kyiv'));
+    const unknown = (title: string, slug: string) => suggestEvent({ ...live(title), channelTitle: 'News' }, null, events, near(slug), cfg);
+    expect(unknown('Новогоднее поздравление Токаева 2027', 'almaty')).toBe(ev('almaty'));
+    expect(unknown('Mesajul președintei Maia Sandu de Anul Nou 2027', 'chisinau')).toBe(ev('chisinau'));
+    expect(unknown('Новогоднее обращение Садыра Жапарова', 'bishkek')).toBe(ev('bishkek'));
+  });
+
+  it('Putin and Lukashenko are never offered, whoever shows them', () => {
+    const years = [2026, 2027];
+    for (const t of ['Новогоднее обращение Путина 2027', 'Новогоднее обращение Президента России', 'Новорічне звернення Лукашенка', 'Putin New Year address 2027 LIVE', 'Навагодні зварот Лукашэнкі 2027 новый год', 'Новогоднее поздравление Президента Беларуси']) expect(isNewYearTitle(t, years), t).toBe(false);
+    expect(suggestEvent(live('Новогоднее обращение президента 2027'), own('minsk'), events, near('minsk'), cfg)).toBeNull();
+    expect(suggestEvent(live('Новогоднее обращение президента 2027'), own('moscow'), events, near('moscow'), cfg)).toBeNull();
+    expect(isNewYearTitle('Распутин | Новый год 2027 концерт', years)).toBe(true);
+  });
+
+  it('is an address only by itself, and stands behind a celebration', () => {
+    expect(isSpeech('Новорічне звернення Президента')).toBe(true);
+    expect(isSpeech('Новорічний концерт і привітання президента')).toBe(false);
+    expect(isSpeech('Жақсылықпен кел, Жаңа жыл – 2027')).toBe(false);
+    expect(orderIn('speech', [])).toBeGreaterThan(orderIn('unknown', []));
+    expect(orderIn('speech', [])).toBeLessThan(orderIn('webcam', []));
+    expect(pick(live('Жақсылықпен кел, Жаңа жыл – 2027'), own('almaty'), near('almaty'))).toBe(ev('almaty'));
+  });
+});

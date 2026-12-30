@@ -18,6 +18,7 @@
 import { PUSH_ONLY_PRIORITY, type StreamsMode } from '@time2fest/contracts';
 import type { LiveConfig } from './config';
 import { cityOfVideo, isCatalogCity, type Cities, type City } from './cities';
+import { countryOfLeader, isBannedLeader, isBannedSpeech, isSpeech } from './speeches';
 import { citySlugOf, nearNamed, pattern, placesNamed, plain, type PlaceEvent } from './places';
 
 /** The mode until the owner sets one: everything waits for a yes. */
@@ -33,7 +34,7 @@ const NEW_YEAR = pattern([
   'sylwester', 'sylwestra', 'nowy rok', 'nowego roku', 'anul nou', 'revelion', 'nova godina', 'novu godinu', 'nove godine', 'novo leto', 'silvestr', 'nový rok',
   'viti i ri', 'nieuwjaar', 'oud en nieuw', 'nyår', 'nytår', 'nyttår', 'uusi vuosi', 'uudenvuoden', 'uusaasta', 'jaunais gads', 'jauno gadu', 'jaunā gada',
   'naujieji metai', 'naujųjų metų', 'szilveszter', 'újév', 'yeni yıl', 'yılbaşı', 'yeni il', 'yangi yil', 'tahun baru', 'năm mới', 'giao thừa',
-  'новий рік', 'нового року', 'новим роком', 'новоріч', 'новый год', 'нового года', 'новым годом', 'новогод', 'нова година', 'нову годину', 'нове године', 'жаңа жыл', 'янги йил',
+  'новий рік', 'нового року', 'новим роком', 'новоріч', 'новый год', 'нового года', 'новым годом', 'новогод', 'нова година', 'нову годину', 'нове године', 'жаңа жыл', 'жаңы жыл', 'құтты жыл', 'новогодишн', 'соли нав', 'солинав', 'täze ýyl', 'янги йил',
   'πρωτοχρονι', 'νέο έτος', 'νέου έτους', 'νέα χρονιά', 'ამანორ', 'ახალი წელ', 'ახალ წელ', 'ամանոր', 'նոր տար',
   '新年', '跨年', '元旦', '倒數', '倒数', '煙火', '煙花', '烟花', '年越し', 'カウントダウン', '花火', '새해', '제야', '카운트다운', '타종', '불꽃',
   'ปีใหม่', 'เคานต์ดาวน์', 'नव वर्ष', 'नया साल', 'नए साल', 'رأس السنة', 'السنة الجديدة', 'العام الجديد', 'سال نو', 'نئے سال',
@@ -80,7 +81,7 @@ export function needsLook(title: string | null | undefined, channel: Pick<AutoCh
   if (channel.kind !== 'tv') return false;
   const t = plain(title ?? '').trim();
   if (NEWS_TALK.test(t)) return true;
-  return !CELEBRATION.test(t) && (t.length > SHORT_TITLE.letters || t.split(/\s+/).length > SHORT_TITLE.words);
+  return !CELEBRATION.test(t) && !isSpeech(title) && (t.length > SHORT_TITLE.letters || t.split(/\s+/).length > SHORT_TITLE.words);
 }
 
 /** The seasons a title may name: a title with only other years is an old one. */
@@ -88,7 +89,7 @@ export function isNewYearTitle(title: string | null | undefined, seasonYears: re
   if (!title) return false;
   // Without its marks «Việt Nam mới» (new in Vietnam) reads like «năm mới» (new year).
   const t = plain(title).replaceAll('viet nam moi', 'viet nam');
-  if (!NEW_YEAR.test(t) || NOT_ALONE.test(t) || WHOLE_WORLD.test(t)) return false;
+  if (!NEW_YEAR.test(t) || NOT_ALONE.test(t) || WHOLE_WORLD.test(t) || isBannedLeader(title)) return false;
   const years = [...t.matchAll(/(?<!\d)20\d\d(?!\d)/g)].map((m) => Number(m[0]));
   return years.length === 0 || years.some((y) => seasonYears.includes(y));
 }
@@ -167,7 +168,7 @@ function fitting<E extends PlaceEvent>(video: AutoVideo, channel: AutoChannel | 
   let named = placesNamed(video.title, shown);
   if (named.digest) return { fit: [], sure: false };
   // «Réveillon Marrakech»: a big city with a name of its own says its country.
-  const alone = named.by === 'none' ? cities?.countryOf(video.title) : null;
+  const alone = named.by === 'none' ? (countryOfLeader(video.title) ?? cities?.countryOf(video.title)) : null;
   if (alone) named = { events: shown.filter((e) => e.country === alone), by: 'country', digest: false };
   let list = named.events;
   let sure = true;
@@ -188,7 +189,8 @@ function fitting<E extends PlaceEvent>(video: AutoVideo, channel: AutoChannel | 
     const city = cities?.named(video.title, iso);
     if (city && !isCatalogCity(city, shown.filter((e) => e.country === iso))) list = list.filter((e) => citySlugOf(e.eventId) === mainland);
   }
-  return { fit: list.filter((e) => timeFits(video, e.moment, now, cfg)), sure };
+  const title = video.title;
+  return { fit: list.filter((e) => timeFits(video, e.moment, now, cfg) && !isBannedSpeech(title, e.country)), sure };
 }
 
 /**

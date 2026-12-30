@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LIVE_DEFAULTS as cfg } from '../../src/domain/live/config';
 import { quotaDay } from '../../src/domain/live/quota';
 import { dueSlots, wideQuery, wideSlots } from '../../src/domain/live/wideSearch';
+import { NAMED_SEARCHES } from '../../src/domain/live/speeches';
 import { scheduleEvents } from '../helpers/scheduleEvents';
 
 const MIN = 60_000;
@@ -38,7 +39,7 @@ describe('the plan of the night', () => {
     expect(new Set(slots.map((s) => s.key)).size).toBe(slots.length);
     // Owner, 2026-12-26: not earlier than half an hour before midnight.
     expect(cfg.wideBeforeMs).toBe(30 * MIN);
-    for (const s of slots) {
+    for (const s of slots.filter((x) => !x.named)) {
       expect(s.at).toBeGreaterThanOrEqual(s.moment - cfg.wideBeforeMs);
       expect(s.at).toBeLessThanOrEqual(s.moment - cfg.wideUntilMs);
     }
@@ -59,6 +60,16 @@ describe('the plan of the night', () => {
     expect(wideQuery({ moment: m, index: 0 }, events, (id) => id !== 'evt_dakar_2027')).toEqual({ q: 'nouvel an 2027 en direct Sénégal', relevanceLanguage: 'fr', regionCode: 'SN' });
     expect(wideQuery({ moment: m, index: 0 }, events, () => true)).toBeNull();
     expect(own.length).toBeGreaterThan(20);
+  });
+
+  it('asks by name for the addresses and shows before midnight, a source or not, and never for Russia and Belarus', () => {
+    const named = slots.filter((s) => s.named);
+    expect(named.map((s) => `${s.named!.country}-${s.named!.beforeMin}`).sort()).toEqual(NAMED_SEARCHES.map((n) => `${n.country}-${n.beforeMin}`).sort());
+    expect(NAMED_SEARCHES.some((n) => n.country === 'RU' || n.country === 'BY')).toBe(false);
+    const kyiv = events.find((e) => e.eventId === 'evt_kyiv_2027')!.moment;
+    const ua = named.filter((s) => s.named!.country === 'UA');
+    expect(ua.map((s) => (kyiv - s.at) / MIN)).toEqual([25, 8]);
+    expect(wideQuery(ua[1]!, events, () => true)).toEqual({ q: 'новорічне звернення Зеленського 2027', relevanceLanguage: 'uk', regionCode: 'UA' });
   });
 
   it('no searches when the limit is zero', () => {

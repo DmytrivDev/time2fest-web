@@ -5,6 +5,7 @@
  *
  * - `wideSlots`: the slots of the season, from the events alone — the same after a restart. Every midnight gets at least
  *   one, places and languages decide who gets more; one quota day never holds more than `wideSearchesPerDay`.
+ * - `NAMED_SEARCHES`: the addresses of heads of state and well-known shows by name, taken from the same daily limit.
  * - `wideQuery`: what a slot asks, from the places of its midnight still WITHOUT a source: languages take turns by the
  *   number of such places (D'Hondt); the same language again names one of the places, by turns its country and its city (the
  *   city alone in the big countries). Nothing left without a source = no search.
@@ -13,6 +14,7 @@ import type { LiveConfig } from './config';
 import type { LiveEvent } from './moment';
 import { citySlugOf, cityToSearch } from './places';
 import { quotaDay } from './quota';
+import { NAMED_SEARCHES, type NamedSearch } from './speeches';
 
 const MIN = 60_000;
 
@@ -100,6 +102,8 @@ export interface WideSlot {
   /** When it is due, epoch ms. */
   at: number;
   index: number;
+  /** Asks this by name, whether the place has a source or not. */
+  named?: NamedSearch;
 }
 
 export interface WideQuery {
@@ -153,17 +157,21 @@ export function wideSlots(events: readonly WideEvent[], cfg: WideConfig): WideSl
   }
   const slots: WideSlot[] = [];
   for (const moments of days.values()) {
+    const named = moments
+      .flatMap((moment) => NAMED_SEARCHES.filter((n) => (byMoment.get(moment) ?? []).some((e) => e.country === n.country)).map((n) => ({ moment, n })))
+      .slice(0, Math.max(0, cfg.wideSearchesPerDay - moments.length));
+    for (const { moment, n } of named) slots.push({ key: `${new Date(moment).toISOString().slice(0, 16)}#${n.country}-${n.beforeMin}`, moment, at: moment - n.beforeMin * MIN, index: 0, named: n });
     const weights = moments.map((m) => {
       const own = byMoment.get(m) ?? [];
       const languages = new Set(own.flatMap((e) => languagesOf(e.country))).size;
       return { weight: Math.sqrt(own.length * languages), max: Math.min(cfg.wideMaxPerMidnight, 1 + 2 * own.length) };
     });
-    share(weights, cfg.wideSearchesPerDay).forEach((count, i) => {
+    share(weights, cfg.wideSearchesPerDay - named.length).forEach((count, i) => {
       const moment = moments[i] as number;
       for (let index = 0; index < count; index++) slots.push({ key: `${new Date(moment).toISOString().slice(0, 16)}#${index}`, moment, at: timeOf(moment, index, count, cfg), index });
     });
   }
-  return slots.sort((a, b) => a.at - b.at || a.moment - b.moment || a.index - b.index);
+  return slots.sort((a, b) => a.at - b.at || a.moment - b.moment || a.index - b.index || (a.key < b.key ? -1 : 1));
 }
 
 /** The slots due now: their time has come and their midnight has not. */
@@ -207,7 +215,12 @@ function byTurns(list: readonly WideEvent[]): { event: WideEvent; first: boolean
 }
 
 /** What the slot asks; `null` = every place of this midnight has a source. */
-export function wideQuery(slot: Pick<WideSlot, 'moment' | 'index'>, events: readonly WideEvent[], hasSource: (eventId: string) => boolean): WideQuery | null {
+export function wideQuery(slot: Pick<WideSlot, 'moment' | 'index' | 'named'>, events: readonly WideEvent[], hasSource: (eventId: string) => boolean): WideQuery | null {
+  const nextYear = String(new Date(slot.moment + 24 * 60 * MIN).getUTCFullYear());
+  if (slot.named) {
+    const { q, lang, country } = slot.named;
+    return { q: q.replace('{y}', nextYear), relevanceLanguage: lang, ...(REGIONS.has(country) ? { regionCode: country } : {}) };
+  }
   const open = events.filter((e) => !e.hidden && isSearched(e) && e.moment === slot.moment && !hasSource(e.eventId));
   if (open.length === 0) return null;
   const places = new Map<string, WideEvent[]>();
@@ -228,8 +241,7 @@ export function wideQuery(slot: Pick<WideSlot, 'moment' | 'index'>, events: read
     asked.set(lang, turn + 1);
   }
   const named = byTurns(places.get(lang) ?? []);
-  const year = new Date(slot.moment + 24 * 60 * MIN).getUTCFullYear();
-  const phrase = (PHRASES[lang] ?? (PHRASES.en as string)).replace('{y}', String(year));
+  const phrase = (PHRASES[lang] ?? (PHRASES.en as string)).replace('{y}', nextYear);
   const query = (q: string, iso?: string): WideQuery => ({ q, relevanceLanguage: lang === 'zh' ? 'zh-Hans' : lang, ...(iso && REGIONS.has(iso) ? { regionCode: iso } : {}) });
   // The first search of a language is for all its countries and every second one names a place; one country alone is always named.
   const single = new Set(named.map((n) => n.event.country)).size === 1;
