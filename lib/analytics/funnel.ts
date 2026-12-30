@@ -23,6 +23,9 @@ export const FUNNEL_STEPS: readonly FunnelStep[] = ['entry', 'perks', 'cta', 'si
 /** Кроки ігор (рішення власника 28.12.2026): `play` - перша гра у вкладці, `play-<гра>` - кожен натиск «Почати». */
 export type PlayStep = 'play' | `play-${'scene' | 'order' | 'temperature' | 'weather'}`;
 
+/** Завершене «Поділитись» (сторінка «Статистика» власника, 2026-12-30): маршрутом, пасом (паспортом зі штампами), іншим. */
+export type ShareStep = 'share-route' | 'share-pass' | 'share-other';
+
 export const FUNNEL_ENDPOINT = '/api/step';
 /** Параметр адреси, що несе мітку через Google і Creem. */
 export const FUNNEL_PARAM = 'fm';
@@ -62,7 +65,7 @@ export function markFromSearch(search: string): { mark: FunnelMark; fromAd: bool
 }
 
 /** Тіло запиту на край: `c=…&a=…&s=…` (text/plain, без префлайту). */
-export function funnelBody(mark: FunnelMark | null, step: FunnelStep | PlayStep): string {
+export function funnelBody(mark: FunnelMark | null, step: FunnelStep | PlayStep | ShareStep): string {
   const p = new URLSearchParams({ c: mark?.campaign ?? '-', a: mark?.content ?? '-', s: step });
   return p.toString();
 }
@@ -160,6 +163,13 @@ export function funnelPlay(game: 'scene' | 'order' | 'temperature' | 'weather'):
   emit('play');
   state.sent.delete(`${state.mark?.campaign ?? '-'}.${state.mark?.content ?? '-'}.play-${game}`);
   emit(`play-${game}`);
+}
+
+/** Людина поділилась: щоразу, без мітки реклами. Невідомий крок старий край мовчки відкидає. */
+export function funnelShare(contentType: string): void {
+  if (!state.enabled || automated()) return;
+  const step: ShareStep = contentType === 'route' ? 'share-route' : /passport|my-new-years/.test(contentType) ? 'share-pass' : 'share-other';
+  state.send(funnelBody(null, step));
 }
 
 /** Оплату замовлення підтверджено — раз на замовлення у вкладці. */

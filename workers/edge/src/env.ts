@@ -1,5 +1,6 @@
 import type { FunnelDataset } from './funnel';
 import type { StateKv } from './siteState';
+import type { StatsNamespace } from './visits';
 
 // Bindings, vars and secrets of the edge Worker (wrangler.json; secret via `wrangler secret put`).
 export type EdgeEnvName = 'test' | 'rehearsal' | 'prelaunch' | 'production';
@@ -15,6 +16,8 @@ export interface EdgeEnv {
   MAIN_HOST?: string;
   /** Analytics Engine, датасет `t2f_funnel` (лічильник воронки `POST /api/step`, 2026-12-22): лише production. Немає → 204 без запису. */
   FUNNEL?: FunnelDataset;
+  /** Лічильник відвідувань (Worker `t2f-stats`, `visits.ts`): rehearsal і production. Немає → відвідування не рахуються. */
+  STATS?: StatsNamespace;
   /** R2 bucket of the environment (SPEC-08): site copy and red button. Absent → neither is read. */
   SITE_BUCKET?: SiteBucket;
   /** Environment prefix of the bucket keys (same as the server's `T2F_R2_PREFIX`), e.g. `test/`. */

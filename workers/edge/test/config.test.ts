@@ -32,6 +32,15 @@ describe('wrangler.json', () => {
     expect(Object.keys(config.env).sort()).toEqual([...NAMES].sort());
   });
 
+  it('counts visits only where the counter Worker of the same environment exists', () => {
+    const stats = JSON.parse(readFileSync(new URL('../../stats/wrangler.json', import.meta.url), 'utf8')) as { name: string; env: Record<string, { name?: string }> };
+    for (const name of NAMES) {
+      const bindings = (config.env[name] as { durable_objects?: { bindings: unknown[] } }).durable_objects?.bindings;
+      if (!stats.env[name]) expect(bindings, name).toBeUndefined();
+      else expect(bindings, name).toEqual([{ name: 'STATS', class_name: 'SiteStats', script_name: stats.env[name].name ?? `${stats.name}-${name}` }]);
+    }
+  });
+
   for (const name of NAMES) {
     it(`${name}: assets, worker-first API paths, no workers.dev bypass`, () => {
       const env = config.env[name]!;

@@ -47,6 +47,7 @@ import { CLOCK_CONTROL_CLASSES, controlClock } from '../timekeeping/control';
 import { fail, isOwner, jsonBodyOf, NO_STORE } from './cmsHttp';
 import { liveEndpoints } from './liveEndpoints';
 import { opsEndpoints } from './opsEndpoints';
+import { statsEndpoints } from './statsEndpoints';
 import { bansEndpoints } from './bansEndpoints';
 import { chatEndpoints } from './chatEndpoints';
 import { presenceEndpoints } from './presenceEndpoints';
@@ -182,6 +183,8 @@ export function cmsEndpointsFor(cls: EnvClass, resolve: () => Promise<Deps> = pr
   endpoints.push(...reviewEndpoints(resolve), ...reviewAgentEndpoints(resolve));
   // SPEC-13b: the owner's monitoring overview and `ops-settings` change exist in every class (`admin/opsEndpoints.ts`).
   endpoints.push(...opsEndpoints(resolve));
+  // The owner's «Статистика» page (2026-12-30): the ready snapshot and the switch (`admin/statsEndpoints.ts`).
+  endpoints.push(...statsEndpoints(resolve));
   // SPEC-11: the owner's ban slice endpoints (ban, unban, list; `admin/bansEndpoints.ts`) exist in every class.
   endpoints.push(...bansEndpoints(resolve));
   // SPEC-14: the owner's presence slice endpoints (list, add downtime; `admin/presenceEndpoints.ts`) exist in every class.

@@ -59,6 +59,8 @@ export type ViewersRead = { ok: true; summary: ViewerSummary } | { ok: false };
 export interface ViewersAggregator {
   /** The summary under the current switches; `{ok: false}` only when presence never answered in this process. */
   current(): Promise<ViewersRead>;
+  /** People with an open page, whatever the switches show visitors (the owner's «Статистика»); `null` - no answer. */
+  people(): Promise<number | null>;
   /** One background pass: the lease holder reads presence and publishes. Returns whether it published. */
   tick(): Promise<boolean>;
   release(): Promise<void>;
@@ -109,6 +111,12 @@ export function createViewersAggregator(deps: ViewersDeps): ViewersAggregator {
     return inflight;
   }
 
+  /** The cached pass while it is fresh, else a new one; the old one when presence does not answer. */
+  async function latest(): Promise<ViewerSummary | undefined> {
+    const fresh = pass !== undefined && deps.clock.now() - pass.readAt < VIEWERS_PASS_MS;
+    return fresh ? pass?.summary : ((await refreshOnce()) ?? pass?.summary);
+  }
+
   const setFixture = (entries: readonly PresenceEntry[] | null): void => {
     fixture = entries;
     pass = undefined;
@@ -116,9 +124,12 @@ export function createViewersAggregator(deps: ViewersDeps): ViewersAggregator {
 
   return {
     ...(deps.fixtures ? { setFixture } : {}),
+    async people() {
+      return (await latest())?.people ?? null;
+    },
+
     async current() {
-      const fresh = pass !== undefined && deps.clock.now() - pass.readAt < VIEWERS_PASS_MS;
-      const raw = fresh ? pass?.summary : ((await refreshOnce()) ?? pass?.summary);
+      const raw = await latest();
       if (raw === undefined) return { ok: false };
       return { ok: true, summary: applySwitches(raw, await deps.switches()) };
     },

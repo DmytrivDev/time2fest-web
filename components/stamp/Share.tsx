@@ -19,6 +19,7 @@ import type { OverlaySpec } from '@/components/shell/OverlayManager';
 import { SHARE_SIZE, svgDataUrl, svgToPngBlob, type ShareRatio } from '@/lib/offers/shareImage';
 import { useRegisterCoral } from '@/lib/overlay/coral';
 import type { StampEntry } from './Stamp';
+import { funnelShare } from '@/lib/analytics/funnel';
 import { trackEvent } from '@/lib/analytics/track';
 
 export const SHARE_WINDOW_ID = 'O-SHARE';
@@ -90,8 +91,11 @@ export function ShareContent({
   const text = shareText;
   const waHref = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
 
-  const shared = (method: string) =>
-    trackEvent('share', { method, content_type: track?.contentType ?? fileStem, item_id: track?.itemId });
+  const shared = (method: string) => {
+    const contentType = track?.contentType ?? fileStem;
+    trackEvent('share', { method, content_type: contentType, item_id: track?.itemId });
+    funnelShare(contentType);
+  };
 
   const copy = async (fromNative = false) => {
     try {

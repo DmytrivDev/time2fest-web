@@ -23,7 +23,7 @@ import { createPgAiSpend } from './adapters/pgAiSpend';
 import { createPgDumpRunner } from './adapters/pgDump';
 import { selectTelegramSink } from './adapters/telegram';
 import type { CatalogCopyDeps } from './catalog/copy';
-import { realClock } from './clock';
+import { monotonicClock, realClock } from './clock';
 import { counterOf, quotaDay } from './domain/live/quota';
 import { MICROS_PER_USD, periodsAt } from './domain/moderation/spend';
 import { alarmStoreOf, catalogStoreOf, presenceOf, seasonCtxOf } from './endpoints/deps';
@@ -37,6 +37,8 @@ import { createBackupJob, type BackupDeps } from './ops/backup';
 import { keyIdOf, parseBackupKey } from './ops/backupFormat';
 import type { OpsRunnerDeps, OpsWiring } from './ops/runner';
 import { createSpendJob, type SpendJob } from './ops/spend';
+import { createHostLoad } from './stats/hostLoad';
+import { createSiteStatsJob } from './stats/job';
 import { createMailPlanJob } from './ops/mailPlan';
 import { createRealtimeProbeJob } from './ops/realtimeProbe';
 import { createGuestPruneJob } from './ops/guestPrune';
@@ -202,6 +204,15 @@ export function opsRunnerDepsOf(deps: Deps, ops: OpsWiring, payload: () => Promi
       log: deps.log,
     }),
     realtimeProbe,
+    siteStats: createSiteStatsJob({
+      lease: ops.lease,
+      db: () => rightsDbOf(deps),
+      online: async () => (await deps.live?.viewers?.aggregator.people()) ?? null,
+      mail: async () => (await deps.mail?.countsToday?.()) ?? null,
+      host: createHostLoad(),
+      elapsed: () => monotonicClock.now(),
+      log: deps.log,
+    }),
     sources: {
       async zones() {
         const stored = await catalogStoreOf(deps).read();

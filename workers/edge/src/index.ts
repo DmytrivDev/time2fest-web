@@ -9,6 +9,7 @@ import { optionalCache } from './publicCache';
 import { hostSettings } from './hostConfig';
 import { applyRobots, withNoindex } from './robots';
 import { APPLY_PATH, isPurgeMinute, purgeApplications, streamerApply } from './streamerApply';
+import { countShare, countVisit, isVisit, pumpStats } from './visits';
 import { YT_LIVE_PATH, serveYtLoader } from './ytLoader';
 import { WEATHER_PATH, refreshWeather, serveWeather, type WeatherKv } from './weather';
 import { alertText } from './weatherHealth';
@@ -25,7 +26,7 @@ export default {
   async fetch(req: Request, env: EdgeEnv, ctx: EdgeContext): Promise<Response> {
     const url = new URL(req.url);
     // Лічильник воронки реклами (перенесено з передстарту, 2026-12-22): обробляється тут, на сервер не йде.
-    if (url.pathname === FUNNEL_PATH) return funnel(req, env, url);
+    if (url.pathname === FUNNEL_PATH) return funnel(req, env, url, (step) => ctx.waitUntil(countShare(env, step)));
     // Заявка стримера (2026-12-26): приймає й зберігає край, на сервер не йде.
     if (url.pathname === APPLY_PATH) return streamerApply(req, env, url, Date.now());
     let pageEnv = env;
@@ -64,6 +65,8 @@ export default {
       : isPassPage(req, url)
         ? await passPage(req, env.SITE_STATE, (r) => handle(r, pageEnv, deps)) // вимикач екрана подарунка
         : await handle(req, pageEnv, deps);
+    // «Статистика» власника: відвідування рахується у фоні, відповідь його не чекає; збій лічильника її не змінює.
+    if (env.STATS && isVisit(req, url, res)) ctx.waitUntil(countVisit(req, env));
     // Середовище `test` не змінюємо; в інших не головний хост (дзеркало, *.workers.dev) завжди noindex, як і хост, закритий
     // налаштуваннями (`SITE_INDEXABLE` не `1`).
     if (env.EDGE_ENV === 'test') return res;
@@ -76,6 +79,7 @@ export default {
         console.log('origin-check: failed');
       }),
     );
+    if (env.STATS) ctx.waitUntil(pumpStats(env, { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) }));
     const now = Date.now();
     if (isPurgeMinute(now)) {
       ctx.waitUntil(

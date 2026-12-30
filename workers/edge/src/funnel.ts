@@ -20,11 +20,13 @@ export interface FunnelHit {
 export const FUNNEL_PATH = '/api/step';
 /** Кроки ігор: `play` - перша гра у вкладці, `play-<гра>` - кожен початок. */
 export const PLAY_STEPS = ['play', 'play-scene', 'play-order', 'play-temperature', 'play-weather'];
-export const STEPS = ['entry', 'perks', 'cta', 'signin', 'checkout', 'paid', ...PLAY_STEPS];
+/** Завершене «Поділитись» (сторінка «Статистика» власника, 2026-12-30): маршрутом, пасом, іншим. */
+export const SHARE_STEPS = ['share-route', 'share-pass', 'share-other'];
+export const STEPS = ['entry', 'perks', 'cta', 'signin', 'checkout', 'paid', ...PLAY_STEPS, ...SHARE_STEPS];
 /** Ключ KV `SITE_STATE`: адреси команди через пробіл (IPv6 - перші 4 групи); їхні ігри не рахуємо. У коді й журналах їх немає. */
 export const OWN_NETS_KEY = 'own-nets';
 const VALUE = /^[A-Za-z0-9_-]{1,48}$/;
-const BOT = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-external|headless|lighthouse|preview|python|curl|wget|okhttp|axios|node-fetch|go-http|java\//i;
+export const BOT = /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-external|headless|lighthouse|preview|python|curl|wget|okhttp|axios|node-fetch|go-http|java\//i;
 const MAX_BODY = 256;
 
 function noContent(): Response {
@@ -57,12 +59,15 @@ export function netOf(ip: string): string {
   return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
 }
 
+/** Адреси команди з KV (копія на краю живе 5 хв). */
+export const readOwnNets = async (kv: StateKv | undefined): Promise<string[]> =>
+  ((await kv?.get(OWN_NETS_KEY, { cacheTtl: 300 })) ?? '').split(/\s+/).filter(Boolean);
+
 async function isOwn(request: Request, kv: StateKv | undefined): Promise<boolean> {
   const ip = request.headers.get('cf-connecting-ip');
   if (!ip || !kv) return false;
   try {
-    const own = (await kv.get(OWN_NETS_KEY, { cacheTtl: 300 })) ?? '';
-    return own.split(/\s+/).includes(netOf(ip));
+    return (await readOwnNets(kv)).includes(netOf(ip));
   } catch {
     return false;
   }
@@ -80,7 +85,12 @@ export function looksHuman(request: Request, url: URL): boolean {
   return true;
 }
 
-export async function funnel(request: Request, env: { FUNNEL?: FunnelDataset; SITE_STATE?: StateKv }, url: URL): Promise<Response> {
+export async function funnel(
+  request: Request,
+  env: { FUNNEL?: FunnelDataset; SITE_STATE?: StateKv },
+  url: URL,
+  onShare?: (step: string) => void,
+): Promise<Response> {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } });
   if (!looksHuman(request, url)) return noContent();
   const len = Number(request.headers.get('content-length') ?? '0');
@@ -92,8 +102,11 @@ export async function funnel(request: Request, env: { FUNNEL?: FunnelDataset; SI
     return noContent();
   }
   const hit = parseFunnelBody(text);
-  if (!hit || !env.FUNNEL) return noContent();
-  if (PLAY_STEPS.includes(hit.step) && (await isOwn(request, env.SITE_STATE))) return noContent();
+  if (!hit) return noContent();
+  const share = SHARE_STEPS.includes(hit.step);
+  if ((share || PLAY_STEPS.includes(hit.step)) && (await isOwn(request, env.SITE_STATE))) return noContent();
+  if (share) onShare?.(hit.step);
+  if (!env.FUNNEL) return noContent();
   try {
     env.FUNNEL.writeDataPoint({ blobs: [hit.campaign, hit.content, hit.step], doubles: [1], indexes: [hit.campaign] });
   } catch {
