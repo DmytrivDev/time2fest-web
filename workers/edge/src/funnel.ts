@@ -59,12 +59,15 @@ export function netOf(ip: string): string {
   return all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':');
 }
 
+/** Адреси команди з KV (копія на краю живе 5 хв). */
+export const readOwnNets = async (kv: StateKv | undefined): Promise<string[]> =>
+  ((await kv?.get(OWN_NETS_KEY, { cacheTtl: 300 })) ?? '').split(/\s+/).filter(Boolean);
+
 async function isOwn(request: Request, kv: StateKv | undefined): Promise<boolean> {
   const ip = request.headers.get('cf-connecting-ip');
   if (!ip || !kv) return false;
   try {
-    const own = (await kv.get(OWN_NETS_KEY, { cacheTtl: 300 })) ?? '';
-    return own.split(/\s+/).includes(netOf(ip));
+    return (await readOwnNets(kv)).includes(netOf(ip));
   } catch {
     return false;
   }

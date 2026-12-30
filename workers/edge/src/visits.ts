@@ -8,7 +8,7 @@
 // Ізолят збирає цифри у пам'яті й раз на 10-25 с віддає одним запитом у лічильник `t2f-stats` (Durable Object). Раз на хвилину cron
 // переносить підсумки на сервер. Будь-який збій тут тихий: сайт його не помічає.
 import type { EdgeEnv } from './env';
-import { BOT, OWN_NETS_KEY, netOf } from './funnel';
+import { BOT, netOf, readOwnNets } from './funnel';
 import { EDGE_NOW_HEADER } from './proxy';
 import { shareOnce, type Slots } from './shareOnce';
 import { isStatefulPath } from './siteState';
@@ -100,8 +100,7 @@ function tallyOf(day: string): DayTally {
 
 async function isTeam(ip: string, env: StatsEnv, now: number): Promise<boolean> {
   if (!ownNets || now - ownNets.readAt > OWN_NETS_MS) {
-    const raw = (await env.SITE_STATE?.get(OWN_NETS_KEY, { cacheTtl: 300 })) ?? '';
-    ownNets = { list: raw.split(/\s+/).filter(Boolean), readAt: now };
+    ownNets = { list: await readOwnNets(env.SITE_STATE), readAt: now };
   }
   return ownNets.list.includes(netOf(ip));
 }
