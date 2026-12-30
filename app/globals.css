@@ -165,11 +165,11 @@ html[data-locale-status] :is(h1, h2, h3, h4, h5, h6) {
 }
 
 /* Поля вводу на дотикових екранах - не дрібніші за 16 px: iPhone збільшує сторінку, коли людина торкається поля з меншим
-   текстом, і назад не повертає (власник, 30.12.2026). `16PX` - щоб збірка не перетворила межу на rem. */
+   текстом, і назад не повертає (власник, 30.12.2026). `12pt` = 16 px: `16px` і навіть `16PX` збірка перетворює на rem, і на вузьких телефонах межа зникала б. */
 @media (hover: none) and (pointer: coarse) {
   input:not([type='checkbox'], [type='radio'], [type='range']),
   textarea,
   select {
-    font-size: max(16PX, 1rem) !important;
+    font-size: max(12pt, 1rem) !important;
   }
 }
