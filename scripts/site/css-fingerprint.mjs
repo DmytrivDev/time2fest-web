@@ -233,6 +233,8 @@ const HEADER_SCHEDULE = /^\.wjsZMa_schedule(?![\w-])[^,{]*(?:,\s*\.wjsZMa_schedu
  * less space between the blocks of the home page. Only these rules may differ.
  */
 const OWNER_2812 = [
+  // 2026-12-30: party mode shows one place per midnight, so the «Programme» tag and the dimmed cards are gone.
+  /^\.[\w-]+_(?:programTag|card\[data-dim\])\{/,
   /^(?:@media [^{]*\) )?[^{]*\.wjsZMa_(?:ring|passport)(?![\w-])[^{]*\{/,
   /^@media \(max-width:374\.98px\) \.wjsZMa_logo(?: img)?\{/,
   /^@media \(min-width:768px\) \.wjsZMa_account,\s*\.wjsZMa_schedule\{order:0\}$/,

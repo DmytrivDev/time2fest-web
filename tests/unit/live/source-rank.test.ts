@@ -5,7 +5,6 @@ import { getData } from '@/lib/data/load';
 import { partyChain, partyRankOfChain, sourceGroup } from '@/lib/live/sourceRank';
 import { sceneEventId, sceneIdOf } from '@/lib/live/sceneId';
 import { sceneRowsForMidnight } from '@/lib/live/sceneRows';
-import { pickPartyEvent } from '@/lib/tv/partyAir';
 
 const NOW = Date.parse('2026-12-31T22:50:00Z');
 const src = (id: string, p: Partial<StreamSource>): StreamSource =>
@@ -60,12 +59,5 @@ describe('режим вечірки: головна → ТБ → вебкаме�
     expect([chain(main), chain(tv), chain(cam), chain(fb), chain()].map((c) => partyRankOfChain(c, NOW, true))).toEqual([1, 2, 3, 4, 5]);
     expect(partyRankOfChain(chain(fb), NOW, false)).toBe(5);
   });
-  it('серед місць півночі: місце з ТБ важливіше за популярніше з камерою', () => {
-    const data = getData();
-    const evs = data.eventsBySlot.find((s) => s.midnightMs === Date.parse('2026-12-31T23:00:00Z'))!.events;
-    const paris = evs.find((e) => e.id === 'evt_paris_2027')!;
-    const other = evs.find((e) => e.id !== paris.id)!;
-    const chains = new Map([[paris.id, { ...chain(cam), eventId: paris.id }], [other.id, { ...chain(tv), eventId: other.id }]]);
-    expect(pickPartyEvent(NOW, [paris, other], data.countriesByIso, chains, paris.id, false)?.event.id).toBe(other.id);
-  });
+
 });

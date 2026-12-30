@@ -3,7 +3,7 @@
  * Той самий ефір, що на головній: «+15 с» — «<Країна> зустріла Новий рік», штамп з QR і видимою короткою адресою,
  * (привітання й вкладку «Першого ряду» прибрано 2026-11-12); чату й хедера немає; контур фокуса ≥ 4 px; початковий фокус — картка в ефірі;
  * стрілки / Enter / Esc (Esc → головна); відео ≈ 65% ширини (дошка `TV-Party-New`, рішення 2026-11-06).
- * Розміри з дошки, затвердженої власником: поля 32 / 28 px і текст від 12 px (позначка «Програма») замість
+ * Розміри з дошки, затвердженої власником: поля 32 / 28 px і текст від 12 px (підписи карток) замість
  * колишніх 96/54 і 22 px.
  *
  * Часовий пояс браузера — Київ: «північ о 02:00 за твоїм часом» для Лондона.
@@ -340,7 +340,7 @@ test.describe('US7 · режим вечірки на ТВ', () => {
     expect((await ytStub.counters()).created).toBe(1);
   });
 
-  test('таймлайн завжди відкритий: програма й графік, фільтр «Усі · З трансляціями · Мій графік»; Esc веде на головну', async ({
+  test('таймлайн завжди відкритий: одне місце на північ, без другого перемикача; Esc веде на головну', async ({
     page,
     ytStub,
   }) => {
@@ -348,13 +348,11 @@ test.describe('US7 · режим вечірки на ТВ', () => {
     const timeline = page.locator('[data-tv-timeline]');
     await expect(timeline.getByRole('heading', { name: 'Свято по поясах' })).toBeVisible();
     await expect(timeline.getByRole('progressbar', { name: 'Прогрес свята' })).toBeVisible();
-    await expect(timeline.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
-    // Картки: час з поясом, позначка «Програма».
+    // Картки: час з поясом.
     const list = timeline.getByRole('list', { name: /Таймлайн свята/ });
     const current = list.locator('[aria-current="true"]');
     await expect(current).toContainText('Лондон');
     await expect(current).toContainText('UTC+0');
-    await expect(current).toContainText('Програма');
     // Минулі події ліворуч за краєм, перша видима — поточна.
     const firstVisible = await list.evaluate((el) => {
       const left = el.getBoundingClientRect().left;
@@ -364,12 +362,11 @@ test.describe('US7 · режим вечірки на ТВ', () => {
     });
     expect(firstVisible).toContain('Лондон');
 
-    // «З трансляціями» не ховає поточну подію; «Мій графік» без подій графіка — лише вона.
-    await timeline.getByRole('button', { name: 'З трансляціями' }).click();
-    await expect(timeline.getByRole('button', { name: 'З трансляціями' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(current).toContainText('Лондон');
-    await timeline.getByRole('button', { name: 'Мій графік' }).click();
-    await expect(list.locator('[data-tv-card]')).toHaveCount(1);
+    // Що показувати, вирішує один перемикач - у правій колонці (власник 2026-12-30); у смузі кожна північ раз.
+    await expect(timeline.getByRole('button', { name: 'Мій графік' })).toHaveCount(0);
+    const times = await list.locator('[data-tv-card] time').evaluateAll((els) => els.map((e) => e.getAttribute('datetime')));
+    expect(times).toHaveLength(38);
+    expect(new Set(times).size).toBe(38);
 
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/\/(\?|$)/);

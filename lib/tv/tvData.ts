@@ -1,52 +1,33 @@
 /**
- * Дані ТВ-режиму (US7) — чисті функції над набором даних області.
- * Таймлайн (рішення 2026-11-06): **програма** — що покаже автопілот (по одній події на слот ефіру, ті самі картки,
- * що «Зараз і далі» на головній, `nowNextItems`) — і **події з графіка гостя**. Пояс — у картці поруч із часом.
+ * Дані ТВ-режиму (US7) - чисті функції над набором даних області.
+ * Таймлайн (рішення власника 2026-12-30) - те саме, що покаже ефір: одне місце на північ, з програми «Усе свято» або з
+ * «Мого графіка» (`partyProgram`); перемикач один - «Що показувати». Пояс - у картці поруч із часом.
  */
 import type { EventCardItem } from '@/lib/live/eventCards';
-import { hasStreamNow, withStatus } from '@/lib/live/eventCards';
+import { withStatus } from '@/lib/live/eventCards';
 import type { Dataset, Ms } from '@/lib/data/types';
 import { utcLabel } from '@/lib/i18n/time';
 import { streamRows, type StreamRowData } from '@/lib/live/countryData';
-import { eventCard, nowNextItems } from '@/lib/live/homeData';
+import { eventCard } from '@/lib/live/homeData';
+import { pickPartyEvent } from './partyAir';
+import { partyStops } from './partyProgram';
 
 export interface TvTimelineItem extends EventCardItem {
-  /** Подія програми (що покаже автопілот «Усе свято»). */
-  program: boolean;
-  /** «UTC+0» — пояс події. */
+  /** «UTC+0» - пояс події. */
   utc: string;
 }
 
-/** Фільтр таймлайну: «Усі · З трансляціями · Мій графік». */
-export type TvTimelineFilter = 'all' | 'live' | 'mine';
-
-/** Програма свята й події графіка за часом півночі; у межах однієї півночі програма — першою. `party` — вибір режиму вечірки. */
-export function tvTimeline(data: Dataset, now: Ms, schedule: readonly string[], party: { facebookConsent: boolean } | null = null): TvTimelineItem[] {
-  const program = nowNextItems(data, now, schedule, party ? { party } : {});
-  const ids = new Set(program.map((p) => p.id));
-  const extra = schedule
-    .filter((id) => !ids.has(id))
-    .map((id) => data.eventsById.get(id))
-    .filter((e): e is NonNullable<typeof e> => !!e)
-    .map((e) => eventCard(data, e, now, schedule));
-  const utc = (eventId: string) => {
-    const zone = data.zonesById.get(data.eventsById.get(eventId)?.zoneId ?? '');
-    return zone ? utcLabel(zone.offsetMinutes) : '';
-  };
-  const items = [
-    ...withStatus(now, program).map((it) => ({ ...it, program: true, utc: utc(it.id) })),
-    ...withStatus(now, extra).map((it) => ({ ...it, program: false, utc: utc(it.id) })),
-  ];
-  return items.sort((a, b) => a.midnightMs - b.midnightMs || Number(b.program) - Number(a.program));
-}
-
-/** Таймлайн за фільтром; подія в ефірі (`keepId`) лишається завжди — від неї рахується смуга. */
-export function filterTimeline<T extends EventCardItem>(items: readonly T[], filter: TvTimelineFilter, keepId: string | null): T[] {
-  return items.filter((it) => {
-    if (it.id === keepId) return true;
-    if (filter === 'live') return hasStreamNow(it);
-    if (filter === 'mine') return !!it.inSchedule;
-    return true;
+/** Картки таймлайну за часом півночі. `mine` - «Мій графік», інакше «Усе свято». */
+export function tvTimeline(
+  data: Dataset,
+  now: Ms,
+  schedule: readonly string[],
+  { mine = false, facebookConsent = false }: { mine?: boolean; facebookConsent?: boolean } = {},
+): TvTimelineItem[] {
+  const cards = partyStops(data, mine ? schedule : null).map((stop) => eventCard(data, pickPartyEvent(now, stop, data.chainsByEventId, facebookConsent), now, schedule));
+  return withStatus(now, cards).map((it) => {
+    const zone = data.zonesById.get(data.eventsById.get(it.id)?.zoneId ?? '');
+    return { ...it, utc: zone ? utcLabel(zone.offsetMinutes) : '' };
   });
 }
 
@@ -56,10 +37,10 @@ export function zoneLiveRows(data: Dataset, zoneId: string, now: Ms): StreamRowD
   return streamRows(data, events, now).filter((r) => r.status === 'live');
 }
 
-/** Сцена відліку: найближча трансляція наживо з наступних поясів (одна підказка «Перемкнути»). */
-export function nearestLive(data: Dataset, afterMs: Ms, now: Ms): StreamRowData | null {
+/** Сцена відліку: найближча трансляція наживо з наступних поясів (одна підказка «Перемкнути»); `ids` - лише серед «Мого графіка». */
+export function nearestLive(data: Dataset, afterMs: Ms, now: Ms, ids: readonly string[] | null = null): StreamRowData | null {
   const events = data.events
-    .filter((e) => e.midnightMs > afterMs)
+    .filter((e) => e.midnightMs > afterMs && (!ids || ids.includes(e.id)))
     .sort((a, b) => a.midnightMs - b.midnightMs || b.popularity - a.popularity);
   for (const e of events) {
     const row = streamRows(data, [e], now).find((r) => r.status === 'live');

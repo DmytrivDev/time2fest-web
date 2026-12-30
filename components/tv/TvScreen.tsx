@@ -7,7 +7,7 @@
  * там шапка, чат і решта сайту, а відео не вантажиться.
  *
  * Дані ефіру — з `useBroadcast()` (один `BroadcastController` у макеті `app/tv/layout.tsx`): «Усе свято» — той самий ефір,
- * що головна; «Мій графік» — ефір бере події графіка (`setPrefer`); обрана з таймлайну чи «Змінити трансляцію» трансляція
+ * програма режиму (`lib/tv/partyProgram`), одне місце на північ; «Мій графік» — лише півночі графіка (`setPrefer`); обрана з таймлайну чи «Змінити трансляцію» трансляція
  * грає до наступної передачі ефіру (`watch`). Плеєр — один `PlayerHost` макета над `PlayerSlot` цієї сторінки.
  * Сторінка реєструє присутність для штампа (`useStampGrant`, джерело `tv`): штамп з’являється в колонці сам.
  * Керування: стрілки, OK (Enter), «Назад»/Esc — спершу закриває список трансляцій чи картку пасу, потім вихід на головну.
@@ -178,10 +178,11 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   }, []);
 
   const mineReady = hasPass && schedule.length > 0;
-  // «Мій графік»: ефір бере подію слота з графіка (поза графіком — головна трансляція).
+  // «Мій графік»: ефір іде лише півночами графіка, одна за одною (власник 2026-12-30).
+  const mine = show === 'mine' && mineReady;
   useEffect(() => {
-    setPrefer(show === 'mine' && mineReady ? schedule : null);
-  }, [show, mineReady, schedule, setPrefer]);
+    setPrefer(mine ? schedule : null);
+  }, [mine, schedule, setPrefer]);
 
   // Присутність для штампа: подія того, що на екрані — обраної вручну трансляції, інакше слота ефіру
   // (2026-11-09: опівночі Парижа з обраним Лондоном штамп Парижа не нараховується).
@@ -208,7 +209,7 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
   const minute = Math.floor(now / 60_000) * 60_000;
   // Програма — за тим самим вибором, що й автопілот режиму вечірки (`lib/tv/partyAir`).
   const facebookConsent = useGuestStore((s) => s.consent.facebookVideo);
-  const items = useMemo(() => tvTimeline(data, minute, schedule, FULL_SITE_BUILD ? { facebookConsent } : null), [data, minute, schedule, facebookConsent]);
+  const items = useMemo(() => tvTimeline(data, minute, schedule, { mine, facebookConsent }), [data, minute, schedule, mine, facebookConsent]);
   const fest = useMemo(() => festProgress(data, minute), [data, minute]);
   const onAirId = watching?.event.id ?? eventId;
 
@@ -252,7 +253,8 @@ function TvParty({ online, full: fullProp = false }: TvScreenProps) {
           <TvTimeline
             items={items}
             onAirId={onAirId}
-            dimOutside={show === 'mine' && mineReady}
+            airId={eventId}
+            mine={mine}
             zonesDone={fest.zonesDone}
             zonesTotal={fest.zonesTotal}
             actionFor={actionFor}

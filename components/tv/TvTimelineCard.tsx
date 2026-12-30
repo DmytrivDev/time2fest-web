@@ -3,8 +3,8 @@
 /**
  * TvTimelineCard (C22, дошка `TV-Party-New`): картка таймлайну режиму вечірки — НЕ плеєр.
  * Прапор, місто й календарик (у графіку — жовтий); час півночі за часом глядача й пояс поруч («02:00 UTC+0»);
- * унизу стан: «● Наживо · Вебкамера» / «Трансляція очікується» / «Лише відлік». Позначка «Програма» — що покаже
- * автопілот. Картка в ефірі — жовта рамка. OK: трансляція наживо — дивитися; майбутня подія — у графік / з графіка.
+ * унизу стан: «● Наживо · Вебкамера» / «Трансляція очікується» / «Лише відлік». Що в смузі,
+ * те й покаже ефір. Картка в ефірі — жовта рамка. OK: трансляція наживо — дивитися; майбутня подія — у графік / з графіка.
  */
 import { useLocale, useTranslations } from 'next-intl';
 import { isPastStatus } from '@/lib/live/eventCards';
@@ -27,8 +27,6 @@ export interface TvTimelineCardProps {
   item: TvTimelineItem;
   /** Ця подія зараз на екрані. */
   onAir?: boolean;
-  /** «Мій графік»: пояс поза графіком — приглушена. */
-  dim?: boolean;
   /** Початковий фокус пульта. */
   initial?: boolean;
   action: TvCardAction;
@@ -44,7 +42,7 @@ const STATUS_ICON: Record<EventCardStream, IconName> = {
 const STATUS_KEY = { expected: 'expected', possible: 'possible', 'countdown-only': 'countdownOnly' } as const;
 const ACTION_KEY = { watch: 'cardWatch', 'schedule-add': 'cardAdd', 'schedule-remove': 'cardRemove' } as const;
 
-export function TvTimelineCard({ item, onAir = false, dim = false, initial = false, action, onActivate }: TvTimelineCardProps) {
+export function TvTimelineCard({ item, onAir = false, initial = false, action, onActivate }: TvTimelineCardProps) {
   const t = useTranslations('tv');
   const tType = useTranslations('liveCards.eventCard.type');
   const tBadge = useTranslations('primitives.badge');
@@ -97,18 +95,10 @@ export function TvTimelineCard({ item, onAir = false, dim = false, initial = fal
       data-tv-card=""
       data-status={item.status}
       data-stream={item.stream}
-      data-program={item.program ? '' : undefined}
-      data-dim={dim ? '' : undefined}
       {...(initial ? { 'data-tv-initial': '' } : {})}
       onClick={() => (action === 'none' ? undefined : onActivate?.(item))}
       className={cn('t2f-focus t2f-transition', styles.card)}
     >
-      {item.program ? (
-        <span className={styles.programTag}>
-          <Icon name="play" size={12} />
-          {t('programTag')}
-        </span>
-      ) : null}
       <span className="flex items-center gap-2">
         <Flag code={item.flagCode} size="md" decorative />
         <span className={cn('min-w-0 flex-1 truncate', styles.cardCity)}>

@@ -37,6 +37,7 @@ import { useOptionalPlayer, useOptionalPlayerActions } from '@/lib/player/Player
 import { farAheadOfEvent, sceneAheadOfEvent, sceneStatusOf } from '@/lib/player/sceneAhead';
 import { useNow } from '@/lib/time/TimeProvider';
 import { nearestLive, zoneLiveRows } from '@/lib/tv/tvData';
+import { partyStops } from '@/lib/tv/partyProgram';
 import { useOnline } from '@/lib/tv/useTvEnv';
 import { useTvPrefs } from '@/stores/tv';
 import { TvControlBar } from './TvControlBar';
@@ -157,7 +158,8 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   const stampId = (watching ?? current)?.event.id;
   const stamp = useStampOf(stampId);
   const hasPass = useHasPass();
-  const scheduleCount = useSchedule().length;
+  const schedule = useSchedule();
+  const scheduleCount = schedule.length;
   const show = useTvPrefs((s) => s.show);
   const setShow = useTvPrefs((s) => s.setShow);
   const welcomed = useTvPrefs((s) => s.welcomed);
@@ -182,9 +184,10 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   const midnightMs = focus?.event.midnightMs ?? 0;
   const untilMs = midnightMs - now;
 
+  const mineOn = show === 'mine' && hasPass && scheduleCount > 0;
   const zoneId = current?.event.zoneId ?? null;
   const liveRows = useMemo(() => (zoneId && ready ? zoneLiveRows(data, zoneId, minute) : []), [data, zoneId, minute, ready]);
-  const nearest = useMemo(() => (mode === 'scene' && current ? nearestLive(data, current.event.midnightMs, minute) : null), [data, mode, current, minute]);
+  const nearest = useMemo(() => (mode === 'scene' && current ? nearestLive(data, current.event.midnightMs, minute, mineOn ? schedule : null) : null), [data, mode, current, minute, mineOn, schedule]);
   // «Перемкнути» — лише туди, де справді піде відео.
   const nearestNow = nearest && !farAheadOfEvent(nearest.eventId, now) ? nearest : null;
   // Трансляція місця вже йде, але на екрані ще сцена: список лишається — людина може ввімкнути її раніше.
@@ -328,7 +331,7 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
             <TvShowSwitch show={show} onChange={setShow} />
             {show === 'mine' && mineReady ? (
               <p className={styles.note} data-tv-mine-note="">
-                {t('mineNote', { count: scheduleCount })}
+                {t('mineNote', { count: partyStops(data, schedule).length })}
               </p>
             ) : null}
           </>

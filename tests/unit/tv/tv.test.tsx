@@ -9,7 +9,7 @@ import { placeholderShortCode, shareShortUrl, shareUrl } from '@/lib/config/site
 import { getData } from '@/lib/data/load';
 import { TvNearest } from '@/components/tv/TvPanels';
 import type { StreamRowData } from '@/lib/live/countryData';
-import { filterTimeline, nearestLive, remainingFest, tvTimeline, zoneLiveRows } from '@/lib/tv/tvData';
+import { nearestLive, remainingFest, tvTimeline, zoneLiveRows } from '@/lib/tv/tvData';
 import { pickNext } from '@/lib/tv/useRemoteKeys';
 import { broadcastInfo } from '@/lib/prelaunch/broadcastStatus';
 import { renderWithApp } from '../_support/render';
@@ -43,31 +43,20 @@ describe('lib/tv/tvData', () => {
   const items = tvTimeline(data, LONDON - 22 * 60_000, []);
   const londonId = 'evt_london_2027';
 
-  it('програма: по одній події на слот ефіру, за часом півночі, з поясом', () => {
-    expect(items.length).toBeGreaterThan(10);
+  it('«Усе свято»: рівно одне місце на північ, за часом, з поясом', () => {
     const times = items.map((i) => i.midnightMs);
     expect(times).toEqual([...times].sort((a, b) => a - b));
     expect(new Set(times).size).toBe(items.length);
-    expect(items.every((i) => i.program)).toBe(true);
+    expect(items).toHaveLength(38);
     expect(items.find((i) => i.id === londonId)?.utc).toBe('UTC+0');
   });
 
-  it('події графіка — поруч із програмою свого часу, програма першою', () => {
-    const extra = data.events.find((e) => e.midnightMs === LONDON && e.id !== londonId && !items.some((i) => i.id === e.id))!;
-    const withMine = tvTimeline(data, LONDON - 22 * 60_000, [extra.id]);
-    expect(withMine).toHaveLength(items.length + 1);
-    const at = withMine.filter((i) => i.midnightMs === LONDON);
-    expect(at[0]!.program).toBe(true);
-    expect(at.find((i) => i.id === extra.id)).toMatchObject({ program: false, inSchedule: true });
-  });
-
-  it('фільтри таймлайну; подія на екрані лишається завжди', () => {
-    expect(filterTimeline(items, 'all', londonId)).toHaveLength(items.length);
-    const live = filterTimeline(items, 'live', null);
-    expect(live.every((i) => i.stream === 'live' || i.stream === 'expected')).toBe(true);
-    const marked = items.map((i) => ({ ...i, inSchedule: i.id === 'evt_paris_2027' }));
-    const mine = filterTimeline(marked, 'mine', londonId);
-    expect(mine.map((i) => i.id).sort()).toEqual([londonId, 'evt_paris_2027'].sort());
+  it('«Усе свято» не змішується з графіком; «Мій графік» - лише він, одне місце на північ, перше додане', () => {
+    const mine = ['evt_seoul_2027', 'evt_tokyo_2027', 'evt_paris_2027'];
+    const all = tvTimeline(data, LONDON - 22 * 60_000, mine);
+    expect(all).toHaveLength(items.length);
+    expect(all.some((i) => i.id === 'evt_seoul_2027')).toBe(false);
+    expect(tvTimeline(data, LONDON - 22 * 60_000, mine, { mine: true }).map((i) => i.id)).toEqual(['evt_seoul_2027', 'evt_paris_2027']);
   });
 
   it('«Змінити трансляцію» — лише трансляції поясу наживо; сцена — найближча наживо з наступних поясів', () => {
@@ -163,18 +152,16 @@ describe('pickNext (стрілки пульта)', () => {
 });
 
 describe('компоненти ТВ', () => {
-  it('TvTimelineCard: кнопка з часом і поясом, стан текстом, «Програма»; додати в графік з ТВ не можна', () => {
+  it('TvTimelineCard: кнопка з часом і поясом, стан текстом; додати в графік з ТВ не можна', () => {
     const item = tvTimeline(data, LONDON - 22 * 60_000, []).find((i) => i.stream === 'countdown-only' && i.midnightMs > LONDON)!;
     renderWithApp(<TvTimelineCard item={item} initial action="none" />, '2026-12-31T23:38:00Z');
     const btn = screen.getByRole('button');
     expect(btn).toHaveAttribute('data-tv-initial');
-    expect(btn).toHaveAttribute('data-program');
     // Каталог «лише відлік», а текст - за статусом місця (рішення 2026-12-22): «Лише відлік» лише для `countdown`.
     const ev = data.eventsById.get(item.id)!;
     const st = broadcastInfo(ev.countryIso, ev.zoneId).status;
     const label = st === 'countdown' ? 'Лише відлік' : st === 'tbc' ? 'Трансляція уточнюється' : 'Трансляція очікується';
     expect(within(btn).getByText(label)).toBeInTheDocument();
-    expect(within(btn).getByText('Програма')).toBeInTheDocument();
     expect(within(btn).getByText(item.utc)).toBeInTheDocument();
     expect(btn).not.toHaveAccessibleName(/OK — (додати|прибрати)/);
   });

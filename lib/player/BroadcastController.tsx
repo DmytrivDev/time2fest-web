@@ -20,14 +20,13 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { getStreamChains, useStreamChains, withChains } from '@/lib/api/hooks/live';
 import { patchedData, usePatchedData } from '@/lib/api/hooks/site';
 import type { City, Country, Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
-import { captionPhase, type CaptionPhase, handoverMoment, toRuntime } from '@time2fest/rules/time';
-import { currentAirEvent, pickSlotEvent, type AirState } from '@/lib/engine/currentAirEvent';
+import { captionPhase, type CaptionPhase, handoverMoment } from '@time2fest/rules/time';
+import { currentAirEvent, type AirState } from '@/lib/engine/currentAirEvent';
 import { EngineScheduler } from '@/lib/events/EngineSchedulerMount';
 import { countryHref } from '@/lib/live/countryHref';
 import { headlineSource } from '@/lib/live/headline';
 import { sceneEventId } from '@/lib/live/sceneId';
 import { partyChain } from '@/lib/live/sourceRank';
-import { FULL_SITE_BUILD } from '@/lib/i18n/basePath';
 import { partyAir } from '@/lib/tv/partyAir';
 import { isRateInteracting } from '@/lib/live/rateInteraction';
 import { buildOfferContext } from '@/lib/offers/context';
@@ -145,25 +144,6 @@ function placeOf(event: ScheduledEvent | null | undefined, data: Dataset): AirPl
 }
 
 /**
- * «Мій графік»: подія слота ефіру з графіка гостя (той самий вибір, що й в ефірі); поза графіком — ефір як є.
- * `data` — каталог з поправками моменту подій (знімок `site`).
- */
-export function preferAir(
-  now: Ms,
-  air: AirState,
-  ids: readonly string[],
-  chains: ReadonlyMap<string, StreamChain> = getStreamChains(),
-  data: Dataset = patchedData(),
-): AirState {
-  if (!air.event || !ids.length) return air;
-  const slot = data.eventsBySlot.find((s) => s.midnightMs === air.event!.midnightMs);
-  const mine = slot?.events.filter((e) => ids.includes(e.id)) ?? [];
-  const pick = mine.length ? pickSlotEvent(now, mine, data.countriesByIso, chains) : null;
-  if (!pick) return air;
-  return { ...air, event: toRuntime(now, pick.event), source: pick.source, view: pick.view };
-}
-
-/**
  * Ланцюжок обраної трансляції: обране джерело — бажане (`preferredSourceId`), решта — запасні; грає одразу (`explicit`), а
  * не за 30 хв до півночі. Обрана сцена (`scene:<eventId>`) — ланцюжок без джерел, трансляція її не замінить.
  */
@@ -200,12 +180,8 @@ export function computeBroadcast(
   data: Dataset = patchedData(),
   party: PartyOptions | null = null,
 ): Pick<BroadcastState, 'air' | 'phase' | 'current' | 'next' | 'chain'> {
-  const base = currentAirEvent(now, data, chains, prefer?.length ? prefer : null);
-  const air = party
-    ? partyAir(now, base, chains, data, { ...party, ids: prefer ?? null })
-    : prefer?.length
-      ? preferAir(now, base, prefer, chains, data)
-      : base;
+  const base = currentAirEvent(now, data, chains);
+  const air = party ? partyAir(now, base, chains, data, { ...party, ids: prefer ?? null }) : base;
   const chain = air.event ? (chains.get(air.event.id) ?? { eventId: air.event.id, sources: [] }) : null;
   const phase = air.event ? captionPhase(now, air.event, 'broadcast', air.nextEvent) : null;
   return {
@@ -239,7 +215,7 @@ export function BroadcastController({ children }: { children?: ReactNode }) {
 
   // Ефір змінюється раз на слот, а не щосекунди: розрахунок дешевий, але ланцюжок порівнюємо за id події.
   const onTv = pathname?.replace(/\/+$/, '') === '/tv';
-  const party = useMemo<PartyOptions | null>(() => (FULL_SITE_BUILD && onTv ? { facebookConsent } : null), [onTv, facebookConsent]);
+  const party = useMemo<PartyOptions | null>(() => (onTv ? { facebookConsent } : null), [onTv, facebookConsent]);
   const computed = useMemo(() => (known ? computeBroadcast(now, prefer, chains, data, party) : null), [known, now, prefer, chains, data, party]);
   const eventId = computed?.air?.event?.id ?? null;
   const chain = computed?.chain ?? null;

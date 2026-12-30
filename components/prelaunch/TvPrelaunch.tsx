@@ -129,14 +129,16 @@ function TvParty() {
   // Росія й Білорусь не представляють пояс (правило власника): програма таймлайну — без них, де є інші країни.
   const data = useMemo(() => withoutRuByRepresentatives(live), [live]);
   const minute = Math.floor(now / 60_000) * 60_000;
+  const mineReady = hasPass && schedule.length > 0;
+  const mine = show === 'mine' && mineReady;
   const items = useMemo<TvTimelineItem[]>(
     () =>
-      tvTimeline(data, minute, schedule).map((it) => {
+      tvTimeline(data, minute, schedule, { mine }).map((it) => {
         const ev = data.eventsById.get(it.id);
         const kinds = ev && site?.expectedKinds ? site.expectedKinds(ev.countryIso, ev.zoneId) : undefined;
         return { ...it, stream: expectedStream(kinds, it.stream) };
       }),
-    [data, minute, schedule, site],
+    [data, minute, schedule, mine, site],
   );
   const fest = useMemo(() => festProgress(data, minute), [data, minute]);
 
@@ -151,7 +153,6 @@ function TvParty() {
   const city = place?.city?.name.uk ?? place?.country?.name.uk ?? '';
   // «Лише відлік» у заголовку - лише там, де трансляції точно не буде (рішення 2026-12-22).
   const headLabel = place ? quietLabel(place.event.countryIso, place.event.zoneId, place.event.midnightMs, now) : 'countdown';
-  const mineReady = hasPass && schedule.length > 0;
 
   const tabs = (
     <Tabs value={tab} onValueChange={setTab} variant="tv" className={styles.tabs}>
@@ -220,7 +221,7 @@ function TvParty() {
           <TvTimeline
             items={items}
             onAirId={onAirId}
-            dimOutside={show === 'mine' && mineReady}
+            mine={mine}
             zonesDone={fest.zonesDone}
             zonesTotal={fest.zonesTotal}
             actionFor={() => 'none'}
@@ -259,7 +260,7 @@ function TvParty() {
             <TvShowSwitch show={show} onChange={setShow} />
             {show === 'mine' && mineReady ? (
               <p className={styles.note} data-tv-mine-note="">
-                {t('mineNote', { count: schedule.length })}
+                {t('mineNote', { count: items.length })}
               </p>
             ) : null}
             <TvControlBar muted available={false} onFullscreen={enterFull} exitHref={home} />

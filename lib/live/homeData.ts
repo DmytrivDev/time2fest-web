@@ -6,7 +6,6 @@ import type { EventCardData, EventCardStream } from '@/components/live/EventCard
 import type { FestProgressProps } from '@/components/live/Progress';
 import type { Dataset, Ms, ScheduledEvent } from '@/lib/data/types';
 import { airSlots, pickSlotEvent } from '@/lib/engine/currentAirEvent';
-import { pickPartyEvent } from '@/lib/tv/partyAir';
 import { mainCardStream, mainSourceOf } from '@/lib/engine/mainCelebration';
 import { chainStatus, sourceStatus } from '@/lib/engine/sourceStatus';
 // Чистий модуль (той самий `countryHref`, що перевидає BroadcastController): без плеєра й шва в графі імпортів.
@@ -81,13 +80,11 @@ export function nowNextItems(
   data: Dataset,
   now: Ms,
   schedule: readonly string[],
-  opts: { liveOthers?: boolean; scheduled?: boolean; mainCards?: boolean; party?: { facebookConsent: boolean } } = {},
+  opts: { liveOthers?: boolean; scheduled?: boolean; mainCards?: boolean } = {},
 ): EventCardData[] {
   const out: EventCardData[] = [];
   for (const slot of airSlots(data)) {
-    const pick = opts.party
-      ? pickPartyEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId, opts.party.facebookConsent)
-      : pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId);
+    const pick = pickSlotEvent(now, slot.events, data.countriesByIso, data.chainsByEventId, slot.faceId);
     if (!pick) continue;
     out.push(eventCard(data, pick.event, now, schedule, { main: !!opts.mainCards }));
     if (opts.scheduled) {

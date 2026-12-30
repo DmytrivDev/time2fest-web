@@ -3,7 +3,7 @@
  * - 18 поясів графіка святкувань (`PRELAUNCH_CELEBRATIONS`) — рівно його міста; UTC+12 — Сува; решта — найпопулярніше
  *   головне святкування без Росії й Білорусі (як було);
  * - для кожного з 38 поясів місто й країна однакові в усіх споживачах: ефір (`airSlots` + `pickSlotEvent`),
- *   «Зараз і далі» (`nowNextItems`), режим вечірки сайту свята і time2fest.com (`tvTimeline`), «Наступний штамп»
+ *   «Зараз і далі» (`nowNextItems`; режим вечірки має власну програму - `lib/tv/partyProgram`), «Наступний штамп»
  *   паспорта в обох станах (`zoneFaceEvent`, `PassportPrelaunch`), «Наступні півночі» пропозиції (`nextPoints`);
  * - обличчя вирішує лише назву й сцену: трансляція іншого міста поясу, коли в обличчя її немає, іде в ефір.
  */
@@ -14,9 +14,8 @@ import { airSlots, pickSlotEvent } from '@/lib/engine/currentAirEvent';
 import { nowNextItems } from '@/lib/live/homeData';
 import { nextPoints } from '@/lib/offers/passPath';
 import { PRELAUNCH_CELEBRATIONS } from '@/lib/prelaunch/celebrations';
-import { NEVER_REPRESENT, ZONE_FACE_CITY, withoutRuByRepresentatives, zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
+import { NEVER_REPRESENT, ZONE_FACE_CITY, zoneRepresentative } from '@/lib/prelaunch/zoneRepresentative';
 import { zoneFaceEvent } from '@/lib/scene/kitScene';
-import { tvTimeline } from '@/lib/tv/tvData';
 
 const data = getData();
 const PRE = Math.min(...data.zones.map((z) => z.midnightMs)) - 3 * 24 * 3_600_000;
@@ -87,8 +86,6 @@ describe('обличчя поясу: однакове в усіх спожива
   );
   const home = byZone(nowNextItems(data, PRE, []).map((i) => i.id));
   const homeMain = byZone(nowNextItems(data, PRE, [], { liveOthers: true, mainCards: true }).map((i) => i.id));
-  const tvFestive = byZone(tvTimeline(data, PRE, []).filter((i) => i.program).map((i) => i.id));
-  const tvPrefest = byZone(tvTimeline(withoutRuByRepresentatives(data), PRE, []).filter((i) => i.program).map((i) => i.id));
   const offer = byZone(nextPoints(PRE, 99).map((p) => p.eventId));
 
   for (const z of data.zones) {
@@ -98,11 +95,9 @@ describe('обличчя поясу: однакове в усіх спожива
         air: face(air.get(z.id)),
         home: face(home.get(z.id)),
         homeMain: face(homeMain.get(z.id)),
-        tvFestive: face(tvFestive.get(z.id)),
-        tvPrefest: face(tvPrefest.get(z.id)),
         passport: face(zoneFaceEvent(data, z.id)?.id),
         offer: face(offer.get(z.id)),
-      }).toEqual({ air: rep, home: rep, homeMain: rep, tvFestive: rep, tvPrefest: rep, passport: rep, offer: rep });
+      }).toEqual({ air: rep, home: rep, homeMain: rep, passport: rep, offer: rep });
     });
   }
 });

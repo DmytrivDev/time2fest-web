@@ -2,27 +2,28 @@
 
 /**
  * TvTimeline (C22, дошка `TV-Party-New`, рішення 2026-11-06): таймлайн свята під плеєром — завжди відкритий.
- * «Свято по поясах · програма й твій графік», фільтр «Усі · З трансляціями · Мій графік», «Прогрес свята»,
- * смуга карток (`TvTimelineCard`): програма автопілота й події графіка; минулі — ліворуч за краєм (перша видима — поточна).
+ * «Свято по поясах · одне місце на кожну північ» (чи «лише твій графік»), «Прогрес свята», смуга карток (`TvTimelineCard`) -
+ * те саме, що покаже ефір; що саме, вирішує один перемикач «Що показувати» (власник 2026-12-30); минулі — ліворуч за краєм (перша видима — поточна).
  * Гортається фокусом пульта (← →, по одній картці) і перетягуванням мишею; нічого не лежить поверх відео.
  * Компактний вигляд (власник 2026-11-06, `TvScreen`): поки людина не перейшла до таймлайну, картки — лише місто й календарик,
  * а відео більше; таймлайн «активний» (`onActiveChange`), коли в ньому фокус після дії людини або над ним миша.
  */
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { cn } from '@/components/primitives/cn';
-import { Icon, type IconName } from '@/components/primitives/Icon';
-import { filterTimeline, type TvTimelineFilter, type TvTimelineItem } from '@/lib/tv/tvData';
+import type { TvTimelineItem } from '@/lib/tv/tvData';
 import { TvTimelineCard, type TvCardAction } from './TvTimelineCard';
 import styles from './tv.module.css';
 
 export interface TvTimelineProps {
-  /** Програма й події графіка (`tvTimeline`). */
+  /** Півночі програми чи графіка (`tvTimeline`). */
   items: readonly TvTimelineItem[];
   /** Подія, що зараз на екрані. */
   onAirId: string | null;
-  /** «Мій графік» з пасом: картки програми поза графіком приглушені. */
-  dimOutside?: boolean;
+  /** Північ ефіру: на неї прокручено смугу, коли на екрані обране вручну місце, якого в смузі немає. */
+  airId?: string | null;
+  /** Показуємо «Мій графік». */
+  mine?: boolean;
   /** Поясів, що вже зустріли Новий рік, і всього. */
   zonesDone: number;
   zonesTotal: number;
@@ -54,16 +55,9 @@ function useInteracted(): boolean {
 /** Зсув мишею, після якого це вже перетягування, а не клік. */
 const DRAG_PX = 6;
 
-const FILTERS: readonly { key: TvTimelineFilter; label: 'filterAll' | 'filterLive' | 'filterMine'; icon?: IconName }[] = [
-  { key: 'all', label: 'filterAll' },
-  { key: 'live', label: 'filterLive', icon: 'broadcast' },
-  { key: 'mine', label: 'filterMine', icon: 'calendar-check' },
-];
-
-export function TvTimeline({ items, onAirId, dimOutside = false, zonesDone, zonesTotal, actionFor, onActivate, hints, onActiveChange, className }: TvTimelineProps) {
+export function TvTimeline({ items, onAirId, airId = null, mine = false, zonesDone, zonesTotal, actionFor, onActivate, hints, onActiveChange, className }: TvTimelineProps) {
   const t = useTranslations('tv');
-  const [filter, setFilter] = useState<TvTimelineFilter>('all');
-  const visible = useMemo(() => filterTimeline(items, filter, onAirId), [items, filter, onAirId]);
+  const anchorId = items.some((it) => it.id === onAirId) ? onAirId : airId;
   const stripRef = useRef<HTMLOListElement>(null);
   const interacted = useInteracted();
   const [focused, setFocused] = useState(false);
@@ -122,10 +116,10 @@ export function TvTimeline({ items, onAirId, dimOutside = false, zonesDone, zone
   useEffect(() => {
     const el = stripRef.current;
     if (!el) return;
-    const current = el.querySelector<HTMLElement>('[aria-current="true"]');
+    const current = el.querySelector<HTMLElement>('[data-tv-initial]');
     const pad = parseFloat(getComputedStyle(el).scrollPaddingInlineStart) || 0;
     el.scrollLeft = current ? Math.max(0, current.offsetLeft - el.offsetLeft - pad) : 0;
-  }, [onAirId, filter, visible.length]);
+  }, [anchorId, mine, items.length]);
 
   return (
     <section
@@ -144,23 +138,7 @@ export function TvTimeline({ items, onAirId, dimOutside = false, zonesDone, zone
         <h2 id="tv-timeline-title" className={styles.timelineTitle}>
           {t('timelineTitle')}
         </h2>
-        <span className={styles.timelineSub}>{t('timelineSub')}</span>
-        <span className="flex-1" />
-        <div role="group" aria-label={t('timelineFilters')} className={styles.segment} data-tv-filters="">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              aria-pressed={filter === f.key}
-              data-filter={f.key}
-              onClick={() => setFilter(f.key)}
-              className={cn('t2f-focus t2f-transition', styles.segmentItem)}
-            >
-              {f.icon ? <Icon name={f.icon} size={18} /> : null}
-              {t(f.label)}
-            </button>
-          ))}
-        </div>
+        <span className={styles.timelineSub}>{t(mine ? 'timelineSubMine' : 'timelineSub')}</span>
       </div>
 
       <div
@@ -197,19 +175,17 @@ export function TvTimeline({ items, onAirId, dimOutside = false, zonesDone, zone
         }}
         onDragStart={(e) => e.preventDefault()}
       >
-        {visible.map((it) => (
+        {items.map((it) => (
           <li key={it.id} className="contents">
             <TvTimelineCard
               item={it}
               onAir={it.id === onAirId}
-              dim={dimOutside && it.program && !it.inSchedule && it.id !== onAirId}
-              initial={it.id === onAirId}
+              initial={it.id === anchorId}
               action={actionFor(it)}
               onActivate={onActivate}
             />
           </li>
         ))}
-        {visible.length === 0 ? <li className="self-center text-text-secondary">{t('timelineEmpty')}</li> : null}
       </ol>
 
       <div className={styles.hintRow}>{hints}</div>

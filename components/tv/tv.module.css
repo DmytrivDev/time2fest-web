@@ -190,8 +190,8 @@
 }
 
 /* Смуга карток: гортається фокусом пульта (по одній) і мишею. Іде до країв лівої колонки (ліворуч — до краю екрана,
-   праворуч — до правої колонки): картки за межами видно, вони затемнюються до країв, а не обрізаються. Поле зверху —
-   для позначки «Програма», знизу й з боків — для контуру фокуса; картка у фокусі завжди поза затемненням (`scroll-padding`). */
+   праворуч — до правої колонки): картки за межами видно, вони затемнюються до країв, а не обрізаються. Поля
+   — для контуру фокуса; картка у фокусі завжди поза затемненням (`scroll-padding`). */
 .strip {
   display: flex;
   flex: none;
@@ -242,9 +242,6 @@
   border: 3px solid var(--color-highlight);
   background: var(--color-surface-raised);
 }
-.card[data-dim] {
-  opacity: 0.45;
-}
 .card[data-status='ended'],
 .card[data-status='recording'] {
   color: var(--color-text-secondary);
@@ -265,24 +262,6 @@
 .root[data-roomy]:not([data-tl-active]) .cardMore {
   opacity: 0;
   visibility: hidden;
-}
-.programTag {
-  position: absolute;
-  top: -12px;
-  left: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 22px;
-  padding: 0 8px;
-  border: 1px solid #4a4a52;
-  border-radius: 6px;
-  background: #2e2e34;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .cardCity {
   font-size: var(--text-countdown-inline);
