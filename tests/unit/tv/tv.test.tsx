@@ -199,7 +199,7 @@ describe('компоненти ТВ', () => {
     expect(screen.getByText(/^Кейптаун · /)).toBeInTheDocument();
     unmount();
     renderWithApp(<TvNearest row={row} onWatch={() => {}} />);
-    expect(screen.getByText(/^Йоганнесбург · /)).toBeInTheDocument();
+    expect(screen.getByText(/^Кейптаун · /)).toBeInTheDocument();
   });
 
   it('TvKeyHints: підказка клавіш', () => {

@@ -63,6 +63,7 @@ const ALIASES: Readonly<Record<string, readonly string[]>> = {
   'las-vegas': ['vegas'],
   'los-angeles': ['grand park'],
   honolulu: ['waikiki', 'hawaii'],
+  'cape-town': ['kaapstad', 'кейптаун'],
   'kuala-lumpur': ['petronas', 'klcc'],
   'ho-chi-minh': ['saigon', 'sai gon', 'hcm', 'tp hcm', 'tphcm'],
   copenhagen: ['kobenhavn'],
@@ -132,7 +133,7 @@ const NEAR: Readonly<Record<string, readonly string[]>> = {
   moscow: ['saint petersburg', 'санкт петербург'],
   kyiv: ['lviv', 'львів', 'львов', 'odesa', 'одес', 'харків', 'дніпр'],
   warsaw: ['krakow', 'gdansk', 'wroclaw', 'zakopane', 'poznan', 'katowice'],
-  johannesburg: ['cape town', 'durban'],
+  'cape-town': ['johannesburg', 'joburg', 'durban'],
   lagos: ['abuja', 'port harcourt'],
   toronto: ['montreal', 'ottawa', 'niagara falls'],
   'new-york': ['philadelphia', 'atlanta', 'orlando'],
@@ -144,7 +145,12 @@ const NEAR: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** `evt_las-vegas_2027` → `las-vegas`. */
-export const citySlugOf = (eventId: string): string => eventId.replace(/^evt_/, '').replace(/_[^_]*$/, '');
+export const citySlugOf = (eventId: string): string => {
+  const slug = eventId.replace(/^evt_/, '').replace(/_[^_]*$/, '');
+  return MOVED[slug] ?? slug;
+};
+/** Events whose place moved to another city and kept the old key (stamps and streams hang on it): South Africa, 30.12.2026. */
+const MOVED: Record<string, string> = { johannesburg: 'cape-town' };
 
 const patterns = new Map<string, RegExp | null>();
 function cached(key: string, list: () => readonly string[]): RegExp | null {

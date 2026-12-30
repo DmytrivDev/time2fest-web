@@ -3169,13 +3169,13 @@
             {
               "id": "johannesburg",
               "name": {
-                "uk": "Йоганнесбург"
+                "uk": "Кейптаун"
               },
               "celebrationType": "countdown-only",
               "isCountryMain": true,
               "mapPoint": {
-                "x": 0.5778,
-                "y": 0.6458
+                "x": 0.5512,
+                "y": 0.6885
               },
               "events": [
                 {
@@ -8184,7 +8184,7 @@
             {
               "id": "honolulu",
               "name": {
-                "uk": "Гонолулу"
+                "uk": "Гаваї"
               },
               "celebrationType": "countdown-only",
               "isCountryMain": true,

@@ -124,7 +124,9 @@ const CITY_EN = {
   gaza: 'Gaza',
   guatemala: 'Guatemala City',
   'ho-chi-minh': 'Ho Chi Minh City',
+  honolulu: 'Hawaii', // власник, 30.12.2026: підпис - Гаваї
   'isle-of-man': 'Isle of Man',
+  johannesburg: 'Cape Town', // власник, 30.12.2026: місто країни - Кейптаун; ключ старий, на ньому штампи й трансляції
   kuwait: 'Kuwait City',
   lome: 'Lomé',
   luxembourg: 'Luxembourg City',

@@ -24,5 +24,5 @@ export const PRELAUNCH_CELEBRATIONS: typeof MAIN_CELEBRATIONS = [
   { iso: 'US', city: 'Нью-Йорк', place: 'Таймс-сквер', zoneId: 'utc-0500' },
   { iso: 'MX', city: 'Мехіко', place: 'площа Сокало', zoneId: 'utc-0600' },
   { iso: 'US', city: 'Лос-Анджелес', place: 'Grand Park', zoneId: 'utc-0800' },
-  { iso: 'US', city: 'Гонолулу', place: 'пляж Вайкікі', zoneId: 'utc-1000' },
+  { iso: 'US', city: 'Гаваї', place: 'пляж Вайкікі', zoneId: 'utc-1000' },
 ];

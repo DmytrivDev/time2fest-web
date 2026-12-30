@@ -86,7 +86,7 @@ export interface StreamRowData {
   countryName: string;
   /** «Париж · Ейфелева вежа» (`StreamSource.title.uk`). */
   title: string;
-  /** Місто трансляції, коли воно не місто події (Кейптаун у події Йоганнесбурга). */
+  /** Місто трансляції, коли воно не місто події (Дурбан у події Кейптауна). */
   ownCity?: string;
   /** Тип джерела: основне святкування / вебкамера / ТБ. */
   kind: StreamSource['kind'];

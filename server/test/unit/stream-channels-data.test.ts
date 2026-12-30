@@ -93,7 +93,7 @@ describe('the world lists (SPEC-21b)', () => {
     const of = (id: string) => rows.filter((r) => r.eventId === `evt_${id}_2027`).map((r) => r.city?.key ?? 'own');
     // Four catalog cities of the USA at that midnight: no room for Houston.
     expect(of('dallas')).toEqual([]);
-    expect(of('johannesburg')).toEqual(['za:cape-town']);
+    expect(of('johannesburg')).toEqual(['own']);
     expect(new Set(of('warsaw'))).toEqual(new Set(['own', 'pl:krotoszyn', 'pl:wolsztyn']));
     const own = (e: (typeof events)[number]) => events.filter((x) => x.country === e.country && x.moment === e.moment).map((x) => x.eventId);
     for (const e of events) {

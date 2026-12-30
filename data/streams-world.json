@@ -1351,7 +1351,7 @@
      "url": "https://www.youtube.com/watch?v=kCPppYpcY_s",
      "kind": "webcam",
      "title": {
-      "uk": "Гонолулу · Вайкікі, готель Park Shore"
+      "uk": "Гаваї · Вайкікі, готель Park Shore"
      },
      "order": 1000,
      "status": "live",
@@ -1368,7 +1368,7 @@
      "url": "https://www.youtube.com/watch?v=WIUg8wzhq1g",
      "kind": "webcam",
      "title": {
-      "uk": "Гонолулу · Пляж Вайкікі"
+      "uk": "Гаваї · Пляж Вайкікі"
      },
      "order": 1001,
      "status": "live",
@@ -1576,15 +1576,6 @@
      "kind": "webcam",
      "title": {
       "uk": "Кейптаун · Сигнальний пагорб"
-     },
-     "city": {
-      "key": "za:cape-town",
-      "name": {
-       "uk": "Кейптаун",
-       "en": "Cape Town",
-       "es": "Ciudad del Cabo",
-       "fr": "Le Cap"
-      }
      },
      "order": 1000,
      "status": "live",

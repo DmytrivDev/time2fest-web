@@ -6,26 +6,26 @@
   "names": {
     "uk": {
       "name": "Південна Африка",
-      "city": "Йоганнесбург",
-      "cityIn": "у Йоганнесбурзі",
+      "city": "Кейптаун",
+      "cityIn": "у Кейптауні",
       "caps": "ПІВДЕННА АФРИКА"
     },
     "en": {
       "name": "South Africa",
-      "city": "Johannesburg",
-      "cityIn": "in Johannesburg",
+      "city": "Cape Town",
+      "cityIn": "in Cape Town",
       "caps": "SOUTH AFRICA"
     },
     "es": {
       "name": "Sudáfrica",
-      "city": "Johannesburgo",
-      "cityIn": "en Johannesburgo",
+      "city": "Ciudad del Cabo",
+      "cityIn": "en Ciudad del Cabo",
       "caps": "SUDÁFRICA"
     },
     "fr": {
       "name": "Afrique du Sud",
-      "city": "Johannesburg",
-      "cityIn": "à Johannesburg",
+      "city": "Le Cap",
+      "cityIn": "au Cap",
       "caps": "AFRIQUE DU SUD"
     }
   },
@@ -43,7 +43,7 @@
         "badge": "Штамп отримано",
         "head": [
           "Новий рік",
-          "у Йоганнесбурзі"
+          "у Кейптауні"
         ],
         "progress7": "7 з 38 півночей у паспорті",
         "first": "Перша північ із 38",
@@ -53,7 +53,7 @@
         "badge": "Stamp collected",
         "head": [
           "New Year",
-          "in Johannesburg"
+          "in Cape Town"
         ],
         "progress7": "7 of 38 midnights in my passport",
         "first": "First midnight of 38",
@@ -63,7 +63,7 @@
         "badge": "Sello conseguido",
         "head": [
           "Año Nuevo",
-          "en Johannesburgo"
+          "en Ciudad del Cabo"
         ],
         "progress7": "7 de 38 medianoches en mi pasaporte",
         "first": "Primera medianoche de 38",
@@ -73,7 +73,7 @@
         "badge": "Tampon obtenu",
         "head": [
           "Nouvel An",
-          "à Johannesburg"
+          "au Cap"
         ],
         "progress7": "7 minuits sur 38 dans mon passeport",
         "first": "Premier minuit sur 38",
