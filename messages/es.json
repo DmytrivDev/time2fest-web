@@ -3110,7 +3110,7 @@
       },
       "countries": {
         "title": "¿Qué país recibe primero el Año Nuevo {year}? | Time2Fest",
-        "description": "Las 38 zonas horarias y 246 países y territorios: cuándo llega el Año Nuevo {year} a cada uno en tu hora local y cómo se celebra."
+        "description": "Las 38 zonas horarias y 247 países y territorios: cuándo llega el Año Nuevo {year} a cada uno en tu hora local y cómo se celebra."
       },
       "country": {
         "title": "{country}: Año Nuevo {year}, hora de la medianoche y tradiciones | Time2Fest",
@@ -3254,13 +3254,13 @@
     },
     "home": {
       "cardsNote": "Por ahora tenemos historias de {count, plural, one {# país} other {# países}} y vamos añadiendo el resto.",
-      "allCountries": "Los 246 países y territorios",
+      "allCountries": "Los 247 países y territorios",
       "passMore": "Más sobre el pase",
       "passBuy": "Conseguir el pase"
     },
     "countries": {
       "title": "Países del mundo: cuándo llega el Año Nuevo",
-      "lead": "246 países y territorios, 38 zonas horarias. Elige un país y te mostraremos cuándo llega allí la medianoche en tu hora local.",
+      "lead": "247 países y territorios, 38 zonas horarias. Elige un país y te mostraremos cuándo llega allí la medianoche en tu hora local.",
       "searchLabel": "Buscar un país",
       "searchPlaceholder": "Empieza a escribir el nombre del país",
       "empty": "No hemos encontrado ese país. Prueba con otro nombre.",
@@ -3602,7 +3602,7 @@
       "lead": "El Año Nuevo tarda 26 horas en recorrer las 38 zonas horarias del mundo. Time2Fest reúne esas medianoches en un solo lugar: celebraciones en vivo, cuentas atrás y gente de otros países.",
       "factZones": "<b>38</b> zonas horarias",
       "factHours": "<b>26</b> horas",
-      "factCountries": "<b>246</b> países y territorios",
+      "factCountries": "<b>247</b> países y territorios",
       "introTitle": "Sigue la medianoche por todo el mundo",
       "introText": "El Año Nuevo suele terminar con tu propia medianoche. Aquí puedes recibirlo otra vez con Tokio, Londres o Río y hablar con gente de otros países mientras miras. Así va, en tu hora local.",
       "mapEye": "Primera medianoche",

@@ -2981,6 +2981,16 @@
       "sha": "3df6ae642ce6",
       "from": "WS/scene-ai.jpg"
     },
+    "XK": {
+      "src": "/scenes/XK-wide.webp",
+      "small": "/scenes/XK-wide-sm.webp",
+      "width": 1920,
+      "height": 823,
+      "sky": "#0d122b",
+      "water": "#7d7981",
+      "sha": "c8aa10e07e19",
+      "from": "XK/scene-ai.jpg"
+    },
     "YE": {
       "src": "/scenes/YE-wide.webp",
       "small": "/scenes/YE-wide-sm.webp",

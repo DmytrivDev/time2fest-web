@@ -133,7 +133,7 @@ describe('модель головної в мовному дереві', () => {
         .filter((k) => !k.includes('@'))
         .sort(),
     );
-    // Усі 246 країн мають набір (останньою — UM, 2026-12-11); країни поза каталогом моделі немає.
+    // Усі 247 країн мають набір (останньою — UM, 2026-12-11); країни поза каталогом моделі немає.
     expect(m.countriesByIso.get('UM')?.described).toBe(true);
     expect(m.countriesByIso.get('ZZ')).toBeUndefined();
   });

@@ -33,7 +33,7 @@ const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&#39;/g, '’');
 const out = {};
 const problems = [];
 for (const kit of kits) {
-  if (!['approved', 'published'].includes(kit.status) || !kit.stamp?.preview) continue;
+  if ((!['approved', 'published'].includes(kit.status) && !kit.ordered) || !kit.stamp?.preview) continue;
   const key = keyOfPath(kit.stamp.preview);
   if (!keys.has(key) || out[key]) {
     problems.push(`${kit.stamp.preview} → ${key}: ${out[key] ? 'другий штамп на ключ' : 'немає ключа в index.json'}`);

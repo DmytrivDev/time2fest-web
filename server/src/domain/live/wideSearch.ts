@@ -82,7 +82,7 @@ const SPOKEN: Readonly<Record<string, string>> = {
   LT: 'lt', LU: 'fr de', LV: 'lv ru', LY: 'ar', MA: 'fr ar', MC: 'fr', MD: 'ro ru', ME: 'sr', MF: 'fr', MG: 'fr', MK: 'mk', ML: 'fr', MM: 'my', MN: 'mn', MO: 'zh', MQ: 'fr', MR: 'fr ar', MX: 'es', MY: 'id en', MZ: 'pt', NC: 'fr', NE: 'fr',
   NI: 'es', NL: 'nl', NO: 'no', NP: 'ne', OM: 'ar', PA: 'es', PE: 'es', PF: 'fr', PH: 'en tl', PL: 'pl', PM: 'fr', PR: 'es', PS: 'ar', PT: 'pt', PY: 'es', QA: 'ar', RE: 'fr', RO: 'ro', RS: 'sr', RU: 'ru', SA: 'ar', SD: 'ar', SE: 'sv',
   SG: 'en zh', SI: 'sl', SJ: 'no', SK: 'sk', SM: 'it', SN: 'fr', SO: 'ar', SR: 'nl', ST: 'pt', SV: 'es', SY: 'ar', TD: 'fr', TF: 'fr', TG: 'fr', TH: 'th', TJ: 'ru', TL: 'pt', TM: 'ru', TN: 'fr ar', TR: 'tr', TW: 'zh', TZ: 'sw en', UA: 'uk',
-  UY: 'es', UZ: 'uz ru', VA: 'it', VE: 'es', VN: 'vi', VU: 'en fr', WF: 'fr', YE: 'ar', YT: 'fr',
+  UY: 'es', UZ: 'uz ru', VA: 'it', VE: 'es', VN: 'vi', VU: 'en fr', WF: 'fr', XK: 'sq', YE: 'ar', YT: 'fr',
 };
 const languagesOf = (iso: string | undefined): string[] => (iso ? (SPOKEN[iso] ?? 'en') : 'en').split(' ');
 

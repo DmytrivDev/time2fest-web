@@ -92,6 +92,7 @@ const COUNTRY_ALIASES: Record<string, string[]> = {
   BY: ['Belarus', 'Bielorrusia', 'Bielorussie', 'Byelorussia'],
   MD: ['Moldova', 'Moldavia', 'Moldavie'],
   UA: ['Ukraine', 'Ucrania'],
+  XK: ['Kosova', 'Kosovë'],
 };
 
 const LANGS = ['en', 'es', 'fr'] as const;

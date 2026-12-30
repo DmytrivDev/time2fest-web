@@ -10,7 +10,7 @@ import { buildPrefestModel } from '@/lib/prefest/model';
 
 
 // Каталог `data/` без розповідей наборів — як у передсвятковій збірці (у тестах `rawData()` — дані святкової uk-збірки,
-// де всі 246 країн уже з розповідями наборів, SPEC-22b ff2fe9e0).
+// де всі 247 країн уже з розповідями наборів, SPEC-22b ff2fe9e0).
 const rawData = () =>
   buildDataset(
     scheduleJson as unknown as ScheduleFile,

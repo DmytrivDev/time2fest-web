@@ -69,7 +69,7 @@ export interface MainCelebration {
 export interface PrefestModel {
   zones: PrefestZone[];
   zonesById: ReadonlyMap<string, PrefestZone>;
-  /** Усі 246 країн і території, за абеткою (uk). */
+  /** Усі 247 країн і території, за абеткою (uk). */
   countries: PrefestCountry[];
   countriesByIso: ReadonlyMap<string, PrefestCountry>;
   /** Описані країни, за часом півночі (першого поясу країни). */

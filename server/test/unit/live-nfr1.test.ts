@@ -138,8 +138,8 @@ describe('NFR-1 of SPEC-21b — the whole world within one key', () => {
   const PUSHED_PER_MINUTE = 40;
   const UNITS = 9_000;
 
-  it('305 events, 1 525 sources, 6 000 push-only channels, 95 searches: each day ≤ 9 000 units and ≤ 100 searches', () => {
-    expect(events).toHaveLength(305);
+  it('306 events, 1 525 sources, 6 000 push-only channels, 95 searches: each day ≤ 9 000 units and ≤ 100 searches', () => {
+    expect(events).toHaveLength(306);
     const file = channelsFromData(read('../../../data/stream-channels.json')).channels;
     const polled: ScheduledSource[] = events.flatMap((e) => Array.from({ length: PER_EVENT }, (_, order) => ({ eventId: e.eventId, videoId: `${e.eventId}~${order}`, order, lastChecked: null, nextOffWindowCheckAt: null })));
     const channels = [

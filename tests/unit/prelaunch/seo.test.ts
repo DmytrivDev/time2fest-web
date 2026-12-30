@@ -44,7 +44,7 @@ describe('метадані сторінок', () => {
 });
 
 describe('метатексти сторінок країн — унікальні кожною мовою', () => {
-  it('title і description 246 країн × 4 мови без повторів; «у країні» є для кожної', async () => {
+  it('title і description 247 країн × 4 мови без повторів; «у країні» є для кожної', async () => {
     const { countryTitle } = await import('@/lib/prelaunch/seo');
     const inCountry = (await import('@/content/prelaunch/in-country.json')).default as unknown as Record<
       string,
@@ -58,7 +58,7 @@ describe('метатексти сторінок країн — унікальн�
     };
     const fill = (tpl: string, v: Record<string, string>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
     const isos = Object.keys(extras);
-    expect(isos).toHaveLength(246);
+    expect(isos).toHaveLength(247);
     for (const l of ALL) {
       const m = msgs[l]!.prelaunch.meta.country;
       const titles = new Set<string>();
@@ -70,8 +70,8 @@ describe('метатексти сторінок країн — унікальн�
         titles.add(countryTitle(fill(m.titleFactsIn!, v), l));
         descriptions.add(fill(m.descriptionFactsIn!, v));
       }
-      expect(titles.size, `${l}: title`).toBe(246);
-      expect(descriptions.size, `${l}: description`).toBe(246);
+      expect(titles.size, `${l}: title`).toBe(247);
+      expect(descriptions.size, `${l}: description`).toBe(247);
     }
   });
 });
@@ -159,7 +159,7 @@ describe('_redirects', () => {
     expect(map.has('/login/')).toBe(false);
     expect(map.has('/fr/login')).toBe(false);
     expect(map.get('/api/sitemap.xml')).toBe('/sitemap.xml');
-    expect(map.get('/country/kosovo')).toBe('/countries/');
+    expect(map.has('/country/kosovo')).toBe(false);
     expect(map.get('/country/t%C3%BCrkiye')).toBe('/country/turkey/');
     // Слаг не змінився — правила немає (Pages сам додасть кінцеву риску).
     expect(map.has('/country/japan')).toBe(false);

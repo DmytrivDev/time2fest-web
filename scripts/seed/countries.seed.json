@@ -6958,6 +6958,31 @@
    ]
   },
   {
+   "iso": "XK",
+   "slug": "kosovo",
+   "name": {
+    "uk": "Косово"
+   },
+   "gender": "n",
+   "popularity": 20,
+   "illustrationId": "postcard-template",
+   "cities": [
+    {
+     "id": "pristina",
+     "name": {
+      "uk": "Приштина"
+     },
+     "tz": "Europe/Belgrade",
+     "mapPoint": {
+      "x": 0.5588,
+      "y": 0.2631
+     },
+     "celebrationType": "countdown-only",
+     "main": true
+    }
+   ]
+  },
+  {
    "iso": "YE",
    "slug": "yemen",
    "name": {

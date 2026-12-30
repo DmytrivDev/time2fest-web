@@ -36,7 +36,7 @@ export function CountryCards() {
           <h2 className={s.h2} id="cc-h">
             {t('title')}
           </h2>
-          {/* Мовне дерево: поруч із «246 країн і територій» пояснюємо, чому карток лише сім (план, розділ 9, п. 9). */}
+          {/* Мовне дерево: поруч із «247 країн і територій» пояснюємо, чому карток лише сім (план, розділ 9, п. 9). */}
           {site ? <p className={s.intro}>{tSite('cardsNote', { count: model.described.length })}</p> : null}
         </div>
         <NextLink className={s.link} href={site ? site.href('/countries/') : '/countries/'}>

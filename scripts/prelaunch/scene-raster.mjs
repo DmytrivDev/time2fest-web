@@ -64,7 +64,8 @@ const problems = [];
 let written = 0;
 for (const kit of kits) {
   const s2 = kit.scene2;
-  if (!s2 || s2.status !== 'approved' || !s2.path) continue;
+  // `ordered` — пряме доручення власника викласти сцену (дата й слова), доки він не натиснув «Готово» на панелі.
+  if (!s2 || (s2.status !== 'approved' && !kit.ordered) || !s2.path) continue;
   const key = keyOfPath(s2.path, keys);
   const entry = index[key];
   if (!entry) {

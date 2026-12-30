@@ -1818,6 +1818,12 @@
       "wide": true,
       "sky": "#112a2e",
       "water": "#12363d"
+    },
+    "XK": {
+      "src": "/scenes/XK-wide.svg",
+      "wide": true,
+      "sky": "#10162e",
+      "water": "#3a415e"
     }
   }
 }

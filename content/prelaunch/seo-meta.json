@@ -4680,6 +4680,24 @@
         "title": "Îles mineures éloignées des États-Unis : Midway 2027 | Time2Fest",
         "description": "L’atoll Midway (Îles mineures éloignées des États-Unis) fête 2027 parmi les derniers, à minuit heure locale (11:00 UTC) : pas de feu d’artifice, des albatros."
       }
+    },
+    "XK": {
+      "uk": {
+        "title": "Новий рік у Косові: Приштина | Time2Fest",
+        "description": "Три новорічні вечори поспіль - з родиною, друзями й колегами: Косово зустрічає 2027 рік о 23:00 UTC, а в Приштині сяють площі й зимовий ярмарок."
+      },
+      "en": {
+        "title": "New Year in Kosovo: Pristina | Time2Fest",
+        "description": "Three festive evenings in a row, with family, friends and colleagues: Kosovo greets 2027 at 23:00 UTC, while Pristina glows with its winter market."
+      },
+      "es": {
+        "title": "Año Nuevo en Kosovo: Pristina | Time2Fest",
+        "description": "Tres noches de fiesta seguidas, con familia, amigos y colegas: Kosovo recibe 2027 a las 23:00 UTC y Pristina brilla con su mercado de invierno."
+      },
+      "fr": {
+        "title": "Nouvel An au Kosovo : Pristina | Time2Fest",
+        "description": "Trois soirées de fête à la suite, en famille, entre amis et collègues : le Kosovo accueille 2027 à 23 h UTC et Pristina brille avec son marché d’hiver."
+      }
     }
   }
 }

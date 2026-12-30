@@ -8254,5 +8254,33 @@
       }
     ],
     "kit": "um-12"
+  },
+  "XK": {
+    "text": "En Kosovo, el Año Nuevo se celebra tres días seguidos. La noche del 31 de diciembre es para la familia: una mesa generosa con carne y ensaladilla rusa, bailes y galas de televisión en las que los artistas cantan y bromean, todo junto al árbol que se adorna en casi todos los hogares. También vuelven por las fiestas los familiares que viven en el extranjero. La noche del 1 de enero llega la «segunda Nochevieja», esta vez con amigos, y la tercera se comparte con los compañeros de trabajo. El 1 y el 2 de enero son festivos oficiales.\n\nEn Pristina, el mercado de invierno Verë n’Dimën, «Verano en invierno», anima la ciudad desde principios de diciembre con casetas de madera, comida, música y luces en las plazas del centro. La ciudad recibió 2026 al aire libre, con música en directo, una cuenta atrás compartida y fuegos artificiales a medianoche.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Mesa familiar y baile",
+        "text": "El 31 de diciembre se pasa en casa: carne y ensaladilla rusa en la mesa, canciones y humor en la tele, y toda la familia bailando."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "La segunda Nochevieja",
+        "text": "La noche del 1 de enero la gente se pone sus mejores galas y sale con los amigos a un restaurante, un bar o un club. Hay incluso una tercera noche, para los compañeros de trabajo."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Cuenta atrás en la plaza",
+        "text": "En el centro de Pristina, la gente contó junta los últimos segundos de 2025 con música en directo, y a medianoche los fuegos artificiales iluminaron el cielo."
+      }
+    ],
+    "meta": {
+      "title": "Año Nuevo 2027 en Kosovo: Pristina | Time2Fest",
+      "description": "Tres noches de fiesta seguidas, con familia, amigos y colegas: Kosovo recibe 2027 a las 23:00 UTC y Pristina brilla con su mercado de invierno."
+    },
+    "kit": "xk"
   }
 }

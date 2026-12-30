@@ -8254,5 +8254,33 @@
       }
     ],
     "kit": "um-12"
+  },
+  "XK": {
+    "text": "In Kosovo, New Year is celebrated three days in a row. The evening of 31 December belongs to the family: a generous table with meat and Olivier salad, dancing, and TV shows where artists sing and joke, all beside the tree that almost every home decorates. Relatives who live abroad come back for the holidays too. The evening of 1 January brings the \"second New Year's Eve\", this time with friends, and the third is for colleagues. The first and second of January are public holidays.\n\nIn Pristina, the winter market Verë n'Dimën, \"Summer in Winter\", runs from early December, with wooden huts serving food, music and lights on the central squares. The city welcomed 2026 in the open air, with live music, a shared countdown and fireworks at midnight.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Family table and dancing",
+        "text": "The 31st of December is spent at home: meat and Olivier salad on the table, songs and jokes on TV, and the whole family dancing."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "The second New Year's Eve",
+        "text": "On the evening of 1 January people put on their best clothes and go out with friends to a restaurant, bar or club. There is even a third such evening, for colleagues."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Countdown on the square",
+        "text": "People in the centre of Pristina counted down the last seconds of 2025 together to live music, and at midnight fireworks lit up the sky."
+      }
+    ],
+    "meta": {
+      "title": "New Year 2027 in Kosovo: Pristina | Time2Fest",
+      "description": "Three festive evenings in a row, with family, friends and colleagues: Kosovo greets 2027 at 23:00 UTC, while Pristina glows with its winter market."
+    },
+    "kit": "xk"
   }
 }

@@ -5073,6 +5073,32 @@
               ]
             }
           ]
+        },
+        {
+          "iso": "XK",
+          "cities": [
+            {
+              "id": "pristina",
+              "name": {
+                "uk": "Приштина"
+              },
+              "celebrationType": "countdown-only",
+              "isCountryMain": true,
+              "mapPoint": {
+                "x": 0.5588,
+                "y": 0.2631
+              },
+              "events": [
+                {
+                  "id": "evt_pristina_2027",
+                  "midnightUtc": "2026-12-31T23:00:00Z",
+                  "isMainCelebration": true,
+                  "type": "countdown-only",
+                  "popularity": 20
+                }
+              ]
+            }
+          ]
         }
       ]
     },

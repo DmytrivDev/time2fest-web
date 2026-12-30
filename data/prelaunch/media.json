@@ -5208,6 +5208,22 @@
         "x": 45,
         "y": 60
       }
+    },
+    "country:XK": {
+      "src": "/media/photos/pristina.webp",
+      "alt": {
+        "uk": "Новорічний салют над усією Приштиною в ніч на 1 січня",
+        "en": "New Year fireworks over the whole of Pristina in the first minutes of 1 January",
+        "es": "Fuegos artificiales de Año Nuevo sobre toda Pristina en la madrugada del 1 de enero",
+        "fr": "Feux d’artifice du Nouvel An au-dessus de tout Pristina dans la nuit du 1er janvier"
+      },
+      "author": "LumPhotography",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Viti_i_ri_ne_Prishtine.jpg",
+      "position": {
+        "x": 60,
+        "y": 60
+      }
     }
   }
 }

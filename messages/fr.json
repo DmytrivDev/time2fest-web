@@ -3110,7 +3110,7 @@
       },
       "countries": {
         "title": "Quel pays fête le Nouvel An {year} en premier ? | Time2Fest",
-        "description": "Les 38 fuseaux horaires et 246 pays et territoires : quand le Nouvel An {year} arrive dans chacun à ton heure, et comment on le fête."
+        "description": "Les 38 fuseaux horaires et 247 pays et territoires : quand le Nouvel An {year} arrive dans chacun à ton heure, et comment on le fête."
       },
       "country": {
         "title": "{country} : Nouvel An {year}, heure de minuit et traditions | Time2Fest",
@@ -3254,13 +3254,13 @@
     },
     "home": {
       "cardsNote": "Pour l’instant, nous racontons {count, plural, one {# pays} other {# pays}}, et nous ajoutons les autres.",
-      "allCountries": "Les 246 pays et territoires",
+      "allCountries": "Les 247 pays et territoires",
       "passMore": "En savoir plus sur le Pass",
       "passBuy": "Obtenir le Pass"
     },
     "countries": {
       "title": "Pays du monde : quand arrive le Nouvel An",
-      "lead": "246 pays et territoires, 38 fuseaux horaires. Choisis un pays : nous te montrerons quand minuit y arrive, à ton heure.",
+      "lead": "247 pays et territoires, 38 fuseaux horaires. Choisis un pays : nous te montrerons quand minuit y arrive, à ton heure.",
       "searchLabel": "Trouver un pays",
       "searchPlaceholder": "Commence à saisir le nom d’un pays",
       "empty": "Pays introuvable. Essaie un autre nom.",
@@ -3602,7 +3602,7 @@
       "lead": "Le Nouvel An met 26 heures à traverser les 38 fuseaux horaires du monde. Time2Fest réunit tous ces minuits au même endroit : fêtes en direct, comptes à rebours et gens d’autres pays.",
       "factZones": "<b>38</b> fuseaux horaires",
       "factHours": "<b>26</b> heures",
-      "factCountries": "<b>246</b> pays et territoires",
+      "factCountries": "<b>247</b> pays et territoires",
       "introTitle": "Suis minuit autour du monde",
       "introText": "Le Nouvel An s’arrête souvent à ton propre minuit. Ici, tu peux le fêter encore avec Tokyo, Londres ou Rio et parler avec des gens d’autres pays pendant que tu regardes. Voici le parcours, à ton heure.",
       "mapEye": "Premier minuit",

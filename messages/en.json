@@ -3106,7 +3106,7 @@
       },
       "countries": {
         "title": "Which Country Celebrates New Year {year} First? | Time2Fest",
-        "description": "All 38 time zones and 246 countries and territories: when New Year {year} arrives in each one in your local time, and how it is celebrated."
+        "description": "All 38 time zones and 247 countries and territories: when New Year {year} arrives in each one in your local time, and how it is celebrated."
       },
       "country": {
         "title": "{country}: New Year {year}, midnight time and traditions | Time2Fest",
@@ -3250,13 +3250,13 @@
     },
     "home": {
       "cardsNote": "So far we have stories about {count, plural, one {# country} other {# countries}}, and we’re adding the rest.",
-      "allCountries": "All 246 countries and territories",
+      "allCountries": "All 247 countries and territories",
       "passMore": "More about the Pass",
       "passBuy": "Get the Pass"
     },
     "countries": {
       "title": "Countries of the world: when New Year arrives",
-      "lead": "246 countries and territories, 38 time zones. Pick a country and we’ll show when midnight arrives there in your time.",
+      "lead": "247 countries and territories, 38 time zones. Pick a country and we’ll show when midnight arrives there in your time.",
       "searchLabel": "Find a country",
       "searchPlaceholder": "Start typing a country name",
       "empty": "We couldn’t find that country. Try another name.",
@@ -3599,7 +3599,7 @@
       "lead": "New Year takes 26 hours to cross the world’s 38 time zones. Time2Fest brings those midnights together in one place: live celebrations, countdowns and people from other countries.",
       "factZones": "<b>38</b> time zones",
       "factHours": "<b>26</b> hours",
-      "factCountries": "<b>246</b> countries and territories",
+      "factCountries": "<b>247</b> countries and territories",
       "introTitle": "Follow midnight around the world",
       "introText": "New Year usually ends with your own midnight. Here you can welcome it again with Tokyo, London or Rio and talk to people from other countries while you watch. This is how it goes, in your time.",
       "mapEye": "First midnight",

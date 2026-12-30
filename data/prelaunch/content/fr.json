@@ -8254,5 +8254,33 @@
       }
     ],
     "kit": "um-12"
+  },
+  "XK": {
+    "text": "Au Kosovo, le Nouvel An se fête trois jours de suite. La soirée du 31 décembre est celle de la famille : une table généreuse avec de la viande et de la salade russe, des danses et des émissions où les artistes chantent et plaisantent, le tout près du sapin que l’on décore dans presque chaque foyer. Les proches installés à l’étranger rentrent eux aussi pour les fêtes. Le soir du 1er janvier vient le « deuxième réveillon », cette fois entre amis, et le troisième se passe entre collègues. Les 1er et 2 janvier sont fériés.\n\nÀ Pristina, le marché d’hiver Verë n’Dimën, « L’été en hiver », s’installe dès le début de décembre : chalets en bois, bons plats, musique et lumières sur les places du centre. La ville a accueilli 2026 en plein air, avec de la musique live, un compte à rebours partagé et un feu d’artifice à minuit.",
+    "traditions": [
+      {
+        "id": "t1",
+        "iconId": "feast",
+        "title": "Table en famille et danses",
+        "text": "Le 31 décembre se passe à la maison : viande et salade russe sur la table, chansons et humour à la télé, et toute la famille danse."
+      },
+      {
+        "id": "t2",
+        "iconId": "glass",
+        "title": "Le deuxième réveillon",
+        "text": "Le soir du 1er janvier, on met sa plus belle tenue et on sort entre amis au restaurant, au bar ou en club. Il y a même une troisième soirée, pour les collègues."
+      },
+      {
+        "id": "t3",
+        "iconId": "fireworks",
+        "title": "Compte à rebours sur la place",
+        "text": "Dans le centre de Pristina, on a compté ensemble les dernières secondes de 2025 en musique, et à minuit un feu d’artifice a illuminé le ciel."
+      }
+    ],
+    "meta": {
+      "title": "Nouvel An 2027 au Kosovo : Pristina | Time2Fest",
+      "description": "Trois soirées de fête à la suite, en famille, entre amis et collègues : le Kosovo accueille 2027 à 23 h UTC et Pristina brille avec son marché d’hiver."
+    },
+    "kit": "xk"
   }
 }

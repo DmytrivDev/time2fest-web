@@ -229,6 +229,7 @@ const COUNTRY_ALIASES: Readonly<Record<string, readonly string[]>> = {
   VC: ['st vincent and the grenadines'],
   VI: ['us virgin islands'],
   VN: ['viet nam'],
+  XK: ['kosova', 'kosove', 'kosoves'],
 };
 /**
  * Names that are not taken alone, in any language: other words, people, sports shirts, US states, other cities
@@ -237,7 +238,7 @@ const COUNTRY_ALIASES: Readonly<Record<string, readonly string[]>> = {
 const NOT_A_COUNTRY = new Set(
   [
     'georgia', 'georgie', 'jordan', 'chad', 'cad', 'czad', 'turkey', 'jersey', 'джерси', 'джерсі', 'reunion', 'la reunion', 'island', 'congo', 'kongo', 'конго', 'dominique', 'dominika', 'доминика', 'домініка',
-    'granada', 'grenade', 'maurice', 'mauricio', 'salvador', 'santa lucia', 'gana', 'kenia', 'kuba', 'filipina', 'palau', 'montserrat', 'saint martin', 'san martin', 'macedonia', 'makedonia', 'μακεδονια', 'kosovo',
+    'granada', 'grenade', 'maurice', 'mauricio', 'salvador', 'santa lucia', 'gana', 'kenia', 'kuba', 'filipina', 'palau', 'montserrat', 'saint martin', 'san martin', 'macedonia', 'makedonia', 'μακεδονια',
     'мали', 'малі', 'того', 'чад', 'مالي', 'عمان', 'بنين', 'माली', '말리', '가나', '오만', '수단', '이란', '피지', '인도', '차드', '토고', '马里', '馬里', 'มาลี', 'ชาด', 'マリ', 'チリ',
     'viro', 'sili', 'chili', 'indie', 'gine', 'gaana', 'moris', 'karadag', 'somali', 'norfolk', 'nijar', 'самоа', 'сомали', 'сомалі', '저지', '니우', '조지아', 'פרו', 'מאלי', 'غنا', 'مالی', 'بنین', 'هند', '海地', '東加', '馬利',
     'جورجيا', 'जॉर्जिया', 'ジョージア', '喬治亞', '乔治亚', 'จอร์เจีย', 'גאורגיה', 'γεωργια',
