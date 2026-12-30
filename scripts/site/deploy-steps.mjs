@@ -673,8 +673,8 @@ export function isToolingPath(rel) {
 
 /** Шляхи, з яких складається (і бандлиться) код Worker-а кожного виду. */
 export const WORKER_CODE_PATHS = {
-  edge: ['workers/edge/src', 'workers/edge/wrangler.json', 'workers/edge/tsconfig.json', 'packages/contracts/src', 'lib'],
-  prelaunch: ['workers/prelaunch/src', 'workers/prelaunch/wrangler.json', 'workers/edge/src', 'packages/contracts/src', 'lib'],
+  edge: ['workers/edge/src', 'workers/stats/src', 'workers/edge/wrangler.json', 'workers/edge/tsconfig.json', 'packages/contracts/src', 'lib'],
+  prelaunch: ['workers/prelaunch/src', 'workers/prelaunch/wrangler.json', 'workers/edge/src', 'workers/stats/src', 'packages/contracts/src', 'lib'],
 };
 
 /**
@@ -788,7 +788,12 @@ export async function prepareWorkerArchive(o) {
   const tarFile = `${codeRoot}.tar`;
   rmSync(codeRoot, { recursive: true, force: true });
   mkdirSync(codeRoot, { recursive: true });
-  const a = await o.run('git', ['archive', '--format=tar', '-o', tarFile, o.commit, '--', ...WORKER_CODE_PATHS[o.kind]], { cwd: o.root, env: o.env, capture: true });
+  // `git archive` відмовляє, коли шляху в тому коміті ще немає (`workers/stats` з'явився 2026-12-30).
+  const all = WORKER_CODE_PATHS[o.kind];
+  const ls = await o.run('git', ['ls-tree', '--name-only', o.commit, '--', ...all], { cwd: o.root, env: o.env, capture: true });
+  if (ls.code !== 0) return { ok: false, reason: `git ls-tree ${o.commit} failed (exit ${ls.code})` };
+  const there = new Set(ls.stdout.split(/\r?\n/));
+  const a = await o.run('git', ['archive', '--format=tar', '-o', tarFile, o.commit, '--', ...all.filter((p) => there.has(p))], { cwd: o.root, env: o.env, capture: true });
   if (a.code !== 0) return { ok: false, reason: `git archive ${o.commit} failed (exit ${a.code})` };
   const tar = o.tar ?? (process.platform === 'win32' ? 'C:\\Windows\\System32\\tar.exe' : 'tar');
   const x = await o.run(tar, ['-xf', tarFile, '-C', codeRoot], { cwd: o.root, env: o.env, capture: true });

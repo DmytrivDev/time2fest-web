@@ -280,8 +280,7 @@ describe('код Worker-а кроку 1', () => {
     const stateDir = tmp();
     const run = async (cmd: string, args: string[], opts: { cwd: string }) => {
       try {
-        execFileSync(cmd, args, { cwd: opts.cwd, stdio: 'ignore' });
-        return { code: 0, stdout: '' };
+        return { code: 0, stdout: execFileSync(cmd, args, { cwd: opts.cwd, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' }) };
       } catch {
         return { code: 1, stdout: '' };
       }
@@ -291,6 +290,14 @@ describe('код Worker-а кроку 1', () => {
     if (!r.ok) return;
     expect(fs.existsSync(path.join(r.codeRoot, 'workers/edge/wrangler.json'))).toBe(true);
     expect(fs.existsSync(path.join(r.codeRoot, 'workers/prelaunch'))).toBe(false);
+    // кожен відносний імпорт коду краю є в архіві (2026-12-30: без `workers/stats` викладка не зібралась)
+    const src = path.join(r.codeRoot, 'workers/edge/src');
+    const lost = fs.readdirSync(src).filter((f) => f.endsWith('.ts')).flatMap((f) =>
+      [...fs.readFileSync(path.join(src, f), 'utf8').matchAll(/^\s*(?:import|export)\b[^'";]*?\bfrom\s*'(\.[^']+)'/gm)]
+        .map((m) => path.resolve(src, m[1]!))
+        .filter((p) => !['', '.ts', '.tsx', '.json', '/index.ts'].some((e) => fs.existsSync(p + e))),
+    );
+    expect(lost).toEqual([]);
     // залежності — копії (жодного посилання в теці коду)
     for (const d of r.deps) expect(fs.existsSync(path.join(r.codeRoot, 'node_modules', d, 'package.json'))).toBe(true);
     const links = fs.readdirSync(r.codeRoot, { recursive: true }).map(String).filter((f) => fs.lstatSync(path.join(r.codeRoot, f)).isSymbolicLink());
