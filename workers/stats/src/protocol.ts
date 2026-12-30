@@ -17,9 +17,11 @@ export interface AddAnswer {
   off?: true;
   /** How long an isolate collects before the next delivery. */
   delayMs: number;
+  /** This isolate should carry the totals to the server now. */
+  pump?: true;
 }
 
-export type SaltAnswer = { salt: string } | { off: true };
+export type SaltAnswer = { salt: string } | { off: true; pump?: true };
 
 /** What the edge's minute cron carries to the server; every number is the day's (minute's) total so far, so a repeat is harmless. */
 export interface TakeAnswer {

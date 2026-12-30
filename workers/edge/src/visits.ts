@@ -22,7 +22,7 @@ export interface StatsNamespace {
   get(id: never): { fetch(url: string, init?: RequestInit): Promise<Response> };
 }
 
-type StatsEnv = Pick<EdgeEnv, 'STATS' | 'SITE_STATE'>;
+type StatsEnv = Pick<EdgeEnv, 'STATS' | 'SITE_STATE' | 'ORIGIN_URL' | 'T2F_EDGE_SECRET'>;
 
 export const INGEST_PATH = '/api/site-stats/ingest';
 export const SIGN_HEADER = 'x-t2f-stats-sign';
@@ -113,6 +113,7 @@ async function saltOf(day: string, env: StatsEnv): Promise<string | null> {
       const got = (await (await call(env, '/salt')).json()) as SaltAnswer;
       if ('off' in got) {
         offUntil = Date.now() + OFF_MS;
+        if (got.pump) await pumpStats(env, PUMP_DEPS);
         return null;
       }
       salt = { day, value: got.salt };
@@ -170,6 +171,7 @@ export async function countShare(env: StatsEnv, step: string): Promise<void> {
 }
 
 async function deliver(env: StatsEnv, now: number): Promise<void> {
+  let pump = false;
   if (now < flushAt) return;
   flushAt = now + delayMs + 1_000;
   await pause(delayMs);
@@ -183,10 +185,13 @@ async function deliver(env: StatsEnv, now: number): Promise<void> {
     const answer = (await (await call(env, '/add', { method: 'POST', body: JSON.stringify(body) })).json()) as AddAnswer;
     if (answer.off) offUntil = Date.now() + OFF_MS;
     if (answer.delayMs >= 1_000 && answer.delayMs <= 25_000) delayMs = answer.delayMs;
+    pump ||= answer.pump === true;
   }
+  if (pump) await pumpStats(env, PUMP_DEPS);
 }
 
-// ---- Раз на хвилину (cron): підсумки лічильника - на сервер.
+// ---- Підсумки лічильника - на сервер. Несе їх фоновий запит відвідувача, коли лічильник скаже (`pump`), а не cron: запит cron-а до
+// `o.*` проходить фаєрвол зони, і правило «block direct access to tunnel hosts» відповідає йому 403.
 
 /** Підпис тіла секретом краю: чужий запит на цю адресу край теж переслав би, але підписати його не може. */
 export async function signStats(secret: string, body: string): Promise<string> {
@@ -202,8 +207,10 @@ export interface PumpDeps {
   log: (line: string) => void;
 }
 
-/** Ніколи не кидає; недоставлене піде наступної хвилини, бо це підсумки доби, а не різниця. */
-export async function pumpStats(env: StatsEnv & Pick<EdgeEnv, 'ORIGIN_URL' | 'T2F_EDGE_SECRET'>, deps: PumpDeps): Promise<void> {
+const PUMP_DEPS: PumpDeps = { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) };
+
+/** Ніколи не кидає; недоставлене піде наступного разу, бо це підсумки доби, а не різниця. */
+export async function pumpStats(env: StatsEnv, deps: PumpDeps): Promise<void> {
   const secret = env.T2F_EDGE_SECRET;
   if (!env.STATS || !env.ORIGIN_URL || !secret) return;
   try {

@@ -201,8 +201,7 @@ describe('page → counter → server (workerd)', () => {
   });
   const take = async (): Promise<TakeAnswer> => {
     posts = [];
-    await h.getWorker().scheduled({ cron: '* * * * *' });
-    await vi.waitFor(() => expect(posts.filter((p) => p.url === INGEST_PATH)).toHaveLength(1), 10_000);
+    await vi.waitFor(() => expect(posts.filter((p) => p.url === INGEST_PATH)).toHaveLength(1), 20_000);
     const p = posts.find((x) => x.url === INGEST_PATH)!;
     expect(p.sign).toBe(createHmac('sha256', SECRET).update(`site-stats\n${p.body}`).digest('hex'));
     expect(p.sign).toBe(await signStats(SECRET, p.body));
@@ -218,11 +217,15 @@ describe('page → counter → server (workerd)', () => {
     }
     const share = await h.fetch('/api/step', { method: 'POST', body: 'c=-&a=-&s=share-route', headers: { 'user-agent': UA, 'sec-fetch-site': 'same-origin', 'content-type': 'text/plain' } });
     expect(share.status).toBe(204);
-    await new Promise((r) => setTimeout(r, 12_000));
-    enabled = false;
     const today = (await take()).days[1]!;
     expect(Object.fromEntries(today.rows.map(([c, v, p]) => [c, [v, p]]))).toEqual({ UA: [3, 2], US: [1, 1], '*': [4, 3] });
     expect(today.steps).toEqual({ 'share-route': 1 });
-    await vi.waitFor(async () => expect((await take()).enabled).toBe(false), 10_000);
-  });
+    // The owner switches off: the answer to the next delivery tells the counter, the one after it says so itself.
+    enabled = false;
+    for (const want of [true, false]) {
+      await new Promise((r) => setTimeout(r, 6_000)); // the counter asks for a delivery once in 15 s
+      await (await open('198.51.100.1', 'UA')).arrayBuffer();
+      expect((await take()).enabled).toBe(want);
+    }
+  }, 100_000);
 });

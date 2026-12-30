@@ -43,6 +43,9 @@ const STEP = /^share-[a-z]{1,16}$/;
 /** Deliveries per minute → how long isolates collect. A cancelled background task is limited to 30 s, so never longer than 25. */
 const delayFor = (perMinute: number): number => (perMinute < 120 ? 10_000 : perMinute < 600 ? 18_000 : 25_000);
 
+/** The totals go to the server at most this often. */
+const PUMP_EVERY_MS = 15_000;
+
 const count = (n: unknown, max = 1_000_000): number => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? Math.min(max, Math.floor(n)) : 0);
 
 // workerd takes every export of the entry for a handler or a class: nothing else may be exported here.
@@ -53,6 +56,7 @@ export class SiteStats {
   private enabled = true;
   private salt: { day: string; value: string } | null = null;
   private saltRead: Promise<string> | null = null;
+  private pumpAt = 0;
   private rate = { minute: 0, now: 0, last: 0 };
 
   constructor(
@@ -85,8 +89,15 @@ export class SiteStats {
     }
   }
 
+  /** One isolate per `PUMP_EVERY_MS` is told to deliver; a delivery that fails is made good by the next one (day totals). */
+  private pump(now: number): { pump?: true } {
+    if (now < this.pumpAt) return {};
+    this.pumpAt = now + PUMP_EVERY_MS;
+    return { pump: true };
+  }
+
   private async saltOf(now: number): Promise<SaltAnswer> {
-    if (!this.enabled) return { off: true };
+    if (!this.enabled) return { off: true, ...this.pump(now) };
     const day = kyivDay(now);
     if (this.salt?.day === day) return { salt: this.salt.value };
     // One reader at a time: two first requests of a day must not make two salts.
@@ -114,7 +125,7 @@ export class SiteStats {
     if (this.rate.minute !== minute) this.rate = { minute, now: 0, last: this.rate.minute === minute - 1 ? this.rate.now : 0 };
     this.rate.now += 1;
     const delayMs = delayFor(Math.max(this.rate.now, this.rate.last));
-    if (!this.enabled) return { off: true, delayMs };
+    if (!this.enabled) return { off: true, delayMs, ...this.pump(now) };
     // Today's counts, or yesterday's that were on the way at midnight.
     if (!DAY.test(body.day) || (body.day !== kyivDay(now) && body.day !== kyivDay(now - 600_000))) return { delayMs };
 
@@ -157,7 +168,7 @@ export class SiteStats {
       dirty.minutes = this.minutes;
     }
     await this.save(dirty);
-    return { delayMs };
+    return { delayMs, ...this.pump(now) };
   }
 
   private async save(entries: Record<string, unknown>): Promise<void> {

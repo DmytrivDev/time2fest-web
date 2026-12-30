@@ -9,7 +9,7 @@ import { optionalCache } from './publicCache';
 import { hostSettings } from './hostConfig';
 import { applyRobots, withNoindex } from './robots';
 import { APPLY_PATH, isPurgeMinute, purgeApplications, streamerApply } from './streamerApply';
-import { countShare, countVisit, isVisit, pumpStats } from './visits';
+import { countShare, countVisit, isVisit } from './visits';
 import { YT_LIVE_PATH, serveYtLoader } from './ytLoader';
 import { WEATHER_PATH, refreshWeather, serveWeather, type WeatherKv } from './weather';
 import { alertText } from './weatherHealth';
@@ -79,7 +79,6 @@ export default {
         console.log('origin-check: failed');
       }),
     );
-    if (env.STATS) ctx.waitUntil(pumpStats(env, { fetch: (input, init) => fetch(input, init), now: Date.now, log: (line) => console.log(line) }));
     const now = Date.now();
     if (isPurgeMinute(now)) {
       ctx.waitUntil(

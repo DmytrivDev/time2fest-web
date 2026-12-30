@@ -102,11 +102,23 @@ describe('SiteStats', () => {
     const a = await w.start();
     await a.call('/enabled', '0');
     const b = await w.start();
-    expect(await b.call<SaltAnswer>('/salt')).toEqual({ off: true });
+    expect(await b.call<SaltAnswer>('/salt')).toMatchObject({ off: true });
     expect(await b.call('/add', add())).toMatchObject({ off: true });
     expect((await b.call<TakeAnswer>('/take')).days.every((d) => d.rows.length === 0)).toBe(true);
     await b.call('/enabled', '1');
     expect(await b.call('/add', add())).not.toHaveProperty('off');
+  });
+
+  it('asks one isolate in 15 s to carry the totals to the server, also while switched off', async () => {
+    const { call } = await world().start();
+    expect(await call('/add', add())).toMatchObject({ pump: true });
+    expect(await call('/add', add())).not.toHaveProperty('pump');
+    vi.setSystemTime(NOW + 15_000);
+    expect(await call('/add', add())).toMatchObject({ pump: true });
+    await call('/enabled', '0');
+    vi.setSystemTime(NOW + 30_000);
+    expect(await call('/salt')).toEqual({ off: true, pump: true });
+    expect(await call('/salt')).toEqual({ off: true });
   });
 
   it('salt: one per Kyiv day, the same after a restart, expires with the day, never in the storage', async () => {
