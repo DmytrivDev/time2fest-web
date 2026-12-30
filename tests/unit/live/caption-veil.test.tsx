@@ -32,6 +32,16 @@ describe('таймер під відео: остання хвилина розм
     expect(screen.getByText('Показати').closest('[data-veil-hint]')).toHaveAttribute('data-veil-hint', 'gone');
   });
 
+  it('рядок телефона: на розмитих цифрах кругле око без слова; натискання показує таймер', () => {
+    const { container } = renderWithApp(<Caption phase={phaseAt(-30 * SEC)} current={place} live variant="bar" timeZone="Europe/Kyiv" />);
+    const hint = container.querySelector('[data-veil-hint]');
+    expect(hint).toHaveAttribute('data-veil-hint', 'on');
+    expect(hint?.querySelector('svg')).not.toBeNull();
+    expect(screen.queryByText('Показати')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Показати таймер/ }));
+    expect(container.querySelector('[data-veil-hint]')).toHaveAttribute('data-veil-hint', 'gone');
+  });
+
   it('лише відлік без відео (live=false): не розмито', () => {
     renderWithApp(<Caption phase={phaseAt(-30 * SEC)} current={place} timeZone="Europe/Kyiv" />);
     expect(screen.queryByRole('button', { name: /Показати таймер/ })).toBeNull();

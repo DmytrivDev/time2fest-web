@@ -468,6 +468,23 @@
   line-height: 1.2;
   white-space: nowrap;
 }
+.veilEye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+/* Рядок телефона: зона дотику розмитих цифр більша за самі цифри (≥ 44 px). */
+.veilTouch .veilBtn::before {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
 .veilHintGone {
   opacity: 0;
   visibility: hidden;

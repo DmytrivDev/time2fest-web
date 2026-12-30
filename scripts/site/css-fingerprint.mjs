@@ -236,6 +236,8 @@ const OWNER_2812 = [
   // 2026-12-30: the schedule button of the country panel has two lines; the name of Santiago stands left of its dot.
   /^\.[\w-]+_sched(?:Lead|Note|\[aria-pressed="?'?true"?'?\]|OnText \.[\w-]+_schedNote)\{/,
   /^\.[\w-]+_cityName\[data-side="?'?left"?'?\]\{/,
+  // 2026-12-30: the blurred countdown of the phone row has an eye.
+  /^\.[\w-]+_veil(?:Eye|Touch)\b/,
   // 2026-12-30: party mode shows one place per midnight, so the «Programme» tag and the dimmed cards are gone.
   /^\.[\w-]+_(?:programTag|card\[data-dim\])\{/,
   /^(?:@media [^{]*\) )?[^{]*\.wjsZMa_(?:ring|passport)(?![\w-])[^{]*\{/,

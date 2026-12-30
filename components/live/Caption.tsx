@@ -93,8 +93,9 @@ export const BLUR_FROM_MS = 60_000;
 /**
  * Цифри таймера. Коли `veiled` — розмиті, поверх них пігулка «Показати», і підказка про затримку відео (правка власника
  * 2026-10-31: лише коли трансляція справді йде; відлік без відео не розмивається). Натискання показує таймер до кінця події.
+ * `hint="eye"` - вузький рядок телефона: кругле око без слова (власник 2026-12-30: на телефоні ока не було).
  */
-export function TimerDigits({ digits, veiled, className, hint }: { digits: string; veiled: boolean; className?: string; hint: boolean }) {
+export function TimerDigits({ digits, veiled, className, hint }: { digits: string; veiled: boolean; className?: string; hint: boolean | 'eye' }) {
   const t = useTranslations('player');
   const [shown, setShown] = useState(false);
   const plain = (
@@ -105,7 +106,7 @@ export function TimerDigits({ digits, veiled, className, hint }: { digits: strin
   if (!veiled) return plain;
   // Після натискання підказка гасне (правка власника 2026-10-31).
   return (
-    <span className={home.veilWrap}>
+    <span className={cn(home.veilWrap, hint === 'eye' && !shown && home.veilTouch)}>
       {shown ? (
         // та сама будова, що й у кнопки, — інакше висота рядка міняється на пару пікселів
         <span className={home.veilBtn}>
@@ -125,9 +126,9 @@ export function TimerDigits({ digits, veiled, className, hint }: { digits: strin
       )}
       {hint ? (
         <span aria-hidden="true" data-veil-hint={shown ? 'gone' : 'on'} className={cn(home.veilHint, shown && home.veilHintGone)}>
-          <span className={home.veilPill}>
+          <span className={hint === 'eye' ? home.veilEye : home.veilPill}>
             <Icon name="eye" size={14} />
-            {t('timerVeilHint')}
+            {hint === 'eye' ? null : t('timerVeilHint')}
           </span>
         </span>
       ) : null}
@@ -292,7 +293,7 @@ export function Caption({
                 {r1.kind === 'next-midnight' ? t('timerUntilNextShort') : timer.label}
               </span>
               <span className={home.barClock}>
-                <TimerDigits key={veilKey} digits={timer.digits} veiled={veiled} className={cn(home.barDigits, stampHint && home.barDigitsHint)} hint={false} />
+                <TimerDigits key={veilKey} digits={timer.digits} veiled={veiled} className={cn(home.barDigits, stampHint && home.barDigitsHint)} hint="eye" />
               </span>
             </span>
           ) : year !== null ? (

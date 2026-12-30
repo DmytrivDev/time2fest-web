@@ -93,7 +93,7 @@ export function RoomInfoBar({
             : t('phoneCount', { count, limit })}
         </span>
         {nextMidnight ? (
-          <b>{timerVeiled ? <TimerDigits key={nextMidnight} digits={timerText} veiled hint={false} /> : timerText}</b>
+          <b>{timerVeiled ? <TimerDigits key={nextMidnight} digits={timerText} veiled hint="eye" /> : timerText}</b>
         ) : null}
       </div>
       <div className={s.phoneRow}>
