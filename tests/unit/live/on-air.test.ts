@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Dataset, StreamSource } from '@/lib/data/types';
 import { getData } from '@/lib/data/load';
 import { nowNextItems } from '@/lib/live/homeData';
-import { onAirRows, onAirScenes } from '@/lib/live/onAir';
+import { onAirRows, onAirScenes, wallOrder } from '@/lib/live/onAir';
 
 const data = getData();
 const now = data.zones[3]!.midnightMs + 1;
@@ -28,6 +28,28 @@ describe('onAirRows', () => {
     const two = withChains([[a.id, [src('main-a', 'main', 1)]], [b.id, [src('main-b', 'main', 1)]]]);
     expect(onAirRows(two, now)[0]!.id).toBe('main-a');
     expect(onAirRows(two, now, b.id)[0]!.id).toBe('main-b');
+  });
+});
+
+describe('wallOrder', () => {
+  const start = data.zones[0]!.midnightMs - 3_600_000;
+  const of = (city: string) => data.events.find((e) => e.cityId === city)!;
+  const early = [...data.events].sort((x, y) => x.midnightMs - y.midnightMs).slice(0, 8);
+  const tv = (id: string): [string, StreamSource[]] => [id, [src(`tv-${id}`, 'tv', 500)]];
+  const cities = (set: Dataset, at: number) => wallOrder(set, onAirRows(set, at), at).map((r) => set.eventsById.get(r.eventId)!.cityId);
+  it('перший екран: найближча північ, далі Нью-Йорк, Лондон і Париж упереміш з найближчими; нічого не губить', () => {
+    const set = withChains([...early.map((e) => tv(e.id)), ...['new-york', 'london', 'paris', 'berlin', 'madrid'].map((c) => tv(of(c).id))]);
+    const got = cities(set, start);
+    expect(got[0]).toBe(early[0]!.cityId);
+    expect([got[1], got[3], got[5], got[7], got[9]]).toEqual(['new-york', 'london', 'paris', 'berlin', 'madrid']);
+    expect(new Set(got).size).toBe(13);
+  });
+  it('святкування лишаються першими; місто, де Новий рік уже настав, більше не висувається', () => {
+    const set = withChains([[early[7]!.id, [src('main-x', 'main', 1)]], ...early.slice(0, 3).map((e) => tv(e.id)), tv(of('paris').id), tv(of('new-york').id)]);
+    expect(cities(set, start)[0]).toBe(early[7]!.cityId);
+    expect(cities(set, start)[1]).toBe('new-york');
+    const got = cities(set, of('paris').midnightMs + 60_000);
+    expect(got.indexOf('new-york')).toBeLessThan(got.indexOf('paris'));
   });
 });
 

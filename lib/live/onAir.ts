@@ -35,6 +35,30 @@ export function onAirRows(data: Dataset, now: Ms, airEventId?: string | null): O
   return ON_AIR_KINDS.flatMap((kind) => rows.filter((r) => r.onAirKind === kind).sort((a, b) => air(b) - air(a)));
 }
 
+/** Відомі міста, які стоять на першому екрані стіни, поки їхній Новий рік попереду (власник 2026-12-30: Нью-Йорк і Європа). */
+export const WALL_CITIES: readonly string[] = ['new-york', 'london', 'paris', 'berlin', 'madrid'];
+
+/**
+ * Порядок стіни на головній: справжні святкування першими, далі по черзі відоме місто й найближча північ - щоб перший екран
+ * не був однією частиною світу. Нічого не губить: решта рядків іде далі у своєму порядку.
+ */
+export function wallOrder(data: Dataset, rows: readonly OnAirRow[], now: Ms): OnAirRow[] {
+  const main = rows.filter((r) => r.onAirKind === 'main');
+  const others = rows.filter((r) => r.onAirKind !== 'main');
+  const cityOf = (r: OnAirRow) => data.eventsById.get(r.eventId)?.cityId;
+  const known = WALL_CITIES.flatMap((city) => {
+    if (main.some((r) => cityOf(r) === city)) return [];
+    return others.find((r) => r.midnightMs > now && cityOf(r) === city && !r.ownCity) ?? others.find((r) => r.midnightMs > now && cityOf(r) === city) ?? [];
+  });
+  const rest = others.filter((r) => !known.includes(r));
+  // Спершу місця, де північ попереду; де вона вже минула - у кінці, найсвіжіші першими.
+  const near = [...rest.filter((r) => r.midnightMs > now), ...rest.filter((r) => r.midnightMs <= now).sort((a, b) => b.midnightMs - a.midnightMs)];
+  // Без святкування велике вікно - найближча північ, далі чергування.
+  const out = main.length ? [...main] : near[0] && near[0].midnightMs > now ? near.splice(0, 1) : [];
+  while (known.length || near.length) out.push(...known.splice(0, 1), ...near.splice(0, 1));
+  return out;
+}
+
 /** Сцени відліку всіх місць, де Новий рік ще попереду. */
 export function onAirScenes(data: Dataset, now: Ms): StreamRowData[] {
   return data.events

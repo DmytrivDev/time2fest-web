@@ -20,7 +20,7 @@ import { useSchedule } from '@/lib/api/hooks/auth';
 import { useLiveData } from '@/lib/api/hooks/live';
 import { usePhone } from '@/lib/hooks/useMedia';
 import type { StreamRowData } from '@/lib/live/countryData';
-import { onAirRows, onAirScenes, type OnAirRow, type OnAirTab } from '@/lib/live/onAir';
+import { onAirRows, onAirScenes, wallOrder, type OnAirRow, type OnAirTab } from '@/lib/live/onAir';
 import { windowThumb } from '@/lib/live/thumb';
 import { useNow } from '@/lib/time/TimeProvider';
 import { EventFilter, type EventFilterValue } from './EventFilter';
@@ -69,7 +69,7 @@ export function OnAirNow({ pending = false, airEventId, scheduleLocked = false, 
     return (r: StreamRowData) => keys.has(`${r.countryIso}|${r.midnightMs}`);
   }, [schedule, data]);
   const mineOnly = filter === 'mine' && !scheduleLocked;
-  const rows = mineOnly ? all.filter(mine) : all;
+  const rows = wallOrder(data, mineOnly ? all.filter(mine) : all, now);
   const shownScenes = (mineOnly ? scenes.filter(mine) : scenes).slice(0, SCENES_MAX);
   const [big, ...rest] = rows;
   const small = rest.slice(0, smallCount(rest.length));
