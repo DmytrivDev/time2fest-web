@@ -3203,6 +3203,10 @@
       "apply": {
         "title": "Apply for a free Streamer Pass",
         "description": "Apply with your channel. We check every channel by hand and send a free Streamer Pass to the ones that fit."
+      },
+      "about": {
+        "title": "What Is Time2Fest: New Year Around the World",
+        "description": "Follow midnight through 38 time zones: live New Year streams, a watch room, party mode, chat, passport stamps and games. Watching is free."
       }
     },
     "header": {
@@ -3245,7 +3249,8 @@
       "refunds": "Payments & Refunds",
       "rules": "Chat Rules",
       "support": "Support",
-      "room": "Watch room"
+      "room": "Watch room",
+      "about": "About Time2Fest"
     },
     "home": {
       "cardsNote": "So far we have stories about {count, plural, one {# country} other {# countries}}, and we’re adding the rest.",
@@ -3592,6 +3597,56 @@
         "none": "No stream",
         "countdown": "Countdown only"
       }
+    },
+    "about": {
+      "title": "What is Time2Fest",
+      "lead": "New Year takes 26 hours to cross the world’s 38 time zones. Time2Fest brings those midnights together in one place: live celebrations, countdowns and people from other countries.",
+      "factZones": "<b>38</b> time zones",
+      "factHours": "<b>26</b> hours",
+      "factCountries": "<b>246</b> countries and territories",
+      "introTitle": "Follow midnight around the world",
+      "introText": "New Year usually ends with your own midnight. Here you can welcome it again with Tokyo, London or Rio and talk to people from other countries while you watch. This is how it goes, in your time.",
+      "mapEye": "First midnight",
+      "mapTitle": "See where midnight is now",
+      "mapText": "The first midnight comes to Kiritimati island. The time zone map shows who is celebrating now, who is next and who is still waiting. All times are shown in your time.",
+      "mapAlt": "Time zone map of the world with city markers",
+      "liveEye": "Streams and scenes",
+      "liveTitle": "Live streams, and a scene where there is none",
+      "liveText": "We gather public streams from cities, TV channels and webcams on YouTube. No stream from a place? A drawn scene counts down to its midnight.",
+      "roomEye": "Watch room",
+      "roomTitle": "Several celebrations at once",
+      "roomText": "The watch room holds up to 4 streams side by side, up to 2 on a phone. Sound plays in one window, and one tap moves it. Share the room and a friend opens the same streams.",
+      "roomLink": "Open the watch room",
+      "midnightAt": "Midnight in your time",
+      "partyEye": "Party mode",
+      "partyTitle": "New Year on the big screen",
+      "partyText": "Party mode is for a TV, a projector or a laptop. The screen moves to the next midnight on its own, with a big countdown. Nobody has to hold the remote.",
+      "partyLink": "About party mode",
+      "untilMidnight": "until midnight",
+      "madeTitle": "Made in Ukraine, open to the whole world",
+      "madeText": "Time2Fest is created in Ukraine. It speaks English, Ukrainian, Spanish and French, and everyone is welcome, wherever they celebrate.",
+      "chatEye": "Chat",
+      "chatTitle": "Say Happy New Year to the world",
+      "chatText": "There is a World chat and a room for every country. Everyone writes under their own name and flag.",
+      "chatWorld": "World",
+      "msg1": "It’s {year} here!",
+      "msg2": "Hugs from Brazil!🎉",
+      "msg3": "Hi all from Chicago!",
+      "stampEye": "Passport",
+      "stampTitle": "A stamp for every midnight",
+      "stampText": "Be there when midnight comes, and the country’s stamp goes to your passport on its own. Every stamp becomes a postcard you can share.",
+      "gamesEye": "Games",
+      "gamesTitle": "Something to play between midnights",
+      "gamesText": "Four games about countries, time zones and weather. No sign-in needed.",
+      "gamesLink": "All games",
+      "passTitle": "More from the celebration - for $7",
+      "passText": "All streams, chat and stamps are free for everyone. The Pass adds this:",
+      "passPrice": "one-time, for New Year {season} · no subscription",
+      "passFine": "Refund within 30 days, no reason needed. You can also give the Pass as a gift.",
+      "ctaTitle": "The next midnight is already on its way",
+      "ctaText": "Watching is free, and all you need is a browser.",
+      "ctaWatch": "Watch live",
+      "ctaWrite": "Write to us"
     }
   },
   "siteMeta": {

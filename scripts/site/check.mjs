@@ -2,7 +2,7 @@
 //   node scripts/site/check.mjs <outDir> [--prelaunch <out-prelaunch>] [--locales en,uk,es,fr] [--flavor int|prod|…]
 // Exit 1 with a list of failures. Rules (AC → check):
 //   AC-1/2/3/5  every [А2] page × 4 locales exists, every country at /country/<urlSlug>/, no `/country/<catalog slug>/`,
-//               404.html at each locale root, no unexpected pages (extras allowed: /about/);
+//               404.html at each locale root, no unexpected pages (extras allowed: /404/);
 //   AC-6        nothing under /en/;
 //   AC-3        --prelaunch: every prelaunch HTML path exists in the output (/pricing/ is a page in both, SPEC-22b);
 //   AC-13       --prelaunch: canonical and hreflang link sets equal on every shared page;
@@ -40,14 +40,14 @@ const CYR = /[\u0400-\u04FF]/;
 export const PAGE_PATHS = [
   '/', '/before/', '/countries/', '/room/', '/schedule/', '/s/', '/passport/', '/rating/', '/tv/', '/tv-info/',
   '/login/', '/signup/', '/account/', '/pass/', '/gift/', '/streamer/', '/apply/',
-  '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/', '/pricing/',
+  '/terms/', '/privacy/', '/refunds/', '/rules/', '/cookies/', '/credits/', '/help/', '/pricing/', '/about/',
   '/games/', '/games/scene/', '/games/new-year-order/', '/games/temperature/', '/games/weather/',
 ];
 // `/apply/` - заявка стримера (2026-12-26): закрита, лише з реклами.
 // `/streamer/` - запрошення стрімера (SPEC-27): закрита, код у шляху.
 // `/gift/` — сторінка друга з подарунком (SPEC-26): закрита, токен лише у фрагменті адреси.
 export const PRIVATE_PATHS = ['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/', '/streamer/', '/apply/'];
-export const ALLOWED_EXTRA_PAGES = ['/about/', '/404/'];
+export const ALLOWED_EXTRA_PAGES = ['/404/'];
 /**
  * NFR-1 control strings that are legitimately data in other locales: a country's local greeting and the canned chat
  * translations («¡Feliz Año Nuevo!» is shown in the en/fr builds as Spain's greeting, «Bonne année !» as France's). Exact strings

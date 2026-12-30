@@ -54,6 +54,7 @@ export type MetaPage =
   | 'rating'
   | 'tvInfo'
   | 'help'
+  | 'about'
   | 'games'
   | 'gamesScene'
   | 'gamesOrder'
@@ -90,6 +91,7 @@ export const PAGE_PATHS: Readonly<Record<Exclude<MetaPage, 'country' | 'notFound
   rating: '/rating/',
   tvInfo: '/tv-info/',
   help: '/help/',
+  about: '/about/',
   games: '/games/',
   gamesScene: '/games/scene/',
   gamesOrder: '/games/new-year-order/',

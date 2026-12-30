@@ -21,6 +21,7 @@ export const PAGES = {
   rating: '/rating/',
   tvInfo: '/tv-info/',
   help: '/help/',
+  about: '/about/',
   // Закриті сторінки (`PRIVATE_ROUTES`): вхід, кабінет, «Мій графік».
   login: '/login/',
   signup: '/signup/',

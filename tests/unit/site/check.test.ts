@@ -54,15 +54,13 @@ describe('scripts/site/check.mjs (SPEC-25 W13)', () => {
     expect(run(tree())).toEqual([]);
   });
 
-  it('AC-1/2: a missing page, a missing 404 and an unexpected page are reported; /about/ is allowed', () => {
+  it('AC-1/2: a missing page, a missing 404 and an unexpected page are reported', () => {
     const missing = tree((_, r) => fs.rmSync(path.join(r, 'es/pass'), { recursive: true }));
     expect(hit(run(missing), /missing page: \/es\/pass\/index\.html/)).toBe(true);
     const no404 = tree((_, r) => fs.rmSync(path.join(r, 'fr/404.html')));
     expect(hit(run(no404), /missing page: \/fr\/404\.html/)).toBe(true);
     const extra = tree((w) => w('uk/zzz/index.html', page('uk')));
     expect(hit(run(extra), /unexpected page: \/uk\/zzz\//)).toBe(true);
-    const about = tree((w) => w('about/index.html', page('en')));
-    expect(run(about)).toEqual([]);
   });
 
   it('AC-3/5: a country missing at its urlSlug and a page at the catalog slug are reported', () => {

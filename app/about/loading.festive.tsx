@@ -1,6 +1,7 @@
-import { AboutSkeleton } from '@/components/skeleton/StaticSkeletons';
+import { AboutJourneySkeleton, AboutSkeleton } from '@/components/skeleton/StaticSkeletons';
+import { IS_DEMO_BUILD } from '@/lib/env';
 
-/** Скелетон сторінки «Про нас» (2026-11-10): шапка й сітка самої сторінки, замість вмісту — бруски. */
+/** Скелетон «Про нас»: шапка й сітка самої сторінки, замість вмісту - бруски. Демо має стару коротку сторінку (2026-12-30). */
 export default function Loading() {
-  return <AboutSkeleton />;
+  return IS_DEMO_BUILD ? <AboutSkeleton /> : <AboutJourneySkeleton />;
 }

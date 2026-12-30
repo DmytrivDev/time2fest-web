@@ -173,7 +173,7 @@ export function LegalSkeleton() {
   );
 }
 
-/** «Про нас»: заголовок, абзац, рядок «скоро», «Написати нам». */
+/** «Про нас» демо: заголовок, абзац, рядок «скоро», «Написати нам». */
 export function AboutSkeleton() {
   return (
     <Shell kind="about" header={<HeaderSkeleton current="about" />}>
@@ -186,6 +186,28 @@ export function AboutSkeleton() {
         </Grid>
         <Bar w={[300, 520, 520]} h={20} mt={14} />
         <Bar w={130} h={22} mt={22} />
+      </main>
+    </Shell>
+  );
+}
+
+/** «Про нас» сайту: заголовок із цифрами, ролик поруч (на телефоні - нижче), вступ до стрічки й перша зупинка. */
+export function AboutJourneySkeleton() {
+  return (
+    <Shell kind="about" header={<HeaderSkeleton />}>
+      <main aria-hidden="true" style={{ boxSizing: 'border-box', width: '100%', maxWidth: 'var(--spacing-content-max)', margin: '0 auto', padding: 'clamp(1.25rem, 4vw, 3.5rem) clamp(1rem, 2.4vw, 2rem)' }}>
+        <Grid cols={[1, 1, 2]} g={36}>
+          <div>
+            <Bar w={[260, 380, 440]} h={[35, 48, 60]} />
+            <Bar h={20} mt={20} />
+            <Bar h={20} mt={10} />
+            <Bar w="60%" h={20} mt={10} />
+          </div>
+          <Bar shape="card" h={[200, 380, 400]} />
+        </Grid>
+        <Bar w={[280, 420, 520]} h={36} mt={48} />
+        <Bar w={[320, 600, 760]} h={20} mt={14} />
+        <Bar shape="card" h={360} mt={40} />
       </main>
     </Shell>
   );

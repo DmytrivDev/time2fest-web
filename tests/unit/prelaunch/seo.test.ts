@@ -79,7 +79,7 @@ describe('метатексти сторінок країн — унікальн�
 describe('sitemap і robots', () => {
   it('sitemap: країни закриті перемикачем — лише постійні сторінки (19: з «/room/», рейтингом, «Про режим», «Допомогою» і п’ятьма сторінками ігор) × 4 мови; відкриті (типово з 2026-11-21) — постійні + описані країни (кількість — з даних)', () => {
     expect(files.openRoutes(ALL, false)).toEqual(routes.STATIC_ROUTES);
-    expect(routes.STATIC_ROUTES).toHaveLength(19);
+    expect(routes.STATIC_ROUTES).toHaveLength(20);
     expect(files.sitemapXml(ALL, false).count).toBe(routes.STATIC_ROUTES.length * ALL.length);
     expect(files.sitemapXml(ALL, false).text).not.toContain('/country/');
     expect(files.openRoutes(ALL)).toEqual(files.openRoutes(ALL, true));
