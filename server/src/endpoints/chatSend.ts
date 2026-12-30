@@ -6,6 +6,7 @@
  */
 import { randomInt } from 'node:crypto';
 import { chatSendBody, type ChatSendBody } from '@time2fest/contracts/schemas';
+import { ownerIdOf } from '../auth/owner';
 import { createNewAuthorCheck } from '../chat/hold';
 import { createChatLimits } from '../chat/limits';
 import { createChatSendService, type ChatSendService } from '../chat/service';
@@ -49,6 +50,7 @@ export function chatSendOf(deps: Deps): ChatSendService {
       verdict: (text) => chat.verdict(text),
       depth: (text) => chat.depth(text),
       quietMark: () => chat.quietMark(),
+      ownerId: ownerIdOf(deps.env),
       authorIdOf: (subject, now) => authorIdsOf(deps).authorIdOf(subject, now),
       events: { internal: () => (deps.events === undefined ? undefined : eventsOf(deps).publisher), log: deps.log },
       log: deps.log,

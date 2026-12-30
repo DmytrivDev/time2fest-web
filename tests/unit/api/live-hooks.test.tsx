@@ -7,6 +7,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ChainsResponse, LiveService, StreamEvent, ViewerSummary } from '@/lib/api/contracts/live';
 import type { SiteService, SiteState } from '@/lib/api/contracts/site';
+import * as auth from '@/lib/api/hooks/auth';
 import { getStreamChains, streamChains, useLiveData, usePeopleNow, useStreamChain, useStreamChains, useViewers } from '@/lib/api/hooks/live';
 import { fail, ok, type ApiResult } from '@/lib/api/result';
 import { setServicesForTest } from '@/lib/api/services';
@@ -174,7 +175,8 @@ describe('usePeopleNow (AC-64)', () => {
     return { state: async () => ok(state), subscribe: () => () => undefined, peek: () => state };
   }
 
-  async function peopleNow(people: number | undefined, viewersCount: boolean) {
+  async function peopleNow(people: number | undefined, viewersCount: boolean, owner = true) {
+    vi.spyOn(auth, 'useIsOwner').mockReturnValue(owner);
     const fake = fakeService(() => response(1), { ...SUMMARY, ...(people === undefined ? {} : { people }) });
     restore = setServicesForTest({ live: fake.svc, site: siteWith(viewersCount) });
     const { result } = renderHook(() => usePeopleNow());
@@ -185,6 +187,10 @@ describe('usePeopleNow (AC-64)', () => {
 
   it('people > 0 і вимикач увімкнено — число', async () => {
     expect(await peopleNow(12_480, true)).toBe(12_480);
+  });
+
+  it('не акаунт проєкту — немає (власник 2026-12-30)', async () => {
+    expect(await peopleNow(12_480, true, false)).toBeUndefined();
   });
 
   it('вимикач вимкнено — немає', async () => {

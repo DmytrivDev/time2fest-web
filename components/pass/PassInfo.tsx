@@ -19,8 +19,6 @@ export interface PassFeature {
   key: 'schedule' | 'path' | 'card';
   title: string;
   text: string;
-  /** Відкривається з 31.12 (група «З 31.12»); решта — «Доступно одразу». */
-  later?: boolean;
 }
 
 /** Три головні функції й теги «Ще в пасі:». */
@@ -28,8 +26,8 @@ export function usePassFeatures(): { main: PassFeature[]; also: string[] } {
   const t = useTranslations('pass');
   const main: PassFeature[] = [
     { key: 'schedule', title: t('schedule'), text: t('scheduleText') },
-    { key: 'path', title: t('path'), text: t('pathText'), later: true },
-    { key: 'card', title: t('card'), text: t('cardText'), later: true },
+    { key: 'path', title: t('path'), text: t('pathText') },
+    { key: 'card', title: t('card'), text: t('cardText') },
   ];
   return { main, also: [t('quiet'), t('alwaysVisible')] };
 }
@@ -41,7 +39,10 @@ export function AlsoInPass({ items }: { items: string[] }) {
       <span className="text-caption text-text-muted">{t('alsoInPass')}</span>
       <ul className="flex flex-wrap gap-2">
         {items.map((item) => (
-          <li key={item} className="rounded-full border border-border-strong bg-surface px-3 py-1 text-caption text-text-secondary">
+          <li
+            key={item}
+            className="rounded-full border border-border-strong bg-surface px-3 py-1 text-caption text-text-secondary"
+          >
             {item}
           </li>
         ))}
@@ -91,7 +92,13 @@ export function PassActions({ onGetPass, onDetails, notice }: PassActionsProps) 
 }
 
 /** `compact` — лише назви (картка пропозиції); без нього ще й пояснення (O-PASS-INFO). */
-export function MainFeatures({ items, compact = false }: { items: PassFeature[]; compact?: boolean }) {
+export function MainFeatures({
+  items,
+  compact = false,
+}: {
+  items: PassFeature[];
+  compact?: boolean;
+}) {
   const t = useTranslations('pass');
   return (
     <ul aria-label={t('mainLabel')} className="flex flex-col gap-3" data-row="main">
@@ -99,14 +106,7 @@ export function MainFeatures({ items, compact = false }: { items: PassFeature[];
         <li key={f.key} className="flex items-start gap-3" data-feature={f.key}>
           <Icon name="check" size={18} className="mt-0.5 shrink-0 text-highlight" />
           <span className="flex flex-col">
-            <span className="text-body-strong text-text">
-              {f.title}
-              {f.later ? (
-                <span className="ml-2 text-caption text-text-muted" data-tag="later">
-                  {t('laterTag')}
-                </span>
-              ) : null}
-            </span>
+            <span className="text-body-strong text-text">{f.title}</span>
             {compact ? null : <span className="text-body text-text-secondary">{f.text}</span>}
           </span>
         </li>
@@ -126,7 +126,13 @@ export function PassInfo({ onClose, onGetPass, className }: PassInfoProps) {
   const t = useTranslations('pass');
   const { main, also } = usePassFeatures();
   return (
-    <OfferCard variant="pass-info" title={t('infoTitle')} closeLabel={t('infoDismiss')} onClose={onClose} className={className}>
+    <OfferCard
+      variant="pass-info"
+      title={t('infoTitle')}
+      closeLabel={t('infoDismiss')}
+      onClose={onClose}
+      className={className}
+    >
       <MainFeatures items={main} />
       <AlsoInPass items={also} />
       <PassActions onGetPass={onGetPass} />

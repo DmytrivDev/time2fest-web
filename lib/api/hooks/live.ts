@@ -16,6 +16,7 @@ import { createResource, useResource, type Resource } from '../resource';
 import { getService } from '../services';
 import { ok, type ApiResult } from '../result';
 import { buildSnapshot } from '../site/buildSnapshot';
+import { useIsOwner } from './auth';
 import { usePatchedData, useSiteState } from './site';
 import { getData } from '@/lib/data/load';
 import type { Dataset, StreamChain } from '@/lib/data/types';
@@ -140,10 +141,11 @@ export function useViewers(): readonly ViewerCountry[] {
 
 /**
  * Скільки людей зараз на сайті (рядок «Зараз на Time2Fest {count} людей», AC-64): число агрегату, коли воно > 0 і
- * вимикач `viewersCount` увімкнено; інакше — `undefined` (рядка немає). До знімка `site` — вимикачі знімка збірки.
+ * вимикач `viewersCount` увімкнено, і лише для акаунта проєкту (рішення власника 2026-12-30); інакше — `undefined` (рядка немає). До знімка `site` — вимикачі знімка збірки.
  */
 export function usePeopleNow(): number | undefined {
+  const owner = useIsOwner();
   const people = useResource(viewerSummary).data?.people;
   const switches = useSiteState().state?.switches ?? buildSnapshot(getData().meta).switches;
-  return people !== undefined && people > 0 && isEnabled(switches, { kind: 'switch', key: 'viewersCount' }) ? people : undefined;
+  return owner && people !== undefined && people > 0 && isEnabled(switches, { kind: 'switch', key: 'viewersCount' }) ? people : undefined;
 }

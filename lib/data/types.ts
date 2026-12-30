@@ -186,7 +186,7 @@ export type ReactionId =
   | 'star'
   | 'earth'
   | 'yellowheart';
-export type AuthorBadge = 'pass' | 'vip';
+export type AuthorBadge = 'pass' | 'vip' | 'owner';
 
 export interface Author {
   id: string;

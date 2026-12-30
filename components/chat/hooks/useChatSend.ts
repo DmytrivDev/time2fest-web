@@ -3,7 +3,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { chatActions, chatDev, useSlowModeSeconds } from '@/lib/api/hooks/chat';
-import { hasPassNow } from '@/lib/api/hooks/auth';
+import { currentSession, hasPassNow } from '@/lib/api/hooks/auth';
 import { MAX_TEXT, ownAuthor, SEND_INTERVAL_SEC, slowRemainingSec, validateSend, type SendContext, type SendError } from '@/lib/chat/send';
 import type { RoomId } from '@/lib/data/types';
 import type { TimeSourceLike } from '@/lib/time/types';
@@ -58,6 +58,7 @@ export function useChatSend(o: {
         nick: override?.nick ?? store.nick,
         flagCode: override?.flagCode ?? store.flagCode ?? store.detectedFlag,
         hasPass: hasPassNow(),
+        isOwner: currentSession()?.owner === true,
         canWrite: () => true,
         slowSeconds: Math.max(chatActions.slowSeconds(roomId, nowMs), SEND_INTERVAL_SEC),
         sentAt: store.chat.sentAt,

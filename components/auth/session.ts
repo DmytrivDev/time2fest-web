@@ -4,7 +4,8 @@
  */
 import { useSyncExternalStore } from 'react';
 import type { HeaderUser } from '@/components/shell/Header';
-import { useProfile, useSession } from '@/lib/api/hooks/auth';
+import { OWNER_FACE } from '@/lib/live/ownerFace';
+import { useIsOwner, useProfile, useSession } from '@/lib/api/hooks/auth';
 import { useIsStreamer, useStreamerPicture } from '@/lib/api/hooks/streamers';
 
 const noopSubscribe = () => () => undefined;
@@ -31,7 +32,8 @@ export function useHeaderUser(): HeaderUser | null {
   const nick = profile?.nick;
   // Прапор аватара — обраний у чаті/при реєстрації, інакше визначений за країною.
   const flag = profile?.flagCode ?? profile?.detectedFlag ?? undefined;
-  const picture = useStreamerPicture();
+  const streamerPicture = useStreamerPicture();
+  const picture = useIsOwner() ? OWNER_FACE : streamerPicture;
   if (!hydrated || !email) return null;
   return { name: nick?.trim() || email.split('@')[0] || email, flag, picture };
 }

@@ -27,7 +27,7 @@ export const chatAuthorSchema = z
     id: z.string().min(1).max(64),
     nick: z.string().min(1).max(64),
     flagCode: z.string().min(1).max(16),
-    badges: z.array(z.enum(['pass', 'vip'])).max(4),
+    badges: z.array(z.enum(['pass', 'vip', 'owner'])).max(4),
     isMine: z.boolean().optional(),
     deleted: z.literal(true).optional(),
   })

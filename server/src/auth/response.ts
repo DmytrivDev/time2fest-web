@@ -115,7 +115,7 @@ export type PassViewPort = { view(input: { accountId: string | null; device: str
  * The contracts `Session` of a Better Auth session. The pass fields come only from the server's pass records
  * (`passes.view`, FR-ID-14, AC-1); `passNight` only with a pass; `code` stays `null`.
  */
-export async function toSession(auth: AuthInstance, found: BaSession | null, device: string, passes: PassViewPort): Promise<SessionWire> {
+export async function toSession(auth: AuthInstance, found: BaSession | null, device: string, passes: PassViewPort, ownerId?: string): Promise<SessionWire> {
   const anonymous = found === null || found.user.isAnonymous === true;
   // The pass read and the account rows are independent reads: one round trip on the critical path, not two (NFR-1).
   const [pass, accounts] = await Promise.all([
@@ -132,5 +132,6 @@ export async function toSession(auth: AuthInstance, found: BaSession | null, dev
     user: { id: user.id, email: String(user.email), via, signedInAt: ms(session.createdAt), ...(name ? { name } : {}) },
     guestId: device,
     ...fields,
+    ...(ownerId !== undefined && user.id === ownerId ? { owner: true as const } : {}),
   };
 }

@@ -36,6 +36,11 @@ export function useHasPass(): boolean {
   return useSession().session?.hasPass ?? false;
 }
 
+/** Акаунт проєкту: лише він бачить лічильник людей (рішення власника 2026-12-30). */
+export function useIsOwner(): boolean {
+  return useSession().session?.owner === true;
+}
+
 /** Остання відома сесія поза React (обробники, перевірки після дії). */
 export function currentSession(): Session | null {
   // Спершу — локальний кеш адаптера (свіжий навіть тоді, коли ресурс зараз ніхто не слухає), далі — кеш ресурсу.

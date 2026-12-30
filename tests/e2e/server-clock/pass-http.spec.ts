@@ -28,9 +28,9 @@ test('signed-out buyer signs in by code in the card, pays on the fake Creem page
   const orderId = trackOrderId(page);
   await page.goto('/uk/pass/');
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();
-  // AC-53: perks split into «Доступно одразу» / «З 31.12»; FAQ says 30 days.
-  await expect(page.getByText('Доступно одразу').first()).toBeVisible();
-  await expect(page.getByText('З 31.12').first()).toBeVisible();
+  // Perks are one list without date labels (owner, 2026-12-30); FAQ says 30 days.
+  await expect(page.locator('[data-perk]')).toHaveCount(5);
+  await expect(page.getByText('З 31.12')).toHaveCount(0);
   await expect(page.getByText(/30 днів/).first()).toBeAttached();
   await shot(page, '01-pass-before-payment-full');
 

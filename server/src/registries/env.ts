@@ -208,6 +208,11 @@ export const envRegistry: readonly EnvBlock[] = [
     ],
   },
   {
+    // The project's own account (user id): sees the people count, has the `owner` badge in the chat.
+    key: 'owner',
+    vars: [{ name: 'T2F_OWNER_USER_ID', schema: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/).optional() }],
+  },
+  {
     // SPEC-17: Creem (merchant of record). Keys are optional in every class: without the pair of the active mode
     // the payments module reports `payments-off` (requiredIn is per class, not per CREEM_MODE). `CREEM_API_BASE`
     // is a `test`-class override (the fake), see platform/env.ts `creemFailures`. `CREEM_MODE` has no default in

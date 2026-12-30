@@ -192,9 +192,8 @@ describe('«Що вмикається одразу після оплати» —
     expect(document.querySelector('[data-perk="seat"]')).toBeNull();
     expect(screen.getByRole('heading', { level: 2, name: 'Що дає пас' })).toBeInTheDocument();
     expect(screen.getByText('Усі трансляції й чат — безплатно для всіх. Пас додає ось що:')).toBeInTheDocument();
-    // дві групи: «Доступно одразу» (відкрита перша — «Свій графік») і «З 31.12»
-    expect(document.querySelector('[data-group="now"]')).toHaveTextContent('Доступно одразу');
-    expect(document.querySelector('[data-group="later"]')).toHaveTextContent('З 31.12');
+    // Один список без міток дати (власник 2026-12-30): усі можливості вже працюють.
+    expect(document.body).not.toHaveTextContent('31.12');
     const first = screen.getByRole('button', { name: /Свій графік і нагадування/ });
     expect(first).toHaveAttribute('aria-expanded', 'true');
     const side = document.querySelector('[data-panel="schedule"]');

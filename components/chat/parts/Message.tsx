@@ -28,6 +28,7 @@ import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { PassMark } from '@/components/primitives/PassMark';
+import { OWNER_FACE } from '@/lib/live/ownerFace';
 import { StreamerFace, StreamerTick } from '@/components/streamers/StreamerFace';
 import { useStreamer } from '@/lib/api/hooks/streamers';
 import { TierMeta } from '@/components/toast/ToastBubble';
@@ -418,6 +419,7 @@ export function Message({
   const country = a ? lookup?.countryName?.(a.flagCode) : undefined;
   const authorLabel = a ? (country ? t('authorLabel', { name: a.nick, country }) : a.nick) : '';
   const pass = !authorGone && (a?.badges.includes('pass') || a?.badges.includes('vip'));
+  const owner = !authorGone && a?.badges.includes('owner');
   // Рядок, на який сервер ще не відповів, видаляти нічого: дія з’явиться з відповіддю.
   const local = isLocalMessage(message);
   const del = a?.isMine && !local ? onDelete : undefined;
@@ -479,7 +481,7 @@ export function Message({
             {/* Ціль 44 px невидима; наведення — підсвітка всього рядка повідомлення, фокус — рамка лише навколо
                 прапора й імені (раніше підсвітка 44-піксельної цілі заходила на попереднє повідомлення). */}
             <span className={cn('t2f-nick-label inline-flex items-center gap-1.5 rounded-sm', held && 'opacity-55')}>
-              {streamer ? <StreamerFace avatar={streamer.avatar} flagCode={a.flagCode} /> : <Flag code={a.flagCode} size="xs" decorative />}
+              {owner || streamer ? <StreamerFace avatar={owner ? OWNER_FACE : streamer?.avatar} flagCode={a.flagCode} /> : <Flag code={a.flagCode} size="xs" decorative />}
               <span className="t2f-nick-name">{a.nick}</span>
             </span>
           </button>

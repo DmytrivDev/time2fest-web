@@ -59,6 +59,8 @@ export const sessionSchema = z
     devicePass: z.object({ email, since: ms }).strict().nullable(),
     /** SPEC-17 AC-33/AC-61: the bought pass was refunded and no active pass exists. Additive. */
     passRefund: z.object({ status: z.literal('refunded'), refundedAt: ms }).strict().optional(),
+    /** The project's own account (`T2F_OWNER_USER_ID`): it sees the people count and has its own mark in the chat. Additive. */
+    owner: z.literal(true).optional(),
     code: codeInfoSchema.nullable(),
   })
   .strict();

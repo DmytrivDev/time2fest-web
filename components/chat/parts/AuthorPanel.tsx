@@ -29,6 +29,7 @@ import { Skeleton } from '@/components/primitives/Skeleton';
 import { Icon } from '@/components/primitives/Icon';
 import { useChatColumn } from '@/components/shell/OverlayManager';
 import { StreamerChannel } from '@/components/streamers/StreamerChannel';
+import { OWNER_FACE } from '@/lib/live/ownerFace';
 import { StreamerFace, StreamerTick } from '@/components/streamers/StreamerFace';
 import { useStreamer } from '@/lib/api/hooks/streamers';
 import type { AuthorPathInfo } from '@/lib/api/contracts/chat';
@@ -157,8 +158,8 @@ export function AuthorPanel({
     <div data-window="O-AUTHOR" data-pass={hasPass ? 'yes' : 'no'} data-author-compact={column ? 'false' : 'true'} className={cn('flex min-h-0 min-w-0 flex-1 flex-col', className)}>
       <div className="t2f-chat-log t2f-author-body" data-row="body">
         <header className="flex items-center gap-3">
-          {streamer ? (
-            <StreamerFace avatar={streamer.avatar} flagCode={author.flagCode} size="xl" name={countryName} />
+          {streamer || author.badges.includes('owner') ? (
+            <StreamerFace avatar={author.badges.includes('owner') ? OWNER_FACE : streamer?.avatar} flagCode={author.flagCode} size="xl" name={countryName} />
           ) : (
             <Flag code={author.flagCode} size="xl" name={countryName} decorative={!countryName} />
           )}

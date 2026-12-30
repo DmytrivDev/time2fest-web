@@ -75,8 +75,8 @@ export function useGiftEntry(): boolean {
 const PERKS = [
   ['p0', 'freeNow'],
   ['p1', 'now'],
-  ['p2', 'later'],
-  ['p3', 'later'],
+  ['p2', 'now'],
+  ['p3', 'now'],
 ] as const;
 
 /** «Купити в подарунок» першого екрана: телефон — до картки; десктоп — підсвітити картку поруч, курсор у перше поле. */

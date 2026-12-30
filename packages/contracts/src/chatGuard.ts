@@ -27,7 +27,7 @@ function isAuthor(x: unknown): boolean {
     isStr(x.flagCode, 1, 16) &&
     Array.isArray(x.badges) &&
     x.badges.length <= 4 &&
-    x.badges.every((b) => b === 'pass' || b === 'vip') &&
+    x.badges.every((b) => b === 'pass' || b === 'vip' || b === 'owner') &&
     optBool(x.isMine) &&
     (x.deleted === undefined || x.deleted === true)
   );

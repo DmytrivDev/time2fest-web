@@ -45,6 +45,8 @@ export interface SendContext {
   nick?: string;
   flagCode?: string;
   hasPass: boolean;
+  /** Акаунт проєкту: своє повідомлення одразу з його позначкою. */
+  isOwner?: boolean;
   /** Кімнати, до яких людина має доступ. */
   canWrite: (room: RoomId) => boolean;
   /** Повільний режим кімнати зараз, с (0 — вимкнено). */
@@ -79,8 +81,9 @@ function hashString(s: string): number {
   return h;
 }
 
-export function ownAuthor(ctx: Pick<SendContext, 'guestId' | 'nick' | 'flagCode' | 'hasPass'>): Author {
+export function ownAuthor(ctx: Pick<SendContext, 'guestId' | 'nick' | 'flagCode' | 'hasPass' | 'isOwner'>): Author {
   const badges: AuthorBadge[] = [];
+  if (ctx.isOwner) badges.push('owner');
   if (ctx.hasPass) badges.push('pass');
   return {
     id: ctx.guestId,

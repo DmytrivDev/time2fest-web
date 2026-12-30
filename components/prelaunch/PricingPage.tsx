@@ -20,7 +20,7 @@ import p from '@/components/prefest/prefest.module.css';
 import pg from './site.module.css';
 import { SITE } from './SiteFooter';
 
-/** Рядки порівняння: `f*` — безплатно й з пасом, `p*` — лише з пасом; `later` — запрацює з 31.12 (`pass.laterTag`). */
+/** Рядки порівняння: `f*` — безплатно й з пасом, `p*` — лише з пасом. */
 const FEATURES = [
   { k: 'f1', free: true },
   { k: 'f2', free: true },
@@ -28,10 +28,10 @@ const FEATURES = [
   { k: 'f4', free: true },
   { k: 'f5', free: true },
   { k: 'p1', free: false },
-  { k: 'p2', free: false, later: true },
-  { k: 'p3', free: false, later: true },
-  { k: 'p4', free: false, later: true },
-  { k: 'p5', free: false, later: true },
+  { k: 'p2', free: false },
+  { k: 'p3', free: false },
+  { k: 'p4', free: false },
+  { k: 'p5', free: false },
 ] as const;
 
 const PAY_ROWS = ['Price', 'Currency', 'Taxes', 'Sub', 'Seller', 'Valid', 'Age'] as const;
@@ -119,10 +119,7 @@ export function PricingBody() {
                       </>
                     )}
                   </td>
-                  <td>
-                    {check}
-                    {'later' in f ? <span className={pg.pricingLater}>{t('later')}</span> : null}
-                  </td>
+                  <td>{check}</td>
                 </tr>
               ))}
               <tr className={pg.pricingPriceRow}>
@@ -154,7 +151,6 @@ export function PricingBody() {
           </table>
         </div>
         {buy(pg.pricingBuyBelow)}
-        <p className={pg.pricingNote}>{t('laterNote')}</p>
         {/* Пас стрімера (SPEC-27): окремий товар, ті самі умови. */}
         <p className={pg.pricingNote}>{t('streamerNote')}</p>
       </section>

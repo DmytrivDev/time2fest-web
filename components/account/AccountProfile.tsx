@@ -161,7 +161,7 @@ export function AccountProfile({ hasPass }: { hasPass: boolean }) {
           <StreamerPicture avatar={shownPicture} flag={flag} />
         ) : (
           <span className={s.bigAvatar}>
-            <HeaderAvatar user={{ name: nick.trim() || user.name, flag }} pass={hasPass} label={th('passLabel')} />
+            <HeaderAvatar user={{ name: nick.trim() || user.name, flag, picture: user.picture }} pass={hasPass} label={th('passLabel')} />
           </span>
         )}
         <div className={s.whoText}>

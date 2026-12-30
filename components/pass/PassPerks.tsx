@@ -9,7 +9,7 @@ import { useSitePath } from '@/lib/auth/paths';
 import { SEASON_VALUES } from '@/lib/prelaunch/season';
 import { useTranslations } from 'next-intl';
 import NextLink from 'next/link';
-import { Fragment, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/components/primitives/cn';
 import { Icon, type IconName } from '@/components/primitives/Icon';
 import { Reveal } from '@/components/primitives/Reveal';
@@ -172,21 +172,20 @@ export const PASS_PERKS: {
 ];
 
 /**
- * Вітрина на сторінці пасу: п’ять можливостей у двох групах — «Доступно одразу» і «З 31.12» (рішення власника
- * 2026-11-30, редакція текстів 2026-12-03); «Переклад і сповіщення в чаті» — лише тут, не в інших списках.
+ * Вітрина на сторінці пасу: п’ять можливостей одним списком (групи «Доступно одразу» і «З 31.12» прибрано власником
+ * 2026-12-30: усе вже працює); «Переклад і сповіщення в чаті» — лише тут, не в інших списках.
  * Знижку −50% на «Перший ряд» прибрано разом із рядом (рішення власника 2026-11-12).
  */
 const SHOWCASE_PERKS: {
   key: 'chat' | 'schedule' | 'quiet' | 'card' | 'chatx';
-  group: 'now' | 'later';
   icon: IconName;
   Preview: () => React.JSX.Element;
 }[] = [
-  { key: 'schedule', group: 'now', icon: 'calendar-time', Preview: MiniSchedule },
-  { key: 'chat', group: 'later', icon: 'ticket', Preview: MiniChat },
-  { key: 'quiet', group: 'later', icon: 'filter', Preview: MiniQuiet },
-  { key: 'chatx', group: 'later', icon: 'translate', Preview: MiniChatx },
-  { key: 'card', group: 'later', icon: 'card', Preview: MiniCard },
+  { key: 'schedule', icon: 'calendar-time', Preview: MiniSchedule },
+  { key: 'chat', icon: 'ticket', Preview: MiniChat },
+  { key: 'quiet', icon: 'filter', Preview: MiniQuiet },
+  { key: 'chatx', icon: 'translate', Preview: MiniChatx },
+  { key: 'card', icon: 'card', Preview: MiniCard },
 ];
 
 type PerkKey = (typeof SHOWCASE_PERKS)[number]['key'];
@@ -254,7 +253,13 @@ export function PassPerksShowcase() {
   const [active, setActive] = useState<PerkKey>('schedule');
   const current = SHOWCASE_PERKS.find((p) => p.key === active);
   return (
-    <section id="perks" aria-labelledby="pass-perks-title" className={s.perks} data-block="pass-perks" style={{ scrollMarginTop: '5rem' }}>
+    <section
+      id="perks"
+      aria-labelledby="pass-perks-title"
+      className={s.perks}
+      data-block="pass-perks"
+      style={{ scrollMarginTop: '5rem' }}
+    >
       <span className={s.eyebrow}>
         <Icon name="spark" size={16} />
         {t('eyebrow')}
@@ -271,61 +276,48 @@ export function PassPerksShowcase() {
       <p className={s.perksHint}>{t('hint')}</p>
       <div className={cn(s.gold, s.showcase)}>
         <ul className={s.perkList}>
-          {SHOWCASE_PERKS.map((perk, i) => {
+          {SHOWCASE_PERKS.map((perk) => {
             const on = perk.key === active;
             const cmp = compare(perk.key);
-            const first = i === 0 || SHOWCASE_PERKS[i - 1]!.group !== perk.group;
             return (
-              <Fragment key={perk.key}>
-                {first ? (
-                  <li className={s.perkGroup} data-group={perk.group}>
-                    <span className={s.perkGroupLabel}>
-                      {t(perk.group === 'now' ? 'groupNow' : 'groupLater')}
+              <li key={perk.key} data-perk={perk.key}>
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`${uid}-side ${uid}-${perk.key}`}
+                  className={cn('t2f-focus', s.perkItem, on && s.perkItemOn)}
+                  onClick={() => setActive(perk.key)}
+                >
+                  <span aria-hidden="true" className={cn(s.dot, s.dot36, !on && s.dotGrey)}>
+                    <Icon name={perk.icon} size={18} />
+                  </span>
+                  <span className={s.perkItemText}>
+                    <span className={s.perkItemName}>{t(perk.key)}</span>
+                    <span className={s.perkItemCmp}>
+                      {cmp.without} → <span className={s.perkItemWith}>{cmp.with}</span>
                     </span>
-                    <span className={s.perkGroupItems}>
-                      {t(perk.group === 'now' ? 'groupNowItems' : 'groupLaterItems')}
-                    </span>
-                  </li>
-                ) : null}
-                <li data-perk={perk.key}>
-                  <button
-                    type="button"
-                    aria-expanded={on}
-                    aria-controls={`${uid}-side ${uid}-${perk.key}`}
-                    className={cn('t2f-focus', s.perkItem, on && s.perkItemOn)}
-                    onClick={() => setActive(perk.key)}
-                  >
-                    <span aria-hidden="true" className={cn(s.dot, s.dot36, !on && s.dotGrey)}>
-                      <Icon name={perk.icon} size={18} />
-                    </span>
-                    <span className={s.perkItemText}>
-                      <span className={s.perkItemName}>{t(perk.key)}</span>
-                      <span className={s.perkItemCmp}>
-                        {cmp.without} → <span className={s.perkItemWith}>{cmp.with}</span>
-                      </span>
-                    </span>
-                    {/* Пункт — кнопка (правка власника 2026-10-30): стрілка › на десктопі, шеврон на телефоні (акордеон). */}
-                    <span aria-hidden="true" className={s.perkChev}>
-                      <Icon
-                        name="chevron-right"
-                        size={18}
-                        strokeWidth={2}
-                        className={s.perkChevDesk}
-                      />
-                      <Icon
-                        name="chevron-down"
-                        size={18}
-                        strokeWidth={2}
-                        className={s.perkChevPhone}
-                      />
-                    </span>
-                  </button>
-                  {/* телефон: розгортається плавно під рядком (на десктопі сховано, панель праворуч) */}
-                  <Reveal open={on} className={s.perkReveal}>
-                    <PerkPanel perk={perk} id={`${uid}-${perk.key}`} inline />
-                  </Reveal>
-                </li>
-              </Fragment>
+                  </span>
+                  {/* Пункт — кнопка (правка власника 2026-10-30): стрілка › на десктопі, шеврон на телефоні (акордеон). */}
+                  <span aria-hidden="true" className={s.perkChev}>
+                    <Icon
+                      name="chevron-right"
+                      size={18}
+                      strokeWidth={2}
+                      className={s.perkChevDesk}
+                    />
+                    <Icon
+                      name="chevron-down"
+                      size={18}
+                      strokeWidth={2}
+                      className={s.perkChevPhone}
+                    />
+                  </span>
+                </button>
+                {/* телефон: розгортається плавно під рядком (на десктопі сховано, панель праворуч) */}
+                <Reveal open={on} className={s.perkReveal}>
+                  <PerkPanel perk={perk} id={`${uid}-${perk.key}`} inline />
+                </Reveal>
+              </li>
             );
           })}
         </ul>

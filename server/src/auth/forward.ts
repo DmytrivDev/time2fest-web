@@ -22,6 +22,7 @@ import { finishGoogleLink } from './link';
 import { errorCode, recordRetry, type SqlPool } from './merge';
 import { authPool } from './pool';
 import { scopeLinked } from './scope';
+import { ownerIdOf } from './owner';
 import { dropDeadSession, forwardHeaders, hasCookie, SESSION_STARTING } from './request';
 import { clampSessionCookies, envelope, fromAuthResponse, mapError, ms, sessionCookieName, toSession, type BaSession } from './response';
 
@@ -37,17 +38,18 @@ async function getSession(ctx: Ctx, wiring: AuthWiring, headers: Headers): Promi
   const auth = wiring.instance();
   const name = await sessionCookieName(auth);
   const passes = rightsOf(ctx.deps).passes;
+  const owner = ownerIdOf(ctx.env);
   if (!hasCookie(headers, name)) return envelope(await toSession(auth, null, ctx.device, passes), 200, new Headers());
   const found = (await auth.api.getSession({ headers, query: { disableRefresh: true } })) as BaSession | null;
   const due = found !== null && sessionExpiresAt(wiring.now(), wiring.seasonEnd) - ms(found.session.expiresAt) >= wiring.updateAgeMs;
-  if (found !== null && !due) return envelope(await toSession(auth, found, ctx.device, passes), 200, new Headers());
+  if (found !== null && !due) return envelope(await toSession(auth, found, ctx.device, passes, owner), 200, new Headers());
   // Dead cookie (Better Auth deletes it) or a due refresh (Better Auth writes and re-sets it).
   const res = await auth.handler(new Request(new URL(`${AUTH_BASE_PATH}/get-session`, authBaseUrl(ctx.env)), { headers }));
   if (res.status >= 400) return mapError(ctx, res);
   const cookies = new Headers();
   clampSessionCookies(res.headers, cookies, name, wiring);
   const body = (await res.json()) as BaSession | null;
-  return envelope(await toSession(auth, body, ctx.device, passes), 200, cookies);
+  return envelope(await toSession(auth, body, ctx.device, passes, owner), 200, cookies);
 }
 
 /**

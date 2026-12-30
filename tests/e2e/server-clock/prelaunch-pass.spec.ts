@@ -47,8 +47,8 @@ test('prelaunch: signed-out card signs in by code, pays on the fake Creem page, 
   const orderId = trackOrderId(page);
   await page.goto('/uk/pass/');
   await expect(page.getByRole('heading', { level: 1, name: 'Новорічний пас' })).toBeVisible();
-  await expect(page.getByText('Доступно одразу').first()).toBeVisible();
-  await expect(page.getByText('З 31.12').first()).toBeVisible();
+  await expect(page.locator('[data-perk]')).toHaveCount(5);
+  await expect(page.getByText('З 31.12')).toHaveCount(0);
 
   // AC-21: signed out = Google + e-mail, no consents, no pay button, no guest e-mail form.
   const card = signInCard(page);

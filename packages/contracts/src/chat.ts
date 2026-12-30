@@ -75,7 +75,7 @@ export interface ChatAuthorWire {
   id: string;
   nick: string;
   flagCode: string;
-  badges: ('pass' | 'vip')[];
+  badges: ('pass' | 'vip' | 'owner')[];
   /** Only in responses that have a session. */
   isMine?: boolean;
   deleted?: true;

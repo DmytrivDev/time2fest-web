@@ -32,7 +32,7 @@ export function messageWireOf(row: ChatMessageRow, counts?: ChatReactionCounts, 
       id: row.authorId,
       nick: row.nick,
       flagCode: row.flagCode ?? '',
-      badges: row.badges.filter((b): b is 'pass' | 'vip' => b === 'pass' || b === 'vip'),
+      badges: row.badges.filter((b): b is 'pass' | 'vip' | 'owner' => b === 'pass' || b === 'vip' || b === 'owner'),
     };
     if (viewer !== null) author.isMine = row.subjectId === viewer;
     if (row.authorDeleted) author.deleted = true;

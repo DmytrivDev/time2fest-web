@@ -68,6 +68,8 @@ export interface ChatSendDeps {
   /** The quiet-mode mark of the moment, percent; absent → no `brief` on the wire. */
   quietMark?(): Promise<number>;
   authorIdOf(subject: string, now: number): Promise<string>;
+  /** The project's own account (`T2F_OWNER_USER_ID`): its messages carry the `owner` badge. */
+  ownerId?: string;
   events: ChatEventPorts;
   log: { warn(fields: Record<string, unknown>): void };
   /** [0,1); the random tail of message ids. */
@@ -234,7 +236,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     authorId,
     nick: profile.nick,
     flagCode: profile.flagCode ?? profile.detectedFlag ?? null,
-    badges: pass ? ['pass'] : [],
+    badges: [...(deps.ownerId !== undefined && input.subject === deps.ownerId ? ['owner'] : []), ...(pass ? ['pass'] : [])],
     lang: detectLang(text),
     text,
     replyTo: target === null ? null : { id: target.id, nick: target.nick ?? '', excerpt: excerptOf(target.text ?? '') },
