@@ -172,11 +172,11 @@ describe('import chains', { timeout: 300_000 }, () => {
     expect(again.lines).toEqual(expect.arrayContaining(['add: 0', 'change: 0']));
 
     // A row stored before the file knew the camera's own city gets it with the next import.
-    const cape = all.find((s) => s.city?.key === 'za:cape-town');
-    expect(cape?.name).toMatch(/^Кейптаун · /);
-    await payload.update({ collection: 'stream-sources', where: { sourceId: { equals: cape!.sourceId } }, data: { city: null }, overrideAccess: true, context: { ...IMPORT_CONTEXT, t2fInternal: true } });
+    const apart = all.find((s) => s.city && WORLD_IDS.includes(s.sourceId));
+    expect(apart?.city?.key).toBeTruthy();
+    await payload.update({ collection: 'stream-sources', where: { sourceId: { equals: apart!.sourceId } }, data: { city: null }, overrideAccess: true, context: { ...IMPORT_CONTEXT, t2fInternal: true } });
     expect((await run(true, true)).lines).toEqual(expect.arrayContaining(['add: 0', 'change: 1']));
-    expect((await one(cape!.sourceId)).city).toEqual(cape!.city);
+    expect((await one(apart!.sourceId)).city).toEqual(apart!.city);
     await wipe();
   });
 

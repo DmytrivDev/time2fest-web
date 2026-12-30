@@ -254,6 +254,8 @@ const OWNER_2812 = [
   /^@media \(min-width:1280px\) section:has\(>\.Lj096q_scene\) \[data-scene-place\]\{max-width:calc\(100% - 19\.5rem\)\}$/,
   // The four game cards of the home page (`HomeGames.module.css`) gave way to the playable demos (`GamesDemo.module.css`).
   /^(?:@media [^{]*\) )?\.dbZlnG_[^{]*\{/,
+  // 2026-12-30: fields are at least 16 px on touch screens, so an iPhone does not zoom the page (`app/globals.css`).
+  /^@media \(hover:none\) and \(pointer:coarse\) input:not\([^{]*\),\s*textarea,\s*select\{font-size:max\(12pt,\s*1rem\)!important\}$/,
 ];
 
 export function compareCssContent(baseDir, headDir, fpA, fpB) {
