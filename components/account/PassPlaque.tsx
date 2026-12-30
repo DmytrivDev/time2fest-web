@@ -18,6 +18,7 @@ import { getData } from '@/lib/data/load';
 import { isCelebrating } from '@time2fest/rules/time';
 import { useNow } from '@/lib/time/TimeProvider';
 import s from './account.module.css';
+import p from './passPlaque.module.css';
 
 export function PassPlaque({ hasPass: sessionPass }: { hasPass: boolean }) {
   const t = useTranslations('account.pass');
@@ -58,7 +59,7 @@ export function PassPlaque({ hasPass: sessionPass }: { hasPass: boolean }) {
                 : t.rich('inactiveText', { b: (x) => <b>{x}</b> })}
         </p>
       </div>
-      <div className={s.plaqueActs}>
+      <div className={cn(s.plaqueActs, p.acts)}>
         {hasPass ? (
           <>
             {/* TODO(квитанція): посилання на квитанцію Creem (лист від Creem) — поки сторінка «Оплата й повернення». */}

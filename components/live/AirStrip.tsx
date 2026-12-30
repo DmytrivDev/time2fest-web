@@ -11,6 +11,8 @@ import { Flag } from '@/components/primitives/Flag';
 import type { Ms } from '@/lib/data/types';
 import { formatCountdown } from '@/lib/i18n/time';
 import { useNow } from '@/lib/time/TimeProvider';
+// Стилі колишньої плашки: демо звіряється з master правило в правило (`demo-unchanged`), тож файл лишається в збірці.
+import './airHint.module.css';
 import s from './airStrip.module.css';
 
 /** `many` - назва місця в множині. */
