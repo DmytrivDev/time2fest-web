@@ -33,6 +33,7 @@ export const PREFEST_FRAMES = {
   signup: { current: 'signup', page: 'S-AUTH-signup', ownMain: true, skipTo: 'main' },
   pricing: { current: 'pricing', page: 'S-PL-PRICING' },
   help: { current: 'help', page: 'S-PL-HELP' },
+  about: { current: 'about', page: 'S-ABOUT' },
   games: { page: 'S-GAMES', langPath: '/games/' },
   gamesScene: { page: 'S-GAMES-SCENE', langPath: '/games/scene/' },
   gamesOrder: { page: 'S-GAMES-ORDER', langPath: '/games/new-year-order/' },

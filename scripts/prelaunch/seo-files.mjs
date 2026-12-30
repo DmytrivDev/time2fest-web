@@ -175,8 +175,8 @@ export function redirectsFile({ fullSite = false } = {}) {
     // Тостів цього сезону немає (рішення власника 2026-11-26): сторінку прибрано, адреса веде на «Ціни» (і в повному сайті).
     add(`${p}/toasts`, `${t}/pricing/`);
     if (fullSite) for (const [from, to] of Object.entries(FULL_SITE_DROPPED)) add(`${p}${from}`, `${t}${to}`);
-    // «Про проєкт» до окремого дизайну немає (рішення 2026-11-18) — про сайт і контакти розповідає головна.
-    for (const x of ['/about', '/contact']) add(`${p}${x}`, home);
+    // Окремої сторінки контактів немає (рішення 2026-11-18); `/about/` з 2026-12-30 - сторінка сайту.
+    add(`${p}/contact`, home);
     for (const x of ['/ambassadors', '/ambassadors/list', '/become-ambassador']) add(`${p}${x}`, home);
     for (const x of ACCOUNT_PATHS) add(`${p}${x}`, home);
     dynamicRules.push(`${p}/profile/* ${home} 301`);

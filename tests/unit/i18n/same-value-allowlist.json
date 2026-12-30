@@ -131,7 +131,8 @@
     "prelaunch.country.midnightValue": "no translatable text: placeholders, numbers, symbols or format only",
     "prelaunch.helpPage.more.chat.title": "same word in Spanish («Chat»): cognate or established loanword, translating would be wrong",
     "streamer.chat.tab": "«Streamer» is the established loanword in Spanish",
-    "streamer.chat.tick": "«Streamer» is the established loanword in Spanish"
+    "streamer.chat.tick": "«Streamer» is the established loanword in Spanish",
+    "prelaunch.about.chatEye": "same word in Spanish («Chat»): cognate or established loanword, translating would be wrong"
   },
   "fr": {
     "primitives.badge.countMax": "no translatable text: placeholders, numbers, symbols or format only",
@@ -249,6 +250,7 @@
     "prelaunch.helpPage.more.docs.title": "same word in French («Documents»): cognate or established loanword, translating would be wrong",
     "streamer.chat.tab": "«Streamer» is the established loanword in French",
     "streamer.chat.tick": "«Streamer» is the established loanword in French",
-    "streamer.invite.eyebrow": "same word in French («Invitation»): cognate, translating would be wrong"
+    "streamer.invite.eyebrow": "same word in French («Invitation»): cognate, translating would be wrong",
+    "prelaunch.about.chatEye": "same word in French («Chat»): cognate or established loanword, translating would be wrong"
   }
 }

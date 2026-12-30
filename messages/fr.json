@@ -3208,6 +3208,10 @@
       "apply": {
         "title": "Demande un Pass Streamer gratuit",
         "description": "Envoie ta chaîne. On vérifie chaque chaîne à la main et on envoie un Pass gratuit à celles qui conviennent."
+      },
+      "about": {
+        "title": "Time2Fest, c’est quoi ? Le Nouvel An autour du monde",
+        "description": "Suis minuit à travers 38 fuseaux horaires : Nouvel An en direct, salle de visionnage, mode soirée, chat, tampons et jeux. Regarder est gratuit."
       }
     },
     "header": {
@@ -3250,7 +3254,8 @@
       "refunds": "Paiement et remboursement",
       "rules": "Règles du chat",
       "support": "Assistance",
-      "room": "Salle de visionnage"
+      "room": "Salle de visionnage",
+      "about": "À propos de Time2Fest"
     },
     "home": {
       "cardsNote": "Pour l’instant, nous racontons {count, plural, one {# pays} other {# pays}}, et nous ajoutons les autres.",
@@ -3596,6 +3601,61 @@
         "none": "Pas de diffusion",
         "countdown": "Compte à rebours seul"
       }
+    },
+    "about": {
+      "title": "Time2Fest, c’est quoi ?",
+      "lead": "Le Nouvel An met 26 heures à traverser les 38 fuseaux horaires du monde. Time2Fest réunit tous ces minuits au même endroit : fêtes en direct, comptes à rebours et gens d’autres pays.",
+      "factZones": "<b>38</b> fuseaux horaires",
+      "factHours": "<b>26</b> heures",
+      "factCountries": "<b>246</b> pays et territoires",
+      "introTitle": "Suis minuit autour du monde",
+      "introText": "Le Nouvel An s’arrête souvent à ton propre minuit. Ici, tu peux le fêter encore avec Tokyo, Londres ou Rio et parler avec des gens d’autres pays pendant que tu regardes. Voici le parcours, à ton heure.",
+      "mapEye": "Premier minuit",
+      "mapTitle": "Vois où il est minuit maintenant",
+      "mapText": "Le premier minuit arrive sur l’île de Kiritimati. La carte des fuseaux montre qui fête maintenant, qui est le prochain et qui attend encore. Toutes les heures sont affichées à ton heure.",
+      "mapAlt": "Carte des fuseaux horaires du monde avec des villes marquées",
+      "liveEye": "Directs et scènes",
+      "liveTitle": "Des directs et, quand il n’y en a pas, une scène",
+      "liveText": "On rassemble les diffusions publiques de villes, de chaînes de télé et de webcams sur YouTube. Pas de direct quelque part ? Une scène dessinée fait le compte à rebours jusqu’à son minuit.",
+      "roomEye": "Salle de visionnage",
+      "roomTitle": "Plusieurs fêtes à la fois",
+      "roomText": "La salle accueille jusqu’à 4 directs côte à côte, et jusqu’à 2 sur téléphone. Le son sort d’une seule fenêtre et passe à une autre d’un geste. Partage la salle et ton ami ouvrira les mêmes directs.",
+      "roomLink": "Ouvrir la salle",
+      "midnightAt": "Minuit à ton heure",
+      "partyEye": "Mode soirée",
+      "partyTitle": "Le Nouvel An sur grand écran",
+      "partyText": "Le mode soirée est fait pour une télé, un projecteur ou un ordinateur. L’écran passe tout seul au minuit suivant, avec un grand compte à rebours. Personne n’a besoin de tenir la télécommande.",
+      "partyLink": "À propos du mode soirée",
+      "untilMidnight": "avant minuit",
+      "madeTitle": "Créé en Ukraine, ouvert au monde entier",
+      "madeText": "Time2Fest est créé en Ukraine. Il parle anglais, ukrainien, espagnol et français, et tout le monde est bienvenu, où que se passe la fête.",
+      "chatEye": "Chat",
+      "chatTitle": "Souhaite la bonne année au monde",
+      "chatText": "Il y a un chat « Monde » et un salon pour chaque pays. Chacun écrit avec son nom et son drapeau.",
+      "chatWorld": "Monde",
+      "msg1": "Ici, on est déjà en {year} !",
+      "msg2": "Bises du Brésil !🎉",
+      "msg3": "Salut à tous depuis Chicago !",
+      "stampEye": "Passeport",
+      "stampTitle": "Un tampon pour chaque minuit",
+      "stampText": "Sois là quand minuit arrive et le tampon du pays s’ajoute tout seul à ton passeport. Chaque tampon devient une carte postale à partager.",
+      "gamesEye": "Jeux",
+      "gamesTitle": "De quoi jouer entre deux minuits",
+      "gamesText": "Quatre jeux sur les pays, les fuseaux horaires et la météo. Sans connexion.",
+      "gamesLink": "Tous les jeux",
+      "gameQuestion": "Où est-ce ?",
+      "gameScene": "Devine la scène",
+      "gameOrder": "L’ordre du Nouvel An",
+      "gameTemperature": "Devine la température",
+      "gameWeather": "Devine la météo",
+      "passTitle": "Plus de fête pour $7",
+      "passText": "Tous les directs, le chat et les tampons sont gratuits pour tous. Le Pass ajoute ceci :",
+      "passPrice": "paiement unique, pour le Nouvel An {season} · sans abonnement",
+      "passFine": "Remboursement sous 30 jours, sans justification. Tu peux aussi offrir le Pass.",
+      "ctaTitle": "Le prochain minuit est déjà en route",
+      "ctaText": "Regarder est gratuit, il suffit d’un navigateur.",
+      "ctaWatch": "Regarder en direct",
+      "ctaWrite": "Nous écrire"
     }
   },
   "siteMeta": {

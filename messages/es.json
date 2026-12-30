@@ -3208,6 +3208,10 @@
       "apply": {
         "title": "Solicita un pase de streamer gratis",
         "description": "Envía tu canal. Revisamos cada canal a mano y mandamos un pase gratis a los que encajan."
+      },
+      "about": {
+        "title": "Qué es Time2Fest: el Año Nuevo por todo el mundo",
+        "description": "Sigue la medianoche por 38 zonas horarias: Año Nuevo en vivo, sala de visualización, modo fiesta, chat, sellos y juegos. Mirar es gratis."
       }
     },
     "header": {
@@ -3250,7 +3254,8 @@
       "refunds": "Pagos y reembolsos",
       "rules": "Normas del chat",
       "support": "Soporte",
-      "room": "Sala de visualización"
+      "room": "Sala de visualización",
+      "about": "Qué es Time2Fest"
     },
     "home": {
       "cardsNote": "Por ahora tenemos historias de {count, plural, one {# país} other {# países}} y vamos añadiendo el resto.",
@@ -3596,6 +3601,61 @@
         "none": "Sin transmisión",
         "countdown": "Solo cuenta regresiva"
       }
+    },
+    "about": {
+      "title": "Qué es Time2Fest",
+      "lead": "El Año Nuevo tarda 26 horas en recorrer las 38 zonas horarias del mundo. Time2Fest reúne esas medianoches en un solo lugar: celebraciones en vivo, cuentas atrás y gente de otros países.",
+      "factZones": "<b>38</b> zonas horarias",
+      "factHours": "<b>26</b> horas",
+      "factCountries": "<b>246</b> países y territorios",
+      "introTitle": "Sigue la medianoche por todo el mundo",
+      "introText": "El Año Nuevo suele terminar con tu propia medianoche. Aquí puedes recibirlo otra vez con Tokio, Londres o Río y hablar con gente de otros países mientras miras. Así va, en tu hora local.",
+      "mapEye": "Primera medianoche",
+      "mapTitle": "Mira dónde es medianoche ahora",
+      "mapText": "La primera medianoche llega a la isla de Kiritimati. El mapa de zonas horarias muestra quién celebra ahora, quién es el siguiente y quién sigue esperando. Todas las horas aparecen en tu hora local.",
+      "mapAlt": "Mapa de zonas horarias del mundo con ciudades marcadas",
+      "liveEye": "Transmisiones y escenas",
+      "liveTitle": "Transmisiones en vivo y, donde no las hay, una escena",
+      "liveText": "Reunimos transmisiones públicas de ciudades, canales de televisión y webcams en YouTube. ¿No hay transmisión de un lugar? Una escena dibujada lleva la cuenta atrás hasta su medianoche.",
+      "roomEye": "Sala de visualización",
+      "roomTitle": "Varias celebraciones a la vez",
+      "roomText": "En la sala caben hasta 4 transmisiones, una al lado de otra, y hasta 2 en el móvil. El sonido suena en una ventana y pasa a otra con un toque. Comparte la sala y tu amigo abrirá las mismas transmisiones.",
+      "roomLink": "Abrir la sala",
+      "midnightAt": "Medianoche en tu hora",
+      "partyEye": "Modo fiesta",
+      "partyTitle": "El Año Nuevo en la pantalla grande",
+      "partyText": "El modo fiesta es para la tele, un proyector o un portátil. La pantalla pasa sola a la siguiente medianoche, con una gran cuenta atrás. Nadie tiene que sostener el mando.",
+      "partyLink": "Sobre el modo fiesta",
+      "untilMidnight": "hasta la medianoche",
+      "madeTitle": "Hecho en Ucrania, abierto a todo el mundo",
+      "madeText": "Time2Fest se crea en Ucrania. Habla inglés, ucraniano, español y francés, y aquí todos son bienvenidos, celebren donde celebren.",
+      "chatEye": "Chat",
+      "chatTitle": "Desea feliz Año Nuevo al mundo",
+      "chatText": "Hay un chat «Mundo» y una sala para cada país. Cada uno escribe con su nombre y su bandera.",
+      "chatWorld": "Mundo",
+      "msg1": "¡Aquí ya es {year}!",
+      "msg2": "¡Abrazos desde Brasil!🎉",
+      "msg3": "¡Hola a todos desde Chicago!",
+      "stampEye": "Pasaporte",
+      "stampTitle": "Un sello por cada medianoche",
+      "stampText": "Quédate cuando llegue la medianoche y el sello del país aparecerá solo en tu pasaporte. Cada sello se convierte en una postal para compartir.",
+      "gamesEye": "Juegos",
+      "gamesTitle": "A qué jugar entre medianoches",
+      "gamesText": "Cuatro juegos sobre países, zonas horarias y el tiempo. Sin iniciar sesión.",
+      "gamesLink": "Todos los juegos",
+      "gameQuestion": "¿Dónde es?",
+      "gameScene": "Adivina la escena",
+      "gameOrder": "Ordena por Año Nuevo",
+      "gameTemperature": "Adivina la temperatura",
+      "gameWeather": "Adivina el tiempo",
+      "passTitle": "Más fiesta por $7",
+      "passText": "Todas las transmisiones, el chat y los sellos son gratis para todos. El pase añade esto:",
+      "passPrice": "pago único, para el Año Nuevo {season} · sin suscripción",
+      "passFine": "Reembolso en 30 días, sin dar explicaciones. También puedes regalar el pase.",
+      "ctaTitle": "La próxima medianoche ya está en camino",
+      "ctaText": "Mirar es gratis y solo necesitas un navegador.",
+      "ctaWatch": "Ver en vivo",
+      "ctaWrite": "Escríbenos"
     }
   },
   "siteMeta": {

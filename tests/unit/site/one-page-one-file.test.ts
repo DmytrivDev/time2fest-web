@@ -24,7 +24,7 @@ describe('одна сторінка - один файл', () => {
 
   it('лише на свято є тільки скелетони, помилка й сторінки демо; решта - в обох статусах', () => {
     const own = pages.filter((p) => p.endsWith('.festive.tsx')).map(route).sort();
-    expect(own).toEqual(['/about', '/before', '/en/[doc]', '/es/[doc]', '/fr/[doc]']);
+    expect(own).toEqual(['/before', '/en/[doc]', '/es/[doc]', '/fr/[doc]']);
   });
 
   it('кореневий макет один', () => {

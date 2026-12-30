@@ -102,14 +102,13 @@ describe('повний сайт: оболонка як time2fest.com', () => {
     restore();
   });
 
-  it('меню: мови вгорі, «Сайт» = Головна, Країни, Ігри, Новорічний пас, Ціни; соцмережі внизу; без «Про нас»', () => {
+  it('меню: мови вгорі, «Сайт» = Головна, Країни, Ігри, Новорічний пас, Ціни, Про нас; соцмережі внизу', () => {
     wrap(<MenuBody onClose={() => undefined} />);
     const body = document.querySelector<HTMLElement>('[data-menu-body]')!;
     const first = body.firstElementChild as HTMLElement;
     expect(first.getAttribute('role')).toBe('group');
     const site = screen.getByRole('heading', { name: 'Сайт' }).closest('section')!;
-    expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Новорічний пас', 'Ціни']);
-    expect(screen.queryByText('Про нас')).toBeNull();
+    expect(within(site).getAllByRole('link').map((a) => a.textContent)).toEqual(['Головна', 'Країни', 'Ігри', 'Новорічний пас', 'Ціни', 'Про нас']);
     const social = within(body).getByRole('list', { name: 'Ми в соцмережах' });
     const urls = within(social).getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(urls).toEqual([`mailto:${siteJson.email}`, ...siteJson.social.map((x) => x.url)]);
