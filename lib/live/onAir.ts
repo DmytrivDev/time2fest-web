@@ -55,7 +55,6 @@ export const WALL_PICKS: readonly string[] = [
   'src_dublin_1', // Темпл-Бар
   'src_rio-de-janeiro_2', // Копакабана
   'src_new-york_1', // Таймс-сквер
-  'src_world_-Qi7IXhSScA', // Кейптаун
   'src_world_i_zHnBgVPeQ', // Лас-Вегас
   'src_world_HKVZx5EdnIs', // Егер
   'src_world_WC3CkcTYCYY', // Клуж-Напока
@@ -63,6 +62,7 @@ export const WALL_PICKS: readonly string[] = [
   'src_world_QIt1FaDMnQc', // Люцерн
   'src_world_gXm3PGF4z0s', // Рим
   'src_world_FKu3uOfk3qY', // Ушуая
+  'src_world_-Qi7IXhSScA', // Кейптаун
 ];
 
 /**
