@@ -368,7 +368,11 @@ describe('GET /api/live/chains through the handler (SPEC-12 AC-11, AC-12)', () =
     expect(rest.every((r) => r.headers.get('x-t2f-source') === 'cache')).toBe(true);
     expect(calls).toHaveLength(1);
     expect(calls[0]?.input).toBe(`${ORIGIN}/api/live/chains`);
-    expect([...stored.keys()]).toEqual(['https://test.time2fest.com/api/live/chains']);
+    // The client's params make no entries: only the normal copy and the last good one kept outside the purge.
+    expect([...stored.keys()].sort()).toEqual([
+      'https://test.time2fest.com/api/live/chains',
+      'https://test.time2fest.com/api/live/chains?t2f-last-good=1',
+    ]);
   });
 });
 
