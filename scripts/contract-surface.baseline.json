@@ -2057,6 +2057,14 @@
           "type": {
             "ref": "lib/data/types.ts#Ms"
           }
+        },
+        "pinned": {
+          "optional": true,
+          "type": {
+            "union": [
+              "true"
+            ]
+          }
         }
       }
     },
