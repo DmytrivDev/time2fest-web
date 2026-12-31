@@ -21,9 +21,10 @@ import { SITE_LOCALE } from '@/lib/i18n/siteLocale';
 import { localeTag } from '@/lib/i18n/localeTag';
 import { useTranslations } from 'next-intl';
 import { EmojiText } from '@/components/primitives/Emoji';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { Fragment, type KeyboardEvent, type ReactNode } from 'react';
 import { Badge } from '@/components/primitives/Badge';
 import { isLocalMessage } from '@/lib/chat/message';
+import { findLink } from '@/lib/chat/send';
 import { cn } from '@/components/primitives/cn';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
@@ -93,6 +94,34 @@ function Mark({ label = true }: { label?: boolean }) {
 
 const ROW = 'flex h-4.5 items-center gap-1.5';
 
+/**
+ * Повідомлення акаунта проєкту: посилання відкриваються в новій вкладці (власник 2026-12-31). Позначку `owner` ставить
+ * лише сервер; у решти людей посилань у тексті не буває (правило `link-forbidden`).
+ */
+export function messageBody(text: string | undefined, badges: readonly string[] | undefined): ReactNode {
+  const out: ReactNode[] = [];
+  let rest = text ?? '';
+  if (!badges?.includes('owner')) return withMentions(text);
+  for (let link = findLink(rest); link; link = findLink(rest)) {
+    const url = rest.slice(link.start, link.end).replace(/[.,!?;:)\]»"']+$/u, '');
+    if (!url) break;
+    out.push(<Fragment key={out.length}>{withMentions(rest.slice(0, link.start))}</Fragment>);
+    out.push(
+      <a
+        key={out.length}
+        href={/^https?:\/\//i.test(url) ? url : `https://${url}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="t2f-focus wrap-anywhere text-highlight underline underline-offset-2"
+      >
+        {url}
+      </a>,
+    );
+    rest = rest.slice(link.start + url.length);
+  }
+  return out.length ? [...out, <Fragment key="end">{withMentions(rest)}</Fragment>] : withMentions(text);
+}
+
 /** «@Аміра» у тексті — виділено (mention); відомі емодзі — фірмові значки (символ лишається для копіювання). */
 export function withMentions(text: string | undefined): ReactNode {
   if (!text) return text;
@@ -121,7 +150,7 @@ function MessageText({ message }: { message: ChatMessage }) {
     // Переклад був, людина повернула оригінал — дати змогу знову побачити переклад.
     return (
       <>
-        <p className="t2f-msg-text text-chat text-text">{withMentions(message.text)}</p>
+        <p className="t2f-msg-text text-chat text-text">{messageBody(message.text, message.author?.badges)}</p>
         <p className="t2f-msg-tr" data-row="original">
           <button type="button" onClick={tr.toggle} className="t2f-focus t2f-msg-tr-btn">
             {t('show')}
@@ -134,7 +163,7 @@ function MessageText({ message }: { message: ChatMessage }) {
     // Переклад не вдався (стан шва №13): оригінал і тихий рядок із «Спробувати ще».
     return (
       <>
-        <p className="t2f-msg-text text-chat text-text">{withMentions(message.text)}</p>
+        <p className="t2f-msg-text text-chat text-text">{messageBody(message.text, message.author?.badges)}</p>
         <p className="t2f-msg-tr" data-row="translate-failed">
           <Icon name="translate" size={12} className="shrink-0" />
           <span>{t('failed')}</span>
@@ -146,11 +175,11 @@ function MessageText({ message }: { message: ChatMessage }) {
       </>
     );
   }
-  if (!tr.showing || tr.text === undefined) return <p className="t2f-msg-text text-chat text-text">{withMentions(message.text)}</p>;
+  if (!tr.showing || tr.text === undefined) return <p className="t2f-msg-text text-chat text-text">{messageBody(message.text, message.author?.badges)}</p>;
   return (
     <>
       <p className="t2f-msg-text text-chat text-text" lang={SITE_LOCALE}>
-        {withMentions(tr.text)}
+        {messageBody(tr.text, message.author?.badges)}
       </p>
       <p className="t2f-msg-tr" data-row="translated">
         <Icon name="translate" size={12} className="shrink-0" />

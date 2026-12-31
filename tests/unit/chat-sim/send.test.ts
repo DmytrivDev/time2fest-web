@@ -47,6 +47,10 @@ describe('validateSend / sendMessage (contracts/chat.md)', () => {
     const r = sendMessage(req('Привіт'), ctx({ nick: undefined }));
     expect(r).toEqual({ ok: false, error: 'nick-required' });
   });
+  it('акаунту проєкту посилання можна (власник 2026-12-31)', () => {
+    expect(validateSend(req('глянь www.example.com'), { ...ctx(), isOwner: true })).toBeNull();
+  });
+
   it('посилання → link-forbidden', () => {
     expect(validateSend(req('глянь www.example.com'), ctx())).toEqual({ error: 'link-forbidden' });
   });

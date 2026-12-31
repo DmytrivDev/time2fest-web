@@ -30,6 +30,8 @@ export interface SendDecisionInput {
   /** Time of the subject's previous send into this room, if any. */
   lastSentInRoomAt?: number | null;
   now: number;
+  /** The project's own account may post links (owner decision 2026-12-31). */
+  linksAllowed?: boolean;
 }
 
 export interface SendRefusal {
@@ -43,7 +45,7 @@ export function decideSend(i: SendDecisionInput): SendRefusal | null {
   if (i.banned) return { code: 'forbidden', reason: 'banned' };
   if (!i.roomAllowed) return { code: 'forbidden', reason: 'room-forbidden' };
   const bad = checkText(i.text);
-  if (bad) {
+  if (bad && !(i.linksAllowed && bad.reason === 'link-forbidden')) {
     // textRulesFor('message') yields only these three reasons.
     return { code: 'validation', reason: bad.reason as 'empty' | 'too-long' | 'link-forbidden' };
   }

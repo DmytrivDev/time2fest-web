@@ -180,6 +180,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     deps.profile(input.subject, input.edgeCountry),
     deps.limits.slow(db, room, input.subject),
   ]);
+  const own = deps.ownerId !== undefined && input.subject === deps.ownerId;
   const refusal = decideSend({
     chatOpen: isEnabled(switches, { kind: 'room', room }),
     banned: blocked.blocked,
@@ -189,6 +190,7 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
     slowSeconds: slow.slowSeconds,
     lastSentInRoomAt: slow.lastSentInRoomAt,
     now,
+    linksAllowed: own,
   });
   if (refusal) {
     const error: ApiError = { code: refusal.code, reason: refusal.reason };
@@ -213,7 +215,6 @@ async function sendOnce(deps: ChatSendDeps, input: ChatSendInput): Promise<ChatS
   // SPEC-16 [А3]: a new author in a hold room is stored `held` without waiting for the AI (AC-6); everybody else
   // gets the verdict before the insert (AC-5). The spike count is recorded with the room window (`recordRoom`).
   // The project's own account is never moderated (owner decision 2026-12-30): no hold, no AI verdict, no fallback filter.
-  const own = deps.ownerId !== undefined && input.subject === deps.ownerId;
   let holdNew = false;
   if (deps.hold !== undefined && !own) {
     const s = await deps.hold.settings();

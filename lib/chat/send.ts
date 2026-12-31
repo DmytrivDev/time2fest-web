@@ -45,7 +45,7 @@ export interface SendContext {
   nick?: string;
   flagCode?: string;
   hasPass: boolean;
-  /** Акаунт проєкту: своє повідомлення одразу з його позначкою. */
+  /** Акаунт проєкту: своє повідомлення одразу з його позначкою; лише йому можна посилання (власник 2026-12-31). */
   isOwner?: boolean;
   /** Кімнати, до яких людина має доступ. */
   canWrite: (room: RoomId) => boolean;
@@ -102,7 +102,7 @@ export function validateSend(req: SendMessageRequest, ctx: SendContext): { error
   const text = req.text.trim();
   if (!text) return { error: 'empty' };
   if (req.text.length > MAX_TEXT || text.length > MAX_TEXT) return { error: 'too-long' };
-  if (hasLink(text)) return { error: 'link-forbidden' };
+  if (!ctx.isOwner && hasLink(text)) return { error: 'link-forbidden' };
   if (!ctx.nick || ctx.nick.trim().length < NICK_MIN) return { error: 'nick-required' };
   const wait = slowRemainingSec(ctx.sentAt, ctx.now, ctx.slowSeconds);
   if (wait > 0) return { error: 'slow-mode', retryInSec: wait };

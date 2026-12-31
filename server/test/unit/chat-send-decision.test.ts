@@ -32,6 +32,12 @@ describe('decideSend', () => {
     });
   });
 
+  it('the project account may post a link, the other rules stay (owner 2026-12-31)', () => {
+    expect(decideSend({ ...ok, linksAllowed: true, text: 'go to https://time2fest.com' })).toBeNull();
+    expect(decideSend({ ...ok, linksAllowed: true, text: 'a'.repeat(201) })?.reason).toBe('too-long');
+    expect(decideSend({ ...ok, linksAllowed: false, text: 'go to https://time2fest.com' })?.reason).toBe('link-forbidden');
+  });
+
   it('banned subject without nick sending a link gets banned', () => {
     expect(decideSend({ ...ok, banned: true, nick: '', text: 'http://x.com' })?.reason).toBe('banned');
   });
