@@ -21,7 +21,7 @@ const byNearest = (a: ScheduledEvent, b: ScheduledEvent) => a.midnightMs - b.mid
  * Порядок (рішення власника 2026-12-31): за чергою півночей - спершу все з країн, які зустрічатимуть Новий рік наступними, далі
  * ті, що після них. У межах однієї півночі - святкування, телеканали, вебкамери. Хто вже зустрів, того немає: місце виходить зі
  * списку разом з передачею ефіру на головній (`airHandover`, 5 хв після півночі). `airEventId` - подія ефіру: її головна
- * трансляція стоїть першою у своїй півночі.
+ * трансляція стоїть першою у своїй півночі. Спершу - по одній, найкращій, від кожної країни, далі решта.
  */
 export function onAirRows(data: Dataset, now: Ms, airEventId?: string | null): OnAirRow[] {
   const last = Math.max(...data.events.map((e) => e.midnightMs));
@@ -42,7 +42,16 @@ export function onAirRows(data: Dataset, now: Ms, airEventId?: string | null): O
   const air = (r: OnAirRow) => Number(r.onAirKind === 'main' && r.eventId === airEventId);
   const rank = (r: OnAirRow) => ON_AIR_KINDS.indexOf(r.onAirKind);
   // Сортування стійке: за рівних лишається порядок `byNearest` (популярніші перші).
-  return rows.sort((a, b) => a.midnightMs - b.midnightMs || air(b) - air(a) || rank(a) - rank(b));
+  rows.sort((a, b) => a.midnightMs - b.midnightMs || air(b) - air(a) || rank(a) - rank(b));
+  // Перша трансляція кожної країни своєї півночі - поперед других і третіх.
+  const met = new Set<string>();
+  const extra = new Map<string, number>();
+  for (const r of rows) {
+    const country = `${r.midnightMs}:${data.eventsById.get(r.eventId)?.countryIso}`;
+    extra.set(r.id, Number(met.has(country)));
+    met.add(country);
+  }
+  return rows.sort((a, b) => a.midnightMs - b.midnightMs || extra.get(a.id)! - extra.get(b.id)!);
 }
 
 /** Сцени відліку всіх місць, де Новий рік ще попереду. */

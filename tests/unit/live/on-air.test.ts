@@ -31,6 +31,13 @@ describe('onAirRows', () => {
     expect(onAirRows(set, now).map((r) => r.id)).toEqual(['main-x', 'main-y', 'tv-y', 'cam-x']);
     expect(onAirRows(set, now, y.id).map((r) => r.id)).toEqual(['main-y', 'main-x', 'tv-y', 'cam-x']);
   });
+  it('спершу по одній від кожної країни, потім другі й треті (власник 2026-12-31)', () => {
+    const slot = data.events.filter((e) => e.midnightMs === a.midnightMs).sort((x, y) => y.popularity - x.popularity);
+    const x = slot[0]!;
+    const y = slot.find((e) => e.countryIso !== x.countryIso)!;
+    const set = withChains([[x.id, [src('x1', 'main', 1), src('x2', 'main', 2), src('x3', 'tv', 3)]], [y.id, [src('y1', 'main', 1), src('y2', 'main', 2)]]]);
+    expect(onAirRows(set, now).map((r) => r.id)).toEqual(['x1', 'y1', 'x2', 'x3', 'y2']);
+  });
   it('хто вже зустрів, виходить зі списку через 5 хвилин після півночі', () => {
     const at = (t: number) => onAirRows(live, t).map((r) => r.id);
     expect(at(a.midnightMs + 4 * 60_000)[0]).toBe('tv-a');
