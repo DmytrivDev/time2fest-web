@@ -261,6 +261,7 @@ describe('NFR-2 no module state: equal arguments give equal results', () => {
     defaultCountryZone: () => rules.defaultCountryZone(now, zones),
     eventStatus: () => rules.eventStatus(now, ev),
     handoverMoment: () => rules.handoverMoment(m),
+    airHandover: () => rules.airHandover(m, true),
     isCelebrating: () => rules.isCelebrating(now, data, D),
     celebrationEndAt: () => rules.celebrationEndAt(data, D),
     isInReminderWindow: () => rules.isInReminderWindow(now, m),
