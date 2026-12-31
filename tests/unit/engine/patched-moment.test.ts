@@ -19,10 +19,10 @@ describe('виправлений момент у рушії ефіру й шта
     const air = currentAirEvent(moved - MIN, patched, patched.chainsByEventId);
     expect(air.event!.id).toBe('evt_paris_2027');
     expect(air.event!.midnightMs).toBe(moved);
-    expect(air.handoverAt).toBe(moved + 15 * MIN);
+    expect(air.handoverAt).toBe(moved + 5 * MIN);
     // після нового переходу ефір уже в наступного слота, а за каталогом Париж ще в ефірі
-    expect(currentAirEvent(moved + 15 * MIN, patched, patched.chainsByEventId).event!.id).not.toBe('evt_paris_2027');
-    expect(currentAirEvent(moved + 15 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_paris_2027');
+    expect(currentAirEvent(moved + 5 * MIN, patched, patched.chainsByEventId).event!.id).not.toBe('evt_paris_2027');
+    expect(currentAirEvent(moved + 5 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_paris_2027');
 
     const stamp = buildStamp({ event: patched.eventsById.get('evt_paris_2027')!, country: undefined, city: undefined, presenceSource: 'air' });
     expect(stamp.grantedAt).toBe(moved + 15 * SEC);
@@ -34,7 +34,7 @@ describe('виправлений момент у рушії ефіру й шта
     const a = currentAirEvent(PARIS_MIDNIGHT + MIN, same, same.chainsByEventId);
     const b = currentAirEvent(PARIS_MIDNIGHT + MIN, data, data.chainsByEventId);
     expect(a).toEqual(b);
-    expect(a.handoverAt).toBe(PARIS_MIDNIGHT + 10 * MIN); // далі Лондон, головне місце, вже наживо
+    expect(a.handoverAt).toBe(PARIS_MIDNIGHT + 5 * MIN);
     const ev = data.eventsById.get('evt_paris_2027')!;
     expect(buildStamp({ event: ev, country: undefined, city: undefined, presenceSource: 'air' }).grantedAt).toBe(PARIS_MIDNIGHT + 15 * SEC);
   });

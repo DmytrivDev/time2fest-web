@@ -278,28 +278,28 @@ describe('шість головних місць', () => {
     await waitFor(() => expect(shown()).toBe('scene'));
   });
 
-  it.each(['/', '/tv'])('ефір %s: наживо за 3 год — ще попередній пояс; +9 хв — він, +11 хв — Дубай', async (path) => {
+  it.each(['/', '/tv'])('ефір %s: наживо за 3 год — ще попередній пояс; +4 хв — він, +6 хв — Дубай', async (path) => {
     h.path = path;
     setChains({ [DUBAI]: [src('dubai')] });
     const r = mount('air', D - 180 * MIN);
     await waitFor(() => expect(p.player.eventId).not.toBeNull());
     expect(p.player.eventId).not.toBe(DUBAI);
-    r.go(prev + 9 * MIN);
+    r.go(prev + 4 * MIN);
     await waitFor(() => expect(p.player.eventId).toBe(KABUL));
-    r.go(prev + 11 * MIN);
+    r.go(prev + 6 * MIN);
     await waitFor(() => expect(shown()).toBe('dubai'));
   });
 
-  it('ефір: пішла о +12 хв — одразу; звичайне місце — о +15, як і було', () => {
+  it('ефір: наступне місце — о +5, з трансляцією чи без', () => {
     const at = (min: number, map: Record<string, StreamSource[]>, midnight = prev) => {
       setChains(map);
       return currentAirEvent(midnight + min * MIN, data, h.chains as never).event?.id;
     };
-    expect(at(12, {})).toBe(KABUL);
-    expect(at(12, { [DUBAI]: [src('dubai')] })).toBe(DUBAI);
-    expect(at(12, { [DUBAI]: [src('cam', CAM)] })).toBe(KABUL);
-    expect(at(14, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe('evt_hong-kong_2027');
-    expect(at(15, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe(BKK);
+    expect(at(4, { [DUBAI]: [src('dubai')] })).toBe(KABUL);
+    expect(at(5, {})).toBe(DUBAI);
+    expect(at(5, { [DUBAI]: [src('cam', CAM)] })).toBe(DUBAI);
+    expect(at(4, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe('evt_hong-kong_2027');
+    expect(at(5, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe(BKK);
   });
 
   it('Париж серед ~50 місць поясу — перший і на головній, і в режимі вечірки', () => {

@@ -1,4 +1,4 @@
-import { HANDOVER_AFTER, HOWTO_BEFORE, RECORDING_AFTER } from './constants';
+import { AIR_AFTER, HANDOVER_AFTER, HOWTO_BEFORE, RECORDING_AFTER } from './constants';
 import type { EventLike, EventStatus, MidnightLike, Ms } from './types';
 
 /** Мс півночі події: з `midnightMs`, якщо вже розібрано, інакше `Date.parse`. */
@@ -26,4 +26,9 @@ export function toRuntime<E extends MidnightLike>(now: Ms, event: E): E & { stat
 /** Мить передачі ефіру наступній події: північ + `HANDOVER_AFTER`. */
 export function handoverMoment(m: Ms): Ms {
   return m + HANDOVER_AFTER;
+}
+
+/** Мить, коли ефір (плеєр над чатом, режим вечірки) переходить до наступної півночі; після останньої - `handoverMoment`. */
+export function airHandover(m: Ms, hasNext: boolean): Ms {
+  return hasNext ? m + AIR_AFTER : handoverMoment(m);
 }

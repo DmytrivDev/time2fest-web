@@ -8,8 +8,8 @@ import type {
   StreamChain,
   StreamSource,
 } from '@/lib/data/types';
-import { currentSlotIndex, handoverMoment, toRuntime } from '@time2fest/rules/time';
-import { HEADLINE_AIR_AFTER, headlineSource } from '@/lib/live/headline';
+import { airHandover, currentSlotIndex, toRuntime } from '@time2fest/rules/time';
+import { headlineSource } from '@/lib/live/headline';
 import { chainStatus, firstPlayableSource } from './sourceStatus';
 import { representativeAmong, representativePool } from '@/lib/prelaunch/zoneRepresentative';
 
@@ -109,20 +109,12 @@ function better(
   return a.event.id < b.event.id;
 }
 
-/** Чи йде в слоті святкування головного місця (`lib/live/headline`); `ids` — лише серед цих подій. */
-function headlineLive(slot: AirSlot | undefined, streams: ChainIndex, now: Ms, ids: readonly string[] | null): boolean {
-  return !!slot?.events.some((e) => (!ids || ids.includes(e.id)) && headlineSource(e.id, streams.get(e.id), now));
-}
-
-/**
- * `data-model.md` 3.1. Передача ефіру — через 15 хв після півночі (`HANDOVER_AFTER`), а коли в наступному поясі вже йде
- * святкування одного з шести головних місць — через 10 (`HEADLINE_AIR_AFTER`, рішення власника 2026-12-25); пішло пізніше —
- * одразу. `only` — «Мій графік»: раніше переходимо лише заради місця з нього.
- */
-export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIndex, only: readonly string[] | null = null): AirState {
+/** `data-model.md` 3.1. Передача ефіру - через 5 хв після півночі (`airHandover`), чат, штампи й кімнати живуть свої 15. */
+export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIndex): AirState {
   const slots = airSlots(schedule);
   let i = currentSlotIndex(now, slots);
-  if (i !== -1 && now >= slots[i]!.midnightMs + HEADLINE_AIR_AFTER && headlineLive(slots[i + 1], streams, now, only)) i++;
+  const handover = (k: number): Ms => airHandover(slots[k]!.midnightMs, k + 1 < slots.length);
+  if (i !== -1 && i + 1 < slots.length && now >= handover(i)) i++;
   if (i === -1) {
     return { event: null, slotMidnightUtc: null, nextEvent: null, source: null, view: 'festival-over', handoverAt: null };
   }
@@ -136,6 +128,6 @@ export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIn
     nextEvent: next ? toRuntime(now, next.event) : null,
     source: cur.source,
     view: cur.view,
-    handoverAt: headlineLive(nextSlot, streams, now, only) ? slot.midnightMs + HEADLINE_AIR_AFTER : handoverMoment(slot.midnightMs),
+    handoverAt: handover(i),
   };
 }

@@ -2,12 +2,11 @@
  * Режим вечірки: ефір іде за програмою (`partyProgram`) - одне місце на північ. У місці - найкраща трансляція з тих, що є:
  * головна, далі телеканали, вебкамери, Facebook (лише зі згодою) і сцена (рішення власника 2026-12-25, 2026-12-30).
  */
-import { currentSlotIndex, handoverMoment, toRuntime } from '@time2fest/rules/time';
+import { airHandover, currentSlotIndex, handoverMoment, toRuntime } from '@time2fest/rules/time';
 import { STREAM_LEADS_MS } from '@time2fest/rules/schedule';
 import type { Dataset, Ms, ScheduledEvent, StreamChain } from '@/lib/data/types';
 import { pickSlotEvent, type AirState } from '@/lib/engine/currentAirEvent';
 import { firstPlayableSource } from '@/lib/engine/sourceStatus';
-import { HEADLINE_AIR_AFTER, headlineSource } from '@/lib/live/headline';
 import { PARTY_SCENE, partyChain, partyRankOfChain } from '@/lib/live/sourceRank';
 import { partyStops, type PartyStop } from './partyProgram';
 
@@ -47,11 +46,8 @@ export function partyAir(
   if (!stops.length) return air;
   let i = currentSlotIndex(now, stops);
   if (i === -1) i = stops.length - 1;
-  const early = (stop: PartyStop | undefined) => {
-    const e = stop && pickPartyEvent(now, stop, chains, facebookConsent);
-    return !!e && !!headlineSource(e.id, chains.get(e.id), now);
-  };
-  if (now >= stops[i]!.midnightMs + HEADLINE_AIR_AFTER && early(stops[i + 1])) i++;
+  const handover = (k: number): Ms => airHandover(stops[k]!.midnightMs, k + 1 < stops.length);
+  if (i + 1 < stops.length && now >= handover(i)) i++;
   const stop = stops[i]!;
   const next = stops[i + 1];
   const cur = onAir(now, stop, data, chains, facebookConsent);
@@ -61,6 +57,6 @@ export function partyAir(
     nextEvent: next ? toRuntime(now, pickPartyEvent(now, next, chains, facebookConsent)) : null,
     source: cur.source,
     view: cur.view,
-    handoverAt: early(next) ? stop.midnightMs + HEADLINE_AIR_AFTER : handoverMoment(stop.midnightMs),
+    handoverAt: handover(i),
   };
 }

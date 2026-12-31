@@ -16,23 +16,23 @@ describe('currentAirEvent: слоти', () => {
     const air = currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, data.chainsByEventId);
     expect(air.slotMidnightUtc).toBe(new Date(PARIS_MIDNIGHT).toISOString().replace('.000Z', 'Z'));
     expect(air.event!.zoneId).toBe('utc+0100');
-    // далі Лондон, його святкування вже наживо: головне місце виходить через 10 хв (рішення 2026-12-25), інакше — через 15
-    expect(air.handoverAt).toBe(PARIS_MIDNIGHT + 10 * MIN);
-    expect(currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, noLondon).handoverAt).toBe(PARIS_MIDNIGHT + 15 * MIN);
+    // через 5 хв, є в наступного трансляція чи ні (рішення 2026-12-31)
+    expect(air.handoverAt).toBe(PARIS_MIDNIGHT + 5 * MIN);
+    expect(currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, noLondon).handoverAt).toBe(PARIS_MIDNIGHT + 5 * MIN);
   });
 
-  it('головне місце наживо (Лондон): Париж до +10 хв, далі одразу Лондон', () => {
-    expect(currentAirEvent(PARIS_MIDNIGHT + 10 * MIN - 1, data, data.chainsByEventId).event!.zoneId).toBe('utc+0100');
-    expect(currentAirEvent(PARIS_MIDNIGHT + 10 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_london_2027');
+  it('головне місце наживо (Лондон): Париж до +5 хв, далі одразу Лондон', () => {
+    expect(currentAirEvent(PARIS_MIDNIGHT + 5 * MIN - 1, data, data.chainsByEventId).event!.zoneId).toBe('utc+0100');
+    expect(currentAirEvent(PARIS_MIDNIGHT + 5 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_london_2027');
   });
 
-  it('слот живе до midnight + 15 хв і далі одразу переходить до наступного, навіть якщо до нього година', () => {
-    const last = currentAirEvent(PARIS_MIDNIGHT + 15 * MIN - 1, data, noLondon);
+  it('слот живе до midnight + 5 хв і далі одразу переходить до наступного, навіть якщо до нього година', () => {
+    const last = currentAirEvent(PARIS_MIDNIGHT + 5 * MIN - 1, data, noLondon);
     expect(last.event!.zoneId).toBe('utc+0100');
-    const next = currentAirEvent(PARIS_MIDNIGHT + 15 * MIN, data, noLondon);
+    const next = currentAirEvent(PARIS_MIDNIGHT + 5 * MIN, data, noLondon);
     expect(next.event!.id).toBe('evt_london_2027');
-    expect(next.event!.status).toBe('soon'); // до півночі Лондона ще 45 хв
-    expect(next.event!.t).toBe(-45 * 60);
+    expect(next.event!.status).toBe('soon'); // до півночі Лондона ще 55 хв
+    expect(next.event!.t).toBe(-55 * 60);
   });
 
   it('nextEvent — подія наступного слота', () => {
@@ -59,9 +59,9 @@ describe('currentAirEvent: слоти', () => {
     expect(air).toMatchObject({ view: 'festival-over', event: null, nextEvent: null, source: null, handoverAt: null });
   });
 
-  it('передача між НЕ останніми слотами — як і раніше о +15 хв', () => {
-    expect(currentAirEvent(LONDON_MIDNIGHT + 15 * MIN - SEC, data, data.chainsByEventId).event!.id).toBe('evt_london_2027');
-    expect(currentAirEvent(LONDON_MIDNIGHT + 15 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_rio_2027');
+  it('передача між НЕ останніми слотами — о +5 хв', () => {
+    expect(currentAirEvent(LONDON_MIDNIGHT + 5 * MIN - SEC, data, data.chainsByEventId).event!.id).toBe('evt_london_2027');
+    expect(currentAirEvent(LONDON_MIDNIGHT + 5 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_rio_2027');
   });
 });
 
