@@ -23,6 +23,8 @@ export const YEAR_SHOWN_AFTER = 5 * MIN;
 export const HANDOVER_AFTER = 15 * MIN;
 /** The player over the chat and Party Mode go on to the next midnight 5 min after this one, stream or scene (owner 2026-12-31). */
 export const AIR_AFTER = 5 * MIN;
+/** …and 1 min after it when the place showed only the countdown scene, no stream (owner 2026-12-31). */
+export const AIR_AFTER_SCENE = MIN;
 /** «Last minute» starts at +14 min. */
 export const LAST_MINUTE_FROM = 14 * MIN;
 /** «Recording» after midnight (assumption, data-model 1.4). */

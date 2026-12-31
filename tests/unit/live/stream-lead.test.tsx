@@ -2,8 +2,8 @@
 /**
  * Коли трансляція стає на місце сцени (рішення власника 2026-12-28): святкування — за 60 хв до півночі місця, телеефір — за 30,
  * вебкамера — за 10 і лише коли кращого немає; святкування шести головних
- * місць — щойно пішло (на головній і в режимі вечірки не раніше +10 хв після півночі попереднього поясу); вибір людини —
- * завжди як обрано. Чотири поверхні: головна, сторінка країни, кімната, режим вечірки.
+ * місць — щойно пішло; вибір людини — завжди як обрано. Власник 2026-12-31: у місць найближчої півночі будь-яка трансляція - одразу;
+ * ефір іде далі через 5 хв після півночі, а де був лише відлік - через 1 хв. Чотири поверхні: головна, сторінка країни, кімната, режим вечірки.
  */
 import { act, render, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
@@ -137,25 +137,20 @@ describe.each([
     setChains({ [BKK]: [src('tv', TV), src('cam', CAM)] });
   });
 
-  it('телеефір: T-31 — сцена, відео не вантажиться; T-30 і T-29 — трансляція', async () => {
-    const r = mount(kind, T - 31 * MIN);
-    await waitFor(() => expect(shown()).toBe('scene'));
-    expect(p.player.eventId).toBe(BKK);
-    expect(p.player.heldSourceId).toBe('tv');
-    expect(h.created).toBe(0);
-    r.go(T - 30 * MIN);
+  it('найближча північ: телеефір - одразу, без звуку', async () => {
+    mount(kind, T - 50 * MIN);
     await waitFor(() => expect(shown()).toBe('tv'));
-    r.go(T - 29 * MIN);
+    expect(p.player.eventId).toBe(BKK);
     await waitFor(() => expect(h.created).toBe(1));
-    expect(shown()).toBe('tv');
     expect(h.unmuted).toBe(0); // без звуку, поки людина не вмикала
   });
 
-  it('вебкамера: T-11 — сцена, T-10 — вона; святкування з’явилось — воно замінює і камеру, і телеефір', async () => {
-    setChains({ [BKK]: [src('cam', CAM)] });
-    const r = mount(kind, T - 11 * MIN);
+  it('вебкамера з’явилась - одразу вона; далі телеефір, далі святкування замінює і камеру, і телеефір', async () => {
+    setChains({});
+    const r = mount(kind, T - 50 * MIN);
     await waitFor(() => expect(shown()).toBe('scene'));
-    r.go(T - 10 * MIN);
+    setChains({ [BKK]: [src('cam', CAM)] });
+    r.go(T - 49 * MIN);
     await waitFor(() => expect(shown()).toBe('cam'));
     setChains({ [BKK]: [src('tv', TV), src('cam', CAM)] });
     r.go(T - 9 * MIN);
@@ -190,13 +185,13 @@ describe.each([
     await waitFor(() => expect(shown()).toBe('scene'));
   });
 
-  it('обрана сцена лишається й після T-30; обрана раніше трансляція грає одразу', async () => {
+  it('обрана сцена лишається; обрана трансляція грає одразу', async () => {
     const pick = (sourceId: string) =>
       act(() => (kind === 'air' ? p.air!.watch({ eventId: BKK, sourceId }) : p.country!.select({ eventId: BKK, id: sourceId, countryIso: 'TH' } as never)));
     setChains({ [BKK]: [src('main', TV), src('cam', CAM)] });
     const start = kind === 'air' ? T - 44 * MIN : T - 60 * MIN; // ефір веде місце з T-45
     const r = mount(kind, start);
-    await waitFor(() => expect(shown()).toBe('scene'));
+    await waitFor(() => expect(shown()).toBe('main'));
     pick('cam');
     await waitFor(() => expect(shown()).toBe('cam'));
     pick(sceneIdOf(BKK));
@@ -280,7 +275,7 @@ describe('шість головних місць', () => {
 
   it.each(['/', '/tv'])('ефір %s: наживо за 3 год — ще попередній пояс; +4 хв — він, +6 хв — Дубай', async (path) => {
     h.path = path;
-    setChains({ [DUBAI]: [src('dubai')] });
+    setChains({ [DUBAI]: [src('dubai')], [KABUL]: [src('kabul')] });
     const r = mount('air', D - 180 * MIN);
     await waitFor(() => expect(p.player.eventId).not.toBeNull());
     expect(p.player.eventId).not.toBe(DUBAI);
@@ -290,16 +285,19 @@ describe('шість головних місць', () => {
     await waitFor(() => expect(shown()).toBe('dubai'));
   });
 
-  it('ефір: наступне місце — о +5, з трансляцією чи без', () => {
+  it('ефір: наступне місце — о +5, а де був лише відлік - о +1', () => {
     const at = (min: number, map: Record<string, StreamSource[]>, midnight = prev) => {
       setChains(map);
       return currentAirEvent(midnight + min * MIN, data, h.chains as never).event?.id;
     };
-    expect(at(4, { [DUBAI]: [src('dubai')] })).toBe(KABUL);
-    expect(at(5, {})).toBe(DUBAI);
-    expect(at(5, { [DUBAI]: [src('cam', CAM)] })).toBe(DUBAI);
-    expect(at(4, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe('evt_hong-kong_2027');
-    expect(at(5, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe(BKK);
+    const kabul = { [KABUL]: [src('kabul', CAM)] };
+    expect(at(4.9, { ...kabul, [DUBAI]: [src('dubai')] })).toBe(KABUL);
+    expect(at(5, kabul)).toBe(DUBAI);
+    expect(at(0.9, { [DUBAI]: [src('dubai')] })).toBe(KABUL);
+    expect(at(1, { [DUBAI]: [src('dubai')] })).toBe(DUBAI);
+    expect(at(1, {})).toBe(DUBAI);
+    expect(at(0.9, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe('evt_hong-kong_2027');
+    expect(at(1, { [BKK]: [src('bkk')] }, ev('evt_hong-kong_2027').midnightMs)).toBe(BKK);
   });
 
   it('Париж серед ~50 місць поясу — перший і на головній, і в режимі вечірки', () => {
@@ -318,13 +316,13 @@ describe('вікно кімнати', () => {
   );
   const state = (c: HTMLElement) => c.querySelector('[data-player-slot]')!.getAttribute('data-player-state');
 
-  it('місце: T-31 — сцена, T-29 — телеефір без звуку; обрана трансляція о T-60 — одразу', async () => {
+  it('місце: доки попереду ближча північ - сцена, далі телеефір одразу, без звуку; обрана трансляція - одразу', async () => {
     setChains({ [BKK]: [src('main', TV)] });
-    const r = clock(() => <Window auto />, T - 31 * MIN);
+    const r = clock(() => <Window auto />, T - 61 * MIN);
     expect(state(r.container)).toBe('fallback');
     await waitFor(() => expect(r.container.querySelector('[data-room-scene]')).not.toBeNull());
     expect(h.created).toBe(0);
-    r.go(T - 29 * MIN);
+    r.go(T - 59 * MIN);
     await waitFor(() => expect(h.created).toBe(1));
     expect(state(r.container)).toBe('video');
     expect(h.unmuted).toBe(0);

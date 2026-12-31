@@ -36,7 +36,7 @@ describe('«Усе свято»', () => {
     const seoul = { [SEOUL]: [src('kbs')] };
     expect(onScreen(at(TOKYO) - 5 * MIN, null, { ...seoul, [TOKYO]: [src('cam', { kind: 'webcam', order: 1000 })] })).toBe(TOKYO);
     expect(onScreen(at(TOKYO) - 5 * MIN, null, seoul)).toBe(SEOUL);
-    expect(tvTimeline({ ...data, chainsByEventId: chains(seoul) }, at(TOKYO) - 60 * MIN, []).some((i) => i.id === SEOUL)).toBe(false);
+    expect(tvTimeline({ ...data, chainsByEventId: chains(seoul) }, at(TOKYO) - 61 * MIN, []).some((i) => i.id === SEOUL)).toBe(false);
   });
 
   it('де місце ще не вирішено, виграє краща трансляція', () => {
@@ -52,7 +52,9 @@ describe('«Мій графік»', () => {
   const mine = ['evt_london_2027', SEOUL, TOKYO];
   it('лише півночі графіка: далі одразу наступна з нього, хоч між ними години', () => {
     expect(onScreen(at(TOKYO) - 20 * 3_600_000, mine)).toBe(SEOUL);
-    expect(onScreen(at(TOKYO) + 4 * MIN, mine)).toBe(SEOUL);
+    expect(onScreen(at(TOKYO) + 4 * MIN, mine, { [SEOUL]: [src('kbs')] })).toBe(SEOUL);
+    expect(onScreen(at(TOKYO) + 0.9 * MIN, mine)).toBe(SEOUL);
+    expect(onScreen(at(TOKYO) + MIN, mine)).toBe('evt_london_2027');
     const after = air(at(TOKYO) + 6 * MIN, mine);
     expect(after.current?.event.id).toBe('evt_london_2027');
     expect(after.next).toBeNull();

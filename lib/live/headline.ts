@@ -35,9 +35,10 @@ export function placeSourceId(chain: StreamChain | undefined, now: Ms, fallback:
   const runs = (s: StreamSource | null | undefined): s is StreamSource => !!s && isPlayable(s, now) && !awaitsStart(s, now);
   const main = leadingSource(chain, now);
   if (runs(main)) return main.id;
-  if (isSceneId(fallback)) return fallback;
-  const own = chain?.sources.find((s) => s.id === fallback);
   const best = firstPlayableSource(chain, now);
+  // Місце, додане сценою: щойно є будь-яка трансляція - вона (власник 2026-12-31); чи не зарано, вирішує `sceneAhead`.
+  if (isSceneId(fallback)) return runs(best) ? best.id : fallback;
+  const own = chain?.sources.find((s) => s.id === fallback);
   // Вебкамера — лише коли немає нічого кращого (власник 2026-12-28): телеефір того самого місця старший.
   const better = !!own && !!best && sourceTier(own) === 'webcam' && sourceTier(best) !== 'webcam';
   return runs(own) && !better ? fallback : (best?.id ?? fallback);

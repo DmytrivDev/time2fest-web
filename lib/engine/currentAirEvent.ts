@@ -111,19 +111,20 @@ function better(
   return a.event.id < b.event.id;
 }
 
-/** `data-model.md` 3.1. Передача ефіру - через 5 хв після півночі (`airHandover`), чат, штампи й кімнати живуть свої 15. */
+/** `data-model.md` 3.1. Передача ефіру - через 5 хв після півночі, а де була лише сцена відліку - через 1 хв (`airHandover`). */
 export function currentAirEvent(now: Ms, schedule: AirSchedule, streams: ChainIndex): AirState {
   const slots = airSlots(schedule);
   let i = currentSlotIndex(now, slots);
-  const handover = (k: number): Ms => airHandover(slots[k]!.midnightMs, k + 1 < slots.length);
+  const pick = (k: number) => pickSlotEvent(now, slots[k]!.events, schedule.countriesByIso, streams, slots[k]!.faceId);
+  const handover = (k: number): Ms => airHandover(slots[k]!.midnightMs, k + 1 < slots.length, pick(k)?.view === 'stream');
   if (i !== -1 && i + 1 < slots.length && now >= handover(i)) i++;
   if (i === -1) {
     return { event: null, slotMidnightUtc: null, nextEvent: null, source: null, view: 'festival-over', handoverAt: null };
   }
   const slot = slots[i]!;
-  const cur = pickSlotEvent(now, slot.events, schedule.countriesByIso, streams, slot.faceId)!;
+  const cur = pick(i)!;
   const nextSlot = slots[i + 1];
-  const next = nextSlot ? pickSlotEvent(now, nextSlot.events, schedule.countriesByIso, streams, nextSlot.faceId) : null;
+  const next = nextSlot ? pick(i + 1) : null;
   return {
     event: toRuntime(now, cur.event),
     slotMidnightUtc: slot.midnightUtc,

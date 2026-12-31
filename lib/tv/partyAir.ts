@@ -18,7 +18,7 @@ export function pickPartyEvent(now: Ms, stop: PartyStop, chains: Chains, faceboo
   if (stop.events.length === 1) return first;
   const rank = (e: ScheduledEvent) => partyRankOfChain(chains.get(e.id), now, facebookConsent);
   // Обране місце стоїть у програмі, доки воно може щось показати; запасне - лише біля самої півночі, доки вона в ефірі.
-  const near = now >= stop.midnightMs - STREAM_LEADS_MS.tv && now < handoverMoment(stop.midnightMs);
+  const near = now >= stop.midnightMs - STREAM_LEADS_MS.celebration && now < handoverMoment(stop.midnightMs);
   if (!stop.best && (!near || rank(first) < PARTY_SCENE)) return first;
   return stop.events.reduce((a, b) => (rank(b) < rank(a) ? b : a));
 }
@@ -46,7 +46,8 @@ export function partyAir(
   if (!stops.length) return air;
   let i = currentSlotIndex(now, stops);
   if (i === -1) i = stops.length - 1;
-  const handover = (k: number): Ms => airHandover(stops[k]!.midnightMs, k + 1 < stops.length);
+  const handover = (k: number): Ms =>
+    airHandover(stops[k]!.midnightMs, k + 1 < stops.length, onAir(now, stops[k]!, data, chains, facebookConsent).view === 'stream');
   if (i + 1 < stops.length && now >= handover(i)) i++;
   const stop = stops[i]!;
   const next = stops[i + 1];

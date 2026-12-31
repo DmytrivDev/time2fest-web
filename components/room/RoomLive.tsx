@@ -36,6 +36,7 @@ import { BLUR_FROM_MS } from '@/components/live/Caption';
 import { useOfferWindows } from '@/components/offers/useOfferWindows';
 import { useGetPass } from '@/components/pass/PassWindow';
 import { streamRows } from '@/lib/live/countryData';
+import { afterScene } from '@/lib/room/afterScene';
 import { ENDED_CARD_MS, windowEndedAt } from '@/lib/room/windowEnd';
 import { ToastStrip } from '@/components/toast/ToastStrip';
 import { TOASTS_ON } from '@/lib/toast/enabled';
@@ -220,6 +221,17 @@ export function RoomLive() {
     }
     for (const k of [...seen.keys()]) if (!live.has(k)) seen.delete(k);
   }, [endedSlots, windows, now, host, actions, remove]);
+  // У вікні був лише відлік: за хвилину після півночі - наступна північ, трансляція чи сцена (власник 2026-12-31).
+  useEffect(() => {
+    if (!known) return;
+    for (const w of windows) {
+      const next = afterScene(now, w, windows, data);
+      if (next) {
+        useRoomStore.getState().replace(w.slot, next);
+        return;
+      }
+    }
+  }, [known, windows, data, now]);
   // «Додати іншу» на картці завершеної трансляції: вікно зникає, відкривається вибір трансляції.
   const openPickerRef = useRef(openPicker);
   useEffect(() => {

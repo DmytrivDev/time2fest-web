@@ -8,6 +8,9 @@
  * додане в кімнату. Що людина обрала сама (трансляцію чи сцену), те й показуємо: таке позначає ланцюжок
  * (`PlayerChainInput.explicit` / `scene`), і ця межа його не стосується.
  *
+ * Власник 2026-12-31: у місць найближчої півночі ці межі не діють - будь-яка трансляція, що вже йде (святкування, телеканал,
+ * вебкамера), стає на місце сцени одразу (`isNextMidnight`). Межі лишаються для місць, чия північ пізніше.
+ *
  * Доба (`WAITING_SCREEN_MS`) — інше: «Почнеться о 00:51» без дати однозначне лише в останню добу, і ТВ раніше не пропонує
  * перемкнути на вебкамеру.
  */
@@ -30,9 +33,16 @@ export function farAhead(at: Ms | null | undefined, now: Ms, full: boolean = FUL
   return full && typeof at === 'number' && Number.isFinite(at) && now > 0 && at - now >= WAITING_SCREEN_MS;
 }
 
+/** Чи `at` - найближча північ свята (її зараз чекають головна й режим вечірки). */
+function isNextMidnight(at: Ms, now: Ms): boolean {
+  if (at <= now) return false;
+  return !patchedData().eventsBySlot.some((s) => s.midnightMs > now && s.midnightMs < at && s.events.some((e) => e.isMainCelebration));
+}
+
 /** Чи настав час цієї трансляції: `left` — скільки до півночі місця (після півночі — від'ємне). */
 function isOpen(eventId: string, s: StreamSource, left: Ms, now: Ms): boolean {
   if (left <= STREAM_LEADS_MS.webcam) return true;
+  if (isPlayable(s, now) && isNextMidnight(now + left, now)) return true;
   // Святкування справді йде: у головному місці — одразу, деінде — за 60 хв. Те, що лише мало початись, — як телеефір.
   if (celebrates(s, now)) return HEADLINE_EVENTS.has(eventId) || left <= STREAM_LEADS_MS.celebration;
   return sourceTier(s) !== 'webcam' && left <= STREAM_LEADS_MS.tv;

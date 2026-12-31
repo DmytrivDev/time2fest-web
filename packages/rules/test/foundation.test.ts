@@ -5,6 +5,7 @@ import {
   CELEBRATION_TAIL,
   DELAY_NOTICE_FROM,
   AIR_AFTER,
+  AIR_AFTER_SCENE,
   HANDOVER_AFTER,
   HOWTO_BEFORE,
   LAST_MINUTE_FROM,
@@ -35,6 +36,7 @@ describe('constants equal master 3f2389f', () => {
     expect(OFFER_MIN_BEFORE_NEXT).toBe(10 * MIN);
     expect(HANDOVER_AFTER).toBe(15 * MIN);
     expect(AIR_AFTER).toBe(5 * MIN);
+    expect(AIR_AFTER_SCENE).toBe(MIN);
     expect(LAST_MINUTE_FROM).toBe(14 * MIN);
     expect(RECORDING_AFTER).toBe(30 * MIN);
     expect(DELAY_NOTICE_FROM).toBe(5 * MIN);
