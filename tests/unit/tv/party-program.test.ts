@@ -52,8 +52,8 @@ describe('«Мій графік»', () => {
   const mine = ['evt_london_2027', SEOUL, TOKYO];
   it('лише півночі графіка: далі одразу наступна з нього, хоч між ними години', () => {
     expect(onScreen(at(TOKYO) - 20 * 3_600_000, mine)).toBe(SEOUL);
-    expect(onScreen(at(TOKYO) + 14 * MIN, mine)).toBe(SEOUL);
-    const after = air(at(TOKYO) + 16 * MIN, mine);
+    expect(onScreen(at(TOKYO) + 4 * MIN, mine)).toBe(SEOUL);
+    const after = air(at(TOKYO) + 6 * MIN, mine);
     expect(after.current?.event.id).toBe('evt_london_2027');
     expect(after.next).toBeNull();
     expect(air(at(TOKYO), mine).next?.event.id).toBe('evt_london_2027');
