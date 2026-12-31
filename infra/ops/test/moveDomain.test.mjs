@@ -11,6 +11,8 @@ import { fakeCloudflare } from './support/fakeCloudflare.mjs';
 import { createFakeExec } from './support/fakeExec.mjs';
 
 const ENV = { CLOUDFLARE_API_TOKEN: 'tok-aaaaaaaaaaaa', CLOUDFLARE_ACCOUNT_ID: 'acct1' };
+/** The freeze of the main domain has its own tests; here the day must not depend on the real clock. */
+const BEFORE_FREEZE = () => new Date('2026-12-01T12:00:00Z');
 const NO_WAIT = { now: () => 0, sleep: async () => {} };
 
 /** @type {string} */
@@ -50,7 +52,7 @@ function fakeFetch(o = {}) {
 async function run(argv, deps) {
   /** @type {string[]} */
   const lines = [];
-  const code = await main(argv, { out: (l) => lines.push(l), env: ENV, paths: { stateRoot }, clock: NO_WAIT, ...deps });
+  const code = await main(argv, { out: (l) => lines.push(l), env: ENV, paths: { stateRoot }, clock: NO_WAIT, now: BEFORE_FREEZE, ...deps });
   return { code, text: lines.join('\n') };
 }
 
