@@ -40,6 +40,8 @@ export function TvControlBar({ muted, available, onToggleSound, onFullscreen, ex
           aria-label={soundOn ? t('soundOn') : t('soundOff')}
           onClick={onToggleSound}
           data-action="sound"
+          // Перший жест на сторінці вмикає звук сцени сам (`sceneAudio`), а кнопку він має оминати - інакше клік одразу вимкнув би.
+          data-sound={!available ? 'unavailable' : soundOn ? 'on' : 'off'}
           className={cn('t2f-focus t2f-transition', styles.ctrl)}
         >
           <Icon name={soundOn ? 'speaker' : 'speaker-off'} size={22} />

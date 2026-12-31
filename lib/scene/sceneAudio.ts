@@ -58,7 +58,27 @@ function emit() {
   for (const l of listeners) l();
 }
 
+/** Вимкнули кнопкою - мовчить і після оновлення сторінки: з музикою це помітно (2026-12-31). */
+const MUTED_KEY = 't2f:session:sceneMuted';
+let mutedRead = false;
+function storeMuted(muted: boolean) {
+  try {
+    if (muted) sessionStorage.setItem(MUTED_KEY, '1');
+    else sessionStorage.removeItem(MUTED_KEY);
+  } catch {
+    // без збереження
+  }
+}
+
 export function sceneSoundOn(): boolean {
+  if (!mutedRead && typeof window !== 'undefined') {
+    mutedRead = true;
+    try {
+      if (choice === null && sessionStorage.getItem(MUTED_KEY) === '1') choice = false;
+    } catch {
+      // без збереження
+    }
+  }
   if (choice !== null) return choice;
   if (on === null) on = typeof window !== 'undefined' && readSoundFlag();
   return on || interacted;
@@ -95,16 +115,23 @@ export function resetSceneSoundForTests(): void {
   interacted = false;
   choice = null;
   on = null;
+  mutedRead = false;
 }
 
-function subscribe(l: () => void) {
+/** Стежити за кнопкою звуку й першим жестом (музика сцени, `sceneMusic`). */
+export function subscribeSceneSound(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
 }
 
 /** Звук сцени ввімкнено (для кнопки звуку). */
 export function useSceneSound(): boolean {
-  return useSyncExternalStore(subscribe, sceneSoundOn, () => false);
+  return useSyncExternalStore(subscribeSceneSound, sceneSoundOn, () => false);
+}
+
+/** Спільний `AudioContext` сцени. */
+export function sceneAudioContext(): AudioContext | null {
+  return audio();
 }
 
 function audio(): AudioContext | null {
@@ -138,6 +165,7 @@ export function enableSceneSound() {
   preloadSceneSounds();
   on = true;
   choice = true;
+  storeMuted(false);
   writeSoundFlag();
   emit();
 }
@@ -145,6 +173,7 @@ export function enableSceneSound() {
 export function disableSceneSound() {
   on = false;
   choice = false;
+  storeMuted(true);
   stopFireworksSound();
   emit();
 }

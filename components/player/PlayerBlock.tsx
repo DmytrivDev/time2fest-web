@@ -273,6 +273,7 @@ function VideoFallback({
         placeNotes={placeNotes}
         weather={{ iso: current.event.countryIso, zoneId: current.event.zoneId, cityId: current.event.cityId }}
         pending
+        music
         {...(sound ? { sound } : {})}
         {...(nextMidnightMs ? { nextMidnightMs } : {})}
         {...(aside ? { aside } : {})}
@@ -415,9 +416,11 @@ export function PlayerBlock({
   const steady = remote && !!countdownMode && !hideActions;
   const sceneNoBar = FULL_SITE_BUILD && (scene || framed) && !steady;
   const sceneSound = { on: sceneSoundOn, onToggle: sceneSoundOn ? disableSceneSound : enableSceneSound };
-  const sound = scene
+  // «Трансляція очікується» - теж наша сцена: музика грає, кнопка нею керує (2026-12-31). Звук відео вимкнули чи ввімкнули -
+  // сцена, що стане на його місце, робить так само.
+  const sound = scene || area.kind === 'waiting'
     ? { muted: !sceneSoundOn, available: true, onUnmute: enableSceneSound, onMute: disableSceneSound }
-    : { muted: area.muted, available: area.kind === 'video', ...(area.kind === 'facebook' ? { reason: t('soundFacebook') } : {}), onUnmute: () => actions?.unmute(), onMute: () => actions?.mute() };
+    : { muted: area.muted, available: area.kind === 'video', ...(area.kind === 'facebook' ? { reason: t('soundFacebook') } : {}), onUnmute: () => { actions?.unmute(); enableSceneSound(); }, onMute: () => { actions?.mute(); disableSceneSound(); } };
   const barSound = <BarSound {...sound} />;
   // «Поділитися» — іконка в підписі (п. 16): те саме вікно, що в «⋯»; адреса — сторінка країни поточної події.
   const share = useShareStream({ href: current?.href ?? null, place: mode === 'remote' ? (title ?? '') : ((playingHere ? ownCityOf(playing.source) : undefined) ?? current?.city?.name.uk ?? '') });

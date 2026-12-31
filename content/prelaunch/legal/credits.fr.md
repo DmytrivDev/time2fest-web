@@ -16,6 +16,10 @@ La vidéo de la page d’accueil est un montage Time2Fest réalisé à partir de
 
 La température et le type de temps sur les scènes des pays reposent sur les données de [MET Norway](https://api.met.no/), l’Institut météorologique de Norvège, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Nous arrondissons la température et regroupons les types de temps dans une liste plus courte. Les données sont mises à jour environ une fois par heure. Lorsque MET Norway est indisponible, les données proviennent temporairement de [WeatherAPI.com](https://www.weatherapi.com/).
 
+## La musique sur les scènes {#music}
+
+Musique de Kevin MacLeod ([incompetech.com](https://incompetech.com)) : "Arroz Con Pollo", "Delightful D", "Disco Medusae", "Funky Chunk", "Happy Bee - Surf", "Montauk Point", "Neon Laser Horizon", "Newer Wave", "Paradise Found", "Raving Energy", "Realizer", "Upbeat Forever", "Wepa". Licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Volume et durée ajustés.
+
 ## Nos vidéos sur les réseaux sociaux {#social}
 
 Les vidéos de Time2Fest sur les réseaux sociaux utilisent des extraits, des photos et de la musique des auteurs de ce tableau. Nous les avons coupés et montés. Nos vidéos avec des extraits CC BY-SA sont partagées sous licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

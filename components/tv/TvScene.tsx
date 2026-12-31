@@ -14,7 +14,8 @@ import { Countdown } from '@/components/primitives/Countdown';
 import { Flag } from '@/components/primitives/Flag';
 import { Icon } from '@/components/primitives/Icon';
 import { Fireworks } from '@/components/player/Fireworks';
-import { midnightPhase } from '@/components/player/SceneMidnight';
+import { midnightPhase, useMidnightSound } from '@/components/player/SceneMidnight';
+import { sceneMusicState, useSceneMusic } from '@/lib/scene/sceneMusic';
 import { PostcardArt } from '@/components/stamp/StampArt';
 import { useReducedMotion } from '@/lib/a11y/reducedMotion';
 import { arrivedYear } from '@time2fest/rules/time';
@@ -62,9 +63,11 @@ export interface TvSceneProps {
   broadcastOf?: { iso: string; zoneId: string; cityId?: string };
   /** Трансляція вже є, але з'явиться за 30 хв до півночі: підпис «Трансляція очікується». */
   held?: boolean;
+  /** Музика по колу й куранти в останні 12 с (режим вечірки; кнопка «Звук» у колонці праворуч). */
+  music?: boolean;
 }
 
-export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, broadcastOf, held = false }: TvSceneProps) {
+export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, variant = 'no-stream', className, art, broadcastOf, held = false, music = false }: TvSceneProps) {
   const t = useTranslations('player.scene');
   const tTv = useTranslations('tv');
   const locale = useLocale();
@@ -76,6 +79,8 @@ export function TvScene({ country, cityName, midnightMs, offsetMinutes = 0, vari
   const now = useNow({ granularity: 'second' });
   const reduced = useReducedMotion();
   const phase = midnightPhase(midnightMs, now);
+  useMidnightSound(midnightMs, phase, !music);
+  useSceneMusic(music ? sceneMusicState(phase) : 'off');
   const celebrate = phase.kind === 'celebrate';
   const past = celebrate || phase.kind === 'after';
   // «6 д 19:37:41» удвічі довший за «19:37:41»: на весь екран — менший кегль, один рядок.

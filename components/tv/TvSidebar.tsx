@@ -18,6 +18,7 @@ import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState, type Ref } from 'react';
 import { HowToCard } from '@/components/live/HowToCard';
+import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/sceneAudio';
 import { Button } from '@/components/primitives/Button';
 import { cn } from '@/components/primitives/cn';
 import { Countdown } from '@/components/primitives/Countdown';
@@ -195,7 +196,19 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
   const playingId = player?.selection && player.selection.kind !== 'countdown-scene' ? player.selection.source.id : null;
 
   const hasVideo = !!player?.videoId;
-  const muted = player?.muted ?? true;
+  // Без відео на екрані наша сцена: та сама кнопка керує її музикою й курантами (власник 2026-12-31).
+  const sceneSound = useSceneSound();
+  const onScene = !hasVideo && !player?.facebookUrl && player?.selection?.kind !== 'facebook-consent' && mode !== 'loading' && !!current;
+  const muted = onScene ? !sceneSound : (player?.muted ?? true);
+  const toggleSound = () => {
+    if (muted) {
+      if (hasVideo) actions?.unmute();
+      enableSceneSound();
+    } else {
+      if (hasVideo) actions?.mute();
+      disableSceneSound();
+    }
+  };
   const sinceMidnight = now - midnightMs;
   const lastMinute = mode === 'moment' && sinceMidnight >= LAST_MINUTE_FROM && sinceMidnight < HANDOVER_AFTER;
   const city = focus?.city?.name.uk ?? focus?.country?.name.uk ?? '';
@@ -336,7 +349,7 @@ export function TvSidebar({ online: onlineProp, onFullscreen, panel = 'tabs', on
             ) : null}
           </>
         )}
-        <TvControlBar muted={muted} available={hasVideo} onToggleSound={() => (muted ? actions?.unmute() : actions?.mute())} onFullscreen={onFullscreen} />
+        <TvControlBar muted={muted} available={hasVideo || onScene} onToggleSound={toggleSound} onFullscreen={onFullscreen} />
       </div>
     </aside>
   );

@@ -16,6 +16,10 @@ The video on the home page is a Time2Fest edit of the shots by the authors liste
 
 The temperature and weather type on the country scenes are based on data from [MET Norway](https://api.met.no/), the Norwegian Meteorological Institute, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We round the temperature and group the weather types into a shorter list. The data is updated about once an hour. When MET Norway is unavailable, the data temporarily comes from [WeatherAPI.com](https://www.weatherapi.com/).
 
+## Music on the scenes {#music}
+
+Music by Kevin MacLeod ([incompetech.com](https://incompetech.com)): "Arroz Con Pollo", "Delightful D", "Disco Medusae", "Funky Chunk", "Happy Bee - Surf", "Montauk Point", "Neon Laser Horizon", "Newer Wave", "Paradise Found", "Raving Energy", "Realizer", "Upbeat Forever", "Wepa". Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Volume and length adjusted.
+
 ## Our videos on social media {#social}
 
 Time2Fest videos on social media use clips, photos and music by the authors in this table. We trimmed and edited them. Our videos that include CC BY-SA video clips are shared under the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) licence.

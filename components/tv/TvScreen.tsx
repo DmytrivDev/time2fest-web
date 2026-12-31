@@ -95,6 +95,7 @@ export function PlayerFallback({
   const zone = getData().zonesById.get(current.event.zoneId);
   return (
     <TvScene
+      music
       country={current.country}
       cityName={eventTitle(current.city)}
       midnightMs={current.event.midnightMs}

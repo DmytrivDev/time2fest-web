@@ -16,6 +16,10 @@
 
 Температура й тип погоди на сценах країн - за даними [MET Norway](https://api.met.no/), Норвезького метеорологічного інституту, ліцензія [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ми округлюємо температуру й об’єднуємо типи погоди в коротший список. Дані оновлюємо приблизно раз на годину. Коли MET Norway недоступний, дані тимчасово надає [WeatherAPI.com](https://www.weatherapi.com/).
 
+## Музика на сценах {#music}
+
+Музика: Kevin MacLeod ([incompetech.com](https://incompetech.com)): "Arroz Con Pollo", "Delightful D", "Disco Medusae", "Funky Chunk", "Happy Bee - Surf", "Montauk Point", "Neon Laser Horizon", "Newer Wave", "Paradise Found", "Raving Energy", "Realizer", "Upbeat Forever", "Wepa". Ліцензія [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Гучність вирівняно, тишу на початку й у кінці обрізано.
+
 ## Наші відео в соцмережах {#social}
 
 У роликах Time2Fest у соцмережах є кадри, фото й музика авторів із цієї таблиці. Ми їх обрізали й змонтували. Ролики з відеокліпами за ліцензією CC BY-SA поширюємо за ліцензією [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
