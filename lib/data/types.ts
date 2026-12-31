@@ -79,6 +79,8 @@ export interface Event {
 /** Подія після завантаження: `midnightUtc` розібрано один раз (`Date.parse`). */
 export interface ScheduledEvent extends Event {
   midnightMs: Ms;
+  /** Власник поставив країну на головну вручну (поправка `isMainCelebration: true`, 2026-12-31): вона перша у своїй півночі. */
+  pinned?: true;
 }
 
 export interface EventRuntime extends ScheduledEvent {

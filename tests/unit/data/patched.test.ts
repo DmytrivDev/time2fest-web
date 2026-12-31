@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDataset } from '@/lib/data/build';
 import { withEventPatches } from '@/lib/data/patched';
+import { currentAirEvent } from '@/lib/engine/currentAirEvent';
 import { LONDON_MIDNIGHT, MIN, miniSchedule, PARIS_MIDNIGHT } from '../fixtures/data';
 
 const { schedule, countries, streams } = miniSchedule();
@@ -65,5 +66,18 @@ describe('scheduleNow (підказка графіка головної) іде 
     // Без поправки — як і раніше.
     const own = data.eventsById.get('evt_paris_2027')!;
     expect(scheduleNow(withEventPatches(data, undefined), schedule, own)).toEqual(scheduleNow(data, schedule, own));
+  });
+});
+
+describe('withEventPatches: країну поставлено на головну вручну', () => {
+  const patches = { evt_berlin_2027: { isMainCelebration: true } };
+  it('подія отримує `pinned`, момент не змінюється, ефір бере її першою у своїй півночі', () => {
+    const patched = withEventPatches(data, patches);
+    expect(patched.eventsById.get('evt_berlin_2027')).toMatchObject({ pinned: true, isMainCelebration: true, midnightMs: PARIS_MIDNIGHT });
+    const at = PARIS_MIDNIGHT - 10 * MIN;
+    expect(currentAirEvent(at, data, new Map()).event!.id).toBe('evt_paris_2027');
+    expect(currentAirEvent(at, patched, new Map()).event!.id).toBe('evt_berlin_2027');
+    expect(currentAirEvent(at, patched, patched.chainsByEventId).event!.id).toBe('evt_berlin_2027');
+    expect(withEventPatches(data, { ...patches })).toBe(patched);
   });
 });

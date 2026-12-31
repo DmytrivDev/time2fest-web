@@ -20,7 +20,7 @@ import { useSchedule } from '@/lib/api/hooks/auth';
 import { useLiveData } from '@/lib/api/hooks/live';
 import { usePhone } from '@/lib/hooks/useMedia';
 import type { StreamRowData } from '@/lib/live/countryData';
-import { onAirRows, onAirScenes, wallOrder, type OnAirRow, type OnAirTab } from '@/lib/live/onAir';
+import { onAirRows, onAirScenes, type OnAirRow, type OnAirTab } from '@/lib/live/onAir';
 import { windowThumb } from '@/lib/live/thumb';
 import { useNow } from '@/lib/time/TimeProvider';
 import { EventFilter, type EventFilterValue } from './EventFilter';
@@ -71,7 +71,7 @@ export function OnAirNow({ pending = false, airEventId, scheduleLocked = false, 
   const mineOnly = filter === 'mine' && !scheduleLocked;
   // Поки попереду є хоч одна північ (власник 2026-12-30).
   const ahead = useMemo(() => [...data.eventsById.values()].some((e) => e.midnightMs > now), [data, now]);
-  const rows = wallOrder(data, mineOnly ? all.filter(mine) : all, now);
+  const rows = mineOnly ? all.filter(mine) : all;
   const shownScenes = (mineOnly ? scenes.filter(mine) : scenes).slice(0, SCENES_MAX);
   const [big, ...rest] = rows;
   const small = rest.slice(0, smallCount(rest.length));

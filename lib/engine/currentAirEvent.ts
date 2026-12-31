@@ -96,6 +96,8 @@ function better(
   countries: AirSchedule['countriesByIso'],
   faceId: string | null,
 ): boolean {
+  // Країна, яку власник поставив на головну вручну (2026-12-31), - перед усіма у своїй півночі.
+  if (!!a.event.pinned !== !!b.event.pinned) return !!a.event.pinned;
   // Святкування одного з шести головних місць уже йде — воно (`lib/live/headline`).
   if (a.lead !== b.lead) return a.lead;
   // Придатне джерело — перше; далі обличчя поясу (назва й сцена поясу, `zoneRepresentative`); далі очікуване джерело.

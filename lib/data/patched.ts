@@ -5,13 +5,16 @@
  *   споживачі `useMemo(…, [])` і залежності ефектів не перераховуються).
  * - Інакше — новий `Dataset`, де виправлені події мають `midnightMs = moment` і `midnightUtc` у тому самому форматі ISO,
  *   а `eventsById` і `eventsBySlot` перебудовано тим самим правилом, що й `buildDataset` (`lib/data/build.ts`).
+ * - `isMainCelebration: true` у поправці - країну поставлено на головну вручну (`tsx server/src/cli/air.ts`): подія отримує
+ *   `pinned`, і ефір бере її першою у своїй півночі. `false` на сайт не впливає.
  * - Той самий набір моментів (новий знімок з іншими змінами) — той самий результат: кеш за підписом моментів.
  */
 import type { Dataset, Ms, ScheduledEvent, SlotGroup } from './types';
 
-/** Поправка події зі знімка; тут важить лише `moment` (мс). */
+/** Поправка події зі знімка; тут важать `moment` (мс) і закріплення на головній. */
 export interface MomentPatch {
   moment?: number;
+  isMainCelebration?: boolean;
 }
 
 export type EventPatches = Readonly<Record<string, MomentPatch>>;
@@ -37,10 +40,18 @@ function effectiveMoments(data: Dataset, patches: EventPatches): [string, Ms][] 
   return out;
 }
 
-function patchDataset(data: Dataset, moments: ReadonlyMap<string, Ms>): Dataset {
+/** Події, які власник поставив на головну вручну. */
+function pinnedIds(data: Dataset, patches: EventPatches): string[] {
+  return Object.keys(patches)
+    .filter((id) => patches[id]?.isMainCelebration === true && data.eventsById.has(id))
+    .sort();
+}
+
+function patchDataset(data: Dataset, moments: ReadonlyMap<string, Ms>, pinned: ReadonlySet<string>): Dataset {
   const events = data.events.map((e): ScheduledEvent => {
     const moment = moments.get(e.id);
-    return moment === undefined ? e : { ...e, midnightMs: moment, midnightUtc: isoOf(moment) };
+    const moved = moment === undefined ? e : { ...e, midnightMs: moment, midnightUtc: isoOf(moment) };
+    return pinned.has(e.id) ? { ...moved, isMainCelebration: true, pinned: true } : moved;
   });
 
   // Те саме правило, що в `buildDataset`: група на кожен момент, перша подія задає `midnightUtc` і `zoneId`.
@@ -63,15 +74,16 @@ function patchDataset(data: Dataset, moments: ReadonlyMap<string, Ms>): Dataset 
   };
 }
 
-/** `data` з поправками моменту подій; без поправок `moment` — сам `data`. */
+/** `data` з поправками моменту й закріпленими подіями; без них — сам `data`. */
 export function withEventPatches(data: Dataset, patches: EventPatches | null | undefined): Dataset {
   if (!patches) return data;
   const moments = effectiveMoments(data, patches);
-  if (moments.length === 0) return data;
-  const sig = moments.map(([id, m]) => `${id}=${m}`).join('|');
+  const pinned = pinnedIds(data, patches);
+  if (moments.length === 0 && pinned.length === 0) return data;
+  const sig = [...moments.map(([id, m]) => `${id}=${m}`), ...pinned.map((id) => `${id}!`)].join('|');
   const hit = cache.get(data);
   if (hit?.sig === sig) return hit.result;
-  const result = patchDataset(data, new Map(moments));
+  const result = patchDataset(data, new Map(moments), new Set(pinned));
   cache.set(data, { sig, result });
   return result;
 }

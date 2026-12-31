@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Dataset, StreamSource } from '@/lib/data/types';
 import { getData } from '@/lib/data/load';
 import { nowNextItems } from '@/lib/live/homeData';
-import { onAirRows, onAirScenes, WALL_PICKS, wallOrder } from '@/lib/live/onAir';
+import { onAirRows, onAirScenes } from '@/lib/live/onAir';
 
 const data = getData();
 const now = data.zones[3]!.midnightMs + 1;
@@ -21,50 +21,20 @@ describe('onAirRows', () => {
     [a.id, [src('cam-a', 'webcam', 1000), src('tv-a', 'tv', 500)]],
     [b.id, [src('main-b', 'main', 1), src('tv-b', 'tv', 501, 'tv-a'), { ...src('off-b', 'main', 2), isLive: false }]],
   ]);
-  it('спершу святкування, далі телеканали, далі вебкамери; те саме відео - раз, вимкнене - ні', () => {
-    expect(onAirRows(live, now).map((r) => r.id)).toEqual(['main-b', 'tv-a', 'cam-a']);
+  it('спершу найближча північ (телеканал, вебкамера), далі наступна; те саме відео - раз, вимкнене - ні', () => {
+    expect(onAirRows(live, now).map((r) => r.id)).toEqual(['tv-a', 'cam-a', 'main-b']);
   });
-  it('головна трансляція ефіру стоїть першою', () => {
-    const two = withChains([[a.id, [src('main-a', 'main', 1)]], [b.id, [src('main-b', 'main', 1)]]]);
-    expect(onAirRows(two, now)[0]!.id).toBe('main-a');
-    expect(onAirRows(two, now, b.id)[0]!.id).toBe('main-b');
+  it('у межах однієї півночі: головна трансляція ефіру, святкування, телеканали, вебкамери', () => {
+    const slot = data.events.filter((e) => e.midnightMs === a.midnightMs).sort((x, y) => y.popularity - x.popularity);
+    const [x, y] = [slot[0]!, slot[1]!];
+    const set = withChains([[x.id, [src('main-x', 'main', 1), src('cam-x', 'webcam', 1000)]], [y.id, [src('main-y', 'main', 1), src('tv-y', 'tv', 500)]]]);
+    expect(onAirRows(set, now).map((r) => r.id)).toEqual(['main-x', 'main-y', 'tv-y', 'cam-x']);
+    expect(onAirRows(set, now, y.id).map((r) => r.id)).toEqual(['main-y', 'main-x', 'tv-y', 'cam-x']);
   });
-});
-
-describe('wallOrder', () => {
-  const start = data.zones[0]!.midnightMs - 3_600_000;
-  const of = (city: string) => data.events.find((e) => e.cityId === city)!;
-  const early = [...data.events].sort((x, y) => x.midnightMs - y.midnightMs).slice(0, 8);
-  const tv = (id: string): [string, StreamSource[]] => [id, [src(`tv-${id}`, 'tv', 500)]];
-  const cities = (set: Dataset, at: number) => wallOrder(set, onAirRows(set, at), at).map((r) => set.eventsById.get(r.eventId)!.cityId);
-  it('перший екран: найближча північ, далі Нью-Йорк, Лондон і Париж упереміш з найближчими; нічого не губить', () => {
-    const set = withChains([...early.map((e) => tv(e.id)), ...['new-york', 'london', 'paris', 'berlin', 'madrid'].map((c) => tv(of(c).id))]);
-    const got = cities(set, start);
-    expect(got[0]).toBe(early[0]!.cityId);
-    expect([got[1], got[3], got[5], got[7], got[9]]).toEqual(['new-york', 'london', 'paris', 'berlin', 'madrid']);
-    expect(new Set(got).size).toBe(13);
-  });
-  it('святкування лишаються першими; місто, де Новий рік уже настав, більше не висувається', () => {
-    const set = withChains([[early[7]!.id, [src('main-x', 'main', 1)]], ...early.slice(0, 3).map((e) => tv(e.id)), tv(of('paris').id), tv(of('new-york').id)]);
-    expect(cities(set, start)[0]).toBe(early[7]!.cityId);
-    expect(cities(set, start)[1]).toBe('new-york');
-    const got = cities(set, of('paris').midnightMs + 60_000);
-    expect(got.indexOf('new-york')).toBeLessThan(got.indexOf('paris'));
-  });
-  it('вебкамери, які вибрав власник, стоять перед телеканалами у його порядку, святкування - ще вище', () => {
-    const cam = (city: string, id: string): [string, StreamSource[]] => [of(city).id, [src(`tv-${city}`, 'tv', 500), src(id, 'webcam', 1000)]];
-    const set = withChains([cam('auckland', 'src_auckland_2'), cam('sydney', 'src_sydney_1'), cam('paris', 'src_paris_1'), [of('tokyo').id, [src('main-x', 'main', 1), src('tv-x', 'tv', 500)]]]);
-    const ids = (at: number) => wallOrder(set, onAirRows(set, at), at).map((r) => r.id);
-    expect(ids(start).slice(0, 4)).toEqual(['main-x', 'src_sydney_1', 'src_auckland_2', 'src_paris_1']);
-    expect(ids(start)).toHaveLength(8);
-    // Салют після півночі камера ще показує; коли місце вийшло з ефіру, його вікно бере наступна.
-    const auckland = of('auckland').midnightMs;
-    expect(ids(auckland + 60_000).slice(1, 4)).toEqual(['src_sydney_1', 'src_auckland_2', 'src_paris_1']);
-    expect(ids(auckland + 31 * 60_000).slice(1, 3)).toEqual(['src_sydney_1', 'src_paris_1']);
-  });
-  it('у списку вибраних немає повторів і вистачає на 12 вікон', () => {
-    expect(new Set(WALL_PICKS).size).toBe(WALL_PICKS.length);
-    expect(WALL_PICKS.length).toBeGreaterThanOrEqual(12);
+  it('хто вже зустрів, виходить зі списку через 5 хвилин після півночі', () => {
+    const at = (t: number) => onAirRows(live, t).map((r) => r.id);
+    expect(at(a.midnightMs + 4 * 60_000)[0]).toBe('tv-a');
+    expect(at(a.midnightMs + 5 * 60_000)).toEqual(['main-b', 'tv-b']);
   });
 });
 

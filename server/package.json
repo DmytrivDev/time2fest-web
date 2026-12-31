@@ -29,6 +29,7 @@
     "owner:create": "tsx src/cli/createOwner.ts",
     "realtime:config": "tsx src/cli/realtimeConfig.ts",
     "clock": "tsx src/cli/clock.ts",
+    "air": "tsx src/cli/air.ts",
     "live": "tsx src/cli/live.ts",
     "ops": "tsx src/cli/ops.ts",
     "streams": "tsx src/cli/streams.ts",
