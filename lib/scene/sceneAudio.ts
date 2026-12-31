@@ -110,6 +110,19 @@ function onFirstGesture(e: Event) {
 }
 if (typeof window !== 'undefined') for (const g of GESTURES) window.addEventListener(g, onFirstGesture, { capture: true, passive: true });
 
+/** Сторінку оновили посеред музики: якщо браузер дозволяє звук без нового жесту - вмикаємо, ні - чекаємо на жест. */
+export function resumeSceneSound(): void {
+  const a = audio();
+  if (!a || choice !== null || interacted) return;
+  const ready = () => {
+    if (a.state !== 'running' || choice !== null || interacted) return;
+    interacted = true;
+    emit();
+  };
+  if (a.state === 'running') ready();
+  else void a.resume().then(ready, () => {});
+}
+
 /** Для тестів: скинути стан жесту й вибору. */
 export function resetSceneSoundForTests(): void {
   interacted = false;

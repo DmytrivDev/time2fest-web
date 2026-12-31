@@ -51,6 +51,7 @@ import { useGuestStore } from '@/stores/guest';
 import { useCoralWindowOpen } from '@/lib/overlay/coral';
 import { useAnnounce } from '@/components/primitives/a11y/LiveAnnouncer';
 import { disableSceneSound, enableSceneSound, useSceneSound } from '@/lib/scene/sceneAudio';
+import { endSceneMusic } from '@/lib/scene/sceneMusic';
 import { CountdownScene } from './CountdownScene';
 import type { SceneSoundControl } from './SceneMidnight';
 import { eventKitScene, kitArt, kitSceneProps } from './KitArt';
@@ -415,6 +416,10 @@ export function PlayerBlock({
   const remote = mode === 'remote';
   const steady = remote && !!countdownMode && !hideActions;
   const sceneNoBar = FULL_SITE_BUILD && (scene || framed) && !steady;
+  const onVideo = area.kind === 'video' || area.kind === 'facebook';
+  useEffect(() => {
+    if (onVideo) endSceneMusic();
+  }, [onVideo]);
   const sceneSound = { on: sceneSoundOn, onToggle: sceneSoundOn ? disableSceneSound : enableSceneSound };
   // «Трансляція очікується» - теж наша сцена: музика грає, кнопка нею керує (2026-12-31). Звук відео вимкнули чи ввімкнули -
   // сцена, що стане на його місце, робить так само.

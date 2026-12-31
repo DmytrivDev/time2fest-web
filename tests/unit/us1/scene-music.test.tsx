@@ -1,10 +1,10 @@
-/** Музика сцени (власник 2026-12-31): коли грає, коли стихає, і що файли на місці. */
+/** Музика сцени (власник 2026-12-31): ефір за годинником, коли грає, коли стихає, і що файли на місці. */
 import { existsSync } from 'node:fs';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { midnightPhase } from '@/components/player/SceneMidnight';
 import { disableSceneSound, enableSceneSound, resetSceneSoundForTests, sceneSoundOn } from '@/lib/scene/sceneAudio';
-import { SCENE_TRACKS, sceneMusicState, useSceneMusic, type SceneMusicState } from '@/lib/scene/sceneMusic';
+import { MUSIC_SEGMENTS, musicFile, musicPosition, sceneMusicState, useSceneMusic, type SceneMusicState } from '@/lib/scene/sceneMusic';
 
 const M = Date.parse('2027-01-01T00:00:00Z');
 const at = (ms: number) => sceneMusicState(midnightPhase(M, M + ms));
@@ -19,79 +19,104 @@ describe('sceneMusicState', () => {
     expect(at(10_000)).toBe('fade');
     expect(at(41_000)).toBe('play');
   });
-  it('усі треки лежать у пакеті', () => {
-    for (const t of SCENE_TRACKS) expect(existsSync(`content/prelaunch/media/music/${t}.mp3`), t).toBe(true);
+});
+
+describe('ефір', () => {
+  it('місце в колі дає годинник, коло замикається', () => {
+    expect(musicPosition(0)).toEqual({ segment: 0, offset: 0 });
+    expect(musicPosition(25_000)).toEqual({ segment: 2, offset: 5 });
+    expect(musicPosition(MUSIC_SEGMENTS * 10_000 + 25_000)).toEqual({ segment: 2, offset: 5 });
+    expect(musicFile(MUSIC_SEGMENTS)).toBe('/media/music/000.mp3');
+  });
+  it('усі шматки лежать у пакеті', () => {
+    for (let i = 0; i < MUSIC_SEGMENTS; i++) expect(existsSync(`content/prelaunch${musicFile(i)}`), musicFile(i)).toBe(true);
   });
 });
 
 describe('useSceneMusic', () => {
   const ramps: number[] = [];
-  let paused = true;
-  const param = { value: 0, setTargetAtTime() {}, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime: (v: number) => void ramps.push(v) };
-  const node = (): unknown => ({ gain: param, threshold: {}, ratio: {}, connect: (n: unknown) => n });
+  const started: { at: number; offset: number }[] = [];
+  let live = 0;
+  const born = Date.now();
+  const param = { value: 0.2, cancelScheduledValues() {}, setValueAtTime() {}, linearRampToValueAtTime: (v: number) => void ramps.push(v) };
+  const node = (): unknown => ({ gain: { ...param }, threshold: {}, ratio: {}, connect: (n: unknown) => n });
   class Ctx {
-    currentTime = 0;
     sampleRate = 8;
     state = 'running';
     destination = {};
+    get currentTime() {
+      return (Date.now() - born) / 1_000;
+    }
     createGain = node;
     createDynamicsCompressor = node;
-    createMediaElementSource = node;
     createBuffer = () => ({ getChannelData: () => new Float32Array(16) });
-    decodeAudioData = () => Promise.reject(new Error('x'));
+    createBufferSource = () => {
+      const s = {
+        onended: null as null | (() => void),
+        connect: (n: unknown) => n,
+        start: (when: number, offset = 0) => {
+          live++;
+          started.push({ at: when, offset });
+        },
+        stop: () => void live--,
+      };
+      return s;
+    };
+    decodeAudioData = async () => ({});
     resume = () => Promise.resolve();
   }
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: born });
     sessionStorage.clear();
     resetSceneSoundForTests();
     ramps.length = 0;
+    started.length = 0;
     vi.stubGlobal('AudioContext', Ctx);
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, blob: async () => new Blob(['x']) })));
-    URL.createObjectURL = () => 'blob:x';
-    URL.revokeObjectURL = () => {};
-    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => void (paused = false));
-    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => void (paused = true));
-    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(() => paused);
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })));
   });
   afterEach(() => {
     vi.useRealTimers();
-    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
   const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-  it('кнопка вмикає й вимикає; перед відліком стихає; без сцени мовчить', async () => {
+  it('кнопка вмикає й вимикає; шматки йдуть встик; перед відліком стихає; без сцени мовчить', async () => {
     const h = renderHook(({ s }: { s: SceneMusicState }) => useSceneMusic(s), { initialProps: { s: 'play' as SceneMusicState } });
-    await wait(2_000);
-    expect(paused).toBe(true);
+    await wait(1_000);
+    expect(live).toBe(0);
     enableSceneSound();
     await wait(1_500);
-    expect(paused).toBe(false);
-    expect(ramps.at(-1)).toBeGreaterThan(0);
-    expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/^\/media\/music\/[a-z-]+\.mp3$/));
+    expect(started.length).toBeGreaterThanOrEqual(3);
+    expect(started[0]!.offset).toBeGreaterThan(0);
+    expect(started[2]!.at - started[1]!.at).toBeCloseTo(10, 3);
 
     disableSceneSound();
     expect(ramps.at(-1)).toBe(0);
-    await wait(700);
-    expect(paused).toBe(true);
+    await wait(600);
+    expect(live).toBe(0);
     enableSceneSound();
     await wait(1_500);
-    expect(paused).toBe(false);
+    expect(live).toBeGreaterThan(0);
 
     h.rerender({ s: 'fade' });
     await wait(3_000);
-    expect(ramps.at(-1)).toBe(0);
-    expect(paused).toBe(false);
+    expect(live).toBeGreaterThan(0);
     await wait(1_500);
-    expect(paused).toBe(true);
+    expect(live).toBe(0);
     h.rerender({ s: 'play' });
     await wait(1_500);
-    expect(paused).toBe(false);
+    expect(live).toBeGreaterThan(0);
+
+    // Інша вкладка браузера (комп'ютер): грає далі.
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    await wait(1_000);
+    expect(live).toBeGreaterThan(0);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
 
     h.unmount();
     await wait(700);
-    expect(paused).toBe(true);
+    expect(live).toBe(0);
   });
 
   it('вимкнули кнопкою - мовчить і після оновлення сторінки', () => {
