@@ -22,8 +22,9 @@ describe('placeSourceId: що грає вікно-місце кімнати', ()
   it('крім неї нічого немає - вона сама', () => {
     expect(placeSourceId(chain(late), NOW, 'main')).toBe('main');
   });
-  it('сцена лишається сценою, доки головна не пішла', () => {
-    expect(placeSourceId(chain(late, tv), NOW, 'scene:evt_new-york_2027')).toBe('scene:evt_new-york_2027');
+  it('місце, додане сценою: щойно є будь-яка трансляція - вона, інакше сцена (власник 2026-12-31)', () => {
+    expect(placeSourceId(chain(late), NOW, 'scene:evt_new-york_2027')).toBe('scene:evt_new-york_2027');
+    expect(placeSourceId(chain(late, tv), NOW, 'scene:evt_new-york_2027')).toBe('tv');
     expect(placeSourceId(chain(src('main', {}), tv), NOW, 'scene:evt_new-york_2027')).toBe('main');
   });
   it('трансляцію, з якою додали, прибрали - перша, що йде', () => {

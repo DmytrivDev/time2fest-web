@@ -10,29 +10,32 @@ const { schedule, countries, streams } = miniSchedule();
 const data = buildDataset(schedule, countries, streams);
 /** Лондон без живого святкування — звичайна передача ефіру. */
 const noLondon = new Map([...data.chainsByEventId].filter(([id]) => id !== 'evt_london_2027'));
+/** У Парижі йде трансляція: слот тримається 5 хв; без неї (лише відлік) - 1 хв (рішення 2026-12-31). */
+const parisLive = (map: ReadonlyMap<string, StreamChain>) => new Map([...map, ['evt_paris_2027', { eventId: 'evt_paris_2027', sources: [source('p1')] } as StreamChain]]);
 
 describe('currentAirEvent: слоти', () => {
   it('до першого слота — перший слот', () => {
     const air = currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, data.chainsByEventId);
     expect(air.slotMidnightUtc).toBe(new Date(PARIS_MIDNIGHT).toISOString().replace('.000Z', 'Z'));
     expect(air.event!.zoneId).toBe('utc+0100');
-    // через 5 хв, є в наступного трансляція чи ні (рішення 2026-12-31)
-    expect(air.handoverAt).toBe(PARIS_MIDNIGHT + 5 * MIN);
-    expect(currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, noLondon).handoverAt).toBe(PARIS_MIDNIGHT + 5 * MIN);
+    // лише відлік - через 1 хв; з трансляцією - через 5, є трансляція в наступного чи ні
+    expect(air.handoverAt).toBe(PARIS_MIDNIGHT + MIN);
+    expect(currentAirEvent(PARIS_MIDNIGHT - 3 * 60 * MIN, data, parisLive(noLondon)).handoverAt).toBe(PARIS_MIDNIGHT + 5 * MIN);
   });
 
-  it('головне місце наживо (Лондон): Париж до +5 хв, далі одразу Лондон', () => {
-    expect(currentAirEvent(PARIS_MIDNIGHT + 5 * MIN - 1, data, data.chainsByEventId).event!.zoneId).toBe('utc+0100');
-    expect(currentAirEvent(PARIS_MIDNIGHT + 5 * MIN, data, data.chainsByEventId).event!.id).toBe('evt_london_2027');
+  it('Париж із трансляцією - до +5 хв, далі одразу Лондон', () => {
+    const live = parisLive(data.chainsByEventId);
+    expect(currentAirEvent(PARIS_MIDNIGHT + 5 * MIN - 1, data, live).event!.zoneId).toBe('utc+0100');
+    expect(currentAirEvent(PARIS_MIDNIGHT + 5 * MIN, data, live).event!.id).toBe('evt_london_2027');
   });
 
-  it('слот живе до midnight + 5 хв і далі одразу переходить до наступного, навіть якщо до нього година', () => {
-    const last = currentAirEvent(PARIS_MIDNIGHT + 5 * MIN - 1, data, noLondon);
+  it('слот без трансляції живе до midnight + 1 хв і далі одразу переходить до наступного, навіть якщо до нього година', () => {
+    const last = currentAirEvent(PARIS_MIDNIGHT + MIN - 1, data, noLondon);
     expect(last.event!.zoneId).toBe('utc+0100');
-    const next = currentAirEvent(PARIS_MIDNIGHT + 5 * MIN, data, noLondon);
+    const next = currentAirEvent(PARIS_MIDNIGHT + MIN, data, noLondon);
     expect(next.event!.id).toBe('evt_london_2027');
-    expect(next.event!.status).toBe('soon'); // до півночі Лондона ще 55 хв
-    expect(next.event!.t).toBe(-55 * 60);
+    expect(next.event!.status).toBe('soon'); // до півночі Лондона ще 59 хв
+    expect(next.event!.t).toBe(-59 * 60);
   });
 
   it('nextEvent — подія наступного слота', () => {
