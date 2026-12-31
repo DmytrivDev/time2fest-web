@@ -428,6 +428,9 @@
   border-color: transparent;
   background: rgba(252, 226, 134, 0.14);
   color: var(--color-highlight);
+}
+/* Два рядки - лише широка кнопка панелі: `.sched` бере й шапка сторінки країни, там один рядок (власник 2026-12-31). */
+.sched[data-schedule-wide][aria-pressed='true'] {
   flex-direction: column;
   gap: 2px;
   padding-block: 9px;
