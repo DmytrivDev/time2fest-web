@@ -62,15 +62,15 @@ describe('PlayerBlock (broadcast): фази підпису', () => {
     expect(container.querySelector('[data-caption-year="2027"]')).not.toBeNull();
   });
 
-  it('+5 хв: замість року - відлік до наступної півночі й куди далі; на сцені так само (власник 2026-12-27)', () => {
+  it('+5 хв: замість року - ефір уже в наступної півночі, Прая (власник 2026-12-31)', () => {
     const before = renderAt(5 * MIN - 1_000);
     expect(before.container.querySelector('[data-caption-year="2027"]')).not.toBeNull();
     before.unmount();
     const { container } = renderAt(5 * MIN);
     expect(container.querySelector('[data-caption-year]')).toBeNull();
     expect(container.querySelector('[data-scene-year]')).toBeNull();
-    expect(timer(container)?.textContent).toMatch(/до наступної півночі\s*00:55:00/);
-    expect(row3(container)).toBe('Велика Британія зустріла Новий рік · далі: Кабо-Верде о 03:00');
+    expect(timer(container)?.textContent).toMatch(/до півночі\s*00:55:00/);
+    expect(row3(container)).toBe('Кабо-Верде · північ о 03:00 за вашим часом');
   });
 
   it('десктоп, головна: «Новий рік у …» за країною трансляції; немає форми - «Новий рік 2027» (власник 2026-12-27)', () => {
@@ -79,14 +79,6 @@ describe('PlayerBlock (broadcast): фази підпису', () => {
     withForm.unmount();
     const noForm = renderAt(60_000, { yearIn: () => undefined });
     expect(noForm.container.querySelector('[data-caption-year]')?.textContent).toMatch(/Новий рік\s*2027/);
-  });
-
-  it('+14 хв: «далі через 0:59», «Далі: Прая» (обличчя поясу — список власника), «Лишитися тут ›»', () => {
-    const { container } = renderAt(14 * MIN + 1_000);
-    expect(timer(container)?.textContent).toMatch(/далі через\s*0:59/);
-    expect(row3(container)).toBe('Далі: Прая');
-    expect(screen.getByRole('link', { name: /Лишитися тут/ })).toHaveAttribute('href', expect.stringMatching(/^\/country\/united-kingdom\/?\?e=evt_london_2027$/));
-    expect(screen.queryByRole('button', { name: /Обрати трансляцію/ })).toBeNull();
   });
 
   it('+15 хв: ефір у Праї (Кабо-Верде), сцена відліку на місці плеєра; звук — для курантів і салюту сцени (2026-11-11)', () => {
