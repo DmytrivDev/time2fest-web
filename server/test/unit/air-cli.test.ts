@@ -12,11 +12,13 @@ vi.mock('../../src/corrections/service', () => ({
 const { AIR_USAGE, runAir } = await import('../../src/cli/air');
 
 const events = [
-  { eventId: 'evt_suva', moment: 1 },
-  { eventId: 'evt_majuro', moment: 1 },
-  { eventId: 'evt_sydney', moment: 2 },
+  { eventId: 'evt_suva', moment: 1, countryIso: 'FJ', zoneId: 'z12' },
+  { eventId: 'evt_majuro', moment: 1, countryIso: 'MH', zoneId: 'z12' },
+  { eventId: 'evt_sydney', moment: 2, countryIso: 'AU', zoneId: 'z11' },
+  { eventId: 'evt_melbourne', moment: 2, countryIso: 'AU', zoneId: 'z11' },
+  { eventId: 'evt_noumea', moment: 2, countryIso: 'NC', zoneId: 'z11' },
 ];
-const pin = (eventId: string, version = 3) => ({ eventId, version, state: { isMainCelebration: true } });
+const pin = (eventId: string, version = 3, on = true) => ({ eventId, version, state: { isMainCelebration: on } });
 const run = async (argv: string[], patches: ReturnType<typeof pin>[] = []) => {
   saved.calls.length = 0;
   const lines: string[] = [];
@@ -35,6 +37,13 @@ describe('air', () => {
   it('clear takes all pins off; nothing pinned → nothing saved', async () => {
     expect((await run(['clear'], [pin('evt_suva'), pin('evt_sydney')])).calls).toHaveLength(1);
     expect((await run(['clear'])).calls).toHaveLength(0);
+  });
+  it('the usual main event of the country goes back together with the pin', async () => {
+    const stored = [pin('evt_melbourne'), pin('evt_sydney', 3, false)];
+    const back = { evt_melbourne: { isMainCelebration: null }, evt_sydney: { isMainCelebration: null } };
+    expect((await run(['clear'], stored)).calls).toMatchObject([{ changes: back }]);
+    expect((await run(['pin', 'evt_noumea'], stored)).calls).toMatchObject([{ changes: { ...back, evt_noumea: { isMainCelebration: true } } }]);
+    expect((await run(['pin', 'evt_melbourne'], stored)).calls).toMatchObject([{ changes: { evt_melbourne: { isMainCelebration: true } } }]);
   });
   it('refuses an unknown event and a wrong command', async () => {
     expect(await run(['pin', 'evt_nowhere'])).toMatchObject({ code: 2, calls: [] });

@@ -15,7 +15,7 @@ import { saveCorrection, type CorrectionActor, type CorrectionDeps } from '../co
 const OPERATOR: CorrectionActor = { kind: 'system', id: 'operator', label: 'оператор' };
 export const AIR_USAGE = 'usage: air pin <eventId> | clear | status';
 
-type Reader = { allEvents(): Promise<{ eventId: string; moment: number }[]>; allPatches(): Promise<{ eventId: string; version: number; state: { isMainCelebration: boolean | null } }[]> };
+type Reader = { allEvents(): Promise<{ eventId: string; moment: number; countryIso: string; zoneId: string }[]>; allPatches(): Promise<{ eventId: string; version: number; state: { isMainCelebration: boolean | null } }[]> };
 
 export async function runAir(argv: readonly string[], deps: CorrectionDeps, reader: Reader, tx: unknown, out: (line: string) => void): Promise<number> {
   const [cmd, eventId] = argv;
@@ -34,9 +34,16 @@ export async function runAir(argv: readonly string[], deps: CorrectionDeps, read
     out('air: unknown event');
     return 2;
   }
-  const slot = new Set(events.filter((e) => e.moment === own?.moment).map((e) => e.eventId));
+  // A pin inside a country also leaves `false` on that country's usual main event: it goes back together with the pin.
+  const pair = (e: { countryIso: string; zoneId: string } | undefined) => (e ? `${e.countryIso}|${e.zoneId}` : '');
+  const byId = new Map(events.map((e) => [e.eventId, e]));
   const changes: Record<string, { isMainCelebration: true | null }> = {};
-  for (const id of pinned) if (id !== eventId && (cmd === 'clear' || slot.has(id))) changes[id] = { isMainCelebration: null };
+  for (const { eventId: id, state } of patches) {
+    if (id === eventId || state.isMainCelebration === null) continue;
+    const e = byId.get(id);
+    const release = cmd === 'clear' || (e?.moment === own?.moment && (state.isMainCelebration || pair(e) !== pair(own)));
+    if (release) changes[id] = { isMainCelebration: null };
+  }
   if (cmd === 'pin') changes[eventId as string] = { isMainCelebration: true };
   if (Object.keys(changes).length === 0) {
     out(JSON.stringify({ ok: true, changed: [] }));
