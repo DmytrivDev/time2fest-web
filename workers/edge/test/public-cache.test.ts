@@ -710,6 +710,26 @@ describe('live-like route: cache tag, no red button, 10-minute stale window (SPE
     expect(await res.text()).toBe(UNAVAILABLE_BODY);
   });
 
+  it('a purge while the origin is slow: the last good list is served, never 503; after 30 minutes 503; a new answer wins', async () => {
+    // Production has no SITE_BUCKET. At midnight the purge drops the tagged copy exactly when the origin is slowest.
+    const { getLive, origin, cache, clock } = live({ SITE_BUCKET: undefined });
+    const purge = () => {
+      for (const [url, e] of [...cache.entries]) if (new Headers(e.headers).has('cache-tag')) cache.entries.delete(url);
+    };
+    await getLive();
+    purge();
+    origin.respond = async () => new Response('tunnel error', { status: 530 });
+    clock.t = T0 + 1800 * S;
+    expectHeaders(await getLive(), 'cache', 1);
+    origin.respond = async () => json(chains(2));
+    expectHeaders(await getLive(), 'origin', 2);
+    purge();
+    origin.respond = async () => new Response('tunnel error', { status: 530 });
+    expectHeaders(await getLive(), 'cache', 2);
+    clock.t += 1801 * S;
+    expect((await getLive()).status).toBe(503);
+  });
+
   it('a row without a red button never reads one, even when a site button is present', async () => {
     const { getLive, bucket } = live();
     bucket.objects.set(`${PREFIX}${SITE_R2_KEYS.redButton}`, JSON.stringify(snapshot(9, { outage: 'technical' })));

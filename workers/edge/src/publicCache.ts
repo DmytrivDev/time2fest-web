@@ -68,6 +68,16 @@ const R2_READ_BUDGET_MS = 1_000;
 /** The only client headers a shared public answer's origin request carries; `proxy()` adds its own on top. */
 const FORWARDED_HEADERS = ['accept', 'user-agent', 'cf-connecting-ip'] as const;
 
+/**
+ * Last good answer kept beside the normal cache copy, by route key → its oldest age served, ms. It has no purge tag:
+ * a purge at midnight (many streams change at once) removes the normal copy exactly when the origin is slowest, and
+ * without this copy a visitor would get 503 and an empty scene (production has no R2 copy; seen 2026-12-31 23:00).
+ * Served only when the origin failed and R2 has nothing.
+ */
+const LAST_GOOD_MS: Readonly<Record<string, number>> = { 'live-chains': 1_800_000 };
+/** Client params never reach a cache key unless allow-listed, so no request can name this one. */
+const lastGoodKey = (key: Request): Request => new Request(`${key.url}${key.url.includes('?') ? '&' : '?'}t2f-last-good=1`, { method: 'GET' });
+
 /** Background refreshes of this isolate by route key: when each started (one at a time per route; a lost one expires). */
 const refreshing = new Map<string, number>();
 /** A refresh older than this is lost (its request ended early) and no longer blocks the next one. */
@@ -137,6 +147,11 @@ export async function servePublic(
   // 4. R2 copy, then the existing 503 (AC-28, AC-29). A copy past fresh + stale was already refused above.
   const r2 = await readR2(env, route, deps.now());
   if (r2) return answer(JSON.stringify(r2), String(r2.version), 'r2');
+
+  // 5. The last good answer of this data centre, outside the purge.
+  const keep = LAST_GOOD_MS[route.key];
+  const last = keep !== undefined && deps.cache ? await readCopy(deps.cache, lastGoodKey(key), deps.now()) : null;
+  if (last && keep !== undefined && last.age <= keep) return answer(last.body, last.version, 'cache');
   return unavailable();
 }
 
@@ -238,18 +253,27 @@ async function askOrigin(
  * tagged with the route's purge tag, never with `Set-Cookie`.
  */
 function store(deps: EdgeDeps, key: Request, route: PublicRoute, state: PublicBody): Promise<void> {
-  if (!deps.cache) return Promise.resolve();
-  const res = new Response(JSON.stringify(state), {
+  const cache = deps.cache;
+  if (!cache) return Promise.resolve();
+  const body = JSON.stringify(state);
+  const kept = {
+    'content-type': JSON_TYPE,
+    [CACHED_AT_HEADER]: String(Math.trunc(deps.now())),
+    [VERSION_HEADER]: String(state.version),
+  };
+  const res = new Response(body, {
     status: 200,
     headers: {
-      'content-type': JSON_TYPE,
+      ...kept,
       'cache-control': `public, s-maxage=${Math.ceil((route.freshMs + route.staleMs) / 1000)}`,
       'cache-tag': route.cacheTag,
-      [CACHED_AT_HEADER]: String(Math.trunc(deps.now())),
-      [VERSION_HEADER]: String(state.version),
     },
   });
-  return deps.cache.put(key, res);
+  const main = cache.put(key, res);
+  const keep = LAST_GOOD_MS[route.key];
+  if (keep === undefined) return main;
+  const last = new Response(body, { status: 200, headers: { ...kept, 'cache-control': `public, s-maxage=${Math.ceil(keep / 1000)}` } });
+  return Promise.all([main, cache.put(lastGoodKey(key), last).catch(() => undefined)]).then(() => undefined);
 }
 
 /** The stored copy with its age, or null when absent or unreadable. A copy "from the future" has age 0. */
