@@ -48,13 +48,14 @@ export const WALL_PICKS: readonly string[] = [
   'src_world_C3hW1VrwmNc', // Сеул, площа вокзалу
   'src_hong-kong_2027_tn07-5zWlug',
   'src_world_z_fY1pj1VBw', // Тайбей 101
-  'src_world_-Qi7IXhSScA', // Кейптаун
+  'src_world_N8ud1NZX50w', // Куала-Лумпур, вежі Петронас (власник 2026-12-31)
   'src_paris_1',
   'src_world_EEM7a3mHMR4', // Ватикан
   'src_world_Gd9d4q6WvUY', // Амстердам
   'src_dublin_1', // Темпл-Бар
   'src_rio-de-janeiro_2', // Копакабана
   'src_new-york_1', // Таймс-сквер
+  'src_world_-Qi7IXhSScA', // Кейптаун
   'src_world_i_zHnBgVPeQ', // Лас-Вегас
   'src_world_HKVZx5EdnIs', // Егер
   'src_world_WC3CkcTYCYY', // Клуж-Напока

@@ -1723,6 +1723,23 @@
      "lastChecked": "2026-12-25T17:34:09Z",
      "verified": false,
      "alwaysOn": true
+    },
+    {
+     "id": "src_world_N8ud1NZX50w",
+     "platform": "youtube",
+     "videoId": "N8ud1NZX50w",
+     "url": "https://www.youtube.com/watch?v=N8ud1NZX50w",
+     "kind": "webcam",
+     "title": {
+      "uk": "Куала-Лумпур · Вежі Петронас"
+     },
+     "order": 1000,
+     "status": "live",
+     "embeddable": true,
+     "isLive": true,
+     "lastChecked": "2026-12-31T08:24:00Z",
+     "verified": false,
+     "alwaysOn": true
     }
    ]
   },
