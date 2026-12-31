@@ -4,10 +4,12 @@
  * «Новорічний пас»: перелік переваг і ціна. Мовне дерево (передстартовий сайт, продаж відкрито — рішення власника 2026-12-02,
  * варіант А): «Оформити пас» відкриває прямо в блоці ту саму картку оформлення, що на `/pass/` (`PassBuy`: вхід у картці,
  * далі згоди й оплата на сторінці Creem), і друга кнопка — «Докладніше про пас». Сайт свята (`/before`) — як був: «продаж згодом».
+ * У кого пас уже є, той блока не бачить (рішення власника 2026-12-31).
  */
 import NextLink from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
+import { useHasPass } from '@/lib/api/hooks/auth';
 import { PassBuy } from '@/components/pass/PassBuy';
 import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/components/primitives/cn';
@@ -62,6 +64,8 @@ function SiteBuy({ site }: { site: PrefestSite }) {
 export function PassBlock() {
   const t = useTranslations('prefest.pass');
   const { site } = usePrefest();
+  const hasPass = useHasPass();
+  if (hasPass) return null;
   return (
     <section className={cn(s.sec, s.wrap)} id="pass" aria-labelledby="pass-h">
       <div className={p.pass}>

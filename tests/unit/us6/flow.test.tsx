@@ -11,6 +11,7 @@ import type { OfferEntry, Stamp } from '@/lib/data/types';
 import { airSlots } from '@/lib/engine/currentAirEvent';
 import { offerEligibility } from '@/lib/engine/offerEligibility';
 import { clearAllHandlers, emit } from '@/lib/events/bus';
+import { passportStamps } from '@/lib/api/hooks/passport';
 import { buildOfferContext } from '@/lib/offers/context';
 import { resetCookieFlow } from '@/lib/offers/cookieFlow';
 import { getOfferUi, installTypingTracking, resetOfferUi } from '@/lib/offers/uiState';
@@ -60,12 +61,15 @@ afterEach(() => {
 describe('контекст рушія пропозицій', () => {
   it('без штампів — контексту немає; з двома — останній штамп, наступна північ, оцінки ще не було', () => {
     expect(buildOfferContext()).toBeNull();
+    // На сторінці паспорт завжди слухає картка штампа.
+    const off = passportStamps.subscribe(() => undefined);
     giveStamps(s1, s2);
     const ctx = buildOfferContext()!;
     expect(ctx.lastEvent?.id).toBe(s2.id);
     expect(ctx.nextEvent?.id).toBe(s3.id);
     expect(ctx.rate).toBe('none');
     expect(ctx.hasPass).toBe(false);
+    off();
   });
 
   it('правила часу: не раніше +5 хв, не пізніше −10 хв до наступної, після оцінки', () => {
@@ -80,6 +84,23 @@ describe('контекст рушія пропозицій', () => {
     expect(at(s2.midnightMs + 6 * MIN).show).toBe('pass-offer');
     useGuestStore.getState().dismissStamps([s2.id]);
     expect(at(s2.midnightMs + 6 * MIN).show).toBe('pass-offer');
+  });
+
+  it('штампи - з паспорта (сервер), а не зі сховища гостя: на справжньому сайті `guest.stamps` порожнє (31.12.2026)', () => {
+    const spy = vi.spyOn(passportStamps, 'getSnapshot').mockReturnValue({ data: [stampOf(s1.id, s1.countryIso), stampOf(s2.id, s2.countryIso)] } as never);
+    expect(useGuestStore.getState().stamps).toHaveLength(0);
+    const now = s2.midnightMs + 6 * MIN;
+    expect(offerEligibility(now, buildOfferContext(now)!).show).toBe('pass-offer');
+    spy.mockRestore();
+  });
+
+  it('повернувся через кілька північей: пропозиція є, але не в перші 5 хв і не за 10 хв до чужої півночі', () => {
+    giveStamps(s1, s2);
+    const at = (t: number) => offerEligibility(t, buildOfferContext(t)!);
+    const s4 = slots[4]!.midnightMs;
+    expect(at(s4 - 9 * MIN).blockedBy).toContain('too-late');
+    expect(at(s4 + 4 * MIN).blockedBy).toContain('too-late');
+    expect(at(s4 + 6 * MIN).show).toBe('pass-offer');
   });
 
   it('є пас — пропозицій немає', () => {

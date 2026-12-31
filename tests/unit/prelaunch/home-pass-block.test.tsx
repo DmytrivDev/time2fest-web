@@ -16,6 +16,7 @@ import { TimeProvider } from '@/lib/time/TimeProvider';
 import { PassBlock } from '@/components/prefest/PassBlock';
 import { useAuthStore } from '@/stores/auth';
 import { usePassStore } from '@/stores/pass';
+import { grantTestPass } from '@/tests/unit/_support/pass';
 
 // Передстартова збірка підміняє `@/lib/pass/buyLinks` (`resolveAlias`): тут так само.
 vi.mock('@/lib/pass/buyLinks', async () => await import('@/lib/prelaunch/noApi/passBuyLinks'));
@@ -52,6 +53,12 @@ describe('блок паса на головній передстартового
     expect(block.textContent).not.toMatch(/згодом/);
     expect(block.textContent).toContain('Пас продає Creem — наш офіційний продавець (merchant of record)');
     expect(block.textContent).not.toMatch(/реселер/);
+  });
+
+  it('у кого пас уже є, той блока не бачить (власник 31.12.2026)', () => {
+    grantTestPass();
+    const { container } = renderBlock();
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('«Оформити пас» відкриває в блоці картку оформлення сторінки паса — з першого кроку, входу', () => {
