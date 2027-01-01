@@ -15,7 +15,7 @@ import type { RightsDb } from '../../src/rights/ports';
 import { createLetters } from '../../src/survey/letters';
 import { claimedOf, peopleOf, readAnswers, stopMail } from '../../src/survey/store';
 import { createSurveySubjectData } from '../../src/survey/subjectData';
-import { buildAuthHarness, freshIp, type AuthHarness } from '../support/authClient';
+import { buildAuthHarness, CookieJar, freshIp, signIn, type AuthHarness } from '../support/authClient';
 import { ownRedis } from './helpers';
 
 const redis = ownRedis();
@@ -24,8 +24,12 @@ const ids: string[] = [];
 let pool: pg.Pool;
 let h: AuthHarness;
 let db: RightsDb;
-/** Who the next calls are signed in as; the session itself is tested by the auth suites. */
-let signedIn: string | null = null;
+/** The cookies of the next calls: a real code sign-in, or nobody. */
+let jar: CookieJar | undefined;
+const login = async (email: string) => {
+  jar = new CookieJar();
+  expect((await signIn(h, redis as never, jar, email)).status).toBe(200);
+};
 
 async function account(stamps: number, pass?: 'purchase' | 'gift'): Promise<{ id: string; email: string }> {
   const id = randomUUID();
@@ -47,7 +51,7 @@ async function account(stamps: number, pass?: 'purchase' | 'gift'): Promise<{ id
 }
 
 type Out = { ok: boolean; value?: Record<string, unknown>; error?: { code: string; reason?: string } };
-const post = async (path: string, body: unknown): Promise<Out> => (await (await h.call(path, { method: 'POST', body, ip: freshIp() })).json()) as Out;
+const post = async (path: string, body: unknown): Promise<Out> => (await (await h.call(path, { method: 'POST', body, ip: freshIp(), ...(jar ? { jar } : {}) })).json()) as Out;
 const LINK: SurveyFrom = { pass: false, stamps: '0' };
 const open = (from: unknown = LINK) => post('/api/survey/open', { from });
 const wish = `Дякую! ${run}`;
@@ -60,7 +64,6 @@ beforeAll(async () => {
   pool = new pg.Pool({ connectionString: process.env.DATABASE_URI, max: 2 });
   h = await buildAuthHarness(redis as never);
   db = await rightsDbOf(h.deps);
-  h.deps.subjects = { resolve: async () => (signedIn === null ? null : { id: signedIn, kind: 'account' }) } as never;
 });
 
 afterAll(async () => {
@@ -80,15 +83,15 @@ describe('survey', () => {
     const buyer = await account(3, 'purchase');
     const quiet = await account(1);
     const gifted = await account(0, 'gift');
-    signedIn = gifted.id;
+    await login(gifted.email);
     expect((await open()).value).toMatchObject({ group: 'active' });
-    signedIn = quiet.id;
+    await login(quiet.email);
     expect((await open()).value).toMatchObject({ group: 'quiet' });
     await send();
     expect((await mine(quiet.email))[0]!.answers).toMatchObject({ reasons: ['time'], passWorth: null });
 
     // The account decides, whatever the link says.
-    signedIn = buyer.id;
+    await login(buyer.email);
     expect(await open()).toEqual({ ok: true, value: { group: 'pass', account: true, answered: false } });
     expect(await send()).toEqual({ ok: true, value: { saved: true } });
     expect(await mine(buyer.email)).toEqual([
@@ -113,13 +116,13 @@ describe('survey', () => {
 
   it('an anonymous answer keeps the pass and the band of stamps and names nobody', async () => {
     const buyer = await account(7, 'purchase');
-    signedIn = buyer.id;
+    await login(buyer.email);
     await send();
     expect(await mine(buyer.email)).toHaveLength(1);
     await pool.query(`DELETE FROM survey_answers WHERE subject <> $1 AND answers->>'wish' = $2`, [buyer.id, wish]);
     expect(await send(full, true)).toEqual({ ok: true, value: { saved: true } });
     expect(await mine(buyer.email)).toEqual([]);
-    signedIn = null;
+    jar = undefined;
     expect((await open({ pass: false, stamps: '1' })).value).toEqual({ group: 'quiet', account: false, answered: false });
     // Without an account the answer is anonymous whatever the request says.
     await send(full, false, { pass: false, stamps: '1' });
@@ -143,7 +146,7 @@ describe('survey', () => {
   });
 
   it('refuses an unknown band, an empty answer, a wrong rating and a late one', async () => {
-    signedIn = null;
+    jar = undefined;
     expect((await open({ pass: true, stamps: '40' })).error?.code).toBe('validation');
     expect((await send({ ratings: {}, missing: [], missingOther: ' ', reasons: [], passWorth: null, wish: '' })).error?.code).toBe('validation');
     expect((await send({ ...full, ratings: { ease: 6 } })).error?.code).toBe('validation');
