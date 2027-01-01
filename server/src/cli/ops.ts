@@ -505,7 +505,7 @@ async function lettersOf(deps: Deps): Promise<OpsCliPorts['letters']> {
       key: surveyKeyOfEnv(vars, deps.env.class),
       ownerId: ownerIdOf(deps.env) ?? null,
       async cityOf() {
-        const cat = await catalogViewOf(deps, Date.now());
+        const cat = await catalogViewOf(deps, deps.clock.now());
         const ids = new Map(cat.stored.events.map((e) => [String(e.eventId), String(e.cityId)]));
         return (eventId, locale) => {
           const id = ids.get(eventId);
@@ -513,7 +513,7 @@ async function lettersOf(deps: Deps): Promise<OpsCliPorts['letters']> {
         };
       },
       pause: () => new Promise((resolve) => setTimeout(resolve, 600)),
-      now: Date.now,
+      now: () => deps.clock.now(),
     }),
     stop: async (email, now) => stopMail(await rightsDbOf(deps), email, now),
   };
