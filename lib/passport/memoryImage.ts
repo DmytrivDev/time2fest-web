@@ -38,12 +38,17 @@ function asset(file: string, mime: string): Promise<string> {
   return p;
 }
 
-const face = (src: string, range = '') => `@font-face{font-family:Manrope;src:url(${src});font-weight:200 800${range}}`;
 const CYRILLIC = ';unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
-/** SVG у `<img>` не бачить шрифтів сторінки, тому Manrope вбудовано. */
+const WEIGHTS = [600, 700, 800] as const;
+/**
+ * SVG у `<img>` не бачить шрифтів сторінки, тому Manrope вбудовано. Окремий файл на кожну товщину: змінний шрифт у картинці
+ * WebKit малює найтоншим (перевірено 2027-01-01).
+ */
 async function fontCss(): Promise<string> {
-  const [cyr, lat] = await Promise.all([asset('manrope-cyrillic.woff2', 'font/woff2'), asset('manrope-latin.woff2', 'font/woff2')]);
-  return face(cyr, CYRILLIC) + face(lat);
+  const faces = WEIGHTS.flatMap((w) =>
+    (['cyrillic', 'latin'] as const).map(async (set) => `@font-face{font-family:Manrope;src:url(${await asset(`manrope-${set}-${w}.woff2`, 'font/woff2')});font-weight:${w}${set === 'cyrillic' ? CYRILLIC : ''}}`),
+  );
+  return (await Promise.all(faces)).join('');
 }
 
 const SHORT: Readonly<Record<string, string>> = {
