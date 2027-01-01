@@ -21,14 +21,14 @@ import { PrefestFaqList } from '@/components/prefest/PrefestFaq';
 import { PREFEST } from '@/lib/site/status';
 import { usePassView } from './PassBuy';
 import { Faq, Hero, PASS_FAQ } from './PassPageParts';
-import { PassGiftsGuides, PassGiftsHero } from './PassGifts';
 import { PassPerksShowcase } from './PassPerks';
-import { PASS_AFTER } from '@/lib/pass/sale';
 import gap from '@/components/site/blockGap.module.css';
 import s from './pass.module.css';
 
 /* eslint-disable @typescript-eslint/no-require-imports -- гілка іншого статусу не йде в пакет: умову обчислює збирач */
 const Top = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).PassTop : null;
+// Після свята: герой із плакатом і гайди подарунків; у збірках звичайного продажу їх немає зовсім.
+const After = process.env.NEXT_PUBLIC_PASS_SALES === 'after' ? (require('@/components/pass/PassGifts') as typeof import('@/components/pass/PassGifts')) : null;
 const buyCardClass = process.env.NEXT_PUBLIC_PRELAUNCH === '1' ? (require('@/components/pass/PassSide.prefest') as typeof import('@/components/pass/PassSide.prefest')).buyCardClass : undefined;
 /* eslint-enable @typescript-eslint/no-require-imports */
 const SITE = PREFEST || FULL_SITE_BUILD;
@@ -51,7 +51,7 @@ export function PassPage({ children }: { children: ReactNode }) {
       {/* `/pass/#gift` (реклама, власник 22.12): перший екран подарунка замість героя. */}
       <GiftHero />
       {/* Після свята (власник 2027-01-01): приклад плаката й гайд кожного подарунка замість квитка й вітрини. */}
-      {PASS_AFTER ? <PassGiftsHero active={done} /> : <Hero active={done} priceLabel={PREFEST} ticket={PREFEST ? { brand: `TIME2FEST · ${SEASON_LABEL}`, seasonValue: SEASON_LABEL } : undefined} />}
+      {After ? <After.PassGiftsHero active={done} /> : <Hero active={done} priceLabel={PREFEST} ticket={PREFEST ? { brand: `TIME2FEST · ${SEASON_LABEL}`, seasonValue: SEASON_LABEL } : undefined} />}
       {/* `#buy`: «Отримати пас» з головної, реклами й посилань гортає до оформлення. */}
       <section
         id={SITE ? 'buy' : undefined}
@@ -62,7 +62,7 @@ export function PassPage({ children }: { children: ReactNode }) {
       >
         {children}
       </section>
-      {PASS_AFTER ? <PassGiftsGuides /> : <PassPerksShowcase />}
+      {After ? <After.PassGiftsGuides /> : <PassPerksShowcase />}
       {/* «Пас у подарунок» (SPEC-26, власник 2026-12-19): кроки й «Купити в подарунок». */}
       <GiftSection hero gift={gift} className={SITE ? gap.block : undefined} />
       {SITE ? (

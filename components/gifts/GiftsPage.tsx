@@ -90,11 +90,13 @@ function Frame({ children }: { children: ReactNode }) {
 }
 
 export function GiftsPage() {
+  const t = useTranslations('myGifts');
   const { session } = useSession();
   const { ready } = useMemoryRows();
   if (!ready || !session)
     return (
       <Frame>
+        <h1 className="sr-only">{t('pass.open')}</h1>
         <div className={s.wait} aria-busy="true">
           <Skeleton variant="block" className={s.skeleton} />
         </div>
