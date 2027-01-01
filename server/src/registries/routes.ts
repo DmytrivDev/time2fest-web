@@ -35,6 +35,7 @@ import { stampRoutes } from '../endpoints/stamps';
 import { streamerRoutes } from '../endpoints/streamers';
 import { supportContactRoute } from '../endpoints/supportContact';
 import { timeRoute } from '../endpoints/time';
+import { surveyRoutes } from '../endpoints/survey';
 import { unsubscribeRoutes } from '../endpoints/unsubscribe';
 import type { RouteRow } from '../endpoints/types';
 import { youtubePushRoutes } from '../endpoints/youtubePush';
@@ -72,6 +73,7 @@ export const routeRegistry: readonly RouteRow[] = [
   ...stampRoutes,
   ...streamerRoutes,
   supportContactRoute,
+  ...surveyRoutes,
   timeRoute,
   ...unsubscribeRoutes,
   ...youtubePushRoutes,

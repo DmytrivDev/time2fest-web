@@ -45,6 +45,7 @@ The rest of this policy describes all the data the site processes: what already 
 | Streamer Pass application: your name, email address, channel name and link, the time, the language and which ad brought you | when you apply for a Streamer Pass | no |
 | Reports you send, and bans | when you report or are banned | no |
 | Passport stamps, “path”, ratings, schedule, notifications, settings | when you use these features | the “path” of Pass holders is public; the rest is private |
+| Answers to the survey after the celebration | when you send them from the link in our email | no |
 | Presence signals | while a country’s room is open around its midnight, to give a stamp | no, temporary |
 | Orders: product, price, email, status, refund status | when you buy | no |
 | Purchase consent record (18+, immediate delivery, text version, date and time) | when you tick the boxes before payment | no; kept with the order record |
@@ -82,7 +83,8 @@ If you choose “Continue with Google”, we ask Google only for basic sign-in p
 | Running the site, the chat, accounts, stamps, schedule and notifications | performance of a contract, Art. 6(1)(b) |
 | Selling and delivering the Pass, handling refunds | performance of a contract, Art. 6(1)(b) |
 | Reminder emails before midnight (off by default; you turn them on and can turn them off or unsubscribe with one click) | performance of a contract, Art. 6(1)(b) |
-| An email to account holders about the results of the celebration and gifts (rare; you can unsubscribe by replying to it) | legitimate interests, Art. 6(1)(f) |
+| An email to account holders about the results of the celebration, gifts or a survey (rare; you can unsubscribe by replying to it) | legitimate interests, Art. 6(1)(f) |
+| The survey after the celebration: what to improve | legitimate interests, Art. 6(1)(f): making the site better |
 | Translating chat messages (a Pass feature) | performance of a contract, Art. 6(1)(b) |
 | Checking a Streamer Pass application and replying to it by email | steps at your request before a contract, Art. 6(1)(b) |
 | Moderating the chat and nicknames (including with AI), reports, bans, rate limits, preventing fraud and abuse | legitimate interests, Art. 6(1)(f) |
@@ -132,6 +134,7 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Server logs | 14 days |
 | Guest session without activity | deleted no later than 13 months after the last activity |
 | Account data: email, nickname, stamps, schedule, settings, notifications | until you delete your account |
+| Survey answers and records of the emails sent | until you delete your account |
 | Streamer channel: name, link, picture | until you remove them or delete your account |
 | Streamer Pass application | 60 days after you send it, or until you ask us to delete it (support@time2fest.com) or delete your account with the same email |
 | Google sign-in data: Google account ID, tokens | until you disconnect Google in your account or delete your account |

@@ -6,8 +6,8 @@
  * надсилання - лише після його «так».
  */
 import type { MailMessage } from '../ports';
-import { esc } from './layout';
 import { consentMailLocale, sitePage, type ConsentMailLocale } from './passPurchaseConsent';
+import { plainLetter, ukPlural as uk } from './plainLetter';
 
 export interface NewYearMemoryInput {
   readonly id: string;
@@ -21,8 +21,6 @@ export interface NewYearMemoryInput {
   readonly siteUrl: string;
 }
 
-const DOMAIN = 'mail.time2fest.com';
-const REPLY_TO = 'support@time2fest.com';
 /** Скільки міст названо в реченні; решта - «та інші». */
 const CITIES = 4;
 
@@ -41,8 +39,6 @@ interface Words {
   team: string;
   why: string;
 }
-
-const uk = (n: number, one: string, few: string, many: string): string => ({ one, few, many, other: many, zero: many, two: few })[new Intl.PluralRules('uk').select(n)];
 
 const hi = (word: string, end: string) => (name: string) => `${word}${name ? `, ${name}` : ''}${end}`;
 
@@ -122,39 +118,15 @@ export function newYearMemoryMail(input: NewYearMemoryInput): MailMessage {
   const n = input.cities.length;
   const card = sitePage(input.siteUrl, locale, '/passport/#card');
   const pass = sitePage(input.siteUrl, locale, '/pass/');
-  const link = (label: string, url: string) => ({ label, url });
-  // Абзац - рядок або рядок із посиланням у кінці.
-  const parts: readonly (string | { label: string; url: string })[] = [
+  return plainLetter(input, locale, w.subject(n), [
     w.hello((input.name ?? '').trim().slice(0, 40)),
     `${w.inPassport(n)}: ${cityLine(input.cities, w)}.`,
     w.gift,
-    link(w.card, card),
+    { label: w.card, url: card },
     w.pass,
-    link(w.buy, pass),
+    { label: w.buy, url: pass },
     w.support,
     `${w.thanks}\n${w.team}`,
     w.why,
-  ];
-  const colon = locale === 'fr' ? '\u00a0:' : ':';
-  const text = parts.map((p) => (typeof p === 'string' ? p : `${p.label}${colon} ${p.url}`)).join('\n\n');
-  // HTML - ті самі абзаци без стилів: посилання натискаються в кожній пошті.
-  const html = `<!DOCTYPE html><html lang="${locale}"><head><meta charset="utf-8"></head><body>${parts
-    .map((p) => `<p>${typeof p === 'string' ? esc(p).replace('\n', '<br>') : `${esc(p.label)}${colon} <a href="${esc(p.url)}">${esc(p.url)}</a>`}</p>`)
-    .join('')}</body></html>`;
-  return {
-    id: input.id,
-    to: input.to,
-    subject: w.subject(n),
-    text,
-    html,
-    class: 'other',
-    headers: {
-      From: input.from,
-      'Reply-To': REPLY_TO,
-      'List-Unsubscribe': `<mailto:${REPLY_TO}?subject=stop>`,
-      'Resend-Idempotency-Key': input.id,
-      'X-Entity-Ref-ID': input.id,
-      'Message-ID': `<${input.id}@${DOMAIN}>`,
-    },
-  };
+  ]);
 }

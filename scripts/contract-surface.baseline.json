@@ -1138,6 +1138,12 @@
             "fn": "linkGoogle(): Promise<ApiResult<Profile>>;"
           }
         },
+        "openSurvey": {
+          "optional": true,
+          "type": {
+            "fn": "openSurvey?(token: string): Promise<ApiResult<SurveyView>>;"
+          }
+        },
         "peek": {
           "optional": true,
           "type": {
@@ -1148,6 +1154,12 @@
           "optional": false,
           "type": {
             "fn": "replaceSchedule(outIso: string, eventId: string): Promise<ApiResult<readonly string[]>>;"
+          }
+        },
+        "sendSurvey": {
+          "optional": true,
+          "type": {
+            "fn": "sendSurvey?(token: string, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;"
           }
         },
         "setSchedule": {
@@ -9926,6 +9938,134 @@
     },
     "packages/contracts/src/support.ts#SupportTopic": {
       "text": "(typeof SUPPORT_TOPICS)[number]"
+    },
+    "packages/contracts/src/survey.schemas.ts#SurveyOpenBody": {
+      "text": "z.infer<typeof surveyOpenBody>"
+    },
+    "packages/contracts/src/survey.schemas.ts#SurveySendBody": {
+      "text": "z.infer<typeof surveySendBody>"
+    },
+    "packages/contracts/src/survey.schemas.ts#surveyAnswersSchema": {
+      "text": "ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \"chat\"; features: \"features\"; games: \"games\"; hints: \"hints\"; nothing: \"nothing\"; streams: \"streams\"; video: \"video\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \"chat\"; ease: \"ease\"; mood: \"mood\"; stable: \"stable\"; streams: \"streams\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \"boring\"; broken: \"broken\"; stream: \"stream\"; time: \"time\"; unclear: \"unclear\"; }>>; wish: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/survey.schemas.ts#surveyOpenBody": {
+      "text": "ZodObject<{ token: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/survey.schemas.ts#surveySendBody": {
+      "text": "ZodObject<{ answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \"chat\"; features: \"features\"; games: \"games\"; hints: \"hints\"; nothing: \"nothing\"; streams: \"streams\"; video: \"video\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \"chat\"; ease: \"ease\"; mood: \"mood\"; stable: \"stable\"; streams: \"streams\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \"boring\"; broken: \"broken\"; stream: \"stream\"; time: \"time\"; unclear: \"unclear\"; }>>; wish: ZodString; }, $strict>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; token: ZodString; }, $strict>"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_CLOSES_AT": {
+      "text": "number"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_GROUPS": {
+      "text": "readonly [\"pass\", \"quiet\", \"active\"]"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_ID": {
+      "text": "\"nye-2027\""
+    },
+    "packages/contracts/src/survey.ts#SURVEY_MISSING": {
+      "text": "readonly [\"streams\", \"chat\", \"video\", \"features\", \"hints\", \"games\", \"nothing\"]"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_OPEN_PATH": {
+      "text": "\"/api/survey/open\""
+    },
+    "packages/contracts/src/survey.ts#SURVEY_OTHER_MAX": {
+      "text": "300"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_PATH": {
+      "text": "\"/api/survey\""
+    },
+    "packages/contracts/src/survey.ts#SURVEY_RATINGS": {
+      "text": "readonly [\"ease\", \"mood\", \"streams\", \"chat\", \"stable\"]"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_REASONS": {
+      "text": "readonly [\"time\", \"unclear\", \"stream\", \"broken\", \"boring\"]"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_TEXT_MAX": {
+      "text": "2000"
+    },
+    "packages/contracts/src/survey.ts#SurveyAnswers": {
+      "props": {
+        "missing": {
+          "optional": false,
+          "type": {
+            "text": "SurveyMissing[]"
+          }
+        },
+        "missingOther": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        },
+        "passWorth": {
+          "optional": false,
+          "type": {
+            "union": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "ratings": {
+          "optional": false,
+          "type": {
+            "text": "Partial<Record<SurveyRating, number>>"
+          }
+        },
+        "reasons": {
+          "optional": false,
+          "type": {
+            "text": "SurveyReason[]"
+          }
+        },
+        "wish": {
+          "optional": false,
+          "type": {
+            "text": "string"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/survey.ts#SurveyGroup": {
+      "text": "(typeof SURVEY_GROUPS)[number]"
+    },
+    "packages/contracts/src/survey.ts#SurveyMissing": {
+      "text": "(typeof SURVEY_MISSING)[number]"
+    },
+    "packages/contracts/src/survey.ts#SurveyRating": {
+      "text": "(typeof SURVEY_RATINGS)[number]"
+    },
+    "packages/contracts/src/survey.ts#SurveyReason": {
+      "text": "(typeof SURVEY_REASONS)[number]"
+    },
+    "packages/contracts/src/survey.ts#SurveyView": {
+      "props": {
+        "answered": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "group": {
+          "optional": false,
+          "type": {
+            "ref": "packages/contracts/src/survey.ts#SurveyGroup"
+          }
+        }
+      }
+    },
+    "packages/contracts/src/survey.ts#isSurveyEmpty": {
+      "fn": "export function isSurveyEmpty(a: SurveyAnswers): boolean"
+    },
+    "packages/contracts/src/survey.ts#isSurveyToken": {
+      "text": "(v: unknown) => v is string"
+    },
+    "packages/contracts/src/survey.ts#parseSurveySaved": {
+      "fn": "export function parseSurveySaved(v: unknown): { saved: true } | null"
+    },
+    "packages/contracts/src/survey.ts#parseSurveyView": {
+      "fn": "export function parseSurveyView(v: unknown): SurveyView | null"
     }
   },
   "breaking": [

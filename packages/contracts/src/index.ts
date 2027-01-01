@@ -36,3 +36,4 @@ export * from './giftGuard';
 export * from './streamer';
 export * from './streamerGuard';
 export * from './streamerApply';
+export * from './survey';

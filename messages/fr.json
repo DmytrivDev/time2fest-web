@@ -3260,6 +3260,10 @@
       "myGifts": {
         "title": "Mes cadeaux",
         "description": "Une affiche, une carte, le certificat de la première saison et le prochain Nouvel An dans ton Pass."
+      },
+      "survey": {
+        "title": "Enquête",
+        "description": "Quelques questions sur la fête sur Time2Fest."
       }
     },
     "header": {
@@ -4168,6 +4172,83 @@
         "s2": "Choisis le format : pour les stories ou carrée.",
         "s3": "Télécharge-la ou envoie-la tout de suite à tes amis."
       }
+    }
+  },
+  "survey": {
+    "metaTitle": "Enquête - Time2Fest",
+    "eyebrow": "Jusqu’au 10 janvier · 2 minutes",
+    "title": "Aide-nous à améliorer Time2Fest",
+    "lead": {
+      "quiet": "Tu as un compte Time2Fest, mais il semble que notre fête n’ait pas su te garder longtemps. Dis-nous pourquoi, pour que la prochaine soit meilleure.",
+      "pass": "Merci d’avoir fêté le Nouvel An avec nous, et merci pour ton Pass Nouvel An. Ton avis nous aidera à préparer la prochaine fête.",
+      "active": "Merci d’avoir fêté le Nouvel An avec nous. Ton avis nous aidera à préparer la prochaine fête."
+    },
+    "answered": "Nous avons déjà tes réponses, merci ! Si tu les envoies à nouveau, les nouvelles remplaceront les anciennes.",
+    "several": "Plusieurs choix possibles.",
+    "reasons": {
+      "title": "Pourquoi n’as-tu pas pu rester plus longtemps ?",
+      "time": "Je n’avais pas le temps",
+      "unclear": "Je ne savais pas quoi faire ici",
+      "stream": "Je n’ai pas trouvé la diffusion voulue",
+      "broken": "Quelque chose ne marchait pas",
+      "boring": "Ce n’était pas intéressant"
+    },
+    "ratings": {
+      "title": "Note de 1 à 5",
+      "hint": "1 = mauvais, 5 = excellent. Tu peux passer ce que tu n’as pas pu essayer.",
+      "ease": "Facilité d’utilisation",
+      "mood": "Ambiance de fête",
+      "streams": "Diffusions : choix et qualité",
+      "chat": "Échanges dans le chat",
+      "stable": "Fonctionnement sans accroc"
+    },
+    "missing": {
+      "title": "Qu’est-ce qui a manqué ?",
+      "streams": "Plus de diffusions de différents pays",
+      "chat": "Un chat plus animé",
+      "video": "Une meilleure qualité vidéo",
+      "features": "Plus de fonctions utiles",
+      "hints": "Des indications plus claires",
+      "games": "Plus de jeux et d’amusement",
+      "nothing": "Rien n’a manqué",
+      "other": "Autre chose"
+    },
+    "worth": {
+      "title": "Le Pass valait-il son prix ?",
+      "yes": "Oui, il en valait la peine",
+      "no": "Non, il m’a peu servi"
+    },
+    "wish": {
+      "title": "Qu’est-ce qui t’a plu, et que devrions-nous changer ?",
+      "hint": "Avec tes propres mots, si tu veux ajouter quelque chose.",
+      "placeholder": "Ton avis"
+    },
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "note": "Tes réponses sont liées à ton compte. Seule l’équipe Time2Fest les voit.",
+    "problem": {
+      "empty": "Choisis ou écris au moins une chose.",
+      "failed": "L’envoi a échoué. Vérifie ta connexion et réessaie, tes réponses sont toujours là.",
+      "limited": "Trop de tentatives. Attends une minute et renvoie."
+    },
+    "loading": "Ouverture des questions…",
+    "retry": "Réessayer",
+    "home": "Aller à l’accueil",
+    "bad": {
+      "title": "Ce lien ne fonctionne pas",
+      "text": "Ouvre-le à nouveau depuis notre e-mail. Si cela ne suffit pas, écris-nous : support@time2fest.com."
+    },
+    "closed": {
+      "title": "L’enquête est terminée",
+      "text": "Nous avons recueilli les réponses jusqu’au 10 janvier. Si tu veux ajouter quelque chose, écris-nous : support@time2fest.com."
+    },
+    "failed": {
+      "title": "Impossible d’ouvrir l’enquête",
+      "text": "Vérifie ta connexion et réessaie."
+    },
+    "sent": {
+      "title": "Merci, nous avons tes réponses !",
+      "text": "Nous les lirons toutes et en tiendrons compte pour préparer la prochaine fête."
     }
   }
 }

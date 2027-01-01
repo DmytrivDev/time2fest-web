@@ -37,6 +37,8 @@ export const PAGES = {
   apply: '/apply/',
   // «Мої подарунки» власника паса після свята (2027-01-01): закрита.
   myGifts: '/my-gifts/',
+  // Опитування за посиланням з листа (2027-01-01): закрита, посилань на неї немає.
+  survey: '/survey/',
 } as const;
 export type PageKey = keyof typeof PAGES;
 

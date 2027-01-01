@@ -52,6 +52,8 @@ import { INVITE_COLUMNS, parseInviteFile, type InviteFile } from '../domain/stre
 import type { StreamersService } from '../streamers/service';
 import type { ApplicationAction, ApplicationWork } from '../streamers/applicationWork';
 import { monthPeriod } from '../domain/ops/spend';
+import { LETTERS, type Letter } from '../domain/survey/audience';
+import type { createLetters } from '../survey/letters';
 import type { Deps } from '../endpoints/types';
 import { PRODUCTION_DENYLIST, envClass, type RawEnv } from '../platform/env';
 import { parseBackupKey } from '../ops/backupFormat';
@@ -68,7 +70,8 @@ export const OPS_USAGE =
   'season:new --key <year> [--dry-run] [--source-dir <dir>] | ' +
   'streamers:invites import --file <csv|json|-> [--apply] [--origin <https url>] | streamers:invites log | ' +
   'streamers:applications approve|reject|reopen|resend|delete --id <32 hex> | ' +
-  'streamers:hide|streamers:unhide|streamers:clear-avatar|streamers:revoke --nick <nick>';
+  'streamers:hide|streamers:unhide|streamers:clear-avatar|streamers:revoke --nick <nick> | ' +
+  'letters:send --letter quiet|pass|active|gift [--apply] [--limit <n>] [--exclude <id,id>] | letters:sample --letter <l> | letters:stop --email <address>';
 
 export const RESTORE_RECORD_ACTION = 'ops.restore-record';
 export const SPEND_RECORD_ACTION = 'ops.spend-record';
@@ -92,8 +95,14 @@ export type OpsCommand =
   | { cmd: 'streamers:invites-import'; file: string; apply: boolean; origin: string | null }
   | { cmd: 'streamers:invites-log' }
   | { cmd: 'streamers:applications'; action: ApplicationAction | 'delete'; id: string }
-  | { cmd: StreamerAction; nick: string };
+  | { cmd: StreamerAction; nick: string }
+  | { cmd: 'letters:send'; letter: Letter; apply: boolean; limit: number; exclude: string[] }
+  | { cmd: 'letters:sample'; letter: Letter }
+  | { cmd: 'letters:stop'; email: string };
 
+/** The free mail plan gives 100 letters a day; the sign-in codes share it. */
+const LETTERS_MAX = 80;
+const ACCOUNT_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const APPLICATION_ACTIONS = ['approve', 'reject', 'reopen', 'resend', 'delete'] as const;
 export type StreamerAction = 'streamers:hide' | 'streamers:unhide' | 'streamers:clear-avatar' | 'streamers:revoke';
 /** The link host when neither `--origin` nor `T2F_SITE_URL` gives one. */
@@ -222,6 +231,27 @@ export function parseOpsArgs(argv: readonly string[]): Parsed {
       if (nick === '' || nick.length > 64 || hasControl(nick)) return bad('--nick must be a nick');
       return { ok: true, command: { cmd: verb, nick } };
     }
+    case 'letters:send':
+    case 'letters:sample': {
+      const send = verb === 'letters:send';
+      const f = flagsOf(rest, send ? ['letter', 'limit', 'exclude'] : ['letter'], send ? ['apply'] : []);
+      if (typeof f === 'string') return bad(f);
+      const letter = LETTERS.find((l) => l === f.get('letter'));
+      if (!letter) return bad('--letter must be quiet, pass, active or gift');
+      if (!send) return { ok: true, command: { cmd: 'letters:sample', letter } };
+      const limit = f.has('limit') ? nonNegInt(f.get('limit')) : LETTERS_MAX;
+      if (limit === null || limit < 1 || limit > LETTERS_MAX) return bad(`--limit must be 1 … ${LETTERS_MAX}`);
+      const exclude = (f.get('exclude') ?? '').split(',').filter((id) => id !== '');
+      if (!exclude.every((id) => ACCOUNT_ID.test(id))) return bad('--exclude must be account ids');
+      return { ok: true, command: { cmd: 'letters:send', letter, apply: f.has('apply'), limit, exclude } };
+    }
+    case 'letters:stop': {
+      const f = flagsOf(rest, ['email']);
+      if (typeof f === 'string') return bad(f);
+      const email = (f.get('email') ?? '').trim();
+      if (!/^[^\s@]{1,64}@[^\s@]{1,190}$/.test(email)) return bad('--email must be an address');
+      return { ok: true, command: { cmd: 'letters:stop', email } };
+    }
     default:
       return bad('unknown command');
   }
@@ -243,6 +273,8 @@ export interface OpsCliPorts {
     siteUrl: string | null;
     purge(): Promise<boolean>;
   };
+  /** The one-time letters after the celebration (owner decision 2027-01-01). */
+  letters: ReturnType<typeof createLetters> & { stop(email: string, now: number): Promise<number> };
   close(): Promise<void>;
 }
 
@@ -431,10 +463,60 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
         if (!purged) io.err('ops: the edge copy was not purged, it refreshes itself on the next reads (15 s fresh, then in the background)');
         return 0;
       }
+      case 'letters:send': {
+        const { letter, apply, limit, exclude } = command;
+        // The list of a dry run: ids, language and stamps, never an address.
+        const done = await ports.letters.send(letter, { apply, limit, exclude }, apply ? undefined : io.err);
+        io.out(JSON.stringify({ ok: !done.stopped, applied: apply, ...done }));
+        return done.stopped ? 1 : 0;
+      }
+      case 'letters:sample':
+        io.out(JSON.stringify({ ok: true, ...(await ports.letters.sample(command.letter)) }));
+        return 0;
+      case 'letters:stop':
+        io.out(JSON.stringify({ ok: true, stopped: await ports.letters.stop(command.email, now) }));
+        return 0;
     }
   } finally {
     await ports.close();
   }
+}
+
+/** Letters over the mail service of this process: the same provider, sender and site address as its other mail. */
+async function lettersOf(deps: Deps): Promise<OpsCliPorts['letters']> {
+  const [{ createLetters: create }, { stopMail }, { surveyKeyOfEnv }, { rightsDbOf }, { mailOf }, { ownerIdOf }, { DEFAULT_MAIL_FROM }, { catalogViewOf }, { siteCityName }] = await Promise.all([
+    import('../survey/letters'),
+    import('../survey/store'),
+    import('../endpoints/survey'),
+    import('../auth/pool'),
+    import('../endpoints/deps'),
+    import('../auth/owner'),
+    import('../registries/env'),
+    import('../endpoints/catalogView'),
+    import('../adapters/cityNames'),
+  ]);
+  const { vars } = deps.env;
+  return {
+    ...create({
+      db: () => rightsDbOf(deps),
+      mail: mailOf(deps),
+      from: String(vars.T2F_MAIL_FROM || DEFAULT_MAIL_FROM),
+      siteUrl: String(vars.T2F_SITE_URL || DEFAULT_SITE_ORIGIN).replace(/\/+$/, ''),
+      key: surveyKeyOfEnv(vars, deps.env.class),
+      ownerId: ownerIdOf(deps.env) ?? null,
+      async cityOf() {
+        const cat = await catalogViewOf(deps, Date.now());
+        const ids = new Map(cat.stored.events.map((e) => [String(e.eventId), String(e.cityId)]));
+        return (eventId, locale) => {
+          const id = ids.get(eventId);
+          return id === undefined ? undefined : locale === 'uk' ? cat.cityName(id) || undefined : siteCityName(locale, id);
+        };
+      },
+      pause: () => new Promise((resolve) => setTimeout(resolve, 600)),
+      now: Date.now,
+    }),
+    stop: async (email, now) => stopMail(await rightsDbOf(deps), email, now),
+  };
 }
 
 /** The ports of the commands over the process deps (the same stores the runner and the overview use). */
@@ -451,6 +533,7 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
     import('../endpoints/paymentsWiring'),
     import('../adapters/cfPurge'),
   ]);
+  const letters = await lettersOf(deps);
   const tag = PUBLIC_ROUTES.find((r) => r.key === 'streamers')?.cacheTag;
   const payload = container.payloadOf(deps);
   const applications = container.applicationWorkOf(deps);
@@ -510,6 +593,7 @@ export async function opsPortsOf(deps: Deps): Promise<OpsCliPorts> {
         }
       },
     },
+    letters,
     close: () =>
       payload()
         .then((p) => p.destroy())

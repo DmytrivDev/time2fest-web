@@ -3256,6 +3256,10 @@
       "myGifts": {
         "title": "My gifts",
         "description": "A poster, a card, a first-season certificate and the next New Year in your Pass."
+      },
+      "survey": {
+        "title": "Survey",
+        "description": "A few questions about the celebration on Time2Fest."
       }
     },
     "header": {
@@ -4165,6 +4169,83 @@
         "s2": "Choose a format: for stories or square.",
         "s3": "Download it or send it to friends right away."
       }
+    }
+  },
+  "survey": {
+    "metaTitle": "Survey - Time2Fest",
+    "eyebrow": "Until 10 January · 2 minutes",
+    "title": "Help us make Time2Fest better",
+    "lead": {
+      "quiet": "You have a Time2Fest account, but it looks like our celebration did not keep you for long. Tell us why, so next time is better.",
+      "pass": "Thank you for welcoming the New Year with us, and for getting the New Year Pass. Your opinion will help us prepare the next celebration.",
+      "active": "Thank you for welcoming the New Year with us. Your opinion will help us prepare the next celebration."
+    },
+    "answered": "We already have your answers, thank you! If you send them again, the new ones will replace the old.",
+    "several": "You can choose several.",
+    "reasons": {
+      "title": "Why didn’t you stay longer?",
+      "time": "I had no time",
+      "unclear": "It wasn’t clear what to do here",
+      "stream": "I didn’t find the stream I wanted",
+      "broken": "Something didn’t work",
+      "boring": "It wasn’t interesting"
+    },
+    "ratings": {
+      "title": "Rate from 1 to 5",
+      "hint": "1 is poor, 5 is great. Skip anything you didn’t get to try.",
+      "ease": "Ease of use",
+      "mood": "Festive atmosphere",
+      "streams": "Streams: choice and quality",
+      "chat": "Chatting with others",
+      "stable": "Working without glitches"
+    },
+    "missing": {
+      "title": "What was missing?",
+      "streams": "More streams from different countries",
+      "chat": "A livelier chat",
+      "video": "Better video quality",
+      "features": "More useful features",
+      "hints": "Clearer hints on what to do",
+      "games": "More games and fun",
+      "nothing": "Nothing, I had everything",
+      "other": "Something else"
+    },
+    "worth": {
+      "title": "Was the Pass worth the money?",
+      "yes": "Yes, it was worth it",
+      "no": "No, I got little use out of it"
+    },
+    "wish": {
+      "title": "What did you like, and what should we change?",
+      "hint": "Use your own words, if you have something to add.",
+      "placeholder": "Your thoughts"
+    },
+    "send": "Send",
+    "sending": "Sending…",
+    "note": "Your answers are linked to your account. Only the Time2Fest team can see them.",
+    "problem": {
+      "empty": "Please choose or write at least one thing.",
+      "failed": "We couldn’t send it. Check your connection and try again, your answers are still here.",
+      "limited": "Too many attempts. Wait a minute and send again."
+    },
+    "loading": "Opening the questions…",
+    "retry": "Try again",
+    "home": "Go to the home page",
+    "bad": {
+      "title": "This link doesn’t work",
+      "text": "Please open it from our email again. If that doesn’t help, write to us: support@time2fest.com."
+    },
+    "closed": {
+      "title": "The survey is closed",
+      "text": "We collected answers until 10 January. If you would like to add something, write to us: support@time2fest.com."
+    },
+    "failed": {
+      "title": "We couldn’t open the survey",
+      "text": "Check your connection and try again."
+    },
+    "sent": {
+      "title": "Thank you, we have your answers!",
+      "text": "We will read every one and use them as we prepare the next celebration."
     }
   }
 }

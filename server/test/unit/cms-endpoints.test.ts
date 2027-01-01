@@ -83,7 +83,7 @@ describe('root cms endpoints per class', () => {
     'get /chat/settings',
     'post /chat/settings',
   ];
-  const site = ['post /site/product', 'post /site/switch', 'get /site/view', ...liveRows, ...streamsRows, ...agentRows, ...reviewRows, 'get /ops/overview', 'post /ops/settings', 'get /stats', 'post /stats/toggle', ...banRows, ...presenceRows, ...chatRows];
+  const site = ['post /site/product', 'post /site/switch', 'get /site/view', ...liveRows, ...streamsRows, ...agentRows, ...reviewRows, 'get /ops/overview', 'post /ops/settings', 'get /stats', 'post /stats/toggle', 'get /survey', ...banRows, ...presenceRows, ...chatRows];
   it('AC-52: production has only the read-only slice; rehearsal and test also have POST /clock', () => {
     expect(paths('production')).toEqual(['get /festival-state', ...site]);
     expect(paths('rehearsal')).toEqual(['get /festival-state', 'post /clock', ...site]);

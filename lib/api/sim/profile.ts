@@ -14,7 +14,7 @@ import { DEFAULT_ACCOUNT, useAccountStore } from '@/stores/account';
 import { accountHasPass, passPlace, useAuthStore, type AuthCode } from '@/stores/auth';
 import { useGuestStore } from '@/stores/guest';
 import { useTestControls } from '@/stores/testControls';
-import { isScheduleShareId } from '@time2fest/contracts';
+import { isScheduleShareId, SURVEY_GROUPS } from '@time2fest/contracts';
 import { loadShares, saveShares, simShareId } from './scheduleShare';
 
 /** Ключі налаштувань, що живуть у сховищі акаунта (поле шва без сховища сюди не потрапляє). */
@@ -249,6 +249,9 @@ export function createSimProfile(): ProfileService {
         schedule: [...g.schedule],
       });
     },
+    // Демо без сервера: групу називає початок токена (`pass…`, `quiet…`), відповіді нікуди не йдуть.
+    openSurvey: async (token) => ok({ group: SURVEY_GROUPS.find((g) => token.startsWith(g)) ?? 'active', answered: false }),
+    sendSurvey: async () => ok(undefined),
     async deleteAccount() {
       // Як сервер: без входу → `unauthorized`.
       if (!useAuthStore.getState().user) return fail('unauthorized');

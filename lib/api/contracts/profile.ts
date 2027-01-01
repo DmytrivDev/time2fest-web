@@ -4,7 +4,7 @@
  * Суто пристроєві речі — тема, згорнуті блоки, вікна кімнати, згода на cookies — лишаються в `localStorage` і сюди не йдуть.
  * Дії повертають збережений профіль; інтерфейс змінює свої поля одразу (оптимістично), як і раніше.
  */
-import type { ScheduleShare, SharedSchedule } from '@time2fest/contracts';
+import type { ScheduleShare, SharedSchedule, SurveyAnswers, SurveyView } from '@time2fest/contracts';
 import type { ApiResult, Unsubscribe } from '../result';
 import type { NickReason } from './chat';
 
@@ -102,6 +102,13 @@ export interface ProfileService {
    * їх показує. Невідомий id — `not_found`; вимкнене посилання — `not_found` з `reason: 'gone'`.
    */
   sharedSchedule?(id: string): Promise<ApiResult<SharedSchedule>>;
+  /**
+   * Опитування після свята за токеном з листа, без входу (рішення власника 2027-01-01). `POST /api/survey/open {token}`: які запитання
+   * показати; чужий чи зіпсований токен - `not_found`, після 10 січня - `conflict` `closed`.
+   */
+  openSurvey?(token: string): Promise<ApiResult<SurveyView>>;
+  /** `POST /api/survey {token, locale, answers}`; повторне надсилання замінює відповіді. */
+  sendSurvey?(token: string, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;
 }
 
 export type { NickReason };

@@ -31,6 +31,10 @@ import {
   parseProfile,
   parseScheduleIds,
   parseSession,
+  parseSurveySaved,
+  parseSurveyView,
+  SURVEY_OPEN_PATH,
+  SURVEY_PATH,
 } from '@time2fest/contracts';
 import type { Profile, ProfileService } from '../contracts/profile';
 import { fail, ok, type ApiResult } from '../result';
@@ -258,6 +262,11 @@ export function createHttpProfile(options: HttpProfileOptions = {}): ProfileServ
       return r.ok ? ok(undefined) : r;
     },
     sharedSchedule: (id) => (isScheduleShareId(id) ? call(scheduleSharePath(id), 'GET', undefined, parseSharedSchedule) : Promise.resolve(fail('not_found'))),
+    openSurvey: (token) => call(SURVEY_OPEN_PATH, 'POST', { token }, parseSurveyView),
+    async sendSurvey(token, locale, answers) {
+      const r = await call(SURVEY_PATH, 'POST', { token, locale, answers }, parseSurveySaved);
+      return r.ok ? ok(undefined) : r;
+    },
     async exportData() {
       let res: ProfileFetchResponse;
       try {

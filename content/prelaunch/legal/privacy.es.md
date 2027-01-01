@@ -45,6 +45,7 @@ El resto de esta política describe todos los datos que trata el sitio: los que 
 | Solicitud del Pase de streamer: su nombre, correo electrónico, nombre y enlace del canal, la hora, el idioma y el anuncio desde el que llegó | cuando solicita un Pase de streamer | no |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
 | Sellos de pasaporte, «ruta», valoraciones, calendario, notificaciones, ajustes | cuando usa estas funciones | la «ruta» de los titulares del Pase es pública; el resto es privado |
+| Respuestas a la encuesta después de la celebración | cuando las envía desde el enlace de nuestro correo | no |
 | Señales de presencia | mientras la sala de un país está abierta en torno a su medianoche, para otorgar un sello | no, temporal |
 | Pedidos: producto, precio, correo electrónico, estado, estado del reembolso | cuando compra | no |
 | Registro de consentimientos de compra (mayoría de edad, entrega inmediata, versión de los textos, fecha y hora) | cuando marca las casillas antes del pago | no; se conserva con el registro del pedido |
@@ -82,7 +83,8 @@ Si elige «Continuar con Google», solo pedimos a Google los permisos básicos d
 | Gestionar el sitio, el chat, las cuentas, los sellos, el calendario y las notificaciones | ejecución de un contrato, art. 6(1)(b) |
 | Vender y entregar el Pase, gestionar los reembolsos | ejecución de un contrato, art. 6(1)(b) |
 | Correos de recordatorio antes de la medianoche (desactivados por defecto; usted los activa y puede desactivarlos o darse de baja con un clic) | ejecución de un contrato, art. 6(1)(b) |
-| Un correo a los titulares de cuentas sobre los resultados de la celebración y los regalos (poco frecuente; puede darse de baja respondiendo a él) | intereses legítimos, art. 6(1)(f) |
+| Un correo a los titulares de cuentas sobre los resultados de la celebración, los regalos o una encuesta (poco frecuente; puede darse de baja respondiendo a él) | intereses legítimos, art. 6(1)(f) |
+| La encuesta después de la celebración: qué mejorar | intereses legítimos, art. 6(1)(f): mejorar el sitio |
 | Traducir los mensajes del chat (una función del Pase) | ejecución de un contrato, art. 6(1)(b) |
 | Comprobar una solicitud del Pase de streamer y responderla por correo electrónico | medidas a petición suya antes de un contrato, art. 6(1)(b) |
 | Moderar el chat y los apodos (también con IA), reportes, prohibiciones, límites de frecuencia, prevención del fraude y del abuso | intereses legítimos, art. 6(1)(f) |
@@ -132,6 +134,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Registros del servidor | 14 días |
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
+| Respuestas a la encuesta y registros de los correos enviados | hasta que elimine su cuenta |
 | Canal de streamer: nombre, enlace, imagen | hasta que los quite o elimine su cuenta |
 | Solicitud del Pase de streamer | 60 días desde el envío, o hasta que nos pida eliminarla (support@time2fest.com) o elimine su cuenta con el mismo correo |
 | Datos del inicio de sesión con Google: identificador de la cuenta de Google, tokens | hasta que desconecte Google en su cuenta o elimine su cuenta |

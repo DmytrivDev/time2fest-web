@@ -264,16 +264,16 @@ describe('документи', () => {
 });
 
 describe('список дозволених сторінок', () => {
-  it('31 вид сторінок: 19 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога», «Про нас», «Ігри» й чотири гри), 11 закритих (вхід, реєстрація, кабінет, графік, чужий графік, паспорт, режим вечірки, сторінка подарунка, запрошення стрімера, заявка стримера, «Мої подарунки») і сторінка кожної країни', () => {
+  it('32 види сторінок: 19 постійних (з них «Як працює кімната», рейтинг, «Про режим», «Допомога», «Про нас», «Ігри» й чотири гри), 12 закритих (вхід, реєстрація, кабінет, графік, чужий графік, паспорт, режим вечірки, сторінка подарунка, запрошення стрімера, заявка стримера, «Мої подарунки», опитування) і сторінка кожної країни', () => {
     const allowed = routes.allowedRoutes();
     // SPEC-24: країна з одним поясом — одна сторінка; з кількома — сторінка кожного поясу/регіону, основи (301) у збірці немає.
     const models = countryPageModels();
     const pageCount = models.reduce((n, m) => n + m.pages.length, 0) + Object.keys(COUNTRY_EXTRAS).length - models.length;
-    expect(allowed).toHaveLength(31 + pageCount);
+    expect(allowed).toHaveLength(32 + pageCount);
     expect(allowed).toContain('/country/japan/');
     expect(allowed).not.toContain('/country/australia/');
     expect(allowed).toContain('/country/australia/sydney/');
-    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/', '/streamer/', '/apply/', '/my-gifts/']);
+    expect(routes.PRIVATE_ROUTES).toEqual(['/login/', '/signup/', '/account/', '/schedule/', '/s/', '/passport/', '/tv/', '/gift/', '/streamer/', '/apply/', '/my-gifts/', '/survey/']);
     // Відкриті сторінки — без входу, кабінету, оплати й ефіру; «/room/» — сторінка-пояснення з макетом кімнати (2.6), не ефір;
     // «/tv-info/» — «Про режим» (пакет 3.4), сам режим вечірки «/tv/» закритий.
     expect(

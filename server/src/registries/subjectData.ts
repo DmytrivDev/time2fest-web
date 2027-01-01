@@ -32,6 +32,7 @@ import { createOrdersSubjectData } from '../payments/subjectData';
 import { createGiftsSubjectData } from '../gifts/subjectData';
 import { applicationsBucketOf, createStreamerApplicationsSubjectData } from '../streamers/applications';
 import { createStreamersSubjectData } from '../streamers/subjectData';
+import { createSurveySubjectData } from '../survey/subjectData';
 import { createPresenceSubjectData } from '../presence/subjectData';
 import { createEventsSubjectData } from '../privacy/eventsSubjectData';
 import { assertRegistry } from '../platform/registry';
@@ -119,6 +120,7 @@ export const subjectDataRegistry: readonly SubjectDataRow[] = [
     () => rightsDbOf(requireSubjectDataDeps()),
     () => requireSubjectDataDeps().clock.now(),
   ),
+  createSurveySubjectData(() => rightsDbOf(requireSubjectDataDeps())),
 ];
 
 assertRegistry('subject-data', subjectDataRegistry, (h) => h.capability);

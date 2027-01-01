@@ -173,6 +173,8 @@ export const rateLimitRegistry: readonly RateLimitRow[] = [
   { key: 'support-contact-email-day', limit: 10, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
   { key: 'support-contact-ip', limit: 3, windowMs: 600_000, keys: [], onStoreDown: 'fail-closed' },
   { key: 'support-contact-ip-day', limit: 10, windowMs: 86_400_000, keys: [], onStoreDown: 'fail-closed' },
+  // The survey of a letter (2027-01-01): opening, sending and correcting it; no sign-in, so the key is the client.
+  { key: 'survey', limit: 20, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
   // The reminder-mail unsubscribe link (SPEC-19 AC-62): 20 a minute per client; no sign-in, so the key is the client.
   { key: 'unsubscribe', limit: 20, windowMs: 60_000, keys: ['ipDay'], onStoreDown: 'memory' },
   // YouTube push hub (SPEC-21b): every notification of ~5 000 channels comes from a few Google addresses, several a second;
