@@ -262,9 +262,9 @@ export function createHttpProfile(options: HttpProfileOptions = {}): ProfileServ
       return r.ok ? ok(undefined) : r;
     },
     sharedSchedule: (id) => (isScheduleShareId(id) ? call(scheduleSharePath(id), 'GET', undefined, parseSharedSchedule) : Promise.resolve(fail('not_found'))),
-    openSurvey: (token) => call(SURVEY_OPEN_PATH, 'POST', { token }, parseSurveyView),
-    async sendSurvey(token, locale, answers) {
-      const r = await call(SURVEY_PATH, 'POST', { token, locale, answers }, parseSurveySaved);
+    openSurvey: (from) => call(SURVEY_OPEN_PATH, 'POST', { from }, parseSurveyView),
+    async sendSurvey(from, anonymous, locale, answers) {
+      const r = await call(SURVEY_PATH, 'POST', { from, anonymous, locale, answers }, parseSurveySaved);
       return r.ok ? ok(undefined) : r;
     },
     async exportData() {

@@ -2,14 +2,15 @@
 
 /**
  * Опитування «Допоможи зробити Time2Fest кращим» `/survey/` (рішення власника 2027-01-01, макет
- * `docs/site/opytuvannya-2027-01-01/`). Людину називає токен з листа, тож входу немає; запитання залежать від групи: хто купив пас,
- * хто зазирнув ненадовго, решта. Повторне надсилання замінює попередні відповіді.
+ * `docs/site/opytuvannya-2027-01-01/`). Запитання залежать від групи: хто купив пас, хто зазирнув ненадовго, решта. Без входу відповідь
+ * анонімна; з акаунта - за галочкою, інакше прив'язана до нього й замінює попередню.
  */
 import NextLink from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   isSurveyEmpty,
+  parseSurveyHash,
   SURVEY_MISSING,
   SURVEY_OTHER_MAX,
   SURVEY_RATINGS,
@@ -21,21 +22,18 @@ import {
 import { cn } from '@/components/primitives/cn';
 import { openSurvey, sendSurvey } from '@/lib/api/hooks/survey';
 import { useSitePath } from '@/lib/auth/paths';
-import { surveyToken } from '@/lib/survey/link';
+import { surveyFrom } from '@/lib/survey/link';
 import s from './survey.module.css';
 
 const SCALE = [1, 2, 3, 4, 5] as const;
 const EMPTY: SurveyAnswers = { ratings: {}, missing: [], missingOther: '', reasons: [], passWorth: null, wish: '' };
 
-type State = 'loading' | 'bad' | 'closed' | 'failed' | 'sent' | SurveyView;
+type State = 'loading' | 'closed' | 'failed' | 'sent' | SurveyView;
 
-/** Чиї це запитання: за токеном з адреси чи цієї вкладки. */
 async function load(): Promise<State> {
-  const token = surveyToken();
-  if (!token) return 'bad';
-  const r = await openSurvey(token);
+  const r = await openSurvey(surveyFrom());
   if (r.ok) return r.value;
-  return r.error.code === 'not_found' || r.error.code === 'validation' ? 'bad' : r.error.code === 'conflict' ? 'closed' : 'failed';
+  return r.error.code === 'conflict' ? 'closed' : 'failed';
 }
 
 const toggled = <T,>(list: readonly T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -69,6 +67,7 @@ export function SurveyPage() {
   const path = useSitePath();
   const [state, setState] = useState<State>('loading');
   const [a, setA] = useState<SurveyAnswers>(EMPTY);
+  const [anonymous, setAnonymous] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<'empty' | 'failed' | 'limited' | null>(null);
   const done = useRef<HTMLHeadingElement>(null);
@@ -77,7 +76,7 @@ export function SurveyPage() {
     let live = true;
     const show = () => void load().then((next) => live && setState(next));
     show();
-    const again = () => window.location.hash.startsWith('#t=') && show();
+    const again = () => parseSurveyHash(window.location.hash) && show();
     window.addEventListener('hashchange', again);
     return () => {
       live = false;
@@ -98,16 +97,14 @@ export function SurveyPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const token = surveyToken();
-    if (busy || !token) return;
+    if (busy) return;
     if (isSurveyEmpty(a)) return setProblem('empty');
     setBusy(true);
     setProblem(null);
-    const r = await sendSurvey(token, locale, a);
+    const r = await sendSurvey(surveyFrom(), anonymous, locale, a);
     setBusy(false);
     if (r.ok) setState('sent');
     else if (r.error.code === 'conflict') setState('closed');
-    else if (r.error.code === 'not_found') setState('bad');
     else setProblem(r.error.code === 'rate_limited' ? 'limited' : 'failed');
   }
 
@@ -142,6 +139,7 @@ export function SurveyPage() {
       <p className={s.eyebrow}>{t('eyebrow')}</p>
       <h1 className={s.h1}>{t('title')}</h1>
       <p className={s.lead}>{t(`lead.${state.group}`)}</p>
+      {state.account ? null : <p className={s.again}>{t('anonymous.guest')}</p>}
       {state.answered ? <p className={s.again}>{t('answered')}</p> : null}
       <form onSubmit={submit} noValidate>
         {state.group === 'quiet' ? (
@@ -225,13 +223,20 @@ export function SurveyPage() {
             onChange={(e) => patch({ wish: e.target.value })}
           />
         </section>
+        {state.account ? (
+          <label className={s.anon}>
+            <input type="checkbox" className={s.input} checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
+            <span className={s.box} aria-hidden="true" />
+            <span>{t('anonymous.check')}</span>
+          </label>
+        ) : null}
         <button type="submit" className={cn('t2f-focus t2f-press', s.btn)} aria-disabled={busy} data-action="survey-send">
           {busy ? t('sending') : t('send')}
         </button>
         <p className={s.problem} role="alert">
           {problem ? t(`problem.${problem}`) : ''}
         </p>
-        <p className={s.note}>{t('note')}</p>
+        {state.account ? <p className={s.note}>{t(anonymous ? 'anonymous.note' : 'note')}</p> : null}
       </form>
     </main>
   );

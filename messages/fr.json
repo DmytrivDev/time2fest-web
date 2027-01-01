@@ -1896,7 +1896,12 @@
       "buy": "Obtenir le Pass · {price}",
       "note": "Le Pass ouvre ton parcours sur la carte, la carte « Mes Nouvel An » et une affiche à imprimer. Le prochain Nouvel An, 2027/28, est déjà inclus : le Pass fonctionne jusqu’au 15 janvier 2028.",
       "next": "Le prochain Nouvel An, 2027/28, est déjà inclus",
-      "extras": "Une affiche de ton parcours à imprimer et le badge « Première saison »"
+      "extras": "Une affiche de ton parcours à imprimer et le badge « Première saison »",
+      "empty": "Le Pass garde tes tampons et ton parcours : les villes où nous avons fêté minuit ensemble.",
+      "deviceStamps": "Tes tampons sont enregistrés sur cet appareil, même sans compte. Avec le Pass, ils passeront dans ton compte et ne seront pas perdus.",
+      "deviceEmpty": "Le Pass fonctionne avec les tampons de ton compte et avec ceux enregistrés sur l’appareil où tu as suivi la fête. Il n’y en a pas ici : ouvre le site sur cet appareil ou connecte-toi.",
+      "askEmpty": "Ce que t’apporte le Pass Nouvel An",
+      "signIn": "Se connecter"
     }
   },
   "pass": {
@@ -4179,7 +4184,7 @@
     "eyebrow": "Jusqu’au 10 janvier · 2 minutes",
     "title": "Aide-nous à améliorer Time2Fest",
     "lead": {
-      "quiet": "Tu as un compte Time2Fest, mais il semble que notre fête n’ait pas su te garder longtemps. Dis-nous pourquoi, pour que la prochaine soit meilleure.",
+      "quiet": "Il semble que notre fête n’ait pas su te garder longtemps. Dis-nous pourquoi, pour que la prochaine soit meilleure.",
       "pass": "Merci d’avoir fêté le Nouvel An avec nous, et merci pour ton Pass Nouvel An. Ton avis nous aidera à préparer la prochaine fête.",
       "active": "Merci d’avoir fêté le Nouvel An avec nous. Ton avis nous aidera à préparer la prochaine fête."
     },
@@ -4226,6 +4231,11 @@
     "send": "Envoyer",
     "sending": "Envoi…",
     "note": "Tes réponses sont liées à ton compte. Seule l’équipe Time2Fest les voit.",
+    "anonymous": {
+      "guest": "Ta réponse est anonyme. Nous ne gardons ni nom, ni e-mail, ni compte, seulement la présence d’un Pass et le nombre approximatif de tampons.",
+      "check": "Envoyer anonymement",
+      "note": "Nous ne garderons ni ton nom, ni ton e-mail, ni ton compte, seulement la présence d’un Pass et le nombre approximatif de tampons."
+    },
     "problem": {
       "empty": "Choisis ou écris au moins une chose.",
       "failed": "L’envoi a échoué. Vérifie ta connexion et réessaie, tes réponses sont toujours là.",
@@ -4234,10 +4244,6 @@
     "loading": "Ouverture des questions…",
     "retry": "Réessayer",
     "home": "Aller à l’accueil",
-    "bad": {
-      "title": "Ce lien ne fonctionne pas",
-      "text": "Ouvre-le à nouveau depuis notre e-mail. Si cela ne suffit pas, écris-nous : support@time2fest.com."
-    },
     "closed": {
       "title": "L’enquête est terminée",
       "text": "Nous avons recueilli les réponses jusqu’au 10 janvier. Si tu veux ajouter quelque chose, écris-nous : support@time2fest.com."

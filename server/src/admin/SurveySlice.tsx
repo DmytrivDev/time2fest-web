@@ -1,10 +1,10 @@
 'use client';
 /** «Опитування»: totals of the survey, the table of answers and the same table as a file (owner decision 2027-01-01). */
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { SURVEY_GROUPS, SURVEY_RATINGS, type SurveyGroup } from '@time2fest/contracts';
+import { SURVEY_RATINGS } from '@time2fest/contracts';
 import type { SurveyRow } from '../survey/store';
 import { callApi } from './api';
-import { CAMPAIGN_TEXT, GROUP_TEXT, MISSING_TEXT, RATING_TEXT, REASON_TEXT, surveyCsv, totalsOf, worthText } from './surveyText';
+import { bought, CAMPAIGN_TEXT, GROUP_TEXT, MISSING_TEXT, RATING_TEXT, REASON_TEXT, stampsText, surveyCsv, totalsOf, whoText, worthText } from './surveyText';
 
 interface Answer {
   rows: SurveyRow[];
@@ -23,10 +23,12 @@ function download(rows: readonly SurveyRow[]) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+type Filter = 'all' | 'pass' | 'free';
+
 export function SurveySlice() {
   const [data, setData] = useState<Answer | null>(null);
   const [failed, setFailed] = useState(false);
-  const [group, setGroup] = useState<SurveyGroup | 'all'>('all');
+  const [group, setGroup] = useState<Filter>('all');
   const load = useCallback(async () => {
     const res = await callApi('GET', '/survey').catch(() => null);
     const body = res?.body as { ok?: boolean; value?: Answer } | null | undefined;
@@ -40,24 +42,21 @@ export function SurveySlice() {
   }, [load]);
 
   if (!data) return <p data-testid="survey-slice-state">{failed ? 'Не вдалося прочитати відповіді. Онови сторінку.' : 'Читаю відповіді…'}</p>;
-  const rows = group === 'all' ? data.rows : data.rows.filter((r) => r.group === group);
+  const rows = group === 'all' ? data.rows : data.rows.filter((r) => bought(r) === (group === 'pass'));
   const t = totalsOf(rows);
   return (
     <div data-testid="survey-slice" style={{ display: 'grid', gap: 20 }}>
       <p>
-        Відповіли: <b>{data.rows.length}</b>
+        Відповіли: <b>{data.rows.length}</b>, з них анонімно: <b>{data.rows.filter((r) => r.anonymous).length}</b>
         {Object.entries(CAMPAIGN_TEXT).map(([id, label]) => ` · ${label}: ${data.sent[id] ?? 0}`)}
       </p>
       <div style={{ ...ROW, gap: 12, alignItems: 'center' }}>
         <label>
           Група:{' '}
-          <select value={group} onChange={(e) => setGroup(e.target.value as SurveyGroup | 'all')}>
+          <select value={group} onChange={(e) => setGroup(e.target.value as Filter)}>
             <option value="all">Усі</option>
-            {SURVEY_GROUPS.map((g) => (
-              <option key={g} value={g}>
-                {GROUP_TEXT[g]}
-              </option>
-            ))}
+            <option value="pass">{GROUP_TEXT.pass}</option>
+            <option value="free">{GROUP_TEXT.free}</option>
           </select>
         </label>
         <button type="button" onClick={() => void load()}>
@@ -122,11 +121,11 @@ export function SurveySlice() {
                 {rows.map((r, i) => (
                   <tr key={`${r.email ?? ''}${r.at}${i}`}>
                     <td style={CELL}>
-                      <b>{r.nick ?? '-'}</b>
+                      <b>{whoText(r)}</b>
                       <br />
-                      {r.email ?? 'акаунт видалено'}
+                      {r.anonymous ? '' : (r.email ?? 'акаунт видалено')}
                     </td>
-                    <td style={CELL}>{r.stamps}</td>
+                    <td style={CELL}>{stampsText(r.stamps)}</td>
                     <td style={CELL}>{GROUP_TEXT[r.group]}</td>
                     {SURVEY_RATINGS.map((k) => (
                       <td key={k} style={CELL}>
@@ -137,7 +136,7 @@ export function SurveySlice() {
                     <td style={WIDE}>{r.answers.reasons.map((k) => REASON_TEXT[k]).join('\n')}</td>
                     <td style={CELL}>{worthText(r.answers.passWorth)}</td>
                     <td style={WIDE}>{r.answers.wish}</td>
-                    <td style={CELL}>{new Date(r.at).toLocaleString('uk-UA')}</td>
+                    <td style={CELL}>{r.anonymous ? new Date(r.at).toLocaleDateString('uk-UA', { timeZone: 'UTC' }) : new Date(r.at).toLocaleString('uk-UA')}</td>
                   </tr>
                 ))}
               </tbody>

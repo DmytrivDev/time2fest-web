@@ -45,7 +45,7 @@ The rest of this policy describes all the data the site processes: what already 
 | Streamer Pass application: your name, email address, channel name and link, the time, the language and which ad brought you | when you apply for a Streamer Pass | no |
 | Reports you send, and bans | when you report or are banned | no |
 | Passport stamps, “path”, ratings, schedule, notifications, settings | when you use these features | the “path” of Pass holders is public; the rest is private |
-| Answers to the survey after the celebration | when you send them from the link in our email | no |
+| Answers to the survey after the celebration | when you send them; an anonymous answer is not linked to you, we keep only whether the Pass was bought and roughly how many stamps | no |
 | Presence signals | while a country’s room is open around its midnight, to give a stamp | no, temporary |
 | Orders: product, price, email, status, refund status | when you buy | no |
 | Purchase consent record (18+, immediate delivery, text version, date and time) | when you tick the boxes before payment | no; kept with the order record |
@@ -134,7 +134,7 @@ We may also disclose data if the law requires it, or to protect people’s safet
 | Server logs | 14 days |
 | Guest session without activity | deleted no later than 13 months after the last activity |
 | Account data: email, nickname, stamps, schedule, settings, notifications | until you delete your account |
-| Survey answers and records of the emails sent | until you delete your account |
+| Survey answers and records of the emails sent | until you delete your account; anonymous answers are kept without a limit, as they name nobody |
 | Streamer channel: name, link, picture | until you remove them or delete your account |
 | Streamer Pass application | 60 days after you send it, or until you ask us to delete it (support@time2fest.com) or delete your account with the same email |
 | Google sign-in data: Google account ID, tokens | until you disconnect Google in your account or delete your account |

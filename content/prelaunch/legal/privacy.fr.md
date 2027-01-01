@@ -45,7 +45,7 @@ La suite de cette politique décrit toutes les données traitées par le site : 
 | Demande de Pass Streamer : votre nom, adresse e-mail, nom et lien de la chaîne, l’heure, la langue et la publicité qui vous a amené | lorsque vous demandez un Pass Streamer | non |
 | Signalements que vous envoyez, et interdictions | lorsque vous signalez ou faites l’objet d’une interdiction | non |
 | Tampons de passeport, « parcours », notes, programme, notifications, réglages | lorsque vous utilisez ces fonctionnalités | le « parcours » des détenteurs du Pass est public ; le reste est privé |
-| Réponses à l’enquête après la fête | lorsque vous les envoyez depuis le lien de notre e-mail | non |
+| Réponses à l’enquête après la fête | lorsque vous les envoyez ; une réponse anonyme n’est pas liée à vous, nous gardons seulement si le Pass a été acheté et le nombre approximatif de tampons | non |
 | Signaux de présence | tant que le salon d’un pays est ouvert autour de son minuit, pour attribuer un tampon | non, temporaires |
 | Commandes : produit, prix, adresse e-mail, statut, statut du remboursement | lorsque vous achetez | non |
 | Trace des consentements d’achat (18 ans et plus, livraison immédiate, version des textes, date et heure) | lorsque vous cochez les cases avant le paiement | non ; conservée avec les données de commande |
@@ -134,7 +134,7 @@ Nous pouvons également communiquer des données si la loi l’exige, ou pour pr
 | Journaux du serveur | 14 jours |
 | Session invité sans activité | supprimée au plus tard 13 mois après la dernière activité |
 | Données du compte : adresse e-mail, pseudo, tampons, programme, réglages, notifications | jusqu’à la suppression de votre compte |
-| Réponses à l’enquête et traces des e-mails envoyés | jusqu’à la suppression de votre compte |
+| Réponses à l’enquête et traces des e-mails envoyés | jusqu’à la suppression de votre compte ; les réponses anonymes, sans limite, car elles n’identifient personne |
 | Chaîne de streamer : nom, lien, image | jusqu’à ce que vous les retiriez ou supprimiez votre compte |
 | Demande de Pass Streamer | 60 jours après l’envoi, ou jusqu’à ce que vous nous demandiez de la supprimer (support@time2fest.com) ou supprimiez votre compte avec la même adresse |
 | Données de connexion avec Google : identifiant du compte Google, jetons | jusqu’à ce que vous déconnectiez Google dans votre compte ou supprimiez votre compte |

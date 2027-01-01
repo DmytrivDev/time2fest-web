@@ -1,11 +1,12 @@
 /**
- * SQL of the survey (owner decision 2027-01-01), ring 3 over the `RightsDb` port. `survey_answers` holds one row per account:
- * sending again replaces it. `campaign_mails` holds one row per letter and account, claimed before the letter goes, so nobody gets
+ * SQL of the survey (owner decision 2027-01-01), ring 3 over the `RightsDb` port. `survey_answers` holds one row per account
+ * (sending again replaces it) and a row with a random id for every anonymous answer. `campaign_mails` holds one row per letter and account, claimed before the letter goes, so nobody gets
  * the same letter twice; the campaign `stop` marks the accounts that asked not to be written to.
  */
-import { SURVEY_ID, type SurveyAnswers, type SurveyGroup } from '@time2fest/contracts';
+import { randomUUID } from 'node:crypto';
+import { SURVEY_ID, type SurveyAnswers, type SurveyBand, type SurveyFrom, type SurveyGroup } from '@time2fest/contracts';
 import type { SurveyPerson } from '../domain/survey/audience';
-import type { RightsQuery } from '../rights/ports';
+import type { RightsDb, RightsQuery } from '../rights/ports';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const STOP = 'stop';
@@ -70,23 +71,50 @@ export async function saveAnswers(q: RightsQuery, subject: string, group: Survey
 }
 
 export interface SurveyRow {
+  /** Names nobody: `nick` and `email` are empty and `stamps` is a band. */
+  anonymous: boolean;
   nick: string | null;
   email: string | null;
-  stamps: number;
-  group: SurveyGroup;
+  stamps: number | SurveyBand | null;
+  /** `free` - anonymous, did not buy the pass. */
+  group: SurveyGroup | 'free';
   locale: string;
   answers: SurveyAnswers;
   at: number;
 }
 
+const DAY = 86_400_000;
+const ANON = 'anon:';
+
+/**
+ * An answer that names nobody: a random id, no language, the day without the hour, whether the pass was bought and the band of stamps
+ * (inside `answers`). What the same account said by name goes, or the two rows side by side would tell who it was.
+ */
+export async function saveAnonymous(db: RightsDb, subject: string | null, from: SurveyFrom, a: SurveyAnswers, now: number): Promise<void> {
+  const day = now - (now % DAY);
+  await db.tx(async (q) => {
+    if (subject !== null) await q.query('DELETE FROM survey_answers WHERE survey = $1 AND subject = $2', [SURVEY_ID, subject]);
+    await q.query(`INSERT INTO survey_answers (survey, subject, audience, locale, answers, created_at, updated_at) VALUES ($1, $2, $3, '', $4::jsonb, $5, $5)`, [
+      SURVEY_ID,
+      `${ANON}${randomUUID()}`,
+      from.pass ? 'pass' : 'free',
+      JSON.stringify({ ...a, band: from.stamps }),
+      day,
+    ]);
+  });
+}
+
 export async function readAnswers(q: RightsQuery): Promise<SurveyRow[]> {
-  const res = await q.query<{ nick: string | null; email: string | null; stamps: number; audience: SurveyGroup; locale: string; answers: SurveyAnswers; updated_at: string }>(
-    `SELECT p.nick, u.email, (SELECT count(*)::int FROM stamps s WHERE s.subject_id = a.subject) AS stamps, a.audience, a.locale, a.answers, a.updated_at
+  const res = await q.query<{ subject: string; nick: string | null; email: string | null; stamps: number; audience: SurveyRow['group']; locale: string; answers: SurveyAnswers; band: SurveyBand | null; updated_at: string }>(
+    `SELECT a.subject, p.nick, u.email, (SELECT count(*)::int FROM stamps s WHERE s.subject_id = a.subject) AS stamps, a.audience, a.locale, a.answers - 'band' AS answers, a.answers->>'band' AS band, a.updated_at
        FROM survey_answers a LEFT JOIN users u ON u.id::text = a.subject LEFT JOIN profiles p ON p.subject_id = a.subject
       WHERE a.survey = $1 ORDER BY a.updated_at DESC, a.subject LIMIT 1000`,
     [SURVEY_ID],
   );
-  return res.rows.map((r) => ({ nick: r.nick, email: r.email, stamps: r.stamps, group: r.audience, locale: r.locale, answers: r.answers, at: Number(r.updated_at) }));
+  return res.rows.map((r) => {
+    const anonymous = r.subject.startsWith(ANON);
+    return { anonymous, nick: r.nick, email: r.email, stamps: anonymous ? r.band : r.stamps, group: r.audience, locale: r.locale, answers: r.answers, at: Number(r.updated_at) };
+  });
 }
 
 /** Letters that went, by campaign. */

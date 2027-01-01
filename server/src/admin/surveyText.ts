@@ -1,5 +1,5 @@
 /** Words and sums of «Опитування» (owner decision 2027-01-01). Pure: the slice only draws them. */
-import { SURVEY_ID, SURVEY_MISSING, SURVEY_RATINGS, SURVEY_REASONS, type SurveyGroup, type SurveyMissing, type SurveyRating, type SurveyReason } from '@time2fest/contracts';
+import { SURVEY_ID, SURVEY_MISSING, SURVEY_RATINGS, SURVEY_REASONS, type SurveyBand, type SurveyMissing, type SurveyRating, type SurveyReason } from '@time2fest/contracts';
 import type { SurveyRow } from '../survey/store';
 
 export const RATING_TEXT: Record<SurveyRating, string> = {
@@ -25,7 +25,12 @@ export const REASON_TEXT: Record<SurveyReason, string> = {
   broken: 'Щось не працювало',
   boring: 'Було нецікаво',
 };
-export const GROUP_TEXT: Record<SurveyGroup, string> = { pass: 'Купили пас', quiet: 'Без паса, 0-1 штамп', active: 'Інші зі штампами' };
+export const GROUP_TEXT: Record<SurveyRow['group'], string> = { pass: 'Купили пас', quiet: 'Не купували, 0-1 штамп', active: 'Не купували, решта', free: 'Не купували пас' };
+const BAND_TEXT: Record<SurveyBand, string> = { '0': '0', '1': '1', '2': '2-5', '6': '6-15', '16': '16 і більше' };
+/** An anonymous answer knows only the band; in a spreadsheet «2-5» must not become a date. */
+export const stampsText = (v: SurveyRow['stamps']) => (v === null ? 'невідомо' : typeof v === 'number' ? String(v) : BAND_TEXT[v]);
+export const whoText = (r: Pick<SurveyRow, 'anonymous' | 'nick'>) => (r.anonymous ? 'Анонімно' : (r.nick ?? '-'));
+export const bought = (r: SurveyRow) => r.group === 'pass';
 export const CAMPAIGN_TEXT: Record<string, string> = { [`survey:${SURVEY_ID}`]: 'Листів з опитуванням', [`gift:${SURVEY_ID}`]: 'Листів про подарунки' };
 
 export interface Totals {
@@ -64,10 +69,10 @@ const cell = (v: string | number) => {
 export function surveyCsv(rows: readonly SurveyRow[]): string {
   const head = ['Час (UTC)', 'Ім’я', 'Пошта', 'Штампів', 'Група', 'Мова', ...SURVEY_RATINGS.map((k) => RATING_TEXT[k]), 'Чого не вистачило', 'Щось інше', 'Чому недовго', 'Пас вартий грошей', 'Побажання'];
   const lines = rows.map(({ answers: a, ...r }) => [
-    when(r.at),
-    r.nick ?? '',
+    r.anonymous ? when(r.at).slice(0, 10) : when(r.at),
+    whoText(r),
     r.email ?? '',
-    r.stamps,
+    typeof r.stamps === 'number' ? r.stamps : `${stampsText(r.stamps)} шт.`,
     GROUP_TEXT[r.group],
     r.locale,
     ...SURVEY_RATINGS.map((k) => a.ratings[k] ?? ''),

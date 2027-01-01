@@ -1141,7 +1141,7 @@
         "openSurvey": {
           "optional": true,
           "type": {
-            "fn": "openSurvey?(token: string): Promise<ApiResult<SurveyView>>;"
+            "fn": "openSurvey?(from: SurveyFrom): Promise<ApiResult<SurveyView>>;"
           }
         },
         "peek": {
@@ -1159,7 +1159,7 @@
         "sendSurvey": {
           "optional": true,
           "type": {
-            "fn": "sendSurvey?(token: string, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;"
+            "fn": "sendSurvey?(from: SurveyFrom, anonymous: boolean, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;"
           }
         },
         "setSchedule": {
@@ -9949,10 +9949,13 @@
       "text": "ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \"chat\"; features: \"features\"; games: \"games\"; hints: \"hints\"; nothing: \"nothing\"; streams: \"streams\"; video: \"video\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \"chat\"; ease: \"ease\"; mood: \"mood\"; stable: \"stable\"; streams: \"streams\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \"boring\"; broken: \"broken\"; stream: \"stream\"; time: \"time\"; unclear: \"unclear\"; }>>; wish: ZodString; }, $strict>"
     },
     "packages/contracts/src/survey.schemas.ts#surveyOpenBody": {
-      "text": "ZodObject<{ token: ZodString; }, $strict>"
+      "text": "ZodObject<{ from: ZodObject<{ pass: ZodBoolean; stamps: ZodNullable<ZodEnum<{ 0: \"0\"; 16: \"16\"; 1: \"1\"; 2: \"2\"; 6: \"6\"; }>>; }, $strict>; }, $strict>"
     },
     "packages/contracts/src/survey.schemas.ts#surveySendBody": {
-      "text": "ZodObject<{ answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \"chat\"; features: \"features\"; games: \"games\"; hints: \"hints\"; nothing: \"nothing\"; streams: \"streams\"; video: \"video\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \"chat\"; ease: \"ease\"; mood: \"mood\"; stable: \"stable\"; streams: \"streams\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \"boring\"; broken: \"broken\"; stream: \"stream\"; time: \"time\"; unclear: \"unclear\"; }>>; wish: ZodString; }, $strict>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; token: ZodString; }, $strict>"
+      "text": "ZodObject<{ anonymous: ZodBoolean; answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \"chat\"; features: \"features\"; games: \"games\"; hints: \"hints\"; nothing: \"nothing\"; streams: \"streams\"; video: \"video\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \"chat\"; ease: \"ease\"; mood: \"mood\"; stable: \"stable\"; streams: \"streams\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \"boring\"; broken: \"broken\"; stream: \"stream\"; time: \"time\"; unclear: \"unclear\"; }>>; wish: ZodString; }, $strict>; from: ZodObject<{ pass: ZodBoolean; stamps: ZodNullable<ZodEnum<{ 0: \"0\"; 16: \"16\"; 1: \"1\"; 2: \"2\"; 6: \"6\"; }>>; }, $strict>; locale: ZodEnum<{ en: \"en\"; es: \"es\"; fr: \"fr\"; uk: \"uk\"; }>; }, $strict>"
+    },
+    "packages/contracts/src/survey.ts#SURVEY_BANDS": {
+      "text": "readonly [\"0\", \"1\", \"2\", \"6\", \"16\"]"
     },
     "packages/contracts/src/survey.ts#SURVEY_CLOSES_AT": {
       "text": "number"
@@ -10027,6 +10030,28 @@
         }
       }
     },
+    "packages/contracts/src/survey.ts#SurveyBand": {
+      "text": "(typeof SURVEY_BANDS)[number]"
+    },
+    "packages/contracts/src/survey.ts#SurveyFrom": {
+      "props": {
+        "pass": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
+        "stamps": {
+          "optional": false,
+          "type": {
+            "union": [
+              "null",
+              "ref:packages/contracts/src/survey.ts#SurveyBand"
+            ]
+          }
+        }
+      }
+    },
     "packages/contracts/src/survey.ts#SurveyGroup": {
       "text": "(typeof SURVEY_GROUPS)[number]"
     },
@@ -10041,6 +10066,12 @@
     },
     "packages/contracts/src/survey.ts#SurveyView": {
       "props": {
+        "account": {
+          "optional": false,
+          "type": {
+            "text": "boolean"
+          }
+        },
         "answered": {
           "optional": false,
           "type": {
@@ -10058,14 +10089,23 @@
     "packages/contracts/src/survey.ts#isSurveyEmpty": {
       "fn": "export function isSurveyEmpty(a: SurveyAnswers): boolean"
     },
-    "packages/contracts/src/survey.ts#isSurveyToken": {
-      "text": "(v: unknown) => v is string"
+    "packages/contracts/src/survey.ts#parseSurveyHash": {
+      "fn": "export function parseSurveyHash(hash: string | null | undefined): SurveyFrom | null"
     },
     "packages/contracts/src/survey.ts#parseSurveySaved": {
       "fn": "export function parseSurveySaved(v: unknown): { saved: true } | null"
     },
     "packages/contracts/src/survey.ts#parseSurveyView": {
       "fn": "export function parseSurveyView(v: unknown): SurveyView | null"
+    },
+    "packages/contracts/src/survey.ts#surveyBandOf": {
+      "text": "(stamps: number) => \"0\" | \"1\" | \"2\" | \"6\" | \"16\""
+    },
+    "packages/contracts/src/survey.ts#surveyGroupFrom": {
+      "text": "(f: SurveyFrom) => \"pass\" | \"active\" | \"quiet\""
+    },
+    "packages/contracts/src/survey.ts#surveyHashOf": {
+      "text": "(pass: boolean, stamps: number) => string"
     }
   },
   "breaking": [
@@ -10363,6 +10403,16 @@
       "changes": [
         "packages/contracts/src/streamer.schemas.ts#streamerDirectorySchema: text changed (\"ZodObject<{ at: ZodNumber; product: ZodOptional<ZodObject<{ price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; streamers: ZodArray<ZodObject<{ authorId: ZodString; avatar: ZodOptional<ZodString>; channel: ZodOptional<ZodObject<{ name: ZodString; platform: ZodEnum<{ other: \\\"other\\\"; twitch: \\\"twitch\\\"; youtube: \\\"youtube\\\"; }>; url: ZodString; }, $strict>>; flagCode: ZodString; nick: ZodString; online: ZodBoolean; }, $strict>>; }, $strict>\" -> \"ZodObject<{ at: ZodNumber; product: ZodOptional<ZodObject<{ price: ZodObject<{ amount: ZodNumber; currency: ZodLiteral<\\\"USD\\\">; }, $strict>; priceVersion: ZodNumber; }, $strict>>; streamers: ZodArray<ZodObject<{ authorId: ZodString; avatar: ZodOptional<ZodString>; channel: ZodOptional<ZodObject<{ name: ZodString; platform: ZodEnum<{ other: \\\"other\\\"; twitch: \\\"twitch\\\"; youtube: \\\"youtube\\\"; }>; url: ZodString; }, $strict>>; flagCode: ZodString; nick: ZodString; online: ZodBoolean; owner: ZodOptional<ZodLiteral<true>>; }, $strict>>; }, $strict>\")",
         "packages/contracts/src/streamer.schemas.ts#streamerPublicSchema: text changed (\"ZodObject<{ authorId: ZodString; avatar: ZodOptional<ZodString>; channel: ZodOptional<ZodObject<{ name: ZodString; platform: ZodEnum<{ other: \\\"other\\\"; twitch: \\\"twitch\\\"; youtube: \\\"youtube\\\"; }>; url: ZodString; }, $strict>>; flagCode: ZodString; nick: ZodString; online: ZodBoolean; }, $strict>\" -> \"ZodObject<{ authorId: ZodString; avatar: ZodOptional<ZodString>; channel: ZodOptional<ZodObject<{ name: ZodString; platform: ZodEnum<{ other: \\\"other\\\"; twitch: \\\"twitch\\\"; youtube: \\\"youtube\\\"; }>; url: ZodString; }, $strict>>; flagCode: ZodString; nick: ZodString; online: ZodBoolean; owner: ZodOptional<ZodLiteral<true>>; }, $strict>\")"
+      ]
+    },
+    {
+      "recordedAt": "2027-01-01T21:45:44.072Z",
+      "changes": [
+        "lib/api/contracts/profile.ts#ProfileService.openSurvey: fn changed (\"openSurvey?(token: string): Promise<ApiResult<SurveyView>>;\" -> \"openSurvey?(from: SurveyFrom): Promise<ApiResult<SurveyView>>;\")",
+        "lib/api/contracts/profile.ts#ProfileService.sendSurvey: fn changed (\"sendSurvey?(token: string, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;\" -> \"sendSurvey?(from: SurveyFrom, anonymous: boolean, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;\")",
+        "packages/contracts/src/survey.schemas.ts#surveyOpenBody: text changed (\"ZodObject<{ token: ZodString; }, $strict>\" -> \"ZodObject<{ from: ZodObject<{ pass: ZodBoolean; stamps: ZodNullable<ZodEnum<{ 0: \\\"0\\\"; 16: \\\"16\\\"; 1: \\\"1\\\"; 2: \\\"2\\\"; 6: \\\"6\\\"; }>>; }, $strict>; }, $strict>\")",
+        "packages/contracts/src/survey.schemas.ts#surveySendBody: text changed (\"ZodObject<{ answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \\\"chat\\\"; features: \\\"features\\\"; games: \\\"games\\\"; hints: \\\"hints\\\"; nothing: \\\"nothing\\\"; streams: \\\"streams\\\"; video: \\\"video\\\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \\\"chat\\\"; ease: \\\"ease\\\"; mood: \\\"mood\\\"; stable: \\\"stable\\\"; streams: \\\"streams\\\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \\\"boring\\\"; broken: \\\"broken\\\"; stream: \\\"stream\\\"; time: \\\"time\\\"; unclear: \\\"unclear\\\"; }>>; wish: ZodString; }, $strict>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; token: ZodString; }, $strict>\" -> \"ZodObject<{ anonymous: ZodBoolean; answers: ZodObject<{ missing: ZodArray<ZodEnum<{ chat: \\\"chat\\\"; features: \\\"features\\\"; games: \\\"games\\\"; hints: \\\"hints\\\"; nothing: \\\"nothing\\\"; streams: \\\"streams\\\"; video: \\\"video\\\"; }>>; missingOther: ZodString; passWorth: ZodNullable<ZodBoolean>; ratings: ZodRecord<ZodEnum<{ chat: \\\"chat\\\"; ease: \\\"ease\\\"; mood: \\\"mood\\\"; stable: \\\"stable\\\"; streams: \\\"streams\\\"; }> & $partial, ZodNumber>; reasons: ZodArray<ZodEnum<{ boring: \\\"boring\\\"; broken: \\\"broken\\\"; stream: \\\"stream\\\"; time: \\\"time\\\"; unclear: \\\"unclear\\\"; }>>; wish: ZodString; }, $strict>; from: ZodObject<{ pass: ZodBoolean; stamps: ZodNullable<ZodEnum<{ 0: \\\"0\\\"; 16: \\\"16\\\"; 1: \\\"1\\\"; 2: \\\"2\\\"; 6: \\\"6\\\"; }>>; }, $strict>; locale: ZodEnum<{ en: \\\"en\\\"; es: \\\"es\\\"; fr: \\\"fr\\\"; uk: \\\"uk\\\"; }>; }, $strict>\")",
+        "packages/contracts/src/survey.ts#isSurveyToken: declaration removed"
       ]
     }
   ]

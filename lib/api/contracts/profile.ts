@@ -4,7 +4,7 @@
  * Суто пристроєві речі — тема, згорнуті блоки, вікна кімнати, згода на cookies — лишаються в `localStorage` і сюди не йдуть.
  * Дії повертають збережений профіль; інтерфейс змінює свої поля одразу (оптимістично), як і раніше.
  */
-import type { ScheduleShare, SharedSchedule, SurveyAnswers, SurveyView } from '@time2fest/contracts';
+import type { ScheduleShare, SharedSchedule, SurveyAnswers, SurveyFrom, SurveyView } from '@time2fest/contracts';
 import type { ApiResult, Unsubscribe } from '../result';
 import type { NickReason } from './chat';
 
@@ -103,12 +103,12 @@ export interface ProfileService {
    */
   sharedSchedule?(id: string): Promise<ApiResult<SharedSchedule>>;
   /**
-   * Опитування після свята за токеном з листа, без входу (рішення власника 2027-01-01). `POST /api/survey/open {token}`: які запитання
-   * показати; чужий чи зіпсований токен - `not_found`, після 10 січня - `conflict` `closed`.
+   * Опитування після свята (рішення власника 2027-01-01). `POST /api/survey/open {from}`: які запитання показати й чи людина в акаунті;
+   * `from` - пас і штампи з посилання листа, для акаунта сервер бере свої. Після 10 січня - `conflict` `closed`.
    */
-  openSurvey?(token: string): Promise<ApiResult<SurveyView>>;
-  /** `POST /api/survey {token, locale, answers}`; повторне надсилання замінює відповіді. */
-  sendSurvey?(token: string, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;
+  openSurvey?(from: SurveyFrom): Promise<ApiResult<SurveyView>>;
+  /** `POST /api/survey {from, anonymous, locale, answers}`; відповідь з іменем замінює попередню, без входу вона завжди анонімна. */
+  sendSurvey?(from: SurveyFrom, anonymous: boolean, locale: string, answers: SurveyAnswers): Promise<ApiResult<void>>;
 }
 
 export type { NickReason };

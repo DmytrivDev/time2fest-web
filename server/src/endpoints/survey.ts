@@ -1,37 +1,33 @@
 /**
- * The survey behind a personal link (owner decision 2027-01-01). No sign-in: the sealed token of the letter names the account
- * (`domain/survey/link.ts`), and only it; it comes in the body, never in an address, and is never logged.
- * - `POST /api/survey/open {token}` → `{group, answered}`: which questions to show.
- * - `POST /api/survey {token, locale, answers}` → `{saved: true}`: one row per account, sending again replaces it.
- * A bad token or an erased account → `not_found`; after 10 January → `conflict` `closed`. Rate row `survey` per client.
+ * The survey after the celebration (owner decision 2027-01-01). No sign-in is asked for:
+ * - `POST /api/survey/open {from}` → `{group, account, answered}`: which questions to show and whether the answer can carry a name.
+ * - `POST /api/survey {from, anonymous, locale, answers}` → `{saved: true}`. An account that did not tick «анонімно» keeps one row,
+ *   sending again replaces it. Anybody else leaves a row that names nobody: the pass and the band of stamps, and nothing more; an
+ *   account that answered by name before loses that row.
+ * For an account both come from its own data, for the rest from the letter's link (`from`). After 10 January → `conflict` `closed`.
+ * Rate row `survey` per client.
  */
-import { SURVEY_CLOSES_AT, SURVEY_OPEN_PATH, SURVEY_PATH, type SurveyAnswers } from '@time2fest/contracts';
+import { SURVEY_CLOSES_AT, SURVEY_OPEN_PATH, SURVEY_PATH, surveyBandOf, surveyGroupFrom, type SurveyAnswers, type SurveyFrom, type SurveyGroup } from '@time2fest/contracts';
 import { surveyOpenBody, surveySendBody, type SurveyOpenBody, type SurveySendBody } from '@time2fest/contracts/schemas';
 import { rightsDbOf } from '../auth/pool';
 import { surveyGroupOf } from '../domain/survey/audience';
-import { decodeSurvey, surveyKeyOf } from '../domain/survey/link';
-import { hasAnswered, personOf, saveAnswers, type PersonRow } from '../survey/store';
+import { hasAnswered, personOf, saveAnonymous, saveAnswers } from '../survey/store';
 import type { RightsDb } from '../rights/ports';
 import { failure } from './pipeline';
 import type { Ctx, Outcome, RouteRow } from './types';
 
-const TEST_SECRET = 't2f-test-email-key-secret';
-
-/** The key of this process: `T2F_AUTH_SECRET`, or (class `test` only) the fixed secret of the tests. */
-export function surveyKeyOfEnv(vars: Readonly<Record<string, unknown>>, envClass: string): Buffer {
-  const raw = vars.T2F_AUTH_SECRET;
-  const secret = typeof raw === 'string' && raw !== '' ? raw : envClass === 'test' ? TEST_SECRET : undefined;
-  if (secret === undefined) throw new Error('env: invalid T2F_AUTH_SECRET');
-  return surveyKeyOf(secret);
+interface Who {
+  /** The signed-in account, or `null`. */
+  id: string | null;
+  group: SurveyGroup;
+  from: SurveyFrom;
 }
 
-async function withPerson(ctx: Ctx, token: string, run: (db: RightsDb, who: PersonRow) => Promise<Outcome>): Promise<Outcome> {
+async function withWho(ctx: Ctx, from: SurveyFrom, run: (db: RightsDb, who: Who) => Promise<Outcome>): Promise<Outcome> {
   if (ctx.clock.now() >= SURVEY_CLOSES_AT) return failure('conflict', { reason: 'closed' });
-  const subject = decodeSurvey(token, surveyKeyOfEnv(ctx.env.vars, ctx.env.class));
-  if (subject === null) return failure('not_found');
   const db = await rightsDbOf(ctx.deps);
-  const who = await personOf(db, subject);
-  return who === null ? failure('not_found') : run(db, who);
+  const p = ctx.subject !== undefined && ctx.subjectKind === 'account' ? await personOf(db, ctx.subject) : null;
+  return run(db, p ? { id: p.id, group: surveyGroupOf(p), from: { pass: p.bought, stamps: surveyBandOf(p.stamps) } } : { id: null, group: surveyGroupFrom(from), from });
 }
 
 const common = { method: 'POST', needs: ['db'], noDeviceCookie: true, rateLimit: 'survey' } as const;
@@ -44,9 +40,9 @@ export const surveyRoutes: readonly RouteRow[] = [
     body: surveyOpenBody,
     maxBodyBytes: 1_024,
     handler: (ctx) =>
-      withPerson(ctx, (ctx.body as SurveyOpenBody).token, async (db, who) => ({
+      withWho(ctx, (ctx.body as SurveyOpenBody).from, async (db, who) => ({
         ok: true,
-        value: { group: surveyGroupOf(who), answered: await hasAnswered(db, who.id) },
+        value: { group: who.group, account: who.id !== null, answered: who.id !== null && (await hasAnswered(db, who.id)) },
       })),
   },
   {
@@ -55,18 +51,19 @@ export const surveyRoutes: readonly RouteRow[] = [
     path: SURVEY_PATH,
     body: surveySendBody,
     handler: (ctx) => {
-      const { token, locale, answers } = ctx.body as SurveySendBody;
-      return withPerson(ctx, token, async (db, who) => {
-        const group = surveyGroupOf(who);
+      const { from, anonymous, locale, answers } = ctx.body as SurveySendBody;
+      return withWho(ctx, from, async (db, who) => {
         // A question this group is not asked is never stored, whatever the request says.
         const own: SurveyAnswers = {
           ...answers,
           missingOther: answers.missingOther.trim(),
           wish: answers.wish.trim(),
-          reasons: group === 'quiet' ? answers.reasons : [],
-          passWorth: group === 'pass' ? answers.passWorth : null,
+          reasons: who.group === 'quiet' ? answers.reasons : [],
+          passWorth: who.group === 'pass' ? answers.passWorth : null,
         };
-        await saveAnswers(db, who.id, group, locale, own, ctx.clock.now());
+        const now = ctx.clock.now();
+        if (who.id !== null && !anonymous) await saveAnswers(db, who.id, who.group, locale, own, now);
+        else await saveAnonymous(db, who.id, who.from, own, now);
         return { ok: true, value: { saved: true } };
       });
     },

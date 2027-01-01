@@ -1,11 +1,11 @@
 /** Zod wire schemas of the survey (`survey.ts`). Server and tests only. */
 import { z } from 'zod';
-import { isSurveyEmpty, SURVEY_MISSING, SURVEY_OTHER_MAX, SURVEY_RATINGS, SURVEY_REASONS, SURVEY_TEXT_MAX } from './survey';
+import { isSurveyEmpty, SURVEY_BANDS, SURVEY_MISSING, SURVEY_OTHER_MAX, SURVEY_RATINGS, SURVEY_REASONS, SURVEY_TEXT_MAX } from './survey';
 
-const token = z.string().regex(/^[A-Za-z0-9_-]{40,512}$/);
+const from = z.object({ pass: z.boolean(), stamps: z.enum(SURVEY_BANDS).nullable() }).strict();
 const unique = (v: readonly string[]) => new Set(v).size === v.length;
 
-export const surveyOpenBody = z.object({ token }).strict();
+export const surveyOpenBody = z.object({ from }).strict();
 export type SurveyOpenBody = z.infer<typeof surveyOpenBody>;
 
 export const surveyAnswersSchema = z
@@ -20,6 +20,6 @@ export const surveyAnswersSchema = z
   .strict();
 
 export const surveySendBody = z
-  .object({ token, locale: z.enum(['uk', 'en', 'es', 'fr']), answers: surveyAnswersSchema.refine((a) => !isSurveyEmpty(a), 'empty') })
+  .object({ from, anonymous: z.boolean(), locale: z.enum(['uk', 'en', 'es', 'fr']), answers: surveyAnswersSchema.refine((a) => !isSurveyEmpty(a), 'empty') })
   .strict();
 export type SurveySendBody = z.infer<typeof surveySendBody>;

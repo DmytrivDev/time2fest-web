@@ -1,9 +1,9 @@
 /**
  * Лист із проханням пройти опитування (рішення власника 2027-01-01): простий текст, як лист від людини. Три групи: `quiet` - є
  * акаунт, без паса, 0-1 штамп; `pass` - купили пас і мають від двох штампів; `active` - від двох штампів без паса.
- * Посилання особисте (`domain/survey/link.ts`), входу не просить. Надсилання - лише після «так» власника.
+ * Посилання спільне для всіх з такою самою кількістю штампів і пасом (`surveyHashOf`), входу не просить; відповісти можна анонімно. Надсилання - лише після «так» власника.
  */
-import { SURVEY_GROUPS, type SurveyGroup } from '@time2fest/contracts';
+import { SURVEY_GROUPS, surveyHashOf, type SurveyGroup } from '@time2fest/contracts';
 import type { MailMessage } from '../ports';
 import { consentMailLocale, sitePage, type ConsentMailLocale } from './passPurchaseConsent';
 import { plainLetter, ukPlural } from './plainLetter';
@@ -16,7 +16,8 @@ export interface SurveyMailInput {
   readonly name?: string | null | undefined;
   readonly group: SurveyGroup;
   readonly stamps: number;
-  readonly token: string;
+  /** Bought the pass. */
+  readonly pass: boolean;
   readonly siteUrl: string;
 }
 
@@ -25,6 +26,7 @@ interface Words {
   hello(name: string): string;
   intro: { quiet: string; active(n: number): string; pass(n: number): string };
   ask: Record<SurveyGroup, string>;
+  anonymous: string;
   link: string;
   thanks: string;
   why: string;
@@ -46,9 +48,10 @@ const WORDS: Record<ConsentMailLocale, Words> = {
       active: 'Розкажи, будь ласка, що сподобалось, а що варто змінити. Це кілька запитань на дві хвилини, відповісти можна до 10 січня.',
       pass: 'Розкажи, будь ласка, що сподобалось, а що варто змінити. Це кілька запитань на дві хвилини, відповісти можна до 10 січня.',
     },
+    anonymous: 'Якщо захочеш, відповідь буде анонімною: на сторінці досить поставити галочку. Без входу на сайт вона анонімна завжди.',
     link: 'Відповісти на запитання',
     thanks: 'Дякуємо!\nКоманда Time2Fest',
-    why: 'Пишемо, бо в тебе є акаунт на Time2Fest. Посилання особисте, не пересилай його. Щоб відписатися, відповідай на цей лист словом «стоп», і ми більше не писатимемо.',
+    why: 'Пишемо, бо в тебе є акаунт на Time2Fest. Щоб відписатися, відповідай на цей лист словом «стоп», і ми більше не писатимемо.',
   },
   en: {
     subject: { quiet: 'What should we improve at Time2Fest?', active: 'How was your New Year at Time2Fest?', pass: 'Thank you for welcoming 2027 with us' },
@@ -63,9 +66,10 @@ const WORDS: Record<ConsentMailLocale, Words> = {
       active: 'Please tell us what you liked and what we should change. It is a few questions, about two minutes, open until 10 January.',
       pass: 'Please tell us what you liked and what we should change. It is a few questions, about two minutes, open until 10 January.',
     },
+    anonymous: 'Your answer can be anonymous if you like: just tick the box on the page. If you are not signed in, it is always anonymous.',
     link: 'Answer the questions',
     thanks: 'Thank you!\nThe Time2Fest team',
-    why: 'We are writing because you have a Time2Fest account. The link is personal, please do not forward it. To unsubscribe, reply “stop” and we will not write again.',
+    why: 'We are writing because you have a Time2Fest account. To unsubscribe, reply “stop” and we will not write again.',
   },
   es: {
     subject: { quiet: '¿Qué deberíamos mejorar en Time2Fest?', active: '¿Qué tal tu Año Nuevo en Time2Fest?', pass: 'Gracias por recibir 2027 con nosotros' },
@@ -80,9 +84,10 @@ const WORDS: Record<ConsentMailLocale, Words> = {
       active: 'Cuéntanos, por favor, qué te gustó y qué deberíamos cambiar. Son unas pocas preguntas, unos dos minutos, y puedes responder hasta el 10 de enero.',
       pass: 'Cuéntanos, por favor, qué te gustó y qué deberíamos cambiar. Son unas pocas preguntas, unos dos minutos, y puedes responder hasta el 10 de enero.',
     },
+    anonymous: 'Si quieres, tu respuesta será anónima: basta con marcar la casilla en la página. Si no has iniciado sesión, siempre es anónima.',
     link: 'Responder a las preguntas',
     thanks: '¡Gracias!\nEl equipo de Time2Fest',
-    why: 'Te escribimos porque tienes una cuenta en Time2Fest. El enlace es personal, no lo reenvíes. Para darte de baja, responde «stop» a este correo y no volveremos a escribirte.',
+    why: 'Te escribimos porque tienes una cuenta en Time2Fest. Para darte de baja, responde «stop» a este correo y no volveremos a escribirte.',
   },
   fr: {
     subject: { quiet: 'Que devrions-nous améliorer sur Time2Fest\u00a0?', active: 'Comment s’est passé ton Nouvel An sur Time2Fest\u00a0?', pass: 'Merci d’avoir fêté 2027 avec nous' },
@@ -97,9 +102,10 @@ const WORDS: Record<ConsentMailLocale, Words> = {
       active: 'Dis-nous, s’il te plaît, ce qui t’a plu et ce que nous devrions changer. Ce sont quelques questions, environ deux minutes, et tu peux répondre jusqu’au 10 janvier.',
       pass: 'Dis-nous, s’il te plaît, ce qui t’a plu et ce que nous devrions changer. Ce sont quelques questions, environ deux minutes, et tu peux répondre jusqu’au 10 janvier.',
     },
+    anonymous: 'Si tu veux, ta réponse sera anonyme\u00a0: il suffit de cocher la case sur la page. Sans connexion au site, elle est toujours anonyme.',
     link: 'Répondre aux questions',
     thanks: 'Merci\u00a0!\nL’équipe Time2Fest',
-    why: 'Nous t’écrivons car tu as un compte Time2Fest. Le lien est personnel, ne le transfère pas. Pour te désabonner, réponds «\u00a0stop\u00a0» à cet e-mail et nous ne t’écrirons plus.',
+    why: 'Nous t’écrivons car tu as un compte Time2Fest. Pour te désabonner, réponds «\u00a0stop\u00a0» à cet e-mail et nous ne t’écrirons plus.',
   },
 };
 
@@ -112,7 +118,8 @@ export function surveyMail(input: SurveyMailInput): MailMessage {
     w.hello((input.name ?? '').trim().slice(0, 40)),
     group === 'quiet' ? w.intro.quiet : w.intro[group](input.stamps),
     w.ask[group],
-    { label: w.link, url: `${sitePage(input.siteUrl, locale, '/survey/')}#t=${input.token}` },
+    w.anonymous,
+    { label: w.link, url: `${sitePage(input.siteUrl, locale, '/survey/')}${surveyHashOf(input.pass, input.stamps)}` },
     w.thanks,
     w.why,
   ]);

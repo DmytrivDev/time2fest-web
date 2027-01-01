@@ -484,10 +484,9 @@ export async function runOps(argv: readonly string[], io: OpsCliIo, deps: OpsCli
 
 /** Letters over the mail service of this process: the same provider, sender and site address as its other mail. */
 async function lettersOf(deps: Deps): Promise<OpsCliPorts['letters']> {
-  const [{ createLetters: create }, { stopMail }, { surveyKeyOfEnv }, { rightsDbOf }, { mailOf }, { ownerIdOf }, { DEFAULT_MAIL_FROM }, { catalogViewOf }, { siteCityName }] = await Promise.all([
+  const [{ createLetters: create }, { stopMail }, { rightsDbOf }, { mailOf }, { ownerIdOf }, { DEFAULT_MAIL_FROM }, { catalogViewOf }, { siteCityName }] = await Promise.all([
     import('../survey/letters'),
     import('../survey/store'),
-    import('../endpoints/survey'),
     import('../auth/pool'),
     import('../endpoints/deps'),
     import('../auth/owner'),
@@ -502,7 +501,6 @@ async function lettersOf(deps: Deps): Promise<OpsCliPorts['letters']> {
       mail: mailOf(deps),
       from: String(vars.T2F_MAIL_FROM || DEFAULT_MAIL_FROM),
       siteUrl: String(vars.T2F_SITE_URL || DEFAULT_SITE_ORIGIN).replace(/\/+$/, ''),
-      key: surveyKeyOfEnv(vars, deps.env.class),
       ownerId: ownerIdOf(deps.env) ?? null,
       async cityOf() {
         const cat = await catalogViewOf(deps, deps.clock.now());

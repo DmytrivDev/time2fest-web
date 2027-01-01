@@ -1896,7 +1896,12 @@
       "buy": "Get the Pass · {price}",
       "note": "The Pass opens your journey on the map, the “My New Years” card and a printable poster. The next New Year, 2027/28, is already included: the Pass works until 15 January 2028.",
       "next": "The next New Year, 2027/28, is already included",
-      "extras": "A printable poster of your journey and the “First season” badge"
+      "extras": "A printable poster of your journey and the “First season” badge",
+      "empty": "The Pass keeps your stamps and your journey: the cities where we met midnight together.",
+      "deviceStamps": "Your stamps are saved on this device, even without an account. When you get the Pass, they move to your account and won’t be lost.",
+      "deviceEmpty": "The Pass works with stamps in your account and with stamps saved on the device you watched on. There are none here: open the site on that device or sign in.",
+      "askEmpty": "What the New Year Pass gives you",
+      "signIn": "Sign in"
     }
   },
   "pass": {
@@ -4176,7 +4181,7 @@
     "eyebrow": "Until 10 January · 2 minutes",
     "title": "Help us make Time2Fest better",
     "lead": {
-      "quiet": "You have a Time2Fest account, but it looks like our celebration did not keep you for long. Tell us why, so next time is better.",
+      "quiet": "It looks like our celebration did not keep you for long. Tell us why, so next time is better.",
       "pass": "Thank you for welcoming the New Year with us, and for getting the New Year Pass. Your opinion will help us prepare the next celebration.",
       "active": "Thank you for welcoming the New Year with us. Your opinion will help us prepare the next celebration."
     },
@@ -4223,6 +4228,11 @@
     "send": "Send",
     "sending": "Sending…",
     "note": "Your answers are linked to your account. Only the Time2Fest team can see them.",
+    "anonymous": {
+      "guest": "Your answer is anonymous. We do not keep a name, email or account, only whether there was a Pass and roughly how many stamps.",
+      "check": "Send anonymously",
+      "note": "We will not keep your name, email or account, only whether there was a Pass and roughly how many stamps."
+    },
     "problem": {
       "empty": "Please choose or write at least one thing.",
       "failed": "We couldn’t send it. Check your connection and try again, your answers are still here.",
@@ -4231,10 +4241,6 @@
     "loading": "Opening the questions…",
     "retry": "Try again",
     "home": "Go to the home page",
-    "bad": {
-      "title": "This link doesn’t work",
-      "text": "Please open it from our email again. If that doesn’t help, write to us: support@time2fest.com."
-    },
     "closed": {
       "title": "The survey is closed",
       "text": "We collected answers until 10 January. If you would like to add something, write to us: support@time2fest.com."

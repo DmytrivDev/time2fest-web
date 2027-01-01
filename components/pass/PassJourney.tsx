@@ -2,7 +2,8 @@
 
 /**
  * «Ми разом зустріли 2027 рік» - блок головної одразу під першим екраном після свята (рішення власника 2027-01-01).
- * Бачить лише той, хто має штампи й не має паса, поки триває продаж після свята. Шлях справжній - зі штампів; обіцяємо
+ * Бачать усі, хто не має паса, поки триває продаж після свята (власник 2027-01-01, пізніше того ж дня): зі штампами - свій
+ * справжній шлях, гостеві ще й нагадуємо, що штампи живуть на цьому пристрої; без штампів - де вони можуть бути. Обіцяємо
  * тільки те, що пас дає й після свята: шлях на мапі, картку, плакат, позначку першого сезону й Новий рік 2027/28.
  */
 import NextLink from 'next/link';
@@ -39,12 +40,13 @@ export function PassJourney() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- штампи гостя відомі лише в браузері
   useEffect(() => setReady(true), []);
   // Сесія ще невідома - чекаємо: власникові паса блок не має блимнути.
-  if (!PASS_AFTER || !ready || !session || session.hasPass || !stamps.length || !saleOpenAt(now)) return null;
+  if (!PASS_AFTER || !ready || !session || session.hasPass || !saleOpenAt(now)) return null;
   const data = getData();
   const rows = passportStamps(stamps, data);
-  if (!rows.length) return null;
   const { countries } = passportStats(rows, data);
   const shown = rows.slice(-MAX);
+  const guest = !session.user;
+  const own = rows.length > 0;
   return (
     <section className={cn(p.sec, p.wrap, s.sec)} aria-labelledby="journey-h" data-block="pass-journey" data-ga-location="journey">
       <div className={s.card}>
@@ -52,21 +54,24 @@ export function PassJourney() {
           <h2 id="journey-h" className={s.title}>
             {t('title')}
           </h2>
-          <p className={s.sub}>{t('sub', { count: rows.length, countries })}</p>
-          <ol className={s.path} aria-label={t('pathLabel')}>
-            {shown.map((r, i) => (
-              <li key={r.eventId} className={s.stop} data-wide={i < shown.length - PHONE || undefined} data-first={i === Math.max(0, shown.length - PHONE) || undefined}>
-                <span className={s.ring} aria-hidden="true">
-                  <Flag code={r.flagCode} size="md" decorative />
-                </span>
-                <span className={s.city}>{r.city}</span>
-                <span className={s.time}>{formatClock(r.midnightMs)}</span>
-              </li>
-            ))}
-          </ol>
+          <p className={s.sub}>{own ? t('sub', { count: rows.length, countries }) : t('empty')}</p>
+          {own ? (
+            <ol className={s.path} aria-label={t('pathLabel')}>
+              {shown.map((r, i) => (
+                <li key={r.eventId} className={s.stop} data-wide={i < shown.length - PHONE || undefined} data-first={i === Math.max(0, shown.length - PHONE) || undefined}>
+                  <span className={s.ring} aria-hidden="true">
+                    <Flag code={r.flagCode} size="md" decorative />
+                  </span>
+                  <span className={s.city}>{r.city}</span>
+                  <span className={s.time}>{formatClock(r.midnightMs)}</span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+          {guest ? <p className={s.device}>{t(own ? 'deviceStamps' : 'deviceEmpty')}</p> : null}
         </div>
         <div>
-          <p className={s.ask}>{t('ask')}</p>
+          <p className={s.ask}>{t(own ? 'ask' : 'askEmpty')}</p>
           <ul className={s.perks}>
             <li>
               <Icon name="globe" size={20} />
@@ -90,9 +95,15 @@ export function PassJourney() {
               <Icon name="ticket" size={18} />
               {t('buy', { price })}
             </NextLink>
-            <NextLink href={sitePath('passport')} className={cn(p.btn, p.btnGhost)} data-action="journey-passport">
-              {t('passport')}
-            </NextLink>
+            {guest && !own ? (
+              <NextLink href={sitePath('login')} className={cn(p.btn, p.btnGhost)} data-action="journey-login">
+                {t('signIn')}
+              </NextLink>
+            ) : (
+              <NextLink href={sitePath('passport')} className={cn(p.btn, p.btnGhost)} data-action="journey-passport">
+                {t('passport')}
+              </NextLink>
+            )}
           </div>
         </div>
       </div>

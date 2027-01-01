@@ -1896,7 +1896,12 @@
       "buy": "Conseguir el pase · {price}",
       "note": "El pase abre tu recorrido en el mapa, la tarjeta «Mis Años Nuevos» y un póster para imprimir. El próximo Año Nuevo, 2027/28, ya está incluido: el pase funciona hasta el 15 de enero de 2028.",
       "next": "El próximo Año Nuevo, 2027/28, ya está incluido",
-      "extras": "Un póster de tu recorrido para imprimir y la insignia «Primera temporada»"
+      "extras": "Un póster de tu recorrido para imprimir y la insignia «Primera temporada»",
+      "empty": "El pase guarda tus sellos y tu recorrido: las ciudades donde recibimos la medianoche juntos.",
+      "deviceStamps": "Tus sellos están guardados en este dispositivo, aunque no tengas cuenta. Al conseguir el pase, pasarán a tu cuenta y no se perderán.",
+      "deviceEmpty": "El pase funciona con los sellos de tu cuenta y con los guardados en el dispositivo desde el que viste la celebración. Aquí no hay ninguno: abre el sitio en ese dispositivo o inicia sesión.",
+      "askEmpty": "Qué te da el Pase de Año Nuevo",
+      "signIn": "Iniciar sesión"
     }
   },
   "pass": {
@@ -4179,7 +4184,7 @@
     "eyebrow": "Hasta el 10 de enero · 2 minutos",
     "title": "Ayúdanos a mejorar Time2Fest",
     "lead": {
-      "quiet": "Tienes una cuenta en Time2Fest, pero parece que nuestra celebración no te enganchó por mucho tiempo. Cuéntanos por qué, para que la próxima vez sea mejor.",
+      "quiet": "Parece que nuestra celebración no te enganchó por mucho tiempo. Cuéntanos por qué, para que la próxima vez sea mejor.",
       "pass": "Gracias por recibir el Año Nuevo con nosotros y por tu Pase de Año Nuevo. Tu opinión nos ayudará a preparar la próxima celebración.",
       "active": "Gracias por recibir el Año Nuevo con nosotros. Tu opinión nos ayudará a preparar la próxima celebración."
     },
@@ -4226,6 +4231,11 @@
     "send": "Enviar",
     "sending": "Enviando…",
     "note": "Tus respuestas están vinculadas a tu cuenta. Solo las ve el equipo de Time2Fest.",
+    "anonymous": {
+      "guest": "Tu respuesta es anónima. No guardamos nombre, correo ni cuenta, solo si había Pase y cuántos sellos, aproximadamente.",
+      "check": "Enviar de forma anónima",
+      "note": "No guardaremos tu nombre, correo ni cuenta, solo si había Pase y cuántos sellos, aproximadamente."
+    },
     "problem": {
       "empty": "Elige o escribe al menos una cosa.",
       "failed": "No se pudo enviar. Comprueba la conexión e inténtalo de nuevo, tus respuestas siguen aquí.",
@@ -4234,10 +4244,6 @@
     "loading": "Abriendo las preguntas…",
     "retry": "Intentar de nuevo",
     "home": "Ir a la página principal",
-    "bad": {
-      "title": "Este enlace no funciona",
-      "text": "Ábrelo otra vez desde nuestro correo. Si no ayuda, escríbenos: support@time2fest.com."
-    },
     "closed": {
       "title": "La encuesta ha terminado",
       "text": "Recogimos respuestas hasta el 10 de enero. Si quieres añadir algo, escríbenos: support@time2fest.com."

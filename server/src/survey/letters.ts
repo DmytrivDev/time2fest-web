@@ -6,7 +6,6 @@
  */
 import { SURVEY_ID } from '@time2fest/contracts';
 import { getsLetter, letterLocale, type Letter } from '../domain/survey/audience';
-import { encodeSurvey } from '../domain/survey/link';
 import type { MailMessage, MailService } from '../mail/ports';
 import { newYearMemoryMail } from '../mail/templates/newYearMemory';
 import { orderMailId, type ConsentMailLocale } from '../mail/templates/passPurchaseConsent';
@@ -20,8 +19,7 @@ export interface LettersDeps {
   mail: MailService;
   from: string;
   siteUrl: string;
-  key: Buffer;
-  /** The owner's account: never a recipient, its link goes into the samples. */
+  /** The owner's account: never a recipient, the samples are written as if to it. */
   ownerId: string | null;
   cityOf(): Promise<(eventId: string, locale: ConsentMailLocale) => string | undefined>;
   /** A pause between letters (the provider takes a few a second). */
@@ -45,7 +43,7 @@ export interface LettersResult {
 export function createLetters(deps: LettersDeps) {
   const compose = (letter: Letter, p: PersonRow, locale: ConsentMailLocale, id: string, to: string, cityOf: Awaited<ReturnType<LettersDeps['cityOf']>>): MailMessage => {
     const common = { id, from: deps.from, to, locale, name: p.nick, siteUrl: deps.siteUrl };
-    if (letter !== 'gift') return surveyMail({ ...common, group: letter, stamps: p.stamps, token: encodeSurvey(p.id, deps.key) });
+    if (letter !== 'gift') return surveyMail({ ...common, group: letter, pass: p.bought, stamps: p.stamps });
     return newYearMemoryMail({ ...common, cities: p.events.flatMap((e) => cityOf(e, locale) ?? []) });
   };
 

@@ -45,7 +45,7 @@ El resto de esta política describe todos los datos que trata el sitio: los que 
 | Solicitud del Pase de streamer: su nombre, correo electrónico, nombre y enlace del canal, la hora, el idioma y el anuncio desde el que llegó | cuando solicita un Pase de streamer | no |
 | Reportes que envía y prohibiciones | cuando reporta o se le impone una prohibición | no |
 | Sellos de pasaporte, «ruta», valoraciones, calendario, notificaciones, ajustes | cuando usa estas funciones | la «ruta» de los titulares del Pase es pública; el resto es privado |
-| Respuestas a la encuesta después de la celebración | cuando las envía desde el enlace de nuestro correo | no |
+| Respuestas a la encuesta después de la celebración | cuando las envía; una respuesta anónima no se vincula con usted, solo guardamos si se compró el Pase y cuántos sellos, aproximadamente | no |
 | Señales de presencia | mientras la sala de un país está abierta en torno a su medianoche, para otorgar un sello | no, temporal |
 | Pedidos: producto, precio, correo electrónico, estado, estado del reembolso | cuando compra | no |
 | Registro de consentimientos de compra (mayoría de edad, entrega inmediata, versión de los textos, fecha y hora) | cuando marca las casillas antes del pago | no; se conserva con el registro del pedido |
@@ -134,7 +134,7 @@ También podemos divulgar datos si la ley lo exige, o para proteger la seguridad
 | Registros del servidor | 14 días |
 | Sesión de invitado sin actividad | se elimina a más tardar 13 meses después de la última actividad |
 | Datos de la cuenta: correo electrónico, apodo, sellos, calendario, ajustes, notificaciones | hasta que elimine su cuenta |
-| Respuestas a la encuesta y registros de los correos enviados | hasta que elimine su cuenta |
+| Respuestas a la encuesta y registros de los correos enviados | hasta que elimine su cuenta; las respuestas anónimas, sin límite, porque no identifican a nadie |
 | Canal de streamer: nombre, enlace, imagen | hasta que los quite o elimine su cuenta |
 | Solicitud del Pase de streamer | 60 días desde el envío, o hasta que nos pida eliminarla (support@time2fest.com) o elimine su cuenta con el mismo correo |
 | Datos del inicio de sesión con Google: identificador de la cuenta de Google, tokens | hasta que desconecte Google en su cuenta o elimine su cuenta |
