@@ -1,6 +1,0 @@
-/* Галочка «Надіслати анонімно» на `/survey/` (власник 2027-01-01). */
-.anon { position: relative; display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; margin: 0 0 16px; font-size: 16px; line-height: 1.4; font-weight: 600; cursor: pointer; }
-.box { display: grid; place-items: center; flex: none; box-sizing: border-box; width: 24px; height: 24px; border: 1px solid #74747d; border-radius: 7px; }
-.anon > input:focus-visible + .box { outline: 2px solid var(--color-highlight); outline-offset: 3px; }
-.anon > input:checked + .box { border-color: var(--color-highlight); background: var(--color-highlight); }
-.anon > input:checked + .box::after { content: ''; width: 6px; height: 11px; margin-top: -3px; border: solid #121214; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }

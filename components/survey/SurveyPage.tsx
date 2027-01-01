@@ -19,11 +19,11 @@ import {
   type SurveyAnswers,
   type SurveyView,
 } from '@time2fest/contracts';
+import { Checkbox } from '@/components/primitives/Checkbox';
 import { cn } from '@/components/primitives/cn';
 import { openSurvey, sendSurvey } from '@/lib/api/hooks/survey';
 import { useSitePath } from '@/lib/auth/paths';
 import { surveyFrom } from '@/lib/survey/link';
-import an from './anonymous.module.css';
 import s from './survey.module.css';
 
 const SCALE = [1, 2, 3, 4, 5] as const;
@@ -225,11 +225,7 @@ export function SurveyPage() {
           />
         </section>
         {state.account ? (
-          <label className={an.anon}>
-            <input type="checkbox" className={s.input} checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} />
-            <span className={an.box} aria-hidden="true" />
-            <span>{t('anonymous.check')}</span>
-          </label>
+          <Checkbox className="mb-2" checked={anonymous} onCheckedChange={(v) => setAnonymous(v === true)} label={t('anonymous.check')} />
         ) : null}
         <button type="submit" className={cn('t2f-focus t2f-press', s.btn)} aria-disabled={busy} data-action="survey-send">
           {busy ? t('sending') : t('send')}
