@@ -8,6 +8,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SURVEY_CLOSES_AT, type SurveyAnswers } from '@time2fest/contracts';
+import { surveyEndpoints } from '../../src/admin/surveyEndpoints';
 import { rightsDbOf } from '../../src/auth/pool';
 import { decodeSurvey, encodeSurvey } from '../../src/domain/survey/link';
 import { surveyKeyOfEnv } from '../../src/endpoints/survey';
@@ -95,6 +96,13 @@ describe('survey', () => {
 
     await send(encodeSurvey(quiet.id, key));
     expect((await mine(quiet.email))[0]!.answers).toMatchObject({ reasons: ['time'], passWorth: null });
+
+    const table = surveyEndpoints(async () => h.deps)[0]!.handler;
+    const as = (user: unknown) => table({ headers: new Headers(), payloadAPI: 'local', user } as never);
+    const shown = (await (await as({ role: 'owner', collection: 'admins' })).json()) as { value: { rows: { email: string; stamps: number }[]; sent: Record<string, number> } };
+    expect(shown.value.rows).toContainEqual(expect.objectContaining({ email: buyer.email, stamps: 3, group: 'pass' }));
+    expect((await as({ role: 'stream-agent', collection: 'admins' })).status).toBe(403);
+    expect((await as(null)).status).toBe(403);
 
     await createSurveySubjectData(async () => db).erase(buyer.id);
     expect(await mine(buyer.email)).toEqual([]);
